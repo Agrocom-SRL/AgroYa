@@ -77,7 +77,7 @@ El catálogo completo, con archivo y API de cada pieza, está en `docs/diseno/co
 Estos patrones ya están resueltos en el catálogo; una pantalla nueva los reutiliza en vez de inventar su propia versión.
 
 - **Mapa + hoja de dos alturas** (`MapaConHojaCampo`): todo mapa del cliente se puede abrir a pantalla completa con un botón visible de 48 («Ver el mapa en pantalla completa»), y lo que lo acompaña (lista, formulario) va en una hoja no modal de dos alturas (media pantalla y página completa) sobre el mapa, nunca debajo en una lista aparte.
-- **Calendario plegable** (`CalendarioBloquesCampo` con `plegableAlElegir`): toda fecha que el cliente elige usa el calendario de año/mes/día; al elegir el día se pliega a una fila resumen («fecha · Cambiar») que vuelve a abrirlo.
+- **Fecha en tres cuadros** (`SelectorFechaTresCuadrosCampo`): toda fecha que el cliente elige va en una fila «Año | Mes | Día» del alto de un campo; cada cuadro abre una hoja de media pantalla como mucho con sus opciones, y el estado vive en el cubit (`FechaEnCuadros`).
 - **Fotos por cultivo** (`ImagenesCampo.deCultivo`): toda miniatura de propiedad o cultivo (inicio, propiedades, pasos de publicar) lleva la foto de su cultivo. Los productos no llevan foto, van con ícono.
 - **Toque con feedback** (`PresionableCampo`): toda tarjeta o fila tocable se encoge a 0,97 en 120 ms mientras se presiona, y no escala con «reducir movimiento».
 - **Cabecera con identidad** (`CabeceraVerdeCampo`): toda pantalla raíz de pestaña o comparador con identidad propia (Propiedades, Comparar ofertas) usa la banda verde con radio 32 solo abajo; un paso dentro de un flujo (Publicar solicitud) usa en cambio la fila simple con flecha a la izquierda, título y «✕ Cerrar» a la derecha, en la misma fila.
@@ -97,7 +97,7 @@ Teléfono (menos de 600 dp): una columna, navegación inferior. Tableta e iPad (
 
 - [ ] Una acción principal clara; nada compite con ella. En el cliente, el ámbar aparece solo ahí (y en el contador de notificaciones); toda secundaria es verde.
 - [ ] Usa solo componentes y tokens del catálogo (`context.paleta`, `TipografiaCampo`, `TemaCampo`); sin hexadecimales ni medidas sueltas.
-- [ ] Si tiene mapa, abre a pantalla completa con `MapaConHojaCampo` y su botón de 48. Si tiene una fecha, usa `CalendarioBloquesCampo`.
+- [ ] Si tiene mapa, abre a pantalla completa con `MapaConHojaCampo` y su botón de 48. Si tiene una fecha, usa `SelectorFechaTresCuadrosCampo`.
 - [ ] Toda tarjeta o fila tocable tiene `PresionableCampo`.
 - [ ] Contraste medido y anotado; no depende solo del color.
 - [ ] Estados vacío, cargando, error, sin conexión y éxito diseñados.
@@ -117,7 +117,7 @@ Varias pantallas del cliente ya usan los átomos del catálogo (`BotonPrimarioCa
 1. **Confirma qué le falta, no asumas que está rota.** Revisa qué componentes usa hoy (`grep` del nombre de la pantalla) contra la lista de «Patrones obligatorios» arriba: puede que ya tenga el botón correcto y solo le falte el mapa expandible o el calendario plegable.
 2. **Copia el patrón de la pantalla ya rediseñada más parecida**, no reinventes: Inicio para un resumen con tarjeta destacada y carrusel, Propiedades para una lista con mapa, «Publicar solicitud» para un formulario por pasos con calendario y precio.
 3. **Mapa:** si pinta uno a sangre o en miniatura sin `MapaConHojaCampo`, envuélvelo y mueve la lista o el detalle que lo acompaña a la hoja; agrega el botón de pantalla completa.
-4. **Fecha:** si usa un selector de fecha propio, cámbialo por `CalendarioBloquesCampo` con `plegableAlElegir`.
+4. **Fecha:** si usa un selector de fecha propio, cámbialo por `SelectorFechaTresCuadrosCampo`.
 5. **Ámbar fuera de lugar:** si algo que no es el botón principal ni el contador de notificaciones está en ámbar, bájalo a verde (`BotonSecundarioCampo` o el rol `acentoTexto`/`exito` de `PaletaCampo`).
 6. **Toque:** agrega `PresionableCampo` a toda fila o tarjeta tocable que todavía use solo `InkWell` o `GestureDetector` sin el encogido.
 7. **Estados:** confirma que carga, vacío, error y sin red existen y usan el catálogo (`EsqueletoCampo`/variantes, `ChipNotaCampo`, `BannerSinSenalCampo`, `ListaPaginadaCampo`), en vez de un `CircularProgressIndicator` a pantalla completa o un texto plano.
