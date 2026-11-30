@@ -111,6 +111,7 @@ class _Cabecera extends StatelessWidget {
         AvatarFoto(
           iniciales: iniciales,
           etiqueta: AppLocalizations.of(context).chatFotoDe(nombre),
+          url: s.fotoProveedorUrl,
           tamano: ObjetivoTactilCampo.minimo - EspaciadoCampo.s,
         ),
         const SizedBox(width: EspaciadoCampo.m),

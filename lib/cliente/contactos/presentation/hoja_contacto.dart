@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../../nucleo/marketplace/ui/boton_principal_marketplace.dart';
+import '../../../nucleo/ui/componentes/pagina_perfil_campo.dart';
 import '../../../nucleo/ui/paleta_campo.dart';
 import '../../../nucleo/ui/tokens_campo.dart';
 import '../domain/contacto.dart';
@@ -88,7 +89,6 @@ class _HojaContactoState extends State<HojaContacto> {
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
     final paleta = context.paleta;
-    final texto = Theme.of(context).textTheme;
     return Padding(
       padding: EdgeInsets.fromLTRB(
         EspaciadoCampo.l,
@@ -105,7 +105,7 @@ class _HojaContactoState extends State<HojaContacto> {
               header: true,
               child: Text(
                 widget.contacto == null ? t.contactosNuevo : t.contactosEditar,
-                style: texto.titleLarge,
+                style: EscalaPaginaCampo.tituloSeccion(context),
               ),
             ),
             const SizedBox(height: EspaciadoCampo.l),
@@ -150,8 +150,14 @@ class _HojaContactoState extends State<HojaContacto> {
               onChanged: widget.contacto?.esPrincipal ?? false
                   ? null
                   : (v) => setState(() => _principal = v),
-              title: Text(t.contactosHacerPrincipal),
-              subtitle: Text(t.contactosHacerPrincipalAyuda),
+              title: Text(
+                t.contactosHacerPrincipal,
+                style: EscalaPaginaCampo.tituloFila(context),
+              ),
+              subtitle: Text(
+                t.contactosHacerPrincipalAyuda,
+                style: EscalaPaginaCampo.secundario(context),
+              ),
             ),
             if (_fallo != null) ...[
               const SizedBox(height: EspaciadoCampo.s),
@@ -160,7 +166,9 @@ class _HojaContactoState extends State<HojaContacto> {
                 child: Text(
                   _fallo!,
                   key: const ValueKey('contacto-fallo'),
-                  style: texto.bodyMedium?.copyWith(color: paleta.error),
+                  style: EscalaPaginaCampo.secundario(
+                    context,
+                  ).copyWith(color: paleta.error),
                 ),
               ),
             ],
@@ -168,6 +176,7 @@ class _HojaContactoState extends State<HojaContacto> {
             BotonPrincipalMarketplace(
               key: const ValueKey('contacto-guardar'),
               texto: t.contactosGuardar,
+              tono: PaginaPerfilCampo.tonoPrincipal(context),
               cargando: _enviando,
               onPressed: _guardar,
             ),

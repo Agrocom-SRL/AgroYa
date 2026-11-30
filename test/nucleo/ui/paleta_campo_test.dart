@@ -2,6 +2,7 @@
 // Si un color se toca y deja de cumplir, este test lo dice antes que un
 // usuario bajo el sol.
 
+import 'package:agrocom_field/nucleo/flavor.dart';
 import 'package:agrocom_field/nucleo/ui/contraste_wcag.dart';
 import 'package:agrocom_field/nucleo/ui/paleta_campo.dart';
 import 'package:agrocom_field/nucleo/ui/tema_campo.dart';
@@ -15,9 +16,13 @@ void main() {
     expect(ContrasteWcag.ratio(Colors.white, Colors.white), closeTo(1, 0.001));
   });
 
-  for (final modo in ModoVisualCampo.values) {
-    final p = PaletaCampo.deModo(modo);
-    group('paleta ${modo.name}', () {
+  final paletas = {
+    for (final modo in ModoVisualCampo.values)
+      modo.name: PaletaCampo.deModo(modo),
+    'claro del cliente': PaletaCampo.claroCliente,
+  };
+  for (final MapEntry(key: nombre, value: p) in paletas.entries) {
+    group('paleta $nombre', () {
       test('texto cumple AAA sobre fondo y superficies', () {
         for (final base in [p.fondo, p.superficie, p.superficieElevada]) {
           expect(
@@ -145,6 +150,59 @@ void main() {
     );
   });
 
+  test('el claro del piloto cumple AAA en todo texto (ADR 0029): el piloto '
+      'trabaja a pleno sol también en su claro, no solo en el oscuro', () {
+    final p = PaletaCampo.claroPiloto;
+    // [ambar] queda fuera a propósito: es un relleno (CTA, banner), nunca
+    // texto (igual que en sistema-visual.md §2); su par de texto es
+    // [sobreAmbar], comprobado más abajo junto al resto de los contenedores.
+    for (final base in [
+      p.fondo,
+      p.superficie,
+      p.superficieElevada,
+      p.superficie2,
+    ]) {
+      for (final color in [
+        p.texto,
+        p.textoSecundario,
+        p.acentoTexto,
+        p.exito,
+        p.alerta,
+        p.error,
+        p.info,
+      ]) {
+        expect(
+          ContrasteWcag.ratio(color, base),
+          greaterThanOrEqualTo(ContrasteWcag.aaaTexto),
+          reason: '$color sobre $base',
+        );
+      }
+    }
+    expect(
+      ContrasteWcag.ratio(p.sobreAcento, p.acento),
+      greaterThanOrEqualTo(ContrasteWcag.aaaTexto),
+    );
+    // Bonus ya presente en el handoff del cliente: el grafito sobre ámbar
+    // también llega a AAA, aunque el test general solo le exige AA.
+    expect(
+      ContrasteWcag.ratio(p.sobreAmbar, p.ambar),
+      greaterThanOrEqualTo(ContrasteWcag.aaaTexto),
+    );
+    final contenedores = {
+      'contenedor del acento': (p.sobreAcentoContenedor, p.acentoContenedor),
+      'contenedor ámbar': (p.sobreAmbarContenedor, p.ambarContenedor),
+      'contenedor info': (p.sobreInfoContenedor, p.infoContenedor),
+      'contenedor error': (p.sobreErrorContenedor, p.errorContenedor),
+    };
+    contenedores.forEach((nombre, par) {
+      expect(
+        ContrasteWcag.ratio(par.$1, par.$2),
+        greaterThanOrEqualTo(ContrasteWcag.aaaTexto),
+        reason: nombre,
+      );
+    });
+  });
+
   test(
     'el texto secundario del claro cumple AA sobre el fondo del handoff',
     () {
@@ -173,11 +231,58 @@ void main() {
 
   test('construir() instala la paleta del modo en el tema', () {
     final tema = AgrocomThemeCampo.construir(modo: ModoVisualCampo.claro);
-    expect(tema.extension<PaletaCampo>(), PaletaCampo.claro);
+    expect(tema.extension<PaletaCampo>(), PaletaCampo.claroPiloto);
     expect(tema.brightness, Brightness.light);
     // Sin argumentos conserva el modo campo (tema de la app).
     expect(
       AgrocomThemeCampo.construir().extension<PaletaCampo>(),
+      PaletaCampo.oscuro,
+    );
+  });
+
+  test('el claro del cliente usa los tokens del handoff', () {
+    const p = PaletaCampo.claroCliente;
+    expect(p.cabecera, const Color(0xFF0F3D2A));
+    expect(p.acento, const Color(0xFF1B6B43));
+    expect(p.acentoContenedor, const Color(0xFFE1EDE3));
+    expect(p.texto, const Color(0xFF1F2623));
+    expect(p.textoSecundario, const Color(0xFF5E6A64));
+    expect(p.fondo, const Color(0xFFF3F5F1));
+    expect(p.borde, const Color(0xFFDDE3DC));
+    expect(p.ambar, const Color(0xFFF5A524));
+    expect(p.alerta, const Color(0xFF8A5A00));
+    // Dorado vivo: complemento de la cifra, no portador (WCAG 1.4.11).
+    expect(p.estrella, const Color(0xFFF2B01E));
+    expect(PaletaCampo.claroPiloto.estrella, const Color(0xFFB87A00));
+    expect(p.colorEsqueleto, const Color(0xFFE6EAE4));
+    // Verde profundo con texto blanco y su secundario: AA.
+    expect(
+      ContrasteWcag.ratio(p.sobreCabeceraSecundario, p.cabecera),
+      greaterThanOrEqualTo(ContrasteWcag.aaTexto),
+    );
+    expect(
+      ContrasteWcag.ratio(p.sobreNavegacionActiva, p.navegacionActiva),
+      greaterThanOrEqualTo(ContrasteWcag.aaTexto),
+    );
+  });
+
+  test('construir() por flavor: cada uno tiene su propio claro', () {
+    final cliente = AgrocomThemeCampo.construir(
+      modo: ModoVisualCampo.claro,
+      flavor: Flavor.cliente,
+    );
+    expect(cliente.extension<PaletaCampo>(), PaletaCampo.claroCliente);
+    expect(cliente.extension<TemaCampo>()?.flavor, Flavor.cliente);
+    expect(cliente.extension<TemaCampo>()?.radioBotonPrincipal, 18);
+    final piloto = AgrocomThemeCampo.construir(modo: ModoVisualCampo.claro);
+    expect(piloto.extension<PaletaCampo>(), PaletaCampo.claroPiloto);
+    expect(piloto.extension<TemaCampo>()?.radioBotonPrincipal, 999);
+    // El oscuro es común a los dos flavors.
+    expect(
+      AgrocomThemeCampo.construir(
+        modo: ModoVisualCampo.oscuro,
+        flavor: Flavor.cliente,
+      ).extension<PaletaCampo>(),
       PaletaCampo.oscuro,
     );
   });

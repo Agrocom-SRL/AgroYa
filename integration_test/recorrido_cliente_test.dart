@@ -101,7 +101,7 @@ void main() {
         find.byKey(const ValueKey('solicitar-hectareas')),
         '60',
       );
-      await tocar(t, find.text('Insecticida piretroide'));
+      await tocar(t, find.byKey(const ValueKey('opcion-Insecticida')));
       await captura(t, 'cliente_05_publicar_aplicacion');
       await tocar(t, find.byKey(const ValueKey('solicitar-continuar')));
       await tocar(t, find.byKey(const ValueKey('fecha-2')));
@@ -120,6 +120,7 @@ void main() {
         ms: 3500,
       );
       await captura(t, 'cliente_08_publicada');
+      await tocar(t, find.byKey(const ValueKey('publicar-ver-solicitud')));
     });
 
     await paso('ofertas de los pilotos', () async {

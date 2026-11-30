@@ -754,6 +754,49 @@ class AlmacenDemoCliente {
         ],
       ),
     );
+    // 6 y 7. Calificadas más antiguas, en el historial.
+    final rodrigo = datos.proveedorPorId('prov-rodrigo');
+    for (final (id, lote, dias, precio, puntaje, proveedor) in [
+      ('4106', lotes[5], 30, '98', 4, rodrigo),
+      ('4107', lotes[6], 45, '105', 5, marcelo),
+    ]) {
+      _solicitudes.add(
+        base(
+          id,
+          lote,
+          lote.hectareas,
+          'Insecticida piretroide',
+          _d(precio),
+          EstadoSolicitud.calificada,
+          desde: hace(Duration(days: dias + 2)),
+          acordado: _d(precio),
+          ejecutadas: lote.hectareas,
+          porcentaje: _d('100'),
+          montoFinal: lote.hectareas * _d(precio),
+          proveedorId: proveedor.id,
+          nombreProveedor: proveedor.nombre,
+          puntaje: puntaje,
+          historial: [
+            CambioEstado(
+              estado: EstadoSolicitud.abierta,
+              momento: hace(Duration(days: dias + 6)),
+            ),
+            CambioEstado(
+              estado: EstadoSolicitud.adjudicada,
+              momento: hace(Duration(days: dias + 4)),
+            ),
+            CambioEstado(
+              estado: EstadoSolicitud.finalizada,
+              momento: hace(Duration(days: dias + 1)),
+            ),
+            CambioEstado(
+              estado: EstadoSolicitud.calificada,
+              momento: hace(Duration(days: dias)),
+            ),
+          ],
+        ),
+      );
+    }
     for (var i = 0; i < _solicitudes.length; i++) {
       _solicitudes[i] = _solicitudes[i].copiarCon(
         ofertasVigentes: _vigentes(_solicitudes[i].id),

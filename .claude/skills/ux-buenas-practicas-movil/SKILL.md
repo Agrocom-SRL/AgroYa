@@ -33,12 +33,15 @@ Fuente: 15 comparativos «Good vs Bad UX» recopilados por el dueño (zona del p
 
 ## Aplicación en Agrocom
 
-- **Temas:** solo Claro (ciudad, predeterminado) y Oscuro (alto contraste AAA sobre verde profundo). Ver [[dos temas]] en la memoria del proyecto y `lib/nucleo/ui/paleta_campo.dart`.
-- **Color 60/30/10:** 60 % neutros (fondo, superficies), 30 % verde de marca (cabeceras, identidad, navegación activa), 10 % ámbar (CTA, burbujas de ícono, chips de turno y avisos). El grafito para texto y estructura.
-- **Cabecera de perfil y de inicio:** `CabeceraPerfilCampo` (verde, esquinas redondeadas, avatar centrado).
-- **CTA:** `BotonPrimarioCampo` (ámbar) al pie con `BarraAccionesCampo`; secundario `BotonSecundarioCampo`.
+- **Temas:** solo Claro (predeterminado en los dos flavors) y Oscuro (alto contraste AAA sobre verde profundo, no negro puro). Son dos modos, no tres: el oscuro fusiona lo que un diseño anterior separaba en «Oscuro» y «Campo AAA» — detalle en `DESIGN.md` §7 y en el skill `diseno-movil-flutter`. Ver [[dos temas]] en la memoria del proyecto y `lib/nucleo/ui/paleta_campo.dart`.
+- **Color 60/30/10:** 60 % neutros (fondo, superficies), 30 % verde de marca (cabeceras, identidad, navegación activa), 10 % ámbar. En el cliente el ámbar es todavía más estricto: **solo** el botón principal y el contador de notificaciones; toda acción secundaria va en verde, nunca en grafito. El piloto conserva ámbar en CTA, burbujas de ícono, chips de turno y avisos, y grafito para texto y estructura.
+- **Cabecera con identidad:** `CabeceraVerdeCampo` en Propiedades y Comparar ofertas (banda verde, radio 32 solo abajo); `CabeceraPerfilCampo` en Perfil (verde, avatar centrado). El Inicio del cliente ya no lleva cabecera verde: es de fondo claro con un saludo simple y una tarjeta fotográfica como héroe (ver «imagen a sangre» arriba).
+- **CTA:** `BotonPrimarioCampo` (ámbar) al pie, una por pantalla, con `BarraAccionesCampo`; secundario siempre `BotonSecundarioCampo` en verde.
 - **Espaciado:** tokens `EspaciadoCampo`; el padding de una tarjeta es el mismo en los cuatro lados, y entre filas de una misma tarjeta `EspaciadoCampo.m`.
-- **Piloto:** además, objetivos de 56 dp o más y alto contraste; el lote no tiene señal, así que los vacíos y errores explican qué queda guardado sin red.
+- **Toque con feedback:** `PresionableCampo` en toda tarjeta o fila tocable (se encoge a 0,97 en 120 ms; respeta «reducir movimiento»).
+- **Carrusel con peek (patrón «Mis campos»):** tarjetas de ancho fijo que dejan asomar la siguiente, sin avance automático, con una casilla «Ver todas» al final — la variante de este sistema de la pauta 1 (zona del pulgar) y la pauta 12 (consistencia) para listas horizontales.
+- **Mapa + hoja:** un mapa nunca es un bloque aislado — se abre a pantalla completa con `MapaConHojaCampo` y lo que lo acompaña va en su hoja de dos alturas, nunca en una lista separada debajo.
+- **Piloto:** además, objetivos de 56 dp o más (72 dp en sus controles de modo campo) y alto contraste; el lote no tiene señal, así que los vacíos y errores explican qué queda guardado sin red.
 
 ## Checklist rápida antes de abrir el PR
 
@@ -50,3 +53,4 @@ Fuente: 15 comparativos «Good vs Bad UX» recopilados por el dueño (zona del p
 - [ ] ¿Los errores dicen qué hacer?
 - [ ] ¿Las animaciones duran 150 a 300 ms y respetan reducir movimiento?
 - [ ] ¿Solo íconos de Material?
+- [ ] En el cliente, ¿el ámbar aparece solo en el CTA principal y el contador de notificaciones, con toda secundaria en verde?

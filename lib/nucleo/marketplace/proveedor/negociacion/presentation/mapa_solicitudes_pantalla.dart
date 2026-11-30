@@ -677,15 +677,9 @@ class _SeleccionSolicitud extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                child: OutlinedButton(
-                  style: OutlinedButton.styleFrom(
-                    minimumSize: Size.fromHeight(alto),
-                  ),
+                child: BotonSecundarioCampo(
+                  texto: l10n.proveedorNegociacionContraofertar,
                   onPressed: ofertar.enviando ? null : alContraofertar,
-                  child: Text(
-                    l10n.proveedorNegociacionContraofertar,
-                    textAlign: TextAlign.center,
-                  ),
                 ),
               ),
               const SizedBox(width: EspaciadoCampo.m),
@@ -796,13 +790,11 @@ class _Cuerpo extends StatelessWidget {
               const SizedBox(height: EspaciadoCampo.m),
             ],
             if (estado.hayMas)
-              OutlinedButton(
+              BotonSecundarioCampo(
+                texto: estado.cargandoMas
+                    ? l10n.proveedorNegociacionCargando
+                    : l10n.proveedorNegociacionVerMasSolicitudes,
                 onPressed: estado.cargandoMas ? null : cubit.cargarMas,
-                child: Text(
-                  estado.cargandoMas
-                      ? l10n.proveedorNegociacionCargando
-                      : l10n.proveedorNegociacionVerMasSolicitudes,
-                ),
               ),
             if (estado.zonas.isNotEmpty) ...[
               const SizedBox(height: EspaciadoCampo.l),

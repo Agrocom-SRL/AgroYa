@@ -1,10 +1,15 @@
 import 'dart:async';
 
+import 'package:agrocom_field/cliente/cuenta/domain/cuenta_repositorio.dart';
+import 'package:agrocom_field/cliente/solicitar/domain/solicitud_repositorio.dart';
+import 'package:decimal/decimal.dart';
 import 'package:agrocom_field/cliente/solicitar/presentation/mapa_solicitud.dart';
 import 'package:agrocom_field/cliente/solicitar/presentation/solicitar_cubit.dart';
 import 'package:agrocom_field/cliente/solicitar/presentation/solicitar_estado.dart';
 import 'package:agrocom_field/cliente/solicitar/presentation/solicitar_pantalla.dart';
 import 'package:agrocom_field/cliente/solicitudes/domain/solicitud.dart';
+import 'package:agrocom_field/nucleo/marketplace/ui/mapa_con_hoja_campo.dart';
+import 'package:agrocom_field/nucleo/ui/componentes/componentes_campo.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -16,11 +21,16 @@ const _ipad = Size(1194, 834);
 
 const _continuar = ValueKey('solicitar-continuar');
 
-/// Trae [objetivo] a la vista dentro del paso y lo toca.
-Future<void> tocar(WidgetTester tester, Finder objetivo) async {
+/// Trae [objetivo] a la vista dentro del paso y lo toca; con [arriba] lo
+/// busca desplazando hacia arriba.
+Future<void> tocar(
+  WidgetTester tester,
+  Finder objetivo, {
+  bool arriba = false,
+}) async {
   await tester.scrollUntilVisible(
     objetivo,
-    120,
+    arriba ? -120 : 120,
     scrollable: find.byType(Scrollable).first,
   );
   await tester.ensureVisible(objetivo);
@@ -29,52 +39,83 @@ Future<void> tocar(WidgetTester tester, Finder objetivo) async {
   await tester.pumpAndSettle();
 }
 
+/// Abre la hoja de días del selector [prefijo] (`publicar-fecha` o
+/// `publicar-limite`) y elige el día de [clave]; la hoja se cierra sola.
+Future<void> elegirDia(
+  WidgetTester tester,
+  String clave, {
+  String prefijo = 'publicar-fecha',
+}) async {
+  await tocar(tester, find.byKey(ValueKey('$prefijo-cuadro-dia')));
+  final dia = find.byKey(ValueKey(clave));
+  await tester.ensureVisible(dia);
+  await tester.pumpAndSettle();
+  await tester.tap(dia);
+  await tester.pumpAndSettle();
+}
+
 void main() {
   late RepositorioEspia repo;
   late SolicitarCubit cubit;
   Solicitud? solicitado;
+  Solicitud? alInicio;
 
   setUp(() {
     repo = RepositorioEspia();
     cubit = crearCubit(repo);
     solicitado = null;
+    alInicio = null;
   });
   tearDown(() => cubit.close());
 
-  Widget vista({double escalaTexto = 1, bool sinAnimaciones = false}) =>
-      envolver(
-        repositorio: repo,
-        escalaTexto: escalaTexto,
-        sinAnimaciones: sinAnimaciones,
-        child: BlocProvider.value(
-          value: cubit,
-          child: SolicitarVista(alSolicitado: (s) => solicitado = s),
-        ),
-      );
+  Widget vista({
+    double escalaTexto = 1,
+    bool sinAnimaciones = false,
+    SolicitarCubit? otro,
+  }) => envolver(
+    repositorio: repo,
+    escalaTexto: escalaTexto,
+    sinAnimaciones: sinAnimaciones,
+    child: BlocProvider.value(
+      value: otro ?? cubit,
+      child: SolicitarVista(
+        alSolicitado: (s) => solicitado = s,
+        alVolverAlInicio: (s) => alInicio = s,
+      ),
+    ),
+  );
 
   bool botonHabilitado(WidgetTester tester) =>
-      tester.widget<FilledButton>(find.byKey(_continuar)).onPressed != null;
+      tester
+          .widget<FilledButton>(
+            find.descendant(
+              of: find.byKey(_continuar),
+              matching: find.byType(FilledButton),
+            ),
+          )
+          .onPressed !=
+      null;
 
-  testWidgets('recorre los cuatro pasos y confirma con un solo botón', (
-    tester,
-  ) async {
+  testWidgets('recorre los cuatro pasos, publica y confirma', (tester) async {
     prepararPantalla(tester, _telefono);
     await tester.pumpWidget(vista());
     unawaited(cubit.cargar());
     await tester.pumpAndSettle();
 
-    expect(find.text('Publicar lote'), findsOneWidget);
-    expect(find.text('Paso 1 de 4 · Lote'), findsOneWidget);
+    expect(find.text('Publicar solicitud'), findsOneWidget);
+    expect(find.text('1 de 4'), findsOneWidget);
+    expect(find.bySemanticsLabel('Paso 1 de 4: Propiedad'), findsOneWidget);
     expect(find.byType(MapaSolicitud), findsOneWidget);
     expect(botonHabilitado(tester), isFalse);
 
-    await tester.tap(find.text('Maíz La Curva'));
+    await tester.tap(find.text('La Curva'));
     await tester.pumpAndSettle();
     expect(find.text('85,5 ha'), findsOneWidget, reason: 'insignia del mapa');
     await tester.tap(find.byKey(_continuar));
     await tester.pumpAndSettle();
 
-    expect(find.text('Paso 2 de 4 · Aplicación'), findsOneWidget);
+    expect(find.text('2 de 4'), findsOneWidget);
+    expect(find.text('✓ Propiedad'), findsOneWidget);
     expect(
       tester
           .widget<TextField>(find.byKey(const ValueKey('solicitar-hectareas')))
@@ -82,15 +123,15 @@ void main() {
           .text,
       '85,5',
     );
+    expect(find.text('de 85,5 ha'), findsOneWidget);
     expect(botonHabilitado(tester), isFalse, reason: 'falta el producto');
-    await tocar(tester, find.text('Insecticida piretroide'));
+    await tocar(tester, find.byKey(const ValueKey('opcion-Insecticida')));
     await tester.tap(find.byKey(_continuar));
     await tester.pumpAndSettle();
 
-    expect(find.text('Paso 3 de 4 · Cuándo'), findsOneWidget);
+    expect(find.text('3 de 4'), findsOneWidget);
     expect(botonHabilitado(tester), isFalse, reason: 'falta la fecha');
-    await tester.tap(find.byKey(const ValueKey('fecha-2')));
-    await tester.pumpAndSettle();
+    await elegirDia(tester, 'fecha-2');
     await tocar(tester, find.byKey(const ValueKey('solicitar-observaciones')));
     await tester.enterText(
       find.byKey(const ValueKey('solicitar-observaciones')),
@@ -100,32 +141,81 @@ void main() {
     await tester.tap(find.byKey(_continuar));
     await tester.pumpAndSettle();
 
-    expect(find.text('Paso 4 de 4 · Precio'), findsOneWidget);
-    expect(find.text('Publicar solicitud'), findsOneWidget);
+    expect(find.text('4 de 4'), findsOneWidget);
     expect(botonHabilitado(tester), isFalse, reason: 'falta el precio');
     await tester.enterText(
       find.byKey(const ValueKey('solicitar-precio')),
       '120',
     );
     await tester.pumpAndSettle();
-    expect(find.textContaining('10.260', findRichText: true), findsWidgets);
+    expect(find.text('Bs 10.260'), findsOneWidget);
+    expect(find.text('85,5 ha × Bs 120'), findsOneWidget);
     expect(botonHabilitado(tester), isTrue);
-    expect(find.byType(FilledButton), findsOneWidget);
+    expect(find.byType(BotonPrimarioCampo), findsOneWidget);
 
     await tester.tap(find.byKey(_continuar));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 10));
-    expect(solicitado, isNotNull);
-    expect(solicitado!.estado, EstadoSolicitud.abierta);
-    expect(solicitado!.precioHaPropuesto.toString(), '120');
+    await tester.pumpAndSettle();
     expect(repo.clavesEnviadas, hasLength(1));
     expect(
       repo.enviadas.single.observaciones,
       'Hay una línea eléctrica al sur',
     );
+
+    // La confirmación es una pantalla propia; nada navega solo.
+    expect(find.text('Tu solicitud está publicada'), findsOneWidget);
+    expect(find.text('Bs 10.260 estimado'), findsOneWidget);
+    expect(solicitado, isNull);
+    await tester.tap(find.byKey(const ValueKey('publicar-ver-solicitud')));
+    await tester.pumpAndSettle();
+    expect(solicitado, isNotNull);
+    expect(solicitado!.estado, EstadoSolicitud.abierta);
+    expect(solicitado!.precioHaPropuesto.toString(), '120');
   });
 
-  testWidgets('doble toque en confirmar envía una sola solicitud', (
+  testWidgets('la confirmación vuelve al inicio con la solicitud', (
+    tester,
+  ) async {
+    prepararPantalla(tester, _telefono);
+    await completarHastaPrecio(cubit);
+    cubit.cambiarPrecio('120');
+    await tester.pumpWidget(vista());
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(_continuar));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const ValueKey('publicar-volver-inicio')));
+    expect(alInicio, isNotNull);
+    expect(solicitado, isNull);
+  });
+
+  testWidgets('el −/+ cambia el precio y el total en vivo', (tester) async {
+    prepararPantalla(tester, _telefono);
+    await completarHastaPrecio(cubit);
+    cubit.cambiarPrecio('80');
+    await tester.pumpWidget(vista());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const ValueKey('selector-mas')));
+    await tester.pumpAndSettle();
+    expect(cubit.state.precio, Decimal.fromInt(81));
+    expect(
+      tester
+          .widget<TextField>(find.byKey(const ValueKey('solicitar-precio')))
+          .controller!
+          .text,
+      '81',
+    );
+    // 85,5 × 81 = 6.925,5: decimal exacto, nunca double.
+    expect(find.text('Bs 6.925,50'), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('selector-menos')));
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('selector-menos')));
+    await tester.pumpAndSettle();
+    expect(cubit.state.precio, Decimal.fromInt(79));
+  });
+
+  testWidgets('doble toque en publicar envía una sola solicitud', (
     tester,
   ) async {
     prepararPantalla(tester, _telefono);
@@ -167,31 +257,132 @@ void main() {
     // «Volver al formulario» devuelve todo lo escrito.
     await tester.tap(find.byKey(const ValueKey('estado-secundaria')));
     await tester.pumpAndSettle();
-    expect(find.text('Paso 4 de 4 · Precio'), findsOneWidget);
-    // El resumen queda bajo el campo de precio: se baja hasta él.
+    expect(find.text('4 de 4'), findsOneWidget);
     await tester.dragUntilVisible(
-      find.text('Insecticida piretroide'),
+      find.text('Insecticida · 1 vez'),
       find.byType(Scrollable).first,
       const Offset(0, -120),
     );
-    expect(find.text('Insecticida piretroide'), findsOneWidget);
-    expect(find.textContaining('10.260', findRichText: true), findsWidgets);
+    expect(find.text('Insecticida · 1 vez'), findsOneWidget);
+    expect(find.text('Bs 10.260'), findsOneWidget);
     expect(solicitado, isNull);
 
     repo.demo.sinConexion = false;
-    await tester.dragUntilVisible(
-      find.byKey(_continuar),
-      find.byType(Scrollable).first,
-      const Offset(0, 120),
-    );
     await tester.tap(find.byKey(_continuar));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 10));
-    expect(solicitado, isNotNull);
+    await tester.pumpAndSettle();
+    expect(find.text('Tu solicitud está publicada'), findsOneWidget);
     expect(repo.clavesEnviadas, ['clave-1', 'clave-1']);
   });
 
-  testWidgets('dibujar: cada toque en el mapa marca una esquina', (
+  testWidgets('cuenta sin aprobar: «Publicar solicitud» bloqueado con aviso', (
+    tester,
+  ) async {
+    prepararPantalla(tester, _telefono);
+    final pendiente = SolicitarCubit(
+      repo,
+      reloj: relojDePrueba,
+      claveIdempotencia: 'clave-p',
+      estadoCuenta: EstadoCuentaCliente.pendiente,
+    );
+    addTearDown(pendiente.close);
+    await completarHastaPrecio(pendiente);
+    pendiente.cambiarPrecio('120');
+    await tester.pumpWidget(vista(otro: pendiente));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const ValueKey('publicar-aviso-cuenta')), findsOneWidget);
+    expect(
+      find.text(
+        'Tu cuenta está en revisión. Podrás publicar solicitudes cuando la '
+        'aprobemos.',
+      ),
+      findsOneWidget,
+    );
+    expect(botonHabilitado(tester), isFalse);
+    await tester.tap(find.byKey(_continuar), warnIfMissed: false);
+    await tester.pumpAndSettle();
+    expect(repo.enviadas, isEmpty);
+  });
+
+  testWidgets('el 403 del servidor deja el formulario con el aviso', (
+    tester,
+  ) async {
+    prepararPantalla(tester, _telefono);
+    await completarHastaPrecio(cubit);
+    cubit.cambiarPrecio('120');
+    repo.demo.cuentaNoAprobada = true;
+    await tester.pumpWidget(vista());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(_continuar));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('solicitar-error-envio')), findsNothing);
+    expect(find.byKey(const ValueKey('publicar-aviso-cuenta')), findsOneWidget);
+    expect(botonHabilitado(tester), isFalse);
+  });
+
+  testWidgets('urgente: la app sugiere, el cliente marca y elige el límite', (
+    tester,
+  ) async {
+    prepararPantalla(tester, _telefono);
+    await cubit.cargar();
+    cubit
+      ..elegirLote(cubit.state.lotes[1])
+      ..alternarProducto('Insecticida');
+    await cubit.avanzar();
+    await cubit.avanzar();
+    await tester.pumpWidget(vista());
+    await tester.pumpAndSettle();
+
+    expect(
+      find.byKey(const ValueKey('publicar-sugerencia-urgente')),
+      findsNothing,
+    );
+    await elegirDia(tester, 'fecha-0');
+    expect(
+      find.byKey(const ValueKey('publicar-sugerencia-urgente')),
+      findsOneWidget,
+    );
+    expect(cubit.state.urgente, isFalse, reason: 'nunca la marca sola');
+    expect(botonHabilitado(tester), isTrue);
+
+    await tocar(tester, find.byKey(const ValueKey('publicar-marcar-urgente')));
+    expect(cubit.state.urgente, isTrue);
+    expect(
+      find.byKey(const ValueKey('publicar-sugerencia-urgente')),
+      findsNothing,
+    );
+    await tester.scrollUntilVisible(
+      find.text('Elige la fecha límite.'),
+      120,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('Elige la fecha límite.'), findsOneWidget);
+    expect(botonHabilitado(tester), isFalse, reason: 'falta la fecha límite');
+
+    // Las fechas límite anteriores a la deseada no se ofrecen.
+    await tocar(
+      tester,
+      find.byKey(const ValueKey('publicar-limite-cuadro-dia')),
+    );
+    expect(find.byKey(const ValueKey('fecha-limite-0')), findsNothing);
+    await tester.tap(find.byKey(const ValueKey('fecha-limite-2')));
+    await tester.pumpAndSettle();
+    expect(cubit.state.fechaLimite, DateTime(2026, 11, 25));
+    await tocar(tester, find.byKey(const ValueKey('motivo-plaga')));
+    expect(cubit.state.motivoUrgencia, MotivoUrgencia.plaga);
+    expect(botonHabilitado(tester), isTrue);
+
+    await tocar(
+      tester,
+      find.byKey(const ValueKey('publicar-urgente')),
+      arriba: true,
+    );
+    expect(cubit.state.urgente, isFalse);
+    expect(find.text('Fecha límite'), findsNothing);
+  });
+
+  testWidgets('agregar propiedad abre su página y la deja elegida', (
     tester,
   ) async {
     prepararPantalla(tester, _telefono);
@@ -199,72 +390,135 @@ void main() {
     unawaited(cubit.cargar());
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byKey(const ValueKey('modo-dibujo')));
-    await tester.pumpAndSettle();
-    expect(cubit.state.modoLote, ModoLote.dibujo);
-    expect(find.textContaining('Toca el mapa'), findsOneWidget);
-
-    final mapa = tester.getRect(find.byType(MapaSolicitud));
-    for (final toque in [
-      mapa.center + const Offset(-80, -60),
-      mapa.center + const Offset(80, -60),
-      mapa.center + const Offset(80, 60),
-    ]) {
-      await tester.tapAt(toque);
-      await tester.pump(const Duration(milliseconds: 400));
-    }
-    await tester.pumpAndSettle();
-
-    expect(cubit.state.vertices, hasLength(3));
-    expect(cubit.state.contornoCerrado, isTrue);
-    expect(find.textContaining('Contorno listo'), findsOneWidget);
-    expect(botonHabilitado(tester), isTrue);
-    expect(
-      find.descendant(
-        of: find.byType(MapaSolicitud),
-        matching: find.textContaining(' ha'),
-      ),
-      findsOneWidget,
-      reason: 'la superficie se ve en grande sobre el mapa',
+    await tocar(
+      tester,
+      find.byKey(const ValueKey('solicitar-agregar-propiedad')),
     );
+    // La página de Agregar propiedad (1e): pin fijo en el centro del mapa,
+    // campos del catálogo y «Guardar propiedad» bloqueado hasta completar.
+    expect(find.text('Agregar propiedad'), findsWidgets);
+    expect(
+      find.byKey(const ValueKey('mapa-punto-central-pin')),
+      findsOneWidget,
+    );
+    final guardar = find.descendant(
+      of: find.byKey(const ValueKey('propiedad-guardar')),
+      matching: find.byType(FilledButton),
+    );
+    expect(
+      tester.widget<FilledButton>(guardar).onPressed,
+      isNull,
+      reason: 'sin nombre, hectáreas ni cultivo no se guarda',
+    );
+    Finder campo(String clave) => find.descendant(
+      of: find.byKey(ValueKey(clave)),
+      matching: find.byType(TextField),
+    );
+    Future<void> tocarEnPagina(Finder objetivo) async {
+      await tester.ensureVisible(objetivo);
+      await tester.pumpAndSettle();
+      await tester.tap(objetivo);
+      await tester.pumpAndSettle();
+    }
 
-    await tocar(tester, find.byKey(const ValueKey('dibujo-deshacer')));
-    expect(cubit.state.vertices, hasLength(2));
-    expect(botonHabilitado(tester), isFalse);
+    await tester.enterText(campo('propiedad-nombre'), 'Lote Norte');
+    await tester.enterText(campo('propiedad-hectareas'), '120');
+    await tester.pumpAndSettle();
+    await tocarEnPagina(find.byKey(const ValueKey('propiedad-cultivo')));
+    await tester.tap(find.text('Soya').last);
+    await tester.pumpAndSettle();
+    await tocarEnPagina(
+      find.byKey(const ValueKey('opcion-TipoTerreno.muchosObstaculos')),
+    );
+    await tester.enterText(campo('propiedad-distancia'), '12');
+    await tester.pumpAndSettle();
+    expect(tester.widget<FilledButton>(guardar).onPressed, isNotNull);
+    await tocarEnPagina(find.byKey(const ValueKey('propiedad-guardar')));
 
-    await tocar(tester, find.byKey(const ValueKey('dibujo-borrar')));
-    expect(cubit.state.vertices, isEmpty);
+    expect(cubit.state.modoLote, ModoLote.nueva);
+    expect(cubit.state.lote!.nombre, 'Lote Norte');
+    expect(cubit.state.tipoTerreno, TipoTerreno.muchosObstaculos);
+    expect(cubit.state.distanciaKm, Decimal.fromInt(12));
+    // La nueva va primero: se vuelve arriba de la lista para verla.
+    await tester.scrollUntilVisible(
+      find.text('Lote Norte'),
+      -120,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('Lote Norte'), findsOneWidget);
+    expect(find.text('Propiedad nueva'), findsOneWidget);
   });
 
-  testWidgets('arrastrar una esquina la mueve a ella y no al mapa', (
+  testWidgets(
+    'el paso aplicación: aplicaciones, tipo, productos según el tipo y '
+    'terreno',
+    (tester) async {
+      prepararPantalla(tester, _telefono);
+      await tester.pumpWidget(vista());
+      unawaited(cubit.cargar());
+      await tester.pumpAndSettle();
+      cubit.elegirLote(cubit.state.lotes[1]);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(_continuar));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.byKey(const ValueKey('aplicacion-propiedad')),
+        findsOneWidget,
+      );
+      // Las aplicaciones van justo debajo del cultivo, antes del producto.
+      final aplicaciones = tester.getRect(
+        find.byKey(const ValueKey('solicitar-aplicaciones')),
+      );
+      final tipo = tester.getRect(
+        find.byKey(const ValueKey('opcion-TipoProducto.liquido')),
+      );
+      expect(tipo.top, greaterThan(aplicaciones.bottom));
+      await tocar(tester, find.byKey(const ValueKey('selector-mas')));
+      expect(cubit.state.aplicaciones, 2);
+      await tocar(tester, find.byKey(const ValueKey('selector-mas')));
+      await tocar(tester, find.byKey(const ValueKey('selector-mas')));
+      expect(cubit.state.aplicaciones, 3, reason: 'de 1 a 3');
+
+      await tocar(tester, find.byKey(const ValueKey('opcion-Insecticida')));
+      await tocar(tester, find.byKey(const ValueKey('opcion-Fertilizante')));
+      expect(cubit.state.productosElegidos, ['Insecticida', 'Fertilizante']);
+      await tocar(tester, find.byKey(const ValueKey('opcion-Insecticida')));
+      expect(cubit.state.productosElegidos, ['Fertilizante']);
+      expect(find.byKey(const ValueKey('opcion-Coadyuvante')), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey('opcion-Semilla de pasto')),
+        findsNothing,
+      );
+      await tocar(
+        tester,
+        find.byKey(const ValueKey('opcion-TipoProducto.solido')),
+        arriba: true,
+      );
+      expect(cubit.state.tipoProducto, TipoProducto.solido);
+      expect(find.byKey(const ValueKey('opcion-Coadyuvante')), findsNothing);
+      expect(
+        find.byKey(const ValueKey('opcion-Semilla de pasto')),
+        findsOneWidget,
+      );
+      expect(cubit.state.productosElegidos, ['Fertilizante']);
+      await tocar(
+        tester,
+        find.byKey(const ValueKey('opcion-TipoTerreno.muchosObstaculos')),
+      );
+      expect(cubit.state.tipoTerreno, TipoTerreno.muchosObstaculos);
+      await tester.enterText(
+        find.byKey(const ValueKey('solicitar-distancia')),
+        '12',
+      );
+      await tester.pumpAndSettle();
+      expect(cubit.state.distanciaKm, Decimal.fromInt(12));
+    },
+  );
+
+  testWidgets('tocar el pin de una propiedad en el mapa la elige', (
     tester,
   ) async {
-    prepararPantalla(tester, _telefono);
-    await cubit.cargar();
-    cubit.cambiarModoLote(ModoLote.dibujo);
-    contornoDePrueba.forEach(cubit.agregarVertice);
-    await tester.pumpWidget(vista());
-    await tester.pumpAndSettle();
-
-    final esquina = find.byKey(const ValueKey('vertice-0'));
-    final otra = find.byKey(const ValueKey('vertice-2'));
-    final posicionOtra = tester.getCenter(otra);
-    final antes = cubit.state.vertices.first;
-    final areaAntes = cubit.state.hectareas!;
-
-    // La esquina 0 es la del suroeste: hacia la izquierda agranda el lote.
-    await tester.drag(esquina, const Offset(-40, 0));
-    await tester.pumpAndSettle();
-
-    final despues = cubit.state.vertices.first;
-    expect(despues.longitud, lessThan(antes.longitud));
-    expect(despues.latitud, closeTo(antes.latitud, 0.0005));
-    expect(cubit.state.vertices.sublist(1), contornoDePrueba.sublist(1));
-    expect(cubit.state.hectareas, greaterThan(areaAntes));
-    expect(tester.getCenter(otra), posicionOtra, reason: 'el mapa no se movió');
-  });
-
-  testWidgets('tocar un lote en el mapa lo elige', (tester) async {
     prepararPantalla(tester, _telefono);
     final unico = RepositorioEspia(
       lotes: [RepositorioEspia().almacen.datos.lotes[1]],
@@ -284,10 +538,92 @@ void main() {
     await tester.pumpAndSettle();
     expect(c.state.loteGuardado, isNull);
 
-    await tester.tapAt(tester.getCenter(find.byType(MapaSolicitud)));
+    await tester.tap(
+      find.byKey(ValueKey('pin-lote-${c.state.lotes.first.id}')),
+    );
     await tester.pump(const Duration(milliseconds: 400));
     await tester.pumpAndSettle();
-    expect(c.state.loteGuardado?.nombre, 'Maíz La Curva');
+    expect(c.state.loteGuardado?.nombre, 'La Curva');
+  });
+
+  testWidgets('la cabecera: ✕ a la derecha del título y flecha desde el '
+      'paso 2, en la misma fila', (tester) async {
+    prepararPantalla(tester, _telefono);
+    await tester.pumpWidget(vista());
+    unawaited(cubit.cargar());
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const ValueKey('solicitar-atras')), findsNothing);
+    final cerrar = tester.getRect(
+      find.byKey(const ValueKey('solicitar-cerrar')),
+    );
+    final titulo = tester.getRect(find.text('Publicar solicitud'));
+    final cuenta = tester.getRect(find.text('1 de 4'));
+    expect(cerrar.left, greaterThan(cuenta.right));
+    expect(cuenta.left, greaterThan(titulo.right));
+    expect((cerrar.center.dy - titulo.center.dy).abs(), lessThan(4));
+    expect(find.byTooltip('Cerrar'), findsOneWidget);
+
+    cubit.elegirLote(cubit.state.lotes[1]);
+    await cubit.avanzar();
+    await tester.pumpAndSettle();
+    final atras = tester.getRect(find.byKey(const ValueKey('solicitar-atras')));
+    expect(
+      atras.right,
+      lessThanOrEqualTo(tester.getRect(find.text('Publicar solicitud')).left),
+    );
+    expect((atras.center.dy - cerrar.center.dy).abs(), lessThan(1));
+  });
+
+  testWidgets('la cabecera al 200 %: nada se solapa', (tester) async {
+    prepararPantalla(tester, const Size(360, 740));
+    await cubit.cargar();
+    cubit.elegirLote(cubit.state.lotes[1]);
+    await cubit.avanzar();
+    await tester.pumpWidget(vista(escalaTexto: 2));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    final atras = tester.getRect(find.byKey(const ValueKey('solicitar-atras')));
+    final cerrar = tester.getRect(
+      find.byKey(const ValueKey('solicitar-cerrar')),
+    );
+    final paso = tester.getRect(find.text('2 de 4 · Aplicación'));
+    final titulo = tester.getRect(find.text('Publicar solicitud'));
+    expect(paso.left, greaterThanOrEqualTo(atras.right));
+    expect(cerrar.left, greaterThanOrEqualTo(paso.right));
+    expect(titulo.top, greaterThanOrEqualTo(cerrar.bottom - 1));
+  });
+
+  testWidgets('la ✕ cierra el flujo', (tester) async {
+    prepararPantalla(tester, _telefono);
+    await tester.pumpWidget(
+      envolver(
+        repositorio: repo,
+        child: Builder(
+          builder: (context) => TextButton(
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => Scaffold(
+                  body: BlocProvider.value(
+                    value: cubit,
+                    child: SolicitarVista(alSolicitado: (_) {}),
+                  ),
+                ),
+              ),
+            ),
+            child: const Text('abrir'),
+          ),
+        ),
+      ),
+    );
+    unawaited(cubit.cargar());
+    await tester.tap(find.text('abrir'));
+    await tester.pumpAndSettle();
+    expect(find.text('1 de 4'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('solicitar-cerrar')));
+    await tester.pumpAndSettle();
+    expect(find.text('1 de 4'), findsNothing);
+    expect(find.text('abrir'), findsOneWidget);
   });
 
   testWidgets('el paso anterior conserva lo escrito', (tester) async {
@@ -298,10 +634,10 @@ void main() {
 
     await tester.tap(find.byKey(const ValueKey('solicitar-atras')));
     await tester.pumpAndSettle();
-    expect(find.text('Paso 3 de 4 · Cuándo'), findsOneWidget);
+    expect(find.text('3 de 4'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('solicitar-atras')));
     await tester.pumpAndSettle();
-    expect(find.text('Paso 2 de 4 · Aplicación'), findsOneWidget);
+    expect(find.text('2 de 4'), findsOneWidget);
     expect(
       tester
           .widget<TextField>(find.byKey(const ValueKey('solicitar-hectareas')))
@@ -334,10 +670,12 @@ void main() {
     repo.fallaLaCarga = false;
     await tester.tap(find.byKey(const ValueKey('solicitar-reintentar-carga')));
     await tester.pumpAndSettle();
-    expect(find.text('Paso 1 de 4 · Lote'), findsOneWidget);
+    expect(find.text('1 de 4'), findsOneWidget);
   });
 
-  testWidgets('sin lotes guardados orienta a dibujar', (tester) async {
+  testWidgets('sin propiedades guardadas orienta a agregar una', (
+    tester,
+  ) async {
     prepararPantalla(tester, _telefono);
     final vacio = RepositorioEspia(lotes: const []);
     final c = crearCubit(vacio);
@@ -353,10 +691,12 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.textContaining('Toca el mapa'), findsOneWidget);
-    await tester.tap(find.byKey(const ValueKey('modo-guardado')));
-    await tester.pumpAndSettle();
-    expect(find.text('Todavía no tienes lotes guardados'), findsOneWidget);
+    expect(find.text('Aún no tienes propiedades'), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('solicitar-agregar-propiedad')),
+      findsOneWidget,
+    );
+    expect(botonHabilitado(tester), isFalse);
   });
 
   testWidgets('iPad horizontal: mapa y formulario lado a lado en cada paso', (
@@ -368,15 +708,15 @@ void main() {
     await tester.pumpAndSettle();
 
     Rect mapa() => tester.getRect(find.byType(MapaSolicitud));
-    final titulo = tester.getRect(find.text('Publicar lote'));
+    final titulo = tester.getRect(find.text('Publicar solicitud'));
     expect(mapa().height, greaterThan(700));
     expect(mapa().right, lessThanOrEqualTo(titulo.left));
 
-    await tester.tap(find.text('Maíz La Curva'));
+    await tester.tap(find.text('La Curva'));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(_continuar));
     await tester.pumpAndSettle();
-    expect(find.text('Paso 2 de 4 · Aplicación'), findsOneWidget);
+    expect(find.text('2 de 4'), findsOneWidget);
     expect(find.byType(MapaSolicitud), findsOneWidget);
     expect(mapa().width, greaterThan(600));
   });
@@ -390,25 +730,29 @@ void main() {
     await tester.pumpAndSettle();
     cubit
       ..elegirLote(cubit.state.lotes[1])
-      ..elegirProducto('Fungicida triazol + estrobilurina');
+      ..alternarProducto('Fungicida');
     await tester.pumpAndSettle();
     for (final paso in PasoSolicitud.values.skip(1)) {
       if (paso == PasoSolicitud.precio) {
-        cubit.elegirFecha(cubit.state.fechas.first);
+        cubit
+          ..elegirFecha(cubit.state.fechas.first)
+          ..cambiarUrgente(true)
+          ..elegirFechaLimite(DateTime(2026, 11, 25));
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull, reason: 'urgente');
       }
       unawaited(cubit.avanzar());
       await tester.pumpAndSettle();
       expect(cubit.state.paso, paso);
       expect(tester.takeException(), isNull, reason: 'paso ${paso.name}');
     }
-    cubit.cambiarModoLote(ModoLote.dibujo);
-    contornoDePrueba.forEach(cubit.agregarVertice);
-    cubit
-      ..retroceder()
-      ..retroceder()
-      ..retroceder();
+    cubit.cambiarPrecio('118,40');
     await tester.pumpAndSettle();
-    expect(tester.takeException(), isNull);
+    expect(tester.takeException(), isNull, reason: 'precio');
+    unawaited(cubit.avanzar());
+    await tester.pumpAndSettle();
+    expect(find.text('Tu solicitud está publicada'), findsOneWidget);
+    expect(tester.takeException(), isNull, reason: 'confirmación');
   });
 
   testWidgets('los controles tienen semántica y objetivo táctil de 48', (
@@ -424,14 +768,121 @@ void main() {
 
     cubit
       ..elegirLote(cubit.state.lotes[1])
-      ..elegirProducto('Insecticida piretroide');
+      ..alternarProducto('Insecticida');
     for (var i = 0; i < 3; i++) {
-      if (i == 2) cubit.elegirFecha(cubit.state.fechas[2]);
+      // El paso «Cuándo» se revisa con la urgencia abierta.
+      if (i == 1) {
+        cubit
+          ..elegirFecha(cubit.state.fechas[2])
+          ..cambiarUrgente(true);
+      }
+      if (i == 2) cubit.elegirFechaLimite(DateTime(2026, 11, 28));
       unawaited(cubit.avanzar());
       await tester.pumpAndSettle();
       await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
       await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
     }
+    semantica.dispose();
+  });
+
+  testWidgets('el mapa del paso 1 abre a pantalla completa: el pin resalta '
+      'su fila y la fila elige la propiedad y vuelve', (tester) async {
+    prepararPantalla(tester, _telefono);
+    await tester.pumpWidget(vista());
+    unawaited(cubit.cargar());
+    await tester.pumpAndSettle();
+    final lotes = cubit.state.lotes;
+    final elegida = lotes.last;
+
+    await tester.tap(find.byKey(const ValueKey('solicitar-mapa-completo')));
+    await tester.pumpAndSettle();
+    expect(find.byType(MapaConHojaCampo), findsOneWidget);
+    expect(find.text('Toca una propiedad para elegirla.'), findsOneWidget);
+    for (final l in lotes) {
+      expect(
+        find.byKey(ValueKey('publicar-mapa-propiedad-${l.id}')),
+        findsOneWidget,
+      );
+    }
+
+    // El pin solo resalta: la elección sigue en el cubit.
+    await tester.tap(find.byKey(ValueKey('pin-${elegida.id}')));
+    await tester.pumpAndSettle();
+    final fila = find.byKey(ValueKey('publicar-mapa-propiedad-${elegida.id}'));
+    expect(tester.widget<TarjetaFotoFilaCampo>(fila).seleccionada, isTrue);
+    expect(cubit.state.loteGuardado, isNull);
+
+    await tester.ensureVisible(fila);
+    await tester.pumpAndSettle();
+    await tester.tap(fila);
+    await tester.pumpAndSettle();
+    expect(cubit.state.loteGuardado?.id, elegida.id);
+    expect(find.byType(MapaConHojaCampo), findsNothing);
+    expect(find.text('1 de 4'), findsOneWidget);
+    expect(botonHabilitado(tester), isTrue);
+  });
+
+  testWidgets('la fecha va en tres cuadros que abren una hoja de media '
+      'pantalla como mucho', (tester) async {
+    final semantica = tester.ensureSemantics();
+    prepararPantalla(tester, _telefono);
+    await cubit.cargar();
+    cubit
+      ..elegirLote(cubit.state.lotes[1])
+      ..alternarProducto('Insecticida');
+    await cubit.avanzar();
+    await cubit.avanzar();
+    await tester.pumpWidget(vista());
+    await tester.pumpAndSettle();
+
+    // Sin fecha, tres cuadros vacíos y ninguna rejilla en la pantalla.
+    expect(find.byKey(const ValueKey('fecha-2')), findsNothing);
+    expect(find.bySemanticsLabel('Día, sin elegir. Elegir'), findsOneWidget);
+    expect(
+      tester
+          .getSize(find.byKey(const ValueKey('publicar-calendario-fecha')))
+          .height,
+      lessThan(80),
+    );
+
+    // El mes elegido a medias vive en el cubit.
+    await tocar(
+      tester,
+      find.byKey(const ValueKey('publicar-fecha-cuadro-mes')),
+    );
+    expect(
+      tester.getSize(find.byType(HojaInferiorCampo)).height,
+      lessThanOrEqualTo(_telefono.height * 0.5),
+    );
+    await tester.tap(find.byKey(const ValueKey('calendario-mes-2026-12')));
+    await tester.pumpAndSettle();
+    expect(cubit.state.cuadrosFecha, const FechaEnCuadros(anio: 2026, mes: 12));
+    expect(cubit.state.fecha, isNull);
+    expect(botonHabilitado(tester), isFalse, reason: 'falta el día');
+
+    await tocar(
+      tester,
+      find.byKey(const ValueKey('publicar-fecha-cuadro-dia')),
+    );
+    expect(find.text('diciembre de 2026'), findsOneWidget);
+    expect(
+      tester.getSize(find.byType(HojaInferiorCampo)).height,
+      lessThanOrEqualTo(_telefono.height * 0.5),
+    );
+    await tester.tap(find.byKey(const ValueKey('fecha-14')));
+    await tester.pumpAndSettle();
+    expect(find.byType(HojaInferiorCampo), findsNothing);
+    expect(cubit.state.fecha, DateTime(2026, 12, 8));
+    expect(find.bySemanticsLabel('Día, 8. Cambiar'), findsOneWidget);
+    expect(botonHabilitado(tester), isTrue);
+
+    // La fecha límite usa los mismos cuadros (con una fecha deseada dentro
+    // de su tope de 14 días).
+    cubit.elegirFecha(DateTime(2026, 11, 26));
+    await tester.pumpAndSettle();
+    await tocar(tester, find.byKey(const ValueKey('publicar-urgente')));
+    await elegirDia(tester, 'fecha-limite-4', prefijo: 'publicar-limite');
+    expect(cubit.state.fechaLimite, DateTime(2026, 11, 27));
     semantica.dispose();
   });
 }

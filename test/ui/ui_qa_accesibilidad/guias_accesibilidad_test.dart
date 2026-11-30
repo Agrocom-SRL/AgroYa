@@ -60,7 +60,12 @@ void main() {
               AppCliente(dependencias: dependenciasDePrueba(almacenDePrueba())),
             );
             await asentar(tester, veces: 12);
-            for (final pestana in ['Inicio', 'Lotes', 'Servicios', 'Perfil']) {
+            for (final pestana in [
+              'Inicio',
+              'Propiedades',
+              'Solicitudes',
+              'Perfil',
+            ]) {
               await tester.tap(find.text(pestana).last);
               await asentar(tester, veces: 12);
               await _auditar(tester);

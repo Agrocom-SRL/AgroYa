@@ -95,7 +95,7 @@ class DatosDemo {
       ),
       Lote(
         id: 'lote-maiz-sur',
-        nombre: 'Maíz La Curva',
+        nombre: 'La Curva',
         zona: 'San Julián',
         cultivo: 'Maíz',
         hectareas: _d('85.5'),
@@ -147,6 +147,34 @@ class DatosDemo {
           nsM: 520,
           eoM: 930,
           giroGrados: 3,
+        ),
+      ),
+      Lote(
+        id: 'lote-tajibos',
+        nombre: 'Los Tajibos',
+        zona: 'Cuatro Cañadas',
+        cultivo: 'Soya',
+        hectareas: _d('150.0'),
+        poligono: _parcela(
+          -17.2210,
+          -62.5120,
+          nsM: 1100,
+          eoM: 1360,
+          giroGrados: -7,
+        ),
+      ),
+      Lote(
+        id: 'lote-pozo-azul',
+        nombre: 'Pozo Azul',
+        zona: 'Pailón',
+        cultivo: 'Maíz',
+        hectareas: _d('96.0'),
+        poligono: _parcela(
+          -17.6230,
+          -62.7710,
+          nsM: 860,
+          eoM: 1120,
+          giroGrados: 9,
         ),
       ),
     ];
@@ -426,6 +454,33 @@ class DatosDemo {
         autor: 'Daniela Egüez',
         puntaje: 5,
         fecha: hace(const Duration(days: 27)),
+      ),
+      CalificacionRecibida(
+        servicioId: 'srv-1024',
+        autor: 'Jorge Suárez Ribera',
+        puntaje: 4,
+        fecha: hace(const Duration(days: 44)),
+        comentario: 'Buen trato. El agua para la mezcla tardó un poco.',
+      ),
+      CalificacionRecibida(
+        servicioId: 'srv-1017',
+        autor: 'Carla Méndez Paz',
+        puntaje: 5,
+        fecha: hace(const Duration(days: 61)),
+        comentario: 'Pago puntual y el lote tal como lo describió.',
+      ),
+      CalificacionRecibida(
+        servicioId: 'srv-1009',
+        autor: 'Ana Lucía Gutiérrez',
+        puntaje: 3,
+        fecha: hace(const Duration(days: 85)),
+        comentario: 'Cambió la hora de inicio dos veces.',
+      ),
+      CalificacionRecibida(
+        servicioId: 'srv-1002',
+        autor: 'Rodrigo Sandoval',
+        puntaje: 5,
+        fecha: hace(const Duration(days: 112)),
       ),
     ];
   }

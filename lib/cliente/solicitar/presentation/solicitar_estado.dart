@@ -2,20 +2,26 @@ import 'package:decimal/decimal.dart';
 import 'package:flutter/foundation.dart';
 
 import '../../../nucleo/marketplace/dominio/dominio.dart';
+import '../../../nucleo/ui/componentes/fecha_en_cuadros.dart';
 import '../../contactos/domain/contacto.dart';
+import '../../cuenta/domain/cuenta_repositorio.dart' show EstadoCuentaCliente;
 import '../../solicitudes/domain/solicitud.dart';
 import '../domain/reglas_solicitud.dart';
+import '../domain/solicitud_repositorio.dart'
+    show MotivoUrgencia, TipoProducto, TipoTerreno;
 
 /// Pasos del flujo, uno por pantalla.
 enum PasoSolicitud { lote, aplicacion, cuando, precio }
 
-/// Cómo indica el cliente el terreno: uno ya registrado o un contorno nuevo.
-enum ModoLote { guardado, dibujo }
+/// Cómo indica el cliente el terreno: uno ya registrado o una propiedad nueva
+/// marcada con un punto en el mapa.
+enum ModoLote { guardado, nueva }
 
 enum CargaSolicitud { cargando, lista, error }
 
-/// Por qué no salió la solicitud.
-enum FalloEnvio { sinConexion, rechazado, desconocido }
+/// Por qué no salió la solicitud. [cuentaNoAprobada] no es una pantalla de
+/// error: deja el formulario con la publicación bloqueada y su aviso.
+enum FalloEnvio { sinConexion, rechazado, cuentaNoAprobada, desconocido }
 
 const _sinCambio = Object();
 
@@ -27,19 +33,28 @@ class SolicitarEstado {
     required this.claveIdempotencia,
     this.carga = CargaSolicitud.cargando,
     this.lotes = const [],
-    this.productos = const [],
+    this.catalogoProductos = const {},
     this.cultivos = const [],
     this.fechas = const [],
+    this.fechasLimite = const [],
     this.paso = PasoSolicitud.lote,
     this.avanza = true,
     this.modoLote = ModoLote.guardado,
     this.loteGuardado,
-    this.vertices = const [],
+    this.loteNuevo,
+    this.tipoTerreno = TipoTerreno.limpio,
+    this.distanciaTexto = '',
     this.hectareasTexto = '',
     this.cultivo,
-    this.producto,
-    this.fecha,
+    this.productosElegidos = const [],
+    this.tipoProducto = TipoProducto.liquido,
+    this.aplicaciones = 1,
+    this.cuadrosFecha = FechaEnCuadros.vacia,
     this.errorFecha,
+    this.urgente = false,
+    this.cuadrosLimite = FechaEnCuadros.vacia,
+    this.errorFechaLimite,
+    this.motivoUrgencia,
     this.accesos = '',
     this.observaciones = '',
     this.precioTexto = '',
@@ -50,17 +65,23 @@ class SolicitarEstado {
     this.solicitud,
     this.contactos = const [],
     this.contactoId,
+    this.estadoCuenta = EstadoCuentaCliente.aprobado,
   });
 
   /// Nace al abrir el formulario y viaja en cada reintento.
   final String claveIdempotencia;
   final CargaSolicitud carga;
   final List<Lote> lotes;
-  final List<String> productos;
+
+  /// Los productos que se pueden marcar, por presentación.
+  final Map<TipoProducto, List<String>> catalogoProductos;
   final List<String> cultivos;
 
-  /// Fechas que se pueden elegir (anticipación mínima ya aplicada).
+  /// Fechas que se pueden elegir, de mañana a la anticipación máxima.
   final List<DateTime> fechas;
+
+  /// Fechas límite que se pueden elegir para una urgente (de hoy al tope).
+  final List<DateTime> fechasLimite;
   final PasoSolicitud paso;
 
   /// Sentido del último cambio de paso, para la transición.
@@ -68,15 +89,72 @@ class SolicitarEstado {
   final ModoLote modoLote;
   final Lote? loteGuardado;
 
-  /// Esquinas del contorno dibujado, en el orden en que se marcaron.
-  final List<GeoPunto> vertices;
+  /// La propiedad nueva que el cliente agregó en su página (un punto en el
+  /// mapa); se crea en el servidor al publicar.
+  final Lote? loteNuevo;
+
+  final TipoTerreno tipoTerreno;
+
+  /// Distancia en km desde la hacienda hasta el terreno, tal cual se escribió.
+  final String distanciaTexto;
 
   /// Lo que hay escrito en el campo de hectáreas, tal cual.
   final String hectareasTexto;
   final String? cultivo;
-  final String? producto;
-  final DateTime? fecha;
+
+  /// Productos marcados (se pueden aplicar varios), todos de la
+  /// presentación elegida.
+  final List<String> productosElegidos;
+
+  /// La presentación elegida: se elige primero y decide [productos].
+  final TipoProducto tipoProducto;
+
+  /// Número de aplicaciones de la fumigación (1 a 3).
+  final int aplicaciones;
+
+  /// Los productos que se ofrecen para la presentación elegida.
+  List<String> get productos => catalogoProductos[tipoProducto] ?? const [];
+
+  /// Los productos marcados como un solo texto, o `null` si no hay ninguno.
+  String? get producto =>
+      productosElegidos.isEmpty ? null : productosElegidos.join(', ');
+
+  /// La fecha deseada como se eligió en los cuadros «Año | Mes | Día»;
+  /// puede estar a medias mientras el cliente la arma.
+  final FechaEnCuadros cuadrosFecha;
+
+  /// La fecha deseada completa, o `null` mientras falte algún cuadro.
+  DateTime? get fecha => cuadrosFecha.fecha;
   final String? errorFecha;
+
+  /// La declaró el cliente con «Es urgente»; la app nunca la marca sola.
+  final bool urgente;
+
+  /// La fecha límite de la urgente en sus cuadros (puede estar a medias).
+  final FechaEnCuadros cuadrosLimite;
+
+  /// Fecha límite de la urgente: obligatoria mientras [urgente].
+  DateTime? get fechaLimite => cuadrosLimite.fecha;
+
+  /// Primer día que se ofrece como fecha límite: de hoy en adelante y nunca
+  /// antes de la fecha deseada; `null` sin fechas límite posibles.
+  DateTime? get primerDiaLimite {
+    if (fechasLimite.isEmpty) return null;
+    final f = fecha;
+    return f != null && f.isAfter(fechasLimite.first) ? f : fechasLimite.first;
+  }
+
+  /// Hoy según el reloj del cubit: la primera fecha límite posible (las
+  /// fechas límite van de hoy al tope). Los calendarios lo marcan.
+  DateTime? get hoy => fechasLimite.isEmpty ? null : fechasLimite.first;
+
+  /// Último día que se ofrece como fecha límite (el tope de la urgencia).
+  DateTime? get ultimoDiaLimite =>
+      fechasLimite.isEmpty ? null : fechasLimite.last;
+  final ErrorFechaLimite? errorFechaLimite;
+
+  /// Motivo opcional de la urgencia.
+  final MotivoUrgencia? motivoUrgencia;
 
   /// Cómo se llega al lote, para los pilotos que lo evalúan.
   final String accesos;
@@ -102,13 +180,40 @@ class SolicitarEstado {
   /// El contacto elegido para esta solicitud; por defecto, el principal.
   final int? contactoId;
 
-  bool get contornoCerrado => vertices.length >= 3;
+  /// Estado de aprobación conocido al abrir el flujo. Lo decide el servidor;
+  /// la app solo bloquea «Publicar solicitud» y explica por qué.
+  final EstadoCuentaCliente estadoCuenta;
 
-  /// Superficie que sale del lote elegido o del contorno dibujado.
+  /// La publicación está bloqueada porque la cuenta no está aprobada: lo
+  /// sabía al abrir el flujo o lo dijo el servidor al publicar (`403`).
+  bool get bloqueadaPorCuenta =>
+      !estadoCuenta.aprobada || falloEnvio == FalloEnvio.cuentaNoAprobada;
+
+  /// La fecha límite elegida no sirve para la fecha deseada: es anterior.
+  bool get _fechaLimiteValida =>
+      fechaLimite != null &&
+      errorFechaLimite == null &&
+      (fecha == null || !fechaLimite!.isBefore(fecha!));
+
+  /// Superficie que sale del lote guardado; una propiedad nueva no la trae y
+  /// el cliente la declara.
   Decimal? get hectareasCalculadas => switch (modoLote) {
     ModoLote.guardado => loteGuardado?.hectareas,
-    ModoLote.dibujo => contornoCerrado ? hectareasDePoligono(vertices) : null,
+    ModoLote.nueva => loteNuevo?.hectareas,
   };
+
+  /// Distancia desde la hacienda en km; `null` si está vacía o no sirve (es
+  /// un dato opcional).
+  Decimal? get distanciaKm {
+    final limpio = distanciaTexto.trim().replaceAll(',', '.');
+    if (limpio.isEmpty) return null;
+    final valor = Decimal.tryParse(limpio);
+    return valor == null || valor < Decimal.zero ? null : valor;
+  }
+
+  /// Lo escrito en la distancia no es un número válido.
+  bool get errorDistancia =>
+      distanciaTexto.trim().isNotEmpty && distanciaKm == null;
 
   ErrorHectareas? get errorHectareas {
     final base = ReglasSolicitud.errorDeHectareas(hectareasTexto);
@@ -127,20 +232,11 @@ class SolicitarEstado {
       ? ReglasSolicitud.parsearHectareas(hectareasTexto)
       : null;
 
-  /// El terreno de la solicitud: el guardado, o uno nuevo con el contorno.
+  /// El terreno de la solicitud: el guardado, o la propiedad nueva marcada
+  /// con un punto.
   Lote? get lote => switch (modoLote) {
     ModoLote.guardado => loteGuardado,
-    ModoLote.dibujo =>
-      contornoCerrado
-          ? Lote(
-              id: 'lote-$claveIdempotencia',
-              nombre: 'Lote nuevo',
-              zona: 'Contorno dibujado',
-              cultivo: cultivo ?? '',
-              hectareas: hectareas ?? hectareasDePoligono(vertices),
-              poligono: vertices,
-            )
-          : null,
+    ModoLote.nueva => loteNuevo,
   };
 
   /// El precio por hectárea escrito, o `null` si no sirve.
@@ -164,27 +260,41 @@ class SolicitarEstado {
   bool get puedeAvanzar => switch (paso) {
     PasoSolicitud.lote => lote != null,
     PasoSolicitud.aplicacion =>
-      hectareas != null && cultivo != null && producto != null,
-    PasoSolicitud.cuando => fecha != null,
-    PasoSolicitud.precio => precio != null && !enviando,
+      hectareas != null &&
+          cultivo != null &&
+          producto != null &&
+          !errorDistancia,
+    PasoSolicitud.cuando => fecha != null && (!urgente || _fechaLimiteValida),
+    PasoSolicitud.precio => precio != null && !enviando && !bloqueadaPorCuenta,
   };
 
   SolicitarEstado copiarCon({
     CargaSolicitud? carga,
     List<Lote>? lotes,
-    List<String>? productos,
+    Map<TipoProducto, List<String>>? catalogoProductos,
     List<String>? cultivos,
     List<DateTime>? fechas,
+    List<DateTime>? fechasLimite,
     PasoSolicitud? paso,
     bool? avanza,
     ModoLote? modoLote,
     Object? loteGuardado = _sinCambio,
-    List<GeoPunto>? vertices,
+    Object? loteNuevo = _sinCambio,
+    TipoTerreno? tipoTerreno,
+    String? distanciaTexto,
     String? hectareasTexto,
     Object? cultivo = _sinCambio,
-    String? producto,
+    List<String>? productosElegidos,
+    TipoProducto? tipoProducto,
+    int? aplicaciones,
     Object? fecha = _sinCambio,
+    FechaEnCuadros? cuadrosFecha,
     Object? errorFecha = _sinCambio,
+    bool? urgente,
+    Object? fechaLimite = _sinCambio,
+    FechaEnCuadros? cuadrosLimite,
+    Object? errorFechaLimite = _sinCambio,
+    Object? motivoUrgencia = _sinCambio,
     String? accesos,
     String? observaciones,
     String? precioTexto,
@@ -195,27 +305,51 @@ class SolicitarEstado {
     Solicitud? solicitud,
     List<ContactoCliente>? contactos,
     Object? contactoId = _sinCambio,
+    EstadoCuentaCliente? estadoCuenta,
   }) => SolicitarEstado(
     claveIdempotencia: claveIdempotencia,
     carga: carga ?? this.carga,
     lotes: lotes ?? this.lotes,
-    productos: productos ?? this.productos,
+    catalogoProductos: catalogoProductos ?? this.catalogoProductos,
     cultivos: cultivos ?? this.cultivos,
     fechas: fechas ?? this.fechas,
+    fechasLimite: fechasLimite ?? this.fechasLimite,
     paso: paso ?? this.paso,
     avanza: avanza ?? this.avanza,
     modoLote: modoLote ?? this.modoLote,
     loteGuardado: identical(loteGuardado, _sinCambio)
         ? this.loteGuardado
         : loteGuardado as Lote?,
-    vertices: vertices ?? this.vertices,
+    loteNuevo: identical(loteNuevo, _sinCambio)
+        ? this.loteNuevo
+        : loteNuevo as Lote?,
+    tipoTerreno: tipoTerreno ?? this.tipoTerreno,
+    distanciaTexto: distanciaTexto ?? this.distanciaTexto,
     hectareasTexto: hectareasTexto ?? this.hectareasTexto,
     cultivo: identical(cultivo, _sinCambio) ? this.cultivo : cultivo as String?,
-    producto: producto ?? this.producto,
-    fecha: identical(fecha, _sinCambio) ? this.fecha : fecha as DateTime?,
+    productosElegidos: productosElegidos ?? this.productosElegidos,
+    tipoProducto: tipoProducto ?? this.tipoProducto,
+    aplicaciones: aplicaciones ?? this.aplicaciones,
+    cuadrosFecha:
+        cuadrosFecha ??
+        (identical(fecha, _sinCambio)
+            ? this.cuadrosFecha
+            : _cuadros(fecha as DateTime?)),
     errorFecha: identical(errorFecha, _sinCambio)
         ? this.errorFecha
         : errorFecha as String?,
+    urgente: urgente ?? this.urgente,
+    cuadrosLimite:
+        cuadrosLimite ??
+        (identical(fechaLimite, _sinCambio)
+            ? this.cuadrosLimite
+            : _cuadros(fechaLimite as DateTime?)),
+    errorFechaLimite: identical(errorFechaLimite, _sinCambio)
+        ? this.errorFechaLimite
+        : errorFechaLimite as ErrorFechaLimite?,
+    motivoUrgencia: identical(motivoUrgencia, _sinCambio)
+        ? this.motivoUrgencia
+        : motivoUrgencia as MotivoUrgencia?,
     accesos: accesos ?? this.accesos,
     observaciones: observaciones ?? this.observaciones,
     precioTexto: precioTexto ?? this.precioTexto,
@@ -232,5 +366,9 @@ class SolicitarEstado {
     contactoId: identical(contactoId, _sinCambio)
         ? this.contactoId
         : contactoId as int?,
+    estadoCuenta: estadoCuenta ?? this.estadoCuenta,
   );
 }
+
+FechaEnCuadros _cuadros(DateTime? fecha) =>
+    fecha == null ? FechaEnCuadros.vacia : FechaEnCuadros.de(fecha);

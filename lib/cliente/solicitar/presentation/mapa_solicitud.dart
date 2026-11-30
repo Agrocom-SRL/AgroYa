@@ -1,4 +1,3 @@
-import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
@@ -8,36 +7,38 @@ import '../../../nucleo/marketplace/dominio/dominio.dart';
 import '../../../nucleo/marketplace/ui/marketplace_ui.dart';
 import '../../../nucleo/ui/paleta_campo.dart';
 import '../../../nucleo/ui/tokens_campo.dart';
-import 'solicitar_estado.dart';
 
 LatLng _ll(GeoPunto p) => LatLng(p.latitud, p.longitud);
 GeoPunto _geo(LatLng p) => GeoPunto(p.latitude, p.longitude);
 
 /// Centro de la zona agrícola de Santa Cruz: donde abre el mapa cuando el
-/// cliente todavía no tiene lotes ni marcó ninguna esquina.
+/// cliente todavía no tiene propiedades ni marcó ninguna ubicación.
 const _centroPorDefecto = LatLng(-17.2, -62.65);
 
-/// Mapa del paso «Lote»: muestra los lotes guardados para elegir uno con un
-/// toque, o deja dibujar un contorno tocando las esquinas. Cada esquina se
-/// puede arrastrar. La superficie se muestra en grande sobre el mapa.
+/// Mapa del paso «Terreno»: muestra las propiedades guardadas como pines para
+/// elegir una con un toque, y deja marcar con un punto la ubicación de una
+/// propiedad nueva. El punto se puede volver a tocar para moverlo.
 class MapaSolicitud extends StatefulWidget {
   const MapaSolicitud({
     required this.lotes,
-    required this.modo,
     this.seleccionado,
-    this.vertices = const [],
+    this.ubicacion,
+    this.marcando = false,
     this.superficie,
     this.editable = true,
     this.alSeleccionar,
-    this.alAgregarVertice,
-    this.alMoverVertice,
+    this.alMarcar,
     super.key,
   });
 
   final List<Lote> lotes;
-  final ModoLote modo;
   final Lote? seleccionado;
-  final List<GeoPunto> vertices;
+
+  /// Punto de la propiedad nueva.
+  final GeoPunto? ubicacion;
+
+  /// Con `true` cada toque en el mapa marca el punto de la propiedad nueva.
+  final bool marcando;
 
   /// Superficie ya formateada («85,5 ha») para la insignia del mapa.
   final String? superficie;
@@ -45,8 +46,7 @@ class MapaSolicitud extends StatefulWidget {
   /// Con `false` el mapa solo muestra: ni se mueve ni recibe toques.
   final bool editable;
   final ValueChanged<Lote>? alSeleccionar;
-  final ValueChanged<GeoPunto>? alAgregarVertice;
-  final void Function(int indice, GeoPunto punto)? alMoverVertice;
+  final ValueChanged<GeoPunto>? alMarcar;
 
   @override
   State<MapaSolicitud> createState() => _MapaSolicitudState();
@@ -55,7 +55,6 @@ class MapaSolicitud extends StatefulWidget {
 class _MapaSolicitudState extends State<MapaSolicitud>
     with SingleTickerProviderStateMixin {
   final _controlador = MapController();
-  final _claveMapa = GlobalKey();
   late final AnimationController _vuelo = AnimationController(
     vsync: this,
     duration: MovimientoCampo.lenta,
@@ -75,8 +74,7 @@ class _MapaSolicitudState extends State<MapaSolicitud>
   void didUpdateWidget(MapaSolicitud anterior) {
     super.didUpdateWidget(anterior);
     final cambioLote = widget.seleccionado?.id != anterior.seleccionado?.id;
-    final cambioModo = widget.modo != anterior.modo;
-    if (widget.modo == ModoLote.guardado && (cambioLote || cambioModo)) {
+    if (cambioLote && !widget.marcando) {
       final puntos = _puntosDeEncuadre();
       if (puntos.isNotEmpty) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -93,16 +91,11 @@ class _MapaSolicitudState extends State<MapaSolicitud>
     super.dispose();
   }
 
-  /// Lo que tiene que quedar a la vista: el lote elegido, el contorno en
-  /// curso o, si no hay ninguno, todos los lotes del cliente.
+  /// Lo que tiene que quedar a la vista: el lote elegido o, si no hay
+  /// ninguno, todas las propiedades del cliente.
   List<GeoPunto> _puntosDeEncuadre() {
-    if (widget.modo == ModoLote.dibujo && widget.vertices.isNotEmpty) {
-      return widget.vertices;
-    }
     final elegido = widget.seleccionado;
-    if (widget.modo == ModoLote.guardado && elegido != null) {
-      return elegido.poligono;
-    }
+    if (elegido != null) return elegido.poligono;
     return [for (final l in widget.lotes) ...l.poligono];
   }
 
@@ -136,41 +129,24 @@ class _MapaSolicitudState extends State<MapaSolicitud>
 
   void _alTocar(LatLng punto) {
     final geo = _geo(punto);
-    if (widget.modo == ModoLote.dibujo) {
+    if (widget.marcando) {
       HapticaCampo.seleccion();
-      widget.alAgregarVertice?.call(geo);
+      widget.alMarcar?.call(geo);
       return;
     }
-    for (final lote in widget.lotes) {
-      if (poligonoContiene(lote.poligono, geo)) {
-        HapticaCampo.seleccion();
-        widget.alSeleccionar?.call(lote);
-        return;
-      }
-    }
-  }
-
-  void _alArrastrar(int indice, Offset posicionGlobal) {
-    final caja = _claveMapa.currentContext?.findRenderObject() as RenderBox?;
-    if (caja == null) return;
-    final local = caja.globalToLocal(posicionGlobal);
-    widget.alMoverVertice?.call(
-      indice,
-      _geo(_controlador.camera.screenOffsetToLatLng(local)),
-    );
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final paleta = context.paleta;
-    final dibujo = widget.modo == ModoLote.dibujo;
+    final marcando = widget.marcando;
     final teselas = ConfiguracionMapa.teselas;
     final puntosIniciales = _puntosDeEncuadre();
-    final elegido = dibujo ? null : widget.seleccionado;
+    final elegido = marcando ? null : widget.seleccionado;
 
     // El doble toque para acercar retrasa 250 ms cada toque simple. Aquí un
-    // toque elige un lote o marca una esquina y tiene que responder al
+    // toque elige un lote o marca el punto y tiene que responder al
     // instante; para acercar queda el gesto de pellizco.
     const gestos =
         InteractiveFlag.all &
@@ -180,8 +156,8 @@ class _MapaSolicitudState extends State<MapaSolicitud>
 
     return Semantics(
       container: true,
-      label: dibujo
-          ? l10n.solicitarMapaParaDibujarContorno(widget.vertices.length)
+      label: marcando
+          ? l10n.solicitarMapaParaMarcarUbicacion
           : elegido != null
           ? l10n.solicitarMapaLoteElegido(elegido.nombre, elegido.zona)
           : l10n.solicitarMapaTusLotesToca,
@@ -190,13 +166,15 @@ class _MapaSolicitudState extends State<MapaSolicitud>
         children: [
           ClipRect(
             child: FlutterMap(
-              key: _claveMapa,
               mapController: _controlador,
               options: MapOptions(
                 backgroundColor: ConfiguracionMapa.fondo(paleta),
-                initialCenter: _centroPorDefecto,
-                initialZoom: 9,
-                initialCameraFit: puntosIniciales.length > 1
+                initialCenter: widget.ubicacion != null
+                    ? _ll(widget.ubicacion!)
+                    : _centroPorDefecto,
+                initialZoom: widget.ubicacion != null ? 14 : 9,
+                initialCameraFit:
+                    widget.ubicacion == null && puntosIniciales.length > 1
                     ? _ajuste(puntosIniciales)
                     : null,
                 interactionOptions: InteractionOptions(
@@ -210,53 +188,41 @@ class _MapaSolicitudState extends State<MapaSolicitud>
                     urlTemplate: ConfiguracionMapa.urlTeselas,
                     userAgentPackageName: ConfiguracionMapa.agenteUsuario,
                   ),
-                PolygonLayer(
-                  polygons: [
+                MarkerLayer(
+                  markers: [
                     for (final l in widget.lotes)
-                      _poligonoGuardado(
-                        l,
-                        paleta,
-                        elegido: l.id == elegido?.id,
-                        atenuado: dibujo || elegido != null,
+                      Marker(
+                        key: ValueKey('pin-lote-${l.id}'),
+                        point: _ll(l.centro),
+                        width: ObjetivoTactilCampo.guantes,
+                        height: ObjetivoTactilCampo.guantes,
+                        alignment: Alignment.topCenter,
+                        child: _Pin(
+                          activo: l.id == elegido?.id,
+                          apagado: marcando,
+                          etiqueta: l.nombre,
+                          alToque: marcando
+                              ? null
+                              : () {
+                                  HapticaCampo.seleccion();
+                                  widget.alSeleccionar?.call(l);
+                                },
+                        ),
                       ),
-                    if (dibujo && widget.vertices.length >= 3)
-                      Polygon(
-                        points: [for (final p in widget.vertices) _ll(p)],
-                        color: paleta.acento.withValues(alpha: 0.38),
-                        borderColor: paleta.acentoTexto,
-                        borderStrokeWidth: 3,
+                    if (widget.ubicacion != null)
+                      Marker(
+                        key: const ValueKey('pin-nuevo'),
+                        point: _ll(widget.ubicacion!),
+                        width: ObjetivoTactilCampo.guantes,
+                        height: ObjetivoTactilCampo.guantes,
+                        alignment: Alignment.topCenter,
+                        child: _Pin(
+                          activo: true,
+                          etiqueta: l10n.solicitarUbicacionMarcada,
+                        ),
                       ),
                   ],
                 ),
-                if (dibujo && widget.vertices.length == 2)
-                  PolylineLayer(
-                    polylines: [
-                      Polyline(
-                        points: [for (final p in widget.vertices) _ll(p)],
-                        strokeWidth: 3,
-                        color: paleta.acentoTexto,
-                      ),
-                    ],
-                  ),
-                if (dibujo)
-                  MarkerLayer(
-                    markers: [
-                      for (var i = 0; i < widget.vertices.length; i++)
-                        Marker(
-                          key: ValueKey('marcador-vertice-$i'),
-                          point: _ll(widget.vertices[i]),
-                          width: ObjetivoTactilCampo.guantes,
-                          height: ObjetivoTactilCampo.guantes,
-                          child: _Vertice(
-                            key: ValueKey('vertice-$i'),
-                            numero: i + 1,
-                            arrastrable: widget.editable,
-                            alArrastrar: (posicion) =>
-                                _alArrastrar(i, posicion),
-                          ),
-                        ),
-                    ],
-                  ),
                 if (teselas)
                   // La atribución legal no escala con el texto del sistema:
                   // a 200 % su fila se salía del mapa.
@@ -281,23 +247,6 @@ class _MapaSolicitudState extends State<MapaSolicitud>
             ),
         ],
       ),
-    );
-  }
-
-  Polygon _poligonoGuardado(
-    Lote lote,
-    PaletaCampo paleta, {
-    required bool elegido,
-    required bool atenuado,
-  }) {
-    final apagado = atenuado && !elegido;
-    return Polygon(
-      points: [for (final p in lote.poligono) _ll(p)],
-      color: (apagado ? paleta.textoSecundario : paleta.acento).withValues(
-        alpha: elegido ? 0.38 : 0.2,
-      ),
-      borderColor: apagado ? paleta.textoSecundario : paleta.acentoTexto,
-      borderStrokeWidth: elegido ? 3 : 2,
     );
   }
 }
@@ -350,65 +299,45 @@ class _InsigniaSuperficie extends StatelessWidget {
   }
 }
 
-/// Esquina del contorno. El punto visible es chico, pero el área que
-/// responde al dedo ocupa todo el marcador.
-class _Vertice extends StatelessWidget {
-  const _Vertice({
-    required this.numero,
-    required this.arrastrable,
-    required this.alArrastrar,
-    super.key,
+/// Pin de una propiedad: la punta queda sobre el punto. El elegido va en
+/// verde de marca; el resto, en gris.
+class _Pin extends StatelessWidget {
+  const _Pin({
+    required this.activo,
+    required this.etiqueta,
+    this.apagado = false,
+    this.alToque,
   });
 
-  final int numero;
-  final bool arrastrable;
-  final ValueChanged<Offset> alArrastrar;
+  final bool activo;
+  final bool apagado;
+  final String etiqueta;
+  final VoidCallback? alToque;
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
     final paleta = context.paleta;
-    final punto = Center(
-      child: Container(
-        width: 22,
-        height: 22,
-        decoration: BoxDecoration(
-          color: numero == 1 ? paleta.acento : paleta.superficie,
-          shape: BoxShape.circle,
-          border: Border.all(color: paleta.acentoTexto, width: 3),
-          boxShadow: ElevacionCampo.sombras(paleta, 1),
+    return Semantics(
+      label: etiqueta,
+      button: alToque != null,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: alToque,
+        child: Icon(
+          Icons.location_on_rounded,
+          size: activo ? 48 : 40,
+          color: activo
+              ? paleta.acentoTexto
+              : paleta.textoSecundario.withValues(alpha: apagado ? 0.5 : 1),
+          shadows: [
+            Shadow(
+              color: paleta.texto.withValues(alpha: 0.3),
+              blurRadius: 6,
+              offset: const Offset(0, 2),
+            ),
+          ],
         ),
       ),
     );
-    return Semantics(
-      label: l10n.solicitarEsquinaDelLote(numero),
-      hint: arrastrable ? l10n.solicitarArrastraParaMoverla : null,
-      child: !arrastrable
-          ? punto
-          : RawGestureDetector(
-              behavior: HitTestBehavior.opaque,
-              gestures: {
-                _ArrastreInmediato:
-                    GestureRecognizerFactoryWithHandlers<_ArrastreInmediato>(
-                      _ArrastreInmediato.new,
-                      (r) => r
-                        ..onStart = ((_) => HapticaCampo.seleccion())
-                        ..onUpdate = (d) => alArrastrar(d.globalPosition),
-                    ),
-              },
-              child: punto,
-            ),
-    );
-  }
-}
-
-/// Arrastre que gana el gesto en cuanto el dedo toca la esquina: si
-/// compitiera con el desplazamiento del mapa, se movería el mapa y no el
-/// punto.
-class _ArrastreInmediato extends PanGestureRecognizer {
-  @override
-  void addAllowedPointer(PointerDownEvent event) {
-    super.addAllowedPointer(event);
-    resolve(GestureDisposition.accepted);
   }
 }

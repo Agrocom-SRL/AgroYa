@@ -6,6 +6,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../ui/colores_campo.dart';
 import '../../ui/paleta_campo.dart';
 import '../dominio/dominio.dart';
+import 'ambito_mapa_campo.dart';
 
 LatLng _ll(GeoPunto p) => LatLng(p.latitud, p.longitud);
 
@@ -61,9 +62,10 @@ class MapaLote extends StatelessWidget {
   final ValueChanged<Lote>? alSeleccionar;
   final EdgeInsets relleno;
 
-  /// Para controlar el mapa desde fuera (zoom, recentrado) — lo usa
-  /// `MapaExpandibleCampo` para sus controles a pantalla completa. Sin él,
-  /// `FlutterMap` crea el suyo y solo responde a los gestos propios.
+  /// Para controlar el mapa desde fuera (zoom, recentrado). Sin él toma el
+  /// de su `AmbitoMapaCampo` (los controles de `MapaExpandibleCampo` a
+  /// pantalla completa) y, fuera de uno, `FlutterMap` crea el suyo y solo
+  /// responde a los gestos propios.
   final MapController? controlador;
 
   @override
@@ -83,9 +85,12 @@ class MapaLote extends StatelessWidget {
           : l10n.uiMapaLotes,
       child: ClipRect(
         child: FlutterMap(
-          mapController: controlador,
+          mapController:
+              controlador ?? AmbitoMapaCampo.de(context)?.controlador,
           options: MapOptions(
             backgroundColor: fondo,
+            minZoom: AmbitoMapaCampo.zoomMinimo,
+            maxZoom: AmbitoMapaCampo.zoomMaximo,
             initialCameraFit: CameraFit.coordinates(
               coordinates: [for (final p in puntos) _ll(p)],
               padding: relleno,

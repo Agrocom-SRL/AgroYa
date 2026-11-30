@@ -36,6 +36,34 @@ abstract final class ImagenesCampo {
   /// Fondo de la cabecera del perfil del piloto (dron y control remoto).
   static const String perfilPiloto = 'assets/imagenes/perfil_piloto_dron.jpg';
 
+  /// Dron pulverizando frente a la montaña, apaisada — tarjeta destacada del
+  /// inicio del cliente (la solicitud en curso).
+  static const String dronMontana = 'assets/imagenes/dron_montana.jpg';
+
+  /// Fotos por cultivo de las tarjetas «Mis campos» del inicio del cliente.
+  /// La de trigo es provisional (no muestra trigo).
+  static const String cultivoSoya = 'assets/imagenes/cultivo_soya.jpg';
+  static const String cultivoTrigo = 'assets/imagenes/cultivo_trigo.jpg';
+  static const String cultivoMaiz = 'assets/imagenes/cultivo_maiz.jpg';
+
+  /// Cultivo sin foto propia: dron sobre un campo verde.
+  static const String cultivoGenerico = 'assets/imagenes/cultivo_generico.jpg';
+
+  /// Foto de un cultivo por su nombre («Soya», «soja», «Maíz»…); sin foto
+  /// propia, [cultivoGenerico]. Es decoración: no identifica el terreno.
+  static String deCultivo(String cultivo) =>
+      fotoPropiaDeCultivo(cultivo) ?? cultivoGenerico;
+
+  /// Foto propia del cultivo, o nula si no tiene (la elección de cultivo
+  /// muestra entonces el ícono `cultivo` en vez de repetir la genérica).
+  static String? fotoPropiaDeCultivo(String cultivo) {
+    final c = cultivo.trim().toLowerCase();
+    if (c.startsWith('soy') || c.startsWith('soj')) return cultivoSoya;
+    if (c.startsWith('trig')) return cultivoTrigo;
+    if (c.startsWith('maí') || c.startsWith('mai')) return cultivoMaiz;
+    return null;
+  }
+
   /// Fondo de la cabecera del perfil del cliente (productor en su cultivo).
   static const String perfilCliente =
       'assets/imagenes/perfil_cliente_campo.jpg';

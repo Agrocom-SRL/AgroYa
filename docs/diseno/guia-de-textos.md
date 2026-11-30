@@ -13,7 +13,7 @@ Los textos visibles de las dos apps viven en `lib/l10n/app_es.arb` (ADR 0022). E
 - **Vacío, error y sin red** orientan: dicen qué falta y cuál es el siguiente paso, sin culpar a la persona.
 - **Mayúscula solo inicial** en etiquetas, botones y títulos. Sin punto final en etiquetas y botones; con punto en mensajes completos. Los rótulos en mayúsculas sostenidas («HOY», «PASO 2 DE 4») son un recurso tipográfico del sistema de diseño, no una regla para el texto corriente.
 - **Signos y acentos.** `¿ ¡` de apertura y todos los acentos; nunca ASCII por tilde.
-- **Cifras.** Hectáreas como «12,5 ha», dinero como «Bs 1.250» y porcentajes como «40 %» (espacio antes del signo). Fechas por el formateador de `nucleo/marketplace/ui`, no a mano.
+- **Cifras.** Hectáreas como «12,5 ha», dinero como «Bs 1.250» y porcentajes como «40 %» (espacio fino de no separación, U+202F, antes del signo: no deja hueco ancho en la monoespaciada ni separa la cifra del signo al partir la línea). Fechas por el formateador de `nucleo/marketplace/ui`, no a mano.
 - **Sin jerga técnica** hacia la persona: no se habla de «registro», «servidor», «payload» ni «sincronización fallida». Se dice «envío», «No pudimos…» y qué hacer.
 - **Un texto nuevo** va al ARB con su clave; el texto de permisos y los textos legales los fija la política de privacidad y no se retocan aquí.
 

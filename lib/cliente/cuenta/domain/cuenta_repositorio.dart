@@ -1,3 +1,23 @@
+/// Estado de aprobación de la cuenta tal como lo informa el servidor
+/// (`Cliente.estado`, ADR 0046). La app solo lo muestra: quien decide si se
+/// puede publicar es el servidor (`403 cuenta_no_aprobada`).
+enum EstadoCuentaCliente {
+  aprobado,
+  pendiente,
+  rechazado,
+  suspendido;
+
+  bool get aprobada => this == aprobado;
+
+  /// Sin dato, aprobada: si no lo está, el servidor lo dirá al publicar.
+  static EstadoCuentaCliente desdeApi(Object? valor) => switch (valor) {
+    'pendiente' => pendiente,
+    'rechazado' => rechazado,
+    'suspendido' || 'baja' => suspendido,
+    _ => aprobado,
+  };
+}
+
 /// Datos de la cuenta del cliente.
 class CuentaCliente {
   const CuentaCliente({
@@ -6,6 +26,7 @@ class CuentaCliente {
     required this.telefono,
     required this.usuario,
     required this.serviciosTotales,
+    this.estado = EstadoCuentaCliente.aprobado,
   });
 
   final String nombre;
@@ -13,6 +34,7 @@ class CuentaCliente {
   final String telefono;
   final String usuario;
   final int serviciosTotales;
+  final EstadoCuentaCliente estado;
 }
 
 abstract interface class CuentaRepositorio {

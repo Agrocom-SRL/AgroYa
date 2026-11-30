@@ -11,7 +11,7 @@ import '../../../nucleo/ui/paleta_campo.dart';
 import '../../../nucleo/ui/tokens_campo.dart';
 import '../../solicitar/domain/reglas_solicitud.dart';
 import '../../solicitar/presentation/textos_errores_solicitud.dart';
-import 'boton_principal.dart';
+import '../../../nucleo/ui/componentes/componentes_campo.dart';
 
 /// Precio por hectárea que el cliente escribió en la hoja, con la
 /// justificación opcional que verá el piloto. El total no forma parte de lo
@@ -152,7 +152,8 @@ class _HojaPrecioState extends State<HojaPrecio> {
               CampoJustificacionPrecio(controller: _justificacion),
             ],
             const SizedBox(height: EspaciadoCampo.l),
-            BotonPrincipal(
+            BotonPrimarioCampo(
+              anchoCompleto: true,
               key: const ValueKey('hoja-precio-enviar'),
               texto: widget.textoAccion,
               onPressed: valor == null

@@ -1,6 +1,6 @@
 # DESIGN.md · DronAgro
 
-Guía de diseño viva del proyecto. Cualquier cambio de UI la consulta antes y la actualiza después. Los valores exactos están en `docs/diseno/tokens/tokens.json`, y la especificación por pantalla está en `docs/diseno/especificacion-pantallas.md`.
+Guía de diseño viva del proyecto. Cualquier cambio de UI la consulta antes y la actualiza después. Los valores vigentes de cada rol viven en `lib/nucleo/ui/paleta_campo.dart` (`PaletaCampo`) y `colores_campo.dart`; `docs/diseno/tokens/tokens.json` conserva el handoff original de los valores (claro, oscuro y el antiguo modo campo por separado), hoy fusionados en `PaletaCampo.oscuro` — ver §7. La especificación por pantalla está en `docs/diseno/especificacion-pantallas.md`.
 
 ## 1. Producto
 - DronAgro (titular: Agrocom) es un marketplace de fumigación con drones por negociación, con dos apps: cliente y piloto. Cada una se rotula a primera vista con el distintivo «Cliente» o «Piloto» junto al nombre (`EncabezadoDeMarca`, `DistintivoRol`) y lista lo que su rol puede hacer (`ListaDeCapacidades`).
@@ -24,21 +24,58 @@ Regla 60 / 30 / 10:
 
 No uses fondos completamente verdes, neón ni degradados decorativos.
 
-| Rol | Claro | Oscuro | Campo AAA |
-|---|---|---|---|
-| bg | #F3F5F1 | #17251C | #000000 |
-| surface / surface2 | #FFFFFF / #E9EEE7 | #293832 / #34443B | #0F1A13 / #1B2A20 |
-| primary (correcto) | #347A36 | #62B66A | #8EE08F |
-| graphite | #29343A | #34443B | #1B2A20 |
-| amber (advertencia) | #F5A623 | #FFB52E | #FFC547 |
-| info | #2785C7 | #50A5D8 | #8CCBF2 |
-| error | #DC4545 | #FF6868 | #FF8A8A |
-| text / text2 | #202A2E / #68756D | #EDF3EC / #AAB8AC | #FFFFFF / #D7E2D9 |
-| border | #DDE4DC | #405247 | #6B8272 |
+Dos modos (`ModoVisualCampo`): **claro** y **oscuro**. El oscuro fusiona en una sola paleta lo que el handoff original separaba en «Oscuro» y «Campo AAA» (detalle en §7); por eso sus valores son los de alto contraste.
+
+| Rol | Claro | Oscuro |
+|---|---|---|
+| bg | #F3F5F1 | #0F1A13 |
+| surface / surface2 | #FFFFFF / #E9EEE7 | #16241B / #1A2A20 |
+| primary (correcto) | #347A36 | #8EE08F |
+| graphite | #29343A | #1A2A20 |
+| amber (advertencia) | #F5A623 | #FFC547 |
+| info | #2785C7 | #8CCBF2 |
+| error | #DC4545 | #FF9494 |
+| text / text2 | #202A2E / #68756D | #FFFFFF / #D7E2D9 |
+| border | #DDE4DC | #34493B |
 
 Cada color de acento tiene su `container` y `onContainer` (ver tokens) para chips y avisos.
 
+### Claro del cliente
+
+El flavor `cliente` usa en claro su propia paleta (`PaletaCampo.claroCliente`, `tokens.json` → `color.lightCliente`, handoff «DronAgro Cliente»); el oscuro es común a los dos flavors.
+
+| Token | HEX | Uso | En código |
+|---|---|---|---|
+| green-900 | #0F3D2A | Cabeceras, pestaña activa, contadores, tarjeta de total | `cabecera`, `navegacionActiva`, `sobreAcentoContenedor` |
+| green-700 | #1B6B43 | Bordes de selección y foco, enlaces, barra de progreso | `acento`, `acentoTexto`, `exito` |
+| green-100 | #E1EDE3 | Chips seleccionados, pastillas de estado, casillas de ícono | `acentoContenedor` |
+| green-text-on-dark | #CFE3D4 | Texto secundario sobre green-900 | `sobreCabeceraSecundario` |
+| graphite | #1F2623 | Texto principal | `texto`, `sobreAmbar` |
+| muted | #5E6A64 | Texto secundario | `textoSecundario` |
+| bg / surface | #F3F5F1 / #FFFFFF | Fondo y tarjetas | `fondo`, `superficie` |
+| border | #DDE3DC | Divisores y bordes de tarjeta | `borde` |
+| skeleton | #E6EAE4 / #EEF1EC | Bloques de carga | `esqueleto`, `esqueletoBrillo` |
+| amber | #F5A524 | **Solo** acción principal y contador de notificaciones | `ambar` |
+| amber-text | #8A5A00 | Advertencia («Muchos obstáculos») | `alerta` |
+| star | #B87A00 | Estrella de calificación | `estrella` |
+
+Los campos y controles conservan `bordeFuerte` #7A877D (3:1 contra fondo y superficie); `border` queda para tarjetas y divisores.
+
 Post-it: `paper` #FFE680 → `paper2` #FFDA55, esquina `fold` #E8C13E y texto `onPaper`.
+
+### Claro del piloto (ADR 0029)
+
+El flavor `piloto` usa en claro `PaletaCampo.claroPiloto`: la misma familia que el claro del cliente, oscurecida donde hacía falta para que todo texto llegue a AAA (7:1) — el piloto trabaja siempre a pleno sol y con guantes, también en su claro, no solo en el oscuro. `fondo`, `superficie`, `ambar` y el resto de los fondos son iguales a los del cliente; cambia el texto y los cuatro semánticos:
+
+| Token | Cliente (AA) | Piloto (AAA) | En código |
+|---|---|---|---|
+| muted | #5E6A64 | #47504C | `textoSecundario` |
+| green-700 (acento) | #1B6B43 | #155535 | `acento`, `acentoTexto`, `exito`, `apoyo` |
+| amber-text | #8A5A00 | #6B4600 | `alerta` |
+| error | #A12727 | #902323 | `error` |
+| info | #14577F | #135379 | `info` |
+
+`texto` (#1F2623) ya era AAA y no cambia. Ratios y el porqué de cada ajuste en el ADR 0029.
 
 Reglas:
 - Nunca escribas un HEX en un widget: siempre usa tokens semánticos.
@@ -61,7 +98,7 @@ Los tokens viven en `lib/nucleo/ui/`; una pantalla lee `context.paleta` y nunca 
 | info, error | `rellenoInfo`, `rellenoError` como relleno; `info`, `error` como texto |
 | paper, paper2, paperFold, onPaper | `papel`, `papel2`, `papelDoblez`, `sobrePapel` |
 
-Archivos: `paleta_campo.dart` (roles por modo, `PaletaCampo`), `colores_campo.dart` (colores base y del modo campo), `tipografia_campo.dart` (`TipografiaCampo`), `tokens_campo.dart` (`EspaciadoCampo`, `RadioCampo`, `ObjetivoTactilCampo`, `ElevacionCampo`, `MovimientoCampo`), `tema_campo.dart` (`AgrocomThemeCampo.construir(modo:)`).
+Archivos: `paleta_campo.dart` (roles por modo y flavor, `PaletaCampo`), `colores_campo.dart` (colores base, del cliente y del modo campo), `tipografia_campo.dart` (`TipografiaCampo`), `tokens_campo.dart` (`EspaciadoCampo`, `RadioCampo`, `ObjetivoTactilCampo`, `ElevacionCampo`, `MovimientoCampo`), `tema_campo.dart` (`AgrocomThemeCampo.construir(modo:, flavor:)` y `TemaCampo`, con las medidas de componentes de cada flavor: `TemaCampo()` para el piloto y `TemaCampo.cliente`). Cada app pasa su flavor a `TemaVisualApp`.
 
 ## 4. Tipografía
 - **Manrope** para la UI y **JetBrains Mono** para las cifras, empaquetadas en `assets/fonts/`. Los estilos se llaman `tituloPantalla` (H1), `valorDestacado` (H2), `tituloBloque`, `tituloSeccion`, `cuerpo`, `cuerpoSecundario`, `etiqueta`, `etiquetaMono` (overline), `cifraDisplay`, `cifraGrande`, `cifraMedia` y `cifraUnidad` en `TipografiaCampo`.
@@ -78,26 +115,30 @@ Archivos: `paleta_campo.dart` (roles por modo, `PaletaCampo`), `colores_campo.da
 | Overline | Mono 11/700 | +0.08em, mayúsculas |
 | Número en tarjeta | Mono 20–26/700 | unidad en 12–14 |
 
+Escala del cliente (sin color: lo pone la paleta): `saludo` 24/800, `tituloPagina` 20/800, `tituloSeccion` 17/800 (título de tarjeta), `botonPrincipal` 17/800, `etiquetaCampo` 14/700, `ayuda` 13/500, `minimo` 12/600, `cifraHeroe` mono 36/700, `cifraDato` mono 17/700, `cifraSecundaria` mono 13/500 y `cifraContador` mono 12/700.
+
 - Formato numérico: separador de miles con punto (Bs 7.680) y decimal con coma (★ 4,9).
 
 ## 5. Forma, espacio y elevación
 - **Radios** (`RadioCampo`):
   - `pildora` 28 (botones);
   - `tarjeta` 24;
+  - `tarjetaFoto` 26 (tarjeta con foto a sangre del inicio del cliente);
   - `tarjetaCompacta` 18;
   - `campo` 16 (inputs);
   - `chip` 12 (chips y filtros);
   - `hoja` 32 (hoja inferior);
   - 22–24 (avatar en cuadrado redondeado).
-- **Espaciado:** 4, 8, 10, 12, 14, 16, 20, 24. Márgenes laterales de 16 y 20 para texto suelto.
+- **Espaciado:** 4, 8, 10, 12, 14, 16, 20, 24. Márgenes laterales de 16 en el piloto y 20 en el cliente (`EspaciadoCampo.margenCliente`); las rejillas del cliente van con separación 10 (`EspaciadoCampo.rejilla`).
+- **Componentes por flavor** (`TemaCampo`): el botón principal mide 56 con radio 28 (píldora) en el piloto y radio 18 con texto 17/800 en el cliente; el secundario, píldora de 56 en el piloto y 48 con radio 16 y borde de 1,5 en el acento en el cliente; el campo, radio 14 con foco de 2 en el piloto y de 1,5 en el cliente.
 - **Elevación:** una sola sombra sutil (`ElevacionCampo`), sin sombra en modo campo. Prefiere borde de 1 px más sombra suave antes que sombras grandes.
 
 ## 6. Componentes
 - **Botones:** primario (primary), secundario (surface con borde), texto (primary), destructivo (texto en error), especial (FAB grafito con "+" en ámbar).
 - **Chip de estado** (`ChipEstadoMarketplace`, par `contenedorDe`): ok, warn, info, err o neutro. Píldora 12/700.
 - **Filtro:** activo en grafito, inactivo en surface.
-- **Barra inferior:** 4 destinos por rol, con indicador tonal de 56×30 en el activo.
-  - Cliente: Inicio, Lotes, Servicios, Perfil.
+- **Barra inferior:** 4 destinos por rol. En el piloto, indicador tonal de 56×30 en el activo; en el cliente, píldora green-900 de 64×30 con el ícono relleno en blanco y la etiqueta en green-900/800.
+  - Cliente: Inicio, Propiedades, Solicitudes, Perfil.
   - Piloto: Mapa, Ofertas, Servicios, Perfil.
 - **Hoja inferior** (`HojaInferiorCampo`, `mostrarHojaInferiorCampo`): radio 32, manija de 36×4, se arrastra. Es el patrón para todo lo que va sobre el mapa.
 - **Stepper ±1** (`StepperCampo`): número en mono en el centro y botones de 56.
@@ -106,14 +147,20 @@ Archivos: `paleta_campo.dart` (roles por modo, `PaletaCampo`), `colores_campo.da
 - **Post-it de oferta** (`PostItOfertaCampo`): amarillo, esquina doblada, rotación de ±1° y badge "ELEGIDO". Recrearlo en código, nunca como imagen.
 - **Collage de fotos** (`CollageFotosCampo`, fotos `FotoCollageCampo`): grid 2fr/1fr, gap 4, radio 18: foto grande, foto y bloque ámbar con dato. Las fotos llevan la hora en una etiqueta mono.
 - **Hoja arrastrable** (`HojaArrastrableCampo`): la hoja inferior no modal que vive sobre el mapa; se arrastra entre el encabezado y la lista completa y se controla con un `DraggableScrollableController`.
+- **Mapa con hoja** (`MapaConHojaCampo`, cliente): el mapa a pantalla (o a pantalla completa con `MapaConHojaCampo.abrir`) y el contenido en una hoja no modal de dos alturas, media pantalla y página completa, más una mínima con el asa y el título. Fondo `bg`, radio superior 32, asa de 44×5; se suelta con la física del gesto y cambia de altura también con un botón y con las acciones del lector de pantalla. El mapa se acomoda al espacio libre: su centro queda a la vista. Todo mapa del cliente se abre a pantalla completa con un botón visible de 48 («Ver el mapa en pantalla completa»).
 - **Pestañas** (`PestanasCampo`): carril de superficie 2 con la opción elegida elevada y una cifra mono opcional («Activas 3»). Alto 56, 72 en campo.
 - **Banner de red** (`BannerSinSenalCampo`): fondo ámbar y texto "Sin señal · …" en la parte superior.
+- **Catálogo del cliente** (átomos, moléculas y organismos; detalle en `docs/diseno/componentes.md`): `BotonPrimarioCampo`, `BotonSecundarioCampo`, `ContadorCampo`, `OpcionSeleccionableCampo`, `ChipEstadoMarketplace` (pastilla, con `TonoEstado.sobreFoto`), `AvatarFoto`, `CampoFormularioMarketplace` (con «(opcional)»), `GrupoOpcionesCampo`, `IndicadorPasosCampo`, `AccesoRapidoCampo`, `BotonIconoContadorCampo`, `TarjetaFotoProgresoCampo`, `TarjetaMiniaturaFotoCampo`, `SelectorCantidadCampo` (−/+ de 48 o 52 sobre un `Decimal`), `TarjetaTotalCampo` (total en green-900), `TarjetaResumenCampo` con `FilaResumenCampo` (con encabezado de foto opcional), `FilaSeleccionableCampo` (con ícono o miniatura), `SelectorFechaTresCuadrosCampo` (año, mes y día), `TarjetaOfertaCampo` y `BarraInferiorCampo`.
+- **Botones del cliente:** la acción principal es ámbar (`BotonPrimarioCampo`, una por pantalla); las secundarias van en verde, contorno de 1,5 y texto green-700 (`BotonSecundarioCampo` con `TemaCampo.cliente`). Ningún botón del cliente va en grafito; el piloto conserva su secundario neutro.
+- **Piezas de Propiedades y Agregar propiedad** (cliente, 1d y 1e): `CabeceraVerdeCampo` (banda green-900 con radio 32 abajo, título y cifra mono), `SegmentadoSobreCabeceraCampo` (Lista | Mapa sobre green-700), `TarjetaFotoFilaCampo` (foto de 84, cifra mono, nota con ícono y chevron), `CampoSelectorCampo` (campo que abre una lista), `MapaPuntosCampo` (un pin por propiedad: cada propiedad es un punto) y `MapaPuntoCentralCampo` (pin fijo en el centro; se mueve el mapa).
 
 ## 7. Patrones
-- **Formularios:** pasos visibles (barra de 3 segmentos), etiqueta encima del campo, campo activo con borde primary de 2 px y el total calculado justo encima del CTA.
+- **Formularios:** pasos visibles (`IndicadorPasosCampo`; en «Publicar solicitud», cuatro pasos con «N de 4» en la cabecera, la flecha de volver a la izquierda y la ✕ de cerrar a la derecha en la misma fila), etiqueta encima del campo, campo activo con borde en el acento y el total estimado en su tarjeta antes del resumen y del CTA. Una acción que termina un flujo en línea abre su confirmación a pantalla completa (la de publicar: green-900 con la foto a sangre).
 - **Estados vacíos:** icono en contenedor de 88, título, una frase con un dato útil y un CTA.
 - **Errores:** dicen qué pasó, qué se guardó y qué hacer. Distingue lo que funciona sin red de lo que necesita red.
 - **Carrusel de portadas:** 3 slides con avance automático cada 3,5 s, deslizables, con puntos que se pueden tocar. Pausa al interactuar y respeta "reducir movimiento".
+- **Carrusel de tarjetas (cliente, «Mis campos»):** tarjetas de ancho fijo para que la siguiente asome cortada, el margen de la pantalla por dentro (la primera alinea con el contenido y al desplazar llegan al borde), detención tarjeta por tarjeta con la física de la plataforma y una casilla «Ver todas» al final que lleva al destino que ya existe. Sin avance automático ni animaciones decorativas.
+- **Respuesta al toque:** las tarjetas y filas tocables se encogen a 0,97 en 120 ms con ease-out mientras se presionan (`PresionableCampo`); con «reducir movimiento» no escalan.
 - **Temas:** Claro y Oscuro, elegido en Ajustes y persistido; los dos flavors arrancan en Claro. El Oscuro fusiona el alto contraste AAA del antiguo «Campo» con el verde profundo (no negro puro) del antiguo «Oscuro».
 - **Pautas de UX:** zona del pulgar, un solo CTA ámbar al pie, simetría de espaciado, héroes y animación con propósito están en el skill `ux-buenas-practicas-movil`.
 
@@ -121,6 +168,8 @@ Archivos: `paleta_campo.dart` (roles por modo, `PaletaCampo`), `colores_campo.da
 - Material Icons redondeados (`Icons.*_rounded`) para todo lo genérico, sin mezclar con otras fuentes de íconos. Pasar a Material Symbols Rounded de peso 500 requiere sumar la fuente variable; queda como deuda.
 - Íconos dedicados del dominio en SVG (ADR 0028), para lo que Material no cubre: la flota de drones Agras (T10 a T50), tanque de pulverizado, lote, cultivo, batería, mando RC, hectárea, check de equipo y piloto (persona con mando y dron). Viven en `assets/iconos/`, se pintan con `IconoAgrocom` (`lib/nucleo/ui/componentes/icono_agrocom.dart`) y comparten trazo (2 px, cuadrícula 24×24) entre sí y con el estilo "outlined" de Material. Son siluetas genéricas por categoría; nunca copian el isotipo real de un fabricante.
 - Fotos reales del servicio (avance, dron, lote). En la demo se usan fotos de Unsplash, y en producción vienen del backend.
+- Fotos decorativas del cliente (`ImagenesCampo`): `dronMontana` en la tarjeta destacada del inicio y en la confirmación de una solicitud publicada y una foto por cultivo (`ImagenesCampo.deCultivo`) en «Mis campos», en las tarjetas de Propiedades y en la propiedad de cada paso de «Publicar solicitud» y de su confirmación. Los productos no llevan foto: van con ícono. Procedencia en `assets/imagenes/FUENTES.md`.
+- Avatares de la demo: `avatarDemo(nombre)` (`lib/nucleo/marketplace/demo/avatar_demo.dart`) arma una URL de unavatar.io con un identificador inventado y un respaldo ilustrado de DiceBear; solo en datos demo, nunca en código de red. Sin foto, `AvatarFoto` muestra las iniciales en green-100/green-900.
 - Los mapas usan el SDK del proyecto; la captura satelital del handoff es solo de demo.
 
 ## 9. Evitar
@@ -135,4 +184,16 @@ Archivos: `paleta_campo.dart` (roles por modo, `PaletaCampo`), `colores_campo.da
 - Si cambia un token, se actualizan `tokens.json`, `PaletaCampo` (o el archivo de `nucleo/ui` que lo lleve), el test de contraste y esta guía en el mismo cambio.
 - Registro de decisiones:
   - 2026-11-25: se adopta Industrial AgTech, que reemplaza el verde hoja #1F5F2E.
+  - 2026-11-29: el cliente tiene su propio claro (handoff «DronAgro Cliente»: green-900/700/100, grafito #1F2623, ámbar #F5A524 solo en la acción principal y el contador de notificaciones) y medidas de componentes por flavor en `TemaCampo`; el piloto no cambia. Se agregan los componentes del catálogo del cliente y el inicio fotográfico (1b).
+  - 2026-11-29: Propiedades (1d, lista y mapa) y Agregar propiedad (1e, pin central fijo) del cliente, con sus piezas en el catálogo (`docs/diseno/componentes.md`, §10).
+  - 2026-11-30: «Publicar solicitud» con la ✕ a la derecha de la cabecera, el tipo de producto antes de los productos, la fecha en tres cuadros de año, mes y día (`SelectorFechaTresCuadrosCampo`) y la foto del cultivo en la propiedad de cada paso; las acciones secundarias del cliente quedan en green-700.
+  - 2026-11-30: los mapas del cliente se abren a pantalla completa y el contenido que los acompaña va en una hoja de dos alturas (`MapaConHojaCampo`): Propiedades en modo mapa, Agregar propiedad y el paso 1 de «Publicar solicitud»; el mapa del detalle de la solicitud se abre a pantalla completa.
+  - 2026-11-30: toda página que sale del Perfil o de su menú ⋮ usa `PaginaPerfilCampo` (cabecera verde con volver, tarjetas blancas sobre bg, escala única `EscalaPaginaCampo` desde `TipografiaCampo`); su acción principal es `BotonPrimarioCampo(tono: TonoBotonCampo.marca)` (green-700 con texto blanco, misma forma que el CTA ámbar) y el verde es el 30 % (cabecera, casillas green-100, selección green-100 con borde del acento); el ámbar queda para el CTA del marketplace y, aquí, solo como acento puntual (estrellas doradas `#F2B01E`, que complementan la cifra y no la portan, WCAG 1.4.11; avisos de alerta con ícono); lo irreversible va en tono de error.
+  - 2026-11-30: los cuadros «Año | Mes | Día» de «Publicar solicitud» son superficies blancas de radio 14 con sombra de tarjeta, etiqueta e ícono en green-700 y borde de 2 green-700 con su hoja abierta; cada hoja usa el calendario de `date_picker_plus` (`YearsPicker`, `MonthPicker`, `DaysPicker`, semana desde el lunes) tematizado con tokens: elegido relleno green-700 con texto blanco, hoy con anillo green-700 y cifras en JetBrains Mono.
+  - 2026-11-30: los mapas del cliente llevan zoom (+/− de 48, «Acercar el mapa»/«Alejar el mapa», con límites y sin animar con reducir movimiento) mediante `AmbitoMapaCampo` y `ControlesZoomMapaCampo`. Agregar propiedad suma `BuscadorLugaresMapaCampo`: un índice empaquetado de GeoNames, sin red ni GPS, que centra el mapa en el municipio o la localidad. El cultivo se elige con `MiniaturaCultivoCampo` (foto propia o ícono `cultivo` sobre green-100).
+  - 2026-11-30: en «Publicar solicitud», la fecha deseada y la fecha límite se eligen en tres cuadros «Año | Mes | Día» (`SelectorFechaTresCuadrosCampo`) del alto de un campo; cada cuadro abre una hoja de media pantalla como mucho con sus opciones, y al cambiar año o mes el día se ajusta a la fecha válida más cercana.
+  - 2026-11-30: el terreno declara sus obstáculos en tres niveles, el catálogo `limpieza` de HU-73 (Ninguno · Algunos · Muchos): en Agregar propiedad y en el paso Aplicación de Publicar, y en la tarjeta de Propiedades como «Terreno limpio», «Algunos obstáculos» o «Muchos obstáculos»; el segmentado apila el ícono cuando las etiquetas no entran en una fila.
+  - 2026-11-30: Perfil y configuración, cada opción en un solo sitio. La página Perfil reúne lo propio de la cuenta en grupos de filas (`GrupoFilasCampo` + `FilaAjusteCampo`: casilla green-100, superficie radio 18 sin borde en el cliente, 56 dp en el piloto) y termina en Privacidad y datos y Cerrar sesión. La configuración de la app (Apariencia, Notificaciones, Huella o rostro, Permisos, Acerca de) vive solo en el menú ⋮ de la cabecera (`MenuConfiguracionCampo`); no hay página Ajustes ni lápiz de editar. Calificaciones usa la misma pantalla en las dos apps (resumen tipo Play Store con barras 5→1), con los tokens de cada flavor; el piloto ve además cada reseña, y el cliente solo el resumen con una línea que explica que los comentarios de los pilotos son privados (ADR 0031 de `agrocom-api`).
   - 2026-11-27: se agregan íconos dedicados del dominio en SVG (`flutter_svg`, ADR 0028), listas paginadas, el ciclo de envío (`BotonEnvioCampo`), avisos jerarquizados (`ChipNotaCampo`), transiciones de página (`TransicionesCampo`) y el mapa expandible (`MapaExpandibleCampo`). Detalle y ejemplos en `docs/diseno/componentes.md`.
+  - 2026-11-30: se corrige la tabla de color y `docs/diseno/sistema-visual.md` para reflejar los dos modos vigentes (`ModoVisualCampo.claro` y `.oscuro`) en vez de los tres del handoff original; `docs/diseno/tokens/tokens.json` y `especificacion-pantallas.md` quedan marcados como el handoff tal como se entregó, no como fuente viva.
+  - 2026-11-30: el piloto adopta la familia de color del cliente en su claro, oscurecida para AAA (`PaletaCampo.claroPiloto`, ADR 0029); el mapa de solicitudes, ofertar/negociación y el servicio en el lote migran sus piezas sueltas a `BotonSecundarioCampo` y `BurbujaTextoChatCampo`. El oscuro no cambia.

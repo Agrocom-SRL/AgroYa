@@ -75,11 +75,7 @@ void main() {
           '/api/solicitudes',
           cuerpo: {'solicitudes': [], 'pagina': 1, 'paginas': 1, 'total': 0},
         );
-      repo = SolicitudRed(
-        red.http,
-        red.fuente,
-        reloj: () => DateTime(2026, 11, 24, 9),
-      );
+      repo = SolicitudRed(red.http, red.fuente);
       lote = (await repo.lotesDelCliente()).single;
     });
 
@@ -110,18 +106,134 @@ void main() {
       expect(borrador['terreno_id'], 1);
       expect(borrador['hectareas_solicitadas'], '60');
       expect(borrador['precio_ha_propuesto'], '121.5');
+      // Texto escrito a mano: viaja como texto y sin códigos.
       expect(borrador['producto_indicado'], 'Glifosato 480 SL');
+      expect(borrador.containsKey('productos'), isFalse);
       expect(borrador['tipo_aplicacion'], 'herbicida');
+      expect(borrador['tipo_insumo'], 'liquido');
+      expect(borrador['numero_aplicaciones'], 1);
+      expect(borrador['limpieza'], 'limpio');
+      expect(borrador.containsKey('distancia_hacienda_km'), isFalse);
       expect(borrador['ventana_desde'], '2026-11-25');
       expect(borrador['ventana_hasta'], '2026-11-28');
+      // Las observaciones son solo lo que escribió el cliente.
       expect(borrador['observaciones'], 'Hay una línea eléctrica al sur');
-      expect(borrador['urgente'], isTrue);
+      // La fecha es para mañana, pero la urgencia la declara el cliente: la
+      // app no la deduce (ADR 0023).
+      expect(borrador['urgente'], isFalse);
       expect(
         red.servidor.de('POST', '/api/solicitudes/31/publicar'),
         hasLength(1),
       );
       // Ya no existe estimación de tarifa: el precio lo negocian las partes.
       expect(red.servidor.de('GET', '/api/solicitudes/31/estimacion'), isEmpty);
+    });
+
+    test('los productos por presentación caen en el enum del contrato y '
+        'viajan con su nombre', () async {
+      Future<Map<dynamic, dynamic>> borradorDe(
+        String producto,
+        TipoProducto tipo,
+        String clave,
+      ) async {
+        await repo.publicar(
+          NuevaSolicitud(
+            lote: lote,
+            hectareas: Decimal.parse('60'),
+            cultivo: 'Soya',
+            producto: producto,
+            fechaDeseada: DateTime(2026, 11, 25),
+            precioHa: Decimal.parse('120'),
+            claveIdempotencia: clave,
+            tipoProducto: tipo,
+          ),
+        );
+        return red.servidor.de('POST', '/api/solicitudes').last.cuerpo! as Map;
+      }
+
+      final liquido = await borradorDe(
+        'Fertilizante',
+        TipoProducto.liquido,
+        'clave-l',
+      );
+      expect(liquido['tipo_aplicacion'], 'fertilizante_foliar');
+      expect(liquido['tipo_insumo'], 'liquido');
+      expect(liquido['productos'], ['fertilizante']);
+      expect(liquido.containsKey('producto_indicado'), isFalse);
+      expect(liquido.containsKey('observaciones'), isFalse);
+
+      final solido = await borradorDe(
+        'Fertilizante, Semilla de pasto',
+        TipoProducto.solido,
+        'clave-s',
+      );
+      expect(
+        solido['tipo_aplicacion'],
+        'otro',
+        reason: 'un fertilizante sólido no es foliar',
+      );
+      expect(solido['tipo_insumo'], 'solido');
+      expect(solido['productos'], ['fertilizante', 'semilla_pasto']);
+
+      final coadyuvante = await borradorDe(
+        'Coadyuvante, Antiespumante',
+        TipoProducto.liquido,
+        'clave-c',
+      );
+      expect(coadyuvante['tipo_aplicacion'], 'otro');
+      expect(coadyuvante['productos'], ['coadyuvante', 'antiespumante']);
+
+      final mezcla = await borradorDe(
+        'Herbicida, Coadyuvante',
+        TipoProducto.liquido,
+        'clave-m',
+      );
+      expect(mezcla['tipo_aplicacion'], 'herbicida');
+    });
+
+    test('una urgente viaja con su fecha límite y su motivo', () async {
+      await repo.publicar(
+        NuevaSolicitud(
+          lote: lote,
+          hectareas: Decimal.parse('60'),
+          cultivo: 'Soya',
+          producto: 'Herbicida',
+          fechaDeseada: DateTime(2026, 11, 25),
+          precioHa: Decimal.parse('120'),
+          claveIdempotencia: 'clave-u',
+          urgente: true,
+          fechaLimite: DateTime(2026, 11, 27),
+          motivoUrgencia: MotivoUrgencia.plaga,
+        ),
+      );
+      final borrador =
+          red.servidor.de('POST', '/api/solicitudes').single.cuerpo! as Map;
+      expect(borrador['urgente'], isTrue);
+      expect(borrador['fecha_limite'], '2026-11-27');
+      expect(borrador['motivo_urgencia'], 'plaga');
+      expect(borrador['productos'], ['herbicida']);
+      // La ventana no pasa de la fecha límite.
+      expect(borrador['ventana_desde'], '2026-11-25');
+      expect(borrador['ventana_hasta'], '2026-11-27');
+      expect(borrador.containsKey('observaciones'), isFalse);
+    });
+
+    test('el 403 cuenta_no_aprobada al publicar se traduce', () async {
+      red.servidor.responder(
+        'POST',
+        '/api/solicitudes/31/publicar',
+        codigo: 403,
+        cuerpo: {
+          'message': 'Tu cuenta está en revisión.',
+          'codigo': 'cuenta_no_aprobada',
+          'estado': 'pendiente',
+          'falta': <String>[],
+        },
+      );
+      await expectLater(
+        repo.publicar(nueva()),
+        throwsA(isA<SolicitudCuentaNoAprobada>()),
+      );
     });
 
     test('un reintento con los mismos datos manda el mismo uuid', () async {
@@ -211,59 +323,69 @@ void main() {
       },
     );
 
-    test('un contorno dibujado primero se guarda como terreno', () async {
-      red.servidor.responder(
-        'POST',
-        '/api/terrenos',
-        codigo: 201,
-        cuerpo: {'terreno': terrenoJson(id: 77)},
-      );
-      final dibujado = Lote(
-        id: 'lote-clave',
-        nombre: 'Lote nuevo',
-        zona: 'Contorno dibujado',
-        cultivo: 'Soya',
-        hectareas: Decimal.parse('45.5'),
-        poligono: const [
-          GeoPunto(-17.0, -62.0),
-          GeoPunto(-17.0, -61.9),
-          GeoPunto(-16.9, -61.9),
-        ],
-      );
-      await repo.publicar(
-        NuevaSolicitud(
-          lote: dibujado,
-          hectareas: Decimal.parse('45.5'),
+    test(
+      'una propiedad marcada con un punto primero se guarda como terreno',
+      () async {
+        red.servidor.responder(
+          'POST',
+          '/api/terrenos',
+          codigo: 201,
+          cuerpo: {'terreno': terrenoJson(id: 77)},
+        );
+        final dibujado = Lote(
+          id: 'lote-clave',
+          nombre: 'Lote nuevo',
+          zona: 'Ubicación marcada',
           cultivo: 'Soya',
-          producto: 'Insecticida piretroide',
-          fechaDeseada: DateTime(2026, 11, 28),
-          precioHa: Decimal.parse('110'),
-          claveIdempotencia: 'k2',
-          accesos: 'Portón azul',
-        ),
-      );
-      final terreno =
-          red.servidor.de('POST', '/api/terrenos').single.cuerpo! as Map;
-      expect(terreno['hectareas'], '45.5');
-      expect(terreno['referencias_acceso'], 'Portón azul');
-      expect((terreno['geometria'] as Map)['type'], 'Polygon');
-      final solicitud =
-          red.servidor.de('POST', '/api/solicitudes').single.cuerpo! as Map;
-      expect(solicitud['terreno_id'], 77);
-      // Otra publicación con el mismo contorno no crea otro terreno.
-      await repo.publicar(
-        NuevaSolicitud(
-          lote: dibujado,
           hectareas: Decimal.parse('45.5'),
-          cultivo: 'Soya',
-          producto: 'Insecticida piretroide',
-          fechaDeseada: DateTime(2026, 11, 28),
-          precioHa: Decimal.parse('112'),
-          claveIdempotencia: 'k2',
-        ),
-      );
-      expect(red.servidor.de('POST', '/api/terrenos'), hasLength(1));
-    });
+          poligono: const [GeoPunto(-17.0, -62.0)],
+        );
+        await repo.publicar(
+          NuevaSolicitud(
+            lote: dibujado,
+            hectareas: Decimal.parse('45.5'),
+            cultivo: 'Soya',
+            producto: 'Insecticida piretroide',
+            fechaDeseada: DateTime(2026, 11, 28),
+            precioHa: Decimal.parse('110'),
+            claveIdempotencia: 'k2',
+            accesos: 'Portón azul',
+            tipoTerreno: TipoTerreno.algunosObstaculos,
+            distanciaKm: Decimal.parse('12.345'),
+          ),
+        );
+        final terreno =
+            red.servidor.de('POST', '/api/terrenos').single.cuerpo! as Map;
+        expect(terreno['hectareas'], '45.5');
+        expect(terreno['referencias_acceso'], 'Portón azul');
+        expect(terreno['geometria'], {
+          'type': 'Point',
+          'coordinates': [-62.0, -17.0],
+        });
+        expect(terreno['limpieza'], 'algunos_obstaculos');
+        expect(terreno['distancia_hacienda_km'], '12.35');
+        expect(terreno['uuid_cliente'], isA<String>());
+        final solicitud =
+            red.servidor.de('POST', '/api/solicitudes').single.cuerpo! as Map;
+        expect(solicitud['terreno_id'], 77);
+        expect(solicitud['limpieza'], 'algunos_obstaculos');
+        expect(solicitud['distancia_hacienda_km'], '12.35');
+        expect(solicitud.containsKey('observaciones'), isFalse);
+        // Otra publicación con el mismo contorno no crea otro terreno.
+        await repo.publicar(
+          NuevaSolicitud(
+            lote: dibujado,
+            hectareas: Decimal.parse('45.5'),
+            cultivo: 'Soya',
+            producto: 'Insecticida piretroide',
+            fechaDeseada: DateTime(2026, 11, 28),
+            precioHa: Decimal.parse('112'),
+            claveIdempotencia: 'k2',
+          ),
+        );
+        expect(red.servidor.de('POST', '/api/terrenos'), hasLength(1));
+      },
+    );
 
     test(
       'sin red lanza SolicitudSinConexion y conserva el reintento',

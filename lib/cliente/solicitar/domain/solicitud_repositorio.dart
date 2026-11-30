@@ -3,11 +3,85 @@ import 'package:decimal/decimal.dart';
 import '../../../nucleo/marketplace/dominio/dominio.dart';
 import '../../solicitudes/domain/solicitud.dart';
 
+/// Cuántos obstáculos tiene el terreno a fumigar (árboles, postes, líneas
+/// eléctricas): el catálogo `limpieza` del lote (HU-73 de `agrocom-api`:
+/// `limpio`, `algunos_obstaculos`, `muchos_obstaculos`). El piloto lo lee
+/// antes de ofertar.
+enum TipoTerreno { limpio, algunosObstaculos, muchosObstaculos }
+
+/// Presentación del producto que se aplica (el `tipo_insumo` del servidor):
+/// el cliente la elige primero y de ella dependen los productos a marcar.
+enum TipoProducto { liquido, solido }
+
+/// Los productos que se pueden marcar según su presentación (HU-79,
+/// `tipo_insumo` de `agrocom-api`). Es el respaldo sin red de
+/// `GET /api/catalogos/productos`; la capa de datos traduce cada nombre al
+/// código que acepta `productos` en la solicitud.
+abstract final class CatalogoProductos {
+  static const insecticida = 'Insecticida';
+  static const herbicida = 'Herbicida';
+  static const fungicida = 'Fungicida';
+  static const fertilizante = 'Fertilizante';
+  static const coadyuvante = 'Coadyuvante';
+  static const antiespumante = 'Antiespumante';
+  static const semillaDePasto = 'Semilla de pasto';
+
+  /// Por presentación, en el orden en que se ofrecen. «Fertilizante» está en
+  /// las dos: es el mismo nombre, otro insumo.
+  static const porTipo = <TipoProducto, List<String>>{
+    TipoProducto.liquido: [
+      insecticida,
+      herbicida,
+      fungicida,
+      fertilizante,
+      coadyuvante,
+      antiespumante,
+    ],
+    TipoProducto.solido: [fertilizante, semillaDePasto],
+  };
+}
+
+/// Por qué el cliente declara urgente su solicitud (opcional). El piloto lo
+/// ve junto a la insignia «Urgente» (ADR 0023).
+enum MotivoUrgencia { plaga, siembra, cosecha, clima, otro }
+
+/// Lo que el cliente declara al agregar una propiedad: la ubicación marcada
+/// con un punto (dentro de [lote]), sus hectáreas, el estado del terreno, la
+/// distancia desde la hacienda y cómo se llega. No hay contorno dibujado.
+class PropiedadNueva {
+  const PropiedadNueva({
+    required this.lote,
+    this.tipoTerreno = TipoTerreno.limpio,
+    this.distanciaKm,
+    this.accesos,
+    this.claveIdempotencia,
+  });
+
+  final Lote lote;
+  final TipoTerreno tipoTerreno;
+  final Decimal? distanciaKm;
+  final String? accesos;
+
+  /// UUID que nace en el dispositivo al abrir «Agregar propiedad» y se
+  /// reutiliza en cada reintento de ese alta: el servidor devuelve el mismo
+  /// terreno en vez de crear otro (`uuid_cliente` de `POST /api/terrenos`).
+  final String? claveIdempotencia;
+}
+
 /// La solicitud no pudo salir porque el dispositivo no tiene conexión. El
 /// formulario conserva lo escrito y el reintento reutiliza la misma clave de
 /// idempotencia.
 class SolicitudSinConexion implements Exception {
   const SolicitudSinConexion();
+}
+
+/// El servidor no deja publicar porque la cuenta todavía no está aprobada
+/// (`403 cuenta_no_aprobada`, ADR 0046). La app no lo decide: lo muestra.
+class SolicitudCuentaNoAprobada implements Exception {
+  const SolicitudCuentaNoAprobada([this.mensaje]);
+
+  /// Lo que dijo el servidor, si lo dijo.
+  final String? mensaje;
 }
 
 /// Lo que el cliente declara para abrir su solicitud a los pilotos.
@@ -26,11 +100,20 @@ class NuevaSolicitud {
     this.observaciones,
     this.contactoId,
     this.justificacionPrecio,
+    this.tipoTerreno = TipoTerreno.limpio,
+    this.distanciaKm,
+    this.tipoProducto = TipoProducto.liquido,
+    this.aplicaciones = 1,
+    this.urgente = false,
+    this.fechaLimite,
+    this.motivoUrgencia,
   });
 
   final Lote lote;
   final Decimal hectareas;
   final String cultivo;
+
+  /// Productos elegidos, separados por coma.
   final String producto;
   final DateTime fechaDeseada;
 
@@ -50,6 +133,28 @@ class NuevaSolicitud {
   /// caracteres); el piloto lo lee antes de ofertar.
   final String? justificacionPrecio;
 
+  /// Obstáculos del terreno: ninguno, algunos o muchos.
+  final TipoTerreno tipoTerreno;
+
+  /// Distancia en km desde la hacienda hasta el terreno (opcional).
+  final Decimal? distanciaKm;
+
+  /// Si el producto que se aplica es líquido o sólido.
+  final TipoProducto tipoProducto;
+
+  /// Cuántas aplicaciones se ejecutarán en la fumigación (1 a 3).
+  final int aplicaciones;
+
+  /// La declara el cliente con el interruptor «Es urgente»; la app nunca la
+  /// marca sola (ADR 0023).
+  final bool urgente;
+
+  /// Fecha límite de una solicitud urgente: obligatoria si [urgente].
+  final DateTime? fechaLimite;
+
+  /// Motivo opcional de la urgencia.
+  final MotivoUrgencia? motivoUrgencia;
+
   /// Total estimado con el precio propuesto.
   Decimal get total => hectareas * precioHa;
 }
@@ -60,8 +165,9 @@ abstract interface class SolicitudRepositorio {
   /// Lotes que el cliente tiene registrados.
   Future<List<Lote>> lotesDelCliente();
 
-  /// Productos que el cliente suele aplicar, para elegir sin teclear.
-  Future<List<String>> productosSugeridos();
+  /// Productos que se pueden marcar, por presentación (líquido o sólido),
+  /// para elegir sin teclear.
+  Future<Map<TipoProducto, List<String>>> productosSugeridos();
 
   /// Cultivos habituales de la zona, para elegir sin teclear.
   Future<List<String>> cultivosSugeridos();

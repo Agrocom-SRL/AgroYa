@@ -3,31 +3,36 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../l10n/app_localizations.dart';
+import '../../../nucleo/marketplace/dominio/proveedor.dart' show TipoProveedor;
 import '../../../nucleo/marketplace/ui/marketplace_ui.dart';
 import '../../../nucleo/ui/componentes/componentes_campo.dart';
 import '../../../nucleo/ui/paleta_campo.dart';
 import '../../../nucleo/ui/tipografia_campo.dart';
 import '../../../nucleo/ui/tokens_campo.dart';
-import '../../comun/presentation/boton_principal.dart';
-import '../../comun/presentation/boton_secundario.dart';
 import '../../comun/presentation/estado_falla.dart';
 import '../../comun/presentation/foto_remota.dart';
-import '../../comun/presentation/hoja_precio.dart';
+import '../../cuenta/domain/cuenta_repositorio.dart';
 import '../../seguimiento/presentation/seguimiento_pantalla.dart';
 import '../../solicitudes/domain/solicitud.dart';
 import '../../solicitudes/domain/solicitudes_repositorio.dart';
 import '../domain/comparador_ofertas.dart';
 import '../domain/oferta_recibida.dart';
 import '../domain/ofertas_repositorio.dart';
+import 'alias_pilotos.dart';
+import 'hoja_contraoferta.dart';
 import 'hoja_filtros_ofertas.dart';
 import 'ofertas_cubit.dart';
-import 'perfil_proveedor_pantalla.dart';
 import 'textos_orden.dart';
 
-/// Las ofertas que los pilotos hicieron a una solicitud: el cliente las
-/// compara (precio, calificación, dron, distancia) y elige una. También
-/// puede contraofertar o rechazar. El servidor decide qué procede; la
-/// pantalla solo ofrece lo que él permite (ADR 0016).
+/// Comparar ofertas (handoff «DronAgro Cliente», 1i): las ofertas que los
+/// pilotos hicieron a una solicitud, una tarjeta por piloto. El cliente
+/// acepta y adjudica, contraoferta o rechaza; todo es en línea y lo confirma
+/// el servidor, que decide qué procede (ADR 0016). La pantalla no replica
+/// reglas de rondas, vigencias, cupo ni cola: ofrece lo que el estado de
+/// cada oferta permite.
+///
+/// Antes de adjudicar no muestra nombre, teléfono ni foto del piloto: cada
+/// uno es «Piloto A», «Piloto B»… ([AliasPilotos]).
 class OfertasPantalla extends StatelessWidget {
   const OfertasPantalla({
     required this.solicitudId,
@@ -58,19 +63,48 @@ class OfertasPantalla extends StatelessWidget {
   }
 }
 
-class _Vista extends StatelessWidget {
+class _Vista extends StatefulWidget {
   const _Vista({required this.reloj});
 
   final DateTime Function() reloj;
 
   @override
+  State<_Vista> createState() => _VistaState();
+}
+
+class _VistaState extends State<_Vista> {
+  final _alias = AliasPilotos();
+
+  /// Estado de aprobación de la cuenta: solo para bloquear «Aceptar y
+  /// adjudicar» con un aviso. Sin dato se toma como aprobada; si no lo está,
+  /// el servidor responde `403 cuenta_no_aprobada` y la pantalla lo muestra.
+  EstadoCuentaCliente _cuenta = EstadoCuentaCliente.aprobado;
+
+  @override
+  void initState() {
+    super.initState();
+    _leerCuenta();
+  }
+
+  Future<void> _leerCuenta() async {
+    try {
+      final cuenta = await context.read<CuentaRepositorio>().cuenta();
+      if (mounted) setState(() => _cuenta = cuenta.estado);
+    } on Object {
+      // Sin dato: decide el servidor al responder.
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final paleta = context.paleta;
+    final puedeVolver = ModalRoute.of(context)?.canPop ?? false;
     return BlocConsumer<OfertasCubit, OfertasEstado>(
       listenWhen: (a, b) => !a.adjudicada && b.adjudicada,
       listener: (context, estado) {
         HapticaCampo.confirmacion();
-        // El piloto quedó elegido: de acá en adelante se sigue el trabajo.
+        // El piloto quedó elegido: de aquí en adelante se sigue el trabajo.
         Navigator.of(context).pushReplacement(
           MaterialPageRoute<void>(
             builder: (_) =>
@@ -80,126 +114,117 @@ class _Vista extends StatelessWidget {
       },
       builder: (context, estado) {
         final cubit = context.read<OfertasCubit>();
-        final recibidas = estado.fase == FaseOfertas.lista
-            ? estado.vigentes(reloj()).length
-            : null;
+        final s = estado.solicitud;
+        if (estado.fase == FaseOfertas.lista) _alias.registrar(estado.ofertas);
         return Scaffold(
-          appBar: AppBar(
-            title: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                if (recibidas != null)
-                  Text(
-                    recibidas == 1
-                        ? l10n.ofertasOfertaRecibida
-                        : l10n.ofertasOfertasRecibidas(recibidas),
-                    style: TipografiaCampo.cuerpoSecundario.copyWith(
-                      color: context.paleta.textoSecundario,
-                    ),
+          backgroundColor: paleta.fondo,
+          body: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              CabeceraVerdeCampo(
+                titulo: l10n.ofertasTitulo,
+                subtitulo: s == null
+                    ? null
+                    : l10n.ofertasResumenSolicitud(
+                        s.cultivo,
+                        s.lote.nombre,
+                        FormatoMarketplace.hectareas(s.hectareas),
+                      ),
+                etiquetaDato: s == null ? null : l10n.ofertasTuPrecio,
+                dato: s == null
+                    ? null
+                    : l10n.ofertasBsHa(
+                        FormatoMarketplace.bsNumero(s.precioHaPropuesto),
+                      ),
+                alVolver: puedeVolver
+                    ? () => Navigator.of(context).maybePop()
+                    : null,
+              ),
+              Expanded(
+                child: switch (estado.fase) {
+                  FaseOfertas.cargando => const _Cargando(),
+                  FaseOfertas.error => EstadoFalla(
+                    sinConexion: estado.sinConexion,
+                    queNoCargo: l10n.ofertasLasOfertas,
+                    alReintentar: cubit.cargar,
                   ),
-                Text(
-                  l10n.ofertasCompararOfertas,
-                  style: TipografiaCampo.tituloSeccion.copyWith(
-                    color: context.paleta.texto,
+                  FaseOfertas.noEncontrada => EstadoVacioMarketplace(
+                    icono: Icons.search_off_rounded,
+                    titulo: l10n.ofertasEncontramosEstaSolicitud,
+                    detalle: l10n.ofertasVuelveSolicitudesAbrelaNuevo,
                   ),
-                ),
-              ],
-            ),
+                  FaseOfertas.lista => _Lista(
+                    estado: estado,
+                    reloj: widget.reloj,
+                    alias: _alias,
+                    cuenta: _cuenta,
+                  ),
+                },
+              ),
+            ],
           ),
-          body: switch (estado.fase) {
-            FaseOfertas.cargando => const _Cargando(),
-            FaseOfertas.error => EstadoFalla(
-              sinConexion: estado.sinConexion,
-              queNoCargo: l10n.ofertasLasOfertas,
-              alReintentar: cubit.cargar,
-            ),
-            FaseOfertas.noEncontrada => EstadoVacioMarketplace(
-              icono: Icons.search_off_rounded,
-              titulo: l10n.ofertasEncontramosEstaSolicitud,
-              detalle: l10n.ofertasVuelveSolicitudesAbrelaNuevo,
-            ),
-            FaseOfertas.lista => _Lista(estado: estado, reloj: reloj),
-          },
         );
       },
     );
   }
 }
 
-/// Máximo de rondas de una negociación: la quinta es definitiva. Solo para
-/// mostrar «R3/5»; qué se puede responder lo decide el servidor
-/// (`es_definitiva`, ADR 0016).
-const int _rondasMaximas = 5;
-
 class _Lista extends StatefulWidget {
-  const _Lista({required this.estado, required this.reloj});
+  const _Lista({
+    required this.estado,
+    required this.reloj,
+    required this.alias,
+    required this.cuenta,
+  });
 
   final OfertasEstado estado;
   final DateTime Function() reloj;
+  final AliasPilotos alias;
+  final EstadoCuentaCliente cuenta;
 
   @override
   State<_Lista> createState() => _ListaState();
 }
 
 class _ListaState extends State<_Lista> {
-  /// La oferta marcada «ELEGIDO»; si ya no está vigente, la primera a la
-  /// que el cliente puede responder.
-  String? _marcada;
+  /// El piloto cuya tarjeta está desplegada: una contraoferta reemplaza la
+  /// oferta (cambia su id) y la tarjeta sigue abierta. Nulo = la primera.
+  String? _desplegado;
 
-  /// El piloto de la oferta marcada: una contraoferta reemplaza la oferta
-  /// (cambia su id) pero la marca sigue con el mismo piloto.
-  String? _marcadaProveedor;
+  String _nombre(OfertaRecibida o) => AppLocalizations.of(
+    context,
+  ).ofertasAlias(widget.alias.letra(o.proveedor.id));
 
-  OfertaRecibida? _elegida(List<OfertaRecibida> vigentes, DateTime ahora) {
+  OfertaRecibida? _abierta(List<OfertaRecibida> vigentes) {
     for (final o in vigentes) {
-      if (o.id == _marcada) return o;
-    }
-    for (final o in vigentes) {
-      if (o.proveedor.id == _marcadaProveedor) return o;
-    }
-    for (final o in vigentes) {
-      if (o.esperaAlCliente(ahora)) return o;
+      if (o.proveedor.id == _desplegado) return o;
     }
     return vigentes.isEmpty ? null : vigentes.first;
   }
 
-  /// Abre el perfil público del piloto; si toca «Elegir», sigue el mismo
-  /// camino de confirmación que el botón de la barra.
-  Future<void> _verPerfil(OfertaRecibida o, Solicitud s, DateTime ahora) async {
-    final elegir = await Navigator.of(context).push<bool>(
-      MaterialPageRoute<bool>(
-        builder: (_) => PerfilProveedorPantalla(
-          oferta: o,
-          nombreLote: s.lote.nombre,
-          puedeElegir: o.esperaAlCliente(ahora),
-        ),
-      ),
-    );
-    if ((elegir ?? false) && mounted) await _aceptar(o);
-  }
-
-  Future<void> _aceptar(OfertaRecibida o) async {
+  Future<void> _aceptar(OfertaRecibida o, Solicitud s) async {
     final l10n = AppLocalizations.of(context);
     final cubit = context.read<OfertasCubit>();
     final ok = await showDialog<bool>(
       context: context,
-      builder: (_) => AlertDialog(
-        title: Text(l10n.ofertasElegir(o.proveedor.nombre)),
+      builder: (contexto) => AlertDialog(
+        title: Text(l10n.ofertasConfirmarTitulo(_nombre(o))),
         content: Text(
-          l10n.ofertasQuedanAcordadosPorHectarea(
+          l10n.ofertasConfirmarDetalle(
             FormatoMarketplace.bs(o.precioHa),
             FormatoMarketplace.bs(o.montoEstimado),
+            FormatoMarketplace.hectareas(s.hectareas),
           ),
         ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
+            onPressed: () => Navigator.of(contexto).pop(false),
             child: Text(l10n.ofertasVolver),
           ),
           FilledButton(
             key: const ValueKey('confirmar-aceptar'),
-            onPressed: () => Navigator.of(context).pop(true),
-            child: Text(l10n.ofertasElegirPiloto),
+            onPressed: () => Navigator.of(contexto).pop(true),
+            child: Text(l10n.ofertasConfirmarAdjudicar),
           ),
         ],
       ),
@@ -207,33 +232,58 @@ class _ListaState extends State<_Lista> {
     if (ok ?? false) await cubit.aceptar(o);
   }
 
+  Future<void> _contraofertar(OfertaRecibida o, Solicitud s) async {
+    final cubit = context.read<OfertasCubit>();
+    final escrita = await mostrarHojaContraoferta(
+      context,
+      alias: _nombre(o),
+      ronda: o.numero + 1,
+      suOferta: o.precioHa,
+      tuPrecioInicial: s.precioHaPropuesto,
+      hectareas: s.hectareas,
+    );
+    if (escrita != null) {
+      await cubit.contraofertar(
+        o,
+        escrita.precio,
+        justificacionPrecio: escrita.mensaje,
+      );
+    }
+  }
+
+  Future<void> _ordenar(OrdenOfertas actual) async {
+    final l10n = AppLocalizations.of(context);
+    final cubit = context.read<OfertasCubit>();
+    final elegido = await mostrarSelectorOpcionesCampo<OrdenOfertas>(
+      context: context,
+      titulo: l10n.ofertasOrdenar,
+      seleccionado: actual,
+      opciones: [
+        OpcionHojaCampo(
+          valor: OrdenOfertas.recomendado,
+          texto: OrdenOfertas.recomendado.etiquetaL10n(l10n),
+          subtitulo: l10n.ofertasOrdenRecomendadoDetalle,
+          icono: Icons.verified_outlined,
+        ),
+        OpcionHojaCampo(
+          valor: OrdenOfertas.calificacion,
+          texto: OrdenOfertas.calificacion.etiquetaL10n(l10n),
+          icono: Icons.star_outline_rounded,
+        ),
+        OpcionHojaCampo(
+          valor: OrdenOfertas.precio,
+          texto: OrdenOfertas.precio.etiquetaL10n(l10n),
+          icono: Icons.payments_outlined,
+        ),
+      ],
+    );
+    if (elegido != null) await cubit.ordenar(elegido);
+  }
+
   Future<void> _filtrar(FiltrosOfertas actuales) async {
     final cubit = context.read<OfertasCubit>();
     final nuevos = await mostrarHojaFiltrosOfertas(context, inicial: actuales);
     if (nuevos != null) await cubit.aplicarFiltros(nuevos);
-  }
-
-  Future<void> _contraofertar(OfertaRecibida o, Solicitud solicitud) async {
-    final l10n = AppLocalizations.of(context);
-    final cubit = context.read<OfertasCubit>();
-    final escrito = await mostrarHojaPrecio(
-      context,
-      titulo: l10n.ofertasContraofertarA(o.proveedor.nombre.split(' ').first),
-      textoAccion: l10n.ofertasEnviarContraoferta,
-      hectareas: solicitud.hectareas,
-      inicial: o.precioHa,
-      conJustificacion: true,
-      apoyo: l10n.ofertasPideProponPrecioPiloto(
-        FormatoMarketplace.bs(o.precioHa),
-      ),
-    );
-    if (escrito != null) {
-      await cubit.contraofertar(
-        o,
-        escrito.precio,
-        justificacionPrecio: escrito.justificacion,
-      );
-    }
   }
 
   @override
@@ -245,203 +295,449 @@ class _ListaState extends State<_Lista> {
     final ahora = widget.reloj();
     final vigentes = estado.vigentes(ahora);
     final cerradas = estado.cerradas(ahora);
-    final margen = EspaciadoCampo.margenLateral(
-      MediaQuery.sizeOf(context).width,
-    );
+    final ancho = MediaQuery.sizeOf(context).width;
+    final margen = ancho >= 600
+        ? EspaciadoCampo.xl
+        : EspaciadoCampo.margenCliente;
     final cerradaLaSolicitud = !s.estado.negociando;
-    final elegida = cerradaLaSolicitud ? null : _elegida(vigentes, ahora);
+    final abierta = cerradaLaSolicitud ? null : _abierta(vigentes);
+    final avisoCuenta = switch (widget.cuenta) {
+      EstadoCuentaCliente.aprobado => null,
+      EstadoCuentaCliente.pendiente => l10n.ofertasCuentaPendiente,
+      EstadoCuentaCliente.rechazado => l10n.ofertasCuentaRechazada,
+      EstadoCuentaCliente.suspendido => l10n.ofertasCuentaSuspendida,
+    };
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Expanded(
-          child: RefreshIndicator(
-            onRefresh: cubit.actualizar,
-            child: Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 720),
-                child: ListView(
-                  physics: const AlwaysScrollableScrollPhysics(),
-                  padding: EdgeInsets.fromLTRB(
-                    margen,
-                    EspaciadoCampo.l,
-                    margen,
-                    EspaciadoCampo.xl,
-                  ),
-                  children: [
-                    TicketPedidoCampo(
-                      numero: l10n.ofertasPedido(s.id),
-                      estado: s.estado.etiqueta,
-                      filas: [
-                        FilaTicketCampo(clave: 'Lote', valor: s.lote.nombre),
-                        FilaTicketCampo(
-                          clave: 'Superficie',
-                          valor: FormatoMarketplace.hectareasNumero(
-                            s.hectareas,
-                          ),
-                          unidad: 'ha',
-                          esCifra: true,
-                        ),
-                        FilaTicketCampo(
-                          clave: 'Tu precio',
-                          valor: FormatoMarketplace.bsNumero(
-                            s.precioHaPropuesto,
-                          ),
-                          unidad: 'Bs/ha',
-                          esCifra: true,
-                        ),
-                      ],
-                    ),
-                    if (estado.sinConexion) ...[
-                      const SizedBox(height: EspaciadoCampo.l),
-                      AvisoMarketplace(
-                        tono: TonoAviso.alerta,
-                        icono: Icons.wifi_off_rounded,
-                        mensaje: l10n.ofertasSinConexionVesUltimo,
-                      ),
-                    ],
-                    if (estado.aviso != null) ...[
-                      const SizedBox(height: EspaciadoCampo.l),
-                      _AvisoRespuesta(estado: estado),
-                    ],
-                    if (cerradaLaSolicitud) ...[
-                      const SizedBox(height: EspaciadoCampo.l),
-                      AvisoMarketplace(
-                        key: const ValueKey('solicitud-cerrada'),
-                        mensaje: switch (s.estado) {
-                          EstadoSolicitud.expirada =>
-                            l10n.ofertasSolicitudExpiroAbrelaNuevo,
-                          EstadoSolicitud.cancelada =>
-                            l10n.ofertasSolicitudCancelo,
-                          _ => l10n.ofertasElegistePilotoParaEsta,
-                        },
-                      ),
-                    ],
-                    if (!cerradaLaSolicitud &&
-                        (vigentes.isNotEmpty || estado.filtros.hayFiltros)) ...[
-                      const SizedBox(height: EspaciadoCampo.l),
-                      _BarraComparador(
-                        filtros: estado.filtros,
-                        filtrando: estado.filtrando,
-                        alAbrir: () => _filtrar(estado.filtros),
-                      ),
-                    ],
-                    const SizedBox(height: EspaciadoCampo.l),
-                    if (vigentes.isEmpty && !cerradaLaSolicitud)
-                      _SinOfertas(
-                        conFiltros: estado.filtros.hayFiltros,
-                        alQuitar: () =>
-                            cubit.aplicarFiltros(estado.filtros.sinFiltros()),
-                      )
-                    else
-                      for (final o in vigentes) ...[
-                        Padding(
-                          key: ValueKey('oferta-${o.id}'),
-                          padding: const EdgeInsets.only(
-                            bottom: EspaciadoCampo.m,
-                          ),
-                          child: PostItOfertaCampo(
-                            piloto: o.proveedor.nombre,
-                            precioPorHectarea: FormatoMarketplace.bsNumero(
-                              o.precioHa,
-                            ),
-                            total: FormatoMarketplace.bsNumero(o.montoEstimado),
-                            detalle: _detallePostIt(l10n, o),
-                            iniciales: o.proveedor.iniciales,
-                            elegido: o.id == elegida?.id,
-                            onTap: () {
-                              HapticaCampo.seleccion();
-                              setState(() {
-                                _marcada = o.id;
-                                _marcadaProveedor = o.proveedor.id;
-                              });
-                            },
-                          ),
-                        ),
-                      ],
-                    if (elegida != null)
-                      Align(
-                        alignment: Alignment.centerLeft,
-                        child: TextButton.icon(
-                          key: ValueKey('ver-perfil-${elegida.id}'),
-                          onPressed: () => _verPerfil(elegida, s, ahora),
-                          icon: const Icon(Icons.person_outline_rounded),
-                          label: Text(
-                            AppLocalizations.of(context).perfilPublicoVerPerfil,
-                          ),
-                        ),
-                      ),
-                    if (elegida != null)
-                      _DetalleOferta(
-                        key: ValueKey('detalle-${elegida.id}'),
-                        oferta: elegida,
-                        solicitud: s,
-                        ahora: ahora,
-                      ),
-                    if (cerradas.isNotEmpty) ...[
-                      TituloSeccionOfertas(l10n.ofertasOfertasCerradas),
-                      for (final o in cerradas) _FilaCerrada(oferta: o),
-                    ],
-                  ],
-                ),
-              ),
+    Widget separado(Widget hijo) => Padding(
+      padding: const EdgeInsets.only(bottom: EspaciadoCampo.m),
+      child: hijo,
+    );
+
+    return RefreshIndicator(
+      color: context.paleta.acentoTexto,
+      onRefresh: cubit.actualizar,
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 720),
+          child: ListView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: EdgeInsets.fromLTRB(
+              margen,
+              EspaciadoCampo.l,
+              margen,
+              EspaciadoCampo.xl,
             ),
+            children: [
+              if (avisoCuenta != null && !cerradaLaSolicitud)
+                separado(
+                  AvisoMarketplace(
+                    key: const ValueKey('ofertas-aviso-cuenta'),
+                    tono: TonoAviso.alerta,
+                    icono: Icons.verified_user_outlined,
+                    mensaje: avisoCuenta,
+                  ),
+                ),
+              if (estado.sinConexion)
+                separado(
+                  Semantics(
+                    liveRegion: true,
+                    child: AvisoMarketplace(
+                      key: const ValueKey('ofertas-sin-red'),
+                      tono: TonoAviso.alerta,
+                      icono: Icons.wifi_off_rounded,
+                      mensaje: l10n.ofertasSinRedAcciones,
+                    ),
+                  ),
+                ),
+              if (estado.aviso != null)
+                separado(_AvisoRespuesta(estado: estado)),
+              if (cerradaLaSolicitud)
+                separado(
+                  AvisoMarketplace(
+                    key: const ValueKey('solicitud-cerrada'),
+                    mensaje: switch (s.estado) {
+                      EstadoSolicitud.expirada =>
+                        l10n.ofertasSolicitudExpiroAbrelaNuevo,
+                      EstadoSolicitud.cancelada => l10n.ofertasSolicitudCancelo,
+                      _ => l10n.ofertasElegistePilotoParaEsta,
+                    },
+                  ),
+                ),
+              if (!cerradaLaSolicitud &&
+                  (vigentes.isNotEmpty || estado.filtros.hayFiltros))
+                separado(
+                  _BarraComparador(
+                    cantidad: vigentes.length,
+                    filtros: estado.filtros,
+                    filtrando: estado.filtrando,
+                    alOrdenar: () => _ordenar(estado.filtros.orden),
+                    alFiltrar: () => _filtrar(estado.filtros),
+                  ),
+                ),
+              if (vigentes.isEmpty && !cerradaLaSolicitud)
+                _SinOfertas(
+                  conFiltros: estado.filtros.hayFiltros,
+                  alQuitar: () =>
+                      cubit.aplicarFiltros(estado.filtros.sinFiltros()),
+                )
+              else if (!cerradaLaSolicitud)
+                for (final o in vigentes)
+                  separado(
+                    _Tarjeta(
+                      key: ValueKey('oferta-${o.id}'),
+                      oferta: o,
+                      solicitud: s,
+                      ahora: ahora,
+                      nombre: _nombre(o),
+                      letra: widget.alias.letra(o.proveedor.id),
+                      expandida: o.id == abierta?.id,
+                      alExpandir: () {
+                        HapticaCampo.seleccion();
+                        setState(() => _desplegado = o.proveedor.id);
+                      },
+                      acciones: _Acciones(
+                        oferta: o,
+                        nombre: _nombre(o),
+                        ahora: ahora,
+                        ocupada: estado.respondiendo != null,
+                        respondiendoEsta: estado.respondiendo == o.id,
+                        sinRed: estado.sinConexion,
+                        cuentaAprobada: widget.cuenta.aprobada,
+                        alAceptar: () => _aceptar(o, s),
+                        alContraofertar: () => _contraofertar(o, s),
+                        alRechazar: () => cubit.rechazar(o),
+                      ),
+                    ),
+                  ),
+              if (!cerradaLaSolicitud) const _NotaPrivacidad(),
+              if (cerradas.isNotEmpty) ...[
+                const SizedBox(height: EspaciadoCampo.xl),
+                Semantics(
+                  header: true,
+                  child: Text(
+                    l10n.ofertasOfertasCerradas,
+                    style: TipografiaCampo.etiquetaCampo.copyWith(
+                      color: context.paleta.textoSecundario,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: EspaciadoCampo.s),
+                for (final o in cerradas)
+                  _FilaCerrada(oferta: o, nombre: _nombre(o)),
+              ],
+            ],
           ),
         ),
-        if (elegida != null)
-          _BarraAcciones(
-            oferta: elegida,
-            ahora: ahora,
-            margen: margen,
-            ocupada: estado.respondiendo != null,
-            respondiendoEsta: estado.respondiendo == elegida.id,
-            alElegir: () => _aceptar(elegida),
-            alContraofertar: () => _contraofertar(elegida, s),
-            alRechazar: () => cubit.rechazar(elegida),
-          ),
-      ],
+      ),
     );
-  }
-
-  /// «4,9/5 · 86 calificaciones · R3/5» (o «Aceptó tu precio»).
-  static String _detallePostIt(AppLocalizations l10n, OfertaRecibida o) {
-    final p = o.proveedor;
-    final nota = p.calificaciones == 0
-        ? l10n.ofertasSinCalificaciones
-        : l10n.ofertasNotaCalificaciones(
-            p.calificacion.toStringAsFixed(1).replaceAll('.', ','),
-            p.calificaciones,
-          );
-    final estado = o.aceptaPropuesta
-        ? l10n.ofertasAceptoPrecio
-        : o.autor == AutorOferta.cliente
-        ? l10n.ofertasContraoferta(o.numero, _rondasMaximas)
-        : l10n.ofertasRondaCorta(o.numero, _rondasMaximas);
-    return '$nota · $estado';
   }
 }
 
-/// Las acciones sobre la oferta marcada, ancladas abajo: elegir al piloto
-/// (principal), contraofertar y rechazar. Si la respuesta le toca al piloto,
-/// solo se dice que se espera.
-class _BarraAcciones extends StatelessWidget {
-  const _BarraAcciones({
+/// Una oferta como [TarjetaOfertaCampo]: letra, alias, calificación, dron,
+/// pastillas de tipo y de estado, precio y total; desplegada, el detalle y
+/// las acciones.
+class _Tarjeta extends StatelessWidget {
+  const _Tarjeta({
     required this.oferta,
+    required this.solicitud,
     required this.ahora,
-    required this.margen,
+    required this.nombre,
+    required this.letra,
+    required this.expandida,
+    required this.alExpandir,
+    required this.acciones,
+    super.key,
+  });
+
+  final OfertaRecibida oferta;
+  final Solicitud solicitud;
+  final DateTime ahora;
+  final String nombre;
+  final String letra;
+  final bool expandida;
+  final VoidCallback alExpandir;
+  final Widget acciones;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final o = oferta;
+    final p = o.proveedor;
+    final nota = p.calificaciones == 0
+        ? null
+        : p.calificacion.toStringAsFixed(1).replaceAll('.', ',');
+    final (estadoTexto, estadoIcono, estadoTono) = _estadoNegociacion(l10n, o);
+    return TarjetaOfertaCampo(
+      letra: letra,
+      titulo: nombre,
+      calificacion: nota,
+      cantidadCalificaciones: nota == null
+          ? null
+          : l10n.ofertasCantidadCalificaciones(p.calificaciones),
+      textoSinCalificacion: l10n.ofertasSinCalificaciones,
+      dron: p.dron,
+      precio: FormatoMarketplace.bs(o.precioHa),
+      unidadPrecio: l10n.ofertasPorHa,
+      etiquetaTotal: l10n.ofertasTotal,
+      total: FormatoMarketplace.bs(o.montoEstimado),
+      etiquetaSemantica: l10n.ofertasResumenTarjeta(
+        nombre,
+        nota == null
+            ? l10n.ofertasSinCalificaciones
+            : l10n.ofertasCalificacionSemantica(nota, p.calificaciones),
+        FormatoMarketplace.bs(o.precioHa),
+        FormatoMarketplace.bs(o.montoEstimado),
+        estadoTexto,
+      ),
+      pastillas: [
+        if (p.tipo != null)
+          ChipEstadoMarketplace(
+            etiqueta: switch (p.tipo!) {
+              TipoProveedor.propioAgrocom => l10n.ofertasTipoPropio,
+              TipoProveedor.independiente => l10n.ofertasTipoIndependiente,
+              TipoProveedor.duenoDeDrones => l10n.ofertasTipoDuenoDrones,
+            },
+            icono: p.tipo == TipoProveedor.propioAgrocom
+                ? Icons.verified_rounded
+                : Icons.person_outline_rounded,
+            tono: p.tipo == TipoProveedor.propioAgrocom
+                ? TonoEstado.marca
+                : TonoEstado.neutro,
+          ),
+        ChipEstadoMarketplace(
+          etiqueta: estadoTexto,
+          icono: estadoIcono,
+          tono: estadoTono,
+        ),
+        if (o.esDefinitiva)
+          ChipEstadoMarketplace(
+            etiqueta: l10n.ofertasEstadoUltimaRonda,
+            icono: Icons.flag_outlined,
+            tono: TonoEstado.alerta,
+          ),
+      ],
+      expandida: expandida,
+      alExpandir: alExpandir,
+      textoVerOferta: l10n.ofertasVerOferta,
+      claveVerOferta: ValueKey('ver-oferta-${o.id}'),
+      contenido: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _Detalle(
+            oferta: o,
+            solicitud: solicitud,
+            ahora: ahora,
+            nombre: nombre,
+          ),
+          const SizedBox(height: EspaciadoCampo.l),
+          acciones,
+        ],
+      ),
+    );
+  }
+
+  /// La pastilla de estado tal como la dan los campos de la oferta (autor,
+  /// tipo y número): quién habló último y en qué ronda.
+  static (String, IconData, TonoEstado) _estadoNegociacion(
+    AppLocalizations l10n,
+    OfertaRecibida o,
+  ) {
+    if (o.autor == AutorOferta.cliente) {
+      return (
+        l10n.ofertasContraofertaRonda(o.numero),
+        Icons.hourglass_top_rounded,
+        TonoEstado.info,
+      );
+    }
+    if (o.aceptaPropuesta) {
+      return (
+        l10n.ofertasAceptoPrecio,
+        Icons.check_circle_outline_rounded,
+        TonoEstado.exito,
+      );
+    }
+    return (
+      l10n.ofertasEstadoTeContraoferto(o.numero),
+      Icons.reply_rounded,
+      TonoEstado.neutro,
+    );
+  }
+}
+
+/// Lo que ayuda a decidir: cuánto se aparta de tu precio, el tanque, la
+/// distancia, las cancelaciones, cuánto falta para que venza, por qué ese
+/// precio, la nota, las fotos del dron y, si hubo rondas, cada precio.
+class _Detalle extends StatelessWidget {
+  const _Detalle({
+    required this.oferta,
+    required this.solicitud,
+    required this.ahora,
+    required this.nombre,
+  });
+
+  final OfertaRecibida oferta;
+  final Solicitud solicitud;
+  final DateTime ahora;
+  final String nombre;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final paleta = context.paleta;
+    final o = oferta;
+    final p = o.proveedor;
+    final restante = o.restante(ahora);
+    final dif = o.precioHa - solicitud.precioHaPropuesto;
+    final comparacion = o.autor == AutorOferta.cliente
+        ? null
+        : o.aceptaPropuesta
+        ? null
+        : dif > Decimal.zero
+        ? l10n.ofertasPideMasQuePrecio(FormatoMarketplace.bs(dif))
+        : dif == Decimal.zero
+        ? l10n.ofertasIgualaPrecio
+        : l10n.ofertasOfreceMenosQuePrecio(FormatoMarketplace.bs(-dif));
+    final lineas = <(IconData, String)>[
+      if (comparacion != null) (Icons.compare_arrows_rounded, comparacion),
+      if (p.dron.isNotEmpty && p.capacidadLitros != null)
+        (
+          Icons.flight_rounded,
+          l10n.perfilPublicoDron(
+            p.dron,
+            FormatoMarketplace.numero(p.capacidadLitros!, decimales: 0),
+          ),
+        ),
+      if (o.distanciaKm != null)
+        (
+          Icons.place_outlined,
+          l10n.ofertasLote(FormatoMarketplace.kilometros(o.distanciaKm!)),
+        ),
+      if (p.tasaCancelacion > 0)
+        (
+          Icons.event_busy_outlined,
+          l10n.ofertasCanceloSusServicios((p.tasaCancelacion * 100).round()),
+        ),
+      if (restante != null)
+        (
+          Icons.timer_outlined,
+          restante == Duration.zero
+              ? l10n.ofertasOfertaVencio
+              : l10n.ofertasVence(
+                  FormatoMarketplace.duracionMinutos(restante.inMinutes),
+                ),
+        ),
+    ];
+    final estiloLinea = TipografiaCampo.ayuda.copyWith(color: paleta.texto);
+    final estiloEtiqueta = TipografiaCampo.etiquetaCampo.copyWith(
+      color: paleta.textoSecundario,
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Divider(height: 1, color: paleta.borde),
+        const SizedBox(height: EspaciadoCampo.m),
+        for (final (icono, linea) in lineas)
+          Padding(
+            padding: const EdgeInsets.only(bottom: EspaciadoCampo.xs + 2),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(icono, size: 18, color: paleta.textoSecundario),
+                const SizedBox(width: EspaciadoCampo.s),
+                Expanded(child: Text(linea, style: estiloLinea)),
+              ],
+            ),
+          ),
+        if (o.justificacionPrecio != null) ...[
+          const SizedBox(height: EspaciadoCampo.s),
+          Text(l10n.ofertasPorQueEsePrecio, style: estiloEtiqueta),
+          const SizedBox(height: EspaciadoCampo.xs),
+          Text(
+            key: const ValueKey('justificacion-oferta'),
+            o.justificacionPrecio!,
+            style: TipografiaCampo.cuerpo.copyWith(color: paleta.texto),
+          ),
+        ],
+        if (o.nota != null) ...[
+          const SizedBox(height: EspaciadoCampo.s),
+          Text(
+            '«${o.nota}»',
+            style: TipografiaCampo.cuerpo.copyWith(color: paleta.texto),
+          ),
+        ],
+        if (p.fotosDron.isNotEmpty) ...[
+          const SizedBox(height: EspaciadoCampo.m),
+          SizedBox(
+            height: 72,
+            child: ListView(
+              scrollDirection: Axis.horizontal,
+              children: [
+                for (final f in p.fotosDron) ...[
+                  FotoRemota(
+                    ruta: f.ruta,
+                    ancho: 96,
+                    alto: 72,
+                    etiqueta: l10n.ofertasFotoDelDron(p.dron),
+                  ),
+                  const SizedBox(width: EspaciadoCampo.s),
+                ],
+              ],
+            ),
+          ),
+        ],
+        if (o.ronda.isNotEmpty) ...[
+          const SizedBox(height: EspaciadoCampo.m),
+          Text(l10n.ofertasRondas, style: estiloEtiqueta),
+          const SizedBox(height: EspaciadoCampo.xs),
+          for (final r in [...o.ronda, o])
+            Padding(
+              padding: const EdgeInsets.only(bottom: EspaciadoCampo.xs),
+              child: Text(
+                l10n.ofertasRondaLinea(
+                  r.numero,
+                  r.autor == AutorOferta.cliente ? l10n.ofertasTu : nombre,
+                  FormatoMarketplace.bs(r.precioHa),
+                ),
+                style: TipografiaCampo.cifraSecundaria.copyWith(
+                  color: identical(r, o)
+                      ? paleta.texto
+                      : paleta.textoSecundario,
+                  fontWeight: identical(r, o) ? FontWeight.w700 : null,
+                ),
+              ),
+            ),
+        ],
+      ],
+    );
+  }
+}
+
+/// Las acciones de la tarjeta desplegada: «Aceptar y adjudicar»
+/// (principal), «Contraofertar» (secundario) y «Rechazar» (texto). Si la
+/// respuesta le toca al piloto, solo se dice que se espera. Sin red o
+/// mientras viaja una respuesta, las acciones quedan bloqueadas.
+class _Acciones extends StatelessWidget {
+  const _Acciones({
+    required this.oferta,
+    required this.nombre,
+    required this.ahora,
     required this.ocupada,
     required this.respondiendoEsta,
-    required this.alElegir,
+    required this.sinRed,
+    required this.cuentaAprobada,
+    required this.alAceptar,
     required this.alContraofertar,
     required this.alRechazar,
   });
 
   final OfertaRecibida oferta;
+  final String nombre;
   final DateTime ahora;
-  final double margen;
   final bool ocupada;
   final bool respondiendoEsta;
-  final VoidCallback alElegir;
+  final bool sinRed;
+  final bool cuentaAprobada;
+  final VoidCallback alAceptar;
   final VoidCallback alContraofertar;
   final VoidCallback alRechazar;
 
@@ -450,159 +746,186 @@ class _BarraAcciones extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final paleta = context.paleta;
     final o = oferta;
-    final primerNombre = o.proveedor.nombre.split(' ').first;
-    final espera = o.esperaAlCliente(ahora);
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: paleta.fondo,
-        border: Border(top: BorderSide(color: paleta.borde)),
-      ),
-      child: SafeArea(
-        top: false,
-        child: Padding(
-          padding: EdgeInsets.fromLTRB(
-            margen,
-            EspaciadoCampo.m,
-            margen,
-            EspaciadoCampo.s,
+    if (!o.esperaAlCliente(ahora)) {
+      return Semantics(
+        liveRegion: true,
+        child: Container(
+          key: ValueKey('esperando-${o.id}'),
+          padding: const EdgeInsets.symmetric(
+            horizontal: EspaciadoCampo.m,
+            vertical: EspaciadoCampo.m,
           ),
-          child: Center(
-            heightFactor: 1,
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 720),
-              child: espera
-                  ? Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        BotonPrincipal(
-                          key: ValueKey('aceptar-${o.id}'),
-                          texto: l10n.ofertasElegir2(
-                            primerNombre,
-                            FormatoMarketplace.bs(o.montoEstimado),
-                          ),
-                          cargando: respondiendoEsta,
-                          onPressed: ocupada ? null : alElegir,
-                        ),
-                        Row(
-                          children: [
-                            if (!o.esDefinitiva)
-                              Expanded(
-                                child: BotonSecundario(
-                                  key: ValueKey('contraofertar-${o.id}'),
-                                  texto: l10n.ofertasContraofertar,
-                                  icono: Icons.swap_vert_rounded,
-                                  onPressed: ocupada ? null : alContraofertar,
-                                ),
-                              ),
-                            Expanded(
-                              child: BotonSecundario(
-                                key: ValueKey('rechazar-${o.id}'),
-                                texto: l10n.ofertasRechazar,
-                                icono: Icons.close_rounded,
-                                onPressed: ocupada ? null : alRechazar,
-                              ),
-                            ),
-                          ],
-                        ),
-                        if (o.esDefinitiva)
-                          Padding(
-                            padding: const EdgeInsets.only(
-                              bottom: EspaciadoCampo.xs,
-                            ),
-                            child: Text(
-                              l10n.ofertasUltimaRondaSoloPuedes,
-                              textAlign: TextAlign.center,
-                              style: TipografiaCampo.cuerpoSecundario.copyWith(
-                                color: paleta.textoSecundario,
-                              ),
-                            ),
-                          ),
-                      ],
-                    )
-                  : Padding(
-                      padding: const EdgeInsets.only(bottom: EspaciadoCampo.s),
-                      child: Semantics(
-                        liveRegion: true,
-                        child: _Etiqueta(
-                          texto: l10n.ofertasEsperandoRespuesta(primerNombre),
-                          icono: Icons.hourglass_top_rounded,
-                          rol: paleta.info,
-                        ),
-                      ),
-                    ),
-            ),
+          decoration: BoxDecoration(
+            color: paleta.infoContenedor,
+            borderRadius: BorderRadius.circular(RadioCampo.media),
+          ),
+          child: Row(
+            children: [
+              Icon(
+                Icons.hourglass_top_rounded,
+                size: 18,
+                color: paleta.sobreInfoContenedor,
+              ),
+              const SizedBox(width: EspaciadoCampo.s),
+              Expanded(
+                child: Text(
+                  l10n.ofertasEsperandoRespuesta(nombre),
+                  style: TipografiaCampo.etiquetaCampo.copyWith(
+                    color: paleta.sobreInfoContenedor,
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
+      );
+    }
+    final bloqueada = ocupada || sinRed;
+    final apilar = MediaQuery.textScalerOf(context).scale(10) / 10 >= 1.3;
+    final contraofertar = o.esDefinitiva
+        ? null
+        : BotonSecundarioCampo(
+            key: ValueKey('contraofertar-${o.id}'),
+            texto: l10n.ofertasContraofertar,
+            anchoCompleto: true,
+            onPressed: bloqueada || !cuentaAprobada ? null : alContraofertar,
+          );
+    final rechazar = ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: ObjetivoTactilCampo.minimo),
+      child: TextButton(
+        key: ValueKey('rechazar-${o.id}'),
+        onPressed: bloqueada ? null : alRechazar,
+        style: TextButton.styleFrom(
+          foregroundColor: paleta.textoSecundario,
+          minimumSize: const Size(64, ObjetivoTactilCampo.minimo),
+          textStyle: TipografiaCampo.etiquetaCampo,
+        ),
+        child: Text(l10n.ofertasRechazar, textAlign: TextAlign.center),
       ),
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (respondiendoEsta) ...[
+          Semantics(
+            liveRegion: true,
+            label: l10n.ofertasEnviandoRespuesta,
+            child: const LinearProgressIndicator(
+              key: ValueKey('respondiendo-oferta'),
+            ),
+          ),
+          const SizedBox(height: EspaciadoCampo.s),
+        ],
+        BotonPrimarioCampo(
+          key: ValueKey('aceptar-${o.id}'),
+          texto: l10n.ofertasAceptarYAdjudicar,
+          anchoCompleto: true,
+          onPressed: bloqueada || !cuentaAprobada ? null : alAceptar,
+        ),
+        const SizedBox(height: EspaciadoCampo.s - 2),
+        if (contraofertar == null)
+          rechazar
+        else if (apilar) ...[
+          contraofertar,
+          const SizedBox(height: EspaciadoCampo.s - 2),
+          rechazar,
+        ] else
+          // «Contraofertar» lleva más texto que «Rechazar»: 3 a 2 para que
+          // no se corte en un teléfono chico.
+          Row(
+            children: [
+              Expanded(flex: 3, child: contraofertar),
+              const SizedBox(width: EspaciadoCampo.s),
+              Expanded(flex: 2, child: rechazar),
+            ],
+          ),
+        if (o.esDefinitiva)
+          Padding(
+            padding: const EdgeInsets.only(top: EspaciadoCampo.xs),
+            child: Text(
+              l10n.ofertasUltimaRondaSoloPuedes,
+              textAlign: TextAlign.center,
+              style: TipografiaCampo.ayuda.copyWith(
+                color: paleta.textoSecundario,
+              ),
+            ),
+          ),
+      ],
     );
   }
 }
 
-/// Título de sección propio de las ofertas (separado del de otras pantallas
-/// para no depender de su margen).
-class TituloSeccionOfertas extends StatelessWidget {
-  const TituloSeccionOfertas(this.titulo, {super.key});
-
-  final String titulo;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(
-      top: EspaciadoCampo.xl,
-      bottom: EspaciadoCampo.s,
-    ),
-    child: Semantics(
-      header: true,
-      child: Text(titulo, style: Theme.of(context).textTheme.titleMedium),
-    ),
-  );
-}
-
-/// El orden vigente y el botón de filtros del comparador. La hoja se abre
-/// desde aquí; mientras se vuelve a leer la lista se ve una barra fina.
+/// «3 ofertas», el control de orden y el de filtros. El orden vive solo
+/// aquí; la hoja de filtros no lo repite.
 class _BarraComparador extends StatelessWidget {
   const _BarraComparador({
+    required this.cantidad,
     required this.filtros,
     required this.filtrando,
-    required this.alAbrir,
+    required this.alOrdenar,
+    required this.alFiltrar,
   });
 
+  final int cantidad;
   final FiltrosOfertas filtros;
   final bool filtrando;
-  final VoidCallback alAbrir;
+  final VoidCallback alOrdenar;
+  final VoidCallback alFiltrar;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final paleta = context.paleta;
+    final estiloBoton = TextButton.styleFrom(
+      foregroundColor: paleta.acentoTexto,
+      minimumSize: const Size(0, ObjetivoTactilCampo.minimo),
+      padding: const EdgeInsets.symmetric(horizontal: EspaciadoCampo.s),
+      textStyle: TipografiaCampo.etiquetaCampo,
+    );
+    final orden = filtros.orden.etiquetaL10n(l10n);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Row(
+        Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            Expanded(
+            Semantics(
+              liveRegion: true,
               child: Text(
-                l10n.ofertasOfertasOrden(
-                  filtros.orden.etiquetaL10n(l10n).toUpperCase(),
-                ),
-                style: TipografiaCampo.etiquetaMono.copyWith(
-                  color: paleta.textoSecundario,
+                l10n.ofertasCantidad(cantidad),
+                key: const ValueKey('ofertas-cantidad'),
+                style: TipografiaCampo.etiquetaCampo.copyWith(
+                  color: paleta.texto,
                 ),
               ),
             ),
-            TextButton.icon(
-              key: const ValueKey('abrir-filtros'),
-              onPressed: alAbrir,
-              icon: const Icon(Icons.tune_rounded),
-              label: Text(
-                filtros.hayFiltros
-                    ? l10n.ofertasFiltrosConActivos(filtros.activos)
-                    : l10n.ofertasFiltros,
-              ),
-              style: TextButton.styleFrom(
-                minimumSize: const Size(0, ObjetivoTactilCampo.guantes),
-              ),
+            Wrap(
+              children: [
+                Semantics(
+                  button: true,
+                  label: l10n.ofertasOrdenSemantica(orden),
+                  excludeSemantics: true,
+                  child: TextButton.icon(
+                    key: const ValueKey('abrir-orden'),
+                    onPressed: alOrdenar,
+                    style: estiloBoton,
+                    icon: const Icon(Icons.swap_vert_rounded, size: 18),
+                    label: Text(orden),
+                  ),
+                ),
+                TextButton.icon(
+                  key: const ValueKey('abrir-filtros'),
+                  onPressed: alFiltrar,
+                  style: estiloBoton,
+                  icon: const Icon(Icons.tune_rounded, size: 18),
+                  label: Text(
+                    filtros.hayFiltros
+                        ? l10n.ofertasFiltrosConActivos(filtros.activos)
+                        : l10n.ofertasFiltros,
+                  ),
+                ),
+              ],
             ),
           ],
         ),
@@ -615,6 +938,39 @@ class _BarraComparador extends StatelessWidget {
             ),
           ),
       ],
+    );
+  }
+}
+
+/// «Verás el nombre y teléfono del piloto cuando adjudiques.»
+class _NotaPrivacidad extends StatelessWidget {
+  const _NotaPrivacidad();
+
+  @override
+  Widget build(BuildContext context) {
+    final paleta = context.paleta;
+    return Padding(
+      key: const ValueKey('ofertas-nota-privacidad'),
+      padding: const EdgeInsets.only(top: EspaciadoCampo.xs),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(
+            Icons.lock_outline_rounded,
+            size: 18,
+            color: paleta.textoSecundario,
+          ),
+          const SizedBox(width: EspaciadoCampo.s),
+          Expanded(
+            child: Text(
+              AppLocalizations.of(context).ofertasNotaPrivacidad,
+              style: TipografiaCampo.ayuda.copyWith(
+                color: paleta.textoSecundario,
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -641,7 +997,7 @@ class _AvisoRespuesta extends StatelessWidget {
       AvisoOfertas.cambio => (
         TonoAviso.alerta,
         Icons.update_rounded,
-        l10n.ofertasActualizamosLista(
+        l10n.ofertasCambioMientrasDecidias(
           estado.mensajeAviso ?? l10n.ofertasOfertaCambio,
         ),
       ),
@@ -700,251 +1056,32 @@ class _SinOfertas extends StatelessWidget {
   }
 }
 
-/// El detalle de la oferta marcada: cuánto se aparta de tu precio, la nota
-/// del piloto, el dron, la distancia, cuánto vence y, si ya hubo rondas, la
-/// conversación de precios en burbujas.
-class _DetalleOferta extends StatelessWidget {
-  const _DetalleOferta({
-    required this.oferta,
-    required this.solicitud,
-    required this.ahora,
-    super.key,
-  });
-
-  final OfertaRecibida oferta;
-  final Solicitud solicitud;
-  final DateTime ahora;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final paleta = context.paleta;
-    final o = oferta;
-    final p = o.proveedor;
-    final restante = o.restante(ahora);
-    final dif = o.precioHa - solicitud.precioHaPropuesto;
-    final rondas = [...o.ronda, o];
-    return SuperficieMarketplace(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              AvatarFoto(
-                iniciales: p.iniciales,
-                etiqueta: l10n.ofertasFoto(p.nombre),
-                url: p.fotoUrl,
-                tamano: ObjetivoTactilCampo.guantes - EspaciadoCampo.s,
-              ),
-              const SizedBox(width: EspaciadoCampo.m),
-              Expanded(
-                child: Text(
-                  o.autor == AutorOferta.cliente
-                      ? l10n.ofertasContraofertaRonda(o.numero)
-                      : o.aceptaPropuesta
-                      ? l10n.ofertasAceptaPrecio
-                      : dif > Decimal.zero
-                      ? l10n.ofertasPideMasQuePrecio(FormatoMarketplace.bs(dif))
-                      : dif == Decimal.zero
-                      ? l10n.ofertasIgualaPrecio
-                      : l10n.ofertasOfreceMenosQuePrecio(
-                          FormatoMarketplace.bs(-dif),
-                        ),
-                  style: TipografiaCampo.tituloTarjeta.copyWith(
-                    color: paleta.texto,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          if (o.justificacionPrecio != null) ...[
-            const SizedBox(height: EspaciadoCampo.m),
-            Text(
-              l10n.ofertasPorQueEsePrecio,
-              style: TipografiaCampo.etiquetaMono.copyWith(
-                color: paleta.textoSecundario,
-              ),
-            ),
-            const SizedBox(height: EspaciadoCampo.xs),
-            Text(
-              key: const ValueKey('justificacion-oferta'),
-              o.justificacionPrecio!,
-              style: TipografiaCampo.cuerpo.copyWith(color: paleta.texto),
-            ),
-          ],
-          if (o.nota != null) ...[
-            const SizedBox(height: EspaciadoCampo.m),
-            Text(
-              '«${o.nota}»',
-              style: TipografiaCampo.cuerpo.copyWith(color: paleta.texto),
-            ),
-          ],
-          const SizedBox(height: EspaciadoCampo.m),
-          _Detalles(oferta: o, restante: restante),
-          if (p.fotosDron.isNotEmpty) ...[
-            const SizedBox(height: EspaciadoCampo.m),
-            SizedBox(
-              height: 72,
-              child: ListView(
-                scrollDirection: Axis.horizontal,
-                children: [
-                  for (final f in p.fotosDron) ...[
-                    FotoRemota(
-                      ruta: f.ruta,
-                      ancho: 96,
-                      alto: 72,
-                      etiqueta: l10n.ofertasFotoDelDron(p.dron),
-                    ),
-                    const SizedBox(width: EspaciadoCampo.s),
-                  ],
-                ],
-              ),
-            ),
-          ],
-          if (o.ronda.isNotEmpty) ...[
-            const SizedBox(height: EspaciadoCampo.l),
-            Text(
-              l10n.ofertasRondas,
-              style: TipografiaCampo.etiquetaMono.copyWith(
-                color: paleta.textoSecundario,
-              ),
-            ),
-            const SizedBox(height: EspaciadoCampo.s),
-            for (final r in rondas) ...[
-              BurbujaNegociacionCampo(
-                autor: r.autor == AutorOferta.cliente
-                    ? AutorRonda.cliente
-                    : AutorRonda.piloto,
-                ronda: r.numero,
-                precioPorHectarea: FormatoMarketplace.bsNumero(r.precioHa),
-                total: FormatoMarketplace.bsNumero(r.montoEstimado),
-                totalRondas: _rondasMaximas,
-                esTurno: identical(r, o) && o.esperaAlCliente(ahora),
-              ),
-              const SizedBox(height: EspaciadoCampo.s),
-            ],
-          ],
-        ],
-      ),
-    );
-  }
-}
-
-class _Detalles extends StatelessWidget {
-  const _Detalles({required this.oferta, required this.restante});
-
-  final OfertaRecibida oferta;
-  final Duration? restante;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final paleta = context.paleta;
-    final texto = Theme.of(context).textTheme;
-    final p = oferta.proveedor;
-    final lineas = <(IconData, String)>[
-      if (p.dron.isNotEmpty)
-        (
-          Icons.flight_rounded,
-          '${p.dron}${p.capacidadLitros == null ? '' : ' · tanque de ${FormatoMarketplace.litros(p.capacidadLitros!)}'}',
-        ),
-      if (oferta.distanciaKm != null)
-        (
-          Icons.place_outlined,
-          l10n.ofertasLote(FormatoMarketplace.kilometros(oferta.distanciaKm!)),
-        ),
-      if (p.tasaCancelacion > 0)
-        (
-          Icons.event_busy_outlined,
-          l10n.ofertasCanceloSusServicios((p.tasaCancelacion * 100).round()),
-        ),
-      if (restante != null)
-        (
-          Icons.timer_outlined,
-          restante == Duration.zero
-              ? l10n.ofertasOfertaVencio
-              : l10n.ofertasVence(
-                  FormatoMarketplace.duracionMinutos(restante!.inMinutes),
-                ),
-        ),
-    ];
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        for (final (icono, linea) in lineas)
-          Padding(
-            padding: const EdgeInsets.only(bottom: EspaciadoCampo.xs),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Icon(icono, size: 18, color: paleta.textoSecundario),
-                const SizedBox(width: EspaciadoCampo.s),
-                Expanded(child: Text(linea, style: texto.bodyMedium)),
-              ],
-            ),
-          ),
-      ],
-    );
-  }
-}
-
-/// Píldora tonal con ícono: el par fondo/texto del rol (sin alpha).
-class _Etiqueta extends StatelessWidget {
-  const _Etiqueta({
-    required this.texto,
-    required this.icono,
-    required this.rol,
-  });
-
-  final String texto;
-  final IconData icono;
-  final Color rol;
-
-  @override
-  Widget build(BuildContext context) {
-    final (:fondo, texto: color) = context.paleta.contenedorDe(rol);
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: EspaciadoCampo.m,
-        vertical: EspaciadoCampo.s,
-      ),
-      decoration: BoxDecoration(
-        color: fondo,
-        borderRadius: BorderRadius.circular(RadioCampo.capsula),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icono, size: 16, color: color),
-          const SizedBox(width: EspaciadoCampo.xs),
-          Flexible(
-            child: Text(
-              texto,
-              style: TipografiaCampo.etiqueta.copyWith(color: color),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
+/// Una oferta que ya no se puede responder (rechazada, vencida, retirada),
+/// con el alias del piloto.
 class _FilaCerrada extends StatelessWidget {
-  const _FilaCerrada({required this.oferta});
+  const _FilaCerrada({required this.oferta, required this.nombre});
 
   final OfertaRecibida oferta;
+  final String nombre;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final paleta = context.paleta;
-    final texto = Theme.of(context).textTheme;
+    final estado = oferta.estado == EstadoOferta.vigente
+        ? l10n.ofertasVencida
+        : oferta.estado.etiqueta;
     return Padding(
       padding: const EdgeInsets.only(bottom: EspaciadoCampo.s),
-      child: SuperficieMarketplace(
+      child: Container(
         padding: const EdgeInsets.symmetric(
           horizontal: EspaciadoCampo.l,
           vertical: EspaciadoCampo.m,
+        ),
+        decoration: BoxDecoration(
+          color: paleta.superficie,
+          borderRadius: BorderRadius.circular(RadioCampo.tarjetaCompacta),
+          border: Border.all(color: paleta.borde),
         ),
         child: Row(
           children: [
@@ -952,13 +1089,18 @@ class _FilaCerrada extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(oferta.proveedor.nombre, style: texto.titleSmall),
+                  Text(
+                    nombre,
+                    style: TipografiaCampo.etiquetaCampo.copyWith(
+                      color: paleta.texto,
+                    ),
+                  ),
                   Text(
                     l10n.ofertasRonda(
                       FormatoMarketplace.bs(oferta.precioHa),
                       oferta.numero,
                     ),
-                    style: texto.bodySmall?.copyWith(
+                    style: TipografiaCampo.cifraSecundaria.copyWith(
                       color: paleta.textoSecundario,
                     ),
                   ),
@@ -967,10 +1109,10 @@ class _FilaCerrada extends StatelessWidget {
             ),
             const SizedBox(width: EspaciadoCampo.s),
             Text(
-              oferta.estado == EstadoOferta.vigente
-                  ? l10n.ofertasVencida
-                  : oferta.estado.etiqueta,
-              style: texto.labelMedium?.copyWith(color: paleta.textoSecundario),
+              estado,
+              style: TipografiaCampo.etiquetaCampo.copyWith(
+                color: paleta.textoSecundario,
+              ),
             ),
           ],
         ),
@@ -985,13 +1127,13 @@ class _Cargando extends StatelessWidget {
   @override
   Widget build(BuildContext context) => const SingleChildScrollView(
     physics: NeverScrollableScrollPhysics(),
-    padding: EdgeInsets.all(EspaciadoCampo.l),
+    padding: EdgeInsets.all(EspaciadoCampo.margenCliente),
     child: EsqueletoListaCampo(
       bloques: [
-        BloqueEsqueleto(alto: 168, radio: RadioCampo.tarjeta),
-        BloqueEsqueleto(alto: 112, radio: RadioCampo.xs),
-        BloqueEsqueleto(alto: 112, radio: RadioCampo.xs),
-        BloqueEsqueleto(alto: 112, radio: RadioCampo.xs),
+        BloqueEsqueleto(alto: 48, radio: RadioCampo.media),
+        BloqueEsqueleto(alto: 260, radio: RadioCampo.tarjeta),
+        BloqueEsqueleto(alto: 180, radio: RadioCampo.tarjeta),
+        BloqueEsqueleto(alto: 180, radio: RadioCampo.tarjeta),
       ],
     ),
   );

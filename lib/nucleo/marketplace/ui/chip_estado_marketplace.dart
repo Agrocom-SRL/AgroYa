@@ -5,9 +5,24 @@ import '../../ui/paleta_campo.dart';
 import '../../ui/tokens_campo.dart';
 
 /// Tono semántico de un [ChipEstadoMarketplace].
-enum TonoEstado { exito, info, alerta, error, neutro }
+enum TonoEstado {
+  exito,
+  info,
+  alerta,
+  error,
+  neutro,
 
-/// Estado en una píldora: ícono + texto sobre un fondo tenue del tono. El
+  /// Pastilla blanca sobre una foto (la tarjeta destacada del inicio), con
+  /// el texto de marca.
+  sobreFoto,
+
+  /// Pastilla rellena en el color de identidad (green-900 en el cliente) con
+  /// texto blanco: «Propio de Agrocom» en el comparador de ofertas.
+  marca,
+}
+
+/// Átomo «pastilla de estado»: ícono 16 + texto 13/700 en una cápsula sobre
+/// un fondo tenue del tono. El
 /// ícono y el texto portan el significado; el color solo lo refuerza
 /// (sistema visual, §2), así se lee igual bajo el sol o con daltonismo.
 class ChipEstadoMarketplace extends StatelessWidget {
@@ -42,6 +57,8 @@ class ChipEstadoMarketplace extends StatelessWidget {
       ),
       TonoEstado.error => (paleta.errorContenedor, paleta.sobreErrorContenedor),
       TonoEstado.neutro => (paleta.superficie2, paleta.textoSecundario),
+      TonoEstado.sobreFoto => (paleta.superficie, paleta.sobreAcentoContenedor),
+      TonoEstado.marca => (paleta.cabecera, paleta.sobreCabecera),
     };
     return Semantics(
       container: true,
@@ -55,7 +72,9 @@ class ChipEstadoMarketplace extends StatelessWidget {
         decoration: BoxDecoration(
           color: fondo,
           borderRadius: BorderRadius.circular(RadioCampo.capsula),
-          border: Border.all(color: color.withValues(alpha: 0.5)),
+          border: tono == TonoEstado.sobreFoto || tono == TonoEstado.marca
+              ? null
+              : Border.all(color: color.withValues(alpha: 0.5)),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,

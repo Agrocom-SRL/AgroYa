@@ -1,9 +1,12 @@
 import 'package:agrocom_field/cliente/contactos/data/contactos_demo.dart';
+import 'package:agrocom_field/cliente/cuenta/domain/cuenta_repositorio.dart';
 import 'package:agrocom_field/cliente/solicitar/domain/reglas_solicitud.dart';
+import 'package:agrocom_field/cliente/solicitar/domain/solicitud_repositorio.dart';
 import 'package:agrocom_field/cliente/solicitar/presentation/solicitar_cubit.dart';
 import 'package:agrocom_field/cliente/solicitar/presentation/solicitar_estado.dart';
 import 'package:agrocom_field/cliente/solicitudes/domain/solicitud.dart';
 import 'package:agrocom_field/nucleo/marketplace/dominio/dominio.dart';
+import 'package:agrocom_field/nucleo/ui/componentes/fecha_en_cuadros.dart';
 import 'package:decimal/decimal.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -25,7 +28,7 @@ void main() {
       expect(cubit.state.carga, CargaSolicitud.cargando);
       await cubit.cargar();
       expect(cubit.state.carga, CargaSolicitud.lista);
-      expect(cubit.state.lotes, hasLength(5));
+      expect(cubit.state.lotes, hasLength(7));
       expect(cubit.state.productos, isNotEmpty);
       expect(cubit.state.cultivos, contains('Soya'));
       expect(cubit.state.fechas.first, DateTime(2026, 11, 24));
@@ -42,11 +45,12 @@ void main() {
     expect(cubit.state.carga, CargaSolicitud.lista);
   });
 
-  test('sin lotes guardados el formulario abre en modo dibujo', () async {
+  test('sin propiedades guardadas no se avanza hasta agregar una', () async {
     final vacio = RepositorioEspia(lotes: const []);
     final c = crearCubit(vacio);
     await c.cargar();
-    expect(c.state.modoLote, ModoLote.dibujo);
+    expect(c.state.lotes, isEmpty);
+    expect(c.state.puedeAvanzar, isFalse);
     await c.close();
   });
 
@@ -59,37 +63,92 @@ void main() {
     expect(cubit.state.puedeAvanzar, isTrue);
   });
 
-  test('dibujar el contorno calcula hectáreas decimales', () async {
+  PropiedadNueva propiedadDePrueba() => PropiedadNueva(
+    lote: Lote(
+      id: 'lote-nuevo',
+      nombre: 'Lote Norte',
+      zona: 'Ubicación marcada',
+      cultivo: '',
+      hectareas: Decimal.fromInt(120),
+      poligono: [contornoDePrueba.first],
+    ),
+    tipoTerreno: TipoTerreno.muchosObstaculos,
+    distanciaKm: Decimal.parse('7.5'),
+    accesos: 'Portón azul',
+  );
+
+  test('usar la propiedad nueva la elige con todo lo que declaró', () async {
     await cubit.cargar();
-    cubit.cambiarModoLote(ModoLote.dibujo);
-    expect(cubit.state.lote, isNull);
-    for (final p in contornoDePrueba.take(2)) {
-      cubit.agregarVertice(p);
-    }
-    expect(
-      cubit.state.puedeAvanzar,
-      isFalse,
-      reason: 'dos esquinas no cierran',
-    );
-    cubit.agregarVertice(contornoDePrueba[2]);
+    cubit.usarPropiedadNueva(propiedadDePrueba());
+
+    expect(cubit.state.modoLote, ModoLote.nueva);
+    expect(cubit.state.lote!.nombre, 'Lote Norte');
+    expect(cubit.state.lote!.poligono, [contornoDePrueba.first]);
+    expect(cubit.state.hectareas, Decimal.fromInt(120));
+    expect(cubit.state.tipoTerreno, TipoTerreno.muchosObstaculos);
+    expect(cubit.state.distanciaKm, Decimal.parse('7.5'));
+    expect(cubit.state.accesos, 'Portón azul');
     expect(cubit.state.puedeAvanzar, isTrue);
-    final triangulo = cubit.state.hectareas!;
-    cubit.agregarVertice(contornoDePrueba[3]);
-    final cuadrado = cubit.state.hectareas!;
-    expect(cuadrado, greaterThan(triangulo));
-    expect(cuadrado, greaterThan(Decimal.parse('99')));
-    expect(cuadrado, lessThan(Decimal.parse('101')));
-    expect(cubit.state.lote!.poligono, contornoDePrueba);
+  });
 
-    cubit.moverVertice(0, const GeoPunto(-16.9450, -62.6300));
-    expect(cubit.state.hectareas, greaterThan(cuadrado));
+  test('los productos son casillas: se marcan varios', () async {
+    await cubit.cargar();
+    cubit
+      ..alternarProducto('Insecticida')
+      ..alternarProducto('Fertilizante');
+    expect(cubit.state.producto, 'Insecticida, Fertilizante');
+    cubit.alternarProducto('Insecticida');
+    expect(cubit.state.producto, 'Fertilizante');
+  });
 
-    cubit.deshacerVertice();
-    expect(cubit.state.vertices, hasLength(3));
-    cubit.borrarContorno();
-    expect(cubit.state.vertices, isEmpty);
-    expect(cubit.state.hectareasTexto, isEmpty);
-    expect(cubit.state.puedeAvanzar, isFalse);
+  test('los productos dependen de la presentación elegida', () async {
+    await cubit.cargar();
+    expect(cubit.state.productos, [
+      'Insecticida',
+      'Herbicida',
+      'Fungicida',
+      'Fertilizante',
+      'Coadyuvante',
+      'Antiespumante',
+    ]);
+    cubit
+      ..alternarProducto('Herbicida')
+      ..alternarProducto('Fertilizante')
+      ..alternarProducto('Coadyuvante')
+      ..elegirTipoProducto(TipoProducto.solido);
+    expect(cubit.state.productos, ['Fertilizante', 'Semilla de pasto']);
+    expect(cubit.state.productosElegidos, [
+      'Fertilizante',
+    ], reason: 'cambiar de tipo desmarca lo que no existe en el nuevo');
+    cubit
+      ..alternarProducto('Semilla de pasto')
+      ..elegirTipoProducto(TipoProducto.liquido);
+    expect(cubit.state.productosElegidos, ['Fertilizante']);
+  });
+
+  test('tipo de terreno, distancia, tipo de producto y aplicaciones', () async {
+    await cubit.cargar();
+    expect(cubit.state.tipoTerreno, TipoTerreno.limpio);
+    expect(cubit.state.tipoProducto, TipoProducto.liquido);
+    expect(cubit.state.aplicaciones, 1);
+
+    cubit
+      ..elegirTipoTerreno(TipoTerreno.muchosObstaculos)
+      ..elegirTipoProducto(TipoProducto.solido)
+      ..cambiarAplicaciones(3)
+      ..cambiarDistancia('7,5');
+    expect(cubit.state.distanciaKm, Decimal.parse('7.5'));
+    expect(cubit.state.errorDistancia, isFalse);
+
+    cubit.cambiarAplicaciones(99);
+    expect(cubit.state.aplicaciones, 3, reason: 'el tope es 3');
+    cubit.cambiarAplicaciones(0);
+    expect(cubit.state.aplicaciones, 1, reason: 'el mínimo es 1');
+
+    cubit.cambiarDistancia('lejos');
+    expect(cubit.state.errorDistancia, isTrue);
+    cubit.cambiarDistancia('');
+    expect(cubit.state.errorDistancia, isFalse, reason: 'es opcional');
   });
 
   test(
@@ -98,7 +157,7 @@ void main() {
       await cubit.cargar();
       cubit
         ..elegirLote(cubit.state.lotes[1])
-        ..elegirProducto('Insecticida piretroide');
+        ..alternarProducto('Insecticida');
       await cubit.avanzar();
       expect(cubit.state.paso, PasoSolicitud.aplicacion);
 
@@ -143,8 +202,15 @@ void main() {
     expect(cubit.state.fecha, isNull);
     expect(cubit.state.errorFecha, isNotNull);
 
-    cubit.elegirFecha(DateTime(2026, 12, 25));
-    expect(cubit.state.fecha, isNull);
+    cubit.elegirFecha(DateTime(2027, 11, 24));
+    expect(cubit.state.fecha, isNull, reason: 'pasa la anticipación máxima');
+
+    cubit.elegirFecha(DateTime(2027, 2, 8));
+    expect(
+      cubit.state.fecha,
+      DateTime(2027, 2, 8),
+      reason: 'se pide con meses de anticipación',
+    );
 
     cubit.elegirFecha(DateTime(2026, 11, 26, 15, 30));
     expect(cubit.state.fecha, DateTime(2026, 11, 26));
@@ -181,15 +247,188 @@ void main() {
       ..retroceder();
     expect(cubit.state.paso, PasoSolicitud.aplicacion);
     expect(cubit.state.avanza, isFalse);
-    expect(cubit.state.producto, 'Insecticida piretroide');
+    expect(cubit.state.producto, 'Insecticida');
     expect(cubit.state.fecha, DateTime(2026, 11, 26));
     expect(cubit.state.precioTexto, '120');
     expect(cubit.state.observaciones, 'Línea eléctrica al sur');
   });
 
-  test('pedir para mañana marca la solicitud como urgente', () async {
-    await completarHastaPrecio(cubit, urgente: true);
-    expect(cubit.fechaUrgente, isTrue);
+  group('fecha en cuadros', () {
+    test('a medias se guarda en el cubit sin fecha completa', () async {
+      await cubit.cargar();
+      cubit.cambiarCuadrosFecha(const FechaEnCuadros(anio: 2027, mes: 2));
+      expect(
+        cubit.state.cuadrosFecha,
+        const FechaEnCuadros(anio: 2027, mes: 2),
+      );
+      expect(cubit.state.fecha, isNull);
+    });
+
+    test('completa se elige como cualquier fecha', () async {
+      await cubit.cargar();
+      cubit.cambiarCuadrosFecha(FechaEnCuadros.de(DateTime(2027, 2, 8)));
+      expect(cubit.state.fecha, DateTime(2027, 2, 8));
+      expect(cubit.state.errorFecha, isNull);
+    });
+
+    test('la fecha límite completa pasa por sus reglas', () async {
+      await cubit.cargar();
+      cubit
+        ..elegirFecha(DateTime(2026, 11, 26))
+        ..cambiarUrgente(true)
+        ..cambiarCuadrosLimite(FechaEnCuadros.de(DateTime(2026, 11, 25)));
+      expect(
+        cubit.state.errorFechaLimite,
+        ErrorFechaLimite.anteriorAFechaDeseada,
+      );
+    });
+  });
+
+  group('urgencia (ADR 0023)', () {
+    test(
+      'pedir para mañana solo sugiere marcarla: nunca la marca sola',
+      () async {
+        await completarHastaPrecio(cubit);
+        cubit.elegirFecha(cubit.state.fechas.first);
+        expect(cubit.sugerirUrgente, isTrue);
+        expect(cubit.state.urgente, isFalse);
+        cubit.elegirFecha(cubit.state.fechas[2]);
+        expect(cubit.sugerirUrgente, isFalse);
+      },
+    );
+
+    test('ya marcada, no se sugiere otra vez', () async {
+      await cubit.cargar();
+      cubit
+        ..elegirFecha(cubit.state.fechas.first)
+        ..cambiarUrgente(true);
+      expect(cubit.sugerirUrgente, isFalse);
+    });
+
+    test('urgente exige la fecha límite para seguir', () async {
+      await cubit.cargar();
+      cubit
+        ..elegirLote(cubit.state.lotes[1])
+        ..alternarProducto('Insecticida');
+      await cubit.avanzar();
+      await cubit.avanzar();
+      cubit
+        ..elegirFecha(cubit.state.fechas[2])
+        ..cambiarUrgente(true);
+      expect(cubit.state.puedeAvanzar, isFalse, reason: 'falta la límite');
+
+      cubit.elegirFechaLimite(DateTime(2026, 11, 25));
+      expect(
+        cubit.state.errorFechaLimite,
+        ErrorFechaLimite.anteriorAFechaDeseada,
+      );
+      expect(cubit.state.puedeAvanzar, isFalse);
+
+      cubit.elegirFechaLimite(DateTime(2026, 11, 28));
+      expect(cubit.state.errorFechaLimite, isNull);
+      expect(cubit.state.puedeAvanzar, isTrue);
+
+      cubit.cambiarUrgente(false);
+      expect(cubit.state.puedeAvanzar, isTrue, reason: 'ya no es urgente');
+    });
+
+    test('las fechas límite van de hoy al tope', () async {
+      await cubit.cargar();
+      expect(cubit.state.fechasLimite.first, DateTime(2026, 11, 23));
+      expect(cubit.state.fechasLimite, hasLength(15));
+      cubit.elegirFechaLimite(DateTime(2026, 12, 20));
+      expect(cubit.state.errorFechaLimite, ErrorFechaLimite.fueraDeRango);
+      cubit.elegirFechaLimite(DateTime(2026, 11, 22));
+      expect(cubit.state.errorFechaLimite, ErrorFechaLimite.pasada);
+    });
+
+    test('mover la fecha deseada después de la límite la descarta', () async {
+      await cubit.cargar();
+      cubit
+        ..elegirFecha(cubit.state.fechas.first)
+        ..cambiarUrgente(true)
+        ..elegirFechaLimite(DateTime(2026, 11, 25))
+        ..elegirFecha(DateTime(2026, 11, 27));
+      expect(cubit.state.fechaLimite, isNull);
+    });
+
+    test('una fecha límite a medias se lleva al rango nuevo', () async {
+      await cubit.cargar();
+      cubit
+        ..cambiarUrgente(true)
+        ..cambiarCuadrosLimite(const FechaEnCuadros(anio: 2026, mes: 11))
+        // La fecha deseada en diciembre: la límite no puede ser antes.
+        ..elegirFecha(DateTime(2026, 12, 2));
+      expect(
+        cubit.state.cuadrosLimite,
+        const FechaEnCuadros(anio: 2026, mes: 12),
+      );
+      expect(cubit.state.fechaLimite, isNull);
+    });
+
+    test('el motivo es opcional y se quita tocándolo otra vez', () async {
+      await cubit.cargar();
+      cubit.elegirMotivoUrgencia(MotivoUrgencia.plaga);
+      expect(cubit.state.motivoUrgencia, MotivoUrgencia.plaga);
+      cubit.elegirMotivoUrgencia(MotivoUrgencia.plaga);
+      expect(cubit.state.motivoUrgencia, isNull);
+    });
+
+    test('se envía urgente con su fecha límite y su motivo', () async {
+      await completarHastaPrecio(cubit, urgente: true);
+      cubit
+        ..elegirMotivoUrgencia(MotivoUrgencia.clima)
+        ..cambiarPrecio('120');
+      await cubit.avanzar();
+      final enviada = repo.enviadas.single;
+      expect(enviada.urgente, isTrue);
+      expect(enviada.fechaLimite, DateTime(2026, 11, 25));
+      expect(enviada.motivoUrgencia, MotivoUrgencia.clima);
+    });
+
+    test('apagada, no viaja ni la fecha límite ni el motivo', () async {
+      await completarHastaPrecio(cubit, urgente: true);
+      cubit
+        ..elegirMotivoUrgencia(MotivoUrgencia.clima)
+        ..cambiarUrgente(false)
+        ..cambiarPrecio('120');
+      await cubit.avanzar();
+      final enviada = repo.enviadas.single;
+      expect(enviada.urgente, isFalse);
+      expect(enviada.fechaLimite, isNull);
+      expect(enviada.motivoUrgencia, isNull);
+    });
+  });
+
+  group('cuenta sin aprobar', () {
+    test('conocida al abrir: no deja publicar ni llama al servidor', () async {
+      final c = SolicitarCubit(
+        repo,
+        reloj: relojDePrueba,
+        claveIdempotencia: 'clave-p',
+        estadoCuenta: EstadoCuentaCliente.pendiente,
+      );
+      await completarHastaPrecio(c);
+      c.cambiarPrecio('120');
+      expect(c.state.bloqueadaPorCuenta, isTrue);
+      expect(c.state.puedeAvanzar, isFalse);
+      await c.publicar();
+      expect(repo.enviadas, isEmpty);
+      await c.close();
+    });
+
+    test('el 403 del servidor bloquea la publicación con su aviso', () async {
+      await completarHastaPrecio(cubit);
+      cubit.cambiarPrecio('120');
+      repo.demo.cuentaNoAprobada = true;
+      await cubit.avanzar();
+      expect(cubit.state.falloEnvio, FalloEnvio.cuentaNoAprobada);
+      expect(cubit.state.bloqueadaPorCuenta, isTrue);
+      expect(cubit.state.puedeAvanzar, isFalse);
+      expect(cubit.state.solicitud, isNull);
+      await cubit.publicar();
+      expect(repo.enviadas, hasLength(1), reason: 'no reintenta solo');
+    });
   });
 
   test('doble envío: una sola solicitud publicada', () async {
@@ -245,9 +484,9 @@ void main() {
       expect(cubit.state.paso, PasoSolicitud.precio);
       expect(cubit.state.hectareasTexto, '60');
       expect(cubit.state.precioTexto, '125');
-      expect(cubit.state.producto, 'Insecticida piretroide');
+      expect(cubit.state.producto, 'Insecticida');
       expect(cubit.state.fecha, DateTime(2026, 11, 26));
-      expect(cubit.state.loteGuardado!.nombre, 'Maíz La Curva');
+      expect(cubit.state.loteGuardado!.nombre, 'La Curva');
       expect(repo.almacen.solicitudes.length, antes);
 
       repo.demo.sinConexion = false;
@@ -260,26 +499,30 @@ void main() {
     },
   );
 
-  test('un lote dibujado viaja con su contorno y sus hectáreas', () async {
+  test('una propiedad nueva viaja con su punto y lo que declaró', () async {
     await cubit.cargar();
-    cubit.cambiarModoLote(ModoLote.dibujo);
-    contornoDePrueba.forEach(cubit.agregarVertice);
+    cubit.usarPropiedadNueva(propiedadDePrueba());
     await cubit.avanzar();
     cubit
       ..elegirCultivo('Soya')
-      ..elegirProducto('Fertilizante foliar');
+      ..alternarProducto('Fertilizante')
+      ..elegirTipoProducto(TipoProducto.solido)
+      ..cambiarAplicaciones(2);
     await cubit.avanzar();
-    cubit
-      ..elegirFecha(cubit.state.fechas[3])
-      ..cambiarAccesos('Portón azul');
+    cubit.elegirFecha(cubit.state.fechas[3]);
     await cubit.avanzar();
     cubit.cambiarPrecio('100');
     await cubit.avanzar();
     final solicitud = cubit.state.solicitud!;
-    expect(solicitud.lote.poligono, contornoDePrueba);
+    expect(solicitud.lote.poligono, [contornoDePrueba.first]);
     expect(solicitud.cultivo, 'Soya');
-    expect(solicitud.hectareas, hectareasDePoligono(contornoDePrueba));
+    expect(solicitud.hectareas, Decimal.fromInt(120));
     expect(solicitud.accesos, 'Portón azul');
+    final enviada = repo.enviadas.single;
+    expect(enviada.tipoTerreno, TipoTerreno.muchosObstaculos);
+    expect(enviada.tipoProducto, TipoProducto.solido);
+    expect(enviada.aplicaciones, 2);
+    expect(enviada.distanciaKm, Decimal.parse('7.5'));
   });
 
   group('contacto de una empresa', () {

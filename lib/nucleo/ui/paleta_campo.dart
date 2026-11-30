@@ -1,10 +1,15 @@
 import 'package:flutter/material.dart';
 
+import '../flavor.dart';
 import 'colores_campo.dart';
 
-/// Los dos modos visuales del marketplace: [claro] (ciudad, el predeterminado
-/// de los dos flavors) y [oscuro] (alto contraste AAA sobre verde profundo, no negro puro).
-/// Cualquier modo es válido en cualquier flavor y se elige en el perfil.
+/// Los dos modos visuales del marketplace: [claro] (el predeterminado de los
+/// dos flavors) y [oscuro] (alto contraste AAA sobre verde profundo, no negro
+/// puro). Cualquier modo es válido en cualquier flavor y se elige en el
+/// perfil; cada flavor tiene su propia paleta clara —
+/// [PaletaCampo.claroCliente] (AA, uso cotidiano) y [PaletaCampo.claroPiloto]
+/// (AAA, modo de campo, ADR 0029) — porque el piloto trabaja siempre a pleno
+/// sol y con guantes, también en su claro.
 enum ModoVisualCampo { claro, oscuro }
 
 /// Paleta semántica del sistema visual Industrial AgTech (DESIGN.md y
@@ -12,8 +17,9 @@ enum ModoVisualCampo { claro, oscuro }
 /// `docs/diseno/tokens/tokens.json`.
 ///
 /// Cada rol existe en los dos modos y cumple WCAG 2.2 AA como mínimo, AAA en
-/// campo (verificado en `test/nucleo/ui/paleta_campo_test.dart`). Las
-/// pantallas leen roles (`context.paleta.texto`), nunca valores hexadecimales.
+/// el claro y el oscuro del piloto (verificado en
+/// `test/nucleo/ui/paleta_campo_test.dart`). Las pantallas leen roles
+/// (`context.paleta.texto`), nunca valores hexadecimales.
 ///
 /// Los colores de texto semánticos ([alerta], [error], [info]) son las
 /// variantes que alcanzan AA sobre el fondo; los rellenos de marca más vivos
@@ -59,6 +65,13 @@ class PaletaCampo extends ThemeExtension<PaletaCampo> {
     required this.sobrePapel,
     required this.cabecera,
     required this.sobreCabecera,
+    required this.sobreCabeceraSecundario,
+    required this.navegacionActiva,
+    required this.sobreNavegacionActiva,
+    required this.etiquetaNavegacionActiva,
+    required this.estrella,
+    this.esqueleto,
+    this.esqueletoBrillo,
   });
 
   final Brightness brillo;
@@ -178,6 +191,38 @@ class PaletaCampo extends ThemeExtension<PaletaCampo> {
   /// Texto e íconos sobre [cabecera] (AAA).
   final Color sobreCabecera;
 
+  /// Texto secundario sobre [cabecera] (AA).
+  final Color sobreCabeceraSecundario;
+
+  /// Indicador del destino activo de la barra inferior.
+  final Color navegacionActiva;
+
+  /// Ícono del destino activo, sobre [navegacionActiva].
+  final Color sobreNavegacionActiva;
+
+  /// Etiqueta del destino activo, sobre la superficie de la barra.
+  final Color etiquetaNavegacionActiva;
+
+  /// Estrella de calificación como ícono plano.
+  final Color estrella;
+
+  /// Bloques de carga; nulo = [texto] al 8 %.
+  final Color? esqueleto;
+
+  /// Brillo del barrido de carga; nulo = [texto] al 16 %.
+  final Color? esqueletoBrillo;
+
+  /// Base de los bloques de carga.
+  Color get colorEsqueleto => esqueleto ?? texto.withValues(alpha: 0.08);
+
+  /// Brillo del barrido de los bloques de carga.
+  Color get colorEsqueletoBrillo =>
+      esqueletoBrillo ?? texto.withValues(alpha: 0.16);
+
+  /// Paleta clara original de Industrial AgTech (ADR 0008), previa al
+  /// rediseño del piloto (ADR 0029). `deModo` ya no la devuelve para
+  /// ningún flavor — el piloto usa [claroPiloto] —, pero se conserva: la
+  /// referencian directamente pruebas que no tocó esta fase.
   static const PaletaCampo claro = PaletaCampo(
     brillo: Brightness.light,
     fondo: Color(0xFFF3F5F1),
@@ -196,9 +241,9 @@ class PaletaCampo extends ThemeExtension<PaletaCampo> {
     error: Color(0xFFA12727),
     info: Color(0xFF14577F),
     superficie2: Color(0xFFE9EEE7),
-    acentoContenedor: Color(0xFFE3F0D8),
-    sobreAcentoContenedor: Color(0xFF285A18),
-    acentoHover: Color(0xFF2F6B1D),
+    acentoContenedor: Color(0xFFE1EEDD),
+    sobreAcentoContenedor: Color(0xFF22562A),
+    acentoHover: Color(0xFF28632C),
     grafito: Color(0xFF29343A),
     sobreGrafito: Color(0xFFFFFFFF),
     ambar: Color(0xFFF5A623),
@@ -215,8 +260,120 @@ class PaletaCampo extends ThemeExtension<PaletaCampo> {
     papel2: Color(0xFFFFDA55),
     papelDoblez: Color(0xFFE8C13E),
     sobrePapel: Color(0xFF29343A),
-    cabecera: ColoresCampo.verdeHoja,
+    cabecera: ColoresCampo.verdeHierba,
     sobreCabecera: Color(0xFFFFFFFF),
+    sobreCabeceraSecundario: ColoresCampo.sobreVerdeProfundoSecundario,
+    navegacionActiva: Color(0xFFE1EEDD),
+    sobreNavegacionActiva: Color(0xFF22562A),
+    etiquetaNavegacionActiva: Color(0xFF202A2E),
+    estrella: ColoresCampo.dorado,
+  );
+
+  /// Claro del flavor `cliente` (handoff «DronAgro Cliente»): verde profundo
+  /// de identidad, verde bosque de acento y ámbar solo en la acción
+  /// principal y el contador de notificaciones. El `piloto` sigue en
+  /// [claro].
+  static const PaletaCampo claroCliente = PaletaCampo(
+    brillo: Brightness.light,
+    fondo: Color(0xFFF3F5F1),
+    superficie: Color(0xFFFFFFFF),
+    superficieElevada: Color(0xFFFFFFFF),
+    borde: ColoresCampo.bordeCliente,
+    bordeFuerte: Color(0xFF7A877D),
+    texto: ColoresCampo.grafitoCliente,
+    textoSecundario: ColoresCampo.apagadoCliente,
+    acento: ColoresCampo.verdeBosque,
+    apoyo: ColoresCampo.verdeBosque,
+    sobreAcento: Color(0xFFFFFFFF),
+    acentoTexto: ColoresCampo.verdeBosque,
+    exito: ColoresCampo.verdeBosque,
+    alerta: ColoresCampo.ambarTextoCliente,
+    error: Color(0xFFA12727),
+    info: Color(0xFF14577F),
+    superficie2: Color(0xFFE9EEE7),
+    acentoContenedor: ColoresCampo.verdeTenue,
+    sobreAcentoContenedor: ColoresCampo.verdeProfundo,
+    acentoHover: ColoresCampo.verdeProfundo,
+    grafito: ColoresCampo.grafitoCliente,
+    sobreGrafito: Color(0xFFFFFFFF),
+    ambar: ColoresCampo.ambarCliente,
+    sobreAmbar: ColoresCampo.grafitoCliente,
+    ambarContenedor: Color(0xFFFDF0D3),
+    sobreAmbarContenedor: ColoresCampo.ambarTextoCliente,
+    rellenoInfo: Color(0xFF2785C7),
+    infoContenedor: Color(0xFFE2F0FA),
+    sobreInfoContenedor: Color(0xFF14577F),
+    rellenoError: Color(0xFFDC4545),
+    errorContenedor: Color(0xFFFCE6E6),
+    sobreErrorContenedor: Color(0xFFA12727),
+    papel: Color(0xFFFFE680),
+    papel2: Color(0xFFFFDA55),
+    papelDoblez: Color(0xFFE8C13E),
+    sobrePapel: ColoresCampo.grafitoCliente,
+    cabecera: ColoresCampo.verdeProfundo,
+    sobreCabecera: Color(0xFFFFFFFF),
+    sobreCabeceraSecundario: ColoresCampo.sobreVerdeProfundoSecundario,
+    navegacionActiva: ColoresCampo.verdeProfundo,
+    sobreNavegacionActiva: Color(0xFFFFFFFF),
+    etiquetaNavegacionActiva: ColoresCampo.verdeProfundo,
+    estrella: ColoresCampo.estrellaCliente,
+    esqueleto: ColoresCampo.esqueletoCliente,
+    esqueletoBrillo: ColoresCampo.esqueletoBrilloCliente,
+  );
+
+  /// Claro del flavor `piloto` (ADR 0029): la misma familia del cliente
+  /// (verde profundo de identidad, verde bosque de acento, ámbar solo en la
+  /// acción principal), oscurecida donde hacía falta para que todo texto
+  /// llegue a AAA (7:1) — el piloto trabaja siempre a pleno sol y con
+  /// guantes, así que su claro exige el mismo contraste que antes solo pedía
+  /// el modo oscuro. Ratios y el porqué de cada ajuste en
+  /// `docs/decisiones/0029-piloto-adopta-lenguaje-visual-cliente.md`.
+  static const PaletaCampo claroPiloto = PaletaCampo(
+    brillo: Brightness.light,
+    fondo: Color(0xFFF3F5F1),
+    superficie: Color(0xFFFFFFFF),
+    superficieElevada: Color(0xFFFFFFFF),
+    borde: ColoresCampo.bordeCliente,
+    bordeFuerte: Color(0xFF7A877D),
+    texto: ColoresCampo.grafitoCliente,
+    textoSecundario: ColoresCampo.apagadoPiloto,
+    acento: ColoresCampo.verdeBosquePiloto,
+    apoyo: ColoresCampo.verdeBosquePiloto,
+    sobreAcento: Color(0xFFFFFFFF),
+    acentoTexto: ColoresCampo.verdeBosquePiloto,
+    exito: ColoresCampo.verdeBosquePiloto,
+    alerta: ColoresCampo.ambarTextoPiloto,
+    error: ColoresCampo.errorPiloto,
+    info: ColoresCampo.infoPiloto,
+    superficie2: Color(0xFFE9EEE7),
+    acentoContenedor: ColoresCampo.verdeTenue,
+    sobreAcentoContenedor: ColoresCampo.verdeProfundo,
+    acentoHover: ColoresCampo.verdeBosquePiloto,
+    grafito: ColoresCampo.grafitoCliente,
+    sobreGrafito: Color(0xFFFFFFFF),
+    ambar: ColoresCampo.ambarCliente,
+    sobreAmbar: ColoresCampo.grafitoCliente,
+    ambarContenedor: Color(0xFFFDF0D3),
+    sobreAmbarContenedor: ColoresCampo.ambarTextoPiloto,
+    rellenoInfo: Color(0xFF2785C7),
+    infoContenedor: Color(0xFFE2F0FA),
+    sobreInfoContenedor: ColoresCampo.infoPiloto,
+    rellenoError: Color(0xFFDC4545),
+    errorContenedor: Color(0xFFFCE6E6),
+    sobreErrorContenedor: ColoresCampo.errorPiloto,
+    papel: Color(0xFFFFE680),
+    papel2: Color(0xFFFFDA55),
+    papelDoblez: Color(0xFFE8C13E),
+    sobrePapel: ColoresCampo.grafitoCliente,
+    cabecera: ColoresCampo.verdeProfundo,
+    sobreCabecera: Color(0xFFFFFFFF),
+    sobreCabeceraSecundario: ColoresCampo.sobreVerdeProfundoSecundario,
+    navegacionActiva: ColoresCampo.verdeProfundo,
+    sobreNavegacionActiva: Color(0xFFFFFFFF),
+    etiquetaNavegacionActiva: ColoresCampo.verdeProfundo,
+    estrella: ColoresCampo.estrellaPiloto,
+    esqueleto: ColoresCampo.esqueletoCliente,
+    esqueletoBrillo: ColoresCampo.esqueletoBrilloCliente,
   );
 
   /// Modo oscuro: contraste AAA de texto y acentos (el antiguo «campo», ADR
@@ -260,6 +417,11 @@ class PaletaCampo extends ThemeExtension<PaletaCampo> {
     sobrePapel: Color(0xFF000000),
     cabecera: Color(0xFF24562F),
     sobreCabecera: Color(0xFFFFFFFF),
+    sobreCabeceraSecundario: ColoresCampo.sobreVerdeProfundoSecundario,
+    navegacionActiva: Color(0xFF1B3A22),
+    sobreNavegacionActiva: Color(0xFFCBF5CB),
+    etiquetaNavegacionActiva: ColoresCampo.textoPrincipal,
+    estrella: ColoresCampo.dorado,
   );
 
   /// Fondo tonal y texto de un chip para el rol de color [rol]
@@ -281,8 +443,15 @@ class PaletaCampo extends ThemeExtension<PaletaCampo> {
     return (fondo: superficie2, texto: textoSecundario);
   }
 
-  static PaletaCampo deModo(ModoVisualCampo modo) => switch (modo) {
-    ModoVisualCampo.claro => claro,
+  /// La paleta de [modo] para [flavor]: cada flavor tiene su propio claro
+  /// ([claroCliente] o [claroPiloto], ADR 0029); el oscuro es común a los
+  /// dos.
+  static PaletaCampo deModo(
+    ModoVisualCampo modo, {
+    Flavor flavor = Flavor.piloto,
+  }) => switch (modo) {
+    ModoVisualCampo.claro =>
+      flavor == Flavor.cliente ? claroCliente : claroPiloto,
     ModoVisualCampo.oscuro => oscuro,
   };
 
@@ -326,6 +495,13 @@ class PaletaCampo extends ThemeExtension<PaletaCampo> {
     Color? sobrePapel,
     Color? cabecera,
     Color? sobreCabecera,
+    Color? sobreCabeceraSecundario,
+    Color? navegacionActiva,
+    Color? sobreNavegacionActiva,
+    Color? etiquetaNavegacionActiva,
+    Color? estrella,
+    Color? esqueleto,
+    Color? esqueletoBrillo,
   }) {
     return PaletaCampo(
       brillo: brillo ?? this.brillo,
@@ -367,6 +543,16 @@ class PaletaCampo extends ThemeExtension<PaletaCampo> {
       sobrePapel: sobrePapel ?? this.sobrePapel,
       cabecera: cabecera ?? this.cabecera,
       sobreCabecera: sobreCabecera ?? this.sobreCabecera,
+      sobreCabeceraSecundario:
+          sobreCabeceraSecundario ?? this.sobreCabeceraSecundario,
+      navegacionActiva: navegacionActiva ?? this.navegacionActiva,
+      sobreNavegacionActiva:
+          sobreNavegacionActiva ?? this.sobreNavegacionActiva,
+      etiquetaNavegacionActiva:
+          etiquetaNavegacionActiva ?? this.etiquetaNavegacionActiva,
+      estrella: estrella ?? this.estrella,
+      esqueleto: esqueleto ?? this.esqueleto,
+      esqueletoBrillo: esqueletoBrillo ?? this.esqueletoBrillo,
     );
   }
 
@@ -425,6 +611,22 @@ class PaletaCampo extends ThemeExtension<PaletaCampo> {
       sobrePapel: mezcla(sobrePapel, other.sobrePapel),
       cabecera: mezcla(cabecera, other.cabecera),
       sobreCabecera: mezcla(sobreCabecera, other.sobreCabecera),
+      sobreCabeceraSecundario: mezcla(
+        sobreCabeceraSecundario,
+        other.sobreCabeceraSecundario,
+      ),
+      navegacionActiva: mezcla(navegacionActiva, other.navegacionActiva),
+      sobreNavegacionActiva: mezcla(
+        sobreNavegacionActiva,
+        other.sobreNavegacionActiva,
+      ),
+      etiquetaNavegacionActiva: mezcla(
+        etiquetaNavegacionActiva,
+        other.etiquetaNavegacionActiva,
+      ),
+      estrella: mezcla(estrella, other.estrella),
+      esqueleto: Color.lerp(esqueleto, other.esqueleto, t),
+      esqueletoBrillo: Color.lerp(esqueletoBrillo, other.esqueletoBrillo, t),
     );
   }
 }

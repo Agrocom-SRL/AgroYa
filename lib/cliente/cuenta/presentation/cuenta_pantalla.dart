@@ -1,20 +1,16 @@
 import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
-
-import '../../../nucleo/ui/imagenes_campo.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../../nucleo/auth/bloqueo_biometrico.dart';
-import '../../../nucleo/auth/cuenta/presentation/fila_seguridad_perfil.dart';
-import '../../../nucleo/auth/presentation/bloqueo_biometrico_widgets.dart';
+import '../../../nucleo/cuenta/presentation/secciones_cuenta_perfil.dart';
 import '../../../nucleo/marketplace/dominio/dominio.dart';
 import '../../../nucleo/marketplace/foto_perfil/presentation/foto_perfil_widgets.dart';
 import '../../../nucleo/marketplace/ui/marketplace_ui.dart';
-import '../../../nucleo/notificaciones/bandeja/presentation/bandeja_notificaciones_pantalla.dart';
+import '../../../nucleo/ui/ajustes/menu_configuracion_campo.dart';
 import '../../../nucleo/ui/componentes/componentes_campo.dart';
-import '../../../nucleo/ui/ajustes/ajustes_pantalla.dart';
-import '../../../nucleo/ui/ajustes/apariencia_pantalla.dart';
+import '../../../nucleo/ui/imagenes_campo.dart';
 import '../../../nucleo/ui/tokens_campo.dart';
 import '../../calificar/domain/calificacion_repositorio.dart';
 import '../../contactos/domain/contacto.dart';
@@ -23,16 +19,28 @@ import '../../contactos/presentation/contactos_pantalla.dart';
 import '../../solicitar/domain/solicitud_repositorio.dart';
 import '../domain/cuenta_repositorio.dart';
 
-/// Perfil del cliente (pantalla 17): cabecera con su calificación, métricas y
-/// accesos a Mis lotes, Contactos, Calificaciones y Ajustes. Cerrar sesión
-/// vive en el menú de tres puntos y en Ajustes.
+/// Perfil del cliente (pestaña Perfil): lo propio de la persona y su cuenta,
+/// cada opción en un solo sitio.
+///
+/// - Cabecera: foto (un toque la cambia), nombre, rol y empresa, estado de
+///   la cuenta (ícono y texto), estrellas (solo lectura) y el menú ⋮ con la
+///   configuración de la app ([MenuConfiguracionCampo]).
+/// - Cifras: propiedades, servicios y hectáreas.
+/// - «Mi cuenta»: datos personales, teléfono y contraseña.
+/// - «Actividad»: calificaciones y, si es empresa, contactos de referencia.
+/// - «Privacidad y datos»: eliminar la cuenta.
+/// - «Cerrar sesión», con confirmación.
+///
+/// La bandeja de notificaciones vive en la campana del inicio y no se repite
+/// aquí.
 class CuentaPantalla extends StatefulWidget {
   const CuentaPantalla({this.alCerrarSesion, this.bloqueo, super.key});
 
-  /// Si está, ofrece activar el desbloqueo con huella o rostro (ADR 0026).
+  /// Si está, el menú ⋮ ofrece el desbloqueo con huella o rostro (ADR 0026).
   final BloqueoBiometrico? bloqueo;
 
-  /// Acción de cerrar sesión; sin ella el botón no se muestra.
+  /// Acción de cerrar sesión; sin ella no se ofrecen ni salir ni eliminar la
+  /// cuenta.
   final VoidCallback? alCerrarSesion;
 
   @override
@@ -43,18 +51,8 @@ class _CuentaPantallaState extends State<CuentaPantalla> {
   /// Cambia al reintentar para que la carga vuelva a empezar.
   int _intento = 0;
 
-  VoidCallback? get alCerrarSesion => widget.alCerrarSesion;
-  BloqueoBiometrico? get bloqueo => widget.bloqueo;
-
   /// El repositorio de contactos existe solo si la app lo provee.
-  bool get conContactos {
-    try {
-      context.read<ContactosRepositorio>();
-      return true;
-    } on ProviderNotFoundException {
-      return false;
-    }
-  }
+  bool get conContactos => context.read<ContactosRepositorio?>() != null;
 
   static String _iniciales(String nombre) => nombre
       .split(' ')
@@ -76,10 +74,15 @@ class _CuentaPantallaState extends State<CuentaPantalla> {
     return _Datos(cuenta, resumen, lotes);
   }
 
+  /// Sale de la app: antes cierra lo apilado sobre la navegación.
+  void _salir() {
+    Navigator.of(context).popUntil((r) => r.isFirst);
+    widget.alCerrarSesion?.call();
+  }
+
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
-    final texto = Theme.of(context).textTheme;
     return FuturoEstable<_Datos>(
       key: ValueKey(_intento),
       crear: () => _cargar(
@@ -114,9 +117,7 @@ class _CuentaPantallaState extends State<CuentaPantalla> {
         void abrir(Widget pantalla) => Navigator.of(
           context,
         ).push(MaterialPageRoute<void>(builder: (_) => pantalla));
-        void abrirCalificaciones() =>
-            abrir(CalificacionesPantalla(resumen: resumen));
-        void abrirAjustes() => abrir(AjustesPantalla(alSalir: alCerrarSesion));
+        final miCuenta = SeccionesCuentaPerfil.filasMiCuenta(context);
         return ListView(
           padding: EdgeInsets.zero,
           children: [
@@ -126,11 +127,8 @@ class _CuentaPantallaState extends State<CuentaPantalla> {
                   CabeceraPerfilCampo(
                     imagen: ImagenesCampo.perfilCliente,
                     alineacionImagen: const Alignment(-0.6, 0),
-                    accion: MenuPerfilCampo(
-                      alAjustes: abrirAjustes,
-                      alApariencia: () => abrir(const AparienciaPantalla()),
-                      alSalir: alCerrarSesion,
-                    ),
+                    accion: MenuConfiguracionCampo(bloqueo: widget.bloqueo),
+                    insignia: _InsigniaEstado(estado: cuenta.estado),
                     avatar: AvatarFotoPerfil(
                       iniciales: _iniciales(cuenta.nombre),
                       nombre: cuenta.nombre,
@@ -140,11 +138,12 @@ class _CuentaPantallaState extends State<CuentaPantalla> {
                     detalle: cuenta.empresa.isEmpty
                         ? t.perfilClienteRol
                         : '${t.perfilClienteRol} · ${cuenta.empresa}',
+                    // Solo lectura: las calificaciones se abren desde su
+                    // fila en «Actividad».
                     extra: EstrellasPerfilCampo(
                       key: const Key('perfil-estrellas'),
                       valor: resumen.total == 0 ? 5 : resumen.promedio,
                       total: resumen.total,
-                      onTap: abrirCalificaciones,
                     ),
                   ),
                   const Padding(
@@ -159,11 +158,6 @@ class _CuentaPantallaState extends State<CuentaPantalla> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: EntradaCampo.escalonar([
-                  Semantics(
-                    header: true,
-                    child: Text(t.perfilCliMetricas, style: texto.titleLarge),
-                  ),
-                  const SizedBox(height: EspaciadoCampo.m),
                   CifrasPerfilCampo(
                     cifras: [
                       (
@@ -180,53 +174,43 @@ class _CuentaPantallaState extends State<CuentaPantalla> {
                       ),
                     ],
                   ),
-                  const SizedBox(height: EspaciadoCampo.l),
-                  Semantics(
-                    header: true,
-                    child: Text(t.perfilR3MiCuenta, style: texto.titleLarge),
-                  ),
-                  const SizedBox(height: EspaciadoCampo.m),
-                  if (cuenta.empresa.isNotEmpty && conContactos) ...[
-                    _FilaContactos(),
-                    const SizedBox(height: EspaciadoCampo.m),
+                  if (miCuenta.isNotEmpty) ...[
+                    const SizedBox(height: EspaciadoCampo.xl),
+                    GrupoFilasCampo(
+                      titulo: t.perfilR3MiCuenta,
+                      filas: miCuenta,
+                    ),
                   ],
-                  FilaAccionCampo(
-                    clave: const Key('perfil-calificaciones'),
-                    icono: Icons.star_rounded,
-                    titulo: t.perfilUxCalificacionesTitulo,
-                    detalle: resumen.total == 0
-                        ? t.perfilCliCalificacionesSinDatos
-                        : t.perfilCliCalificacionesDetalle(
-                            promedio,
-                            resumen.total,
+                  const SizedBox(height: EspaciadoCampo.xl),
+                  GrupoFilasCampo(
+                    titulo: t.perfilGrupoActividad,
+                    filas: [
+                      FilaAjusteCampo(
+                        clave: const Key('perfil-calificaciones'),
+                        icono: Icons.star_outline_rounded,
+                        titulo: t.perfilUxCalificacionesTitulo,
+                        detalle: resumen.total == 0
+                            ? t.perfilCliCalificacionesSinDatos
+                            : t.perfilCliCalificacionesDetalle(
+                                promedio,
+                                resumen.total,
+                              ),
+                        alToque: () => abrir(
+                          CalificacionesPantalla(
+                            resumen: resumen,
+                            comentariosPrivados: true,
                           ),
-                    alToque: abrirCalificaciones,
+                        ),
+                      ),
+                      if (cuenta.empresa.isNotEmpty && conContactos)
+                        const _FilaContactos(),
+                    ],
                   ),
-                  const SizedBox(height: EspaciadoCampo.m),
-                  FilaAccionCampo(
-                    clave: const Key('perfil-notificaciones'),
-                    icono: Icons.notifications_none_rounded,
-                    titulo: t.perfilCli2Notificaciones,
-                    detalle: t.perfilCli2NotificacionesDetalle,
-                    alToque: () => abrir(const BandejaNotificacionesPantalla()),
-                  ),
-                  if (alCerrarSesion != null &&
-                      FilaSeguridadPerfil.disponible(context)) ...[
-                    const SizedBox(height: EspaciadoCampo.m),
-                    FilaSeguridadPerfil(
-                      bloqueo: bloqueo,
-                      alCerrarSesion: () {
-                        // Se cierra la pantalla de ajustes antes de salir.
-                        Navigator.of(context).popUntil((r) => r.isFirst);
-                        alCerrarSesion!();
-                      },
-                    ),
-                  ] else if (bloqueo != null) ...[
-                    const SizedBox(height: EspaciadoCampo.m),
-                    FilaBloqueoBiometrico(
-                      bloqueo: bloqueo!,
-                      motivoActivacion: t.biometriaMotivoActivar,
-                    ),
+                  if (widget.alCerrarSesion != null) ...[
+                    const SizedBox(height: EspaciadoCampo.xl),
+                    GrupoPrivacidadPerfil(alCerrarSesion: _salir),
+                    const SizedBox(height: EspaciadoCampo.xl),
+                    BotonCerrarSesionPerfil(alSalir: _salir),
                   ],
                 ]),
               ),
@@ -238,14 +222,54 @@ class _CuentaPantallaState extends State<CuentaPantalla> {
   }
 }
 
+/// Estado de la cuenta en la cabecera, con ícono y texto (no solo color).
+/// Lo informa el servidor; la app no decide si se puede publicar.
+class _InsigniaEstado extends StatelessWidget {
+  const _InsigniaEstado({required this.estado});
+
+  final EstadoCuentaCliente estado;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final (icono, etiqueta) = switch (estado) {
+      EstadoCuentaCliente.aprobado => (
+        Icons.verified_rounded,
+        t.perfilEstadoAprobado,
+      ),
+      EstadoCuentaCliente.pendiente => (
+        Icons.hourglass_top_rounded,
+        t.perfilEstadoEnRevision,
+      ),
+      EstadoCuentaCliente.rechazado => (
+        Icons.cancel_outlined,
+        t.perfilEstadoRechazado,
+      ),
+      EstadoCuentaCliente.suspendido => (
+        Icons.pause_circle_outline_rounded,
+        t.perfilEstadoSuspendido,
+      ),
+    };
+    return InsigniaCabeceraCampo(
+      key: const Key('perfil-insignia-estado'),
+      intensa: estado.aprobada,
+      icono: icono,
+      etiqueta: etiqueta,
+      etiquetaSemantica: t.uiEstado(etiqueta),
+    );
+  }
+}
+
 /// «Contactos de referencia · N personas»: abre la pantalla de contactos.
 class _FilaContactos extends StatelessWidget {
+  const _FilaContactos();
+
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
     return FuturoEstable<List<ContactoCliente>>(
       crear: () => context.read<ContactosRepositorio>().listar(),
-      builder: (context, snap) => FilaAccionCampo(
+      builder: (context, snap) => FilaAjusteCampo(
         clave: const Key('perfil-contactos'),
         icono: Icons.groups_outlined,
         titulo: t.contactosPerfilFila,

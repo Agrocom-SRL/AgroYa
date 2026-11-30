@@ -98,6 +98,7 @@ class Solicitud {
     this.historial = const [],
     this.puntajeDelCliente,
     this.nombreProveedor,
+    this.fotoProveedorUrl,
     this.ofertasVigentes,
   });
 
@@ -143,6 +144,11 @@ class Solicitud {
   /// Nombre del piloto o proveedor adjudicado, cuando se conoce.
   final String? nombreProveedor;
 
+  /// Foto de perfil del piloto adjudicado. Solo existe después de adjudicar
+  /// (antes el cliente no ve la foto del piloto); hoy la llena solo el modo
+  /// demo (`docs/gestion/brechas-api.md`).
+  final String? fotoProveedorUrl;
+
   /// Cuántas ofertas vigentes tiene; solo lo informa la lista de ofertas.
   final int? ofertasVigentes;
 
@@ -175,6 +181,7 @@ class Solicitud {
     Decimal? precioHaPropuesto,
     int? puntajeDelCliente,
     String? nombreProveedor,
+    String? fotoProveedorUrl,
     int? ofertasVigentes,
   }) => Solicitud(
     id: id,
@@ -202,6 +209,7 @@ class Solicitud {
     historial: historial,
     puntajeDelCliente: puntajeDelCliente ?? this.puntajeDelCliente,
     nombreProveedor: nombreProveedor ?? this.nombreProveedor,
+    fotoProveedorUrl: fotoProveedorUrl ?? this.fotoProveedorUrl,
     ofertasVigentes: ofertasVigentes ?? this.ofertasVigentes,
   );
 }

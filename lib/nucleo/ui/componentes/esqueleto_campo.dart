@@ -68,8 +68,8 @@ class _EsqueletoCampoState extends State<EsqueletoCampo>
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final paleta = context.paleta;
-    final base = paleta.texto.withValues(alpha: 0.08);
-    final brillo = paleta.texto.withValues(alpha: 0.16);
+    final base = paleta.colorEsqueleto;
+    final brillo = paleta.colorEsqueletoBrillo;
     return Semantics(
       label: l10n.componentesCargando,
       excludeSemantics: true,

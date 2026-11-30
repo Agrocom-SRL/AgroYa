@@ -28,6 +28,7 @@ class CuentaRed implements CuentaRepositorio {
       telefono: '${cliente['telefono'] ?? ''}',
       usuario: '${usuario['username']}',
       serviciosTotales: (solicitudes['total'] as int?) ?? 0,
+      estado: EstadoCuentaCliente.desdeApi(cliente['estado']),
     );
   }
 }

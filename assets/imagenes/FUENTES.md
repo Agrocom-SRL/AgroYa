@@ -20,3 +20,16 @@ Uso: fondos decorativos de pantallas del modo campo (ADR 0008) — nunca como ev
 Todas convertidas a JPEG y redimensionadas a ancho máx. 1000-1200 px (Pillow, `LANCZOS`, calidad 72-78) desde el original — quedaron entre 73 y 244 KB cada una, apto para el RC de gama media/baja (mismo criterio de peso que ADR 0003). Los `.webp` no se conservan en el repo: el APK empaqueta toda la carpeta (`pubspec.yaml`, `assets/imagenes/`) y un original de 2560 px duplicaría el peso sin ganancia en pantalla.
 
 Las rutas se leen de `ImagenesCampo` (`lib/nucleo/ui/imagenes_campo.dart`) y se pintan siempre a través de `FondoFotoCampo`, nunca con un `Image.asset` suelto por pantalla. Hoy las usa la vista previa del modo campo (`lib/nucleo/ui/vitrina_campo/`, solo `kDebugMode`); la primera pantalla real que las adopta es el login (segunda mitad de TE-15).
+
+
+## Fotos del cliente (handoff «DronAgro Cliente», 29/11/2026)
+
+Aportadas por el dueño, descargadas de internet. **Licencia de uso comercial por verificar** antes de publicar un APK o IPA fuera del equipo. Convertidas a JPEG (Pillow, `LANCZOS`, calidad 78), ancho máximo 1200 px la apaisada y 600 px las miniaturas; todas por debajo de 300 KB.
+
+| Archivo | Archivo original (nombre con el que llegó) | Fuente / licencia | Uso |
+|---|---|---|---|
+| `dron_montana.jpg` | `dron-montana.jpg` (`141115bc1fd2597a4aa6151837f0b100@origin.jpg`) | Licencia de uso comercial por verificar | Tarjeta destacada del inicio del cliente |
+| `cultivo_soya.jpg` | `cultivo-brotes.webp` (`20240605_153127324_iOS-cropped-long-scaled.webp`) | Licencia de uso comercial por verificar | «Mis campos»: soya |
+| `cultivo_trigo.jpg` | `campo-tractor.jpg` (`f.elconfidencial.com_original_…jpg`) | Licencia de uso comercial por verificar | «Mis campos»: trigo (provisional, no muestra trigo) |
+| `cultivo_maiz.jpg` | `dron-maiz-atardecer.jpg` (`Agras-T50-pulverizando-milho-1024x575.jpg`) | Licencia de uso comercial por verificar | «Mis campos»: maíz |
+| `cultivo_generico.jpg` | `dron-campo-verde.png` (`6a3e83d4c263c9765d3bb43a2dff4ff6.png`) | Licencia de uso comercial por verificar | «Mis campos»: cultivo sin foto propia |

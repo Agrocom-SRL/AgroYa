@@ -10,7 +10,6 @@ import '../../../nucleo/ui/tipografia_campo.dart';
 import '../../../nucleo/ui/tokens_campo.dart';
 import '../../calificar/domain/calificacion_repositorio.dart';
 import '../../calificar/presentation/calificar_pantalla.dart';
-import '../../comun/presentation/boton_principal.dart';
 import '../../comun/presentation/estado_falla.dart';
 import '../../precio_final/domain/precio_final_repositorio.dart';
 import '../../precio_final/presentation/precio_final_cubit.dart';
@@ -312,7 +311,8 @@ class _Contenido extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       if (puedeConfirmar)
-                        BotonPrincipal(
+                        BotonPrimarioCampo(
+                          anchoCompleto: true,
                           key: const ValueKey('confirmar-precio-final'),
                           texto: t.precioFinalConfirmar,
                           icono: Icons.check_rounded,
@@ -321,7 +321,8 @@ class _Contenido extends StatelessWidget {
                               context.read<PrecioFinalCubit>().confirmar(),
                         ),
                       if (puedeCalificar)
-                        BotonPrincipal(
+                        BotonPrimarioCampo(
+                          anchoCompleto: true,
                           key: const ValueKey('calificar-desde-precio'),
                           texto: l10n.seguimientoCalificarPiloto,
                           icono: Icons.star_rounded,

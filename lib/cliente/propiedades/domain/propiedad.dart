@@ -1,0 +1,60 @@
+import 'package:decimal/decimal.dart';
+
+import '../../../nucleo/marketplace/dominio/dominio.dart';
+import '../../solicitar/domain/solicitud_repositorio.dart';
+
+/// Una propiedad del cliente: el terreno donde pide servicios, marcado con
+/// un punto (la entrada del campo), con su nombre, hectáreas y cultivo en
+/// [lote]. El estado del terreno, la distancia y cómo se llega son lo que el
+/// cliente declaró; [terreno] y [distanciaKm] son `null` cuando el terreno
+/// no los tiene (uno registrado antes de que existieran esos campos).
+class Propiedad {
+  const Propiedad({
+    required this.lote,
+    this.terreno,
+    this.distanciaKm,
+    this.accesos,
+  });
+
+  final Lote lote;
+  final TipoTerreno? terreno;
+  final Decimal? distanciaKm;
+  final String? accesos;
+
+  String get id => lote.id;
+  String get nombre => lote.nombre;
+  Decimal get hectareas => lote.hectareas;
+  String get cultivo => lote.cultivo;
+
+  /// El punto de la propiedad en el mapa.
+  GeoPunto get ubicacion => lote.centro;
+}
+
+/// Campos del formulario de una propiedad que el servidor puede rechazar
+/// (`422` por campo de `POST /api/terrenos`).
+enum CampoPropiedad { nombre, hectareas, cultivo, accesos }
+
+/// El servidor rechazó la propiedad: [porCampo] trae el motivo de cada campo
+/// y [mensaje] el general, ambos escritos por el servidor.
+class PropiedadRechazada implements Exception {
+  const PropiedadRechazada({this.mensaje, this.porCampo = const {}});
+
+  final String? mensaje;
+  final Map<CampoPropiedad, String> porCampo;
+
+  @override
+  String toString() => 'PropiedadRechazada($mensaje, $porCampo)';
+}
+
+/// Las propiedades del cliente. Online-first: se leen y se guardan contra la
+/// red, sin copia local.
+///
+/// Lanzan `SinConexion` sin red, [PropiedadRechazada] si el servidor no
+/// acepta los datos y `OperacionRechazada` ante cualquier otro rechazo.
+abstract interface class PropiedadesRepositorio {
+  /// Las propiedades registradas, por nombre.
+  Future<List<Propiedad>> propiedades();
+
+  /// Registra una propiedad nueva y la devuelve con el id del servidor.
+  Future<Propiedad> guardar(PropiedadNueva nueva);
+}

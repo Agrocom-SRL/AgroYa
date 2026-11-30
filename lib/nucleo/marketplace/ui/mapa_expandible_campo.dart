@@ -7,6 +7,7 @@ import '../../ui/paleta_campo.dart';
 import '../../ui/tokens_campo.dart';
 import '../../ui/transiciones_campo.dart';
 import '../dominio/dominio.dart';
+import 'ambito_mapa_campo.dart';
 import 'mapa_lote.dart';
 
 /// Mapa con expansión a pantalla completa, reutilizable por `cliente` y
@@ -15,7 +16,8 @@ import 'mapa_lote.dart';
 /// más grande, controles de zoom y recentrado accesibles (48 px) y un botón
 /// de cerrar. La transición es [TransicionesCampo.modal] (entra desde abajo
 /// con un fundido): explica que la pantalla nueva es la continuación de la
-/// miniatura, sin decorar.
+/// miniatura, sin decorar. Un botón visible de 48 arriba a la derecha
+/// («Ver el mapa en pantalla completa») dice que el mapa se agranda.
 ///
 /// No usa `Hero` sobre el mapa interactivo: `FlutterMap` adjunta su propio
 /// `MapController` al montarse, y el vuelo de un `Hero` puede montar el
@@ -45,9 +47,36 @@ class MapaExpandibleCampo extends StatelessWidget {
   final double altoMiniatura;
   final double radio;
 
+  /// Abre el mapa a pantalla completa sin miniatura: para una pantalla que
+  /// ya pinta su propio mapa (p. ej. a sangre bajo una hoja) y solo
+  /// necesita la página grande con zoom, recentrado y cerrar.
+  static Future<void> abrir(
+    BuildContext context, {
+    required List<Lote> lotes,
+    Lote? seleccionado,
+    GeoPunto? posicionDron,
+    List<GeoPunto> trazado = const [],
+  }) => Navigator.of(context).push(
+    TransicionesCampo.modal<void>(
+      (context) => _MapaPantallaCompletaCampo(
+        lotes: lotes,
+        seleccionado: seleccionado,
+        posicionDron: posicionDron,
+        trazado: trazado,
+      ),
+    ),
+  );
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    void abrir() => MapaExpandibleCampo.abrir(
+      context,
+      lotes: lotes,
+      seleccionado: seleccionado,
+      posicionDron: posicionDron,
+      trazado: trazado,
+    );
     return ClipRRect(
       borderRadius: BorderRadius.circular(radio),
       child: Stack(
@@ -66,21 +95,23 @@ class MapaExpandibleCampo extends StatelessWidget {
             ),
           ),
           Positioned.fill(
-            child: Material(
-              type: MaterialType.transparency,
-              child: InkWell(
-                onTap: () => Navigator.of(context).push(
-                  TransicionesCampo.modal<void>(
-                    (context) => _MapaPantallaCompletaCampo(
-                      lotes: lotes,
-                      seleccionado: seleccionado,
-                      posicionDron: posicionDron,
-                      trazado: trazado,
-                    ),
-                  ),
-                ),
-                child: Semantics(button: true, label: l10n.mapaExpandibleAbrir),
+            // Para el lector de pantalla basta el botón visible.
+            child: ExcludeSemantics(
+              child: Material(
+                type: MaterialType.transparency,
+                child: InkWell(onTap: abrir),
               ),
+            ),
+          ),
+          // El botón visible dice que el mapa se agranda; toda la miniatura
+          // también lo abre.
+          Positioned(
+            top: EspaciadoCampo.s,
+            right: EspaciadoCampo.s,
+            child: ControlMapaCampo(
+              icono: Icons.open_in_full_rounded,
+              tooltip: l10n.mapaExpandibleAbrir,
+              onPressed: abrir,
             ),
           ),
         ],
@@ -89,7 +120,10 @@ class MapaExpandibleCampo extends StatelessWidget {
   }
 }
 
-class _MapaPantallaCompletaCampo extends StatefulWidget {
+/// La página grande: el mapa dentro de un [AmbitoMapaCampo], que da el zoom
+/// con límites (y sin animar con «reducir movimiento») a
+/// [ControlesZoomMapaCampo].
+class _MapaPantallaCompletaCampo extends StatelessWidget {
   const _MapaPantallaCompletaCampo({
     required this.lotes,
     required this.seleccionado,
@@ -102,32 +136,10 @@ class _MapaPantallaCompletaCampo extends StatefulWidget {
   final GeoPunto? posicionDron;
   final List<GeoPunto> trazado;
 
-  @override
-  State<_MapaPantallaCompletaCampo> createState() =>
-      _MapaPantallaCompletaCampoState();
-}
-
-class _MapaPantallaCompletaCampoState
-    extends State<_MapaPantallaCompletaCampo> {
-  final _controlador = MapController();
-
-  void _acercar() {
-    final camara = _controlador.camera;
-    _controlador.move(camara.center, camara.zoom + 1);
-  }
-
-  void _alejar() {
-    final camara = _controlador.camera;
-    _controlador.move(camara.center, camara.zoom - 1);
-  }
-
-  void _recentrar() {
-    final puntos = [
-      for (final l in widget.lotes) ...l.poligono,
-      ?widget.posicionDron,
-    ];
+  void _recentrar(MapController controlador) {
+    final puntos = [for (final l in lotes) ...l.poligono, ?posicionDron];
     if (puntos.isEmpty) return;
-    _controlador.fitCamera(
+    controlador.fitCamera(
       CameraFit.coordinates(
         coordinates: [for (final p in puntos) LatLng(p.latitud, p.longitud)],
         padding: const EdgeInsets.all(40),
@@ -142,86 +154,95 @@ class _MapaPantallaCompletaCampoState
     final paleta = context.paleta;
     return Scaffold(
       backgroundColor: paleta.fondo,
-      body: Stack(
-        children: [
-          Positioned.fill(
-            child: MapaLote(
-              lotes: widget.lotes,
-              seleccionado: widget.seleccionado,
-              posicionDron: widget.posicionDron,
-              trazado: widget.trazado,
-              controlador: _controlador,
-            ),
-          ),
-          SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.all(EspaciadoCampo.l),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  _ControlMapaCampo(
-                    icono: Icons.close_rounded,
-                    tooltip: l10n.mapaExpandibleCerrar,
-                    onPressed: () => Navigator.of(context).maybePop(),
-                  ),
-                  Column(
+      body: AmbitoMapaCampo(
+        child: Builder(
+          builder: (context) => Stack(
+            children: [
+              Positioned.fill(
+                child: MapaLote(
+                  lotes: lotes,
+                  seleccionado: seleccionado,
+                  posicionDron: posicionDron,
+                  trazado: trazado,
+                ),
+              ),
+              SafeArea(
+                child: Padding(
+                  padding: const EdgeInsets.all(EspaciadoCampo.l),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      _ControlMapaCampo(
-                        icono: Icons.add_rounded,
-                        tooltip: l10n.mapaExpandibleAcercar,
-                        onPressed: _acercar,
+                      ControlMapaCampo(
+                        icono: Icons.close_rounded,
+                        tooltip: l10n.mapaExpandibleCerrar,
+                        onPressed: () => Navigator.of(context).maybePop(),
                       ),
-                      const SizedBox(height: EspaciadoCampo.s),
-                      _ControlMapaCampo(
-                        icono: Icons.remove_rounded,
-                        tooltip: l10n.mapaExpandibleAlejar,
-                        onPressed: _alejar,
-                      ),
-                      const SizedBox(height: EspaciadoCampo.s),
-                      _ControlMapaCampo(
-                        icono: Icons.my_location_rounded,
-                        tooltip: l10n.mapaExpandibleRecentrar,
-                        onPressed: _recentrar,
+                      Column(
+                        children: [
+                          const ControlesZoomMapaCampo(),
+                          const SizedBox(height: EspaciadoCampo.s),
+                          ControlMapaCampo(
+                            icono: Icons.my_location_rounded,
+                            tooltip: l10n.mapaExpandibleRecentrar,
+                            onPressed: () => _recentrar(
+                              AmbitoMapaCampo.de(context)!.controlador,
+                            ),
+                          ),
+                        ],
                       ),
                     ],
                   ),
-                ],
+                ),
               ),
-            ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }
 }
 
-class _ControlMapaCampo extends StatelessWidget {
-  const _ControlMapaCampo({
+/// Botón redondo de 48 sobre un mapa (cerrar, acercar, alejar, recentrar,
+/// ver a pantalla completa): superficie elevada con borde y el ícono en el
+/// color del texto, con [tooltip] como etiqueta semántica. Sin [onPressed]
+/// queda apagado (el zoom en su límite): ícono tenue y anunciado como
+/// deshabilitado.
+class ControlMapaCampo extends StatelessWidget {
+  const ControlMapaCampo({
     required this.icono,
     required this.tooltip,
     required this.onPressed,
+    super.key,
   });
 
   final IconData icono;
   final String tooltip;
-  final VoidCallback onPressed;
+  final VoidCallback? onPressed;
 
   @override
   Widget build(BuildContext context) {
     final paleta = context.paleta;
-    return Container(
-      width: ObjetivoTactilCampo.minimo,
-      height: ObjetivoTactilCampo.minimo,
-      decoration: BoxDecoration(
-        color: paleta.superficieElevada,
-        shape: BoxShape.circle,
-        border: Border.all(color: paleta.borde),
-      ),
-      child: IconButton(
-        icon: Icon(icono, color: paleta.texto),
-        tooltip: tooltip,
-        onPressed: onPressed,
+    // `DecoratedBox` y no `Container`: este convierte el borde en relleno y
+    // el botón quedaría en 46, bajo el objetivo táctil de 48.
+    return SizedBox.square(
+      dimension: ObjetivoTactilCampo.minimo,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: paleta.superficieElevada,
+          shape: BoxShape.circle,
+          border: Border.all(color: paleta.borde),
+        ),
+        child: IconButton(
+          icon: Icon(
+            icono,
+            color: onPressed == null
+                ? paleta.textoSecundario.withValues(alpha: 0.45)
+                : paleta.texto,
+          ),
+          tooltip: tooltip,
+          onPressed: onPressed,
+        ),
       ),
     );
   }

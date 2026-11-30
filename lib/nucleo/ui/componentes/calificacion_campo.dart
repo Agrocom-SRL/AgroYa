@@ -14,6 +14,7 @@ class CalificacionCampo extends StatelessWidget {
     required this.valor,
     this.onCambio,
     this.tamano,
+    this.color,
     super.key,
   }) : assert(valor >= 0 && valor <= 5);
 
@@ -23,6 +24,10 @@ class CalificacionCampo extends StatelessWidget {
   /// Lado de cada estrella; por defecto 22 en solo lectura y 28 si es
   /// interactiva.
   final double? tamano;
+
+  /// Color plano de las estrellas (p. ej. `paleta.estrella` del cliente);
+  /// sin él, el oro de [EstrellaCampo].
+  final Color? color;
 
   @override
   Widget build(BuildContext context) {
@@ -42,6 +47,7 @@ class CalificacionCampo extends StatelessWidget {
               tamano: tamano,
               lado: lado,
               paleta: paleta,
+              color: color,
               etiqueta: '$i ${i == 1 ? 'estrella' : 'estrellas'}',
               onTap: onCambio == null
                   ? null
@@ -64,12 +70,14 @@ class _Estrella extends StatelessWidget {
     required this.paleta,
     required this.etiqueta,
     required this.onTap,
+    this.color,
   });
 
   final bool llena;
   final double tamano;
   final double lado;
   final PaletaCampo paleta;
+  final Color? color;
   final String etiqueta;
   final VoidCallback? onTap;
 
@@ -79,7 +87,7 @@ class _Estrella extends StatelessWidget {
       scale: llena ? 1 : 0.88,
       duration: MovimientoCampo.duracion(context, MovimientoCampo.rapida),
       curve: MovimientoCampo.entrada,
-      child: EstrellaCampo(tamano: tamano, llena: llena),
+      child: EstrellaCampo(tamano: tamano, llena: llena, color: color),
     );
     if (onTap == null) {
       return SizedBox(width: lado, height: tamano, child: icono);

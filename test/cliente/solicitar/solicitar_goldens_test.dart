@@ -1,16 +1,24 @@
-// Golden tests del flujo «Publicar solicitud»: cada pantalla y estado en claro (360x640 y 412x915), en oscuro
-// (412x915) y con el texto al 200 % (360x640), más el panel dividido de iPad.
+// Golden tests del flujo «Publicar solicitud» (handoff «DronAgro Cliente»,
+// 1f a 1h): cada paso y estado (también la hoja de días de la fecha abierta) en el claro del cliente (360x640 y 412x915) y
+// con el texto al 200 % (360x640), la confirmación, y el panel dividido de
+// iPad.
 //
 // Se regeneran con
 //   flutter test --update-goldens test/cliente/solicitar/solicitar_goldens_test.dart
 // y se revisan a ojo antes de commitear.
 
+import 'dart:async';
 import 'dart:io' show Platform;
 
+import 'package:agrocom_field/cliente/solicitar/domain/solicitud_repositorio.dart';
 import 'package:agrocom_field/cliente/solicitar/presentation/solicitar_cubit.dart';
 import 'package:agrocom_field/cliente/solicitar/presentation/solicitar_estado.dart';
 import 'package:agrocom_field/cliente/solicitar/presentation/solicitar_pantalla.dart';
+import 'package:agrocom_field/cliente/cuenta/domain/cuenta_repositorio.dart';
+import 'package:agrocom_field/nucleo/marketplace/dominio/dominio.dart';
+import 'package:agrocom_field/nucleo/ui/imagenes_campo.dart';
 import 'package:agrocom_field/nucleo/ui/paleta_campo.dart';
+import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -65,7 +73,7 @@ Future<void> _hastaAplicacion(SolicitarCubit c, RepositorioEspia _) async {
   await c.cargar();
   c
     ..elegirLote(c.state.lotes[1])
-    ..elegirProducto('Insecticida piretroide');
+    ..alternarProducto('Insecticida');
   await c.avanzar();
 }
 
@@ -86,21 +94,7 @@ final _escenasFormulario = <String, (_Preparar, List<_Variante>)>{
     },
     _variantes,
   ),
-  'lote_dibujo_vacio': (
-    (c, r) async {
-      await c.cargar();
-      c.cambiarModoLote(ModoLote.dibujo);
-    },
-    _soloChico,
-  ),
-  'lote_dibujo': (
-    (c, r) async {
-      await c.cargar();
-      c.cambiarModoLote(ModoLote.dibujo);
-      contornoDePrueba.forEach(c.agregarVertice);
-    },
-    _variantes,
-  ),
+  'lote_sin_propiedades': ((c, r) => c.cargar(), _soloChico),
   'aplicacion': (_hastaAplicacion, _variantes),
   'aplicacion_hectareas_invalidas': (
     (c, r) async {
@@ -117,22 +111,52 @@ final _escenasFormulario = <String, (_Preparar, List<_Variante>)>{
     },
     _variantes,
   ),
-  'cuando_dibujo_con_accesos': (
+  'cuando_nueva_con_accesos': (
     (c, r) async {
       await c.cargar();
-      c.cambiarModoLote(ModoLote.dibujo);
-      contornoDePrueba.forEach(c.agregarVertice);
+      c.usarPropiedadNueva(
+        PropiedadNueva(
+          lote: Lote(
+            id: 'lote-nuevo',
+            nombre: 'Lote Norte',
+            zona: 'Ubicación marcada',
+            cultivo: '',
+            hectareas: Decimal.fromInt(100),
+            poligono: [contornoDePrueba.first],
+          ),
+          accesos: 'Portón azul, a 3 km de la ruta.',
+        ),
+      );
       await c.avanzar();
       c
         ..elegirCultivo('Soya')
-        ..elegirProducto('Fertilizante foliar');
+        ..alternarProducto('Fertilizante');
       await c.avanzar();
       c
         ..elegirFecha(c.state.fechas[2])
-        ..cambiarAccesos('Portón azul, a 3 km de la ruta.')
         ..cambiarObservaciones('Línea eléctrica al sur del lote.');
     },
     _soloChico,
+  ),
+  'cuando_sugerencia_urgente': (
+    (c, r) async {
+      await _hastaAplicacion(c, r);
+      await c.avanzar();
+      c.elegirFecha(c.state.fechas.first);
+    },
+    _soloChico,
+  ),
+  'cuando_urgente': (
+    (c, r) async {
+      await _hastaAplicacion(c, r);
+      await c.avanzar();
+      c
+        ..elegirFecha(c.state.fechas.first)
+        ..cambiarUrgente(true)
+        ..elegirFechaLimite(DateTime(2026, 11, 26))
+        ..elegirMotivoUrgencia(MotivoUrgencia.plaga);
+    },
+    _variantes,
   ),
   'precio_vacio': (
     (c, r) => completarHastaPrecio(c, urgente: true),
@@ -174,6 +198,24 @@ final _escenasFormulario = <String, (_Preparar, List<_Variante>)>{
         );
     },
     _soloChico,
+  ),
+  'precio_cuenta_no_aprobada': (
+    (c, r) async {
+      await completarHastaPrecio(c);
+      c
+        ..cambiarPrecio('118,40')
+        ..emit(c.state.copiarCon(estadoCuenta: EstadoCuentaCliente.pendiente));
+    },
+    _soloChico,
+  ),
+  'confirmacion': (
+    (c, r) async {
+      await completarHastaPrecio(c);
+      c.cambiarPrecio('80');
+      // Publicar espera la demo: el envío termina con el primer pump.
+      unawaited(c.avanzar());
+    },
+    _variantes,
   ),
   'ipad_lote_guardado': (
     (c, r) async {
@@ -218,6 +260,12 @@ void main() {
               ),
             ),
           );
+          await tester.runAsync(() async {
+            await precacheImage(
+              const AssetImage(ImagenesCampo.dronMontana),
+              tester.element(find.byType(MaterialApp)),
+            );
+          });
           await tester.pumpAndSettle();
 
           await expectLater(
@@ -226,6 +274,99 @@ void main() {
           );
         }, skip: _saltar != null);
       }
+    }
+  });
+
+  // La hoja de días del paso «Cuándo», abierta desde el cuadro «Día»: no
+  // pasa de media pantalla y desplaza si no cabe.
+  group('hoja de fecha abierta', () {
+    for (final v in _variantes) {
+      testWidgets('cuando_hoja_dia · ${v.nombre}', (tester) async {
+        prepararPantalla(tester, v.tamano);
+        final repo = RepositorioEspia();
+        final cubit = crearCubit(repo);
+        addTearDown(cubit.close);
+        await _hastaAplicacion(cubit, repo);
+        await cubit.avanzar();
+        cubit.elegirFecha(cubit.state.fechas[2]);
+
+        await tester.pumpWidget(
+          envolver(
+            repositorio: repo,
+            modo: v.modo,
+            escalaTexto: v.escala,
+            sinAnimaciones: true,
+            child: BlocProvider.value(
+              value: cubit,
+              child: SolicitarVista(alSolicitado: (_) {}),
+            ),
+          ),
+        );
+        await tester.runAsync(() async {
+          await precacheImage(
+            const AssetImage(ImagenesCampo.dronMontana),
+            tester.element(find.byType(MaterialApp)),
+          );
+        });
+        await tester.pumpAndSettle();
+        final dia = find.byKey(const ValueKey('publicar-fecha-cuadro-dia'));
+        await tester.ensureVisible(dia);
+        await tester.pumpAndSettle();
+        await tester.tap(dia);
+        await tester.pumpAndSettle();
+
+        await expectLater(
+          find.byType(MaterialApp),
+          matchesGoldenFile('goldens/cuando_hoja_dia_${v.nombre}.png'),
+        );
+      }, skip: _saltar != null);
+    }
+  });
+
+  // El mapa del paso «Propiedad» a pantalla completa, con la propiedad
+  // elegida resaltada en la hoja a media altura.
+  group('mapa de propiedades a pantalla completa', () {
+    for (final v in _variantes) {
+      testWidgets('lote_mapa_completo · ${v.nombre}', (tester) async {
+        prepararPantalla(tester, v.tamano);
+        final repo = RepositorioEspia();
+        final cubit = crearCubit(repo);
+        addTearDown(cubit.close);
+        await cubit.cargar();
+        cubit.elegirLote(cubit.state.lotes[1]);
+
+        await tester.pumpWidget(
+          envolver(
+            repositorio: repo,
+            modo: v.modo,
+            escalaTexto: v.escala,
+            sinAnimaciones: true,
+            child: BlocProvider.value(
+              value: cubit,
+              child: SolicitarVista(alSolicitado: (_) {}),
+            ),
+          ),
+        );
+        // Las fotos por cultivo de la hoja, para que no salgan vacías.
+        await tester.runAsync(() async {
+          final contexto = tester.element(find.byType(MaterialApp));
+          for (final imagen in const [
+            ImagenesCampo.cultivoSoya,
+            ImagenesCampo.cultivoMaiz,
+            ImagenesCampo.cultivoGenerico,
+          ]) {
+            await precacheImage(AssetImage(imagen), contexto);
+          }
+        });
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const ValueKey('solicitar-mapa-completo')));
+        await tester.pumpAndSettle();
+
+        await expectLater(
+          find.byType(MaterialApp),
+          matchesGoldenFile('goldens/lote_mapa_completo_${v.nombre}.png'),
+        );
+      }, skip: _saltar != null);
     }
   });
 }

@@ -9,7 +9,94 @@ import 'package:flutter/material.dart';
 /// resuelve la opacidad (ver [OpacidadesCampo]), igual que el mockup de origen.
 abstract final class ColoresCampo {
   /// Verde agrícola: primario de marca en modo claro.
-  static const Color verdeHoja = Color(0xFF3A7F26);
+  static const Color verdeHoja = Color(0xFF347A36);
+
+  /// Verde hierba profundo: banda de cabecera del perfil y héroes. Sale de la
+  /// hierba de referencia del dueño (media #21691F); más oscuro y saturado que
+  /// [verdeHoja], así no se lee como verde lechuga bajo un velo sobre foto.
+  static const Color verdeHierba = Color(0xFF1A6420);
+
+  // --- Tema claro del cliente (handoff «DronAgro Cliente») ---
+
+  /// Verde profundo (green-900): cabeceras, pestaña activa, contadores y
+  /// texto sobre el verde tenue.
+  static const Color verdeProfundo = Color(0xFF0F3D2A);
+
+  /// Verde bosque (green-700): acento del cliente — bordes de selección y
+  /// foco, enlaces y barra de progreso.
+  static const Color verdeBosque = Color(0xFF1B6B43);
+
+  /// Verde tenue (green-100): chips seleccionados, pastillas de estado y
+  /// casillas de ícono.
+  static const Color verdeTenue = Color(0xFFE1EDE3);
+
+  /// Texto secundario sobre [verdeProfundo] (green-text-on-dark).
+  static const Color sobreVerdeProfundoSecundario = Color(0xFFCFE3D4);
+
+  /// Grafito: texto principal del cliente.
+  static const Color grafitoCliente = Color(0xFF1F2623);
+
+  /// Texto secundario del cliente (muted).
+  static const Color apagadoCliente = Color(0xFF5E6A64);
+
+  /// Borde de campos y divisores del cliente.
+  static const Color bordeCliente = Color(0xFFDDE3DC);
+
+  /// Bloques de carga del cliente: base y brillo.
+  static const Color esqueletoCliente = Color(0xFFE6EAE4);
+  static const Color esqueletoBrilloCliente = Color(0xFFEEF1EC);
+
+  /// Ámbar del cliente: solo acción principal y contador de notificaciones.
+  static const Color ambarCliente = Color(0xFFF5A524);
+
+  /// Ámbar como texto de advertencia («Muchos obstáculos»).
+  static const Color ambarTextoCliente = Color(0xFF8A5A00);
+
+  /// Estrella de calificación del cliente: dorado vivo de la familia del
+  /// ámbar del handoff (distinto del ámbar de los botones, `#F5A524`). Es
+  /// complemento, no el portador de la calificación: la cifra («4,5») y la
+  /// semántica («Calificación: 4 de 5») la dicen en texto, por eso no se le
+  /// exige el 3:1 de objeto gráfico (WCAG 1.4.11) sobre blanco (≈ 1,9:1).
+  /// Las vacías van en contorno del mismo dorado.
+  static const Color estrellaCliente = Color(0xFFF2B01E);
+
+  /// Estrella de calificación del claro del piloto: ocre más oscuro, que
+  /// llega al 3:1 sobre blanco a pleno sol (ADR 0029).
+  static const Color estrellaPiloto = Color(0xFFB87A00);
+
+  /// Ámbar como texto sobre fondo claro (números de los accesos del inicio):
+  /// el ámbar de relleno `#F5A623` no llega a 3:1 sobre blanco; este sí, en
+  /// cifras grandes y en negrita.
+  static const Color ambarTextoClaro = Color(0xFFC47F00);
+
+  // --- Tema claro del piloto (ADR 0029): misma familia del cliente,
+  // oscurecida donde hacía falta para AAA (7:1) en todo texto, porque el
+  // piloto trabaja siempre a pleno sol y con guantes. Ratios documentados
+  // en el ADR y vigilados en `test/nucleo/ui/paleta_campo_test.dart`. ---
+
+  /// Texto secundario del piloto (apagadoCliente oscurecido): 7,60:1 sobre
+  /// `fondo`, 8,33:1 sobre `superficie`, 7,08:1 sobre `superficie2`.
+  static const Color apagadoPiloto = Color(0xFF47504C);
+
+  /// Acento del piloto (verdeBosque oscurecido): acción de texto, borde de
+  /// selección y foco. 8,03:1 sobre `fondo`, 8,81:1 sobre `superficie`,
+  /// 7,49:1 sobre `superficie2`, 7,31:1 sobre su contenedor tonal.
+  static const Color verdeBosquePiloto = Color(0xFF155535);
+
+  /// Alerta del piloto (ambar-text oscurecido): 7,65:1 sobre `fondo`,
+  /// 8,40:1 sobre `superficie`, 7,14:1 sobre `superficie2`, 7,43:1 sobre su
+  /// contenedor tonal.
+  static const Color ambarTextoPiloto = Color(0xFF6B4600);
+
+  /// Error del piloto (oscurecido): 7,81:1 sobre `fondo`, 8,57:1 sobre
+  /// `superficie`, 7,28:1 sobre `superficie2`, 7,18:1 sobre su contenedor
+  /// tonal.
+  static const Color errorPiloto = Color(0xFF902323);
+
+  /// Información del piloto (oscurecida): 7,53:1 sobre `fondo`, 8,26:1
+  /// sobre `superficie`, 7,02:1 sobre `superficie2`, 7,11:1 sobre su
+  /// contenedor tonal.
+  static const Color infoPiloto = Color(0xFF135379);
 
   /// Verde pasto: apoyo de marca (relleno de íconos y gráficos, no texto).
   static const Color verdePasto = Color(0xFF4C8C3A);

@@ -10,6 +10,7 @@ import 'package:agrocom_field/cliente/calificar/presentation/calificar_pantalla.
 import 'package:agrocom_field/cliente/contactos/data/contactos_demo.dart';
 import 'package:agrocom_field/cliente/contactos/domain/contactos_repositorio.dart';
 import 'package:agrocom_field/cliente/cuenta/data/cuenta_demo.dart';
+import 'package:agrocom_field/cliente/cuenta/domain/cuenta_repositorio.dart';
 import 'package:agrocom_field/cliente/precio_final/data/precio_final_demo.dart';
 import 'package:agrocom_field/cliente/demo/almacen_demo_cliente.dart';
 import 'package:agrocom_field/cliente/di/dependencias_cliente.dart';
@@ -24,6 +25,7 @@ import 'package:agrocom_field/cliente/solicitudes/domain/solicitud.dart';
 import 'package:agrocom_field/cliente/solicitudes/domain/solicitudes_repositorio.dart';
 import 'package:agrocom_field/cliente/solicitar/data/solicitud_demo.dart';
 import 'package:agrocom_field/l10n/app_localizations.dart';
+import 'package:agrocom_field/nucleo/flavor.dart';
 import 'package:agrocom_field/nucleo/marketplace/foto_perfil/foto_perfil_repositorio.dart';
 import 'package:agrocom_field/nucleo/marketplace/pago/pagos_repositorio.dart';
 import 'package:agrocom_field/nucleo/marketplace/terrenos/fotos_terreno_repositorio.dart';
@@ -66,6 +68,7 @@ DependenciasCliente dependenciasDePrueba(
   OfertasRepositorio? ofertas,
   SeguimientoRepositorio? seguimiento,
   ContactosRepositorio? contactos,
+  CuentaRepositorio? cuenta,
 }) => DependenciasCliente(
   solicitudes: solicitudes ?? SolicitudesDemo(almacen, latencia: Duration.zero),
   solicitud: SolicitudDemo(almacen, latencia: Duration.zero),
@@ -73,7 +76,7 @@ DependenciasCliente dependenciasDePrueba(
   seguimiento: seguimiento ?? SeguimientoDemo(almacen, latencia: Duration.zero),
   calificacion: CalificacionDemo(almacen, latencia: Duration.zero),
   problema: ProblemaDemo(almacen, latencia: Duration.zero),
-  cuenta: CuentaDemo(almacen),
+  cuenta: cuenta ?? CuentaDemo(almacen),
   acceso: AccesoDemo(
     almacen,
     latencia: Duration.zero,
@@ -117,13 +120,17 @@ class Variante {
 }
 
 /// Monta [pantalla] como la monta `AppCliente`: tema del modo y repositorios
-/// por encima del `Navigator`.
+/// por encima del `Navigator`. Con [flavor] `Flavor.cliente` instala el claro
+/// del cliente (`PaletaCampo.claroCliente` y `TemaCampo.cliente`), como la
+/// app real; las pruebas que todavía no lo pasan quedan con el tema
+/// predeterminado hasta regenerar sus goldens.
 Future<void> montar(
   WidgetTester tester, {
   required Widget pantalla,
   required DependenciasCliente dependencias,
   Variante variante = Variante.base,
   bool reducirMovimiento = false,
+  Flavor flavor = Flavor.piloto,
 }) async {
   ConfiguracionMapa.teselas = false;
   tester.view.physicalSize = variante.tamano;
@@ -144,7 +151,7 @@ Future<void> montar(
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       locale: const Locale('es'),
-      theme: AgrocomThemeCampo.construir(modo: variante.modo),
+      theme: AgrocomThemeCampo.construir(modo: variante.modo, flavor: flavor),
       builder: (context, child) => dependencias.proveer(child: child!),
       home: pantalla,
     ),

@@ -2,15 +2,18 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../l10n/app_localizations.dart';
-import '../../marketplace/ui/superficie_marketplace.dart';
+import '../componentes/pagina_perfil_campo.dart';
+import '../componentes/presionable_campo.dart';
 import '../paleta_campo.dart';
+import '../tema_campo.dart';
 import '../tema_visual/tema_visual_cubit.dart';
 import '../tokens_campo.dart';
 
 /// Ajustes → Apariencia: dos vistas previas (Claro y Oscuro) con un radio
 /// debajo de cada una. Al elegir, la app cambia en el acto y la elección se
 /// guarda. Sin elección previa, se marca Claro (el predeterminado de las dos
-/// apps).
+/// apps). Usa la plantilla de las páginas del perfil ([PaginaPerfilCampo]):
+/// la opción elegida va en green-100 con borde del acento y un check.
 class AparienciaPantalla extends StatelessWidget {
   const AparienciaPantalla({super.key});
 
@@ -21,12 +24,13 @@ class AparienciaPantalla extends StatelessWidget {
       (c) => c.state,
     );
     final actual = elegido ?? ModoVisualCampo.claro;
-    return Scaffold(
-      appBar: AppBar(title: Text(t.aparienciaTitulo)),
-      body: ListView(
-        padding: const EdgeInsets.all(EspaciadoCampo.l),
+    return PaginaPerfilCampo(
+      titulo: t.aparienciaTitulo,
+      etiquetaVolver: t.componentesVolver,
+      cuerpo: ListView(
+        padding: PaginaPerfilCampo.relleno,
         children: [
-          SuperficieMarketplace(
+          TarjetaPaginaCampo(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -34,7 +38,7 @@ class AparienciaPantalla extends StatelessWidget {
                   header: true,
                   child: Text(
                     t.aparienciaTema,
-                    style: Theme.of(context).textTheme.titleMedium,
+                    style: EscalaPaginaCampo.tituloFila(context),
                   ),
                 ),
                 const SizedBox(height: EspaciadoCampo.l),
@@ -47,7 +51,7 @@ class AparienciaPantalla extends StatelessWidget {
                         activa: actual == ModoVisualCampo.claro,
                       ),
                     ),
-                    const SizedBox(width: EspaciadoCampo.l),
+                    const SizedBox(width: EspaciadoCampo.m),
                     Expanded(
                       child: _OpcionTema(
                         modo: ModoVisualCampo.oscuro,
@@ -86,21 +90,26 @@ class _OpcionTema extends StatelessWidget {
       selected: activa,
       label: etiqueta,
       excludeSemantics: true,
-      child: InkWell(
+      child: PresionableCampo(
         key: Key('apariencia-${modo.name}'),
-        borderRadius: BorderRadius.circular(RadioCampo.media),
         onTap: () => context.read<TemaVisualCubit>().elegir(modo),
+        color: activa ? paleta.acentoContenedor : paleta.superficie,
+        forma: BorderRadius.circular(RadioCampo.media),
+        borde: BorderSide(
+          color: activa ? paleta.acento : paleta.borde,
+          width: activa ? 1.5 : 1,
+        ),
         child: Padding(
-          padding: const EdgeInsets.all(EspaciadoCampo.xs),
+          padding: const EdgeInsets.all(EspaciadoCampo.s),
           child: Column(
             children: [
-              _VistaPrevia(modo: modo, activa: activa),
+              _VistaPrevia(modo: modo),
               const SizedBox(height: EspaciadoCampo.m),
               Text(
                 etiqueta,
-                style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                  fontWeight: activa ? FontWeight.w800 : FontWeight.w600,
-                ),
+                style: EscalaPaginaCampo.tituloFila(
+                  context,
+                ).copyWith(color: activa ? paleta.sobreAcentoContenedor : null),
               ),
               const SizedBox(height: EspaciadoCampo.s),
               AnimatedSwitcher(
@@ -113,7 +122,7 @@ class _OpcionTema extends StatelessWidget {
                       ? Icons.check_circle_rounded
                       : Icons.radio_button_unchecked_rounded,
                   key: ValueKey(activa),
-                  color: activa ? paleta.acentoTexto : paleta.bordeFuerte,
+                  color: activa ? paleta.acento : paleta.bordeFuerte,
                 ),
               ),
             ],
@@ -126,27 +135,20 @@ class _OpcionTema extends StatelessWidget {
 
 /// Mini teléfono dibujado con los colores del tema que representa.
 class _VistaPrevia extends StatelessWidget {
-  const _VistaPrevia({required this.modo, required this.activa});
+  const _VistaPrevia({required this.modo});
 
   final ModoVisualCampo modo;
-  final bool activa;
 
   @override
   Widget build(BuildContext context) {
-    final propia = context.paleta;
-    final p = PaletaCampo.deModo(modo);
-    return AnimatedContainer(
-      duration: MovimientoCampo.duracion(context, MovimientoCampo.rapida),
-      curve: MovimientoCampo.entrada,
+    final p = PaletaCampo.deModo(modo, flavor: context.temaCampo.flavor);
+    return Container(
       height: 160,
       padding: const EdgeInsets.all(EspaciadoCampo.s),
       decoration: BoxDecoration(
         color: p.fondo,
         borderRadius: BorderRadius.circular(RadioCampo.campo),
-        border: Border.all(
-          color: activa ? propia.acentoTexto : propia.bordeFuerte,
-          width: activa ? 2 : 1,
-        ),
+        border: Border.all(color: p.borde),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -167,7 +169,8 @@ class _VistaPrevia extends StatelessWidget {
             ),
           ),
           const SizedBox(height: EspaciadoCampo.s),
-          _Barra(color: p.ambar, ancho: double.infinity, alto: 16),
+          // La acción principal de las páginas del perfil: verde de marca.
+          _Barra(color: p.acento, ancho: double.infinity, alto: 16),
         ],
       ),
     );

@@ -6,9 +6,15 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../marketplace/ui/aviso_marketplace.dart';
 import '../../../marketplace/ui/boton_principal_marketplace.dart';
 import '../../../marketplace/ui/campo_formulario_marketplace.dart';
+import '../../../ui/componentes/boton_primario_campo.dart';
+import '../../../ui/componentes/icono_burbuja_campo.dart';
+import '../../../ui/componentes/pagina_perfil_campo.dart';
+import '../../../ui/componentes/presionable_campo.dart';
+import '../../../ui/colores_campo.dart';
 import '../../../ui/paleta_campo.dart';
 import '../../../ui/tokens_campo.dart';
 import '../domain/cuenta_seguridad.dart';
+import 'eliminar_cuenta_pantalla.dart' show BotonDestructivoCuenta;
 import 'flujo_codigo_cubit.dart';
 import 'textos_cuenta_seguridad.dart';
 
@@ -73,8 +79,6 @@ class SelectorCanalCodigo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final texto = Theme.of(context).textTheme;
-    final paleta = context.paleta;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -88,10 +92,6 @@ class SelectorCanalCodigo extends StatelessWidget {
               enviando: enviandoCanal == canal,
               deshabilitado: bloqueado,
               alToque: () => alElegir(canal),
-              estiloTitulo: texto.titleMedium,
-              estiloDetalle: texto.bodyMedium?.copyWith(
-                color: paleta.textoSecundario,
-              ),
             ),
           ),
       ],
@@ -106,8 +106,6 @@ class _OpcionCanal extends StatelessWidget {
     required this.enviando,
     required this.deshabilitado,
     required this.alToque,
-    required this.estiloTitulo,
-    required this.estiloDetalle,
     super.key,
   });
 
@@ -116,8 +114,6 @@ class _OpcionCanal extends StatelessWidget {
   final bool enviando;
   final bool deshabilitado;
   final VoidCallback alToque;
-  final TextStyle? estiloTitulo;
-  final TextStyle? estiloDetalle;
 
   @override
   Widget build(BuildContext context) {
@@ -133,62 +129,56 @@ class _OpcionCanal extends StatelessWidget {
       enabled: !apagado,
       label: '$nombre. $detalle',
       excludeSemantics: true,
-      child: Material(
-        color: paleta.superficie,
-        borderRadius: BorderRadius.circular(RadioCampo.media),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(RadioCampo.media),
-          onTap: apagado
-              ? null
-              : () {
-                  HapticaCampo.seleccion();
-                  alToque();
-                },
-          child: Container(
-            constraints: const BoxConstraints(
-              minHeight: ObjetivoTactilCampo.guantes,
-            ),
-            padding: const EdgeInsets.symmetric(
-              horizontal: EspaciadoCampo.l,
-              vertical: EspaciadoCampo.m,
-            ),
-            decoration: BoxDecoration(
-              border: Border.all(color: paleta.bordeFuerte),
-              borderRadius: BorderRadius.circular(RadioCampo.media),
-            ),
-            child: Row(
-              children: [
-                Icon(
-                  iconoDeCanal(canal),
-                  color: apagado ? paleta.textoSecundario : paleta.acentoTexto,
-                ),
-                const SizedBox(width: EspaciadoCampo.m),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        nombre,
-                        style: estiloTitulo?.copyWith(
-                          color: apagado ? paleta.textoSecundario : null,
-                        ),
+      child: PresionableCampo(
+        onTap: apagado
+            ? null
+            : () {
+                HapticaCampo.seleccion();
+                alToque();
+              },
+        // Con borde también en el cliente: la opción vive tanto en una
+        // página (sobre el fondo) como en una hoja (sobre blanco).
+        borde: BorderSide(color: paleta.borde),
+        child: Container(
+          constraints: const BoxConstraints(
+            minHeight: ObjetivoTactilCampo.guantes,
+          ),
+          padding: const EdgeInsets.symmetric(
+            horizontal: EspaciadoCampo.l,
+            vertical: EspaciadoCampo.m,
+          ),
+          child: Row(
+            children: [
+              Opacity(
+                opacity: apagado ? OpacidadesCampo.atenuada : 1,
+                child: IconoBurbujaCampo(iconoDeCanal(canal)),
+              ),
+              const SizedBox(width: EspaciadoCampo.m),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      nombre,
+                      style: EscalaPaginaCampo.tituloFila(context).copyWith(
+                        color: apagado ? paleta.textoSecundario : null,
                       ),
-                      Text(detalle, style: estiloDetalle),
-                    ],
-                  ),
+                    ),
+                    Text(detalle, style: EscalaPaginaCampo.secundario(context)),
+                  ],
                 ),
-                if (enviando)
-                  const SizedBox.square(
-                    dimension: 20,
-                    child: CircularProgressIndicator(strokeWidth: 2.5),
-                  )
-                else if (!apagado)
-                  Icon(
-                    Icons.chevron_right_rounded,
-                    color: paleta.textoSecundario,
-                  ),
-              ],
-            ),
+              ),
+              if (enviando)
+                const SizedBox.square(
+                  dimension: 20,
+                  child: CircularProgressIndicator(strokeWidth: 2.5),
+                )
+              else if (!apagado)
+                Icon(
+                  Icons.chevron_right_rounded,
+                  color: paleta.textoSecundario,
+                ),
+            ],
           ),
         ),
       ),
@@ -208,8 +198,18 @@ class FlujoCodigoVista extends StatefulWidget {
     this.antesDelSelector,
     this.validarAntesDeEnviar,
     this.envioCondicional = false,
+    this.tonoConfirmar = TonoBotonCampo.accion,
+    this.confirmarDestructivo = false,
     super.key,
   });
+
+  /// Confirmar es irreversible (eliminar la cuenta): el botón va en el tono
+  /// de error ([BotonDestructivoCuenta]) en vez de [tonoConfirmar].
+  final bool confirmarDestructivo;
+
+  /// Tono del botón de confirmar: verde de marca en una página del perfil
+  /// del cliente (`PaginaPerfilCampo.tonoPrincipal`), ámbar en el resto.
+  final TonoBotonCampo tonoConfirmar;
 
   final String tituloElegir;
   final String detalleElegir;
@@ -277,21 +277,14 @@ class _FlujoCodigoVistaState extends State<FlujoCodigoVista> {
     FlujoCodigoCubit cubit,
     FlujoCodigoEstado estado,
   ) {
-    final texto = Theme.of(context).textTheme;
-    final paleta = context.paleta;
     final enEspera = estado.limitado && estado.reenvioEn > 0;
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Semantics(
-          header: true,
-          child: Text(widget.tituloElegir, style: texto.titleLarge),
-        ),
-        const SizedBox(height: EspaciadoCampo.s),
-        Text(
-          widget.detalleElegir,
-          style: texto.bodyMedium?.copyWith(color: paleta.textoSecundario),
+        TituloSeccionPaginaCampo(
+          titulo: widget.tituloElegir,
+          detalle: widget.detalleElegir,
         ),
         if (widget.antesDelSelector != null) ...[
           const SizedBox(height: EspaciadoCampo.l),
@@ -326,7 +319,7 @@ class _FlujoCodigoVistaState extends State<FlujoCodigoVista> {
               ),
               key: const Key('espera-limite'),
               textAlign: TextAlign.center,
-              style: texto.bodyMedium?.copyWith(color: paleta.textoSecundario),
+              style: EscalaPaginaCampo.secundario(context),
             ),
           ),
       ],
@@ -338,8 +331,6 @@ class _FlujoCodigoVistaState extends State<FlujoCodigoVista> {
     FlujoCodigoCubit cubit,
     FlujoCodigoEstado estado,
   ) {
-    final texto = Theme.of(context).textTheme;
-    final paleta = context.paleta;
     final canal = estado.canal;
     final l10n = AppLocalizations.of(context);
     final destino = estado.destino;
@@ -365,14 +356,9 @@ class _FlujoCodigoVistaState extends State<FlujoCodigoVista> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Semantics(
-            header: true,
-            child: Text(l10n.cuentaCodigoEscribe, style: texto.titleLarge),
-          ),
-          const SizedBox(height: EspaciadoCampo.s),
-          Text(
-            l10n.cuentaCodigoVence(envio),
-            style: texto.bodyMedium?.copyWith(color: paleta.textoSecundario),
+          TituloSeccionPaginaCampo(
+            titulo: l10n.cuentaCodigoEscribe,
+            detalle: l10n.cuentaCodigoVence(envio),
           ),
           const SizedBox(height: EspaciadoCampo.l),
           if (estado.falla != null) ...[
@@ -425,13 +411,22 @@ class _FlujoCodigoVistaState extends State<FlujoCodigoVista> {
             ),
           ],
           const SizedBox(height: EspaciadoCampo.xl),
-          BotonPrincipalMarketplace(
-            key: const Key('confirmar-codigo'),
-            texto: widget.textoConfirmar,
-            alto: ObjetivoTactilCampo.guantes,
-            cargando: estado.confirmando,
-            onPressed: () => _confirmar(cubit),
-          ),
+          if (widget.confirmarDestructivo)
+            BotonDestructivoCuenta(
+              key: const Key('confirmar-codigo'),
+              texto: widget.textoConfirmar,
+              cargando: estado.confirmando,
+              onPressed: () => _confirmar(cubit),
+            )
+          else
+            BotonPrincipalMarketplace(
+              key: const Key('confirmar-codigo'),
+              texto: widget.textoConfirmar,
+              alto: ObjetivoTactilCampo.guantes,
+              tono: widget.tonoConfirmar,
+              cargando: estado.confirmando,
+              onPressed: () => _confirmar(cubit),
+            ),
           const SizedBox(height: EspaciadoCampo.s),
           _Reenvio(cubit: cubit, estado: estado),
         ],

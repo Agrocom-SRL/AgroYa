@@ -1,13 +1,17 @@
 import 'package:flutter/material.dart';
 
 import '../paleta_campo.dart';
+import '../tema_campo.dart';
 import '../tipografia_campo.dart';
 import '../tokens_campo.dart';
 import 'navegacion_adaptativa_campo.dart';
 
-/// Barra inferior de cuatro destinos del sistema visual: el destino activo
-/// lleva un indicador tonal de 56×30 (radio 15, `acentoContenedor`) detrás
-/// del ícono y su etiqueta en 12/800; los demás, ícono y etiqueta atenuados.
+/// Organismo «barra inferior» de cuatro destinos: el destino activo lleva una
+/// píldora de 30 de alto detrás del ícono relleno (`navegacionActiva`, ancho
+/// de `TemaCampo.anchoIndicadorNavegacion`) y su etiqueta en 12/800; los
+/// demás, ícono de línea y etiqueta 12/600 atenuados. En el `piloto` la
+/// píldora es tonal (56); en el `cliente`, verde profundo con el ícono blanco
+/// (64).
 /// Cada destino mide al menos 64 de alto, por encima del objetivo táctil
 /// mínimo, y su etiqueta crece con el texto escalado.
 class BarraInferiorCampo extends StatelessWidget {
@@ -22,8 +26,8 @@ class BarraInferiorCampo extends StatelessWidget {
   final int indice;
   final ValueChanged<int> onSeleccionar;
 
-  /// Medidas del indicador tonal (sistema visual, «Barra inferior»).
-  static const double anchoIndicador = 56;
+  /// Alto del indicador (sistema visual, «Barra inferior»); el ancho sale
+  /// del `TemaCampo`.
   static const double altoIndicador = 30;
 
   @override
@@ -94,12 +98,12 @@ class _Destino extends StatelessWidget {
                     MovimientoCampo.rapida,
                   ),
                   curve: MovimientoCampo.entrada,
-                  width: BarraInferiorCampo.anchoIndicador,
+                  width: context.temaCampo.anchoIndicadorNavegacion,
                   height: BarraInferiorCampo.altoIndicador,
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
                     color: activo
-                        ? paleta.acentoContenedor
+                        ? paleta.navegacionActiva
                         : Colors.transparent,
                     borderRadius: BorderRadius.circular(
                       BarraInferiorCampo.altoIndicador / 2,
@@ -109,7 +113,7 @@ class _Destino extends StatelessWidget {
                     activo ? destino.iconoActivo : destino.icono,
                     size: 22,
                     color: activo
-                        ? paleta.sobreAcentoContenedor
+                        ? paleta.sobreNavegacionActiva
                         : paleta.textoSecundario,
                   ),
                 ),
@@ -120,7 +124,9 @@ class _Destino extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: TipografiaCampo.etiqueta.copyWith(
                     fontWeight: activo ? FontWeight.w800 : FontWeight.w600,
-                    color: activo ? paleta.texto : paleta.textoSecundario,
+                    color: activo
+                        ? paleta.etiquetaNavegacionActiva
+                        : paleta.textoSecundario,
                   ),
                 ),
               ],

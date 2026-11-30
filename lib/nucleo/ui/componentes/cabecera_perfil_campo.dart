@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../colores_campo.dart';
+import 'fondo_pasto_campo.dart';
 import '../paleta_campo.dart';
 import '../tokens_campo.dart';
 
@@ -32,7 +33,8 @@ class CabeceraPerfilCampo extends StatelessWidget {
   /// Línea opcional bajo el detalle (calificación).
   final Widget? extra;
 
-  /// Acción de la esquina superior derecha, normalmente [MenuPerfilCampo].
+  /// Acción de la esquina superior derecha, normalmente el menú ⋮ de
+  /// configuración (`MenuConfiguracionCampo`).
   final Widget? accion;
 
   /// Insignia de la esquina superior izquierda (p. ej. «Aprobado»).
@@ -90,15 +92,24 @@ class CabeceraPerfilCampo extends StatelessWidget {
           ),
           Center(child: avatar),
           const SizedBox(height: EspaciadoCampo.m),
-          Semantics(
-            header: true,
-            child: Text(
-              nombre,
-              textAlign: TextAlign.center,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: texto.headlineSmall?.copyWith(color: paleta.sobreCabecera),
-            ),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Flexible(
+                child: Semantics(
+                  header: true,
+                  child: Text(
+                    nombre,
+                    textAlign: TextAlign.center,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: texto.headlineSmall?.copyWith(
+                      color: paleta.sobreCabecera,
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
           if (detalle != null) ...[
             const SizedBox(height: EspaciadoCampo.xs),
@@ -129,35 +140,44 @@ class CabeceraPerfilCampo extends StatelessWidget {
           borderRadius: forma,
           child: Stack(
             children: [
+              // Base de pasto (varios verdes); la foto se funde hacia abajo
+              // sobre ella y un velo oscuro mantiene el contraste del texto.
+              const Positioned.fill(child: FondoPastoCampo()),
               if (imagen != null) ...[
                 Positioned.fill(
-                  child: ExcludeSemantics(
-                    child: Image.asset(
-                      imagen!,
-                      fit: BoxFit.cover,
-                      alignment: alineacionImagen,
-                      cacheWidth: 1000,
-                    ),
-                  ),
-                ),
-                Positioned.fill(
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [
-                          paleta.cabecera.withValues(alpha: 0.16),
-                          paleta.cabecera.withValues(alpha: 0.5),
-                          paleta.cabecera.withValues(alpha: 0.93),
-                          paleta.cabecera,
-                        ],
-                        stops: const [0, 0.38, 0.62, 0.8],
+                  child: ShaderMask(
+                    blendMode: BlendMode.dstIn,
+                    shaderCallback: (r) => const LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [Color(0xFFFFFFFF), Color(0x00FFFFFF)],
+                      stops: [0.25, 0.75],
+                    ).createShader(r),
+                    child: ExcludeSemantics(
+                      child: Image.asset(
+                        imagen!,
+                        fit: BoxFit.cover,
+                        alignment: alineacionImagen,
+                        cacheWidth: 1000,
                       ),
                     ),
                   ),
                 ),
               ],
+              Positioned.fill(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        paleta.cabecera.withValues(alpha: 0.10),
+                        paleta.cabecera.withValues(alpha: 0.45),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
               contenido,
             ],
           ),

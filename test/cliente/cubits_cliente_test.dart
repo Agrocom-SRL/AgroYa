@@ -111,10 +111,10 @@ void main() {
       expect(cubit.state.fase, FaseHistorial.cargando);
       await vaciarCola();
       expect(cubit.state.fase, FaseHistorial.listo);
-      expect(cubit.state.visibles, hasLength(5));
-      expect(cubit.state.totalCompletados, 2);
-      // 64 (girasol) + 210 (trigo).
-      expect(cubit.state.hectareasFumigadas, Decimal.parse('274'));
+      expect(cubit.state.visibles, hasLength(7));
+      expect(cubit.state.totalCompletados, 4);
+      // 64 (girasol) + 210 (trigo) + 150 (Los Tajibos) + 96 (Pozo Azul).
+      expect(cubit.state.hectareasFumigadas, Decimal.parse('520'));
 
       cubit.filtrar(FiltroHistorial.activos);
       expect(
@@ -123,7 +123,12 @@ void main() {
       );
       expect(cubit.state.visibles, hasLength(3));
       cubit.filtrar(FiltroHistorial.completados);
-      expect(cubit.state.visibles.map((s) => s.id), ['4103', '4104']);
+      expect(cubit.state.visibles.map((s) => s.id), [
+        '4103',
+        '4104',
+        '4106',
+        '4107',
+      ]);
       await cubit.close();
     });
 

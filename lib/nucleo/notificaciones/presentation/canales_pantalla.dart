@@ -2,7 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../l10n/app_localizations.dart';
-import '../../ui/paleta_campo.dart';
+import '../../ui/componentes/boton_secundario_campo.dart';
+import '../../ui/componentes/esqueleto_campo.dart';
+import '../../ui/componentes/icono_burbuja_campo.dart';
+import '../../ui/componentes/pagina_perfil_campo.dart';
 import '../../ui/tokens_campo.dart';
 import '../data/almacenes_locales.dart';
 import '../domain/canal_aviso.dart';
@@ -39,6 +42,9 @@ class CanalesCubit extends Cubit<CanalesEstado> {
   }
 }
 
+/// Ajustes → Notificaciones: un canal por tarjeta, con su casilla green-100,
+/// el interruptor y el horario de silencio. Usa la plantilla de las páginas
+/// del perfil ([PaginaPerfilCampo]); no tiene acción principal.
 class CanalesPantalla extends StatelessWidget {
   const CanalesPantalla({this.store, super.key});
 
@@ -51,35 +57,35 @@ class CanalesPantalla extends StatelessWidget {
     return BlocProvider(
       create: (_) =>
           CanalesCubit(store ?? PreferenciasCanalesLocal())..cargar(),
-      child: Scaffold(
-        appBar: AppBar(title: Text(l10n.avisosCanalesTitulo)),
-        body: SafeArea(
-          child: BlocBuilder<CanalesCubit, CanalesEstado>(
-            builder: (context, estado) {
-              if (estado.cargando) {
-                return const Center(child: CircularProgressIndicator());
-              }
-              return ListView(
-                padding: const EdgeInsets.all(EspaciadoCampo.l),
-                children: [
-                  Text(
-                    l10n.avisosCanalesIntro,
-                    style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                      color: context.paleta.textoSecundario,
-                    ),
-                  ),
-                  const SizedBox(height: EspaciadoCampo.l),
-                  for (final c in CanalAviso.values) ...[
-                    _TarjetaCanal(
-                      canal: c,
-                      preferencia: estado.preferencias.de(c),
-                    ),
-                    const SizedBox(height: EspaciadoCampo.m),
-                  ],
-                ],
+      child: PaginaPerfilCampo(
+        titulo: l10n.avisosCanalesTitulo,
+        etiquetaVolver: l10n.componentesVolver,
+        cuerpo: BlocBuilder<CanalesCubit, CanalesEstado>(
+          builder: (context, estado) {
+            if (estado.cargando) {
+              return const Padding(
+                padding: PaginaPerfilCampo.relleno,
+                child: EsqueletoCampo(alto: 160),
               );
-            },
-          ),
+            }
+            return ListView(
+              padding: PaginaPerfilCampo.relleno,
+              children: [
+                Text(
+                  l10n.avisosCanalesIntro,
+                  style: EscalaPaginaCampo.cuerpo(context),
+                ),
+                const SizedBox(height: PaginaPerfilCampo.separacion),
+                for (final c in CanalAviso.values) ...[
+                  _TarjetaCanal(
+                    canal: c,
+                    preferencia: estado.preferencias.de(c),
+                  ),
+                  const SizedBox(height: EspaciadoCampo.m),
+                ],
+              ],
+            );
+          },
         ),
       ),
     );
@@ -122,105 +128,101 @@ class _TarjetaCanal extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final paleta = context.paleta;
-    final texto = Theme.of(context).textTheme;
     final cubit = context.read<CanalesCubit>();
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: paleta.superficie,
-        borderRadius: BorderRadius.circular(RadioCampo.media),
-        border: Border.all(color: paleta.borde),
+    return TarjetaPaginaCampo(
+      padding: const EdgeInsets.fromLTRB(
+        EspaciadoCampo.l,
+        EspaciadoCampo.m,
+        EspaciadoCampo.m,
+        EspaciadoCampo.m,
       ),
-      child: Padding(
-        padding: const EdgeInsets.all(EspaciadoCampo.m),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Icon(canal.icono, color: paleta.acentoTexto),
-                const SizedBox(width: EspaciadoCampo.m),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(canal.nombre(l10n), style: texto.titleMedium),
-                      Text(
-                        canal.obligatorio
-                            ? l10n.avisosCanalObligatorio
-                            : canal.descripcion(l10n),
-                        style: texto.bodyMedium?.copyWith(
-                          color: paleta.textoSecundario,
-                        ),
-                      ),
-                    ],
-                  ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              IconoBurbujaCampo(canal.icono),
+              const SizedBox(width: EspaciadoCampo.m),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      canal.nombre(l10n),
+                      style: EscalaPaginaCampo.tituloFila(context),
+                    ),
+                    Text(
+                      canal.obligatorio
+                          ? l10n.avisosCanalObligatorio
+                          : canal.descripcion(l10n),
+                      style: EscalaPaginaCampo.secundario(context),
+                    ),
+                  ],
                 ),
-                Semantics(
-                  label:
-                      '${canal.nombre(l10n)}: '
-                      '${preferencia.activo ? l10n.avisosCanalActivo : l10n.avisosCanalSilenciado}',
-                  child: Switch(
-                    key: ValueKey('canal-${canal.codigo}'),
-                    value: canal.obligatorio || preferencia.activo,
-                    onChanged: canal.obligatorio
-                        ? null
-                        : (v) => cubit.cambiar(
-                            canal,
-                            preferencia.copiarCon(activo: v),
-                          ),
-                  ),
-                ),
-              ],
-            ),
-            if (!canal.obligatorio && preferencia.activo) ...[
-              const Divider(height: EspaciadoCampo.xl),
-              Text(
-                preferencia.tieneHorario
-                    ? l10n.avisosHorarioSilencioDetalle(
-                        _hora(preferencia.silencioDesde!),
-                        _hora(preferencia.silencioHasta!),
-                      )
-                    : l10n.avisosSinHorario,
-                style: texto.bodyMedium,
               ),
-              const SizedBox(height: EspaciadoCampo.s),
-              Wrap(
-                spacing: EspaciadoCampo.s,
-                children: [
-                  OutlinedButton(
-                    key: ValueKey('desde-${canal.codigo}'),
-                    onPressed: () => _elegirHora(context, desde: true),
-                    child: Text(
-                      '${l10n.avisosHorarioDesde} '
-                      '${_hora(preferencia.silencioDesde ?? 22 * 60)}',
-                    ),
-                  ),
-                  OutlinedButton(
-                    key: ValueKey('hasta-${canal.codigo}'),
-                    onPressed: () => _elegirHora(context, desde: false),
-                    child: Text(
-                      '${l10n.avisosHorarioHasta} '
-                      '${_hora(preferencia.silencioHasta ?? 6 * 60)}',
-                    ),
-                  ),
-                  if (preferencia.tieneHorario)
-                    TextButton(
-                      key: ValueKey('quitar-${canal.codigo}'),
-                      onPressed: () => cubit.cambiar(
-                        canal,
-                        preferencia.copiarCon(
-                          silencioDesde: () => null,
-                          silencioHasta: () => null,
+              Semantics(
+                label:
+                    '${canal.nombre(l10n)}: '
+                    '${preferencia.activo ? l10n.avisosCanalActivo : l10n.avisosCanalSilenciado}',
+                child: Switch(
+                  key: ValueKey('canal-${canal.codigo}'),
+                  value: canal.obligatorio || preferencia.activo,
+                  onChanged: canal.obligatorio
+                      ? null
+                      : (v) => cubit.cambiar(
+                          canal,
+                          preferencia.copiarCon(activo: v),
                         ),
-                      ),
-                      child: Text(l10n.avisosQuitarHorario),
-                    ),
-                ],
+                ),
               ),
             ],
+          ),
+          if (!canal.obligatorio && preferencia.activo) ...[
+            const Divider(height: EspaciadoCampo.xl),
+            Text(
+              preferencia.tieneHorario
+                  ? l10n.avisosHorarioSilencioDetalle(
+                      _hora(preferencia.silencioDesde!),
+                      _hora(preferencia.silencioHasta!),
+                    )
+                  : l10n.avisosSinHorario,
+              style: EscalaPaginaCampo.secundario(context),
+            ),
+            const SizedBox(height: EspaciadoCampo.s),
+            Wrap(
+              spacing: EspaciadoCampo.s,
+              runSpacing: EspaciadoCampo.s,
+              children: [
+                BotonSecundarioCampo(
+                  key: ValueKey('desde-${canal.codigo}'),
+                  onPressed: () => _elegirHora(context, desde: true),
+                  texto:
+                      '${l10n.avisosHorarioDesde} '
+                      '${_hora(preferencia.silencioDesde ?? 22 * 60)}',
+                ),
+                BotonSecundarioCampo(
+                  key: ValueKey('hasta-${canal.codigo}'),
+                  onPressed: () => _elegirHora(context, desde: false),
+                  texto:
+                      '${l10n.avisosHorarioHasta} '
+                      '${_hora(preferencia.silencioHasta ?? 6 * 60)}',
+                ),
+                if (preferencia.tieneHorario)
+                  TextButton(
+                    key: ValueKey('quitar-${canal.codigo}'),
+                    onPressed: () => cubit.cambiar(
+                      canal,
+                      preferencia.copiarCon(
+                        silencioDesde: () => null,
+                        silencioHasta: () => null,
+                      ),
+                    ),
+                    child: Text(l10n.avisosQuitarHorario),
+                  ),
+              ],
+            ),
           ],
-        ),
+        ],
       ),
     );
   }

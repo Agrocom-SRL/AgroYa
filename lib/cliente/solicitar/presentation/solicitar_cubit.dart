@@ -7,7 +7,9 @@ import 'package:uuid/uuid.dart';
 import '../../../nucleo/marketplace/dominio/dominio.dart';
 import '../../contactos/domain/contacto.dart';
 import '../../../nucleo/marketplace/ui/formato_marketplace.dart';
+import '../../../nucleo/ui/componentes/fecha_en_cuadros.dart';
 import '../../contactos/domain/contactos_repositorio.dart';
+import '../../cuenta/domain/cuenta_repositorio.dart' show EstadoCuentaCliente;
 import '../domain/reglas_solicitud.dart';
 import '../domain/solicitud_repositorio.dart';
 import 'solicitar_estado.dart';
@@ -25,17 +27,23 @@ String _textoHectareas(Decimal valor) {
 /// si el envío falla, el estado conserva todo lo escrito y el reintento usa
 /// la misma clave de idempotencia, de modo que un doble toque o un reintento
 /// nunca crean dos solicitudes (ADR 0009).
+///
+/// [estadoCuenta] es lo que la app ya sabe de la aprobación al abrir el
+/// flujo; con la cuenta sin aprobar, «Publicar solicitud» queda bloqueado.
+/// Quien decide es el servidor (`403 cuenta_no_aprobada`).
 class SolicitarCubit extends Cubit<SolicitarEstado> {
   SolicitarCubit(
     this._repositorio, {
     ContactosRepositorio? contactos,
     DateTime Function()? reloj,
     String? claveIdempotencia,
+    EstadoCuentaCliente estadoCuenta = EstadoCuentaCliente.aprobado,
   }) : _contactos = contactos,
        _reloj = reloj ?? DateTime.now,
        super(
          SolicitarEstado(
            claveIdempotencia: claveIdempotencia ?? const Uuid().v4(),
+           estadoCuenta: estadoCuenta,
          ),
        );
 
@@ -64,11 +72,10 @@ class SolicitarCubit extends Cubit<SolicitarEstado> {
           contactoId: state.contactoId ?? _principal(contactos),
           carga: CargaSolicitud.lista,
           lotes: lotes,
-          productos: productos,
+          catalogoProductos: productos,
           cultivos: cultivos,
           fechas: ReglasSolicitud.fechasDisponibles(_reloj()),
-          // Sin lotes registrados, lo único posible es dibujar uno.
-          modoLote: lotes.isEmpty ? ModoLote.dibujo : state.modoLote,
+          fechasLimite: ReglasSolicitud.fechasLimiteDisponibles(_reloj()),
         ),
       );
     } on Object {
@@ -92,11 +99,6 @@ class SolicitarCubit extends Cubit<SolicitarEstado> {
 
   // ── Paso 1: lote ─────────────────────────────────────────────────────
 
-  void cambiarModoLote(ModoLote modo) {
-    if (modo == state.modoLote) return;
-    _emitirGeometria(state.copiarCon(modoLote: modo));
-  }
-
   void elegirLote(Lote lote) {
     _emitirGeometria(
       state.copiarCon(
@@ -107,30 +109,25 @@ class SolicitarCubit extends Cubit<SolicitarEstado> {
     );
   }
 
-  void agregarVertice(GeoPunto punto) =>
-      _emitirGeometria(state.copiarCon(vertices: [...state.vertices, punto]));
-
-  void moverVertice(int indice, GeoPunto punto) {
-    if (indice < 0 || indice >= state.vertices.length) return;
-    _emitirGeometria(
-      state.copiarCon(vertices: [...state.vertices]..[indice] = punto),
-    );
-  }
-
-  void deshacerVertice() {
-    if (state.vertices.isEmpty) return;
+  /// Usa la propiedad que el cliente acaba de agregar en su página: queda
+  /// elegida y trae sus hectáreas, su estado de terreno, su distancia y sus
+  /// accesos.
+  void usarPropiedadNueva(PropiedadNueva p) {
     _emitirGeometria(
       state.copiarCon(
-        vertices: state.vertices.sublist(0, state.vertices.length - 1),
+        modoLote: ModoLote.nueva,
+        loteNuevo: p.lote,
+        cultivo: p.lote.cultivo.isEmpty ? null : p.lote.cultivo,
+        tipoTerreno: p.tipoTerreno,
+        distanciaTexto: p.distanciaKm == null ? '' : '${p.distanciaKm}',
+        accesos: p.accesos ?? '',
       ),
     );
   }
 
-  void borrarContorno() => _emitirGeometria(state.copiarCon(vertices: []));
-
-  /// Cuando cambia el terreno, las hectáreas propuestas vuelven a salir de
-  /// la geometría: una edición manual solo vale para el terreno sobre el que
-  /// se hizo.
+  /// Cuando cambia el terreno, las hectáreas propuestas vuelven a salir del
+  /// terreno guardado: una edición manual solo vale para el terreno sobre el
+  /// que se hizo.
   void _emitirGeometria(SolicitarEstado nuevo) {
     final calculadas = nuevo.hectareasCalculadas;
     emit(
@@ -147,8 +144,43 @@ class SolicitarCubit extends Cubit<SolicitarEstado> {
 
   void elegirCultivo(String cultivo) => emit(state.copiarCon(cultivo: cultivo));
 
-  void elegirProducto(String producto) =>
-      emit(state.copiarCon(producto: producto));
+  /// Marca o desmarca un producto: se pueden aplicar varios.
+  void alternarProducto(String producto) {
+    final actuales = [...state.productosElegidos];
+    if (!actuales.remove(producto)) actuales.add(producto);
+    emit(state.copiarCon(productosElegidos: actuales));
+  }
+
+  /// Elige la presentación (líquido o sólido). Los productos marcados que
+  /// no existen en la nueva presentación se desmarcan; los que están en las
+  /// dos (fertilizante) se conservan.
+  void elegirTipoProducto(TipoProducto tipo) {
+    final validos = state.catalogoProductos[tipo] ?? const <String>[];
+    emit(
+      state.copiarCon(
+        tipoProducto: tipo,
+        productosElegidos: [
+          for (final p in state.productosElegidos)
+            if (validos.contains(p)) p,
+        ],
+      ),
+    );
+  }
+
+  void cambiarAplicaciones(int cantidad) => emit(
+    state.copiarCon(
+      aplicaciones: cantidad.clamp(
+        ReglasSolicitud.aplicacionesMinimas,
+        ReglasSolicitud.aplicacionesMaximas,
+      ),
+    ),
+  );
+
+  void elegirTipoTerreno(TipoTerreno tipo) =>
+      emit(state.copiarCon(tipoTerreno: tipo));
+
+  void cambiarDistancia(String texto) =>
+      emit(state.copiarCon(distanciaTexto: texto));
 
   // ── Paso 3: cuándo y accesos ─────────────────────────────────────────
 
@@ -158,16 +190,81 @@ class SolicitarCubit extends Cubit<SolicitarEstado> {
       emit(state.copiarCon(errorFecha: error));
       return;
     }
+    final dia = DateTime(fecha.year, fecha.month, fecha.day);
+    // Una fecha límite anterior a la nueva fecha deseada ya no sirve; una a
+    // medias se lleva al rango nuevo.
+    final limite = state.fechaLimite;
+    final limiteVencido = limite != null && limite.isBefore(dia);
+    final nuevo = limiteVencido
+        ? state.copiarCon(
+            fecha: dia,
+            errorFecha: null,
+            fechaLimite: null,
+            errorFechaLimite: null,
+          )
+        : state.copiarCon(fecha: dia, errorFecha: null);
+    final desde = nuevo.primerDiaLimite;
+    final hasta = nuevo.ultimoDiaLimite;
+    final cuadrosLimite = nuevo.cuadrosLimite;
+    emit(
+      cuadrosLimite.fecha == null &&
+              desde != null &&
+              hasta != null &&
+              !desde.isAfter(hasta)
+          ? nuevo.copiarCon(
+              cuadrosLimite: cuadrosLimite.ajustadaA(desde, hasta),
+            )
+          : nuevo,
+    );
+  }
+
+  /// Un cambio en los cuadros «Año | Mes | Día» de la fecha deseada: completa
+  /// se elige como cualquier fecha; a medias solo se guarda (el estado de lo
+  /// que se está armando vive aquí, no en el widget).
+  void cambiarCuadrosFecha(FechaEnCuadros cuadros) {
+    final fecha = cuadros.fecha;
+    if (fecha != null) return elegirFecha(fecha);
+    emit(state.copiarCon(cuadrosFecha: cuadros, errorFecha: null));
+  }
+
+  /// Mostrar «¿Es urgente?» bajo la fecha deseada. Solo sugiere: la urgencia
+  /// la declara el cliente con el interruptor (ADR 0023).
+  bool get sugerirUrgente =>
+      !state.urgente &&
+      state.fecha != null &&
+      ReglasSolicitud.sugerirUrgente(state.fecha!, _reloj());
+
+  /// El interruptor «Es urgente». Apagarlo conserva la fecha límite y el
+  /// motivo por si se vuelve a encender, pero no se envían.
+  void cambiarUrgente(bool urgente) => emit(state.copiarCon(urgente: urgente));
+
+  void elegirFechaLimite(DateTime limite) {
+    final dia = DateTime(limite.year, limite.month, limite.day);
     emit(
       state.copiarCon(
-        fecha: DateTime(fecha.year, fecha.month, fecha.day),
-        errorFecha: null,
+        fechaLimite: dia,
+        errorFechaLimite: ReglasSolicitud.errorDeFechaLimite(
+          dia,
+          _reloj(),
+          fechaDeseada: state.fecha,
+        ),
       ),
     );
   }
 
-  bool get fechaUrgente =>
-      state.fecha != null && ReglasSolicitud.esUrgente(state.fecha!, _reloj());
+  /// Un cambio en los cuadros de la fecha límite (completa o a medias).
+  void cambiarCuadrosLimite(FechaEnCuadros cuadros) {
+    final limite = cuadros.fecha;
+    if (limite != null) return elegirFechaLimite(limite);
+    emit(state.copiarCon(cuadrosLimite: cuadros, errorFechaLimite: null));
+  }
+
+  /// Elige el motivo de la urgencia; tocar el elegido lo quita (es opcional).
+  void elegirMotivoUrgencia(MotivoUrgencia motivo) => emit(
+    state.copiarCon(
+      motivoUrgencia: state.motivoUrgencia == motivo ? null : motivo,
+    ),
+  );
 
   void cambiarAccesos(String texto) => emit(state.copiarCon(accesos: texto));
 
@@ -222,6 +319,8 @@ class SolicitarCubit extends Cubit<SolicitarEstado> {
     // Un segundo toque mientras viaja el primero no hace nada; y si llegara
     // a salir, la clave de idempotencia lo deja en una sola solicitud.
     if (state.enviando || state.solicitud != null) return;
+    if (state.bloqueadaPorCuenta) return;
+    if (state.urgente && state.fechaLimite == null) return;
     if (lote == null ||
         hectareas == null ||
         precio == null ||
@@ -247,10 +346,17 @@ class SolicitarCubit extends Cubit<SolicitarEstado> {
           claveIdempotencia: state.claveIdempotencia,
           accesos: accesos.isEmpty ? null : accesos,
           observaciones: observaciones.isEmpty ? null : observaciones,
+          tipoTerreno: state.tipoTerreno,
+          distanciaKm: state.distanciaKm,
+          tipoProducto: state.tipoProducto,
+          aplicaciones: state.aplicaciones,
           contactoId: state.contactos.isEmpty ? null : state.contactoId,
           justificacionPrecio: JustificacionPrecio.normalizar(
             state.justificacion,
           ),
+          urgente: state.urgente,
+          fechaLimite: state.urgente ? state.fechaLimite : null,
+          motivoUrgencia: state.urgente ? state.motivoUrgencia : null,
         ),
       );
       if (isClosed) return;
@@ -259,6 +365,15 @@ class SolicitarCubit extends Cubit<SolicitarEstado> {
       if (isClosed) return;
       emit(
         state.copiarCon(enviando: false, falloEnvio: FalloEnvio.sinConexion),
+      );
+    } on SolicitudCuentaNoAprobada catch (e) {
+      if (isClosed) return;
+      emit(
+        state.copiarCon(
+          enviando: false,
+          falloEnvio: FalloEnvio.cuentaNoAprobada,
+          mensajeRechazo: e.mensaje,
+        ),
       );
     } on OperacionRechazada catch (e) {
       if (isClosed) return;

@@ -8,7 +8,6 @@ import '../../../nucleo/ui/componentes/componentes_campo.dart';
 import '../../../nucleo/ui/paleta_campo.dart';
 import '../../../nucleo/ui/tipografia_campo.dart';
 import '../../../nucleo/ui/tokens_campo.dart';
-import '../../comun/presentation/boton_principal.dart';
 import '../../solicitudes/domain/solicitud.dart';
 import '../domain/calificacion_repositorio.dart';
 import 'calificar_cubit.dart';
@@ -221,7 +220,8 @@ class CalificarPantalla extends StatelessWidget {
                         margen,
                         EspaciadoCampo.l,
                       ),
-                      child: BotonPrincipal(
+                      child: BotonPrimarioCampo(
+                        anchoCompleto: true,
                         key: const ValueKey('enviar-calificacion'),
                         texto: estado.fase == FaseCalificar.error
                             ? l10n.calificarReintentar

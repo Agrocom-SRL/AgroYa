@@ -2,12 +2,21 @@
 // ofertas, seguimiento, chat, calificación y reclamo) contra los
 // repositorios demo.
 
+import 'dart:async';
+
 import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:agrocom_field/cliente/cuenta/domain/cuenta_repositorio.dart';
 import 'package:agrocom_field/cliente/demo/almacen_demo_cliente.dart';
+import 'package:agrocom_field/cliente/di/dependencias_cliente.dart';
+import 'package:agrocom_field/cliente/ofertas/data/ofertas_demo.dart';
+import 'package:agrocom_field/cliente/ofertas/domain/comparador_ofertas.dart';
 import 'package:agrocom_field/cliente/ofertas/domain/oferta_recibida.dart';
+import 'package:agrocom_field/cliente/ofertas/domain/ofertas_repositorio.dart';
+import 'package:agrocom_field/cliente/ofertas/presentation/ofertas_cubit.dart';
 import 'package:agrocom_field/cliente/ofertas/presentation/ofertas_pantalla.dart';
 import 'package:agrocom_field/cliente/problema/presentation/reportar_problema_pantalla.dart';
 import 'package:agrocom_field/cliente/seguimiento/domain/seguimiento.dart';
@@ -17,9 +26,14 @@ import 'package:agrocom_field/cliente/seguimiento/presentation/seguimiento_panta
 import 'package:agrocom_field/cliente/solicitudes/domain/solicitud.dart';
 import 'package:agrocom_field/cliente/solicitudes/presentation/historial_pantalla.dart';
 import 'package:agrocom_field/cliente/solicitudes/presentation/solicitud_detalle_pantalla.dart';
+import 'package:agrocom_field/nucleo/marketplace/demo/datos_demo.dart';
 import 'package:agrocom_field/nucleo/marketplace/dominio/dominio.dart';
+import 'package:agrocom_field/nucleo/marketplace/ui/marketplace_ui.dart';
+import 'package:agrocom_field/nucleo/ui/componentes/imagen_red_campo.dart';
 import 'package:agrocom_field/nucleo/ui/paleta_campo.dart';
 import 'package:agrocom_field/nucleo/ui/tokens_campo.dart';
+
+import 'package:agrocom_field/nucleo/flavor.dart';
 
 import 'ayudas.dart';
 
@@ -42,6 +56,110 @@ class _ChatSinMensajes implements SeguimientoRepositorio {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
+/// El `onPressed` del botón con la clave [clave] (o del que envuelve).
+VoidCallback? alPresionar(WidgetTester tester, String clave) {
+  final boton = find.descendant(
+    of: find.byKey(ValueKey(clave)),
+    matching: find.byWidgetPredicate((w) => w is ButtonStyleButton),
+    matchRoot: true,
+  );
+  return tester.widget<ButtonStyleButton>(boton.first).onPressed;
+}
+
+/// Cuenta del cliente todavía sin aprobar.
+class _CuentaPendiente implements CuentaRepositorio {
+  _CuentaPendiente(this._almacen);
+
+  final AlmacenDemoCliente _almacen;
+
+  @override
+  Future<CuentaCliente> cuenta() async => CuentaCliente(
+    nombre: 'Cliente de prueba',
+    empresa: '',
+    telefono: '',
+    usuario: 'cliente',
+    serviciosTotales: _almacen.solicitudes.length,
+    estado: EstadoCuentaCliente.pendiente,
+  );
+}
+
+/// Ofertas de la demo como las manda el contrato: con nombre y foto del
+/// piloto (`proveedor.foto_url`), que la pantalla no debe mostrar antes de
+/// adjudicar.
+class _OfertasConFoto implements OfertasRepositorio {
+  _OfertasConFoto(this._base);
+
+  final OfertasRepositorio _base;
+
+  static OfertaRecibida _conFoto(OfertaRecibida o) {
+    final p = o.proveedor;
+    return OfertaRecibida(
+      id: o.id,
+      solicitudId: o.solicitudId,
+      numero: o.numero,
+      autor: o.autor,
+      precioHa: o.precioHa,
+      montoEstimado: o.montoEstimado,
+      estado: o.estado,
+      esDefinitiva: o.esDefinitiva,
+      aceptaPropuesta: o.aceptaPropuesta,
+      nota: o.nota,
+      justificacionPrecio: o.justificacionPrecio,
+      distanciaKm: o.distanciaKm,
+      venceEn: o.venceEn,
+      creadaEn: o.creadaEn,
+      ronda: o.ronda,
+      proveedor: ProveedorOfertante(
+        id: p.id,
+        nombre: p.nombre,
+        calificacion: p.calificacion,
+        calificaciones: p.calificaciones,
+        tasaCancelacion: p.tasaCancelacion,
+        marcaDron: p.marcaDron,
+        modeloDron: p.modeloDron,
+        anioDron: p.anioDron,
+        capacidadLitros: p.capacidadLitros,
+        fotosDron: p.fotosDron,
+        tipo: p.tipo,
+        fotoUrl: 'https://ejemplo.invalid/foto-${p.id}.jpg',
+      ),
+    );
+  }
+
+  @override
+  Future<List<OfertaRecibida>> deLaSolicitud(
+    String solicitudId, {
+    FiltrosOfertas filtros = const FiltrosOfertas(),
+  }) async => [
+    for (final o in await _base.deLaSolicitud(solicitudId, filtros: filtros))
+      _conFoto(o),
+  ];
+
+  @override
+  Future<void> aceptar(String ofertaId) => _base.aceptar(ofertaId);
+
+  @override
+  Future<void> contraofertar(
+    String ofertaId, {
+    required Decimal precioHa,
+    required String claveIdempotencia,
+    String? nota,
+    String? justificacionPrecio,
+  }) => _base.contraofertar(
+    ofertaId,
+    precioHa: precioHa,
+    claveIdempotencia: claveIdempotencia,
+    nota: nota,
+    justificacionPrecio: justificacionPrecio,
+  );
+
+  @override
+  Future<void> rechazar(String ofertaId) => _base.rechazar(ofertaId);
+}
+
+typedef DependenciasClienteFactory =
+    DependenciasCliente Function(AlmacenDemoCliente almacen);
+
 void main() {
   Widget historial() => Scaffold(
     body: SafeArea(child: HistorialPantalla(reloj: () => ahoraDePrueba)),
@@ -63,18 +181,13 @@ void main() {
     await asentar(tester, veces: 2);
   }
 
-  /// Abre los filtros del comparador y elige el orden (el predeterminado es
-  /// «Recomendado»: propios primero y luego por calificación).
-  Future<void> ordenarPor(WidgetTester tester, String codigo) async {
-    await tester.tap(find.byKey(const ValueKey('abrir-filtros')));
+  /// Abre el control de orden del comparador y elige [etiqueta] (el
+  /// predeterminado es «Recomendado»: propios primero y luego por
+  /// calificación).
+  Future<void> ordenarPor(WidgetTester tester, String etiqueta) async {
+    await tester.tap(find.byKey(const ValueKey('abrir-orden')));
     await asentar(tester);
-    final opcion = find.byKey(ValueKey('orden-$codigo'));
-    await tester.ensureVisible(opcion);
-    await tester.tap(opcion);
-    await asentar(tester);
-    final aplicar = find.byKey(const ValueKey('aplicar-filtros'));
-    await tester.ensureVisible(aplicar);
-    await tester.tap(aplicar);
+    await tester.tap(find.text(etiqueta).last);
     await asentar(tester, veces: 6);
   }
 
@@ -83,12 +196,13 @@ void main() {
       final almacen = almacenDePrueba();
       await montar(
         tester,
+        flavor: Flavor.cliente,
         pantalla: historial(),
         dependencias: dependenciasDePrueba(almacen),
       );
       await asentar(tester);
       expect(find.text('Mis solicitudes'), findsOneWidget);
-      expect(find.text('274 ha'), findsOneWidget);
+      expect(find.text('520 ha'), findsOneWidget);
       expect(find.byKey(const ValueKey('solicitud-4101')), findsOneWidget);
 
       await tester.tap(find.text('Terminadas'));
@@ -106,6 +220,7 @@ void main() {
       final almacen = almacenDePrueba()..sinRed = true;
       await montar(
         tester,
+        flavor: Flavor.cliente,
         pantalla: historial(),
         dependencias: dependenciasDePrueba(almacen),
       );
@@ -122,6 +237,7 @@ void main() {
       final almacen = almacenDePrueba();
       await montar(
         tester,
+        flavor: Flavor.cliente,
         pantalla: historial(),
         dependencias: dependenciasDePrueba(almacen),
       );
@@ -130,7 +246,7 @@ void main() {
       await asentar(tester, veces: 10);
       expect(find.byType(SolicitudDetallePantalla), findsOneWidget);
       expect(find.text('Soya Norte'), findsNothing);
-      expect(find.text('Maíz La Curva'), findsWidgets);
+      expect(find.text('La Curva'), findsWidgets);
     });
   });
 
@@ -139,6 +255,7 @@ void main() {
       final almacen = almacenDePrueba();
       await montar(
         tester,
+        flavor: Flavor.cliente,
         pantalla: SolicitudDetallePantalla(solicitudId: id),
         dependencias: dependenciasDePrueba(almacen),
       );
@@ -261,10 +378,31 @@ void main() {
       expect(find.byKey(const ValueKey('calificar')), findsNothing);
     });
 
+    testWidgets('el mapa del lote se abre a pantalla completa', (tester) async {
+      await abrir(tester, '4101');
+      expect(
+        find.byTooltip('Ver el mapa en pantalla completa'),
+        findsOneWidget,
+      );
+      await tester.tap(find.byKey(const ValueKey('detalle-mapa-completo')));
+      await asentar(tester);
+      expect(find.byTooltip('Cerrar el mapa'), findsOneWidget);
+      expect(find.byTooltip('Acercar el mapa'), findsOneWidget);
+      await tester.tap(find.byTooltip('Cerrar el mapa'));
+      await asentar(tester);
+      expect(find.byTooltip('Cerrar el mapa'), findsNothing);
+
+      // Tocar el mapa también lo abre.
+      await tester.tap(find.byKey(const ValueKey('detalle-mapa-tocar')));
+      await asentar(tester);
+      expect(find.byTooltip('Cerrar el mapa'), findsOneWidget);
+    });
+
     testWidgets('sin conexión al abrir ofrece reintentar', (tester) async {
       final almacen = almacenDePrueba()..sinRed = true;
       await montar(
         tester,
+        flavor: Flavor.cliente,
         pantalla: const SolicitudDetallePantalla(solicitudId: '4101'),
         dependencias: dependenciasDePrueba(almacen),
       );
@@ -293,74 +431,170 @@ void main() {
   });
 
   group('ofertas', () {
-    testWidgets('compara y marca la de menor precio', (tester) async {
-      final almacen = almacenDePrueba();
+    Future<AlmacenDemoCliente> abrirOfertas(
+      WidgetTester tester, {
+      AlmacenDemoCliente? almacen,
+      DependenciasClienteFactory? deps,
+    }) async {
+      final a = almacen ?? almacenDePrueba();
       await montar(
         tester,
+        flavor: Flavor.cliente,
         pantalla: ofertas('4101'),
-        dependencias: dependenciasDePrueba(almacen),
+        dependencias: (deps ?? dependenciasDePrueba)(a),
         variante: _alta,
       );
       await asentar(tester);
-      Finder precio(String oferta, String cifra) => find.descendant(
-        of: find.byKey(ValueKey('oferta-$oferta')),
-        matching: find.textContaining(cifra, findRichText: true),
-      );
-      expect(precio('of-4101-b', '104'), findsWidgets);
-      expect(precio('of-4101-a', '110'), findsWidgets);
-      expect(precio('of-4101-c', '121'), findsWidgets);
-      // Con el orden por precio, la de menor precio queda marcada y su
-      // detalle dice cuánto se aparta.
-      await ordenarPor(tester, 'precio');
-      expect(find.text('ELEGIDO'), findsOneWidget);
-      expect(find.textContaining('menos que tu precio'), findsOneWidget);
-      expect(find.textContaining('Aceptó tu precio'), findsOneWidget);
-      await tester.tap(find.byKey(const ValueKey('oferta-of-4101-c')));
-      await asentar(tester);
-      expect(find.textContaining('más que tu precio'), findsOneWidget);
-      // La de menor precio va primera.
-      final primera = tester.getTopLeft(
-        find.byKey(const ValueKey('oferta-of-4101-b')),
-      );
-      final segunda = tester.getTopLeft(
-        find.byKey(const ValueKey('oferta-of-4101-a')),
-      );
-      expect(primera.dy, lessThan(segunda.dy));
-    });
+      return a;
+    }
 
-    testWidgets('cambiar el orden reordena las ofertas', (tester) async {
-      final almacen = almacenDePrueba();
-      await montar(
-        tester,
-        pantalla: ofertas('4101'),
-        dependencias: dependenciasDePrueba(almacen),
-        variante: _alta,
-      );
-      await asentar(tester);
-      await ordenarPor(tester, 'calificacion');
-      final mejor = tester.getTopLeft(
-        find.byKey(const ValueKey('oferta-of-4101-c')),
-      );
-      final otra = tester.getTopLeft(
-        find.byKey(const ValueKey('oferta-of-4101-b')),
-      );
-      expect(mejor.dy, lessThan(otra.dy));
-    });
+    Finder enTarjeta(String id, Finder f) =>
+        find.descendant(of: find.byKey(ValueKey('oferta-$id')), matching: f);
 
-    testWidgets('elegir pide confirmación y adjudica la solicitud', (
+    testWidgets('cada piloto es una letra; la primera tarjeta va desplegada', (
       tester,
     ) async {
-      final almacen = almacenDePrueba();
-      await montar(
-        tester,
-        pantalla: ofertas('4101'),
-        dependencias: dependenciasDePrueba(almacen),
-        variante: _alta,
+      await abrirOfertas(tester);
+      expect(find.text('3 ofertas'), findsOneWidget);
+      // Orden recomendado: el propio de Agrocom primero y luego por
+      // calificación. La letra sigue ese orden de llegada.
+      expect(enTarjeta('of-4101-a', find.text('Piloto A')), findsOneWidget);
+      expect(enTarjeta('of-4101-c', find.text('Piloto B')), findsOneWidget);
+      expect(enTarjeta('of-4101-b', find.text('Piloto C')), findsOneWidget);
+      expect(
+        enTarjeta('of-4101-a', find.text('Propio de Agrocom')),
+        findsOneWidget,
       );
+      expect(
+        enTarjeta('of-4101-a', find.text('Aceptó tu precio')),
+        findsOneWidget,
+      );
+      expect(
+        enTarjeta('of-4101-c', find.text('Te contraofertó · ronda 1')),
+        findsOneWidget,
+      );
+      expect(
+        enTarjeta('of-4101-b', find.textContaining('Bs 104')),
+        findsOneWidget,
+      );
+      expect(
+        enTarjeta(
+          'of-4101-a',
+          find.textContaining('Bs 110', findRichText: true),
+        ),
+        findsWidgets,
+      );
+      expect(find.byKey(const ValueKey('aceptar-of-4101-a')), findsOneWidget);
+      expect(find.byKey(const ValueKey('aceptar-of-4101-c')), findsNothing);
+      expect(
+        find.byKey(const ValueKey('ver-oferta-of-4101-c')),
+        findsOneWidget,
+      );
+      // Tocar otra la despliega y pliega la anterior.
+      await tester.tap(find.byKey(const ValueKey('ver-oferta-of-4101-b')));
       await asentar(tester);
-      await ordenarPor(tester, 'precio');
-      await tester.tap(find.byKey(const ValueKey('aceptar-of-4101-b')));
+      expect(find.byKey(const ValueKey('aceptar-of-4101-b')), findsOneWidget);
+      expect(find.byKey(const ValueKey('aceptar-of-4101-a')), findsNothing);
+      expect(find.textContaining('menos que tu precio'), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey('ofertas-nota-privacidad')),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets(
+      'antes de adjudicar no muestra nombre, teléfono ni foto del piloto',
+      (tester) async {
+        // Aunque la oferta traiga nombre y foto (el contrato los manda), la
+        // pantalla no los muestra hasta adjudicar.
+        final almacen = almacenDePrueba();
+        await abrirOfertas(
+          tester,
+          almacen: almacen,
+          deps: (a) => dependenciasDePrueba(
+            a,
+            ofertas: _OfertasConFoto(OfertasDemo(a, latencia: Duration.zero)),
+          ),
+        );
+        Future<void> sinDatosDelPiloto() async {
+          for (final nombre in [
+            DatosDemo.pilotoNombre,
+            'Marcelo Roca Vaca',
+            'Daniela Egüez Rojas',
+          ]) {
+            final primero = nombre.split(' ').first;
+            expect(find.textContaining(primero), findsNothing, reason: nombre);
+            expect(
+              find.bySemanticsLabel(RegExp(primero)),
+              findsNothing,
+              reason: nombre,
+            );
+          }
+          expect(find.textContaining('+591'), findsNothing);
+          expect(find.byType(AvatarFoto), findsNothing);
+          expect(find.byType(ImagenRedCampo), findsNothing);
+          expect(find.byType(Image), findsNothing);
+        }
+
+        final semantica = tester.ensureSemantics();
+        await sinDatosDelPiloto();
+        for (final id in ['of-4101-c', 'of-4101-b']) {
+          await tester.tap(find.byKey(ValueKey('ver-oferta-$id')));
+          await asentar(tester);
+          await sinDatosDelPiloto();
+        }
+        await tester.tap(find.byKey(const ValueKey('contraofertar-of-4101-b')));
+        await asentar(tester);
+        expect(find.text('Contraofertar a Piloto C'), findsOneWidget);
+        await sinDatosDelPiloto();
+        await tester.tapAt(const Offset(10, 10));
+        await asentar(tester);
+        await tester.tap(find.byKey(const ValueKey('aceptar-of-4101-b')));
+        await asentar(tester);
+        expect(find.text('¿Adjudicar a Piloto C?'), findsOneWidget);
+        await sinDatosDelPiloto();
+        semantica.dispose();
+      },
+    );
+
+    testWidgets('el control de orden reordena sin cambiar las letras', (
+      tester,
+    ) async {
+      await abrirOfertas(tester);
+      double alto(String id) =>
+          tester.getTopLeft(find.byKey(ValueKey('oferta-$id'))).dy;
+
+      await ordenarPor(tester, 'Mejor calificación');
+      expect(alto('of-4101-c'), lessThan(alto('of-4101-a')));
+      expect(alto('of-4101-a'), lessThan(alto('of-4101-b')));
+
+      await ordenarPor(tester, 'Menor precio');
+      expect(alto('of-4101-b'), lessThan(alto('of-4101-a')));
+      expect(alto('of-4101-a'), lessThan(alto('of-4101-c')));
+      // La letra es del piloto, no de la posición.
+      expect(enTarjeta('of-4101-b', find.text('Piloto C')), findsOneWidget);
+      expect(find.text('Menor precio'), findsOneWidget);
+    });
+
+    testWidgets(
+      'el orden vive en un solo sitio: la hoja de filtros no lo repite',
+      (tester) async {
+        await abrirOfertas(tester);
+        await tester.tap(find.byKey(const ValueKey('abrir-filtros')));
+        await asentar(tester);
+        expect(find.text('Filtrar ofertas'), findsOneWidget);
+        expect(find.text('Ordenar por'), findsNothing);
+        expect(find.byKey(const ValueKey('orden-precio')), findsNothing);
+      },
+    );
+
+    testWidgets('aceptar pide confirmación y adjudica la solicitud', (
+      tester,
+    ) async {
+      final almacen = await abrirOfertas(tester);
+      await tester.tap(find.byKey(const ValueKey('aceptar-of-4101-a')));
       await asentar(tester);
+      expect(find.text('¿Adjudicar a Piloto A?'), findsOneWidget);
       expect(
         find.textContaining('Las demás ofertas se cierran'),
         findsOneWidget,
@@ -370,76 +604,81 @@ void main() {
       await asentar(tester);
       expect(almacen.porId('4101')!.estado, EstadoSolicitud.conOfertas);
 
-      await tester.tap(find.byKey(const ValueKey('aceptar-of-4101-b')));
+      await tester.tap(find.byKey(const ValueKey('aceptar-of-4101-a')));
       await asentar(tester);
       await tester.tap(find.byKey(const ValueKey('confirmar-aceptar')));
       await asentar(tester, veces: 10);
       final s = almacen.porId('4101')!;
       expect(s.estado, EstadoSolicitud.adjudicada);
-      expect(s.precioHaAcordado, Decimal.fromInt(104));
+      expect(s.precioHaAcordado, Decimal.fromInt(110));
       expect(find.byType(SeguimientoPantalla), findsOneWidget);
     });
 
     testWidgets(
-      'contraofertar: valida el precio y deja a la oferta esperando',
+      'contraofertar: ronda, referencias, total en vivo y la oferta espera',
       (tester) async {
-        final almacen = almacenDePrueba();
-        await montar(
-          tester,
-          pantalla: ofertas('4101'),
-          dependencias: dependenciasDePrueba(almacen),
-          variante: _alta,
-        );
-        await asentar(tester);
-        await tester.tap(find.byKey(const ValueKey('oferta-of-4101-c')));
+        final almacen = await abrirOfertas(tester);
+        final hectareas = almacen.porId('4101')!.hectareas;
+        await tester.tap(find.byKey(const ValueKey('ver-oferta-of-4101-c')));
         await asentar(tester);
         await tester.tap(find.byKey(const ValueKey('contraofertar-of-4101-c')));
         await asentar(tester);
-        await tester.enterText(find.byKey(const ValueKey('hoja-precio')), '0');
-        await asentar(tester);
-        expect(find.text('El precio tiene que ser mayor a 0.'), findsOneWidget);
-        await tester.enterText(
-          find.byKey(const ValueKey('hoja-precio')),
-          '112,5',
+        expect(find.text('Contraofertar a Piloto B'), findsOneWidget);
+        expect(
+          find.text('Ronda 2 · tu respuesta reemplaza la oferta vigente'),
+          findsOneWidget,
         );
-        await asentar(tester);
+        expect(find.text('Bs 121/ha'), findsOneWidget);
+        expect(find.text('Bs 110/ha'), findsWidgets);
+        // Parte del punto medio entre su oferta y tu precio.
+        expect(find.text('Bs 115'), findsOneWidget);
+        await tester.tap(find.byKey(const ValueKey('selector-mas')));
+        await asentar(tester, veces: 2);
+        expect(find.text('Bs 116'), findsOneWidget);
+        expect(
+          find.descendant(
+            of: find.byKey(const ValueKey('contraoferta-total')),
+            matching: find.text(
+              FormatoMarketplace.bs(hectareas * Decimal.fromInt(116)),
+            ),
+          ),
+          findsOneWidget,
+        );
         await tester.enterText(
-          find.byKey(const ValueKey('campo-justificacion-precio')),
+          find.descendant(
+            of: find.byKey(const ValueKey('contraoferta-mensaje')),
+            matching: find.byType(TextField),
+          ),
           'Es mi tope',
         );
-        await tester.tap(find.byKey(const ValueKey('hoja-precio-enviar')));
+        await tester.tap(find.byKey(const ValueKey('contraoferta-enviar')));
         await asentar(tester, veces: 10);
 
         final nueva = almacen
             .ofertasDe('4101')
             .firstWhere((o) => o.autor == AutorOferta.cliente);
-        expect(nueva.precioHa, Decimal.parse('112.5'));
+        expect(nueva.precioHa, Decimal.fromInt(116));
         expect(nueva.justificacionPrecio, 'Es mi tope');
         expect(find.byKey(const ValueKey('aviso-respuesta')), findsOneWidget);
-        expect(find.textContaining('Esperando la respuesta'), findsOneWidget);
-        expect(
-          find.byKey(const ValueKey('aceptar-${'of-4101-c'}')),
-          findsNothing,
-        );
+        expect(find.text('Esperando la respuesta de Piloto B'), findsOneWidget);
+        expect(enTarjeta(nueva.id, find.text('Piloto B')), findsOneWidget);
+        expect(find.byKey(ValueKey('aceptar-${nueva.id}')), findsNothing);
       },
     );
 
-    testWidgets('rechazar quita la oferta de las vigentes', (tester) async {
-      final almacen = almacenDePrueba();
-      await montar(
-        tester,
-        pantalla: ofertas('4101'),
-        dependencias: dependenciasDePrueba(almacen),
-        variante: _alta,
-      );
-      await asentar(tester);
-      await tester.tap(find.byKey(const ValueKey('oferta-of-4101-c')));
+    testWidgets('rechazar pasa la oferta a las cerradas con su letra', (
+      tester,
+    ) async {
+      await abrirOfertas(tester);
+      await tester.tap(find.byKey(const ValueKey('ver-oferta-of-4101-c')));
       await asentar(tester);
       await tester.tap(find.byKey(const ValueKey('rechazar-of-4101-c')));
       await asentar(tester, veces: 8);
       expect(find.byKey(const ValueKey('oferta-of-4101-c')), findsNothing);
       expect(find.text('Ofertas cerradas'), findsOneWidget);
       expect(find.text('Rechazada'), findsOneWidget);
+      expect(find.text('Piloto B'), findsOneWidget);
+      expect(find.text('2 ofertas'), findsOneWidget);
     });
 
     testWidgets('la última ronda no permite contraofertar', (tester) async {
@@ -453,80 +692,135 @@ void main() {
         AutorOferta.proveedor,
         Decimal.parse('102'),
       );
-      await montar(
-        tester,
-        pantalla: ofertas('4101'),
-        dependencias: dependenciasDePrueba(almacen),
-        variante: _alta,
-      );
+      await abrirOfertas(tester, almacen: almacen);
+      await tester.tap(find.byKey(ValueKey('ver-oferta-${ultima.id}')));
       await asentar(tester);
-      await ordenarPor(tester, 'precio');
       expect(ultima.esDefinitiva, isTrue);
       expect(find.byKey(ValueKey('contraofertar-${ultima.id}')), findsNothing);
       expect(find.byKey(ValueKey('aceptar-${ultima.id}')), findsOneWidget);
       expect(find.byKey(ValueKey('rechazar-${ultima.id}')), findsOneWidget);
-      expect(find.textContaining('Última ronda'), findsOneWidget);
+      expect(find.textContaining('Última ronda'), findsWidgets);
+      // El historial de rondas usa la letra, no el nombre.
+      expect(find.text('Ronda 5 · Piloto C: Bs 102/ha'), findsOneWidget);
+      expect(find.text('Ronda 4 · Tú: Bs 101/ha'), findsOneWidget);
     });
 
     testWidgets('una oferta retirada mientras decidía se explica', (
       tester,
     ) async {
-      final almacen = almacenDePrueba();
-      await montar(
-        tester,
-        pantalla: ofertas('4101'),
-        dependencias: dependenciasDePrueba(almacen),
-        variante: _alta,
-      );
-      await asentar(tester);
-      await ordenarPor(tester, 'precio');
-      almacen.rechazarOferta(almacen.ofertaPorId('of-4101-b')!);
-      await tester.tap(find.byKey(const ValueKey('aceptar-of-4101-b')));
+      final almacen = await abrirOfertas(tester);
+      almacen.rechazarOferta(almacen.ofertaPorId('of-4101-a')!);
+      await tester.tap(find.byKey(const ValueKey('aceptar-of-4101-a')));
       await asentar(tester);
       await tester.tap(find.byKey(const ValueKey('confirmar-aceptar')));
       await asentar(tester, veces: 8);
+      expect(
+        find.textContaining('La oferta cambió mientras decidías'),
+        findsOneWidget,
+      );
       expect(find.textContaining('ya no está vigente'), findsOneWidget);
-      expect(find.byKey(const ValueKey('oferta-of-4101-b')), findsNothing);
+      expect(find.byKey(const ValueKey('oferta-of-4101-a')), findsNothing);
       expect(almacen.porId('4101')!.estado, EstadoSolicitud.conOfertas);
     });
 
     testWidgets('sin conexión al responder avisa y conserva las ofertas', (
       tester,
     ) async {
-      final almacen = almacenDePrueba();
-      await montar(
-        tester,
-        pantalla: ofertas('4101'),
-        dependencias: dependenciasDePrueba(almacen),
-        variante: _alta,
-      );
-      await asentar(tester);
+      final almacen = await abrirOfertas(tester);
       almacen.sinRed = true;
-      await tester.tap(find.byKey(const ValueKey('oferta-of-4101-c')));
-      await asentar(tester);
-      await tester.tap(find.byKey(const ValueKey('rechazar-of-4101-c')));
+      await tester.tap(find.byKey(const ValueKey('rechazar-of-4101-a')));
       await asentar(tester, veces: 8);
       expect(find.textContaining('Sin conexión'), findsWidgets);
-      expect(find.byKey(const ValueKey('oferta-of-4101-c')), findsOneWidget);
+      expect(find.byKey(const ValueKey('oferta-of-4101-a')), findsOneWidget);
     });
+
+    testWidgets(
+      'sin red con las ofertas a la vista, las acciones se bloquean',
+      (tester) async {
+        final almacen = await abrirOfertas(tester);
+        almacen.sinRed = true;
+        unawaited(
+          tester
+              .element(find.byType(ListView).first)
+              .read<OfertasCubit>()
+              .actualizar(),
+        );
+        await asentar(tester);
+        expect(find.byKey(const ValueKey('ofertas-sin-red')), findsOneWidget);
+        expect(alPresionar(tester, 'aceptar-of-4101-a'), isNull);
+        expect(alPresionar(tester, 'rechazar-of-4101-a'), isNull);
+        // Al volver la señal, se desbloquean.
+        almacen.sinRed = false;
+        unawaited(
+          tester
+              .element(find.byType(ListView).first)
+              .read<OfertasCubit>()
+              .actualizar(),
+        );
+        await asentar(tester);
+        expect(find.byKey(const ValueKey('ofertas-sin-red')), findsNothing);
+        expect(alPresionar(tester, 'aceptar-of-4101-a'), isNotNull);
+      },
+    );
+
+    testWidgets('con la cuenta sin aprobar no se acepta ni se contraoferta', (
+      tester,
+    ) async {
+      await abrirOfertas(
+        tester,
+        deps: (a) => dependenciasDePrueba(a, cuenta: _CuentaPendiente(a)),
+      );
+      expect(
+        find.byKey(const ValueKey('ofertas-aviso-cuenta')),
+        findsOneWidget,
+      );
+      expect(alPresionar(tester, 'aceptar-of-4101-a'), isNull);
+      expect(alPresionar(tester, 'contraofertar-of-4101-a'), isNull);
+      expect(alPresionar(tester, 'rechazar-of-4101-a'), isNotNull);
+    });
+
+    testWidgets(
+      'mientras viaja la respuesta se ve y no se responde dos veces',
+      (tester) async {
+        const espera = Duration(milliseconds: 600);
+        final almacen = await abrirOfertas(
+          tester,
+          deps: (a) => dependenciasDePrueba(
+            a,
+            ofertas: OfertasDemo(a, latencia: espera),
+          ),
+        );
+        await tester.pump(espera);
+        await asentar(tester);
+        await tester.tap(find.byKey(const ValueKey('rechazar-of-4101-a')));
+        await tester.pump(const Duration(milliseconds: 100));
+        expect(
+          find.byKey(const ValueKey('respondiendo-oferta')),
+          findsOneWidget,
+        );
+        expect(alPresionar(tester, 'aceptar-of-4101-a'), isNull);
+        await tester.pump(espera);
+        await tester.pump(espera);
+        await asentar(tester);
+        expect(
+          almacen.ofertaPorId('of-4101-a')!.estado,
+          EstadoOferta.rechazada,
+        );
+      },
+    );
 
     testWidgets('los botones miden al menos 48 dp y tienen etiqueta', (
       tester,
     ) async {
       final semantica = tester.ensureSemantics();
-      final almacen = almacenDePrueba();
-      await montar(
-        tester,
-        pantalla: ofertas('4101'),
-        dependencias: dependenciasDePrueba(almacen),
-        variante: _alta,
-      );
-      await asentar(tester);
-      await ordenarPor(tester, 'precio');
+      await abrirOfertas(tester);
       for (final k in [
-        'aceptar-of-4101-b',
-        'contraofertar-of-4101-b',
-        'rechazar-of-4101-b',
+        'aceptar-of-4101-a',
+        'contraofertar-of-4101-a',
+        'rechazar-of-4101-a',
+        'ver-oferta-of-4101-c',
+        'abrir-orden',
+        'abrir-filtros',
       ]) {
         final alto = tester.getSize(find.byKey(ValueKey(k))).height;
         expect(
@@ -549,6 +843,7 @@ void main() {
     ) async {
       await montar(
         tester,
+        flavor: Flavor.cliente,
         pantalla: SeguimientoPantalla(
           solicitudId: id,
           reloj: () => ahoraDePrueba,
@@ -651,6 +946,7 @@ void main() {
       final almacen = almacenDePrueba();
       await montar(
         tester,
+        flavor: Flavor.cliente,
         pantalla: ChatPantalla(solicitudId: id, intervalo: null),
         dependencias: dependenciasDePrueba(almacen),
       );
@@ -720,6 +1016,7 @@ void main() {
       almacen.adjudicar(almacen.ofertaPorId('of-4101-a')!);
       await montar(
         tester,
+        flavor: Flavor.cliente,
         pantalla: ChatPantalla(solicitudId: '4101', intervalo: null),
         dependencias: dependenciasDePrueba(almacen),
       );
@@ -736,6 +1033,7 @@ void main() {
       final almacen = almacenDePrueba();
       await montar(
         tester,
+        flavor: Flavor.cliente,
         pantalla: ChatPantalla(solicitudId: '4101', intervalo: null),
         dependencias: dependenciasDePrueba(
           almacen,
@@ -752,6 +1050,7 @@ void main() {
       final almacen = almacenDePrueba();
       await montar(
         tester,
+        flavor: Flavor.cliente,
         pantalla: AbreHojaCalificar(almacen.porId('4103')!),
         dependencias: dependenciasDePrueba(almacen),
       );
@@ -832,6 +1131,7 @@ void main() {
         final almacen = almacenDePrueba();
         await montar(
           tester,
+          flavor: Flavor.cliente,
           pantalla: const SolicitudDetallePantalla(solicitudId: '4103'),
           dependencias: dependenciasDePrueba(almacen),
         );
@@ -889,6 +1189,7 @@ void main() {
       final almacen = almacenDePrueba();
       await montar(
         tester,
+        flavor: Flavor.cliente,
         pantalla: ReportarProblemaPantalla(servicio: almacen.porId('4103')!),
         dependencias: dependenciasDePrueba(almacen),
       );

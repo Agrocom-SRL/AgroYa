@@ -1,18 +1,21 @@
 import 'package:flutter/material.dart';
 
-import '../colores_campo.dart';
+import '../paleta_campo.dart';
 import '../tema_campo.dart';
 
-/// Pill con borde, transparente — acción secundaria junto a
-/// `BotonPrimarioCampo` (p. ej. "Volver a medir" junto a "Guardar clima").
+/// Átomo «botón secundario»: contorno sin relleno, junto a un
+/// `BotonPrimarioCampo` o dentro de una tarjeta («Comparar ofertas →»).
 ///
-/// El alto es un mínimo, no un valor fijo: con el texto escalado al 200 %
-/// el botón crece en vez de cortar la etiqueta.
+/// Medidas y tono salen del [TemaCampo]: en el `piloto`, píldora de 56 con el
+/// texto principal y un borde tenue; en el `cliente`, alto 48, radio 16,
+/// borde de 1,5 y texto 15/700 en el acento (handoff «DronAgro Cliente»).
+/// El alto es un mínimo: con el texto escalado al 200 % el botón crece.
 class BotonSecundarioCampo extends StatelessWidget {
   const BotonSecundarioCampo({
     required this.texto,
     required this.onPressed,
     this.icono,
+    this.anchoCompleto = false,
     super.key,
   });
 
@@ -22,22 +25,29 @@ class BotonSecundarioCampo extends StatelessWidget {
   /// Ícono opcional a la izquierda de la etiqueta; nunca reemplaza al texto.
   final IconData? icono;
 
+  /// Ocupa todo el ancho disponible.
+  final bool anchoCompleto;
+
   @override
   Widget build(BuildContext context) {
-    final radio = Theme.of(context).extension<TemaCampo>()?.radioPill ?? 999;
+    final paleta = context.paleta;
+    final tema = context.temaCampo;
     const etiqueta = TextStyle(fontWeight: FontWeight.w700, fontSize: 15);
-    return ConstrainedBox(
-      constraints: const BoxConstraints(minHeight: 56),
+    final color = tema.secundarioEnAcento ? paleta.acentoTexto : paleta.texto;
+    final borde = tema.secundarioEnAcento
+        ? paleta.acento
+        : paleta.texto.withValues(alpha: 0.2);
+    final boton = ConstrainedBox(
+      constraints: BoxConstraints(minHeight: tema.altoBotonSecundario),
       child: OutlinedButton(
         onPressed: onPressed,
         style: OutlinedButton.styleFrom(
-          foregroundColor: ColoresCampo.textoPrincipal,
+          foregroundColor: color,
+          minimumSize: Size(64, tema.altoBotonSecundario),
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-          side: BorderSide(
-            color: ColoresCampo.textoPrincipal.withValues(alpha: 0.2),
-          ),
+          side: BorderSide(color: borde, width: tema.bordeBotonSecundario),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(radio),
+            borderRadius: BorderRadius.circular(tema.radioBotonSecundario),
           ),
         ),
         child: icono == null
@@ -47,7 +57,7 @@ class BotonSecundarioCampo extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Icon(icono, size: 20),
-                  const SizedBox(width: 10),
+                  SizedBox(width: tema.separacionIconoBoton),
                   Flexible(
                     child: Text(
                       texto,
@@ -59,5 +69,8 @@ class BotonSecundarioCampo extends StatelessWidget {
               ),
       ),
     );
+    return anchoCompleto
+        ? SizedBox(width: double.infinity, child: boton)
+        : boton;
   }
 }

@@ -34,6 +34,7 @@ import '../../nucleo/cuenta/datos/data/datos_personales_demo.dart';
 import '../../nucleo/cuenta/datos/data/datos_personales_red.dart';
 import '../../nucleo/cuenta/datos/domain/datos_personales.dart';
 import '../../nucleo/cuenta/datos/domain/datos_personales_repositorio.dart';
+import '../../nucleo/marketplace/demo/avatar_demo.dart';
 import '../../nucleo/marketplace/demo/datos_demo.dart';
 import '../calificar/data/calificacion_demo.dart';
 import '../calificar/data/calificacion_red.dart';
@@ -61,6 +62,9 @@ import '../inicio/domain/inicio_cliente_repositorio.dart';
 import '../ofertas/data/ofertas_demo.dart';
 import '../ofertas/data/ofertas_red.dart';
 import '../ofertas/domain/ofertas_repositorio.dart';
+import '../propiedades/data/propiedades_demo.dart';
+import '../propiedades/data/propiedades_red.dart';
+import '../propiedades/domain/propiedad.dart';
 import '../problema/data/problema_demo.dart';
 import '../problema/data/problema_red.dart';
 import '../problema/domain/problema_repositorio.dart';
@@ -113,10 +117,13 @@ class DependenciasCliente {
     this.notaAcceso,
     this.sesionExpirada,
     this.bloqueo,
+    PropiedadesRepositorio? propiedades,
     ConectividadServicio? conectividad,
     CuentaSeguridadRepositorio? seguridad,
     GestorPermisos? permisos,
-  }) : conectividad = conectividad ?? ConectividadFalsa(),
+  }) : propiedades =
+           propiedades ?? PropiedadesDemo(solicitud, latencia: Duration.zero),
+       conectividad = conectividad ?? ConectividadFalsa(),
        seguridad = seguridad ?? CuentaSeguridadDemo(),
        permisos = permisos ?? GestorPermisosEnMemoria();
 
@@ -139,13 +146,19 @@ class DependenciasCliente {
     PagosRepositorio? pagos,
   }) {
     almacen ??= AlmacenDemoCliente(respuestasAutomaticas: primerUso);
+    final solicitud = latencia == null
+        ? SolicitudDemo(almacen)
+        : SolicitudDemo(almacen, latencia: latencia);
     return DependenciasCliente(
+      // Sin latencia (la app demo) el piloto adjudicado lleva un avatar de
+      // relleno en el seguimiento y el chat; nunca antes de adjudicar.
       solicitudes: latencia == null
-          ? SolicitudesDemo(almacen)
+          ? SolicitudesDemo(almacen, fotoPiloto: avatarDemo)
           : SolicitudesDemo(almacen, latencia: latencia),
-      solicitud: latencia == null
-          ? SolicitudDemo(almacen)
-          : SolicitudDemo(almacen, latencia: latencia),
+      solicitud: solicitud,
+      propiedades: latencia == null
+          ? PropiedadesDemo(solicitud, almacen: almacen)
+          : PropiedadesDemo(solicitud, almacen: almacen, latencia: latencia),
       ofertas: latencia == null
           ? OfertasDemo(almacen)
           : OfertasDemo(almacen, latencia: latencia),
@@ -164,7 +177,13 @@ class DependenciasCliente {
         onboardingVisto: !primerUso || conSesion,
         sesionIniciada: !primerUso || conSesion,
       ),
-      inicio: InicioClienteDemo(almacen),
+      // Sin latencia (pruebas) no hay avatar de red: quedan las iniciales.
+      inicio: latencia == null
+          ? InicioClienteDemo(
+              almacen,
+              fotoUrl: avatarDemo(DatosDemo.clienteNombre),
+            )
+          : InicioClienteDemo(almacen, latencia: latencia),
       fotoPerfil: FotoPerfilDemo(),
       fotosTerreno: FotosTerrenoDemo(),
       pagos: pagos ?? _pagosDemo(almacen),
@@ -226,6 +245,7 @@ class DependenciasCliente {
     final http = ClienteHttp(api);
     final fuente = FuenteSolicitudes(http, ZonasRed(http));
     final cuenta = CuentaRed(http);
+    final solicitud = SolicitudRed(http, fuente);
     final marketplace = MarketplaceHttp(api);
     final push = DispositivosPushRed(marketplace, TokenPushStoreSeguro());
     final expiracion = StreamController<void>.broadcast();
@@ -241,7 +261,8 @@ class DependenciasCliente {
     };
     return DependenciasCliente(
       solicitudes: SolicitudesRed(http, fuente),
-      solicitud: SolicitudRed(http, fuente),
+      solicitud: solicitud,
+      propiedades: PropiedadesRed(api, http, fuente),
       ofertas: OfertasRed(http, fuente),
       seguimiento: SeguimientoRed(http),
       calificacion: CalificacionRed(http, fuente),
@@ -255,7 +276,7 @@ class DependenciasCliente {
         alCerrarSesion: olvidar,
         retirarPush: push.retirar,
       ),
-      inicio: InicioClienteRed(fuente, http, cuenta),
+      inicio: InicioClienteRed(fuente, http, cuenta, solicitud: solicitud),
       fotoPerfil: FotoPerfilRed(marketplace),
       fotosTerreno: FotosTerrenoRed(marketplace),
       pagos: PagosRed(marketplace),
@@ -294,6 +315,10 @@ class DependenciasCliente {
 
   final SolicitudesRepositorio solicitudes;
   final SolicitudRepositorio solicitud;
+
+  /// Propiedades del cliente (pestaña Propiedades). Sin él, las de
+  /// [solicitud] con lo nuevo en memoria (pruebas que no lo necesitan).
+  final PropiedadesRepositorio propiedades;
   final OfertasRepositorio ofertas;
   final SeguimientoRepositorio seguimiento;
   final CalificacionRepositorio calificacion;
@@ -368,6 +393,7 @@ class DependenciasCliente {
     providers: [
       RepositoryProvider<SolicitudesRepositorio>.value(value: solicitudes),
       RepositoryProvider<SolicitudRepositorio>.value(value: solicitud),
+      RepositoryProvider<PropiedadesRepositorio>.value(value: propiedades),
       RepositoryProvider<OfertasRepositorio>.value(value: ofertas),
       RepositoryProvider<SeguimientoRepositorio>.value(value: seguimiento),
       RepositoryProvider<CalificacionRepositorio>.value(value: calificacion),

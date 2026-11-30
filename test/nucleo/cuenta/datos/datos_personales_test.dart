@@ -6,7 +6,7 @@ import 'package:agrocom_field/nucleo/cuenta/datos/domain/datos_personales_reposi
 import 'package:agrocom_field/nucleo/cuenta/datos/presentation/datos_personales_cubit.dart';
 import 'package:agrocom_field/nucleo/cuenta/datos/presentation/datos_personales_pantalla.dart';
 import 'package:agrocom_field/nucleo/marketplace/dominio/falla.dart';
-import 'package:agrocom_field/nucleo/ui/ajustes/ajustes_pantalla.dart';
+import 'package:agrocom_field/nucleo/cuenta/presentation/secciones_cuenta_perfil.dart';
 import 'package:agrocom_field/nucleo/ui/paleta_campo.dart';
 import 'package:agrocom_field/nucleo/ui/tema_campo.dart';
 import 'package:flutter/material.dart';
@@ -212,7 +212,7 @@ void main() {
     });
   });
 
-  group('Ajustes', () {
+  group('Mi cuenta del perfil', () {
     Future<void> abrirAjustes(
       WidgetTester tester,
       DatosPersonalesRepositorio? repo,
@@ -225,7 +225,13 @@ void main() {
         supportedLocales: AppLocalizations.supportedLocales,
         locale: const Locale('es'),
         theme: AgrocomThemeCampo.construir(modo: ModoVisualCampo.claro),
-        home: const AjustesPantalla(),
+        home: Scaffold(
+          body: Builder(
+            builder: (context) => ListView(
+              children: SeccionesCuentaPerfil.filasMiCuenta(context),
+            ),
+          ),
+        ),
       );
       if (repo != null) {
         app = RepositoryProvider<DatosPersonalesRepositorio>.value(
@@ -242,13 +248,13 @@ void main() {
       (tester) async {
         await abrirAjustes(tester, _demo());
         expect(
-          find.byKey(const Key('ajustes-datos-personales')),
+          find.byKey(const Key('perfil-datos-personales')),
           findsOneWidget,
         );
         await abrirAjustes(tester, const DatosPersonalesRed());
-        expect(find.byKey(const Key('ajustes-datos-personales')), findsNothing);
+        expect(find.byKey(const Key('perfil-datos-personales')), findsNothing);
         await abrirAjustes(tester, null);
-        expect(find.byKey(const Key('ajustes-datos-personales')), findsNothing);
+        expect(find.byKey(const Key('perfil-datos-personales')), findsNothing);
       },
     );
   });

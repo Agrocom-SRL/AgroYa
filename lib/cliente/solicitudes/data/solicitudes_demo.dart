@@ -10,21 +10,36 @@ class SolicitudesDemo implements SolicitudesRepositorio {
   SolicitudesDemo(
     this._almacen, {
     this.latencia = const Duration(milliseconds: 300),
+    this.fotoPiloto,
   });
 
   final AlmacenDemoCliente _almacen;
   final Duration latencia;
 
+  /// Foto de relleno del piloto adjudicado (`avatarDemo`), solo para las
+  /// pantallas posteriores a adjudicar. Las pruebas la dejan nula: quedan
+  /// las iniciales, sin red.
+  final String Function(String nombre)? fotoPiloto;
+
+  /// Antes de adjudicar no hay foto del piloto: solo se agrega a una
+  /// solicitud que ya tiene piloto.
+  Solicitud _conFoto(Solicitud s) {
+    final nombre = s.nombreProveedor;
+    if (fotoPiloto == null || nombre == null || !s.estado.conPiloto) return s;
+    return s.copiarCon(fotoProveedorUrl: fotoPiloto!(nombre));
+  }
+
   @override
   Stream<List<Solicitud>> observar() async* {
     _almacen.exigirRed();
-    yield* _almacen.observar();
+    yield* _almacen.observar().map((l) => [for (final s in l) _conFoto(s)]);
   }
 
   @override
   Future<Solicitud?> porId(String id) async {
     _almacen.exigirRed();
-    return _almacen.porId(id);
+    final s = _almacen.porId(id);
+    return s == null ? null : _conFoto(s);
   }
 
   @override

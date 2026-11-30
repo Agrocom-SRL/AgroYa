@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../../nucleo/marketplace/dominio/dominio.dart';
+import '../../../nucleo/marketplace/ui/mapa_expandible_campo.dart';
 import '../../../nucleo/marketplace/ui/marketplace_ui.dart';
 import '../../../nucleo/ui/componentes/componentes_campo.dart';
 import '../../../nucleo/ui/paleta_campo.dart';
@@ -10,8 +11,6 @@ import '../../../nucleo/ui/tipografia_campo.dart';
 import '../../../nucleo/ui/tokens_campo.dart';
 import '../../calificar/domain/calificacion_repositorio.dart';
 import '../../calificar/presentation/calificar_pantalla.dart';
-import '../../comun/presentation/boton_principal.dart';
-import '../../comun/presentation/boton_secundario.dart';
 import '../../comun/presentation/estado_falla.dart';
 import '../../comun/presentation/fila_dato.dart';
 import '../../comun/presentation/hoja_precio.dart';
@@ -138,6 +137,10 @@ class _Contenido extends StatelessWidget {
     if (motivo != null) await cubit.cancelar(motivo);
   }
 
+  /// El mapa del lote a pantalla completa, con zoom y recentrado.
+  void _verMapa(BuildContext context, Solicitud s) =>
+      MapaExpandibleCampo.abrir(context, lotes: [s.lote], seleccionado: s.lote);
+
   /// La acción principal que corresponde al estado, o nada.
   Widget? _accion(BuildContext context, Solicitud s) {
     final l10n = AppLocalizations.of(context);
@@ -145,7 +148,8 @@ class _Contenido extends StatelessWidget {
     switch (s.estado) {
       case EstadoSolicitud.conOfertas:
         final n = s.ofertasVigentes ?? 0;
-        return BotonPrincipal(
+        return BotonPrimarioCampo(
+          anchoCompleto: true,
           key: const ValueKey('ver-ofertas'),
           texto: n > 0
               ? l10n.solicitudesVerOfertas(n)
@@ -153,13 +157,15 @@ class _Contenido extends StatelessWidget {
           onPressed: () => _verOfertas(context, s),
         );
       case EstadoSolicitud.abierta:
-        return BotonPrincipal(
+        return BotonPrimarioCampo(
+          anchoCompleto: true,
           key: const ValueKey('ver-ofertas'),
           texto: l10n.solicitudesVerLasOfertas,
           onPressed: () => _verOfertas(context, s),
         );
       case EstadoSolicitud.adjudicada || EstadoSolicitud.enEjecucion:
-        return BotonPrincipal(
+        return BotonPrimarioCampo(
+          anchoCompleto: true,
           key: const ValueKey('ver-seguimiento'),
           texto: l10n.solicitudesVerSeguimientoChat,
           icono: Icons.timeline_rounded,
@@ -167,7 +173,8 @@ class _Contenido extends StatelessWidget {
         );
       case EstadoSolicitud.finalizada:
         if (s.puntajeDelCliente == null && estado.problema == null) {
-          return BotonPrincipal(
+          return BotonPrimarioCampo(
+            anchoCompleto: true,
             key: const ValueKey('calificar'),
             texto: l10n.solicitudesCalificarPiloto,
             icono: Icons.star_rounded,
@@ -176,7 +183,8 @@ class _Contenido extends StatelessWidget {
         }
         return null;
       case EstadoSolicitud.expirada:
-        return BotonPrincipal(
+        return BotonPrimarioCampo(
+          anchoCompleto: true,
           key: const ValueKey('renovar'),
           texto: l10n.solicitudesVolverAbrirSolicitud,
           icono: Icons.refresh_rounded,
@@ -333,7 +341,12 @@ class _Contenido extends StatelessWidget {
               : s.estado.apoyo,
         )
       else
-        Text(s.estado.apoyo, style: TipografiaCampo.cuerpo),
+        // `cuerpo` trae el texto claro del modo campo: sobre el fondo claro
+        // del cliente el color sale de la paleta (AA).
+        Text(
+          s.estado.apoyo,
+          style: TipografiaCampo.cuerpo.copyWith(color: paleta.textoSecundario),
+        ),
       if (estado.fallo != null) ...[
         const SizedBox(height: EspaciadoCampo.l),
         Semantics(
@@ -366,7 +379,7 @@ class _Contenido extends StatelessWidget {
         ),
         Align(
           alignment: Alignment.centerLeft,
-          child: BotonSecundario(
+          child: BotonSecundarioCampo(
             texto: l10n.solicitudesReintentar,
             icono: Icons.refresh_rounded,
             onPressed: context.read<SolicitudDetalleCubit>().reintentar,
@@ -435,7 +448,7 @@ class _Contenido extends StatelessWidget {
       if (s.estado.negociando) ...[
         const SizedBox(height: EspaciadoCampo.xl),
         Center(
-          child: BotonSecundario(
+          child: BotonSecundarioCampo(
             key: const ValueKey('cancelar-solicitud'),
             texto: l10n.solicitudesCancelarSolicitud,
             icono: Icons.close_rounded,
@@ -446,7 +459,7 @@ class _Contenido extends StatelessWidget {
       if (puedeReportar) ...[
         const SizedBox(height: EspaciadoCampo.xl),
         Center(
-          child: BotonSecundario(
+          child: BotonSecundarioCampo(
             texto: l10n.solicitudesReportarProblema,
             icono: Icons.flag_outlined,
             onPressed: () => _reportar(context, s),
@@ -474,6 +487,23 @@ class _Contenido extends StatelessWidget {
                           lotes: [s.lote],
                           seleccionado: s.lote,
                           interactivo: false,
+                        ),
+                      ),
+                      // Todo el mapa visible lo abre a pantalla completa;
+                      // para el lector de pantalla basta el botón de arriba.
+                      Positioned(
+                        left: 0,
+                        top: 0,
+                        right: 0,
+                        height: _altoMapa - RadioCampo.hoja,
+                        child: ExcludeSemantics(
+                          child: Material(
+                            type: MaterialType.transparency,
+                            child: InkWell(
+                              key: const ValueKey('detalle-mapa-tocar'),
+                              onTap: () => _verMapa(context, s),
+                            ),
+                          ),
                         ),
                       ),
                       // La hoja sube sobre el mapa con las esquinas altas
@@ -506,17 +536,31 @@ class _Contenido extends StatelessWidget {
                       SafeArea(
                         child: Padding(
                           padding: const EdgeInsets.all(EspaciadoCampo.l),
-                          child: IconButton.filled(
-                            tooltip: l10n.solicitudesVolver,
-                            style: IconButton.styleFrom(
-                              backgroundColor: paleta.superficie,
-                              foregroundColor: paleta.texto,
-                              minimumSize: const Size.square(
-                                ObjetivoTactilCampo.guantes - EspaciadoCampo.s,
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              IconButton.filled(
+                                tooltip: l10n.solicitudesVolver,
+                                style: IconButton.styleFrom(
+                                  backgroundColor: paleta.superficie,
+                                  foregroundColor: paleta.texto,
+                                  minimumSize: const Size.square(
+                                    ObjetivoTactilCampo.guantes -
+                                        EspaciadoCampo.s,
+                                  ),
+                                ),
+                                onPressed: () =>
+                                    Navigator.of(context).maybePop(),
+                                icon: const Icon(Icons.arrow_back_rounded),
                               ),
-                            ),
-                            onPressed: () => Navigator.of(context).maybePop(),
-                            icon: const Icon(Icons.arrow_back_rounded),
+                              const Spacer(),
+                              ControlMapaCampo(
+                                key: const ValueKey('detalle-mapa-completo'),
+                                icono: Icons.open_in_full_rounded,
+                                tooltip: l10n.mapaExpandibleAbrir,
+                                onPressed: () => _verMapa(context, s),
+                              ),
+                            ],
                           ),
                         ),
                       ),

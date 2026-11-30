@@ -5,6 +5,7 @@ import 'package:agrocom_field/nucleo/marketplace/proveedor/demo/almacen_demo_pro
 import 'package:agrocom_field/nucleo/marketplace/proveedor/di/dependencias_proveedor.dart';
 import 'package:agrocom_field/nucleo/marketplace/proveedor/negociacion/data/negociacion_demo.dart';
 import 'package:agrocom_field/nucleo/marketplace/proveedor/negociacion/di/dependencias_negociacion.dart';
+import 'package:agrocom_field/nucleo/ui/componentes/menu_acciones_campo.dart';
 import 'package:agrocom_field/piloto/app_piloto_demo.dart';
 import 'package:agrocom_field/piloto/di/dependencias_piloto.dart';
 
@@ -54,7 +55,7 @@ void main() {
       await tester.tap(find.text('Perfil').last);
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 500));
-      expect(find.text('Métricas'), findsOneWidget);
+      expect(find.byKey(const Key('perfil-menu')), findsOneWidget);
       expect(find.text('Rodrigo Sandoval Justiniano'), findsOneWidget);
 
       // El dron y la licencia viven en el perfil.
@@ -74,40 +75,68 @@ void main() {
     },
   );
 
-  testWidgets('el perfil ofrece los avisos', (tester) async {
-    await montar(tester);
+  Future<void> abrirPerfil(WidgetTester tester) async {
     await tester.tap(find.text('Perfil').last);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
-    final avisos = find.byKey(const Key('perfil-avisos'));
+  }
+
+  Future<void> irA(WidgetTester tester, Finder destino) async {
     await tester.scrollUntilVisible(
-      avisos,
+      destino,
       200,
       scrollable: find.byType(Scrollable).first,
     );
-    expect(avisos, findsOneWidget);
-    await Scrollable.ensureVisible(tester.element(avisos), alignment: 0.5);
+    await Scrollable.ensureVisible(tester.element(destino), alignment: 0.5);
     await tester.pump();
-    await tester.tap(avisos);
-    await tester.pumpAndSettle();
-    // La fila del perfil abre la bandeja de mensajes, no la configuración.
-    expect(find.text('Nuevas solicitudes'), findsNothing);
-    expect(find.byType(AppBar), findsOneWidget);
-  });
+  }
 
-  testWidgets('el menú ofrece Notificaciones (configuración) y Cobertura', (
+  testWidgets(
+    'el perfil abre los avisos de solicitudes; la bandeja vive en el mapa',
+    (tester) async {
+      await montar(tester);
+      await abrirPerfil(tester);
+      final avisos = find.byKey(const Key('perfil-avisos-solicitudes'));
+      await irA(tester, avisos);
+      expect(avisos, findsOneWidget);
+      // La bandeja no se repite en el perfil: está en la campana del mapa.
+      expect(find.byKey(const Key('perfil-avisos')), findsNothing);
+      await tester.tap(avisos);
+      await tester.pumpAndSettle();
+      expect(find.text('Nuevas solicitudes'), findsWidgets);
+    },
+  );
+
+  testWidgets('el menú ⋮ lleva solo la configuración de la app', (
     tester,
   ) async {
     await montar(tester);
-    await tester.tap(find.text('Perfil').last);
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 500));
+    await abrirPerfil(tester);
     await tester.tap(find.byKey(const Key('perfil-menu')));
     await tester.pumpAndSettle();
-    expect(find.text('Cobertura'), findsOneWidget);
-    await tester.tap(find.text('Notificaciones').last);
-    await tester.pumpAndSettle();
-    expect(find.text('Nuevas solicitudes'), findsOneWidget);
+    for (final texto in [
+      'Apariencia',
+      'Notificaciones',
+      'Permisos del teléfono',
+      'Acerca de la app',
+    ]) {
+      expect(find.text(texto), findsOneWidget, reason: texto);
+    }
+    // Lo propio de la cuenta y del trabajo no está en el menú (la página de
+    // abajo sí tiene «Cerrar sesión»).
+    for (final texto in ['Cerrar sesión', 'Cobertura', 'Ajustes']) {
+      expect(
+        find.widgetWithText(PopupMenuItem<AccionMenuCampo>, texto),
+        findsNothing,
+        reason: texto,
+      );
+    }
+    await tester.tap(find.text('Notificaciones'));
+    // Sin `pumpAndSettle`: el mapa programa cuadros sin fin.
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(find.text('Canales de notificación'), findsOneWidget);
   });
 
   testWidgets('la navegación tiene los cuatro destinos del piloto', (
@@ -120,34 +149,26 @@ void main() {
     expect(find.text('Drones'), findsNothing);
   });
 
-  testWidgets('cerrar sesión está en el menú del perfil y en Ajustes (demo)', (
+  testWidgets('cerrar sesión está al pie del perfil y pide confirmación', (
     tester,
   ) async {
     await montar(tester);
-    await tester.tap(find.text('Perfil').last);
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 500));
-
-    await tester.tap(find.byKey(const Key('perfil-menu')));
+    await abrirPerfil(tester);
+    final salir = find.byKey(const Key('perfil-cerrar-sesion'));
+    await irA(tester, salir);
+    // Es la última fila: se sube un poco más para que no quede bajo la barra.
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, -400));
+    await tester.pump(const Duration(milliseconds: 800));
+    await tester.tap(salir);
     await tester.pumpAndSettle();
-    expect(find.text('Cerrar sesión'), findsOneWidget);
-    await tester.tapAt(const Offset(5, 5));
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.byKey(const Key('perfil-menu')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Ajustes').last);
-    await tester.pumpAndSettle();
-    expect(find.text('Cerrar sesión'), findsOneWidget);
-    await tester.tap(find.text('Cerrar sesión'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('ajustes-confirmar-salida')));
+    expect(find.text('¿Cerrar sesión?'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('perfil-confirmar-salida')));
     await tester.pumpAndSettle();
     // La demo vuelve al inicio: el mapa de solicitudes.
     expect(find.text('Buscar zona o lote'), findsOneWidget);
   });
 
-  testWidgets('el perfil ya no muestra el selector de tema (vive en Ajustes)', (
+  testWidgets('el perfil no muestra el selector de tema (vive en el menú ⋮)', (
     tester,
   ) async {
     await montar(tester);

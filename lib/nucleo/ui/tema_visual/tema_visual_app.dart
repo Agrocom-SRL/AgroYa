@@ -1,19 +1,23 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../flavor.dart';
 import '../paleta_campo.dart';
 import 'tema_visual_cubit.dart';
 
 /// Provee el [TemaVisualCubit] y reconstruye la app cuando cambia el tema.
-/// Cada flavor dice su [predeterminado]: el cliente sigue al sistema
-/// (`claro`) y el piloto arranca en modo campo.
+/// Cada flavor dice su [predeterminado] (los dos arrancan en claro) y su
+/// [flavor], que elige la paleta clara y las medidas de componentes.
 class TemaVisualApp extends StatelessWidget {
   const TemaVisualApp({
     required this.predeterminado,
     required this.construir,
     this.almacen,
+    this.flavor = Flavor.piloto,
     super.key,
   });
+
+  final Flavor flavor;
 
   final ModoVisualCampo predeterminado;
   final Widget Function(BuildContext context, ConfiguracionTema tema) construir;
@@ -32,6 +36,7 @@ class TemaVisualApp extends StatelessWidget {
           ConfiguracionTema.de(
             elegido: elegido,
             predeterminado: predeterminado,
+            flavor: flavor,
           ),
         ),
       ),
