@@ -10,13 +10,14 @@ import '../../../nucleo/marketplace/terrenos/presentation/galeria_fotos_terreno.
 import '../../../nucleo/marketplace/ui/campo_formulario_marketplace.dart';
 import '../../../nucleo/marketplace/ui/marketplace_ui.dart';
 import '../../../nucleo/ui/componentes/componentes_campo.dart';
+import '../../../nucleo/ui/imagenes_campo.dart';
 import '../../../nucleo/ui/paleta_campo.dart';
 import '../../../nucleo/ui/tema_campo.dart';
 import '../../../nucleo/ui/tipografia_campo.dart';
 import '../../../nucleo/ui/tokens_campo.dart';
 import '../domain/reglas_solicitud.dart';
 import '../domain/solicitud_repositorio.dart'
-    show MotivoUrgencia, TipoProducto, TipoTerreno;
+    show CatalogoProductos, MotivoUrgencia, TipoProducto, TipoTerreno;
 import 'solicitar_cubit.dart';
 import 'solicitar_estado.dart';
 import 'textos_errores_solicitud.dart';
@@ -37,6 +38,31 @@ String detalleDePropiedad(Lote lote) => [
   FormatoMarketplace.hectareas(lote.hectareas),
   if (lote.cultivo.trim().isNotEmpty) lote.cultivo,
 ].join(' · ');
+
+/// La foto decorativa de una propiedad: la de su cultivo, como en el
+/// inicio y en Propiedades.
+String fotoDePropiedad(Lote lote) => ImagenesCampo.deCultivo(lote.cultivo);
+
+/// La propiedad elegida, arriba de los pasos 2 y 3: miniatura de su cultivo,
+/// nombre y «85,5 ha · Maíz» a la derecha. Informativa.
+class _ResumenPropiedad extends StatelessWidget {
+  const _ResumenPropiedad({required this.lote, super.key});
+
+  final Lote lote;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: EspaciadoCampo.l),
+      child: FilaSeleccionableCampo(
+        foto: fotoDePropiedad(lote),
+        titulo: lote.nombre,
+        detalle: detalleDePropiedad(lote),
+        detalleAlLado: true,
+      ),
+    );
+  }
+}
 
 /// Etiqueta de un bloque (14/700), con «(opcional)» o un apoyo en el tono
 /// secundario si hace falta.
@@ -125,9 +151,10 @@ class _Caja extends StatelessWidget {
 
 // ── Paso 1: propiedad ──────────────────────────────────────────────────
 
-/// Las propiedades guardadas para elegir una (la nueva, si se agregó, va
-/// primero) y la acción secundaria «Agregar propiedad». El mapa queda
-/// arriba, fuera de esta lista.
+/// Las propiedades guardadas para elegir una, cada una con la foto de su
+/// cultivo (la nueva, si se agregó, va primero), y la acción secundaria
+/// «Agregar propiedad» (contorno green-700: la principal, ámbar, es
+/// «Continuar»). El mapa queda arriba, fuera de esta lista.
 class PasoPropiedad extends StatelessWidget {
   const PasoPropiedad({
     required this.estado,
@@ -157,7 +184,7 @@ class PasoPropiedad extends StatelessWidget {
           if (nueva != null) ...[
             FilaSeleccionableCampo(
               key: const ValueKey('propiedad-nueva'),
-              icono: Icons.location_on_rounded,
+              foto: fotoDePropiedad(nueva),
               titulo: nueva.nombre,
               detalle: l10n.solicitarPropiedadNueva,
               seleccionada: true,
@@ -168,7 +195,7 @@ class PasoPropiedad extends StatelessWidget {
           for (final lote in estado.lotes) ...[
             FilaSeleccionableCampo(
               key: ValueKey('propiedad-${lote.id}'),
-              icono: Icons.location_on_rounded,
+              foto: fotoDePropiedad(lote),
               titulo: lote.nombre,
               detalle: detalleDePropiedad(lote),
               seleccionada:
@@ -201,9 +228,11 @@ class PasoPropiedad extends StatelessWidget {
 
 // ── Paso 2: aplicación ─────────────────────────────────────────────────
 
-/// La propiedad elegida, las hectáreas a fumigar, los productos, su tipo y
-/// el número de aplicaciones. Una propiedad guardada pide además el estado
-/// del terreno y la distancia (una nueva ya los declaró al agregarla).
+/// La propiedad elegida (con su foto), las hectáreas a fumigar, el cultivo
+/// si la propiedad no lo trae, el número de aplicaciones (1 a 3), la
+/// presentación del producto (líquido o sólido) y, según ella, los productos
+/// a marcar. Una propiedad guardada pide además el estado del terreno y la
+/// distancia (una nueva ya los declaró al agregarla).
 class PasoAplicacion extends StatefulWidget {
   const PasoAplicacion({required this.estado, super.key});
 
@@ -212,6 +241,18 @@ class PasoAplicacion extends StatefulWidget {
   @override
   State<PasoAplicacion> createState() => _PasoAplicacionState();
 }
+
+/// Ícono de cada producto del catálogo (los productos no llevan foto).
+IconData _iconoProducto(String producto) => switch (producto) {
+  CatalogoProductos.insecticida => Icons.bug_report_rounded,
+  CatalogoProductos.herbicida => Icons.grass_rounded,
+  CatalogoProductos.fungicida => Icons.spa_rounded,
+  CatalogoProductos.fertilizante => Icons.eco_rounded,
+  CatalogoProductos.coadyuvante => Icons.science_rounded,
+  CatalogoProductos.antiespumante => Icons.bubble_chart_rounded,
+  CatalogoProductos.semillaDePasto => Icons.yard_rounded,
+  _ => Icons.local_florist_rounded,
+};
 
 class _PasoAplicacionState extends State<PasoAplicacion> {
   late final _hectareas = TextEditingController(
@@ -241,16 +282,11 @@ class _PasoAplicacionState extends State<PasoAplicacion> {
       padding: _margen,
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       children: [
-        if (lote != null) ...[
-          FilaSeleccionableCampo(
+        if (lote != null)
+          _ResumenPropiedad(
             key: const ValueKey('aplicacion-propiedad'),
-            icono: Icons.location_on_rounded,
-            titulo: lote.nombre,
-            detalle: detalleDePropiedad(lote),
-            detalleAlLado: true,
+            lote: lote,
           ),
-          _entreBloques,
-        ],
         _Etiqueta(l10n.solicitarHectareasFumigar),
         _CampoHectareas(
           controller: _hectareas,
@@ -282,19 +318,19 @@ class _PasoAplicacionState extends State<PasoAplicacion> {
           ),
         ],
         _entreBloques,
-        _Etiqueta(l10n.solicitarProducto, apoyo: l10n.publicarProductosVarios),
-        GrupoOpcionesCampo<String>.chips(
-          opciones: [for (final p in e.productos) OpcionCampo(p, p)],
-          seleccionados: e.productosElegidos.toSet(),
-          onCambiar: (nuevos) {
-            HapticaCampo.seleccion();
-            // Un toque cambia una sola casilla: la que entra o la que sale.
-            final cambio = {
-              ...nuevos.difference(e.productosElegidos.toSet()),
-              ...e.productosElegidos.toSet().difference(nuevos),
-            };
-            cambio.forEach(cubit.alternarProducto);
-          },
+        _Caja(
+          child: _FilaConControl(
+            titulo: l10n.solicitarNumeroAplicaciones,
+            apoyo: l10n.publicarAplicacionesRango,
+            control: SelectorCantidadCampo(
+              key: const ValueKey('solicitar-aplicaciones'),
+              valor: Decimal.fromInt(e.aplicaciones),
+              etiqueta: l10n.solicitarNumeroAplicaciones,
+              minimo: Decimal.fromInt(ReglasSolicitud.aplicacionesMinimas),
+              maximo: Decimal.fromInt(ReglasSolicitud.aplicacionesMaximas),
+              onCambio: (v) => cubit.cambiarAplicaciones(v.toBigInt().toInt()),
+            ),
+          ),
         ),
         _entreBloques,
         _Etiqueta(l10n.solicitarTipoProducto),
@@ -318,19 +354,25 @@ class _PasoAplicacionState extends State<PasoAplicacion> {
           },
         ),
         _entreBloques,
-        _Caja(
-          child: _FilaConControl(
-            titulo: l10n.solicitarNumeroAplicaciones,
-            apoyo: l10n.publicarAplicacionesRango,
-            control: SelectorCantidadCampo(
-              key: const ValueKey('solicitar-aplicaciones'),
-              valor: Decimal.fromInt(e.aplicaciones),
-              etiqueta: l10n.solicitarNumeroAplicaciones,
-              minimo: Decimal.one,
-              maximo: Decimal.fromInt(10),
-              onCambio: (v) => cubit.cambiarAplicaciones(v.toBigInt().toInt()),
-            ),
-          ),
+        _Etiqueta(l10n.solicitarProducto, apoyo: l10n.publicarProductosVarios),
+        GrupoOpcionesCampo<String>.chips(
+          // Una clave por presentación: al cambiarla no se reutilizan las
+          // casillas de la otra.
+          key: ValueKey('productos-${e.tipoProducto.name}'),
+          opciones: [
+            for (final p in e.productos)
+              OpcionCampo(p, p, icono: _iconoProducto(p)),
+          ],
+          seleccionados: e.productosElegidos.toSet(),
+          onCambiar: (nuevos) {
+            HapticaCampo.seleccion();
+            // Un toque cambia una sola casilla: la que entra o la que sale.
+            final cambio = {
+              ...nuevos.difference(e.productosElegidos.toSet()),
+              ...e.productosElegidos.toSet().difference(nuevos),
+            };
+            cambio.forEach(cubit.alternarProducto);
+          },
         ),
         if (guardado) ...[
           _entreBloques,
@@ -507,10 +549,11 @@ class _CampoHectareas extends StatelessWidget {
 
 // ── Paso 3: cuándo ─────────────────────────────────────────────────────
 
-/// La fecha deseada, la urgencia (interruptor, fecha límite y motivo), el
-/// contacto de referencia de una empresa y las observaciones para los
-/// pilotos. La app solo sugiere marcarla urgente: nunca la marca sola
-/// (ADR 0023).
+/// La propiedad elegida (con su foto), la fecha deseada en un calendario de
+/// año, mes y día (se puede pedir con meses de anticipación), la urgencia
+/// (interruptor, fecha límite y motivo), el contacto de referencia de una
+/// empresa y las observaciones para los pilotos. La app solo sugiere
+/// marcarla urgente: nunca la marca sola (ADR 0023).
 class PasoCuando extends StatefulWidget {
   const PasoCuando({required this.estado, super.key});
 
@@ -548,17 +591,41 @@ class _PasoCuandoState extends State<PasoCuando> {
     final errorLimite = e.urgente && e.fechaLimite != null
         ? e.errorFechaLimite?.texto(l10n)
         : null;
+    final lote = e.lote;
+    // La fecha límite va de hoy al tope y nunca antes de la fecha deseada.
+    final limiteDesde = e.fechasLimite.isEmpty
+        ? null
+        : e.fecha != null && e.fecha!.isAfter(e.fechasLimite.first)
+        ? e.fecha!
+        : e.fechasLimite.first;
+    final limiteHasta = e.fechasLimite.isEmpty ? null : e.fechasLimite.last;
+    final sinLimitePosible =
+        limiteDesde == null || limiteDesde.isAfter(limiteHasta!);
     return ListView(
       padding: _margen,
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       children: [
+        if (lote != null)
+          _ResumenPropiedad(
+            key: const ValueKey('cuando-propiedad'),
+            lote: lote,
+          ),
         _Etiqueta(l10n.publicarFechaDeseada),
-        _FilaFechas(
-          prefijoClave: 'fecha',
-          fechas: e.fechas,
-          elegida: e.fecha,
-          alElegir: cubit.elegirFecha,
-        ),
+        if (e.fechas.isNotEmpty)
+          _CajaCalendario(
+            child: CalendarioBloquesCampo(
+              key: const ValueKey('publicar-calendario-fecha'),
+              primerDia: e.fechas.first,
+              ultimoDia: e.fechas.last,
+              seleccionado: e.fecha,
+              alElegir: (dia) {
+                if (dia != e.fecha) HapticaCampo.seleccion();
+                cubit.elegirFecha(dia);
+              },
+              claveDia: (dia) =>
+                  ValueKey('fecha-${_diasEntre(e.fechas.first, dia)}'),
+            ),
+          ),
         if (e.errorFecha != null) ...[
           const SizedBox(height: EspaciadoCampo.m),
           AvisoMarketplace(mensaje: e.errorFecha!, tono: TonoAviso.error),
@@ -618,20 +685,40 @@ class _PasoCuandoState extends State<PasoCuando> {
         if (e.urgente) ...[
           _entreBloques,
           _Etiqueta(l10n.publicarFechaLimite),
-          _FilaFechas(
-            prefijoClave: 'fecha-limite',
-            fechas: e.fechasLimite,
-            desde: e.fecha,
-            elegida: e.fechaLimite,
-            alElegir: cubit.elegirFechaLimite,
-          ),
-          _Ayuda(
-            errorLimite ??
-                (e.fechaLimite == null
-                    ? ErrorFechaLimite.requerida.texto(l10n)
-                    : l10n.publicarFechaLimiteAyuda),
-            error: errorLimite != null,
-          ),
+          if (sinLimitePosible)
+            _Ayuda(
+              l10n.publicarFechaLimiteSinOpciones(
+                ReglasSolicitud.topeFechaLimiteDias,
+              ),
+              error: true,
+            )
+          else ...[
+            _CajaCalendario(
+              child: CalendarioBloquesCampo(
+                key: const ValueKey('publicar-calendario-limite'),
+                primerDia: limiteDesde,
+                ultimoDia: limiteHasta,
+                seleccionado: e.fechaLimite,
+                alElegir: (dia) {
+                  if (dia != e.fechaLimite) HapticaCampo.seleccion();
+                  cubit.elegirFechaLimite(dia);
+                },
+                claveDia: (dia) => dia.isBefore(limiteDesde)
+                    ? null
+                    : ValueKey(
+                        'fecha-limite-'
+                        '${_diasEntre(e.fechasLimite.first, dia)}',
+                      ),
+              ),
+            ),
+            _Ayuda(
+              errorLimite ??
+                  (e.fechaLimite == null
+                      ? ErrorFechaLimite.requerida.texto(l10n)
+                      : l10n.publicarFechaLimiteAyuda),
+              error: errorLimite != null,
+            ),
+          ],
           _entreBloques,
           _Etiqueta(l10n.publicarMotivo, apoyo: l10n.uiOpcional),
           Wrap(
@@ -694,128 +781,33 @@ class _PasoCuandoState extends State<PasoCuando> {
   }
 }
 
-/// Las fechas que se pueden elegir, en una fila que se desplaza de lado. Con
-/// [desde], las anteriores no se ofrecen (una fecha límite no puede ser
-/// anterior a la fecha deseada). La clave de cada casilla lleva su posición
-/// en [fechas].
-class _FilaFechas extends StatelessWidget {
-  const _FilaFechas({
-    required this.prefijoClave,
-    required this.fechas,
-    required this.elegida,
-    required this.alElegir,
-    this.desde,
-  });
+/// Días entre dos fechas sin hora; redondea por los cambios de horario.
+int _diasEntre(DateTime desde, DateTime hasta) =>
+    (DateTime(
+              hasta.year,
+              hasta.month,
+              hasta.day,
+            ).difference(DateTime(desde.year, desde.month, desde.day)).inHours /
+            24)
+        .round();
 
-  final String prefijoClave;
-  final List<DateTime> fechas;
-  final DateTime? elegida;
-  final DateTime? desde;
-  final ValueChanged<DateTime> alElegir;
+/// El calendario sobre una superficie de radio 18 con borde.
+class _CajaCalendario extends StatelessWidget {
+  const _CajaCalendario({required this.child});
 
-  @override
-  Widget build(BuildContext context) {
-    final visibles = [
-      for (final (i, dia) in fechas.indexed)
-        if (desde == null || !dia.isBefore(desde!)) (i, dia),
-    ];
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      clipBehavior: Clip.none,
-      child: IntrinsicHeight(
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            for (final (n, (i, dia)) in visibles.indexed) ...[
-              if (n > 0) const SizedBox(width: EspaciadoCampo.s),
-              _CasillaFecha(
-                key: ValueKey('$prefijoClave-$i'),
-                fecha: dia,
-                elegida: dia == elegida,
-                alElegir: () => alElegir(dia),
-              ),
-            ],
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// Una fecha: día de la semana, número en mono y mes. Elegida, el fondo
-/// `acentoContenedor`, el borde en el acento y el día en negrita.
-class _CasillaFecha extends StatelessWidget {
-  const _CasillaFecha({
-    required this.fecha,
-    required this.elegida,
-    required this.alElegir,
-    super.key,
-  });
-
-  final DateTime fecha;
-  final bool elegida;
-  final VoidCallback alElegir;
+  final Widget child;
 
   @override
   Widget build(BuildContext context) {
     final paleta = context.paleta;
-    final forma = BorderRadius.circular(RadioCampo.media);
-    final color = elegida ? paleta.sobreAcentoContenedor : paleta.texto;
-    final apoyo = TipografiaCampo.minimo.copyWith(
-      color: elegida ? paleta.sobreAcentoContenedor : paleta.textoSecundario,
-      fontWeight: elegida ? FontWeight.w700 : FontWeight.w600,
-    );
-    return Semantics(
-      button: true,
-      selected: elegida,
-      inMutuallyExclusiveGroup: true,
-      label: FormatoMarketplace.fechaConDia(fecha),
-      excludeSemantics: true,
-      child: AnimatedContainer(
-        duration: MovimientoCampo.duracion(context, MovimientoCampo.rapida),
-        constraints: const BoxConstraints(
-          minWidth: ObjetivoTactilCampo.guantes + EspaciadoCampo.s,
-          minHeight: ObjetivoTactilCampo.campo,
-        ),
-        decoration: BoxDecoration(
-          color: elegida ? paleta.acentoContenedor : paleta.superficie,
-          borderRadius: forma,
-          border: Border.all(
-            color: elegida ? paleta.acento : paleta.borde,
-            width: elegida ? 1.5 : 1,
-          ),
-        ),
-        child: Material(
-          type: MaterialType.transparency,
-          child: InkWell(
-            borderRadius: forma,
-            onTap: () {
-              if (!elegida) HapticaCampo.seleccion();
-              alElegir();
-            },
-            child: Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: EspaciadoCampo.m,
-                vertical: EspaciadoCampo.s,
-              ),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text(FormatoMarketplace.diaSemana(fecha), style: apoyo),
-                  Text(
-                    '${fecha.day}',
-                    style: TipografiaCampo.cifraMedia.copyWith(color: color),
-                  ),
-                  Text(
-                    FormatoMarketplace.fechaCorta(fecha).split(' ').last,
-                    style: apoyo,
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
+    return Container(
+      padding: const EdgeInsets.all(EspaciadoCampo.m),
+      decoration: BoxDecoration(
+        color: paleta.superficie,
+        borderRadius: BorderRadius.circular(RadioCampo.tarjetaCompacta),
+        border: Border.all(color: paleta.borde),
       ),
+      child: child,
     );
   }
 }
@@ -823,7 +815,8 @@ class _CasillaFecha extends StatelessWidget {
 // ── Paso 4: precio ─────────────────────────────────────────────────────
 
 /// El precio por hectárea que propone el cliente (−/+ o escrito), la
-/// justificación opcional, el total estimado en vivo y el resumen. El precio
+/// justificación opcional, el total estimado en vivo y el resumen, con la
+/// foto de la propiedad en su encabezado. El precio
 /// no es una tarifa: los pilotos aceptan o contraofertan. El total es solo
 /// una estimación: el precio final lo calcula el servidor con las hectáreas
 /// ejecutadas.
@@ -934,14 +927,13 @@ class _PasoPrecioState extends State<PasoPrecio> {
         _entreBloques,
         TarjetaResumenCampo(
           key: const ValueKey('publicar-resumen'),
+          titulo: lote.nombre,
+          subtitulo: [
+            FormatoMarketplace.hectareas(hectareas),
+            if ((e.cultivo ?? '').isNotEmpty) e.cultivo!,
+          ].join(' · '),
+          foto: ImagenesCampo.deCultivo(e.cultivo ?? lote.cultivo),
           filas: [
-            FilaResumenCampo(
-              etiqueta: l10n.publicarResumenPropiedad,
-              valor: [
-                lote.nombre,
-                if ((e.cultivo ?? '').isNotEmpty) e.cultivo!,
-              ].join(' · '),
-            ),
             FilaResumenCampo(
               etiqueta: l10n.publicarResumenAplicacion,
               valor: l10n.publicarAplicacionVeces(

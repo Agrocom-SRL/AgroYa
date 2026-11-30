@@ -362,11 +362,12 @@ class _PropiedadConMapa extends StatelessWidget {
   }
 }
 
-/// «←  Publicar solicitud  2 de 4» y el indicador de los cuatro pasos. En
-/// el primer paso la flecha cierra el flujo; después vuelve al anterior.
-/// Con el texto muy ampliado el título baja a su propia línea, junto a la
-/// flecha queda «2 de 4 · Aplicación» y el indicador muestra solo las
-/// barras: el paso no queda sin espacio.
+/// «←  Publicar solicitud  2 de 4  ✕» y el indicador de los cuatro pasos,
+/// todo en una fila: a la izquierda la flecha que vuelve al paso anterior
+/// (desde el paso 2; en el 1 no hay paso anterior), el título, «N de 4» y, a
+/// la derecha, la ✕ que cierra el flujo. Con el texto muy ampliado el título
+/// baja a su propia línea, en la fila queda «2 de 4 · Aplicación» entre la
+/// flecha y la ✕ y el indicador muestra solo las barras: nada se solapa.
 class _Encabezado extends StatelessWidget {
   const _Encabezado({required this.estado});
 
@@ -380,21 +381,27 @@ class _Encabezado extends StatelessWidget {
     final indice = estado.paso.index;
     final cubit = context.read<SolicitarCubit>();
     final ampliado = MediaQuery.textScalerOf(context).scale(10) > 13;
-    final atras = IconButton(
-      key: const ValueKey('solicitar-atras'),
-      tooltip: indice == 0
-          ? l10n.publicarLoteCerrar
-          : l10n.solicitarPasoAnterior,
-      constraints: const BoxConstraints.tightFor(
-        width: ObjetivoTactilCampo.minimo,
-        height: ObjetivoTactilCampo.minimo,
-      ),
+    const tamano = BoxConstraints.tightFor(
+      width: ObjetivoTactilCampo.minimo,
+      height: ObjetivoTactilCampo.minimo,
+    );
+    final atras = indice == 0
+        ? null
+        : IconButton(
+            key: const ValueKey('solicitar-atras'),
+            tooltip: l10n.solicitarPasoAnterior,
+            constraints: tamano,
+            onPressed: estado.enviando ? null : cubit.retroceder,
+            icon: const Icon(Icons.arrow_back_rounded),
+          );
+    final cerrar = IconButton(
+      key: const ValueKey('solicitar-cerrar'),
+      tooltip: l10n.publicarLoteCerrar,
+      constraints: tamano,
       onPressed: estado.enviando
           ? null
-          : indice == 0
-          ? () => Navigator.of(context).maybePop()
-          : cubit.retroceder,
-      icon: const Icon(Icons.arrow_back_rounded),
+          : () => Navigator.of(context).maybePop(),
+      icon: const Icon(Icons.close_rounded),
     );
     final titulo = Semantics(
       header: true,
@@ -415,6 +422,10 @@ class _Encabezado extends StatelessWidget {
     const margen = EdgeInsets.symmetric(
       horizontal: EspaciadoCampo.margenCliente,
     );
+    // Sin flecha, el título alinea con el margen del contenido.
+    final inicio =
+        atras ??
+        const SizedBox(width: EspaciadoCampo.margenCliente - EspaciadoCampo.s);
     return Padding(
       padding: const EdgeInsets.only(top: EspaciadoCampo.s),
       child: Column(
@@ -424,17 +435,17 @@ class _Encabezado extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: EspaciadoCampo.s),
             child: Row(
               children: [
-                atras,
-                const SizedBox(width: EspaciadoCampo.xs),
+                inicio,
+                if (atras != null) const SizedBox(width: EspaciadoCampo.xs),
                 if (ampliado)
                   Expanded(child: pasoDe)
                 else ...[
                   Expanded(child: titulo),
-                  Padding(
-                    padding: const EdgeInsets.only(right: EspaciadoCampo.m),
-                    child: pasoDe,
-                  ),
+                  const SizedBox(width: EspaciadoCampo.s),
+                  pasoDe,
                 ],
+                const SizedBox(width: EspaciadoCampo.xs),
+                cerrar,
               ],
             ),
           ),

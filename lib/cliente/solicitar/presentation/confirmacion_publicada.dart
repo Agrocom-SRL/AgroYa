@@ -138,6 +138,7 @@ class ConfirmacionPublicada extends StatelessWidget {
                           ),
                           const SizedBox(height: EspaciadoCampo.l + 2),
                           _TarjetaPublicada(
+                            foto: ImagenesCampo.deCultivo(s.cultivo),
                             titulo: titulo,
                             detalle: l10n.publicarConfirmacionResumen(
                               FormatoMarketplace.hectareas(s.hectareas),
@@ -184,18 +185,22 @@ class ConfirmacionPublicada extends StatelessWidget {
   }
 }
 
-/// Lo publicado sobre el verde del acento (green-700): propiedad, superficie,
-/// fecha, precio y el total estimado.
+/// Lo publicado sobre el verde del acento (green-700): la foto del cultivo,
+/// propiedad, superficie, fecha, precio y el total estimado.
 class _TarjetaPublicada extends StatelessWidget {
   const _TarjetaPublicada({
+    required this.foto,
     required this.titulo,
     required this.detalle,
     required this.estimado,
   });
 
+  final String foto;
   final String titulo;
   final String detalle;
   final String estimado;
+
+  static const _ladoFoto = 56.0;
 
   @override
   Widget build(BuildContext context) {
@@ -210,11 +215,31 @@ class _TarjetaPublicada extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              titulo,
-              style: TipografiaCampo.tituloSeccion.copyWith(
-                color: paleta.sobreAcento,
-              ),
+            Row(
+              children: [
+                ExcludeSemantics(
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(RadioCampo.chip),
+                    child: SizedBox.square(
+                      dimension: _ladoFoto,
+                      child: ImagenRedCampo(
+                        referencia: foto,
+                        ancho: _ladoFoto,
+                        alto: _ladoFoto,
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: EspaciadoCampo.m),
+                Expanded(
+                  child: Text(
+                    titulo,
+                    style: TipografiaCampo.tituloSeccion.copyWith(
+                      color: paleta.sobreAcento,
+                    ),
+                  ),
+                ),
+              ],
             ),
             const SizedBox(height: EspaciadoCampo.s - 2),
             Text(

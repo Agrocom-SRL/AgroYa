@@ -20,11 +20,16 @@ const _ipad = Size(1194, 834);
 
 const _continuar = ValueKey('solicitar-continuar');
 
-/// Trae [objetivo] a la vista dentro del paso y lo toca.
-Future<void> tocar(WidgetTester tester, Finder objetivo) async {
+/// Trae [objetivo] a la vista dentro del paso y lo toca; con [arriba] lo
+/// busca desplazando hacia arriba.
+Future<void> tocar(
+  WidgetTester tester,
+  Finder objetivo, {
+  bool arriba = false,
+}) async {
   await tester.scrollUntilVisible(
     objetivo,
-    120,
+    arriba ? -120 : 120,
     scrollable: find.byType(Scrollable).first,
   );
   await tester.ensureVisible(objetivo);
@@ -110,8 +115,7 @@ void main() {
 
     expect(find.text('3 de 4'), findsOneWidget);
     expect(botonHabilitado(tester), isFalse, reason: 'falta la fecha');
-    await tester.tap(find.byKey(const ValueKey('fecha-2')));
-    await tester.pumpAndSettle();
+    await tocar(tester, find.byKey(const ValueKey('fecha-2')));
     await tocar(tester, find.byKey(const ValueKey('solicitar-observaciones')));
     await tester.enterText(
       find.byKey(const ValueKey('solicitar-observaciones')),
@@ -318,8 +322,7 @@ void main() {
       find.byKey(const ValueKey('publicar-sugerencia-urgente')),
       findsNothing,
     );
-    await tester.tap(find.byKey(const ValueKey('fecha-0')));
-    await tester.pumpAndSettle();
+    await tocar(tester, find.byKey(const ValueKey('fecha-0')));
     expect(
       find.byKey(const ValueKey('publicar-sugerencia-urgente')),
       findsOneWidget,
@@ -333,6 +336,11 @@ void main() {
       find.byKey(const ValueKey('publicar-sugerencia-urgente')),
       findsNothing,
     );
+    await tester.scrollUntilVisible(
+      find.text('Elige la fecha límite.'),
+      120,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text('Elige la fecha límite.'), findsOneWidget);
     expect(botonHabilitado(tester), isFalse, reason: 'falta la fecha límite');
 
@@ -344,7 +352,11 @@ void main() {
     expect(cubit.state.motivoUrgencia, MotivoUrgencia.plaga);
     expect(botonHabilitado(tester), isTrue);
 
-    await tocar(tester, find.byKey(const ValueKey('publicar-urgente')));
+    await tocar(
+      tester,
+      find.byKey(const ValueKey('publicar-urgente')),
+      arriba: true,
+    );
     expect(cubit.state.urgente, isFalse);
     expect(find.text('Fecha límite'), findsNothing);
   });
@@ -417,7 +429,8 @@ void main() {
   });
 
   testWidgets(
-    'el paso aplicación tiene productos en chips, tipo, aplicaciones y terreno',
+    'el paso aplicación: aplicaciones, tipo, productos según el tipo y '
+    'terreno',
     (tester) async {
       prepararPantalla(tester, _telefono);
       await tester.pumpWidget(vista());
@@ -432,18 +445,42 @@ void main() {
         find.byKey(const ValueKey('aplicacion-propiedad')),
         findsOneWidget,
       );
+      // Las aplicaciones van justo debajo del cultivo, antes del producto.
+      final aplicaciones = tester.getRect(
+        find.byKey(const ValueKey('solicitar-aplicaciones')),
+      );
+      final tipo = tester.getRect(
+        find.byKey(const ValueKey('opcion-TipoProducto.liquido')),
+      );
+      expect(tipo.top, greaterThan(aplicaciones.bottom));
+      await tocar(tester, find.byKey(const ValueKey('selector-mas')));
+      expect(cubit.state.aplicaciones, 2);
+      await tocar(tester, find.byKey(const ValueKey('selector-mas')));
+      await tocar(tester, find.byKey(const ValueKey('selector-mas')));
+      expect(cubit.state.aplicaciones, 3, reason: 'de 1 a 3');
+
       await tocar(tester, find.byKey(const ValueKey('opcion-Insecticida')));
       await tocar(tester, find.byKey(const ValueKey('opcion-Fertilizante')));
       expect(cubit.state.productosElegidos, ['Insecticida', 'Fertilizante']);
       await tocar(tester, find.byKey(const ValueKey('opcion-Insecticida')));
       expect(cubit.state.productosElegidos, ['Fertilizante']);
+      expect(find.byKey(const ValueKey('opcion-Coadyuvante')), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey('opcion-Semilla de pasto')),
+        findsNothing,
+      );
       await tocar(
         tester,
         find.byKey(const ValueKey('opcion-TipoProducto.solido')),
+        arriba: true,
       );
       expect(cubit.state.tipoProducto, TipoProducto.solido);
-      await tocar(tester, find.byKey(const ValueKey('selector-mas')));
-      expect(cubit.state.aplicaciones, 2);
+      expect(find.byKey(const ValueKey('opcion-Coadyuvante')), findsNothing);
+      expect(
+        find.byKey(const ValueKey('opcion-Semilla de pasto')),
+        findsOneWidget,
+      );
+      expect(cubit.state.productosElegidos, ['Fertilizante']);
       await tocar(
         tester,
         find.byKey(const ValueKey('opcion-TipoTerreno.conObstaculos')),
@@ -486,6 +523,86 @@ void main() {
     await tester.pump(const Duration(milliseconds: 400));
     await tester.pumpAndSettle();
     expect(c.state.loteGuardado?.nombre, 'La Curva');
+  });
+
+  testWidgets('la cabecera: ✕ a la derecha del título y flecha desde el '
+      'paso 2, en la misma fila', (tester) async {
+    prepararPantalla(tester, _telefono);
+    await tester.pumpWidget(vista());
+    unawaited(cubit.cargar());
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const ValueKey('solicitar-atras')), findsNothing);
+    final cerrar = tester.getRect(
+      find.byKey(const ValueKey('solicitar-cerrar')),
+    );
+    final titulo = tester.getRect(find.text('Publicar solicitud'));
+    final cuenta = tester.getRect(find.text('1 de 4'));
+    expect(cerrar.left, greaterThan(cuenta.right));
+    expect(cuenta.left, greaterThan(titulo.right));
+    expect((cerrar.center.dy - titulo.center.dy).abs(), lessThan(4));
+    expect(find.byTooltip('Cerrar'), findsOneWidget);
+
+    cubit.elegirLote(cubit.state.lotes[1]);
+    await cubit.avanzar();
+    await tester.pumpAndSettle();
+    final atras = tester.getRect(find.byKey(const ValueKey('solicitar-atras')));
+    expect(
+      atras.right,
+      lessThanOrEqualTo(tester.getRect(find.text('Publicar solicitud')).left),
+    );
+    expect((atras.center.dy - cerrar.center.dy).abs(), lessThan(1));
+  });
+
+  testWidgets('la cabecera al 200 %: nada se solapa', (tester) async {
+    prepararPantalla(tester, const Size(360, 740));
+    await cubit.cargar();
+    cubit.elegirLote(cubit.state.lotes[1]);
+    await cubit.avanzar();
+    await tester.pumpWidget(vista(escalaTexto: 2));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    final atras = tester.getRect(find.byKey(const ValueKey('solicitar-atras')));
+    final cerrar = tester.getRect(
+      find.byKey(const ValueKey('solicitar-cerrar')),
+    );
+    final paso = tester.getRect(find.text('2 de 4 · Aplicación'));
+    final titulo = tester.getRect(find.text('Publicar solicitud'));
+    expect(paso.left, greaterThanOrEqualTo(atras.right));
+    expect(cerrar.left, greaterThanOrEqualTo(paso.right));
+    expect(titulo.top, greaterThanOrEqualTo(cerrar.bottom - 1));
+  });
+
+  testWidgets('la ✕ cierra el flujo', (tester) async {
+    prepararPantalla(tester, _telefono);
+    await tester.pumpWidget(
+      envolver(
+        repositorio: repo,
+        child: Builder(
+          builder: (context) => TextButton(
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => Scaffold(
+                  body: BlocProvider.value(
+                    value: cubit,
+                    child: SolicitarVista(alSolicitado: (_) {}),
+                  ),
+                ),
+              ),
+            ),
+            child: const Text('abrir'),
+          ),
+        ),
+      ),
+    );
+    unawaited(cubit.cargar());
+    await tester.tap(find.text('abrir'));
+    await tester.pumpAndSettle();
+    expect(find.text('1 de 4'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('solicitar-cerrar')));
+    await tester.pumpAndSettle();
+    expect(find.text('1 de 4'), findsNothing);
+    expect(find.text('abrir'), findsOneWidget);
   });
 
   testWidgets('el paso anterior conserva lo escrito', (tester) async {

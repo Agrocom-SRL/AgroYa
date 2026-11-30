@@ -74,8 +74,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('3 de 4'), findsOneWidget);
 
-    await tester.tap(find.byKey(const ValueKey('fecha-2')));
-    await tester.pumpAndSettle();
+    await tocar(find.byKey(const ValueKey('fecha-2')));
     await tester.tap(find.byKey(continuar));
     await tester.pumpAndSettle();
     expect(find.text('4 de 4'), findsOneWidget);
