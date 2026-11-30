@@ -2,7 +2,8 @@
 // dos flavors: todas usan la plantilla `PaginaPerfilCampo` (cabecera verde
 // también en el piloto, ADR 0029), su texto sale de la escala
 // `EscalaPaginaCampo` (nada de `textTheme` suelto ni tamaños propios),
-// ninguna pinta ámbar y su botón principal es verde de marca. Las pruebas de fuente vigilan el código; las de
+// ninguna pinta ámbar (salvo la vista previa de Apariencia, que enseña el
+// 60/30/10) y su botón principal es verde de marca. Las pruebas de fuente vigilan el código; las de
 // widget, lo que se pinta.
 
 import 'dart:io';
@@ -82,7 +83,11 @@ void main() {
     test('ninguna pinta ámbar ni un CTA sin el tono de la plantilla', () {
       for (final ruta in [..._paginas, ..._piezas]) {
         final codigo = File(ruta).readAsStringSync();
-        expect(codigo.contains('paleta.ambar'), isFalse, reason: ruta);
+        // Apariencia es la excepción: su vista previa enseña el 60/30/10 y
+        // por eso pinta el ámbar del 10 % (pedido del dueño, 2026-11-30).
+        if (ruta != 'lib/nucleo/ui/ajustes/apariencia_pantalla.dart') {
+          expect(codigo.contains('paleta.ambar'), isFalse, reason: ruta);
+        }
         // Todo botón principal declara su tono (el de la plantilla).
         final botones = RegExp(
           r'(BotonPrimarioCampo|BotonPrincipalMarketplace)\(',
