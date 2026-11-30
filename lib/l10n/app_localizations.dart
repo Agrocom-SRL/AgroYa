@@ -3482,12 +3482,6 @@ abstract class AppLocalizations {
   /// **'(opcional)'**
   String get uiOpcional;
 
-  /// No description provided for @comunEnviando.
-  ///
-  /// In es, this message translates to:
-  /// **'{texto}, enviando'**
-  String comunEnviando(String texto);
-
   /// No description provided for @comunFoto.
   ///
   /// In es, this message translates to:

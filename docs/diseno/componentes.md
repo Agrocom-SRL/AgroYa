@@ -269,7 +269,7 @@ Las piezas que arman las pantallas del cliente (handoff «DronAgro Cliente»). S
 | `TarjetaOfertaCampo` | `componentes/tarjeta_oferta_campo.dart` | `letra` (círculo de 44 green-100, nunca una foto), `titulo`, `calificacion` + `cantidadCalificaciones` (o `textoSinCalificacion`), `dron`, `pastillas`, `precio` + `unidadPrecio` (mono 26/700), `etiquetaTotal` + `total`, `expandida`, `alExpandir`, `textoVerOferta` + `claveVerOferta`, `contenido` (detalle y acciones, desplegada), `etiquetaSemantica`. Plegada muestra «Ver oferta» y toda la tarjeta despliega; el cambio de alto se anima y respeta «reducir movimiento». Qué tarjeta está desplegada lo decide la pantalla. |
 | Pasos de «Publicar solicitud» y su confirmación | `lib/cliente/solicitar/presentation/pasos_solicitud.dart`, `confirmacion_publicada.dart` | Cabecera con `IndicadorPasosCampo`, los cuatro pasos y la confirmación a pantalla completa (green-900 con la foto a sangre); casillas de fecha y bloques privados de la pantalla. |
 
-`BotonPrincipal`, `BotonSecundario` y `BarraAvance` de `lib/cliente/comun/presentation/` siguen en las pantallas del cliente que todavía no adoptan el catálogo (detalle, seguimiento, calificar, precio final, reclamo); cada pantalla pasa a `BotonPrimarioCampo` y `BotonSecundarioCampo` al rediseñarse y el archivo se borra con su último uso.
+Todas las pantallas del cliente usan `BotonPrimarioCampo` y `BotonSecundarioCampo` para sus acciones y `BarraProgresoCampo` (`componentes/barra_progreso_campo.dart`: `fraccion`, `etiqueta` para el lector de pantalla, `alto`; en el cliente, borde de la paleta con relleno en el acento legible, y se desliza al valor nuevo salvo con «reducir movimiento») para el avance del servicio.
 
 ## Dependencia nueva
 

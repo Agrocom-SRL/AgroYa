@@ -681,8 +681,6 @@
   "componentesPasoDe": "Paso {indice} de {total}: {etiqueta}",
   "@componentesPasoDe": {"placeholders": {"indice": {"type": "int"}, "total": {"type": "int"}, "etiqueta": {"type": "String"}}},
   "uiOpcional": "(opcional)",
-  "comunEnviando": "{texto}, enviando",
-  "@comunEnviando": {"placeholders": {"texto": {"type": "String"}}},
   "comunFoto": "Foto",
   "comunEscribePrecioParaVer": "Escribe un precio para ver el total.",
   "comunTotalEstimadoPor": "Total estimado: {valor} por {hectareas}",

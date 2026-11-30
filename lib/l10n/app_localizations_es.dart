@@ -2097,11 +2097,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get uiOpcional => '(opcional)';
 
   @override
-  String comunEnviando(String texto) {
-    return '$texto, enviando';
-  }
-
-  @override
   String get comunFoto => 'Foto';
 
   @override
