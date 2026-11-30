@@ -66,6 +66,7 @@ export 'navegacion_adaptativa_campo.dart';
 export 'nota_inline_campo.dart';
 export 'nota_tecnica_campo.dart';
 export 'oferta_servicio_campo.dart';
+export 'opcion_grande_campo.dart';
 export 'opcion_seleccionable_campo.dart';
 export 'pagina_perfil_campo.dart';
 export 'pestanas_campo.dart';

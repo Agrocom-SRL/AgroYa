@@ -51,3 +51,11 @@ Aportadas por el dueño (carpeta `drones`), descargadas de internet. **Licencia 
 |---|---|---|---|
 | `dron_preparacion.jpg` | `Fumigacion-con-dron-fortalece-el-manejo-de-cultivos1-1200x800.jpeg` | Licencia de uso comercial por verificar | Preparación del equipo y vacío de la pestaña Servicio del piloto |
 | `mando_rc.jpg` | `Fumigacion-con-dron-fortalece-el-manejo-de-cultivos2.jpeg` | Licencia de uso comercial por verificar | Vacío de «Mis ofertas» del piloto |
+
+## Fotos de «Mis drones» (piloto, 30/11/2026)
+
+Aportadas por el dueño, descargadas de internet. **Licencia de uso comercial por verificar** antes de publicar un APK o IPA fuera del equipo. Convertida a JPEG (`sips`, calidad 78), ancho máximo 800 px, por debajo de 300 KB. Se lee de `ImagenesCampo.dronEnTierra` / `ImagenesCampo.deDron`.
+
+| Archivo | Archivo original (nombre con el que llegó) | Fuente / licencia | Uso |
+|---|---|---|---|
+| `dron_en_tierra.jpg` | `Fumigacion-con-dron-fortalece-el-manejo-de-cultivos1-1200x800.jpeg` | Licencia de uso comercial por verificar | «Mis drones»: foto de referencia de un dron sin foto propia del modelo (el T50 usa `fondo_dron_agras_t50.jpg`) |

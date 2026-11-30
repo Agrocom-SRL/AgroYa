@@ -4514,6 +4514,12 @@ class AppLocalizationsEs extends AppLocalizations {
       'Actualizando el estado de tu cuenta';
 
   @override
+  String get cuentaEstadoTitulo => 'Estado de tu cuenta';
+
+  @override
+  String get cuentaEstadoFaltanDocumentos => 'Faltan documentos';
+
+  @override
   String get documentosTitulo => 'Mis documentos';
 
   @override

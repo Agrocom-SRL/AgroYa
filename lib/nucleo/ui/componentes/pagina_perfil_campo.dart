@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../flavor.dart';
 import '../paleta_campo.dart';
 import '../tema_campo.dart';
 import '../tipografia_campo.dart';
@@ -58,11 +57,15 @@ abstract final class EscalaPaginaCampo {
 /// desde el Perfil o desde su menú ⋮ (datos personales, contraseña,
 /// contactos, calificaciones, privacidad, apariencia, notificaciones).
 ///
-/// - En el `cliente`: cabecera verde ([CabeceraVerdeCampo]) con flecha de
-///   volver y [titulo], cuerpo sobre el fondo de la paleta con tarjetas
-///   blancas sin borde ([TarjetaPaginaCampo], [GrupoFilasCampo]).
-/// - En el `piloto`: la barra de su tema (modo campo, ADR 0008), con el
-///   mismo cuerpo y pie.
+/// Cabecera verde ([CabeceraVerdeCampo]) con flecha de volver y [titulo],
+/// cuerpo sobre el fondo de la paleta con tarjetas blancas
+/// ([TarjetaPaginaCampo], [GrupoFilasCampo]); sin borde en el `cliente` y
+/// con el borde tenue de la tarjeta compacta en el `piloto`. Es la misma
+/// forma en los dos flavors (ADR 0029): el piloto la lee en sus tokens AAA —
+/// en su claro, título blanco sobre green-900 (`#0F3D2A`, 12,9:1); en el
+/// oscuro, blanco sobre el verde de cabecera `#24562F` (8,6:1). La banda de
+/// la página solo lleva el título en `sobreCabecera`: el secundario de
+/// cabecera (6,4:1 en el oscuro) no se usa en el piloto.
 ///
 /// [pie] es la acción principal, anclada abajo en la zona del pulgar
 /// (un [BotonPrimarioCampo] con [tonoPrincipal]); sin acción principal,
@@ -102,40 +105,82 @@ class PaginaPerfilCampo extends StatelessWidget {
   /// Ancho máximo del cuerpo en tableta.
   static const double anchoMaximo = 560;
 
-  /// Tono del botón principal de estas páginas: verde de marca en el
-  /// `cliente` (el ámbar queda para el CTA del marketplace, regla 60/30/10);
-  /// el `piloto` conserva su ámbar de modo campo.
+  /// Tono del botón principal de estas páginas: verde de marca en los dos
+  /// flavors (el ámbar queda para el CTA del marketplace, regla 60/30/10).
+  /// En el piloto el verde es su acento AAA: blanco sobre `#155535` en el
+  /// claro (8,8:1) y negro sobre `#8EE08F` en el oscuro.
   static TonoBotonCampo tonoPrincipal(BuildContext context) =>
-      context.temaCampo.flavor == Flavor.cliente
-      ? TonoBotonCampo.marca
-      : TonoBotonCampo.accion;
+      TonoBotonCampo.marca;
+
+  /// Escala de texto de la cabecera para que ninguna palabra del [titulo] se
+  /// parta: con el texto muy ampliado («Disponibilidad» al 200 % en un
+  /// teléfono de 360), la baja justo hasta que la palabra más larga entre en
+  /// el [ancho] de la banda; si ya entra, deja la del sistema.
+  static TextScaler escalaTitulo(
+    BuildContext context,
+    String titulo,
+    double ancho, {
+    required bool conVolver,
+  }) {
+    final sistema = MediaQuery.textScalerOf(context);
+    final estilo = conVolver
+        ? TipografiaCampo.tituloPagina
+        : TipografiaCampo.saludo;
+    final disponible =
+        ancho -
+        EspaciadoCampo.margenCliente -
+        (conVolver
+            ? EspaciadoCampo.xs * 2 + ObjetivoTactilCampo.minimo
+            : EspaciadoCampo.margenCliente);
+    final palabras = titulo.split(RegExp(r'\s+'));
+    var mayor = 0.0;
+    for (final palabra in palabras) {
+      final medida = TextPainter(
+        text: TextSpan(text: palabra, style: estilo),
+        textDirection: Directionality.of(context),
+        maxLines: 1,
+      )..layout();
+      if (medida.width > mayor) mayor = medida.width;
+      medida.dispose();
+    }
+    final tamano = estilo.fontSize ?? 20;
+    final factor = sistema.scale(tamano) / tamano;
+    if (mayor <= 0 || mayor * factor <= disponible - EspaciadoCampo.xs) {
+      return sistema;
+    }
+    // Un margen de holgura: el corte de línea redondea al píxel.
+    final ajustado = (disponible - EspaciadoCampo.xs) / mayor;
+    return TextScaler.linear(ajustado < 1 ? 1 : ajustado);
+  }
 
   @override
   Widget build(BuildContext context) {
     final paleta = context.paleta;
-    final cliente = context.temaCampo.flavor == Flavor.cliente;
     final puedeVolver = conVolver && Navigator.of(context).canPop();
     final contenido = CuerpoConPieCampo(cuerpo: cuerpo, pie: pie);
-    if (!cliente) {
-      return Scaffold(
-        appBar: AppBar(
-          title: Text(titulo),
-          automaticallyImplyLeading: conVolver,
-        ),
-        body: contenido,
-      );
-    }
     return Scaffold(
       backgroundColor: paleta.fondo,
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          CabeceraVerdeCampo(
-            titulo: titulo,
-            alVolver: puedeVolver
-                ? () => Navigator.of(context).maybePop()
-                : null,
-            etiquetaVolver: etiquetaVolver,
+          LayoutBuilder(
+            builder: (context, restricciones) => MediaQuery(
+              data: MediaQuery.of(context).copyWith(
+                textScaler: escalaTitulo(
+                  context,
+                  titulo,
+                  restricciones.maxWidth,
+                  conVolver: puedeVolver,
+                ),
+              ),
+              child: CabeceraVerdeCampo(
+                titulo: titulo,
+                alVolver: puedeVolver
+                    ? () => Navigator.of(context).maybePop()
+                    : null,
+                etiquetaVolver: etiquetaVolver,
+              ),
+            ),
           ),
           Expanded(child: contenido),
         ],

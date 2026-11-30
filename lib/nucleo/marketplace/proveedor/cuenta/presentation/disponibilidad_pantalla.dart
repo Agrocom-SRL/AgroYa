@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../../l10n/app_localizations.dart';
-import '../../../../ui/paleta_campo.dart';
+import '../../../../ui/componentes/componentes_campo.dart';
 import '../../../../ui/tokens_campo.dart';
 import '../../../ui/marketplace_ui.dart';
 import '../../negociacion/domain/negociacion_repositorios.dart';
@@ -11,8 +11,11 @@ import '../domain/cuenta_proveedor.dart';
 import 'disponibilidad_cubit.dart';
 import 'textos_cuenta.dart';
 
-/// El interruptor de disponibilidad: desactivarse a mano y ver los parámetros
-/// de aviso. Cambiarlo es una llamada en línea; sin red no cambia y lo dice.
+/// Disponibilidad del piloto: «Disponible», «Ocupado» o «En trabajo» como
+/// tres opciones grandes ([OpcionGrandeCampo]) y, debajo, el resumen de sus
+/// notificaciones de solicitudes con el acceso a ajustarlas. Página del
+/// perfil ([PaginaPerfilCampo]). Cambiarla es una llamada en línea: sin red
+/// no cambia y lo dice.
 class DisponibilidadPantalla extends StatelessWidget {
   const DisponibilidadPantalla({super.key});
 
@@ -25,9 +28,9 @@ class DisponibilidadPantalla extends StatelessWidget {
         context.read<AvisosRepositorio>(),
         l10n,
       )..cargar(),
-      child: Scaffold(
-        appBar: AppBar(title: Text(l10n.disponibilidadTitulo)),
-        body: const _Cuerpo(),
+      child: PaginaPerfilCampo(
+        titulo: l10n.disponibilidadTitulo,
+        cuerpo: const _Cuerpo(),
       ),
     );
   }
@@ -39,13 +42,9 @@ class _Cuerpo extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final texto = Theme.of(context).textTheme;
-    final paleta = context.paleta;
     return BlocBuilder<DisponibilidadCubit, DisponibilidadEstado>(
       builder: (context, estado) {
-        if (estado.cargando) {
-          return const Center(child: CircularProgressIndicator());
-        }
+        if (estado.cargando) return const _Cargando();
         final propia = estado.propia;
         if (estado.error || propia == null) {
           return EstadoErrorMarketplace(
@@ -59,13 +58,13 @@ class _Cuerpo extends StatelessWidget {
         }
         final p = estado.preferencias;
         return ListView(
-          padding: const EdgeInsets.all(EspaciadoCampo.l),
+          padding: PaginaPerfilCampo.relleno,
           children: [
             Text(
               l10n.disponibilidadIntro,
-              style: texto.bodyLarge?.copyWith(color: paleta.textoSecundario),
+              style: EscalaPaginaCampo.cuerpo(context),
             ),
-            const SizedBox(height: EspaciadoCampo.l),
+            const SizedBox(height: PaginaPerfilCampo.separacion),
             if (propia.laCambioLaEmpresa) ...[
               AvisoMarketplace(
                 key: const Key('disponibilidad-empresa-te-marco'),
@@ -95,76 +94,83 @@ class _Cuerpo extends StatelessWidget {
               ),
               const SizedBox(height: EspaciadoCampo.m),
             ],
-            Semantics(
-              liveRegion: true,
-              child: Text(
-                l10n.disponibilidadEstadoActual(propia.valor.etiqueta(l10n)),
-                style: texto.titleMedium,
+            Padding(
+              padding: const EdgeInsets.only(
+                left: EspaciadoCampo.xs,
+                bottom: EspaciadoCampo.s,
+              ),
+              child: Semantics(
+                liveRegion: true,
+                header: true,
+                child: Text(
+                  l10n.disponibilidadEstadoActual(propia.valor.etiqueta(l10n)),
+                  style: EscalaPaginaCampo.rotuloGrupo(context),
+                ),
               ),
             ),
-            const SizedBox(height: EspaciadoCampo.s),
             for (final v in Disponibilidad.values) ...[
-              _Opcion(
-                valor: v,
+              OpcionGrandeCampo(
+                key: Key('disponibilidad-${v.codigo}'),
+                icono: v.icono,
+                titulo: v.etiqueta(l10n),
+                detalle: v.detalle(l10n),
                 seleccionada: v == propia.valor,
-                habilitada: !estado.cambiando,
+                onTap: estado.cambiando
+                    ? null
+                    : () {
+                        HapticaCampo.seleccion();
+                        context.read<DisponibilidadCubit>().cambiar(v);
+                      },
               ),
               const SizedBox(height: EspaciadoCampo.s),
             ],
-            const SizedBox(height: EspaciadoCampo.l),
-            Text(l10n.disponibilidadTusAvisos, style: texto.titleMedium),
-            const SizedBox(height: EspaciadoCampo.s),
-            SuperficieMarketplace(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    p.nuevasSolicitudes
-                        ? l10n.disponibilidadAvisosActivos
-                        : l10n.disponibilidadAvisosApagados,
-                    style: texto.bodyLarge,
+            const SizedBox(height: PaginaPerfilCampo.separacion),
+            GrupoFilasCampo(
+              titulo: l10n.disponibilidadTusAvisos,
+              filas: [
+                FilaAjusteCampo(
+                  icono: p.nuevasSolicitudes
+                      ? Icons.notifications_active_outlined
+                      : Icons.notifications_off_outlined,
+                  titulo: p.nuevasSolicitudes
+                      ? l10n.disponibilidadAvisosActivos
+                      : l10n.disponibilidadAvisosApagados,
+                ),
+                FilaAjusteCampo(
+                  icono: Icons.straighten_rounded,
+                  titulo: l10n.disponibilidadHectareasMinimas(
+                    p.hectareasMinimas?.toString() ??
+                        l10n.disponibilidadCualquiera,
                   ),
-                  const SizedBox(height: EspaciadoCampo.xs),
-                  Text(
-                    l10n.disponibilidadHectareasMinimas(
-                      p.hectareasMinimas?.toString() ??
-                          l10n.disponibilidadCualquiera,
-                    ),
-                    style: texto.bodyMedium,
+                ),
+                FilaAjusteCampo(
+                  icono: Icons.map_outlined,
+                  titulo: l10n.disponibilidadDepartamentosExcluidos(
+                    p.departamentosExcluidos.length,
                   ),
-                  Text(
-                    l10n.disponibilidadDepartamentosExcluidos(
-                      p.departamentosExcluidos.length,
-                    ),
-                    style: texto.bodyMedium,
+                ),
+                FilaAjusteCampo(
+                  icono: Icons.water_drop_outlined,
+                  titulo: l10n.disponibilidadTiposExcluidos(
+                    p.tiposAplicacionExcluidos.length,
                   ),
-                  Text(
-                    l10n.disponibilidadTiposExcluidos(
-                      p.tiposAplicacionExcluidos.length,
-                    ),
-                    style: texto.bodyMedium,
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: EspaciadoCampo.s),
-            TextButton.icon(
-              key: const Key('disponibilidad-ajustar-avisos'),
-              style: TextButton.styleFrom(
-                minimumSize: const Size.fromHeight(ObjetivoTactilCampo.guantes),
-              ),
-              onPressed: () async {
-                await Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder: (_) => const AvisosPantalla(),
-                  ),
-                );
-                if (context.mounted) {
-                  context.read<DisponibilidadCubit>().cargar();
-                }
-              },
-              icon: const Icon(Icons.tune_rounded),
-              label: Text(l10n.disponibilidadAjustarAvisos),
+                ),
+                FilaAjusteCampo(
+                  clave: const Key('disponibilidad-ajustar-avisos'),
+                  icono: Icons.tune_rounded,
+                  titulo: l10n.disponibilidadAjustarAvisos,
+                  alToque: () async {
+                    await Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => const AvisosPantalla(),
+                      ),
+                    );
+                    if (context.mounted) {
+                      context.read<DisponibilidadCubit>().cargar();
+                    }
+                  },
+                ),
+              ],
             ),
           ],
         );
@@ -173,83 +179,29 @@ class _Cuerpo extends StatelessWidget {
   }
 }
 
-class _Opcion extends StatelessWidget {
-  const _Opcion({
-    required this.valor,
-    required this.seleccionada,
-    required this.habilitada,
-  });
-
-  final Disponibilidad valor;
-  final bool seleccionada;
-  final bool habilitada;
+/// Esqueleto con la forma de la página: la intro, las tres opciones y el
+/// grupo de notificaciones.
+class _Cargando extends StatelessWidget {
+  const _Cargando();
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final texto = Theme.of(context).textTheme;
-    final paleta = context.paleta;
-    return Semantics(
-      button: true,
-      selected: seleccionada,
-      inMutuallyExclusiveGroup: true,
-      enabled: habilitada,
-      label: '${valor.etiqueta(l10n)}. ${valor.detalle(l10n)}',
-      excludeSemantics: true,
-      onTap: habilitada ? () => _elegir(context) : null,
-      child: SuperficieMarketplace(
-        key: Key('disponibilidad-${valor.codigo}'),
-        onTap: habilitada ? () => _elegir(context) : null,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(
-            minHeight: ObjetivoTactilCampo.guantes - EspaciadoCampo.xxl,
+    return ListView(
+      padding: PaginaPerfilCampo.relleno,
+      physics: const NeverScrollableScrollPhysics(),
+      children: [
+        const EsqueletoCampo(alto: 40),
+        const SizedBox(height: PaginaPerfilCampo.separacion),
+        for (var i = 0; i < Disponibilidad.values.length; i++) ...[
+          const EsqueletoCampo(
+            alto: OpcionGrandeCampo.altoMinimo,
+            radio: RadioCampo.tarjetaCompacta,
           ),
-          child: Row(
-            children: [
-              Icon(
-                valor.icono,
-                color: seleccionada
-                    ? paleta.acentoTexto
-                    : paleta.textoSecundario,
-              ),
-              const SizedBox(width: EspaciadoCampo.m),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(valor.etiqueta(l10n), style: texto.titleMedium),
-                    Text(
-                      valor.detalle(l10n),
-                      style: texto.bodyMedium?.copyWith(
-                        color: paleta.textoSecundario,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              // La marca de elegido es un ícono, no solo color; entra con
-              // un fundido corto que respeta «reducir movimiento».
-              AnimatedOpacity(
-                duration: MovimientoCampo.duracion(
-                  context,
-                  MovimientoCampo.rapida,
-                ),
-                curve: MovimientoCampo.entrada,
-                opacity: seleccionada ? 1 : 0,
-                child: Icon(
-                  Icons.check_circle_rounded,
-                  color: paleta.acentoTexto,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
+          const SizedBox(height: EspaciadoCampo.s),
+        ],
+        const SizedBox(height: PaginaPerfilCampo.separacion),
+        const EsqueletoCampo(alto: 200, radio: RadioCampo.tarjetaCompacta),
+      ],
     );
-  }
-
-  void _elegir(BuildContext context) {
-    HapticaCampo.seleccion();
-    context.read<DisponibilidadCubit>().cambiar(valor);
   }
 }

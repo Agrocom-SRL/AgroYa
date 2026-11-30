@@ -9,7 +9,8 @@ import '../../../dominio/dominio.dart';
 import '../../../ui/marketplace_ui.dart';
 
 /// Hectáreas por mes y zonas de cobertura del proveedor. Salen del perfil:
-/// allí solo queda el enlace «Hectáreas y zonas».
+/// allí solo queda el enlace «Hectáreas y zonas». Página del perfil
+/// ([PaginaPerfilCampo]): el gráfico en una tarjeta y las zonas en otra.
 class ActividadPantalla extends StatelessWidget {
   const ActividadPantalla({
     required this.meses,
@@ -23,21 +24,23 @@ class ActividadPantalla extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
-    final texto = Theme.of(context).textTheme;
     Widget titulo(String s) => Padding(
       padding: const EdgeInsets.only(bottom: EspaciadoCampo.m),
-      child: Semantics(header: true, child: Text(s, style: texto.titleLarge)),
+      child: TituloSeccionPaginaCampo(titulo: s),
     );
-    return Scaffold(
-      appBar: AppBar(title: Text(t.perfilPilActividad)),
-      body: ListView(
-        padding: const EdgeInsets.all(EspaciadoCampo.l),
+    return PaginaPerfilCampo(
+      titulo: t.perfilPilActividad,
+      cuerpo: ListView(
+        padding: PaginaPerfilCampo.relleno,
         children: EntradaCampo.escalonar([
           titulo(t.perfilProveedorHectareasMes),
           if (meses.every((m) => m.hectareas.sign <= 0))
-            Text(t.perfilProveedorHectareasMesVacio, style: texto.bodyMedium)
+            Text(
+              t.perfilProveedorHectareasMesVacio,
+              style: EscalaPaginaCampo.cuerpo(context),
+            )
           else
-            SuperficieMarketplace(
+            TarjetaPaginaCampo(
               child: SizedBox(
                 height: 180,
                 child: GraficoHectareasProveedor(meses: meses),
@@ -45,18 +48,20 @@ class ActividadPantalla extends StatelessWidget {
             ),
           const SizedBox(height: EspaciadoCampo.xl),
           titulo(t.perfilProveedorZonas),
-          Wrap(
-            spacing: EspaciadoCampo.s,
-            runSpacing: EspaciadoCampo.s,
-            children: [
-              for (final z in zonas)
-                ChipEstadoMarketplace(
-                  etiqueta: z,
-                  etiquetaSemantica: t.perfilProveedorZonaSemantica(z),
-                  tono: TonoEstado.neutro,
-                  icono: Icons.place_outlined,
-                ),
-            ],
+          TarjetaPaginaCampo(
+            child: Wrap(
+              spacing: EspaciadoCampo.s,
+              runSpacing: EspaciadoCampo.s,
+              children: [
+                for (final z in zonas)
+                  ChipEstadoMarketplace(
+                    etiqueta: z,
+                    etiquetaSemantica: t.perfilProveedorZonaSemantica(z),
+                    tono: TonoEstado.neutro,
+                    icono: Icons.place_outlined,
+                  ),
+              ],
+            ),
           ),
         ]),
       ),
@@ -73,7 +78,7 @@ class GraficoHectareasProveedor extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final paleta = context.paleta;
-    final estilo = Theme.of(context).textTheme.labelSmall;
+    final estilo = EscalaPaginaCampo.rotuloGrupo(context);
     // Conversión a `double` solo para dibujar la barra: el valor mostrado
     // sigue siendo el `Decimal` (ADR 0002).
     final altos = [for (final m in meses) m.hectareas.toDouble()];

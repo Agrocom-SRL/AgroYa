@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../../l10n/app_localizations.dart';
 import '../../../../permisos/domain/permiso.dart';
 import '../../../../permisos/presentation/hoja_permiso.dart';
+import '../../../../ui/componentes/componentes_campo.dart';
 import '../../../../ui/paleta_campo.dart';
 import '../../../../ui/tokens_campo.dart';
 import '../../../foto_preparador.dart';
@@ -26,7 +27,9 @@ Future<void> abrirDocumentos(
 
 /// Lista de documentos que lanza la cámara por ítem. Cada uno tiene su estado
 /// (falta, subiendo, en revisión, aprobado, rechazado, vencido, no se envió)
-/// y su acción.
+/// y su acción. Página del perfil ([PaginaPerfilCampo]): una tarjeta por
+/// documento, con la casilla del estado (ícono y texto, no solo color). Las
+/// fotos no se muestran ni se guardan: solo su estado.
 class DocumentosPantalla extends StatelessWidget {
   const DocumentosPantalla({super.key});
 
@@ -39,9 +42,9 @@ class DocumentosPantalla extends StatelessWidget {
         context.read<PreparadorFoto>(),
         l10n,
       )..cargar(),
-      child: Scaffold(
-        appBar: AppBar(title: Text(l10n.documentosTitulo)),
-        body: const _Lista(),
+      child: PaginaPerfilCampo(
+        titulo: l10n.documentosTitulo,
+        cuerpo: const _Lista(),
       ),
     );
   }
@@ -53,12 +56,20 @@ class _Lista extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final texto = Theme.of(context).textTheme;
-    final paleta = context.paleta;
     return BlocBuilder<DocumentosCubit, DocumentosEstado>(
       builder: (context, estado) {
         if (estado.cargando) {
-          return const Center(child: CircularProgressIndicator());
+          return ListView(
+            padding: PaginaPerfilCampo.relleno,
+            physics: const NeverScrollableScrollPhysics(),
+            children: const [
+              EsqueletoCampo(alto: 40),
+              SizedBox(height: PaginaPerfilCampo.separacion),
+              EsqueletoCampo(alto: 136, radio: RadioCampo.tarjetaCompacta),
+              SizedBox(height: EspaciadoCampo.m),
+              EsqueletoCampo(alto: 136, radio: RadioCampo.tarjetaCompacta),
+            ],
+          );
         }
         if (estado.error) {
           return EstadoErrorMarketplace(
@@ -71,11 +82,11 @@ class _Lista extends StatelessWidget {
           );
         }
         return ListView(
-          padding: const EdgeInsets.all(EspaciadoCampo.l),
+          padding: PaginaPerfilCampo.relleno,
           children: [
             Text(
               l10n.documentosIntro,
-              style: texto.bodyLarge?.copyWith(color: paleta.textoSecundario),
+              style: EscalaPaginaCampo.cuerpo(context),
             ),
             if (estado.aviso != null) ...[
               const SizedBox(height: EspaciadoCampo.m),
@@ -87,7 +98,7 @@ class _Lista extends StatelessWidget {
                 ),
               ),
             ],
-            const SizedBox(height: EspaciadoCampo.l),
+            const SizedBox(height: PaginaPerfilCampo.separacion),
             if (estado.items.isEmpty)
               EstadoVacioMarketplace(
                 icono: Icons.task_alt_rounded,
@@ -168,17 +179,20 @@ class _FilaDocumento extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final texto = Theme.of(context).textTheme;
     final paleta = context.paleta;
     final nombre = item.tipo.etiqueta(l10n);
     final etapa = item.etapa.etiqueta(l10n);
-    final color = switch (item.etapa) {
-      EtapaDocumento.aprobado => paleta.exito,
+    final conError = switch (item.etapa) {
       EtapaDocumento.rechazado ||
       EtapaDocumento.vencido ||
-      EtapaDocumento.errorEnvio => paleta.error,
-      _ => paleta.textoSecundario,
+      EtapaDocumento.errorEnvio => true,
+      _ => false,
     };
+    final color = item.etapa == EtapaDocumento.aprobado
+        ? paleta.exito
+        : conError
+        ? paleta.error
+        : paleta.textoSecundario;
     final detalle = switch (item.etapa) {
       EtapaDocumento.rechazado || EtapaDocumento.errorEnvio => item.mensaje,
       _ when item.venceEn != null => l10n.documentosVence(
@@ -191,7 +205,7 @@ class _FilaDocumento extends StatelessWidget {
       EtapaDocumento.errorEnvio => l10n.documentosReintentar,
       _ => l10n.documentosVolverATomar,
     };
-    return SuperficieMarketplace(
+    return TarjetaPaginaCampo(
       key: Key('documento-${item.tipo.codigo}'),
       child: Semantics(
         container: true,
@@ -202,25 +216,43 @@ class _FilaDocumento extends StatelessWidget {
             Row(
               children: [
                 ExcludeSemantics(
-                  // El cambio de estado se anima corto; con «reducir
-                  // movimiento» es instantáneo.
-                  child: AnimatedSwitcher(
-                    duration: MovimientoCampo.duracion(
-                      context,
-                      MovimientoCampo.rapida,
+                  // Casilla del estado: green-100 (o el contenedor de error);
+                  // el cambio se anima corto y con «reducir movimiento» es
+                  // instantáneo.
+                  child: Container(
+                    width: FilaAjusteCampo.ladoIcono,
+                    height: FilaAjusteCampo.ladoIcono,
+                    decoration: BoxDecoration(
+                      color: conError
+                          ? paleta.errorContenedor
+                          : paleta.acentoContenedor,
+                      borderRadius: BorderRadius.circular(RadioCampo.chip),
                     ),
-                    switchInCurve: MovimientoCampo.entrada,
-                    child: item.etapa == EtapaDocumento.subiendo
-                        ? const SizedBox.square(
-                            key: ValueKey('subiendo'),
-                            dimension: 24,
-                            child: CircularProgressIndicator(strokeWidth: 3),
-                          )
-                        : Icon(
-                            item.etapa.icono,
-                            key: ValueKey(item.etapa),
-                            color: color,
-                          ),
+                    alignment: Alignment.center,
+                    child: AnimatedSwitcher(
+                      duration: MovimientoCampo.duracion(
+                        context,
+                        MovimientoCampo.rapida,
+                      ),
+                      switchInCurve: MovimientoCampo.entrada,
+                      child: item.etapa == EtapaDocumento.subiendo
+                          ? SizedBox.square(
+                              key: const ValueKey('subiendo'),
+                              dimension: 20,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2.5,
+                                color: paleta.sobreAcentoContenedor,
+                              ),
+                            )
+                          : Icon(
+                              item.etapa.icono,
+                              key: ValueKey(item.etapa),
+                              size: 20,
+                              color: conError
+                                  ? paleta.sobreErrorContenedor
+                                  : paleta.sobreAcentoContenedor,
+                            ),
+                    ),
                   ),
                 ),
                 const SizedBox(width: EspaciadoCampo.m),
@@ -229,17 +261,20 @@ class _FilaDocumento extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(nombre, style: texto.titleMedium),
+                        Text(
+                          nombre,
+                          style: EscalaPaginaCampo.tituloFila(context),
+                        ),
                         Text(
                           etapa,
-                          style: texto.bodyMedium?.copyWith(color: color),
+                          style: EscalaPaginaCampo.secundario(
+                            context,
+                          ).copyWith(color: color),
                         ),
                         if (detalle != null)
                           Text(
                             detalle,
-                            style: texto.bodyMedium?.copyWith(
-                              color: paleta.textoSecundario,
-                            ),
+                            style: EscalaPaginaCampo.secundario(context),
                           ),
                       ],
                     ),
@@ -249,25 +284,16 @@ class _FilaDocumento extends StatelessWidget {
             ),
             if (item.puedeCapturar) ...[
               const SizedBox(height: EspaciadoCampo.m),
-              SizedBox(
-                width: double.infinity,
-                child: OutlinedButton.icon(
-                  key: Key('documento-${item.tipo.codigo}-accion'),
-                  style: OutlinedButton.styleFrom(
-                    minimumSize: const Size.fromHeight(
-                      ObjetivoTactilCampo.guantes,
-                    ),
-                  ),
-                  onPressed: () => item.etapa == EtapaDocumento.errorEnvio
-                      ? context.read<DocumentosCubit>().reintentar(item.tipo)
-                      : _capturar(context),
-                  icon: Icon(
-                    item.etapa == EtapaDocumento.errorEnvio
-                        ? Icons.refresh_rounded
-                        : Icons.photo_camera_outlined,
-                  ),
-                  label: Text(etiquetaBoton),
-                ),
+              BotonSecundarioCampo(
+                key: Key('documento-${item.tipo.codigo}-accion'),
+                anchoCompleto: true,
+                onPressed: () => item.etapa == EtapaDocumento.errorEnvio
+                    ? context.read<DocumentosCubit>().reintentar(item.tipo)
+                    : _capturar(context),
+                icono: item.etapa == EtapaDocumento.errorEnvio
+                    ? Icons.refresh_rounded
+                    : Icons.photo_camera_outlined,
+                texto: etiquetaBoton,
               ),
               if (item.etapa == EtapaDocumento.errorEnvio)
                 TextButton(

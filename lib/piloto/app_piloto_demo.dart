@@ -103,18 +103,10 @@ class _ShellPilotoState extends State<ShellPiloto> {
       widget.conectividad ?? ConectividadFalsa();
 
   void _verDrones() {
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => Scaffold(
-          appBar: AppBar(
-            title: Text(
-              AppLocalizations.of(context).perfilProveedorDronLicencia,
-            ),
-          ),
-          body: const DronesPantalla(),
-        ),
-      ),
-    );
+    // «Mis drones» es una página del perfil: trae su propia cabecera.
+    Navigator.of(
+      context,
+    ).push(MaterialPageRoute<void>(builder: (_) => const DronesPantalla()));
   }
 
   @override
