@@ -3,6 +3,7 @@
 // usuario bajo el sol.
 
 import 'package:agrocom_field/nucleo/flavor.dart';
+import 'package:agrocom_field/nucleo/ui/colores_campo.dart';
 import 'package:agrocom_field/nucleo/ui/contraste_wcag.dart';
 import 'package:agrocom_field/nucleo/ui/paleta_campo.dart';
 import 'package:agrocom_field/nucleo/ui/tema_campo.dart';
@@ -175,6 +176,26 @@ void main() {
     expect(ContrasteWcag.ratio(p.cabecera, fondo), greaterThanOrEqualTo(2));
     for (final verde in [p.acentoContenedor, p.navegacionActiva]) {
       expect(verde.computeLuminance(), greaterThan(fondo.computeLuminance()));
+    }
+  });
+
+  test('el mapa vacío del oscuro es neutro, sobre el fondo y bajo la '
+      'superficie, y los pines se leen encima', () {
+    const mapa = ColoresCampo.mapaVacioOscuro;
+    final p = PaletaCampo.oscuro;
+    final canales = [mapa.r, mapa.g, mapa.b].map((c) => (c * 255).round());
+    expect(
+      canales.reduce((a, b) => a > b ? a : b) -
+          canales.reduce((a, b) => a < b ? a : b),
+      lessThanOrEqualTo(4),
+    );
+    expect(mapa.computeLuminance(), greaterThan(p.fondo.computeLuminance()));
+    expect(mapa.computeLuminance(), lessThan(p.superficie.computeLuminance()));
+    for (final pin in [p.acento, p.ambar]) {
+      expect(
+        ContrasteWcag.ratio(pin, mapa),
+        greaterThanOrEqualTo(ContrasteWcag.aaaTexto),
+      );
     }
   });
 

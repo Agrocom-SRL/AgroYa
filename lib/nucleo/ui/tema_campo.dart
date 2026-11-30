@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../flavor.dart';
+import 'borde_chip_campo.dart';
 import 'colores_campo.dart';
 import 'paleta_campo.dart';
 import 'tipografia_campo.dart';
@@ -279,6 +280,7 @@ abstract final class AgrocomThemeCampo {
                 textStyle: estiloBoton,
               ),
       ),
+      chipTheme: chipTema(paleta, flavor: flavor),
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: paleta.superficie,
         indicatorColor: paleta.acentoContenedor,
@@ -318,6 +320,78 @@ abstract final class AgrocomThemeCampo {
         ),
       ),
       extensions: [tema, paleta],
+    );
+  }
+
+  /// Caja de un chip de Material: su área táctil, 48 en el cliente y 56 en
+  /// el piloto (guantes, ADR 0008).
+  static double altoChip(Flavor flavor) => flavor == Flavor.cliente
+      ? ObjetivoTactilCampo.minimo
+      : ObjetivoTactilCampo.guantes;
+
+  /// Lo que lo visible del chip se mete arriba y abajo dentro de su caja:
+  /// queda 8 más bajo que el área táctil (40 y 48), como
+  /// `OpcionSeleccionableCampo`.
+  static const double margenChip = EspaciadoCampo.xs;
+
+  /// Grosor del borde del chip, elegido o no.
+  static const double bordeChip = 1.5;
+
+  /// Tema de los `ChoiceChip` y `FilterChip` de Material con el lenguaje de
+  /// `OpcionSeleccionableCampo`: superficie con el borde de la paleta;
+  /// elegido, green-100 (`acentoContenedor`) con el borde en el acento,
+  /// texto y check en `sobreAcentoContenedor` (AAA en los dos temas). El
+  /// check queda verde: lo pinta el chip y no admite la marca ámbar. Una
+  /// pantalla que pasa sus propios colores (la bandeja) los conserva.
+  static ChipThemeData chipTema(PaletaCampo paleta, {required Flavor flavor}) {
+    // Relleno vertical que lleva la etiqueta de una línea (14 × 1,3) a la
+    // caja del flavor; el chip suma además el grosor del borde arriba y
+    // abajo, por eso el borde mide lo mismo elegido o no (si cambiara, el
+    // chip saltaría al elegirlo). Con texto ampliado el chip crece.
+    final relleno =
+        (altoChip(flavor) -
+            TipografiaCampo.etiquetaCampo.fontSize! *
+                TipografiaCampo.etiquetaCampo.height! -
+            bordeChip * 2) /
+        2;
+    bool elegido(Set<WidgetState> e) => e.contains(WidgetState.selected);
+    bool apagado(Set<WidgetState> e) => e.contains(WidgetState.disabled);
+    return ChipThemeData(
+      color: WidgetStateProperty.resolveWith(
+        (e) => elegido(e)
+            ? paleta.acentoContenedor
+            : apagado(e)
+            ? paleta.superficie2
+            : paleta.superficie,
+      ),
+      side: WidgetStateBorderSide.resolveWith(
+        (e) => elegido(e)
+            ? BorderSide(color: paleta.acento, width: bordeChip)
+            : BorderSide(color: paleta.borde, width: bordeChip),
+      ),
+      shape: const BordeChipCampo(
+        radio: RadioCampo.media,
+        margenVertical: margenChip,
+      ),
+      labelStyle: TipografiaCampo.etiquetaCampo.copyWith(
+        color: WidgetStateColor.resolveWith(
+          (e) => elegido(e)
+              ? paleta.sobreAcentoContenedor
+              : apagado(e)
+              ? paleta.textoSecundario
+              : paleta.texto,
+        ),
+      ),
+      checkmarkColor: paleta.sobreAcentoContenedor,
+      iconTheme: IconThemeData(color: paleta.textoSecundario, size: 18),
+      showCheckmark: true,
+      elevation: 0,
+      pressElevation: 0,
+      padding: EdgeInsets.symmetric(
+        horizontal: EspaciadoCampo.s,
+        vertical: relleno,
+      ),
+      labelPadding: const EdgeInsets.symmetric(horizontal: EspaciadoCampo.xs),
     );
   }
 
