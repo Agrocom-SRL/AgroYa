@@ -191,21 +191,6 @@ class AppLocalizationsEs extends AppLocalizations {
       'Revisa tu conexión y vuelve a intentarlo.';
 
   @override
-  String get lotesTitulo => 'Lotes';
-
-  @override
-  String get lotesVacioTitulo => 'Todavía no tienes lotes';
-
-  @override
-  String get lotesVacioDetalle =>
-      'Marca tu primer lote en el mapa al publicar una solicitud. Queda guardado para la próxima vez.';
-
-  @override
-  String lotesLoteDetalle(String zona, String cultivo) {
-    return '$zona · $cultivo';
-  }
-
-  @override
   String get propiedadesTitulo => 'Mis propiedades';
 
   @override

@@ -64,12 +64,6 @@
   "perfilErrorCargaTitulo": "No pudimos cargar tu perfil",
   "perfilErrorCargaDetalle": "Revisa tu conexión y vuelve a intentarlo.",
 
-  "lotesTitulo": "Lotes",
-  "lotesVacioTitulo": "Todavía no tienes lotes",
-  "lotesVacioDetalle": "Marca tu primer lote en el mapa al publicar una solicitud. Queda guardado para la próxima vez.",
-  "lotesLoteDetalle": "{zona} · {cultivo}",
-  "@lotesLoteDetalle": {"placeholders": {"zona": {"type": "String"}, "cultivo": {"type": "String"}}},
-
   "propiedadesTitulo": "Mis propiedades",
   "propiedadesResumen": "{cantidad} · {hectareas}",
   "@propiedadesResumen": {"placeholders": {"cantidad": {"type": "int"}, "hectareas": {"type": "String"}}},

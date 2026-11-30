@@ -418,30 +418,6 @@ abstract class AppLocalizations {
   /// **'Revisa tu conexión y vuelve a intentarlo.'**
   String get perfilErrorCargaDetalle;
 
-  /// No description provided for @lotesTitulo.
-  ///
-  /// In es, this message translates to:
-  /// **'Lotes'**
-  String get lotesTitulo;
-
-  /// No description provided for @lotesVacioTitulo.
-  ///
-  /// In es, this message translates to:
-  /// **'Todavía no tienes lotes'**
-  String get lotesVacioTitulo;
-
-  /// No description provided for @lotesVacioDetalle.
-  ///
-  /// In es, this message translates to:
-  /// **'Marca tu primer lote en el mapa al publicar una solicitud. Queda guardado para la próxima vez.'**
-  String get lotesVacioDetalle;
-
-  /// No description provided for @lotesLoteDetalle.
-  ///
-  /// In es, this message translates to:
-  /// **'{zona} · {cultivo}'**
-  String lotesLoteDetalle(String zona, String cultivo);
-
   /// No description provided for @propiedadesTitulo.
   ///
   /// In es, this message translates to:

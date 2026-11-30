@@ -1,5 +1,5 @@
 // Goldens de las pantallas nuevas de las fases 4 y 5 del plan 02: perfil del
-// cliente, lotes, contactos, perfil público del piloto, chat con foto y
+// cliente, contactos, perfil público del piloto, chat con foto y
 // evento del sistema, precio final por confirmar, y los estados vacío y de
 // error de envío. Cada una en claro (teléfono chico y grande) y oscuro
 // (grande), más el texto al 200 % en el chico; un desborde falla antes de
@@ -16,7 +16,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:agrocom_field/cliente/contactos/presentation/contactos_pantalla.dart';
 import 'package:agrocom_field/cliente/demo/almacen_demo_cliente.dart';
 import 'package:agrocom_field/cliente/cuenta/presentation/cuenta_pantalla.dart';
-import 'package:agrocom_field/cliente/lotes/presentation/lotes_pantalla.dart';
 import 'package:agrocom_field/cliente/ofertas/domain/oferta_recibida.dart';
 import 'package:agrocom_field/cliente/ofertas/presentation/perfil_proveedor_pantalla.dart';
 import 'package:agrocom_field/cliente/seguimiento/domain/seguimiento.dart';
@@ -83,7 +82,6 @@ void main() {
     'perfil_cliente',
     () => _conTema(const Scaffold(body: CuentaPantalla())),
   );
-  matriz('lotes', () => LotesPantalla(alPublicar: () {}));
   matriz('contactos', () => const ContactosPantalla());
   matriz(
     'perfil_publico_piloto',
