@@ -13,7 +13,6 @@ import 'package:agrocom_field/nucleo/marketplace/proveedor/negociacion/presentat
 import 'package:agrocom_field/nucleo/marketplace/proveedor/negociacion/presentation/solicitud_detalle_pantalla.dart';
 import 'package:agrocom_field/nucleo/ui/componentes/tarjeta_foto_estado_campo.dart';
 import 'package:agrocom_field/nucleo/marketplace/ui/mapa_con_hoja_campo.dart';
-import 'package:agrocom_field/nucleo/marketplace/ui/superficie_marketplace.dart';
 import 'package:agrocom_field/nucleo/ui/componentes/tarjeta_foto_fila_campo.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
