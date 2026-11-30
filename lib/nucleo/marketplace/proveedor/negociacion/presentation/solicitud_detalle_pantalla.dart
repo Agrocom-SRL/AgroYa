@@ -90,12 +90,16 @@ class _VistaState extends State<_Vista> {
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                // La cabecera de pasto de las páginas del piloto (sólida en
+                // el oscuro de campo), con solo el título en la banda.
                 CabeceraVerdeCampo(
                   titulo:
                       widget.solicitud.zona ??
                       l10n.proveedorNegociacionSolicitud,
                   alVolver: () => Navigator.of(context).maybePop(),
                   etiquetaVolver: l10n.proveedorNegociacionVolver,
+                  ladoVolver: ladoTactilPiloto(context),
+                  conPasto: true,
                 ),
                 Expanded(
                   child: EstadoErrorMarketplace(
@@ -197,27 +201,7 @@ class _Contenido extends StatelessWidget {
         servicio: context.read<DependenciasEjecucion>().ubicacion,
       ),
       const SizedBox(height: EspaciadoCampo.l),
-      TarjetaTotalCampo(
-        key: const ValueKey('detalle-propuesta'),
-        titulo: l10n.proveedorNegociacionClientePropone,
-        cifra: l10n.pilotoOfertarPrecioClienteValor(
-          FormatoMarketplace.bs(s.precioHaPropuesto),
-        ),
-        detalle: [
-          l10n.proveedorNegociacionTotalEstimado(
-            FormatoMarketplace.bs(s.montoPropuesto),
-          ),
-          l10n.pilotoDetalleTotalCalculo(
-            FormatoMarketplace.hectareas(s.hectareas),
-            FormatoMarketplace.bs(s.precioHaPropuesto),
-          ),
-        ].join(' · '),
-        nota: s.ofertasVigentes == 0
-            ? l10n.proveedorNegociacionTodaviaTieneOfertasPrimero
-            : s.ofertasVigentes == 1
-            ? l10n.proveedorNegociacionTieneOfertaVigente
-            : l10n.proveedorNegociacionTieneOfertasVigentes(s.ofertasVigentes),
-      ),
+      _TarjetaPropuesta(solicitud: s),
       if (s.justificacionPrecio != null) ...[
         const SizedBox(height: EspaciadoCampo.m),
         TarjetaPaginaCampo(
@@ -357,6 +341,137 @@ class _Contenido extends StatelessWidget {
           ],
         );
       },
+    );
+  }
+}
+
+/// Lo que propone el cliente, en una tarjeta clara (sin el bloque green-900
+/// de `TarjetaTotalCampo`): el rótulo pequeño, el precio por hectárea como
+/// cifra protagonista en mono con la unidad pegada, el total al precio del
+/// cliente con su cálculo y, tras un divisor, cuántas ofertas tiene (nunca
+/// sus precios). Es una tarjeta local mientras el catálogo no tenga una
+/// variante clara de la tarjeta de total.
+class _TarjetaPropuesta extends StatelessWidget {
+  const _TarjetaPropuesta({required this.solicitud});
+
+  final SolicitudAbierta solicitud;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final paleta = context.paleta;
+    final s = solicitud;
+    final ofertas = s.ofertasVigentes == 0
+        ? l10n.proveedorNegociacionTodaviaTieneOfertasPrimero
+        : s.ofertasVigentes == 1
+        ? l10n.proveedorNegociacionTieneOfertaVigente
+        : l10n.proveedorNegociacionTieneOfertasVigentes(s.ofertasVigentes);
+    final precio = FormatoMarketplace.bs(s.precioHaPropuesto);
+    final calculo = l10n.pilotoDetalleTotalCalculo(
+      FormatoMarketplace.hectareas(s.hectareas),
+      precio,
+    );
+    return MergeSemantics(
+      key: const ValueKey('detalle-propuesta'),
+      child: TarjetaPaginaCampo(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              l10n.proveedorNegociacionClientePropone,
+              style: EscalaPaginaCampo.rotuloGrupo(context),
+            ),
+            const SizedBox(height: EspaciadoCampo.xs),
+            Text.rich(
+              TextSpan(
+                children: [
+                  // La moneda delante, más chica: en mono el espacio de
+                  // 36 se ve doble.
+                  TextSpan(
+                    text: 'Bs ',
+                    style: TipografiaCampo.cifraMedia.copyWith(
+                      color: paleta.texto,
+                    ),
+                  ),
+                  TextSpan(
+                    text: FormatoMarketplace.bsNumero(s.precioHaPropuesto),
+                    style: TipografiaCampo.cifraHeroe.copyWith(
+                      color: paleta.texto,
+                    ),
+                  ),
+                  TextSpan(
+                    text: l10n.ofertasPorHa,
+                    style: TipografiaCampo.cifraSecundaria.copyWith(
+                      color: paleta.textoSecundario,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ],
+              ),
+              key: const ValueKey('detalle-precio-cliente'),
+            ),
+            const SizedBox(height: EspaciadoCampo.m),
+            Wrap(
+              crossAxisAlignment: WrapCrossAlignment.end,
+              spacing: EspaciadoCampo.s,
+              runSpacing: EspaciadoCampo.xs,
+              children: [
+                Text(
+                  l10n.pilotoDetalleTotalCliente,
+                  style: EscalaPaginaCampo.secundario(context),
+                ),
+                Text.rich(
+                  TextSpan(
+                    children: [
+                      TextSpan(
+                        text: 'Bs ',
+                        style: TipografiaCampo.cifraSecundaria.copyWith(
+                          color: paleta.texto,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      TextSpan(
+                        text: FormatoMarketplace.bsNumero(s.montoPropuesto),
+                        style: TipografiaCampo.cifraDato.copyWith(
+                          color: paleta.texto,
+                        ),
+                      ),
+                    ],
+                  ),
+                  key: const ValueKey('detalle-total-cliente'),
+                ),
+              ],
+            ),
+            const SizedBox(height: EspaciadoCampo.xs),
+            Text(
+              calculo,
+              style: TipografiaCampo.cifraSecundaria.copyWith(
+                color: paleta.textoSecundario,
+              ),
+            ),
+            Divider(height: EspaciadoCampo.xl, color: paleta.borde),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                ExcludeSemantics(
+                  child: Icon(
+                    Icons.groups_outlined,
+                    size: 20,
+                    color: paleta.acentoTexto,
+                  ),
+                ),
+                const SizedBox(width: EspaciadoCampo.s),
+                Expanded(
+                  child: Text(
+                    ofertas,
+                    style: EscalaPaginaCampo.secundario(context),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
@@ -506,7 +621,8 @@ class _Terreno extends StatelessWidget {
   }
 }
 
-/// Etiqueta (14/500 secundaria) y texto en párrafo; se lee «etiqueta: texto».
+/// Etiqueta pequeña (12/700 secundaria) y texto en párrafo; se lee
+/// «etiqueta: texto».
 class _Bloque extends StatelessWidget {
   const _Bloque({
     required this.etiqueta,
@@ -533,13 +649,7 @@ class _Bloque extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            etiqueta,
-            style: TipografiaCampo.etiquetaCampo.copyWith(
-              color: paleta.textoSecundario,
-              fontWeight: FontWeight.w500,
-            ),
-          ),
+          Text(etiqueta, style: EscalaPaginaCampo.rotuloGrupo(context)),
           const SizedBox(height: EspaciadoCampo.xs),
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,

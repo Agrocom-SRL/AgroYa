@@ -2970,11 +2970,11 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get proveedorDronCiclosBateria => 'CICLOS DE BATERÍA';
+  String get proveedorDronCiclosBateria => 'Ciclos de batería';
 
   @override
   String proveedorDronDe(int cicloMaximoBateria) {
-    return ' de $cicloMaximoBateria';
+    return '/$cicloMaximoBateria';
   }
 
   @override
@@ -3582,7 +3582,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String proveedorNegociacionAceptarPor(String precioHaPropuesto) {
-    return 'Aceptar $precioHaPropuesto por ha';
+    return 'Aceptar $precioHaPropuesto/ha';
   }
 
   @override
@@ -6024,6 +6024,11 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get avisosLeida => 'Leída';
+
+  @override
+  String avisosSinLeerCantidad(int cantidad) {
+    return '$cantidad sin leer';
+  }
 
   @override
   String get avisosCanalesTitulo => 'Canales de notificación';

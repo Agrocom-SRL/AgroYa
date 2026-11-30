@@ -4808,13 +4808,13 @@ abstract class AppLocalizations {
   /// No description provided for @proveedorDronCiclosBateria.
   ///
   /// In es, this message translates to:
-  /// **'CICLOS DE BATERÍA'**
+  /// **'Ciclos de batería'**
   String get proveedorDronCiclosBateria;
 
   /// No description provided for @proveedorDronDe.
   ///
   /// In es, this message translates to:
-  /// **' de {cicloMaximoBateria}'**
+  /// **'/{cicloMaximoBateria}'**
   String proveedorDronDe(int cicloMaximoBateria);
 
   /// No description provided for @proveedorDronBateriaCumplioVidaUtil.
@@ -5819,7 +5819,7 @@ abstract class AppLocalizations {
   /// No description provided for @proveedorNegociacionAceptarPor.
   ///
   /// In es, this message translates to:
-  /// **'Aceptar {precioHaPropuesto} por ha'**
+  /// **'Aceptar {precioHaPropuesto}/ha'**
   String proveedorNegociacionAceptarPor(String precioHaPropuesto);
 
   /// No description provided for @proveedorNegociacionContraofertarPrecio.
@@ -9668,6 +9668,12 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Leída'**
   String get avisosLeida;
+
+  /// No description provided for @avisosSinLeerCantidad.
+  ///
+  /// In es, this message translates to:
+  /// **'{cantidad} sin leer'**
+  String avisosSinLeerCantidad(int cantidad);
 
   /// No description provided for @avisosCanalesTitulo.
   ///

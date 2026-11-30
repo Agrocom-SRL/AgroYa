@@ -11,6 +11,9 @@ import 'package:agrocom_field/nucleo/marketplace/proveedor/negociacion/presentat
 import 'package:agrocom_field/nucleo/marketplace/proveedor/negociacion/presentation/mis_ofertas_pantalla.dart';
 import 'package:agrocom_field/nucleo/marketplace/proveedor/negociacion/presentation/piezas_mercado.dart';
 import 'package:agrocom_field/nucleo/marketplace/proveedor/negociacion/presentation/solicitud_detalle_pantalla.dart';
+import 'package:agrocom_field/nucleo/ui/componentes/cabecera_verde_campo.dart';
+import 'package:agrocom_field/nucleo/ui/componentes/chip_compacto_campo.dart';
+import 'package:agrocom_field/nucleo/ui/componentes/tarjeta_total_campo.dart';
 import 'package:agrocom_field/nucleo/ui/componentes/tarjeta_foto_estado_campo.dart';
 import 'package:agrocom_field/nucleo/marketplace/ui/mapa_con_hoja_campo.dart';
 import 'package:agrocom_field/nucleo/ui/componentes/tarjeta_foto_fila_campo.dart';
@@ -517,6 +520,33 @@ void main() {
       expect(find.textContaining('no ves su nombre'), findsOneWidget);
     });
 
+    testWidgets('lo que propone el cliente va en una tarjeta clara, sin el '
+        'bloque green-900, con la cifra en mono y la unidad pegada', (
+      tester,
+    ) async {
+      await abrir(tester, id: 1);
+      await bajarHasta(tester, find.text('El cliente propone'));
+      expect(find.byType(TarjetaTotalCampo), findsNothing);
+      final precio = tester.widget<Text>(
+        find.byKey(const ValueKey('detalle-precio-cliente')),
+      );
+      expect(precio.textSpan!.toPlainText(), 'Bs 121/ha');
+      expect(
+        find.byKey(const ValueKey('detalle-total-cliente')),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('sin red al abrir, la cabecera lleva el pasto', (tester) async {
+      entorno.almacenNegociacion.enLinea = false;
+      await abrir(tester, id: 1);
+      final cabecera = tester.widget<CabeceraVerdeCampo>(
+        find.byType(CabeceraVerdeCampo),
+      );
+      expect(cabecera.conPasto, isTrue);
+      expect(cabecera.ladoVolver, greaterThanOrEqualTo(56));
+    });
+
     testWidgets('la acción principal es «Ofertar» y mide 56 o más', (
       tester,
     ) async {
@@ -748,6 +778,25 @@ void main() {
       );
     });
 
+    testWidgets('cabecera de pasto con el lote en una pastilla y sin AppBar', (
+      tester,
+    ) async {
+      await montar(
+        tester,
+        const ChatPantalla(solicitudId: 10, subtitulo: 'Lote Norte'),
+        dependencias: entorno.dependencias,
+        envolverEnScaffold: false,
+      );
+      await esperar(tester);
+      expect(find.byType(AppBar), findsNothing);
+      final cabecera = tester.widget<CabeceraVerdeCampo>(
+        find.byType(CabeceraVerdeCampo),
+      );
+      expect(cabecera.conPasto, isTrue);
+      expect(cabecera.subtitulo, isNull);
+      expect(find.byKey(const ValueKey('chat-lote')), findsOneWidget);
+    });
+
     testWidgets('sin mensajes, el vacío orienta', (tester) async {
       await montar(
         tester,
@@ -810,7 +859,7 @@ void main() {
         envolverEnScaffold: false,
       );
       await esperar(tester);
-      await tester.tap(find.widgetWithText(FilterChip, 'Valles'));
+      await tester.tap(find.widgetWithText(ChipCompactoCampo, 'Valles'));
       await esperar(tester);
       expect(
         entorno.almacenNegociacion.preferencias.macrorregiones.map(

@@ -3,7 +3,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../../l10n/app_localizations.dart';
 import '../../../../ui/componentes/hoja_inferior_campo.dart';
+import '../../../../ui/componentes/icono_burbuja_campo.dart';
 import '../../../../ui/paleta_campo.dart';
+import '../../../../ui/tipografia_campo.dart';
 import '../../../../ui/tokens_campo.dart';
 import '../../../dominio/geo.dart';
 import '../../../ui/boton_principal_marketplace.dart';
@@ -49,7 +51,6 @@ class _Contenido extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final paleta = context.paleta;
-    final texto = Theme.of(context).textTheme;
     final cubit = context.read<DistanciaCubit>();
     return BlocBuilder<DistanciaCubit, DistanciaEstado>(
       builder: (context, e) {
@@ -89,22 +90,28 @@ class _Contenido extends StatelessWidget {
             child: Row(
               key: const ValueKey('distancia-al-lote'),
               children: [
-                Icon(
+                // La casilla green-100 de las filas del catálogo: el mismo
+                // ícono y tamaño que el resto de la página.
+                IconoBurbujaCampo(
                   e.fase == FaseDistancia.lista
                       ? Icons.near_me_rounded
                       : Icons.near_me_outlined,
-                  color: paleta.acentoTexto,
                 ),
                 const SizedBox(width: EspaciadoCampo.m),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(titulo, style: texto.titleSmall),
+                      Text(
+                        titulo,
+                        style: TipografiaCampo.etiquetaCampo.copyWith(
+                          color: paleta.texto,
+                        ),
+                      ),
                       if (detalle != null)
                         Text(
                           detalle,
-                          style: texto.bodySmall?.copyWith(
+                          style: TipografiaCampo.ayuda.copyWith(
                             color: paleta.textoSecundario,
                           ),
                         ),
@@ -112,10 +119,13 @@ class _Contenido extends StatelessWidget {
                   ),
                 ),
                 if (calculando)
-                  const SizedBox(
+                  SizedBox(
                     width: 24,
                     height: 24,
-                    child: CircularProgressIndicator(strokeWidth: 2),
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: paleta.acento,
+                    ),
                   )
                 else if (hayAccion)
                   TextButton(
