@@ -10,6 +10,10 @@ enum TipoTerreno { limpio, conObstaculos }
 /// Presentación del producto que se aplica.
 enum TipoProducto { liquido, solido }
 
+/// Por qué el cliente declara urgente su solicitud (opcional). El piloto lo
+/// ve junto a la insignia «Urgente» (ADR 0023).
+enum MotivoUrgencia { plaga, siembra, cosecha, clima, otro }
+
 /// Lo que el cliente declara al agregar una propiedad: la ubicación marcada
 /// con un punto (dentro de [lote]), sus hectáreas, el estado del terreno, la
 /// distancia desde la hacienda y cómo se llega. No hay contorno dibujado.
@@ -34,6 +38,15 @@ class SolicitudSinConexion implements Exception {
   const SolicitudSinConexion();
 }
 
+/// El servidor no deja publicar porque la cuenta todavía no está aprobada
+/// (`403 cuenta_no_aprobada`, ADR 0046). La app no lo decide: lo muestra.
+class SolicitudCuentaNoAprobada implements Exception {
+  const SolicitudCuentaNoAprobada([this.mensaje]);
+
+  /// Lo que dijo el servidor, si lo dijo.
+  final String? mensaje;
+}
+
 /// Lo que el cliente declara para abrir su solicitud a los pilotos.
 /// `claveIdempotencia` nace en el dispositivo al abrir el formulario para que
 /// un reintento no cree dos solicitudes (ADR 0009).
@@ -54,6 +67,9 @@ class NuevaSolicitud {
     this.distanciaKm,
     this.tipoProducto = TipoProducto.liquido,
     this.aplicaciones = 1,
+    this.urgente = false,
+    this.fechaLimite,
+    this.motivoUrgencia,
   });
 
   final Lote lote;
@@ -91,6 +107,16 @@ class NuevaSolicitud {
 
   /// Cuántas aplicaciones se ejecutarán en la fumigación.
   final int aplicaciones;
+
+  /// La declara el cliente con el interruptor «Es urgente»; la app nunca la
+  /// marca sola (ADR 0023).
+  final bool urgente;
+
+  /// Fecha límite de una solicitud urgente: obligatoria si [urgente].
+  final DateTime? fechaLimite;
+
+  /// Motivo opcional de la urgencia.
+  final MotivoUrgencia? motivoUrgencia;
 
   /// Total estimado con el precio propuesto.
   Decimal get total => hectareas * precioHa;

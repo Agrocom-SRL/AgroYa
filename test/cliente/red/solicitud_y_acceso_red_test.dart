@@ -75,11 +75,7 @@ void main() {
           '/api/solicitudes',
           cuerpo: {'solicitudes': [], 'pagina': 1, 'paginas': 1, 'total': 0},
         );
-      repo = SolicitudRed(
-        red.http,
-        red.fuente,
-        reloj: () => DateTime(2026, 11, 24, 9),
-      );
+      repo = SolicitudRed(red.http, red.fuente);
       lote = (await repo.lotesDelCliente()).single;
     });
 
@@ -119,13 +115,57 @@ void main() {
         'Terreno limpio.\nProducto líquido.\nAplicaciones: 1.\n'
         'Hay una línea eléctrica al sur',
       );
-      expect(borrador['urgente'], isTrue);
+      // La fecha es para mañana, pero la urgencia la declara el cliente: la
+      // app no la deduce (ADR 0023).
+      expect(borrador['urgente'], isFalse);
       expect(
         red.servidor.de('POST', '/api/solicitudes/31/publicar'),
         hasLength(1),
       );
       // Ya no existe estimación de tarifa: el precio lo negocian las partes.
       expect(red.servidor.de('GET', '/api/solicitudes/31/estimacion'), isEmpty);
+    });
+
+    test('una urgente viaja con su fecha límite y su motivo', () async {
+      await repo.publicar(
+        NuevaSolicitud(
+          lote: lote,
+          hectareas: Decimal.parse('60'),
+          cultivo: 'Soya',
+          producto: 'Herbicida',
+          fechaDeseada: DateTime(2026, 11, 25),
+          precioHa: Decimal.parse('120'),
+          claveIdempotencia: 'clave-u',
+          urgente: true,
+          fechaLimite: DateTime(2026, 11, 27),
+          motivoUrgencia: MotivoUrgencia.plaga,
+        ),
+      );
+      final borrador =
+          red.servidor.de('POST', '/api/solicitudes').single.cuerpo! as Map;
+      expect(borrador['urgente'], isTrue);
+      expect(
+        borrador['observaciones'],
+        startsWith('Urgente: fecha límite 2026-11-27, por plaga.\n'),
+      );
+    });
+
+    test('el 403 cuenta_no_aprobada al publicar se traduce', () async {
+      red.servidor.responder(
+        'POST',
+        '/api/solicitudes/31/publicar',
+        codigo: 403,
+        cuerpo: {
+          'message': 'Tu cuenta está en revisión.',
+          'codigo': 'cuenta_no_aprobada',
+          'estado': 'pendiente',
+          'falta': <String>[],
+        },
+      );
+      await expectLater(
+        repo.publicar(nueva()),
+        throwsA(isA<SolicitudCuentaNoAprobada>()),
+      );
     });
 
     test('un reintento con los mismos datos manda el mismo uuid', () async {

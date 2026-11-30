@@ -11,10 +11,15 @@ abstract final class ReglasSolicitud {
   /// Cuántos días hacia adelante se ofrecen para elegir.
   static const diasOfrecidos = 14;
 
-  /// Un pedido con menos de esta cantidad de días de anticipación se marca
-  /// como urgente para los pilotos. No lleva recargo: el precio lo negocian
-  /// las partes.
-  static const diasUrgencia = 2;
+  /// Una fecha deseada a menos de estos días muestra la sugerencia de marcar
+  /// la solicitud como urgente; nunca la marca sola. Es el valor por defecto
+  /// de `dias_sugerencia` del catálogo de urgencia, que el contrato todavía
+  /// no publica (`docs/gestion/brechas-api.md`).
+  static const diasSugerenciaUrgencia = 2;
+
+  /// Hasta cuántos días desde hoy se ofrece la fecha límite de una urgente;
+  /// valor por defecto del tope del catálogo de urgencia.
+  static const topeFechaLimiteDias = 14;
 
   /// Superficie máxima de una sola solicitud, en hectáreas.
   static final hectareasMaximas = Decimal.fromInt(5000);
@@ -44,8 +49,33 @@ abstract final class ReglasSolicitud {
     return null;
   }
 
-  static bool esUrgente(DateTime fecha, DateTime ahora) =>
-      _diasHasta(fecha, ahora) < diasUrgencia;
+  /// Si conviene sugerir «¿Es urgente?» para [fecha]. Solo decide si se
+  /// muestra la sugerencia: la urgencia la declara el cliente (ADR 0023).
+  static bool sugerirUrgente(DateTime fecha, DateTime ahora) =>
+      _diasHasta(fecha, ahora) < diasSugerenciaUrgencia;
+
+  /// Fechas límite que se pueden elegir: de hoy hasta el tope.
+  static List<DateTime> fechasLimiteDisponibles(DateTime ahora) => [
+    for (var i = 0; i <= topeFechaLimiteDias; i++)
+      DateTime(ahora.year, ahora.month, ahora.day + i),
+  ];
+
+  /// Qué falla de la fecha límite de una urgente; `null` si sirve. Ayuda a
+  /// no enviar algo que el servidor va a rechazar; el servidor decide.
+  static ErrorFechaLimite? errorDeFechaLimite(
+    DateTime? limite,
+    DateTime ahora, {
+    DateTime? fechaDeseada,
+  }) {
+    if (limite == null) return ErrorFechaLimite.requerida;
+    final dias = _diasHasta(limite, ahora);
+    if (dias < 0) return ErrorFechaLimite.pasada;
+    if (dias > topeFechaLimiteDias) return ErrorFechaLimite.fueraDeRango;
+    if (fechaDeseada != null && _dia(limite).isBefore(_dia(fechaDeseada))) {
+      return ErrorFechaLimite.anteriorAFechaDeseada;
+    }
+    return null;
+  }
 
   /// Interpreta lo que el cliente escribió como hectáreas («85,5» o «85.5»).
   /// Devuelve `null` si no es un número. Nunca pasa por `double`.
@@ -100,3 +130,6 @@ enum ErrorHectareas {
 
 /// Por qué no sirve el precio por hectárea. La pantalla lo traduce a texto.
 enum ErrorPrecio { vacio, noEsNumero, noPositivo, decimales }
+
+/// Por qué no sirve la fecha límite de una urgente. La pantalla lo traduce.
+enum ErrorFechaLimite { requerida, pasada, fueraDeRango, anteriorAFechaDeseada }

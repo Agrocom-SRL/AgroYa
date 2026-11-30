@@ -9,7 +9,6 @@ import '../../red/cliente_http.dart';
 import '../../red/fuente_solicitudes.dart';
 import '../../red/mapeo_solicitud.dart';
 import '../../solicitudes/domain/solicitud.dart';
-import '../domain/reglas_solicitud.dart';
 import '../domain/solicitud_repositorio.dart';
 
 /// Publicación de solicitudes contra la API.
@@ -21,29 +20,22 @@ import '../domain/solicitud_repositorio.dart';
 /// cambiar un dato crea un borrador nuevo. Los borradores no se muestran en
 /// el historial.
 class SolicitudRed implements SolicitudRepositorio {
-  SolicitudRed(
-    this._http,
-    this._fuente, {
-    Uuid? uuid,
-    DateTime Function()? reloj,
-  }) : _uuid = uuid ?? const Uuid(),
-       _reloj = reloj ?? DateTime.now;
+  SolicitudRed(this._http, this._fuente, {Uuid? uuid})
+    : _uuid = uuid ?? const Uuid();
 
   final ClienteHttp _http;
   final FuenteSolicitudes _fuente;
   final Uuid _uuid;
-  final DateTime Function() _reloj;
 
   /// Terrenos que esta sesión creó a partir de un contorno dibujado, por el
   /// id local del lote, para no crear dos veces el mismo.
   final _terrenosCreados = <String, int>{};
 
   static const _productos = [
-    'Glifosato 480 SL + coadyuvante',
-    'Fungicida triazol + estrobilurina',
-    'Insecticida piretroide',
-    'Herbicida de preemergencia',
-    'Fertilizante foliar',
+    'Herbicida',
+    'Fungicida',
+    'Insecticida',
+    'Fertilizante',
   ];
 
   static const _cultivos = [
@@ -88,7 +80,13 @@ class SolicitudRed implements SolicitudRepositorio {
       try {
         final r = await _http.enviar('/api/solicitudes/$id/publicar');
         crudo = Map<String, dynamic>.from(r['solicitud'] as Map);
-      } on OperacionRechazada {
+      } on OperacionRechazada catch (e) {
+        // La cuenta todavía no está aprobada: el servidor no deja publicar
+        // (ADR 0046). El borrador queda y se publica cuando la aprueben; la
+        // pantalla lo explica con su propio texto.
+        if (e.motivo == 'cuenta_no_aprobada') {
+          throw const SolicitudCuentaNoAprobada();
+        }
         // Un reintento después de que la primera publicación sí llegó: el
         // servidor ya no la deja publicar, pero la solicitud existe.
         crudo = await _fuente.crudo('$id');
@@ -109,7 +107,8 @@ class SolicitudRed implements SolicitudRepositorio {
         '${s.claveIdempotencia}|${s.lote.id}|${s.hectareas}|${s.producto}|'
         '${s.cultivo}|${MapeoSolicitud.diaApi(desde)}|${s.precioHa}|'
         '${s.observaciones}|${s.contactoId}|${s.tipoTerreno.name}|'
-        '${s.distanciaKm}|${s.tipoProducto.name}|${s.aplicaciones}';
+        '${s.distanciaKm}|${s.tipoProducto.name}|${s.aplicaciones}|'
+        '${s.urgente}|${s.fechaLimite}|${s.motivoUrgencia?.name}';
     final terrenoId = await _terrenoDe(s.lote, s.accesos);
     final observaciones = _observaciones(s);
     final r = await _http.enviar(
@@ -124,7 +123,9 @@ class SolicitudRed implements SolicitudRepositorio {
         'aporta_producto': 'cliente',
         'ventana_desde': MapeoSolicitud.diaApi(desde),
         'ventana_hasta': MapeoSolicitud.diaApi(hasta),
-        'urgente': ReglasSolicitud.esUrgente(desde, _reloj()),
+        // La urgencia la declara el cliente; la app no la deduce de la fecha
+        // (ADR 0023).
+        'urgente': s.urgente,
         'observaciones': ?observaciones,
         'contacto_id': ?s.contactoId,
         'precio_ha_propuesto': '${s.precioHa}',
@@ -142,11 +143,16 @@ class SolicitudRed implements SolicitudRepositorio {
   }
 
   /// Mientras el contrato no tenga `tipo_terreno`, `distancia_hacienda_km`,
-  /// `tipo_producto` ni `numero_aplicaciones` (pendiente en `agrocom-api`),
-  /// esos datos viajan
-  /// como primera línea de las observaciones, para que el piloto los lea.
+  /// `tipo_producto`, `numero_aplicaciones`, `fecha_limite` ni
+  /// `motivo_urgencia` (pendiente en `agrocom-api`), esos datos viajan como
+  /// primeras líneas de las observaciones, para que el piloto los lea.
   static String? _observaciones(NuevaSolicitud s) {
+    final limite = s.fechaLimite;
+    final motivo = s.motivoUrgencia;
     final lineas = [
+      if (s.urgente && limite != null)
+        'Urgente: fecha límite ${MapeoSolicitud.diaApi(limite)}'
+            '${motivo == null ? '' : ', por ${_motivo(motivo)}'}.',
       s.tipoTerreno == TipoTerreno.limpio
           ? 'Terreno limpio.'
           : 'Terreno con obstáculos.',
@@ -160,6 +166,14 @@ class SolicitudRed implements SolicitudRepositorio {
     ];
     return lineas.join('\n');
   }
+
+  static String _motivo(MotivoUrgencia m) => switch (m) {
+    MotivoUrgencia.plaga => 'plaga',
+    MotivoUrgencia.siembra => 'siembra',
+    MotivoUrgencia.cosecha => 'cosecha',
+    MotivoUrgencia.clima => 'clima',
+    MotivoUrgencia.otro => 'otro motivo',
+  };
 
   /// El terreno de la solicitud: el guardado, o uno nuevo que se crea con el
   /// punto marcado (`POST /api/terrenos`). El contrato solo admite polígonos,
