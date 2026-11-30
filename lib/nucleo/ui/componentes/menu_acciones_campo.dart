@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../../../l10n/app_localizations.dart';
+import '../../flavor.dart';
 import '../paleta_campo.dart';
+import '../tema_campo.dart';
 import '../tipografia_campo.dart';
 import '../tokens_campo.dart';
 
@@ -15,31 +17,50 @@ class AccionMenuCampo {
     required this.icono,
     required this.onElegir,
     this.destructiva = false,
+    this.clave,
   });
 
   final String texto;
   final IconData icono;
   final VoidCallback? onElegir;
   final bool destructiva;
+
+  /// Llave del ítem del menú (para pruebas).
+  final Key? clave;
 }
 
 /// Menú de acciones en el encabezado (⋯) — agrupa lo secundario de una
 /// pantalla en vez de sumar botones sueltos junto al título (principio de
 /// "sin sobrecarga" del sistema visual). Cada ítem es un objetivo táctil de
-/// 48 px (56 en modo campo) con ícono y texto, nunca solo uno de los dos.
+/// 48 px (56 en el piloto) con ícono y texto, nunca solo uno de los dos.
 class MenuAccionesCampo extends StatelessWidget {
-  const MenuAccionesCampo({required this.acciones, this.tooltip, super.key});
+  const MenuAccionesCampo({
+    required this.acciones,
+    this.tooltip,
+    this.colorIcono,
+    super.key,
+  });
 
   final List<AccionMenuCampo> acciones;
   final String? tooltip;
+
+  /// Color de los tres puntos; por defecto, el del texto. Sobre una
+  /// cabecera verde va `paleta.sobreCabecera`.
+  final Color? colorIcono;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final paleta = context.paleta;
+    final alto = context.temaCampo.flavor == Flavor.cliente
+        ? ObjetivoTactilCampo.minimo
+        : ObjetivoTactilCampo.guantes;
     return PopupMenuButton<AccionMenuCampo>(
       tooltip: tooltip ?? l10n.menuAccionesMas,
-      icon: Icon(Icons.more_vert_rounded, color: paleta.texto),
+      icon: Icon(Icons.more_vert_rounded, color: colorIcono ?? paleta.texto),
+      style: IconButton.styleFrom(
+        minimumSize: const Size.square(ObjetivoTactilCampo.minimo),
+      ),
       color: paleta.superficieElevada,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(RadioCampo.media),
@@ -49,9 +70,10 @@ class MenuAccionesCampo extends StatelessWidget {
       itemBuilder: (context) => [
         for (final accion in acciones)
           PopupMenuItem<AccionMenuCampo>(
+            key: accion.clave,
             value: accion,
             enabled: accion.onElegir != null,
-            height: ObjetivoTactilCampo.minimo,
+            height: alto,
             child: Row(
               children: [
                 Icon(

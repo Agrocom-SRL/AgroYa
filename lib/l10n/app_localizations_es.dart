@@ -6506,4 +6506,66 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get contrasenaErrorCanalNoDisponible =>
       'Ese medio no está disponible ahora. Elige otro para recibir el código.';
+
+  @override
+  String get ajustesMenuTooltip => 'Configuración de la app';
+
+  @override
+  String get ajustesNotificaciones => 'Notificaciones';
+
+  @override
+  String get ajustesBiometria => 'Huella o rostro';
+
+  @override
+  String get ajustesPermisos => 'Permisos del teléfono';
+
+  @override
+  String get ajustesAcercaDe => 'Acerca de la app';
+
+  @override
+  String get ajustesNombrePiloto => 'DronAgro Piloto';
+
+  @override
+  String ajustesVersion(String version) {
+    return 'Versión $version';
+  }
+
+  @override
+  String get perfilGrupoActividad => 'Actividad';
+
+  @override
+  String get perfilGrupoMiTrabajo => 'Mi trabajo';
+
+  @override
+  String get perfilTelefono => 'Teléfono';
+
+  @override
+  String get perfilTelefonoConfirmado => 'Confirmaste que el número es tuyo';
+
+  @override
+  String perfilTelefonoReintentar(String motivo) {
+    return '$motivo Toca para reintentar.';
+  }
+
+  @override
+  String get perfilVerificacionDocumentos => 'Verificación y documentos';
+
+  @override
+  String get perfilActividadDetalle =>
+      'Hectáreas por mes y zonas donde trabajaste';
+
+  @override
+  String get perfilAvisosSolicitudes => 'Avisos de solicitudes';
+
+  @override
+  String get perfilEstadoAprobado => 'Aprobado';
+
+  @override
+  String get perfilEstadoEnRevision => 'En revisión';
+
+  @override
+  String get perfilEstadoRechazado => 'Rechazado';
+
+  @override
+  String get perfilEstadoSuspendido => 'Suspendido';
 }

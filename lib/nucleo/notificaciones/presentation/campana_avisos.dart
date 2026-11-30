@@ -4,7 +4,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../l10n/app_localizations.dart';
 import '../domain/aviso.dart';
 import '../domain/avisos_de_la_cuenta.dart';
-import '../domain/preferencias_canales.dart';
 import '../domain/presentador_avisos.dart';
 import 'bandeja_cubit.dart';
 import 'bandeja_pantalla.dart';
@@ -18,11 +17,9 @@ class CampanaAvisos extends StatelessWidget {
     required this.repositorio,
     this.presentador,
     this.alAbrir,
-    this.preferencias,
     super.key,
   });
 
-  final PreferenciasCanalesStore? preferencias;
   final BandejaRepositorio repositorio;
   final PresentadorAvisos? presentador;
   final void Function(Aviso aviso)? alAbrir;
@@ -31,15 +28,14 @@ class CampanaAvisos extends StatelessWidget {
   Widget build(BuildContext context) => BlocProvider(
     create: (_) =>
         BandejaCubit(repositorio, presentador: presentador)..cargar(),
-    child: _Campana(alAbrir: alAbrir, preferencias: preferencias),
+    child: _Campana(alAbrir: alAbrir),
   );
 }
 
 class _Campana extends StatefulWidget {
-  const _Campana({required this.alAbrir, required this.preferencias});
+  const _Campana({required this.alAbrir});
 
   final void Function(Aviso aviso)? alAbrir;
-  final PreferenciasCanalesStore? preferencias;
 
   @override
   State<_Campana> createState() => _CampanaState();
@@ -71,10 +67,7 @@ class _CampanaState extends State<_Campana> with WidgetsBindingObserver {
       MaterialPageRoute<void>(
         builder: (_) => BlocProvider.value(
           value: cubit,
-          child: BandejaPantalla(
-            alAbrir: widget.alAbrir,
-            preferencias: widget.preferencias,
-          ),
+          child: BandejaPantalla(alAbrir: widget.alAbrir),
         ),
       ),
     );

@@ -1,31 +1,40 @@
 import 'package:flutter/material.dart';
-
-import '../../../../ui/imagenes_campo.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../../l10n/app_localizations.dart';
 import '../../../../auth/bloqueo_biometrico.dart';
-import '../../../../auth/cuenta/presentation/fila_seguridad_perfil.dart';
-import '../../../../auth/presentation/bloqueo_biometrico_widgets.dart';
+import '../../../../cuenta/presentation/secciones_cuenta_perfil.dart';
+import '../../../../ui/ajustes/menu_configuracion_campo.dart';
 import '../../../../ui/componentes/componentes_campo.dart';
+import '../../../../ui/imagenes_campo.dart';
 import '../../../../ui/tokens_campo.dart';
 import '../../../dominio/dominio.dart';
-import '../../../../ui/ajustes/ajustes_pantalla.dart';
-import '../../../../ui/ajustes/apariencia_pantalla.dart';
 import '../../../foto_perfil/presentation/foto_perfil_widgets.dart';
 import '../../../ui/marketplace_ui.dart';
 import '../../cuenta/presentation/disponibilidad_pantalla.dart';
+import '../../cuenta/presentation/documentos_pantalla.dart' as cuenta_docs;
 import '../../negociacion/presentation/avisos_pantalla.dart';
 import '../domain/perfil_repositorio.dart';
-import '../../../../notificaciones/bandeja/presentation/bandeja_notificaciones_pantalla.dart';
 import 'actividad_pantalla.dart';
 import 'documentos_pantalla.dart';
 import 'perfil_cubit.dart';
 import 'perfil_estado.dart';
 
-/// Perfil del proveedor: quién es y si está habilitado para operar, sus
-/// métricas, documentos, equipo y lo que los clientes dijeron de su trabajo.
-/// Es el mismo en los flavors `piloto`.
+/// Perfil del proveedor (pestaña Perfil): lo propio de la persona, de su
+/// cuenta y de su trabajo, cada opción en un solo sitio.
+///
+/// - Cabecera: foto, nombre, tipo, insignia de aprobación (ícono y texto),
+///   estrellas (solo lectura) y el menú ⋮ con la configuración de la app
+///   ([MenuConfiguracionCampo]).
+/// - Aprobación (si no está aprobado) y métricas.
+/// - «Mi cuenta»: datos personales, teléfono, contraseña y «Verificación y
+///   documentos».
+/// - «Mi trabajo»: drones, calificaciones, hectáreas y zonas,
+///   disponibilidad y avisos de solicitudes.
+/// - «Privacidad y datos» (eliminar la cuenta) y «Cerrar sesión».
+///
+/// La bandeja de notificaciones vive en la campana del mapa y no se repite
+/// aquí.
 class PerfilPantalla extends StatelessWidget {
   const PerfilPantalla({
     this.reloj = DateTime.now,
@@ -43,17 +52,17 @@ class PerfilPantalla extends StatelessWidget {
   /// tiene como destino de la navegación).
   final VoidCallback? onVerDrones;
 
-  /// Muestra la fila y la entrada de menú de notificaciones (solo con
-  /// negociación).
+  /// Muestra la fila «Avisos de solicitudes» (solo con negociación).
   final bool conAvisos;
 
-  /// Cierra la sesión (menú de tres puntos y Ajustes). Sin él no se ofrece.
+  /// Cierra la sesión. Sin él no se ofrecen ni salir ni eliminar la cuenta.
   final VoidCallback? alSalir;
 
   /// Si está, ofrece activar el desbloqueo con huella o rostro (ADR 0026).
   final BloqueoBiometrico? bloqueo;
 
-  /// Con cuenta real: muestra la fila de disponibilidad.
+  /// Con cuenta real: muestra la fila de disponibilidad y los documentos
+  /// abren la página que sube lo que falta.
   final bool conCuenta;
 
   @override
@@ -178,6 +187,12 @@ class _Contenido extends StatelessWidget {
     ).push(MaterialPageRoute<void>(builder: (_) => pantalla));
   }
 
+  /// Sale de la app: antes cierra lo apilado sobre la navegación.
+  void _salir(BuildContext context) {
+    Navigator.of(context).popUntil((r) => r.isFirst);
+    alSalir?.call();
+  }
+
   @override
   Widget build(BuildContext context) {
     final p = datos.proveedor;
@@ -186,32 +201,20 @@ class _Contenido extends StatelessWidget {
     final promedio = datos.calificaciones.promedio
         .toStringAsFixed(1)
         .replaceAll('.', ',');
-    void verCalificaciones() => _abrir(
-      context,
-      CalificacionesPantalla(resumen: datos.calificaciones, reloj: () => ahora),
-    );
-    void verAvisos() => _abrir(context, const AvisosPantalla());
-    void verCobertura() => _abrir(
-      context,
-      ActividadPantalla(meses: datos.hectareasPorMes, zonas: p.zonas),
-    );
-    // Notificaciones también vive en Ajustes, con el estilo de esa pantalla.
-    void verAjustes() => _abrir(
-      context,
-      AjustesPantalla(
-        alSalir: alSalir,
-        filas: [
-          if (conAvisos)
-            FilaAjusteCampo(
-              clave: const Key('ajustes-avisos'),
-              icono: Icons.notifications_active_outlined,
-              titulo: t.perfilProveedorAvisos,
-              detalle: t.perfilPil2AvisosConfigDetalle,
-              alToque: verAvisos,
-            ),
-        ],
+    final miCuenta = [
+      ...SeccionesCuentaPerfil.filasMiCuenta(context),
+      // Con cuenta real, la página que sube lo que falta para la
+      // aprobación; en la demo, la de solo lectura con su vigencia.
+      FilaAjusteCampo(
+        clave: const Key('perfil-documentos'),
+        icono: Icons.description_outlined,
+        titulo: t.perfilVerificacionDocumentos,
+        detalle: t.perfilR3DocumentosDetalle,
+        alToque: () => conCuenta
+            ? cuenta_docs.abrirDocumentos(context)
+            : _abrir(context, DocumentosPantalla(proveedor: p)),
       ),
-    );
+    ];
     return FotoPerfilProveedor(
       urlInicial: p.fotoUrl,
       child: ListView(
@@ -220,24 +223,7 @@ class _Contenido extends StatelessWidget {
           CabeceraPerfilCampo(
             imagen: ImagenesCampo.perfilPiloto,
             alineacionImagen: const Alignment(-0.2, -0.3),
-            accion: MenuPerfilCampo(
-              alAjustes: verAjustes,
-              alApariencia: () => _abrir(context, const AparienciaPantalla()),
-              alSalir: alSalir,
-              extras: [
-                if (conAvisos)
-                  (
-                    icono: Icons.notifications_active_outlined,
-                    etiqueta: t.perfilProveedorAvisos,
-                    alToque: verAvisos,
-                  ),
-                (
-                  icono: Icons.map_outlined,
-                  etiqueta: t.perfilPil2Cobertura,
-                  alToque: verCobertura,
-                ),
-              ],
-            ),
+            accion: MenuConfiguracionCampo(bloqueo: bloqueo),
             insignia: _InsigniaAprobacion(proveedor: p),
             avatar: AvatarFotoPerfil(
               iniciales: p.iniciales,
@@ -246,11 +232,11 @@ class _Contenido extends StatelessWidget {
             ),
             nombre: p.nombre,
             detalle: '${t.perfilProveedorRolPiloto} · ${p.tipo.etiqueta}',
-            // Sin calificaciones el piloto empieza con 5 estrellas.
+            // Sin calificaciones el piloto empieza con 5 estrellas. Solo
+            // lectura: las calificaciones se abren desde «Mi trabajo».
             extra: EstrellasPerfilCampo(
               valor: sinCalificaciones ? 5 : p.calificacion,
               total: datos.calificaciones.total,
-              onTap: verCalificaciones,
             ),
           ),
           Padding(
@@ -260,106 +246,84 @@ class _Contenido extends StatelessWidget {
               children: EntradaCampo.escalonar([
                 const AccionesFotoPerfil(compacta: true),
                 _Aprobacion(proveedor: p),
-                _Titulo(t.perfilProveedorMetricas),
+                const SizedBox(height: EspaciadoCampo.l),
                 _Metricas(metricas: datos.metricas),
-                _Titulo(t.perfilR3MiCuenta),
-                if (onVerDrones != null) ...[
-                  FilaAccionCampo(
-                    clave: const Key('perfil-ver-drones'),
-                    icono: Icons.flight_rounded,
-                    titulo: t.perfilPilMisDrones,
-                    detalle: p.drones.length == 1
-                        ? t.perfilProveedorDronesUno
-                        : t.perfilProveedorDronesVarios(p.drones.length),
-                    alToque: onVerDrones!,
-                  ),
-                  const SizedBox(height: EspaciadoCampo.m),
-                ],
-                FilaAccionCampo(
-                  clave: const Key('perfil-documentos'),
-                  icono: Icons.description_outlined,
-                  titulo: t.perfilProveedorDocumentos,
-                  detalle: t.perfilR3DocumentosDetalle,
-                  alToque: () =>
-                      _abrir(context, DocumentosPantalla(proveedor: p)),
-                ),
-                const SizedBox(height: EspaciadoCampo.m),
-                FilaAccionCampo(
-                  clave: const Key('perfil-calificaciones'),
-                  icono: Icons.star_rounded,
-                  titulo: t.perfilPilCalificaciones,
-                  detalle: sinCalificaciones
-                      ? t.perfilProveedorSinCalificaciones
-                      : t.perfilPilCalificacionesDetalle(
-                          promedio,
-                          datos.calificaciones.total,
+                const SizedBox(height: EspaciadoCampo.xl),
+                GrupoFilasCampo(titulo: t.perfilR3MiCuenta, filas: miCuenta),
+                const SizedBox(height: EspaciadoCampo.xl),
+                GrupoFilasCampo(
+                  titulo: t.perfilGrupoMiTrabajo,
+                  filas: [
+                    if (onVerDrones != null)
+                      FilaAjusteCampo(
+                        clave: const Key('perfil-ver-drones'),
+                        icono: Icons.flight_rounded,
+                        titulo: t.perfilPilMisDrones,
+                        detalle: p.drones.length == 1
+                            ? t.perfilProveedorDronesUno
+                            : t.perfilProveedorDronesVarios(p.drones.length),
+                        alToque: onVerDrones,
+                      ),
+                    FilaAjusteCampo(
+                      clave: const Key('perfil-calificaciones'),
+                      icono: Icons.star_outline_rounded,
+                      titulo: t.perfilPilCalificaciones,
+                      detalle: sinCalificaciones
+                          ? t.perfilProveedorSinCalificaciones
+                          : t.perfilPilCalificacionesDetalle(
+                              promedio,
+                              datos.calificaciones.total,
+                            ),
+                      alToque: () => _abrir(
+                        context,
+                        CalificacionesPantalla(
+                          resumen: datos.calificaciones,
+                          reloj: () => ahora,
                         ),
-                  alToque: verCalificaciones,
+                      ),
+                    ),
+                    FilaAjusteCampo(
+                      clave: const Key('perfil-actividad'),
+                      icono: Icons.map_outlined,
+                      titulo: t.perfilPilActividad,
+                      detalle: t.perfilActividadDetalle,
+                      alToque: () => _abrir(
+                        context,
+                        ActividadPantalla(
+                          meses: datos.hectareasPorMes,
+                          zonas: p.zonas,
+                        ),
+                      ),
+                    ),
+                    if (conCuenta)
+                      FilaAjusteCampo(
+                        clave: const Key('perfil-disponibilidad'),
+                        icono: Icons.toggle_on_outlined,
+                        titulo: t.perfilCuentaDisponibilidad,
+                        detalle: t.perfilCuentaDisponibilidadDetalle,
+                        alToque: () =>
+                            _abrir(context, const DisponibilidadPantalla()),
+                      ),
+                    if (conAvisos)
+                      FilaAjusteCampo(
+                        clave: const Key('perfil-avisos-solicitudes'),
+                        icono: Icons.notifications_active_outlined,
+                        titulo: t.perfilAvisosSolicitudes,
+                        detalle: t.perfilPil2AvisosConfigDetalle,
+                        alToque: () => _abrir(context, const AvisosPantalla()),
+                      ),
+                  ],
                 ),
-                if (conAvisos) ...[
-                  const SizedBox(height: EspaciadoCampo.m),
-                  FilaAccionCampo(
-                    clave: const Key('perfil-avisos'),
-                    icono: Icons.notifications_none_rounded,
-                    titulo: t.perfilProveedorAvisos,
-                    detalle: t.perfilPil2BandejaDetalle,
-                    alToque: () =>
-                        _abrir(context, const BandejaNotificacionesPantalla()),
-                  ),
-                ],
-                if (conCuenta) ...[
-                  const SizedBox(height: EspaciadoCampo.m),
-                  FilaAccionCampo(
-                    clave: const Key('perfil-disponibilidad'),
-                    icono: Icons.toggle_on_outlined,
-                    titulo: t.perfilCuentaDisponibilidad,
-                    detalle: t.perfilCuentaDisponibilidadDetalle,
-                    alToque: () =>
-                        _abrir(context, const DisponibilidadPantalla()),
-                  ),
-                ],
-                if (alSalir != null &&
-                    FilaSeguridadPerfil.disponible(context)) ...[
-                  const SizedBox(height: EspaciadoCampo.m),
-                  FilaSeguridadPerfil(
-                    bloqueo: bloqueo,
-                    alCerrarSesion: () {
-                      // Se cierra la pantalla de ajustes antes de salir.
-                      Navigator.of(context).popUntil((r) => r.isFirst);
-                      alSalir!();
-                    },
-                  ),
-                ] else if (bloqueo != null) ...[
-                  const SizedBox(height: EspaciadoCampo.m),
-                  FilaBloqueoBiometrico(
-                    bloqueo: bloqueo!,
-                    motivoActivacion: t.biometriaMotivoActivar,
-                  ),
+                if (alSalir != null) ...[
+                  const SizedBox(height: EspaciadoCampo.xl),
+                  GrupoPrivacidadPerfil(alCerrarSesion: () => _salir(context)),
+                  const SizedBox(height: EspaciadoCampo.xl),
+                  BotonCerrarSesionPerfil(alSalir: () => _salir(context)),
                 ],
               ]),
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _Titulo extends StatelessWidget {
-  const _Titulo(this.texto);
-
-  final String texto;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(
-        top: EspaciadoCampo.l,
-        bottom: EspaciadoCampo.m,
-      ),
-      child: Semantics(
-        header: true,
-        child: Text(texto, style: Theme.of(context).textTheme.titleLarge),
       ),
     );
   }
