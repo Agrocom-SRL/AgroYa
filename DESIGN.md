@@ -134,6 +134,7 @@ Escala del cliente (sin color: lo pone la paleta): `saludo` 24/800, `tituloPagin
 - **Pestañas** (`PestanasCampo`): carril de superficie 2 con la opción elegida elevada y una cifra mono opcional («Activas 3»). Alto 56, 72 en campo.
 - **Banner de red** (`BannerSinSenalCampo`): fondo ámbar y texto "Sin señal · …" en la parte superior.
 - **Catálogo del cliente** (átomos, moléculas y organismos; detalle en `docs/diseno/componentes.md`): `BotonPrimarioCampo`, `BotonSecundarioCampo`, `ContadorCampo`, `OpcionSeleccionableCampo`, `ChipEstadoMarketplace` (pastilla, con `TonoEstado.sobreFoto`), `AvatarFoto`, `CampoFormularioMarketplace` (con «(opcional)»), `GrupoOpcionesCampo`, `IndicadorPasosCampo`, `AccesoRapidoCampo`, `BotonIconoContadorCampo`, `TarjetaFotoProgresoCampo`, `TarjetaMiniaturaFotoCampo` y `BarraInferiorCampo`.
+- **Piezas de Propiedades y Agregar propiedad** (cliente, 1d y 1e): `CabeceraVerdeCampo` (banda green-900 con radio 32 abajo, título y cifra mono), `SegmentadoSobreCabeceraCampo` (Lista | Mapa sobre green-700), `TarjetaFotoFilaCampo` (foto de 84, cifra mono, nota con ícono y chevron), `CampoSelectorCampo` (campo que abre una lista), `MapaPuntosCampo` (un pin por propiedad: cada propiedad es un punto) y `MapaPuntoCentralCampo` (pin fijo en el centro; se mueve el mapa).
 
 ## 7. Patrones
 - **Formularios:** pasos visibles (barra de 3 segmentos), etiqueta encima del campo, campo activo con borde primary de 2 px y el total calculado justo encima del CTA.
@@ -149,7 +150,7 @@ Escala del cliente (sin color: lo pone la paleta): `saludo` 24/800, `tituloPagin
 - Material Icons redondeados (`Icons.*_rounded`) para todo lo genérico, sin mezclar con otras fuentes de íconos. Pasar a Material Symbols Rounded de peso 500 requiere sumar la fuente variable; queda como deuda.
 - Íconos dedicados del dominio en SVG (ADR 0028), para lo que Material no cubre: la flota de drones Agras (T10 a T50), tanque de pulverizado, lote, cultivo, batería, mando RC, hectárea, check de equipo y piloto (persona con mando y dron). Viven en `assets/iconos/`, se pintan con `IconoAgrocom` (`lib/nucleo/ui/componentes/icono_agrocom.dart`) y comparten trazo (2 px, cuadrícula 24×24) entre sí y con el estilo "outlined" de Material. Son siluetas genéricas por categoría; nunca copian el isotipo real de un fabricante.
 - Fotos reales del servicio (avance, dron, lote). En la demo se usan fotos de Unsplash, y en producción vienen del backend.
-- Fotos decorativas del cliente (`ImagenesCampo`): `dronMontana` en la tarjeta destacada del inicio y una foto por cultivo (`ImagenesCampo.deCultivo`) en «Mis campos». Procedencia en `assets/imagenes/FUENTES.md`.
+- Fotos decorativas del cliente (`ImagenesCampo`): `dronMontana` en la tarjeta destacada del inicio y una foto por cultivo (`ImagenesCampo.deCultivo`) en «Mis campos» y en las tarjetas de Propiedades. Procedencia en `assets/imagenes/FUENTES.md`.
 - Avatares de la demo: `avatarDemo(nombre)` (`lib/nucleo/marketplace/demo/avatar_demo.dart`) arma una URL de unavatar.io con un identificador inventado y un respaldo ilustrado de DiceBear; solo en datos demo, nunca en código de red. Sin foto, `AvatarFoto` muestra las iniciales en green-100/green-900.
 - Los mapas usan el SDK del proyecto; la captura satelital del handoff es solo de demo.
 
@@ -166,4 +167,5 @@ Escala del cliente (sin color: lo pone la paleta): `saludo` 24/800, `tituloPagin
 - Registro de decisiones:
   - 2026-11-25: se adopta Industrial AgTech, que reemplaza el verde hoja #1F5F2E.
   - 2026-11-29: el cliente tiene su propio claro (handoff «DronAgro Cliente»: green-900/700/100, grafito #1F2623, ámbar #F5A524 solo en la acción principal y el contador de notificaciones) y medidas de componentes por flavor en `TemaCampo`; el piloto no cambia. Se agregan los componentes del catálogo del cliente y el inicio fotográfico (1b).
+  - 2026-11-29: Propiedades (1d, lista y mapa) y Agregar propiedad (1e, pin central fijo) del cliente, con sus piezas en el catálogo (`docs/diseno/componentes.md`, §10).
   - 2026-11-27: se agregan íconos dedicados del dominio en SVG (`flutter_svg`, ADR 0028), listas paginadas, el ciclo de envío (`BotonEnvioCampo`), avisos jerarquizados (`ChipNotaCampo`), transiciones de página (`TransicionesCampo`) y el mapa expandible (`MapaExpandibleCampo`). Detalle y ejemplos en `docs/diseno/componentes.md`.

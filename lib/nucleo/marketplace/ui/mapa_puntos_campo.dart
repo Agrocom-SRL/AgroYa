@@ -1,0 +1,214 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_map/flutter_map.dart';
+import 'package:latlong2/latlong.dart';
+
+import '../../../l10n/app_localizations.dart';
+import '../../ui/paleta_campo.dart';
+import '../../ui/tokens_campo.dart';
+import '../dominio/dominio.dart';
+import 'mapa_lote.dart';
+
+LatLng _ll(GeoPunto p) => LatLng(p.latitud, p.longitud);
+
+/// Un pin de [MapaPuntosCampo]: un lugar con nombre (una propiedad es un
+/// punto, no un contorno).
+class PuntoMapaCampo {
+  const PuntoMapaCampo({
+    required this.id,
+    required this.punto,
+    required this.etiqueta,
+  });
+
+  final String id;
+  final GeoPunto punto;
+
+  /// Nombre que anuncia el lector de pantalla al llegar al pin.
+  final String etiqueta;
+}
+
+/// Mapa con un pin por lugar, encuadrado para que se vean todos. Teselas de
+/// OpenStreetMap como `MapaLote` (sin teselas en pruebas y sin red: queda el
+/// fondo con los pines).
+///
+/// Con [alTocar] cada pin es un botón de 48; el [seleccionado] va más grande
+/// en el acento y la cámara lo centra cuando cambia. Con [interactivo] en
+/// falso el mapa no se mueve (vista previa dentro de una lista). No guarda
+/// ninguna posición: pinta lo que recibe.
+class MapaPuntosCampo extends StatefulWidget {
+  const MapaPuntosCampo({
+    required this.puntos,
+    required this.etiqueta,
+    this.seleccionado,
+    this.alTocar,
+    this.interactivo = true,
+    super.key,
+  });
+
+  final List<PuntoMapaCampo> puntos;
+
+  /// Descripción del mapa para el lector de pantalla.
+  final String etiqueta;
+
+  /// Id del punto resaltado.
+  final String? seleccionado;
+  final ValueChanged<PuntoMapaCampo>? alTocar;
+  final bool interactivo;
+
+  /// Centro de la zona agrícola de Santa Cruz, para un mapa sin puntos.
+  static const GeoPunto centroPorDefecto = GeoPunto(-17.2, -62.65);
+
+  @override
+  State<MapaPuntosCampo> createState() => _MapaPuntosCampoState();
+}
+
+class _MapaPuntosCampoState extends State<MapaPuntosCampo> {
+  final _controlador = MapController();
+  bool _listo = false;
+
+  static const _relleno = EdgeInsets.fromLTRB(36, 56, 36, 28);
+  static const _zoomMaximo = 13.0;
+
+  @override
+  void didUpdateWidget(MapaPuntosCampo anterior) {
+    super.didUpdateWidget(anterior);
+    final elegido = _elegido;
+    if (_listo &&
+        elegido != null &&
+        widget.seleccionado != anterior.seleccionado) {
+      _controlador.move(_ll(elegido.punto), _controlador.camera.zoom);
+    }
+  }
+
+  @override
+  void dispose() {
+    _controlador.dispose();
+    super.dispose();
+  }
+
+  PuntoMapaCampo? get _elegido {
+    for (final p in widget.puntos) {
+      if (p.id == widget.seleccionado) return p;
+    }
+    return null;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final paleta = context.paleta;
+    final l10n = AppLocalizations.of(context);
+    final teselas = ConfiguracionMapa.teselas;
+    final puntos = widget.puntos;
+    final elegido = _elegido;
+    final varios = puntos.length > 1;
+    final centro =
+        elegido?.punto ??
+        (puntos.isEmpty
+            ? MapaPuntosCampo.centroPorDefecto
+            : puntos.first.punto);
+    return Semantics(
+      container: true,
+      label: widget.etiqueta,
+      child: ClipRect(
+        child: FlutterMap(
+          mapController: _controlador,
+          options: MapOptions(
+            backgroundColor: ConfiguracionMapa.fondo(paleta),
+            initialCenter: _ll(centro),
+            initialZoom: puntos.isEmpty ? 9 : _zoomMaximo,
+            initialCameraFit: varios && elegido == null
+                ? CameraFit.coordinates(
+                    coordinates: [for (final p in puntos) _ll(p.punto)],
+                    padding: _relleno,
+                    maxZoom: _zoomMaximo,
+                  )
+                : null,
+            onMapReady: () => _listo = true,
+            interactionOptions: InteractionOptions(
+              flags: widget.interactivo
+                  ? InteractiveFlag.all &
+                        ~InteractiveFlag.rotate &
+                        ~InteractiveFlag.doubleTapZoom
+                  : InteractiveFlag.none,
+            ),
+          ),
+          children: [
+            if (teselas)
+              TileLayer(
+                urlTemplate: ConfiguracionMapa.urlTeselas,
+                userAgentPackageName: ConfiguracionMapa.agenteUsuario,
+              ),
+            MarkerLayer(
+              markers: [
+                for (final p in puntos)
+                  Marker(
+                    key: ValueKey('pin-${p.id}'),
+                    point: _ll(p.punto),
+                    width: ObjetivoTactilCampo.minimo,
+                    height: ObjetivoTactilCampo.minimo,
+                    alignment: Alignment.topCenter,
+                    child: _Pin(
+                      etiqueta: p.etiqueta,
+                      activo: p.id == widget.seleccionado,
+                      alTocar: widget.alTocar == null
+                          ? null
+                          : () {
+                              HapticaCampo.seleccion();
+                              widget.alTocar!(p);
+                            },
+                    ),
+                  ),
+              ],
+            ),
+            if (teselas)
+              // La atribución legal no escala con el texto del sistema.
+              MediaQuery.withNoTextScaling(
+                child: SimpleAttributionWidget(
+                  source: Text(l10n.uiOpenstreetmap),
+                  backgroundColor: paleta.superficie,
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Pin de un lugar: la punta queda sobre el punto. El elegido, más grande y
+/// en el acento; el resto, en el color de cabecera.
+class _Pin extends StatelessWidget {
+  const _Pin({required this.etiqueta, required this.activo, this.alTocar});
+
+  final String etiqueta;
+  final bool activo;
+  final VoidCallback? alTocar;
+
+  @override
+  Widget build(BuildContext context) {
+    final paleta = context.paleta;
+    return Semantics(
+      label: etiqueta,
+      button: alTocar != null,
+      selected: activo,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: alTocar,
+        child: Align(
+          alignment: Alignment.bottomCenter,
+          child: Icon(
+            Icons.location_on_rounded,
+            size: activo ? 44 : 34,
+            color: activo ? paleta.acentoTexto : paleta.cabecera,
+            shadows: [
+              Shadow(
+                color: paleta.texto.withValues(alpha: 0.3),
+                blurRadius: 6,
+                offset: const Offset(0, 2),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

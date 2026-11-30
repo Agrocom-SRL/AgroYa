@@ -1,45 +1,73 @@
-import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../../nucleo/marketplace/dominio/dominio.dart';
+import '../../../nucleo/marketplace/ui/campo_formulario_marketplace.dart';
 import '../../../nucleo/marketplace/ui/marketplace_ui.dart';
+import '../../../nucleo/marketplace/ui/mapa_punto_central_campo.dart';
+import '../../../nucleo/marketplace/ui/mapa_puntos_campo.dart';
+import '../../../nucleo/ui/componentes/componentes_campo.dart';
 import '../../../nucleo/ui/paleta_campo.dart';
 import '../../../nucleo/ui/tipografia_campo.dart';
 import '../../../nucleo/ui/tokens_campo.dart';
-import '../domain/reglas_solicitud.dart';
+import '../../propiedades/domain/propiedad.dart';
+import '../../propiedades/presentation/nueva_propiedad_cubit.dart';
 import '../domain/solicitud_repositorio.dart';
-import 'mapa_solicitud.dart';
-import 'opcion_solicitud.dart';
 
-/// Página «Nueva propiedad»: el mapa arriba para marcar la ubicación con un
-/// punto (no se dibuja ningún contorno) y debajo todo lo que describe el
-/// terreno: nombre, hectáreas, estado (limpio o con obstáculos), distancia
-/// desde la hacienda y cómo se llega. La acción principal, al pie, devuelve
-/// la [PropiedadNueva] a quien la abrió.
-class NuevaPropiedadPantalla extends StatefulWidget {
-  const NuevaPropiedadPantalla({super.key});
+/// Página «Agregar propiedad» (diseño 1e), sin barra inferior: el mapa con
+/// el pin fijo en el centro (la persona mueve el mapa hasta dejarlo sobre la
+/// entrada del campo) y sus coordenadas, y debajo el nombre, las hectáreas
+/// y el cultivo, el tipo de terreno, la distancia desde la hacienda y cómo
+/// se llega. La acción principal, al pie, es «Guardar propiedad».
+///
+/// Con [alGuardar] la registra en el servidor antes de cerrar y muestra sus
+/// errores en el formulario (pestaña Propiedades); sin él la devuelve sin
+/// guardarla y la registra quien la pidió (el flujo de publicar, al
+/// publicar). En los dos casos devuelve la [PropiedadNueva].
+///
+/// No pide la ubicación del dispositivo: el cliente no la necesita para
+/// marcar su campo (`CLAUDE.md`, privacidad de ubicación).
+class NuevaPropiedadPantalla extends StatelessWidget {
+  const NuevaPropiedadPantalla({this.alGuardar, super.key});
+
+  final Future<Propiedad> Function(PropiedadNueva nueva)? alGuardar;
 
   @override
-  State<NuevaPropiedadPantalla> createState() => _NuevaPropiedadPantallaState();
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    SolicitudRepositorio? solicitudes;
+    try {
+      solicitudes = context.read<SolicitudRepositorio>();
+    } on ProviderNotFoundException {
+      solicitudes = null;
+    }
+    return BlocProvider(
+      create: (_) => NuevaPropiedadCubit(
+        cultivos:
+            solicitudes?.cultivosSugeridos ?? () async => const <String>[],
+        inicial: MapaPuntosCampo.centroPorDefecto,
+        zonaMarcada: l10n.nuevaPropiedadZonaMarcada,
+        guardar: alGuardar,
+      )..cargarCultivos(),
+      child: const _Vista(),
+    );
+  }
 }
 
-class _NuevaPropiedadPantallaState extends State<NuevaPropiedadPantalla> {
+class _Vista extends StatefulWidget {
+  const _Vista();
+
+  @override
+  State<_Vista> createState() => _VistaState();
+}
+
+class _VistaState extends State<_Vista> {
   final _nombre = TextEditingController();
   final _hectareas = TextEditingController();
   final _distancia = TextEditingController();
   final _accesos = TextEditingController();
-  GeoPunto? _ubicacion;
-  TipoTerreno _tipo = TipoTerreno.limpio;
-
-  @override
-  void initState() {
-    super.initState();
-    for (final c in [_nombre, _hectareas, _distancia, _accesos]) {
-      c.addListener(() => setState(() {}));
-    }
-  }
 
   @override
   void dispose() {
@@ -50,264 +78,269 @@ class _NuevaPropiedadPantallaState extends State<NuevaPropiedadPantalla> {
     super.dispose();
   }
 
-  Decimal? get _ha => ReglasSolicitud.errorDeHectareas(_hectareas.text) == null
-      ? ReglasSolicitud.parsearHectareas(_hectareas.text)
-      : null;
-
-  Decimal? get _km {
-    final t = _distancia.text.trim().replaceAll(',', '.');
-    if (t.isEmpty) return null;
-    final v = Decimal.tryParse(t);
-    return v == null || v < Decimal.zero ? null : v;
-  }
-
-  bool get _kmInvalido => _distancia.text.trim().isNotEmpty && _km == null;
-
-  bool get _completa =>
-      _ubicacion != null &&
-      _nombre.text.trim().isNotEmpty &&
-      _ha != null &&
-      !_kmInvalido;
-
-  void _guardar() {
-    final ubicacion = _ubicacion;
-    final ha = _ha;
-    if (!_completa || ubicacion == null || ha == null) return;
-    final accesos = _accesos.text.trim();
-    Navigator.of(context).pop(
-      PropiedadNueva(
-        lote: Lote(
-          id: 'lote-${DateTime.now().microsecondsSinceEpoch}',
-          nombre: _nombre.text.trim(),
-          zona: 'Ubicación marcada',
-          cultivo: '',
-          hectareas: ha,
-          poligono: [ubicacion],
-        ),
-        tipoTerreno: _tipo,
-        distanciaKm: _km,
-        accesos: accesos.isEmpty ? null : accesos,
-      ),
+  Future<void> _elegirCultivo(NuevaPropiedadEstado estado) async {
+    final cubit = context.read<NuevaPropiedadCubit>();
+    final l10n = AppLocalizations.of(context);
+    final elegido = await mostrarSelectorOpcionesCampo<String>(
+      context: context,
+      titulo: l10n.nuevaPropiedadCultivoPregunta,
+      seleccionado: estado.cultivo,
+      opciones: [
+        for (final c in estado.cultivos) OpcionHojaCampo(valor: c, texto: c),
+      ],
     );
+    if (elegido != null) cubit.elegirCultivo(elegido);
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return Scaffold(
-      appBar: AppBar(
-        toolbarHeight: ObjetivoTactilCampo.minimo,
-        title: Text(l10n.solicitarNuevaPropiedad),
-        leading: IconButton(
-          tooltip: l10n.publicarLoteCerrar,
-          icon: const Icon(Icons.close_rounded),
-          onPressed: () => Navigator.of(context).pop(),
-        ),
-      ),
-      body: SafeArea(
-        child: LayoutBuilder(
-          builder: (context, c) => Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              SizedBox(
-                height: (c.maxHeight * 0.34).clamp(140.0, 360.0),
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    MapaSolicitud(
-                      key: const ValueKey('nueva-propiedad-mapa'),
-                      lotes: const [],
-                      ubicacion: _ubicacion,
-                      marcando: true,
-                      alMarcar: (p) => setState(() => _ubicacion = p),
-                    ),
-                    Positioned(
-                      left: EspaciadoCampo.m,
-                      right: EspaciadoCampo.m,
-                      bottom: EspaciadoCampo.m,
-                      child: _Pista(marcada: _ubicacion != null),
-                    ),
-                  ],
-                ),
-              ),
-              Expanded(
-                child: ListView(
-                  padding: const EdgeInsets.fromLTRB(
-                    EspaciadoCampo.l,
-                    EspaciadoCampo.l,
-                    EspaciadoCampo.l,
-                    EspaciadoCampo.xl,
+    final paleta = context.paleta;
+    final cubit = context.read<NuevaPropiedadCubit>();
+    return BlocConsumer<NuevaPropiedadCubit, NuevaPropiedadEstado>(
+      listenWhen: (a, b) => a.resultado == null && b.resultado != null,
+      listener: (context, estado) =>
+          Navigator.of(context).pop(estado.resultado),
+      builder: (context, estado) {
+        final numero = [
+          FilteringTextInputFormatter.allow(RegExp('[0-9.,]')),
+          LengthLimitingTextInputFormatter(10),
+        ];
+        return Scaffold(
+          appBar: AppBar(
+            toolbarHeight: ObjetivoTactilCampo.minimo + EspaciadoCampo.s,
+            titleSpacing: 0,
+            leading: IconButton(
+              tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+              icon: const Icon(Icons.arrow_back_rounded),
+              onPressed: () => Navigator.of(context).maybePop(),
+            ),
+            title: Text(
+              l10n.nuevaPropiedadTitulo,
+              style: TipografiaCampo.tituloPagina.copyWith(color: paleta.texto),
+            ),
+          ),
+          body: SafeArea(
+            top: false,
+            child: LayoutBuilder(
+              builder: (context, c) {
+                final lado = c.maxWidth >= 600
+                    ? EspaciadoCampo.xl
+                    : EspaciadoCampo.margenCliente;
+                // Con el texto muy ampliado las dos columnas no caben: se
+                // apilan.
+                final columnas =
+                    c.maxWidth >= 320 &&
+                    MediaQuery.textScalerOf(context).scale(16) <= 24;
+                final hectareas = CampoFormularioMarketplace(
+                  key: const ValueKey('propiedad-hectareas'),
+                  etiqueta: l10n.nuevaPropiedadHectareas,
+                  controller: _hectareas,
+                  cifra: true,
+                  sufijo: l10n.nuevaPropiedadHa,
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
                   ),
-                  keyboardDismissBehavior:
-                      ScrollViewKeyboardDismissBehavior.onDrag,
+                  textInputAction: TextInputAction.next,
+                  inputFormatters: numero,
+                  onChanged: cubit.cambiarHectareas,
+                  errorServidor:
+                      estado.errores[CampoPropiedad.hectareas] ??
+                      (estado.hectareasInvalidas
+                          ? l10n.nuevaPropiedadHectareasInvalidas
+                          : null),
+                );
+                final cultivo = CampoSelectorCampo(
+                  key: const ValueKey('propiedad-cultivo'),
+                  etiqueta: l10n.nuevaPropiedadCultivo,
+                  valor: estado.cultivo,
+                  marcador: l10n.nuevaPropiedadCultivoElegir,
+                  error: estado.errores[CampoPropiedad.cultivo],
+                  onTap: estado.cultivos.isEmpty
+                      ? null
+                      : () => _elegirCultivo(estado),
+                );
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    TextField(
-                      key: const ValueKey('propiedad-nombre'),
-                      controller: _nombre,
-                      maxLength: 60,
-                      textCapitalization: TextCapitalization.sentences,
-                      decoration: InputDecoration(
-                        labelText: l10n.solicitarNombrePropiedad,
-                        hintText: l10n.solicitarNombrePropiedadEjemplo,
-                        counterText: '',
-                      ),
+                    Padding(
+                      padding: EdgeInsets.fromLTRB(lado, 0, lado, 0),
+                      child: _Mapa(ubicacion: estado.ubicacion),
                     ),
-                    const SizedBox(height: EspaciadoCampo.m),
-                    TextField(
-                      key: const ValueKey('propiedad-hectareas'),
-                      controller: _hectareas,
-                      keyboardType: const TextInputType.numberWithOptions(
-                        decimal: true,
-                      ),
-                      inputFormatters: [
-                        FilteringTextInputFormatter.allow(RegExp('[0-9.,]')),
-                        LengthLimitingTextInputFormatter(8),
-                      ],
-                      decoration: InputDecoration(
-                        labelText: l10n.solicitarHectareasPropiedad,
-                        suffixText: l10n.solicitarHa,
-                        errorText:
-                            _hectareas.text.trim().isEmpty ||
-                                ReglasSolicitud.errorDeHectareas(
-                                      _hectareas.text,
-                                    ) ==
-                                    null
-                            ? null
-                            : l10n.solicitarHectareasInvalidas,
-                      ),
-                    ),
-                    TituloGrupoSolicitud(l10n.solicitarTipoTerreno),
-                    IntrinsicHeight(
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                    Expanded(
+                      child: ListView(
+                        padding: EdgeInsets.fromLTRB(
+                          lado,
+                          EspaciadoCampo.m,
+                          lado,
+                          EspaciadoCampo.l,
+                        ),
+                        keyboardDismissBehavior:
+                            ScrollViewKeyboardDismissBehavior.onDrag,
                         children: [
-                          Expanded(
-                            child: _OpcionTerreno(
-                              clave: const ValueKey('terreno-limpio'),
-                              icono: Icons.grass_rounded,
-                              titulo: l10n.solicitarTerrenoLimpio,
-                              detalle: l10n.solicitarTerrenoLimpioDetalle,
-                              elegida: _tipo == TipoTerreno.limpio,
-                              alElegir: () =>
-                                  setState(() => _tipo = TipoTerreno.limpio),
+                          Text(
+                            l10n.nuevaPropiedadAyudaMapa,
+                            style: TipografiaCampo.ayuda.copyWith(
+                              color: paleta.textoSecundario,
                             ),
                           ),
-                          const SizedBox(width: EspaciadoCampo.s),
-                          Expanded(
-                            child: _OpcionTerreno(
-                              clave: const ValueKey('terreno-obstaculos'),
-                              icono: Icons.park_rounded,
-                              titulo: l10n.solicitarTerrenoObstaculos,
-                              detalle: l10n.solicitarTerrenoObstaculosDetalle,
-                              elegida: _tipo == TipoTerreno.conObstaculos,
-                              alElegir: () => setState(
-                                () => _tipo = TipoTerreno.conObstaculos,
-                              ),
+                          const SizedBox(height: EspaciadoCampo.l),
+                          CampoFormularioMarketplace(
+                            key: const ValueKey('propiedad-nombre'),
+                            etiqueta: l10n.nuevaPropiedadNombre,
+                            controller: _nombre,
+                            marcador: l10n.nuevaPropiedadNombreEjemplo,
+                            textCapitalization: TextCapitalization.sentences,
+                            textInputAction: TextInputAction.next,
+                            inputFormatters: [
+                              LengthLimitingTextInputFormatter(60),
+                            ],
+                            onChanged: cubit.cambiarNombre,
+                            errorServidor:
+                                estado.errores[CampoPropiedad.nombre],
+                          ),
+                          const SizedBox(height: EspaciadoCampo.l),
+                          if (columnas)
+                            Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Expanded(child: hectareas),
+                                const SizedBox(width: EspaciadoCampo.m),
+                                Expanded(child: cultivo),
+                              ],
+                            )
+                          else ...[
+                            hectareas,
+                            const SizedBox(height: EspaciadoCampo.l),
+                            cultivo,
+                          ],
+                          const SizedBox(height: EspaciadoCampo.l),
+                          _Terreno(
+                            elegido: estado.terreno,
+                            alElegir: cubit.elegirTerreno,
+                          ),
+                          const SizedBox(height: EspaciadoCampo.l),
+                          CampoFormularioMarketplace(
+                            key: const ValueKey('propiedad-distancia'),
+                            etiqueta: l10n.nuevaPropiedadDistancia,
+                            opcional: true,
+                            controller: _distancia,
+                            cifra: true,
+                            marcador: '0',
+                            sufijo: l10n.nuevaPropiedadKm,
+                            keyboardType: const TextInputType.numberWithOptions(
+                              decimal: true,
                             ),
+                            textInputAction: TextInputAction.next,
+                            inputFormatters: numero,
+                            onChanged: cubit.cambiarDistancia,
+                            errorServidor: estado.distanciaInvalida
+                                ? l10n.nuevaPropiedadDistanciaInvalida
+                                : null,
+                          ),
+                          const SizedBox(height: EspaciadoCampo.l),
+                          CampoFormularioMarketplace(
+                            key: const ValueKey('propiedad-accesos'),
+                            etiqueta: l10n.nuevaPropiedadComoLlegar,
+                            opcional: true,
+                            controller: _accesos,
+                            marcador: l10n.nuevaPropiedadComoLlegarEjemplo,
+                            textCapitalization: TextCapitalization.sentences,
+                            minLines: 2,
+                            maxLines: 4,
+                            inputFormatters: [
+                              LengthLimitingTextInputFormatter(300),
+                            ],
+                            onChanged: cubit.cambiarAccesos,
+                            errorServidor:
+                                estado.errores[CampoPropiedad.accesos],
                           ),
                         ],
                       ),
                     ),
-                    TituloGrupoSolicitud(l10n.solicitarDistanciaHacienda),
-                    TextField(
-                      key: const ValueKey('solicitar-distancia'),
-                      controller: _distancia,
-                      keyboardType: const TextInputType.numberWithOptions(
-                        decimal: true,
+                    Padding(
+                      padding: EdgeInsets.fromLTRB(
+                        lado,
+                        EspaciadoCampo.s,
+                        lado,
+                        EspaciadoCampo.m,
                       ),
-                      inputFormatters: [
-                        FilteringTextInputFormatter.allow(RegExp('[0-9.,]')),
-                        LengthLimitingTextInputFormatter(6),
-                      ],
-                      decoration: InputDecoration(
-                        hintText: '0',
-                        suffixText: l10n.solicitarKm,
-                        helperText: l10n.solicitarDistanciaAyuda,
-                        helperMaxLines: 3,
-                        errorText: _kmInvalido
-                            ? l10n.solicitarDistanciaError
-                            : null,
-                        errorMaxLines: 3,
-                      ),
-                    ),
-                    const SizedBox(height: EspaciadoCampo.m),
-                    TextField(
-                      key: const ValueKey('solicitar-accesos'),
-                      controller: _accesos,
-                      maxLength: 300,
-                      maxLines: 2,
-                      textCapitalization: TextCapitalization.sentences,
-                      decoration: InputDecoration(
-                        labelText: l10n.solicitarComoLlegaLoteOpcional,
-                        hintText: l10n.solicitarCaminoPortonReferencias,
-                      ),
+                      child: _Pie(estado: estado, alGuardar: cubit.enviar),
                     ),
                   ],
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  EspaciadoCampo.l,
-                  EspaciadoCampo.s,
-                  EspaciadoCampo.l,
-                  EspaciadoCampo.l,
-                ),
-                child: FilledButton(
-                  key: const ValueKey('propiedad-guardar'),
-                  style: FilledButton.styleFrom(
-                    minimumSize: const Size.fromHeight(
-                      ObjetivoTactilCampo.guantes,
-                    ),
-                  ),
-                  onPressed: _completa ? _guardar : null,
-                  child: Text(l10n.solicitarGuardarPropiedad),
-                ),
-              ),
-            ],
+                );
+              },
+            ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 }
 
-/// Indicación sobre el mapa: qué hacer y, una vez marcado, que ya quedó.
-class _Pista extends StatelessWidget {
-  const _Pista({required this.marcada});
+/// El mapa de 170 con el pin central, las coordenadas en mono abajo a la
+/// izquierda.
+class _Mapa extends StatelessWidget {
+  const _Mapa({required this.ubicacion});
 
-  final bool marcada;
+  final GeoPunto ubicacion;
+
+  static const double alto = 170;
+
+  /// Con el texto muy ampliado el mapa se achica para dejar lugar al
+  /// formulario.
+  static const double altoTextoGrande = 120;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final paleta = context.paleta;
-    return Semantics(
-      liveRegion: true,
-      child: Container(
-        padding: const EdgeInsets.symmetric(
-          horizontal: EspaciadoCampo.m,
-          vertical: EspaciadoCampo.s,
-        ),
-        decoration: BoxDecoration(
-          color: paleta.superficie,
-          borderRadius: BorderRadius.circular(RadioCampo.capsula),
-          border: Border.all(color: paleta.borde),
-        ),
-        child: Row(
+    final cubit = context.read<NuevaPropiedadCubit>();
+    final coordenadas =
+        '${ubicacion.latitud.toStringAsFixed(4)}, '
+        '${ubicacion.longitud.toStringAsFixed(4)}';
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(RadioCampo.tarjeta),
+      child: SizedBox(
+        height: MediaQuery.textScalerOf(context).scale(16) > 24
+            ? altoTextoGrande
+            : alto,
+        child: Stack(
+          fit: StackFit.expand,
           children: [
-            Icon(
-              marcada ? Icons.check_circle_rounded : Icons.touch_app_outlined,
-              size: 20,
-              color: marcada ? paleta.exito : paleta.acentoTexto,
+            MapaPuntoCentralCampo(
+              key: const ValueKey('nueva-propiedad-mapa'),
+              inicial: cubit.state.ubicacion,
+              alMover: cubit.moverMapa,
+              etiqueta: l10n.nuevaPropiedadMapaAccesible,
             ),
-            const SizedBox(width: EspaciadoCampo.s),
-            Expanded(
-              child: Text(
-                marcada
-                    ? l10n.solicitarUbicacionMarcada
-                    : l10n.solicitarMarcaUbicacionAyuda,
-                style: TipografiaCampo.cuerpoSecundario.copyWith(
-                  color: paleta.texto,
+            Positioned(
+              left: EspaciadoCampo.m,
+              bottom: EspaciadoCampo.rejilla,
+              child: IgnorePointer(
+                child: Semantics(
+                  label: l10n.nuevaPropiedadCoordenadasAccesible(coordenadas),
+                  excludeSemantics: true,
+                  child: Container(
+                    key: const ValueKey('nueva-propiedad-coordenadas'),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: EspaciadoCampo.s,
+                      vertical: EspaciadoCampo.xs / 2,
+                    ),
+                    decoration: BoxDecoration(
+                      color: paleta.superficie.withValues(alpha: 0.85),
+                      borderRadius: BorderRadius.circular(RadioCampo.xs),
+                    ),
+                    child: MediaQuery.withClampedTextScaling(
+                      maxScaleFactor: 1.5,
+                      child: Text(
+                        coordenadas,
+                        style: TipografiaCampo.datoMono.copyWith(
+                          color: paleta.textoSecundario,
+                        ),
+                      ),
+                    ),
+                  ),
                 ),
               ),
             ),
@@ -318,74 +351,104 @@ class _Pista extends StatelessWidget {
   }
 }
 
-/// Dos tarjetas lado a lado; la elegida lleva borde de acento y tilde.
-class _OpcionTerreno extends StatelessWidget {
-  const _OpcionTerreno({
-    required this.clave,
-    required this.icono,
-    required this.titulo,
-    required this.detalle,
-    required this.elegida,
-    required this.alElegir,
-  });
+/// «Tipo de terreno»: Limpio | Con obstáculos, cada uno con su ícono.
+class _Terreno extends StatelessWidget {
+  const _Terreno({required this.elegido, required this.alElegir});
 
-  final Key clave;
-  final IconData icono;
-  final String titulo;
-  final String detalle;
-  final bool elegida;
-  final VoidCallback alElegir;
+  final TipoTerreno elegido;
+  final ValueChanged<TipoTerreno> alElegir;
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final paleta = context.paleta;
-    final texto = Theme.of(context).textTheme;
-    return Semantics(
-      button: true,
-      selected: elegida,
-      inMutuallyExclusiveGroup: true,
-      child: SuperficieMarketplace(
-        key: clave,
-        resaltada: elegida,
-        onTap: () {
-          if (!elegida) HapticaCampo.seleccion();
-          alElegir();
-        },
-        padding: const EdgeInsets.all(EspaciadoCampo.m),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                ExcludeSemantics(
-                  child: Container(
-                    width: 40,
-                    height: 40,
-                    decoration: BoxDecoration(
-                      color: paleta.acentoContenedor,
-                      shape: BoxShape.circle,
-                    ),
-                    child: Icon(
-                      icono,
-                      size: 22,
-                      color: paleta.sobreAcentoContenedor,
-                    ),
-                  ),
-                ),
-                if (elegida)
-                  Icon(Icons.check_circle_rounded, color: paleta.acentoTexto),
-              ],
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Semantics(
+          header: true,
+          child: Text(
+            l10n.nuevaPropiedadTipoTerreno,
+            style: TipografiaCampo.etiquetaCampo.copyWith(color: paleta.texto),
+          ),
+        ),
+        const SizedBox(height: EspaciadoCampo.s),
+        GrupoOpcionesCampo<TipoTerreno>.segmentado(
+          key: const ValueKey('propiedad-terreno'),
+          opciones: [
+            OpcionCampo(
+              TipoTerreno.limpio,
+              l10n.nuevaPropiedadLimpio,
+              icono: Icons.check_circle_outline_rounded,
             ),
-            const SizedBox(height: EspaciadoCampo.m),
-            Text(titulo, style: texto.titleMedium),
-            Text(
-              detalle,
-              style: texto.bodySmall?.copyWith(color: paleta.textoSecundario),
+            OpcionCampo(
+              TipoTerreno.conObstaculos,
+              l10n.nuevaPropiedadConObstaculos,
+              icono: Icons.warning_amber_rounded,
             ),
           ],
+          seleccionado: elegido,
+          onSeleccionar: alElegir,
         ),
-      ),
+        const SizedBox(height: EspaciadoCampo.xs),
+        Text(
+          l10n.nuevaPropiedadTerrenoAyuda,
+          style: TipografiaCampo.ayuda.copyWith(color: paleta.textoSecundario),
+        ),
+      ],
+    );
+  }
+}
+
+/// La acción principal y, encima, lo que falta o por qué no se guardó.
+class _Pie extends StatelessWidget {
+  const _Pie({required this.estado, required this.alGuardar});
+
+  final NuevaPropiedadEstado estado;
+  final VoidCallback alGuardar;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final paleta = context.paleta;
+    final aviso = switch (estado.aviso) {
+      SinRedNuevaPropiedad() => l10n.nuevaPropiedadSinRed,
+      RechazoNuevaPropiedad(:final mensaje) =>
+        mensaje ?? l10n.nuevaPropiedadErrorGeneral,
+      null => null,
+    };
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (aviso != null) ...[
+          AvisoMarketplace(
+            key: const ValueKey('nueva-propiedad-aviso'),
+            mensaje: aviso,
+            tono: TonoAviso.alerta,
+            icono: estado.aviso is SinRedNuevaPropiedad
+                ? Icons.wifi_off_rounded
+                : Icons.error_outline_rounded,
+          ),
+          const SizedBox(height: EspaciadoCampo.s),
+        ] else if (!estado.completa) ...[
+          Text(
+            l10n.nuevaPropiedadCompletar,
+            textAlign: TextAlign.center,
+            style: TipografiaCampo.ayuda.copyWith(
+              color: paleta.textoSecundario,
+            ),
+          ),
+          const SizedBox(height: EspaciadoCampo.s),
+        ],
+        BotonPrimarioCampo(
+          key: const ValueKey('propiedad-guardar'),
+          texto: l10n.nuevaPropiedadGuardar,
+          anchoCompleto: true,
+          cargando: estado.enviando,
+          onPressed: estado.completa ? alGuardar : null,
+        ),
+      ],
     );
   }
 }

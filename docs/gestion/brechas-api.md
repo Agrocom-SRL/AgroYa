@@ -71,6 +71,18 @@ La app del cliente ya pide estos datos; el contrato todavía no los tiene. Hasta
 | `producto_indicado` como lista (los productos se marcan en casillas) | Los productos marcados se envían unidos por coma en `producto_indicado` |
 | Geometría `Point` en `POST /api/terrenos` (hoy solo `Polygon` o `MultiPolygon`) | La propiedad nueva se marca con un punto; el terreno se crea sin `geometria` y la ubicación va como «Ubicación: lat, lng» en `referencias_acceso` |
 
+## Propiedades del cliente (1d y 1e)
+
+La pestaña Propiedades lee `GET /api/terrenos` y «Agregar propiedad» registra con `POST /api/terrenos`. Lo que el diseño muestra o pide y el contrato no tiene:
+
+| Falta en la API | Qué hace la app hoy |
+|---|---|
+| El estado del terreno (`limpio` o `con_obstaculos`) en `Terreno` y `TerrenoEntrada`. `acceso_dificil` no es lo mismo. | Solo la demo lo guarda y lo muestra («Terreno limpio» / «Con obstáculos»). Con la API la tarjeta no muestra esa línea y el valor elegido no se envía al registrar la propiedad (sí viaja en las `observaciones` de una solicitud). |
+| La distancia desde la hacienda (km) en `Terreno` | Solo en la demo; con la API no se envía al registrar la propiedad (sí en las `observaciones` de una solicitud). |
+| La ubicación como punto al leer y al registrar (geometría `Point`) | Se envía y se lee como primera línea de `referencias_acceso` («Ubicación: lat, lng»); el resto de esa línea es cómo se llega. Un terreno sin esa línea ni `geometria` se ubica en el centro de su zona. |
+| Una foto por propiedad para la tarjeta | Foto decorativa por cultivo (`ImagenesCampo.deCultivo`), que no identifica el terreno |
+| Una clave de idempotencia en `POST /api/terrenos` | El botón no acepta un segundo toque mientras guarda; un reintento tras perder la respuesta puede crear el terreno dos veces |
+
 ## Inicio del cliente (1b)
 
 El inicio lee `GET /api/clientes/mi` (nombre y `estado` de aprobación), `GET /api/solicitudes`, `GET /api/notificaciones` (avisos y `no_leidas`) y `GET /api/terrenos`. Lo que el diseño muestra y el contrato no entrega:

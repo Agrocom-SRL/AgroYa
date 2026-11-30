@@ -1,0 +1,118 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_map/flutter_map.dart';
+import 'package:latlong2/latlong.dart';
+
+import '../../../l10n/app_localizations.dart';
+import '../../ui/paleta_campo.dart';
+import '../dominio/dominio.dart';
+import 'mapa_lote.dart';
+
+/// Mapa para ubicar un lugar con un punto: el pin queda fijo en el centro y
+/// la persona mueve el mapa debajo hasta dejarlo donde quiere (la entrada
+/// del campo). Cada movimiento informa el centro nuevo por [alMover]; el pin
+/// no se arrastra, así el gesto es el mismo que para mirar el mapa.
+///
+/// No pide la ubicación del dispositivo ni guarda posiciones: abre en
+/// [inicial] y solo informa lo que la persona eligió.
+class MapaPuntoCentralCampo extends StatefulWidget {
+  const MapaPuntoCentralCampo({
+    required this.inicial,
+    required this.alMover,
+    required this.etiqueta,
+    this.zoomInicial = 12,
+    super.key,
+  });
+
+  final GeoPunto inicial;
+  final ValueChanged<GeoPunto> alMover;
+
+  /// Descripción del mapa para el lector de pantalla.
+  final String etiqueta;
+  final double zoomInicial;
+
+  /// Alto del pin central.
+  static const double altoPin = 44;
+
+  @override
+  State<MapaPuntoCentralCampo> createState() => _MapaPuntoCentralCampoState();
+}
+
+class _MapaPuntoCentralCampoState extends State<MapaPuntoCentralCampo> {
+  final _controlador = MapController();
+
+  @override
+  void dispose() {
+    _controlador.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final paleta = context.paleta;
+    final l10n = AppLocalizations.of(context);
+    final teselas = ConfiguracionMapa.teselas;
+    return Semantics(
+      container: true,
+      label: widget.etiqueta,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          ClipRect(
+            child: FlutterMap(
+              mapController: _controlador,
+              options: MapOptions(
+                backgroundColor: ConfiguracionMapa.fondo(paleta),
+                initialCenter: LatLng(
+                  widget.inicial.latitud,
+                  widget.inicial.longitud,
+                ),
+                initialZoom: widget.zoomInicial,
+                interactionOptions: const InteractionOptions(
+                  flags: InteractiveFlag.all & ~InteractiveFlag.rotate,
+                ),
+                onPositionChanged: (camara, _) => widget.alMover(
+                  GeoPunto(camara.center.latitude, camara.center.longitude),
+                ),
+              ),
+              children: [
+                if (teselas)
+                  TileLayer(
+                    urlTemplate: ConfiguracionMapa.urlTeselas,
+                    userAgentPackageName: ConfiguracionMapa.agenteUsuario,
+                  ),
+                if (teselas)
+                  MediaQuery.withNoTextScaling(
+                    child: SimpleAttributionWidget(
+                      source: Text(l10n.uiOpenstreetmap),
+                      backgroundColor: paleta.superficie,
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          // La punta del pin queda sobre el centro del mapa.
+          IgnorePointer(
+            child: Center(
+              child: Transform.translate(
+                offset: const Offset(0, -MapaPuntoCentralCampo.altoPin / 2),
+                child: Icon(
+                  Icons.location_on_rounded,
+                  key: const ValueKey('mapa-punto-central-pin'),
+                  size: MapaPuntoCentralCampo.altoPin,
+                  color: paleta.cabecera,
+                  shadows: [
+                    Shadow(
+                      color: paleta.texto.withValues(alpha: 0.3),
+                      blurRadius: 6,
+                      offset: const Offset(0, 2),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

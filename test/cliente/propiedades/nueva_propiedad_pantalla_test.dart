@@ -1,0 +1,166 @@
+import 'package:agrocom_field/cliente/propiedades/domain/propiedad.dart';
+import 'package:agrocom_field/cliente/solicitar/domain/solicitud_repositorio.dart';
+import 'package:agrocom_field/cliente/solicitar/presentation/nueva_propiedad_pantalla.dart';
+import 'package:agrocom_field/nucleo/marketplace/dominio/dominio.dart';
+import 'package:decimal/decimal.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'ayudas_propiedades.dart';
+
+Finder _texto(String clave) => find.descendant(
+  of: find.byKey(ValueKey(clave)),
+  matching: find.byType(TextField),
+);
+
+FilledButton _guardar(WidgetTester tester) => tester.widget<FilledButton>(
+  find.descendant(
+    of: find.byKey(const ValueKey('propiedad-guardar')),
+    matching: find.byType(FilledButton),
+  ),
+);
+
+/// Abre la página desde un botón para poder leer lo que devuelve.
+Future<List<PropiedadNueva?>> _abrir(
+  WidgetTester tester, {
+  PropiedadesControladas? repo,
+  bool guardando = false,
+}) async {
+  prepararPantallaPropiedades(tester, tamano: const Size(412, 915));
+  final r = repo ?? PropiedadesControladas();
+  final devueltas = <PropiedadNueva?>[];
+  await tester.pumpWidget(
+    envolverPropiedades(
+      repositorio: r,
+      child: Builder(
+        builder: (context) => TextButton(
+          onPressed: () async => devueltas.add(
+            await Navigator.of(context).push<PropiedadNueva>(
+              MaterialPageRoute(
+                builder: (_) => NuevaPropiedadPantalla(
+                  alGuardar: guardando ? r.guardar : null,
+                ),
+              ),
+            ),
+          ),
+          child: const Text('abrir'),
+        ),
+      ),
+    ),
+  );
+  await tester.tap(find.text('abrir'));
+  await tester.pumpAndSettle();
+  return devueltas;
+}
+
+Future<void> _completar(WidgetTester tester) async {
+  await tester.enterText(_texto('propiedad-nombre'), 'El Palmar');
+  await tester.enterText(_texto('propiedad-hectareas'), '420');
+  await tester.tap(find.byKey(const ValueKey('propiedad-cultivo')));
+  await tester.pumpAndSettle();
+  await tester.tap(find.text('Soya').last);
+  await tester.pumpAndSettle();
+}
+
+void main() {
+  testWidgets('título, mapa con pin central, coordenadas y campos', (
+    tester,
+  ) async {
+    await _abrir(tester);
+    expect(find.text('Agregar propiedad'), findsOneWidget);
+    expect(find.byKey(const ValueKey('mapa-punto-central-pin')), findsOne);
+    expect(find.text('-17.2000, -62.6500'), findsOneWidget);
+    expect(
+      find.text(
+        'Mueve el mapa hasta dejar el punto sobre la entrada del campo.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('Usar mi ubicación'), findsNothing);
+    expect(find.text('Tipo de terreno'), findsOneWidget);
+    expect(_guardar(tester).onPressed, isNull);
+    expect(
+      find.text('Completa el nombre, las hectáreas y el cultivo para guardar.'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('mover el mapa cambia las coordenadas', (tester) async {
+    await _abrir(tester);
+    await tester.drag(
+      find.byKey(const ValueKey('nueva-propiedad-mapa')),
+      const Offset(-120, 80),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('-17.2000, -62.6500'), findsNothing);
+  });
+
+  testWidgets('hectáreas que no son número muestran el error en línea', (
+    tester,
+  ) async {
+    await _abrir(tester);
+    await tester.enterText(_texto('propiedad-hectareas'), '0');
+    await tester.pump();
+    expect(
+      find.text('Escribe un número mayor que 0, por ejemplo 120 o 85,5.'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('sin guardar en el servidor, devuelve lo declarado', (
+    tester,
+  ) async {
+    final devueltas = await _abrir(tester);
+    await _completar(tester);
+    await tester.tap(
+      find.byKey(const ValueKey('opcion-TipoTerreno.conObstaculos')),
+    );
+    await tester.pump();
+    await tester.enterText(_texto('propiedad-distancia'), '12');
+    await tester.enterText(_texto('propiedad-accesos'), 'Tranca norte');
+    await tester.pump();
+    expect(_guardar(tester).onPressed, isNotNull);
+    await tester.ensureVisible(find.byKey(const ValueKey('propiedad-guardar')));
+    await tester.tap(find.byKey(const ValueKey('propiedad-guardar')));
+    await tester.pumpAndSettle();
+
+    final r = devueltas.single!;
+    expect(r.lote.nombre, 'El Palmar');
+    expect(r.lote.hectareas, Decimal.fromInt(420));
+    expect(r.lote.cultivo, 'Soya');
+    expect(r.lote.poligono, [const GeoPunto(-17.2, -62.65)]);
+    expect(r.tipoTerreno, TipoTerreno.conObstaculos);
+    expect(r.distanciaKm, Decimal.fromInt(12));
+    expect(r.accesos, 'Tranca norte');
+  });
+
+  testWidgets('sin red avisa y no cierra', (tester) async {
+    final repo = PropiedadesControladas()..falloGuardar = const SinConexion();
+    final devueltas = await _abrir(tester, repo: repo, guardando: true);
+    await _completar(tester);
+    await tester.tap(find.byKey(const ValueKey('propiedad-guardar')));
+    await tester.pumpAndSettle();
+    expect(devueltas, isEmpty);
+    expect(find.byKey(const ValueKey('nueva-propiedad-aviso')), findsOne);
+    expect(find.textContaining('No hay conexión'), findsOneWidget);
+  });
+
+  testWidgets('el error del servidor va en su campo', (tester) async {
+    final repo = PropiedadesControladas()
+      ..falloGuardar = const PropiedadRechazada(
+        porCampo: {CampoPropiedad.nombre: 'Ya tienes una propiedad así.'},
+      );
+    await _abrir(tester, repo: repo, guardando: true);
+    await _completar(tester);
+    await tester.tap(find.byKey(const ValueKey('propiedad-guardar')));
+    await tester.pumpAndSettle();
+    expect(find.text('Ya tienes una propiedad así.'), findsOneWidget);
+  });
+
+  testWidgets('volver cierra sin devolver nada', (tester) async {
+    final devueltas = await _abrir(tester);
+    await tester.tap(find.byTooltip('Atrás'));
+    await tester.pumpAndSettle();
+    expect(devueltas.single, isNull);
+  });
+}

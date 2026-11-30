@@ -418,29 +418,269 @@ abstract class AppLocalizations {
   /// **'Revisa tu conexión y vuelve a intentarlo.'**
   String get perfilErrorCargaDetalle;
 
-  /// No description provided for @lotesTitulo.
+  /// No description provided for @propiedadesTitulo.
   ///
   /// In es, this message translates to:
-  /// **'Lotes'**
-  String get lotesTitulo;
+  /// **'Mis propiedades'**
+  String get propiedadesTitulo;
 
-  /// No description provided for @lotesVacioTitulo.
+  /// No description provided for @propiedadesResumen.
   ///
   /// In es, this message translates to:
-  /// **'Todavía no tienes lotes'**
-  String get lotesVacioTitulo;
+  /// **'{cantidad} · {hectareas}'**
+  String propiedadesResumen(int cantidad, String hectareas);
 
-  /// No description provided for @lotesVacioDetalle.
+  /// No description provided for @propiedadesResumenAccesible.
   ///
   /// In es, this message translates to:
-  /// **'Marca tu primer lote en el mapa al publicar una solicitud. Queda guardado para la próxima vez.'**
-  String get lotesVacioDetalle;
+  /// **'{cantidad, plural, =1{1 propiedad} other{{cantidad} propiedades}}, {hectareas} en total'**
+  String propiedadesResumenAccesible(int cantidad, String hectareas);
 
-  /// No description provided for @lotesLoteDetalle.
+  /// No description provided for @propiedadesVistaLista.
   ///
   /// In es, this message translates to:
-  /// **'{zona} · {cultivo}'**
-  String lotesLoteDetalle(String zona, String cultivo);
+  /// **'Lista'**
+  String get propiedadesVistaLista;
+
+  /// No description provided for @propiedadesVistaMapa.
+  ///
+  /// In es, this message translates to:
+  /// **'Mapa'**
+  String get propiedadesVistaMapa;
+
+  /// No description provided for @propiedadesAgregar.
+  ///
+  /// In es, this message translates to:
+  /// **'Agregar propiedad'**
+  String get propiedadesAgregar;
+
+  /// No description provided for @propiedadesDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'{hectareas} · {cultivo}'**
+  String propiedadesDetalle(String hectareas, String cultivo);
+
+  /// No description provided for @propiedadesTerrenoLimpio.
+  ///
+  /// In es, this message translates to:
+  /// **'Terreno limpio'**
+  String get propiedadesTerrenoLimpio;
+
+  /// No description provided for @propiedadesTerrenoObstaculos.
+  ///
+  /// In es, this message translates to:
+  /// **'Con obstáculos'**
+  String get propiedadesTerrenoObstaculos;
+
+  /// No description provided for @propiedadesUbicaciones.
+  ///
+  /// In es, this message translates to:
+  /// **'mapa · {cantidad, plural, =1{1 ubicación} other{{cantidad} ubicaciones}}'**
+  String propiedadesUbicaciones(int cantidad);
+
+  /// No description provided for @propiedadesMapaAccesible.
+  ///
+  /// In es, this message translates to:
+  /// **'Mapa con {cantidad, plural, =1{tu propiedad} other{tus {cantidad} propiedades}}'**
+  String propiedadesMapaAccesible(int cantidad);
+
+  /// No description provided for @propiedadesVerMapaCompleto.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver el mapa completo'**
+  String get propiedadesVerMapaCompleto;
+
+  /// No description provided for @propiedadesMapaTocaPin.
+  ///
+  /// In es, this message translates to:
+  /// **'Toca un pin para ver la propiedad.'**
+  String get propiedadesMapaTocaPin;
+
+  /// No description provided for @propiedadesCargando.
+  ///
+  /// In es, this message translates to:
+  /// **'Cargando tus propiedades…'**
+  String get propiedadesCargando;
+
+  /// No description provided for @propiedadesQueNoCargo.
+  ///
+  /// In es, this message translates to:
+  /// **'tus propiedades'**
+  String get propiedadesQueNoCargo;
+
+  /// No description provided for @propiedadesVacioTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Todavía no tienes propiedades'**
+  String get propiedadesVacioTitulo;
+
+  /// No description provided for @propiedadesVacioDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Marca en el mapa la entrada de tu campo y anota sus hectáreas. Queda guardada para publicar solicitudes cuando quieras.'**
+  String get propiedadesVacioDetalle;
+
+  /// No description provided for @propiedadesGuardada.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardamos «{nombre}» en tus propiedades.'**
+  String propiedadesGuardada(String nombre);
+
+  /// No description provided for @nuevaPropiedadTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Agregar propiedad'**
+  String get nuevaPropiedadTitulo;
+
+  /// No description provided for @nuevaPropiedadAyudaMapa.
+  ///
+  /// In es, this message translates to:
+  /// **'Mueve el mapa hasta dejar el punto sobre la entrada del campo.'**
+  String get nuevaPropiedadAyudaMapa;
+
+  /// No description provided for @nuevaPropiedadMapaAccesible.
+  ///
+  /// In es, this message translates to:
+  /// **'Mapa para ubicar la propiedad: muévelo hasta dejar el punto central sobre la entrada del campo.'**
+  String get nuevaPropiedadMapaAccesible;
+
+  /// No description provided for @nuevaPropiedadCoordenadasAccesible.
+  ///
+  /// In es, this message translates to:
+  /// **'Coordenadas del punto: {coordenadas}'**
+  String nuevaPropiedadCoordenadasAccesible(String coordenadas);
+
+  /// No description provided for @nuevaPropiedadZonaMarcada.
+  ///
+  /// In es, this message translates to:
+  /// **'Ubicación marcada'**
+  String get nuevaPropiedadZonaMarcada;
+
+  /// No description provided for @nuevaPropiedadNombre.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre'**
+  String get nuevaPropiedadNombre;
+
+  /// No description provided for @nuevaPropiedadNombreEjemplo.
+  ///
+  /// In es, this message translates to:
+  /// **'El Palmar'**
+  String get nuevaPropiedadNombreEjemplo;
+
+  /// No description provided for @nuevaPropiedadHectareas.
+  ///
+  /// In es, this message translates to:
+  /// **'Hectáreas'**
+  String get nuevaPropiedadHectareas;
+
+  /// No description provided for @nuevaPropiedadHa.
+  ///
+  /// In es, this message translates to:
+  /// **'ha'**
+  String get nuevaPropiedadHa;
+
+  /// No description provided for @nuevaPropiedadHectareasInvalidas.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe un número mayor que 0, por ejemplo 120 o 85,5.'**
+  String get nuevaPropiedadHectareasInvalidas;
+
+  /// No description provided for @nuevaPropiedadCultivo.
+  ///
+  /// In es, this message translates to:
+  /// **'Cultivo'**
+  String get nuevaPropiedadCultivo;
+
+  /// No description provided for @nuevaPropiedadCultivoElegir.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige'**
+  String get nuevaPropiedadCultivoElegir;
+
+  /// No description provided for @nuevaPropiedadCultivoPregunta.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Qué cultivo tiene?'**
+  String get nuevaPropiedadCultivoPregunta;
+
+  /// No description provided for @nuevaPropiedadTipoTerreno.
+  ///
+  /// In es, this message translates to:
+  /// **'Tipo de terreno'**
+  String get nuevaPropiedadTipoTerreno;
+
+  /// No description provided for @nuevaPropiedadLimpio.
+  ///
+  /// In es, this message translates to:
+  /// **'Limpio'**
+  String get nuevaPropiedadLimpio;
+
+  /// No description provided for @nuevaPropiedadConObstaculos.
+  ///
+  /// In es, this message translates to:
+  /// **'Con obstáculos'**
+  String get nuevaPropiedadConObstaculos;
+
+  /// No description provided for @nuevaPropiedadTerrenoAyuda.
+  ///
+  /// In es, this message translates to:
+  /// **'Con obstáculos: árboles, postes o cables que el piloto debe esquivar.'**
+  String get nuevaPropiedadTerrenoAyuda;
+
+  /// No description provided for @nuevaPropiedadDistancia.
+  ///
+  /// In es, this message translates to:
+  /// **'Distancia desde la hacienda'**
+  String get nuevaPropiedadDistancia;
+
+  /// No description provided for @nuevaPropiedadKm.
+  ///
+  /// In es, this message translates to:
+  /// **'km'**
+  String get nuevaPropiedadKm;
+
+  /// No description provided for @nuevaPropiedadDistanciaInvalida.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe un número, por ejemplo 12 o 7,5.'**
+  String get nuevaPropiedadDistanciaInvalida;
+
+  /// No description provided for @nuevaPropiedadComoLlegar.
+  ///
+  /// In es, this message translates to:
+  /// **'Cómo se llega'**
+  String get nuevaPropiedadComoLlegar;
+
+  /// No description provided for @nuevaPropiedadComoLlegarEjemplo.
+  ///
+  /// In es, this message translates to:
+  /// **'Tranca, camino, referencias…'**
+  String get nuevaPropiedadComoLlegarEjemplo;
+
+  /// No description provided for @nuevaPropiedadGuardar.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar propiedad'**
+  String get nuevaPropiedadGuardar;
+
+  /// No description provided for @nuevaPropiedadCompletar.
+  ///
+  /// In es, this message translates to:
+  /// **'Completa el nombre, las hectáreas y el cultivo para guardar.'**
+  String get nuevaPropiedadCompletar;
+
+  /// No description provided for @nuevaPropiedadSinRed.
+  ///
+  /// In es, this message translates to:
+  /// **'No hay conexión y la propiedad no se guardó. Revisa tu señal y vuelve a intentarlo: lo que escribiste se conserva.'**
+  String get nuevaPropiedadSinRed;
+
+  /// No description provided for @nuevaPropiedadErrorGeneral.
+  ///
+  /// In es, this message translates to:
+  /// **'No pudimos guardar la propiedad. Vuelve a intentarlo en un momento.'**
+  String get nuevaPropiedadErrorGeneral;
 
   /// No description provided for @perfilProveedorRolPiloto.
   ///

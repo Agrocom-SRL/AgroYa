@@ -34,11 +34,23 @@ class CampoFormularioMarketplace extends StatefulWidget {
     this.onChanged,
     this.onFieldSubmitted,
     this.opcional = false,
+    this.sufijo,
+    this.marcador,
+    this.cifra = false,
     super.key,
   });
 
   /// Marca la etiqueta con «(opcional)».
   final bool opcional;
+
+  /// Unidad a la derecha del valor («ha», «km»), en el tono secundario.
+  final String? sufijo;
+
+  /// Texto de ejemplo mientras el campo está vacío.
+  final String? marcador;
+
+  /// El valor es una cifra: se escribe en mono (hectáreas, kilómetros).
+  final bool cifra;
 
   final String etiqueta;
   final TextEditingController? controller;
@@ -79,6 +91,13 @@ class _CampoFormularioMarketplaceState
     final texto = Theme.of(context).textTheme;
 
     final tema = context.temaCampo;
+    // Una cifra va en mono (16/500), como el resto de cifras de negocio.
+    final valor = widget.cifra
+        ? texto.bodyLarge?.copyWith(
+            fontFamily: tema.familiaMonoespaciada,
+            fontWeight: FontWeight.w500,
+          )
+        : texto.bodyLarge;
     OutlineInputBorder borde(Color color, [double ancho = 1]) =>
         OutlineInputBorder(
           borderRadius: BorderRadius.circular(tema.radioCampoFormulario),
@@ -132,8 +151,16 @@ class _CampoFormularioMarketplaceState
             onChanged: widget.onChanged,
             onFieldSubmitted: widget.onFieldSubmitted,
             cursorColor: paleta.acentoTexto,
-            style: texto.bodyLarge?.copyWith(color: paleta.texto),
+            style: valor?.copyWith(color: paleta.texto),
             decoration: InputDecoration(
+              hintText: widget.marcador,
+              hintStyle: texto.bodyLarge?.copyWith(
+                color: paleta.textoSecundario,
+              ),
+              // La unidad se ve siempre, también con el campo vacío.
+              suffixIconConstraints: widget.sufijo == null
+                  ? null
+                  : const BoxConstraints(),
               filled: true,
               fillColor: paleta.superficie,
               contentPadding: const EdgeInsets.symmetric(
@@ -170,7 +197,15 @@ class _CampoFormularioMarketplaceState
                         color: paleta.textoSecundario,
                       ),
                     )
-                  : null,
+                  : widget.sufijo == null
+                  ? null
+                  : Padding(
+                      padding: const EdgeInsets.only(right: EspaciadoCampo.l),
+                      child: Text(
+                        widget.sufijo!,
+                        style: valor?.copyWith(color: paleta.textoSecundario),
+                      ),
+                    ),
             ),
           ),
         ),
