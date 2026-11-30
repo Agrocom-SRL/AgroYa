@@ -748,12 +748,6 @@ abstract class AppLocalizations {
   /// **'{n} documentos necesitan tu atención. Un documento vencido suspende las ofertas.'**
   String perfilProveedorDocumentosAtencion(int n);
 
-  /// No description provided for @perfilProveedorMetricas.
-  ///
-  /// In es, this message translates to:
-  /// **'Métricas'**
-  String get perfilProveedorMetricas;
-
   /// No description provided for @perfilProveedorDronLicencia.
   ///
   /// In es, this message translates to:
@@ -831,12 +825,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Revisa tu conexión y vuelve a intentarlo.'**
   String get perfilProveedorErrorDetalle;
-
-  /// No description provided for @perfilProveedorAvisos.
-  ///
-  /// In es, this message translates to:
-  /// **'Notificaciones'**
-  String get perfilProveedorAvisos;
 
   /// No description provided for @perfilProveedorAvisosDetalle.
   ///
@@ -1866,12 +1854,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Calificar'**
   String get inicioCalificar;
-
-  /// No description provided for @perfilEditarCuenta.
-  ///
-  /// In es, this message translates to:
-  /// **'Editar mi cuenta'**
-  String get perfilEditarCuenta;
 
   /// No description provided for @menuAbrir.
   ///
@@ -8380,35 +8362,11 @@ abstract class AppLocalizations {
   /// **'Tus otros dispositivos deberán iniciar sesión de nuevo. Este sigue con la sesión abierta.'**
   String get cuentaCambiarExitoDetalle;
 
-  /// No description provided for @cuentaSeguridadTitulo.
-  ///
-  /// In es, this message translates to:
-  /// **'Seguridad y cuenta'**
-  String get cuentaSeguridadTitulo;
-
-  /// No description provided for @cuentaTelefonoVerificado.
-  ///
-  /// In es, this message translates to:
-  /// **'Teléfono verificado'**
-  String get cuentaTelefonoVerificado;
-
   /// No description provided for @cuentaVerificaTelefono.
   ///
   /// In es, this message translates to:
   /// **'Verifica tu teléfono'**
   String get cuentaVerificaTelefono;
-
-  /// No description provided for @cuentaTelefonoFaltaVerificar.
-  ///
-  /// In es, this message translates to:
-  /// **'Falta verificar tu teléfono'**
-  String get cuentaTelefonoFaltaVerificar;
-
-  /// No description provided for @cuentaSeguridadFilaDetalle.
-  ///
-  /// In es, this message translates to:
-  /// **'Contraseña, huella y datos de tu cuenta'**
-  String get cuentaSeguridadFilaDetalle;
 
   /// No description provided for @cuentaVerificarDetalle.
   ///
@@ -8434,35 +8392,11 @@ abstract class AppLocalizations {
   /// **'Tu teléfono quedó verificado'**
   String get cuentaTelefonoQuedoVerificado;
 
-  /// No description provided for @cuentaAjustesErrorTelefono.
-  ///
-  /// In es, this message translates to:
-  /// **'No pudimos revisar tu teléfono'**
-  String get cuentaAjustesErrorTelefono;
-
-  /// No description provided for @cuentaAjustesTelefonoVerificadoDetalle.
-  ///
-  /// In es, this message translates to:
-  /// **'Podemos ayudarte a recuperar tu cuenta.'**
-  String get cuentaAjustesTelefonoVerificadoDetalle;
-
   /// No description provided for @cuentaAjustesTelefonoPendienteDetalle.
   ///
   /// In es, this message translates to:
   /// **'Confirma que el número es tuyo con un código.'**
   String get cuentaAjustesTelefonoPendienteDetalle;
-
-  /// No description provided for @cuentaAjustesContrasenaDetalle.
-  ///
-  /// In es, this message translates to:
-  /// **'Te enviamos un código para confirmar que eres tú.'**
-  String get cuentaAjustesContrasenaDetalle;
-
-  /// No description provided for @cuentaAjustesCerrarSesionDetalle.
-  ///
-  /// In es, this message translates to:
-  /// **'Este dispositivo dejará de tener acceso a tu cuenta.'**
-  String get cuentaAjustesCerrarSesionDetalle;
 
   /// No description provided for @cuentaAjustesPrivacidad.
   ///
@@ -9338,12 +9272,6 @@ abstract class AppLocalizations {
   /// **'Leída'**
   String get avisosLeida;
 
-  /// No description provided for @avisosAjustesCanales.
-  ///
-  /// In es, this message translates to:
-  /// **'Ajustes de notificaciones'**
-  String get avisosAjustesCanales;
-
   /// No description provided for @avisosCanalesTitulo.
   ///
   /// In es, this message translates to:
@@ -9734,18 +9662,6 @@ abstract class AppLocalizations {
   /// **'Cuando termines un servicio, aquí verás lo que opinan de ti.'**
   String get perfilUxCalificacionesVacioDetalle;
 
-  /// No description provided for @perfilUxMenuMas.
-  ///
-  /// In es, this message translates to:
-  /// **'Más opciones'**
-  String get perfilUxMenuMas;
-
-  /// No description provided for @ajustesTitulo.
-  ///
-  /// In es, this message translates to:
-  /// **'Ajustes'**
-  String get ajustesTitulo;
-
   /// No description provided for @ajustesApariencia.
   ///
   /// In es, this message translates to:
@@ -9758,23 +9674,11 @@ abstract class AppLocalizations {
   /// **'Tema claro u oscuro'**
   String get ajustesAparienciaDetalle;
 
-  /// No description provided for @ajustesCuenta.
-  ///
-  /// In es, this message translates to:
-  /// **'Cuenta'**
-  String get ajustesCuenta;
-
   /// No description provided for @ajustesCerrarSesion.
   ///
   /// In es, this message translates to:
   /// **'Cerrar sesión'**
   String get ajustesCerrarSesion;
-
-  /// No description provided for @ajustesCerrarSesionDetalle.
-  ///
-  /// In es, this message translates to:
-  /// **'Salir de este dispositivo'**
-  String get ajustesCerrarSesionDetalle;
 
   /// No description provided for @ajustesCerrarSesionPregunta.
   ///
@@ -10316,29 +10220,11 @@ abstract class AppLocalizations {
   /// **'No pudimos leer tu ubicación. Revisa que la ubicación del teléfono esté activa.'**
   String get permisosUbicacionNoDisponible;
 
-  /// No description provided for @perfilCli2Notificaciones.
-  ///
-  /// In es, this message translates to:
-  /// **'Notificaciones'**
-  String get perfilCli2Notificaciones;
-
-  /// No description provided for @perfilCli2NotificacionesDetalle.
-  ///
-  /// In es, this message translates to:
-  /// **'Mensajes de pilotos y de Agrocom'**
-  String get perfilCli2NotificacionesDetalle;
-
   /// No description provided for @perfilCli2EstadHectareas.
   ///
   /// In es, this message translates to:
   /// **'hectáreas'**
   String get perfilCli2EstadHectareas;
-
-  /// No description provided for @perfilPil2BandejaDetalle.
-  ///
-  /// In es, this message translates to:
-  /// **'Mensajes de clientes y de Agrocom'**
-  String get perfilPil2BandejaDetalle;
 
   /// No description provided for @perfilPil2AvisosConfigDetalle.
   ///
@@ -10351,12 +10237,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'{cantidad} · Dron y licencia'**
   String perfilPil2DronesDetalle(String cantidad);
-
-  /// No description provided for @perfilPil2Cobertura.
-  ///
-  /// In es, this message translates to:
-  /// **'Cobertura'**
-  String get perfilPil2Cobertura;
 
   /// No description provided for @bandejaTitulo.
   ///
@@ -10507,6 +10387,120 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Ese medio no está disponible ahora. Elige otro para recibir el código.'**
   String get contrasenaErrorCanalNoDisponible;
+
+  /// Tooltip del menú ⋮ de la cabecera del perfil, con la configuración de la app.
+  ///
+  /// In es, this message translates to:
+  /// **'Configuración de la app'**
+  String get ajustesMenuTooltip;
+
+  /// No description provided for @ajustesNotificaciones.
+  ///
+  /// In es, this message translates to:
+  /// **'Notificaciones'**
+  String get ajustesNotificaciones;
+
+  /// No description provided for @ajustesBiometria.
+  ///
+  /// In es, this message translates to:
+  /// **'Huella o rostro'**
+  String get ajustesBiometria;
+
+  /// No description provided for @ajustesPermisos.
+  ///
+  /// In es, this message translates to:
+  /// **'Permisos del teléfono'**
+  String get ajustesPermisos;
+
+  /// No description provided for @ajustesAcercaDe.
+  ///
+  /// In es, this message translates to:
+  /// **'Acerca de la app'**
+  String get ajustesAcercaDe;
+
+  /// No description provided for @ajustesNombrePiloto.
+  ///
+  /// In es, this message translates to:
+  /// **'DronAgro Piloto'**
+  String get ajustesNombrePiloto;
+
+  /// No description provided for @ajustesVersion.
+  ///
+  /// In es, this message translates to:
+  /// **'Versión {version}'**
+  String ajustesVersion(String version);
+
+  /// No description provided for @perfilGrupoActividad.
+  ///
+  /// In es, this message translates to:
+  /// **'Actividad'**
+  String get perfilGrupoActividad;
+
+  /// No description provided for @perfilGrupoMiTrabajo.
+  ///
+  /// In es, this message translates to:
+  /// **'Mi trabajo'**
+  String get perfilGrupoMiTrabajo;
+
+  /// No description provided for @perfilTelefono.
+  ///
+  /// In es, this message translates to:
+  /// **'Teléfono'**
+  String get perfilTelefono;
+
+  /// No description provided for @perfilTelefonoConfirmado.
+  ///
+  /// In es, this message translates to:
+  /// **'Confirmaste que el número es tuyo'**
+  String get perfilTelefonoConfirmado;
+
+  /// No description provided for @perfilTelefonoReintentar.
+  ///
+  /// In es, this message translates to:
+  /// **'{motivo} Toca para reintentar.'**
+  String perfilTelefonoReintentar(String motivo);
+
+  /// No description provided for @perfilVerificacionDocumentos.
+  ///
+  /// In es, this message translates to:
+  /// **'Verificación y documentos'**
+  String get perfilVerificacionDocumentos;
+
+  /// No description provided for @perfilActividadDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Hectáreas por mes y zonas donde trabajaste'**
+  String get perfilActividadDetalle;
+
+  /// No description provided for @perfilAvisosSolicitudes.
+  ///
+  /// In es, this message translates to:
+  /// **'Avisos de solicitudes'**
+  String get perfilAvisosSolicitudes;
+
+  /// No description provided for @perfilEstadoAprobado.
+  ///
+  /// In es, this message translates to:
+  /// **'Aprobado'**
+  String get perfilEstadoAprobado;
+
+  /// No description provided for @perfilEstadoEnRevision.
+  ///
+  /// In es, this message translates to:
+  /// **'En revisión'**
+  String get perfilEstadoEnRevision;
+
+  /// No description provided for @perfilEstadoRechazado.
+  ///
+  /// In es, this message translates to:
+  /// **'Rechazado'**
+  String get perfilEstadoRechazado;
+
+  /// No description provided for @perfilEstadoSuspendido.
+  ///
+  /// In es, this message translates to:
+  /// **'Suspendido'**
+  String get perfilEstadoSuspendido;
 }
 
 class _AppLocalizationsDelegate

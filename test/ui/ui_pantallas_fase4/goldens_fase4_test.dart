@@ -13,6 +13,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:agrocom_field/nucleo/marketplace/dominio/dominio.dart';
 import 'package:agrocom_field/cliente/contactos/presentation/contactos_pantalla.dart';
 import 'package:agrocom_field/cliente/demo/almacen_demo_cliente.dart';
 import 'package:agrocom_field/cliente/cuenta/presentation/cuenta_pantalla.dart';
@@ -21,6 +22,7 @@ import 'package:agrocom_field/cliente/ofertas/presentation/perfil_proveedor_pant
 import 'package:agrocom_field/cliente/seguimiento/domain/seguimiento.dart';
 import 'package:agrocom_field/cliente/seguimiento/presentation/chat_pantalla.dart';
 import 'package:agrocom_field/cliente/seguimiento/presentation/precio_final_pantalla.dart';
+import 'package:agrocom_field/nucleo/marketplace/ui/calificaciones_pantalla.dart';
 import 'package:agrocom_field/nucleo/marketplace/ui/estado_error_marketplace.dart';
 import 'package:agrocom_field/nucleo/marketplace/ui/estado_vacio_marketplace.dart';
 import 'package:agrocom_field/nucleo/flavor.dart';
@@ -99,6 +101,27 @@ void main() {
     () => _conTema(const Scaffold(body: CuentaPantalla())),
     flavor: Flavor.cliente,
     fotos: const [ImagenesCampo.perfilCliente],
+  );
+  // Calificaciones recibidas por el cliente: misma estructura que la del
+  // piloto (resumen con barras y reseñas) con los tokens del cliente.
+  late ResumenCalificaciones recibidas;
+  matriz(
+    'calificaciones_cliente',
+    () =>
+        CalificacionesPantalla(resumen: recibidas, reloj: () => ahoraDePrueba),
+    flavor: Flavor.cliente,
+    preparar: (almacen) {
+      final lista = almacen.datos.calificacionesDelCliente;
+      recibidas = ResumenCalificaciones(
+        promedio: lista.fold<int>(0, (a, c) => a + c.puntaje) / lista.length,
+        total: lista.length,
+        porPuntaje: {
+          for (var p = 5; p >= 1; p--)
+            p: lista.where((c) => c.puntaje == p).length,
+        },
+        recientes: lista,
+      );
+    },
   );
   matriz('contactos', () => const ContactosPantalla(), flavor: Flavor.cliente);
   matriz(

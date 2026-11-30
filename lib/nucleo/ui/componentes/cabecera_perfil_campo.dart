@@ -18,8 +18,6 @@ class CabeceraPerfilCampo extends StatelessWidget {
     this.detalle,
     this.extra,
     this.accion,
-    this.alEditar,
-    this.etiquetaEditar,
     this.insignia,
     this.imagen,
     this.alineacionImagen = Alignment.center,
@@ -35,15 +33,9 @@ class CabeceraPerfilCampo extends StatelessWidget {
   /// Línea opcional bajo el detalle (calificación).
   final Widget? extra;
 
-  /// Acción de la esquina superior derecha, normalmente [MenuPerfilCampo].
+  /// Acción de la esquina superior derecha, normalmente el menú ⋮ de
+  /// configuración (`MenuConfiguracionCampo`).
   final Widget? accion;
-
-  /// Acceso rápido a editar la cuenta: un lápiz junto al nombre. Sin él no se
-  /// muestra.
-  final VoidCallback? alEditar;
-
-  /// Etiqueta (tooltip y semántica) del lápiz.
-  final String? etiquetaEditar;
 
   /// Insignia de la esquina superior izquierda (p. ej. «Aprobado»).
   final Widget? insignia;
@@ -117,20 +109,6 @@ class CabeceraPerfilCampo extends StatelessWidget {
                   ),
                 ),
               ),
-              if (alEditar != null)
-                IconButton(
-                  key: const Key('perfil-editar'),
-                  tooltip: etiquetaEditar,
-                  onPressed: alEditar,
-                  icon: Icon(
-                    Icons.edit_outlined,
-                    size: 20,
-                    color: paleta.sobreCabecera,
-                  ),
-                  style: IconButton.styleFrom(
-                    minimumSize: const Size.square(ObjetivoTactilCampo.minimo),
-                  ),
-                ),
             ],
           ),
           if (detalle != null) ...[

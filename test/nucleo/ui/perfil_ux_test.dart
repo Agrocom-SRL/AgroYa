@@ -1,11 +1,13 @@
-// Componentes compartidos del perfil: estrellas, cifras, filas, menú,
-// calificaciones y ajustes (apariencia y cerrar sesión).
+// Componentes compartidos del perfil: estrellas, cifras, filas y grupos,
+// menú ⋮ de configuración, calificaciones, apariencia y cerrar sesión.
 
 import 'package:agrocom_field/l10n/app_localizations.dart';
 import 'package:agrocom_field/nucleo/marketplace/dominio/dominio.dart';
 import 'package:agrocom_field/nucleo/marketplace/ui/marketplace_ui.dart';
-import 'package:agrocom_field/nucleo/ui/ajustes/ajustes_pantalla.dart';
+import 'package:agrocom_field/nucleo/cuenta/presentation/secciones_cuenta_perfil.dart';
 import 'package:agrocom_field/nucleo/ui/ajustes/apariencia_pantalla.dart';
+import 'package:agrocom_field/nucleo/ui/ajustes/menu_configuracion_campo.dart';
+import 'package:agrocom_field/nucleo/flavor.dart';
 import 'package:agrocom_field/nucleo/ui/componentes/componentes_campo.dart';
 import 'package:agrocom_field/nucleo/ui/paleta_campo.dart';
 import 'package:agrocom_field/nucleo/ui/tema_campo.dart';
@@ -91,23 +93,33 @@ void main() {
     expect(b - a, closeTo(c - b, 0.5));
   });
 
-  testWidgets('FilaAccionCampo y FilaAjusteCampo: toque y pastilla', (t) async {
+  testWidgets('GrupoFilasCampo: filas tocables, informativa y destructiva', (
+    t,
+  ) async {
     var n = 0;
     await t.pumpWidget(
       _app(
         Scaffold(
-          body: Column(
-            children: [
-              FilaAccionCampo(
-                icono: Icons.flight_rounded,
-                titulo: 'Dron y licencia',
-                detalle: '2 drones',
-                trailing: const PildoraContadorCampo(2),
+          body: GrupoFilasCampo(
+            titulo: 'Mi cuenta',
+            filas: [
+              FilaAjusteCampo(
+                clave: const Key('a'),
+                icono: Icons.lock_outline_rounded,
+                titulo: 'Cambiar contraseña',
+                detalle: 'Con un código',
                 alToque: () => n++,
               ),
+              const FilaAjusteCampo(
+                clave: Key('b'),
+                icono: Icons.phone_android_rounded,
+                titulo: 'Teléfono',
+              ),
               FilaAjusteCampo(
-                icono: Icons.palette_outlined,
-                titulo: 'Apariencia',
+                clave: const Key('c'),
+                icono: Icons.delete_outline_rounded,
+                titulo: 'Eliminar mi cuenta',
+                destructiva: true,
                 alToque: () => n += 10,
               ),
             ],
@@ -115,28 +127,97 @@ void main() {
         ),
       ),
     );
-    expect(find.text('2'), findsOneWidget);
-    await t.tap(find.text('Dron y licencia'));
-    await t.tap(find.text('Apariencia'));
+    expect(
+      t.getSemantics(find.text('Mi cuenta')),
+      matchesSemantics(label: 'Mi cuenta', isHeader: true),
+    );
+    // Dos filas con acción llevan chevron; la informativa no.
+    expect(find.byIcon(Icons.chevron_right_rounded), findsNWidgets(2));
+    expect(
+      t.getSemantics(find.byKey(const Key('a'))),
+      matchesSemantics(
+        label: 'Cambiar contraseña. Con un código',
+        isButton: true,
+        hasTapAction: true,
+      ),
+    );
+    expect(t.getSize(find.byKey(const Key('a'))).height, greaterThan(56));
+    expect(
+      t.getSize(find.byKey(const Key('b'))).height,
+      greaterThanOrEqualTo(56),
+    );
+    await t.tap(find.text('Cambiar contraseña'));
+    await t.tap(find.text('Teléfono'));
+    await t.tap(find.text('Eliminar mi cuenta'));
     expect(n, 11);
+    final titulo = t.widget<Text>(find.text('Eliminar mi cuenta'));
+    expect(
+      titulo.style?.color,
+      PaletaCampo.deModo(ModoVisualCampo.claro, flavor: Flavor.piloto).error,
+    );
   });
 
-  testWidgets('MenuPerfilCampo: abre y llama a la acción elegida', (t) async {
-    var salio = false;
+  testWidgets('FilaAjusteCampo mide 48 en el cliente y 56 en el piloto', (
+    t,
+  ) async {
+    for (final (flavor, minimo) in [
+      (Flavor.cliente, 48.0),
+      (Flavor.piloto, 56.0),
+    ]) {
+      await t.pumpWidget(
+        MaterialApp(
+          theme: AgrocomThemeCampo.construir(
+            modo: ModoVisualCampo.claro,
+            flavor: flavor,
+          ),
+          home: Scaffold(
+            body: Column(
+              children: [
+                FilaAjusteCampo(
+                  clave: const Key('f'),
+                  icono: Icons.star_outline_rounded,
+                  titulo: 'X',
+                  alToque: () {},
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+      expect(
+        t.getSize(find.byKey(const Key('f'))).height,
+        greaterThanOrEqualTo(minimo),
+      );
+    }
+  });
+
+  testWidgets('MenuConfiguracionCampo: solo configuración, abre Apariencia', (
+    t,
+  ) async {
+    final cubit = TemaVisualCubit(AlmacenTemaVisualMemoria());
     await t.pumpWidget(
       _app(
-        Scaffold(
-          body: MenuPerfilCampo(alAjustes: () {}, alSalir: () => salio = true),
-        ),
+        const Scaffold(body: Center(child: MenuConfiguracionCampo())),
+        tema: cubit,
       ),
     );
     await t.tap(find.byKey(const Key('perfil-menu')));
     await t.pumpAndSettle();
-    expect(find.text('Ajustes'), findsOneWidget);
-    expect(find.text('Apariencia'), findsNothing);
-    await t.tap(find.byKey(const Key('perfil-menu-salir')));
+    for (final texto in [
+      'Apariencia',
+      'Notificaciones',
+      'Permisos del teléfono',
+      'Acerca de la app',
+    ]) {
+      expect(find.text(texto), findsOneWidget, reason: texto);
+    }
+    // Sin desbloqueo biométrico en la app, no se ofrece.
+    expect(find.text('Huella o rostro'), findsNothing);
+    expect(find.text('Cerrar sesión'), findsNothing);
+    await t.tap(find.byKey(const Key('ajustes-apariencia')));
     await t.pumpAndSettle();
-    expect(salio, isTrue);
+    expect(find.byType(AparienciaPantalla), findsOneWidget);
+    await cubit.close();
   });
 
   group('CalificacionesPantalla', () {
@@ -184,9 +265,9 @@ void main() {
     });
   });
 
-  group('Ajustes', () {
+  group('Configuración y salida', () {
     testWidgets(
-      'Apariencia (en el menú de tres puntos) cambia el tema a Oscuro y lo guarda',
+      'Apariencia (en el menú ⋮) cambia el tema a Oscuro y lo guarda',
       (t) async {
         final almacen = AlmacenTemaVisualMemoria();
         final cubit = TemaVisualCubit(almacen);
@@ -202,23 +283,22 @@ void main() {
 
     testWidgets('Cerrar sesión pide confirmación', (t) async {
       var salio = false;
-      await t.pumpWidget(_app(AjustesPantalla(alSalir: () => salio = true)));
-      await t.tap(find.byKey(const Key('ajustes-cerrar-sesion')));
+      await t.pumpWidget(
+        _app(
+          Scaffold(body: BotonCerrarSesionPerfil(alSalir: () => salio = true)),
+        ),
+      );
+      await t.tap(find.byKey(const Key('perfil-cerrar-sesion')));
       await t.pumpAndSettle();
       expect(find.text('¿Cerrar sesión?'), findsOneWidget);
       await t.tap(find.text('Cancelar'));
       await t.pumpAndSettle();
       expect(salio, isFalse);
-      await t.tap(find.byKey(const Key('ajustes-cerrar-sesion')));
+      await t.tap(find.byKey(const Key('perfil-cerrar-sesion')));
       await t.pumpAndSettle();
-      await t.tap(find.byKey(const Key('ajustes-confirmar-salida')));
+      await t.tap(find.byKey(const Key('perfil-confirmar-salida')));
       await t.pumpAndSettle();
       expect(salio, isTrue);
-    });
-
-    testWidgets('sin alSalir no hay grupo Cuenta', (t) async {
-      await t.pumpWidget(_app(const AjustesPantalla()));
-      expect(find.text('Cuenta'), findsNothing);
     });
   });
 

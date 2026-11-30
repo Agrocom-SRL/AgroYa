@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../../marketplace/ui/superficie_marketplace.dart';
+import '../../flavor.dart';
 import '../paleta_campo.dart';
+import '../tema_campo.dart';
 import '../tipografia_campo.dart';
 import '../tokens_campo.dart';
 
@@ -20,17 +22,30 @@ class CifrasPerfilCampo extends StatelessWidget {
     final celdas = [
       for (final c in cifras) _Cifra(valor: c.valor, etiqueta: c.etiqueta),
     ];
-    return SuperficieMarketplace(
-      child: grande
-          ? Column(
-              children: [
-                for (var i = 0; i < celdas.length; i++) ...[
-                  if (i > 0) const SizedBox(height: EspaciadoCampo.l),
-                  celdas[i],
-                ],
+    final contenido = grande
+        ? Column(
+            children: [
+              for (var i = 0; i < celdas.length; i++) ...[
+                if (i > 0) const SizedBox(height: EspaciadoCampo.l),
+                celdas[i],
               ],
-            )
-          : Row(children: [for (final c in celdas) Expanded(child: c)]),
+            ],
+          )
+        : Row(children: [for (final c in celdas) Expanded(child: c)]);
+    if (context.temaCampo.flavor != Flavor.cliente) {
+      return SuperficieMarketplace(child: contenido);
+    }
+    // En el cliente, superficie blanca sin borde, como los grupos de filas.
+    return Material(
+      color: context.paleta.superficie,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(RadioCampo.tarjetaCompacta),
+        side: context.bordeTarjetaCompacta,
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(EspaciadoCampo.l),
+        child: contenido,
+      ),
     );
   }
 }

@@ -11,25 +11,17 @@ import '../../ui/paleta_campo.dart';
 import '../../ui/tokens_campo.dart';
 import '../domain/aviso.dart';
 import '../domain/canal_aviso.dart';
-import '../domain/preferencias_canales.dart';
 import 'bandeja_cubit.dart';
-import 'canales_pantalla.dart';
 import '../domain/textos_canal.dart';
 
 /// «Mis notificaciones»: los avisos de la cuenta, los no leídos primero, con
 /// un grupo por canal. Sin push, esta lista es por donde llegan las
 /// oleadas, las ofertas y los mensajes. Maestro-detalle: tocar un aviso lo
 /// marca como leído y entrega [alAbrir] para que la app abra el recurso.
+/// Los canales (silenciar, horario) se configuran desde el menú ⋮ del
+/// perfil, no desde aquí.
 class BandejaPantalla extends StatelessWidget {
-  const BandejaPantalla({
-    this.alAbrir,
-    this.reloj,
-    this.preferencias,
-    super.key,
-  });
-
-  /// Dónde se guardan los ajustes de canal; por defecto, el del teléfono.
-  final PreferenciasCanalesStore? preferencias;
+  const BandejaPantalla({this.alAbrir, this.reloj, super.key});
 
   /// Qué hacer al tocar un aviso (abrir la solicitud, la oferta...). Sin él,
   /// solo se marca como leído.
@@ -42,21 +34,7 @@ class BandejaPantalla extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.avisosTitulo),
-        actions: [
-          IconButton(
-            key: const ValueKey('avisos-ajustes'),
-            tooltip: l10n.avisosAjustesCanales,
-            icon: const Icon(Icons.tune_rounded),
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (_) => CanalesPantalla(store: preferencias),
-              ),
-            ),
-          ),
-        ],
-      ),
+      appBar: AppBar(title: Text(l10n.avisosTitulo)),
       body: SafeArea(
         child: _Cuerpo(alAbrir: alAbrir, reloj: reloj ?? DateTime.now),
       ),

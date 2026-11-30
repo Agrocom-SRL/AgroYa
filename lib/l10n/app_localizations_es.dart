@@ -410,9 +410,6 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get perfilProveedorMetricas => 'Métricas';
-
-  @override
   String get perfilProveedorDronLicencia => 'Dron y licencia';
 
   @override
@@ -458,9 +455,6 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get perfilProveedorErrorDetalle =>
       'Revisa tu conexión y vuelve a intentarlo.';
-
-  @override
-  String get perfilProveedorAvisos => 'Notificaciones';
 
   @override
   String get perfilProveedorAvisosDetalle =>
@@ -1088,9 +1082,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get inicioCalificar => 'Calificar';
-
-  @override
-  String get perfilEditarCuenta => 'Editar mi cuenta';
 
   @override
   String get menuAbrir => 'Abrir menú';
@@ -5233,20 +5224,7 @@ class AppLocalizationsEs extends AppLocalizations {
       'Tus otros dispositivos deberán iniciar sesión de nuevo. Este sigue con la sesión abierta.';
 
   @override
-  String get cuentaSeguridadTitulo => 'Seguridad y cuenta';
-
-  @override
-  String get cuentaTelefonoVerificado => 'Teléfono verificado';
-
-  @override
   String get cuentaVerificaTelefono => 'Verifica tu teléfono';
-
-  @override
-  String get cuentaTelefonoFaltaVerificar => 'Falta verificar tu teléfono';
-
-  @override
-  String get cuentaSeguridadFilaDetalle =>
-      'Contraseña, huella y datos de tu cuenta';
 
   @override
   String get cuentaVerificarDetalle =>
@@ -5262,23 +5240,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String get cuentaTelefonoQuedoVerificado => 'Tu teléfono quedó verificado';
 
   @override
-  String get cuentaAjustesErrorTelefono => 'No pudimos revisar tu teléfono';
-
-  @override
-  String get cuentaAjustesTelefonoVerificadoDetalle =>
-      'Podemos ayudarte a recuperar tu cuenta.';
-
-  @override
   String get cuentaAjustesTelefonoPendienteDetalle =>
       'Confirma que el número es tuyo con un código.';
-
-  @override
-  String get cuentaAjustesContrasenaDetalle =>
-      'Te enviamos un código para confirmar que eres tú.';
-
-  @override
-  String get cuentaAjustesCerrarSesionDetalle =>
-      'Este dispositivo dejará de tener acceso a tu cuenta.';
 
   @override
   String get cuentaAjustesPrivacidad => 'Privacidad y datos';
@@ -5840,9 +5803,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get avisosLeida => 'Leída';
 
   @override
-  String get avisosAjustesCanales => 'Ajustes de notificaciones';
-
-  @override
   String get avisosCanalesTitulo => 'Canales de notificación';
 
   @override
@@ -6074,25 +6034,13 @@ class AppLocalizationsEs extends AppLocalizations {
       'Cuando termines un servicio, aquí verás lo que opinan de ti.';
 
   @override
-  String get perfilUxMenuMas => 'Más opciones';
-
-  @override
-  String get ajustesTitulo => 'Ajustes';
-
-  @override
   String get ajustesApariencia => 'Apariencia';
 
   @override
   String get ajustesAparienciaDetalle => 'Tema claro u oscuro';
 
   @override
-  String get ajustesCuenta => 'Cuenta';
-
-  @override
   String get ajustesCerrarSesion => 'Cerrar sesión';
-
-  @override
-  String get ajustesCerrarSesionDetalle => 'Salir de este dispositivo';
 
   @override
   String get ajustesCerrarSesionPregunta => '¿Cerrar sesión?';
@@ -6407,17 +6355,7 @@ class AppLocalizationsEs extends AppLocalizations {
       'No pudimos leer tu ubicación. Revisa que la ubicación del teléfono esté activa.';
 
   @override
-  String get perfilCli2Notificaciones => 'Notificaciones';
-
-  @override
-  String get perfilCli2NotificacionesDetalle =>
-      'Mensajes de pilotos y de Agrocom';
-
-  @override
   String get perfilCli2EstadHectareas => 'hectáreas';
-
-  @override
-  String get perfilPil2BandejaDetalle => 'Mensajes de clientes y de Agrocom';
 
   @override
   String get perfilPil2AvisosConfigDetalle => 'Nuevas solicitudes por zona';
@@ -6426,9 +6364,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String perfilPil2DronesDetalle(String cantidad) {
     return '$cantidad · Dron y licencia';
   }
-
-  @override
-  String get perfilPil2Cobertura => 'Cobertura';
 
   @override
   String get bandejaTitulo => 'Notificaciones';
@@ -6509,4 +6444,66 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get contrasenaErrorCanalNoDisponible =>
       'Ese medio no está disponible ahora. Elige otro para recibir el código.';
+
+  @override
+  String get ajustesMenuTooltip => 'Configuración de la app';
+
+  @override
+  String get ajustesNotificaciones => 'Notificaciones';
+
+  @override
+  String get ajustesBiometria => 'Huella o rostro';
+
+  @override
+  String get ajustesPermisos => 'Permisos del teléfono';
+
+  @override
+  String get ajustesAcercaDe => 'Acerca de la app';
+
+  @override
+  String get ajustesNombrePiloto => 'DronAgro Piloto';
+
+  @override
+  String ajustesVersion(String version) {
+    return 'Versión $version';
+  }
+
+  @override
+  String get perfilGrupoActividad => 'Actividad';
+
+  @override
+  String get perfilGrupoMiTrabajo => 'Mi trabajo';
+
+  @override
+  String get perfilTelefono => 'Teléfono';
+
+  @override
+  String get perfilTelefonoConfirmado => 'Confirmaste que el número es tuyo';
+
+  @override
+  String perfilTelefonoReintentar(String motivo) {
+    return '$motivo Toca para reintentar.';
+  }
+
+  @override
+  String get perfilVerificacionDocumentos => 'Verificación y documentos';
+
+  @override
+  String get perfilActividadDetalle =>
+      'Hectáreas por mes y zonas donde trabajaste';
+
+  @override
+  String get perfilAvisosSolicitudes => 'Avisos de solicitudes';
+
+  @override
+  String get perfilEstadoAprobado => 'Aprobado';
+
+  @override
+  String get perfilEstadoEnRevision => 'En revisión';
+
+  @override
+  String get perfilEstadoRechazado => 'Rechazado';
+
+  @override
+  String get perfilEstadoSuspendido => 'Suspendido';
 }
