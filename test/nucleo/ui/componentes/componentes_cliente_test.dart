@@ -264,6 +264,35 @@ void main() {
     );
   });
 
+  testWidgets('AccesoRapidoCampo pasa el tono del contador: verde por '
+      'omisión, ámbar si lo que espera pide respuesta', (tester) async {
+    await tester.pumpWidget(
+      _app(
+        Column(
+          children: [
+            AccesoRapidoCampo(
+              icono: Icons.list_alt_outlined,
+              etiqueta: 'Mis solicitudes',
+              contador: 2,
+              onTap: () {},
+            ),
+            AccesoRapidoCampo(
+              icono: Icons.star_outline_rounded,
+              etiqueta: 'Mis calificaciones',
+              contador: 1,
+              tonoContador: TonoContador.aviso,
+              onTap: () {},
+            ),
+          ],
+        ),
+      ),
+    );
+    final tonos = tester
+        .widgetList<ContadorCampo>(find.byType(ContadorCampo))
+        .map((c) => c.tono);
+    expect(tonos, [TonoContador.marca, TonoContador.aviso]);
+  });
+
   testWidgets('BotonIconoContadorCampo mide 48 y anuncia las no leídas', (
     tester,
   ) async {

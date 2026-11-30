@@ -23,9 +23,15 @@ class AccesoRapidoCampo extends StatelessWidget {
     required this.etiqueta,
     required this.onTap,
     this.contador = 0,
+    this.tonoContador = TonoContador.marca,
     this.apilado = false,
     super.key,
   });
+
+  /// Tono del contador: verde profundo por omisión; ámbar
+  /// ([TonoContador.aviso]) cuando lo que espera pide una respuesta de
+  /// quien mira (calificaciones pendientes), el 10 % de la regla 60/30/10.
+  final TonoContador tonoContador;
 
   /// La etiqueta va bajo el ícono en vez de a su lado: para casillas donde
   /// alguna palabra no cabe junto al ícono (ver [cabenEnFila]), así no se
@@ -115,6 +121,7 @@ class AccesoRapidoCampo extends StatelessWidget {
             child: ContadorCampo(
               key: const ValueKey('acceso-contador'),
               valor: contador,
+              tono: tonoContador,
             ),
           ),
       ],
