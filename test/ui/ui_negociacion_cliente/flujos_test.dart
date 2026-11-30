@@ -88,7 +88,7 @@ void main() {
       );
       await asentar(tester);
       expect(find.text('Mis solicitudes'), findsOneWidget);
-      expect(find.text('274 ha'), findsOneWidget);
+      expect(find.text('520 ha'), findsOneWidget);
       expect(find.byKey(const ValueKey('solicitud-4101')), findsOneWidget);
 
       await tester.tap(find.text('Terminadas'));

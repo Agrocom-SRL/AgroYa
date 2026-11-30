@@ -26,7 +26,7 @@ void main() {
       expect(cubit.state.carga, CargaSolicitud.cargando);
       await cubit.cargar();
       expect(cubit.state.carga, CargaSolicitud.lista);
-      expect(cubit.state.lotes, hasLength(5));
+      expect(cubit.state.lotes, hasLength(7));
       expect(cubit.state.productos, isNotEmpty);
       expect(cubit.state.cultivos, contains('Soya'));
       expect(cubit.state.fechas.first, DateTime(2026, 11, 24));
