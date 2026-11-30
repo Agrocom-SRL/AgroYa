@@ -92,6 +92,30 @@ abstract final class ObjetivoTactilCampo {
   static const double campo = 72;
 }
 
+/// Controles que flotan sobre un mapa a sangre (patrón Apple Maps): se ven
+/// chicos y translúcidos, pero el área de toque alrededor sigue siendo la
+/// de [ObjetivoTactilCampo] (48 en el cliente, 56 con guantes y 72 en el
+/// modo campo del piloto). Lo que crece es el área invisible, no el botón.
+abstract final class ControlFlotanteCampo {
+  /// Lado visible del botón o ancho visible del grupo.
+  static const double visible = 44;
+
+  /// Ícono dentro del botón.
+  static const double icono = 22;
+
+  /// Desenfoque del fondo detrás de la superficie translúcida.
+  static const double desenfoque = 16;
+
+  /// Opacidad de la superficie en claro y oscuro.
+  static const double opacidad = 0.84;
+
+  /// Opacidad en el modo campo (alto contraste): casi opaca.
+  static const double opacidadCampo = 0.94;
+
+  /// Opacidad de la hoja inferior translúcida sobre el mapa.
+  static const double opacidadHoja = 0.94;
+}
+
 /// Elevación: una sola sombra sutil en claro y oscuro (tokens.json: shadow);
 /// el modo campo no lleva sombra (se apoya en el borde). Los niveles 2 y 3
 /// (oferta, modal) escalan la misma sombra.

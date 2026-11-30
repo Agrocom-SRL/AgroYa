@@ -32,6 +32,7 @@ export 'cifras_perfil_campo.dart';
 export 'colage_campo.dart';
 export 'collage_fotos_campo.dart';
 export 'contador_campo.dart';
+export 'controles_mapa_campo.dart';
 export 'encabezado_campo.dart';
 export 'encabezado_de_marca.dart';
 export 'entrada_campo.dart';
