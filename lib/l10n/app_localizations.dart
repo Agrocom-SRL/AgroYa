@@ -3788,6 +3788,12 @@ abstract class AppLocalizations {
   /// **'Fecha deseada'**
   String get publicarFechaDeseada;
 
+  /// Ayuda en la hoja del mapa a pantalla completa del paso Propiedad de Publicar.
+  ///
+  /// In es, this message translates to:
+  /// **'Toca una propiedad para elegirla.'**
+  String get publicarMapaHojaAyuda;
+
   /// No description provided for @publicarSugerenciaUrgente.
   ///
   /// In es, this message translates to:
@@ -4078,6 +4084,18 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'{mes} de {anio}'**
   String componentesMesDeAnio(String mes, String anio);
+
+  /// Acción visible de la fila resumen del calendario plegado: vuelve a abrirlo.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambiar'**
+  String get componentesCalendarioCambiar;
+
+  /// Lo que anuncia el lector de pantalla en la fila resumen del calendario plegado (es un botón que lo vuelve a abrir).
+  ///
+  /// In es, this message translates to:
+  /// **'{etiqueta}: {fecha}. Cambiar'**
+  String componentesCalendarioResumen(String etiqueta, String fecha);
 
   /// No description provided for @accesoErrorCredenciales.
   ///

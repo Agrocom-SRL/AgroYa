@@ -2290,6 +2290,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get publicarFechaDeseada => 'Fecha deseada';
 
   @override
+  String get publicarMapaHojaAyuda => 'Toca una propiedad para elegirla.';
+
+  @override
   String get publicarSugerenciaUrgente =>
       '¿Es urgente? Márcalo para avisar más seguido a los pilotos.';
 
@@ -2544,6 +2547,14 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String componentesMesDeAnio(String mes, String anio) {
     return '$mes de $anio';
+  }
+
+  @override
+  String get componentesCalendarioCambiar => 'Cambiar';
+
+  @override
+  String componentesCalendarioResumen(String etiqueta, String fecha) {
+    return '$etiqueta: $fecha. Cambiar';
   }
 
   @override
