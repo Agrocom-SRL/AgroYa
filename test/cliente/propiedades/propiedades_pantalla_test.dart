@@ -28,14 +28,34 @@ bool _seleccionada(WidgetTester tester, String id) => tester
     .seleccionada;
 
 void main() {
-  testWidgets('lista: cabecera con el resumen, vista previa y tarjetas', (
+  testWidgets('mapa a sangre, sin cabecera ni conmutador, con la hoja', (
     tester,
   ) async {
+    // Barra de estado de 24 dp.
+    tester.view.padding = const FakeViewPadding(top: 48);
     await _abrir(tester);
+    // El mapa empieza arriba de todo, bajo la barra de estado.
+    expect(
+      tester.getRect(find.byKey(const ValueKey('propiedades-mapa'))).top,
+      0,
+    );
+    expect(find.byType(CabeceraVerdeCampo), findsNothing);
+    expect(find.text('Lista'), findsNothing);
+    // Los controles flotantes respetan el área segura.
+    expect(
+      tester
+          .getRect(find.byKey(const ValueKey('propiedades-pantalla-completa')))
+          .top,
+      greaterThanOrEqualTo(24),
+    );
+    // La hoja lleva el título, el resumen y las tarjetas.
     expect(find.text('Mis propiedades'), findsOneWidget);
     expect(find.text('7 · 774 ha'), findsOneWidget);
-    expect(find.byKey(const ValueKey('propiedades-vista-previa')), findsOne);
-    expect(find.text('mapa · 7 ubicaciones'), findsOneWidget);
+    expect(
+      find.bySemanticsLabel('7 propiedades, 774 ha en total'),
+      findsOneWidget,
+    );
+    expect(find.text('Toca un pin para ver la propiedad.'), findsOneWidget);
     expect(find.text('Girasol El Palmar'), findsOneWidget);
     expect(find.text('64 ha · Girasol'), findsOneWidget);
     await tester.scrollUntilVisible(
@@ -44,53 +64,49 @@ void main() {
       scrollable: find.byType(Scrollable).last,
     );
     expect(find.text('210 ha · Trigo'), findsOneWidget);
-    expect(find.text('Terreno limpio'), findsWidgets);
     expect(find.byKey(const Key('propiedades-agregar')), findsOneWidget);
   });
 
-  testWidgets('el segmentado pasa al mapa y vuelve a la lista', (tester) async {
+  testWidgets('tocar un pin resalta la propiedad y muestra su tarjeta', (
+    tester,
+  ) async {
     await _abrir(tester);
-    await tester.tap(find.text('Mapa'));
-    await asentarPropiedades(tester);
-    expect(find.byKey(const ValueKey('propiedades-mapa')), findsOneWidget);
-    expect(find.text('Toca un pin para ver la propiedad.'), findsOneWidget);
-    expect(find.byKey(const ValueKey('pin-lote-trigo')), findsOneWidget);
-
-    expect(find.text('7 propiedades'), findsOneWidget);
     expect(_seleccionada(tester, 'lote-trigo'), isFalse);
-
     await tester.tap(find.byKey(const ValueKey('pin-lote-trigo')));
     await asentarPropiedades(tester);
-    expect(find.text('Trigo Okinawa'), findsOneWidget);
-    expect(find.text('210 ha · Trigo'), findsOneWidget);
     expect(_seleccionada(tester, 'lote-trigo'), isTrue);
-    // La hoja quedó a media altura con la tarjeta a la vista.
+    expect(find.text('Toca un pin para ver la propiedad.'), findsNothing);
+    // La hoja quedó a media altura con la tarjeta a la vista, sobre el pie.
     final tarjeta = tester.getRect(
       find.byKey(const ValueKey('propiedad-lote-trigo')),
     );
     final pie = tester.getRect(find.byKey(const Key('propiedades-agregar')));
     expect(tarjeta.bottom, lessThanOrEqualTo(pie.top));
     expect(tarjeta.top, greaterThan(300));
-
-    await tester.tap(find.text('Lista'));
-    await asentarPropiedades(tester);
-    expect(find.byKey(const ValueKey('propiedades-vista-previa')), findsOne);
   });
 
-  testWidgets('tocar una tarjeta la muestra en el mapa', (tester) async {
+  testWidgets('tocar una tarjeta la resalta en el mapa', (tester) async {
     await _abrir(tester);
     await tester.tap(find.byKey(const ValueKey('propiedad-lote-maiz-sur')));
     await asentarPropiedades(tester);
-    expect(find.byKey(const ValueKey('propiedades-mapa')), findsOneWidget);
     expect(_seleccionada(tester, 'lote-maiz-sur'), isTrue);
   });
 
-  testWidgets('la hoja del mapa sube a pantalla completa y vuelve', (
+  testWidgets('desde la hoja completa, tocar una tarjeta baja a media altura', (
     tester,
   ) async {
     await _abrir(tester);
-    await tester.tap(find.text('Mapa'));
+    await tester.tap(find.byTooltip('Ver a pantalla completa'));
     await asentarPropiedades(tester);
+    expect(find.byTooltip('Ver el mapa'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('propiedad-lote-maiz-sur')));
+    await asentarPropiedades(tester);
+    expect(_seleccionada(tester, 'lote-maiz-sur'), isTrue);
+    expect(find.byTooltip('Ver a pantalla completa'), findsOneWidget);
+  });
+
+  testWidgets('la hoja sube a pantalla completa y vuelve', (tester) async {
+    await _abrir(tester);
     await tester.tap(find.byTooltip('Ver a pantalla completa'));
     await asentarPropiedades(tester);
     expect(find.byTooltip('Ver el mapa'), findsOneWidget);
@@ -99,19 +115,20 @@ void main() {
     expect(find.byTooltip('Ver a pantalla completa'), findsOneWidget);
   });
 
-  testWidgets('la vista previa abre el mapa a pantalla completa', (
+  testWidgets('abre el mapa a pantalla completa sobre el mismo estado', (
     tester,
   ) async {
     await _abrir(tester);
     await tester.tap(
-      find.byKey(const ValueKey('propiedades-vista-previa-completa')),
+      find.byKey(const ValueKey('propiedades-pantalla-completa')),
     );
     await asentarPropiedades(tester);
     final completo = find.byKey(const ValueKey('propiedades-mapa-completo'));
     expect(completo, findsOne);
     // La pestaña sigue debajo (la ruta no es opaca): se busca dentro.
     Finder dentro(Finder f) => find.descendant(of: completo, matching: f);
-    expect(dentro(find.text('7 propiedades')), findsOneWidget);
+    expect(dentro(find.text('Mis propiedades')), findsOneWidget);
+    expect(dentro(find.byKey(const Key('propiedades-agregar'))), findsNothing);
 
     await tester.tap(dentro(find.byKey(const ValueKey('pin-lote-trigo'))));
     await asentarPropiedades(tester);
@@ -126,25 +143,9 @@ void main() {
 
     await tester.tap(find.byTooltip('Cerrar el mapa'));
     await asentarPropiedades(tester);
-    expect(
-      find.byKey(const ValueKey('propiedades-mapa-completo')),
-      findsNothing,
-    );
-    // La vista de la pestaña no cambió.
-    expect(find.byKey(const ValueKey('propiedades-vista-previa')), findsOne);
-  });
-
-  testWidgets('la vista de mapa también abre la pantalla completa', (
-    tester,
-  ) async {
-    await _abrir(tester);
-    await tester.tap(find.text('Mapa'));
-    await asentarPropiedades(tester);
-    await tester.tap(
-      find.byKey(const ValueKey('propiedades-pantalla-completa')),
-    );
-    await asentarPropiedades(tester);
-    expect(find.byKey(const ValueKey('propiedades-mapa-completo')), findsOne);
+    expect(completo, findsNothing);
+    // Lo elegido allí sigue elegido en la pestaña.
+    expect(_seleccionada(tester, 'lote-trigo'), isTrue);
   });
 
   testWidgets('cargando: esqueleto con su texto y la acción a la vista', (
@@ -155,6 +156,8 @@ void main() {
     await _abrir(tester, repo: repo);
     expect(find.text('Cargando tus propiedades…'), findsOneWidget);
     expect(find.byType(EsqueletoCampo), findsWidgets);
+    // El mapa ya está detrás de la hoja.
+    expect(find.byKey(const ValueKey('propiedades-mapa')), findsOneWidget);
     expect(find.byKey(const Key('propiedades-agregar')), findsOneWidget);
     repo.pendiente!.complete(const []);
     await asentarPropiedades(tester);
@@ -163,7 +166,8 @@ void main() {
   testWidgets('vacío: orienta y deja la acción principal', (tester) async {
     await _abrir(tester, repo: PropiedadesControladas()..fijas = const []);
     expect(find.text('Todavía no tienes propiedades'), findsOneWidget);
-    expect(find.byKey(const Key('propiedades-vista')), findsNothing);
+    expect(find.text('7 · 774 ha'), findsNothing);
+    expect(find.byKey(const ValueKey('propiedades-mapa')), findsOneWidget);
     expect(find.byKey(const Key('propiedades-agregar')), findsOneWidget);
   });
 

@@ -42,6 +42,7 @@ class MapaPuntosCampo extends StatefulWidget {
     this.seleccionado,
     this.alTocar,
     this.interactivo = true,
+    this.relleno = rellenoPorDefecto,
     super.key,
   });
 
@@ -54,6 +55,19 @@ class MapaPuntosCampo extends StatefulWidget {
   final String? seleccionado;
   final ValueChanged<PuntoMapaCampo>? alTocar;
   final bool interactivo;
+
+  /// Margen del encuadre inicial: los pines quedan dentro. Un mapa a sangre
+  /// lo agranda arriba para que no queden bajo la barra de estado ni bajo
+  /// los controles flotantes.
+  final EdgeInsets relleno;
+
+  /// Encuadre de un mapa en un bloque (sin controles encima).
+  static const EdgeInsets rellenoPorDefecto = EdgeInsets.fromLTRB(
+    36,
+    56,
+    36,
+    28,
+  );
 
   /// Centro de la zona agrícola de Santa Cruz, para un mapa sin puntos.
   static const GeoPunto centroPorDefecto = GeoPunto(-17.2, -62.65);
@@ -78,18 +92,56 @@ class _MapaPuntosCampoState extends State<MapaPuntosCampo> {
 
   bool _listo = false;
 
-  static const _relleno = EdgeInsets.fromLTRB(36, 56, 36, 28);
+  /// Los puntos llegaron (antes no había ninguno) cuando el mapa todavía no
+  /// estaba listo: se encuadran al estarlo.
+  bool _encuadrePendiente = false;
+
   static const _zoomMaximo = 13.0;
 
   @override
   void didUpdateWidget(MapaPuntosCampo anterior) {
     super.didUpdateWidget(anterior);
+    // Un mapa que se pinta antes de tener puntos (mientras cargan) se
+    // encuadra cuando llegan, como si hubiera nacido con ellos.
+    if (anterior.puntos.isEmpty && widget.puntos.isNotEmpty) {
+      if (_listo) {
+        _encuadrar();
+      } else {
+        _encuadrePendiente = true;
+      }
+      return;
+    }
     final elegido = _elegido;
     if (_listo &&
         elegido != null &&
         widget.seleccionado != anterior.seleccionado) {
       _controlador.move(_ll(elegido.punto), _controlador.camera.zoom);
     }
+  }
+
+  void _alEstarListo() {
+    _listo = true;
+    if (_encuadrePendiente) {
+      _encuadrePendiente = false;
+      _encuadrar();
+    }
+  }
+
+  /// Centra el elegido o, si no hay, encuadra todos los puntos.
+  void _encuadrar() {
+    final puntos = widget.puntos;
+    final elegido = _elegido;
+    if (elegido != null || puntos.length == 1) {
+      _controlador.move(_ll((elegido ?? puntos.first).punto), _zoomMaximo);
+      return;
+    }
+    _controlador.fitCamera(
+      CameraFit.coordinates(
+        coordinates: [for (final p in puntos) _ll(p.punto)],
+        padding: widget.relleno,
+        maxZoom: _zoomMaximo,
+      ),
+    );
   }
 
   @override
@@ -133,11 +185,11 @@ class _MapaPuntosCampoState extends State<MapaPuntosCampo> {
             initialCameraFit: varios && elegido == null
                 ? CameraFit.coordinates(
                     coordinates: [for (final p in puntos) _ll(p.punto)],
-                    padding: _relleno,
+                    padding: widget.relleno,
                     maxZoom: _zoomMaximo,
                   )
                 : null,
-            onMapReady: () => _listo = true,
+            onMapReady: _alEstarListo,
             interactionOptions: InteractionOptions(
               flags: widget.interactivo
                   ? InteractiveFlag.all &

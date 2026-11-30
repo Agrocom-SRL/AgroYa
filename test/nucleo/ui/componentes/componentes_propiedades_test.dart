@@ -285,6 +285,38 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('pin-b')));
       expect(tocado?.id, 'b');
     });
+
+    testWidgets('pintado sin puntos, se encuadra cuando llegan', (
+      tester,
+    ) async {
+      Widget mapa(List<PuntoMapaCampo> puntos) => _app(
+        SizedBox(
+          height: 300,
+          child: MapaPuntosCampo(
+            key: const ValueKey('mapa'),
+            etiqueta: 'Mapa con tus propiedades',
+            puntos: puntos,
+          ),
+        ),
+      );
+      await tester.pumpWidget(mapa(const []));
+      await tester.pumpAndSettle();
+      // Un punto lejos del centro por defecto: fuera de la vista inicial.
+      await tester.pumpWidget(
+        mapa(const [
+          PuntoMapaCampo(
+            id: 'lejos',
+            punto: GeoPunto(-14.8, -64.9),
+            etiqueta: 'Lejos',
+          ),
+        ]),
+      );
+      await tester.pumpAndSettle();
+      final caja = tester.getRect(find.byKey(const ValueKey('mapa')));
+      final pin = tester.getRect(find.byKey(const ValueKey('pin-lejos')));
+      expect(caja.contains(pin.bottomCenter), isTrue);
+      expect(pin.bottomCenter.dx, closeTo(caja.center.dx, 1));
+    });
   });
 
   group('MapaPuntoCentralCampo', () {
