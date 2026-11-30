@@ -73,10 +73,13 @@ class BotonPrimarioCampo extends StatelessWidget {
                 children: [
                   Icon(icono, size: 22),
                   SizedBox(width: tema.separacionIconoBoton),
+                  // Con el texto partido en dos líneas, el ancho es el de
+                  // la línea más larga: el ícono queda pegado al texto.
                   Flexible(
                     child: Text(
                       texto,
                       textAlign: TextAlign.center,
+                      textWidthBasis: TextWidthBasis.longestLine,
                       style: etiqueta,
                     ),
                   ),
