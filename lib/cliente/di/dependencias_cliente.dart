@@ -141,8 +141,10 @@ class DependenciasCliente {
   }) {
     almacen ??= AlmacenDemoCliente(respuestasAutomaticas: primerUso);
     return DependenciasCliente(
+      // Sin latencia (la app demo) el piloto adjudicado lleva un avatar de
+      // relleno en el seguimiento y el chat; nunca antes de adjudicar.
       solicitudes: latencia == null
-          ? SolicitudesDemo(almacen)
+          ? SolicitudesDemo(almacen, fotoPiloto: avatarDemo)
           : SolicitudesDemo(almacen, latencia: latencia),
       solicitud: latencia == null
           ? SolicitudDemo(almacen)
