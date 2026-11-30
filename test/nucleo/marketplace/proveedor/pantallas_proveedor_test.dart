@@ -155,6 +155,13 @@ void main() {
 
   Future<void> golden(WidgetTester tester, String nombre) async {
     if (!_conGoldens) return;
+    // Las fotos se decodifican fuera del reloj de la prueba: se esperan.
+    await tester.runAsync(() async {
+      for (final elemento in find.byType(Image).evaluate()) {
+        await precacheImage((elemento.widget as Image).image, elemento);
+      }
+    });
+    await tester.pump();
     await expectLater(
       find.byType(MaterialApp),
       matchesGoldenFile('goldens/$nombre.png'),

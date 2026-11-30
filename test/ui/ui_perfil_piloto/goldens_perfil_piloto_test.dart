@@ -124,6 +124,15 @@ Future<void> _montar(
   for (var i = 0; i < 10; i++) {
     await tester.pump(const Duration(milliseconds: 100));
   }
+  // Las fotos (cabecera, tarjetas de dron) se decodifican fuera del reloj
+  // de la prueba: se esperan antes de comparar.
+  await tester.runAsync(() async {
+    for (final elemento in find.byType(Image).evaluate()) {
+      final imagen = elemento.widget as Image;
+      await precacheImage(imagen.image, elemento);
+    }
+  });
+  await tester.pump();
 }
 
 void main() {
