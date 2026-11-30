@@ -18,6 +18,7 @@ class SegmentadoSobreCabeceraCampo<T> extends StatelessWidget {
     required this.opciones,
     required this.seleccionado,
     required this.onSeleccionar,
+    this.altoMinimo = altoOpcion,
     super.key,
   });
 
@@ -28,6 +29,10 @@ class SegmentadoSobreCabeceraCampo<T> extends StatelessWidget {
   /// Alto mínimo de cada opción; con el relleno, el control mide 48.
   static const double altoOpcion = 40;
 
+  /// Alto mínimo de cada opción en este control: [altoOpcion] en el
+  /// cliente; el piloto pide 48 (56 con el relleno, guantes) o más.
+  final double altoMinimo;
+
   @override
   Widget build(BuildContext context) {
     final paleta = context.paleta;
@@ -35,7 +40,12 @@ class SegmentadoSobreCabeceraCampo<T> extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(relleno),
       decoration: BoxDecoration(
-        color: paleta.acento,
+        // En el oscuro, contenedor tonal y la opción activa en el acento
+        // claro: el verde de la cabecera no se lee sobre la superficie
+        // oscura. El claro no cambia.
+        color: paleta.brillo == Brightness.dark
+            ? paleta.acentoContenedor
+            : paleta.acento,
         borderRadius: BorderRadius.circular(RadioCampo.media),
       ),
       child: IntrinsicHeight(
@@ -46,6 +56,7 @@ class SegmentadoSobreCabeceraCampo<T> extends StatelessWidget {
               Expanded(
                 child: _Opcion<T>(
                   opcion: o,
+                  altoMinimo: altoMinimo,
                   activa: o.valor == seleccionado,
                   alTocar: () {
                     if (o.valor != seleccionado) {
@@ -67,16 +78,21 @@ class _Opcion<T> extends StatelessWidget {
     required this.opcion,
     required this.activa,
     required this.alTocar,
+    required this.altoMinimo,
   });
 
   final OpcionCampo<T> opcion;
+  final double altoMinimo;
   final bool activa;
   final VoidCallback alTocar;
 
   @override
   Widget build(BuildContext context) {
     final paleta = context.paleta;
-    final color = activa ? paleta.cabecera : paleta.sobreCabecera;
+    final oscuro = paleta.brillo == Brightness.dark;
+    final color = activa
+        ? (oscuro ? paleta.sobreAcento : paleta.cabecera)
+        : paleta.sobreCabecera;
     final forma = BorderRadius.circular(RadioCampo.media - EspaciadoCampo.xs);
     return Semantics(
       button: true,
@@ -89,7 +105,9 @@ class _Opcion<T> extends StatelessWidget {
         duration: MovimientoCampo.duracion(context, MovimientoCampo.rapida),
         curve: MovimientoCampo.entrada,
         decoration: BoxDecoration(
-          color: activa ? paleta.superficie : Colors.transparent,
+          color: activa
+              ? (oscuro ? paleta.acento : paleta.superficie)
+              : Colors.transparent,
           borderRadius: forma,
         ),
         child: Material(
@@ -98,9 +116,7 @@ class _Opcion<T> extends StatelessWidget {
             borderRadius: forma,
             onTap: alTocar,
             child: ConstrainedBox(
-              constraints: const BoxConstraints(
-                minHeight: SegmentadoSobreCabeceraCampo.altoOpcion,
-              ),
+              constraints: BoxConstraints(minHeight: altoMinimo),
               child: Padding(
                 padding: const EdgeInsets.symmetric(
                   horizontal: EspaciadoCampo.s,
