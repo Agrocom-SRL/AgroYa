@@ -264,7 +264,8 @@ void main() {
       );
     });
 
-    test('la cabecera del piloto es AAA en sus dos modos', () {
+    test('la cabecera del piloto es AAA y su botón verde de marca es AAA en '
+        'el oscuro y AA en el claro (verde del cliente)', () {
       for (final modo in ModoVisualCampo.values) {
         final paleta = PaletaCampo.deModo(modo, flavor: Flavor.piloto);
         expect(
@@ -272,10 +273,13 @@ void main() {
           greaterThanOrEqualTo(ContrasteWcag.aaaTexto),
           reason: modo.name,
         );
-        // El botón principal verde de marca también.
         expect(
           ContrasteWcag.ratio(paleta.sobreAcento, paleta.acento),
-          greaterThanOrEqualTo(ContrasteWcag.aaaTexto),
+          greaterThanOrEqualTo(
+            modo == ModoVisualCampo.claro
+                ? ContrasteWcag.aaTexto
+                : ContrasteWcag.aaaTexto,
+          ),
           reason: modo.name,
         );
       }

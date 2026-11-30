@@ -14,7 +14,7 @@ import '../tokens_campo.dart';
 /// [accion] (derecha). Es lo único que lleva el verde a todo el ancho; el
 /// resto del perfil va sobre el fondo neutro.
 ///
-/// En claro, cliente y piloto comparten la misma cabecera: verde hierba con
+/// En claro, cliente y piloto comparten la misma cabecera: green-900 con
 /// la textura de pasto y la foto bajo un velo suave (decisión del dueño,
 /// 2026-11-30). En el oscuro de campo del piloto el velo verde se cierra
 /// antes: desde [paradaVeloPiloto] del alto es la cabecera al

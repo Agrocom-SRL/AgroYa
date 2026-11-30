@@ -150,8 +150,8 @@ void main() {
     );
   });
 
-  test('el claro del piloto cumple AAA en todo texto (ADR 0029): el piloto '
-      'trabaja a pleno sol también en su claro, no solo en el oscuro', () {
+  test('el claro del piloto cumple AAA en el texto neutro y semántico y usa el '
+      'verde del cliente (ADR 0029)', () {
     final p = PaletaCampo.claroPiloto;
     // [ambar] queda fuera a propósito: es un relleno (CTA, banner), nunca
     // texto (igual que en sistema-visual.md §2); su par de texto es
@@ -165,8 +165,6 @@ void main() {
       for (final color in [
         p.texto,
         p.textoSecundario,
-        p.acentoTexto,
-        p.exito,
         p.alerta,
         p.error,
         p.info,
@@ -177,10 +175,22 @@ void main() {
           reason: '$color sobre $base',
         );
       }
+      // El verde es el del cliente (green-700) por decisión del dueño
+      // (2026-11-30, ADR 0029): una sola identidad en las dos apps. Mide
+      // AA (≥ 4,5:1), no AAA; el oscuro de campo sigue siendo AAA.
+      for (final color in [p.acentoTexto, p.exito]) {
+        expect(
+          ContrasteWcag.ratio(color, base),
+          greaterThanOrEqualTo(ContrasteWcag.aaTexto),
+          reason: '$color sobre $base',
+        );
+      }
     }
+    expect(p.acento, PaletaCampo.claroCliente.acento);
+    expect(p.cabecera, PaletaCampo.claroCliente.cabecera);
     expect(
       ContrasteWcag.ratio(p.sobreAcento, p.acento),
-      greaterThanOrEqualTo(ContrasteWcag.aaaTexto),
+      greaterThanOrEqualTo(ContrasteWcag.aaTexto),
     );
     // Bonus ya presente en el handoff del cliente: el grafito sobre ámbar
     // también llega a AAA, aunque el test general solo le exige AA.
