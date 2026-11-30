@@ -28,12 +28,8 @@ class SolicitudDemo implements SolicitudRepositorio {
   Future<List<Lote>> lotesDelCliente() async => _almacen.datos.lotes;
 
   @override
-  Future<List<String>> productosSugeridos() async => const [
-    'Herbicida',
-    'Fungicida',
-    'Insecticida',
-    'Fertilizante',
-  ];
+  Future<Map<TipoProducto, List<String>>> productosSugeridos() async =>
+      CatalogoProductos.porTipo;
 
   @override
   Future<List<String>> cultivosSugeridos() async => const [

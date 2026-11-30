@@ -32,7 +32,7 @@ class SolicitarEstado {
     required this.claveIdempotencia,
     this.carga = CargaSolicitud.cargando,
     this.lotes = const [],
-    this.productos = const [],
+    this.catalogoProductos = const {},
     this.cultivos = const [],
     this.fechas = const [],
     this.fechasLimite = const [],
@@ -71,10 +71,12 @@ class SolicitarEstado {
   final String claveIdempotencia;
   final CargaSolicitud carga;
   final List<Lote> lotes;
-  final List<String> productos;
+
+  /// Los productos que se pueden marcar, por presentación.
+  final Map<TipoProducto, List<String>> catalogoProductos;
   final List<String> cultivos;
 
-  /// Fechas que se pueden elegir (anticipación mínima ya aplicada).
+  /// Fechas que se pueden elegir, de mañana a la anticipación máxima.
   final List<DateTime> fechas;
 
   /// Fechas límite que se pueden elegir para una urgente (de hoy al tope).
@@ -99,12 +101,18 @@ class SolicitarEstado {
   final String hectareasTexto;
   final String? cultivo;
 
-  /// Productos marcados (se pueden aplicar varios).
+  /// Productos marcados (se pueden aplicar varios), todos de la
+  /// presentación elegida.
   final List<String> productosElegidos;
+
+  /// La presentación elegida: se elige primero y decide [productos].
   final TipoProducto tipoProducto;
 
-  /// Número de aplicaciones de la fumigación (1 a 10).
+  /// Número de aplicaciones de la fumigación (1 a 3).
   final int aplicaciones;
+
+  /// Los productos que se ofrecen para la presentación elegida.
+  List<String> get productos => catalogoProductos[tipoProducto] ?? const [];
 
   /// Los productos marcados como un solo texto, o `null` si no hay ninguno.
   String? get producto =>
@@ -237,7 +245,7 @@ class SolicitarEstado {
   SolicitarEstado copiarCon({
     CargaSolicitud? carga,
     List<Lote>? lotes,
-    List<String>? productos,
+    Map<TipoProducto, List<String>>? catalogoProductos,
     List<String>? cultivos,
     List<DateTime>? fechas,
     List<DateTime>? fechasLimite,
@@ -274,7 +282,7 @@ class SolicitarEstado {
     claveIdempotencia: claveIdempotencia,
     carga: carga ?? this.carga,
     lotes: lotes ?? this.lotes,
-    productos: productos ?? this.productos,
+    catalogoProductos: catalogoProductos ?? this.catalogoProductos,
     cultivos: cultivos ?? this.cultivos,
     fechas: fechas ?? this.fechas,
     fechasLimite: fechasLimite ?? this.fechasLimite,

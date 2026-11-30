@@ -126,6 +126,66 @@ void main() {
       expect(red.servidor.de('GET', '/api/solicitudes/31/estimacion'), isEmpty);
     });
 
+    test('los productos por presentación caen en el enum del contrato y '
+        'viajan con su nombre', () async {
+      Future<Map<dynamic, dynamic>> borradorDe(
+        String producto,
+        TipoProducto tipo,
+        String clave,
+      ) async {
+        await repo.publicar(
+          NuevaSolicitud(
+            lote: lote,
+            hectareas: Decimal.parse('60'),
+            cultivo: 'Soya',
+            producto: producto,
+            fechaDeseada: DateTime(2026, 11, 25),
+            precioHa: Decimal.parse('120'),
+            claveIdempotencia: clave,
+            tipoProducto: tipo,
+          ),
+        );
+        return red.servidor.de('POST', '/api/solicitudes').last.cuerpo! as Map;
+      }
+
+      final liquido = await borradorDe(
+        'Fertilizante',
+        TipoProducto.liquido,
+        'clave-l',
+      );
+      expect(liquido['tipo_aplicacion'], 'fertilizante_foliar');
+      expect(liquido['producto_indicado'], 'Fertilizante');
+      expect(liquido['observaciones'], contains('Producto líquido.'));
+
+      final solido = await borradorDe(
+        'Fertilizante, Semilla de pasto',
+        TipoProducto.solido,
+        'clave-s',
+      );
+      expect(
+        solido['tipo_aplicacion'],
+        'otro',
+        reason: 'un fertilizante sólido no es foliar',
+      );
+      expect(solido['producto_indicado'], 'Fertilizante, Semilla de pasto');
+      expect(solido['observaciones'], contains('Producto sólido.'));
+
+      final coadyuvante = await borradorDe(
+        'Coadyuvante, Antiespumante',
+        TipoProducto.liquido,
+        'clave-c',
+      );
+      expect(coadyuvante['tipo_aplicacion'], 'otro');
+      expect(coadyuvante['producto_indicado'], 'Coadyuvante, Antiespumante');
+
+      final mezcla = await borradorDe(
+        'Herbicida, Coadyuvante',
+        TipoProducto.liquido,
+        'clave-m',
+      );
+      expect(mezcla['tipo_aplicacion'], 'herbicida');
+    });
+
     test('una urgente viaja con su fecha límite y su motivo', () async {
       await repo.publicar(
         NuevaSolicitud(

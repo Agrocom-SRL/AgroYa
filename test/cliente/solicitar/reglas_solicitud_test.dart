@@ -78,21 +78,26 @@ void main() {
   });
 
   group('fecha deseada', () {
-    test('se ofrecen 14 días a partir de mañana', () {
+    test('se ofrece de mañana a la anticipación máxima de 365 días', () {
       final fechas = ReglasSolicitud.fechasDisponibles(ahoraDePrueba);
-      expect(fechas, hasLength(14));
+      expect(fechas, hasLength(365));
       expect(fechas.first, DateTime(2026, 11, 24));
-      expect(fechas.last, DateTime(2026, 12, 7));
+      expect(fechas.last, DateTime(2027, 11, 23));
     });
 
-    test('hoy, ayer y más allá del rango son inválidas', () {
+    test('hoy, ayer y más allá de 365 días son inválidas', () {
       String? error(DateTime f) =>
           ReglasSolicitud.errorDeFecha(f, ahoraDePrueba);
       expect(error(DateTime(2026, 11, 23, 23, 59)), isNotNull);
       expect(error(DateTime(2026, 11, 22)), isNotNull);
-      expect(error(DateTime(2026, 12, 8)), isNotNull);
+      expect(error(DateTime(2027, 11, 24)), isNotNull);
       expect(error(DateTime(2026, 11, 24)), isNull);
-      expect(error(DateTime(2026, 12, 7)), isNull);
+      expect(
+        error(DateTime(2027, 2, 9)),
+        isNull,
+        reason: 'se pide hoy para las lluvias de febrero',
+      );
+      expect(error(DateTime(2027, 11, 23)), isNull);
     });
 
     test('solo un pedido para mañana sugiere marcarla urgente', () {

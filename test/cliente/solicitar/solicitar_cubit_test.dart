@@ -100,6 +100,31 @@ void main() {
     expect(cubit.state.producto, 'Fertilizante');
   });
 
+  test('los productos dependen de la presentación elegida', () async {
+    await cubit.cargar();
+    expect(cubit.state.productos, [
+      'Insecticida',
+      'Herbicida',
+      'Fungicida',
+      'Fertilizante',
+      'Coadyuvante',
+      'Antiespumante',
+    ]);
+    cubit
+      ..alternarProducto('Herbicida')
+      ..alternarProducto('Fertilizante')
+      ..alternarProducto('Coadyuvante')
+      ..elegirTipoProducto(TipoProducto.solido);
+    expect(cubit.state.productos, ['Fertilizante', 'Semilla de pasto']);
+    expect(cubit.state.productosElegidos, [
+      'Fertilizante',
+    ], reason: 'cambiar de tipo desmarca lo que no existe en el nuevo');
+    cubit
+      ..alternarProducto('Semilla de pasto')
+      ..elegirTipoProducto(TipoProducto.liquido);
+    expect(cubit.state.productosElegidos, ['Fertilizante']);
+  });
+
   test('tipo de terreno, distancia, tipo de producto y aplicaciones', () async {
     await cubit.cargar();
     expect(cubit.state.tipoTerreno, TipoTerreno.limpio);
@@ -115,7 +140,9 @@ void main() {
     expect(cubit.state.errorDistancia, isFalse);
 
     cubit.cambiarAplicaciones(99);
-    expect(cubit.state.aplicaciones, 10, reason: 'el tope es 10');
+    expect(cubit.state.aplicaciones, 3, reason: 'el tope es 3');
+    cubit.cambiarAplicaciones(0);
+    expect(cubit.state.aplicaciones, 1, reason: 'el mínimo es 1');
 
     cubit.cambiarDistancia('lejos');
     expect(cubit.state.errorDistancia, isTrue);
@@ -174,8 +201,15 @@ void main() {
     expect(cubit.state.fecha, isNull);
     expect(cubit.state.errorFecha, isNotNull);
 
-    cubit.elegirFecha(DateTime(2026, 12, 25));
-    expect(cubit.state.fecha, isNull);
+    cubit.elegirFecha(DateTime(2027, 11, 24));
+    expect(cubit.state.fecha, isNull, reason: 'pasa la anticipación máxima');
+
+    cubit.elegirFecha(DateTime(2027, 2, 8));
+    expect(
+      cubit.state.fecha,
+      DateTime(2027, 2, 8),
+      reason: 'se pide con meses de anticipación',
+    );
 
     cubit.elegirFecha(DateTime(2026, 11, 26, 15, 30));
     expect(cubit.state.fecha, DateTime(2026, 11, 26));

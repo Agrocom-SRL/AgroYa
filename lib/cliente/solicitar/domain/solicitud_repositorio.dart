@@ -7,8 +7,37 @@ import '../../solicitudes/domain/solicitud.dart';
 /// líneas eléctricas). El piloto lo lee antes de ofertar.
 enum TipoTerreno { limpio, conObstaculos }
 
-/// Presentación del producto que se aplica.
+/// Presentación del producto que se aplica (el `tipo_insumo` del servidor):
+/// el cliente la elige primero y de ella dependen los productos a marcar.
 enum TipoProducto { liquido, solido }
+
+/// Los productos que se pueden marcar según su presentación (HU-79,
+/// `tipo_insumo` de `agrocom-api`). El contrato todavía no publica este
+/// catálogo ni `tipo_insumo`: los nombres viajan en `producto_indicado` y el
+/// tipo en las observaciones (`docs/gestion/brechas-api.md`).
+abstract final class CatalogoProductos {
+  static const insecticida = 'Insecticida';
+  static const herbicida = 'Herbicida';
+  static const fungicida = 'Fungicida';
+  static const fertilizante = 'Fertilizante';
+  static const coadyuvante = 'Coadyuvante';
+  static const antiespumante = 'Antiespumante';
+  static const semillaDePasto = 'Semilla de pasto';
+
+  /// Por presentación, en el orden en que se ofrecen. «Fertilizante» está en
+  /// las dos: es el mismo nombre, otro insumo.
+  static const porTipo = <TipoProducto, List<String>>{
+    TipoProducto.liquido: [
+      insecticida,
+      herbicida,
+      fungicida,
+      fertilizante,
+      coadyuvante,
+      antiespumante,
+    ],
+    TipoProducto.solido: [fertilizante, semillaDePasto],
+  };
+}
 
 /// Por qué el cliente declara urgente su solicitud (opcional). El piloto lo
 /// ve junto a la insignia «Urgente» (ADR 0023).
@@ -105,7 +134,7 @@ class NuevaSolicitud {
   /// Si el producto que se aplica es líquido o sólido.
   final TipoProducto tipoProducto;
 
-  /// Cuántas aplicaciones se ejecutarán en la fumigación.
+  /// Cuántas aplicaciones se ejecutarán en la fumigación (1 a 3).
   final int aplicaciones;
 
   /// La declara el cliente con el interruptor «Es urgente»; la app nunca la
@@ -128,8 +157,9 @@ abstract interface class SolicitudRepositorio {
   /// Lotes que el cliente tiene registrados.
   Future<List<Lote>> lotesDelCliente();
 
-  /// Productos que el cliente suele aplicar, para elegir sin teclear.
-  Future<List<String>> productosSugeridos();
+  /// Productos que se pueden marcar, por presentación (líquido o sólido),
+  /// para elegir sin teclear.
+  Future<Map<TipoProducto, List<String>>> productosSugeridos();
 
   /// Cultivos habituales de la zona, para elegir sin teclear.
   Future<List<String>> cultivosSugeridos();

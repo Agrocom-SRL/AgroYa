@@ -148,8 +148,13 @@ abstract final class MapeoSolicitud {
     );
   }
 
-  /// Tipo de aplicación del contrato a partir del producto escrito.
-  static String tipoAplicacion(String producto) {
+  /// Tipo de aplicación del contrato (`tipo_aplicacion`) a partir de los
+  /// productos elegidos. Un insumo [solido] (fertilizante granulado, semilla
+  /// de pasto) no es ninguno de los del enum: va como `otro`, con el nombre
+  /// en `producto_indicado`. Coadyuvante y antiespumante tampoco tienen
+  /// valor propio: solos, `otro`.
+  static String tipoAplicacion(String producto, {bool solido = false}) {
+    if (solido) return 'otro';
     final p = producto.toLowerCase();
     if (p.contains('herbicida') || p.contains('glifosato')) return 'herbicida';
     if (p.contains('insecticida') || p.contains('piretroide')) {

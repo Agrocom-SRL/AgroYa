@@ -56,7 +56,8 @@ class RepositorioEspia implements SolicitudRepositorio {
   }
 
   @override
-  Future<List<String>> productosSugeridos() => demo.productosSugeridos();
+  Future<Map<TipoProducto, List<String>>> productosSugeridos() =>
+      demo.productosSugeridos();
 
   @override
   Future<List<String>> cultivosSugeridos() => demo.cultivosSugeridos();

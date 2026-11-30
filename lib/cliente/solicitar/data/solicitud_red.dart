@@ -31,13 +31,6 @@ class SolicitudRed implements SolicitudRepositorio {
   /// id local del lote, para no crear dos veces el mismo.
   final _terrenosCreados = <String, int>{};
 
-  static const _productos = [
-    'Herbicida',
-    'Fungicida',
-    'Insecticida',
-    'Fertilizante',
-  ];
-
   static const _cultivos = [
     'Soya',
     'Maíz',
@@ -67,7 +60,8 @@ class SolicitudRed implements SolicitudRepositorio {
   // El servidor no tiene un catálogo de productos ni de cultivos: son
   // sugerencias fijas para no teclear (ver `docs/gestion/brechas-api.md`).
   @override
-  Future<List<String>> productosSugeridos() async => _productos;
+  Future<Map<TipoProducto, List<String>>> productosSugeridos() async =>
+      CatalogoProductos.porTipo;
 
   @override
   Future<List<String>> cultivosSugeridos() async => _cultivos;
@@ -116,7 +110,10 @@ class SolicitudRed implements SolicitudRepositorio {
       datos: {
         'uuid_cliente': _uuid.v5(Namespace.url.value, huella),
         'terreno_id': terrenoId,
-        'tipo_aplicacion': MapeoSolicitud.tipoAplicacion(s.producto),
+        'tipo_aplicacion': MapeoSolicitud.tipoAplicacion(
+          s.producto,
+          solido: s.tipoProducto == TipoProducto.solido,
+        ),
         'hectareas_solicitadas': '${s.hectareas}',
         if (s.cultivo.isNotEmpty) 'cultivo': s.cultivo,
         'producto_indicado': s.producto,
@@ -143,7 +140,7 @@ class SolicitudRed implements SolicitudRepositorio {
   }
 
   /// Mientras el contrato no tenga `tipo_terreno`, `distancia_hacienda_km`,
-  /// `tipo_producto`, `numero_aplicaciones`, `fecha_limite` ni
+  /// `tipo_insumo`, `numero_aplicaciones`, `fecha_limite` ni
   /// `motivo_urgencia` (pendiente en `agrocom-api`), esos datos viajan como
   /// primeras líneas de las observaciones, para que el piloto los lea.
   static String? _observaciones(NuevaSolicitud s) {

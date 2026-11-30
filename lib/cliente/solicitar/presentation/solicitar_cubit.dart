@@ -71,7 +71,7 @@ class SolicitarCubit extends Cubit<SolicitarEstado> {
           contactoId: state.contactoId ?? _principal(contactos),
           carga: CargaSolicitud.lista,
           lotes: lotes,
-          productos: productos,
+          catalogoProductos: productos,
           cultivos: cultivos,
           fechas: ReglasSolicitud.fechasDisponibles(_reloj()),
           fechasLimite: ReglasSolicitud.fechasLimiteDisponibles(_reloj()),
@@ -150,11 +150,30 @@ class SolicitarCubit extends Cubit<SolicitarEstado> {
     emit(state.copiarCon(productosElegidos: actuales));
   }
 
-  void elegirTipoProducto(TipoProducto tipo) =>
-      emit(state.copiarCon(tipoProducto: tipo));
+  /// Elige la presentación (líquido o sólido). Los productos marcados que
+  /// no existen en la nueva presentación se desmarcan; los que están en las
+  /// dos (fertilizante) se conservan.
+  void elegirTipoProducto(TipoProducto tipo) {
+    final validos = state.catalogoProductos[tipo] ?? const <String>[];
+    emit(
+      state.copiarCon(
+        tipoProducto: tipo,
+        productosElegidos: [
+          for (final p in state.productosElegidos)
+            if (validos.contains(p)) p,
+        ],
+      ),
+    );
+  }
 
-  void cambiarAplicaciones(int cantidad) =>
-      emit(state.copiarCon(aplicaciones: cantidad.clamp(1, 10)));
+  void cambiarAplicaciones(int cantidad) => emit(
+    state.copiarCon(
+      aplicaciones: cantidad.clamp(
+        ReglasSolicitud.aplicacionesMinimas,
+        ReglasSolicitud.aplicacionesMaximas,
+      ),
+    ),
+  );
 
   void elegirTipoTerreno(TipoTerreno tipo) =>
       emit(state.copiarCon(tipoTerreno: tipo));

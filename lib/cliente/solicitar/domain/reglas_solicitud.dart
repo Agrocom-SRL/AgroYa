@@ -8,8 +8,18 @@ abstract final class ReglasSolicitud {
   /// día siguiente.
   static const anticipacionMinimaDias = 1;
 
-  /// Cuántos días hacia adelante se ofrecen para elegir.
-  static const diasOfrecidos = 14;
+  /// Anticipación máxima de la fecha deseada, en días: la que publica el
+  /// contrato (`ventana_desde`, 365 días). Una solicitud se puede pedir con
+  /// semanas o meses de anticipación (ADR 0023). Si el servidor valida otro
+  /// tope, manda el servidor y su rechazo llega como mensaje.
+  static const anticipacionMaximaDias = 365;
+
+  /// Número de aplicaciones que se puede pedir: de 1 a 3. El contrato no
+  /// tiene `numero_aplicaciones` (viaja en las observaciones); si el
+  /// servidor valida otro rango, manda el servidor
+  /// (`docs/gestion/brechas-api.md`).
+  static const aplicacionesMinimas = 1;
+  static const aplicacionesMaximas = 3;
 
   /// Una fecha deseada a menos de estos días muestra la sugerencia de marcar
   /// la solicitud como urgente; nunca la marca sola. Es el valor por defecto
@@ -31,10 +41,11 @@ abstract final class ReglasSolicitud {
       // verano deja 23 o 25 horas entre dos medianoches.
       (_dia(fecha).difference(_dia(ahora)).inHours / 24).round();
 
-  /// Fechas que se pueden elegir, de la más próxima a la más lejana.
+  /// Fechas que se pueden elegir, de la más próxima (mañana) a la más
+  /// lejana (la anticipación máxima).
   static List<DateTime> fechasDisponibles(DateTime ahora) => [
-    for (var i = 0; i < diasOfrecidos; i++)
-      DateTime(ahora.year, ahora.month, ahora.day + anticipacionMinimaDias + i),
+    for (var i = anticipacionMinimaDias; i <= anticipacionMaximaDias; i++)
+      DateTime(ahora.year, ahora.month, ahora.day + i),
   ];
 
   /// Mensaje si [fecha] no se puede pedir; `null` si es válida.
@@ -43,8 +54,9 @@ abstract final class ReglasSolicitud {
     if (dias < anticipacionMinimaDias) {
       return 'Elige una fecha a partir de mañana.';
     }
-    if (dias >= anticipacionMinimaDias + diasOfrecidos) {
-      return 'Elige una fecha dentro de los próximos $diasOfrecidos días.';
+    if (dias > anticipacionMaximaDias) {
+      return 'Elige una fecha dentro de los próximos $anticipacionMaximaDias '
+          'días.';
     }
     return null;
   }
