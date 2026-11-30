@@ -52,4 +52,25 @@ void main() {
       expect(find.byTooltip('Cerrar el mapa'), findsNothing);
     },
   );
+
+  testWidgets('el botón visible de expandir abre la pantalla completa', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(body: MapaExpandibleCampo(lotes: [_lote])),
+      ),
+    );
+    final boton = find.byTooltip('Ver el mapa en pantalla completa');
+    expect(boton, findsOneWidget);
+    expect(
+      tester.getSize(find.byType(ControlMapaCampo)),
+      const Size.square(48),
+    );
+    await tester.tap(boton);
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('Cerrar el mapa'), findsOneWidget);
+  });
 }

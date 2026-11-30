@@ -95,6 +95,80 @@ void main() {
     expect(find.text('-17.2000, -62.6500'), findsNothing);
   });
 
+  testWidgets('el mapa a pantalla completa ubica el punto y lo conserva', (
+    tester,
+  ) async {
+    await _abrir(tester);
+    await tester.enterText(_texto('propiedad-nombre'), 'El Palmar');
+    await tester.tap(
+      find.byKey(const ValueKey('nueva-propiedad-pantalla-completa')),
+    );
+    await tester.pumpAndSettle();
+    final completo = find.byKey(
+      const ValueKey('nueva-propiedad-mapa-completo'),
+    );
+    // La página sigue debajo (la ruta no es opaca): se busca dentro.
+    Finder dentro(Finder f) => find.descendant(of: completo, matching: f);
+    expect(find.text('Ubica la entrada del campo'), findsOneWidget);
+    expect(find.text('Punto elegido'), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('nueva-propiedad-coordenadas-completo')),
+      findsOne,
+    );
+    // El formulario también está en la hoja, con lo ya escrito.
+    expect(
+      dentro(
+        find.descendant(
+          of: find.byKey(const ValueKey('propiedad-nombre')),
+          matching: find.byType(EditableText),
+        ),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      tester
+          .widget<EditableText>(
+            dentro(
+              find.descendant(
+                of: find.byKey(const ValueKey('propiedad-nombre')),
+                matching: find.byType(EditableText),
+              ),
+            ),
+          )
+          .controller
+          .text,
+      'El Palmar',
+    );
+    // El pin queda en la parte del mapa que la hoja deja a la vista.
+    final pin = tester.getRect(
+      dentro(find.byKey(const ValueKey('mapa-punto-central-pin'))),
+    );
+    final hoja = tester.getRect(
+      find.byKey(const ValueKey('mapa-con-hoja-lista')),
+    );
+    expect(pin.bottom, lessThan(hoja.top));
+
+    await tester.drag(
+      find.byKey(const ValueKey('nueva-propiedad-mapa-grande')),
+      const Offset(-120, 60),
+    );
+    await tester.pumpAndSettle();
+    final elegido = tester
+        .widget<Text>(
+          find.byKey(const ValueKey('nueva-propiedad-coordenadas-completo')),
+        )
+        .data!;
+    expect(elegido, isNot('-17.2000, -62.6500'));
+
+    await tester.tap(
+      find.byKey(const ValueKey('nueva-propiedad-confirmar-ubicacion')),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Ubica la entrada del campo'), findsNothing);
+    expect(find.text(elegido), findsOneWidget);
+    expect(find.byKey(const ValueKey('nueva-propiedad-mapa')), findsOne);
+  });
+
   testWidgets('hectáreas que no son número muestran el error en línea', (
     tester,
   ) async {

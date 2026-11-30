@@ -5,6 +5,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../nucleo/marketplace/dominio/dominio.dart';
 import '../../../nucleo/marketplace/ui/campo_formulario_marketplace.dart';
+import '../../../nucleo/marketplace/ui/mapa_con_hoja_campo.dart';
+import '../../../nucleo/marketplace/ui/mapa_expandible_campo.dart';
 import '../../../nucleo/marketplace/ui/marketplace_ui.dart';
 import '../../../nucleo/marketplace/ui/mapa_punto_central_campo.dart';
 import '../../../nucleo/marketplace/ui/mapa_puntos_campo.dart';
@@ -21,6 +23,12 @@ import '../domain/solicitud_repositorio.dart';
 /// entrada del campo) y sus coordenadas, y debajo el nombre, las hectáreas
 /// y el cultivo, el tipo de terreno, la distancia desde la hacienda y cómo
 /// se llega. La acción principal, al pie, es «Guardar propiedad».
+///
+/// El mapa se abre a pantalla completa para ubicar el punto con precisión:
+/// arriba el mapa con el pin central y abajo, en la hoja de dos alturas
+/// (`MapaConHojaCampo`), las coordenadas y el mismo formulario, con
+/// «Confirmar ubicación» al pie. Al volver, el mapa chico abre en el punto
+/// elegido.
 ///
 /// Con [alGuardar] la registra en el servidor antes de cerrar y muestra sus
 /// errores en el formulario (pestaña Propiedades); sin él la devuelve sin
@@ -69,6 +77,10 @@ class _VistaState extends State<_Vista> {
   final _distancia = TextEditingController();
   final _accesos = TextEditingController();
 
+  /// Cambia al volver de la pantalla completa: el mapa chico se vuelve a
+  /// armar centrado en el punto elegido allí.
+  int _versionMapa = 0;
+
   @override
   void dispose() {
     _nombre.dispose();
@@ -92,6 +104,162 @@ class _VistaState extends State<_Vista> {
     if (elegido != null) cubit.elegirCultivo(elegido);
   }
 
+  /// Los campos del formulario, en la página y en la hoja del mapa a
+  /// pantalla completa (comparten controladores y cubit).
+  List<Widget> _campos(
+    BuildContext context,
+    NuevaPropiedadEstado estado,
+    double ancho,
+  ) {
+    final l10n = AppLocalizations.of(context);
+    final cubit = context.read<NuevaPropiedadCubit>();
+    final numero = [
+      FilteringTextInputFormatter.allow(RegExp('[0-9.,]')),
+      LengthLimitingTextInputFormatter(10),
+    ];
+    // Con el texto muy ampliado las dos columnas no caben: se apilan.
+    final columnas =
+        ancho >= 320 && MediaQuery.textScalerOf(context).scale(16) <= 24;
+    final hectareas = CampoFormularioMarketplace(
+      key: const ValueKey('propiedad-hectareas'),
+      etiqueta: l10n.nuevaPropiedadHectareas,
+      controller: _hectareas,
+      cifra: true,
+      sufijo: l10n.nuevaPropiedadHa,
+      keyboardType: const TextInputType.numberWithOptions(decimal: true),
+      textInputAction: TextInputAction.next,
+      inputFormatters: numero,
+      onChanged: cubit.cambiarHectareas,
+      errorServidor:
+          estado.errores[CampoPropiedad.hectareas] ??
+          (estado.hectareasInvalidas
+              ? l10n.nuevaPropiedadHectareasInvalidas
+              : null),
+    );
+    final cultivo = CampoSelectorCampo(
+      key: const ValueKey('propiedad-cultivo'),
+      etiqueta: l10n.nuevaPropiedadCultivo,
+      valor: estado.cultivo,
+      marcador: l10n.nuevaPropiedadCultivoElegir,
+      error: estado.errores[CampoPropiedad.cultivo],
+      onTap: estado.cultivos.isEmpty ? null : () => _elegirCultivo(estado),
+    );
+    return [
+      CampoFormularioMarketplace(
+        key: const ValueKey('propiedad-nombre'),
+        etiqueta: l10n.nuevaPropiedadNombre,
+        controller: _nombre,
+        marcador: l10n.nuevaPropiedadNombreEjemplo,
+        textCapitalization: TextCapitalization.sentences,
+        textInputAction: TextInputAction.next,
+        inputFormatters: [LengthLimitingTextInputFormatter(60)],
+        onChanged: cubit.cambiarNombre,
+        errorServidor: estado.errores[CampoPropiedad.nombre],
+      ),
+      const SizedBox(height: EspaciadoCampo.l),
+      if (columnas)
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(child: hectareas),
+            const SizedBox(width: EspaciadoCampo.m),
+            Expanded(child: cultivo),
+          ],
+        )
+      else ...[
+        hectareas,
+        const SizedBox(height: EspaciadoCampo.l),
+        cultivo,
+      ],
+      const SizedBox(height: EspaciadoCampo.l),
+      _Terreno(elegido: estado.terreno, alElegir: cubit.elegirTerreno),
+      const SizedBox(height: EspaciadoCampo.l),
+      CampoFormularioMarketplace(
+        key: const ValueKey('propiedad-distancia'),
+        etiqueta: l10n.nuevaPropiedadDistancia,
+        opcional: true,
+        controller: _distancia,
+        cifra: true,
+        marcador: '0',
+        sufijo: l10n.nuevaPropiedadKm,
+        keyboardType: const TextInputType.numberWithOptions(decimal: true),
+        textInputAction: TextInputAction.next,
+        inputFormatters: numero,
+        onChanged: cubit.cambiarDistancia,
+        errorServidor: estado.distanciaInvalida
+            ? l10n.nuevaPropiedadDistanciaInvalida
+            : null,
+      ),
+      const SizedBox(height: EspaciadoCampo.l),
+      CampoFormularioMarketplace(
+        key: const ValueKey('propiedad-accesos'),
+        etiqueta: l10n.nuevaPropiedadComoLlegar,
+        opcional: true,
+        controller: _accesos,
+        marcador: l10n.nuevaPropiedadComoLlegarEjemplo,
+        textCapitalization: TextCapitalization.sentences,
+        minLines: 2,
+        maxLines: 4,
+        inputFormatters: [LengthLimitingTextInputFormatter(300)],
+        onChanged: cubit.cambiarAccesos,
+        errorServidor: estado.errores[CampoPropiedad.accesos],
+      ),
+    ];
+  }
+
+  /// El mapa a pantalla completa: el pin central arriba y, en la hoja, las
+  /// coordenadas y el formulario; «Confirmar ubicación» vuelve a la página
+  /// con el punto elegido.
+  Future<void> _abrirMapa() async {
+    final cubit = context.read<NuevaPropiedadCubit>();
+    final l10n = AppLocalizations.of(context);
+    FocusManager.instance.primaryFocus?.unfocus();
+    await MapaConHojaCampo.abrir<void>(
+      context,
+      (contexto) => BlocProvider.value(
+        value: cubit,
+        child: BlocBuilder<NuevaPropiedadCubit, NuevaPropiedadEstado>(
+          builder: (contexto, estado) => MapaConHojaCampo(
+            key: const ValueKey('nueva-propiedad-mapa-completo'),
+            titulo: l10n.nuevaPropiedadUbicarTitulo,
+            alCerrar: () => Navigator.of(contexto).maybePop(),
+            mapa: MapaPuntoCentralCampo(
+              key: const ValueKey('nueva-propiedad-mapa-grande'),
+              inicial: cubit.state.ubicacion,
+              alMover: cubit.moverMapa,
+              etiqueta: l10n.nuevaPropiedadMapaAccesible,
+            ),
+            hoja: [
+              _PuntoElegido(ubicacion: estado.ubicacion),
+              const SizedBox(height: EspaciadoCampo.s),
+              Text(
+                l10n.nuevaPropiedadAyudaMapa,
+                style: TipografiaCampo.ayuda.copyWith(
+                  color: contexto.paleta.textoSecundario,
+                ),
+              ),
+              const SizedBox(height: EspaciadoCampo.l),
+              ..._campos(
+                contexto,
+                estado,
+                MediaQuery.sizeOf(contexto).width -
+                    EspaciadoCampo.margenCliente * 2,
+              ),
+            ],
+            pie: BotonPrimarioCampo(
+              key: const ValueKey('nueva-propiedad-confirmar-ubicacion'),
+              texto: l10n.nuevaPropiedadConfirmarUbicacion,
+              icono: Icons.check_rounded,
+              anchoCompleto: true,
+              onPressed: () => Navigator.of(contexto).maybePop(),
+            ),
+          ),
+        ),
+      ),
+    );
+    if (mounted) setState(() => _versionMapa++);
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -102,10 +270,6 @@ class _VistaState extends State<_Vista> {
       listener: (context, estado) =>
           Navigator.of(context).pop(estado.resultado),
       builder: (context, estado) {
-        final numero = [
-          FilteringTextInputFormatter.allow(RegExp('[0-9.,]')),
-          LengthLimitingTextInputFormatter(10),
-        ];
         return Scaffold(
           appBar: AppBar(
             toolbarHeight: ObjetivoTactilCampo.minimo + EspaciadoCampo.s,
@@ -127,45 +291,18 @@ class _VistaState extends State<_Vista> {
                 final lado = c.maxWidth >= 600
                     ? EspaciadoCampo.xl
                     : EspaciadoCampo.margenCliente;
-                // Con el texto muy ampliado las dos columnas no caben: se
-                // apilan.
-                final columnas =
-                    c.maxWidth >= 320 &&
-                    MediaQuery.textScalerOf(context).scale(16) <= 24;
-                final hectareas = CampoFormularioMarketplace(
-                  key: const ValueKey('propiedad-hectareas'),
-                  etiqueta: l10n.nuevaPropiedadHectareas,
-                  controller: _hectareas,
-                  cifra: true,
-                  sufijo: l10n.nuevaPropiedadHa,
-                  keyboardType: const TextInputType.numberWithOptions(
-                    decimal: true,
-                  ),
-                  textInputAction: TextInputAction.next,
-                  inputFormatters: numero,
-                  onChanged: cubit.cambiarHectareas,
-                  errorServidor:
-                      estado.errores[CampoPropiedad.hectareas] ??
-                      (estado.hectareasInvalidas
-                          ? l10n.nuevaPropiedadHectareasInvalidas
-                          : null),
-                );
-                final cultivo = CampoSelectorCampo(
-                  key: const ValueKey('propiedad-cultivo'),
-                  etiqueta: l10n.nuevaPropiedadCultivo,
-                  valor: estado.cultivo,
-                  marcador: l10n.nuevaPropiedadCultivoElegir,
-                  error: estado.errores[CampoPropiedad.cultivo],
-                  onTap: estado.cultivos.isEmpty
-                      ? null
-                      : () => _elegirCultivo(estado),
-                );
                 return Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Padding(
                       padding: EdgeInsets.fromLTRB(lado, 0, lado, 0),
-                      child: _Mapa(ubicacion: estado.ubicacion),
+                      child: KeyedSubtree(
+                        key: ValueKey('mapa-$_versionMapa'),
+                        child: _Mapa(
+                          ubicacion: estado.ubicacion,
+                          alAmpliar: _abrirMapa,
+                        ),
+                      ),
                     ),
                     Expanded(
                       child: ListView(
@@ -185,76 +322,7 @@ class _VistaState extends State<_Vista> {
                             ),
                           ),
                           const SizedBox(height: EspaciadoCampo.l),
-                          CampoFormularioMarketplace(
-                            key: const ValueKey('propiedad-nombre'),
-                            etiqueta: l10n.nuevaPropiedadNombre,
-                            controller: _nombre,
-                            marcador: l10n.nuevaPropiedadNombreEjemplo,
-                            textCapitalization: TextCapitalization.sentences,
-                            textInputAction: TextInputAction.next,
-                            inputFormatters: [
-                              LengthLimitingTextInputFormatter(60),
-                            ],
-                            onChanged: cubit.cambiarNombre,
-                            errorServidor:
-                                estado.errores[CampoPropiedad.nombre],
-                          ),
-                          const SizedBox(height: EspaciadoCampo.l),
-                          if (columnas)
-                            Row(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Expanded(child: hectareas),
-                                const SizedBox(width: EspaciadoCampo.m),
-                                Expanded(child: cultivo),
-                              ],
-                            )
-                          else ...[
-                            hectareas,
-                            const SizedBox(height: EspaciadoCampo.l),
-                            cultivo,
-                          ],
-                          const SizedBox(height: EspaciadoCampo.l),
-                          _Terreno(
-                            elegido: estado.terreno,
-                            alElegir: cubit.elegirTerreno,
-                          ),
-                          const SizedBox(height: EspaciadoCampo.l),
-                          CampoFormularioMarketplace(
-                            key: const ValueKey('propiedad-distancia'),
-                            etiqueta: l10n.nuevaPropiedadDistancia,
-                            opcional: true,
-                            controller: _distancia,
-                            cifra: true,
-                            marcador: '0',
-                            sufijo: l10n.nuevaPropiedadKm,
-                            keyboardType: const TextInputType.numberWithOptions(
-                              decimal: true,
-                            ),
-                            textInputAction: TextInputAction.next,
-                            inputFormatters: numero,
-                            onChanged: cubit.cambiarDistancia,
-                            errorServidor: estado.distanciaInvalida
-                                ? l10n.nuevaPropiedadDistanciaInvalida
-                                : null,
-                          ),
-                          const SizedBox(height: EspaciadoCampo.l),
-                          CampoFormularioMarketplace(
-                            key: const ValueKey('propiedad-accesos'),
-                            etiqueta: l10n.nuevaPropiedadComoLlegar,
-                            opcional: true,
-                            controller: _accesos,
-                            marcador: l10n.nuevaPropiedadComoLlegarEjemplo,
-                            textCapitalization: TextCapitalization.sentences,
-                            minLines: 2,
-                            maxLines: 4,
-                            inputFormatters: [
-                              LengthLimitingTextInputFormatter(300),
-                            ],
-                            onChanged: cubit.cambiarAccesos,
-                            errorServidor:
-                                estado.errores[CampoPropiedad.accesos],
-                          ),
+                          ..._campos(context, estado, c.maxWidth),
                         ],
                       ),
                     ),
@@ -278,12 +346,18 @@ class _VistaState extends State<_Vista> {
   }
 }
 
+/// Coordenadas del punto con cuatro decimales («-17.2000, -62.6500»).
+String _coordenadas(GeoPunto p) =>
+    '${p.latitud.toStringAsFixed(4)}, ${p.longitud.toStringAsFixed(4)}';
+
 /// El mapa de 170 con el pin central, las coordenadas en mono abajo a la
-/// izquierda.
+/// izquierda y, arriba a la derecha, el botón que lo abre a pantalla
+/// completa.
 class _Mapa extends StatelessWidget {
-  const _Mapa({required this.ubicacion});
+  const _Mapa({required this.ubicacion, required this.alAmpliar});
 
   final GeoPunto ubicacion;
+  final VoidCallback alAmpliar;
 
   static const double alto = 170;
 
@@ -296,9 +370,7 @@ class _Mapa extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final paleta = context.paleta;
     final cubit = context.read<NuevaPropiedadCubit>();
-    final coordenadas =
-        '${ubicacion.latitud.toStringAsFixed(4)}, '
-        '${ubicacion.longitud.toStringAsFixed(4)}';
+    final coordenadas = _coordenadas(ubicacion);
     return ClipRRect(
       borderRadius: BorderRadius.circular(RadioCampo.tarjeta),
       child: SizedBox(
@@ -344,8 +416,52 @@ class _Mapa extends StatelessWidget {
                 ),
               ),
             ),
+            Positioned(
+              top: EspaciadoCampo.s,
+              right: EspaciadoCampo.s,
+              child: ControlMapaCampo(
+                key: const ValueKey('nueva-propiedad-pantalla-completa'),
+                icono: Icons.open_in_full_rounded,
+                tooltip: l10n.mapaExpandibleAbrir,
+                onPressed: alAmpliar,
+              ),
+            ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// «Punto elegido» y sus coordenadas en mono, en la hoja del mapa a
+/// pantalla completa; cambian mientras se mueve el mapa.
+class _PuntoElegido extends StatelessWidget {
+  const _PuntoElegido({required this.ubicacion});
+
+  final GeoPunto ubicacion;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final paleta = context.paleta;
+    final coordenadas = _coordenadas(ubicacion);
+    return Semantics(
+      label: l10n.nuevaPropiedadCoordenadasAccesible(coordenadas),
+      excludeSemantics: true,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            l10n.nuevaPropiedadUbicacionElegida,
+            style: TipografiaCampo.etiquetaCampo.copyWith(color: paleta.texto),
+          ),
+          const SizedBox(height: EspaciadoCampo.xs),
+          Text(
+            coordenadas,
+            key: const ValueKey('nueva-propiedad-coordenadas-completo'),
+            style: TipografiaCampo.cifraDato.copyWith(color: paleta.texto),
+          ),
+        ],
       ),
     );
   }

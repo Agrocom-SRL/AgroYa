@@ -72,6 +72,16 @@ void main() {
       expect(s.elegida?.nombre, 'Trigo Okinawa');
     });
 
+    test('seleccionar resalta sin cambiar de vista', () async {
+      final cubit = PropiedadesCubit(PropiedadesControladas());
+      addTearDown(cubit.close);
+      await cubit.cargar();
+      cubit.seleccionar('lote-trigo');
+      final s = cubit.state as PropiedadesListas;
+      expect(s.vista, VistaPropiedades.lista);
+      expect(s.elegida?.nombre, 'Trigo Okinawa');
+    });
+
     test('actualizar conserva la vista elegida', () async {
       final cubit = PropiedadesCubit(PropiedadesControladas());
       addTearDown(cubit.close);

@@ -1,4 +1,5 @@
-// Goldens de Propiedades (1d, lista y mapa) y Agregar propiedad (1e) en el
+// Goldens de Propiedades (1d, lista y mapa con la hoja a media y completa) y
+// Agregar propiedad (1e, también con el mapa a pantalla completa) en el
 // tema claro del flavor cliente, con la fuente real, a 360 y 412 de ancho y
 // con el texto al 200 %, y los estados cargando, vacío y sin conexión.
 // Datos demo con reloj fijo y movimiento reducido. Regenerar:
@@ -87,15 +88,44 @@ void main() {
         200,
         scrollable: find.byType(Scrollable).last,
       );
+      // Entera a la vista: si queda a medias, el toque cae en el pie.
+      await tester.ensureVisible(trigo);
+      await tester.pump();
       await tester.tap(trigo);
       await asentarPropiedades(tester);
       await _comparar('propiedades_mapa_$nombre');
     });
 
+    testWidgets(
+      'propiedades en el mapa con la hoja completa, $nombre',
+      skip: saltar,
+      (tester) async {
+        await _propiedades(tester, tamano: tamano, escala: escala);
+        await tester.tap(find.text('Mapa'));
+        await asentarPropiedades(tester);
+        await tester.tap(find.byKey(const ValueKey('mapa-con-hoja-alternar')));
+        await asentarPropiedades(tester);
+        await _comparar('propiedades_mapa_completa_$nombre');
+      },
+    );
+
     testWidgets('agregar propiedad, $nombre', skip: saltar, (tester) async {
       await _nueva(tester, tamano: tamano, escala: escala);
       await _comparar('nueva_propiedad_$nombre');
     });
+
+    testWidgets(
+      'agregar propiedad con el mapa a pantalla completa, $nombre',
+      skip: saltar,
+      (tester) async {
+        await _nueva(tester, tamano: tamano, escala: escala);
+        await tester.tap(
+          find.byKey(const ValueKey('nueva-propiedad-pantalla-completa')),
+        );
+        await asentarPropiedades(tester);
+        await _comparar('nueva_propiedad_mapa_completo_$nombre');
+      },
+    );
   }
 
   testWidgets('propiedades cargando', skip: saltar, (tester) async {

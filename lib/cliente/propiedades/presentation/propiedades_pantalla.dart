@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../l10n/app_localizations.dart';
+import '../../../nucleo/marketplace/ui/mapa_con_hoja_campo.dart';
+import '../../../nucleo/marketplace/ui/mapa_expandible_campo.dart';
 import '../../../nucleo/marketplace/ui/marketplace_ui.dart';
 import '../../../nucleo/marketplace/ui/mapa_puntos_campo.dart';
 import '../../../nucleo/ui/componentes/componentes_campo.dart';
@@ -18,7 +20,8 @@ import 'propiedades_cubit.dart';
 /// cuántas son y cuántas hectáreas suman, y el segmentado Lista | Mapa. En
 /// la lista, un mapa de vista previa con un pin por propiedad y una tarjeta
 /// por propiedad (foto, hectáreas y cultivo, estado del terreno); en el
-/// mapa, el mapa completo con la propiedad elegida debajo. La acción
+/// mapa, el mapa con la lista en una hoja de dos alturas
+/// (`MapaConHojaCampo`). Los dos mapas se abren a pantalla completa. La acción
 /// principal, anclada al pie, es «Agregar propiedad».
 class PropiedadesPantalla extends StatelessWidget {
   const PropiedadesPantalla({super.key});
@@ -202,6 +205,7 @@ class _Lista extends StatelessWidget {
               _VistaPrevia(
                 propiedades: estado.propiedades,
                 alAbrir: () => cubit.cambiarVista(VistaPropiedades.mapa),
+                alPantallaCompleta: () => _abrirPantallaCompleta(context),
               ),
               for (final p in estado.propiedades) ...[
                 const SizedBox(height: EspaciadoCampo.m),
@@ -215,12 +219,18 @@ class _Lista extends StatelessWidget {
   }
 }
 
-/// Mapa de 150 con un pin por propiedad; un toque abre el mapa completo.
+/// Mapa de 150 con un pin por propiedad; un toque pasa a la vista de mapa y
+/// el botón de arriba a la derecha lo abre a pantalla completa.
 class _VistaPrevia extends StatelessWidget {
-  const _VistaPrevia({required this.propiedades, required this.alAbrir});
+  const _VistaPrevia({
+    required this.propiedades,
+    required this.alAbrir,
+    required this.alPantallaCompleta,
+  });
 
   final List<Propiedad> propiedades;
   final VoidCallback alAbrir;
+  final VoidCallback alPantallaCompleta;
 
   static const double alto = 150;
 
@@ -228,49 +238,49 @@ class _VistaPrevia extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final paleta = context.paleta;
-    return Semantics(
-      button: true,
-      label: l10n.propiedadesVerMapaCompleto,
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(RadioCampo.tarjeta),
-        child: SizedBox(
-          height: alto,
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              IgnorePointer(
-                child: ExcludeSemantics(
-                  child: MapaPuntosCampo(
-                    key: const ValueKey('propiedades-vista-previa'),
-                    puntos: _puntos(propiedades),
-                    etiqueta: l10n.propiedadesMapaAccesible(propiedades.length),
-                    interactivo: false,
-                  ),
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(RadioCampo.tarjeta),
+      child: SizedBox(
+        height: alto,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            IgnorePointer(
+              child: ExcludeSemantics(
+                child: MapaPuntosCampo(
+                  key: const ValueKey('propiedades-vista-previa'),
+                  puntos: _puntos(propiedades),
+                  etiqueta: l10n.propiedadesMapaAccesible(propiedades.length),
+                  interactivo: false,
                 ),
               ),
-              Positioned(
-                left: EspaciadoCampo.m,
-                bottom: EspaciadoCampo.rejilla,
-                child: ExcludeSemantics(
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: EspaciadoCampo.s,
-                      vertical: EspaciadoCampo.xs / 2,
-                    ),
-                    decoration: BoxDecoration(
-                      color: paleta.superficie.withValues(alpha: 0.85),
-                      borderRadius: BorderRadius.circular(RadioCampo.xs),
-                    ),
-                    child: Text(
-                      l10n.propiedadesUbicaciones(propiedades.length),
-                      style: TipografiaCampo.datoMono.copyWith(
-                        color: paleta.textoSecundario,
-                      ),
+            ),
+            Positioned(
+              left: EspaciadoCampo.m,
+              bottom: EspaciadoCampo.rejilla,
+              child: ExcludeSemantics(
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: EspaciadoCampo.s,
+                    vertical: EspaciadoCampo.xs / 2,
+                  ),
+                  decoration: BoxDecoration(
+                    color: paleta.superficie.withValues(alpha: 0.85),
+                    borderRadius: BorderRadius.circular(RadioCampo.xs),
+                  ),
+                  child: Text(
+                    l10n.propiedadesUbicaciones(propiedades.length),
+                    style: TipografiaCampo.datoMono.copyWith(
+                      color: paleta.textoSecundario,
                     ),
                   ),
                 ),
               ),
-              Positioned.fill(
+            ),
+            Positioned.fill(
+              child: Semantics(
+                button: true,
+                label: l10n.propiedadesVerMapaCompleto,
                 child: Material(
                   type: MaterialType.transparency,
                   child: InkWell(
@@ -279,16 +289,50 @@ class _VistaPrevia extends StatelessWidget {
                   ),
                 ),
               ),
-            ],
-          ),
+            ),
+            Positioned(
+              top: EspaciadoCampo.s,
+              right: EspaciadoCampo.s,
+              child: ControlMapaCampo(
+                key: const ValueKey('propiedades-vista-previa-completa'),
+                icono: Icons.open_in_full_rounded,
+                tooltip: l10n.mapaExpandibleAbrir,
+                onPressed: alPantallaCompleta,
+              ),
+            ),
+          ],
         ),
       ),
     );
   }
 }
 
-/// Vista de mapa: todas las propiedades con su pin; la elegida (o la
-/// primera) se describe debajo.
+/// Abre el mapa de propiedades con su hoja a pantalla completa, sobre el
+/// mismo cubit: lo elegido allí sigue elegido al cerrar.
+void _abrirPantallaCompleta(BuildContext context) {
+  final cubit = context.read<PropiedadesCubit>();
+  MapaConHojaCampo.abrir<void>(
+    context,
+    (context) => BlocProvider.value(
+      value: cubit,
+      child: BlocBuilder<PropiedadesCubit, PropiedadesEstado>(
+        builder: (context, estado) => estado is PropiedadesListas
+            ? _MapaConLista(
+                key: const ValueKey('propiedades-mapa-completo'),
+                estado: estado,
+                alCerrar: () => Navigator.of(context).maybePop(),
+              )
+            : const SizedBox.shrink(),
+      ),
+    ),
+  );
+}
+
+/// Vista de mapa: el mapa ocupa el cuerpo de la pestaña con un pin por
+/// propiedad y la lista va en la hoja de dos alturas (media y completa).
+/// Tocar un pin resalta la propiedad, lleva la hoja a media altura y
+/// desplaza la lista hasta su tarjeta; tocar una tarjeta la resalta en el
+/// mapa. El botón de arriba a la derecha abre lo mismo a pantalla completa.
 class _Mapa extends StatelessWidget {
   const _Mapa({required this.estado, super.key});
 
@@ -297,76 +341,134 @@ class _Mapa extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    // La cabecera ya ocupa la barra de estado y el pie, el borde inferior.
+    return MediaQuery.removePadding(
+      context: context,
+      removeTop: true,
+      removeBottom: true,
+      child: _MapaConLista(
+        estado: estado,
+        acciones: [
+          ControlMapaCampo(
+            key: const ValueKey('propiedades-pantalla-completa'),
+            icono: Icons.open_in_full_rounded,
+            tooltip: l10n.mapaExpandibleAbrir,
+            onPressed: () => _abrirPantallaCompleta(context),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// El mapa de propiedades con la lista en la hoja (en la pestaña o a
+/// pantalla completa).
+class _MapaConLista extends StatefulWidget {
+  const _MapaConLista({
+    required this.estado,
+    this.alCerrar,
+    this.acciones = const [],
+    super.key,
+  });
+
+  final PropiedadesListas estado;
+  final VoidCallback? alCerrar;
+  final List<Widget> acciones;
+
+  @override
+  State<_MapaConLista> createState() => _MapaConListaState();
+}
+
+class _MapaConListaState extends State<_MapaConLista> {
+  final _hoja = ControladorMapaConHojaCampo();
+  final _claves = <String, GlobalKey>{};
+
+  GlobalKey _clave(String id) => _claves.putIfAbsent(id, GlobalKey.new);
+
+  @override
+  void initState() {
+    super.initState();
+    // Si se llega con una propiedad elegida (su tarjeta en la lista), la
+    // hoja abre mostrándola.
+    final elegida = widget.estado.seleccionada;
+    if (elegida != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _hoja.mostrar(_clave(elegida));
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    _hoja.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final paleta = context.paleta;
     final cubit = context.read<PropiedadesCubit>();
-    final elegida = estado.elegida;
-    return LayoutBuilder(
-      builder: (context, c) {
-        final lado = _lado(c.maxWidth);
-        return Padding(
-          padding: EdgeInsets.fromLTRB(
-            lado,
-            EspaciadoCampo.l,
-            lado,
-            EspaciadoCampo.s,
+    final estado = widget.estado;
+    final propiedades = estado.propiedades;
+    return MapaConHojaCampo(
+      controlador: _hoja,
+      titulo: l10n.propiedadesHojaTitulo(propiedades.length),
+      alCerrar: widget.alCerrar,
+      acciones: widget.acciones,
+      mapa: MapaPuntosCampo(
+        key: const ValueKey('propiedades-mapa'),
+        puntos: _puntos(propiedades),
+        etiqueta: l10n.propiedadesMapaAccesible(propiedades.length),
+        seleccionado: estado.seleccionada,
+        alTocar: (p) {
+          cubit.seleccionar(p.id);
+          _hoja.mostrar(_clave(p.id));
+        },
+      ),
+      hoja: [
+        if (estado.elegida == null) ...[
+          Text(
+            l10n.propiedadesMapaTocaPin,
+            key: const ValueKey('sin-elegir'),
+            style: TipografiaCampo.ayuda.copyWith(
+              color: paleta.textoSecundario,
+            ),
           ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Expanded(
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(RadioCampo.tarjeta),
-                  child: MapaPuntosCampo(
-                    key: const ValueKey('propiedades-mapa'),
-                    puntos: _puntos(estado.propiedades),
-                    etiqueta: l10n.propiedadesMapaAccesible(
-                      estado.propiedades.length,
-                    ),
-                    seleccionado: estado.seleccionada,
-                    alTocar: (p) => cubit.verEnMapa(p.id),
-                  ),
-                ),
-              ),
-              const SizedBox(height: EspaciadoCampo.m),
-              AnimatedSwitcher(
-                duration: MovimientoCampo.duracion(
-                  context,
-                  MovimientoCampo.rapida,
-                ),
-                child: elegida == null
-                    ? Semantics(
-                        liveRegion: true,
-                        child: Text(
-                          l10n.propiedadesMapaTocaPin,
-                          key: const ValueKey('sin-elegir'),
-                          style: TipografiaCampo.ayuda.copyWith(
-                            color: paleta.textoSecundario,
-                          ),
-                        ),
-                      )
-                    : Semantics(
-                        liveRegion: true,
-                        child: _Tarjeta(
-                          key: ValueKey('elegida-${elegida.id}'),
-                          propiedad: elegida,
-                        ),
-                      ),
-              ),
-            ],
+          const SizedBox(height: EspaciadoCampo.m),
+        ],
+        for (final (i, p) in propiedades.indexed) ...[
+          if (i > 0) const SizedBox(height: EspaciadoCampo.m),
+          KeyedSubtree(
+            key: _clave(p.id),
+            child: _Tarjeta(
+              propiedad: p,
+              seleccionada: p.id == estado.seleccionada,
+              alTocar: () {
+                cubit.seleccionar(p.id);
+                _hoja.irA(PosicionHojaCampo.media);
+              },
+            ),
           ),
-        );
-      },
+        ],
+      ],
     );
   }
 }
 
 /// Tarjeta de una propiedad: foto por cultivo, «ha · cultivo» y el estado
-/// del terreno con ícono y texto. Con [alTocar] la muestra en el mapa.
+/// del terreno con ícono y texto. Con [alTocar] la muestra en el mapa; con
+/// [seleccionada], es la del pin elegido.
 class _Tarjeta extends StatelessWidget {
-  const _Tarjeta({required this.propiedad, this.alTocar, super.key});
+  const _Tarjeta({
+    required this.propiedad,
+    this.alTocar,
+    this.seleccionada = false,
+  });
 
   final Propiedad propiedad;
   final VoidCallback? alTocar;
+  final bool seleccionada;
 
   @override
   Widget build(BuildContext context) {
@@ -394,6 +496,7 @@ class _Tarjeta extends StatelessWidget {
           ? TonoNotaCampo.aviso
           : TonoNotaCampo.marca,
       onTap: alTocar,
+      seleccionada: seleccionada,
     );
   }
 }

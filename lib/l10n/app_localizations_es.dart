@@ -254,6 +254,17 @@ class AppLocalizationsEs extends AppLocalizations {
   String get propiedadesMapaTocaPin => 'Toca un pin para ver la propiedad.';
 
   @override
+  String propiedadesHojaTitulo(int cantidad) {
+    String _temp0 = intl.Intl.pluralLogic(
+      cantidad,
+      locale: localeName,
+      other: '$cantidad propiedades',
+      one: '1 propiedad',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get propiedadesCargando => 'Cargando tus propiedades…';
 
   @override
@@ -354,6 +365,15 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get nuevaPropiedadSinRed =>
       'No hay conexión y la propiedad no se guardó. Revisa tu señal y vuelve a intentarlo: lo que escribiste se conserva.';
+
+  @override
+  String get nuevaPropiedadUbicarTitulo => 'Ubica la entrada del campo';
+
+  @override
+  String get nuevaPropiedadUbicacionElegida => 'Punto elegido';
+
+  @override
+  String get nuevaPropiedadConfirmarUbicacion => 'Confirmar ubicación';
 
   @override
   String get nuevaPropiedadErrorGeneral =>
@@ -4776,6 +4796,26 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get mapaExpandibleRecentrar => 'Centrar en el lote';
+
+  @override
+  String mapaHojaAsa(String titulo) {
+    return '$titulo. Arrastra para cambiar el alto';
+  }
+
+  @override
+  String get mapaHojaMinima => 'Contraída';
+
+  @override
+  String get mapaHojaMedia => 'A media pantalla';
+
+  @override
+  String get mapaHojaCompleta => 'A pantalla completa';
+
+  @override
+  String get mapaHojaVerCompleta => 'Ver a pantalla completa';
+
+  @override
+  String get mapaHojaVerMapa => 'Ver el mapa';
 
   @override
   String get iconoDronT10 => 'Dron Agras T10';
