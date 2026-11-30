@@ -57,14 +57,15 @@ abstract final class EscalaPaginaCampo {
 /// desde el Perfil o desde su menú ⋮ (datos personales, contraseña,
 /// contactos, calificaciones, privacidad, apariencia, notificaciones).
 ///
-/// Cabecera verde ([CabeceraVerdeCampo]) con flecha de volver y [titulo],
-/// cuerpo sobre el fondo de la paleta con tarjetas blancas
-/// ([TarjetaPaginaCampo], [GrupoFilasCampo]); sin borde en el `cliente` y
-/// con el borde tenue de la tarjeta compacta en el `piloto`. Es la misma
-/// forma en los dos flavors (ADR 0029): el piloto la lee en sus tokens AAA —
-/// en su claro, título blanco sobre green-900 (`#0F3D2A`, 12,9:1); en el
-/// oscuro, blanco sobre el verde de cabecera `#24562F` (8,6:1). La banda de
-/// la página solo lleva el título en `sobreCabecera`: el secundario de
+/// Cabecera verde con pasto ([CabeceraVerdeCampo] con `conPasto`, el mismo
+/// fondo de la cabecera del perfil) con flecha de volver y [titulo], cuerpo
+/// sobre el fondo de la paleta con tarjetas blancas ([TarjetaPaginaCampo],
+/// [GrupoFilasCampo]); sin borde en el `cliente` y con el borde tenue de la
+/// tarjeta compacta en el `piloto`. Es la misma forma en los dos flavors
+/// (ADR 0029). En claro (y en el oscuro del cliente) el título blanco queda
+/// en 4,5:1 o más sobre el pasto bajo el velo; en el oscuro de campo del
+/// piloto la banda es sólida, blanco sobre `#24562F` (8,6:1, AAA). La banda
+/// de la página solo lleva el título en `sobreCabecera`: el secundario de
 /// cabecera (6,4:1 en el oscuro) no se usa en el piloto.
 ///
 /// [pie] es la acción principal, anclada abajo en la zona del pulgar
@@ -179,6 +180,7 @@ class PaginaPerfilCampo extends StatelessWidget {
                     ? () => Navigator.of(context).maybePop()
                     : null,
                 etiquetaVolver: etiquetaVolver,
+                conPasto: true,
               ),
             ),
           ),
