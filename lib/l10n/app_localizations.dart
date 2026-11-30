@@ -10536,7 +10536,7 @@ abstract class AppLocalizations {
   /// No description provided for @perfilAvisosSolicitudes.
   ///
   /// In es, this message translates to:
-  /// **'Avisos de solicitudes'**
+  /// **'Notificaciones de solicitudes'**
   String get perfilAvisosSolicitudes;
 
   /// No description provided for @perfilEstadoAprobado.

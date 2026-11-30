@@ -74,7 +74,13 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('3 de 4'), findsOneWidget);
 
-    await tocar(find.byKey(const ValueKey('fecha-2')));
+    // La fecha se elige en tres cuadros; el del día abre su hoja.
+    await tocar(find.byKey(const ValueKey('publicar-fecha-cuadro-dia')));
+    final dia = find.byKey(const ValueKey('fecha-2'));
+    await tester.ensureVisible(dia);
+    await tester.pumpAndSettle();
+    await tester.tap(dia);
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(continuar));
     await tester.pumpAndSettle();
     expect(find.text('4 de 4'), findsOneWidget);

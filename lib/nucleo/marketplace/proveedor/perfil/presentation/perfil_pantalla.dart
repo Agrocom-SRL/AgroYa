@@ -52,7 +52,7 @@ class PerfilPantalla extends StatelessWidget {
   /// tiene como destino de la navegación).
   final VoidCallback? onVerDrones;
 
-  /// Muestra la fila «Avisos de solicitudes» (solo con negociación).
+  /// Muestra la fila «Notificaciones de solicitudes» (solo con negociación).
   final bool conAvisos;
 
   /// Cierra la sesión. Sin él no se ofrecen ni salir ni eliminar la cuenta.

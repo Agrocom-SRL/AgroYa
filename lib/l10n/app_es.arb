@@ -2020,7 +2020,7 @@
   "@perfilTelefonoReintentar": {"placeholders": {"motivo": {"type": "String"}}},
   "perfilVerificacionDocumentos": "Verificación y documentos",
   "perfilActividadDetalle": "Hectáreas por mes y zonas donde trabajaste",
-  "perfilAvisosSolicitudes": "Avisos de solicitudes",
+  "perfilAvisosSolicitudes": "Notificaciones de solicitudes",
   "perfilEstadoAprobado": "Aprobado",
   "perfilEstadoEnRevision": "En revisión",
   "perfilEstadoRechazado": "Rechazado",

@@ -140,7 +140,7 @@ void main() {
         'Mis drones',
         'Verificación y documentos',
         'Hectáreas y zonas',
-        'Avisos de solicitudes',
+        'Notificaciones de solicitudes',
       ]),
     );
   });

@@ -6496,7 +6496,7 @@ class AppLocalizationsEs extends AppLocalizations {
       'Hectáreas por mes y zonas donde trabajaste';
 
   @override
-  String get perfilAvisosSolicitudes => 'Avisos de solicitudes';
+  String get perfilAvisosSolicitudes => 'Notificaciones de solicitudes';
 
   @override
   String get perfilEstadoAprobado => 'Aprobado';
