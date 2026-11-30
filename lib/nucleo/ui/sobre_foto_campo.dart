@@ -32,4 +32,24 @@ abstract final class SobreFotoCampo {
     Color(0x99050A06),
     Color(0xCC050A06),
   ];
+
+  /// Opacidad mínima del velo bajo un texto que debe llegar a AAA (7:1) aun
+  /// sobre la zona más clara de la foto (blanco puro): con 75 % de
+  /// [_veloAaa], [texto] queda en 10,3:1 y [textoSecundario] en 8,5:1. Lo
+  /// vigila `test/nucleo/ui/sobre_foto_campo_test.dart`.
+  static const double opacidadMinimaAaa = 0.75;
+
+  static const Color _veloAaa = Color(0xBF050A06);
+
+  /// Fondo de la marca arriba de la portada del piloto: crece con el texto
+  /// y nunca baja de [opacidadMinimaAaa].
+  static const List<Color> veloMarcaAaa = [Color(0xD9050A06), _veloAaa];
+
+  /// Fondo del bloque de texto y acciones al pie de la portada del piloto:
+  /// de [opacidadMinimaAaa] hacia abajo, más oscuro.
+  static const List<Color> veloTextoAaa = [_veloAaa, Color(0xE6050A06)];
+
+  /// Fundido entre la foto libre y un velo AAA: de transparente a
+  /// [opacidadMinimaAaa]. Ningún texto va encima del fundido.
+  static const List<Color> fundidoAaa = [Color(0x00050A06), _veloAaa];
 }
