@@ -15,13 +15,16 @@ import 'imagen_red_campo.dart';
 /// con [detalleAlLado] el detalle va a la derecha del título. Con [foto]
 /// (asset o URL, decorativa) lleva a la izquierda una miniatura cuadrada de
 /// [ladoFoto] con radio 12 en lugar del ícono: la propiedad con la foto de
-/// su cultivo, como en el inicio.
+/// su cultivo, como en el inicio. [miniatura] pone en ese lugar un widget
+/// propio del mismo lado (`MiniaturaCultivoCampo` en la elección de
+/// cultivo).
 class FilaSeleccionableCampo extends StatelessWidget {
   const FilaSeleccionableCampo({
     required this.titulo,
     this.detalle,
     this.icono,
     this.foto,
+    this.miniatura,
     this.seleccionada = false,
     this.onTap,
     this.detalleAlLado = false,
@@ -34,6 +37,9 @@ class FilaSeleccionableCampo extends StatelessWidget {
 
   /// Miniatura a la izquierda (reemplaza al [icono]).
   final String? foto;
+
+  /// Widget de [ladoFoto] a la izquierda (reemplaza a [foto] y al [icono]).
+  final Widget? miniatura;
   final bool seleccionada;
   final VoidCallback? onTap;
   final bool detalleAlLado;
@@ -90,7 +96,7 @@ class FilaSeleccionableCampo extends StatelessWidget {
               minHeight: ObjetivoTactilCampo.guantes,
             ),
             child: Padding(
-              padding: foto == null
+              padding: foto == null && miniatura == null
                   ? const EdgeInsets.symmetric(
                       horizontal: EspaciadoCampo.l,
                       vertical: EspaciadoCampo.m,
@@ -103,7 +109,10 @@ class FilaSeleccionableCampo extends StatelessWidget {
                     ),
               child: Row(
                 children: [
-                  if (foto != null) ...[
+                  if (miniatura != null) ...[
+                    SizedBox.square(dimension: ladoFoto, child: miniatura),
+                    const SizedBox(width: EspaciadoCampo.m),
+                  ] else if (foto != null) ...[
                     ClipRRect(
                       borderRadius: BorderRadius.circular(RadioCampo.chip),
                       child: SizedBox.square(

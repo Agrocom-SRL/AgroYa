@@ -11,7 +11,9 @@ import '../tokens_campo.dart';
 /// de 56 de alto mínimo, como el campo de texto, y radio del tema), pero en vez de teclado abre una
 /// lista ([onTap], normalmente `mostrarSelectorOpcionesCampo`). Muestra el
 /// [valor] elegido o, si no hay, el [marcador] en el tono secundario, con el
-/// ícono de desplegar a la derecha. Sin [onTap] queda deshabilitado.
+/// ícono de desplegar a la derecha. Con [miniatura] (p. ej.
+/// `MiniaturaCultivoCampo` de 32) el valor elegido la lleva a su izquierda.
+/// Sin [onTap] queda deshabilitado.
 class CampoSelectorCampo extends StatelessWidget {
   const CampoSelectorCampo({
     required this.etiqueta,
@@ -20,6 +22,7 @@ class CampoSelectorCampo extends StatelessWidget {
     this.marcador,
     this.error,
     this.opcional = false,
+    this.miniatura,
     super.key,
   });
 
@@ -35,6 +38,9 @@ class CampoSelectorCampo extends StatelessWidget {
   /// Marca la etiqueta con «(opcional)».
   final bool opcional;
   final VoidCallback? onTap;
+
+  /// Imagen decorativa del [valor], a su izquierda (solo con valor).
+  final Widget? miniatura;
 
   /// Alto mínimo de la caja.
   static const double altoMinimo = 56;
@@ -109,6 +115,10 @@ class CampoSelectorCampo extends StatelessWidget {
                   ),
                   child: Row(
                     children: [
+                      if (miniatura != null && valor != null) ...[
+                        miniatura!,
+                        const SizedBox(width: EspaciadoCampo.s + 2),
+                      ],
                       Expanded(
                         child: Text(
                           mostrado,
