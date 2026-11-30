@@ -96,13 +96,13 @@ class _Vista extends StatelessWidget {
           children: [
             CabeceraVerdeCampo(
               titulo: l10n.propiedadesTitulo,
-              detalle: listas == null || listas.propiedades.isEmpty
+              dato: listas == null || listas.propiedades.isEmpty
                   ? null
                   : l10n.propiedadesResumen(
                       listas.propiedades.length,
                       FormatoMarketplace.hectareas(listas.hectareasTotales),
                     ),
-              detalleSemantico: listas == null
+              datoSemantico: listas == null
                   ? null
                   : l10n.propiedadesResumenAccesible(
                       listas.propiedades.length,

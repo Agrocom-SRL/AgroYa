@@ -121,7 +121,7 @@ class _VistaState extends State<_Vista> {
           body: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              CabeceraPaginaVerdeCampo(
+              CabeceraVerdeCampo(
                 titulo: l10n.ofertasTitulo,
                 subtitulo: s == null
                     ? null
@@ -131,7 +131,7 @@ class _VistaState extends State<_Vista> {
                         FormatoMarketplace.hectareas(s.hectareas),
                       ),
                 etiquetaDato: s == null ? null : l10n.ofertasTuPrecio,
-                valorDato: s == null
+                dato: s == null
                     ? null
                     : l10n.ofertasBsHa(
                         FormatoMarketplace.bsNumero(s.precioHaPropuesto),

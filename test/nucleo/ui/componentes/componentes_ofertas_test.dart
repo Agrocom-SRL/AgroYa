@@ -110,18 +110,18 @@ void main() {
     });
   });
 
-  group('CabeceraPaginaVerdeCampo', () {
+  group('CabeceraVerdeCampo con volver', () {
     testWidgets('fondo de cabecera, título y dato a la derecha', (
       tester,
     ) async {
       var volvio = false;
       await tester.pumpWidget(
         _app(
-          CabeceraPaginaVerdeCampo(
+          CabeceraVerdeCampo(
             titulo: 'Ofertas',
             subtitulo: 'Soya · El Palmar · 210 ha',
             etiquetaDato: 'Tu precio',
-            valorDato: 'Bs 80/ha',
+            dato: 'Bs 80/ha',
             alVolver: () => volvio = true,
           ),
         ),
@@ -129,7 +129,7 @@ void main() {
       final caja = tester.widget<Container>(
         find
             .descendant(
-              of: find.byType(CabeceraPaginaVerdeCampo),
+              of: find.byType(CabeceraVerdeCampo),
               matching: find.byType(Container),
             )
             .first,
@@ -150,7 +150,7 @@ void main() {
 
     testWidgets('sin alVolver no hay flecha', (tester) async {
       await tester.pumpWidget(
-        _app(const CabeceraPaginaVerdeCampo(titulo: 'Ofertas')),
+        _app(const CabeceraVerdeCampo(titulo: 'Ofertas')),
       );
       expect(find.byKey(const ValueKey('cabecera-volver')), findsNothing);
     });
@@ -163,11 +163,11 @@ void main() {
       addTearDown(tester.view.reset);
       await tester.pumpWidget(
         _app(
-          CabeceraPaginaVerdeCampo(
+          CabeceraVerdeCampo(
             titulo: 'Ofertas',
             subtitulo: 'Soya · El Palmar · 210 ha',
             etiquetaDato: 'Tu precio',
-            valorDato: 'Bs 110/ha',
+            dato: 'Bs 110/ha',
             alVolver: () {},
           ),
           escala: 2,

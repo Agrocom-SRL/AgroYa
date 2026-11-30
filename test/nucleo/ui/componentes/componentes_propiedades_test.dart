@@ -42,8 +42,8 @@ void main() {
         _app(
           const CabeceraVerdeCampo(
             titulo: 'Mis propiedades',
-            detalle: '4 · 1.240 ha',
-            detalleSemantico: '4 propiedades, 1.240 ha en total',
+            dato: '4 · 1.240 ha',
+            datoSemantico: '4 propiedades, 1.240 ha en total',
             pie: Text('pie'),
           ),
         ),
