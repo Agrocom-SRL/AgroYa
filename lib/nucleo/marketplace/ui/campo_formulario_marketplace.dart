@@ -3,10 +3,13 @@ import 'package:flutter/services.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../ui/paleta_campo.dart';
+import '../../ui/tema_campo.dart';
 import '../../ui/tokens_campo.dart';
 
-/// Campo de formulario del marketplace: etiqueta visible arriba, borde de la
-/// paleta activa y error en línea. A diferencia de `CampoTextoCampo` (modo
+/// Molécula «campo»: etiqueta visible arriba (14/700, con «(opcional)» en el
+/// tono secundario si [opcional]), caja de superficie con borde de la paleta
+/// activa, foco en el acento (grosor de `TemaCampo.bordeFocoCampo`: 1,5 en el
+/// cliente) y error en línea. A diferencia de `CampoTextoCampo` (modo
 /// campo fijo), lee `PaletaCampo` y funciona en claro y oscuro.
 ///
 /// Con [obscureText] agrega el control para ver u ocultar lo escrito.
@@ -30,8 +33,12 @@ class CampoFormularioMarketplace extends StatefulWidget {
     this.maxLines = 1,
     this.onChanged,
     this.onFieldSubmitted,
+    this.opcional = false,
     super.key,
   });
+
+  /// Marca la etiqueta con «(opcional)».
+  final bool opcional;
 
   final String etiqueta;
   final TextEditingController? controller;
@@ -52,7 +59,8 @@ class CampoFormularioMarketplace extends StatefulWidget {
   final ValueChanged<String>? onChanged;
   final ValueChanged<String>? onFieldSubmitted;
 
-  /// Radio del campo: el mismo del botón del tema (sistema visual, §4).
+  /// Radio del campo cuando el tema no trae `TemaCampo` (sistema visual,
+  /// §4).
   static const double radio = 14;
 
   @override
@@ -70,9 +78,10 @@ class _CampoFormularioMarketplaceState
     final paleta = context.paleta;
     final texto = Theme.of(context).textTheme;
 
+    final tema = context.temaCampo;
     OutlineInputBorder borde(Color color, [double ancho = 1]) =>
         OutlineInputBorder(
-          borderRadius: BorderRadius.circular(CampoFormularioMarketplace.radio),
+          borderRadius: BorderRadius.circular(tema.radioCampoFormulario),
           borderSide: BorderSide(color: color, width: ancho),
         );
 
@@ -81,8 +90,20 @@ class _CampoFormularioMarketplaceState
       mainAxisSize: MainAxisSize.min,
       children: [
         ExcludeSemantics(
-          child: Text(
-            widget.etiqueta,
+          child: Text.rich(
+            TextSpan(
+              text: widget.etiqueta,
+              children: [
+                if (widget.opcional)
+                  TextSpan(
+                    text: ' ${l10n.uiOpcional}',
+                    style: TextStyle(
+                      color: paleta.textoSecundario,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+              ],
+            ),
             style: texto.bodyMedium?.copyWith(
               color: paleta.texto,
               fontWeight: FontWeight.w700,
@@ -91,7 +112,9 @@ class _CampoFormularioMarketplaceState
         ),
         const SizedBox(height: EspaciadoCampo.s),
         Semantics(
-          label: widget.etiqueta,
+          label: widget.opcional
+              ? '${widget.etiqueta} ${l10n.uiOpcional}'
+              : widget.etiqueta,
           child: TextFormField(
             controller: widget.controller,
             validator: widget.validator,
@@ -120,7 +143,7 @@ class _CampoFormularioMarketplaceState
               border: borde(paleta.bordeFuerte),
               enabledBorder: borde(paleta.bordeFuerte),
               disabledBorder: borde(paleta.borde),
-              focusedBorder: borde(paleta.acentoTexto, 2),
+              focusedBorder: borde(paleta.acentoTexto, tema.bordeFocoCampo),
               errorBorder: borde(paleta.error, 1.5),
               focusedErrorBorder: borde(paleta.error, 2),
               errorText: widget.errorServidor,

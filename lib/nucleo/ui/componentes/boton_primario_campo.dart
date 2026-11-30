@@ -1,20 +1,27 @@
 import 'package:flutter/material.dart';
 
+import '../../../l10n/app_localizations.dart';
 import '../paleta_campo.dart';
 import '../tema_campo.dart';
 
-/// CTA pill en ámbar (el 10 % de acento del sistema 60/30/10) — alto mínimo 56 (mismo criterio de touch target que
-/// ADR 0003: guantes, sol directo). Único botón "lleno" del catálogo de
-/// campo; para acciones secundarias, `BotonSecundarioCampo`.
+/// Átomo «botón principal»: el CTA ámbar (el 10 % de acento del sistema
+/// 60/30/10), uno por pantalla, con texto grafito y un ícono opcional a la
+/// izquierda. Alto mínimo 56 (guantes, sol directo).
 ///
-/// El alto es un mínimo, no un valor fijo: con el texto escalado al 200 %
-/// el botón crece en vez de cortar la etiqueta.
+/// La forma y la etiqueta salen del [TemaCampo] instalado: en el `piloto`,
+/// píldora y 16/700; en el `cliente`, radio 18 y 17/800 (handoff «DronAgro
+/// Cliente»). El alto es un mínimo, no un valor fijo: con el texto escalado
+/// al 200 % el botón crece en vez de cortar la etiqueta.
+///
+/// Mientras [cargando] no acepta toques, muestra un indicador y lo anuncia
+/// al lector de pantalla. Con [anchoCompleto] ocupa todo el ancho.
 class BotonPrimarioCampo extends StatelessWidget {
   const BotonPrimarioCampo({
     required this.texto,
     required this.onPressed,
     this.cargando = false,
     this.icono,
+    this.anchoCompleto = false,
     super.key,
   });
 
@@ -25,13 +32,19 @@ class BotonPrimarioCampo extends StatelessWidget {
   /// Ícono opcional a la izquierda de la etiqueta; nunca reemplaza al texto.
   final IconData? icono;
 
+  /// Ocupa todo el ancho disponible (acción principal anclada al pie).
+  final bool anchoCompleto;
+
+  /// Alto mínimo del botón.
+  static const double altoMinimo = 56;
+
   @override
   Widget build(BuildContext context) {
     final paleta = context.paleta;
-    final radio = Theme.of(context).extension<TemaCampo>()?.radioPill ?? 999;
-    const etiqueta = TextStyle(fontWeight: FontWeight.w700, fontSize: 16);
-    return ConstrainedBox(
-      constraints: const BoxConstraints(minHeight: 56),
+    final tema = context.temaCampo;
+    final etiqueta = tema.estiloBotonPrincipal;
+    final boton = ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: altoMinimo),
       child: FilledButton(
         onPressed: cargando ? null : onPressed,
         style: FilledButton.styleFrom(
@@ -40,7 +53,7 @@ class BotonPrimarioCampo extends StatelessWidget {
           foregroundColor: paleta.sobreAmbar,
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(radio),
+            borderRadius: BorderRadius.circular(tema.radioBotonPrincipal),
           ),
         ),
         child: cargando
@@ -59,7 +72,7 @@ class BotonPrimarioCampo extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Icon(icono, size: 22),
-                  const SizedBox(width: 10),
+                  SizedBox(width: tema.separacionIconoBoton),
                   Flexible(
                     child: Text(
                       texto,
@@ -71,5 +84,14 @@ class BotonPrimarioCampo extends StatelessWidget {
               ),
       ),
     );
+    final conSemantica = cargando
+        ? Semantics(
+            label: AppLocalizations.of(context).uiCurso(texto),
+            child: ExcludeSemantics(child: boton),
+          )
+        : boton;
+    return anchoCompleto
+        ? SizedBox(width: double.infinity, child: conSemantica)
+        : conSemantica;
   }
 }

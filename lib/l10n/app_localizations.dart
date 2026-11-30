@@ -3230,6 +3230,96 @@ abstract class AppLocalizations {
   /// **'Vuelve a intentarlo en un momento.'**
   String get inicioIntentaNuevoMomento;
 
+  /// No description provided for @inicioBuenosDias.
+  ///
+  /// In es, this message translates to:
+  /// **'Buenos días'**
+  String get inicioBuenosDias;
+
+  /// No description provided for @inicioBuenasTardes.
+  ///
+  /// In es, this message translates to:
+  /// **'Buenas tardes'**
+  String get inicioBuenasTardes;
+
+  /// No description provided for @inicioBuenasNoches.
+  ///
+  /// In es, this message translates to:
+  /// **'Buenas noches'**
+  String get inicioBuenasNoches;
+
+  /// No description provided for @inicioMisCampos.
+  ///
+  /// In es, this message translates to:
+  /// **'Mis campos'**
+  String get inicioMisCampos;
+
+  /// No description provided for @inicioResumenCampos.
+  ///
+  /// In es, this message translates to:
+  /// **'{propiedades, plural, =1{1 propiedad} other{{propiedades} propiedades}} · {hectareas}'**
+  String inicioResumenCampos(int propiedades, String hectareas);
+
+  /// No description provided for @inicioCargandoSolicitudes.
+  ///
+  /// In es, this message translates to:
+  /// **'Cargando tus solicitudes…'**
+  String get inicioCargandoSolicitudes;
+
+  /// No description provided for @inicioHectareasDe.
+  ///
+  /// In es, this message translates to:
+  /// **'{ejecutadas} de {total}'**
+  String inicioHectareasDe(String ejecutadas, String total);
+
+  /// No description provided for @inicioPorcentaje.
+  ///
+  /// In es, this message translates to:
+  /// **'{valor} %'**
+  String inicioPorcentaje(String valor);
+
+  /// No description provided for @inicioDetalleSolicitud.
+  ///
+  /// In es, this message translates to:
+  /// **'{hectareas} · {precio}/ha'**
+  String inicioDetalleSolicitud(String hectareas, String precio);
+
+  /// No description provided for @inicioVerSolicitud.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver solicitud'**
+  String get inicioVerSolicitud;
+
+  /// No description provided for @inicioCuentaPendiente.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu cuenta está en revisión. Podrás publicar solicitudes cuando la aprobemos.'**
+  String get inicioCuentaPendiente;
+
+  /// No description provided for @inicioCuentaRechazada.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu cuenta no fue aprobada. Revisa tu verificación de identidad para poder publicar solicitudes.'**
+  String get inicioCuentaRechazada;
+
+  /// No description provided for @inicioCuentaSuspendida.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu cuenta está suspendida y no puede publicar solicitudes. Escríbenos para saber cómo seguir.'**
+  String get inicioCuentaSuspendida;
+
+  /// No description provided for @componentesPasoDe.
+  ///
+  /// In es, this message translates to:
+  /// **'Paso {indice} de {total}: {etiqueta}'**
+  String componentesPasoDe(int indice, int total, String etiqueta);
+
+  /// No description provided for @uiOpcional.
+  ///
+  /// In es, this message translates to:
+  /// **'(opcional)'**
+  String get uiOpcional;
+
   /// No description provided for @comunEnviando.
   ///
   /// In es, this message translates to:

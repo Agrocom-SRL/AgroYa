@@ -1908,6 +1908,70 @@ class AppLocalizationsEs extends AppLocalizations {
   String get inicioIntentaNuevoMomento => 'Vuelve a intentarlo en un momento.';
 
   @override
+  String get inicioBuenosDias => 'Buenos días';
+
+  @override
+  String get inicioBuenasTardes => 'Buenas tardes';
+
+  @override
+  String get inicioBuenasNoches => 'Buenas noches';
+
+  @override
+  String get inicioMisCampos => 'Mis campos';
+
+  @override
+  String inicioResumenCampos(int propiedades, String hectareas) {
+    String _temp0 = intl.Intl.pluralLogic(
+      propiedades,
+      locale: localeName,
+      other: '$propiedades propiedades',
+      one: '1 propiedad',
+    );
+    return '$_temp0 · $hectareas';
+  }
+
+  @override
+  String get inicioCargandoSolicitudes => 'Cargando tus solicitudes…';
+
+  @override
+  String inicioHectareasDe(String ejecutadas, String total) {
+    return '$ejecutadas de $total';
+  }
+
+  @override
+  String inicioPorcentaje(String valor) {
+    return '$valor %';
+  }
+
+  @override
+  String inicioDetalleSolicitud(String hectareas, String precio) {
+    return '$hectareas · $precio/ha';
+  }
+
+  @override
+  String get inicioVerSolicitud => 'Ver solicitud';
+
+  @override
+  String get inicioCuentaPendiente =>
+      'Tu cuenta está en revisión. Podrás publicar solicitudes cuando la aprobemos.';
+
+  @override
+  String get inicioCuentaRechazada =>
+      'Tu cuenta no fue aprobada. Revisa tu verificación de identidad para poder publicar solicitudes.';
+
+  @override
+  String get inicioCuentaSuspendida =>
+      'Tu cuenta está suspendida y no puede publicar solicitudes. Escríbenos para saber cómo seguir.';
+
+  @override
+  String componentesPasoDe(int indice, int total, String etiqueta) {
+    return 'Paso $indice de $total: $etiqueta';
+  }
+
+  @override
+  String get uiOpcional => '(opcional)';
+
+  @override
   String comunEnviando(String texto) {
     return '$texto, enviando';
   }
