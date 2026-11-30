@@ -118,56 +118,6 @@ void main() {
     });
   });
 
-  group('SegmentadoSobreCabeceraCampo(altoMinimo)', () {
-    for (final modo in ModoVisualCampo.values) {
-      testWidgets('mide 56 con altoMinimo 48 en ${modo.name}', (tester) async {
-        await tester.pumpWidget(
-          _app(
-            SegmentadoSobreCabeceraCampo<int>(
-              key: const ValueKey('seg'),
-              altoMinimo: 48,
-              opciones: const [
-                OpcionCampo(0, 'Lista', icono: Icons.view_agenda_outlined),
-                OpcionCampo(1, 'Mapa', icono: Icons.map_outlined),
-              ],
-              seleccionado: 0,
-              onSeleccionar: (_) {},
-            ),
-            modo: modo,
-          ),
-        );
-        expect(
-          tester.getSize(find.byKey(const ValueKey('seg'))).height,
-          greaterThanOrEqualTo(56),
-        );
-      });
-    }
-
-    testWidgets('en el oscuro la opción activa va en el acento', (
-      tester,
-    ) async {
-      await tester.pumpWidget(
-        _app(
-          SegmentadoSobreCabeceraCampo<int>(
-            opciones: const [OpcionCampo(0, 'Lista'), OpcionCampo(1, 'Mapa')],
-            seleccionado: 0,
-            onSeleccionar: (_) {},
-          ),
-          modo: ModoVisualCampo.oscuro,
-        ),
-      );
-      final paleta = _paleta(tester, find.text('Lista'));
-      final caja = tester.widget<AnimatedContainer>(
-        find.byKey(const ValueKey('segmento-0')),
-      );
-      expect((caja.decoration! as BoxDecoration).color, paleta.acento);
-      expect(
-        tester.widget<Text>(find.text('Lista')).style!.color,
-        paleta.sobreAcento,
-      );
-    });
-  });
-
   group('TarjetaFotoFilaCampo(insignias, etiquetaSemantica)', () {
     testWidgets('muestra las pastillas y lee la etiqueta propia', (
       tester,

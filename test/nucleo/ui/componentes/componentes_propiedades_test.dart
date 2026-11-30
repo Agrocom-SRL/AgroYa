@@ -1,6 +1,6 @@
 // Piezas de Propiedades y Agregar propiedad (handoff «DronAgro Cliente», 1d y
-// 1e) montadas con el tema del flavor `cliente`: cabecera verde, segmentado
-// sobre la cabecera, fila con foto, campo de selección, campo con sufijo y
+// 1e) montadas con el tema del flavor `cliente`: cabecera verde,
+// fila con foto, campo de selección, campo con sufijo y
 // los dos mapas de puntos.
 
 import 'package:agrocom_field/l10n/app_localizations.dart';
@@ -67,45 +67,6 @@ void main() {
         find.bySemanticsLabel('4 propiedades, 1.240 ha en total'),
         findsOneWidget,
       );
-    });
-  });
-
-  group('SegmentadoSobreCabeceraCampo', () {
-    testWidgets('marca la activa en superficie y avisa el cambio', (
-      tester,
-    ) async {
-      String? elegido = 'lista';
-      await tester.pumpWidget(
-        _app(
-          StatefulBuilder(
-            builder: (context, set) => SegmentadoSobreCabeceraCampo<String>(
-              opciones: const [
-                OpcionCampo('lista', 'Lista', icono: Icons.view_agenda),
-                OpcionCampo('mapa', 'Mapa', icono: Icons.map),
-              ],
-              seleccionado: elegido!,
-              onSeleccionar: (v) => set(() => elegido = v),
-            ),
-          ),
-        ),
-      );
-      BoxDecoration deco(String v) =>
-          tester
-                  .widget<AnimatedContainer>(
-                    find.byKey(ValueKey('segmento-$v')),
-                  )
-                  .decoration!
-              as BoxDecoration;
-      expect(deco('lista').color, PaletaCampo.claroCliente.superficie);
-      expect(deco('mapa').color, Colors.transparent);
-      expect(
-        tester.getSize(find.byKey(const ValueKey('segmento-mapa'))).height,
-        greaterThanOrEqualTo(40),
-      );
-      await tester.tap(find.text('Mapa'));
-      await tester.pumpAndSettle();
-      expect(elegido, 'mapa');
-      expect(find.byIcon(Icons.map), findsOneWidget);
     });
   });
 

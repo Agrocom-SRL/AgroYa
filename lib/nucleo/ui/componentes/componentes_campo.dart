@@ -76,7 +76,6 @@ export 'pestanas_campo.dart';
 export 'pie_entorno_campo.dart';
 export 'post_it_oferta_campo.dart';
 export 'presionable_campo.dart';
-export 'segmentado_sobre_cabecera_campo.dart';
 export 'selector_cantidad_campo.dart';
 export 'selector_desplegable_campo.dart';
 export 'selector_fecha_tres_cuadros_campo.dart';
