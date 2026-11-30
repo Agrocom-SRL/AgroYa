@@ -3563,7 +3563,7 @@ abstract class AppLocalizations {
   /// No description provided for @solicitarPasoLote.
   ///
   /// In es, this message translates to:
-  /// **'Lote'**
+  /// **'Propiedad'**
   String get solicitarPasoLote;
 
   /// No description provided for @solicitarPasoAplicacion.
@@ -3583,6 +3583,262 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Precio'**
   String get solicitarPasoPrecio;
+
+  /// No description provided for @publicarPasoDe.
+  ///
+  /// In es, this message translates to:
+  /// **'{actual} de {total}'**
+  String publicarPasoDe(int actual, int total);
+
+  /// No description provided for @publicarHectareasDe.
+  ///
+  /// In es, this message translates to:
+  /// **'de {hectareas}'**
+  String publicarHectareasDe(String hectareas);
+
+  /// No description provided for @publicarProductosVarios.
+  ///
+  /// In es, this message translates to:
+  /// **'(puedes marcar varios)'**
+  String get publicarProductosVarios;
+
+  /// No description provided for @publicarAplicacionesRango.
+  ///
+  /// In es, this message translates to:
+  /// **'De 1 a 10'**
+  String get publicarAplicacionesRango;
+
+  /// No description provided for @publicarFechaDeseada.
+  ///
+  /// In es, this message translates to:
+  /// **'Fecha deseada'**
+  String get publicarFechaDeseada;
+
+  /// No description provided for @publicarSugerenciaUrgente.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Es urgente? Márcalo para avisar más seguido a los pilotos.'**
+  String get publicarSugerenciaUrgente;
+
+  /// No description provided for @publicarMarcarUrgente.
+  ///
+  /// In es, this message translates to:
+  /// **'Marcar como urgente'**
+  String get publicarMarcarUrgente;
+
+  /// No description provided for @publicarEsUrgente.
+  ///
+  /// In es, this message translates to:
+  /// **'Es urgente'**
+  String get publicarEsUrgente;
+
+  /// No description provided for @publicarUrgenteAyuda.
+  ///
+  /// In es, this message translates to:
+  /// **'Avisaremos a los pilotos más seguido y verán que es urgente. No cambia el precio: lo acuerdas con el piloto.'**
+  String get publicarUrgenteAyuda;
+
+  /// No description provided for @publicarFechaLimite.
+  ///
+  /// In es, this message translates to:
+  /// **'Fecha límite'**
+  String get publicarFechaLimite;
+
+  /// No description provided for @publicarFechaLimiteAyuda.
+  ///
+  /// In es, this message translates to:
+  /// **'El último día en que te sirve el trabajo.'**
+  String get publicarFechaLimiteAyuda;
+
+  /// No description provided for @publicarMotivo.
+  ///
+  /// In es, this message translates to:
+  /// **'Motivo'**
+  String get publicarMotivo;
+
+  /// No description provided for @publicarMotivoPlaga.
+  ///
+  /// In es, this message translates to:
+  /// **'Plaga'**
+  String get publicarMotivoPlaga;
+
+  /// No description provided for @publicarMotivoSiembra.
+  ///
+  /// In es, this message translates to:
+  /// **'Siembra'**
+  String get publicarMotivoSiembra;
+
+  /// No description provided for @publicarMotivoCosecha.
+  ///
+  /// In es, this message translates to:
+  /// **'Cosecha'**
+  String get publicarMotivoCosecha;
+
+  /// No description provided for @publicarMotivoClima.
+  ///
+  /// In es, this message translates to:
+  /// **'Clima'**
+  String get publicarMotivoClima;
+
+  /// No description provided for @publicarMotivoOtro.
+  ///
+  /// In es, this message translates to:
+  /// **'Otro'**
+  String get publicarMotivoOtro;
+
+  /// No description provided for @publicarErrorFechaLimiteRequerida.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige la fecha límite.'**
+  String get publicarErrorFechaLimiteRequerida;
+
+  /// No description provided for @publicarErrorFechaLimitePasada.
+  ///
+  /// In es, this message translates to:
+  /// **'Esa fecha límite ya pasó. Elige otra.'**
+  String get publicarErrorFechaLimitePasada;
+
+  /// No description provided for @publicarErrorFechaLimiteFueraDeRango.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige una fecha límite dentro de los próximos {dias} días.'**
+  String publicarErrorFechaLimiteFueraDeRango(int dias);
+
+  /// No description provided for @publicarErrorFechaLimiteAnterior.
+  ///
+  /// In es, this message translates to:
+  /// **'La fecha límite no puede ser anterior a la fecha deseada.'**
+  String get publicarErrorFechaLimiteAnterior;
+
+  /// No description provided for @publicarObservaciones.
+  ///
+  /// In es, this message translates to:
+  /// **'Observaciones'**
+  String get publicarObservaciones;
+
+  /// No description provided for @publicarPrecioPregunta.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Cuánto propones por hectárea?'**
+  String get publicarPrecioPregunta;
+
+  /// No description provided for @publicarPorHectarea.
+  ///
+  /// In es, this message translates to:
+  /// **'por hectárea'**
+  String get publicarPorHectarea;
+
+  /// No description provided for @publicarPrecioAyuda.
+  ///
+  /// In es, this message translates to:
+  /// **'Los pilotos pueden aceptar o contraofertar. Tú eliges.'**
+  String get publicarPrecioAyuda;
+
+  /// No description provided for @publicarJustificacion.
+  ///
+  /// In es, this message translates to:
+  /// **'Justificación'**
+  String get publicarJustificacion;
+
+  /// No description provided for @publicarTotalDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'{hectareas} × {precio}'**
+  String publicarTotalDetalle(String hectareas, String precio);
+
+  /// No description provided for @publicarNotaPago.
+  ///
+  /// In es, this message translates to:
+  /// **'El pago se hace fuera de la app. El precio final será hectáreas ejecutadas × precio acordado.'**
+  String get publicarNotaPago;
+
+  /// No description provided for @publicarResumenPropiedad.
+  ///
+  /// In es, this message translates to:
+  /// **'Propiedad'**
+  String get publicarResumenPropiedad;
+
+  /// No description provided for @publicarResumenAplicacion.
+  ///
+  /// In es, this message translates to:
+  /// **'Aplicación'**
+  String get publicarResumenAplicacion;
+
+  /// No description provided for @publicarResumenCuando.
+  ///
+  /// In es, this message translates to:
+  /// **'Cuándo'**
+  String get publicarResumenCuando;
+
+  /// No description provided for @publicarAplicacionVeces.
+  ///
+  /// In es, this message translates to:
+  /// **'{productos} · {veces, plural, =1{1 vez} other{{veces} veces}}'**
+  String publicarAplicacionVeces(String productos, int veces);
+
+  /// No description provided for @publicarCuandoUrgente.
+  ///
+  /// In es, this message translates to:
+  /// **'{fecha} · urgente hasta {limite}'**
+  String publicarCuandoUrgente(String fecha, String limite);
+
+  /// No description provided for @publicarCuentaNoAprobada.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu cuenta todavía no está aprobada. Podrás publicar solicitudes cuando la aprobemos.'**
+  String get publicarCuentaNoAprobada;
+
+  /// No description provided for @publicarConfirmacionTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu solicitud está publicada'**
+  String get publicarConfirmacionTitulo;
+
+  /// No description provided for @publicarConfirmacionTexto.
+  ///
+  /// In es, this message translates to:
+  /// **'Te avisaremos cuando lleguen ofertas de pilotos. Puedes negociar con hasta 3 a la vez.'**
+  String get publicarConfirmacionTexto;
+
+  /// No description provided for @publicarConfirmacionResumen.
+  ///
+  /// In es, this message translates to:
+  /// **'{hectareas} · {fecha} · {precio}/ha'**
+  String publicarConfirmacionResumen(
+    String hectareas,
+    String fecha,
+    String precio,
+  );
+
+  /// No description provided for @publicarConfirmacionEstimado.
+  ///
+  /// In es, this message translates to:
+  /// **'{monto} estimado'**
+  String publicarConfirmacionEstimado(String monto);
+
+  /// No description provided for @publicarVerMiSolicitud.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver mi solicitud'**
+  String get publicarVerMiSolicitud;
+
+  /// No description provided for @publicarVolverAlInicio.
+  ///
+  /// In es, this message translates to:
+  /// **'Volver al inicio'**
+  String get publicarVolverAlInicio;
+
+  /// No description provided for @componentesCantidadMenos.
+  ///
+  /// In es, this message translates to:
+  /// **'{etiqueta}: restar'**
+  String componentesCantidadMenos(String etiqueta);
+
+  /// No description provided for @componentesCantidadMas.
+  ///
+  /// In es, this message translates to:
+  /// **'{etiqueta}: sumar'**
+  String componentesCantidadMas(String etiqueta);
 
   /// No description provided for @accesoErrorCredenciales.
   ///

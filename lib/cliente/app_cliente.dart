@@ -13,7 +13,6 @@ import '../nucleo/ui/paleta_campo.dart';
 import '../nucleo/ui/componentes/componentes_campo.dart';
 import '../nucleo/ui/tema_visual/tema_visual_app.dart';
 import '../nucleo/ui/tema_visual/tema_visual_cubit.dart';
-import '../nucleo/ui/tokens_campo.dart';
 import 'acceso/presentation/arranque_cubit.dart';
 import 'acceso/presentation/puerta_acceso_cliente.dart';
 import 'di/dependencias_cliente.dart';
@@ -24,6 +23,7 @@ import 'solicitar/presentation/solicitar_pantalla.dart';
 import 'solicitudes/domain/solicitud.dart';
 import 'solicitudes/presentation/historial_pantalla.dart';
 import 'solicitudes/presentation/solicitud_detalle_pantalla.dart';
+import 'cuenta/domain/cuenta_repositorio.dart' show EstadoCuentaCliente;
 import 'cuenta/presentation/cuenta_pantalla.dart';
 import 'lotes/presentation/lotes_pantalla.dart';
 
@@ -115,25 +115,30 @@ class _ShellClienteState extends State<ShellCliente> {
     super.dispose();
   }
 
-  /// Abre el flujo de publicación sobre la navegación; al publicar, lo cierra
-  /// y abre el detalle de la solicitud, desde donde se ven las ofertas.
+  /// Abre el flujo de publicación sobre la navegación. Tras la confirmación,
+  /// «Ver mi solicitud» lo cierra y abre el detalle (desde donde se ven las
+  /// ofertas) y «Volver al inicio» lo cierra sobre la pestaña Inicio.
   Future<void> _publicarLote() async {
     final navegador = Navigator.of(context);
-    final mensajes = ScaffoldMessenger.of(context);
-    final textos = AppLocalizations.of(context);
-    final publicada = await navegador.push<Solicitud>(
-      MaterialPageRoute<Solicitud>(
+    final estado = _inicio.state;
+    final cuenta = estado is InicioClienteListo
+        ? estado.resumen.estadoCuenta
+        : EstadoCuentaCliente.aprobado;
+    final resultado = await navegador.push<_Publicada>(
+      MaterialPageRoute<_Publicada>(
         fullscreenDialog: true,
-        builder: (_) => const _PublicarLoteRuta(),
+        builder: (_) => _PublicarLoteRuta(estadoCuenta: cuenta),
       ),
     );
-    if (publicada == null || !mounted) return;
+    if (resultado == null || !mounted) return;
     setState(() => _indice = 0);
-    mensajes.showSnackBar(SnackBar(content: Text(textos.solicitudPublicada)));
+    unawaited(_inicio.actualizar());
+    if (!resultado.verDetalle) return;
     unawaited(
       navegador.push(
         MaterialPageRoute<void>(
-          builder: (_) => SolicitudDetallePantalla(solicitudId: publicada.id),
+          builder: (_) =>
+              SolicitudDetallePantalla(solicitudId: resultado.solicitud.id),
         ),
       ),
     );
@@ -192,29 +197,28 @@ class _ShellClienteState extends State<ShellCliente> {
   }
 }
 
-/// El flujo de publicar un lote como pantalla propia, con salida a la
-/// izquierda. Al terminar devuelve la solicitud publicada.
+/// Lo que devuelve el flujo de publicar: la solicitud y si la persona pidió
+/// verla («Ver mi solicitud») o volver al inicio.
+typedef _Publicada = ({Solicitud solicitud, bool verDetalle});
+
+/// El flujo de publicar como pantalla propia. La cabecera (con la flecha que
+/// cierra el flujo) y la confirmación a pantalla completa las pone el flujo.
 class _PublicarLoteRuta extends StatelessWidget {
-  const _PublicarLoteRuta();
+  const _PublicarLoteRuta({required this.estadoCuenta});
+
+  final EstadoCuentaCliente estadoCuenta;
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
     return Scaffold(
-      // El título «Publicar lote» lo pone el propio flujo; aquí solo la
-      // salida.
-      appBar: AppBar(
-        toolbarHeight: ObjetivoTactilCampo.minimo,
-        leading: IconButton(
-          tooltip: t.publicarLoteCerrar,
-          icon: const Icon(Icons.close_rounded),
-          onPressed: () => Navigator.of(context).pop(),
-        ),
-      ),
-      body: SafeArea(
-        child: SolicitarPantalla(
-          alSolicitado: (solicitud) => Navigator.of(context).pop(solicitud),
-        ),
+      body: SolicitarPantalla(
+        estadoCuenta: estadoCuenta,
+        alSolicitado: (solicitud) => Navigator.of(
+          context,
+        ).pop<_Publicada>((solicitud: solicitud, verDetalle: true)),
+        alVolverAlInicio: (solicitud) => Navigator.of(
+          context,
+        ).pop<_Publicada>((solicitud: solicitud, verDetalle: false)),
       ),
     );
   }

@@ -1,19 +1,24 @@
-// Golden tests del flujo «Publicar solicitud»: cada pantalla y estado en claro (360x640 y 412x915), en oscuro
-import 'package:agrocom_field/cliente/solicitar/domain/solicitud_repositorio.dart';
-import 'package:agrocom_field/nucleo/marketplace/dominio/dominio.dart';
-import 'package:decimal/decimal.dart';
-// (412x915) y con el texto al 200 % (360x640), más el panel dividido de iPad.
+// Golden tests del flujo «Publicar solicitud» (handoff «DronAgro Cliente»,
+// 1f a 1h): cada paso y estado en el claro del cliente (360x640 y 412x915) y
+// con el texto al 200 % (360x640), la confirmación, y el panel dividido de
+// iPad.
 //
 // Se regeneran con
 //   flutter test --update-goldens test/cliente/solicitar/solicitar_goldens_test.dart
 // y se revisan a ojo antes de commitear.
 
+import 'dart:async';
 import 'dart:io' show Platform;
 
+import 'package:agrocom_field/cliente/solicitar/domain/solicitud_repositorio.dart';
 import 'package:agrocom_field/cliente/solicitar/presentation/solicitar_cubit.dart';
 import 'package:agrocom_field/cliente/solicitar/presentation/solicitar_estado.dart';
 import 'package:agrocom_field/cliente/solicitar/presentation/solicitar_pantalla.dart';
+import 'package:agrocom_field/cliente/cuenta/domain/cuenta_repositorio.dart';
+import 'package:agrocom_field/nucleo/marketplace/dominio/dominio.dart';
+import 'package:agrocom_field/nucleo/ui/imagenes_campo.dart';
 import 'package:agrocom_field/nucleo/ui/paleta_campo.dart';
+import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -68,7 +73,7 @@ Future<void> _hastaAplicacion(SolicitarCubit c, RepositorioEspia _) async {
   await c.cargar();
   c
     ..elegirLote(c.state.lotes[1])
-    ..alternarProducto('Insecticida piretroide');
+    ..alternarProducto('Insecticida');
   await c.avanzar();
 }
 
@@ -125,13 +130,33 @@ final _escenasFormulario = <String, (_Preparar, List<_Variante>)>{
       await c.avanzar();
       c
         ..elegirCultivo('Soya')
-        ..alternarProducto('Fertilizante foliar');
+        ..alternarProducto('Fertilizante');
       await c.avanzar();
       c
         ..elegirFecha(c.state.fechas[2])
         ..cambiarObservaciones('Línea eléctrica al sur del lote.');
     },
     _soloChico,
+  ),
+  'cuando_sugerencia_urgente': (
+    (c, r) async {
+      await _hastaAplicacion(c, r);
+      await c.avanzar();
+      c.elegirFecha(c.state.fechas.first);
+    },
+    _soloChico,
+  ),
+  'cuando_urgente': (
+    (c, r) async {
+      await _hastaAplicacion(c, r);
+      await c.avanzar();
+      c
+        ..elegirFecha(c.state.fechas.first)
+        ..cambiarUrgente(true)
+        ..elegirFechaLimite(DateTime(2026, 11, 26))
+        ..elegirMotivoUrgencia(MotivoUrgencia.plaga);
+    },
+    _variantes,
   ),
   'precio_vacio': (
     (c, r) => completarHastaPrecio(c, urgente: true),
@@ -173,6 +198,24 @@ final _escenasFormulario = <String, (_Preparar, List<_Variante>)>{
         );
     },
     _soloChico,
+  ),
+  'precio_cuenta_no_aprobada': (
+    (c, r) async {
+      await completarHastaPrecio(c);
+      c
+        ..cambiarPrecio('118,40')
+        ..emit(c.state.copiarCon(estadoCuenta: EstadoCuentaCliente.pendiente));
+    },
+    _soloChico,
+  ),
+  'confirmacion': (
+    (c, r) async {
+      await completarHastaPrecio(c);
+      c.cambiarPrecio('80');
+      // Publicar espera la demo: el envío termina con el primer pump.
+      unawaited(c.avanzar());
+    },
+    _variantes,
   ),
   'ipad_lote_guardado': (
     (c, r) async {
@@ -217,6 +260,12 @@ void main() {
               ),
             ),
           );
+          await tester.runAsync(() async {
+            await precacheImage(
+              const AssetImage(ImagenesCampo.dronMontana),
+              tester.element(find.byType(MaterialApp)),
+            );
+          });
           await tester.pumpAndSettle();
 
           await expectLater(

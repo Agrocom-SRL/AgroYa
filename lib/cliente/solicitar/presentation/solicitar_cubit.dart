@@ -8,6 +8,7 @@ import '../../../nucleo/marketplace/dominio/dominio.dart';
 import '../../contactos/domain/contacto.dart';
 import '../../../nucleo/marketplace/ui/formato_marketplace.dart';
 import '../../contactos/domain/contactos_repositorio.dart';
+import '../../cuenta/domain/cuenta_repositorio.dart' show EstadoCuentaCliente;
 import '../domain/reglas_solicitud.dart';
 import '../domain/solicitud_repositorio.dart';
 import 'solicitar_estado.dart';
@@ -25,17 +26,23 @@ String _textoHectareas(Decimal valor) {
 /// si el envío falla, el estado conserva todo lo escrito y el reintento usa
 /// la misma clave de idempotencia, de modo que un doble toque o un reintento
 /// nunca crean dos solicitudes (ADR 0009).
+///
+/// [estadoCuenta] es lo que la app ya sabe de la aprobación al abrir el
+/// flujo; con la cuenta sin aprobar, «Publicar solicitud» queda bloqueado.
+/// Quien decide es el servidor (`403 cuenta_no_aprobada`).
 class SolicitarCubit extends Cubit<SolicitarEstado> {
   SolicitarCubit(
     this._repositorio, {
     ContactosRepositorio? contactos,
     DateTime Function()? reloj,
     String? claveIdempotencia,
+    EstadoCuentaCliente estadoCuenta = EstadoCuentaCliente.aprobado,
   }) : _contactos = contactos,
        _reloj = reloj ?? DateTime.now,
        super(
          SolicitarEstado(
            claveIdempotencia: claveIdempotencia ?? const Uuid().v4(),
+           estadoCuenta: estadoCuenta,
          ),
        );
 
@@ -67,6 +74,7 @@ class SolicitarCubit extends Cubit<SolicitarEstado> {
           productos: productos,
           cultivos: cultivos,
           fechas: ReglasSolicitud.fechasDisponibles(_reloj()),
+          fechasLimite: ReglasSolicitud.fechasLimiteDisponibles(_reloj()),
         ),
       );
     } on Object {
@@ -162,16 +170,51 @@ class SolicitarCubit extends Cubit<SolicitarEstado> {
       emit(state.copiarCon(errorFecha: error));
       return;
     }
+    final dia = DateTime(fecha.year, fecha.month, fecha.day);
+    // Una fecha límite anterior a la nueva fecha deseada ya no sirve.
+    final limite = state.fechaLimite;
+    final limiteVencido = limite != null && limite.isBefore(dia);
     emit(
       state.copiarCon(
-        fecha: DateTime(fecha.year, fecha.month, fecha.day),
+        fecha: dia,
         errorFecha: null,
+        fechaLimite: limiteVencido ? null : limite,
+        errorFechaLimite: limiteVencido ? null : state.errorFechaLimite,
       ),
     );
   }
 
-  bool get fechaUrgente =>
-      state.fecha != null && ReglasSolicitud.esUrgente(state.fecha!, _reloj());
+  /// Mostrar «¿Es urgente?» bajo la fecha deseada. Solo sugiere: la urgencia
+  /// la declara el cliente con el interruptor (ADR 0023).
+  bool get sugerirUrgente =>
+      !state.urgente &&
+      state.fecha != null &&
+      ReglasSolicitud.sugerirUrgente(state.fecha!, _reloj());
+
+  /// El interruptor «Es urgente». Apagarlo conserva la fecha límite y el
+  /// motivo por si se vuelve a encender, pero no se envían.
+  void cambiarUrgente(bool urgente) => emit(state.copiarCon(urgente: urgente));
+
+  void elegirFechaLimite(DateTime limite) {
+    final dia = DateTime(limite.year, limite.month, limite.day);
+    emit(
+      state.copiarCon(
+        fechaLimite: dia,
+        errorFechaLimite: ReglasSolicitud.errorDeFechaLimite(
+          dia,
+          _reloj(),
+          fechaDeseada: state.fecha,
+        ),
+      ),
+    );
+  }
+
+  /// Elige el motivo de la urgencia; tocar el elegido lo quita (es opcional).
+  void elegirMotivoUrgencia(MotivoUrgencia motivo) => emit(
+    state.copiarCon(
+      motivoUrgencia: state.motivoUrgencia == motivo ? null : motivo,
+    ),
+  );
 
   void cambiarAccesos(String texto) => emit(state.copiarCon(accesos: texto));
 
@@ -226,6 +269,8 @@ class SolicitarCubit extends Cubit<SolicitarEstado> {
     // Un segundo toque mientras viaja el primero no hace nada; y si llegara
     // a salir, la clave de idempotencia lo deja en una sola solicitud.
     if (state.enviando || state.solicitud != null) return;
+    if (state.bloqueadaPorCuenta) return;
+    if (state.urgente && state.fechaLimite == null) return;
     if (lote == null ||
         hectareas == null ||
         precio == null ||
@@ -259,6 +304,9 @@ class SolicitarCubit extends Cubit<SolicitarEstado> {
           justificacionPrecio: JustificacionPrecio.normalizar(
             state.justificacion,
           ),
+          urgente: state.urgente,
+          fechaLimite: state.urgente ? state.fechaLimite : null,
+          motivoUrgencia: state.urgente ? state.motivoUrgencia : null,
         ),
       );
       if (isClosed) return;
@@ -267,6 +315,15 @@ class SolicitarCubit extends Cubit<SolicitarEstado> {
       if (isClosed) return;
       emit(
         state.copiarCon(enviando: false, falloEnvio: FalloEnvio.sinConexion),
+      );
+    } on SolicitudCuentaNoAprobada catch (e) {
+      if (isClosed) return;
+      emit(
+        state.copiarCon(
+          enviando: false,
+          falloEnvio: FalloEnvio.cuentaNoAprobada,
+          mensajeRechazo: e.mensaje,
+        ),
       );
     } on OperacionRechazada catch (e) {
       if (isClosed) return;

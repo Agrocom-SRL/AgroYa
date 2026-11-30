@@ -2122,7 +2122,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get solicitarEnviandoSolicitud => 'Enviando la solicitud';
 
   @override
-  String get solicitarPasoLote => 'Lote';
+  String get solicitarPasoLote => 'Propiedad';
 
   @override
   String get solicitarPasoAplicacion => 'Aplicación';
@@ -2132,6 +2132,171 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get solicitarPasoPrecio => 'Precio';
+
+  @override
+  String publicarPasoDe(int actual, int total) {
+    return '$actual de $total';
+  }
+
+  @override
+  String publicarHectareasDe(String hectareas) {
+    return 'de $hectareas';
+  }
+
+  @override
+  String get publicarProductosVarios => '(puedes marcar varios)';
+
+  @override
+  String get publicarAplicacionesRango => 'De 1 a 10';
+
+  @override
+  String get publicarFechaDeseada => 'Fecha deseada';
+
+  @override
+  String get publicarSugerenciaUrgente =>
+      '¿Es urgente? Márcalo para avisar más seguido a los pilotos.';
+
+  @override
+  String get publicarMarcarUrgente => 'Marcar como urgente';
+
+  @override
+  String get publicarEsUrgente => 'Es urgente';
+
+  @override
+  String get publicarUrgenteAyuda =>
+      'Avisaremos a los pilotos más seguido y verán que es urgente. No cambia el precio: lo acuerdas con el piloto.';
+
+  @override
+  String get publicarFechaLimite => 'Fecha límite';
+
+  @override
+  String get publicarFechaLimiteAyuda =>
+      'El último día en que te sirve el trabajo.';
+
+  @override
+  String get publicarMotivo => 'Motivo';
+
+  @override
+  String get publicarMotivoPlaga => 'Plaga';
+
+  @override
+  String get publicarMotivoSiembra => 'Siembra';
+
+  @override
+  String get publicarMotivoCosecha => 'Cosecha';
+
+  @override
+  String get publicarMotivoClima => 'Clima';
+
+  @override
+  String get publicarMotivoOtro => 'Otro';
+
+  @override
+  String get publicarErrorFechaLimiteRequerida => 'Elige la fecha límite.';
+
+  @override
+  String get publicarErrorFechaLimitePasada =>
+      'Esa fecha límite ya pasó. Elige otra.';
+
+  @override
+  String publicarErrorFechaLimiteFueraDeRango(int dias) {
+    return 'Elige una fecha límite dentro de los próximos $dias días.';
+  }
+
+  @override
+  String get publicarErrorFechaLimiteAnterior =>
+      'La fecha límite no puede ser anterior a la fecha deseada.';
+
+  @override
+  String get publicarObservaciones => 'Observaciones';
+
+  @override
+  String get publicarPrecioPregunta => '¿Cuánto propones por hectárea?';
+
+  @override
+  String get publicarPorHectarea => 'por hectárea';
+
+  @override
+  String get publicarPrecioAyuda =>
+      'Los pilotos pueden aceptar o contraofertar. Tú eliges.';
+
+  @override
+  String get publicarJustificacion => 'Justificación';
+
+  @override
+  String publicarTotalDetalle(String hectareas, String precio) {
+    return '$hectareas × $precio';
+  }
+
+  @override
+  String get publicarNotaPago =>
+      'El pago se hace fuera de la app. El precio final será hectáreas ejecutadas × precio acordado.';
+
+  @override
+  String get publicarResumenPropiedad => 'Propiedad';
+
+  @override
+  String get publicarResumenAplicacion => 'Aplicación';
+
+  @override
+  String get publicarResumenCuando => 'Cuándo';
+
+  @override
+  String publicarAplicacionVeces(String productos, int veces) {
+    String _temp0 = intl.Intl.pluralLogic(
+      veces,
+      locale: localeName,
+      other: '$veces veces',
+      one: '1 vez',
+    );
+    return '$productos · $_temp0';
+  }
+
+  @override
+  String publicarCuandoUrgente(String fecha, String limite) {
+    return '$fecha · urgente hasta $limite';
+  }
+
+  @override
+  String get publicarCuentaNoAprobada =>
+      'Tu cuenta todavía no está aprobada. Podrás publicar solicitudes cuando la aprobemos.';
+
+  @override
+  String get publicarConfirmacionTitulo => 'Tu solicitud está publicada';
+
+  @override
+  String get publicarConfirmacionTexto =>
+      'Te avisaremos cuando lleguen ofertas de pilotos. Puedes negociar con hasta 3 a la vez.';
+
+  @override
+  String publicarConfirmacionResumen(
+    String hectareas,
+    String fecha,
+    String precio,
+  ) {
+    return '$hectareas · $fecha · $precio/ha';
+  }
+
+  @override
+  String publicarConfirmacionEstimado(String monto) {
+    return '$monto estimado';
+  }
+
+  @override
+  String get publicarVerMiSolicitud => 'Ver mi solicitud';
+
+  @override
+  String get publicarVolverAlInicio => 'Volver al inicio';
+
+  @override
+  String componentesCantidadMenos(String etiqueta) {
+    return '$etiqueta: restar';
+  }
+
+  @override
+  String componentesCantidadMas(String etiqueta) {
+    return '$etiqueta: sumar';
+  }
 
   @override
   String get accesoErrorCredenciales =>
