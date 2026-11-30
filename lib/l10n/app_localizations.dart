@@ -7423,6 +7423,96 @@ abstract class AppLocalizations {
   /// **'{documento}, {estado}'**
   String documentosSemantica(String documento, String estado);
 
+  /// No description provided for @documentosVencio.
+  ///
+  /// In es, this message translates to:
+  /// **'Venció el {fecha}'**
+  String documentosVencio(String fecha);
+
+  /// No description provided for @documentosResumenPendientes.
+  ///
+  /// In es, this message translates to:
+  /// **'{n, plural, =1{Te falta 1 documento} other{Te faltan {n} documentos}}'**
+  String documentosResumenPendientes(int n);
+
+  /// No description provided for @documentosResumenAvance.
+  ///
+  /// In es, this message translates to:
+  /// **'{enviados} de {total} enviados'**
+  String documentosResumenAvance(int enviados, int total);
+
+  /// No description provided for @documentosResumenListo.
+  ///
+  /// In es, this message translates to:
+  /// **'Enviaste todos tus documentos'**
+  String get documentosResumenListo;
+
+  /// No description provided for @documentosResumenListoDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Un administrador los revisa. Te avisamos cuando los apruebe.'**
+  String get documentosResumenListoDetalle;
+
+  /// No description provided for @documentosPorEnviar.
+  ///
+  /// In es, this message translates to:
+  /// **'Por enviar'**
+  String get documentosPorEnviar;
+
+  /// No description provided for @documentosEnviados.
+  ///
+  /// In es, this message translates to:
+  /// **'Enviados'**
+  String get documentosEnviados;
+
+  /// No description provided for @documentosTomarFotoDe.
+  ///
+  /// In es, this message translates to:
+  /// **'Tomar foto: {documento}'**
+  String documentosTomarFotoDe(String documento);
+
+  /// No description provided for @documentosVolverATomarDe.
+  ///
+  /// In es, this message translates to:
+  /// **'Volver a tomar: {documento}'**
+  String documentosVolverATomarDe(String documento);
+
+  /// No description provided for @documentosVenceDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Te avisamos antes de que venza. Un documento vencido suspende las ofertas.'**
+  String get documentosVenceDetalle;
+
+  /// No description provided for @documentosVenceEtiqueta.
+  ///
+  /// In es, this message translates to:
+  /// **'Fecha de vencimiento'**
+  String get documentosVenceEtiqueta;
+
+  /// No description provided for @documentosEnviar.
+  ///
+  /// In es, this message translates to:
+  /// **'Enviar documento'**
+  String get documentosEnviar;
+
+  /// No description provided for @cuentaPasoRegistro.
+  ///
+  /// In es, this message translates to:
+  /// **'Registro'**
+  String get cuentaPasoRegistro;
+
+  /// No description provided for @cuentaPasoDocumentos.
+  ///
+  /// In es, this message translates to:
+  /// **'Documentos'**
+  String get cuentaPasoDocumentos;
+
+  /// No description provided for @cuentaPasoRevision.
+  ///
+  /// In es, this message translates to:
+  /// **'Revisión'**
+  String get cuentaPasoRevision;
+
   /// No description provided for @disponibilidadTitulo.
   ///
   /// In es, this message translates to:

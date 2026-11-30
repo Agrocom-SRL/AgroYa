@@ -65,11 +65,28 @@ class _ObservadorState extends State<_Observador> with WidgetsBindingObserver {
     final l10n = AppLocalizations.of(context);
     return BlocBuilder<EstadoCuentaCubit, EstadoCuentaEstado>(
       builder: (context, estado) => switch (estado) {
-        EstadoCuentaCargando() => const Center(
-          child: CircularProgressIndicator(),
+        // Carga y error ya con la forma de la página: la cabecera verde y
+        // la tarjeta del estado, sin un indicador suelto.
+        EstadoCuentaCargando() => PaginaPerfilCampo(
+          titulo: l10n.cuentaEstadoTitulo,
+          conVolver: false,
+          cuerpo: ListView(
+            key: const Key('cuenta-cargando'),
+            padding: PaginaPerfilCampo.relleno,
+            physics: const NeverScrollableScrollPhysics(),
+            children: const [
+              EsqueletoCampo(alto: 168, radio: RadioCampo.tarjetaCompacta),
+              SizedBox(height: PaginaPerfilCampo.separacion),
+              EsqueletoCampo(alto: 12, ancho: 96),
+              SizedBox(height: EspaciadoCampo.s),
+              EsqueletoCampo(alto: 128, radio: RadioCampo.tarjetaCompacta),
+            ],
+          ),
         ),
-        EstadoCuentaError(:final mensaje, :final sinRed) =>
-          EstadoErrorMarketplace(
+        EstadoCuentaError(:final mensaje, :final sinRed) => PaginaPerfilCampo(
+          titulo: l10n.cuentaEstadoTitulo,
+          conVolver: false,
+          cuerpo: EstadoErrorMarketplace(
             titulo: l10n.cuentaErrorCarga,
             detalle: sinRed
                 ? l10n.cuentaSinRed
@@ -77,6 +94,7 @@ class _ObservadorState extends State<_Observador> with WidgetsBindingObserver {
             sinConexion: sinRed,
             onReintentar: context.read<EstadoCuentaCubit>().cargar,
           ),
+        ),
         EstadoCuentaListo(:final cuenta) when cuenta.puedeVerMapa =>
           widget.child,
         EstadoCuentaListo() => const EstadoCuentaPantalla(),
@@ -91,11 +109,15 @@ class _ObservadorState extends State<_Observador> with WidgetsBindingObserver {
 /// mientras el servidor no aprueba la cuenta.
 ///
 /// - Tarjeta de estado: pastilla con ícono y texto (no solo color), título
-///   y qué significa; el motivo, si lo hay, en un aviso de alerta.
-/// - «Qué falta»: un grupo de filas con cada documento pendiente.
-/// - «Actualizar» (secundario) relee el estado; también al tirar hacia abajo.
+///   y qué significa y, mientras la cuenta está pendiente, el paso a paso
+///   (registro, documentos, revisión) con el paso en curso; el motivo, si lo
+///   hay, en un aviso de alerta.
+/// - «Qué falta»: un grupo de filas con la casilla de cada documento
+///   pendiente.
+/// - «Actualizar» (secundario verde) relee el estado; también al tirar
+///   hacia abajo.
 /// - Al pie, una acción principal verde: subir lo que falta o, tras un
-///   rechazo, reenviar.
+///   rechazo, reenviar. Acciones de 56 (72 en el oscuro de campo).
 class EstadoCuentaPantalla extends StatelessWidget {
   const EstadoCuentaPantalla({super.key});
 
@@ -119,7 +141,7 @@ class EstadoCuentaPantalla extends StatelessWidget {
         l10n.cuentaTerminaRegistroTitulo,
         l10n.cuentaTerminaRegistroDetalle,
         Icons.upload_file_rounded,
-        TonoEstado.alerta,
+        TonoEstado.neutro,
         l10n.cuentaEstadoFaltanDocumentos,
       ),
       EstadoAprobacion.rechazado => (
@@ -145,7 +167,16 @@ class EstadoCuentaPantalla extends StatelessWidget {
       ),
     };
     final cubit = context.read<EstadoCuentaCubit>();
-    final Widget? pie = cuenta.debeCorregir
+    final lado = ladoTactilDocumentos(context);
+    // El paso a paso solo mientras la cuenta espera: el servidor dice si
+    // faltan documentos (paso 2) o si ya está en revisión (paso 3).
+    final pasoActual = cuenta.aprobacion != EstadoAprobacion.pendiente
+        ? null
+        : cuenta.debeSubirDocumentos
+        ? 1
+        : 2;
+    final ampliado = MediaQuery.textScalerOf(context).scale(10) > 13;
+    final Widget? boton = cuenta.debeCorregir
         ? BotonPrimarioCampo(
             key: const Key('cuenta-reenviar'),
             texto: l10n.cuentaReenviar,
@@ -165,6 +196,12 @@ class EstadoCuentaPantalla extends StatelessWidget {
                 abrirDocumentos(context, alVolver: cubit.actualizar),
           )
         : null;
+    final pie = boton == null
+        ? null
+        : ConstrainedBox(
+            constraints: BoxConstraints(minHeight: lado),
+            child: boton,
+          );
     return PaginaPerfilCampo(
       titulo: l10n.cuentaEstadoTitulo,
       conVolver: false,
@@ -189,6 +226,34 @@ class EstadoCuentaPantalla extends StatelessWidget {
                     ),
                     const SizedBox(height: EspaciadoCampo.m),
                     TituloSeccionPaginaCampo(titulo: titulo, detalle: detalle),
+                    if (pasoActual != null) ...[
+                      const SizedBox(height: EspaciadoCampo.l),
+                      IndicadorPasosCampo(
+                        key: const Key('cuenta-pasos'),
+                        pasos: [
+                          l10n.cuentaPasoRegistro,
+                          l10n.cuentaPasoDocumentos,
+                          l10n.cuentaPasoRevision,
+                        ],
+                        actual: pasoActual,
+                        soloBarras: ampliado,
+                      ),
+                      if (ampliado) ...[
+                        const SizedBox(height: EspaciadoCampo.s),
+                        ExcludeSemantics(
+                          child: Text(
+                            l10n.componentesPasoDe(
+                              pasoActual + 1,
+                              3,
+                              pasoActual == 1
+                                  ? l10n.cuentaPasoDocumentos
+                                  : l10n.cuentaPasoRevision,
+                            ),
+                            style: EscalaPaginaCampo.secundario(context),
+                          ),
+                        ),
+                      ],
+                    ],
                   ],
                 ),
               ),
@@ -224,7 +289,7 @@ class EstadoCuentaPantalla extends StatelessWidget {
                 else
                   for (final tipo in cuenta.documentosFaltantes)
                     FilaAjusteCampo(
-                      icono: Icons.description_outlined,
+                      icono: tipo.icono,
                       titulo: tipo.etiqueta(l10n),
                       detalle: l10n.documentosEtapaFaltante,
                     ),
@@ -235,12 +300,16 @@ class EstadoCuentaPantalla extends StatelessWidget {
               label: estado.actualizando
                   ? l10n.cuentaActualizandoSemantica
                   : null,
-              child: BotonSecundarioCampo(
-                key: const Key('cuenta-actualizar'),
-                texto: l10n.cuentaActualizar,
-                icono: Icons.refresh_rounded,
-                anchoCompleto: true,
-                onPressed: estado.actualizando ? null : cubit.actualizar,
+              child: ConstrainedBox(
+                constraints: BoxConstraints(minHeight: lado),
+                child: BotonSecundarioCampo(
+                  key: const Key('cuenta-actualizar'),
+                  texto: l10n.cuentaActualizar,
+                  icono: Icons.refresh_rounded,
+                  anchoCompleto: true,
+                  enAcento: true,
+                  onPressed: estado.actualizando ? null : cubit.actualizar,
+                ),
               ),
             ),
           ],

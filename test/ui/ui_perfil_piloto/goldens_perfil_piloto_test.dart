@@ -15,10 +15,13 @@ import 'package:agrocom_field/nucleo/marketplace/dominio/dominio.dart'
 import 'package:agrocom_field/nucleo/marketplace/proveedor/cuenta/data/cuenta_proveedor_demo.dart';
 import 'package:agrocom_field/nucleo/marketplace/proveedor/cuenta/domain/cuenta_proveedor.dart';
 import 'package:agrocom_field/nucleo/marketplace/proveedor/cuenta/presentation/disponibilidad_pantalla.dart';
+import 'package:agrocom_field/nucleo/marketplace/proveedor/cuenta/presentation/documentos_pantalla.dart';
 import 'package:agrocom_field/nucleo/marketplace/proveedor/cuenta/presentation/estado_cuenta_pantalla.dart';
 import 'package:agrocom_field/nucleo/marketplace/proveedor/demo/almacen_demo_proveedor.dart';
 import 'package:agrocom_field/nucleo/marketplace/proveedor/di/dependencias_proveedor.dart';
 import 'package:agrocom_field/nucleo/marketplace/proveedor/dron/presentation/drones_pantalla.dart';
+import 'package:agrocom_field/nucleo/marketplace/proveedor/perfil/presentation/documentos_pantalla.dart'
+    as demo;
 import 'package:agrocom_field/nucleo/marketplace/proveedor/perfil/presentation/perfil_pantalla.dart';
 import 'package:agrocom_field/nucleo/marketplace/ui/mapa_lote.dart';
 import 'package:agrocom_field/nucleo/ui/paleta_campo.dart';
@@ -58,6 +61,48 @@ final _cuentaPorCompletar = CuentaProveedorDemo(
       valor: Disponibilidad.disponible,
     ),
   ),
+);
+
+/// Cuenta en revisión con un documento en cada estado: lo que falta, en
+/// revisión, aprobado con vigencia, rechazado con motivo y vencido. Ninguno
+/// trae foto: la página muestra solo su estado.
+CuentaProveedorDemo _cuentaConDocumentos() => CuentaProveedorDemo(
+  estado: const EstadoCuentaProveedor(
+    proveedorId: 1,
+    aprobacion: EstadoAprobacion.pendiente,
+    siguientePaso: SiguientePasoProveedor.subirDocumentos,
+    documentosFaltantes: [TipoDocumentoProveedor.licenciaPiloto],
+    aptoParaOfertas: false,
+    disponibilidad: EstadoDisponibilidad(valor: Disponibilidad.disponible),
+    disponibilidadEmpresa: EstadoDisponibilidad(
+      valor: Disponibilidad.disponible,
+    ),
+  ),
+  documentos: [
+    DocumentoEnviado(
+      id: 1,
+      tipo: TipoDocumentoProveedor.identidad,
+      estado: EstadoDocumentoEnviado.aprobado,
+    ),
+    DocumentoEnviado(
+      id: 2,
+      tipo: TipoDocumentoProveedor.seguroResponsabilidad,
+      estado: EstadoDocumentoEnviado.enRevision,
+      venceEn: DateTime(2027, 8, 30),
+    ),
+    const DocumentoEnviado(
+      id: 3,
+      tipo: TipoDocumentoProveedor.registroDron,
+      estado: EstadoDocumentoEnviado.rechazado,
+      motivoRechazo: 'La foto salió borrosa; tómala con buena luz.',
+    ),
+    DocumentoEnviado(
+      id: 4,
+      tipo: TipoDocumentoProveedor.habilitacionDron,
+      estado: EstadoDocumentoEnviado.vencido,
+      venceEn: DateTime(2026, 10, 2),
+    ),
+  ],
 );
 
 /// Abre [pantalla] encima de una ruta vacía, como la abre el Perfil: así la
@@ -144,6 +189,18 @@ void main() {
     ),
     'disponibilidad_piloto': () => const _Anfitrion(DisponibilidadPantalla()),
     'drones_piloto': () => const _Anfitrion(DronesPantalla()),
+    // El repositorio va dentro de la ruta: la página se apila encima.
+    'documentos_piloto': () => _Anfitrion(
+      RepositoryProvider<CuentaProveedorRepositorio>.value(
+        value: _cuentaConDocumentos(),
+        child: const DocumentosPantalla(),
+      ),
+    ),
+    'documentos_demo_piloto': () => _Anfitrion(
+      demo.DocumentosPantalla(
+        proveedor: DatosDemo(reloj: _ahora).proveedores.first,
+      ),
+    ),
     'estado_cuenta_piloto': () =>
         RepositoryProvider<CuentaProveedorRepositorio>.value(
           value: _cuentaPorCompletar,

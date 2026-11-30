@@ -6,6 +6,7 @@ import '../../../../permisos/domain/permiso.dart';
 import '../../../../permisos/presentation/hoja_permiso.dart';
 import '../../../../ui/componentes/componentes_campo.dart';
 import '../../../../ui/paleta_campo.dart';
+import '../../../../ui/tipografia_campo.dart';
 import '../../../../ui/tokens_campo.dart';
 import '../../../foto_preparador.dart';
 import '../../../ui/marketplace_ui.dart';
@@ -25,11 +26,20 @@ Future<void> abrirDocumentos(
   alVolver?.call();
 }
 
-/// Lista de documentos que lanza la cámara por ítem. Cada uno tiene su estado
-/// (falta, subiendo, en revisión, aprobado, rechazado, vencido, no se envió)
-/// y su acción. Página del perfil ([PaginaPerfilCampo]): una tarjeta por
-/// documento, con la casilla del estado (ícono y texto, no solo color). Las
-/// fotos no se muestran ni se guardan: solo su estado.
+/// «Mis documentos»: lo que el servidor pide para aprobar la cuenta y lo ya
+/// enviado, como página del perfil ([PaginaPerfilCampo]).
+///
+/// - Arriba, una tarjeta de resumen: cuántos faltan y por qué se piden (o,
+///   si no falta nada, que un administrador los revisa).
+/// - Dos grupos, «Por enviar» y «Enviados», con una
+///   [TarjetaDocumentoMarketplace] por documento: casilla del tipo, pastilla
+///   del estado (ícono y texto) y la vigencia o el motivo del rechazo.
+/// - Al pie, la acción principal verde de marca para el siguiente documento
+///   por enviar; los demás llevan su acción secundaria verde en la tarjeta.
+///
+/// Las fotos no se muestran ni se guardan: solo su estado. La captura, la
+/// compresión y el envío los hace [DocumentosCubit]; esta página solo los
+/// presenta.
 class DocumentosPantalla extends StatelessWidget {
   const DocumentosPantalla({super.key});
 
@@ -42,276 +52,435 @@ class DocumentosPantalla extends StatelessWidget {
         context.read<PreparadorFoto>(),
         l10n,
       )..cargar(),
-      child: PaginaPerfilCampo(
-        titulo: l10n.documentosTitulo,
-        cuerpo: const _Lista(),
-      ),
+      child: const _Pagina(),
     );
   }
 }
 
-class _Lista extends StatelessWidget {
-  const _Lista();
+/// El primer documento que se puede fotografiar (falta, rechazado o
+/// vencido): el de la acción principal del pie.
+ItemDocumento? _siguiente(DocumentosEstado estado) {
+  if (estado.cargando || estado.error) return null;
+  for (final item in estado.items) {
+    if (item.puedeCapturar && item.etapa != EtapaDocumento.errorEnvio) {
+      return item;
+    }
+  }
+  return null;
+}
+
+bool _enviado(ItemDocumento item) =>
+    item.etapa == EtapaDocumento.enRevision ||
+    item.etapa == EtapaDocumento.aprobado;
+
+/// Pide el permiso de cámara explicando el motivo, toma la foto, pide la
+/// fecha de vencimiento si el tipo la exige y la envía. La foto vive solo en
+/// memoria (la maneja [DocumentosCubit]).
+Future<void> _capturar(BuildContext context, ItemDocumento item) async {
+  final cubit = context.read<DocumentosCubit>();
+  final gestor = context.read<GestorPermisos>();
+
+  // Primero se explica para qué; solo entonces sale el aviso del sistema.
+  final permiso = await pedirPermisoConExplicacion(
+    context,
+    gestor,
+    PermisoApp.camara,
+  );
+  if (permiso != ResultadoPermiso.concedido || !context.mounted) return;
+
+  var denegada = false;
+  final foto = await cubit.tomar(
+    item.tipo,
+    alDenegar: () {
+      gestor.registrarDenegadoParaSiempre(PermisoApp.camara);
+      denegada = true;
+    },
+  );
+  if (!context.mounted) return;
+  if (denegada) {
+    await pedirPermisoConExplicacion(context, gestor, PermisoApp.camara);
+    return;
+  }
+  if (foto == null) return;
+
+  DateTime? vence;
+  if (item.tipo.exigeVencimiento) {
+    vence = await mostrarHojaInferiorCampo<DateTime>(
+      context: context,
+      desplazable: false,
+      builder: (_) => const _HojaVencimiento(),
+    );
+    // Sin fecha no se envía: el servidor la exige y suspendería al vencer.
+    if (vence == null) return;
+  }
+  await cubit.enviar(
+    DocumentoPorSubir(tipo: foto.tipo, bytes: foto.bytes, venceEn: vence),
+  );
+  final subido = cubit.state.items.where((i) => i.tipo == item.tipo);
+  if (subido.isNotEmpty && subido.first.etapa == EtapaDocumento.enRevision) {
+    HapticaCampo.confirmacion();
+  }
+}
+
+class _Pagina extends StatelessWidget {
+  const _Pagina();
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return BlocBuilder<DocumentosCubit, DocumentosEstado>(
       builder: (context, estado) {
-        if (estado.cargando) {
-          return ListView(
-            padding: PaginaPerfilCampo.relleno,
-            physics: const NeverScrollableScrollPhysics(),
-            children: const [
-              EsqueletoCampo(alto: 40),
-              SizedBox(height: PaginaPerfilCampo.separacion),
-              EsqueletoCampo(alto: 136, radio: RadioCampo.tarjetaCompacta),
-              SizedBox(height: EspaciadoCampo.m),
-              EsqueletoCampo(alto: 136, radio: RadioCampo.tarjetaCompacta),
-            ],
-          );
-        }
-        if (estado.error) {
-          return EstadoErrorMarketplace(
-            titulo: l10n.documentosErrorCarga,
-            detalle: estado.sinRed
-                ? l10n.cuentaSinRed
-                : l10n.cuentaErrorDetalle,
-            sinConexion: estado.sinRed,
-            onReintentar: context.read<DocumentosCubit>().cargar,
-          );
-        }
-        return ListView(
-          padding: PaginaPerfilCampo.relleno,
-          children: [
-            Text(
-              l10n.documentosIntro,
-              style: EscalaPaginaCampo.cuerpo(context),
-            ),
-            if (estado.aviso != null) ...[
-              const SizedBox(height: EspaciadoCampo.m),
-              Semantics(
-                liveRegion: true,
-                child: AvisoMarketplace(
-                  mensaje: estado.aviso!,
-                  tono: TonoAviso.alerta,
+        final siguiente = _siguiente(estado);
+        return PaginaPerfilCampo(
+          titulo: l10n.documentosTitulo,
+          pie: siguiente == null
+              ? null
+              : ConstrainedBox(
+                  constraints: BoxConstraints(
+                    minHeight: ladoTactilDocumentos(context),
+                  ),
+                  child: BotonPrimarioCampo(
+                    key: const Key('documentos-siguiente'),
+                    // Con el texto muy ampliado, sin el nombre: es el
+                    // primero de «Por enviar».
+                    texto: switch ((
+                      siguiente.etapa == EtapaDocumento.faltante,
+                      MediaQuery.textScalerOf(context).scale(10) > 13,
+                    )) {
+                      (true, false) => l10n.documentosTomarFotoDe(
+                        siguiente.tipo.etiqueta(l10n),
+                      ),
+                      (false, false) => l10n.documentosVolverATomarDe(
+                        siguiente.tipo.etiqueta(l10n),
+                      ),
+                      (true, true) => l10n.documentosTomarFoto,
+                      (false, true) => l10n.documentosVolverATomar,
+                    },
+                    tono: PaginaPerfilCampo.tonoPrincipal(context),
+                    icono: Icons.photo_camera_outlined,
+                    anchoCompleto: true,
+                    onPressed: () => _capturar(context, siguiente),
+                  ),
                 ),
-              ),
-            ],
-            const SizedBox(height: PaginaPerfilCampo.separacion),
-            if (estado.items.isEmpty)
-              EstadoVacioMarketplace(
-                icono: Icons.task_alt_rounded,
-                titulo: l10n.documentosVacio,
-                detalle: l10n.documentosVacioDetalle,
-              )
-            else
-              for (final item in estado.items) ...[
-                _FilaDocumento(item: item),
-                const SizedBox(height: EspaciadoCampo.m),
-              ],
-          ],
+          cuerpo: _Cuerpo(estado: estado, siguiente: siguiente),
         );
       },
     );
   }
 }
 
-/// `dd/mm/aaaa`.
-String _fecha(DateTime f) =>
-    '${f.day.toString().padLeft(2, '0')}/'
-    '${f.month.toString().padLeft(2, '0')}/${f.year}';
+class _Cuerpo extends StatelessWidget {
+  const _Cuerpo({required this.estado, required this.siguiente});
 
-class _FilaDocumento extends StatelessWidget {
-  const _FilaDocumento({required this.item});
+  final DocumentosEstado estado;
+  final ItemDocumento? siguiente;
 
-  final ItemDocumento item;
-
-  Future<void> _capturar(BuildContext context) async {
-    final cubit = context.read<DocumentosCubit>();
-    final gestor = context.read<GestorPermisos>();
+  @override
+  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-
-    // Primero se explica para qué; solo entonces sale el aviso del sistema.
-    final permiso = await pedirPermisoConExplicacion(
-      context,
-      gestor,
-      PermisoApp.camara,
-    );
-    if (permiso != ResultadoPermiso.concedido || !context.mounted) return;
-
-    var denegada = false;
-    final foto = await cubit.tomar(
-      item.tipo,
-      alDenegar: () {
-        gestor.registrarDenegadoParaSiempre(PermisoApp.camara);
-        denegada = true;
-      },
-    );
-    if (!context.mounted) return;
-    if (denegada) {
-      await pedirPermisoConExplicacion(context, gestor, PermisoApp.camara);
-      return;
-    }
-    if (foto == null) return;
-
-    DateTime? vence;
-    if (item.tipo.exigeVencimiento) {
-      final hoy = DateTime.now();
-      vence = await showDatePicker(
-        context: context,
-        helpText: l10n.documentosPreguntaVence,
-        firstDate: DateTime(hoy.year, hoy.month, hoy.day),
-        lastDate: DateTime(hoy.year + 20, hoy.month, hoy.day),
+    if (estado.cargando) {
+      return ListView(
+        padding: PaginaPerfilCampo.relleno,
+        physics: const NeverScrollableScrollPhysics(),
+        children: const [
+          EsqueletoCampo(alto: 120, radio: RadioCampo.tarjetaCompacta),
+          SizedBox(height: PaginaPerfilCampo.separacion),
+          EsqueletoCampo(alto: 12, ancho: 96),
+          SizedBox(height: EspaciadoCampo.s),
+          EsqueletoCampo(alto: 136, radio: RadioCampo.tarjetaCompacta),
+          SizedBox(height: EspaciadoCampo.m),
+          EsqueletoCampo(alto: 136, radio: RadioCampo.tarjetaCompacta),
+        ],
       );
-      // Sin fecha no se envía: el servidor la exige y suspendería al vencer.
-      if (vence == null) return;
     }
-    await cubit.enviar(
-      DocumentoPorSubir(tipo: foto.tipo, bytes: foto.bytes, venceEn: vence),
+    if (estado.error) {
+      return EstadoErrorMarketplace(
+        titulo: l10n.documentosErrorCarga,
+        detalle: estado.sinRed ? l10n.cuentaSinRed : l10n.cuentaErrorDetalle,
+        sinConexion: estado.sinRed,
+        onReintentar: context.read<DocumentosCubit>().cargar,
+      );
+    }
+    if (estado.items.isEmpty) {
+      return ListView(
+        padding: PaginaPerfilCampo.relleno,
+        children: [
+          EstadoVacioMarketplace(
+            icono: Icons.task_alt_rounded,
+            titulo: l10n.documentosVacio,
+            detalle: l10n.documentosVacioDetalle,
+          ),
+        ],
+      );
+    }
+    final porEnviar = [
+      for (final i in estado.items)
+        if (!_enviado(i)) i,
+    ];
+    final enviados = [
+      for (final i in estado.items)
+        if (_enviado(i)) i,
+    ];
+    return ListView(
+      padding: PaginaPerfilCampo.relleno,
+      children: [
+        _Resumen(
+          pendientes: porEnviar.length,
+          enviados: enviados.length,
+          total: estado.items.length,
+        ),
+        if (estado.aviso != null) ...[
+          const SizedBox(height: EspaciadoCampo.m),
+          Semantics(
+            liveRegion: true,
+            child: AvisoMarketplace(
+              mensaje: estado.aviso!,
+              tono: TonoAviso.error,
+            ),
+          ),
+        ],
+        if (porEnviar.isNotEmpty) ...[
+          const SizedBox(height: PaginaPerfilCampo.separacion),
+          _Rotulo(l10n.documentosPorEnviar),
+          for (final item in porEnviar) ...[
+            const SizedBox(height: EspaciadoCampo.s),
+            _TarjetaDocumento(
+              item: item,
+              conAccion: item.tipo != siguiente?.tipo,
+            ),
+          ],
+        ],
+        if (enviados.isNotEmpty) ...[
+          const SizedBox(height: PaginaPerfilCampo.separacion),
+          _Rotulo(l10n.documentosEnviados),
+          for (final item in enviados) ...[
+            const SizedBox(height: EspaciadoCampo.s),
+            _TarjetaDocumento(item: item, conAccion: false),
+          ],
+        ],
+      ],
     );
-    final subido = cubit.state.items.where((i) => i.tipo == item.tipo);
-    if (subido.isNotEmpty && subido.first.etapa == EtapaDocumento.enRevision) {
-      HapticaCampo.confirmacion();
-    }
   }
+}
+
+/// Qué falta y por qué se pide, o que ya se envió todo.
+class _Resumen extends StatelessWidget {
+  const _Resumen({
+    required this.pendientes,
+    required this.enviados,
+    required this.total,
+  });
+
+  final int pendientes;
+  final int enviados;
+  final int total;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final paleta = context.paleta;
-    final nombre = item.tipo.etiqueta(l10n);
-    final etapa = item.etapa.etiqueta(l10n);
-    final conError = switch (item.etapa) {
-      EtapaDocumento.rechazado ||
-      EtapaDocumento.vencido ||
-      EtapaDocumento.errorEnvio => true,
-      _ => false,
-    };
-    final color = item.etapa == EtapaDocumento.aprobado
-        ? paleta.exito
-        : conError
-        ? paleta.error
-        : paleta.textoSecundario;
-    final detalle = switch (item.etapa) {
-      EtapaDocumento.rechazado || EtapaDocumento.errorEnvio => item.mensaje,
-      _ when item.venceEn != null => l10n.documentosVence(
-        _fecha(item.venceEn!),
-      ),
-      _ => null,
-    };
-    final etiquetaBoton = switch (item.etapa) {
-      EtapaDocumento.faltante => l10n.documentosTomarFoto,
-      EtapaDocumento.errorEnvio => l10n.documentosReintentar,
-      _ => l10n.documentosVolverATomar,
-    };
+    final listo = pendientes == 0;
+    // Con el texto muy ampliado la casilla cede su ancho al texto.
+    final ampliado = MediaQuery.textScalerOf(context).scale(10) > 13;
     return TarjetaPaginaCampo(
-      key: Key('documento-${item.tipo.codigo}'),
-      child: Semantics(
-        container: true,
-        label: l10n.documentosSemantica(nombre, etapa),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
+      key: const Key('documentos-resumen'),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (!ampliado) ...[
+            IconoBurbujaCampo(
+              listo ? Icons.task_alt_rounded : Icons.upload_file_rounded,
+            ),
+            const SizedBox(width: EspaciadoCampo.m),
+          ],
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                ExcludeSemantics(
-                  // Casilla del estado: green-100 (o el contenedor de error);
-                  // el cambio se anima corto y con «reducir movimiento» es
-                  // instantáneo.
-                  child: Container(
-                    width: FilaAjusteCampo.ladoIcono,
-                    height: FilaAjusteCampo.ladoIcono,
-                    decoration: BoxDecoration(
-                      color: conError
-                          ? paleta.errorContenedor
-                          : paleta.acentoContenedor,
-                      borderRadius: BorderRadius.circular(RadioCampo.chip),
-                    ),
-                    alignment: Alignment.center,
-                    child: AnimatedSwitcher(
-                      duration: MovimientoCampo.duracion(
-                        context,
-                        MovimientoCampo.rapida,
-                      ),
-                      switchInCurve: MovimientoCampo.entrada,
-                      child: item.etapa == EtapaDocumento.subiendo
-                          ? SizedBox.square(
-                              key: const ValueKey('subiendo'),
-                              dimension: 20,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2.5,
-                                color: paleta.sobreAcentoContenedor,
-                              ),
-                            )
-                          : Icon(
-                              item.etapa.icono,
-                              key: ValueKey(item.etapa),
-                              size: 20,
-                              color: conError
-                                  ? paleta.sobreErrorContenedor
-                                  : paleta.sobreAcentoContenedor,
-                            ),
-                    ),
+                Semantics(
+                  liveRegion: true,
+                  child: TituloSeccionPaginaCampo(
+                    titulo: listo
+                        ? l10n.documentosResumenListo
+                        : l10n.documentosResumenPendientes(pendientes),
+                    detalle: listo
+                        ? l10n.documentosResumenListoDetalle
+                        : l10n.documentosIntro,
                   ),
                 ),
-                const SizedBox(width: EspaciadoCampo.m),
-                Expanded(
-                  child: ExcludeSemantics(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          nombre,
-                          style: EscalaPaginaCampo.tituloFila(context),
-                        ),
-                        Text(
-                          etapa,
-                          style: EscalaPaginaCampo.secundario(
-                            context,
-                          ).copyWith(color: color),
-                        ),
-                        if (detalle != null)
-                          Text(
-                            detalle,
-                            style: EscalaPaginaCampo.secundario(context),
-                          ),
-                      ],
-                    ),
+                const SizedBox(height: EspaciadoCampo.s),
+                Text(
+                  l10n.documentosResumenAvance(enviados, total),
+                  key: const Key('documentos-avance'),
+                  style: TipografiaCampo.cifraSecundaria.copyWith(
+                    color: paleta.textoSecundario,
                   ),
                 ),
               ],
             ),
-            if (item.puedeCapturar) ...[
-              const SizedBox(height: EspaciadoCampo.m),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Rótulo de un grupo de tarjetas, como el de [GrupoFilasCampo].
+class _Rotulo extends StatelessWidget {
+  const _Rotulo(this.texto);
+
+  final String texto;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: EspaciadoCampo.xs),
+      child: Semantics(
+        header: true,
+        child: Text(texto, style: EscalaPaginaCampo.rotuloGrupo(context)),
+      ),
+    );
+  }
+}
+
+class _TarjetaDocumento extends StatelessWidget {
+  const _TarjetaDocumento({required this.item, required this.conAccion});
+
+  final ItemDocumento item;
+
+  /// Lleva su propia acción (el siguiente la tiene en el pie).
+  final bool conAccion;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final nombre = item.tipo.etiqueta(l10n);
+    final etapa = item.etapa.etiqueta(l10n);
+    final vence = item.venceEn;
+    final vigencia = vence == null
+        ? null
+        : item.etapa == EtapaDocumento.vencido
+        ? l10n.documentosVencio(FormatoMarketplace.fechaLarga(vence))
+        : l10n.documentosVence(FormatoMarketplace.fechaLarga(vence));
+    final mensaje = item.mensaje;
+    final motivo = switch (item.etapa) {
+      EtapaDocumento.rechazado when mensaje != null => l10n.cuentaMotivo(
+        mensaje,
+      ),
+      EtapaDocumento.errorEnvio => mensaje,
+      _ => null,
+    };
+    final lado = ladoTactilDocumentos(context);
+    final cubit = context.read<DocumentosCubit>();
+    final Widget? accion = !conAccion || !item.puedeCapturar
+        ? null
+        : item.etapa == EtapaDocumento.errorEnvio
+        ? Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
               BotonSecundarioCampo(
                 key: Key('documento-${item.tipo.codigo}-accion'),
                 anchoCompleto: true,
-                onPressed: () => item.etapa == EtapaDocumento.errorEnvio
-                    ? context.read<DocumentosCubit>().reintentar(item.tipo)
-                    : _capturar(context),
-                icono: item.etapa == EtapaDocumento.errorEnvio
-                    ? Icons.refresh_rounded
-                    : Icons.photo_camera_outlined,
-                texto: etiquetaBoton,
+                enAcento: true,
+                onPressed: () => cubit.reintentar(item.tipo),
+                icono: Icons.refresh_rounded,
+                texto: l10n.documentosReintentar,
               ),
-              if (item.etapa == EtapaDocumento.errorEnvio)
-                TextButton(
-                  key: Key('documento-${item.tipo.codigo}-retomar'),
-                  style: TextButton.styleFrom(
-                    minimumSize: const Size.fromHeight(
-                      ObjetivoTactilCampo.guantes,
-                    ),
-                  ),
-                  onPressed: () {
-                    context.read<DocumentosCubit>().descartar(item.tipo);
-                    _capturar(context);
-                  },
-                  child: Text(l10n.documentosVolverATomar),
+              TextButton(
+                key: Key('documento-${item.tipo.codigo}-retomar'),
+                style: TextButton.styleFrom(
+                  foregroundColor: context.paleta.acentoTexto,
+                  minimumSize: Size.fromHeight(lado),
                 ),
+                onPressed: () {
+                  cubit.descartar(item.tipo);
+                  _capturar(context, item);
+                },
+                child: Text(l10n.documentosVolverATomar),
+              ),
             ],
-          ],
-        ),
+          )
+        : BotonSecundarioCampo(
+            key: Key('documento-${item.tipo.codigo}-accion'),
+            anchoCompleto: true,
+            enAcento: true,
+            onPressed: () => _capturar(context, item),
+            icono: Icons.photo_camera_outlined,
+            texto: item.etapa == EtapaDocumento.faltante
+                ? l10n.documentosTomarFoto
+                : l10n.documentosVolverATomar,
+          );
+    return TarjetaDocumentoMarketplace(
+      key: Key('documento-${item.tipo.codigo}'),
+      icono: item.tipo.icono,
+      nombre: nombre,
+      etiquetaEstado: etapa,
+      iconoEstado: item.etapa.icono,
+      tonoEstado: item.etapa.tono,
+      etiquetaSemantica: l10n.documentosSemantica(nombre, etapa),
+      vigencia: vigencia,
+      motivo: motivo,
+      enCurso: item.etapa == EtapaDocumento.subiendo,
+      accion: accion,
+    );
+  }
+}
+
+/// Hoja «¿Cuándo vence este documento?»: la fecha en tres cuadros y, al
+/// pie, «Enviar documento». Devuelve la fecha elegida; cerrarla sin elegir
+/// cancela el envío.
+class _HojaVencimiento extends StatefulWidget {
+  const _HojaVencimiento();
+
+  @override
+  State<_HojaVencimiento> createState() => _HojaVencimientoState();
+}
+
+class _HojaVencimientoState extends State<_HojaVencimiento> {
+  FechaEnCuadros _valor = FechaEnCuadros.vacia;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final ahora = DateTime.now();
+    final hoy = DateTime(ahora.year, ahora.month, ahora.day);
+    final fecha = _valor.fecha;
+    return Padding(
+      padding: PaginaPerfilCampo.relleno,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          TituloSeccionPaginaCampo(
+            titulo: l10n.documentosPreguntaVence,
+            detalle: l10n.documentosVenceDetalle,
+          ),
+          const SizedBox(height: PaginaPerfilCampo.separacion),
+          SelectorFechaTresCuadrosCampo(
+            primerDia: hoy,
+            ultimoDia: DateTime(hoy.year + 20, hoy.month, hoy.day),
+            valor: _valor,
+            alCambiar: (v) => setState(() => _valor = v),
+            etiqueta: l10n.documentosVenceEtiqueta,
+            hoy: hoy,
+            prefijoClave: 'vence',
+          ),
+          const SizedBox(height: PaginaPerfilCampo.separacion),
+          ConstrainedBox(
+            constraints: BoxConstraints(
+              minHeight: ladoTactilDocumentos(context),
+            ),
+            child: BotonPrimarioCampo(
+              key: const Key('documentos-vence-enviar'),
+              texto: l10n.documentosEnviar,
+              tono: PaginaPerfilCampo.tonoPrincipal(context),
+              anchoCompleto: true,
+              onPressed: fecha == null
+                  ? null
+                  : () => Navigator.of(context).pop(fecha),
+            ),
+          ),
+        ],
       ),
     );
   }

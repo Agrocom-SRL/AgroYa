@@ -38,7 +38,9 @@ Los dos flavors comparten tokens de forma, espaciado, tipografía y movimiento; 
 ## Paleta y la regla del ámbar
 
 - **Verde de marca** para identidad (cabeceras, navegación activa, enlaces, progreso).
-- **Ámbar, solo el 10 %:** en el cliente, el ámbar **solo** aparece en el botón principal (`BotonPrimarioCampo`) y en el contador de notificaciones. Cualquier otro uso de ámbar en una pantalla del cliente es un error de diseño.
+- **Un solo verde en las dos apps:** green-900 `#0F3D2A` en cabeceras y green-700 `#1B6B43` en acentos y botones, también en el claro del piloto (decisión del dueño, ADR 0029: ahí mide AA 6,5:1; el oscuro de campo sigue AAA). No se inventan verdes por flavor.
+- **60/30/10:** 60 % neutros (fondo, superficies blancas, mapa), 30 % verde (cabeceras, casillas green-100, selección, botones verdes), 10 % ámbar. Una pantalla «toda blanca» sin verde está mal.
+- **Ámbar, solo el 10 %:** el CTA principal del flujo del marketplace (`BotonPrimarioCampo` tono `accion`: Publicar, Continuar, Ofertar, Ver y ofertar, Ingresar), el contador de notificaciones, lo urgente o que vence hoy (pines e insignias), las estrellas doradas y las alertas. Cualquier otro uso es un error de diseño.
 - **Las acciones secundarias van siempre en verde** (`BotonSecundarioCampo`, contorno de 1,5 y texto en el acento). En el cliente **ningún botón va en grafito**; el piloto conserva su secundario neutro propio.
 - **Semánticos**: éxito, alerta, error e información, siempre con ícono o texto además del color — el color nunca es el único portador de significado.
 - Un color nuevo no entra sin su ratio medido con la fórmula WCAG (`ContrasteWcag`) y su test en `test/nucleo/ui/paleta_campo_test.dart`.
@@ -82,7 +84,11 @@ Estos patrones ya están resueltos en el catálogo; una pantalla nueva los reuti
 - **Toque con feedback** (`PresionableCampo`): toda tarjeta o fila tocable se encoge a 0,97 en 120 ms mientras se presiona, y no escala con «reducir movimiento».
 - **Cabecera con identidad** (`CabeceraVerdeCampo`): toda pantalla raíz de pestaña o comparador con identidad propia (Propiedades, Comparar ofertas) usa la banda verde con radio 32 solo abajo; un paso dentro de un flujo (Publicar solicitud) usa en cambio la fila simple con flecha a la izquierda, título y «✕ Cerrar» a la derecha, en la misma fila.
 - **Carrusel con peek** (patrón «Mis campos» del inicio): tarjetas de ancho fijo para que la siguiente asome cortada, margen de pantalla por dentro, detención tarjeta por tarjeta con la física de la plataforma, sin avance automático ni animación decorativa, y una casilla «Ver todas» al final que lleva al destino que ya existe (nunca duplica la lista).
-- **Botones del cliente**: `BotonPrimarioCampo` (ámbar) una por pantalla; `BotonSecundarioCampo` siempre en verde.
+- **Botones**: un solo principal por pantalla. En el flujo del marketplace, `BotonPrimarioCampo` ámbar; en las páginas de Perfil, Cuenta y Configuración, `BotonPrimarioCampo(tono: TonoBotonCampo.marca)` verde (lo elige `PaginaPerfilCampo.tonoPrincipal`). `BotonSecundarioCampo` siempre en verde (en el piloto, `enAcento: true`). Lo irreversible (eliminar cuenta, cerrar sesión) va en tono de error.
+- **Páginas de información** (`PaginaPerfilCampo`): todo lo que sale del Perfil o de su menú ⋮, en los dos flavors, usa esta plantilla: cabecera verde con volver y la textura de pasto (`CabeceraVerdeCampo(conPasto: true)`; sólida en el oscuro del piloto), tarjetas blancas y grupos de filas (`GrupoFilasCampo` + `FilaAjusteCampo` con casilla green-100), la escala única `EscalaPaginaCampo` (nada de `textTheme` sueltos) y el botón principal verde al pie. Cada opción vive en un solo sitio: configuración en el menú ⋮, lo de la cuenta en la página (lo vigilan `perfil_un_solo_sitio_test` y `perfil_paginas_simetria_test`).
+- **Cabecera de perfil** (`CabeceraPerfilCampo`): la misma en cliente y piloto (foto con pasto bajo velo suave, insignia, avatar, nombre, estrellas doradas, menú ⋮); el velo denso solo en el oscuro de campo.
+- **Calificaciones**: una sola pantalla y un solo resumen tipo Play Store (`CalificacionesPantalla`, `ResumenCalificacionesCampo`) en las dos apps, con las mismas cifras y tipografía.
+- **Inicio del piloto**: el mapa a sangre por detrás de la barra de estado es la capa principal; controles flotantes en superficies blancas y las solicitudes en la hoja de dos alturas, sin alternativa de lista.
 - **Estados**: toda pantalla en línea define carga (esqueleto con la forma del contenido), vacío (ícono, título, un dato útil y un CTA), error (qué pasó y qué hacer, con reintento) y sin red (banner ámbar, qué sigue funcionando y qué queda en cola); el piloto no muestra esqueleto, lee de `drift`.
 
 ## Adaptativo

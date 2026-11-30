@@ -8,8 +8,9 @@ import '../../../ui/marketplace_ui.dart';
 
 /// Los documentos del proveedor (licencia, matrícula, seguro y certificado)
 /// con su estado y vigencia. Sale del perfil: allí solo queda el enlace. Si
-/// alguno pide una acción, el aviso va arriba. Página del perfil
-/// ([PaginaPerfilCampo]) con una tarjeta por documento.
+/// alguno pide una acción, el aviso de alerta va arriba. Página del perfil
+/// ([PaginaPerfilCampo]) con una [TarjetaDocumentoMarketplace] por
+/// documento; es de solo lectura (la demo), así que no lleva pie.
 class DocumentosPantalla extends StatelessWidget {
   const DocumentosPantalla({required this.proveedor, super.key});
 
@@ -35,9 +36,9 @@ class DocumentosPantalla extends StatelessWidget {
             const SizedBox(height: EspaciadoCampo.m),
           ],
           if (proveedor.documentos.isEmpty)
-            Text(
-              t.perfilProveedorDocumentosVacio,
-              style: EscalaPaginaCampo.cuerpo(context),
+            EstadoVacioMarketplace(
+              icono: Icons.description_outlined,
+              titulo: t.perfilProveedorDocumentosVacio,
             ),
           for (final doc in proveedor.documentos) ...[
             FilaDocumentoProveedor(documento: doc),
@@ -49,6 +50,10 @@ class DocumentosPantalla extends StatelessWidget {
   }
 }
 
+/// Un documento de la demo como [TarjetaDocumentoMarketplace]: la casilla
+/// del documento, la pastilla de su estado y la vigencia o el motivo. «Por
+/// vencer» es el único ámbar de la página (el acento puntual de un
+/// vencimiento); vencido y rechazado van en el tono de error.
 class FilaDocumentoProveedor extends StatelessWidget {
   const FilaDocumentoProveedor({required this.documento, super.key});
 
@@ -69,44 +74,22 @@ class FilaDocumentoProveedor extends StatelessWidget {
     };
     final vence = documento.vence;
     final motivo = documento.motivoRechazo;
-    return TarjetaPaginaCampo(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(documento.nombre, style: EscalaPaginaCampo.tituloFila(context)),
-          const SizedBox(height: EspaciadoCampo.s),
-          Wrap(
-            spacing: EspaciadoCampo.m,
-            runSpacing: EspaciadoCampo.xs,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              ChipEstadoMarketplace(
-                etiqueta: documento.estado.etiqueta,
-                tono: tono,
-                icono: icono,
-              ),
-              if (vence != null)
-                Text(
-                  documento.estado == EstadoDocumento.vencido
-                      ? l10n.proveedorPerfilVencio(
-                          FormatoMarketplace.fechaLarga(vence),
-                        )
-                      : l10n.proveedorPerfilVence(
-                          FormatoMarketplace.fechaLarga(vence),
-                        ),
-                  style: EscalaPaginaCampo.secundario(context),
-                ),
-            ],
-          ),
-          if (motivo != null) ...[
-            const SizedBox(height: EspaciadoCampo.s),
-            Text(
-              l10n.proveedorPerfilMotivo(motivo),
-              style: EscalaPaginaCampo.secundario(context),
-            ),
-          ],
-        ],
+    return TarjetaDocumentoMarketplace(
+      icono: Icons.description_outlined,
+      nombre: documento.nombre,
+      etiquetaEstado: documento.estado.etiqueta,
+      iconoEstado: icono,
+      tonoEstado: tono,
+      etiquetaSemantica: l10n.documentosSemantica(
+        documento.nombre,
+        documento.estado.etiqueta,
       ),
+      vigencia: vence == null
+          ? null
+          : documento.estado == EstadoDocumento.vencido
+          ? l10n.proveedorPerfilVencio(FormatoMarketplace.fechaLarga(vence))
+          : l10n.proveedorPerfilVence(FormatoMarketplace.fechaLarga(vence)),
+      motivo: motivo == null ? null : l10n.proveedorPerfilMotivo(motivo),
     );
   }
 }

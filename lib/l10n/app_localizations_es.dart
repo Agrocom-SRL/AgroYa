@@ -4607,6 +4607,69 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String documentosVencio(String fecha) {
+    return 'Venció el $fecha';
+  }
+
+  @override
+  String documentosResumenPendientes(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Te faltan $n documentos',
+      one: 'Te falta 1 documento',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String documentosResumenAvance(int enviados, int total) {
+    return '$enviados de $total enviados';
+  }
+
+  @override
+  String get documentosResumenListo => 'Enviaste todos tus documentos';
+
+  @override
+  String get documentosResumenListoDetalle =>
+      'Un administrador los revisa. Te avisamos cuando los apruebe.';
+
+  @override
+  String get documentosPorEnviar => 'Por enviar';
+
+  @override
+  String get documentosEnviados => 'Enviados';
+
+  @override
+  String documentosTomarFotoDe(String documento) {
+    return 'Tomar foto: $documento';
+  }
+
+  @override
+  String documentosVolverATomarDe(String documento) {
+    return 'Volver a tomar: $documento';
+  }
+
+  @override
+  String get documentosVenceDetalle =>
+      'Te avisamos antes de que venza. Un documento vencido suspende las ofertas.';
+
+  @override
+  String get documentosVenceEtiqueta => 'Fecha de vencimiento';
+
+  @override
+  String get documentosEnviar => 'Enviar documento';
+
+  @override
+  String get cuentaPasoRegistro => 'Registro';
+
+  @override
+  String get cuentaPasoDocumentos => 'Documentos';
+
+  @override
+  String get cuentaPasoRevision => 'Revisión';
+
+  @override
   String get disponibilidadTitulo => 'Disponibilidad';
 
   @override
