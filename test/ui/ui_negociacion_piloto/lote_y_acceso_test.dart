@@ -87,6 +87,7 @@ void main() {
         await esperar(tester);
         expect(find.text('Servicio'), findsOneWidget);
         expect(tester.takeException(), isNull);
+        await decodificarImagenes(tester);
         await golden(tester, 'servicios_${sufijo(tamano, escala)}');
       });
     }
@@ -123,6 +124,7 @@ void main() {
         find.text('Todavía no tienes un servicio adjudicado'),
         findsOneWidget,
       );
+      await decodificarImagenes(tester);
       await golden(tester, 'servicios_vacio_360x640_x1');
     });
   });
@@ -152,6 +154,7 @@ void main() {
         await abrir(tester, 10, tamano: tamano, escala: escala);
         expect(find.text('Subir foto de avance'), findsOneWidget);
         expect(tester.takeException(), isNull);
+        await decodificarImagenes(tester);
         await golden(tester, 'servicio_en_ejecucion_${sufijo(tamano, escala)}');
       });
     }
@@ -180,6 +183,7 @@ void main() {
       await abrir(tester, 9);
       expect(find.text('Marcar en ejecución'), findsOneWidget);
       expect(find.text('Subir foto de avance'), findsNothing);
+      await decodificarImagenes(tester);
       await golden(tester, 'servicio_adjudicado_412x915_x1');
       await tester.tap(find.text('Marcar en ejecución'));
       await esperar(tester);
@@ -256,6 +260,7 @@ void main() {
       await esperar(tester);
       expect(find.text('1 envío por subir'), findsOneWidget);
       expect(find.textContaining('se sube solo'), findsOneWidget);
+      await decodificarImagenes(tester);
       await golden(tester, 'servicio_por_subir_412x915_x1');
       entorno.ejecucionDemo.enLinea = true;
       await entorno.ejecucionDemo.sincronizarAhora();
@@ -280,6 +285,7 @@ void main() {
       expect(find.text('Precio estimado'), findsOneWidget);
       expect(find.text('Bs 8.625'), findsOneWidget);
       expect(find.text('Subir foto de avance'), findsNothing);
+      await decodificarImagenes(tester);
       await golden(tester, 'servicio_finalizado_412x915_x1');
     });
 
@@ -291,6 +297,7 @@ void main() {
       expect(find.textContaining('No guardamos tu recorrido'), findsOneWidget);
       expect(entorno.ubicacionDemo.permiso.name, 'denegado');
       expect(entorno.publicador.publicadas, isEmpty);
+      await decodificarImagenes(tester);
       await golden(tester, 'servicio_ubicacion_412x915_x1');
 
       await tester.tap(find.text('Compartir mi ubicación'));
