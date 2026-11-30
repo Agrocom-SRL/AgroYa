@@ -621,6 +621,7 @@ class _PasoCuandoState extends State<PasoCuando> {
             valor: e.cuadrosFecha,
             etiqueta: l10n.publicarFechaDeseada,
             prefijoClave: 'publicar-fecha',
+            hoy: e.hoy,
             alCambiar: (cuadros) {
               HapticaCampo.seleccion();
               cubit.cambiarCuadrosFecha(cuadros);
@@ -702,6 +703,7 @@ class _PasoCuandoState extends State<PasoCuando> {
               valor: e.cuadrosLimite,
               etiqueta: l10n.publicarFechaLimite,
               prefijoClave: 'publicar-limite',
+              hoy: e.hoy,
               alCambiar: (cuadros) {
                 HapticaCampo.seleccion();
                 cubit.cambiarCuadrosLimite(cuadros);

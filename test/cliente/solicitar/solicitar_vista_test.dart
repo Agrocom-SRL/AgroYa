@@ -864,12 +864,12 @@ void main() {
       tester,
       find.byKey(const ValueKey('publicar-fecha-cuadro-dia')),
     );
-    expect(find.text('Elige el día de diciembre de 2026'), findsOneWidget);
+    expect(find.text('diciembre de 2026'), findsOneWidget);
     expect(
       tester.getSize(find.byType(HojaInferiorCampo)).height,
       lessThanOrEqualTo(_telefono.height * 0.5),
     );
-    await tester.tap(find.bySemanticsLabel('martes 8 de diciembre de 2026'));
+    await tester.tap(find.byKey(const ValueKey('fecha-14')));
     await tester.pumpAndSettle();
     expect(find.byType(HojaInferiorCampo), findsNothing);
     expect(cubit.state.fecha, DateTime(2026, 12, 8));

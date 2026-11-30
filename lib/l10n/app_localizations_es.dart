@@ -2487,66 +2487,6 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String componentesDiaSemanaInicial(String dia) {
-    String _temp0 = intl.Intl.selectLogic(dia, {
-      '1': 'L',
-      '2': 'M',
-      '3': 'X',
-      '4': 'J',
-      '5': 'V',
-      '6': 'S',
-      '7': 'D',
-      'other': '',
-    });
-    return '$_temp0';
-  }
-
-  @override
-  String componentesDiaSemanaCorto(String dia) {
-    String _temp0 = intl.Intl.selectLogic(dia, {
-      '1': 'lun',
-      '2': 'mar',
-      '3': 'mié',
-      '4': 'jue',
-      '5': 'vie',
-      '6': 'sáb',
-      '7': 'dom',
-      'other': '',
-    });
-    return '$_temp0';
-  }
-
-  @override
-  String componentesDiaSemanaLargo(String dia) {
-    String _temp0 = intl.Intl.selectLogic(dia, {
-      '1': 'lunes',
-      '2': 'martes',
-      '3': 'miércoles',
-      '4': 'jueves',
-      '5': 'viernes',
-      '6': 'sábado',
-      '7': 'domingo',
-      'other': '',
-    });
-    return '$_temp0';
-  }
-
-  @override
-  String componentesFechaCompleta(
-    String diaSemana,
-    int dia,
-    String mes,
-    String anio,
-  ) {
-    return '$diaSemana $dia de $mes de $anio';
-  }
-
-  @override
-  String componentesMesDeAnio(String mes, String anio) {
-    return '$mes de $anio';
-  }
-
-  @override
   String get componentesFechaSinElegir => '—';
 
   @override
@@ -2563,14 +2503,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get componentesFechaHojaAnio => 'Elige el año';
 
   @override
-  String componentesFechaHojaMes(String anio) {
-    return 'Elige el mes de $anio';
-  }
+  String get componentesFechaHojaMes => 'Elige el mes';
 
   @override
-  String componentesFechaHojaDia(String mesDeAnio) {
-    return 'Elige el día de $mesDeAnio';
-  }
+  String get componentesFechaHojaDia => 'Elige el día';
 
   @override
   String get accesoErrorCredenciales =>
