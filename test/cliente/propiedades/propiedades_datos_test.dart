@@ -9,7 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import '../red/dobles_red.dart';
 import 'ayudas_propiedades.dart';
 
-PropiedadNueva _nueva({String? accesos}) => PropiedadNueva(
+PropiedadNueva _nueva({String? accesos, String? clave}) => PropiedadNueva(
   lote: Lote(
     id: 'lote-local',
     nombre: 'El Palmar',
@@ -21,6 +21,7 @@ PropiedadNueva _nueva({String? accesos}) => PropiedadNueva(
   tipoTerreno: TipoTerreno.muchosObstaculos,
   distanciaKm: Decimal.fromInt(12),
   accesos: accesos,
+  claveIdempotencia: clave,
 );
 
 void main() {
@@ -64,7 +65,34 @@ void main() {
       red.servidor.responder('GET', '/api/zonas', cuerpo: zonasJson);
     });
 
-    test('lee el punto de las referencias y separa cómo se llega', () async {
+    test('lee el punto, la limpieza y la distancia del terreno', () async {
+      red.servidor.responder(
+        'GET',
+        '/api/terrenos',
+        cuerpo: {
+          'terrenos': [
+            {
+              ...terrenoJson(),
+              'geometria': {
+                'type': 'Point',
+                'coordinates': [-62.887101, -17.231412],
+              },
+              'referencias_acceso': 'Tranca norte',
+              'limpieza': 'algunos_obstaculos',
+              'distancia_hacienda_km': '12.50',
+            },
+          ],
+        },
+      );
+      final p = (await repo.propiedades()).single;
+      expect(p.ubicacion, const GeoPunto(-17.231412, -62.887101));
+      expect(p.accesos, 'Tranca norte');
+      expect(p.terreno, TipoTerreno.algunosObstaculos);
+      expect(p.distanciaKm, Decimal.parse('12.5'));
+    });
+
+    test('un terreno viejo trae el punto en las referencias y se lee de '
+        'ahí', () async {
       red.servidor.responder(
         'GET',
         '/api/terrenos',
@@ -82,11 +110,12 @@ void main() {
       final p = lista.single;
       expect(p.ubicacion, const GeoPunto(-17.231412, -62.887101));
       expect(p.accesos, 'Tranca norte');
-      expect(p.terreno, isNull, reason: 'el contrato no lo trae');
+      expect(p.terreno, isNull, reason: 'el terreno no lo tiene');
+      expect(p.distanciaKm, isNull);
       expect(p.hectareas, Decimal.parse('80'));
     });
 
-    test('guarda con la ubicación en las referencias de acceso', () async {
+    test('guarda con el punto, la limpieza, la distancia y su uuid', () async {
       red.servidor.responder(
         'POST',
         '/api/terrenos',
@@ -95,25 +124,70 @@ void main() {
           'terreno': {
             ...terrenoJson(id: 44, hectareas: '420.5000'),
             'nombre': 'El Palmar',
-            'referencias_acceso':
-                'Ubicación: -17.231412, -62.887101\nTranca norte',
+            'geometria': {
+              'type': 'Point',
+              'coordinates': [-62.887101, -17.231412],
+            },
+            'referencias_acceso': 'Tranca norte',
+            'limpieza': 'muchos_obstaculos',
+            'distancia_hacienda_km': '12.00',
           },
         },
       );
-      final p = await repo.guardar(_nueva(accesos: 'Tranca norte'));
+      final p = await repo.guardar(
+        _nueva(
+          accesos: 'Tranca norte',
+          clave: '7c1d2e3f-4a5b-4c6d-8e7f-9a0b1c2d3e01',
+        ),
+      );
       final cuerpo =
           red.servidor.de('POST', '/api/terrenos').single.cuerpo! as Map;
       expect(cuerpo['nombre'], 'El Palmar');
       expect(cuerpo['hectareas'], '420.5');
       expect(cuerpo['cultivo'], 'Soya');
-      expect(
-        cuerpo['referencias_acceso'],
-        'Ubicación: -17.231412, -62.887101\nTranca norte',
-      );
-      expect(cuerpo.containsKey('geometria'), isFalse);
+      expect(cuerpo['uuid_cliente'], '7c1d2e3f-4a5b-4c6d-8e7f-9a0b1c2d3e01');
+      expect(cuerpo['geometria'], {
+        'type': 'Point',
+        'coordinates': [-62.887101, -17.231412],
+      });
+      expect(cuerpo['referencias_acceso'], 'Tranca norte');
+      expect(cuerpo['limpieza'], 'muchos_obstaculos');
+      expect(cuerpo['distancia_hacienda_km'], '12');
       expect(p.id, '44');
       expect(p.ubicacion, const GeoPunto(-17.231412, -62.887101));
+      expect(p.terreno, TipoTerreno.muchosObstaculos);
+      expect(p.distanciaKm, Decimal.parse('12'));
     });
+
+    test(
+      'un reintento manda el mismo uuid y recibe el mismo terreno',
+      () async {
+        final terreno = {
+          ...terrenoJson(id: 44),
+          'geometria': {
+            'type': 'Point',
+            'coordinates': [-62.887101, -17.231412],
+          },
+        };
+        red.servidor.responder(
+          'POST',
+          '/api/terrenos',
+          secuencia: [
+            (201, {'terreno': terreno}),
+            (200, {'terreno': terreno}),
+          ],
+        );
+        final nueva = _nueva(clave: '7c1d2e3f-4a5b-4c6d-8e7f-9a0b1c2d3e01');
+        final primera = await repo.guardar(nueva);
+        final segunda = await repo.guardar(nueva);
+        final uuids = red.servidor
+            .de('POST', '/api/terrenos')
+            .map((p) => (p.cuerpo! as Map)['uuid_cliente'])
+            .toSet();
+        expect(uuids, {'7c1d2e3f-4a5b-4c6d-8e7f-9a0b1c2d3e01'});
+        expect(segunda.id, primera.id);
+      },
+    );
 
     test('un 422 llega como errores por campo', () async {
       red.servidor.responder(

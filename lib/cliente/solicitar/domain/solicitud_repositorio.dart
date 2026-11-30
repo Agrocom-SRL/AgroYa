@@ -14,9 +14,9 @@ enum TipoTerreno { limpio, algunosObstaculos, muchosObstaculos }
 enum TipoProducto { liquido, solido }
 
 /// Los productos que se pueden marcar según su presentación (HU-79,
-/// `tipo_insumo` de `agrocom-api`). El contrato todavía no publica este
-/// catálogo ni `tipo_insumo`: los nombres viajan en `producto_indicado` y el
-/// tipo en las observaciones (`docs/gestion/brechas-api.md`).
+/// `tipo_insumo` de `agrocom-api`). Es el respaldo sin red de
+/// `GET /api/catalogos/productos`; la capa de datos traduce cada nombre al
+/// código que acepta `productos` en la solicitud.
 abstract final class CatalogoProductos {
   static const insecticida = 'Insecticida';
   static const herbicida = 'Herbicida';
@@ -54,12 +54,18 @@ class PropiedadNueva {
     this.tipoTerreno = TipoTerreno.limpio,
     this.distanciaKm,
     this.accesos,
+    this.claveIdempotencia,
   });
 
   final Lote lote;
   final TipoTerreno tipoTerreno;
   final Decimal? distanciaKm;
   final String? accesos;
+
+  /// UUID que nace en el dispositivo al abrir «Agregar propiedad» y se
+  /// reutiliza en cada reintento de ese alta: el servidor devuelve el mismo
+  /// terreno en vez de crear otro (`uuid_cliente` de `POST /api/terrenos`).
+  final String? claveIdempotencia;
 }
 
 /// La solicitud no pudo salir porque el dispositivo no tiene conexión. El

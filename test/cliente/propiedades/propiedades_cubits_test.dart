@@ -200,6 +200,21 @@ void main() {
       expect(c.state.nombre, 'El Palmar');
     });
 
+    test('el reintento viaja con la misma clave de idempotencia', () async {
+      final repo = PropiedadesControladas()..falloGuardar = const SinConexion();
+      final c = _formulario(guardar: repo.guardar);
+      addTearDown(c.close);
+      await c.cargarCultivos();
+      _completar(c);
+      await c.enviar();
+      repo.falloGuardar = null;
+      await c.enviar();
+      final claves = repo.guardadas.map((n) => n.claveIdempotencia).toSet();
+      expect(claves, hasLength(1));
+      expect(claves.single, c.claveIdempotencia);
+      expect(c.state.resultado, isNotNull);
+    });
+
     test('el 422 por campo va al campo y se limpia al corregirlo', () async {
       final repo = PropiedadesControladas()
         ..falloGuardar = const PropiedadRechazada(
