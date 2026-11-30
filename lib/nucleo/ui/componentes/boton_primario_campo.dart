@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import '../../../l10n/app_localizations.dart';
 import '../paleta_campo.dart';
 import '../tema_campo.dart';
-import '../tokens_campo.dart';
 
 /// Tono del [BotonPrimarioCampo] (y de `BotonPrincipalMarketplace`).
 enum TonoBotonCampo {
@@ -11,7 +10,7 @@ enum TonoBotonCampo {
   /// aceptar una oferta), el 10 % del sistema 60/30/10.
   accion,
 
-  /// Verde de marca (`paleta.acento`) con texto `sobreAcento`, en píldora:
+  /// Verde de marca (`paleta.acento`) con texto `sobreAcento`, con la misma forma que el ámbar:
   /// la acción principal de las páginas del Perfil, la Cuenta y la
   /// Configuración, parte del 30 % verde (ver `PaginaPerfilCampo`).
   marca,
@@ -81,9 +80,7 @@ class BotonPrimarioCampo extends StatelessWidget {
           disabledForegroundColor: marca ? sobreFondo : null,
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(
-              marca ? RadioCampo.capsula : tema.radioBotonPrincipal,
-            ),
+            borderRadius: BorderRadius.circular(tema.radioBotonPrincipal),
           ),
         ),
         child: cargando

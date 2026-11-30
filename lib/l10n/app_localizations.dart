@@ -10145,7 +10145,7 @@ abstract class AppLocalizations {
   /// No description provided for @contrasenaVolverAjustes.
   ///
   /// In es, this message translates to:
-  /// **'Volver a Ajustes'**
+  /// **'Volver al perfil'**
   String get contrasenaVolverAjustes;
 
   /// No description provided for @permisosCamaraTitulo.

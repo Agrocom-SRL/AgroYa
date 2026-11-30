@@ -6314,7 +6314,7 @@ class AppLocalizationsEs extends AppLocalizations {
       'Tus otros dispositivos tendrán que iniciar sesión de nuevo.';
 
   @override
-  String get contrasenaVolverAjustes => 'Volver a Ajustes';
+  String get contrasenaVolverAjustes => 'Volver al perfil';
 
   @override
   String get permisosCamaraTitulo => 'Usar la cámara';

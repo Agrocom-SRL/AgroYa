@@ -22,7 +22,7 @@ class BotonPrincipalMarketplace extends StatefulWidget {
     super.key,
   });
 
-  /// Ámbar del tema (por defecto) o verde de marca en píldora, para la
+  /// Ámbar del tema (por defecto) o verde de marca con la misma forma, para la
   /// acción principal de las páginas del perfil.
   final TonoBotonCampo tono;
 
