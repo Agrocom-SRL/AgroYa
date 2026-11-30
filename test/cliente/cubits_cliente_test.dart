@@ -123,7 +123,12 @@ void main() {
       );
       expect(cubit.state.visibles, hasLength(3));
       cubit.filtrar(FiltroHistorial.completados);
-      expect(cubit.state.visibles.map((s) => s.id), ['4103', '4104', '4106', '4107']);
+      expect(cubit.state.visibles.map((s) => s.id), [
+        '4103',
+        '4104',
+        '4106',
+        '4107',
+      ]);
       await cubit.close();
     });
 
