@@ -112,6 +112,15 @@ abstract final class TipografiaCampo {
     height: 1.2,
   );
 
+  /// Título de una pantalla de confirmación a pantalla completa («Tu
+  /// solicitud está publicada»), 30/800.
+  static const TextStyle tituloConfirmacion = TextStyle(
+    fontFamily: _humano,
+    fontWeight: FontWeight.w800,
+    fontSize: 30,
+    height: 1.15,
+  );
+
   /// Título de página con «volver» y título de tarjeta grande, 20/800.
   static const TextStyle tituloPagina = TextStyle(
     fontFamily: _humano,

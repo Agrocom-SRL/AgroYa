@@ -28,6 +28,19 @@ extension TextosErrorPrecio on ErrorPrecio {
   };
 }
 
+/// Texto de cada fallo de la fecha límite de una urgente.
+extension TextosErrorFechaLimite on ErrorFechaLimite {
+  String texto(AppLocalizations l10n) => switch (this) {
+    ErrorFechaLimite.requerida => l10n.publicarErrorFechaLimiteRequerida,
+    ErrorFechaLimite.pasada => l10n.publicarErrorFechaLimitePasada,
+    ErrorFechaLimite.fueraDeRango => l10n.publicarErrorFechaLimiteFueraDeRango(
+      ReglasSolicitud.topeFechaLimiteDias,
+    ),
+    ErrorFechaLimite.anteriorAFechaDeseada =>
+      l10n.publicarErrorFechaLimiteAnterior,
+  };
+}
+
 /// Texto de cada paso del flujo.
 extension TextosPasoSolicitud on PasoSolicitud {
   String etiquetaL10n(AppLocalizations l10n) => switch (this) {

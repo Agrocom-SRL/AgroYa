@@ -10,10 +10,14 @@ import '../tokens_campo.dart';
 /// en los hechos y el actual, borde en los pendientes) y la etiqueta 12/700
 /// debajo; los hechos llevan «✓» delante, así el avance no depende solo del
 /// color. El lector de pantalla anuncia «Paso N de M: etiqueta».
+///
+/// Con [soloBarras] no dibuja las etiquetas: para el texto muy ampliado,
+/// cuando la pantalla nombra el paso en curso en otro lugar.
 class IndicadorPasosCampo extends StatelessWidget {
   const IndicadorPasosCampo({
     required this.pasos,
     required this.actual,
+    this.soloBarras = false,
     super.key,
   });
 
@@ -22,6 +26,9 @@ class IndicadorPasosCampo extends StatelessWidget {
 
   /// Índice (desde 0) del paso en curso; debe estar dentro de [pasos].
   final int actual;
+
+  /// Sin etiquetas bajo las barras.
+  final bool soloBarras;
 
   @override
   Widget build(BuildContext context) {
@@ -46,15 +53,17 @@ class IndicadorPasosCampo extends StatelessWidget {
                       borderRadius: BorderRadius.circular(3),
                     ),
                   ),
-                  const SizedBox(height: EspaciadoCampo.xs + 2),
-                  Text(
-                    i < actual ? '✓ ${pasos[i]}' : pasos[i],
-                    style: TipografiaCampo.etiqueta.copyWith(
-                      color: i <= actual
-                          ? paleta.texto
-                          : paleta.textoSecundario,
+                  if (!soloBarras) ...[
+                    const SizedBox(height: EspaciadoCampo.xs + 2),
+                    Text(
+                      i < actual ? '✓ ${pasos[i]}' : pasos[i],
+                      style: TipografiaCampo.etiqueta.copyWith(
+                        color: i <= actual
+                            ? paleta.texto
+                            : paleta.textoSecundario,
+                      ),
                     ),
-                  ),
+                  ],
                 ],
               ),
             ),

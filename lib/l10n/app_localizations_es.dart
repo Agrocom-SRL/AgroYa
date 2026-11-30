@@ -147,10 +147,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get publicarLoteCerrar => 'Cerrar';
 
   @override
-  String get solicitudPublicada =>
-      'Publicamos tu solicitud. Te avisamos cuando lleguen ofertas.';
-
-  @override
   String get perfilClienteRol => 'Cliente';
 
   @override
@@ -1634,10 +1630,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get solicitarHa => 'ha';
 
   @override
-  String get solicitarPedirloParaMananaMarca =>
-      'Si la necesitas para mañana, tu solicitud se marca como urgente. Los pilotos con el dron libre responden más rápido.';
-
-  @override
   String get solicitarComoLlegaLoteOpcional =>
       'Cómo se llega al lote (opcional)';
 
@@ -1652,33 +1644,13 @@ class AppLocalizationsEs extends AppLocalizations {
       'Cultivos vecinos, líneas eléctricas, estado del lote';
 
   @override
-  String get solicitarLosPilotosPuedenAceptar =>
-      'Los pilotos pueden aceptar tu precio o proponer el suyo. Tú eliges la oferta que prefieras.';
-
-  @override
   String get solicitarPrecioPorHectarea => 'Precio por hectárea';
-
-  @override
-  String get solicitarPrecioExactoPorHectarea => 'Precio exacto por hectárea';
-
-  @override
-  String get solicitarPrecioExacto => 'Precio exacto';
-
-  @override
-  String get solicitarBs => 'Bs ';
-
-  @override
-  String get solicitarPor => 'por ha';
 
   @override
   String get solicitarTotalEstimado => 'Total estimado';
 
   @override
   String get solicitarBs2 => 'Bs —';
-
-  @override
-  String get solicitarPrecioFinalCalculaCon =>
-      'El precio final se calcula con las hectáreas realmente ejecutadas. Le pagas al piloto al terminar, fuera de la app.';
 
   @override
   String get solicitarPasoAnterior => 'Paso anterior';
@@ -1761,19 +1733,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get solicitarProductoLiquido => 'Líquido';
 
   @override
-  String get solicitarProductoLiquidoDetalle => 'Se aplica diluido';
-
-  @override
   String get solicitarProductoSolido => 'Sólido';
 
   @override
-  String get solicitarProductoSolidoDetalle => 'Granulado o en polvo';
-
-  @override
   String get solicitarNumeroAplicaciones => 'Número de aplicaciones';
-
-  @override
-  String get solicitarAplicacionesUnidad => 'aplicaciones';
 
   @override
   String get solicitarNuevaPropiedad => 'Nueva propiedad';
@@ -1787,14 +1750,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get solicitarGuardarPropiedad => 'Guardar propiedad';
-
-  @override
-  String solicitarPaso(int indice, int total, String etiqueta) {
-    return 'Paso $indice de $total · $etiqueta';
-  }
-
-  @override
-  String get solicitarPublicarLote => 'Nueva solicitud';
 
   @override
   String get solicitarPudimosCargarTusLotes => 'No pudimos cargar tus lotes';
@@ -1935,43 +1890,14 @@ class AppLocalizationsEs extends AppLocalizations {
   String get solicitarQueLoteFumigamos => '¿Dónde fumigamos?';
 
   @override
-  String get solicitarQueVamosAplicar => '¿Qué vamos a aplicar?';
-
-  @override
   String get solicitarCultivo => 'Cultivo';
 
   @override
   String get solicitarProducto => 'Productos';
 
   @override
-  String get solicitarCuandoNecesitas => '¿Cuándo lo necesitas?';
-
-  @override
-  String get solicitarDatosParaLosPilotos => 'Datos para los pilotos';
-
-  @override
-  String get solicitarCuantoPagasPorHectarea => '¿Cuánto pagas por hectárea?';
-
-  @override
   String get solicitarEscribePrecioParaVer =>
       'Escribe un precio para ver cuánto sería.';
-
-  @override
-  String solicitarHa2(String precio, String hectareas) {
-    return '$precio/ha × $hectareas';
-  }
-
-  @override
-  String get solicitarLote => 'Lote';
-
-  @override
-  String get solicitarSuperficie2 => 'Superficie';
-
-  @override
-  String get solicitarFecha => 'Fecha';
-
-  @override
-  String get solicitarReintentarPublicacion => 'Reintentar publicación';
 
   @override
   String get solicitarPublicarSolicitud => 'Publicar solicitud';
@@ -2318,10 +2244,7 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get solicitarEnviandoSolicitud => 'Enviando la solicitud';
-
-  @override
-  String get solicitarPasoLote => 'Lote';
+  String get solicitarPasoLote => 'Propiedad';
 
   @override
   String get solicitarPasoAplicacion => 'Aplicación';
@@ -2331,6 +2254,171 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get solicitarPasoPrecio => 'Precio';
+
+  @override
+  String publicarPasoDe(int actual, int total) {
+    return '$actual de $total';
+  }
+
+  @override
+  String publicarHectareasDe(String hectareas) {
+    return 'de $hectareas';
+  }
+
+  @override
+  String get publicarProductosVarios => '(puedes marcar varios)';
+
+  @override
+  String get publicarAplicacionesRango => 'De 1 a 10';
+
+  @override
+  String get publicarFechaDeseada => 'Fecha deseada';
+
+  @override
+  String get publicarSugerenciaUrgente =>
+      '¿Es urgente? Márcalo para avisar más seguido a los pilotos.';
+
+  @override
+  String get publicarMarcarUrgente => 'Marcar como urgente';
+
+  @override
+  String get publicarEsUrgente => 'Es urgente';
+
+  @override
+  String get publicarUrgenteAyuda =>
+      'Avisaremos a los pilotos más seguido y verán que es urgente. No cambia el precio: lo acuerdas con el piloto.';
+
+  @override
+  String get publicarFechaLimite => 'Fecha límite';
+
+  @override
+  String get publicarFechaLimiteAyuda =>
+      'El último día en que te sirve el trabajo.';
+
+  @override
+  String get publicarMotivo => 'Motivo';
+
+  @override
+  String get publicarMotivoPlaga => 'Plaga';
+
+  @override
+  String get publicarMotivoSiembra => 'Siembra';
+
+  @override
+  String get publicarMotivoCosecha => 'Cosecha';
+
+  @override
+  String get publicarMotivoClima => 'Clima';
+
+  @override
+  String get publicarMotivoOtro => 'Otro';
+
+  @override
+  String get publicarErrorFechaLimiteRequerida => 'Elige la fecha límite.';
+
+  @override
+  String get publicarErrorFechaLimitePasada =>
+      'Esa fecha límite ya pasó. Elige otra.';
+
+  @override
+  String publicarErrorFechaLimiteFueraDeRango(int dias) {
+    return 'Elige una fecha límite dentro de los próximos $dias días.';
+  }
+
+  @override
+  String get publicarErrorFechaLimiteAnterior =>
+      'La fecha límite no puede ser anterior a la fecha deseada.';
+
+  @override
+  String get publicarObservaciones => 'Observaciones';
+
+  @override
+  String get publicarPrecioPregunta => '¿Cuánto propones por hectárea?';
+
+  @override
+  String get publicarPorHectarea => 'por hectárea';
+
+  @override
+  String get publicarPrecioAyuda =>
+      'Los pilotos pueden aceptar o contraofertar. Tú eliges.';
+
+  @override
+  String get publicarJustificacion => 'Justificación';
+
+  @override
+  String publicarTotalDetalle(String hectareas, String precio) {
+    return '$hectareas × $precio';
+  }
+
+  @override
+  String get publicarNotaPago =>
+      'El pago se hace fuera de la app. El precio final será hectáreas ejecutadas × precio acordado.';
+
+  @override
+  String get publicarResumenPropiedad => 'Propiedad';
+
+  @override
+  String get publicarResumenAplicacion => 'Aplicación';
+
+  @override
+  String get publicarResumenCuando => 'Cuándo';
+
+  @override
+  String publicarAplicacionVeces(String productos, int veces) {
+    String _temp0 = intl.Intl.pluralLogic(
+      veces,
+      locale: localeName,
+      other: '$veces veces',
+      one: '1 vez',
+    );
+    return '$productos · $_temp0';
+  }
+
+  @override
+  String publicarCuandoUrgente(String fecha, String limite) {
+    return '$fecha · urgente hasta $limite';
+  }
+
+  @override
+  String get publicarCuentaNoAprobada =>
+      'Tu cuenta todavía no está aprobada. Podrás publicar solicitudes cuando la aprobemos.';
+
+  @override
+  String get publicarConfirmacionTitulo => 'Tu solicitud está publicada';
+
+  @override
+  String get publicarConfirmacionTexto =>
+      'Te avisaremos cuando lleguen ofertas de pilotos. Puedes negociar con hasta 3 a la vez.';
+
+  @override
+  String publicarConfirmacionResumen(
+    String hectareas,
+    String fecha,
+    String precio,
+  ) {
+    return '$hectareas · $fecha · $precio/ha';
+  }
+
+  @override
+  String publicarConfirmacionEstimado(String monto) {
+    return '$monto estimado';
+  }
+
+  @override
+  String get publicarVerMiSolicitud => 'Ver mi solicitud';
+
+  @override
+  String get publicarVolverAlInicio => 'Volver al inicio';
+
+  @override
+  String componentesCantidadMenos(String etiqueta) {
+    return '$etiqueta: restar';
+  }
+
+  @override
+  String componentesCantidadMas(String etiqueta) {
+    return '$etiqueta: sumar';
+  }
 
   @override
   String get accesoErrorCredenciales =>

@@ -8,6 +8,7 @@ import 'package:agrocom_field/nucleo/marketplace/demo/datos_demo.dart';
 import 'package:agrocom_field/nucleo/marketplace/dominio/dominio.dart';
 import 'package:agrocom_field/nucleo/marketplace/terrenos/fotos_terreno_repositorio.dart';
 import 'package:agrocom_field/nucleo/marketplace/terrenos/presentation/fotos_terreno_cubit.dart';
+import 'package:agrocom_field/nucleo/flavor.dart';
 import 'package:agrocom_field/nucleo/marketplace/ui/mapa_lote.dart';
 import 'package:agrocom_field/nucleo/ui/paleta_campo.dart';
 import 'package:agrocom_field/nucleo/ui/tema_campo.dart';
@@ -79,7 +80,8 @@ const contornoDePrueba = [
 ];
 
 /// Deja el formulario completo y parado en el paso del precio, con el lote
-/// «La Curva» (85,5 ha) para el martes 24 (urgente) o el jueves 26.
+/// «La Curva» (85,5 ha) para el martes 24 (`urgente`: además lo marca
+/// urgente con fecha límite el miércoles 25) o el jueves 26.
 Future<void> completarHastaPrecio(
   SolicitarCubit cubit, {
   bool urgente = false,
@@ -87,10 +89,15 @@ Future<void> completarHastaPrecio(
   await cubit.cargar();
   cubit
     ..elegirLote(cubit.state.lotes[1])
-    ..alternarProducto('Insecticida piretroide');
+    ..alternarProducto('Insecticida');
   await cubit.avanzar();
   await cubit.avanzar();
   cubit.elegirFecha(cubit.state.fechas[urgente ? 0 : 2]);
+  if (urgente) {
+    cubit
+      ..cambiarUrgente(true)
+      ..elegirFechaLimite(DateTime(2026, 11, 25));
+  }
   await cubit.avanzar();
 }
 
@@ -141,7 +148,7 @@ Widget envolver({
         supportedLocales: AppLocalizations.supportedLocales,
         locale: const Locale('es'),
         debugShowCheckedModeBanner: false,
-        theme: AgrocomThemeCampo.construir(modo: modo),
+        theme: AgrocomThemeCampo.construir(modo: modo, flavor: Flavor.cliente),
         builder: (context, hijo) => MediaQuery(
           data: MediaQuery.of(context).copyWith(
             textScaler: TextScaler.linear(escalaTexto),

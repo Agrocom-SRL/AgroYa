@@ -109,7 +109,11 @@ class ClienteHttp {
           );
         }
       }
-      throw OperacionRechazada(mensajeDeServidor(e.codigo, e.cuerpo));
+      throw OperacionRechazada(
+        mensajeDeServidor(e.codigo, e.cuerpo),
+        codigo: e.codigo,
+        motivo: codigoDeError(e.cuerpo),
+      );
     } on ApiExcepcionDesconocida {
       throw const OperacionRechazada(_mensajeGenerico);
     }

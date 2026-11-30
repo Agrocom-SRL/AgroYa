@@ -95,15 +95,48 @@ void main() {
       expect(error(DateTime(2026, 12, 7)), isNull);
     });
 
-    test('solo el pedido para mañana es urgente', () {
+    test('solo un pedido para mañana sugiere marcarla urgente', () {
       expect(
-        ReglasSolicitud.esUrgente(DateTime(2026, 11, 24), ahoraDePrueba),
+        ReglasSolicitud.sugerirUrgente(DateTime(2026, 11, 24), ahoraDePrueba),
         isTrue,
       );
       expect(
-        ReglasSolicitud.esUrgente(DateTime(2026, 11, 25), ahoraDePrueba),
+        ReglasSolicitud.sugerirUrgente(DateTime(2026, 11, 25), ahoraDePrueba),
         isFalse,
       );
     });
+  });
+
+  group('fecha límite de una urgente', () {
+    ErrorFechaLimite? error(DateTime? f, {DateTime? deseada}) =>
+        ReglasSolicitud.errorDeFechaLimite(
+          f,
+          ahoraDePrueba,
+          fechaDeseada: deseada,
+        );
+
+    test('se ofrece de hoy hasta el tope', () {
+      final fechas = ReglasSolicitud.fechasLimiteDisponibles(ahoraDePrueba);
+      expect(fechas.first, DateTime(2026, 11, 23));
+      expect(fechas.last, DateTime(2026, 12, 7));
+    });
+
+    test(
+      'obligatoria, no pasada, dentro del tope y no antes de la deseada',
+      () {
+        expect(error(null), ErrorFechaLimite.requerida);
+        expect(error(DateTime(2026, 11, 22)), ErrorFechaLimite.pasada);
+        expect(error(DateTime(2026, 12, 8)), ErrorFechaLimite.fueraDeRango);
+        expect(
+          error(DateTime(2026, 11, 24), deseada: DateTime(2026, 11, 26)),
+          ErrorFechaLimite.anteriorAFechaDeseada,
+        );
+        expect(error(DateTime(2026, 11, 23)), isNull);
+        expect(
+          error(DateTime(2026, 11, 26), deseada: DateTime(2026, 11, 26)),
+          isNull,
+        );
+      },
+    );
   });
 }

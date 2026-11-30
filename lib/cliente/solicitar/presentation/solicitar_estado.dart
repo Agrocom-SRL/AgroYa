@@ -3,9 +3,11 @@ import 'package:flutter/foundation.dart';
 
 import '../../../nucleo/marketplace/dominio/dominio.dart';
 import '../../contactos/domain/contacto.dart';
+import '../../cuenta/domain/cuenta_repositorio.dart' show EstadoCuentaCliente;
 import '../../solicitudes/domain/solicitud.dart';
 import '../domain/reglas_solicitud.dart';
-import '../domain/solicitud_repositorio.dart' show TipoProducto, TipoTerreno;
+import '../domain/solicitud_repositorio.dart'
+    show MotivoUrgencia, TipoProducto, TipoTerreno;
 
 /// Pasos del flujo, uno por pantalla.
 enum PasoSolicitud { lote, aplicacion, cuando, precio }
@@ -16,8 +18,9 @@ enum ModoLote { guardado, nueva }
 
 enum CargaSolicitud { cargando, lista, error }
 
-/// Por qué no salió la solicitud.
-enum FalloEnvio { sinConexion, rechazado, desconocido }
+/// Por qué no salió la solicitud. [cuentaNoAprobada] no es una pantalla de
+/// error: deja el formulario con la publicación bloqueada y su aviso.
+enum FalloEnvio { sinConexion, rechazado, cuentaNoAprobada, desconocido }
 
 const _sinCambio = Object();
 
@@ -32,6 +35,7 @@ class SolicitarEstado {
     this.productos = const [],
     this.cultivos = const [],
     this.fechas = const [],
+    this.fechasLimite = const [],
     this.paso = PasoSolicitud.lote,
     this.avanza = true,
     this.modoLote = ModoLote.guardado,
@@ -46,6 +50,10 @@ class SolicitarEstado {
     this.aplicaciones = 1,
     this.fecha,
     this.errorFecha,
+    this.urgente = false,
+    this.fechaLimite,
+    this.errorFechaLimite,
+    this.motivoUrgencia,
     this.accesos = '',
     this.observaciones = '',
     this.precioTexto = '',
@@ -56,6 +64,7 @@ class SolicitarEstado {
     this.solicitud,
     this.contactos = const [],
     this.contactoId,
+    this.estadoCuenta = EstadoCuentaCliente.aprobado,
   });
 
   /// Nace al abrir el formulario y viaja en cada reintento.
@@ -67,6 +76,9 @@ class SolicitarEstado {
 
   /// Fechas que se pueden elegir (anticipación mínima ya aplicada).
   final List<DateTime> fechas;
+
+  /// Fechas límite que se pueden elegir para una urgente (de hoy al tope).
+  final List<DateTime> fechasLimite;
   final PasoSolicitud paso;
 
   /// Sentido del último cambio de paso, para la transición.
@@ -100,6 +112,16 @@ class SolicitarEstado {
   final DateTime? fecha;
   final String? errorFecha;
 
+  /// La declaró el cliente con «Es urgente»; la app nunca la marca sola.
+  final bool urgente;
+
+  /// Fecha límite de la urgente: obligatoria mientras [urgente].
+  final DateTime? fechaLimite;
+  final ErrorFechaLimite? errorFechaLimite;
+
+  /// Motivo opcional de la urgencia.
+  final MotivoUrgencia? motivoUrgencia;
+
   /// Cómo se llega al lote, para los pilotos que lo evalúan.
   final String accesos;
   final String observaciones;
@@ -123,6 +145,21 @@ class SolicitarEstado {
 
   /// El contacto elegido para esta solicitud; por defecto, el principal.
   final int? contactoId;
+
+  /// Estado de aprobación conocido al abrir el flujo. Lo decide el servidor;
+  /// la app solo bloquea «Publicar solicitud» y explica por qué.
+  final EstadoCuentaCliente estadoCuenta;
+
+  /// La publicación está bloqueada porque la cuenta no está aprobada: lo
+  /// sabía al abrir el flujo o lo dijo el servidor al publicar (`403`).
+  bool get bloqueadaPorCuenta =>
+      !estadoCuenta.aprobada || falloEnvio == FalloEnvio.cuentaNoAprobada;
+
+  /// La fecha límite elegida no sirve para la fecha deseada: es anterior.
+  bool get _fechaLimiteValida =>
+      fechaLimite != null &&
+      errorFechaLimite == null &&
+      (fecha == null || !fechaLimite!.isBefore(fecha!));
 
   /// Superficie que sale del lote guardado; una propiedad nueva no la trae y
   /// el cliente la declara.
@@ -193,8 +230,8 @@ class SolicitarEstado {
           cultivo != null &&
           producto != null &&
           !errorDistancia,
-    PasoSolicitud.cuando => fecha != null,
-    PasoSolicitud.precio => precio != null && !enviando,
+    PasoSolicitud.cuando => fecha != null && (!urgente || _fechaLimiteValida),
+    PasoSolicitud.precio => precio != null && !enviando && !bloqueadaPorCuenta,
   };
 
   SolicitarEstado copiarCon({
@@ -203,6 +240,7 @@ class SolicitarEstado {
     List<String>? productos,
     List<String>? cultivos,
     List<DateTime>? fechas,
+    List<DateTime>? fechasLimite,
     PasoSolicitud? paso,
     bool? avanza,
     ModoLote? modoLote,
@@ -217,6 +255,10 @@ class SolicitarEstado {
     int? aplicaciones,
     Object? fecha = _sinCambio,
     Object? errorFecha = _sinCambio,
+    bool? urgente,
+    Object? fechaLimite = _sinCambio,
+    Object? errorFechaLimite = _sinCambio,
+    Object? motivoUrgencia = _sinCambio,
     String? accesos,
     String? observaciones,
     String? precioTexto,
@@ -227,6 +269,7 @@ class SolicitarEstado {
     Solicitud? solicitud,
     List<ContactoCliente>? contactos,
     Object? contactoId = _sinCambio,
+    EstadoCuentaCliente? estadoCuenta,
   }) => SolicitarEstado(
     claveIdempotencia: claveIdempotencia,
     carga: carga ?? this.carga,
@@ -234,6 +277,7 @@ class SolicitarEstado {
     productos: productos ?? this.productos,
     cultivos: cultivos ?? this.cultivos,
     fechas: fechas ?? this.fechas,
+    fechasLimite: fechasLimite ?? this.fechasLimite,
     paso: paso ?? this.paso,
     avanza: avanza ?? this.avanza,
     modoLote: modoLote ?? this.modoLote,
@@ -254,6 +298,16 @@ class SolicitarEstado {
     errorFecha: identical(errorFecha, _sinCambio)
         ? this.errorFecha
         : errorFecha as String?,
+    urgente: urgente ?? this.urgente,
+    fechaLimite: identical(fechaLimite, _sinCambio)
+        ? this.fechaLimite
+        : fechaLimite as DateTime?,
+    errorFechaLimite: identical(errorFechaLimite, _sinCambio)
+        ? this.errorFechaLimite
+        : errorFechaLimite as ErrorFechaLimite?,
+    motivoUrgencia: identical(motivoUrgencia, _sinCambio)
+        ? this.motivoUrgencia
+        : motivoUrgencia as MotivoUrgencia?,
     accesos: accesos ?? this.accesos,
     observaciones: observaciones ?? this.observaciones,
     precioTexto: precioTexto ?? this.precioTexto,
@@ -270,5 +324,6 @@ class SolicitarEstado {
     contactoId: identical(contactoId, _sinCambio)
         ? this.contactoId
         : contactoId as int?,
+    estadoCuenta: estadoCuenta ?? this.estadoCuenta,
   );
 }

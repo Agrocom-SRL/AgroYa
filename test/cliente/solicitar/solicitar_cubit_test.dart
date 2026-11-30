@@ -1,4 +1,5 @@
 import 'package:agrocom_field/cliente/contactos/data/contactos_demo.dart';
+import 'package:agrocom_field/cliente/cuenta/domain/cuenta_repositorio.dart';
 import 'package:agrocom_field/cliente/solicitar/domain/reglas_solicitud.dart';
 import 'package:agrocom_field/cliente/solicitar/domain/solicitud_repositorio.dart';
 import 'package:agrocom_field/cliente/solicitar/presentation/solicitar_cubit.dart';
@@ -92,11 +93,11 @@ void main() {
   test('los productos son casillas: se marcan varios', () async {
     await cubit.cargar();
     cubit
-      ..alternarProducto('Insecticida piretroide')
-      ..alternarProducto('Fertilizante foliar');
-    expect(cubit.state.producto, 'Insecticida piretroide, Fertilizante foliar');
-    cubit.alternarProducto('Insecticida piretroide');
-    expect(cubit.state.producto, 'Fertilizante foliar');
+      ..alternarProducto('Insecticida')
+      ..alternarProducto('Fertilizante');
+    expect(cubit.state.producto, 'Insecticida, Fertilizante');
+    cubit.alternarProducto('Insecticida');
+    expect(cubit.state.producto, 'Fertilizante');
   });
 
   test('tipo de terreno, distancia, tipo de producto y aplicaciones', () async {
@@ -128,7 +129,7 @@ void main() {
       await cubit.cargar();
       cubit
         ..elegirLote(cubit.state.lotes[1])
-        ..alternarProducto('Insecticida piretroide');
+        ..alternarProducto('Insecticida');
       await cubit.avanzar();
       expect(cubit.state.paso, PasoSolicitud.aplicacion);
 
@@ -211,15 +212,143 @@ void main() {
       ..retroceder();
     expect(cubit.state.paso, PasoSolicitud.aplicacion);
     expect(cubit.state.avanza, isFalse);
-    expect(cubit.state.producto, 'Insecticida piretroide');
+    expect(cubit.state.producto, 'Insecticida');
     expect(cubit.state.fecha, DateTime(2026, 11, 26));
     expect(cubit.state.precioTexto, '120');
     expect(cubit.state.observaciones, 'Línea eléctrica al sur');
   });
 
-  test('pedir para mañana marca la solicitud como urgente', () async {
-    await completarHastaPrecio(cubit, urgente: true);
-    expect(cubit.fechaUrgente, isTrue);
+  group('urgencia (ADR 0023)', () {
+    test(
+      'pedir para mañana solo sugiere marcarla: nunca la marca sola',
+      () async {
+        await completarHastaPrecio(cubit);
+        cubit.elegirFecha(cubit.state.fechas.first);
+        expect(cubit.sugerirUrgente, isTrue);
+        expect(cubit.state.urgente, isFalse);
+        cubit.elegirFecha(cubit.state.fechas[2]);
+        expect(cubit.sugerirUrgente, isFalse);
+      },
+    );
+
+    test('ya marcada, no se sugiere otra vez', () async {
+      await cubit.cargar();
+      cubit
+        ..elegirFecha(cubit.state.fechas.first)
+        ..cambiarUrgente(true);
+      expect(cubit.sugerirUrgente, isFalse);
+    });
+
+    test('urgente exige la fecha límite para seguir', () async {
+      await cubit.cargar();
+      cubit
+        ..elegirLote(cubit.state.lotes[1])
+        ..alternarProducto('Insecticida');
+      await cubit.avanzar();
+      await cubit.avanzar();
+      cubit
+        ..elegirFecha(cubit.state.fechas[2])
+        ..cambiarUrgente(true);
+      expect(cubit.state.puedeAvanzar, isFalse, reason: 'falta la límite');
+
+      cubit.elegirFechaLimite(DateTime(2026, 11, 25));
+      expect(
+        cubit.state.errorFechaLimite,
+        ErrorFechaLimite.anteriorAFechaDeseada,
+      );
+      expect(cubit.state.puedeAvanzar, isFalse);
+
+      cubit.elegirFechaLimite(DateTime(2026, 11, 28));
+      expect(cubit.state.errorFechaLimite, isNull);
+      expect(cubit.state.puedeAvanzar, isTrue);
+
+      cubit.cambiarUrgente(false);
+      expect(cubit.state.puedeAvanzar, isTrue, reason: 'ya no es urgente');
+    });
+
+    test('las fechas límite van de hoy al tope', () async {
+      await cubit.cargar();
+      expect(cubit.state.fechasLimite.first, DateTime(2026, 11, 23));
+      expect(cubit.state.fechasLimite, hasLength(15));
+      cubit.elegirFechaLimite(DateTime(2026, 12, 20));
+      expect(cubit.state.errorFechaLimite, ErrorFechaLimite.fueraDeRango);
+      cubit.elegirFechaLimite(DateTime(2026, 11, 22));
+      expect(cubit.state.errorFechaLimite, ErrorFechaLimite.pasada);
+    });
+
+    test('mover la fecha deseada después de la límite la descarta', () async {
+      await cubit.cargar();
+      cubit
+        ..elegirFecha(cubit.state.fechas.first)
+        ..cambiarUrgente(true)
+        ..elegirFechaLimite(DateTime(2026, 11, 25))
+        ..elegirFecha(DateTime(2026, 11, 27));
+      expect(cubit.state.fechaLimite, isNull);
+    });
+
+    test('el motivo es opcional y se quita tocándolo otra vez', () async {
+      await cubit.cargar();
+      cubit.elegirMotivoUrgencia(MotivoUrgencia.plaga);
+      expect(cubit.state.motivoUrgencia, MotivoUrgencia.plaga);
+      cubit.elegirMotivoUrgencia(MotivoUrgencia.plaga);
+      expect(cubit.state.motivoUrgencia, isNull);
+    });
+
+    test('se envía urgente con su fecha límite y su motivo', () async {
+      await completarHastaPrecio(cubit, urgente: true);
+      cubit
+        ..elegirMotivoUrgencia(MotivoUrgencia.clima)
+        ..cambiarPrecio('120');
+      await cubit.avanzar();
+      final enviada = repo.enviadas.single;
+      expect(enviada.urgente, isTrue);
+      expect(enviada.fechaLimite, DateTime(2026, 11, 25));
+      expect(enviada.motivoUrgencia, MotivoUrgencia.clima);
+    });
+
+    test('apagada, no viaja ni la fecha límite ni el motivo', () async {
+      await completarHastaPrecio(cubit, urgente: true);
+      cubit
+        ..elegirMotivoUrgencia(MotivoUrgencia.clima)
+        ..cambiarUrgente(false)
+        ..cambiarPrecio('120');
+      await cubit.avanzar();
+      final enviada = repo.enviadas.single;
+      expect(enviada.urgente, isFalse);
+      expect(enviada.fechaLimite, isNull);
+      expect(enviada.motivoUrgencia, isNull);
+    });
+  });
+
+  group('cuenta sin aprobar', () {
+    test('conocida al abrir: no deja publicar ni llama al servidor', () async {
+      final c = SolicitarCubit(
+        repo,
+        reloj: relojDePrueba,
+        claveIdempotencia: 'clave-p',
+        estadoCuenta: EstadoCuentaCliente.pendiente,
+      );
+      await completarHastaPrecio(c);
+      c.cambiarPrecio('120');
+      expect(c.state.bloqueadaPorCuenta, isTrue);
+      expect(c.state.puedeAvanzar, isFalse);
+      await c.publicar();
+      expect(repo.enviadas, isEmpty);
+      await c.close();
+    });
+
+    test('el 403 del servidor bloquea la publicación con su aviso', () async {
+      await completarHastaPrecio(cubit);
+      cubit.cambiarPrecio('120');
+      repo.demo.cuentaNoAprobada = true;
+      await cubit.avanzar();
+      expect(cubit.state.falloEnvio, FalloEnvio.cuentaNoAprobada);
+      expect(cubit.state.bloqueadaPorCuenta, isTrue);
+      expect(cubit.state.puedeAvanzar, isFalse);
+      expect(cubit.state.solicitud, isNull);
+      await cubit.publicar();
+      expect(repo.enviadas, hasLength(1), reason: 'no reintenta solo');
+    });
   });
 
   test('doble envío: una sola solicitud publicada', () async {
@@ -275,7 +404,7 @@ void main() {
       expect(cubit.state.paso, PasoSolicitud.precio);
       expect(cubit.state.hectareasTexto, '60');
       expect(cubit.state.precioTexto, '125');
-      expect(cubit.state.producto, 'Insecticida piretroide');
+      expect(cubit.state.producto, 'Insecticida');
       expect(cubit.state.fecha, DateTime(2026, 11, 26));
       expect(cubit.state.loteGuardado!.nombre, 'La Curva');
       expect(repo.almacen.solicitudes.length, antes);
@@ -296,7 +425,7 @@ void main() {
     await cubit.avanzar();
     cubit
       ..elegirCultivo('Soya')
-      ..alternarProducto('Fertilizante foliar')
+      ..alternarProducto('Fertilizante')
       ..elegirTipoProducto(TipoProducto.solido)
       ..cambiarAplicaciones(2);
     await cubit.avanzar();

@@ -10,6 +10,7 @@ class SolicitudDemo implements SolicitudRepositorio {
     this._almacen, {
     this.latencia = const Duration(milliseconds: 700),
     this.sinConexion = false,
+    this.cuentaNoAprobada = false,
   });
 
   final AlmacenDemoCliente _almacen;
@@ -19,16 +20,19 @@ class SolicitudDemo implements SolicitudRepositorio {
   /// `false`.
   bool sinConexion;
 
+  /// Simula una cuenta sin aprobar: [publicar] responde como el `403
+  /// cuenta_no_aprobada` del servidor.
+  bool cuentaNoAprobada;
+
   @override
   Future<List<Lote>> lotesDelCliente() async => _almacen.datos.lotes;
 
   @override
   Future<List<String>> productosSugeridos() async => const [
-    'Glifosato 480 SL + coadyuvante',
-    'Fungicida triazol + estrobilurina',
-    'Insecticida piretroide',
-    'Herbicida de preemergencia',
-    'Fertilizante foliar',
+    'Herbicida',
+    'Fungicida',
+    'Insecticida',
+    'Fertilizante',
   ];
 
   @override
@@ -46,6 +50,9 @@ class SolicitudDemo implements SolicitudRepositorio {
   Future<Solicitud> publicar(NuevaSolicitud s) async {
     await Future<void>.delayed(latencia);
     if (sinConexion || _almacen.sinRed) throw const SolicitudSinConexion();
+    if (cuentaNoAprobada) {
+      throw const SolicitudCuentaNoAprobada();
+    }
     final ahora = _almacen.ahora;
     final nueva = Solicitud(
       id: _almacen.nuevoId(),
