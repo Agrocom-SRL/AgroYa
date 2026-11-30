@@ -277,6 +277,10 @@ Las piezas que arman las pantallas del cliente (handoff «DronAgro Cliente»). S
 
 Todas las pantallas del cliente usan `BotonPrimarioCampo` y `BotonSecundarioCampo` para sus acciones y `BarraProgresoCampo` (`componentes/barra_progreso_campo.dart`: `fraccion`, `etiqueta` para el lector de pantalla, `alto`; en el cliente, borde de la paleta con relleno en el acento legible, y se desliza al valor nuevo salvo con «reducir movimiento») para el avance del servicio.
 
+### Burbujas de chat compartidas (ADR 0029)
+
+`BurbujaTextoChatCampo`, `BurbujaFotoChatCampo` y `EventoSistemaChatCampo` (`componentes/chat_campo.dart`, sobre el paquete `chat_bubbles`) las usa el chat del cliente y, desde la FASE 6, el chat del piloto (`proveedor/negociacion/presentation/chat_pantalla.dart`): un piloto solo manda texto, así que su pantalla usa `BurbujaTextoChatCampo` y deja `BurbujaFotoChatCampo`/`EventoSistemaChatCampo` para cuando el chat del piloto sume fotos o eventos del sistema. `BotonSecundarioCampo` del piloto también converge con el OutlinedButton suelto que algunas pantallas de `proveedor/negociacion` y `proveedor/ejecucion` dibujaban a mano con el tema por omisión.
+
 ## Dependencia nueva
 
 `flutter_svg: ^2.5.1` — solo la usa `lib/nucleo/ui/componentes/icono_agrocom.dart`. Motivo y alternativas descartadas en `docs/decisiones/0028-iconos-dedicados-en-svg.md`.

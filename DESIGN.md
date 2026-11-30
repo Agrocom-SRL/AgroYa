@@ -40,7 +40,7 @@ Cada color de acento tiene su `container` y `onContainer` (ver tokens) para chip
 
 ### Claro del cliente
 
-El flavor `cliente` usa en claro su propia paleta (`PaletaCampo.claroCliente`, `tokens.json` → `color.lightCliente`, handoff «DronAgro Cliente»); el `piloto` sigue con la columna «Claro» de arriba y el oscuro es común a los dos.
+El flavor `cliente` usa en claro su propia paleta (`PaletaCampo.claroCliente`, `tokens.json` → `color.lightCliente`, handoff «DronAgro Cliente»); el oscuro es común a los dos flavors.
 
 | Token | HEX | Uso | En código |
 |---|---|---|---|
@@ -60,6 +60,20 @@ El flavor `cliente` usa en claro su propia paleta (`PaletaCampo.claroCliente`, `
 Los campos y controles conservan `bordeFuerte` #7A877D (3:1 contra fondo y superficie); `border` queda para tarjetas y divisores.
 
 Post-it: `paper` #FFE680 → `paper2` #FFDA55, esquina `fold` #E8C13E y texto `onPaper`.
+
+### Claro del piloto (ADR 0029)
+
+El flavor `piloto` usa en claro `PaletaCampo.claroPiloto`: la misma familia que el claro del cliente, oscurecida donde hacía falta para que todo texto llegue a AAA (7:1) — el piloto trabaja siempre a pleno sol y con guantes, también en su claro, no solo en el oscuro. `fondo`, `superficie`, `ambar` y el resto de los fondos son iguales a los del cliente; cambia el texto y los cuatro semánticos:
+
+| Token | Cliente (AA) | Piloto (AAA) | En código |
+|---|---|---|---|
+| muted | #5E6A64 | #47504C | `textoSecundario` |
+| green-700 (acento) | #1B6B43 | #155535 | `acento`, `acentoTexto`, `exito`, `apoyo` |
+| amber-text | #8A5A00 | #6B4600 | `alerta` |
+| error | #A12727 | #902323 | `error` |
+| info | #14577F | #135379 | `info` |
+
+`texto` (#1F2623) ya era AAA y no cambia. Ratios y el porqué de cada ajuste en el ADR 0029.
 
 Reglas:
 - Nunca escribas un HEX en un widget: siempre usa tokens semánticos.
@@ -173,3 +187,4 @@ Escala del cliente (sin color: lo pone la paleta): `saludo` 24/800, `tituloPagin
   - 2026-11-30: «Publicar solicitud» con la ✕ a la derecha de la cabecera, el tipo de producto antes de los productos, la fecha en un calendario de año, mes y día (`CalendarioBloquesCampo`) y la foto del cultivo en la propiedad de cada paso; las acciones secundarias del cliente quedan en green-700.
   - 2026-11-30: los mapas del cliente se abren a pantalla completa y el contenido que los acompaña va en una hoja de dos alturas (`MapaConHojaCampo`): Propiedades en modo mapa, Agregar propiedad y el paso 1 de «Publicar solicitud»; el mapa del detalle de la solicitud se abre a pantalla completa. Los calendarios de «Publicar solicitud» se pliegan a una fila «fecha · Cambiar» al elegir el día.
   - 2026-11-27: se agregan íconos dedicados del dominio en SVG (`flutter_svg`, ADR 0028), listas paginadas, el ciclo de envío (`BotonEnvioCampo`), avisos jerarquizados (`ChipNotaCampo`), transiciones de página (`TransicionesCampo`) y el mapa expandible (`MapaExpandibleCampo`). Detalle y ejemplos en `docs/diseno/componentes.md`.
+  - 2026-11-30: el piloto adopta la familia de color del cliente en su claro, oscurecida para AAA (`PaletaCampo.claroPiloto`, ADR 0029); el mapa de solicitudes, ofertar/negociación y el servicio en el lote migran sus piezas sueltas a `BotonSecundarioCampo` y `BurbujaTextoChatCampo`. El oscuro no cambia.
