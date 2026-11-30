@@ -21,6 +21,7 @@ class BotonPrimarioCampo extends StatelessWidget {
     required this.onPressed,
     this.cargando = false,
     this.icono,
+    this.iconoDespues,
     this.anchoCompleto = false,
     super.key,
   });
@@ -31,6 +32,10 @@ class BotonPrimarioCampo extends StatelessWidget {
 
   /// Ícono opcional a la izquierda de la etiqueta; nunca reemplaza al texto.
   final IconData? icono;
+
+  /// Ícono opcional a la derecha de la etiqueta («Continuar →»), para una
+  /// acción que lleva al paso siguiente.
+  final IconData? iconoDespues;
 
   /// Ocupa todo el ancho disponible (acción principal anclada al pie).
   final bool anchoCompleto;
@@ -65,14 +70,16 @@ class BotonPrimarioCampo extends StatelessWidget {
                   color: paleta.sobreAmbar,
                 ),
               )
-            : icono == null
+            : icono == null && iconoDespues == null
             ? Text(texto, textAlign: TextAlign.center, style: etiqueta)
             : Row(
                 mainAxisSize: MainAxisSize.min,
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(icono, size: 22),
-                  SizedBox(width: tema.separacionIconoBoton),
+                  if (icono != null) ...[
+                    Icon(icono, size: 22),
+                    SizedBox(width: tema.separacionIconoBoton),
+                  ],
                   Flexible(
                     child: Text(
                       texto,
@@ -80,6 +87,10 @@ class BotonPrimarioCampo extends StatelessWidget {
                       style: etiqueta,
                     ),
                   ),
+                  if (iconoDespues != null) ...[
+                    SizedBox(width: tema.separacionIconoBoton),
+                    Icon(iconoDespues, size: 22),
+                  ],
                 ],
               ),
       ),
