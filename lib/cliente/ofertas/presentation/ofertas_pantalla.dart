@@ -9,6 +9,7 @@ import '../../../nucleo/ui/componentes/componentes_campo.dart';
 import '../../../nucleo/ui/paleta_campo.dart';
 import '../../../nucleo/ui/tipografia_campo.dart';
 import '../../../nucleo/ui/tokens_campo.dart';
+import '../../comun/presentation/cabecera_pagina_cliente.dart';
 import '../../comun/presentation/estado_falla.dart';
 import '../../comun/presentation/foto_remota.dart';
 import '../../cuenta/domain/cuenta_repositorio.dart';
@@ -121,24 +122,31 @@ class _VistaState extends State<_Vista> {
           body: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              CabeceraVerdeCampo(
+              // La banda de pasto con solo el título; lo que se compara
+              // (la solicitud y tu precio) va debajo en pastillas blancas,
+              // no apretado en la esquina.
+              CabeceraPaginaCliente(
                 titulo: l10n.ofertasTitulo,
-                subtitulo: s == null
-                    ? null
-                    : l10n.ofertasResumenSolicitud(
+                alVolver: puedeVolver
+                    ? () => Navigator.of(context).maybePop()
+                    : null,
+                pastillas: [
+                  if (s != null) ...[
+                    PastillaCabecera(
+                      l10n.ofertasResumenSolicitud(
                         s.cultivo,
                         s.lote.nombre,
                         FormatoMarketplace.hectareas(s.hectareas),
                       ),
-                etiquetaDato: s == null ? null : l10n.ofertasTuPrecio,
-                dato: s == null
-                    ? null
-                    : l10n.ofertasBsHa(
-                        FormatoMarketplace.bsNumero(s.precioHaPropuesto),
-                      ),
-                alVolver: puedeVolver
-                    ? () => Navigator.of(context).maybePop()
-                    : null,
+                      icono: Icons.landscape_outlined,
+                    ),
+                    PastillaCabecera(
+                      '${l10n.ofertasTuPrecio}: ${l10n.ofertasBsHa(FormatoMarketplace.bsNumero(s.precioHaPropuesto))}',
+                      icono: Icons.sell_outlined,
+                      clave: const ValueKey('ofertas-tu-precio'),
+                    ),
+                  ],
+                ],
               ),
               Expanded(
                 child: switch (estado.fase) {
