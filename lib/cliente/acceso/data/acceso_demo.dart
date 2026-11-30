@@ -1,3 +1,5 @@
+import '../../../nucleo/legal/data/legal_demo.dart';
+import '../../../nucleo/legal/domain/legal.dart';
 import '../../../nucleo/marketplace/demo/datos_demo.dart';
 import '../../demo/almacen_demo_cliente.dart';
 import '../domain/acceso_repositorio.dart';
@@ -9,7 +11,12 @@ import '../domain/acceso_repositorio.dart';
 /// - usuario [usuarioSinConexion]: responde como si no hubiera red;
 /// - contraseña [contrasenaIncorrecta]: credenciales inválidas;
 /// - registro con [usuarioOcupado]: error de validación junto al campo;
-/// - registro con [usuarioYaRegistrado]: `409 cuenta_ya_registrada`.
+/// - registro con [usuarioYaRegistrado]: `409 cuenta_ya_registrada`;
+/// - registro con [usuarioTerminosViejos]: `422 version_legal_desactualizada`
+///   mientras no acepte los términos nuevos de
+///   [LegalDemo.vigentesNuevasDemo].
+///
+/// El registro no necesita red: las versiones legales salen de [LegalDemo].
 class AccesoDemo implements AccesoRepositorio {
   AccesoDemo(
     this._almacen, {
@@ -23,6 +30,7 @@ class AccesoDemo implements AccesoRepositorio {
   static const usuarioSinConexion = 'sinred';
   static const usuarioOcupado = 'ocupado';
   static const usuarioYaRegistrado = 'yaregistrado';
+  static const usuarioTerminosViejos = 'terminosviejos';
   static const contrasenaIncorrecta = 'incorrecta';
 
   /// El cliente ficticio de los datos demo.
@@ -81,6 +89,11 @@ class AccesoDemo implements AccesoRepositorio {
         MotivoFalloAcceso.cuentaYaRegistrada,
         tipoCuenta: 'cliente',
       );
+    }
+    final nuevos = LegalDemo.vigentesNuevasDemo.terminos.version;
+    if (c == usuarioTerminosViejos &&
+        datos.aceptacion.terminosVersion != nuevos) {
+      throw const VersionLegalDesactualizada(LegalDemo.vigentesNuevasDemo);
     }
     if (c == usuarioOcupado) {
       throw const AccesoExcepcion(
