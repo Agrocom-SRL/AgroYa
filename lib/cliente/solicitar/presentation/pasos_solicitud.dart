@@ -883,7 +883,7 @@ class _PasoPrecioState extends State<PasoPrecio> {
             minimo: Decimal.one,
             prefijo: 'Bs',
             unidad: l10n.publicarPorHectarea,
-            lado: ObjetivoTactilCampo.minimo + EspaciadoCampo.xs,
+            lado: SelectorCantidadCampo.ladoPrecio,
             estiloValor: TipografiaCampo.cifraHeroe,
             expandido: true,
             editable: true,

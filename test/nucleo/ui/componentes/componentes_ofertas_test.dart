@@ -1,6 +1,6 @@
 // Piezas del comparador de ofertas del cliente (handoff «DronAgro Cliente»,
-// 1i y 1j): el selector −/+ de una cantidad exacta, la tarjeta de oferta
-// plegable, la cabecera verde de página y la pastilla de marca.
+// 1i y 1j): la tarjeta de oferta plegable, la cabecera verde de página y la
+// pastilla de marca. El selector −/+ se prueba en componentes_publicar_test.
 
 import 'package:agrocom_field/l10n/app_localizations.dart';
 import 'package:agrocom_field/nucleo/flavor.dart';
@@ -8,7 +8,6 @@ import 'package:agrocom_field/nucleo/marketplace/ui/marketplace_ui.dart';
 import 'package:agrocom_field/nucleo/ui/componentes/componentes_campo.dart';
 import 'package:agrocom_field/nucleo/ui/paleta_campo.dart';
 import 'package:agrocom_field/nucleo/ui/tema_campo.dart';
-import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -30,127 +29,7 @@ Widget _app(Widget hijo, {double escala = 1}) => MaterialApp(
   ),
 );
 
-Decimal _d(String v) => Decimal.parse(v);
-
-/// Un selector con su valor en un `StatefulBuilder`, como lo usa una hoja.
-Widget _selector({
-  required Decimal inicial,
-  Decimal? paso,
-  Decimal? minimo,
-  Decimal? maximo,
-  void Function(Decimal)? alCambiar,
-  bool bloqueado = false,
-}) {
-  var valor = inicial;
-  return StatefulBuilder(
-    builder: (context, setState) => SelectorCantidadCampo(
-      valor: valor,
-      paso: paso,
-      minimo: minimo,
-      maximo: maximo,
-      etiqueta: 'Precio',
-      etiquetaMenos: 'Bajar',
-      etiquetaMas: 'Subir',
-      leyenda: 'por ha',
-      formato: (v) => 'Bs $v',
-      onChanged: bloqueado
-          ? null
-          : (v) {
-              alCambiar?.call(v);
-              setState(() => valor = v);
-            },
-    ),
-  );
-}
-
 void main() {
-  group('SelectorCantidadCampo', () {
-    testWidgets('sube y baja de a paso con Decimal exacto', (tester) async {
-      final vistos = <Decimal>[];
-      await tester.pumpWidget(
-        _app(
-          _selector(inicial: _d('0.3'), paso: _d('0.1'), alCambiar: vistos.add),
-        ),
-      );
-      expect(find.text('Bs 0.3'), findsOneWidget);
-      await tester.tap(find.byKey(const ValueKey('selector-cantidad-mas')));
-      await tester.pump();
-      // 0,3 + 0,1 es 0,4 exacto (en double sería 0,4000000000000001).
-      expect(vistos.single, _d('0.4'));
-      expect(find.text('Bs 0.4'), findsOneWidget);
-      await tester.tap(find.byKey(const ValueKey('selector-cantidad-menos')));
-      await tester.pump();
-      await tester.tap(find.byKey(const ValueKey('selector-cantidad-menos')));
-      await tester.pump();
-      expect(find.text('Bs 0.2'), findsOneWidget);
-      expect(find.text('por ha'), findsOneWidget);
-    });
-
-    testWidgets('no pasa del mínimo ni del máximo', (tester) async {
-      await tester.pumpWidget(
-        _app(_selector(inicial: _d('2'), minimo: _d('1'), maximo: _d('3'))),
-      );
-      IconButton boton(String clave) =>
-          tester.widget<IconButton>(find.byKey(ValueKey(clave)));
-      await tester.tap(find.byKey(const ValueKey('selector-cantidad-menos')));
-      await tester.pump();
-      expect(find.text('Bs 1'), findsOneWidget);
-      expect(boton('selector-cantidad-menos').onPressed, isNull);
-      await tester.tap(find.byKey(const ValueKey('selector-cantidad-mas')));
-      await tester.pump();
-      await tester.tap(find.byKey(const ValueKey('selector-cantidad-mas')));
-      await tester.pump();
-      expect(find.text('Bs 3'), findsOneWidget);
-      expect(boton('selector-cantidad-mas').onPressed, isNull);
-    });
-
-    testWidgets('sin onChanged queda bloqueado', (tester) async {
-      await tester.pumpWidget(
-        _app(_selector(inicial: _d('5'), bloqueado: true)),
-      );
-      for (final k in ['selector-cantidad-menos', 'selector-cantidad-mas']) {
-        expect(
-          tester.widget<IconButton>(find.byKey(ValueKey(k))).onPressed,
-          isNull,
-        );
-      }
-    });
-
-    testWidgets('botones de 52 y se anuncia como control ajustable', (
-      tester,
-    ) async {
-      final semantica = tester.ensureSemantics();
-      await tester.pumpWidget(_app(_selector(inicial: _d('82'))));
-      expect(
-        tester.getSize(find.byKey(const ValueKey('selector-cantidad-mas'))),
-        const Size.square(SelectorCantidadCampo.ladoBoton),
-      );
-      expect(
-        tester.getSemantics(find.byType(SelectorCantidadCampo)),
-        matchesSemantics(
-          label: 'Precio',
-          value: 'Bs 82',
-          increasedValue: 'Bs 83',
-          decreasedValue: 'Bs 81',
-          hasIncreaseAction: true,
-          hasDecreaseAction: true,
-        ),
-      );
-      semantica.dispose();
-    });
-
-    testWidgets('al 200 % la cifra se achica en vez de desbordar', (
-      tester,
-    ) async {
-      tester.view.physicalSize = const Size(360, 640);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
-      await tester.pumpWidget(_app(_selector(inicial: _d('12345')), escala: 2));
-      expect(tester.takeException(), isNull);
-      expect(find.text('Bs 12345'), findsOneWidget);
-    });
-  });
-
   group('TarjetaOfertaCampo', () {
     Widget tarjeta({bool expandida = false, VoidCallback? alExpandir}) =>
         TarjetaOfertaCampo(

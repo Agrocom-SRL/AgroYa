@@ -483,7 +483,7 @@ void main() {
       await abrir(tester, almacen, _ofertas('4101'), v);
       await desplegar(tester, 'of-4101-c');
       await tocar(tester, 'contraofertar-of-4101-c');
-      await tocar(tester, 'selector-cantidad-mas');
+      await tocar(tester, 'selector-mas');
     });
 
     matriz('ofertas_confirmar_eleccion', (tester, v) async {

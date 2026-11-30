@@ -113,7 +113,7 @@ void main() {
       expect(find.text('Bs 82'), findsOneWidget);
       // 210 ha × Bs 82.
       expect(find.text('Bs 17.220'), findsOneWidget);
-      await tester.tap(find.byKey(const ValueKey('selector-cantidad-menos')));
+      await tester.tap(find.byKey(const ValueKey('selector-menos')));
       await tester.pump();
       expect(find.text('Bs 81'), findsOneWidget);
       expect(find.text('Bs 17.010'), findsOneWidget);

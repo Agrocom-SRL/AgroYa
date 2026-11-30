@@ -1,5 +1,6 @@
 // Componentes que agrega el flujo «Publicar solicitud» del cliente
-// (handoff «DronAgro Cliente», 1f y 1g): selector −/+, tarjeta de total,
+// (handoff «DronAgro Cliente», 1f y 1g): selector −/+ (también el de la
+// contraoferta, 1j), tarjeta de total,
 // tarjeta de resumen, fila seleccionable y el ícono final del botón
 // principal.
 
@@ -64,6 +65,83 @@ void main() {
         find.bySemanticsLabel('Número de aplicaciones: sumar'),
         findsOneWidget,
       );
+    });
+
+    testWidgets('paso decimal exacto: 0,3 + 0,1 es 0,4', (tester) async {
+      var valor = Decimal.parse('0.3');
+      final vistos = <Decimal>[];
+      await tester.pumpWidget(
+        _app(
+          StatefulBuilder(
+            builder: (context, setState) => SelectorCantidadCampo(
+              valor: valor,
+              paso: Decimal.parse('0.1'),
+              etiqueta: 'Precio',
+              onCambio: (v) {
+                vistos.add(v);
+                setState(() => valor = v);
+              },
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.byKey(const ValueKey('selector-mas')));
+      await tester.pump();
+      // En double sería 0,4000000000000001.
+      expect(vistos.single, Decimal.parse('0.4'));
+      expect(find.text('0,4'), findsOneWidget);
+    });
+
+    testWidgets('sin onCambio queda bloqueado', (tester) async {
+      await tester.pumpWidget(
+        _app(
+          SelectorCantidadCampo(
+            valor: Decimal.fromInt(5),
+            etiqueta: 'Precio',
+            onCambio: null,
+          ),
+        ),
+      );
+      for (final k in ['selector-menos', 'selector-mas']) {
+        expect(
+          tester.getSemantics(find.byKey(ValueKey(k))),
+          matchesSemantics(isButton: true, hasEnabledState: true),
+        );
+      }
+    });
+
+    testWidgets('la cifra se anuncia como control ajustable y los botones '
+        'con sus etiquetas propias', (tester) async {
+      final semantica = tester.ensureSemantics();
+      var valor = Decimal.fromInt(82);
+      await tester.pumpWidget(
+        _app(
+          StatefulBuilder(
+            builder: (context, setState) => SelectorCantidadCampo(
+              valor: valor,
+              etiqueta: 'Precio',
+              etiquetaMenos: 'Bajar el precio',
+              etiquetaMas: 'Subir el precio',
+              formato: (v) => 'Bs $v',
+              onCambio: (v) => setState(() => valor = v),
+            ),
+          ),
+        ),
+      );
+      expect(
+        tester.getSemantics(find.bySemanticsLabel('Precio')),
+        matchesSemantics(
+          label: 'Precio',
+          value: 'Bs 82',
+          increasedValue: 'Bs 83',
+          decreasedValue: 'Bs 81',
+          hasIncreaseAction: true,
+          hasDecreaseAction: true,
+        ),
+      );
+      expect(find.bySemanticsLabel('Bajar el precio'), findsOneWidget);
+      expect(find.bySemanticsLabel('Subir el precio'), findsOneWidget);
+      semantica.dispose();
     });
 
     testWidgets('en el mínimo «−» queda deshabilitado', (tester) async {

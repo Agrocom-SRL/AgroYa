@@ -612,7 +612,7 @@ void main() {
         expect(find.text('Bs 110/ha'), findsWidgets);
         // Parte del punto medio entre su oferta y tu precio.
         expect(find.text('Bs 115'), findsOneWidget);
-        await tester.tap(find.byKey(const ValueKey('selector-cantidad-mas')));
+        await tester.tap(find.byKey(const ValueKey('selector-mas')));
         await asentar(tester, veces: 2);
         expect(find.text('Bs 116'), findsOneWidget);
         expect(

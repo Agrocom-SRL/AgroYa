@@ -18,14 +18,18 @@ import '../tokens_campo.dart';
 /// interpreta quien lo usa. Los botones avisan por [onCambio] y reescriben
 /// el campo con [formatoEdicion].
 ///
-/// Sin estado de negocio: el valor vive en el cubit de la pantalla. Con el
-/// texto muy ampliado la cifra pasa a su propia línea, sobre los botones,
-/// para no cortarse.
+/// Sin estado de negocio: el valor vive en el cubit de la pantalla. Sin
+/// [onCambio] queda bloqueado. Con el texto muy ampliado la cifra pasa a su
+/// propia línea, sobre los botones, para no cortarse. El lector de pantalla
+/// anuncia la cifra como un control ajustable ([etiqueta], valor, subir y
+/// bajar con los gestos del sistema) y cada botón con su propia etiqueta.
 class SelectorCantidadCampo extends StatefulWidget {
   const SelectorCantidadCampo({
     required this.valor,
     required this.onCambio,
     required this.etiqueta,
+    this.etiquetaMenos,
+    this.etiquetaMas,
     this.paso,
     this.minimo,
     this.maximo,
@@ -46,12 +50,17 @@ class SelectorCantidadCampo extends StatefulWidget {
   /// El valor actual; `null` si todavía no hay (se muestra «—»).
   final Decimal? valor;
 
-  /// El valor nuevo tras tocar − o +.
-  final ValueChanged<Decimal> onCambio;
+  /// El valor nuevo tras tocar − o +; nulo = bloqueado.
+  final ValueChanged<Decimal>? onCambio;
 
   /// Qué se ajusta («Número de aplicaciones»); lo anuncia el lector de
   /// pantalla junto con el valor.
   final String etiqueta;
+
+  /// Etiquetas propias de los botones («Bajar el precio»); por defecto,
+  /// «[etiqueta]: restar» y «[etiqueta]: sumar».
+  final String? etiquetaMenos;
+  final String? etiquetaMas;
 
   /// Cuánto cambia con cada toque; por defecto 1.
   final Decimal? paso;
@@ -72,8 +81,12 @@ class SelectorCantidadCampo extends StatefulWidget {
   /// Debajo de la cifra, en 13 secundario («por hectárea»).
   final String? unidad;
 
-  /// Lado de los botones: 48 (aplicaciones) o 52 (precio).
+  /// Lado de los botones: 48 (aplicaciones) o [ladoPrecio] (precio).
   final double lado;
+
+  /// Lado de los botones junto a un precio (publicar, contraofertar).
+  static const double ladoPrecio =
+      ObjetivoTactilCampo.minimo + EspaciadoCampo.xs;
 
   /// Estilo de la cifra: `cifraMedia` (20/700) o `cifraHeroe` (36/700).
   final TextStyle estiloValor;
@@ -115,12 +128,13 @@ class _SelectorCantidadCampoState extends State<SelectorCantidadCampo> {
 
   bool get _puedeBajar {
     final v = widget.valor;
-    if (v == null) return false;
+    if (v == null || widget.onCambio == null) return false;
     final min = widget.minimo;
     return min == null || v - _paso >= min;
   }
 
   bool get _puedeSubir {
+    if (widget.onCambio == null) return false;
     final v = widget.valor;
     final max = widget.maximo;
     if (v == null) return true;
@@ -136,15 +150,22 @@ class _SelectorCantidadCampoState extends State<SelectorCantidadCampo> {
         selection: TextSelection.collapsed(offset: texto.length),
       );
     }
-    widget.onCambio(nuevo);
+    widget.onCambio?.call(nuevo);
   }
 
-  void _bajar() => _cambiar(widget.valor! - _paso);
+  Decimal get _bajado => widget.valor! - _paso;
 
-  void _subir() {
+  Decimal get _subido {
     final v = widget.valor;
-    _cambiar(v == null ? (widget.minimo ?? _paso) : v + _paso);
+    return v == null ? (widget.minimo ?? _paso) : v + _paso;
   }
+
+  void _bajar() => _cambiar(_bajado);
+
+  void _subir() => _cambiar(_subido);
+
+  String _conPrefijo(String texto) =>
+      widget.prefijo == null ? texto : '${widget.prefijo} $texto';
 
   @override
   Widget build(BuildContext context) {
@@ -166,14 +187,16 @@ class _SelectorCantidadCampoState extends State<SelectorCantidadCampo> {
           )
         : Semantics(
             label: widget.etiqueta,
-            value: textoValor,
+            value: _conPrefijo(textoValor),
+            increasedValue: _puedeSubir ? _conPrefijo(_formato(_subido)) : null,
+            decreasedValue: _puedeBajar ? _conPrefijo(_formato(_bajado)) : null,
+            onIncrease: _puedeSubir ? _subir : null,
+            onDecrease: _puedeBajar ? _bajar : null,
             excludeSemantics: true,
             child: FittedBox(
               fit: BoxFit.scaleDown,
               child: Text(
-                widget.prefijo == null
-                    ? textoValor
-                    : '${widget.prefijo} $textoValor',
+                _conPrefijo(textoValor),
                 textAlign: TextAlign.center,
                 style: estilo,
               ),
@@ -208,14 +231,17 @@ class _SelectorCantidadCampoState extends State<SelectorCantidadCampo> {
     final menos = _BotonCantidad(
       clave: const ValueKey('selector-menos'),
       icono: Icons.remove_rounded,
-      etiqueta: l10n.componentesCantidadMenos(widget.etiqueta),
+      etiqueta:
+          widget.etiquetaMenos ??
+          l10n.componentesCantidadMenos(widget.etiqueta),
       lado: widget.lado,
       onTap: _puedeBajar ? _bajar : null,
     );
     final mas = _BotonCantidad(
       clave: const ValueKey('selector-mas'),
       icono: Icons.add_rounded,
-      etiqueta: l10n.componentesCantidadMas(widget.etiqueta),
+      etiqueta:
+          widget.etiquetaMas ?? l10n.componentesCantidadMas(widget.etiqueta),
       lado: widget.lado,
       onTap: _puedeSubir ? _subir : null,
     );
