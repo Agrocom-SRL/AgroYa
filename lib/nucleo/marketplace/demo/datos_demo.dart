@@ -455,6 +455,33 @@ class DatosDemo {
         puntaje: 5,
         fecha: hace(const Duration(days: 27)),
       ),
+      CalificacionRecibida(
+        servicioId: 'srv-1024',
+        autor: 'Jorge Suárez Ribera',
+        puntaje: 4,
+        fecha: hace(const Duration(days: 44)),
+        comentario: 'Buen trato. El agua para la mezcla tardó un poco.',
+      ),
+      CalificacionRecibida(
+        servicioId: 'srv-1017',
+        autor: 'Carla Méndez Paz',
+        puntaje: 5,
+        fecha: hace(const Duration(days: 61)),
+        comentario: 'Pago puntual y el lote tal como lo describió.',
+      ),
+      CalificacionRecibida(
+        servicioId: 'srv-1009',
+        autor: 'Ana Lucía Gutiérrez',
+        puntaje: 3,
+        fecha: hace(const Duration(days: 85)),
+        comentario: 'Cambió la hora de inicio dos veces.',
+      ),
+      CalificacionRecibida(
+        servicioId: 'srv-1002',
+        autor: 'Rodrigo Sandoval',
+        puntaje: 5,
+        fecha: hace(const Duration(days: 112)),
+      ),
     ];
   }
 

@@ -66,6 +66,10 @@ class CalificacionDemo implements CalificacionRepositorio {
     return ResumenCalificaciones(
       promedio: lista.isEmpty ? 0 : suma / lista.length,
       total: lista.length,
+      porPuntaje: {
+        for (var p = 5; p >= 1; p--)
+          p: lista.where((c) => c.puntaje == p).length,
+      },
       recientes: lista,
     );
   }
