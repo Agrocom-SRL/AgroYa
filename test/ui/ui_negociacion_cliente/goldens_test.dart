@@ -1,7 +1,8 @@
 // Goldens de las pantallas del cliente de la negociación: lista de
 // solicitudes, detalle, ofertas, seguimiento, chat, calificación y reclamo.
-// Cada pantalla principal se captura en claro (teléfono chico y grande), en
-// oscuro (grande) y con el texto al 200 % (chico); los estados secundarios
+// Todas se montan con el tema del cliente (`Flavor.cliente`). Cada pantalla
+// principal se captura en claro (teléfono chico y grande) y con el texto al
+// 200 % (chico); los estados secundarios
 // (carga, vacío, error, sin señal, éxito) se capturan una vez. Un desborde de
 // layout hace fallar la prueba antes de comparar.
 //
@@ -14,13 +15,16 @@ import 'dart:typed_data';
 
 import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:agrocom_field/cliente/cuenta/domain/cuenta_repositorio.dart';
 import 'package:agrocom_field/cliente/demo/almacen_demo_cliente.dart';
 import 'package:agrocom_field/cliente/di/dependencias_cliente.dart';
 import 'package:agrocom_field/cliente/ofertas/domain/comparador_ofertas.dart';
 import 'package:agrocom_field/cliente/ofertas/domain/oferta_recibida.dart';
 import 'package:agrocom_field/cliente/ofertas/domain/ofertas_repositorio.dart';
+import 'package:agrocom_field/cliente/ofertas/presentation/ofertas_cubit.dart';
 import 'package:agrocom_field/cliente/ofertas/presentation/ofertas_pantalla.dart';
 import 'package:agrocom_field/cliente/problema/presentation/reportar_problema_pantalla.dart';
 import 'package:agrocom_field/cliente/seguimiento/data/seguimiento_demo.dart';
@@ -34,6 +38,7 @@ import 'package:agrocom_field/cliente/solicitudes/domain/solicitud.dart';
 import 'package:agrocom_field/cliente/solicitudes/domain/solicitudes_repositorio.dart';
 import 'package:agrocom_field/cliente/solicitudes/presentation/historial_pantalla.dart';
 import 'package:agrocom_field/cliente/solicitudes/presentation/solicitud_detalle_pantalla.dart';
+import 'package:agrocom_field/nucleo/flavor.dart';
 
 import 'ayudas.dart';
 
@@ -64,6 +69,23 @@ class _OfertasPendientes implements OfertasRepositorio {
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+/// Cuenta del cliente todavía sin aprobar.
+class _CuentaPendiente implements CuentaRepositorio {
+  _CuentaPendiente(this._almacen);
+
+  final AlmacenDemoCliente _almacen;
+
+  @override
+  Future<CuentaCliente> cuenta() async => CuentaCliente(
+    nombre: 'Cliente de prueba',
+    empresa: '',
+    telefono: '',
+    usuario: 'cliente',
+    serviciosTotales: _almacen.solicitudes.length,
+    estado: EstadoCuentaCliente.pendiente,
+  );
 }
 
 /// Seguimiento que delega en la demo pero decide la ubicación del piloto.
@@ -183,6 +205,7 @@ void main() {
   }) async {
     await montar(
       tester,
+      flavor: Flavor.cliente,
       pantalla: pantalla,
       dependencias: (deps ?? dependenciasDePrueba)(almacen),
       variante: v,
@@ -200,6 +223,7 @@ void main() {
       final almacen = almacenDePrueba();
       await montar(
         tester,
+        flavor: Flavor.cliente,
         pantalla: _historial(),
         dependencias: dependenciasDePrueba(
           almacen,
@@ -214,6 +238,7 @@ void main() {
       final almacen = almacenDePrueba();
       await montar(
         tester,
+        flavor: Flavor.cliente,
         pantalla: _historial(),
         dependencias: dependenciasDePrueba(
           almacen,
@@ -354,6 +379,35 @@ void main() {
   });
 
   group('ofertas', () {
+    /// Trae [objetivo] a la vista: la lista arma sus tarjetas a medida que
+    /// se ven, así que si todavía no existe se baja hasta encontrarla.
+    Future<void> mostrar(WidgetTester tester, Finder objetivo) async {
+      if (objetivo.evaluate().isEmpty) {
+        await tester.scrollUntilVisible(
+          objetivo,
+          200,
+          scrollable: find.byType(Scrollable).first,
+        );
+      }
+      await tester.ensureVisible(objetivo);
+      await asentar(tester, veces: 2);
+    }
+
+    /// Despliega la tarjeta de [id] tocando «Ver oferta».
+    Future<void> desplegar(WidgetTester tester, String id) async {
+      final ver = find.byKey(ValueKey('ver-oferta-$id'));
+      await mostrar(tester, ver);
+      await tester.tap(ver);
+      await asentar(tester);
+    }
+
+    Future<void> tocar(WidgetTester tester, String clave) async {
+      final boton = find.byKey(ValueKey(clave));
+      await mostrar(tester, boton);
+      await tester.tap(boton);
+      await asentar(tester);
+    }
+
     matriz('ofertas', (tester, v) async {
       await abrir(tester, almacenDePrueba(), _ofertas('4101'), v);
     });
@@ -380,60 +434,87 @@ void main() {
       await abrir(tester, almacen, _ofertas('4101'), v);
     });
 
+    unica('ofertas_sin_red_con_datos', (tester, v) async {
+      final almacen = almacenDePrueba();
+      await abrir(tester, almacen, _ofertas('4101'), v);
+      // Se cortó la señal con las ofertas a la vista: las acciones quedan
+      // bloqueadas y se explica por qué.
+      almacen.sinRed = true;
+      unawaited(
+        tester
+            .element(find.byType(ListView).first)
+            .read<OfertasCubit>()
+            .actualizar(),
+      );
+      await asentar(tester);
+    });
+
+    unica('ofertas_cuenta_pendiente', (tester, v) async {
+      await abrir(
+        tester,
+        almacenDePrueba(),
+        _ofertas('4101'),
+        v,
+        deps: (a) => dependenciasDePrueba(a, cuenta: _CuentaPendiente(a)),
+      );
+    });
+
+    unica('ofertas_orden', (tester, v) async {
+      await abrir(tester, almacenDePrueba(), _ofertas('4101'), v);
+      await tocar(tester, 'abrir-orden');
+    });
+
     unica('ofertas_contraoferta_enviada', (tester, v) async {
       final almacen = almacenDePrueba();
       await abrir(tester, almacen, _ofertas('4101'), v);
-      await tester.tap(find.byKey(const ValueKey('oferta-of-4101-b')));
-      await asentar(tester);
-      await tester.tap(find.byKey(const ValueKey('contraofertar-of-4101-b')));
-      await asentar(tester);
-      await tester.enterText(find.byKey(const ValueKey('hoja-precio')), '107');
-      await asentar(tester);
-      await tester.tap(find.byKey(const ValueKey('hoja-precio-enviar')));
-      await asentar(tester);
-    });
-
-    unica('ofertas_hoja_contraoferta', (tester, v) async {
-      final almacen = almacenDePrueba();
-      await abrir(tester, almacen, _ofertas('4101'), v);
-      await tester.tap(find.byKey(const ValueKey('oferta-of-4101-b')));
-      await asentar(tester);
-      await tester.tap(find.byKey(const ValueKey('contraofertar-of-4101-b')));
-      await asentar(tester);
-      await tester.enterText(find.byKey(const ValueKey('hoja-precio')), '107');
+      await desplegar(tester, 'of-4101-c');
+      await tocar(tester, 'contraofertar-of-4101-c');
+      await tocar(tester, 'contraoferta-enviar');
+      await tester.scrollUntilVisible(
+        find.byKey(const ValueKey('aviso-respuesta')),
+        -200,
+        scrollable: find.byType(Scrollable).first,
+      );
       await asentar(tester);
     });
 
-    unica('ofertas_confirmar_eleccion', (tester, v) async {
+    matriz('ofertas_hoja_contraoferta', (tester, v) async {
       final almacen = almacenDePrueba();
       await abrir(tester, almacen, _ofertas('4101'), v);
-      await tester.tap(find.byKey(const ValueKey('oferta-of-4101-b')));
-      await asentar(tester);
-      await tester.tap(find.byKey(const ValueKey('aceptar-of-4101-b')));
-      await asentar(tester);
+      await desplegar(tester, 'of-4101-c');
+      await tocar(tester, 'contraofertar-of-4101-c');
+      await tocar(tester, 'selector-cantidad-mas');
+    });
+
+    matriz('ofertas_confirmar_eleccion', (tester, v) async {
+      final almacen = almacenDePrueba();
+      await abrir(tester, almacen, _ofertas('4101'), v);
+      await tocar(tester, 'aceptar-of-4101-a');
     });
 
     unica('ofertas_ultima_ronda', (tester, v) async {
       final almacen = almacenDePrueba();
       // Ronda 1 del piloto, 2 del cliente, 3 del piloto, 4 del cliente y 5
-      // del piloto: la última, que solo se elige o se rechaza.
+      // del piloto: la última, que solo se acepta o se rechaza.
       var o = almacen.ofertaPorId('of-4101-b')!;
       o = almacen.contraofertar(o, AutorOferta.cliente, Decimal.parse('100'));
       o = almacen.contraofertar(o, AutorOferta.proveedor, Decimal.parse('103'));
       o = almacen.contraofertar(o, AutorOferta.cliente, Decimal.parse('101'));
-      almacen.contraofertar(o, AutorOferta.proveedor, Decimal.parse('102'));
+      final ultima = almacen.contraofertar(
+        o,
+        AutorOferta.proveedor,
+        Decimal.parse('102'),
+      );
       await abrir(tester, almacen, _ofertas('4101'), v);
+      await desplegar(tester, ultima.id);
     });
 
     unica('ofertas_cambio_mientras_decidia', (tester, v) async {
       final almacen = almacenDePrueba();
       await abrir(tester, almacen, _ofertas('4101'), v);
-      await tester.tap(find.byKey(const ValueKey('oferta-of-4101-b')));
-      await asentar(tester);
       // El piloto retiró su oferta mientras el cliente la miraba.
-      almacen.rechazarOferta(almacen.ofertaPorId('of-4101-b')!);
-      await tester.tap(find.byKey(const ValueKey('aceptar-of-4101-b')));
-      await asentar(tester);
+      almacen.rechazarOferta(almacen.ofertaPorId('of-4101-a')!);
+      await tocar(tester, 'aceptar-of-4101-a');
       await tester.tap(find.byKey(const ValueKey('confirmar-aceptar')));
       await asentar(tester);
     });
@@ -514,6 +595,7 @@ void main() {
       final almacen = almacenDePrueba();
       await montar(
         tester,
+        flavor: Flavor.cliente,
         pantalla: _seguimiento('4102'),
         dependencias: dependenciasDePrueba(
           almacen,
@@ -568,6 +650,7 @@ void main() {
       final almacen = almacenDePrueba();
       await montar(
         tester,
+        flavor: Flavor.cliente,
         pantalla: AbreHojaCalificar(almacen.porId('4103')!),
         dependencias: dependenciasDePrueba(almacen),
         variante: v,
@@ -592,6 +675,7 @@ void main() {
       final almacen = almacenDePrueba();
       await montar(
         tester,
+        flavor: Flavor.cliente,
         pantalla: ReportarProblemaPantalla(servicio: almacen.porId('4103')!),
         dependencias: dependenciasDePrueba(almacen),
         variante: v,

@@ -2089,7 +2089,7 @@ abstract class AppLocalizations {
   /// No description provided for @ofertasUltimaRondaSoloPuedes.
   ///
   /// In es, this message translates to:
-  /// **'Última ronda: solo puedes elegirlo o rechazarlo.'**
+  /// **'Última ronda: solo puedes aceptarla o rechazarla.'**
   String get ofertasUltimaRondaSoloPuedes;
 
   /// No description provided for @ofertasEsperandoRespuesta.
@@ -8548,7 +8548,7 @@ abstract class AppLocalizations {
   /// No description provided for @ofertasFiltrosTitulo.
   ///
   /// In es, this message translates to:
-  /// **'Ordenar y filtrar ofertas'**
+  /// **'Filtrar ofertas'**
   String get ofertasFiltrosTitulo;
 
   /// No description provided for @ofertasFiltrosOrdenarPor.
@@ -8682,6 +8682,274 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Por qué ese precio'**
   String get ofertasPorQueEsePrecio;
+
+  /// No description provided for @ofertasTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Ofertas'**
+  String get ofertasTitulo;
+
+  /// No description provided for @ofertasResumenSolicitud.
+  ///
+  /// In es, this message translates to:
+  /// **'{cultivo} · {lote} · {hectareas}'**
+  String ofertasResumenSolicitud(String cultivo, String lote, String hectareas);
+
+  /// No description provided for @ofertasTuPrecio.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu precio'**
+  String get ofertasTuPrecio;
+
+  /// No description provided for @ofertasCantidad.
+  ///
+  /// In es, this message translates to:
+  /// **'{cantidad, plural, =1{1 oferta} other{{cantidad} ofertas}}'**
+  String ofertasCantidad(int cantidad);
+
+  /// No description provided for @ofertasOrdenar.
+  ///
+  /// In es, this message translates to:
+  /// **'Ordenar ofertas'**
+  String get ofertasOrdenar;
+
+  /// No description provided for @ofertasOrdenSemantica.
+  ///
+  /// In es, this message translates to:
+  /// **'Orden de las ofertas: {orden}. Toca para cambiarlo'**
+  String ofertasOrdenSemantica(String orden);
+
+  /// No description provided for @ofertasOrdenRecomendadoDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Pilotos de Agrocom primero, luego por calificación'**
+  String get ofertasOrdenRecomendadoDetalle;
+
+  /// No description provided for @ofertasAlias.
+  ///
+  /// In es, this message translates to:
+  /// **'Piloto {letra}'**
+  String ofertasAlias(String letra);
+
+  /// No description provided for @ofertasTipoPropio.
+  ///
+  /// In es, this message translates to:
+  /// **'Propio de Agrocom'**
+  String get ofertasTipoPropio;
+
+  /// No description provided for @ofertasTipoIndependiente.
+  ///
+  /// In es, this message translates to:
+  /// **'Independiente'**
+  String get ofertasTipoIndependiente;
+
+  /// No description provided for @ofertasTipoDuenoDrones.
+  ///
+  /// In es, this message translates to:
+  /// **'Dueño de drones'**
+  String get ofertasTipoDuenoDrones;
+
+  /// No description provided for @ofertasEstadoTeContraoferto.
+  ///
+  /// In es, this message translates to:
+  /// **'Te contraofertó · ronda {numero}'**
+  String ofertasEstadoTeContraoferto(int numero);
+
+  /// No description provided for @ofertasEstadoUltimaRonda.
+  ///
+  /// In es, this message translates to:
+  /// **'Última ronda'**
+  String get ofertasEstadoUltimaRonda;
+
+  /// No description provided for @ofertasPorHa.
+  ///
+  /// In es, this message translates to:
+  /// **'/ha'**
+  String get ofertasPorHa;
+
+  /// No description provided for @ofertasTotal.
+  ///
+  /// In es, this message translates to:
+  /// **'Total'**
+  String get ofertasTotal;
+
+  /// No description provided for @ofertasCantidadCalificaciones.
+  ///
+  /// In es, this message translates to:
+  /// **'({cantidad})'**
+  String ofertasCantidadCalificaciones(int cantidad);
+
+  /// No description provided for @ofertasResumenTarjeta.
+  ///
+  /// In es, this message translates to:
+  /// **'{alias}, {calificacion}. Ofrece {precioHa} por hectárea, total {total}. {estado}.'**
+  String ofertasResumenTarjeta(
+    String alias,
+    String calificacion,
+    String precioHa,
+    String total,
+    String estado,
+  );
+
+  /// No description provided for @ofertasCalificacionSemantica.
+  ///
+  /// In es, this message translates to:
+  /// **'calificación {nota} de 5 en {cantidad, plural, =1{1 trabajo calificado} other{{cantidad} trabajos calificados}}'**
+  String ofertasCalificacionSemantica(String nota, int cantidad);
+
+  /// No description provided for @ofertasVerOferta.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver oferta'**
+  String get ofertasVerOferta;
+
+  /// No description provided for @ofertasAceptarYAdjudicar.
+  ///
+  /// In es, this message translates to:
+  /// **'Aceptar y adjudicar'**
+  String get ofertasAceptarYAdjudicar;
+
+  /// No description provided for @ofertasNotaPrivacidad.
+  ///
+  /// In es, this message translates to:
+  /// **'Verás el nombre y teléfono del piloto cuando adjudiques.'**
+  String get ofertasNotaPrivacidad;
+
+  /// No description provided for @ofertasConfirmarTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Adjudicar a {alias}?'**
+  String ofertasConfirmarTitulo(String alias);
+
+  /// No description provided for @ofertasConfirmarDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Quedan acordados {precioHa} por hectárea: unos {total} por {hectareas}. Las demás ofertas se cierran y verás el nombre y teléfono del piloto.'**
+  String ofertasConfirmarDetalle(
+    String precioHa,
+    String total,
+    String hectareas,
+  );
+
+  /// No description provided for @ofertasConfirmarAdjudicar.
+  ///
+  /// In es, this message translates to:
+  /// **'Sí, adjudicar'**
+  String get ofertasConfirmarAdjudicar;
+
+  /// No description provided for @ofertasEnviandoRespuesta.
+  ///
+  /// In es, this message translates to:
+  /// **'Enviando tu respuesta…'**
+  String get ofertasEnviandoRespuesta;
+
+  /// No description provided for @ofertasSinRedAcciones.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin conexión. Para aceptar, contraofertar o rechazar necesitas señal: desliza hacia abajo para volver a cargar.'**
+  String get ofertasSinRedAcciones;
+
+  /// No description provided for @ofertasCuentaPendiente.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu cuenta está en revisión. Puedes ver las ofertas; para aceptarlas o contraofertar necesitamos aprobar tu identidad.'**
+  String get ofertasCuentaPendiente;
+
+  /// No description provided for @ofertasCuentaRechazada.
+  ///
+  /// In es, this message translates to:
+  /// **'No pudimos aprobar tu cuenta. Puedes ver las ofertas, pero no aceptarlas ni contraofertar. Escríbenos para revisarla.'**
+  String get ofertasCuentaRechazada;
+
+  /// No description provided for @ofertasCuentaSuspendida.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu cuenta está suspendida: no puedes aceptar ni contraofertar ofertas.'**
+  String get ofertasCuentaSuspendida;
+
+  /// No description provided for @ofertasCambioMientrasDecidias.
+  ///
+  /// In es, this message translates to:
+  /// **'La oferta cambió mientras decidías. {motivo} Actualizamos la lista.'**
+  String ofertasCambioMientrasDecidias(String motivo);
+
+  /// No description provided for @ofertasRondaLinea.
+  ///
+  /// In es, this message translates to:
+  /// **'Ronda {numero} · {quien}: {precioHa}/ha'**
+  String ofertasRondaLinea(int numero, String quien, String precioHa);
+
+  /// No description provided for @ofertasTu.
+  ///
+  /// In es, this message translates to:
+  /// **'Tú'**
+  String get ofertasTu;
+
+  /// No description provided for @contraofertaTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Contraofertar a {alias}'**
+  String contraofertaTitulo(String alias);
+
+  /// No description provided for @contraofertaRonda.
+  ///
+  /// In es, this message translates to:
+  /// **'Ronda {numero} · tu respuesta reemplaza la oferta vigente'**
+  String contraofertaRonda(int numero);
+
+  /// No description provided for @contraofertaSuOferta.
+  ///
+  /// In es, this message translates to:
+  /// **'Su oferta'**
+  String get contraofertaSuOferta;
+
+  /// No description provided for @contraofertaTuPrecioInicial.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu precio inicial'**
+  String get contraofertaTuPrecioInicial;
+
+  /// No description provided for @contraofertaLeyenda.
+  ///
+  /// In es, this message translates to:
+  /// **'tu contraoferta por ha'**
+  String get contraofertaLeyenda;
+
+  /// No description provided for @contraofertaEtiquetaSelector.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu contraoferta por hectárea'**
+  String get contraofertaEtiquetaSelector;
+
+  /// No description provided for @contraofertaBajar.
+  ///
+  /// In es, this message translates to:
+  /// **'Bajar Bs 1'**
+  String get contraofertaBajar;
+
+  /// No description provided for @contraofertaSubir.
+  ///
+  /// In es, this message translates to:
+  /// **'Subir Bs 1'**
+  String get contraofertaSubir;
+
+  /// No description provided for @contraofertaTotal.
+  ///
+  /// In es, this message translates to:
+  /// **'Total · {hectareas} × {precioHa}'**
+  String contraofertaTotal(String hectareas, String precioHa);
+
+  /// No description provided for @contraofertaMensaje.
+  ///
+  /// In es, this message translates to:
+  /// **'Mensaje'**
+  String get contraofertaMensaje;
+
+  /// No description provided for @contraofertaMensajeAyuda.
+  ///
+  /// In es, this message translates to:
+  /// **'Explica tu precio; el piloto lo lee junto a tu contraoferta.'**
+  String get contraofertaMensajeAyuda;
 
   /// No description provided for @avisosCanalNuevasSolicitudes.
   ///

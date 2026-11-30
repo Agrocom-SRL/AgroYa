@@ -15,6 +15,10 @@ enum TonoEstado {
   /// Pastilla blanca sobre una foto (la tarjeta destacada del inicio), con
   /// el texto de marca.
   sobreFoto,
+
+  /// Pastilla rellena en el color de identidad (green-900 en el cliente) con
+  /// texto blanco: «Propio de Agrocom» en el comparador de ofertas.
+  marca,
 }
 
 /// Átomo «pastilla de estado»: ícono 16 + texto 13/700 en una cápsula sobre
@@ -54,6 +58,7 @@ class ChipEstadoMarketplace extends StatelessWidget {
       TonoEstado.error => (paleta.errorContenedor, paleta.sobreErrorContenedor),
       TonoEstado.neutro => (paleta.superficie2, paleta.textoSecundario),
       TonoEstado.sobreFoto => (paleta.superficie, paleta.sobreAcentoContenedor),
+      TonoEstado.marca => (paleta.cabecera, paleta.sobreCabecera),
     };
     return Semantics(
       container: true,
@@ -67,7 +72,7 @@ class ChipEstadoMarketplace extends StatelessWidget {
         decoration: BoxDecoration(
           color: fondo,
           borderRadius: BorderRadius.circular(RadioCampo.capsula),
-          border: tono == TonoEstado.sobreFoto
+          border: tono == TonoEstado.sobreFoto || tono == TonoEstado.marca
               ? null
               : Border.all(color: color.withValues(alpha: 0.5)),
         ),

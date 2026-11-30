@@ -494,6 +494,7 @@ class _TarjetaPiloto extends StatelessWidget {
                 avatar: AvatarFoto(
                   iniciales: iniciales,
                   etiqueta: l10n.seguimientoFoto(nombre),
+                  url: solicitud.fotoProveedorUrl,
                   tamano: ObjetivoTactilCampo.guantes - EspaciadoCampo.s,
                 ),
                 datos: Column(

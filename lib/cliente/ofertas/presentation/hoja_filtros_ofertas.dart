@@ -6,11 +6,11 @@ import '../../../l10n/app_localizations.dart';
 import '../../../nucleo/marketplace/dominio/proveedor.dart';
 import '../../../nucleo/ui/paleta_campo.dart';
 import '../../../nucleo/ui/tokens_campo.dart';
-import '../../comun/presentation/boton_principal.dart';
+import '../../../nucleo/ui/componentes/componentes_campo.dart';
 import '../domain/comparador_ofertas.dart';
-import 'textos_orden.dart';
 
-/// Abre la hoja del comparador: el orden y los filtros de las ofertas.
+/// Abre la hoja de filtros del comparador. El orden no va aquí: se elige en
+/// la pantalla de ofertas (cada opción vive en un solo sitio).
 /// Devuelve los nuevos `FiltrosOfertas`, o `null` si se cierra sin aplicar.
 Future<FiltrosOfertas?> mostrarHojaFiltrosOfertas(
   BuildContext context, {
@@ -40,7 +40,6 @@ class _HojaFiltrosOfertasState extends State<HojaFiltrosOfertas> {
     Decimal.parse('4.5'),
   ];
 
-  late OrdenOfertas _orden = widget.inicial.orden;
   late Decimal? _calificacion = widget.inicial.calificacionMin;
   late TipoProveedor? _tipo = widget.inicial.tipoProveedor;
   late final _precioMin = _controlador(widget.inicial.precioHaMin);
@@ -79,7 +78,8 @@ class _HojaFiltrosOfertasState extends State<HojaFiltrosOfertas> {
     if (!_valido) return;
     Navigator.of(context).pop(
       FiltrosOfertas(
-        orden: _orden,
+        // El orden se elige en la pantalla; aquí solo se conserva.
+        orden: widget.inicial.orden,
         precioHaMin: LecturaFiltro.leer(_precioMin.text),
         precioHaMax: LecturaFiltro.leer(_precioMax.text),
         montoMax: LecturaFiltro.leer(_montoMax.text),
@@ -151,23 +151,6 @@ class _HojaFiltrosOfertasState extends State<HojaFiltrosOfertas> {
             Semantics(
               header: true,
               child: Text(l10n.ofertasFiltrosTitulo, style: texto.titleLarge),
-            ),
-            const SizedBox(height: EspaciadoCampo.l),
-            _grupo(
-              l10n.ofertasFiltrosOrdenarPor,
-              Wrap(
-                spacing: EspaciadoCampo.s,
-                runSpacing: EspaciadoCampo.s,
-                children: [
-                  for (final o in OrdenOfertas.values)
-                    ChoiceChip(
-                      key: ValueKey('orden-${o.codigo}'),
-                      label: Text(o.etiquetaL10n(l10n)),
-                      selected: _orden == o,
-                      onSelected: (_) => setState(() => _orden = o),
-                    ),
-                ],
-              ),
             ),
             const SizedBox(height: EspaciadoCampo.l),
             Row(
@@ -259,9 +242,10 @@ class _HojaFiltrosOfertasState extends State<HojaFiltrosOfertas> {
               ),
             ),
             const SizedBox(height: EspaciadoCampo.xl),
-            BotonPrincipal(
+            BotonPrimarioCampo(
               key: const ValueKey('aplicar-filtros'),
               texto: l10n.ofertasFiltrosAplicar,
+              anchoCompleto: true,
               onPressed: _aplicar,
             ),
             TextButton(

@@ -23,6 +23,9 @@ Lo que una pantalla necesita y el contrato (`agrocom-api`, `docs/api/openapi.yam
 | Preferencias de aviso del cliente (`/api/notificaciones/preferencias` existe; el flavor cliente no tiene repositorio). | El perfil del cliente no ofrece el interruptor «Avisos de ofertas». |
 | Hectáreas fumigadas del cliente (estadística del perfil 17). | El perfil muestra lotes, servicios y calificación como cliente. |
 | Marcar un aviso del inicio como leído desde la tarjeta. | Descartar un aviso solo lo oculta en la sesión. |
+| Ofertas sin datos personales antes de adjudicar. `GET /api/solicitudes/{id}/ofertas` manda `proveedor.nombre` y `proveedor.foto_url` antes de adjudicar. | El comparador no los muestra: cada piloto es «Piloto A», «Piloto B»… y lo que se ve es calificación, dron, tipo y precio. Conviene que el servidor deje de enviarlos hasta adjudicar. |
+| Trabajos completados del proveedor en la oferta. El diseño muestra «(n.º de trabajos)» junto a la calificación; la oferta solo trae la cantidad de calificaciones. | Muestra la cantidad de calificaciones entre paréntesis y el lector de pantalla dice «trabajos calificados». |
+| La foto de perfil del piloto adjudicado en `GET /api/solicitudes/{id}` (seguimiento y chat). | Seguimiento y chat muestran las iniciales del piloto; en la demo, un avatar ilustrado de relleno (`avatarDemo`), solo después de adjudicar. |
 | Entrega en tiempo real de mensajes y de ofertas. | Sondeo corto con la pantalla abierta (5 s el chat, 15 s el seguimiento, 20 s las ofertas); el contrato por cursor permite cambiar el transporte sin tocar los repositorios (ADR 0017). |
 
 ## Datos listos, pantalla pendiente
