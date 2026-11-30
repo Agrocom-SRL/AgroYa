@@ -2563,14 +2563,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get componentesFechaHojaAnio => 'Elige el año';
 
   @override
-  String componentesFechaHojaMes(String anio) {
-    return 'Elige el mes de $anio';
-  }
+  String get componentesFechaHojaMes => 'Elige el mes';
 
   @override
-  String componentesFechaHojaDia(String mesDeAnio) {
-    return 'Elige el día de $mesDeAnio';
-  }
+  String get componentesFechaHojaDia => 'Elige el día';
 
   @override
   String get accesoErrorCredenciales =>

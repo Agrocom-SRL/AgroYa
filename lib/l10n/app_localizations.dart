@@ -4103,17 +4103,17 @@ abstract class AppLocalizations {
   /// **'Elige el año'**
   String get componentesFechaHojaAnio;
 
-  /// Título de la hoja con los meses del selector de fecha.
+  /// Título de la hoja con los meses del selector de fecha (el año va en la cabecera del calendario).
   ///
   /// In es, this message translates to:
-  /// **'Elige el mes de {anio}'**
-  String componentesFechaHojaMes(String anio);
+  /// **'Elige el mes'**
+  String get componentesFechaHojaMes;
 
-  /// Título de la hoja con los días del selector de fecha: «Elige el día de febrero de 2027».
+  /// Título de la hoja con los días del selector de fecha (el mes y el año van en la cabecera del calendario).
   ///
   /// In es, this message translates to:
-  /// **'Elige el día de {mesDeAnio}'**
-  String componentesFechaHojaDia(String mesDeAnio);
+  /// **'Elige el día'**
+  String get componentesFechaHojaDia;
 
   /// No description provided for @accesoErrorCredenciales.
   ///

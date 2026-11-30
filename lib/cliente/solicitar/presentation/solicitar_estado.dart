@@ -144,6 +144,10 @@ class SolicitarEstado {
     return f != null && f.isAfter(fechasLimite.first) ? f : fechasLimite.first;
   }
 
+  /// Hoy según el reloj del cubit: la primera fecha límite posible (las
+  /// fechas límite van de hoy al tope). Los calendarios lo marcan.
+  DateTime? get hoy => fechasLimite.isEmpty ? null : fechasLimite.first;
+
   /// Último día que se ofrece como fecha límite (el tope de la urgencia).
   DateTime? get ultimoDiaLimite =>
       fechasLimite.isEmpty ? null : fechasLimite.last;

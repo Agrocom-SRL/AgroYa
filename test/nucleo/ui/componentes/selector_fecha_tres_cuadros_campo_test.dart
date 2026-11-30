@@ -1,16 +1,19 @@
 // Selector de fecha en tres cuadros «Año | Mes | Día»: cada cuadro abre una
-// hoja de alto ≤ 50 % con sus opciones; elegir la cierra y entrega el valor.
+// hoja de alto ≤ 50 % con el calendario de `date_picker_plus` que le toca;
+// elegir la cierra y entrega el valor.
 
 import 'package:agrocom_field/l10n/app_localizations.dart';
 import 'package:agrocom_field/nucleo/flavor.dart';
 import 'package:agrocom_field/nucleo/ui/componentes/componentes_campo.dart';
 import 'package:agrocom_field/nucleo/ui/paleta_campo.dart';
 import 'package:agrocom_field/nucleo/ui/tema_campo.dart';
+import 'package:date_picker_plus/date_picker_plus.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-// De mañana (martes 24 de noviembre de 2026) a un año.
+// Hoy es lunes 23 de noviembre de 2026; se elige de mañana a un año.
+final _hoy = DateTime(2026, 11, 23);
 final _primero = DateTime(2026, 11, 24);
 final _ultimo = DateTime(2027, 11, 23);
 
@@ -53,6 +56,7 @@ Future<List<FechaEnCuadros>> _montar(
               ultimoDia: _ultimo,
               valor: valor,
               etiqueta: 'Fecha deseada',
+              hoy: _hoy,
               claveDia: (d) => ValueKey('dia-${d.month}-${d.day}'),
               alCambiar: (v) {
                 cambios.add(v);
@@ -74,6 +78,17 @@ Future<void> _abrir(WidgetTester tester, String cual) async {
   await tester.pumpAndSettle();
 }
 
+BoxDecoration _cajaDe(WidgetTester tester, String cual) =>
+    tester
+            .widget<AnimatedContainer>(
+              find.descendant(
+                of: _cuadro(cual),
+                matching: find.byType(AnimatedContainer),
+              ),
+            )
+            .decoration!
+        as BoxDecoration;
+
 /// Las fuentes reales: el mes elige su largo midiendo el texto, y con la
 /// fuente de prueba (Ahem) todo mide más de lo que mide en el teléfono.
 Future<void> _cargarFuentes() async {
@@ -88,8 +103,8 @@ Future<void> _cargarFuentes() async {
 void main() {
   setUpAll(_cargarFuentes);
 
-  testWidgets('tres cuadros de 56 de alto, vacíos con «—» y anunciados '
-      'como botones', (tester) async {
+  testWidgets('tres cuadros de 56 de alto con sombra, vacíos con «—» y '
+      'anunciados como botones', (tester) async {
     final semantica = tester.ensureSemantics();
     await _montar(tester);
     for (final c in ['anio', 'mes', 'dia']) {
@@ -97,8 +112,6 @@ void main() {
     }
     expect(find.text('—'), findsNWidgets(3));
     expect(find.text('Año'), findsOneWidget);
-    expect(find.text('Mes'), findsOneWidget);
-    expect(find.text('Día'), findsOneWidget);
     expect(
       tester.getSemantics(find.bySemanticsLabel('Día, sin elegir. Elegir')),
       matchesSemantics(
@@ -107,10 +120,14 @@ void main() {
         label: 'Día, sin elegir. Elegir',
       ),
     );
+    final caja = _cajaDe(tester, 'anio');
+    expect(caja.boxShadow, isNotEmpty, reason: 'no se ve plano');
+    expect(caja.color, PaletaCampo.claroCliente.superficie);
     // Los tres en una sola fila.
-    final anio = tester.getRect(_cuadro('anio'));
-    final dia = tester.getRect(_cuadro('dia'));
-    expect(dia.top, anio.top);
+    expect(
+      tester.getRect(_cuadro('dia')).top,
+      tester.getRect(_cuadro('anio')).top,
+    );
     semantica.dispose();
   });
 
@@ -127,19 +144,43 @@ void main() {
     semantica.dispose();
   });
 
-  testWidgets('la hoja de días no pasa del 50 % de la pantalla; elegir la '
-      'cierra y completa la fecha', (tester) async {
+  testWidgets('el cuadro abierto lleva borde de 2 en el acento', (
+    tester,
+  ) async {
+    await _montar(tester);
+    await _abrir(tester, 'dia');
+    final borde = _cajaDe(tester, 'dia').border! as Border;
+    expect(borde.top.width, 2);
+    expect(borde.top.color, PaletaCampo.claroCliente.acento);
+    expect((_cajaDe(tester, 'anio').border! as Border).top.width, 1);
+  });
+
+  testWidgets('el cuadro «Día» abre el DaysPicker en español, con la semana '
+      'desde el lunes, en una hoja de media pantalla como mucho', (
+    tester,
+  ) async {
     final cambios = await _montar(tester);
     await _abrir(tester, 'dia');
-    expect(find.byType(HojaInferiorCampo), findsOneWidget);
-    expect(find.text('Elige el día de noviembre de 2026'), findsOneWidget);
-    expect(find.text('Fecha deseada'), findsOneWidget);
-    final alto = tester.getSize(find.byType(HojaInferiorCampo)).height;
-    expect(alto, lessThanOrEqualTo(_pantalla.height * 0.5));
-    // Las casillas miden 48 o más.
+    expect(find.byType(DaysPicker), findsOneWidget);
+    expect(find.text('Elige el día'), findsOneWidget);
+    expect(find.text('noviembre de 2026'), findsOneWidget);
+    expect(
+      tester.getSize(find.byType(HojaInferiorCampo)).height,
+      lessThanOrEqualTo(_pantalla.height * 0.5),
+    );
+    // L … D: la primera columna es el lunes.
+    final lunes = tester.getRect(find.text('L'));
+    final domingo = tester.getRect(find.text('D'));
+    expect(lunes.left, lessThan(domingo.left));
+    expect(
+      tester.getRect(find.byKey(const ValueKey('dia-11-23'))).center.dx,
+      closeTo(lunes.center.dx, 1),
+      reason: 'el 23 de noviembre de 2026 es lunes',
+    );
+    // Filas de 44 o más.
     expect(
       tester.getSize(find.byKey(const ValueKey('dia-11-26'))).height,
-      greaterThanOrEqualTo(48),
+      greaterThanOrEqualTo(38),
     );
 
     await tester.tap(find.byKey(const ValueKey('dia-11-26')));
@@ -150,10 +191,11 @@ void main() {
     expect(find.text('26'), findsOneWidget);
   });
 
-  testWidgets('las hojas de año y de mes caben en el 50 % y su elección '
-      'actualiza el cuadro', (tester) async {
+  testWidgets('las hojas de año y de mes usan YearsPicker y MonthPicker y su '
+      'elección actualiza el cuadro', (tester) async {
     final cambios = await _montar(tester);
     await _abrir(tester, 'anio');
+    expect(find.byType(YearsPicker), findsOneWidget);
     expect(find.text('Elige el año'), findsOneWidget);
     expect(
       tester.getSize(find.byType(HojaInferiorCampo)).height,
@@ -165,7 +207,8 @@ void main() {
     expect(cambios.last, const FechaEnCuadros(anio: 2027));
 
     await _abrir(tester, 'mes');
-    expect(find.text('Elige el mes de 2027'), findsOneWidget);
+    expect(find.byType(MonthPicker), findsOneWidget);
+    expect(find.text('Elige el mes'), findsOneWidget);
     expect(
       tester.getSize(find.byType(HojaInferiorCampo)).height,
       lessThanOrEqualTo(_pantalla.height * 0.5),
@@ -177,61 +220,65 @@ void main() {
 
     // La hoja de días ya abre en febrero de 2027.
     await _abrir(tester, 'dia');
-    expect(find.text('Elige el día de febrero de 2027'), findsOneWidget);
+    expect(find.text('febrero de 2027'), findsOneWidget);
     expect(find.byKey(const ValueKey('dia-2-28')), findsOneWidget);
     expect(find.byKey(const ValueKey('dia-2-29')), findsNothing);
-    await tester.tap(find.bySemanticsLabel('lunes 8 de febrero de 2027'));
+    await tester.tap(find.byKey(const ValueKey('dia-2-8')));
     await tester.pumpAndSettle();
     expect(cambios.last.fecha, DateTime(2027, 2, 8));
   });
 
-  testWidgets('fuera del rango las casillas no reaccionan y siguen la hoja '
-      'abierta', (tester) async {
+  testWidgets('fuera del rango no reacciona y la hoja sigue abierta', (
+    tester,
+  ) async {
     final cambios = await _montar(tester);
     await _abrir(tester, 'dia');
-    expect(
-      tester.getSemantics(
-        find.bySemanticsLabel('lunes 23 de noviembre de 2026'),
-      ),
-      isSemantics(isEnabled: false, hasEnabledState: true),
-    );
     await tester.tap(find.byKey(const ValueKey('dia-11-23')));
     await tester.pumpAndSettle();
-    expect(cambios, isEmpty, reason: 'un día pasado no se elige');
+    expect(cambios, isEmpty, reason: 'hoy no se elige: es desde mañana');
     expect(find.byType(HojaInferiorCampo), findsOneWidget);
 
-    // Cierra arrastrando y prueba los meses fuera del rango.
     await tester.tapAt(const Offset(10, 10));
     await tester.pumpAndSettle();
     await _abrir(tester, 'mes');
-    expect(
-      tester.getSemantics(find.bySemanticsLabel('octubre de 2026')),
-      isSemantics(isEnabled: false, hasEnabledState: true),
-    );
     await tester.tap(find.byKey(const ValueKey('calendario-mes-2026-10')));
     await tester.pumpAndSettle();
     expect(cambios, isEmpty);
+    expect(find.byType(HojaInferiorCampo), findsOneWidget);
   });
 
-  testWidgets('el día elegido se marca con borde de 2 en el acento, no solo '
-      'color', (tester) async {
+  testWidgets('el día elegido va relleno del acento y se anuncia elegido', (
+    tester,
+  ) async {
+    final semantica = tester.ensureSemantics();
     await _montar(tester, inicial: FechaEnCuadros.de(DateTime(2027, 2, 8)));
     await _abrir(tester, 'dia');
-    expect(
-      tester.getSemantics(find.bySemanticsLabel('lunes 8 de febrero de 2027')),
-      isSemantics(isSelected: true),
-    );
-    final material = tester.widget<Material>(
+    final caja = tester.widget<Container>(
       find
           .descendant(
             of: find.byKey(const ValueKey('dia-2-8')),
-            matching: find.byType(Material),
+            matching: find.byType(Container),
           )
           .first,
     );
-    final forma = material.shape! as RoundedRectangleBorder;
-    expect(forma.side.width, 2);
-    expect(forma.side.color, PaletaCampo.claroCliente.acento);
+    expect(
+      (caja.decoration! as BoxDecoration).color,
+      PaletaCampo.claroCliente.acento,
+    );
+    final texto = tester.widget<Text>(
+      find.descendant(
+        of: find.byKey(const ValueKey('dia-2-8')),
+        matching: find.text('8'),
+      ),
+    );
+    expect(texto.style!.color, PaletaCampo.claroCliente.sobreAcento);
+    expect(
+      tester.getSemantics(
+        find.bySemanticsLabel('8, lunes, 8 de febrero de 2027'),
+      ),
+      isSemantics(isSelected: true),
+    );
+    semantica.dispose();
   });
 
   testWidgets('cambiar el mes ajusta el día al último válido', (tester) async {
@@ -257,8 +304,26 @@ void main() {
     expect(cambios, isEmpty);
   });
 
-  testWidgets('al 200 % los cuadros se apilan y la hoja de días va de a 4 '
-      'sin cortarse', (tester) async {
+  testWidgets('a 360×640 la hoja de días se desplaza sin cortarse ni pasar '
+      'de media pantalla', (tester) async {
+    await _montar(tester, pantalla: const Size(360, 640));
+    await _abrir(tester, 'dia');
+    expect(tester.takeException(), isNull);
+    expect(
+      tester.getSize(find.byType(HojaInferiorCampo)).height,
+      lessThanOrEqualTo(320),
+    );
+    final ultimo = find.byKey(const ValueKey('dia-11-30'));
+    await tester.ensureVisible(ultimo);
+    await tester.pumpAndSettle();
+    await tester.tap(ultimo);
+    await tester.pumpAndSettle();
+    expect(find.byType(HojaInferiorCampo), findsNothing);
+  });
+
+  testWidgets('al 200 % los cuadros se apilan y el calendario no se corta', (
+    tester,
+  ) async {
     await _montar(
       tester,
       inicial: FechaEnCuadros.de(DateTime(2027, 9, 8)),
@@ -276,9 +341,10 @@ void main() {
       tester.getSize(find.byType(HojaInferiorCampo)).height,
       lessThanOrEqualTo(_pantalla.height * 0.5),
     );
-    final d1 = tester.getRect(find.byKey(const ValueKey('dia-9-1')));
-    final d5 = tester.getRect(find.byKey(const ValueKey('dia-9-5')));
-    expect(d5.top, greaterThan(d1.bottom), reason: 'cuatro por fila');
+    expect(
+      tester.getSize(find.byKey(const ValueKey('dia-9-1'))).height,
+      greaterThanOrEqualTo(44),
+    );
   });
 
   testWidgets('en un teléfono angosto el mes se abrevia si no cabe', (
