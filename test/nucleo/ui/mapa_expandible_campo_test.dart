@@ -43,8 +43,8 @@ void main() {
       // pantalla completa recién apilada.
       expect(find.byType(MapaLote), findsWidgets);
       expect(find.byTooltip('Cerrar el mapa'), findsOneWidget);
-      expect(find.byTooltip('Acercar'), findsOneWidget);
-      expect(find.byTooltip('Alejar'), findsOneWidget);
+      expect(find.byTooltip('Acercar el mapa'), findsOneWidget);
+      expect(find.byTooltip('Alejar el mapa'), findsOneWidget);
       expect(find.byTooltip('Centrar en el lote'), findsOneWidget);
 
       await tester.tap(find.byTooltip('Cerrar el mapa'));

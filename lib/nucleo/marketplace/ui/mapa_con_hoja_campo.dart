@@ -7,6 +7,7 @@ import '../../ui/paleta_campo.dart';
 import '../../ui/tipografia_campo.dart';
 import '../../ui/tokens_campo.dart';
 import '../../ui/transiciones_campo.dart';
+import 'ambito_mapa_campo.dart';
 import 'mapa_expandible_campo.dart';
 
 /// Alturas de la hoja de [MapaConHojaCampo].
@@ -61,9 +62,14 @@ class ControladorMapaConHojaCampo extends ChangeNotifier {
 /// para listas cortas (decenas de tarjetas) y formularios.
 ///
 /// Con [alCerrar] pone «Cerrar el mapa» arriba a la izquierda; [acciones]
-/// van arriba a la derecha (p. ej. «Ver el mapa en pantalla completa»). El
-/// [pie] queda anclado debajo de la hoja en cualquier altura. Para abrirlo a
-/// pantalla completa, [MapaConHojaCampo.abrir].
+/// van arriba a la derecha (p. ej. «Ver el mapa en pantalla completa») y,
+/// debajo, los botones de zoom ([conZoom], `ControlesZoomMapaCampo`). Un
+/// [buscador] (el de lugares) ocupa el ancho de arriba junto a «Cerrar el
+/// mapa», y las acciones y el zoom bajan a su derecha. El mapa y esos
+/// controles comparten un `AmbitoMapaCampo`: el [mapa] tiene que tomar su
+/// controlador de ahí (lo hacen `MapaPuntosCampo`, `MapaPuntoCentralCampo` y
+/// `MapaLote`). El [pie] queda anclado debajo de la hoja en cualquier
+/// altura. Para abrirlo a pantalla completa, [MapaConHojaCampo.abrir].
 class MapaConHojaCampo extends StatefulWidget {
   const MapaConHojaCampo({
     required this.mapa,
@@ -74,6 +80,8 @@ class MapaConHojaCampo extends StatefulWidget {
     this.conMinima = true,
     this.alCerrar,
     this.acciones = const [],
+    this.conZoom = true,
+    this.buscador,
     this.pie,
     super.key,
   });
@@ -93,6 +101,13 @@ class MapaConHojaCampo extends StatefulWidget {
   final bool conMinima;
   final VoidCallback? alCerrar;
   final List<Widget> acciones;
+
+  /// Con los botones «Acercar el mapa» y «Alejar el mapa» bajo [acciones].
+  final bool conZoom;
+
+  /// Campo de búsqueda arriba, sobre el mapa (p. ej.
+  /// `BuscadorLugaresMapaCampo`); mueve el mapa del ámbito.
+  final Widget? buscador;
   final Widget? pie;
 
   /// Fracción del alto en media pantalla.
@@ -235,7 +250,6 @@ class _MapaConHojaCampoState extends State<MapaConHojaCampo> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
     final paleta = context.paleta;
     final reducido = MovimientoCampo.reducido(context);
     final margenSuperior = MediaQuery.paddingOf(context).top;
@@ -265,7 +279,7 @@ class _MapaConHojaCampoState extends State<MapaConHojaCampo> {
                 ),
                 child: RepaintBoundary(child: widget.mapa),
               ),
-              if (widget.alCerrar != null || widget.acciones.isNotEmpty)
+              if (_conControles)
                 Positioned(
                   left: 0,
                   top: 0,
@@ -274,28 +288,7 @@ class _MapaConHojaCampoState extends State<MapaConHojaCampo> {
                     bottom: false,
                     child: Padding(
                       padding: const EdgeInsets.all(EspaciadoCampo.l),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          if (widget.alCerrar != null)
-                            ControlMapaCampo(
-                              key: const ValueKey('mapa-con-hoja-cerrar'),
-                              icono: Icons.close_rounded,
-                              tooltip: l10n.mapaExpandibleCerrar,
-                              onPressed: widget.alCerrar!,
-                            ),
-                          const Spacer(),
-                          Column(
-                            children: [
-                              for (final (i, a) in widget.acciones.indexed) ...[
-                                if (i > 0)
-                                  const SizedBox(height: EspaciadoCampo.s),
-                                a,
-                              ],
-                            ],
-                          ),
-                        ],
-                      ),
+                      child: _controles(context),
                     ),
                   ),
                 ),
@@ -374,26 +367,88 @@ class _MapaConHojaCampoState extends State<MapaConHojaCampo> {
       },
     );
     final pie = widget.pie;
-    if (pie == null) return cuerpo;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Expanded(child: cuerpo),
-        ColoredBox(
-          color: paleta.fondo,
-          child: SafeArea(
-            top: false,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(
-                EspaciadoCampo.margenCliente,
-                EspaciadoCampo.s,
-                EspaciadoCampo.margenCliente,
-                EspaciadoCampo.m,
+    if (pie == null) return AmbitoMapaCampo(child: cuerpo);
+    return AmbitoMapaCampo(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Expanded(child: cuerpo),
+          ColoredBox(
+            color: paleta.fondo,
+            child: SafeArea(
+              top: false,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  EspaciadoCampo.margenCliente,
+                  EspaciadoCampo.s,
+                  EspaciadoCampo.margenCliente,
+                  EspaciadoCampo.m,
+                ),
+                child: pie,
               ),
-              child: pie,
             ),
           ),
+        ],
+      ),
+    );
+  }
+
+  bool get _conControles =>
+      widget.alCerrar != null ||
+      widget.acciones.isNotEmpty ||
+      widget.conZoom ||
+      widget.buscador != null;
+
+  /// «Cerrar el mapa» (y el buscador) arriba; las acciones y el zoom a la
+  /// derecha, en una columna.
+  Widget _controles(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final derecha = [
+      ...widget.acciones,
+      if (widget.conZoom) const ControlesZoomMapaCampo(),
+    ];
+    final columna = Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (final (i, a) in derecha.indexed) ...[
+          if (i > 0) const SizedBox(height: EspaciadoCampo.s),
+          a,
+        ],
+      ],
+    );
+    final cerrar = widget.alCerrar == null
+        ? null
+        : ControlMapaCampo(
+            key: const ValueKey('mapa-con-hoja-cerrar'),
+            icono: Icons.close_rounded,
+            tooltip: l10n.mapaExpandibleCerrar,
+            onPressed: widget.alCerrar!,
+          );
+    final buscador = widget.buscador;
+    if (buscador == null) {
+      return Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [?cerrar, const Spacer(), columna],
+      );
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.end,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (cerrar != null) ...[
+              cerrar,
+              const SizedBox(width: EspaciadoCampo.s),
+            ],
+            Expanded(child: buscador),
+          ],
         ),
+        if (derecha.isNotEmpty) ...[
+          const SizedBox(height: EspaciadoCampo.s),
+          columna,
+        ],
       ],
     );
   }

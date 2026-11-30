@@ -5,6 +5,7 @@ import 'package:latlong2/latlong.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../ui/paleta_campo.dart';
 import '../dominio/dominio.dart';
+import 'ambito_mapa_campo.dart';
 import 'mapa_lote.dart';
 
 /// Mapa para ubicar un lugar con un punto: el pin queda fijo en el centro y
@@ -38,11 +39,22 @@ class MapaPuntoCentralCampo extends StatefulWidget {
 }
 
 class _MapaPuntoCentralCampoState extends State<MapaPuntoCentralCampo> {
-  final _controlador = MapController();
+  /// El del `AmbitoMapaCampo` que lo contiene (sus controles de zoom y el
+  /// buscador mueven este mapa) o, fuera de uno, uno propio.
+  MapController? _propio;
+  late MapController _controlador;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _controlador =
+        AmbitoMapaCampo.de(context)?.controlador ??
+        (_propio ??= MapController());
+  }
 
   @override
   void dispose() {
-    _controlador.dispose();
+    _propio?.dispose();
     super.dispose();
   }
 
@@ -62,6 +74,8 @@ class _MapaPuntoCentralCampoState extends State<MapaPuntoCentralCampo> {
               mapController: _controlador,
               options: MapOptions(
                 backgroundColor: ConfiguracionMapa.fondo(paleta),
+                minZoom: AmbitoMapaCampo.zoomMinimo,
+                maxZoom: AmbitoMapaCampo.zoomMaximo,
                 initialCenter: LatLng(
                   widget.inicial.latitud,
                   widget.inicial.longitud,

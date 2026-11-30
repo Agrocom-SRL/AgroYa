@@ -51,12 +51,17 @@ abstract final class ImagenesCampo {
 
   /// Foto de un cultivo por su nombre («Soya», «soja», «Maíz»…); sin foto
   /// propia, [cultivoGenerico]. Es decoración: no identifica el terreno.
-  static String deCultivo(String cultivo) {
+  static String deCultivo(String cultivo) =>
+      fotoPropiaDeCultivo(cultivo) ?? cultivoGenerico;
+
+  /// Foto propia del cultivo, o nula si no tiene (la elección de cultivo
+  /// muestra entonces el ícono `cultivo` en vez de repetir la genérica).
+  static String? fotoPropiaDeCultivo(String cultivo) {
     final c = cultivo.trim().toLowerCase();
     if (c.startsWith('soy') || c.startsWith('soj')) return cultivoSoya;
     if (c.startsWith('trig')) return cultivoTrigo;
     if (c.startsWith('maí') || c.startsWith('mai')) return cultivoMaiz;
-    return cultivoGenerico;
+    return null;
   }
 
   /// Fondo de la cabecera del perfil del cliente (productor en su cultivo).

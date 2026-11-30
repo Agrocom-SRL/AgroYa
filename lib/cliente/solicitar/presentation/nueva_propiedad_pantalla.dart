@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../../nucleo/marketplace/dominio/dominio.dart';
+import '../../../nucleo/marketplace/ui/ambito_mapa_campo.dart';
 import '../../../nucleo/marketplace/ui/campo_formulario_marketplace.dart';
 import '../../../nucleo/marketplace/ui/mapa_con_hoja_campo.dart';
 import '../../../nucleo/marketplace/ui/mapa_expandible_campo.dart';
@@ -14,21 +15,24 @@ import '../../../nucleo/ui/componentes/componentes_campo.dart';
 import '../../../nucleo/ui/paleta_campo.dart';
 import '../../../nucleo/ui/tipografia_campo.dart';
 import '../../../nucleo/ui/tokens_campo.dart';
+import '../../../nucleo/ubicacion/presentation/buscador_lugares_mapa_campo.dart';
 import '../../propiedades/domain/propiedad.dart';
 import '../../propiedades/presentation/nueva_propiedad_cubit.dart';
 import '../domain/solicitud_repositorio.dart';
 
-/// Página «Agregar propiedad» (diseño 1e), sin barra inferior: el mapa con
-/// el pin fijo en el centro (la persona mueve el mapa hasta dejarlo sobre la
-/// entrada del campo) y sus coordenadas, y debajo el nombre, las hectáreas
-/// y el cultivo, el tipo de terreno, la distancia desde la hacienda y cómo
-/// se llega. La acción principal, al pie, es «Guardar propiedad».
+/// Página «Agregar propiedad» (diseño 1e), sin barra inferior: el buscador
+/// de lugares («San Matías» centra el mapa en el pueblo), el mapa con el pin
+/// fijo en el centro (la persona mueve el mapa hasta dejarlo sobre la
+/// entrada del campo), sus coordenadas y los botones de zoom, y debajo el
+/// nombre, las hectáreas y el cultivo (con su foto o su ícono), el tipo de
+/// terreno, la distancia desde la hacienda y cómo se llega. La acción
+/// principal, al pie, es «Guardar propiedad».
 ///
 /// El mapa se abre a pantalla completa para ubicar el punto con precisión:
-/// arriba el mapa con el pin central y abajo, en la hoja de dos alturas
-/// (`MapaConHojaCampo`), las coordenadas y el mismo formulario, con
-/// «Confirmar ubicación» al pie. Al volver, el mapa chico abre en el punto
-/// elegido.
+/// arriba el buscador y el mapa con el pin central y el zoom, y abajo, en la
+/// hoja de dos alturas (`MapaConHojaCampo`), las coordenadas y el mismo
+/// formulario, con «Confirmar ubicación» al pie. Al volver, el mapa chico
+/// abre en el punto elegido.
 ///
 /// Con [alGuardar] la registra en el servidor antes de cerrar y muestra sus
 /// errores en el formulario (pestaña Propiedades); sin él la devuelve sin
@@ -98,7 +102,15 @@ class _VistaState extends State<_Vista> {
       titulo: l10n.nuevaPropiedadCultivoPregunta,
       seleccionado: estado.cultivo,
       opciones: [
-        for (final c in estado.cultivos) OpcionHojaCampo(valor: c, texto: c),
+        for (final c in estado.cultivos)
+          OpcionHojaCampo(
+            valor: c,
+            texto: c,
+            miniatura: MiniaturaCultivoCampo(
+              cultivo: c,
+              lado: FilaSeleccionableCampo.ladoFoto,
+            ),
+          ),
       ],
     );
     if (elegido != null) cubit.elegirCultivo(elegido);
@@ -141,6 +153,12 @@ class _VistaState extends State<_Vista> {
       etiqueta: l10n.nuevaPropiedadCultivo,
       valor: estado.cultivo,
       marcador: l10n.nuevaPropiedadCultivoElegir,
+      miniatura: estado.cultivo == null
+          ? null
+          : MiniaturaCultivoCampo(
+              cultivo: estado.cultivo!,
+              lado: _ladoMiniaturaCultivo,
+            ),
       error: estado.errores[CampoPropiedad.cultivo],
       onTap: estado.cultivos.isEmpty ? null : () => _elegirCultivo(estado),
     );
@@ -223,6 +241,9 @@ class _VistaState extends State<_Vista> {
             key: const ValueKey('nueva-propiedad-mapa-completo'),
             titulo: l10n.nuevaPropiedadUbicarTitulo,
             alCerrar: () => Navigator.of(contexto).maybePop(),
+            buscador: const BuscadorLugaresMapaCampo(
+              key: ValueKey('nueva-propiedad-buscador-completo'),
+            ),
             mapa: MapaPuntoCentralCampo(
               key: const ValueKey('nueva-propiedad-mapa-grande'),
               inicial: cubit.state.ubicacion,
@@ -296,11 +317,22 @@ class _VistaState extends State<_Vista> {
                   children: [
                     Padding(
                       padding: EdgeInsets.fromLTRB(lado, 0, lado, 0),
-                      child: KeyedSubtree(
+                      // El buscador mueve el mapa de su mismo ámbito.
+                      child: AmbitoMapaCampo(
                         key: ValueKey('mapa-$_versionMapa'),
-                        child: _Mapa(
-                          ubicacion: estado.ubicacion,
-                          alAmpliar: _abrirMapa,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            const BuscadorLugaresMapaCampo(
+                              key: ValueKey('nueva-propiedad-buscador'),
+                              sobreMapa: false,
+                            ),
+                            const SizedBox(height: EspaciadoCampo.s),
+                            _Mapa(
+                              ubicacion: estado.ubicacion,
+                              alAmpliar: _abrirMapa,
+                            ),
+                          ],
                         ),
                       ),
                     ),
@@ -346,13 +378,16 @@ class _VistaState extends State<_Vista> {
   }
 }
 
+/// Lado de la miniatura del cultivo elegido dentro del campo.
+const double _ladoMiniaturaCultivo = 32;
+
 /// Coordenadas del punto con cuatro decimales («-17.2000, -62.6500»).
 String _coordenadas(GeoPunto p) =>
     '${p.latitud.toStringAsFixed(4)}, ${p.longitud.toStringAsFixed(4)}';
 
 /// El mapa de 170 con el pin central, las coordenadas en mono abajo a la
-/// izquierda y, arriba a la derecha, el botón que lo abre a pantalla
-/// completa.
+/// izquierda, «Alejar» y «Acercar» abajo a la derecha y, arriba a la
+/// derecha, el botón que lo abre a pantalla completa.
 class _Mapa extends StatelessWidget {
   const _Mapa({required this.ubicacion, required this.alAmpliar});
 
@@ -403,8 +438,10 @@ class _Mapa extends StatelessWidget {
                       color: paleta.superficie.withValues(alpha: 0.85),
                       borderRadius: BorderRadius.circular(RadioCampo.xs),
                     ),
+                    // Hasta 1,2: más grandes chocan con «Alejar» en un
+                    // teléfono de 360; a pantalla completa van en grande.
                     child: MediaQuery.withClampedTextScaling(
-                      maxScaleFactor: 1.5,
+                      maxScaleFactor: 1.2,
                       child: Text(
                         coordenadas,
                         style: TipografiaCampo.datoMono.copyWith(
@@ -415,6 +452,11 @@ class _Mapa extends StatelessWidget {
                   ),
                 ),
               ),
+            ),
+            const Positioned(
+              right: EspaciadoCampo.s,
+              bottom: EspaciadoCampo.s,
+              child: ControlesZoomMapaCampo(direccion: Axis.horizontal),
             ),
             Positioned(
               top: EspaciadoCampo.s,

@@ -12,6 +12,7 @@ import 'nucleo/entorno/api_base_url.dart';
 import 'nucleo/entorno/info_entorno.dart';
 import 'nucleo/entorno/modo_demo.dart';
 import 'nucleo/flavor.dart';
+import 'nucleo/ubicacion/data/licencia_lugares.dart';
 
 /// Entrypoint del flavor `cliente` (online-first, sin `drift` ni outbox).
 ///
@@ -21,6 +22,8 @@ import 'nucleo/flavor.dart';
 /// `env.staging.json`, `env.produccion.json`; ADR 0004).
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // Atribución del índice del buscador de lugares (CC BY 4.0).
+  registrarLicenciaLugares();
 
   if (modoDemo) {
     // La demo arranca como recién instalada: presentación, acceso e inicio.

@@ -230,4 +230,59 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Contenido'), findsNothing);
   });
+  testWidgets('trae acercar y alejar y, con buscador, lo pone arriba', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(400, _alto);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        locale: const Locale('es'),
+        home: Scaffold(
+          body: MapaConHojaCampo(
+            titulo: 'Ubica',
+            alCerrar: () {},
+            buscador: const SizedBox(key: ValueKey('buscador'), height: 48),
+            mapa: const ColoredBox(color: Colors.green),
+            hoja: const [Text('Formulario')],
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final acercar = find.byKey(const ValueKey('mapa-acercar'));
+    expect(acercar, findsOneWidget);
+    expect(find.byKey(const ValueKey('mapa-alejar')), findsOneWidget);
+    final cerrar = tester.getRect(
+      find.byKey(const ValueKey('mapa-con-hoja-cerrar')),
+    );
+    final buscador = tester.getRect(find.byKey(const ValueKey('buscador')));
+    // El buscador junto a «Cerrar el mapa»; el zoom, debajo, a la derecha.
+    expect(buscador.left, greaterThan(cerrar.right));
+    expect(buscador.right, closeTo(400 - 16, 0.5));
+    expect(tester.getRect(acercar).top, greaterThan(buscador.bottom));
+    expect(tester.getRect(acercar).right, closeTo(400 - 16, 0.5));
+  });
+
+  testWidgets('sin zoom si se pide', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        locale: const Locale('es'),
+        home: const Scaffold(
+          body: MapaConHojaCampo(
+            titulo: 'Mapa',
+            conZoom: false,
+            mapa: ColoredBox(color: Colors.green),
+            hoja: [Text('x')],
+          ),
+        ),
+      ),
+    );
+    expect(find.byKey(const ValueKey('mapa-acercar')), findsNothing);
+  });
 }

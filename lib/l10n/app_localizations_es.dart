@@ -4815,10 +4815,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get mapaExpandibleCerrar => 'Cerrar el mapa';
 
   @override
-  String get mapaExpandibleAcercar => 'Acercar';
+  String get mapaExpandibleAcercar => 'Acercar el mapa';
 
   @override
-  String get mapaExpandibleAlejar => 'Alejar';
+  String get mapaExpandibleAlejar => 'Alejar el mapa';
 
   @override
   String get mapaExpandibleRecentrar => 'Centrar en el lote';
@@ -4842,6 +4842,48 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get mapaHojaVerMapa => 'Ver el mapa';
+
+  @override
+  String get buscadorLugarMarcador => 'Municipio o localidad';
+
+  @override
+  String get buscadorLugarEtiqueta => 'Buscar un lugar para centrar el mapa';
+
+  @override
+  String get buscadorLugarLimpiar => 'Borrar la búsqueda';
+
+  @override
+  String buscadorLugarSinResultados(String texto) {
+    return 'Sin resultados para «$texto»';
+  }
+
+  @override
+  String get buscadorLugarSinResultadosAyuda =>
+      'Prueba con el nombre del municipio o de la provincia.';
+
+  @override
+  String get buscadorLugarFallo =>
+      'No pudimos abrir la lista de lugares. Mueve el mapa con el dedo.';
+
+  @override
+  String buscadorLugarResultados(int cantidad) {
+    String _temp0 = intl.Intl.pluralLogic(
+      cantidad,
+      locale: localeName,
+      other: '$cantidad lugares encontrados',
+      one: '1 lugar encontrado',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get buscadorLugarProvincia => 'Provincia';
+
+  @override
+  String get buscadorLugarMunicipio => 'Municipio';
+
+  @override
+  String get buscadorLugarLocalidad => 'Localidad';
 
   @override
   String get iconoDronT10 => 'Dron Agras T10';

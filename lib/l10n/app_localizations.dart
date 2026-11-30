@@ -7669,13 +7669,13 @@ abstract class AppLocalizations {
   /// No description provided for @mapaExpandibleAcercar.
   ///
   /// In es, this message translates to:
-  /// **'Acercar'**
+  /// **'Acercar el mapa'**
   String get mapaExpandibleAcercar;
 
   /// No description provided for @mapaExpandibleAlejar.
   ///
   /// In es, this message translates to:
-  /// **'Alejar'**
+  /// **'Alejar el mapa'**
   String get mapaExpandibleAlejar;
 
   /// No description provided for @mapaExpandibleRecentrar.
@@ -7719,6 +7719,66 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Ver el mapa'**
   String get mapaHojaVerMapa;
+
+  /// No description provided for @buscadorLugarMarcador.
+  ///
+  /// In es, this message translates to:
+  /// **'Municipio o localidad'**
+  String get buscadorLugarMarcador;
+
+  /// No description provided for @buscadorLugarEtiqueta.
+  ///
+  /// In es, this message translates to:
+  /// **'Buscar un lugar para centrar el mapa'**
+  String get buscadorLugarEtiqueta;
+
+  /// No description provided for @buscadorLugarLimpiar.
+  ///
+  /// In es, this message translates to:
+  /// **'Borrar la búsqueda'**
+  String get buscadorLugarLimpiar;
+
+  /// No description provided for @buscadorLugarSinResultados.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin resultados para «{texto}»'**
+  String buscadorLugarSinResultados(String texto);
+
+  /// No description provided for @buscadorLugarSinResultadosAyuda.
+  ///
+  /// In es, this message translates to:
+  /// **'Prueba con el nombre del municipio o de la provincia.'**
+  String get buscadorLugarSinResultadosAyuda;
+
+  /// No description provided for @buscadorLugarFallo.
+  ///
+  /// In es, this message translates to:
+  /// **'No pudimos abrir la lista de lugares. Mueve el mapa con el dedo.'**
+  String get buscadorLugarFallo;
+
+  /// No description provided for @buscadorLugarResultados.
+  ///
+  /// In es, this message translates to:
+  /// **'{cantidad, plural, =1{1 lugar encontrado} other{{cantidad} lugares encontrados}}'**
+  String buscadorLugarResultados(int cantidad);
+
+  /// No description provided for @buscadorLugarProvincia.
+  ///
+  /// In es, this message translates to:
+  /// **'Provincia'**
+  String get buscadorLugarProvincia;
+
+  /// No description provided for @buscadorLugarMunicipio.
+  ///
+  /// In es, this message translates to:
+  /// **'Municipio'**
+  String get buscadorLugarMunicipio;
+
+  /// No description provided for @buscadorLugarLocalidad.
+  ///
+  /// In es, this message translates to:
+  /// **'Localidad'**
+  String get buscadorLugarLocalidad;
 
   /// No description provided for @iconoDronT10.
   ///

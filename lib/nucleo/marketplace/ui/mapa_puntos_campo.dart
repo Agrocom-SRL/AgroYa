@@ -6,6 +6,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../ui/paleta_campo.dart';
 import '../../ui/tokens_campo.dart';
 import '../dominio/dominio.dart';
+import 'ambito_mapa_campo.dart';
 import 'mapa_lote.dart';
 
 LatLng _ll(GeoPunto p) => LatLng(p.latitud, p.longitud);
@@ -62,7 +63,19 @@ class MapaPuntosCampo extends StatefulWidget {
 }
 
 class _MapaPuntosCampoState extends State<MapaPuntosCampo> {
-  final _controlador = MapController();
+  /// El del `AmbitoMapaCampo` que lo contiene (sus controles de zoom y el
+  /// buscador mueven este mapa) o, fuera de uno, uno propio.
+  MapController? _propio;
+  late MapController _controlador;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _controlador =
+        AmbitoMapaCampo.de(context)?.controlador ??
+        (_propio ??= MapController());
+  }
+
   bool _listo = false;
 
   static const _relleno = EdgeInsets.fromLTRB(36, 56, 36, 28);
@@ -81,7 +94,7 @@ class _MapaPuntosCampoState extends State<MapaPuntosCampo> {
 
   @override
   void dispose() {
-    _controlador.dispose();
+    _propio?.dispose();
     super.dispose();
   }
 
@@ -113,6 +126,8 @@ class _MapaPuntosCampoState extends State<MapaPuntosCampo> {
           mapController: _controlador,
           options: MapOptions(
             backgroundColor: ConfiguracionMapa.fondo(paleta),
+            minZoom: AmbitoMapaCampo.zoomMinimo,
+            maxZoom: AmbitoMapaCampo.zoomMaximo,
             initialCenter: _ll(centro),
             initialZoom: puntos.isEmpty ? 9 : _zoomMaximo,
             initialCameraFit: varios && elegido == null

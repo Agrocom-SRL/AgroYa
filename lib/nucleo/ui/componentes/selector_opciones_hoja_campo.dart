@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../paleta_campo.dart';
 import '../tipografia_campo.dart';
 import '../tokens_campo.dart';
+import 'fila_seleccionable_campo.dart';
 import 'hoja_inferior_campo.dart';
 
 /// Una opción de [mostrarSelectorOpcionesCampo].
@@ -13,19 +14,27 @@ class OpcionHojaCampo<T> {
     required this.texto,
     this.subtitulo,
     this.icono,
+    this.miniatura,
   });
 
   final T valor;
   final String texto;
   final String? subtitulo;
   final IconData? icono;
+
+  /// Imagen de la opción (`MiniaturaCultivoCampo`): con ella, las opciones
+  /// van en filas `FilaSeleccionableCampo` con la miniatura a la izquierda.
+  final Widget? miniatura;
 }
 
 /// Abre una hoja inferior con una lista de opciones de elección única —
 /// reemplaza un `AlertDialog` con radios o un menú desplegable largo
 /// (principio "sin sobrecarga": el menor uso posible de diálogos). Cada fila
 /// es un objetivo táctil de 48 px (56 en modo campo); la opción elegida
-/// lleva la tilde. Devuelve el [T] elegido, o `null` si se cierra sin elegir.
+/// lleva la tilde. Si alguna opción trae [OpcionHojaCampo.miniatura], todas
+/// van como `FilaSeleccionableCampo` (miniatura de 56, título y la elegida
+/// en green-100 con borde y check), separadas por 8. Devuelve el [T]
+/// elegido, o `null` si se cierra sin elegir.
 Future<T?> mostrarSelectorOpcionesCampo<T>({
   required BuildContext context,
   required String titulo,
@@ -36,6 +45,7 @@ Future<T?> mostrarSelectorOpcionesCampo<T>({
     context: context,
     builder: (context) {
       final paleta = context.paleta;
+      final conMiniatura = opciones.any((o) => o.miniatura != null);
       return Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -45,12 +55,23 @@ Future<T?> mostrarSelectorOpcionesCampo<T>({
             style: TipografiaCampo.tituloSeccion.copyWith(color: paleta.texto),
           ),
           const SizedBox(height: EspaciadoCampo.m),
-          for (final opcion in opciones)
-            _FilaOpcion<T>(
-              opcion: opcion,
-              elegida: opcion.valor == seleccionado,
-              onTap: () => Navigator.of(context).pop(opcion.valor),
-            ),
+          for (final (i, opcion) in opciones.indexed)
+            if (conMiniatura) ...[
+              if (i > 0) const SizedBox(height: EspaciadoCampo.s),
+              FilaSeleccionableCampo(
+                titulo: opcion.texto,
+                detalle: opcion.subtitulo,
+                miniatura: opcion.miniatura,
+                icono: opcion.icono,
+                seleccionada: opcion.valor == seleccionado,
+                onTap: () => Navigator.of(context).pop(opcion.valor),
+              ),
+            ] else
+              _FilaOpcion<T>(
+                opcion: opcion,
+                elegida: opcion.valor == seleccionado,
+                onTap: () => Navigator.of(context).pop(opcion.valor),
+              ),
         ],
       );
     },

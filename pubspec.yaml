@@ -71,6 +71,9 @@ flutter:
   assets:
     - assets/imagenes/
     - assets/iconos/
+    # Índice de lugares de Bolivia del buscador del mapa (GeoNames, CC BY
+    # 4.0; procedencia en `assets/datos/FUENTES.md`).
+    - assets/datos/lugares_bolivia.json
   # Manrope/JetBrains Mono (ADR 0008, ampliación 14/9/2026) — fuentes
   # variables: un solo archivo por familia cubre todos los pesos vía el eje
   # `wght`, repetido acá una vez por peso realmente usado en
