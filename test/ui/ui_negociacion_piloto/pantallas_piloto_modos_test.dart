@@ -26,9 +26,15 @@ void main() {
     WidgetTester tester,
     Widget pantalla,
     ModoVisualCampo modo,
-    Size tamano,
-  ) async {
+    Size tamano, {
+    bool aSangre = false,
+  }) async {
     ConfiguracionMapa.teselas = false;
+    if (aSangre) {
+      // Una barra de estado de 24: el inicio pinta el mapa por detrás.
+      tester.view.padding = const FakeViewPadding(top: 48);
+      addTearDown(tester.view.resetPadding);
+    }
     tester.view.physicalSize = tamano * 2;
     tester.view.devicePixelRatio = 2;
     addTearDown(() {
@@ -47,7 +53,8 @@ void main() {
           data: MediaQuery.of(context).copyWith(disableAnimations: true),
           child: entorno.dependencias.proveer(child: child!),
         ),
-        home: Scaffold(body: SafeArea(child: pantalla)),
+        // El inicio va como en el shell: sin recortar la barra de estado.
+        home: Scaffold(body: aSangre ? pantalla : SafeArea(child: pantalla)),
       ),
     );
     for (var i = 0; i < 3; i++) {
@@ -79,10 +86,19 @@ void main() {
         testWidgets('$nombre en ${modo.name} a ${tamano.width.toInt()}', (
           tester,
         ) async {
-          await montarEn(tester, pantalla(), modo, tamano);
+          await montarEn(
+            tester,
+            pantalla(),
+            modo,
+            tamano,
+            aSangre: nombre == 'mapa',
+          );
           expect(tester.takeException(), isNull);
-          // Mis ofertas lleva fotos: se decodifican antes de comparar.
-          if (nombre == 'mis_ofertas') await decodificarImagenes(tester);
+          // Mis ofertas y el inicio llevan fotos: se decodifican antes de
+          // comparar.
+          if (nombre == 'mis_ofertas' || nombre == 'mapa') {
+            await decodificarImagenes(tester);
+          }
           await golden(
             tester,
             'modos_${nombre}_${modo.name}_${tamano.width.toInt()}',

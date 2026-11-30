@@ -118,6 +118,8 @@ class _ShellPilotoState extends State<ShellPiloto> {
           icono: Icons.map_outlined,
           iconoActivo: Icons.map_rounded,
           etiqueta: t.navMapa,
+          // El mapa llega a sangre por detrás de la barra de estado.
+          bajoBarraEstado: true,
         ),
         DestinoCampo(
           icono: Icons.handshake_outlined,

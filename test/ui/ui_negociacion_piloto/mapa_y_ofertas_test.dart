@@ -1,4 +1,4 @@
-// Mapa de solicitudes abiertas, detalle, primera oferta, mis ofertas, chat y
+// Inicio del piloto (el mapa de solicitudes abiertas), detalle, primera oferta, mis ofertas, chat y
 // avisos del piloto, en modo campo: comportamiento, estados (carga, vacío,
 // error, sin red, éxito), texto al 200 % y goldens.
 
@@ -14,7 +14,12 @@ import 'package:agrocom_field/nucleo/marketplace/proveedor/negociacion/presentat
 import 'package:agrocom_field/nucleo/ui/componentes/tarjeta_foto_estado_campo.dart';
 import 'package:agrocom_field/nucleo/marketplace/ui/mapa_con_hoja_campo.dart';
 import 'package:agrocom_field/nucleo/ui/componentes/tarjeta_foto_fila_campo.dart';
+import 'package:agrocom_field/l10n/app_localizations.dart';
+import 'package:agrocom_field/nucleo/marketplace/ui/mapa_lote.dart';
+import 'package:agrocom_field/nucleo/ui/paleta_campo.dart';
+import 'package:agrocom_field/nucleo/ui/tema_campo.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -32,112 +37,202 @@ void main() {
     await tester.pump(const Duration(milliseconds: 50));
   }
 
-  group('Inicio del piloto: mercado de solicitudes', () {
+  group('Inicio del piloto: el mapa de solicitudes', () {
     Finder chip(String texto) => find.descendant(
       of: find.byKey(const ValueKey('mercado-filtros')),
       matching: find.text(texto),
     );
     Finder tarjeta(int id) => find.byKey(ValueKey('solicitud-$id'));
-    final lista = find.descendant(
-      of: find.byKey(const ValueKey('mercado-lista-desplazable')),
+    final hoja = find.descendant(
+      of: find.byKey(const ValueKey('mapa-con-hoja-lista')),
       matching: find.byType(Scrollable),
     );
+    final accion = find.byKey(const ValueKey('mercado-accion-elegida'));
+
+    /// Alto de la barra de estado simulada: el mapa pinta por detrás.
+    const barraEstado = 24.0;
 
     Future<void> abrir(
       WidgetTester tester, {
       Size tamano = telefonoGrande,
       double escala = 1.0,
+      List<Widget Function(Widget)> envoltorios = const [],
     }) async {
+      tester.view.padding = const FakeViewPadding(top: barraEstado * 2);
+      addTearDown(tester.view.resetPadding);
+      // Como en el shell: el destino Mapa no recorta la barra de estado.
       await montar(
         tester,
-        MapaSolicitudesPantalla(reloj: relojFijo),
+        Scaffold(body: MapaSolicitudesPantalla(reloj: relojFijo)),
         dependencias: entorno.dependencias,
         tamano: tamano,
         escala: escala,
+        envolverEnScaffold: false,
+        envoltorios: envoltorios,
       );
       await esperar(tester);
     }
 
-    Future<void> verMapa(WidgetTester tester) async {
-      await tester.tap(
-        find.byKey(const ValueKey('segmento-VistaMercado.mapa')),
-      );
-      await esperar(tester);
+    Future<void> verEnHoja(WidgetTester tester, Finder destino) async {
+      await tester.scrollUntilVisible(destino, 200, scrollable: hoja.first);
+      await tester.pump();
     }
+
+    PaletaCampo paleta(WidgetTester tester) =>
+        tester.element(find.byType(MapaSolicitudes)).paleta;
+
+    /// El brillo de los íconos de la barra de estado que pide el inicio.
+    Brightness? iconosBarraEstado(WidgetTester tester) => tester
+        .widget<AnnotatedRegion<SystemUiOverlayStyle>>(
+          find
+              .ancestor(
+                of: find.byType(MapaConHojaCampo),
+                matching: find.byType(AnnotatedRegion<SystemUiOverlayStyle>),
+              )
+              .first,
+        )
+        .value
+        .statusBarIconBrightness;
+
+    /// El color con que se pinta la acción principal de la hoja.
+    Color? fondoAccion(WidgetTester tester) => tester
+        .widget<Material>(
+          find.descendant(of: accion, matching: find.byType(Material)).first,
+        )
+        .color;
 
     for (final (tamano, escala) in matriz) {
-      testWidgets('la lista se lee completa en ${sufijo(tamano, escala)}', (
-        tester,
-      ) async {
+      testWidgets('el inicio es el mapa con su hoja en '
+          '${sufijo(tamano, escala)}', (tester) async {
         await abrir(tester, tamano: tamano, escala: escala);
-        expect(find.text('Buenos días'), findsOneWidget);
-        expect(
-          find.text('Buscar zona o lote', skipOffstage: false),
-          findsOneWidget,
-        );
-        await tester.scrollUntilVisible(
-          find.byType(TarjetaSolicitudAbierta).first,
-          200,
-          scrollable: lista.first,
-        );
-        expect(find.byType(TarjetaSolicitudAbierta), findsWidgets);
-        // El golden, con la cabecera arriba.
-        final desplazable = tester.state<ScrollableState>(lista.first);
-        desplazable.position.jumpTo(0);
-        await tester.pump();
-        expect(tester.takeException(), isNull);
-        await golden(tester, 'mapa_${sufijo(tamano, escala)}');
-      });
-
-      testWidgets('el mapa con su hoja se lee en ${sufijo(tamano, escala)}', (
-        tester,
-      ) async {
-        await abrir(tester, tamano: tamano, escala: escala);
-        await verMapa(tester);
         expect(find.byType(MapaSolicitudes), findsOneWidget);
         expect(find.byType(MapaConHojaCampo), findsOneWidget);
+        expect(find.byType(TarjetaSolicitudAbierta), findsWidgets);
         expect(tester.takeException(), isNull);
-        await golden(tester, 'mapa_vista_mapa_${sufijo(tamano, escala)}');
+        await decodificarImagenes(tester);
+        await golden(tester, 'mapa_${sufijo(tamano, escala)}');
       });
     }
 
-    testWidgets('la cabecera muestra cuántas hay, la disponibilidad y la '
-        'campana', (tester) async {
+    testWidgets('no hay segmentado Lista | Mapa ni saludo', (tester) async {
       await abrir(tester);
-      expect(find.textContaining('solicitudes abiertas'), findsWidgets);
+      expect(find.byKey(const Key('mercado-vista')), findsNothing);
+      expect(find.text('Lista'), findsNothing);
+      expect(find.text('Buenos días'), findsNothing);
+    });
+
+    testWidgets('el mapa llega a sangre bajo la barra de estado y los '
+        'controles quedan debajo de ella', (tester) async {
+      await abrir(tester);
+      expect(tester.getTopLeft(find.byType(MapaSolicitudes)).dy, 0);
+      for (final clave in [
+        'mercado-disponibilidad',
+        'campana-avisos',
+        'mercado-pantalla-completa',
+      ]) {
+        expect(
+          tester.getTopLeft(find.byKey(ValueKey(clave))).dy,
+          greaterThanOrEqualTo(barraEstado),
+          reason: clave,
+        );
+      }
+      // Este montaje usa el oscuro de campo: íconos claros sobre el mapa
+      // oscuro (el claro, con íconos oscuros, lo cubre la prueba siguiente).
+      expect(paleta(tester).brillo, Brightness.dark);
+      expect(
+        iconosBarraEstado(tester),
+        SystemUiOverlayStyle.light.statusBarIconBrightness,
+      );
+    });
+
+    testWidgets('en el claro los íconos de la barra de estado van oscuros', (
+      tester,
+    ) async {
+      tester.view.physicalSize = telefonoGrande * 2;
+      tester.view.devicePixelRatio = 2;
+      addTearDown(tester.view.reset);
+      ConfiguracionMapa.teselas = false;
+      addTearDown(() => ConfiguracionMapa.teselas = true);
+      await tester.pumpWidget(
+        MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          locale: const Locale('es'),
+          theme: AgrocomThemeCampo.construir(modo: ModoVisualCampo.claro),
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(context).copyWith(disableAnimations: true),
+            child: entorno.dependencias.proveer(child: child!),
+          ),
+          home: Scaffold(body: MapaSolicitudesPantalla(reloj: relojFijo)),
+        ),
+      );
+      await esperar(tester);
+      expect(paleta(tester).brillo, Brightness.light);
+      expect(
+        iconosBarraEstado(tester),
+        SystemUiOverlayStyle.dark.statusBarIconBrightness,
+      );
+    });
+
+    testWidgets('lo primero es el mapa, con la disponibilidad, la campana y '
+        'cuántas hay en la hoja', (tester) async {
+      await abrir(tester);
+      expect(find.text('6 solicitudes abiertas'), findsOneWidget);
       expect(
         find.byKey(const ValueKey('mercado-disponibilidad')),
         findsOneWidget,
       );
       expect(find.text('Disponible'), findsOneWidget);
       expect(find.byKey(const ValueKey('campana-avisos')), findsOneWidget);
+      // La búsqueda y los filtros viven en la hoja, no sobre el mapa.
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey('mapa-con-hoja-lista')),
+          matching: find.byKey(const ValueKey('mercado-buscar')),
+        ),
+        findsOneWidget,
+      );
     });
 
     testWidgets('los controles miden al menos 56 (guantes)', (tester) async {
       await abrir(tester);
-      expect(
-        tester
-            .getSize(find.byKey(const ValueKey('mercado-disponibilidad')))
-            .height,
-        greaterThanOrEqualTo(56),
+      for (final clave in [
+        'mercado-disponibilidad',
+        'campana-avisos',
+        'mercado-pantalla-completa',
+        'mapa-mi-ubicacion',
+        'mapa-acercar',
+        'mapa-alejar',
+        'mapa-con-hoja-alternar',
+      ]) {
+        final tamano = tester.getSize(find.byKey(ValueKey(clave)));
+        expect(tamano.height, greaterThanOrEqualTo(56), reason: clave);
+      }
+      // El toque de un pin también es de 56, aunque se dibuje menor.
+      final pin = find
+          .ancestor(
+            of: find.byKey(const ValueKey('pin-6')),
+            matching: find.byType(GestureDetector),
+          )
+          .first;
+      expect(tester.getSize(pin).height, greaterThanOrEqualTo(56));
+      await verEnHoja(tester, chip('Valles'));
+      expect(tester.getSize(chip('Valles')).height, greaterThan(0));
+    });
+
+    testWidgets('la hoja tiene dos alturas: media y completa', (tester) async {
+      await abrir(tester);
+      final organismo = tester.widget<MapaConHojaCampo>(
+        find.byType(MapaConHojaCampo),
       );
-      expect(
-        tester.getSize(find.byKey(const ValueKey('campana-avisos'))).height,
-        greaterThanOrEqualTo(56),
-      );
-      expect(
-        tester.getSize(find.byKey(const Key('mercado-vista'))).height,
-        greaterThanOrEqualTo(56),
-      );
-      await verMapa(tester);
-      expect(
-        tester.getSize(find.byKey(const ValueKey('mapa-acercar'))).height,
-        greaterThanOrEqualTo(56),
-      );
-      expect(
-        tester.getSize(find.byKey(const ValueKey('mapa-mi-ubicacion'))).height,
-        greaterThanOrEqualTo(56),
-      );
+      expect(organismo.conMinima, isFalse);
+      expect(organismo.inicial, PosicionHojaCampo.media);
+      await tester.tap(find.byKey(const ValueKey('mapa-con-hoja-alternar')));
+      await tester.pumpAndSettle();
+      expect(find.byTooltip('Ver el mapa'), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('mapa-con-hoja-alternar')));
+      await tester.pumpAndSettle();
+      expect(find.byTooltip('Ver a pantalla completa'), findsOneWidget);
     });
 
     testWidgets('cada tarjeta lleva cultivo, hectáreas, precio y pastillas', (
@@ -154,11 +249,7 @@ void main() {
         find.descendant(of: tarjeta(1), matching: find.text('Vence hoy')),
         findsOneWidget,
       );
-      await tester.scrollUntilVisible(
-        find.text('Dónde hay trabajo'),
-        200,
-        scrollable: lista.first,
-      );
+      await verEnHoja(tester, find.text('Dónde hay trabajo'));
       expect(find.text('Dónde hay trabajo'), findsOneWidget);
     });
 
@@ -166,33 +257,75 @@ void main() {
       tester,
     ) async {
       await abrir(tester);
-      final tarjetas = tester.widgetList<TarjetaSolicitudAbierta>(
-        find.byType(TarjetaSolicitudAbierta),
-      );
-      expect(tarjetas, isNotEmpty);
+      expect(find.byType(TarjetaSolicitudAbierta), findsWidgets);
       expect(find.textContaining('Teléfono'), findsNothing);
       expect(find.textContaining('+591'), findsNothing);
     });
 
-    testWidgets('en el mapa, tocar un pin resalta su tarjeta en la hoja', (
-      tester,
-    ) async {
+    testWidgets('tocar un pin resalta su tarjeta y muestra «Ver y ofertar» '
+        'en ámbar', (tester) async {
       await abrir(tester);
-      await verMapa(tester);
       expect(find.text('Bs 121 · hoy'), findsOneWidget);
-      expect(find.text('Bs 118'), findsOneWidget);
+      // Sin solicitud elegida no hay acción principal.
+      expect(accion, findsNothing);
       await tester.tap(find.text('Bs 118'));
       await esperar(tester);
       final elegida = tester.widget<TarjetaFotoFilaCampo>(tarjeta(6));
       expect(elegida.seleccionada, isTrue);
+      expect(accion, findsOneWidget);
+      expect(find.text('Ver y ofertar'), findsOneWidget);
+      expect(fondoAccion(tester), paleta(tester).ambar);
+      expect(tester.getSize(accion).height, greaterThanOrEqualTo(56));
+      await decodificarImagenes(tester);
       await golden(tester, 'mapa_seleccion_412x915_x1');
+      await tester.tap(find.text('Ver y ofertar'));
+      await tester.pumpAndSettle();
+      expect(
+        find.text('El cliente propone', skipOffstage: false),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('con la negociación cerrada, la acción no es ámbar', (
+      tester,
+    ) async {
+      await abrir(tester);
+      await tester.tap(find.text('Bs 115'));
+      await esperar(tester);
+      expect(find.text('Ver la solicitud'), findsOneWidget);
+      expect(fondoAccion(tester), paleta(tester).acento);
+    });
+
+    testWidgets('los pines de lo que vence hoy van en ámbar y el resto en '
+        'verde', (tester) async {
+      await abrir(tester);
+      Color fondo(int id) =>
+          (tester
+                      .widget<DecoratedBox>(find.byKey(ValueKey('pin-$id')))
+                      .decoration
+                  as BoxDecoration)
+              .color!;
+      expect(fondo(1), paleta(tester).ambar);
+      expect(fondo(6), paleta(tester).acento);
+    });
+
+    testWidgets('el contador de la campana es ámbar y el punto de filtros, '
+        'verde', (tester) async {
+      await abrir(tester);
+      final tema = Theme.of(
+        tester.element(find.byKey(const ValueKey('campana-avisos'))),
+      );
+      expect(tema.badgeTheme.backgroundColor, paleta(tester).ambar);
+      final punto = tester.widget<Badge>(
+        find.byKey(const ValueKey('mercado-filtros-aplicados')),
+      );
+      expect(punto.backgroundColor, paleta(tester).acento);
     });
 
     testWidgets('el mapa se abre a pantalla completa y se cierra', (
       tester,
     ) async {
       await abrir(tester);
-      await verMapa(tester);
       await tester.tap(find.byKey(const ValueKey('mercado-pantalla-completa')));
       await tester.pumpAndSettle();
       expect(
@@ -208,6 +341,7 @@ void main() {
       tester,
     ) async {
       await abrir(tester);
+      await verEnHoja(tester, tarjeta(6));
       await tester.ensureVisible(tarjeta(6));
       await tester.pump();
       await tester.tap(tarjeta(6));
@@ -227,6 +361,7 @@ void main() {
       await esperar(tester);
       expect(find.textContaining('60 ha'), findsWidgets);
       expect(find.textContaining('250 ha'), findsNothing);
+      await decodificarImagenes(tester);
       await golden(tester, 'mapa_filtrado_valles_412x915_x1');
     });
 
@@ -259,21 +394,15 @@ void main() {
       await tester.pump();
       await tester.tap(chip('Chaco'));
       await esperar(tester);
-      await tester.scrollUntilVisible(
-        find.text('Ninguna solicitud con estos filtros'),
-        200,
-        scrollable: lista.first,
-      );
+      await verEnHoja(tester, find.text('Ninguna solicitud con estos filtros'));
       expect(find.text('Ninguna solicitud con estos filtros'), findsOneWidget);
       await golden(tester, 'mapa_vacio_360x640_x1');
     });
 
     testWidgets('sin ninguna solicitud abierta, el vacío lleva la foto del '
         'equipo', (tester) async {
-      await montar(
+      await abrir(
         tester,
-        MapaSolicitudesPantalla(reloj: relojFijo),
-        dependencias: entorno.dependencias,
         tamano: telefonoChico,
         envoltorios: [
           (hijo) => RepositoryProvider<MercadoRepositorio>.value(
@@ -282,14 +411,10 @@ void main() {
           ),
         ],
       );
-      await esperar(tester);
-      await tester.scrollUntilVisible(
-        find.byKey(const ValueKey('mercado-vacio')),
-        200,
-        scrollable: lista.first,
-      );
+      await verEnHoja(tester, find.byKey(const ValueKey('mercado-vacio')));
       expect(find.byKey(const ValueKey('mercado-vacio')), findsOneWidget);
       expect(find.byType(TarjetaSolicitudAbierta), findsNothing);
+      await decodificarImagenes(tester);
       await golden(tester, 'mapa_sin_solicitudes_360x640_x1');
     });
 
@@ -298,11 +423,7 @@ void main() {
     ) async {
       entorno.almacenNegociacion.enLinea = false;
       await abrir(tester, tamano: telefonoChico);
-      await tester.scrollUntilVisible(
-        find.text('Sin conexión'),
-        200,
-        scrollable: lista.first,
-      );
+      await verEnHoja(tester, find.text('Sin conexión'));
       expect(find.text('Sin conexión'), findsOneWidget);
       expect(
         find.textContaining('para mostrar lo que hay disponible'),
@@ -311,6 +432,7 @@ void main() {
       expect(find.textContaining('Sin señal ·'), findsWidgets);
       await golden(tester, 'mapa_sin_red_360x640_x1');
       entorno.almacenNegociacion.enLinea = true;
+      await verEnHoja(tester, find.text('Reintentar ahora'));
       await tester.ensureVisible(find.text('Reintentar ahora'));
       await tester.pump();
       await tester.tap(find.text('Reintentar ahora'));

@@ -5,7 +5,9 @@ import 'package:agrocom_field/nucleo/marketplace/proveedor/demo/almacen_demo_pro
 import 'package:agrocom_field/nucleo/marketplace/proveedor/di/dependencias_proveedor.dart';
 import 'package:agrocom_field/nucleo/marketplace/proveedor/negociacion/data/negociacion_demo.dart';
 import 'package:agrocom_field/nucleo/marketplace/proveedor/negociacion/di/dependencias_negociacion.dart';
+import 'package:agrocom_field/nucleo/marketplace/proveedor/negociacion/presentation/mapa_solicitudes.dart';
 import 'package:agrocom_field/nucleo/ui/componentes/menu_acciones_campo.dart';
+import 'package:agrocom_field/nucleo/ui/componentes/navegacion_adaptativa_campo.dart';
 import 'package:agrocom_field/piloto/app_piloto_demo.dart';
 import 'package:agrocom_field/piloto/di/dependencias_piloto.dart';
 
@@ -30,10 +32,23 @@ void main() {
 
   testWidgets('abre en el mapa de solicitudes abiertas', (tester) async {
     await montar(tester);
+    // El inicio es el mapa: sin segmentado Lista | Mapa; la búsqueda y los
+    // filtros viven en su hoja.
+    expect(find.byType(MapaSolicitudes), findsOneWidget);
+    expect(find.text('Lista'), findsNothing);
     expect(find.text('Buscar zona o lote'), findsOneWidget);
-    // La pestaña de la barra y la opción Lista | Mapa del inicio.
-    expect(find.text('Mapa'), findsWidgets);
     expect(find.text('Valles'), findsOneWidget);
+  });
+
+  testWidgets('el destino Mapa pinta bajo la barra de estado', (tester) async {
+    await montar(tester);
+    final destinos = tester
+        .widget<NavegacionAdaptativaCampo>(
+          find.byType(NavegacionAdaptativaCampo),
+        )
+        .destinos;
+    expect(destinos.first.etiqueta, 'Mapa');
+    expect(destinos.first.bajoBarraEstado, isTrue);
   });
 
   testWidgets(

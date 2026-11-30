@@ -214,12 +214,17 @@ class ControlMapaCampo extends StatelessWidget {
     required this.tooltip,
     required this.onPressed,
     this.lado = ObjetivoTactilCampo.minimo,
+    this.sombra = false,
     super.key,
   });
 
   final IconData icono;
   final String tooltip;
   final VoidCallback? onPressed;
+
+  /// Sombra suave de tarjeta (`ElevacionCampo` nivel 2) para leerse sobre un
+  /// mapa a sangre; en el oscuro de campo no hay sombras y basta el borde.
+  final bool sombra;
 
   /// Lado del círculo: 48 en el cliente; el piloto pasa 56 (guantes) o 72
   /// (modo campo).
@@ -237,6 +242,7 @@ class ControlMapaCampo extends StatelessWidget {
           color: paleta.superficieElevada,
           shape: BoxShape.circle,
           border: Border.all(color: paleta.borde),
+          boxShadow: sombra ? ElevacionCampo.sombras(paleta, 2) : null,
         ),
         child: IconButton(
           icon: Icon(

@@ -27,12 +27,19 @@ bool venceHoy(SolicitudAbierta s, DateTime ahora) {
   return v.year == hoy.year && v.month == hoy.month && v.day == hoy.day;
 }
 
+/// ¿La solicitud pide atención? Urgente (lo declara el cliente y lo manda el
+/// servidor) o que vence hoy. Es lo único del inicio del piloto que va en
+/// ámbar, junto al contador de la campana y la acción principal de la hoja.
+bool pideAtencion(SolicitudAbierta s, DateTime ahora) =>
+    s.urgente || venceHoy(s, ahora);
+
 /// Mapa a sangre con un lote y un pin de precio por solicitud abierta.
 ///
-/// Verde = abierto, ámbar = vence hoy (DESIGN.md §3). Un pin no se comunica
-/// solo con color: lleva el precio escrito en mono y, si vence hoy, la
-/// palabra «hoy». Sobre las teselas va el velo `map-dim` para que se lean.
-/// El pin seleccionado se llena con el acento.
+/// Verde = abierta, ámbar = urgente o vence hoy (DESIGN.md §3, el 10 % de
+/// ámbar del inicio). Un pin no se comunica solo con color: lleva el precio
+/// escrito en mono y, si vence hoy, la palabra «hoy»; si es urgente, el
+/// signo de admiración. Sobre las teselas va el velo `map-dim` para que se
+/// lean. El pin elegido crece y lleva un anillo grueso en el color del texto.
 class MapaSolicitudes extends StatelessWidget {
   const MapaSolicitudes({
     required this.solicitudes,
@@ -106,6 +113,7 @@ class MapaSolicitudes extends StatelessWidget {
             ),
           ),
           children: [
+            _Encuadre(puntos: puntos, relleno: relleno),
             if (teselas)
               TileLayer(
                 urlTemplate: ConfiguracionMapa.urlTeselas,
@@ -121,7 +129,7 @@ class MapaSolicitudes extends StatelessWidget {
             PolygonLayer(
               polygons: [
                 for (final s in ubicadas)
-                  _lote(s, paleta, venceHoy(s, hoy), s.id == seleccionada),
+                  _lote(s, paleta, pideAtencion(s, hoy), s.id == seleccionada),
               ],
             ),
             if (miUbicacion != null)
@@ -158,8 +166,13 @@ class MapaSolicitudes extends StatelessWidget {
   /// El contorno del lote: el polígono real si ya se conoce y, si no, la
   /// huella cuadrada de la misma superficie centrada en el punto. La huella
   /// solo se dibuja; ninguna cuenta de hectáreas sale de ella.
-  Polygon _lote(SolicitudAbierta s, PaletaCampo paleta, bool hoy, bool activa) {
-    final color = hoy ? paleta.ambar : paleta.acento;
+  Polygon _lote(
+    SolicitudAbierta s,
+    PaletaCampo paleta,
+    bool atencion,
+    bool activa,
+  ) {
+    final color = atencion ? paleta.ambar : paleta.acento;
     final puntos = s.terreno != null && s.terreno!.poligono.length >= 3
         ? [for (final p in s.terreno!.poligono) LatLng(p.latitud, p.longitud)]
         : _huella(s.ubicacion!, s.hectareas.toDouble());
@@ -182,6 +195,41 @@ class MapaSolicitudes extends StatelessWidget {
       LatLng(c.latitud + dLat, c.longitud - dLon),
     ];
   }
+}
+
+/// Encuadra las solicitudes cuando llegan. El inicio monta el mapa mientras
+/// todavía carga (sin pines), y el encuadre inicial de `MapOptions` solo
+/// vale al crear el mapa: cuando pasan a haber dos o más puntos, la cámara
+/// se ajusta. Mientras sigan siendo dos o más no se mueve sola: filtrar no
+/// le cambia la vista a quien está mirando el mapa. No pinta nada.
+class _Encuadre extends StatefulWidget {
+  const _Encuadre({required this.puntos, required this.relleno});
+
+  final List<LatLng> puntos;
+  final EdgeInsets relleno;
+
+  @override
+  State<_Encuadre> createState() => _EncuadreState();
+}
+
+class _EncuadreState extends State<_Encuadre> {
+  @override
+  void didUpdateWidget(_Encuadre anterior) {
+    super.didUpdateWidget(anterior);
+    if (anterior.puntos.length >= 2 || widget.puntos.length < 2) return;
+    final controlador = MapController.of(context);
+    final encuadre = CameraFit.coordinates(
+      coordinates: widget.puntos,
+      padding: widget.relleno,
+      maxZoom: 11,
+    );
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) controlador.fitCamera(encuadre);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => const SizedBox.shrink();
 }
 
 /// Capa de pines sin solapes. Con el zoom actual, cada pastilla que tapa a
@@ -233,6 +281,7 @@ class _CapaMarcadores extends StatelessWidget {
             solicitud: s,
             activo: s.id == seleccionada,
             hoy: venceHoy(s, ahora),
+            atencion: pideAtencion(s, ahora),
             alToque: () => alSeleccionar(s),
           ),
         ),
@@ -246,7 +295,8 @@ class _CapaMarcadores extends StatelessWidget {
 const double _anchoPastilla = 104;
 const double _altoPastilla = 38;
 const double _anchoMarcador = 132;
-const double _altoMarcador = ObjetivoTactilCampo.minimo;
+// El objetivo táctil del pin es el de guantes (56), aunque se dibuje menor.
+const double _altoMarcador = ObjetivoTactilCampo.guantes;
 const int _maxIntentos = 12;
 
 class _Marcador extends StatelessWidget {
@@ -254,20 +304,27 @@ class _Marcador extends StatelessWidget {
     required this.solicitud,
     required this.activo,
     required this.hoy,
+    required this.atencion,
     required this.alToque,
   });
 
   final SolicitudAbierta solicitud;
   final bool activo;
   final bool hoy;
+
+  /// Urgente o vence hoy: el pin va en ámbar.
+  final bool atencion;
   final VoidCallback alToque;
+
+  /// Cuánto crece el pin elegido.
+  static const double _escalaActivo = 1.15;
 
   @override
   Widget build(BuildContext context) {
     final paleta = context.paleta;
     final propia = solicitud.miNegociacion == MiNegociacion.vigente;
-    final fondo = activo ? paleta.acento : paleta.superficie;
-    final tinta = activo ? paleta.sobreAcento : paleta.texto;
+    final fondo = atencion ? paleta.ambar : paleta.acento;
+    final tinta = atencion ? paleta.sobreAmbar : paleta.sobreAcento;
     final estilo = TipografiaCampo.cifraUnidad.copyWith(
       fontSize: 14,
       color: tinta,
@@ -282,41 +339,60 @@ class _Marcador extends StatelessWidget {
         child: MediaQuery.withNoTextScaling(
           child: SizedBox.expand(
             child: Center(
-              // Con una fuente más ancha la pastilla se encoge, no desborda.
-              child: FittedBox(
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: fondo,
-                    borderRadius: BorderRadius.circular(RadioCampo.capsula),
-                    border: Border.all(
-                      color: hoy ? paleta.ambar : paleta.bordeFuerte,
-                      width: hoy || activo ? 2 : 1,
-                    ),
-                    boxShadow: const [
-                      BoxShadow(
-                        blurRadius: 6,
-                        color: ColoresCampo.sombraPastilla,
+              // El elegido crece (no solo cambia de color); con «reducir
+              // movimiento», de golpe.
+              child: AnimatedScale(
+                scale: activo ? _escalaActivo : 1,
+                duration: MovimientoCampo.duracion(
+                  context,
+                  MovimientoCampo.rapida,
+                ),
+                curve: MovimientoCampo.entrada,
+                // Con una fuente más ancha la pastilla se encoge, no desborda.
+                child: FittedBox(
+                  child: DecoratedBox(
+                    key: ValueKey('pin-${solicitud.id}'),
+                    decoration: BoxDecoration(
+                      color: fondo,
+                      borderRadius: BorderRadius.circular(RadioCampo.capsula),
+                      // El anillo separa el pin del mapa; el del elegido es
+                      // grueso y en el color del texto.
+                      border: Border.all(
+                        color: activo ? paleta.texto : paleta.superficie,
+                        width: activo ? 3 : 2,
                       ),
-                    ],
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: EspaciadoCampo.m,
-                      vertical: EspaciadoCampo.xs + 2,
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        if (propia) ...[
-                          Icon(Icons.handshake_rounded, size: 14, color: tinta),
-                          const SizedBox(width: EspaciadoCampo.xs),
-                        ],
-                        Text(
-                          '${FormatoMarketplace.bs(solicitud.precioHaPropuesto)}'
-                          '${hoy ? ' · hoy' : ''}',
-                          style: estilo,
+                      boxShadow: const [
+                        BoxShadow(
+                          blurRadius: 6,
+                          color: ColoresCampo.sombraPastilla,
                         ),
                       ],
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: EspaciadoCampo.m,
+                        vertical: EspaciadoCampo.xs + 2,
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          if (solicitud.urgente || propia) ...[
+                            Icon(
+                              solicitud.urgente
+                                  ? Icons.priority_high_rounded
+                                  : Icons.handshake_rounded,
+                              size: 14,
+                              color: tinta,
+                            ),
+                            const SizedBox(width: EspaciadoCampo.xs),
+                          ],
+                          Text(
+                            '${FormatoMarketplace.bs(solicitud.precioHaPropuesto)}'
+                            '${hoy ? ' · hoy' : ''}',
+                            style: estilo,
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ),
