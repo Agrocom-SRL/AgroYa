@@ -51,7 +51,9 @@ Las pantallas priorizadas (mapa de solicitudes, negociación/ofertar, ejecución
 
 ### Pantallas pendientes
 
-No entraron en esta fase (quedan con su diseño anterior, sin revisar): **acceso y registro del proveedor** (`acceso_pantallas.dart`, `portada_piloto_pantalla.dart`, `registro_proveedor_pantalla.dart`), **Mis drones** (`drones_pantalla.dart`) y todo lo de **Perfil, Cuenta, Ajustes y Apariencia** (excluido explícitamente de esta fase: lo reorganiza otro agente en paralelo para los dos flavors). Paso a paso para quien las retome:
+El **acceso y registro del proveedor** (`acceso_pantallas.dart`, `portada_piloto_pantalla.dart`, `registro_proveedor_pantalla.dart`) ya pasó (fase 4): portada fotográfica con velos AAA, ingreso en `LienzoAccesoPiloto` y registro con la cabecera y el `IndicadorPasosCampo` de «Publicar solicitud» y el CTA anclado; detalle en `especificacion-pantallas.md` («Acceso del piloto»). Le falta, por contrato, el correo de respaldo, la declaración de mayor de 18 y la aceptación de términos con su versión.
+
+No entraron en esta fase (quedan con su diseño anterior, sin revisar): **Mis drones** (`drones_pantalla.dart`) y todo lo de **Perfil, Cuenta, Ajustes y Apariencia** (excluido explícitamente de esta fase: lo reorganiza otro agente en paralelo para los dos flavors). Paso a paso para quien las retome:
 
 1. Leer este ADR y `docs/diseno/sistema-visual.md` §2 y §8 antes de tocar nada.
 2. Confirmar que la pantalla ya lee `context.paleta`/`context.temaCampo` y los tokens de `EspaciadoCampo`/`RadioCampo`/`TipografiaCampo` (si declara un color o una medida literal, corregir eso primero: lo vigila `test/nucleo/ui/tokens_sin_sueltos_test.dart`).
@@ -68,5 +70,5 @@ No entraron en esta fase (quedan con su diseño anterior, sin revisar): **acceso
 ## Consecuencias
 
 - `test/nucleo/ui/paleta_campo_test.dart` gana un test dedicado que exige AAA en todo el claro del piloto (espejo del que ya existía para el oscuro); un cambio futuro a `claroPiloto` que baje de 7:1 lo hace fallar antes de llegar a una pantalla real.
-- Los goldens de `test/ui/ui_negociacion_piloto/` (mapa de solicitudes, negociación, mis ofertas, detalle de la solicitud, chat, avisos, servicio y servicios en el lote) se regeneraron con el nuevo diseño. Los de **Ingreso y registro** (`lote_y_acceso_test.dart`, grupo «Ingreso y registro») ya fallaban antes de esta fase por una causa ajena a ella (el proveedor y registro no entraron en el alcance) y se dejaron sin tocar a propósito.
+- Los goldens de `test/ui/ui_negociacion_piloto/` (mapa de solicitudes, negociación, mis ofertas, detalle de la solicitud, chat, avisos, servicio y servicios en el lote) se regeneraron con el nuevo diseño. Los de **Ingreso y registro** (`lote_y_acceso_test.dart`, grupo «Ingreso y registro») y los del acceso del piloto en `test/ui/ui_pantallas_acceso/` (grupo «acceso del piloto · goldens»: portada, ingreso, registro y en revisión, en claro y oscuro, 360 y 412, al 100 y 200 %) se regeneraron en la fase 4.
 - ADR 0008 queda «revisada por 0029» en lo que toca al claro del piloto; sus tokens de alto contraste (ADR 0008) y el oscuro siguen vigentes sin cambios.
