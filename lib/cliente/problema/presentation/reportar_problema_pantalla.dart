@@ -7,7 +7,7 @@ import '../../../nucleo/marketplace/dominio/dominio.dart';
 import '../../../nucleo/marketplace/ui/marketplace_ui.dart';
 import '../../../nucleo/ui/paleta_campo.dart';
 import '../../../nucleo/ui/tokens_campo.dart';
-import '../../comun/presentation/boton_principal.dart';
+import '../../../nucleo/ui/componentes/componentes_campo.dart';
 import '../../solicitudes/domain/solicitud.dart';
 import '../domain/problema_repositorio.dart';
 import 'reportar_problema_cubit.dart';
@@ -69,11 +69,13 @@ class _Vista extends StatelessWidget {
             bottomNavigationBar: SafeArea(
               minimum: const EdgeInsets.all(EspaciadoCampo.l),
               child: enviado
-                  ? BotonPrincipal(
+                  ? BotonPrimarioCampo(
+                      anchoCompleto: true,
                       texto: l10n.problemaBotonVolver,
                       onPressed: () => Navigator.of(context).pop(true),
                     )
-                  : BotonPrincipal(
+                  : BotonPrimarioCampo(
+                      anchoCompleto: true,
                       key: const ValueKey('enviar-reporte'),
                       texto: estado.fase == FaseReporte.error
                           ? l10n.problemaBotonReintentar

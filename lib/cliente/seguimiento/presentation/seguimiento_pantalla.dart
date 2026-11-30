@@ -10,7 +10,6 @@ import '../../../nucleo/ui/componentes/componentes_campo.dart';
 import '../../../nucleo/ui/paleta_campo.dart';
 import '../../../nucleo/ui/tipografia_campo.dart';
 import '../../../nucleo/ui/tokens_campo.dart';
-import '../../comun/presentation/barra_avance.dart';
 import '../../comun/presentation/estado_falla.dart';
 import '../../comun/presentation/fila_dato.dart';
 import '../../comun/presentation/foto_remota.dart';
@@ -356,8 +355,8 @@ class _Avance extends StatelessWidget {
           ),
         ),
         const SizedBox(height: EspaciadoCampo.m),
-        BarraAvance(
-          valor: avance.progreso,
+        BarraProgresoCampo(
+          fraccion: avance.progreso,
           etiqueta: etiqueta,
           alto: EspaciadoCampo.m,
         ),
