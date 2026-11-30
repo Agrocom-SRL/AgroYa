@@ -3314,6 +3314,54 @@ abstract class AppLocalizations {
   /// **'Tu cuenta está suspendida y no puede publicar solicitudes. Escríbenos para saber cómo seguir.'**
   String get inicioCuentaSuspendida;
 
+  /// No description provided for @inicioMisCamposLista.
+  ///
+  /// In es, this message translates to:
+  /// **'Mis campos, {propiedades, plural, =1{1 propiedad} other{{propiedades} propiedades}}'**
+  String inicioMisCamposLista(int propiedades);
+
+  /// No description provided for @inicioVerTodas.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver todas'**
+  String get inicioVerTodas;
+
+  /// No description provided for @inicioVerTodasPropiedades.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver todas las propiedades'**
+  String get inicioVerTodasPropiedades;
+
+  /// No description provided for @inicioVerTodasSolicitudes.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver todas las solicitudes'**
+  String get inicioVerTodasSolicitudes;
+
+  /// No description provided for @inicioRecientes.
+  ///
+  /// In es, this message translates to:
+  /// **'Recientes'**
+  String get inicioRecientes;
+
+  /// No description provided for @inicioRecienteDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'{fecha} · {hectareas}'**
+  String inicioRecienteDetalle(String fecha, String hectareas);
+
+  /// No description provided for @inicioRecienteSemantica.
+  ///
+  /// In es, this message translates to:
+  /// **'{nombre}, {detalle}'**
+  String inicioRecienteSemantica(String nombre, String detalle);
+
+  /// No description provided for @inicioRecienteCalificada.
+  ///
+  /// In es, this message translates to:
+  /// **'{nombre}, {detalle}, calificaste con {puntaje} de 5'**
+  String inicioRecienteCalificada(String nombre, String detalle, int puntaje);
+
   /// No description provided for @componentesPasoDe.
   ///
   /// In es, this message translates to:

@@ -1967,6 +1967,44 @@ class AppLocalizationsEs extends AppLocalizations {
       'Tu cuenta está suspendida y no puede publicar solicitudes. Escríbenos para saber cómo seguir.';
 
   @override
+  String inicioMisCamposLista(int propiedades) {
+    String _temp0 = intl.Intl.pluralLogic(
+      propiedades,
+      locale: localeName,
+      other: '$propiedades propiedades',
+      one: '1 propiedad',
+    );
+    return 'Mis campos, $_temp0';
+  }
+
+  @override
+  String get inicioVerTodas => 'Ver todas';
+
+  @override
+  String get inicioVerTodasPropiedades => 'Ver todas las propiedades';
+
+  @override
+  String get inicioVerTodasSolicitudes => 'Ver todas las solicitudes';
+
+  @override
+  String get inicioRecientes => 'Recientes';
+
+  @override
+  String inicioRecienteDetalle(String fecha, String hectareas) {
+    return '$fecha · $hectareas';
+  }
+
+  @override
+  String inicioRecienteSemantica(String nombre, String detalle) {
+    return '$nombre, $detalle';
+  }
+
+  @override
+  String inicioRecienteCalificada(String nombre, String detalle, int puntaje) {
+    return '$nombre, $detalle, calificaste con $puntaje de 5';
+  }
+
+  @override
   String componentesPasoDe(int indice, int total, String etiqueta) {
     return 'Paso $indice de $total: $etiqueta';
   }

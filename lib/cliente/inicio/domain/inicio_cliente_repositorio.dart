@@ -1,5 +1,6 @@
 import 'package:decimal/decimal.dart';
 
+import '../../../nucleo/marketplace/dominio/dominio.dart';
 import '../../cuenta/domain/cuenta_repositorio.dart';
 import '../../cultivos/domain/grupo_cultivo.dart';
 import '../../solicitudes/domain/solicitud.dart';
@@ -53,6 +54,7 @@ class ResumenInicio {
     this.propiedades = 0,
     this.hectareasTotales,
     this.campos = const [],
+    this.misCampos = const [],
     this.franja = FranjaDelDia.manana,
   });
 
@@ -78,7 +80,8 @@ class ResumenInicio {
   /// Finalizadas que el cliente todavía no calificó.
   final List<Solicitud> porCalificar;
 
-  /// Últimas solicitudes cerradas, de la más reciente a la más antigua.
+  /// Últimas solicitudes terminadas (finalizadas o calificadas), de la más
+  /// reciente a la más antigua, hasta `ReglasInicioCliente.maximoRecientes`.
   final List<Solicitud> recientes;
 
   final List<AvisoInicio> avisos;
@@ -94,8 +97,12 @@ class ResumenInicio {
   final int propiedades;
   final Decimal? hectareasTotales;
 
-  /// Superficie por cultivo, de mayor a menor («Mis campos»).
+  /// Superficie por cultivo, de mayor a menor.
   final List<GrupoCultivo> campos;
+
+  /// Las propiedades del carrusel «Mis campos», primero las de actividad
+  /// más reciente (ver `ReglasInicioCliente.ordenarPorActividad`).
+  final List<Lote> misCampos;
 
   /// Para el saludo.
   final FranjaDelDia franja;
@@ -124,6 +131,7 @@ class ResumenInicio {
     propiedades: propiedades,
     hectareasTotales: hectareasTotales,
     campos: campos,
+    misCampos: misCampos,
     franja: franja,
   );
 }

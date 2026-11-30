@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../l10n/app_localizations.dart';
@@ -9,24 +10,26 @@ import '../../../nucleo/notificaciones/bandeja/presentation/bandeja_notificacion
 import '../../../nucleo/ui/componentes/componentes_campo.dart';
 import '../../../nucleo/ui/imagenes_campo.dart';
 import '../../../nucleo/ui/paleta_campo.dart';
+import '../../../nucleo/ui/tema_campo.dart';
 import '../../../nucleo/ui/tipografia_campo.dart';
 import '../../../nucleo/ui/tokens_campo.dart';
 import '../../calificar/domain/calificacion_repositorio.dart';
 import '../../cuenta/domain/cuenta_repositorio.dart';
-import '../../cultivos/domain/grupo_cultivo.dart';
 import '../../cultivos/presentation/cultivos_pantalla.dart';
 import '../../seguimiento/presentation/seguimiento_pantalla.dart';
 import '../../solicitudes/domain/solicitud.dart';
 import '../../solicitudes/presentation/solicitud_detalle_pantalla.dart';
 import '../domain/inicio_cliente_repositorio.dart';
+import '../domain/reglas_inicio_cliente.dart';
 import 'inicio_cliente_cubit.dart';
 
 /// Inicio del cliente (diseño 1b, fotográfico): saludo con la campana y el
 /// avatar, la tarjeta con foto de la solicitud destacada (la que está en
-/// ejecución o, si no hay, la activa más relevante), «Mis campos» por
-/// cultivo, cuatro accesos con su contador y, anclada al pie, la acción
+/// ejecución o, si no hay, la activa más relevante), el carrusel «Mis
+/// campos» con las propiedades, cuatro accesos con su contador, «Recientes»
+/// con las últimas solicitudes terminadas y, anclada al pie, la acción
 /// principal «Publicar solicitud». Lee el `InicioClienteCubit` que provee la
-/// navegación principal.
+/// navegación principal. Pinta su propia franja bajo la barra de estado.
 ///
 /// Los accesos llevan a destinos que ya existen (pestañas y páginas): no los
 /// duplican. La acción principal sigue a la vista mientras carga o si falla
@@ -83,21 +86,26 @@ class InicioClientePantalla extends StatelessWidget {
         };
         return Column(
           children: [
+            const _FranjaBarraEstado(),
             Expanded(
               // El esqueleto se funde con el contenido: el cambio no es un
-              // salto.
-              child: AnimatedSwitcher(
-                duration: MovimientoCampo.duracion(
-                  context,
-                  MovimientoCampo.media,
+              // salto. La franja ya ocupó la zona de la barra de estado.
+              child: MediaQuery.removePadding(
+                context: context,
+                removeTop: true,
+                child: AnimatedSwitcher(
+                  duration: MovimientoCampo.duracion(
+                    context,
+                    MovimientoCampo.media,
+                  ),
+                  switchInCurve: MovimientoCampo.entrada,
+                  switchOutCurve: MovimientoCampo.salida,
+                  layoutBuilder: (actual, anteriores) => Stack(
+                    fit: StackFit.expand,
+                    children: [...anteriores, ?actual],
+                  ),
+                  child: cuerpo,
                 ),
-                switchInCurve: MovimientoCampo.entrada,
-                switchOutCurve: MovimientoCampo.salida,
-                layoutBuilder: (actual, anteriores) => Stack(
-                  fit: StackFit.expand,
-                  children: [...anteriores, ?actual],
-                ),
-                child: cuerpo,
               ),
             ),
             _Pie(
@@ -108,6 +116,34 @@ class InicioClientePantalla extends StatelessWidget {
           ],
         );
       },
+    );
+  }
+}
+
+/// La zona de la barra de estado (hora, batería), con el fondo de la
+/// pantalla: al desplazar, el contenido pasa por debajo sin mezclarse con
+/// la hora. Fija los íconos del sistema en el tono que contrasta con el
+/// fondo (oscuros en el tema claro), sin heredar los claros que deja una
+/// cabecera verde de otra pestaña. En tableta la zona segura ya la resolvió
+/// la navegación y la franja mide 0.
+class _FranjaBarraEstado extends StatelessWidget {
+  const _FranjaBarraEstado();
+
+  @override
+  Widget build(BuildContext context) {
+    final paleta = context.paleta;
+    final estilo = paleta.brillo == Brightness.dark
+        ? SystemUiOverlayStyle.light
+        : SystemUiOverlayStyle.dark;
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: estilo.copyWith(statusBarColor: paleta.fondo),
+      child: ColoredBox(
+        color: paleta.fondo,
+        child: SizedBox(
+          width: double.infinity,
+          height: MediaQuery.paddingOf(context).top,
+        ),
+      ),
     );
   }
 }
@@ -216,57 +252,81 @@ class _Contenido extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return LayoutBuilder(
-      builder: (context, c) => SingleChildScrollView(
-        physics: const AlwaysScrollableScrollPhysics(),
-        padding: _margen(c.maxWidth),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            _Saludo(resumen: resumen, alVerPerfil: alVerPerfil),
-            const SizedBox(height: EspaciadoCampo.l),
-            _TarjetaDestacada(solicitud: resumen.destacada),
-            if (resumen.campos.isNotEmpty) ...[
+      builder: (context, c) {
+        final margen = _margen(c.maxWidth);
+        // Cada sección lleva el margen lateral; el carrusel de «Mis campos»
+        // no, para que sus tarjetas lleguen al borde al desplazarlo.
+        Widget conMargen(Widget hijo) => Padding(
+          padding: EdgeInsets.only(left: margen.left, right: margen.right),
+          child: hijo,
+        );
+        return SingleChildScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: EdgeInsets.only(top: margen.top, bottom: margen.bottom),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              conMargen(_Saludo(resumen: resumen, alVerPerfil: alVerPerfil)),
+              const SizedBox(height: EspaciadoCampo.l),
+              conMargen(_TarjetaDestacada(solicitud: resumen.destacada)),
+              if (resumen.misCampos.isNotEmpty) ...[
+                const SizedBox(height: EspaciadoCampo.bloque),
+                _MisCampos(
+                  resumen: resumen,
+                  margen: margen.left,
+                  alVerLotes: alVerLotes,
+                ),
+              ],
               const SizedBox(height: EspaciadoCampo.bloque),
-              _MisCampos(resumen: resumen),
-            ],
-            const SizedBox(height: EspaciadoCampo.bloque),
-            _Accesos(
-              accesos: [
-                AccesoRapidoCampo(
-                  key: const Key('inicio-acceso-propiedades'),
-                  icono: Icons.location_on_outlined,
-                  etiqueta: l10n.menuMisPropiedades,
-                  onTap: alVerLotes,
-                ),
-                AccesoRapidoCampo(
-                  key: const Key('inicio-acceso-servicios'),
-                  icono: Icons.list_alt_outlined,
-                  etiqueta: l10n.menuMisServicios,
-                  contador: resumen.activas,
-                  onTap: alVerServicios,
-                ),
-                AccesoRapidoCampo(
-                  key: const Key('inicio-acceso-calificaciones'),
-                  icono: Icons.star_outline_rounded,
-                  etiqueta: l10n.menuMisCalificaciones,
-                  contador: resumen.porCalificar.length,
-                  onTap: () => _abrirCalificaciones(context),
-                ),
-                AccesoRapidoCampo(
-                  key: const Key('inicio-acceso-cultivos'),
-                  icono: Icons.eco_outlined,
-                  etiqueta: l10n.menuMisCultivos,
-                  onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => const CultivosPantalla(),
+              conMargen(
+                _Accesos(
+                  accesos: [
+                    AccesoRapidoCampo(
+                      key: const Key('inicio-acceso-propiedades'),
+                      icono: Icons.location_on_outlined,
+                      etiqueta: l10n.menuMisPropiedades,
+                      onTap: alVerLotes,
                     ),
+                    AccesoRapidoCampo(
+                      key: const Key('inicio-acceso-servicios'),
+                      icono: Icons.list_alt_outlined,
+                      etiqueta: l10n.menuMisServicios,
+                      contador: resumen.activas,
+                      onTap: alVerServicios,
+                    ),
+                    AccesoRapidoCampo(
+                      key: const Key('inicio-acceso-calificaciones'),
+                      icono: Icons.star_outline_rounded,
+                      etiqueta: l10n.menuMisCalificaciones,
+                      contador: resumen.porCalificar.length,
+                      onTap: () => _abrirCalificaciones(context),
+                    ),
+                    AccesoRapidoCampo(
+                      key: const Key('inicio-acceso-cultivos'),
+                      icono: Icons.eco_outlined,
+                      etiqueta: l10n.menuMisCultivos,
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => const CultivosPantalla(),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              if (resumen.recientes.isNotEmpty) ...[
+                const SizedBox(height: EspaciadoCampo.bloque),
+                conMargen(
+                  _Recientes(
+                    solicitudes: resumen.recientes,
+                    alVerServicios: alVerServicios,
                   ),
                 ),
               ],
-            ),
-          ],
-        ),
-      ),
+            ],
+          ),
+        );
+      },
     );
   }
 
@@ -459,65 +519,101 @@ class _TarjetaDestacada extends StatelessWidget {
   };
 }
 
-/// «Mis campos»: superficie por cultivo (las tres con más hectáreas), con
-/// el resumen de propiedades y hectáreas. Es informativo: «Mis
-/// propiedades» y «Mis cultivos» viven en los accesos.
+/// «Mis campos»: título con el resumen de propiedades y hectáreas, y un
+/// carrusel horizontal con las propiedades de actividad más reciente (hasta
+/// `ReglasInicioCliente.maximoCampos`) y, al final, la casilla «Ver todas».
+///
+/// Las tarjetas tienen ancho fijo para que la siguiente asome cortada; el
+/// carrusel lleva el margen de la pantalla por dentro, así la primera
+/// tarjeta alinea con el contenido y al desplazar llegan al borde. Se
+/// detiene tarjeta por tarjeta con la física de la plataforma. Cada tarjeta
+/// y la casilla abren la pestaña Propiedades (el mismo destino que el
+/// acceso «Mis propiedades»): el inicio no duplica la lista.
 class _MisCampos extends StatelessWidget {
-  const _MisCampos({required this.resumen});
+  const _MisCampos({
+    required this.resumen,
+    required this.margen,
+    required this.alVerLotes,
+  });
 
   final ResumenInicio resumen;
 
-  static const int maximo = 3;
+  /// Margen lateral de la pantalla.
+  final double margen;
+  final VoidCallback? alVerLotes;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final paleta = context.paleta;
     final total = resumen.hectareasTotales;
-    final campos = resumen.campos.take(maximo).toList();
+    const ancho = TarjetaMiniaturaFotoCampo.anchoEnCarrusel;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Wrap(
-          alignment: WrapAlignment.spaceBetween,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          spacing: EspaciadoCampo.s,
-          children: [
-            Semantics(
-              header: true,
-              child: Text(
-                l10n.inicioMisCampos,
-                style: TipografiaCampo.tituloSeccion.copyWith(
-                  color: paleta.texto,
+        Padding(
+          padding: EdgeInsets.symmetric(horizontal: margen),
+          child: Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: EspaciadoCampo.s,
+            children: [
+              Semantics(
+                header: true,
+                child: Text(
+                  l10n.inicioMisCampos,
+                  style: TipografiaCampo.tituloSeccion.copyWith(
+                    color: paleta.texto,
+                  ),
                 ),
               ),
-            ),
-            if (total != null)
-              Text(
-                l10n.inicioResumenCampos(
-                  resumen.propiedades,
-                  FormatoMarketplace.hectareas(total),
+              if (total != null)
+                Text(
+                  l10n.inicioResumenCampos(
+                    resumen.propiedades,
+                    FormatoMarketplace.hectareas(total),
+                  ),
+                  style: TipografiaCampo.cifraSecundaria.copyWith(
+                    color: paleta.textoSecundario,
+                  ),
                 ),
-                style: TipografiaCampo.cifraSecundaria.copyWith(
-                  color: paleta.textoSecundario,
-                ),
-              ),
-          ],
+            ],
+          ),
         ),
         const SizedBox(height: EspaciadoCampo.rejilla),
-        IntrinsicHeight(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              for (var i = 0; i < maximo; i++) ...[
-                if (i > 0) const SizedBox(width: EspaciadoCampo.rejilla),
-                Expanded(
-                  child: i < campos.length
-                      ? _Campo(grupo: campos[i])
-                      : const SizedBox.shrink(),
-                ),
-              ],
-            ],
+        Semantics(
+          container: true,
+          explicitChildNodes: true,
+          label: l10n.inicioMisCamposLista(resumen.propiedades),
+          child: SingleChildScrollView(
+            key: const Key('inicio-campos-carrusel'),
+            scrollDirection: Axis.horizontal,
+            padding: EdgeInsets.symmetric(horizontal: margen),
+            physics: const _FisicaPorTarjeta(ancho + EspaciadoCampo.rejilla),
+            child: IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (final lote in resumen.misCampos) ...[
+                    SizedBox(
+                      width: ancho,
+                      child: TarjetaMiniaturaFotoCampo(
+                        key: ValueKey('inicio-campo-${lote.id}'),
+                        foto: ImagenesCampo.deCultivo(lote.cultivo),
+                        titulo: lote.nombre,
+                        dato: FormatoMarketplace.hectareas(lote.hectareas),
+                        onTap: alVerLotes,
+                      ),
+                    ),
+                    const SizedBox(width: EspaciadoCampo.rejilla),
+                  ],
+                  SizedBox(
+                    width: ancho,
+                    child: _VerTodasCampos(alVerLotes: alVerLotes),
+                  ),
+                ],
+              ),
+            ),
           ),
         ),
       ],
@@ -525,18 +621,260 @@ class _MisCampos extends StatelessWidget {
   }
 }
 
-class _Campo extends StatelessWidget {
-  const _Campo({required this.grupo});
+/// Última casilla del carrusel, del alto de las tarjetas: «Ver todas»
+/// abre la pestaña Propiedades.
+class _VerTodasCampos extends StatelessWidget {
+  const _VerTodasCampos({required this.alVerLotes});
 
-  final GrupoCultivo grupo;
+  final VoidCallback? alVerLotes;
 
   @override
   Widget build(BuildContext context) {
-    return TarjetaMiniaturaFotoCampo(
-      key: ValueKey('inicio-campo-${grupo.nombre}'),
-      foto: ImagenesCampo.deCultivo(grupo.nombre),
-      titulo: grupo.nombre,
-      dato: FormatoMarketplace.hectareas(grupo.hectareas),
+    final l10n = AppLocalizations.of(context);
+    final paleta = context.paleta;
+    return Semantics(
+      button: true,
+      label: l10n.inicioVerTodasPropiedades,
+      excludeSemantics: true,
+      child: PresionableCampo(
+        key: const Key('inicio-campos-ver-todas'),
+        onTap: alVerLotes,
+        borde: context.bordeTarjetaCompacta,
+        child: Padding(
+          padding: const EdgeInsets.all(EspaciadoCampo.m),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Container(
+                width: AccesoRapidoCampo.ladoIcono,
+                height: AccesoRapidoCampo.ladoIcono,
+                decoration: BoxDecoration(
+                  color: paleta.acentoContenedor,
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(
+                  Icons.arrow_forward_rounded,
+                  size: 20,
+                  color: paleta.sobreAcentoContenedor,
+                ),
+              ),
+              const SizedBox(height: EspaciadoCampo.s),
+              Text(
+                l10n.inicioVerTodas,
+                textAlign: TextAlign.center,
+                style: TipografiaCampo.etiquetaCampo.copyWith(
+                  color: paleta.acentoTexto,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Se detiene en el borde de una tarjeta: al soltar, el carrusel va a la
+/// tarjeta más cercana (o a la siguiente, según la velocidad del gesto),
+/// como `PageScrollPhysics` pero con el paso de una tarjeta y su
+/// separación. El rebote y la fricción son los de la plataforma
+/// (`Scrollable` le aplica la física del sistema como padre).
+class _FisicaPorTarjeta extends ScrollPhysics {
+  const _FisicaPorTarjeta(this.paso, {super.parent});
+
+  final double paso;
+
+  @override
+  _FisicaPorTarjeta applyTo(ScrollPhysics? ancestor) =>
+      _FisicaPorTarjeta(paso, parent: buildParent(ancestor));
+
+  double _destino(ScrollMetrics posicion, double velocidad) {
+    var indice = posicion.pixels / paso;
+    if (velocidad < -toleranceFor(posicion).velocity) {
+      indice -= 0.5;
+    } else if (velocidad > toleranceFor(posicion).velocity) {
+      indice += 0.5;
+    }
+    return (indice.roundToDouble() * paso).clamp(
+      posicion.minScrollExtent,
+      posicion.maxScrollExtent,
+    );
+  }
+
+  @override
+  Simulation? createBallisticSimulation(
+    ScrollMetrics position,
+    double velocity,
+  ) {
+    if ((velocity <= 0 && position.pixels <= position.minScrollExtent) ||
+        (velocity >= 0 && position.pixels >= position.maxScrollExtent)) {
+      return super.createBallisticSimulation(position, velocity);
+    }
+    final destino = _destino(position, velocity);
+    final tolerancia = toleranceFor(position);
+    if ((destino - position.pixels).abs() < tolerancia.distance) return null;
+    return ScrollSpringSimulation(
+      spring,
+      position.pixels,
+      destino,
+      velocity,
+      tolerance: tolerancia,
+    );
+  }
+
+  @override
+  bool get allowImplicitScrolling => false;
+}
+
+/// «Recientes»: las últimas solicitudes terminadas (hasta tres), con la
+/// fecha, las hectáreas y la calificación si la hay. Cada fila abre el
+/// detalle de la solicitud; «Ver todas» lleva a la pestaña Solicitudes. Sin
+/// solicitudes terminadas la sección no aparece.
+class _Recientes extends StatelessWidget {
+  const _Recientes({required this.solicitudes, required this.alVerServicios});
+
+  final List<Solicitud> solicitudes;
+  final VoidCallback? alVerServicios;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final paleta = context.paleta;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Semantics(
+                header: true,
+                child: Text(
+                  l10n.inicioRecientes,
+                  style: TipografiaCampo.tituloSeccion.copyWith(
+                    color: paleta.texto,
+                  ),
+                ),
+              ),
+            ),
+            if (alVerServicios != null)
+              Semantics(
+                button: true,
+                label: l10n.inicioVerTodasSolicitudes,
+                excludeSemantics: true,
+                child: TextButton(
+                  key: const Key('inicio-recientes-ver-todas'),
+                  onPressed: alVerServicios,
+                  style: TextButton.styleFrom(
+                    foregroundColor: paleta.acentoTexto,
+                    minimumSize: const Size(
+                      ObjetivoTactilCampo.minimo,
+                      ObjetivoTactilCampo.minimo,
+                    ),
+                    textStyle: TipografiaCampo.etiquetaCampo,
+                  ),
+                  child: Text(l10n.inicioVerTodas),
+                ),
+              ),
+          ],
+        ),
+        const SizedBox(height: EspaciadoCampo.s),
+        for (final (i, s) in solicitudes.indexed) ...[
+          if (i > 0) const SizedBox(height: EspaciadoCampo.rejilla),
+          _FilaReciente(solicitud: s),
+        ],
+      ],
+    );
+  }
+}
+
+/// Fila de una solicitud terminada: nombre de la propiedad 14/700, «9 nov ·
+/// 210 ha» mono 13 en el tono secundario, la estrella con la calificación
+/// si la hay y el chevron. Las hectáreas son las ejecutadas si el servidor
+/// las informa; si no, las solicitadas.
+class _FilaReciente extends StatelessWidget {
+  const _FilaReciente({required this.solicitud});
+
+  final Solicitud solicitud;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final paleta = context.paleta;
+    final s = solicitud;
+    final nombre = s.lote.nombre;
+    final detalle = l10n.inicioRecienteDetalle(
+      FormatoMarketplace.fechaCorta(ReglasInicioCliente.fechaReciente(s)),
+      FormatoMarketplace.hectareas(s.hectareasEjecutadas ?? s.hectareas),
+    );
+    final puntaje = s.puntajeDelCliente;
+    return Semantics(
+      button: true,
+      label: puntaje == null
+          ? l10n.inicioRecienteSemantica(nombre, detalle)
+          : l10n.inicioRecienteCalificada(nombre, detalle, puntaje),
+      excludeSemantics: true,
+      child: PresionableCampo(
+        key: ValueKey('inicio-reciente-${s.id}'),
+        onTap: () => Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (_) => SolicitudDetallePantalla(solicitudId: s.id),
+          ),
+        ),
+        borde: context.bordeTarjetaCompacta,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(
+            minHeight: ObjetivoTactilCampo.minimo,
+          ),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(
+              EspaciadoCampo.l,
+              EspaciadoCampo.m,
+              EspaciadoCampo.m,
+              EspaciadoCampo.m,
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        nombre,
+                        style: TipografiaCampo.tituloTarjeta.copyWith(
+                          color: paleta.texto,
+                        ),
+                      ),
+                      Text(
+                        detalle,
+                        style: TipografiaCampo.cifraSecundaria.copyWith(
+                          color: paleta.textoSecundario,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                if (puntaje != null) ...[
+                  const SizedBox(width: EspaciadoCampo.s),
+                  const EstrellaCampo(tamano: 18),
+                  const SizedBox(width: EspaciadoCampo.xs),
+                  Text(
+                    '$puntaje',
+                    style: TipografiaCampo.cifraSecundaria.copyWith(
+                      fontWeight: FontWeight.w700,
+                      color: paleta.texto,
+                    ),
+                  ),
+                ],
+                const SizedBox(width: EspaciadoCampo.xs),
+                Icon(
+                  Icons.chevron_right_rounded,
+                  color: paleta.textoSecundario,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }
@@ -608,15 +946,23 @@ class _Cargando extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final paleta = context.paleta;
-    Widget fila(double alto, double radio) => Row(
-      children: [
-        for (var i = 0; i < 3; i++) ...[
-          if (i > 0) const SizedBox(width: EspaciadoCampo.rejilla),
-          Expanded(
-            child: EsqueletoCampo(alto: alto, radio: radio),
-          ),
+    // Las tarjetas de «Mis campos» con su ancho de carrusel: la tercera
+    // asoma cortada, como en el contenido.
+    Widget fila() => SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      physics: const NeverScrollableScrollPhysics(),
+      child: Row(
+        children: [
+          for (var i = 0; i < 3; i++) ...[
+            if (i > 0) const SizedBox(width: EspaciadoCampo.rejilla),
+            const EsqueletoCampo(
+              ancho: TarjetaMiniaturaFotoCampo.anchoEnCarrusel,
+              alto: EsqueletoMedidasCampo.altoMiniaturaFoto,
+              radio: RadioCampo.tarjetaCompacta,
+            ),
+          ],
         ],
-      ],
+      ),
     );
     Widget par() => Row(
       children: [
@@ -690,10 +1036,7 @@ class _Cargando extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: EspaciadoCampo.l),
-              fila(
-                EsqueletoMedidasCampo.altoMiniaturaFoto,
-                RadioCampo.tarjetaCompacta,
-              ),
+              fila(),
               const SizedBox(height: EspaciadoCampo.bloque),
               par(),
               const SizedBox(height: EspaciadoCampo.rejilla),

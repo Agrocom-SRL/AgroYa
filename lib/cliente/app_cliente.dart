@@ -148,6 +148,8 @@ class _ShellClienteState extends State<ShellCliente> {
           icono: Icons.home_outlined,
           iconoActivo: Icons.home_rounded,
           etiqueta: t.navInicio,
+          // El inicio pinta su propia franja bajo la barra de estado.
+          bajoBarraEstado: true,
         ),
         DestinoCampo(
           icono: Icons.location_on_outlined,

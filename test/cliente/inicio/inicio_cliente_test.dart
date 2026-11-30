@@ -14,6 +14,7 @@ import 'package:agrocom_field/cliente/lotes/presentation/lotes_pantalla.dart';
 import 'package:agrocom_field/cliente/seguimiento/presentation/seguimiento_pantalla.dart';
 import 'package:agrocom_field/cliente/solicitudes/domain/solicitud.dart';
 import 'package:agrocom_field/cliente/solicitudes/presentation/historial_pantalla.dart';
+import 'package:agrocom_field/cliente/solicitudes/presentation/solicitud_detalle_pantalla.dart';
 import 'package:agrocom_field/nucleo/marketplace/ui/marketplace_ui.dart';
 import 'package:agrocom_field/nucleo/ui/componentes/componentes_campo.dart';
 import 'package:bloc_test/bloc_test.dart';
@@ -22,6 +23,10 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../nucleo/marketplace/ayudas_prueba.dart';
 import '../dobles_cliente.dart';
+
+/// El desplazamiento vertical del inicio (el carrusel de «Mis campos» es
+/// otro, horizontal).
+final _vertical = find.byType(Scrollable).first;
 
 ResumenInicio _resumenDemo() {
   final almacen = almacenFijo();
@@ -61,8 +66,39 @@ void main() {
         r.recientes.length,
         lessThanOrEqualTo(ReglasInicioCliente.maximoRecientes),
       );
-      expect(r.recientes.map((s) => s.id), ['4104']);
-      expect(r.recientes.every((s) => s.puntajeDelCliente != null), isTrue);
+      // Terminadas (finalizadas o calificadas), en el orden de la lista.
+      expect(r.recientes.map((s) => s.id), ['4103', '4104', '4106']);
+      expect(r.recientes.first.puntajeDelCliente, isNull);
+      expect(
+        r.recientes.skip(1).every((s) => s.puntajeDelCliente != null),
+        isTrue,
+      );
+    });
+
+    test('«Mis campos» ordena por la solicitud más nueva y muestra cinco', () {
+      final r = _resumenDemo();
+      final lotes = almacenFijo().datos.lotes;
+      expect(lotes.length, greaterThan(ReglasInicioCliente.maximoCampos));
+      expect(r.propiedades, lotes.length);
+      expect(r.misCampos, hasLength(ReglasInicioCliente.maximoCampos));
+    });
+
+    test('una propiedad sin solicitudes va después, en su orden', () {
+      final datos = almacenFijo();
+      final lotes = datos.datos.lotes;
+      final solicitudes = datos.solicitudes;
+      // La solicitud de la tercera propiedad pasa a ser la más nueva.
+      final nueva = solicitudes.firstWhere((s) => s.lote.id == lotes[2].id);
+      final ordenados = ReglasInicioCliente.ordenarPorActividad(lotes, [
+        nueva,
+        solicitudes.firstWhere((s) => s.lote.id == lotes[0].id),
+      ]);
+      expect(ordenados.map((l) => l.id), [
+        lotes[2].id,
+        lotes[0].id,
+        for (final l in lotes)
+          if (l.id != lotes[2].id && l.id != lotes[0].id) l.id,
+      ]);
     });
 
     test('sin solicitudes no hay activa ni historial', () {
@@ -223,8 +259,19 @@ void main() {
           findsOneWidget,
         );
         expect(find.byKey(const Key('inicio-solicitar')), findsOneWidget);
-        await tester.scrollUntilVisible(find.text('Mis campos'), 200);
-        expect(find.byType(TarjetaMiniaturaFotoCampo), findsNWidgets(3));
+        await tester.scrollUntilVisible(
+          find.text('Mis campos'),
+          200,
+          scrollable: _vertical,
+        );
+        expect(
+          find.byType(TarjetaMiniaturaFotoCampo),
+          findsNWidgets(ReglasInicioCliente.maximoCampos),
+        );
+        expect(
+          find.bySemanticsLabel('Mis campos, 7 propiedades'),
+          findsOneWidget,
+        );
         for (final k in [
           'propiedades',
           'servicios',
@@ -234,6 +281,7 @@ void main() {
           await tester.scrollUntilVisible(
             find.byKey(Key('inicio-acceso-$k')),
             200,
+            scrollable: _vertical,
           );
           expect(find.byKey(Key('inicio-acceso-$k')), findsOneWidget);
         }
@@ -257,7 +305,7 @@ void main() {
 
     Future<void> tocarAcceso(WidgetTester tester, String clave) async {
       final acceso = find.byKey(Key('inicio-acceso-$clave'));
-      await tester.scrollUntilVisible(acceso, 200);
+      await tester.scrollUntilVisible(acceso, 200, scrollable: _vertical);
       await tester.tap(acceso);
       await tester.pumpAndSettle();
     }
@@ -280,6 +328,102 @@ void main() {
       await tester.pumpAndSettle();
       await tocarAcceso(tester, 'propiedades');
       expect(find.byType(LotesPantalla), findsOneWidget);
+    });
+
+    testWidgets('el carrusel termina en «Ver todas», que abre Propiedades', (
+      tester,
+    ) async {
+      prepararTelefono(tester);
+      await _abrir(tester, InicioControlado.fijo(_resumenDemo()));
+      await tester.pumpAndSettle();
+      final verTodas = find.byKey(const Key('inicio-campos-ver-todas'));
+      await tester.ensureVisible(verTodas);
+      await tester.pumpAndSettle();
+      expect(
+        find.bySemanticsLabel('Ver todas las propiedades'),
+        findsOneWidget,
+      );
+      await tester.tap(verTodas);
+      await tester.pumpAndSettle();
+      expect(find.byType(LotesPantalla), findsOneWidget);
+    });
+
+    testWidgets('una tarjeta de «Mis campos» abre Propiedades', (tester) async {
+      prepararTelefono(tester);
+      await _abrir(tester, InicioControlado.fijo(_resumenDemo()));
+      await tester.pumpAndSettle();
+      final primera = find.byKey(
+        const ValueKey('inicio-campo-lote-soya-norte'),
+      );
+      await tester.ensureVisible(primera);
+      await tester.pumpAndSettle();
+      await tester.tap(primera);
+      await tester.pumpAndSettle();
+      expect(find.byType(LotesPantalla), findsOneWidget);
+    });
+
+    testWidgets('«Recientes» abre el detalle de la solicitud', (tester) async {
+      prepararTelefono(tester);
+      await _abrir(tester, InicioControlado.fijo(_resumenDemo()));
+      await tester.pumpAndSettle();
+      final fila = find.byKey(const ValueKey('inicio-reciente-4104'));
+      await tester.scrollUntilVisible(fila, 200, scrollable: _vertical);
+      await tester.pumpAndSettle();
+      expect(find.text('Recientes'), findsOneWidget);
+      expect(
+        find.byWidgetPredicate((w) => '${w.key}'.contains('inicio-reciente-')),
+        findsNWidgets(ReglasInicioCliente.maximoRecientes),
+      );
+      expect(
+        find.bySemanticsLabel(RegExp('calificaste con 5 de 5')),
+        findsOneWidget,
+      );
+      await tester.tap(fila);
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      final detalle = tester.widget<SolicitudDetallePantalla>(
+        find.byType(SolicitudDetallePantalla),
+      );
+      expect(detalle.solicitudId, '4104');
+    });
+
+    testWidgets('«Ver todas» de «Recientes» lleva a Solicitudes', (
+      tester,
+    ) async {
+      prepararTelefono(tester);
+      await _abrir(tester, InicioControlado.fijo(_resumenDemo()));
+      await tester.pumpAndSettle();
+      final verTodas = find.byKey(const Key('inicio-recientes-ver-todas'));
+      await tester.scrollUntilVisible(verTodas, 200, scrollable: _vertical);
+      await tester.tap(verTodas);
+      await tester.pumpAndSettle();
+      expect(find.byType(HistorialPantalla), findsOneWidget);
+    });
+
+    testWidgets('sin solicitudes terminadas no hay «Recientes»', (
+      tester,
+    ) async {
+      prepararTelefono(tester);
+      final almacen = almacenFijo();
+      final resumen = ReglasInicioCliente.resumir(
+        nombre: 'Hugo',
+        solicitudes: [
+          for (final s in almacen.solicitudes)
+            if (!s.estado.terminada) s,
+        ],
+        lotes: almacen.datos.lotes,
+        ahora: relojFijo(),
+      );
+      expect(resumen.recientes, isEmpty);
+      await _abrir(tester, InicioControlado.fijo(resumen));
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(
+        find.byKey(const Key('inicio-acceso-cultivos')),
+        200,
+        scrollable: _vertical,
+      );
+      expect(find.text('Recientes'), findsNothing);
+      expect(find.byKey(const Key('inicio-recientes-ver-todas')), findsNothing);
     });
 
     testWidgets('«Mis cultivos» abre su página', (tester) async {

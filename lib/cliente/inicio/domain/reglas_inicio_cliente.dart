@@ -12,6 +12,10 @@ import 'inicio_cliente_repositorio.dart';
 abstract final class ReglasInicioCliente {
   static const int maximoRecientes = 3;
 
+  /// Cuántas propiedades muestra el carrusel «Mis campos»; las demás están
+  /// en la pestaña Propiedades («Ver todas»).
+  static const int maximoCampos = 5;
+
   /// Qué solicitud activa se destaca: la que espera una decisión del cliente
   /// o la que está en marcha pesa más que una que solo espera ofertas.
   static int _peso(EstadoSolicitud e) => switch (e) {
@@ -22,6 +26,37 @@ abstract final class ReglasInicioCliente {
     EstadoSolicitud.disputada => 4,
     _ => 5,
   };
+
+  /// Las propiedades, primero las que tuvieron una solicitud más reciente.
+  ///
+  /// La API entrega las solicitudes de la más nueva a la más vieja y no
+  /// trae una fecha de última actividad: el orden de la lista es el único
+  /// dato de actividad que hay (`docs/gestion/brechas-api.md`). Cada
+  /// propiedad toma el lugar de su solicitud más nueva; las que nunca
+  /// tuvieron una van después, en el orden en que llegaron.
+  static List<Lote> ordenarPorActividad(
+    List<Lote> lotes,
+    List<Solicitud> solicitudes,
+  ) {
+    final porId = {for (final l in lotes) l.id: l};
+    final ordenados = <Lote>[];
+    final vistos = <String>{};
+    for (final s in solicitudes) {
+      final lote = porId[s.lote.id];
+      if (lote != null && vistos.add(lote.id)) ordenados.add(lote);
+    }
+    return [
+      ...ordenados,
+      for (final l in lotes)
+        if (!vistos.contains(l.id)) l,
+    ];
+  }
+
+  /// La fecha que muestra una solicitud terminada en «Recientes»: cuando
+  /// finalizó, si el historial lo dice (el detalle lo trae); si no (la
+  /// lista no lo trae), el inicio de su ventana de aplicación.
+  static DateTime fechaReciente(Solicitud s) =>
+      s.momentoDe(EstadoSolicitud.finalizada) ?? s.ventanaDesde;
 
   static ResumenInicio resumir({
     required String nombre,
@@ -63,7 +98,11 @@ abstract final class ReglasInicioCliente {
           )
           .toList(),
       recientes: solicitudes
-          .where((s) => s.estado == EstadoSolicitud.calificada)
+          .where(
+            (s) =>
+                s.estado == EstadoSolicitud.finalizada ||
+                s.estado == EstadoSolicitud.calificada,
+          )
           .take(maximoRecientes)
           .toList(),
       avisos: avisos,
@@ -75,6 +114,9 @@ abstract final class ReglasInicioCliente {
         (suma, l) => suma + l.hectareas,
       ),
       campos: lotes == null ? const [] : agruparCultivos(lotes),
+      misCampos: lotes == null
+          ? const []
+          : ordenarPorActividad(lotes, solicitudes).take(maximoCampos).toList(),
       franja: FranjaDelDia.de(ahora ?? DateTime.now()),
     );
   }

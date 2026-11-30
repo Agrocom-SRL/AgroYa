@@ -14,6 +14,8 @@ Lo que una pantalla necesita y el contrato (`agrocom-api`, `docs/api/openapi.yam
 | La ruta de las fotos aprobadas del dron en la oferta. `proveedor.dron.fotos` llega vacío en los datos de demostración. | Muestra las fotos cuando traen `url`; si no, solo marca, modelo y capacidad. |
 | Dosis, producto y tipo de aplicación como campos. Solo hay `producto_indicado` (texto) y `tipo_aplicacion`. | El producto viaja como texto escrito o elegido; el tipo de aplicación se deduce del producto. |
 | Fecha de creación de la solicitud en la lista. | Usa el historial (detalle) o `publicada_en`. |
+| Última actividad de cada solicitud (`updated_at` o la fecha del último cambio de estado) en la lista `GET /api/solicitudes`, que ordena de la más nueva a la más vieja por creación y solo trae `historial` en el detalle. | El carrusel «Mis campos» del inicio ordena las propiedades por su solicitud más nueva según el orden de la lista, y «Recientes» muestra las terminadas en ese mismo orden. |
+| Fecha de finalización de la solicitud (`finalizada_en`) en la lista. | «Recientes» del inicio muestra la fecha de finalización si el historial la trae y, si no, el inicio de la ventana (`ventana_desde`). |
 | Contorno del terreno cuando `geometria` es nula. | Dibuja un cuadrado de reserva centrado en el punto del terreno, con la superficie del terreno, solo para ubicarlo en el mapa. |
 | Catálogo de productos y cultivos sugeridos. | Listas fijas en la app. |
 | Calificaciones que el proveedor da al cliente (son privadas por diseño). | Solo se muestra el promedio y el conteo de la ficha del cliente. |

@@ -140,6 +140,8 @@ Escala del cliente (sin color: lo pone la paleta): `saludo` 24/800, `tituloPagin
 - **Estados vacíos:** icono en contenedor de 88, título, una frase con un dato útil y un CTA.
 - **Errores:** dicen qué pasó, qué se guardó y qué hacer. Distingue lo que funciona sin red de lo que necesita red.
 - **Carrusel de portadas:** 3 slides con avance automático cada 3,5 s, deslizables, con puntos que se pueden tocar. Pausa al interactuar y respeta "reducir movimiento".
+- **Carrusel de tarjetas (cliente, «Mis campos»):** tarjetas de ancho fijo para que la siguiente asome cortada, el margen de la pantalla por dentro (la primera alinea con el contenido y al desplazar llegan al borde), detención tarjeta por tarjeta con la física de la plataforma y una casilla «Ver todas» al final que lleva al destino que ya existe. Sin avance automático ni animaciones decorativas.
+- **Respuesta al toque:** las tarjetas y filas tocables se encogen a 0,97 en 120 ms con ease-out mientras se presionan (`PresionableCampo`); con «reducir movimiento» no escalan.
 - **Temas:** Claro y Oscuro, elegido en Ajustes y persistido; los dos flavors arrancan en Claro. El Oscuro fusiona el alto contraste AAA del antiguo «Campo» con el verde profundo (no negro puro) del antiguo «Oscuro».
 - **Pautas de UX:** zona del pulgar, un solo CTA ámbar al pie, simetría de espaciado, héroes y animación con propósito están en el skill `ux-buenas-practicas-movil`.
 
