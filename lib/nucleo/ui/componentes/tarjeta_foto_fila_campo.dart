@@ -28,6 +28,8 @@ class TarjetaFotoFilaCampo extends StatelessWidget {
     this.notaTono = TonoNotaCampo.marca,
     this.onTap,
     this.seleccionada = false,
+    this.insignias = const [],
+    this.etiquetaSemantica,
     super.key,
   });
 
@@ -41,6 +43,14 @@ class TarjetaFotoFilaCampo extends StatelessWidget {
   final VoidCallback? onTap;
   final bool seleccionada;
 
+  /// Pastillas bajo la nota («Urgente», «Vence hoy», «Ofertaste»), en una
+  /// fila que se parte con el texto ampliado. Decorativas para el lector de
+  /// pantalla: lo que dicen va en [etiquetaSemantica].
+  final List<Widget> insignias;
+
+  /// Lo que lee el lector de pantalla en lugar de «título, dato, nota».
+  final String? etiquetaSemantica;
+
   /// Lado de la foto.
   static const double ladoFoto = 84;
 
@@ -50,8 +60,11 @@ class TarjetaFotoFilaCampo extends StatelessWidget {
     final forma = BorderRadius.circular(RadioCampo.tarjetaCompacta);
     final colorNota = notaTono == TonoNotaCampo.aviso
         ? paleta.alerta
+        // En el oscuro, el verde de cabecera no se lee sobre la superficie.
+        : paleta.brillo == Brightness.dark
+        ? paleta.acentoTexto
         : paleta.cabecera;
-    final etiqueta = [titulo, ?dato, ?nota].join(', ');
+    final etiqueta = etiquetaSemantica ?? [titulo, ?dato, ?nota].join(', ');
     return Semantics(
       container: true,
       button: onTap != null,
@@ -125,6 +138,14 @@ class TarjetaFotoFilaCampo extends StatelessWidget {
                               ),
                             ),
                           ],
+                        ),
+                      ],
+                      if (insignias.isNotEmpty) ...[
+                        const SizedBox(height: EspaciadoCampo.s),
+                        Wrap(
+                          spacing: EspaciadoCampo.xs,
+                          runSpacing: EspaciadoCampo.xs,
+                          children: insignias,
                         ),
                       ],
                     ],

@@ -134,10 +134,16 @@ void main() {
       ),
     );
     _verificar(r);
+    // Mi trabajo y luego Actividad, como en el perfil del cliente.
+    expect(
+      r.perfil.indexOf('Notificaciones de solicitudes'),
+      lessThan(r.perfil.indexOf('Calificaciones')),
+    );
     expect(
       r.perfil,
       containsAll([
         'Mis drones',
+        'Disponibilidad',
         'Verificación y documentos',
         'Hectáreas y zonas',
         'Notificaciones de solicitudes',

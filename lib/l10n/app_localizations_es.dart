@@ -4206,15 +4206,6 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String proveedorEjecucionAvanceResumen(
-    String ejecutadas,
-    String total,
-    String porcentaje,
-  ) {
-    return '$ejecutadas de $total · $porcentaje %';
-  }
-
-  @override
   String proveedorPerfilGraficoBarras(String detalle) {
     return 'Gráfico de barras de hectáreas por mes: $detalle';
   }
@@ -4521,6 +4512,12 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get cuentaActualizandoSemantica =>
       'Actualizando el estado de tu cuenta';
+
+  @override
+  String get cuentaEstadoTitulo => 'Estado de tu cuenta';
+
+  @override
+  String get cuentaEstadoFaltanDocumentos => 'Faltan documentos';
 
   @override
   String get documentosTitulo => 'Mis documentos';
@@ -4883,7 +4880,51 @@ class AppLocalizationsEs extends AppLocalizations {
       'Tu trabajo como piloto, también en el lote sin señal';
 
   @override
-  String get portadaPilotoEntrar => 'Ingresar a mi cuenta';
+  String get portadaPilotoPanelDetalle =>
+      'Ofrece tu precio por hectárea, registra el trabajo en el lote y recibe tus calificaciones.';
+
+  @override
+  String get proveedorAccesoRegistrate => 'Regístrate';
+
+  @override
+  String get proveedorAccesoSinElegir => 'sin elegir';
+
+  @override
+  String proveedorAccesoCampoFecha(String etiqueta, String valor) {
+    return '$etiqueta, $valor';
+  }
+
+  @override
+  String get proveedorAccesoNombres => 'Nombres';
+
+  @override
+  String get proveedorAccesoApellidos => 'Apellidos';
+
+  @override
+  String get proveedorAccesoMarca => 'Marca';
+
+  @override
+  String get proveedorAccesoModelo => 'Modelo';
+
+  @override
+  String proveedorRegistroPasoDe(int actual, int total) {
+    return '$actual de $total';
+  }
+
+  @override
+  String get proveedorRegistroPasoDatos => 'Tus datos';
+
+  @override
+  String get proveedorRegistroPasoLicencia => 'Licencia';
+
+  @override
+  String get proveedorRegistroPasoDron => 'Dron';
+
+  @override
+  String get proveedorRegistroPasoFotos => 'Fotos';
+
+  @override
+  String get proveedorRegistroCerrar => 'Cerrar el registro';
 
   @override
   String get capacidadesTituloPiloto => 'Qué puedes hacer como piloto';
@@ -5927,6 +5968,147 @@ class AppLocalizationsEs extends AppLocalizations {
       'Por qué el cliente propone ese precio';
 
   @override
+  String pilotoMercadoAbiertas(int cantidad) {
+    String _temp0 = intl.Intl.pluralLogic(
+      cantidad,
+      locale: localeName,
+      other: '$cantidad solicitudes abiertas',
+      one: '1 solicitud abierta',
+      zero: 'Sin solicitudes abiertas',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pilotoMercadoVerYOfertar => 'Ver y ofertar';
+
+  @override
+  String get pilotoMercadoVerSolicitud => 'Ver la solicitud';
+
+  @override
+  String pilotoMercadoDisponibilidad(String estado) {
+    return 'Tu disponibilidad: $estado. Toca para cambiarla';
+  }
+
+  @override
+  String pilotoMercadoTarjetaDato(String hectareas, String precio) {
+    return '$hectareas · $precio/ha';
+  }
+
+  @override
+  String get pilotoMercadoTocaPin =>
+      'Toca un precio en el mapa para ver su solicitud en la lista.';
+
+  @override
+  String get pilotoMercadoUrgente => 'Urgente';
+
+  @override
+  String pilotoMercadoUrgenteFaltan(int dias) {
+    String _temp0 = intl.Intl.pluralLogic(
+      dias,
+      locale: localeName,
+      other: 'Urgente · faltan $dias días',
+      one: 'Urgente · falta 1 día',
+      zero: 'Urgente · vence hoy',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pilotoMercadoOtroDepartamento => 'En otro departamento';
+
+  @override
+  String get pilotoMercadoCargando => 'Cargando las solicitudes abiertas…';
+
+  @override
+  String pilotoMercadoOcultas(int cantidad) {
+    String _temp0 = intl.Intl.pluralLogic(
+      cantidad,
+      locale: localeName,
+      other:
+          'Hay $cantidad solicitudes abiertas que no puedes ver hasta que te aprueben',
+      one: 'Hay 1 solicitud abierta que no puedes ver hasta que te aprueben',
+      zero: 'Por ahora no hay solicitudes abiertas',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pilotoMercadoOcultasDetalle =>
+      'Cuando un administrador apruebe tu cuenta verás el mapa, los lotes y podrás ofertar.';
+
+  @override
+  String pilotoMercadoOcultasEn(String departamento) {
+    return 'En $departamento';
+  }
+
+  @override
+  String get pilotoDetalleOfertar => 'Ofertar';
+
+  @override
+  String get pilotoDetalleQuePide => 'Qué pide el cliente';
+
+  @override
+  String get pilotoDetalleElTerreno => 'El terreno';
+
+  @override
+  String get pilotoDetalleCultivo => 'Cultivo';
+
+  @override
+  String get pilotoDetalleDistancia => 'Distancia';
+
+  @override
+  String get pilotoDetalleSuperficie => 'Superficie';
+
+  @override
+  String get pilotoDetalleTotalCliente => 'Total al precio del cliente';
+
+  @override
+  String pilotoDetalleTotalCalculo(String hectareas, String precio) {
+    return '$hectareas × $precio';
+  }
+
+  @override
+  String get pilotoDetalleNotaTotal =>
+      'Es una vista previa. El monto final lo calcula el servidor con las hectáreas que fumigues, y se paga fuera de la app.';
+
+  @override
+  String get pilotoDetalleAccionesCerrada =>
+      'Esta solicitud ya no recibe tu oferta.';
+
+  @override
+  String get pilotoOfertarTuPrecio => 'Tu precio por hectárea';
+
+  @override
+  String get pilotoOfertarPorHectarea => 'por hectárea';
+
+  @override
+  String get pilotoOfertarBajar => 'Bajar el precio';
+
+  @override
+  String get pilotoOfertarSubir => 'Subir el precio';
+
+  @override
+  String get pilotoOfertarTotalTitulo => 'Total estimado';
+
+  @override
+  String get pilotoOfertarPrecioCliente => 'Precio del cliente';
+
+  @override
+  String pilotoOfertarPrecioClienteValor(String precio) {
+    return '$precio/ha';
+  }
+
+  @override
+  String get pilotoColaEnCola => 'Tu oferta está en cola';
+
+  @override
+  String get pilotoColaViendo => 'El cliente la está viendo';
+
+  @override
+  String get pilotoColaConversacion => 'En conversación';
+
+  @override
   String get preparacionTitulo => 'Preparación del equipo';
 
   @override
@@ -6016,6 +6198,73 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get preparacionPronosticoDetalle =>
       'Que el clima aguante lo que dura la aplicación';
+
+  @override
+  String get preparacionListaTitulo => 'Lista de revisión';
+
+  @override
+  String trabajoServiciosEnCurso(int cantidad) {
+    String _temp0 = intl.Intl.pluralLogic(
+      cantidad,
+      locale: localeName,
+      other: '$cantidad en curso',
+      one: '1 en curso',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trabajoOfertasPorResponder(int cantidad) {
+    String _temp0 = intl.Intl.pluralLogic(
+      cantidad,
+      locale: localeName,
+      other: '$cantidad por responder',
+      one: '1 por responder',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trabajoPorciento(String valor) {
+    return '$valor %';
+  }
+
+  @override
+  String get trabajoSyncTodoEnviado => 'Todo enviado';
+
+  @override
+  String get trabajoSyncTodoEnviadoDetalle =>
+      'Lo que registraste en el lote ya le llegó a Agrocom.';
+
+  @override
+  String get trabajoDejarDeCompartir => 'Dejar de compartir';
+
+  @override
+  String get trabajoEscribirAlCliente => 'Escribir al cliente';
+
+  @override
+  String get trabajoClienteTitulo => 'Cliente';
+
+  @override
+  String get trabajoDatosDelServicio => 'Datos del servicio';
+
+  @override
+  String get trabajoAccionesTitulo => 'En el lote';
+
+  @override
+  String get trabajoChatAutorCliente => 'El cliente';
+
+  @override
+  String get trabajoCargandoServicio => 'Cargando el servicio…';
+
+  @override
+  String get trabajoNotificacionesFiltros => 'Qué solicitudes te llegan';
+
+  @override
+  String get trabajoNotificacionesTuTrabajo => 'Tu trabajo';
+
+  @override
+  String get trabajoNotificacionesGuardando => 'Guardando el cambio…';
 
   @override
   String perfilUxCalificacionSemantica(String valor) {

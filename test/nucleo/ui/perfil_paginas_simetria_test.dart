@@ -1,8 +1,8 @@
-// Simetría de las páginas del Perfil, la Cuenta y la Configuración: todas
-// usan la plantilla `PaginaPerfilCampo` (cabecera verde en el cliente), su
-// texto sale de la escala `EscalaPaginaCampo` (nada de `textTheme` suelto ni
-// tamaños propios), ninguna pinta ámbar y su botón principal es verde de
-// marca en el cliente. Las pruebas de fuente vigilan el código; las de
+// Simetría de las páginas del Perfil, la Cuenta y la Configuración en los
+// dos flavors: todas usan la plantilla `PaginaPerfilCampo` (cabecera verde
+// también en el piloto, ADR 0029), su texto sale de la escala
+// `EscalaPaginaCampo` (nada de `textTheme` suelto ni tamaños propios),
+// ninguna pinta ámbar y su botón principal es verde de marca. Las pruebas de fuente vigilan el código; las de
 // widget, lo que se pinta.
 
 import 'dart:io';
@@ -10,6 +10,7 @@ import 'dart:io';
 import 'package:agrocom_field/l10n/app_localizations.dart';
 import 'package:agrocom_field/nucleo/flavor.dart';
 import 'package:agrocom_field/nucleo/ui/componentes/componentes_campo.dart';
+import 'package:agrocom_field/nucleo/ui/contraste_wcag.dart';
 import 'package:agrocom_field/nucleo/ui/paleta_campo.dart';
 import 'package:agrocom_field/nucleo/ui/tema_campo.dart';
 import 'package:agrocom_field/nucleo/ui/tipografia_campo.dart';
@@ -28,6 +29,13 @@ const _paginas = [
   'lib/cliente/contactos/presentation/contactos_pantalla.dart',
   'lib/nucleo/ui/ajustes/apariencia_pantalla.dart',
   'lib/nucleo/notificaciones/presentation/canales_pantalla.dart',
+  // Las del perfil del piloto.
+  'lib/nucleo/marketplace/proveedor/cuenta/presentation/disponibilidad_pantalla.dart',
+  'lib/nucleo/marketplace/proveedor/cuenta/presentation/documentos_pantalla.dart',
+  'lib/nucleo/marketplace/proveedor/cuenta/presentation/estado_cuenta_pantalla.dart',
+  'lib/nucleo/marketplace/proveedor/dron/presentation/drones_pantalla.dart',
+  'lib/nucleo/marketplace/proveedor/perfil/presentation/actividad_pantalla.dart',
+  'lib/nucleo/marketplace/proveedor/perfil/presentation/documentos_pantalla.dart',
 ];
 
 /// Piezas que esas páginas usan por dentro (hojas y vistas compartidas).
@@ -114,15 +122,167 @@ void main() {
       expect(find.text('Datos personales'), findsOneWidget);
     });
 
-    testWidgets('en el piloto conserva la barra de su tema', (tester) async {
+    testWidgets('en el piloto: la misma cabecera verde, sin AppBar', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         _app(
           const PaginaPerfilCampo(titulo: 'Apariencia', cuerpo: SizedBox()),
           flavor: Flavor.piloto,
         ),
       );
-      expect(find.byType(AppBar), findsOneWidget);
-      expect(find.byType(CabeceraVerdeCampo), findsNothing);
+      expect(find.byType(AppBar), findsNothing);
+      expect(find.byType(CabeceraVerdeCampo), findsOneWidget);
+    });
+
+    testWidgets('al 200 % ninguna palabra del título se parte', (tester) async {
+      tester.view.physicalSize = const Size(360, 640);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      Future<double> escalaDe(String titulo) async {
+        await tester.pumpWidget(
+          _app(
+            PaginaPerfilCampo(titulo: titulo, cuerpo: const SizedBox()),
+            flavor: Flavor.piloto,
+          ),
+        );
+        return MediaQuery.textScalerOf(
+              tester.element(find.byType(CabeceraVerdeCampo)),
+            ).scale(10) /
+            10;
+      }
+
+      // Una palabra larga baja la escala justo lo necesario (sin fuentes
+      // cargadas cada letra mide lo que el tamaño: 12 letras de 24 no entran
+      // al 200 % en los 316 de la banda).
+      final larga = await escalaDe('Notificación');
+      expect(larga, lessThan(2));
+      expect(larga, greaterThan(1));
+      // Si entra, queda la del sistema.
+      expect(await escalaDe('Ayuda'), 2);
+    });
+
+    Future<void> abrir(
+      WidgetTester tester, {
+      required Flavor flavor,
+      required ModoVisualCampo modo,
+    }) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AgrocomThemeCampo.construir(modo: modo, flavor: flavor),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          locale: const Locale('es'),
+          home: const PaginaPerfilCampo(
+            titulo: 'Datos personales',
+            cuerpo: SizedBox(),
+          ),
+        ),
+      );
+    }
+
+    Finder pastoDeLaCabecera() => find.descendant(
+      of: find.byType(CabeceraVerdeCampo),
+      matching: find.byType(FondoPastoCampo),
+    );
+
+    testWidgets('las páginas de información llevan la cabecera con pasto', (
+      tester,
+    ) async {
+      for (final flavor in Flavor.values) {
+        await abrir(tester, flavor: flavor, modo: ModoVisualCampo.claro);
+        final cabecera = tester.widget<CabeceraVerdeCampo>(
+          find.byType(CabeceraVerdeCampo),
+        );
+        expect(cabecera.conPasto, isTrue, reason: flavor.name);
+        expect(pastoDeLaCabecera(), findsOneWidget, reason: flavor.name);
+      }
+      // En el oscuro del cliente también.
+      await abrir(tester, flavor: Flavor.cliente, modo: ModoVisualCampo.oscuro);
+      expect(pastoDeLaCabecera(), findsOneWidget);
+    });
+
+    testWidgets('en el oscuro de campo del piloto la banda queda sólida', (
+      tester,
+    ) async {
+      await abrir(tester, flavor: Flavor.piloto, modo: ModoVisualCampo.oscuro);
+      expect(
+        tester
+            .widget<CabeceraVerdeCampo>(find.byType(CabeceraVerdeCampo))
+            .conPasto,
+        isTrue,
+      );
+      expect(pastoDeLaCabecera(), findsNothing);
+    });
+
+    testWidgets('una cabecera que no es de información no lleva pasto', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _app(const Scaffold(body: CabeceraVerdeCampo(titulo: 'Propiedades'))),
+      );
+      expect(pastoDeLaCabecera(), findsNothing);
+    });
+
+    test('el título blanco sobre el pasto es AA en claro (y en el oscuro '
+        'del cliente)', () {
+      // Peor caso: el verde más vivo del pasto bajo el velo más tenue (el de
+      // arriba de la banda).
+      const pastoVivo = Color(0xFF3F9A38);
+      final casos = {
+        'claro cliente': PaletaCampo.deModo(
+          ModoVisualCampo.claro,
+          flavor: Flavor.cliente,
+        ),
+        'claro piloto': PaletaCampo.deModo(
+          ModoVisualCampo.claro,
+          flavor: Flavor.piloto,
+        ),
+        'oscuro cliente': PaletaCampo.deModo(
+          ModoVisualCampo.oscuro,
+          flavor: Flavor.cliente,
+        ),
+      };
+      for (final MapEntry(key: nombre, value: paleta) in casos.entries) {
+        final bajoTitulo = Color.alphaBlend(
+          paleta.cabecera.withValues(
+            alpha: CabeceraVerdeCampo.opacidadVeloPastoArriba,
+          ),
+          pastoVivo,
+        );
+        expect(
+          ContrasteWcag.ratio(paleta.sobreCabecera, bajoTitulo),
+          greaterThanOrEqualTo(ContrasteWcag.aaTexto),
+          reason: nombre,
+        );
+      }
+      expect(
+        CabeceraVerdeCampo.opacidadVeloPastoAbajo,
+        greaterThanOrEqualTo(CabeceraVerdeCampo.opacidadVeloPastoArriba),
+      );
+    });
+
+    test('la cabecera del piloto es AAA y su botón verde de marca es AAA en '
+        'el oscuro y AA en el claro (verde del cliente)', () {
+      for (final modo in ModoVisualCampo.values) {
+        final paleta = PaletaCampo.deModo(modo, flavor: Flavor.piloto);
+        expect(
+          ContrasteWcag.ratio(paleta.sobreCabecera, paleta.cabecera),
+          greaterThanOrEqualTo(ContrasteWcag.aaaTexto),
+          reason: modo.name,
+        );
+        expect(
+          ContrasteWcag.ratio(paleta.sobreAcento, paleta.acento),
+          greaterThanOrEqualTo(
+            modo == ModoVisualCampo.claro
+                ? ContrasteWcag.aaTexto
+                : ContrasteWcag.aaaTexto,
+          ),
+          reason: modo.name,
+        );
+      }
     });
 
     testWidgets('el pie lleva la acción y el tono es de marca en el cliente', (
@@ -160,7 +320,7 @@ void main() {
       );
     });
 
-    testWidgets('en el piloto el tono principal sigue siendo el ámbar', (
+    testWidgets('en el piloto el tono principal también es de marca', (
       tester,
     ) async {
       late TonoBotonCampo tono;
@@ -175,7 +335,7 @@ void main() {
           flavor: Flavor.piloto,
         ),
       );
-      expect(tono, TonoBotonCampo.accion);
+      expect(tono, TonoBotonCampo.marca);
     });
   });
 

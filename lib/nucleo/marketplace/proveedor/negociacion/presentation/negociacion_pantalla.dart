@@ -1,3 +1,4 @@
+import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -6,17 +7,22 @@ import '../../../../ui/componentes/componentes_campo.dart';
 import '../../../../ui/paleta_campo.dart';
 import '../../../../ui/tipografia_campo.dart';
 import '../../../../ui/tokens_campo.dart';
-import '../../../ui/boton_principal_marketplace.dart';
 import '../../../precio/presentation/campo_justificacion_precio.dart';
+import '../../../ui/boton_principal_marketplace.dart';
 import '../../../ui/marketplace_ui.dart';
 import '../domain/negociacion.dart';
 import '../domain/negociacion_repositorios.dart';
 import 'cifras_negociacion.dart';
 import 'negociacion_cubit.dart';
+import 'piezas_mercado.dart';
 
-/// La negociación con el cliente como conversación (pantalla 15): cada ronda
-/// es una burbuja, arriba va la barra de rondas y abajo el panel con el
-/// stepper de ±1 Bs/ha y el total recalculado en vivo.
+/// La negociación con el cliente como conversación (pantalla 15), con el
+/// lenguaje del cliente: cabecera verde con el último precio del cliente,
+/// la barra de rondas, cada ronda en una burbuja y, si es tu turno, el paso
+/// de precio de «Publicar solicitud» (selector −/+ del precio por hectárea y
+/// el total en su tarjeta verde, solo como vista previa: el monto real lo
+/// calcula el servidor). Abajo, anclado, aceptar en verde y enviar tu precio
+/// en ámbar.
 ///
 /// Aceptar y negociar requieren red: son llamadas directas, sin outbox (ADR
 /// 0016). Sin señal, la pantalla lo dice, conserva el precio y deja
@@ -49,8 +55,21 @@ class NegociacionPantalla extends StatelessWidget {
   }
 }
 
-class _Vista extends StatelessWidget {
+class _Vista extends StatefulWidget {
   const _Vista();
+
+  @override
+  State<_Vista> createState() => _VistaState();
+}
+
+class _VistaState extends State<_Vista> {
+  final _justificacion = TextEditingController();
+
+  @override
+  void dispose() {
+    _justificacion.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -69,14 +88,11 @@ class _Vista extends StatelessWidget {
                 BannerSinSenalCampo(
                   mensaje: l10n.proveedorNegociacionOfertarNecesitaRedPrecio,
                 ),
-              SafeArea(
-                top: !estado.sinRed,
-                bottom: false,
-                child: _Encabezado(estado: estado),
+              _Encabezado(estado: estado),
+              Expanded(
+                child: _Cuerpo(estado: estado, justificacion: _justificacion),
               ),
-              Divider(height: 1, color: paleta.borde),
-              Expanded(child: _Cuerpo(estado: estado)),
-              if (estado.fase == FaseNegociacion.lista) _Panel(estado: estado),
+              if (estado.fase == FaseNegociacion.lista) _Pie(estado: estado),
             ],
           ),
         );
@@ -85,6 +101,8 @@ class _Vista extends StatelessWidget {
   }
 }
 
+/// La cabecera verde: «Negociación con el cliente», la solicitud y, a la
+/// derecha, el último precio del cliente.
 class _Encabezado extends StatelessWidget {
   const _Encabezado({required this.estado});
 
@@ -93,72 +111,29 @@ class _Encabezado extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final paleta = context.paleta;
     final s = estado.solicitud;
-    final titulo = s == null
-        ? l10n.proveedorNegociacionSolicitud
-        : '${s.zona ?? 'Solicitud'} · ${FormatoMarketplace.hectareas(s.hectareas)}';
-    final ronda = estado.rondaActual;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        EspaciadoCampo.s,
-        EspaciadoCampo.s,
-        EspaciadoCampo.l,
-        EspaciadoCampo.m,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            children: [
-              IconButton(
-                tooltip: l10n.proveedorNegociacionVolver,
-                constraints: BoxConstraints.tightFor(
-                  width: paleta.esCampo
-                      ? ObjetivoTactilCampo.campo
-                      : ObjetivoTactilCampo.guantes,
-                  height: paleta.esCampo
-                      ? ObjetivoTactilCampo.campo
-                      : ObjetivoTactilCampo.guantes,
-                ),
-                onPressed: () => Navigator.of(context).maybePop(),
-                icon: const Icon(Icons.arrow_back_rounded),
-              ),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      l10n.proveedorNegociacionNegociacionConCliente,
-                      style: TipografiaCampo.cuerpoSecundario.copyWith(
-                        color: paleta.textoSecundario,
-                      ),
-                    ),
-                    Text(
-                      titulo,
-                      style: TipografiaCampo.tituloBloque.copyWith(
-                        fontSize: 17,
-                        color: paleta.texto,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: EspaciadoCampo.s),
-          Padding(
-            padding: const EdgeInsets.only(left: EspaciadoCampo.s),
-            child: _BarraRondas(
-              ronda: ronda,
-              total: NegociacionEstado.rondasMaximas,
-              // Con la oferta enviada o la negociación cerrada nadie
-              // "tiene el turno" en el piloto: el segmento no se pinta ámbar.
-              esTurno: estado.esMiTurno,
+    final precioCliente = estado.precioDelCliente;
+    return CabeceraVerdeCampo(
+      titulo: l10n.proveedorNegociacionNegociacionConCliente,
+      subtitulo: s == null
+          ? null
+          : [
+              s.zona ?? l10n.proveedorNegociacionSolicitud,
+              FormatoMarketplace.hectareas(s.hectareas),
+            ].join(' · '),
+      etiquetaDato: precioCliente == null
+          ? null
+          : l10n.pilotoOfertarPrecioCliente,
+      dato: precioCliente == null
+          ? null
+          : l10n.pilotoOfertarPrecioClienteValor(
+              FormatoMarketplace.bs(precioCliente),
             ),
-          ),
-        ],
-      ),
+      alVolver: () => Navigator.of(context).maybePop(),
+      etiquetaVolver: l10n.proveedorNegociacionVolver,
+      ladoVolver: ladoTactilPiloto(context),
+      // Con el banner de red arriba, la barra de estado ya está ocupada.
+      bajoBarraEstado: !estado.sinRed,
     );
   }
 }
@@ -206,7 +181,9 @@ class _BarraRondas extends StatelessWidget {
                       decoration: BoxDecoration(
                         color: i < ronda
                             ? paleta.acento
-                            : (i == ronda ? paleta.ambar : paleta.superficie2),
+                            : (i == ronda && esTurno
+                                  ? paleta.ambar
+                                  : paleta.acentoContenedor),
                         borderRadius: BorderRadius.circular(RadioCampo.capsula),
                       ),
                     ),
@@ -222,30 +199,35 @@ class _BarraRondas extends StatelessWidget {
 }
 
 class _Cuerpo extends StatelessWidget {
-  const _Cuerpo({required this.estado});
+  const _Cuerpo({required this.estado, required this.justificacion});
 
   final NegociacionEstado estado;
+  final TextEditingController justificacion;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final cubit = context.read<NegociacionCubit>();
+    final lado = EspaciadoCampo.margenLateral(MediaQuery.sizeOf(context).width);
+    final relleno = EdgeInsets.fromLTRB(
+      lado,
+      EspaciadoCampo.l,
+      lado,
+      EspaciadoCampo.xl,
+    );
     switch (estado.fase) {
       case FaseNegociacion.cargando:
         return ListView(
-          padding: const EdgeInsets.all(EspaciadoCampo.l),
+          padding: relleno,
           children: const [
-            EsqueletoCampo(alto: 112, radio: 24),
+            EsqueletoCampo(alto: 112, radio: RadioCampo.tarjeta),
             SizedBox(height: EspaciadoCampo.m),
-            EsqueletoCampo(alto: 112, radio: 24),
+            EsqueletoCampo(alto: 112, radio: RadioCampo.tarjeta),
           ],
         );
       case FaseNegociacion.sinRed:
         return ListView(
           children: [
-            BannerSinSenalCampo(
-              mensaje: l10n.proveedorNegociacionAbrirNegociacionNecesitaRed,
-            ),
             EstadoErrorMarketplace(
               sinConexion: true,
               tablaSinRed: true,
@@ -268,10 +250,20 @@ class _Cuerpo extends StatelessWidget {
           ],
         );
       case FaseNegociacion.lista:
+        final conPrecio = estado.esMiTurno && !estado.esDefinitiva;
         return ListView(
-          padding: const EdgeInsets.all(EspaciadoCampo.l),
+          key: const ValueKey('negociacion-desplazable'),
+          padding: relleno,
           children: [
-            for (final r in estado.rondas) ...[
+            _BarraRondas(
+              ronda: estado.rondaActual,
+              total: NegociacionEstado.rondasMaximas,
+              // Con la oferta enviada o la negociación cerrada nadie
+              // "tiene el turno" en el piloto: el segmento no se pinta ámbar.
+              esTurno: estado.esMiTurno,
+            ),
+            const SizedBox(height: EspaciadoCampo.l),
+            for (final r in estado.rondas)
               Padding(
                 padding: const EdgeInsets.only(bottom: EspaciadoCampo.m),
                 child: BurbujaNegociacionCampo(
@@ -289,8 +281,11 @@ class _Cuerpo extends StatelessWidget {
                   conBarra: false,
                 ),
               ),
-            ],
             _AvisoTurno(estado: estado),
+            if (conPrecio) ...[
+              const SizedBox(height: EspaciadoCampo.xl),
+              _Precio(estado: estado, justificacion: justificacion),
+            ],
           ],
         );
     }
@@ -346,6 +341,11 @@ class _AvisoTurno extends StatelessWidget {
     };
     if (texto.isEmpty) return const SizedBox.shrink();
     final turno = estado.esMiTurno;
+    // Tu turno en ámbar (pide atención); lo demás en el verde tenue.
+    final fondo = turno ? paleta.ambarContenedor : paleta.acentoContenedor;
+    final tinta = turno
+        ? paleta.sobreAmbarContenedor
+        : paleta.sobreAcentoContenedor;
     return Semantics(
       container: true,
       liveRegion: true,
@@ -354,34 +354,23 @@ class _AvisoTurno extends StatelessWidget {
       child: Center(
         child: DecoratedBox(
           decoration: BoxDecoration(
-            color: turno ? paleta.ambarContenedor : paleta.superficie2,
-            borderRadius: BorderRadius.circular(RadioCampo.capsula),
+            color: fondo,
+            borderRadius: BorderRadius.circular(RadioCampo.media),
           ),
           child: Padding(
             padding: const EdgeInsets.symmetric(
               horizontal: EspaciadoCampo.l,
-              vertical: EspaciadoCampo.s + 2,
+              vertical: EspaciadoCampo.m,
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(
-                  icono,
-                  size: 18,
-                  color: turno
-                      ? paleta.sobreAmbarContenedor
-                      : paleta.textoSecundario,
-                ),
+                Icon(icono, size: 18, color: tinta),
                 const SizedBox(width: EspaciadoCampo.s),
                 Flexible(
                   child: Text(
                     texto,
-                    style: TipografiaCampo.tituloSeccion.copyWith(
-                      fontSize: 14,
-                      color: turno
-                          ? paleta.sobreAmbarContenedor
-                          : paleta.textoSecundario,
-                    ),
+                    style: TipografiaCampo.etiquetaCampo.copyWith(color: tinta),
                   ),
                 ),
               ],
@@ -393,192 +382,240 @@ class _AvisoTurno extends StatelessWidget {
   }
 }
 
-/// El panel de abajo: el stepper y las dos salidas (aceptar o enviar), o lo
-/// que corresponde si ya no es tu turno.
-class _Panel extends StatefulWidget {
-  const _Panel({required this.estado});
+/// El paso de precio con el lenguaje de «Publicar solicitud» del cliente: el
+/// selector −/+ del precio por hectárea en su caja con borde del acento, el
+/// total en la tarjeta verde y la justificación opcional. El total es solo
+/// una vista previa (`Decimal`, nunca `double`): el monto real lo calcula el
+/// servidor.
+class _Precio extends StatelessWidget {
+  const _Precio({required this.estado, required this.justificacion});
+
+  final NegociacionEstado estado;
+  final TextEditingController justificacion;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final paleta = context.paleta;
+    final cubit = context.read<NegociacionCubit>();
+    final total = estado.total;
+    final precio = Decimal.fromInt(estado.precio);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Semantics(
+          header: true,
+          child: Text(
+            l10n.pilotoOfertarTuPrecio,
+            style: TipografiaCampo.tituloSeccion.copyWith(color: paleta.texto),
+          ),
+        ),
+        const SizedBox(height: EspaciadoCampo.s),
+        DecoratedBox(
+          decoration: BoxDecoration(
+            color: paleta.superficie,
+            borderRadius: BorderRadius.circular(RadioCampo.tarjetaCompacta),
+            border: Border.all(color: paleta.acento, width: 1.5),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(EspaciadoCampo.m),
+            child: SelectorCantidadCampo(
+              key: const ValueKey('negociacion-precio'),
+              valor: precio,
+              etiqueta: l10n.proveedorNegociacionPrecioPorHectarea2,
+              etiquetaMenos: l10n.pilotoOfertarBajar,
+              etiquetaMas: l10n.pilotoOfertarSubir,
+              minimo: Decimal.one,
+              maximo: Decimal.fromInt(99999),
+              prefijo: 'Bs',
+              unidad: l10n.pilotoOfertarPorHectarea,
+              lado: ladoTactilPiloto(context),
+              estiloValor: TipografiaCampo.cifraHeroe,
+              expandido: true,
+              formato: FormatoMarketplace.bsNumero,
+              onCambio: estado.enviando
+                  ? null
+                  : (v) => cubit.cambiarPrecio(v.toBigInt().toInt()),
+            ),
+          ),
+        ),
+        const SizedBox(height: EspaciadoCampo.m),
+        Semantics(
+          liveRegion: true,
+          child: TarjetaTotalCampo(
+            key: const ValueKey('negociacion-total'),
+            titulo: l10n.pilotoOfertarTotalTitulo,
+            claveCifra: const ValueKey('negociacion-total-cifra'),
+            cifra: total == null ? '—' : FormatoMarketplace.bs(total),
+            detalle: estado.hectareas == null
+                ? null
+                : l10n.pilotoDetalleTotalCalculo(
+                    FormatoMarketplace.hectareas(estado.hectareas!),
+                    FormatoMarketplace.bs(precio),
+                  ),
+            nota: l10n.pilotoDetalleNotaTotal,
+          ),
+        ),
+        const SizedBox(height: EspaciadoCampo.l),
+        CampoJustificacionPrecio(
+          controller: justificacion,
+          enabled: !estado.enviando,
+          onChanged: cubit.cambiarJustificacion,
+        ),
+      ],
+    );
+  }
+}
+
+/// El pie anclado: aceptar el precio del cliente (verde) y enviar el tuyo
+/// (ámbar, el CTA) o, si ya no es tu turno, volver y retirar tu oferta. Con
+/// el texto muy ampliado las acciones se apilan, la principal arriba.
+class _Pie extends StatelessWidget {
+  const _Pie({required this.estado});
 
   final NegociacionEstado estado;
 
   @override
-  State<_Panel> createState() => _PanelState();
-}
-
-class _PanelState extends State<_Panel> {
-  final justificacion = TextEditingController();
-
-  @override
-  void dispose() {
-    justificacion.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
-    final estado = widget.estado;
     final l10n = AppLocalizations.of(context);
     final paleta = context.paleta;
     final cubit = context.read<NegociacionCubit>();
-    final alto = paleta.esCampo
-        ? ObjetivoTactilCampo.campo
-        : ObjetivoTactilCampo.guantes;
+    final alto = ladoTactilPiloto(context);
+    final margen = EspaciadoCampo.margenLateral(
+      MediaQuery.sizeOf(context).width,
+    );
     final hecho = estado.enviado != null;
-    final Widget contenido;
+    final apilado = MediaQuery.textScalerOf(context).scale(1) > 1.3;
+    Widget fila(Widget secundaria, Widget principal) => apilado
+        ? Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              principal,
+              const SizedBox(height: EspaciadoCampo.s),
+              secundaria,
+            ],
+          )
+        : Row(
+            children: [
+              Expanded(child: secundaria),
+              const SizedBox(width: EspaciadoCampo.m),
+              Expanded(child: principal),
+            ],
+          );
+    Widget destructivo(String texto, VoidCallback? accion) => TextButton(
+      style: TextButton.styleFrom(
+        minimumSize: Size.fromHeight(alto),
+        foregroundColor: paleta.error,
+      ),
+      onPressed: accion,
+      child: Text(texto),
+    );
+    final Widget acciones;
     if (!estado.esMiTurno) {
-      contenido = Column(
+      acciones = Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (estado.mensaje != null) ...[
-            Semantics(
-              liveRegion: true,
-              child: AvisoMarketplace(
-                mensaje: estado.mensaje!,
-                tono: estado.sinRed ? TonoAviso.alerta : TonoAviso.error,
-                icono: estado.sinRed ? Icons.wifi_off_rounded : null,
-              ),
-            ),
-            const SizedBox(height: EspaciadoCampo.m),
-          ],
           BotonPrincipalMarketplace(
             texto: hecho
                 ? l10n.proveedorNegociacionVerMisOfertas
                 : l10n.proveedorNegociacionVolver,
             alto: alto,
+            tono: TonoBotonCampo.marca,
             onPressed: () => Navigator.of(context).maybePop(),
           ),
           if (estado.esperaAlCliente && estado.ofertaMia != null) ...[
             const SizedBox(height: EspaciadoCampo.s),
-            TextButton(
-              style: TextButton.styleFrom(
-                minimumSize: Size.fromHeight(alto),
-                foregroundColor: paleta.error,
-              ),
-              onPressed: estado.enviando ? null : cubit.retirar,
-              child: Text(l10n.proveedorNegociacionRetirarOferta),
+            destructivo(
+              l10n.proveedorNegociacionRetirarOferta,
+              estado.enviando ? null : cubit.retirar,
             ),
           ],
         ],
       );
     } else {
       final aceptable = estado.precioDelCliente;
-      final definitiva = estado.esDefinitiva;
-      contenido = Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (estado.mensaje != null) ...[
-            Semantics(
-              liveRegion: true,
-              child: AvisoMarketplace(
-                mensaje: estado.mensaje!,
-                tono: estado.sinRed ? TonoAviso.alerta : TonoAviso.error,
-                icono: estado.sinRed ? Icons.wifi_off_rounded : null,
-              ),
-            ),
-            const SizedBox(height: EspaciadoCampo.m),
-          ],
-          if (!definitiva) ...[
-            Center(
-              child: StepperCampo(
-                valor: estado.precio,
-                minimo: 1,
-                maximo: 99999,
-                unidad: 'Bs/ha',
-                etiqueta: l10n.proveedorNegociacionPrecioPorHectarea2,
-                alturaCampo: paleta.esCampo,
-                onCambio: cubit.cambiarPrecio,
-              ),
-            ),
-            const SizedBox(height: EspaciadoCampo.xs),
-            Semantics(
-              liveRegion: true,
-              child: Center(
-                child: Text(
-                  estado.total == null
-                      ? ''
-                      : l10n.proveedorNegociacionTotal2(
-                          FormatoMarketplace.bs(estado.total!),
-                        ),
-                  style: TipografiaCampo.datoMono.copyWith(
-                    fontSize: 14,
-                    color: paleta.textoSecundario,
-                  ),
+      final textoAceptar = aceptable == null
+          ? l10n.proveedorNegociacionAceptar2
+          : l10n.proveedorNegociacionAceptar3(
+              CifrasNegociacion.bsHa(aceptable),
+            );
+      final alAceptar = estado.enviando || aceptable == null
+          ? null
+          : cubit.aceptar;
+      if (estado.esDefinitiva) {
+        // Ronda final: aceptar es la acción principal y rechazar la otra.
+        final aceptar = BotonPrincipalMarketplace(
+          key: const ValueKey('negociacion-aceptar'),
+          texto: textoAceptar,
+          alto: alto,
+          cargando: estado.enviando,
+          onPressed: alAceptar,
+        );
+        acciones = estado.pendiente == null
+            ? aceptar
+            : fila(
+                destructivo(
+                  l10n.proveedorNegociacionRechazar,
+                  estado.enviando ? null : cubit.rechazar,
                 ),
-              ),
-            ),
-            const SizedBox(height: EspaciadoCampo.m),
-            CampoJustificacionPrecio(
-              controller: justificacion,
-              enabled: !estado.enviando,
-              onChanged: cubit.cambiarJustificacion,
-            ),
-            const SizedBox(height: EspaciadoCampo.m),
-          ],
-          Row(
-            children: [
-              Expanded(
-                child: BotonSecundarioCampo(
-                  texto: aceptable == null
-                      ? l10n.proveedorNegociacionAceptar2
-                      : l10n.proveedorNegociacionAceptar3(
-                          CifrasNegociacion.bsHa(aceptable),
-                        ),
-                  onPressed: estado.enviando || aceptable == null
-                      ? null
-                      : cubit.aceptar,
-                ),
-              ),
-              if (!definitiva) ...[
-                const SizedBox(width: EspaciadoCampo.m),
-                Expanded(
-                  child: BotonPrincipalMarketplace(
-                    texto: estado.sinRed
-                        ? l10n.proveedorNegociacionReintentar(estado.precio)
-                        : l10n.proveedorNegociacionEnviar(estado.precio),
-                    alto: alto,
-                    cargando: estado.enviando,
-                    onPressed: estado.precio == aceptable?.toBigInt().toInt()
-                        ? null
-                        : () => cubit.enviar(),
-                  ),
-                ),
-              ] else if (estado.pendiente != null) ...[
-                const SizedBox(width: EspaciadoCampo.m),
-                Expanded(
-                  child: TextButton(
-                    style: TextButton.styleFrom(
-                      minimumSize: Size.fromHeight(alto),
-                      foregroundColor: paleta.error,
-                    ),
-                    onPressed: estado.enviando ? null : cubit.rechazar,
-                    child: Text(l10n.proveedorNegociacionRechazar),
-                  ),
-                ),
-              ],
-            ],
+                aceptar,
+              );
+      } else {
+        acciones = fila(
+          BotonSecundarioCampo(
+            key: const ValueKey('negociacion-aceptar'),
+            enAcento: true,
+            anchoCompleto: true,
+            texto: textoAceptar,
+            onPressed: alAceptar,
           ),
-        ],
-      );
+          BotonPrincipalMarketplace(
+            key: const ValueKey('negociacion-enviar'),
+            texto: estado.sinRed
+                ? l10n.proveedorNegociacionReintentar(estado.precio)
+                : l10n.proveedorNegociacionEnviar(estado.precio),
+            alto: alto,
+            cargando: estado.enviando,
+            onPressed: estado.precio == aceptable?.toBigInt().toInt()
+                ? null
+                : () => cubit.enviar(),
+          ),
+        );
+      }
     }
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: ElevacionCampo.superficie(paleta, 2),
-        border: Border.all(color: paleta.borde),
-        borderRadius: const BorderRadius.vertical(
-          top: Radius.circular(RadioCampo.hoja),
-        ),
-        boxShadow: ElevacionCampo.sombras(paleta, 3),
+        color: paleta.fondo,
+        border: Border(top: BorderSide(color: paleta.borde)),
       ),
       child: SafeArea(
         top: false,
-        child: ConstrainedBox(
-          constraints: BoxConstraints(
-            maxHeight: MediaQuery.sizeOf(context).height * 0.6,
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(
+            margen,
+            EspaciadoCampo.m,
+            margen,
+            EspaciadoCampo.m,
           ),
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(EspaciadoCampo.l),
-            child: contenido,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (estado.mensaje != null) ...[
+                Semantics(
+                  liveRegion: true,
+                  child: AvisoMarketplace(
+                    mensaje: estado.mensaje!,
+                    tono: estado.sinRed ? TonoAviso.alerta : TonoAviso.error,
+                    icono: estado.sinRed ? Icons.wifi_off_rounded : null,
+                  ),
+                ),
+                const SizedBox(height: EspaciadoCampo.s),
+              ],
+              acciones,
+            ],
           ),
         ),
       ),

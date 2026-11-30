@@ -2,8 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../../l10n/app_localizations.dart';
+import '../../../../ui/componentes/componentes_campo.dart';
+import '../../../../ui/imagenes_campo.dart';
 import '../../../../ui/paleta_campo.dart';
 import '../../../../ui/tokens_campo.dart';
+import '../../../../ui/transiciones_campo.dart';
 import '../../../ui/marketplace_ui.dart';
 import '../data/preparacion_local.dart';
 import '../domain/preparacion.dart';
@@ -13,6 +16,11 @@ import 'textos_preparacion.dart';
 /// «Preparación del equipo»: la lista de lo que se revisa antes de salir, con
 /// el progreso arriba. Se guarda en el teléfono, funciona sin red y no
 /// bloquea ofertar ni iniciar un servicio.
+///
+/// Cabecera verde con volver, «N de 9 listos» con la barra del avance y un grupo de
+/// filas del catálogo (casilla con el ícono, título, detalle y la marca de
+/// hecho con forma: círculo vacío o check). «Empezar de nuevo» va al pie de
+/// la lista, como secundaria.
 class PreparacionEquipoPantalla extends StatelessWidget {
   const PreparacionEquipoPantalla({this.store, this.servicioId, super.key});
 
@@ -24,72 +32,36 @@ class PreparacionEquipoPantalla extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
     return BlocProvider(
       create: (_) =>
           PreparacionCubit(store ?? PreparacionLocal(), servicioId: servicioId)
             ..cargar(),
-      child: Scaffold(
-        appBar: AppBar(
-          title: Text(l10n.preparacionTitulo),
-          actions: [
-            Builder(
-              builder: (context) => PopupMenuButton<void>(
-                key: const ValueKey('preparacion-menu'),
-                tooltip: l10n.preparacionReiniciar,
-                itemBuilder: (_) => [
-                  PopupMenuItem<void>(
-                    key: const ValueKey('preparacion-reiniciar'),
-                    height: ObjetivoTactilCampo.guantes,
-                    onTap: context.read<PreparacionCubit>().reiniciar,
-                    child: Text(l10n.preparacionReiniciar),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-        body: const SafeArea(child: _Lista()),
-      ),
+      child: const Scaffold(body: _Cuerpo()),
     );
   }
 }
 
-class _Lista extends StatelessWidget {
-  const _Lista();
+class _Cuerpo extends StatelessWidget {
+  const _Cuerpo();
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final paleta = context.paleta;
-    final texto = Theme.of(context).textTheme;
     return BlocBuilder<PreparacionCubit, PreparacionEstado>(
       builder: (context, estado) {
-        if (estado.cargando) {
-          return const Center(child: CircularProgressIndicator());
-        }
-        final lista = estado.lista;
-        return ListView(
-          padding: const EdgeInsets.all(EspaciadoCampo.l),
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(
-              l10n.preparacionIntro,
-              style: texto.bodyLarge?.copyWith(color: paleta.textoSecundario),
+            CabeceraVerdeCampo(
+              titulo: l10n.preparacionTitulo,
+              alVolver: () => Navigator.of(context).maybePop(),
+              ladoVolver: ObjetivoTactilCampo.guantes,
             ),
-            const SizedBox(height: EspaciadoCampo.l),
-            _Progreso(lista: lista),
-            if (estado.noSeGuardo) ...[
-              const SizedBox(height: EspaciadoCampo.m),
-              AvisoMarketplace(
-                mensaje: l10n.preparacionNoGuardo,
-                tono: TonoAviso.alerta,
-              ),
-            ],
-            const SizedBox(height: EspaciadoCampo.l),
-            for (final item in ItemPreparacion.values) ...[
-              _FilaItem(item: item, hecho: lista.estaHecho(item)),
-              const SizedBox(height: EspaciadoCampo.s),
-            ],
+            Expanded(
+              child: estado.cargando
+                  ? const _Cargando()
+                  : SafeArea(top: false, child: _Lista(estado: estado)),
+            ),
           ],
         );
       },
@@ -97,16 +69,81 @@ class _Lista extends StatelessWidget {
   }
 }
 
+class _Cargando extends StatelessWidget {
+  const _Cargando();
+
+  @override
+  Widget build(BuildContext context) => const Padding(
+    padding: EdgeInsets.all(EspaciadoCampo.l),
+    child: Column(
+      children: [
+        EsqueletoCampo(alto: 72, radio: RadioCampo.tarjetaCompacta),
+        SizedBox(height: EspaciadoCampo.l),
+        EsqueletoCampo(alto: 320, radio: RadioCampo.tarjetaCompacta),
+      ],
+    ),
+  );
+}
+
+class _Lista extends StatelessWidget {
+  const _Lista({required this.estado});
+
+  final PreparacionEstado estado;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final lista = estado.lista;
+    final cubit = context.read<PreparacionCubit>();
+    return ListView(
+      padding: const EdgeInsets.all(EspaciadoCampo.l),
+      children: [
+        Text(l10n.preparacionIntro, style: EscalaPaginaCampo.cuerpo(context)),
+        const SizedBox(height: EspaciadoCampo.l),
+        _Progreso(lista: lista),
+        if (estado.noSeGuardo) ...[
+          const SizedBox(height: EspaciadoCampo.m),
+          AvisoMarketplace(
+            mensaje: l10n.preparacionNoGuardo,
+            tono: TonoAviso.alerta,
+          ),
+        ],
+        const SizedBox(height: EspaciadoCampo.l),
+        GrupoFilasCampo(
+          titulo: l10n.preparacionListaTitulo,
+          filas: [
+            for (final item in ItemPreparacion.values)
+              _FilaItem(item: item, hecho: lista.estaHecho(item)),
+          ],
+        ),
+        const SizedBox(height: EspaciadoCampo.l),
+        BotonSecundarioCampo(
+          key: const ValueKey('preparacion-reiniciar'),
+          texto: l10n.preparacionReiniciar,
+          icono: Icons.restart_alt_rounded,
+          enAcento: true,
+          anchoCompleto: true,
+          onPressed: lista.completados == 0 ? null : cubit.reiniciar,
+        ),
+      ],
+    );
+  }
+}
+
+/// «3 de 9 listos» (o «Todo listo para salir») sobre la foto de un piloto
+/// cargando el dron, con la barra del avance. Es región viva: el lector
+/// anuncia cada cambio.
 class _Progreso extends StatelessWidget {
   const _Progreso({required this.lista});
 
   final ChecklistPreparacion lista;
 
+  /// Alto mínimo de la tarjeta con foto.
+  static const double alto = 200;
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final paleta = context.paleta;
-    final texto = Theme.of(context).textTheme;
     final titulo = lista.completo
         ? l10n.preparacionCompleta
         : l10n.preparacionProgreso(lista.completados, lista.total);
@@ -115,33 +152,21 @@ class _Progreso extends StatelessWidget {
       liveRegion: true,
       label: titulo,
       excludeSemantics: true,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              if (lista.completo) ...[
-                Icon(Icons.check_circle_rounded, color: paleta.exito),
-                const SizedBox(width: EspaciadoCampo.s),
-              ],
-              Expanded(child: Text(titulo, style: texto.titleMedium)),
-            ],
-          ),
-          const SizedBox(height: EspaciadoCampo.s),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(RadioCampo.capsula),
-            child: LinearProgressIndicator(
-              key: const ValueKey('preparacion-progreso'),
-              value: lista.progreso,
-              minHeight: 10,
-            ),
-          ),
-        ],
+      child: TarjetaFotoProgresoCampo(
+        key: const ValueKey('preparacion-progreso'),
+        foto: ImagenesCampo.dronPreparacion,
+        alto: alto,
+        titulo: titulo,
+        progreso: lista.progreso,
+        etiquetaProgreso: titulo,
       ),
     );
   }
 }
 
+/// Un paso de la lista como fila del catálogo. Se anuncia como casilla
+/// marcada o sin marcar; la marca tiene forma (check o círculo vacío), no
+/// solo color.
 class _FilaItem extends StatelessWidget {
   const _FilaItem({required this.item, required this.hecho});
 
@@ -152,64 +177,31 @@ class _FilaItem extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final paleta = context.paleta;
-    final texto = Theme.of(context).textTheme;
     final cubit = context.read<PreparacionCubit>();
     void alternar() {
       HapticaCampo.seleccion();
       cubit.alternar(item);
     }
 
-    return Semantics(
-      inMutuallyExclusiveGroup: false,
-      checked: hecho,
-      label: '${item.titulo(l10n)}. ${item.detalle(l10n)}',
-      excludeSemantics: true,
-      onTap: alternar,
-      child: Material(
-        color: hecho ? paleta.acentoContenedor : paleta.superficie,
-        borderRadius: BorderRadius.circular(RadioCampo.media),
-        child: InkWell(
-          key: ValueKey('preparacion-${item.name}'),
-          borderRadius: BorderRadius.circular(RadioCampo.media),
-          onTap: alternar,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(
-              minHeight: ObjetivoTactilCampo.campo,
-            ),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: EspaciadoCampo.m,
-                vertical: EspaciadoCampo.s,
-              ),
-              child: Row(
-                children: [
-                  Icon(item.icono, color: paleta.textoSecundario),
-                  const SizedBox(width: EspaciadoCampo.m),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(item.titulo(l10n), style: texto.titleSmall),
-                        Text(
-                          item.detalle(l10n),
-                          style: texto.bodyMedium?.copyWith(
-                            color: paleta.textoSecundario,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: EspaciadoCampo.s),
-                  // La marca es un ícono con forma, no solo un color.
-                  Icon(
-                    hecho
-                        ? Icons.check_circle_rounded
-                        : Icons.radio_button_unchecked_rounded,
-                    color: hecho ? paleta.acentoTexto : paleta.bordeFuerte,
-                    size: 28,
-                  ),
-                ],
-              ),
+    return MergeSemantics(
+      child: Semantics(
+        checked: hecho,
+        child: FilaAjusteCampo(
+          clave: ValueKey('preparacion-${item.name}'),
+          icono: item.icono,
+          titulo: item.titulo(l10n),
+          detalle: item.detalle(l10n),
+          alToque: alternar,
+          trailing: AnimatedSwitcher(
+            duration: MovimientoCampo.duracion(context, MovimientoCampo.rapida),
+            switchInCurve: MovimientoCampo.entrada,
+            child: Icon(
+              hecho
+                  ? Icons.check_circle_rounded
+                  : Icons.radio_button_unchecked_rounded,
+              key: ValueKey(hecho),
+              color: hecho ? paleta.acentoTexto : paleta.bordeFuerte,
+              size: 28,
             ),
           ),
         ),
@@ -218,8 +210,8 @@ class _FilaItem extends StatelessWidget {
   }
 }
 
-/// La entrada a la preparación para el inicio del piloto: muestra el avance
-/// guardado y abre la lista. Una tarjeta, sin bloquear nada.
+/// La entrada a la preparación desde la pestaña Servicio: una fila del
+/// catálogo con el avance guardado que abre la lista. No bloquea nada.
 class AccesoPreparacionEquipo extends StatefulWidget {
   const AccesoPreparacionEquipo({this.store, super.key});
 
@@ -251,8 +243,8 @@ class _AccesoPreparacionEquipoState extends State<AccesoPreparacionEquipo> {
 
   Future<void> _abrir() async {
     await Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => PreparacionEquipoPantalla(store: _store),
+      TransicionesCampo.detalle<void>(
+        (_) => PreparacionEquipoPantalla(store: _store),
       ),
     );
     if (mounted) await _leer();
@@ -261,59 +253,16 @@ class _AccesoPreparacionEquipoState extends State<AccesoPreparacionEquipo> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final paleta = context.paleta;
-    final texto = Theme.of(context).textTheme;
-    return Semantics(
-      button: true,
-      label:
-          '${l10n.preparacionAcceso}. '
-          '${l10n.preparacionProgreso(_lista.completados, _lista.total)}',
-      excludeSemantics: true,
-      onTap: _abrir,
-      child: Material(
-        color: paleta.superficie,
-        borderRadius: BorderRadius.circular(RadioCampo.media),
-        child: InkWell(
-          key: const ValueKey('acceso-preparacion'),
-          borderRadius: BorderRadius.circular(RadioCampo.media),
-          onTap: _abrir,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(
-              minHeight: ObjetivoTactilCampo.campo,
-            ),
-            child: Padding(
-              padding: const EdgeInsets.all(EspaciadoCampo.m),
-              child: Row(
-                children: [
-                  Icon(Icons.checklist_rounded, color: paleta.acentoTexto),
-                  const SizedBox(width: EspaciadoCampo.m),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(l10n.preparacionAcceso, style: texto.titleSmall),
-                        Text(
-                          l10n.preparacionProgreso(
-                            _lista.completados,
-                            _lista.total,
-                          ),
-                          style: texto.bodyMedium?.copyWith(
-                            color: paleta.textoSecundario,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  Icon(
-                    Icons.chevron_right_rounded,
-                    color: paleta.textoSecundario,
-                  ),
-                ],
-              ),
-            ),
-          ),
+    return GrupoFilasCampo(
+      filas: [
+        FilaAjusteCampo(
+          clave: const ValueKey('acceso-preparacion'),
+          icono: Icons.checklist_rounded,
+          titulo: l10n.preparacionAcceso,
+          detalle: l10n.preparacionProgreso(_lista.completados, _lista.total),
+          alToque: _abrir,
         ),
-      ),
+      ],
     );
   }
 }

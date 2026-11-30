@@ -168,9 +168,20 @@ class _AmbitoHeredado extends InheritedWidget {
 /// [direccion] horizontal van − y + de izquierda a derecha; en vertical, +
 /// arriba y − abajo. Fuera de un ámbito no pinta nada.
 class ControlesZoomMapaCampo extends StatelessWidget {
-  const ControlesZoomMapaCampo({this.direccion = Axis.vertical, super.key});
+  const ControlesZoomMapaCampo({
+    this.direccion = Axis.vertical,
+    this.lado = ObjetivoTactilCampo.minimo,
+    this.sombra = false,
+    super.key,
+  });
 
   final Axis direccion;
+
+  /// Con la sombra suave de `ControlMapaCampo.sombra` (sobre un mapa a sangre).
+  final bool sombra;
+
+  /// Lado de cada botón (`ControlMapaCampo.lado`).
+  final double lado;
 
   @override
   Widget build(BuildContext context) {
@@ -184,6 +195,8 @@ class ControlesZoomMapaCampo extends StatelessWidget {
           key: const ValueKey('mapa-acercar'),
           icono: Icons.add_rounded,
           tooltip: l10n.mapaExpandibleAcercar,
+          lado: lado,
+          sombra: sombra,
           onPressed: zoom != null && zoom >= AmbitoMapaCampo.zoomMaximo
               ? null
               : ambito.acercar,
@@ -192,6 +205,8 @@ class ControlesZoomMapaCampo extends StatelessWidget {
           key: const ValueKey('mapa-alejar'),
           icono: Icons.remove_rounded,
           tooltip: l10n.mapaExpandibleAlejar,
+          lado: lado,
+          sombra: sombra,
           onPressed: zoom != null && zoom <= AmbitoMapaCampo.zoomMinimo
               ? null
               : ambito.alejar,

@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../flavor.dart';
 import '../paleta_campo.dart';
+import '../tema_campo.dart';
 import '../tipografia_campo.dart';
 import '../tokens_campo.dart';
+import 'fondo_pasto_campo.dart';
 
 /// Molécula «cabecera verde»: banda en el color de cabecera de la paleta
 /// (green-900 en el cliente) con el radio de 32 solo abajo. Sirve a la raíz
@@ -22,6 +25,13 @@ import '../tokens_campo.dart';
 /// Con [bajoBarraEstado] pinta bajo la hora y la batería (íconos claros) y
 /// se ocupa del margen superior del sistema. Desde [escalaApilada] de texto
 /// el dato baja bajo el título en vez de apretarlo. No guarda estado.
+///
+/// Con [conPasto] la banda lleva la textura de pasto de la cabecera del
+/// perfil ([FondoPastoCampo]) bajo un velo de la cabecera que va de
+/// [opacidadVeloPastoArriba] a [opacidadVeloPastoAbajo]; las esquinas y las
+/// medidas no cambian. Es la cabecera de las páginas de información
+/// (`PaginaPerfilCampo`). En el oscuro de campo del piloto la banda sigue
+/// sólida: el pasto bajaría el título blanco de 7:1 (regla AAA).
 class CabeceraVerdeCampo extends StatelessWidget {
   const CabeceraVerdeCampo({
     required this.titulo,
@@ -32,7 +42,10 @@ class CabeceraVerdeCampo extends StatelessWidget {
     this.alVolver,
     this.etiquetaVolver,
     this.pie,
+    this.acciones = const [],
+    this.ladoVolver = ObjetivoTactilCampo.minimo,
     this.bajoBarraEstado = true,
+    this.conPasto = false,
     super.key,
   });
 
@@ -61,8 +74,37 @@ class CabeceraVerdeCampo extends StatelessWidget {
   /// Contenido bajo el título, dentro de la banda.
   final Widget? pie;
 
+  /// Botones a la derecha de la fila del título, después del dato (la
+  /// campana del inicio del piloto). Cada uno trae su tamaño táctil.
+  final List<Widget> acciones;
+
+  /// Lado táctil de la flecha de volver: 48 en el cliente; el piloto pasa
+  /// 56 (guantes) o 72 (modo campo).
+  final double ladoVolver;
+
   /// Suma el margen de la barra de estado arriba.
   final bool bajoBarraEstado;
+
+  /// Pinta la textura de pasto bajo el velo (páginas de información).
+  final bool conPasto;
+
+  /// Velo de la cabecera sobre el pasto, arriba de la banda. Es el mínimo
+  /// que deja el título blanco en 4,5:1 o más sobre el verde más vivo del
+  /// pasto en los dos claros y en el oscuro del cliente (el peor, el verde
+  /// hierba del claro del piloto: 4,55:1). El velo del perfil arranca en
+  /// 0,10, pero allí el nombre va en la mitad de abajo.
+  static const double opacidadVeloPastoArriba = 0.36;
+
+  /// Velo de la cabecera sobre el pasto, abajo de la banda (el mismo del
+  /// perfil en claro).
+  static const double opacidadVeloPastoAbajo = 0.45;
+
+  /// Si la banda lleva el pasto en este tema: con [conPasto], salvo en el
+  /// oscuro de campo del piloto, que queda sólida.
+  static bool pintaPasto(BuildContext context, {required bool conPasto}) =>
+      conPasto &&
+      !(context.temaCampo.flavor == Flavor.piloto &&
+          context.paleta.brillo == Brightness.dark);
 
   /// Radio de las esquinas inferiores.
   static const double radio = RadioCampo.hoja;
@@ -142,14 +184,8 @@ class CabeceraVerdeCampo extends StatelessWidget {
       ],
     );
 
-    final banda = Container(
-      width: double.infinity,
-      decoration: BoxDecoration(
-        color: paleta.cabecera,
-        borderRadius: const BorderRadius.vertical(
-          bottom: Radius.circular(radio),
-        ),
-      ),
+    const forma = BorderRadius.vertical(bottom: Radius.circular(radio));
+    final relleno = Padding(
       padding: EdgeInsets.fromLTRB(
         pagina ? EspaciadoCampo.xs : EspaciadoCampo.margenCliente,
         arriba + (pagina ? EspaciadoCampo.s : EspaciadoCampo.l),
@@ -163,7 +199,7 @@ class CabeceraVerdeCampo extends StatelessWidget {
           Row(
             // En la raíz, el dato chico se apoya en la base del título; en
             // una página se centra con la flecha.
-            crossAxisAlignment: pagina
+            crossAxisAlignment: pagina || acciones.isNotEmpty
                 ? CrossAxisAlignment.center
                 : CrossAxisAlignment.end,
             children: [
@@ -176,7 +212,7 @@ class CabeceraVerdeCampo extends StatelessWidget {
                       MaterialLocalizations.of(context).backButtonTooltip,
                   color: paleta.sobreCabecera,
                   style: IconButton.styleFrom(
-                    minimumSize: const Size.square(ObjetivoTactilCampo.minimo),
+                    minimumSize: Size.square(ladoVolver),
                   ),
                   icon: const Icon(Icons.arrow_back_rounded),
                 ),
@@ -190,6 +226,10 @@ class CabeceraVerdeCampo extends StatelessWidget {
                   child: datoAccesible,
                 ),
               ],
+              for (final accion in acciones) ...[
+                const SizedBox(width: EspaciadoCampo.s),
+                accion,
+              ],
             ],
           ),
           if (pie != null) ...[
@@ -198,6 +238,43 @@ class CabeceraVerdeCampo extends StatelessWidget {
           ],
         ],
       ),
+    );
+    final banda = Container(
+      width: double.infinity,
+      decoration: BoxDecoration(color: paleta.cabecera, borderRadius: forma),
+      child: pintaPasto(context, conPasto: conPasto)
+          ? ClipRRect(
+              borderRadius: forma,
+              child: Stack(
+                children: [
+                  const Positioned.fill(
+                    child: FondoPastoCampo(
+                      key: ValueKey('cabecera-verde-pasto'),
+                    ),
+                  ),
+                  Positioned.fill(
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [
+                            paleta.cabecera.withValues(
+                              alpha: opacidadVeloPastoArriba,
+                            ),
+                            paleta.cabecera.withValues(
+                              alpha: opacidadVeloPastoAbajo,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                  relleno,
+                ],
+              ),
+            )
+          : relleno,
     );
     if (!bajoBarraEstado) return banda;
     return AnnotatedRegion<SystemUiOverlayStyle>(

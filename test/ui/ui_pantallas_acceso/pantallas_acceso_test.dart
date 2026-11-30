@@ -18,6 +18,9 @@ import 'package:agrocom_field/cliente/acceso/presentation/registro_cliente_panta
 import 'package:agrocom_field/nucleo/camara/selector_imagen.dart';
 import 'package:agrocom_field/nucleo/marketplace/acceso/presentation/elegir_rol_pantalla.dart';
 import 'package:agrocom_field/nucleo/marketplace/proveedor/acceso/domain/acceso_proveedor.dart';
+import 'package:agrocom_field/nucleo/marketplace/proveedor/acceso/presentation/acceso_cubit.dart';
+import 'package:agrocom_field/nucleo/marketplace/proveedor/acceso/presentation/acceso_pantallas.dart';
+import 'package:agrocom_field/nucleo/marketplace/proveedor/acceso/presentation/portada_piloto_pantalla.dart';
 import 'package:agrocom_field/nucleo/marketplace/proveedor/acceso/presentation/registro_cubit.dart';
 import 'package:agrocom_field/nucleo/marketplace/proveedor/acceso/presentation/registro_proveedor_pantalla.dart';
 import 'package:agrocom_field/nucleo/ui/imagenes_campo.dart';
@@ -42,6 +45,8 @@ const _fotos = [
   ImagenesCampo.dronPulverizando,
   ImagenesCampo.dronPulverizandoVertical,
   ImagenesCampo.equipoDron,
+  ImagenesCampo.portadaPiloto,
+  ImagenesCampo.portadaPilotoAncha,
 ];
 
 class _AccesoFalso implements AccesoProveedorRepositorio {
@@ -137,6 +142,22 @@ Future<void> _golden(WidgetTester tester, String nombre) async {
 }
 
 String _tam(Size t) => '${t.width.toInt()}x${t.height.toInt()}';
+
+/// La puerta de acceso del piloto, sin sesión: la portada o el ingreso.
+Widget _puertaPiloto({bool conPortada = false}) => MultiRepositoryProvider(
+  providers: [
+    RepositoryProvider<AccesoProveedorRepositorio>.value(value: _AccesoFalso()),
+    RepositoryProvider<RegistroDronesRepositorio>.value(value: _DronesFalso()),
+    RepositoryProvider<SelectorImagen>.value(value: _Imagenes()),
+  ],
+  child: BlocProvider(
+    create: (_) => AccesoCubit(_AccesoFalso(), AppLocalizationsEs())..iniciar(),
+    child: PuertaAcceso(
+      conPortada: conPortada,
+      construir: (_, _) => const SizedBox(),
+    ),
+  ),
+);
 
 Widget _registro() => BlocProvider(
   create: (_) => RegistroCubit(
@@ -382,7 +403,7 @@ void main() {
           modo: ModoVisualCampo.oscuro,
           tamano: tamano,
         );
-        expect(find.text('PASO 1 DE 4'), findsOneWidget);
+        expect(find.text('1 de 4'), findsOneWidget);
         await _golden(tester, 'registro_datos_campo_$t');
         expect(tester.takeException(), isNull);
       });
@@ -431,16 +452,109 @@ void main() {
         await escribir('Usuario', 'rodrigo.suarez');
         await escribir('Contraseña', 'segura1234');
         await continuar();
-        expect(find.text('PASO 2 DE 4'), findsOneWidget);
+        expect(find.text('2 de 4'), findsOneWidget);
         await escribir('Número de licencia de piloto', 'LIC-2291');
         await fecha('Vence el');
         await escribir('Categoría de habilitación', 'AGRO-2');
         await continuar();
-        expect(find.text('PASO 3 DE 4'), findsOneWidget);
+        expect(find.text('3 de 4'), findsOneWidget);
         expect(find.text('Tu equipo'), findsOneWidget);
         await _golden(tester, 'registro_equipo_${nombre}_412x915');
         expect(tester.takeException(), isNull);
       });
     }
   });
+
+  group('acceso del piloto · goldens', () {
+    for (final (tamano, escala) in [
+      (_chico, 1.0),
+      (_chico, 2.0),
+      (_grande, 1.0),
+      (_grande, 2.0),
+    ]) {
+      final t = '${_tam(tamano)}_x${escala.toInt()}';
+      for (final (modo, nombre) in [
+        (ModoVisualCampo.claro, 'claro'),
+        (ModoVisualCampo.oscuro, 'oscuro'),
+      ]) {
+        testWidgets('portada del piloto, $nombre $t', (tester) async {
+          await _montar(
+            tester,
+            _puertaPiloto(conPortada: true),
+            modo: modo,
+            tamano: tamano,
+            escala: escala,
+          );
+          await tester.pump(const Duration(milliseconds: 50));
+          expect(find.byType(PortadaPilotoPantalla), findsOneWidget);
+          expect(tester.takeException(), isNull);
+          await _golden(tester, 'portada_piloto_${nombre}_$t');
+        });
+
+        testWidgets('ingreso del piloto, $nombre $t', (tester) async {
+          await _montar(
+            tester,
+            _puertaPiloto(),
+            modo: modo,
+            tamano: tamano,
+            escala: escala,
+          );
+          await tester.pump(const Duration(milliseconds: 50));
+          expect(find.text('Ingresa a tu cuenta'), findsOneWidget);
+          expect(tester.takeException(), isNull);
+          await _golden(tester, 'ingreso_piloto_${nombre}_$t');
+        });
+
+        testWidgets('registro del piloto, paso 1, $nombre $t', (tester) async {
+          await _montar(
+            tester,
+            _registro(),
+            modo: modo,
+            tamano: tamano,
+            escala: escala,
+          );
+          expect(find.textContaining('1 de 4'), findsOneWidget);
+          expect(tester.takeException(), isNull);
+          await _golden(tester, 'registro_piloto_${nombre}_$t');
+        });
+      }
+    }
+
+    testWidgets('registro del piloto en revisión, claro y oscuro', (
+      tester,
+    ) async {
+      for (final (modo, nombre) in [
+        (ModoVisualCampo.claro, 'claro'),
+        (ModoVisualCampo.oscuro, 'oscuro'),
+      ]) {
+        final cubit = _RegistroTerminado();
+        await _montar(
+          tester,
+          BlocProvider<RegistroCubit>.value(
+            value: cubit,
+            child: RegistroProveedorPantalla(alTerminar: () {}),
+          ),
+          modo: modo,
+          tamano: _chico,
+        );
+        expect(find.text('Tu registro está en revisión'), findsOneWidget);
+        expect(find.text('Ingresar a la app'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+        await _golden(tester, 'registro_piloto_revision_${nombre}_360x640');
+      }
+    });
+  });
+}
+
+/// Un registro que ya terminó: muestra «Tu registro está en revisión».
+class _RegistroTerminado extends RegistroCubit {
+  _RegistroTerminado()
+    : super(
+        acceso: _AccesoFalso(),
+        drones: _DronesFalso(),
+        selector: _Imagenes(),
+        l10n: AppLocalizationsEs(),
+      ) {
+    emit(const RegistroEstado(paso: PasoRegistro.listo));
+  }
 }

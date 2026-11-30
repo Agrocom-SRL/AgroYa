@@ -53,6 +53,34 @@ void main() {
     expect(registro, 1);
   });
 
+  testWidgets('«Qué puedes hacer como piloto» abre la lista en una hoja', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _app(PortadaPilotoPantalla(alEntrar: () {}, alRegistrarse: () {})),
+    );
+    expect(find.textContaining('Trabaja sin señal'), findsNothing);
+    await tester.tap(find.byKey(const Key('portada-piloto-capacidades')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Trabaja sin señal'), findsOneWidget);
+    expect(find.textContaining('Ofrece tu precio'), findsOneWidget);
+  });
+
+  testWidgets(
+    'el texto va sobre la foto con su velo, sin semántica de imagen',
+    (tester) async {
+      await tester.pumpWidget(
+        _app(PortadaPilotoPantalla(alEntrar: () {}, alRegistrarse: () {})),
+      );
+      final foto = tester.widget<Image>(find.byType(Image));
+      expect(foto.excludeFromSemantics, isTrue);
+      expect(
+        find.bySemanticsLabel('DronAgro, app para pilotos'),
+        findsOneWidget,
+      );
+    },
+  );
+
   testWidgets('sin registro abierto no ofrece el alta', (tester) async {
     await tester.pumpWidget(_app(PortadaPilotoPantalla(alEntrar: () {})));
     expect(find.byKey(const Key('portada-piloto-registro')), findsNothing);
@@ -62,7 +90,11 @@ void main() {
     await tester.pumpWidget(
       _app(PortadaPilotoPantalla(alEntrar: () {}, alRegistrarse: () {})),
     );
-    for (final clave in ['portada-piloto-entrar', 'portada-piloto-registro']) {
+    for (final clave in [
+      'portada-piloto-entrar',
+      'portada-piloto-registro',
+      'portada-piloto-capacidades',
+    ]) {
       final alto = tester.getSize(find.byKey(Key(clave))).height;
       expect(alto, greaterThanOrEqualTo(ObjetivoTactilCampo.guantes));
     }

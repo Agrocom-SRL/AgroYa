@@ -4,14 +4,17 @@ import '../../../../../l10n/app_localizations.dart';
 import '../../../../ui/paleta_campo.dart';
 import '../../../../ui/tokens_campo.dart';
 import '../../../dominio/dominio.dart';
+import '../../../ui/ambito_mapa_campo.dart';
+import '../../../ui/mapa_expandible_campo.dart';
 import '../../../ui/mapa_lote.dart';
 import '../../ejecucion/domain/ejecucion.dart';
 import 'distancia_al_lote_vista.dart';
+import 'piezas_mercado.dart';
 
-/// El mapa del lote a pantalla completa, con la distancia al lote en una
-/// franja inferior. Es el punto de integración del componente de mapa
-/// expandible del sistema de UI: cuando exista, reemplaza el cuerpo de esta
-/// pantalla sin cambiar quién la abre.
+/// El mapa del lote a pantalla completa, con los controles del mapa del
+/// cliente al lado táctil del piloto: «Cerrar el mapa» arriba a la
+/// izquierda, acercar, alejar y centrar en el lote a la derecha, y la
+/// distancia al lote en una franja inferior.
 class MapaLoteCompletoPantalla extends StatelessWidget {
   const MapaLoteCompletoPantalla({
     required this.lote,
@@ -61,38 +64,78 @@ class MapaLoteCompletoPantalla extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final paleta = context.paleta;
+    final lado = ladoTactilPiloto(context);
     return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.mapaCompletoTitulo),
-        leading: IconButton(
-          key: const ValueKey('mapa-cerrar'),
-          tooltip: l10n.mapaCerrarCompleto,
-          icon: const Icon(Icons.close_rounded),
-          onPressed: () => Navigator.of(context).maybePop(),
-        ),
-      ),
-      body: Column(
-        children: [
-          Expanded(
-            child: MapaLote(lotes: [lote], seleccionado: lote),
-          ),
-          DecoratedBox(
-            decoration: BoxDecoration(
-              color: paleta.superficie,
-              border: Border(top: BorderSide(color: paleta.borde)),
+      backgroundColor: paleta.fondo,
+      body: AmbitoMapaCampo(
+        child: Column(
+          children: [
+            Expanded(
+              child: Stack(
+                children: [
+                  Positioned.fill(
+                    child: Semantics(
+                      label: l10n.mapaCompletoTitulo,
+                      child: MapaLote(lotes: [lote], seleccionado: lote),
+                    ),
+                  ),
+                  SafeArea(
+                    bottom: false,
+                    child: Padding(
+                      padding: const EdgeInsets.all(EspaciadoCampo.l),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          ControlMapaCampo(
+                            key: const ValueKey('mapa-cerrar'),
+                            icono: Icons.close_rounded,
+                            tooltip: l10n.mapaCerrarCompleto,
+                            onPressed: () => Navigator.of(context).maybePop(),
+                            lado: lado,
+                          ),
+                          const Spacer(),
+                          Column(
+                            children: [
+                              ControlesZoomMapaCampo(lado: lado),
+                              const SizedBox(height: EspaciadoCampo.s),
+                              Builder(
+                                builder: (context) => ControlMapaCampo(
+                                  key: const ValueKey('mapa-recentrar'),
+                                  icono: Icons.center_focus_strong_rounded,
+                                  tooltip: l10n.mapaExpandibleRecentrar,
+                                  onPressed: () => AmbitoMapaCampo.de(
+                                    context,
+                                  )?.irA(centro ?? lote.centro, 14),
+                                  lado: lado,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
-            child: SafeArea(
-              top: false,
-              child: Padding(
-                padding: const EdgeInsets.all(EspaciadoCampo.l),
-                child: DistanciaAlLoteVista(
-                  lote: centro ?? lote.centro,
-                  servicio: servicioUbicacion,
+            DecoratedBox(
+              decoration: BoxDecoration(
+                color: paleta.superficie,
+                border: Border(top: BorderSide(color: paleta.borde)),
+              ),
+              child: SafeArea(
+                top: false,
+                child: Padding(
+                  padding: const EdgeInsets.all(EspaciadoCampo.l),
+                  child: DistanciaAlLoteVista(
+                    lote: centro ?? lote.centro,
+                    servicio: servicioUbicacion,
+                  ),
                 ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

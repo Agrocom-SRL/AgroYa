@@ -21,8 +21,8 @@ import 'formato_marketplace.dart';
 /// páginas del perfil ([PaginaPerfilCampo]): en el cliente, cabecera verde,
 /// tarjetas blancas sin borde, barras en el acento sobre su contenedor
 /// (green-700 sobre green-100), estrellas en el dorado vivo de la paleta
-/// (`estrella`; complemento de la cifra, que es la que comunica), cifras en
-/// JetBrains Mono y el comentario en el tono suave de cuerpo.
+/// (`estrella`; complemento de la cifra, que es la que comunica), cifras con
+/// la tipografía del tema, igual que en el piloto, y el comentario en el tono suave de cuerpo.
 ///
 /// Con [comentariosPrivados] (el cliente) no hay reseñas: lo que el piloto
 /// escribe del cliente es privado (ADR 0031 de `agrocom-api`), y bajo el
@@ -78,10 +78,10 @@ class CalificacionesPantalla extends StatelessWidget {
 bool _esCliente(BuildContext context) =>
     context.temaCampo.flavor == Flavor.cliente;
 
-/// Estilo de las cifras: mono en el cliente, el del tema en el piloto.
-TextStyle _cifra(BuildContext context, TextStyle base) => _esCliente(context)
-    ? base.copyWith(fontFamily: context.temaCampo.familiaMonoespaciada)
-    : base;
+/// Estilo de las cifras: el mismo en las dos apps (la tipografía del tema,
+/// como el resumen del piloto), para que el promedio y los conteos se lean
+/// igual en el cliente y en el piloto.
+TextStyle _cifra(BuildContext context, TextStyle base) => base;
 
 /// Promedio en grande y cuántas calificaciones hay de cada puntaje.
 class ResumenCalificacionesCampo extends StatelessWidget {

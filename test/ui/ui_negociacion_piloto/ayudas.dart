@@ -150,3 +150,16 @@ Future<void> irA(WidgetTester tester, Finder destino) async {
   await Scrollable.ensureVisible(tester.element(destino), alignment: 0.5);
   await tester.pump();
 }
+
+/// Decodifica las fotos empaquetadas en pantalla antes de comparar un golden: sin esto,
+/// una foto sale o no según si otra prueba del mismo archivo ya la cargó.
+Future<void> decodificarImagenes(WidgetTester tester) async {
+  await tester.runAsync(() async {
+    for (final e in find.byType(Image).evaluate()) {
+      final imagen = (e.widget as Image).image;
+      // Solo las fotos empaquetadas: las de red no se piden en pruebas.
+      if (imagen is AssetImage) await precacheImage(imagen, e);
+    }
+  });
+  await tester.pump();
+}

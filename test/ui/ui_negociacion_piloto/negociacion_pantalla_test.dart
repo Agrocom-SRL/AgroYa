@@ -68,22 +68,52 @@ void main() {
       expect(find.textContaining('Tu turno'), findsOneWidget);
     });
 
+    testWidgets('el precio va con el lenguaje de «Publicar solicitud»: '
+        'selector, total como vista previa y botones de 56', (tester) async {
+      await abrir(tester, 1);
+      expect(find.text('Tu precio por hectárea'), findsWidgets);
+      expect(find.byKey(const ValueKey('negociacion-total')), findsOneWidget);
+      expect(
+        find.textContaining('El monto final lo calcula el servidor'),
+        findsOneWidget,
+      );
+      // Cabecera verde con el último precio del cliente.
+      expect(find.text('Precio del cliente'), findsOneWidget);
+      expect(find.text('Bs 121/ha'), findsOneWidget);
+      for (final clave in [
+        'negociacion-aceptar',
+        'negociacion-enviar',
+        'selector-menos',
+        'selector-mas',
+      ]) {
+        expect(
+          tester.getSize(find.byKey(ValueKey(clave))).height,
+          greaterThanOrEqualTo(56),
+          reason: clave,
+        );
+      }
+      expect(
+        tester.getSize(find.byKey(const ValueKey('cabecera-volver'))).height,
+        greaterThanOrEqualTo(56),
+      );
+    });
+
     testWidgets('el stepper sube y baja de a 1 y recalcula el total', (
       tester,
     ) async {
       await abrir(tester, 1);
       // 40 ha al precio del cliente: 121 Bs/ha.
-      expect(find.text('121'), findsWidgets);
-      expect(find.text('total Bs 4.840'), findsOneWidget);
+      expect(find.text('Bs 121'), findsWidgets);
+      expect(find.text('Bs 4.840'), findsOneWidget);
       await tester.tap(find.byIcon(Icons.remove_rounded));
       await tester.pump();
       await tester.tap(find.byIcon(Icons.remove_rounded));
       await tester.pump();
       expect(find.text('Enviar 119'), findsOneWidget);
-      expect(find.text('total Bs 4.760'), findsOneWidget);
+      expect(find.text('Bs 4.760'), findsOneWidget);
       await tester.tap(find.byIcon(Icons.add_rounded));
       await tester.pump();
-      expect(find.text('total Bs 4.800'), findsOneWidget);
+      expect(find.text('Bs 4.800'), findsOneWidget);
     });
 
     testWidgets('con el precio del cliente, enviar queda apagado', (

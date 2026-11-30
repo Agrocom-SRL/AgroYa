@@ -40,6 +40,11 @@ abstract final class ImagenesCampo {
   /// inicio del cliente (la solicitud en curso).
   static const String dronMontana = 'assets/imagenes/dron_montana.jpg';
 
+  /// Piloto cargando el tanque del dron en el campo — vacío del mercado del
+  /// piloto (todavía no hay solicitudes abiertas).
+  static const String pilotoCargandoDron =
+      'assets/imagenes/piloto_cargando_dron.jpg';
+
   /// Fotos por cultivo de las tarjetas «Mis campos» del inicio del cliente.
   /// La de trigo es provisional (no muestra trigo).
   static const String cultivoSoya = 'assets/imagenes/cultivo_soya.jpg';
@@ -64,7 +69,35 @@ abstract final class ImagenesCampo {
     return null;
   }
 
+  /// Agras pulverizando un cultivo verde, vertical y centrado en el dron —
+  /// portada del piloto en teléfono y panel de marca del ingreso en iPad.
+  static const String portadaPiloto =
+      'assets/imagenes/portada_piloto_dron_fumigando.jpg';
+
+  /// La misma escena apaisada — portada del piloto en pantalla ancha.
+  static const String portadaPilotoAncha =
+      'assets/imagenes/portada_piloto_dron_fumigando_ancha.jpg';
+
+  /// Dron agrícola en tierra mientras le cargan el tanque — foto de
+  /// referencia de la tarjeta de un dron en «Mis drones» cuando no hay una
+  /// foto propia del modelo.
+  static const String dronEnTierra = 'assets/imagenes/dron_en_tierra.jpg';
+
+  /// Foto de referencia de un dron por su [modelo] («DJI Agras T50»): la del
+  /// T50 si el modelo lo es y, si no, [dronEnTierra]. Es decoración: no es
+  /// la foto del dron del piloto (esas las revisa un administrador y la app
+  /// no las descarga).
+  static String deDron(String modelo) =>
+      modelo.toUpperCase().contains('T50') ? dronAgrasT50 : dronEnTierra;
+
   /// Fondo de la cabecera del perfil del cliente (productor en su cultivo).
   static const String perfilCliente =
       'assets/imagenes/perfil_cliente_campo.jpg';
+
+  /// Piloto cargando el tanque del dron en el lote — preparación del equipo
+  /// y el vacío de la pestaña Servicio del piloto.
+  static const String dronPreparacion = 'assets/imagenes/dron_preparacion.jpg';
+
+  /// Mando RC con el lote en pantalla — vacío de «Mis ofertas» del piloto.
+  static const String mandoRc = 'assets/imagenes/mando_rc.jpg';
 }

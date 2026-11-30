@@ -68,8 +68,14 @@ class ControladorMapaConHojaCampo extends ChangeNotifier {
 /// mapa», y las acciones y el zoom bajan a su derecha. El mapa y esos
 /// controles comparten un `AmbitoMapaCampo`: el [mapa] tiene que tomar su
 /// controlador de ahí (lo hacen `MapaPuntosCampo`, `MapaPuntoCentralCampo` y
-/// `MapaLote`). El [pie] queda anclado debajo de la hoja en cualquier
-/// altura. Para abrirlo a pantalla completa, [MapaConHojaCampo.abrir].
+/// `MapaLote`). En lugar del buscador puede ir una fila [superior] propia
+/// (p. ej. la disponibilidad y la campana del inicio del piloto). Con
+/// [sombraControles] los controles flotantes llevan la sombra suave de
+/// `ElevacionCampo`, para leerse sobre un mapa a sangre. El [pie] queda
+/// anclado debajo de la hoja en cualquier altura; puede aparecer y
+/// desaparecer (entra y sale cambiando de alto, o de golpe con «reducir
+/// movimiento») sin que el mapa ni la hoja pierdan su estado. Para abrirlo
+/// a pantalla completa, [MapaConHojaCampo.abrir].
 class MapaConHojaCampo extends StatefulWidget {
   const MapaConHojaCampo({
     required this.mapa,
@@ -82,7 +88,10 @@ class MapaConHojaCampo extends StatefulWidget {
     this.acciones = const [],
     this.conZoom = true,
     this.buscador,
+    this.superior,
+    this.sombraControles = false,
     this.pie,
+    this.ladoControles = ObjetivoTactilCampo.minimo,
     super.key,
   });
 
@@ -108,7 +117,19 @@ class MapaConHojaCampo extends StatefulWidget {
   /// Campo de búsqueda arriba, sobre el mapa (p. ej.
   /// `BuscadorLugaresMapaCampo`); mueve el mapa del ámbito.
   final Widget? buscador;
+
+  /// Fila propia arriba, en el lugar del [buscador] (que tiene prioridad):
+  /// junto a «Cerrar el mapa», con las acciones debajo a la derecha.
+  final Widget? superior;
+
+  /// «Cerrar el mapa» y el zoom con la sombra suave de `ElevacionCampo`.
+  final bool sombraControles;
   final Widget? pie;
+
+  /// Lado de «Cerrar el mapa», del zoom y del botón del encabezado de la
+  /// hoja: 48 en el cliente; el piloto pasa 56 (guantes) o 72 (modo campo).
+  /// Las [acciones] traen el suyo.
+  final double ladoControles;
 
   /// Fracción del alto en media pantalla.
   static const double fraccionMedia = 0.5;
@@ -242,7 +263,7 @@ class _MapaConHojaCampoState extends State<MapaConHojaCampo> {
   /// Alto del asa y del encabezado, para la altura mínima.
   double _altoEncabezado(BuildContext context) {
     final fila = math.max(
-      ObjetivoTactilCampo.minimo,
+      widget.ladoControles,
       MediaQuery.textScalerOf(context).scale(17) * 1.4,
     );
     return EspaciadoCampo.m * 2 + _altoAsa + fila + EspaciadoCampo.s;
@@ -367,13 +388,9 @@ class _MapaConHojaCampoState extends State<MapaConHojaCampo> {
       },
     );
     final pie = widget.pie;
-    if (pie == null) return AmbitoMapaCampo(child: cuerpo);
-    return AmbitoMapaCampo(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Expanded(child: cuerpo),
-          ColoredBox(
+    final zonaPie = pie == null
+        ? const SizedBox(width: double.infinity)
+        : ColoredBox(
             color: paleta.fondo,
             child: SafeArea(
               top: false,
@@ -387,7 +404,24 @@ class _MapaConHojaCampoState extends State<MapaConHojaCampo> {
                 child: pie,
               ),
             ),
-          ),
+          );
+    // Siempre la misma estructura: el pie puede aparecer y desaparecer sin
+    // que el mapa ni la hoja se vuelvan a crear. Entra cambiando de alto y,
+    // con «reducir movimiento», de golpe.
+    return AmbitoMapaCampo(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Expanded(child: cuerpo),
+          if (reducido)
+            zonaPie
+          else
+            AnimatedSize(
+              duration: MovimientoCampo.rapida,
+              curve: MovimientoCampo.entrada,
+              alignment: Alignment.topCenter,
+              child: zonaPie,
+            ),
         ],
       ),
     );
@@ -397,7 +431,8 @@ class _MapaConHojaCampoState extends State<MapaConHojaCampo> {
       widget.alCerrar != null ||
       widget.acciones.isNotEmpty ||
       widget.conZoom ||
-      widget.buscador != null;
+      widget.buscador != null ||
+      widget.superior != null;
 
   /// «Cerrar el mapa» (y el buscador) arriba; las acciones y el zoom a la
   /// derecha, en una columna.
@@ -405,7 +440,11 @@ class _MapaConHojaCampoState extends State<MapaConHojaCampo> {
     final l10n = AppLocalizations.of(context);
     final derecha = [
       ...widget.acciones,
-      if (widget.conZoom) const ControlesZoomMapaCampo(),
+      if (widget.conZoom)
+        ControlesZoomMapaCampo(
+          lado: widget.ladoControles,
+          sombra: widget.sombraControles,
+        ),
     ];
     final columna = Column(
       mainAxisSize: MainAxisSize.min,
@@ -423,8 +462,10 @@ class _MapaConHojaCampoState extends State<MapaConHojaCampo> {
             icono: Icons.close_rounded,
             tooltip: l10n.mapaExpandibleCerrar,
             onPressed: widget.alCerrar!,
+            lado: widget.ladoControles,
+            sombra: widget.sombraControles,
           );
-    final buscador = widget.buscador;
+    final buscador = widget.buscador ?? widget.superior;
     if (buscador == null) {
       return Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -523,9 +564,9 @@ class _MapaConHojaCampoState extends State<MapaConHojaCampo> {
                   tooltip: completa
                       ? l10n.mapaHojaVerMapa
                       : l10n.mapaHojaVerCompleta,
-                  constraints: const BoxConstraints(
-                    minWidth: ObjetivoTactilCampo.minimo,
-                    minHeight: ObjetivoTactilCampo.minimo,
+                  constraints: BoxConstraints(
+                    minWidth: widget.ladoControles,
+                    minHeight: widget.ladoControles,
                   ),
                   icon: Icon(
                     completa

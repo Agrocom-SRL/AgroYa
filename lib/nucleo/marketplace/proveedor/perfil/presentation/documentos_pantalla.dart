@@ -8,7 +8,8 @@ import '../../../ui/marketplace_ui.dart';
 
 /// Los documentos del proveedor (licencia, matrícula, seguro y certificado)
 /// con su estado y vigencia. Sale del perfil: allí solo queda el enlace. Si
-/// alguno pide una acción, el aviso va arriba.
+/// alguno pide una acción, el aviso va arriba. Página del perfil
+/// ([PaginaPerfilCampo]) con una tarjeta por documento.
 class DocumentosPantalla extends StatelessWidget {
   const DocumentosPantalla({required this.proveedor, super.key});
 
@@ -17,12 +18,11 @@ class DocumentosPantalla extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
-    final texto = Theme.of(context).textTheme;
     final conAccion = proveedor.documentosConAccion;
-    return Scaffold(
-      appBar: AppBar(title: Text(t.perfilProveedorDocumentos)),
-      body: ListView(
-        padding: const EdgeInsets.all(EspaciadoCampo.l),
+    return PaginaPerfilCampo(
+      titulo: t.perfilProveedorDocumentos,
+      cuerpo: ListView(
+        padding: PaginaPerfilCampo.relleno,
         children: EntradaCampo.escalonar([
           if (conAccion.isNotEmpty && proveedor.aprobacion.habilitado) ...[
             AvisoMarketplace(
@@ -35,7 +35,10 @@ class DocumentosPantalla extends StatelessWidget {
             const SizedBox(height: EspaciadoCampo.m),
           ],
           if (proveedor.documentos.isEmpty)
-            Text(t.perfilProveedorDocumentosVacio, style: texto.bodyMedium),
+            Text(
+              t.perfilProveedorDocumentosVacio,
+              style: EscalaPaginaCampo.cuerpo(context),
+            ),
           for (final doc in proveedor.documentos) ...[
             FilaDocumentoProveedor(documento: doc),
             const SizedBox(height: EspaciadoCampo.m),
@@ -54,7 +57,6 @@ class FilaDocumentoProveedor extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final texto = Theme.of(context).textTheme;
     final (tono, icono) = switch (documento.estado) {
       EstadoDocumento.vigente => (TonoEstado.exito, Icons.verified_rounded),
       EstadoDocumento.porVencer => (TonoEstado.alerta, Icons.schedule_rounded),
@@ -67,11 +69,11 @@ class FilaDocumentoProveedor extends StatelessWidget {
     };
     final vence = documento.vence;
     final motivo = documento.motivoRechazo;
-    return SuperficieMarketplace(
+    return TarjetaPaginaCampo(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(documento.nombre, style: texto.titleLarge),
+          Text(documento.nombre, style: EscalaPaginaCampo.tituloFila(context)),
           const SizedBox(height: EspaciadoCampo.s),
           Wrap(
             spacing: EspaciadoCampo.m,
@@ -92,13 +94,16 @@ class FilaDocumentoProveedor extends StatelessWidget {
                       : l10n.proveedorPerfilVence(
                           FormatoMarketplace.fechaLarga(vence),
                         ),
-                  style: texto.bodyMedium,
+                  style: EscalaPaginaCampo.secundario(context),
                 ),
             ],
           ),
           if (motivo != null) ...[
             const SizedBox(height: EspaciadoCampo.s),
-            Text(l10n.proveedorPerfilMotivo(motivo), style: texto.bodyMedium),
+            Text(
+              l10n.proveedorPerfilMotivo(motivo),
+              style: EscalaPaginaCampo.secundario(context),
+            ),
           ],
         ],
       ),

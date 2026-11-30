@@ -6,7 +6,11 @@ import '../../../../../l10n/app_localizations.dart';
 import '../../../../ui/componentes/componentes_campo.dart';
 import '../../../../ui/paleta_campo.dart';
 import '../../../../ui/tipografia_campo.dart';
+import '../../../../ui/componentes/foto_decorativa_campo.dart';
+import '../../../../ui/componentes/tarjeta_foto_estado_campo.dart';
+import '../../../../ui/imagenes_campo.dart';
 import '../../../../ui/tokens_campo.dart';
+import '../../../../ui/transiciones_campo.dart';
 import '../../../ui/marketplace_ui.dart';
 import '../domain/negociacion.dart';
 import '../domain/negociacion_repositorios.dart';
@@ -52,8 +56,8 @@ class _MisOfertasVistaState extends State<MisOfertasVista> {
 
   Future<void> _abrir(ResumenNegociacion n) async {
     await Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => NegociacionPantalla(solicitudId: n.solicitudId),
+      TransicionesCampo.detalle<void>(
+        (_) => NegociacionPantalla(solicitudId: n.solicitudId),
       ),
     );
     if (mounted) context.read<MisOfertasCubit>().cargar();
@@ -62,7 +66,6 @@ class _MisOfertasVistaState extends State<MisOfertasVista> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final paleta = context.paleta;
     return BlocBuilder<MisOfertasCubit, MisOfertasEstado>(
       builder: (context, estado) {
         final cubit = context.read<MisOfertasCubit>();
@@ -72,9 +75,18 @@ class _MisOfertasVistaState extends State<MisOfertasVista> {
           _Pestana.ganadas => estado.ganadas,
           _Pestana.cerradas => estado.cerradas,
         };
+        final porResponder = listo
+            ? estado.activas.where((n) => n.esMiTurno).length
+            : 0;
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            CabeceraVerdeCampo(
+              titulo: l10n.proveedorNegociacionMisOfertas,
+              dato: porResponder == 0
+                  ? null
+                  : l10n.trabajoOfertasPorResponder(porResponder),
+            ),
             if (estado.estado == EstadoMisOfertas.sinRed ||
                 (estado.aviso != null && estado.avisoEsError))
               BannerSinSenalCampo(
@@ -88,13 +100,6 @@ class _MisOfertasVistaState extends State<MisOfertasVista> {
                 child: ListView(
                   padding: const EdgeInsets.all(EspaciadoCampo.l),
                   children: [
-                    Text(
-                      l10n.proveedorNegociacionMisOfertas,
-                      style: TipografiaCampo.tituloPantalla.copyWith(
-                        color: paleta.texto,
-                      ),
-                    ),
-                    const SizedBox(height: EspaciadoCampo.l),
                     PestanasCampo<_Pestana>(
                       seleccionada: _pestana,
                       onSeleccionar: (p) => setState(() => _pestana = p),
@@ -130,9 +135,15 @@ class _MisOfertasVistaState extends State<MisOfertasVista> {
                     switch (estado.estado) {
                       EstadoMisOfertas.cargando => const Column(
                         children: [
-                          EsqueletoCampo(alto: 148, radio: 24),
+                          EsqueletoCampo(
+                            alto: 168,
+                            radio: RadioCampo.tarjetaCompacta,
+                          ),
                           SizedBox(height: EspaciadoCampo.m),
-                          EsqueletoCampo(alto: 148, radio: 24),
+                          EsqueletoCampo(
+                            alto: 168,
+                            radio: RadioCampo.tarjetaCompacta,
+                          ),
                         ],
                       ),
                       EstadoMisOfertas.sinRed => EstadoErrorMarketplace(
@@ -221,21 +232,40 @@ class _Vacio extends StatelessWidget {
               l10n.proveedorNegociacionLasOfertasRechazadasRetiradas,
             ),
           };
-    return EstadoVacioMarketplace(
-      icono: icono,
-      titulo: titulo,
-      detalle: detalle,
-      etiquetaAccion: alIrAlMapa == null
-          ? null
-          : AppLocalizations.of(context).listaVerLotesMapa,
-      alAccion: alIrAlMapa,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const FotoDecorativaCampo(foto: ImagenesCampo.mandoRc),
+        EstadoVacioMarketplace(
+          icono: icono,
+          titulo: titulo,
+          detalle: detalle,
+          etiquetaAccion: alIrAlMapa == null
+              ? null
+              : AppLocalizations.of(context).listaVerLotesMapa,
+          alAccion: alIrAlMapa,
+        ),
+      ],
     );
   }
 }
 
-/// Una negociación: el lote, su estado y las dos cifras que importan, lo
-/// último que pide el cliente y lo último que ofreciste. Con borde ámbar si
-/// es tu turno.
+/// Foto decorativa de una negociación: la oferta no trae el cultivo (el
+/// piloto no conoce al cliente hasta adjudicar), así que se elige una de las
+/// fotos del servicio por solicitud, estable entre cargas.
+String fotoDeNegociacion(int solicitudId) =>
+    _fotosNegociacion[solicitudId % _fotosNegociacion.length];
+
+const _fotosNegociacion = [
+  ImagenesCampo.cultivoGenerico,
+  ImagenesCampo.dronMontana,
+  ImagenesCampo.dronPulverizando,
+];
+
+/// Una negociación: foto, la zona o el lote, su estado en una pastilla con
+/// ícono y texto, y bajo un divisor las dos cifras que importan (lo último
+/// que pide el cliente y lo último que ofreciste) con su vencimiento. Con
+/// borde ámbar si es tu turno; la pastilla lo dice también con texto.
 class TarjetaNegociacion extends StatelessWidget {
   const TarjetaNegociacion({
     required this.negociacion,
@@ -284,9 +314,14 @@ class TarjetaNegociacion extends StatelessWidget {
       l10n.proveedorNegociacionHa3(CifrasNegociacion.ha(o.hectareas)),
       if (n.zona != null && o.lote != null) n.zona!,
     ].join(' · ');
-    return Semantics(
-      button: true,
-      label: l10n.proveedorNegociacionOfertaSemantica(
+    final hayCifras = cliente != null || mia != null;
+    return TarjetaFotoEstadoCampo(
+      foto: fotoDeNegociacion(o.solicitudId),
+      titulo: titulo,
+      dato: detalle,
+      resaltada: n.esMiTurno,
+      onTap: alToque,
+      etiquetaSemantica: l10n.proveedorNegociacionOfertaSemantica(
         titulo,
         detalle,
         etiqueta,
@@ -301,73 +336,59 @@ class TarjetaNegociacion extends StatelessWidget {
                 CifrasNegociacion.bsHa(mia.precioHa),
               ),
       ),
-      excludeSemantics: true,
-      child: SuperficieMarketplace(
-        onTap: alToque,
-        radio: RadioCampo.tarjeta,
-        colorBorde: n.esMiTurno ? paleta.ambar : null,
-        padding: const EdgeInsets.all(EspaciadoCampo.l + EspaciadoCampo.xs),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Wrap(
-              spacing: EspaciadoCampo.m,
-              runSpacing: EspaciadoCampo.s,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                Text(
-                  titulo,
-                  style: TipografiaCampo.tituloBloque.copyWith(
-                    fontSize: 20,
-                    color: paleta.texto,
-                  ),
-                ),
-                ChipEstadoMarketplace(
-                  etiqueta: etiqueta,
-                  tono: tono,
-                  icono: icono,
-                ),
-              ],
-            ),
-            const SizedBox(height: EspaciadoCampo.xs),
-            Text(
-              detalle,
-              style: TipografiaCampo.cuerpoSecundario.copyWith(
-                color: paleta.textoSecundario,
-              ),
-            ),
-            const SizedBox(height: EspaciadoCampo.m),
-            Wrap(
-              spacing: EspaciadoCampo.xl,
-              runSpacing: EspaciadoCampo.s,
-              children: [
-                if (cliente != null)
-                  _Cifra(
-                    etiqueta: l10n.proveedorNegociacionCliente2,
-                    valor: cliente.precioHa,
-                  ),
-                if (mia != null)
-                  _Cifra(
-                    etiqueta: l10n.proveedorNegociacionTu,
-                    valor: mia.precioHa,
-                  ),
-              ],
-            ),
-            if (n.activa) ...[
-              const SizedBox(height: EspaciadoCampo.m),
-              Text(
-                l10n.proveedorNegociacionVenceLas(
-                  FormatoMarketplace.fechaConDia(o.venceEn),
-                  FormatoMarketplace.hora(o.venceEn),
-                ),
-                style: TipografiaCampo.cuerpoSecundario.copyWith(
-                  color: paleta.textoSecundario,
-                ),
-              ),
-            ],
-          ],
-        ),
+      estado: ChipEstadoMarketplace(
+        etiqueta: etiqueta,
+        tono: tono,
+        icono: icono,
       ),
+      pie: !hayCifras && !n.activa
+          ? null
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (hayCifras)
+                  Wrap(
+                    spacing: EspaciadoCampo.xl,
+                    runSpacing: EspaciadoCampo.s,
+                    children: [
+                      if (cliente != null)
+                        _Cifra(
+                          etiqueta: l10n.proveedorNegociacionCliente2,
+                          valor: cliente.precioHa,
+                        ),
+                      if (mia != null)
+                        _Cifra(
+                          etiqueta: l10n.proveedorNegociacionTu,
+                          valor: mia.precioHa,
+                        ),
+                    ],
+                  ),
+                if (n.activa) ...[
+                  if (hayCifras) const SizedBox(height: EspaciadoCampo.s),
+                  Row(
+                    children: [
+                      Icon(
+                        Icons.schedule_rounded,
+                        size: 16,
+                        color: paleta.textoSecundario,
+                      ),
+                      const SizedBox(width: EspaciadoCampo.xs),
+                      Expanded(
+                        child: Text(
+                          l10n.proveedorNegociacionVenceLas(
+                            FormatoMarketplace.fechaConDia(o.venceEn),
+                            FormatoMarketplace.hora(o.venceEn),
+                          ),
+                          style: TipografiaCampo.ayuda.copyWith(
+                            color: paleta.textoSecundario,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ],
+            ),
     );
   }
 }
@@ -386,14 +407,12 @@ class _Cifra extends StatelessWidget {
       children: [
         Text(
           etiqueta,
-          style: TipografiaCampo.cuerpoSecundario.copyWith(
-            color: paleta.textoSecundario,
-          ),
+          style: TipografiaCampo.minimo.copyWith(color: paleta.textoSecundario),
         ),
         CifraCampo(
           valor: CifrasNegociacion.bsHa(valor),
           unidad: 'Bs/ha',
-          estilo: TipografiaCampo.cifraGrande,
+          estilo: TipografiaCampo.cifraDato,
         ),
       ],
     );

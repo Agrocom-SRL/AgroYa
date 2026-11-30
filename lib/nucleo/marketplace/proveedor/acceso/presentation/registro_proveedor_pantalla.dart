@@ -9,8 +9,12 @@ import '../../../../auth/cuenta/presentation/cuenta_ya_registrada_pantalla.dart'
 import '../../../../auth/cuenta/presentation/recuperar_acceso_pantalla.dart';
 import '../../../../auth/cuenta/presentation/verificar_telefono_hoja.dart';
 import '../../../../camara/selector_imagen.dart';
+import '../../../../ui/componentes/barra_acciones_campo.dart';
+import '../../../../ui/componentes/boton_secundario_campo.dart';
 import '../../../../ui/componentes/encabezado_de_marca.dart';
+import '../../../../ui/componentes/indicador_pasos_campo.dart';
 import '../../../../ui/paleta_campo.dart';
+import '../../../../ui/tipografia_campo.dart';
 import '../../../../ui/tokens_campo.dart';
 import '../../../ui/boton_principal_marketplace.dart';
 import '../../../ui/campo_formulario_marketplace.dart';
@@ -52,6 +56,11 @@ Future<void> abrirRegistro(BuildContext context) {
 /// El alta del piloto independiente en cuatro pasos: sus datos, su licencia,
 /// su dron y las fotos del dron. Un administrador lo aprueba antes de que
 /// pueda ver solicitudes.
+///
+/// Con el lenguaje de «Publicar solicitud» del cliente: cabecera con la
+/// flecha del paso anterior a la izquierda, el título y «N de 4», y la ✕ que
+/// cierra el registro a la derecha; debajo el indicador de pasos
+/// ([IndicadorPasosCampo]); y una sola acción principal anclada al pie.
 class RegistroProveedorPantalla extends StatefulWidget {
   const RegistroProveedorPantalla({required this.alTerminar, super.key});
 
@@ -76,6 +85,12 @@ class _RegistroProveedorPantallaState extends State<RegistroProveedorPantalla> {
     l10n.proveedorAccesoAdministradorRevisaAntesQue,
     l10n.proveedorAccesoDronVehiculoRevisamosAntes,
     l10n.proveedorAccesoFrontalLateralPlacaSerie,
+  ];
+  List<String> get _etiquetasPasos => [
+    l10n.proveedorRegistroPasoDatos,
+    l10n.proveedorRegistroPasoLicencia,
+    l10n.proveedorRegistroPasoDron,
+    l10n.proveedorRegistroPasoFotos,
   ];
   final _claves = List.generate(3, (_) => GlobalKey<FormState>());
   int _paso = 0;
@@ -232,7 +247,10 @@ class _RegistroProveedorPantallaState extends State<RegistroProveedorPantalla> {
     padding: const EdgeInsets.only(bottom: EspaciadoCampo.m),
     child: Semantics(
       button: true,
-      label: '$etiqueta, ${valor == null ? 'sin elegir' : _texto(valor)}',
+      label: l10n.proveedorAccesoCampoFecha(
+        etiqueta,
+        valor == null ? l10n.proveedorAccesoSinElegir : _texto(valor),
+      ),
       child: InkWell(
         onTap: elegir,
         borderRadius: BorderRadius.circular(RadioCampo.media),
@@ -274,8 +292,8 @@ class _RegistroProveedorPantallaState extends State<RegistroProveedorPantalla> {
     key: _claves[0],
     child: Column(
       children: [
-        _campo('Nombres', _nombres),
-        _campo('Apellidos', _apellidos),
+        _campo(l10n.proveedorAccesoNombres, _nombres),
+        _campo(l10n.proveedorAccesoApellidos, _apellidos),
         _campo(
           l10n.proveedorAccesoCarnetIdentidad,
           _documento,
@@ -381,8 +399,8 @@ class _RegistroProveedorPantallaState extends State<RegistroProveedorPantalla> {
             ),
           ),
         ),
-        _campo('Marca', _marca),
-        _campo('Modelo', _modelo),
+        _campo(l10n.proveedorAccesoMarca, _marca),
+        _campo(l10n.proveedorAccesoModelo, _modelo),
         _campo(
           l10n.proveedorAccesoNumeroSerie,
           _serie,
@@ -451,142 +469,233 @@ class _RegistroProveedorPantallaState extends State<RegistroProveedorPantalla> {
           setState(() => _paso = _pasoDeErrores(e.erroresPorCampo)),
       builder: (context, estado) {
         final errores = estado.erroresPorCampo;
-        return Scaffold(
-          appBar: AppBar(
-            title: Text(l10n.proveedorAccesoRegistroPiloto),
-            leading: estado.enviando
-                ? const SizedBox.shrink()
-                : _paso > 0 && !estado.terminado
-                ? IconButton(
-                    tooltip: l10n.proveedorAccesoPasoAnterior,
-                    icon: const Icon(Icons.arrow_back_rounded),
-                    onPressed: () => setState(() => _paso--),
-                  )
-                : null,
-          ),
-          body: estado.terminado
-              ? _Listo(alTerminar: widget.alTerminar)
-              : SafeArea(
-                  child: ListView(
-                    padding: const EdgeInsets.all(EspaciadoCampo.l),
-                    children: [
-                      const EncabezadoDeMarca(
-                        rol: RolApp.piloto,
-                        compacto: true,
+        final paleta = context.paleta;
+        final margen = EspaciadoCampo.margenLateral(
+          MediaQuery.sizeOf(context).width,
+        );
+        final faltanFotos = _paso == 3 && !estado.fotosObligatoriasListas;
+        if (estado.terminado) {
+          return Scaffold(body: _Listo(alTerminar: widget.alTerminar));
+        }
+        return PopScope(
+          // El gesto de volver retrocede un paso; en el primero cierra.
+          canPop: _paso == 0 && !estado.enviando,
+          onPopInvokedWithResult: (salio, _) {
+            if (!salio && _paso > 0 && !estado.enviando) {
+              setState(() => _paso--);
+            }
+          },
+          child: Scaffold(
+            body: SafeArea(
+              bottom: false,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  _Cabecera(
+                    paso: _paso,
+                    etiquetas: _etiquetasPasos,
+                    enviando: estado.enviando,
+                    alRetroceder: () => setState(() => _paso--),
+                    alCerrar: () => Navigator.of(context).pop(),
+                  ),
+                  Expanded(
+                    child: ListView(
+                      key: const Key('registro-piloto-lista'),
+                      padding: EdgeInsets.fromLTRB(
+                        margen,
+                        EspaciadoCampo.xl,
+                        margen,
+                        EspaciadoCampo.xl,
                       ),
-                      const SizedBox(height: EspaciadoCampo.l),
-                      _Encabezado(
-                        paso: _paso,
-                        total: _titulos(context).length,
-                        titulo: _titulos(context)[_paso],
-                        apoyo: _apoyos(context)[_paso],
-                      ),
-                      const SizedBox(height: EspaciadoCampo.l),
-                      if (estado.mensaje != null) ...[
-                        AvisoMarketplace(
-                          mensaje: estado.mensaje!,
-                          tono: TonoAviso.error,
+                      children: [
+                        const EncabezadoDeMarca(
+                          rol: RolApp.piloto,
+                          compacto: true,
                         ),
-                        const SizedBox(height: EspaciadoCampo.l),
-                      ],
-                      switch (_paso) {
-                        0 => _pasoPersona(errores),
-                        1 => _pasoLicencia(errores),
-                        2 => _pasoDron(errores),
-                        _ => _PasoFotos(estado: estado),
-                      },
-                      const SizedBox(height: EspaciadoCampo.l),
-                      BotonPrincipalMarketplace(
-                        texto: _paso < 3
-                            ? l10n.proveedorAccesoContinuar
-                            : estado.paso == PasoRegistro.cuenta
-                            ? l10n.proveedorAccesoCrearCuenta
-                            : l10n.proveedorAccesoReintentar,
-                        cargando: estado.enviando,
-                        onPressed: _paso == 3 && !estado.fotosObligatoriasListas
-                            ? null
-                            : _siguiente,
-                      ),
-                      if (_paso == 3 && !estado.fotosObligatoriasListas) ...[
+                        const SizedBox(height: EspaciadoCampo.xl),
+                        Semantics(
+                          liveRegion: true,
+                          header: true,
+                          label: l10n.proveedorAccesoPaso(
+                            _paso + 1,
+                            _titulos(context).length,
+                            _titulos(context)[_paso],
+                          ),
+                          excludeSemantics: true,
+                          child: Text(
+                            _titulos(context)[_paso],
+                            style: texto.headlineMedium,
+                          ),
+                        ),
                         const SizedBox(height: EspaciadoCampo.s),
                         Text(
-                          l10n.proveedorAccesoFaltanLasFotosObligatorias,
-                          style: texto.bodyMedium,
+                          _apoyos(context)[_paso],
+                          style: texto.bodyLarge?.copyWith(
+                            color: paleta.textoSecundario,
+                          ),
                         ),
+                        const SizedBox(height: EspaciadoCampo.xl),
+                        AnimatedSwitcher(
+                          duration: MovimientoCampo.duracion(
+                            context,
+                            MovimientoCampo.media,
+                          ),
+                          switchInCurve: MovimientoCampo.entrada,
+                          switchOutCurve: MovimientoCampo.salida,
+                          child: estado.mensaje == null
+                              ? const SizedBox(width: double.infinity)
+                              : Padding(
+                                  key: ValueKey(estado.mensaje),
+                                  padding: const EdgeInsets.only(
+                                    bottom: EspaciadoCampo.l,
+                                  ),
+                                  child: Semantics(
+                                    liveRegion: true,
+                                    child: AvisoMarketplace(
+                                      mensaje: estado.mensaje!,
+                                      tono: TonoAviso.error,
+                                    ),
+                                  ),
+                                ),
+                        ),
+                        switch (_paso) {
+                          0 => _pasoPersona(errores),
+                          1 => _pasoLicencia(errores),
+                          2 => _pasoDron(errores),
+                          _ => _PasoFotos(estado: estado),
+                        },
                       ],
-                    ],
+                    ),
                   ),
-                ),
+                  BarraAccionesCampo(
+                    nota: faltanFotos
+                        ? Text(
+                            l10n.proveedorAccesoFaltanLasFotosObligatorias,
+                            style: texto.bodyMedium?.copyWith(
+                              color: paleta.textoSecundario,
+                            ),
+                          )
+                        : null,
+                    principal: BotonPrincipalMarketplace(
+                      key: const Key('registro-piloto-continuar'),
+                      texto: _paso < 3
+                          ? l10n.proveedorAccesoContinuar
+                          : estado.paso == PasoRegistro.cuenta
+                          ? l10n.proveedorAccesoCrearCuenta
+                          : l10n.proveedorAccesoReintentar,
+                      alto: ObjetivoTactilCampo.guantes,
+                      cargando: estado.enviando,
+                      onPressed: faltanFotos ? null : _siguiente,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
         );
       },
     );
   }
 }
 
-/// Cabecera de cada paso: «PASO 1 DE 4» en mono, título, una línea de apoyo y
-/// una barra de segmentos (hechos en acento). El texto del paso se anuncia al
-/// cambiar.
-class _Encabezado extends StatelessWidget {
-  const _Encabezado({
+/// Cabecera del registro, la misma fila de «Publicar solicitud» del cliente:
+/// la flecha del paso anterior a la izquierda (desde el segundo paso), el
+/// título «Registro de piloto» con «N de 4» en mono y la ✕ que cierra el
+/// registro a la derecha; debajo, el indicador de pasos. Con el texto muy
+/// grande el título baja a su propia línea y el indicador queda en barras.
+class _Cabecera extends StatelessWidget {
+  const _Cabecera({
     required this.paso,
-    required this.total,
-    required this.titulo,
-    required this.apoyo,
+    required this.etiquetas,
+    required this.enviando,
+    required this.alRetroceder,
+    required this.alCerrar,
   });
 
   final int paso;
-  final int total;
-  final String titulo;
-  final String apoyo;
+  final List<String> etiquetas;
+  final bool enviando;
+  final VoidCallback alRetroceder;
+  final VoidCallback alCerrar;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final paleta = context.paleta;
-    final texto = Theme.of(context).textTheme;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Semantics(
-          liveRegion: true,
-          label: l10n.proveedorAccesoPaso(paso + 1, total, titulo),
-          excludeSemantics: true,
-          child: Text(
-            l10n.proveedorAccesoPaso2(paso + 1, total),
-            style: texto.labelSmall?.copyWith(color: paleta.acentoTexto),
-          ),
+    final margen = EspaciadoCampo.margenLateral(
+      MediaQuery.sizeOf(context).width,
+    );
+    final ampliado = MediaQuery.textScalerOf(context).scale(10) > 13;
+    const tamano = BoxConstraints.tightFor(
+      width: ObjetivoTactilCampo.guantes,
+      height: ObjetivoTactilCampo.guantes,
+    );
+    final atras = paso == 0
+        ? null
+        : IconButton(
+            key: const Key('registro-piloto-atras'),
+            tooltip: l10n.proveedorAccesoPasoAnterior,
+            constraints: tamano,
+            onPressed: enviando ? null : alRetroceder,
+            icon: const Icon(Icons.arrow_back_rounded),
+          );
+    final cerrar = IconButton(
+      key: const Key('registro-piloto-cerrar'),
+      tooltip: l10n.proveedorRegistroCerrar,
+      constraints: tamano,
+      onPressed: enviando ? null : alCerrar,
+      icon: const Icon(Icons.close_rounded),
+    );
+    final titulo = Semantics(
+      header: true,
+      child: Text(
+        l10n.proveedorAccesoRegistroPiloto,
+        style: TipografiaCampo.tituloPagina.copyWith(color: paleta.texto),
+      ),
+    );
+    final cuenta = l10n.proveedorRegistroPasoDe(paso + 1, etiquetas.length);
+    final pasoDe = ExcludeSemantics(
+      child: Text(
+        ampliado ? '$cuenta · ${etiquetas[paso]}' : cuenta,
+        style: TipografiaCampo.cifraSecundaria.copyWith(
+          color: paleta.textoSecundario,
         ),
-        const SizedBox(height: EspaciadoCampo.xs),
-        Text(titulo, style: texto.headlineMedium),
-        const SizedBox(height: EspaciadoCampo.xs),
-        Text(
-          apoyo,
-          style: texto.bodyLarge?.copyWith(color: paleta.textoSecundario),
-        ),
-        const SizedBox(height: EspaciadoCampo.m),
-        ExcludeSemantics(
-          child: Row(
-            children: [
-              for (var i = 0; i < total; i++) ...[
-                if (i > 0) const SizedBox(width: EspaciadoCampo.xs),
-                Expanded(
-                  child: AnimatedContainer(
-                    duration: MovimientoCampo.duracion(
-                      context,
-                      MovimientoCampo.rapida,
-                    ),
-                    height: EspaciadoCampo.s,
-                    decoration: BoxDecoration(
-                      color: i <= paso ? paleta.acento : paleta.superficie2,
-                      borderRadius: BorderRadius.circular(RadioCampo.capsula),
-                    ),
-                  ),
-                ),
+      ),
+    );
+    final margenTexto = EdgeInsets.symmetric(horizontal: margen);
+    return Padding(
+      padding: const EdgeInsets.only(top: EspaciadoCampo.s),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: EspaciadoCampo.xs),
+            child: Row(
+              children: [
+                atras ?? SizedBox(width: margen - EspaciadoCampo.xs),
+                if (ampliado)
+                  Expanded(child: pasoDe)
+                else ...[
+                  Expanded(child: titulo),
+                  const SizedBox(width: EspaciadoCampo.s),
+                  pasoDe,
+                ],
+                cerrar,
               ],
-            ],
+            ),
           ),
-        ),
-      ],
+          if (ampliado) Padding(padding: margenTexto, child: titulo),
+          const SizedBox(height: EspaciadoCampo.xs),
+          Padding(
+            padding: margenTexto,
+            child: IndicadorPasosCampo(
+              pasos: etiquetas,
+              actual: paso,
+              soloBarras: ampliado,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -699,23 +808,28 @@ class _TarjetaFoto extends StatelessWidget {
           const SizedBox(height: EspaciadoCampo.s),
           Wrap(
             spacing: EspaciadoCampo.s,
+            runSpacing: EspaciadoCampo.s,
             children: [
-              OutlinedButton.icon(
+              BotonSecundarioCampo(
+                icono: Icons.photo_camera_outlined,
                 onPressed: cargando ? null : alCamara,
-                icon: const Icon(Icons.photo_camera_outlined),
-                label: Text(
-                  lista
-                      ? l10n.proveedorAccesoTomarOtra
-                      : l10n.proveedorAccesoCamara,
-                ),
+                texto: lista
+                    ? l10n.proveedorAccesoTomarOtra
+                    : l10n.proveedorAccesoCamara,
               ),
-              OutlinedButton.icon(
+              BotonSecundarioCampo(
+                icono: Icons.photo_library_outlined,
                 onPressed: cargando ? null : alGaleria,
-                icon: const Icon(Icons.photo_library_outlined),
-                label: Text(l10n.proveedorAccesoGaleria),
+                texto: l10n.proveedorAccesoGaleria,
               ),
               if (lista)
                 TextButton(
+                  style: TextButton.styleFrom(
+                    minimumSize: const Size(
+                      ObjetivoTactilCampo.guantes,
+                      ObjetivoTactilCampo.guantes,
+                    ),
+                  ),
                   onPressed: alQuitar,
                   child: Text(l10n.proveedorAccesoQuitar),
                 ),
@@ -752,52 +866,89 @@ class _Listo extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final texto = Theme.of(context).textTheme;
-    return SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.all(EspaciadoCampo.xl),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Icon(
-              Icons.hourglass_top_rounded,
-              size: 56,
-              color: context.paleta.acentoTexto,
-            ),
-            const SizedBox(height: EspaciadoCampo.l),
-            Text(
-              l10n.proveedorAccesoRegistroEstaRevision,
-              style: texto.headlineMedium,
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: EspaciadoCampo.s),
-            Text(
-              l10n.proveedorAccesoAdministradorRevisaLicenciaDron,
-              style: texto.bodyLarge,
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: EspaciadoCampo.xl),
-            BotonPrincipalMarketplace(
-              texto: l10n.proveedorAccesoEntrarApp,
-              onPressed: alTerminar,
-            ),
-            if (_puedeVerificarTelefono(context)) ...[
-              const SizedBox(height: EspaciadoCampo.s),
-              TextButton.icon(
-                key: const Key('registro-verificar-telefono'),
-                style: TextButton.styleFrom(
-                  minimumSize: const Size.fromHeight(
-                    ObjetivoTactilCampo.guantes,
-                  ),
+    final paleta = context.paleta;
+    final margen = EspaciadoCampo.margenLateral(
+      MediaQuery.sizeOf(context).width,
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Expanded(
+          child: SafeArea(
+            bottom: false,
+            child: Center(
+              child: SingleChildScrollView(
+                padding: EdgeInsets.all(margen),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    // Estado final con el círculo green-100 de 96 de las
+                    // páginas del perfil: ícono, título y detalle centrados.
+                    Center(
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: paleta.acentoContenedor,
+                          shape: BoxShape.circle,
+                        ),
+                        child: SizedBox.square(
+                          dimension:
+                              ObjetivoTactilCampo.campo + EspaciadoCampo.xl,
+                          child: Icon(
+                            Icons.hourglass_top_rounded,
+                            size: ObjetivoTactilCampo.minimo,
+                            color: paleta.sobreAcentoContenedor,
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: EspaciadoCampo.xl),
+                    Semantics(
+                      liveRegion: true,
+                      header: true,
+                      child: Text(
+                        l10n.proveedorAccesoRegistroEstaRevision,
+                        style: texto.headlineMedium,
+                        textAlign: TextAlign.center,
+                      ),
+                    ),
+                    const SizedBox(height: EspaciadoCampo.s),
+                    Text(
+                      l10n.proveedorAccesoAdministradorRevisaLicenciaDron,
+                      style: texto.bodyLarge?.copyWith(
+                        color: paleta.textoSecundario,
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
+                  ],
                 ),
-                onPressed: () => mostrarVerificarTelefono(context),
-                icon: const Icon(Icons.phone_android_rounded),
-                label: Text(l10n.cuentaVerificarMiTelefono),
               ),
-            ],
-          ],
+            ),
+          ),
         ),
-      ),
+        BarraAccionesCampo(
+          secundaria: _puedeVerificarTelefono(context)
+              ? TextButton.icon(
+                  key: const Key('registro-verificar-telefono'),
+                  style: TextButton.styleFrom(
+                    minimumSize: const Size.fromHeight(
+                      ObjetivoTactilCampo.guantes,
+                    ),
+                    foregroundColor: paleta.acentoTexto,
+                  ),
+                  onPressed: () => mostrarVerificarTelefono(context),
+                  icon: const Icon(Icons.phone_android_rounded),
+                  label: Text(l10n.cuentaVerificarMiTelefono),
+                )
+              : null,
+          principal: BotonPrincipalMarketplace(
+            key: const Key('registro-piloto-entrar-app'),
+            texto: l10n.proveedorAccesoEntrarApp,
+            alto: ObjetivoTactilCampo.guantes,
+            onPressed: alTerminar,
+          ),
+        ),
+      ],
     );
   }
 }
