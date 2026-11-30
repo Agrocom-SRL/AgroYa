@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../../l10n/app_localizations.dart';
+import '../../../../ui/componentes/boton_secundario_campo.dart';
 import '../../../../ui/componentes/esqueleto_campo.dart';
 import '../../../../ui/paleta_campo.dart';
 import '../../../../ui/tokens_campo.dart';
@@ -419,12 +420,9 @@ class _Acciones extends StatelessWidget {
           ),
         ),
         const SizedBox(height: EspaciadoCampo.m),
-        OutlinedButton(
-          style: OutlinedButton.styleFrom(
-            minimumSize: const Size.fromHeight(ObjetivoTactilCampo.guantes),
-          ),
+        BotonSecundarioCampo(
+          texto: l10n.proveedorNegociacionContraofertarPrecio,
           onPressed: enviando ? null : () => _contraofertar(context),
-          child: Text(l10n.proveedorNegociacionContraofertarPrecio),
         ),
       ],
     );

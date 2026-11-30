@@ -518,21 +518,15 @@ class _PanelState extends State<_Panel> {
           Row(
             children: [
               Expanded(
-                child: OutlinedButton(
-                  style: OutlinedButton.styleFrom(
-                    minimumSize: Size.fromHeight(alto),
-                  ),
+                child: BotonSecundarioCampo(
+                  texto: aceptable == null
+                      ? l10n.proveedorNegociacionAceptar2
+                      : l10n.proveedorNegociacionAceptar3(
+                          CifrasNegociacion.bsHa(aceptable),
+                        ),
                   onPressed: estado.enviando || aceptable == null
                       ? null
                       : cubit.aceptar,
-                  child: Text(
-                    aceptable == null
-                        ? l10n.proveedorNegociacionAceptar2
-                        : l10n.proveedorNegociacionAceptar3(
-                            CifrasNegociacion.bsHa(aceptable),
-                          ),
-                    textAlign: TextAlign.center,
-                  ),
                 ),
               ),
               if (!definitiva) ...[

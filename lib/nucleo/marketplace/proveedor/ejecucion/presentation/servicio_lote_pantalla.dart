@@ -327,22 +327,17 @@ class _AccionesSecundarias extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final s = servicio;
-    final grande = OutlinedButton.styleFrom(
-      minimumSize: const Size.fromHeight(ObjetivoTactilCampo.guantes),
-    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        OutlinedButton(
-          style: grande,
+        BotonSecundarioCampo(
+          texto: l10n.proveedorEjecucionMarcarAvance,
           onPressed: ocupado ? null : () => _marcarAvance(context, s),
-          child: Text(l10n.proveedorEjecucionMarcarAvance),
         ),
         const SizedBox(height: EspaciadoCampo.s),
-        OutlinedButton(
-          style: grande,
+        BotonSecundarioCampo(
+          texto: l10n.proveedorEjecucionFinalizarServicio,
           onPressed: ocupado ? null : () => _finalizar(context, s),
-          child: Text(l10n.proveedorEjecucionFinalizarServicio),
         ),
       ],
     );
@@ -767,15 +762,7 @@ class _TarjetaUbicacion extends StatelessWidget {
                 ),
               if (boton != null) ...[
                 const SizedBox(height: EspaciadoCampo.m),
-                OutlinedButton(
-                  style: OutlinedButton.styleFrom(
-                    minimumSize: const Size.fromHeight(
-                      ObjetivoTactilCampo.guantes,
-                    ),
-                  ),
-                  onPressed: cubit.compartir,
-                  child: Text(boton),
-                ),
+                BotonSecundarioCampo(texto: boton, onPressed: cubit.compartir),
               ],
             ],
           ),
