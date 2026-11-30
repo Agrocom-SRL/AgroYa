@@ -46,18 +46,35 @@ class MapaExpandibleCampo extends StatelessWidget {
   final double altoMiniatura;
   final double radio;
 
+  /// Abre el mapa a pantalla completa sin miniatura: para una pantalla que
+  /// ya pinta su propio mapa (p. ej. a sangre bajo una hoja) y solo
+  /// necesita la página grande con zoom, recentrado y cerrar.
+  static Future<void> abrir(
+    BuildContext context, {
+    required List<Lote> lotes,
+    Lote? seleccionado,
+    GeoPunto? posicionDron,
+    List<GeoPunto> trazado = const [],
+  }) => Navigator.of(context).push(
+    TransicionesCampo.modal<void>(
+      (context) => _MapaPantallaCompletaCampo(
+        lotes: lotes,
+        seleccionado: seleccionado,
+        posicionDron: posicionDron,
+        trazado: trazado,
+      ),
+    ),
+  );
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    void abrir() => Navigator.of(context).push(
-      TransicionesCampo.modal<void>(
-        (context) => _MapaPantallaCompletaCampo(
-          lotes: lotes,
-          seleccionado: seleccionado,
-          posicionDron: posicionDron,
-          trazado: trazado,
-        ),
-      ),
+    void abrir() => MapaExpandibleCampo.abrir(
+      context,
+      lotes: lotes,
+      seleccionado: seleccionado,
+      posicionDron: posicionDron,
+      trazado: trazado,
     );
     return ClipRRect(
       borderRadius: BorderRadius.circular(radio),
@@ -227,18 +244,21 @@ class ControlMapaCampo extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final paleta = context.paleta;
-    return Container(
-      width: ObjetivoTactilCampo.minimo,
-      height: ObjetivoTactilCampo.minimo,
-      decoration: BoxDecoration(
-        color: paleta.superficieElevada,
-        shape: BoxShape.circle,
-        border: Border.all(color: paleta.borde),
-      ),
-      child: IconButton(
-        icon: Icon(icono, color: paleta.texto),
-        tooltip: tooltip,
-        onPressed: onPressed,
+    // `DecoratedBox` y no `Container`: este convierte el borde en relleno y
+    // el botón quedaría en 46, bajo el objetivo táctil de 48.
+    return SizedBox.square(
+      dimension: ObjetivoTactilCampo.minimo,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: paleta.superficieElevada,
+          shape: BoxShape.circle,
+          border: Border.all(color: paleta.borde),
+        ),
+        child: IconButton(
+          icon: Icon(icono, color: paleta.texto),
+          tooltip: tooltip,
+          onPressed: onPressed,
+        ),
       ),
     );
   }

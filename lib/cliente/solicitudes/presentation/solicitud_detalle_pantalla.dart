@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../../nucleo/marketplace/dominio/dominio.dart';
+import '../../../nucleo/marketplace/ui/mapa_expandible_campo.dart';
 import '../../../nucleo/marketplace/ui/marketplace_ui.dart';
 import '../../../nucleo/ui/componentes/componentes_campo.dart';
 import '../../../nucleo/ui/paleta_campo.dart';
@@ -135,6 +136,10 @@ class _Contenido extends StatelessWidget {
     );
     if (motivo != null) await cubit.cancelar(motivo);
   }
+
+  /// El mapa del lote a pantalla completa, con zoom y recentrado.
+  void _verMapa(BuildContext context, Solicitud s) =>
+      MapaExpandibleCampo.abrir(context, lotes: [s.lote], seleccionado: s.lote);
 
   /// La acción principal que corresponde al estado, o nada.
   Widget? _accion(BuildContext context, Solicitud s) {
@@ -484,6 +489,23 @@ class _Contenido extends StatelessWidget {
                           interactivo: false,
                         ),
                       ),
+                      // Todo el mapa visible lo abre a pantalla completa;
+                      // para el lector de pantalla basta el botón de arriba.
+                      Positioned(
+                        left: 0,
+                        top: 0,
+                        right: 0,
+                        height: _altoMapa - RadioCampo.hoja,
+                        child: ExcludeSemantics(
+                          child: Material(
+                            type: MaterialType.transparency,
+                            child: InkWell(
+                              key: const ValueKey('detalle-mapa-tocar'),
+                              onTap: () => _verMapa(context, s),
+                            ),
+                          ),
+                        ),
+                      ),
                       // La hoja sube sobre el mapa con las esquinas altas
                       // redondeadas.
                       Padding(
@@ -514,17 +536,31 @@ class _Contenido extends StatelessWidget {
                       SafeArea(
                         child: Padding(
                           padding: const EdgeInsets.all(EspaciadoCampo.l),
-                          child: IconButton.filled(
-                            tooltip: l10n.solicitudesVolver,
-                            style: IconButton.styleFrom(
-                              backgroundColor: paleta.superficie,
-                              foregroundColor: paleta.texto,
-                              minimumSize: const Size.square(
-                                ObjetivoTactilCampo.guantes - EspaciadoCampo.s,
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              IconButton.filled(
+                                tooltip: l10n.solicitudesVolver,
+                                style: IconButton.styleFrom(
+                                  backgroundColor: paleta.superficie,
+                                  foregroundColor: paleta.texto,
+                                  minimumSize: const Size.square(
+                                    ObjetivoTactilCampo.guantes -
+                                        EspaciadoCampo.s,
+                                  ),
+                                ),
+                                onPressed: () =>
+                                    Navigator.of(context).maybePop(),
+                                icon: const Icon(Icons.arrow_back_rounded),
                               ),
-                            ),
-                            onPressed: () => Navigator.of(context).maybePop(),
-                            icon: const Icon(Icons.arrow_back_rounded),
+                              const Spacer(),
+                              ControlMapaCampo(
+                                key: const ValueKey('detalle-mapa-completo'),
+                                icono: Icons.open_in_full_rounded,
+                                tooltip: l10n.mapaExpandibleAbrir,
+                                onPressed: () => _verMapa(context, s),
+                              ),
+                            ],
                           ),
                         ),
                       ),

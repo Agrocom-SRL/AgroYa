@@ -378,6 +378,26 @@ void main() {
       expect(find.byKey(const ValueKey('calificar')), findsNothing);
     });
 
+    testWidgets('el mapa del lote se abre a pantalla completa', (tester) async {
+      await abrir(tester, '4101');
+      expect(
+        find.byTooltip('Ver el mapa en pantalla completa'),
+        findsOneWidget,
+      );
+      await tester.tap(find.byKey(const ValueKey('detalle-mapa-completo')));
+      await asentar(tester);
+      expect(find.byTooltip('Cerrar el mapa'), findsOneWidget);
+      expect(find.byTooltip('Acercar'), findsOneWidget);
+      await tester.tap(find.byTooltip('Cerrar el mapa'));
+      await asentar(tester);
+      expect(find.byTooltip('Cerrar el mapa'), findsNothing);
+
+      // Tocar el mapa también lo abre.
+      await tester.tap(find.byKey(const ValueKey('detalle-mapa-tocar')));
+      await asentar(tester);
+      expect(find.byTooltip('Cerrar el mapa'), findsOneWidget);
+    });
+
     testWidgets('sin conexión al abrir ofrece reintentar', (tester) async {
       final almacen = almacenDePrueba()..sinRed = true;
       await montar(
