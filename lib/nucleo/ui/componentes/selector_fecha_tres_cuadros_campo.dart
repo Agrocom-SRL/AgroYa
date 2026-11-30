@@ -119,6 +119,7 @@ class SelectorFechaTresCuadrosCampo extends StatelessWidget {
           '${mes.year}',
         ),
       ),
+      cabecera: const _InicialesSemana(),
       contenido: (c) => _HojaDias(
         mes: mes,
         primero: _primero,
@@ -134,34 +135,57 @@ class SelectorFechaTresCuadrosCampo extends StatelessWidget {
     BuildContext context, {
     required String titulo,
     required WidgetBuilder contenido,
+    Widget? cabecera,
   }) {
     return mostrarHojaInferiorCampo<T>(
       context: context,
       fraccionAltoMaximo: fraccionHojaFecha,
+      desplazable: false,
       builder: (c) {
         final paleta = c.paleta;
+        // Con el texto ampliado no hay cabecera de días de la semana (cada
+        // casilla lleva el suyo) y el título se desplaza con las opciones:
+        // fijo comería casi toda la media pantalla.
+        final ampliado = _ampliado(c);
+        final encabezado = [
+          Text(
+            etiqueta,
+            style: TipografiaCampo.minimo.copyWith(
+              color: paleta.textoSecundario,
+            ),
+          ),
+          const SizedBox(height: EspaciadoCampo.xs),
+          Semantics(
+            header: true,
+            child: Text(
+              titulo,
+              style: TipografiaCampo.tituloSeccion.copyWith(
+                color: paleta.texto,
+              ),
+            ),
+          ),
+          const SizedBox(height: EspaciadoCampo.m),
+        ];
+        if (ampliado) {
+          return SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [...encabezado, contenido(c)],
+            ),
+          );
+        }
+        // Título y cabecera fijos; solo las opciones se desplazan.
         return Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(
-              etiqueta,
-              style: TipografiaCampo.minimo.copyWith(
-                color: paleta.textoSecundario,
-              ),
-            ),
-            const SizedBox(height: EspaciadoCampo.xs),
-            Semantics(
-              header: true,
-              child: Text(
-                titulo,
-                style: TipografiaCampo.tituloSeccion.copyWith(
-                  color: paleta.texto,
-                ),
-              ),
-            ),
-            const SizedBox(height: EspaciadoCampo.m),
-            contenido(c),
+            ...encabezado,
+            if (cabecera != null) ...[
+              cabecera,
+              const SizedBox(height: EspaciadoCampo.xs),
+            ],
+            Flexible(child: SingleChildScrollView(child: contenido(c))),
           ],
         );
       },
@@ -500,7 +524,6 @@ class _HojaDiasState extends State<_HojaDias> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final paleta = context.paleta;
     final ampliado = _ampliado(context);
     final mes = widget.mes;
     final elegido = widget.elegido;
@@ -528,32 +551,39 @@ class _HojaDiasState extends State<_HojaDias> {
         ),
     ];
     if (ampliado) return _Rejilla(columnas: 4, casillas: casillas);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        ExcludeSemantics(
-          child: Row(
-            children: [
-              for (var i = 1; i <= 7; i++)
-                Expanded(
-                  child: Text(
-                    l10n.componentesDiaSemanaInicial('$i'),
-                    textAlign: TextAlign.center,
-                    style: TipografiaCampo.minimo.copyWith(
-                      color: paleta.textoSecundario,
-                    ),
-                  ),
+    return _Rejilla(
+      columnas: 7,
+      huecos: dias.first.weekday - 1,
+      casillas: casillas,
+    );
+  }
+}
+
+/// Las iniciales L…D sobre la rejilla de días (la semana empieza el lunes);
+/// con el texto ampliado no se muestran: cada casilla lleva su día.
+class _InicialesSemana extends StatelessWidget {
+  const _InicialesSemana();
+
+  @override
+  Widget build(BuildContext context) {
+    if (_ampliado(context)) return const SizedBox.shrink();
+    final l10n = AppLocalizations.of(context);
+    final paleta = context.paleta;
+    return ExcludeSemantics(
+      child: Row(
+        children: [
+          for (var i = 1; i <= 7; i++)
+            Expanded(
+              child: Text(
+                l10n.componentesDiaSemanaInicial('$i'),
+                textAlign: TextAlign.center,
+                style: TipografiaCampo.minimo.copyWith(
+                  color: paleta.textoSecundario,
                 ),
-            ],
-          ),
-        ),
-        const SizedBox(height: EspaciadoCampo.xs),
-        _Rejilla(
-          columnas: 7,
-          huecos: dias.first.weekday - 1,
-          casillas: casillas,
-        ),
-      ],
+              ),
+            ),
+        ],
+      ),
     );
   }
 }
