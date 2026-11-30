@@ -34,28 +34,26 @@ import 'pedir_precio_hoja.dart';
 import 'piezas_mercado.dart';
 import 'solicitud_detalle_pantalla.dart';
 
-/// Cómo se ven las solicitudes abiertas en el inicio del piloto.
-enum VistaMercado { lista, mapa }
-
-/// El inicio del piloto (pestaña «Mapa»): la cabecera verde con el saludo,
-/// cuántas solicitudes abiertas hay, la campana y la disponibilidad, y el
-/// segmentado Lista | Mapa, como el inicio y Propiedades del cliente.
+/// El inicio del piloto (pestaña «Mapa»): el mapa de solicitudes abiertas a
+/// pantalla completa, a sangre por detrás de la barra de estado, con un pin
+/// de precio por solicitud. Encima flotan, bajo la barra de estado, la
+/// disponibilidad, «Ver el mapa en pantalla completa» y la campana; a la
+/// derecha, «Usar mi ubicación» y el zoom. Las solicitudes se leen en la
+/// hoja inferior de dos alturas (media y completa), con la búsqueda y los
+/// filtros arriba de las tarjetas.
 ///
-/// - **Lista**: búsqueda, filtros rápidos y una tarjeta con la foto del
-///   cultivo por solicitud (hectáreas, precio propuesto, dónde queda y sus
-///   pastillas); debajo, dónde hay trabajo por zona.
-/// - **Mapa**: el mapa con un pin de precio por solicitud y la lista en una
-///   hoja de dos alturas (`MapaConHojaCampo`), con zoom, «Usar mi ubicación»
-///   y pantalla completa.
+/// Tocar un pin resalta su tarjeta, sube la hoja hasta ella y muestra al pie
+/// la acción principal («Ver y ofertar»); tocar una tarjeta abre el detalle,
+/// donde se oferta. El ámbar del inicio queda para tres cosas: los pines y
+/// las pastillas de lo urgente o que vence hoy, el contador de la campana y
+/// esa acción principal.
 ///
-/// Un toque en una tarjeta abre el detalle, donde se oferta. El mercado es en
-/// línea: es una competencia entre pilotos y sin red no hay nada que ver ni
-/// que ofertar (ADR 0016).
+/// El mercado es en línea: es una competencia entre pilotos y sin red no hay
+/// nada que ver ni que ofertar (ADR 0016).
 class MapaSolicitudesPantalla extends StatelessWidget {
   const MapaSolicitudesPantalla({this.reloj, super.key});
 
-  /// Reloj para el saludo y para decidir qué vence hoy; por defecto, el del
-  /// dispositivo.
+  /// Reloj para decidir qué vence hoy; por defecto, el del dispositivo.
   final DateTime Function()? reloj;
 
   @override
@@ -93,7 +91,6 @@ class MapaSolicitudesVista extends StatefulWidget {
 
 class _MapaSolicitudesVistaState extends State<MapaSolicitudesVista> {
   final _consulta = TextEditingController();
-  VistaMercado _vista = VistaMercado.lista;
   bool _soloHoy = false;
 
   /// Dónde está el piloto, solo si lo pidió con «Usar mi ubicación». Vive en
@@ -171,8 +168,8 @@ class _MapaSolicitudesVistaState extends State<MapaSolicitudesVista> {
     if (nuevos != null) cubit.aplicarFiltros(nuevos);
   }
 
-  /// La búsqueda y los filtros rápidos: arriba de la lista y de la hoja del
-  /// mapa, para que filtrar sirva en las dos vistas.
+  /// La búsqueda y los filtros rápidos, arriba de las tarjetas de la hoja:
+  /// así el mapa queda limpio.
   Widget _filtros(MapaSolicitudesEstado estado) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
@@ -192,14 +189,18 @@ class _MapaSolicitudesVistaState extends State<MapaSolicitudesVista> {
     ],
   );
 
-  /// El mapa a pantalla completa, sobre el mismo cubit: lo elegido allí sigue
-  /// elegido al cerrar.
+  /// El mapa a pantalla completa (sin la barra de navegación), sobre los
+  /// mismos cubits: lo elegido allí sigue elegido al cerrar.
   void _abrirPantallaCompleta() {
-    final cubit = context.read<MapaSolicitudesCubit>();
+    final mercado = context.read<MapaSolicitudesCubit>();
+    final disponibilidad = context.read<DisponibilidadCubit>();
     MapaConHojaCampo.abrir<void>(
       context,
-      (context) => BlocProvider.value(
-        value: cubit,
+      (context) => MultiBlocProvider(
+        providers: [
+          BlocProvider.value(value: mercado),
+          BlocProvider.value(value: disponibilidad),
+        ],
         child: BlocBuilder<MapaSolicitudesCubit, MapaSolicitudesEstado>(
           builder: (context, estado) => _MapaConLista(
             key: const ValueKey('mercado-mapa-completo'),
@@ -221,249 +222,55 @@ class _MapaSolicitudesVistaState extends State<MapaSolicitudesVista> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final paleta = context.paleta;
-    return BlocBuilder<MapaSolicitudesCubit, MapaSolicitudesEstado>(
-      builder: (context, estado) {
-        final visibles = _visibles(estado.solicitudes);
-        final sinRed = estado.estado == EstadoMapa.sinRed;
-        final cabecera = _Cabecera(
-          ahora: _ahora,
-          abiertas: estado.estado == EstadoMapa.listo ? visibles.length : null,
-          vista: _vista,
-          alCambiarVista: (v) => setState(() => _vista = v),
-          // Bajo el banner de red, la barra de estado ya está cubierta.
-          bajoBarraEstado: !sinRed,
-        );
-        final cuerpo = switch (_vista) {
-          VistaMercado.lista => _Lista(
-            key: const ValueKey('mercado-lista'),
-            estado: estado,
-            visibles: visibles,
-            ahora: _ahora,
-            filtros: _filtros(estado),
-            alAbrir: _abrirDetalle,
-            cabecera: cabecera,
-          ),
-          // La cabecera ya ocupa la barra de estado.
-          VistaMercado.mapa => MediaQuery.removePadding(
-            key: const ValueKey('mercado-mapa'),
-            context: context,
-            removeTop: true,
-            child: _MapaConLista(
-              estado: estado,
-              visibles: visibles,
-              ahora: _ahora,
-              filtros: _filtros(estado),
-              miUbicacion: _miUbicacion,
-              buscandoUbicacion: _buscandoUbicacion,
-              alCentrar: _centrarEnMiUbicacion,
-              alAbrir: _abrirDetalle,
-              alPantallaCompleta: _abrirPantallaCompleta,
-            ),
-          ),
-        };
-        return ColoredBox(
-          color: paleta.fondo,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (sinRed)
-                BannerSinSenalCampo(
-                  mensaje: l10n.proveedorNegociacionLasSolicitudesLasOfertas,
-                ),
-              if (_vista == VistaMercado.mapa)
-                _Cabecera(
-                  ahora: _ahora,
-                  abiertas: null,
-                  vista: _vista,
-                  alCambiarVista: (v) => setState(() => _vista = v),
-                  bajoBarraEstado: !sinRed,
-                  compacta: true,
-                ),
-              Expanded(
-                child: AnimatedSwitcher(
-                  duration: MovimientoCampo.duracion(
-                    context,
-                    MovimientoCampo.media,
-                  ),
-                  switchInCurve: MovimientoCampo.entrada,
-                  switchOutCurve: MovimientoCampo.salida,
-                  layoutBuilder: (actual, anteriores) => Stack(
-                    fit: StackFit.expand,
-                    children: [...anteriores, ?actual],
-                  ),
-                  child: cuerpo,
-                ),
-              ),
-            ],
-          ),
-        );
-      },
-    );
-  }
-}
-
-/// La cabecera verde del inicio: saludo por la hora del día, cuántas
-/// solicitudes abiertas hay, la campana, la disponibilidad y Lista | Mapa.
-class _Cabecera extends StatelessWidget {
-  const _Cabecera({
-    required this.ahora,
-    required this.abiertas,
-    required this.vista,
-    required this.alCambiarVista,
-    required this.bajoBarraEstado,
-    this.compacta = false,
-  });
-
-  final bool bajoBarraEstado;
-  final DateTime ahora;
-
-  /// En el mapa: solo Lista | Mapa y la campana, para dejarle la pantalla
-  /// al mapa (también con el texto ampliado).
-  final bool compacta;
-
-  /// Nulo mientras carga o si falló.
-  final int? abiertas;
-  final VistaMercado vista;
-  final ValueChanged<VistaMercado> alCambiarVista;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final hora = ahora.hour;
-    final saludo = hora < 12
-        ? l10n.inicioBuenosDias
-        : hora < 19
-        ? l10n.inicioBuenasTardes
-        : l10n.inicioBuenasNoches;
-    final lado = ladoTactilPiloto(context);
-    final segmentado = SegmentadoSobreCabeceraCampo<VistaMercado>(
-      key: const Key('mercado-vista'),
-      altoMinimo: lado - EspaciadoCampo.xs * 2,
-      opciones: [
-        OpcionCampo(
-          VistaMercado.lista,
-          l10n.pilotoMercadoVistaLista,
-          icono: Icons.view_agenda_outlined,
-        ),
-        OpcionCampo(
-          VistaMercado.mapa,
-          l10n.pilotoMercadoVistaMapa,
-          icono: Icons.map_outlined,
-        ),
-      ],
-      seleccionado: vista,
-      onSeleccionar: alCambiarVista,
-    );
-    if (compacta) {
-      final paleta = context.paleta;
-      final arriba = bajoBarraEstado ? MediaQuery.paddingOf(context).top : 0.0;
-      return AnnotatedRegion<SystemUiOverlayStyle>(
-        value: SystemUiOverlayStyle.light,
-        child: Container(
-          decoration: BoxDecoration(
-            color: paleta.cabecera,
-            borderRadius: const BorderRadius.vertical(
-              bottom: Radius.circular(CabeceraVerdeCampo.radio),
-            ),
-          ),
-          padding: EdgeInsets.fromLTRB(
-            EspaciadoCampo.l,
-            arriba + EspaciadoCampo.s,
-            EspaciadoCampo.l,
-            EspaciadoCampo.m,
-          ),
-          child: Row(
-            children: [
-              Expanded(child: segmentado),
-              const SizedBox(width: EspaciadoCampo.s),
-              const CampanaMercado(),
-            ],
-          ),
-        ),
-      );
-    }
-    return CabeceraVerdeCampo(
-      titulo: saludo,
-      subtitulo: abiertas == null
-          ? null
-          : l10n.pilotoMercadoAbiertas(abiertas!),
-      acciones: const [CampanaMercado()],
-      bajoBarraEstado: bajoBarraEstado,
-      pie: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const PastillaDisponibilidad(),
-          const SizedBox(height: EspaciadoCampo.s),
-          segmentado,
-        ],
-      ),
-    );
-  }
-}
-
-/// Vista de lista: búsqueda, filtros y las tarjetas. Deslizar hacia abajo
-/// vuelve a leer.
-class _Lista extends StatelessWidget {
-  const _Lista({
-    required this.estado,
-    required this.visibles,
-    required this.ahora,
-    required this.filtros,
-    required this.alAbrir,
-    required this.cabecera,
-    super.key,
-  });
-
-  final MapaSolicitudesEstado estado;
-  final List<SolicitudAbierta> visibles;
-  final DateTime ahora;
-  final Widget filtros;
-  final ValueChanged<SolicitudAbierta> alAbrir;
-  final Widget cabecera;
-
-  @override
-  Widget build(BuildContext context) {
-    final paleta = context.paleta;
-    final cubit = context.read<MapaSolicitudesCubit>();
-    final lado = EspaciadoCampo.margenLateral(MediaQuery.sizeOf(context).width);
-    return RefreshIndicator(
-      color: paleta.acentoTexto,
-      backgroundColor: paleta.superficieElevada,
-      onRefresh: cubit.cargar,
-      child: ListView(
-        key: const ValueKey('mercado-lista-desplazable'),
-        physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.only(bottom: EspaciadoCampo.xl),
-        children: [
-          // En la lista la cabecera se desplaza con el contenido: con el
-          // texto ampliado no se come la pantalla.
-          cabecera,
-          Padding(
-            padding: EdgeInsets.fromLTRB(lado, EspaciadoCampo.l, lado, 0),
+    // El mapa llega a sangre bajo la barra de estado: sus íconos van oscuros
+    // sobre el mapa claro y claros sobre el oscuro de campo.
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: paleta.brillo == Brightness.dark
+          ? SystemUiOverlayStyle.light
+          : SystemUiOverlayStyle.dark,
+      child: BlocBuilder<MapaSolicitudesCubit, MapaSolicitudesEstado>(
+        builder: (context, estado) {
+          final sinRed = estado.estado == EstadoMapa.sinRed;
+          return ColoredBox(
+            color: paleta.fondo,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                filtros,
-                const SizedBox(height: EspaciadoCampo.l),
-                _Cuerpo(
-                  estado: estado,
-                  visibles: visibles,
-                  ahora: ahora,
-                  alAbrir: alAbrir,
+                if (sinRed)
+                  BannerSinSenalCampo(
+                    mensaje: l10n.proveedorNegociacionLasSolicitudesLasOfertas,
+                  ),
+                Expanded(
+                  // Bajo el banner de red, la barra de estado ya está cubierta.
+                  child: MediaQuery.removePadding(
+                    context: context,
+                    removeTop: sinRed,
+                    child: _MapaConLista(
+                      key: const ValueKey('mercado-mapa'),
+                      estado: estado,
+                      visibles: _visibles(estado.solicitudes),
+                      ahora: _ahora,
+                      filtros: _filtros(estado),
+                      miUbicacion: _miUbicacion,
+                      buscandoUbicacion: _buscandoUbicacion,
+                      alCentrar: _centrarEnMiUbicacion,
+                      alAbrir: _abrirDetalle,
+                      alPantallaCompleta: _abrirPantallaCompleta,
+                    ),
+                  ),
                 ),
               ],
             ),
-          ),
-        ],
+          );
+        },
       ),
     );
   }
 }
 
-/// Vista de mapa: el mapa con un pin de precio por solicitud y la lista en
-/// la hoja de dos alturas. Tocar un pin resalta su tarjeta y lleva la hoja
-/// hasta ella; tocar la tarjeta abre el detalle.
+/// El mapa con un pin de precio por solicitud y las tarjetas en la hoja de
+/// dos alturas. Tocar un pin resalta su tarjeta, lleva la hoja hasta ella y
+/// muestra al pie la acción principal; tocar la tarjeta abre el detalle.
 class _MapaConLista extends StatefulWidget {
   const _MapaConLista({
     required this.estado,
@@ -487,7 +294,7 @@ class _MapaConLista extends StatefulWidget {
   final ValueChanged<MapaControladoCampo?> alCentrar;
   final ValueChanged<SolicitudAbierta> alAbrir;
 
-  /// Búsqueda y filtros arriba de la hoja (no a pantalla completa).
+  /// Búsqueda y filtros arriba de las tarjetas (no a pantalla completa).
   final Widget? filtros;
   final VoidCallback? alPantallaCompleta;
   final VoidCallback? alCerrar;
@@ -497,6 +304,9 @@ class _MapaConLista extends StatefulWidget {
 }
 
 class _MapaConListaState extends State<_MapaConLista> {
+  /// Tamaño de referencia para medir cuánto se amplió el texto.
+  static const double _baseEscala = 14;
+
   final _hoja = ControladorMapaConHojaCampo();
   final _claves = <int, GlobalKey>{};
 
@@ -516,30 +326,77 @@ class _MapaConListaState extends State<_MapaConLista> {
     final estado = widget.estado;
     final lado = ladoTactilPiloto(context);
     final listo = estado.estado == EstadoMapa.listo;
-    return MapaConHojaCampo(
-      controlador: _hoja,
-      titulo: l10n.pilotoMercadoAbiertas(widget.visibles.length),
-      ladoControles: lado,
-      alCerrar: widget.alCerrar,
-      acciones: [
-        if (widget.alPantallaCompleta != null)
-          ControlMapaCampo(
+    final elegida = [
+      for (final s in widget.visibles)
+        if (s.id == estado.seleccionada) s,
+    ].firstOrNull;
+    // Con el texto ampliado (1,3× o más) «Ver el mapa en pantalla completa»
+    // baja a la fila de abajo: así la disponibilidad entra sin partir
+    // ninguna palabra.
+    final textoAmplio =
+        MediaQuery.textScalerOf(context).scale(_baseEscala) >=
+        _baseEscala * 1.3;
+    final pantallaCompleta = widget.alPantallaCompleta == null
+        ? null
+        : ControlMapaCampo(
             key: const ValueKey('mercado-pantalla-completa'),
             icono: Icons.open_in_full_rounded,
             tooltip: l10n.mapaExpandibleAbrir,
             onPressed: widget.alPantallaCompleta,
             lado: lado,
-          ),
-        Builder(
-          builder: (context) => ControlMapaCampo(
-            key: const ValueKey('mapa-mi-ubicacion'),
-            icono: widget.buscandoUbicacion
-                ? Icons.more_horiz_rounded
-                : Icons.my_location_rounded,
-            tooltip: l10n.permisosMiUbicacion,
-            onPressed: () => widget.alCentrar(AmbitoMapaCampo.de(context)),
-            lado: lado,
-          ),
+            sombra: true,
+          );
+    return MapaConHojaCampo(
+      controlador: _hoja,
+      titulo: l10n.pilotoMercadoAbiertas(widget.visibles.length),
+      // Dos alturas: media pantalla y página completa.
+      conMinima: false,
+      ladoControles: lado,
+      sombraControles: true,
+      alCerrar: widget.alCerrar,
+      // Arriba, bajo la barra de estado: la disponibilidad a la izquierda;
+      // pantalla completa y la campana a la derecha.
+      superior: Row(
+        children: [
+          const Expanded(child: PastillaDisponibilidad()),
+          const SizedBox(width: EspaciadoCampo.s),
+          if (pantallaCompleta != null && !textoAmplio) ...[
+            pantallaCompleta,
+            const SizedBox(width: EspaciadoCampo.s),
+          ],
+          const CampanaMercado(),
+        ],
+      ),
+      // Debajo, a la derecha y en una sola fila: «Usar mi ubicación» y el
+      // zoom. Así los controles no bajan hasta la hoja.
+      conZoom: false,
+      acciones: [
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (pantallaCompleta != null && textoAmplio) ...[
+              pantallaCompleta,
+              const SizedBox(width: EspaciadoCampo.s),
+            ],
+            Builder(
+              builder: (context) => ControlMapaCampo(
+                key: const ValueKey('mapa-mi-ubicacion'),
+                icono: widget.buscandoUbicacion
+                    ? Icons.more_horiz_rounded
+                    : Icons.my_location_rounded,
+                tooltip: l10n.permisosMiUbicacion,
+                onPressed: () => widget.alCentrar(AmbitoMapaCampo.de(context)),
+                lado: lado,
+                sombra: true,
+              ),
+            ),
+            const SizedBox(width: EspaciadoCampo.s),
+            ControlesZoomMapaCampo(
+              direccion: Axis.horizontal,
+              lado: lado,
+              sombra: true,
+            ),
+          ],
         ),
       ],
       mapa: MapaSolicitudes(
@@ -547,13 +404,16 @@ class _MapaConListaState extends State<_MapaConLista> {
         seleccionada: estado.seleccionada,
         ahora: widget.ahora,
         miUbicacion: widget.miUbicacion,
-        // Los pines se encuadran a la izquierda de la columna de controles
-        // (pantalla completa, mi ubicación y zoom), que tapa el borde derecho.
+        // Los pines se encuadran bajo las dos filas de controles flotantes
+        // (y bajo la barra de estado), con algo de holgura.
         relleno: EdgeInsets.fromLTRB(
           EspaciadoCampo.xxxl,
+          MediaQuery.paddingOf(context).top +
+              lado * 2 +
+              EspaciadoCampo.l * 2 +
+              EspaciadoCampo.s +
+              EspaciadoCampo.l,
           EspaciadoCampo.xxxl,
-          // La columna, sus márgenes y media pastilla de precio.
-          lado + EspaciadoCampo.xxxl * 2,
           EspaciadoCampo.xxxl,
         ),
         alSeleccionar: (s) {
@@ -566,9 +426,7 @@ class _MapaConListaState extends State<_MapaConLista> {
           widget.filtros!,
           const SizedBox(height: EspaciadoCampo.l),
         ],
-        if (listo &&
-            widget.visibles.isNotEmpty &&
-            estado.seleccionada == null) ...[
+        if (listo && widget.visibles.isNotEmpty && elegida == null) ...[
           Text(
             l10n.pilotoMercadoTocaPin,
             key: const ValueKey('mercado-toca-pin'),
@@ -584,23 +442,54 @@ class _MapaConListaState extends State<_MapaConLista> {
           ahora: widget.ahora,
           alAbrir: widget.alAbrir,
           claveDe: _clave,
-          conZonas: false,
         ),
       ],
+      // La acción principal, solo con una solicitud elegida en el mapa.
+      pie: elegida == null
+          ? null
+          : _AccionElegida(
+              solicitud: elegida,
+              alAbrir: () => widget.alAbrir(elegida),
+            ),
+    );
+  }
+}
+
+/// La acción principal de la hoja con una solicitud elegida: «Ver y ofertar»
+/// en ámbar, que abre el detalle donde se oferta. Si ya ofertaste o la
+/// negociación se cerró, «Ver la solicitud» en verde de marca: el detalle
+/// dice el estado (lo decide el servidor) y no hay nada nuevo que ofertar.
+class _AccionElegida extends StatelessWidget {
+  const _AccionElegida({required this.solicitud, required this.alAbrir});
+
+  final SolicitudAbierta solicitud;
+  final VoidCallback alAbrir;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final ofertable = solicitud.miNegociacion == MiNegociacion.ninguna;
+    return BotonPrincipalMarketplace(
+      key: const ValueKey('mercado-accion-elegida'),
+      texto: ofertable
+          ? l10n.pilotoMercadoVerYOfertar
+          : l10n.pilotoMercadoVerSolicitud,
+      tono: ofertable ? TonoBotonCampo.accion : TonoBotonCampo.marca,
+      alto: ladoTactilPiloto(context),
+      onPressed: alAbrir,
     );
   }
 }
 
 /// Las tarjetas y los estados (carga, vacío, error y sin red) con su
-/// salida; en la lista, además, dónde hay trabajo por zona.
+/// salida y, al final, dónde hay trabajo por zona.
 class _Cuerpo extends StatelessWidget {
   const _Cuerpo({
     required this.estado,
     required this.visibles,
     required this.ahora,
     required this.alAbrir,
-    this.claveDe,
-    this.conZonas = true,
+    required this.claveDe,
   });
 
   final MapaSolicitudesEstado estado;
@@ -608,9 +497,8 @@ class _Cuerpo extends StatelessWidget {
   final DateTime ahora;
   final ValueChanged<SolicitudAbierta> alAbrir;
 
-  /// Clave de cada tarjeta, para que la hoja del mapa la muestre.
-  final GlobalKey Function(int id)? claveDe;
-  final bool conZonas;
+  /// Clave de cada tarjeta, para que la hoja la muestre al tocar su pin.
+  final GlobalKey Function(int id) claveDe;
 
   @override
   Widget build(BuildContext context) {
@@ -674,11 +562,11 @@ class _Cuerpo extends StatelessWidget {
             for (final (i, s) in visibles.indexed) ...[
               if (i > 0) const SizedBox(height: EspaciadoCampo.m),
               KeyedSubtree(
-                key: claveDe?.call(s.id),
+                key: claveDe(s.id),
                 child: TarjetaSolicitudAbierta(
                   solicitud: s,
                   ahora: ahora,
-                  seleccionada: claveDe != null && s.id == estado.seleccionada,
+                  seleccionada: s.id == estado.seleccionada,
                   alTocar: () => alAbrir(s),
                 ),
               ),
@@ -693,7 +581,7 @@ class _Cuerpo extends StatelessWidget {
                 onPressed: estado.cargandoMas ? null : cubit.cargarMas,
               ),
             ],
-            if (conZonas && estado.zonas.isNotEmpty) ...[
+            if (estado.zonas.isNotEmpty) ...[
               const SizedBox(height: EspaciadoCampo.xl),
               _ResumenZonas(zonas: estado.zonas),
             ],
@@ -802,9 +690,12 @@ class _Busqueda extends StatelessWidget {
                   : l10n.proveedorNegociacionFiltros,
               constraints: BoxConstraints.tightFor(width: lado, height: lado),
               onPressed: alFiltrar,
+              // El punto de «hay filtros» va en verde: el ámbar del inicio
+              // es solo para lo urgente, el contador y la acción principal.
               icon: Badge(
+                key: const ValueKey('mercado-filtros-aplicados'),
                 isLabelVisible: hayFiltros,
-                backgroundColor: paleta.ambar,
+                backgroundColor: paleta.acento,
                 child: Icon(Icons.tune_rounded, color: paleta.acentoTexto),
               ),
             ),

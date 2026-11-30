@@ -1863,6 +1863,8 @@
   "@pilotoMercadoAbiertas": {"placeholders": {"cantidad": {"type": "int"}}},
   "pilotoMercadoVistaLista": "Lista",
   "pilotoMercadoVistaMapa": "Mapa",
+  "pilotoMercadoVerYOfertar": "Ver y ofertar",
+  "pilotoMercadoVerSolicitud": "Ver la solicitud",
   "pilotoMercadoDisponibilidad": "Tu disponibilidad: {estado}. Toca para cambiarla",
   "@pilotoMercadoDisponibilidad": {"placeholders": {"estado": {"type": "String"}}},
   "pilotoMercadoTarjetaDato": "{hectareas} · {precio}/ha",

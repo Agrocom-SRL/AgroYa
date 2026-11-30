@@ -5986,6 +5986,12 @@ class AppLocalizationsEs extends AppLocalizations {
   String get pilotoMercadoVistaMapa => 'Mapa';
 
   @override
+  String get pilotoMercadoVerYOfertar => 'Ver y ofertar';
+
+  @override
+  String get pilotoMercadoVerSolicitud => 'Ver la solicitud';
+
+  @override
   String pilotoMercadoDisponibilidad(String estado) {
     return 'Tu disponibilidad: $estado. Toca para cambiarla';
   }

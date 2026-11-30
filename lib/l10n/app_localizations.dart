@@ -9635,6 +9635,18 @@ abstract class AppLocalizations {
   /// **'Mapa'**
   String get pilotoMercadoVistaMapa;
 
+  /// No description provided for @pilotoMercadoVerYOfertar.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver y ofertar'**
+  String get pilotoMercadoVerYOfertar;
+
+  /// No description provided for @pilotoMercadoVerSolicitud.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver la solicitud'**
+  String get pilotoMercadoVerSolicitud;
+
   /// No description provided for @pilotoMercadoDisponibilidad.
   ///
   /// In es, this message translates to:

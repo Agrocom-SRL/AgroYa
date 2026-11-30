@@ -71,7 +71,7 @@ List<Widget> insigniasDeSolicitud(
   ];
 }
 
-/// Una solicitud abierta en la lista (o en la hoja del mapa): la foto de su
+/// Una solicitud abierta en la hoja del mapa del inicio: la foto de su
 /// cultivo, el cultivo, «40 ha · Bs 121/ha», dónde queda y sus pastillas. Un
 /// toque abre el detalle. Nada del cliente: antes de adjudicar el piloto no
 /// ve su nombre, teléfono ni dirección.
@@ -176,10 +176,11 @@ class EsqueletoTarjetaSolicitud extends StatelessWidget {
   }
 }
 
-/// La campana de «Mis notificaciones» sobre la cabecera verde: círculo en
-/// superficie del lado táctil del piloto, con el contador ámbar como en el
-/// inicio del cliente. Con el presentador de la composición, lo nuevo sale
-/// también como notificación del sistema.
+/// La campana de «Mis notificaciones», flotando sobre el mapa del inicio:
+/// círculo en superficie con borde y sombra suave del lado táctil del piloto,
+/// con el contador ámbar de no leídas (uno de los tres usos del ámbar en el
+/// inicio). Con el presentador de la composición, lo nuevo sale también como
+/// notificación del sistema.
 class CampanaMercado extends StatelessWidget {
   const CampanaMercado({super.key});
 
@@ -189,7 +190,7 @@ class CampanaMercado extends StatelessWidget {
     final paleta = context.paleta;
     final lado = ladoTactilPiloto(context);
     final tema = Theme.of(context);
-    return Theme(
+    final campana = Theme(
       data: tema.copyWith(
         iconButtonTheme: IconButtonThemeData(
           style: IconButton.styleFrom(
@@ -210,14 +211,21 @@ class CampanaMercado extends StatelessWidget {
         presentador: deps.presentador,
       ),
     );
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        boxShadow: ElevacionCampo.sombras(paleta, 2),
+      ),
+      child: campana,
+    );
   }
 }
 
-/// La disponibilidad del piloto, visible en la cabecera: una pastilla en
-/// superficie con su ícono y su texto («Disponible», «Ocupado», «En
-/// trabajo»). Tocarla abre la pantalla de disponibilidad, donde se cambia
-/// (en línea). Mientras carga o si falla, no ocupa lugar: el mercado sigue
-/// usable.
+/// La disponibilidad del piloto, flotando arriba del mapa del inicio: una
+/// pastilla en superficie con borde y sombra suave, con su ícono y su texto
+/// («Disponible», «Ocupado», «En trabajo»). Tocarla abre la pantalla de
+/// disponibilidad, donde se cambia (en línea). Mientras carga o si falla, no
+/// ocupa lugar: el mercado sigue usable.
 class PastillaDisponibilidad extends StatelessWidget {
   const PastillaDisponibilidad({super.key});
 
@@ -239,9 +247,11 @@ class PastillaDisponibilidad extends StatelessWidget {
         final propia = estado.propia;
         if (estado.cargando || propia == null) return const SizedBox.shrink();
         final valor = propia.valor;
+        // Sin tono de alerta: el ámbar del inicio queda para lo urgente, el
+        // contador y la acción principal. El ícono y el texto dicen el estado.
         final color = switch (valor) {
           Disponibilidad.disponible => paleta.acentoTexto,
-          Disponibilidad.ocupado => paleta.alerta,
+          Disponibilidad.ocupado => paleta.textoSecundario,
           Disponibilidad.enTrabajo => paleta.info,
         };
         return Align(
@@ -250,49 +260,63 @@ class PastillaDisponibilidad extends StatelessWidget {
             button: true,
             label: l10n.pilotoMercadoDisponibilidad(valor.etiqueta(l10n)),
             excludeSemantics: true,
-            child: Material(
-              key: const ValueKey('mercado-disponibilidad'),
-              color: paleta.superficie,
-              shape: const StadiumBorder(),
-              clipBehavior: Clip.antiAlias,
-              child: InkWell(
-                onTap: () => _abrir(context),
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(minHeight: lado),
-                  child: Padding(
-                    padding: const EdgeInsetsDirectional.fromSTEB(
-                      EspaciadoCampo.l,
-                      EspaciadoCampo.xs,
-                      EspaciadoCampo.s,
-                      EspaciadoCampo.xs,
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(valor.icono, size: 20, color: color),
-                        const SizedBox(width: EspaciadoCampo.s),
-                        Flexible(
-                          child: Text(
-                            valor.etiqueta(l10n),
-                            style: TipografiaCampo.etiquetaCampo.copyWith(
-                              color: paleta.texto,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: EspaciadoCampo.xs),
-                        Icon(
-                          Icons.expand_more_rounded,
-                          color: paleta.textoSecundario,
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
+            child: DecoratedBox(
+              decoration: ShapeDecoration(
+                shape: const StadiumBorder(),
+                shadows: ElevacionCampo.sombras(paleta, 2),
               ),
+              child: _pastilla(context, paleta, lado, valor, color),
             ),
           ),
         );
       },
+    );
+  }
+
+  Widget _pastilla(
+    BuildContext context,
+    PaletaCampo paleta,
+    double lado,
+    Disponibilidad valor,
+    Color color,
+  ) {
+    final l10n = AppLocalizations.of(context);
+    return Material(
+      key: const ValueKey('mercado-disponibilidad'),
+      color: paleta.superficie,
+      shape: StadiumBorder(side: BorderSide(color: paleta.borde)),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () => _abrir(context),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(minHeight: lado),
+          child: Padding(
+            padding: const EdgeInsetsDirectional.fromSTEB(
+              EspaciadoCampo.l,
+              EspaciadoCampo.xs,
+              EspaciadoCampo.s,
+              EspaciadoCampo.xs,
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(valor.icono, size: 20, color: color),
+                const SizedBox(width: EspaciadoCampo.s),
+                Flexible(
+                  child: Text(
+                    valor.etiqueta(l10n),
+                    style: TipografiaCampo.etiquetaCampo.copyWith(
+                      color: paleta.texto,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: EspaciadoCampo.xs),
+                Icon(Icons.expand_more_rounded, color: paleta.textoSecundario),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }
