@@ -12,7 +12,7 @@ enum TonoNotaCampo { marca, aviso }
 /// Molécula «fila con foto»: superficie de radio 18 con 8 de relleno, la
 /// foto cuadrada de 84 (radio 14) a la izquierda, el [titulo] 17/800, un
 /// [dato] en mono 13 secundario («120 ha · Soya») y una [nota] con su ícono
-/// («Terreno limpio» / «Con obstáculos»: ícono y texto, nunca solo color).
+/// («Terreno limpio» / «Algunos obstáculos»: ícono y texto, nunca solo color).
 /// Con [onTap] lleva el chevron a la derecha y se anuncia como botón. Con
 /// [seleccionada] (la propiedad del pin elegido en el mapa) toma el fondo
 /// `acentoContenedor`, el borde de 1,5 en el acento y un check en lugar del

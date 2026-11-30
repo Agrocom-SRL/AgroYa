@@ -38,7 +38,9 @@ void main() {
       expect(s.hectareasTotales, Decimal.parse('774'));
       expect(s.vista, VistaPropiedades.lista);
       final trigo = s.propiedades.firstWhere((p) => p.id == 'lote-trigo');
-      expect(trigo.terreno, TipoTerreno.conObstaculos);
+      expect(trigo.terreno, TipoTerreno.muchosObstaculos);
+      final soya = s.propiedades.firstWhere((p) => p.id == 'lote-soya-norte');
+      expect(soya.terreno, TipoTerreno.algunosObstaculos);
     });
 
     test('sin red queda en falla sin conexión; otro error, en falla', () async {
@@ -160,7 +162,7 @@ void main() {
       _completar(c);
       c
         ..moverMapa(const GeoPunto(-17.3, -62.7))
-        ..elegirTerreno(TipoTerreno.conObstaculos)
+        ..elegirTerreno(TipoTerreno.muchosObstaculos)
         ..cambiarDistancia('12')
         ..cambiarAccesos('  Tranca norte ');
       await c.enviar();
@@ -169,7 +171,7 @@ void main() {
       expect(r.lote.hectareas, Decimal.parse('420.5'));
       expect(r.lote.cultivo, 'Soya');
       expect(r.lote.poligono, [const GeoPunto(-17.3, -62.7)]);
-      expect(r.tipoTerreno, TipoTerreno.conObstaculos);
+      expect(r.tipoTerreno, TipoTerreno.muchosObstaculos);
       expect(r.distanciaKm, Decimal.fromInt(12));
       expect(r.accesos, 'Tranca norte');
     });

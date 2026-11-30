@@ -120,7 +120,7 @@ void main() {
             foto: ImagenesCampo.cultivoTrigo,
             titulo: 'Okinawa Norte',
             dato: '380 ha · Trigo',
-            nota: 'Con obstáculos',
+            nota: 'Muchos obstáculos',
             notaIcono: Icons.warning_amber_rounded,
             notaTono: TonoNotaCampo.aviso,
             onTap: () => tocada = true,
@@ -131,12 +131,14 @@ void main() {
         tester.getSize(find.byType(Image)),
         const Size.square(TarjetaFotoFilaCampo.ladoFoto),
       );
-      final nota = tester.widget<Text>(find.text('Con obstáculos'));
+      final nota = tester.widget<Text>(find.text('Muchos obstáculos'));
       expect(nota.style?.color, PaletaCampo.claroCliente.alerta);
       expect(find.byIcon(Icons.warning_amber_rounded), findsOneWidget);
       expect(find.byIcon(Icons.chevron_right_rounded), findsOneWidget);
       expect(
-        find.bySemanticsLabel('Okinawa Norte, 380 ha · Trigo, Con obstáculos'),
+        find.bySemanticsLabel(
+          'Okinawa Norte, 380 ha · Trigo, Muchos obstáculos',
+        ),
         findsOneWidget,
       );
       await tester.tap(find.text('Okinawa Norte'));

@@ -71,7 +71,7 @@ void main() {
       hectareas: Decimal.fromInt(120),
       poligono: [contornoDePrueba.first],
     ),
-    tipoTerreno: TipoTerreno.conObstaculos,
+    tipoTerreno: TipoTerreno.muchosObstaculos,
     distanciaKm: Decimal.parse('7.5'),
     accesos: 'Portón azul',
   );
@@ -84,7 +84,7 @@ void main() {
     expect(cubit.state.lote!.nombre, 'Lote Norte');
     expect(cubit.state.lote!.poligono, [contornoDePrueba.first]);
     expect(cubit.state.hectareas, Decimal.fromInt(120));
-    expect(cubit.state.tipoTerreno, TipoTerreno.conObstaculos);
+    expect(cubit.state.tipoTerreno, TipoTerreno.muchosObstaculos);
     expect(cubit.state.distanciaKm, Decimal.parse('7.5'));
     expect(cubit.state.accesos, 'Portón azul');
     expect(cubit.state.puedeAvanzar, isTrue);
@@ -132,7 +132,7 @@ void main() {
     expect(cubit.state.aplicaciones, 1);
 
     cubit
-      ..elegirTipoTerreno(TipoTerreno.conObstaculos)
+      ..elegirTipoTerreno(TipoTerreno.muchosObstaculos)
       ..elegirTipoProducto(TipoProducto.solido)
       ..cambiarAplicaciones(3)
       ..cambiarDistancia('7,5');
@@ -473,7 +473,7 @@ void main() {
     expect(solicitud.hectareas, Decimal.fromInt(120));
     expect(solicitud.accesos, 'Portón azul');
     final enviada = repo.enviadas.single;
-    expect(enviada.tipoTerreno, TipoTerreno.conObstaculos);
+    expect(enviada.tipoTerreno, TipoTerreno.muchosObstaculos);
     expect(enviada.tipoProducto, TipoProducto.solido);
     expect(enviada.aplicaciones, 2);
     expect(enviada.distanciaKm, Decimal.parse('7.5'));

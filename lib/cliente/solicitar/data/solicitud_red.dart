@@ -150,9 +150,11 @@ class SolicitudRed implements SolicitudRepositorio {
       if (s.urgente && limite != null)
         'Urgente: fecha límite ${MapeoSolicitud.diaApi(limite)}'
             '${motivo == null ? '' : ', por ${_motivo(motivo)}'}.',
-      s.tipoTerreno == TipoTerreno.limpio
-          ? 'Terreno limpio.'
-          : 'Terreno con obstáculos.',
+      switch (s.tipoTerreno) {
+        TipoTerreno.limpio => 'Terreno limpio.',
+        TipoTerreno.algunosObstaculos => 'Terreno con algunos obstáculos.',
+        TipoTerreno.muchosObstaculos => 'Terreno con muchos obstáculos.',
+      },
       s.tipoProducto == TipoProducto.liquido
           ? 'Producto líquido.'
           : 'Producto sólido.',

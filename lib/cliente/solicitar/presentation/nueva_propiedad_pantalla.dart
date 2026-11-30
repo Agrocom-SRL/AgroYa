@@ -467,7 +467,8 @@ class _PuntoElegido extends StatelessWidget {
   }
 }
 
-/// «Tipo de terreno»: Limpio | Con obstáculos, cada uno con su ícono.
+/// «Obstáculos en el terreno»: Ninguno | Algunos | Muchos, cada uno con su
+/// ícono.
 class _Terreno extends StatelessWidget {
   const _Terreno({required this.elegido, required this.alElegir});
 
@@ -498,9 +499,14 @@ class _Terreno extends StatelessWidget {
               icono: Icons.check_circle_outline_rounded,
             ),
             OpcionCampo(
-              TipoTerreno.conObstaculos,
-              l10n.nuevaPropiedadConObstaculos,
+              TipoTerreno.algunosObstaculos,
+              l10n.nuevaPropiedadAlgunos,
               icono: Icons.warning_amber_rounded,
+            ),
+            OpcionCampo(
+              TipoTerreno.muchosObstaculos,
+              l10n.nuevaPropiedadMuchos,
+              icono: Icons.warning_rounded,
             ),
           ],
           seleccionado: elegido,

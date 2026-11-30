@@ -460,11 +460,17 @@ abstract class AppLocalizations {
   /// **'Terreno limpio'**
   String get propiedadesTerrenoLimpio;
 
-  /// No description provided for @propiedadesTerrenoObstaculos.
+  /// No description provided for @propiedadesTerrenoAlgunos.
   ///
   /// In es, this message translates to:
-  /// **'Con obstáculos'**
-  String get propiedadesTerrenoObstaculos;
+  /// **'Algunos obstáculos'**
+  String get propiedadesTerrenoAlgunos;
+
+  /// No description provided for @propiedadesTerrenoMuchos.
+  ///
+  /// In es, this message translates to:
+  /// **'Muchos obstáculos'**
+  String get propiedadesTerrenoMuchos;
 
   /// No description provided for @propiedadesUbicaciones.
   ///
@@ -607,25 +613,31 @@ abstract class AppLocalizations {
   /// No description provided for @nuevaPropiedadTipoTerreno.
   ///
   /// In es, this message translates to:
-  /// **'Tipo de terreno'**
+  /// **'Obstáculos en el terreno'**
   String get nuevaPropiedadTipoTerreno;
 
   /// No description provided for @nuevaPropiedadLimpio.
   ///
   /// In es, this message translates to:
-  /// **'Limpio'**
+  /// **'Ninguno'**
   String get nuevaPropiedadLimpio;
 
-  /// No description provided for @nuevaPropiedadConObstaculos.
+  /// No description provided for @nuevaPropiedadAlgunos.
   ///
   /// In es, this message translates to:
-  /// **'Con obstáculos'**
-  String get nuevaPropiedadConObstaculos;
+  /// **'Algunos'**
+  String get nuevaPropiedadAlgunos;
+
+  /// No description provided for @nuevaPropiedadMuchos.
+  ///
+  /// In es, this message translates to:
+  /// **'Muchos'**
+  String get nuevaPropiedadMuchos;
 
   /// No description provided for @nuevaPropiedadTerrenoAyuda.
   ///
   /// In es, this message translates to:
-  /// **'Con obstáculos: árboles, postes o cables que el piloto debe esquivar.'**
+  /// **'Árboles, postes o cables que el piloto debe esquivar.'**
   String get nuevaPropiedadTerrenoAyuda;
 
   /// No description provided for @nuevaPropiedadDistancia.
@@ -2845,32 +2857,26 @@ abstract class AppLocalizations {
   /// No description provided for @solicitarTipoTerreno.
   ///
   /// In es, this message translates to:
-  /// **'Tipo de terreno'**
+  /// **'Obstáculos en el terreno'**
   String get solicitarTipoTerreno;
 
   /// No description provided for @solicitarTerrenoLimpio.
   ///
   /// In es, this message translates to:
-  /// **'Limpio'**
+  /// **'Ninguno'**
   String get solicitarTerrenoLimpio;
 
-  /// No description provided for @solicitarTerrenoLimpioDetalle.
+  /// No description provided for @solicitarTerrenoAlgunos.
   ///
   /// In es, this message translates to:
-  /// **'Sin árboles ni postes'**
-  String get solicitarTerrenoLimpioDetalle;
+  /// **'Algunos'**
+  String get solicitarTerrenoAlgunos;
 
-  /// No description provided for @solicitarTerrenoObstaculos.
+  /// No description provided for @solicitarTerrenoMuchos.
   ///
   /// In es, this message translates to:
-  /// **'Con obstáculos'**
-  String get solicitarTerrenoObstaculos;
-
-  /// No description provided for @solicitarTerrenoObstaculosDetalle.
-  ///
-  /// In es, this message translates to:
-  /// **'Árboles, postes o cables'**
-  String get solicitarTerrenoObstaculosDetalle;
+  /// **'Muchos'**
+  String get solicitarTerrenoMuchos;
 
   /// No description provided for @solicitarDistanciaHacienda.
   ///

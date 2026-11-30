@@ -23,7 +23,10 @@ class PropiedadesDemo implements PropiedadesRepositorio {
   final Duration latencia;
 
   /// Estado del terreno de los lotes de `DatosDemo`.
-  static const _terrenosDemo = {'lote-trigo': TipoTerreno.conObstaculos};
+  static const _terrenosDemo = {
+    'lote-trigo': TipoTerreno.muchosObstaculos,
+    'lote-soya-norte': TipoTerreno.algunosObstaculos,
+  };
 
   final _nuevas = <Lote>[];
   final _declarado = <String, PropiedadNueva>{};

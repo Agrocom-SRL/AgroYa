@@ -68,7 +68,7 @@ La app del cliente ya pide estos datos; el contrato todavía no los tiene. Hasta
 
 | Falta en la API | Qué hace la app hoy |
 |---|---|
-| `tipo_terreno` (`limpio` o `con_obstaculos`) en la solicitud | Primera línea de `observaciones`: «Terreno limpio.» o «Terreno con obstáculos.» |
+| `limpieza` del terreno (`limpio`, `algunos_obstaculos` o `muchos_obstaculos`, catálogo de HU-73) en la solicitud | Primera línea de `observaciones`: «Terreno limpio.», «Terreno con algunos obstáculos.» o «Terreno con muchos obstáculos.» |
 | `distancia_hacienda_km` (decimal, opcional) en la solicitud | Línea «Distancia desde la hacienda: N km.» en `observaciones` |
 | `tipo_insumo` (`liquido` o `solido`; existe en el dominio de `agrocom-api`, `TipoInsumo`, pero no en el contrato de la solicitud) y `numero_aplicaciones` en la solicitud | Líneas «Producto líquido/sólido.» y «Aplicaciones: N.» en `observaciones`. La app ofrece de 1 a 3 aplicaciones (`ReglasSolicitud.aplicacionesMaximas`); si el servidor valida otro rango cuando exista el campo, manda el servidor |
 | `producto_indicado` como lista (los productos se marcan en casillas) | Los productos marcados se envían unidos por coma en `producto_indicado` |
@@ -83,7 +83,7 @@ La pestaña Propiedades lee `GET /api/terrenos` y «Agregar propiedad» registra
 
 | Falta en la API | Qué hace la app hoy |
 |---|---|
-| El estado del terreno (`limpio` o `con_obstaculos`) en `Terreno` y `TerrenoEntrada`. `acceso_dificil` no es lo mismo. | Solo la demo lo guarda y lo muestra («Terreno limpio» / «Con obstáculos»). Con la API la tarjeta no muestra esa línea y el valor elegido no se envía al registrar la propiedad (sí viaja en las `observaciones` de una solicitud). |
+| La limpieza del terreno (`limpio`, `algunos_obstaculos` o `muchos_obstaculos`) en `Terreno` y `TerrenoEntrada`. `acceso_dificil` no es lo mismo. | Solo la demo lo guarda y lo muestra («Terreno limpio» / «Algunos obstáculos» / «Muchos obstáculos»). Con la API la tarjeta no muestra esa línea y el valor elegido no se envía al registrar la propiedad (sí viaja en las `observaciones` de una solicitud). |
 | La distancia desde la hacienda (km) en `Terreno` | Solo en la demo; con la API no se envía al registrar la propiedad (sí en las `observaciones` de una solicitud). |
 | La ubicación como punto al leer y al registrar (geometría `Point`) | Se envía y se lee como primera línea de `referencias_acceso` («Ubicación: lat, lng»); el resto de esa línea es cómo se llega. Un terreno sin esa línea ni `geometria` se ubica en el centro de su zona. |
 | Una foto por propiedad para la tarjeta | Foto decorativa por cultivo (`ImagenesCampo.deCultivo`), que no identifica el terreno |

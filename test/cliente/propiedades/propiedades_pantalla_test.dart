@@ -39,7 +39,7 @@ void main() {
     expect(find.text('Girasol El Palmar'), findsOneWidget);
     expect(find.text('64 ha · Girasol'), findsOneWidget);
     await tester.scrollUntilVisible(
-      find.text('Con obstáculos'),
+      find.text('Muchos obstáculos'),
       200,
       scrollable: find.byType(Scrollable).last,
     );

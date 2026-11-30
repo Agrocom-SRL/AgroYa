@@ -484,17 +484,19 @@ class _Tarjeta extends StatelessWidget {
           : l10n.propiedadesDetalle(hectareas, propiedad.cultivo),
       nota: switch (terreno) {
         TipoTerreno.limpio => l10n.propiedadesTerrenoLimpio,
-        TipoTerreno.conObstaculos => l10n.propiedadesTerrenoObstaculos,
+        TipoTerreno.algunosObstaculos => l10n.propiedadesTerrenoAlgunos,
+        TipoTerreno.muchosObstaculos => l10n.propiedadesTerrenoMuchos,
         null => null,
       },
       notaIcono: switch (terreno) {
         TipoTerreno.limpio => Icons.check_circle_rounded,
-        TipoTerreno.conObstaculos => Icons.warning_amber_rounded,
+        TipoTerreno.algunosObstaculos => Icons.warning_amber_rounded,
+        TipoTerreno.muchosObstaculos => Icons.warning_rounded,
         null => null,
       },
-      notaTono: terreno == TipoTerreno.conObstaculos
-          ? TonoNotaCampo.aviso
-          : TonoNotaCampo.marca,
+      notaTono: terreno == null || terreno == TipoTerreno.limpio
+          ? TonoNotaCampo.marca
+          : TonoNotaCampo.aviso,
       onTap: alTocar,
       seleccionada: seleccionada,
     );

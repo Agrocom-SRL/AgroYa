@@ -3,9 +3,11 @@ import 'package:decimal/decimal.dart';
 import '../../../nucleo/marketplace/dominio/dominio.dart';
 import '../../solicitudes/domain/solicitud.dart';
 
-/// Estado del terreno a fumigar: sin obstáculos o con ellos (árboles, postes,
-/// líneas eléctricas). El piloto lo lee antes de ofertar.
-enum TipoTerreno { limpio, conObstaculos }
+/// Cuántos obstáculos tiene el terreno a fumigar (árboles, postes, líneas
+/// eléctricas): el catálogo `limpieza` del lote (HU-73 de `agrocom-api`:
+/// `limpio`, `algunos_obstaculos`, `muchos_obstaculos`). El piloto lo lee
+/// antes de ofertar.
+enum TipoTerreno { limpio, algunosObstaculos, muchosObstaculos }
 
 /// Presentación del producto que se aplica (el `tipo_insumo` del servidor):
 /// el cliente la elige primero y de ella dependen los productos a marcar.
@@ -125,7 +127,7 @@ class NuevaSolicitud {
   /// caracteres); el piloto lo lee antes de ofertar.
   final String? justificacionPrecio;
 
-  /// Estado del terreno: limpio o con obstáculos.
+  /// Obstáculos del terreno: ninguno, algunos o muchos.
   final TipoTerreno tipoTerreno;
 
   /// Distancia en km desde la hacienda hasta el terreno (opcional).

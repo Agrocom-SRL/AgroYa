@@ -56,7 +56,7 @@ El flavor `cliente` usa en claro su propia paleta (`PaletaCampo.claroCliente`, `
 | border | #DDE3DC | Divisores y bordes de tarjeta | `borde` |
 | skeleton | #E6EAE4 / #EEF1EC | Bloques de carga | `esqueleto`, `esqueletoBrillo` |
 | amber | #F5A524 | **Solo** acción principal y contador de notificaciones | `ambar` |
-| amber-text | #8A5A00 | Advertencia («Con obstáculos») | `alerta` |
+| amber-text | #8A5A00 | Advertencia («Muchos obstáculos») | `alerta` |
 | star | #B87A00 | Estrella de calificación | `estrella` |
 
 Los campos y controles conservan `bordeFuerte` #7A877D (3:1 contra fondo y superficie); `border` queda para tarjetas y divisores.
@@ -174,5 +174,6 @@ Escala del cliente (sin color: lo pone la paleta): `saludo` 24/800, `tituloPagin
   - 2026-11-29: Propiedades (1d, lista y mapa) y Agregar propiedad (1e, pin central fijo) del cliente, con sus piezas en el catálogo (`docs/diseno/componentes.md`, §10).
   - 2026-11-30: «Publicar solicitud» con la ✕ a la derecha de la cabecera, el tipo de producto antes de los productos, la fecha en un calendario de año, mes y día (`CalendarioBloquesCampo`) y la foto del cultivo en la propiedad de cada paso; las acciones secundarias del cliente quedan en green-700.
   - 2026-11-30: los mapas del cliente se abren a pantalla completa y el contenido que los acompaña va en una hoja de dos alturas (`MapaConHojaCampo`): Propiedades en modo mapa, Agregar propiedad y el paso 1 de «Publicar solicitud»; el mapa del detalle de la solicitud se abre a pantalla completa. Los calendarios de «Publicar solicitud» se pliegan a una fila «fecha · Cambiar» al elegir el día.
+  - 2026-11-30: el terreno declara sus obstáculos en tres niveles, el catálogo `limpieza` de HU-73 (Ninguno · Algunos · Muchos): en Agregar propiedad y en el paso Aplicación de Publicar, y en la tarjeta de Propiedades como «Terreno limpio», «Algunos obstáculos» o «Muchos obstáculos»; el segmentado apila el ícono cuando las etiquetas no entran en una fila.
   - 2026-11-27: se agregan íconos dedicados del dominio en SVG (`flutter_svg`, ADR 0028), listas paginadas, el ciclo de envío (`BotonEnvioCampo`), avisos jerarquizados (`ChipNotaCampo`), transiciones de página (`TransicionesCampo`) y el mapa expandible (`MapaExpandibleCampo`). Detalle y ejemplos en `docs/diseno/componentes.md`.
   - 2026-11-30: se corrige la tabla de color y `docs/diseno/sistema-visual.md` para reflejar los dos modos vigentes (`ModoVisualCampo.claro` y `.oscuro`) en vez de los tres del handoff original; `docs/diseno/tokens/tokens.json` y `especificacion-pantallas.md` quedan marcados como el handoff tal como se entregó, no como fuente viva.

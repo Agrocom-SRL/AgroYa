@@ -408,7 +408,7 @@ void main() {
     await tester.tap(find.text('Soya').last);
     await tester.pumpAndSettle();
     await tocarEnPagina(
-      find.byKey(const ValueKey('opcion-TipoTerreno.conObstaculos')),
+      find.byKey(const ValueKey('opcion-TipoTerreno.muchosObstaculos')),
     );
     await tester.enterText(campo('propiedad-distancia'), '12');
     await tester.pumpAndSettle();
@@ -417,7 +417,7 @@ void main() {
 
     expect(cubit.state.modoLote, ModoLote.nueva);
     expect(cubit.state.lote!.nombre, 'Lote Norte');
-    expect(cubit.state.tipoTerreno, TipoTerreno.conObstaculos);
+    expect(cubit.state.tipoTerreno, TipoTerreno.muchosObstaculos);
     expect(cubit.state.distanciaKm, Decimal.fromInt(12));
     // La nueva va primero: se vuelve arriba de la lista para verla.
     await tester.scrollUntilVisible(
@@ -484,9 +484,9 @@ void main() {
       expect(cubit.state.productosElegidos, ['Fertilizante']);
       await tocar(
         tester,
-        find.byKey(const ValueKey('opcion-TipoTerreno.conObstaculos')),
+        find.byKey(const ValueKey('opcion-TipoTerreno.muchosObstaculos')),
       );
-      expect(cubit.state.tipoTerreno, TipoTerreno.conObstaculos);
+      expect(cubit.state.tipoTerreno, TipoTerreno.muchosObstaculos);
       await tester.enterText(
         find.byKey(const ValueKey('solicitar-distancia')),
         '12',

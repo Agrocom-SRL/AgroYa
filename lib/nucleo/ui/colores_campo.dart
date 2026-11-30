@@ -49,7 +49,7 @@ abstract final class ColoresCampo {
   /// Ámbar del cliente: solo acción principal y contador de notificaciones.
   static const Color ambarCliente = Color(0xFFF5A524);
 
-  /// Ámbar como texto de advertencia («Con obstáculos»).
+  /// Ámbar como texto de advertencia («Muchos obstáculos»).
   static const Color ambarTextoCliente = Color(0xFF8A5A00);
 
   /// Estrella de calificación del cliente.

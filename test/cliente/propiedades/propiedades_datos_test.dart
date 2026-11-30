@@ -18,7 +18,7 @@ PropiedadNueva _nueva({String? accesos}) => PropiedadNueva(
     hectareas: Decimal.parse('420.5'),
     poligono: const [GeoPunto(-17.231412, -62.887101)],
   ),
-  tipoTerreno: TipoTerreno.conObstaculos,
+  tipoTerreno: TipoTerreno.muchosObstaculos,
   distanciaKm: Decimal.fromInt(12),
   accesos: accesos,
 );
@@ -39,7 +39,7 @@ void main() {
     test('lo guardado aparece en las propiedades y en los lotes', () async {
       final repo = PropiedadesControladas();
       final guardada = await repo.demo.guardar(_nueva(accesos: 'Tranca'));
-      expect(guardada.terreno, TipoTerreno.conObstaculos);
+      expect(guardada.terreno, TipoTerreno.muchosObstaculos);
       expect(guardada.ubicacion, const GeoPunto(-17.231412, -62.887101));
       final todas = await repo.demo.propiedades();
       expect(todas.map((p) => p.id), contains(guardada.id));

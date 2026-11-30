@@ -77,7 +77,7 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('Usar mi ubicación'), findsNothing);
-    expect(find.text('Tipo de terreno'), findsOneWidget);
+    expect(find.text('Obstáculos en el terreno'), findsOneWidget);
     expect(_guardar(tester).onPressed, isNull);
     expect(
       find.text('Completa el nombre, las hectáreas y el cultivo para guardar.'),
@@ -187,7 +187,7 @@ void main() {
     final devueltas = await _abrir(tester);
     await _completar(tester);
     await tester.tap(
-      find.byKey(const ValueKey('opcion-TipoTerreno.conObstaculos')),
+      find.byKey(const ValueKey('opcion-TipoTerreno.muchosObstaculos')),
     );
     await tester.pump();
     await tester.enterText(_texto('propiedad-distancia'), '12');
@@ -203,7 +203,7 @@ void main() {
     expect(r.lote.hectareas, Decimal.fromInt(420));
     expect(r.lote.cultivo, 'Soya');
     expect(r.lote.poligono, [const GeoPunto(-17.2, -62.65)]);
-    expect(r.tipoTerreno, TipoTerreno.conObstaculos);
+    expect(r.tipoTerreno, TipoTerreno.muchosObstaculos);
     expect(r.distanciaKm, Decimal.fromInt(12));
     expect(r.accesos, 'Tranca norte');
   });

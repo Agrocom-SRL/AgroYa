@@ -385,8 +385,13 @@ class _PasoAplicacionState extends State<PasoAplicacion> {
                 icono: Icons.check_circle_rounded,
               ),
               OpcionCampo(
-                TipoTerreno.conObstaculos,
-                l10n.solicitarTerrenoObstaculos,
+                TipoTerreno.algunosObstaculos,
+                l10n.solicitarTerrenoAlgunos,
+                icono: Icons.warning_amber_rounded,
+              ),
+              OpcionCampo(
+                TipoTerreno.muchosObstaculos,
+                l10n.solicitarTerrenoMuchos,
                 icono: Icons.warning_rounded,
               ),
             ],

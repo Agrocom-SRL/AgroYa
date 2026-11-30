@@ -19,6 +19,7 @@ class OpcionSeleccionableCampo extends StatelessWidget {
     required this.onTap,
     this.icono,
     this.expandida = false,
+    this.apilada = false,
     super.key,
   });
 
@@ -33,7 +34,36 @@ class OpcionSeleccionableCampo extends StatelessWidget {
   /// Centra el contenido en todo el ancho disponible (segmentado).
   final bool expandida;
 
+  /// Pone el ícono sobre la etiqueta: lo pide el segmentado cuando una
+  /// opción no entra en una fila (tres opciones en un teléfono chico), para
+  /// que la palabra no se parta. Lo decide con [cabeEnFila].
+  final bool apilada;
+
   static const double altoMinimo = ObjetivoTactilCampo.minimo;
+
+  static const double _tamanoIcono = 18;
+  static const double _separacionIcono = EspaciadoCampo.s - 2;
+  static const double _rellenoHorizontal = EspaciadoCampo.m;
+
+  /// Si ícono y [etiqueta] entran en una fila de [ancho] sin partir la
+  /// etiqueta, medida en su peso más ancho (seleccionada).
+  static bool cabeEnFila(BuildContext context, String etiqueta, double ancho) {
+    final medida = TextPainter(
+      text: TextSpan(
+        text: etiqueta,
+        style: TipografiaCampo.etiquetaCampo.copyWith(
+          fontWeight: FontWeight.w700,
+        ),
+      ),
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+      maxLines: 1,
+    )..layout();
+    final necesario =
+        _rellenoHorizontal * 2 + _tamanoIcono + _separacionIcono + medida.width;
+    medida.dispose();
+    return necesario <= ancho;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -62,35 +92,59 @@ class OpcionSeleccionableCampo extends StatelessWidget {
           onTap: onTap,
           child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: altoMinimo),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: EspaciadoCampo.m,
-                vertical: EspaciadoCampo.s,
-              ),
-              child: Row(
-                mainAxisSize: expandida ? MainAxisSize.max : MainAxisSize.min,
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  if (iconoVisible != null) ...[
-                    Icon(iconoVisible, size: 18, color: color),
-                    const SizedBox(width: EspaciadoCampo.s - 2),
-                  ],
-                  Flexible(
-                    child: Text(
-                      etiqueta,
-                      textAlign: TextAlign.center,
-                      style: TipografiaCampo.etiquetaCampo.copyWith(
-                        fontWeight: seleccionada
-                            ? FontWeight.w700
-                            : FontWeight.w600,
-                        color: seleccionada
-                            ? paleta.sobreAcentoContenedor
-                            : paleta.texto,
-                      ),
+            child: Builder(
+              builder: (context) {
+                final estilo = TipografiaCampo.etiquetaCampo.copyWith(
+                  fontWeight: seleccionada ? FontWeight.w700 : FontWeight.w600,
+                  color: seleccionada
+                      ? paleta.sobreAcentoContenedor
+                      : paleta.texto,
+                );
+                final texto = Text(
+                  etiqueta,
+                  textAlign: TextAlign.center,
+                  style: estilo,
+                );
+                final icono = iconoVisible == null
+                    ? null
+                    : Icon(iconoVisible, size: _tamanoIcono, color: color);
+                if (icono != null && apilada) {
+                  return Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: EspaciadoCampo.s,
+                      vertical: EspaciadoCampo.s,
                     ),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        icono,
+                        const SizedBox(height: EspaciadoCampo.xs),
+                        texto,
+                      ],
+                    ),
+                  );
+                }
+                return Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: _rellenoHorizontal,
+                    vertical: EspaciadoCampo.s,
                   ),
-                ],
-              ),
+                  child: Row(
+                    mainAxisSize: expandida
+                        ? MainAxisSize.max
+                        : MainAxisSize.min,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      if (icono != null) ...[
+                        icono,
+                        const SizedBox(width: _separacionIcono),
+                      ],
+                      Flexible(child: texto),
+                    ],
+                  ),
+                );
+              },
             ),
           ),
         ),

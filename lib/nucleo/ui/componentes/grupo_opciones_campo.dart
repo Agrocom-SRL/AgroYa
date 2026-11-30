@@ -62,15 +62,19 @@ class GrupoOpcionesCampo<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    OpcionSeleccionableCampo casilla(OpcionCampo<T> o, {bool ancha = false}) =>
-        OpcionSeleccionableCampo(
-          key: ValueKey('opcion-${o.valor}'),
-          etiqueta: o.etiqueta,
-          icono: o.icono,
-          seleccionada: seleccionados.contains(o.valor),
-          expandida: ancha,
-          onTap: () => _tocar(o.valor),
-        );
+    OpcionSeleccionableCampo casilla(
+      OpcionCampo<T> o, {
+      bool ancha = false,
+      bool apilada = false,
+    }) => OpcionSeleccionableCampo(
+      key: ValueKey('opcion-${o.valor}'),
+      etiqueta: o.etiqueta,
+      icono: o.icono,
+      seleccionada: seleccionados.contains(o.valor),
+      expandida: ancha,
+      apilada: apilada,
+      onTap: () => _tocar(o.valor),
+    );
 
     if (_multiple) {
       return Wrap(
@@ -79,19 +83,41 @@ class GrupoOpcionesCampo<T> extends StatelessWidget {
         children: [for (final o in opciones) casilla(o)],
       );
     }
-    return Semantics(
-      container: true,
-      child: IntrinsicHeight(
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            for (var i = 0; i < opciones.length; i++) ...[
-              if (i > 0) const SizedBox(width: EspaciadoCampo.s),
-              Expanded(child: casilla(opciones[i], ancha: true)),
-            ],
-          ],
-        ),
-      ),
+    // Se mide antes del IntrinsicHeight: si una etiqueta no entra junto a su
+    // ícono, todas apilan el ícono encima, para que se vean iguales.
+    return LayoutBuilder(
+      builder: (context, limites) {
+        final ancho =
+            (limites.maxWidth - EspaciadoCampo.s * (opciones.length - 1)) /
+            opciones.length;
+        final apilada =
+            limites.hasBoundedWidth &&
+            opciones.any(
+              (o) =>
+                  o.icono != null &&
+                  !OpcionSeleccionableCampo.cabeEnFila(
+                    context,
+                    o.etiqueta,
+                    ancho,
+                  ),
+            );
+        return Semantics(
+          container: true,
+          child: IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (var i = 0; i < opciones.length; i++) ...[
+                  if (i > 0) const SizedBox(width: EspaciadoCampo.s),
+                  Expanded(
+                    child: casilla(opciones[i], ancha: true, apilada: apilada),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 }

@@ -174,6 +174,31 @@ void main() {
       expect(find.byIcon(Icons.check_rounded), findsOneWidget);
     });
 
+    testWidgets('segmentado angosto apila el ícono sobre la etiqueta', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(320, 640);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        _app(
+          GrupoOpcionesCampo<String>.segmentado(
+            opciones: const [
+              OpcionCampo('l', 'Ninguno', icono: Icons.check_circle_rounded),
+              OpcionCampo('a', 'Algunos', icono: Icons.warning_amber_rounded),
+              OpcionCampo('m', 'Muchos', icono: Icons.warning_rounded),
+            ],
+            seleccionado: 'l',
+            onSeleccionar: (_) {},
+          ),
+        ),
+      );
+      expect(tester.takeException(), isNull);
+      final icono = tester.getCenter(find.byIcon(Icons.warning_rounded));
+      final texto = tester.getCenter(find.text('Muchos'));
+      expect(icono.dy, lessThan(texto.dy));
+    });
+
     testWidgets('chips alterna la selección múltiple', (tester) async {
       var elegidos = <String>{'h'};
       await tester.pumpWidget(

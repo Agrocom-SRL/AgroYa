@@ -223,7 +223,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get propiedadesTerrenoLimpio => 'Terreno limpio';
 
   @override
-  String get propiedadesTerrenoObstaculos => 'Con obstáculos';
+  String get propiedadesTerrenoAlgunos => 'Algunos obstáculos';
+
+  @override
+  String get propiedadesTerrenoMuchos => 'Muchos obstáculos';
 
   @override
   String propiedadesUbicaciones(int cantidad) {
@@ -327,17 +330,20 @@ class AppLocalizationsEs extends AppLocalizations {
   String get nuevaPropiedadCultivoPregunta => '¿Qué cultivo tiene?';
 
   @override
-  String get nuevaPropiedadTipoTerreno => 'Tipo de terreno';
+  String get nuevaPropiedadTipoTerreno => 'Obstáculos en el terreno';
 
   @override
-  String get nuevaPropiedadLimpio => 'Limpio';
+  String get nuevaPropiedadLimpio => 'Ninguno';
 
   @override
-  String get nuevaPropiedadConObstaculos => 'Con obstáculos';
+  String get nuevaPropiedadAlgunos => 'Algunos';
+
+  @override
+  String get nuevaPropiedadMuchos => 'Muchos';
 
   @override
   String get nuevaPropiedadTerrenoAyuda =>
-      'Con obstáculos: árboles, postes o cables que el piloto debe esquivar.';
+      'Árboles, postes o cables que el piloto debe esquivar.';
 
   @override
   String get nuevaPropiedadDistancia => 'Distancia desde la hacienda';
@@ -1718,19 +1724,16 @@ class AppLocalizationsEs extends AppLocalizations {
   String get solicitarPropiedadNueva => 'Propiedad nueva';
 
   @override
-  String get solicitarTipoTerreno => 'Tipo de terreno';
+  String get solicitarTipoTerreno => 'Obstáculos en el terreno';
 
   @override
-  String get solicitarTerrenoLimpio => 'Limpio';
+  String get solicitarTerrenoLimpio => 'Ninguno';
 
   @override
-  String get solicitarTerrenoLimpioDetalle => 'Sin árboles ni postes';
+  String get solicitarTerrenoAlgunos => 'Algunos';
 
   @override
-  String get solicitarTerrenoObstaculos => 'Con obstáculos';
-
-  @override
-  String get solicitarTerrenoObstaculosDetalle => 'Árboles, postes o cables';
+  String get solicitarTerrenoMuchos => 'Muchos';
 
   @override
   String get solicitarDistanciaHacienda => 'Distancia desde la hacienda';
