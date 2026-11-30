@@ -7,6 +7,7 @@ import 'package:uuid/uuid.dart';
 import '../../../nucleo/marketplace/dominio/dominio.dart';
 import '../../contactos/domain/contacto.dart';
 import '../../../nucleo/marketplace/ui/formato_marketplace.dart';
+import '../../../nucleo/ui/componentes/fecha_en_cuadros.dart';
 import '../../contactos/domain/contactos_repositorio.dart';
 import '../../cuenta/domain/cuenta_repositorio.dart' show EstadoCuentaCliente;
 import '../domain/reglas_solicitud.dart';
@@ -190,17 +191,40 @@ class SolicitarCubit extends Cubit<SolicitarEstado> {
       return;
     }
     final dia = DateTime(fecha.year, fecha.month, fecha.day);
-    // Una fecha límite anterior a la nueva fecha deseada ya no sirve.
+    // Una fecha límite anterior a la nueva fecha deseada ya no sirve; una a
+    // medias se lleva al rango nuevo.
     final limite = state.fechaLimite;
     final limiteVencido = limite != null && limite.isBefore(dia);
+    final nuevo = limiteVencido
+        ? state.copiarCon(
+            fecha: dia,
+            errorFecha: null,
+            fechaLimite: null,
+            errorFechaLimite: null,
+          )
+        : state.copiarCon(fecha: dia, errorFecha: null);
+    final desde = nuevo.primerDiaLimite;
+    final hasta = nuevo.ultimoDiaLimite;
+    final cuadrosLimite = nuevo.cuadrosLimite;
     emit(
-      state.copiarCon(
-        fecha: dia,
-        errorFecha: null,
-        fechaLimite: limiteVencido ? null : limite,
-        errorFechaLimite: limiteVencido ? null : state.errorFechaLimite,
-      ),
+      cuadrosLimite.fecha == null &&
+              desde != null &&
+              hasta != null &&
+              !desde.isAfter(hasta)
+          ? nuevo.copiarCon(
+              cuadrosLimite: cuadrosLimite.ajustadaA(desde, hasta),
+            )
+          : nuevo,
     );
+  }
+
+  /// Un cambio en los cuadros «Año | Mes | Día» de la fecha deseada: completa
+  /// se elige como cualquier fecha; a medias solo se guarda (el estado de lo
+  /// que se está armando vive aquí, no en el widget).
+  void cambiarCuadrosFecha(FechaEnCuadros cuadros) {
+    final fecha = cuadros.fecha;
+    if (fecha != null) return elegirFecha(fecha);
+    emit(state.copiarCon(cuadrosFecha: cuadros, errorFecha: null));
   }
 
   /// Mostrar «¿Es urgente?» bajo la fecha deseada. Solo sugiere: la urgencia
@@ -226,6 +250,13 @@ class SolicitarCubit extends Cubit<SolicitarEstado> {
         ),
       ),
     );
+  }
+
+  /// Un cambio en los cuadros de la fecha límite (completa o a medias).
+  void cambiarCuadrosLimite(FechaEnCuadros cuadros) {
+    final limite = cuadros.fecha;
+    if (limite != null) return elegirFechaLimite(limite);
+    emit(state.copiarCon(cuadrosLimite: cuadros, errorFechaLimite: null));
   }
 
   /// Elige el motivo de la urgencia; tocar el elegido lo quita (es opcional).
