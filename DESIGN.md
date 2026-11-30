@@ -42,7 +42,7 @@ Cada color de acento tiene su `container` y `onContainer` (ver tokens) para chip
 
 ### Claro del cliente
 
-El flavor `cliente` usa en claro su propia paleta (`PaletaCampo.claroCliente`, `tokens.json` → `color.lightCliente`, handoff «DronAgro Cliente»); el `piloto` sigue con la columna «Claro» de arriba y el oscuro es común a los dos.
+El flavor `cliente` usa en claro su propia paleta (`PaletaCampo.claroCliente`, `tokens.json` → `color.lightCliente`, handoff «DronAgro Cliente»); el oscuro es común a los dos flavors.
 
 | Token | HEX | Uso | En código |
 |---|---|---|---|
@@ -62,6 +62,20 @@ El flavor `cliente` usa en claro su propia paleta (`PaletaCampo.claroCliente`, `
 Los campos y controles conservan `bordeFuerte` #7A877D (3:1 contra fondo y superficie); `border` queda para tarjetas y divisores.
 
 Post-it: `paper` #FFE680 → `paper2` #FFDA55, esquina `fold` #E8C13E y texto `onPaper`.
+
+### Claro del piloto (ADR 0029)
+
+El flavor `piloto` usa en claro `PaletaCampo.claroPiloto`: la misma familia que el claro del cliente, oscurecida donde hacía falta para que todo texto llegue a AAA (7:1) — el piloto trabaja siempre a pleno sol y con guantes, también en su claro, no solo en el oscuro. `fondo`, `superficie`, `ambar` y el resto de los fondos son iguales a los del cliente; cambia el texto y los cuatro semánticos:
+
+| Token | Cliente (AA) | Piloto (AAA) | En código |
+|---|---|---|---|
+| muted | #5E6A64 | #47504C | `textoSecundario` |
+| green-700 (acento) | #1B6B43 | #155535 | `acento`, `acentoTexto`, `exito`, `apoyo` |
+| amber-text | #8A5A00 | #6B4600 | `alerta` |
+| error | #A12727 | #902323 | `error` |
+| info | #14577F | #135379 | `info` |
+
+`texto` (#1F2623) ya era AAA y no cambia. Ratios y el porqué de cada ajuste en el ADR 0029.
 
 Reglas:
 - Nunca escribas un HEX en un widget: siempre usa tokens semánticos.
@@ -178,3 +192,4 @@ Escala del cliente (sin color: lo pone la paleta): `saludo` 24/800, `tituloPagin
   - 2026-11-30: Perfil y configuración, cada opción en un solo sitio. La página Perfil reúne lo propio de la cuenta en grupos de filas (`GrupoFilasCampo` + `FilaAjusteCampo`: casilla green-100, superficie radio 18 sin borde en el cliente, 56 dp en el piloto) y termina en Privacidad y datos y Cerrar sesión. La configuración de la app (Apariencia, Notificaciones, Huella o rostro, Permisos, Acerca de) vive solo en el menú ⋮ de la cabecera (`MenuConfiguracionCampo`); no hay página Ajustes ni lápiz de editar. Calificaciones usa la misma pantalla en las dos apps (resumen tipo Play Store con barras 5→1), con los tokens de cada flavor.
   - 2026-11-27: se agregan íconos dedicados del dominio en SVG (`flutter_svg`, ADR 0028), listas paginadas, el ciclo de envío (`BotonEnvioCampo`), avisos jerarquizados (`ChipNotaCampo`), transiciones de página (`TransicionesCampo`) y el mapa expandible (`MapaExpandibleCampo`). Detalle y ejemplos en `docs/diseno/componentes.md`.
   - 2026-11-30: se corrige la tabla de color y `docs/diseno/sistema-visual.md` para reflejar los dos modos vigentes (`ModoVisualCampo.claro` y `.oscuro`) en vez de los tres del handoff original; `docs/diseno/tokens/tokens.json` y `especificacion-pantallas.md` quedan marcados como el handoff tal como se entregó, no como fuente viva.
+  - 2026-11-30: el piloto adopta la familia de color del cliente en su claro, oscurecida para AAA (`PaletaCampo.claroPiloto`, ADR 0029); el mapa de solicitudes, ofertar/negociación y el servicio en el lote migran sus piezas sueltas a `BotonSecundarioCampo` y `BurbujaTextoChatCampo`. El oscuro no cambia.

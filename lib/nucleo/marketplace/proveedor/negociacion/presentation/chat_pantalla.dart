@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../../l10n/app_localizations.dart';
-import '../../../../ui/paleta_campo.dart';
+import '../../../../ui/componentes/chat_campo.dart';
 import '../../../../ui/tokens_campo.dart';
 import '../../../ui/marketplace_ui.dart';
 import '../domain/negociacion.dart';
@@ -173,52 +173,14 @@ class _Burbuja extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final paleta = context.paleta;
-    final texto = Theme.of(context).textTheme;
     final propio = mensaje.propio;
-    return Align(
-      alignment: propio ? Alignment.centerRight : Alignment.centerLeft,
-      child: ConstrainedBox(
-        constraints: BoxConstraints(
-          maxWidth: MediaQuery.sizeOf(context).width * 0.8,
-        ),
-        child: Semantics(
-          container: true,
-          label:
-              '${propio ? 'Tú' : 'El cliente'}, '
-              '${FormatoMarketplace.hora(mensaje.creadoEn)}: ${mensaje.texto}',
-          excludeSemantics: true,
-          child: Container(
-            padding: const EdgeInsets.symmetric(
-              horizontal: EspaciadoCampo.m,
-              vertical: EspaciadoCampo.s,
-            ),
-            decoration: BoxDecoration(
-              color: propio ? paleta.acento : paleta.superficie,
-              borderRadius: BorderRadius.circular(RadioCampo.campo),
-              border: Border.all(color: propio ? paleta.acento : paleta.borde),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  mensaje.texto,
-                  style: texto.bodyLarge?.copyWith(
-                    color: propio ? paleta.sobreAcento : paleta.texto,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  FormatoMarketplace.hora(mensaje.creadoEn),
-                  style: texto.bodySmall?.copyWith(
-                    color: propio ? paleta.sobreAcento : paleta.textoSecundario,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
+    final hora = FormatoMarketplace.hora(mensaje.creadoEn);
+    return BurbujaTextoChatCampo(
+      texto: mensaje.texto,
+      propio: propio,
+      hora: hora,
+      etiquetaSemantica:
+          '${propio ? 'Tú' : 'El cliente'}, $hora: ${mensaje.texto}',
     );
   }
 }

@@ -1,6 +1,6 @@
 # ADR 0008 — Catálogo de componentes «campo»: modo de alto contraste de los flavors `piloto` y `auxiliar`
 
-**Estado:** Aceptada · **Serie:** ADR propios de `agrocom-field` (ver nota de numeración en ADR 0001).
+**Estado:** Aceptada · **Serie:** ADR propios de `agrocom-field` (ver nota de numeración en ADR 0001). Revisada por ADR 0029: el claro del piloto adopta la familia de color del cliente, oscurecida para seguir en AAA; el oscuro y los tokens de alto contraste de este ADR no cambian.
 
 ## Contexto
 
