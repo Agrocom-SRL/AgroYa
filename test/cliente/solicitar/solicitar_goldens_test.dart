@@ -1,5 +1,5 @@
 // Golden tests del flujo «Publicar solicitud» (handoff «DronAgro Cliente»,
-// 1f a 1h): cada paso y estado en el claro del cliente (360x640 y 412x915) y
+// 1f a 1h): cada paso y estado (también la hoja de días de la fecha abierta) en el claro del cliente (360x640 y 412x915) y
 // con el texto al 200 % (360x640), la confirmación, y el panel dividido de
 // iPad.
 //
@@ -274,6 +274,52 @@ void main() {
           );
         }, skip: _saltar != null);
       }
+    }
+  });
+
+  // La hoja de días del paso «Cuándo», abierta desde el cuadro «Día»: no
+  // pasa de media pantalla y desplaza si no cabe.
+  group('hoja de fecha abierta', () {
+    for (final v in _variantes) {
+      testWidgets('cuando_hoja_dia · ${v.nombre}', (tester) async {
+        prepararPantalla(tester, v.tamano);
+        final repo = RepositorioEspia();
+        final cubit = crearCubit(repo);
+        addTearDown(cubit.close);
+        await _hastaAplicacion(cubit, repo);
+        await cubit.avanzar();
+        cubit.elegirFecha(cubit.state.fechas[2]);
+
+        await tester.pumpWidget(
+          envolver(
+            repositorio: repo,
+            modo: v.modo,
+            escalaTexto: v.escala,
+            sinAnimaciones: true,
+            child: BlocProvider.value(
+              value: cubit,
+              child: SolicitarVista(alSolicitado: (_) {}),
+            ),
+          ),
+        );
+        await tester.runAsync(() async {
+          await precacheImage(
+            const AssetImage(ImagenesCampo.dronMontana),
+            tester.element(find.byType(MaterialApp)),
+          );
+        });
+        await tester.pumpAndSettle();
+        final dia = find.byKey(const ValueKey('publicar-fecha-cuadro-dia'));
+        await tester.ensureVisible(dia);
+        await tester.pumpAndSettle();
+        await tester.tap(dia);
+        await tester.pumpAndSettle();
+
+        await expectLater(
+          find.byType(MaterialApp),
+          matchesGoldenFile('goldens/cuando_hoja_dia_${v.nombre}.png'),
+        );
+      }, skip: _saltar != null);
     }
   });
 

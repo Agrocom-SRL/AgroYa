@@ -6,6 +6,7 @@ import 'package:agrocom_field/cliente/solicitar/presentation/solicitar_cubit.dar
 import 'package:agrocom_field/cliente/solicitar/presentation/solicitar_estado.dart';
 import 'package:agrocom_field/cliente/solicitudes/domain/solicitud.dart';
 import 'package:agrocom_field/nucleo/marketplace/dominio/dominio.dart';
+import 'package:agrocom_field/nucleo/ui/componentes/fecha_en_cuadros.dart';
 import 'package:decimal/decimal.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -252,6 +253,37 @@ void main() {
     expect(cubit.state.observaciones, 'Línea eléctrica al sur');
   });
 
+  group('fecha en cuadros', () {
+    test('a medias se guarda en el cubit sin fecha completa', () async {
+      await cubit.cargar();
+      cubit.cambiarCuadrosFecha(const FechaEnCuadros(anio: 2027, mes: 2));
+      expect(
+        cubit.state.cuadrosFecha,
+        const FechaEnCuadros(anio: 2027, mes: 2),
+      );
+      expect(cubit.state.fecha, isNull);
+    });
+
+    test('completa se elige como cualquier fecha', () async {
+      await cubit.cargar();
+      cubit.cambiarCuadrosFecha(FechaEnCuadros.de(DateTime(2027, 2, 8)));
+      expect(cubit.state.fecha, DateTime(2027, 2, 8));
+      expect(cubit.state.errorFecha, isNull);
+    });
+
+    test('la fecha límite completa pasa por sus reglas', () async {
+      await cubit.cargar();
+      cubit
+        ..elegirFecha(DateTime(2026, 11, 26))
+        ..cambiarUrgente(true)
+        ..cambiarCuadrosLimite(FechaEnCuadros.de(DateTime(2026, 11, 25)));
+      expect(
+        cubit.state.errorFechaLimite,
+        ErrorFechaLimite.anteriorAFechaDeseada,
+      );
+    });
+  });
+
   group('urgencia (ADR 0023)', () {
     test(
       'pedir para mañana solo sugiere marcarla: nunca la marca sola',
@@ -317,6 +349,20 @@ void main() {
         ..cambiarUrgente(true)
         ..elegirFechaLimite(DateTime(2026, 11, 25))
         ..elegirFecha(DateTime(2026, 11, 27));
+      expect(cubit.state.fechaLimite, isNull);
+    });
+
+    test('una fecha límite a medias se lleva al rango nuevo', () async {
+      await cubit.cargar();
+      cubit
+        ..cambiarUrgente(true)
+        ..cambiarCuadrosLimite(const FechaEnCuadros(anio: 2026, mes: 11))
+        // La fecha deseada en diciembre: la límite no puede ser antes.
+        ..elegirFecha(DateTime(2026, 12, 2));
+      expect(
+        cubit.state.cuadrosLimite,
+        const FechaEnCuadros(anio: 2026, mes: 12),
+      );
       expect(cubit.state.fechaLimite, isNull);
     });
 

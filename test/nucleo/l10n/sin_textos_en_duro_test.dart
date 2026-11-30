@@ -119,7 +119,9 @@ const _literalesExentos = <String, String>{
       'Mensaje de un assert (solo desarrollo).',
   'lib/nucleo/marketplace/ui/estado_vacio_marketplace.dart::La etiqueta y la acción van juntas':
       'Mensaje de un assert (solo desarrollo).',
-  'lib/nucleo/ui/componentes/calendario_bloques_campo.dart::Un calendario plegable necesita la etiqueta de su resumen.':
+  'lib/nucleo/ui/componentes/fecha_en_cuadros.dart::Un día elegido necesita su año y su mes.':
+      'Mensaje de un assert (solo desarrollo).',
+  'lib/nucleo/ui/componentes/fecha_en_cuadros.dart::Un mes necesita su año.':
       'Mensaje de un assert (solo desarrollo).',
 };
 

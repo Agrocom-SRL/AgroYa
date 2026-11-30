@@ -2547,11 +2547,29 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get componentesCalendarioCambiar => 'Cambiar';
+  String get componentesFechaSinElegir => '—';
 
   @override
-  String componentesCalendarioResumen(String etiqueta, String fecha) {
-    return '$etiqueta: $fecha. Cambiar';
+  String componentesFechaCuadro(String cuadro, String valor) {
+    return '$cuadro, $valor. Cambiar';
+  }
+
+  @override
+  String componentesFechaCuadroVacio(String cuadro) {
+    return '$cuadro, sin elegir. Elegir';
+  }
+
+  @override
+  String get componentesFechaHojaAnio => 'Elige el año';
+
+  @override
+  String componentesFechaHojaMes(String anio) {
+    return 'Elige el mes de $anio';
+  }
+
+  @override
+  String componentesFechaHojaDia(String mesDeAnio) {
+    return 'Elige el día de $mesDeAnio';
   }
 
   @override

@@ -4079,17 +4079,41 @@ abstract class AppLocalizations {
   /// **'{mes} de {anio}'**
   String componentesMesDeAnio(String mes, String anio);
 
-  /// Acción visible de la fila resumen del calendario plegado: vuelve a abrirlo.
+  /// Valor de un cuadro Año, Mes o Día del selector de fecha que todavía no se eligió.
   ///
   /// In es, this message translates to:
-  /// **'Cambiar'**
-  String get componentesCalendarioCambiar;
+  /// **'—'**
+  String get componentesFechaSinElegir;
 
-  /// Lo que anuncia el lector de pantalla en la fila resumen del calendario plegado (es un botón que lo vuelve a abrir).
+  /// Lo que anuncia el lector de pantalla en un cuadro del selector de fecha ya elegido: «Año, 2027. Cambiar».
   ///
   /// In es, this message translates to:
-  /// **'{etiqueta}: {fecha}. Cambiar'**
-  String componentesCalendarioResumen(String etiqueta, String fecha);
+  /// **'{cuadro}, {valor}. Cambiar'**
+  String componentesFechaCuadro(String cuadro, String valor);
+
+  /// Lo que anuncia el lector de pantalla en un cuadro del selector de fecha sin elegir: «Día, sin elegir. Elegir».
+  ///
+  /// In es, this message translates to:
+  /// **'{cuadro}, sin elegir. Elegir'**
+  String componentesFechaCuadroVacio(String cuadro);
+
+  /// Título de la hoja con los años del selector de fecha.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige el año'**
+  String get componentesFechaHojaAnio;
+
+  /// Título de la hoja con los meses del selector de fecha.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige el mes de {anio}'**
+  String componentesFechaHojaMes(String anio);
+
+  /// Título de la hoja con los días del selector de fecha: «Elige el día de febrero de 2027».
+  ///
+  /// In es, this message translates to:
+  /// **'Elige el día de {mesDeAnio}'**
+  String componentesFechaHojaDia(String mesDeAnio);
 
   /// No description provided for @accesoErrorCredenciales.
   ///

@@ -2,6 +2,7 @@ import 'package:decimal/decimal.dart';
 import 'package:flutter/foundation.dart';
 
 import '../../../nucleo/marketplace/dominio/dominio.dart';
+import '../../../nucleo/ui/componentes/fecha_en_cuadros.dart';
 import '../../contactos/domain/contacto.dart';
 import '../../cuenta/domain/cuenta_repositorio.dart' show EstadoCuentaCliente;
 import '../../solicitudes/domain/solicitud.dart';
@@ -48,10 +49,10 @@ class SolicitarEstado {
     this.productosElegidos = const [],
     this.tipoProducto = TipoProducto.liquido,
     this.aplicaciones = 1,
-    this.fecha,
+    this.cuadrosFecha = FechaEnCuadros.vacia,
     this.errorFecha,
     this.urgente = false,
-    this.fechaLimite,
+    this.cuadrosLimite = FechaEnCuadros.vacia,
     this.errorFechaLimite,
     this.motivoUrgencia,
     this.accesos = '',
@@ -117,14 +118,35 @@ class SolicitarEstado {
   /// Los productos marcados como un solo texto, o `null` si no hay ninguno.
   String? get producto =>
       productosElegidos.isEmpty ? null : productosElegidos.join(', ');
-  final DateTime? fecha;
+
+  /// La fecha deseada como se eligió en los cuadros «Año | Mes | Día»;
+  /// puede estar a medias mientras el cliente la arma.
+  final FechaEnCuadros cuadrosFecha;
+
+  /// La fecha deseada completa, o `null` mientras falte algún cuadro.
+  DateTime? get fecha => cuadrosFecha.fecha;
   final String? errorFecha;
 
   /// La declaró el cliente con «Es urgente»; la app nunca la marca sola.
   final bool urgente;
 
+  /// La fecha límite de la urgente en sus cuadros (puede estar a medias).
+  final FechaEnCuadros cuadrosLimite;
+
   /// Fecha límite de la urgente: obligatoria mientras [urgente].
-  final DateTime? fechaLimite;
+  DateTime? get fechaLimite => cuadrosLimite.fecha;
+
+  /// Primer día que se ofrece como fecha límite: de hoy en adelante y nunca
+  /// antes de la fecha deseada; `null` sin fechas límite posibles.
+  DateTime? get primerDiaLimite {
+    if (fechasLimite.isEmpty) return null;
+    final f = fecha;
+    return f != null && f.isAfter(fechasLimite.first) ? f : fechasLimite.first;
+  }
+
+  /// Último día que se ofrece como fecha límite (el tope de la urgencia).
+  DateTime? get ultimoDiaLimite =>
+      fechasLimite.isEmpty ? null : fechasLimite.last;
   final ErrorFechaLimite? errorFechaLimite;
 
   /// Motivo opcional de la urgencia.
@@ -262,9 +284,11 @@ class SolicitarEstado {
     TipoProducto? tipoProducto,
     int? aplicaciones,
     Object? fecha = _sinCambio,
+    FechaEnCuadros? cuadrosFecha,
     Object? errorFecha = _sinCambio,
     bool? urgente,
     Object? fechaLimite = _sinCambio,
+    FechaEnCuadros? cuadrosLimite,
     Object? errorFechaLimite = _sinCambio,
     Object? motivoUrgencia = _sinCambio,
     String? accesos,
@@ -302,14 +326,20 @@ class SolicitarEstado {
     productosElegidos: productosElegidos ?? this.productosElegidos,
     tipoProducto: tipoProducto ?? this.tipoProducto,
     aplicaciones: aplicaciones ?? this.aplicaciones,
-    fecha: identical(fecha, _sinCambio) ? this.fecha : fecha as DateTime?,
+    cuadrosFecha:
+        cuadrosFecha ??
+        (identical(fecha, _sinCambio)
+            ? this.cuadrosFecha
+            : _cuadros(fecha as DateTime?)),
     errorFecha: identical(errorFecha, _sinCambio)
         ? this.errorFecha
         : errorFecha as String?,
     urgente: urgente ?? this.urgente,
-    fechaLimite: identical(fechaLimite, _sinCambio)
-        ? this.fechaLimite
-        : fechaLimite as DateTime?,
+    cuadrosLimite:
+        cuadrosLimite ??
+        (identical(fechaLimite, _sinCambio)
+            ? this.cuadrosLimite
+            : _cuadros(fechaLimite as DateTime?)),
     errorFechaLimite: identical(errorFechaLimite, _sinCambio)
         ? this.errorFechaLimite
         : errorFechaLimite as ErrorFechaLimite?,
@@ -335,3 +365,6 @@ class SolicitarEstado {
     estadoCuenta: estadoCuenta ?? this.estadoCuenta,
   );
 }
+
+FechaEnCuadros _cuadros(DateTime? fecha) =>
+    fecha == null ? FechaEnCuadros.vacia : FechaEnCuadros.de(fecha);

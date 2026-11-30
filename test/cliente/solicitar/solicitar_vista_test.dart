@@ -39,6 +39,21 @@ Future<void> tocar(
   await tester.pumpAndSettle();
 }
 
+/// Abre la hoja de días del selector [prefijo] (`publicar-fecha` o
+/// `publicar-limite`) y elige el día de [clave]; la hoja se cierra sola.
+Future<void> elegirDia(
+  WidgetTester tester,
+  String clave, {
+  String prefijo = 'publicar-fecha',
+}) async {
+  await tocar(tester, find.byKey(ValueKey('$prefijo-cuadro-dia')));
+  final dia = find.byKey(ValueKey(clave));
+  await tester.ensureVisible(dia);
+  await tester.pumpAndSettle();
+  await tester.tap(dia);
+  await tester.pumpAndSettle();
+}
+
 void main() {
   late RepositorioEspia repo;
   late SolicitarCubit cubit;
@@ -116,7 +131,7 @@ void main() {
 
     expect(find.text('3 de 4'), findsOneWidget);
     expect(botonHabilitado(tester), isFalse, reason: 'falta la fecha');
-    await tocar(tester, find.byKey(const ValueKey('fecha-2')));
+    await elegirDia(tester, 'fecha-2');
     await tocar(tester, find.byKey(const ValueKey('solicitar-observaciones')));
     await tester.enterText(
       find.byKey(const ValueKey('solicitar-observaciones')),
@@ -323,7 +338,7 @@ void main() {
       find.byKey(const ValueKey('publicar-sugerencia-urgente')),
       findsNothing,
     );
-    await tocar(tester, find.byKey(const ValueKey('fecha-0')));
+    await elegirDia(tester, 'fecha-0');
     expect(
       find.byKey(const ValueKey('publicar-sugerencia-urgente')),
       findsOneWidget,
@@ -346,8 +361,13 @@ void main() {
     expect(botonHabilitado(tester), isFalse, reason: 'falta la fecha límite');
 
     // Las fechas límite anteriores a la deseada no se ofrecen.
+    await tocar(
+      tester,
+      find.byKey(const ValueKey('publicar-limite-cuadro-dia')),
+    );
     expect(find.byKey(const ValueKey('fecha-limite-0')), findsNothing);
-    await tocar(tester, find.byKey(const ValueKey('fecha-limite-2')));
+    await tester.tap(find.byKey(const ValueKey('fecha-limite-2')));
+    await tester.pumpAndSettle();
     expect(cubit.state.fechaLimite, DateTime(2026, 11, 25));
     await tocar(tester, find.byKey(const ValueKey('motivo-plaga')));
     expect(cubit.state.motivoUrgencia, MotivoUrgencia.plaga);
@@ -802,8 +822,8 @@ void main() {
     expect(botonHabilitado(tester), isTrue);
   });
 
-  testWidgets('la fecha elegida pliega el calendario a una fila que lo '
-      'vuelve a abrir', (tester) async {
+  testWidgets('la fecha va en tres cuadros que abren una hoja de media '
+      'pantalla como mucho', (tester) async {
     final semantica = tester.ensureSemantics();
     prepararPantalla(tester, _telefono);
     await cubit.cargar();
@@ -815,38 +835,54 @@ void main() {
     await tester.pumpWidget(vista());
     await tester.pumpAndSettle();
 
-    // Sin fecha, abierto.
-    expect(find.byKey(const ValueKey('calendario-cambiar')), findsNothing);
-    await tocar(tester, find.byKey(const ValueKey('fecha-2')));
-    expect(find.byKey(const ValueKey('fecha-3')), findsNothing);
-    final resumen = find.bySemanticsLabel(
-      'Fecha deseada: jueves 26 de noviembre de 2026. Cambiar',
-    );
-    expect(resumen, findsOneWidget);
+    // Sin fecha, tres cuadros vacíos y ninguna rejilla en la pantalla.
+    expect(find.byKey(const ValueKey('fecha-2')), findsNothing);
+    expect(find.bySemanticsLabel('Día, sin elegir. Elegir'), findsOneWidget);
     expect(
-      tester.getSemantics(resumen),
-      isSemantics(isButton: true, hasTapAction: true),
+      tester
+          .getSize(find.byKey(const ValueKey('publicar-calendario-fecha')))
+          .height,
+      lessThan(80),
     );
-    final alto = tester.getSize(
-      find.byKey(const ValueKey('calendario-cambiar')),
+
+    // El mes elegido a medias vive en el cubit.
+    await tocar(
+      tester,
+      find.byKey(const ValueKey('publicar-fecha-cuadro-mes')),
     );
-    expect(alto.height, greaterThanOrEqualTo(48));
+    expect(
+      tester.getSize(find.byType(HojaInferiorCampo)).height,
+      lessThanOrEqualTo(_telefono.height * 0.5),
+    );
+    await tester.tap(find.byKey(const ValueKey('calendario-mes-2026-12')));
+    await tester.pumpAndSettle();
+    expect(cubit.state.cuadrosFecha, const FechaEnCuadros(anio: 2026, mes: 12));
+    expect(cubit.state.fecha, isNull);
+    expect(botonHabilitado(tester), isFalse, reason: 'falta el día');
 
-    await tocar(tester, find.byKey(const ValueKey('calendario-cambiar')));
-    expect(find.byKey(const ValueKey('fecha-3')), findsOneWidget);
-    expect(cubit.state.fecha, DateTime(2026, 11, 26), reason: 'no la borra');
+    await tocar(
+      tester,
+      find.byKey(const ValueKey('publicar-fecha-cuadro-dia')),
+    );
+    expect(find.text('Elige el día de diciembre de 2026'), findsOneWidget);
+    expect(
+      tester.getSize(find.byType(HojaInferiorCampo)).height,
+      lessThanOrEqualTo(_telefono.height * 0.5),
+    );
+    await tester.tap(find.bySemanticsLabel('martes 8 de diciembre de 2026'));
+    await tester.pumpAndSettle();
+    expect(find.byType(HojaInferiorCampo), findsNothing);
+    expect(cubit.state.fecha, DateTime(2026, 12, 8));
+    expect(find.bySemanticsLabel('Día, 8. Cambiar'), findsOneWidget);
+    expect(botonHabilitado(tester), isTrue);
 
-    // La fecha límite también se pliega al elegirla.
-    await tocar(tester, find.byKey(const ValueKey('fecha-2')));
+    // La fecha límite usa los mismos cuadros (con una fecha deseada dentro
+    // de su tope de 14 días).
+    cubit.elegirFecha(DateTime(2026, 11, 26));
+    await tester.pumpAndSettle();
     await tocar(tester, find.byKey(const ValueKey('publicar-urgente')));
-    await tocar(tester, find.byKey(const ValueKey('fecha-limite-4')));
-    expect(
-      find.bySemanticsLabel(
-        'Fecha límite: viernes 27 de noviembre de 2026. Cambiar',
-      ),
-      findsOneWidget,
-    );
-    expect(find.byKey(const ValueKey('fecha-limite-5')), findsNothing);
+    await elegirDia(tester, 'fecha-limite-4', prefijo: 'publicar-limite');
+    expect(cubit.state.fechaLimite, DateTime(2026, 11, 27));
     semantica.dispose();
   });
 }

@@ -554,11 +554,11 @@ class _CampoHectareas extends StatelessWidget {
 
 // ── Paso 3: cuándo ─────────────────────────────────────────────────────
 
-/// La propiedad elegida (con su foto), la fecha deseada en un calendario de
-/// año, mes y día (se puede pedir con meses de anticipación) que se pliega
-/// a una fila «fecha · Cambiar» al elegir el día (igual la fecha límite),
-/// la urgencia (interruptor, fecha límite y motivo), el contacto de
-/// referencia de una empresa y las observaciones para los pilotos. La app solo sugiere
+/// La propiedad elegida (con su foto), la fecha deseada en tres cuadros
+/// «Año | Mes | Día» que abren cada uno una hoja con sus opciones (se puede
+/// pedir con meses de anticipación; igual la fecha límite), la urgencia
+/// (interruptor, fecha límite y motivo), el contacto de referencia de una
+/// empresa y las observaciones para los pilotos. La app solo sugiere
 /// marcarla urgente: nunca la marca sola (ADR 0023).
 class PasoCuando extends StatefulWidget {
   const PasoCuando({required this.estado, super.key});
@@ -599,12 +599,8 @@ class _PasoCuandoState extends State<PasoCuando> {
         : null;
     final lote = e.lote;
     // La fecha límite va de hoy al tope y nunca antes de la fecha deseada.
-    final limiteDesde = e.fechasLimite.isEmpty
-        ? null
-        : e.fecha != null && e.fecha!.isAfter(e.fechasLimite.first)
-        ? e.fecha!
-        : e.fechasLimite.first;
-    final limiteHasta = e.fechasLimite.isEmpty ? null : e.fechasLimite.last;
+    final limiteDesde = e.primerDiaLimite;
+    final limiteHasta = e.ultimoDiaLimite;
     final sinLimitePosible =
         limiteDesde == null || limiteDesde.isAfter(limiteHasta!);
     return ListView(
@@ -618,21 +614,19 @@ class _PasoCuandoState extends State<PasoCuando> {
           ),
         _Etiqueta(l10n.publicarFechaDeseada),
         if (e.fechas.isNotEmpty)
-          _CajaCalendario(
-            child: CalendarioBloquesCampo(
-              key: const ValueKey('publicar-calendario-fecha'),
-              primerDia: e.fechas.first,
-              ultimoDia: e.fechas.last,
-              seleccionado: e.fecha,
-              alElegir: (dia) {
-                if (dia != e.fecha) HapticaCampo.seleccion();
-                cubit.elegirFecha(dia);
-              },
-              claveDia: (dia) =>
-                  ValueKey('fecha-${_diasEntre(e.fechas.first, dia)}'),
-              plegableAlElegir: true,
-              etiquetaResumen: l10n.publicarFechaDeseada,
-            ),
+          SelectorFechaTresCuadrosCampo(
+            key: const ValueKey('publicar-calendario-fecha'),
+            primerDia: e.fechas.first,
+            ultimoDia: e.fechas.last,
+            valor: e.cuadrosFecha,
+            etiqueta: l10n.publicarFechaDeseada,
+            prefijoClave: 'publicar-fecha',
+            alCambiar: (cuadros) {
+              HapticaCampo.seleccion();
+              cubit.cambiarCuadrosFecha(cuadros);
+            },
+            claveDia: (dia) =>
+                ValueKey('fecha-${_diasEntre(e.fechas.first, dia)}'),
           ),
         if (e.errorFecha != null) ...[
           const SizedBox(height: EspaciadoCampo.m),
@@ -701,25 +695,23 @@ class _PasoCuandoState extends State<PasoCuando> {
               error: true,
             )
           else ...[
-            _CajaCalendario(
-              child: CalendarioBloquesCampo(
-                key: const ValueKey('publicar-calendario-limite'),
-                primerDia: limiteDesde,
-                ultimoDia: limiteHasta,
-                seleccionado: e.fechaLimite,
-                alElegir: (dia) {
-                  if (dia != e.fechaLimite) HapticaCampo.seleccion();
-                  cubit.elegirFechaLimite(dia);
-                },
-                claveDia: (dia) => dia.isBefore(limiteDesde)
-                    ? null
-                    : ValueKey(
-                        'fecha-limite-'
-                        '${_diasEntre(e.fechasLimite.first, dia)}',
-                      ),
-                plegableAlElegir: true,
-                etiquetaResumen: l10n.publicarFechaLimite,
-              ),
+            SelectorFechaTresCuadrosCampo(
+              key: const ValueKey('publicar-calendario-limite'),
+              primerDia: limiteDesde,
+              ultimoDia: limiteHasta,
+              valor: e.cuadrosLimite,
+              etiqueta: l10n.publicarFechaLimite,
+              prefijoClave: 'publicar-limite',
+              alCambiar: (cuadros) {
+                HapticaCampo.seleccion();
+                cubit.cambiarCuadrosLimite(cuadros);
+              },
+              claveDia: (dia) => dia.isBefore(limiteDesde)
+                  ? null
+                  : ValueKey(
+                      'fecha-limite-'
+                      '${_diasEntre(e.fechasLimite.first, dia)}',
+                    ),
             ),
             _Ayuda(
               errorLimite ??
@@ -800,27 +792,6 @@ int _diasEntre(DateTime desde, DateTime hasta) =>
             ).difference(DateTime(desde.year, desde.month, desde.day)).inHours /
             24)
         .round();
-
-/// El calendario sobre una superficie de radio 18 con borde.
-class _CajaCalendario extends StatelessWidget {
-  const _CajaCalendario({required this.child});
-
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    final paleta = context.paleta;
-    return Container(
-      padding: const EdgeInsets.all(EspaciadoCampo.m),
-      decoration: BoxDecoration(
-        color: paleta.superficie,
-        borderRadius: BorderRadius.circular(RadioCampo.tarjetaCompacta),
-        border: Border.all(color: paleta.borde),
-      ),
-      child: child,
-    );
-  }
-}
 
 // ── Paso 4: precio ─────────────────────────────────────────────────────
 
