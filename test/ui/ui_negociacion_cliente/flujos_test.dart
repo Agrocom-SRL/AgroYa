@@ -628,13 +628,20 @@ void main() {
           find.text('Ronda 2 · tu respuesta reemplaza la oferta vigente'),
           findsOneWidget,
         );
-        expect(find.text('Bs 121/ha'), findsOneWidget);
-        expect(find.text('Bs 110/ha'), findsWidgets);
+        expect(
+          find.descendant(
+            of: find.byKey(const ValueKey('contraoferta-su-oferta')),
+            matching: find.text('Bs 121/ha'),
+          ),
+          findsOneWidget,
+        );
+        expect(find.text('Tu precio inicial: Bs 110/ha'), findsOneWidget);
         // Parte del punto medio entre su oferta y tu precio.
-        expect(find.text('Bs 115'), findsOneWidget);
+        expect(find.text('115'), findsOneWidget);
         await tester.tap(find.byKey(const ValueKey('selector-mas')));
         await asentar(tester, veces: 2);
-        expect(find.text('Bs 116'), findsOneWidget);
+        expect(find.text('116'), findsOneWidget);
+        expect(find.text('Contraofertar Bs 116/ha'), findsOneWidget);
         expect(
           find.descendant(
             of: find.byKey(const ValueKey('contraoferta-total')),
@@ -651,6 +658,10 @@ void main() {
           ),
           'Es mi tope',
         );
+        await tester.ensureVisible(
+          find.byKey(const ValueKey('contraoferta-enviar')),
+        );
+        await asentar(tester);
         await tester.tap(find.byKey(const ValueKey('contraoferta-enviar')));
         await asentar(tester, veces: 10);
 
@@ -661,7 +672,9 @@ void main() {
         expect(nueva.justificacionPrecio, 'Es mi tope');
         expect(find.byKey(const ValueKey('aviso-respuesta')), findsOneWidget);
         expect(find.text('Esperando la respuesta de Piloto B'), findsOneWidget);
-        expect(enTarjeta(nueva.id, find.text('Piloto B')), findsOneWidget);
+        // La letra va en la cabecera de la tarjeta y en su historial de
+        // rondas.
+        expect(enTarjeta(nueva.id, find.text('Piloto B')), findsNWidgets(2));
         expect(find.byKey(ValueKey('aceptar-${nueva.id}')), findsNothing);
       },
     );
@@ -701,8 +714,32 @@ void main() {
       expect(find.byKey(ValueKey('rechazar-${ultima.id}')), findsOneWidget);
       expect(find.textContaining('Última ronda'), findsWidgets);
       // El historial de rondas usa la letra, no el nombre.
-      expect(find.text('Ronda 5 · Piloto C: Bs 102/ha'), findsOneWidget);
-      expect(find.text('Ronda 4 · Tú: Bs 101/ha'), findsOneWidget);
+      final historial = find.byKey(ValueKey('historial-${ultima.id}'));
+      Finder fila(int n) => find.descendant(
+        of: historial,
+        matching: find.byKey(ValueKey('historial-ronda-$n')),
+      );
+      expect(
+        find.descendant(of: fila(5), matching: find.text('Piloto C')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: fila(5), matching: find.text('Bs 102/ha')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: fila(4), matching: find.text('Tú')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: fila(4), matching: find.text('Bs 101/ha')),
+        findsOneWidget,
+      );
+      // La última del piloto espera tu respuesta: va marcada «Vigente».
+      expect(
+        find.descendant(of: fila(5), matching: find.text('Vigente')),
+        findsOneWidget,
+      );
     });
 
     testWidgets('una oferta retirada mientras decidía se explica', (

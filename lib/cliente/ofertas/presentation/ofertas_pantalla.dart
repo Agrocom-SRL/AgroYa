@@ -242,7 +242,12 @@ class _ListaState extends State<_Lista> {
       tuPrecioInicial: s.precioHaPropuesto,
       hectareas: s.hectareas,
     );
-    if (escrita != null) {
+    if (escrita == null) return;
+    if (escrita.aceptar) {
+      // Aceptar desde la hoja sigue el mismo camino que el botón de la
+      // tarjeta: confirmación y la misma llamada.
+      if (mounted) await _aceptar(o, s);
+    } else {
       await cubit.contraofertar(
         o,
         escrita.precio,
@@ -688,24 +693,29 @@ class _Detalle extends StatelessWidget {
         if (o.ronda.isNotEmpty) ...[
           const SizedBox(height: EspaciadoCampo.m),
           Text(l10n.ofertasRondas, style: estiloEtiqueta),
-          const SizedBox(height: EspaciadoCampo.xs),
-          for (final r in [...o.ronda, o])
-            Padding(
-              padding: const EdgeInsets.only(bottom: EspaciadoCampo.xs),
-              child: Text(
-                l10n.ofertasRondaLinea(
-                  r.numero,
-                  r.autor == AutorOferta.cliente ? l10n.ofertasTu : nombre,
-                  FormatoMarketplace.bs(r.precioHa),
+          const SizedBox(height: EspaciadoCampo.s),
+          HistorialRondasCampo(
+            key: ValueKey('historial-${o.id}'),
+            rondas: [
+              for (final r in [...o.ronda, o])
+                RondaHistorialCampo(
+                  numero: r.numero,
+                  autor: r.autor == AutorOferta.cliente
+                      ? AutorRonda.cliente
+                      : AutorRonda.piloto,
+                  quien: r.autor == AutorOferta.cliente
+                      ? l10n.ofertasTu
+                      : nombre,
+                  precioHa: FormatoMarketplace.bsNumero(r.precioHa),
+                  total: FormatoMarketplace.bsNumero(r.montoEstimado),
+                  // La del piloto que espera tu respuesta.
+                  vigente:
+                      identical(r, o) &&
+                      r.autor != AutorOferta.cliente &&
+                      o.esperaAlCliente(ahora),
                 ),
-                style: TipografiaCampo.cifraSecundaria.copyWith(
-                  color: identical(r, o)
-                      ? paleta.texto
-                      : paleta.textoSecundario,
-                  fontWeight: identical(r, o) ? FontWeight.w700 : null,
-                ),
-              ),
-            ),
+            ],
+          ),
         ],
       ],
     );
