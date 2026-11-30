@@ -38,6 +38,7 @@ class MenuAccionesCampo extends StatelessWidget {
     required this.acciones,
     this.tooltip,
     this.colorIcono,
+    this.tamanoIcono = 24,
     super.key,
   });
 
@@ -47,6 +48,9 @@ class MenuAccionesCampo extends StatelessWidget {
   /// Color de los tres puntos; por defecto, el del texto. Sobre una
   /// cabecera verde va `paleta.sobreCabecera`.
   final Color? colorIcono;
+
+  /// Lado de los tres puntos (28 en la cabecera del perfil).
+  final double tamanoIcono;
 
   @override
   Widget build(BuildContext context) {
@@ -58,6 +62,7 @@ class MenuAccionesCampo extends StatelessWidget {
     return PopupMenuButton<AccionMenuCampo>(
       tooltip: tooltip ?? l10n.menuAccionesMas,
       icon: Icon(Icons.more_vert_rounded, color: colorIcono ?? paleta.texto),
+      iconSize: tamanoIcono,
       style: IconButton.styleFrom(
         minimumSize: const Size.square(ObjetivoTactilCampo.minimo),
       ),

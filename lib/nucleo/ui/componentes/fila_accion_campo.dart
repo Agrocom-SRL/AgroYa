@@ -49,6 +49,7 @@ class FilaAjusteCampo extends StatelessWidget {
     final colorTitulo = destructiva ? paleta.error : paleta.texto;
     return Semantics(
       button: alToque != null,
+      onTap: alToque,
       label: detalle == null ? titulo : '$titulo. $detalle',
       excludeSemantics: true,
       child: PresionableCampo(

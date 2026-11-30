@@ -9,7 +9,6 @@ import '../../auth/cuenta/presentation/cambiar_contrasena_pantalla.dart'
 import '../../auth/cuenta/presentation/eliminar_cuenta_pantalla.dart';
 import '../../auth/cuenta/presentation/textos_cuenta_seguridad.dart';
 import '../../auth/cuenta/presentation/verificar_telefono_hoja.dart';
-import '../../ui/componentes/boton_secundario_campo.dart';
 import '../../ui/componentes/fila_accion_campo.dart';
 import '../../ui/paleta_campo.dart';
 import '../datos/domain/datos_personales_repositorio.dart';
@@ -164,8 +163,10 @@ class GrupoPrivacidadPerfil extends StatelessWidget {
   }
 }
 
-/// «Cerrar sesión» al pie del perfil: botón secundario que pide
-/// confirmación antes de salir.
+/// «Cerrar sesión» al pie del perfil: un grupo de una sola fila que pide
+/// confirmación antes de salir. Es una fila y no un botón de contorno: un
+/// `OutlinedButton` al final de la lista rompía el árbol de semántica al
+/// cambiar el tema desde Apariencia.
 class BotonCerrarSesionPerfil extends StatelessWidget {
   const BotonCerrarSesionPerfil({required this.alSalir, super.key});
 
@@ -174,12 +175,15 @@ class BotonCerrarSesionPerfil extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
-    return BotonSecundarioCampo(
-      key: const Key('perfil-cerrar-sesion'),
-      texto: t.ajustesCerrarSesion,
-      icono: Icons.logout_rounded,
-      anchoCompleto: true,
-      onPressed: () => _confirmar(context),
+    return GrupoFilasCampo(
+      filas: [
+        FilaAjusteCampo(
+          clave: const Key('perfil-cerrar-sesion'),
+          icono: Icons.logout_rounded,
+          titulo: t.ajustesCerrarSesion,
+          alToque: () => _confirmar(context),
+        ),
+      ],
     );
   }
 

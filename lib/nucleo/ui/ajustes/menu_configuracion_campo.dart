@@ -45,6 +45,9 @@ class MenuConfiguracionCampo extends StatelessWidget {
       key: const Key('perfil-menu'),
       tooltip: t.ajustesMenuTooltip,
       colorIcono: context.paleta.sobreCabecera,
+      // 28 en un botón de 48: la cabecera lo corre 10 para que el ícono
+      // quede al ras del margen, igual que la insignia del otro lado.
+      tamanoIcono: 28,
       acciones: [
         AccionMenuCampo(
           clave: claves[0],
