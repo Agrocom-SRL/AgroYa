@@ -14,6 +14,7 @@ import '../../../ui/campo_formulario_marketplace.dart';
 import '../../../ui/marketplace_ui.dart';
 import '../domain/acceso_proveedor.dart';
 import 'acceso_cubit.dart';
+import 'lienzo_acceso_piloto.dart';
 import 'portada_piloto_pantalla.dart';
 import 'registro_proveedor_pantalla.dart';
 
@@ -62,7 +63,14 @@ class _PuertaAccesoState extends State<PuertaAcceso> {
         ),
         AccesoSinSesion() when _verPortada => PortadaPilotoPantalla(
           alEntrar: () => setState(() => _verPortada = false),
-          alRegistrarse: permiteRegistro ? () => abrirRegistro(context) : null,
+          // El alta se abre sobre el ingreso: «Ya tienes una cuenta» y el
+          // cierre del registro vuelven al ingreso, no a la portada.
+          alRegistrarse: permiteRegistro
+              ? () {
+                  setState(() => _verPortada = false);
+                  abrirRegistro(context);
+                }
+              : null,
         ),
         AccesoSinSesion() => IngresoProveedorPantalla(
           estado: estado,
@@ -84,6 +92,11 @@ class _PuertaAccesoState extends State<PuertaAcceso> {
   }
 }
 
+/// Ingreso del piloto con el lenguaje del ingreso del cliente: la marca con
+/// el distintivo «Piloto», el título, usuario y contraseña en campos del
+/// catálogo y una sola acción principal. Requiere red: si falla, el aviso
+/// dice por qué (sin señal va como alerta con su ícono) y lo escrito se
+/// conserva. Debajo, «Olvidé mi contraseña» y el alta del piloto.
 class IngresoProveedorPantalla extends StatefulWidget {
   const IngresoProveedorPantalla({
     required this.estado,
@@ -105,6 +118,7 @@ class _IngresoProveedorPantallaState extends State<IngresoProveedorPantalla> {
   final _clave = GlobalKey<FormState>();
   final _usuario = TextEditingController();
   final _contrasena = TextEditingController();
+  bool _intentado = false;
 
   @override
   void dispose() {
@@ -127,7 +141,9 @@ class _IngresoProveedorPantallaState extends State<IngresoProveedorPantalla> {
   }
 
   void _entrar() {
+    setState(() => _intentado = true);
     if (!(_clave.currentState?.validate() ?? false)) return;
+    FocusScope.of(context).unfocus();
     context.read<AccesoCubit>().ingresar(_usuario.text, _contrasena.text);
   }
 
@@ -137,109 +153,138 @@ class _IngresoProveedorPantallaState extends State<IngresoProveedorPantalla> {
     final texto = Theme.of(context).textTheme;
     final paleta = context.paleta;
     final e = widget.estado;
-    return Scaffold(
-      body: SafeArea(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 480),
-            child: ListView(
-              padding: const EdgeInsets.all(EspaciadoCampo.xl),
-              children: [
-                const EncabezadoDeMarca(rol: RolApp.piloto),
-                const SizedBox(height: EspaciadoCampo.xl),
-                Text(
-                  l10n.proveedorAccesoEntraCuenta,
-                  style: texto.headlineMedium,
+    final mensaje = e.mensaje;
+    final enlace = TextButton.styleFrom(
+      minimumSize: const Size(
+        ObjetivoTactilCampo.guantes,
+        ObjetivoTactilCampo.guantes,
+      ),
+      foregroundColor: paleta.acentoTexto,
+    );
+    return LienzoAccesoPiloto(
+      child: Form(
+        key: _clave,
+        autovalidateMode: _intentado
+            ? AutovalidateMode.onUserInteraction
+            : AutovalidateMode.disabled,
+        child: AutofillGroup(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const EncabezadoDeMarca(rol: RolApp.piloto),
+              const SizedBox(height: EspaciadoCampo.xl),
+              Text(
+                l10n.proveedorAccesoEntraCuenta,
+                style: texto.headlineMedium,
+              ),
+              const SizedBox(height: EspaciadoCampo.s),
+              Text(
+                l10n.proveedorAccesoConUsuarioContrasena,
+                style: texto.bodyLarge?.copyWith(color: paleta.textoSecundario),
+              ),
+              const SizedBox(height: EspaciadoCampo.xl),
+              AnimatedSwitcher(
+                duration: MovimientoCampo.duracion(
+                  context,
+                  MovimientoCampo.media,
                 ),
-                const SizedBox(height: EspaciadoCampo.xs),
-                Text(
-                  l10n.proveedorAccesoConUsuarioContrasena,
-                  style: texto.bodyLarge?.copyWith(
-                    color: paleta.textoSecundario,
-                  ),
-                ),
-                const SizedBox(height: EspaciadoCampo.xl),
-                if (e.mensaje != null) ...[
-                  Semantics(
-                    liveRegion: true,
-                    child: AvisoMarketplace(
-                      mensaje: e.mensaje!,
-                      tono: TonoAviso.error,
-                    ),
-                  ),
-                  const SizedBox(height: EspaciadoCampo.l),
-                ],
-                Form(
-                  key: _clave,
-                  child: Column(
-                    children: [
-                      CampoFormularioMarketplace(
-                        etiqueta: l10n.proveedorAccesoUsuario,
-                        controller: _usuario,
-                        enabled: !e.enviando,
-                        autofillHints: const [AutofillHints.username],
-                        textInputAction: TextInputAction.next,
-                        validator: (v) => (v ?? '').trim().isEmpty
-                            ? l10n.proveedorAccesoEscribeUsuario
-                            : null,
+                switchInCurve: MovimientoCampo.entrada,
+                switchOutCurve: MovimientoCampo.salida,
+                child: mensaje == null
+                    ? const SizedBox(width: double.infinity)
+                    : Padding(
+                        key: ValueKey(mensaje),
+                        padding: const EdgeInsets.only(
+                          bottom: EspaciadoCampo.l,
+                        ),
+                        child: Semantics(
+                          liveRegion: true,
+                          child: AvisoMarketplace(
+                            mensaje: mensaje,
+                            tono: e.sinConexion || e.sesionVencida
+                                ? TonoAviso.alerta
+                                : TonoAviso.error,
+                            icono: e.sinConexion
+                                ? Icons.wifi_off_rounded
+                                : null,
+                          ),
+                        ),
                       ),
-                      const SizedBox(height: EspaciadoCampo.l),
-                      CampoFormularioMarketplace(
-                        etiqueta: l10n.proveedorAccesoContrasena,
-                        controller: _contrasena,
-                        enabled: !e.enviando,
-                        obscureText: true,
-                        autofillHints: const [AutofillHints.password],
-                        textInputAction: TextInputAction.done,
-                        onFieldSubmitted: (_) => _entrar(),
-                        validator: (v) => (v ?? '').isEmpty
-                            ? l10n.proveedorAccesoEscribeContrasena
-                            : null,
+              ),
+              CampoFormularioMarketplace(
+                key: const Key('ingreso-usuario'),
+                etiqueta: l10n.proveedorAccesoUsuario,
+                controller: _usuario,
+                enabled: !e.enviando,
+                autofillHints: const [AutofillHints.username],
+                textInputAction: TextInputAction.next,
+                validator: (v) => (v ?? '').trim().isEmpty
+                    ? l10n.proveedorAccesoEscribeUsuario
+                    : null,
+              ),
+              const SizedBox(height: EspaciadoCampo.l),
+              CampoFormularioMarketplace(
+                key: const Key('ingreso-contrasena'),
+                etiqueta: l10n.proveedorAccesoContrasena,
+                controller: _contrasena,
+                enabled: !e.enviando,
+                obscureText: true,
+                keyboardType: TextInputType.visiblePassword,
+                autofillHints: const [AutofillHints.password],
+                textInputAction: TextInputAction.done,
+                onFieldSubmitted: (_) => _entrar(),
+                validator: (v) => (v ?? '').isEmpty
+                    ? l10n.proveedorAccesoEscribeContrasena
+                    : null,
+              ),
+              const SizedBox(height: EspaciadoCampo.xl),
+              BotonPrincipalMarketplace(
+                key: const Key('ingreso-entrar'),
+                texto: l10n.proveedorAccesoEntrar,
+                alto: ObjetivoTactilCampo.guantes,
+                cargando: e.enviando,
+                onPressed: e.enEspera ? null : _entrar,
+              ),
+              const SizedBox(height: EspaciadoCampo.xs),
+              Center(
+                child: TextButton(
+                  key: const Key('ingreso-recuperar'),
+                  style: enlace,
+                  onPressed: e.enviando ? null : _recuperarAcceso,
+                  child: Text(l10n.cuentaOlvideContrasena),
+                ),
+              ),
+              if (widget.permiteRegistro) ...[
+                const SizedBox(height: EspaciadoCampo.s),
+                Center(
+                  child: Wrap(
+                    alignment: WrapAlignment.center,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      Text(
+                        l10n.accesoPrimeraVezAgrocom,
+                        style: texto.bodyMedium?.copyWith(
+                          color: paleta.textoSecundario,
+                        ),
+                      ),
+                      TextButton(
+                        key: const Key('ingreso-registro'),
+                        style: enlace,
+                        onPressed: e.enviando
+                            ? null
+                            : () => abrirRegistro(context),
+                        child: Text(l10n.proveedorAccesoRegistrate),
                       ),
                     ],
                   ),
                 ),
-                const SizedBox(height: EspaciadoCampo.xl),
-                BotonPrincipalMarketplace(
-                  texto: l10n.proveedorAccesoEntrar,
-                  cargando: e.enviando,
-                  onPressed: e.enEspera ? null : _entrar,
-                ),
-                const SizedBox(height: EspaciadoCampo.s),
-                TextButton(
-                  key: const Key('ingreso-recuperar'),
-                  style: TextButton.styleFrom(
-                    minimumSize: const Size.fromHeight(
-                      ObjetivoTactilCampo.guantes,
-                    ),
-                  ),
-                  onPressed: e.enviando ? null : _recuperarAcceso,
-                  child: Text(l10n.cuentaOlvideContrasena),
-                ),
-                if (widget.permiteRegistro) ...[
-                  const SizedBox(height: EspaciadoCampo.l),
-                  TextButton(
-                    style: TextButton.styleFrom(
-                      minimumSize: const Size.fromHeight(
-                        ObjetivoTactilCampo.guantes,
-                      ),
-                    ),
-                    onPressed: e.enviando ? null : () => abrirRegistro(context),
-                    child: Text(l10n.proveedorAccesoSoyPilotoQuieroRegistrarme),
-                  ),
-                ],
-                if (widget.nota != null) ...[
-                  const SizedBox(height: EspaciadoCampo.xl),
-                  Text(
-                    widget.nota!,
-                    textAlign: TextAlign.center,
-                    style: texto.bodySmall?.copyWith(
-                      color: paleta.textoSecundario,
-                    ),
-                  ),
-                ],
               ],
-            ),
+              if (widget.nota != null) ...[
+                const SizedBox(height: EspaciadoCampo.l),
+                AvisoMarketplace(mensaje: widget.nota!),
+              ],
+            ],
           ),
         ),
       ),

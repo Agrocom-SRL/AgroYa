@@ -24,11 +24,16 @@ final class AccesoSinSesion extends AccesoEstado {
     this.enviando = false,
     this.sesionVencida = false,
     this.esperaSegundos = 0,
+    this.sinConexion = false,
   });
 
   final String? mensaje;
   final bool enviando;
   final bool sesionVencida;
+
+  /// El último intento falló por falta de red: el ingreso lo muestra como
+  /// aviso de señal (no como error) y conserva lo escrito.
+  final bool sinConexion;
 
   /// Segundos que faltan para poder reintentar tras un `429`.
   final int esperaSegundos;
@@ -182,7 +187,12 @@ class AccesoCubit extends Cubit<AccesoEstado> {
         _esperar(e.esperaSegundos ?? esperaPorDefecto.inSeconds);
         return;
       }
-      emit(AccesoSinSesion(mensaje: _mensaje(e)));
+      emit(
+        AccesoSinSesion(
+          mensaje: _mensaje(e),
+          sinConexion: e.motivo == MotivoFalloAcceso.sinConexion,
+        ),
+      );
     }
   }
 
