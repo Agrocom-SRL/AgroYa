@@ -1,10 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../l10n/app_localizations.dart';
-import '../../flavor.dart';
-import '../colores_campo.dart';
 import '../paleta_campo.dart';
-import '../tema_campo.dart';
 import '../tokens_campo.dart';
 
 /// Barra de avance de radio píldora, p. ej. litros cargados sobre la
@@ -12,8 +9,9 @@ import '../tokens_campo.dart';
 /// [fraccion] se acota a `[0, 1]` y la barra se desliza hasta el valor nuevo
 /// en vez de saltar (con «reducir movimiento», salta).
 ///
-/// En el `piloto` (modo campo) va en track oscuro con relleno verde hoja; en
-/// el `cliente`, en el borde de la paleta con relleno en el acento legible.
+/// Lee la paleta activa en los dos flavors: pista en el borde de la paleta
+/// y relleno en el acento legible (green-700 en claro, el verde vivo en el
+/// oscuro de campo).
 /// Con [etiqueta] el lector de pantalla la anuncia («Avance: 46,8 ha de 120
 /// ha», «39 %»); sin ella es decorativa.
 class BarraProgresoCampo extends StatelessWidget {
@@ -36,12 +34,9 @@ class BarraProgresoCampo extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final objetivo = fraccion.clamp(0.0, 1.0);
-    final cliente = context.temaCampo.flavor == Flavor.cliente;
     final paleta = context.paleta;
-    final fondo = cliente
-        ? paleta.borde
-        : ColoresCampo.fondoProfundo.withValues(alpha: 0.5);
-    final relleno = cliente ? paleta.acentoTexto : ColoresCampo.acentoHoja;
+    final fondo = paleta.borde;
+    final relleno = paleta.acentoTexto;
     final barra = ClipRRect(
       borderRadius: BorderRadius.circular(RadioCampo.capsula),
       child: TweenAnimationBuilder<double>(

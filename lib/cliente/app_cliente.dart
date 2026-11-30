@@ -166,6 +166,8 @@ class _ShellClienteState extends State<ShellCliente> {
           icono: Icons.list_alt_outlined,
           iconoActivo: Icons.list_alt_rounded,
           etiqueta: t.navSolicitudes,
+          // La cabecera verde llega por detrás de la barra de estado.
+          bajoBarraEstado: true,
         ),
         DestinoCampo(
           icono: Icons.person_outline_rounded,

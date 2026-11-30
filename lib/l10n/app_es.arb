@@ -2160,5 +2160,20 @@
   "perfilEstadoAprobado": "Aprobado",
   "perfilEstadoEnRevision": "En revisión",
   "perfilEstadoRechazado": "Rechazado",
-  "perfilEstadoSuspendido": "Suspendido"
+  "perfilEstadoSuspendido": "Suspendido",
+  "listaOfertasContador": "{cantidad, plural, =1{1 oferta} other{{cantidad} ofertas}}",
+  "@listaOfertasContador": {"placeholders": {"cantidad": {"type": "int"}}},
+  "listaDeHectareas": "de {total} ha",
+  "@listaDeHectareas": {"placeholders": {"total": {"type": "String"}}},
+  "listaAvanceSemantica": "Avance: {ejecutadas} de {total} ha, {porcentaje} %",
+  "@listaAvanceSemantica": {"placeholders": {"ejecutadas": {"type": "String"}, "total": {"type": "String"}, "porcentaje": {"type": "String"}}},
+  "listaTotalSemantica": "Total: {monto}",
+  "@listaTotalSemantica": {"placeholders": {"monto": {"type": "String"}}},
+  "serviciosFiltroTodos": "Todos",
+  "serviciosFiltroEnCurso": "En curso",
+  "serviciosFiltroTerminados": "Terminados",
+  "serviciosFiltroVacioEnCurso": "No tienes servicios en curso",
+  "serviciosFiltroVacioEnCursoDetalle": "Cuando el cliente te elija, el servicio aparece aquí para trabajarlo sin señal.",
+  "serviciosFiltroVacioTerminados": "Todavía no terminaste servicios",
+  "serviciosFiltroVacioTerminadosDetalle": "Al cerrar un servicio con sus hectáreas, queda aquí con el precio final."
 }

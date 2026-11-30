@@ -130,6 +130,18 @@ class _SeguimientoConUbicacion implements SeguimientoRepositorio {
       _base.marcarLeidos(id, cursor);
 }
 
+/// Decodifica las fotos empaquetadas que ya están en pantalla (las del
+/// cultivo de cada tarjeta), para que el golden no las capture a medias.
+Future<void> _decodificarFotos(WidgetTester tester) async {
+  await tester.runAsync(() async {
+    for (final e in find.byType(Image).evaluate()) {
+      final imagen = (e.widget as Image).image;
+      if (imagen is AssetImage) await precacheImage(imagen, e);
+    }
+  });
+  await tester.pump();
+}
+
 Widget _historial() => Scaffold(
   body: SafeArea(child: HistorialPantalla(reloj: () => ahoraDePrueba)),
 );
@@ -217,6 +229,7 @@ void main() {
   group('historial', () {
     matriz('historial', (tester, v) async {
       await abrir(tester, almacenDePrueba(), _historial(), v);
+      await _decodificarFotos(tester);
     });
 
     unica('historial_cargando', (tester, v) async {
@@ -252,6 +265,7 @@ void main() {
     unica('historial_sin_conexion', (tester, v) async {
       final almacen = almacenDePrueba()..sinRed = true;
       await abrir(tester, almacen, _historial(), v);
+      await _decodificarFotos(tester);
     });
   });
 

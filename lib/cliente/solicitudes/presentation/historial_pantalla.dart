@@ -1,20 +1,21 @@
-import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../../nucleo/marketplace/ui/marketplace_ui.dart';
 import '../../../nucleo/ui/componentes/componentes_campo.dart';
-import '../../../nucleo/ui/paleta_campo.dart';
 import '../../../nucleo/ui/tokens_campo.dart';
+import '../../../nucleo/ui/transiciones_campo.dart';
 import '../../comun/presentation/estado_falla.dart';
 import '../domain/solicitudes_repositorio.dart';
 import 'historial_cubit.dart';
 import 'solicitud_detalle_pantalla.dart';
 import 'tarjeta_solicitud.dart';
 
-/// Todos los servicios del cliente: cuánto lleva fumigado, un filtro simple
-/// y la lista.
+/// «Mis solicitudes»: la cabecera verde con pasto (la de las páginas del
+/// perfil) con cuánto lleva fumigado el cliente y un gráfico bajo de los
+/// últimos meses, los filtros en cápsulas con su cifra y la lista de
+/// tarjetas con foto.
 class HistorialPantalla extends StatelessWidget {
   const HistorialPantalla({
     this.reloj = DateTime.now,
@@ -47,136 +48,156 @@ class _Vista extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final margen = EspaciadoCampo.margenLateral(
-      MediaQuery.sizeOf(context).width,
-    );
     return BlocBuilder<HistorialCubit, HistorialEstado>(
       builder: (context, estado) {
         final cubit = context.read<HistorialCubit>();
-        if (estado.fase == FaseHistorial.error) {
-          return EstadoFalla(
-            sinConexion: estado.sinConexion,
-            queNoCargo: l10n.solicitudesTusSolicitudes,
-            alReintentar: cubit.reintentar,
-          );
-        }
-        final cargando = estado.fase == FaseHistorial.cargando;
-        final visibles = estado.visibles;
-        return Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 720),
-            child: ListView(
-              padding: EdgeInsets.fromLTRB(
-                margen,
-                EspaciadoCampo.xl,
-                margen,
-                EspaciadoCampo.xxl,
-              ),
-              children: [
-                Semantics(
-                  header: true,
-                  child: Text(
-                    l10n.solicitudesMisSolicitudes,
-                    style: Theme.of(context).textTheme.headlineMedium,
-                  ),
-                ),
-                const SizedBox(height: EspaciadoCampo.l),
-                if (cargando)
-                  const _Cargando()
-                else ...[
-                  if (estado.sinConexion) ...[
-                    AvisoMarketplace(
-                      tono: TonoAviso.alerta,
-                      icono: Icons.wifi_off_rounded,
-                      mensaje: l10n.solicitudesSinConexionVesUltimo,
-                    ),
-                    const SizedBox(height: EspaciadoCampo.l),
-                  ],
-                  if (estado.totalCompletados > 0) ...[
-                    _Resumen(estado: estado, hasta: reloj()),
-                    const SizedBox(height: EspaciadoCampo.xl),
-                  ],
-                  SizedBox(
-                    width: double.infinity,
-                    child: SegmentedButton<FiltroHistorial>(
-                      showSelectedIcon: false,
-                      // Con el texto ampliado los segmentos se apilan para
-                      // que ninguna palabra se corte.
-                      direction: MediaQuery.textScalerOf(context).scale(1) > 1.3
-                          ? Axis.vertical
-                          : Axis.horizontal,
-                      segments: [
-                        ButtonSegment(
-                          value: FiltroHistorial.todos,
-                          label: Text(l10n.solicitudesTodos),
-                        ),
-                        ButtonSegment(
-                          value: FiltroHistorial.activos,
-                          label: Text(l10n.solicitudesActivos),
-                        ),
-                        ButtonSegment(
-                          value: FiltroHistorial.completados,
-                          label: Text(l10n.solicitudesListos),
-                        ),
-                      ],
-                      selected: {estado.filtro},
-                      onSelectionChanged: (v) {
-                        HapticaCampo.seleccion();
-                        cubit.filtrar(v.first);
-                      },
-                    ),
-                  ),
-                  const SizedBox(height: EspaciadoCampo.l),
-                  if (visibles.isEmpty)
-                    EstadoVacioMarketplace(
-                      icono: Icons.inbox_outlined,
-                      titulo: switch (estado.filtro) {
-                        FiltroHistorial.todos =>
-                          l10n.solicitudesTodaviaPublicasteSolicitudes,
-                        FiltroHistorial.activos =>
-                          l10n.solicitudesHaySolicitudesCurso,
-                        FiltroHistorial.completados =>
-                          l10n.solicitudesTodaviaHayServiciosTerminados,
-                      },
-                      detalle: switch (estado.filtro) {
-                        FiltroHistorial.completados =>
-                          l10n.solicitudesCuandoPilotoTerminaQueda,
-                        _ => l10n.solicitudesPublicaLoteComparaLas,
-                      },
-                      etiquetaAccion:
-                          estado.filtro == FiltroHistorial.completados ||
-                              alPublicar == null
-                          ? null
-                          : AppLocalizations.of(context).publicarLote,
-                      alAccion: estado.filtro == FiltroHistorial.completados
-                          ? null
-                          : alPublicar,
-                    )
-                  else
-                    for (final s in visibles) ...[
-                      TarjetaSolicitud(
-                        key: ValueKey('solicitud-${s.id}'),
-                        solicitud: s,
-                        onTap: () => Navigator.of(context).push(
-                          MaterialPageRoute<void>(
-                            builder: (_) =>
-                                SolicitudDetallePantalla(solicitudId: s.id),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: EspaciadoCampo.m),
-                    ],
-                ],
-              ],
+        final listo = estado.fase == FaseHistorial.listo;
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            CabeceraVerdeCampo(
+              titulo: l10n.solicitudesMisSolicitudes,
+              conPasto: true,
+              pie: listo && estado.totalCompletados > 0
+                  ? _Resumen(estado: estado, hasta: reloj())
+                  : null,
             ),
-          ),
+            Expanded(
+              child: AnimatedSwitcher(
+                duration: MovimientoCampo.duracion(
+                  context,
+                  MovimientoCampo.media,
+                ),
+                switchInCurve: MovimientoCampo.entrada,
+                switchOutCurve: MovimientoCampo.salida,
+                // Cada estado ocupa todo el cuerpo (el esqueleto, a lo ancho).
+                layoutBuilder: (actual, anteriores) => Stack(
+                  fit: StackFit.expand,
+                  children: [...anteriores, ?actual],
+                ),
+                child: switch (estado.fase) {
+                  FaseHistorial.error => EstadoFalla(
+                    key: const ValueKey('historial-error'),
+                    sinConexion: estado.sinConexion,
+                    queNoCargo: l10n.solicitudesTusSolicitudes,
+                    alReintentar: cubit.reintentar,
+                  ),
+                  FaseHistorial.cargando => const _Cargando(
+                    key: ValueKey('historial-cargando'),
+                  ),
+                  FaseHistorial.listo => _Lista(
+                    key: const ValueKey('historial-lista'),
+                    estado: estado,
+                    alPublicar: alPublicar,
+                  ),
+                },
+              ),
+            ),
+          ],
         );
       },
     );
   }
 }
 
-/// Cuánto lleva fumigado el cliente y cómo se repartió en los últimos meses.
+/// Margen lateral del cliente con el ancho de lectura acotado en tableta.
+EdgeInsets _relleno(double ancho) {
+  final lado = ancho > _anchoLectura + EspaciadoCampo.margenCliente * 2
+      ? (ancho - _anchoLectura) / 2
+      : EspaciadoCampo.margenCliente;
+  return EdgeInsets.fromLTRB(lado, EspaciadoCampo.l, lado, EspaciadoCampo.xl);
+}
+
+const double _anchoLectura = 720;
+
+class _Lista extends StatelessWidget {
+  const _Lista({required this.estado, this.alPublicar, super.key});
+
+  final HistorialEstado estado;
+  final VoidCallback? alPublicar;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final cubit = context.read<HistorialCubit>();
+    final visibles = estado.visibles;
+    return LayoutBuilder(
+      builder: (context, restricciones) => ListView(
+        padding: _relleno(restricciones.maxWidth),
+        children: [
+          if (estado.sinConexion) ...[
+            AvisoMarketplace(
+              tono: TonoAviso.alerta,
+              icono: Icons.wifi_off_rounded,
+              mensaje: l10n.solicitudesSinConexionVesUltimo,
+            ),
+            const SizedBox(height: EspaciadoCampo.m),
+          ],
+          if (estado.servicios.isNotEmpty) ...[
+            Wrap(
+              spacing: EspaciadoCampo.s,
+              children: [
+                for (final (filtro, etiqueta) in [
+                  (FiltroHistorial.todos, l10n.solicitudesTodos),
+                  (FiltroHistorial.activos, l10n.solicitudesActivos),
+                  (FiltroHistorial.completados, l10n.solicitudesListos),
+                ])
+                  FiltroChipCampo(
+                    key: ValueKey('historial-filtro-${filtro.name}'),
+                    etiqueta: etiqueta,
+                    cifra: estado.cantidad(filtro),
+                    seleccionado: estado.filtro == filtro,
+                    onTap: () => cubit.filtrar(filtro),
+                  ),
+              ],
+            ),
+            const SizedBox(height: EspaciadoCampo.s),
+          ],
+          if (visibles.isEmpty)
+            EstadoVacioMarketplace(
+              icono: Icons.inbox_outlined,
+              titulo: switch (estado.filtro) {
+                FiltroHistorial.todos =>
+                  l10n.solicitudesTodaviaPublicasteSolicitudes,
+                FiltroHistorial.activos => l10n.solicitudesHaySolicitudesCurso,
+                FiltroHistorial.completados =>
+                  l10n.solicitudesTodaviaHayServiciosTerminados,
+              },
+              detalle: switch (estado.filtro) {
+                FiltroHistorial.completados =>
+                  l10n.solicitudesCuandoPilotoTerminaQueda,
+                _ => l10n.solicitudesPublicaLoteComparaLas,
+              },
+              etiquetaAccion:
+                  estado.filtro == FiltroHistorial.completados ||
+                      alPublicar == null
+                  ? null
+                  : l10n.publicarLote,
+              alAccion: estado.filtro == FiltroHistorial.completados
+                  ? null
+                  : alPublicar,
+            )
+          else
+            for (final s in visibles) ...[
+              TarjetaSolicitud(
+                key: ValueKey('solicitud-${s.id}'),
+                solicitud: s,
+                onTap: () => Navigator.of(context).push(
+                  TransicionesCampo.detalle<void>(
+                    (_) => SolicitudDetallePantalla(solicitudId: s.id),
+                  ),
+                ),
+              ),
+              const SizedBox(height: EspaciadoCampo.m),
+            ],
+        ],
+      ),
+    );
+  }
+}
+
+/// Cuánto lleva fumigado el cliente y cómo se repartió en los últimos seis
+/// meses, en el pie de la cabecera.
 class _Resumen extends StatelessWidget {
   const _Resumen({required this.estado, required this.hasta});
 
@@ -201,119 +222,53 @@ class _Resumen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final paleta = context.paleta;
-    final texto = Theme.of(context).textTheme;
-    final meses = estado.hectareasPorMes(hasta: hasta);
-    final nombresMes = _meses(l10n);
-    // La proporción exacta se convierte a `double` solo para dibujar.
-    final altos = [for (final m in meses) m.hectareas.toDouble()];
-    final maximo = altos.fold<double>(0, (a, b) => a > b ? a : b);
-    final total = FormatoMarketplace.hectareas(estado.hectareasFumigadas);
-    final servicios = estado.totalCompletados;
-    final estiloEje = texto.labelSmall?.copyWith(color: paleta.textoSecundario);
-    return SuperficieMarketplace(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            l10n.solicitudesFumigadoConAgrocom,
-            style: texto.bodyMedium?.copyWith(color: paleta.textoSecundario),
-          ),
-          Text(
-            total,
-            style: texto.headlineMedium?.copyWith(color: paleta.acentoTexto),
-          ),
-          Text(
-            l10n.historialEnServicios(servicios),
-            style: texto.bodyMedium?.copyWith(color: paleta.textoSecundario),
-          ),
-          if (maximo > 0) ...[
-            const SizedBox(height: EspaciadoCampo.l),
-            SizedBox(
-              height: 120,
-              child: Semantics(
-                label: l10n.historialSemanticaHectareasPorMes(
-                  [
-                    for (final m in meses)
-                      '${nombresMes[m.mes.month - 1]} ${FormatoMarketplace.hectareas(m.hectareas)}',
-                  ].join(', '),
-                ),
-                child: ExcludeSemantics(
-                  child: BarChart(
-                    duration: MovimientoCampo.duracion(
-                      context,
-                      MovimientoCampo.media,
-                    ),
-                    BarChartData(
-                      alignment: BarChartAlignment.spaceAround,
-                      maxY: maximo * 1.25,
-                      gridData: const FlGridData(show: false),
-                      borderData: FlBorderData(show: false),
-                      barTouchData: BarTouchData(enabled: false),
-                      titlesData: FlTitlesData(
-                        leftTitles: const AxisTitles(),
-                        rightTitles: const AxisTitles(),
-                        topTitles: const AxisTitles(),
-                        bottomTitles: AxisTitles(
-                          sideTitles: SideTitles(
-                            showTitles: true,
-                            reservedSize: EspaciadoCampo.xl,
-                            getTitlesWidget: (v, _) => Padding(
-                              padding: const EdgeInsets.only(
-                                top: EspaciadoCampo.xs,
-                              ),
-                              child: Text(
-                                nombresMes[meses[v.toInt()].mes.month - 1],
-                                // El eje es decorativo: el dato va en la
-                                // etiqueta accesible y en el total.
-                                textScaler: TextScaler.noScaling,
-                                style: estiloEje,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                      barGroups: [
-                        for (var i = 0; i < altos.length; i++)
-                          BarChartGroupData(
-                            x: i,
-                            barRods: [
-                              BarChartRodData(
-                                toY: altos[i],
-                                width: EspaciadoCampo.xl,
-                                color: i == altos.length - 1
-                                    ? paleta.acentoTexto
-                                    : paleta.apoyo,
-                                borderRadius: const BorderRadius.vertical(
-                                  top: Radius.circular(EspaciadoCampo.xs),
-                                ),
-                              ),
-                            ],
-                          ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ],
+    final nombres = _meses(l10n);
+    final meses = [
+      for (final m in estado.hectareasPorMes(hasta: hasta))
+        BarraMesCampo(
+          etiqueta: nombres[m.mes.month - 1],
+          valor: m.hectareas,
+          texto: FormatoMarketplace.hectareasNumero(m.hectareas),
+        ),
+    ];
+    return ResumenHectareasCampo(
+      etiqueta: l10n.solicitudesFumigadoConAgrocom,
+      cifra: FormatoMarketplace.hectareasNumero(estado.hectareasFumigadas),
+      detalle: l10n.historialEnServicios(estado.totalCompletados),
+      grafico: BarrasMesCampo(
+        sobreCabecera: true,
+        meses: meses,
+        etiquetaSemantica: l10n.historialSemanticaHectareasPorMes(
+          [
+            for (final m in meses)
+              '${m.etiqueta} ${FormatoMarketplace.hectareas(m.valor)}',
+          ].join(', '),
+        ),
       ),
     );
   }
 }
 
 class _Cargando extends StatelessWidget {
-  const _Cargando();
+  const _Cargando({super.key});
 
   @override
-  Widget build(BuildContext context) => const EsqueletoListaCampo(
-    separacion: EspaciadoCampo.l,
-    bloques: [
-      BloqueEsqueleto(alto: 180, radio: 18),
-      BloqueEsqueleto(alto: ObjetivoTactilCampo.minimo, radio: 24),
-      BloqueEsqueleto(alto: 132, radio: 18),
-      BloqueEsqueleto(alto: 132, radio: 18),
-    ],
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, restricciones) => SingleChildScrollView(
+      physics: const NeverScrollableScrollPhysics(),
+      padding: _relleno(restricciones.maxWidth),
+      child: const EsqueletoListaCampo(
+        separacion: EspaciadoCampo.m,
+        bloques: [
+          BloqueEsqueleto(
+            alto: ObjetivoTactilCampo.minimo,
+            radio: RadioCampo.capsula,
+          ),
+          BloqueEsqueleto(alto: 176, radio: RadioCampo.tarjetaCompacta),
+          BloqueEsqueleto(alto: 176, radio: RadioCampo.tarjetaCompacta),
+          BloqueEsqueleto(alto: 176, radio: RadioCampo.tarjetaCompacta),
+        ],
+      ),
+    ),
   );
 }
