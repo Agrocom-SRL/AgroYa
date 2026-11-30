@@ -336,7 +336,12 @@ class _Contenido extends StatelessWidget {
               : s.estado.apoyo,
         )
       else
-        Text(s.estado.apoyo, style: TipografiaCampo.cuerpo),
+        // `cuerpo` trae el texto claro del modo campo: sobre el fondo claro
+        // del cliente el color sale de la paleta (AA).
+        Text(
+          s.estado.apoyo,
+          style: TipografiaCampo.cuerpo.copyWith(color: paleta.textoSecundario),
+        ),
       if (estado.fallo != null) ...[
         const SizedBox(height: EspaciadoCampo.l),
         Semantics(
