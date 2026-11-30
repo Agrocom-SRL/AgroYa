@@ -929,6 +929,37 @@ class AppLocalizationsEs extends AppLocalizations {
   String get componentesClienteMayuscula => 'CLIENTE';
 
   @override
+  String componentesHistorialRonda(int numero) {
+    return 'Ronda $numero';
+  }
+
+  @override
+  String get componentesHistorialTotal => 'Total Bs';
+
+  @override
+  String get componentesHistorialVigente => 'Vigente';
+
+  @override
+  String componentesHistorialSemantica(
+    int numero,
+    String quien,
+    String precio,
+    String total,
+    String vigente,
+    String nota,
+  ) {
+    return 'Ronda $numero, $quien: $precio bolivianos por hectárea$total$vigente$nota';
+  }
+
+  @override
+  String componentesHistorialTotalSufijo(String total) {
+    return ', total $total bolivianos';
+  }
+
+  @override
+  String get componentesHistorialVigenteSufijo => ', oferta vigente';
+
+  @override
   String componentesOfertaSemantica(
     String piloto,
     Object precio,
@@ -1264,7 +1295,7 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get ofertasRondas => 'RONDAS';
+  String get ofertasRondas => 'Rondas';
 
   @override
   String ofertasRonda(String precioHa, int numero) {
@@ -3555,8 +3586,9 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get proveedorNegociacionContraofertarPrecio =>
-      'Contraofertar mi precio';
+  String proveedorNegociacionContraofertarPrecio(String precio) {
+    return 'Contraofertar Bs $precio/ha';
+  }
 
   @override
   String get proveedorNegociacionEscribePrecioMayorCero =>
@@ -3780,6 +3812,64 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get proveedorNegociacionRechazar => 'Rechazar';
+
+  @override
+  String get proveedorNegociacionTitulo => 'Negociación';
+
+  @override
+  String get proveedorNegociacionTuTurno => 'Tu turno';
+
+  @override
+  String get proveedorNegociacionHistorial => 'Ofertas';
+
+  @override
+  String get proveedorNegociacionQuienCliente => 'Cliente';
+
+  @override
+  String get proveedorNegociacionQuienTu => 'Tú';
+
+  @override
+  String proveedorNegociacionNotaPenultima(int rondasMaximas) {
+    return 'Después de esta solo queda la ronda $rondasMaximas.';
+  }
+
+  @override
+  String get proveedorNegociacionNotaFinal =>
+      'Es la ronda final: aceptas o la negociación se cierra.';
+
+  @override
+  String get proveedorNegociacionUnidadPrecio => 'Bs por hectárea';
+
+  @override
+  String proveedorNegociacionAceptarPrecio(String precio) {
+    return 'Aceptar Bs $precio/ha';
+  }
+
+  @override
+  String proveedorNegociacionReintentarPrecio(String precio) {
+    return 'Reintentar Bs $precio/ha';
+  }
+
+  @override
+  String get proveedorNegociacionCambiaPrecio =>
+      'Es el precio del cliente. Cámbialo para contraofertar.';
+
+  @override
+  String proveedorNegociacionTotalDetalle(String hectareas, String precio) {
+    return '$hectareas × Bs $precio';
+  }
+
+  @override
+  String proveedorNegociacionPrecioClienteDetalle(
+    String total,
+    String hectareas,
+  ) {
+    return 'Total Bs $total · $hectareas';
+  }
+
+  @override
+  String get negociacionNotaTotal =>
+      'Vista previa: el monto final lo calcula el servidor y se paga fuera de la app.';
 
   @override
   String get proveedorEjecucionServicio => 'Servicio';
@@ -5835,6 +5925,36 @@ class AppLocalizationsEs extends AppLocalizations {
       'Explica tu precio; el piloto lo lee junto a tu contraoferta.';
 
   @override
+  String contraofertaTuPrecioReferencia(String precio) {
+    return 'Tu precio inicial: Bs $precio/ha';
+  }
+
+  @override
+  String get contraofertaUnidad => 'Bs por hectárea';
+
+  @override
+  String get contraofertaTotalTitulo => 'Total estimado';
+
+  @override
+  String contraofertaTotalDetalle(String hectareas, String precio) {
+    return '$hectareas × Bs $precio';
+  }
+
+  @override
+  String contraofertaEnviarPrecio(String precio) {
+    return 'Contraofertar Bs $precio/ha';
+  }
+
+  @override
+  String contraofertaAceptarPrecio(String precio) {
+    return 'Aceptar Bs $precio/ha';
+  }
+
+  @override
+  String get contraofertaMismoPrecio =>
+      'Es su mismo precio. Cámbialo para contraofertar.';
+
+  @override
   String get avisosCanalNuevasSolicitudes => 'Nuevas solicitudes';
 
   @override
@@ -6818,4 +6938,58 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get perfilEstadoSuspendido => 'Suspendido';
+
+  @override
+  String listaOfertasContador(int cantidad) {
+    String _temp0 = intl.Intl.pluralLogic(
+      cantidad,
+      locale: localeName,
+      other: '$cantidad ofertas',
+      one: '1 oferta',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String listaDeHectareas(String total) {
+    return 'de $total ha';
+  }
+
+  @override
+  String listaAvanceSemantica(
+    String ejecutadas,
+    String total,
+    String porcentaje,
+  ) {
+    return 'Avance: $ejecutadas de $total ha, $porcentaje %';
+  }
+
+  @override
+  String listaTotalSemantica(String monto) {
+    return 'Total: $monto';
+  }
+
+  @override
+  String get serviciosFiltroTodos => 'Todos';
+
+  @override
+  String get serviciosFiltroEnCurso => 'En curso';
+
+  @override
+  String get serviciosFiltroTerminados => 'Terminados';
+
+  @override
+  String get serviciosFiltroVacioEnCurso => 'No tienes servicios en curso';
+
+  @override
+  String get serviciosFiltroVacioEnCursoDetalle =>
+      'Cuando el cliente te elija, el servicio aparece aquí para trabajarlo sin señal.';
+
+  @override
+  String get serviciosFiltroVacioTerminados =>
+      'Todavía no terminaste servicios';
+
+  @override
+  String get serviciosFiltroVacioTerminadosDetalle =>
+      'Al cerrar un servicio con sus hectáreas, queda aquí con el precio final.';
 }

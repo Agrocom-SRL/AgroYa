@@ -3,8 +3,21 @@ import 'package:flutter/material.dart';
 import '../paleta_campo.dart';
 import '../tipografia_campo.dart';
 import '../tokens_campo.dart';
+import 'icono_agrocom.dart';
 import 'imagen_red_campo.dart';
 import 'presionable_campo.dart';
+
+/// Un dato con ícono bajo el título de [TarjetaFotoEstadoCampo] («📍 Cuatro
+/// Cañadas», «🌱 Soya»): un ícono de Material ([icono]) o uno del dominio
+/// ([iconoAgrocom]), a 16, y el texto en 13/500 secundario.
+class DetalleIconoCampo {
+  const DetalleIconoCampo({required this.texto, this.icono, this.iconoAgrocom})
+    : assert(icono != null || iconoAgrocom != null, 'Falta el ícono');
+
+  final String texto;
+  final IconData? icono;
+  final IconoAgrocomId? iconoAgrocom;
+}
 
 /// Molécula «tarjeta con foto y estado»: la fila con foto del catálogo
 /// (`TarjetaFotoFilaCampo`) con lugar para una pastilla de [estado] bajo el
@@ -13,7 +26,9 @@ import 'presionable_campo.dart';
 /// ofertas».
 ///
 /// Superficie de radio 18 con la foto de 72 (radio 14) a la izquierda, el
-/// [titulo] 17/800 y el [dato] en mono 13 secundario. Con [resaltada] lleva
+/// [titulo] 17/800, el [dato] en mono 13 secundario y los [detalles] con
+/// ícono (lugar, cultivo, superficie, piloto) en un `Wrap`, que con el texto
+/// ampliado baja de línea. Con [resaltada] lleva
 /// un borde de 2 en ámbar (le toca responder a quien la mira); el [estado]
 /// debe decirlo también con texto e ícono: el color nunca va solo.
 ///
@@ -26,6 +41,7 @@ class TarjetaFotoEstadoCampo extends StatelessWidget {
     required this.foto,
     required this.titulo,
     this.dato,
+    this.detalles = const [],
     this.estado,
     this.pie,
     this.resaltada = false,
@@ -40,6 +56,9 @@ class TarjetaFotoEstadoCampo extends StatelessWidget {
 
   /// Línea mono bajo el título («80 ha · Santa Cruz»).
   final String? dato;
+
+  /// Datos con ícono bajo el título.
+  final List<DetalleIconoCampo> detalles;
 
   /// Normalmente un `ChipEstadoMarketplace`.
   final Widget? estado;
@@ -107,6 +126,16 @@ class TarjetaFotoEstadoCampo extends StatelessWidget {
                         ),
                       ),
                     ],
+                    if (detalles.isNotEmpty) ...[
+                      const SizedBox(height: EspaciadoCampo.xs),
+                      Wrap(
+                        spacing: EspaciadoCampo.m,
+                        runSpacing: EspaciadoCampo.xs,
+                        children: [
+                          for (final d in detalles) _Detalle(detalle: d),
+                        ],
+                      ),
+                    ],
                     if (estado != null) ...[
                       const SizedBox(height: EspaciadoCampo.s),
                       estado!,
@@ -137,7 +166,9 @@ class TarjetaFotoEstadoCampo extends StatelessWidget {
       container: true,
       button: onTap != null,
       onTap: onTap,
-      label: etiquetaSemantica ?? [titulo, ?dato].join(', '),
+      label:
+          etiquetaSemantica ??
+          [titulo, ?dato, for (final d in detalles) d.texto].join(', '),
       excludeSemantics: true,
       child: PresionableCampo(
         onTap: onTap,
@@ -146,6 +177,42 @@ class TarjetaFotoEstadoCampo extends StatelessWidget {
             ? BorderSide(color: paleta.ambar, width: bordeResaltado)
             : BorderSide(color: paleta.borde),
         child: contenido,
+      ),
+    );
+  }
+}
+
+class _Detalle extends StatelessWidget {
+  const _Detalle({required this.detalle});
+
+  final DetalleIconoCampo detalle;
+
+  /// Lado del ícono: el de las pastillas de estado.
+  static const double lado = 16;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = context.paleta.textoSecundario;
+    final estilo = TipografiaCampo.ayuda.copyWith(color: color);
+    return Text.rich(
+      TextSpan(
+        children: [
+          WidgetSpan(
+            alignment: PlaceholderAlignment.middle,
+            child: Padding(
+              padding: const EdgeInsets.only(right: EspaciadoCampo.xs),
+              child: detalle.icono != null
+                  ? Icon(detalle.icono, size: lado, color: color)
+                  : IconoAgrocom(
+                      detalle.iconoAgrocom!,
+                      tamano: lado,
+                      color: color,
+                      excluirSemantica: true,
+                    ),
+            ),
+          ),
+          TextSpan(text: detalle.texto, style: estilo),
+        ],
       ),
     );
   }

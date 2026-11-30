@@ -16,13 +16,16 @@ import 'cifras_negociacion.dart';
 import 'negociacion_cubit.dart';
 import 'piezas_mercado.dart';
 
-/// La negociación con el cliente como conversación (pantalla 15), con el
-/// lenguaje del cliente: cabecera verde con el último precio del cliente,
-/// la barra de rondas, cada ronda en una burbuja y, si es tu turno, el paso
-/// de precio de «Publicar solicitud» (selector −/+ del precio por hectárea y
-/// el total en su tarjeta verde, solo como vista previa: el monto real lo
-/// calcula el servidor). Abajo, anclado, aceptar en verde y enviar tu precio
-/// en ámbar.
+/// La negociación con el cliente (pantalla 15), con el lenguaje del
+/// cliente: cabecera de pasto «Negociación» con la solicitud, el último
+/// precio del cliente bien visible en su tarjeta ámbar tenue
+/// (`TarjetaPrecioContraparteCampo`), una sola indicación de ronda y turno
+/// (`IndicadorRondasCampo`), el historial de ofertas a ancho completo
+/// (`HistorialRondasCampo`) y, si es tu turno, tu precio
+/// (selector −/+ y el total en su tarjeta clara, solo como vista previa: el
+/// monto real lo calcula el servidor). Abajo, anclada, una sola acción
+/// principal ámbar: aceptar si dejaste el precio del cliente, contraofertar
+/// si lo cambiaste (aceptar queda como secundaria en verde).
 ///
 /// Aceptar y negociar requieren red: son llamadas directas, sin outbox (ADR
 /// 0016). Sin señal, la pantalla lo dice, conserva el precio y deja
@@ -101,8 +104,9 @@ class _VistaState extends State<_Vista> {
   }
 }
 
-/// La cabecera verde: «Negociación con el cliente», la solicitud y, a la
-/// derecha, el último precio del cliente.
+/// La cabecera de pasto de las páginas del Perfil, con un título corto en
+/// una línea («Negociación») y la solicitud debajo. El precio del
+/// cliente no va apretado aquí: va arriba del cuerpo, en su tarjeta.
 class _Encabezado extends StatelessWidget {
   const _Encabezado({required this.estado});
 
@@ -112,88 +116,20 @@ class _Encabezado extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final s = estado.solicitud;
-    final precioCliente = estado.precioDelCliente;
     return CabeceraVerdeCampo(
-      titulo: l10n.proveedorNegociacionNegociacionConCliente,
+      titulo: l10n.proveedorNegociacionTitulo,
       subtitulo: s == null
           ? null
           : [
               s.zona ?? l10n.proveedorNegociacionSolicitud,
               FormatoMarketplace.hectareas(s.hectareas),
             ].join(' · '),
-      etiquetaDato: precioCliente == null
-          ? null
-          : l10n.pilotoOfertarPrecioCliente,
-      dato: precioCliente == null
-          ? null
-          : l10n.pilotoOfertarPrecioClienteValor(
-              FormatoMarketplace.bs(precioCliente),
-            ),
       alVolver: () => Navigator.of(context).maybePop(),
       etiquetaVolver: l10n.proveedorNegociacionVolver,
       ladoVolver: ladoTactilPiloto(context),
+      conPasto: true,
       // Con el banner de red arriba, la barra de estado ya está ocupada.
       bajoBarraEstado: !estado.sinRed,
-    );
-  }
-}
-
-/// «Ronda 4 de 5» y cinco segmentos: hechos en el acento, el turno en ámbar y
-/// los pendientes vacíos.
-class _BarraRondas extends StatelessWidget {
-  const _BarraRondas({
-    required this.ronda,
-    required this.total,
-    required this.esTurno,
-  });
-
-  final int ronda;
-  final int total;
-  final bool esTurno;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final paleta = context.paleta;
-    return Semantics(
-      container: true,
-      label: l10n.proveedorNegociacionRondaSemantica(
-        ronda,
-        total,
-        esTurno ? l10n.proveedorNegociacionEsTuTurno : '',
-      ),
-      excludeSemantics: true,
-      child: Row(
-        children: [
-          Text(
-            l10n.proveedorNegociacionRonda(ronda, total),
-            style: TipografiaCampo.tituloSeccion.copyWith(color: paleta.texto),
-          ),
-          const SizedBox(width: EspaciadoCampo.m),
-          Expanded(
-            child: Row(
-              children: [
-                for (var i = 1; i <= total; i++) ...[
-                  if (i > 1) const SizedBox(width: EspaciadoCampo.xs),
-                  Expanded(
-                    child: Container(
-                      height: EspaciadoCampo.s,
-                      decoration: BoxDecoration(
-                        color: i < ronda
-                            ? paleta.acento
-                            : (i == ronda && esTurno
-                                  ? paleta.ambar
-                                  : paleta.acentoContenedor),
-                        borderRadius: BorderRadius.circular(RadioCampo.capsula),
-                      ),
-                    ),
-                  ),
-                ],
-              ],
-            ),
-          ),
-        ],
-      ),
     );
   }
 }
@@ -220,9 +156,11 @@ class _Cuerpo extends StatelessWidget {
         return ListView(
           padding: relleno,
           children: const [
-            EsqueletoCampo(alto: 112, radio: RadioCampo.tarjeta),
-            SizedBox(height: EspaciadoCampo.m),
-            EsqueletoCampo(alto: 112, radio: RadioCampo.tarjeta),
+            EsqueletoCampo(alto: 48, radio: RadioCampo.chip),
+            SizedBox(height: EspaciadoCampo.l),
+            EsqueletoCampo(alto: 152, radio: RadioCampo.tarjetaCompacta),
+            SizedBox(height: EspaciadoCampo.l),
+            EsqueletoCampo(alto: 112, radio: RadioCampo.tarjetaCompacta),
           ],
         );
       case FaseNegociacion.sinRed:
@@ -251,37 +189,63 @@ class _Cuerpo extends StatelessWidget {
         );
       case FaseNegociacion.lista:
         final conPrecio = estado.esMiTurno && !estado.esDefinitiva;
+        // Lo último que dijo el cliente: la cifra que se responde.
+        RondaVista? delCliente;
+        for (final r in estado.rondas) {
+          if (!r.delPiloto) delCliente = r;
+        }
         return ListView(
           key: const ValueKey('negociacion-desplazable'),
           padding: relleno,
           children: [
-            _BarraRondas(
-              ronda: estado.rondaActual,
-              total: NegociacionEstado.rondasMaximas,
-              // Con la oferta enviada o la negociación cerrada nadie
-              // "tiene el turno" en el piloto: el segmento no se pinta ámbar.
-              esTurno: estado.esMiTurno,
-            ),
-            const SizedBox(height: EspaciadoCampo.l),
-            for (final r in estado.rondas)
-              Padding(
-                padding: const EdgeInsets.only(bottom: EspaciadoCampo.m),
-                child: BurbujaNegociacionCampo(
-                  autor: r.delPiloto ? AutorRonda.piloto : AutorRonda.cliente,
-                  quien: r.delPiloto ? l10n.proveedorNegociacionTu2 : null,
-                  ronda: r.numero,
-                  precioPorHectarea: CifrasNegociacion.bsHa(r.precioHa),
-                  total: CifrasNegociacion.bs(r.total),
-                  nota: r.publicado
-                      ? [
-                          l10n.proveedorNegociacionPublicado,
-                          ?r.justificacion,
-                        ].join(' · ')
-                      : r.justificacion ?? r.nota,
-                  conBarra: false,
+            if (delCliente != null) ...[
+              TarjetaPrecioContraparteCampo(
+                key: const ValueKey('negociacion-precio-cliente'),
+                titulo: l10n.pilotoOfertarPrecioCliente,
+                moneda: 'Bs',
+                cifra: CifrasNegociacion.bsHa(delCliente.precioHa),
+                unidad: '/ha',
+                detalle: estado.hectareas == null
+                    ? null
+                    : l10n.proveedorNegociacionPrecioClienteDetalle(
+                        CifrasNegociacion.bs(delCliente.total),
+                        FormatoMarketplace.hectareas(estado.hectareas!),
+                      ),
+              ),
+              const SizedBox(height: EspaciadoCampo.xl),
+            ],
+            _Rondas(estado: estado),
+            const SizedBox(height: EspaciadoCampo.xl),
+            Semantics(
+              header: true,
+              child: Text(
+                l10n.proveedorNegociacionHistorial,
+                style: TipografiaCampo.etiqueta.copyWith(
+                  color: context.paleta.textoSecundario,
                 ),
               ),
-            _AvisoTurno(estado: estado),
+            ),
+            const SizedBox(height: EspaciadoCampo.s),
+            HistorialRondasCampo(
+              key: const ValueKey('negociacion-historial'),
+              rondas: [
+                for (final r in estado.rondas)
+                  RondaHistorialCampo(
+                    numero: r.numero,
+                    autor: r.delPiloto ? AutorRonda.piloto : AutorRonda.cliente,
+                    quien: r.delPiloto
+                        ? l10n.proveedorNegociacionQuienTu
+                        : l10n.proveedorNegociacionQuienCliente,
+                    precioHa: CifrasNegociacion.bsHa(r.precioHa),
+                    total: CifrasNegociacion.bs(r.total),
+                    detalle: r.publicado
+                        ? l10n.proveedorNegociacionPublicado
+                        : null,
+                    nota: r.justificacion ?? r.nota,
+                  ),
+              ],
+            ),
+            _AvisoEstado(estado: estado),
             if (conPrecio) ...[
               const SizedBox(height: EspaciadoCampo.xl),
               _Precio(estado: estado, justificacion: justificacion),
@@ -292,9 +256,51 @@ class _Cuerpo extends StatelessWidget {
   }
 }
 
-/// La frase que dice de quién es el turno y qué sigue.
-class _AvisoTurno extends StatelessWidget {
-  const _AvisoTurno({required this.estado});
+/// La única indicación de ronda y turno: «Ronda 2 de 5», la pastilla
+/// «Tu turno» si te toca y la barra de segmentos. En la penúltima y en la
+/// última ronda, una línea breve lo aclara.
+class _Rondas extends StatelessWidget {
+  const _Rondas({required this.estado});
+
+  final NegociacionEstado estado;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final ronda = estado.rondaActual;
+    const total = NegociacionEstado.rondasMaximas;
+    final turno = estado.esMiTurno;
+    final nota = !turno
+        ? null
+        : estado.esDefinitiva || ronda >= total
+        ? l10n.proveedorNegociacionNotaFinal
+        : ronda == total - 1
+        ? l10n.proveedorNegociacionNotaPenultima(total)
+        : null;
+    return IndicadorRondasCampo(
+      key: const ValueKey('negociacion-rondas'),
+      titulo: l10n.proveedorNegociacionRonda(ronda, total),
+      ronda: ronda,
+      total: total,
+      // Con la oferta enviada o la negociación cerrada nadie "tiene el
+      // turno" en el piloto: ni pastilla ni segmento ámbar.
+      etiquetaTurno: turno ? l10n.proveedorNegociacionTuTurno : null,
+      nota: nota,
+      semantica: l10n.proveedorNegociacionRondaSemantica(
+        ronda,
+        total,
+        turno ? l10n.proveedorNegociacionEsTuTurno : '',
+      ),
+    );
+  }
+}
+
+/// Lo que pasó o lo que se espera cuando no es tu turno (esperando al
+/// cliente, aceptada, rechazada, retirada, cerrada), a ancho completo bajo
+/// el historial, en green-100 con su ícono. Con tu turno no dice nada: ya
+/// lo dicen la pastilla y el pie.
+class _AvisoEstado extends StatelessWidget {
+  const _AvisoEstado({required this.estado});
 
   final NegociacionEstado estado;
 
@@ -302,7 +308,6 @@ class _AvisoTurno extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final paleta = context.paleta;
-    final ronda = estado.rondaActual;
     final (texto, icono) = switch (estado) {
       _ when estado.enviado == 'adjudicada' => (
         l10n.proveedorNegociacionAceptasteSolicitudTuyaContacto,
@@ -324,50 +329,31 @@ class _AvisoTurno extends StatelessWidget {
         l10n.proveedorNegociacionEstaNegociacionCerroPuede,
         Icons.lock_outline_rounded,
       ),
-      _ when estado.esDefinitiva || ronda >= NegociacionEstado.rondasMaximas =>
-        (l10n.proveedorNegociacionTurnoRondaFinalAceptas, Icons.flag_rounded),
-      _ when estado.esMiTurno => (
-        ronda == NegociacionEstado.rondasMaximas - 1
-            ? l10n.proveedorNegociacionTurnoDespuesSoloQueda(
-                NegociacionEstado.rondasMaximas,
-              )
-            : l10n.proveedorNegociacionTurnoRonda(
-                ronda,
-                NegociacionEstado.rondasMaximas,
-              ),
-        Icons.bolt_rounded,
-      ),
-      _ => ('', Icons.info_outline_rounded),
+      _ => (null, null),
     };
-    if (texto.isEmpty) return const SizedBox.shrink();
-    final turno = estado.esMiTurno;
-    // Tu turno en ámbar (pide atención); lo demás en el verde tenue.
-    final fondo = turno ? paleta.ambarContenedor : paleta.acentoContenedor;
-    final tinta = turno
-        ? paleta.sobreAmbarContenedor
-        : paleta.sobreAcentoContenedor;
-    return Semantics(
-      container: true,
-      liveRegion: true,
-      label: texto,
-      excludeSemantics: true,
-      child: Center(
+    if (texto == null) return const SizedBox.shrink();
+    final tinta = paleta.sobreAcentoContenedor;
+    return Padding(
+      padding: const EdgeInsets.only(top: EspaciadoCampo.l),
+      child: Semantics(
+        container: true,
+        liveRegion: true,
+        label: texto,
+        excludeSemantics: true,
         child: DecoratedBox(
+          key: const ValueKey('negociacion-aviso'),
           decoration: BoxDecoration(
-            color: fondo,
+            color: paleta.acentoContenedor,
             borderRadius: BorderRadius.circular(RadioCampo.media),
           ),
           child: Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: EspaciadoCampo.l,
-              vertical: EspaciadoCampo.m,
-            ),
+            padding: const EdgeInsets.all(EspaciadoCampo.m),
             child: Row(
-              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Icon(icono, size: 18, color: tinta),
                 const SizedBox(width: EspaciadoCampo.s),
-                Flexible(
+                Expanded(
                   child: Text(
                     texto,
                     style: TipografiaCampo.etiquetaCampo.copyWith(color: tinta),
@@ -382,11 +368,19 @@ class _AvisoTurno extends StatelessWidget {
   }
 }
 
-/// El paso de precio con el lenguaje de «Publicar solicitud» del cliente: el
-/// selector −/+ del precio por hectárea en su caja con borde del acento, el
-/// total en la tarjeta verde y la justificación opcional. El total es solo
-/// una vista previa (`Decimal`, nunca `double`): el monto real lo calcula el
-/// servidor.
+/// El selector tiene el último precio del cliente: la acción principal es
+/// aceptarlo. Solo compara lo que se muestra; no decide nada de la
+/// negociación.
+bool _conPrecioDelCliente(NegociacionEstado estado) {
+  final aceptable = estado.precioDelCliente;
+  return aceptable != null && estado.precio == aceptable.toBigInt().toInt();
+}
+
+/// Tu precio: el selector −/+ del precio por hectárea en su caja con borde
+/// del acento (solo la cifra en mono 36/700 y «Bs por hectárea» debajo),
+/// el total estimado en su tarjeta clara y la justificación opcional. El
+/// total es solo una vista previa (`Decimal`, nunca `double`): el monto
+/// real lo calcula el servidor.
 class _Precio extends StatelessWidget {
   const _Precio({required this.estado, required this.justificacion});
 
@@ -427,8 +421,7 @@ class _Precio extends StatelessWidget {
               etiquetaMas: l10n.pilotoOfertarSubir,
               minimo: Decimal.one,
               maximo: Decimal.fromInt(99999),
-              prefijo: 'Bs',
-              unidad: l10n.pilotoOfertarPorHectarea,
+              unidad: l10n.proveedorNegociacionUnidadPrecio,
               lado: ladoTactilPiloto(context),
               estiloValor: TipografiaCampo.cifraHeroe,
               expandido: true,
@@ -439,21 +432,34 @@ class _Precio extends StatelessWidget {
             ),
           ),
         ),
+        if (_conPrecioDelCliente(estado)) ...[
+          const SizedBox(height: EspaciadoCampo.s),
+          Text(
+            l10n.proveedorNegociacionCambiaPrecio,
+            key: const ValueKey('negociacion-ayuda-precio'),
+            textAlign: TextAlign.center,
+            style: TipografiaCampo.ayuda.copyWith(
+              color: paleta.textoSecundario,
+            ),
+          ),
+        ],
         const SizedBox(height: EspaciadoCampo.m),
         Semantics(
           liveRegion: true,
           child: TarjetaTotalCampo(
             key: const ValueKey('negociacion-total'),
+            liviana: true,
             titulo: l10n.pilotoOfertarTotalTitulo,
             claveCifra: const ValueKey('negociacion-total-cifra'),
-            cifra: total == null ? '—' : FormatoMarketplace.bs(total),
+            moneda: total == null ? null : 'Bs',
+            cifra: total == null ? '—' : FormatoMarketplace.bsNumero(total),
             detalle: estado.hectareas == null
                 ? null
-                : l10n.pilotoDetalleTotalCalculo(
+                : l10n.proveedorNegociacionTotalDetalle(
                     FormatoMarketplace.hectareas(estado.hectareas!),
-                    FormatoMarketplace.bs(precio),
+                    FormatoMarketplace.bsNumero(precio),
                   ),
-            nota: l10n.pilotoDetalleNotaTotal,
+            nota: l10n.negociacionNotaTotal,
           ),
         ),
         const SizedBox(height: EspaciadoCampo.l),
@@ -467,9 +473,15 @@ class _Precio extends StatelessWidget {
   }
 }
 
-/// El pie anclado: aceptar el precio del cliente (verde) y enviar el tuyo
-/// (ámbar, el CTA) o, si ya no es tu turno, volver y retirar tu oferta. Con
-/// el texto muy ampliado las acciones se apilan, la principal arriba.
+/// El pie anclado, con una sola acción principal (ámbar, la del
+/// marketplace). Con el precio del cliente en el selector, la principal es
+/// «Aceptar Bs 121/ha» (bajo el selector, una línea dice cómo
+/// contraofertar); si lo
+/// cambiaste, la principal es «Contraofertar Bs X/ha» y aceptar queda como
+/// secundaria en verde. Ronda final: aceptar y rechazar. Si ya no es tu
+/// turno: volver y, mientras esperas, retirar tu oferta. Las dos acciones
+/// van apiladas a ancho completo, la principal abajo, en la zona del
+/// pulgar.
 class _Pie extends StatelessWidget {
   const _Pie({required this.estado});
 
@@ -485,24 +497,15 @@ class _Pie extends StatelessWidget {
       MediaQuery.sizeOf(context).width,
     );
     final hecho = estado.enviado != null;
-    final apilado = MediaQuery.textScalerOf(context).scale(1) > 1.3;
-    Widget fila(Widget secundaria, Widget principal) => apilado
-        ? Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              principal,
-              const SizedBox(height: EspaciadoCampo.s),
-              secundaria,
-            ],
-          )
-        : Row(
-            children: [
-              Expanded(child: secundaria),
-              const SizedBox(width: EspaciadoCampo.m),
-              Expanded(child: principal),
-            ],
-          );
+    Widget apilar(Widget secundaria, Widget principal) => Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        secundaria,
+        const SizedBox(height: EspaciadoCampo.s),
+        principal,
+      ],
+    );
     Widget destructivo(String texto, VoidCallback? accion) => TextButton(
       style: TextButton.styleFrom(
         minimumSize: Size.fromHeight(alto),
@@ -538,7 +541,7 @@ class _Pie extends StatelessWidget {
       final aceptable = estado.precioDelCliente;
       final textoAceptar = aceptable == null
           ? l10n.proveedorNegociacionAceptar2
-          : l10n.proveedorNegociacionAceptar3(
+          : l10n.proveedorNegociacionAceptarPrecio(
               CifrasNegociacion.bsHa(aceptable),
             );
       final alAceptar = estado.enviando || aceptable == null
@@ -555,15 +558,28 @@ class _Pie extends StatelessWidget {
         );
         acciones = estado.pendiente == null
             ? aceptar
-            : fila(
+            : apilar(
                 destructivo(
                   l10n.proveedorNegociacionRechazar,
                   estado.enviando ? null : cubit.rechazar,
                 ),
                 aceptar,
               );
+      } else if (_conPrecioDelCliente(estado)) {
+        // Con su mismo precio solo cabe aceptar: es la principal (la línea
+        // que explica cómo contraofertar va bajo el selector).
+        acciones = BotonPrincipalMarketplace(
+          key: const ValueKey('negociacion-aceptar'),
+          texto: textoAceptar,
+          alto: alto,
+          cargando: estado.enviando,
+          onPressed: alAceptar,
+        );
       } else {
-        acciones = fila(
+        final precio = FormatoMarketplace.bsNumero(
+          Decimal.fromInt(estado.precio),
+        );
+        acciones = apilar(
           BotonSecundarioCampo(
             key: const ValueKey('negociacion-aceptar'),
             enAcento: true,
@@ -574,13 +590,11 @@ class _Pie extends StatelessWidget {
           BotonPrincipalMarketplace(
             key: const ValueKey('negociacion-enviar'),
             texto: estado.sinRed
-                ? l10n.proveedorNegociacionReintentar(estado.precio)
-                : l10n.proveedorNegociacionEnviar(estado.precio),
+                ? l10n.proveedorNegociacionReintentarPrecio(precio)
+                : l10n.proveedorNegociacionContraofertarPrecio(precio),
             alto: alto,
             cargando: estado.enviando,
-            onPressed: estado.precio == aceptable?.toBigInt().toInt()
-                ? null
-                : () => cubit.enviar(),
+            onPressed: () => cubit.enviar(),
           ),
         );
       }

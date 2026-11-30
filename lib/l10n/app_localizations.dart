@@ -1600,6 +1600,49 @@ abstract class AppLocalizations {
   /// **'CLIENTE'**
   String get componentesClienteMayuscula;
 
+  /// No description provided for @componentesHistorialRonda.
+  ///
+  /// In es, this message translates to:
+  /// **'Ronda {numero}'**
+  String componentesHistorialRonda(int numero);
+
+  /// No description provided for @componentesHistorialTotal.
+  ///
+  /// In es, this message translates to:
+  /// **'Total Bs'**
+  String get componentesHistorialTotal;
+
+  /// No description provided for @componentesHistorialVigente.
+  ///
+  /// In es, this message translates to:
+  /// **'Vigente'**
+  String get componentesHistorialVigente;
+
+  /// No description provided for @componentesHistorialSemantica.
+  ///
+  /// In es, this message translates to:
+  /// **'Ronda {numero}, {quien}: {precio} bolivianos por hectárea{total}{vigente}{nota}'**
+  String componentesHistorialSemantica(
+    int numero,
+    String quien,
+    String precio,
+    String total,
+    String vigente,
+    String nota,
+  );
+
+  /// No description provided for @componentesHistorialTotalSufijo.
+  ///
+  /// In es, this message translates to:
+  /// **', total {total} bolivianos'**
+  String componentesHistorialTotalSufijo(String total);
+
+  /// No description provided for @componentesHistorialVigenteSufijo.
+  ///
+  /// In es, this message translates to:
+  /// **', oferta vigente'**
+  String get componentesHistorialVigenteSufijo;
+
   /// No description provided for @componentesOfertaSemantica.
   ///
   /// In es, this message translates to:
@@ -2143,7 +2186,7 @@ abstract class AppLocalizations {
   /// No description provided for @ofertasRondas.
   ///
   /// In es, this message translates to:
-  /// **'RONDAS'**
+  /// **'Rondas'**
   String get ofertasRondas;
 
   /// No description provided for @ofertasRonda.
@@ -5782,8 +5825,8 @@ abstract class AppLocalizations {
   /// No description provided for @proveedorNegociacionContraofertarPrecio.
   ///
   /// In es, this message translates to:
-  /// **'Contraofertar mi precio'**
-  String get proveedorNegociacionContraofertarPrecio;
+  /// **'Contraofertar Bs {precio}/ha'**
+  String proveedorNegociacionContraofertarPrecio(String precio);
 
   /// No description provided for @proveedorNegociacionEscribePrecioMayorCero.
   ///
@@ -6123,6 +6166,93 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Rechazar'**
   String get proveedorNegociacionRechazar;
+
+  /// No description provided for @proveedorNegociacionTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Negociación'**
+  String get proveedorNegociacionTitulo;
+
+  /// No description provided for @proveedorNegociacionTuTurno.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu turno'**
+  String get proveedorNegociacionTuTurno;
+
+  /// No description provided for @proveedorNegociacionHistorial.
+  ///
+  /// In es, this message translates to:
+  /// **'Ofertas'**
+  String get proveedorNegociacionHistorial;
+
+  /// No description provided for @proveedorNegociacionQuienCliente.
+  ///
+  /// In es, this message translates to:
+  /// **'Cliente'**
+  String get proveedorNegociacionQuienCliente;
+
+  /// No description provided for @proveedorNegociacionQuienTu.
+  ///
+  /// In es, this message translates to:
+  /// **'Tú'**
+  String get proveedorNegociacionQuienTu;
+
+  /// No description provided for @proveedorNegociacionNotaPenultima.
+  ///
+  /// In es, this message translates to:
+  /// **'Después de esta solo queda la ronda {rondasMaximas}.'**
+  String proveedorNegociacionNotaPenultima(int rondasMaximas);
+
+  /// No description provided for @proveedorNegociacionNotaFinal.
+  ///
+  /// In es, this message translates to:
+  /// **'Es la ronda final: aceptas o la negociación se cierra.'**
+  String get proveedorNegociacionNotaFinal;
+
+  /// No description provided for @proveedorNegociacionUnidadPrecio.
+  ///
+  /// In es, this message translates to:
+  /// **'Bs por hectárea'**
+  String get proveedorNegociacionUnidadPrecio;
+
+  /// No description provided for @proveedorNegociacionAceptarPrecio.
+  ///
+  /// In es, this message translates to:
+  /// **'Aceptar Bs {precio}/ha'**
+  String proveedorNegociacionAceptarPrecio(String precio);
+
+  /// No description provided for @proveedorNegociacionReintentarPrecio.
+  ///
+  /// In es, this message translates to:
+  /// **'Reintentar Bs {precio}/ha'**
+  String proveedorNegociacionReintentarPrecio(String precio);
+
+  /// No description provided for @proveedorNegociacionCambiaPrecio.
+  ///
+  /// In es, this message translates to:
+  /// **'Es el precio del cliente. Cámbialo para contraofertar.'**
+  String get proveedorNegociacionCambiaPrecio;
+
+  /// No description provided for @proveedorNegociacionTotalDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'{hectareas} × Bs {precio}'**
+  String proveedorNegociacionTotalDetalle(String hectareas, String precio);
+
+  /// No description provided for @proveedorNegociacionPrecioClienteDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Total Bs {total} · {hectareas}'**
+  String proveedorNegociacionPrecioClienteDetalle(
+    String total,
+    String hectareas,
+  );
+
+  /// No description provided for @negociacionNotaTotal.
+  ///
+  /// In es, this message translates to:
+  /// **'Vista previa: el monto final lo calcula el servidor y se paga fuera de la app.'**
+  String get negociacionNotaTotal;
 
   /// No description provided for @proveedorEjecucionServicio.
   ///
@@ -9371,6 +9501,48 @@ abstract class AppLocalizations {
   /// **'Explica tu precio; el piloto lo lee junto a tu contraoferta.'**
   String get contraofertaMensajeAyuda;
 
+  /// No description provided for @contraofertaTuPrecioReferencia.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu precio inicial: Bs {precio}/ha'**
+  String contraofertaTuPrecioReferencia(String precio);
+
+  /// No description provided for @contraofertaUnidad.
+  ///
+  /// In es, this message translates to:
+  /// **'Bs por hectárea'**
+  String get contraofertaUnidad;
+
+  /// No description provided for @contraofertaTotalTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Total estimado'**
+  String get contraofertaTotalTitulo;
+
+  /// No description provided for @contraofertaTotalDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'{hectareas} × Bs {precio}'**
+  String contraofertaTotalDetalle(String hectareas, String precio);
+
+  /// No description provided for @contraofertaEnviarPrecio.
+  ///
+  /// In es, this message translates to:
+  /// **'Contraofertar Bs {precio}/ha'**
+  String contraofertaEnviarPrecio(String precio);
+
+  /// No description provided for @contraofertaAceptarPrecio.
+  ///
+  /// In es, this message translates to:
+  /// **'Aceptar Bs {precio}/ha'**
+  String contraofertaAceptarPrecio(String precio);
+
+  /// No description provided for @contraofertaMismoPrecio.
+  ///
+  /// In es, this message translates to:
+  /// **'Es su mismo precio. Cámbialo para contraofertar.'**
+  String get contraofertaMismoPrecio;
+
   /// No description provided for @avisosCanalNuevasSolicitudes.
   ///
   /// In es, this message translates to:
@@ -11020,6 +11192,76 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Suspendido'**
   String get perfilEstadoSuspendido;
+
+  /// No description provided for @listaOfertasContador.
+  ///
+  /// In es, this message translates to:
+  /// **'{cantidad, plural, =1{1 oferta} other{{cantidad} ofertas}}'**
+  String listaOfertasContador(int cantidad);
+
+  /// No description provided for @listaDeHectareas.
+  ///
+  /// In es, this message translates to:
+  /// **'de {total} ha'**
+  String listaDeHectareas(String total);
+
+  /// No description provided for @listaAvanceSemantica.
+  ///
+  /// In es, this message translates to:
+  /// **'Avance: {ejecutadas} de {total} ha, {porcentaje} %'**
+  String listaAvanceSemantica(
+    String ejecutadas,
+    String total,
+    String porcentaje,
+  );
+
+  /// No description provided for @listaTotalSemantica.
+  ///
+  /// In es, this message translates to:
+  /// **'Total: {monto}'**
+  String listaTotalSemantica(String monto);
+
+  /// No description provided for @serviciosFiltroTodos.
+  ///
+  /// In es, this message translates to:
+  /// **'Todos'**
+  String get serviciosFiltroTodos;
+
+  /// No description provided for @serviciosFiltroEnCurso.
+  ///
+  /// In es, this message translates to:
+  /// **'En curso'**
+  String get serviciosFiltroEnCurso;
+
+  /// No description provided for @serviciosFiltroTerminados.
+  ///
+  /// In es, this message translates to:
+  /// **'Terminados'**
+  String get serviciosFiltroTerminados;
+
+  /// No description provided for @serviciosFiltroVacioEnCurso.
+  ///
+  /// In es, this message translates to:
+  /// **'No tienes servicios en curso'**
+  String get serviciosFiltroVacioEnCurso;
+
+  /// No description provided for @serviciosFiltroVacioEnCursoDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Cuando el cliente te elija, el servicio aparece aquí para trabajarlo sin señal.'**
+  String get serviciosFiltroVacioEnCursoDetalle;
+
+  /// No description provided for @serviciosFiltroVacioTerminados.
+  ///
+  /// In es, this message translates to:
+  /// **'Todavía no terminaste servicios'**
+  String get serviciosFiltroVacioTerminados;
+
+  /// No description provided for @serviciosFiltroVacioTerminadosDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Al cerrar un servicio con sus hectáreas, queda aquí con el precio final.'**
+  String get serviciosFiltroVacioTerminadosDetalle;
 }
 
 class _AppLocalizationsDelegate

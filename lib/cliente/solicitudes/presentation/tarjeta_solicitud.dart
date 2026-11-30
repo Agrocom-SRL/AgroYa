@@ -3,240 +3,222 @@ import 'package:flutter/material.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../nucleo/marketplace/ui/marketplace_ui.dart';
 import '../../../nucleo/ui/componentes/componentes_campo.dart';
+import '../../../nucleo/ui/componentes/tarjeta_foto_estado_campo.dart';
+import '../../../nucleo/ui/imagenes_campo.dart';
 import '../../../nucleo/ui/paleta_campo.dart';
 import '../../../nucleo/ui/tipografia_campo.dart';
 import '../../../nucleo/ui/tokens_campo.dart';
-import '../../comun/presentation/insignia_estado_solicitud.dart';
 import '../domain/solicitud.dart';
 
-/// Resumen de una solicitud para listas: lote, estado, cifras en mono
-/// (superficie, precio por hectárea y total) y, según el estado, el avance
-/// «48 / 85 ha» o el piloto elegido.
+/// Una solicitud en «Mis solicitudes»: la tarjeta con foto y estado del
+/// catálogo (`TarjetaFotoEstadoCampo`, la misma de las listas del piloto).
 ///
-/// Con [destacada] es la tarjeta protagonista del inicio: radio grande, el
-/// nombre del lote en grande y el [titulo] en mayúsculas encima.
+/// - Arriba: la foto del cultivo, el lote, dónde queda, el cultivo y la
+///   superficie (cada dato con su ícono) y la pastilla del estado. «3
+///   ofertas» va en ámbar: es lo que el cliente tiene que mirar; los demás
+///   estados van en verde o neutros.
+/// - Abajo, bajo el divisor: el precio por hectárea y el total (el total
+///   más grande) o, en ejecución, el avance «52 de 85,5 ha · 61%» con su
+///   barra.
+///
+/// El chevron dice que la tarjeta se abre; se encoge al presionarla.
 class TarjetaSolicitud extends StatelessWidget {
-  const TarjetaSolicitud({
-    required this.solicitud,
-    this.onTap,
-    this.acciones = const [],
-    this.resaltada = false,
-    this.destacada = false,
-    this.titulo,
-    super.key,
-  });
+  const TarjetaSolicitud({required this.solicitud, this.onTap, super.key});
 
   final Solicitud solicitud;
   final VoidCallback? onTap;
-  final List<Widget> acciones;
-  final bool resaltada;
-  final bool destacada;
-
-  /// Rótulo de la tarjeta destacada («Solicitud activa»).
-  final String? titulo;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final paleta = context.paleta;
     final s = solicitud;
-    final conteoOfertas = s.estado == EstadoSolicitud.conOfertas
-        ? s.ofertasVigentes
-        : null;
-    final enEjecucion = s.estado == EstadoSolicitud.enEjecucion;
-    final secundario = TipografiaCampo.cuerpoSecundario.copyWith(
-      color: paleta.textoSecundario,
-    );
-    return SuperficieMarketplace(
-      onTap: onTap,
-      resaltada: resaltada,
-      radio: destacada ? RadioCampo.tarjeta : RadioCampo.tarjetaCompacta,
-      padding: EdgeInsets.all(destacada ? EspaciadoCampo.xl : EspaciadoCampo.l),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
+    final (etiquetaEstado, tono, icono) = pastillaDeSolicitud(l10n, s);
+    final hectareas = FormatoMarketplace.hectareas(s.hectareas);
+    final total = FormatoMarketplace.bs(s.totalAPagar);
+    final conPiloto = s.nombreProveedor != null && s.estado.conPiloto;
+    final calificada =
+        s.estado == EstadoSolicitud.calificada && s.puntajeDelCliente != null;
+
+    final Widget cifras = s.estado == EstadoSolicitud.enEjecucion
+        ? _Avance(solicitud: s)
+        : GrupoStatsCampo(
             children: [
-              if (titulo != null)
-                Expanded(
-                  child: Text(
-                    titulo!.toUpperCase(),
-                    style: TipografiaCampo.etiquetaMono.copyWith(
-                      color: paleta.textoSecundario,
-                    ),
-                  ),
-                )
-              else
-                Expanded(
-                  child: Text(
-                    s.lote.nombre,
-                    style: TipografiaCampo.tituloSeccion.copyWith(
-                      color: paleta.texto,
-                    ),
-                  ),
-                ),
-              const SizedBox(width: EspaciadoCampo.s),
-              Flexible(
-                child: InsigniaEstadoSolicitud(
-                  s.estado,
-                  ofertas: conteoOfertas,
-                ),
+              DatoCifraCampo(
+                etiqueta: s.precioHaAcordado != null
+                    ? l10n.solicitudesPrecioAcordado
+                    : l10n.solicitudesPrecio,
+                valor: FormatoMarketplace.bsNumero(s.precioHaVigente),
+                unidad: 'Bs/ha',
+              ),
+              DatoCifraCampo(
+                etiqueta: l10n.solicitudesTotal,
+                valor: FormatoMarketplace.bsNumero(s.totalAPagar),
+                unidad: 'Bs',
+                destacado: true,
               ),
             ],
-          ),
-          if (titulo != null) ...[
-            const SizedBox(height: EspaciadoCampo.s),
-            Text(
-              s.lote.nombre,
-              style: TipografiaCampo.valorDestacado.copyWith(
-                color: paleta.texto,
-              ),
-            ),
-          ],
-          const SizedBox(height: EspaciadoCampo.xs),
-          Text('${s.lote.zona} · ${s.cultivo}', style: secundario),
-          const SizedBox(height: EspaciadoCampo.m),
-          if (enEjecucion)
-            _Avance(solicitud: s)
-          else
-            GrupoStatsCampo(
-              children: [
-                _Dato(
-                  etiqueta: l10n.solicitudesSuperficie,
-                  valor: FormatoMarketplace.hectareasNumero(s.hectareas),
-                  unidad: 'ha',
-                ),
-                _Dato(
-                  etiqueta: s.precioHaAcordado != null
-                      ? l10n.solicitudesPrecioAcordado
-                      : l10n.solicitudesPrecio,
-                  valor: FormatoMarketplace.bsNumero(s.precioHaVigente),
-                  unidad: 'Bs/ha',
-                ),
-                _Dato(
-                  etiqueta: l10n.solicitudesTotal,
-                  valor: FormatoMarketplace.bsNumero(s.totalAPagar),
-                  unidad: 'Bs',
-                ),
-              ],
-            ),
-          if (s.nombreProveedor != null && s.estado.conPiloto) ...[
-            const SizedBox(height: EspaciadoCampo.m),
-            Row(
-              children: [
-                Icon(
-                  Icons.person_rounded,
-                  size: 18,
-                  color: paleta.textoSecundario,
-                ),
-                const SizedBox(width: EspaciadoCampo.xs),
-                Expanded(
-                  child: Text(
-                    s.nombreProveedor!,
-                    style: secundario,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-              ],
-            ),
-          ],
-          if (s.estado == EstadoSolicitud.calificada &&
-              s.puntajeDelCliente != null) ...[
-            const SizedBox(height: EspaciadoCampo.s),
-            Row(
-              children: [
-                const EstrellaCampo(tamano: 16),
-                const SizedBox(width: EspaciadoCampo.xs),
-                Text(
-                  l10n.solicitudesCalificasteCon(s.puntajeDelCliente!),
-                  style: secundario,
-                ),
-              ],
-            ),
-          ],
-          if (acciones.isNotEmpty) ...[
-            const SizedBox(height: EspaciadoCampo.l),
-            Row(children: [for (final a in acciones) Expanded(child: a)]),
-          ],
-        ],
-      ),
-    );
-  }
-}
+          );
 
-/// Etiqueta y cifra en mono, para la fila de datos de la tarjeta.
-class _Dato extends StatelessWidget {
-  const _Dato({
-    required this.etiqueta,
-    required this.valor,
-    required this.unidad,
-  });
-
-  final String etiqueta;
-  final String valor;
-  final String unidad;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          etiqueta,
-          style: TipografiaCampo.cuerpoSecundario.copyWith(
-            color: context.paleta.textoSecundario,
-          ),
+    return TarjetaFotoEstadoCampo(
+      foto: ImagenesCampo.deCultivo(s.cultivo),
+      titulo: s.lote.nombre,
+      detalles: [
+        DetalleIconoCampo(icono: Icons.place_outlined, texto: s.lote.zona),
+        DetalleIconoCampo(
+          iconoAgrocom: IconoAgrocomId.cultivo,
+          texto: s.cultivo,
         ),
-        CifraCampo(
-          valor: valor,
-          unidad: unidad,
-          estilo: TipografiaCampo.cifraMedia,
+        DetalleIconoCampo(
+          iconoAgrocom: IconoAgrocomId.hectarea,
+          texto: hectareas,
         ),
+        if (conPiloto)
+          DetalleIconoCampo(
+            iconoAgrocom: IconoAgrocomId.piloto,
+            texto: s.nombreProveedor!,
+          ),
       ],
+      estado: ChipEstadoMarketplace(
+        etiqueta: etiquetaEstado,
+        tono: tono,
+        icono: icono,
+      ),
+      pie: calificada
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                cifras,
+                const SizedBox(height: EspaciadoCampo.m),
+                Row(
+                  children: [
+                    const EstrellaCampo(tamano: 16),
+                    const SizedBox(width: EspaciadoCampo.xs),
+                    Expanded(
+                      child: Text(
+                        l10n.solicitudesCalificasteCon(s.puntajeDelCliente!),
+                        style: TipografiaCampo.ayuda.copyWith(
+                          color: paleta.textoSecundario,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            )
+          : cifras,
+      onTap: onTap,
+      etiquetaSemantica: [
+        s.lote.nombre,
+        s.lote.zona,
+        s.cultivo,
+        hectareas,
+        l10n.uiEstado(etiquetaEstado),
+        if (s.estado == EstadoSolicitud.enEjecucion)
+          _Avance.semantica(l10n, s)
+        else
+          l10n.listaTotalSemantica(total),
+        if (conPiloto) s.nombreProveedor!,
+        if (calificada) l10n.solicitudesCalificasteCon(s.puntajeDelCliente!),
+      ].join(', '),
     );
   }
 }
 
-/// «48 / 85 ha» en mono, el porcentaje a la derecha y la barra debajo.
+/// Texto, tono e ícono de la pastilla de una solicitud en una lista. Solo
+/// «N ofertas» va en ámbar (hay que compararlas); lo que avanza va en
+/// verde, lo que espera o se cerró en neutro y el reclamo en error.
+(String, TonoEstado, IconData) pastillaDeSolicitud(
+  AppLocalizations l10n,
+  Solicitud s,
+) => switch (s.estado) {
+  EstadoSolicitud.conOfertas when (s.ofertasVigentes ?? 0) > 0 => (
+    l10n.listaOfertasContador(s.ofertasVigentes!),
+    TonoEstado.atencion,
+    Icons.local_offer_rounded,
+  ),
+  EstadoSolicitud.borrador => (
+    s.estado.etiqueta,
+    TonoEstado.neutro,
+    Icons.edit_note_rounded,
+  ),
+  EstadoSolicitud.abierta || EstadoSolicitud.conOfertas => (
+    s.estado.etiqueta,
+    TonoEstado.neutro,
+    Icons.travel_explore_rounded,
+  ),
+  EstadoSolicitud.adjudicada => (
+    s.estado.etiqueta,
+    TonoEstado.exito,
+    Icons.how_to_reg_rounded,
+  ),
+  EstadoSolicitud.enEjecucion => (
+    s.estado.etiqueta,
+    TonoEstado.exito,
+    Icons.flight_rounded,
+  ),
+  EstadoSolicitud.finalizada => (
+    s.estado.etiqueta,
+    TonoEstado.exito,
+    Icons.task_alt_rounded,
+  ),
+  EstadoSolicitud.calificada => (
+    s.estado.etiqueta,
+    TonoEstado.exito,
+    Icons.star_rounded,
+  ),
+  EstadoSolicitud.disputada => (
+    s.estado.etiqueta,
+    TonoEstado.error,
+    Icons.gavel_rounded,
+  ),
+  EstadoSolicitud.expirada => (
+    s.estado.etiqueta,
+    TonoEstado.neutro,
+    Icons.hourglass_disabled_rounded,
+  ),
+  EstadoSolicitud.cancelada => (
+    s.estado.etiqueta,
+    TonoEstado.neutro,
+    Icons.cancel_outlined,
+  ),
+};
+
+/// El avance de una solicitud en ejecución: hectáreas hechas de las del
+/// lote, el porcentaje y la barra.
 class _Avance extends StatelessWidget {
   const _Avance({required this.solicitud});
 
   final Solicitud solicitud;
 
+  static String _hechas(Solicitud s) => s.hectareasEjecutadas == null
+      ? '0'
+      : FormatoMarketplace.hectareasNumero(s.hectareasEjecutadas!);
+
+  static String _porcentaje(Solicitud s) => s.porcentajeAvance == null
+      ? '0'
+      : FormatoMarketplace.numero(s.porcentajeAvance!, decimales: 0);
+
+  static String semantica(AppLocalizations l10n, Solicitud s) =>
+      l10n.listaAvanceSemantica(
+        _hechas(s),
+        FormatoMarketplace.hectareasNumero(s.hectareas),
+        _porcentaje(s),
+      );
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final paleta = context.paleta;
     final s = solicitud;
-    final ejecutadas = s.hectareasEjecutadas;
-    final porcentaje = s.porcentajeAvance?.toStringAsFixed(0) ?? '0';
-    final etiqueta = l10n.solicitudesAvanceHectareas(
-      ejecutadas == null ? '0' : FormatoMarketplace.hectareasNumero(ejecutadas),
-      FormatoMarketplace.hectareasNumero(s.hectareas),
-    );
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                etiqueta,
-                style: TipografiaCampo.cifraMedia.copyWith(color: paleta.texto),
-              ),
-            ),
-            Text(
-              '$porcentaje %',
-              style: TipografiaCampo.datoMono.copyWith(
-                color: paleta.textoSecundario,
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: EspaciadoCampo.s),
-        BarraProgresoCampo(fraccion: s.progreso, etiqueta: etiqueta),
-      ],
+    return AvanceHectareasCampo(
+      hecho: _hechas(s),
+      deTotal: l10n.listaDeHectareas(
+        FormatoMarketplace.hectareasNumero(s.hectareas),
+      ),
+      porcentaje: _porcentaje(s),
+      fraccion: s.progreso,
+      etiquetaSemantica: semantica(l10n, s),
     );
   }
 }

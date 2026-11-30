@@ -132,6 +132,19 @@ void main() {
       await cubit.close();
     });
 
+    test(
+      'cuenta lo que deja ver cada filtro, sin cambiar el elegido',
+      () async {
+        final cubit = HistorialCubit(SolicitudesDemo(almacen));
+        await vaciarCola();
+        expect(cubit.state.cantidad(FiltroHistorial.todos), 7);
+        expect(cubit.state.cantidad(FiltroHistorial.activos), 3);
+        expect(cubit.state.cantidad(FiltroHistorial.completados), 4);
+        expect(cubit.state.filtro, FiltroHistorial.todos);
+        await cubit.close();
+      },
+    );
+
     test('reparte las hectáreas por mes, con ceros donde no hubo', () async {
       final cubit = HistorialCubit(SolicitudesDemo(almacen));
       await vaciarCola();
