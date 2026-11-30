@@ -213,6 +213,7 @@ class ControlMapaCampo extends StatelessWidget {
     required this.icono,
     required this.tooltip,
     required this.onPressed,
+    this.lado = ObjetivoTactilCampo.minimo,
     super.key,
   });
 
@@ -220,13 +221,17 @@ class ControlMapaCampo extends StatelessWidget {
   final String tooltip;
   final VoidCallback? onPressed;
 
+  /// Lado del círculo: 48 en el cliente; el piloto pasa 56 (guantes) o 72
+  /// (modo campo).
+  final double lado;
+
   @override
   Widget build(BuildContext context) {
     final paleta = context.paleta;
     // `DecoratedBox` y no `Container`: este convierte el borde en relleno y
     // el botón quedaría en 46, bajo el objetivo táctil de 48.
     return SizedBox.square(
-      dimension: ObjetivoTactilCampo.minimo,
+      dimension: lado,
       child: DecoratedBox(
         decoration: BoxDecoration(
           color: paleta.superficieElevada,

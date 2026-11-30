@@ -83,6 +83,7 @@ class MapaConHojaCampo extends StatefulWidget {
     this.conZoom = true,
     this.buscador,
     this.pie,
+    this.ladoControles = ObjetivoTactilCampo.minimo,
     super.key,
   });
 
@@ -109,6 +110,11 @@ class MapaConHojaCampo extends StatefulWidget {
   /// `BuscadorLugaresMapaCampo`); mueve el mapa del ámbito.
   final Widget? buscador;
   final Widget? pie;
+
+  /// Lado de «Cerrar el mapa», del zoom y del botón del encabezado de la
+  /// hoja: 48 en el cliente; el piloto pasa 56 (guantes) o 72 (modo campo).
+  /// Las [acciones] traen el suyo.
+  final double ladoControles;
 
   /// Fracción del alto en media pantalla.
   static const double fraccionMedia = 0.5;
@@ -242,7 +248,7 @@ class _MapaConHojaCampoState extends State<MapaConHojaCampo> {
   /// Alto del asa y del encabezado, para la altura mínima.
   double _altoEncabezado(BuildContext context) {
     final fila = math.max(
-      ObjetivoTactilCampo.minimo,
+      widget.ladoControles,
       MediaQuery.textScalerOf(context).scale(17) * 1.4,
     );
     return EspaciadoCampo.m * 2 + _altoAsa + fila + EspaciadoCampo.s;
@@ -405,7 +411,7 @@ class _MapaConHojaCampoState extends State<MapaConHojaCampo> {
     final l10n = AppLocalizations.of(context);
     final derecha = [
       ...widget.acciones,
-      if (widget.conZoom) const ControlesZoomMapaCampo(),
+      if (widget.conZoom) ControlesZoomMapaCampo(lado: widget.ladoControles),
     ];
     final columna = Column(
       mainAxisSize: MainAxisSize.min,
@@ -423,6 +429,7 @@ class _MapaConHojaCampoState extends State<MapaConHojaCampo> {
             icono: Icons.close_rounded,
             tooltip: l10n.mapaExpandibleCerrar,
             onPressed: widget.alCerrar!,
+            lado: widget.ladoControles,
           );
     final buscador = widget.buscador;
     if (buscador == null) {
@@ -523,9 +530,9 @@ class _MapaConHojaCampoState extends State<MapaConHojaCampo> {
                   tooltip: completa
                       ? l10n.mapaHojaVerMapa
                       : l10n.mapaHojaVerCompleta,
-                  constraints: const BoxConstraints(
-                    minWidth: ObjetivoTactilCampo.minimo,
-                    minHeight: ObjetivoTactilCampo.minimo,
+                  constraints: BoxConstraints(
+                    minWidth: widget.ladoControles,
+                    minHeight: widget.ladoControles,
                   ),
                   icon: Icon(
                     completa

@@ -1,54 +1,82 @@
+import 'dart:math' as math;
+
 import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_map/flutter_map.dart' show MapController;
 import 'package:latlong2/latlong.dart';
 
 import '../../../../../l10n/app_localizations.dart';
-import '../../../../ui/componentes/componentes_campo.dart';
 import '../../../../permisos/permiso_app.dart';
 import '../../../../permisos/presentation/asegurar_permiso.dart';
 import '../../../../permisos/ubicacion_puntual.dart';
+import '../../../../ui/componentes/componentes_campo.dart';
+import '../../../../ui/imagenes_campo.dart';
 import '../../../../ui/paleta_campo.dart';
 import '../../../../ui/tipografia_campo.dart';
 import '../../../../ui/tokens_campo.dart';
+import '../../../dominio/dominio.dart';
+import '../../../ui/ambito_mapa_campo.dart';
 import '../../../ui/boton_principal_marketplace.dart';
 import '../../../ui/campo_formulario_marketplace.dart';
-import '../../../../notificaciones/presentation/campana_avisos.dart';
+import '../../../ui/mapa_con_hoja_campo.dart';
+import '../../../ui/mapa_expandible_campo.dart';
 import '../../../ui/marketplace_ui.dart';
-import '../../ejecucion/di/dependencias_ejecucion.dart';
+import '../../cuenta/domain/cuenta_proveedor.dart';
+import '../../cuenta/presentation/disponibilidad_cubit.dart';
 import '../di/dependencias_negociacion.dart';
-import 'distancia_al_lote_vista.dart';
 import '../domain/negociacion.dart';
 import '../domain/negociacion_repositorios.dart';
 import 'cifras_negociacion.dart';
 import 'mapa_solicitudes.dart';
 import 'mapa_solicitudes_cubit.dart';
-import 'negociacion_pantalla.dart';
-import 'ofertar_cubit.dart';
 import 'pedir_precio_hoja.dart';
+import 'piezas_mercado.dart';
 import 'solicitud_detalle_pantalla.dart';
 
-/// La pestaña «Mapa» del piloto (pantalla 14): un mapa a sangre con un lote y
-/// un pin de precio por solicitud abierta (verde = abierta, ámbar = vence
-/// hoy), búsqueda y filtros arriba, y una hoja inferior arrastrable con la
-/// solicitud elegida (aceptar o contraofertar) y la lista completa.
+/// Cómo se ven las solicitudes abiertas en el inicio del piloto.
+enum VistaMercado { lista, mapa }
+
+/// El inicio del piloto (pestaña «Mapa»): la cabecera verde con el saludo,
+/// cuántas solicitudes abiertas hay, la campana y la disponibilidad, y el
+/// segmentado Lista | Mapa, como el inicio y Propiedades del cliente.
 ///
-/// El mapa es en línea: es una competencia entre pilotos y sin red no hay
-/// nada que ver ni que ofertar (ADR 0016).
+/// - **Lista**: búsqueda, filtros rápidos y una tarjeta con la foto del
+///   cultivo por solicitud (hectáreas, precio propuesto, dónde queda y sus
+///   pastillas); debajo, dónde hay trabajo por zona.
+/// - **Mapa**: el mapa con un pin de precio por solicitud y la lista en una
+///   hoja de dos alturas (`MapaConHojaCampo`), con zoom, «Usar mi ubicación»
+///   y pantalla completa.
+///
+/// Un toque en una tarjeta abre el detalle, donde se oferta. El mercado es en
+/// línea: es una competencia entre pilotos y sin red no hay nada que ver ni
+/// que ofertar (ADR 0016).
 class MapaSolicitudesPantalla extends StatelessWidget {
   const MapaSolicitudesPantalla({this.reloj, super.key});
 
-  /// Reloj para decidir qué vence hoy; por defecto, el del dispositivo.
+  /// Reloj para el saludo y para decidir qué vence hoy; por defecto, el del
+  /// dispositivo.
   final DateTime Function()? reloj;
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (context) => MapaSolicitudesCubit(
-        context.read<MercadoRepositorio>(),
-        avisador: context.read<DependenciasNegociacion>().avisador,
-      )..cargar(),
+    final l10n = AppLocalizations.of(context);
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider(
+          create: (context) => MapaSolicitudesCubit(
+            context.read<MercadoRepositorio>(),
+            avisador: context.read<DependenciasNegociacion>().avisador,
+          )..cargar(),
+        ),
+        BlocProvider(
+          create: (context) => DisponibilidadCubit(
+            context.read<CuentaProveedorRepositorio>(),
+            null,
+            l10n,
+          )..cargar(),
+        ),
+      ],
       child: MapaSolicitudesVista(reloj: reloj),
     );
   }
@@ -65,25 +93,25 @@ class MapaSolicitudesVista extends StatefulWidget {
 
 class _MapaSolicitudesVistaState extends State<MapaSolicitudesVista> {
   final _consulta = TextEditingController();
-  final _hoja = DraggableScrollableController();
-  final _mapa = MapController();
+  VistaMercado _vista = VistaMercado.lista;
+  bool _soloHoy = false;
+
+  /// Dónde está el piloto, solo si lo pidió con «Usar mi ubicación». Vive en
+  /// memoria de la pantalla: no se guarda ni se envía.
   LatLng? _miUbicacion;
   bool _buscandoUbicacion = false;
-  bool _soloHoy = false;
 
   DateTime get _ahora => (widget.reloj ?? DateTime.now)();
 
   @override
   void dispose() {
     _consulta.dispose();
-    _hoja.dispose();
-    _mapa.dispose();
     super.dispose();
   }
 
   /// «Usar mi ubicación»: el permiso se pide aquí, al tocar el botón, con el
   /// motivo explicado antes. El mapa funciona igual sin él.
-  Future<void> _centrarEnMiUbicacion() async {
+  Future<void> _centrarEnMiUbicacion(MapaControladoCampo? mapa) async {
     if (_buscandoUbicacion) return;
     final t = AppLocalizations.of(context);
     final mensajes = ScaffoldMessenger.of(context);
@@ -101,7 +129,7 @@ class _MapaSolicitudesVistaState extends State<MapaSolicitudesVista> {
       );
       return;
     }
-    _mapa.move(LatLng(punto.latitud, punto.longitud), 11);
+    mapa?.irA(GeoPunto(punto.latitud, punto.longitud), 11);
   }
 
   /// Lo que se ve: lo cargado, acotado por la búsqueda y por «Vence hoy».
@@ -122,21 +150,14 @@ class _MapaSolicitudesVistaState extends State<MapaSolicitudesVista> {
   }
 
   Future<void> _abrirDetalle(SolicitudAbierta s) async {
+    final cubit = context.read<MapaSolicitudesCubit>();
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) => SolicitudDetallePantalla(solicitud: s),
+        builder: (_) =>
+            SolicitudDetallePantalla(solicitud: s, reloj: widget.reloj),
       ),
     );
-    if (mounted) context.read<MapaSolicitudesCubit>().cargar();
-  }
-
-  Future<void> _contraofertar(SolicitudAbierta s) async {
-    await Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => NegociacionPantalla(solicitudId: s.id, solicitud: s),
-      ),
-    );
-    if (mounted) context.read<MapaSolicitudesCubit>().cargar();
+    if (mounted) await cubit.cargar();
   }
 
   Future<void> _filtrar() async {
@@ -150,26 +171,51 @@ class _MapaSolicitudesVistaState extends State<MapaSolicitudesVista> {
     if (nuevos != null) cubit.aplicarFiltros(nuevos);
   }
 
-  void _seleccionar(SolicitudAbierta s) {
-    final cubit = context.read<MapaSolicitudesCubit>();
-    cubit.seleccionar(s.id);
-    // La hoja sube lo justo para mostrar la solicitud y sus acciones.
-    if (_hoja.isAttached && _hoja.size < _tamanoConSeleccion) {
-      final duracion = MovimientoCampo.duracion(context, MovimientoCampo.media);
-      if (duracion == Duration.zero) {
-        _hoja.jumpTo(_tamanoConSeleccion);
-      } else {
-        _hoja.animateTo(
-          _tamanoConSeleccion,
-          duration: duracion,
-          curve: MovimientoCampo.entrada,
-        );
-      }
-    }
-  }
+  /// La búsqueda y los filtros rápidos: arriba de la lista y de la hoja del
+  /// mapa, para que filtrar sirva en las dos vistas.
+  Widget _filtros(MapaSolicitudesEstado estado) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      _Busqueda(
+        controlador: _consulta,
+        hayFiltros: estado.filtros.hayFiltros,
+        alCambiar: () => setState(() {}),
+        alFiltrar: _filtrar,
+      ),
+      const SizedBox(height: EspaciadoCampo.s),
+      _FranjaFiltros(
+        filtros: estado.filtros,
+        soloHoy: _soloHoy,
+        alCambiarHoy: () => setState(() => _soloHoy = !_soloHoy),
+        alCambiarFiltros: context.read<MapaSolicitudesCubit>().aplicarFiltros,
+      ),
+    ],
+  );
 
-  static const _tamanoConSeleccion = 0.62;
-  static const _tamanoInicialHoja = 0.4;
+  /// El mapa a pantalla completa, sobre el mismo cubit: lo elegido allí sigue
+  /// elegido al cerrar.
+  void _abrirPantallaCompleta() {
+    final cubit = context.read<MapaSolicitudesCubit>();
+    MapaConHojaCampo.abrir<void>(
+      context,
+      (context) => BlocProvider.value(
+        value: cubit,
+        child: BlocBuilder<MapaSolicitudesCubit, MapaSolicitudesEstado>(
+          builder: (context, estado) => _MapaConLista(
+            key: const ValueKey('mercado-mapa-completo'),
+            estado: estado,
+            visibles: _visibles(estado.solicitudes),
+            ahora: _ahora,
+            miUbicacion: _miUbicacion,
+            buscandoUbicacion: _buscandoUbicacion,
+            alCentrar: _centrarEnMiUbicacion,
+            alAbrir: _abrirDetalle,
+            alCerrar: () => Navigator.of(context).maybePop(),
+          ),
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -177,129 +223,78 @@ class _MapaSolicitudesVistaState extends State<MapaSolicitudesVista> {
     final paleta = context.paleta;
     return BlocBuilder<MapaSolicitudesCubit, MapaSolicitudesEstado>(
       builder: (context, estado) {
-        final cubit = context.read<MapaSolicitudesCubit>();
         final visibles = _visibles(estado.solicitudes);
-        final elegida = [
-          for (final s in visibles)
-            if (s.id == estado.seleccionada) s,
-        ].firstOrNull;
         final sinRed = estado.estado == EstadoMapa.sinRed;
-        return LayoutBuilder(
-          builder: (context, caja) => ColoredBox(
-            color: paleta.fondo,
-            child: Stack(
-              children: [
-                Positioned.fill(
-                  child: MapaSolicitudes(
-                    controlador: _mapa,
-                    miUbicacion: _miUbicacion,
-                    solicitudes: visibles,
-                    seleccionada: estado.seleccionada,
-                    ahora: _ahora,
-                    alSeleccionar: _seleccionar,
-                    // Los pines se encuadran entre la búsqueda y la hoja inferior,
-                    // que tapan la parte de arriba y de abajo del mapa.
-                    relleno: EdgeInsets.fromLTRB(
-                      EspaciadoCampo.xxxl,
-                      ObjetivoTactilCampo.campo * 2 + EspaciadoCampo.xxxl,
-                      EspaciadoCampo.xxxl,
-                      caja.maxHeight * _tamanoInicialHoja + EspaciadoCampo.xl,
-                    ),
-                  ),
-                ),
-                Positioned(
-                  top: 0,
-                  left: 0,
-                  right: 0,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      if (sinRed)
-                        BannerSinSenalCampo(
-                          mensaje:
-                              l10n.proveedorNegociacionLasSolicitudesLasOfertas,
-                        ),
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(
-                          EspaciadoCampo.l,
-                          EspaciadoCampo.m,
-                          EspaciadoCampo.l,
-                          0,
-                        ),
-                        child: Row(
-                          children: [
-                            Expanded(
-                              child: _Busqueda(
-                                controlador: _consulta,
-                                hayFiltros: estado.filtros.hayFiltros,
-                                alCambiar: () => setState(() {}),
-                                alFiltrar: _filtrar,
-                              ),
-                            ),
-                            const SizedBox(width: EspaciadoCampo.s),
-                            _Campana(),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: EspaciadoCampo.s),
-                      _FranjaFiltros(
-                        filtros: estado.filtros,
-                        soloHoy: _soloHoy,
-                        alCambiarHoy: () =>
-                            setState(() => _soloHoy = !_soloHoy),
-                        alCambiarFiltros: cubit.aplicarFiltros,
-                      ),
-                    ],
-                  ),
-                ),
-                Positioned(
-                  right: EspaciadoCampo.l,
-                  bottom:
-                      caja.maxHeight * _tamanoInicialHoja + EspaciadoCampo.m,
-                  child: FloatingActionButton.small(
-                    key: const Key('mapa-mi-ubicacion'),
-                    heroTag: null,
-                    tooltip: l10n.permisosMiUbicacion,
-                    backgroundColor: paleta.superficie,
-                    foregroundColor: paleta.acentoTexto,
-                    onPressed: _centrarEnMiUbicacion,
-                    child: _buscandoUbicacion
-                        ? const SizedBox.square(
-                            dimension: 20,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
-                        : const Icon(Icons.my_location_rounded),
-                  ),
-                ),
-                Positioned.fill(
-                  child: HojaArrastrableCampo(
-                    controlador: _hoja,
-                    tamanoInicial: elegida == null
-                        ? _tamanoInicialHoja
-                        : _tamanoConSeleccion,
-                    children: [
-                      if (elegida != null) ...[
-                        _SeleccionSolicitud(
-                          key: ValueKey(elegida.id),
-                          solicitud: elegida,
-                          ahora: _ahora,
-                          alContraofertar: () => _contraofertar(elegida),
-                          alVerDetalle: () => _abrirDetalle(elegida),
-                          alEnviada: cubit.cargar,
-                        ),
-                        const SizedBox(height: EspaciadoCampo.xl),
-                      ],
-                      _Cuerpo(
-                        estado: estado,
-                        visibles: visibles,
-                        ahora: _ahora,
-                        alElegir: _seleccionar,
-                      ),
-                    ],
-                  ),
-                ),
-              ],
+        final cabecera = _Cabecera(
+          ahora: _ahora,
+          abiertas: estado.estado == EstadoMapa.listo ? visibles.length : null,
+          vista: _vista,
+          alCambiarVista: (v) => setState(() => _vista = v),
+          // Bajo el banner de red, la barra de estado ya está cubierta.
+          bajoBarraEstado: !sinRed,
+        );
+        final cuerpo = switch (_vista) {
+          VistaMercado.lista => _Lista(
+            key: const ValueKey('mercado-lista'),
+            estado: estado,
+            visibles: visibles,
+            ahora: _ahora,
+            filtros: _filtros(estado),
+            alAbrir: _abrirDetalle,
+            cabecera: cabecera,
+          ),
+          // La cabecera ya ocupa la barra de estado.
+          VistaMercado.mapa => MediaQuery.removePadding(
+            key: const ValueKey('mercado-mapa'),
+            context: context,
+            removeTop: true,
+            child: _MapaConLista(
+              estado: estado,
+              visibles: visibles,
+              ahora: _ahora,
+              filtros: _filtros(estado),
+              miUbicacion: _miUbicacion,
+              buscandoUbicacion: _buscandoUbicacion,
+              alCentrar: _centrarEnMiUbicacion,
+              alAbrir: _abrirDetalle,
+              alPantallaCompleta: _abrirPantallaCompleta,
             ),
+          ),
+        };
+        return ColoredBox(
+          color: paleta.fondo,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (sinRed)
+                BannerSinSenalCampo(
+                  mensaje: l10n.proveedorNegociacionLasSolicitudesLasOfertas,
+                ),
+              if (_vista == VistaMercado.mapa)
+                _Cabecera(
+                  ahora: _ahora,
+                  abiertas: null,
+                  vista: _vista,
+                  alCambiarVista: (v) => setState(() => _vista = v),
+                  bajoBarraEstado: !sinRed,
+                  compacta: true,
+                ),
+              Expanded(
+                child: AnimatedSwitcher(
+                  duration: MovimientoCampo.duracion(
+                    context,
+                    MovimientoCampo.media,
+                  ),
+                  switchInCurve: MovimientoCampo.entrada,
+                  switchOutCurve: MovimientoCampo.salida,
+                  layoutBuilder: (actual, anteriores) => Stack(
+                    fit: StackFit.expand,
+                    children: [...anteriores, ?actual],
+                  ),
+                  child: cuerpo,
+                ),
+              ),
+            ],
           ),
         );
       },
@@ -307,7 +302,441 @@ class _MapaSolicitudesVistaState extends State<MapaSolicitudesVista> {
   }
 }
 
-/// La píldora de búsqueda de 56 con el botón de filtros a la derecha.
+/// La cabecera verde del inicio: saludo por la hora del día, cuántas
+/// solicitudes abiertas hay, la campana, la disponibilidad y Lista | Mapa.
+class _Cabecera extends StatelessWidget {
+  const _Cabecera({
+    required this.ahora,
+    required this.abiertas,
+    required this.vista,
+    required this.alCambiarVista,
+    required this.bajoBarraEstado,
+    this.compacta = false,
+  });
+
+  final bool bajoBarraEstado;
+  final DateTime ahora;
+
+  /// En el mapa: solo Lista | Mapa y la campana, para dejarle la pantalla
+  /// al mapa (también con el texto ampliado).
+  final bool compacta;
+
+  /// Nulo mientras carga o si falló.
+  final int? abiertas;
+  final VistaMercado vista;
+  final ValueChanged<VistaMercado> alCambiarVista;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final hora = ahora.hour;
+    final saludo = hora < 12
+        ? l10n.inicioBuenosDias
+        : hora < 19
+        ? l10n.inicioBuenasTardes
+        : l10n.inicioBuenasNoches;
+    final lado = ladoTactilPiloto(context);
+    final segmentado = SegmentadoSobreCabeceraCampo<VistaMercado>(
+      key: const Key('mercado-vista'),
+      altoMinimo: lado - EspaciadoCampo.xs * 2,
+      opciones: [
+        OpcionCampo(
+          VistaMercado.lista,
+          l10n.pilotoMercadoVistaLista,
+          icono: Icons.view_agenda_outlined,
+        ),
+        OpcionCampo(
+          VistaMercado.mapa,
+          l10n.pilotoMercadoVistaMapa,
+          icono: Icons.map_outlined,
+        ),
+      ],
+      seleccionado: vista,
+      onSeleccionar: alCambiarVista,
+    );
+    if (compacta) {
+      final paleta = context.paleta;
+      final arriba = bajoBarraEstado ? MediaQuery.paddingOf(context).top : 0.0;
+      return AnnotatedRegion<SystemUiOverlayStyle>(
+        value: SystemUiOverlayStyle.light,
+        child: Container(
+          decoration: BoxDecoration(
+            color: paleta.cabecera,
+            borderRadius: const BorderRadius.vertical(
+              bottom: Radius.circular(CabeceraVerdeCampo.radio),
+            ),
+          ),
+          padding: EdgeInsets.fromLTRB(
+            EspaciadoCampo.l,
+            arriba + EspaciadoCampo.s,
+            EspaciadoCampo.l,
+            EspaciadoCampo.m,
+          ),
+          child: Row(
+            children: [
+              Expanded(child: segmentado),
+              const SizedBox(width: EspaciadoCampo.s),
+              const CampanaMercado(),
+            ],
+          ),
+        ),
+      );
+    }
+    return CabeceraVerdeCampo(
+      titulo: saludo,
+      subtitulo: abiertas == null
+          ? null
+          : l10n.pilotoMercadoAbiertas(abiertas!),
+      acciones: const [CampanaMercado()],
+      bajoBarraEstado: bajoBarraEstado,
+      pie: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const PastillaDisponibilidad(),
+          const SizedBox(height: EspaciadoCampo.s),
+          segmentado,
+        ],
+      ),
+    );
+  }
+}
+
+/// Vista de lista: búsqueda, filtros y las tarjetas. Deslizar hacia abajo
+/// vuelve a leer.
+class _Lista extends StatelessWidget {
+  const _Lista({
+    required this.estado,
+    required this.visibles,
+    required this.ahora,
+    required this.filtros,
+    required this.alAbrir,
+    required this.cabecera,
+    super.key,
+  });
+
+  final MapaSolicitudesEstado estado;
+  final List<SolicitudAbierta> visibles;
+  final DateTime ahora;
+  final Widget filtros;
+  final ValueChanged<SolicitudAbierta> alAbrir;
+  final Widget cabecera;
+
+  @override
+  Widget build(BuildContext context) {
+    final paleta = context.paleta;
+    final cubit = context.read<MapaSolicitudesCubit>();
+    final lado = EspaciadoCampo.margenLateral(MediaQuery.sizeOf(context).width);
+    return RefreshIndicator(
+      color: paleta.acentoTexto,
+      backgroundColor: paleta.superficieElevada,
+      onRefresh: cubit.cargar,
+      child: ListView(
+        key: const ValueKey('mercado-lista-desplazable'),
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.only(bottom: EspaciadoCampo.xl),
+        children: [
+          // En la lista la cabecera se desplaza con el contenido: con el
+          // texto ampliado no se come la pantalla.
+          cabecera,
+          Padding(
+            padding: EdgeInsets.fromLTRB(lado, EspaciadoCampo.l, lado, 0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                filtros,
+                const SizedBox(height: EspaciadoCampo.l),
+                _Cuerpo(
+                  estado: estado,
+                  visibles: visibles,
+                  ahora: ahora,
+                  alAbrir: alAbrir,
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Vista de mapa: el mapa con un pin de precio por solicitud y la lista en
+/// la hoja de dos alturas. Tocar un pin resalta su tarjeta y lleva la hoja
+/// hasta ella; tocar la tarjeta abre el detalle.
+class _MapaConLista extends StatefulWidget {
+  const _MapaConLista({
+    required this.estado,
+    required this.visibles,
+    required this.ahora,
+    required this.miUbicacion,
+    required this.buscandoUbicacion,
+    required this.alCentrar,
+    required this.alAbrir,
+    this.filtros,
+    this.alPantallaCompleta,
+    this.alCerrar,
+    super.key,
+  });
+
+  final MapaSolicitudesEstado estado;
+  final List<SolicitudAbierta> visibles;
+  final DateTime ahora;
+  final LatLng? miUbicacion;
+  final bool buscandoUbicacion;
+  final ValueChanged<MapaControladoCampo?> alCentrar;
+  final ValueChanged<SolicitudAbierta> alAbrir;
+
+  /// Búsqueda y filtros arriba de la hoja (no a pantalla completa).
+  final Widget? filtros;
+  final VoidCallback? alPantallaCompleta;
+  final VoidCallback? alCerrar;
+
+  @override
+  State<_MapaConLista> createState() => _MapaConListaState();
+}
+
+class _MapaConListaState extends State<_MapaConLista> {
+  final _hoja = ControladorMapaConHojaCampo();
+  final _claves = <int, GlobalKey>{};
+
+  GlobalKey _clave(int id) => _claves.putIfAbsent(id, GlobalKey.new);
+
+  @override
+  void dispose() {
+    _hoja.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final paleta = context.paleta;
+    final cubit = context.read<MapaSolicitudesCubit>();
+    final estado = widget.estado;
+    final lado = ladoTactilPiloto(context);
+    final listo = estado.estado == EstadoMapa.listo;
+    return MapaConHojaCampo(
+      controlador: _hoja,
+      titulo: l10n.pilotoMercadoAbiertas(widget.visibles.length),
+      ladoControles: lado,
+      alCerrar: widget.alCerrar,
+      acciones: [
+        if (widget.alPantallaCompleta != null)
+          ControlMapaCampo(
+            key: const ValueKey('mercado-pantalla-completa'),
+            icono: Icons.open_in_full_rounded,
+            tooltip: l10n.mapaExpandibleAbrir,
+            onPressed: widget.alPantallaCompleta,
+            lado: lado,
+          ),
+        Builder(
+          builder: (context) => ControlMapaCampo(
+            key: const ValueKey('mapa-mi-ubicacion'),
+            icono: widget.buscandoUbicacion
+                ? Icons.more_horiz_rounded
+                : Icons.my_location_rounded,
+            tooltip: l10n.permisosMiUbicacion,
+            onPressed: () => widget.alCentrar(AmbitoMapaCampo.de(context)),
+            lado: lado,
+          ),
+        ),
+      ],
+      mapa: MapaSolicitudes(
+        solicitudes: widget.visibles,
+        seleccionada: estado.seleccionada,
+        ahora: widget.ahora,
+        miUbicacion: widget.miUbicacion,
+        // Los pines se encuadran a la izquierda de la columna de controles
+        // (pantalla completa, mi ubicación y zoom), que tapa el borde derecho.
+        relleno: EdgeInsets.fromLTRB(
+          EspaciadoCampo.xxxl,
+          EspaciadoCampo.xxxl,
+          // La columna, sus márgenes y media pastilla de precio.
+          lado + EspaciadoCampo.xxxl * 2,
+          EspaciadoCampo.xxxl,
+        ),
+        alSeleccionar: (s) {
+          cubit.seleccionar(s.id);
+          _hoja.mostrar(_clave(s.id));
+        },
+      ),
+      hoja: [
+        if (widget.filtros != null) ...[
+          widget.filtros!,
+          const SizedBox(height: EspaciadoCampo.l),
+        ],
+        if (listo &&
+            widget.visibles.isNotEmpty &&
+            estado.seleccionada == null) ...[
+          Text(
+            l10n.pilotoMercadoTocaPin,
+            key: const ValueKey('mercado-toca-pin'),
+            style: TipografiaCampo.ayuda.copyWith(
+              color: paleta.textoSecundario,
+            ),
+          ),
+          const SizedBox(height: EspaciadoCampo.m),
+        ],
+        _Cuerpo(
+          estado: estado,
+          visibles: widget.visibles,
+          ahora: widget.ahora,
+          alAbrir: widget.alAbrir,
+          claveDe: _clave,
+          conZonas: false,
+        ),
+      ],
+    );
+  }
+}
+
+/// Las tarjetas y los estados (carga, vacío, error y sin red) con su
+/// salida; en la lista, además, dónde hay trabajo por zona.
+class _Cuerpo extends StatelessWidget {
+  const _Cuerpo({
+    required this.estado,
+    required this.visibles,
+    required this.ahora,
+    required this.alAbrir,
+    this.claveDe,
+    this.conZonas = true,
+  });
+
+  final MapaSolicitudesEstado estado;
+  final List<SolicitudAbierta> visibles;
+  final DateTime ahora;
+  final ValueChanged<SolicitudAbierta> alAbrir;
+
+  /// Clave de cada tarjeta, para que la hoja del mapa la muestre.
+  final GlobalKey Function(int id)? claveDe;
+  final bool conZonas;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final cubit = context.read<MapaSolicitudesCubit>();
+    switch (estado.estado) {
+      case EstadoMapa.cargando:
+        return Semantics(
+          label: l10n.pilotoMercadoCargando,
+          liveRegion: true,
+          excludeSemantics: true,
+          child: const Column(
+            children: [
+              EsqueletoTarjetaSolicitud(),
+              SizedBox(height: EspaciadoCampo.l),
+              EsqueletoTarjetaSolicitud(),
+              SizedBox(height: EspaciadoCampo.l),
+              EsqueletoTarjetaSolicitud(),
+            ],
+          ),
+        );
+      case EstadoMapa.sinRed:
+        return EstadoErrorMarketplace(
+          sinConexion: true,
+          compacto: true,
+          titulo: l10n.proveedorNegociacionSinConexion,
+          detalle: l10n.proveedorNegociacionMapaSolicitudesNecesitaSenal,
+          onReintentar: cubit.cargar,
+        );
+      case EstadoMapa.error:
+        return EstadoErrorMarketplace(
+          compacto: true,
+          titulo: l10n.proveedorNegociacionPudimosCargarLasSolicitudes,
+          detalle:
+              estado.mensaje ?? l10n.proveedorNegociacionIntentaNuevoMomento,
+          onReintentar: cubit.cargar,
+        );
+      case EstadoMapa.listo:
+        if (visibles.isEmpty) {
+          final hay =
+              estado.filtros.hayFiltros || estado.solicitudes.isNotEmpty;
+          if (!hay) {
+            // Sin nada abierto: la foto del equipo listo orienta mejor que
+            // un ícono suelto.
+            return TarjetaFotoProgresoCampo(
+              key: const ValueKey('mercado-vacio'),
+              foto: ImagenesCampo.pilotoCargandoDron,
+              titulo: l10n.proveedorNegociacionHaySolicitudesAbiertasAhora,
+              descripcion: l10n.proveedorNegociacionActivaLosAvisosPerfil,
+            );
+          }
+          return EstadoVacioMarketplace(
+            icono: Icons.filter_alt_off_outlined,
+            titulo: l10n.proveedorNegociacionNingunaSolicitudConEstos,
+            detalle: l10n.proveedorNegociacionQuitaAlgunFiltroPrueba,
+          );
+        }
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (final (i, s) in visibles.indexed) ...[
+              if (i > 0) const SizedBox(height: EspaciadoCampo.m),
+              KeyedSubtree(
+                key: claveDe?.call(s.id),
+                child: TarjetaSolicitudAbierta(
+                  solicitud: s,
+                  ahora: ahora,
+                  seleccionada: claveDe != null && s.id == estado.seleccionada,
+                  alTocar: () => alAbrir(s),
+                ),
+              ),
+            ],
+            if (estado.hayMas) ...[
+              const SizedBox(height: EspaciadoCampo.l),
+              BotonSecundarioCampo(
+                enAcento: true,
+                texto: estado.cargandoMas
+                    ? l10n.proveedorNegociacionCargando
+                    : l10n.proveedorNegociacionVerMasSolicitudes,
+                onPressed: estado.cargandoMas ? null : cubit.cargarMas,
+              ),
+            ],
+            if (conZonas && estado.zonas.isNotEmpty) ...[
+              const SizedBox(height: EspaciadoCampo.xl),
+              _ResumenZonas(zonas: estado.zonas),
+            ],
+          ],
+        );
+    }
+  }
+}
+
+/// Dónde hay trabajo: cuántas solicitudes y hectáreas por macrorregión.
+class _ResumenZonas extends StatelessWidget {
+  const _ResumenZonas({required this.zonas});
+
+  final List<ResumenZona> zonas;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final porMacro = <Macrorregion?, List<ResumenZona>>{};
+    for (final z in zonas) {
+      porMacro.putIfAbsent(z.macrorregion, () => []).add(z);
+    }
+    return TarjetaResumenCampo(
+      key: const ValueKey('mercado-zonas'),
+      titulo: l10n.proveedorNegociacionDondeHayTrabajo,
+      filas: [
+        for (final e in porMacro.entries)
+          FilaResumenCampo(
+            etiqueta: e.key?.etiqueta ?? l10n.proveedorNegociacionOtrasZonas,
+            valor: l10n.proveedorNegociacionHa(
+              e.value.fold(0, (a, z) => a + z.solicitudes),
+              CifrasNegociacion.ha(
+                e.value.fold(Decimal.zero, (a, z) => a + z.hectareas),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// La búsqueda del lado táctil del piloto, con el botón de filtros a la
+/// derecha.
 class _Busqueda extends StatelessWidget {
   const _Busqueda({
     required this.controlador,
@@ -325,35 +754,37 @@ class _Busqueda extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final paleta = context.paleta;
+    final lado = ladoTactilPiloto(context);
     return DecoratedBox(
       decoration: BoxDecoration(
         color: paleta.superficie,
         border: Border.all(color: paleta.borde),
-        borderRadius: BorderRadius.circular(RadioCampo.capsula),
-        boxShadow: ElevacionCampo.sombras(paleta, 2),
+        borderRadius: BorderRadius.circular(RadioCampo.media),
       ),
       child: ConstrainedBox(
-        constraints: BoxConstraints(
-          minHeight: paleta.esCampo
-              ? ObjetivoTactilCampo.campo
-              : ObjetivoTactilCampo.guantes,
-        ),
+        constraints: BoxConstraints(minHeight: lado),
         child: Row(
           children: [
             const SizedBox(width: EspaciadoCampo.l),
-            Icon(Icons.search_rounded, color: paleta.textoSecundario),
+            ExcludeSemantics(
+              child: Icon(Icons.search_rounded, color: paleta.textoSecundario),
+            ),
             const SizedBox(width: EspaciadoCampo.m),
             Expanded(
               child: Semantics(
                 textField: true,
                 label: l10n.proveedorNegociacionBuscarZonaLote,
                 child: TextField(
+                  key: const ValueKey('mercado-buscar'),
                   controller: controlador,
                   onChanged: (_) => alCambiar(),
                   style: TipografiaCampo.cuerpo.copyWith(color: paleta.texto),
                   textInputAction: TextInputAction.search,
                   decoration: InputDecoration(
                     border: InputBorder.none,
+                    enabledBorder: InputBorder.none,
+                    focusedBorder: InputBorder.none,
+                    filled: false,
                     contentPadding: const EdgeInsets.symmetric(
                       vertical: EspaciadoCampo.l,
                     ),
@@ -369,14 +800,12 @@ class _Busqueda extends StatelessWidget {
               tooltip: hayFiltros
                   ? l10n.proveedorNegociacionFiltrosHayFiltrosAplicados
                   : l10n.proveedorNegociacionFiltros,
-              constraints: const BoxConstraints.tightFor(
-                width: ObjetivoTactilCampo.guantes,
-                height: ObjetivoTactilCampo.guantes,
-              ),
+              constraints: BoxConstraints.tightFor(width: lado, height: lado),
               onPressed: alFiltrar,
               icon: Badge(
                 isLabelVisible: hayFiltros,
-                child: Icon(Icons.tune_rounded, color: paleta.texto),
+                backgroundColor: paleta.ambar,
+                child: Icon(Icons.tune_rounded, color: paleta.acentoTexto),
               ),
             ),
           ],
@@ -407,11 +836,21 @@ class _FranjaFiltros extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final cerca = filtros.orden == OrdenMapa.distancia;
     final grandes = filtros.hectareasMin == _cincuenta;
+    final alto = ladoTactilPiloto(context);
+    // La fila crece con el texto ampliado en vez de cortar las etiquetas.
+    final altoFila = math.max(
+      alto,
+      MediaQuery.textScalerOf(
+                context,
+              ).scale(TipografiaCampo.etiquetaCampo.fontSize!) *
+              1.5 +
+          EspaciadoCampo.l * 2,
+    );
     return SizedBox(
-      height: ObjetivoTactilCampo.guantes,
+      height: altoFila,
       child: ListView(
+        key: const ValueKey('mercado-filtros'),
         scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: EspaciadoCampo.l),
         children: [
           _FiltroChip(
             etiqueta: l10n.proveedorNegociacionCerca,
@@ -434,7 +873,6 @@ class _FranjaFiltros extends StatelessWidget {
           _FiltroChip(
             etiqueta: l10n.proveedorNegociacionVenceHoy,
             activo: soloHoy,
-            marca: true,
             alToque: alCambiarHoy,
           ),
           // Valles y Chiquitania primero: es la decisión que más se toma.
@@ -454,51 +892,48 @@ class _FranjaFiltros extends StatelessWidget {
   }
 }
 
-/// Filtro en píldora de 12 de radio: activo en grafito, inactivo en
-/// superficie. [marca] pone el cuadrado ámbar de «vence hoy», el mismo color
-/// que el lote en el mapa.
+/// Filtro con el lenguaje de selección del cliente: activo en
+/// `acentoContenedor` con borde de 1,5 en el acento y un check (el estado no
+/// depende solo del color); inactivo en superficie con borde.
 class _FiltroChip extends StatelessWidget {
   const _FiltroChip({
     required this.etiqueta,
     required this.activo,
     required this.alToque,
-    this.marca = false,
   });
 
   final String etiqueta;
   final bool activo;
   final VoidCallback alToque;
-  final bool marca;
 
   @override
   Widget build(BuildContext context) {
     final paleta = context.paleta;
-    final tinta = activo ? paleta.sobreGrafito : paleta.texto;
+    final tinta = activo ? paleta.sobreAcentoContenedor : paleta.texto;
+    final forma = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(RadioCampo.chip),
+      side: activo
+          ? BorderSide(color: paleta.acento, width: 1.5)
+          : BorderSide(color: paleta.borde),
+    );
     return Padding(
       padding: const EdgeInsets.only(right: EspaciadoCampo.s),
       child: Semantics(
         button: true,
         selected: activo,
-        label: '$etiqueta${activo ? ', activo' : ''}',
+        label: etiqueta,
         excludeSemantics: true,
         child: Material(
-          color: activo ? paleta.grafito : paleta.superficie,
-          elevation: 0,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(RadioCampo.chip),
-            side: BorderSide(color: activo ? paleta.grafito : paleta.borde),
-          ),
+          color: activo ? paleta.acentoContenedor : paleta.superficie,
+          shape: forma,
+          clipBehavior: Clip.antiAlias,
           child: InkWell(
-            customBorder: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(RadioCampo.chip),
-            ),
-            onTap: alToque,
+            onTap: () {
+              HapticaCampo.seleccion();
+              alToque();
+            },
             child: ConstrainedBox(
-              constraints: BoxConstraints(
-                minHeight: paleta.esCampo
-                    ? ObjetivoTactilCampo.campo
-                    : ObjetivoTactilCampo.guantes,
-              ),
+              constraints: BoxConstraints(minHeight: ladoTactilPiloto(context)),
               child: Padding(
                 padding: const EdgeInsets.symmetric(
                   horizontal: EspaciadoCampo.l,
@@ -506,23 +941,13 @@ class _FiltroChip extends StatelessWidget {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    if (marca) ...[
-                      Container(
-                        width: 12,
-                        height: 12,
-                        decoration: BoxDecoration(
-                          color: paleta.ambar,
-                          borderRadius: BorderRadius.circular(
-                            RadioCampo.xs / 2,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: EspaciadoCampo.s),
+                    if (activo) ...[
+                      Icon(Icons.check_rounded, size: 18, color: tinta),
+                      const SizedBox(width: EspaciadoCampo.xs),
                     ],
                     Text(
                       etiqueta,
-                      style: TipografiaCampo.tituloSeccion.copyWith(
-                        fontSize: 15,
+                      style: TipografiaCampo.etiquetaCampo.copyWith(
                         color: tinta,
                       ),
                     ),
@@ -531,464 +956,6 @@ class _FiltroChip extends StatelessWidget {
               ),
             ),
           ),
-        ),
-      ),
-    );
-  }
-}
-
-/// La solicitud elegida: lo que decide si se oferta (superficie y precio) y
-/// las dos salidas. Aceptar manda la oferta al precio del cliente; es una
-/// llamada directa y necesita red (ADR 0016).
-class _SeleccionSolicitud extends StatelessWidget {
-  const _SeleccionSolicitud({
-    required this.solicitud,
-    required this.ahora,
-    required this.alContraofertar,
-    required this.alVerDetalle,
-    required this.alEnviada,
-    super.key,
-  });
-
-  final SolicitudAbierta solicitud;
-  final DateTime ahora;
-  final VoidCallback alContraofertar;
-  final VoidCallback alVerDetalle;
-  final Future<void> Function() alEnviada;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    return BlocProvider(
-      create: (context) =>
-          OfertarCubit(context.read<MercadoRepositorio>(), l10n),
-      child: BlocConsumer<OfertarCubit, OfertarEstado>(
-        listenWhen: (a, b) =>
-            a.estado != b.estado && b.estado == FaseOferta.enviada,
-        listener: (context, _) {
-          HapticaCampo.confirmacion();
-          alEnviada();
-        },
-        builder: (context, ofertar) => _contenido(context, ofertar),
-      ),
-    );
-  }
-
-  Widget _contenido(BuildContext context, OfertarEstado ofertar) {
-    final l10n = AppLocalizations.of(context);
-    final s = solicitud;
-    final paleta = context.paleta;
-    final alto = paleta.esCampo
-        ? ObjetivoTactilCampo.campo
-        : ObjetivoTactilCampo.guantes;
-    final hoy = venceHoy(s, ahora);
-    final enviada = ofertar.estado == FaseOferta.enviada;
-    final yaOferto = s.miNegociacion == MiNegociacion.vigente;
-    final cerrada = s.miNegociacion == MiNegociacion.cerrada;
-    final subtitulo = [
-      ?s.zona,
-      if (s.distanciaKm != null)
-        'a ${FormatoMarketplace.kilometros(s.distanciaKm!)}',
-    ].join(' · ');
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Wrap(
-          spacing: EspaciadoCampo.m,
-          runSpacing: EspaciadoCampo.s,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            Text(
-              subtitulo,
-              style: TipografiaCampo.cuerpoSecundario.copyWith(
-                color: paleta.textoSecundario,
-              ),
-            ),
-            ChipEstadoMarketplace(
-              etiqueta: hoy
-                  ? l10n.proveedorNegociacionVenceHoy
-                  : l10n.proveedorNegociacionAbierta,
-              tono: hoy ? TonoEstado.alerta : TonoEstado.exito,
-              icono: hoy ? Icons.schedule_rounded : Icons.check_circle_rounded,
-            ),
-          ],
-        ),
-        DistanciaAlLoteVista(
-          lote: s.ubicacion,
-          servicio: context.read<DependenciasEjecucion>().ubicacion,
-        ),
-        const SizedBox(height: EspaciadoCampo.xs),
-        Text(
-          s.cultivo == null
-              ? l10n.proveedorNegociacionSolicitudAbierta
-              : l10n.proveedorNegociacionLote(s.cultivo!.toLowerCase()),
-          style: TipografiaCampo.tituloPantalla.copyWith(color: paleta.texto),
-        ),
-        const SizedBox(height: EspaciadoCampo.l),
-        MosaicosSolicitud(solicitud: s),
-        const SizedBox(height: EspaciadoCampo.m),
-        Text(
-          l10n.proveedorNegociacionTotalPrecioCliente(
-            FormatoMarketplace.bs(s.montoPropuesto),
-            s.ofertasVigentes == 0
-                ? ''
-                : l10n.proveedorNegociacionOfertasSufijo(s.ofertasVigentes),
-          ),
-          style: TipografiaCampo.datoMono.copyWith(
-            fontSize: 13,
-            color: paleta.textoSecundario,
-          ),
-        ),
-        const SizedBox(height: EspaciadoCampo.l),
-        if (ofertar.mensaje != null) ...[
-          Semantics(
-            liveRegion: true,
-            child: ofertar.sinRed
-                ? BannerSinSenalCampo(
-                    mensaje:
-                        l10n.proveedorNegociacionAceptarNecesitaRedReintenta,
-                  )
-                : AvisoMarketplace(
-                    mensaje: ofertar.mensaje!,
-                    tono: TonoAviso.error,
-                  ),
-          ),
-          const SizedBox(height: EspaciadoCampo.m),
-        ],
-        if (enviada)
-          AvisoMarketplace(
-            mensaje: l10n.proveedorNegociacionOfertaEnviadaPorSigues(
-              FormatoMarketplace.bs(ofertar.oferta!.precioHa),
-            ),
-            icono: Icons.check_circle_rounded,
-          )
-        else if (cerrada)
-          AvisoMarketplace(
-            mensaje: l10n.proveedorNegociacionNegociacionEstaSolicitudCerro,
-            tono: TonoAviso.alerta,
-          )
-        else if (yaOferto)
-          AvisoMarketplace(
-            mensaje: l10n.proveedorNegociacionOfertasteAquiSigueNegociacion,
-            icono: Icons.handshake_rounded,
-            tono: TonoAviso.info,
-          )
-        else
-          Row(
-            children: [
-              Expanded(
-                child: BotonSecundarioCampo(
-                  texto: l10n.proveedorNegociacionContraofertar,
-                  onPressed: ofertar.enviando ? null : alContraofertar,
-                ),
-              ),
-              const SizedBox(width: EspaciadoCampo.m),
-              Expanded(
-                child: BotonPrincipalMarketplace(
-                  texto: l10n.proveedorNegociacionAceptar(
-                    CifrasNegociacion.bsHa(s.precioHaPropuesto),
-                  ),
-                  alto: alto,
-                  cargando: ofertar.enviando,
-                  onPressed: () => context.read<OfertarCubit>().ofertar(
-                    solicitudId: s.id,
-                    tipo: TipoOferta.aceptaPropuesta,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        const SizedBox(height: EspaciadoCampo.s),
-        TextButton(
-          style: TextButton.styleFrom(
-            minimumSize: const Size.fromHeight(ObjetivoTactilCampo.minimo),
-          ),
-          onPressed: alVerDetalle,
-          child: Text(l10n.proveedorNegociacionVerDetalleDelLote),
-        ),
-      ],
-    );
-  }
-}
-
-/// Bajo la solicitud elegida: la lista, el resumen por zona y los estados
-/// (carga, vacío, error y sin red) con su salida.
-class _Cuerpo extends StatelessWidget {
-  const _Cuerpo({
-    required this.estado,
-    required this.visibles,
-    required this.ahora,
-    required this.alElegir,
-  });
-
-  final MapaSolicitudesEstado estado;
-  final List<SolicitudAbierta> visibles;
-  final DateTime ahora;
-  final ValueChanged<SolicitudAbierta> alElegir;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final cubit = context.read<MapaSolicitudesCubit>();
-    switch (estado.estado) {
-      case EstadoMapa.cargando:
-        return const Column(
-          children: [
-            EsqueletoCampo(alto: 112, radio: 18),
-            SizedBox(height: EspaciadoCampo.m),
-            EsqueletoCampo(alto: 112, radio: 18),
-          ],
-        );
-      case EstadoMapa.sinRed:
-        return EstadoErrorMarketplace(
-          sinConexion: true,
-          compacto: true,
-          titulo: l10n.proveedorNegociacionSinConexion,
-          detalle: l10n.proveedorNegociacionMapaSolicitudesNecesitaSenal,
-          onReintentar: cubit.cargar,
-        );
-      case EstadoMapa.error:
-        return EstadoErrorMarketplace(
-          compacto: true,
-          titulo: l10n.proveedorNegociacionPudimosCargarLasSolicitudes,
-          detalle:
-              estado.mensaje ?? l10n.proveedorNegociacionIntentaNuevoMomento,
-          onReintentar: cubit.cargar,
-        );
-      case EstadoMapa.listo:
-        if (visibles.isEmpty) {
-          final hay =
-              estado.filtros.hayFiltros || estado.solicitudes.isNotEmpty;
-          return EstadoVacioMarketplace(
-            icono: Icons.map_outlined,
-            titulo: hay
-                ? l10n.proveedorNegociacionNingunaSolicitudConEstos
-                : l10n.proveedorNegociacionHaySolicitudesAbiertasAhora,
-            detalle: hay
-                ? l10n.proveedorNegociacionQuitaAlgunFiltroPrueba
-                : l10n.proveedorNegociacionActivaLosAvisosPerfil,
-          );
-        }
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(
-              '${visibles.length} ${visibles.length == 1 ? 'solicitud abierta' : 'solicitudes abiertas'}',
-              style: TipografiaCampo.tituloBloque.copyWith(
-                fontSize: 17,
-                color: context.paleta.texto,
-              ),
-            ),
-            const SizedBox(height: EspaciadoCampo.m),
-            for (final s in visibles) ...[
-              _TarjetaSolicitud(
-                solicitud: s,
-                hoy: venceHoy(s, ahora),
-                resaltada: s.id == estado.seleccionada,
-                alToque: () => alElegir(s),
-              ),
-              const SizedBox(height: EspaciadoCampo.m),
-            ],
-            if (estado.hayMas)
-              BotonSecundarioCampo(
-                texto: estado.cargandoMas
-                    ? l10n.proveedorNegociacionCargando
-                    : l10n.proveedorNegociacionVerMasSolicitudes,
-                onPressed: estado.cargandoMas ? null : cubit.cargarMas,
-              ),
-            if (estado.zonas.isNotEmpty) ...[
-              const SizedBox(height: EspaciadoCampo.l),
-              _ResumenZonas(zonas: estado.zonas),
-            ],
-          ],
-        );
-    }
-  }
-}
-
-class _ResumenZonas extends StatelessWidget {
-  const _ResumenZonas({required this.zonas});
-
-  final List<ResumenZona> zonas;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final paleta = context.paleta;
-    final porMacro = <Macrorregion?, List<ResumenZona>>{};
-    for (final z in zonas) {
-      porMacro.putIfAbsent(z.macrorregion, () => []).add(z);
-    }
-    return SuperficieMarketplace(
-      radio: RadioCampo.tarjetaCompacta,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            l10n.proveedorNegociacionDondeHayTrabajo,
-            style: TipografiaCampo.tituloSeccion.copyWith(color: paleta.texto),
-          ),
-          const SizedBox(height: EspaciadoCampo.s),
-          for (final e in porMacro.entries) ...[
-            Builder(
-              builder: (context) {
-                final cuantas = e.value.fold(0, (a, z) => a + z.solicitudes);
-                final ha = e.value.fold(
-                  Decimal.zero,
-                  (a, z) => a + z.hectareas,
-                );
-                final nombre =
-                    e.key?.etiqueta ?? l10n.proveedorNegociacionOtrasZonas;
-                return Semantics(
-                  container: true,
-                  label: l10n.proveedorNegociacionSolicitudes(
-                    nombre,
-                    cuantas,
-                    FormatoMarketplace.hectareas(ha),
-                  ),
-                  excludeSemantics: true,
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      vertical: EspaciadoCampo.xs,
-                    ),
-                    // `Wrap` y no `Row`: con texto grande la cifra baja de renglón.
-                    child: Wrap(
-                      alignment: WrapAlignment.spaceBetween,
-                      spacing: EspaciadoCampo.m,
-                      children: [
-                        Text(
-                          nombre,
-                          style: TipografiaCampo.cuerpo.copyWith(
-                            color: paleta.texto,
-                          ),
-                        ),
-                        Text(
-                          l10n.proveedorNegociacionHa(
-                            cuantas,
-                            CifrasNegociacion.ha(ha),
-                          ),
-                          style: TipografiaCampo.datoMono.copyWith(
-                            fontSize: 14,
-                            color: paleta.textoSecundario,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                );
-              },
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-}
-
-class _TarjetaSolicitud extends StatelessWidget {
-  const _TarjetaSolicitud({
-    required this.solicitud,
-    required this.hoy,
-    required this.resaltada,
-    required this.alToque,
-  });
-
-  final SolicitudAbierta solicitud;
-  final bool hoy;
-  final bool resaltada;
-  final VoidCallback alToque;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final s = solicitud;
-    final paleta = context.paleta;
-    return Semantics(
-      button: true,
-      selected: resaltada,
-      label: l10n.proveedorNegociacionSolicitudSemantica(
-        s.zona ?? l10n.proveedorNegociacionZonaSinNombre,
-        FormatoMarketplace.hectareas(s.hectareas),
-        FormatoMarketplace.bs(s.precioHaPropuesto),
-        s.ofertasVigentes,
-        hoy ? l10n.proveedorNegociacionVenceHoySufijo : '',
-      ),
-      excludeSemantics: true,
-      child: SuperficieMarketplace(
-        onTap: alToque,
-        resaltada: resaltada,
-        radio: RadioCampo.tarjetaCompacta,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Wrap(
-              spacing: EspaciadoCampo.m,
-              runSpacing: EspaciadoCampo.s,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                Text(
-                  [?s.zona, ?s.cultivo].join(' · '),
-                  style: TipografiaCampo.tituloBloque.copyWith(
-                    fontSize: 17,
-                    color: paleta.texto,
-                  ),
-                ),
-                if (hoy)
-                  ChipEstadoMarketplace(
-                    etiqueta: l10n.proveedorNegociacionVenceHoy,
-                    tono: TonoEstado.alerta,
-                    icono: Icons.schedule_rounded,
-                  )
-                else if (s.miNegociacion != MiNegociacion.ninguna)
-                  ChipEstadoMarketplace(
-                    etiqueta: s.miNegociacion == MiNegociacion.vigente
-                        ? l10n.proveedorNegociacionOfertaste
-                        : l10n.proveedorNegociacionCerrada,
-                    tono: s.miNegociacion == MiNegociacion.vigente
-                        ? TonoEstado.info
-                        : TonoEstado.neutro,
-                    icono: s.miNegociacion == MiNegociacion.vigente
-                        ? Icons.handshake_rounded
-                        : Icons.lock_outline_rounded,
-                  ),
-              ],
-            ),
-            const SizedBox(height: EspaciadoCampo.m),
-            Wrap(
-              spacing: EspaciadoCampo.xl,
-              runSpacing: EspaciadoCampo.xs,
-              crossAxisAlignment: WrapCrossAlignment.end,
-              children: [
-                CifraCampo(
-                  valor: CifrasNegociacion.ha(s.hectareas),
-                  unidad: 'ha',
-                  estilo: TipografiaCampo.cifraMedia,
-                ),
-                CifraCampo(
-                  valor: CifrasNegociacion.bsHa(s.precioHaPropuesto),
-                  unidad: 'Bs/ha',
-                  estilo: TipografiaCampo.cifraMedia,
-                ),
-              ],
-            ),
-            const SizedBox(height: EspaciadoCampo.s),
-            Text(
-              [
-                l10n.proveedorNegociacionTotal(
-                  FormatoMarketplace.bs(s.montoPropuesto),
-                ),
-                s.ofertasVigentes == 0
-                    ? l10n.proveedorNegociacionSinOfertas
-                    : '${s.ofertasVigentes} ${s.ofertasVigentes == 1 ? 'oferta' : 'ofertas'}',
-                if (s.distanciaKm != null)
-                  FormatoMarketplace.kilometros(s.distanciaKm!),
-              ].join(' · '),
-              style: TipografiaCampo.datoMono.copyWith(
-                fontSize: 13,
-                color: paleta.textoSecundario,
-              ),
-            ),
-          ],
         ),
       ),
     );
@@ -1075,7 +1042,7 @@ class _HojaFiltrosState extends State<_HojaFiltros> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final texto = Theme.of(context).textTheme;
+    final paleta = context.paleta;
     return SafeArea(
       child: SingleChildScrollView(
         padding: EdgeInsets.fromLTRB(
@@ -1088,9 +1055,14 @@ class _HojaFiltrosState extends State<_HojaFiltros> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(
-              l10n.proveedorNegociacionFiltrarSolicitudes,
-              style: texto.titleLarge,
+            Semantics(
+              header: true,
+              child: Text(
+                l10n.proveedorNegociacionFiltrarSolicitudes,
+                style: TipografiaCampo.tituloPagina.copyWith(
+                  color: paleta.texto,
+                ),
+              ),
             ),
             const SizedBox(height: EspaciadoCampo.l),
             _par(
@@ -1113,46 +1085,40 @@ class _HojaFiltrosState extends State<_HojaFiltros> {
               textCapitalization: TextCapitalization.sentences,
             ),
             const SizedBox(height: EspaciadoCampo.l),
-            Text(l10n.proveedorNegociacionOrdenarPor, style: texto.titleMedium),
+            Text(
+              l10n.proveedorNegociacionOrdenarPor,
+              style: TipografiaCampo.tituloSeccion.copyWith(
+                color: paleta.texto,
+              ),
+            ),
             const SizedBox(height: EspaciadoCampo.s),
             Wrap(
               spacing: EspaciadoCampo.s,
+              runSpacing: EspaciadoCampo.s,
               children: [
                 for (final o in OrdenMapa.values)
-                  ChoiceChip(
-                    label: Text(o.etiqueta),
-                    selected: _orden == o,
-                    onSelected: (_) => setState(() => _orden = o),
+                  _FiltroChip(
+                    etiqueta: o.etiqueta,
+                    activo: _orden == o,
+                    alToque: () => setState(() => _orden = o),
                   ),
               ],
             ),
             const SizedBox(height: EspaciadoCampo.xl),
             BotonPrincipalMarketplace(
               texto: l10n.proveedorNegociacionVerSolicitudes,
+              alto: ladoTactilPiloto(context),
               onPressed: _aplicar,
             ),
             const SizedBox(height: EspaciadoCampo.s),
-            TextButton(
+            BotonSecundarioCampo(
+              enAcento: true,
+              texto: l10n.proveedorNegociacionQuitarFiltros,
               onPressed: _limpiar,
-              child: Text(l10n.proveedorNegociacionQuitarFiltros),
             ),
           ],
         ),
       ),
-    );
-  }
-}
-
-/// La campana de «Mis notificaciones», junto a la búsqueda. Con el
-/// presentador de la composición, lo nuevo sale también como notificación
-/// del sistema.
-class _Campana extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    final deps = context.read<DependenciasNegociacion>();
-    return CampanaAvisos(
-      repositorio: deps.bandeja,
-      presentador: deps.presentador,
     );
   }
 }

@@ -30,8 +30,8 @@ class BotonSecundarioCampo extends StatelessWidget {
   final bool anchoCompleto;
 
   /// Texto y borde en el acento (verde) aunque el flavor use el secundario
-  /// neutro: las acciones secundarias del trabajo en el lote del piloto.
-  /// Nulo = lo que diga `TemaCampo.secundarioEnAcento`.
+  /// neutro: las acciones secundarias del mercado y del trabajo en el lote
+  /// del piloto. Nulo = lo que diga `TemaCampo.secundarioEnAcento`.
   final bool? enAcento;
 
   @override
@@ -39,9 +39,13 @@ class BotonSecundarioCampo extends StatelessWidget {
     final paleta = context.paleta;
     final tema = context.temaCampo;
     const etiqueta = TextStyle(fontWeight: FontWeight.w700, fontSize: 15);
-    final verde = enAcento ?? tema.secundarioEnAcento;
-    final color = verde ? paleta.acentoTexto : paleta.texto;
-    final borde = verde ? paleta.acento : paleta.texto.withValues(alpha: 0.2);
+    final acento = enAcento ?? tema.secundarioEnAcento;
+    final color = acento ? paleta.acentoTexto : paleta.texto;
+    final borde = acento ? paleta.acento : paleta.texto.withValues(alpha: 0.2);
+    // En el acento, el contorno es de 1,5 como el del cliente.
+    final grosor = acento && tema.bordeBotonSecundario < 1.5
+        ? 1.5
+        : tema.bordeBotonSecundario;
     final boton = ConstrainedBox(
       constraints: BoxConstraints(minHeight: tema.altoBotonSecundario),
       child: OutlinedButton(
@@ -50,7 +54,7 @@ class BotonSecundarioCampo extends StatelessWidget {
           foregroundColor: color,
           minimumSize: Size(64, tema.altoBotonSecundario),
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-          side: BorderSide(color: borde, width: tema.bordeBotonSecundario),
+          side: BorderSide(color: borde, width: grosor),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(tema.radioBotonSecundario),
           ),

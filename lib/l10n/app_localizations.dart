@@ -9617,6 +9617,204 @@ abstract class AppLocalizations {
   /// **'Por qué el cliente propone ese precio'**
   String get proveedorNegociacionJustificacionCliente;
 
+  /// No description provided for @pilotoMercadoAbiertas.
+  ///
+  /// In es, this message translates to:
+  /// **'{cantidad, plural, =0{Sin solicitudes abiertas} =1{1 solicitud abierta} other{{cantidad} solicitudes abiertas}}'**
+  String pilotoMercadoAbiertas(int cantidad);
+
+  /// No description provided for @pilotoMercadoVistaLista.
+  ///
+  /// In es, this message translates to:
+  /// **'Lista'**
+  String get pilotoMercadoVistaLista;
+
+  /// No description provided for @pilotoMercadoVistaMapa.
+  ///
+  /// In es, this message translates to:
+  /// **'Mapa'**
+  String get pilotoMercadoVistaMapa;
+
+  /// No description provided for @pilotoMercadoDisponibilidad.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu disponibilidad: {estado}. Toca para cambiarla'**
+  String pilotoMercadoDisponibilidad(String estado);
+
+  /// No description provided for @pilotoMercadoTarjetaDato.
+  ///
+  /// In es, this message translates to:
+  /// **'{hectareas} · {precio}/ha'**
+  String pilotoMercadoTarjetaDato(String hectareas, String precio);
+
+  /// No description provided for @pilotoMercadoTocaPin.
+  ///
+  /// In es, this message translates to:
+  /// **'Toca un precio en el mapa para ver su solicitud en la lista.'**
+  String get pilotoMercadoTocaPin;
+
+  /// No description provided for @pilotoMercadoUrgente.
+  ///
+  /// In es, this message translates to:
+  /// **'Urgente'**
+  String get pilotoMercadoUrgente;
+
+  /// No description provided for @pilotoMercadoUrgenteFaltan.
+  ///
+  /// In es, this message translates to:
+  /// **'{dias, plural, =0{Urgente · vence hoy} =1{Urgente · falta 1 día} other{Urgente · faltan {dias} días}}'**
+  String pilotoMercadoUrgenteFaltan(int dias);
+
+  /// No description provided for @pilotoMercadoOtroDepartamento.
+  ///
+  /// In es, this message translates to:
+  /// **'En otro departamento'**
+  String get pilotoMercadoOtroDepartamento;
+
+  /// No description provided for @pilotoMercadoCargando.
+  ///
+  /// In es, this message translates to:
+  /// **'Cargando las solicitudes abiertas…'**
+  String get pilotoMercadoCargando;
+
+  /// No description provided for @pilotoMercadoOcultas.
+  ///
+  /// In es, this message translates to:
+  /// **'{cantidad, plural, =0{Por ahora no hay solicitudes abiertas} =1{Hay 1 solicitud abierta que no puedes ver hasta que te aprueben} other{Hay {cantidad} solicitudes abiertas que no puedes ver hasta que te aprueben}}'**
+  String pilotoMercadoOcultas(int cantidad);
+
+  /// No description provided for @pilotoMercadoOcultasDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Cuando un administrador apruebe tu cuenta verás el mapa, los lotes y podrás ofertar.'**
+  String get pilotoMercadoOcultasDetalle;
+
+  /// No description provided for @pilotoMercadoOcultasEn.
+  ///
+  /// In es, this message translates to:
+  /// **'En {departamento}'**
+  String pilotoMercadoOcultasEn(String departamento);
+
+  /// No description provided for @pilotoDetalleOfertar.
+  ///
+  /// In es, this message translates to:
+  /// **'Ofertar'**
+  String get pilotoDetalleOfertar;
+
+  /// No description provided for @pilotoDetalleQuePide.
+  ///
+  /// In es, this message translates to:
+  /// **'Qué pide el cliente'**
+  String get pilotoDetalleQuePide;
+
+  /// No description provided for @pilotoDetalleElTerreno.
+  ///
+  /// In es, this message translates to:
+  /// **'El terreno'**
+  String get pilotoDetalleElTerreno;
+
+  /// No description provided for @pilotoDetalleCultivo.
+  ///
+  /// In es, this message translates to:
+  /// **'Cultivo'**
+  String get pilotoDetalleCultivo;
+
+  /// No description provided for @pilotoDetalleDistancia.
+  ///
+  /// In es, this message translates to:
+  /// **'Distancia'**
+  String get pilotoDetalleDistancia;
+
+  /// No description provided for @pilotoDetalleSuperficie.
+  ///
+  /// In es, this message translates to:
+  /// **'Superficie'**
+  String get pilotoDetalleSuperficie;
+
+  /// No description provided for @pilotoDetalleTotalCliente.
+  ///
+  /// In es, this message translates to:
+  /// **'Total al precio del cliente'**
+  String get pilotoDetalleTotalCliente;
+
+  /// No description provided for @pilotoDetalleTotalCalculo.
+  ///
+  /// In es, this message translates to:
+  /// **'{hectareas} × {precio}'**
+  String pilotoDetalleTotalCalculo(String hectareas, String precio);
+
+  /// No description provided for @pilotoDetalleNotaTotal.
+  ///
+  /// In es, this message translates to:
+  /// **'Es una vista previa. El monto final lo calcula el servidor con las hectáreas que fumigues, y se paga fuera de la app.'**
+  String get pilotoDetalleNotaTotal;
+
+  /// No description provided for @pilotoDetalleAccionesCerrada.
+  ///
+  /// In es, this message translates to:
+  /// **'Esta solicitud ya no recibe tu oferta.'**
+  String get pilotoDetalleAccionesCerrada;
+
+  /// No description provided for @pilotoOfertarTuPrecio.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu precio por hectárea'**
+  String get pilotoOfertarTuPrecio;
+
+  /// No description provided for @pilotoOfertarPorHectarea.
+  ///
+  /// In es, this message translates to:
+  /// **'por hectárea'**
+  String get pilotoOfertarPorHectarea;
+
+  /// No description provided for @pilotoOfertarBajar.
+  ///
+  /// In es, this message translates to:
+  /// **'Bajar el precio'**
+  String get pilotoOfertarBajar;
+
+  /// No description provided for @pilotoOfertarSubir.
+  ///
+  /// In es, this message translates to:
+  /// **'Subir el precio'**
+  String get pilotoOfertarSubir;
+
+  /// No description provided for @pilotoOfertarTotalTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Total estimado'**
+  String get pilotoOfertarTotalTitulo;
+
+  /// No description provided for @pilotoOfertarPrecioCliente.
+  ///
+  /// In es, this message translates to:
+  /// **'Precio del cliente'**
+  String get pilotoOfertarPrecioCliente;
+
+  /// No description provided for @pilotoOfertarPrecioClienteValor.
+  ///
+  /// In es, this message translates to:
+  /// **'{precio}/ha'**
+  String pilotoOfertarPrecioClienteValor(String precio);
+
+  /// No description provided for @pilotoColaEnCola.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu oferta está en cola'**
+  String get pilotoColaEnCola;
+
+  /// No description provided for @pilotoColaViendo.
+  ///
+  /// In es, this message translates to:
+  /// **'El cliente la está viendo'**
+  String get pilotoColaViendo;
+
+  /// No description provided for @pilotoColaConversacion.
+  ///
+  /// In es, this message translates to:
+  /// **'En conversación'**
+  String get pilotoColaConversacion;
+
   /// No description provided for @preparacionTitulo.
   ///
   /// In es, this message translates to:

@@ -6,15 +6,14 @@ import 'package:latlong2/latlong.dart';
 
 import '../../../../../l10n/app_localizations.dart';
 import '../../../../ui/colores_campo.dart';
-import '../../../../ui/componentes/cifra_campo.dart';
 import '../../../../ui/paleta_campo.dart';
 import '../../../../ui/tipografia_campo.dart';
 import '../../../../ui/tokens_campo.dart';
 import '../../../dominio/dominio.dart';
+import '../../../ui/ambito_mapa_campo.dart';
 import '../../../ui/formato_marketplace.dart';
 import '../../../ui/mapa_lote.dart';
 import '../domain/negociacion.dart';
-import 'cifras_negociacion.dart';
 
 /// Centro de Santa Cruz de la Sierra, para cuando todavía no hay solicitudes.
 const _centroSantaCruz = LatLng(-17.7833, -63.1821);
@@ -59,7 +58,8 @@ class MapaSolicitudes extends StatelessWidget {
   /// tapan parte del mapa).
   final EdgeInsets relleno;
 
-  /// Para mover la cámara (p. ej. al centrar en la ubicación del piloto).
+  /// Para mover la cámara (p. ej. al centrar en la ubicación del piloto); sin
+  /// él, el del `AmbitoMapaCampo` que lo contenga.
   final MapController? controlador;
 
   /// Dónde está el piloto, solo si lo pidió con «Usar mi ubicación». Vive en
@@ -84,11 +84,16 @@ class MapaSolicitudes extends StatelessWidget {
       label: l10n.proveedorNegociacionMapaSemantica(ubicadas.length),
       child: ClipRect(
         child: FlutterMap(
-          mapController: controlador,
+          // Dentro de un `AmbitoMapaCampo` (el mapa con hoja), toma su
+          // controlador: así el zoom y «mi ubicación» mueven este mapa.
+          mapController:
+              controlador ?? AmbitoMapaCampo.de(context)?.controlador,
           options: MapOptions(
             backgroundColor: ConfiguracionMapa.fondo(paleta),
             initialCenter: _centroSantaCruz,
             initialZoom: 6.2,
+            minZoom: AmbitoMapaCampo.zoomMinimo,
+            maxZoom: AmbitoMapaCampo.zoomMaximo,
             initialCameraFit: puntos.length >= 2
                 ? CameraFit.coordinates(
                     coordinates: puntos,
@@ -317,86 +322,6 @@ class _Marcador extends StatelessWidget {
                 ),
               ),
             ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Las cifras de una solicitud (superficie y precio ofrecido) en dos
-/// mosaicos de la misma altura: lo que decide si se ofertará.
-class MosaicosSolicitud extends StatelessWidget {
-  const MosaicosSolicitud({required this.solicitud, super.key});
-
-  final SolicitudAbierta solicitud;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final s = solicitud;
-    return IntrinsicHeight(
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Expanded(
-            child: _Mosaico(
-              etiqueta: l10n.proveedorNegociacionSuperficie,
-              valor: CifrasNegociacion.ha(s.hectareas),
-              unidad: 'ha',
-            ),
-          ),
-          const SizedBox(width: EspaciadoCampo.m),
-          Expanded(
-            child: _Mosaico(
-              etiqueta: l10n.proveedorNegociacionPrecioOfrecido,
-              valor: CifrasNegociacion.bsHa(s.precioHaPropuesto),
-              unidad: 'Bs/ha',
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _Mosaico extends StatelessWidget {
-  const _Mosaico({
-    required this.etiqueta,
-    required this.valor,
-    required this.unidad,
-  });
-
-  final String etiqueta;
-  final String valor;
-  final String unidad;
-
-  @override
-  Widget build(BuildContext context) {
-    final paleta = context.paleta;
-    return Semantics(
-      container: true,
-      label: '$etiqueta: $valor $unidad',
-      excludeSemantics: true,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: paleta.superficie2,
-          borderRadius: BorderRadius.circular(RadioCampo.tarjetaCompacta),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.all(EspaciadoCampo.l),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                etiqueta,
-                style: TipografiaCampo.cuerpoSecundario.copyWith(
-                  color: paleta.textoSecundario,
-                ),
-              ),
-              const SizedBox(height: EspaciadoCampo.xs),
-              CifraCampo(valor: valor, unidad: unidad),
-            ],
           ),
         ),
       ),

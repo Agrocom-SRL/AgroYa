@@ -59,3 +59,11 @@ Aportadas por el dueño, descargadas de internet. **Licencia de uso comercial po
 | Archivo | Archivo original (nombre con el que llegó) | Fuente / licencia | Uso |
 |---|---|---|---|
 | `dron_en_tierra.jpg` | `Fumigacion-con-dron-fortalece-el-manejo-de-cultivos1-1200x800.jpeg` | Licencia de uso comercial por verificar | «Mis drones»: foto de referencia de un dron sin foto propia del modelo (el T50 usa `fondo_dron_agras_t50.jpg`) |
+
+## Fotos del mercado del piloto (fase 1 del rediseño del piloto, 30/11/2026)
+
+Aportadas por el dueño, descargadas de internet. **Licencia por verificar** antes de publicar un APK o IPA fuera del equipo. Convertida a JPEG con `sips` (calidad 70), ancho 800 px; por debajo de 300 KB.
+
+| Archivo | Archivo original (nombre con el que llegó) | Fuente / licencia | Uso |
+|---|---|---|---|
+| `piloto_cargando_dron.jpg` | `Fumigacion-con-dron-fortalece-el-manejo-de-cultivos1-1200x800.jpeg` | Licencia por verificar | Vacío del mercado del piloto («No hay solicitudes abiertas») |

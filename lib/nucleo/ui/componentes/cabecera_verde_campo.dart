@@ -32,6 +32,8 @@ class CabeceraVerdeCampo extends StatelessWidget {
     this.alVolver,
     this.etiquetaVolver,
     this.pie,
+    this.acciones = const [],
+    this.ladoVolver = ObjetivoTactilCampo.minimo,
     this.bajoBarraEstado = true,
     this.ladoVolver = ObjetivoTactilCampo.minimo,
     super.key,
@@ -61,6 +63,14 @@ class CabeceraVerdeCampo extends StatelessWidget {
 
   /// Contenido bajo el título, dentro de la banda.
   final Widget? pie;
+
+  /// Botones a la derecha de la fila del título, después del dato (la
+  /// campana del inicio del piloto). Cada uno trae su tamaño táctil.
+  final List<Widget> acciones;
+
+  /// Lado táctil de la flecha de volver: 48 en el cliente; el piloto pasa
+  /// 56 (guantes) o 72 (modo campo).
+  final double ladoVolver;
 
   /// Suma el margen de la barra de estado arriba.
   final bool bajoBarraEstado;
@@ -167,7 +177,7 @@ class CabeceraVerdeCampo extends StatelessWidget {
           Row(
             // En la raíz, el dato chico se apoya en la base del título; en
             // una página se centra con la flecha.
-            crossAxisAlignment: pagina
+            crossAxisAlignment: pagina || acciones.isNotEmpty
                 ? CrossAxisAlignment.center
                 : CrossAxisAlignment.end,
             children: [
@@ -193,6 +203,10 @@ class CabeceraVerdeCampo extends StatelessWidget {
                   padding: EdgeInsets.only(bottom: pagina ? 0 : 3),
                   child: datoAccesible,
                 ),
+              ],
+              for (final accion in acciones) ...[
+                const SizedBox(width: EspaciadoCampo.s),
+                accion,
               ],
             ],
           ),

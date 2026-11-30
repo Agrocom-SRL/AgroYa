@@ -5,6 +5,7 @@
 import 'package:agrocom_field/nucleo/marketplace/proveedor/negociacion/presentation/mapa_solicitudes_pantalla.dart';
 import 'package:agrocom_field/nucleo/marketplace/proveedor/negociacion/presentation/mis_ofertas_pantalla.dart';
 import 'package:agrocom_field/nucleo/marketplace/proveedor/negociacion/presentation/negociacion_pantalla.dart';
+import 'package:agrocom_field/nucleo/marketplace/proveedor/negociacion/presentation/solicitud_detalle_pantalla.dart';
 import 'package:agrocom_field/nucleo/marketplace/ui/mapa_lote.dart';
 import 'package:agrocom_field/nucleo/ui/paleta_campo.dart';
 import 'package:agrocom_field/nucleo/ui/tema_campo.dart';
@@ -57,6 +58,18 @@ void main() {
   final pantallas = <String, Widget Function()>{
     'mapa': () => MapaSolicitudesPantalla(reloj: relojFijo),
     'negociacion': () => const NegociacionPantalla(solicitudId: 4),
+    'negociacion_primera': () => NegociacionPantalla(
+      solicitudId: 1,
+      solicitud: entorno.almacenNegociacion.solicitudes.firstWhere(
+        (s) => s.id == 1,
+      ),
+    ),
+    'detalle': () => SolicitudDetallePantalla(
+      reloj: relojFijo,
+      solicitud: entorno.almacenNegociacion.solicitudes.firstWhere(
+        (s) => s.id == 3,
+      ),
+    ),
     'mis_ofertas': () => const MisOfertasPantalla(),
   };
 

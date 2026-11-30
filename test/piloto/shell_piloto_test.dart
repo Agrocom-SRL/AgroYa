@@ -31,7 +31,8 @@ void main() {
   testWidgets('abre en el mapa de solicitudes abiertas', (tester) async {
     await montar(tester);
     expect(find.text('Buscar zona o lote'), findsOneWidget);
-    expect(find.text('Mapa'), findsOneWidget);
+    // La pestaña de la barra y la opción Lista | Mapa del inicio.
+    expect(find.text('Mapa'), findsWidgets);
     expect(find.text('Valles'), findsOneWidget);
   });
 
