@@ -42,6 +42,8 @@ const _paginas = [
 const _piezas = [
   'lib/nucleo/auth/cuenta/presentation/flujo_codigo_vista.dart',
   'lib/cliente/contactos/presentation/hoja_contacto.dart',
+  // La tarjeta de cada documento (Mis documentos y Documentos).
+  'lib/nucleo/marketplace/ui/tarjeta_documento_marketplace.dart',
 ];
 
 Widget _app(Widget hijo, {Flavor flavor = Flavor.cliente}) => MaterialApp(

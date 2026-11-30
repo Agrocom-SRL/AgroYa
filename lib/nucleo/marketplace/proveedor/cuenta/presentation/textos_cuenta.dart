@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../../l10n/app_localizations.dart';
+import '../../../ui/chip_estado_marketplace.dart';
 import '../domain/cuenta_proveedor.dart';
 import 'documentos_cubit.dart';
 
@@ -19,6 +20,19 @@ extension TextosTipoDocumento on TipoDocumentoProveedor {
     TipoDocumentoProveedor.antecedentes => l10n.documentosTipoAntecedentes,
     TipoDocumentoProveedor.otro => l10n.documentosTipoOtro,
   };
+
+  /// Ícono de la casilla del tipo (nunca una foto del documento).
+  IconData get icono => switch (this) {
+    TipoDocumentoProveedor.identidad => Icons.badge_outlined,
+    TipoDocumentoProveedor.licenciaPiloto => Icons.card_membership_outlined,
+    TipoDocumentoProveedor.habilitacionDron => Icons.verified_outlined,
+    TipoDocumentoProveedor.seguroResponsabilidad => Icons.shield_outlined,
+    TipoDocumentoProveedor.registroDron => Icons.flight_outlined,
+    TipoDocumentoProveedor.certificadoFumigacion =>
+      Icons.workspace_premium_outlined,
+    TipoDocumentoProveedor.antecedentes => Icons.gavel_outlined,
+    TipoDocumentoProveedor.otro => Icons.description_outlined,
+  };
 }
 
 extension TextosEtapaDocumento on EtapaDocumento {
@@ -30,6 +44,18 @@ extension TextosEtapaDocumento on EtapaDocumento {
     EtapaDocumento.rechazado => l10n.documentosEtapaRechazado,
     EtapaDocumento.vencido => l10n.documentosEtapaVencido,
     EtapaDocumento.errorEnvio => l10n.documentosEtapaError,
+  };
+
+  /// Tono de la pastilla del estado. El ámbar no aparece: lo que falta va
+  /// neutro, lo enviado en revisión, lo aprobado en verde y lo rechazado,
+  /// vencido o no enviado en el tono de error.
+  TonoEstado get tono => switch (this) {
+    EtapaDocumento.faltante || EtapaDocumento.subiendo => TonoEstado.neutro,
+    EtapaDocumento.enRevision => TonoEstado.info,
+    EtapaDocumento.aprobado => TonoEstado.exito,
+    EtapaDocumento.rechazado ||
+    EtapaDocumento.vencido ||
+    EtapaDocumento.errorEnvio => TonoEstado.error,
   };
 
   /// Cada estado lleva ícono además de texto: no depende solo del color.
