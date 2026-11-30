@@ -25,7 +25,14 @@ import 'opcion_seleccionable_campo.dart';
 /// `acentoContenedor`, borde de 2 en el acento y la cifra en negrita: no
 /// depende solo del color. Con el texto ampliado (más de 1,3×) los meses
 /// van de a 3 por fila y los días de a 4 con su día de la semana encima, así
-/// nada se corta al 200 %. Sin animaciones: el cambio de mes es inmediato.
+/// nada se corta al 200 %. El cambio de mes es inmediato.
+///
+/// Con [plegableAlElegir], al elegir un día el calendario se pliega a una
+/// fila resumen de 48 o más: ícono, la fecha completa y «Cambiar», que lo
+/// vuelve a abrir. Sin día elegido se muestra abierto. Toda la fila es un
+/// botón que anuncia «[etiquetaResumen]: lunes 8 de febrero de 2027.
+/// Cambiar» (y lo anuncia al plegarse). El cambio de alto dura 160 ms y es
+/// un salto con «reducir movimiento».
 class CalendarioBloquesCampo extends StatefulWidget {
   const CalendarioBloquesCampo({
     required this.primerDia,
@@ -33,8 +40,13 @@ class CalendarioBloquesCampo extends StatefulWidget {
     required this.seleccionado,
     required this.alElegir,
     this.claveDia,
+    this.plegableAlElegir = false,
+    this.etiquetaResumen,
     super.key,
-  });
+  }) : assert(
+         !plegableAlElegir || etiquetaResumen != null,
+         'Un calendario plegable necesita la etiqueta de su resumen.',
+       );
 
   /// El primer día que se puede elegir (la hora no cuenta).
   final DateTime primerDia;
@@ -52,6 +64,13 @@ class CalendarioBloquesCampo extends StatefulWidget {
   /// hasta él); `null` deja la casilla sin clave.
   final Key? Function(DateTime dia)? claveDia;
 
+  /// Se pliega a una fila resumen al elegir un día.
+  final bool plegableAlElegir;
+
+  /// Qué fecha es («Fecha deseada»), para el lector de pantalla en la fila
+  /// resumen.
+  final String? etiquetaResumen;
+
   @override
   State<CalendarioBloquesCampo> createState() => _CalendarioBloquesCampoState();
 }
@@ -63,6 +82,9 @@ DateTime _mes(DateTime f) => DateTime(f.year, f.month);
 
 class _CalendarioBloquesCampoState extends State<CalendarioBloquesCampo> {
   late DateTime _visible = _inicial();
+
+  /// Abierto aunque haya un día elegido (tras «Cambiar»).
+  late bool _abierto = widget.seleccionado == null;
 
   DateTime get _primero => _dia(widget.primerDia);
   DateTime get _ultimo => _dia(widget.ultimoDia);
@@ -87,6 +109,8 @@ class _CalendarioBloquesCampoState extends State<CalendarioBloquesCampo> {
   void didUpdateWidget(CalendarioBloquesCampo antes) {
     super.didUpdateWidget(antes);
     final elegido = widget.seleccionado;
+    // Sin día elegido no hay nada que resumir.
+    if (elegido == null) _abierto = true;
     final cambioElegido =
         elegido != null &&
         (antes.seleccionado == null ||
@@ -120,8 +144,35 @@ class _CalendarioBloquesCampoState extends State<CalendarioBloquesCampo> {
     setState(() => _visible = DateTime(_visible.year, mes));
   }
 
+  void _alElegirDia(DateTime dia) {
+    widget.alElegir(dia);
+    if (widget.plegableAlElegir) setState(() => _abierto = false);
+  }
+
   @override
   Widget build(BuildContext context) {
+    if (!widget.plegableAlElegir) return _calendario(context);
+    final elegido = widget.seleccionado;
+    final plegado = !_abierto && elegido != null;
+    final contenido = plegado
+        ? _Resumen(
+            etiqueta: widget.etiquetaResumen!,
+            dia: _dia(elegido),
+            alCambiar: () => setState(() => _abierto = true),
+          )
+        : _calendario(context);
+    // Con «reducir movimiento», un salto. (`AnimatedSize` con duración cero
+    // se vuelve a marcar durante su propio layout: no se usa.)
+    if (MovimientoCampo.reducido(context)) return contenido;
+    return AnimatedSize(
+      duration: MovimientoCampo.rapida,
+      curve: MovimientoCampo.entrada,
+      alignment: Alignment.topCenter,
+      child: contenido,
+    );
+  }
+
+  Widget _calendario(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final ampliado = MediaQuery.textScalerOf(context).scale(10) > 13;
     final anios = [for (var a = _primero.year; a <= _ultimo.year; a++) a];
@@ -172,9 +223,80 @@ class _CalendarioBloquesCampoState extends State<CalendarioBloquesCampo> {
               : _dia(widget.seleccionado!),
           elegible: _enRango,
           claveDia: widget.claveDia,
-          alElegir: widget.alElegir,
+          alElegir: _alElegirDia,
         ),
       ],
+    );
+  }
+}
+
+/// «lunes 8 de febrero de 2027».
+String _fechaCompleta(AppLocalizations l10n, DateTime d) =>
+    l10n.componentesFechaCompleta(
+      l10n.componentesDiaSemanaLargo('${d.weekday}'),
+      d.day,
+      l10n.componentesMesLargo('${d.month}'),
+      '${d.year}',
+    );
+
+/// El calendario plegado: ícono, la fecha elegida (14/700) y «Cambiar» en
+/// el acento, en una fila de 48 o más que es un solo botón.
+class _Resumen extends StatelessWidget {
+  const _Resumen({
+    required this.etiqueta,
+    required this.dia,
+    required this.alCambiar,
+  });
+
+  final String etiqueta;
+  final DateTime dia;
+  final VoidCallback alCambiar;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final paleta = context.paleta;
+    final fecha = _fechaCompleta(l10n, dia);
+    return Semantics(
+      button: true,
+      liveRegion: true,
+      label: l10n.componentesCalendarioResumen(etiqueta, fecha),
+      onTap: alCambiar,
+      excludeSemantics: true,
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          key: const ValueKey('calendario-cambiar'),
+          onTap: alCambiar,
+          borderRadius: BorderRadius.circular(RadioCampo.chip),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(
+              minHeight: ObjetivoTactilCampo.minimo,
+            ),
+            child: Row(
+              children: [
+                Icon(Icons.event_rounded, color: paleta.acentoTexto),
+                const SizedBox(width: EspaciadoCampo.m),
+                Expanded(
+                  child: Text(
+                    fecha,
+                    style: TipografiaCampo.etiquetaCampo.copyWith(
+                      color: paleta.texto,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: EspaciadoCampo.s),
+                Text(
+                  l10n.componentesCalendarioCambiar,
+                  style: TipografiaCampo.etiquetaCampo.copyWith(
+                    color: paleta.acentoTexto,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }
@@ -228,12 +350,7 @@ class _Dias extends StatelessWidget {
     final dias = [
       for (var d = 1; d <= cantidad; d++) DateTime(mes.year, mes.month, d),
     ];
-    String etiqueta(DateTime d) => l10n.componentesFechaCompleta(
-      l10n.componentesDiaSemanaLargo('${d.weekday}'),
-      d.day,
-      l10n.componentesMesLargo('${d.month}'),
-      '${d.year}',
-    );
+    String etiqueta(DateTime d) => _fechaCompleta(l10n, d);
     final casillas = [
       for (final d in dias)
         _Casilla(

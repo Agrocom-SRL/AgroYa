@@ -561,6 +561,119 @@ void main() {
       final d5 = tester.getRect(find.byKey(const ValueKey('dia-11-5')));
       expect(d5.top, greaterThan(d1.bottom), reason: 'cuatro por fila');
     });
+
+    Future<void> montarPlegable(
+      WidgetTester tester, {
+      DateTime? inicial,
+      double escala = 1,
+      bool sinMovimiento = false,
+    }) async {
+      tester.view.physicalSize = const Size(420, 1400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      var elegido = inicial;
+      await tester.pumpWidget(
+        _app(
+          escala: escala,
+          Builder(
+            builder: (context) => MediaQuery(
+              data: MediaQuery.of(
+                context,
+              ).copyWith(disableAnimations: sinMovimiento),
+              child: SingleChildScrollView(
+                child: StatefulBuilder(
+                  builder: (context, setState) => CalendarioBloquesCampo(
+                    primerDia: primero,
+                    ultimoDia: ultimo,
+                    seleccionado: elegido,
+                    alElegir: (d) => setState(() => elegido = d),
+                    claveDia: (d) => ValueKey('dia-${d.month}-${d.day}'),
+                    plegableAlElegir: true,
+                    etiquetaResumen: 'Fecha deseada',
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    testWidgets('plegable: sin día abre el calendario; al elegir se pliega '
+        'a la fila resumen y «Cambiar» lo vuelve a abrir', (tester) async {
+      final semantica = tester.ensureSemantics();
+      await montarPlegable(tester);
+      expect(find.byKey(const ValueKey('calendario-cambiar')), findsNothing);
+      await tester.tap(find.byKey(const ValueKey('calendario-anio-2027')));
+      await tester.pump();
+      await tester.tap(find.byKey(const ValueKey('calendario-mes-2027-2')));
+      await tester.pump();
+      await tester.tap(find.byKey(const ValueKey('dia-2-8')));
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const ValueKey('dia-2-8')), findsNothing);
+      expect(find.text('lunes 8 de febrero de 2027'), findsOneWidget);
+      expect(find.text('Cambiar'), findsOneWidget);
+      final fila = find.byKey(const ValueKey('calendario-cambiar'));
+      expect(tester.getSize(fila).height, greaterThanOrEqualTo(48));
+      expect(
+        tester.getSemantics(
+          find.bySemanticsLabel(
+            'Fecha deseada: lunes 8 de febrero de 2027. Cambiar',
+          ),
+        ),
+        matchesSemantics(
+          isButton: true,
+          isLiveRegion: true,
+          hasTapAction: true,
+          label: 'Fecha deseada: lunes 8 de febrero de 2027. Cambiar',
+        ),
+      );
+
+      await tester.tap(fila);
+      await tester.pumpAndSettle();
+      // Vuelve abierto en el mes del día elegido, que sigue marcado.
+      expect(fila, findsNothing);
+      expect(
+        tester.getSemantics(
+          find.bySemanticsLabel('lunes 8 de febrero de 2027'),
+        ),
+        isSemantics(isSelected: true),
+      );
+      semantica.dispose();
+    });
+
+    testWidgets('plegable con día ya elegido arranca plegado y mide menos '
+        'que el abierto', (tester) async {
+      await montarPlegable(tester, inicial: DateTime(2027, 2, 8));
+      final plegado = tester.getSize(find.byType(CalendarioBloquesCampo));
+      expect(find.byKey(const ValueKey('calendario-cambiar')), findsOneWidget);
+      expect(plegado.height, lessThan(80));
+      await tester.tap(find.byKey(const ValueKey('calendario-cambiar')));
+      await tester.pumpAndSettle();
+      final abierto = tester.getSize(find.byType(CalendarioBloquesCampo));
+      expect(abierto.height, greaterThan(plegado.height * 4));
+    });
+
+    testWidgets('con «reducir movimiento» el pliegue es inmediato', (
+      tester,
+    ) async {
+      await montarPlegable(tester, sinMovimiento: true);
+      await tester.tap(find.byKey(const ValueKey('dia-11-26')));
+      // Un solo cuadro: el alto ya es el plegado.
+      await tester.pump();
+      expect(find.byKey(const ValueKey('calendario-cambiar')), findsOneWidget);
+      expect(
+        tester.getSize(find.byType(CalendarioBloquesCampo)).height,
+        lessThan(80),
+      );
+    });
+
+    testWidgets('al 200 % la fila resumen no se corta', (tester) async {
+      await montarPlegable(tester, inicial: DateTime(2027, 2, 8), escala: 2);
+      expect(tester.takeException(), isNull);
+      expect(find.text('Cambiar'), findsOneWidget);
+    });
   });
 
   testWidgets('IndicadorPasosCampo con soloBarras no dibuja etiquetas', (

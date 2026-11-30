@@ -550,9 +550,10 @@ class _CampoHectareas extends StatelessWidget {
 // ── Paso 3: cuándo ─────────────────────────────────────────────────────
 
 /// La propiedad elegida (con su foto), la fecha deseada en un calendario de
-/// año, mes y día (se puede pedir con meses de anticipación), la urgencia
-/// (interruptor, fecha límite y motivo), el contacto de referencia de una
-/// empresa y las observaciones para los pilotos. La app solo sugiere
+/// año, mes y día (se puede pedir con meses de anticipación) que se pliega
+/// a una fila «fecha · Cambiar» al elegir el día (igual la fecha límite),
+/// la urgencia (interruptor, fecha límite y motivo), el contacto de
+/// referencia de una empresa y las observaciones para los pilotos. La app solo sugiere
 /// marcarla urgente: nunca la marca sola (ADR 0023).
 class PasoCuando extends StatefulWidget {
   const PasoCuando({required this.estado, super.key});
@@ -624,6 +625,8 @@ class _PasoCuandoState extends State<PasoCuando> {
               },
               claveDia: (dia) =>
                   ValueKey('fecha-${_diasEntre(e.fechas.first, dia)}'),
+              plegableAlElegir: true,
+              etiquetaResumen: l10n.publicarFechaDeseada,
             ),
           ),
         if (e.errorFecha != null) ...[
@@ -709,6 +712,8 @@ class _PasoCuandoState extends State<PasoCuando> {
                         'fecha-limite-'
                         '${_diasEntre(e.fechasLimite.first, dia)}',
                       ),
+                plegableAlElegir: true,
+                etiquetaResumen: l10n.publicarFechaLimite,
               ),
             ),
             _Ayuda(
