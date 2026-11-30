@@ -5,6 +5,7 @@ import 'package:agrocom_field/cliente/propiedades/presentation/propiedades_panta
 import 'package:agrocom_field/cliente/solicitar/presentation/nueva_propiedad_pantalla.dart';
 import 'package:agrocom_field/nucleo/marketplace/dominio/dominio.dart';
 import 'package:agrocom_field/nucleo/ui/componentes/componentes_campo.dart';
+import 'package:agrocom_field/nucleo/ui/tokens_campo.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -87,7 +88,10 @@ void main() {
 
   testWidgets('tocar una tarjeta la resalta en el mapa', (tester) async {
     await _abrir(tester);
-    await tester.tap(find.byKey(const ValueKey('propiedad-lote-maiz-sur')));
+    final maiz = find.byKey(const ValueKey('propiedad-lote-maiz-sur'));
+    await tester.ensureVisible(maiz);
+    await tester.pump();
+    await tester.tap(maiz);
     await asentarPropiedades(tester);
     expect(_seleccionada(tester, 'lote-maiz-sur'), isTrue);
   });
@@ -103,6 +107,36 @@ void main() {
     await asentarPropiedades(tester);
     expect(_seleccionada(tester, 'lote-maiz-sur'), isTrue);
     expect(find.byTooltip('Ver a pantalla completa'), findsOneWidget);
+  });
+
+  testWidgets('arrastrar la hoja hacia abajo la deja en la altura mínima', (
+    tester,
+  ) async {
+    await _abrir(tester);
+    final asa = find.byKey(const ValueKey('mapa-con-hoja-asa'));
+    await tester.drag(asa, const Offset(0, 600));
+    await tester.pumpAndSettle();
+    expect(tester.getSemantics(asa).value, 'Contraída');
+    // Solo el asa y «Mis propiedades» sobre el pie: el mapa casi entero.
+    final pie = tester.getRect(find.byKey(const Key('propiedades-agregar')));
+    final arriba = tester.getTopLeft(asa).dy;
+    expect(pie.top - arriba, inInclusiveRange(80, 120));
+    expect(find.text('Mis propiedades'), findsOneWidget);
+  });
+
+  testWidgets('controles chicos y translúcidos, sin zoom; 48 de toque', (
+    tester,
+  ) async {
+    await _abrir(tester);
+    final completa = find.byKey(
+      const ValueKey('propiedades-pantalla-completa'),
+    );
+    expect(tester.getSize(completa), const Size.square(48));
+    final superficie = tester.getSize(
+      find.byType(SuperficieFlotanteCampo).first,
+    );
+    expect(superficie, const Size.square(ControlFlotanteCampo.visible));
+    expect(find.byKey(const ValueKey('mapa-acercar')), findsNothing);
   });
 
   testWidgets('la hoja sube a pantalla completa y vuelve', (tester) async {

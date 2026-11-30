@@ -4,7 +4,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../../nucleo/marketplace/ui/mapa_con_hoja_campo.dart';
-import '../../../nucleo/marketplace/ui/mapa_expandible_campo.dart';
 import '../../../nucleo/marketplace/ui/marketplace_ui.dart';
 import '../../../nucleo/marketplace/ui/mapa_puntos_campo.dart';
 import '../../../nucleo/ui/componentes/componentes_campo.dart';
@@ -19,11 +18,14 @@ import 'propiedades_cubit.dart';
 
 /// Pestaña «Propiedades»: el mapa a sangre, por detrás de la barra de
 /// estado y sin cabecera encima, con un pin por propiedad (una propiedad es
-/// un punto). Las propiedades van en la hoja de dos alturas
-/// (`MapaConHojaCampo`, media pantalla y página completa): «Mis
+/// un punto). Las propiedades van en la hoja translúcida de tres alturas
+/// (`MapaConHojaCampo` en compacto, como Apple Maps: mínima, media y
+/// página completa): «Mis
 /// propiedades», cuántas son y cuántas hectáreas suman, y una tarjeta por
 /// propiedad (foto, hectáreas y cultivo, estado del terreno). Los controles
-/// flotantes respetan el área segura; uno abre el mapa a pantalla completa.
+/// flotantes, chicos y translúcidos, respetan el área segura; uno abre el
+/// mapa a pantalla completa. Sin botones de zoom: se pellizca (con lector de
+/// pantalla aparecen en la misma cápsula).
 /// La acción principal, anclada al pie, es «Agregar propiedad». La carga,
 /// el vacío y el fallo viven en la hoja, con el mapa siempre detrás.
 class PropiedadesPantalla extends StatelessWidget {
@@ -77,13 +79,12 @@ class _Vista extends StatelessWidget {
         builder: (context, estado) => _MapaConLista(
           key: const ValueKey('propiedades-mapa-pestana'),
           estado: estado,
-          acciones: [
-            ControlMapaCampo(
-              key: const ValueKey('propiedades-pantalla-completa'),
+          grupo: [
+            AccionMapaCampo(
+              clave: const ValueKey('propiedades-pantalla-completa'),
               icono: Icons.open_in_full_rounded,
               tooltip: l10n.mapaExpandibleAbrir,
               onPressed: () => _abrirPantallaCompleta(context),
-              sombra: true,
             ),
           ],
           pie: BotonPrimarioCampo(
@@ -124,7 +125,7 @@ void _abrirPantallaCompleta(BuildContext context) {
   );
 }
 
-/// El mapa de propiedades con un pin por propiedad y, en la hoja de dos
+/// El mapa de propiedades con un pin por propiedad y, en la hoja de tres
 /// alturas, el resumen y las tarjetas (o la carga, el vacío o el fallo).
 /// Tocar un pin resalta la propiedad y desplaza la hoja hasta su tarjeta;
 /// tocar una tarjeta la resalta y centra su pin, bajando la hoja a media
@@ -134,14 +135,14 @@ class _MapaConLista extends StatefulWidget {
   const _MapaConLista({
     required this.estado,
     this.alCerrar,
-    this.acciones = const [],
+    this.grupo = const [],
     this.pie,
     super.key,
   });
 
   final PropiedadesEstado estado;
   final VoidCallback? alCerrar;
-  final List<Widget> acciones;
+  final List<AccionMapaCampo> grupo;
   final Widget? pie;
 
   @override
@@ -205,11 +206,11 @@ class _MapaConListaState extends State<_MapaConLista> {
     return MapaConHojaCampo(
       controlador: _hoja,
       titulo: l10n.propiedadesTitulo,
-      // Dos alturas: media pantalla y página completa.
-      conMinima: false,
-      sombraControles: true,
+      // Tres alturas, como Apple Maps: la mínima (asa y título, el mapa casi
+      // entero), media pantalla y página completa.
+      compacto: true,
       alCerrar: widget.alCerrar,
-      acciones: widget.acciones,
+      grupo: widget.grupo,
       pie: widget.pie,
       mapa: MapaPuntosCampo(
         key: const ValueKey('propiedades-mapa'),
@@ -221,9 +222,9 @@ class _MapaConListaState extends State<_MapaConLista> {
         relleno: EdgeInsets.fromLTRB(
           EspaciadoCampo.xxxl,
           MediaQuery.paddingOf(context).top +
-              ObjetivoTactilCampo.minimo +
+              ControlFlotanteCampo.visible +
               EspaciadoCampo.l * 2,
-          EspaciadoCampo.xxxl + ObjetivoTactilCampo.minimo,
+          EspaciadoCampo.xxxl + ControlFlotanteCampo.visible,
           EspaciadoCampo.xxxl,
         ),
         alTocar: (p) {
@@ -451,25 +452,55 @@ class _Fallo extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final que = l10n.propiedadesQueNoCargo;
+    final paleta = context.paleta;
+    // Compacto: qué pasó, qué hacer y el botón caben a media altura, sin
+    // tener que subir la hoja.
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        EstadoVacioMarketplace(
-          icono: sinConexion
-              ? Icons.wifi_off_rounded
-              : Icons.error_outline_rounded,
-          titulo: sinConexion
-              ? l10n.estadoSinConexionTitulo
-              : l10n.estadoErrorTitulo,
-          detalle: sinConexion
+        Row(
+          children: [
+            ExcludeSemantics(
+              child: Icon(
+                sinConexion
+                    ? Icons.wifi_off_rounded
+                    : Icons.error_outline_rounded,
+                color: paleta.error,
+              ),
+            ),
+            const SizedBox(width: EspaciadoCampo.s),
+            Expanded(
+              child: Semantics(
+                header: true,
+                liveRegion: true,
+                child: Text(
+                  sinConexion
+                      ? l10n.estadoSinConexionTitulo
+                      : l10n.estadoErrorTitulo,
+                  style: TipografiaCampo.tituloSeccion.copyWith(
+                    color: paleta.texto,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: EspaciadoCampo.s),
+        Text(
+          sinConexion
               ? l10n.estadoSinConexionDetalle(que)
               : l10n.estadoErrorDetalle(que),
+          style: TipografiaCampo.cuerpo.copyWith(color: paleta.textoSecundario),
         ),
-        BotonSecundarioCampo(
-          key: const Key('propiedades-reintentar'),
-          texto: l10n.estadoReintentarAhora,
-          icono: Icons.refresh_rounded,
-          onPressed: alReintentar,
+        const SizedBox(height: EspaciadoCampo.l),
+        SizedBox(
+          width: double.infinity,
+          child: BotonSecundarioCampo(
+            key: const Key('propiedades-reintentar'),
+            texto: l10n.estadoReintentarAhora,
+            icono: Icons.refresh_rounded,
+            onPressed: alReintentar,
+          ),
         ),
       ],
     );
