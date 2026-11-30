@@ -4,6 +4,7 @@ import '../../flavor.dart';
 import '../paleta_campo.dart';
 import '../tema_campo.dart';
 import '../tokens_campo.dart';
+import 'pagina_perfil_campo.dart';
 import 'presionable_campo.dart';
 
 /// Fila de un grupo de opciones ([GrupoFilasCampo]): casilla con el ícono de
@@ -43,7 +44,6 @@ class FilaAjusteCampo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final texto = Theme.of(context).textTheme;
     final paleta = context.paleta;
     final cliente = context.temaCampo.flavor == Flavor.cliente;
     final colorTitulo = destructiva ? paleta.error : paleta.texto;
@@ -93,14 +93,14 @@ class FilaAjusteCampo extends StatelessWidget {
                     children: [
                       Text(
                         titulo,
-                        style: texto.titleMedium?.copyWith(color: colorTitulo),
+                        style: EscalaPaginaCampo.tituloFila(
+                          context,
+                        ).copyWith(color: colorTitulo),
                       ),
                       if (detalle != null)
                         Text(
                           detalle!,
-                          style: texto.bodyMedium?.copyWith(
-                            color: paleta.textoSecundario,
-                          ),
+                          style: EscalaPaginaCampo.secundario(context),
                         ),
                     ],
                   ),
@@ -150,9 +150,7 @@ class GrupoFilasCampo extends StatelessWidget {
               header: true,
               child: Text(
                 titulo!,
-                style: Theme.of(
-                  context,
-                ).textTheme.titleSmall?.copyWith(color: paleta.textoSecundario),
+                style: EscalaPaginaCampo.rotuloGrupo(context),
               ),
             ),
           ),

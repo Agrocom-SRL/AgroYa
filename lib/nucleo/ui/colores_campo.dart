@@ -52,8 +52,17 @@ abstract final class ColoresCampo {
   /// Ámbar como texto de advertencia («Muchos obstáculos»).
   static const Color ambarTextoCliente = Color(0xFF8A5A00);
 
-  /// Estrella de calificación del cliente.
-  static const Color estrellaCliente = Color(0xFFB87A00);
+  /// Estrella de calificación del cliente: dorado vivo de la familia del
+  /// ámbar del handoff (distinto del ámbar de los botones, `#F5A524`). Es
+  /// complemento, no el portador de la calificación: la cifra («4,5») y la
+  /// semántica («Calificación: 4 de 5») la dicen en texto, por eso no se le
+  /// exige el 3:1 de objeto gráfico (WCAG 1.4.11) sobre blanco (≈ 1,9:1).
+  /// Las vacías van en contorno del mismo dorado.
+  static const Color estrellaCliente = Color(0xFFF2B01E);
+
+  /// Estrella de calificación del claro del piloto: ocre más oscuro, que
+  /// llega al 3:1 sobre blanco a pleno sol (ADR 0029).
+  static const Color estrellaPiloto = Color(0xFFB87A00);
 
   /// Ámbar como texto sobre fondo claro (números de los accesos del inicio):
   /// el ámbar de relleno `#F5A623` no llega a 3:1 sobre blanco; este sí, en
