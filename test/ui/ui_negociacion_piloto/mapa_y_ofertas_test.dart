@@ -13,6 +13,8 @@ import 'package:agrocom_field/nucleo/marketplace/proveedor/negociacion/presentat
 import 'package:agrocom_field/nucleo/marketplace/proveedor/negociacion/presentation/solicitud_detalle_pantalla.dart';
 import 'package:agrocom_field/nucleo/ui/componentes/cabecera_verde_campo.dart';
 import 'package:agrocom_field/nucleo/ui/componentes/chip_compacto_campo.dart';
+import 'package:agrocom_field/nucleo/ui/componentes/cifra_campo.dart';
+import 'package:agrocom_field/nucleo/ui/componentes/tarjeta_precio_contraparte_campo.dart';
 import 'package:agrocom_field/nucleo/ui/componentes/tarjeta_total_campo.dart';
 import 'package:agrocom_field/nucleo/ui/componentes/tarjeta_foto_estado_campo.dart';
 import 'package:agrocom_field/nucleo/marketplace/ui/mapa_con_hoja_campo.dart';
@@ -284,7 +286,7 @@ void main() {
       await tester.tap(find.text('Ver y ofertar'));
       await tester.pumpAndSettle();
       expect(
-        find.text('El cliente propone', skipOffstage: false),
+        find.text('Precio del cliente', skipOffstage: false),
         findsOneWidget,
       );
     });
@@ -350,7 +352,7 @@ void main() {
       await tester.tap(tarjeta(6));
       await tester.pumpAndSettle();
       expect(
-        find.text('El cliente propone', skipOffstage: false),
+        find.text('Precio del cliente', skipOffstage: false),
         findsOneWidget,
       );
       expect(find.text('Ofertar'), findsOneWidget);
@@ -501,8 +503,8 @@ void main() {
       ) async {
         await abrir(tester, id: 3, tamano: tamano, escala: escala);
         expect(find.text('Ofertar'), findsOneWidget);
-        await bajarHasta(tester, find.text('El cliente propone'));
-        expect(find.text('El cliente propone'), findsOneWidget);
+        await bajarHasta(tester, find.text('Precio del cliente'));
+        expect(find.text('Precio del cliente'), findsOneWidget);
         expect(tester.takeException(), isNull);
         await golden(tester, 'detalle_${sufijo(tamano, escala)}');
       });
@@ -520,19 +522,23 @@ void main() {
       expect(find.textContaining('no ves su nombre'), findsOneWidget);
     });
 
-    testWidgets('lo que propone el cliente va en una tarjeta clara, sin el '
+    testWidgets('el precio del cliente usa la pieza de la negociación, sin '
         'bloque green-900, con la cifra en mono y la unidad pegada', (
       tester,
     ) async {
       await abrir(tester, id: 1);
-      await bajarHasta(tester, find.text('El cliente propone'));
+      await bajarHasta(tester, find.text('Precio del cliente'));
       expect(find.byType(TarjetaTotalCampo), findsNothing);
-      final precio = tester.widget<Text>(
+      expect(find.byType(TarjetaPrecioContraparteCampo), findsOneWidget);
+      final precio = tester.widget<CifraCampo>(
         find.byKey(const ValueKey('detalle-precio-cliente')),
       );
-      expect(precio.textSpan!.toPlainText(), 'Bs 121/ha');
+      expect(precio.prefijo, 'Bs');
+      expect(precio.valor, '121');
+      expect(precio.unidad, '/ha');
+      expect(find.text('Aceptar Bs 121/ha'), findsOneWidget);
       expect(
-        find.byKey(const ValueKey('detalle-total-cliente')),
+        find.byKey(const ValueKey('detalle-ofertas-vigentes')),
         findsOneWidget,
       );
     });

@@ -14,6 +14,7 @@ import '../../../ui/marketplace_ui.dart';
 import '../../ejecucion/di/dependencias_ejecucion.dart';
 import '../domain/negociacion.dart';
 import '../domain/negociacion_repositorios.dart';
+import 'cifras_negociacion.dart';
 import 'distancia_al_lote_vista.dart';
 import 'mapa_lote_completo_pantalla.dart';
 import 'negociacion_pantalla.dart';
@@ -345,12 +346,10 @@ class _Contenido extends StatelessWidget {
   }
 }
 
-/// Lo que propone el cliente, en una tarjeta clara (sin el bloque green-900
-/// de `TarjetaTotalCampo`): el rótulo pequeño, el precio por hectárea como
-/// cifra protagonista en mono con la unidad pegada, el total al precio del
-/// cliente con su cálculo y, tras un divisor, cuántas ofertas tiene (nunca
-/// sus precios). Es una tarjeta local mientras el catálogo no tenga una
-/// variante clara de la tarjeta de total.
+/// Lo que propone el cliente, con la misma pieza que la negociación
+/// (`TarjetaPrecioContraparteCampo`: el precio de la otra parte, al que se
+/// responde, en el contenedor ámbar con la cifra en mono y la unidad pegada)
+/// y, debajo, cuántas ofertas tiene la solicitud (nunca sus precios).
 class _TarjetaPropuesta extends StatelessWidget {
   const _TarjetaPropuesta({required this.solicitud});
 
@@ -366,112 +365,43 @@ class _TarjetaPropuesta extends StatelessWidget {
         : s.ofertasVigentes == 1
         ? l10n.proveedorNegociacionTieneOfertaVigente
         : l10n.proveedorNegociacionTieneOfertasVigentes(s.ofertasVigentes);
-    final precio = FormatoMarketplace.bs(s.precioHaPropuesto);
-    final calculo = l10n.pilotoDetalleTotalCalculo(
-      FormatoMarketplace.hectareas(s.hectareas),
-      precio,
-    );
-    return MergeSemantics(
+    return Column(
       key: const ValueKey('detalle-propuesta'),
-      child: TarjetaPaginaCampo(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        TarjetaPrecioContraparteCampo(
+          titulo: l10n.pilotoOfertarPrecioCliente,
+          moneda: 'Bs',
+          cifra: CifrasNegociacion.bsHa(s.precioHaPropuesto),
+          unidad: '/ha',
+          detalle: l10n.proveedorNegociacionPrecioClienteDetalle(
+            CifrasNegociacion.bs(s.montoPropuesto),
+            FormatoMarketplace.hectareas(s.hectareas),
+          ),
+          claveCifra: const ValueKey('detalle-precio-cliente'),
+        ),
+        const SizedBox(height: EspaciadoCampo.s),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              l10n.proveedorNegociacionClientePropone,
-              style: EscalaPaginaCampo.rotuloGrupo(context),
-            ),
-            const SizedBox(height: EspaciadoCampo.xs),
-            Text.rich(
-              TextSpan(
-                children: [
-                  // La moneda delante, más chica: en mono el espacio de
-                  // 36 se ve doble.
-                  TextSpan(
-                    text: 'Bs ',
-                    style: TipografiaCampo.cifraMedia.copyWith(
-                      color: paleta.texto,
-                    ),
-                  ),
-                  TextSpan(
-                    text: FormatoMarketplace.bsNumero(s.precioHaPropuesto),
-                    style: TipografiaCampo.cifraHeroe.copyWith(
-                      color: paleta.texto,
-                    ),
-                  ),
-                  TextSpan(
-                    text: l10n.ofertasPorHa,
-                    style: TipografiaCampo.cifraSecundaria.copyWith(
-                      color: paleta.textoSecundario,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ],
-              ),
-              key: const ValueKey('detalle-precio-cliente'),
-            ),
-            const SizedBox(height: EspaciadoCampo.m),
-            Wrap(
-              crossAxisAlignment: WrapCrossAlignment.end,
-              spacing: EspaciadoCampo.s,
-              runSpacing: EspaciadoCampo.xs,
-              children: [
-                Text(
-                  l10n.pilotoDetalleTotalCliente,
-                  style: EscalaPaginaCampo.secundario(context),
-                ),
-                Text.rich(
-                  TextSpan(
-                    children: [
-                      TextSpan(
-                        text: 'Bs ',
-                        style: TipografiaCampo.cifraSecundaria.copyWith(
-                          color: paleta.texto,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      TextSpan(
-                        text: FormatoMarketplace.bsNumero(s.montoPropuesto),
-                        style: TipografiaCampo.cifraDato.copyWith(
-                          color: paleta.texto,
-                        ),
-                      ),
-                    ],
-                  ),
-                  key: const ValueKey('detalle-total-cliente'),
-                ),
-              ],
-            ),
-            const SizedBox(height: EspaciadoCampo.xs),
-            Text(
-              calculo,
-              style: TipografiaCampo.cifraSecundaria.copyWith(
-                color: paleta.textoSecundario,
+            ExcludeSemantics(
+              child: Icon(
+                Icons.groups_outlined,
+                size: 20,
+                color: paleta.acentoTexto,
               ),
             ),
-            Divider(height: EspaciadoCampo.xl, color: paleta.borde),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                ExcludeSemantics(
-                  child: Icon(
-                    Icons.groups_outlined,
-                    size: 20,
-                    color: paleta.acentoTexto,
-                  ),
-                ),
-                const SizedBox(width: EspaciadoCampo.s),
-                Expanded(
-                  child: Text(
-                    ofertas,
-                    style: EscalaPaginaCampo.secundario(context),
-                  ),
-                ),
-              ],
+            const SizedBox(width: EspaciadoCampo.s),
+            Expanded(
+              child: Text(
+                ofertas,
+                key: const ValueKey('detalle-ofertas-vigentes'),
+                style: EscalaPaginaCampo.secundario(context),
+              ),
             ),
           ],
         ),
-      ),
+      ],
     );
   }
 }
@@ -723,8 +653,8 @@ class _Pie extends StatelessWidget {
         key: const ValueKey('detalle-aceptar'),
         enAcento: true,
         anchoCompleto: true,
-        texto: l10n.proveedorNegociacionAceptarPor(
-          FormatoMarketplace.bs(solicitud.precioHaPropuesto),
+        texto: l10n.proveedorNegociacionAceptarPrecio(
+          CifrasNegociacion.bsHa(solicitud.precioHaPropuesto),
         ),
         onPressed: enviando
             ? null

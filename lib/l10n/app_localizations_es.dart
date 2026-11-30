@@ -3496,9 +3496,6 @@ class AppLocalizationsEs extends AppLocalizations {
       'Para ver el detalle y ofertar necesitas señal. Vuelve a intentarlo cuando tengas señal.';
 
   @override
-  String get proveedorNegociacionClientePropone => 'El cliente propone';
-
-  @override
   String proveedorNegociacionPor(String precioHaPropuesto) {
     return '$precioHaPropuesto por ha';
   }
@@ -3579,11 +3576,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get proveedorNegociacionAbiertaHasta => 'Abierta hasta';
-
-  @override
-  String proveedorNegociacionAceptarPor(String precioHaPropuesto) {
-    return 'Aceptar $precioHaPropuesto/ha';
-  }
 
   @override
   String proveedorNegociacionContraofertarPrecio(String precio) {
@@ -6250,11 +6242,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get pilotoDetalleTotalCliente => 'Total al precio del cliente';
-
-  @override
-  String pilotoDetalleTotalCalculo(String hectareas, String precio) {
-    return '$hectareas × $precio';
-  }
 
   @override
   String get pilotoDetalleNotaTotal =>
