@@ -40,6 +40,11 @@ abstract final class ImagenesCampo {
   /// inicio del cliente (la solicitud en curso).
   static const String dronMontana = 'assets/imagenes/dron_montana.jpg';
 
+  /// Piloto cargando el tanque del dron en el campo — vacío del mercado del
+  /// piloto (todavía no hay solicitudes abiertas).
+  static const String pilotoCargandoDron =
+      'assets/imagenes/piloto_cargando_dron.jpg';
+
   /// Fotos por cultivo de las tarjetas «Mis campos» del inicio del cliente.
   /// La de trigo es provisional (no muestra trigo).
   static const String cultivoSoya = 'assets/imagenes/cultivo_soya.jpg';

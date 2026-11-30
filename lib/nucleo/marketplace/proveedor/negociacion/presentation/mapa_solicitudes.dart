@@ -11,6 +11,7 @@ import '../../../../ui/paleta_campo.dart';
 import '../../../../ui/tipografia_campo.dart';
 import '../../../../ui/tokens_campo.dart';
 import '../../../dominio/dominio.dart';
+import '../../../ui/ambito_mapa_campo.dart';
 import '../../../ui/formato_marketplace.dart';
 import '../../../ui/mapa_lote.dart';
 import '../domain/negociacion.dart';
@@ -59,7 +60,8 @@ class MapaSolicitudes extends StatelessWidget {
   /// tapan parte del mapa).
   final EdgeInsets relleno;
 
-  /// Para mover la cámara (p. ej. al centrar en la ubicación del piloto).
+  /// Para mover la cámara (p. ej. al centrar en la ubicación del piloto); sin
+  /// él, el del `AmbitoMapaCampo` que lo contenga.
   final MapController? controlador;
 
   /// Dónde está el piloto, solo si lo pidió con «Usar mi ubicación». Vive en
@@ -84,11 +86,16 @@ class MapaSolicitudes extends StatelessWidget {
       label: l10n.proveedorNegociacionMapaSemantica(ubicadas.length),
       child: ClipRect(
         child: FlutterMap(
-          mapController: controlador,
+          // Dentro de un `AmbitoMapaCampo` (el mapa con hoja), toma su
+          // controlador: así el zoom y «mi ubicación» mueven este mapa.
+          mapController:
+              controlador ?? AmbitoMapaCampo.de(context)?.controlador,
           options: MapOptions(
             backgroundColor: ConfiguracionMapa.fondo(paleta),
             initialCenter: _centroSantaCruz,
             initialZoom: 6.2,
+            minZoom: AmbitoMapaCampo.zoomMinimo,
+            maxZoom: AmbitoMapaCampo.zoomMaximo,
             initialCameraFit: puntos.length >= 2
                 ? CameraFit.coordinates(
                     coordinates: puntos,
