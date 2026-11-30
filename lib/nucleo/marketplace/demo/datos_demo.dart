@@ -451,7 +451,7 @@ class DatosDemo {
       ),
       CalificacionRecibida(
         servicioId: 'srv-1031',
-        autor: 'Daniela Egüez',
+        autor: 'Fumigaciones Pampa Verde',
         puntaje: 5,
         fecha: hace(const Duration(days: 27)),
       ),
@@ -464,7 +464,7 @@ class DatosDemo {
       ),
       CalificacionRecibida(
         servicioId: 'srv-1017',
-        autor: 'Carla Méndez Paz',
+        autor: 'DronSur Servicios Agrícolas',
         puntaje: 5,
         fecha: hace(const Duration(days: 61)),
         comentario: 'Pago puntual y el lote tal como lo describió.',

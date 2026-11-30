@@ -59,8 +59,9 @@ class CalificacionDemo implements CalificacionRepositorio {
     );
   }
 
-  /// Como `GET /api/clientes/mi/calificaciones`: solo el resumen. Lo que
-  /// cada piloto escribió del cliente es privado (ADR 0031 de `agrocom-api`).
+  /// Como `GET /api/clientes/mi/calificaciones`: el resumen y las reseñas
+  /// que dejaron los pilotos (ADR 0051 de `agrocom-api`), las más recientes
+  /// primero. Los autores son pilotos y empresas ficticios de los datos demo.
   @override
   Future<ResumenCalificaciones> recibidas() async {
     final lista = _almacen.datos.calificacionesDelCliente;
@@ -72,7 +73,7 @@ class CalificacionDemo implements CalificacionRepositorio {
         for (var p = 5; p >= 1; p--)
           p: lista.where((c) => c.puntaje == p).length,
       },
-      recientes: const [],
+      recientes: [...lista]..sort((a, b) => b.fecha.compareTo(a.fecha)),
     );
   }
 }
