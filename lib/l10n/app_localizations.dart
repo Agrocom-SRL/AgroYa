@@ -4044,41 +4044,6 @@ abstract class AppLocalizations {
   /// **'{mes, select, 1{enero} 2{febrero} 3{marzo} 4{abril} 5{mayo} 6{junio} 7{julio} 8{agosto} 9{septiembre} 10{octubre} 11{noviembre} 12{diciembre} other{}}'**
   String componentesMesLargo(String mes);
 
-  /// Inicial del día de la semana (1 lunes a 7 domingo) sobre la rejilla de días.
-  ///
-  /// In es, this message translates to:
-  /// **'{dia, select, 1{L} 2{M} 3{X} 4{J} 5{V} 6{S} 7{D} other{}}'**
-  String componentesDiaSemanaInicial(String dia);
-
-  /// Día de la semana abreviado (1 lunes a 7 domingo).
-  ///
-  /// In es, this message translates to:
-  /// **'{dia, select, 1{lun} 2{mar} 3{mié} 4{jue} 5{vie} 6{sáb} 7{dom} other{}}'**
-  String componentesDiaSemanaCorto(String dia);
-
-  /// Día de la semana (1 lunes a 7 domingo) para el lector de pantalla.
-  ///
-  /// In es, this message translates to:
-  /// **'{dia, select, 1{lunes} 2{martes} 3{miércoles} 4{jueves} 5{viernes} 6{sábado} 7{domingo} other{}}'**
-  String componentesDiaSemanaLargo(String dia);
-
-  /// «lunes 9 de febrero de 2027»: etiqueta de cada día del calendario.
-  ///
-  /// In es, this message translates to:
-  /// **'{diaSemana} {dia} de {mes} de {anio}'**
-  String componentesFechaCompleta(
-    String diaSemana,
-    int dia,
-    String mes,
-    String anio,
-  );
-
-  /// «febrero de 2027»: etiqueta de cada mes del calendario.
-  ///
-  /// In es, this message translates to:
-  /// **'{mes} de {anio}'**
-  String componentesMesDeAnio(String mes, String anio);
-
   /// Valor de un cuadro Año, Mes o Día del selector de fecha que todavía no se eligió.
   ///
   /// In es, this message translates to:
