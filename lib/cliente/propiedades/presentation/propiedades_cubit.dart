@@ -114,6 +114,15 @@ class PropiedadesCubit extends Cubit<PropiedadesEstado> {
     }
   }
 
+  /// Resalta [id] en el mapa sin cambiar de vista (pin o tarjeta de la hoja
+  /// del mapa).
+  void seleccionar(String id) {
+    final s = state;
+    if (s is PropiedadesListas && s.seleccionada != id) {
+      emit(s.copiar(seleccionada: id));
+    }
+  }
+
   /// Suma la propiedad recién guardada y la resalta.
   void agregada(Propiedad propiedad) {
     final s = state;
