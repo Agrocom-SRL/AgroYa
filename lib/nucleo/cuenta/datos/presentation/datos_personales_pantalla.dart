@@ -4,7 +4,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../marketplace/ui/marketplace_ui.dart';
 import '../../../ui/componentes/componentes_campo.dart';
-import '../../../ui/paleta_campo.dart';
 import '../../../ui/tokens_campo.dart';
 import '../../../marketplace/ui/campo_formulario_marketplace.dart';
 import '../domain/datos_personales.dart';
@@ -14,7 +13,9 @@ import 'solicitar_cambio_pantalla.dart';
 
 /// Datos personales de la cuenta. Mientras la persona no use su única edición
 /// se muestra un formulario; después queda de solo lectura y ofrece
-/// «Solicitar un cambio» a atención al cliente.
+/// «Solicitar un cambio» a atención al cliente. Usa la plantilla de las
+/// páginas del perfil ([PaginaPerfilCampo]) con el botón principal verde de
+/// marca al pie.
 class DatosPersonalesPantalla extends StatelessWidget {
   const DatosPersonalesPantalla({super.key});
 
@@ -53,11 +54,12 @@ class _Vista extends StatelessWidget {
       },
       builder: (context, estado) {
         final datos = estado.datos;
-        return Scaffold(
-          appBar: AppBar(title: Text(t.datosPersonalesTitulo)),
-          body: switch (estado.fase) {
+        return PaginaPerfilCampo(
+          titulo: t.datosPersonalesTitulo,
+          etiquetaVolver: t.componentesVolver,
+          cuerpo: switch (estado.fase) {
             FaseDatosPersonales.cargando => const Padding(
-              padding: EdgeInsets.all(EspaciadoCampo.l),
+              padding: PaginaPerfilCampo.relleno,
               child: EsqueletoCampo(alto: 220),
             ),
             FaseDatosPersonales.error => EstadoErrorMarketplace(
@@ -151,96 +153,90 @@ class _FormularioState extends State<_Formulario> {
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
-    const separacion = SizedBox(height: EspaciadoCampo.l);
-    return Column(
-      children: [
-        Expanded(
-          child: Form(
-            key: _clave,
-            child: AutofillGroup(
-              child: ListView(
-                padding: const EdgeInsets.all(EspaciadoCampo.l),
-                keyboardDismissBehavior:
-                    ScrollViewKeyboardDismissBehavior.onDrag,
-                children: EntradaCampo.escalonar([
-                  AvisoMarketplace(
-                    key: const Key('datos-aviso-una-vez'),
-                    mensaje: t.datosPersonalesAvisoUnaVez,
-                  ),
-                  separacion,
-                  CampoFormularioMarketplace(
-                    etiqueta: t.datosPersonalesNombre,
-                    controller: _nombre,
-                    enabled: !widget.guardando,
-                    textCapitalization: TextCapitalization.words,
-                    textInputAction: TextInputAction.next,
-                    autofillHints: const [AutofillHints.name],
-                    validator: (v) => (v ?? '').trim().isEmpty
-                        ? t.datosPersonalesNombreObligatorio
-                        : null,
-                  ),
-                  separacion,
-                  CampoFormularioMarketplace(
-                    etiqueta: t.datosPersonalesCorreo,
-                    controller: _correo,
-                    enabled: !widget.guardando,
-                    keyboardType: TextInputType.emailAddress,
-                    textInputAction: TextInputAction.next,
-                    autofillHints: const [AutofillHints.email],
-                    validator: (v) => _formatoCorreo.hasMatch((v ?? '').trim())
-                        ? null
-                        : t.datosPersonalesCorreoInvalido,
-                  ),
-                  separacion,
-                  CampoFormularioMarketplace(
-                    etiqueta: t.datosPersonalesTelefono,
-                    controller: _telefono,
-                    enabled: !widget.guardando,
-                    keyboardType: TextInputType.phone,
-                    textInputAction: TextInputAction.next,
-                    autofillHints: const [AutofillHints.telephoneNumber],
-                    validator: (v) =>
-                        (v ?? '').replaceAll(RegExp(r'\D'), '').length >= 8
-                        ? null
-                        : t.datosPersonalesTelefonoInvalido,
-                  ),
-                  if (widget.datos.empresa != null) ...[
-                    separacion,
-                    CampoFormularioMarketplace(
-                      etiqueta: t.datosPersonalesEmpresa,
-                      controller: _empresa,
-                      enabled: !widget.guardando,
-                      textCapitalization: TextCapitalization.words,
-                      textInputAction: TextInputAction.next,
-                      autofillHints: const [AutofillHints.organizationName],
-                      validator: (v) => (v ?? '').trim().isEmpty
-                          ? t.datosPersonalesEmpresaObligatoria
-                          : null,
-                    ),
-                  ],
-                  if (widget.datos.documento != null) ...[
-                    separacion,
-                    CampoFormularioMarketplace(
-                      etiqueta: t.datosPersonalesDocumento,
-                      controller: _documento,
-                      enabled: !widget.guardando,
-                      textInputAction: TextInputAction.done,
-                    ),
-                  ],
-                ]),
+    const separacion = SizedBox(height: PaginaPerfilCampo.separacion);
+    return CuerpoConPieCampo(
+      cuerpo: Form(
+        key: _clave,
+        child: AutofillGroup(
+          child: ListView(
+            padding: PaginaPerfilCampo.relleno,
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+            children: EntradaCampo.escalonar([
+              AvisoMarketplace(
+                key: const Key('datos-aviso-una-vez'),
+                mensaje: t.datosPersonalesAvisoUnaVez,
               ),
-            ),
+              separacion,
+              CampoFormularioMarketplace(
+                etiqueta: t.datosPersonalesNombre,
+                controller: _nombre,
+                enabled: !widget.guardando,
+                textCapitalization: TextCapitalization.words,
+                textInputAction: TextInputAction.next,
+                autofillHints: const [AutofillHints.name],
+                validator: (v) => (v ?? '').trim().isEmpty
+                    ? t.datosPersonalesNombreObligatorio
+                    : null,
+              ),
+              separacion,
+              CampoFormularioMarketplace(
+                etiqueta: t.datosPersonalesCorreo,
+                controller: _correo,
+                enabled: !widget.guardando,
+                keyboardType: TextInputType.emailAddress,
+                textInputAction: TextInputAction.next,
+                autofillHints: const [AutofillHints.email],
+                validator: (v) => _formatoCorreo.hasMatch((v ?? '').trim())
+                    ? null
+                    : t.datosPersonalesCorreoInvalido,
+              ),
+              separacion,
+              CampoFormularioMarketplace(
+                etiqueta: t.datosPersonalesTelefono,
+                controller: _telefono,
+                enabled: !widget.guardando,
+                keyboardType: TextInputType.phone,
+                textInputAction: TextInputAction.next,
+                autofillHints: const [AutofillHints.telephoneNumber],
+                validator: (v) =>
+                    (v ?? '').replaceAll(RegExp(r'\D'), '').length >= 8
+                    ? null
+                    : t.datosPersonalesTelefonoInvalido,
+              ),
+              if (widget.datos.empresa != null) ...[
+                separacion,
+                CampoFormularioMarketplace(
+                  etiqueta: t.datosPersonalesEmpresa,
+                  controller: _empresa,
+                  enabled: !widget.guardando,
+                  textCapitalization: TextCapitalization.words,
+                  textInputAction: TextInputAction.next,
+                  autofillHints: const [AutofillHints.organizationName],
+                  validator: (v) => (v ?? '').trim().isEmpty
+                      ? t.datosPersonalesEmpresaObligatoria
+                      : null,
+                ),
+              ],
+              if (widget.datos.documento != null) ...[
+                separacion,
+                CampoFormularioMarketplace(
+                  etiqueta: t.datosPersonalesDocumento,
+                  controller: _documento,
+                  enabled: !widget.guardando,
+                  textInputAction: TextInputAction.done,
+                ),
+              ],
+            ]),
           ),
         ),
-        _BarraAccion(
-          child: BotonPrimarioCampo(
-            key: const Key('datos-guardar'),
-            texto: t.datosPersonalesGuardar,
-            cargando: widget.guardando,
-            onPressed: _guardar,
-          ),
-        ),
-      ],
+      ),
+      pie: BotonPrimarioCampo(
+        key: const Key('datos-guardar'),
+        tono: PaginaPerfilCampo.tonoPrincipal(context),
+        texto: t.datosPersonalesGuardar,
+        cargando: widget.guardando,
+        onPressed: _guardar,
+      ),
     );
   }
 }
@@ -257,57 +253,55 @@ class _SoloLectura extends StatelessWidget {
     final t = AppLocalizations.of(context);
     final d = estado.datos;
     final abierta = estado.solicitudAbierta;
-    return Column(
-      children: [
-        Expanded(
-          child: ListView(
-            padding: const EdgeInsets.all(EspaciadoCampo.l),
-            children: EntradaCampo.escalonar([
-              AvisoMarketplace(
-                key: const Key('datos-aviso-ya-editado'),
-                mensaje: abierta
-                    ? t.datosPersonalesSolicitudEnRevision
-                    : t.datosPersonalesYaEditado,
-                icono: abierta ? Icons.hourglass_top_rounded : null,
-              ),
-              const SizedBox(height: EspaciadoCampo.l),
-              SuperficieMarketplace(
-                child: Column(
-                  children: [
-                    _FilaDato(t.datosPersonalesNombre, d.nombre),
-                    _FilaDato(t.datosPersonalesCorreo, d.correo),
-                    _FilaDato(t.datosPersonalesTelefono, d.telefono),
-                    if (d.empresa != null)
-                      _FilaDato(t.datosPersonalesEmpresa, d.empresa!),
-                    if (d.documento != null)
-                      _FilaDato(t.datosPersonalesDocumento, d.documento!),
-                  ],
-                ),
-              ),
-            ]),
+    return CuerpoConPieCampo(
+      cuerpo: ListView(
+        padding: PaginaPerfilCampo.relleno,
+        children: EntradaCampo.escalonar([
+          AvisoMarketplace(
+            key: const Key('datos-aviso-ya-editado'),
+            mensaje: abierta
+                ? t.datosPersonalesSolicitudEnRevision
+                : t.datosPersonalesYaEditado,
+            icono: abierta ? Icons.hourglass_top_rounded : null,
           ),
-        ),
-        _BarraAccion(
-          child: BotonPrimarioCampo(
-            key: const Key('datos-solicitar-cambio'),
-            texto: t.datosPersonalesSolicitar,
-            onPressed: abierta
-                ? null
-                : () async {
-                    final cubit = context.read<DatosPersonalesCubit>();
-                    final enviada = await Navigator.of(context).push<bool>(
-                      MaterialPageRoute(
-                        builder: (_) => SolicitarCambioPantalla(
-                          repositorio: context
-                              .read<DatosPersonalesRepositorio>(),
-                        ),
-                      ),
-                    );
-                    if (enviada ?? false) await cubit.recargar();
-                  },
+          const SizedBox(height: PaginaPerfilCampo.separacion),
+          TarjetaPaginaCampo(
+            padding: const EdgeInsets.symmetric(
+              horizontal: EspaciadoCampo.l,
+              vertical: EspaciadoCampo.s,
+            ),
+            child: Column(
+              children: [
+                _FilaDato(t.datosPersonalesNombre, d.nombre),
+                _FilaDato(t.datosPersonalesCorreo, d.correo),
+                _FilaDato(t.datosPersonalesTelefono, d.telefono),
+                if (d.empresa != null)
+                  _FilaDato(t.datosPersonalesEmpresa, d.empresa!),
+                if (d.documento != null)
+                  _FilaDato(t.datosPersonalesDocumento, d.documento!),
+              ],
+            ),
           ),
-        ),
-      ],
+        ]),
+      ),
+      pie: BotonPrimarioCampo(
+        key: const Key('datos-solicitar-cambio'),
+        tono: PaginaPerfilCampo.tonoPrincipal(context),
+        texto: t.datosPersonalesSolicitar,
+        onPressed: abierta
+            ? null
+            : () async {
+                final cubit = context.read<DatosPersonalesCubit>();
+                final enviada = await Navigator.of(context).push<bool>(
+                  MaterialPageRoute(
+                    builder: (_) => SolicitarCambioPantalla(
+                      repositorio: context.read<DatosPersonalesRepositorio>(),
+                    ),
+                  ),
+                );
+                if (enviada ?? false) await cubit.recargar();
+              },
+      ),
     );
   }
 }
@@ -320,8 +314,6 @@ class _FilaDato extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final texto = Theme.of(context).textTheme;
-    final paleta = context.paleta;
     return MergeSemantics(
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: EspaciadoCampo.s),
@@ -332,9 +324,7 @@ class _FilaDato extends StatelessWidget {
               flex: 2,
               child: Text(
                 etiqueta,
-                style: texto.bodyMedium?.copyWith(
-                  color: paleta.textoSecundario,
-                ),
+                style: EscalaPaginaCampo.secundario(context),
               ),
             ),
             const SizedBox(width: EspaciadoCampo.m),
@@ -343,29 +333,11 @@ class _FilaDato extends StatelessWidget {
               child: Text(
                 valor,
                 textAlign: TextAlign.end,
-                style: texto.titleSmall,
+                style: EscalaPaginaCampo.tituloFila(context),
               ),
             ),
           ],
         ),
-      ),
-    );
-  }
-}
-
-/// Pie con el botón principal en la zona del pulgar, sobre el área segura.
-class _BarraAccion extends StatelessWidget {
-  const _BarraAccion({required this.child});
-
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    return SafeArea(
-      top: false,
-      child: Padding(
-        padding: const EdgeInsets.all(EspaciadoCampo.l),
-        child: SizedBox(width: double.infinity, child: child),
       ),
     );
   }

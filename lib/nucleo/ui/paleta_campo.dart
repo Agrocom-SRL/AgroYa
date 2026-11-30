@@ -371,7 +371,7 @@ class PaletaCampo extends ThemeExtension<PaletaCampo> {
     navegacionActiva: ColoresCampo.verdeProfundo,
     sobreNavegacionActiva: Color(0xFFFFFFFF),
     etiquetaNavegacionActiva: ColoresCampo.verdeProfundo,
-    estrella: ColoresCampo.estrellaCliente,
+    estrella: ColoresCampo.estrellaPiloto,
     esqueleto: ColoresCampo.esqueletoCliente,
     esqueletoBrillo: ColoresCampo.esqueletoBrilloCliente,
   );

@@ -251,7 +251,9 @@ void main() {
     expect(p.borde, const Color(0xFFDDE3DC));
     expect(p.ambar, const Color(0xFFF5A524));
     expect(p.alerta, const Color(0xFF8A5A00));
-    expect(p.estrella, const Color(0xFFB87A00));
+    // Dorado vivo: complemento de la cifra, no portador (WCAG 1.4.11).
+    expect(p.estrella, const Color(0xFFF2B01E));
+    expect(PaletaCampo.claroPiloto.estrella, const Color(0xFFB87A00));
     expect(p.colorEsqueleto, const Color(0xFFE6EAE4));
     // Verde profundo con texto blanco y su secundario: AA.
     expect(

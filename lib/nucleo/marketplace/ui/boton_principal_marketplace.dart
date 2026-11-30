@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../l10n/app_localizations.dart';
+import '../../ui/componentes/boton_primario_campo.dart';
 import '../../ui/paleta_campo.dart';
 import '../../ui/tokens_campo.dart';
 
@@ -17,8 +18,13 @@ class BotonPrincipalMarketplace extends StatefulWidget {
     this.cargando = false,
     this.icono,
     this.alto = altoMinimo,
+    this.tono = TonoBotonCampo.accion,
     super.key,
   });
+
+  /// Ámbar del tema (por defecto) o verde de marca en píldora, para la
+  /// acción principal de las páginas del perfil.
+  final TonoBotonCampo tono;
 
   final String texto;
   final VoidCallback? onPressed;
@@ -52,6 +58,9 @@ class _BotonPrincipalMarketplaceState extends State<BotonPrincipalMarketplace> {
     final paleta = context.paleta;
     final activo = widget.onPressed != null && !widget.cargando;
     final reducido = MovimientoCampo.reducido(context);
+    final marca = widget.tono == TonoBotonCampo.marca;
+    final fondo = marca ? paleta.acento : paleta.ambar;
+    final sobreFondo = marca ? paleta.sobreAcento : paleta.sobreAmbar;
     return Semantics(
       label: widget.cargando ? l10n.uiCurso(widget.texto) : null,
       child: Listener(
@@ -70,13 +79,16 @@ class _BotonPrincipalMarketplaceState extends State<BotonPrincipalMarketplace> {
               onPressed: activo ? widget.onPressed : null,
               style: FilledButton.styleFrom(
                 minimumSize: Size(64, widget.alto),
-                // Enviando conserva el ámbar: un botón gris parecería
+                backgroundColor: marca ? fondo : null,
+                foregroundColor: marca ? sobreFondo : null,
+                shape: marca ? const StadiumBorder() : null,
+                // Enviando conserva su color: un botón gris parecería
                 // deshabilitado por un error.
                 disabledBackgroundColor: widget.cargando
-                    ? paleta.ambar
+                    ? fondo
                     : paleta.texto.withValues(alpha: 0.12),
                 disabledForegroundColor: widget.cargando
-                    ? paleta.sobreAmbar
+                    ? sobreFondo
                     : paleta.textoSecundario,
               ),
               child: widget.cargando
@@ -85,7 +97,7 @@ class _BotonPrincipalMarketplaceState extends State<BotonPrincipalMarketplace> {
                         dimension: 22,
                         child: CircularProgressIndicator(
                           strokeWidth: 2.5,
-                          color: paleta.sobreAmbar,
+                          color: sobreFondo,
                         ),
                       ),
                     )

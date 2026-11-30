@@ -5,12 +5,12 @@ import '../../../marketplace/dominio/falla.dart';
 import '../../../marketplace/ui/campo_formulario_marketplace.dart';
 import '../../../marketplace/ui/marketplace_ui.dart';
 import '../../../ui/componentes/componentes_campo.dart';
-import '../../../ui/paleta_campo.dart';
 import '../../../ui/tokens_campo.dart';
 import '../domain/datos_personales_repositorio.dart';
 
 /// «Solicitar un cambio»: el motivo escrito va a atención al cliente, donde un
 /// administrador lo revisa. Se cierra con `true` si la solicitud se envió.
+/// Usa la plantilla de las páginas del perfil ([PaginaPerfilCampo]).
 class SolicitarCambioPantalla extends StatefulWidget {
   const SolicitarCambioPantalla({required this.repositorio, super.key});
 
@@ -69,73 +69,59 @@ class _SolicitarCambioPantallaState extends State<SolicitarCambioPantalla> {
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
-    return Scaffold(
-      appBar: AppBar(title: Text(t.datosPersonalesSolicitar)),
-      body: _enviada ? _Enviada(alTerminar: _cerrar) : _formulario(t),
+    return PaginaPerfilCampo(
+      titulo: t.datosPersonalesSolicitar,
+      etiquetaVolver: t.componentesVolver,
+      cuerpo: _enviada ? _Enviada(alTerminar: _cerrar) : _formulario(t),
     );
   }
 
   void _cerrar() => Navigator.of(context).pop(true);
 
   Widget _formulario(AppLocalizations t) {
-    final texto = Theme.of(context).textTheme;
-    return Column(
-      children: [
-        Expanded(
-          child: Form(
-            key: _clave,
-            child: ListView(
-              padding: const EdgeInsets.all(EspaciadoCampo.l),
-              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-              children: EntradaCampo.escalonar([
-                Text(
-                  t.datosPersonalesSolicitarIntro,
-                  style: texto.bodyLarge?.copyWith(
-                    color: context.paleta.textoSecundario,
-                  ),
-                ),
-                const SizedBox(height: EspaciadoCampo.l),
-                CampoFormularioMarketplace(
-                  etiqueta: t.datosPersonalesMotivo,
-                  controller: _motivo,
-                  enabled: !_enviando,
-                  ayuda: t.datosPersonalesMotivoAyuda,
-                  minLines: 4,
-                  maxLines: 8,
-                  keyboardType: TextInputType.multiline,
-                  textCapitalization: TextCapitalization.sentences,
-                  validator: (v) => (v ?? '').trim().length < _minimo
-                      ? t.datosPersonalesMotivoCorto
-                      : null,
-                ),
-                if (_error != null) ...[
-                  const SizedBox(height: EspaciadoCampo.l),
-                  AvisoMarketplace(
-                    key: const Key('solicitar-cambio-error'),
-                    mensaje: _error!,
-                    tono: TonoAviso.error,
-                  ),
-                ],
-              ]),
+    return CuerpoConPieCampo(
+      cuerpo: Form(
+        key: _clave,
+        child: ListView(
+          padding: PaginaPerfilCampo.relleno,
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+          children: EntradaCampo.escalonar([
+            Text(
+              t.datosPersonalesSolicitarIntro,
+              style: EscalaPaginaCampo.cuerpo(context),
             ),
-          ),
-        ),
-        SafeArea(
-          top: false,
-          child: Padding(
-            padding: const EdgeInsets.all(EspaciadoCampo.l),
-            child: SizedBox(
-              width: double.infinity,
-              child: BotonPrimarioCampo(
-                key: const Key('solicitar-cambio-enviar'),
-                texto: t.datosPersonalesEnviar,
-                cargando: _enviando,
-                onPressed: _enviar,
+            const SizedBox(height: PaginaPerfilCampo.separacion),
+            CampoFormularioMarketplace(
+              etiqueta: t.datosPersonalesMotivo,
+              controller: _motivo,
+              enabled: !_enviando,
+              ayuda: t.datosPersonalesMotivoAyuda,
+              minLines: 4,
+              maxLines: 8,
+              keyboardType: TextInputType.multiline,
+              textCapitalization: TextCapitalization.sentences,
+              validator: (v) => (v ?? '').trim().length < _minimo
+                  ? t.datosPersonalesMotivoCorto
+                  : null,
+            ),
+            if (_error != null) ...[
+              const SizedBox(height: EspaciadoCampo.l),
+              AvisoMarketplace(
+                key: const Key('solicitar-cambio-error'),
+                mensaje: _error!,
+                tono: TonoAviso.error,
               ),
-            ),
-          ),
+            ],
+          ]),
         ),
-      ],
+      ),
+      pie: BotonPrimarioCampo(
+        key: const Key('solicitar-cambio-enviar'),
+        tono: PaginaPerfilCampo.tonoPrincipal(context),
+        texto: t.datosPersonalesEnviar,
+        cargando: _enviando,
+        onPressed: _enviar,
+      ),
     );
   }
 }
@@ -149,59 +135,25 @@ class _Enviada extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
-    final texto = Theme.of(context).textTheme;
-    final paleta = context.paleta;
-    return Padding(
-      padding: const EdgeInsets.all(EspaciadoCampo.l),
-      child: Column(
+    return CuerpoConPieCampo(
+      cuerpo: ListView(
+        padding: PaginaPerfilCampo.relleno,
         children: [
-          const Spacer(),
+          const SizedBox(height: EspaciadoCampo.xxl),
           EntradaCampo(
-            child: Column(
-              children: [
-                Container(
-                  width: 96,
-                  height: 96,
-                  decoration: BoxDecoration(
-                    color: paleta.acentoContenedor,
-                    shape: BoxShape.circle,
-                  ),
-                  child: Icon(
-                    Icons.mark_email_read_outlined,
-                    size: 44,
-                    color: paleta.sobreAcentoContenedor,
-                  ),
-                ),
-                const SizedBox(height: EspaciadoCampo.xl),
-                Text(
-                  t.datosPersonalesEnviada,
-                  textAlign: TextAlign.center,
-                  style: texto.headlineSmall,
-                ),
-                const SizedBox(height: EspaciadoCampo.m),
-                Text(
-                  t.datosPersonalesEnviadaDetalle,
-                  textAlign: TextAlign.center,
-                  style: texto.bodyLarge?.copyWith(
-                    color: paleta.textoSecundario,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const Spacer(),
-          SafeArea(
-            top: false,
-            child: SizedBox(
-              width: double.infinity,
-              child: BotonPrimarioCampo(
-                key: const Key('solicitar-cambio-listo'),
-                texto: t.datosPersonalesListo,
-                onPressed: alTerminar,
-              ),
+            child: EstadoFinalPaginaCampo(
+              icono: Icons.mark_email_read_outlined,
+              titulo: t.datosPersonalesEnviada,
+              detalle: t.datosPersonalesEnviadaDetalle,
             ),
           ),
         ],
+      ),
+      pie: BotonPrimarioCampo(
+        key: const Key('solicitar-cambio-listo'),
+        tono: PaginaPerfilCampo.tonoPrincipal(context),
+        texto: t.datosPersonalesListo,
+        onPressed: alTerminar,
       ),
     );
   }

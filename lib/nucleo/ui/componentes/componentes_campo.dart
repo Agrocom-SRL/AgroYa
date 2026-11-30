@@ -65,6 +65,7 @@ export 'nota_inline_campo.dart';
 export 'nota_tecnica_campo.dart';
 export 'oferta_servicio_campo.dart';
 export 'opcion_seleccionable_campo.dart';
+export 'pagina_perfil_campo.dart';
 export 'pestanas_campo.dart';
 export 'pie_entorno_campo.dart';
 export 'post_it_oferta_campo.dart';

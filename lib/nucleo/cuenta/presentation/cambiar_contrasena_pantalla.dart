@@ -8,15 +8,21 @@ import '../../marketplace/ui/campo_formulario_marketplace.dart';
 import '../../ui/componentes/boton_primario_campo.dart';
 import '../../ui/componentes/entrada_campo.dart';
 import '../../ui/componentes/icono_burbuja_campo.dart';
+import '../../ui/componentes/pagina_perfil_campo.dart';
+import '../../ui/componentes/presionable_campo.dart';
 import '../../ui/paleta_campo.dart';
+import '../../ui/tema_campo.dart';
 import '../../ui/tokens_campo.dart';
 import '../domain/contrasena_repositorio.dart';
 import 'cambiar_contrasena_cubit.dart';
 
 /// Cambiar la contraseña con un código: elegir dónde recibirlo, escribirlo
 /// con la contraseña nueva y ver la confirmación. Un solo formulario de una
-/// columna por paso, con la acción principal al pie. Lee el
-/// [ContrasenaRepositorio] del contexto.
+/// columna por paso, con la acción principal al pie. Usa la plantilla de las
+/// páginas del perfil ([PaginaPerfilCampo]): cabecera verde, opciones de
+/// canal como las filas del perfil (casilla green-100, elegida en
+/// green-100 con borde del acento) y el botón principal verde de marca.
+/// Lee el [ContrasenaRepositorio] del contexto.
 class CambiarContrasenaPantalla extends StatelessWidget {
   const CambiarContrasenaPantalla({super.key});
 
@@ -29,30 +35,26 @@ class CambiarContrasenaPantalla extends StatelessWidget {
         textoSinRed: t.contrasenaErrorSinRed,
         textoCanalNoDisponible: t.contrasenaErrorCanalNoDisponible,
       ),
-      child: Scaffold(
-        appBar: AppBar(title: Text(t.contrasenaTitulo)),
-        body: SafeArea(
-          child: BlocBuilder<CambiarContrasenaCubit, CambiarContrasenaEstado>(
-            buildWhen: (a, b) => a.paso != b.paso,
-            builder: (context, estado) => AnimatedSwitcher(
-              duration: MovimientoCampo.duracion(
-                context,
-                MovimientoCampo.media,
+      child: PaginaPerfilCampo(
+        titulo: t.contrasenaTitulo,
+        etiquetaVolver: t.componentesVolver,
+        cuerpo: BlocBuilder<CambiarContrasenaCubit, CambiarContrasenaEstado>(
+          buildWhen: (a, b) => a.paso != b.paso,
+          builder: (context, estado) => AnimatedSwitcher(
+            duration: MovimientoCampo.duracion(context, MovimientoCampo.media),
+            switchInCurve: MovimientoCampo.entrada,
+            switchOutCurve: MovimientoCampo.salida,
+            child: switch (estado.paso) {
+              PasoContrasena.canal => const _PasoCanal(
+                key: ValueKey('paso-canal'),
               ),
-              switchInCurve: MovimientoCampo.entrada,
-              switchOutCurve: MovimientoCampo.salida,
-              child: switch (estado.paso) {
-                PasoContrasena.canal => const _PasoCanal(
-                  key: ValueKey('paso-canal'),
-                ),
-                PasoContrasena.codigo => const _PasoCodigo(
-                  key: ValueKey('paso-codigo'),
-                ),
-                PasoContrasena.listo => const _PasoListo(
-                  key: ValueKey('paso-listo'),
-                ),
-              },
-            ),
+              PasoContrasena.codigo => const _PasoCodigo(
+                key: ValueKey('paso-codigo'),
+              ),
+              PasoContrasena.listo => const _PasoListo(
+                key: ValueKey('paso-listo'),
+              ),
+            },
           ),
         ),
       ),
@@ -69,21 +71,12 @@ class _Pagina extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      children: [
-        Expanded(
-          child: ListView(
-            padding: const EdgeInsets.fromLTRB(
-              EspaciadoCampo.l,
-              EspaciadoCampo.l,
-              EspaciadoCampo.l,
-              EspaciadoCampo.xl,
-            ),
-            children: EntradaCampo.escalonar(hijos),
-          ),
-        ),
-        Padding(padding: const EdgeInsets.all(EspaciadoCampo.l), child: accion),
-      ],
+    return CuerpoConPieCampo(
+      cuerpo: ListView(
+        padding: PaginaPerfilCampo.relleno,
+        children: EntradaCampo.escalonar(hijos),
+      ),
+      pie: accion,
     );
   }
 }
@@ -116,34 +109,6 @@ class _AvisoError extends StatelessWidget {
   }
 }
 
-class _Titulo extends StatelessWidget {
-  const _Titulo(this.titulo, this.detalle);
-
-  final String titulo;
-  final String detalle;
-
-  @override
-  Widget build(BuildContext context) {
-    final texto = Theme.of(context).textTheme;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Semantics(
-          header: true,
-          child: Text(titulo, style: texto.headlineSmall),
-        ),
-        const SizedBox(height: EspaciadoCampo.s),
-        Text(
-          detalle,
-          style: texto.bodyLarge?.copyWith(
-            color: context.paleta.textoSecundario,
-          ),
-        ),
-      ],
-    );
-  }
-}
-
 class _PasoCanal extends StatelessWidget {
   const _PasoCanal({super.key});
 
@@ -160,8 +125,11 @@ class _PasoCanal extends StatelessWidget {
         ];
         return _Pagina(
           hijos: [
-            _Titulo(t.contrasenaCanalTitulo, t.contrasenaCanalDetalle),
-            const SizedBox(height: EspaciadoCampo.xl),
+            TituloSeccionPaginaCampo(
+              titulo: t.contrasenaCanalTitulo,
+              detalle: t.contrasenaCanalDetalle,
+            ),
+            const SizedBox(height: PaginaPerfilCampo.separacion),
             const _AvisoError(),
             for (final (canal, etiqueta, icono) in opciones) ...[
               _OpcionCanal(
@@ -173,11 +141,12 @@ class _PasoCanal extends StatelessWidget {
                     ? null
                     : () => cubit.elegirCanal(canal),
               ),
-              const SizedBox(height: EspaciadoCampo.m),
+              const SizedBox(height: EspaciadoCampo.s),
             ],
           ],
           accion: BotonPrimarioCampo(
             key: const Key('contrasena-enviar-codigo'),
+            tono: PaginaPerfilCampo.tonoPrincipal(context),
             texto: t.contrasenaEnviarCodigo,
             cargando: estado.enviando,
             onPressed: cubit.pedirCodigo,
@@ -213,39 +182,39 @@ class _OpcionCanal extends StatelessWidget {
       label: etiqueta,
       excludeSemantics: true,
       onTap: alToque,
-      child: GestureDetector(
+      child: PresionableCampo(
         key: clave,
         onTap: alToque,
-        behavior: HitTestBehavior.opaque,
+        color: elegida ? paleta.acentoContenedor : paleta.superficie,
+        borde: elegida
+            ? BorderSide(color: paleta.acento, width: 1.5)
+            : context.bordeTarjetaCompacta,
         child: AnimatedContainer(
           duration: MovimientoCampo.duracion(context, MovimientoCampo.rapida),
           constraints: const BoxConstraints(
-            minHeight: ObjetivoTactilCampo.minimo + EspaciadoCampo.l,
+            minHeight: ObjetivoTactilCampo.guantes,
           ),
-          padding: const EdgeInsets.all(EspaciadoCampo.l),
-          decoration: BoxDecoration(
-            color: paleta.superficie,
-            borderRadius: BorderRadius.circular(RadioCampo.media),
-            border: Border.all(
-              color: elegida ? paleta.acentoTexto : paleta.borde,
-              width: elegida ? 2 : 1,
-            ),
+          padding: const EdgeInsets.symmetric(
+            horizontal: EspaciadoCampo.l,
+            vertical: EspaciadoCampo.m,
           ),
           child: Row(
             children: [
               IconoBurbujaCampo(icono),
-              const SizedBox(width: EspaciadoCampo.l),
+              const SizedBox(width: EspaciadoCampo.m),
               Expanded(
                 child: Text(
                   etiqueta,
-                  style: Theme.of(context).textTheme.titleMedium,
+                  style: EscalaPaginaCampo.tituloFila(context).copyWith(
+                    color: elegida ? paleta.sobreAcentoContenedor : null,
+                  ),
                 ),
               ),
               Icon(
                 elegida
-                    ? Icons.radio_button_checked_rounded
+                    ? Icons.check_circle_rounded
                     : Icons.radio_button_unchecked_rounded,
-                color: elegida ? paleta.acentoTexto : paleta.bordeFuerte,
+                color: elegida ? paleta.acento : paleta.bordeFuerte,
               ),
             ],
           ),
@@ -301,11 +270,11 @@ class _PasoCodigoState extends State<_PasoCodigo> {
               : AutovalidateMode.disabled,
           child: _Pagina(
             hijos: [
-              _Titulo(
-                t.contrasenaCodigoTitulo,
-                t.contrasenaCodigoEnviadoA(estado.destino ?? ''),
+              TituloSeccionPaginaCampo(
+                titulo: t.contrasenaCodigoTitulo,
+                detalle: t.contrasenaCodigoEnviadoA(estado.destino ?? ''),
               ),
-              const SizedBox(height: EspaciadoCampo.xl),
+              const SizedBox(height: PaginaPerfilCampo.separacion),
               const _AvisoError(),
               AutofillGroup(
                 child: Column(
@@ -370,6 +339,7 @@ class _PasoCodigoState extends State<_PasoCodigo> {
             ],
             accion: BotonPrimarioCampo(
               key: const Key('contrasena-guardar'),
+              tono: PaginaPerfilCampo.tonoPrincipal(context),
               texto: t.contrasenaGuardar,
               cargando: bloqueado,
               onPressed: _enviar,
@@ -387,45 +357,18 @@ class _PasoListo extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
-    final paleta = context.paleta;
-    final texto = Theme.of(context).textTheme;
     return _Pagina(
       hijos: [
         const SizedBox(height: EspaciadoCampo.xxl),
-        Center(
-          child: Container(
-            width: 112,
-            height: 112,
-            decoration: BoxDecoration(
-              color: paleta.acentoContenedor,
-              shape: BoxShape.circle,
-            ),
-            child: Icon(
-              Icons.check_rounded,
-              size: 64,
-              color: paleta.sobreAcentoContenedor,
-            ),
-          ),
-        ),
-        const SizedBox(height: EspaciadoCampo.xl),
-        Semantics(
-          header: true,
-          liveRegion: true,
-          child: Text(
-            t.contrasenaListoTitulo,
-            textAlign: TextAlign.center,
-            style: texto.headlineSmall,
-          ),
-        ),
-        const SizedBox(height: EspaciadoCampo.s),
-        Text(
-          t.contrasenaListoDetalle,
-          textAlign: TextAlign.center,
-          style: texto.bodyLarge?.copyWith(color: paleta.textoSecundario),
+        EstadoFinalPaginaCampo(
+          icono: Icons.check_rounded,
+          titulo: t.contrasenaListoTitulo,
+          detalle: t.contrasenaListoDetalle,
         ),
       ],
       accion: BotonPrimarioCampo(
         key: const Key('contrasena-volver'),
+        tono: PaginaPerfilCampo.tonoPrincipal(context),
         texto: t.contrasenaVolverAjustes,
         onPressed: () => Navigator.of(context).pop(),
       ),
