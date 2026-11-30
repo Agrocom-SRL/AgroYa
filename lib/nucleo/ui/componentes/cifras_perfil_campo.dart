@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../marketplace/ui/superficie_marketplace.dart';
-import '../../flavor.dart';
 import '../paleta_campo.dart';
 import '../tema_campo.dart';
 import '../tipografia_campo.dart';
@@ -9,8 +7,8 @@ import '../tokens_campo.dart';
 
 /// Bloque de cifras del perfil (p. ej. «2 lotes · 6 servicios · 5,0»): una
 /// sola tarjeta con columnas iguales y centradas. Es el mismo bloque en
-/// `cliente` y `piloto`. Con el texto al 200 % pasa a una columna para no
-/// cortar las etiquetas.
+/// `cliente` y `piloto` (la superficie de las páginas del perfil). Con el
+/// texto al 200 % pasa a una columna para no cortar las etiquetas.
 class CifrasPerfilCampo extends StatelessWidget {
   const CifrasPerfilCampo({required this.cifras, super.key});
 
@@ -32,10 +30,8 @@ class CifrasPerfilCampo extends StatelessWidget {
             ],
           )
         : Row(children: [for (final c in celdas) Expanded(child: c)]);
-    if (context.temaCampo.flavor != Flavor.cliente) {
-      return SuperficieMarketplace(child: contenido);
-    }
-    // En el cliente, superficie blanca sin borde, como los grupos de filas.
+    // Superficie blanca como los grupos de filas: sin borde en el cliente,
+    // con el borde tenue de la tarjeta compacta en el piloto.
     return Material(
       color: context.paleta.superficie,
       shape: RoundedRectangleBorder(

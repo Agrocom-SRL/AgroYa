@@ -9,6 +9,7 @@ import 'package:agrocom_field/nucleo/ui/ajustes/apariencia_pantalla.dart';
 import 'package:agrocom_field/nucleo/ui/ajustes/menu_configuracion_campo.dart';
 import 'package:agrocom_field/nucleo/flavor.dart';
 import 'package:agrocom_field/nucleo/ui/componentes/componentes_campo.dart';
+import 'package:agrocom_field/nucleo/ui/contraste_wcag.dart';
 import 'package:agrocom_field/nucleo/ui/paleta_campo.dart';
 import 'package:agrocom_field/nucleo/ui/tema_campo.dart';
 import 'package:agrocom_field/nucleo/ui/tema_visual/tema_visual_cubit.dart';
@@ -343,6 +344,45 @@ void main() {
       t.getCenter(find.byIcon(Icons.more_vert_rounded)).dx,
       greaterThan(centro),
     );
+  });
+
+  test('CabeceraPerfilCampo del piloto: texto blanco AAA bajo el velo', () {
+    // Peor caso bajo el nombre: el verde más vivo del pasto o un píxel
+    // blanco de la foto, cubiertos por el velo de la cabecera.
+    const fondos = [Color(0xFF3F9A38), Color(0xFFFFFFFF)];
+    for (final modo in ModoVisualCampo.values) {
+      final paleta = PaletaCampo.deModo(modo, flavor: Flavor.piloto);
+      final velo = paleta.cabecera.withValues(
+        alpha: CabeceraPerfilCampo.opacidadVeloPiloto,
+      );
+      for (final fondo in fondos) {
+        final bajoTexto = Color.alphaBlend(velo, fondo);
+        expect(
+          ContrasteWcag.ratio(paleta.sobreCabecera, bajoTexto),
+          greaterThanOrEqualTo(ContrasteWcag.aaaTexto),
+          reason: '${modo.name} sobre $fondo',
+        );
+      }
+    }
+  });
+
+  testWidgets('CabeceraPerfilCampo del piloto: detalle en blanco pleno', (
+    t,
+  ) async {
+    await t.pumpWidget(
+      MaterialApp(
+        theme: AgrocomThemeCampo.construir(modo: ModoVisualCampo.claro),
+        home: const Scaffold(
+          body: CabeceraPerfilCampo(
+            avatar: SizedBox(width: 88, height: 88),
+            nombre: 'Rodrigo',
+            detalle: 'Piloto · Independiente',
+          ),
+        ),
+      ),
+    );
+    final detalle = t.widget<Text>(find.text('Piloto · Independiente'));
+    expect(detalle.style!.color, PaletaCampo.claroPiloto.sobreCabecera);
   });
 
   testWidgets('CifrasPerfilCampo impone la misma etiqueta en minúscula', (

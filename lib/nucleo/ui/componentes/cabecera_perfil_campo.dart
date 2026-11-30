@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../flavor.dart';
 import '../colores_campo.dart';
 import 'fondo_pasto_campo.dart';
 import '../paleta_campo.dart';
+import '../tema_campo.dart';
 import '../tokens_campo.dart';
 
 /// Cabecera de perfil: banda verde con esquinas inferiores redondeadas, el
@@ -11,6 +13,13 @@ import '../tokens_campo.dart';
 /// pantalla. Arriba van, en una misma fila, la [insignia] (izquierda) y la
 /// [accion] (derecha). Es lo único que lleva el verde a todo el ancho; el
 /// resto del perfil va sobre el fondo neutro.
+///
+/// En el `piloto` (AAA en sus dos modos, ADR 0029) el velo verde se cierra
+/// antes: desde [paradaVeloPiloto] del alto es la cabecera al
+/// [opacidadVeloPiloto], así el nombre, el detalle y las estrellas, que van
+/// en la mitad de abajo, quedan sobre un verde casi sólido (7:1 o más con el
+/// blanco aun sobre el verde más vivo del pasto o un píxel blanco de la foto)
+/// y el detalle va en blanco pleno. La foto se ve arriba, detrás del avatar.
 class CabeceraPerfilCampo extends StatelessWidget {
   const CabeceraPerfilCampo({
     required this.avatar,
@@ -48,10 +57,17 @@ class CabeceraPerfilCampo extends StatelessWidget {
   /// Qué parte de la foto queda visible al recortarla para llenar la banda.
   final AlignmentGeometry alineacionImagen;
 
+  /// Opacidad del velo verde bajo el texto en el piloto.
+  static const double opacidadVeloPiloto = 0.94;
+
+  /// Fracción del alto desde la que el velo del piloto es pleno.
+  static const double paradaVeloPiloto = 0.45;
+
   @override
   Widget build(BuildContext context) {
     final paleta = context.paleta;
     final texto = Theme.of(context).textTheme;
+    final piloto = context.temaCampo.flavor == Flavor.piloto;
     final forma = const BorderRadius.vertical(
       bottom: Radius.circular(RadioCampo.tarjeta),
     );
@@ -119,7 +135,9 @@ class CabeceraPerfilCampo extends StatelessWidget {
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: texto.bodyMedium?.copyWith(
-                color: paleta.sobreCabecera.withValues(alpha: 0.85),
+                color: piloto
+                    ? paleta.sobreCabecera
+                    : paleta.sobreCabecera.withValues(alpha: 0.85),
               ),
             ),
           ],
@@ -167,14 +185,29 @@ class CabeceraPerfilCampo extends StatelessWidget {
               Positioned.fill(
                 child: DecoratedBox(
                   decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: [
-                        paleta.cabecera.withValues(alpha: 0.10),
-                        paleta.cabecera.withValues(alpha: 0.45),
-                      ],
-                    ),
+                    gradient: piloto
+                        ? LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [
+                              paleta.cabecera.withValues(alpha: 0.10),
+                              paleta.cabecera.withValues(
+                                alpha: opacidadVeloPiloto,
+                              ),
+                              paleta.cabecera.withValues(
+                                alpha: opacidadVeloPiloto,
+                              ),
+                            ],
+                            stops: const [0, paradaVeloPiloto, 1],
+                          )
+                        : LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [
+                              paleta.cabecera.withValues(alpha: 0.10),
+                              paleta.cabecera.withValues(alpha: 0.45),
+                            ],
+                          ),
                   ),
                 ),
               ),
@@ -189,7 +222,7 @@ class CabeceraPerfilCampo extends StatelessWidget {
 
 /// Píldora compacta de la cabecera: ícono y texto sobre un fondo claro
 /// translúcido oscuro, que conserva el contraste sobre la foto (p. ej.
-/// «Aprobado»).
+/// «Aprobado»). En el piloto el fondo no intenso es la cabecera sólida.
 class InsigniaCabeceraCampo extends StatelessWidget {
   const InsigniaCabeceraCampo({
     required this.icono,
@@ -216,6 +249,10 @@ class InsigniaCabeceraCampo extends StatelessWidget {
         ? (paleta.brillo == Brightness.dark
               ? ColoresCampo.insigniaAprobadoOscuro
               : ColoresCampo.insigniaAprobadoClaro)
+        // En el piloto, sólida: el blanco sobre la cabecera es AAA aunque
+        // debajo haya cielo claro en la foto.
+        : context.temaCampo.flavor == Flavor.piloto
+        ? paleta.cabecera
         : paleta.cabecera.withValues(alpha: 0.7);
     final texto = intensa
         ? (paleta.brillo == Brightness.dark
