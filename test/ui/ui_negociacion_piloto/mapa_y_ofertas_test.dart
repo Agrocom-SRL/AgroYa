@@ -8,7 +8,7 @@ import 'package:agrocom_field/nucleo/marketplace/proveedor/negociacion/presentat
 import 'package:agrocom_field/nucleo/marketplace/proveedor/negociacion/presentation/mapa_solicitudes_pantalla.dart';
 import 'package:agrocom_field/nucleo/marketplace/proveedor/negociacion/presentation/mis_ofertas_pantalla.dart';
 import 'package:agrocom_field/nucleo/marketplace/proveedor/negociacion/presentation/solicitud_detalle_pantalla.dart';
-import 'package:agrocom_field/nucleo/marketplace/ui/superficie_marketplace.dart';
+import 'package:agrocom_field/nucleo/ui/componentes/tarjeta_foto_estado_campo.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -344,6 +344,7 @@ void main() {
         await abrir(tester, tamano: tamano, escala: escala);
         expect(find.text('Mis ofertas'), findsOneWidget);
         expect(tester.takeException(), isNull);
+        await decodificarImagenes(tester);
         await golden(tester, 'ofertas_${sufijo(tamano, escala)}');
       });
     }
@@ -367,9 +368,11 @@ void main() {
     testWidgets('la tarjeta con tu turno lleva borde ámbar', (tester) async {
       await abrir(tester);
       final tarjetas = tester
-          .widgetList<SuperficieMarketplace>(find.byType(SuperficieMarketplace))
+          .widgetList<TarjetaFotoEstadoCampo>(
+            find.byType(TarjetaFotoEstadoCampo),
+          )
           .toList();
-      expect(tarjetas.where((t) => t.colorBorde != null), hasLength(1));
+      expect(tarjetas.where((t) => t.resaltada), hasLength(1));
     });
 
     testWidgets('cada negociación se titula con la zona de su solicitud', (
@@ -390,6 +393,7 @@ void main() {
         await tester.tap(find.text('Aceptar 122'));
         await esperar(tester);
         expect(find.textContaining('la solicitud es tuya'), findsOneWidget);
+        await decodificarImagenes(tester);
         await golden(tester, 'ofertas_adjudicada_412x915_x1');
         await tester.tap(find.text('Ver mis ofertas'));
         await esperar(tester);
@@ -425,6 +429,7 @@ void main() {
       await abrir(tester, tamano: telefonoChico);
       expect(find.text('Sin conexión'), findsOneWidget);
       expect(find.textContaining('Sin señal ·'), findsWidgets);
+      await decodificarImagenes(tester);
       await golden(tester, 'ofertas_sin_red_360x640_x1');
     });
   });
@@ -442,6 +447,7 @@ void main() {
         find.text('Gracias por avisar. Mañana paso por el lote.'),
         findsOneWidget,
       );
+      await decodificarImagenes(tester);
       await golden(tester, 'chat_412x915_x1');
       await tester.enterText(find.byType(TextField), 'Llego a las 7');
       await tester.tap(find.byTooltip('Enviar mensaje'));
@@ -465,6 +471,7 @@ void main() {
       await esperar(tester);
       expect(find.text('Todavía no hay mensajes'), findsOneWidget);
       expect(tester.takeException(), isNull);
+      await decodificarImagenes(tester);
       await golden(tester, 'chat_vacio_360x640_x2');
     });
   });
@@ -485,6 +492,7 @@ void main() {
         await esperar(tester);
         expect(find.text('Nuevas solicitudes'), findsOneWidget);
         expect(tester.takeException(), isNull);
+        await decodificarImagenes(tester);
         await golden(tester, 'avisos_${sufijo(tamano, escala)}');
       });
     }

@@ -33,6 +33,7 @@ class CabeceraVerdeCampo extends StatelessWidget {
     this.etiquetaVolver,
     this.pie,
     this.bajoBarraEstado = true,
+    this.ladoVolver = ObjetivoTactilCampo.minimo,
     super.key,
   });
 
@@ -63,6 +64,9 @@ class CabeceraVerdeCampo extends StatelessWidget {
 
   /// Suma el margen de la barra de estado arriba.
   final bool bajoBarraEstado;
+
+  /// Lado del botón «volver»: 48 por defecto; el piloto pasa 56 (guantes).
+  final double ladoVolver;
 
   /// Radio de las esquinas inferiores.
   static const double radio = RadioCampo.hoja;
@@ -176,7 +180,7 @@ class CabeceraVerdeCampo extends StatelessWidget {
                       MaterialLocalizations.of(context).backButtonTooltip,
                   color: paleta.sobreCabecera,
                   style: IconButton.styleFrom(
-                    minimumSize: const Size.square(ObjetivoTactilCampo.minimo),
+                    minimumSize: Size.square(ladoVolver),
                   ),
                   icon: const Icon(Icons.arrow_back_rounded),
                 ),

@@ -6,7 +6,7 @@ import '../../../../../l10n/app_localizations.dart';
 import '../../../../notificaciones/notificador_local.dart';
 import '../../../../permisos/domain/permiso.dart';
 import '../../../../permisos/presentation/hoja_permiso.dart';
-import '../../../../ui/paleta_campo.dart';
+import '../../../../ui/componentes/componentes_campo.dart';
 import '../../../../ui/tokens_campo.dart';
 import '../../../dominio/falla.dart';
 import '../../../ui/marketplace_ui.dart';
@@ -121,6 +121,11 @@ class AvisosCubit extends Cubit<AvisosEstado> {
 
 // ---------------------------------------------------------------- pantalla
 
+/// «Notificaciones» del piloto: de qué quiere enterarse. Página del perfil
+/// (`PaginaPerfilCampo`) con grupos de filas del catálogo: cada fila con su
+/// casilla, título, detalle y el interruptor; los filtros de las solicitudes
+/// nuevas (zonas y hectáreas mínimas) en una tarjeta bajo su fila. Cada
+/// cambio se guarda al momento.
 class AvisosPantalla extends StatelessWidget {
   const AvisosPantalla({super.key});
 
@@ -137,9 +142,9 @@ class AvisosPantalla extends StatelessWidget {
             ? context.read<DependenciasNegociacion>().notificador
             : null,
       )..cargar(),
-      child: Scaffold(
-        appBar: AppBar(title: Text(l10n.proveedorNegociacionAvisos)),
-        body: const AvisosVista(),
+      child: PaginaPerfilCampo(
+        titulo: l10n.proveedorNegociacionAvisos,
+        cuerpo: const AvisosVista(),
       ),
     );
   }
@@ -151,14 +156,11 @@ class AvisosVista extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final texto = Theme.of(context).textTheme;
     return BlocBuilder<AvisosCubit, AvisosEstado>(
       builder: (context, estado) {
         final cubit = context.read<AvisosCubit>();
         final p = estado.preferencias;
-        if (estado.cargando) {
-          return const Center(child: CircularProgressIndicator());
-        }
+        if (estado.cargando) return const _Cargando();
         if (estado.error &&
             estado.aviso != null &&
             p == const PreferenciasAviso()) {
@@ -169,13 +171,13 @@ class AvisosVista extends StatelessWidget {
           );
         }
         return ListView(
-          padding: const EdgeInsets.all(EspaciadoCampo.l),
+          padding: PaginaPerfilCampo.relleno,
           children: [
             Text(
               l10n.proveedorNegociacionEligeQueQuieresEnterarte,
-              style: texto.bodyLarge,
+              style: EscalaPaginaCampo.cuerpo(context),
             ),
-            const SizedBox(height: EspaciadoCampo.l),
+            const SizedBox(height: PaginaPerfilCampo.separacion),
             if (estado.aviso != null) ...[
               Semantics(
                 liveRegion: true,
@@ -184,136 +186,79 @@ class AvisosVista extends StatelessWidget {
                   tono: TonoAviso.alerta,
                 ),
               ),
-              const SizedBox(height: EspaciadoCampo.l),
+              const SizedBox(height: PaginaPerfilCampo.separacion),
             ],
-            SuperficieMarketplace(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  _Interruptor(
-                    titulo: l10n.proveedorNegociacionNuevasSolicitudes,
-                    detalle:
-                        l10n.proveedorNegociacionAvisamosCuandoClientePublica,
-                    valor: p.nuevasSolicitudes,
-                    alCambiar: (v) async {
-                      final permisos = context
-                          .read<DependenciasNegociacion>()
-                          .permisos;
-                      if (v && permisos != null) {
-                        // Los avisos dentro de la app funcionan igual si dice
-                        // «Ahora no»: el permiso solo afecta al aviso del
-                        // sistema.
-                        await pedirPermisoConExplicacion(
-                          context,
-                          permisos,
-                          PermisoApp.notificaciones,
-                        );
-                      }
-                      if (context.mounted) {
-                        await cubit.cambiar(p.copiarCon(nuevasSolicitudes: v));
-                      }
-                    },
-                  ),
-                  if (p.nuevasSolicitudes) ...[
-                    const Divider(height: EspaciadoCampo.xl),
-                    Text(
-                      l10n.proveedorNegociacionZonas,
-                      style: texto.titleMedium,
-                    ),
-                    const SizedBox(height: EspaciadoCampo.xs),
-                    Text(
-                      p.macrorregiones.isEmpty
-                          ? l10n.proveedorNegociacionTodasLasZonas
-                          : p.macrorregiones.map((m) => m.etiqueta).join(', '),
-                      style: texto.bodyMedium,
-                    ),
-                    const SizedBox(height: EspaciadoCampo.s),
-                    Wrap(
-                      spacing: EspaciadoCampo.s,
-                      runSpacing: EspaciadoCampo.s,
-                      children: [
-                        for (final m in Macrorregion.values)
-                          FilterChip(
-                            label: Text(m.etiqueta),
-                            selected: p.macrorregiones.contains(m),
-                            onSelected: (activa) => cubit.cambiar(
-                              p.copiarCon(
-                                macrorregiones: activa
-                                    ? [...p.macrorregiones, m]
-                                    : [
-                                        for (final x in p.macrorregiones)
-                                          if (x != m) x,
-                                      ],
-                              ),
-                            ),
-                          ),
-                      ],
-                    ),
-                    const SizedBox(height: EspaciadoCampo.l),
-                    Text(
-                      l10n.proveedorNegociacionHectareasMinimas,
-                      style: texto.titleMedium,
-                    ),
-                    const SizedBox(height: EspaciadoCampo.s),
-                    Wrap(
-                      spacing: EspaciadoCampo.s,
-                      children: [
-                        for (final ha in [null, '20', '50', '100'])
-                          ChoiceChip(
-                            label: Text(
-                              ha == null
-                                  ? l10n.proveedorNegociacionCualquiera
-                                  : l10n.proveedorNegociacionHa2(ha),
-                            ),
-                            selected:
-                                p.hectareasMinimas ==
-                                (ha == null ? null : leerPrecio(ha)),
-                            onSelected: (_) => cubit.cambiar(
-                              p.copiarCon(
-                                hectareasMinimas: () =>
-                                    ha == null ? null : Decimal.parse(ha),
-                              ),
-                            ),
-                          ),
-                      ],
-                    ),
-                  ],
-                ],
-              ),
+            GrupoFilasCampo(
+              filas: [
+                _Interruptor(
+                  icono: Icons.campaign_outlined,
+                  titulo: l10n.proveedorNegociacionNuevasSolicitudes,
+                  detalle:
+                      l10n.proveedorNegociacionAvisamosCuandoClientePublica,
+                  valor: p.nuevasSolicitudes,
+                  alCambiar: (v) async {
+                    final permisos = context
+                        .read<DependenciasNegociacion>()
+                        .permisos;
+                    if (v && permisos != null) {
+                      // Las notificaciones dentro de la app funcionan igual
+                      // si dice «Ahora no»: el permiso solo afecta a las del
+                      // sistema.
+                      await pedirPermisoConExplicacion(
+                        context,
+                        permisos,
+                        PermisoApp.notificaciones,
+                      );
+                    }
+                    if (context.mounted) {
+                      await cubit.cambiar(p.copiarCon(nuevasSolicitudes: v));
+                    }
+                  },
+                ),
+              ],
             ),
-            const SizedBox(height: EspaciadoCampo.m),
-            SuperficieMarketplace(
-              child: Column(
-                children: [
-                  _Interruptor(
-                    titulo: l10n.proveedorNegociacionOfertasContraofertas,
-                    detalle:
-                        l10n.proveedorNegociacionCuandoClienteRespondeOferta,
-                    valor: p.ofertas,
-                    alCambiar: (v) => cubit.cambiar(p.copiarCon(ofertas: v)),
-                  ),
-                  const Divider(height: EspaciadoCampo.xl),
-                  _Interruptor(
-                    titulo: l10n.proveedorNegociacionMensajes,
-                    detalle: l10n.proveedorNegociacionCuandoClienteEscribeChat,
-                    valor: p.mensajes,
-                    alCambiar: (v) => cubit.cambiar(p.copiarCon(mensajes: v)),
-                  ),
-                  const Divider(height: EspaciadoCampo.xl),
-                  _Interruptor(
-                    titulo: l10n.proveedorNegociacionCalificaciones,
-                    detalle: l10n.proveedorNegociacionCuandoClienteCalifica,
-                    valor: p.calificaciones,
-                    alCambiar: (v) =>
-                        cubit.cambiar(p.copiarCon(calificaciones: v)),
-                  ),
-                ],
-              ),
+            if (p.nuevasSolicitudes) ...[
+              const SizedBox(height: EspaciadoCampo.m),
+              _Filtros(preferencias: p),
+            ],
+            const SizedBox(height: PaginaPerfilCampo.separacion),
+            GrupoFilasCampo(
+              titulo: l10n.trabajoNotificacionesTuTrabajo,
+              filas: [
+                _Interruptor(
+                  icono: Icons.handshake_outlined,
+                  titulo: l10n.proveedorNegociacionOfertasContraofertas,
+                  detalle: l10n.proveedorNegociacionCuandoClienteRespondeOferta,
+                  valor: p.ofertas,
+                  alCambiar: (v) => cubit.cambiar(p.copiarCon(ofertas: v)),
+                ),
+                _Interruptor(
+                  icono: Icons.chat_bubble_outline_rounded,
+                  titulo: l10n.proveedorNegociacionMensajes,
+                  detalle: l10n.proveedorNegociacionCuandoClienteEscribeChat,
+                  valor: p.mensajes,
+                  alCambiar: (v) => cubit.cambiar(p.copiarCon(mensajes: v)),
+                ),
+                _Interruptor(
+                  icono: Icons.star_outline_rounded,
+                  titulo: l10n.proveedorNegociacionCalificaciones,
+                  detalle: l10n.proveedorNegociacionCuandoClienteCalifica,
+                  valor: p.calificaciones,
+                  alCambiar: (v) =>
+                      cubit.cambiar(p.copiarCon(calificaciones: v)),
+                ),
+              ],
             ),
             if (estado.guardando)
-              const Padding(
-                padding: EdgeInsets.only(top: EspaciadoCampo.m),
-                child: LinearProgressIndicator(),
+              Padding(
+                padding: const EdgeInsets.only(top: EspaciadoCampo.m),
+                child: Semantics(
+                  liveRegion: true,
+                  label: l10n.trabajoNotificacionesGuardando,
+                  child: const ExcludeSemantics(
+                    child: LinearProgressIndicator(),
+                  ),
+                ),
               ),
           ],
         );
@@ -322,14 +267,126 @@ class AvisosVista extends StatelessWidget {
   }
 }
 
+class _Cargando extends StatelessWidget {
+  const _Cargando();
+
+  @override
+  Widget build(BuildContext context) => const Padding(
+    padding: PaginaPerfilCampo.relleno,
+    child: Column(
+      children: [
+        EsqueletoCampo(alto: 48, radio: RadioCampo.tarjetaCompacta),
+        SizedBox(height: PaginaPerfilCampo.separacion),
+        EsqueletoCampo(alto: 88, radio: RadioCampo.tarjetaCompacta),
+        SizedBox(height: PaginaPerfilCampo.separacion),
+        EsqueletoCampo(alto: 264, radio: RadioCampo.tarjetaCompacta),
+      ],
+    ),
+  );
+}
+
+/// Zonas y hectáreas mínimas de las solicitudes nuevas que le llegan.
+class _Filtros extends StatelessWidget {
+  const _Filtros({required this.preferencias});
+
+  final PreferenciasAviso preferencias;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final cubit = context.read<AvisosCubit>();
+    final p = preferencias;
+    return TarjetaPaginaCampo(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Semantics(
+            header: true,
+            child: Text(
+              l10n.trabajoNotificacionesFiltros,
+              style: EscalaPaginaCampo.rotuloGrupo(context),
+            ),
+          ),
+          const SizedBox(height: EspaciadoCampo.m),
+          Text(
+            l10n.proveedorNegociacionZonas,
+            style: EscalaPaginaCampo.tituloFila(context),
+          ),
+          Text(
+            p.macrorregiones.isEmpty
+                ? l10n.proveedorNegociacionTodasLasZonas
+                : p.macrorregiones.map((m) => m.etiqueta).join(', '),
+            style: EscalaPaginaCampo.secundario(context),
+          ),
+          const SizedBox(height: EspaciadoCampo.s),
+          Wrap(
+            spacing: EspaciadoCampo.s,
+            runSpacing: EspaciadoCampo.s,
+            children: [
+              for (final m in Macrorregion.values)
+                FilterChip(
+                  label: Text(m.etiqueta),
+                  selected: p.macrorregiones.contains(m),
+                  onSelected: (activa) => cubit.cambiar(
+                    p.copiarCon(
+                      macrorregiones: activa
+                          ? [...p.macrorregiones, m]
+                          : [
+                              for (final x in p.macrorregiones)
+                                if (x != m) x,
+                            ],
+                    ),
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: EspaciadoCampo.l),
+          Text(
+            l10n.proveedorNegociacionHectareasMinimas,
+            style: EscalaPaginaCampo.tituloFila(context),
+          ),
+          const SizedBox(height: EspaciadoCampo.s),
+          Wrap(
+            spacing: EspaciadoCampo.s,
+            runSpacing: EspaciadoCampo.s,
+            children: [
+              for (final ha in [null, '20', '50', '100'])
+                ChoiceChip(
+                  label: Text(
+                    ha == null
+                        ? l10n.proveedorNegociacionCualquiera
+                        : l10n.proveedorNegociacionHa2(ha),
+                  ),
+                  selected:
+                      p.hectareasMinimas ==
+                      (ha == null ? null : leerPrecio(ha)),
+                  onSelected: (_) => cubit.cambiar(
+                    p.copiarCon(
+                      hectareasMinimas: () =>
+                          ha == null ? null : Decimal.parse(ha),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Una fila del catálogo con su interruptor. Se anuncia como interruptor
+/// encendido o apagado; tocar la fila o el interruptor lo cambia.
 class _Interruptor extends StatelessWidget {
   const _Interruptor({
+    required this.icono,
     required this.titulo,
     required this.detalle,
     required this.valor,
     required this.alCambiar,
   });
 
+  final IconData icono;
   final String titulo;
   final String detalle;
   final bool valor;
@@ -337,31 +394,19 @@ class _Interruptor extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final texto = Theme.of(context).textTheme;
     return MergeSemantics(
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(titulo, style: texto.titleMedium),
-                const SizedBox(height: 2),
-                Text(
-                  detalle,
-                  style: texto.bodyMedium?.copyWith(
-                    color: context.paleta.textoSecundario,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(width: EspaciadoCampo.m),
-          Semantics(
-            label: titulo,
+      child: Semantics(
+        toggled: valor,
+        child: FilaAjusteCampo(
+          icono: icono,
+          titulo: titulo,
+          detalle: detalle,
+          alToque: () => alCambiar(!valor),
+          trailing: Padding(
+            padding: const EdgeInsets.only(left: EspaciadoCampo.s),
             child: Switch(value: valor, onChanged: alCambiar),
           ),
-        ],
+        ),
       ),
     );
   }

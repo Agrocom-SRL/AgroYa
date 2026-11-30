@@ -4206,15 +4206,6 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String proveedorEjecucionAvanceResumen(
-    String ejecutadas,
-    String total,
-    String porcentaje,
-  ) {
-    return '$ejecutadas de $total · $porcentaje %';
-  }
-
-  @override
   String proveedorPerfilGraficoBarras(String detalle) {
     return 'Gráfico de barras de hectáreas por mes: $detalle';
   }
@@ -6060,6 +6051,73 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get preparacionPronosticoDetalle =>
       'Que el clima aguante lo que dura la aplicación';
+
+  @override
+  String get preparacionListaTitulo => 'Lista de revisión';
+
+  @override
+  String trabajoServiciosEnCurso(int cantidad) {
+    String _temp0 = intl.Intl.pluralLogic(
+      cantidad,
+      locale: localeName,
+      other: '$cantidad en curso',
+      one: '1 en curso',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trabajoOfertasPorResponder(int cantidad) {
+    String _temp0 = intl.Intl.pluralLogic(
+      cantidad,
+      locale: localeName,
+      other: '$cantidad por responder',
+      one: '1 por responder',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trabajoPorciento(String valor) {
+    return '$valor %';
+  }
+
+  @override
+  String get trabajoSyncTodoEnviado => 'Todo enviado';
+
+  @override
+  String get trabajoSyncTodoEnviadoDetalle =>
+      'Lo que registraste en el lote ya le llegó a Agrocom.';
+
+  @override
+  String get trabajoDejarDeCompartir => 'Dejar de compartir';
+
+  @override
+  String get trabajoEscribirAlCliente => 'Escribir al cliente';
+
+  @override
+  String get trabajoClienteTitulo => 'Cliente';
+
+  @override
+  String get trabajoDatosDelServicio => 'Datos del servicio';
+
+  @override
+  String get trabajoAccionesTitulo => 'En el lote';
+
+  @override
+  String get trabajoChatAutorCliente => 'El cliente';
+
+  @override
+  String get trabajoCargandoServicio => 'Cargando el servicio…';
+
+  @override
+  String get trabajoNotificacionesFiltros => 'Qué solicitudes te llegan';
+
+  @override
+  String get trabajoNotificacionesTuTrabajo => 'Tu trabajo';
+
+  @override
+  String get trabajoNotificacionesGuardando => 'Guardando el cambio…';
 
   @override
   String perfilUxCalificacionSemantica(String valor) {

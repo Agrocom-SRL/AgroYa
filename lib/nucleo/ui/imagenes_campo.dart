@@ -76,4 +76,11 @@ abstract final class ImagenesCampo {
   /// Fondo de la cabecera del perfil del cliente (productor en su cultivo).
   static const String perfilCliente =
       'assets/imagenes/perfil_cliente_campo.jpg';
+
+  /// Piloto cargando el tanque del dron en el lote — preparación del equipo
+  /// y el vacío de la pestaña Servicio del piloto.
+  static const String dronPreparacion = 'assets/imagenes/dron_preparacion.jpg';
+
+  /// Mando RC con el lote en pantalla — vacío de «Mis ofertas» del piloto.
+  static const String mandoRc = 'assets/imagenes/mando_rc.jpg';
 }

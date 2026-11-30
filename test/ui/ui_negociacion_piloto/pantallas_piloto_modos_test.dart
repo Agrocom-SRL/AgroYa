@@ -68,6 +68,8 @@ void main() {
         ) async {
           await montarEn(tester, pantalla(), modo, tamano);
           expect(tester.takeException(), isNull);
+          // Mis ofertas lleva fotos: se decodifican antes de comparar.
+          if (nombre == 'mis_ofertas') await decodificarImagenes(tester);
           await golden(
             tester,
             'modos_${nombre}_${modo.name}_${tamano.width.toInt()}',

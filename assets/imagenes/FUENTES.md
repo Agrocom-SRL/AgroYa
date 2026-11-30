@@ -42,3 +42,12 @@ Aportadas por el dueño en `~/Desktop/drones`, descargadas de internet. **Licenc
 |---|---|---|---|---|
 | `portada_piloto_dron_fumigando.jpg` | `6a3e83d4c263c9765d3bb43a2dff4ff6.png` (recorte vertical 0,6 centrado en el dron, 720×1200) | Licencia por verificar | Portada del piloto en teléfono y panel de marca del ingreso en iPad horizontal | 85 KB |
 | `portada_piloto_dron_fumigando_ancha.jpg` | `6a3e83d4c263c9765d3bb43a2dff4ff6.png` (completa, 1200×763) | Licencia por verificar | Portada del piloto en pantalla ancha | 94 KB |
+
+## Fotos del trabajo del piloto (FASE 2 del rediseño del piloto, 30/11/2026)
+
+Aportadas por el dueño (carpeta `drones`), descargadas de internet. **Licencia de uso comercial por verificar** antes de publicar un APK o IPA fuera del equipo. Convertidas a JPEG con `sips` (calidad 75, ancho máximo 1000 px); las dos por debajo de 300 KB.
+
+| Archivo | Archivo original (nombre con el que llegó) | Fuente / licencia | Uso |
+|---|---|---|---|
+| `dron_preparacion.jpg` | `Fumigacion-con-dron-fortalece-el-manejo-de-cultivos1-1200x800.jpeg` | Licencia de uso comercial por verificar | Preparación del equipo y vacío de la pestaña Servicio del piloto |
+| `mando_rc.jpg` | `Fumigacion-con-dron-fortalece-el-manejo-de-cultivos2.jpeg` | Licencia de uso comercial por verificar | Vacío de «Mis ofertas» del piloto |

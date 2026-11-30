@@ -6799,16 +6799,6 @@ abstract class AppLocalizations {
   /// **', {cantidad} por subir'**
   String proveedorEjecucionPendientesSufijo(int cantidad);
 
-  /// No description provided for @proveedorEjecucionAvanceResumen.
-  ///
-  /// In es, this message translates to:
-  /// **'{ejecutadas} de {total} · {porcentaje} %'**
-  String proveedorEjecucionAvanceResumen(
-    String ejecutadas,
-    String total,
-    String porcentaje,
-  );
-
   /// No description provided for @proveedorPerfilGraficoBarras.
   ///
   /// In es, this message translates to:
@@ -9770,6 +9760,102 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Que el clima aguante lo que dura la aplicación'**
   String get preparacionPronosticoDetalle;
+
+  /// No description provided for @preparacionListaTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Lista de revisión'**
+  String get preparacionListaTitulo;
+
+  /// No description provided for @trabajoServiciosEnCurso.
+  ///
+  /// In es, this message translates to:
+  /// **'{cantidad, plural, =1{1 en curso} other{{cantidad} en curso}}'**
+  String trabajoServiciosEnCurso(int cantidad);
+
+  /// No description provided for @trabajoOfertasPorResponder.
+  ///
+  /// In es, this message translates to:
+  /// **'{cantidad, plural, =1{1 por responder} other{{cantidad} por responder}}'**
+  String trabajoOfertasPorResponder(int cantidad);
+
+  /// No description provided for @trabajoPorciento.
+  ///
+  /// In es, this message translates to:
+  /// **'{valor} %'**
+  String trabajoPorciento(String valor);
+
+  /// No description provided for @trabajoSyncTodoEnviado.
+  ///
+  /// In es, this message translates to:
+  /// **'Todo enviado'**
+  String get trabajoSyncTodoEnviado;
+
+  /// No description provided for @trabajoSyncTodoEnviadoDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Lo que registraste en el lote ya le llegó a Agrocom.'**
+  String get trabajoSyncTodoEnviadoDetalle;
+
+  /// No description provided for @trabajoDejarDeCompartir.
+  ///
+  /// In es, this message translates to:
+  /// **'Dejar de compartir'**
+  String get trabajoDejarDeCompartir;
+
+  /// No description provided for @trabajoEscribirAlCliente.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribir al cliente'**
+  String get trabajoEscribirAlCliente;
+
+  /// No description provided for @trabajoClienteTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Cliente'**
+  String get trabajoClienteTitulo;
+
+  /// No description provided for @trabajoDatosDelServicio.
+  ///
+  /// In es, this message translates to:
+  /// **'Datos del servicio'**
+  String get trabajoDatosDelServicio;
+
+  /// No description provided for @trabajoAccionesTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'En el lote'**
+  String get trabajoAccionesTitulo;
+
+  /// No description provided for @trabajoChatAutorCliente.
+  ///
+  /// In es, this message translates to:
+  /// **'El cliente'**
+  String get trabajoChatAutorCliente;
+
+  /// No description provided for @trabajoCargandoServicio.
+  ///
+  /// In es, this message translates to:
+  /// **'Cargando el servicio…'**
+  String get trabajoCargandoServicio;
+
+  /// No description provided for @trabajoNotificacionesFiltros.
+  ///
+  /// In es, this message translates to:
+  /// **'Qué solicitudes te llegan'**
+  String get trabajoNotificacionesFiltros;
+
+  /// No description provided for @trabajoNotificacionesTuTrabajo.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu trabajo'**
+  String get trabajoNotificacionesTuTrabajo;
+
+  /// No description provided for @trabajoNotificacionesGuardando.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardando el cambio…'**
+  String get trabajoNotificacionesGuardando;
 
   /// No description provided for @perfilUxCalificacionSemantica.
   ///
