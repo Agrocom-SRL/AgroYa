@@ -21,7 +21,6 @@ Todas convertidas a JPEG y redimensionadas a ancho máx. 1000-1200 px (Pillow, `
 
 Las rutas se leen de `ImagenesCampo` (`lib/nucleo/ui/imagenes_campo.dart`) y se pintan siempre a través de `FondoFotoCampo`, nunca con un `Image.asset` suelto por pantalla. Hoy las usa la vista previa del modo campo (`lib/nucleo/ui/vitrina_campo/`, solo `kDebugMode`); la primera pantalla real que las adopta es el login (segunda mitad de TE-15).
 
-| `fondo_dron_hero.jpg` | `public/images/drone-hero.jpg` de `agrocom-api` (imagen propia del proyecto) | Propia de Agrocom (API) | Héroe «¿Qué quieres fumigar?» del inicio del cliente |
 
 ## Fotos del cliente (handoff «DronAgro Cliente», 29/11/2026)
 
