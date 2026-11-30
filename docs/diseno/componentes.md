@@ -292,6 +292,30 @@ Las piezas que arman las pantallas del cliente (handoff «DronAgro Cliente»). S
 
 Todas las pantallas del cliente usan `BotonPrimarioCampo` y `BotonSecundarioCampo` para sus acciones y `BarraProgresoCampo` (`componentes/barra_progreso_campo.dart`: `fraccion`, `etiqueta` para el lector de pantalla, `alto`; en el cliente, borde de la paleta con relleno en el acento legible, y se desliza al valor nuevo salvo con «reducir movimiento») para el avance del servicio.
 
+### Mercado del piloto con el catálogo del cliente (ADR 0029, fase 1)
+
+El inicio (mercado de solicitudes), el detalle de una solicitud y la negociación del piloto usan las piezas de arriba con las medidas del piloto. Lo que se sumó al catálogo es aditivo: parámetros opcionales cuyo valor por omisión deja al cliente igual.
+
+| Pieza | Qué se sumó | Para qué |
+|---|---|---|
+| `BotonSecundarioCampo` | `enAcento` (nulo = lo que diga `TemaCampo.secundarioEnAcento`) | Las acciones secundarias del mercado del piloto en verde (texto `acentoTexto`, borde de 1,5 en el acento) sin tocar el secundario neutro del resto del piloto. |
+| `CabeceraVerdeCampo` | `acciones` (botones a la derecha de la fila del título; la fila se centra) y `ladoVolver` (48 por omisión) | La campana del inicio del piloto; la flecha de volver de 56/72. |
+| `SegmentadoSobreCabeceraCampo` | `altoMinimo` (40 por omisión) | Lista \| Mapa de 56 (72 en campo). En el oscuro, contenedor `acentoContenedor` y la opción activa en `acento` con texto `sobreAcento`: el verde de cabecera no se leía sobre la superficie oscura. El claro no cambia. |
+| `TarjetaFotoFilaCampo` | `insignias` (pastillas bajo la nota, en un `Wrap`) y `etiquetaSemantica` | «Urgente», «Vence hoy», «Ofertaste» o «Cerrada» en la tarjeta de una solicitud. En el oscuro, la nota en tono de marca va en `acentoTexto`. |
+| `ControlMapaCampo` | `lado` (48 por omisión) | Controles del mapa de 56/72. |
+| `ControlesZoomMapaCampo` | `lado` | Ídem para acercar y alejar. |
+| `MapaConHojaCampo` | `ladoControles` (48 por omisión) | «Cerrar el mapa», el zoom y el botón del encabezado de la hoja del lado táctil del piloto. |
+
+**Componentes nuevos**
+
+| Componente | Archivo | API |
+|---|---|---|
+| `AvisoSolicitudesOcultasCampo` (organismo) | `lib/nucleo/marketplace/ui/aviso_solicitudes_ocultas_campo.dart` | `cantidad` (la da el servidor), `departamento` (opcional, «En Santa Cruz»), `accion` (opcional, p. ej. elegir el departamento). Tarjeta `cabecera` de radio 24 con candado en un círculo green-100, la cifra en mono 36/700 y «Hay N solicitudes abiertas que no puedes ver hasta que te aprueben» con el detalle. Sin lotes, clientes ni ubicación. Se lee como un bloque. Lo que ve el piloto sin aprobar en lugar del mapa; falta que el contrato exponga el conteo para conectarlo. |
+| `PastillaColaOferta` + `EstadoColaOferta` (átomo) | `lib/nucleo/marketplace/ui/pastilla_cola_oferta.dart` | `estado`: `enCola` («Tu oferta está en cola», reloj, neutra), `laEstaViendo` («El cliente la está viendo», ojo, info) o `enConversacion` («En conversación», globos, éxito). Nunca posición ni datos de otros. Falta que el contrato exponga el estado para conectarlo. |
+| Piezas del mercado (privadas de la feature) | `lib/nucleo/marketplace/proveedor/negociacion/presentation/piezas_mercado.dart` | `ladoTactilPiloto(context)` (56, o 72 en campo), `TarjetaSolicitudAbierta` (la `TarjetaFotoFilaCampo` de una solicitud con la foto del cultivo, «40 ha · Bs 121/ha», dónde queda y sus pastillas), `EsqueletoTarjetaSolicitud`, `CampanaMercado` (la `CampanaAvisos` en un círculo de superficie con el contador ámbar) y `PastillaDisponibilidad` (lee `DisponibilidadCubit`; abre Disponibilidad). |
+
+Imagen nueva: `ImagenesCampo.pilotoCargandoDron` (`assets/imagenes/piloto_cargando_dron.jpg`, licencia por verificar en `FUENTES.md`), en el vacío del mercado.
+
 ### Burbujas de chat compartidas (ADR 0029)
 
 `BurbujaTextoChatCampo`, `BurbujaFotoChatCampo` y `EventoSistemaChatCampo` (`componentes/chat_campo.dart`, sobre el paquete `chat_bubbles`) las usa el chat del cliente y, desde la FASE 6, el chat del piloto (`proveedor/negociacion/presentation/chat_pantalla.dart`): un piloto solo manda texto, así que su pantalla usa `BurbujaTextoChatCampo` y deja `BurbujaFotoChatCampo`/`EventoSistemaChatCampo` para cuando el chat del piloto sume fotos o eventos del sistema. `BotonSecundarioCampo` del piloto también converge con el OutlinedButton suelto que algunas pantallas de `proveedor/negociacion` y `proveedor/ejecucion` dibujaban a mano con el tema por omisión.
