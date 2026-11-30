@@ -319,24 +319,29 @@ class _Filtros extends StatelessWidget {
             style: EscalaPaginaCampo.secundario(context),
           ),
           const SizedBox(height: EspaciadoCampo.s),
+          // Chips compactos: lo visible chico y el área táctil de 56 (72 en
+          // el oscuro de campo), para elegir con guantes.
           Wrap(
             spacing: EspaciadoCampo.s,
-            runSpacing: EspaciadoCampo.s,
             children: [
               for (final m in Macrorregion.values)
-                FilterChip(
-                  label: Text(m.etiqueta),
-                  selected: p.macrorregiones.contains(m),
-                  onSelected: (activa) => cubit.cambiar(
-                    p.copiarCon(
-                      macrorregiones: activa
-                          ? [...p.macrorregiones, m]
-                          : [
-                              for (final x in p.macrorregiones)
-                                if (x != m) x,
-                            ],
-                    ),
-                  ),
+                ChipCompactoCampo(
+                  key: ValueKey('avisos-zona-${m.name}'),
+                  etiqueta: m.etiqueta,
+                  seleccionado: p.macrorregiones.contains(m),
+                  alTocar: () {
+                    final activa = !p.macrorregiones.contains(m);
+                    cubit.cambiar(
+                      p.copiarCon(
+                        macrorregiones: activa
+                            ? [...p.macrorregiones, m]
+                            : [
+                                for (final x in p.macrorregiones)
+                                  if (x != m) x,
+                              ],
+                      ),
+                    );
+                  },
                 ),
             ],
           ),
@@ -348,19 +353,17 @@ class _Filtros extends StatelessWidget {
           const SizedBox(height: EspaciadoCampo.s),
           Wrap(
             spacing: EspaciadoCampo.s,
-            runSpacing: EspaciadoCampo.s,
             children: [
               for (final ha in [null, '20', '50', '100'])
-                ChoiceChip(
-                  label: Text(
-                    ha == null
-                        ? l10n.proveedorNegociacionCualquiera
-                        : l10n.proveedorNegociacionHa2(ha),
-                  ),
-                  selected:
+                ChipCompactoCampo(
+                  key: ValueKey('avisos-hectareas-${ha ?? 'todas'}'),
+                  etiqueta: ha == null
+                      ? l10n.proveedorNegociacionCualquiera
+                      : l10n.proveedorNegociacionHa2(ha),
+                  seleccionado:
                       p.hectareasMinimas ==
                       (ha == null ? null : leerPrecio(ha)),
-                  onSelected: (_) => cubit.cambiar(
+                  alTocar: () => cubit.cambiar(
                     p.copiarCon(
                       hectareasMinimas: () =>
                           ha == null ? null : Decimal.parse(ha),

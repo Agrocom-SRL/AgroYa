@@ -6,8 +6,14 @@ import '../../marketplace/ui/aparicion_marketplace.dart';
 import '../../marketplace/ui/estado_error_marketplace.dart';
 import '../../marketplace/ui/estado_vacio_marketplace.dart';
 import '../../marketplace/ui/formato_marketplace.dart';
+import '../../ui/componentes/chip_compacto_campo.dart';
 import '../../ui/componentes/esqueleto_lista_campo.dart';
+import '../../ui/componentes/icono_burbuja_campo.dart';
+import '../../ui/componentes/pagina_perfil_campo.dart';
+import '../../ui/componentes/presionable_campo.dart';
 import '../../ui/paleta_campo.dart';
+import '../../ui/tema_campo.dart';
+import '../../ui/tipografia_campo.dart';
 import '../../ui/tokens_campo.dart';
 import '../domain/aviso.dart';
 import '../domain/canal_aviso.dart';
@@ -15,7 +21,11 @@ import 'bandeja_cubit.dart';
 import '../domain/textos_canal.dart';
 
 /// «Mis notificaciones»: los avisos de la cuenta, los no leídos primero, con
-/// un grupo por canal. Sin push, esta lista es por donde llegan las
+/// un grupo por canal. Página del piloto con la cabecera de pasto
+/// (`PaginaPerfilCampo`), los grupos en chips compactos (`ChipCompactoCampo`,
+/// con la cifra ámbar de lo sin leer) y cada aviso en una fila blanca con la
+/// casilla green-100 de su canal; lo sin leer va en negrita con el punto
+/// ámbar (el 10 %: lo que pide atención). Sin push, esta lista es por donde llegan las
 /// oleadas, las ofertas y los mensajes. Maestro-detalle: tocar un aviso lo
 /// marca como leído y entrega [alAbrir] para que la app abra el recurso.
 /// Los canales (silenciar, horario) se configuran desde el menú ⋮ del
@@ -33,11 +43,9 @@ class BandejaPantalla extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return Scaffold(
-      appBar: AppBar(title: Text(l10n.avisosTitulo)),
-      body: SafeArea(
-        child: _Cuerpo(alAbrir: alAbrir, reloj: reloj ?? DateTime.now),
-      ),
+    return PaginaPerfilCampo(
+      titulo: l10n.avisosTitulo,
+      cuerpo: _Cuerpo(alAbrir: alAbrir, reloj: reloj ?? DateTime.now),
     );
   }
 }
@@ -57,13 +65,13 @@ class _Cuerpo extends StatelessWidget {
         switch (estado.fase) {
           case FaseBandeja.cargando:
             return const Padding(
-              padding: EdgeInsets.all(EspaciadoCampo.l),
+              padding: PaginaPerfilCampo.relleno,
               child: EsqueletoListaCampo(
                 bloques: [
-                  BloqueEsqueleto(alto: 72, radio: 16),
-                  BloqueEsqueleto(alto: 72, radio: 16),
-                  BloqueEsqueleto(alto: 72, radio: 16),
-                  BloqueEsqueleto(alto: 72, radio: 16),
+                  BloqueEsqueleto(alto: 40, radio: RadioCampo.capsula),
+                  BloqueEsqueleto(alto: 72, radio: RadioCampo.tarjetaCompacta),
+                  BloqueEsqueleto(alto: 72, radio: RadioCampo.tarjetaCompacta),
+                  BloqueEsqueleto(alto: 72, radio: RadioCampo.tarjetaCompacta),
                 ],
               ),
             );
@@ -81,7 +89,9 @@ class _Cuerpo extends StatelessWidget {
           case FaseBandeja.lista:
             final visibles = estado.visibles;
             return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                const SizedBox(height: EspaciadoCampo.s),
                 _Grupos(estado: estado),
                 if (estado.refrescando)
                   const LinearProgressIndicator(
@@ -109,7 +119,7 @@ class _Cuerpo extends StatelessWidget {
                             physics: const AlwaysScrollableScrollPhysics(),
                             padding: const EdgeInsets.fromLTRB(
                               EspaciadoCampo.l,
-                              EspaciadoCampo.s,
+                              EspaciadoCampo.m,
                               EspaciadoCampo.l,
                               EspaciadoCampo.xl,
                             ),
@@ -138,7 +148,9 @@ class _Cuerpo extends StatelessWidget {
   }
 }
 
-/// Los grupos por canal, con los no leídos de cada uno.
+/// Los grupos por canal en chips compactos, con la cifra ámbar de lo sin
+/// leer de cada uno. La fila mide el área táctil del piloto (56, 72 en el
+/// oscuro de campo) aunque la píldora visible sea chica.
 class _Grupos extends StatelessWidget {
   const _Grupos({required this.estado});
 
@@ -148,36 +160,42 @@ class _Grupos extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final cubit = context.read<BandejaCubit>();
+    final bandeja = estado.bandeja;
+    final total = CanalAviso.values.fold<int>(
+      0,
+      (suma, c) => suma + bandeja.noLeidasDelCanal(c),
+    );
     return SizedBox(
-      height: ObjetivoTactilCampo.guantes,
+      height:
+          ChipCompactoCampo.ladoTactil(context) *
+          MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.4).scale(1),
       child: ListView(
+        key: const ValueKey('bandeja-grupos'),
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: EspaciadoCampo.l),
         children: [
-          Padding(
-            padding: const EdgeInsets.only(right: EspaciadoCampo.s),
-            child: ChoiceChip(
-              key: const ValueKey('grupo-todos'),
-              label: Text(l10n.avisosTodos),
-              selected: estado.canal == null,
-              onSelected: (_) => cubit.elegirCanal(null),
-            ),
+          ChipCompactoCampo(
+            key: const ValueKey('grupo-todos'),
+            etiqueta: l10n.avisosTodos,
+            seleccionado: estado.canal == null,
+            contador: total,
+            etiquetaContador: l10n.avisosSinLeerCantidad(total),
+            alTocar: () => cubit.elegirCanal(null),
           ),
-          for (final c in CanalAviso.values)
-            Padding(
-              padding: const EdgeInsets.only(right: EspaciadoCampo.s),
-              child: ChoiceChip(
-                key: ValueKey('grupo-${c.codigo}'),
-                avatar: Icon(c.icono, size: 18),
-                label: Text(
-                  estado.bandeja.noLeidasDelCanal(c) == 0
-                      ? c.nombre(l10n)
-                      : '${c.nombre(l10n)} · ${estado.bandeja.noLeidasDelCanal(c)}',
-                ),
-                selected: estado.canal == c,
-                onSelected: (_) => cubit.elegirCanal(c),
+          for (final c in CanalAviso.values) ...[
+            const SizedBox(width: EspaciadoCampo.s),
+            ChipCompactoCampo(
+              key: ValueKey('grupo-${c.codigo}'),
+              etiqueta: c.nombre(l10n),
+              icono: c.icono,
+              seleccionado: estado.canal == c,
+              contador: bandeja.noLeidasDelCanal(c),
+              etiquetaContador: l10n.avisosSinLeerCantidad(
+                bandeja.noLeidasDelCanal(c),
               ),
+              alTocar: () => cubit.elegirCanal(c),
             ),
+          ],
         ],
       ),
     );
@@ -199,7 +217,6 @@ class _FilaAviso extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final paleta = context.paleta;
-    final texto = Theme.of(context).textTheme;
     final canal = aviso.canal;
     final etiqueta =
         '${canal.nombre(l10n)}. ${aviso.titulo}. '
@@ -210,65 +227,60 @@ class _FilaAviso extends StatelessWidget {
       label: etiqueta,
       excludeSemantics: true,
       onTap: alTocar,
-      child: Material(
-        color: aviso.leida ? paleta.superficie : paleta.acentoContenedor,
-        borderRadius: BorderRadius.circular(RadioCampo.media),
-        child: InkWell(
-          key: ValueKey('aviso-${aviso.id}'),
-          borderRadius: BorderRadius.circular(RadioCampo.media),
-          onTap: alTocar,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(
-              minHeight: ObjetivoTactilCampo.guantes,
-            ),
-            child: Padding(
-              padding: const EdgeInsets.all(EspaciadoCampo.m),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Icon(
-                    canal.icono,
-                    color: aviso.leida
-                        ? paleta.textoSecundario
-                        : paleta.acentoTexto,
-                  ),
-                  const SizedBox(width: EspaciadoCampo.m),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          aviso.titulo,
-                          style: aviso.leida
-                              ? texto.bodyLarge
-                              : texto.bodyLarge?.copyWith(
-                                  fontWeight: FontWeight.w700,
-                                ),
+      child: PresionableCampo(
+        key: ValueKey('aviso-${aviso.id}'),
+        onTap: alTocar,
+        forma: BorderRadius.circular(RadioCampo.tarjetaCompacta),
+        borde: context.bordeTarjetaCompacta,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(
+            minHeight: ObjetivoTactilCampo.guantes,
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(EspaciadoCampo.m),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                IconoBurbujaCampo(canal.icono),
+                const SizedBox(width: EspaciadoCampo.m),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        aviso.titulo,
+                        style: aviso.leida
+                            ? EscalaPaginaCampo.secundario(
+                                context,
+                              ).copyWith(color: paleta.texto)
+                            : EscalaPaginaCampo.tituloFila(context),
+                      ),
+                      const SizedBox(height: EspaciadoCampo.xs),
+                      Text(
+                        '${canal.nombre(l10n)} · '
+                        '${FormatoMarketplace.hace(aviso.creadaEn, ahora)}',
+                        style: TipografiaCampo.ayuda.copyWith(
+                          color: paleta.textoSecundario,
                         ),
-                        const SizedBox(height: EspaciadoCampo.xs),
-                        Text(
-                          '${canal.nombre(l10n)} · '
-                          '${FormatoMarketplace.hace(aviso.creadaEn, ahora)}',
-                          style: texto.bodySmall?.copyWith(
-                            color: paleta.textoSecundario,
-                          ),
-                        ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
-                  if (!aviso.leida) ...[
-                    const SizedBox(width: EspaciadoCampo.s),
-                    // El punto acompaña a la negrita y al texto semántico:
-                    // no se depende solo del color.
-                    Icon(
+                ),
+                if (!aviso.leida) ...[
+                  const SizedBox(width: EspaciadoCampo.s),
+                  // El punto ámbar acompaña a la negrita y al texto
+                  // semántico: no se depende solo del color.
+                  Padding(
+                    padding: const EdgeInsets.only(top: EspaciadoCampo.xs),
+                    child: Icon(
                       Icons.circle,
                       size: 10,
-                      color: paleta.acentoTexto,
+                      color: paleta.ambar,
                       semanticLabel: l10n.avisosSinLeer,
                     ),
-                  ],
+                  ),
                 ],
-              ),
+              ],
             ),
           ),
         ),

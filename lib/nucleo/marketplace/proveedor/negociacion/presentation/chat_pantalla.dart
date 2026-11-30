@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../../l10n/app_localizations.dart';
+import '../../../../ui/componentes/cabecera_verde_campo.dart';
 import '../../../../ui/componentes/chat_campo.dart';
 import '../../../../ui/componentes/esqueleto_campo.dart';
 import '../../../../ui/paleta_campo.dart';
@@ -36,38 +37,45 @@ class ChatPantalla extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final paleta = context.paleta;
+    final puedeVolver = Navigator.of(context).canPop();
     return BlocProvider(
       create: (context) =>
           ChatCubit(context.read<MensajesRepositorio>(), solicitudId, l10n)
             ..iniciar(),
       child: Scaffold(
-        appBar: AppBar(
-          title: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                titulo ?? l10n.proveedorNegociacionChatConCliente,
-                overflow: TextOverflow.ellipsis,
-                style: TipografiaCampo.tituloSeccion.copyWith(
-                  color: paleta.texto,
-                ),
-              ),
-              if (subtitulo != null)
-                Text(
-                  subtitulo!,
-                  overflow: TextOverflow.ellipsis,
-                  style: TipografiaCampo.cuerpoSecundario.copyWith(
-                    color: paleta.textoSecundario,
-                  ),
-                ),
-            ],
-          ),
-          bottom: PreferredSize(
-            preferredSize: const Size.fromHeight(1),
-            child: Divider(height: 1, color: paleta.borde),
-          ),
+        backgroundColor: paleta.fondo,
+        body: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // La cabecera de pasto de las páginas del piloto (sólida en el
+            // oscuro de campo): en la banda solo el título y, debajo, el lote
+            // en una pastilla blanca, que se lee sobre el pasto.
+            CabeceraVerdeCampo(
+              titulo: titulo ?? l10n.proveedorNegociacionChatConCliente,
+              alVolver: puedeVolver
+                  ? () => Navigator.of(context).maybePop()
+                  : null,
+              etiquetaVolver: l10n.proveedorNegociacionVolver,
+              ladoVolver: paleta.esCampo
+                  ? ObjetivoTactilCampo.campo
+                  : ObjetivoTactilCampo.guantes,
+              conPasto: true,
+              pie: subtitulo == null
+                  ? null
+                  : Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: ChipEstadoMarketplace(
+                        key: const ValueKey('chat-lote'),
+                        etiqueta: subtitulo!,
+                        etiquetaSemantica: subtitulo,
+                        tono: TonoEstado.sobreFoto,
+                        icono: Icons.landscape_outlined,
+                      ),
+                    ),
+            ),
+            const Expanded(child: ChatVista()),
+          ],
         ),
-        body: const ChatVista(),
       ),
     );
   }
