@@ -28,6 +28,34 @@ void main() {
     expect(find.text('Detalle'), findsOneWidget);
   });
 
+  testWidgets(
+    'TransicionesCampo.detalle deja la página nueva alineada al borde izquierdo',
+    (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: Builder(
+              builder: (context) => ElevatedButton(
+                onPressed: () => Navigator.of(context).push(
+                  TransicionesCampo.detalle<void>(
+                    (_) => const Scaffold(
+                      body: SizedBox.expand(key: Key('detalle')),
+                    ),
+                  ),
+                ),
+                child: const Text('Abrir detalle'),
+              ),
+            ),
+          ),
+        ),
+      );
+
+      await tester.tap(find.text('Abrir detalle'));
+      await tester.pumpAndSettle();
+      expect(tester.getTopLeft(find.byKey(const Key('detalle'))).dx, 0);
+    },
+  );
+
   testWidgets('TransicionesCampo.modal apila la página nueva', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
