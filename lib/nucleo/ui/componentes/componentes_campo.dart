@@ -19,7 +19,6 @@ export 'boton_icono_contador_campo.dart';
 export 'boton_primario_campo.dart';
 export 'boton_secundario_campo.dart';
 export 'burbuja_negociacion_campo.dart';
-export 'cabecera_pagina_verde_campo.dart';
 export 'cabecera_perfil_campo.dart';
 export 'cabecera_verde_campo.dart';
 export 'calificacion_campo.dart';
