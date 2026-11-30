@@ -288,21 +288,25 @@ void main() {
     });
   });
 
-  testWidgets('IndicadorPasosCampo marca los hechos con ✓ y anuncia el paso', (
-    tester,
-  ) async {
-    await tester.pumpWidget(
-      _app(
-        const IndicadorPasosCampo(
-          pasos: ['Propiedad', 'Aplicación', 'Cuándo', 'Precio'],
-          actual: 1,
+  testWidgets(
+    'IndicadorPasosCampo marca los hechos con un check y anuncia el paso',
+    (tester) async {
+      await tester.pumpWidget(
+        _app(
+          const IndicadorPasosCampo(
+            pasos: ['Propiedad', 'Aplicación', 'Cuándo', 'Precio'],
+            actual: 1,
+          ),
         ),
-      ),
-    );
-    expect(find.text('✓ Propiedad'), findsOneWidget);
-    expect(find.text('Aplicación'), findsOneWidget);
-    expect(find.bySemanticsLabel('Paso 2 de 4: Aplicación'), findsOneWidget);
-  });
+      );
+      // El check es un ícono (Manrope no trae el glifo «✓»): solo el paso
+      // hecho lo lleva.
+      expect(find.byIcon(Icons.check_rounded), findsOneWidget);
+      expect(find.textContaining('Propiedad'), findsOneWidget);
+      expect(find.textContaining('Aplicación'), findsOneWidget);
+      expect(find.bySemanticsLabel('Paso 2 de 4: Aplicación'), findsOneWidget);
+    },
+  );
 
   testWidgets('AccesoRapidoCampo suma el contador a su etiqueta y navega', (
     tester,

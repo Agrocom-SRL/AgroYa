@@ -115,7 +115,13 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('2 de 4'), findsOneWidget);
-    expect(find.text('✓ Propiedad'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(IndicadorPasosCampo),
+        matching: find.byIcon(Icons.check_rounded),
+      ),
+      findsOneWidget,
+    );
     expect(
       tester
           .widget<TextField>(find.byKey(const ValueKey('solicitar-hectareas')))
