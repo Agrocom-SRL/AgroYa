@@ -164,6 +164,106 @@ void main() {
       expect(await escalaDe('Ayuda'), 2);
     });
 
+    Future<void> abrir(
+      WidgetTester tester, {
+      required Flavor flavor,
+      required ModoVisualCampo modo,
+    }) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AgrocomThemeCampo.construir(modo: modo, flavor: flavor),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          locale: const Locale('es'),
+          home: const PaginaPerfilCampo(
+            titulo: 'Datos personales',
+            cuerpo: SizedBox(),
+          ),
+        ),
+      );
+    }
+
+    Finder pastoDeLaCabecera() => find.descendant(
+      of: find.byType(CabeceraVerdeCampo),
+      matching: find.byType(FondoPastoCampo),
+    );
+
+    testWidgets('las páginas de información llevan la cabecera con pasto', (
+      tester,
+    ) async {
+      for (final flavor in Flavor.values) {
+        await abrir(tester, flavor: flavor, modo: ModoVisualCampo.claro);
+        final cabecera = tester.widget<CabeceraVerdeCampo>(
+          find.byType(CabeceraVerdeCampo),
+        );
+        expect(cabecera.conPasto, isTrue, reason: flavor.name);
+        expect(pastoDeLaCabecera(), findsOneWidget, reason: flavor.name);
+      }
+      // En el oscuro del cliente también.
+      await abrir(tester, flavor: Flavor.cliente, modo: ModoVisualCampo.oscuro);
+      expect(pastoDeLaCabecera(), findsOneWidget);
+    });
+
+    testWidgets('en el oscuro de campo del piloto la banda queda sólida', (
+      tester,
+    ) async {
+      await abrir(tester, flavor: Flavor.piloto, modo: ModoVisualCampo.oscuro);
+      expect(
+        tester
+            .widget<CabeceraVerdeCampo>(find.byType(CabeceraVerdeCampo))
+            .conPasto,
+        isTrue,
+      );
+      expect(pastoDeLaCabecera(), findsNothing);
+    });
+
+    testWidgets('una cabecera que no es de información no lleva pasto', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _app(const Scaffold(body: CabeceraVerdeCampo(titulo: 'Propiedades'))),
+      );
+      expect(pastoDeLaCabecera(), findsNothing);
+    });
+
+    test('el título blanco sobre el pasto es AA en claro (y en el oscuro '
+        'del cliente)', () {
+      // Peor caso: el verde más vivo del pasto bajo el velo más tenue (el de
+      // arriba de la banda).
+      const pastoVivo = Color(0xFF3F9A38);
+      final casos = {
+        'claro cliente': PaletaCampo.deModo(
+          ModoVisualCampo.claro,
+          flavor: Flavor.cliente,
+        ),
+        'claro piloto': PaletaCampo.deModo(
+          ModoVisualCampo.claro,
+          flavor: Flavor.piloto,
+        ),
+        'oscuro cliente': PaletaCampo.deModo(
+          ModoVisualCampo.oscuro,
+          flavor: Flavor.cliente,
+        ),
+      };
+      for (final MapEntry(key: nombre, value: paleta) in casos.entries) {
+        final bajoTitulo = Color.alphaBlend(
+          paleta.cabecera.withValues(
+            alpha: CabeceraVerdeCampo.opacidadVeloPastoArriba,
+          ),
+          pastoVivo,
+        );
+        expect(
+          ContrasteWcag.ratio(paleta.sobreCabecera, bajoTitulo),
+          greaterThanOrEqualTo(ContrasteWcag.aaTexto),
+          reason: nombre,
+        );
+      }
+      expect(
+        CabeceraVerdeCampo.opacidadVeloPastoAbajo,
+        greaterThanOrEqualTo(CabeceraVerdeCampo.opacidadVeloPastoArriba),
+      );
+    });
+
     test('la cabecera del piloto es AAA en sus dos modos', () {
       for (final modo in ModoVisualCampo.values) {
         final paleta = PaletaCampo.deModo(modo, flavor: Flavor.piloto);
