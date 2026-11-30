@@ -15,6 +15,7 @@ class CifraCampo extends StatelessWidget {
     this.unidad,
     this.estilo = TipografiaCampo.cifraGrande,
     this.color,
+    this.unidadPegada = false,
     super.key,
   });
 
@@ -26,6 +27,10 @@ class CifraCampo extends StatelessWidget {
 
   /// Color del valor; por defecto el texto de la paleta.
   final Color? color;
+
+  /// Sin espacio entre el valor y la unidad («61%»): para el porcentaje,
+  /// que en una cifra de tarjeta se lee como un solo bloque.
+  final bool unidadPegada;
 
   @override
   Widget build(BuildContext context) {
@@ -40,7 +45,7 @@ class CifraCampo extends StatelessWidget {
           ),
           if (unidad != null)
             TextSpan(
-              text: ' $unidad',
+              text: unidadPegada ? unidad : ' $unidad',
               style: TipografiaCampo.cifraUnidad.copyWith(
                 color: color ?? paleta.textoSecundario,
               ),
