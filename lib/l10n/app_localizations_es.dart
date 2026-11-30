@@ -120,7 +120,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get navLotes => 'Propiedades';
 
   @override
-  String get navServicios => 'Solicitudes';
+  String get navServicios => 'Servicios';
+
+  @override
+  String get navSolicitudes => 'Solicitudes';
 
   @override
   String get navPerfil => 'Perfil';

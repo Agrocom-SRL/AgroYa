@@ -289,8 +289,14 @@ abstract class AppLocalizations {
   /// No description provided for @navServicios.
   ///
   /// In es, this message translates to:
-  /// **'Solicitudes'**
+  /// **'Servicios'**
   String get navServicios;
+
+  /// No description provided for @navSolicitudes.
+  ///
+  /// In es, this message translates to:
+  /// **'Solicitudes'**
+  String get navSolicitudes;
 
   /// No description provided for @navPerfil.
   ///

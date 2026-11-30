@@ -165,7 +165,7 @@ class _ShellClienteState extends State<ShellCliente> {
         DestinoCampo(
           icono: Icons.list_alt_outlined,
           iconoActivo: Icons.list_alt_rounded,
-          etiqueta: t.navServicios,
+          etiqueta: t.navSolicitudes,
         ),
         DestinoCampo(
           icono: Icons.person_outline_rounded,
