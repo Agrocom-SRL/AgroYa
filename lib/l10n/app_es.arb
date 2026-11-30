@@ -1325,8 +1325,6 @@
   "@proveedorEjecucionDeCultivo": {"placeholders": {"cultivo": {"type": "String"}}},
   "proveedorEjecucionPendientesSufijo": ", {cantidad} por subir",
   "@proveedorEjecucionPendientesSufijo": {"placeholders": {"cantidad": {"type": "int"}}},
-  "proveedorEjecucionAvanceResumen": "{ejecutadas} de {total} · {porcentaje} %",
-  "@proveedorEjecucionAvanceResumen": {"placeholders": {"ejecutadas": {"type": "String"}, "total": {"type": "String"}, "porcentaje": {"type": "String"}}},
   "proveedorPerfilGraficoBarras": "Gráfico de barras de hectáreas por mes: {detalle}",
   "@proveedorPerfilGraficoBarras": {"placeholders": {"detalle": {"type": "String"}}},
   "proveedorNegociacionTotalPrecioCliente": "Total al precio del cliente: {monto}{ofertas}",

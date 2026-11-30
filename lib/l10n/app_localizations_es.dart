@@ -4206,15 +4206,6 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String proveedorEjecucionAvanceResumen(
-    String ejecutadas,
-    String total,
-    String porcentaje,
-  ) {
-    return '$ejecutadas de $total · $porcentaje %';
-  }
-
-  @override
   String proveedorPerfilGraficoBarras(String detalle) {
     return 'Gráfico de barras de hectáreas por mes: $detalle';
   }

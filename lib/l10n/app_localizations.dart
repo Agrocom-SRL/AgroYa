@@ -6799,16 +6799,6 @@ abstract class AppLocalizations {
   /// **', {cantidad} por subir'**
   String proveedorEjecucionPendientesSufijo(int cantidad);
 
-  /// No description provided for @proveedorEjecucionAvanceResumen.
-  ///
-  /// In es, this message translates to:
-  /// **'{ejecutadas} de {total} · {porcentaje} %'**
-  String proveedorEjecucionAvanceResumen(
-    String ejecutadas,
-    String total,
-    String porcentaje,
-  );
-
   /// No description provided for @proveedorPerfilGraficoBarras.
   ///
   /// In es, this message translates to:
