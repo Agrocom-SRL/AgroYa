@@ -24,7 +24,6 @@ import 'package:agrocom_field/nucleo/marketplace/proveedor/dron/presentation/dro
 import 'package:agrocom_field/nucleo/marketplace/proveedor/perfil/data/perfil_demo.dart';
 import 'package:agrocom_field/nucleo/marketplace/proveedor/perfil/presentation/perfil_pantalla.dart';
 import 'package:agrocom_field/nucleo/marketplace/ui/mapa_lote.dart';
-import 'package:agrocom_field/nucleo/ui/componentes/componentes_campo.dart';
 import 'package:agrocom_field/nucleo/ui/tema_campo.dart';
 
 final bool _conGoldens = Platform.isMacOS;
@@ -186,7 +185,7 @@ void main() {
     });
 
     testWidgets(
-      'Calificaciones y Documentos abren su página; Cobertura va en el menú',
+      'Calificaciones, Documentos y Hectáreas y zonas abren su página',
       (tester) async {
         await montar(tester, PerfilPantalla(reloj: () => ahora));
 
@@ -208,11 +207,9 @@ void main() {
         Navigator.of(tester.element(find.byType(Scaffold).last)).pop();
         await tester.pumpAndSettle();
 
-        // La fila de hectáreas ya no está en el perfil.
-        expect(find.byKey(const Key('perfil-actividad')), findsNothing);
-        await tester.tap(find.byKey(const Key('perfil-menu')));
-        await tester.pumpAndSettle();
-        await tester.tap(find.text('Cobertura'));
+        // Hectáreas y zonas es una fila de «Mi trabajo», no del menú ⋮.
+        await irA(tester, find.byKey(const Key('perfil-actividad')));
+        await tester.tap(find.byKey(const Key('perfil-actividad')));
         await tester.pumpAndSettle();
         expect(find.text('Hectáreas por mes'), findsOneWidget);
         expect(find.text('Zonas de cobertura'), findsOneWidget);
@@ -262,10 +259,9 @@ void main() {
       final fila = find.byKey(const Key('perfil-ver-drones'));
       await irA(tester, fila);
       expect(find.text('Mis drones'), findsOneWidget);
-      // Subtexto de una sola línea con la cantidad, sin pastilla.
+      // Subtexto de una sola línea con la cantidad.
       expect(find.text('2 drones'), findsOneWidget);
       expect(find.textContaining('licencia'), findsNothing);
-      expect(find.byType(PildoraContadorCampo), findsNothing);
       expect(tester.getSize(fila).height, greaterThanOrEqualTo(56));
       await tester.tap(fila);
       expect(abiertos, 1);

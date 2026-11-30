@@ -2,7 +2,7 @@ import 'package:agrocom_field/l10n/app_localizations.dart';
 import 'package:agrocom_field/nucleo/cuenta/data/contrasena_demo.dart';
 import 'package:agrocom_field/nucleo/cuenta/domain/contrasena_repositorio.dart';
 import 'package:agrocom_field/nucleo/cuenta/presentation/cambiar_contrasena_pantalla.dart';
-import 'package:agrocom_field/nucleo/ui/ajustes/ajustes_pantalla.dart';
+import 'package:agrocom_field/nucleo/cuenta/presentation/secciones_cuenta_perfil.dart';
 import 'package:agrocom_field/nucleo/ui/paleta_campo.dart';
 import 'package:agrocom_field/nucleo/ui/tema_campo.dart';
 import 'package:flutter/material.dart';
@@ -141,14 +141,20 @@ void main() {
     expect(campos[1].autofillHints, contains(AutofillHints.newPassword));
   });
 
-  group('fila en Ajustes', () {
+  group('fila en Mi cuenta del perfil', () {
     Widget ajustes({required bool conRepositorio}) {
       final app = MaterialApp(
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         locale: const Locale('es'),
         theme: AgrocomThemeCampo.construir(modo: ModoVisualCampo.claro),
-        home: const AjustesPantalla(),
+        home: Scaffold(
+          body: Builder(
+            builder: (context) => ListView(
+              children: SeccionesCuentaPerfil.filasMiCuenta(context),
+            ),
+          ),
+        ),
       );
       return conRepositorio
           ? RepositoryProvider<ContrasenaRepositorio>.value(
@@ -162,14 +168,14 @@ void main() {
       tester,
     ) async {
       await tester.pumpWidget(ajustes(conRepositorio: true));
-      await tester.tap(find.byKey(const Key('ajustes-cambiar-contrasena')));
+      await tester.tap(find.byKey(const Key('perfil-contrasena')));
       await tester.pumpAndSettle();
       expect(find.text('¿Dónde te enviamos el código?'), findsOneWidget);
     });
 
     testWidgets('sin repositorio, la fila no aparece', (tester) async {
       await tester.pumpWidget(ajustes(conRepositorio: false));
-      expect(find.byKey(const Key('ajustes-cambiar-contrasena')), findsNothing);
+      expect(find.byKey(const Key('perfil-contrasena')), findsNothing);
     });
   });
 }

@@ -218,13 +218,17 @@ void main() {
 
     await tester.tap(find.text('Perfil').last);
     await tester.pumpAndSettle();
-    await tester.tap(find.byIcon(Icons.more_vert_rounded));
+    // «Cerrar sesión» vive al pie del perfil, no en el menú ⋮.
+    final salir = find.byKey(const Key('perfil-cerrar-sesion'));
+    await tester.scrollUntilVisible(
+      salir,
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Ajustes'));
+    await tester.tap(salir);
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('ajustes-cerrar-sesion')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('ajustes-confirmar-salida')));
+    await tester.tap(find.byKey(const Key('perfil-confirmar-salida')));
     await tester.pumpAndSettle();
     expect(find.text('Ingresa a tu cuenta'), findsOneWidget);
     expect(find.byType(BarraInferiorCampo), findsNothing);

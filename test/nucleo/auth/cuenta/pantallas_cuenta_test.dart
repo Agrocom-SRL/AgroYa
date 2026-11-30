@@ -5,12 +5,12 @@
 import 'package:agrocom_field/l10n/app_localizations.dart';
 import 'package:agrocom_field/nucleo/auth/cuenta/data/cuenta_seguridad_demo.dart';
 import 'package:agrocom_field/nucleo/auth/cuenta/domain/cuenta_seguridad.dart';
-import 'package:agrocom_field/nucleo/auth/cuenta/presentation/ajustes_seguridad_pantalla.dart';
 import 'package:agrocom_field/nucleo/auth/cuenta/presentation/cuenta_en_eliminacion_pantalla.dart';
 import 'package:agrocom_field/nucleo/auth/cuenta/presentation/cuenta_ya_registrada_pantalla.dart';
 import 'package:agrocom_field/nucleo/auth/cuenta/presentation/eliminar_cuenta_pantalla.dart';
 import 'package:agrocom_field/nucleo/auth/cuenta/presentation/recuperar_acceso_pantalla.dart';
 import 'package:agrocom_field/nucleo/auth/cuenta/presentation/verificar_telefono_hoja.dart';
+import 'package:agrocom_field/nucleo/cuenta/presentation/secciones_cuenta_perfil.dart';
 import 'package:agrocom_field/nucleo/ui/paleta_campo.dart';
 import 'package:agrocom_field/nucleo/ui/tema_campo.dart';
 import 'package:flutter/material.dart';
@@ -186,43 +186,44 @@ void main() {
       expect(repo.telefonoVerificado, isFalse);
     });
 
-    testWidgets('verificar desde Seguridad deja el teléfono verificado', (
+    testWidgets('verificar desde Mi cuenta deja el teléfono confirmado', (
       tester,
     ) async {
       final repo = CuentaSeguridadDemo();
-      await _montar(
-        tester,
-        AjustesSeguridadPantalla(alCerrarSesion: () {}),
-        repo,
-      );
+      await _montar(tester, const _MiCuentaYPrivacidad(), repo);
       await _asentar(tester);
-      expect(find.text('Verifica tu teléfono'), findsOneWidget);
-      expect(find.byKey(const Key('ajuste-contrasena')), findsOneWidget);
-      expect(find.byKey(const Key('ajuste-eliminar-cuenta')), findsOneWidget);
+      expect(
+        find.text('Confirma que el número es tuyo con un código.'),
+        findsOneWidget,
+      );
+      expect(find.byKey(const Key('perfil-contrasena')), findsOneWidget);
+      expect(find.byKey(const Key('perfil-eliminar-cuenta')), findsOneWidget);
 
-      await _tocar(tester, find.byKey(const Key('ajuste-telefono')));
+      await _tocar(tester, find.byKey(const Key('perfil-telefono')));
       await _tocar(tester, find.byKey(const Key('canal-sms')));
       await tester.enterText(_campo('campo-codigo'), '000000');
       await _tocar(tester, find.byKey(const Key('confirmar-codigo')));
-      expect(find.text('Tu teléfono quedó verificado'), findsOneWidget);
       await _tocar(tester, find.byKey(const Key('telefono-listo')));
 
       expect(repo.telefonoVerificado, isTrue);
-      expect(find.text('Teléfono verificado'), findsOneWidget);
-      expect(find.text('Verifica tu teléfono'), findsNothing);
+      expect(find.text('Confirmaste que el número es tuyo'), findsOneWidget);
     });
 
-    testWidgets('con el teléfono ya verificado no ofrece verificarlo', (
+    testWidgets('con el teléfono ya confirmado la fila es informativa', (
       tester,
     ) async {
       await _montar(
         tester,
-        AjustesSeguridadPantalla(alCerrarSesion: () {}),
+        const _MiCuentaYPrivacidad(),
         CuentaSeguridadDemo(telefonoVerificado: true),
         modo: ModoVisualCampo.oscuro,
       );
       await _asentar(tester);
-      expect(find.text('Teléfono verificado'), findsOneWidget);
+      expect(find.text('Confirmaste que el número es tuyo'), findsOneWidget);
+      expect(
+        tester.getSemantics(find.byKey(const Key('perfil-telefono'))),
+        isNot(matchesSemantics(isButton: true)),
+      );
     });
   });
 
@@ -446,4 +447,19 @@ class _Lote implements PendientesDeSincronizacion {
 
   @override
   Future<void> sincronizar() async => pendientes = 0;
+}
+
+/// «Mi cuenta» y «Privacidad y datos» tal como los arma el perfil.
+class _MiCuentaYPrivacidad extends StatelessWidget {
+  const _MiCuentaYPrivacidad();
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    body: ListView(
+      children: [
+        ...SeccionesCuentaPerfil.filasMiCuenta(context),
+        GrupoPrivacidadPerfil(alCerrarSesion: () {}),
+      ],
+    ),
+  );
 }

@@ -1,4 +1,5 @@
 import 'package:agrocom_field/l10n/app_localizations.dart';
+import 'package:agrocom_field/nucleo/ui/ajustes/menu_configuracion_campo.dart';
 import 'package:agrocom_field/nucleo/ui/componentes/componentes_campo.dart';
 import 'package:agrocom_field/nucleo/ui/paleta_campo.dart';
 import 'package:agrocom_field/nucleo/ui/tema_campo.dart';
@@ -27,11 +28,7 @@ void main() {
                     icono: Icons.check,
                     etiqueta: 'Aprobado',
                   ),
-                  accion: MenuPerfilCampo(
-                    alAjustes: () {},
-                    alApariencia: () {},
-                    alSalir: () {},
-                  ),
+                  accion: const MenuConfiguracionCampo(),
                 ),
               ],
             ),
