@@ -17,6 +17,8 @@ Este documento fija el lenguaje visual común. El código vive en `lib/nucleo/ui
 
 Paleta Industrial AgTech: verde agrícola `#347A36` para la acción, grafito `#29343A` para la estructura y ámbar `#F5A623` solo para lo que pide atención (regla 60 / 30 / 10). La fuente de los valores es `docs/diseno/tokens/tokens.json`; el código los lleva a `PaletaCampo` y `ColoresCampo`. Tres modos (`ModoVisualCampo`): **claro**, **oscuro** y **campo** (alto contraste AAA para sol directo y guantes, modo por defecto del flavor piloto). Cada pantalla lee roles de `PaletaCampo` (`context.paleta.texto`), nunca valores hexadecimales.
 
+**Claro del cliente.** El flavor `cliente` tiene su propio claro (`PaletaCampo.claroCliente`, handoff «DronAgro Cliente»): verde profundo `#0F3D2A` para identidad (cabeceras, pestaña activa, contadores), verde bosque `#1B6B43` para selección, foco, enlaces y progreso, verde tenue `#E1EDE3` para chips y pastillas, texto grafito `#1F2623` y secundario `#5E6A64`, y ámbar `#F5A524` solo en la acción principal y el contador de notificaciones. El flavor se elige al construir el tema (`AgrocomThemeCampo.construir(modo:, flavor:)`, `TemaVisualApp(flavor:)`), que instala además las medidas de componentes de cada app (`TemaCampo`). El piloto no cambia; el oscuro es común.
+
 Ratios medidos con la fórmula WCAG 2.x de luminancia relativa (`ContrasteWcag`, vigilados en `test/nucleo/ui/paleta_campo_test.dart`).
 
 ### Roles
@@ -58,7 +60,7 @@ La elevación en oscuro y campo se expresa subiendo la claridad de la superficie
 ### Reglas de color
 
 - El verde agrícola es el único acento de marca; el verde pasto (`apoyo`) acompaña en íconos, marcadores y gráficos, nunca como texto. Un color semántico nunca es el único portador del estado: lleva ícono o texto.
-- En claro el relleno de la acción es el verde con texto blanco; en oscuro y campo, un verde claro con texto casi negro.
+- La acción principal es el botón ámbar con texto grafito, uno por pantalla; en el cliente el ámbar no aparece en ningún otro lugar salvo el contador de notificaciones.
 - El texto sobre un acento usa su `sobre*` a opacidad completa; no se apaga con alpha.
 - Sin fondos completamente verdes, neón ni degradados decorativos. En mapas: verde para lote abierto o sano, ámbar para lo que requiere atención.
 - Un color nuevo no entra al sistema sin ratio medido y test.

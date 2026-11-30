@@ -68,3 +68,14 @@ La app del cliente ya pide estos datos; el contrato todavía no los tiene. Hasta
 | `tipo_producto` (`liquido` o `solido`) y `numero_aplicaciones` (entero de 1 a 10) en la solicitud | Líneas «Producto líquido/sólido.» y «Aplicaciones: N.» en `observaciones` |
 | `producto_indicado` como lista (los productos se marcan en casillas) | Los productos marcados se envían unidos por coma en `producto_indicado` |
 | Geometría `Point` en `POST /api/terrenos` (hoy solo `Polygon` o `MultiPolygon`) | La propiedad nueva se marca con un punto; el terreno se crea sin `geometria` y la ubicación va como «Ubicación: lat, lng» en `referencias_acceso` |
+
+## Inicio del cliente (1b)
+
+El inicio lee `GET /api/clientes/mi` (nombre y `estado` de aprobación), `GET /api/solicitudes`, `GET /api/notificaciones` (avisos y `no_leidas`) y `GET /api/terrenos`. Lo que el diseño muestra y el contrato no entrega:
+
+| Falta en la API | Qué hace la app hoy |
+|---|---|
+| La URL de la foto de perfil propia en `GET /api/auth/sesion` o en `GET /api/clientes/mi` (hoy solo llega al subirla con `PUT /api/perfil/foto`) | El avatar del inicio muestra las iniciales; en la demo, un avatar ilustrado de relleno (`avatarDemo`) |
+| Un resumen de propiedades (cantidad y hectáreas totales, y por cultivo) | La app suma con `Decimal` las hectáreas de `GET /api/terrenos` y agrupa por cultivo; si `terrenos` no responde, «Mis campos» no aparece |
+| Una foto por propiedad o por cultivo para las tarjetas | Fotos decorativas por cultivo empaquetadas en la app (`ImagenesCampo.deCultivo`), que no identifican el terreno |
+| Los endpoints de verificación de identidad del cliente (selfie y documento), destino del aviso de cuenta sin aprobar | El aviso explica el estado y bloquea «Publicar solicitud», sin enlace; el servidor responde `403 cuenta_no_aprobada` si se intenta |

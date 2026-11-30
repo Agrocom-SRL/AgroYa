@@ -220,6 +220,42 @@ Canales: `ofertas`, `servicio`, `sincronizacion`, `sistema`. `EstiloCanalNotific
 - `DistintivoRol(rol:, sobreFoto:)`: la píldora con ícono y texto; en el cliente va bajo el logo en la portada, el ingreso y el registro. Nunca depende solo del color.
 - `ListaDeCapacidades(rol:, sobreFoto:)`: «Qué puedes hacer como piloto / cliente», cinco renglones con ícono; solo lo que la app hace. En el piloto va dentro de la portada (`PortadaPilotoPantalla`); en el cliente se abre desde «Qué puedes hacer» en la portada, en una hoja inferior.
 
+## 10. Catálogo del cliente por niveles (átomo, molécula, organismo)
+
+Las piezas que arman las pantallas del cliente (handoff «DronAgro Cliente»). Son widgets sin estado de negocio: lo que muestran llega por parámetros y el estado vive en el cubit de cada pantalla. Medidas y tono salen de `TemaCampo` y `PaletaCampo`, así el mismo componente se ve como pide cada flavor (el piloto conserva su forma). La carpeta `componentes/` no se divide por nivel: la clasificación vive aquí.
+
+**Átomos**
+
+| Componente | Archivo | API |
+|---|---|---|
+| `BotonPrimarioCampo` | `componentes/boton_primario_campo.dart` | `texto`, `onPressed` (nulo = bloqueado), `icono` a la izquierda, `cargando`, `anchoCompleto`. 56 de alto mínimo, ámbar con texto grafito; radio y etiqueta de `TemaCampo` (cliente: 18 y 17/800). Uno por pantalla. |
+| `BotonSecundarioCampo` | `componentes/boton_secundario_campo.dart` | `texto`, `onPressed`, `icono`, `anchoCompleto`. Cliente: 48, radio 16, borde 1,5 y texto 15/700 en el acento. |
+| `ContadorCampo` | `componentes/contador_campo.dart` | `valor` (0 = nada; desde 100, «99+»), `tono`: `TonoContador.marca` (green-900) o `.aviso` (ámbar, solo notificaciones). Círculo de 20, mono 12/700, decorativo para el lector de pantalla. |
+| `OpcionSeleccionableCampo` | `componentes/opcion_seleccionable_campo.dart` | `etiqueta`, `seleccionada`, `onTap`, `icono` propio, `expandida`. 48 de alto; seleccionada = green-100 + borde 1,5 en el acento + ícono (check si no trae uno). |
+| `ChipEstadoMarketplace` (pastilla de estado) | `lib/nucleo/marketplace/ui/chip_estado_marketplace.dart` | `etiqueta`, `icono` (16), `tono` (`TonoEstado.exito`…`neutro` y `sobreFoto`: blanca con texto green-900, para ir sobre una foto). 13/700, cápsula. |
+| `AvatarFoto` | `lib/nucleo/marketplace/ui/avatar_foto.dart` | `iniciales`, `etiqueta`, `url` o `bytes`, `tamano` (48). Sin foto o si falla, iniciales green-900 sobre green-100. |
+
+**Moléculas**
+
+| Componente | Archivo | API |
+|---|---|---|
+| `CampoFormularioMarketplace` (campo) | `lib/nucleo/marketplace/ui/campo_formulario_marketplace.dart` | `etiqueta` arriba (14/700), `opcional` añade «(opcional)» en el tono secundario, `validator`, `errorServidor`, `ayuda`, teclado y formateadores. Radio 14, foco en el acento con el grosor de `TemaCampo.bordeFocoCampo` (cliente 1,5). |
+| `GrupoOpcionesCampo<T>` | `componentes/grupo_opciones_campo.dart` | `.segmentado(opciones, seleccionado, onSeleccionar)`: una sola, a lo ancho. `.chips(opciones, seleccionados, onCambiar)`: varias, en filas. Opciones `OpcionCampo(valor, etiqueta, icono:)`. |
+| `IndicadorPasosCampo` | `componentes/indicador_pasos_campo.dart` | `pasos` (etiquetas), `actual` (desde 0). Barras de 6 (acento hecho y actual, borde pendiente), etiqueta 12/700, «✓» en los hechos; anuncia «Paso N de M: etiqueta». |
+| `AccesoRapidoCampo` | `componentes/acceso_rapido_campo.dart` | `icono` (casilla de 36 green-100), `etiqueta` 14/700, `contador` (esquina superior derecha), `onTap`, `apilado` (etiqueta bajo el ícono cuando la casilla mide menos de `anchoEnFila`, 220). Navega a un destino que ya existe. |
+| `BotonIconoContadorCampo` | `componentes/boton_icono_contador_campo.dart` | `icono`, `etiqueta`, `onPressed`, `contador`, `tono` (por defecto ámbar). Círculo de 48 en superficie: la campana del inicio. |
+| `TarjetaFotoProgresoCampo` | `componentes/tarjeta_foto_progreso_campo.dart` | `foto` (asset o URL), `pastilla`, `titulo` 17/800, `descripcion`, `cifra` mono 17/700, `progreso` (0–1, solo dibujo), `etiquetaProgreso`, `detalle` mono 13, `accion` + `onAccion`, `alto` (290, mínimo). Radio 26 y tarjeta blanca inferior de radio 18. No calcula: las cifras llegan armadas. |
+| `TarjetaMiniaturaFotoCampo` | `componentes/tarjeta_miniatura_foto_campo.dart` | `foto`, `titulo` 14/700, `dato` mono 12, `onTap` (sin él, informativa). Foto de 72 con radio 12 dentro de una tarjeta de radio 18. |
+
+**Organismos**
+
+| Componente | Archivo | API |
+|---|---|---|
+| `BarraInferiorCampo` / `NavegacionAdaptativaCampo` | `componentes/barra_inferior_campo.dart`, `navegacion_adaptativa_campo.dart` | `destinos` (`DestinoCampo`), `indice`, `onSeleccionar`. Activo: píldora `navegacionActiva` (cliente green-900, 64×30) con ícono relleno `sobreNavegacionActiva`; en iPad, riel lateral. |
+| Secciones del inicio del cliente | `lib/cliente/inicio/presentation/inicio_cliente_pantalla.dart` | Saludo, tarjeta destacada, «Mis campos», rejilla de accesos y pie con la acción principal; privadas de la pantalla. |
+
+`BotonPrincipal`, `BotonSecundario` y `BarraAvance` de `lib/cliente/comun/presentation/` siguen en las pantallas del cliente que todavía no adoptan el catálogo (detalle, ofertas, seguimiento, calificar, precio final, reclamo); cada pantalla pasa a `BotonPrimarioCampo` y `BotonSecundarioCampo` al rediseñarse y el archivo se borra con su último uso.
+
 ## Dependencia nueva
 
 `flutter_svg: ^2.5.1` — solo la usa `lib/nucleo/ui/componentes/icono_agrocom.dart`. Motivo y alternativas descartadas en `docs/decisiones/0028-iconos-dedicados-en-svg.md`.

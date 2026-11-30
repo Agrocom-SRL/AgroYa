@@ -83,10 +83,15 @@ Las capturas están en `referencia/claro/` (y una selección en `oscuro/` y `cam
   - DRONES: tarjeta con foto de 72, "DJI Agras T50", "Tanque 40 L · serie" y chip "En revisión"; debajo "+ Agregar otro dron" (borde punteado).
 
 **Cliente**
-- **06 Inicio:** saludo y avatar.
-  - Tarjeta "SOLICITUD ACTIVA" con chip ámbar "Tienes 3 aceptaciones nuevas" (la bandeja), cifras ha / tu precio / mejor oferta y el botón "Ver aceptaciones".
-  - Tarjeta de servicio en curso con barra de progreso.
-  - FAB grafito "Publicar lote" y barra inferior: Inicio / Lotes / Servicios / Perfil.
+- **06 Inicio (1b, fotográfico):** fondo `bg`, sin cabecera verde, margen lateral 20.
+  - Saludo: «Buenos días» (o «Buenas tardes», «Buenas noches», por la hora local) 14 muted y «Hola, Hugo» 24/800 con el nombre en green-700; a la derecha la campana (círculo de 48 en superficie con el contador ámbar de no leídas, `no_leidas`) y el avatar de 48 (foto o iniciales green-100/green-900), que lleva al perfil.
+  - Tarjeta con foto (`TarjetaFotoProgresoCampo`, 290 de alto mínimo, radio 26, `dron_montana.jpg`): destaca la solicitud en ejecución con la pastilla blanca «En ejecución», «Cultivo · Propiedad» 17/800, el porcentaje del servidor en mono 17/700, la barra de 8 (pista green-100, relleno green-700), «52 de 85,5 ha» en mono 13 y el enlace «Ver seguimiento». Sin ejecución muestra la activa más relevante con su estado, «ha · Bs/ha» y «Ver solicitud»; sin solicitudes, «No tienes solicitudes en curso» con la ayuda para publicar.
+  - «Mis campos» 17/800 con «N propiedades · ha» en mono 13: tres tarjetas por cultivo (foto de 72 radio 12, nombre 14/700, hectáreas mono 12), de mayor a menor superficie. Es informativo; no aparece sin propiedades.
+  - Accesos en rejilla 2×2 con separación 10 (`AccesoRapidoCampo`): Mis propiedades (pestaña Propiedades), Mis solicitudes (pestaña Solicitudes, contador de activas), Mis calificaciones (página de calificaciones, contador de por calificar) y Mis cultivos (página de cultivos). En teléfono la etiqueta va bajo el ícono.
+  - Pie anclado sobre la barra inferior: botón principal «+ Publicar solicitud» (ámbar, 56, radio 18). Con la cuenta sin aprobar (`Cliente.estado` distinto de `aprobado`) el botón queda bloqueado y encima va un aviso ámbar: «Tu cuenta está en revisión…», «…no fue aprobada…» o «…está suspendida…». El servidor decide con `403 cuenta_no_aprobada`.
+  - Cargando: esqueletos con la forma del inicio (#E6EAE4) y «Cargando tus solicitudes…» 13 muted; el botón principal y la barra inferior siguen visibles; sin brillo con «reducir movimiento».
+  - Error y sin red: ícono, título, qué hacer y «Reintentar» (secundario); el botón principal sigue al pie.
+  - Barra inferior: Inicio, Propiedades, Solicitudes, Perfil; la activa en píldora green-900 con el ícono relleno blanco.
 - **07 Publicar lote:** pasos 2 de 3. Miniatura del mapa con el polígono, "120 ha dibujadas" y "Editar". Campos: nombre, cultivo (chips), ubicación (departamento y provincia en listas; municipio y comunidad en texto), tipo de dron opcional, fecha deseada opcional con el interruptor «Es urgente» (fecha límite obligatoria, motivo opcional y texto de consecuencias; la fecha cercana solo sugiere marcarla) y precio con stepper ±, sin precio de referencia. Total estimado y "Revisar y publicar".
 - **08 Detalle de la solicitud:** mapa a sangre de 300 px. Hoja inferior con:
   - chip info "Abierta · recibiendo ofertas" (o la etapa: «Buscando piloto», «Con aceptaciones», «En acuerdo», «Esperando piloto») y la fecha deseada; la solicitud no vence sola; si es urgente, la insignia «Urgente · faltan N días» con el motivo, las acciones «Cambiar fecha límite» y «Quitar urgencia», las sugerencias de ajuste (subir el precio, ampliar la fecha, quitar el requisito de dron) y, pasada la fecha límite, «Pasó tu fecha límite» con sus tres salidas;
