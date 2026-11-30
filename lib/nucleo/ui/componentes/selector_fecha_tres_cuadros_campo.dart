@@ -129,6 +129,7 @@ class _SelectorFechaTresCuadrosCampoState
     final tema = temaCalendarioCampo(context);
     final fila = _altoFila(context);
     final filaMes = math.max(fila, _altoFilaMes);
+    final cabecera = _altoCabecera(context);
     // Los años van de a 12 por página (3×4) desde el primero del rango. Con
     // una sola página no hacen falta cabecera ni flechas, y solo se muestran
     // las filas con años del rango: el resto de la rejilla queda recortado.
@@ -153,17 +154,17 @@ class _SelectorFechaTresCuadrosCampoState
         _Parte.dia => l10n.componentesFechaHojaDia,
       },
       alto: switch (parte) {
-        _Parte.dia => _altoCabecera + 7 * fila,
-        _Parte.mes => _altoCabecera + 4 * filaMes,
-        _Parte.anio => (unaPagina ? 0 : _altoCabecera) + filasAnio * filaMes,
+        _Parte.dia => cabecera + 7 * fila,
+        _Parte.mes => cabecera + 4 * filaMes,
+        _Parte.anio => (unaPagina ? 0 : cabecera) + filasAnio * filaMes,
       },
       objetivo: parte == _Parte.anio ? null : claveObjetivo,
       calendario: (c) => switch (parte) {
         _Parte.anio => ClipRect(
           child: OverflowBox(
             alignment: Alignment.topCenter,
-            minHeight: (unaPagina ? 0 : _altoCabecera) + 4 * filaMes,
-            maxHeight: (unaPagina ? 0 : _altoCabecera) + 4 * filaMes,
+            minHeight: (unaPagina ? 0 : cabecera) + 4 * filaMes,
+            maxHeight: (unaPagina ? 0 : cabecera) + 4 * filaMes,
             child: YearsPicker(
               minDate: _primero,
               maxDate: _ultimo,
@@ -400,8 +401,15 @@ class _DesplazaAlObjetivoState extends State<_DesplazaAlObjetivo> {
   Widget build(BuildContext context) => widget.child;
 }
 
-/// Alto de la cabecera del calendario (flechas de 44 y su margen).
-const double _altoCabecera = 52;
+/// Alto de la cabecera del calendario: flechas de 44 y su margen; con el
+/// texto ampliado, «septiembre de 2027» puede ir en dos líneas.
+double _altoCabecera(BuildContext context) {
+  final escala = MediaQuery.textScalerOf(
+    context,
+  ).clamp(maxScaleFactor: escalaMaximaCalendario);
+  if (!_ampliado(context)) return 52;
+  return EspaciadoCampo.s + math.max(44, 2 * escala.scale(17) * 1.45);
+}
 
 /// Alto mínimo de una fila de meses o años.
 const double _altoFilaMes = 52;
