@@ -346,11 +346,13 @@ void main() {
     );
   });
 
-  test('CabeceraPerfilCampo del piloto: texto blanco AAA bajo el velo', () {
+  test('CabeceraPerfilCampo del piloto en oscuro: texto blanco AAA bajo el '
+      'velo', () {
     // Peor caso bajo el nombre: el verde más vivo del pasto o un píxel
     // blanco de la foto, cubiertos por el velo de la cabecera.
     const fondos = [Color(0xFF3F9A38), Color(0xFFFFFFFF)];
-    for (final modo in ModoVisualCampo.values) {
+    // En claro la cabecera es la del cliente (velo suave sobre el pasto).
+    for (final modo in [ModoVisualCampo.oscuro]) {
       final paleta = PaletaCampo.deModo(modo, flavor: Flavor.piloto);
       final velo = paleta.cabecera.withValues(
         alpha: CabeceraPerfilCampo.opacidadVeloPiloto,
@@ -366,12 +368,11 @@ void main() {
     }
   });
 
-  testWidgets('CabeceraPerfilCampo del piloto: detalle en blanco pleno', (
-    t,
-  ) async {
+  testWidgets('CabeceraPerfilCampo del piloto en oscuro: detalle en blanco '
+      'pleno', (t) async {
     await t.pumpWidget(
       MaterialApp(
-        theme: AgrocomThemeCampo.construir(modo: ModoVisualCampo.claro),
+        theme: AgrocomThemeCampo.construir(modo: ModoVisualCampo.oscuro),
         home: const Scaffold(
           body: CabeceraPerfilCampo(
             avatar: SizedBox(width: 88, height: 88),
@@ -382,7 +383,13 @@ void main() {
       ),
     );
     final detalle = t.widget<Text>(find.text('Piloto · Independiente'));
-    expect(detalle.style!.color, PaletaCampo.claroPiloto.sobreCabecera);
+    expect(
+      detalle.style!.color,
+      PaletaCampo.deModo(
+        ModoVisualCampo.oscuro,
+        flavor: Flavor.piloto,
+      ).sobreCabecera,
+    );
   });
 
   testWidgets('CifrasPerfilCampo impone la misma etiqueta en minúscula', (

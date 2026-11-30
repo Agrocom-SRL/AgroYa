@@ -365,7 +365,7 @@ class PaletaCampo extends ThemeExtension<PaletaCampo> {
     papel2: Color(0xFFFFDA55),
     papelDoblez: Color(0xFFE8C13E),
     sobrePapel: ColoresCampo.grafitoCliente,
-    cabecera: ColoresCampo.verdeProfundo,
+    cabecera: ColoresCampo.verdeHierba,
     sobreCabecera: Color(0xFFFFFFFF),
     sobreCabeceraSecundario: ColoresCampo.sobreVerdeProfundoSecundario,
     navegacionActiva: ColoresCampo.verdeProfundo,

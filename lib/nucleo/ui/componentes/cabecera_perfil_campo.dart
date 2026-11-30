@@ -14,7 +14,9 @@ import '../tokens_campo.dart';
 /// [accion] (derecha). Es lo único que lleva el verde a todo el ancho; el
 /// resto del perfil va sobre el fondo neutro.
 ///
-/// En el `piloto` (AAA en sus dos modos, ADR 0029) el velo verde se cierra
+/// En claro, cliente y piloto comparten la misma cabecera: verde hierba con
+/// la textura de pasto y la foto bajo un velo suave (decisión del dueño,
+/// 2026-11-30). En el oscuro de campo del piloto el velo verde se cierra
 /// antes: desde [paradaVeloPiloto] del alto es la cabecera al
 /// [opacidadVeloPiloto], así el nombre, el detalle y las estrellas, que van
 /// en la mitad de abajo, quedan sobre un verde casi sólido (7:1 o más con el
@@ -57,17 +59,22 @@ class CabeceraPerfilCampo extends StatelessWidget {
   /// Qué parte de la foto queda visible al recortarla para llenar la banda.
   final AlignmentGeometry alineacionImagen;
 
-  /// Opacidad del velo verde bajo el texto en el piloto.
+  /// Opacidad del velo verde bajo el texto en el oscuro de campo del piloto.
   static const double opacidadVeloPiloto = 0.94;
 
-  /// Fracción del alto desde la que el velo del piloto es pleno.
+  /// Fracción del alto desde la que ese velo es pleno.
   static const double paradaVeloPiloto = 0.45;
 
   @override
   Widget build(BuildContext context) {
     final paleta = context.paleta;
     final texto = Theme.of(context).textTheme;
-    final piloto = context.temaCampo.flavor == Flavor.piloto;
+    // El velo denso solo en el oscuro de campo del piloto (lectura a pleno
+    // sol); en claro, los dos flavors comparten la cabecera del cliente: el
+    // pasto y la foto se ven bajo un velo suave.
+    final veloDenso =
+        context.temaCampo.flavor == Flavor.piloto &&
+        paleta.brillo == Brightness.dark;
     final forma = const BorderRadius.vertical(
       bottom: Radius.circular(RadioCampo.tarjeta),
     );
@@ -135,7 +142,7 @@ class CabeceraPerfilCampo extends StatelessWidget {
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: texto.bodyMedium?.copyWith(
-                color: piloto
+                color: veloDenso
                     ? paleta.sobreCabecera
                     : paleta.sobreCabecera.withValues(alpha: 0.85),
               ),
@@ -185,7 +192,7 @@ class CabeceraPerfilCampo extends StatelessWidget {
               Positioned.fill(
                 child: DecoratedBox(
                   decoration: BoxDecoration(
-                    gradient: piloto
+                    gradient: veloDenso
                         ? LinearGradient(
                             begin: Alignment.topCenter,
                             end: Alignment.bottomCenter,
@@ -222,7 +229,8 @@ class CabeceraPerfilCampo extends StatelessWidget {
 
 /// Píldora compacta de la cabecera: ícono y texto sobre un fondo claro
 /// translúcido oscuro, que conserva el contraste sobre la foto (p. ej.
-/// «Aprobado»). En el piloto el fondo no intenso es la cabecera sólida.
+/// «Aprobado»). En el oscuro de campo del piloto el fondo no intenso es la
+/// cabecera sólida.
 class InsigniaCabeceraCampo extends StatelessWidget {
   const InsigniaCabeceraCampo({
     required this.icono,
@@ -249,9 +257,10 @@ class InsigniaCabeceraCampo extends StatelessWidget {
         ? (paleta.brillo == Brightness.dark
               ? ColoresCampo.insigniaAprobadoOscuro
               : ColoresCampo.insigniaAprobadoClaro)
-        // En el piloto, sólida: el blanco sobre la cabecera es AAA aunque
+        // En el oscuro de campo del piloto, sólida: el blanco sobre la cabecera es AAA aunque
         // debajo haya cielo claro en la foto.
-        : context.temaCampo.flavor == Flavor.piloto
+        : context.temaCampo.flavor == Flavor.piloto &&
+              paleta.brillo == Brightness.dark
         ? paleta.cabecera
         : paleta.cabecera.withValues(alpha: 0.7);
     final texto = intensa
