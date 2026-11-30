@@ -10,14 +10,19 @@ import '../../../nucleo/ui/tipografia_campo.dart';
 import '../../../nucleo/ui/tokens_campo.dart';
 import '../../solicitudes/domain/solicitud.dart';
 
-/// Alto de la foto a sangre de la confirmación (handoff 1h).
-const _altoFoto = 480.0;
+/// Alto máximo de la foto a sangre de la confirmación.
+const _altoFotoMaximo = 280.0;
 
-/// Confirmación de una solicitud publicada (diseño 1h): pantalla completa en
-/// el verde profundo, con la foto del dron a sangre bajo la barra de estado
-/// y fundida en el verde por un degradado; abajo, el check, el título, qué
-/// pasa ahora y una tarjeta con lo publicado y el total estimado. La acción
-/// principal abre la solicitud; «Volver al inicio» cierra el flujo.
+/// Ancho máximo de lectura del cuerpo y del pie en tableta.
+const _anchoMaximo = 560.0;
+
+/// Confirmación de una solicitud publicada: la foto del dron a sangre bajo
+/// la barra de estado, con las esquinas de abajo redondeadas como la banda
+/// de las cabeceras; debajo, sobre el fondo claro, el check en green-100, el
+/// título, qué pasa ahora y una tarjeta blanca con lo publicado y el total
+/// estimado. La acción principal (ámbar) abre la solicitud; «Volver al
+/// inicio» (verde) cierra el flujo. Regla 60/30/10: sin bloques verde
+/// oscuro en el cuerpo.
 ///
 /// Todo lo que muestra viene de la solicitud que devolvió el servidor: la
 /// cifra es la estimación que guarda la solicitud, no un cálculo de la app.
@@ -37,143 +42,167 @@ class ConfirmacionPublicada extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final paleta = context.paleta;
-    final fondo = paleta.cabecera;
     final s = solicitud;
     final titulo = [
       if (s.cultivo.trim().isNotEmpty) s.cultivo,
       s.lote.nombre,
     ].join(' · ');
+    final altoFoto = (MediaQuery.sizeOf(context).height * 0.3).clamp(
+      160.0,
+      _altoFotoMaximo,
+    );
+    const forma = BorderRadius.vertical(
+      bottom: Radius.circular(CabeceraVerdeCampo.radio),
+    );
+    Widget acotado(Widget hijo) => Center(
+      heightFactor: 1,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: _anchoMaximo),
+        child: hijo,
+      ),
+    );
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light,
       child: ColoredBox(
         key: const ValueKey('publicar-confirmacion'),
-        color: fondo,
-        child: Stack(
+        color: paleta.fondo,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Positioned(
-              top: 0,
-              left: 0,
-              right: 0,
-              height: _altoFoto,
-              child: ExcludeSemantics(
-                child: Image.asset(
-                  ImagenesCampo.dronMontana,
-                  fit: BoxFit.cover,
-                  alignment: const Alignment(0.1, 0),
+            SizedBox(
+              height: altoFoto,
+              child: ClipRRect(
+                borderRadius: forma,
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    ExcludeSemantics(
+                      child: Image.asset(
+                        ImagenesCampo.dronMontana,
+                        fit: BoxFit.cover,
+                        alignment: const Alignment(0.1, 0),
+                      ),
+                    ),
+                    // Un velo suave arriba para leer la hora y la batería.
+                    DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [
+                            paleta.cabecera.withValues(alpha: 0.45),
+                            paleta.cabecera.withValues(alpha: 0),
+                          ],
+                          stops: const [0, 0.4],
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ),
-            Positioned(
-              top: 0,
-              left: 0,
-              right: 0,
-              height: _altoFoto + 1,
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [
-                      fondo.withValues(alpha: 0.45),
-                      fondo.withValues(alpha: 0),
-                      fondo.withValues(alpha: 0),
-                      fondo,
+            Expanded(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(
+                  EspaciadoCampo.margenCliente,
+                  EspaciadoCampo.xl,
+                  EspaciadoCampo.margenCliente,
+                  EspaciadoCampo.l,
+                ),
+                child: acotado(
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: ExcludeSemantics(
+                          child: Container(
+                            width: ObjetivoTactilCampo.guantes,
+                            height: ObjetivoTactilCampo.guantes,
+                            decoration: BoxDecoration(
+                              color: paleta.acentoContenedor,
+                              shape: BoxShape.circle,
+                            ),
+                            child: Icon(
+                              Icons.check_rounded,
+                              size: 32,
+                              color: paleta.sobreAcentoContenedor,
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: EspaciadoCampo.l),
+                      Semantics(
+                        header: true,
+                        liveRegion: true,
+                        child: Text(
+                          l10n.publicarConfirmacionTitulo,
+                          style: TipografiaCampo.saludo.copyWith(
+                            color: paleta.texto,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: EspaciadoCampo.s),
+                      Text(
+                        l10n.publicarConfirmacionTexto,
+                        style: TipografiaCampo.cuerpo.copyWith(
+                          color: paleta.textoSecundario,
+                        ),
+                      ),
+                      const SizedBox(height: EspaciadoCampo.l),
+                      _TarjetaPublicada(
+                        foto: ImagenesCampo.deCultivo(s.cultivo),
+                        titulo: titulo,
+                        detalle: l10n.publicarConfirmacionResumen(
+                          FormatoMarketplace.hectareas(s.hectareas),
+                          FormatoMarketplace.fechaCorta(s.ventanaDesde),
+                          FormatoMarketplace.bs(s.precioHaPropuesto),
+                        ),
+                        estimado: l10n.publicarConfirmacionEstimado(
+                          FormatoMarketplace.bs(s.totalEstimado),
+                        ),
+                      ),
                     ],
-                    stops: const [0, 0.22, 0.55, 1],
                   ),
                 ),
               ),
             ),
             SafeArea(
-              child: LayoutBuilder(
-                builder: (context, limites) => SingleChildScrollView(
-                  child: ConstrainedBox(
-                    constraints: BoxConstraints(minHeight: limites.maxHeight),
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(
-                        EspaciadoCampo.margenCliente,
-                        EspaciadoCampo.xl,
-                        EspaciadoCampo.margenCliente,
-                        EspaciadoCampo.margenCliente,
+              top: false,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  EspaciadoCampo.margenCliente,
+                  EspaciadoCampo.s,
+                  EspaciadoCampo.margenCliente,
+                  EspaciadoCampo.l,
+                ),
+                child: acotado(
+                  Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      BotonPrimarioCampo(
+                        key: const ValueKey('publicar-ver-solicitud'),
+                        texto: l10n.publicarVerMiSolicitud,
+                        anchoCompleto: true,
+                        onPressed: alVerSolicitud,
                       ),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.end,
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          Align(
-                            alignment: Alignment.centerLeft,
-                            child: ExcludeSemantics(
-                              child: Container(
-                                width: ObjetivoTactilCampo.campo,
-                                height: ObjetivoTactilCampo.campo,
-                                decoration: BoxDecoration(
-                                  color: paleta.sobreCabecera,
-                                  shape: BoxShape.circle,
-                                ),
-                                child: Icon(
-                                  Icons.check_rounded,
-                                  size: 40,
-                                  color: fondo,
-                                ),
-                              ),
-                            ),
+                      const SizedBox(height: EspaciadoCampo.s),
+                      TextButton(
+                        key: const ValueKey('publicar-volver-inicio'),
+                        style: TextButton.styleFrom(
+                          foregroundColor: paleta.acentoTexto,
+                          minimumSize: const Size.fromHeight(
+                            ObjetivoTactilCampo.minimo,
                           ),
-                          const SizedBox(height: EspaciadoCampo.l + 2),
-                          Semantics(
-                            header: true,
-                            liveRegion: true,
-                            child: Text(
-                              l10n.publicarConfirmacionTitulo,
-                              style: TipografiaCampo.tituloConfirmacion
-                                  .copyWith(color: paleta.sobreCabecera),
-                            ),
+                          textStyle: TipografiaCampo.etiquetaCampo.copyWith(
+                            fontSize: 15,
                           ),
-                          const SizedBox(height: EspaciadoCampo.l + 2),
-                          Text(
-                            l10n.publicarConfirmacionTexto,
-                            style: Theme.of(context).textTheme.bodyLarge
-                                ?.copyWith(
-                                  color: paleta.sobreCabeceraSecundario,
-                                ),
-                          ),
-                          const SizedBox(height: EspaciadoCampo.l + 2),
-                          _TarjetaPublicada(
-                            foto: ImagenesCampo.deCultivo(s.cultivo),
-                            titulo: titulo,
-                            detalle: l10n.publicarConfirmacionResumen(
-                              FormatoMarketplace.hectareas(s.hectareas),
-                              FormatoMarketplace.fechaCorta(s.ventanaDesde),
-                              FormatoMarketplace.bs(s.precioHaPropuesto),
-                            ),
-                            estimado: l10n.publicarConfirmacionEstimado(
-                              FormatoMarketplace.bs(s.totalEstimado),
-                            ),
-                          ),
-                          const SizedBox(height: EspaciadoCampo.xl),
-                          BotonPrimarioCampo(
-                            key: const ValueKey('publicar-ver-solicitud'),
-                            texto: l10n.publicarVerMiSolicitud,
-                            anchoCompleto: true,
-                            onPressed: alVerSolicitud,
-                          ),
-                          const SizedBox(height: EspaciadoCampo.s),
-                          TextButton(
-                            key: const ValueKey('publicar-volver-inicio'),
-                            style: TextButton.styleFrom(
-                              foregroundColor: paleta.sobreCabecera,
-                              minimumSize: const Size.fromHeight(
-                                ObjetivoTactilCampo.minimo,
-                              ),
-                              textStyle: TipografiaCampo.etiquetaCampo.copyWith(
-                                fontSize: 15,
-                              ),
-                            ),
-                            onPressed: alVolverAlInicio,
-                            child: Text(l10n.publicarVolverAlInicio),
-                          ),
-                        ],
+                        ),
+                        onPressed: alVolverAlInicio,
+                        child: Text(l10n.publicarVolverAlInicio),
                       ),
-                    ),
+                    ],
                   ),
                 ),
               ),
@@ -185,8 +214,8 @@ class ConfirmacionPublicada extends StatelessWidget {
   }
 }
 
-/// Lo publicado sobre el verde del acento (green-700): la foto del cultivo,
-/// propiedad, superficie, fecha, precio y el total estimado.
+/// Lo publicado en una tarjeta blanca: la foto del cultivo, propiedad,
+/// superficie, fecha y precio y, bajo un divisor, el total estimado en mono.
 class _TarjetaPublicada extends StatelessWidget {
   const _TarjetaPublicada({
     required this.foto,
@@ -206,57 +235,65 @@ class _TarjetaPublicada extends StatelessWidget {
   Widget build(BuildContext context) {
     final paleta = context.paleta;
     return MergeSemantics(
-      child: Container(
-        padding: const EdgeInsets.all(EspaciadoCampo.l),
-        decoration: BoxDecoration(
-          color: paleta.acento,
+      child: Material(
+        color: paleta.superficie,
+        shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(RadioCampo.tarjetaCompacta),
+          side: BorderSide(color: paleta.borde),
         ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                ExcludeSemantics(
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(RadioCampo.chip),
-                    child: SizedBox.square(
-                      dimension: _ladoFoto,
-                      child: ImagenRedCampo(
-                        referencia: foto,
-                        ancho: _ladoFoto,
-                        alto: _ladoFoto,
+        child: Padding(
+          padding: const EdgeInsets.all(EspaciadoCampo.l),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  ExcludeSemantics(
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(RadioCampo.chip),
+                      child: SizedBox.square(
+                        dimension: _ladoFoto,
+                        child: ImagenRedCampo(
+                          referencia: foto,
+                          ancho: _ladoFoto,
+                          alto: _ladoFoto,
+                        ),
                       ),
                     ),
                   ),
-                ),
-                const SizedBox(width: EspaciadoCampo.m),
-                Expanded(
-                  child: Text(
-                    titulo,
-                    style: TipografiaCampo.tituloSeccion.copyWith(
-                      color: paleta.sobreAcento,
+                  const SizedBox(width: EspaciadoCampo.m),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          titulo,
+                          style: TipografiaCampo.tituloSeccion.copyWith(
+                            color: paleta.texto,
+                          ),
+                        ),
+                        const SizedBox(height: EspaciadoCampo.xs),
+                        Text(
+                          detalle,
+                          style: TipografiaCampo.cifraSecundaria.copyWith(
+                            color: paleta.textoSecundario,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                ),
-              ],
-            ),
-            const SizedBox(height: EspaciadoCampo.s - 2),
-            Text(
-              detalle,
-              style: TipografiaCampo.cifraSecundaria.copyWith(
-                color: paleta.acentoContenedor,
+                ],
               ),
-            ),
-            const SizedBox(height: EspaciadoCampo.s + 2),
-            Text(
-              estimado,
-              key: const ValueKey('publicar-confirmacion-estimado'),
-              style: TipografiaCampo.cifraMedia.copyWith(
-                color: paleta.sobreAcento,
+              const SizedBox(height: EspaciadoCampo.m),
+              Divider(height: 1, thickness: 1, color: paleta.borde),
+              const SizedBox(height: EspaciadoCampo.m),
+              Text(
+                estimado,
+                key: const ValueKey('publicar-confirmacion-estimado'),
+                style: TipografiaCampo.cifraMedia.copyWith(color: paleta.texto),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
