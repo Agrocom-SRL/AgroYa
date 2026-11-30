@@ -387,7 +387,7 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('detalle-mapa-completo')));
       await asentar(tester);
       expect(find.byTooltip('Cerrar el mapa'), findsOneWidget);
-      expect(find.byTooltip('Acercar'), findsOneWidget);
+      expect(find.byTooltip('Acercar el mapa'), findsOneWidget);
       await tester.tap(find.byTooltip('Cerrar el mapa'));
       await asentar(tester);
       expect(find.byTooltip('Cerrar el mapa'), findsNothing);
