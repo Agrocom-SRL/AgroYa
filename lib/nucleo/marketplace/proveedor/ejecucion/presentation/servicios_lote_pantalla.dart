@@ -34,7 +34,7 @@ class ServiciosLotePantalla extends StatelessWidget {
   }
 }
 
-/// Cabecera verde con cuántos servicios están en curso, la entrada a la
+/// Cabecera verde con pasto con cuántos servicios están en curso, la entrada a la
 /// preparación del equipo y una tarjeta con foto y avance por servicio.
 class ServiciosLoteVista extends StatelessWidget {
   const ServiciosLoteVista({this.alIrAlMapa, super.key});
@@ -57,9 +57,26 @@ class ServiciosLoteVista extends StatelessWidget {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            // La cabecera de pasto de las páginas del perfil; en la banda
+            // solo el título blanco y, debajo, cuántos servicios están en
+            // curso en una pastilla blanca (no es una alerta: va sin ámbar).
             CabeceraVerdeCampo(
               titulo: l10n.proveedorEjecucionServicio,
-              dato: enCurso == 0 ? null : l10n.trabajoServiciosEnCurso(enCurso),
+              conPasto: true,
+              pie: enCurso == 0
+                  ? null
+                  : Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: ChipEstadoMarketplace(
+                        key: const ValueKey('servicios-en-curso'),
+                        etiqueta: l10n.trabajoServiciosEnCurso(enCurso),
+                        etiquetaSemantica: l10n.trabajoServiciosEnCurso(
+                          enCurso,
+                        ),
+                        tono: TonoEstado.sobreFoto,
+                        icono: Icons.flight_takeoff_rounded,
+                      ),
+                    ),
             ),
             Expanded(
               child: RefreshIndicator(

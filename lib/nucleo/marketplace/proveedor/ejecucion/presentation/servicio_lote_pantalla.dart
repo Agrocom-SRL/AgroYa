@@ -56,7 +56,8 @@ class ServicioLotePantalla extends StatelessWidget {
   }
 }
 
-/// Cabecera verde con el lote, el estado y lo que falta subir; el mapa
+/// Cabecera verde con pasto y el lote; las hectáreas con el cultivo, el
+/// estado y lo que falta subir; el mapa
 /// compacto que se abre a pantalla completa; el avance; las acciones del
 /// lote (una principal anclada al pie según el estado y las demás como
 /// secundarias en verde); la ubicación, el cliente y los datos del servicio.
@@ -84,11 +85,14 @@ class ServicioLoteVista extends StatelessWidget {
           body: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              // La cabecera de pasto de las páginas del perfil (sólida en el
+              // oscuro de campo): en la banda solo va el título blanco; las
+              // hectáreas y el cultivo bajan al cuerpo.
               CabeceraVerdeCampo(
                 titulo: s?.terreno?.nombre ?? l10n.proveedorEjecucionServicio,
-                subtitulo: s == null ? null : hectareasYCultivo(s),
                 alVolver: () => Navigator.of(context).maybePop(),
                 ladoVolver: ObjetivoTactilCampo.guantes,
+                conPasto: true,
               ),
               // Lo posterior a la adjudicación es offline-first: con algo
               // por subir, el banner lo dice y no se pierde nada.
@@ -172,6 +176,13 @@ class _Contenido extends StatelessWidget {
     final lista = ListView(
       padding: const EdgeInsets.all(EspaciadoCampo.l),
       children: [
+        // Lo que se trabaja: la cifra que orienta, antes del estado.
+        Text(
+          hectareasYCultivo(s),
+          key: const ValueKey('servicio-hectareas-cultivo'),
+          style: TipografiaCampo.cifraDato.copyWith(color: paleta.texto),
+        ),
+        const SizedBox(height: EspaciadoCampo.s),
         // El estado del servicio y el de lo guardado en el teléfono, con
         // texto e ícono: «Por subir» o «Todo enviado», sin jerga técnica.
         Wrap(
@@ -342,7 +353,7 @@ class _Avance extends StatelessWidget {
             children: [
               Icon(
                 Icons.photo_library_outlined,
-                size: 18,
+                size: 16,
                 color: paleta.textoSecundario,
               ),
               const SizedBox(width: EspaciadoCampo.s),
@@ -754,8 +765,10 @@ class _HojaFinalizarState extends State<_HojaFinalizar> {
   }
 }
 
-/// Con el servicio finalizado: el monto a pagar fuera de la app, en la
-/// tarjeta del total (green-900), con su cálculo y quién lo confirmó.
+/// Con el servicio finalizado: el monto a pagar fuera de la app, en una
+/// tarjeta blanca de la página (sin el bloque verde profundo): el rótulo
+/// pequeño, la cifra protagonista en mono, el cálculo en mono secundario y,
+/// tras un divisor, quién lo confirmó y que se paga fuera de la app.
 class _PrecioFinal extends StatelessWidget {
   const _PrecioFinal({required this.servicio});
 
@@ -764,25 +777,50 @@ class _PrecioFinal extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final paleta = context.paleta;
     final s = servicio;
     final monto = s.montoAPagar;
-    return TarjetaTotalCampo(
-      titulo: s.montoConfirmado
-          ? l10n.proveedorEjecucionPrecioFinalPagar
-          : l10n.proveedorEjecucionPrecioEstimado,
-      cifra: monto == null
-          ? l10n.proveedorEjecucionCalculando
-          : FormatoMarketplace.bs(monto),
-      claveCifra: const ValueKey('servicio-precio-final'),
-      detalle: s.hectareasEjecutadas == null || s.precioHaAcordado == null
-          ? l10n.proveedorEjecucionHectareasEjecutadasPorPrecio
-          : l10n.proveedorEjecucionHectareasPorPrecio(
-              FormatoMarketplace.hectareas(s.hectareasEjecutadas!),
-              FormatoMarketplace.bs(s.precioHaAcordado!),
+    return MergeSemantics(
+      child: TarjetaPaginaCampo(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              s.montoConfirmado
+                  ? l10n.proveedorEjecucionPrecioFinalPagar
+                  : l10n.proveedorEjecucionPrecioEstimado,
+              style: EscalaPaginaCampo.rotuloGrupo(context),
             ),
-      nota: s.montoConfirmado
-          ? l10n.proveedorEjecucionClientePagaDirectamenteApp
-          : l10n.proveedorEjecucionUnaEstimacionHechaEste,
+            const SizedBox(height: EspaciadoCampo.xs),
+            Text(
+              monto == null
+                  ? l10n.proveedorEjecucionCalculando
+                  : FormatoMarketplace.bs(monto),
+              key: const ValueKey('servicio-precio-final'),
+              style: TipografiaCampo.cifraGrande.copyWith(color: paleta.texto),
+            ),
+            const SizedBox(height: EspaciadoCampo.xs),
+            Text(
+              s.hectareasEjecutadas == null || s.precioHaAcordado == null
+                  ? l10n.proveedorEjecucionHectareasEjecutadasPorPrecio
+                  : l10n.proveedorEjecucionHectareasPorPrecio(
+                      FormatoMarketplace.hectareas(s.hectareasEjecutadas!),
+                      FormatoMarketplace.bs(s.precioHaAcordado!),
+                    ),
+              style: TipografiaCampo.cifraSecundaria.copyWith(
+                color: paleta.textoSecundario,
+              ),
+            ),
+            Divider(height: EspaciadoCampo.xl, color: paleta.borde),
+            Text(
+              s.montoConfirmado
+                  ? l10n.proveedorEjecucionClientePagaDirectamenteApp
+                  : l10n.proveedorEjecucionUnaEstimacionHechaEste,
+              style: EscalaPaginaCampo.secundario(context),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
@@ -971,13 +1009,15 @@ class _Datos extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final s = servicio;
     final paleta = context.paleta;
-    final filas = <(String, String)>[
+    // (rótulo, valor, ¿es cifra?): el precio y la fecha van en mono.
+    final filas = <(String, String, bool)>[
       if (s.precioHaAcordado != null)
         (
           l10n.proveedorEjecucionPrecioAcordado,
           l10n.proveedorEjecucionPor(
             FormatoMarketplace.bs(s.precioHaAcordado!),
           ),
+          true,
         ),
       if (s.ventanaDesde != null && s.ventanaHasta != null)
         (
@@ -986,28 +1026,31 @@ class _Datos extends StatelessWidget {
             FormatoMarketplace.fechaCorta(s.ventanaDesde!),
             FormatoMarketplace.fechaCorta(s.ventanaHasta!),
           ),
+          true,
         ),
       if (s.producto != null && s.producto!.isNotEmpty)
-        (l10n.proveedorEjecucionProducto, s.producto!),
+        (l10n.proveedorEjecucionProducto, s.producto!, false),
       if (s.aportaProducto != null)
         (
           l10n.proveedorEjecucionPoneProducto,
           s.aportaProducto == 'cliente'
               ? l10n.proveedorEjecucionCliente
               : l10n.proveedorEjecucionTu,
+          false,
         ),
       (
         l10n.proveedorEjecucionEstadoDelTerreno,
         s.accesoDificil
             ? l10n.proveedorEjecucionAccesoDificil
             : l10n.proveedorEjecucionAccesoNormal,
+        false,
       ),
       if (s.referenciasAcceso != null)
-        (l10n.proveedorEjecucionComoLlegar, s.referenciasAcceso!),
+        (l10n.proveedorEjecucionComoLlegar, s.referenciasAcceso!, false),
       if (s.colindantesSensibles != null)
-        (l10n.proveedorEjecucionCuidar, s.colindantesSensibles!),
+        (l10n.proveedorEjecucionCuidar, s.colindantesSensibles!, false),
       if (s.observaciones != null)
-        (l10n.proveedorEjecucionObservaciones, s.observaciones!),
+        (l10n.proveedorEjecucionObservaciones, s.observaciones!, false),
     ];
     return TarjetaPaginaCampo(
       child: Column(
@@ -1017,7 +1060,7 @@ class _Datos extends StatelessWidget {
             header: true,
             child: Text(
               l10n.trabajoDatosDelServicio,
-              style: EscalaPaginaCampo.rotuloGrupo(context),
+              style: EscalaPaginaCampo.tituloSeccion(context),
             ),
           ),
           for (var i = 0; i < filas.length; i++) ...[
@@ -1029,14 +1072,20 @@ class _Datos extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  // Rótulo pequeño (12) sobre el valor (14/700, o la cifra
+                  // en mono): la escala se lee sin que todo mida lo mismo.
                   Text(
                     filas[i].$1,
-                    style: EscalaPaginaCampo.secundario(context),
+                    style: EscalaPaginaCampo.rotuloGrupo(context),
                   ),
                   const SizedBox(height: EspaciadoCampo.xs / 2),
                   Text(
                     filas[i].$2,
-                    style: EscalaPaginaCampo.tituloFila(context),
+                    style: filas[i].$3
+                        ? TipografiaCampo.cifraDato.copyWith(
+                            color: paleta.texto,
+                          )
+                        : EscalaPaginaCampo.tituloFila(context),
                   ),
                 ],
               ),
