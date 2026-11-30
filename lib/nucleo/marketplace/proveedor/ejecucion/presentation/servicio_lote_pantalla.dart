@@ -6,10 +6,13 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../../l10n/app_localizations.dart';
 import '../../../../ui/componentes/componentes_campo.dart';
 import '../../../../ui/paleta_campo.dart';
+import '../../../../ui/tipografia_campo.dart';
 import '../../../../ui/tokens_campo.dart';
+import '../../../../ui/transiciones_campo.dart';
 import '../../../pago/presentation/tarjetas_pago.dart';
 import '../../../ui/boton_principal_marketplace.dart';
 import '../../../ui/campo_formulario_marketplace.dart';
+import '../../../ui/mapa_expandible_campo.dart';
 import '../../../ui/marketplace_ui.dart';
 import '../../negociacion/presentation/chat_pantalla.dart';
 import '../../negociacion/presentation/pedir_precio_hoja.dart' show leerPrecio;
@@ -53,6 +56,10 @@ class ServicioLotePantalla extends StatelessWidget {
   }
 }
 
+/// Cabecera verde con el lote, el estado y lo que falta subir; el mapa
+/// compacto que se abre a pantalla completa; el avance; las acciones del
+/// lote (una principal anclada al pie según el estado y las demás como
+/// secundarias en verde); la ubicación, el cliente y los datos del servicio.
 class ServicioLoteVista extends StatelessWidget {
   const ServicioLoteVista({super.key});
 
@@ -74,51 +81,83 @@ class ServicioLoteVista extends StatelessWidget {
       builder: (context, estado) {
         final s = estado.servicio;
         return Scaffold(
-          appBar: AppBar(
-            title: Text(s?.terreno?.nombre ?? l10n.proveedorEjecucionServicio),
-            actions: [
-              if (s != null && s.estado != EstadoServicioLote.finalizada)
-                IconButton(
-                  tooltip: l10n.proveedorEjecucionChatConCliente,
-                  icon: const Icon(Icons.chat_bubble_outline_rounded),
-                  onPressed: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => ChatPantalla(solicitudId: s.id),
-                    ),
-                  ),
+          body: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              CabeceraVerdeCampo(
+                titulo: s?.terreno?.nombre ?? l10n.proveedorEjecucionServicio,
+                subtitulo: s == null ? null : hectareasYCultivo(s),
+                alVolver: () => Navigator.of(context).maybePop(),
+                ladoVolver: ObjetivoTactilCampo.guantes,
+              ),
+              // Lo posterior a la adjudicación es offline-first: con algo
+              // por subir, el banner lo dice y no se pierde nada.
+              if (s != null && s.pendientes > 0 && s.rechazos == 0)
+                BannerSinSenalCampo(
+                  mensaje: l10n.proveedorEjecucionTusFotosAvancesQuedan,
                 ),
+              Expanded(
+                child: AnimatedSwitcher(
+                  duration: MovimientoCampo.duracion(
+                    context,
+                    MovimientoCampo.media,
+                  ),
+                  switchInCurve: MovimientoCampo.entrada,
+                  child: estado.cargando
+                      ? const _Cargando(key: ValueKey('servicio-cargando'))
+                      : s == null
+                      ? EstadoVacioMarketplace(
+                          key: const ValueKey('servicio-no-encontrado'),
+                          icono: Icons.search_off_rounded,
+                          titulo:
+                              l10n.proveedorEjecucionEncontramosEsteServicio,
+                          detalle: l10n.proveedorEjecucionPuedeQueClienteHaya,
+                        )
+                      : _Contenido(
+                          key: const ValueKey('servicio-contenido'),
+                          servicio: s,
+                          estado: estado,
+                        ),
+                ),
+              ),
             ],
           ),
-          body: estado.cargando
-              ? const Center(child: CircularProgressIndicator())
-              : s == null
-              ? EstadoVacioMarketplace(
-                  icono: Icons.search_off_rounded,
-                  titulo: l10n.proveedorEjecucionEncontramosEsteServicio,
-                  detalle: l10n.proveedorEjecucionPuedeQueClienteHaya,
-                )
-              : Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    // Lo posterior a la adjudicación es offline-first: con
-                    // algo por subir, el banner lo dice y no se pierde nada.
-                    if (s.pendientes > 0 && s.rechazos == 0)
-                      BannerSinSenalCampo(
-                        mensaje: l10n.proveedorEjecucionTusFotosAvancesQuedan,
-                      ),
-                    Expanded(
-                      child: _Contenido(servicio: s, estado: estado),
-                    ),
-                  ],
-                ),
         );
       },
     );
   }
 }
 
+class _Cargando extends StatelessWidget {
+  const _Cargando({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Semantics(
+      label: l10n.trabajoCargandoServicio,
+      liveRegion: true,
+      child: const ExcludeSemantics(
+        child: Padding(
+          padding: EdgeInsets.all(EspaciadoCampo.l),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              EsqueletoCampo(ancho: 200, alto: 32, radio: RadioCampo.capsula),
+              SizedBox(height: EspaciadoCampo.l),
+              EsqueletoCampo(alto: 160, radio: RadioCampo.tarjetaCompacta),
+              SizedBox(height: EspaciadoCampo.l),
+              EsqueletoCampo(alto: 120, radio: RadioCampo.tarjetaCompacta),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _Contenido extends StatelessWidget {
-  const _Contenido({required this.servicio, required this.estado});
+  const _Contenido({required this.servicio, required this.estado, super.key});
 
   final ServicioEnLote servicio;
   final ServicioLoteEstado estado;
@@ -127,39 +166,34 @@ class _Contenido extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final s = servicio;
-    final texto = Theme.of(context).textTheme;
     final paleta = context.paleta;
     final (tono, icono) = estiloEstado(s.estado);
+    final compartir = context.read<DependenciasEjecucion>().compartirUbicacion;
     final lista = ListView(
       padding: const EdgeInsets.all(EspaciadoCampo.l),
       children: [
-        if (s.terreno != null) ...[
-          ClipRRect(
-            borderRadius: BorderRadius.circular(RadioCampo.tarjetaCompacta),
-            child: SizedBox(
-              height: 190,
-              child: MapaLote(
-                lotes: [s.terreno!],
-                seleccionado: s.terreno,
-                interactivo: false,
-              ),
+        // El estado del servicio y el de lo guardado en el teléfono, con
+        // texto e ícono: «Por subir» o «Todo enviado», sin jerga técnica.
+        Wrap(
+          spacing: EspaciadoCampo.s,
+          runSpacing: EspaciadoCampo.s,
+          children: [
+            ChipEstadoMarketplace(
+              etiqueta: s.estado.etiqueta,
+              tono: tono,
+              icono: icono,
             ),
-          ),
-          const SizedBox(height: EspaciadoCampo.l),
-        ],
-        Text(
-          '${FormatoMarketplace.hectareas(s.hectareas)}'
-          '${s.cultivo == null ? '' : ' · ${s.cultivo}'}',
-          style: texto.headlineSmall,
+            ChipPendientes(servicio: s, mostrarEnviado: true),
+          ],
         ),
-        const SizedBox(height: EspaciadoCampo.xs),
-        Align(
-          alignment: Alignment.centerLeft,
-          child: ChipEstadoMarketplace(
-            etiqueta: s.estado.etiqueta,
-            tono: tono,
-            icono: icono,
-          ),
+        const SizedBox(height: EspaciadoCampo.s),
+        Text(
+          s.rechazos > 0
+              ? l10n.proveedorEjecucionServidorAceptoAlgoQue
+              : s.pendientes > 0
+              ? l10n.proveedorEjecucionEstaGuardadoEsteCelular
+              : l10n.trabajoSyncTodoEnviadoDetalle,
+          style: EscalaPaginaCampo.secundario(context),
         ),
         if (estado.aviso != null) ...[
           const SizedBox(height: EspaciadoCampo.m),
@@ -172,32 +206,30 @@ class _Contenido extends StatelessWidget {
             ),
           ),
         ],
-        if (s.pendientes > 0 || s.rechazos > 0) ...[
-          const SizedBox(height: EspaciadoCampo.m),
-          ChipPendientes(servicio: s),
-          const SizedBox(height: EspaciadoCampo.xs),
-          Text(
-            s.rechazos > 0
-                ? l10n.proveedorEjecucionServidorAceptoAlgoQue
-                : l10n.proveedorEjecucionEstaGuardadoEsteCelular,
-            style: texto.bodyMedium?.copyWith(color: paleta.textoSecundario),
+        if (s.terreno != null) ...[
+          const SizedBox(height: EspaciadoCampo.l),
+          MapaExpandibleCampo(
+            lotes: [s.terreno!],
+            seleccionado: s.terreno,
+            altoMiniatura: _altoMapa,
+            radio: RadioCampo.tarjetaCompacta,
           ),
         ],
-        const SizedBox(height: EspaciadoCampo.l),
         if (s.estado == EstadoServicioLote.enEjecucion) ...[
-          _Avance(servicio: s),
           const SizedBox(height: EspaciadoCampo.l),
+          _Avance(servicio: s),
+          const SizedBox(height: EspaciadoCampo.m),
+          _AccionesSecundarias(servicio: s, ocupado: estado.ocupado),
+          if (compartir) ...[
+            const SizedBox(height: EspaciadoCampo.l),
+            const _TarjetaUbicacion(),
+          ],
         ],
         if (s.estado == EstadoServicioLote.finalizada) ...[
+          const SizedBox(height: EspaciadoCampo.l),
           _PrecioFinal(servicio: s),
           const SizedBox(height: EspaciadoCampo.l),
           TarjetaConfirmarPago(solicitudId: s.id),
-        ] else if (s.estado == EstadoServicioLote.enEjecucion)
-          _AccionesSecundarias(servicio: s, ocupado: estado.ocupado),
-        if (s.estado == EstadoServicioLote.enEjecucion &&
-            context.read<DependenciasEjecucion>().compartirUbicacion) ...[
-          const SizedBox(height: EspaciadoCampo.l),
-          const _TarjetaUbicacion(),
         ],
         const SizedBox(height: EspaciadoCampo.l),
         _Contacto(servicio: s),
@@ -212,13 +244,15 @@ class _Contenido extends StatelessWidget {
     return Column(
       children: [
         Expanded(child: lista),
-        Material(
-          color: paleta.fondo,
-          elevation: 8,
+        DecoratedBox(
+          decoration: BoxDecoration(
+            color: paleta.fondo,
+            border: Border(top: BorderSide(color: paleta.borde)),
+          ),
           child: SafeArea(
             top: false,
             child: Padding(
-              padding: const EdgeInsets.all(EspaciadoCampo.m),
+              padding: const EdgeInsets.all(EspaciadoCampo.l),
               child: principal,
             ),
           ),
@@ -226,8 +260,13 @@ class _Contenido extends StatelessWidget {
       ],
     );
   }
+
+  /// Alto del mapa compacto: se ve el lote sin tapar el avance.
+  static const double _altoMapa = 160;
 }
 
+/// El avance en el lote: el porcentaje en mono, la barra, las hectáreas
+/// ejecutadas de las del servicio y las fotos guardadas.
 class _Avance extends StatelessWidget {
   const _Avance({required this.servicio});
 
@@ -237,41 +276,87 @@ class _Avance extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final s = servicio;
-    final texto = Theme.of(context).textTheme;
-    return SuperficieMarketplace(
+    final paleta = context.paleta;
+    final porcentaje = FormatoMarketplace.numero(
+      s.porcentaje ?? Decimal.zero,
+      decimales: 0,
+    );
+    final resumen = s.hectareasEjecutadas == null
+        ? l10n.proveedorEjecucionTodaviaMarcasteAvance
+        : l10n.proveedorEjecucionDeTotal(
+            FormatoMarketplace.hectareas(s.hectareasEjecutadas!),
+            FormatoMarketplace.hectareas(s.hectareas),
+          );
+    return TarjetaPaginaCampo(
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(l10n.proveedorEjecucionAvance, style: texto.titleMedium),
-          const SizedBox(height: EspaciadoCampo.s),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Expanded(
+                child: Semantics(
+                  header: true,
+                  child: Text(
+                    l10n.proveedorEjecucionAvance,
+                    style: EscalaPaginaCampo.tituloSeccion(context),
+                  ),
+                ),
+              ),
+              ExcludeSemantics(
+                child: Text(
+                  l10n.trabajoPorciento(porcentaje),
+                  style: TipografiaCampo.cifraGrande.copyWith(
+                    color: paleta.texto,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: EspaciadoCampo.m),
+          // La misma barra que la tarjeta con foto: pista green-100 y
+          // relleno en el acento (los dos de la paleta, AAA en el piloto).
           Semantics(
-            label: l10n.proveedorEjecucionAvancePorCiento(
-              (s.porcentaje ?? 0).toString(),
+            label: l10n.proveedorEjecucionAvancePorCiento(porcentaje),
+            child: ExcludeSemantics(
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(RadioCampo.capsula),
+                child: LinearProgressIndicator(
+                  value: s.progreso.clamp(0.0, 1.0),
+                  minHeight: EspaciadoCampo.m,
+                  backgroundColor: paleta.acentoContenedor,
+                  color: paleta.acento,
+                ),
+              ),
             ),
-            child: BarraProgresoCampo(fraccion: s.progreso),
           ),
           const SizedBox(height: EspaciadoCampo.s),
           Text(
-            s.hectareasEjecutadas == null
-                ? l10n.proveedorEjecucionTodaviaMarcasteAvance
-                : l10n.proveedorEjecucionAvanceResumen(
-                    FormatoMarketplace.hectareas(s.hectareasEjecutadas!),
-                    FormatoMarketplace.hectareas(s.hectareas),
-                    FormatoMarketplace.numero(
-                      s.porcentaje ?? Decimal.zero,
-                      decimales: 0,
-                    ),
-                  ),
-            style: texto.bodyLarge,
+            resumen,
+            style: TipografiaCampo.cifraSecundaria.copyWith(
+              color: paleta.texto,
+            ),
           ),
           const SizedBox(height: EspaciadoCampo.xs),
-          Text(
-            s.fotosTotal == 0
-                ? l10n.proveedorEjecucionSinFotosAvance
-                : s.fotosTotal == 1
-                ? l10n.proveedorEjecucionFotoAvance
-                : l10n.proveedorEjecucionFotosAvance(s.fotosTotal),
-            style: texto.bodyMedium,
+          Row(
+            children: [
+              Icon(
+                Icons.photo_library_outlined,
+                size: 18,
+                color: paleta.textoSecundario,
+              ),
+              const SizedBox(width: EspaciadoCampo.s),
+              Expanded(
+                child: Text(
+                  s.fotosTotal == 0
+                      ? l10n.proveedorEjecucionSinFotosAvance
+                      : s.fotosTotal == 1
+                      ? l10n.proveedorEjecucionFotoAvance
+                      : l10n.proveedorEjecucionFotosAvance(s.fotosTotal),
+                  style: EscalaPaginaCampo.secundario(context),
+                ),
+              ),
+            ],
           ),
         ],
       ),
@@ -288,24 +373,26 @@ Widget? _accionPrincipal(BuildContext context, ServicioEnLote s, bool ocupado) {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        BotonPrincipalMarketplace(
+        BotonPrimarioCampo(
           texto: l10n.proveedorEjecucionMarcarEjecucion,
           icono: Icons.flight_takeoff_rounded,
           cargando: ocupado,
+          anchoCompleto: true,
           onPressed: cubit.iniciarServicio,
         ),
-        const SizedBox(height: EspaciadoCampo.xs),
+        const SizedBox(height: EspaciadoCampo.s),
         Text(
           l10n.proveedorEjecucionMarcaloCuandoEmpiecesLote,
-          style: Theme.of(context).textTheme.bodyMedium,
+          style: EscalaPaginaCampo.secundario(context),
           textAlign: TextAlign.center,
         ),
       ],
     ),
-    EstadoServicioLote.enEjecucion => BotonPrincipalMarketplace(
+    EstadoServicioLote.enEjecucion => BotonPrimarioCampo(
       texto: l10n.proveedorEjecucionSubirFotoAvance,
       icono: Icons.photo_camera_rounded,
       cargando: ocupado,
+      anchoCompleto: true,
       onPressed: () async {
         if (await asegurarPermiso(context, PermisoApp.camara)) {
           cubit.tomarFotoDeAvance();
@@ -317,6 +404,7 @@ Widget? _accionPrincipal(BuildContext context, ServicioEnLote s, bool ocupado) {
 }
 
 /// Marcar el avance y finalizar: importantes, pero no la acción principal.
+/// Van en verde (secundarias del trabajo en el lote) y a todo el ancho.
 class _AccionesSecundarias extends StatelessWidget {
   const _AccionesSecundarias({required this.servicio, required this.ocupado});
 
@@ -332,11 +420,17 @@ class _AccionesSecundarias extends StatelessWidget {
       children: [
         BotonSecundarioCampo(
           texto: l10n.proveedorEjecucionMarcarAvance,
+          icono: Icons.trending_up_rounded,
+          enAcento: true,
+          anchoCompleto: true,
           onPressed: ocupado ? null : () => _marcarAvance(context, s),
         ),
         const SizedBox(height: EspaciadoCampo.s),
         BotonSecundarioCampo(
           texto: l10n.proveedorEjecucionFinalizarServicio,
+          icono: Icons.flag_outlined,
+          enAcento: true,
+          anchoCompleto: true,
           onPressed: ocupado ? null : () => _finalizar(context, s),
         ),
       ],
@@ -457,7 +551,6 @@ class _HojaAvanceState extends State<_HojaAvance> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final texto = Theme.of(context).textTheme;
     return SafeArea(
       child: SingleChildScrollView(
         padding: EdgeInsets.fromLTRB(
@@ -472,9 +565,12 @@ class _HojaAvanceState extends State<_HojaAvance> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(
-                l10n.proveedorEjecucionMarcarAvance,
-                style: texto.titleLarge,
+              Semantics(
+                header: true,
+                child: Text(
+                  l10n.proveedorEjecucionMarcarAvance,
+                  style: EscalaPaginaCampo.tituloEstado(context),
+                ),
               ),
               const SizedBox(height: EspaciadoCampo.m),
               SegmentedButton<bool>(
@@ -501,6 +597,7 @@ class _HojaAvanceState extends State<_HojaAvance> {
                     : l10n.proveedorEjecucionPorcentajeEjecutadoTotal,
                 controller: _valor,
                 validator: _validar,
+                cifra: true,
                 keyboardType: const TextInputType.numberWithOptions(
                   decimal: true,
                 ),
@@ -534,6 +631,7 @@ class _HojaAvanceState extends State<_HojaAvance> {
               const SizedBox(height: EspaciadoCampo.l),
               BotonPrincipalMarketplace(
                 texto: l10n.proveedorEjecucionGuardarAvance,
+                alto: ObjetivoTactilCampo.guantes,
                 onPressed: _guardar,
               ),
             ],
@@ -577,7 +675,6 @@ class _HojaFinalizarState extends State<_HojaFinalizar> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final s = widget.servicio;
-    final texto = Theme.of(context).textTheme;
     final ha = leerPrecio(_ha.text);
     final monto = ha == null || s.precioHaAcordado == null
         ? null
@@ -596,20 +693,25 @@ class _HojaFinalizarState extends State<_HojaFinalizar> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(
-                l10n.proveedorEjecucionFinalizarServicio2,
-                style: texto.titleLarge,
+              Semantics(
+                header: true,
+                child: Text(
+                  l10n.proveedorEjecucionFinalizarServicio2,
+                  style: EscalaPaginaCampo.tituloEstado(context),
+                ),
               ),
               const SizedBox(height: EspaciadoCampo.s),
               Text(
                 l10n.proveedorEjecucionConfirmaLasHectareasQue,
-                style: texto.bodyMedium,
+                style: EscalaPaginaCampo.cuerpo(context),
               ),
               const SizedBox(height: EspaciadoCampo.m),
               CampoFormularioMarketplace(
                 etiqueta: l10n.proveedorEjecucionHectareasEjecutadas,
                 controller: _ha,
                 validator: _validar,
+                cifra: true,
+                sufijo: 'ha',
                 keyboardType: const TextInputType.numberWithOptions(
                   decimal: true,
                 ),
@@ -619,19 +721,25 @@ class _HojaFinalizarState extends State<_HojaFinalizar> {
                 onChanged: (_) => setState(() {}),
               ),
               if (monto != null) ...[
-                const SizedBox(height: EspaciadoCampo.s),
-                Text(
-                  l10n.proveedorEjecucionPagar(
-                    FormatoMarketplace.bs(monto),
-                    FormatoMarketplace.hectareas(ha!),
-                    FormatoMarketplace.bs(s.precioHaAcordado!),
+                const SizedBox(height: EspaciadoCampo.m),
+                Semantics(
+                  liveRegion: true,
+                  child: Text(
+                    l10n.proveedorEjecucionPagar(
+                      FormatoMarketplace.bs(monto),
+                      FormatoMarketplace.hectareas(ha!),
+                      FormatoMarketplace.bs(s.precioHaAcordado!),
+                    ),
+                    style: TipografiaCampo.cifraDato.copyWith(
+                      color: context.paleta.texto,
+                    ),
                   ),
-                  style: texto.titleMedium,
                 ),
               ],
               const SizedBox(height: EspaciadoCampo.l),
               BotonPrincipalMarketplace(
                 texto: l10n.proveedorEjecucionFinalizar,
+                alto: ObjetivoTactilCampo.guantes,
                 onPressed: () {
                   if (_clave.currentState?.validate() ?? false) {
                     Navigator.pop(context, leerPrecio(_ha.text));
@@ -646,6 +754,8 @@ class _HojaFinalizarState extends State<_HojaFinalizar> {
   }
 }
 
+/// Con el servicio finalizado: el monto a pagar fuera de la app, en la
+/// tarjeta del total (green-900), con su cálculo y quién lo confirmó.
 class _PrecioFinal extends StatelessWidget {
   const _PrecioFinal({required this.servicio});
 
@@ -655,59 +765,40 @@ class _PrecioFinal extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final s = servicio;
-    final texto = Theme.of(context).textTheme;
     final monto = s.montoAPagar;
-    return SuperficieMarketplace(
-      resaltada: true,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            s.montoConfirmado
-                ? l10n.proveedorEjecucionPrecioFinalPagar
-                : l10n.proveedorEjecucionPrecioEstimado,
-            style: texto.bodyMedium,
-          ),
-          const SizedBox(height: EspaciadoCampo.xs),
-          Text(
-            monto == null
-                ? l10n.proveedorEjecucionCalculando
-                : FormatoMarketplace.bs(monto),
-            style: texto.headlineMedium,
-          ),
-          const SizedBox(height: EspaciadoCampo.xs),
-          Text(
-            s.hectareasEjecutadas == null || s.precioHaAcordado == null
-                ? l10n.proveedorEjecucionHectareasEjecutadasPorPrecio
-                : l10n.proveedorEjecucionHectareasPorPrecio(
-                    FormatoMarketplace.hectareas(s.hectareasEjecutadas!),
-                    FormatoMarketplace.bs(s.precioHaAcordado!),
-                  ),
-            style: texto.bodyLarge,
-          ),
-          const SizedBox(height: EspaciadoCampo.s),
-          Text(
-            s.montoConfirmado
-                ? l10n.proveedorEjecucionClientePagaDirectamenteApp
-                : l10n.proveedorEjecucionUnaEstimacionHechaEste,
-            style: texto.bodyMedium,
-          ),
-        ],
-      ),
+    return TarjetaTotalCampo(
+      titulo: s.montoConfirmado
+          ? l10n.proveedorEjecucionPrecioFinalPagar
+          : l10n.proveedorEjecucionPrecioEstimado,
+      cifra: monto == null
+          ? l10n.proveedorEjecucionCalculando
+          : FormatoMarketplace.bs(monto),
+      claveCifra: const ValueKey('servicio-precio-final'),
+      detalle: s.hectareasEjecutadas == null || s.precioHaAcordado == null
+          ? l10n.proveedorEjecucionHectareasEjecutadasPorPrecio
+          : l10n.proveedorEjecucionHectareasPorPrecio(
+              FormatoMarketplace.hectareas(s.hectareasEjecutadas!),
+              FormatoMarketplace.bs(s.precioHaAcordado!),
+            ),
+      nota: s.montoConfirmado
+          ? l10n.proveedorEjecucionClientePagaDirectamenteApp
+          : l10n.proveedorEjecucionUnaEstimacionHechaEste,
     );
   }
 }
 
+/// Compartir la última posición con el cliente, solo con el servicio en
+/// ejecución. Explica el motivo antes del permiso y se puede apagar.
 class _TarjetaUbicacion extends StatelessWidget {
   const _TarjetaUbicacion();
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final texto = Theme.of(context).textTheme;
     return BlocBuilder<UbicacionCubit, UbicacionEstado>(
       builder: (context, u) {
         final cubit = context.read<UbicacionCubit>();
+        final compartiendo = u.fase == FaseUbicacion.compartiendo;
         final (titulo, detalle, boton) = switch (u.fase) {
           FaseUbicacion.compartiendo => (
             l10n.proveedorEjecucionCompartiendoUbicacion,
@@ -732,24 +823,32 @@ class _TarjetaUbicacion extends StatelessWidget {
             l10n.proveedorEjecucionCompartirUbicacion,
           ),
         };
-        return SuperficieMarketplace(
+        return TarjetaPaginaCampo(
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Row(
                 children: [
-                  Icon(
-                    u.fase == FaseUbicacion.compartiendo
+                  IconoBurbujaCampo(
+                    compartiendo
                         ? Icons.my_location_rounded
                         : Icons.location_searching_rounded,
-                    color: context.paleta.acentoTexto,
                   ),
-                  const SizedBox(width: EspaciadoCampo.s),
-                  Expanded(child: Text(titulo, style: texto.titleMedium)),
+                  const SizedBox(width: EspaciadoCampo.m),
+                  Expanded(
+                    child: Semantics(
+                      header: true,
+                      liveRegion: true,
+                      child: Text(
+                        titulo,
+                        style: EscalaPaginaCampo.tituloSeccion(context),
+                      ),
+                    ),
+                  ),
                 ],
               ),
               const SizedBox(height: EspaciadoCampo.s),
-              Text(detalle, style: texto.bodyMedium),
+              Text(detalle, style: EscalaPaginaCampo.cuerpo(context)),
               if (u.ultimaEn != null)
                 Padding(
                   padding: const EdgeInsets.only(top: EspaciadoCampo.xs),
@@ -757,12 +856,29 @@ class _TarjetaUbicacion extends StatelessWidget {
                     l10n.proveedorEjecucionUltimaVez(
                       FormatoMarketplace.hora(u.ultimaEn!),
                     ),
-                    style: texto.bodyMedium,
+                    style: EscalaPaginaCampo.secundario(context),
                   ),
                 ),
               if (boton != null) ...[
                 const SizedBox(height: EspaciadoCampo.m),
-                BotonSecundarioCampo(texto: boton, onPressed: cubit.compartir),
+                BotonSecundarioCampo(
+                  texto: boton,
+                  icono: Icons.my_location_rounded,
+                  enAcento: true,
+                  anchoCompleto: true,
+                  onPressed: cubit.compartir,
+                ),
+              ] else if (compartiendo) ...[
+                const SizedBox(height: EspaciadoCampo.m),
+                // El piloto puede dejar de compartir cuando quiera.
+                BotonSecundarioCampo(
+                  key: const ValueKey('ubicacion-dejar'),
+                  texto: l10n.trabajoDejarDeCompartir,
+                  icono: Icons.location_disabled_rounded,
+                  enAcento: true,
+                  anchoCompleto: true,
+                  onPressed: cubit.detener,
+                ),
               ],
             ],
           ),
@@ -772,6 +888,8 @@ class _TarjetaUbicacion extends StatelessWidget {
   }
 }
 
+/// La persona de contacto del cliente (solo tras la adjudicación: el
+/// servidor no la entrega antes) y el chat, mientras el servicio no cerró.
 class _Contacto extends StatelessWidget {
   const _Contacto({required this.servicio});
 
@@ -780,31 +898,69 @@ class _Contacto extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = servicio;
-    if (s.contactoNombre == null) return const SizedBox.shrink();
-    final texto = Theme.of(context).textTheme;
-    final t = AppLocalizations.of(context);
+    final conChat = s.estado != EstadoServicioLote.finalizada;
+    if (s.contactoNombre == null && !conChat) return const SizedBox.shrink();
+    final l10n = AppLocalizations.of(context);
+    final paleta = context.paleta;
     final puesto = [?s.contactoCargo, ?s.contactoEmpresa].join(' · ');
-    return SuperficieMarketplace(
+    return TarjetaPaginaCampo(
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(t.contactoPilotoTitulo, style: texto.bodyMedium),
-          const SizedBox(height: EspaciadoCampo.xs),
-          Text(s.contactoNombre!, style: texto.titleMedium),
-          if (puesto.isNotEmpty)
-            Text(
-              puesto,
-              key: const Key('contacto-cargo-empresa'),
-              style: texto.bodyMedium,
+          Semantics(
+            header: true,
+            child: Text(
+              s.contactoNombre == null
+                  ? l10n.trabajoClienteTitulo
+                  : l10n.contactoPilotoTitulo,
+              style: EscalaPaginaCampo.rotuloGrupo(context),
             ),
-          if (s.contactoTelefono != null)
-            Text(s.contactoTelefono!, style: texto.bodyLarge),
+          ),
+          if (s.contactoNombre != null) ...[
+            const SizedBox(height: EspaciadoCampo.s),
+            Text(
+              s.contactoNombre!,
+              style: EscalaPaginaCampo.tituloSeccion(context),
+            ),
+            if (puesto.isNotEmpty)
+              Text(
+                puesto,
+                key: const Key('contacto-cargo-empresa'),
+                style: EscalaPaginaCampo.secundario(context),
+              ),
+            if (s.contactoTelefono != null) ...[
+              const SizedBox(height: EspaciadoCampo.xs),
+              Text(
+                s.contactoTelefono!,
+                style: TipografiaCampo.cifraDato.copyWith(color: paleta.texto),
+              ),
+            ],
+          ],
+          if (conChat) ...[
+            const SizedBox(height: EspaciadoCampo.m),
+            BotonSecundarioCampo(
+              key: const ValueKey('servicio-chat'),
+              texto: l10n.trabajoEscribirAlCliente,
+              icono: Icons.chat_bubble_outline_rounded,
+              enAcento: true,
+              anchoCompleto: true,
+              onPressed: () => Navigator.of(context).push(
+                TransicionesCampo.detalle<void>(
+                  (_) => ChatPantalla(
+                    solicitudId: s.id,
+                    subtitulo: s.terreno?.nombre,
+                  ),
+                ),
+              ),
+            ),
+          ],
         ],
       ),
     );
   }
 }
 
+/// Lo acordado y lo que hay que saber del terreno, en filas «rótulo / dato».
 class _Datos extends StatelessWidget {
   const _Datos({required this.servicio});
 
@@ -814,7 +970,7 @@ class _Datos extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final s = servicio;
-    final texto = Theme.of(context).textTheme;
+    final paleta = context.paleta;
     final filas = <(String, String)>[
       if (s.precioHaAcordado != null)
         (
@@ -853,20 +1009,38 @@ class _Datos extends StatelessWidget {
       if (s.observaciones != null)
         (l10n.proveedorEjecucionObservaciones, s.observaciones!),
     ];
-    return SuperficieMarketplace(
+    return TarjetaPaginaCampo(
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          Semantics(
+            header: true,
+            child: Text(
+              l10n.trabajoDatosDelServicio,
+              style: EscalaPaginaCampo.rotuloGrupo(context),
+            ),
+          ),
           for (var i = 0; i < filas.length; i++) ...[
-            if (i > 0) const Divider(height: EspaciadoCampo.xl),
-            Text(
-              filas[i].$1,
-              style: texto.bodyMedium?.copyWith(
-                color: context.paleta.textoSecundario,
+            if (i > 0)
+              Divider(height: EspaciadoCampo.xl, color: paleta.borde)
+            else
+              const SizedBox(height: EspaciadoCampo.m),
+            MergeSemantics(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    filas[i].$1,
+                    style: EscalaPaginaCampo.secundario(context),
+                  ),
+                  const SizedBox(height: EspaciadoCampo.xs / 2),
+                  Text(
+                    filas[i].$2,
+                    style: EscalaPaginaCampo.tituloFila(context),
+                  ),
+                ],
               ),
             ),
-            const SizedBox(height: 2),
-            Text(filas[i].$2, style: texto.bodyLarge),
           ],
         ],
       ),

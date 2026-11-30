@@ -3,31 +3,69 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../../l10n/app_localizations.dart';
 import '../../../../ui/componentes/chat_campo.dart';
+import '../../../../ui/componentes/esqueleto_campo.dart';
+import '../../../../ui/paleta_campo.dart';
+import '../../../../ui/tipografia_campo.dart';
 import '../../../../ui/tokens_campo.dart';
 import '../../../ui/marketplace_ui.dart';
 import '../domain/negociacion.dart';
 import '../domain/negociacion_repositorios.dart';
 import 'chat_cubit.dart';
 
-/// Chat de mensajes con el cliente de una solicitud adjudicada.
+/// Chat de mensajes con el cliente de una solicitud adjudicada, con el
+/// aspecto del chat del cliente: barra con título y lote, mensajes por día
+/// con su separador, burbujas compartidas (`BurbujaTextoChatCampo`) y el
+/// redactor al pie, con el campo en píldora y el envío circular de 56.
 class ChatPantalla extends StatelessWidget {
-  const ChatPantalla({required this.solicitudId, this.titulo, super.key});
+  const ChatPantalla({
+    required this.solicitudId,
+    this.titulo,
+    this.subtitulo,
+    super.key,
+  });
 
   final int solicitudId;
 
   /// Título de la barra; por omisión, «Chat con el cliente».
   final String? titulo;
 
+  /// Línea bajo el título (el lote del servicio), si se conoce.
+  final String? subtitulo;
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final paleta = context.paleta;
     return BlocProvider(
       create: (context) =>
           ChatCubit(context.read<MensajesRepositorio>(), solicitudId, l10n)
             ..iniciar(),
       child: Scaffold(
         appBar: AppBar(
-          title: Text(titulo ?? l10n.proveedorNegociacionChatConCliente),
+          title: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                titulo ?? l10n.proveedorNegociacionChatConCliente,
+                overflow: TextOverflow.ellipsis,
+                style: TipografiaCampo.tituloSeccion.copyWith(
+                  color: paleta.texto,
+                ),
+              ),
+              if (subtitulo != null)
+                Text(
+                  subtitulo!,
+                  overflow: TextOverflow.ellipsis,
+                  style: TipografiaCampo.cuerpoSecundario.copyWith(
+                    color: paleta.textoSecundario,
+                  ),
+                ),
+            ],
+          ),
+          bottom: PreferredSize(
+            preferredSize: const Size.fromHeight(1),
+            child: Divider(height: 1, color: paleta.borde),
+          ),
         ),
         body: const ChatVista(),
       ),
@@ -53,6 +91,7 @@ class _ChatVistaState extends State<ChatVista> {
 
   Future<void> _enviar() async {
     final ok = await context.read<ChatCubit>().enviar(_texto.text);
+    // Solo se vacía el campo si el servidor lo confirmó.
     if (ok && mounted) _texto.clear();
   }
 
@@ -61,11 +100,17 @@ class _ChatVistaState extends State<ChatVista> {
     final l10n = AppLocalizations.of(context);
     return BlocBuilder<ChatCubit, ChatEstado>(
       builder: (context, estado) {
+        final mensajes = estado.mensajes;
         return Column(
           children: [
             if (estado.sinRed)
               Padding(
-                padding: EdgeInsets.all(EspaciadoCampo.m),
+                padding: const EdgeInsets.fromLTRB(
+                  EspaciadoCampo.l,
+                  EspaciadoCampo.s,
+                  EspaciadoCampo.l,
+                  0,
+                ),
                 child: AvisoMarketplace(
                   mensaje: l10n.proveedorNegociacionSinConexionVesLos,
                   tono: TonoAviso.alerta,
@@ -74,94 +119,70 @@ class _ChatVistaState extends State<ChatVista> {
               ),
             Expanded(
               child: estado.cargando
-                  ? const Center(child: CircularProgressIndicator())
-                  : estado.mensajes.isEmpty
+                  ? const _Cargando()
+                  : mensajes.isEmpty
                   ? EstadoVacioMarketplace(
                       icono: Icons.chat_bubble_outline_rounded,
                       titulo: l10n.proveedorNegociacionTodaviaHayMensajes,
                       detalle: l10n
                           .proveedorNegociacionEscribeleClienteParaCoordinar,
                     )
-                  : ListView.builder(
+                  : ListView.separated(
+                      // Al revés: el último mensaje queda abajo, junto al
+                      // redactor, sin desplazar a mano.
                       reverse: true,
                       padding: const EdgeInsets.all(EspaciadoCampo.l),
-                      itemCount: estado.mensajes.length,
+                      itemCount: mensajes.length,
+                      separatorBuilder: (_, _) =>
+                          const SizedBox(height: EspaciadoCampo.s),
                       itemBuilder: (context, i) {
-                        final m =
-                            estado.mensajes[estado.mensajes.length - 1 - i];
-                        return Padding(
-                          padding: const EdgeInsets.only(
-                            bottom: EspaciadoCampo.s,
-                          ),
-                          child: _Burbuja(mensaje: m),
+                        final j = mensajes.length - 1 - i;
+                        final m = mensajes[j];
+                        final nuevoDia =
+                            j == 0 ||
+                            !_mismoDia(mensajes[j - 1].creadoEn, m.creadoEn);
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            if (nuevoDia) _SeparadorDia(dia: m.creadoEn),
+                            _Burbuja(mensaje: m),
+                          ],
                         );
                       },
                     ),
             ),
-            if (estado.aviso != null)
-              Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: EspaciadoCampo.l,
-                ),
-                child: Semantics(
-                  liveRegion: true,
-                  child: AvisoMarketplace(
-                    mensaje: estado.aviso!,
-                    tono: TonoAviso.alerta,
-                  ),
-                ),
-              ),
-            if (estado.soloLectura)
-              Padding(
-                padding: EdgeInsets.all(EspaciadoCampo.l),
-                child: AvisoMarketplace(
-                  mensaje: l10n.proveedorNegociacionServicioCerroPuedesLeer,
-                ),
-              )
-            else
-              SafeArea(
-                child: Padding(
-                  padding: const EdgeInsets.all(EspaciadoCampo.m),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      Expanded(
-                        child: TextField(
-                          controller: _texto,
-                          minLines: 1,
-                          maxLines: 4,
-                          maxLength: 1000,
-                          textCapitalization: TextCapitalization.sentences,
-                          decoration: InputDecoration(
-                            hintText: l10n.proveedorNegociacionEscribeMensaje,
-                            counterText: '',
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: EspaciadoCampo.s),
-                      IconButton.filled(
-                        tooltip: l10n.proveedorNegociacionEnviarMensaje,
-                        constraints: const BoxConstraints.tightFor(
-                          width: ObjetivoTactilCampo.guantes,
-                          height: ObjetivoTactilCampo.guantes,
-                        ),
-                        onPressed: estado.enviando ? null : _enviar,
-                        icon: estado.enviando
-                            ? const SizedBox.square(
-                                dimension: 20,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2.5,
-                                ),
-                              )
-                            : const Icon(Icons.send_rounded),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
+            _Redactor(estado: estado, campo: _texto, alEnviar: _enviar),
           ],
         );
       },
+    );
+  }
+}
+
+bool _mismoDia(DateTime a, DateTime b) =>
+    a.year == b.year && a.month == b.month && a.day == b.day;
+
+/// «HOY» o la fecha, en mono, centrada entre los mensajes de cada día.
+class _SeparadorDia extends StatelessWidget {
+  const _SeparadorDia({required this.dia});
+
+  final DateTime dia;
+
+  @override
+  Widget build(BuildContext context) {
+    final texto = _mismoDia(dia, DateTime.now())
+        ? AppLocalizations.of(context).chatHoy
+        : FormatoMarketplace.fechaCorta(dia).toUpperCase();
+    return Padding(
+      padding: const EdgeInsets.only(bottom: EspaciadoCampo.s),
+      child: Center(
+        child: Text(
+          texto,
+          style: TipografiaCampo.etiquetaMono.copyWith(
+            color: context.paleta.textoSecundario,
+          ),
+        ),
+      ),
     );
   }
 }
@@ -173,14 +194,154 @@ class _Burbuja extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final propio = mensaje.propio;
     final hora = FormatoMarketplace.hora(mensaje.creadoEn);
     return BurbujaTextoChatCampo(
       texto: mensaje.texto,
       propio: propio,
       hora: hora,
-      etiquetaSemantica:
-          '${propio ? 'Tú' : 'El cliente'}, $hora: ${mensaje.texto}',
+      etiquetaSemantica: l10n.chatMensajeSemantica(
+        propio ? l10n.chatAutorTu : l10n.trabajoChatAutorCliente,
+        hora,
+        mensaje.texto,
+      ),
     );
   }
+}
+
+/// El pie del chat: el aviso de un envío que falló, y el campo en píldora
+/// con el botón de enviar; con el servicio cerrado, solo lectura.
+class _Redactor extends StatelessWidget {
+  const _Redactor({
+    required this.estado,
+    required this.campo,
+    required this.alEnviar,
+  });
+
+  final ChatEstado estado;
+  final TextEditingController campo;
+  final VoidCallback alEnviar;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final paleta = context.paleta;
+    if (estado.soloLectura) {
+      return SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(EspaciadoCampo.l),
+          child: AvisoMarketplace(
+            key: const ValueKey('chat-solo-lectura'),
+            icono: Icons.lock_outline_rounded,
+            mensaje: l10n.proveedorNegociacionServicioCerroPuedesLeer,
+          ),
+        ),
+      );
+    }
+    return SafeArea(
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: paleta.fondo,
+          border: Border(top: BorderSide(color: paleta.borde)),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(
+            EspaciadoCampo.l,
+            EspaciadoCampo.s,
+            EspaciadoCampo.l,
+            EspaciadoCampo.s,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (estado.aviso != null)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: EspaciadoCampo.s),
+                  child: Semantics(
+                    liveRegion: true,
+                    child: Text(
+                      estado.aviso!,
+                      key: const ValueKey('chat-fallo'),
+                      style: TipografiaCampo.cuerpoSecundario.copyWith(
+                        color: paleta.error,
+                      ),
+                    ),
+                  ),
+                ),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Expanded(
+                    child: TextField(
+                      key: const ValueKey('chat-campo'),
+                      controller: campo,
+                      minLines: 1,
+                      maxLines: 4,
+                      maxLength: 1000,
+                      textCapitalization: TextCapitalization.sentences,
+                      decoration: InputDecoration(
+                        hintText: l10n.proveedorNegociacionEscribeMensaje,
+                        counterText: '',
+                        filled: true,
+                        fillColor: paleta.superficie,
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(
+                            RadioCampo.capsula,
+                          ),
+                          borderSide: BorderSide(color: paleta.bordeFuerte),
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: EspaciadoCampo.s),
+                  IconButton.filled(
+                    key: const ValueKey('chat-enviar'),
+                    tooltip: l10n.proveedorNegociacionEnviarMensaje,
+                    constraints: const BoxConstraints.tightFor(
+                      width: ObjetivoTactilCampo.guantes,
+                      height: ObjetivoTactilCampo.guantes,
+                    ),
+                    onPressed: estado.enviando ? null : alEnviar,
+                    icon: estado.enviando
+                        ? SizedBox.square(
+                            dimension: 20,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2.5,
+                              color: paleta.sobreAcento,
+                            ),
+                          )
+                        : const Icon(Icons.arrow_upward_rounded),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _Cargando extends StatelessWidget {
+  const _Cargando();
+
+  @override
+  Widget build(BuildContext context) => const Padding(
+    padding: EdgeInsets.all(EspaciadoCampo.l),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        EsqueletoCampo(alto: 56, ancho: 240, radio: RadioCampo.campo),
+        SizedBox(height: EspaciadoCampo.s),
+        Align(
+          alignment: Alignment.centerRight,
+          child: EsqueletoCampo(alto: 44, ancho: 200, radio: RadioCampo.campo),
+        ),
+        SizedBox(height: EspaciadoCampo.s),
+        EsqueletoCampo(alto: 56, ancho: 260, radio: RadioCampo.campo),
+      ],
+    ),
+  );
 }
