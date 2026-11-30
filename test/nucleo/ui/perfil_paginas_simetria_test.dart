@@ -1,0 +1,278 @@
+// Simetría de las páginas del Perfil, la Cuenta y la Configuración: todas
+// usan la plantilla `PaginaPerfilCampo` (cabecera verde en el cliente), su
+// texto sale de la escala `EscalaPaginaCampo` (nada de `textTheme` suelto ni
+// tamaños propios), ninguna pinta ámbar y su botón principal es verde de
+// marca en el cliente. Las pruebas de fuente vigilan el código; las de
+// widget, lo que se pinta.
+
+import 'dart:io';
+
+import 'package:agrocom_field/l10n/app_localizations.dart';
+import 'package:agrocom_field/nucleo/flavor.dart';
+import 'package:agrocom_field/nucleo/ui/componentes/componentes_campo.dart';
+import 'package:agrocom_field/nucleo/ui/paleta_campo.dart';
+import 'package:agrocom_field/nucleo/ui/tema_campo.dart';
+import 'package:agrocom_field/nucleo/ui/tipografia_campo.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+/// Las páginas que se abren desde el Perfil y desde su menú ⋮.
+const _paginas = [
+  'lib/nucleo/cuenta/presentation/cambiar_contrasena_pantalla.dart',
+  'lib/nucleo/auth/cuenta/presentation/cambiar_contrasena_pantalla.dart',
+  'lib/nucleo/cuenta/datos/presentation/datos_personales_pantalla.dart',
+  'lib/nucleo/cuenta/datos/presentation/solicitar_cambio_pantalla.dart',
+  'lib/nucleo/auth/cuenta/presentation/eliminar_cuenta_pantalla.dart',
+  'lib/nucleo/auth/cuenta/presentation/cuenta_en_eliminacion_pantalla.dart',
+  'lib/nucleo/marketplace/ui/calificaciones_pantalla.dart',
+  'lib/cliente/contactos/presentation/contactos_pantalla.dart',
+  'lib/nucleo/ui/ajustes/apariencia_pantalla.dart',
+  'lib/nucleo/notificaciones/presentation/canales_pantalla.dart',
+];
+
+/// Piezas que esas páginas usan por dentro (hojas y vistas compartidas).
+const _piezas = [
+  'lib/nucleo/auth/cuenta/presentation/flujo_codigo_vista.dart',
+  'lib/cliente/contactos/presentation/hoja_contacto.dart',
+];
+
+Widget _app(Widget hijo, {Flavor flavor = Flavor.cliente}) => MaterialApp(
+  theme: AgrocomThemeCampo.construir(
+    modo: ModoVisualCampo.claro,
+    flavor: flavor,
+  ),
+  localizationsDelegates: AppLocalizations.localizationsDelegates,
+  supportedLocales: AppLocalizations.supportedLocales,
+  locale: const Locale('es'),
+  home: hijo,
+);
+
+void main() {
+  group('fuente de las páginas del perfil', () {
+    test('cada página usa la plantilla y ninguna su propio AppBar', () {
+      for (final ruta in _paginas) {
+        final codigo = File(ruta).readAsStringSync();
+        expect(
+          codigo.contains('PaginaPerfilCampo('),
+          isTrue,
+          reason: '$ruta no usa PaginaPerfilCampo',
+        );
+        expect(codigo.contains('AppBar('), isFalse, reason: ruta);
+      }
+    });
+
+    test('el texto sale de la escala, sin textTheme ni tamaños sueltos', () {
+      for (final ruta in [..._paginas, ..._piezas]) {
+        final codigo = File(ruta).readAsStringSync();
+        expect(codigo.contains('textTheme'), isFalse, reason: ruta);
+        expect(codigo.contains('fontSize:'), isFalse, reason: ruta);
+      }
+    });
+
+    test('ninguna pinta ámbar ni un CTA sin el tono de la plantilla', () {
+      for (final ruta in [..._paginas, ..._piezas]) {
+        final codigo = File(ruta).readAsStringSync();
+        expect(codigo.contains('paleta.ambar'), isFalse, reason: ruta);
+        // Todo botón principal declara su tono (el de la plantilla).
+        final botones = RegExp(
+          r'(BotonPrimarioCampo|BotonPrincipalMarketplace)\(',
+        ).allMatches(codigo).length;
+        final tonos = RegExp(
+          r'\btono: (PaginaPerfilCampo\.tonoPrincipal|widget\.tonoConfirmar)',
+        ).allMatches(codigo).length;
+        expect(tonos, botones, reason: ruta);
+      }
+    });
+  });
+
+  group('PaginaPerfilCampo', () {
+    testWidgets('en el cliente: cabecera verde con volver y título', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _app(
+          Builder(
+            builder: (context) => TextButton(
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const PaginaPerfilCampo(
+                    titulo: 'Datos personales',
+                    cuerpo: SizedBox.shrink(),
+                  ),
+                ),
+              ),
+              child: const Text('abrir'),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('abrir'));
+      await tester.pumpAndSettle();
+      expect(find.byType(CabeceraVerdeCampo), findsOneWidget);
+      expect(find.byType(AppBar), findsNothing);
+      expect(find.byKey(const ValueKey('cabecera-volver')), findsOneWidget);
+      expect(find.text('Datos personales'), findsOneWidget);
+    });
+
+    testWidgets('en el piloto conserva la barra de su tema', (tester) async {
+      await tester.pumpWidget(
+        _app(
+          const PaginaPerfilCampo(titulo: 'Apariencia', cuerpo: SizedBox()),
+          flavor: Flavor.piloto,
+        ),
+      );
+      expect(find.byType(AppBar), findsOneWidget);
+      expect(find.byType(CabeceraVerdeCampo), findsNothing);
+    });
+
+    testWidgets('el pie lleva la acción y el tono es de marca en el cliente', (
+      tester,
+    ) async {
+      late TonoBotonCampo tono;
+      await tester.pumpWidget(
+        _app(
+          Builder(
+            builder: (context) {
+              tono = PaginaPerfilCampo.tonoPrincipal(context);
+              return PaginaPerfilCampo(
+                titulo: 'Contraseña',
+                cuerpo: const SizedBox(),
+                pie: BotonPrimarioCampo(
+                  texto: 'Guardar',
+                  tono: tono,
+                  onPressed: () {},
+                ),
+              );
+            },
+          ),
+        ),
+      );
+      expect(tono, TonoBotonCampo.marca);
+      final boton = tester.widget<FilledButton>(find.byType(FilledButton));
+      final paleta = PaletaCampo.claroCliente;
+      expect(
+        boton.style!.backgroundColor!.resolve(<WidgetState>{}),
+        paleta.acento,
+      );
+      expect(
+        boton.style!.foregroundColor!.resolve(<WidgetState>{}),
+        paleta.sobreAcento,
+      );
+    });
+
+    testWidgets('en el piloto el tono principal sigue siendo el ámbar', (
+      tester,
+    ) async {
+      late TonoBotonCampo tono;
+      await tester.pumpWidget(
+        _app(
+          Builder(
+            builder: (context) {
+              tono = PaginaPerfilCampo.tonoPrincipal(context);
+              return const SizedBox();
+            },
+          ),
+          flavor: Flavor.piloto,
+        ),
+      );
+      expect(tono, TonoBotonCampo.accion);
+    });
+  });
+
+  group('EscalaPaginaCampo', () {
+    testWidgets('cada rol sale de un token de TipografiaCampo', (tester) async {
+      late BuildContext contexto;
+      await tester.pumpWidget(
+        _app(
+          Builder(
+            builder: (context) {
+              contexto = context;
+              return const SizedBox();
+            },
+          ),
+        ),
+      );
+      void igual(TextStyle estilo, TextStyle token) {
+        expect(estilo.fontSize, token.fontSize);
+        expect(estilo.fontWeight, token.fontWeight);
+        expect(estilo.fontFamily, token.fontFamily);
+      }
+
+      igual(
+        EscalaPaginaCampo.tituloSeccion(contexto),
+        TipografiaCampo.tituloSeccion,
+      );
+      igual(
+        EscalaPaginaCampo.tituloFila(contexto),
+        TipografiaCampo.tituloTarjeta,
+      );
+      igual(
+        EscalaPaginaCampo.secundario(contexto),
+        TipografiaCampo.cuerpoSecundario,
+      );
+      igual(EscalaPaginaCampo.cuerpo(contexto), TipografiaCampo.cuerpo);
+      igual(
+        EscalaPaginaCampo.tituloEstado(contexto),
+        TipografiaCampo.tituloPagina,
+      );
+      igual(EscalaPaginaCampo.rotuloGrupo(contexto), TipografiaCampo.etiqueta);
+      // El cuerpo va en el tono suave, no en el negro del texto.
+      expect(
+        EscalaPaginaCampo.cuerpo(contexto).color,
+        PaletaCampo.claroCliente.textoSecundario,
+      );
+    });
+
+    testWidgets('la fila del perfil usa la misma escala', (tester) async {
+      await tester.pumpWidget(
+        _app(
+          const Scaffold(
+            body: GrupoFilasCampo(
+              titulo: 'Mi cuenta',
+              filas: [
+                FilaAjusteCampo(
+                  icono: Icons.lock_outline_rounded,
+                  titulo: 'Contraseña',
+                  detalle: 'Cámbiala con un código',
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+      final titulo = tester.widget<Text>(find.text('Contraseña'));
+      final detalle = tester.widget<Text>(find.text('Cámbiala con un código'));
+      expect(titulo.style!.fontSize, TipografiaCampo.tituloTarjeta.fontSize);
+      expect(
+        detalle.style!.fontSize,
+        TipografiaCampo.cuerpoSecundario.fontSize,
+      );
+    });
+  });
+
+  group('IconoBurbujaCampo', () {
+    testWidgets('es la casilla green-100 de las filas, nunca ámbar', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _app(const Center(child: IconoBurbujaCampo(Icons.chat_outlined))),
+      );
+      final caja = tester.widget<Container>(
+        find.descendant(
+          of: find.byType(IconoBurbujaCampo),
+          matching: find.byType(Container),
+        ),
+      );
+      final decoracion = caja.decoration! as BoxDecoration;
+      final paleta = PaletaCampo.claroCliente;
+      expect(decoracion.color, paleta.acentoContenedor);
+      expect(decoracion.shape, BoxShape.rectangle);
+      expect(
+        tester.getSize(find.byType(IconoBurbujaCampo)),
+        const Size.square(FilaAjusteCampo.ladoIcono),
+      );
+      final icono = tester.widget<Icon>(find.byIcon(Icons.chat_outlined));
+      expect(icono.color, paleta.sobreAcentoContenedor);
+    });
+  });
+}
