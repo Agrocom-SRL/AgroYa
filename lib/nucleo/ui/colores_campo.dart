@@ -60,6 +60,35 @@ abstract final class ColoresCampo {
   /// cifras grandes y en negrita.
   static const Color ambarTextoClaro = Color(0xFFC47F00);
 
+  // --- Tema claro del piloto (ADR 0029): misma familia del cliente,
+  // oscurecida donde hacía falta para AAA (7:1) en todo texto, porque el
+  // piloto trabaja siempre a pleno sol y con guantes. Ratios documentados
+  // en el ADR y vigilados en `test/nucleo/ui/paleta_campo_test.dart`. ---
+
+  /// Texto secundario del piloto (apagadoCliente oscurecido): 7,60:1 sobre
+  /// `fondo`, 8,33:1 sobre `superficie`, 7,08:1 sobre `superficie2`.
+  static const Color apagadoPiloto = Color(0xFF47504C);
+
+  /// Acento del piloto (verdeBosque oscurecido): acción de texto, borde de
+  /// selección y foco. 8,03:1 sobre `fondo`, 8,81:1 sobre `superficie`,
+  /// 7,49:1 sobre `superficie2`, 7,31:1 sobre su contenedor tonal.
+  static const Color verdeBosquePiloto = Color(0xFF155535);
+
+  /// Alerta del piloto (ambar-text oscurecido): 7,65:1 sobre `fondo`,
+  /// 8,40:1 sobre `superficie`, 7,14:1 sobre `superficie2`, 7,43:1 sobre su
+  /// contenedor tonal.
+  static const Color ambarTextoPiloto = Color(0xFF6B4600);
+
+  /// Error del piloto (oscurecido): 7,81:1 sobre `fondo`, 8,57:1 sobre
+  /// `superficie`, 7,28:1 sobre `superficie2`, 7,18:1 sobre su contenedor
+  /// tonal.
+  static const Color errorPiloto = Color(0xFF902323);
+
+  /// Información del piloto (oscurecida): 7,53:1 sobre `fondo`, 8,26:1
+  /// sobre `superficie`, 7,02:1 sobre `superficie2`, 7,11:1 sobre su
+  /// contenedor tonal.
+  static const Color infoPiloto = Color(0xFF135379);
+
   /// Verde pasto: apoyo de marca (relleno de íconos y gráficos, no texto).
   static const Color verdePasto = Color(0xFF4C8C3A);
 

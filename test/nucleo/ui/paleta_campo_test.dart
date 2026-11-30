@@ -150,6 +150,59 @@ void main() {
     );
   });
 
+  test('el claro del piloto cumple AAA en todo texto (ADR 0029): el piloto '
+      'trabaja a pleno sol también en su claro, no solo en el oscuro', () {
+    final p = PaletaCampo.claroPiloto;
+    // [ambar] queda fuera a propósito: es un relleno (CTA, banner), nunca
+    // texto (igual que en sistema-visual.md §2); su par de texto es
+    // [sobreAmbar], comprobado más abajo junto al resto de los contenedores.
+    for (final base in [
+      p.fondo,
+      p.superficie,
+      p.superficieElevada,
+      p.superficie2,
+    ]) {
+      for (final color in [
+        p.texto,
+        p.textoSecundario,
+        p.acentoTexto,
+        p.exito,
+        p.alerta,
+        p.error,
+        p.info,
+      ]) {
+        expect(
+          ContrasteWcag.ratio(color, base),
+          greaterThanOrEqualTo(ContrasteWcag.aaaTexto),
+          reason: '$color sobre $base',
+        );
+      }
+    }
+    expect(
+      ContrasteWcag.ratio(p.sobreAcento, p.acento),
+      greaterThanOrEqualTo(ContrasteWcag.aaaTexto),
+    );
+    // Bonus ya presente en el handoff del cliente: el grafito sobre ámbar
+    // también llega a AAA, aunque el test general solo le exige AA.
+    expect(
+      ContrasteWcag.ratio(p.sobreAmbar, p.ambar),
+      greaterThanOrEqualTo(ContrasteWcag.aaaTexto),
+    );
+    final contenedores = {
+      'contenedor del acento': (p.sobreAcentoContenedor, p.acentoContenedor),
+      'contenedor ámbar': (p.sobreAmbarContenedor, p.ambarContenedor),
+      'contenedor info': (p.sobreInfoContenedor, p.infoContenedor),
+      'contenedor error': (p.sobreErrorContenedor, p.errorContenedor),
+    };
+    contenedores.forEach((nombre, par) {
+      expect(
+        ContrasteWcag.ratio(par.$1, par.$2),
+        greaterThanOrEqualTo(ContrasteWcag.aaaTexto),
+        reason: nombre,
+      );
+    });
+  });
+
   test(
     'el texto secundario del claro cumple AA sobre el fondo del handoff',
     () {
@@ -178,7 +231,7 @@ void main() {
 
   test('construir() instala la paleta del modo en el tema', () {
     final tema = AgrocomThemeCampo.construir(modo: ModoVisualCampo.claro);
-    expect(tema.extension<PaletaCampo>(), PaletaCampo.claro);
+    expect(tema.extension<PaletaCampo>(), PaletaCampo.claroPiloto);
     expect(tema.brightness, Brightness.light);
     // Sin argumentos conserva el modo campo (tema de la app).
     expect(
@@ -211,7 +264,7 @@ void main() {
     );
   });
 
-  test('construir() por flavor: el cliente cambia el claro, no el piloto', () {
+  test('construir() por flavor: cada uno tiene su propio claro', () {
     final cliente = AgrocomThemeCampo.construir(
       modo: ModoVisualCampo.claro,
       flavor: Flavor.cliente,
@@ -220,7 +273,7 @@ void main() {
     expect(cliente.extension<TemaCampo>()?.flavor, Flavor.cliente);
     expect(cliente.extension<TemaCampo>()?.radioBotonPrincipal, 18);
     final piloto = AgrocomThemeCampo.construir(modo: ModoVisualCampo.claro);
-    expect(piloto.extension<PaletaCampo>(), PaletaCampo.claro);
+    expect(piloto.extension<PaletaCampo>(), PaletaCampo.claroPiloto);
     expect(piloto.extension<TemaCampo>()?.radioBotonPrincipal, 999);
     // El oscuro es común a los dos flavors.
     expect(
