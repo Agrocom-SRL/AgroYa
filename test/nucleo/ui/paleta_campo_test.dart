@@ -2,6 +2,7 @@
 // Si un color se toca y deja de cumplir, este test lo dice antes que un
 // usuario bajo el sol.
 
+import 'package:agrocom_field/nucleo/flavor.dart';
 import 'package:agrocom_field/nucleo/ui/contraste_wcag.dart';
 import 'package:agrocom_field/nucleo/ui/paleta_campo.dart';
 import 'package:agrocom_field/nucleo/ui/tema_campo.dart';
@@ -15,9 +16,13 @@ void main() {
     expect(ContrasteWcag.ratio(Colors.white, Colors.white), closeTo(1, 0.001));
   });
 
-  for (final modo in ModoVisualCampo.values) {
-    final p = PaletaCampo.deModo(modo);
-    group('paleta ${modo.name}', () {
+  final paletas = {
+    for (final modo in ModoVisualCampo.values)
+      modo.name: PaletaCampo.deModo(modo),
+    'claro del cliente': PaletaCampo.claroCliente,
+  };
+  for (final MapEntry(key: nombre, value: p) in paletas.entries) {
+    group('paleta $nombre', () {
       test('texto cumple AAA sobre fondo y superficies', () {
         for (final base in [p.fondo, p.superficie, p.superficieElevada]) {
           expect(
@@ -178,6 +183,51 @@ void main() {
     // Sin argumentos conserva el modo campo (tema de la app).
     expect(
       AgrocomThemeCampo.construir().extension<PaletaCampo>(),
+      PaletaCampo.oscuro,
+    );
+  });
+
+  test('el claro del cliente usa los tokens del handoff', () {
+    const p = PaletaCampo.claroCliente;
+    expect(p.cabecera, const Color(0xFF0F3D2A));
+    expect(p.acento, const Color(0xFF1B6B43));
+    expect(p.acentoContenedor, const Color(0xFFE1EDE3));
+    expect(p.texto, const Color(0xFF1F2623));
+    expect(p.textoSecundario, const Color(0xFF5E6A64));
+    expect(p.fondo, const Color(0xFFF3F5F1));
+    expect(p.borde, const Color(0xFFDDE3DC));
+    expect(p.ambar, const Color(0xFFF5A524));
+    expect(p.alerta, const Color(0xFF8A5A00));
+    expect(p.estrella, const Color(0xFFB87A00));
+    expect(p.colorEsqueleto, const Color(0xFFE6EAE4));
+    // Verde profundo con texto blanco y su secundario: AA.
+    expect(
+      ContrasteWcag.ratio(p.sobreCabeceraSecundario, p.cabecera),
+      greaterThanOrEqualTo(ContrasteWcag.aaTexto),
+    );
+    expect(
+      ContrasteWcag.ratio(p.sobreNavegacionActiva, p.navegacionActiva),
+      greaterThanOrEqualTo(ContrasteWcag.aaTexto),
+    );
+  });
+
+  test('construir() por flavor: el cliente cambia el claro, no el piloto', () {
+    final cliente = AgrocomThemeCampo.construir(
+      modo: ModoVisualCampo.claro,
+      flavor: Flavor.cliente,
+    );
+    expect(cliente.extension<PaletaCampo>(), PaletaCampo.claroCliente);
+    expect(cliente.extension<TemaCampo>()?.flavor, Flavor.cliente);
+    expect(cliente.extension<TemaCampo>()?.radioBotonPrincipal, 18);
+    final piloto = AgrocomThemeCampo.construir(modo: ModoVisualCampo.claro);
+    expect(piloto.extension<PaletaCampo>(), PaletaCampo.claro);
+    expect(piloto.extension<TemaCampo>()?.radioBotonPrincipal, 999);
+    // El oscuro es común a los dos flavors.
+    expect(
+      AgrocomThemeCampo.construir(
+        modo: ModoVisualCampo.oscuro,
+        flavor: Flavor.cliente,
+      ).extension<PaletaCampo>(),
       PaletaCampo.oscuro,
     );
   });

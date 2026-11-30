@@ -16,6 +16,45 @@ abstract final class ColoresCampo {
   /// [verdeHoja], así no se lee como verde lechuga bajo un velo sobre foto.
   static const Color verdeHierba = Color(0xFF1A6420);
 
+  // --- Tema claro del cliente (handoff «DronAgro Cliente») ---
+
+  /// Verde profundo (green-900): cabeceras, pestaña activa, contadores y
+  /// texto sobre el verde tenue.
+  static const Color verdeProfundo = Color(0xFF0F3D2A);
+
+  /// Verde bosque (green-700): acento del cliente — bordes de selección y
+  /// foco, enlaces y barra de progreso.
+  static const Color verdeBosque = Color(0xFF1B6B43);
+
+  /// Verde tenue (green-100): chips seleccionados, pastillas de estado y
+  /// casillas de ícono.
+  static const Color verdeTenue = Color(0xFFE1EDE3);
+
+  /// Texto secundario sobre [verdeProfundo] (green-text-on-dark).
+  static const Color sobreVerdeProfundoSecundario = Color(0xFFCFE3D4);
+
+  /// Grafito: texto principal del cliente.
+  static const Color grafitoCliente = Color(0xFF1F2623);
+
+  /// Texto secundario del cliente (muted).
+  static const Color apagadoCliente = Color(0xFF5E6A64);
+
+  /// Borde de campos y divisores del cliente.
+  static const Color bordeCliente = Color(0xFFDDE3DC);
+
+  /// Bloques de carga del cliente: base y brillo.
+  static const Color esqueletoCliente = Color(0xFFE6EAE4);
+  static const Color esqueletoBrilloCliente = Color(0xFFEEF1EC);
+
+  /// Ámbar del cliente: solo acción principal y contador de notificaciones.
+  static const Color ambarCliente = Color(0xFFF5A524);
+
+  /// Ámbar como texto de advertencia («Con obstáculos»).
+  static const Color ambarTextoCliente = Color(0xFF8A5A00);
+
+  /// Estrella de calificación del cliente.
+  static const Color estrellaCliente = Color(0xFFB87A00);
+
   /// Ámbar como texto sobre fondo claro (números de los accesos del inicio):
   /// el ámbar de relleno `#F5A623` no llega a 3:1 sobre blanco; este sí, en
   /// cifras grandes y en negrita.

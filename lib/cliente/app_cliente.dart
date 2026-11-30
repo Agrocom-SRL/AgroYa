@@ -8,6 +8,7 @@ import '../nucleo/auth/bloqueo_biometrico.dart';
 import '../nucleo/conectividad/data/conectividad_falsa.dart';
 import '../nucleo/conectividad/domain/conectividad_servicio.dart';
 import '../nucleo/conectividad/presentation/con_banner_de_red.dart';
+import '../nucleo/flavor.dart';
 import '../nucleo/ui/paleta_campo.dart';
 import '../nucleo/ui/componentes/componentes_campo.dart';
 import '../nucleo/ui/tema_visual/tema_visual_app.dart';
@@ -41,6 +42,7 @@ class AppCliente extends StatelessWidget {
   Widget build(BuildContext context) {
     return TemaVisualApp(
       predeterminado: ModoVisualCampo.claro,
+      flavor: Flavor.cliente,
       almacen: almacenTema,
       construir: (context, tema) => MaterialApp(
         title: 'DronAgro',

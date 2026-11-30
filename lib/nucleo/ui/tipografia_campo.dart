@@ -100,6 +100,86 @@ abstract final class TipografiaCampo {
     color: ColoresCampo.textoPrincipal,
   );
 
+  // --- Escala del cliente (handoff «DronAgro Cliente») ---
+  //
+  // Sin color: lo pone quien la usa desde `context.paleta`.
+
+  /// Saludo del inicio («Hola, Hugo»), 24/800.
+  static const TextStyle saludo = TextStyle(
+    fontFamily: _humano,
+    fontWeight: FontWeight.w800,
+    fontSize: 24,
+    height: 1.2,
+  );
+
+  /// Título de página con «volver» y título de tarjeta grande, 20/800.
+  static const TextStyle tituloPagina = TextStyle(
+    fontFamily: _humano,
+    fontWeight: FontWeight.w800,
+    fontSize: 20,
+    height: 1.2,
+  );
+
+  /// Etiqueta de botón principal, 17/800.
+  static const TextStyle botonPrincipal = TextStyle(
+    fontFamily: _humano,
+    fontWeight: FontWeight.w800,
+    fontSize: 17,
+  );
+
+  /// Etiqueta de campo y de acceso, 14/700.
+  static const TextStyle etiquetaCampo = TextStyle(
+    fontFamily: _humano,
+    fontWeight: FontWeight.w700,
+    fontSize: 14,
+    height: 1.3,
+  );
+
+  /// Texto secundario o de ayuda, 13/500.
+  static const TextStyle ayuda = TextStyle(
+    fontFamily: _humano,
+    fontWeight: FontWeight.w500,
+    fontSize: 13,
+    height: 1.4,
+  );
+
+  /// Pestaña de la barra inferior, chip y etiqueta de stats, 12/600.
+  static const TextStyle minimo = TextStyle(
+    fontFamily: _humano,
+    fontWeight: FontWeight.w600,
+    fontSize: 12,
+  );
+
+  /// Cifra destacada en una línea de tarjeta («62 %»), 17/700 mono.
+  static const TextStyle cifraDato = TextStyle(
+    fontFamily: _mono,
+    fontWeight: FontWeight.w700,
+    fontSize: 17,
+  );
+
+  /// Cifra secundaria («130 de 210 ha»), 13/500 mono.
+  static const TextStyle cifraSecundaria = TextStyle(
+    fontFamily: _mono,
+    fontWeight: FontWeight.w500,
+    fontSize: 13,
+  );
+
+  /// Cifra de contador sobre un círculo, 12/700 mono.
+  static const TextStyle cifraContador = TextStyle(
+    fontFamily: _mono,
+    fontWeight: FontWeight.w700,
+    fontSize: 12,
+    height: 1,
+  );
+
+  /// Cifra héroe (precio por hectárea, total), 36/700 mono.
+  static const TextStyle cifraHeroe = TextStyle(
+    fontFamily: _mono,
+    fontWeight: FontWeight.w700,
+    fontSize: 36,
+    height: 1.1,
+  );
+
   // --- Cifras (JetBrains Mono) ---
   //
   // Toda cifra de negocio (hectáreas, Bs/ha, totales, rondas, calificación)

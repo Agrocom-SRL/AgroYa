@@ -1,14 +1,17 @@
 import 'package:flutter/material.dart';
 
+import '../flavor.dart';
 import 'colores_campo.dart';
 import 'paleta_campo.dart';
 import 'tipografia_campo.dart';
 import 'tokens_campo.dart';
 
-/// Radios y familia monoespaciada del modo "campo" (ADR 0008), como
-/// `ThemeExtension` — así un widget del catálogo puede leerlos de
-/// `Theme.of(context)` en vez de repetir números sueltos, y una pantalla
-/// puede en el futuro ajustar la extensión sin tocar cada widget.
+/// Radios, medidas de componentes y familia monoespaciada, como
+/// `ThemeExtension`: un widget del catálogo los lee de `Theme.of(context)` en
+/// vez de repetir números sueltos. Cada flavor instala la suya: el `piloto`
+/// la predeterminada (modo campo, ADR 0008) y el `cliente` [TemaCampo.cliente]
+/// (handoff «DronAgro Cliente»), así un mismo componente se ve como pide cada
+/// app sin que una pantalla declare medidas propias.
 @immutable
 class TemaCampo extends ThemeExtension<TemaCampo> {
   const TemaCampo({
@@ -17,7 +20,37 @@ class TemaCampo extends ThemeExtension<TemaCampo> {
     this.radioTarjetaChica = RadioCampo.tarjetaCompacta,
     this.radioBadge = 8,
     this.familiaMonoespaciada = 'JetBrains Mono',
+    this.radioBotonPrincipal = RadioCampo.capsula,
+    this.estiloBotonPrincipal = const TextStyle(
+      fontWeight: FontWeight.w700,
+      fontSize: 16,
+    ),
+    this.separacionIconoBoton = 10,
+    this.radioBotonSecundario = RadioCampo.capsula,
+    this.altoBotonSecundario = ObjetivoTactilCampo.guantes,
+    this.bordeBotonSecundario = 1,
+    this.secundarioEnAcento = false,
+    this.radioCampoFormulario = RadioCampo.media,
+    this.bordeFocoCampo = 2,
+    this.anchoIndicadorNavegacion = 56,
+    this.flavor = Flavor.piloto,
   });
+
+  /// El del flavor `cliente`: botón principal de radio 18 y texto 17/800,
+  /// secundario de 48 con borde de 1,5 en el acento, campo con foco de 1,5 e
+  /// indicador de navegación de 64.
+  static const TemaCampo cliente = TemaCampo(
+    radioBotonPrincipal: RadioCampo.tarjetaCompacta,
+    estiloBotonPrincipal: TipografiaCampo.botonPrincipal,
+    separacionIconoBoton: EspaciadoCampo.s,
+    radioBotonSecundario: RadioCampo.campo,
+    altoBotonSecundario: ObjetivoTactilCampo.minimo,
+    bordeBotonSecundario: 1.5,
+    secundarioEnAcento: true,
+    bordeFocoCampo: 1.5,
+    anchoIndicadorNavegacion: 64,
+    flavor: Flavor.cliente,
+  );
 
   final double radioPill;
   final double radioTarjetaGrande;
@@ -29,6 +62,37 @@ class TemaCampo extends ThemeExtension<TemaCampo> {
   /// técnicos: labels, badges, timestamps, notas de estado de sync.
   final String familiaMonoespaciada;
 
+  /// Radio del botón principal (`BotonPrimarioCampo`).
+  final double radioBotonPrincipal;
+
+  /// Etiqueta del botón principal; el color lo pone el botón.
+  final TextStyle estiloBotonPrincipal;
+
+  /// Separación entre el ícono y la etiqueta de un botón.
+  final double separacionIconoBoton;
+
+  /// Radio y alto mínimo del botón secundario (`BotonSecundarioCampo`).
+  final double radioBotonSecundario;
+  final double altoBotonSecundario;
+
+  /// Grosor del borde del botón secundario.
+  final double bordeBotonSecundario;
+
+  /// El botón secundario va en el color de acento (borde y texto) en vez
+  /// del texto principal con borde tenue.
+  final bool secundarioEnAcento;
+
+  /// Radio del campo de formulario y grosor de su borde con foco.
+  final double radioCampoFormulario;
+  final double bordeFocoCampo;
+
+  /// Ancho del indicador del destino activo de la barra inferior.
+  final double anchoIndicadorNavegacion;
+
+  /// La app que instaló este tema (p. ej. para la vista previa de los temas
+  /// en Apariencia).
+  final Flavor flavor;
+
   @override
   TemaCampo copyWith({
     double? radioPill,
@@ -36,6 +100,17 @@ class TemaCampo extends ThemeExtension<TemaCampo> {
     double? radioTarjetaChica,
     double? radioBadge,
     String? familiaMonoespaciada,
+    double? radioBotonPrincipal,
+    TextStyle? estiloBotonPrincipal,
+    double? separacionIconoBoton,
+    double? radioBotonSecundario,
+    double? altoBotonSecundario,
+    double? bordeBotonSecundario,
+    bool? secundarioEnAcento,
+    double? radioCampoFormulario,
+    double? bordeFocoCampo,
+    double? anchoIndicadorNavegacion,
+    Flavor? flavor,
   }) {
     return TemaCampo(
       radioPill: radioPill ?? this.radioPill,
@@ -43,6 +118,18 @@ class TemaCampo extends ThemeExtension<TemaCampo> {
       radioTarjetaChica: radioTarjetaChica ?? this.radioTarjetaChica,
       radioBadge: radioBadge ?? this.radioBadge,
       familiaMonoespaciada: familiaMonoespaciada ?? this.familiaMonoespaciada,
+      radioBotonPrincipal: radioBotonPrincipal ?? this.radioBotonPrincipal,
+      estiloBotonPrincipal: estiloBotonPrincipal ?? this.estiloBotonPrincipal,
+      separacionIconoBoton: separacionIconoBoton ?? this.separacionIconoBoton,
+      radioBotonSecundario: radioBotonSecundario ?? this.radioBotonSecundario,
+      altoBotonSecundario: altoBotonSecundario ?? this.altoBotonSecundario,
+      bordeBotonSecundario: bordeBotonSecundario ?? this.bordeBotonSecundario,
+      secundarioEnAcento: secundarioEnAcento ?? this.secundarioEnAcento,
+      radioCampoFormulario: radioCampoFormulario ?? this.radioCampoFormulario,
+      bordeFocoCampo: bordeFocoCampo ?? this.bordeFocoCampo,
+      anchoIndicadorNavegacion:
+          anchoIndicadorNavegacion ?? this.anchoIndicadorNavegacion,
+      flavor: flavor ?? this.flavor,
     );
   }
 
@@ -56,12 +143,26 @@ class TemaCampo extends ThemeExtension<TemaCampo> {
   }
 }
 
+/// El [TemaCampo] instalado, o el predeterminado si el tema no lo trae (un
+/// `MaterialApp` pelado en una prueba).
+extension TemaCampoContexto on BuildContext {
+  TemaCampo get temaCampo =>
+      Theme.of(this).extension<TemaCampo>() ?? const TemaCampo();
+}
+
 /// Construye el `ThemeData` del sistema visual (docs/diseno/sistema-visual.md)
-/// para uno de los dos [ModoVisualCampo]. Sin argumentos devuelve el modo
-/// campo, el tema de `app.dart` y de todo el catálogo `*Campo`.
+/// para uno de los dos [ModoVisualCampo] y un [Flavor]. Sin argumentos
+/// devuelve el modo campo del `piloto`, el tema de `app.dart` y de todo el
+/// catálogo `*Campo`. Con `flavor: Flavor.cliente` instala el claro del
+/// cliente y [TemaCampo.cliente].
 abstract final class AgrocomThemeCampo {
-  static ThemeData construir({ModoVisualCampo modo = ModoVisualCampo.oscuro}) {
-    final paleta = PaletaCampo.deModo(modo);
+  static ThemeData construir({
+    ModoVisualCampo modo = ModoVisualCampo.oscuro,
+    Flavor flavor = Flavor.piloto,
+  }) {
+    final paleta = PaletaCampo.deModo(modo, flavor: flavor);
+    final esCliente = flavor == Flavor.cliente;
+    final tema = esCliente ? TemaCampo.cliente : const TemaCampo();
     final guantes = modo == ModoVisualCampo.oscuro;
     final altoBoton = guantes
         ? ObjetivoTactilCampo.guantes
@@ -91,12 +192,26 @@ abstract final class AgrocomThemeCampo {
     );
 
     final forma = RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(RadioCampo.pildora),
+      borderRadius: BorderRadius.circular(
+        esCliente ? tema.radioBotonPrincipal : RadioCampo.pildora,
+      ),
     );
-    const estiloBoton = TextStyle(
+    final formaSecundaria = esCliente
+        ? RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(tema.radioBotonSecundario),
+          )
+        : forma;
+    final estiloBoton = esCliente
+        ? tema.estiloBotonPrincipal
+        : const TextStyle(
+            fontFamily: 'Manrope',
+            fontWeight: FontWeight.w700,
+            fontSize: 16,
+          );
+    const estiloSecundarioCliente = TextStyle(
       fontFamily: 'Manrope',
       fontWeight: FontWeight.w700,
-      fontSize: 16,
+      fontSize: 15,
     );
 
     return ThemeData(
@@ -127,13 +242,24 @@ abstract final class AgrocomThemeCampo {
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
-        style: OutlinedButton.styleFrom(
-          foregroundColor: paleta.texto,
-          minimumSize: Size(64, altoBoton),
-          side: BorderSide(color: paleta.bordeFuerte),
-          shape: forma,
-          textStyle: estiloBoton,
-        ),
+        style: esCliente
+            ? OutlinedButton.styleFrom(
+                foregroundColor: paleta.acentoTexto,
+                minimumSize: Size(64, tema.altoBotonSecundario),
+                side: BorderSide(
+                  color: paleta.acento,
+                  width: tema.bordeBotonSecundario,
+                ),
+                shape: formaSecundaria,
+                textStyle: estiloSecundarioCliente,
+              )
+            : OutlinedButton.styleFrom(
+                foregroundColor: paleta.texto,
+                minimumSize: Size(64, altoBoton),
+                side: BorderSide(color: paleta.bordeFuerte),
+                shape: forma,
+                textStyle: estiloBoton,
+              ),
       ),
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: paleta.superficie,
@@ -160,20 +286,20 @@ abstract final class AgrocomThemeCampo {
       ),
       navigationRailTheme: NavigationRailThemeData(
         backgroundColor: paleta.superficie,
-        indicatorColor: paleta.acentoContenedor,
-        selectedIconTheme: IconThemeData(color: paleta.sobreAcentoContenedor),
+        indicatorColor: paleta.navegacionActiva,
+        selectedIconTheme: IconThemeData(color: paleta.sobreNavegacionActiva),
         unselectedIconTheme: IconThemeData(color: paleta.textoSecundario),
         selectedLabelTextStyle: TextStyle(
           fontFamily: 'Manrope',
           fontWeight: FontWeight.w700,
-          color: paleta.texto,
+          color: paleta.etiquetaNavegacionActiva,
         ),
         unselectedLabelTextStyle: TextStyle(
           fontFamily: 'Manrope',
           color: paleta.textoSecundario,
         ),
       ),
-      extensions: [const TemaCampo(), paleta],
+      extensions: [tema, paleta],
     );
   }
 

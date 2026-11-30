@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../flavor.dart';
 import '../paleta_campo.dart';
 import '../tema_campo.dart';
 
@@ -92,11 +93,16 @@ class ConfiguracionTema {
 
   /// Con [elegido] nulo se usa [predeterminado]; el tema es siempre el
   /// mismo para `theme` y `darkTheme`: no se sigue el modo oscuro del sistema.
+  /// [flavor] elige la paleta clara y las medidas de componentes de la app.
   factory ConfiguracionTema.de({
     required ModoVisualCampo? elegido,
     required ModoVisualCampo predeterminado,
+    Flavor flavor = Flavor.piloto,
   }) {
-    final tema = AgrocomThemeCampo.construir(modo: elegido ?? predeterminado);
+    final tema = AgrocomThemeCampo.construir(
+      modo: elegido ?? predeterminado,
+      flavor: flavor,
+    );
     return ConfiguracionTema(claro: tema, oscuro: tema, modo: ThemeMode.light);
   }
 }

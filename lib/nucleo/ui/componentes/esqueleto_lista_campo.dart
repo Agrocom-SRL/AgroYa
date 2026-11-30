@@ -31,8 +31,8 @@ class EsqueletoListaCampo extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final paleta = context.paleta;
-    final base = paleta.texto.withValues(alpha: 0.08);
-    final brillo = paleta.texto.withValues(alpha: 0.16);
+    final base = paleta.colorEsqueleto;
+    final brillo = paleta.colorEsqueletoBrillo;
     final hijos = <Widget>[];
     for (var i = 0; i < bloques.length; i++) {
       final b = bloques[i];

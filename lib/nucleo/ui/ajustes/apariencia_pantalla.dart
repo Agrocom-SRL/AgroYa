@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../marketplace/ui/superficie_marketplace.dart';
 import '../paleta_campo.dart';
+import '../tema_campo.dart';
 import '../tema_visual/tema_visual_cubit.dart';
 import '../tokens_campo.dart';
 
@@ -134,7 +135,7 @@ class _VistaPrevia extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final propia = context.paleta;
-    final p = PaletaCampo.deModo(modo);
+    final p = PaletaCampo.deModo(modo, flavor: context.temaCampo.flavor);
     return AnimatedContainer(
       duration: MovimientoCampo.duracion(context, MovimientoCampo.rapida),
       curve: MovimientoCampo.entrada,

@@ -14,6 +14,14 @@ abstract final class EspaciadoCampo {
   static const double xxl = 32;
   static const double xxxl = 48;
 
+  /// Margen lateral de las pantallas del cliente en teléfono (handoff
+  /// «DronAgro Cliente»).
+  static const double margenCliente = 20;
+
+  /// Separación de las rejillas del cliente (accesos, tarjetas en fila). Es
+  /// la única medida fuera de la escala de 4: la pide el handoff.
+  static const double rejilla = 10;
+
   /// Margen lateral de pantalla: 16 en teléfono, 24 en tableta.
   static double margenLateral(double ancho) => ancho >= 600 ? xl : l;
 }
@@ -38,6 +46,9 @@ abstract final class RadioCampo {
 
   /// Tarjetas.
   static const double tarjeta = 24;
+
+  /// Tarjeta con foto a sangre (la tarjeta destacada del inicio).
+  static const double tarjetaFoto = 26;
 
   /// Botones principales.
   static const double pildora = 28;
