@@ -21,7 +21,10 @@ class OpcionCampo<T> {
 /// - [GrupoOpcionesCampo.chips]: varias elegidas, en filas que se acomodan al
 ///   ancho («Herbicida», «Fungicida»…).
 ///
-/// Sin estado propio: la selección la guarda el cubit de la pantalla.
+/// Lo visible de cada casilla es compacto (40 en el cliente, 48 en el
+/// piloto) y su área táctil llega a 48 o 56; la elegida lleva la marca ámbar
+/// ([OpcionSeleccionableCampo]). Sin estado propio: la selección la guarda el
+/// cubit de la pantalla.
 class GrupoOpcionesCampo<T> extends StatelessWidget {
   /// Selección única con las opciones a lo ancho.
   GrupoOpcionesCampo.segmentado({
@@ -77,9 +80,10 @@ class GrupoOpcionesCampo<T> extends StatelessWidget {
     );
 
     if (_multiple) {
+      // Entre filas no se suma espacio: el margen táctil de cada casilla
+      // ya deja 8 entre lo visible de una fila y la siguiente.
       return Wrap(
         spacing: EspaciadoCampo.s,
-        runSpacing: EspaciadoCampo.s,
         children: [for (final o in opciones) casilla(o)],
       );
     }

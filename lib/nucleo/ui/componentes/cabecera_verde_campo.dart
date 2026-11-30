@@ -99,11 +99,13 @@ class CabeceraVerdeCampo extends StatelessWidget {
   static const double opacidadVeloPastoAbajo = 0.45;
 
   /// Velo del oscuro, arriba: más denso que el del claro para que el pasto
-  /// se vea sin bajar el título blanco de 7:1 (regla AAA del oscuro).
-  static const double opacidadVeloPastoOscuroArriba = 0.62;
+  /// se vea sin bajar el título blanco de 7:1 (regla AAA del oscuro). Es el
+  /// mínimo que lo logra sobre el verde más vivo del pasto (7,09:1 con el
+  /// verde `#24562F` de la cabecera; con 0,62 quedaba en 6,0:1).
+  static const double opacidadVeloPastoOscuroArriba = 0.80;
 
   /// Velo del oscuro, abajo.
-  static const double opacidadVeloPastoOscuroAbajo = 0.72;
+  static const double opacidadVeloPastoOscuroAbajo = 0.85;
 
   /// Si la banda lleva el pasto en este tema: con [conPasto], en los dos
   /// temas de las dos apps.

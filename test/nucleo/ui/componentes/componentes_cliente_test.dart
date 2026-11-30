@@ -152,6 +152,70 @@ void main() {
       );
     });
 
+    testWidgets('lo visible es compacto y el área táctil llega a 48 en el '
+        'cliente y a 56 en el piloto', (tester) async {
+      for (final (flavor, tactil) in [
+        (Flavor.cliente, ObjetivoTactilCampo.minimo),
+        (Flavor.piloto, ObjetivoTactilCampo.guantes),
+      ]) {
+        var toques = 0;
+        await tester.pumpWidget(
+          _app(
+            OpcionSeleccionableCampo(
+              etiqueta: 'Herbicida',
+              seleccionada: false,
+              onTap: () => toques++,
+            ),
+            flavor: flavor,
+          ),
+        );
+        // El tema anima el cambio de flavor: se espera a que termine.
+        await tester.pumpAndSettle();
+        final total = tester.getRect(find.byType(OpcionSeleccionableCampo));
+        final visible = tester.getRect(
+          find.descendant(
+            of: find.byType(OpcionSeleccionableCampo),
+            matching: find.byType(Material),
+          ),
+        );
+        expect(total.height, greaterThanOrEqualTo(tactil), reason: flavor.name);
+        expect(visible.height, lessThan(total.height), reason: flavor.name);
+        expect(
+          visible.height,
+          tactil - OpcionSeleccionableCampo.margenTactil * 2,
+          reason: flavor.name,
+        );
+        // Tocar el margen transparente, fuera de lo visible, también elige.
+        await tester.tapAt(Offset(total.center.dx, total.top + 1));
+        expect(toques, 1, reason: flavor.name);
+      }
+    });
+
+    testWidgets('la elegida lleva la marca ámbar con el ícono en sobreAmbar', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _app(
+          OpcionSeleccionableCampo(
+            etiqueta: 'Líquido',
+            icono: Icons.water_drop_outlined,
+            seleccionada: true,
+            onTap: () {},
+          ),
+        ),
+      );
+      const paleta = PaletaCampo.claroCliente;
+      final disco = tester.widget<Container>(
+        find.descendant(
+          of: find.byType(MarcaElegidaCampo),
+          matching: find.byType(Container),
+        ),
+      );
+      expect((disco.decoration! as BoxDecoration).color, paleta.ambar);
+      final icono = tester.widget<Icon>(find.byIcon(Icons.water_drop_outlined));
+      expect(icono.color, paleta.sobreAmbar);
+    });
+
     testWidgets('segmentado elige una sola', (tester) async {
       String? elegido = 'liquido';
       await tester.pumpWidget(

@@ -15,7 +15,9 @@ Widget _app(Widget hijo, {ModoVisualCampo modo = ModoVisualCampo.claro}) =>
     );
 
 void main() {
-  testWidgets('mide 72 o más, se anuncia y avisa el toque', (tester) async {
+  testWidgets('mide 56 o más (guantes), se anuncia y avisa el toque', (
+    tester,
+  ) async {
     var tocada = 0;
     await tester.pumpWidget(
       _app(
@@ -75,6 +77,16 @@ void main() {
       final titulo = tester.widget<Text>(find.text('Ocupado'));
       final detalle = tester.widget<Text>(
         find.text('No te avisamos de solicitudes nuevas.'),
+      );
+      // La casilla elegida es el ámbar de lo elegido, con el ícono legible.
+      final casilla = tester.widget<Icon>(
+        find.byIcon(Icons.do_not_disturb_on_outlined),
+      );
+      expect(casilla.color, paleta.sobreAmbar);
+      expect(
+        ContrasteWcag.ratio(paleta.sobreAmbar, paleta.ambar),
+        greaterThanOrEqualTo(ContrasteWcag.aaaTexto),
+        reason: modo.name,
       );
       for (final t in [titulo, detalle]) {
         expect(t.style!.color, paleta.sobreAcentoContenedor);

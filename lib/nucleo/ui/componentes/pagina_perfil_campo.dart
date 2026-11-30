@@ -62,9 +62,10 @@ abstract final class EscalaPaginaCampo {
 /// sobre el fondo de la paleta con tarjetas blancas ([TarjetaPaginaCampo],
 /// [GrupoFilasCampo]); sin borde en el `cliente` y con el borde tenue de la
 /// tarjeta compacta en el `piloto`. Es la misma forma en los dos flavors
-/// (ADR 0029). En claro (y en el oscuro del cliente) el título blanco queda
-/// en 4,5:1 o más sobre el pasto bajo el velo; en el oscuro de campo del
-/// piloto la banda es sólida, blanco sobre `#24562F` (8,6:1, AAA). La banda
+/// (ADR 0029). En claro el título blanco queda en 4,5:1 o más sobre el
+/// pasto bajo el velo; en el oscuro (las dos apps) el pasto se ve bajo un
+/// velo de `#24562F` más denso (0,80 a 0,85) y el título blanco queda en
+/// 7:1 o más (AAA). La banda
 /// de la página solo lleva el título en `sobreCabecera`: el secundario de
 /// cabecera (6,4:1 en el oscuro) no se usa en el piloto.
 ///

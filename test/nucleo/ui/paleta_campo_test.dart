@@ -150,6 +150,51 @@ void main() {
     );
   });
 
+  test('el fondo del oscuro es casi negro y neutro: los verdes se distinguen '
+      'de él', () {
+    final p = PaletaCampo.oscuro;
+    final fondo = p.fondo;
+    // Neutro: sus canales no se separan más de 4 (no es un verde profundo).
+    final canales = [fondo.r, fondo.g, fondo.b].map((c) => (c * 255).round());
+    expect(
+      canales.reduce((a, b) => a > b ? a : b) -
+          canales.reduce((a, b) => a < b ? a : b),
+      lessThanOrEqualTo(4),
+    );
+    // No es negro puro, y es más oscuro que toda superficie.
+    expect(fondo, isNot(const Color(0xFF000000)));
+    for (final superficie in [
+      p.superficie,
+      p.superficieElevada,
+      p.superficie2,
+    ]) {
+      expect(fondo.computeLuminance(), lessThan(superficie.computeLuminance()));
+    }
+    // La cabecera verde se separa del fondo (2:1 o más) y los contenedores
+    // verdes son más claros que él.
+    expect(ContrasteWcag.ratio(p.cabecera, fondo), greaterThanOrEqualTo(2));
+    for (final verde in [p.acentoContenedor, p.navegacionActiva]) {
+      expect(verde.computeLuminance(), greaterThan(fondo.computeLuminance()));
+    }
+  });
+
+  test('el ámbar resalta lo elegido con su par legible en todo tema', () {
+    for (final p in [
+      PaletaCampo.claroCliente,
+      PaletaCampo.claroPiloto,
+      PaletaCampo.oscuro,
+    ]) {
+      expect(
+        ContrasteWcag.ratio(p.sobreAmbar, p.ambar),
+        greaterThanOrEqualTo(ContrasteWcag.aaTexto),
+      );
+      expect(
+        ContrasteWcag.ratio(p.sobreAmbarContenedor, p.ambarContenedor),
+        greaterThanOrEqualTo(ContrasteWcag.aaTexto),
+      );
+    }
+  });
+
   test('el claro del piloto cumple AAA en el texto neutro y semántico y usa el '
       'verde del cliente (ADR 0029)', () {
     final p = PaletaCampo.claroPiloto;

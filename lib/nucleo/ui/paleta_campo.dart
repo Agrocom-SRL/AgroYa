@@ -4,8 +4,8 @@ import '../flavor.dart';
 import 'colores_campo.dart';
 
 /// Los dos modos visuales del marketplace: [claro] (el predeterminado de los
-/// dos flavors) y [oscuro] (alto contraste AAA sobre verde profundo, no negro
-/// puro). Cualquier modo es válido en cualquier flavor y se elige en el
+/// dos flavors) y [oscuro] (alto contraste AAA sobre un fondo casi negro y
+/// neutro, no negro puro). Cualquier modo es válido en cualquier flavor y se elige en el
 /// perfil; cada flavor tiene su propia paleta clara —
 /// [PaletaCampo.claroCliente] (AA, uso cotidiano) y [PaletaCampo.claroPiloto]
 /// (AAA, modo de campo, ADR 0029) — porque el piloto trabaja siempre a pleno
