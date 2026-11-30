@@ -1065,7 +1065,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get ofertasUltimaRondaSoloPuedes =>
-      'Última ronda: solo puedes elegirlo o rechazarlo.';
+      'Última ronda: solo puedes aceptarla o rechazarla.';
 
   @override
   String ofertasEsperandoRespuesta(String primerNombre) {
@@ -5055,7 +5055,7 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get ofertasFiltrosTitulo => 'Ordenar y filtrar ofertas';
+  String get ofertasFiltrosTitulo => 'Filtrar ofertas';
 
   @override
   String get ofertasFiltrosOrdenarPor => 'Ordenar por';
@@ -5128,6 +5128,198 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get ofertasPorQueEsePrecio => 'Por qué ese precio';
+
+  @override
+  String get ofertasTitulo => 'Ofertas';
+
+  @override
+  String ofertasResumenSolicitud(
+    String cultivo,
+    String lote,
+    String hectareas,
+  ) {
+    return '$cultivo · $lote · $hectareas';
+  }
+
+  @override
+  String get ofertasTuPrecio => 'Tu precio';
+
+  @override
+  String ofertasCantidad(int cantidad) {
+    String _temp0 = intl.Intl.pluralLogic(
+      cantidad,
+      locale: localeName,
+      other: '$cantidad ofertas',
+      one: '1 oferta',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get ofertasOrdenar => 'Ordenar ofertas';
+
+  @override
+  String ofertasOrdenSemantica(String orden) {
+    return 'Orden de las ofertas: $orden. Toca para cambiarlo';
+  }
+
+  @override
+  String get ofertasOrdenRecomendadoDetalle =>
+      'Pilotos de Agrocom primero, luego por calificación';
+
+  @override
+  String ofertasAlias(String letra) {
+    return 'Piloto $letra';
+  }
+
+  @override
+  String get ofertasTipoPropio => 'Propio de Agrocom';
+
+  @override
+  String get ofertasTipoIndependiente => 'Independiente';
+
+  @override
+  String get ofertasTipoDuenoDrones => 'Dueño de drones';
+
+  @override
+  String ofertasEstadoTeContraoferto(int numero) {
+    return 'Te contraofertó · ronda $numero';
+  }
+
+  @override
+  String get ofertasEstadoUltimaRonda => 'Última ronda';
+
+  @override
+  String get ofertasPorHa => '/ha';
+
+  @override
+  String get ofertasTotal => 'Total';
+
+  @override
+  String ofertasCantidadCalificaciones(int cantidad) {
+    return '($cantidad)';
+  }
+
+  @override
+  String ofertasResumenTarjeta(
+    String alias,
+    String calificacion,
+    String precioHa,
+    String total,
+    String estado,
+  ) {
+    return '$alias, $calificacion. Ofrece $precioHa por hectárea, total $total. $estado.';
+  }
+
+  @override
+  String ofertasCalificacionSemantica(String nota, int cantidad) {
+    String _temp0 = intl.Intl.pluralLogic(
+      cantidad,
+      locale: localeName,
+      other: '$cantidad trabajos calificados',
+      one: '1 trabajo calificado',
+    );
+    return 'calificación $nota de 5 en $_temp0';
+  }
+
+  @override
+  String get ofertasVerOferta => 'Ver oferta';
+
+  @override
+  String get ofertasAceptarYAdjudicar => 'Aceptar y adjudicar';
+
+  @override
+  String get ofertasNotaPrivacidad =>
+      'Verás el nombre y teléfono del piloto cuando adjudiques.';
+
+  @override
+  String ofertasConfirmarTitulo(String alias) {
+    return '¿Adjudicar a $alias?';
+  }
+
+  @override
+  String ofertasConfirmarDetalle(
+    String precioHa,
+    String total,
+    String hectareas,
+  ) {
+    return 'Quedan acordados $precioHa por hectárea: unos $total por $hectareas. Las demás ofertas se cierran y verás el nombre y teléfono del piloto.';
+  }
+
+  @override
+  String get ofertasConfirmarAdjudicar => 'Sí, adjudicar';
+
+  @override
+  String get ofertasEnviandoRespuesta => 'Enviando tu respuesta…';
+
+  @override
+  String get ofertasSinRedAcciones =>
+      'Sin conexión. Para aceptar, contraofertar o rechazar necesitas señal: desliza hacia abajo para volver a cargar.';
+
+  @override
+  String get ofertasCuentaPendiente =>
+      'Tu cuenta está en revisión. Puedes ver las ofertas; para aceptarlas o contraofertar necesitamos aprobar tu identidad.';
+
+  @override
+  String get ofertasCuentaRechazada =>
+      'No pudimos aprobar tu cuenta. Puedes ver las ofertas, pero no aceptarlas ni contraofertar. Escríbenos para revisarla.';
+
+  @override
+  String get ofertasCuentaSuspendida =>
+      'Tu cuenta está suspendida: no puedes aceptar ni contraofertar ofertas.';
+
+  @override
+  String ofertasCambioMientrasDecidias(String motivo) {
+    return 'La oferta cambió mientras decidías. $motivo Actualizamos la lista.';
+  }
+
+  @override
+  String ofertasRondaLinea(int numero, String quien, String precioHa) {
+    return 'Ronda $numero · $quien: $precioHa/ha';
+  }
+
+  @override
+  String get ofertasTu => 'Tú';
+
+  @override
+  String contraofertaTitulo(String alias) {
+    return 'Contraofertar a $alias';
+  }
+
+  @override
+  String contraofertaRonda(int numero) {
+    return 'Ronda $numero · tu respuesta reemplaza la oferta vigente';
+  }
+
+  @override
+  String get contraofertaSuOferta => 'Su oferta';
+
+  @override
+  String get contraofertaTuPrecioInicial => 'Tu precio inicial';
+
+  @override
+  String get contraofertaLeyenda => 'tu contraoferta por ha';
+
+  @override
+  String get contraofertaEtiquetaSelector => 'Tu contraoferta por hectárea';
+
+  @override
+  String get contraofertaBajar => 'Bajar Bs 1';
+
+  @override
+  String get contraofertaSubir => 'Subir Bs 1';
+
+  @override
+  String contraofertaTotal(String hectareas, String precioHa) {
+    return 'Total · $hectareas × $precioHa';
+  }
+
+  @override
+  String get contraofertaMensaje => 'Mensaje';
+
+  @override
+  String get contraofertaMensajeAyuda =>
+      'Explica tu precio; el piloto lo lee junto a tu contraoferta.';
 
   @override
   String get avisosCanalNuevasSolicitudes => 'Nuevas solicitudes';
