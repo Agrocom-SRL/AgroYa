@@ -6500,6 +6500,19 @@ class AppLocalizationsEs extends AppLocalizations {
   String get aparienciaTemaOscuro => 'Oscuro';
 
   @override
+  String get aparienciaProporcionNeutros => 'Neutros 60 %';
+
+  @override
+  String get aparienciaProporcionVerde => 'Verde 30 %';
+
+  @override
+  String get aparienciaProporcionAmbar => 'Ámbar 10 %';
+
+  @override
+  String get aparienciaProporcionAccesible =>
+      'Los dos temas usan 60 % de neutros, 30 % de verde y 10 % de ámbar, el color de la acción principal y de lo urgente.';
+
+  @override
   String get perfilCliMetricas => 'Métricas';
 
   @override

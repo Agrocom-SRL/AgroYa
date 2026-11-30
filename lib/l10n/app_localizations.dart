@@ -10419,6 +10419,30 @@ abstract class AppLocalizations {
   /// **'Oscuro'**
   String get aparienciaTemaOscuro;
 
+  /// No description provided for @aparienciaProporcionNeutros.
+  ///
+  /// In es, this message translates to:
+  /// **'Neutros 60 %'**
+  String get aparienciaProporcionNeutros;
+
+  /// No description provided for @aparienciaProporcionVerde.
+  ///
+  /// In es, this message translates to:
+  /// **'Verde 30 %'**
+  String get aparienciaProporcionVerde;
+
+  /// No description provided for @aparienciaProporcionAmbar.
+  ///
+  /// In es, this message translates to:
+  /// **'Ámbar 10 %'**
+  String get aparienciaProporcionAmbar;
+
+  /// No description provided for @aparienciaProporcionAccesible.
+  ///
+  /// In es, this message translates to:
+  /// **'Los dos temas usan 60 % de neutros, 30 % de verde y 10 % de ámbar, el color de la acción principal y de lo urgente.'**
+  String get aparienciaProporcionAccesible;
+
   /// No description provided for @perfilCliMetricas.
   ///
   /// In es, this message translates to:
