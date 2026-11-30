@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../l10n/app_localizations.dart';
@@ -191,16 +192,30 @@ class _VistaSolicitar extends StatelessWidget {
             ),
           );
         }
+        // Arriba no hay área segura: la banda de pasto pinta bajo la barra
+        // de estado y suma su margen.
         return SafeArea(
+          top: false,
           child: LayoutBuilder(
             builder: (context, limites) {
               final dividido =
                   ClasePantallaCampo.deAncho(limites.maxWidth) ==
                   ClasePantallaCampo.expandido;
+              Widget conBanda(Widget cuerpo) => Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  _Encabezado(estado: estado, conPaso: false),
+                  Expanded(child: cuerpo),
+                ],
+              );
               return switch (estado.carga) {
-                CargaSolicitud.cargando => _Cargando(dividido: dividido),
-                CargaSolicitud.error => _ErrorDeCarga(
-                  alReintentar: context.read<SolicitarCubit>().cargar,
+                CargaSolicitud.cargando => conBanda(
+                  _Cargando(dividido: dividido),
+                ),
+                CargaSolicitud.error => conBanda(
+                  _ErrorDeCarga(
+                    alReintentar: context.read<SolicitarCubit>().cargar,
+                  ),
                 ),
                 CargaSolicitud.lista =>
                   dividido
@@ -338,7 +353,9 @@ class _PropiedadConMapa extends StatelessWidget {
         // con un tercio del alto y la lista se desplaza debajo. Si no hay
         // lugar para los dos (texto muy ampliado en un teléfono chico), solo
         // la lista: los pines no reemplazan a las filas.
-        final conMapa = limites.maxHeight >= 300;
+        // Sin propiedades guardadas el mapa no tiene nada que mostrar: el
+        // estado vacío y «Agregar propiedad» suben a la vista.
+        final conMapa = limites.maxHeight >= 300 && estado.lotes.isNotEmpty;
         final alto = (limites.maxHeight * 0.34).clamp(120.0, 320.0);
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -385,16 +402,20 @@ class _PropiedadConMapa extends StatelessWidget {
   }
 }
 
-/// «←  Publicar solicitud  2 de 4  ✕» y el indicador de los cuatro pasos,
-/// todo en una fila: a la izquierda la flecha que vuelve al paso anterior
-/// (desde el paso 2; en el 1 no hay paso anterior), el título, «N de 4» y, a
-/// la derecha, la ✕ que cierra el flujo. Con el texto muy ampliado el título
-/// baja a su propia línea, en la fila queda «2 de 4 · Aplicación» entre la
-/// flecha y la ✕ y el indicador muestra solo las barras: nada se solapa.
+/// La cabecera del flujo: la banda verde con el pasto de las páginas de
+/// información (como Datos personales), con la flecha que vuelve al paso
+/// anterior (desde el paso 2; en el 1 no hay paso anterior), el título y la
+/// ✕ que cierra el flujo en una fila y, debajo del título, «N de 4» en
+/// blanco: nada queda apretado en la esquina. Bajo la banda, sobre el fondo,
+/// el indicador de los cuatro pasos. Con el texto muy ampliado «N de 4»
+/// suma el nombre del paso y el indicador muestra solo las barras.
+///
+/// Sin [conPaso] (mientras carga o si no cargó) solo el título y la ✕.
 class _Encabezado extends StatelessWidget {
-  const _Encabezado({required this.estado});
+  const _Encabezado({required this.estado, this.conPaso = true});
 
   final SolicitarEstado estado;
+  final bool conPaso;
 
   @override
   Widget build(BuildContext context) {
@@ -404,16 +425,18 @@ class _Encabezado extends StatelessWidget {
     final indice = estado.paso.index;
     final cubit = context.read<SolicitarCubit>();
     final ampliado = MediaQuery.textScalerOf(context).scale(10) > 13;
+    final arriba = MediaQuery.paddingOf(context).top;
     const tamano = BoxConstraints.tightFor(
       width: ObjetivoTactilCampo.minimo,
       height: ObjetivoTactilCampo.minimo,
     );
-    final atras = indice == 0
+    final atras = !conPaso || indice == 0
         ? null
         : IconButton(
             key: const ValueKey('solicitar-atras'),
             tooltip: l10n.solicitarPasoAnterior,
             constraints: tamano,
+            color: paleta.sobreCabecera,
             onPressed: estado.enviando ? null : cubit.retroceder,
             icon: const Icon(Icons.arrow_back_rounded),
           );
@@ -421,6 +444,7 @@ class _Encabezado extends StatelessWidget {
       key: const ValueKey('solicitar-cerrar'),
       tooltip: l10n.publicarLoteCerrar,
       constraints: tamano,
+      color: paleta.sobreCabecera,
       onPressed: estado.enviando
           ? null
           : () => Navigator.of(context).maybePop(),
@@ -430,62 +454,111 @@ class _Encabezado extends StatelessWidget {
       header: true,
       child: Text(
         l10n.solicitarPublicarSolicitud,
-        style: TipografiaCampo.tituloPagina.copyWith(color: paleta.texto),
-      ),
-    );
-    final cuenta = l10n.publicarPasoDe(indice + 1, total);
-    final pasoDe = ExcludeSemantics(
-      child: Text(
-        ampliado ? '$cuenta · ${estado.paso.etiquetaL10n(l10n)}' : cuenta,
-        style: TipografiaCampo.cifraSecundaria.copyWith(
-          color: paleta.textoSecundario,
+        style: TipografiaCampo.tituloPagina.copyWith(
+          color: paleta.sobreCabecera,
         ),
       ),
     );
-    const margen = EdgeInsets.symmetric(
-      horizontal: EspaciadoCampo.margenCliente,
+    final cuenta = l10n.publicarPasoDe(indice + 1, total);
+    // El blanco pleno (no el secundario de la cabecera): sobre el pasto,
+    // solo el blanco llega a 4,5:1.
+    final pasoDe = ExcludeSemantics(
+      child: Text(
+        ampliado ? '$cuenta · ${estado.paso.etiquetaL10n(l10n)}' : cuenta,
+        key: const ValueKey('solicitar-paso-de'),
+        style: TipografiaCampo.cifraSecundaria.copyWith(
+          color: paleta.sobreCabecera,
+          fontWeight: FontWeight.w700,
+        ),
+      ),
     );
     // Sin flecha, el título alinea con el margen del contenido.
-    final inicio =
-        atras ??
-        const SizedBox(width: EspaciadoCampo.margenCliente - EspaciadoCampo.s);
-    return Padding(
-      padding: const EdgeInsets.only(top: EspaciadoCampo.s),
+    final sangria = atras == null
+        ? EspaciadoCampo.margenCliente - EspaciadoCampo.s
+        : ObjetivoTactilCampo.minimo + EspaciadoCampo.xs;
+    const forma = BorderRadius.vertical(
+      bottom: Radius.circular(CabeceraVerdeCampo.radio),
+    );
+    final contenido = Padding(
+      padding: EdgeInsets.fromLTRB(
+        EspaciadoCampo.s,
+        arriba + EspaciadoCampo.s,
+        EspaciadoCampo.s,
+        EspaciadoCampo.l,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
         children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: EspaciadoCampo.s),
-            child: Row(
-              children: [
-                inicio,
-                if (atras != null) const SizedBox(width: EspaciadoCampo.xs),
-                if (ampliado)
-                  Expanded(child: pasoDe)
-                else ...[
-                  Expanded(child: titulo),
-                  const SizedBox(width: EspaciadoCampo.s),
-                  pasoDe,
-                ],
-                const SizedBox(width: EspaciadoCampo.xs),
-                cerrar,
-              ],
-            ),
+          Row(
+            children: [
+              atras ?? SizedBox(width: sangria),
+              if (atras != null) const SizedBox(width: EspaciadoCampo.xs),
+              Expanded(child: titulo),
+              const SizedBox(width: EspaciadoCampo.xs),
+              cerrar,
+            ],
           ),
-          if (ampliado) Padding(padding: margen, child: titulo),
-          const SizedBox(height: EspaciadoCampo.xs),
-          Padding(
-            padding: margen,
-            child: IndicadorPasosCampo(
-              pasos: [
-                for (final p in PasoSolicitud.values) p.etiquetaL10n(l10n),
-              ],
-              actual: indice,
-              soloBarras: ampliado,
+          if (conPaso)
+            Padding(
+              padding: EdgeInsetsDirectional.only(start: sangria),
+              child: pasoDe,
             ),
-          ),
         ],
       ),
+    );
+    final banda = AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light,
+      child: Container(
+        decoration: BoxDecoration(color: paleta.cabecera, borderRadius: forma),
+        child: ClipRRect(
+          borderRadius: forma,
+          child: Stack(
+            children: [
+              const Positioned.fill(child: FondoPastoCampo()),
+              Positioned.fill(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        paleta.cabecera.withValues(
+                          alpha: CabeceraVerdeCampo.opacidadVeloPastoArriba,
+                        ),
+                        paleta.cabecera.withValues(
+                          alpha: CabeceraVerdeCampo.opacidadVeloPastoAbajo,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              contenido,
+            ],
+          ),
+        ),
+      ),
+    );
+    if (!conPaso) return banda;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        banda,
+        Padding(
+          padding: const EdgeInsets.fromLTRB(
+            EspaciadoCampo.margenCliente,
+            EspaciadoCampo.m,
+            EspaciadoCampo.margenCliente,
+            0,
+          ),
+          child: IndicadorPasosCampo(
+            pasos: [for (final p in PasoSolicitud.values) p.etiquetaL10n(l10n)],
+            actual: indice,
+            soloBarras: ampliado,
+          ),
+        ),
+      ],
     );
   }
 }

@@ -299,6 +299,8 @@ class _Contenido extends StatelessWidget {
                       icono: Icons.star_outline_rounded,
                       etiqueta: l10n.menuMisCalificaciones,
                       contador: resumen.porCalificar.length,
+                      // Calificar pide una respuesta: el contador en ámbar.
+                      tonoContador: TonoContador.aviso,
                       onTap: () => _abrirCalificaciones(context),
                     ),
                     AccesoRapidoCampo(
@@ -906,6 +908,7 @@ class _Accesos extends StatelessWidget {
               icono: a.icono,
               etiqueta: a.etiqueta,
               contador: a.contador,
+              tonoContador: a.tonoContador,
               onTap: a.onTap,
               apilado: apilado,
             ),
