@@ -223,7 +223,6 @@ class _Contenido extends StatelessWidget {
         ? BotonSecundarioCampo(
             key: const ValueKey('cambiar-precio'),
             anchoCompleto: true,
-            icono: Icons.edit_outlined,
             texto: l10n.solicitudesEditarPrecio,
             onPressed: estado.enCurso ? null : () => _cambiarPrecio(context, s),
           )

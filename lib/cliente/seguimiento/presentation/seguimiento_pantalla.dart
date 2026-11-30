@@ -158,7 +158,7 @@ class _Contenido extends StatelessWidget {
                   physics: const AlwaysScrollableScrollPhysics(),
                   padding: EdgeInsets.fromLTRB(
                     margen,
-                    EspaciadoCampo.s,
+                    EspaciadoCampo.l,
                     margen,
                     EspaciadoCampo.xl,
                   ),

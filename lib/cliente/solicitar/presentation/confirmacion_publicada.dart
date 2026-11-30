@@ -13,6 +13,9 @@ import '../../solicitudes/domain/solicitud.dart';
 /// Alto máximo de la foto a sangre de la confirmación.
 const _altoFotoMaximo = 280.0;
 
+/// Lado del círculo del check.
+const _ladoCheck = 44.0;
+
 /// Ancho máximo de lectura del cuerpo y del pie en tableta.
 const _anchoMaximo = 560.0;
 
@@ -47,8 +50,8 @@ class ConfirmacionPublicada extends StatelessWidget {
       if (s.cultivo.trim().isNotEmpty) s.cultivo,
       s.lote.nombre,
     ].join(' · ');
-    final altoFoto = (MediaQuery.sizeOf(context).height * 0.3).clamp(
-      160.0,
+    final altoFoto = (MediaQuery.sizeOf(context).height * 0.24).clamp(
+      140.0,
       _altoFotoMaximo,
     );
     const forma = BorderRadius.vertical(
@@ -105,7 +108,7 @@ class ConfirmacionPublicada extends StatelessWidget {
               child: SingleChildScrollView(
                 padding: const EdgeInsets.fromLTRB(
                   EspaciadoCampo.margenCliente,
-                  EspaciadoCampo.xl,
+                  EspaciadoCampo.l,
                   EspaciadoCampo.margenCliente,
                   EspaciadoCampo.l,
                 ),
@@ -113,34 +116,39 @@ class ConfirmacionPublicada extends StatelessWidget {
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Align(
-                        alignment: AlignmentDirectional.centerStart,
-                        child: ExcludeSemantics(
-                          child: Container(
-                            width: ObjetivoTactilCampo.guantes,
-                            height: ObjetivoTactilCampo.guantes,
-                            decoration: BoxDecoration(
-                              color: paleta.acentoContenedor,
-                              shape: BoxShape.circle,
-                            ),
-                            child: Icon(
-                              Icons.check_rounded,
-                              size: 32,
-                              color: paleta.sobreAcentoContenedor,
+                      // El check junto al título: en un teléfono chico, lo
+                      // publicado y su total quedan a la vista sin desplazar.
+                      Row(
+                        children: [
+                          ExcludeSemantics(
+                            child: Container(
+                              width: _ladoCheck,
+                              height: _ladoCheck,
+                              decoration: BoxDecoration(
+                                color: paleta.acentoContenedor,
+                                shape: BoxShape.circle,
+                              ),
+                              child: Icon(
+                                Icons.check_rounded,
+                                size: 26,
+                                color: paleta.sobreAcentoContenedor,
+                              ),
                             ),
                           ),
-                        ),
-                      ),
-                      const SizedBox(height: EspaciadoCampo.l),
-                      Semantics(
-                        header: true,
-                        liveRegion: true,
-                        child: Text(
-                          l10n.publicarConfirmacionTitulo,
-                          style: TipografiaCampo.saludo.copyWith(
-                            color: paleta.texto,
+                          const SizedBox(width: EspaciadoCampo.m),
+                          Expanded(
+                            child: Semantics(
+                              header: true,
+                              liveRegion: true,
+                              child: Text(
+                                l10n.publicarConfirmacionTitulo,
+                                style: TipografiaCampo.tituloPagina.copyWith(
+                                  color: paleta.texto,
+                                ),
+                              ),
+                            ),
                           ),
-                        ),
+                        ],
                       ),
                       const SizedBox(height: EspaciadoCampo.s),
                       Text(
@@ -149,7 +157,7 @@ class ConfirmacionPublicada extends StatelessWidget {
                           color: paleta.textoSecundario,
                         ),
                       ),
-                      const SizedBox(height: EspaciadoCampo.l),
+                      const SizedBox(height: EspaciadoCampo.m),
                       _TarjetaPublicada(
                         foto: ImagenesCampo.deCultivo(s.cultivo),
                         titulo: titulo,

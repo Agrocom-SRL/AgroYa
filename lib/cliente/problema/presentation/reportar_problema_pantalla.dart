@@ -178,6 +178,22 @@ class _Formulario extends StatelessWidget {
                 helperText: l10n.problemaDetalleAyuda,
                 helperMaxLines: 3,
                 alignLabelWithHint: true,
+                // El campo del cliente: superficie blanca, borde de control
+                // y foco en el acento (como el comentario de Calificar).
+                filled: true,
+                fillColor: paleta.superficie,
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(RadioCampo.campo),
+                  borderSide: BorderSide(color: paleta.bordeFuerte),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(RadioCampo.campo),
+                  borderSide: BorderSide(color: paleta.acento, width: 1.5),
+                ),
+                disabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(RadioCampo.campo),
+                  borderSide: BorderSide(color: paleta.borde),
+                ),
               ),
             ),
             const SizedBox(height: EspaciadoCampo.m),
