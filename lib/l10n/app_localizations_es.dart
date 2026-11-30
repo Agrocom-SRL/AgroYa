@@ -1940,7 +1940,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String inicioPorcentaje(String valor) {
-    return '$valor %';
+    return '$valor %';
   }
 
   @override
@@ -1958,6 +1958,9 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get inicioCuentaRechazada =>
       'Tu cuenta no fue aprobada. Revisa tu verificación de identidad para poder publicar solicitudes.';
+
+  @override
+  String get inicioCuentaIrAPerfil => 'Ir a mi perfil';
 
   @override
   String get inicioCuentaSuspendida =>

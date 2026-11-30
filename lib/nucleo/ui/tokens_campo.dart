@@ -22,6 +22,11 @@ abstract final class EspaciadoCampo {
   /// la única medida fuera de la escala de 4: la pide el handoff.
   static const double rejilla = 10;
 
+  /// Separación entre bloques de una pantalla del cliente (tarjeta
+  /// destacada, «Mis campos», accesos): el handoff pide 16–18 y el inicio
+  /// usa 18.
+  static const double bloque = 18;
+
   /// Margen lateral de pantalla: 16 en teléfono, 24 en tableta.
   static double margenLateral(double ancho) => ancho >= 600 ? xl : l;
 }
@@ -58,6 +63,24 @@ abstract final class RadioCampo {
 
   /// Cápsula completa (insignias, indicadores de estado).
   static const double capsula = 999;
+}
+
+/// Medidas de los bloques de un esqueleto de carga que imitan texto o una
+/// tarjeta del catálogo, para que la pantalla no declare números sueltos.
+abstract final class EsqueletoMedidasCampo {
+  /// Línea de texto chico (13–14), p. ej. «Buenos días».
+  static const double altoLineaChica = 14;
+  static const double anchoLineaChica = 96;
+
+  /// Línea de saludo o título (22–24), p. ej. «Hola, Hugo».
+  static const double altoLineaTitulo = 24;
+  static const double anchoLineaTitulo = 160;
+
+  /// Tarjeta miniatura con foto («Mis campos»): foto de 72, nombre y dato.
+  static const double altoMiniaturaFoto = 128;
+
+  /// Acceso rápido en fila con la etiqueta en dos líneas.
+  static const double altoAccesoRapido = 56;
 }
 
 /// Tamaño mínimo de un objetivo táctil: 48 en la app general (Material),

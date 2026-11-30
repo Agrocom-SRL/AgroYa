@@ -100,7 +100,11 @@ class InicioClientePantalla extends StatelessWidget {
                 child: cuerpo,
               ),
             ),
-            _Pie(cuenta: cuenta, alSolicitar: alSolicitar),
+            _Pie(
+              cuenta: cuenta,
+              alSolicitar: alSolicitar,
+              alVerPerfil: alVerPerfil,
+            ),
           ],
         );
       },
@@ -116,12 +120,19 @@ EdgeInsets _margen(double ancho) {
 
 /// La acción principal, anclada al final del contenido. Con la cuenta sin
 /// aprobar, un aviso dice por qué no se puede publicar y el botón queda
-/// bloqueado.
+/// bloqueado. Con la cuenta rechazada el aviso lleva una salida al perfil:
+/// el cliente todavía no tiene una pantalla de verificación propia y el
+/// perfil es lo más cercano a su cuenta.
 class _Pie extends StatelessWidget {
-  const _Pie({required this.cuenta, required this.alSolicitar});
+  const _Pie({
+    required this.cuenta,
+    required this.alSolicitar,
+    this.alVerPerfil,
+  });
 
   final EstadoCuentaCliente cuenta;
   final VoidCallback alSolicitar;
+  final VoidCallback? alVerPerfil;
 
   @override
   Widget build(BuildContext context) {
@@ -153,6 +164,24 @@ class _Pie extends StatelessWidget {
                   tono: TonoAviso.alerta,
                   icono: Icons.verified_user_outlined,
                 ),
+                if (cuenta == EstadoCuentaCliente.rechazado &&
+                    alVerPerfil != null)
+                  Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: TextButton(
+                      key: const Key('inicio-aviso-cuenta-perfil'),
+                      onPressed: alVerPerfil,
+                      style: TextButton.styleFrom(
+                        foregroundColor: context.paleta.acentoTexto,
+                        minimumSize: const Size(
+                          ObjetivoTactilCampo.minimo,
+                          ObjetivoTactilCampo.minimo,
+                        ),
+                        textStyle: TipografiaCampo.etiquetaCampo,
+                      ),
+                      child: Text(l10n.inicioCuentaIrAPerfil),
+                    ),
+                  ),
                 const SizedBox(height: EspaciadoCampo.s),
               ],
               BotonPrimarioCampo(
@@ -197,10 +226,10 @@ class _Contenido extends StatelessWidget {
             const SizedBox(height: EspaciadoCampo.l),
             _TarjetaDestacada(solicitud: resumen.destacada),
             if (resumen.campos.isNotEmpty) ...[
-              const SizedBox(height: EspaciadoCampo.l + 2),
+              const SizedBox(height: EspaciadoCampo.bloque),
               _MisCampos(resumen: resumen),
             ],
-            const SizedBox(height: EspaciadoCampo.l + 2),
+            const SizedBox(height: EspaciadoCampo.bloque),
             _Accesos(
               accesos: [
                 AccesoRapidoCampo(
@@ -513,7 +542,8 @@ class _Campo extends StatelessWidget {
 }
 
 /// Rejilla de 2 × 2 con separación de 10; cada fila iguala el alto de sus
-/// dos accesos.
+/// dos accesos. Ícono y etiqueta van en fila mientras cada palabra quepa
+/// junto al ícono; si no (texto muy grande), la etiqueta se apila.
 class _Accesos extends StatelessWidget {
   const _Accesos({required this.accesos});
 
@@ -523,9 +553,11 @@ class _Accesos extends StatelessWidget {
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, c) {
-        final apilado =
-            (c.maxWidth - EspaciadoCampo.rejilla) / 2 <
-            AccesoRapidoCampo.anchoEnFila;
+        final apilado = !AccesoRapidoCampo.cabenEnFila(
+          context,
+          (c.maxWidth - EspaciadoCampo.rejilla) / 2,
+          [for (final a in accesos) a.etiqueta],
+        );
         return _rejilla([
           for (final a in accesos)
             AccesoRapidoCampo(
@@ -589,11 +621,17 @@ class _Cargando extends StatelessWidget {
     Widget par() => Row(
       children: [
         const Expanded(
-          child: EsqueletoCampo(alto: 64, radio: RadioCampo.tarjetaCompacta),
+          child: EsqueletoCampo(
+            alto: EsqueletoMedidasCampo.altoAccesoRapido,
+            radio: RadioCampo.tarjetaCompacta,
+          ),
         ),
         const SizedBox(width: EspaciadoCampo.rejilla),
         const Expanded(
-          child: EsqueletoCampo(alto: 64, radio: RadioCampo.tarjetaCompacta),
+          child: EsqueletoCampo(
+            alto: EsqueletoMedidasCampo.altoAccesoRapido,
+            radio: RadioCampo.tarjetaCompacta,
+          ),
         ),
       ],
     );
@@ -614,9 +652,15 @@ class _Cargando extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        EsqueletoCampo(ancho: 96, alto: 14),
+                        EsqueletoCampo(
+                          ancho: EsqueletoMedidasCampo.anchoLineaChica,
+                          alto: EsqueletoMedidasCampo.altoLineaChica,
+                        ),
                         SizedBox(height: EspaciadoCampo.s),
-                        EsqueletoCampo(ancho: 160, alto: 24),
+                        EsqueletoCampo(
+                          ancho: EsqueletoMedidasCampo.anchoLineaTitulo,
+                          alto: EsqueletoMedidasCampo.altoLineaTitulo,
+                        ),
                       ],
                     ),
                   ),
@@ -646,8 +690,11 @@ class _Cargando extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: EspaciadoCampo.l),
-              fila(110, RadioCampo.tarjetaCompacta),
-              const SizedBox(height: EspaciadoCampo.l + 2),
+              fila(
+                EsqueletoMedidasCampo.altoMiniaturaFoto,
+                RadioCampo.tarjetaCompacta,
+              ),
+              const SizedBox(height: EspaciadoCampo.bloque),
               par(),
               const SizedBox(height: EspaciadoCampo.rejilla),
               par(),

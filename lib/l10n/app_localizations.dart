@@ -3275,7 +3275,7 @@ abstract class AppLocalizations {
   /// No description provided for @inicioPorcentaje.
   ///
   /// In es, this message translates to:
-  /// **'{valor} %'**
+  /// **'{valor} %'**
   String inicioPorcentaje(String valor);
 
   /// No description provided for @inicioDetalleSolicitud.
@@ -3301,6 +3301,12 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Tu cuenta no fue aprobada. Revisa tu verificación de identidad para poder publicar solicitudes.'**
   String get inicioCuentaRechazada;
+
+  /// No description provided for @inicioCuentaIrAPerfil.
+  ///
+  /// In es, this message translates to:
+  /// **'Ir a mi perfil'**
+  String get inicioCuentaIrAPerfil;
 
   /// No description provided for @inicioCuentaSuspendida.
   ///

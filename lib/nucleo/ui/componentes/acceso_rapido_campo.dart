@@ -1,15 +1,20 @@
 import 'package:flutter/material.dart';
 
 import '../paleta_campo.dart';
+import '../tema_campo.dart';
 import '../tipografia_campo.dart';
 import '../tokens_campo.dart';
 import 'contador_campo.dart';
 
-/// Molécula «acceso rápido»: superficie (radio 18, 64 de alto como mínimo)
-/// con una casilla de ícono de 36 sobre `acentoContenedor` y la etiqueta
-/// 14/700 — en fila o, con [apilado], la etiqueta debajo del ícono — y, si hay algo esperando, un [ContadorCampo] en la
-/// esquina superior derecha. Navega a un destino que ya existe en otro
-/// sitio (una pestaña o una página): no lo duplica.
+/// Molécula «acceso rápido»: superficie (radio 18, 48 de alto como mínimo,
+/// padding 10 × 12) con una casilla de ícono de 36 sobre `acentoContenedor`
+/// y la etiqueta 14/700 a su lado, que puede envolver a dos líneas; con
+/// [apilado], la etiqueta va debajo del ícono. Si hay algo esperando, un
+/// [ContadorCampo] en la esquina de la casilla del ícono (en la esquina de
+/// la superficie taparía la primera línea de la etiqueta en un teléfono
+/// angosto). El contorno sale del flavor (`bordeTarjetaCompacta`): el
+/// cliente no lleva borde. Navega a un destino que ya existe en otro sitio
+/// (una pestaña o una página): no lo duplica.
 class AccesoRapidoCampo extends StatelessWidget {
   const AccesoRapidoCampo({
     required this.icono,
@@ -20,9 +25,9 @@ class AccesoRapidoCampo extends StatelessWidget {
     super.key,
   });
 
-  /// La etiqueta va bajo el ícono en vez de a su lado: para casillas
-  /// angostas (dos por fila en un teléfono, menos de [anchoEnFila]), así no
-  /// se cortan palabras. Lo decide quien arma la rejilla.
+  /// La etiqueta va bajo el ícono en vez de a su lado: para casillas donde
+  /// alguna palabra no cabe junto al ícono (ver [cabenEnFila]), así no se
+  /// cortan palabras. Lo decide quien arma la rejilla.
   final bool apilado;
 
   final IconData icono;
@@ -35,13 +40,87 @@ class AccesoRapidoCampo extends StatelessWidget {
   /// Lado de la casilla del ícono.
   static const double ladoIcono = 36;
 
-  /// Ancho de casilla desde el que ícono y etiqueta caben en fila.
-  static const double anchoEnFila = 220;
+  /// Padding de la superficie en fila: 10 arriba y abajo, 12 a la
+  /// izquierda y 4 a la derecha, para que una palabra larga
+  /// («calificaciones») quepa junto al ícono en un teléfono de 360.
+  static const EdgeInsets _paddingFila = EdgeInsets.fromLTRB(
+    EspaciadoCampo.m,
+    EspaciadoCampo.rejilla,
+    EspaciadoCampo.xs,
+    EspaciadoCampo.rejilla,
+  );
+
+  /// Separación entre la casilla del ícono y la etiqueta en fila.
+  static const double _separacion = EspaciadoCampo.s;
+
+  /// Desborde del contador sobre la esquina de la casilla del ícono.
+  static const double _desbordeContador = 6;
+
+  /// Etiqueta 14/700 sin el espaciado entre letras que hereda del tema
+  /// (el handoff no lo lleva y con él no cabe «calificaciones» en 360).
+  static final TextStyle _estiloEtiqueta = TipografiaCampo.etiquetaCampo
+      .copyWith(letterSpacing: 0);
+
+  /// Si cada palabra de [etiquetas] cabe junto al ícono en una casilla de
+  /// [anchoCasilla], con el escalado de texto del sistema. Si alguna no
+  /// cabe, la rejilla apila la etiqueta bajo el ícono.
+  static bool cabenEnFila(
+    BuildContext context,
+    double anchoCasilla,
+    Iterable<String> etiquetas,
+  ) {
+    final disponible =
+        anchoCasilla - _paddingFila.horizontal - ladoIcono - _separacion;
+    final escala = MediaQuery.textScalerOf(context);
+    final direccion = Directionality.of(context);
+    final estilo = DefaultTextStyle.of(context).style.merge(_estiloEtiqueta);
+    for (final etiqueta in etiquetas) {
+      for (final palabra in etiqueta.split(RegExp(r'\s+'))) {
+        final medida = TextPainter(
+          text: TextSpan(text: palabra, style: estilo),
+          textScaler: escala,
+          textDirection: direccion,
+          maxLines: 1,
+        )..layout();
+        final ancho = medida.width;
+        medida.dispose();
+        if (ancho > disponible) return false;
+      }
+    }
+    return true;
+  }
 
   @override
   Widget build(BuildContext context) {
     final paleta = context.paleta;
     final forma = BorderRadius.circular(RadioCampo.tarjetaCompacta);
+    final casilla = Stack(
+      clipBehavior: Clip.none,
+      children: [
+        Container(
+          width: ladoIcono,
+          height: ladoIcono,
+          decoration: BoxDecoration(
+            color: paleta.acentoContenedor,
+            borderRadius: BorderRadius.circular(RadioCampo.chip),
+          ),
+          child: Icon(icono, size: 20, color: paleta.sobreAcentoContenedor),
+        ),
+        if (contador > 0)
+          Positioned(
+            top: -_desbordeContador,
+            right: -_desbordeContador,
+            child: ContadorCampo(
+              key: const ValueKey('acceso-contador'),
+              valor: contador,
+            ),
+          ),
+      ],
+    );
+    final texto = Text(
+      etiqueta,
+      style: _estiloEtiqueta.copyWith(color: paleta.texto),
+    );
     return Semantics(
       button: true,
       label: contador > 0 ? '$etiqueta, $contador' : etiqueta,
@@ -50,80 +129,38 @@ class AccesoRapidoCampo extends StatelessWidget {
         color: paleta.superficie,
         shape: RoundedRectangleBorder(
           borderRadius: forma,
-          side: BorderSide(color: paleta.borde),
+          side: context.bordeTarjetaCompacta,
         ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onTap,
-          child: Stack(
-            children: [
-              ConstrainedBox(
-                constraints: const BoxConstraints(
-                  minHeight: ObjetivoTactilCampo.minimo + EspaciadoCampo.l,
-                ),
-                child: Builder(
-                  builder: (context) {
-                    final casilla = Container(
-                      width: ladoIcono,
-                      height: ladoIcono,
-                      decoration: BoxDecoration(
-                        color: paleta.acentoContenedor,
-                        borderRadius: BorderRadius.circular(RadioCampo.chip),
-                      ),
-                      child: Icon(
-                        icono,
-                        size: 20,
-                        color: paleta.sobreAcentoContenedor,
-                      ),
-                    );
-                    final texto = Text(
-                      etiqueta,
-                      style: TipografiaCampo.etiquetaCampo.copyWith(
-                        color: paleta.texto,
-                      ),
-                    );
-                    if (apilado) {
-                      return Padding(
-                        padding: const EdgeInsets.all(EspaciadoCampo.m),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            casilla,
-                            const SizedBox(height: EspaciadoCampo.s),
-                            texto,
-                          ],
-                        ),
-                      );
-                    }
-                    return Padding(
-                      padding: const EdgeInsets.fromLTRB(
-                        EspaciadoCampo.m,
-                        EspaciadoCampo.m,
-                        EspaciadoCampo.xl,
-                        EspaciadoCampo.m,
-                      ),
-                      child: Row(
-                        children: [
-                          casilla,
-                          const SizedBox(width: EspaciadoCampo.rejilla),
-                          Expanded(child: texto),
-                        ],
-                      ),
-                    );
-                  },
-                ),
-              ),
-              if (contador > 0)
-                Positioned(
-                  top: EspaciadoCampo.xs + 2,
-                  right: EspaciadoCampo.xs + 2,
-                  child: ContadorCampo(
-                    key: const ValueKey('acceso-contador'),
-                    valor: contador,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(
+              minHeight: ObjetivoTactilCampo.minimo,
+            ),
+            child: apilado
+                ? Padding(
+                    padding: const EdgeInsets.all(EspaciadoCampo.m),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        casilla,
+                        const SizedBox(height: EspaciadoCampo.s),
+                        texto,
+                      ],
+                    ),
+                  )
+                : Padding(
+                    padding: _paddingFila,
+                    child: Row(
+                      children: [
+                        casilla,
+                        const SizedBox(width: _separacion),
+                        Expanded(child: texto),
+                      ],
+                    ),
                   ),
-                ),
-            ],
           ),
         ),
       ),

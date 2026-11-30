@@ -362,6 +362,27 @@ void main() {
       await tester.tap(find.byKey(const Key('inicio-solicitar')));
       await tester.pumpAndSettle();
       expect(find.text('Paso 1 de 4 · Lote'), findsNothing);
+      expect(find.byKey(const Key('inicio-aviso-cuenta-perfil')), findsNothing);
+    });
+
+    testWidgets('con la cuenta rechazada, el aviso lleva al perfil', (
+      tester,
+    ) async {
+      prepararTelefono(tester);
+      await _abrir(
+        tester,
+        InicioControlado.fijo(
+          const ResumenInicio(
+            nombre: 'Ana',
+            estadoCuenta: EstadoCuentaCliente.rechazado,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.textContaining('no fue aprobada'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('inicio-aviso-cuenta-perfil')));
+      await tester.pumpAndSettle();
+      expect(find.byType(CuentaPantalla), findsOneWidget);
     });
 
     testWidgets('sin conexión explica y permite reintentar', (tester) async {
