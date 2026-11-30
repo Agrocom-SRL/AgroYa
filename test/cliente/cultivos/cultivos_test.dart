@@ -1,4 +1,4 @@
-import 'package:agrocom_field/cliente/cultivos/presentation/cultivos_pantalla.dart';
+import 'package:agrocom_field/cliente/cultivos/domain/grupo_cultivo.dart';
 import 'package:agrocom_field/nucleo/marketplace/dominio/dominio.dart';
 import 'package:decimal/decimal.dart';
 import 'package:flutter_test/flutter_test.dart';

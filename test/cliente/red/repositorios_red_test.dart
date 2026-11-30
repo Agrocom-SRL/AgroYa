@@ -1,5 +1,6 @@
 import 'package:agrocom_field/cliente/calificar/data/calificacion_red.dart';
 import 'package:agrocom_field/cliente/cuenta/data/cuenta_red.dart';
+import 'package:agrocom_field/cliente/cuenta/domain/cuenta_repositorio.dart';
 import 'package:agrocom_field/cliente/inicio/data/inicio_cliente_red.dart';
 import 'package:agrocom_field/cliente/inicio/domain/inicio_cliente_repositorio.dart';
 import 'package:agrocom_field/cliente/problema/data/problema_red.dart';
@@ -7,6 +8,7 @@ import 'package:agrocom_field/cliente/ofertas/data/ofertas_red.dart';
 import 'package:agrocom_field/cliente/ofertas/domain/oferta_recibida.dart';
 import 'package:agrocom_field/cliente/seguimiento/data/seguimiento_red.dart';
 import 'package:agrocom_field/cliente/seguimiento/domain/seguimiento.dart';
+import 'package:agrocom_field/cliente/solicitar/data/solicitud_red.dart';
 import 'package:agrocom_field/cliente/solicitudes/data/solicitudes_red.dart';
 import 'package:agrocom_field/cliente/solicitudes/domain/solicitud.dart';
 import 'package:agrocom_field/nucleo/marketplace/dominio/dominio.dart';
@@ -402,6 +404,62 @@ void main() {
       expect(resumen.recientes.map((s) => s.id), ['8']);
       expect(resumen.avisos, hasLength(1));
       expect(resumen.avisos.single.tono, TonoAvisoInicio.alerta);
+    });
+
+    test('lleva las no leídas, el estado de la cuenta y los campos', () async {
+      final red = _entornoConServicios();
+      red.servidor
+        ..responder('GET', '/api/auth/sesion', cuerpo: _sesion)
+        ..responder(
+          'GET',
+          '/api/clientes/mi',
+          cuerpo: {
+            'cliente': {..._ficha['cliente']!, 'estado': 'pendiente'},
+          },
+        )
+        ..responder(
+          'GET',
+          '/api/notificaciones',
+          cuerpo: {'data': [], 'no_leidas': 7},
+        )
+        ..responder(
+          'GET',
+          '/api/terrenos',
+          cuerpo: {
+            'terrenos': [terrenoJson()],
+          },
+        );
+      final repo = InicioClienteRed(
+        red.fuente,
+        red.http,
+        CuentaRed(red.http),
+        solicitud: SolicitudRed(red.http, red.fuente),
+      );
+      final resumen = await repo.observar().first;
+      expect(resumen.notificacionesSinLeer, 7);
+      expect(resumen.estadoCuenta, EstadoCuentaCliente.pendiente);
+      expect(resumen.propiedades, 1);
+      expect(resumen.campos, hasLength(1));
+      expect(resumen.hectareasTotales, resumen.campos.single.hectareas);
+    });
+
+    test('sin propiedades legibles el inicio sigue sin «Mis campos»', () async {
+      final red = _entornoConServicios();
+      red.servidor
+        ..responder('GET', '/api/auth/sesion', cuerpo: _sesion)
+        ..responder('GET', '/api/clientes/mi', cuerpo: _ficha)
+        ..responder('GET', '/api/notificaciones', cuerpo: {'data': []})
+        ..responder('GET', '/api/terrenos', codigo: 500, cuerpo: {});
+      final repo = InicioClienteRed(
+        red.fuente,
+        red.http,
+        CuentaRed(red.http),
+        solicitud: SolicitudRed(red.http, red.fuente),
+      );
+      final resumen = await repo.observar().first;
+      expect(resumen.campos, isEmpty);
+      expect(resumen.hectareasTotales, isNull);
+      expect(resumen.estadoCuenta, EstadoCuentaCliente.aprobado);
     });
 
     test('sin red emite InicioSinConexion', () async {

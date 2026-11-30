@@ -1,4 +1,3 @@
-import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -10,6 +9,7 @@ import '../../../nucleo/ui/componentes/componentes_campo.dart';
 import '../../../nucleo/ui/paleta_campo.dart';
 import '../../../nucleo/ui/tokens_campo.dart';
 import '../../solicitar/domain/solicitud_repositorio.dart';
+import '../domain/grupo_cultivo.dart';
 
 /// «Mis cultivos»: lo que el cliente siembra, agrupado desde sus propiedades
 /// (cada cultivo con cuántas propiedades y hectáreas lo tienen). No hay un
@@ -76,30 +76,6 @@ class _CultivosPantallaState extends State<CultivosPantalla> {
       ),
     );
   }
-}
-
-/// Un cultivo con sus propiedades y su superficie total.
-class GrupoCultivo {
-  const GrupoCultivo(this.nombre, this.propiedades, this.hectareas);
-
-  final String nombre;
-  final int propiedades;
-  final Decimal hectareas;
-}
-
-/// Agrupa las propiedades por cultivo; las que no tienen cultivo no cuentan.
-/// Orden: más hectáreas primero.
-List<GrupoCultivo> agruparCultivos(List<Lote> lotes) {
-  final mapa = <String, (int, Decimal)>{};
-  for (final l in lotes) {
-    final c = l.cultivo.trim();
-    if (c.isEmpty) continue;
-    final (n, ha) = mapa[c] ?? (0, Decimal.zero);
-    mapa[c] = (n + 1, ha + l.hectareas);
-  }
-  return [
-    for (final e in mapa.entries) GrupoCultivo(e.key, e.value.$1, e.value.$2),
-  ]..sort((a, b) => b.hectareas.compareTo(a.hectareas));
 }
 
 class _FilaCultivo extends StatelessWidget {

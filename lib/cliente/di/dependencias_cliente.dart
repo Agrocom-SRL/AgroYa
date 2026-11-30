@@ -34,6 +34,7 @@ import '../../nucleo/cuenta/datos/data/datos_personales_demo.dart';
 import '../../nucleo/cuenta/datos/data/datos_personales_red.dart';
 import '../../nucleo/cuenta/datos/domain/datos_personales.dart';
 import '../../nucleo/cuenta/datos/domain/datos_personales_repositorio.dart';
+import '../../nucleo/marketplace/demo/avatar_demo.dart';
 import '../../nucleo/marketplace/demo/datos_demo.dart';
 import '../calificar/data/calificacion_demo.dart';
 import '../calificar/data/calificacion_red.dart';
@@ -164,7 +165,13 @@ class DependenciasCliente {
         onboardingVisto: !primerUso || conSesion,
         sesionIniciada: !primerUso || conSesion,
       ),
-      inicio: InicioClienteDemo(almacen),
+      // Sin latencia (pruebas) no hay avatar de red: quedan las iniciales.
+      inicio: latencia == null
+          ? InicioClienteDemo(
+              almacen,
+              fotoUrl: avatarDemo(DatosDemo.clienteNombre),
+            )
+          : InicioClienteDemo(almacen, latencia: latencia),
       fotoPerfil: FotoPerfilDemo(),
       fotosTerreno: FotosTerrenoDemo(),
       pagos: pagos ?? _pagosDemo(almacen),
@@ -226,6 +233,7 @@ class DependenciasCliente {
     final http = ClienteHttp(api);
     final fuente = FuenteSolicitudes(http, ZonasRed(http));
     final cuenta = CuentaRed(http);
+    final solicitud = SolicitudRed(http, fuente);
     final marketplace = MarketplaceHttp(api);
     final push = DispositivosPushRed(marketplace, TokenPushStoreSeguro());
     final expiracion = StreamController<void>.broadcast();
@@ -241,7 +249,7 @@ class DependenciasCliente {
     };
     return DependenciasCliente(
       solicitudes: SolicitudesRed(http, fuente),
-      solicitud: SolicitudRed(http, fuente),
+      solicitud: solicitud,
       ofertas: OfertasRed(http, fuente),
       seguimiento: SeguimientoRed(http),
       calificacion: CalificacionRed(http, fuente),
@@ -255,7 +263,7 @@ class DependenciasCliente {
         alCerrarSesion: olvidar,
         retirarPush: push.retirar,
       ),
-      inicio: InicioClienteRed(fuente, http, cuenta),
+      inicio: InicioClienteRed(fuente, http, cuenta, solicitud: solicitud),
       fotoPerfil: FotoPerfilRed(marketplace),
       fotosTerreno: FotosTerrenoRed(marketplace),
       pagos: PagosRed(marketplace),

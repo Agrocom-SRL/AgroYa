@@ -1,9 +1,14 @@
+import 'package:decimal/decimal.dart';
+
+import '../../../nucleo/marketplace/dominio/dominio.dart';
+import '../../cuenta/domain/cuenta_repositorio.dart';
+import '../../cultivos/domain/grupo_cultivo.dart';
 import '../../solicitudes/domain/solicitud.dart';
 import 'inicio_cliente_repositorio.dart';
 
 /// Arma el resumen del inicio a partir de la lista de solicitudes (de la más
-/// reciente a la más antigua). Regla pura: la comparten el repositorio demo y
-/// el de red.
+/// reciente a la más antigua) y de las propiedades. Regla pura: la comparten
+/// el repositorio demo y el de red.
 abstract final class ReglasInicioCliente {
   static const int maximoRecientes = 3;
 
@@ -22,7 +27,12 @@ abstract final class ReglasInicioCliente {
     required String nombre,
     required List<Solicitud> solicitudes,
     String? empresa,
+    String? fotoUrl,
     List<AvisoInicio> avisos = const [],
+    int notificacionesSinLeer = 0,
+    EstadoCuentaCliente estadoCuenta = EstadoCuentaCliente.aprobado,
+    List<Lote>? lotes,
+    DateTime? ahora,
   }) {
     // Las finalizadas sin calificar van en su propio bloque.
     final activas = solicitudes
@@ -35,10 +45,15 @@ abstract final class ReglasInicioCliente {
         .toList();
     final ordenadas = [...activas]
       ..sort((a, b) => _peso(a.estado).compareTo(_peso(b.estado)));
+    final enEjecucion = activas
+        .where((s) => s.estado == EstadoSolicitud.enEjecucion)
+        .firstOrNull;
     return ResumenInicio(
       nombre: nombre,
       empresa: empresa,
+      fotoUrl: fotoUrl,
       solicitudActiva: ordenadas.isEmpty ? null : ordenadas.first,
+      enEjecucion: enEjecucion,
       otrosActivos: ordenadas.isEmpty ? 0 : ordenadas.length - 1,
       porCalificar: solicitudes
           .where(
@@ -52,6 +67,15 @@ abstract final class ReglasInicioCliente {
           .take(maximoRecientes)
           .toList(),
       avisos: avisos,
+      notificacionesSinLeer: notificacionesSinLeer,
+      estadoCuenta: estadoCuenta,
+      propiedades: lotes?.length ?? 0,
+      hectareasTotales: lotes?.fold<Decimal>(
+        Decimal.zero,
+        (suma, l) => suma + l.hectareas,
+      ),
+      campos: lotes == null ? const [] : agruparCultivos(lotes),
+      franja: FranjaDelDia.de(ahora ?? DateTime.now()),
     );
   }
 }

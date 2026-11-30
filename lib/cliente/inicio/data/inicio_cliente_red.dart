@@ -2,17 +2,26 @@ import '../../../nucleo/marketplace/dominio/dominio.dart';
 import '../../cuenta/domain/cuenta_repositorio.dart';
 import '../../red/cliente_http.dart';
 import '../../red/fuente_solicitudes.dart';
+import '../../solicitar/domain/solicitud_repositorio.dart';
 import '../domain/inicio_cliente_repositorio.dart';
 import '../domain/reglas_inicio_cliente.dart';
 
 /// Resumen del inicio armado con la API: las solicitudes del cliente, su
-/// nombre y los avisos sin leer (`GET /api/notificaciones`).
+/// nombre y estado de aprobación (`GET /api/clientes/mi`), los avisos sin
+/// leer y su total (`GET /api/notificaciones`, `no_leidas`) y, si hay
+/// [_solicitud], sus propiedades (`GET /api/terrenos`).
 class InicioClienteRed implements InicioClienteRepositorio {
-  InicioClienteRed(this._fuente, this._http, this._cuenta);
+  InicioClienteRed(
+    this._fuente,
+    this._http,
+    this._cuenta, {
+    SolicitudRepositorio? solicitud,
+  }) : _solicitud = solicitud;
 
   final FuenteSolicitudes _fuente;
   final ClienteHttp _http;
   final CuentaRepositorio _cuenta;
+  final SolicitudRepositorio? _solicitud;
 
   /// Cuántos avisos se muestran a la vez: el inicio no es un buzón.
   static const maximoAvisos = 3;
@@ -22,11 +31,15 @@ class InicioClienteRed implements InicioClienteRepositorio {
     try {
       final perfil = await _perfil();
       await for (final solicitudes in _fuente.observar()) {
+        final (avisos, sinLeer) = await _avisos();
         yield ReglasInicioCliente.resumir(
           nombre: perfil.nombre.trim().split(RegExp(r'\s+')).first,
           empresa: perfil.empresa.isEmpty ? null : perfil.empresa,
           solicitudes: solicitudes,
-          avisos: await _avisos(),
+          avisos: avisos,
+          notificacionesSinLeer: sinLeer,
+          estadoCuenta: perfil.estado,
+          lotes: await _lotes(),
         );
       }
     } on SinConexion {
@@ -36,11 +49,26 @@ class InicioClienteRed implements InicioClienteRepositorio {
 
   Future<CuentaCliente> _perfil() => _cuenta.cuenta();
 
-  Future<List<AvisoInicio>> _avisos() async {
+  /// Las propiedades son un extra del inicio: sin ellas no se muestra «Mis
+  /// campos», pero el resto sigue.
+  Future<List<Lote>?> _lotes() async {
+    final solicitud = _solicitud;
+    if (solicitud == null) return null;
+    try {
+      return await solicitud.lotesDelCliente();
+    } on FallaMarketplace {
+      return null;
+    }
+  }
+
+  /// Los avisos sin leer (hasta [maximoAvisos]) y cuántos hay sin leer en
+  /// total (`no_leidas`, del servidor).
+  Future<(List<AvisoInicio>, int)> _avisos() async {
     try {
       final r = await _http.obtener('/api/notificaciones');
       final datos = r['data'];
-      if (datos is! List) return const [];
+      final sinLeer = (r['no_leidas'] as num?)?.toInt() ?? 0;
+      if (datos is! List) return (const <AvisoInicio>[], sinLeer);
       final avisos = <AvisoInicio>[];
       for (final n in datos) {
         if (n is! Map || n['leida'] == true) continue;
@@ -57,10 +85,10 @@ class InicioClienteRed implements InicioClienteRepositorio {
         );
         if (avisos.length == maximoAvisos) break;
       }
-      return avisos;
+      return (avisos, sinLeer);
     } on FallaMarketplace {
       // Los avisos son un extra: sin ellos el inicio sigue siendo útil.
-      return const [];
+      return (const <AvisoInicio>[], 0);
     }
   }
 
