@@ -1,6 +1,8 @@
-// La negociación del piloto como conversación (pantalla 15): rondas en
-// burbujas, stepper de ±1 Bs/ha con el total en vivo, aceptar y enviar con
-// red, «Sin señal» cuando falla, y todos sus estados.
+// La negociación del piloto (pantalla 15): el precio del cliente en su
+// tarjeta ámbar, una sola indicación de ronda y turno, el historial a ancho
+// completo, stepper de ±1 Bs/ha con el total en vivo, una sola acción
+// principal (aceptar con su precio, contraofertar si lo cambias), «Sin
+// señal» cuando falla, y todos sus estados.
 
 import 'package:agrocom_field/nucleo/marketplace/proveedor/negociacion/domain/negociacion.dart';
 import 'package:agrocom_field/nucleo/marketplace/proveedor/negociacion/presentation/negociacion_pantalla.dart';
@@ -46,26 +48,57 @@ void main() {
     await esperar(tester);
   }
 
+  Finder boton(String clave) => find.descendant(
+    of: find.byKey(ValueKey(clave)),
+    matching: find.byType(FilledButton),
+  );
+
   group('Primera contraoferta (desde el mapa)', () {
     for (final (tamano, escala) in matriz) {
       testWidgets('se lee completo en ${sufijo(tamano, escala)}', (
         tester,
       ) async {
         await abrir(tester, 1, tamano: tamano, escala: escala);
-        expect(find.text('Negociación con el cliente'), findsOneWidget);
+        expect(find.text('Negociación'), findsOneWidget);
         expect(tester.takeException(), isNull);
         await golden(tester, 'negociacion_primera_${sufijo(tamano, escala)}');
       });
     }
 
-    testWidgets('muestra la solicitud publicada como R1 y la ronda 2', (
+    testWidgets('muestra la solicitud publicada como ronda 1 y la ronda 2', (
       tester,
     ) async {
       await abrir(tester, 1);
-      expect(find.text('R1 · CLIENTE'), findsOneWidget);
-      expect(find.text('Publicado'), findsOneWidget);
+      expect(find.byKey(const ValueKey('historial-ronda-1')), findsOneWidget);
+      expect(find.text('Ronda 1 · Publicado'), findsOneWidget);
       expect(find.text('Ronda 2 de 5'), findsOneWidget);
-      expect(find.textContaining('Tu turno'), findsOneWidget);
+      // Una sola indicación de ronda y turno.
+      expect(find.text('Tu turno'), findsOneWidget);
+      expect(find.textContaining('ronda 2 de 5'), findsNothing);
+    });
+
+    testWidgets('el precio del cliente va en el cuerpo, no en la cabecera', (
+      tester,
+    ) async {
+      await abrir(tester, 1);
+      final tarjeta = find.byKey(const ValueKey('negociacion-precio-cliente'));
+      expect(tarjeta, findsOneWidget);
+      expect(
+        find.descendant(of: tarjeta, matching: find.text('Precio del cliente')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: tarjeta, matching: find.text('Bs 121/ha')),
+        findsOneWidget,
+      );
+      expect(find.text('Total Bs 4.840 · 40 ha'), findsOneWidget);
+      // El título de la cabecera cabe en una línea (20/800).
+      expect(tester.getSize(find.text('Negociación')).height, lessThan(2 * 20));
+      // La tarjeta queda bajo la cabecera, no al costado del título.
+      expect(
+        tester.getTopLeft(tarjeta).dy,
+        greaterThan(tester.getBottomLeft(find.text('Negociación')).dy),
+      );
     });
 
     testWidgets('el precio va con el lenguaje de «Publicar solicitud»: '
@@ -74,12 +107,11 @@ void main() {
       expect(find.text('Tu precio por hectárea'), findsWidgets);
       expect(find.byKey(const ValueKey('negociacion-total')), findsOneWidget);
       expect(
-        find.textContaining('El monto final lo calcula el servidor'),
+        find.textContaining('el monto final lo calcula el servidor'),
         findsOneWidget,
       );
-      // Cabecera verde con el último precio del cliente.
-      expect(find.text('Precio del cliente'), findsOneWidget);
-      expect(find.text('Bs 121/ha'), findsOneWidget);
+      await tester.tap(find.byIcon(Icons.remove_rounded));
+      await tester.pump();
       for (final clave in [
         'negociacion-aceptar',
         'negociacion-enviar',
@@ -102,28 +134,59 @@ void main() {
       tester,
     ) async {
       await abrir(tester, 1);
-      // 40 ha al precio del cliente: 121 Bs/ha.
-      expect(find.text('Bs 121'), findsWidgets);
+      // 40 ha al precio del cliente: 121 Bs/ha. La cifra va sola, sin «Bs»
+      // en mono delante.
+      expect(find.text('121'), findsOneWidget);
       expect(find.text('Bs 4.840'), findsOneWidget);
       await tester.tap(find.byIcon(Icons.remove_rounded));
       await tester.pump();
       await tester.tap(find.byIcon(Icons.remove_rounded));
       await tester.pump();
-      expect(find.text('Enviar 119'), findsOneWidget);
+      expect(find.text('Contraofertar Bs 119/ha'), findsOneWidget);
       expect(find.text('Bs 4.760'), findsOneWidget);
       await tester.tap(find.byIcon(Icons.add_rounded));
       await tester.pump();
       expect(find.text('Bs 4.800'), findsOneWidget);
     });
 
-    testWidgets('con el precio del cliente, enviar queda apagado', (
+    testWidgets('con el precio del cliente, la única acción es aceptar', (
       tester,
     ) async {
       await abrir(tester, 1);
-      final boton = tester.widget<FilledButton>(
-        find.widgetWithText(FilledButton, 'Enviar 121'),
+      expect(find.text('Aceptar Bs 121/ha'), findsOneWidget);
+      expect(find.byKey(const ValueKey('negociacion-enviar')), findsNothing);
+      expect(
+        find.byKey(const ValueKey('negociacion-ayuda-precio')),
+        findsOneWidget,
       );
-      expect(boton.onPressed, isNull);
+      expect(
+        tester.widget<FilledButton>(boton('negociacion-aceptar')).onPressed,
+        isNotNull,
+      );
+    });
+
+    testWidgets('al cambiar el precio, contraofertar es la principal y '
+        'aceptar queda como secundaria', (tester) async {
+      await abrir(tester, 1);
+      await tester.tap(find.byIcon(Icons.add_rounded));
+      await tester.pump();
+      expect(boton('negociacion-enviar'), findsOneWidget);
+      expect(boton('negociacion-aceptar'), findsNothing);
+      expect(find.text('Aceptar Bs 121/ha'), findsOneWidget);
+      expect(find.text('Contraofertar Bs 122/ha'), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey('negociacion-ayuda-precio')),
+        findsNothing,
+      );
+      // La principal queda abajo, en la zona del pulgar.
+      expect(
+        tester.getTopLeft(find.byKey(const ValueKey('negociacion-enviar'))).dy,
+        greaterThan(
+          tester
+              .getTopLeft(find.byKey(const ValueKey('negociacion-aceptar')))
+              .dy,
+        ),
+      );
     });
 
     testWidgets('enviar manda la contraoferta y queda esperando al cliente', (
@@ -132,11 +195,14 @@ void main() {
       await abrir(tester, 1);
       await tester.tap(find.byIcon(Icons.remove_rounded));
       await tester.pump();
-      await tester.tap(find.text('Enviar 120'));
+      await tester.tap(find.text('Contraofertar Bs 120/ha'));
       await esperar(tester);
       expect(find.textContaining('Esperando al cliente'), findsOneWidget);
-      expect(find.text('R2 · TÚ'), findsOneWidget);
+      expect(find.byKey(const ValueKey('historial-ronda-2')), findsOneWidget);
+      expect(find.text('Tú'), findsOneWidget);
       expect(find.text('Ver mis ofertas'), findsOneWidget);
+      // Esperando, nadie tiene el turno en el piloto.
+      expect(find.text('Tu turno'), findsNothing);
       final oferta = entorno.almacenNegociacion.ofertas.first;
       expect(oferta.solicitudId, 1);
       expect(oferta.precioHa, Decimal.fromInt(120));
@@ -147,7 +213,7 @@ void main() {
       tester,
     ) async {
       await abrir(tester, 1);
-      await tester.tap(find.text('Aceptar 121'));
+      await tester.tap(find.text('Aceptar Bs 121/ha'));
       await esperar(tester);
       expect(find.textContaining('Esperando al cliente'), findsOneWidget);
       expect(
@@ -163,16 +229,16 @@ void main() {
       await tester.tap(find.byIcon(Icons.remove_rounded));
       await tester.pump();
       entorno.almacenNegociacion.enLinea = false;
-      await tester.tap(find.text('Enviar 120'));
+      await tester.tap(find.text('Contraofertar Bs 120/ha'));
       await esperar(tester);
       expect(
         find.textContaining('Sin señal · ofertar necesita red'),
         findsOneWidget,
       );
-      expect(find.text('Reintentar 120'), findsOneWidget);
+      expect(find.text('Reintentar Bs 120/ha'), findsOneWidget);
       await golden(tester, 'negociacion_sin_red_412x915_x1');
       entorno.almacenNegociacion.enLinea = true;
-      await tester.tap(find.text('Reintentar 120'));
+      await tester.tap(find.text('Reintentar Bs 120/ha'));
       await esperar(tester);
       expect(find.textContaining('Esperando al cliente'), findsOneWidget);
       expect(entorno.almacenNegociacion.ofertas, hasLength(4));
@@ -203,15 +269,24 @@ void main() {
     ) async {
       await abrir(tester, 4);
       // R1 publicada (125) y la contraoferta del cliente (ronda 3, 122).
-      expect(find.text('R1 · CLIENTE'), findsOneWidget);
-      expect(find.text('R3 · CLIENTE'), findsOneWidget);
+      expect(find.text('Ronda 1 · Publicado'), findsOneWidget);
+      expect(find.text('Ronda 3'), findsOneWidget);
       expect(find.text('Ronda 4 de 5'), findsOneWidget);
+      expect(find.text('Tu turno'), findsOneWidget);
       expect(
-        find.text('Tu turno · después solo queda la ronda 5'),
+        find.text('Después de esta solo queda la ronda 5.'),
+        findsOneWidget,
+      );
+      // La tarjeta muestra lo último que dijo el cliente.
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey('negociacion-precio-cliente')),
+          matching: find.text('Bs 122/ha'),
+        ),
         findsOneWidget,
       );
       await golden(tester, 'negociacion_respuesta_412x915_x1');
-      await tester.tap(find.text('Aceptar 122'));
+      await tester.tap(find.text('Aceptar Bs 122/ha'));
       await esperar(tester);
       expect(find.textContaining('la solicitud es tuya'), findsOneWidget);
     });
@@ -222,9 +297,9 @@ void main() {
       await abrir(tester, 4);
       await tester.tap(find.byIcon(Icons.add_rounded));
       await tester.pump();
-      await tester.tap(find.text('Enviar 123'));
+      await tester.tap(find.text('Contraofertar Bs 123/ha'));
       await esperar(tester);
-      expect(find.text('R4 · TÚ'), findsOneWidget);
+      expect(find.byKey(const ValueKey('historial-ronda-4')), findsOneWidget);
       expect(find.textContaining('Esperando al cliente'), findsOneWidget);
     });
 
@@ -263,7 +338,7 @@ void main() {
       await abrir(tester, 4);
       expect(find.textContaining('ronda final'), findsOneWidget);
       expect(find.byIcon(Icons.add_rounded), findsNothing);
-      expect(find.text('Aceptar 122'), findsOneWidget);
+      expect(find.text('Aceptar Bs 122/ha'), findsOneWidget);
       expect(find.text('Rechazar'), findsOneWidget);
       await tester.tap(find.text('Rechazar'));
       await esperar(tester);
@@ -274,7 +349,7 @@ void main() {
       await abrir(tester, 2);
       expect(find.textContaining('ya se cerró'), findsOneWidget);
       expect(find.text('Volver'), findsOneWidget);
-      expect(find.text('Aceptar 115'), findsNothing);
+      expect(find.textContaining('Aceptar Bs'), findsNothing);
     });
   });
 }
