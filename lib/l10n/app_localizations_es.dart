@@ -4883,9 +4883,6 @@ class AppLocalizationsEs extends AppLocalizations {
       'Tu trabajo como piloto, también en el lote sin señal';
 
   @override
-  String get portadaPilotoEntrar => 'Ingresar a mi cuenta';
-
-  @override
   String get portadaPilotoPanelDetalle =>
       'Ofrece tu precio por hectárea, registra el trabajo en el lote y recibe tus calificaciones.';
 

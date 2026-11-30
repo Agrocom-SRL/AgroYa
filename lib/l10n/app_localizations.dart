@@ -7865,12 +7865,6 @@ abstract class AppLocalizations {
   /// **'Tu trabajo como piloto, también en el lote sin señal'**
   String get portadaPilotoLema;
 
-  /// No description provided for @portadaPilotoEntrar.
-  ///
-  /// In es, this message translates to:
-  /// **'Ingresar a mi cuenta'**
-  String get portadaPilotoEntrar;
-
   /// No description provided for @portadaPilotoPanelDetalle.
   ///
   /// In es, this message translates to:
