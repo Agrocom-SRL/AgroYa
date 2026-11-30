@@ -7,9 +7,10 @@ import '../../../marketplace/ui/boton_principal_marketplace.dart';
 import '../../../marketplace/ui/campo_formulario_marketplace.dart';
 import '../../../marketplace/ui/estado_error_marketplace.dart';
 import '../../../marketplace/ui/formato_marketplace.dart';
-import '../../../marketplace/ui/superficie_marketplace.dart';
 import '../../../ui/componentes/esqueleto_campo.dart';
 import '../../../ui/componentes/hoja_inferior_campo.dart';
+import '../../../ui/componentes/icono_burbuja_campo.dart';
+import '../../../ui/componentes/pagina_perfil_campo.dart';
 import '../../../ui/paleta_campo.dart';
 import '../../../ui/tokens_campo.dart';
 import '../domain/cuenta_seguridad.dart';
@@ -20,7 +21,9 @@ import 'textos_cuenta_seguridad.dart';
 
 /// «Eliminar mi cuenta» (ADR 0047). Primero explica qué se borra, qué se
 /// conserva y qué lo impide; la confirmación va en una hoja inferior, con la
-/// contraseña o con un código para quien la olvidó.
+/// contraseña o con un código para quien la olvidó. Usa la plantilla de las
+/// páginas del perfil ([PaginaPerfilCampo]); las acciones irreversibles van
+/// en el tono de error ([BotonDestructivoCuenta]).
 ///
 /// [alCerrarSesion] limpia la sesión local: el servidor ya revocó todos los
 /// tokens al aceptar la solicitud.
@@ -36,18 +39,10 @@ class EliminarCuentaPantalla extends StatelessWidget {
         context.read<CuentaSeguridadRepositorio>(),
         pendientes: _pendientesDe(context),
       )..cargar(),
-      child: Scaffold(
-        appBar: AppBar(
-          title: Text(AppLocalizations.of(context).cuentaEliminarMiCuenta),
-        ),
-        body: SafeArea(
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 560),
-              child: _Cuerpo(alCerrarSesion: alCerrarSesion),
-            ),
-          ),
-        ),
+      child: PaginaPerfilCampo(
+        titulo: AppLocalizations.of(context).cuentaEliminarMiCuenta,
+        etiquetaVolver: AppLocalizations.of(context).componentesVolver,
+        cuerpo: _Cuerpo(alCerrarSesion: alCerrarSesion),
       ),
     );
   }
@@ -119,29 +114,20 @@ class _Bloqueada extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final texto = Theme.of(context).textTheme;
     final paleta = context.paleta;
     final l10n = AppLocalizations.of(context);
     return ListView(
-      padding: const EdgeInsets.all(EspaciadoCampo.l),
+      padding: PaginaPerfilCampo.relleno,
       children: [
-        Semantics(
-          header: true,
-          child: Text(
-            l10n.cuentaEliminarBloqueadaTitulo,
-            style: texto.headlineSmall,
-          ),
+        TituloSeccionPaginaCampo(
+          titulo: l10n.cuentaEliminarBloqueadaTitulo,
+          detalle: l10n.cuentaEliminarBloqueadaDetalle,
         ),
-        const SizedBox(height: EspaciadoCampo.s),
-        Text(
-          l10n.cuentaEliminarBloqueadaDetalle,
-          style: texto.bodyLarge?.copyWith(color: paleta.textoSecundario),
-        ),
-        const SizedBox(height: EspaciadoCampo.l),
+        const SizedBox(height: PaginaPerfilCampo.separacion),
         for (final i in impedimentos)
           Padding(
             padding: const EdgeInsets.only(bottom: EspaciadoCampo.m),
-            child: SuperficieMarketplace(
+            child: TarjetaPaginaCampo(
               key: Key('impedimento-${i.codigo}'),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -156,14 +142,12 @@ class _Bloqueada extends StatelessWidget {
                       children: [
                         Text(
                           TextosCuentaSeguridad.impedimento(l10n, i).titulo,
-                          style: texto.titleMedium,
+                          style: EscalaPaginaCampo.tituloFila(context),
                         ),
                         const SizedBox(height: EspaciadoCampo.xs),
                         Text(
                           TextosCuentaSeguridad.impedimento(l10n, i).salida,
-                          style: texto.bodyMedium?.copyWith(
-                            color: paleta.textoSecundario,
-                          ),
+                          style: EscalaPaginaCampo.secundario(context),
                         ),
                       ],
                     ),
@@ -184,21 +168,13 @@ class _Explicacion extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final texto = Theme.of(context).textTheme;
-    final paleta = context.paleta;
     final cubit = context.read<EliminarCuentaCubit>();
     final l10n = AppLocalizations.of(context);
     return ListView(
-      padding: const EdgeInsets.all(EspaciadoCampo.l),
+      padding: PaginaPerfilCampo.relleno,
       children: [
-        Semantics(
-          header: true,
-          child: Text(
-            l10n.cuentaEliminarAntesTitulo,
-            style: texto.headlineSmall,
-          ),
-        ),
-        const SizedBox(height: EspaciadoCampo.l),
+        TituloSeccionPaginaCampo(titulo: l10n.cuentaEliminarAntesTitulo),
+        const SizedBox(height: PaginaPerfilCampo.separacion),
         _Lista(
           titulo: l10n.cuentaEliminarQueSeBorra,
           icono: Icons.delete_outline_rounded,
@@ -218,7 +194,7 @@ class _Explicacion extends StatelessWidget {
         const SizedBox(height: EspaciadoCampo.m),
         Text(
           TextosCuentaSeguridad.graciaDias(l10n),
-          style: texto.bodyMedium?.copyWith(color: paleta.textoSecundario),
+          style: EscalaPaginaCampo.secundario(context),
         ),
         // Las fallas de la confirmación las muestra la propia hoja.
         const SizedBox(height: EspaciadoCampo.xl),
@@ -236,6 +212,7 @@ class _Explicacion extends StatelessWidget {
             texto: l10n.cuentaEliminarSincronizarAhora,
             icono: Icons.sync_rounded,
             alto: ObjetivoTactilCampo.guantes,
+            tono: PaginaPerfilCampo.tonoPrincipal(context),
             cargando: estado.sincronizando,
             onPressed: cubit.sincronizar,
           ),
@@ -275,33 +252,35 @@ class _Lista extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final texto = Theme.of(context).textTheme;
-    final paleta = context.paleta;
-    return SuperficieMarketplace(
+    final secundario = EscalaPaginaCampo.secundario(context);
+    return TarjetaPaginaCampo(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              ExcludeSemantics(child: Icon(icono, color: paleta.acentoTexto)),
-              const SizedBox(width: EspaciadoCampo.s),
+              IconoBurbujaCampo(icono),
+              const SizedBox(width: EspaciadoCampo.m),
               Expanded(
                 child: Semantics(
                   header: true,
-                  child: Text(titulo, style: texto.titleMedium),
+                  child: Text(
+                    titulo,
+                    style: EscalaPaginaCampo.tituloFila(context),
+                  ),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: EspaciadoCampo.s),
+          const SizedBox(height: EspaciadoCampo.m),
           for (final l in lineas)
             Padding(
               padding: const EdgeInsets.only(bottom: EspaciadoCampo.xs),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('•  ', style: texto.bodyMedium),
-                  Expanded(child: Text(l, style: texto.bodyMedium)),
+                  Text('•  ', style: secundario),
+                  Expanded(child: Text(l, style: secundario)),
                 ],
               ),
             ),
@@ -456,8 +435,6 @@ class _HojaConfirmarEliminacionState extends State<HojaConfirmarEliminacion> {
   }
 
   Widget _conContrasena(BuildContext context, EliminarCuentaCubit cubit) {
-    final texto = Theme.of(context).textTheme;
-    final paleta = context.paleta;
     final l10n = AppLocalizations.of(context);
     return BlocBuilder<EliminarCuentaCubit, EliminarCuentaEstado>(
       builder: (context, estado) {
@@ -469,19 +446,9 @@ class _HojaConfirmarEliminacionState extends State<HojaConfirmarEliminacion> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Semantics(
-                header: true,
-                child: Text(
-                  l10n.cuentaEliminarConfirmaContrasenaTitulo,
-                  style: texto.titleLarge,
-                ),
-              ),
-              const SizedBox(height: EspaciadoCampo.s),
-              Text(
-                l10n.cuentaEliminarConfirmaContrasenaDetalle,
-                style: texto.bodyMedium?.copyWith(
-                  color: paleta.textoSecundario,
-                ),
+              TituloSeccionPaginaCampo(
+                titulo: l10n.cuentaEliminarConfirmaContrasenaTitulo,
+                detalle: l10n.cuentaEliminarConfirmaContrasenaDetalle,
               ),
               const SizedBox(height: EspaciadoCampo.l),
               if (falla != null) ...[
@@ -547,6 +514,7 @@ class _HojaConfirmarEliminacionState extends State<HojaConfirmarEliminacion> {
           tituloElegir: l10n.cuentaEliminarConfirmaCodigoTitulo,
           detalleElegir: l10n.cuentaEliminarConfirmaCodigoDetalle,
           textoConfirmar: l10n.cuentaEliminarMiCuenta,
+          confirmarDestructivo: true,
         ),
         TextButton(
           key: const Key('eliminar-usar-contrasena'),
@@ -569,45 +537,27 @@ class _Solicitada extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final texto = Theme.of(context).textTheme;
-    final paleta = context.paleta;
     final l10n = AppLocalizations.of(context);
     final hasta = eliminacion?.ejecutarDesde.toLocal();
     return ListView(
-      padding: const EdgeInsets.all(EspaciadoCampo.l),
+      padding: PaginaPerfilCampo.relleno,
       children: [
-        ExcludeSemantics(
-          child: Icon(
-            Icons.schedule_rounded,
-            size: 56,
-            color: paleta.acentoTexto,
-          ),
-        ),
-        const SizedBox(height: EspaciadoCampo.l),
-        Semantics(
-          header: true,
-          liveRegion: true,
-          child: Text(
-            l10n.cuentaEliminarSolicitadaTitulo,
-            style: texto.headlineSmall,
-            textAlign: TextAlign.center,
-          ),
-        ),
-        const SizedBox(height: EspaciadoCampo.m),
-        Text(
-          hasta == null
+        const SizedBox(height: EspaciadoCampo.xl),
+        EstadoFinalPaginaCampo(
+          icono: Icons.schedule_rounded,
+          titulo: l10n.cuentaEliminarSolicitadaTitulo,
+          detalle: hasta == null
               ? l10n.cuentaEliminarSolicitadaSinFecha
               : l10n.cuentaEliminarSolicitadaConFecha(
                   FormatoMarketplace.fechaLarga(hasta),
                 ),
-          style: texto.bodyLarge?.copyWith(color: paleta.textoSecundario),
-          textAlign: TextAlign.center,
         ),
         const SizedBox(height: EspaciadoCampo.xl),
         BotonPrincipalMarketplace(
           key: const Key('eliminar-entendido'),
           texto: l10n.cuentaEntendido,
           alto: ObjetivoTactilCampo.guantes,
+          tono: PaginaPerfilCampo.tonoPrincipal(context),
           onPressed: () {
             // La sesión ya no vale: se cierra y se vuelve al ingreso.
             Navigator.of(context).popUntil((r) => r.isFirst);
@@ -627,40 +577,22 @@ class VistaCuentaConservada extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final texto = Theme.of(context).textTheme;
-    final paleta = context.paleta;
     final l10n = AppLocalizations.of(context);
     return ListView(
-      padding: const EdgeInsets.all(EspaciadoCampo.l),
+      padding: PaginaPerfilCampo.relleno,
       children: [
-        ExcludeSemantics(
-          child: Icon(
-            Icons.check_circle_outline_rounded,
-            size: 56,
-            color: paleta.exito,
-          ),
-        ),
-        const SizedBox(height: EspaciadoCampo.l),
-        Semantics(
-          header: true,
-          liveRegion: true,
-          child: Text(
-            l10n.cuentaConservadaTitulo,
-            style: texto.headlineSmall,
-            textAlign: TextAlign.center,
-          ),
-        ),
-        const SizedBox(height: EspaciadoCampo.m),
-        Text(
-          l10n.cuentaConservadaDetalle,
-          style: texto.bodyLarge?.copyWith(color: paleta.textoSecundario),
-          textAlign: TextAlign.center,
+        const SizedBox(height: EspaciadoCampo.xl),
+        EstadoFinalPaginaCampo(
+          icono: Icons.check_rounded,
+          titulo: l10n.cuentaConservadaTitulo,
+          detalle: l10n.cuentaConservadaDetalle,
         ),
         const SizedBox(height: EspaciadoCampo.xl),
         BotonPrincipalMarketplace(
           key: const Key('conservada-listo'),
           texto: l10n.cuentaListo,
           alto: ObjetivoTactilCampo.guantes,
+          tono: PaginaPerfilCampo.tonoPrincipal(context),
           onPressed: alListo,
         ),
       ],

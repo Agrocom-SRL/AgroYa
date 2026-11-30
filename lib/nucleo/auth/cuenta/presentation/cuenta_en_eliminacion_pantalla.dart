@@ -7,7 +7,7 @@ import '../../../marketplace/ui/boton_principal_marketplace.dart';
 import '../../../marketplace/ui/estado_error_marketplace.dart';
 import '../../../marketplace/ui/formato_marketplace.dart';
 import '../../../ui/componentes/esqueleto_campo.dart';
-import '../../../ui/paleta_campo.dart';
+import '../../../ui/componentes/pagina_perfil_campo.dart';
 import '../../../ui/tokens_campo.dart';
 import '../domain/cuenta_seguridad.dart';
 import 'eliminar_cuenta_cubit.dart';
@@ -18,7 +18,8 @@ import 'textos_cuenta_seguridad.dart';
 /// Lo único que ve una sesión con la cuenta en eliminación (`403
 /// cuenta_en_eliminacion` en todo lo demás): cuánto falta, «Conservar mi
 /// cuenta» y cerrar sesión. [alConservada] devuelve a la app con la cuenta
-/// operando de nuevo.
+/// operando de nuevo. Usa la plantilla de las páginas del perfil
+/// ([PaginaPerfilCampo]) sin flecha de volver: es la puerta de la app.
 class CuentaEnEliminacionPantalla extends StatelessWidget {
   const CuentaEnEliminacionPantalla({
     required this.alConservada,
@@ -39,16 +40,11 @@ class CuentaEnEliminacionPantalla extends StatelessWidget {
       create: (_) =>
           EliminarCuentaCubit(context.read<CuentaSeguridadRepositorio>())
             ..cargar(),
-      child: Scaffold(
-        body: SafeArea(
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 480),
-              child: BlocBuilder<EliminarCuentaCubit, EliminarCuentaEstado>(
-                builder: (context, estado) => _contenido(context, estado),
-              ),
-            ),
-          ),
+      child: PaginaPerfilCampo(
+        titulo: AppLocalizations.of(context).cuentaAjustesPrivacidad,
+        conVolver: false,
+        cuerpo: BlocBuilder<EliminarCuentaCubit, EliminarCuentaEstado>(
+          builder: (context, estado) => _contenido(context, estado),
         ),
       ),
     );
@@ -74,10 +70,7 @@ class CuentaEnEliminacionPantalla extends StatelessWidget {
           onSecundaria: alCerrarSesion,
         );
       case EtapaEliminar.conservada:
-        return Padding(
-          padding: const EdgeInsets.all(EspaciadoCampo.l),
-          child: VistaCuentaConservada(alListo: alConservada),
-        );
+        return VistaCuentaConservada(alListo: alConservada);
       case EtapaEliminar.solicitada:
       case EtapaEliminar.listo:
       case EtapaEliminar.enviando:
@@ -115,8 +108,6 @@ class _Estado extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final texto = Theme.of(context).textTheme;
-    final paleta = context.paleta;
     final l10n = AppLocalizations.of(context);
     final vigente = eliminacion?.vigente ?? false;
     final e = eliminacion;
@@ -131,33 +122,16 @@ class _Estado extends StatelessWidget {
       detalle = l10n.cuentaEnEliminacionSeBorrara(hasta, dias);
     }
     return ListView(
-      padding: const EdgeInsets.all(EspaciadoCampo.l),
-      shrinkWrap: true,
+      padding: PaginaPerfilCampo.relleno,
       children: [
-        ExcludeSemantics(
-          child: Icon(
-            Icons.schedule_rounded,
-            size: 56,
-            color: paleta.acentoTexto,
-          ),
-        ),
-        const SizedBox(height: EspaciadoCampo.l),
-        Semantics(
-          header: true,
-          child: Text(
-            vigente
-                ? l10n.cuentaEnEliminacionTitulo
-                : l10n.cuentaEnEliminacionSigueActiva,
-            style: texto.headlineSmall,
-            textAlign: TextAlign.center,
-          ),
-        ),
-        const SizedBox(height: EspaciadoCampo.m),
-        Text(
-          detalle,
-          key: const Key('eliminacion-detalle'),
-          style: texto.bodyLarge?.copyWith(color: paleta.textoSecundario),
-          textAlign: TextAlign.center,
+        const SizedBox(height: EspaciadoCampo.xl),
+        EstadoFinalPaginaCampo(
+          icono: Icons.schedule_rounded,
+          titulo: vigente
+              ? l10n.cuentaEnEliminacionTitulo
+              : l10n.cuentaEnEliminacionSigueActiva,
+          detalle: detalle,
+          claveDetalle: const Key('eliminacion-detalle'),
         ),
         if (vigente) ...[
           const SizedBox(height: EspaciadoCampo.l),
@@ -172,6 +146,7 @@ class _Estado extends StatelessWidget {
           key: const Key('eliminacion-conservar'),
           texto: vigente ? l10n.cuentaConservarMiCuenta : l10n.cuentaContinuar,
           alto: ObjetivoTactilCampo.guantes,
+          tono: PaginaPerfilCampo.tonoPrincipal(context),
           cargando: enviando,
           onPressed: vigente ? alConservar : alContinuar,
         ),

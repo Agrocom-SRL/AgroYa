@@ -5,11 +5,11 @@ import '../../flavor.dart';
 import '../../ui/componentes/componentes_campo.dart';
 import '../../ui/paleta_campo.dart';
 import '../../ui/tema_campo.dart';
+import '../../ui/tipografia_campo.dart';
 import '../../ui/tokens_campo.dart';
 import '../dominio/dominio.dart';
 import 'estado_vacio_marketplace.dart';
 import 'formato_marketplace.dart';
-import 'superficie_marketplace.dart';
 
 /// Pantalla de calificaciones: el promedio en grande con las estrellas
 /// doradas, cuántas hay de cada puntaje y cada reseña con su autor,
@@ -17,11 +17,12 @@ import 'superficie_marketplace.dart';
 /// lo que escribió la contraparte). Sin calificaciones orienta en vez de
 /// mostrar una pantalla vacía.
 ///
-/// La estructura es la misma en las dos apps; en el cliente cambian solo
-/// los tokens: cabecera verde ([CabeceraVerdeCampo]), tarjetas blancas sin
-/// borde, barras en el acento sobre su contenedor (green-700 sobre
-/// green-100), estrellas en el tono `estrella` de la paleta y cifras en
-/// JetBrains Mono.
+/// La estructura es la misma en las dos apps y usa la plantilla de las
+/// páginas del perfil ([PaginaPerfilCampo]): en el cliente, cabecera verde,
+/// tarjetas blancas sin borde, barras en el acento sobre su contenedor
+/// (green-700 sobre green-100), estrellas en el dorado vivo de la paleta
+/// (`estrella`; complemento de la cifra, que es la que comunica), cifras en
+/// JetBrains Mono y el comentario en el tono suave de cuerpo.
 class CalificacionesPantalla extends StatelessWidget {
   const CalificacionesPantalla({
     required this.resumen,
@@ -36,7 +37,6 @@ class CalificacionesPantalla extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
     final ahora = reloj();
-    final cliente = _esCliente(context);
     final cuerpo = resumen.total == 0 && resumen.recientes.isEmpty
         ? EstadoVacioMarketplace(
             icono: Icons.star_rounded,
@@ -44,38 +44,20 @@ class CalificacionesPantalla extends StatelessWidget {
             detalle: t.perfilUxCalificacionesVacioDetalle,
           )
         : ListView(
-            padding: const EdgeInsets.all(EspaciadoCampo.l),
+            padding: PaginaPerfilCampo.relleno,
             children: EntradaCampo.escalonar([
               ResumenCalificacionesCampo(resumen: resumen),
-              const SizedBox(height: EspaciadoCampo.l),
+              const SizedBox(height: PaginaPerfilCampo.separacion),
               for (final c in resumen.recientes) ...[
                 ResenaCalificacionCampo(calificacion: c, ahora: ahora),
                 const SizedBox(height: EspaciadoCampo.m),
               ],
             ]),
           );
-    if (!cliente) {
-      return Scaffold(
-        appBar: AppBar(title: Text(t.perfilUxCalificacionesTitulo)),
-        body: cuerpo,
-      );
-    }
-    final puedeVolver = Navigator.of(context).canPop();
-    return Scaffold(
-      backgroundColor: context.paleta.fondo,
-      body: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          CabeceraVerdeCampo(
-            titulo: t.perfilUxCalificacionesTitulo,
-            alVolver: puedeVolver
-                ? () => Navigator.of(context).maybePop()
-                : null,
-            etiquetaVolver: t.componentesVolver,
-          ),
-          Expanded(child: cuerpo),
-        ],
-      ),
+    return PaginaPerfilCampo(
+      titulo: t.perfilUxCalificacionesTitulo,
+      etiquetaVolver: t.componentesVolver,
+      cuerpo: cuerpo,
     );
   }
 }
@@ -83,33 +65,9 @@ class CalificacionesPantalla extends StatelessWidget {
 bool _esCliente(BuildContext context) =>
     context.temaCampo.flavor == Flavor.cliente;
 
-/// Tarjeta de la pantalla: en el piloto, [SuperficieMarketplace] con su
-/// borde; en el cliente, superficie blanca sin borde (radio 18).
-class _Tarjeta extends StatelessWidget {
-  const _Tarjeta({required this.child, super.key});
-
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    if (!_esCliente(context)) return SuperficieMarketplace(child: child);
-    return Material(
-      color: context.paleta.superficie,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(RadioCampo.tarjetaCompacta),
-        side: context.bordeTarjetaCompacta,
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(EspaciadoCampo.l),
-        child: child,
-      ),
-    );
-  }
-}
-
 /// Estilo de las cifras: mono en el cliente, el del tema en el piloto.
-TextStyle? _cifra(BuildContext context, TextStyle? base) => _esCliente(context)
-    ? base?.copyWith(fontFamily: context.temaCampo.familiaMonoespaciada)
+TextStyle _cifra(BuildContext context, TextStyle base) => _esCliente(context)
+    ? base.copyWith(fontFamily: context.temaCampo.familiaMonoespaciada)
     : base;
 
 /// Promedio en grande y cuántas calificaciones hay de cada puntaje.
@@ -121,14 +79,13 @@ class ResumenCalificacionesCampo extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final texto = Theme.of(context).textTheme;
     final promedio = resumen.promedio.toStringAsFixed(1).replaceAll('.', ',');
     final mayor = resumen.porPuntaje.values.fold<int>(
       0,
       (a, b) => a > b ? a : b,
     );
     final cliente = _esCliente(context);
-    return _Tarjeta(
+    return TarjetaPaginaCampo(
       key: const Key('perfil-calificaciones'),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -152,14 +109,22 @@ class ResumenCalificacionesCampo extends StatelessWidget {
                       color: cliente ? context.paleta.estrella : null,
                     ),
                     const SizedBox(width: EspaciadoCampo.xs),
-                    Text(promedio, style: _cifra(context, texto.displaySmall)),
+                    Text(
+                      promedio,
+                      style: _cifra(
+                        context,
+                        TipografiaCampo.tituloHero.copyWith(
+                          color: context.paleta.texto,
+                        ),
+                      ),
+                    ),
                   ],
                 ),
                 Text(
                   resumen.total == 1
                       ? l10n.proveedorPerfilCalificacion
                       : l10n.proveedorPerfilCalificaciones(resumen.total),
-                  style: texto.bodyLarge,
+                  style: EscalaPaginaCampo.cuerpo(context),
                 ),
               ],
             ),
@@ -192,8 +157,8 @@ class _BarraPuntaje extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final texto = Theme.of(context).textTheme;
     final paleta = context.paleta;
+    final cifra = _cifra(context, EscalaPaginaCampo.secundario(context));
     final escala = MediaQuery.textScalerOf(context);
     return Semantics(
       container: true,
@@ -207,7 +172,7 @@ class _BarraPuntaje extends StatelessWidget {
           children: [
             SizedBox(
               width: escala.scale(14),
-              child: Text('$puntaje', style: _cifra(context, texto.bodyMedium)),
+              child: Text('$puntaje', style: cifra),
             ),
             EstrellaCampo(tamano: 14, color: paleta.textoSecundario),
             const SizedBox(width: EspaciadoCampo.s),
@@ -227,11 +192,7 @@ class _BarraPuntaje extends StatelessWidget {
             const SizedBox(width: EspaciadoCampo.s),
             SizedBox(
               width: escala.scale(32),
-              child: Text(
-                '$cantidad',
-                style: _cifra(context, texto.bodyMedium),
-                textAlign: TextAlign.end,
-              ),
+              child: Text('$cantidad', style: cifra, textAlign: TextAlign.end),
             ),
           ],
         ),
@@ -252,14 +213,16 @@ class ResenaCalificacionCampo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final texto = Theme.of(context).textTheme;
     final comentario = calificacion.comentario;
     final cliente = _esCliente(context);
-    return _Tarjeta(
+    return TarjetaPaginaCampo(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(calificacion.autor, style: texto.titleLarge),
+          Text(
+            calificacion.autor,
+            style: EscalaPaginaCampo.tituloFila(context),
+          ),
           const SizedBox(height: EspaciadoCampo.xs),
           Wrap(
             spacing: EspaciadoCampo.m,
@@ -272,13 +235,13 @@ class ResenaCalificacionCampo extends StatelessWidget {
               ),
               Text(
                 FormatoMarketplace.hace(calificacion.fecha, ahora),
-                style: texto.bodyMedium,
+                style: EscalaPaginaCampo.secundario(context),
               ),
             ],
           ),
           if (comentario != null) ...[
             const SizedBox(height: EspaciadoCampo.s),
-            Text(comentario, style: texto.bodyLarge),
+            Text(comentario, style: EscalaPaginaCampo.cuerpo(context)),
           ],
         ],
       ),
