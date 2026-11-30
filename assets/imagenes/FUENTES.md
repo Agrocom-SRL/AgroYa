@@ -33,3 +33,12 @@ Aportadas por el dueño, descargadas de internet. **Licencia de uso comercial po
 | `cultivo_trigo.jpg` | `campo-tractor.jpg` (`f.elconfidencial.com_original_…jpg`) | Licencia de uso comercial por verificar | «Mis campos»: trigo (provisional, no muestra trigo) |
 | `cultivo_maiz.jpg` | `dron-maiz-atardecer.jpg` (`Agras-T50-pulverizando-milho-1024x575.jpg`) | Licencia de uso comercial por verificar | «Mis campos»: maíz |
 | `cultivo_generico.jpg` | `dron-campo-verde.png` (`6a3e83d4c263c9765d3bb43a2dff4ff6.png`) | Licencia de uso comercial por verificar | «Mis campos»: cultivo sin foto propia |
+
+## Fotos del trabajo del piloto (FASE 2 del rediseño del piloto, 30/11/2026)
+
+Aportadas por el dueño (carpeta `drones`), descargadas de internet. **Licencia de uso comercial por verificar** antes de publicar un APK o IPA fuera del equipo. Convertidas a JPEG con `sips` (calidad 75, ancho máximo 1000 px); las dos por debajo de 300 KB.
+
+| Archivo | Archivo original (nombre con el que llegó) | Fuente / licencia | Uso |
+|---|---|---|---|
+| `dron_preparacion.jpg` | `Fumigacion-con-dron-fortalece-el-manejo-de-cultivos1-1200x800.jpeg` | Licencia de uso comercial por verificar | Preparación del equipo y vacío de la pestaña Servicio del piloto |
+| `mando_rc.jpg` | `Fumigacion-con-dron-fortalece-el-manejo-de-cultivos2.jpeg` | Licencia de uso comercial por verificar | Vacío de «Mis ofertas» del piloto |
