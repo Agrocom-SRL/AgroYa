@@ -13,8 +13,10 @@ import '../domain/calificacion_repositorio.dart';
 ///   pantalla). El `uuid_cliente` se deriva del servicio, así que un
 ///   reintento es el mismo registro y el servidor responde `409` o `200`.
 /// - Leer lo emitido: `GET /api/solicitudes/{id}/calificaciones`.
-/// - Lo que el cliente recibe: el promedio de su ficha. Las calificaciones
-///   de los proveedores al cliente son privadas y no llegan a la app.
+/// - Lo que el cliente recibe: `GET /api/clientes/mi/calificaciones`, solo
+///   el resumen (promedio, total y cuántas hay de cada puntaje). El autor y
+///   el comentario de cada calificación de un proveedor al cliente son
+///   privados (ADR 0031 de `agrocom-api`) y no llegan a la app.
 class CalificacionRed implements CalificacionRepositorio {
   CalificacionRed(this._http, this._fuente, {Uuid? uuid})
     : _uuid = uuid ?? const Uuid();
@@ -93,14 +95,33 @@ class CalificacionRed implements CalificacionRepositorio {
 
   @override
   Future<ResumenCalificaciones> recibidas() async {
-    final r = await _http.obtener('/api/clientes/mi');
-    final cliente = r['cliente'];
-    if (cliente is! Map) {
+    final r = await _http.obtener('/api/clientes/mi/calificaciones');
+    return resumenRecibido(r);
+  }
+
+  /// La respuesta de `GET /api/clientes/mi/calificaciones` como resumen sin
+  /// reseñas.
+  static ResumenCalificaciones resumenRecibido(Map<String, dynamic> json) {
+    final resumen = json['resumen'];
+    if (resumen is! Map) {
       return const ResumenCalificaciones(promedio: 0, total: 0, recientes: []);
     }
+    final porPuntaje = <int, int>{};
+    final estrellas = resumen['por_estrellas'];
+    if (estrellas is List) {
+      for (final e in estrellas) {
+        if (e is! Map) continue;
+        final puntaje = (e['estrellas'] as num?)?.toInt();
+        final conteo = (e['conteo'] as num?)?.toInt();
+        if (puntaje == null || conteo == null) continue;
+        if (puntaje < 1 || puntaje > 5) continue;
+        porPuntaje[puntaje] = conteo;
+      }
+    }
     return ResumenCalificaciones(
-      promedio: double.tryParse('${cliente['calificacion_promedio']}') ?? 0,
-      total: (cliente['calificaciones_conteo'] as int?) ?? 0,
+      promedio: double.tryParse('${resumen['calificacion_promedio']}') ?? 0,
+      total: (resumen['calificaciones_conteo'] as num?)?.toInt() ?? 0,
+      porPuntaje: porPuntaje,
       recientes: const [],
     );
   }

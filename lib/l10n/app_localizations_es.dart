@@ -6097,6 +6097,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'Cuando termines un servicio, aquí verás lo que opinan de ti.';
 
   @override
+  String get perfilUxCalificacionesComentariosPrivados =>
+      'Los comentarios de los pilotos son privados: aquí ves tu promedio y cuántas estrellas te dieron.';
+
+  @override
   String get ajustesApariencia => 'Apariencia';
 
   @override

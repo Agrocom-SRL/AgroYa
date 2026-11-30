@@ -9752,6 +9752,12 @@ abstract class AppLocalizations {
   /// **'Cuando termines un servicio, aquí verás lo que opinan de ti.'**
   String get perfilUxCalificacionesVacioDetalle;
 
+  /// No description provided for @perfilUxCalificacionesComentariosPrivados.
+  ///
+  /// In es, this message translates to:
+  /// **'Los comentarios de los pilotos son privados: aquí ves tu promedio y cuántas estrellas te dieron.'**
+  String get perfilUxCalificacionesComentariosPrivados;
+
   /// No description provided for @ajustesApariencia.
   ///
   /// In es, this message translates to:
