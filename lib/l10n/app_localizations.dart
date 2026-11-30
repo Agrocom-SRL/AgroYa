@@ -340,12 +340,6 @@ abstract class AppLocalizations {
   /// **'Cerrar'**
   String get publicarLoteCerrar;
 
-  /// No description provided for @solicitudPublicada.
-  ///
-  /// In es, this message translates to:
-  /// **'Publicamos tu solicitud. Te avisamos cuando lleguen ofertas.'**
-  String get solicitudPublicada;
-
   /// No description provided for @perfilClienteRol.
   ///
   /// In es, this message translates to:
@@ -2458,12 +2452,6 @@ abstract class AppLocalizations {
   /// **'ha'**
   String get solicitarHa;
 
-  /// No description provided for @solicitarPedirloParaMananaMarca.
-  ///
-  /// In es, this message translates to:
-  /// **'Si la necesitas para mañana, tu solicitud se marca como urgente. Los pilotos con el dron libre responden más rápido.'**
-  String get solicitarPedirloParaMananaMarca;
-
   /// No description provided for @solicitarComoLlegaLoteOpcional.
   ///
   /// In es, this message translates to:
@@ -2488,41 +2476,11 @@ abstract class AppLocalizations {
   /// **'Cultivos vecinos, líneas eléctricas, estado del lote'**
   String get solicitarCultivosVecinosLineasElectricas;
 
-  /// No description provided for @solicitarLosPilotosPuedenAceptar.
-  ///
-  /// In es, this message translates to:
-  /// **'Los pilotos pueden aceptar tu precio o proponer el suyo. Tú eliges la oferta que prefieras.'**
-  String get solicitarLosPilotosPuedenAceptar;
-
   /// No description provided for @solicitarPrecioPorHectarea.
   ///
   /// In es, this message translates to:
   /// **'Precio por hectárea'**
   String get solicitarPrecioPorHectarea;
-
-  /// No description provided for @solicitarPrecioExactoPorHectarea.
-  ///
-  /// In es, this message translates to:
-  /// **'Precio exacto por hectárea'**
-  String get solicitarPrecioExactoPorHectarea;
-
-  /// No description provided for @solicitarPrecioExacto.
-  ///
-  /// In es, this message translates to:
-  /// **'Precio exacto'**
-  String get solicitarPrecioExacto;
-
-  /// No description provided for @solicitarBs.
-  ///
-  /// In es, this message translates to:
-  /// **'Bs '**
-  String get solicitarBs;
-
-  /// No description provided for @solicitarPor.
-  ///
-  /// In es, this message translates to:
-  /// **'por ha'**
-  String get solicitarPor;
 
   /// No description provided for @solicitarTotalEstimado.
   ///
@@ -2535,12 +2493,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Bs —'**
   String get solicitarBs2;
-
-  /// No description provided for @solicitarPrecioFinalCalculaCon.
-  ///
-  /// In es, this message translates to:
-  /// **'El precio final se calcula con las hectáreas realmente ejecutadas. Le pagas al piloto al terminar, fuera de la app.'**
-  String get solicitarPrecioFinalCalculaCon;
 
   /// No description provided for @solicitarPasoAnterior.
   ///
@@ -2692,35 +2644,17 @@ abstract class AppLocalizations {
   /// **'Líquido'**
   String get solicitarProductoLiquido;
 
-  /// No description provided for @solicitarProductoLiquidoDetalle.
-  ///
-  /// In es, this message translates to:
-  /// **'Se aplica diluido'**
-  String get solicitarProductoLiquidoDetalle;
-
   /// No description provided for @solicitarProductoSolido.
   ///
   /// In es, this message translates to:
   /// **'Sólido'**
   String get solicitarProductoSolido;
 
-  /// No description provided for @solicitarProductoSolidoDetalle.
-  ///
-  /// In es, this message translates to:
-  /// **'Granulado o en polvo'**
-  String get solicitarProductoSolidoDetalle;
-
   /// No description provided for @solicitarNumeroAplicaciones.
   ///
   /// In es, this message translates to:
   /// **'Número de aplicaciones'**
   String get solicitarNumeroAplicaciones;
-
-  /// No description provided for @solicitarAplicacionesUnidad.
-  ///
-  /// In es, this message translates to:
-  /// **'aplicaciones'**
-  String get solicitarAplicacionesUnidad;
 
   /// No description provided for @solicitarNuevaPropiedad.
   ///
@@ -2745,18 +2679,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Guardar propiedad'**
   String get solicitarGuardarPropiedad;
-
-  /// No description provided for @solicitarPaso.
-  ///
-  /// In es, this message translates to:
-  /// **'Paso {indice} de {total} · {etiqueta}'**
-  String solicitarPaso(int indice, int total, String etiqueta);
-
-  /// No description provided for @solicitarPublicarLote.
-  ///
-  /// In es, this message translates to:
-  /// **'Nueva solicitud'**
-  String get solicitarPublicarLote;
 
   /// No description provided for @solicitarPudimosCargarTusLotes.
   ///
@@ -2996,12 +2918,6 @@ abstract class AppLocalizations {
   /// **'¿Dónde fumigamos?'**
   String get solicitarQueLoteFumigamos;
 
-  /// No description provided for @solicitarQueVamosAplicar.
-  ///
-  /// In es, this message translates to:
-  /// **'¿Qué vamos a aplicar?'**
-  String get solicitarQueVamosAplicar;
-
   /// No description provided for @solicitarCultivo.
   ///
   /// In es, this message translates to:
@@ -3014,59 +2930,11 @@ abstract class AppLocalizations {
   /// **'Productos'**
   String get solicitarProducto;
 
-  /// No description provided for @solicitarCuandoNecesitas.
-  ///
-  /// In es, this message translates to:
-  /// **'¿Cuándo lo necesitas?'**
-  String get solicitarCuandoNecesitas;
-
-  /// No description provided for @solicitarDatosParaLosPilotos.
-  ///
-  /// In es, this message translates to:
-  /// **'Datos para los pilotos'**
-  String get solicitarDatosParaLosPilotos;
-
-  /// No description provided for @solicitarCuantoPagasPorHectarea.
-  ///
-  /// In es, this message translates to:
-  /// **'¿Cuánto pagas por hectárea?'**
-  String get solicitarCuantoPagasPorHectarea;
-
   /// No description provided for @solicitarEscribePrecioParaVer.
   ///
   /// In es, this message translates to:
   /// **'Escribe un precio para ver cuánto sería.'**
   String get solicitarEscribePrecioParaVer;
-
-  /// No description provided for @solicitarHa2.
-  ///
-  /// In es, this message translates to:
-  /// **'{precio}/ha × {hectareas}'**
-  String solicitarHa2(String precio, String hectareas);
-
-  /// No description provided for @solicitarLote.
-  ///
-  /// In es, this message translates to:
-  /// **'Lote'**
-  String get solicitarLote;
-
-  /// No description provided for @solicitarSuperficie2.
-  ///
-  /// In es, this message translates to:
-  /// **'Superficie'**
-  String get solicitarSuperficie2;
-
-  /// No description provided for @solicitarFecha.
-  ///
-  /// In es, this message translates to:
-  /// **'Fecha'**
-  String get solicitarFecha;
-
-  /// No description provided for @solicitarReintentarPublicacion.
-  ///
-  /// In es, this message translates to:
-  /// **'Reintentar publicación'**
-  String get solicitarReintentarPublicacion;
 
   /// No description provided for @solicitarPublicarSolicitud.
   ///
@@ -3553,12 +3421,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'El lote tiene {hectareas}. Ajústalas si vas a fumigar otra superficie.'**
   String solicitarHectareasDelLote(String hectareas);
-
-  /// No description provided for @solicitarEnviandoSolicitud.
-  ///
-  /// In es, this message translates to:
-  /// **'Enviando la solicitud'**
-  String get solicitarEnviandoSolicitud;
 
   /// No description provided for @solicitarPasoLote.
   ///
