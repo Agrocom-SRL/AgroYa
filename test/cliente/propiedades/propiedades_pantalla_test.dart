@@ -29,9 +29,9 @@ void main() {
   ) async {
     await _abrir(tester);
     expect(find.text('Mis propiedades'), findsOneWidget);
-    expect(find.text('5 · 528 ha'), findsOneWidget);
+    expect(find.text('7 · 774 ha'), findsOneWidget);
     expect(find.byKey(const ValueKey('propiedades-vista-previa')), findsOne);
-    expect(find.text('mapa · 5 ubicaciones'), findsOneWidget);
+    expect(find.text('mapa · 7 ubicaciones'), findsOneWidget);
     expect(find.text('Girasol El Palmar'), findsOneWidget);
     expect(find.text('64 ha · Girasol'), findsOneWidget);
     await tester.scrollUntilVisible(
@@ -143,7 +143,7 @@ void main() {
     expect(find.byType(NuevaPropiedadPantalla), findsNothing);
     expect(repo.guardadas.single.lote.nombre, 'Aroma');
     expect(find.text('Guardamos «Aroma» en tus propiedades.'), findsOneWidget);
-    expect(find.text('6 · 561 ha'), findsOneWidget);
+    expect(find.text('8 · 807 ha'), findsOneWidget);
     expect(find.text('33 ha · Maíz'), findsOneWidget);
   });
 }

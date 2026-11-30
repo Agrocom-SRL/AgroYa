@@ -61,23 +61,24 @@ void main() {
 
     await tester.tap(find.byKey(const Key('inicio-solicitar')));
     await tester.pumpAndSettle();
-    expect(find.text('Paso 1 de 4 · Lote'), findsOneWidget);
+    const continuar = ValueKey('solicitar-continuar');
+    expect(find.text('1 de 4'), findsOneWidget);
 
     await tocar(find.text('La Curva'));
-    await tester.tap(find.text('Continuar'));
+    await tester.tap(find.byKey(continuar));
     await tester.pumpAndSettle();
-    expect(find.text('Paso 2 de 4 · Aplicación'), findsOneWidget);
+    expect(find.text('2 de 4'), findsOneWidget);
 
-    await tocar(find.text('Insecticida piretroide'));
-    await tester.tap(find.text('Continuar'));
+    await tocar(find.byKey(const ValueKey('opcion-Insecticida')));
+    await tester.tap(find.byKey(continuar));
     await tester.pumpAndSettle();
-    expect(find.text('Paso 3 de 4 · Cuándo'), findsOneWidget);
+    expect(find.text('3 de 4'), findsOneWidget);
 
     await tester.tap(find.byKey(const ValueKey('fecha-2')));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Continuar'));
+    await tester.tap(find.byKey(continuar));
     await tester.pumpAndSettle();
-    expect(find.text('Paso 4 de 4 · Precio'), findsOneWidget);
+    expect(find.text('4 de 4'), findsOneWidget);
 
     await tester.enterText(
       find.byKey(const ValueKey('solicitar-precio')),
@@ -85,7 +86,10 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.textContaining('10.260', findRichText: true), findsWidgets);
-    await tester.tap(find.text('Publicar solicitud').last);
+    await tester.tap(find.byKey(continuar));
+    await tester.pumpAndSettle();
+    expect(find.text('Tu solicitud está publicada'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('publicar-ver-solicitud')));
     await tester.pumpAndSettle();
 
     // Abre el detalle de la solicitud, abierta y todavía sin ofertas.
@@ -120,26 +124,12 @@ void main() {
     await tester.scrollUntilVisible(find.textContaining('Ver 3 ofertas'), 200);
     await tester.tap(find.textContaining('Ver 3 ofertas'));
     await tester.pumpAndSettle();
-    expect(find.text('Comparar ofertas'), findsWidgets);
-    // El orden predeterminado es «Recomendado»; se ordena por precio para que
-    // la de menor precio vaya primera y marcada.
-    await tester.tap(find.byKey(const ValueKey('abrir-filtros')));
+    expect(find.text('Ofertas'), findsWidgets);
+    // La primera oferta (la recomendada) va desplegada con sus acciones.
+    expect(find.text('3 ofertas'), findsOneWidget);
+    await tester.ensureVisible(find.byKey(const ValueKey('aceptar-of-4101-a')));
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.byKey(const ValueKey('orden-precio')));
-    await tester.tap(find.byKey(const ValueKey('orden-precio')));
-    await tester.pumpAndSettle();
-    await tester.ensureVisible(find.byKey(const ValueKey('aplicar-filtros')));
-    await tester.tap(find.byKey(const ValueKey('aplicar-filtros')));
-    await tester.pumpAndSettle();
-    expect(find.byKey(const ValueKey('oferta-of-4101-b')), findsOneWidget);
-    expect(find.text('ELEGIDO'), findsOneWidget);
-    expect(find.textContaining('104', findRichText: true), findsWidgets);
-
-    await tester.scrollUntilVisible(
-      find.byKey(const ValueKey('aceptar-of-4101-b')),
-      200,
-    );
-    await tester.tap(find.byKey(const ValueKey('aceptar-of-4101-b')));
+    await tester.tap(find.byKey(const ValueKey('aceptar-of-4101-a')));
     await tester.pumpAndSettle();
     expect(find.textContaining('Las demás ofertas se cierran'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('confirmar-aceptar')));

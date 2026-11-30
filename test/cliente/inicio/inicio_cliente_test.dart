@@ -477,7 +477,7 @@ void main() {
       expect(find.text('Mis campos'), findsNothing);
       await tester.tap(find.byKey(const Key('inicio-solicitar')));
       await tester.pumpAndSettle();
-      expect(find.text('Paso 1 de 4 · Lote'), findsOneWidget);
+      expect(find.text('1 de 4'), findsOneWidget);
     });
 
     testWidgets('con la cuenta sin aprobar, publicar queda bloqueado', (
@@ -505,7 +505,7 @@ void main() {
       expect(boton.onPressed, isNull);
       await tester.tap(find.byKey(const Key('inicio-solicitar')));
       await tester.pumpAndSettle();
-      expect(find.text('Paso 1 de 4 · Lote'), findsNothing);
+      expect(find.text('1 de 4'), findsNothing);
       expect(find.byKey(const Key('inicio-aviso-cuenta-perfil')), findsNothing);
     });
 

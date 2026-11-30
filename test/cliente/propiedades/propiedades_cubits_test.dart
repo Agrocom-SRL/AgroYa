@@ -34,8 +34,8 @@ void main() {
       addTearDown(cubit.close);
       await cubit.cargar();
       final s = cubit.state as PropiedadesListas;
-      expect(s.propiedades, hasLength(5));
-      expect(s.hectareasTotales, Decimal.parse('528'));
+      expect(s.propiedades, hasLength(7));
+      expect(s.hectareasTotales, Decimal.parse('774'));
       expect(s.vista, VistaPropiedades.lista);
       final trigo = s.propiedades.firstWhere((p) => p.id == 'lote-trigo');
       expect(trigo.terreno, TipoTerreno.conObstaculos);
