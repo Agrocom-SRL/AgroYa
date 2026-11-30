@@ -113,7 +113,10 @@ void main() {
       await esperar(tester);
       expect(find.text('En ejecución'), findsOneWidget);
       expect(find.text('Adjudicado'), findsOneWidget);
-      expect(find.textContaining('51,2 ha de 80 ha'), findsOneWidget);
+      expect(
+        find.textContaining('51,2 de 80 ha', findRichText: true),
+        findsOneWidget,
+      );
     });
 
     testWidgets('sin servicios, el vacío explica cuándo aparecerán', (

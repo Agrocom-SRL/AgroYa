@@ -19,9 +19,9 @@ import 'package:agrocom_field/nucleo/marketplace/ui/mapa_lote.dart';
 import 'package:agrocom_field/nucleo/ui/componentes/boton_primario_campo.dart';
 import 'package:agrocom_field/nucleo/ui/componentes/boton_secundario_campo.dart';
 import 'package:agrocom_field/nucleo/ui/componentes/cabecera_verde_campo.dart';
+import 'package:agrocom_field/nucleo/ui/componentes/cifras_tarjeta_campo.dart';
 import 'package:agrocom_field/nucleo/ui/componentes/foto_decorativa_campo.dart';
 import 'package:agrocom_field/nucleo/ui/componentes/tarjeta_foto_estado_campo.dart';
-import 'package:agrocom_field/nucleo/ui/componentes/tarjeta_foto_progreso_campo.dart';
 import 'package:agrocom_field/nucleo/ui/componentes/tarjeta_total_campo.dart';
 import 'package:agrocom_field/nucleo/ui/paleta_campo.dart';
 import 'package:agrocom_field/nucleo/ui/tema_campo.dart';
@@ -191,18 +191,52 @@ void main() {
   });
 
   group('Servicio', () {
-    testWidgets('cada servicio es una tarjeta con foto y avance', (
+    testWidgets('cada servicio es una tarjeta con foto, estado y avance', (
       tester,
     ) async {
       await montarEn(tester, const ServiciosLotePantalla());
       expect(find.text('1 en curso'), findsOneWidget);
-      final enCurso = tester
-          .widgetList<TarjetaFotoProgresoCampo>(
-            find.byType(TarjetaFotoProgresoCampo),
+      final tarjetas = tester
+          .widgetList<TarjetaFotoEstadoCampo>(
+            find.byType(TarjetaFotoEstadoCampo),
           )
-          .where((t) => t.progreso != null);
-      expect(enCurso, hasLength(1));
-      expect(enCurso.single.cifra, '64 %');
+          .toList();
+      expect(tarjetas, isNotEmpty);
+      expect(tarjetas.every((t) => t.foto.startsWith('assets/')), isTrue);
+      expect(tarjetas.every((t) => t.onTap != null), isTrue);
+      final avance = tester.widget<AvanceHectareasCampo>(
+        find.byType(AvanceHectareasCampo),
+      );
+      expect(avance.porcentaje, '64');
+      expect(find.text('64%', findRichText: true), findsOneWidget);
+    });
+
+    testWidgets('los filtros separan lo que está en curso de lo terminado', (
+      tester,
+    ) async {
+      await montarEn(tester, const ServiciosLotePantalla());
+      final todas = find.byType(TarjetaFotoEstadoCampo).evaluate().length;
+      await tester.tap(find.byKey(const ValueKey('servicios-filtro-enCurso')));
+      await esperar(tester);
+      final enCurso = find.byType(TarjetaFotoEstadoCampo).evaluate().length;
+      expect(enCurso, lessThanOrEqualTo(todas));
+      expect(find.text('Finalizado'), findsNothing);
+      await tester.tap(
+        find.byKey(const ValueKey('servicios-filtro-terminados')),
+      );
+      await esperar(tester);
+      expect(find.text('En ejecución'), findsNothing);
+      expect(find.text('Adjudicado'), findsNothing);
+    });
+
+    testWidgets('los filtros miden 56 de alto para usarse con guantes', (
+      tester,
+    ) async {
+      await montarEn(tester, const ServiciosLotePantalla());
+      final alto = tester
+          .getSize(find.byKey(const ValueKey('servicios-filtro-todos')))
+          .height;
+      expect(alto, greaterThanOrEqualTo(56));
     });
 
     testWidgets('la cabecera lleva el pasto y los en curso en una pastilla', (

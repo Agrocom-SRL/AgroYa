@@ -37,15 +37,20 @@ class HistorialEstado {
 
   List<Solicitud> get visibles => [
     for (final s in servicios)
-      if (switch (filtro) {
-        FiltroHistorial.todos => true,
-        FiltroHistorial.activos => s.estado.activa,
-        FiltroHistorial.completados =>
-          s.estado == EstadoSolicitud.finalizada ||
-              s.estado == EstadoSolicitud.calificada,
-      })
-        s,
+      if (_entra(s, filtro)) s,
   ];
+
+  /// Cuántas solicitudes deja ver [filtro], para su cifra en el filtro.
+  int cantidad(FiltroHistorial filtro) =>
+      servicios.where((s) => _entra(s, filtro)).length;
+
+  static bool _entra(Solicitud s, FiltroHistorial filtro) => switch (filtro) {
+    FiltroHistorial.todos => true,
+    FiltroHistorial.activos => s.estado.activa,
+    FiltroHistorial.completados =>
+      s.estado == EstadoSolicitud.finalizada ||
+          s.estado == EstadoSolicitud.calificada,
+  };
 
   /// Las que ya terminaron el trabajo: finalizadas y calificadas.
   Iterable<Solicitud> get _completados => servicios.where(
