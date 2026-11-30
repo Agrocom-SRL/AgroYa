@@ -131,11 +131,13 @@ class _ShellPilotoState extends State<ShellPiloto> {
           icono: Icons.handshake_outlined,
           iconoActivo: Icons.handshake_rounded,
           etiqueta: t.navOfertas,
+          bajoBarraEstado: true,
         ),
         DestinoCampo(
           icono: Icons.flight_takeoff_outlined,
           iconoActivo: Icons.flight_takeoff_rounded,
           etiqueta: t.navServicios,
+          bajoBarraEstado: true,
         ),
         DestinoCampo(
           icono: Icons.person_outline_rounded,
