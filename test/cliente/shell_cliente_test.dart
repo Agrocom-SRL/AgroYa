@@ -63,7 +63,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Paso 1 de 4 · Lote'), findsOneWidget);
 
-    await tocar(find.text('Maíz La Curva'));
+    await tocar(find.text('La Curva'));
     await tester.tap(find.text('Continuar'));
     await tester.pumpAndSettle();
     expect(find.text('Paso 2 de 4 · Aplicación'), findsOneWidget);
@@ -92,7 +92,7 @@ void main() {
     expect(find.text('Buscando piloto'), findsWidgets);
     expect(find.text('Tu precio'), findsOneWidget);
     expect(find.byKey(const ValueKey('precio-propuesto')), findsOneWidget);
-    expect(find.text('Maíz La Curva'), findsWidgets);
+    expect(find.text('La Curva'), findsWidgets);
 
     await tester.tap(find.byTooltip('Volver'));
     await tester.pumpAndSettle();
@@ -179,7 +179,7 @@ void main() {
       expect(find.text('Mis solicitudes'), findsOneWidget);
       await tester.tap(find.text('Propiedades').last);
       await tester.pumpAndSettle();
-      expect(find.text('Maíz La Curva'), findsOneWidget);
+      expect(find.text('La Curva'), findsOneWidget);
       await tester.tap(find.text('Perfil').last);
       await tester.pumpAndSettle();
       expect(find.text('Hugo Antelo Suárez'), findsOneWidget);

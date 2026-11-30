@@ -95,7 +95,7 @@ class DatosDemo {
       ),
       Lote(
         id: 'lote-maiz-sur',
-        nombre: 'Maíz La Curva',
+        nombre: 'La Curva',
         zona: 'San Julián',
         cultivo: 'Maíz',
         hectareas: _d('85.5'),
@@ -147,6 +147,34 @@ class DatosDemo {
           nsM: 520,
           eoM: 930,
           giroGrados: 3,
+        ),
+      ),
+      Lote(
+        id: 'lote-tajibos',
+        nombre: 'Los Tajibos',
+        zona: 'Cuatro Cañadas',
+        cultivo: 'Soya',
+        hectareas: _d('150.0'),
+        poligono: _parcela(
+          -17.2210,
+          -62.5120,
+          nsM: 1100,
+          eoM: 1360,
+          giroGrados: -7,
+        ),
+      ),
+      Lote(
+        id: 'lote-pozo-azul',
+        nombre: 'Pozo Azul',
+        zona: 'Pailón',
+        cultivo: 'Maíz',
+        hectareas: _d('96.0'),
+        poligono: _parcela(
+          -17.6230,
+          -62.7710,
+          nsM: 860,
+          eoM: 1120,
+          giroGrados: 9,
         ),
       ),
     ];

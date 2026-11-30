@@ -277,7 +277,7 @@ void main() {
       expect(cubit.state.precioTexto, '125');
       expect(cubit.state.producto, 'Insecticida piretroide');
       expect(cubit.state.fecha, DateTime(2026, 11, 26));
-      expect(cubit.state.loteGuardado!.nombre, 'Maíz La Curva');
+      expect(cubit.state.loteGuardado!.nombre, 'La Curva');
       expect(repo.almacen.solicitudes.length, antes);
 
       repo.demo.sinConexion = false;

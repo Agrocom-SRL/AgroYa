@@ -70,7 +70,7 @@ void main() {
     expect(find.byType(MapaSolicitud), findsOneWidget);
     expect(botonHabilitado(tester), isFalse);
 
-    await tester.tap(find.text('Maíz La Curva'));
+    await tester.tap(find.text('La Curva'));
     await tester.pumpAndSettle();
     expect(find.text('85,5 ha'), findsOneWidget, reason: 'insignia del mapa');
     await tester.tap(find.byKey(_continuar));
@@ -308,7 +308,7 @@ void main() {
     );
     await tester.pump(const Duration(milliseconds: 400));
     await tester.pumpAndSettle();
-    expect(c.state.loteGuardado?.nombre, 'Maíz La Curva');
+    expect(c.state.loteGuardado?.nombre, 'La Curva');
   });
 
   testWidgets('el paso anterior conserva lo escrito', (tester) async {
@@ -397,7 +397,7 @@ void main() {
     expect(mapa().height, greaterThan(700));
     expect(mapa().right, lessThanOrEqualTo(titulo.left));
 
-    await tester.tap(find.text('Maíz La Curva'));
+    await tester.tap(find.text('La Curva'));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(_continuar));
     await tester.pumpAndSettle();

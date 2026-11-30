@@ -130,7 +130,7 @@ void main() {
       await asentar(tester, veces: 10);
       expect(find.byType(SolicitudDetallePantalla), findsOneWidget);
       expect(find.text('Soya Norte'), findsNothing);
-      expect(find.text('Maíz La Curva'), findsWidgets);
+      expect(find.text('La Curva'), findsWidgets);
     });
   });
 

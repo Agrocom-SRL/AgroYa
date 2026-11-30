@@ -79,7 +79,7 @@ const contornoDePrueba = [
 ];
 
 /// Deja el formulario completo y parado en el paso del precio, con el lote
-/// «Maíz La Curva» (85,5 ha) para el martes 24 (urgente) o el jueves 26.
+/// «La Curva» (85,5 ha) para el martes 24 (urgente) o el jueves 26.
 Future<void> completarHastaPrecio(
   SolicitarCubit cubit, {
   bool urgente = false,
