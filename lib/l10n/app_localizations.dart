@@ -490,6 +490,12 @@ abstract class AppLocalizations {
   /// **'Toca un pin para ver la propiedad.'**
   String get propiedadesMapaTocaPin;
 
+  /// No description provided for @propiedadesHojaTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'{cantidad, plural, =1{1 propiedad} other{{cantidad} propiedades}}'**
+  String propiedadesHojaTitulo(int cantidad);
+
   /// No description provided for @propiedadesCargando.
   ///
   /// In es, this message translates to:
@@ -669,6 +675,24 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'No hay conexión y la propiedad no se guardó. Revisa tu señal y vuelve a intentarlo: lo que escribiste se conserva.'**
   String get nuevaPropiedadSinRed;
+
+  /// No description provided for @nuevaPropiedadUbicarTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Ubica la entrada del campo'**
+  String get nuevaPropiedadUbicarTitulo;
+
+  /// No description provided for @nuevaPropiedadUbicacionElegida.
+  ///
+  /// In es, this message translates to:
+  /// **'Punto elegido'**
+  String get nuevaPropiedadUbicacionElegida;
+
+  /// No description provided for @nuevaPropiedadConfirmarUbicacion.
+  ///
+  /// In es, this message translates to:
+  /// **'Confirmar ubicación'**
+  String get nuevaPropiedadConfirmarUbicacion;
 
   /// No description provided for @nuevaPropiedadErrorGeneral.
   ///
@@ -7558,6 +7582,42 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Centrar en el lote'**
   String get mapaExpandibleRecentrar;
+
+  /// No description provided for @mapaHojaAsa.
+  ///
+  /// In es, this message translates to:
+  /// **'{titulo}. Arrastra para cambiar el alto'**
+  String mapaHojaAsa(String titulo);
+
+  /// No description provided for @mapaHojaMinima.
+  ///
+  /// In es, this message translates to:
+  /// **'Contraída'**
+  String get mapaHojaMinima;
+
+  /// No description provided for @mapaHojaMedia.
+  ///
+  /// In es, this message translates to:
+  /// **'A media pantalla'**
+  String get mapaHojaMedia;
+
+  /// No description provided for @mapaHojaCompleta.
+  ///
+  /// In es, this message translates to:
+  /// **'A pantalla completa'**
+  String get mapaHojaCompleta;
+
+  /// No description provided for @mapaHojaVerCompleta.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver a pantalla completa'**
+  String get mapaHojaVerCompleta;
+
+  /// No description provided for @mapaHojaVerMapa.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver el mapa'**
+  String get mapaHojaVerMapa;
 
   /// No description provided for @iconoDronT10.
   ///

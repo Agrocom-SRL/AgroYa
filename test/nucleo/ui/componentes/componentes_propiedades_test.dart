@@ -154,6 +154,40 @@ void main() {
       );
       expect(find.byIcon(Icons.chevron_right_rounded), findsNothing);
     });
+
+    testWidgets('seleccionada: fondo del acento, borde, check y semántica', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _app(
+          TarjetaFotoFilaCampo(
+            foto: ImagenesCampo.cultivoSoya,
+            titulo: 'El Palmar',
+            onTap: () {},
+            seleccionada: true,
+          ),
+        ),
+      );
+      final material = tester.widget<Material>(
+        find
+            .descendant(
+              of: find.byType(TarjetaFotoFilaCampo),
+              matching: find.byType(Material),
+            )
+            .first,
+      );
+      final paleta = PaletaCampo.claroCliente;
+      expect(material.color, paleta.acentoContenedor);
+      final forma = material.shape! as RoundedRectangleBorder;
+      expect(forma.side.color, paleta.acento);
+      expect(forma.side.width, 1.5);
+      expect(find.byIcon(Icons.check_circle_rounded), findsOneWidget);
+      expect(find.byIcon(Icons.chevron_right_rounded), findsNothing);
+      expect(
+        tester.getSemantics(find.bySemanticsLabel('El Palmar')),
+        isSemantics(label: 'El Palmar', isButton: true, isSelected: true),
+      );
+    });
   });
 
   group('CampoSelectorCampo', () {

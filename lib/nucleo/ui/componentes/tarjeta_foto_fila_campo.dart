@@ -13,7 +13,11 @@ enum TonoNotaCampo { marca, aviso }
 /// foto cuadrada de 84 (radio 14) a la izquierda, el [titulo] 17/800, un
 /// [dato] en mono 13 secundario («120 ha · Soya») y una [nota] con su ícono
 /// («Terreno limpio» / «Con obstáculos»: ícono y texto, nunca solo color).
-/// Con [onTap] lleva el chevron a la derecha y se anuncia como botón.
+/// Con [onTap] lleva el chevron a la derecha y se anuncia como botón. Con
+/// [seleccionada] (la propiedad del pin elegido en el mapa) toma el fondo
+/// `acentoContenedor`, el borde de 1,5 en el acento y un check en lugar del
+/// chevron, y se anuncia como seleccionada: el estado no depende solo del
+/// color.
 class TarjetaFotoFilaCampo extends StatelessWidget {
   const TarjetaFotoFilaCampo({
     required this.foto,
@@ -23,6 +27,7 @@ class TarjetaFotoFilaCampo extends StatelessWidget {
     this.notaIcono,
     this.notaTono = TonoNotaCampo.marca,
     this.onTap,
+    this.seleccionada = false,
     super.key,
   });
 
@@ -34,6 +39,7 @@ class TarjetaFotoFilaCampo extends StatelessWidget {
   final IconData? notaIcono;
   final TonoNotaCampo notaTono;
   final VoidCallback? onTap;
+  final bool seleccionada;
 
   /// Lado de la foto.
   static const double ladoFoto = 84;
@@ -49,13 +55,16 @@ class TarjetaFotoFilaCampo extends StatelessWidget {
     return Semantics(
       container: true,
       button: onTap != null,
+      selected: seleccionada ? true : null,
       label: etiqueta,
       excludeSemantics: true,
       child: Material(
-        color: paleta.superficie,
+        color: seleccionada ? paleta.acentoContenedor : paleta.superficie,
         shape: RoundedRectangleBorder(
           borderRadius: forma,
-          side: BorderSide(color: paleta.borde),
+          side: seleccionada
+              ? BorderSide(color: paleta.acento, width: 1.5)
+              : BorderSide(color: paleta.borde),
         ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
@@ -121,7 +130,17 @@ class TarjetaFotoFilaCampo extends StatelessWidget {
                     ],
                   ),
                 ),
-                if (onTap != null)
+                if (seleccionada)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: EspaciadoCampo.xs,
+                    ),
+                    child: Icon(
+                      Icons.check_circle_rounded,
+                      color: paleta.acento,
+                    ),
+                  )
+                else if (onTap != null)
                   Padding(
                     padding: const EdgeInsets.only(
                       left: EspaciadoCampo.xs,
