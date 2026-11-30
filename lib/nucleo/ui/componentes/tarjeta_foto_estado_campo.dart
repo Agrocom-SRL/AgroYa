@@ -12,7 +12,8 @@ import 'presionable_campo.dart';
 /// ([iconoAgrocom]), a 16, y el texto en 13/500 secundario.
 class DetalleIconoCampo {
   const DetalleIconoCampo({required this.texto, this.icono, this.iconoAgrocom})
-    : assert(icono != null || iconoAgrocom != null, 'Falta el ícono');
+    // Lleva un ícono de Material o uno del dominio.
+    : assert(icono != null || iconoAgrocom != null);
 
   final String texto;
   final IconData? icono;
