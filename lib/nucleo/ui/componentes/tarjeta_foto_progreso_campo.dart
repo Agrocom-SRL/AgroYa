@@ -121,9 +121,14 @@ class TarjetaFotoProgresoCampo extends StatelessWidget {
                                   ),
                                 ),
                                 if (cifra != null) ...[
-                                  const SizedBox(width: EspaciadoCampo.s),
+                                  // Con el título partido (texto al 200 %)
+                                  // la cifra queda arriba a la derecha y
+                                  // bien separada, nunca partida.
+                                  const SizedBox(width: EspaciadoCampo.l),
                                   Text(
                                     cifra!,
+                                    maxLines: 1,
+                                    softWrap: false,
                                     style: TipografiaCampo.cifraDato.copyWith(
                                       color: paleta.texto,
                                     ),
