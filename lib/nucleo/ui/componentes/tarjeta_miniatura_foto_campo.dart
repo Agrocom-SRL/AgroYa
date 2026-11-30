@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../paleta_campo.dart';
+import '../tema_campo.dart';
 import '../tipografia_campo.dart';
 import '../tokens_campo.dart';
 import 'imagen_red_campo.dart';
@@ -9,7 +10,8 @@ import 'imagen_red_campo.dart';
 /// arriba (72 de alto, radio 12, concéntrico con el padding de 6), el
 /// [titulo] 14/700 y un [dato] mono 12 en el tono secundario («640 ha»).
 /// Se usa en filas de tres («Mis campos» del inicio). Sin [onTap] es
-/// informativa.
+/// informativa. El contorno sale del flavor (`bordeTarjetaCompacta`): el
+/// cliente no lleva borde.
 class TarjetaMiniaturaFotoCampo extends StatelessWidget {
   const TarjetaMiniaturaFotoCampo({
     required this.foto,
@@ -40,7 +42,7 @@ class TarjetaMiniaturaFotoCampo extends StatelessWidget {
         color: paleta.superficie,
         shape: RoundedRectangleBorder(
           borderRadius: forma,
-          side: BorderSide(color: paleta.borde),
+          side: context.bordeTarjetaCompacta,
         ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(

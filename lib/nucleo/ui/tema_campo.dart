@@ -33,12 +33,13 @@ class TemaCampo extends ThemeExtension<TemaCampo> {
     this.radioCampoFormulario = RadioCampo.media,
     this.bordeFocoCampo = 2,
     this.anchoIndicadorNavegacion = 56,
+    this.bordeTarjetaCompacta = 1,
     this.flavor = Flavor.piloto,
   });
 
   /// El del flavor `cliente`: botón principal de radio 18 y texto 17/800,
-  /// secundario de 48 con borde de 1,5 en el acento, campo con foco de 1,5 e
-  /// indicador de navegación de 64.
+  /// secundario de 48 con borde de 1,5 en el acento, campo con foco de 1,5,
+  /// indicador de navegación de 64 y tarjetas compactas sin borde.
   static const TemaCampo cliente = TemaCampo(
     radioBotonPrincipal: RadioCampo.tarjetaCompacta,
     estiloBotonPrincipal: TipografiaCampo.botonPrincipal,
@@ -49,6 +50,7 @@ class TemaCampo extends ThemeExtension<TemaCampo> {
     secundarioEnAcento: true,
     bordeFocoCampo: 1.5,
     anchoIndicadorNavegacion: 64,
+    bordeTarjetaCompacta: 0,
     flavor: Flavor.cliente,
   );
 
@@ -89,6 +91,11 @@ class TemaCampo extends ThemeExtension<TemaCampo> {
   /// Ancho del indicador del destino activo de la barra inferior.
   final double anchoIndicadorNavegacion;
 
+  /// Grosor del borde de las tarjetas compactas del catálogo (acceso
+  /// rápido, miniatura con foto). Con 0 no llevan borde: el cliente apoya la
+  /// superficie blanca sobre el fondo, sin contorno.
+  final double bordeTarjetaCompacta;
+
   /// La app que instaló este tema (p. ej. para la vista previa de los temas
   /// en Apariencia).
   final Flavor flavor;
@@ -110,6 +117,7 @@ class TemaCampo extends ThemeExtension<TemaCampo> {
     double? radioCampoFormulario,
     double? bordeFocoCampo,
     double? anchoIndicadorNavegacion,
+    double? bordeTarjetaCompacta,
     Flavor? flavor,
   }) {
     return TemaCampo(
@@ -129,6 +137,7 @@ class TemaCampo extends ThemeExtension<TemaCampo> {
       bordeFocoCampo: bordeFocoCampo ?? this.bordeFocoCampo,
       anchoIndicadorNavegacion:
           anchoIndicadorNavegacion ?? this.anchoIndicadorNavegacion,
+      bordeTarjetaCompacta: bordeTarjetaCompacta ?? this.bordeTarjetaCompacta,
       flavor: flavor ?? this.flavor,
     );
   }
@@ -148,6 +157,15 @@ class TemaCampo extends ThemeExtension<TemaCampo> {
 extension TemaCampoContexto on BuildContext {
   TemaCampo get temaCampo =>
       Theme.of(this).extension<TemaCampo>() ?? const TemaCampo();
+
+  /// Contorno de una tarjeta compacta según el flavor:
+  /// [TemaCampo.bordeTarjetaCompacta] en el color de borde, o ninguno.
+  BorderSide get bordeTarjetaCompacta {
+    final grosor = temaCampo.bordeTarjetaCompacta;
+    return grosor > 0
+        ? BorderSide(color: paleta.borde, width: grosor)
+        : BorderSide.none;
+  }
 }
 
 /// Construye el `ThemeData` del sistema visual (docs/diseno/sistema-visual.md)
