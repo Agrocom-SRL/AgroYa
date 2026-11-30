@@ -4883,7 +4883,51 @@ class AppLocalizationsEs extends AppLocalizations {
       'Tu trabajo como piloto, también en el lote sin señal';
 
   @override
-  String get portadaPilotoEntrar => 'Ingresar a mi cuenta';
+  String get portadaPilotoPanelDetalle =>
+      'Ofrece tu precio por hectárea, registra el trabajo en el lote y recibe tus calificaciones.';
+
+  @override
+  String get proveedorAccesoRegistrate => 'Regístrate';
+
+  @override
+  String get proveedorAccesoSinElegir => 'sin elegir';
+
+  @override
+  String proveedorAccesoCampoFecha(String etiqueta, String valor) {
+    return '$etiqueta, $valor';
+  }
+
+  @override
+  String get proveedorAccesoNombres => 'Nombres';
+
+  @override
+  String get proveedorAccesoApellidos => 'Apellidos';
+
+  @override
+  String get proveedorAccesoMarca => 'Marca';
+
+  @override
+  String get proveedorAccesoModelo => 'Modelo';
+
+  @override
+  String proveedorRegistroPasoDe(int actual, int total) {
+    return '$actual de $total';
+  }
+
+  @override
+  String get proveedorRegistroPasoDatos => 'Tus datos';
+
+  @override
+  String get proveedorRegistroPasoLicencia => 'Licencia';
+
+  @override
+  String get proveedorRegistroPasoDron => 'Dron';
+
+  @override
+  String get proveedorRegistroPasoFotos => 'Fotos';
+
+  @override
+  String get proveedorRegistroCerrar => 'Cerrar el registro';
 
   @override
   String get capacidadesTituloPiloto => 'Qué puedes hacer como piloto';

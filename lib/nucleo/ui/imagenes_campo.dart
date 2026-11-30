@@ -64,6 +64,15 @@ abstract final class ImagenesCampo {
     return null;
   }
 
+  /// Agras pulverizando un cultivo verde, vertical y centrado en el dron —
+  /// portada del piloto en teléfono y panel de marca del ingreso en iPad.
+  static const String portadaPiloto =
+      'assets/imagenes/portada_piloto_dron_fumigando.jpg';
+
+  /// La misma escena apaisada — portada del piloto en pantalla ancha.
+  static const String portadaPilotoAncha =
+      'assets/imagenes/portada_piloto_dron_fumigando_ancha.jpg';
+
   /// Fondo de la cabecera del perfil del cliente (productor en su cultivo).
   static const String perfilCliente =
       'assets/imagenes/perfil_cliente_campo.jpg';

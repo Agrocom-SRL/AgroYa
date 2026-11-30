@@ -222,9 +222,11 @@ Canales: `ofertas`, `servicio`, `sincronizacion`, `sistema`. `EstiloCanalNotific
 
 `encabezado_de_marca.dart` y `lista_de_capacidades.dart`. Una misma pieza parametrizada por `RolApp` (`piloto` o `cliente`) rotula cada app sin selector de rol (ADR 0021).
 
-- `EncabezadoDeMarca(rol:, compacto:, sobreFoto:)`: ícono del rol, wordmark «DronAgro» y debajo el distintivo («Piloto» o «Cliente»). Encabeza la portada, el ingreso y el registro del piloto. Un lector de pantalla lo anuncia como «DronAgro, app para pilotos / clientes».
+- `EncabezadoDeMarca(rol:, compacto:, sobreFoto:)`: ícono del rol, wordmark «DronAgro» y debajo el distintivo («Piloto» o «Cliente»). Encabeza la portada (con `sobreFoto`), el ingreso y el registro (compacto) del piloto. Un lector de pantalla lo anuncia como «DronAgro, app para pilotos / clientes».
 - `DistintivoRol(rol:, sobreFoto:)`: la píldora con ícono y texto; en el cliente va bajo el logo en la portada, el ingreso y el registro. Nunca depende solo del color.
-- `ListaDeCapacidades(rol:, sobreFoto:)`: «Qué puedes hacer como piloto / cliente», cinco renglones con ícono; solo lo que la app hace. En el piloto va dentro de la portada (`PortadaPilotoPantalla`); en el cliente se abre desde «Qué puedes hacer» en la portada, en una hoja inferior.
+- `ListaDeCapacidades(rol:, sobreFoto:)`: «Qué puedes hacer como piloto / cliente», cinco renglones con ícono; solo lo que la app hace. En las dos portadas se abre en una hoja inferior: en el piloto desde el enlace «Qué puedes hacer como piloto» (56 dp, sobre la foto), en el cliente desde «Qué puedes hacer».
+- Velos AAA sobre foto (`SobreFotoCampo.veloMarcaAaa`, `veloTextoAaa`, `fundidoAaa`, `opacidadMinimaAaa` = 0,75): todo texto de la portada del piloto va sobre un velo de 75 % o más, así el blanco queda en 10,3:1 y el secundario en 8,5:1 aun sobre un píxel blanco de la foto; el fundido (sin texto encima) evita el corte en seco. Lo vigila `test/nucleo/ui/sobre_foto_campo_test.dart`.
+- `LienzoAccesoPiloto` y `PanelMarcaPiloto` (`lib/nucleo/marketplace/proveedor/acceso/presentation/lienzo_acceso_piloto.dart`): el marco del ingreso del piloto, gemelo de `LienzoAcceso` del cliente (columna de 440 centrada que se desplaza; en iPad horizontal suma el panel con `ImagenesCampo.portadaPiloto` y el lema sobre `veloTextoAaa`). Vive en la feature porque `cliente/` y `piloto/` no se importan entre sí.
 
 ## 10. Catálogo del cliente por niveles (átomo, molécula, organismo)
 

@@ -7865,11 +7865,89 @@ abstract class AppLocalizations {
   /// **'Tu trabajo como piloto, también en el lote sin señal'**
   String get portadaPilotoLema;
 
-  /// No description provided for @portadaPilotoEntrar.
+  /// No description provided for @portadaPilotoPanelDetalle.
   ///
   /// In es, this message translates to:
-  /// **'Ingresar a mi cuenta'**
-  String get portadaPilotoEntrar;
+  /// **'Ofrece tu precio por hectárea, registra el trabajo en el lote y recibe tus calificaciones.'**
+  String get portadaPilotoPanelDetalle;
+
+  /// No description provided for @proveedorAccesoRegistrate.
+  ///
+  /// In es, this message translates to:
+  /// **'Regístrate'**
+  String get proveedorAccesoRegistrate;
+
+  /// No description provided for @proveedorAccesoSinElegir.
+  ///
+  /// In es, this message translates to:
+  /// **'sin elegir'**
+  String get proveedorAccesoSinElegir;
+
+  /// No description provided for @proveedorAccesoCampoFecha.
+  ///
+  /// In es, this message translates to:
+  /// **'{etiqueta}, {valor}'**
+  String proveedorAccesoCampoFecha(String etiqueta, String valor);
+
+  /// No description provided for @proveedorAccesoNombres.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombres'**
+  String get proveedorAccesoNombres;
+
+  /// No description provided for @proveedorAccesoApellidos.
+  ///
+  /// In es, this message translates to:
+  /// **'Apellidos'**
+  String get proveedorAccesoApellidos;
+
+  /// No description provided for @proveedorAccesoMarca.
+  ///
+  /// In es, this message translates to:
+  /// **'Marca'**
+  String get proveedorAccesoMarca;
+
+  /// No description provided for @proveedorAccesoModelo.
+  ///
+  /// In es, this message translates to:
+  /// **'Modelo'**
+  String get proveedorAccesoModelo;
+
+  /// No description provided for @proveedorRegistroPasoDe.
+  ///
+  /// In es, this message translates to:
+  /// **'{actual} de {total}'**
+  String proveedorRegistroPasoDe(int actual, int total);
+
+  /// No description provided for @proveedorRegistroPasoDatos.
+  ///
+  /// In es, this message translates to:
+  /// **'Tus datos'**
+  String get proveedorRegistroPasoDatos;
+
+  /// No description provided for @proveedorRegistroPasoLicencia.
+  ///
+  /// In es, this message translates to:
+  /// **'Licencia'**
+  String get proveedorRegistroPasoLicencia;
+
+  /// No description provided for @proveedorRegistroPasoDron.
+  ///
+  /// In es, this message translates to:
+  /// **'Dron'**
+  String get proveedorRegistroPasoDron;
+
+  /// No description provided for @proveedorRegistroPasoFotos.
+  ///
+  /// In es, this message translates to:
+  /// **'Fotos'**
+  String get proveedorRegistroPasoFotos;
+
+  /// No description provided for @proveedorRegistroCerrar.
+  ///
+  /// In es, this message translates to:
+  /// **'Cerrar el registro'**
+  String get proveedorRegistroCerrar;
 
   /// No description provided for @capacidadesTituloPiloto.
   ///

@@ -33,3 +33,12 @@ Aportadas por el dueño, descargadas de internet. **Licencia de uso comercial po
 | `cultivo_trigo.jpg` | `campo-tractor.jpg` (`f.elconfidencial.com_original_…jpg`) | Licencia de uso comercial por verificar | «Mis campos»: trigo (provisional, no muestra trigo) |
 | `cultivo_maiz.jpg` | `dron-maiz-atardecer.jpg` (`Agras-T50-pulverizando-milho-1024x575.jpg`) | Licencia de uso comercial por verificar | «Mis campos»: maíz |
 | `cultivo_generico.jpg` | `dron-campo-verde.png` (`6a3e83d4c263c9765d3bb43a2dff4ff6.png`) | Licencia de uso comercial por verificar | «Mis campos»: cultivo sin foto propia |
+
+## Fotos del acceso del piloto (fase 4, 30/11/2026)
+
+Aportadas por el dueño en `~/Desktop/drones`, descargadas de internet. **Licencia por verificar** antes de publicar un APK fuera del equipo. Salen del mismo original que `cultivo_generico.jpg` (Agras pulverizando un cultivo verde, 1993×1267), a tamaño completo: es la única del lote con el dron en primer plano y el rocío visible, y su parte alta (cerros oscuros) deja leer la marca. Convertidas a JPEG con Pillow (`LANCZOS`, calidad 76, progresivo).
+
+| Archivo | Archivo original (nombre con el que llegó) | Fuente / licencia | Uso | Peso |
+|---|---|---|---|---|
+| `portada_piloto_dron_fumigando.jpg` | `6a3e83d4c263c9765d3bb43a2dff4ff6.png` (recorte vertical 0,6 centrado en el dron, 720×1200) | Licencia por verificar | Portada del piloto en teléfono y panel de marca del ingreso en iPad horizontal | 85 KB |
+| `portada_piloto_dron_fumigando_ancha.jpg` | `6a3e83d4c263c9765d3bb43a2dff4ff6.png` (completa, 1200×763) | Licencia por verificar | Portada del piloto en pantalla ancha | 94 KB |
