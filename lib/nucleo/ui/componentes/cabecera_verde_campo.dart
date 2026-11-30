@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../../flavor.dart';
 import '../paleta_campo.dart';
-import '../tema_campo.dart';
 import '../tipografia_campo.dart';
 import '../tokens_campo.dart';
 import 'fondo_pasto_campo.dart';
@@ -30,8 +28,9 @@ import 'fondo_pasto_campo.dart';
 /// perfil ([FondoPastoCampo]) bajo un velo de la cabecera que va de
 /// [opacidadVeloPastoArriba] a [opacidadVeloPastoAbajo]; las esquinas y las
 /// medidas no cambian. Es la cabecera de las páginas de información
-/// (`PaginaPerfilCampo`). En el oscuro de campo del piloto la banda sigue
-/// sólida: el pasto bajaría el título blanco de 7:1 (regla AAA).
+/// (`PaginaPerfilCampo`). En el oscuro el pasto también se ve, bajo un velo
+/// más denso ([opacidadVeloPastoOscuroArriba] a
+/// [opacidadVeloPastoOscuroAbajo]) que mantiene el título blanco en AAA.
 class CabeceraVerdeCampo extends StatelessWidget {
   const CabeceraVerdeCampo({
     required this.titulo,
@@ -99,12 +98,17 @@ class CabeceraVerdeCampo extends StatelessWidget {
   /// perfil en claro).
   static const double opacidadVeloPastoAbajo = 0.45;
 
-  /// Si la banda lleva el pasto en este tema: con [conPasto], salvo en el
-  /// oscuro de campo del piloto, que queda sólida.
+  /// Velo del oscuro, arriba: más denso que el del claro para que el pasto
+  /// se vea sin bajar el título blanco de 7:1 (regla AAA del oscuro).
+  static const double opacidadVeloPastoOscuroArriba = 0.62;
+
+  /// Velo del oscuro, abajo.
+  static const double opacidadVeloPastoOscuroAbajo = 0.72;
+
+  /// Si la banda lleva el pasto en este tema: con [conPasto], en los dos
+  /// temas de las dos apps.
   static bool pintaPasto(BuildContext context, {required bool conPasto}) =>
-      conPasto &&
-      !(context.temaCampo.flavor == Flavor.piloto &&
-          context.paleta.brillo == Brightness.dark);
+      conPasto;
 
   /// Radio de las esquinas inferiores.
   static const double radio = RadioCampo.hoja;
@@ -115,6 +119,13 @@ class CabeceraVerdeCampo extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final paleta = context.paleta;
+    final oscuro = paleta.brillo == Brightness.dark;
+    final veloArriba = oscuro
+        ? opacidadVeloPastoOscuroArriba
+        : opacidadVeloPastoArriba;
+    final veloAbajo = oscuro
+        ? opacidadVeloPastoOscuroAbajo
+        : opacidadVeloPastoAbajo;
     final pagina = alVolver != null;
     final apilado =
         MediaQuery.textScalerOf(context).scale(10) / 10 >= escalaApilada;
@@ -259,12 +270,8 @@ class CabeceraVerdeCampo extends StatelessWidget {
                           begin: Alignment.topCenter,
                           end: Alignment.bottomCenter,
                           colors: [
-                            paleta.cabecera.withValues(
-                              alpha: opacidadVeloPastoArriba,
-                            ),
-                            paleta.cabecera.withValues(
-                              alpha: opacidadVeloPastoAbajo,
-                            ),
+                            paleta.cabecera.withValues(alpha: veloArriba),
+                            paleta.cabecera.withValues(alpha: veloAbajo),
                           ],
                         ),
                       ),

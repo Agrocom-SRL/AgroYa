@@ -9,15 +9,16 @@ import 'presionable_campo.dart';
 /// con el pulgar (o con guantes) y que necesita una línea de explicación —
 /// la disponibilidad del piloto («Disponible / Ocupado / En trabajo»).
 ///
-/// Tarjeta de radio 18 con la casilla del [icono] (44, radio 12), el
-/// [titulo] 17/800 y el [detalle] 14/500. Es el lenguaje de
+/// Tarjeta de radio 18 con la casilla del [icono] (36, radio 12), el
+/// [titulo] 16/700 y el [detalle] 13/500 en el tono secundario. Es el lenguaje de
 /// `OpcionSeleccionableCampo` y de las filas del perfil a otra escala:
 /// elegida lleva fondo `acentoContenedor`, borde de 1,5 en el acento, la
-/// casilla en el acento con el ícono en `sobreAcento` y un check que entra
-/// con un fundido corto (el estado no depende solo del color); sin elegir,
-/// superficie con el borde de la paleta y la casilla green-100.
+/// casilla en ámbar (el 10 % que resalta lo elegido) con el ícono en
+/// `sobreAmbar` y un check que entra con un fundido corto (el estado no
+/// depende solo del color); sin elegir, superficie con el borde de la paleta
+/// y la casilla en el contenedor del acento.
 ///
-/// Alto mínimo [altoMinimo] (72, el objetivo de modo campo). Se encoge al
+/// Alto mínimo [altoMinimo] (56, el objetivo con guantes). Se encoge al
 /// presionarla ([PresionableCampo]). Sin [onTap] queda deshabilitada (se
 /// anuncia así). Para el lector es un botón seleccionable de un grupo
 /// excluyente: «título. detalle».
@@ -37,10 +38,10 @@ class OpcionGrandeCampo extends StatelessWidget {
   final bool seleccionada;
   final VoidCallback? onTap;
 
-  static const double altoMinimo = ObjetivoTactilCampo.campo;
+  static const double altoMinimo = ObjetivoTactilCampo.guantes;
 
   /// Lado de la casilla del ícono.
-  static const double ladoIcono = 44;
+  static const double ladoIcono = 36;
 
   @override
   Widget build(BuildContext context) {
@@ -74,8 +75,8 @@ class OpcionGrandeCampo extends StatelessWidget {
           constraints: const BoxConstraints(minHeight: altoMinimo),
           child: Padding(
             padding: const EdgeInsets.symmetric(
-              horizontal: EspaciadoCampo.l,
-              vertical: EspaciadoCampo.m,
+              horizontal: EspaciadoCampo.m,
+              vertical: EspaciadoCampo.s + 2,
             ),
             child: Row(
               children: [
@@ -84,15 +85,15 @@ class OpcionGrandeCampo extends StatelessWidget {
                   height: ladoIcono,
                   decoration: BoxDecoration(
                     color: seleccionada
-                        ? paleta.acento
+                        ? paleta.ambar
                         : paleta.acentoContenedor,
                     borderRadius: BorderRadius.circular(RadioCampo.chip),
                   ),
                   child: Icon(
                     icono,
-                    size: 24,
+                    size: 20,
                     color: seleccionada
-                        ? paleta.sobreAcento
+                        ? paleta.sobreAmbar
                         : paleta.sobreAcentoContenedor,
                   ),
                 ),
@@ -104,6 +105,8 @@ class OpcionGrandeCampo extends StatelessWidget {
                       Text(
                         titulo,
                         style: TipografiaCampo.tituloSeccion.copyWith(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w700,
                           color: colorTitulo,
                         ),
                       ),
@@ -111,6 +114,7 @@ class OpcionGrandeCampo extends StatelessWidget {
                         Text(
                           detalle!,
                           style: TipografiaCampo.cuerpoSecundario.copyWith(
+                            fontSize: 13,
                             color: colorDetalle,
                           ),
                         ),
