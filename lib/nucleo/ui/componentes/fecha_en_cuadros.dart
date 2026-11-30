@@ -125,9 +125,6 @@ class FechaEnCuadros {
 
   @override
   int get hashCode => Object.hash(anio, mes, dia);
-
-  @override
-  String toString() => 'FechaEnCuadros($anio-$mes-$dia)';
 }
 
 /// Días del mes [mes] de [anio].
