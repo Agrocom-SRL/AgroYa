@@ -3,7 +3,7 @@
 ## Overview
 DronAgro (titular: Agrocom) es un marketplace de fumigación con drones por negociación. El cliente publica lotes en un mapa con hectáreas y precio por ha. Los pilotos aceptan o contraofertan (máximo 5 rondas) y el cliente elige. Después vienen las fotos de avance, el precio final (ha ejecutadas × precio acordado; el pago es directo y no pasa por la app) y la calificación. Hay dos roles de uso, uno por flavor: cliente y piloto. El auxiliar no es usuario de la app (ADR 0021).
 
-Este paquete define la identidad **Industrial AgTech**: verde agrícola #347A36, grafito #29343A y ámbar #F5A623. Tiene variantes clara, oscura y modo campo AAA, e incluye 21 pantallas.
+Este paquete define la identidad **Industrial AgTech**: verde agrícola #347A36, grafito #29343A y ámbar #F5A623. Tiene variantes clara, oscura y modo campo AAA, e incluye 21 pantallas. Es el handoff tal como se entregó: hoy la app solo elige entre dos modos, claro y un oscuro que fusiona el antiguo oscuro y el antiguo campo AAA de estas páginas (DESIGN.md §7, `sistema-visual.md` §2).
 
 ## About the Design Files
 

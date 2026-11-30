@@ -1,6 +1,6 @@
 # DESIGN.md · DronAgro
 
-Guía de diseño viva del proyecto. Cualquier cambio de UI la consulta antes y la actualiza después. Los valores exactos están en `docs/diseno/tokens/tokens.json`, y la especificación por pantalla está en `docs/diseno/especificacion-pantallas.md`.
+Guía de diseño viva del proyecto. Cualquier cambio de UI la consulta antes y la actualiza después. Los valores vigentes de cada rol viven en `lib/nucleo/ui/paleta_campo.dart` (`PaletaCampo`) y `colores_campo.dart`; `docs/diseno/tokens/tokens.json` conserva el handoff original de los valores (claro, oscuro y el antiguo modo campo por separado), hoy fusionados en `PaletaCampo.oscuro` — ver §7. La especificación por pantalla está en `docs/diseno/especificacion-pantallas.md`.
 
 ## 1. Producto
 - DronAgro (titular: Agrocom) es un marketplace de fumigación con drones por negociación, con dos apps: cliente y piloto. Cada una se rotula a primera vista con el distintivo «Cliente» o «Piloto» junto al nombre (`EncabezadoDeMarca`, `DistintivoRol`) y lista lo que su rol puede hacer (`ListaDeCapacidades`).
@@ -24,17 +24,19 @@ Regla 60 / 30 / 10:
 
 No uses fondos completamente verdes, neón ni degradados decorativos.
 
-| Rol | Claro | Oscuro | Campo AAA |
-|---|---|---|---|
-| bg | #F3F5F1 | #17251C | #000000 |
-| surface / surface2 | #FFFFFF / #E9EEE7 | #293832 / #34443B | #0F1A13 / #1B2A20 |
-| primary (correcto) | #347A36 | #62B66A | #8EE08F |
-| graphite | #29343A | #34443B | #1B2A20 |
-| amber (advertencia) | #F5A623 | #FFB52E | #FFC547 |
-| info | #2785C7 | #50A5D8 | #8CCBF2 |
-| error | #DC4545 | #FF6868 | #FF8A8A |
-| text / text2 | #202A2E / #68756D | #EDF3EC / #AAB8AC | #FFFFFF / #D7E2D9 |
-| border | #DDE4DC | #405247 | #6B8272 |
+Dos modos (`ModoVisualCampo`): **claro** y **oscuro**. El oscuro fusiona en una sola paleta lo que el handoff original separaba en «Oscuro» y «Campo AAA» (detalle en §7); por eso sus valores son los de alto contraste.
+
+| Rol | Claro | Oscuro |
+|---|---|---|
+| bg | #F3F5F1 | #0F1A13 |
+| surface / surface2 | #FFFFFF / #E9EEE7 | #16241B / #1A2A20 |
+| primary (correcto) | #347A36 | #8EE08F |
+| graphite | #29343A | #1A2A20 |
+| amber (advertencia) | #F5A623 | #FFC547 |
+| info | #2785C7 | #8CCBF2 |
+| error | #DC4545 | #FF9494 |
+| text / text2 | #202A2E / #68756D | #FFFFFF / #D7E2D9 |
+| border | #DDE4DC | #34493B |
 
 Cada color de acento tiene su `container` y `onContainer` (ver tokens) para chips y avisos.
 
@@ -173,3 +175,4 @@ Escala del cliente (sin color: lo pone la paleta): `saludo` 24/800, `tituloPagin
   - 2026-11-30: «Publicar solicitud» con la ✕ a la derecha de la cabecera, el tipo de producto antes de los productos, la fecha en un calendario de año, mes y día (`CalendarioBloquesCampo`) y la foto del cultivo en la propiedad de cada paso; las acciones secundarias del cliente quedan en green-700.
   - 2026-11-30: los mapas del cliente se abren a pantalla completa y el contenido que los acompaña va en una hoja de dos alturas (`MapaConHojaCampo`): Propiedades en modo mapa, Agregar propiedad y el paso 1 de «Publicar solicitud»; el mapa del detalle de la solicitud se abre a pantalla completa. Los calendarios de «Publicar solicitud» se pliegan a una fila «fecha · Cambiar» al elegir el día.
   - 2026-11-27: se agregan íconos dedicados del dominio en SVG (`flutter_svg`, ADR 0028), listas paginadas, el ciclo de envío (`BotonEnvioCampo`), avisos jerarquizados (`ChipNotaCampo`), transiciones de página (`TransicionesCampo`) y el mapa expandible (`MapaExpandibleCampo`). Detalle y ejemplos en `docs/diseno/componentes.md`.
+  - 2026-11-30: se corrige la tabla de color y `docs/diseno/sistema-visual.md` para reflejar los dos modos vigentes (`ModoVisualCampo.claro` y `.oscuro`) en vez de los tres del handoff original; `docs/diseno/tokens/tokens.json` y `especificacion-pantallas.md` quedan marcados como el handoff tal como se entregó, no como fuente viva.

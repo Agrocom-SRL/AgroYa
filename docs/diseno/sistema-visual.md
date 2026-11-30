@@ -11,11 +11,11 @@ Este documento fija el lenguaje visual común. El código vive en `lib/nucleo/ui
 3. **El contraste es una función, no un gusto.** Cada par de color tiene un ratio medido y un test que lo vigila.
 4. **El lote no tiene señal; la interfaz tampoco espera.** En piloto la pantalla cambia antes de que exista respuesta (datos desde `drift`, sin esqueletos). Solo el flavor cliente muestra esqueletos de carga.
 5. **Movimiento con propósito.** Se anima lo que explica un cambio de estado; no se anima lo que se repite cien veces al día.
-6. **Una sola voz visual.** Los dos flavors comparten tokens y componentes. El flavor cambia el modo por defecto y el tamaño táctil, no el lenguaje.
+6. **Una sola voz visual.** Los dos flavors comparten tokens, componentes y modo por defecto (los dos arrancan en claro). El flavor cambia su propia paleta de claro y el tamaño táctil, no el lenguaje.
 
 ## 2. Modos y paleta
 
-Paleta Industrial AgTech: verde agrícola `#347A36` para la acción, grafito `#29343A` para la estructura y ámbar `#F5A623` solo para lo que pide atención (regla 60 / 30 / 10). La fuente de los valores es `docs/diseno/tokens/tokens.json`; el código los lleva a `PaletaCampo` y `ColoresCampo`. Tres modos (`ModoVisualCampo`): **claro**, **oscuro** y **campo** (alto contraste AAA para sol directo y guantes, modo por defecto del flavor piloto). Cada pantalla lee roles de `PaletaCampo` (`context.paleta.texto`), nunca valores hexadecimales.
+Paleta Industrial AgTech: verde agrícola `#347A36` para la acción, grafito `#29343A` para la estructura y ámbar `#F5A623` solo para lo que pide atención (regla 60 / 30 / 10). El código lleva los valores a `PaletaCampo` y `ColoresCampo`; `docs/diseno/tokens/tokens.json` conserva el handoff original (los bloques `dark` y `campo` por separado), hoy fusionados en un solo oscuro. Dos modos (`ModoVisualCampo`): **claro** (predeterminado en los dos flavors) y **oscuro** (alto contraste AAA sobre verde profundo, no negro puro, para sol directo y guantes; fusiona lo que el handoff separaba en «Oscuro» y «Campo AAA», ADR 0008). El modo se elige y persiste en Ajustes; ningún flavor sigue el modo del sistema. Cada pantalla lee roles de `PaletaCampo` (`context.paleta.texto`), nunca valores hexadecimales.
 
 **Claro del cliente.** El flavor `cliente` tiene su propio claro (`PaletaCampo.claroCliente`, handoff «DronAgro Cliente»): verde profundo `#0F3D2A` para identidad (cabeceras, pestaña activa, contadores), verde bosque `#1B6B43` para selección, foco, enlaces y progreso, verde tenue `#E1EDE3` para chips y pastillas, texto grafito `#1F2623` y secundario `#5E6A64`, y ámbar `#F5A524` solo en la acción principal y el contador de notificaciones. El flavor se elige al construir el tema (`AgrocomThemeCampo.construir(modo:, flavor:)`, `TemaVisualApp(flavor:)`), que instala además las medidas de componentes de cada app (`TemaCampo`). El piloto no cambia; el oscuro es común.
 
@@ -23,26 +23,26 @@ Ratios medidos con la fórmula WCAG 2.x de luminancia relativa (`ContrasteWcag`,
 
 ### Roles
 
-| Rol | Claro | Oscuro | Campo | Uso |
-|---|---|---|---|---|
-| `fondo` | `#F3F5F1` | `#17251C` | `#000000` | Fondo de pantalla |
-| `superficie` | `#FFFFFF` | `#293832` | `#0F1A13` | Tarjetas, hojas |
-| `superficieElevada` | `#FFFFFF` | `#34443B` | `#1B2A20` | Modal, oferta entrante, menú |
-| `superficie2` | `#E9EEE7` | `#34443B` | `#1B2A20` | Chips, filtros inactivos, bloques internos |
-| `texto` | `#202A2E` | `#EDF3EC` | `#FFFFFF` | Texto principal (AAA) |
-| `textoSecundario` | `#5F6C65` | `#AAB8AC` | `#D7E2D9` | Apoyo (AA en las tres superficies; AAA en campo) |
-| `acento` | `#347A36` | `#62B66A` | `#8EE08F` | Relleno de la acción principal |
-| `sobreAcento` | `#FFFFFF` | `#0F1F12` | `#000000` | Texto sobre el acento |
-| `acentoTexto` / `exito` | `#347A36` | `#6BBE73` | `#8EE08F` | Acento y éxito como texto o ícono |
-| `grafito` / `sobreGrafito` | `#29343A` / `#FFFFFF` | `#34443B` / `#EDF3EC` | `#1B2A20` / `#FFFFFF` | Cabecera de ticket, filtro activo, FAB secundario |
-| `ambar` / `sobreAmbar` | `#F5A623` / `#29343A` | `#FFB52E` / `#17251C` | `#FFC547` / `#000000` | Relleno de atención (banner sin señal, turno); no es color de texto |
-| `alerta` | `#7A4B00` | `#FFB52E` | `#FFC547` | Advertencia como texto o ícono |
-| `error` | `#A12727` | `#FF8080` | `#FF9494` | Error como texto o ícono |
-| `info` | `#14577F` | `#5BADDF` | `#8CCBF2` | Información como texto o ícono |
-| `rellenoError`, `rellenoInfo` | `#DC4545`, `#2785C7` | `#FF6868`, `#50A5D8` | `#FF9494`, `#8CCBF2` | Relleno vivo (pin, botón destructivo); no es color de texto |
-| `borde` | `#DDE4DC` | `#405247` | `#2C4034` | Divisor decorativo |
-| `bordeFuerte` | `#7A877D` | `#8A9C90` | `#6B8272` | Borde de campos y controles (3:1) |
-| `apoyo` | `#4C8C3A` | `#62B66A` | `#8EE08F` | Íconos, marcadores y gráficos; nunca texto |
+| Rol | Claro | Oscuro | Uso |
+|---|---|---|---|
+| `fondo` | `#F3F5F1` | `#0F1A13` | Fondo de pantalla |
+| `superficie` | `#FFFFFF` | `#16241B` | Tarjetas, hojas |
+| `superficieElevada` | `#FFFFFF` | `#1A2A20` | Modal, oferta entrante, menú |
+| `superficie2` | `#E9EEE7` | `#1A2A20` | Chips, filtros inactivos, bloques internos |
+| `texto` | `#202A2E` | `#FFFFFF` | Texto principal (AAA) |
+| `textoSecundario` | `#5F6C65` | `#D7E2D9` | Apoyo (AA en las tres superficies del claro; AAA en las del oscuro) |
+| `acento` | `#347A36` | `#8EE08F` | Relleno de la acción principal |
+| `sobreAcento` | `#FFFFFF` | `#000000` | Texto sobre el acento |
+| `acentoTexto` / `exito` | `#347A36` | `#8EE08F` | Acento y éxito como texto o ícono |
+| `grafito` / `sobreGrafito` | `#29343A` / `#FFFFFF` | `#1A2A20` / `#FFFFFF` | Cabecera de ticket, filtro activo, FAB secundario |
+| `ambar` / `sobreAmbar` | `#F5A623` / `#29343A` | `#FFC547` / `#000000` | Relleno de atención (banner sin señal, turno); no es color de texto |
+| `alerta` | `#7A4B00` | `#FFC547` | Advertencia como texto o ícono |
+| `error` | `#A12727` | `#FF9494` | Error como texto o ícono |
+| `info` | `#14577F` | `#8CCBF2` | Información como texto o ícono |
+| `rellenoError`, `rellenoInfo` | `#DC4545`, `#2785C7` | `#FF9494`, `#8CCBF2` | Relleno vivo (pin, botón destructivo); no es color de texto |
+| `borde` | `#DDE4DC` | `#34493B` | Divisor decorativo |
+| `bordeFuerte` | `#7A877D` | `#6B8272` | Borde de campos y controles (3:1) |
+| `apoyo` | `#4C8C3A` | `#8EE08F` | Íconos, marcadores y gráficos; nunca texto |
 
 Cada acento tiene su par tonal para chips y avisos (`acentoContenedor`, `ambarContenedor`, `infoContenedor`, `errorContenedor`, cada uno con su `sobre*Contenedor`); `PaletaCampo.contenedorDe(rol)` devuelve el par de un rol. El post-it de oferta usa `papel`, `papel2`, `papelDoblez` y `sobrePapel`.
 
@@ -51,11 +51,10 @@ Medidas que sostienen la tabla:
 - `texto` sobre `fondo` claro: 13,37:1; `textoSecundario` claro: 5,01:1 sobre `fondo`, 5,50:1 sobre `superficie` y 4,67:1 sobre `superficie2`. El valor del handoff `#68756D` medía 4,40:1 sobre `#F3F5F1`; se oscureció a `#5F6C65` y no se limita a superficies blancas.
 - En claro, el verde de acento mide 4,81:1 sobre `fondo` y 5,27:1 sobre `superficie`; el texto blanco sobre el acento, 5,27:1.
 - Los colores de texto semánticos de claro son las variantes oscuras del handoff (`onErrorContainer`, `onInfoContainer`, `onAmberContainer`): 6,75:1 o más sobre `fondo`. Los tonos vivos del handoff miden menos de 4,5:1 como texto y solo se usan como relleno.
-- En oscuro, el verde de texto (`#6BBE73`) llega a 4,54:1 incluso sobre `superficieElevada`; el relleno `#62B66A` no.
-- En campo todo texto, acento y color semántico cumple AAA (7:1) sobre fondo, superficie, superficie elevada y `superficie2`.
-- El modo campo supera el contraste del oscuro en texto secundario (lo vigila un test).
+- En oscuro, el acento es el mismo tono como relleno y como texto (`#8EE08F`): 9,46:1 o más incluso sobre `superficieElevada`, y el texto sobre el relleno (`sobreAcento`, negro) llega a 13,21:1.
+- En oscuro todo texto, acento y color semántico cumple AAA (7:1) sobre fondo, superficie, superficie elevada y `superficie2`: es el mismo nivel de contraste que el handoff original pedía para su modo campo, ahora el único oscuro que existe.
 
-La elevación en oscuro y campo se expresa subiendo la claridad de la superficie. Los colores que no son de la paleta (sombra de marcadores, atribución y fondo del mapa sin teselas, visor de fotos) son tokens de `ColoresCampo`; una pantalla no declara colores propios (lo vigila `test/nucleo/ui/tokens_sin_sueltos_test.dart`).
+La elevación en oscuro se expresa subiendo la claridad de la superficie. Los colores que no son de la paleta (sombra de marcadores, atribución y fondo del mapa sin teselas, visor de fotos) son tokens de `ColoresCampo`; una pantalla no declara colores propios (lo vigila `test/nucleo/ui/tokens_sin_sueltos_test.dart`).
 
 ### Reglas de color
 
@@ -95,7 +94,7 @@ Formato numérico: miles con punto (Bs 7.680) y decimal con coma (4,9). El texto
 
 ## 5. Elevación
 
-Una sola sombra sutil (`ElevacionCampo`): en claro `0 1 2 / 6 %` más `0 4 14 / 7 %`; en oscuro la misma geometría con 30 % y 25 %; en campo ninguna, el borde de 1 px (`borde`) separa las superficies. Los niveles 2 (oferta, menú) y 3 (modal) escalan esa misma sombra. Un borde de 1 px acompaña a una tarjeta para que no dependa de la sombra.
+Una sola sombra sutil (`ElevacionCampo`): en claro `0 1 2 / 6 %` más `0 4 14 / 7 %`, con los niveles 2 (oferta, menú) y 3 (modal) escalando esa misma sombra; en oscuro, ninguna — el borde de 1 px (`borde`) separa las superficies, como pedía el modo campo del handoff original. Un borde de 1 px acompaña a una tarjeta para que no dependa de la sombra.
 
 ## 6. Iconografía
 
