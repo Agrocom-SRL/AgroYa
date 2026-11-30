@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../colores_campo.dart';
@@ -11,11 +13,20 @@ import '../tokens_campo.dart';
 /// el texto del sistema al 200 % (o un [child] con más líneas de las que
 /// caben) la hoja se desplaza en vez de desbordar o recortar la última
 /// fila — nunca agranda la pantalla más allá de lo que el dedo puede
-/// arrastrar.
+/// arrastrar. El alto total, con el área segura de abajo incluida, no pasa
+/// de [fraccionAltoMaximo] de la pantalla (90 % por defecto; las hojas de
+/// opciones cortas, como las del selector de fecha, piden 50 %).
 class HojaInferiorCampo extends StatelessWidget {
-  const HojaInferiorCampo({required this.child, super.key});
+  const HojaInferiorCampo({
+    required this.child,
+    this.fraccionAltoMaximo = 0.9,
+    super.key,
+  }) : assert(fraccionAltoMaximo > 0 && fraccionAltoMaximo <= 1);
 
   final Widget child;
+
+  /// Parte de la pantalla que puede ocupar la hoja como mucho.
+  final double fraccionAltoMaximo;
 
   @override
   Widget build(BuildContext context) {
@@ -23,7 +34,12 @@ class HojaInferiorCampo extends StatelessWidget {
     // Sin tamaño de pantalla conocido (MediaQuery vacío) no se acota: un
     // máximo de 0 colapsaría la hoja entera.
     final alto = MediaQuery.sizeOf(context).height;
-    final altoMaximo = alto > 0 ? alto * 0.9 : double.infinity;
+    final altoMaximo = alto > 0
+        ? math.max(
+            0.0,
+            alto * fraccionAltoMaximo - MediaQuery.paddingOf(context).bottom,
+          )
+        : double.infinity;
     return DecoratedBox(
       decoration: BoxDecoration(
         color: ElevacionCampo.superficie(paleta, 2),
@@ -71,10 +87,12 @@ class HojaInferiorCampo extends StatelessWidget {
   }
 }
 
-/// Abre una [HojaInferiorCampo] modal que se arrastra para cerrar.
+/// Abre una [HojaInferiorCampo] modal que se arrastra para cerrar, de alto
+/// [fraccionAltoMaximo] de la pantalla como mucho.
 Future<T?> mostrarHojaInferiorCampo<T>({
   required BuildContext context,
   required WidgetBuilder builder,
+  double fraccionAltoMaximo = 0.9,
 }) {
   return showModalBottomSheet<T>(
     context: context,
@@ -87,6 +105,9 @@ Future<T?> mostrarHojaInferiorCampo<T>({
       duration: MovimientoCampo.duracion(context, MovimientoCampo.lenta),
       curve: MovimientoCampo.entrada,
     ),
-    builder: (c) => HojaInferiorCampo(child: builder(c)),
+    builder: (c) => HojaInferiorCampo(
+      fraccionAltoMaximo: fraccionAltoMaximo,
+      child: builder(c),
+    ),
   );
 }
