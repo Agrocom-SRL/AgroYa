@@ -209,12 +209,6 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get propiedadesVistaLista => 'Lista';
-
-  @override
-  String get propiedadesVistaMapa => 'Mapa';
-
-  @override
   String get propiedadesAgregar => 'Agregar propiedad';
 
   @override
@@ -232,17 +226,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get propiedadesTerrenoMuchos => 'Muchos obstáculos';
 
   @override
-  String propiedadesUbicaciones(int cantidad) {
-    String _temp0 = intl.Intl.pluralLogic(
-      cantidad,
-      locale: localeName,
-      other: '$cantidad ubicaciones',
-      one: '1 ubicación',
-    );
-    return 'mapa · $_temp0';
-  }
-
-  @override
   String propiedadesMapaAccesible(int cantidad) {
     String _temp0 = intl.Intl.pluralLogic(
       cantidad,
@@ -254,21 +237,7 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get propiedadesVerMapaCompleto => 'Ver el mapa completo';
-
-  @override
   String get propiedadesMapaTocaPin => 'Toca un pin para ver la propiedad.';
-
-  @override
-  String propiedadesHojaTitulo(int cantidad) {
-    String _temp0 = intl.Intl.pluralLogic(
-      cantidad,
-      locale: localeName,
-      other: '$cantidad propiedades',
-      one: '1 propiedad',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get propiedadesCargando => 'Cargando tus propiedades…';
@@ -6498,6 +6467,19 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get aparienciaTemaOscuro => 'Oscuro';
+
+  @override
+  String get aparienciaProporcionNeutros => 'Neutros 60 %';
+
+  @override
+  String get aparienciaProporcionVerde => 'Verde 30 %';
+
+  @override
+  String get aparienciaProporcionAmbar => 'Ámbar 10 %';
+
+  @override
+  String get aparienciaProporcionAccesible =>
+      'Los dos temas usan 60 % de neutros, 30 % de verde y 10 % de ámbar, el color de la acción principal y de lo urgente.';
 
   @override
   String get perfilCliMetricas => 'Métricas';

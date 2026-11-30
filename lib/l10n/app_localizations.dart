@@ -436,18 +436,6 @@ abstract class AppLocalizations {
   /// **'{cantidad, plural, =1{1 propiedad} other{{cantidad} propiedades}}, {hectareas} en total'**
   String propiedadesResumenAccesible(int cantidad, String hectareas);
 
-  /// No description provided for @propiedadesVistaLista.
-  ///
-  /// In es, this message translates to:
-  /// **'Lista'**
-  String get propiedadesVistaLista;
-
-  /// No description provided for @propiedadesVistaMapa.
-  ///
-  /// In es, this message translates to:
-  /// **'Mapa'**
-  String get propiedadesVistaMapa;
-
   /// No description provided for @propiedadesAgregar.
   ///
   /// In es, this message translates to:
@@ -478,35 +466,17 @@ abstract class AppLocalizations {
   /// **'Muchos obstáculos'**
   String get propiedadesTerrenoMuchos;
 
-  /// No description provided for @propiedadesUbicaciones.
-  ///
-  /// In es, this message translates to:
-  /// **'mapa · {cantidad, plural, =1{1 ubicación} other{{cantidad} ubicaciones}}'**
-  String propiedadesUbicaciones(int cantidad);
-
   /// No description provided for @propiedadesMapaAccesible.
   ///
   /// In es, this message translates to:
   /// **'Mapa con {cantidad, plural, =1{tu propiedad} other{tus {cantidad} propiedades}}'**
   String propiedadesMapaAccesible(int cantidad);
 
-  /// No description provided for @propiedadesVerMapaCompleto.
-  ///
-  /// In es, this message translates to:
-  /// **'Ver el mapa completo'**
-  String get propiedadesVerMapaCompleto;
-
   /// No description provided for @propiedadesMapaTocaPin.
   ///
   /// In es, this message translates to:
   /// **'Toca un pin para ver la propiedad.'**
   String get propiedadesMapaTocaPin;
-
-  /// No description provided for @propiedadesHojaTitulo.
-  ///
-  /// In es, this message translates to:
-  /// **'{cantidad, plural, =1{1 propiedad} other{{cantidad} propiedades}}'**
-  String propiedadesHojaTitulo(int cantidad);
 
   /// No description provided for @propiedadesCargando.
   ///
@@ -10418,6 +10388,30 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Oscuro'**
   String get aparienciaTemaOscuro;
+
+  /// No description provided for @aparienciaProporcionNeutros.
+  ///
+  /// In es, this message translates to:
+  /// **'Neutros 60 %'**
+  String get aparienciaProporcionNeutros;
+
+  /// No description provided for @aparienciaProporcionVerde.
+  ///
+  /// In es, this message translates to:
+  /// **'Verde 30 %'**
+  String get aparienciaProporcionVerde;
+
+  /// No description provided for @aparienciaProporcionAmbar.
+  ///
+  /// In es, this message translates to:
+  /// **'Ámbar 10 %'**
+  String get aparienciaProporcionAmbar;
+
+  /// No description provided for @aparienciaProporcionAccesible.
+  ///
+  /// In es, this message translates to:
+  /// **'Los dos temas usan 60 % de neutros, 30 % de verde y 10 % de ámbar, el color de la acción principal y de lo urgente.'**
+  String get aparienciaProporcionAccesible;
 
   /// No description provided for @perfilCliMetricas.
   ///

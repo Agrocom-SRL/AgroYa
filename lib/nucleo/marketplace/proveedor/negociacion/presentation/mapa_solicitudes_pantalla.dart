@@ -20,7 +20,6 @@ import '../../../ui/ambito_mapa_campo.dart';
 import '../../../ui/boton_principal_marketplace.dart';
 import '../../../ui/campo_formulario_marketplace.dart';
 import '../../../ui/mapa_con_hoja_campo.dart';
-import '../../../ui/mapa_expandible_campo.dart';
 import '../../../ui/marketplace_ui.dart';
 import '../../cuenta/domain/cuenta_proveedor.dart';
 import '../../cuenta/presentation/disponibilidad_cubit.dart';
@@ -36,11 +35,15 @@ import 'solicitud_detalle_pantalla.dart';
 
 /// El inicio del piloto (pestaña «Mapa»): el mapa de solicitudes abiertas a
 /// pantalla completa, a sangre por detrás de la barra de estado, con un pin
-/// de precio por solicitud. Encima flotan, bajo la barra de estado, la
-/// disponibilidad, «Ver el mapa en pantalla completa» y la campana; a la
-/// derecha, «Usar mi ubicación» y el zoom. Las solicitudes se leen en la
-/// hoja inferior de dos alturas (media y completa), con la búsqueda y los
-/// filtros arriba de las tarjetas.
+/// de precio por solicitud. Como en Apple Maps, encima flotan controles
+/// chicos y translúcidos (44 visibles, con el área de toque de guantes
+/// alrededor): bajo la barra de estado, la pastilla de disponibilidad y la
+/// campana; a la derecha, una cápsula con «Ver el mapa en pantalla
+/// completa» y «Usar mi ubicación». No hay botones de zoom: se pellizca
+/// (con lector de pantalla aparecen en la cápsula). Las solicitudes se leen
+/// en la hoja translúcida de tres alturas (mínima, media y completa), con la
+/// búsqueda en una cápsula rellena y los filtros como chips arriba de las
+/// tarjetas.
 ///
 /// Tocar un pin resalta su tarjeta, sube la hoja hasta ella y muestra al pie
 /// la acción principal («Ver y ofertar»); tocar una tarjeta abre el detalle,
@@ -269,7 +272,7 @@ class _MapaSolicitudesVistaState extends State<MapaSolicitudesVista> {
 }
 
 /// El mapa con un pin de precio por solicitud y las tarjetas en la hoja de
-/// dos alturas. Tocar un pin resalta su tarjeta, lleva la hoja hasta ella y
+/// tres alturas. Tocar un pin resalta su tarjeta, lleva la hoja hasta ella y
 /// muestra al pie la acción principal; tocar la tarjeta abre el detalle.
 class _MapaConLista extends StatefulWidget {
   const _MapaConLista({
@@ -304,9 +307,6 @@ class _MapaConLista extends StatefulWidget {
 }
 
 class _MapaConListaState extends State<_MapaConLista> {
-  /// Tamaño de referencia para medir cuánto se amplió el texto.
-  static const double _baseEscala = 14;
-
   final _hoja = ControladorMapaConHojaCampo();
   final _claves = <int, GlobalKey>{};
 
@@ -330,73 +330,42 @@ class _MapaConListaState extends State<_MapaConLista> {
       for (final s in widget.visibles)
         if (s.id == estado.seleccionada) s,
     ].firstOrNull;
-    // Con el texto ampliado (1,3× o más) «Ver el mapa en pantalla completa»
-    // baja a la fila de abajo: así la disponibilidad entra sin partir
-    // ninguna palabra.
-    final textoAmplio =
-        MediaQuery.textScalerOf(context).scale(_baseEscala) >=
-        _baseEscala * 1.3;
-    final pantallaCompleta = widget.alPantallaCompleta == null
-        ? null
-        : ControlMapaCampo(
-            key: const ValueKey('mercado-pantalla-completa'),
-            icono: Icons.open_in_full_rounded,
-            tooltip: l10n.mapaExpandibleAbrir,
-            onPressed: widget.alPantallaCompleta,
-            lado: lado,
-            sombra: true,
-          );
     return MapaConHojaCampo(
       controlador: _hoja,
       titulo: l10n.pilotoMercadoAbiertas(widget.visibles.length),
-      // Dos alturas: media pantalla y página completa.
-      conMinima: false,
+      // Como Apple Maps: controles chicos y translúcidos (el área de toque
+      // sigue siendo la del piloto) y tres alturas de hoja, la mínima con el
+      // mapa casi entero a la vista.
+      compacto: true,
       ladoControles: lado,
-      sombraControles: true,
       alCerrar: widget.alCerrar,
-      // Arriba, bajo la barra de estado: la disponibilidad a la izquierda;
-      // pantalla completa y la campana a la derecha.
+      // Arriba, bajo la barra de estado: la disponibilidad a la izquierda y
+      // la campana a la derecha.
       superior: Row(
         children: [
           const Expanded(child: PastillaDisponibilidad()),
           const SizedBox(width: EspaciadoCampo.s),
-          if (pantallaCompleta != null && !textoAmplio) ...[
-            pantallaCompleta,
-            const SizedBox(width: EspaciadoCampo.s),
-          ],
           const CampanaMercado(),
         ],
       ),
-      // Debajo, a la derecha y en una sola fila: «Usar mi ubicación» y el
-      // zoom. Así los controles no bajan hasta la hoja.
-      conZoom: false,
-      acciones: [
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (pantallaCompleta != null && textoAmplio) ...[
-              pantallaCompleta,
-              const SizedBox(width: EspaciadoCampo.s),
-            ],
-            Builder(
-              builder: (context) => ControlMapaCampo(
-                key: const ValueKey('mapa-mi-ubicacion'),
-                icono: widget.buscandoUbicacion
-                    ? Icons.more_horiz_rounded
-                    : Icons.my_location_rounded,
-                tooltip: l10n.permisosMiUbicacion,
-                onPressed: () => widget.alCentrar(AmbitoMapaCampo.de(context)),
-                lado: lado,
-                sombra: true,
-              ),
-            ),
-            const SizedBox(width: EspaciadoCampo.s),
-            ControlesZoomMapaCampo(
-              direccion: Axis.horizontal,
-              lado: lado,
-              sombra: true,
-            ),
-          ],
+      // Debajo, a la derecha, una sola cápsula: pantalla completa y «Usar mi
+      // ubicación». Sin zoom: se pellizca (con lector de pantalla, el zoom
+      // aparece en la misma cápsula).
+      grupo: [
+        if (widget.alPantallaCompleta != null)
+          AccionMapaCampo(
+            clave: const ValueKey('mercado-pantalla-completa'),
+            icono: Icons.open_in_full_rounded,
+            tooltip: l10n.mapaExpandibleAbrir,
+            onPressed: widget.alPantallaCompleta,
+          ),
+        AccionMapaCampo(
+          clave: const ValueKey('mapa-mi-ubicacion'),
+          icono: widget.buscandoUbicacion
+              ? Icons.more_horiz_rounded
+              : Icons.near_me_outlined,
+          tooltip: l10n.permisosMiUbicacion,
+          onPressed: () => widget.alCentrar(_hoja.mapa),
         ),
       ],
       mapa: MapaSolicitudes(
@@ -404,16 +373,13 @@ class _MapaConListaState extends State<_MapaConLista> {
         seleccionada: estado.seleccionada,
         ahora: widget.ahora,
         miUbicacion: widget.miUbicacion,
-        // Los pines se encuadran bajo las dos filas de controles flotantes
-        // (y bajo la barra de estado), con algo de holgura.
+        // Los pines se encuadran bajo la fila de arriba (y la barra de
+        // estado) y a la izquierda de la cápsula, con algo de holgura: no
+        // tapan los controles.
         relleno: EdgeInsets.fromLTRB(
           EspaciadoCampo.xxxl,
-          MediaQuery.paddingOf(context).top +
-              lado * 2 +
-              EspaciadoCampo.l * 2 +
-              EspaciadoCampo.s +
-              EspaciadoCampo.l,
-          EspaciadoCampo.xxxl,
+          MediaQuery.paddingOf(context).top + lado + EspaciadoCampo.xl,
+          lado + EspaciadoCampo.xl,
           EspaciadoCampo.xxxl,
         ),
         alSeleccionar: (s) {
@@ -623,8 +589,8 @@ class _ResumenZonas extends StatelessWidget {
   }
 }
 
-/// La búsqueda del lado táctil del piloto, con el botón de filtros a la
-/// derecha.
+/// La búsqueda en una cápsula rellena (como la de Apple Maps), del alto
+/// táctil del piloto, con el botón de filtros a la derecha.
 class _Busqueda extends StatelessWidget {
   const _Busqueda({
     required this.controlador,
@@ -644,10 +610,14 @@ class _Busqueda extends StatelessWidget {
     final paleta = context.paleta;
     final lado = ladoTactilPiloto(context);
     return DecoratedBox(
-      decoration: BoxDecoration(
-        color: paleta.superficie,
-        border: Border.all(color: paleta.borde),
-        borderRadius: BorderRadius.circular(RadioCampo.media),
+      decoration: ShapeDecoration(
+        color: paleta.superficie2,
+        // En el modo campo, el borde separa la cápsula de la hoja.
+        shape: StadiumBorder(
+          side: paleta.esCampo
+              ? BorderSide(color: paleta.borde)
+              : BorderSide.none,
+        ),
       ),
       child: ConstrainedBox(
         constraints: BoxConstraints(minHeight: lado),
@@ -728,14 +698,15 @@ class _FranjaFiltros extends StatelessWidget {
     final cerca = filtros.orden == OrdenMapa.distancia;
     final grandes = filtros.hectareasMin == _cincuenta;
     final alto = ladoTactilPiloto(context);
-    // La fila crece con el texto ampliado en vez de cortar las etiquetas.
+    // La fila crece con el texto ampliado en vez de cortar las etiquetas;
+    // el chip se ve chico, pero su área de toque es la del piloto.
     final altoFila = math.max(
       alto,
       MediaQuery.textScalerOf(
                 context,
               ).scale(TipografiaCampo.etiquetaCampo.fontSize!) *
               1.5 +
-          EspaciadoCampo.l * 2,
+          EspaciadoCampo.xs * 2,
     );
     return SizedBox(
       height: altoFila,
@@ -783,9 +754,11 @@ class _FranjaFiltros extends StatelessWidget {
   }
 }
 
-/// Filtro con el lenguaje de selección del cliente: activo en
-/// `acentoContenedor` con borde de 1,5 en el acento y un check (el estado no
-/// depende solo del color); inactivo en superficie con borde.
+/// Filtro como chip chico (32 visibles, como los de Apple Maps), con el
+/// lenguaje de selección del cliente: activo en `acentoContenedor` con borde
+/// de 1,5 en el acento y un check (el estado no depende solo del color);
+/// inactivo relleno en `superficie2`. El área de toque es la de guantes:
+/// todo el alto de la fila, no solo el chip dibujado.
 class _FiltroChip extends StatelessWidget {
   const _FiltroChip({
     required this.etiqueta,
@@ -801,12 +774,6 @@ class _FiltroChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final paleta = context.paleta;
     final tinta = activo ? paleta.sobreAcentoContenedor : paleta.texto;
-    final forma = RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(RadioCampo.chip),
-      side: activo
-          ? BorderSide(color: paleta.acento, width: 1.5)
-          : BorderSide(color: paleta.borde),
-    );
     return Padding(
       padding: const EdgeInsets.only(right: EspaciadoCampo.s),
       child: Semantics(
@@ -814,35 +781,51 @@ class _FiltroChip extends StatelessWidget {
         selected: activo,
         label: etiqueta,
         excludeSemantics: true,
-        child: Material(
-          color: activo ? paleta.acentoContenedor : paleta.superficie,
-          shape: forma,
-          clipBehavior: Clip.antiAlias,
-          child: InkWell(
-            onTap: () {
-              HapticaCampo.seleccion();
-              alToque();
-            },
-            child: ConstrainedBox(
-              constraints: BoxConstraints(minHeight: ladoTactilPiloto(context)),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: EspaciadoCampo.l,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: () {
+            HapticaCampo.seleccion();
+            alToque();
+          },
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: ladoTactilPiloto(context)),
+            child: Center(
+              child: DecoratedBox(
+                decoration: ShapeDecoration(
+                  color: activo ? paleta.acentoContenedor : paleta.superficie2,
+                  shape: StadiumBorder(
+                    side: activo
+                        ? BorderSide(color: paleta.acento, width: 1.5)
+                        : paleta.esCampo
+                        ? BorderSide(color: paleta.borde)
+                        : BorderSide.none,
+                  ),
                 ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (activo) ...[
-                      Icon(Icons.check_rounded, size: 18, color: tinta),
-                      const SizedBox(width: EspaciadoCampo.xs),
-                    ],
-                    Text(
-                      etiqueta,
-                      style: TipografiaCampo.etiquetaCampo.copyWith(
-                        color: tinta,
-                      ),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(
+                    minHeight: EspaciadoCampo.xxl,
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: EspaciadoCampo.m,
+                      vertical: EspaciadoCampo.xs,
                     ),
-                  ],
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (activo) ...[
+                          Icon(Icons.check_rounded, size: 16, color: tinta),
+                          const SizedBox(width: EspaciadoCampo.xs),
+                        ],
+                        Text(
+                          etiqueta,
+                          style: TipografiaCampo.etiquetaCampo.copyWith(
+                            color: tinta,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
               ),
             ),
