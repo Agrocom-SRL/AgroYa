@@ -20,3 +20,5 @@ Uso: fondos decorativos de pantallas del modo campo (ADR 0008) — nunca como ev
 Todas convertidas a JPEG y redimensionadas a ancho máx. 1000-1200 px (Pillow, `LANCZOS`, calidad 72-78) desde el original — quedaron entre 73 y 244 KB cada una, apto para el RC de gama media/baja (mismo criterio de peso que ADR 0003). Los `.webp` no se conservan en el repo: el APK empaqueta toda la carpeta (`pubspec.yaml`, `assets/imagenes/`) y un original de 2560 px duplicaría el peso sin ganancia en pantalla.
 
 Las rutas se leen de `ImagenesCampo` (`lib/nucleo/ui/imagenes_campo.dart`) y se pintan siempre a través de `FondoFotoCampo`, nunca con un `Image.asset` suelto por pantalla. Hoy las usa la vista previa del modo campo (`lib/nucleo/ui/vitrina_campo/`, solo `kDebugMode`); la primera pantalla real que las adopta es el login (segunda mitad de TE-15).
+
+| `fondo_dron_hero.jpg` | `public/images/drone-hero.jpg` de `agrocom-api` (imagen propia del proyecto) | Propia de Agrocom (API) | Héroe «¿Qué quieres fumigar?» del inicio del cliente |

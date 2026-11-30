@@ -3,6 +3,30 @@ import 'package:decimal/decimal.dart';
 import '../../../nucleo/marketplace/dominio/dominio.dart';
 import '../../solicitudes/domain/solicitud.dart';
 
+/// Estado del terreno a fumigar: sin obstáculos o con ellos (árboles, postes,
+/// líneas eléctricas). El piloto lo lee antes de ofertar.
+enum TipoTerreno { limpio, conObstaculos }
+
+/// Presentación del producto que se aplica.
+enum TipoProducto { liquido, solido }
+
+/// Lo que el cliente declara al agregar una propiedad: la ubicación marcada
+/// con un punto (dentro de [lote]), sus hectáreas, el estado del terreno, la
+/// distancia desde la hacienda y cómo se llega. No hay contorno dibujado.
+class PropiedadNueva {
+  const PropiedadNueva({
+    required this.lote,
+    this.tipoTerreno = TipoTerreno.limpio,
+    this.distanciaKm,
+    this.accesos,
+  });
+
+  final Lote lote;
+  final TipoTerreno tipoTerreno;
+  final Decimal? distanciaKm;
+  final String? accesos;
+}
+
 /// La solicitud no pudo salir porque el dispositivo no tiene conexión. El
 /// formulario conserva lo escrito y el reintento reutiliza la misma clave de
 /// idempotencia.
@@ -26,11 +50,17 @@ class NuevaSolicitud {
     this.observaciones,
     this.contactoId,
     this.justificacionPrecio,
+    this.tipoTerreno = TipoTerreno.limpio,
+    this.distanciaKm,
+    this.tipoProducto = TipoProducto.liquido,
+    this.aplicaciones = 1,
   });
 
   final Lote lote;
   final Decimal hectareas;
   final String cultivo;
+
+  /// Productos elegidos, separados por coma.
   final String producto;
   final DateTime fechaDeseada;
 
@@ -49,6 +79,18 @@ class NuevaSolicitud {
   /// Por qué el cliente propone ese precio (opcional, hasta 500
   /// caracteres); el piloto lo lee antes de ofertar.
   final String? justificacionPrecio;
+
+  /// Estado del terreno: limpio o con obstáculos.
+  final TipoTerreno tipoTerreno;
+
+  /// Distancia en km desde la hacienda hasta el terreno (opcional).
+  final Decimal? distanciaKm;
+
+  /// Si el producto que se aplica es líquido o sólido.
+  final TipoProducto tipoProducto;
+
+  /// Cuántas aplicaciones se ejecutarán en la fumigación.
+  final int aplicaciones;
 
   /// Total estimado con el precio propuesto.
   Decimal get total => hectareas * precioHa;

@@ -283,13 +283,13 @@ abstract class AppLocalizations {
   /// No description provided for @navLotes.
   ///
   /// In es, this message translates to:
-  /// **'Lotes'**
+  /// **'Propiedades'**
   String get navLotes;
 
   /// No description provided for @navServicios.
   ///
   /// In es, this message translates to:
-  /// **'Servicios'**
+  /// **'Solicitudes'**
   String get navServicios;
 
   /// No description provided for @navPerfil.
@@ -1597,6 +1597,126 @@ abstract class AppLocalizations {
   /// **'Calificar'**
   String get inicioCalificar;
 
+  /// No description provided for @perfilEditarCuenta.
+  ///
+  /// In es, this message translates to:
+  /// **'Editar mi cuenta'**
+  String get perfilEditarCuenta;
+
+  /// No description provided for @menuAbrir.
+  ///
+  /// In es, this message translates to:
+  /// **'Abrir menú'**
+  String get menuAbrir;
+
+  /// No description provided for @menuMisPropiedades.
+  ///
+  /// In es, this message translates to:
+  /// **'Mis propiedades'**
+  String get menuMisPropiedades;
+
+  /// No description provided for @menuMisServicios.
+  ///
+  /// In es, this message translates to:
+  /// **'Mis solicitudes'**
+  String get menuMisServicios;
+
+  /// No description provided for @menuCalificaciones.
+  ///
+  /// In es, this message translates to:
+  /// **'Calificaciones'**
+  String get menuCalificaciones;
+
+  /// No description provided for @menuPreferencias.
+  ///
+  /// In es, this message translates to:
+  /// **'Preferencias'**
+  String get menuPreferencias;
+
+  /// No description provided for @inicioPublicarSolicitud.
+  ///
+  /// In es, this message translates to:
+  /// **'Publicar solicitud'**
+  String get inicioPublicarSolicitud;
+
+  /// No description provided for @inicioPublicarSolicitudDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Marca el terreno y propón tu precio'**
+  String get inicioPublicarSolicitudDetalle;
+
+  /// No description provided for @inicioAccesosRapidos.
+  ///
+  /// In es, this message translates to:
+  /// **'Accesos rápidos'**
+  String get inicioAccesosRapidos;
+
+  /// No description provided for @inicioNotificacionesAcceso.
+  ///
+  /// In es, this message translates to:
+  /// **'Notificaciones'**
+  String get inicioNotificacionesAcceso;
+
+  /// No description provided for @inicioAyudaCliente.
+  ///
+  /// In es, this message translates to:
+  /// **'Publica tu solicitud y recibe ofertas de pilotos.'**
+  String get inicioAyudaCliente;
+
+  /// No description provided for @inicioQueQuieresFumigar.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Qué quieres fumigar?'**
+  String get inicioQueQuieresFumigar;
+
+  /// No description provided for @inicioHistorial.
+  ///
+  /// In es, this message translates to:
+  /// **'Historial'**
+  String get inicioHistorial;
+
+  /// No description provided for @menuMisCalificaciones.
+  ///
+  /// In es, this message translates to:
+  /// **'Mis calificaciones'**
+  String get menuMisCalificaciones;
+
+  /// No description provided for @menuMisCultivos.
+  ///
+  /// In es, this message translates to:
+  /// **'Mis cultivos'**
+  String get menuMisCultivos;
+
+  /// No description provided for @cultivosTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Mis cultivos'**
+  String get cultivosTitulo;
+
+  /// No description provided for @cultivosErrorTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'No pudimos cargar tus cultivos'**
+  String get cultivosErrorTitulo;
+
+  /// No description provided for @cultivosVacioTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Aún no tienes cultivos'**
+  String get cultivosVacioTitulo;
+
+  /// No description provided for @cultivosVacioDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Cuando una propiedad tenga su cultivo, aparecerá aquí con sus hectáreas.'**
+  String get cultivosVacioDetalle;
+
+  /// No description provided for @cultivosPropiedades.
+  ///
+  /// In es, this message translates to:
+  /// **'{cantidad, plural, =1{1 propiedad} other{{cantidad} propiedades}}'**
+  String cultivosPropiedades(int cantidad);
+
   /// No description provided for @inicioHola.
   ///
   /// In es, this message translates to:
@@ -1624,7 +1744,7 @@ abstract class AppLocalizations {
   /// No description provided for @inicioTocaPublicarLoteMarca.
   ///
   /// In es, this message translates to:
-  /// **'Toca «Publicar lote», marca tu lote y compara las ofertas de los pilotos.'**
+  /// **'Toca «Publicar solicitud», marca tu terreno y compara las ofertas de los pilotos.'**
   String get inicioTocaPublicarLoteMarca;
 
   /// No description provided for @inicioDescartarAviso.
@@ -2326,30 +2446,6 @@ abstract class AppLocalizations {
   /// **'del servicio'**
   String get seguimientoDelServicio;
 
-  /// No description provided for @solicitarTodaviaTienesLotesGuardados.
-  ///
-  /// In es, this message translates to:
-  /// **'Todavía no tienes lotes guardados'**
-  String get solicitarTodaviaTienesLotesGuardados;
-
-  /// No description provided for @solicitarPasaDibujarMarcaLas.
-  ///
-  /// In es, this message translates to:
-  /// **'Pasa a «Dibujar» y marca las esquinas en el mapa.'**
-  String get solicitarPasaDibujarMarcaLas;
-
-  /// No description provided for @solicitarDeshacer.
-  ///
-  /// In es, this message translates to:
-  /// **'Deshacer'**
-  String get solicitarDeshacer;
-
-  /// No description provided for @solicitarBorrarTodo.
-  ///
-  /// In es, this message translates to:
-  /// **'Borrar todo'**
-  String get solicitarBorrarTodo;
-
   /// No description provided for @solicitarHectareasFumigar.
   ///
   /// In es, this message translates to:
@@ -2452,6 +2548,204 @@ abstract class AppLocalizations {
   /// **'Paso anterior'**
   String get solicitarPasoAnterior;
 
+  /// No description provided for @solicitarMapaParaMarcarUbicacion.
+  ///
+  /// In es, this message translates to:
+  /// **'Mapa para marcar la ubicación de la propiedad. Toca donde está el terreno.'**
+  String get solicitarMapaParaMarcarUbicacion;
+
+  /// No description provided for @solicitarUbicacionMarcada.
+  ///
+  /// In es, this message translates to:
+  /// **'Ubicación marcada'**
+  String get solicitarUbicacionMarcada;
+
+  /// No description provided for @solicitarTusPropiedades.
+  ///
+  /// In es, this message translates to:
+  /// **'Tus propiedades'**
+  String get solicitarTusPropiedades;
+
+  /// No description provided for @solicitarAgregarPropiedad.
+  ///
+  /// In es, this message translates to:
+  /// **'Agregar propiedad'**
+  String get solicitarAgregarPropiedad;
+
+  /// No description provided for @solicitarSinPropiedadesTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Aún no tienes propiedades'**
+  String get solicitarSinPropiedadesTitulo;
+
+  /// No description provided for @solicitarSinPropiedadesDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Marca en el mapa dónde está tu terreno y ponle un nombre.'**
+  String get solicitarSinPropiedadesDetalle;
+
+  /// No description provided for @solicitarMarcaUbicacionTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Marca la ubicación'**
+  String get solicitarMarcaUbicacionTitulo;
+
+  /// No description provided for @solicitarMarcaUbicacionAyuda.
+  ///
+  /// In es, this message translates to:
+  /// **'Toca el mapa donde está el terreno. Si te equivocas, toca otra vez.'**
+  String get solicitarMarcaUbicacionAyuda;
+
+  /// No description provided for @solicitarNombrePropiedad.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre de la propiedad'**
+  String get solicitarNombrePropiedad;
+
+  /// No description provided for @solicitarNombrePropiedadEjemplo.
+  ///
+  /// In es, this message translates to:
+  /// **'Ej. Lote Norte'**
+  String get solicitarNombrePropiedadEjemplo;
+
+  /// No description provided for @solicitarUsarUbicacion.
+  ///
+  /// In es, this message translates to:
+  /// **'Usar esta ubicación'**
+  String get solicitarUsarUbicacion;
+
+  /// No description provided for @solicitarCancelarUbicacion.
+  ///
+  /// In es, this message translates to:
+  /// **'Cancelar'**
+  String get solicitarCancelarUbicacion;
+
+  /// No description provided for @solicitarPropiedadNueva.
+  ///
+  /// In es, this message translates to:
+  /// **'Propiedad nueva'**
+  String get solicitarPropiedadNueva;
+
+  /// No description provided for @solicitarTipoTerreno.
+  ///
+  /// In es, this message translates to:
+  /// **'Tipo de terreno'**
+  String get solicitarTipoTerreno;
+
+  /// No description provided for @solicitarTerrenoLimpio.
+  ///
+  /// In es, this message translates to:
+  /// **'Limpio'**
+  String get solicitarTerrenoLimpio;
+
+  /// No description provided for @solicitarTerrenoLimpioDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin árboles ni postes'**
+  String get solicitarTerrenoLimpioDetalle;
+
+  /// No description provided for @solicitarTerrenoObstaculos.
+  ///
+  /// In es, this message translates to:
+  /// **'Con obstáculos'**
+  String get solicitarTerrenoObstaculos;
+
+  /// No description provided for @solicitarTerrenoObstaculosDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Árboles, postes o cables'**
+  String get solicitarTerrenoObstaculosDetalle;
+
+  /// No description provided for @solicitarDistanciaHacienda.
+  ///
+  /// In es, this message translates to:
+  /// **'Distancia desde la hacienda'**
+  String get solicitarDistanciaHacienda;
+
+  /// No description provided for @solicitarDistanciaAyuda.
+  ///
+  /// In es, this message translates to:
+  /// **'Opcional. Ayuda al piloto a calcular su traslado.'**
+  String get solicitarDistanciaAyuda;
+
+  /// No description provided for @solicitarDistanciaError.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe un número, por ejemplo 12 o 7,5.'**
+  String get solicitarDistanciaError;
+
+  /// No description provided for @solicitarKm.
+  ///
+  /// In es, this message translates to:
+  /// **'km'**
+  String get solicitarKm;
+
+  /// No description provided for @solicitarTipoProducto.
+  ///
+  /// In es, this message translates to:
+  /// **'Tipo de producto'**
+  String get solicitarTipoProducto;
+
+  /// No description provided for @solicitarProductoLiquido.
+  ///
+  /// In es, this message translates to:
+  /// **'Líquido'**
+  String get solicitarProductoLiquido;
+
+  /// No description provided for @solicitarProductoLiquidoDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Se aplica diluido'**
+  String get solicitarProductoLiquidoDetalle;
+
+  /// No description provided for @solicitarProductoSolido.
+  ///
+  /// In es, this message translates to:
+  /// **'Sólido'**
+  String get solicitarProductoSolido;
+
+  /// No description provided for @solicitarProductoSolidoDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Granulado o en polvo'**
+  String get solicitarProductoSolidoDetalle;
+
+  /// No description provided for @solicitarNumeroAplicaciones.
+  ///
+  /// In es, this message translates to:
+  /// **'Número de aplicaciones'**
+  String get solicitarNumeroAplicaciones;
+
+  /// No description provided for @solicitarAplicacionesUnidad.
+  ///
+  /// In es, this message translates to:
+  /// **'aplicaciones'**
+  String get solicitarAplicacionesUnidad;
+
+  /// No description provided for @solicitarNuevaPropiedad.
+  ///
+  /// In es, this message translates to:
+  /// **'Nueva propiedad'**
+  String get solicitarNuevaPropiedad;
+
+  /// No description provided for @solicitarHectareasPropiedad.
+  ///
+  /// In es, this message translates to:
+  /// **'Hectáreas de la propiedad'**
+  String get solicitarHectareasPropiedad;
+
+  /// No description provided for @solicitarHectareasInvalidas.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe las hectáreas, por ejemplo 120 o 85,5.'**
+  String get solicitarHectareasInvalidas;
+
+  /// No description provided for @solicitarGuardarPropiedad.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar propiedad'**
+  String get solicitarGuardarPropiedad;
+
   /// No description provided for @solicitarPaso.
   ///
   /// In es, this message translates to:
@@ -2461,7 +2755,7 @@ abstract class AppLocalizations {
   /// No description provided for @solicitarPublicarLote.
   ///
   /// In es, this message translates to:
-  /// **'Publicar lote'**
+  /// **'Nueva solicitud'**
   String get solicitarPublicarLote;
 
   /// No description provided for @solicitarPudimosCargarTusLotes.
@@ -2487,12 +2781,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Superficie: {texto}'**
   String solicitarSuperficie(String texto);
-
-  /// No description provided for @solicitarEsquinaDelLote.
-  ///
-  /// In es, this message translates to:
-  /// **'Esquina {numero} del lote'**
-  String solicitarEsquinaDelLote(int numero);
 
   /// No description provided for @solicitudesSuperficie.
   ///
@@ -2705,32 +2993,8 @@ abstract class AppLocalizations {
   /// No description provided for @solicitarQueLoteFumigamos.
   ///
   /// In es, this message translates to:
-  /// **'¿Qué lote fumigamos?'**
+  /// **'¿Dónde fumigamos?'**
   String get solicitarQueLoteFumigamos;
-
-  /// No description provided for @solicitarTocaMapaCadaEsquina.
-  ///
-  /// In es, this message translates to:
-  /// **'Toca el mapa en cada esquina del lote. Con tres esquinas ya se calcula la superficie.'**
-  String get solicitarTocaMapaCadaEsquina;
-
-  /// No description provided for @solicitarBienMarcaDosEsquinas.
-  ///
-  /// In es, this message translates to:
-  /// **'Bien. Marca dos esquinas más.'**
-  String get solicitarBienMarcaDosEsquinas;
-
-  /// No description provided for @solicitarFaltaUnaEsquinaPara.
-  ///
-  /// In es, this message translates to:
-  /// **'Falta una esquina para cerrar el lote.'**
-  String get solicitarFaltaUnaEsquinaPara;
-
-  /// No description provided for @solicitarContornoListoArrastraUna.
-  ///
-  /// In es, this message translates to:
-  /// **'Contorno listo. Arrastra una esquina para ajustarla o sigue agregando puntos.'**
-  String get solicitarContornoListoArrastraUna;
 
   /// No description provided for @solicitarQueVamosAplicar.
   ///
@@ -2747,7 +3011,7 @@ abstract class AppLocalizations {
   /// No description provided for @solicitarProducto.
   ///
   /// In es, this message translates to:
-  /// **'Producto'**
+  /// **'Productos'**
   String get solicitarProducto;
 
   /// No description provided for @solicitarCuandoNecesitas.
@@ -2816,12 +3080,6 @@ abstract class AppLocalizations {
   /// **'Continuar'**
   String get solicitarContinuar;
 
-  /// No description provided for @solicitarMapaParaDibujarContorno.
-  ///
-  /// In es, this message translates to:
-  /// **'Mapa para dibujar el contorno del lote. {vertices} esquinas marcadas.'**
-  String solicitarMapaParaDibujarContorno(int vertices);
-
   /// No description provided for @solicitarMapaLoteElegido.
   ///
   /// In es, this message translates to:
@@ -2833,12 +3091,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Mapa de tus lotes. Toca uno para elegirlo.'**
   String get solicitarMapaTusLotesToca;
-
-  /// No description provided for @solicitarArrastraParaMoverla.
-  ///
-  /// In es, this message translates to:
-  /// **'Arrastra para moverla'**
-  String get solicitarArrastraParaMoverla;
 
   /// No description provided for @calificarComoFueServicio.
   ///
@@ -3206,29 +3458,11 @@ abstract class AppLocalizations {
   /// **'El precio tiene que ser mayor a 0.'**
   String get solicitarErrorPrecioNoPositivo;
 
-  /// No description provided for @solicitarHectareasDelContorno.
-  ///
-  /// In es, this message translates to:
-  /// **'Del contorno salen {hectareas}. Ajústalas si vas a fumigar otra superficie.'**
-  String solicitarHectareasDelContorno(String hectareas);
-
   /// No description provided for @solicitarHectareasDelLote.
   ///
   /// In es, this message translates to:
   /// **'El lote tiene {hectareas}. Ajústalas si vas a fumigar otra superficie.'**
   String solicitarHectareasDelLote(String hectareas);
-
-  /// No description provided for @solicitarMisLotes.
-  ///
-  /// In es, this message translates to:
-  /// **'Mis lotes'**
-  String get solicitarMisLotes;
-
-  /// No description provided for @solicitarDibujar.
-  ///
-  /// In es, this message translates to:
-  /// **'Dibujar'**
-  String get solicitarDibujar;
 
   /// No description provided for @solicitarEnviandoSolicitud.
   ///

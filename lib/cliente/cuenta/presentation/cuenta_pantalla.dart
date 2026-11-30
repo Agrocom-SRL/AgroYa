@@ -6,8 +6,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../../nucleo/auth/bloqueo_biometrico.dart';
+import '../../../nucleo/auth/cuenta/presentation/ajustes_seguridad_pantalla.dart';
 import '../../../nucleo/auth/cuenta/presentation/fila_seguridad_perfil.dart';
-import '../../../nucleo/auth/presentation/bloqueo_biometrico_widgets.dart';
 import '../../../nucleo/marketplace/dominio/dominio.dart';
 import '../../../nucleo/marketplace/foto_perfil/presentation/foto_perfil_widgets.dart';
 import '../../../nucleo/marketplace/ui/marketplace_ui.dart';
@@ -15,6 +15,7 @@ import '../../../nucleo/notificaciones/bandeja/presentation/bandeja_notificacion
 import '../../../nucleo/ui/componentes/componentes_campo.dart';
 import '../../../nucleo/ui/ajustes/ajustes_pantalla.dart';
 import '../../../nucleo/ui/ajustes/apariencia_pantalla.dart';
+import '../../../nucleo/ui/paleta_campo.dart';
 import '../../../nucleo/ui/tokens_campo.dart';
 import '../../calificar/domain/calificacion_repositorio.dart';
 import '../../contactos/domain/contacto.dart';
@@ -79,7 +80,6 @@ class _CuentaPantallaState extends State<CuentaPantalla> {
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
-    final texto = Theme.of(context).textTheme;
     return FuturoEstable<_Datos>(
       key: ValueKey(_intento),
       crear: () => _cargar(
@@ -126,6 +126,20 @@ class _CuentaPantallaState extends State<CuentaPantalla> {
                   CabeceraPerfilCampo(
                     imagen: ImagenesCampo.perfilCliente,
                     alineacionImagen: const Alignment(-0.6, 0),
+                    alEditar: FilaSeguridadPerfil.disponible(context)
+                        ? () => abrir(
+                            AjustesSeguridadPantalla(
+                              bloqueo: bloqueo,
+                              alCerrarSesion: () {
+                                Navigator.of(
+                                  context,
+                                ).popUntil((r) => r.isFirst);
+                                alCerrarSesion?.call();
+                              },
+                            ),
+                          )
+                        : null,
+                    etiquetaEditar: t.perfilEditarCuenta,
                     accion: MenuPerfilCampo(
                       alAjustes: abrirAjustes,
                       alApariencia: () => abrir(const AparienciaPantalla()),
@@ -159,11 +173,6 @@ class _CuentaPantallaState extends State<CuentaPantalla> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: EntradaCampo.escalonar([
-                  Semantics(
-                    header: true,
-                    child: Text(t.perfilCliMetricas, style: texto.titleLarge),
-                  ),
-                  const SizedBox(height: EspaciadoCampo.m),
                   CifrasPerfilCampo(
                     cifras: [
                       (
@@ -180,54 +189,34 @@ class _CuentaPantallaState extends State<CuentaPantalla> {
                       ),
                     ],
                   ),
-                  const SizedBox(height: EspaciadoCampo.l),
-                  Semantics(
-                    header: true,
-                    child: Text(t.perfilR3MiCuenta, style: texto.titleLarge),
+                  const SizedBox(height: EspaciadoCampo.xl),
+                  _Grupo(
+                    titulo: t.perfilR3MiCuenta,
+                    filas: [
+                      FilaAjusteCampo(
+                        clave: const Key('perfil-calificaciones'),
+                        icono: Icons.star_outline_rounded,
+                        titulo: t.perfilUxCalificacionesTitulo,
+                        detalle: resumen.total == 0
+                            ? t.perfilCliCalificacionesSinDatos
+                            : t.perfilCliCalificacionesDetalle(
+                                promedio,
+                                resumen.total,
+                              ),
+                        alToque: abrirCalificaciones,
+                      ),
+                      if (cuenta.empresa.isNotEmpty && conContactos)
+                        _FilaContactos(),
+                      FilaAjusteCampo(
+                        clave: const Key('perfil-notificaciones'),
+                        icono: Icons.notifications_none_rounded,
+                        titulo: t.perfilCli2Notificaciones,
+                        detalle: t.perfilCli2NotificacionesDetalle,
+                        alToque: () =>
+                            abrir(const BandejaNotificacionesPantalla()),
+                      ),
+                    ],
                   ),
-                  const SizedBox(height: EspaciadoCampo.m),
-                  if (cuenta.empresa.isNotEmpty && conContactos) ...[
-                    _FilaContactos(),
-                    const SizedBox(height: EspaciadoCampo.m),
-                  ],
-                  FilaAccionCampo(
-                    clave: const Key('perfil-calificaciones'),
-                    icono: Icons.star_rounded,
-                    titulo: t.perfilUxCalificacionesTitulo,
-                    detalle: resumen.total == 0
-                        ? t.perfilCliCalificacionesSinDatos
-                        : t.perfilCliCalificacionesDetalle(
-                            promedio,
-                            resumen.total,
-                          ),
-                    alToque: abrirCalificaciones,
-                  ),
-                  const SizedBox(height: EspaciadoCampo.m),
-                  FilaAccionCampo(
-                    clave: const Key('perfil-notificaciones'),
-                    icono: Icons.notifications_none_rounded,
-                    titulo: t.perfilCli2Notificaciones,
-                    detalle: t.perfilCli2NotificacionesDetalle,
-                    alToque: () => abrir(const BandejaNotificacionesPantalla()),
-                  ),
-                  if (alCerrarSesion != null &&
-                      FilaSeguridadPerfil.disponible(context)) ...[
-                    const SizedBox(height: EspaciadoCampo.m),
-                    FilaSeguridadPerfil(
-                      bloqueo: bloqueo,
-                      alCerrarSesion: () {
-                        // Se cierra la pantalla de ajustes antes de salir.
-                        Navigator.of(context).popUntil((r) => r.isFirst);
-                        alCerrarSesion!();
-                      },
-                    ),
-                  ] else if (bloqueo != null) ...[
-                    const SizedBox(height: EspaciadoCampo.m),
-                    FilaBloqueoBiometrico(
-                      bloqueo: bloqueo!,
-                      motivoActivacion: t.biometriaMotivoActivar,
-                    ),
-                  ],
                 ]),
               ),
             ),
@@ -245,7 +234,7 @@ class _FilaContactos extends StatelessWidget {
     final t = AppLocalizations.of(context);
     return FuturoEstable<List<ContactoCliente>>(
       crear: () => context.read<ContactosRepositorio>().listar(),
-      builder: (context, snap) => FilaAccionCampo(
+      builder: (context, snap) => FilaAjusteCampo(
         clave: const Key('perfil-contactos'),
         icono: Icons.groups_outlined,
         titulo: t.contactosPerfilFila,
@@ -256,6 +245,51 @@ class _FilaContactos extends StatelessWidget {
           MaterialPageRoute<void>(builder: (_) => const ContactosPantalla()),
         ),
       ),
+    );
+  }
+}
+
+/// Un grupo del perfil: título discreto y una sola superficie con las filas
+/// separadas por un divisor fino (mismo ritmo en todas).
+class _Grupo extends StatelessWidget {
+  const _Grupo({required this.titulo, required this.filas});
+
+  final String titulo;
+  final List<Widget> filas;
+
+  @override
+  Widget build(BuildContext context) {
+    final paleta = context.paleta;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(
+            left: EspaciadoCampo.xs,
+            bottom: EspaciadoCampo.s,
+          ),
+          child: Semantics(
+            header: true,
+            child: Text(
+              titulo,
+              style: Theme.of(
+                context,
+              ).textTheme.titleSmall?.copyWith(color: paleta.textoSecundario),
+            ),
+          ),
+        ),
+        SuperficieMarketplace(
+          padding: EdgeInsets.zero,
+          child: Column(
+            children: [
+              for (var i = 0; i < filas.length; i++) ...[
+                if (i > 0) Divider(height: 1, color: paleta.borde),
+                filas[i],
+              ],
+            ],
+          ),
+        ),
+      ],
     );
   }
 }

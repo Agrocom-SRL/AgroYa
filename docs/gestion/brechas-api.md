@@ -56,3 +56,15 @@ Lo que el contrato (`docs/api/openapi.yaml` de `agrocom-api`) todavía no entreg
 | `GET/POST /api/bloqueos` y `DELETE /api/bloqueos/{id}` | El chat no ofrece «Bloquear» ni hay «Cuentas bloqueadas» |
 | `mensaje_no_permitido` (filtro) en el envío y en el resultado `rechazado` de la sincronización | El mensaje se envía sin filtro del servidor |
 | El adjunto de ubicación en `POST /api/emergencias` y `POST /api/incidencias` del cliente (la ubicación del terreno la pone el servidor) | El botón de auxilio no existe en la app |
+
+## Publicar solicitud: terreno, producto y aplicaciones
+
+La app del cliente ya pide estos datos; el contrato todavía no los tiene. Hasta entonces viajan como líneas de texto en `observaciones` (y la ubicación en `referencias_acceso`), para que el piloto los lea antes de ofertar.
+
+| Falta en la API | Qué hace la app hoy |
+|---|---|
+| `tipo_terreno` (`limpio` o `con_obstaculos`) en la solicitud | Primera línea de `observaciones`: «Terreno limpio.» o «Terreno con obstáculos.» |
+| `distancia_hacienda_km` (decimal, opcional) en la solicitud | Línea «Distancia desde la hacienda: N km.» en `observaciones` |
+| `tipo_producto` (`liquido` o `solido`) y `numero_aplicaciones` (entero de 1 a 10) en la solicitud | Líneas «Producto líquido/sólido.» y «Aplicaciones: N.» en `observaciones` |
+| `producto_indicado` como lista (los productos se marcan en casillas) | Los productos marcados se envían unidos por coma en `producto_indicado` |
+| Geometría `Point` en `POST /api/terrenos` (hoy solo `Polygon` o `MultiPolygon`) | La propiedad nueva se marca con un punto; el terreno se crea sin `geometria` y la ubicación va como «Ubicación: lat, lng» en `referencias_acceso` |

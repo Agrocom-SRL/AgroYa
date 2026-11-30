@@ -10,11 +10,10 @@ import '../../marketplace/ui/superficie_marketplace.dart';
 import '../componentes/fila_accion_campo.dart';
 import '../paleta_campo.dart';
 import '../tokens_campo.dart';
-import 'apariencia_pantalla.dart';
 
 /// Ajustes de la app, en grupos de tarjetas con filas separadas por un
-/// divisor fino: primero Apariencia y las [filas] propias del flavor
-/// (p. ej. Notificaciones), luego Cuenta con Cerrar sesión (solo si hay
+/// divisor fino: primero las [filas] propias del flavor (p. ej.
+/// Notificaciones), luego Cuenta con Cerrar sesión (solo si hay
 /// [alSalir]; pide confirmación). Las [filas] deben ser [FilaAjusteCampo].
 class AjustesPantalla extends StatelessWidget {
   const AjustesPantalla({this.filas = const [], this.alSalir, super.key});
@@ -35,24 +34,11 @@ class AjustesPantalla extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.all(EspaciadoCampo.l),
         children: [
-          _Grupo(
-            children: [
-              FilaAjusteCampo(
-                clave: const Key('ajustes-apariencia'),
-                icono: Icons.palette_outlined,
-                titulo: t.ajustesApariencia,
-                detalle: t.ajustesAparienciaDetalle,
-                alToque: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder: (_) => const AparienciaPantalla(),
-                  ),
-                ),
-              ),
-              ...filas,
-            ],
-          ),
+          // Apariencia vive solo en el menú de tres puntos del perfil: aquí
+          // no se repite.
+          if (filas.isNotEmpty) _Grupo(children: filas),
           if (alSalir != null || conContrasena || conDatos) ...[
-            const SizedBox(height: EspaciadoCampo.xl),
+            if (filas.isNotEmpty) const SizedBox(height: EspaciadoCampo.xl),
             Semantics(
               header: true,
               child: Padding(

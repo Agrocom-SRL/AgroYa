@@ -67,8 +67,6 @@ class SolicitarCubit extends Cubit<SolicitarEstado> {
           productos: productos,
           cultivos: cultivos,
           fechas: ReglasSolicitud.fechasDisponibles(_reloj()),
-          // Sin lotes registrados, lo único posible es dibujar uno.
-          modoLote: lotes.isEmpty ? ModoLote.dibujo : state.modoLote,
         ),
       );
     } on Object {
@@ -92,11 +90,6 @@ class SolicitarCubit extends Cubit<SolicitarEstado> {
 
   // ── Paso 1: lote ─────────────────────────────────────────────────────
 
-  void cambiarModoLote(ModoLote modo) {
-    if (modo == state.modoLote) return;
-    _emitirGeometria(state.copiarCon(modoLote: modo));
-  }
-
   void elegirLote(Lote lote) {
     _emitirGeometria(
       state.copiarCon(
@@ -107,30 +100,25 @@ class SolicitarCubit extends Cubit<SolicitarEstado> {
     );
   }
 
-  void agregarVertice(GeoPunto punto) =>
-      _emitirGeometria(state.copiarCon(vertices: [...state.vertices, punto]));
-
-  void moverVertice(int indice, GeoPunto punto) {
-    if (indice < 0 || indice >= state.vertices.length) return;
-    _emitirGeometria(
-      state.copiarCon(vertices: [...state.vertices]..[indice] = punto),
-    );
-  }
-
-  void deshacerVertice() {
-    if (state.vertices.isEmpty) return;
+  /// Usa la propiedad que el cliente acaba de agregar en su página: queda
+  /// elegida y trae sus hectáreas, su estado de terreno, su distancia y sus
+  /// accesos.
+  void usarPropiedadNueva(PropiedadNueva p) {
     _emitirGeometria(
       state.copiarCon(
-        vertices: state.vertices.sublist(0, state.vertices.length - 1),
+        modoLote: ModoLote.nueva,
+        loteNuevo: p.lote,
+        cultivo: p.lote.cultivo.isEmpty ? null : p.lote.cultivo,
+        tipoTerreno: p.tipoTerreno,
+        distanciaTexto: p.distanciaKm == null ? '' : '${p.distanciaKm}',
+        accesos: p.accesos ?? '',
       ),
     );
   }
 
-  void borrarContorno() => _emitirGeometria(state.copiarCon(vertices: []));
-
-  /// Cuando cambia el terreno, las hectáreas propuestas vuelven a salir de
-  /// la geometría: una edición manual solo vale para el terreno sobre el que
-  /// se hizo.
+  /// Cuando cambia el terreno, las hectáreas propuestas vuelven a salir del
+  /// terreno guardado: una edición manual solo vale para el terreno sobre el
+  /// que se hizo.
   void _emitirGeometria(SolicitarEstado nuevo) {
     final calculadas = nuevo.hectareasCalculadas;
     emit(
@@ -147,8 +135,24 @@ class SolicitarCubit extends Cubit<SolicitarEstado> {
 
   void elegirCultivo(String cultivo) => emit(state.copiarCon(cultivo: cultivo));
 
-  void elegirProducto(String producto) =>
-      emit(state.copiarCon(producto: producto));
+  /// Marca o desmarca un producto: se pueden aplicar varios.
+  void alternarProducto(String producto) {
+    final actuales = [...state.productosElegidos];
+    if (!actuales.remove(producto)) actuales.add(producto);
+    emit(state.copiarCon(productosElegidos: actuales));
+  }
+
+  void elegirTipoProducto(TipoProducto tipo) =>
+      emit(state.copiarCon(tipoProducto: tipo));
+
+  void cambiarAplicaciones(int cantidad) =>
+      emit(state.copiarCon(aplicaciones: cantidad.clamp(1, 10)));
+
+  void elegirTipoTerreno(TipoTerreno tipo) =>
+      emit(state.copiarCon(tipoTerreno: tipo));
+
+  void cambiarDistancia(String texto) =>
+      emit(state.copiarCon(distanciaTexto: texto));
 
   // ── Paso 3: cuándo y accesos ─────────────────────────────────────────
 
@@ -247,6 +251,10 @@ class SolicitarCubit extends Cubit<SolicitarEstado> {
           claveIdempotencia: state.claveIdempotencia,
           accesos: accesos.isEmpty ? null : accesos,
           observaciones: observaciones.isEmpty ? null : observaciones,
+          tipoTerreno: state.tipoTerreno,
+          distanciaKm: state.distanciaKm,
+          tipoProducto: state.tipoProducto,
+          aplicaciones: state.aplicaciones,
           contactoId: state.contactos.isEmpty ? null : state.contactoId,
           justificacionPrecio: JustificacionPrecio.normalizar(
             state.justificacion,

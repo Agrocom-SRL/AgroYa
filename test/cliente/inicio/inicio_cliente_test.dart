@@ -139,33 +139,40 @@ void main() {
       expect(find.byKey(const Key('inicio-solicitar')), findsNothing);
     });
 
-    testWidgets('muestra publicar, solicitud activa, avisos e historial', (
-      tester,
-    ) async {
-      prepararTelefono(tester);
-      await _abrir(tester, InicioControlado.fijo(_resumenDemo()));
-      await tester.pumpAndSettle();
-      expect(find.text('Hola, Hugo'), findsOneWidget);
-      expect(find.text('Publicar lote'), findsOneWidget);
-      expect(find.text('SOLICITUD ACTIVA'), findsOneWidget);
-      expect(find.text('Comparar ofertas'), findsOneWidget);
-      expect(find.text('Ver la otra solicitud activa'), findsOneWidget);
-      await tester.scrollUntilVisible(find.text('Notificaciones'), 200);
-      await tester.scrollUntilVisible(find.text('Historial reciente'), 200);
-      expect(find.text('Ver todo'), findsOneWidget);
-    });
-
-    testWidgets('descartar un aviso lo quita de la lista', (tester) async {
-      prepararTelefono(tester);
-      await _abrir(tester, InicioControlado.fijo(_resumenDemo()));
-      await tester.pumpAndSettle();
-      final aviso = find.text('Buen clima para aplicar mañana');
-      await tester.scrollUntilVisible(aviso, 200);
-      await tester.tap(find.byTooltip('Descartar notificación').first);
-      await tester.pumpAndSettle();
-      expect(aviso, findsNothing);
-      expect(find.text('Un buen precio atrae más ofertas'), findsOneWidget);
-    });
+    testWidgets(
+      'muestra el saludo, la acción, los cuatro accesos y el historial',
+      (tester) async {
+        prepararTelefono(tester);
+        await _abrir(tester, InicioControlado.fijo(_resumenDemo()));
+        await tester.pumpAndSettle();
+        expect(find.text('Hola, Hugo'), findsOneWidget);
+        expect(find.text('Agropecuaria Los Tajibos'), findsNothing);
+        expect(find.text('¿Qué quieres fumigar?'), findsOneWidget);
+        expect(find.byKey(const Key('inicio-solicitar')), findsOneWidget);
+        // Ya no hay tarjeta de solicitud activa ni avisos: solo accesos.
+        expect(find.text('SOLICITUD ACTIVA'), findsNothing);
+        expect(find.text('Comparar ofertas'), findsNothing);
+        for (final k in [
+          'propiedades',
+          'servicios',
+          'calificaciones',
+          'cultivos',
+        ]) {
+          expect(find.byKey(Key('inicio-acceso-$k')), findsOneWidget);
+        }
+        // «Mis solicitudes» lleva el contador de las activas (1 + 1 más).
+        expect(
+          find.descendant(
+            of: find.byKey(const Key('inicio-acceso-servicios')),
+            matching: find.text('2'),
+          ),
+          findsOneWidget,
+        );
+        await tester.scrollUntilVisible(find.text('Historial'), 200);
+        expect(find.text('Historial reciente'), findsNothing);
+        expect(find.text('Ver todo'), findsOneWidget);
+      },
+    );
 
     testWidgets('«Ver todo» lleva a la pestaña Solicitudes', (tester) async {
       prepararTelefono(tester);
@@ -187,8 +194,7 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.text('Hola, Ana'), findsOneWidget);
-      expect(find.text('No tienes solicitudes en curso'), findsOneWidget);
-      expect(find.text('Historial reciente'), findsNothing);
+      expect(find.text('Historial'), findsNothing);
       await tester.tap(find.byKey(const Key('inicio-solicitar')));
       await tester.pumpAndSettle();
       expect(find.text('Paso 1 de 4 · Lote'), findsOneWidget);
@@ -226,13 +232,15 @@ void main() {
       expect(inicio.suscripciones, 1);
     });
 
-    testWidgets('en iPad el inicio se parte en dos columnas', (tester) async {
+    testWidgets('en iPad los accesos y el historial van en dos columnas', (
+      tester,
+    ) async {
       prepararIpad(tester);
       await _abrir(tester, InicioControlado.fijo(_resumenDemo()));
       await tester.pumpAndSettle();
-      final activa = tester.getTopLeft(find.text('SOLICITUD ACTIVA'));
-      final avisos = tester.getTopLeft(find.text('Notificaciones'));
-      expect(avisos.dx, greaterThan(activa.dx + 200));
+      final accesos = tester.getTopLeft(find.text('Accesos rápidos'));
+      final historial = tester.getTopLeft(find.text('Historial'));
+      expect(historial.dx, greaterThan(accesos.dx + 200));
     });
   });
 }

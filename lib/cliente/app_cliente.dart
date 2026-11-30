@@ -148,8 +148,8 @@ class _ShellClienteState extends State<ShellCliente> {
           etiqueta: t.navInicio,
         ),
         DestinoCampo(
-          icono: Icons.landscape_outlined,
-          iconoActivo: Icons.landscape_rounded,
+          icono: Icons.location_on_outlined,
+          iconoActivo: Icons.location_on_rounded,
           etiqueta: t.navLotes,
         ),
         DestinoCampo(
@@ -174,6 +174,8 @@ class _ShellClienteState extends State<ShellCliente> {
             child: InicioClientePantalla(
               alSolicitar: _publicarLote,
               alVerServicios: () => setState(() => _indice = 2),
+              alVerLotes: () => setState(() => _indice = 1),
+              alVerPerfil: () => setState(() => _indice = 3),
             ),
           ),
           1 => LotesPantalla(alPublicar: _publicarLote),

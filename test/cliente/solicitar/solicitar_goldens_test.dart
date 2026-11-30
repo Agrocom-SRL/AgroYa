@@ -1,4 +1,7 @@
 // Golden tests del flujo «Publicar solicitud»: cada pantalla y estado en claro (360x640 y 412x915), en oscuro
+import 'package:agrocom_field/cliente/solicitar/domain/solicitud_repositorio.dart';
+import 'package:agrocom_field/nucleo/marketplace/dominio/dominio.dart';
+import 'package:decimal/decimal.dart';
 // (412x915) y con el texto al 200 % (360x640), más el panel dividido de iPad.
 //
 // Se regeneran con
@@ -65,7 +68,7 @@ Future<void> _hastaAplicacion(SolicitarCubit c, RepositorioEspia _) async {
   await c.cargar();
   c
     ..elegirLote(c.state.lotes[1])
-    ..elegirProducto('Insecticida piretroide');
+    ..alternarProducto('Insecticida piretroide');
   await c.avanzar();
 }
 
@@ -86,21 +89,7 @@ final _escenasFormulario = <String, (_Preparar, List<_Variante>)>{
     },
     _variantes,
   ),
-  'lote_dibujo_vacio': (
-    (c, r) async {
-      await c.cargar();
-      c.cambiarModoLote(ModoLote.dibujo);
-    },
-    _soloChico,
-  ),
-  'lote_dibujo': (
-    (c, r) async {
-      await c.cargar();
-      c.cambiarModoLote(ModoLote.dibujo);
-      contornoDePrueba.forEach(c.agregarVertice);
-    },
-    _variantes,
-  ),
+  'lote_sin_propiedades': ((c, r) => c.cargar(), _soloChico),
   'aplicacion': (_hastaAplicacion, _variantes),
   'aplicacion_hectareas_invalidas': (
     (c, r) async {
@@ -117,19 +106,29 @@ final _escenasFormulario = <String, (_Preparar, List<_Variante>)>{
     },
     _variantes,
   ),
-  'cuando_dibujo_con_accesos': (
+  'cuando_nueva_con_accesos': (
     (c, r) async {
       await c.cargar();
-      c.cambiarModoLote(ModoLote.dibujo);
-      contornoDePrueba.forEach(c.agregarVertice);
+      c.usarPropiedadNueva(
+        PropiedadNueva(
+          lote: Lote(
+            id: 'lote-nuevo',
+            nombre: 'Lote Norte',
+            zona: 'Ubicación marcada',
+            cultivo: '',
+            hectareas: Decimal.fromInt(100),
+            poligono: [contornoDePrueba.first],
+          ),
+          accesos: 'Portón azul, a 3 km de la ruta.',
+        ),
+      );
       await c.avanzar();
       c
         ..elegirCultivo('Soya')
-        ..elegirProducto('Fertilizante foliar');
+        ..alternarProducto('Fertilizante foliar');
       await c.avanzar();
       c
         ..elegirFecha(c.state.fechas[2])
-        ..cambiarAccesos('Portón azul, a 3 km de la ruta.')
         ..cambiarObservaciones('Línea eléctrica al sur del lote.');
     },
     _soloChico,

@@ -8,6 +8,9 @@
 abstract final class ImagenesCampo {
   /// Logo completo (isotipo + wordmark AGROCOM) — es lo que nombra a la app
   /// en pantalla; ninguna pantalla escribe el nombre además del logo.
+  /// Héroe del inicio del cliente (imagen de `agrocom-api`).
+  static const String dronHero = 'assets/imagenes/fondo_dron_hero.jpg';
+
   static const String logo = 'assets/imagenes/agrocom_logo.png';
 
   /// Agras pulverizando sobre un cultivo verde al atardecer, apaisada —

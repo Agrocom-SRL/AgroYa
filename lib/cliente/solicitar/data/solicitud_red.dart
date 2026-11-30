@@ -108,8 +108,10 @@ class SolicitudRed implements SolicitudRepositorio {
     final huella =
         '${s.claveIdempotencia}|${s.lote.id}|${s.hectareas}|${s.producto}|'
         '${s.cultivo}|${MapeoSolicitud.diaApi(desde)}|${s.precioHa}|'
-        '${s.observaciones}|${s.contactoId}';
+        '${s.observaciones}|${s.contactoId}|${s.tipoTerreno.name}|'
+        '${s.distanciaKm}|${s.tipoProducto.name}|${s.aplicaciones}';
     final terrenoId = await _terrenoDe(s.lote, s.accesos);
+    final observaciones = _observaciones(s);
     final r = await _http.enviar(
       '/api/solicitudes',
       datos: {
@@ -123,7 +125,7 @@ class SolicitudRed implements SolicitudRepositorio {
         'ventana_desde': MapeoSolicitud.diaApi(desde),
         'ventana_hasta': MapeoSolicitud.diaApi(hasta),
         'urgente': ReglasSolicitud.esUrgente(desde, _reloj()),
-        'observaciones': ?s.observaciones,
+        'observaciones': ?observaciones,
         'contacto_id': ?s.contactoId,
         'precio_ha_propuesto': '${s.precioHa}',
         // El total (`monto_estimado`) no se envía: lo calcula el servidor.
@@ -139,8 +141,39 @@ class SolicitudRed implements SolicitudRepositorio {
     return creada['id'] as int;
   }
 
+  /// Mientras el contrato no tenga `tipo_terreno`, `distancia_hacienda_km`,
+  /// `tipo_producto` ni `numero_aplicaciones` (pendiente en `agrocom-api`),
+  /// esos datos viajan
+  /// como primera línea de las observaciones, para que el piloto los lea.
+  static String? _observaciones(NuevaSolicitud s) {
+    final lineas = [
+      s.tipoTerreno == TipoTerreno.limpio
+          ? 'Terreno limpio.'
+          : 'Terreno con obstáculos.',
+      s.tipoProducto == TipoProducto.liquido
+          ? 'Producto líquido.'
+          : 'Producto sólido.',
+      'Aplicaciones: ${s.aplicaciones}.',
+      if (s.distanciaKm != null)
+        'Distancia desde la hacienda: ${s.distanciaKm} km.',
+      if (s.observaciones != null) s.observaciones!,
+    ];
+    return lineas.join('\n');
+  }
+
   /// El terreno de la solicitud: el guardado, o uno nuevo que se crea con el
-  /// contorno dibujado (`POST /api/terrenos`).
+  /// punto marcado (`POST /api/terrenos`). El contrato solo admite polígonos,
+  /// así que la ubicación viaja en las referencias de acceso hasta que exista
+  /// la geometría `Point` (pendiente en `agrocom-api`).
+  static String _referencias(Lote lote, String? accesos) {
+    final c = lote.centro;
+    return [
+      'Ubicación: ${c.latitud.toStringAsFixed(6)}, '
+          '${c.longitud.toStringAsFixed(6)}',
+      ?accesos,
+    ].join('\n');
+  }
+
   Future<int> _terrenoDe(Lote lote, String? accesos) async {
     final guardado = int.tryParse(lote.id);
     if (guardado != null) return guardado;
@@ -152,8 +185,7 @@ class SolicitudRed implements SolicitudRepositorio {
         'nombre': lote.nombre,
         'hectareas': '${lote.hectareas}',
         if (lote.cultivo.isNotEmpty) 'cultivo': lote.cultivo,
-        'geometria': MapeoSolicitud.geoJson(lote.poligono),
-        'referencias_acceso': ?accesos,
+        'referencias_acceso': _referencias(lote, accesos),
       },
     );
     final t = r['terreno'];

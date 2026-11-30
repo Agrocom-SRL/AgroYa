@@ -117,10 +117,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get navInicio => 'Inicio';
 
   @override
-  String get navLotes => 'Lotes';
+  String get navLotes => 'Propiedades';
 
   @override
-  String get navServicios => 'Servicios';
+  String get navServicios => 'Solicitudes';
 
   @override
   String get navPerfil => 'Perfil';
@@ -910,6 +910,77 @@ class AppLocalizationsEs extends AppLocalizations {
   String get inicioCalificar => 'Calificar';
 
   @override
+  String get perfilEditarCuenta => 'Editar mi cuenta';
+
+  @override
+  String get menuAbrir => 'Abrir menú';
+
+  @override
+  String get menuMisPropiedades => 'Mis propiedades';
+
+  @override
+  String get menuMisServicios => 'Mis solicitudes';
+
+  @override
+  String get menuCalificaciones => 'Calificaciones';
+
+  @override
+  String get menuPreferencias => 'Preferencias';
+
+  @override
+  String get inicioPublicarSolicitud => 'Publicar solicitud';
+
+  @override
+  String get inicioPublicarSolicitudDetalle =>
+      'Marca el terreno y propón tu precio';
+
+  @override
+  String get inicioAccesosRapidos => 'Accesos rápidos';
+
+  @override
+  String get inicioNotificacionesAcceso => 'Notificaciones';
+
+  @override
+  String get inicioAyudaCliente =>
+      'Publica tu solicitud y recibe ofertas de pilotos.';
+
+  @override
+  String get inicioQueQuieresFumigar => '¿Qué quieres fumigar?';
+
+  @override
+  String get inicioHistorial => 'Historial';
+
+  @override
+  String get menuMisCalificaciones => 'Mis calificaciones';
+
+  @override
+  String get menuMisCultivos => 'Mis cultivos';
+
+  @override
+  String get cultivosTitulo => 'Mis cultivos';
+
+  @override
+  String get cultivosErrorTitulo => 'No pudimos cargar tus cultivos';
+
+  @override
+  String get cultivosVacioTitulo => 'Aún no tienes cultivos';
+
+  @override
+  String get cultivosVacioDetalle =>
+      'Cuando una propiedad tenga su cultivo, aparecerá aquí con sus hectáreas.';
+
+  @override
+  String cultivosPropiedades(int cantidad) {
+    String _temp0 = intl.Intl.pluralLogic(
+      cantidad,
+      locale: localeName,
+      other: '$cantidad propiedades',
+      one: '1 propiedad',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String inicioHola(String nombre) {
     return 'Hola, $nombre';
   }
@@ -925,7 +996,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get inicioTocaPublicarLoteMarca =>
-      'Toca «Publicar lote», marca tu lote y compara las ofertas de los pilotos.';
+      'Toca «Publicar solicitud», marca tu terreno y compara las ofertas de los pilotos.';
 
   @override
   String get inicioDescartarAviso => 'Descartar notificación';
@@ -1399,20 +1470,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get seguimientoDelServicio => 'del servicio';
 
   @override
-  String get solicitarTodaviaTienesLotesGuardados =>
-      'Todavía no tienes lotes guardados';
-
-  @override
-  String get solicitarPasaDibujarMarcaLas =>
-      'Pasa a «Dibujar» y marca las esquinas en el mapa.';
-
-  @override
-  String get solicitarDeshacer => 'Deshacer';
-
-  @override
-  String get solicitarBorrarTodo => 'Borrar todo';
-
-  @override
   String get solicitarHectareasFumigar => 'Hectáreas a fumigar';
 
   @override
@@ -1469,12 +1526,117 @@ class AppLocalizationsEs extends AppLocalizations {
   String get solicitarPasoAnterior => 'Paso anterior';
 
   @override
+  String get solicitarMapaParaMarcarUbicacion =>
+      'Mapa para marcar la ubicación de la propiedad. Toca donde está el terreno.';
+
+  @override
+  String get solicitarUbicacionMarcada => 'Ubicación marcada';
+
+  @override
+  String get solicitarTusPropiedades => 'Tus propiedades';
+
+  @override
+  String get solicitarAgregarPropiedad => 'Agregar propiedad';
+
+  @override
+  String get solicitarSinPropiedadesTitulo => 'Aún no tienes propiedades';
+
+  @override
+  String get solicitarSinPropiedadesDetalle =>
+      'Marca en el mapa dónde está tu terreno y ponle un nombre.';
+
+  @override
+  String get solicitarMarcaUbicacionTitulo => 'Marca la ubicación';
+
+  @override
+  String get solicitarMarcaUbicacionAyuda =>
+      'Toca el mapa donde está el terreno. Si te equivocas, toca otra vez.';
+
+  @override
+  String get solicitarNombrePropiedad => 'Nombre de la propiedad';
+
+  @override
+  String get solicitarNombrePropiedadEjemplo => 'Ej. Lote Norte';
+
+  @override
+  String get solicitarUsarUbicacion => 'Usar esta ubicación';
+
+  @override
+  String get solicitarCancelarUbicacion => 'Cancelar';
+
+  @override
+  String get solicitarPropiedadNueva => 'Propiedad nueva';
+
+  @override
+  String get solicitarTipoTerreno => 'Tipo de terreno';
+
+  @override
+  String get solicitarTerrenoLimpio => 'Limpio';
+
+  @override
+  String get solicitarTerrenoLimpioDetalle => 'Sin árboles ni postes';
+
+  @override
+  String get solicitarTerrenoObstaculos => 'Con obstáculos';
+
+  @override
+  String get solicitarTerrenoObstaculosDetalle => 'Árboles, postes o cables';
+
+  @override
+  String get solicitarDistanciaHacienda => 'Distancia desde la hacienda';
+
+  @override
+  String get solicitarDistanciaAyuda =>
+      'Opcional. Ayuda al piloto a calcular su traslado.';
+
+  @override
+  String get solicitarDistanciaError =>
+      'Escribe un número, por ejemplo 12 o 7,5.';
+
+  @override
+  String get solicitarKm => 'km';
+
+  @override
+  String get solicitarTipoProducto => 'Tipo de producto';
+
+  @override
+  String get solicitarProductoLiquido => 'Líquido';
+
+  @override
+  String get solicitarProductoLiquidoDetalle => 'Se aplica diluido';
+
+  @override
+  String get solicitarProductoSolido => 'Sólido';
+
+  @override
+  String get solicitarProductoSolidoDetalle => 'Granulado o en polvo';
+
+  @override
+  String get solicitarNumeroAplicaciones => 'Número de aplicaciones';
+
+  @override
+  String get solicitarAplicacionesUnidad => 'aplicaciones';
+
+  @override
+  String get solicitarNuevaPropiedad => 'Nueva propiedad';
+
+  @override
+  String get solicitarHectareasPropiedad => 'Hectáreas de la propiedad';
+
+  @override
+  String get solicitarHectareasInvalidas =>
+      'Escribe las hectáreas, por ejemplo 120 o 85,5.';
+
+  @override
+  String get solicitarGuardarPropiedad => 'Guardar propiedad';
+
+  @override
   String solicitarPaso(int indice, int total, String etiqueta) {
     return 'Paso $indice de $total · $etiqueta';
   }
 
   @override
-  String get solicitarPublicarLote => 'Publicar lote';
+  String get solicitarPublicarLote => 'Nueva solicitud';
 
   @override
   String get solicitarPudimosCargarTusLotes => 'No pudimos cargar tus lotes';
@@ -1489,11 +1651,6 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String solicitarSuperficie(String texto) {
     return 'Superficie: $texto';
-  }
-
-  @override
-  String solicitarEsquinaDelLote(int numero) {
-    return 'Esquina $numero del lote';
   }
 
   @override
@@ -1617,22 +1774,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get solicitudesFumigadoConAgrocom => 'Fumigado con DronAgro';
 
   @override
-  String get solicitarQueLoteFumigamos => '¿Qué lote fumigamos?';
-
-  @override
-  String get solicitarTocaMapaCadaEsquina =>
-      'Toca el mapa en cada esquina del lote. Con tres esquinas ya se calcula la superficie.';
-
-  @override
-  String get solicitarBienMarcaDosEsquinas => 'Bien. Marca dos esquinas más.';
-
-  @override
-  String get solicitarFaltaUnaEsquinaPara =>
-      'Falta una esquina para cerrar el lote.';
-
-  @override
-  String get solicitarContornoListoArrastraUna =>
-      'Contorno listo. Arrastra una esquina para ajustarla o sigue agregando puntos.';
+  String get solicitarQueLoteFumigamos => '¿Dónde fumigamos?';
 
   @override
   String get solicitarQueVamosAplicar => '¿Qué vamos a aplicar?';
@@ -1641,7 +1783,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get solicitarCultivo => 'Cultivo';
 
   @override
-  String get solicitarProducto => 'Producto';
+  String get solicitarProducto => 'Productos';
 
   @override
   String get solicitarCuandoNecesitas => '¿Cuándo lo necesitas?';
@@ -1680,11 +1822,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get solicitarContinuar => 'Continuar';
 
   @override
-  String solicitarMapaParaDibujarContorno(int vertices) {
-    return 'Mapa para dibujar el contorno del lote. $vertices esquinas marcadas.';
-  }
-
-  @override
   String solicitarMapaLoteElegido(String nombre, String zona) {
     return 'Mapa. Lote elegido: $nombre, $zona.';
   }
@@ -1692,9 +1829,6 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get solicitarMapaTusLotesToca =>
       'Mapa de tus lotes. Toca uno para elegirlo.';
-
-  @override
-  String get solicitarArrastraParaMoverla => 'Arrastra para moverla';
 
   @override
   String get calificarComoFueServicio => '¿Cómo fue el servicio?';
@@ -1916,20 +2050,9 @@ class AppLocalizationsEs extends AppLocalizations {
       'El precio tiene que ser mayor a 0.';
 
   @override
-  String solicitarHectareasDelContorno(String hectareas) {
-    return 'Del contorno salen $hectareas. Ajústalas si vas a fumigar otra superficie.';
-  }
-
-  @override
   String solicitarHectareasDelLote(String hectareas) {
     return 'El lote tiene $hectareas. Ajústalas si vas a fumigar otra superficie.';
   }
-
-  @override
-  String get solicitarMisLotes => 'Mis lotes';
-
-  @override
-  String get solicitarDibujar => 'Dibujar';
 
   @override
   String get solicitarEnviandoSolicitud => 'Enviando la solicitud';

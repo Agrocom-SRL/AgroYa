@@ -196,9 +196,9 @@ class PaletaCampo extends ThemeExtension<PaletaCampo> {
     error: Color(0xFFA12727),
     info: Color(0xFF14577F),
     superficie2: Color(0xFFE9EEE7),
-    acentoContenedor: Color(0xFFE3F0D8),
-    sobreAcentoContenedor: Color(0xFF285A18),
-    acentoHover: Color(0xFF2F6B1D),
+    acentoContenedor: Color(0xFFE1EEDD),
+    sobreAcentoContenedor: Color(0xFF22562A),
+    acentoHover: Color(0xFF28632C),
     grafito: Color(0xFF29343A),
     sobreGrafito: Color(0xFFFFFFFF),
     ambar: Color(0xFFF5A623),
@@ -215,7 +215,7 @@ class PaletaCampo extends ThemeExtension<PaletaCampo> {
     papel2: Color(0xFFFFDA55),
     papelDoblez: Color(0xFFE8C13E),
     sobrePapel: Color(0xFF29343A),
-    cabecera: ColoresCampo.verdeHoja,
+    cabecera: ColoresCampo.verdeHierba,
     sobreCabecera: Color(0xFFFFFFFF),
   );
 

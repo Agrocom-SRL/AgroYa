@@ -87,7 +87,7 @@ Future<void> completarHastaPrecio(
   await cubit.cargar();
   cubit
     ..elegirLote(cubit.state.lotes[1])
-    ..elegirProducto('Insecticida piretroide');
+    ..alternarProducto('Insecticida piretroide');
   await cubit.avanzar();
   await cubit.avanzar();
   cubit.elegirFecha(cubit.state.fechas[urgente ? 0 : 2]);

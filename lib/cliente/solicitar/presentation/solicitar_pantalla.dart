@@ -15,6 +15,7 @@ import '../../contactos/domain/contactos_repositorio.dart';
 import '../../solicitudes/domain/solicitud.dart';
 import '../domain/solicitud_repositorio.dart';
 import 'mapa_solicitud.dart';
+import 'nueva_propiedad_pantalla.dart';
 import 'pasos_solicitud.dart';
 import 'solicitar_cubit.dart';
 import 'solicitar_estado.dart';
@@ -114,7 +115,7 @@ class _VistaSolicitar extends StatelessWidget {
         final solicitud = estado.solicitud!;
         // Un contorno nuevo ya es un terreno: las fotos que se eligieron
         // antes salen ahora.
-        if (estado.modoLote == ModoLote.dibujo && fotos.pendientes > 0) {
+        if (estado.modoLote == ModoLote.nueva && fotos.pendientes > 0) {
           await fotos.subirPendientes(solicitud.lote.terrenoId);
         }
         alSolicitado(solicitud);
@@ -179,16 +180,12 @@ Widget _mapa(
   return MapaSolicitud(
     key: const ValueKey('solicitar-mapa'),
     lotes: e.lotes,
-    modo: e.modoLote,
-    seleccionado: e.loteGuardado,
-    vertices: e.vertices,
+    seleccionado: e.lote,
     superficie: e.lote == null || superficie == null
         ? null
         : FormatoMarketplace.hectareas(superficie),
     editable: editable,
     alSeleccionar: cubit.elegirLote,
-    alAgregarVertice: cubit.agregarVertice,
-    alMoverVertice: cubit.moverVertice,
   );
 }
 
@@ -241,7 +238,7 @@ class _Columna extends StatelessWidget {
             avanza: e.avanza,
             child: switch (e.paso) {
               PasoSolicitud.lote =>
-                conMapa ? _LoteConMapa(estado: e) : PanelLote(estado: e),
+                conMapa ? _LoteConMapa(estado: e) : _ListaConBoton(estado: e),
               PasoSolicitud.aplicacion => PasoAplicacion(estado: e),
               PasoSolicitud.cuando => PasoCuando(estado: e),
               PasoSolicitud.precio => PasoPrecio(estado: e),
@@ -265,7 +262,7 @@ class _LoteConMapa extends StatelessWidget {
       builder: (context, limites) {
         // El mapa es el protagonista: se queda con la mitad del alto, y el
         // panel de abajo se desplaza si hace falta.
-        final alto = (limites.maxHeight * 0.5).clamp(140.0, 520.0);
+        final alto = (limites.maxHeight * 0.4).clamp(140.0, 480.0);
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -274,10 +271,83 @@ class _LoteConMapa extends StatelessWidget {
               child: _mapa(context, estado, editable: true),
             ),
             Divider(height: 1, color: context.paleta.borde),
-            Expanded(child: PanelLote(estado: estado)),
+            Expanded(child: _ListaConBoton(estado: estado)),
           ],
         );
       },
+    );
+  }
+}
+
+/// El panel del terreno con el botón flotante «Agregar propiedad» en la
+/// esquina inferior derecha, al alcance del pulgar. Se oculta mientras se
+/// marca una ubicación: ahí la acción es «Usar esta ubicación».
+class _ListaConBoton extends StatelessWidget {
+  const _ListaConBoton({required this.estado});
+
+  final SolicitarEstado estado;
+
+  Future<void> _agregar(BuildContext context) async {
+    final cubit = context.read<SolicitarCubit>();
+    final nueva = await Navigator.of(context).push<PropiedadNueva>(
+      MaterialPageRoute<PropiedadNueva>(
+        fullscreenDialog: true,
+        builder: (_) => const NuevaPropiedadPantalla(),
+      ),
+    );
+    if (nueva != null) cubit.usarPropiedadNueva(nueva);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final paleta = context.paleta;
+    return Stack(
+      children: [
+        Positioned.fill(child: PanelLote(estado: estado)),
+        Positioned(
+          right: EspaciadoCampo.l,
+          bottom: EspaciadoCampo.l,
+          child: Semantics(
+            button: true,
+            label: l10n.solicitarAgregarPropiedad,
+            excludeSemantics: true,
+            child: Material(
+              key: const ValueKey('solicitar-agregar-propiedad'),
+              color: paleta.grafito,
+              elevation: 3,
+              borderRadius: BorderRadius.circular(RadioCampo.tarjetaCompacta),
+              clipBehavior: Clip.antiAlias,
+              child: InkWell(
+                onTap: () => _agregar(context),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(
+                    minHeight: ObjetivoTactilCampo.guantes,
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: EspaciadoCampo.l,
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(Icons.add_rounded, color: paleta.ambar),
+                        const SizedBox(width: EspaciadoCampo.s),
+                        Text(
+                          l10n.solicitarAgregarPropiedad,
+                          style: TipografiaCampo.tituloTarjeta.copyWith(
+                            color: paleta.sobreGrafito,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

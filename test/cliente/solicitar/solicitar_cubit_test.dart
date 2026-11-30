@@ -1,5 +1,6 @@
 import 'package:agrocom_field/cliente/contactos/data/contactos_demo.dart';
 import 'package:agrocom_field/cliente/solicitar/domain/reglas_solicitud.dart';
+import 'package:agrocom_field/cliente/solicitar/domain/solicitud_repositorio.dart';
 import 'package:agrocom_field/cliente/solicitar/presentation/solicitar_cubit.dart';
 import 'package:agrocom_field/cliente/solicitar/presentation/solicitar_estado.dart';
 import 'package:agrocom_field/cliente/solicitudes/domain/solicitud.dart';
@@ -42,11 +43,12 @@ void main() {
     expect(cubit.state.carga, CargaSolicitud.lista);
   });
 
-  test('sin lotes guardados el formulario abre en modo dibujo', () async {
+  test('sin propiedades guardadas no se avanza hasta agregar una', () async {
     final vacio = RepositorioEspia(lotes: const []);
     final c = crearCubit(vacio);
     await c.cargar();
-    expect(c.state.modoLote, ModoLote.dibujo);
+    expect(c.state.lotes, isEmpty);
+    expect(c.state.puedeAvanzar, isFalse);
     await c.close();
   });
 
@@ -59,37 +61,65 @@ void main() {
     expect(cubit.state.puedeAvanzar, isTrue);
   });
 
-  test('dibujar el contorno calcula hectáreas decimales', () async {
+  PropiedadNueva propiedadDePrueba() => PropiedadNueva(
+    lote: Lote(
+      id: 'lote-nuevo',
+      nombre: 'Lote Norte',
+      zona: 'Ubicación marcada',
+      cultivo: '',
+      hectareas: Decimal.fromInt(120),
+      poligono: [contornoDePrueba.first],
+    ),
+    tipoTerreno: TipoTerreno.conObstaculos,
+    distanciaKm: Decimal.parse('7.5'),
+    accesos: 'Portón azul',
+  );
+
+  test('usar la propiedad nueva la elige con todo lo que declaró', () async {
     await cubit.cargar();
-    cubit.cambiarModoLote(ModoLote.dibujo);
-    expect(cubit.state.lote, isNull);
-    for (final p in contornoDePrueba.take(2)) {
-      cubit.agregarVertice(p);
-    }
-    expect(
-      cubit.state.puedeAvanzar,
-      isFalse,
-      reason: 'dos esquinas no cierran',
-    );
-    cubit.agregarVertice(contornoDePrueba[2]);
+    cubit.usarPropiedadNueva(propiedadDePrueba());
+
+    expect(cubit.state.modoLote, ModoLote.nueva);
+    expect(cubit.state.lote!.nombre, 'Lote Norte');
+    expect(cubit.state.lote!.poligono, [contornoDePrueba.first]);
+    expect(cubit.state.hectareas, Decimal.fromInt(120));
+    expect(cubit.state.tipoTerreno, TipoTerreno.conObstaculos);
+    expect(cubit.state.distanciaKm, Decimal.parse('7.5'));
+    expect(cubit.state.accesos, 'Portón azul');
     expect(cubit.state.puedeAvanzar, isTrue);
-    final triangulo = cubit.state.hectareas!;
-    cubit.agregarVertice(contornoDePrueba[3]);
-    final cuadrado = cubit.state.hectareas!;
-    expect(cuadrado, greaterThan(triangulo));
-    expect(cuadrado, greaterThan(Decimal.parse('99')));
-    expect(cuadrado, lessThan(Decimal.parse('101')));
-    expect(cubit.state.lote!.poligono, contornoDePrueba);
+  });
 
-    cubit.moverVertice(0, const GeoPunto(-16.9450, -62.6300));
-    expect(cubit.state.hectareas, greaterThan(cuadrado));
+  test('los productos son casillas: se marcan varios', () async {
+    await cubit.cargar();
+    cubit
+      ..alternarProducto('Insecticida piretroide')
+      ..alternarProducto('Fertilizante foliar');
+    expect(cubit.state.producto, 'Insecticida piretroide, Fertilizante foliar');
+    cubit.alternarProducto('Insecticida piretroide');
+    expect(cubit.state.producto, 'Fertilizante foliar');
+  });
 
-    cubit.deshacerVertice();
-    expect(cubit.state.vertices, hasLength(3));
-    cubit.borrarContorno();
-    expect(cubit.state.vertices, isEmpty);
-    expect(cubit.state.hectareasTexto, isEmpty);
-    expect(cubit.state.puedeAvanzar, isFalse);
+  test('tipo de terreno, distancia, tipo de producto y aplicaciones', () async {
+    await cubit.cargar();
+    expect(cubit.state.tipoTerreno, TipoTerreno.limpio);
+    expect(cubit.state.tipoProducto, TipoProducto.liquido);
+    expect(cubit.state.aplicaciones, 1);
+
+    cubit
+      ..elegirTipoTerreno(TipoTerreno.conObstaculos)
+      ..elegirTipoProducto(TipoProducto.solido)
+      ..cambiarAplicaciones(3)
+      ..cambiarDistancia('7,5');
+    expect(cubit.state.distanciaKm, Decimal.parse('7.5'));
+    expect(cubit.state.errorDistancia, isFalse);
+
+    cubit.cambiarAplicaciones(99);
+    expect(cubit.state.aplicaciones, 10, reason: 'el tope es 10');
+
+    cubit.cambiarDistancia('lejos');
+    expect(cubit.state.errorDistancia, isTrue);
+    cubit.cambiarDistancia('');
+    expect(cubit.state.errorDistancia, isFalse, reason: 'es opcional');
   });
 
   test(
@@ -98,7 +128,7 @@ void main() {
       await cubit.cargar();
       cubit
         ..elegirLote(cubit.state.lotes[1])
-        ..elegirProducto('Insecticida piretroide');
+        ..alternarProducto('Insecticida piretroide');
       await cubit.avanzar();
       expect(cubit.state.paso, PasoSolicitud.aplicacion);
 
@@ -260,26 +290,30 @@ void main() {
     },
   );
 
-  test('un lote dibujado viaja con su contorno y sus hectáreas', () async {
+  test('una propiedad nueva viaja con su punto y lo que declaró', () async {
     await cubit.cargar();
-    cubit.cambiarModoLote(ModoLote.dibujo);
-    contornoDePrueba.forEach(cubit.agregarVertice);
+    cubit.usarPropiedadNueva(propiedadDePrueba());
     await cubit.avanzar();
     cubit
       ..elegirCultivo('Soya')
-      ..elegirProducto('Fertilizante foliar');
+      ..alternarProducto('Fertilizante foliar')
+      ..elegirTipoProducto(TipoProducto.solido)
+      ..cambiarAplicaciones(2);
     await cubit.avanzar();
-    cubit
-      ..elegirFecha(cubit.state.fechas[3])
-      ..cambiarAccesos('Portón azul');
+    cubit.elegirFecha(cubit.state.fechas[3]);
     await cubit.avanzar();
     cubit.cambiarPrecio('100');
     await cubit.avanzar();
     final solicitud = cubit.state.solicitud!;
-    expect(solicitud.lote.poligono, contornoDePrueba);
+    expect(solicitud.lote.poligono, [contornoDePrueba.first]);
     expect(solicitud.cultivo, 'Soya');
-    expect(solicitud.hectareas, hectareasDePoligono(contornoDePrueba));
+    expect(solicitud.hectareas, Decimal.fromInt(120));
     expect(solicitud.accesos, 'Portón azul');
+    final enviada = repo.enviadas.single;
+    expect(enviada.tipoTerreno, TipoTerreno.conObstaculos);
+    expect(enviada.tipoProducto, TipoProducto.solido);
+    expect(enviada.aplicaciones, 2);
+    expect(enviada.distanciaKm, Decimal.parse('7.5'));
   });
 
   group('contacto de una empresa', () {

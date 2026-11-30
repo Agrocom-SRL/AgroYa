@@ -52,6 +52,7 @@ export 'lista_de_capacidades.dart';
 export 'logo_agrocom_campo.dart';
 export 'menu_acciones_campo.dart';
 export 'navegacion_adaptativa_campo.dart';
+export 'fondo_pasto_campo.dart';
 export 'menu_perfil_campo.dart';
 export 'nota_inline_campo.dart';
 export 'nota_tecnica_campo.dart';

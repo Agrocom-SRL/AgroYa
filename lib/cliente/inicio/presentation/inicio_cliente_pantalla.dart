@@ -1,40 +1,52 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../../nucleo/marketplace/ui/aparicion_marketplace.dart';
-import '../../../nucleo/marketplace/ui/boton_principal_marketplace.dart';
 import '../../../nucleo/marketplace/ui/marketplace_ui.dart';
+import '../../../nucleo/notificaciones/bandeja/presentation/bandeja_notificaciones_pantalla.dart';
+import '../../../nucleo/ui/colores_campo.dart';
 import '../../../nucleo/ui/componentes/componentes_campo.dart';
+import '../../../nucleo/ui/imagenes_campo.dart';
 import '../../../nucleo/ui/paleta_campo.dart';
 import '../../../nucleo/ui/tipografia_campo.dart';
 import '../../../nucleo/ui/tokens_campo.dart';
-import '../../calificar/presentation/calificar_pantalla.dart';
-import '../../ofertas/presentation/ofertas_pantalla.dart';
-import '../../seguimiento/presentation/seguimiento_pantalla.dart';
+import '../../calificar/domain/calificacion_repositorio.dart';
+import '../../cultivos/presentation/cultivos_pantalla.dart';
 import '../../solicitudes/domain/solicitud.dart';
 import '../../solicitudes/presentation/solicitud_detalle_pantalla.dart';
-import '../../solicitudes/presentation/tarjeta_solicitud.dart';
 import '../domain/inicio_cliente_repositorio.dart';
 import 'inicio_cliente_cubit.dart';
 
-/// Inicio del cliente: la acción principal (el botón flotante «Publicar
-/// lote»), la solicitud activa, los avisos del día y el historial reciente. Lee el
-/// `InicioClienteCubit` que provee la navegación principal.
+/// Inicio del cliente: una guía de accesos rápidos, no un tablero. Saludo, la
+/// acción principal (publicar una solicitud), una grilla de cuatro accesos
+/// con su contador (propiedades, solicitudes, calificaciones y
+/// notificaciones) y el historial. El detalle de cada cosa vive en su
+/// pantalla. Lee el `InicioClienteCubit` que provee la navegación principal.
 ///
-/// En teléfono es una columna; desde 600 px de ancho (iPad) pasa a dos
-/// columnas: lo que pide acción a la izquierda, lo informativo a la derecha.
+/// En teléfono es una columna; desde 600 px de ancho (iPad) la grilla y el
+/// historial se reparten en dos columnas.
 class InicioClientePantalla extends StatelessWidget {
   const InicioClientePantalla({
     required this.alSolicitar,
     this.alVerServicios,
+    this.alVerLotes,
+    this.alVerPerfil,
     super.key,
   });
 
   final VoidCallback alSolicitar;
 
-  /// Abre la lista completa de servicios (pestaña Servicios).
+  /// Abre la pestaña de perfil (toque en el avatar).
+  final VoidCallback? alVerPerfil;
+
+  /// Abre la pestaña de solicitudes.
   final VoidCallback? alVerServicios;
+
+  /// Abre la pestaña de propiedades.
+  final VoidCallback? alVerLotes;
 
   @override
   Widget build(BuildContext context) {
@@ -48,27 +60,18 @@ class InicioClientePantalla extends StatelessWidget {
             sinConexion: sinConexion,
             alReintentar: cubit.cargar,
           ),
-          InicioClienteListo(:final resumen) => Stack(
+          InicioClienteListo(:final resumen) => RefreshIndicator(
             key: const ValueKey('listo'),
-            children: [
-              Positioned.fill(
-                child: RefreshIndicator(
-                  color: context.paleta.acentoTexto,
-                  backgroundColor: context.paleta.superficieElevada,
-                  onRefresh: cubit.actualizar,
-                  child: _Contenido(
-                    resumen: resumen,
-                    alSolicitar: alSolicitar,
-                    alVerServicios: alVerServicios,
-                  ),
-                ),
-              ),
-              Positioned(
-                right: EspaciadoCampo.l,
-                bottom: EspaciadoCampo.l,
-                child: _BotonPublicar(alSolicitar: alSolicitar),
-              ),
-            ],
+            color: context.paleta.acentoTexto,
+            backgroundColor: context.paleta.superficieElevada,
+            onRefresh: cubit.actualizar,
+            child: _Contenido(
+              resumen: resumen,
+              alSolicitar: alSolicitar,
+              alVerServicios: alVerServicios,
+              alVerLotes: alVerLotes,
+              alVerPerfil: alVerPerfil,
+            ),
           ),
         };
         // El esqueleto se funde con el contenido: el cambio no es un salto.
@@ -92,8 +95,7 @@ EdgeInsets _margen(double ancho) => EdgeInsets.fromLTRB(
   EspaciadoCampo.margenLateral(ancho),
   EspaciadoCampo.xl,
   EspaciadoCampo.margenLateral(ancho),
-  // Deja pasar el botón flotante «Publicar lote» al final del desplazamiento.
-  EspaciadoCampo.xxxl + ObjetivoTactilCampo.guantes + EspaciadoCampo.xl,
+  EspaciadoCampo.xxxl,
 );
 
 class _Contenido extends StatelessWidget {
@@ -101,113 +103,70 @@ class _Contenido extends StatelessWidget {
     required this.resumen,
     required this.alSolicitar,
     required this.alVerServicios,
+    required this.alVerLotes,
+    required this.alVerPerfil,
   });
 
   final ResumenInicio resumen;
+  final VoidCallback? alVerPerfil;
   final VoidCallback alSolicitar;
   final VoidCallback? alVerServicios;
+  final VoidCallback? alVerLotes;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final activo = resumen.solicitudActiva;
+    final activas =
+        (resumen.solicitudActiva == null ? 0 : 1) + resumen.otrosActivos;
 
-    final saludo = _Saludo(nombre: resumen.nombre, empresa: resumen.empresa);
-
-    final bloqueActivo = Column(
+    final accesos = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (activo == null)
-          const _SinServicioActivo()
-        else ...[
-          TarjetaSolicitud(
-            solicitud: activo,
-            destacada: true,
-            titulo: l10n.inicioSolicitudActiva,
-            onTap: () => _abrirDetalle(context, activo),
-            acciones: [
-              if (activo.estado == EstadoSolicitud.conOfertas)
-                BotonPrincipalMarketplace(
-                  key: const Key('inicio-ver-ofertas'),
-                  texto: l10n.inicioCompararOfertas,
-                  onPressed: () => _verOfertas(context, activo),
-                )
-              else if (activo.estado.conPiloto)
-                BotonPrincipalMarketplace(
-                  key: const Key('inicio-ver-seguimiento'),
-                  texto: l10n.inicioVerSeguimiento,
-                  onPressed: () => _seguir(context, activo),
-                ),
-            ],
-          ),
-          if (resumen.otrosActivos > 0 && alVerServicios != null)
-            Align(
-              alignment: Alignment.centerLeft,
-              child: TextButton(
-                onPressed: alVerServicios,
-                style: _estiloEnlace(context),
-                child: Text(
-                  resumen.otrosActivos == 1
-                      ? l10n.inicioVerOtraSolicitudActiva
-                      : l10n.inicioVerLasOtrasSolicitudes(resumen.otrosActivos),
+        _Seccion(l10n.inicioAccesosRapidos),
+        _GrillaAccesos(
+          accesos: [
+            _DatoAcceso(
+              clave: const Key('inicio-acceso-propiedades'),
+              icono: Icons.location_on_outlined,
+              etiqueta: l10n.menuMisPropiedades,
+              alToque: alVerLotes,
+            ),
+            _DatoAcceso(
+              clave: const Key('inicio-acceso-servicios'),
+              icono: Icons.list_alt_outlined,
+              etiqueta: l10n.menuMisServicios,
+              contador: activas,
+              alToque: alVerServicios,
+            ),
+            _DatoAcceso(
+              clave: const Key('inicio-acceso-calificaciones'),
+              icono: Icons.star_outline_rounded,
+              etiqueta: l10n.menuMisCalificaciones,
+              contador: resumen.porCalificar.length,
+              alToque: () => _abrirCalificaciones(context),
+            ),
+            _DatoAcceso(
+              clave: const Key('inicio-acceso-cultivos'),
+              icono: Icons.eco_outlined,
+              etiqueta: l10n.menuMisCultivos,
+              alToque: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const CultivosPantalla(),
                 ),
               ),
             ),
-        ],
+          ],
+        ),
       ],
     );
 
-    final bloquePorCalificar = resumen.porCalificar.isEmpty
-        ? null
-        : Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              _Seccion(l10n.inicioPorCalificar),
-              for (final s in resumen.porCalificar) ...[
-                TarjetaSolicitud(
-                  solicitud: s,
-                  onTap: () => _abrirDetalle(context, s),
-                  acciones: [
-                    OutlinedButton.icon(
-                      onPressed: () => abrirCalificar(context, s),
-                      icon: const EstrellaCampo(tamano: 24, llena: false),
-                      label: Text(l10n.inicioCalificar),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: EspaciadoCampo.m),
-              ],
-            ],
-          );
-
-    // En dos columnas, el primer bloque de la derecha arranca a la altura
-    // de la tarjeta de solicitar: su título no lleva margen superior.
-    Widget? bloqueAvisos({bool primero = false}) => resumen.avisos.isEmpty
-        ? null
-        : Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              _Seccion(l10n.inicioAvisos, primera: primero),
-              for (final a in resumen.avisos) ...[
-                _TarjetaAviso(
-                  key: ValueKey(a.id),
-                  aviso: a,
-                  alDescartar: () =>
-                      context.read<InicioClienteCubit>().descartarAviso(a.id),
-                ),
-                const SizedBox(height: EspaciadoCampo.m),
-              ],
-            ],
-          );
-
-    Widget? bloqueRecientes({bool primero = false}) => resumen.recientes.isEmpty
+    final historial = resumen.recientes.isEmpty
         ? null
         : Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               _Seccion(
-                l10n.inicioHistorialReciente,
-                primera: primero,
+                l10n.inicioHistorial,
                 accion: alVerServicios == null ? null : l10n.inicioVerTodo,
                 alAccionar: alVerServicios,
               ),
@@ -220,55 +179,47 @@ class _Contenido extends StatelessWidget {
 
     return LayoutBuilder(
       builder: (context, c) {
-        Widget columna(List<Widget?> bloques, {int desde = 0}) {
-          final visibles = bloques.whereType<Widget>().toList();
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              for (var i = 0; i < visibles.length; i++)
-                AparicionMarketplace(orden: desde + i, child: visibles[i]),
-            ],
-          );
-        }
-
+        final saludo = _Saludo(
+          nombre: resumen.nombre,
+          alVerPerfil: alVerPerfil,
+        );
+        final hero = _HeroPublicar(alSolicitar: alSolicitar);
         final Widget cuerpo;
         if (c.maxWidth >= _anchoDosColumnas) {
           cuerpo = Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               AparicionMarketplace(child: saludo),
-              const SizedBox(height: EspaciadoCampo.xl),
+              const SizedBox(height: EspaciadoCampo.l),
+              AparicionMarketplace(orden: 1, child: hero),
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Expanded(
-                    flex: 6,
-                    child: columna([
-                      bloqueActivo,
-                      bloquePorCalificar,
-                    ], desde: 1),
+                    child: AparicionMarketplace(orden: 2, child: accesos),
                   ),
-                  const SizedBox(width: EspaciadoCampo.xl),
-                  Expanded(
-                    flex: 5,
-                    child: columna([
-                      bloqueAvisos(primero: true),
-                      bloqueRecientes(primero: resumen.avisos.isEmpty),
-                    ], desde: 2),
-                  ),
+                  if (historial != null) ...[
+                    const SizedBox(width: EspaciadoCampo.xl),
+                    Expanded(
+                      child: AparicionMarketplace(orden: 3, child: historial),
+                    ),
+                  ],
                 ],
               ),
             ],
           );
         } else {
-          cuerpo = columna([
-            saludo,
-            const SizedBox(height: EspaciadoCampo.xl),
-            bloqueActivo,
-            bloqueAvisos(),
-            bloquePorCalificar,
-            bloqueRecientes(),
-          ]);
+          cuerpo = Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              AparicionMarketplace(child: saludo),
+              const SizedBox(height: EspaciadoCampo.l),
+              AparicionMarketplace(orden: 1, child: hero),
+              AparicionMarketplace(orden: 2, child: accesos),
+              if (historial != null)
+                AparicionMarketplace(orden: 3, child: historial),
+            ],
+          );
         }
         return SingleChildScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
@@ -279,15 +230,6 @@ class _Contenido extends StatelessWidget {
     );
   }
 
-  static ButtonStyle _estiloEnlace(BuildContext context) =>
-      TextButton.styleFrom(
-        minimumSize: const Size(
-          ObjetivoTactilCampo.minimo,
-          ObjetivoTactilCampo.minimo,
-        ),
-        foregroundColor: context.paleta.acentoTexto,
-      );
-
   static void _abrirDetalle(BuildContext context, Solicitud s) {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
@@ -296,28 +238,33 @@ class _Contenido extends StatelessWidget {
     );
   }
 
-  static void _verOfertas(BuildContext context, Solicitud s) {
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => OfertasPantalla(solicitudId: s.id),
-      ),
-    );
-  }
-
-  static void _seguir(BuildContext context, Solicitud s) {
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => SeguimientoPantalla(solicitudId: s.id),
+  /// «Mis calificaciones»: las que recibió el cliente.
+  static Future<void> _abrirCalificaciones(BuildContext context) async {
+    final navegador = Navigator.of(context);
+    final CalificacionRepositorio repo;
+    try {
+      repo = context.read<CalificacionRepositorio>();
+    } on ProviderNotFoundException {
+      return;
+    }
+    final resumen = await repo.recibidas();
+    unawaited(
+      navegador.push(
+        MaterialPageRoute<void>(
+          builder: (_) => CalificacionesPantalla(resumen: resumen),
+        ),
       ),
     );
   }
 }
 
+/// Cabecera: «Hola, nombre» con la letra de los títulos de la app (sin la
+/// empresa) y la campana de notificaciones, un ícono sin círculo.
 class _Saludo extends StatelessWidget {
-  const _Saludo({required this.nombre, this.empresa});
+  const _Saludo({required this.nombre, this.alVerPerfil});
 
   final String nombre;
-  final String? empresa;
+  final VoidCallback? alVerPerfil;
 
   @override
   Widget build(BuildContext context) {
@@ -325,44 +272,54 @@ class _Saludo extends StatelessWidget {
     final paleta = context.paleta;
     return Row(
       children: [
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              if (empresa != null)
-                Text(
-                  empresa!,
-                  style: TipografiaCampo.cuerpoSecundario.copyWith(
-                    color: paleta.textoSecundario,
-                  ),
-                ),
-              Semantics(
-                header: true,
-                child: Text(
-                  l10n.inicioHola(nombre),
-                  style: TipografiaCampo.tituloPantalla.copyWith(
-                    color: paleta.texto,
-                  ),
-                ),
-              ),
-            ],
+        GestureDetector(
+          key: const Key('inicio-avatar'),
+          onTap: alVerPerfil,
+          child: AvatarFoto(
+            iniciales: nombre.isEmpty ? '?' : nombre[0].toUpperCase(),
+            etiqueta: l10n.inicioPerfil,
+            tamano: 44,
           ),
         ),
         const SizedBox(width: EspaciadoCampo.m),
-        AvatarFoto(
-          iniciales: nombre.isEmpty ? '?' : nombre[0].toUpperCase(),
-          etiqueta: l10n.inicioPerfil,
-          tamano: ObjetivoTactilCampo.guantes - EspaciadoCampo.s,
+        Expanded(
+          child: Semantics(
+            header: true,
+            child: Text(
+              l10n.inicioHola(nombre),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
+          ),
+        ),
+        IconButton(
+          key: const Key('inicio-notificaciones'),
+          tooltip: l10n.inicioNotificacionesAcceso,
+          onPressed: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (_) => const BandejaNotificacionesPantalla(),
+            ),
+          ),
+          icon: Icon(
+            Icons.notifications_none_rounded,
+            size: 28,
+            color: paleta.texto,
+          ),
+          style: IconButton.styleFrom(
+            minimumSize: const Size.square(ObjetivoTactilCampo.minimo),
+          ),
         ),
       ],
     );
   }
 }
 
-/// La acción principal del inicio: «Publicar lote», un botón flotante
-/// grafito con el «+» en ámbar (la acción especial del sistema visual).
-class _BotonPublicar extends StatelessWidget {
-  const _BotonPublicar({required this.alSolicitar});
+/// La entrada principal: foto de dron a sangre con degradado grafito (el
+/// texto siempre se lee) y el botón ámbar a la derecha, la única acción
+/// llena de la pantalla.
+class _HeroPublicar extends StatelessWidget {
+  const _HeroPublicar({required this.alSolicitar});
 
   final VoidCallback alSolicitar;
 
@@ -370,107 +327,55 @@ class _BotonPublicar extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final paleta = context.paleta;
-    return FloatingActionButton.extended(
-      key: const Key('inicio-solicitar'),
-      onPressed: alSolicitar,
-      backgroundColor: paleta.grafito,
-      foregroundColor: paleta.sobreGrafito,
-      elevation: 0,
-      focusElevation: 0,
-      hoverElevation: 0,
-      highlightElevation: 0,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(RadioCampo.tarjetaCompacta),
-      ),
-      icon: Icon(Icons.add_rounded, color: paleta.ambar),
-      label: Text(
-        l10n.inicioPublicarLote,
-        style: TipografiaCampo.tituloSeccion.copyWith(
-          color: paleta.sobreGrafito,
-        ),
-      ),
-    );
-  }
-}
-
-class _Seccion extends StatelessWidget {
-  const _Seccion(
-    this.titulo, {
-    this.accion,
-    this.alAccionar,
-    this.primera = false,
-  });
-
-  /// Sin margen superior: es lo primero de su columna.
-  final bool primera;
-
-  final String titulo;
-  final String? accion;
-  final VoidCallback? alAccionar;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.only(
-        top: primera ? 0 : EspaciadoCampo.l,
-        bottom: EspaciadoCampo.xs,
-      ),
-      child: Wrap(
-        alignment: WrapAlignment.spaceBetween,
-        crossAxisAlignment: WrapCrossAlignment.center,
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(RadioCampo.tarjeta),
+      child: Stack(
         children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: EspaciadoCampo.m),
-            child: Semantics(
-              header: true,
-              child: Text(
-                titulo,
-                style: TipografiaCampo.tituloSeccion.copyWith(
-                  color: context.paleta.texto,
+          Positioned.fill(
+            child: Image.asset(
+              ImagenesCampo.dronHero,
+              fit: BoxFit.cover,
+              alignment: const Alignment(0, -0.2),
+              excludeFromSemantics: true,
+            ),
+          ),
+          Positioned.fill(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    paleta.grafito.withValues(alpha: 0.2),
+                    paleta.grafito.withValues(alpha: 0.9),
+                  ],
                 ),
               ),
             ),
           ),
-          if (accion != null)
-            TextButton(
-              onPressed: alAccionar,
-              style: _Contenido._estiloEnlace(context),
-              child: Text(accion!),
-            ),
-        ],
-      ),
-    );
-  }
-}
-
-/// Vacío del servicio activo: orienta sin repetir el botón principal.
-class _SinServicioActivo extends StatelessWidget {
-  const _SinServicioActivo();
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final paleta = context.paleta;
-    return SuperficieMarketplace(
-      child: Row(
-        children: [
-          Icon(Icons.grass_rounded, color: paleta.textoSecundario, size: 28),
-          const SizedBox(width: EspaciadoCampo.m),
-          Expanded(
+          Padding(
+            padding: const EdgeInsets.all(EspaciadoCampo.l),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  l10n.inicioTienesSolicitudesCurso,
-                  style: TipografiaCampo.tituloTarjeta.copyWith(
-                    color: paleta.texto,
+                const SizedBox(height: EspaciadoCampo.xl),
+                Semantics(
+                  header: true,
+                  child: Text(
+                    l10n.inicioQueQuieresFumigar,
+                    style: TipografiaCampo.valorDestacado.copyWith(
+                      color: paleta.sobreGrafito,
+                    ),
                   ),
                 ),
-                const SizedBox(height: EspaciadoCampo.xs),
-                Text(
-                  l10n.inicioTocaPublicarLoteMarca,
-                  style: TipografiaCampo.cuerpoSecundario.copyWith(
-                    color: paleta.textoSecundario,
+                const SizedBox(height: EspaciadoCampo.l),
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: _BotonAmbar(
+                    clave: const Key('inicio-solicitar'),
+                    icono: Icons.add_rounded,
+                    texto: l10n.inicioPublicarSolicitud,
+                    alToque: alSolicitar,
                   ),
                 ),
               ],
@@ -482,80 +387,235 @@ class _SinServicioActivo extends StatelessWidget {
   }
 }
 
-class _TarjetaAviso extends StatelessWidget {
-  const _TarjetaAviso({
-    required this.aviso,
-    required this.alDescartar,
-    super.key,
+/// Botón ámbar con texto grafito: resalta sobre la foto oscura. Se hunde un
+/// poco al presionar (feedback inmediato, ~100 ms).
+class _BotonAmbar extends StatefulWidget {
+  const _BotonAmbar({
+    required this.clave,
+    required this.icono,
+    required this.texto,
+    required this.alToque,
   });
 
-  final AvisoInicio aviso;
-  final VoidCallback alDescartar;
+  final Key clave;
+  final IconData icono;
+  final String texto;
+  final VoidCallback alToque;
+
+  @override
+  State<_BotonAmbar> createState() => _BotonAmbarState();
+}
+
+class _BotonAmbarState extends State<_BotonAmbar> {
+  bool _presionado = false;
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
     final paleta = context.paleta;
-    final (rol, icono) = switch (aviso.tono) {
-      TonoAvisoInicio.info => (paleta.info, Icons.wb_sunny_outlined),
-      TonoAvisoInicio.alerta => (paleta.alerta, Icons.schedule_rounded),
-    };
-    // Par tonal del rol: fondo y texto con contraste medido, sin alpha.
-    final (:fondo, texto: color) = paleta.contenedorDe(rol);
-    return Container(
-      padding: const EdgeInsets.only(
-        left: EspaciadoCampo.l,
-        top: EspaciadoCampo.xs,
-        bottom: EspaciadoCampo.m,
-      ),
-      decoration: BoxDecoration(
-        color: fondo,
-        borderRadius: BorderRadius.circular(RadioCampo.tarjetaCompacta),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Padding(
-            padding: const EdgeInsets.only(top: EspaciadoCampo.m),
-            child: Icon(icono, color: color, size: 24),
-          ),
-          const SizedBox(width: EspaciadoCampo.m),
-          Expanded(
+    return AnimatedScale(
+      scale: _presionado ? 0.97 : 1,
+      duration: MovimientoCampo.duracion(context, MovimientoCampo.rapida),
+      curve: MovimientoCampo.entrada,
+      child: Material(
+        key: widget.clave,
+        color: paleta.ambar,
+        borderRadius: BorderRadius.circular(RadioCampo.capsula),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: widget.alToque,
+          onHighlightChanged: (v) => setState(() => _presionado = v),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(
+              minHeight: ObjetivoTactilCampo.guantes,
+            ),
             child: Padding(
-              padding: const EdgeInsets.only(top: EspaciadoCampo.m),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+              padding: const EdgeInsets.symmetric(horizontal: EspaciadoCampo.l),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(
-                    aviso.titulo,
-                    style: TipografiaCampo.tituloTarjeta.copyWith(color: color),
-                  ),
-                  const SizedBox(height: EspaciadoCampo.xs),
-                  Text(
-                    aviso.detalle,
-                    style: TipografiaCampo.cuerpoSecundario.copyWith(
-                      color: color,
+                  Icon(widget.icono, color: paleta.sobreAmbar),
+                  const SizedBox(width: EspaciadoCampo.s),
+                  Flexible(
+                    child: Text(
+                      widget.texto,
+                      overflow: TextOverflow.ellipsis,
+                      style: TipografiaCampo.tituloTarjeta.copyWith(
+                        color: paleta.sobreAmbar,
+                      ),
                     ),
                   ),
                 ],
               ),
             ),
           ),
-          IconButton(
-            tooltip: l10n.inicioDescartarAviso,
-            onPressed: () {
-              HapticaCampo.seleccion();
-              alDescartar();
-            },
-            icon: Icon(Icons.close_rounded, color: color),
+        ),
+      ),
+    );
+  }
+}
+
+class _DatoAcceso {
+  const _DatoAcceso({
+    required this.clave,
+    required this.icono,
+    required this.etiqueta,
+    required this.alToque,
+    this.contador = 0,
+  });
+
+  final Key clave;
+  final IconData icono;
+  final String etiqueta;
+  final VoidCallback? alToque;
+
+  /// Cuántas cosas esperan en ese acceso; con 0 no se muestra insignia.
+  final int contador;
+}
+
+/// Grilla de 2 columnas con accesos del mismo tamaño.
+class _GrillaAccesos extends StatelessWidget {
+  const _GrillaAccesos({required this.accesos});
+
+  final List<_DatoAcceso> accesos;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        for (var i = 0; i < accesos.length; i += 2) ...[
+          if (i > 0) const SizedBox(height: EspaciadoCampo.m),
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(child: _Acceso(dato: accesos[i])),
+                const SizedBox(width: EspaciadoCampo.m),
+                Expanded(
+                  child: i + 1 < accesos.length
+                      ? _Acceso(dato: accesos[i + 1])
+                      : const SizedBox.shrink(),
+                ),
+              ],
+            ),
           ),
+        ],
+      ],
+    );
+  }
+}
+
+class _Acceso extends StatelessWidget {
+  const _Acceso({required this.dato});
+
+  final _DatoAcceso dato;
+
+  @override
+  Widget build(BuildContext context) {
+    final paleta = context.paleta;
+    final texto = Theme.of(context).textTheme;
+    final verde = paleta.brillo == Brightness.light
+        ? ColoresCampo.verdeHierba
+        : paleta.acentoTexto;
+    return Semantics(
+      button: true,
+      label: dato.contador > 0
+          ? '${dato.etiqueta}, ${dato.contador}'
+          : dato.etiqueta,
+      excludeSemantics: true,
+      child: SuperficieMarketplace(
+        key: dato.clave,
+        onTap: dato.alToque,
+        padding: const EdgeInsets.all(EspaciadoCampo.m),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Container(
+                  width: 40,
+                  height: 40,
+                  decoration: BoxDecoration(
+                    color: paleta.acentoContenedor,
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(dato.icono, size: 22, color: verde),
+                ),
+                if (dato.contador > 0)
+                  Text(
+                    '${dato.contador}',
+                    key: ValueKey('${dato.clave}-contador'),
+                    style: texto.titleLarge?.copyWith(
+                      color: paleta.brillo == Brightness.light
+                          ? ColoresCampo.ambarTextoClaro
+                          : paleta.ambar,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+              ],
+            ),
+            const SizedBox(height: EspaciadoCampo.m),
+            Text(dato.etiqueta, style: texto.titleSmall),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Título de sección discreto (mismo estilo que los grupos del perfil), con
+/// una acción de texto opcional a la derecha.
+class _Seccion extends StatelessWidget {
+  const _Seccion(this.titulo, {this.accion, this.alAccionar});
+
+  final String titulo;
+  final String? accion;
+  final VoidCallback? alAccionar;
+
+  @override
+  Widget build(BuildContext context) {
+    final paleta = context.paleta;
+    final texto = Theme.of(context).textTheme;
+    return Padding(
+      padding: const EdgeInsets.only(
+        top: EspaciadoCampo.l,
+        bottom: EspaciadoCampo.xs,
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Semantics(
+              header: true,
+              child: Padding(
+                padding: const EdgeInsets.only(left: EspaciadoCampo.xs),
+                child: Text(
+                  titulo,
+                  style: texto.titleSmall?.copyWith(
+                    color: paleta.textoSecundario,
+                  ),
+                ),
+              ),
+            ),
+          ),
+          if (accion != null)
+            TextButton(
+              onPressed: alAccionar,
+              style: TextButton.styleFrom(
+                minimumSize: const Size(ObjetivoTactilCampo.minimo, 40),
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                foregroundColor: paleta.acentoTexto,
+                textStyle: texto.titleSmall,
+              ),
+              child: Text(accion!),
+            ),
         ],
       ),
     );
   }
 }
 
-/// Historial reciente: filas compactas dentro de una sola superficie.
+/// Historial: filas compactas dentro de una sola superficie, con la misma
+/// escala de letra que el perfil (título medio, apoyo en mono pequeño).
 class _ListaRecientes extends StatelessWidget {
   const _ListaRecientes({required this.solicitudes, required this.alAbrir});
 
@@ -591,17 +651,13 @@ class _ListaRecientes extends StatelessWidget {
                           children: [
                             Text(
                               solicitudes[i].lote.nombre,
-                              style: TipografiaCampo.tituloTarjeta.copyWith(
-                                color: paleta.texto,
-                              ),
+                              style: Theme.of(context).textTheme.titleMedium,
                             ),
-                            const SizedBox(height: EspaciadoCampo.xs),
                             Text(
                               '${FormatoMarketplace.fechaCorta(solicitudes[i].ventanaDesde)} · '
                               '${FormatoMarketplace.hectareas(solicitudes[i].hectareas)}',
-                              style: TipografiaCampo.datoMono.copyWith(
-                                color: paleta.textoSecundario,
-                              ),
+                              style: Theme.of(context).textTheme.bodySmall
+                                  ?.copyWith(color: paleta.textoSecundario),
                             ),
                           ],
                         ),
@@ -658,11 +714,11 @@ class _Cargando extends StatelessWidget {
         child: const EsqueletoListaCampo(
           separacion: EspaciadoCampo.l,
           bloques: [
-            BloqueEsqueleto(alto: 32, ancho: 180),
-            BloqueEsqueleto(alto: 18, ancho: 220),
-            BloqueEsqueleto(alto: 240, radio: RadioCampo.tarjeta),
-            BloqueEsqueleto(alto: 22, ancho: 110),
-            BloqueEsqueleto(alto: 88, radio: RadioCampo.tarjetaCompacta),
+            BloqueEsqueleto(alto: 28, ancho: 180),
+            BloqueEsqueleto(alto: 200, radio: RadioCampo.tarjeta),
+            BloqueEsqueleto(alto: 18, ancho: 120),
+            BloqueEsqueleto(alto: 96, radio: RadioCampo.tarjetaCompacta),
+            BloqueEsqueleto(alto: 96, radio: RadioCampo.tarjetaCompacta),
           ],
         ),
       ),

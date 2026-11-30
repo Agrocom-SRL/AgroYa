@@ -5,12 +5,14 @@ import '../../../nucleo/marketplace/dominio/dominio.dart';
 import '../../contactos/domain/contacto.dart';
 import '../../solicitudes/domain/solicitud.dart';
 import '../domain/reglas_solicitud.dart';
+import '../domain/solicitud_repositorio.dart' show TipoProducto, TipoTerreno;
 
 /// Pasos del flujo, uno por pantalla.
 enum PasoSolicitud { lote, aplicacion, cuando, precio }
 
-/// Cómo indica el cliente el terreno: uno ya registrado o un contorno nuevo.
-enum ModoLote { guardado, dibujo }
+/// Cómo indica el cliente el terreno: uno ya registrado o una propiedad nueva
+/// marcada con un punto en el mapa.
+enum ModoLote { guardado, nueva }
 
 enum CargaSolicitud { cargando, lista, error }
 
@@ -34,10 +36,14 @@ class SolicitarEstado {
     this.avanza = true,
     this.modoLote = ModoLote.guardado,
     this.loteGuardado,
-    this.vertices = const [],
+    this.loteNuevo,
+    this.tipoTerreno = TipoTerreno.limpio,
+    this.distanciaTexto = '',
     this.hectareasTexto = '',
     this.cultivo,
-    this.producto,
+    this.productosElegidos = const [],
+    this.tipoProducto = TipoProducto.liquido,
+    this.aplicaciones = 1,
     this.fecha,
     this.errorFecha,
     this.accesos = '',
@@ -68,13 +74,29 @@ class SolicitarEstado {
   final ModoLote modoLote;
   final Lote? loteGuardado;
 
-  /// Esquinas del contorno dibujado, en el orden en que se marcaron.
-  final List<GeoPunto> vertices;
+  /// La propiedad nueva que el cliente agregó en su página (un punto en el
+  /// mapa); se crea en el servidor al publicar.
+  final Lote? loteNuevo;
+
+  final TipoTerreno tipoTerreno;
+
+  /// Distancia en km desde la hacienda hasta el terreno, tal cual se escribió.
+  final String distanciaTexto;
 
   /// Lo que hay escrito en el campo de hectáreas, tal cual.
   final String hectareasTexto;
   final String? cultivo;
-  final String? producto;
+
+  /// Productos marcados (se pueden aplicar varios).
+  final List<String> productosElegidos;
+  final TipoProducto tipoProducto;
+
+  /// Número de aplicaciones de la fumigación (1 a 10).
+  final int aplicaciones;
+
+  /// Los productos marcados como un solo texto, o `null` si no hay ninguno.
+  String? get producto =>
+      productosElegidos.isEmpty ? null : productosElegidos.join(', ');
   final DateTime? fecha;
   final String? errorFecha;
 
@@ -102,13 +124,25 @@ class SolicitarEstado {
   /// El contacto elegido para esta solicitud; por defecto, el principal.
   final int? contactoId;
 
-  bool get contornoCerrado => vertices.length >= 3;
-
-  /// Superficie que sale del lote elegido o del contorno dibujado.
+  /// Superficie que sale del lote guardado; una propiedad nueva no la trae y
+  /// el cliente la declara.
   Decimal? get hectareasCalculadas => switch (modoLote) {
     ModoLote.guardado => loteGuardado?.hectareas,
-    ModoLote.dibujo => contornoCerrado ? hectareasDePoligono(vertices) : null,
+    ModoLote.nueva => loteNuevo?.hectareas,
   };
+
+  /// Distancia desde la hacienda en km; `null` si está vacía o no sirve (es
+  /// un dato opcional).
+  Decimal? get distanciaKm {
+    final limpio = distanciaTexto.trim().replaceAll(',', '.');
+    if (limpio.isEmpty) return null;
+    final valor = Decimal.tryParse(limpio);
+    return valor == null || valor < Decimal.zero ? null : valor;
+  }
+
+  /// Lo escrito en la distancia no es un número válido.
+  bool get errorDistancia =>
+      distanciaTexto.trim().isNotEmpty && distanciaKm == null;
 
   ErrorHectareas? get errorHectareas {
     final base = ReglasSolicitud.errorDeHectareas(hectareasTexto);
@@ -127,20 +161,11 @@ class SolicitarEstado {
       ? ReglasSolicitud.parsearHectareas(hectareasTexto)
       : null;
 
-  /// El terreno de la solicitud: el guardado, o uno nuevo con el contorno.
+  /// El terreno de la solicitud: el guardado, o la propiedad nueva marcada
+  /// con un punto.
   Lote? get lote => switch (modoLote) {
     ModoLote.guardado => loteGuardado,
-    ModoLote.dibujo =>
-      contornoCerrado
-          ? Lote(
-              id: 'lote-$claveIdempotencia',
-              nombre: 'Lote nuevo',
-              zona: 'Contorno dibujado',
-              cultivo: cultivo ?? '',
-              hectareas: hectareas ?? hectareasDePoligono(vertices),
-              poligono: vertices,
-            )
-          : null,
+    ModoLote.nueva => loteNuevo,
   };
 
   /// El precio por hectárea escrito, o `null` si no sirve.
@@ -164,7 +189,10 @@ class SolicitarEstado {
   bool get puedeAvanzar => switch (paso) {
     PasoSolicitud.lote => lote != null,
     PasoSolicitud.aplicacion =>
-      hectareas != null && cultivo != null && producto != null,
+      hectareas != null &&
+          cultivo != null &&
+          producto != null &&
+          !errorDistancia,
     PasoSolicitud.cuando => fecha != null,
     PasoSolicitud.precio => precio != null && !enviando,
   };
@@ -179,10 +207,14 @@ class SolicitarEstado {
     bool? avanza,
     ModoLote? modoLote,
     Object? loteGuardado = _sinCambio,
-    List<GeoPunto>? vertices,
+    Object? loteNuevo = _sinCambio,
+    TipoTerreno? tipoTerreno,
+    String? distanciaTexto,
     String? hectareasTexto,
     Object? cultivo = _sinCambio,
-    String? producto,
+    List<String>? productosElegidos,
+    TipoProducto? tipoProducto,
+    int? aplicaciones,
     Object? fecha = _sinCambio,
     Object? errorFecha = _sinCambio,
     String? accesos,
@@ -208,10 +240,16 @@ class SolicitarEstado {
     loteGuardado: identical(loteGuardado, _sinCambio)
         ? this.loteGuardado
         : loteGuardado as Lote?,
-    vertices: vertices ?? this.vertices,
+    loteNuevo: identical(loteNuevo, _sinCambio)
+        ? this.loteNuevo
+        : loteNuevo as Lote?,
+    tipoTerreno: tipoTerreno ?? this.tipoTerreno,
+    distanciaTexto: distanciaTexto ?? this.distanciaTexto,
     hectareasTexto: hectareasTexto ?? this.hectareasTexto,
     cultivo: identical(cultivo, _sinCambio) ? this.cultivo : cultivo as String?,
-    producto: producto ?? this.producto,
+    productosElegidos: productosElegidos ?? this.productosElegidos,
+    tipoProducto: tipoProducto ?? this.tipoProducto,
+    aplicaciones: aplicaciones ?? this.aplicaciones,
     fecha: identical(fecha, _sinCambio) ? this.fecha : fecha as DateTime?,
     errorFecha: identical(errorFecha, _sinCambio)
         ? this.errorFecha

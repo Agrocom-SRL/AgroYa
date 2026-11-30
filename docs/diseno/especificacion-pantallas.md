@@ -138,7 +138,7 @@ Estas pantallas aún no están diseñadas:
 - Alcance en el detalle de la solicitud (cliente): el botón «Buscar también en otros departamentos»; ya ampliada, el estado «Buscamos también en otros departamentos» con «Volver a mi departamento» y su confirmación; y la tarjeta de sugerencia de «Esperando piloto», junto con subir el precio y ampliar la fecha. Estados: cargando, sin red (no cambia), error, «Marca primero Volver a buscar» (solicitud «En acuerdo») y éxito.
 - Departamentos donde trabaja (piloto): selección múltiple de los 9 departamentos, con el mínimo de uno, en el registro y en el perfil; estados de carga, error, sin red y éxito; solo lectura con «Los define tu empresa» para el piloto de una empresa.
 - «En otro departamento» (piloto): etiqueta con texto e ícono en el pin, la lista, el detalle y la campana, con el texto de ayuda «El viaje y el costo los acuerdas con el cliente»; el aviso «Nueva solicitud en otro departamento», el estado vacío del mapa («Ves las solicitudes de los departamentos donde trabajas. Puedes cambiarlos en tu perfil») y el mensaje «Esta solicitud ya no está disponible» cuando el cliente vuelve a su departamento.
-- Dibujo del polígono sobre el mapa (paso 1).
+- Marcar la ubicación de una propiedad con un punto sobre el mapa (paso 1).
 - Detalle de la oferta del lado del piloto antes de aceptar.
 - Ejecución en modo campo del piloto: marcar avance y finalizar.
 - Reclamo: motivo, evidencia y estado.

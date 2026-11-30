@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../marketplace/ui/superficie_marketplace.dart';
+import '../colores_campo.dart';
 import '../paleta_campo.dart';
 import '../tokens_campo.dart';
 import 'icono_burbuja_campo.dart';
@@ -121,7 +122,12 @@ class FilaAjusteCampo extends StatelessWidget {
             padding: const EdgeInsets.all(EspaciadoCampo.l),
             child: Row(
               children: [
-                Icon(icono, color: paleta.acentoTexto),
+                Icon(
+                  icono,
+                  color: paleta.brillo == Brightness.light
+                      ? ColoresCampo.verdeHierba
+                      : paleta.acentoTexto,
+                ),
                 const SizedBox(width: EspaciadoCampo.m),
                 Expanded(
                   child: Column(

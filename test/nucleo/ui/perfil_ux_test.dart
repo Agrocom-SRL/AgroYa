@@ -5,6 +5,7 @@ import 'package:agrocom_field/l10n/app_localizations.dart';
 import 'package:agrocom_field/nucleo/marketplace/dominio/dominio.dart';
 import 'package:agrocom_field/nucleo/marketplace/ui/marketplace_ui.dart';
 import 'package:agrocom_field/nucleo/ui/ajustes/ajustes_pantalla.dart';
+import 'package:agrocom_field/nucleo/ui/ajustes/apariencia_pantalla.dart';
 import 'package:agrocom_field/nucleo/ui/componentes/componentes_campo.dart';
 import 'package:agrocom_field/nucleo/ui/paleta_campo.dart';
 import 'package:agrocom_field/nucleo/ui/tema_campo.dart';
@@ -184,18 +185,20 @@ void main() {
   });
 
   group('Ajustes', () {
-    testWidgets('Apariencia cambia el tema a Oscuro y lo guarda', (t) async {
-      final almacen = AlmacenTemaVisualMemoria();
-      final cubit = TemaVisualCubit(almacen);
-      await t.pumpWidget(_app(const AjustesPantalla(), tema: cubit));
-      await t.tap(find.byKey(const Key('ajustes-apariencia')));
-      await t.pumpAndSettle();
-      await t.tap(find.byKey(const Key('apariencia-oscuro')));
-      await t.pumpAndSettle();
-      expect(cubit.state, ModoVisualCampo.oscuro);
-      expect(almacen.modo, ModoVisualCampo.oscuro);
-      await cubit.close();
-    });
+    testWidgets(
+      'Apariencia (en el menú de tres puntos) cambia el tema a Oscuro y lo guarda',
+      (t) async {
+        final almacen = AlmacenTemaVisualMemoria();
+        final cubit = TemaVisualCubit(almacen);
+        await t.pumpWidget(_app(const AparienciaPantalla(), tema: cubit));
+        await t.pumpAndSettle();
+        await t.tap(find.byKey(const Key('apariencia-oscuro')));
+        await t.pumpAndSettle();
+        expect(cubit.state, ModoVisualCampo.oscuro);
+        expect(almacen.modo, ModoVisualCampo.oscuro);
+        await cubit.close();
+      },
+    );
 
     testWidgets('Cerrar sesión pide confirmación', (t) async {
       var salio = false;

@@ -18,9 +18,7 @@ DependenciasCliente _demo() => DependenciasCliente.demo(
 );
 
 void main() {
-  testWidgets('el inicio muestra la solicitud con ofertas y la por calificar', (
-    tester,
-  ) async {
+  testWidgets('el inicio es una guía de accesos', (tester) async {
     prepararTelefono(tester);
     await tester.pumpWidget(
       AppCliente(
@@ -30,11 +28,10 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('Hola, Hugo'), findsOneWidget);
-    expect(find.text('Publicar lote'), findsOneWidget);
-    expect(find.text('SOLICITUD ACTIVA'), findsOneWidget);
-    expect(find.text('Comparar ofertas'), findsOneWidget);
-    await tester.scrollUntilVisible(find.text('Calificar'), 300);
-    expect(find.text('Calificar'), findsWidgets);
+    expect(find.byKey(const Key('inicio-solicitar')), findsOneWidget);
+    expect(find.text('Publicar solicitud'), findsOneWidget);
+    expect(find.text('Mis solicitudes'), findsOneWidget);
+    expect(find.text('Mis calificaciones'), findsOneWidget);
     expect(find.byType(BarraInferiorCampo), findsOneWidget);
   });
 
@@ -62,7 +59,7 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    await tester.tap(find.text('Publicar lote'));
+    await tester.tap(find.byKey(const Key('inicio-solicitar')));
     await tester.pumpAndSettle();
     expect(find.text('Paso 1 de 4 · Lote'), findsOneWidget);
 
@@ -114,7 +111,14 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Comparar ofertas'));
+    // El detalle de la solicitud ya no está en el inicio: se llega por la
+    // pestaña Solicitudes.
+    await tester.tap(find.text('Solicitudes').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Soya Norte').first);
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.textContaining('Ver 3 ofertas'), 200);
+    await tester.tap(find.textContaining('Ver 3 ofertas'));
     await tester.pumpAndSettle();
     expect(find.text('Comparar ofertas'), findsWidgets);
     // El orden predeterminado es «Recomendado»; se ordena por precio para que
@@ -159,31 +163,31 @@ void main() {
     expect(find.byType(BarraInferiorCampo), findsNothing);
   });
 
-  testWidgets('las pestañas Servicios, Lotes y Perfil cargan sus datos', (
-    tester,
-  ) async {
-    prepararTelefono(tester);
-    await tester.pumpWidget(
-      AppCliente(
-        dependencias: _demo(),
-        almacenTema: AlmacenTemaVisualMemoria(),
-      ),
-    );
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Servicios').last);
-    await tester.pumpAndSettle();
-    expect(find.text('Mis solicitudes'), findsOneWidget);
-    await tester.tap(find.text('Lotes').last);
-    await tester.pumpAndSettle();
-    expect(find.text('Maíz La Curva'), findsOneWidget);
-    await tester.tap(find.text('Perfil').last);
-    await tester.pumpAndSettle();
-    expect(find.text('Hugo Antelo Suárez'), findsOneWidget);
-    // El perfil ya no lista los lotes (viven en su pestaña); sí las secciones.
-    expect(find.text('Métricas'), findsOneWidget);
-    expect(find.text('Mi cuenta'), findsOneWidget);
-    expect(find.text('Mis lotes'), findsNothing);
-  });
+  testWidgets(
+    'las pestañas Solicitudes, Propiedades y Perfil cargan sus datos',
+    (tester) async {
+      prepararTelefono(tester);
+      await tester.pumpWidget(
+        AppCliente(
+          dependencias: _demo(),
+          almacenTema: AlmacenTemaVisualMemoria(),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Solicitudes').last);
+      await tester.pumpAndSettle();
+      expect(find.text('Mis solicitudes'), findsOneWidget);
+      await tester.tap(find.text('Propiedades').last);
+      await tester.pumpAndSettle();
+      expect(find.text('Maíz La Curva'), findsOneWidget);
+      await tester.tap(find.text('Perfil').last);
+      await tester.pumpAndSettle();
+      expect(find.text('Hugo Antelo Suárez'), findsOneWidget);
+      // El perfil ya no lista los lotes (viven en su pestaña); sí las secciones.
+      expect(find.text('Mi cuenta'), findsOneWidget);
+      expect(find.text('Mis lotes'), findsNothing);
+    },
+  );
 
   testWidgets('el perfil cambia el tema y lo guarda', (tester) async {
     prepararTelefono(tester);
@@ -194,11 +198,9 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Perfil').last);
     await tester.pumpAndSettle();
-    await tester.tap(find.byIcon(Icons.more_vert_rounded));
+    await tester.tap(find.byKey(const Key('perfil-menu')));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Ajustes'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('ajustes-apariencia')));
+    await tester.tap(find.text('Apariencia'));
     await tester.pumpAndSettle();
     final campo = find.text('Oscuro');
     await tester.ensureVisible(campo);
