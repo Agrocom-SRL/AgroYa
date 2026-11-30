@@ -373,6 +373,196 @@ void main() {
     });
   });
 
+  group('FilaSeleccionableCampo y TarjetaResumenCampo con foto', () {
+    testWidgets('la fila lleva la miniatura en lugar del ícono', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _app(
+          FilaSeleccionableCampo(
+            titulo: 'El Palmar',
+            detalle: '420 ha · Soya',
+            foto: 'assets/imagenes/cultivo_soya.jpg',
+            icono: Icons.location_on_rounded,
+            onTap: () {},
+          ),
+        ),
+      );
+      expect(find.byType(ImagenRedCampo), findsOneWidget);
+      expect(find.byIcon(Icons.location_on_rounded), findsNothing);
+      expect(
+        tester.getSize(find.byType(ImagenRedCampo)),
+        const Size.square(FilaSeleccionableCampo.ladoFoto),
+      );
+      expect(find.bySemanticsLabel('El Palmar, 420 ha · Soya'), findsOneWidget);
+    });
+
+    testWidgets('el resumen con título lleva la foto arriba de las filas', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _app(
+          const TarjetaResumenCampo(
+            titulo: 'El Palmar',
+            subtitulo: '210 ha · Soya',
+            foto: 'assets/imagenes/cultivo_soya.jpg',
+            filas: [FilaResumenCampo(etiqueta: 'Cuándo', valor: '12 dic')],
+          ),
+        ),
+      );
+      expect(find.byType(ImagenRedCampo), findsOneWidget);
+      expect(find.bySemanticsLabel('El Palmar, 210 ha · Soya'), findsOneWidget);
+      final foto = tester.getRect(find.byType(ImagenRedCampo));
+      final fila = tester.getRect(find.text('Cuándo'));
+      expect(fila.top, greaterThan(foto.bottom));
+    });
+  });
+
+  group('CalendarioBloquesCampo', () {
+    // De mañana (martes 24 de noviembre de 2026) a un año.
+    final primero = DateTime(2026, 11, 24);
+    final ultimo = DateTime(2027, 11, 23);
+
+    Future<List<DateTime>> montar(
+      WidgetTester tester, {
+      DateTime? seleccionado,
+      double escala = 1,
+    }) async {
+      tester.view.physicalSize = const Size(420, 1400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final elegidos = <DateTime>[];
+      await tester.pumpWidget(
+        _app(
+          escala: escala,
+          SingleChildScrollView(
+            child: CalendarioBloquesCampo(
+              primerDia: primero,
+              ultimoDia: ultimo,
+              seleccionado: seleccionado,
+              alElegir: elegidos.add,
+              claveDia: (d) => ValueKey('dia-${d.month}-${d.day}'),
+            ),
+          ),
+        ),
+      );
+      return elegidos;
+    }
+
+    testWidgets('elige año, mes y día para pedir con meses de anticipación', (
+      tester,
+    ) async {
+      final elegidos = await montar(tester);
+      // Arranca en el mes del primer día elegible.
+      expect(
+        tester.getSemantics(find.bySemanticsLabel('noviembre de 2026')),
+        matchesSemantics(
+          isButton: true,
+          hasEnabledState: true,
+          isEnabled: true,
+          hasSelectedState: true,
+          isSelected: true,
+          isInMutuallyExclusiveGroup: true,
+          hasTapAction: true,
+          label: 'noviembre de 2026',
+        ),
+      );
+      await tester.tap(find.byKey(const ValueKey('calendario-anio-2027')));
+      await tester.pump();
+      await tester.tap(find.byKey(const ValueKey('calendario-mes-2027-2')));
+      await tester.pump();
+      expect(find.byKey(const ValueKey('dia-2-28')), findsOneWidget);
+      expect(find.byKey(const ValueKey('dia-2-29')), findsNothing);
+      await tester.tap(find.bySemanticsLabel('lunes 8 de febrero de 2027'));
+      await tester.pump();
+      expect(elegidos, [DateTime(2027, 2, 8)]);
+    });
+
+    testWidgets('los días y meses fuera del rango están deshabilitados', (
+      tester,
+    ) async {
+      final elegidos = await montar(tester);
+      expect(
+        tester.getSemantics(
+          find.bySemanticsLabel('lunes 23 de noviembre de 2026'),
+        ),
+        matchesSemantics(
+          isButton: true,
+          hasEnabledState: true,
+          isInMutuallyExclusiveGroup: true,
+          hasSelectedState: true,
+          label: 'lunes 23 de noviembre de 2026',
+        ),
+      );
+      await tester.tap(find.bySemanticsLabel('lunes 23 de noviembre de 2026'));
+      await tester.pump();
+      expect(elegidos, isEmpty, reason: 'un día pasado no se elige');
+      expect(
+        tester.getSemantics(find.bySemanticsLabel('octubre de 2026')),
+        matchesSemantics(
+          isButton: true,
+          hasEnabledState: true,
+          isInMutuallyExclusiveGroup: true,
+          hasSelectedState: true,
+          label: 'octubre de 2026',
+        ),
+      );
+      await tester.tap(find.bySemanticsLabel('martes 24 de noviembre de 2026'));
+      await tester.pump();
+      expect(elegidos, [DateTime(2026, 11, 24)]);
+      // En 2027, diciembre queda fuera del año de anticipación.
+      await tester.tap(find.byKey(const ValueKey('calendario-anio-2027')));
+      await tester.pump();
+      expect(
+        tester.getSemantics(find.bySemanticsLabel('diciembre de 2027')),
+        isSemantics(isEnabled: false, hasEnabledState: true),
+      );
+    });
+
+    testWidgets('el día elegido se anuncia y se marca con borde, no solo '
+        'color', (tester) async {
+      await montar(tester, seleccionado: DateTime(2027, 2, 8));
+      // Abre en el mes del día elegido.
+      expect(
+        tester.getSemantics(
+          find.bySemanticsLabel('lunes 8 de febrero de 2027'),
+        ),
+        matchesSemantics(
+          isButton: true,
+          hasEnabledState: true,
+          isEnabled: true,
+          hasSelectedState: true,
+          isSelected: true,
+          isInMutuallyExclusiveGroup: true,
+          hasTapAction: true,
+          label: 'lunes 8 de febrero de 2027',
+        ),
+      );
+      final material = tester.widget<Material>(
+        find
+            .descendant(
+              of: find.byKey(const ValueKey('dia-2-8')),
+              matching: find.byType(Material),
+            )
+            .first,
+      );
+      final forma = material.shape! as RoundedRectangleBorder;
+      expect(forma.side.width, 2);
+      expect(forma.side.color, PaletaCampo.claroCliente.acento);
+    });
+
+    testWidgets('al 200 % los días van de a 4 con su día de la semana', (
+      tester,
+    ) async {
+      await montar(tester, escala: 2);
+      expect(tester.takeException(), isNull);
+      expect(find.text('mar'), findsWidgets);
+      final d1 = tester.getRect(find.byKey(const ValueKey('dia-11-1')));
+      final d5 = tester.getRect(find.byKey(const ValueKey('dia-11-5')));
+      expect(d5.top, greaterThan(d1.bottom), reason: 'cuatro por fila');
+    });
+  });
+
   testWidgets('IndicadorPasosCampo con soloBarras no dibuja etiquetas', (
     tester,
   ) async {

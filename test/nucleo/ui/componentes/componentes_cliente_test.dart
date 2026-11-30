@@ -99,6 +99,11 @@ void main() {
     final lado = estilo.side!.resolve({})!;
     expect(lado.width, 1.5);
     expect(lado.color, PaletaCampo.claroCliente.acento);
+    // Texto green-700: ninguna acción secundaria del cliente va en grafito.
+    final texto = estilo.foregroundColor!.resolve({});
+    expect(texto, PaletaCampo.claroCliente.acentoTexto);
+    expect(texto, isNot(PaletaCampo.claroCliente.grafito));
+    expect(texto, isNot(PaletaCampo.claroCliente.texto));
     expect(
       (estilo.shape!.resolve({})! as RoundedRectangleBorder).borderRadius,
       BorderRadius.circular(16),

@@ -2264,7 +2264,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get publicarProductosVarios => '(puedes marcar varios)';
 
   @override
-  String get publicarAplicacionesRango => 'De 1 a 10';
+  String get publicarAplicacionesRango => 'De 1 a 3';
 
   @override
   String get publicarFechaDeseada => 'Fecha deseada';
@@ -2413,6 +2413,120 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String componentesCantidadMas(String etiqueta) {
     return '$etiqueta: sumar';
+  }
+
+  @override
+  String publicarFechaLimiteSinOpciones(int dias) {
+    return 'Tu fecha deseada queda a más de $dias días: una solicitud urgente necesita su fecha límite dentro de ese plazo. Elige una fecha deseada más cercana o quita la urgencia.';
+  }
+
+  @override
+  String get componentesCalendarioAnio => 'Año';
+
+  @override
+  String get componentesCalendarioMes => 'Mes';
+
+  @override
+  String get componentesCalendarioDia => 'Día';
+
+  @override
+  String componentesMesCorto(String mes) {
+    String _temp0 = intl.Intl.selectLogic(mes, {
+      '1': 'ene',
+      '2': 'feb',
+      '3': 'mar',
+      '4': 'abr',
+      '5': 'may',
+      '6': 'jun',
+      '7': 'jul',
+      '8': 'ago',
+      '9': 'sept',
+      '10': 'oct',
+      '11': 'nov',
+      '12': 'dic',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String componentesMesLargo(String mes) {
+    String _temp0 = intl.Intl.selectLogic(mes, {
+      '1': 'enero',
+      '2': 'febrero',
+      '3': 'marzo',
+      '4': 'abril',
+      '5': 'mayo',
+      '6': 'junio',
+      '7': 'julio',
+      '8': 'agosto',
+      '9': 'septiembre',
+      '10': 'octubre',
+      '11': 'noviembre',
+      '12': 'diciembre',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String componentesDiaSemanaInicial(String dia) {
+    String _temp0 = intl.Intl.selectLogic(dia, {
+      '1': 'L',
+      '2': 'M',
+      '3': 'X',
+      '4': 'J',
+      '5': 'V',
+      '6': 'S',
+      '7': 'D',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String componentesDiaSemanaCorto(String dia) {
+    String _temp0 = intl.Intl.selectLogic(dia, {
+      '1': 'lun',
+      '2': 'mar',
+      '3': 'mié',
+      '4': 'jue',
+      '5': 'vie',
+      '6': 'sáb',
+      '7': 'dom',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String componentesDiaSemanaLargo(String dia) {
+    String _temp0 = intl.Intl.selectLogic(dia, {
+      '1': 'lunes',
+      '2': 'martes',
+      '3': 'miércoles',
+      '4': 'jueves',
+      '5': 'viernes',
+      '6': 'sábado',
+      '7': 'domingo',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String componentesFechaCompleta(
+    String diaSemana,
+    int dia,
+    String mes,
+    String anio,
+  ) {
+    return '$diaSemana $dia de $mes de $anio';
+  }
+
+  @override
+  String componentesMesDeAnio(String mes, String anio) {
+    return '$mes de $anio';
   }
 
   @override

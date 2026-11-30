@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../paleta_campo.dart';
 import '../tipografia_campo.dart';
 import '../tokens_campo.dart';
+import 'imagen_red_campo.dart';
 
 /// Molécula «fila seleccionable»: una fila de superficie de radio 18 con un
 /// ícono en el acento, un título 14/700 y un [detalle] en mono 13
@@ -11,12 +12,16 @@ import '../tokens_campo.dart';
 /// color. Sirve para elegir una entre varias (propiedad, contacto).
 ///
 /// Sin [onTap] es una fila informativa (el resumen de la propiedad elegida);
-/// con [detalleAlLado] el detalle va a la derecha del título.
+/// con [detalleAlLado] el detalle va a la derecha del título. Con [foto]
+/// (asset o URL, decorativa) lleva a la izquierda una miniatura cuadrada de
+/// [ladoFoto] con radio 12 en lugar del ícono: la propiedad con la foto de
+/// su cultivo, como en el inicio.
 class FilaSeleccionableCampo extends StatelessWidget {
   const FilaSeleccionableCampo({
     required this.titulo,
     this.detalle,
     this.icono,
+    this.foto,
     this.seleccionada = false,
     this.onTap,
     this.detalleAlLado = false,
@@ -26,9 +31,15 @@ class FilaSeleccionableCampo extends StatelessWidget {
   final String titulo;
   final String? detalle;
   final IconData? icono;
+
+  /// Miniatura a la izquierda (reemplaza al [icono]).
+  final String? foto;
   final bool seleccionada;
   final VoidCallback? onTap;
   final bool detalleAlLado;
+
+  /// Lado de la miniatura de [foto].
+  static const double ladoFoto = 56;
 
   @override
   Widget build(BuildContext context) {
@@ -79,13 +90,33 @@ class FilaSeleccionableCampo extends StatelessWidget {
               minHeight: ObjetivoTactilCampo.guantes,
             ),
             child: Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: EspaciadoCampo.l,
-                vertical: EspaciadoCampo.m,
-              ),
+              padding: foto == null
+                  ? const EdgeInsets.symmetric(
+                      horizontal: EspaciadoCampo.l,
+                      vertical: EspaciadoCampo.m,
+                    )
+                  : const EdgeInsets.fromLTRB(
+                      EspaciadoCampo.s,
+                      EspaciadoCampo.s,
+                      EspaciadoCampo.l,
+                      EspaciadoCampo.s,
+                    ),
               child: Row(
                 children: [
-                  if (icono != null) ...[
+                  if (foto != null) ...[
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(RadioCampo.chip),
+                      child: SizedBox.square(
+                        dimension: ladoFoto,
+                        child: ImagenRedCampo(
+                          referencia: foto!,
+                          ancho: ladoFoto,
+                          alto: ladoFoto,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: EspaciadoCampo.m),
+                  ] else if (icono != null) ...[
                     Icon(icono, color: paleta.acento),
                     const SizedBox(width: EspaciadoCampo.rejilla),
                   ],

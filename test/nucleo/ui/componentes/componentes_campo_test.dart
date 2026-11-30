@@ -6,6 +6,7 @@ import 'package:agrocom_field/l10n/app_localizations.dart';
 import 'package:agrocom_field/nucleo/flavor.dart';
 import 'package:agrocom_field/nucleo/ui/componentes/componentes_campo.dart';
 import 'package:agrocom_field/nucleo/ui/imagenes_campo.dart';
+import 'package:agrocom_field/nucleo/ui/paleta_campo.dart';
 import 'package:agrocom_field/nucleo/ui/tema_campo.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -69,6 +70,24 @@ void main() {
     );
 
     expect(find.text('Volver a medir'), findsOneWidget);
+  });
+
+  testWidgets('BotonSecundarioCampo del piloto sigue neutro: texto principal '
+      'y borde tenue de 1, no el acento del cliente', (tester) async {
+    await tester.pumpWidget(
+      _envolver(
+        BotonSecundarioCampo(texto: 'Volver a medir', onPressed: () {}),
+      ),
+    );
+    final paleta = Theme.of(
+      tester.element(find.byType(OutlinedButton)),
+    ).extension<PaletaCampo>()!;
+    final estilo = tester
+        .widget<OutlinedButton>(find.byType(OutlinedButton))
+        .style!;
+    expect(estilo.foregroundColor!.resolve({}), paleta.texto);
+    expect(estilo.side!.resolve({})!.width, 1);
+    expect(estilo.side!.resolve({})!.color, isNot(paleta.acento));
   });
 
   testWidgets('TarjetaCampo renderiza su contenido', (tester) async {
