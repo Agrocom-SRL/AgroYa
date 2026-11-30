@@ -1,25 +1,31 @@
+import 'package:uuid/uuid.dart';
+
 import '../../../nucleo/api/api_client.dart';
 import '../../../nucleo/api/api_excepcion.dart';
 import '../../../nucleo/marketplace/dominio/dominio.dart';
 import '../../red/cliente_http.dart';
 import '../../red/fuente_solicitudes.dart';
+import '../../red/mapeo_catalogo.dart';
 import '../../red/mapeo_solicitud.dart';
 import '../../solicitar/domain/solicitud_repositorio.dart';
 import '../domain/propiedad.dart';
 
 /// Propiedades del cliente contra la API: `GET` y `POST /api/terrenos`.
 ///
-/// El contrato todavía no admite la geometría `Point`: la ubicación viaja
-/// como primera línea de `referencias_acceso` («Ubicación: lat, lng»), igual
-/// que al publicar con una propiedad nueva, y al leer se recupera de ahí. El
-/// estado del terreno y la distancia no tienen campo en `Terreno`: no se
-/// envían y [Propiedad.terreno] llega `null` (`docs/gestion/brechas-api.md`).
+/// La propiedad se registra con su punto (`geometria` `Point`), su limpieza
+/// (`limpieza`), la distancia desde la hacienda (`distancia_hacienda_km`,
+/// cadena decimal) y cómo se llega (`referencias_acceso`), con un
+/// `uuid_cliente` que hace idempotente el alta. Al leer, un terreno creado
+/// antes de la geometría `Point` todavía trae su ubicación como primera línea
+/// de `referencias_acceso` («Ubicación: lat, lng»): se recupera de ahí.
 class PropiedadesRed implements PropiedadesRepositorio {
-  PropiedadesRed(this._api, this._http, this._fuente);
+  PropiedadesRed(this._api, this._http, this._fuente, {Uuid? uuid})
+    : _uuid = uuid ?? const Uuid();
 
   final ApiClient _api;
   final ClienteHttp _http;
   final FuenteSolicitudes _fuente;
+  final Uuid _uuid;
 
   static const _prefijoUbicacion = 'Ubicación:';
 
@@ -37,13 +43,15 @@ class PropiedadesRed implements PropiedadesRepositorio {
 
   @override
   Future<Propiedad> guardar(PropiedadNueva nueva) async {
-    final lote = nueva.lote;
-    final cuerpo = {
-      'nombre': lote.nombre,
-      'hectareas': '${lote.hectareas}',
-      if (lote.cultivo.isNotEmpty) 'cultivo': lote.cultivo,
-      'referencias_acceso': referencias(lote.centro, nueva.accesos),
-    };
+    final cuerpo = MapeoSolicitud.terrenoNuevo(
+      // Sin clave del formulario el alta no es idempotente, pero igual
+      // nace en el dispositivo.
+      uuidCliente: nueva.claveIdempotencia ?? _uuid.v4(),
+      lote: nueva.lote,
+      limpieza: nueva.tipoTerreno,
+      distanciaKm: nueva.distanciaKm,
+      accesos: nueva.accesos,
+    );
     final r = await ClienteHttp.proteger(() async {
       try {
         return (await _api.post('/api/terrenos', data: cuerpo)).data;
@@ -65,16 +73,9 @@ class PropiedadesRed implements PropiedadesRepositorio {
     return _propiedad(Map<String, dynamic>.from(terreno), zonas);
   }
 
-  /// `referencias_acceso` de una propiedad: la ubicación y, si hay, cómo se
-  /// llega.
-  static String referencias(GeoPunto punto, String? accesos) => [
-    '$_prefijoUbicacion ${punto.latitud.toStringAsFixed(6)}, '
-        '${punto.longitud.toStringAsFixed(6)}',
-    if (accesos != null && accesos.trim().isNotEmpty) accesos.trim(),
-  ].join('\n');
-
   /// Separa de `referencias_acceso` la ubicación marcada y el resto (cómo se
-  /// llega). Un texto sin la línea de ubicación es todo accesos.
+  /// llega). Un texto sin la línea de ubicación es todo accesos. Es el
+  /// formato de los terrenos registrados antes de la geometría `Point`.
   static ({GeoPunto? punto, String? accesos}) leerReferencias(String? texto) {
     if (texto == null || texto.trim().isEmpty) {
       return (punto: null, accesos: null);
@@ -103,8 +104,11 @@ class PropiedadesRed implements PropiedadesRepositorio {
   ) {
     final base = MapeoSolicitud.lote(terreno, zonas: zonas);
     final refs = leerReferencias(terreno['referencias_acceso'] as String?);
-    final punto = refs.punto;
-    final lote = punto == null || terreno['geometria'] != null
+    final geometria = terreno['geometria'];
+    final punto =
+        MapeoSolicitud.punto(geometria) ??
+        (geometria == null ? refs.punto : null);
+    final lote = punto == null
         ? base
         : Lote(
             id: base.id,
@@ -115,7 +119,14 @@ class PropiedadesRed implements PropiedadesRepositorio {
             poligono: [punto],
             fotos: base.fotos,
           );
-    return Propiedad(lote: lote, accesos: refs.accesos);
+    return Propiedad(
+      lote: lote,
+      terreno: MapeoCatalogo.limpiezaDe(terreno['limpieza']),
+      distanciaKm: MapeoSolicitud.decimalOpcional(
+        terreno['distancia_hacienda_km'],
+      ),
+      accesos: refs.accesos,
+    );
   }
 
   static Map<CampoPropiedad, String> _campos(Map<String, String> errores) {

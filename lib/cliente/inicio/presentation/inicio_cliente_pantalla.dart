@@ -343,7 +343,10 @@ class _Contenido extends StatelessWidget {
     unawaited(
       navegador.push(
         MaterialPageRoute<void>(
-          builder: (_) => CalificacionesPantalla(resumen: resumen),
+          builder: (_) => CalificacionesPantalla(
+            resumen: resumen,
+            comentariosPrivados: true,
+          ),
         ),
       ),
     );

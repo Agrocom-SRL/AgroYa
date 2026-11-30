@@ -1,5 +1,6 @@
 import 'package:decimal/decimal.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:uuid/uuid.dart';
 
 import '../../../nucleo/marketplace/dominio/dominio.dart';
 import '../../solicitar/domain/solicitud_repositorio.dart';
@@ -118,9 +119,15 @@ class NuevaPropiedadCubit extends Cubit<NuevaPropiedadEstado> {
     required this.zonaMarcada,
     this.guardar,
     DateTime Function()? reloj,
+    String? claveIdempotencia,
   }) : _cultivos = cultivos,
        _reloj = reloj ?? DateTime.now,
+       claveIdempotencia = claveIdempotencia ?? const Uuid().v4(),
        super(NuevaPropiedadEstado(ubicacion: inicial));
+
+  /// Nace al abrir el formulario y viaja en cada intento de guardar: un
+  /// reintento tras perder la respuesta no crea otra propiedad.
+  final String claveIdempotencia;
 
   final Future<List<String>> Function() _cultivos;
   final Future<Propiedad> Function(PropiedadNueva nueva)? guardar;
@@ -177,6 +184,7 @@ class NuevaPropiedadCubit extends Cubit<NuevaPropiedadEstado> {
       tipoTerreno: s.terreno,
       distanciaKm: ReglasPropiedad.distancia(s.distancia).km,
       accesos: accesos.isEmpty ? null : accesos,
+      claveIdempotencia: claveIdempotencia,
     );
   }
 

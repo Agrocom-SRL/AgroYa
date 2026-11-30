@@ -12,13 +12,12 @@ Lo que una pantalla necesita y el contrato (`agrocom-api`, `docs/api/openapi.yam
 | Si el cliente ya calificó, en la lista de solicitudes. | Una lectura de calificaciones por cada solicitud calificada al cargar la lista. |
 | Edición de una solicitud (`PUT /api/solicitudes/{id}`), descrita en `negociacion-contrato.md` pero ausente de `openapi.yaml`. | El precio se cambia con `POST /api/solicitudes/{id}/precio`. |
 | La ruta de las fotos aprobadas del dron en la oferta. `proveedor.dron.fotos` llega vacío en los datos de demostración. | Muestra las fotos cuando traen `url`; si no, solo marca, modelo y capacidad. |
-| Dosis, producto y tipo de aplicación como campos. Solo hay `producto_indicado` (texto) y `tipo_aplicacion`. | El producto viaja como texto escrito o elegido; el tipo de aplicación se deduce del producto. |
+| La dosis como campo propio. Hay `productos` (códigos), `tipo_insumo` y `producto_indicado` (texto libre). | Lo escrito a mano que no es del catálogo viaja en `producto_indicado`; `tipo_aplicacion` (obligatorio) se deduce de los productos. |
 | Fecha de creación de la solicitud en la lista. | Usa el historial (detalle) o `publicada_en`. |
 | Última actividad de cada solicitud (`updated_at` o la fecha del último cambio de estado) en la lista `GET /api/solicitudes`, que ordena de la más nueva a la más vieja por creación y solo trae `historial` en el detalle. | El carrusel «Mis campos» del inicio ordena las propiedades por su solicitud más nueva según el orden de la lista, y «Recientes» muestra las terminadas en ese mismo orden. |
 | Fecha de finalización de la solicitud (`finalizada_en`) en la lista. | «Recientes» del inicio muestra la fecha de finalización si el historial la trae y, si no, el inicio de la ventana (`ventana_desde`). |
-| Contorno del terreno cuando `geometria` es nula. | Dibuja un cuadrado de reserva centrado en el punto del terreno, con la superficie del terreno, solo para ubicarlo en el mapa. |
-| Catálogo de productos y cultivos sugeridos. | Listas fijas en la app. |
-| Calificaciones que el proveedor da al cliente (son privadas por diseño). | Solo se muestra el promedio y el conteo de la ficha del cliente. |
+| Contorno del terreno cuando `geometria` es nula o un `Point` (la propiedad se marca con un punto). | Dibuja un cuadrado de reserva con la superficie del terreno, centrado en el punto marcado o, sin geometría, en el centro de la zona, solo para ubicarlo en el mapa. |
+| Catálogo de cultivos sugeridos. | Lista fija en la app. |
 | Perfil público del piloto (pantalla 19): licencia verificada, servicios completados, hectáreas fumigadas, años en la plataforma, reseñas con comentario y auxiliar. La oferta solo trae `proveedor.{nombre, foto_url, calificacion, tasa_cancelacion, dron}`. | La pantalla muestra nombre, foto, calificación, número de calificaciones, cancelaciones y dron con año y capacidad. No inventa el chip «Licencia verificada» ni la sección de reseñas. |
 | Preferencias de aviso del cliente (`/api/notificaciones/preferencias` existe; el flavor cliente no tiene repositorio). | El perfil del cliente no ofrece el interruptor «Avisos de ofertas». |
 | Hectáreas fumigadas del cliente (estadística del perfil 17). | El perfil muestra lotes, servicios y calificación como cliente. |
@@ -62,32 +61,22 @@ Lo que el contrato (`docs/api/openapi.yaml` de `agrocom-api`) todavía no entreg
 | `mensaje_no_permitido` (filtro) en el envío y en el resultado `rechazado` de la sincronización | El mensaje se envía sin filtro del servidor |
 | El adjunto de ubicación en `POST /api/emergencias` y `POST /api/incidencias` del cliente (la ubicación del terreno la pone el servidor) | El botón de auxilio no existe en la app |
 
-## Publicar solicitud: terreno, producto y aplicaciones
+## Publicar solicitud, propiedades y calificaciones del cliente
 
-La app del cliente ya pide estos datos; el contrato todavía no los tiene. Hasta entonces viajan como líneas de texto en `observaciones` (y la ubicación en `referencias_acceso`), para que el piloto los lea antes de ofertar.
+La app envía y lee los campos propios del contrato: en `POST /api/terrenos`, `uuid_cliente` (nace al abrir «Agregar propiedad» y se reutiliza en los reintentos), `geometria` `Point`, `limpieza` y `distancia_hacienda_km` (cadena decimal, hasta dos decimales); en `POST /api/solicitudes`, `tipo_insumo`, `productos` (códigos), `numero_aplicaciones`, `limpieza`, `distancia_hacienda_km` y, si es urgente, `fecha_limite` y `motivo_urgencia`. `observaciones` lleva solo lo que escribe el cliente. Los productos se leen de `GET /api/catalogos/productos`, con el catálogo empaquetado (`CatalogoProductos`, mismos códigos) como respaldo sin red. «Mis calificaciones» lee `GET /api/clientes/mi/calificaciones`: solo el resumen, porque lo que el piloto escribe del cliente es privado (ADR 0031 de `agrocom-api`). Un terreno registrado antes de la geometría `Point` todavía trae su ubicación como «Ubicación: lat, lng» en `referencias_acceso`, y la app la sigue leyendo de ahí.
 
-| Falta en la API | Qué hace la app hoy |
-|---|---|
-| `limpieza` del terreno (`limpio`, `algunos_obstaculos` o `muchos_obstaculos`, catálogo de HU-73) en la solicitud | Primera línea de `observaciones`: «Terreno limpio.», «Terreno con algunos obstáculos.» o «Terreno con muchos obstáculos.» |
-| `distancia_hacienda_km` (decimal, opcional) en la solicitud | Línea «Distancia desde la hacienda: N km.» en `observaciones` |
-| `tipo_insumo` (`liquido` o `solido`; existe en el dominio de `agrocom-api`, `TipoInsumo`, pero no en el contrato de la solicitud) y `numero_aplicaciones` en la solicitud | Líneas «Producto líquido/sólido.» y «Aplicaciones: N.» en `observaciones`. La app ofrece de 1 a 3 aplicaciones (`ReglasSolicitud.aplicacionesMaximas`); si el servidor valida otro rango cuando exista el campo, manda el servidor |
-| `producto_indicado` como lista (los productos se marcan en casillas) | Los productos marcados se envían unidos por coma en `producto_indicado` |
-| Geometría `Point` en `POST /api/terrenos` (hoy solo `Polygon` o `MultiPolygon`) | La propiedad nueva se marca con un punto; el terreno se crea sin `geometria` y la ubicación va como «Ubicación: lat, lng» en `referencias_acceso` |
-| `fecha_limite` y `motivo_urgencia` en `POST /api/solicitudes` (solo existe `urgente`) y el catálogo `GET /catalogos/urgencia` (tope de la fecha límite, `dias_sugerencia` y motivos), ADR 0023 | `urgente` viaja tal como lo declara el cliente (nunca se deduce de la fecha). La fecha límite y el motivo van como primera línea de `observaciones` («Urgente: fecha límite 2026-11-27, por plaga.»). El tope (14 días), el umbral de la sugerencia (2 días) y los motivos (Plaga, Siembra, Cosecha, Clima, Otro) son valores por defecto en `ReglasSolicitud` y `MotivoUrgencia` |
-| Catálogo de productos por tipo de insumo (HU-79): sólido = fertilizante, semilla de pasto; líquido = insecticida, herbicida, fungicida, fertilizante, coadyuvante, antiespumante. El enum `tipo_aplicacion` solo tiene herbicida, insecticida, fungicida, fertilizante_foliar, desecante y otro | Catálogo fijo en la app (`CatalogoProductos.porTipo`). Los nombres marcados viajan unidos por coma en `producto_indicado`; `tipo_aplicacion` se deduce de ellos (herbicida antes que insecticida, fungicida y fertilizante). Fertilizante líquido va como `fertilizante_foliar`; todo insumo sólido (fertilizante granulado, semilla de pasto) y coadyuvante o antiespumante solos van como `otro` |
-| La anticipación máxima de la fecha deseada como dato del catálogo (hoy solo la describe `ventana_desde`: 365 días) | La app ofrece de mañana a 365 días (`ReglasSolicitud.anticipacionMaximaDias`) en el calendario de año, mes y día; si el servidor cambia el tope, su rechazo llega como mensaje |
-
-## Propiedades del cliente (1d y 1e)
-
-La pestaña Propiedades lee `GET /api/terrenos` y «Agregar propiedad» registra con `POST /api/terrenos`. Lo que el diseño muestra o pide y el contrato no tiene:
+Esos campos están en la rama `feature/cliente-publicar-propiedades` de `agrocom-api`; hasta que entre a `develop`, las pruebas usan sus ejemplos copiados en `test/fixtures/api_cliente/`.
 
 | Falta en la API | Qué hace la app hoy |
 |---|---|
-| La limpieza del terreno (`limpio`, `algunos_obstaculos` o `muchos_obstaculos`) en `Terreno` y `TerrenoEntrada`. `acceso_dificil` no es lo mismo. | Solo la demo lo guarda y lo muestra («Terreno limpio» / «Algunos obstáculos» / «Muchos obstáculos»). Con la API la tarjeta no muestra esa línea y el valor elegido no se envía al registrar la propiedad (sí viaja en las `observaciones` de una solicitud). |
-| La distancia desde la hacienda (km) en `Terreno` | Solo en la demo; con la API no se envía al registrar la propiedad (sí en las `observaciones` de una solicitud). |
-| La ubicación como punto al leer y al registrar (geometría `Point`) | Se envía y se lee como primera línea de `referencias_acceso` («Ubicación: lat, lng»); el resto de esa línea es cómo se llega. Un terreno sin esa línea ni `geometria` se ubica en el centro de su zona. |
+| Que la app lea `GET /api/catalogos/urgencia` (tope de la fecha límite, `dias_sugerencia` y motivos) | El contrato ya lo publica; la app usa los mismos valores fijos en `ReglasSolicitud` (14 días, sugerencia a 2 días) y `MotivoUrgencia` (códigos iguales a los del catálogo). Leerlo de la red queda pendiente en la capa de presentación |
+| Un objeto `urgencia` en la solicitud (insignia «Urgente · faltan N días» calculada por el servidor) | La solicitud trae `urgente`, `fecha_limite` y `motivo_urgencia`; el flavor cliente no muestra la insignia en sus listas |
+| `PUT /api/solicitudes/{id}/ajustes` para relanzar o ajustar una solicitud publicada (horario, urgencia, otros departamentos) | No hay pantalla de ajustes de una solicitud publicada |
+| El filtro `urgentes` en la lista de solicitudes abiertas del piloto | Sin filtro «solo urgentes» |
 | Una foto por propiedad para la tarjeta | Foto decorativa por cultivo (`ImagenesCampo.deCultivo`), que no identifica el terreno |
-| Una clave de idempotencia en `POST /api/terrenos` | El botón no acepta un segundo toque mientras guarda; un reintento tras perder la respuesta puede crear el terreno dos veces |
+| `limpieza`, `distancia_hacienda_km`, `tipo_insumo`, `productos`, `numero_aplicaciones` y la urgencia en el catálogo de sincronización del piloto (`servicios_asignados`) | El piloto no los ve en su servicio adjudicado sin red; agregarlos es una migración de `drift` y un cambio en `nucleo/sync` (revisión línea por línea) |
+| La anticipación máxima de la fecha deseada como dato del catálogo (hoy solo la describe `ventana_desde`: 365 días) | La app ofrece de mañana a 365 días (`ReglasSolicitud.anticipacionMaximaDias`); si el servidor cambia el tope, su rechazo llega como mensaje |
+| Errores por campo de `geometria` y `distancia_hacienda_km` en el formulario de la propiedad | Un `422` de esos campos se muestra como mensaje general del servidor |
 
 ## Inicio del cliente (1b)
 

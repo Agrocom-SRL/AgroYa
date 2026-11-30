@@ -6,8 +6,8 @@ import '../../solicitar/domain/solicitud_repositorio.dart';
 /// Una propiedad del cliente: el terreno donde pide servicios, marcado con
 /// un punto (la entrada del campo), con su nombre, hectáreas y cultivo en
 /// [lote]. El estado del terreno, la distancia y cómo se llega son lo que el
-/// cliente declaró; [terreno] es `null` cuando el servidor no lo informa
-/// (`docs/gestion/brechas-api.md`).
+/// cliente declaró; [terreno] y [distanciaKm] son `null` cuando el terreno
+/// no los tiene (uno registrado antes de que existieran esos campos).
 class Propiedad {
   const Propiedad({
     required this.lote,

@@ -7,6 +7,7 @@ import 'package:uuid/uuid.dart';
 import '../../../nucleo/marketplace/dominio/dominio.dart';
 import '../../red/cliente_http.dart';
 import '../../red/fuente_solicitudes.dart';
+import '../../red/mapeo_catalogo.dart';
 import '../../red/mapeo_solicitud.dart';
 import '../../solicitudes/domain/solicitud.dart';
 import '../domain/solicitud_repositorio.dart';
@@ -19,6 +20,11 @@ import '../domain/solicitud_repositorio.dart';
 /// de la clave de idempotencia y de lo escrito: reintentar no crea otro, y
 /// cambiar un dato crea un borrador nuevo. Los borradores no se muestran en
 /// el historial.
+///
+/// Lo que el cliente declara viaja en sus campos propios: `tipo_insumo`,
+/// `productos` (códigos del catálogo), `numero_aplicaciones`, `limpieza`,
+/// `distancia_hacienda_km` y, si es urgente, `fecha_limite` y
+/// `motivo_urgencia`. `observaciones` lleva solo lo que el cliente escribió.
 class SolicitudRed implements SolicitudRepositorio {
   SolicitudRed(this._http, this._fuente, {Uuid? uuid})
     : _uuid = uuid ?? const Uuid();
@@ -27,9 +33,13 @@ class SolicitudRed implements SolicitudRepositorio {
   final FuenteSolicitudes _fuente;
   final Uuid _uuid;
 
-  /// Terrenos que esta sesión creó a partir de un contorno dibujado, por el
+  /// Terrenos que esta sesión creó a partir de una propiedad marcada, por el
   /// id local del lote, para no crear dos veces el mismo.
   final _terrenosCreados = <String, int>{};
+
+  /// Nombres y códigos de los productos: el último leído del servidor o, sin
+  /// él, el empaquetado.
+  CatalogoProductosApi _catalogo = CatalogoProductosApi.empaquetado;
 
   static const _cultivos = [
     'Soya',
@@ -57,11 +67,23 @@ class SolicitudRed implements SolicitudRepositorio {
     ];
   }
 
-  // El servidor no tiene un catálogo de productos ni de cultivos: son
-  // sugerencias fijas para no teclear (ver `docs/gestion/brechas-api.md`).
+  /// Los productos por presentación de `GET /api/catalogos/productos`. Sin
+  /// red, o si el servidor no responde, vale el catálogo empaquetado (los
+  /// mismos códigos), así que publicar no depende de esta lectura.
   @override
-  Future<Map<TipoProducto, List<String>>> productosSugeridos() async =>
-      CatalogoProductos.porTipo;
+  Future<Map<TipoProducto, List<String>>> productosSugeridos() async {
+    try {
+      final r = await _http.obtener('/api/catalogos/productos');
+      final leido = CatalogoProductosApi.leer(r);
+      if (leido != null) _catalogo = leido;
+    } on FallaMarketplace {
+      // Queda el catálogo que ya había (el empaquetado o el último leído).
+    }
+    return _catalogo.nombres;
+  }
+
+  // El servidor no tiene un catálogo de cultivos: son sugerencias fijas para
+  // no teclear (ver `docs/gestion/brechas-api.md`).
 
   @override
   Future<List<String>> cultivosSugeridos() async => _cultivos;
@@ -103,8 +125,11 @@ class SolicitudRed implements SolicitudRepositorio {
         '${s.observaciones}|${s.contactoId}|${s.tipoTerreno.name}|'
         '${s.distanciaKm}|${s.tipoProducto.name}|${s.aplicaciones}|'
         '${s.urgente}|${s.fechaLimite}|${s.motivoUrgencia?.name}';
-    final terrenoId = await _terrenoDe(s.lote, s.accesos);
-    final observaciones = _observaciones(s);
+    final terrenoId = await _terrenoDe(s);
+    final productos = _catalogo.separar(s.producto, s.tipoProducto);
+    final limite = s.urgente ? s.fechaLimite : null;
+    final motivo = s.urgente ? s.motivoUrgencia : null;
+    final observaciones = s.observaciones?.trim();
     final r = await _http.enviar(
       '/api/solicitudes',
       datos: {
@@ -116,14 +141,32 @@ class SolicitudRed implements SolicitudRepositorio {
         ),
         'hectareas_solicitadas': '${s.hectareas}',
         if (s.cultivo.isNotEmpty) 'cultivo': s.cultivo,
-        'producto_indicado': s.producto,
+        'tipo_insumo': MapeoCatalogo.tipoInsumo(s.tipoProducto),
+        if (productos.codigos.isNotEmpty) 'productos': productos.codigos,
+        // Con todos los productos del catálogo, el servidor arma el texto con
+        // sus nombres; lo escrito a mano viaja como texto.
+        if (productos.codigos.isEmpty || productos.otros.isNotEmpty)
+          'producto_indicado': s.producto,
+        'numero_aplicaciones': s.aplicaciones,
         'aporta_producto': 'cliente',
         'ventana_desde': MapeoSolicitud.diaApi(desde),
-        'ventana_hasta': MapeoSolicitud.diaApi(hasta),
+        // La ventana no puede pasar de la fecha límite de una urgente.
+        'ventana_hasta': MapeoSolicitud.diaApi(
+          limite != null && limite.isBefore(hasta) && !limite.isBefore(desde)
+              ? limite
+              : hasta,
+        ),
         // La urgencia la declara el cliente; la app no la deduce de la fecha
         // (ADR 0023).
         'urgente': s.urgente,
-        'observaciones': ?observaciones,
+        if (limite != null) 'fecha_limite': MapeoSolicitud.diaApi(limite),
+        if (motivo != null)
+          'motivo_urgencia': MapeoCatalogo.motivoUrgencia(motivo),
+        'limpieza': MapeoCatalogo.limpieza(s.tipoTerreno),
+        if (s.distanciaKm != null)
+          'distancia_hacienda_km': MapeoCatalogo.distancia(s.distanciaKm!),
+        if (observaciones != null && observaciones.isNotEmpty)
+          'observaciones': observaciones,
         'contacto_id': ?s.contactoId,
         'precio_ha_propuesto': '${s.precioHa}',
         // El total (`monto_estimado`) no se envía: lo calcula el servidor.
@@ -139,67 +182,28 @@ class SolicitudRed implements SolicitudRepositorio {
     return creada['id'] as int;
   }
 
-  /// Mientras el contrato no tenga `tipo_terreno`, `distancia_hacienda_km`,
-  /// `tipo_insumo`, `numero_aplicaciones`, `fecha_limite` ni
-  /// `motivo_urgencia` (pendiente en `agrocom-api`), esos datos viajan como
-  /// primeras líneas de las observaciones, para que el piloto los lea.
-  static String? _observaciones(NuevaSolicitud s) {
-    final limite = s.fechaLimite;
-    final motivo = s.motivoUrgencia;
-    final lineas = [
-      if (s.urgente && limite != null)
-        'Urgente: fecha límite ${MapeoSolicitud.diaApi(limite)}'
-            '${motivo == null ? '' : ', por ${_motivo(motivo)}'}.',
-      switch (s.tipoTerreno) {
-        TipoTerreno.limpio => 'Terreno limpio.',
-        TipoTerreno.algunosObstaculos => 'Terreno con algunos obstáculos.',
-        TipoTerreno.muchosObstaculos => 'Terreno con muchos obstáculos.',
-      },
-      s.tipoProducto == TipoProducto.liquido
-          ? 'Producto líquido.'
-          : 'Producto sólido.',
-      'Aplicaciones: ${s.aplicaciones}.',
-      if (s.distanciaKm != null)
-        'Distancia desde la hacienda: ${s.distanciaKm} km.',
-      if (s.observaciones != null) s.observaciones!,
-    ];
-    return lineas.join('\n');
-  }
-
-  static String _motivo(MotivoUrgencia m) => switch (m) {
-    MotivoUrgencia.plaga => 'plaga',
-    MotivoUrgencia.siembra => 'siembra',
-    MotivoUrgencia.cosecha => 'cosecha',
-    MotivoUrgencia.clima => 'clima',
-    MotivoUrgencia.otro => 'otro motivo',
-  };
-
   /// El terreno de la solicitud: el guardado, o uno nuevo que se crea con el
-  /// punto marcado (`POST /api/terrenos`). El contrato solo admite polígonos,
-  /// así que la ubicación viaja en las referencias de acceso hasta que exista
-  /// la geometría `Point` (pendiente en `agrocom-api`).
-  static String _referencias(Lote lote, String? accesos) {
-    final c = lote.centro;
-    return [
-      'Ubicación: ${c.latitud.toStringAsFixed(6)}, '
-          '${c.longitud.toStringAsFixed(6)}',
-      ?accesos,
-    ].join('\n');
-  }
-
-  Future<int> _terrenoDe(Lote lote, String? accesos) async {
+  /// punto marcado, su limpieza y su distancia (`POST /api/terrenos`). Su
+  /// `uuid_cliente` se deriva de la clave de idempotencia y del id local del
+  /// lote: un reintento devuelve el mismo terreno y no crea otro.
+  Future<int> _terrenoDe(NuevaSolicitud s) async {
+    final lote = s.lote;
     final guardado = int.tryParse(lote.id);
     if (guardado != null) return guardado;
     final creado = _terrenosCreados[lote.id];
     if (creado != null) return creado;
     final r = await _http.enviar(
       '/api/terrenos',
-      datos: {
-        'nombre': lote.nombre,
-        'hectareas': '${lote.hectareas}',
-        if (lote.cultivo.isNotEmpty) 'cultivo': lote.cultivo,
-        'referencias_acceso': _referencias(lote, accesos),
-      },
+      datos: MapeoSolicitud.terrenoNuevo(
+        uuidCliente: _uuid.v5(
+          Namespace.url.value,
+          'terreno|${s.claveIdempotencia}|${lote.id}',
+        ),
+        lote: lote,
+        limpieza: s.tipoTerreno,
+        distanciaKm: s.distanciaKm,
+        accesos: s.accesos,
+      ),
     );
     final t = r['terreno'];
     if (t is! Map || t['id'] is! int) {

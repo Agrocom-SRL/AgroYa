@@ -5,7 +5,9 @@ import 'package:decimal/decimal.dart';
 import '../../nucleo/marketplace/dominio/dominio.dart';
 import '../ofertas/domain/comparador_ofertas.dart';
 import '../ofertas/domain/oferta_recibida.dart';
+import '../solicitar/domain/solicitud_repositorio.dart';
 import '../solicitudes/domain/solicitud.dart';
+import 'mapeo_catalogo.dart';
 
 /// Zona del catálogo (`GET /api/zonas`): nombre y centroide.
 class ZonaCatalogo {
@@ -61,9 +63,10 @@ abstract final class MapeoSolicitud {
   static const _metrosPorGrado = 111320.0;
 
   /// Contorno del terreno a partir de su GeoJSON (`Polygon` o
-  /// `MultiPolygon`). Sin geometría devuelve un cuadrado de reserva centrado
-  /// en [centro] con la superficie del terreno, solo para ubicarlo en el
-  /// mapa.
+  /// `MultiPolygon`). Sin contorno devuelve un cuadrado de reserva con la
+  /// superficie del terreno, solo para ubicarlo en el mapa: centrado en el
+  /// punto marcado si la geometría es un `Point`, o en [centro] si no hay
+  /// geometría.
   static List<GeoPunto> poligono(
     Object? geometria, {
     required Decimal hectareas,
@@ -71,8 +74,25 @@ abstract final class MapeoSolicitud {
   }) {
     final real = _poligonoGeoJson(geometria);
     if (real.length >= 3) return real;
-    return _cuadradoDeReserva(centro, hectareas);
+    return _cuadradoDeReserva(punto(geometria) ?? centro, hectareas);
   }
+
+  /// El punto de una geometría GeoJSON `Point` (`[longitud, latitud]`), o
+  /// `null` si la geometría es otra o no está.
+  static GeoPunto? punto(Object? geometria) {
+    if (geometria is! Map || geometria['type'] != 'Point') return null;
+    final c = geometria['coordinates'];
+    if (c is! List || c.length < 2 || c[0] is! num || c[1] is! num) {
+      return null;
+    }
+    return GeoPunto((c[1] as num).toDouble(), (c[0] as num).toDouble());
+  }
+
+  /// `{type: Point}` en GeoJSON para una propiedad marcada con un punto.
+  static Map<String, dynamic> geoJsonPunto(GeoPunto p) => {
+    'type': 'Point',
+    'coordinates': [p.longitud, p.latitud],
+  };
 
   static List<GeoPunto> _poligonoGeoJson(Object? geometria) {
     if (geometria is! Map) return const [];
@@ -121,6 +141,31 @@ abstract final class MapeoSolicitud {
     return {
       'type': 'Polygon',
       'coordinates': [anillo],
+    };
+  }
+
+  /// Cuerpo de `POST /api/terrenos` para una propiedad marcada con un punto
+  /// (el centro de [lote]). [uuidCliente] nace en el dispositivo y se
+  /// reutiliza en los reintentos: el servidor devuelve el mismo terreno.
+  static Map<String, dynamic> terrenoNuevo({
+    required String uuidCliente,
+    required Lote lote,
+    TipoTerreno? limpieza,
+    Decimal? distanciaKm,
+    String? accesos,
+  }) {
+    final referencias = accesos?.trim();
+    return {
+      'uuid_cliente': uuidCliente,
+      'nombre': lote.nombre,
+      'hectareas': '${lote.hectareas}',
+      if (lote.cultivo.isNotEmpty) 'cultivo': lote.cultivo,
+      'geometria': geoJsonPunto(lote.centro),
+      if (referencias != null && referencias.isNotEmpty)
+        'referencias_acceso': referencias,
+      if (limpieza != null) 'limpieza': MapeoCatalogo.limpieza(limpieza),
+      if (distanciaKm != null)
+        'distancia_hacienda_km': MapeoCatalogo.distancia(distanciaKm),
     };
   }
 

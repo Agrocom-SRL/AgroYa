@@ -573,7 +573,23 @@ void main() {
 
     test('lee lo emitido y lo recibido', () async {
       final red = _entornoConServicios();
-      red.servidor.responder('GET', '/api/clientes/mi', cuerpo: _ficha);
+      red.servidor.responder(
+        'GET',
+        '/api/clientes/mi/calificaciones',
+        cuerpo: {
+          'resumen': {
+            'calificacion_promedio': '4.00',
+            'calificaciones_conteo': 1,
+            'por_estrellas': [
+              {'estrellas': 5, 'conteo': 0},
+              {'estrellas': 4, 'conteo': 1},
+              {'estrellas': 3, 'conteo': 0},
+              {'estrellas': 2, 'conteo': 0},
+              {'estrellas': 1, 'conteo': 0},
+            ],
+          },
+        },
+      );
       final repo = CalificacionRed(red.http, red.fuente);
       final emitida = await repo.emitida('8');
       expect(emitida?.puntaje, 4);
@@ -585,6 +601,8 @@ void main() {
       final recibidas = await repo.recibidas();
       expect(recibidas.promedio, 4.0);
       expect(recibidas.total, 1);
+      expect(recibidas.porPuntaje[4], 1);
+      expect(recibidas.recientes, isEmpty, reason: 'son privadas (ADR 0031)');
     });
 
     test('sin calificación dada, emitida es null', () async {

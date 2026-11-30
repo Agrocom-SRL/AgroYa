@@ -4,11 +4,12 @@ import '../../solicitar/domain/solicitud_repositorio.dart';
 import '../domain/propiedad.dart';
 
 /// Propiedades en memoria (`MODO_DEMO` y pruebas). Lee los lotes de [_lotes]
-/// (los de la demo) y les agrega lo que el contrato todavía no tiene: el
-/// estado del terreno, la distancia y cómo se llega
-/// (`docs/gestion/brechas-api.md`). Lo que se guarda vive mientras la app
-/// está abierta; con [almacen] entra además a los lotes de la demo, así la
-/// propiedad nueva aparece al publicar una solicitud.
+/// (los de la demo) y les agrega lo que `Terreno` trae en la API: la
+/// limpieza del terreno, la distancia y cómo se llega. Lo que se guarda vive
+/// mientras la app está abierta; con [almacen] entra además a los lotes de la
+/// demo, así la propiedad nueva aparece al publicar una solicitud. Como
+/// `POST /api/terrenos`, guardar dos veces con la misma clave de
+/// idempotencia devuelve la misma propiedad.
 class PropiedadesDemo implements PropiedadesRepositorio {
   PropiedadesDemo(
     this._lotes, {
@@ -30,6 +31,7 @@ class PropiedadesDemo implements PropiedadesRepositorio {
 
   final _nuevas = <Lote>[];
   final _declarado = <String, PropiedadNueva>{};
+  final _porClave = <String, String>{};
   var _siguiente = 1;
 
   Future<void> _esperar() async {
@@ -64,6 +66,12 @@ class PropiedadesDemo implements PropiedadesRepositorio {
   @override
   Future<Propiedad> guardar(PropiedadNueva nueva) async {
     await _esperar();
+    final clave = nueva.claveIdempotencia;
+    final previa = clave == null ? null : _porClave[clave];
+    if (previa != null) {
+      final todas = [..._nuevas, ...?almacen?.datos.lotes];
+      return _propiedad(todas.firstWhere((l) => l.id == previa));
+    }
     final lote = Lote(
       id: 'propiedad-demo-${_siguiente++}',
       nombre: nueva.lote.nombre,
@@ -73,6 +81,7 @@ class PropiedadesDemo implements PropiedadesRepositorio {
       poligono: [nueva.lote.centro],
     );
     _declarado[lote.id] = nueva;
+    if (clave != null) _porClave[clave] = lote.id;
     final enLaDemo = almacen?.datos.lotes;
     if (enLaDemo != null) {
       enLaDemo.add(lote);
