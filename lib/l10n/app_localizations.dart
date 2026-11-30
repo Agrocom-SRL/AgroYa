@@ -3902,12 +3902,6 @@ abstract class AppLocalizations {
   /// **'El pago se hace fuera de la app. El precio final será hectáreas ejecutadas × precio acordado.'**
   String get publicarNotaPago;
 
-  /// No description provided for @publicarResumenPropiedad.
-  ///
-  /// In es, this message translates to:
-  /// **'Propiedad'**
-  String get publicarResumenPropiedad;
-
   /// No description provided for @publicarResumenAplicacion.
   ///
   /// In es, this message translates to:

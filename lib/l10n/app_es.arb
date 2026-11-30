@@ -761,7 +761,6 @@
   "publicarTotalDetalle": "{hectareas} × {precio}",
   "@publicarTotalDetalle": {"placeholders": {"hectareas": {"type": "String"}, "precio": {"type": "String"}}},
   "publicarNotaPago": "El pago se hace fuera de la app. El precio final será hectáreas ejecutadas × precio acordado.",
-  "publicarResumenPropiedad": "Propiedad",
   "publicarResumenAplicacion": "Aplicación",
   "publicarResumenCuando": "Cuándo",
   "publicarAplicacionVeces": "{productos} · {veces, plural, =1{1 vez} other{{veces} veces}}",

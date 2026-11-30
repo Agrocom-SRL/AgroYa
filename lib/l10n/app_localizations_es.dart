@@ -2350,9 +2350,6 @@ class AppLocalizationsEs extends AppLocalizations {
       'El pago se hace fuera de la app. El precio final será hectáreas ejecutadas × precio acordado.';
 
   @override
-  String get publicarResumenPropiedad => 'Propiedad';
-
-  @override
   String get publicarResumenAplicacion => 'Aplicación';
 
   @override
