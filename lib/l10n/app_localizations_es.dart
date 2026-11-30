@@ -607,6 +607,92 @@ class AppLocalizationsEs extends AppLocalizations {
       'Tu nombre y teléfono quedan como contacto principal. Después puedes agregar a otras personas desde tu perfil.';
 
   @override
+  String get registroCorreoEtiqueta => 'Correo de respaldo';
+
+  @override
+  String get registroCorreoAyuda =>
+      'Si olvidas tu usuario o contraseña, te enviamos ahí un código para recuperar el acceso.';
+
+  @override
+  String get registroCorreoVacio => 'Escribe un correo de respaldo.';
+
+  @override
+  String get registroCorreoInvalido =>
+      'Revisa el correo. Ejemplo: ana.roca@correo.bo';
+
+  @override
+  String get registroLegalTitulo => 'Antes de crear tu cuenta';
+
+  @override
+  String registroLegalMayorDeEdad(int edad) {
+    return 'Soy mayor de $edad años';
+  }
+
+  @override
+  String registroLegalMayorDeEdadFalta(int edad) {
+    return 'Para usar DronAgro debes ser mayor de $edad años.';
+  }
+
+  @override
+  String get registroLegalAcepto =>
+      'Acepto los Términos y la Política de privacidad';
+
+  @override
+  String get registroLegalAceptoFalta =>
+      'Acepta los Términos y la Política de privacidad para crear tu cuenta.';
+
+  @override
+  String get registroLegalLeerTerminos => 'Leer los Términos';
+
+  @override
+  String get registroLegalLeerPrivacidad => 'Leer la Política de privacidad';
+
+  @override
+  String get registroLegalTerminos => 'Términos y condiciones';
+
+  @override
+  String get registroLegalPrivacidad => 'Política de privacidad';
+
+  @override
+  String registroLegalVersion(String version, String fecha) {
+    return 'Versión $version · vigente desde el $fecha';
+  }
+
+  @override
+  String registroLegalVersionSinFecha(String version) {
+    return 'Versión $version';
+  }
+
+  @override
+  String get registroLegalAbrirEnNavegador =>
+      'Para leerla, copia la dirección y ábrela en el navegador de tu teléfono.';
+
+  @override
+  String get registroLegalCopiar => 'Copiar la dirección';
+
+  @override
+  String get registroLegalCopiada => 'Dirección copiada';
+
+  @override
+  String get registroLegalCargando =>
+      'Cargando los términos y la política de privacidad';
+
+  @override
+  String get registroLegalSinConexion =>
+      'Necesitas conexión para registrarte. Revisa tu señal y vuelve a intentarlo.';
+
+  @override
+  String get registroLegalError =>
+      'No pudimos cargar los términos y la política de privacidad. Vuelve a intentarlo.';
+
+  @override
+  String get registroLegalReintentar => 'Reintentar';
+
+  @override
+  String get registroLegalCambiaron =>
+      'Los términos cambiaron, revísalos y acéptalos de nuevo.';
+
+  @override
   String get chatTitulo => 'Chat con el piloto';
 
   @override

@@ -1090,6 +1090,144 @@ abstract class AppLocalizations {
   /// **'Tu nombre y teléfono quedan como contacto principal. Después puedes agregar a otras personas desde tu perfil.'**
   String get registroEmpresaContactoNota;
 
+  /// Etiqueta del campo de correo en el registro de las dos apps (obligatorio para la API).
+  ///
+  /// In es, this message translates to:
+  /// **'Correo de respaldo'**
+  String get registroCorreoEtiqueta;
+
+  /// No description provided for @registroCorreoAyuda.
+  ///
+  /// In es, this message translates to:
+  /// **'Si olvidas tu usuario o contraseña, te enviamos ahí un código para recuperar el acceso.'**
+  String get registroCorreoAyuda;
+
+  /// No description provided for @registroCorreoVacio.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe un correo de respaldo.'**
+  String get registroCorreoVacio;
+
+  /// No description provided for @registroCorreoInvalido.
+  ///
+  /// In es, this message translates to:
+  /// **'Revisa el correo. Ejemplo: ana.roca@correo.bo'**
+  String get registroCorreoInvalido;
+
+  /// No description provided for @registroLegalTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Antes de crear tu cuenta'**
+  String get registroLegalTitulo;
+
+  /// Casilla obligatoria del registro; la edad la entrega GET /api/legal/vigentes.
+  ///
+  /// In es, this message translates to:
+  /// **'Soy mayor de {edad} años'**
+  String registroLegalMayorDeEdad(int edad);
+
+  /// No description provided for @registroLegalMayorDeEdadFalta.
+  ///
+  /// In es, this message translates to:
+  /// **'Para usar DronAgro debes ser mayor de {edad} años.'**
+  String registroLegalMayorDeEdadFalta(int edad);
+
+  /// No description provided for @registroLegalAcepto.
+  ///
+  /// In es, this message translates to:
+  /// **'Acepto los Términos y la Política de privacidad'**
+  String get registroLegalAcepto;
+
+  /// No description provided for @registroLegalAceptoFalta.
+  ///
+  /// In es, this message translates to:
+  /// **'Acepta los Términos y la Política de privacidad para crear tu cuenta.'**
+  String get registroLegalAceptoFalta;
+
+  /// No description provided for @registroLegalLeerTerminos.
+  ///
+  /// In es, this message translates to:
+  /// **'Leer los Términos'**
+  String get registroLegalLeerTerminos;
+
+  /// No description provided for @registroLegalLeerPrivacidad.
+  ///
+  /// In es, this message translates to:
+  /// **'Leer la Política de privacidad'**
+  String get registroLegalLeerPrivacidad;
+
+  /// No description provided for @registroLegalTerminos.
+  ///
+  /// In es, this message translates to:
+  /// **'Términos y condiciones'**
+  String get registroLegalTerminos;
+
+  /// No description provided for @registroLegalPrivacidad.
+  ///
+  /// In es, this message translates to:
+  /// **'Política de privacidad'**
+  String get registroLegalPrivacidad;
+
+  /// No description provided for @registroLegalVersion.
+  ///
+  /// In es, this message translates to:
+  /// **'Versión {version} · vigente desde el {fecha}'**
+  String registroLegalVersion(String version, String fecha);
+
+  /// No description provided for @registroLegalVersionSinFecha.
+  ///
+  /// In es, this message translates to:
+  /// **'Versión {version}'**
+  String registroLegalVersionSinFecha(String version);
+
+  /// No description provided for @registroLegalAbrirEnNavegador.
+  ///
+  /// In es, this message translates to:
+  /// **'Para leerla, copia la dirección y ábrela en el navegador de tu teléfono.'**
+  String get registroLegalAbrirEnNavegador;
+
+  /// No description provided for @registroLegalCopiar.
+  ///
+  /// In es, this message translates to:
+  /// **'Copiar la dirección'**
+  String get registroLegalCopiar;
+
+  /// No description provided for @registroLegalCopiada.
+  ///
+  /// In es, this message translates to:
+  /// **'Dirección copiada'**
+  String get registroLegalCopiada;
+
+  /// No description provided for @registroLegalCargando.
+  ///
+  /// In es, this message translates to:
+  /// **'Cargando los términos y la política de privacidad'**
+  String get registroLegalCargando;
+
+  /// No description provided for @registroLegalSinConexion.
+  ///
+  /// In es, this message translates to:
+  /// **'Necesitas conexión para registrarte. Revisa tu señal y vuelve a intentarlo.'**
+  String get registroLegalSinConexion;
+
+  /// No description provided for @registroLegalError.
+  ///
+  /// In es, this message translates to:
+  /// **'No pudimos cargar los términos y la política de privacidad. Vuelve a intentarlo.'**
+  String get registroLegalError;
+
+  /// No description provided for @registroLegalReintentar.
+  ///
+  /// In es, this message translates to:
+  /// **'Reintentar'**
+  String get registroLegalReintentar;
+
+  /// No description provided for @registroLegalCambiaron.
+  ///
+  /// In es, this message translates to:
+  /// **'Los términos cambiaron, revísalos y acéptalos de nuevo.'**
+  String get registroLegalCambiaron;
+
   /// No description provided for @chatTitulo.
   ///
   /// In es, this message translates to:

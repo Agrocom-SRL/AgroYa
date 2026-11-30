@@ -17,6 +17,7 @@ import 'package:agrocom_field/nucleo/marketplace/proveedor/acceso/presentation/r
 import 'package:agrocom_field/nucleo/marketplace/proveedor/ejecucion/data/ejecucion_demo.dart';
 import 'package:agrocom_field/nucleo/marketplace/proveedor/ejecucion/domain/ejecucion.dart';
 import 'package:agrocom_field/nucleo/marketplace/proveedor/ejecucion/presentation/ejecucion_cubits.dart';
+import 'package:agrocom_field/nucleo/legal/domain/legal.dart';
 import 'package:decimal/decimal.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -106,6 +107,11 @@ final _persona = DatosPersona(
   telefono: '70012345',
   usuario: 'carlos.mamani',
   contrasena: '0000abcd',
+  correo: 'respaldo@correo.bo',
+  aceptacion: AceptacionLegal(
+    terminosVersion: '2026-3',
+    privacidadVersion: '2026-3',
+  ),
   licenciaNumero: 'L-1',
   licenciaVence: DateTime(2027),
   categoriaHabilitacion: 'A',

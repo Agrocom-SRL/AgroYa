@@ -6,6 +6,7 @@ import '../../../../../l10n/app_localizations.dart';
 import '../../../../camara/selector_imagen.dart';
 import '../../../../evidencias/compresor_adaptativo.dart';
 import '../../../../evidencias/compresor_evidencia.dart';
+import '../../../../legal/domain/legal.dart';
 import '../../../dominio/falla.dart';
 import '../domain/acceso_proveedor.dart';
 
@@ -23,6 +24,7 @@ class RegistroEstado {
     this.fotoError,
     this.cuentaExistente = false,
     this.tipoCuentaExistente,
+    this.vigentesNuevas,
   });
 
   /// Fotos elegidas, ya comprimidas a menos de 300 KB, por tipo.
@@ -42,6 +44,10 @@ class RegistroEstado {
   final bool cuentaExistente;
   final String? tipoCuentaExistente;
 
+  /// Las versiones legales de un `422 version_legal_desactualizada`: la
+  /// pantalla las muestra y pide aceptarlas de nuevo.
+  final VersionesLegales? vigentesNuevas;
+
   bool get fotosObligatoriasListas => TipoFotoDron.values
       .where((t) => t.obligatoria)
       .every((t) => fotos.containsKey(t));
@@ -58,6 +64,7 @@ class RegistroEstado {
     String? Function()? fotoError,
     bool? cuentaExistente,
     String? Function()? tipoCuentaExistente,
+    VersionesLegales? Function()? vigentesNuevas,
   }) => RegistroEstado(
     fotos: fotos ?? this.fotos,
     enviando: enviando ?? this.enviando,
@@ -70,6 +77,9 @@ class RegistroEstado {
     tipoCuentaExistente: tipoCuentaExistente != null
         ? tipoCuentaExistente()
         : this.tipoCuentaExistente,
+    vigentesNuevas: vigentesNuevas != null
+        ? vigentesNuevas()
+        : this.vigentesNuevas,
   );
 }
 
@@ -139,6 +149,7 @@ class RegistroCubit extends Cubit<RegistroEstado> {
         mensaje: () => null,
         erroresPorCampo: const {},
         cuentaExistente: false,
+        vigentesNuevas: () => null,
       ),
     );
     try {
@@ -178,6 +189,10 @@ class RegistroCubit extends Cubit<RegistroEstado> {
           tipoCuentaExistente: () => e.tipoCuenta,
         ),
       );
+    } on VersionLegalDesactualizada catch (e) {
+      // No se creó nada: el aviso va en el bloque legal, junto a la casilla
+      // que se desmarca.
+      emit(state.copiarCon(enviando: false, vigentesNuevas: () => e.vigentes));
     } on SinConexion {
       emit(
         state.copiarCon(

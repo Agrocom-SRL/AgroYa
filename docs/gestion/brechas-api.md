@@ -37,6 +37,7 @@ La capa de datos ya cubre estas rutas (ADR 0020); falta la pantalla que las use.
 | `POST` y `DELETE /api/terrenos/{id}/fotos` | Galería de fotos del terreno al crearlo o editarlo (cliente); verlas en el detalle de la solicitud abierta (piloto). |
 | `GET` y `POST /api/solicitudes/{id}/pago-confirmado` | «Ya recibí el pago» del proveedor titular en el servicio finalizado; el cliente ve el pago confirmado en el seguimiento. |
 | `POST /api/dispositivos` y `DELETE /api/dispositivos/{token}` | Sin pantalla: se llaman al iniciar y cerrar sesión cuando exista un proveedor de push que entregue el token. |
+| `contacto` de `GET /api/legal/vigentes` (correo, teléfono y WhatsApp de soporte) | El registro usa de esa respuesta solo las versiones, las páginas y la edad mínima (`nucleo/legal`); el contacto iría en la ayuda del menú ⋮ y en Privacidad y datos. |
 
 ## Piloto: datos que llegan del catálogo y no se guardan
 

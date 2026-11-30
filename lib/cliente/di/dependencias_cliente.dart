@@ -13,6 +13,9 @@ import '../../nucleo/api/marketplace_http.dart';
 import '../../nucleo/auth/token_store.dart';
 import '../../nucleo/camara/selector_imagen.dart';
 import '../../nucleo/evidencias/compresor_adaptativo.dart';
+import '../../nucleo/legal/data/legal_demo.dart';
+import '../../nucleo/legal/data/legal_red.dart';
+import '../../nucleo/legal/domain/legal.dart';
 import '../../nucleo/marketplace/foto_perfil/foto_perfil_repositorio.dart';
 import '../../nucleo/marketplace/foto_preparador.dart';
 import '../../nucleo/marketplace/pago/pago_confirmado.dart';
@@ -121,11 +124,13 @@ class DependenciasCliente {
     ConectividadServicio? conectividad,
     CuentaSeguridadRepositorio? seguridad,
     GestorPermisos? permisos,
+    LegalRepositorio? legal,
   }) : propiedades =
            propiedades ?? PropiedadesDemo(solicitud, latencia: Duration.zero),
        conectividad = conectividad ?? ConectividadFalsa(),
        seguridad = seguridad ?? CuentaSeguridadDemo(),
-       permisos = permisos ?? GestorPermisosEnMemoria();
+       permisos = permisos ?? GestorPermisosEnMemoria(),
+       legal = legal ?? LegalDemo();
 
   /// Repositorios en memoria con datos ficticios (`MODO_DEMO`, ADR 0010).
   ///
@@ -310,6 +315,7 @@ class DependenciasCliente {
       conectividad: ConectividadReal(),
       seguridad: CuentaSeguridadRed(api: api, tokenStore: tokenStore),
       permisos: GestorPermisosPlataforma(),
+      legal: LegalRed(api),
     );
   }
 
@@ -372,6 +378,10 @@ class DependenciasCliente {
   /// pide al tomar una foto, nunca al abrir la app.
   final GestorPermisos permisos;
 
+  /// Versiones legales vigentes que el registro muestra y acepta
+  /// (`GET /api/legal/vigentes`); en demo y pruebas, las de [LegalDemo].
+  final LegalRepositorio legal;
+
   /// Desbloqueo con huella o rostro (ADR 0026). Solo en la app real: la demo
   /// no guarda sesión.
   final BloqueoBiometrico? bloqueo;
@@ -404,6 +414,7 @@ class DependenciasCliente {
       RepositoryProvider<FotoPerfilRepositorio>.value(value: fotoPerfil),
       RepositoryProvider<CuentaSeguridadRepositorio>.value(value: seguridad),
       RepositoryProvider<GestorPermisos>.value(value: permisos),
+      RepositoryProvider<LegalRepositorio>.value(value: legal),
       RepositoryProvider<FotosTerrenoRepositorio>.value(value: fotosTerreno),
       RepositoryProvider<PagosRepositorio>.value(value: pagos),
       RepositoryProvider<PreparadorFoto>.value(value: preparadorFoto),

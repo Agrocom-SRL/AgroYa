@@ -9,6 +9,9 @@ import '../../../../auth/cuenta/presentation/cuenta_ya_registrada_pantalla.dart'
 import '../../../../auth/cuenta/presentation/recuperar_acceso_pantalla.dart';
 import '../../../../auth/cuenta/presentation/verificar_telefono_hoja.dart';
 import '../../../../camara/selector_imagen.dart';
+import '../../../../legal/domain/legal.dart';
+import '../../../../legal/presentation/bloque_legal_registro.dart';
+import '../../../../legal/presentation/legal_cubit.dart';
 import '../../../../ui/componentes/barra_acciones_campo.dart';
 import '../../../../ui/componentes/boton_secundario_campo.dart';
 import '../../../../ui/componentes/encabezado_de_marca.dart';
@@ -53,8 +56,11 @@ Future<void> abrirRegistro(BuildContext context) {
   );
 }
 
-/// El alta del piloto independiente en cuatro pasos: sus datos, su licencia,
-/// su dron y las fotos del dron. Un administrador lo aprueba antes de que
+/// El alta del piloto independiente en cuatro pasos: sus datos (con el
+/// correo de respaldo), su licencia, su dron y las fotos del dron; antes de
+/// «Crear cuenta», en el último paso, la mayoría de edad y la aceptación de
+/// los términos y la privacidad vigentes, que se cargan al abrir el registro
+/// (`GET /api/legal/vigentes`). Un administrador lo aprueba antes de que
 /// pueda ver solicitudes.
 ///
 /// Con el lenguaje de «Publicar solicitud» del cliente: cabecera con la
@@ -111,12 +117,27 @@ class _RegistroProveedorPantallaState extends State<RegistroProveedorPantalla> {
   final _anio = TextEditingController();
   final _capacidad = TextEditingController();
   final _pasada = TextEditingController();
+  final _correo = TextEditingController();
 
   DateTime? _fechaNacimiento;
   DateTime? _fechaVence;
 
+  /// Versiones legales vigentes; se piden al abrir el registro para que
+  /// estén listas al llegar al último paso.
+  late final LegalCubit _legal;
+  bool _mayorDeEdad = false;
+  bool _aceptaLegal = false;
+  bool _intentoCrear = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _legal = LegalCubit(context.read<LegalRepositorio>())..cargar();
+  }
+
   @override
   void dispose() {
+    _legal.close();
     for (final c in [
       _nombres,
       _apellidos,
@@ -134,6 +155,7 @@ class _RegistroProveedorPantallaState extends State<RegistroProveedorPantalla> {
       _anio,
       _capacidad,
       _pasada,
+      _correo,
     ]) {
       c.dispose();
     }
@@ -181,9 +203,18 @@ class _RegistroProveedorPantallaState extends State<RegistroProveedorPantalla> {
     }
     if (_paso < 3) {
       setState(() => _paso++);
-    } else {
-      _enviar();
+      return;
     }
+    // Crear la cuenta exige las dos casillas y las versiones vigentes; si
+    // la cuenta ya se creó y se reintenta un paso posterior, ya no.
+    final creaCuenta =
+        context.read<RegistroCubit>().state.paso == PasoRegistro.cuenta;
+    if (creaCuenta &&
+        (_legal.state.vigentes == null || !_mayorDeEdad || !_aceptaLegal)) {
+      setState(() => _intentoCrear = true);
+      return;
+    }
+    _enviar();
   }
 
   void _enviar() {
@@ -198,6 +229,11 @@ class _RegistroProveedorPantallaState extends State<RegistroProveedorPantalla> {
       licenciaNumero: _licencia.text,
       licenciaVence: _fechaVence!,
       categoriaHabilitacion: _categoria.text,
+      correo: _correo.text.trim(),
+      aceptacion: AceptacionLegal(
+        terminosVersion: _legal.state.vigentes?.terminos.version ?? '',
+        privacidadVersion: _legal.state.vigentes?.privacidad.version ?? '',
+      ),
     );
     final dron = DatosDron(
       marca: _marca.text,
@@ -277,6 +313,12 @@ class _RegistroProveedorPantallaState extends State<RegistroProveedorPantalla> {
       'username',
       'password',
       'nombre',
+      'email',
+    };
+    const legal = {
+      'mayor_de_edad',
+      'acepta_terminos_version',
+      'acepta_privacidad_version',
     };
     const licencia = {
       'licencia_numero',
@@ -285,6 +327,7 @@ class _RegistroProveedorPantallaState extends State<RegistroProveedorPantalla> {
     };
     if (errores.keys.any(persona.contains)) return 0;
     if (errores.keys.any(licencia.contains)) return 1;
+    if (errores.keys.any(legal.contains)) return 3;
     return 2;
   }
 
@@ -341,9 +384,45 @@ class _RegistroProveedorPantallaState extends State<RegistroProveedorPantalla> {
           ayuda: l10n.cuentaContrasenaMinimo(ReglasContrasena.largoMinimo),
           validator: ReglasContrasena.validarNueva,
         ),
+        _campo(
+          l10n.registroCorreoEtiqueta,
+          _correo,
+          teclado: TextInputType.emailAddress,
+          errorServidor: errores['email'],
+          mayusculas: TextCapitalization.none,
+          ayuda: l10n.registroCorreoAyuda,
+          validator: validarCorreoRespaldo(l10n),
+        ),
       ],
     ),
   );
+
+  /// Mayoría de edad y aceptación legal, al pie del último paso, mientras la
+  /// cuenta no se haya creado.
+  Widget _bloqueLegal(RegistroEstado estado) {
+    final errores = estado.erroresPorCampo;
+    return BlocBuilder<LegalCubit, EstadoLegal>(
+      bloc: _legal,
+      builder: (context, legal) => Padding(
+        padding: const EdgeInsets.only(top: EspaciadoCampo.xl),
+        child: BloqueLegalRegistro(
+          titulo: AppLocalizations.of(context).registroLegalTitulo,
+          estado: legal,
+          mayorDeEdad: _mayorDeEdad,
+          aceptaLegal: _aceptaLegal,
+          mostrarFaltantes: _intentoCrear,
+          habilitado: !estado.enviando,
+          errorMayorDeEdad: errores['mayor_de_edad'],
+          errorLegal:
+              errores['acepta_terminos_version'] ??
+              errores['acepta_privacidad_version'],
+          alReintentar: _legal.cargar,
+          alCambiarMayorDeEdad: (v) => setState(() => _mayorDeEdad = v),
+          alCambiarAceptaLegal: (v) => setState(() => _aceptaLegal = v),
+        ),
+      ),
+    );
+  }
 
   Widget _pasoLicencia(Map<String, String> errores) => Form(
     key: _claves[1],
@@ -450,9 +529,27 @@ class _RegistroProveedorPantallaState extends State<RegistroProveedorPantalla> {
 
   @override
   Widget build(BuildContext context) {
-    return BlocListener<RegistroCubit, RegistroEstado>(
-      listenWhen: (a, b) => b.cuentaExistente && !a.cuentaExistente,
-      listener: (context, e) => _avisarCuentaExistente(e.tipoCuentaExistente),
+    return MultiBlocListener(
+      listeners: [
+        BlocListener<RegistroCubit, RegistroEstado>(
+          listenWhen: (a, b) => b.cuentaExistente && !a.cuentaExistente,
+          listener: (context, e) =>
+              _avisarCuentaExistente(e.tipoCuentaExistente),
+        ),
+        // `422 version_legal_desactualizada`: se muestran las vigentes
+        // nuevas y se desmarca la aceptación para que la persona las revise.
+        BlocListener<RegistroCubit, RegistroEstado>(
+          listenWhen: (a, b) =>
+              b.vigentesNuevas != null && b.vigentesNuevas != a.vigentesNuevas,
+          listener: (context, e) {
+            _legal.cambiaron(e.vigentesNuevas!);
+            setState(() {
+              _aceptaLegal = false;
+              _paso = 3;
+            });
+          },
+        ),
+      ],
       child: _consumidor(context),
     );
   }
@@ -564,6 +661,8 @@ class _RegistroProveedorPantallaState extends State<RegistroProveedorPantalla> {
                           2 => _pasoDron(errores),
                           _ => _PasoFotos(estado: estado),
                         },
+                        if (_paso == 3 && estado.paso == PasoRegistro.cuenta)
+                          _bloqueLegal(estado),
                       ],
                     ),
                   ),

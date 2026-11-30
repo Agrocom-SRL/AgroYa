@@ -2,6 +2,8 @@ import 'dart:typed_data';
 
 import 'package:decimal/decimal.dart';
 
+import '../../../../legal/domain/legal.dart';
+
 /// Quién está dentro: lo mínimo para saludar y saber con qué rol opera.
 class SesionProveedor {
   const SesionProveedor({
@@ -77,7 +79,8 @@ class AccesoProveedorExcepcion implements Exception {
 }
 
 /// Datos de la persona y su licencia para el alta de un proveedor
-/// independiente (`POST /api/proveedores/registro`).
+/// independiente (`POST /api/proveedores/registro`), con el correo de
+/// respaldo y la [aceptacion] legal (mayoría de edad y versiones aceptadas).
 class DatosPersona {
   const DatosPersona({
     required this.nombres,
@@ -90,6 +93,8 @@ class DatosPersona {
     required this.licenciaNumero,
     required this.licenciaVence,
     required this.categoriaHabilitacion,
+    required this.correo,
+    required this.aceptacion,
     this.razonSocial,
     this.documentoFiscal,
   });
@@ -104,6 +109,13 @@ class DatosPersona {
   final String licenciaNumero;
   final DateTime licenciaVence;
   final String categoriaHabilitacion;
+
+  /// Correo de respaldo (`email`): ahí llega el código para recuperar el
+  /// acceso o cambiar el teléfono.
+  final String correo;
+
+  /// `mayor_de_edad` y las versiones legales aceptadas.
+  final AceptacionLegal aceptacion;
 
   /// Si no se escribe, se usa el nombre completo.
   final String? razonSocial;
@@ -169,7 +181,9 @@ abstract interface class AccesoProveedorRepositorio {
   });
 
   /// Crea el proveedor independiente (queda `pendiente` hasta que un
-  /// administrador lo aprueba). No inicia sesión.
+  /// administrador lo aprueba). No inicia sesión. Lanza
+  /// [AccesoProveedorExcepcion], o [VersionLegalDesactualizada] si las
+  /// versiones aceptadas ya no son las vigentes.
   Future<void> registrar(DatosPersona datos);
 
   /// Revoca el dispositivo, borra el token y descarta lo que el próximo

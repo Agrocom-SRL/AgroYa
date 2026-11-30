@@ -193,6 +193,12 @@ void main() {
           find.bySemanticsLabel('Contraseña'),
           'segura123',
         );
+        await tester.enterText(
+          find.bySemanticsLabel('Correo de respaldo'),
+          'ana.roca@correo.bo',
+        );
+        await _tocar(tester, find.byKey(const Key('registro-mayor-de-edad')));
+        await _tocar(tester, find.byKey(const Key('registro-acepta-legal')));
         await _tocar(tester, find.byKey(const Key('registro-crear')));
         await tester.enterText(find.bySemanticsLabel('Teléfono'), '77123456');
         await _tocar(tester, find.byKey(const Key('registro-crear')));

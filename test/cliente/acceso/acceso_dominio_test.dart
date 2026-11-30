@@ -2,6 +2,7 @@ import 'package:agrocom_field/cliente/acceso/data/acceso_demo.dart';
 import 'package:agrocom_field/cliente/acceso/domain/acceso_repositorio.dart';
 import 'package:agrocom_field/cliente/acceso/domain/reglas_acceso.dart';
 import 'package:agrocom_field/cliente/demo/almacen_demo_cliente.dart';
+import 'package:agrocom_field/nucleo/legal/domain/legal.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -113,6 +114,11 @@ void main() {
               telefono: '77123456',
               usuario: AccesoDemo.usuarioOcupado,
               contrasena: 'segura123',
+              correo: 'respaldo@correo.bo',
+              aceptacion: AceptacionLegal(
+                terminosVersion: '2026-3',
+                privacidadVersion: '2026-3',
+              ),
             ),
           ),
           throwsA(
@@ -129,6 +135,11 @@ void main() {
             telefono: '77123456',
             usuario: 'ana.finca',
             contrasena: 'segura123',
+            correo: 'respaldo@correo.bo',
+            aceptacion: AceptacionLegal(
+              terminosVersion: '2026-3',
+              privacidadVersion: '2026-3',
+            ),
           ),
         );
         expect(sesion.nombre, 'Ana Roca');

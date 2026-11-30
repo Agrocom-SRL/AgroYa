@@ -7,6 +7,9 @@ import '../../../nucleo/auth/cuenta/domain/cuenta_seguridad.dart';
 import '../../../nucleo/auth/cuenta/presentation/cuenta_ya_registrada_pantalla.dart';
 import '../../../nucleo/auth/cuenta/presentation/recuperar_acceso_pantalla.dart';
 import '../../../nucleo/auth/cuenta/presentation/verificar_telefono_hoja.dart';
+import '../../../nucleo/legal/domain/legal.dart';
+import '../../../nucleo/legal/presentation/bloque_legal_registro.dart';
+import '../../../nucleo/legal/presentation/legal_cubit.dart';
 import '../../../nucleo/marketplace/ui/aviso_marketplace.dart';
 import '../../../nucleo/marketplace/ui/boton_principal_marketplace.dart';
 import '../../../nucleo/marketplace/ui/campo_formulario_marketplace.dart';
@@ -19,9 +22,12 @@ import 'formulario_acceso_estado.dart';
 import 'lienzo_acceso.dart';
 import 'registro_cliente_cubit.dart';
 
-/// Registro del cliente en dos bloques: quién eres y cómo entras. Los
-/// errores que devuelve el servidor se muestran junto a su campo; sin red,
-/// el formulario conserva lo escrito.
+/// Registro del cliente en tres bloques: quién eres, cómo entras (con el
+/// correo de respaldo) y, antes de crear la cuenta, la mayoría de edad y la
+/// aceptación de los términos y la privacidad vigentes, que se cargan al
+/// abrir la pantalla (`GET /api/legal/vigentes`). Los errores que devuelve el
+/// servidor se muestran junto a su campo; sin red, el formulario conserva lo
+/// escrito.
 class RegistroClientePantalla extends StatelessWidget {
   const RegistroClientePantalla({
     required this.alEntrar,
@@ -58,9 +64,17 @@ class RegistroClientePantalla extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (context) =>
-          RegistroClienteCubit(context.read<AccesoRepositorio>()),
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider(
+          create: (context) =>
+              RegistroClienteCubit(context.read<AccesoRepositorio>()),
+        ),
+        BlocProvider(
+          create: (context) =>
+              LegalCubit(context.read<LegalRepositorio>())..cargar(),
+        ),
+      ],
       child: MultiBlocListener(
         listeners: [
           BlocListener<RegistroClienteCubit, FormularioAccesoEstado>(
@@ -111,12 +125,15 @@ class _FormularioState extends State<_Formulario> {
   final _razonSocial = TextEditingController();
   final _documentoFiscal = TextEditingController();
   final _cargo = TextEditingController();
+  final _correo = TextEditingController();
 
   /// «Asociar a una empresa»: el registro es siempre de una persona; con el
   /// interruptor, además crea la empresa y deja a quien se registra como su
   /// contacto principal.
   bool _conEmpresa = false;
   bool _intentado = false;
+  bool _mayorDeEdad = false;
+  bool _aceptaLegal = false;
 
   @override
   void dispose() {
@@ -127,12 +144,22 @@ class _FormularioState extends State<_Formulario> {
     _razonSocial.dispose();
     _documentoFiscal.dispose();
     _cargo.dispose();
+    _correo.dispose();
     super.dispose();
   }
 
   void _enviar() {
     setState(() => _intentado = true);
-    if (!(_formulario.currentState?.validate() ?? false)) return;
+    final formularioValido = _formulario.currentState?.validate() ?? false;
+    // Sin las versiones vigentes no se puede registrar: el bloque legal ya
+    // muestra la carga, el error o la falta de red con «Reintentar».
+    final vigentes = context.read<LegalCubit>().state.vigentes;
+    if (!formularioValido ||
+        vigentes == null ||
+        !_mayorDeEdad ||
+        !_aceptaLegal) {
+      return;
+    }
     FocusScope.of(context).unfocus();
     context.read<RegistroClienteCubit>().enviar(
       DatosRegistroCliente(
@@ -140,6 +167,8 @@ class _FormularioState extends State<_Formulario> {
         telefono: _telefono.text.trim(),
         usuario: _usuario.text.trim(),
         contrasena: _contrasena.text,
+        correo: _correo.text.trim(),
+        aceptacion: AceptacionLegal.de(vigentes),
         tipo: _conEmpresa ? TipoCliente.empresa : TipoCliente.persona,
         razonSocial: _conEmpresa ? _razonSocial.text : null,
         documentoFiscal: _conEmpresa ? _documentoFiscal.text : null,
@@ -157,7 +186,17 @@ class _FormularioState extends State<_Formulario> {
     final texto = Theme.of(context).textTheme;
     final cubit = context.read<RegistroClienteCubit>();
     final t = AppLocalizations.of(context);
-    return BlocBuilder<RegistroClienteCubit, FormularioAccesoEstado>(
+    final legal = context.watch<LegalCubit>().state;
+    return BlocConsumer<RegistroClienteCubit, FormularioAccesoEstado>(
+      // `422 version_legal_desactualizada`: se muestran las vigentes nuevas y
+      // se desmarca la aceptación para que la persona las revise.
+      listenWhen: (antes, ahora) =>
+          ahora.vigentesNuevas != null &&
+          ahora.vigentesNuevas != antes.vigentesNuevas,
+      listener: (context, estado) {
+        context.read<LegalCubit>().cambiaron(estado.vigentesNuevas!);
+        setState(() => _aceptaLegal = false);
+      },
       builder: (context, estado) {
         final mensaje = estado.mensajeFallo(t);
         Widget bloque(String titulo) => Padding(
@@ -334,7 +373,7 @@ class _FormularioState extends State<_Formulario> {
                   enabled: !estado.enviando,
                   obscureText: true,
                   keyboardType: TextInputType.visiblePassword,
-                  textInputAction: TextInputAction.done,
+                  textInputAction: TextInputAction.next,
                   autofillHints: const [AutofillHints.newPassword],
                   ayuda: l10n.cuentaContrasenaMinimo(
                     ReglasAcceso.largoMinimoContrasena,
@@ -342,7 +381,40 @@ class _FormularioState extends State<_Formulario> {
                   validator: ReglasAcceso.contrasenaNueva,
                   errorServidor: estado.porCampo[CampoAcceso.contrasena],
                   onChanged: (_) => cubit.campoEditado(CampoAcceso.contrasena),
-                  onFieldSubmitted: (_) => _enviar(),
+                ),
+                const SizedBox(height: EspaciadoCampo.l),
+                CampoFormularioMarketplace(
+                  key: const Key('registro-correo'),
+                  etiqueta: t.registroCorreoEtiqueta,
+                  controller: _correo,
+                  enabled: !estado.enviando,
+                  keyboardType: TextInputType.emailAddress,
+                  textInputAction: TextInputAction.done,
+                  autofillHints: const [AutofillHints.email],
+                  ayuda: t.registroCorreoAyuda,
+                  validator: validarCorreoRespaldo(t),
+                  errorServidor: estado.porCampo[CampoAcceso.correo],
+                  onChanged: (_) => cubit.campoEditado(CampoAcceso.correo),
+                ),
+                const SizedBox(height: EspaciadoCampo.xl),
+                bloque(t.registroLegalTitulo),
+                BloqueLegalRegistro(
+                  estado: legal,
+                  mayorDeEdad: _mayorDeEdad,
+                  aceptaLegal: _aceptaLegal,
+                  mostrarFaltantes: _intentado,
+                  habilitado: !estado.enviando,
+                  errorMayorDeEdad: estado.porCampo[CampoAcceso.mayorDeEdad],
+                  errorLegal: estado.porCampo[CampoAcceso.aceptaLegal],
+                  alReintentar: context.read<LegalCubit>().cargar,
+                  alCambiarMayorDeEdad: (v) {
+                    setState(() => _mayorDeEdad = v);
+                    cubit.campoEditado(CampoAcceso.mayorDeEdad);
+                  },
+                  alCambiarAceptaLegal: (v) {
+                    setState(() => _aceptaLegal = v);
+                    cubit.campoEditado(CampoAcceso.aceptaLegal);
+                  },
                 ),
                 const SizedBox(height: EspaciadoCampo.xl),
                 BotonPrincipalMarketplace(
