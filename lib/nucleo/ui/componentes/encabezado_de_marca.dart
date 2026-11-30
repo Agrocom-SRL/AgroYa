@@ -152,13 +152,21 @@ class EncabezadoDeMarca extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(
-                  l10n.marcaNombre,
-                  style: (compacto ? texto.titleLarge : texto.headlineMedium)
-                      ?.copyWith(
-                        color: colorTexto,
-                        fontWeight: FontWeight.w800,
-                      ),
+                // El nombre es una sola palabra: con el texto muy ampliado en
+                // un teléfono angosto se achica para caber, nunca se parte.
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    l10n.marcaNombre,
+                    maxLines: 1,
+                    softWrap: false,
+                    style: (compacto ? texto.titleLarge : texto.headlineMedium)
+                        ?.copyWith(
+                          color: colorTexto,
+                          fontWeight: FontWeight.w800,
+                        ),
+                  ),
                 ),
                 const SizedBox(height: EspaciadoCampo.xs),
                 DistintivoRol(rol: rol, sobreFoto: sobreFoto),
