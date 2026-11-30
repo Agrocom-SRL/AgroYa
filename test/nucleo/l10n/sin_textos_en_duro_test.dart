@@ -119,8 +119,6 @@ const _literalesExentos = <String, String>{
       'Mensaje de un assert (solo desarrollo).',
   'lib/nucleo/marketplace/ui/estado_vacio_marketplace.dart::La etiqueta y la acción van juntas':
       'Mensaje de un assert (solo desarrollo).',
-  'lib/nucleo/ui/componentes/calendario_bloques_campo.dart::Un calendario plegable necesita la etiqueta de su resumen.':
-      'Mensaje de un assert (solo desarrollo).',
 };
 
 /// Archivos exentos, con su motivo.

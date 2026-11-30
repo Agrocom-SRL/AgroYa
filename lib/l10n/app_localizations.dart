@@ -4079,18 +4079,6 @@ abstract class AppLocalizations {
   /// **'{mes} de {anio}'**
   String componentesMesDeAnio(String mes, String anio);
 
-  /// Acción visible de la fila resumen del calendario plegado: vuelve a abrirlo.
-  ///
-  /// In es, this message translates to:
-  /// **'Cambiar'**
-  String get componentesCalendarioCambiar;
-
-  /// Lo que anuncia el lector de pantalla en la fila resumen del calendario plegado (es un botón que lo vuelve a abrir).
-  ///
-  /// In es, this message translates to:
-  /// **'{etiqueta}: {fecha}. Cambiar'**
-  String componentesCalendarioResumen(String etiqueta, String fecha);
-
   /// Valor de un cuadro Año, Mes o Día del selector de fecha que todavía no se eligió.
   ///
   /// In es, this message translates to:
