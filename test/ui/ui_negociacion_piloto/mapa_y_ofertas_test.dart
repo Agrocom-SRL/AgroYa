@@ -544,8 +544,8 @@ void main() {
       await abrir(tester, id: 1);
       await tester.tap(find.text('Ofertar'));
       await tester.pumpAndSettle();
-      expect(find.text('Negociación con el cliente'), findsOneWidget);
-      expect(find.text('Enviar 121'), findsOneWidget);
+      expect(find.text('Negociación'), findsOneWidget);
+      expect(find.text('Aceptar Bs 121/ha'), findsOneWidget);
     });
 
     testWidgets('una solicitud con negociación cerrada no admite ofertar', (
@@ -675,10 +675,13 @@ void main() {
         await abrir(tester);
         await tester.tap(find.text('Santa Cruz de la Sierra'));
         await esperar(tester);
-        expect(find.text('Negociación con el cliente'), findsOneWidget);
-        await tester.tap(find.text('Aceptar 122'));
+        expect(find.text('Negociación'), findsOneWidget);
+        await tester.tap(find.text('Aceptar Bs 122/ha'));
         await esperar(tester);
         expect(find.textContaining('la solicitud es tuya'), findsOneWidget);
+        // La negociación entra con la transición de detalle: se espera a
+        // que termine para que la captura no mezcle las dos páginas.
+        await tester.pump(const Duration(milliseconds: 400));
         await decodificarImagenes(tester);
         await golden(tester, 'ofertas_adjudicada_412x915_x1');
         await tester.tap(find.text('Ver mis ofertas'));

@@ -13,8 +13,10 @@ import '../../../nucleo/ui/tokens_campo.dart';
 
 /// Lo que el cliente decidió en la hoja: el precio por hectárea de su
 /// contraoferta y el mensaje opcional con que lo explica (viaja como
-/// `justificacion_precio`). El total no forma parte: lo calcula el servidor.
-typedef ContraofertaEscrita = ({Decimal precio, String? mensaje});
+/// `justificacion_precio`). Con [aceptar] eligió aceptar la oferta vigente
+/// del piloto tal cual (quien abrió la hoja sigue el camino de aceptar, con
+/// su confirmación). El total no forma parte: lo calcula el servidor.
+typedef ContraofertaEscrita = ({Decimal precio, String? mensaje, bool aceptar});
 
 /// Abre la hoja «Contraofertar» (handoff 1j). [ronda] es la que tendría la
 /// respuesta (la oferta vigente más uno: el servidor numera las ofertas por
@@ -37,9 +39,14 @@ Future<ContraofertaEscrita?> mostrarHojaContraoferta(
   ),
 );
 
-/// Contenido de la hoja: las dos referencias (su oferta y tu precio
-/// inicial), el selector −/+ de a Bs 1, el total en vivo, el mensaje
-/// opcional y «Enviar contraoferta».
+/// Contenido de la hoja, con el mismo lenguaje que la negociación del
+/// piloto: la oferta vigente del piloto en su tarjeta ámbar tenue
+/// (`TarjetaPrecioContraparteCampo`) con tu precio inicial como referencia,
+/// el selector −/+ de a Bs 1 (solo la cifra; «Bs por hectárea» debajo), el
+/// total en vivo en la tarjeta clara (`TarjetaTotalCampo.liviana`), el
+/// mensaje opcional y una sola acción principal: «Contraofertar Bs X/ha»
+/// (con «Aceptar Bs Y/ha» como secundaria en verde) o, si dejaste su mismo
+/// precio, «Aceptar Bs Y/ha».
 class HojaContraoferta extends StatefulWidget {
   const HojaContraoferta({
     required this.alias,
@@ -83,11 +90,20 @@ class _HojaContraofertaState extends State<HojaContraoferta> {
     super.dispose();
   }
 
+  void _cerrar({required bool aceptar}) => Navigator.of(context).pop((
+    precio: aceptar ? widget.suOferta : _precio,
+    mensaje: aceptar ? null : JustificacionPrecio.normalizar(_mensaje.text),
+    aceptar: aceptar,
+  ));
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final paleta = context.paleta;
     final total = widget.hectareas * _precio;
+    final suPrecio = FormatoMarketplace.bsNumero(widget.suOferta);
+    final mismoPrecio = _precio == widget.suOferta;
+    final aceptarTexto = l10n.contraofertaAceptarPrecio(suPrecio);
     return Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
       child: Column(
@@ -101,37 +117,24 @@ class _HojaContraofertaState extends State<HojaContraoferta> {
               style: TipografiaCampo.tituloBloque.copyWith(color: paleta.texto),
             ),
           ),
-          const SizedBox(height: EspaciadoCampo.xs - 2),
+          const SizedBox(height: EspaciadoCampo.xs),
           Text(
             l10n.contraofertaRonda(widget.ronda),
-            style: TipografiaCampo.cuerpoSecundario.copyWith(
+            style: TipografiaCampo.ayuda.copyWith(
               color: paleta.textoSecundario,
             ),
           ),
           const SizedBox(height: EspaciadoCampo.l),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: _Referencia(
-                  clave: const ValueKey('contraoferta-su-oferta'),
-                  etiqueta: l10n.contraofertaSuOferta,
-                  valor: l10n.ofertasBsHa(
-                    FormatoMarketplace.bsNumero(widget.suOferta),
-                  ),
-                ),
-              ),
-              const SizedBox(width: EspaciadoCampo.rejilla),
-              Expanded(
-                child: _Referencia(
-                  clave: const ValueKey('contraoferta-tu-precio'),
-                  etiqueta: l10n.contraofertaTuPrecioInicial,
-                  valor: l10n.ofertasBsHa(
-                    FormatoMarketplace.bsNumero(widget.tuPrecioInicial),
-                  ),
-                ),
-              ),
-            ],
+          TarjetaPrecioContraparteCampo(
+            key: const ValueKey('contraoferta-su-oferta'),
+            titulo: l10n.contraofertaSuOferta,
+            icono: Icons.flight_rounded,
+            moneda: 'Bs',
+            cifra: suPrecio,
+            unidad: '/ha',
+            detalle: l10n.contraofertaTuPrecioReferencia(
+              FormatoMarketplace.bsNumero(widget.tuPrecioInicial),
+            ),
           ),
           const SizedBox(height: EspaciadoCampo.l),
           // La caja con el borde en el acento marca el valor que se envía.
@@ -139,7 +142,7 @@ class _HojaContraofertaState extends State<HojaContraoferta> {
             padding: const EdgeInsets.all(EspaciadoCampo.m),
             decoration: BoxDecoration(
               color: paleta.superficie,
-              borderRadius: BorderRadius.circular(RadioCampo.tarjeta),
+              borderRadius: BorderRadius.circular(RadioCampo.tarjetaCompacta),
               border: Border.all(color: paleta.acento, width: 1.5),
             ),
             child: SelectorCantidadCampo(
@@ -149,40 +152,40 @@ class _HojaContraofertaState extends State<HojaContraoferta> {
               etiqueta: l10n.contraofertaEtiquetaSelector,
               etiquetaMenos: l10n.contraofertaBajar,
               etiquetaMas: l10n.contraofertaSubir,
-              unidad: l10n.contraofertaLeyenda,
-              formato: FormatoMarketplace.bs,
+              unidad: l10n.contraofertaUnidad,
+              formato: FormatoMarketplace.bsNumero,
               lado: SelectorCantidadCampo.ladoPrecio,
               estiloValor: TipografiaCampo.cifraHeroe,
               expandido: true,
               onCambio: (v) => setState(() => _precio = v),
             ),
           ),
-          const SizedBox(height: EspaciadoCampo.l),
+          if (mismoPrecio) ...[
+            const SizedBox(height: EspaciadoCampo.s),
+            Text(
+              l10n.contraofertaMismoPrecio,
+              key: const ValueKey('contraoferta-ayuda-precio'),
+              textAlign: TextAlign.center,
+              style: TipografiaCampo.ayuda.copyWith(
+                color: paleta.textoSecundario,
+              ),
+            ),
+          ],
+          const SizedBox(height: EspaciadoCampo.m),
           Semantics(
             container: true,
             liveRegion: true,
-            child: Wrap(
+            child: TarjetaTotalCampo(
               key: const ValueKey('contraoferta-total'),
-              alignment: WrapAlignment.spaceBetween,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              spacing: EspaciadoCampo.m,
-              children: [
-                Text(
-                  l10n.contraofertaTotal(
-                    FormatoMarketplace.hectareas(widget.hectareas),
-                    FormatoMarketplace.bs(_precio),
-                  ),
-                  style: TipografiaCampo.cifraSecundaria.copyWith(
-                    color: paleta.textoSecundario,
-                  ),
-                ),
-                Text(
-                  FormatoMarketplace.bs(total),
-                  style: TipografiaCampo.cifraMedia.copyWith(
-                    color: paleta.texto,
-                  ),
-                ),
-              ],
+              liviana: true,
+              titulo: l10n.contraofertaTotalTitulo,
+              moneda: 'Bs',
+              cifra: FormatoMarketplace.bsNumero(total),
+              detalle: l10n.contraofertaTotalDetalle(
+                FormatoMarketplace.hectareas(widget.hectareas),
+                FormatoMarketplace.bsNumero(_precio),
+              ),
+              nota: l10n.negociacionNotaTotal,
             ),
           ),
           const SizedBox(height: EspaciadoCampo.l),
@@ -201,60 +204,31 @@ class _HojaContraofertaState extends State<HojaContraoferta> {
             ],
           ),
           const SizedBox(height: EspaciadoCampo.xl),
-          BotonPrimarioCampo(
-            key: const ValueKey('contraoferta-enviar'),
-            texto: l10n.ofertasEnviarContraoferta,
-            anchoCompleto: true,
-            onPressed: () => Navigator.of(context).pop((
-              precio: _precio,
-              mensaje: JustificacionPrecio.normalizar(_mensaje.text),
-            )),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// Casilla de referencia: «Su oferta / Bs 85/ha».
-class _Referencia extends StatelessWidget {
-  const _Referencia({
-    required this.clave,
-    required this.etiqueta,
-    required this.valor,
-  });
-
-  final Key clave;
-  final String etiqueta;
-  final String valor;
-
-  @override
-  Widget build(BuildContext context) {
-    final paleta = context.paleta;
-    return Semantics(
-      container: true,
-      child: Container(
-        key: clave,
-        padding: const EdgeInsets.all(EspaciadoCampo.m),
-        decoration: BoxDecoration(
-          color: paleta.fondo,
-          borderRadius: BorderRadius.circular(RadioCampo.campo),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              etiqueta,
-              style: TipografiaCampo.minimo.copyWith(
-                color: paleta.textoSecundario,
-              ),
+          if (mismoPrecio)
+            BotonPrimarioCampo(
+              key: const ValueKey('contraoferta-aceptar'),
+              texto: aceptarTexto,
+              anchoCompleto: true,
+              onPressed: () => _cerrar(aceptar: true),
+            )
+          else ...[
+            BotonSecundarioCampo(
+              key: const ValueKey('contraoferta-aceptar'),
+              texto: aceptarTexto,
+              anchoCompleto: true,
+              onPressed: () => _cerrar(aceptar: true),
             ),
-            Text(
-              valor,
-              style: TipografiaCampo.cifraMedia.copyWith(color: paleta.texto),
+            const SizedBox(height: EspaciadoCampo.s),
+            BotonPrimarioCampo(
+              key: const ValueKey('contraoferta-enviar'),
+              texto: l10n.contraofertaEnviarPrecio(
+                FormatoMarketplace.bsNumero(_precio),
+              ),
+              anchoCompleto: true,
+              onPressed: () => _cerrar(aceptar: false),
             ),
           ],
-        ),
+        ],
       ),
     );
   }

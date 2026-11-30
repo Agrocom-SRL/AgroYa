@@ -109,13 +109,15 @@ void main() {
         findsOneWidget,
       );
       expect(find.text('Bs 85/ha'), findsOneWidget);
-      expect(find.text('Bs 80/ha'), findsOneWidget);
-      expect(find.text('Bs 82'), findsOneWidget);
+      expect(find.text('Tu precio inicial: Bs 80/ha'), findsOneWidget);
+      expect(find.text('82'), findsOneWidget);
       // 210 ha × Bs 82.
       expect(find.text('Bs 17.220'), findsOneWidget);
+      expect(find.text('Contraofertar Bs 82/ha'), findsOneWidget);
+      expect(find.text('Aceptar Bs 85/ha'), findsOneWidget);
       await tester.tap(find.byKey(const ValueKey('selector-menos')));
       await tester.pump();
-      expect(find.text('Bs 81'), findsOneWidget);
+      expect(find.text('81'), findsOneWidget);
       expect(find.text('Bs 17.010'), findsOneWidget);
       await tester.enterText(
         find.descendant(
@@ -124,10 +126,67 @@ void main() {
         ),
         '  Incluye   dos pasadas  ',
       );
+      await tester.ensureVisible(
+        find.byKey(const ValueKey('contraoferta-enviar')),
+      );
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('contraoferta-enviar')));
       await tester.pumpAndSettle();
       expect(resultado?.precio, _d('81'));
       expect(resultado?.mensaje, 'Incluye dos pasadas');
+      expect(resultado?.aceptar, isFalse);
+    });
+
+    testWidgets('con su mismo precio la principal es aceptar', (tester) async {
+      ContraofertaEscrita? resultado;
+      await tester.pumpWidget(
+        MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          locale: const Locale('es'),
+          theme: AgrocomThemeCampo.construir(
+            modo: ModoVisualCampo.claro,
+            flavor: Flavor.cliente,
+          ),
+          home: Builder(
+            builder: (context) => Scaffold(
+              body: Center(
+                child: TextButton(
+                  onPressed: () async =>
+                      resultado = await mostrarHojaContraoferta(
+                        context,
+                        alias: 'Piloto A',
+                        ronda: 2,
+                        suOferta: _d('85'),
+                        tuPrecioInicial: _d('84'),
+                        hectareas: _d('10'),
+                      ),
+                  child: const Text('abrir'),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('abrir'));
+      await tester.pumpAndSettle();
+      // Parte de 84: contraofertar es la principal.
+      expect(find.byKey(const ValueKey('contraoferta-enviar')), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('selector-mas')));
+      await tester.pump();
+      // Con 85, su mismo precio, solo queda aceptar.
+      expect(find.byKey(const ValueKey('contraoferta-enviar')), findsNothing);
+      expect(
+        find.byKey(const ValueKey('contraoferta-ayuda-precio')),
+        findsOneWidget,
+      );
+      await tester.ensureVisible(
+        find.byKey(const ValueKey('contraoferta-aceptar')),
+      );
+      await tester.tap(find.byKey(const ValueKey('contraoferta-aceptar')));
+      await tester.pumpAndSettle();
+      expect(resultado?.aceptar, isTrue);
+      expect(resultado?.precio, _d('85'));
     });
   });
 }
