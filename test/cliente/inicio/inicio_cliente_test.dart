@@ -10,7 +10,7 @@ import 'package:agrocom_field/cliente/inicio/data/inicio_cliente_demo.dart';
 import 'package:agrocom_field/cliente/inicio/domain/inicio_cliente_repositorio.dart';
 import 'package:agrocom_field/cliente/inicio/domain/reglas_inicio_cliente.dart';
 import 'package:agrocom_field/cliente/inicio/presentation/inicio_cliente_cubit.dart';
-import 'package:agrocom_field/cliente/lotes/presentation/lotes_pantalla.dart';
+import 'package:agrocom_field/cliente/propiedades/presentation/propiedades_pantalla.dart';
 import 'package:agrocom_field/cliente/seguimiento/presentation/seguimiento_pantalla.dart';
 import 'package:agrocom_field/cliente/solicitudes/domain/solicitud.dart';
 import 'package:agrocom_field/cliente/solicitudes/presentation/historial_pantalla.dart';
@@ -279,7 +279,7 @@ void main() {
       await _abrir(tester, InicioControlado.fijo(_resumenDemo()));
       await tester.pumpAndSettle();
       await tocarAcceso(tester, 'propiedades');
-      expect(find.byType(LotesPantalla), findsOneWidget);
+      expect(find.byType(PropiedadesPantalla), findsOneWidget);
     });
 
     testWidgets('«Mis cultivos» abre su página', (tester) async {

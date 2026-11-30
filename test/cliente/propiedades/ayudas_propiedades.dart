@@ -1,0 +1,161 @@
+// Ayudas de las pruebas de Propiedades y Agregar propiedad: el tema real
+// del flavor cliente, las fuentes, el tamaño de pantalla y un repositorio
+// controlable.
+
+import 'dart:async';
+
+import 'package:agrocom_field/cliente/demo/almacen_demo_cliente.dart';
+import 'package:agrocom_field/cliente/propiedades/data/propiedades_demo.dart';
+import 'package:agrocom_field/cliente/propiedades/domain/propiedad.dart';
+import 'package:agrocom_field/cliente/solicitar/data/solicitud_demo.dart';
+import 'package:agrocom_field/cliente/solicitar/domain/solicitud_repositorio.dart';
+import 'package:agrocom_field/l10n/app_localizations.dart';
+import 'package:agrocom_field/nucleo/flavor.dart';
+import 'package:agrocom_field/nucleo/marketplace/demo/datos_demo.dart';
+import 'package:agrocom_field/nucleo/marketplace/ui/mapa_lote.dart';
+import 'package:agrocom_field/nucleo/ui/imagenes_campo.dart';
+import 'package:agrocom_field/nucleo/ui/paleta_campo.dart';
+import 'package:agrocom_field/nucleo/ui/tema_campo.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+/// Lunes 23 de noviembre de 2026, 10:00.
+DateTime relojFijo() => DateTime(2026, 11, 23, 10);
+
+/// Almacén demo con reloj fijo.
+AlmacenDemoCliente almacenPropiedades() =>
+    AlmacenDemoCliente(datos: DatosDemo(reloj: relojFijo));
+
+/// Repositorio de propiedades que la prueba controla: delega en la demo y
+/// deja fijar el resultado de la carga y del guardado.
+class PropiedadesControladas implements PropiedadesRepositorio {
+  PropiedadesControladas({AlmacenDemoCliente? almacen})
+    : almacen = almacen ?? almacenPropiedades() {
+    solicitudes = SolicitudDemo(this.almacen, latencia: Duration.zero);
+    demo = PropiedadesDemo(
+      solicitudes,
+      almacen: this.almacen,
+      latencia: Duration.zero,
+    );
+  }
+
+  final AlmacenDemoCliente almacen;
+  late final SolicitudRepositorio solicitudes;
+  late final PropiedadesDemo demo;
+
+  /// Con valor, la carga lo devuelve en vez de la demo.
+  List<Propiedad>? fijas;
+
+  /// Con valor, la carga falla con este error.
+  Object? falloCarga;
+
+  /// Con valor, la carga queda esperando este completador.
+  Completer<List<Propiedad>>? pendiente;
+
+  /// Con valor, guardar falla con este error.
+  Object? falloGuardar;
+
+  final guardadas = <PropiedadNueva>[];
+
+  @override
+  Future<List<Propiedad>> propiedades() async {
+    final p = pendiente;
+    if (p != null) return p.future;
+    final f = falloCarga;
+    if (f != null) throw f;
+    return fijas ?? await demo.propiedades();
+  }
+
+  @override
+  Future<Propiedad> guardar(PropiedadNueva nueva) async {
+    guardadas.add(nueva);
+    final f = falloGuardar;
+    if (f != null) throw f;
+    return demo.guardar(nueva);
+  }
+}
+
+Future<void> cargarFuentesPropiedades() async {
+  Future<void> cargar(String familia, String ruta) async {
+    final cargador = FontLoader(familia)..addFont(rootBundle.load(ruta));
+    await cargador.load();
+  }
+
+  await cargar('Manrope', 'assets/fonts/Manrope.ttf');
+  await cargar('JetBrains Mono', 'assets/fonts/JetBrainsMono.ttf');
+  await cargar('MaterialIcons', 'fonts/MaterialIcons-Regular.otf');
+}
+
+/// Fija el tamaño lógico de la pantalla, el texto y el movimiento reducido,
+/// y apaga las teselas del mapa.
+void prepararPantallaPropiedades(
+  WidgetTester tester, {
+  Size tamano = const Size(360, 780),
+  double escala = 1,
+}) {
+  ConfiguracionMapa.teselas = false;
+  tester.view.physicalSize = tamano * 2;
+  tester.view.devicePixelRatio = 2;
+  final plataforma = tester.platformDispatcher;
+  plataforma.textScaleFactorTestValue = escala;
+  plataforma.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(
+    disableAnimations: true,
+  );
+  addTearDown(() {
+    tester.view.reset();
+    plataforma.clearAllTestValues();
+    ConfiguracionMapa.teselas = true;
+  });
+}
+
+/// App mínima del flavor cliente (tema claro del cliente) con los
+/// repositorios de propiedades y de solicitud.
+Widget envolverPropiedades({
+  required PropiedadesControladas repositorio,
+  required Widget child,
+  bool conScaffold = true,
+}) {
+  return MultiRepositoryProvider(
+    providers: [
+      RepositoryProvider<PropiedadesRepositorio>.value(value: repositorio),
+      RepositoryProvider<SolicitudRepositorio>.value(
+        value: repositorio.solicitudes,
+      ),
+    ],
+    child: MaterialApp(
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      locale: const Locale('es'),
+      debugShowCheckedModeBanner: false,
+      theme: AgrocomThemeCampo.construir(
+        modo: ModoVisualCampo.claro,
+        flavor: Flavor.cliente,
+      ),
+      home: conScaffold ? Scaffold(body: child) : child,
+    ),
+  );
+}
+
+/// Carga las fotos por cultivo antes de un golden (si no, salen vacías).
+Future<void> precargarFotos(WidgetTester tester) async {
+  await tester.runAsync(() async {
+    final contexto = tester.element(find.byType(MaterialApp));
+    for (final imagen in const [
+      ImagenesCampo.cultivoSoya,
+      ImagenesCampo.cultivoTrigo,
+      ImagenesCampo.cultivoMaiz,
+      ImagenesCampo.cultivoGenerico,
+    ]) {
+      await precacheImage(AssetImage(imagen), contexto);
+    }
+  });
+}
+
+/// Unos pasos de reloj para que asienten carga, mapa e imágenes.
+Future<void> asentarPropiedades(WidgetTester tester) async {
+  for (var i = 0; i < 6; i++) {
+    await tester.pump(const Duration(milliseconds: 200));
+  }
+}

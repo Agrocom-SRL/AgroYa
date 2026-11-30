@@ -62,6 +62,9 @@ import '../inicio/domain/inicio_cliente_repositorio.dart';
 import '../ofertas/data/ofertas_demo.dart';
 import '../ofertas/data/ofertas_red.dart';
 import '../ofertas/domain/ofertas_repositorio.dart';
+import '../propiedades/data/propiedades_demo.dart';
+import '../propiedades/data/propiedades_red.dart';
+import '../propiedades/domain/propiedad.dart';
 import '../problema/data/problema_demo.dart';
 import '../problema/data/problema_red.dart';
 import '../problema/domain/problema_repositorio.dart';
@@ -114,10 +117,13 @@ class DependenciasCliente {
     this.notaAcceso,
     this.sesionExpirada,
     this.bloqueo,
+    PropiedadesRepositorio? propiedades,
     ConectividadServicio? conectividad,
     CuentaSeguridadRepositorio? seguridad,
     GestorPermisos? permisos,
-  }) : conectividad = conectividad ?? ConectividadFalsa(),
+  }) : propiedades =
+           propiedades ?? PropiedadesDemo(solicitud, latencia: Duration.zero),
+       conectividad = conectividad ?? ConectividadFalsa(),
        seguridad = seguridad ?? CuentaSeguridadDemo(),
        permisos = permisos ?? GestorPermisosEnMemoria();
 
@@ -140,13 +146,17 @@ class DependenciasCliente {
     PagosRepositorio? pagos,
   }) {
     almacen ??= AlmacenDemoCliente(respuestasAutomaticas: primerUso);
+    final solicitud = latencia == null
+        ? SolicitudDemo(almacen)
+        : SolicitudDemo(almacen, latencia: latencia);
     return DependenciasCliente(
       solicitudes: latencia == null
           ? SolicitudesDemo(almacen)
           : SolicitudesDemo(almacen, latencia: latencia),
-      solicitud: latencia == null
-          ? SolicitudDemo(almacen)
-          : SolicitudDemo(almacen, latencia: latencia),
+      solicitud: solicitud,
+      propiedades: latencia == null
+          ? PropiedadesDemo(solicitud, almacen: almacen)
+          : PropiedadesDemo(solicitud, almacen: almacen, latencia: latencia),
       ofertas: latencia == null
           ? OfertasDemo(almacen)
           : OfertasDemo(almacen, latencia: latencia),
@@ -250,6 +260,7 @@ class DependenciasCliente {
     return DependenciasCliente(
       solicitudes: SolicitudesRed(http, fuente),
       solicitud: solicitud,
+      propiedades: PropiedadesRed(api, http, fuente),
       ofertas: OfertasRed(http, fuente),
       seguimiento: SeguimientoRed(http),
       calificacion: CalificacionRed(http, fuente),
@@ -302,6 +313,10 @@ class DependenciasCliente {
 
   final SolicitudesRepositorio solicitudes;
   final SolicitudRepositorio solicitud;
+
+  /// Propiedades del cliente (pestaña Propiedades). Sin él, las de
+  /// [solicitud] con lo nuevo en memoria (pruebas que no lo necesitan).
+  final PropiedadesRepositorio propiedades;
   final OfertasRepositorio ofertas;
   final SeguimientoRepositorio seguimiento;
   final CalificacionRepositorio calificacion;
@@ -376,6 +391,7 @@ class DependenciasCliente {
     providers: [
       RepositoryProvider<SolicitudesRepositorio>.value(value: solicitudes),
       RepositoryProvider<SolicitudRepositorio>.value(value: solicitud),
+      RepositoryProvider<PropiedadesRepositorio>.value(value: propiedades),
       RepositoryProvider<OfertasRepositorio>.value(value: ofertas),
       RepositoryProvider<SeguimientoRepositorio>.value(value: seguimiento),
       RepositoryProvider<CalificacionRepositorio>.value(value: calificacion),

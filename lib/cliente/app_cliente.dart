@@ -25,7 +25,7 @@ import 'solicitudes/domain/solicitud.dart';
 import 'solicitudes/presentation/historial_pantalla.dart';
 import 'solicitudes/presentation/solicitud_detalle_pantalla.dart';
 import 'cuenta/presentation/cuenta_pantalla.dart';
-import 'lotes/presentation/lotes_pantalla.dart';
+import 'propiedades/presentation/propiedades_pantalla.dart';
 
 /// App del flavor cliente. Arranca en claro mientras la
 /// persona no elija otro tema en su perfil (sistema visual, §2); la elección
@@ -72,7 +72,7 @@ class AppCliente extends StatelessWidget {
   }
 }
 
-/// Navegación raíz del cliente: Inicio, Lotes, Servicios y Perfil. Barra
+/// Navegación raíz del cliente: Inicio, Propiedades, Solicitudes y Perfil. Barra
 /// inferior en teléfono y riel lateral en iPad (`NavegacionAdaptativaCampo`).
 /// «Publicar lote» no es un destino: es la acción principal del inicio y abre
 /// el flujo sobre la navegación.
@@ -153,6 +153,7 @@ class _ShellClienteState extends State<ShellCliente> {
           icono: Icons.location_on_outlined,
           iconoActivo: Icons.location_on_rounded,
           etiqueta: t.navLotes,
+          bajoBarraEstado: true,
         ),
         DestinoCampo(
           icono: Icons.list_alt_outlined,
@@ -180,7 +181,7 @@ class _ShellClienteState extends State<ShellCliente> {
               alVerPerfil: () => setState(() => _indice = 3),
             ),
           ),
-          1 => LotesPantalla(alPublicar: _publicarLote),
+          1 => const PropiedadesPantalla(),
           2 => HistorialPantalla(alPublicar: _publicarLote),
           _ => CuentaPantalla(
             alCerrarSesion: widget.alCerrarSesion,

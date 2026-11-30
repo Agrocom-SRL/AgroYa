@@ -206,6 +206,179 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get propiedadesTitulo => 'Mis propiedades';
+
+  @override
+  String propiedadesResumen(int cantidad, String hectareas) {
+    return '$cantidad · $hectareas';
+  }
+
+  @override
+  String propiedadesResumenAccesible(int cantidad, String hectareas) {
+    String _temp0 = intl.Intl.pluralLogic(
+      cantidad,
+      locale: localeName,
+      other: '$cantidad propiedades',
+      one: '1 propiedad',
+    );
+    return '$_temp0, $hectareas en total';
+  }
+
+  @override
+  String get propiedadesVistaLista => 'Lista';
+
+  @override
+  String get propiedadesVistaMapa => 'Mapa';
+
+  @override
+  String get propiedadesAgregar => 'Agregar propiedad';
+
+  @override
+  String propiedadesDetalle(String hectareas, String cultivo) {
+    return '$hectareas · $cultivo';
+  }
+
+  @override
+  String get propiedadesTerrenoLimpio => 'Terreno limpio';
+
+  @override
+  String get propiedadesTerrenoObstaculos => 'Con obstáculos';
+
+  @override
+  String propiedadesUbicaciones(int cantidad) {
+    String _temp0 = intl.Intl.pluralLogic(
+      cantidad,
+      locale: localeName,
+      other: '$cantidad ubicaciones',
+      one: '1 ubicación',
+    );
+    return 'mapa · $_temp0';
+  }
+
+  @override
+  String propiedadesMapaAccesible(int cantidad) {
+    String _temp0 = intl.Intl.pluralLogic(
+      cantidad,
+      locale: localeName,
+      other: 'tus $cantidad propiedades',
+      one: 'tu propiedad',
+    );
+    return 'Mapa con $_temp0';
+  }
+
+  @override
+  String get propiedadesVerMapaCompleto => 'Ver el mapa completo';
+
+  @override
+  String get propiedadesMapaTocaPin => 'Toca un pin para ver la propiedad.';
+
+  @override
+  String get propiedadesCargando => 'Cargando tus propiedades…';
+
+  @override
+  String get propiedadesQueNoCargo => 'tus propiedades';
+
+  @override
+  String get propiedadesVacioTitulo => 'Todavía no tienes propiedades';
+
+  @override
+  String get propiedadesVacioDetalle =>
+      'Marca en el mapa la entrada de tu campo y anota sus hectáreas. Queda guardada para publicar solicitudes cuando quieras.';
+
+  @override
+  String propiedadesGuardada(String nombre) {
+    return 'Guardamos «$nombre» en tus propiedades.';
+  }
+
+  @override
+  String get nuevaPropiedadTitulo => 'Agregar propiedad';
+
+  @override
+  String get nuevaPropiedadAyudaMapa =>
+      'Mueve el mapa hasta dejar el punto sobre la entrada del campo.';
+
+  @override
+  String get nuevaPropiedadMapaAccesible =>
+      'Mapa para ubicar la propiedad: muévelo hasta dejar el punto central sobre la entrada del campo.';
+
+  @override
+  String nuevaPropiedadCoordenadasAccesible(String coordenadas) {
+    return 'Coordenadas del punto: $coordenadas';
+  }
+
+  @override
+  String get nuevaPropiedadZonaMarcada => 'Ubicación marcada';
+
+  @override
+  String get nuevaPropiedadNombre => 'Nombre';
+
+  @override
+  String get nuevaPropiedadNombreEjemplo => 'El Palmar';
+
+  @override
+  String get nuevaPropiedadHectareas => 'Hectáreas';
+
+  @override
+  String get nuevaPropiedadHa => 'ha';
+
+  @override
+  String get nuevaPropiedadHectareasInvalidas =>
+      'Escribe un número mayor que 0, por ejemplo 120 o 85,5.';
+
+  @override
+  String get nuevaPropiedadCultivo => 'Cultivo';
+
+  @override
+  String get nuevaPropiedadCultivoElegir => 'Elige';
+
+  @override
+  String get nuevaPropiedadCultivoPregunta => '¿Qué cultivo tiene?';
+
+  @override
+  String get nuevaPropiedadTipoTerreno => 'Tipo de terreno';
+
+  @override
+  String get nuevaPropiedadLimpio => 'Limpio';
+
+  @override
+  String get nuevaPropiedadConObstaculos => 'Con obstáculos';
+
+  @override
+  String get nuevaPropiedadTerrenoAyuda =>
+      'Con obstáculos: árboles, postes o cables que el piloto debe esquivar.';
+
+  @override
+  String get nuevaPropiedadDistancia => 'Distancia desde la hacienda';
+
+  @override
+  String get nuevaPropiedadKm => 'km';
+
+  @override
+  String get nuevaPropiedadDistanciaInvalida =>
+      'Escribe un número, por ejemplo 12 o 7,5.';
+
+  @override
+  String get nuevaPropiedadComoLlegar => 'Cómo se llega';
+
+  @override
+  String get nuevaPropiedadComoLlegarEjemplo => 'Tranca, camino, referencias…';
+
+  @override
+  String get nuevaPropiedadGuardar => 'Guardar propiedad';
+
+  @override
+  String get nuevaPropiedadCompletar =>
+      'Completa el nombre, las hectáreas y el cultivo para guardar.';
+
+  @override
+  String get nuevaPropiedadSinRed =>
+      'No hay conexión y la propiedad no se guardó. Revisa tu señal y vuelve a intentarlo: lo que escribiste se conserva.';
+
+  @override
+  String get nuevaPropiedadErrorGeneral =>
+      'No pudimos guardar la propiedad. Vuelve a intentarlo en un momento.';
+
+  @override
   String get perfilProveedorRolPiloto => 'Piloto';
 
   @override
