@@ -8,6 +8,7 @@ import 'package:agrocom_field/cliente/solicitar/presentation/solicitar_cubit.dar
 import 'package:agrocom_field/cliente/solicitar/presentation/solicitar_estado.dart';
 import 'package:agrocom_field/cliente/solicitar/presentation/solicitar_pantalla.dart';
 import 'package:agrocom_field/cliente/solicitudes/domain/solicitud.dart';
+import 'package:agrocom_field/nucleo/marketplace/ui/mapa_con_hoja_campo.dart';
 import 'package:agrocom_field/nucleo/ui/componentes/componentes_campo.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -761,6 +762,91 @@ void main() {
       await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
       await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
     }
+    semantica.dispose();
+  });
+
+  testWidgets('el mapa del paso 1 abre a pantalla completa: el pin resalta '
+      'su fila y la fila elige la propiedad y vuelve', (tester) async {
+    prepararPantalla(tester, _telefono);
+    await tester.pumpWidget(vista());
+    unawaited(cubit.cargar());
+    await tester.pumpAndSettle();
+    final lotes = cubit.state.lotes;
+    final elegida = lotes.last;
+
+    await tester.tap(find.byKey(const ValueKey('solicitar-mapa-completo')));
+    await tester.pumpAndSettle();
+    expect(find.byType(MapaConHojaCampo), findsOneWidget);
+    expect(find.text('Toca una propiedad para elegirla.'), findsOneWidget);
+    for (final l in lotes) {
+      expect(
+        find.byKey(ValueKey('publicar-mapa-propiedad-${l.id}')),
+        findsOneWidget,
+      );
+    }
+
+    // El pin solo resalta: la elección sigue en el cubit.
+    await tester.tap(find.byKey(ValueKey('pin-${elegida.id}')));
+    await tester.pumpAndSettle();
+    final fila = find.byKey(ValueKey('publicar-mapa-propiedad-${elegida.id}'));
+    expect(tester.widget<TarjetaFotoFilaCampo>(fila).seleccionada, isTrue);
+    expect(cubit.state.loteGuardado, isNull);
+
+    await tester.ensureVisible(fila);
+    await tester.pumpAndSettle();
+    await tester.tap(fila);
+    await tester.pumpAndSettle();
+    expect(cubit.state.loteGuardado?.id, elegida.id);
+    expect(find.byType(MapaConHojaCampo), findsNothing);
+    expect(find.text('1 de 4'), findsOneWidget);
+    expect(botonHabilitado(tester), isTrue);
+  });
+
+  testWidgets('la fecha elegida pliega el calendario a una fila que lo '
+      'vuelve a abrir', (tester) async {
+    final semantica = tester.ensureSemantics();
+    prepararPantalla(tester, _telefono);
+    await cubit.cargar();
+    cubit
+      ..elegirLote(cubit.state.lotes[1])
+      ..alternarProducto('Insecticida');
+    await cubit.avanzar();
+    await cubit.avanzar();
+    await tester.pumpWidget(vista());
+    await tester.pumpAndSettle();
+
+    // Sin fecha, abierto.
+    expect(find.byKey(const ValueKey('calendario-cambiar')), findsNothing);
+    await tocar(tester, find.byKey(const ValueKey('fecha-2')));
+    expect(find.byKey(const ValueKey('fecha-3')), findsNothing);
+    final resumen = find.bySemanticsLabel(
+      'Fecha deseada: jueves 26 de noviembre de 2026. Cambiar',
+    );
+    expect(resumen, findsOneWidget);
+    expect(
+      tester.getSemantics(resumen),
+      isSemantics(isButton: true, hasTapAction: true),
+    );
+    final alto = tester.getSize(
+      find.byKey(const ValueKey('calendario-cambiar')),
+    );
+    expect(alto.height, greaterThanOrEqualTo(48));
+
+    await tocar(tester, find.byKey(const ValueKey('calendario-cambiar')));
+    expect(find.byKey(const ValueKey('fecha-3')), findsOneWidget);
+    expect(cubit.state.fecha, DateTime(2026, 11, 26), reason: 'no la borra');
+
+    // La fecha límite también se pliega al elegirla.
+    await tocar(tester, find.byKey(const ValueKey('fecha-2')));
+    await tocar(tester, find.byKey(const ValueKey('publicar-urgente')));
+    await tocar(tester, find.byKey(const ValueKey('fecha-limite-4')));
+    expect(
+      find.bySemanticsLabel(
+        'Fecha límite: viernes 27 de noviembre de 2026. Cambiar',
+      ),
+      findsOneWidget,
+    );
+    expect(find.byKey(const ValueKey('fecha-limite-5')), findsNothing);
     semantica.dispose();
   });
 }

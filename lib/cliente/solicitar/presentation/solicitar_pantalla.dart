@@ -6,6 +6,8 @@ import '../../../nucleo/marketplace/dominio/dominio.dart' show Lote;
 import '../../../nucleo/marketplace/foto_preparador.dart';
 import '../../../nucleo/marketplace/terrenos/fotos_terreno_repositorio.dart';
 import '../../../nucleo/marketplace/terrenos/presentation/fotos_terreno_cubit.dart';
+import '../../../nucleo/marketplace/ui/mapa_expandible_campo.dart'
+    show ControlMapaCampo;
 import '../../../nucleo/marketplace/ui/marketplace_ui.dart';
 import '../../../nucleo/ui/componentes/componentes_campo.dart';
 import '../../../nucleo/ui/paleta_campo.dart';
@@ -16,6 +18,7 @@ import '../../cuenta/domain/cuenta_repositorio.dart' show EstadoCuentaCliente;
 import '../../solicitudes/domain/solicitud.dart';
 import '../domain/solicitud_repositorio.dart';
 import 'confirmacion_publicada.dart';
+import 'mapa_propiedades_solicitud.dart';
 import 'mapa_solicitud.dart';
 import 'nueva_propiedad_pantalla.dart';
 import 'pasos_solicitud.dart';
@@ -318,7 +321,8 @@ class _Columna extends StatelessWidget {
 }
 
 /// El paso «Propiedad» en teléfono: el mapa arriba, con margen y esquinas
-/// redondeadas, y la lista de propiedades debajo.
+/// redondeadas, y la lista de propiedades debajo. El botón de arriba a la
+/// derecha del mapa lo abre a pantalla completa con la lista en la hoja.
 class _PropiedadConMapa extends StatelessWidget {
   const _PropiedadConMapa({required this.estado, required this.lista});
 
@@ -327,6 +331,7 @@ class _PropiedadConMapa extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return LayoutBuilder(
       builder: (context, limites) {
         // El mapa ayuda a ubicar, pero la lista es la que decide: se queda
@@ -350,7 +355,25 @@ class _PropiedadConMapa extends StatelessWidget {
                   borderRadius: BorderRadius.circular(RadioCampo.tarjeta),
                   child: SizedBox(
                     height: alto,
-                    child: _mapa(context, estado, editable: true),
+                    child: Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        _mapa(context, estado, editable: true),
+                        // Con propiedades, el mapa se abre a pantalla
+                        // completa con la lista en la hoja.
+                        if (estado.lotes.isNotEmpty)
+                          Positioned(
+                            top: EspaciadoCampo.s,
+                            right: EspaciadoCampo.s,
+                            child: ControlMapaCampo(
+                              key: const ValueKey('solicitar-mapa-completo'),
+                              icono: Icons.open_in_full_rounded,
+                              tooltip: l10n.mapaExpandibleAbrir,
+                              onPressed: () => abrirMapaDePropiedades(context),
+                            ),
+                          ),
+                      ],
+                    ),
                   ),
                 ),
               ),
