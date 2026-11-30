@@ -68,6 +68,8 @@ La app del cliente ya pide estos datos; el contrato todavía no los tiene. Hasta
 | `tipo_producto` (`liquido` o `solido`) y `numero_aplicaciones` (entero de 1 a 10) en la solicitud | Líneas «Producto líquido/sólido.» y «Aplicaciones: N.» en `observaciones` |
 | `producto_indicado` como lista (los productos se marcan en casillas) | Los productos marcados se envían unidos por coma en `producto_indicado` |
 | Geometría `Point` en `POST /api/terrenos` (hoy solo `Polygon` o `MultiPolygon`) | La propiedad nueva se marca con un punto; el terreno se crea sin `geometria` y la ubicación va como «Ubicación: lat, lng» en `referencias_acceso` |
+| `fecha_limite` y `motivo_urgencia` en `POST /api/solicitudes` (solo existe `urgente`) y el catálogo `GET /catalogos/urgencia` (tope de la fecha límite, `dias_sugerencia` y motivos), ADR 0023 | `urgente` viaja tal como lo declara el cliente (nunca se deduce de la fecha). La fecha límite y el motivo van como primera línea de `observaciones` («Urgente: fecha límite 2026-11-27, por plaga.»). El tope (14 días), el umbral de la sugerencia (2 días) y los motivos (Plaga, Siembra, Cosecha, Clima, Otro) son valores por defecto en `ReglasSolicitud` y `MotivoUrgencia` |
+| Catálogo de tipos de aplicación para los chips de productos | Cuatro chips fijos (Herbicida, Fungicida, Insecticida, Fertilizante); `tipo_aplicacion` se deduce de los marcados (herbicida antes que insecticida, fungicida y fertilizante) |
 
 ## Inicio del cliente (1b)
 
