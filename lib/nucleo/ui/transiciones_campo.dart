@@ -31,10 +31,13 @@ abstract final class TransicionesCampo {
           parent: animacionSalida,
           curve: MovimientoCampo.salida,
         );
+        // La capa de salida queda en su sitio mientras la página está arriba
+        // (animacionSalida = 0) y se corre un poco a la izquierda cuando otra
+        // la cubre (animacionSalida = 1).
         return SlideTransition(
           position: Tween(
-            begin: const Offset(0.06, 0),
-            end: Offset.zero,
+            begin: Offset.zero,
+            end: const Offset(-0.06, 0),
           ).animate(sale),
           child: SlideTransition(
             position: Tween(
