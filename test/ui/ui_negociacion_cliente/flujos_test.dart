@@ -904,12 +904,14 @@ void main() {
         find.textContaining('52 / 85,5 ha', findRichText: true),
         findsWidgets,
       );
+      expect(find.byKey(const ValueKey('foto-f1')), findsOneWidget);
+      expect(find.byKey(const ValueKey('foto-f2')), findsOneWidget);
+      // La ubicación va más abajo, bajo la cabecera de pasto.
+      await bajarHasta(tester, find.textContaining('Última ubicación hace'));
       expect(
         find.textContaining('Última ubicación hace 1 min'),
         findsOneWidget,
       );
-      expect(find.byKey(const ValueKey('foto-f1')), findsOneWidget);
-      expect(find.byKey(const ValueKey('foto-f2')), findsOneWidget);
       // Solo un punto: sin ruta, estela ni tiempo estimado.
       expect(find.textContaining('tiempo estimado'), findsNothing);
       expect(find.textContaining('ETA'), findsNothing);

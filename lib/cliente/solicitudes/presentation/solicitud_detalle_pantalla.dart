@@ -11,6 +11,7 @@ import '../../../nucleo/ui/tipografia_campo.dart';
 import '../../../nucleo/ui/tokens_campo.dart';
 import '../../calificar/domain/calificacion_repositorio.dart';
 import '../../calificar/presentation/calificar_pantalla.dart';
+import '../../comun/presentation/cabecera_pagina_cliente.dart';
 import '../../comun/presentation/estado_falla.dart';
 import '../../comun/presentation/fila_dato.dart';
 import '../../comun/presentation/hoja_precio.dart';
@@ -45,32 +46,47 @@ class SolicitudDetallePantalla extends StatelessWidget {
       ),
       child: BlocBuilder<SolicitudDetalleCubit, SolicitudDetalleEstado>(
         builder: (context, estado) => Scaffold(
-          // Listo: el mapa va a sangre y el botón de volver flota encima.
-          appBar: estado.fase == FaseDetalle.listo
-              ? null
-              : AppBar(title: Text(l10n.solicitudesSolicitud)),
-          body: AnimatedSwitcher(
-            duration: MovimientoCampo.duracion(context, MovimientoCampo.media),
-            switchInCurve: MovimientoCampo.entrada,
-            child: switch (estado.fase) {
-              FaseDetalle.cargando => const _Cargando(key: ValueKey('carga')),
-              FaseDetalle.error => EstadoFalla(
-                key: const ValueKey('error'),
-                sinConexion: estado.sinConexion,
-                queNoCargo: l10n.solicitudesSolicitud2,
-                alReintentar: context.read<SolicitudDetalleCubit>().reintentar,
+          // Listo: el mapa va a sangre y el botón de volver flota encima;
+          // mientras carga, si falla o no existe, la banda de pasto con el
+          // título y la flecha de volver.
+          body: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (estado.fase != FaseDetalle.listo)
+                CabeceraPaginaCliente(titulo: l10n.solicitudesSolicitud),
+              Expanded(
+                child: AnimatedSwitcher(
+                  duration: MovimientoCampo.duracion(
+                    context,
+                    MovimientoCampo.media,
+                  ),
+                  switchInCurve: MovimientoCampo.entrada,
+                  child: switch (estado.fase) {
+                    FaseDetalle.cargando => const _Cargando(
+                      key: ValueKey('carga'),
+                    ),
+                    FaseDetalle.error => EstadoFalla(
+                      key: const ValueKey('error'),
+                      sinConexion: estado.sinConexion,
+                      queNoCargo: l10n.solicitudesSolicitud2,
+                      alReintentar: context
+                          .read<SolicitudDetalleCubit>()
+                          .reintentar,
+                    ),
+                    FaseDetalle.noEncontrado => EstadoVacioMarketplace(
+                      key: ValueKey('no-encontrado'),
+                      icono: Icons.search_off_rounded,
+                      titulo: l10n.solicitudesEncontramosEstaSolicitud,
+                      detalle: l10n.solicitudesVuelveSolicitudesAbrelaNuevo,
+                    ),
+                    FaseDetalle.listo => _Contenido(
+                      key: const ValueKey('contenido'),
+                      estado: estado,
+                    ),
+                  },
+                ),
               ),
-              FaseDetalle.noEncontrado => EstadoVacioMarketplace(
-                key: ValueKey('no-encontrado'),
-                icono: Icons.search_off_rounded,
-                titulo: l10n.solicitudesEncontramosEstaSolicitud,
-                detalle: l10n.solicitudesVuelveSolicitudesAbrelaNuevo,
-              ),
-              FaseDetalle.listo => _Contenido(
-                key: const ValueKey('contenido'),
-                estado: estado,
-              ),
-            },
+            ],
           ),
         ),
       ),
@@ -204,10 +220,12 @@ class _Contenido extends StatelessWidget {
     final accion = _accion(context, s);
     if (accion == null) return null;
     final editar = s.estado.negociando
-        ? OutlinedButton(
+        ? BotonSecundarioCampo(
             key: const ValueKey('cambiar-precio'),
+            anchoCompleto: true,
+            icono: Icons.edit_outlined,
+            texto: l10n.solicitudesEditarPrecio,
             onPressed: estado.enCurso ? null : () => _cambiarPrecio(context, s),
-            child: Text(l10n.solicitudesEditarPrecio),
           )
         : null;
     return SafeArea(
@@ -316,7 +334,8 @@ class _Contenido extends StatelessWidget {
                 ? l10n.solicitudesPrecioAcordado
                 : l10n.solicitudesPrecio,
             valor: FormatoMarketplace.bsNumero(s.precioHaVigente),
-            unidad: 'Bs/ha',
+            prefijo: 'Bs',
+            unidad: '/ha',
             claveValor: const ValueKey('precio-propuesto'),
           ),
         ],
@@ -587,6 +606,7 @@ class _Celda extends StatelessWidget {
     required this.etiqueta,
     this.valor,
     this.unidad,
+    this.prefijo,
     this.texto,
     this.claveValor,
   });
@@ -594,6 +614,7 @@ class _Celda extends StatelessWidget {
   final String etiqueta;
   final String? valor;
   final String? unidad;
+  final String? prefijo;
   final String? texto;
   final Key? claveValor;
 
@@ -605,9 +626,10 @@ class _Celda extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          // Escala: rótulo chico 12/700 y la cifra protagonista en mono.
           Text(
             etiqueta,
-            style: TipografiaCampo.cuerpoSecundario.copyWith(
+            style: TipografiaCampo.etiqueta.copyWith(
               color: paleta.textoSecundario,
             ),
           ),
@@ -620,6 +642,7 @@ class _Celda extends StatelessWidget {
                 key: claveValor,
                 valor: valor!,
                 unidad: unidad,
+                prefijo: prefijo,
                 estilo: TipografiaCampo.cifraMedia,
               ),
             )
@@ -662,17 +685,18 @@ class _PrecioFinal extends StatelessWidget {
         children: [
           Text(
             l10n.solicitudesPrecioFinalPagar,
-            style: TipografiaCampo.cuerpoSecundario.copyWith(
+            style: TipografiaCampo.etiqueta.copyWith(
               color: paleta.textoSecundario,
             ),
           ),
+          const SizedBox(height: EspaciadoCampo.xs),
           FittedBox(
             fit: BoxFit.scaleDown,
             alignment: Alignment.centerLeft,
             child: CifraCampo(
               key: const ValueKey('precio-final'),
               valor: FormatoMarketplace.bsNumero(s.totalAPagar),
-              unidad: 'Bs',
+              prefijo: 'Bs',
               estilo: TipografiaCampo.cifraGrande,
             ),
           ),
@@ -706,7 +730,9 @@ class _Calificacion extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final texto = Theme.of(context).textTheme;
+    final texto = TipografiaCampo.cuerpoSecundario.copyWith(
+      color: context.paleta.texto,
+    );
     final etiquetas = emitida?.etiquetas ?? const <EtiquetaCalificacion>{};
     final comentario = emitida?.comentario;
     return Column(
@@ -717,14 +743,14 @@ class _Calificacion extends StatelessWidget {
           const SizedBox(height: EspaciadoCampo.s),
           Text(
             [for (final e in etiquetas) e.etiqueta].join(' · '),
-            style: texto.bodyMedium,
+            style: texto,
           ),
         ],
         if (comentario != null) ...[
           const SizedBox(height: EspaciadoCampo.xs),
           Text(
             l10n.solicitudesComentarioEntreComillas(comentario),
-            style: texto.bodyMedium,
+            style: texto,
           ),
         ],
       ],
