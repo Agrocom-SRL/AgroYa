@@ -202,15 +202,17 @@ void main() {
       );
       await asentar(tester);
       expect(find.text('Mis solicitudes'), findsOneWidget);
-      expect(find.text('520 ha'), findsOneWidget);
+      expect(find.text('520 ha', findRichText: true), findsOneWidget);
       expect(find.byKey(const ValueKey('solicitud-4101')), findsOneWidget);
 
-      await tester.tap(find.text('Terminadas'));
+      await tester.tap(
+        find.byKey(const ValueKey('historial-filtro-completados')),
+      );
       await asentar(tester);
       expect(find.byKey(const ValueKey('solicitud-4103')), findsOneWidget);
       expect(find.byKey(const ValueKey('solicitud-4101')), findsNothing);
 
-      await tester.tap(find.text('Activas'));
+      await tester.tap(find.byKey(const ValueKey('historial-filtro-activos')));
       await asentar(tester);
       expect(find.byKey(const ValueKey('solicitud-4101')), findsOneWidget);
       expect(find.byKey(const ValueKey('solicitud-4104')), findsNothing);

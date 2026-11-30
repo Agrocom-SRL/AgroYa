@@ -11198,6 +11198,76 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Suspendido'**
   String get perfilEstadoSuspendido;
+
+  /// No description provided for @listaOfertasContador.
+  ///
+  /// In es, this message translates to:
+  /// **'{cantidad, plural, =1{1 oferta} other{{cantidad} ofertas}}'**
+  String listaOfertasContador(int cantidad);
+
+  /// No description provided for @listaDeHectareas.
+  ///
+  /// In es, this message translates to:
+  /// **'de {total} ha'**
+  String listaDeHectareas(String total);
+
+  /// No description provided for @listaAvanceSemantica.
+  ///
+  /// In es, this message translates to:
+  /// **'Avance: {ejecutadas} de {total} ha, {porcentaje} %'**
+  String listaAvanceSemantica(
+    String ejecutadas,
+    String total,
+    String porcentaje,
+  );
+
+  /// No description provided for @listaTotalSemantica.
+  ///
+  /// In es, this message translates to:
+  /// **'Total: {monto}'**
+  String listaTotalSemantica(String monto);
+
+  /// No description provided for @serviciosFiltroTodos.
+  ///
+  /// In es, this message translates to:
+  /// **'Todos'**
+  String get serviciosFiltroTodos;
+
+  /// No description provided for @serviciosFiltroEnCurso.
+  ///
+  /// In es, this message translates to:
+  /// **'En curso'**
+  String get serviciosFiltroEnCurso;
+
+  /// No description provided for @serviciosFiltroTerminados.
+  ///
+  /// In es, this message translates to:
+  /// **'Terminados'**
+  String get serviciosFiltroTerminados;
+
+  /// No description provided for @serviciosFiltroVacioEnCurso.
+  ///
+  /// In es, this message translates to:
+  /// **'No tienes servicios en curso'**
+  String get serviciosFiltroVacioEnCurso;
+
+  /// No description provided for @serviciosFiltroVacioEnCursoDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Cuando el cliente te elija, el servicio aparece aquí para trabajarlo sin señal.'**
+  String get serviciosFiltroVacioEnCursoDetalle;
+
+  /// No description provided for @serviciosFiltroVacioTerminados.
+  ///
+  /// In es, this message translates to:
+  /// **'Todavía no terminaste servicios'**
+  String get serviciosFiltroVacioTerminados;
+
+  /// No description provided for @serviciosFiltroVacioTerminadosDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Al cerrar un servicio con sus hectáreas, queda aquí con el precio final.'**
+  String get serviciosFiltroVacioTerminadosDetalle;
 }
 
 class _AppLocalizationsDelegate

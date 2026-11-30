@@ -6941,4 +6941,58 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get perfilEstadoSuspendido => 'Suspendido';
+
+  @override
+  String listaOfertasContador(int cantidad) {
+    String _temp0 = intl.Intl.pluralLogic(
+      cantidad,
+      locale: localeName,
+      other: '$cantidad ofertas',
+      one: '1 oferta',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String listaDeHectareas(String total) {
+    return 'de $total ha';
+  }
+
+  @override
+  String listaAvanceSemantica(
+    String ejecutadas,
+    String total,
+    String porcentaje,
+  ) {
+    return 'Avance: $ejecutadas de $total ha, $porcentaje %';
+  }
+
+  @override
+  String listaTotalSemantica(String monto) {
+    return 'Total: $monto';
+  }
+
+  @override
+  String get serviciosFiltroTodos => 'Todos';
+
+  @override
+  String get serviciosFiltroEnCurso => 'En curso';
+
+  @override
+  String get serviciosFiltroTerminados => 'Terminados';
+
+  @override
+  String get serviciosFiltroVacioEnCurso => 'No tienes servicios en curso';
+
+  @override
+  String get serviciosFiltroVacioEnCursoDetalle =>
+      'Cuando el cliente te elija, el servicio aparece aquí para trabajarlo sin señal.';
+
+  @override
+  String get serviciosFiltroVacioTerminados =>
+      'Todavía no terminaste servicios';
+
+  @override
+  String get serviciosFiltroVacioTerminadosDetalle =>
+      'Al cerrar un servicio con sus hectáreas, queda aquí con el precio final.';
 }
