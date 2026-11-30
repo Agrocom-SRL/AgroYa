@@ -2,6 +2,8 @@ import 'package:agrocom_field/cliente/propiedades/domain/propiedad.dart';
 import 'package:agrocom_field/cliente/solicitar/domain/solicitud_repositorio.dart';
 import 'package:agrocom_field/cliente/solicitar/presentation/nueva_propiedad_pantalla.dart';
 import 'package:agrocom_field/nucleo/marketplace/dominio/dominio.dart';
+import 'package:agrocom_field/nucleo/ui/componentes/fila_seleccionable_campo.dart';
+import 'package:agrocom_field/nucleo/ui/componentes/miniatura_cultivo_campo.dart';
 import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -191,6 +193,12 @@ void main() {
     );
     await tester.pump();
     await tester.enterText(_texto('propiedad-distancia'), '12');
+    // Bajo el buscador y el mapa, «Cómo se llega» queda más abajo.
+    await tester.dragUntilVisible(
+      _texto('propiedad-accesos'),
+      find.byType(ListView),
+      const Offset(0, -100),
+    );
     await tester.enterText(_texto('propiedad-accesos'), 'Tranca norte');
     await tester.pump();
     expect(_guardar(tester).onPressed, isNotNull);
@@ -236,5 +244,59 @@ void main() {
     await tester.tap(find.byTooltip('Atrás'));
     await tester.pumpAndSettle();
     expect(devueltas.single, isNull);
+  });
+  testWidgets('el buscador de lugares centra el mapa en San Matías', (
+    tester,
+  ) async {
+    await _abrir(tester);
+    final campo = find.descendant(
+      of: find.byKey(const ValueKey('nueva-propiedad-buscador')),
+      matching: find.byType(TextField),
+    );
+    expect(find.text('Municipio o localidad'), findsOneWidget);
+    await tester.runAsync(() async {
+      await tester.enterText(campo, 'san mat');
+      await Future<void>.delayed(const Duration(milliseconds: 200));
+    });
+    await tester.pumpAndSettle();
+    final fila = find.text('Localidad · Ángel Sandoval · Santa Cruz');
+    expect(fila, findsOneWidget);
+    await tester.tap(fila);
+    await tester.pumpAndSettle();
+    expect(find.text('-16.3597, -58.4004'), findsOneWidget);
+  });
+
+  testWidgets('el mapa tiene acercar y alejar de 48', (tester) async {
+    await _abrir(tester);
+    expect(find.byTooltip('Acercar el mapa'), findsOneWidget);
+    expect(find.byTooltip('Alejar el mapa'), findsOneWidget);
+    expect(
+      tester.getSize(find.byKey(const ValueKey('mapa-acercar'))),
+      const Size(48, 48),
+    );
+  });
+
+  testWidgets('cada cultivo lleva su miniatura, en la hoja y en el campo', (
+    tester,
+  ) async {
+    await _abrir(tester);
+    await tester.tap(find.byKey(const ValueKey('propiedad-cultivo')));
+    await tester.pumpAndSettle();
+    expect(find.byType(FilaSeleccionableCampo), findsNWidgets(7));
+    expect(find.byType(MiniaturaCultivoCampo), findsNWidgets(7));
+    // Sin foto propia (Girasol, Sorgo, Arroz, Caña) va el ícono.
+    expect(
+      find.byKey(const ValueKey('miniatura-cultivo-icono')),
+      findsNWidgets(4),
+    );
+    await tester.tap(find.text('Soya').last);
+    await tester.pumpAndSettle();
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('propiedad-cultivo')),
+        matching: find.byType(MiniaturaCultivoCampo),
+      ),
+      findsOneWidget,
+    );
   });
 }

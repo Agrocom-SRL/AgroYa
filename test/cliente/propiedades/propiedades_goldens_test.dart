@@ -162,8 +162,34 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Soya').last);
     await tester.pumpAndSettle();
+    await precargarFotos(tester);
     FocusManager.instance.primaryFocus?.unfocus();
     await asentarPropiedades(tester);
     await _comparar('nueva_propiedad_completa_claro_360');
+  });
+  testWidgets('agregar propiedad buscando un lugar', skip: saltar, (
+    tester,
+  ) async {
+    await _nueva(tester);
+    final campo = find.descendant(
+      of: find.byKey(const ValueKey('nueva-propiedad-buscador')),
+      matching: find.byType(TextField),
+    );
+    await tester.runAsync(() async {
+      await tester.enterText(campo, 'san mat');
+      await Future<void>.delayed(const Duration(milliseconds: 200));
+    });
+    await asentarPropiedades(tester);
+    await _comparar('nueva_propiedad_buscador_claro_360');
+  });
+
+  testWidgets('agregar propiedad eligiendo el cultivo', skip: saltar, (
+    tester,
+  ) async {
+    await _nueva(tester);
+    await precargarFotos(tester);
+    await tester.tap(find.byKey(const ValueKey('propiedad-cultivo')));
+    await asentarPropiedades(tester);
+    await _comparar('nueva_propiedad_cultivos_claro_360');
   });
 }
