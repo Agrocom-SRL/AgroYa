@@ -232,7 +232,7 @@ Las piezas que arman las pantallas del cliente (handoff «DronAgro Cliente»). S
 | `BotonSecundarioCampo` | `componentes/boton_secundario_campo.dart` | `texto`, `onPressed`, `icono`, `anchoCompleto`. Cliente: 48, radio 16, borde 1,5 y texto 15/700 en el acento. |
 | `ContadorCampo` | `componentes/contador_campo.dart` | `valor` (0 = nada; desde 100, «99+»), `tono`: `TonoContador.marca` (green-900) o `.aviso` (ámbar, solo notificaciones). Círculo de 20, mono 12/700, decorativo para el lector de pantalla. |
 | `OpcionSeleccionableCampo` | `componentes/opcion_seleccionable_campo.dart` | `etiqueta`, `seleccionada`, `onTap`, `icono` propio, `expandida`. 48 de alto; seleccionada = green-100 + borde 1,5 en el acento + ícono (check si no trae uno). |
-| `ChipEstadoMarketplace` (pastilla de estado) | `lib/nucleo/marketplace/ui/chip_estado_marketplace.dart` | `etiqueta`, `icono` (16), `tono` (`TonoEstado.exito`…`neutro` y `sobreFoto`: blanca con texto green-900, para ir sobre una foto). 13/700, cápsula. |
+| `ChipEstadoMarketplace` (pastilla de estado) | `lib/nucleo/marketplace/ui/chip_estado_marketplace.dart` | `etiqueta`, `icono` (16), `tono` (`TonoEstado.exito`…`neutro`; `sobreFoto`: blanca con texto green-900, para ir sobre una foto; `marca`: rellena en green-900 con texto blanco, «Propio de Agrocom»). 13/700, cápsula. |
 | `AvatarFoto` | `lib/nucleo/marketplace/ui/avatar_foto.dart` | `iniciales`, `etiqueta`, `url` o `bytes`, `tamano` (48). Sin foto o si falla, iniciales green-900 sobre green-100. |
 
 **Moléculas**
@@ -246,15 +246,18 @@ Las piezas que arman las pantallas del cliente (handoff «DronAgro Cliente»). S
 | `BotonIconoContadorCampo` | `componentes/boton_icono_contador_campo.dart` | `icono`, `etiqueta`, `onPressed`, `contador`, `tono` (por defecto ámbar). Círculo de 48 en superficie: la campana del inicio. |
 | `TarjetaFotoProgresoCampo` | `componentes/tarjeta_foto_progreso_campo.dart` | `foto` (asset o URL), `pastilla`, `titulo` 17/800, `descripcion`, `cifra` mono 17/700, `progreso` (0–1, solo dibujo), `etiquetaProgreso`, `detalle` mono 13, `accion` + `onAccion`, `alto` (290, mínimo). Radio 26 y tarjeta blanca inferior de radio 18. No calcula: las cifras llegan armadas. |
 | `TarjetaMiniaturaFotoCampo` | `componentes/tarjeta_miniatura_foto_campo.dart` | `foto`, `titulo` 14/700, `dato` mono 12, `onTap` (sin él, informativa). Foto de 72 con radio 12 dentro de una tarjeta de radio 18. |
+| `SelectorCantidadCampo` | `componentes/selector_cantidad_campo.dart` | `valor` (`Decimal`), `onChanged` (nulo = bloqueado), `paso` (1), `minimo`, `maximo`, `formato` (texto visible, p. ej. `FormatoMarketplace.bs`), `leyenda`, `etiqueta` (lector de pantalla), `etiquetaMenos` y `etiquetaMas`. Botones −/+ de 52 (radio 16, fondo `bg`) a los lados de la cifra mono 36/700, en una caja de superficie con borde de 1,5 en el acento; al llegar a un límite el botón se bloquea. Se anuncia como control ajustable; al 200 % la cifra se achica en vez de desbordar. Precio de la contraoferta (1j). |
 
 **Organismos**
 
 | Componente | Archivo | API |
 |---|---|---|
 | `BarraInferiorCampo` / `NavegacionAdaptativaCampo` | `componentes/barra_inferior_campo.dart`, `navegacion_adaptativa_campo.dart` | `destinos` (`DestinoCampo`), `indice`, `onSeleccionar`. Activo: píldora `navegacionActiva` (cliente green-900, 64×30) con ícono relleno `sobreNavegacionActiva`; en iPad, riel lateral. |
+| `CabeceraPaginaVerdeCampo` | `componentes/cabecera_pagina_verde_campo.dart` | `titulo` 20/800, `subtitulo` mono 13, `etiquetaDato` + `valorDato` (mono 16/700) a la derecha, `alVolver` (sin él, sin flecha), `etiquetaVolver`. Fondo `paleta.cabecera` (green-900) con radio 32 solo abajo, bajo la barra de estado (íconos claros). Desde 1,3× de texto el dato baja bajo el subtítulo. Comparar ofertas (1i). |
+| `TarjetaOfertaCampo` | `componentes/tarjeta_oferta_campo.dart` | `letra` (círculo de 44 green-100, nunca una foto), `titulo`, `calificacion` + `cantidadCalificaciones` (o `textoSinCalificacion`), `dron`, `pastillas`, `precio` + `unidadPrecio` (mono 26/700), `etiquetaTotal` + `total`, `expandida`, `alExpandir`, `textoVerOferta` + `claveVerOferta`, `contenido` (detalle y acciones, desplegada), `etiquetaSemantica`. Plegada muestra «Ver oferta» y toda la tarjeta despliega; el cambio de alto se anima y respeta «reducir movimiento». Qué tarjeta está desplegada lo decide la pantalla. |
 | Secciones del inicio del cliente | `lib/cliente/inicio/presentation/inicio_cliente_pantalla.dart` | Saludo, tarjeta destacada, «Mis campos», rejilla de accesos y pie con la acción principal; privadas de la pantalla. |
 
-`BotonPrincipal`, `BotonSecundario` y `BarraAvance` de `lib/cliente/comun/presentation/` siguen en las pantallas del cliente que todavía no adoptan el catálogo (detalle, ofertas, seguimiento, calificar, precio final, reclamo); cada pantalla pasa a `BotonPrimarioCampo` y `BotonSecundarioCampo` al rediseñarse y el archivo se borra con su último uso.
+`BotonPrincipal`, `BotonSecundario` y `BarraAvance` de `lib/cliente/comun/presentation/` siguen en las pantallas del cliente que todavía no adoptan el catálogo (detalle, seguimiento, calificar, precio final, reclamo); cada pantalla pasa a `BotonPrimarioCampo` y `BotonSecundarioCampo` al rediseñarse y el archivo se borra con su último uso.
 
 ## Dependencia nueva
 
