@@ -361,43 +361,57 @@ void main() {
       tester,
       find.byKey(const ValueKey('solicitar-agregar-propiedad')),
     );
-    expect(find.text('Nueva propiedad'), findsOneWidget);
+    // La página de Agregar propiedad (1e): pin fijo en el centro del mapa,
+    // campos del catálogo y «Guardar propiedad» bloqueado hasta completar.
+    expect(find.text('Agregar propiedad'), findsWidgets);
     expect(
-      tester
-          .widget<FilledButton>(find.byKey(const ValueKey('propiedad-guardar')))
-          .onPressed,
+      find.byKey(const ValueKey('mapa-punto-central-pin')),
+      findsOneWidget,
+    );
+    final guardar = find.descendant(
+      of: find.byKey(const ValueKey('propiedad-guardar')),
+      matching: find.byType(FilledButton),
+    );
+    expect(
+      tester.widget<FilledButton>(guardar).onPressed,
       isNull,
-      reason: 'sin ubicación ni datos no se guarda',
+      reason: 'sin nombre, hectáreas ni cultivo no se guarda',
     );
+    Finder campo(String clave) => find.descendant(
+      of: find.byKey(ValueKey(clave)),
+      matching: find.byType(TextField),
+    );
+    Future<void> tocarEnPagina(Finder objetivo) async {
+      await tester.ensureVisible(objetivo);
+      await tester.pumpAndSettle();
+      await tester.tap(objetivo);
+      await tester.pumpAndSettle();
+    }
 
-    await tester.tapAt(
-      tester.getRect(find.byKey(const ValueKey('nueva-propiedad-mapa'))).center,
-    );
-    await tester.pump(const Duration(milliseconds: 400));
+    await tester.enterText(campo('propiedad-nombre'), 'Lote Norte');
+    await tester.enterText(campo('propiedad-hectareas'), '120');
     await tester.pumpAndSettle();
-    expect(find.byKey(const ValueKey('pin-nuevo')), findsOneWidget);
-
-    await tester.enterText(
-      find.byKey(const ValueKey('propiedad-nombre')),
-      'Lote Norte',
-    );
-    await tester.enterText(
-      find.byKey(const ValueKey('propiedad-hectareas')),
-      '120',
-    );
+    await tocarEnPagina(find.byKey(const ValueKey('propiedad-cultivo')));
+    await tester.tap(find.text('Soya').last);
     await tester.pumpAndSettle();
-    await tocar(tester, find.byKey(const ValueKey('terreno-obstaculos')));
-    await tester.enterText(
-      find.byKey(const ValueKey('solicitar-distancia')),
-      '12',
+    await tocarEnPagina(
+      find.byKey(const ValueKey('opcion-TipoTerreno.conObstaculos')),
     );
+    await tester.enterText(campo('propiedad-distancia'), '12');
     await tester.pumpAndSettle();
-    await tocar(tester, find.byKey(const ValueKey('propiedad-guardar')));
+    expect(tester.widget<FilledButton>(guardar).onPressed, isNotNull);
+    await tocarEnPagina(find.byKey(const ValueKey('propiedad-guardar')));
 
     expect(cubit.state.modoLote, ModoLote.nueva);
     expect(cubit.state.lote!.nombre, 'Lote Norte');
     expect(cubit.state.tipoTerreno, TipoTerreno.conObstaculos);
     expect(cubit.state.distanciaKm, Decimal.fromInt(12));
+    // La nueva va primero: se vuelve arriba de la lista para verla.
+    await tester.scrollUntilVisible(
+      find.text('Lote Norte'),
+      -120,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text('Lote Norte'), findsOneWidget);
     expect(find.text('Propiedad nueva'), findsOneWidget);
   });
