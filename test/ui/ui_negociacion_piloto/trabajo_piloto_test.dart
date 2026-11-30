@@ -13,6 +13,7 @@ import 'package:agrocom_field/nucleo/marketplace/proveedor/negociacion/presentat
 import 'package:agrocom_field/nucleo/marketplace/proveedor/negociacion/presentation/mis_ofertas_pantalla.dart';
 import 'package:agrocom_field/nucleo/marketplace/proveedor/preparacion/domain/preparacion.dart';
 import 'package:agrocom_field/nucleo/marketplace/proveedor/preparacion/presentation/preparacion_pantalla.dart';
+import 'package:agrocom_field/nucleo/marketplace/ui/chip_estado_marketplace.dart';
 import 'package:agrocom_field/nucleo/marketplace/ui/mapa_expandible_campo.dart';
 import 'package:agrocom_field/nucleo/marketplace/ui/mapa_lote.dart';
 import 'package:agrocom_field/nucleo/ui/componentes/boton_primario_campo.dart';
@@ -21,6 +22,7 @@ import 'package:agrocom_field/nucleo/ui/componentes/cabecera_verde_campo.dart';
 import 'package:agrocom_field/nucleo/ui/componentes/foto_decorativa_campo.dart';
 import 'package:agrocom_field/nucleo/ui/componentes/tarjeta_foto_estado_campo.dart';
 import 'package:agrocom_field/nucleo/ui/componentes/tarjeta_foto_progreso_campo.dart';
+import 'package:agrocom_field/nucleo/ui/componentes/tarjeta_total_campo.dart';
 import 'package:agrocom_field/nucleo/ui/paleta_campo.dart';
 import 'package:agrocom_field/nucleo/ui/tema_campo.dart';
 import 'package:flutter/material.dart';
@@ -139,6 +141,40 @@ void main() {
       expect(find.text('1 por responder'), findsOneWidget);
     });
 
+    testWidgets('la cabecera lleva el pasto de Datos personales', (
+      tester,
+    ) async {
+      await montarEn(tester, const MisOfertasPantalla());
+      final cabecera = tester.widget<CabeceraVerdeCampo>(
+        find.byType(CabeceraVerdeCampo),
+      );
+      expect(cabecera.conPasto, isTrue);
+      expect(cabecera.dato, isNull, reason: 'en la banda solo va el título');
+      expect(
+        find.byKey(const ValueKey('cabecera-verde-pasto')),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('lo que espera tu respuesta es el acento ámbar', (
+      tester,
+    ) async {
+      await montarEn(tester, const MisOfertasPantalla());
+      final chip = tester.widget<ChipEstadoMarketplace>(
+        find.byKey(const ValueKey('ofertas-por-responder')),
+      );
+      expect(chip.tono, TonoEstado.alerta);
+      expect(chip.icono, Icons.reply_rounded);
+      expect(
+        tester
+            .widgetList<TarjetaFotoEstadoCampo>(
+              find.byType(TarjetaFotoEstadoCampo),
+            )
+            .where((t) => t.resaltada),
+        hasLength(1),
+      );
+    });
+
     testWidgets('cada negociación es una tarjeta con foto y estado', (
       tester,
     ) async {
@@ -167,6 +203,21 @@ void main() {
           .where((t) => t.progreso != null);
       expect(enCurso, hasLength(1));
       expect(enCurso.single.cifra, '64 %');
+    });
+
+    testWidgets('la cabecera lleva el pasto y los en curso en una pastilla', (
+      tester,
+    ) async {
+      await montarEn(tester, const ServiciosLotePantalla());
+      final cabecera = tester.widget<CabeceraVerdeCampo>(
+        find.byType(CabeceraVerdeCampo),
+      );
+      expect(cabecera.conPasto, isTrue);
+      expect(cabecera.dato, isNull);
+      final chip = tester.widget<ChipEstadoMarketplace>(
+        find.byKey(const ValueKey('servicios-en-curso')),
+      );
+      expect(chip.tono, TonoEstado.sobreFoto);
     });
 
     testWidgets('sin servicios, el vacío lleva una foto y la salida al mapa', (
@@ -206,6 +257,40 @@ void main() {
         greaterThanOrEqualTo(56),
       );
       expect(find.byType(MapaExpandibleCampo), findsOneWidget);
+    });
+
+    testWidgets('la cabecera lleva el pasto y solo el título', (tester) async {
+      await abrir(tester, 10);
+      final cabecera = tester.widget<CabeceraVerdeCampo>(
+        find.byType(CabeceraVerdeCampo),
+      );
+      expect(cabecera.conPasto, isTrue);
+      expect(cabecera.subtitulo, isNull);
+      expect(
+        find.byKey(const ValueKey('cabecera-verde-pasto')),
+        findsOneWidget,
+      );
+      // Las hectáreas y el cultivo bajan al cuerpo, en mono.
+      expect(
+        find.byKey(const ValueKey('servicio-hectareas-cultivo')),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('finalizado: el precio va en una tarjeta clara, sin bloque '
+        'verde profundo', (tester) async {
+      await abrir(tester, 10);
+      await irA(tester, find.text('Finalizar servicio'));
+      await tester.tap(find.text('Finalizar servicio'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Finalizar'));
+      await esperar(tester);
+      expect(find.byType(TarjetaTotalCampo), findsNothing);
+      await irA(tester, find.byKey(const ValueKey('servicio-precio-final')));
+      final cifra = tester.widget<Text>(
+        find.byKey(const ValueKey('servicio-precio-final')),
+      );
+      expect(cifra.style?.fontSize, 26, reason: 'la cifra es la protagonista');
     });
 
     testWidgets('una sola acción principal y las demás secundarias en verde', (
