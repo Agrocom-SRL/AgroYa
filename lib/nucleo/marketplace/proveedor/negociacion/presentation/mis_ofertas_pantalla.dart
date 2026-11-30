@@ -81,11 +81,26 @@ class _MisOfertasVistaState extends State<MisOfertasVista> {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            // La cabecera de pasto de las páginas del perfil; en la banda
+            // solo el título blanco y, si te toca responder, la pastilla
+            // ámbar con cuántas (el 10 % de la regla 60/30/10).
             CabeceraVerdeCampo(
               titulo: l10n.proveedorNegociacionMisOfertas,
-              dato: porResponder == 0
+              conPasto: true,
+              pie: porResponder == 0
                   ? null
-                  : l10n.trabajoOfertasPorResponder(porResponder),
+                  : Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: ChipEstadoMarketplace(
+                        key: const ValueKey('ofertas-por-responder'),
+                        etiqueta: l10n.trabajoOfertasPorResponder(porResponder),
+                        etiquetaSemantica: l10n.trabajoOfertasPorResponder(
+                          porResponder,
+                        ),
+                        tono: TonoEstado.alerta,
+                        icono: Icons.reply_rounded,
+                      ),
+                    ),
             ),
             if (estado.estado == EstadoMisOfertas.sinRed ||
                 (estado.aviso != null && estado.avisoEsError))
@@ -315,6 +330,9 @@ class TarjetaNegociacion extends StatelessWidget {
       if (n.zona != null && o.lote != null) n.zona!,
     ].join(' · ');
     final hayCifras = cliente != null || mia != null;
+    // Si te toca responder, el vencimiento es una alerta: va en el tono
+    // ámbar de texto (AAA en el piloto) y en negrita, con su ícono.
+    final colorVence = n.esMiTurno ? paleta.alerta : paleta.textoSecundario;
     return TarjetaFotoEstadoCampo(
       foto: fotoDeNegociacion(o.solicitudId),
       titulo: titulo,
@@ -367,11 +385,7 @@ class TarjetaNegociacion extends StatelessWidget {
                   if (hayCifras) const SizedBox(height: EspaciadoCampo.s),
                   Row(
                     children: [
-                      Icon(
-                        Icons.schedule_rounded,
-                        size: 16,
-                        color: paleta.textoSecundario,
-                      ),
+                      Icon(Icons.schedule_rounded, size: 16, color: colorVence),
                       const SizedBox(width: EspaciadoCampo.xs),
                       Expanded(
                         child: Text(
@@ -380,7 +394,8 @@ class TarjetaNegociacion extends StatelessWidget {
                             FormatoMarketplace.hora(o.venceEn),
                           ),
                           style: TipografiaCampo.ayuda.copyWith(
-                            color: paleta.textoSecundario,
+                            color: colorVence,
+                            fontWeight: n.esMiTurno ? FontWeight.w700 : null,
                           ),
                         ),
                       ),
@@ -412,7 +427,9 @@ class _Cifra extends StatelessWidget {
         CifraCampo(
           valor: CifrasNegociacion.bsHa(valor),
           unidad: 'Bs/ha',
-          estilo: TipografiaCampo.cifraDato,
+          // La cifra es lo que se compara: un escalón por encima del
+          // título de la tarjeta (17) y del rótulo (12).
+          estilo: TipografiaCampo.cifraMedia,
         ),
       ],
     );
