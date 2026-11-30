@@ -11,6 +11,7 @@ import 'package:agrocom_field/nucleo/ui/componentes/componentes_campo.dart';
 import 'package:agrocom_field/nucleo/ui/imagenes_campo.dart';
 import 'package:agrocom_field/nucleo/ui/paleta_campo.dart';
 import 'package:agrocom_field/nucleo/ui/tema_campo.dart';
+import 'package:agrocom_field/nucleo/ui/tokens_campo.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -318,6 +319,70 @@ void main() {
       ),
     );
     expect(find.bySemanticsLabel('Soya, 640 ha'), findsOneWidget);
+  });
+
+  group('PresionableCampo', () {
+    Widget presionable(VoidCallback? onTap) => PresionableCampo(
+      key: const Key('presionable'),
+      onTap: onTap,
+      child: const SizedBox(width: 120, height: 80),
+    );
+
+    double escala(WidgetTester tester) => tester
+        .widget<AnimatedScale>(
+          find.descendant(
+            of: find.byKey(const Key('presionable')),
+            matching: find.byType(AnimatedScale),
+          ),
+        )
+        .scale;
+
+    testWidgets('se encoge a 0,97 mientras se presiona y vuelve al soltar', (
+      tester,
+    ) async {
+      var toques = 0;
+      await tester.pumpWidget(_app(presionable(() => toques++)));
+      expect(escala(tester), 1);
+      final gesto = await tester.startGesture(
+        tester.getCenter(find.byKey(const Key('presionable'))),
+      );
+      await tester.pump(const Duration(milliseconds: 200));
+      expect(escala(tester), MovimientoCampo.escalaPresionado);
+      await gesto.up();
+      await tester.pumpAndSettle();
+      expect(escala(tester), 1);
+      expect(toques, 1);
+    });
+
+    testWidgets('con «reducir movimiento» no escala, pero responde', (
+      tester,
+    ) async {
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          const FakeAccessibilityFeatures(disableAnimations: true);
+      addTearDown(
+        tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+      );
+      var toques = 0;
+      await tester.pumpWidget(_app(presionable(() => toques++)));
+      final gesto = await tester.startGesture(
+        tester.getCenter(find.byKey(const Key('presionable'))),
+      );
+      await tester.pump(const Duration(milliseconds: 200));
+      expect(escala(tester), 1);
+      await gesto.up();
+      await tester.pumpAndSettle();
+      expect(toques, 1);
+    });
+
+    testWidgets('sin onTap no reacciona', (tester) async {
+      await tester.pumpWidget(_app(presionable(null)));
+      final gesto = await tester.startGesture(
+        tester.getCenter(find.byKey(const Key('presionable'))),
+      );
+      await tester.pump(const Duration(milliseconds: 200));
+      expect(escala(tester), 1);
+      await gesto.up();
+    });
   });
 
   testWidgets('BarraInferiorCampo del cliente: píldora verde profunda', (

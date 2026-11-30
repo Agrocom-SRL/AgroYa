@@ -66,6 +66,7 @@ export 'opcion_seleccionable_campo.dart';
 export 'pestanas_campo.dart';
 export 'pie_entorno_campo.dart';
 export 'post_it_oferta_campo.dart';
+export 'presionable_campo.dart';
 export 'selector_desplegable_campo.dart';
 export 'selector_opciones_hoja_campo.dart';
 export 'selector_segmentado_campo.dart';

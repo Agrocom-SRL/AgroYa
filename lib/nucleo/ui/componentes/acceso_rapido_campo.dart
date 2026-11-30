@@ -5,6 +5,7 @@ import '../tema_campo.dart';
 import '../tipografia_campo.dart';
 import '../tokens_campo.dart';
 import 'contador_campo.dart';
+import 'presionable_campo.dart';
 
 /// Molécula «acceso rápido»: superficie (radio 18, 48 de alto como mínimo,
 /// padding 10 × 12) con una casilla de ícono de 36 sobre `acentoContenedor`
@@ -13,7 +14,8 @@ import 'contador_campo.dart';
 /// [ContadorCampo] en la esquina de la casilla del ícono (en la esquina de
 /// la superficie taparía la primera línea de la etiqueta en un teléfono
 /// angosto). El contorno sale del flavor (`bordeTarjetaCompacta`): el
-/// cliente no lleva borde. Navega a un destino que ya existe en otro sitio
+/// cliente no lleva borde. Se encoge al presionarlo (`PresionableCampo`).
+/// Navega a un destino que ya existe en otro sitio
 /// (una pestaña o una página): no lo duplica.
 class AccesoRapidoCampo extends StatelessWidget {
   const AccesoRapidoCampo({
@@ -125,43 +127,37 @@ class AccesoRapidoCampo extends StatelessWidget {
       button: true,
       label: contador > 0 ? '$etiqueta, $contador' : etiqueta,
       excludeSemantics: true,
-      child: Material(
-        color: paleta.superficie,
-        shape: RoundedRectangleBorder(
-          borderRadius: forma,
-          side: context.bordeTarjetaCompacta,
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: onTap,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(
-              minHeight: ObjetivoTactilCampo.minimo,
-            ),
-            child: apilado
-                ? Padding(
-                    padding: const EdgeInsets.all(EspaciadoCampo.m),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        casilla,
-                        const SizedBox(height: EspaciadoCampo.s),
-                        texto,
-                      ],
-                    ),
-                  )
-                : Padding(
-                    padding: _paddingFila,
-                    child: Row(
-                      children: [
-                        casilla,
-                        const SizedBox(width: _separacion),
-                        Expanded(child: texto),
-                      ],
-                    ),
-                  ),
+      child: PresionableCampo(
+        onTap: onTap,
+        forma: forma,
+        borde: context.bordeTarjetaCompacta,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(
+            minHeight: ObjetivoTactilCampo.minimo,
           ),
+          child: apilado
+              ? Padding(
+                  padding: const EdgeInsets.all(EspaciadoCampo.m),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      casilla,
+                      const SizedBox(height: EspaciadoCampo.s),
+                      texto,
+                    ],
+                  ),
+                )
+              : Padding(
+                  padding: _paddingFila,
+                  child: Row(
+                    children: [
+                      casilla,
+                      const SizedBox(width: _separacion),
+                      Expanded(child: texto),
+                    ],
+                  ),
+                ),
         ),
       ),
     );

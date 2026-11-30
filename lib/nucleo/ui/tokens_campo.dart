@@ -133,6 +133,11 @@ abstract final class ElevacionCampo {
 abstract final class MovimientoCampo {
   /// Respuesta a un toque (escala del botón, ripple).
   static const Duration toque = Duration(milliseconds: 100);
+
+  /// Respuesta de una tarjeta o fila tocable al presionarla
+  /// (`PresionableCampo`): un poco más que [toque], porque la superficie es
+  /// más grande que un botón.
+  static const Duration presion = Duration(milliseconds: 120);
   static const Duration rapida = Duration(milliseconds: 160);
   static const Duration media = Duration(milliseconds: 240);
 
