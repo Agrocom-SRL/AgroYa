@@ -14,6 +14,7 @@ import 'package:agrocom_field/nucleo/marketplace/proveedor/acceso/presentation/r
 import 'package:agrocom_field/nucleo/marketplace/proveedor/ejecucion/data/ejecucion_demo.dart';
 import 'package:agrocom_field/nucleo/marketplace/proveedor/ejecucion/presentation/servicio_lote_pantalla.dart';
 import 'package:agrocom_field/nucleo/marketplace/proveedor/ejecucion/presentation/servicios_lote_pantalla.dart';
+import 'package:agrocom_field/nucleo/ui/tokens_campo.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -42,6 +43,15 @@ class _AccesoFalso implements AccesoProveedorRepositorio {
 
   @override
   Future<void> cerrarSesion() async {}
+}
+
+class _AccesoSinRed extends _AccesoFalso {
+  @override
+  Future<SesionProveedor> iniciarSesion({
+    required String usuario,
+    required String contrasena,
+  }) async =>
+      throw const AccesoProveedorExcepcion(MotivoFalloAcceso.sinConexion);
 }
 
 class _DronesFalso implements RegistroDronesRepositorio {
@@ -393,7 +403,8 @@ void main() {
         tester,
       ) async {
         await abrirRegistro(tester, tamano: tamano, escala: escala);
-        expect(find.text('PASO 1 DE 4'), findsOneWidget);
+        expect(find.textContaining('1 de 4'), findsOneWidget);
+        expect(find.text('Datos personales'), findsOneWidget);
         expect(tester.takeException(), isNull);
         await golden(tester, 'registro_paso1_${sufijo(tamano, escala)}');
       });
@@ -403,12 +414,113 @@ void main() {
       tester,
     ) async {
       await abrirRegistro(tester);
-      await irA(tester, find.text('Continuar'));
+      // «Continuar» va anclado al pie, siempre a la vista.
       await tester.tap(find.text('Continuar'));
       await tester.pump();
       expect(find.text('Este dato es obligatorio.'), findsWidgets);
-      expect(find.text('PASO 1 DE 4'), findsOneWidget);
+      expect(find.text('1 de 4'), findsOneWidget);
       await golden(tester, 'registro_errores_412x915_x1');
+    });
+
+    testWidgets(
+      'el ingreso sin señal avisa con su ícono y conserva lo escrito',
+      (tester) async {
+        await montar(
+          tester,
+          PuertaAcceso(construir: (_, _) => const SizedBox()),
+          dependencias: entorno.dependencias,
+          envolverEnScaffold: false,
+          envoltorios: [
+            (hijo) => MultiRepositoryProvider(
+              providers: [
+                RepositoryProvider<AccesoProveedorRepositorio>.value(
+                  value: _AccesoSinRed(),
+                ),
+                RepositoryProvider<RegistroDronesRepositorio>.value(
+                  value: _DronesFalso(),
+                ),
+                RepositoryProvider<SelectorImagen>.value(value: _Imagenes()),
+              ],
+              child: BlocProvider(
+                create: (_) =>
+                    AccesoCubit(_AccesoSinRed(), AppLocalizationsEs())
+                      ..iniciar(),
+                child: hijo,
+              ),
+            ),
+          ],
+        );
+        await esperar(tester);
+        await tester.enterText(find.byType(TextFormField).first, 'rodrigo');
+        await tester.enterText(find.byType(TextFormField).last, 'segura1234');
+        await tester.tap(find.text('Ingresar'));
+        await esperar(tester);
+        expect(find.textContaining('Sin conexión'), findsOneWidget);
+        expect(find.byIcon(Icons.wifi_off_rounded), findsOneWidget);
+        expect(find.text('rodrigo'), findsOneWidget);
+      },
+    );
+
+    testWidgets('el registro abierto desde la portada vuelve al ingreso', (
+      tester,
+    ) async {
+      // «Ya tienes una cuenta» y la ✕ hacen pop hasta la puerta: debe quedar
+      // el ingreso, no otra vez la portada.
+      await montar(
+        tester,
+        PuertaAcceso(conPortada: true, construir: (_, _) => const SizedBox()),
+        dependencias: entorno.dependencias,
+        envolverEnScaffold: false,
+        envoltorios: [conAcceso],
+      );
+      await esperar(tester);
+      await tester.tap(find.byKey(const Key('portada-piloto-registro')));
+      await tester.pumpAndSettle();
+      expect(find.text('Registro de piloto'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('registro-piloto-cerrar')));
+      await tester.pumpAndSettle();
+      expect(find.text('Ingresa a tu cuenta'), findsOneWidget);
+    });
+
+    testWidgets('la ✕ cierra el registro y la flecha vuelve un paso', (
+      tester,
+    ) async {
+      await montar(
+        tester,
+        Builder(
+          builder: (context) => TextButton(
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => BlocProvider(
+                  create: (_) => RegistroCubit(
+                    acceso: _AccesoFalso(),
+                    drones: _DronesFalso(),
+                    selector: _Imagenes(),
+                    l10n: AppLocalizationsEs(),
+                  ),
+                  child: RegistroProveedorPantalla(alTerminar: () {}),
+                ),
+              ),
+            ),
+            child: const Text('abrir'),
+          ),
+        ),
+        dependencias: entorno.dependencias,
+      );
+      await tester.tap(find.text('abrir'));
+      await tester.pumpAndSettle();
+      expect(find.text('Registro de piloto'), findsOneWidget);
+      // En el primer paso no hay flecha: solo la ✕.
+      expect(find.byKey(const Key('registro-piloto-atras')), findsNothing);
+      final cerrar = find.byKey(const Key('registro-piloto-cerrar'));
+      expect(
+        tester.getSize(cerrar).height,
+        greaterThanOrEqualTo(ObjetivoTactilCampo.guantes),
+      );
+      await tester.tap(cerrar);
+      await tester.pumpAndSettle();
+      expect(find.text('Registro de piloto'), findsNothing);
+      expect(find.text('abrir'), findsOneWidget);
     });
   });
 }
