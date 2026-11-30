@@ -2,6 +2,8 @@
 // avisos del piloto, en modo campo: comportamiento, estados (carga, vacío,
 // error, sin red, éxito), texto al 200 % y goldens.
 
+import 'dart:math' as math;
+
 import 'package:agrocom_field/nucleo/marketplace/proveedor/negociacion/domain/negociacion.dart';
 import 'package:agrocom_field/nucleo/marketplace/proveedor/negociacion/domain/negociacion_repositorios.dart';
 import 'package:agrocom_field/nucleo/marketplace/proveedor/negociacion/presentation/avisos_pantalla.dart';
@@ -16,8 +18,10 @@ import 'package:agrocom_field/nucleo/marketplace/ui/mapa_con_hoja_campo.dart';
 import 'package:agrocom_field/nucleo/ui/componentes/tarjeta_foto_fila_campo.dart';
 import 'package:agrocom_field/l10n/app_localizations.dart';
 import 'package:agrocom_field/nucleo/marketplace/ui/mapa_lote.dart';
+import 'package:agrocom_field/nucleo/ui/componentes/controles_mapa_campo.dart';
 import 'package:agrocom_field/nucleo/ui/paleta_campo.dart';
 import 'package:agrocom_field/nucleo/ui/tema_campo.dart';
+import 'package:agrocom_field/nucleo/ui/tokens_campo.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -194,20 +198,33 @@ void main() {
       );
     });
 
-    testWidgets('los controles miden al menos 56 (guantes)', (tester) async {
+    testWidgets('los controles se ven de 44 y se tocan en 56 o más '
+        '(guantes)', (tester) async {
       await abrir(tester);
       for (final clave in [
         'mercado-disponibilidad',
         'campana-avisos',
         'mercado-pantalla-completa',
         'mapa-mi-ubicacion',
-        'mapa-acercar',
-        'mapa-alejar',
         'mapa-con-hoja-alternar',
       ]) {
         final tamano = tester.getSize(find.byKey(ValueKey(clave)));
         expect(tamano.height, greaterThanOrEqualTo(56), reason: clave);
       }
+      // Lo dibujado es chico, como en Apple Maps: 44 de alto (o de ancho, la
+      // cápsula de pantalla completa y mi ubicación).
+      final superficies = find.byType(SuperficieFlotanteCampo);
+      expect(superficies, findsWidgets);
+      for (final e in superficies.evaluate()) {
+        final caja = e.renderObject! as RenderBox;
+        expect(
+          math.min(caja.size.width, caja.size.height),
+          ControlFlotanteCampo.visible,
+        );
+      }
+      // Sin botones de zoom: se pellizca.
+      expect(find.byKey(const ValueKey('mapa-acercar')), findsNothing);
+      expect(find.byKey(const ValueKey('mapa-alejar')), findsNothing);
       // El toque de un pin también es de 56, aunque se dibuje menor.
       final pin = find
           .ancestor(
@@ -216,16 +233,42 @@ void main() {
           )
           .first;
       expect(tester.getSize(pin).height, greaterThanOrEqualTo(56));
+      // El chip de filtro se ve chico, pero se toca en todo el alto de 56.
       await verEnHoja(tester, chip('Valles'));
-      expect(tester.getSize(chip('Valles')).height, greaterThan(0));
+      final toqueChip = find
+          .ancestor(of: chip('Valles'), matching: find.byType(GestureDetector))
+          .first;
+      expect(tester.getSize(toqueChip).height, greaterThanOrEqualTo(56));
     });
 
-    testWidgets('la hoja tiene dos alturas: media y completa', (tester) async {
+    testWidgets('con lector de pantalla, el zoom aparece en la cápsula', (
+      tester,
+    ) async {
+      await abrir(
+        tester,
+        envoltorios: [
+          (hijo) => Builder(
+            builder: (context) => MediaQuery(
+              data: MediaQuery.of(context).copyWith(accessibleNavigation: true),
+              child: hijo,
+            ),
+          ),
+        ],
+      );
+      expect(find.byKey(const ValueKey('mapa-acercar')), findsOneWidget);
+      expect(find.byKey(const ValueKey('mapa-alejar')), findsOneWidget);
+      expect(find.byType(GrupoBotonesMapaCampo), findsOneWidget);
+    });
+
+    testWidgets('la hoja tiene tres alturas: mínima, media y completa', (
+      tester,
+    ) async {
       await abrir(tester);
       final organismo = tester.widget<MapaConHojaCampo>(
         find.byType(MapaConHojaCampo),
       );
-      expect(organismo.conMinima, isFalse);
+      expect(organismo.conMinima, isTrue);
+      expect(organismo.compacto, isTrue);
       expect(organismo.inicial, PosicionHojaCampo.media);
       await tester.tap(find.byKey(const ValueKey('mapa-con-hoja-alternar')));
       await tester.pumpAndSettle();
@@ -233,6 +276,22 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('mapa-con-hoja-alternar')));
       await tester.pumpAndSettle();
       expect(find.byTooltip('Ver a pantalla completa'), findsOneWidget);
+    });
+
+    testWidgets('arrastrar la hoja hacia abajo la deja en la altura mínima', (
+      tester,
+    ) async {
+      await abrir(tester);
+      final asa = find.byKey(const ValueKey('mapa-con-hoja-asa'));
+      await tester.drag(asa, const Offset(0, 600));
+      await tester.pumpAndSettle();
+      expect(tester.getSemantics(asa).value, 'Contraída');
+      // Solo el asa y el título a la vista: el mapa casi entero.
+      final alto =
+          tester.view.physicalSize.height / tester.view.devicePixelRatio;
+      final arriba = tester.getTopLeft(asa).dy;
+      expect(alto - arriba, inInclusiveRange(80, 120));
+      expect(find.text('6 solicitudes abiertas'), findsOneWidget);
     });
 
     testWidgets('cada tarjeta lleva cultivo, hectáreas, precio y pastillas', (
