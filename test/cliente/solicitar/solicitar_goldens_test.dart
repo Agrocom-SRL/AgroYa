@@ -276,4 +276,51 @@ void main() {
       }
     }
   });
+
+  // El mapa del paso «Propiedad» a pantalla completa, con la propiedad
+  // elegida resaltada en la hoja a media altura.
+  group('mapa de propiedades a pantalla completa', () {
+    for (final v in _variantes) {
+      testWidgets('lote_mapa_completo · ${v.nombre}', (tester) async {
+        prepararPantalla(tester, v.tamano);
+        final repo = RepositorioEspia();
+        final cubit = crearCubit(repo);
+        addTearDown(cubit.close);
+        await cubit.cargar();
+        cubit.elegirLote(cubit.state.lotes[1]);
+
+        await tester.pumpWidget(
+          envolver(
+            repositorio: repo,
+            modo: v.modo,
+            escalaTexto: v.escala,
+            sinAnimaciones: true,
+            child: BlocProvider.value(
+              value: cubit,
+              child: SolicitarVista(alSolicitado: (_) {}),
+            ),
+          ),
+        );
+        // Las fotos por cultivo de la hoja, para que no salgan vacías.
+        await tester.runAsync(() async {
+          final contexto = tester.element(find.byType(MaterialApp));
+          for (final imagen in const [
+            ImagenesCampo.cultivoSoya,
+            ImagenesCampo.cultivoMaiz,
+            ImagenesCampo.cultivoGenerico,
+          ]) {
+            await precacheImage(AssetImage(imagen), contexto);
+          }
+        });
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const ValueKey('solicitar-mapa-completo')));
+        await tester.pumpAndSettle();
+
+        await expectLater(
+          find.byType(MaterialApp),
+          matchesGoldenFile('goldens/lote_mapa_completo_${v.nombre}.png'),
+        );
+      }, skip: _saltar != null);
+    }
+  });
 }
