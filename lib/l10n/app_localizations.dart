@@ -7259,6 +7259,18 @@ abstract class AppLocalizations {
   /// **'Actualizando el estado de tu cuenta'**
   String get cuentaActualizandoSemantica;
 
+  /// No description provided for @cuentaEstadoTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Estado de tu cuenta'**
+  String get cuentaEstadoTitulo;
+
+  /// No description provided for @cuentaEstadoFaltanDocumentos.
+  ///
+  /// In es, this message translates to:
+  /// **'Faltan documentos'**
+  String get cuentaEstadoFaltanDocumentos;
+
   /// No description provided for @documentosTitulo.
   ///
   /// In es, this message translates to:

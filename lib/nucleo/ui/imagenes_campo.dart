@@ -64,6 +64,18 @@ abstract final class ImagenesCampo {
     return null;
   }
 
+  /// Dron agrícola en tierra mientras le cargan el tanque — foto de
+  /// referencia de la tarjeta de un dron en «Mis drones» cuando no hay una
+  /// foto propia del modelo.
+  static const String dronEnTierra = 'assets/imagenes/dron_en_tierra.jpg';
+
+  /// Foto de referencia de un dron por su [modelo] («DJI Agras T50»): la del
+  /// T50 si el modelo lo es y, si no, [dronEnTierra]. Es decoración: no es
+  /// la foto del dron del piloto (esas las revisa un administrador y la app
+  /// no las descarga).
+  static String deDron(String modelo) =>
+      modelo.toUpperCase().contains('T50') ? dronAgrasT50 : dronEnTierra;
+
   /// Fondo de la cabecera del perfil del cliente (productor en su cultivo).
   static const String perfilCliente =
       'assets/imagenes/perfil_cliente_campo.jpg';

@@ -1414,6 +1414,8 @@
   "cuentaErrorDetalle": "Vuelve a intentarlo en un momento.",
   "cuentaSinRed": "Sin conexión. Necesitamos señal para revisar tu cuenta.",
   "cuentaActualizandoSemantica": "Actualizando el estado de tu cuenta",
+  "cuentaEstadoTitulo": "Estado de tu cuenta",
+  "cuentaEstadoFaltanDocumentos": "Faltan documentos",
   "documentosTitulo": "Mis documentos",
   "documentosIntro": "Toma una foto de cada documento con la cámara. Se envían por conexión segura y no se guardan en tu teléfono.",
   "documentosTipoIdentidad": "Documento de identidad",

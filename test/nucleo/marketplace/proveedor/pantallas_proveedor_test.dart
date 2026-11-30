@@ -24,6 +24,8 @@ import 'package:agrocom_field/nucleo/marketplace/proveedor/dron/presentation/dro
 import 'package:agrocom_field/nucleo/marketplace/proveedor/perfil/data/perfil_demo.dart';
 import 'package:agrocom_field/nucleo/marketplace/proveedor/perfil/presentation/perfil_pantalla.dart';
 import 'package:agrocom_field/nucleo/marketplace/ui/mapa_lote.dart';
+import 'package:agrocom_field/nucleo/ui/componentes/componentes_campo.dart';
+import 'package:agrocom_field/nucleo/ui/imagenes_campo.dart';
 import 'package:agrocom_field/nucleo/ui/tema_campo.dart';
 
 final bool _conGoldens = Platform.isMacOS;
@@ -267,6 +269,51 @@ void main() {
       expect(abiertos, 1);
     });
 
+    testWidgets('Disponibilidad: tres opciones grandes y cambia a Ocupado', (
+      tester,
+    ) async {
+      await montar(tester, PerfilPantalla(reloj: () => ahora));
+      final fila = find.byKey(const Key('perfil-disponibilidad'));
+      await irA(tester, fila);
+      await tester.tap(fila);
+      await tester.pumpAndSettle();
+      expect(find.byType(OpcionGrandeCampo), findsNWidgets(3));
+      for (final o in tester.widgetList(find.byType(OpcionGrandeCampo))) {
+        expect(
+          tester.getSize(find.byWidget(o)).height,
+          greaterThanOrEqualTo(56),
+        );
+      }
+      expect(find.text('Estado actual: Disponible'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('disponibilidad-ocupado')));
+      await tester.pumpAndSettle();
+      expect(find.text('Estado actual: Ocupado'), findsOneWidget);
+      expect(
+        tester
+            .widget<OpcionGrandeCampo>(
+              find.byKey(const Key('disponibilidad-ocupado')),
+            )
+            .seleccionada,
+        isTrue,
+      );
+    });
+
+    testWidgets('Mi trabajo y Actividad, como en el perfil del cliente', (
+      tester,
+    ) async {
+      await montar(tester, PerfilPantalla(reloj: () => ahora));
+      expect(find.byType(CabeceraPerfilCampo), findsOneWidget);
+      await irA(tester, find.byKey(const Key('perfil-calificaciones')));
+      final grupos = tester
+          .widgetList<GrupoFilasCampo>(find.byType(GrupoFilasCampo))
+          .map((g) => g.titulo)
+          .toList();
+      expect(
+        grupos,
+        containsAllInOrder(['Mi cuenta', 'Mi trabajo', 'Actividad']),
+      );
+    });
+
     for (final (tamano, escala) in _matriz) {
       final id = _sufijo(tamano, escala);
       testWidgets('se lee completo en $id', (tester) async {
@@ -312,6 +359,21 @@ void main() {
       final t40 = tester.getTopLeft(find.text('DJI Agras T40')).dy;
       final t50 = tester.getTopLeft(find.text('DJI Agras T50')).dy;
       expect(t40, lessThan(t50));
+    });
+
+    testWidgets('cada dron es una tarjeta con la foto de su modelo', (
+      tester,
+    ) async {
+      await montar(tester, const DronesPantalla());
+      // Página del perfil: cabecera verde con el título, sin AppBar.
+      expect(find.byType(CabeceraVerdeCampo), findsOneWidget);
+      expect(find.byType(AppBar), findsNothing);
+      final fotos = tester
+          .widgetList<ImagenRedCampo>(find.byType(ImagenRedCampo))
+          .map((i) => i.referencia)
+          .toSet();
+      expect(fotos, contains(ImagenesCampo.dronAgrasT50));
+      expect(fotos, contains(ImagenesCampo.dronEnTierra));
     });
 
     testWidgets('sin drones explica qué hace falta', (tester) async {
