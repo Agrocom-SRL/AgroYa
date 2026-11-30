@@ -269,6 +269,8 @@ class _Proporcion extends StatelessWidget {
             child: SizedBox(
               height: EspaciadoCampo.s,
               child: Row(
+                // Sin estirar, las franjas (sin hijo) medirían 0 de alto.
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   for (final (flex, color, _) in partes)
                     Expanded(
@@ -298,7 +300,12 @@ class _Proporcion extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(width: EspaciadoCampo.s),
-                    Text(texto, style: EscalaPaginaCampo.rotuloGrupo(context)),
+                    Flexible(
+                      child: Text(
+                        texto,
+                        style: EscalaPaginaCampo.rotuloGrupo(context),
+                      ),
+                    ),
                   ],
                 ),
             ],
