@@ -14,8 +14,9 @@ import 'formato_marketplace.dart';
 /// Pantalla de calificaciones: el promedio en grande con las estrellas
 /// doradas, cuántas hay de cada puntaje y cada reseña con su autor,
 /// estrellas, fecha y comentario. La usan `cliente` y `piloto` (cada rol ve
-/// lo que escribió la contraparte). Sin calificaciones orienta en vez de
-/// mostrar una pantalla vacía.
+/// lo que escribió la contraparte: el cliente, las reseñas de los pilotos,
+/// ADR 0051 de `agrocom-api`). Sin calificaciones orienta en vez de mostrar
+/// una pantalla vacía.
 ///
 /// La estructura es la misma en las dos apps y usa la plantilla de las
 /// páginas del perfil ([PaginaPerfilCampo]): en el cliente, cabecera verde,
@@ -23,21 +24,17 @@ import 'formato_marketplace.dart';
 /// (green-700 sobre green-100), estrellas en el dorado vivo de la paleta
 /// (`estrella`; complemento de la cifra, que es la que comunica), cifras con
 /// la tipografía del tema, igual que en el piloto, y el comentario en el tono suave de cuerpo.
-///
-/// Con [comentariosPrivados] (el cliente) no hay reseñas: lo que el piloto
-/// escribe del cliente es privado (ADR 0031 de `agrocom-api`), y bajo el
-/// resumen una línea lo explica.
+/// Las reseñas usan el mismo componente ([ResenaCalificacionCampo]) en las
+/// dos apps.
 class CalificacionesPantalla extends StatelessWidget {
   const CalificacionesPantalla({
     required this.resumen,
     this.reloj = DateTime.now,
-    this.comentariosPrivados = false,
     super.key,
   });
 
   final ResumenCalificaciones resumen;
   final DateTime Function() reloj;
-  final bool comentariosPrivados;
 
   @override
   Widget build(BuildContext context) {
@@ -54,17 +51,10 @@ class CalificacionesPantalla extends StatelessWidget {
             children: EntradaCampo.escalonar([
               ResumenCalificacionesCampo(resumen: resumen),
               const SizedBox(height: PaginaPerfilCampo.separacion),
-              if (comentariosPrivados)
-                Text(
-                  t.perfilUxCalificacionesComentariosPrivados,
-                  key: const Key('calificaciones-comentarios-privados'),
-                  style: EscalaPaginaCampo.secundario(context),
-                )
-              else
-                for (final c in resumen.recientes) ...[
-                  ResenaCalificacionCampo(calificacion: c, ahora: ahora),
-                  const SizedBox(height: EspaciadoCampo.m),
-                ],
+              for (final c in resumen.recientes) ...[
+                ResenaCalificacionCampo(calificacion: c, ahora: ahora),
+                const SizedBox(height: EspaciadoCampo.m),
+              ],
             ]),
           );
     return PaginaPerfilCampo(
