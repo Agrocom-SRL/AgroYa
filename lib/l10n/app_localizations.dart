@@ -9623,18 +9623,6 @@ abstract class AppLocalizations {
   /// **'{cantidad, plural, =0{Sin solicitudes abiertas} =1{1 solicitud abierta} other{{cantidad} solicitudes abiertas}}'**
   String pilotoMercadoAbiertas(int cantidad);
 
-  /// No description provided for @pilotoMercadoVistaLista.
-  ///
-  /// In es, this message translates to:
-  /// **'Lista'**
-  String get pilotoMercadoVistaLista;
-
-  /// No description provided for @pilotoMercadoVistaMapa.
-  ///
-  /// In es, this message translates to:
-  /// **'Mapa'**
-  String get pilotoMercadoVistaMapa;
-
   /// No description provided for @pilotoMercadoVerYOfertar.
   ///
   /// In es, this message translates to:

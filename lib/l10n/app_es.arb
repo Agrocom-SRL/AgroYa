@@ -1861,8 +1861,6 @@
   "proveedorNegociacionJustificacionCliente": "Por qué el cliente propone ese precio",
   "pilotoMercadoAbiertas": "{cantidad, plural, =0{Sin solicitudes abiertas} =1{1 solicitud abierta} other{{cantidad} solicitudes abiertas}}",
   "@pilotoMercadoAbiertas": {"placeholders": {"cantidad": {"type": "int"}}},
-  "pilotoMercadoVistaLista": "Lista",
-  "pilotoMercadoVistaMapa": "Mapa",
   "pilotoMercadoVerYOfertar": "Ver y ofertar",
   "pilotoMercadoVerSolicitud": "Ver la solicitud",
   "pilotoMercadoDisponibilidad": "Tu disponibilidad: {estado}. Toca para cambiarla",
