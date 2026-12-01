@@ -4,16 +4,17 @@
 import 'package:agrocom_field/l10n/app_localizations_es.dart';
 import 'package:agrocom_field/nucleo/api/marketplace_http.dart';
 import 'package:agrocom_field/nucleo/marketplace/dominio/falla.dart';
-import 'package:agrocom_field/nucleo/marketplace/proveedor/ejecucion/data/contrato_demo.dart';
-import 'package:agrocom_field/nucleo/marketplace/proveedor/ejecucion/data/contrato_red.dart';
-import 'package:agrocom_field/nucleo/marketplace/proveedor/ejecucion/data/ejecucion_demo.dart';
-import 'package:agrocom_field/nucleo/marketplace/proveedor/ejecucion/domain/contrato.dart';
-import 'package:agrocom_field/nucleo/marketplace/proveedor/ejecucion/presentation/contrato_cubit.dart';
+import 'package:agrocom_field/nucleo/marketplace/proveedor/contratos/data/acciones_contrato_demo.dart';
+import 'package:agrocom_field/nucleo/marketplace/proveedor/contratos/data/acciones_contrato_red.dart';
+import 'package:agrocom_field/nucleo/marketplace/proveedor/contratos/data/contratos_demo.dart';
+import 'package:agrocom_field/nucleo/marketplace/proveedor/contratos/domain/acciones_contrato.dart';
+import 'package:agrocom_field/nucleo/marketplace/proveedor/contratos/domain/contrato.dart';
+import 'package:agrocom_field/nucleo/marketplace/proveedor/contratos/presentation/acciones_contrato_cubit.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../cliente/red/dobles_red.dart';
 
-class _Falso implements ContratoRepositorio {
+class _Falso implements AccionesContratoRepositorio {
   Object? falla;
   final rescindidos = <(int, String)>[];
   final calificados = <(int, int, Set<EtiquetaCliente>, String?)>[];
@@ -37,13 +38,13 @@ class _Falso implements ContratoRepositorio {
 }
 
 void main() {
-  group('ContratoRed', () {
+  group('AccionesContratoRed', () {
     late EntornoRed e;
-    late ContratoRed repo;
+    late AccionesContratoRed repo;
 
     setUp(() {
       e = EntornoRed();
-      repo = ContratoRed(MarketplaceHttp(e.api));
+      repo = AccionesContratoRed(MarketplaceHttp(e.api));
     });
 
     test('rescindir envía el motivo recortado a la solicitud', () async {
@@ -168,13 +169,13 @@ void main() {
     });
   });
 
-  group('ContratoCubit', () {
+  group('AccionesContratoCubit', () {
     late _Falso repo;
-    late ContratoCubit cubit;
+    late AccionesContratoCubit cubit;
 
     setUp(() {
       repo = _Falso();
-      cubit = ContratoCubit(repo, 10, AppLocalizationsEs());
+      cubit = AccionesContratoCubit(repo, 10, AppLocalizationsEs());
     });
     tearDown(() => cubit.close());
 
@@ -239,30 +240,36 @@ void main() {
     });
   });
 
-  group('ContratoDemo', () {
-    test('rescindir saca el servicio de la lista y no se repite', () async {
-      final ejecucion = EjecucionDemo();
-      final demo = ContratoDemo(
-        latencia: Duration.zero,
-        alRescindir: ejecucion.quitarRescindido,
-      );
-      await demo.rescindir(10, motivo: 'Motivo suficiente');
-      final servicios = await ejecucion.observar().first;
-      expect(servicios.map((s) => s.id), isNot(contains(10)));
-      await expectLater(
-        demo.rescindir(10, motivo: 'Motivo suficiente'),
-        throwsA(
-          isA<OperacionRechazada>().having(
-            (x) => x.motivo,
-            'motivo',
-            'estado_no_permite_rescindir',
+  group('AccionesContratoDemo', () {
+    test(
+      'rescindir marca el contrato como rescindido y no se repite',
+      () async {
+        final contratos = ContratosDemo();
+        final demo = AccionesContratoDemo(
+          latencia: Duration.zero,
+          alRescindir: contratos.marcarRescindido,
+        );
+        await demo.rescindir(10, motivo: 'Motivo suficiente');
+        final lista = await contratos.listar();
+        expect(
+          lista.firstWhere((c) => c.id == 10).estado,
+          EstadoContrato.rescindido,
+        );
+        await expectLater(
+          demo.rescindir(10, motivo: 'Motivo suficiente'),
+          throwsA(
+            isA<OperacionRechazada>().having(
+              (x) => x.motivo,
+              'motivo',
+              'estado_no_permite_rescindir',
+            ),
           ),
-        ),
-      );
-    });
+        );
+      },
+    );
 
     test('calificar y simular sin red', () async {
-      final demo = ContratoDemo(latencia: Duration.zero);
+      final demo = AccionesContratoDemo(latencia: Duration.zero);
       await demo.calificarCliente(8, estrellas: 5);
       expect(demo.calificados[8], 5);
       demo.sinRed = true;
@@ -270,15 +277,6 @@ void main() {
         demo.calificarCliente(9, estrellas: 3),
         throwsA(isA<SinConexion>()),
       );
-    });
-
-    test('los servicios de la demo no traen datos de avance', () async {
-      final servicios = await EjecucionDemo().observar().first;
-      for (final s in servicios) {
-        expect(s.hectareasEjecutadas, isNull);
-        expect(s.porcentaje, isNull);
-        expect(s.fotosTotal, 0);
-      }
     });
   });
 }

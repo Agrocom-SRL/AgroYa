@@ -4,16 +4,16 @@
 
 import 'dart:io' show Platform;
 
-import 'package:agrocom_field/nucleo/camara/selector_foto.dart';
 import 'package:agrocom_field/nucleo/marketplace/demo/datos_demo.dart';
 import 'package:agrocom_field/nucleo/marketplace/proveedor/demo/almacen_demo_proveedor.dart';
 import 'package:agrocom_field/nucleo/marketplace/proveedor/di/dependencias_proveedor.dart';
-import 'package:agrocom_field/nucleo/marketplace/proveedor/ejecucion/data/ejecucion_demo.dart';
-import 'package:agrocom_field/nucleo/marketplace/proveedor/ejecucion/di/dependencias_ejecucion.dart';
-import 'package:agrocom_field/nucleo/marketplace/proveedor/ejecucion/domain/contrato.dart';
+import 'package:agrocom_field/nucleo/marketplace/proveedor/contratos/data/contratos_demo.dart';
+import 'package:agrocom_field/nucleo/marketplace/proveedor/contratos/di/dependencias_contratos.dart';
+import 'package:agrocom_field/nucleo/marketplace/proveedor/contratos/domain/acciones_contrato.dart';
 import 'package:agrocom_field/nucleo/marketplace/proveedor/negociacion/data/negociacion_demo.dart';
 import 'package:agrocom_field/nucleo/marketplace/proveedor/negociacion/di/dependencias_negociacion.dart';
 import 'package:agrocom_field/nucleo/marketplace/ui/mapa_lote.dart';
+import 'package:agrocom_field/nucleo/ubicacion/data/servicio_ubicacion_demo.dart';
 import 'package:agrocom_field/nucleo/ui/tema_campo.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -56,37 +56,30 @@ Future<void> cargarFuentes() async {
 /// Dependencias demo con reloj fijo y sin espera simulada.
 class EntornoNegociacion {
   EntornoNegociacion({
-    EjecucionDemo? ejecucion,
+    ContratosDemo? contratos,
     ServicioUbicacionDemo? gps,
-    SelectorFoto? camara,
-    bool compartirUbicacion = true,
-    ContratoRepositorio? contrato,
+    AccionesContratoRepositorio? contrato,
   }) : almacenNegociacion = AlmacenNegociacionDemo(
          reloj: relojFijo,
          latencia: Duration.zero,
        ),
-       ejecucionDemo = ejecucion ?? EjecucionDemo(reloj: relojFijo),
-       ubicacionDemo = gps ?? ServicioUbicacionDemo(),
-       publicador = UbicacionDemo() {
+       contratosDemo = contratos ?? ContratosDemo(reloj: relojFijo),
+       ubicacionDemo = gps ?? ServicioUbicacionDemo() {
     final almacen = AlmacenDemoProveedor(datos: DatosDemo(reloj: relojFijo));
     dependencias = DependenciasProveedor.demo(
       almacen,
       negociacion: DependenciasNegociacion.demo(almacen: almacenNegociacion),
-      ejecucion: DependenciasEjecucion.demo(
-        repositorio: ejecucionDemo,
-        ubicacion: ubicacionDemo,
-        publicador: publicador,
-        selectorFoto: camara,
-        compartirUbicacion: compartirUbicacion,
-        contrato: contrato,
+      ubicacion: ubicacionDemo,
+      contratos: DependenciasContratos.demo(
+        contratos: contratosDemo,
+        acciones: contrato,
       ),
     );
   }
 
   final AlmacenNegociacionDemo almacenNegociacion;
-  final EjecucionDemo ejecucionDemo;
+  final ContratosDemo contratosDemo;
   final ServicioUbicacionDemo ubicacionDemo;
-  final UbicacionDemo publicador;
   late final DependenciasProveedor dependencias;
 }
 

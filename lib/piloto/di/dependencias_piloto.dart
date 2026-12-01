@@ -6,8 +6,8 @@ import '../../nucleo/marketplace/proveedor/demo/almacen_demo_proveedor.dart';
 import '../../nucleo/marketplace/proveedor/di/dependencias_proveedor.dart';
 
 /// Repositorios del flavor piloto: los del proveedor (mapa de solicitudes,
-/// ofertas, ejecución del servicio, drones y perfil). La implementación demo (`MODO_DEMO`, ADR 0010) y la real se
-/// eligen aquí.
+/// ofertas, contratos, drones y perfil). La implementación demo (`MODO_DEMO`,
+/// ADR 0010) y la real se eligen aquí.
 class DependenciasPiloto {
   DependenciasPiloto({
     required this.proveedor,

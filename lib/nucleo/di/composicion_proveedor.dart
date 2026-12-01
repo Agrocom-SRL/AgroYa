@@ -1,24 +1,19 @@
 import 'dart:async';
 
-import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
 import '../api/api_client.dart';
 import '../api/marketplace_http.dart';
 import '../auth/dispositivo_store.dart';
 import '../auth/token_store.dart';
-import '../camara/selector_foto.dart';
 import '../camara/selector_imagen.dart';
 import '../db/database.dart';
 import '../entorno/api_base_url.dart';
 import '../entorno/info_entorno.dart';
-import '../evidencias/compresor_adaptativo.dart';
-import '../evidencias/directorio_evidencias.dart';
 import '../flavor.dart';
 import '../legal/data/legal_red.dart';
 import '../marketplace/proveedor/acceso/data/acceso_proveedor_red.dart';
 import '../marketplace/proveedor/di/dependencias_proveedor.dart';
-import '../marketplace/proveedor/ejecucion/di/dependencias_ejecucion.dart';
 import '../marketplace/proveedor/negociacion/di/dependencias_negociacion.dart';
 import '../auth/biometria.dart';
 import '../auth/bloqueo_biometrico.dart';
@@ -27,7 +22,7 @@ import '../auth/cuenta/data/cuenta_seguridad_red.dart';
 import '../notificaciones/notificador_local.dart';
 
 /// Todo lo que la app real de `piloto` necesita: la superficie
-/// del proveedor (negociación, ejecución, perfil y drones), el acceso y el
+/// del proveedor (negociación, contratos, perfil y drones), el acceso y el
 /// alta, y el selector de imágenes.
 class ComposicionProveedor {
   const ComposicionProveedor({
@@ -41,24 +36,18 @@ class ComposicionProveedor {
   final SelectorImagen selectorImagen;
 }
 
-/// Raíz de composición de la app real (fuera de `MODO_DEMO`): cablea la API,
-/// la base local `drift`, la cámara y las notificaciones locales. El flavor
-/// `cliente` no pasa por acá (online-first, sin `drift`).
+/// Raíz de composición de la app real (fuera de `MODO_DEMO`): cablea la API y
+/// las notificaciones locales. Todo es en línea: no hay outbox ni sincronización
+/// del lote.
 ///
-/// El motor de subida de la ejecución (`EjecucionSyncEngine`) corre al abrir
-/// la app, al volver la conectividad y cuando el piloto pide actualizar.
-///
-/// [selectorFoto] reemplaza la cámara real; solo lo usan las pruebas de
-/// integración, porque el simulador no tiene cámara.
-Future<ComposicionProveedor> componerProveedor(
-  Flavor flavor, {
-  SelectorFoto? selectorFoto,
-}) async {
+/// La base `drift` ya no guarda nada. Se abre una vez, solo para que su
+/// migración (v16) elimine las tablas viejas de los teléfonos que las tienen,
+/// y se cierra.
+Future<ComposicionProveedor> componerProveedor(Flavor flavor) async {
   final tokenStore = TokenStoreSeguro();
   final api = ApiClient(baseUrl: apiBaseUrl, tokenStore: tokenStore);
   final http = MarketplaceHttp(api);
-  final db = AppDatabase();
-  final directorio = await resolverDirectorioEvidencias();
+  _migrarBaseLocal();
   final paquete = await PackageInfo.fromPlatform();
   final info = InfoEntorno(
     flavor: flavor,
@@ -66,14 +55,6 @@ Future<ComposicionProveedor> componerProveedor(
     version: '${paquete.version}+${paquete.buildNumber}',
   );
 
-  final ejecucion = DependenciasEjecucion.local(
-    db: db,
-    api: api,
-    compresor: CompresorEvidenciaAdaptativo(),
-    directorioFotos: directorio,
-    selectorFoto: selectorFoto ?? SelectorFotoImagePicker(),
-    compartirUbicacion: true,
-  );
   final negociacion = DependenciasNegociacion.red(
     http,
     notificador: NotificadorLocalPlugin(),
@@ -86,22 +67,10 @@ Future<ComposicionProveedor> componerProveedor(
     expiracion.add(null);
   };
 
-  // Lo pendiente de subir sale al abrir la app y al volver la señal.
-  final motor = ejecucion.motor;
-  if (motor != null) {
-    unawaited(motor.sincronizar());
-    Connectivity().onConnectivityChanged.listen((estado) {
-      if (!estado.contains(ConnectivityResult.none)) {
-        unawaited(motor.sincronizar());
-      }
-    });
-  }
-
   final seguridad = CuentaSeguridadRed(api: api, tokenStore: tokenStore);
   final proveedor = DependenciasProveedor.red(
     http,
     negociacion: negociacion,
-    ejecucion: ejecucion,
     seguridad: seguridad,
     legal: LegalRed(api),
   );
@@ -115,7 +84,6 @@ Future<ComposicionProveedor> componerProveedor(
         dispositivoStore: DispositivoStoreSeguro(),
         rolesPreferidos: const ['proveedor', 'piloto'],
         nombreDispositivo: 'Agrocom Piloto',
-        alCerrarSesion: ejecucion.repositorio.limpiarAlCerrarSesion,
         retirarPush: proveedor.push.retirar,
       ),
       registroDrones: RegistroDronesRed(http),
@@ -128,5 +96,18 @@ Future<ComposicionProveedor> componerProveedor(
       nota: 'Servidor ${info.hostApi} · v${info.version}',
     ),
     selectorImagen: SelectorImagenImagePicker(),
+  );
+}
+
+/// Abre la base local para que corra la migración que elimina las tablas del
+/// lote y la cierra enseguida. Un fallo no debe impedir abrir la app.
+void _migrarBaseLocal() {
+  final db = AppDatabase();
+  unawaited(
+    db
+        .customSelect('SELECT 1')
+        .get()
+        .then<void>((_) {}, onError: (Object _) {})
+        .whenComplete(db.close),
   );
 }
