@@ -4,11 +4,13 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../marketplace/ui/boton_principal_marketplace.dart';
 import '../../../marketplace/ui/campo_formulario_marketplace.dart';
+import '../../../ui/componentes/fondo_acceso_campo.dart';
 import '../../../ui/paleta_campo.dart';
 import '../../../ui/tokens_campo.dart';
 import '../domain/cuenta_seguridad.dart';
 import 'flujo_codigo_cubit.dart';
 import 'flujo_codigo_vista.dart';
+import 'imagen_acceso_cuenta.dart';
 
 /// «Recuperar acceso»: la persona que olvidó su usuario o su contraseña da su
 /// usuario, teléfono o correo, elige por dónde recibir el código, lo escribe y
@@ -78,46 +80,41 @@ class _RecuperarAccesoPantallaState extends State<RecuperarAccesoPantalla> {
     final l10n = AppLocalizations.of(context);
     return BlocProvider.value(
       value: _flujo,
-      child: Scaffold(
-        appBar: AppBar(title: Text(l10n.cuentaRecuperarTitulo)),
-        body: SafeArea(
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 480),
-              child: BlocBuilder<FlujoCodigoCubit, FlujoCodigoEstado>(
-                builder: (context, estado) => ListView(
-                  padding: const EdgeInsets.all(EspaciadoCampo.l),
-                  children: [
-                    if (estado.etapa == EtapaCodigo.listo)
-                      _Exito(usuario: '${estado.resultado ?? ''}')
-                    else
-                      FlujoCodigoVista(
-                        tituloElegir: l10n.cuentaRecuperarComoRecibir,
-                        detalleElegir: l10n.cuentaRecuperarDetalle,
-                        textoConfirmar: l10n.cuentaCambiarContrasena,
-                        pideContrasenaNueva: true,
-                        envioCondicional: true,
-                        validarAntesDeEnviar: _validar,
-                        antesDelSelector: Form(
-                          key: _formulario,
-                          child: CampoFormularioMarketplace(
-                            key: const Key('recuperar-identificador'),
-                            etiqueta: l10n.cuentaRecuperarIdentificador,
-                            controller: _identificador,
-                            enabled: !estado.ocupado,
-                            keyboardType: TextInputType.emailAddress,
-                            textInputAction: TextInputAction.done,
-                            autofillHints: const [AutofillHints.username],
-                            validator: (v) => (v ?? '').trim().isEmpty
-                                ? l10n.cuentaRecuperarEscribeIdentificador
-                                : null,
-                          ),
-                        ),
-                      ),
-                  ],
+      child: FondoAccesoCampo(
+        imagen: widget.app.imagenAcceso,
+        alineacion: widget.app.alineacionImagenAcceso,
+        encabezado: BarraSobreFotoAcceso(titulo: l10n.cuentaRecuperarTitulo),
+        child: BlocBuilder<FlujoCodigoCubit, FlujoCodigoEstado>(
+          builder: (context, estado) => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (estado.etapa == EtapaCodigo.listo)
+                _Exito(usuario: '${estado.resultado ?? ''}')
+              else
+                FlujoCodigoVista(
+                  tituloElegir: l10n.cuentaRecuperarComoRecibir,
+                  detalleElegir: l10n.cuentaRecuperarDetalle,
+                  textoConfirmar: l10n.cuentaCambiarContrasena,
+                  pideContrasenaNueva: true,
+                  envioCondicional: true,
+                  validarAntesDeEnviar: _validar,
+                  antesDelSelector: Form(
+                    key: _formulario,
+                    child: CampoFormularioMarketplace(
+                      key: const Key('recuperar-identificador'),
+                      etiqueta: l10n.cuentaRecuperarIdentificador,
+                      controller: _identificador,
+                      enabled: !estado.ocupado,
+                      keyboardType: TextInputType.emailAddress,
+                      textInputAction: TextInputAction.done,
+                      autofillHints: const [AutofillHints.username],
+                      validator: (v) => (v ?? '').trim().isEmpty
+                          ? l10n.cuentaRecuperarEscribeIdentificador
+                          : null,
+                    ),
+                  ),
                 ),
-              ),
-            ),
+            ],
           ),
         ),
       ),

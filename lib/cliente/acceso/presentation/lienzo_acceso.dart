@@ -6,49 +6,29 @@ import '../../../nucleo/ui/imagenes_campo.dart';
 import '../../../nucleo/ui/paleta_campo.dart';
 import '../../../nucleo/ui/tokens_campo.dart';
 
-/// Marco de las pantallas de ingreso y registro. En teléfono y iPad vertical
-/// es una columna centrada de lectura corta; en iPad horizontal (ancho
-/// expandido) suma un panel de marca con foto a la izquierda.
+/// Marco de las pantallas de ingreso y registro: la foto del campo a sangre
+/// detrás con la marca encima y, sobre ella, la hoja con el formulario
+/// (`FondoAccesoCampo`). En iPad horizontal (ancho expandido) la foto pasa a
+/// un panel de marca a la izquierda y el formulario queda a la derecha.
 ///
 /// El contenido siempre se desplaza: con el teclado abierto o el texto al
-/// 200 % ningún campo queda tapado ni cortado.
+/// 200 % ningún campo queda tapado ni cortado, y la foto no se mueve.
 class LienzoAcceso extends StatelessWidget {
   const LienzoAcceso({required this.child, super.key});
 
   final Widget child;
 
   /// Ancho máximo del formulario.
-  static const double anchoFormulario = 440;
+  static const double anchoFormulario = FondoAccesoCampo.anchoFormulario;
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: LayoutBuilder(
-        builder: (context, c) {
-          final clase = ClasePantallaCampo.deAncho(c.maxWidth);
-          final columna = SafeArea(
-            child: Center(
-              child: SingleChildScrollView(
-                padding: EdgeInsets.symmetric(
-                  horizontal: EspaciadoCampo.margenLateral(c.maxWidth),
-                  vertical: EspaciadoCampo.xl,
-                ),
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: anchoFormulario),
-                  child: child,
-                ),
-              ),
-            ),
-          );
-          if (clase != ClasePantallaCampo.expandido) return columna;
-          return Row(
-            children: [
-              const Expanded(flex: 5, child: PanelMarcaAcceso()),
-              Expanded(flex: 6, child: columna),
-            ],
-          );
-        },
-      ),
+    return FondoAccesoCampo(
+      imagen: ImagenesCampo.perfilCliente,
+      alineacion: const Alignment(-0.5, 0),
+      encabezado: const EncabezadoDeMarca(rol: RolApp.cliente, sobreFoto: true),
+      panelExpandido: const PanelMarcaAcceso(),
+      child: child,
     );
   }
 }
@@ -65,7 +45,8 @@ class PanelMarcaAcceso extends StatelessWidget {
     final texto = Theme.of(context).textTheme;
     const sobreFoto = PaletaCampo.oscuro;
     return FondoFotoCampo(
-      imagen: ImagenesCampo.dronPulverizandoVertical,
+      imagen: ImagenesCampo.perfilCliente,
+      alineacion: const Alignment(-0.5, 0),
       child: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(EspaciadoCampo.xxl),
