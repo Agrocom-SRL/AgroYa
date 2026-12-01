@@ -8,7 +8,6 @@ import '../../../../ui/paleta_campo.dart';
 import '../../../../ui/tipografia_campo.dart';
 import '../../../../ui/tokens_campo.dart';
 import '../../../dominio/dominio.dart';
-import '../../../precio/presentation/campo_justificacion_precio.dart';
 import '../../../terrenos/presentation/visor_fotos_terreno.dart';
 import '../../../ui/mapa_expandible_campo.dart';
 import '../../../ui/marketplace_ui.dart';
@@ -17,20 +16,25 @@ import '../domain/negociacion.dart';
 import '../domain/negociacion_repositorios.dart';
 import 'cifras_negociacion.dart';
 import 'distancia_al_lote_vista.dart';
+import 'hoja_aceptar_precio.dart';
 import 'mapa_lote_completo_pantalla.dart';
 import 'negociacion_pantalla.dart';
 import 'ofertar_cubit.dart';
 import 'piezas_mercado.dart';
 
-/// El detalle de una solicitud abierta antes de ofertar, con el lenguaje del
-/// detalle del cliente: el mapa del lote (o la foto del cultivo) a sangre con
-/// la hoja que sube encima, el precio que propone el cliente en la tarjeta de
-/// total, lo que pide y el terreno en tarjetas, y las fotos del terreno.
+/// El detalle de una solicitud abierta antes de ofertar: el mapa del lote (o
+/// la foto del cultivo) a sangre con la hoja que sube encima y, en el orden en
+/// que se decide el precio, la urgencia, el título y el lugar; el precio del
+/// cliente con su total; lo que pide y el terreno en filas con ícono
+/// separadas por líneas finas; la distancia como fila discreta y el estado de
+/// las ofertas.
 ///
-/// Abajo, anclada, la acción principal «Ofertar» (abre el precio por
-/// hectárea) y, en verde, aceptar el precio del cliente tal cual. Ofertar
-/// necesita red (ADR 0016). Antes de adjudicar no se muestra nada del
-/// cliente: ni nombre, ni teléfono, ni documento, ni dirección.
+/// Abajo, anclada, solo las dos acciones: «Ofertar» (la principal, ámbar,
+/// abre el precio por hectárea con su nota «¿Por qué este precio?») y, con
+/// contorno, aceptar el precio del cliente (abre una hoja con la misma nota
+/// opcional). Ofertar necesita red (ADR 0016). Antes de adjudicar no se
+/// muestra nada del cliente: ni nombre, ni teléfono, ni documento, ni
+/// dirección.
 class SolicitudDetallePantalla extends StatelessWidget {
   const SolicitudDetallePantalla({
     required this.solicitud,
@@ -134,7 +138,7 @@ class _VistaState extends State<_Vista> {
 }
 
 /// Alto del mapa (o la foto) a sangre sobre el que sube la hoja.
-const double _altoHeroe = 260;
+const double _altoHeroe = 240;
 
 class _Contenido extends StatelessWidget {
   const _Contenido({
@@ -159,80 +163,79 @@ class _Contenido extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final paleta = context.paleta;
     final s = solicitud;
-    final lado = ladoTactilPiloto(context);
     final margen = EspaciadoCampo.margenLateral(
       MediaQuery.sizeOf(context).width,
     );
     final insignias = insigniasDeSolicitud(context, s, ahora: ahora);
     final cultivo = cultivoVisible(s.cultivo);
-    final secundario = TipografiaCampo.cuerpoSecundario.copyWith(
-      color: paleta.textoSecundario,
-    );
+    final lugar = [?s.zona, ?s.macrorregion?.etiqueta].join(' · ');
     final cuerpo = <Widget>[
-      Wrap(
-        spacing: EspaciadoCampo.xs,
-        runSpacing: EspaciadoCampo.xs,
-        children: insignias.isEmpty
-            ? [
-                ChipEstadoMarketplace(
-                  etiqueta: l10n.proveedorNegociacionAbierta,
-                  tono: TonoEstado.exito,
-                  icono: Icons.check_circle_rounded,
-                ),
-              ]
-            : insignias,
-      ),
-      const SizedBox(height: EspaciadoCampo.m),
+      if (insignias.isNotEmpty) ...[
+        Wrap(
+          spacing: EspaciadoCampo.xs,
+          runSpacing: EspaciadoCampo.xs,
+          children: insignias,
+        ),
+        const SizedBox(height: EspaciadoCampo.m),
+      ],
       Semantics(
         header: true,
         child: Text(
           cultivo == null
               ? l10n.proveedorNegociacionSolicitudAbierta
               : l10n.proveedorNegociacionLote(cultivo.toLowerCase()),
-          style: TipografiaCampo.tituloPantalla.copyWith(color: paleta.texto),
+          style: TipografiaCampo.tituloPagina.copyWith(color: paleta.texto),
         ),
       ),
-      if (s.zona != null || s.macrorregion != null)
-        Text(
-          [?s.zona, ?s.macrorregion?.etiqueta].join(' · '),
-          style: secundario,
-        ),
-      const SizedBox(height: EspaciadoCampo.s),
-      DistanciaAlLoteVista(
-        lote: s.ubicacion,
-        servicio: context.read<DependenciasEjecucion>().ubicacion,
-      ),
-      const SizedBox(height: EspaciadoCampo.l),
-      _TarjetaPropuesta(solicitud: s),
-      if (s.justificacionPrecio != null) ...[
-        const SizedBox(height: EspaciadoCampo.m),
-        TarjetaPaginaCampo(
-          child: _Bloque(
-            etiqueta: l10n.proveedorNegociacionJustificacionCliente,
-            texto: s.justificacionPrecio!,
-            claveTexto: const ValueKey('justificacion-cliente'),
-          ),
+      if (lugar.isNotEmpty) ...[
+        const SizedBox(height: EspaciadoCampo.xs),
+        Row(
+          children: [
+            ExcludeSemantics(
+              child: Icon(
+                Icons.place_outlined,
+                size: 18,
+                color: paleta.textoSecundario,
+              ),
+            ),
+            const SizedBox(width: EspaciadoCampo.xs),
+            Expanded(
+              child: Text(lugar, style: EscalaPaginaCampo.secundario(context)),
+            ),
+          ],
         ),
       ],
+      const SizedBox(height: EspaciadoCampo.l),
+      _Precio(solicitud: s),
       const SizedBox(height: EspaciadoCampo.xl),
       _Titulo(l10n.pilotoDetalleQuePide),
       _QuePide(solicitud: s),
       const SizedBox(height: EspaciadoCampo.xl),
       _Titulo(l10n.pilotoDetalleElTerreno),
       _Terreno(solicitud: s),
-      const SizedBox(height: EspaciadoCampo.xl),
+      const SizedBox(height: EspaciadoCampo.l),
       if (cargandoDetalle)
         const EsqueletoCampo(alto: 120, radio: RadioCampo.media)
       else
         VisorFotosTerreno(fotos: s.terreno?.fotos ?? const []),
-      const SizedBox(height: EspaciadoCampo.xl),
+      const SizedBox(height: EspaciadoCampo.l),
+      Divider(height: 1, color: paleta.borde),
+      DistanciaAlLoteVista(
+        compacta: true,
+        lote: s.ubicacion,
+        servicio: context.read<DependenciasEjecucion>().ubicacion,
+      ),
+      Divider(height: 1, color: paleta.borde),
+      const SizedBox(height: EspaciadoCampo.m),
+      _EstadoOfertas(solicitud: s),
+      const SizedBox(height: EspaciadoCampo.m),
       Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           ExcludeSemantics(
             child: Icon(
               Icons.lock_outline_rounded,
-              size: 20,
+              size: 18,
               color: paleta.textoSecundario,
             ),
           ),
@@ -240,7 +243,7 @@ class _Contenido extends StatelessWidget {
           Expanded(
             child: Text(
               l10n.proveedorNegociacionContactoConClienteLlega,
-              style: secundario,
+              style: EscalaPaginaCampo.secundario(context),
             ),
           ),
         ],
@@ -307,9 +310,11 @@ class _Contenido extends StatelessWidget {
                           ),
                         ),
                       ),
+                      // Volver y ampliar: círculos de 56, el objetivo táctil
+                      // del piloto con guantes, también en el modo campo.
                       SafeArea(
                         child: Padding(
-                          padding: const EdgeInsets.all(EspaciadoCampo.l),
+                          padding: const EdgeInsets.all(EspaciadoCampo.m),
                           child: Row(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
@@ -319,7 +324,7 @@ class _Contenido extends StatelessWidget {
                                 tooltip: l10n.proveedorNegociacionVolver,
                                 onPressed: () =>
                                     Navigator.of(context).maybePop(),
-                                lado: lado,
+                                lado: ObjetivoTactilCampo.guantes,
                               ),
                               const Spacer(),
                               if (s.terreno != null)
@@ -328,7 +333,7 @@ class _Contenido extends StatelessWidget {
                                   icono: Icons.open_in_full_rounded,
                                   tooltip: l10n.mapaExpandir,
                                   onPressed: () => _verMapa(context),
-                                  lado: lado,
+                                  lado: ObjetivoTactilCampo.guantes,
                                 ),
                             ],
                           ),
@@ -347,12 +352,86 @@ class _Contenido extends StatelessWidget {
   }
 }
 
-/// Lo que propone el cliente, con la misma pieza que la negociación
-/// (`TarjetaPrecioContraparteCampo`: el precio de la otra parte, al que se
-/// responde, en el contenedor ámbar con la cifra en mono y la unidad pegada)
-/// y, debajo, cuántas ofertas tiene la solicitud (nunca sus precios).
-class _TarjetaPropuesta extends StatelessWidget {
-  const _TarjetaPropuesta({required this.solicitud});
+/// Lo que propone el cliente: el precio por hectárea como la cifra de la
+/// pantalla (mono, en el color del texto) y, debajo, el total con sus
+/// hectáreas. Superficie neutra; el ámbar queda para la acción. Si el cliente
+/// explicó su precio, va debajo, separado por una línea fina.
+class _Precio extends StatelessWidget {
+  const _Precio({required this.solicitud});
+
+  final SolicitudAbierta solicitud;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final paleta = context.paleta;
+    final s = solicitud;
+    return MergeSemantics(
+      child: DecoratedBox(
+        key: const ValueKey('detalle-propuesta'),
+        decoration: BoxDecoration(
+          color: paleta.superficie,
+          borderRadius: BorderRadius.circular(RadioCampo.tarjetaCompacta),
+          border: Border.all(color: paleta.borde),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(EspaciadoCampo.l),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                l10n.pilotoOfertarPrecioCliente,
+                style: EscalaPaginaCampo.rotuloGrupo(context),
+              ),
+              const SizedBox(height: EspaciadoCampo.xs),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: CifraCampo(
+                  key: const ValueKey('detalle-precio-cliente'),
+                  valor: CifrasNegociacion.bsHa(s.precioHaPropuesto),
+                  prefijo: 'Bs',
+                  unidad: '/ha',
+                  estilo: TipografiaCampo.cifraGrande,
+                ),
+              ),
+              const SizedBox(height: EspaciadoCampo.xs),
+              Text(
+                l10n.proveedorNegociacionPrecioClienteDetalle(
+                  CifrasNegociacion.bs(s.montoPropuesto),
+                  FormatoMarketplace.hectareas(s.hectareas),
+                ),
+                style: EscalaPaginaCampo.secundario(context),
+              ),
+              if (s.justificacionPrecio != null) ...[
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    vertical: EspaciadoCampo.m,
+                  ),
+                  child: Divider(height: 1, color: paleta.borde),
+                ),
+                Text(
+                  l10n.proveedorNegociacionJustificacionCliente,
+                  style: EscalaPaginaCampo.rotuloGrupo(context),
+                ),
+                const SizedBox(height: EspaciadoCampo.xs),
+                Text(
+                  s.justificacionPrecio!,
+                  key: const ValueKey('justificacion-cliente'),
+                  style: TipografiaCampo.cuerpo.copyWith(color: paleta.texto),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Cuántas ofertas tiene la solicitud (nunca sus precios).
+class _EstadoOfertas extends StatelessWidget {
+  const _EstadoOfertas({required this.solicitud});
 
   final SolicitudAbierta solicitud;
 
@@ -366,41 +445,23 @@ class _TarjetaPropuesta extends StatelessWidget {
         : s.ofertasVigentes == 1
         ? l10n.proveedorNegociacionTieneOfertaVigente
         : l10n.proveedorNegociacionTieneOfertasVigentes(s.ofertasVigentes);
-    return Column(
-      key: const ValueKey('detalle-propuesta'),
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        TarjetaPrecioContraparteCampo(
-          titulo: l10n.pilotoOfertarPrecioCliente,
-          moneda: 'Bs',
-          cifra: CifrasNegociacion.bsHa(s.precioHaPropuesto),
-          unidad: '/ha',
-          detalle: l10n.proveedorNegociacionPrecioClienteDetalle(
-            CifrasNegociacion.bs(s.montoPropuesto),
-            FormatoMarketplace.hectareas(s.hectareas),
+        ExcludeSemantics(
+          child: Icon(
+            Icons.groups_outlined,
+            size: 18,
+            color: paleta.textoSecundario,
           ),
-          claveCifra: const ValueKey('detalle-precio-cliente'),
         ),
-        const SizedBox(height: EspaciadoCampo.s),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            ExcludeSemantics(
-              child: Icon(
-                Icons.groups_outlined,
-                size: 20,
-                color: paleta.acentoTexto,
-              ),
-            ),
-            const SizedBox(width: EspaciadoCampo.s),
-            Expanded(
-              child: Text(
-                ofertas,
-                key: const ValueKey('detalle-ofertas-vigentes'),
-                style: EscalaPaginaCampo.secundario(context),
-              ),
-            ),
-          ],
+        const SizedBox(width: EspaciadoCampo.s),
+        Expanded(
+          child: Text(
+            ofertas,
+            key: const ValueKey('detalle-ofertas-vigentes'),
+            style: EscalaPaginaCampo.secundario(context),
+          ),
         ),
       ],
     );
@@ -416,21 +477,114 @@ class _Titulo extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: EspaciadoCampo.s),
+      padding: const EdgeInsets.only(bottom: EspaciadoCampo.xs),
       child: Semantics(
         header: true,
-        child: Text(
-          texto,
-          style: TipografiaCampo.tituloSeccion.copyWith(
-            color: context.paleta.texto,
-          ),
+        child: Text(texto, style: EscalaPaginaCampo.tituloSeccion(context)),
+      ),
+    );
+  }
+}
+
+/// Filas de datos sin caja: cada una con su ícono, separadas por una línea
+/// fina.
+class _ListaDatos extends StatelessWidget {
+  const _ListaDatos({required this.filas, super.key});
+
+  final List<_FilaDato> filas;
+
+  @override
+  Widget build(BuildContext context) {
+    final borde = context.paleta.borde;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final (i, f) in filas.indexed) ...[
+          if (i > 0) Divider(height: 1, color: borde),
+          f,
+        ],
+      ],
+    );
+  }
+}
+
+/// Una fila de dato: ícono, etiqueta y valor. Los datos cortos van en una
+/// línea («Superficie … 40 ha»); los párrafos o con el texto muy ampliado,
+/// la etiqueta arriba y el valor debajo. Se lee «etiqueta: valor».
+class _FilaDato extends StatelessWidget {
+  const _FilaDato({
+    required this.icono,
+    required this.etiqueta,
+    required this.valor,
+    this.largo = false,
+    this.aviso = false,
+  });
+
+  final IconData icono;
+  final String etiqueta;
+  final String valor;
+
+  /// Un párrafo: va debajo de la etiqueta.
+  final bool largo;
+
+  /// Resalta el ícono como advertencia (acceso difícil).
+  final bool aviso;
+
+  @override
+  Widget build(BuildContext context) {
+    final paleta = context.paleta;
+    final apilada = largo || MediaQuery.textScalerOf(context).scale(10) > 13;
+    final nombre = Text(etiqueta, style: EscalaPaginaCampo.secundario(context));
+    final dato = Text(
+      valor,
+      textAlign: apilada ? TextAlign.start : TextAlign.end,
+      style: apilada
+          ? TipografiaCampo.cuerpo.copyWith(color: paleta.texto)
+          : TipografiaCampo.etiquetaCampo.copyWith(color: paleta.texto),
+    );
+    return Semantics(
+      container: true,
+      label: '$etiqueta: $valor',
+      excludeSemantics: true,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: EspaciadoCampo.m),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(
+              icono,
+              size: 20,
+              color: aviso ? paleta.alerta : paleta.textoSecundario,
+            ),
+            const SizedBox(width: EspaciadoCampo.m),
+            Expanded(
+              child: apilada
+                  ? Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        nombre,
+                        const SizedBox(height: EspaciadoCampo.xs / 2),
+                        dato,
+                      ],
+                    )
+                  : Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        nombre,
+                        const SizedBox(width: EspaciadoCampo.m),
+                        Expanded(child: dato),
+                      ],
+                    ),
+            ),
+          ],
         ),
       ),
     );
   }
 }
 
-/// Lo que pide el cliente, en filas «etiqueta · valor».
+/// Lo que pide el cliente: superficie, cultivo, aplicación, producto y fechas.
+/// La urgencia y la distancia no se repiten aquí: ya van arriba y abajo.
 class _QuePide extends StatelessWidget {
   const _QuePide({required this.solicitud});
 
@@ -444,34 +598,43 @@ class _QuePide extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final s = solicitud;
     final cultivo = cultivoVisible(s.cultivo);
-    return TarjetaResumenCampo(
+    return _ListaDatos(
       key: const ValueKey('detalle-que-pide'),
       filas: [
-        FilaResumenCampo(
+        _FilaDato(
+          icono: Icons.crop_square_rounded,
           etiqueta: l10n.pilotoDetalleSuperficie,
           valor: FormatoMarketplace.hectareas(s.hectareas),
         ),
         if (cultivo != null)
-          FilaResumenCampo(etiqueta: l10n.pilotoDetalleCultivo, valor: cultivo),
+          _FilaDato(
+            icono: Icons.grass_rounded,
+            etiqueta: l10n.pilotoDetalleCultivo,
+            valor: cultivo,
+          ),
         if (s.tipoAplicacion != null)
-          FilaResumenCampo(
+          _FilaDato(
+            icono: Icons.flight_rounded,
             etiqueta: l10n.proveedorNegociacionAplicacion,
             valor: _capitalizar(s.tipoAplicacion!.replaceAll('_', ' ')),
           ),
         if (s.productoIndicado != null)
-          FilaResumenCampo(
+          _FilaDato(
+            icono: Icons.science_outlined,
             etiqueta: l10n.proveedorNegociacionProducto,
             valor: s.productoIndicado!,
           ),
         if (s.aportaProducto != null)
-          FilaResumenCampo(
+          _FilaDato(
+            icono: Icons.inventory_2_outlined,
             etiqueta: l10n.proveedorNegociacionPoneProducto,
             valor: s.aportaProducto == 'cliente'
                 ? l10n.proveedorNegociacionCliente
                 : l10n.proveedorNegociacionTu,
           ),
         if (s.ventanaDesde != null && s.ventanaHasta != null)
-          FilaResumenCampo(
+          _FilaDato(
+            icono: Icons.event_outlined,
             etiqueta: l10n.proveedorNegociacionFechaDeseada,
             valor: l10n.proveedorNegociacionAl(
               FormatoMarketplace.fechaCorta(s.ventanaDesde!),
@@ -479,26 +642,17 @@ class _QuePide extends StatelessWidget {
             ),
           ),
         if (s.venceEn != null)
-          FilaResumenCampo(
+          _FilaDato(
+            icono: Icons.schedule_rounded,
             etiqueta: l10n.proveedorNegociacionAbiertaHasta,
             valor: FormatoMarketplace.fechaLarga(s.venceEn!),
-          ),
-        if (s.urgente)
-          FilaResumenCampo(
-            etiqueta: l10n.proveedorNegociacionUrgencia,
-            valor: l10n.proveedorNegociacionPideAtencionPronta,
-          ),
-        if (s.distanciaKm != null)
-          FilaResumenCampo(
-            etiqueta: l10n.pilotoDetalleDistancia,
-            valor: FormatoMarketplace.kilometros(s.distanciaKm!),
           ),
       ],
     );
   }
 }
 
-/// El estado del terreno y, en párrafos, cómo llegar, qué cuidar y las
+/// El estado del terreno y, como filas de texto, cómo llegar, qué cuidar y las
 /// observaciones del cliente.
 class _Terreno extends StatelessWidget {
   const _Terreno({required this.solicitud});
@@ -509,105 +663,49 @@ class _Terreno extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final s = solicitud;
-    final bloques = [
-      _Bloque(
-        etiqueta: l10n.proveedorNegociacionEstadoDelTerreno,
-        texto: s.accesoDificil
-            ? l10n.proveedorNegociacionAccesoDificil
-            : l10n.proveedorNegociacionAccesoNormal,
-        icono: s.accesoDificil
-            ? Icons.warning_amber_rounded
-            : Icons.check_circle_rounded,
-        aviso: s.accesoDificil,
-      ),
-      if (s.referenciasAcceso != null)
-        _Bloque(
-          etiqueta: l10n.proveedorNegociacionComoLlegar,
-          texto: s.referenciasAcceso!,
-        ),
-      if (s.colindantesSensibles != null)
-        _Bloque(
-          etiqueta: l10n.proveedorNegociacionCuidar,
-          texto: s.colindantesSensibles!,
-        ),
-      if (s.observaciones != null)
-        _Bloque(
-          etiqueta: l10n.proveedorNegociacionObservaciones,
-          texto: s.observaciones!,
-        ),
-    ];
-    return TarjetaPaginaCampo(
+    return _ListaDatos(
       key: const ValueKey('detalle-terreno'),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          for (final (i, b) in bloques.indexed) ...[
-            if (i > 0)
-              Divider(height: EspaciadoCampo.xl, color: context.paleta.borde),
-            b,
-          ],
-        ],
-      ),
-    );
-  }
-}
-
-/// Etiqueta pequeña (12/700 secundaria) y texto en párrafo; se lee
-/// «etiqueta: texto».
-class _Bloque extends StatelessWidget {
-  const _Bloque({
-    required this.etiqueta,
-    required this.texto,
-    this.icono,
-    this.aviso = false,
-    this.claveTexto,
-  });
-
-  final String etiqueta;
-  final String texto;
-  final IconData? icono;
-  final bool aviso;
-  final Key? claveTexto;
-
-  @override
-  Widget build(BuildContext context) {
-    final paleta = context.paleta;
-    final colorIcono = aviso ? paleta.alerta : paleta.acentoTexto;
-    return Semantics(
-      container: true,
-      label: '$etiqueta: $texto',
-      excludeSemantics: true,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(etiqueta, style: EscalaPaginaCampo.rotuloGrupo(context)),
-          const SizedBox(height: EspaciadoCampo.xs),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              if (icono != null) ...[
-                Icon(icono, size: 20, color: colorIcono),
-                const SizedBox(width: EspaciadoCampo.s),
-              ],
-              Expanded(
-                child: Text(
-                  texto,
-                  key: claveTexto,
-                  style: TipografiaCampo.cuerpo.copyWith(color: paleta.texto),
-                ),
-              ),
-            ],
+      filas: [
+        _FilaDato(
+          icono: s.accesoDificil
+              ? Icons.warning_amber_rounded
+              : Icons.check_circle_outline_rounded,
+          etiqueta: l10n.proveedorNegociacionEstadoDelTerreno,
+          valor: s.accesoDificil
+              ? l10n.proveedorNegociacionAccesoDificil
+              : l10n.proveedorNegociacionAccesoNormal,
+          aviso: s.accesoDificil,
+        ),
+        if (s.referenciasAcceso != null)
+          _FilaDato(
+            icono: Icons.alt_route_rounded,
+            etiqueta: l10n.proveedorNegociacionComoLlegar,
+            valor: s.referenciasAcceso!,
+            largo: true,
           ),
-        ],
-      ),
+        if (s.colindantesSensibles != null)
+          _FilaDato(
+            icono: Icons.shield_outlined,
+            etiqueta: l10n.proveedorNegociacionCuidar,
+            valor: s.colindantesSensibles!,
+            largo: true,
+          ),
+        if (s.observaciones != null)
+          _FilaDato(
+            icono: Icons.notes_rounded,
+            etiqueta: l10n.proveedorNegociacionObservaciones,
+            valor: s.observaciones!,
+            largo: true,
+          ),
+      ],
     );
   }
 }
 
-/// El pie anclado: el resultado de ofertar o, si se puede, las dos salidas
-/// (aceptar el precio del cliente en verde y «Ofertar» en ámbar). Con el
-/// texto muy ampliado las dos acciones se apilan.
-class _Pie extends StatefulWidget {
+/// El pie anclado: el resultado de ofertar o, si se puede, solo las dos
+/// acciones (aceptar el precio del cliente, con contorno, y «Ofertar», la
+/// principal en ámbar). Con el texto muy ampliado se apilan.
+class _Pie extends StatelessWidget {
   const _Pie({
     required this.solicitud,
     required this.estado,
@@ -618,27 +716,8 @@ class _Pie extends StatefulWidget {
   final OfertarEstado estado;
   final double margen;
 
-  @override
-  State<_Pie> createState() => _PieState();
-}
-
-class _PieState extends State<_Pie> {
-  /// «¿Por qué este precio?»: la nota opcional que acompaña a la oferta
-  /// rápida, igual que en la pantalla de negociación.
-  final _justificacion = TextEditingController();
-
-  SolicitudAbierta get solicitud => widget.solicitud;
-  OfertarEstado get estado => widget.estado;
-  double get margen => widget.margen;
-
-  @override
-  void dispose() {
-    _justificacion.dispose();
-    super.dispose();
-  }
-
   /// El precio se elige en la pantalla de negociación (el selector −/+ con el
-  /// total a la vista).
+  /// total a la vista y la nota «¿Por qué este precio?»).
   Future<void> _ofertar(BuildContext context) => Navigator.of(context).push(
     MaterialPageRoute<void>(
       builder: (_) =>
@@ -646,11 +725,22 @@ class _PieState extends State<_Pie> {
     ),
   );
 
+  /// Aceptar el precio del cliente: la hoja pide la nota opcional y confirma.
+  Future<void> _aceptar(BuildContext context) async {
+    final cubit = context.read<OfertarCubit>();
+    final nota = await pedirNotaAlAceptar(context, solicitud: solicitud);
+    if (nota == null) return;
+    await cubit.ofertar(
+      solicitudId: solicitud.id,
+      tipo: TipoOferta.aceptaPropuesta,
+      justificacionPrecio: nota,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final paleta = context.paleta;
-    final cubit = context.read<OfertarCubit>();
     final enviando = estado.enviando;
     final Widget contenido;
     if (estado.estado == FaseOferta.enviada) {
@@ -676,13 +766,7 @@ class _PieState extends State<_Pie> {
         texto: l10n.proveedorNegociacionAceptarPrecio(
           CifrasNegociacion.bsHa(solicitud.precioHaPropuesto),
         ),
-        onPressed: enviando
-            ? null
-            : () => cubit.ofertar(
-                solicitudId: solicitud.id,
-                tipo: TipoOferta.aceptaPropuesta,
-                justificacionPrecio: _justificacion.text,
-              ),
+        onPressed: enviando ? null : () => _aceptar(context),
       );
       final ofertar = BotonPrimarioCampo(
         key: const ValueKey('detalle-ofertar'),
@@ -709,11 +793,6 @@ class _PieState extends State<_Pie> {
             ),
             const SizedBox(height: EspaciadoCampo.s),
           ],
-          CampoJustificacionPrecio(
-            controller: _justificacion,
-            enabled: !enviando,
-          ),
-          const SizedBox(height: EspaciadoCampo.m),
           if (apilado) ...[
             ofertar,
             const SizedBox(height: EspaciadoCampo.s),

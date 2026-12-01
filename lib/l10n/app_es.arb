@@ -1924,6 +1924,7 @@
   "pilotoMercadoOcultasEn": "En {departamento}",
   "@pilotoMercadoOcultasEn": {"placeholders": {"departamento": {"type": "String"}}},
   "pilotoDetalleOfertar": "Ofertar",
+  "pilotoDetalleEnviarOferta": "Enviar oferta",
   "pilotoDetalleQuePide": "Qué pide el cliente",
   "pilotoDetalleElTerreno": "El terreno",
   "pilotoDetalleCultivo": "Cultivo",
