@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../paleta_campo.dart';
 import '../tema_campo.dart';
+import 'contenido_envio_campo.dart';
 
 /// Átomo «botón secundario»: contorno sin relleno, junto a un
 /// `BotonPrimarioCampo` o dentro de una tarjeta («Comparar ofertas →»).
@@ -17,6 +18,8 @@ class BotonSecundarioCampo extends StatelessWidget {
     this.icono,
     this.anchoCompleto = false,
     this.enAcento,
+    this.enviando = false,
+    this.textoEnviando,
     super.key,
   });
 
@@ -34,6 +37,13 @@ class BotonSecundarioCampo extends StatelessWidget {
   /// del piloto. Nulo = lo que diga `TemaCampo.secundarioEnAcento`.
   final bool? enAcento;
 
+  /// Hay un envío en curso (rechazar una oferta, retirarla): deshabilita el
+  /// botón y muestra el gerundio con un indicador del color del texto.
+  final bool enviando;
+
+  /// Gerundio visible y anunciado mientras [enviando] («Rechazando…»).
+  final String? textoEnviando;
+
   @override
   Widget build(BuildContext context) {
     final paleta = context.paleta;
@@ -49,9 +59,10 @@ class BotonSecundarioCampo extends StatelessWidget {
     final boton = ConstrainedBox(
       constraints: BoxConstraints(minHeight: tema.altoBotonSecundario),
       child: OutlinedButton(
-        onPressed: onPressed,
+        onPressed: enviando ? null : onPressed,
         style: OutlinedButton.styleFrom(
           foregroundColor: color,
+          disabledForegroundColor: color,
           minimumSize: Size(64, tema.altoBotonSecundario),
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
           side: BorderSide(color: borde, width: grosor),
@@ -59,27 +70,38 @@ class BotonSecundarioCampo extends StatelessWidget {
             borderRadius: BorderRadius.circular(tema.radioBotonSecundario),
           ),
         ),
-        child: icono == null
-            ? Text(texto, textAlign: TextAlign.center, style: etiqueta)
-            : Row(
-                mainAxisSize: MainAxisSize.min,
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(icono, size: 20),
-                  SizedBox(width: tema.separacionIconoBoton),
-                  Flexible(
-                    child: Text(
-                      texto,
-                      textAlign: TextAlign.center,
-                      style: etiqueta,
+        child: ContenidoEnvioCampo(
+          enviando: enviando,
+          textoEnviando: textoEnviando,
+          color: color,
+          child: icono == null
+              ? Text(texto, textAlign: TextAlign.center, style: etiqueta)
+              : Row(
+                  mainAxisSize: MainAxisSize.min,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(icono, size: 20),
+                    SizedBox(width: tema.separacionIconoBoton),
+                    Flexible(
+                      child: Text(
+                        texto,
+                        textAlign: TextAlign.center,
+                        style: etiqueta,
+                      ),
                     ),
-                  ),
-                ],
-              ),
+                  ],
+                ),
+        ),
       ),
     );
+    final conSemantica = semanticaDeEnvio(
+      context,
+      enviando: enviando,
+      textoEnviando: textoEnviando,
+      child: boton,
+    );
     return anchoCompleto
-        ? SizedBox(width: double.infinity, child: boton)
-        : boton;
+        ? SizedBox(width: double.infinity, child: conSemantica)
+        : conSemantica;
   }
 }

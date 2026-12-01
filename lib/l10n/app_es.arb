@@ -2220,5 +2220,21 @@
   "seguimientoAccionFallo": "No pudimos completar la acción. Vuelve a intentarlo en un momento.",
   "seguimientoContrato": "Contrato",
   "seguimientoContrato2": "el contrato",
-  "seguimientoCalificacionHito": "Calificación"
+  "seguimientoCalificacionHito": "Calificación",
+  "envioIngresando": "Ingresando…",
+  "envioCreandoCuenta": "Creando tu cuenta…",
+  "envioCalificando": "Enviando calificación…",
+  "envioGuardando": "Guardando…",
+  "envioReportando": "Enviando reporte…",
+  "envioConfirmando": "Confirmando…",
+  "envioPublicando": "Publicando…",
+  "envioReabriendo": "Reabriendo…",
+  "envioSincronizando": "Sincronizando…",
+  "envioDesbloqueando": "Desbloqueando…",
+  "envioAceptando": "Aceptando…",
+  "envioReenviando": "Reenviando…",
+  "envioEliminando": "Eliminando tu cuenta…",
+  "envioPublicandoSolicitud": "Publicando tu solicitud…",
+  "envioSubiendoFotos": "Subiendo fotos…",
+  "envioSubiendoDocumento": "Subiendo documento…"
 }

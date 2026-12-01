@@ -47,7 +47,7 @@ void main() {
         _envolver(
           BotonPrimarioCampo(
             texto: 'Comenzar',
-            cargando: true,
+            enviando: true,
             onPressed: () => presionado = true,
           ),
         ),
