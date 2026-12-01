@@ -41,11 +41,11 @@ void main() {
   ) async {
     await tester.pumpWidget(
       _envolver(
-        const IconoAgrocom(IconoAgrocomId.lote, excluirSemantica: true),
+        const IconoAgrocom(IconoAgrocomId.cultivo, excluirSemantica: true),
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.bySemanticsLabel('Lote'), findsNothing);
+    expect(find.bySemanticsLabel('Cultivo'), findsNothing);
   });
 
   test('IconoAgrocomId.deModeloDron reconoce el código del modelo', () {
@@ -90,10 +90,10 @@ void main() {
     }
   });
 
-  testWidgets('los 14 íconos tienen etiqueta semántica en español', (
+  testWidgets('los 12 íconos tienen etiqueta semántica en español', (
     tester,
   ) async {
-    expect(IconoAgrocomId.values, hasLength(14));
+    expect(IconoAgrocomId.values, hasLength(12));
     late AppLocalizations l10n;
     await tester.pumpWidget(
       _envolver(

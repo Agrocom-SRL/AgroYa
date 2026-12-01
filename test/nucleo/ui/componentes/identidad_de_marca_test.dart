@@ -55,7 +55,8 @@ void main() {
     });
 
     testWidgets('el ícono de cada rol es distinto', (tester) async {
-      expect(RolApp.piloto.icono, IconoAgrocomId.piloto);
+      expect(RolApp.piloto.icono, Icons.flight_takeoff_rounded);
+      expect(RolApp.cliente.icono, Icons.agriculture_rounded);
       expect(RolApp.cliente.icono, isNot(RolApp.piloto.icono));
     });
 
@@ -85,7 +86,7 @@ void main() {
         _envolver(const DistintivoRol(rol: RolApp.piloto)),
       );
       expect(find.text('Piloto'), findsOneWidget);
-      expect(find.byType(IconoAgrocom), findsOneWidget);
+      expect(find.byIcon(RolApp.piloto.icono), findsOneWidget);
     });
   });
 

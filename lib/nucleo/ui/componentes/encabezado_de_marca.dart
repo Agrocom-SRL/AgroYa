@@ -12,11 +12,18 @@ enum RolApp {
   piloto,
   cliente;
 
-  /// Ícono del distintivo: el piloto con su mando y su dron; el cliente, su
-  /// lote.
-  IconoAgrocomId get icono => switch (this) {
-    piloto => IconoAgrocomId.piloto,
-    cliente => IconoAgrocomId.lote,
+  /// Ícono de Material del distintivo: el despegue para el piloto, el
+  /// tractor para el cliente (el productor).
+  IconData get icono => switch (this) {
+    piloto => Icons.flight_takeoff_rounded,
+    cliente => Icons.agriculture_rounded,
+  };
+
+  /// Logo ilustrado de la app de este rol (dron sobre el lote del cliente o
+  /// sobre el mando del piloto), el que muestra «Acerca de».
+  String get logo => switch (this) {
+    piloto => 'assets/imagenes/logo_app_piloto.png',
+    cliente => 'assets/imagenes/logo_app_cliente.png',
   };
 
   /// «Piloto» o «Cliente».
@@ -64,11 +71,12 @@ class DistintivoRol extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            IconoAgrocom(
-              rol.icono,
-              tamano: TamanoIconoCampo.chico,
-              color: contenido,
-              excluirSemantica: true,
+            ExcludeSemantics(
+              child: Icon(
+                rol.icono,
+                size: TamanoIconoCampo.chico,
+                color: contenido,
+              ),
             ),
             const SizedBox(width: EspaciadoCampo.xs),
             Flexible(
@@ -93,18 +101,25 @@ class DistintivoRol extends StatelessWidget {
 /// distingan sin mostrar un selector de rol.
 ///
 /// Con [compacto] reduce el tamaño para el encabezado de un formulario largo.
+/// Con [conLogo] muestra el logo ilustrado de la app ([RolApp.logo]) en lugar
+/// del ícono del rol, más grande; lo usa «Acerca de».
 /// Un lector de pantalla lo anuncia como una sola frase.
 class EncabezadoDeMarca extends StatelessWidget {
   const EncabezadoDeMarca({
     required this.rol,
     this.compacto = false,
     this.sobreFoto = false,
+    this.conLogo = false,
     super.key,
   });
 
   final RolApp rol;
   final bool compacto;
   final bool sobreFoto;
+  final bool conLogo;
+
+  /// Lado del logo ilustrado cuando [conLogo] está activo.
+  static const double ladoLogo = 88;
 
   @override
   Widget build(BuildContext context) {
@@ -122,30 +137,44 @@ class EncabezadoDeMarca extends StatelessWidget {
       excludeSemantics: true,
       child: Row(
         children: [
-          DecoratedBox(
-            decoration: BoxDecoration(
-              color: sobreFoto
-                  ? SobreFotoCampo.fondoDistintivo
-                  : paleta.acentoContenedor,
+          if (conLogo)
+            ClipRRect(
               borderRadius: BorderRadius.circular(RadioCampo.tarjeta),
-            ),
-            child: SizedBox(
-              width: medida,
-              height: medida,
-              child: Center(
-                child: IconoAgrocom(
-                  rol.icono,
-                  tamano: compacto
-                      ? TamanoIconoCampo.grande
-                      : TamanoIconoCampo.destacado,
-                  color: sobreFoto
-                      ? SobreFotoCampo.texto
-                      : paleta.sobreAcentoContenedor,
-                  excluirSemantica: true,
+              child: Image.asset(
+                rol.logo,
+                key: const Key('marca-logo'),
+                width: ladoLogo,
+                height: ladoLogo,
+                fit: BoxFit.cover,
+                excludeFromSemantics: true,
+              ),
+            )
+          else
+            DecoratedBox(
+              decoration: BoxDecoration(
+                color: sobreFoto
+                    ? SobreFotoCampo.fondoDistintivo
+                    : paleta.acentoContenedor,
+                borderRadius: BorderRadius.circular(RadioCampo.tarjeta),
+              ),
+              child: SizedBox(
+                width: medida,
+                height: medida,
+                child: Center(
+                  child: ExcludeSemantics(
+                    child: Icon(
+                      rol.icono,
+                      size: compacto
+                          ? TamanoIconoCampo.grande
+                          : TamanoIconoCampo.destacado,
+                      color: sobreFoto
+                          ? SobreFotoCampo.texto
+                          : paleta.sobreAcentoContenedor,
+                    ),
+                  ),
                 ),
               ),
             ),
-          ),
           const SizedBox(width: EspaciadoCampo.m),
           Flexible(
             child: Column(

@@ -19,7 +19,6 @@ import '../../../../ui/tokens_campo.dart';
 import '../../../dominio/dominio.dart';
 import '../../../ui/ambito_mapa_campo.dart';
 import '../../../ui/boton_principal_marketplace.dart';
-import '../../../ui/campo_formulario_marketplace.dart';
 import '../../../ui/mapa_con_hoja_campo.dart';
 import '../../../ui/marketplace_ui.dart';
 import '../../cuenta/domain/cuenta_proveedor.dart';
@@ -31,7 +30,6 @@ import '../domain/negociacion_repositorios.dart';
 import 'cifras_negociacion.dart';
 import 'mapa_solicitudes.dart';
 import 'mapa_solicitudes_cubit.dart';
-import 'pedir_precio_hoja.dart';
 import 'piezas_mercado.dart';
 import 'solicitud_detalle_pantalla.dart';
 
@@ -167,28 +165,12 @@ class _MapaSolicitudesVistaState extends State<MapaSolicitudesVista> {
     if (mounted) await cubit.cargar();
   }
 
-  Future<void> _filtrar() async {
-    final cubit = context.read<MapaSolicitudesCubit>();
-    final nuevos = await showModalBottomSheet<FiltrosMapa>(
-      context: context,
-      isScrollControlled: true,
-      showDragHandle: true,
-      builder: (_) => _HojaFiltros(inicial: cubit.state.filtros),
-    );
-    if (nuevos != null) cubit.aplicarFiltros(nuevos);
-  }
-
   /// La búsqueda y los filtros rápidos, arriba de las tarjetas de la hoja:
   /// así el mapa queda limpio.
   Widget _filtros(MapaSolicitudesEstado estado) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      _Busqueda(
-        controlador: _consulta,
-        hayFiltros: estado.filtros.hayFiltros,
-        alCambiar: () => setState(() {}),
-        alFiltrar: _filtrar,
-      ),
+      _Busqueda(controlador: _consulta, alCambiar: () => setState(() {})),
       const SizedBox(height: EspaciadoCampo.s),
       _FranjaFiltros(
         filtros: estado.filtros,
@@ -685,88 +667,117 @@ class _ResumenZonas extends StatelessWidget {
   }
 }
 
-/// La búsqueda en una cápsula rellena (como la de Apple Maps), del alto
-/// táctil del piloto, con el botón de filtros a la derecha.
-class _Busqueda extends StatelessWidget {
-  const _Busqueda({
-    required this.controlador,
-    required this.hayFiltros,
-    required this.alCambiar,
-    required this.alFiltrar,
-  });
+/// La búsqueda en un campo compacto con borde de 1 px y radio chico. Se ve de
+/// 44 dp (56 en el modo campo) y se toca en todo el alto táctil del piloto.
+class _Busqueda extends StatefulWidget {
+  const _Busqueda({required this.controlador, required this.alCambiar});
 
   final TextEditingController controlador;
-  final bool hayFiltros;
   final VoidCallback alCambiar;
-  final VoidCallback alFiltrar;
+
+  /// Alto dibujado fuera del modo campo.
+  static const double altoVisible = 44;
+
+  @override
+  State<_Busqueda> createState() => _BusquedaState();
+}
+
+class _BusquedaState extends State<_Busqueda> {
+  final _foco = FocusNode();
+
+  @override
+  void dispose() {
+    _foco.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final paleta = context.paleta;
     final lado = ladoTactilPiloto(context);
-    return DecoratedBox(
-      decoration: ShapeDecoration(
-        color: paleta.superficie2,
-        // En el modo campo, el borde separa la cápsula de la hoja.
-        shape: StadiumBorder(
-          side: paleta.esCampo
-              ? BorderSide(color: paleta.borde)
-              : BorderSide.none,
-        ),
-      ),
-      child: ConstrainedBox(
-        constraints: BoxConstraints(minHeight: lado),
-        child: Row(
-          children: [
-            const SizedBox(width: EspaciadoCampo.l),
-            ExcludeSemantics(
-              child: Icon(Icons.search_rounded, color: paleta.textoSecundario),
-            ),
-            const SizedBox(width: EspaciadoCampo.m),
-            Expanded(
-              child: Semantics(
-                textField: true,
-                label: l10n.proveedorNegociacionBuscarZonaLote,
-                child: TextField(
-                  key: const ValueKey('mercado-buscar'),
-                  controller: controlador,
-                  onChanged: (_) => alCambiar(),
-                  style: TipografiaCampo.cuerpo.copyWith(color: paleta.texto),
-                  textInputAction: TextInputAction.search,
-                  decoration: InputDecoration(
-                    border: InputBorder.none,
-                    enabledBorder: InputBorder.none,
-                    focusedBorder: InputBorder.none,
-                    filled: false,
-                    contentPadding: const EdgeInsets.symmetric(
-                      vertical: EspaciadoCampo.l,
-                    ),
-                    hintText: l10n.proveedorNegociacionBuscarZonaLote,
-                    hintStyle: TipografiaCampo.cuerpo.copyWith(
-                      color: paleta.textoSecundario,
-                    ),
+    final alto = paleta.esCampo ? math.min(lado, 56.0) : _Busqueda.altoVisible;
+    // Con texto grande la caja crece con su línea de texto, como antes.
+    final linea = TextPainter(
+      text: TextSpan(text: ' ', style: TipografiaCampo.cuerpo),
+      textDirection: TextDirection.ltr,
+      textScaler: MediaQuery.textScalerOf(context),
+    )..layout();
+    final altoCaja = math.max(alto, linea.height + 2 * EspaciadoCampo.s);
+    linea.dispose();
+    final tactil = math.max(lado, altoCaja);
+    // La caja se dibuja con su alto visible, pero el campo de texto ocupa
+    // todo el alto táctil: el objetivo táctil es el campo, no solo la caja.
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: _foco.requestFocus,
+      child: Stack(
+        children: [
+          Positioned.fill(
+            child: Center(
+              child: SizedBox(
+                height: altoCaja,
+                width: double.infinity,
+                child: DecoratedBox(
+                  key: const ValueKey('mercado-buscar-caja'),
+                  decoration: BoxDecoration(
+                    color: paleta.superficie2,
+                    borderRadius: BorderRadius.circular(RadioCampo.cuadro),
+                    border: Border.all(color: paleta.borde),
                   ),
                 ),
               ),
             ),
-            IconButton(
-              tooltip: hayFiltros
-                  ? l10n.proveedorNegociacionFiltrosHayFiltrosAplicados
-                  : l10n.proveedorNegociacionFiltros,
-              constraints: BoxConstraints.tightFor(width: lado, height: lado),
-              onPressed: alFiltrar,
-              // El punto de «hay filtros» va en verde: el ámbar del inicio
-              // es solo para lo urgente, el contador y la acción principal.
-              icon: Badge(
-                key: const ValueKey('mercado-filtros-aplicados'),
-                isLabelVisible: hayFiltros,
-                backgroundColor: paleta.acento,
-                child: Icon(Icons.tune_rounded, color: paleta.acentoTexto),
-              ),
+          ),
+          ConstrainedBox(
+            constraints: BoxConstraints(minHeight: tactil),
+            child: Row(
+              children: [
+                const SizedBox(width: EspaciadoCampo.m),
+                ExcludeSemantics(
+                  child: Icon(
+                    Icons.search_rounded,
+                    size: 20,
+                    color: paleta.textoSecundario,
+                  ),
+                ),
+                const SizedBox(width: EspaciadoCampo.s),
+                Expanded(
+                  child: Semantics(
+                    textField: true,
+                    label: l10n.proveedorNegociacionBuscarZonaLote,
+                    child: TextField(
+                      key: const ValueKey('mercado-buscar'),
+                      controller: widget.controlador,
+                      focusNode: _foco,
+                      onChanged: (_) => widget.alCambiar(),
+                      style: TipografiaCampo.cuerpo.copyWith(
+                        color: paleta.texto,
+                      ),
+                      textInputAction: TextInputAction.search,
+                      decoration: InputDecoration(
+                        // Sin isDense: el campo mide al menos 48 dp y
+                        // centra el texto, aunque la caja dibujada sea menor.
+                        border: InputBorder.none,
+                        enabledBorder: InputBorder.none,
+                        focusedBorder: InputBorder.none,
+                        filled: false,
+                        contentPadding: const EdgeInsets.symmetric(
+                          vertical: EspaciadoCampo.s,
+                        ),
+                        hintText: l10n.proveedorNegociacionBuscarZonaLote,
+                        hintStyle: TipografiaCampo.cuerpo.copyWith(
+                          color: paleta.textoSecundario,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: EspaciadoCampo.m),
+              ],
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -853,7 +864,7 @@ class _FranjaFiltros extends StatelessWidget {
 /// Filtro como chip chico (32 visibles, como los de Apple Maps), con el
 /// lenguaje de selección del cliente: activo en `acentoContenedor` con borde
 /// de 1,5 en el acento y un check (el estado no depende solo del color);
-/// inactivo relleno en `superficie2`. El área de toque es la de guantes:
+/// inactivo relleno en `superficie2` con borde de 1 px del tema. El área de toque es la de guantes:
 /// todo el alto de la fila, no solo el chip dibujado.
 class _FiltroChip extends StatelessWidget {
   const _FiltroChip({
@@ -892,9 +903,7 @@ class _FiltroChip extends StatelessWidget {
                   shape: StadiumBorder(
                     side: activo
                         ? BorderSide(color: paleta.acento, width: 1.5)
-                        : paleta.esCampo
-                        ? BorderSide(color: paleta.borde)
-                        : BorderSide.none,
+                        : BorderSide(color: paleta.borde),
                   ),
                 ),
                 child: ConstrainedBox(
@@ -926,167 +935,6 @@ class _FiltroChip extends StatelessWidget {
               ),
             ),
           ),
-        ),
-      ),
-    );
-  }
-}
-
-class _HojaFiltros extends StatefulWidget {
-  const _HojaFiltros({required this.inicial});
-
-  final FiltrosMapa inicial;
-
-  @override
-  State<_HojaFiltros> createState() => _HojaFiltrosState();
-}
-
-class _HojaFiltrosState extends State<_HojaFiltros> {
-  late final _haMin = TextEditingController(
-    text: widget.inicial.hectareasMin?.toString() ?? '',
-  );
-  late final _haMax = TextEditingController(
-    text: widget.inicial.hectareasMax?.toString() ?? '',
-  );
-  late final _precioMin = TextEditingController(
-    text: widget.inicial.precioHaMin?.toString() ?? '',
-  );
-  late final _precioMax = TextEditingController(
-    text: widget.inicial.precioHaMax?.toString() ?? '',
-  );
-  late final _cultivo = TextEditingController(
-    text: widget.inicial.cultivo ?? '',
-  );
-  late OrdenMapa _orden = widget.inicial.orden;
-
-  @override
-  void dispose() {
-    for (final c in [_haMin, _haMax, _precioMin, _precioMax, _cultivo]) {
-      c.dispose();
-    }
-    super.dispose();
-  }
-
-  void _aplicar() {
-    final cultivo = _cultivo.text.trim();
-    Navigator.pop(
-      context,
-      FiltrosMapa(
-        macrorregion: widget.inicial.macrorregion,
-        zonaId: widget.inicial.zonaId,
-        hectareasMin: leerPrecio(_haMin.text),
-        hectareasMax: leerPrecio(_haMax.text),
-        precioHaMin: leerPrecio(_precioMin.text),
-        precioHaMax: leerPrecio(_precioMax.text),
-        cultivo: cultivo.isEmpty ? null : cultivo,
-        orden: _orden,
-      ),
-    );
-  }
-
-  void _limpiar() => Navigator.pop(
-    context,
-    FiltrosMapa(macrorregion: widget.inicial.macrorregion),
-  );
-
-  Widget _par(
-    String a,
-    TextEditingController ca,
-    String b,
-    TextEditingController cb,
-  ) => Row(
-    children: [
-      Expanded(child: _numero(a, ca)),
-      const SizedBox(width: EspaciadoCampo.m),
-      Expanded(child: _numero(b, cb)),
-    ],
-  );
-
-  Widget _numero(String etiqueta, TextEditingController c) =>
-      CampoFormularioMarketplace(
-        etiqueta: etiqueta,
-        controller: c,
-        keyboardType: const TextInputType.numberWithOptions(decimal: true),
-      );
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final paleta = context.paleta;
-    return SafeArea(
-      child: SingleChildScrollView(
-        padding: EdgeInsets.fromLTRB(
-          EspaciadoCampo.l,
-          0,
-          EspaciadoCampo.l,
-          EspaciadoCampo.l + MediaQuery.viewInsetsOf(context).bottom,
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Semantics(
-              header: true,
-              child: Text(
-                l10n.proveedorNegociacionFiltrarSolicitudes,
-                style: TipografiaCampo.tituloPagina.copyWith(
-                  color: paleta.texto,
-                ),
-              ),
-            ),
-            const SizedBox(height: EspaciadoCampo.l),
-            _par(
-              l10n.proveedorNegociacionHectareasDesde,
-              _haMin,
-              l10n.proveedorNegociacionHectareasHasta,
-              _haMax,
-            ),
-            const SizedBox(height: EspaciadoCampo.m),
-            _par(
-              l10n.proveedorNegociacionPorDesde,
-              _precioMin,
-              l10n.proveedorNegociacionPorHasta,
-              _precioMax,
-            ),
-            const SizedBox(height: EspaciadoCampo.m),
-            CampoFormularioMarketplace(
-              etiqueta: l10n.proveedorNegociacionCultivo,
-              controller: _cultivo,
-              textCapitalization: TextCapitalization.sentences,
-            ),
-            const SizedBox(height: EspaciadoCampo.l),
-            Text(
-              l10n.proveedorNegociacionOrdenarPor,
-              style: TipografiaCampo.tituloSeccion.copyWith(
-                color: paleta.texto,
-              ),
-            ),
-            const SizedBox(height: EspaciadoCampo.s),
-            Wrap(
-              spacing: EspaciadoCampo.s,
-              runSpacing: EspaciadoCampo.s,
-              children: [
-                for (final o in OrdenMapa.values)
-                  _FiltroChip(
-                    etiqueta: o.etiqueta,
-                    activo: _orden == o,
-                    alToque: () => setState(() => _orden = o),
-                  ),
-              ],
-            ),
-            const SizedBox(height: EspaciadoCampo.xl),
-            BotonPrincipalMarketplace(
-              texto: l10n.proveedorNegociacionVerSolicitudes,
-              alto: ladoTactilPiloto(context),
-              onPressed: _aplicar,
-            ),
-            const SizedBox(height: EspaciadoCampo.s),
-            BotonSecundarioCampo(
-              enAcento: true,
-              texto: l10n.proveedorNegociacionQuitarFiltros,
-              onPressed: _limpiar,
-            ),
-          ],
         ),
       ),
     );

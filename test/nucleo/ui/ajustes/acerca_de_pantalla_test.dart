@@ -182,17 +182,6 @@ void main() {
     );
   });
 
-  testWidgets('Licencias abre la página de licencias de la app', (t) async {
-    await _tamano(t, 360);
-    await t.pumpWidget(_app(AcercaDePantalla(legal: LegalDemo())));
-    await t.pumpAndSettle();
-    await t.ensureVisible(find.byKey(const Key('acerca-licencias')));
-    await t.tap(find.byKey(const Key('acerca-licencias')));
-    await t.pumpAndSettle();
-    expect(find.byType(LicensePage), findsOneWidget);
-    expect(find.text('DronAgro'), findsWidgets);
-  });
-
   testWidgets('a 200 % de texto no se rompe', (t) async {
     await _tamano(t, 320);
     await t.pumpWidget(

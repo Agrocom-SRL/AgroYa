@@ -3069,13 +3069,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get proveedorNegociacionBuscarZonaLote => 'Buscar zona o lote';
 
   @override
-  String get proveedorNegociacionFiltrosHayFiltrosAplicados =>
-      'Filtros, hay filtros aplicados';
-
-  @override
-  String get proveedorNegociacionFiltros => 'Filtros';
-
-  @override
   String get proveedorNegociacionCerca => 'Cerca de mí';
 
   @override
@@ -3193,33 +3186,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get proveedorNegociacionSinOfertas => 'sin ofertas';
-
-  @override
-  String get proveedorNegociacionFiltrarSolicitudes => 'Filtrar solicitudes';
-
-  @override
-  String get proveedorNegociacionHectareasDesde => 'Hectáreas desde';
-
-  @override
-  String get proveedorNegociacionHectareasHasta => 'Hectáreas hasta';
-
-  @override
-  String get proveedorNegociacionPorDesde => 'Bs por ha desde';
-
-  @override
-  String get proveedorNegociacionPorHasta => 'Bs por ha hasta';
-
-  @override
-  String get proveedorNegociacionCultivo => 'Cultivo';
-
-  @override
-  String get proveedorNegociacionOrdenarPor => 'Ordenar por';
-
-  @override
-  String get proveedorNegociacionVerSolicitudes => 'Ver solicitudes';
-
-  @override
-  String get proveedorNegociacionQuitarFiltros => 'Quitar filtros';
 
   @override
   String get proveedorNegociacionAvisos => 'Notificaciones';
@@ -4670,9 +4636,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get iconoPulverizadorTanque => 'Tanque de pulverizado';
 
   @override
-  String get iconoLote => 'Lote';
-
-  @override
   String get iconoCultivo => 'Cultivo';
 
   @override
@@ -4686,9 +4649,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get iconoCheckEquipo => 'Equipo aprobado';
-
-  @override
-  String get iconoPiloto => 'Piloto con control remoto';
 
   @override
   String get marcaNombre => 'DronAgro';
@@ -6545,11 +6505,12 @@ class AppLocalizationsEs extends AppLocalizations {
   String get acercaTitulo => 'Acerca de DronAgro';
 
   @override
-  String get acercaDescripcion =>
-      'DronAgro conecta a quien necesita fumigar con drones con pilotos que ofrecen el servicio. Agrocom es el titular.';
+  String get acercaDescripcionCliente =>
+      'DronAgro te conecta con pilotos de drones verificados para fumigar tus campos. Publica lo que necesitas, recibe ofertas con precio por hectárea y elige la que más te convenga, todo desde tu teléfono. Agrocom es el titular.';
 
   @override
-  String get acercaCreditoIlustraciones => 'Ilustraciones de Storyset';
+  String get acercaDescripcionPiloto =>
+      'DronAgro te conecta con productores que necesitan fumigar sus campos con drones. Encuentra solicitudes cerca de ti, ofrece tu precio por hectárea y consigue nuevos clientes sin salir a buscarlos. Agrocom es el titular.';
 
   @override
   String acercaVersion(String version, String build) {
@@ -6570,9 +6531,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get acercaGrupoLegal => 'Información legal';
-
-  @override
-  String get acercaLicencias => 'Licencias de código abierto';
 
   @override
   String get acercaCopyright => '© 2026 Agrocom';

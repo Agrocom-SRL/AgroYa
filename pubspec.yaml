@@ -104,17 +104,5 @@ flutter:
         - asset: assets/fonts/JetBrainsMono.ttf
           weight: 700
 
-# Ícono del launcher (ambos flavors comparten marca, se genera una sola vez
-# en android/app/src/main/res — ninguno de los dos flavors tiene res propio
-# que lo sobreescriba). Isotipo recortado del logo completo
-# (assets/imagenes/agrocom_logo.png): solo la "A" con la señal, sin el
-# wordmark "AGROCOM", porque un ícono de 48dp con texto no se lee. Regenerar
-# con `dart run flutter_launcher_icons` si el logo cambia.
-flutter_launcher_icons:
-  android: true
-  image_path: assets/icono_launcher/icono.png
-  adaptive_icon_background: "#FFFFFF"
-  adaptive_icon_foreground: assets/icono_launcher/icono_foreground.png
-  min_sdk_android: 29
-  ios: true
-  remove_alpha_ios: true
+# Ícono del launcher: uno por flavor, en flutter_launcher_icons-cliente.yaml y
+# flutter_launcher_icons-piloto.yaml (logo ilustrado de cada app).
