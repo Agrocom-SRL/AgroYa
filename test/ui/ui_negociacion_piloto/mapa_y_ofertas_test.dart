@@ -8,10 +8,10 @@ import 'package:agrocom_field/nucleo/marketplace/proveedor/negociacion/domain/ne
 import 'package:agrocom_field/nucleo/marketplace/proveedor/negociacion/domain/negociacion_repositorios.dart';
 import 'package:agrocom_field/nucleo/marketplace/proveedor/negociacion/presentation/avisos_pantalla.dart';
 import 'package:agrocom_field/nucleo/marketplace/proveedor/negociacion/presentation/chat_pantalla.dart';
+import 'package:agrocom_field/nucleo/marketplace/proveedor/negociacion/presentation/piezas_mercado.dart';
 import 'package:agrocom_field/nucleo/marketplace/proveedor/negociacion/presentation/mapa_solicitudes.dart';
 import 'package:agrocom_field/nucleo/marketplace/proveedor/negociacion/presentation/mapa_solicitudes_pantalla.dart';
 import 'package:agrocom_field/nucleo/marketplace/proveedor/negociacion/presentation/mis_ofertas_pantalla.dart';
-import 'package:agrocom_field/nucleo/marketplace/proveedor/negociacion/presentation/piezas_mercado.dart';
 import 'package:agrocom_field/nucleo/marketplace/proveedor/negociacion/presentation/solicitud_detalle_pantalla.dart';
 import 'package:agrocom_field/nucleo/ui/componentes/cabecera_verde_campo.dart';
 import 'package:agrocom_field/nucleo/ui/componentes/chip_compacto_campo.dart';
@@ -145,8 +145,24 @@ void main() {
         find.byType(Material),
         find.byType(Card),
       ]) {
-        expect(find.descendant(of: saludo, matching: contenedor), findsNothing);
+        expect(
+          find.descendant(
+            of: find.byKey(const ValueKey('saludo-texto')),
+            matching: contenedor,
+          ),
+          findsNothing,
+        );
       }
+      // El avatar va a la izquierda del saludo y la campana a la derecha.
+      final avatar = tester.getRect(
+        find.byKey(const ValueKey('mercado-avatar')),
+      );
+      final texto = tester.getRect(find.byKey(const ValueKey('saludo-texto')));
+      final campana = tester.getRect(find.byType(CampanaMercado));
+      expect(avatar.right, lessThanOrEqualTo(texto.left));
+      expect(texto.right, lessThanOrEqualTo(campana.left));
+      // Sin navegación (la pantalla suelta) el avatar es solo decorativo.
+      expect(find.bySemanticsLabel('Tu perfil'), findsNothing);
       // Se lee como encabezado.
       final semantica = tester.getSemantics(find.text('Hola, Rodrigo'));
       expect(semantica.getSemanticsData().flagsCollection.isHeader, isTrue);

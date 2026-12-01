@@ -364,8 +364,10 @@ class _Contenido extends StatelessWidget {
   }
 }
 
-/// «Buenos días» y «Hola, Hugo» (el nombre en el acento), la campana con
-/// el contador ámbar de no leídas y el avatar, que lleva al perfil.
+/// El avatar a la izquierda (lleva al perfil), «Buenos días» y «Hola, Hugo»
+/// (el nombre en el verde de marca) a continuación y, a la derecha, la
+/// campana con el contador ámbar de no leídas. Es el mismo componente que
+/// el mapa del piloto.
 class _Saludo extends StatelessWidget {
   const _Saludo({required this.resumen, this.alVerPerfil});
 
@@ -375,72 +377,31 @@ class _Saludo extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final paleta = context.paleta;
     final nombre = resumen.nombre;
-    final hola = l10n.inicioHola(nombre);
-    final corte = nombre.isEmpty ? hola.length : hola.lastIndexOf(nombre);
-    final franja = resumen.franja.saludo(l10n);
-    return Row(
-      children: [
-        Expanded(
-          child: Semantics(
-            header: true,
-            label: '$franja. $hola',
-            excludeSemantics: true,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  franja,
-                  style: TipografiaCampo.etiquetaCampo.copyWith(
-                    fontWeight: FontWeight.w500,
-                    color: paleta.textoSecundario,
-                  ),
-                ),
-                Text.rich(
-                  TextSpan(
-                    text: hola.substring(0, corte),
-                    children: [
-                      TextSpan(
-                        text: hola.substring(corte),
-                        style: TextStyle(color: paleta.acentoTexto),
-                      ),
-                    ],
-                  ),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: TipografiaCampo.saludo.copyWith(color: paleta.texto),
-                ),
-              ],
-            ),
+    return SaludoConAvatarCampo(
+      key: const Key('inicio-saludo'),
+      franja: resumen.franja,
+      nombre: nombre,
+      colapsaConTextoGrande: false,
+      avatar: AvatarCuenta(
+        key: const Key('inicio-avatar'),
+        cuentaId: resumen.cuentaId,
+        iniciales: nombre.isEmpty ? '?' : nombre[0].toUpperCase(),
+        etiqueta: l10n.inicioPerfil,
+        fotoUrl: resumen.fotoUrl,
+        alTocar: alVerPerfil,
+      ),
+      accion: BotonIconoContadorCampo(
+        key: const Key('inicio-notificaciones'),
+        icono: Icons.notifications_none_rounded,
+        etiqueta: l10n.inicioNotificacionesAcceso,
+        contador: resumen.notificacionesSinLeer,
+        onPressed: () => Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (_) => const BandejaNotificacionesPantalla(),
           ),
         ),
-        const SizedBox(width: EspaciadoCampo.m),
-        BotonIconoContadorCampo(
-          key: const Key('inicio-notificaciones'),
-          icono: Icons.notifications_none_rounded,
-          etiqueta: l10n.inicioNotificacionesAcceso,
-          contador: resumen.notificacionesSinLeer,
-          onPressed: () => Navigator.of(context).push(
-            MaterialPageRoute<void>(
-              builder: (_) => const BandejaNotificacionesPantalla(),
-            ),
-          ),
-        ),
-        const SizedBox(width: EspaciadoCampo.rejilla),
-        Semantics(
-          button: true,
-          child: GestureDetector(
-            key: const Key('inicio-avatar'),
-            onTap: alVerPerfil,
-            child: AvatarFoto(
-              iniciales: nombre.isEmpty ? '?' : nombre[0].toUpperCase(),
-              etiqueta: l10n.inicioPerfil,
-              url: resumen.fotoUrl,
-            ),
-          ),
-        ),
-      ],
+      ),
     );
   }
 }

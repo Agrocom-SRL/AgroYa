@@ -109,6 +109,10 @@ class _ShellPilotoState extends State<ShellPiloto> {
     ).push(MaterialPageRoute<void>(builder: (_) => const DronesPantalla()));
   }
 
+  /// El mapa; el avatar del saludo abre la pestaña del perfil.
+  Widget _mapa() =>
+      MapaSolicitudesPantalla(alVerPerfil: () => setState(() => _indice = 3));
+
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
@@ -145,10 +149,7 @@ class _ShellPilotoState extends State<ShellPiloto> {
       cuerpo: ConBannerDeRed(
         servicio: _conectividad,
         child: switch (_indice) {
-          0 =>
-            widget.conCuenta
-                ? const PuertaAprobacion(child: MapaSolicitudesPantalla())
-                : const MapaSolicitudesPantalla(),
+          0 => widget.conCuenta ? PuertaAprobacion(child: _mapa()) : _mapa(),
           1 => MisOfertasPantalla(
             alIrAlMapa: () => setState(() => _indice = 0),
           ),

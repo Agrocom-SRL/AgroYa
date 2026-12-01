@@ -2,6 +2,7 @@
 library;
 
 export 'aviso_marketplace.dart';
+export 'avatar_aleatorio.dart';
 export 'avatar_foto.dart';
 export 'avatar_proveedor.dart';
 export 'calificacion_promedio.dart';

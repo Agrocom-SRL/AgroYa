@@ -30,6 +30,7 @@ class ResumenInicio {
     required this.nombre,
     this.empresa,
     this.fotoUrl,
+    this.cuentaId,
     this.solicitudActiva,
     this.enEjecucion,
     this.otrosActivos = 0,
@@ -52,6 +53,9 @@ class ResumenInicio {
   /// Foto de perfil (URL o `assets/…`); sin ella, el avatar muestra las
   /// iniciales.
   final String? fotoUrl;
+
+  /// Id de la cuenta: de él sale el avatar (nada personal).
+  final String? cuentaId;
 
   /// La solicitud activa más relevante: la que tiene ofertas esperando, la
   /// que está en ejecución o, si no hay, la activa más reciente.
@@ -104,6 +108,7 @@ class ResumenInicio {
     nombre: nombre,
     empresa: empresa,
     fotoUrl: fotoUrl,
+    cuentaId: cuentaId,
     solicitudActiva: solicitudActiva,
     enEjecucion: enEjecucion,
     otrosActivos: otrosActivos,

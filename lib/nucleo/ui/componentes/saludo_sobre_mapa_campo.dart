@@ -7,8 +7,9 @@ import '../saludo_por_hora.dart';
 import '../tipografia_campo.dart';
 
 /// Saludo por hora sobre un mapa, SIN fondo propio: dos líneas de texto,
-/// «Buenos días» (secundaria) y «Hola, Hugo» (principal), alineadas al
-/// margen. Se lee como un encabezado.
+/// «Buenos días» en el texto principal de la paleta y «Hola, Hugo» con el
+/// nombre en el verde de marca ([PaletaCampo.acentoTexto], su variante clara
+/// en el modo campo), alineadas al margen. Se lee como un encabezado.
 ///
 /// La legibilidad no sale de un contenedor sino del texto: en el tema claro,
 /// texto oscuro con un halo blanco; en el modo campo, texto claro con sombra
@@ -16,7 +17,17 @@ import '../tipografia_campo.dart';
 /// (degradado del mapa, no fondo del texto). Con texto muy grande baja a una
 /// línea y recorta con elipsis, para no romper la fila de controles.
 class SaludoSobreMapaCampo extends StatelessWidget {
-  const SaludoSobreMapaCampo({required this.franja, this.nombre, super.key});
+  const SaludoSobreMapaCampo({
+    required this.franja,
+    this.nombre,
+    this.colapsaConTextoGrande = true,
+    super.key,
+  });
+
+  /// Con texto muy grande deja solo la franja (el mapa no tiene sitio para
+  /// más); en una pantalla con espacio (el inicio del cliente) se apaga y el
+  /// nombre baja a dos líneas.
+  final bool colapsaConTextoGrande;
 
   final FranjaDelDia franja;
 
@@ -41,7 +52,9 @@ class SaludoSobreMapaCampo extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final paleta = context.paleta;
     final nombre = this.nombre?.trim() ?? '';
-    final grande = MediaQuery.textScalerOf(context).scale(1) >= escalaUnaLinea;
+    final grande =
+        colapsaConTextoGrande &&
+        MediaQuery.textScalerOf(context).scale(1) >= escalaUnaLinea;
     final sombras = SaludoSobreMapaCampo.sombras(paleta);
     final saludo = franja.saludo(l10n);
     final hola = nombre.isEmpty ? null : l10n.inicioHola(nombre);
@@ -64,10 +77,21 @@ class SaludoSobreMapaCampo extends StatelessWidget {
             ),
           ),
           if (hola != null && !grande)
-            Text(
-              hola,
+            Text.rich(
+              TextSpan(
+                text: nombre.isEmpty
+                    ? hola
+                    : hola.substring(0, hola.lastIndexOf(nombre)),
+                children: [
+                  if (nombre.isNotEmpty)
+                    TextSpan(
+                      text: hola.substring(hola.lastIndexOf(nombre)),
+                      style: TextStyle(color: paleta.acentoTexto),
+                    ),
+                ],
+              ),
               key: const ValueKey('saludo-hola'),
-              maxLines: 1,
+              maxLines: colapsaConTextoGrande ? 1 : 2,
               overflow: TextOverflow.ellipsis,
               style: TipografiaCampo.tituloPagina.copyWith(
                 color: paleta.texto,
@@ -117,6 +141,48 @@ class VeloSuperiorMapaCampo extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// La cabecera de las dos apps: [avatar] a la izquierda, el saludo en dos
+/// líneas a continuación y, a la derecha, [accion] (la campana). El avatar y
+/// la acción traen su propia área táctil; el saludo toma el ancho que sobra.
+class SaludoConAvatarCampo extends StatelessWidget {
+  const SaludoConAvatarCampo({
+    required this.franja,
+    required this.avatar,
+    this.nombre,
+    this.accion,
+    this.colapsaConTextoGrande = true,
+    super.key,
+  });
+
+  final FranjaDelDia franja;
+  final String? nombre;
+  final Widget avatar;
+  final Widget? accion;
+  final bool colapsaConTextoGrande;
+
+  /// Separación entre el avatar y el saludo.
+  static const double separacion = 12;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        avatar,
+        const SizedBox(width: separacion),
+        Expanded(
+          child: SaludoSobreMapaCampo(
+            key: const ValueKey('saludo-texto'),
+            franja: franja,
+            nombre: nombre,
+            colapsaConTextoGrande: colapsaConTextoGrande,
+          ),
+        ),
+        if (accion != null) ...[const SizedBox(width: 8), accion!],
+      ],
     );
   }
 }
