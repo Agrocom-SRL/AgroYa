@@ -639,3 +639,17 @@ extension PaletaContextoCampo on BuildContext {
   PaletaCampo get paleta =>
       Theme.of(this).extension<PaletaCampo>() ?? PaletaCampo.oscuro;
 }
+
+/// Ámbar del foco de un campo de texto de las páginas de edición del perfil.
+extension FocoAmbarPaleta on PaletaCampo {
+  /// Línea o borde del campo enfocado, cursor y manijas: ≥ 3:1 sobre el
+  /// fondo y la superficie en claro (`ambarFocoClaro`) y `acentoAmbar` en
+  /// oscuro.
+  Color get focoAmbar => brillo == Brightness.dark
+      ? ColoresCampo.acentoAmbar
+      : ColoresCampo.ambarFocoClaro;
+
+  /// Fondo de la selección de texto: el mismo ámbar a media opacidad, para
+  /// que el texto seleccionado siga leyéndose.
+  Color get seleccionAmbar => focoAmbar.withValues(alpha: 0.35);
+}

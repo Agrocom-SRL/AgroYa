@@ -244,8 +244,8 @@ class _FilaAviso extends StatelessWidget {
       child: PresionableCampo(
         key: ValueKey('aviso-${aviso.id}'),
         onTap: alTocar,
-        forma: BorderRadius.circular(RadioCampo.tarjetaCompacta),
-        borde: context.bordeTarjetaCompacta,
+        forma: BorderRadius.circular(RadioCampo.cuadro),
+        borde: context.bordePerfil,
         child: ConstrainedBox(
           constraints: const BoxConstraints(
             minHeight: ObjetivoTactilCampo.guantes,

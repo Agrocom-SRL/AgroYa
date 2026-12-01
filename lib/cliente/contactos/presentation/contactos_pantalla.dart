@@ -149,7 +149,8 @@ class _Lista extends StatelessWidget {
             child: PresionableCampo(
               key: ValueKey('contacto-${c.id}'),
               onTap: estado.ocupado ? null : () => abrir(context, c),
-              borde: context.bordeTarjetaCompacta,
+              forma: BorderRadius.circular(RadioCampo.cuadro),
+              borde: context.bordePerfil,
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(
                   EspaciadoCampo.l,

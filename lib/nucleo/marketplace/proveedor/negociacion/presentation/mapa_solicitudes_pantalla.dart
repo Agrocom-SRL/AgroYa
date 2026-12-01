@@ -56,7 +56,11 @@ import 'solicitud_detalle_pantalla.dart';
 /// El mercado es en línea: es una competencia entre pilotos y sin red no hay
 /// nada que ver ni que ofertar (ADR 0016).
 class MapaSolicitudesPantalla extends StatelessWidget {
-  const MapaSolicitudesPantalla({this.reloj, super.key});
+  const MapaSolicitudesPantalla({this.reloj, this.alVerPerfil, super.key});
+
+  /// Abre el perfil del piloto (toque en el avatar del saludo); sin él, el
+  /// avatar es solo decorativo.
+  final VoidCallback? alVerPerfil;
 
   /// Reloj para decidir qué vence hoy; por defecto, el del dispositivo.
   final DateTime Function()? reloj;
@@ -80,15 +84,16 @@ class MapaSolicitudesPantalla extends StatelessWidget {
           )..cargar(),
         ),
       ],
-      child: MapaSolicitudesVista(reloj: reloj),
+      child: MapaSolicitudesVista(reloj: reloj, alVerPerfil: alVerPerfil),
     );
   }
 }
 
 class MapaSolicitudesVista extends StatefulWidget {
-  const MapaSolicitudesVista({this.reloj, super.key});
+  const MapaSolicitudesVista({this.reloj, this.alVerPerfil, super.key});
 
   final DateTime Function()? reloj;
+  final VoidCallback? alVerPerfil;
 
   @override
   State<MapaSolicitudesVista> createState() => _MapaSolicitudesVistaState();
@@ -227,7 +232,10 @@ class _MapaSolicitudesVistaState extends State<MapaSolicitudesVista> {
                       visibles: _visibles(estado.solicitudes),
                       ahora: _ahora,
                       filtros: _filtros(estado),
-                      saludo: _Saludo(ahora: _ahora),
+                      saludo: _Saludo(
+                        ahora: _ahora,
+                        alVerPerfil: widget.alVerPerfil,
+                      ),
                       miUbicacion: _miUbicacion,
                       buscandoUbicacion: _buscandoUbicacion,
                       alCentrar: _centrarEnMiUbicacion,
@@ -311,20 +319,22 @@ class _MapaConListaState extends State<_MapaConLista> {
       // mapa casi entero a la vista.
       compacto: true,
       ladoControles: lado,
-      // Arriba, bajo la barra de estado: la disponibilidad a la izquierda y
-      // la campana a la derecha; justo debajo, el saludo sin fondo.
+      // Arriba, bajo la barra de estado: el avatar, el saludo sin fondo y la
+      // campana a su altura, a la derecha; debajo, la disponibilidad.
       superior: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Row(
-            children: [
-              Expanded(child: PastillaDisponibilidad()),
-              SizedBox(width: EspaciadoCampo.s),
-              CampanaMercado(),
-            ],
+          widget.saludo ??
+              const Align(
+                alignment: AlignmentDirectional.centerEnd,
+                child: CampanaMercado(),
+              ),
+          const SizedBox(height: EspaciadoCampo.s),
+          const Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: PastillaDisponibilidad(),
           ),
-          if (widget.saludo != null) widget.saludo!,
         ],
       ),
       // Debajo, a la derecha, una sola cápsula: «Ampliar mapa» (baja la hoja
@@ -431,15 +441,18 @@ class _ConVeloSuperior extends StatelessWidget {
   }
 }
 
-/// «Buenos días» / «Hola, Hugo» sobre el mapa, sin fondo. El nombre de pila
-/// sale del perfil del proveedor; mientras llega (o si falla) se muestra solo
-/// la franja. La hora viene del reloj de la pantalla.
+/// El avatar, «Buenos días» / «Hola, Hugo» sobre el mapa (sin fondo) y la
+/// campana a la derecha. El nombre de pila y el id de la cuenta salen del
+/// perfil del proveedor; mientras llegan (o si falla) se muestra solo la
+/// franja y el avatar de iniciales. La hora viene del reloj de la pantalla.
 class _Saludo extends StatefulWidget {
-  const _Saludo({required this.ahora});
+  const _Saludo({required this.ahora, this.alVerPerfil});
 
   final DateTime ahora;
+  final VoidCallback? alVerPerfil;
 
-  /// Alto que ocupa (dos líneas), con la escala de texto del sistema; sirve
+  /// Alto que ocupa la fila (dos líneas de texto o el área táctil del
+  /// avatar y la campana, la mayor), con la escala de texto del sistema; sirve
   /// para encuadrar los pines por debajo.
   static double alto(BuildContext context) {
     final escala = MediaQuery.textScalerOf(context);
@@ -448,7 +461,7 @@ class _Saludo extends StatefulWidget {
             TipografiaCampo.etiquetaCampo.height! +
         escala.scale(TipografiaCampo.tituloPagina.fontSize!) *
             TipografiaCampo.tituloPagina.height!;
-    return dosLineas + EspaciadoCampo.xs;
+    return math.max(dosLineas + EspaciadoCampo.xs, ladoTactilPiloto(context));
   }
 
   @override
@@ -457,6 +470,8 @@ class _Saludo extends StatefulWidget {
 
 class _SaludoState extends State<_Saludo> {
   String? _nombre;
+  String? _cuentaId;
+  String? _fotoUrl;
 
   @override
   void initState() {
@@ -468,21 +483,40 @@ class _SaludoState extends State<_Saludo> {
     try {
       final perfil = await context.read<PerfilRepositorio>().perfil();
       final pila = perfil.nombre.trim().split(RegExp(r'\s+')).first;
-      if (mounted && pila.isNotEmpty) setState(() => _nombre = pila);
+      if (!mounted) return;
+      setState(() {
+        if (pila.isNotEmpty) _nombre = pila;
+        _cuentaId = perfil.id;
+        _fotoUrl = perfil.fotoUrl;
+      });
     } on Object {
       // Sin perfil el saludo queda en la franja: no estorba al mercado.
     }
   }
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(top: EspaciadoCampo.xs),
-    child: SaludoSobreMapaCampo(
-      key: const ValueKey('mercado-saludo'),
-      franja: FranjaDelDia.de(widget.ahora),
-      nombre: _nombre,
-    ),
-  );
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final nombre = _nombre ?? '';
+    return Padding(
+      padding: const EdgeInsets.only(top: EspaciadoCampo.xs),
+      child: SaludoConAvatarCampo(
+        key: const ValueKey('mercado-saludo'),
+        franja: FranjaDelDia.de(widget.ahora),
+        nombre: _nombre,
+        avatar: AvatarCuenta(
+          key: const ValueKey('mercado-avatar'),
+          cuentaId: _cuentaId,
+          iniciales: nombre.isEmpty ? '?' : nombre[0].toUpperCase(),
+          etiqueta: l10n.inicioPerfil,
+          fotoUrl: _fotoUrl,
+          alTocar: widget.alVerPerfil,
+          ladoTocable: ladoTactilPiloto(context),
+        ),
+        accion: const CampanaMercado(),
+      ),
+    );
+  }
 }
 
 /// La acción principal de la hoja con una solicitud elegida: «Ver y ofertar»
