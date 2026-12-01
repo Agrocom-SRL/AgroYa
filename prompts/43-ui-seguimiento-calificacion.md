@@ -6,9 +6,9 @@
 
 Cargá `verificacion`, `flujo-git-pr`; `impeccable`, `design-taste-frontend` y `emil-design-eng` como criterio.
 
-1. Llevá a calidad premium las pantallas de «Mis servicios», seguimiento del servicio y calificación (flavor `cliente`). Las funciones ya existen; esta tarea es de aspecto, jerarquía y detalle, sin cambiar blocs, repositorios ni `drift`.
+1. Llevá a calidad premium las pantallas de «Mis servicios», contrato en ejecución y calificación (flavor `cliente`). Las funciones ya existen; esta tarea es de aspecto, jerarquía y detalle, sin cambiar blocs ni repositorios.
 2. Primero mirá la pantalla corriendo en el emulador de Android o el simulador de iOS y anotá en `runs/43.md` qué sobra y qué falta. Después quitá antes que agregar: una acción principal, tres niveles de jerarquía, espacio generoso, un solo acento.
-3. La línea de estados cuenta qué pasa ahora y qué sigue; la última ubicación del piloto se muestra en el mapa y se actualiza sin saltos. La calificación es una hoja inferior de dos toques.
+3. La línea de estados cuenta qué pasa ahora y qué sigue; el contrato muestra piloto, contacto, dron y monto acordado. La calificación es una hoja inferior de dos toques.
 4. Todos los estados diseñados: carga con esqueleto, vacío que orienta, error con salida, sin red y éxito. Transiciones de 150 a 250 ms que expliquen un cambio, con «reducir movimiento» respetado.
 5. Contraste AA como mínimo (AAA en modo campo), texto escalable al 200 % sin romper el layout, semántica en cada control, objetivos táctiles de 48 dp (56 dp en modo campo).
 6. Golden tests de cada pantalla y estado en claro y oscuro (según el flavor), 360x640 y 412x915, escala de texto 1.0 y 2.0. Adjuntá en el PR capturas del emulador.

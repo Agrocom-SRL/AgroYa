@@ -8,7 +8,7 @@ Cargá `verificacion`, `flujo-git-pr`.
 
 1. El proveedor administra sus drones desde el flavor `piloto`: lista, alta, edición y baja lógica de un dron (matrícula o serie, modelo, capacidad de tanque como decimal exacto, estado, propietario), y elige con cuál ejecuta un servicio.
 2. Los ciclos de batería se conservan dentro del dron (contador y fecha del último registro); el resto del mantenimiento no se modela.
-3. Con red: lectura y escritura contra la API. El dron elegido para un servicio asignado se guarda en `drift` y viaja por el outbox al abrir la sesión de vuelo (columna `dron_id` de la sesión).
+3. Con red: lectura y escritura contra la API. El dron que ofrece el piloto va en su oferta y se muestra en el contrato.
 4. Un proveedor ve solo sus drones; un dron de Agrocom se ve como asignado, sin editar.
 5. Contrato: `docs/api/openapi.yaml` de `agrocom-api` en `develop` (`/Applications/MAMP/htdocs/agrocom-api`, solo lectura). Si un endpoint que esta tarea necesita todavía no está publicado, abrí un PR en borrador con la diferencia exacta, marcá `runs/35.estado` como `BLOQUEADA` y detenete; no inventes el contrato.
 

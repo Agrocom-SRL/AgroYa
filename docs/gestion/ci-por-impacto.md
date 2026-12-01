@@ -38,7 +38,6 @@ Un cambio de UI trae así solo su prueba y sus goldens. Quien actualiza goldens 
 
 ### Humo mínimo (corre siempre)
 
-- `test/nucleo/sync/sync_engine_replay_test.dart`: replay del motor de sync (invariante 10).
 - `test/nucleo/catalogo/catalogo_contrato_test.dart`: contrato de API contra el fixture.
 - `test/arquitectura/importaciones_test.dart`: reglas de importación (`nucleo/` no depende de `features/` y `cliente/` no se mezcla con `piloto/`).
 - `test/tool/selector_test.dart`: el propio selector.
@@ -51,8 +50,6 @@ El selector devuelve la suite completa si el diff toca:
 
 - `pubspec.lock`, `pubspec.yaml` o `analysis_options.yaml`.
 - `config/`.
-- `lib/nucleo/db/` (esquema y migraciones de `drift`).
-- `lib/nucleo/sync/` (motor de sync).
 - `.github/`, `bin/` o `tool/`.
 - `test/fixtures/`, `assets/fonts/` o cualquier `.dart` de `test/` que no sea una prueba (helpers compartidos).
 - Cualquier archivo que no sepa clasificar (por ejemplo un asset que no es imagen ni fuente, o un `.png` de `test/` fuera de `goldens/`).

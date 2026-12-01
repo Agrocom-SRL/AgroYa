@@ -53,7 +53,7 @@ Mismas 5 fases, mismo criterio "una tarea = una HU o TE completa = un PR", misma
 
 **Fuente del backlog**: `docs/gestion/plan_sprints.md` de este repo, con su cola ejecutable en `docs/gestion/cola_tareas.md`. `agrocom-api` es la fuente del contrato (`docs/api/openapi.yaml`), no del backlog de esta app.
 
-**Críticas de este repo**: motor de sync (`nucleo/sync`), esquema `drift` (`nucleo/db`) y la aceptación de ofertas con red. Se integran igual que cualquier tarea y quedan anotadas en `runs/revision-pendiente.txt` para revisión humana posterior sobre `develop`; no se retienen en borrador, porque una rama que no entra bloquea todo lo que viene detrás.
+**Críticas de este repo**: la aceptación de ofertas con red, la rescisión con penalización y la verificación de identidad. Se integran igual que cualquier tarea y quedan anotadas en `runs/revision-pendiente.txt` para revisión humana posterior sobre `develop`; no se retienen en borrador, porque una rama que no entra bloquea todo lo que viene detrás.
 
 **Modelo por fase**: igual criterio — `sonnet` para lo que decide (implementar, verificar, planificar), `haiku` para lo repetitivo (leer CI rojo, reproducir con `bin/verify`, corregir).
 
@@ -63,7 +63,6 @@ Mismo mecanismo (LaunchAgent de macOS), **proceso separado** del de `agrocom-api
 
 ## Límites del turno desatendido
 
-1. **Prueba de replay del motor de sync**: corre en CI y es la compuerta de cualquier cambio en `nucleo/sync` o `nucleo/db`.
-2. **Golden tests**: detectan regresiones visuales, no deciden estética. Cada tarea de UI adjunta capturas del emulador y la revisión visual final es del dueño.
-3. **Un working tree, una tarea a la vez**: un cambio que afecta a un solo flavor igual espera su turno.
-4. **Contrato ausente**: una tarea que depende de un endpoint no publicado queda `BLOQUEADA` con un PR en borrador, y la cola sigue.
+1. **Golden tests**: detectan regresiones visuales, no deciden estética. Cada tarea de UI adjunta capturas del emulador y la revisión visual final es del dueño.
+2. **Un working tree, una tarea a la vez**: un cambio que afecta a un solo flavor igual espera su turno.
+3. **Contrato ausente**: una tarea que depende de un endpoint no publicado queda `BLOQUEADA` con un PR en borrador, y la cola sigue.

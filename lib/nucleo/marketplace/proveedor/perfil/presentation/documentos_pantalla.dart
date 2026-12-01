@@ -6,10 +6,9 @@ import '../../../../ui/tokens_campo.dart';
 import '../../../dominio/dominio.dart';
 import '../../../ui/marketplace_ui.dart';
 
-/// Los documentos del proveedor (licencia, matrícula, seguro y certificado)
-/// con su estado y vigencia. Sale del perfil: allí solo queda el enlace. Si
-/// alguno pide una acción, el aviso de alerta va arriba. Página del perfil
-/// ([PaginaPerfilCampo]) con una [TarjetaDocumentoMarketplace] por
+/// Los documentos del proveedor (cédula de identidad y licencia de conducir)
+/// con su estado y vigencia. Sale del perfil: allí solo queda el enlace. Página del
+/// perfil ([PaginaPerfilCampo]) con una [TarjetaDocumentoMarketplace] por
 /// documento; es de solo lectura (la demo), así que no lleva pie.
 class DocumentosPantalla extends StatelessWidget {
   const DocumentosPantalla({required this.proveedor, super.key});
@@ -19,22 +18,11 @@ class DocumentosPantalla extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
-    final conAccion = proveedor.documentosConAccion;
     return PaginaPerfilCampo(
       titulo: t.perfilProveedorDocumentos,
       cuerpo: ListView(
         padding: PaginaPerfilCampo.relleno,
         children: EntradaCampo.escalonar([
-          if (conAccion.isNotEmpty && proveedor.aprobacion.habilitado) ...[
-            AvisoMarketplace(
-              key: const Key('perfil-documentos-accion'),
-              tono: TonoAviso.alerta,
-              mensaje: conAccion.length == 1
-                  ? t.perfilProveedorDocumentoAtencion(conAccion.first.nombre)
-                  : t.perfilProveedorDocumentosAtencion(conAccion.length),
-            ),
-            const SizedBox(height: EspaciadoCampo.m),
-          ],
           if (proveedor.documentos.isEmpty)
             EstadoVacioMarketplace(
               icono: Icons.description_outlined,
@@ -77,6 +65,7 @@ class FilaDocumentoProveedor extends StatelessWidget {
     return TarjetaDocumentoMarketplace(
       icono: Icons.description_outlined,
       nombre: documento.nombre,
+      descripcion: documento.descripcion,
       etiquetaEstado: documento.estado.etiqueta,
       iconoEstado: icono,
       tonoEstado: tono,

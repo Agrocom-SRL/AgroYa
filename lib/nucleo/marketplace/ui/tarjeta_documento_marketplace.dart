@@ -30,6 +30,7 @@ class TarjetaDocumentoMarketplace extends StatelessWidget {
     required this.iconoEstado,
     required this.tonoEstado,
     required this.etiquetaSemantica,
+    this.descripcion,
     this.vigencia,
     this.motivo,
     this.enCurso = false,
@@ -47,6 +48,9 @@ class TarjetaDocumentoMarketplace extends StatelessWidget {
   /// Lo que anuncia el lector de pantalla para el nombre y el estado.
   final String etiquetaSemantica;
 
+  /// Qué subir, bajo el nombre («Foto de frente y de dorso…»).
+  final String? descripcion;
+
   /// «Vence el 30 ago 2027», ya armado.
   final String? vigencia;
 
@@ -62,6 +66,7 @@ class TarjetaDocumentoMarketplace extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final paleta = context.paleta;
+    final descripcion = this.descripcion;
     final vigencia = this.vigencia;
     final motivo = this.motivo;
     return TarjetaPaginaCampo(
@@ -116,6 +121,15 @@ class TarjetaDocumentoMarketplace extends StatelessWidget {
                         nombre,
                         style: EscalaPaginaCampo.tituloFila(context),
                       ),
+                      if (descripcion != null) ...[
+                        const SizedBox(height: EspaciadoCampo.xs),
+                        Text(
+                          descripcion,
+                          style: EscalaPaginaCampo.secundario(
+                            context,
+                          ).copyWith(color: paleta.textoSecundario),
+                        ),
+                      ],
                       const SizedBox(height: EspaciadoCampo.s),
                       ChipEstadoMarketplace(
                         etiqueta: etiquetaEstado,

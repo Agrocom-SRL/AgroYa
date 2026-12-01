@@ -760,18 +760,6 @@ abstract class AppLocalizations {
   /// **'{n} servicios'**
   String perfilProveedorServicios(int n);
 
-  /// No description provided for @perfilProveedorDocumentoAtencion.
-  ///
-  /// In es, this message translates to:
-  /// **'«{nombre}» necesita tu atención. Un documento vencido suspende las ofertas.'**
-  String perfilProveedorDocumentoAtencion(String nombre);
-
-  /// No description provided for @perfilProveedorDocumentosAtencion.
-  ///
-  /// In es, this message translates to:
-  /// **'{n} documentos necesitan tu atención. Un documento vencido suspende las ofertas.'**
-  String perfilProveedorDocumentosAtencion(int n);
-
   /// No description provided for @perfilProveedorDronLicencia.
   ///
   /// In es, this message translates to:
@@ -7357,53 +7345,29 @@ abstract class AppLocalizations {
   /// **'Toma una foto de cada documento con la cámara. Se envían por conexión segura y no se guardan en tu teléfono.'**
   String get documentosIntro;
 
-  /// No description provided for @documentosTipoIdentidad.
+  /// No description provided for @documentosTipoCedula.
   ///
   /// In es, this message translates to:
-  /// **'Documento de identidad'**
-  String get documentosTipoIdentidad;
+  /// **'Cédula de identidad'**
+  String get documentosTipoCedula;
 
-  /// No description provided for @documentosTipoLicenciaPiloto.
+  /// No description provided for @documentosTipoLicenciaConducir.
   ///
   /// In es, this message translates to:
-  /// **'Licencia de piloto'**
-  String get documentosTipoLicenciaPiloto;
+  /// **'Licencia de conducir'**
+  String get documentosTipoLicenciaConducir;
 
-  /// No description provided for @documentosTipoHabilitacionDron.
+  /// No description provided for @documentosDescripcionCedula.
   ///
   /// In es, this message translates to:
-  /// **'Habilitación del dron'**
-  String get documentosTipoHabilitacionDron;
+  /// **'Foto de frente y de dorso, legible y sin reflejos.'**
+  String get documentosDescripcionCedula;
 
-  /// No description provided for @documentosTipoSeguroResponsabilidad.
+  /// No description provided for @documentosDescripcionLicencia.
   ///
   /// In es, this message translates to:
-  /// **'Seguro de responsabilidad'**
-  String get documentosTipoSeguroResponsabilidad;
-
-  /// No description provided for @documentosTipoRegistroDron.
-  ///
-  /// In es, this message translates to:
-  /// **'Matrícula del dron'**
-  String get documentosTipoRegistroDron;
-
-  /// No description provided for @documentosTipoCertificadoFumigacion.
-  ///
-  /// In es, this message translates to:
-  /// **'Certificado de fumigación'**
-  String get documentosTipoCertificadoFumigacion;
-
-  /// No description provided for @documentosTipoAntecedentes.
-  ///
-  /// In es, this message translates to:
-  /// **'Antecedentes'**
-  String get documentosTipoAntecedentes;
-
-  /// No description provided for @documentosTipoOtro.
-  ///
-  /// In es, this message translates to:
-  /// **'Otro documento'**
-  String get documentosTipoOtro;
+  /// **'Opcional. Foto de frente de tu licencia vigente.'**
+  String get documentosDescripcionLicencia;
 
   /// No description provided for @documentosEtapaFaltante.
   ///
@@ -7470,12 +7434,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Vence el {fecha}'**
   String documentosVence(String fecha);
-
-  /// No description provided for @documentosPreguntaVence.
-  ///
-  /// In es, this message translates to:
-  /// **'¿Cuándo vence este documento?'**
-  String get documentosPreguntaVence;
 
   /// No description provided for @documentosErrorSinRed.
   ///
@@ -7560,24 +7518,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Volver a tomar: {documento}'**
   String documentosVolverATomarDe(String documento);
-
-  /// No description provided for @documentosVenceDetalle.
-  ///
-  /// In es, this message translates to:
-  /// **'Te avisamos antes de que venza. Un documento vencido suspende las ofertas.'**
-  String get documentosVenceDetalle;
-
-  /// No description provided for @documentosVenceEtiqueta.
-  ///
-  /// In es, this message translates to:
-  /// **'Fecha de vencimiento'**
-  String get documentosVenceEtiqueta;
-
-  /// No description provided for @documentosEnviar.
-  ///
-  /// In es, this message translates to:
-  /// **'Enviar documento'**
-  String get documentosEnviar;
 
   /// No description provided for @cuentaPasoRegistro.
   ///
@@ -7738,7 +7678,7 @@ abstract class AppLocalizations {
   /// No description provided for @perfilCuentaDocumentosDetalle.
   ///
   /// In es, this message translates to:
-  /// **'Licencia, matrícula y lo que falta para tu aprobación'**
+  /// **'Cédula de identidad y licencia de conducir'**
   String get perfilCuentaDocumentosDetalle;
 
   /// No description provided for @perfilCuentaDisponibilidad.
@@ -10178,7 +10118,7 @@ abstract class AppLocalizations {
   /// No description provided for @preparacionDocumentosDetalle.
   ///
   /// In es, this message translates to:
-  /// **'Licencia, registro del dron y seguro vigentes'**
+  /// **'Cédula de identidad y licencia de conducir'**
   String get preparacionDocumentosDetalle;
 
   /// No description provided for @preparacionClima.
@@ -10406,7 +10346,7 @@ abstract class AppLocalizations {
   /// No description provided for @perfilPilDocumentosDetalle.
   ///
   /// In es, this message translates to:
-  /// **'Licencia, matrícula, seguro y certificado'**
+  /// **'Cédula de identidad y licencia de conducir'**
   String get perfilPilDocumentosDetalle;
 
   /// No description provided for @perfilPilCalificaciones.
@@ -11030,7 +10970,7 @@ abstract class AppLocalizations {
   /// No description provided for @perfilR3DocumentosDetalle.
   ///
   /// In es, this message translates to:
-  /// **'Licencia, matrícula, seguro y más'**
+  /// **'Cédula de identidad y licencia de conducir'**
   String get perfilR3DocumentosDetalle;
 
   /// No description provided for @contrasenaErrorSinRed.

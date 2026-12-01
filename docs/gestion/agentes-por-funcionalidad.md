@@ -29,5 +29,5 @@ Quien llega primero toma el turno y los demás esperan en fila; el candado se su
 ## Reglas comunes
 
 - Pruebas por ruta de archivo, nunca carpetas enteras; se imprime la lista antes de correr.
-- El selector manda a toda la suite solo con motivo (lockfiles, `config/`, esquema o sync, `.github/`, `bin/`, `tool/`); esa suite completa la corre el CI, no un agente en local.
-- Lo crítico (esquema `drift`, motor de sync, tokens de sesión, la excepción de aceptación con red) lo revisa una persona aunque el probador esté en verde.
+- El selector manda a toda la suite solo con motivo (lockfiles, `config/`, `.github/`, `bin/`, `tool/`); esa suite completa la corre el CI, no un agente en local.
+- Lo crítico (tokens de sesión, aceptación con red, rescisión y penalización) lo revisa una persona aunque el probador esté en verde.

@@ -24,4 +24,4 @@ Los planes ordenan el trabajo que sigue sobre el sistema de negociación: el cli
 
 - Una tarea es un PR contra `develop`; pruebas solo de lo afectado; `bin/verify` antes de commitear.
 - Una pantalla no está terminada sin goldens en claro y oscuro (y campo en `piloto`) ni sin verla corriendo en un simulador.
-- Lo crítico (esquema `drift`, motor de sync, tokens de sesión) se avisa en el PR y lo revisa el dueño.
+- Lo crítico (tokens de sesión, rescisión y penalización, verificación de identidad) se avisa en el PR y lo revisa el dueño.
