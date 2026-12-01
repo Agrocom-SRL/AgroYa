@@ -6,9 +6,11 @@ import '../../../nucleo/marketplace/dominio/dominio.dart';
 import '../../solicitudes/domain/solicitud.dart';
 import '../../solicitudes/domain/solicitudes_repositorio.dart';
 import '../domain/seguimiento.dart';
-import '../domain/seguimiento_repositorio.dart';
 
 enum FaseSeguimiento { cargando, listo, noEncontrado, error }
+
+/// Por qué no salió «Trabajo terminado» o «Rescindir contrato».
+enum FalloContrato { sinConexion, noPermitido, rechazada }
 
 class SeguimientoEstado {
   const SeguimientoEstado({
@@ -17,6 +19,8 @@ class SeguimientoEstado {
     this.avance,
     this.ubicacion,
     this.sinConexion = false,
+    this.enCurso = false,
+    this.fallo,
   });
 
   final FaseSeguimiento fase;
@@ -30,12 +34,18 @@ class SeguimientoEstado {
   /// llegó.
   final bool sinConexion;
 
+  /// Hay «Trabajo terminado» o «Rescindir» viajando al servidor.
+  final bool enCurso;
+  final FalloContrato? fallo;
+
   SeguimientoEstado copiarCon({
     FaseSeguimiento? fase,
     Solicitud? solicitud,
     AvanceServicio? avance,
     Object? ubicacion = _igual,
     bool? sinConexion,
+    bool? enCurso,
+    Object? fallo = _igual,
   }) => SeguimientoEstado(
     fase: fase ?? this.fase,
     solicitud: solicitud ?? this.solicitud,
@@ -44,29 +54,30 @@ class SeguimientoEstado {
         ? this.ubicacion
         : ubicacion as UbicacionPiloto?,
     sinConexion: sinConexion ?? this.sinConexion,
+    enCurso: enCurso ?? this.enCurso,
+    fallo: identical(fallo, _igual) ? this.fallo : fallo as FalloContrato?,
   );
 }
 
 const _igual = Object();
 
-/// Seguimiento simple de un servicio adjudicado: el avance con sus fotos y la
-/// última ubicación del piloto. Vuelve a leer cada [intervalo] mientras la
-/// pantalla está abierta; sin red conserva lo último que llegó (ADR 0017).
+/// El contrato de un servicio adjudicado: la solicitud con su piloto y su
+/// precio acordado, más las acciones en línea «Trabajo terminado» y
+/// «Rescindir contrato». Vuelve a leer cada [intervalo] mientras la pantalla
+/// está abierta; sin red conserva lo último que llegó. El avance, las fotos y
+/// la ubicación del piloto ya no se muestran (decisión del dueño).
 class SeguimientoCubit extends Cubit<SeguimientoEstado> {
   SeguimientoCubit({
-    required SeguimientoRepositorio seguimiento,
     required SolicitudesRepositorio solicitudes,
     required this.solicitudId,
     Duration? intervalo = const Duration(seconds: 15),
-  }) : _seguimiento = seguimiento,
-       _solicitudes = solicitudes,
+  }) : _solicitudes = solicitudes,
        super(const SeguimientoEstado(fase: FaseSeguimiento.cargando)) {
     if (intervalo != null) {
       _temporizador = Timer.periodic(intervalo, (_) => unawaited(_leer()));
     }
   }
 
-  final SeguimientoRepositorio _seguimiento;
   final SolicitudesRepositorio _solicitudes;
   final String solicitudId;
   Timer? _temporizador;
@@ -89,18 +100,12 @@ class SeguimientoCubit extends Cubit<SeguimientoEstado> {
         emit(state.copiarCon(fase: FaseSeguimiento.noEncontrado));
         return;
       }
-      final avance = await _seguimiento.avance(solicitudId);
-      // La ubicación solo existe mientras el servicio está en ejecución.
-      final ubicacion = solicitud.estado == EstadoSolicitud.enEjecucion
-          ? await _seguimiento.ubicacionDelPiloto(solicitudId)
-          : null;
-      if (isClosed) return;
       emit(
         SeguimientoEstado(
           fase: FaseSeguimiento.listo,
           solicitud: solicitud,
-          avance: avance,
-          ubicacion: ubicacion,
+          enCurso: state.enCurso,
+          fallo: state.fallo,
         ),
       );
     } on Object catch (e) {
@@ -120,6 +125,47 @@ class SeguimientoCubit extends Cubit<SeguimientoEstado> {
   }
 
   Future<void> actualizar() => _leer();
+
+  /// «Trabajo terminado». `true` si el servidor lo registró.
+  Future<bool> finalizar() => _accion(
+    () => _solicitudes.finalizar(solicitudId),
+    'estado_no_permite_finalizar',
+  );
+
+  /// «Rescindir contrato» con [motivo]. `true` si el servidor lo registró.
+  Future<bool> rescindir(String motivo) => _accion(
+    () => _solicitudes.rescindir(solicitudId, motivo),
+    'estado_no_permite_rescindir',
+  );
+
+  Future<bool> _accion(
+    Future<void> Function() accion,
+    String codigoNoPermitido,
+  ) async {
+    if (state.enCurso) return false;
+    emit(state.copiarCon(enCurso: true, fallo: null));
+    try {
+      await accion();
+      if (isClosed) return true;
+      emit(state.copiarCon(enCurso: false));
+      await _leer();
+      return true;
+    } on SinConexion {
+      _fallar(FalloContrato.sinConexion);
+    } on OperacionRechazada catch (e) {
+      final noPermitido = e.motivo == codigoNoPermitido;
+      _fallar(
+        noPermitido ? FalloContrato.noPermitido : FalloContrato.rechazada,
+      );
+      // El estado cambió en el servidor: se vuelve a leer para mostrarlo.
+      if (noPermitido) await _leer();
+    }
+    return false;
+  }
+
+  void _fallar(FalloContrato fallo) {
+    if (!isClosed) emit(state.copiarCon(enCurso: false, fallo: fallo));
+  }
 
   @override
   Future<void> close() {

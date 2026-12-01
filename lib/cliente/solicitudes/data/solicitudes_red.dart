@@ -1,5 +1,6 @@
 import 'package:decimal/decimal.dart';
 
+import '../../../nucleo/marketplace/precio/justificacion_precio.dart';
 import '../../red/cliente_http.dart';
 import '../../red/fuente_solicitudes.dart';
 import '../domain/solicitud.dart';
@@ -22,10 +23,18 @@ class SolicitudesRed implements SolicitudesRepositorio {
   Future<void> refrescar() => _fuente.invalidar();
 
   @override
-  Future<void> cambiarPrecio(String id, Decimal precioHa) async {
+  Future<void> cambiarPrecio(
+    String id,
+    Decimal precioHa, {
+    String? justificacion,
+  }) async {
+    final nota = JustificacionPrecio.normalizar(justificacion);
     await _http.enviar(
       '/api/solicitudes/$id/precio',
-      datos: {'precio_ha_propuesto': '$precioHa'},
+      datos: {
+        'precio_ha_propuesto': '$precioHa',
+        'justificacion_precio': ?nota,
+      },
     );
     await _fuente.invalidar();
   }
@@ -42,6 +51,21 @@ class SolicitudesRed implements SolicitudesRepositorio {
   @override
   Future<void> renovar(String id) async {
     await _http.enviar('/api/solicitudes/$id/renovar');
+    await _fuente.invalidar();
+  }
+
+  @override
+  Future<void> finalizar(String id) async {
+    await _http.enviar('/api/solicitudes/$id/finalizar');
+    await _fuente.invalidar();
+  }
+
+  @override
+  Future<void> rescindir(String id, String motivo) async {
+    await _http.enviar(
+      '/api/solicitudes/$id/rescindir',
+      datos: {'motivo': motivo.trim()},
+    );
     await _fuente.invalidar();
   }
 }

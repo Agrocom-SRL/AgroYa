@@ -8,9 +8,18 @@ enum EstadoSolicitud {
   borrador('Borrador', 'Todavía no está publicada.'),
   abierta('Buscando piloto', 'Los pilotos ya pueden ver tu solicitud.'),
   conOfertas('Buscando piloto', 'Ya tienes ofertas para comparar.'),
-  adjudicada('Piloto elegido', 'Acuerda en persona cómo trabajar el lote.'),
-  enEjecucion('En ejecución', 'El piloto está trabajando en tu lote.'),
-  finalizada('Finalizada', 'El piloto terminó. Revisa el resultado.'),
+  adjudicada(
+    'Contrato adjudicado',
+    'Acuerda en persona cómo trabajar el lote.',
+  ),
+  enEjecucion(
+    'Contrato en ejecución',
+    'Coordina con tu piloto por el chat. Márcalo terminado al final.',
+  ),
+  finalizada(
+    'Trabajo terminado',
+    'Marcaste el trabajo como terminado. Califica al piloto.',
+  ),
   calificada('Calificada', 'Gracias por calificar el servicio.'),
   disputada('En reclamo', 'Soporte está revisando el caso.'),
   expirada('Expirada', 'Nadie la tomó a tiempo. Puedes volver a abrirla.'),
@@ -60,6 +69,21 @@ enum EstadoSolicitud {
   };
 }
 
+/// Quién rescindió el contrato (`rescindida_por`).
+enum RescindidaPor {
+  cliente('Tú'),
+  proveedor('El piloto');
+
+  const RescindidaPor(this.etiqueta);
+  final String etiqueta;
+
+  static RescindidaPor? desdeApi(String? valor) => switch (valor) {
+    'cliente' => cliente,
+    'proveedor' => proveedor,
+    _ => null,
+  };
+}
+
 /// Un cambio de estado de la solicitud, del historial del servidor.
 class CambioEstado {
   const CambioEstado({required this.estado, required this.momento});
@@ -100,6 +124,11 @@ class Solicitud {
     this.nombreProveedor,
     this.fotoProveedorUrl,
     this.ofertasVigentes,
+    this.telefonoProveedor,
+    this.dronProveedor,
+    this.rescindidaPor,
+    this.motivoRescision,
+    this.rescindidaEn,
   });
 
   final String id;
@@ -152,6 +181,32 @@ class Solicitud {
   /// Cuántas ofertas vigentes tiene; solo lo informa la lista de ofertas.
   final int? ofertasVigentes;
 
+  /// Celular del piloto adjudicado; el servidor lo entrega solo después de
+  /// adjudicar.
+  final String? telefonoProveedor;
+
+  /// Dron del piloto adjudicado («Marca Modelo»), si el servidor lo informa.
+  final String? dronProveedor;
+
+  /// Quién rescindió el contrato; nulo si no se rescindió.
+  final RescindidaPor? rescindidaPor;
+  final String? motivoRescision;
+  final DateTime? rescindidaEn;
+
+  /// La solicitud se canceló porque una de las partes rescindió el contrato
+  /// ya adjudicado.
+  bool get rescindida =>
+      estado == EstadoSolicitud.cancelada && rescindidaPor != null;
+
+  /// Se puede calificar al piloto: el servicio terminó o el contrato se
+  /// rescindió.
+  bool get calificable => estado == EstadoSolicitud.finalizada || rescindida;
+
+  /// Lo acordado: hectáreas solicitadas por el precio acordado. Nulo mientras
+  /// no hay precio acordado.
+  Decimal? get montoAcordado =>
+      precioHaAcordado == null ? null : hectareas * precioHaAcordado!;
+
   /// Precio por hectárea que rige hoy: el acordado, o el propuesto.
   Decimal get precioHaVigente => precioHaAcordado ?? precioHaPropuesto;
 
@@ -183,6 +238,10 @@ class Solicitud {
     String? nombreProveedor,
     String? fotoProveedorUrl,
     int? ofertasVigentes,
+    Decimal? montoFinal,
+    RescindidaPor? rescindidaPor,
+    String? motivoRescision,
+    DateTime? rescindidaEn,
   }) => Solicitud(
     id: id,
     lote: lote,
@@ -199,7 +258,7 @@ class Solicitud {
     montoEstimado: montoEstimado,
     hectareasEjecutadas: hectareasEjecutadas,
     porcentajeAvance: porcentajeAvance,
-    montoFinal: montoFinal,
+    montoFinal: montoFinal ?? this.montoFinal,
     estado: estado ?? this.estado,
     proveedorId: proveedorId,
     ofertaAdjudicadaId: ofertaAdjudicadaId,
@@ -211,6 +270,11 @@ class Solicitud {
     nombreProveedor: nombreProveedor ?? this.nombreProveedor,
     fotoProveedorUrl: fotoProveedorUrl ?? this.fotoProveedorUrl,
     ofertasVigentes: ofertasVigentes ?? this.ofertasVigentes,
+    telefonoProveedor: telefonoProveedor,
+    dronProveedor: dronProveedor,
+    rescindidaPor: rescindidaPor ?? this.rescindidaPor,
+    motivoRescision: motivoRescision ?? this.motivoRescision,
+    rescindidaEn: rescindidaEn ?? this.rescindidaEn,
   );
 }
 
@@ -233,8 +297,8 @@ class HitoSolicitud {
   final DateTime? momento;
 }
 
-/// Arma la línea de tiempo de una solicitud: publicada, ofertas, piloto
-/// elegido, ejecución, resultado y calificación. Una solicitud cancelada o
+/// Arma la línea de tiempo de una solicitud: publicada, ofertas, contrato
+/// adjudicado, contrato en ejecución, trabajo terminado y calificación. Una solicitud cancelada o
 /// expirada se detiene donde quedó: nada queda «en curso».
 List<HitoSolicitud> lineaDeTiempo(Solicitud s) {
   // Índice del punto en curso y cuántos puntos ya pasaron.
@@ -257,7 +321,6 @@ List<HitoSolicitud> lineaDeTiempo(Solicitud s) {
       : EstadoHito.pendiente;
 
   final proveedor = s.nombreProveedor ?? 'El piloto';
-  final avance = s.porcentajeAvance?.toStringAsFixed(0) ?? '0';
   return [
     HitoSolicitud(
       clave: 'publicada',
@@ -278,7 +341,7 @@ List<HitoSolicitud> lineaDeTiempo(Solicitud s) {
     HitoSolicitud(
       clave: 'adjudicada',
       estado: de(2),
-      titulo: 'Piloto elegido',
+      titulo: 'Contrato adjudicado',
       detalle:
           '$proveedor ya tiene tu contacto. Acuerda en persona cómo '
           'trabajar el lote.',
@@ -287,15 +350,16 @@ List<HitoSolicitud> lineaDeTiempo(Solicitud s) {
     HitoSolicitud(
       clave: 'ejecucion',
       estado: de(3),
-      titulo: 'Fumigación en curso',
-      detalle: 'Sigue el avance con las fotos y el chat. Lleva $avance %.',
+      titulo: 'Contrato en ejecución',
+      detalle:
+          'Coordina con el piloto por el chat. Márcalo terminado al final.',
       momento: s.momentoDe(EstadoSolicitud.enEjecucion),
     ),
     HitoSolicitud(
       clave: 'finalizada',
       estado: de(4),
-      titulo: 'Precio final',
-      detalle: 'Revisa el resultado y paga al piloto fuera de la app.',
+      titulo: 'Trabajo terminado',
+      detalle: 'El piloto terminó. Paga lo acordado fuera de la app.',
       momento: s.momentoDe(EstadoSolicitud.finalizada),
     ),
     HitoSolicitud(

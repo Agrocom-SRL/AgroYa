@@ -140,8 +140,8 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('confirmar-aceptar')));
     await tester.pumpAndSettle();
 
-    expect(find.text('Servicio en curso'), findsOneWidget);
-    expect(find.text('Piloto confirmado'), findsWidgets);
+    expect(find.byKey(const ValueKey('trabajo-terminado')), findsOneWidget);
+    expect(find.byKey(const ValueKey('piloto-contacto')), findsOneWidget);
     expect(find.byKey(const ValueKey('abrir-chat')), findsOneWidget);
   });
 
