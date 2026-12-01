@@ -400,22 +400,20 @@ void main() {
       tester,
       find.byKey(const ValueKey('solicitar-agregar-propiedad')),
     );
-    // La página de Agregar propiedad (1e): pin fijo en el centro del mapa,
-    // campos del catálogo y «Guardar propiedad» bloqueado hasta completar.
-    expect(find.text('Agregar propiedad'), findsWidgets);
+    // Agregar propiedad (1e), paso 1: el mapa con el pin fijo en el centro.
+    expect(find.text('Ubica tu propiedad'), findsOneWidget);
     expect(
       find.byKey(const ValueKey('mapa-punto-central-pin')),
       findsOneWidget,
     );
-    final guardar = find.descendant(
-      of: find.byKey(const ValueKey('propiedad-guardar')),
-      matching: find.byType(FilledButton),
-    );
-    expect(
-      tester.widget<FilledButton>(guardar).onPressed,
-      isNull,
-      reason: 'sin nombre, hectáreas ni cultivo no se guarda',
-    );
+    await tester.tap(find.byKey(const ValueKey('nueva-propiedad-usar-punto')));
+    await tester.pumpAndSettle();
+    // Paso 2: sin nombre, hectáreas ni cultivo no se guarda y se marcan.
+    final guardar = find.byKey(const ValueKey('propiedad-guardar'));
+    await tester.tap(guardar);
+    await tester.pumpAndSettle();
+    expect(find.text('Escribe el nombre de la propiedad.'), findsOneWidget);
+    expect(cubit.state.lote, isNull);
     Finder campo(String clave) => find.descendant(
       of: find.byKey(ValueKey(clave)),
       matching: find.byType(TextField),
@@ -438,7 +436,6 @@ void main() {
     );
     await tester.enterText(campo('propiedad-distancia'), '12');
     await tester.pumpAndSettle();
-    expect(tester.widget<FilledButton>(guardar).onPressed, isNotNull);
     await tocarEnPagina(find.byKey(const ValueKey('propiedad-guardar')));
 
     expect(cubit.state.modoLote, ModoLote.nueva);

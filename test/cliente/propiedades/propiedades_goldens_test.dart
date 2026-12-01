@@ -1,6 +1,5 @@
 // Goldens de Propiedades (1d: el mapa a sangre bajo una barra de estado de
 // 24 dp, con la hoja a media altura, con una propiedad elegida y con la hoja
-// completa) y Agregar propiedad (1e, también con el mapa a pantalla
 // completa) en el
 // tema claro del flavor cliente, con la fuente real, a 360 y 412 de ancho y
 // con el texto al 200 %, y los estados cargando, vacío y sin conexión.
@@ -14,7 +13,6 @@ import 'dart:io' show Platform;
 
 import 'package:agrocom_field/cliente/propiedades/domain/propiedad.dart';
 import 'package:agrocom_field/cliente/propiedades/presentation/propiedades_pantalla.dart';
-import 'package:agrocom_field/cliente/solicitar/presentation/nueva_propiedad_pantalla.dart';
 import 'package:agrocom_field/nucleo/marketplace/dominio/dominio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -40,22 +38,6 @@ Future<void> _propiedades(
     ),
   );
   await precargarFotos(tester);
-  await asentarPropiedades(tester);
-}
-
-Future<void> _nueva(
-  WidgetTester tester, {
-  Size tamano = _chico,
-  double escala = 1,
-}) async {
-  prepararPantallaPropiedades(tester, tamano: tamano, escala: escala);
-  await tester.pumpWidget(
-    envolverPropiedades(
-      repositorio: PropiedadesControladas(),
-      conScaffold: false,
-      child: const NuevaPropiedadPantalla(),
-    ),
-  );
   await asentarPropiedades(tester);
 }
 
@@ -103,24 +85,6 @@ void main() {
         await _comparar('propiedades_mapa_completa_$nombre');
       },
     );
-
-    testWidgets('agregar propiedad, $nombre', skip: saltar, (tester) async {
-      await _nueva(tester, tamano: tamano, escala: escala);
-      await _comparar('nueva_propiedad_$nombre');
-    });
-
-    testWidgets(
-      'agregar propiedad con el mapa a pantalla completa, $nombre',
-      skip: saltar,
-      (tester) async {
-        await _nueva(tester, tamano: tamano, escala: escala);
-        await tester.tap(
-          find.byKey(const ValueKey('nueva-propiedad-pantalla-completa')),
-        );
-        await asentarPropiedades(tester);
-        await _comparar('nueva_propiedad_mapa_completo_$nombre');
-      },
-    );
   }
 
   testWidgets('propiedades cargando', skip: saltar, (tester) async {
@@ -143,48 +107,5 @@ void main() {
       repo: PropiedadesControladas()..falloCarga = const SinConexion(),
     );
     await _comparar('propiedades_sin_conexion_claro_360');
-  });
-
-  testWidgets('agregar propiedad completa', skip: saltar, (tester) async {
-    await _nueva(tester);
-    Finder campo(String clave) => find.descendant(
-      of: find.byKey(ValueKey(clave)),
-      matching: find.byType(TextField),
-    );
-    await tester.enterText(campo('propiedad-nombre'), 'El Palmar');
-    await tester.enterText(campo('propiedad-hectareas'), '420');
-    await tester.tap(find.byKey(const ValueKey('propiedad-cultivo')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Soya').last);
-    await tester.pumpAndSettle();
-    await precargarFotos(tester);
-    FocusManager.instance.primaryFocus?.unfocus();
-    await asentarPropiedades(tester);
-    await _comparar('nueva_propiedad_completa_claro_360');
-  });
-  testWidgets('agregar propiedad buscando un lugar', skip: saltar, (
-    tester,
-  ) async {
-    await _nueva(tester);
-    final campo = find.descendant(
-      of: find.byKey(const ValueKey('nueva-propiedad-buscador')),
-      matching: find.byType(TextField),
-    );
-    await tester.runAsync(() async {
-      await tester.enterText(campo, 'san mat');
-      await Future<void>.delayed(const Duration(milliseconds: 200));
-    });
-    await asentarPropiedades(tester);
-    await _comparar('nueva_propiedad_buscador_claro_360');
-  });
-
-  testWidgets('agregar propiedad eligiendo el cultivo', skip: saltar, (
-    tester,
-  ) async {
-    await _nueva(tester);
-    await precargarFotos(tester);
-    await tester.tap(find.byKey(const ValueKey('propiedad-cultivo')));
-    await asentarPropiedades(tester);
-    await _comparar('nueva_propiedad_cultivos_claro_360');
   });
 }

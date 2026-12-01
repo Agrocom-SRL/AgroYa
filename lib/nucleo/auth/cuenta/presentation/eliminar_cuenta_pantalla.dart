@@ -178,6 +178,7 @@ class _Explicacion extends StatelessWidget {
         _Lista(
           titulo: l10n.cuentaEliminarQueSeBorra,
           icono: Icons.delete_outline_rounded,
+          peligro: true,
           lineas: TextosCuentaSeguridad.seBorra(l10n),
         ),
         const SizedBox(height: EspaciadoCampo.l),
@@ -244,10 +245,12 @@ class _Lista extends StatelessWidget {
     required this.titulo,
     required this.icono,
     required this.lineas,
+    this.peligro = false,
   });
 
   final String titulo;
   final IconData icono;
+  final bool peligro;
   final List<String> lineas;
 
   @override
@@ -259,7 +262,7 @@ class _Lista extends StatelessWidget {
         children: [
           Row(
             children: [
-              IconoBurbujaCampo(icono),
+              IconoBurbujaCampo(icono, peligro: peligro),
               const SizedBox(width: EspaciadoCampo.m),
               Expanded(
                 child: Semantics(
