@@ -31,6 +31,7 @@ import 'package:agrocom_field/nucleo/marketplace/demo/datos_demo.dart';
 import 'package:agrocom_field/nucleo/marketplace/dominio/dominio.dart';
 import 'package:agrocom_field/nucleo/marketplace/ui/marketplace_ui.dart';
 import 'package:agrocom_field/nucleo/ui/componentes/imagen_red_campo.dart';
+import 'package:agrocom_field/nucleo/ui/componentes/visor_fotos_campo.dart';
 import 'package:agrocom_field/nucleo/ui/paleta_campo.dart';
 import 'package:agrocom_field/nucleo/ui/tokens_campo.dart';
 
@@ -88,11 +89,14 @@ class _CuentaPendiente implements CuentaRepositorio {
 /// piloto (`proveedor.foto_url`), que la pantalla no debe mostrar antes de
 /// adjudicar.
 class _OfertasConFoto implements OfertasRepositorio {
-  _OfertasConFoto(this._base);
+  _OfertasConFoto(this._base, {this.fotosDron = const []});
 
   final OfertasRepositorio _base;
 
-  static OfertaRecibida _conFoto(OfertaRecibida o) {
+  /// Fotos del dron que se agregan a cada piloto (la demo no trae).
+  final List<FotoDron> fotosDron;
+
+  OfertaRecibida _conFoto(OfertaRecibida o) {
     final p = o.proveedor;
     return OfertaRecibida(
       id: o.id,
@@ -120,7 +124,7 @@ class _OfertasConFoto implements OfertasRepositorio {
         modeloDron: p.modeloDron,
         anioDron: p.anioDron,
         capacidadLitros: p.capacidadLitros,
-        fotosDron: p.fotosDron,
+        fotosDron: fotosDron.isEmpty ? p.fotosDron : fotosDron,
         tipo: p.tipo,
         fotoUrl: 'https://ejemplo.invalid/foto-${p.id}.jpg',
       ),
@@ -453,6 +457,61 @@ void main() {
     Finder enTarjeta(String id, Finder f) =>
         find.descendant(of: find.byKey(ValueKey('oferta-$id')), matching: f);
 
+    testWidgets('muestra la galería de la propiedad y se abre en el visor', (
+      tester,
+    ) async {
+      await abrirOfertas(tester);
+      final galeria = find.byKey(const ValueKey('ofertas-fotos-propiedad'));
+      expect(galeria, findsOneWidget);
+      expect(find.text('Fotos de la propiedad'), findsOneWidget);
+      final celdas = find.descendant(
+        of: galeria,
+        matching: find.byWidgetPredicate(
+          (w) =>
+              w.key is ValueKey<String> &&
+              (w.key! as ValueKey<String>).value.startsWith('visor-foto-'),
+        ),
+      );
+      expect(celdas, findsWidgets);
+      await tester.tap(celdas.first);
+      await tester.pumpAndSettle();
+      expect(find.byType(VisorFotosCampo), findsOneWidget);
+      expect(find.textContaining('1 de '), findsOneWidget);
+      await tester.tap(find.byTooltip('Cerrar las fotos'));
+      await tester.pumpAndSettle();
+      expect(find.byType(VisorFotosCampo), findsNothing);
+    });
+
+    testWidgets('las fotos del dron de la oferta van en la galería común y '
+        'se abren en el visor', (tester) async {
+      await abrirOfertas(
+        tester,
+        deps: (a) => dependenciasDePrueba(
+          a,
+          ofertas: _OfertasConFoto(
+            OfertasDemo(a, latencia: Duration.zero),
+            fotosDron: const [
+              FotoDron(
+                id: 'd1',
+                ruta: 'assets/imagenes/fondo_dron_pulverizando.jpg',
+              ),
+              FotoDron(
+                id: 'd2',
+                ruta: 'assets/imagenes/fondo_dron_sobre_agua.jpg',
+              ),
+            ],
+          ),
+        ),
+      );
+      final galeria = find.byKey(const ValueKey('fotos-dron-of-4101-a'));
+      expect(galeria, findsOneWidget);
+      expect(find.text('Fotos del dron'), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('foto-dron-of-4101-a-1')));
+      await tester.pumpAndSettle();
+      expect(find.byType(VisorFotosCampo), findsOneWidget);
+      expect(find.text('2 de 2'), findsOneWidget);
+    });
+
     testWidgets('cada piloto es una letra; la primera tarjeta va desplegada', (
       tester,
     ) async {
@@ -534,8 +593,36 @@ void main() {
           }
           expect(find.textContaining('+591'), findsNothing);
           expect(find.byType(AvatarFoto), findsNothing);
-          expect(find.byType(ImagenRedCampo), findsNothing);
-          expect(find.byType(Image), findsNothing);
+          // Solo hay imágenes en la galería de la propiedad (el estado del
+          // terreno es del cliente); ninguna es del piloto.
+          final galeria = find.byKey(const ValueKey('ofertas-fotos-propiedad'));
+          expect(
+            find.byType(ImagenRedCampo),
+            findsExactly(
+              tester
+                  .widgetList(
+                    find.descendant(
+                      of: galeria,
+                      matching: find.byType(ImagenRedCampo),
+                    ),
+                  )
+                  .length,
+            ),
+          );
+          expect(
+            find.descendant(
+              of: find.byKey(const ValueKey('oferta-of-4101-a')),
+              matching: find.byType(ImagenRedCampo),
+            ),
+            findsNothing,
+          );
+          expect(
+            find.descendant(
+              of: find.byKey(const ValueKey('oferta-of-4101-b')),
+              matching: find.byType(Image),
+            ),
+            findsNothing,
+          );
         }
 
         final semantica = tester.ensureSemantics();

@@ -181,7 +181,8 @@ class NegociacionCubit extends Cubit<NegociacionEstado> {
         _negociacion.misOfertas(),
       ]);
       if (isClosed) return;
-      final solicitud = resultados[0] as SolicitudAbierta;
+      final solicitud = await _conTerreno(resultados[0] as SolicitudAbierta);
+      if (isClosed) return;
       final mias = [
         for (final o in resultados[1] as List<OfertaNegociada>)
           if (o.solicitudId == solicitudId) o,
@@ -232,6 +233,18 @@ class NegociacionCubit extends Cubit<NegociacionEstado> {
           ),
         );
       }
+    }
+  }
+
+  /// La fila del mapa no trae el terreno: se pide el detalle para tener las
+  /// fotos del terreno, que ayudan a decidir el precio. Si no llega, se sigue
+  /// sin ellas: negociar no depende de las fotos.
+  Future<SolicitudAbierta> _conTerreno(SolicitudAbierta solicitud) async {
+    if (solicitud.terreno != null) return solicitud;
+    try {
+      return await _mercado.detalle(solicitudId);
+    } on Object {
+      return solicitud;
     }
   }
 

@@ -7090,6 +7090,66 @@ class AppLocalizationsEs extends AppLocalizations {
   String get seguimientoCalificacionHito => 'Calificación';
 
   @override
+  String galeriaContador(int actual, int total) {
+    return '$actual de $total';
+  }
+
+  @override
+  String galeriaVerMas(int cantidad) {
+    return 'Ver $cantidad fotos más';
+  }
+
+  @override
+  String get galeriaCerrar => 'Cerrar las fotos';
+
+  @override
+  String galeriaFotoNumero(int numero, int total) {
+    return 'Foto $numero de $total';
+  }
+
+  @override
+  String get galeriaFotosPropiedad => 'Fotos de la propiedad';
+
+  @override
+  String get galeriaFotosDron => 'Fotos del dron';
+
+  @override
+  String get propiedadDetalleSinFotos =>
+      'Esta propiedad todavía no tiene fotos. Los pilotos las ven antes de ofertar.';
+
+  @override
+  String get propiedadDetalleEditar => 'Editar';
+
+  @override
+  String get propiedadDetallePublicar => 'Publicar solicitud aquí';
+
+  @override
+  String get propiedadDetalleDatos => 'Datos de la propiedad';
+
+  @override
+  String get propiedadDetalleUbicacion => 'Ubicación';
+
+  @override
+  String get propiedadDetalleSinDato => 'Sin dato';
+
+  @override
+  String get propiedadDetalleMapa => 'Mapa con la ubicación de la propiedad';
+
+  @override
+  String get propiedadDetalleQueNoCargo => 'esta propiedad';
+
+  @override
+  String propiedadDetalleActualizada(String nombre) {
+    return 'Guardamos los cambios de «$nombre».';
+  }
+
+  @override
+  String get nuevaPropiedadEditarTitulo => 'Editar propiedad';
+
+  @override
+  String get nuevaPropiedadGuardarCambios => 'Guardar cambios';
+
+  @override
   String get envioIngresando => 'Ingresando…';
 
   @override

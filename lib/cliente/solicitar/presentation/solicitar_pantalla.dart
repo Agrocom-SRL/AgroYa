@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -46,8 +48,13 @@ class SolicitarPantalla extends StatelessWidget {
     required this.alSolicitado,
     this.alVolverAlInicio,
     this.estadoCuenta = EstadoCuentaCliente.aprobado,
+    this.loteInicial,
     super.key,
   });
+
+  /// La propiedad que llega elegida (desde su vista); sin ella, se elige en
+  /// el primer paso.
+  final Lote? loteInicial;
 
   /// «Ver mi solicitud» en la confirmación, con la solicitud publicada.
   final ValueChanged<Solicitud> alSolicitado;
@@ -65,12 +72,21 @@ class SolicitarPantalla extends StatelessWidget {
     return MultiBlocProvider(
       providers: [
         BlocProvider(
-          create: (context) => SolicitarCubit(
-            context.read<SolicitudRepositorio>(),
-            // Solo un cliente empresa tiene contactos de referencia.
-            contactos: _contactosDe(context),
-            estadoCuenta: estadoCuenta,
-          )..cargar(),
+          create: (context) {
+            final cubit = SolicitarCubit(
+              context.read<SolicitudRepositorio>(),
+              // Solo un cliente empresa tiene contactos de referencia.
+              contactos: _contactosDe(context),
+              estadoCuenta: estadoCuenta,
+            );
+            final lote = loteInicial;
+            unawaited(
+              cubit.cargar().then((_) {
+                if (lote != null && !cubit.isClosed) cubit.elegirLote(lote);
+              }),
+            );
+            return cubit;
+          },
         ),
         BlocProvider(
           create: (context) => FotosTerrenoCubit(
