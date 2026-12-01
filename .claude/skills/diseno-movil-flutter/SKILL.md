@@ -55,7 +55,7 @@ Manrope para texto humano y JetBrains Mono para toda cifra (hectáreas, Bs/ha, t
 - Curvas: `entrada` para lo que aparece, `salida` para lo que se va, `movimiento` para lo que ya está en pantalla y se desplaza.
 - Transiciones de página con `TransicionesCampo.detalle()` (maestro → detalle) o `.modal()` (pantalla completa que se apila); ninguna pantalla construye su propio `PageRouteBuilder`.
 - Respetar "reducir movimiento" (`MovimientoCampo.duracion(context, d)` cae a `Duration.zero`): los desplazamientos, escalas y el barrido del esqueleto se detienen, pero la opacidad y el color siguen cambiando.
-- Esqueletos (`EsqueletoCampo` y variantes) en lugar de spinners de pantalla completa — solo en lecturas en línea (flavor cliente y superficie del proveedor); el piloto lee de `drift` y no muestra esqueleto.
+- Esqueletos (`EsqueletoCampo` y variantes) en lugar de spinners de pantalla completa — en las lecturas en línea de las dos apps.
 - Nada de animación que bloquee una acción ni que corra en bucle sin motivo, salvo el esqueleto y el indicador de sincronización activa.
 
 ## Catálogo por niveles (atomic design)

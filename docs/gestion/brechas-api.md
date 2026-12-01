@@ -24,8 +24,8 @@ Lo que una pantalla necesita y el contrato (`agrocom-api`, `docs/api/openapi.yam
 | Marcar un aviso del inicio como leído desde la tarjeta. | Descartar un aviso solo lo oculta en la sesión. |
 | Ofertas sin datos personales antes de adjudicar. `GET /api/solicitudes/{id}/ofertas` manda `proveedor.nombre` y `proveedor.foto_url` antes de adjudicar. | El comparador no los muestra: cada piloto es «Piloto A», «Piloto B»… y lo que se ve es calificación, dron, tipo y precio. Conviene que el servidor deje de enviarlos hasta adjudicar. |
 | Trabajos completados del proveedor en la oferta. El diseño muestra «(n.º de trabajos)» junto a la calificación; la oferta solo trae la cantidad de calificaciones. | Muestra la cantidad de calificaciones entre paréntesis y el lector de pantalla dice «trabajos calificados». |
-| La foto de perfil del piloto adjudicado en `GET /api/solicitudes/{id}` (seguimiento y chat). | Seguimiento y chat muestran las iniciales del piloto; en la demo, un avatar ilustrado de relleno (`avatarDemo`), solo después de adjudicar. |
-| Entrega en tiempo real de mensajes y de ofertas. | Sondeo corto con la pantalla abierta (5 s el chat, 15 s el seguimiento, 20 s las ofertas); el contrato por cursor permite cambiar el transporte sin tocar los repositorios (ADR 0017). |
+| La foto de perfil del piloto adjudicado en `GET /api/solicitudes/{id}` (contrato y chat). | El contrato y el chat muestran las iniciales del piloto; en la demo, un avatar ilustrado de relleno (`avatarDemo`), solo después de adjudicar. |
+| Entrega en tiempo real de mensajes y de ofertas. | Sondeo corto con la pantalla abierta (5 s el chat, 15 s el contrato, 20 s las ofertas); el contrato por cursor permite cambiar el transporte sin tocar los repositorios (ADR 0017). |
 
 ## Datos listos, pantalla pendiente
 
@@ -35,7 +35,7 @@ La capa de datos ya cubre estas rutas (ADR 0020); falta la pantalla que las use.
 |---|---|
 | `PUT` y `DELETE /api/perfil/foto` | Elegir, cambiar y quitar la foto de perfil en la cuenta (cliente) y en el perfil (piloto); mostrarla en la tarjeta del proveedor de la oferta. |
 | `POST` y `DELETE /api/terrenos/{id}/fotos` | Galería de fotos del terreno al crearlo o editarlo (cliente); verlas en el detalle de la solicitud abierta (piloto). |
-| `GET` y `POST /api/solicitudes/{id}/pago-confirmado` | «Ya recibí el pago» del proveedor titular en el servicio finalizado; el cliente ve el pago confirmado en el seguimiento. |
+| `GET` y `POST /api/solicitudes/{id}/pago-confirmado` | «Ya recibí el pago» del proveedor titular en el servicio finalizado; el cliente ve el pago confirmado en el contrato. |
 | `POST /api/dispositivos` y `DELETE /api/dispositivos/{token}` | Sin pantalla: se llaman al iniciar y cerrar sesión cuando exista un proveedor de push que entregue el token. |
 | `contacto` de `GET /api/legal/vigentes` (correo, teléfono y WhatsApp de soporte) | El registro usa de esa respuesta solo las versiones, las páginas y la edad mínima (`nucleo/legal`); el contacto iría en la ayuda del menú ⋮ y en Privacidad y datos. |
 
@@ -43,11 +43,10 @@ La capa de datos ya cubre estas rutas (ADR 0020); falta la pantalla que las use.
 
 | Falta | Qué hace la app hoy |
 |---|---|
-| `contacto.cargo` y `contacto.empresa` de `servicios_asignados` (catálogo del piloto, PR #349 de la API). La tabla local `servicio_adjudicado` solo guarda `contacto_nombre` y `contacto_telefono`, y `ejecucion_sync_engine.dart` solo lee esos dos. Agregar las columnas es una migración de `drift` y un cambio en `nucleo/sync`, que esta fase no toca. | El dominio `ServicioLote` ya admite `contactoCargo` y `contactoEmpresa` y la pantalla del servicio los muestra cuando llegan (la demo los trae); con datos reales de `drift` quedan vacíos hasta que se agreguen las columnas (revisión línea por línea del dueño). |
 
-## Chat y precio final (dependen de PR de la API)
+## Chat (depende de PR de la API)
 
-La app consume `tipo`, `evento`, `url` y `bytes` de los mensajes, `POST /api/solicitudes/{id}/mensajes/fotos` y `GET /api/mensajes/{id}/archivo` (PR #354 de `agrocom-api`), y `GET /api/solicitudes/{id}/precio-final` y `POST …/precio-final/confirmar` (PR #353). Hasta que entren a `develop`, las pruebas usan los ejemplos de esos PR copiados en `test/fixtures/api_cliente/`.
+La app consume `tipo`, `evento`, `url` y `bytes` de los mensajes, `POST /api/solicitudes/{id}/mensajes/fotos` y `GET /api/mensajes/{id}/archivo` (PR #354 de `agrocom-api`). Hasta que entren a `develop`, las pruebas usan los ejemplos de esos PR copiados en `test/fixtures/api_cliente/`.
 
 ## Tiendas: eliminación de cuenta, reportar y bloquear (ADR 0025)
 
@@ -60,7 +59,6 @@ Lo que el contrato (`docs/api/openapi.yaml` de `agrocom-api`) todavía no entreg
 | `POST /api/solicitudes/{id}/mensajes/{mensaje}/reportar`, `/chat/reportar` y `/evidencias/{foto}/reportar`, con el catálogo de motivos | El chat no ofrece «Reportar» |
 | `GET/POST /api/bloqueos` y `DELETE /api/bloqueos/{id}` | El chat no ofrece «Bloquear» ni hay «Cuentas bloqueadas» |
 | `mensaje_no_permitido` (filtro) en el envío y en el resultado `rechazado` de la sincronización | El mensaje se envía sin filtro del servidor |
-| El adjunto de ubicación en `POST /api/emergencias` y `POST /api/incidencias` del cliente (la ubicación del terreno la pone el servidor) | El botón de auxilio no existe en la app |
 
 ## Publicar solicitud, propiedades y calificaciones del cliente
 
@@ -75,7 +73,6 @@ Esos campos están en la rama `feature/cliente-publicar-propiedades` de `agrocom
 | `PUT /api/solicitudes/{id}/ajustes` para relanzar o ajustar una solicitud publicada (horario, urgencia, otros departamentos) | No hay pantalla de ajustes de una solicitud publicada |
 | El filtro `urgentes` en la lista de solicitudes abiertas del piloto | Sin filtro «solo urgentes» |
 | Una foto por propiedad para la tarjeta | Foto decorativa por cultivo (`ImagenesCampo.deCultivo`), que no identifica el terreno |
-| `limpieza`, `distancia_hacienda_km`, `tipo_insumo`, `productos`, `numero_aplicaciones` y la urgencia en el catálogo de sincronización del piloto (`servicios_asignados`) | El piloto no los ve en su servicio adjudicado sin red; agregarlos es una migración de `drift` y un cambio en `nucleo/sync` (revisión línea por línea) |
 | La anticipación máxima de la fecha deseada como dato del catálogo (hoy solo la describe `ventana_desde`: 365 días) | La app ofrece de mañana a 365 días (`ReglasSolicitud.anticipacionMaximaDias`); si el servidor cambia el tope, su rechazo llega como mensaje |
 | Errores por campo de `geometria` y `distancia_hacienda_km` en el formulario de la propiedad | Un `422` de esos campos se muestra como mensaje general del servidor |
 
