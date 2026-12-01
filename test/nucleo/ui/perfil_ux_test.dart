@@ -208,7 +208,7 @@ void main() {
       'Apariencia',
       'Notificaciones',
       'Permisos del teléfono',
-      'Acerca de la app',
+      'Acerca de DronAgro',
     ]) {
       expect(find.text(texto), findsOneWidget, reason: texto);
     }
