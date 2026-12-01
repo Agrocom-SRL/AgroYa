@@ -79,14 +79,6 @@ class _Vista extends StatelessWidget {
         builder: (context, estado) => _MapaConLista(
           key: const ValueKey('propiedades-mapa-pestana'),
           estado: estado,
-          grupo: [
-            AccionMapaCampo(
-              clave: const ValueKey('propiedades-pantalla-completa'),
-              icono: Icons.open_in_full_rounded,
-              tooltip: l10n.mapaExpandibleAbrir,
-              onPressed: () => _abrirPantallaCompleta(context),
-            ),
-          ],
           pie: BotonPrimarioCampo(
             key: const Key('propiedades-agregar'),
             texto: l10n.propiedadesAgregar,
@@ -105,26 +97,6 @@ List<PuntoMapaCampo> _puntos(List<Propiedad> propiedades) => [
     PuntoMapaCampo(id: p.id, punto: p.ubicacion, etiqueta: p.nombre),
 ];
 
-/// Abre el mapa de propiedades con su hoja a pantalla completa (sin la
-/// barra de navegación), sobre el mismo cubit: lo elegido allí sigue
-/// elegido al cerrar.
-void _abrirPantallaCompleta(BuildContext context) {
-  final cubit = context.read<PropiedadesCubit>();
-  MapaConHojaCampo.abrir<void>(
-    context,
-    (context) => BlocProvider.value(
-      value: cubit,
-      child: BlocBuilder<PropiedadesCubit, PropiedadesEstado>(
-        builder: (context, estado) => _MapaConLista(
-          key: const ValueKey('propiedades-mapa-completo'),
-          estado: estado,
-          alCerrar: () => Navigator.of(context).maybePop(),
-        ),
-      ),
-    ),
-  );
-}
-
 /// El mapa de propiedades con un pin por propiedad y, en la hoja de tres
 /// alturas, el resumen y las tarjetas (o la carga, el vacío o el fallo).
 /// Tocar un pin resalta la propiedad y desplaza la hoja hasta su tarjeta;
@@ -132,17 +104,9 @@ void _abrirPantallaCompleta(BuildContext context) {
 /// altura si cubría el mapa. Una propiedad recién agregada queda resaltada
 /// y a la vista igual.
 class _MapaConLista extends StatefulWidget {
-  const _MapaConLista({
-    required this.estado,
-    this.alCerrar,
-    this.grupo = const [],
-    this.pie,
-    super.key,
-  });
+  const _MapaConLista({required this.estado, this.pie, super.key});
 
   final PropiedadesEstado estado;
-  final VoidCallback? alCerrar;
-  final List<AccionMapaCampo> grupo;
   final Widget? pie;
 
   @override
@@ -209,8 +173,7 @@ class _MapaConListaState extends State<_MapaConLista> {
       // Tres alturas, como Apple Maps: la mínima (asa y título, el mapa casi
       // entero), media pantalla y página completa.
       compacto: true,
-      alCerrar: widget.alCerrar,
-      grupo: widget.grupo,
+      ampliable: true,
       pie: widget.pie,
       mapa: MapaPuntosCampo(
         key: const ValueKey('propiedades-mapa'),
