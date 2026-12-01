@@ -29,6 +29,22 @@ class Propiedad {
 
   /// El punto de la propiedad en el mapa.
   GeoPunto get ubicacion => lote.centro;
+
+  /// La misma propiedad con otro [cultivo] (`null` o vacío = sin cultivo).
+  Propiedad conCultivo(String? cultivo) => Propiedad(
+    lote: Lote(
+      id: lote.id,
+      nombre: lote.nombre,
+      zona: lote.zona,
+      cultivo: cultivo ?? '',
+      hectareas: lote.hectareas,
+      poligono: lote.poligono,
+      fotos: lote.fotos,
+    ),
+    terreno: terreno,
+    distanciaKm: distanciaKm,
+    accesos: accesos,
+  );
 }
 
 /// Campos del formulario de una propiedad que el servidor puede rechazar
