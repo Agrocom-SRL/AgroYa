@@ -61,7 +61,7 @@ EstadoCuentaProveedor _con(EstadoAprobacion a, {String? motivo}) =>
       proveedorId: 1,
       aprobacion: a,
       motivo: motivo,
-      documentosFaltantes: const [TipoDocumentoProveedor.cedulaIdentidad],
+      documentosFaltantes: const [TipoDocumentoProveedor.cedulaAnverso],
       aptoParaOfertas: a == EstadoAprobacion.aprobado,
       disponibilidad: const EstadoDisponibilidad(
         valor: Disponibilidad.disponible,
@@ -89,7 +89,7 @@ void main() {
     );
     expect(find.text('MAPA-DE-SOLICITUDES'), findsNothing);
     expect(find.text('Tu cuenta está en revisión'), findsOneWidget);
-    expect(find.text('Cédula de identidad'), findsOneWidget);
+    expect(find.text('Cédula de identidad, anverso'), findsOneWidget);
     expect(find.byKey(const Key('cuenta-subir-documentos')), findsOneWidget);
   });
 
@@ -99,10 +99,10 @@ void main() {
     await _montar(
       tester,
       CuentaProveedorDemo(
-        estado: _con(EstadoAprobacion.rechazado, motivo: 'Licencia ilegible'),
+        estado: _con(EstadoAprobacion.rechazado, motivo: 'Foto ilegible'),
       ),
     );
-    expect(find.text('Motivo: Licencia ilegible'), findsOneWidget);
+    expect(find.text('Motivo: Foto ilegible'), findsOneWidget);
     await tester.tap(find.byKey(const Key('cuenta-reenviar')));
     await tester.pumpAndSettle();
     expect(find.text('Tu cuenta está en revisión'), findsOneWidget);

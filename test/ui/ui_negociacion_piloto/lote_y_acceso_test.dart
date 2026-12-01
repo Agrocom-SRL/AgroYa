@@ -60,6 +60,9 @@ class _Imagenes implements SelectorImagen {
   Future<Uint8List?> tomarFoto() async => null;
 
   @override
+  Future<Uint8List?> tomarSelfie() async => null;
+
+  @override
   Future<Uint8List?> elegirDeGaleria() async => null;
 }
 
@@ -360,7 +363,7 @@ void main() {
         tester,
       ) async {
         await abrirRegistro(tester, tamano: tamano, escala: escala);
-        expect(find.textContaining('1 de 4'), findsOneWidget);
+        expect(find.textContaining('1 de 3'), findsOneWidget);
         expect(find.text('Datos personales'), findsOneWidget);
         expect(tester.takeException(), isNull);
         await golden(tester, 'registro_paso1_${sufijo(tamano, escala)}');
@@ -375,7 +378,7 @@ void main() {
       await tester.tap(find.text('Continuar'));
       await tester.pump();
       expect(find.text('Este dato es obligatorio.'), findsWidgets);
-      expect(find.text('1 de 4'), findsOneWidget);
+      expect(find.text('1 de 3'), findsOneWidget);
       await golden(tester, 'registro_errores_412x915_x1');
     });
 

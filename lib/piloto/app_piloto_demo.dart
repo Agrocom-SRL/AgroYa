@@ -70,7 +70,7 @@ class _AppPilotoDemoState extends State<AppPilotoDemo> {
 }
 
 /// Navegación del piloto: el mapa de solicitudes abiertas, sus ofertas, sus
-/// servicios adjudicados y el perfil (que lleva el dron y la licencia).
+/// servicios adjudicados y el perfil (que lleva el dron y los documentos).
 class ShellPiloto extends StatefulWidget {
   const ShellPiloto({
     this.conectividad,

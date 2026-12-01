@@ -16,7 +16,6 @@ import '../../cuenta/presentation/documentos_pantalla.dart' as cuenta_docs;
 import '../../negociacion/presentation/avisos_pantalla.dart';
 import '../domain/perfil_repositorio.dart';
 import 'actividad_pantalla.dart';
-import 'documentos_pantalla.dart';
 import 'perfil_cubit.dart';
 import 'perfil_estado.dart';
 
@@ -192,15 +191,13 @@ class _Contenido extends StatelessWidget {
     final miCuenta = [
       ...SeccionesCuentaPerfil.filasMiCuenta(context),
       // Con cuenta real, la página que sube lo que falta para la
-      // aprobación; en la demo, la de solo lectura con su vigencia.
+      // aprobación (en la demo, con el repositorio de demostración).
       FilaAjusteCampo(
         clave: const Key('perfil-documentos'),
         icono: Icons.description_outlined,
         titulo: t.perfilVerificacionDocumentos,
         detalle: t.perfilR3DocumentosDetalle,
-        alToque: () => conCuenta
-            ? cuenta_docs.abrirDocumentos(context)
-            : _abrir(context, DocumentosPantalla(proveedor: p)),
+        alToque: () => cuenta_docs.abrirDocumentos(context),
       ),
     ];
     return FotoPerfilProveedor(

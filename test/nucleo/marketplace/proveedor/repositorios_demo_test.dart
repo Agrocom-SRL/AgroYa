@@ -26,8 +26,9 @@ void main() {
     final perfil = await repo.perfil();
     expect(perfil.aprobacion, EstadoAprobacion.aprobado);
     expect(perfil.documentos.map((d) => d.nombre), [
-      'Cédula de identidad',
-      'Licencia de conducir',
+      'Selfie',
+      'Cédula de identidad, anverso',
+      'Cédula de identidad, reverso',
     ]);
     expect(perfil.documentosConAccion, isEmpty);
 

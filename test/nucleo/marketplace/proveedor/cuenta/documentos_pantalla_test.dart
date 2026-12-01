@@ -1,8 +1,8 @@
-// «Mis documentos» del piloto como página del perfil: resumen de lo que
-// falta, grupos «Por enviar» y «Enviados», una tarjeta por documento con su
-// pastilla de estado, la acción principal verde al pie para el siguiente y
-// los estados de carga, vacío, error y sin red. Solo presentación: la
-// captura y el envío los prueba `cuenta_proveedor_test.dart`.
+// «Mis documentos» del piloto como página del perfil: tres tarjetas (selfie,
+// cédula anverso y cédula reverso) con su pastilla de estado y su acción, el
+// avance «N de 3», la selfie solo con cámara frontal y sin galería, la vista
+// previa con «Repetir» y «Usar foto», y los estados de carga y sin red. El
+// cubit (tipos, orígenes, reintentos) lo prueba `cuenta_proveedor_test.dart`.
 
 import 'package:agrocom_field/l10n/app_localizations.dart';
 import 'package:agrocom_field/nucleo/flavor.dart';
@@ -26,30 +26,24 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../dobles_foto.dart';
 
-EstadoCuentaProveedor _pendiente(List<TipoDocumentoProveedor> faltan) =>
-    EstadoCuentaProveedor(
-      proveedorId: 1,
-      aprobacion: EstadoAprobacion.pendiente,
-      documentosFaltantes: faltan,
-      aptoParaOfertas: false,
-      disponibilidad: const EstadoDisponibilidad(
-        valor: Disponibilidad.disponible,
-      ),
-      disponibilidadEmpresa: const EstadoDisponibilidad(
-        valor: Disponibilidad.disponible,
-      ),
-    );
+EstadoCuentaProveedor _pendiente() => const EstadoCuentaProveedor(
+  proveedorId: 1,
+  aprobacion: EstadoAprobacion.pendiente,
+  documentosFaltantes: [],
+  aptoParaOfertas: false,
+  disponibilidad: EstadoDisponibilidad(valor: Disponibilidad.disponible),
+  disponibilidadEmpresa: EstadoDisponibilidad(valor: Disponibilidad.disponible),
+);
 
-CuentaProveedorDemo _cuenta({
-  List<TipoDocumentoProveedor> faltan = const [
-    TipoDocumentoProveedor.cedulaIdentidad,
-  ],
-}) => CuentaProveedorDemo(
-  estado: _pendiente(faltan),
+CuentaProveedorDemo _cuenta({List<DocumentoEnviado> documentos = const []}) =>
+    CuentaProveedorDemo(estado: _pendiente(), documentos: documentos);
+
+/// El anverso rechazado con motivo; la selfie y el reverso sin enviar.
+CuentaProveedorDemo _conRechazo() => _cuenta(
   documentos: const [
     DocumentoEnviado(
       id: 1,
-      tipo: TipoDocumentoProveedor.licenciaConducir,
+      tipo: TipoDocumentoProveedor.cedulaAnverso,
       estado: EstadoDocumentoEnviado.rechazado,
       motivoRechazo: 'No se lee el número',
     ),
@@ -74,16 +68,20 @@ Future<void> _montar(
   CuentaProveedorRepositorio repo, {
   ModoVisualCampo modo = ModoVisualCampo.claro,
   GestorPermisos? permisos,
+  SelectorImagenFalso? selector,
+  Size tamano = const Size(412, 915),
   bool asentar = true,
 }) async {
-  tester.view.physicalSize = const Size(824, 1830);
+  tester.view.physicalSize = tamano * 2;
   tester.view.devicePixelRatio = 2;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
     MultiRepositoryProvider(
       providers: [
         RepositoryProvider<CuentaProveedorRepositorio>.value(value: repo),
-        RepositoryProvider<PreparadorFoto>.value(value: preparadorDePrueba()),
+        RepositoryProvider<PreparadorFoto>.value(
+          value: preparadorDePrueba(selector),
+        ),
         RepositoryProvider<GestorPermisos>.value(
           value:
               permisos ??
@@ -108,106 +106,180 @@ Future<void> _montar(
   }
 }
 
-void main() {
-  testWidgets('muestra solo la cédula (obligatoria) y la licencia (opcional) '
-      'con su subtexto y sin alerta', (tester) async {
-    await _montar(tester, CuentaProveedorDemo(estado: _pendiente(const [])));
-    // Sin enviar nada y sin faltantes del servidor, igual salen los dos.
-    expect(find.byKey(const Key('documento-cedula_identidad')), findsOneWidget);
-    expect(
-      find.byKey(const Key('documento-licencia_conducir')),
-      findsOneWidget,
-    );
-    expect(find.byType(TarjetaDocumentoMarketplace), findsNWidgets(2));
-    expect(find.text('Cédula de identidad'), findsOneWidget);
-    expect(find.text('Licencia de conducir'), findsOneWidget);
-    expect(
-      find.text('Foto de frente y de dorso, legible y sin reflejos.'),
-      findsOneWidget,
-    );
-    expect(
-      find.text('Opcional. Foto de frente de tu licencia vigente.'),
-      findsOneWidget,
-    );
-    // Ni matrícula, seguro ni certificado; y ningún aviso de alerta.
-    expect(find.textContaining('Matrícula'), findsNothing);
-    expect(find.textContaining('Seguro'), findsNothing);
-    expect(find.textContaining('Certificado'), findsNothing);
-    expect(find.byType(AvisoMarketplace), findsNothing);
-    // Solo la cédula cuenta como pendiente.
-    expect(find.text('Te falta 1 documento'), findsOneWidget);
-    expect(find.text('0 de 1 enviados'), findsOneWidget);
-  });
+const _selfie = Key('documento-selfie-accion');
+const _anverso = Key('documento-cedula_anverso-accion');
+const _reverso = Key('documento-cedula_reverso-accion');
 
-  testWidgets('resume lo que falta y el rechazo dice por qué', (tester) async {
-    await _montar(tester, _cuenta());
-    expect(find.byType(PaginaPerfilCampo), findsOneWidget);
-    expect(find.byType(AppBar), findsNothing);
-    expect(find.text('Te falta 1 documento'), findsOneWidget);
-    expect(find.text('Por enviar'), findsOneWidget);
+Future<void> _tocar(WidgetTester tester, Finder f) async {
+  if (f.evaluate().isEmpty) {
+    // La lista es perezosa: con el texto grande la tarjeta aún no se armó.
     await tester.scrollUntilVisible(
-      find.text('Motivo: No se lee el número'),
+      f,
       200,
       scrollable: find.byType(Scrollable).first,
     );
-    expect(find.text('Rechazado'), findsOneWidget);
+  }
+  await tester.ensureVisible(f);
+  await tester.pumpAndSettle();
+  await tester.tap(f);
+  await tester.pumpAndSettle();
+}
+
+void main() {
+  testWidgets('muestra tres tarjetas en orden: selfie, anverso y reverso, '
+      'con su guía y sin alerta', (tester) async {
+    await _montar(tester, _cuenta());
+    final tarjetas = find.byType(TarjetaDocumentoMarketplace);
+    expect(tarjetas, findsNWidgets(3));
+    final y = [
+      for (final k in const [
+        'documento-selfie',
+        'documento-cedula_anverso',
+        'documento-cedula_reverso',
+      ])
+        tester.getTopLeft(find.byKey(Key(k))).dy,
+    ];
+    expect(y, orderedEquals([...y]..sort()));
+    expect(find.text('Selfie'), findsOneWidget);
+    expect(find.text('Cédula de identidad, anverso'), findsOneWidget);
+    expect(find.text('Cédula de identidad, reverso'), findsOneWidget);
+    expect(
+      find.text(
+        'Toma una foto de tu rostro, con buena luz y sin lentes oscuros.',
+      ),
+      findsOneWidget,
+    );
+    // Ni licencia, matrícula, seguro ni certificado; ningún aviso.
+    expect(find.textContaining('Licencia'), findsNothing);
+    expect(find.textContaining('Matrícula'), findsNothing);
+    expect(find.textContaining('Seguro'), findsNothing);
+    expect(find.byType(AvisoMarketplace), findsNothing);
+    expect(find.text('Te faltan 3 documentos'), findsOneWidget);
   });
 
-  testWidgets('el siguiente va en el pie, verde de marca; la licencia en '
-      'verde secundario', (tester) async {
-    await _montar(tester, _cuenta());
-    final pie = find.byKey(const Key('documentos-siguiente'));
-    expect(pie, findsOneWidget);
-    expect(find.text('Tomar foto: Cédula de identidad'), findsOneWidget);
-    expect(tester.widget<BotonPrimarioCampo>(pie).tono, TonoBotonCampo.marca);
+  testWidgets('el progreso dice «N de 3» y sube al enviar', (tester) async {
+    final repo = _cuenta();
+    await _montar(tester, repo);
+    expect(find.text('0 de 3 enviados'), findsOneWidget);
+    await _tocar(tester, find.byKey(_selfie));
+    await _tocar(tester, find.byKey(const Key('documento-usar-foto')));
+    expect(repo.subidos.single.tipo, TipoDocumentoProveedor.selfie);
+    expect(find.text('1 de 3 enviados'), findsOneWidget);
+    expect(find.text('En revisión'), findsOneWidget);
+    expect(find.text('Te faltan 2 documentos'), findsOneWidget);
+  });
+
+  testWidgets('con las tres enviadas lo dice y no quedan acciones', (
+    tester,
+  ) async {
+    await _montar(
+      tester,
+      _cuenta(
+        documentos: [
+          for (final t in TipoDocumentoProveedor.values)
+            DocumentoEnviado(
+              id: t.index,
+              tipo: t,
+              estado: EstadoDocumentoEnviado.enRevision,
+            ),
+        ],
+      ),
+    );
+    expect(find.text('3 de 3 enviados'), findsOneWidget);
+    expect(find.text('Enviaste todos tus documentos'), findsOneWidget);
+    expect(find.byKey(_selfie), findsNothing);
+    expect(find.byKey(_anverso), findsNothing);
+    expect(find.byKey(_reverso), findsNothing);
+  });
+
+  testWidgets('la selfie es solo cámara frontal: sin galería ni archivo', (
+    tester,
+  ) async {
+    final selector = SelectorImagenFalso();
+    await _montar(tester, _cuenta(), selector: selector);
+    await _tocar(tester, find.byKey(_selfie));
+    // Va directo a la vista previa: no hay hoja con origen que elegir.
+    expect(find.byKey(const Key('documento-origen-galeria')), findsNothing);
+    expect(find.text('Elegir de la galería'), findsNothing);
+    expect(find.text('Revisa tu foto'), findsOneWidget);
+    expect(selector.selfies, 1);
+    expect(selector.galeria, 0);
+  });
+
+  testWidgets('la vista previa deja repetir la selfie y usar la foto', (
+    tester,
+  ) async {
+    final repo = _cuenta();
+    final selector = SelectorImagenFalso();
+    await _montar(tester, repo, selector: selector);
+    await _tocar(tester, find.byKey(_selfie));
+    expect(find.byKey(const Key('documento-vista-previa')), findsOneWidget);
+    await _tocar(tester, find.byKey(const Key('documento-repetir')));
+    expect(selector.selfies, 2);
+    expect(repo.subidos, isEmpty);
+    await _tocar(tester, find.byKey(const Key('documento-usar-foto')));
+    expect(repo.subidos, hasLength(1));
+    expect(selector.galeria, 0);
+  });
+
+  testWidgets('la cédula ofrece cámara o galería y pasa por la vista previa', (
+    tester,
+  ) async {
+    final repo = _cuenta();
+    final selector = SelectorImagenFalso();
+    await _montar(tester, repo, selector: selector);
+    await _tocar(tester, find.byKey(_anverso));
+    expect(find.text('Tomar una foto'), findsOneWidget);
+    expect(find.text('Elegir de la galería'), findsOneWidget);
+    await _tocar(tester, find.byKey(const Key('documento-origen-galeria')));
+    expect(selector.galeria, 1);
+    await _tocar(tester, find.byKey(const Key('documento-usar-foto')));
+    expect(repo.subidos.single.tipo, TipoDocumentoProveedor.cedulaAnverso);
+  });
+
+  testWidgets('sin permiso de cámara la selfie no cae a la galería y guía a '
+      'los ajustes', (tester) async {
+    final selector = SelectorImagenFalso();
+    final permisos = GestorPermisosEnMemoria(
+      estados: {PermisoApp.camara: EstadoPermiso.denegadoParaSiempre},
+    );
+    await _montar(tester, _cuenta(), selector: selector, permisos: permisos);
+    await _tocar(tester, find.byKey(_selfie));
     expect(
-      find.byKey(const Key('documento-cedula_identidad-accion')),
-      findsNothing,
+      find.textContaining('Sin la cámara no podemos tomar tu selfie'),
+      findsOneWidget,
     );
-    final boton = tester.widget<BotonSecundarioCampo>(
-      find.byKey(const Key('documento-licencia_conducir-accion')),
-    );
-    expect(boton.enAcento, isTrue);
+    expect(
+      find.textContaining('galería'),
+      findsOneWidget,
+    ); // «no se puede elegir de la galería»
+    expect(find.byKey(const Key('permiso-abrir-ajustes')), findsOneWidget);
+    await _tocar(tester, find.byKey(const Key('permiso-abrir-ajustes')));
+    expect(permisos.ajustesAbiertos, [PermisoApp.camara]);
+    expect(selector.llamadas, 0);
+    expect(find.text('Revisa tu foto'), findsNothing);
+  });
+
+  testWidgets('el rechazo dice por qué y se puede volver a enviar', (
+    tester,
+  ) async {
+    await _montar(tester, _conRechazo());
+    expect(find.byType(PaginaPerfilCampo), findsOneWidget);
+    expect(find.byType(AppBar), findsNothing);
+    expect(find.text('Rechazado'), findsOneWidget);
+    expect(find.text('Motivo: No se lee el número'), findsOneWidget);
+    expect(find.text('Cambiar foto'), findsOneWidget);
+    expect(find.text('Tomar selfie'), findsOneWidget);
+    expect(find.text('Agregar foto'), findsOneWidget);
   });
 
   testWidgets('ninguna pastilla de estado es ámbar', (tester) async {
-    await _montar(tester, _cuenta());
+    await _montar(tester, _conRechazo());
     for (final chip in tester.widgetList<ChipEstadoMarketplace>(
       find.byType(ChipEstadoMarketplace),
     )) {
       expect(chip.tono, isNot(TonoEstado.alerta), reason: chip.etiqueta);
     }
-  });
-
-  testWidgets('tomar la foto la envía sin pedir fecha y pasa a enviados', (
-    tester,
-  ) async {
-    final repo = _cuenta();
-    await _montar(tester, repo);
-    await tester.tap(find.byKey(const Key('documentos-siguiente')));
-    await tester.pumpAndSettle();
-    expect(repo.subidos.single.tipo, TipoDocumentoProveedor.cedulaIdentidad);
-    expect(find.text('En revisión'), findsOneWidget);
-    // Lo obligatorio ya está enviado: el pie pasa a la licencia rechazada.
-    expect(find.text('Volver a tomar: Licencia de conducir'), findsOneWidget);
-  });
-
-  testWidgets('todo enviado: lo dice y no hay pie', (tester) async {
-    await _montar(
-      tester,
-      CuentaProveedorDemo(
-        estado: _pendiente(const []),
-        documentos: const [
-          DocumentoEnviado(
-            id: 1,
-            tipo: TipoDocumentoProveedor.cedulaIdentidad,
-            estado: EstadoDocumentoEnviado.enRevision,
-          ),
-        ],
-      ),
-    );
-    expect(find.text('Enviaste todos tus documentos'), findsOneWidget);
-    expect(find.byKey(const Key('documentos-siguiente')), findsNothing);
   });
 
   testWidgets('cargando: esqueleto bajo la cabecera verde', (tester) async {
@@ -230,35 +302,41 @@ void main() {
 
   testWidgets('en el oscuro de campo las acciones miden 72', (tester) async {
     await _montar(tester, _cuenta(), modo: ModoVisualCampo.oscuro);
-    expect(
-      tester.getSize(find.byKey(const Key('documentos-siguiente'))).height,
-      greaterThanOrEqualTo(ObjetivoTactilCampo.campo),
-    );
-    expect(
-      tester
-          .getSize(find.byKey(const Key('documento-licencia_conducir-accion')))
-          .height,
-      greaterThanOrEqualTo(ObjetivoTactilCampo.campo),
-    );
+    for (final k in [_selfie, _anverso, _reverso]) {
+      await tester.ensureVisible(find.byKey(k));
+      expect(
+        tester.getSize(find.byKey(k)).height,
+        greaterThanOrEqualTo(ObjetivoTactilCampo.campo),
+      );
+    }
   });
 
   testWidgets('en claro miden 56', (tester) async {
     await _montar(tester, _cuenta());
+    await tester.ensureVisible(find.byKey(_reverso));
     expect(
-      tester
-          .getSize(find.byKey(const Key('documento-licencia_conducir-accion')))
-          .height,
+      tester.getSize(find.byKey(_reverso)).height,
       greaterThanOrEqualTo(ObjetivoTactilCampo.guantes),
     );
   });
 
-  testWidgets('al 200 % no desborda y el pie se acorta', (tester) async {
-    tester.platformDispatcher.textScaleFactorTestValue = 2;
-    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-    await _montar(tester, _cuenta());
-    expect(tester.takeException(), isNull);
-    expect(find.text('Tomar foto'), findsOneWidget);
-  });
+  for (final modo in ModoVisualCampo.values) {
+    testWidgets('360x640 al 200 % no desborda (${modo.name}), ni la vista '
+        'previa', (tester) async {
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await _montar(
+        tester,
+        _conRechazo(),
+        modo: modo,
+        tamano: const Size(360, 640),
+      );
+      expect(tester.takeException(), isNull);
+      await _tocar(tester, find.byKey(_selfie));
+      expect(find.text('Revisa tu foto'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  }
 
   testWidgets('Documentos (demo): por vencer es el único ámbar, el rechazo '
       'trae su motivo', (tester) async {
@@ -276,14 +354,14 @@ void main() {
             children: [
               FilaDocumentoProveedor(
                 documento: DocumentoProveedor(
-                  nombre: 'Cédula de identidad',
+                  nombre: 'Cédula de identidad, anverso',
                   estado: EstadoDocumento.porVencer,
                   vence: DateTime(2026, 12, 11),
                 ),
               ),
               const FilaDocumentoProveedor(
                 documento: DocumentoProveedor(
-                  nombre: 'Licencia de conducir',
+                  nombre: 'Cédula de identidad, reverso',
                   estado: EstadoDocumento.rechazado,
                   motivoRechazo: 'Foto borrosa',
                 ),

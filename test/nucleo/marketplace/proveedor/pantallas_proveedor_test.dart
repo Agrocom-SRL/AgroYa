@@ -59,14 +59,15 @@ class _PerfilEnRevision extends PerfilDemo {
     zonas: _base.zonas,
     aprobacion: EstadoAprobacion.pendiente,
     documentos: const [
+      DocumentoProveedor(nombre: 'Selfie', estado: EstadoDocumento.enRevision),
       DocumentoProveedor(
-        nombre: 'Cédula de identidad',
-        estado: EstadoDocumento.enRevision,
+        nombre: 'Cédula de identidad, anverso',
+        estado: EstadoDocumento.rechazado,
+        motivoRechazo: 'La foto sale borrosa.',
       ),
       DocumentoProveedor(
-        nombre: 'Licencia de conducir',
-        estado: EstadoDocumento.rechazado,
-        motivoRechazo: 'La póliza no cubre aplicación aérea.',
+        nombre: 'Cédula de identidad, reverso',
+        estado: EstadoDocumento.enRevision,
       ),
     ],
   );
@@ -209,9 +210,11 @@ void main() {
         await irA(tester, find.byKey(const Key('perfil-documentos')));
         await tester.tap(find.byKey(const Key('perfil-documentos')));
         await tester.pumpAndSettle();
-        // Solo cédula y licencia, sin aviso de alerta.
-        expect(find.text('Cédula de identidad'), findsOneWidget);
-        expect(find.text('Licencia de conducir'), findsOneWidget);
+        // Solo selfie y cédula (anverso y reverso), sin aviso de alerta.
+        expect(find.text('Selfie'), findsOneWidget);
+        expect(find.text('Cédula de identidad, anverso'), findsOneWidget);
+        expect(find.text('Cédula de identidad, reverso'), findsOneWidget);
+        expect(find.text('Licencia de conducir'), findsNothing);
         expect(find.byKey(const Key('perfil-documentos-accion')), findsNothing);
         Navigator.of(tester.element(find.byType(Scaffold).last)).pop();
         await tester.pumpAndSettle();
@@ -254,7 +257,7 @@ void main() {
       expect(find.text('Todavía sin calificaciones'), findsOneWidget);
 
       // Los documentos y sus avisos viven en su página, no en el perfil.
-      expect(find.textContaining('La póliza no cubre'), findsNothing);
+      expect(find.textContaining('La foto sale borrosa'), findsNothing);
     });
 
     testWidgets('la fila de drones solo aparece si el flavor la pide', (

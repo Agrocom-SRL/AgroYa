@@ -17,8 +17,9 @@ import 'textos_permiso.dart';
 Future<ResultadoPermiso> pedirPermisoConExplicacion(
   BuildContext context,
   GestorPermisos gestor,
-  PermisoApp permiso,
-) {
+  PermisoApp permiso, {
+  bool soloCamara = false,
+}) {
   return FlujoPermiso(gestor).ejecutar(
     permiso,
     explicar: (p) async =>
@@ -30,7 +31,11 @@ Future<ResultadoPermiso> pedirPermisoConExplicacion(
     avisarDenegado: (p, {required ajustes}) async =>
         await mostrarHojaInferiorCampo<bool>(
           context: context,
-          builder: (_) => HojaPermisoDenegado(permiso: p, conAjustes: ajustes),
+          builder: (_) => HojaPermisoDenegado(
+            permiso: p,
+            conAjustes: ajustes,
+            soloCamara: soloCamara,
+          ),
         ) ??
         false,
   );
@@ -110,10 +115,15 @@ class HojaPermisoDenegado extends StatelessWidget {
   const HojaPermisoDenegado({
     required this.permiso,
     required this.conAjustes,
+    this.soloCamara = false,
     super.key,
   });
 
   final PermisoApp permiso;
+
+  /// La captura no tiene salida a la galería (la selfie): el mensaje no la
+  /// ofrece.
+  final bool soloCamara;
 
   /// Solo los ajustes del teléfono pueden cambiarlo.
   final bool conAjustes;
@@ -140,7 +150,12 @@ class HojaPermisoDenegado extends StatelessWidget {
           const SizedBox(height: EspaciadoCampo.m),
           Text(l10n.permisosDenegadoTitulo, style: texto.titleLarge),
           const SizedBox(height: EspaciadoCampo.s),
-          Text(permiso.sinPermiso(l10n), style: texto.bodyLarge),
+          Text(
+            soloCamara && permiso == PermisoApp.camara
+                ? l10n.documentosSelfieSinCamara
+                : permiso.sinPermiso(l10n),
+            style: texto.bodyLarge,
+          ),
           const SizedBox(height: EspaciadoCampo.s),
           Text(
             conAjustes

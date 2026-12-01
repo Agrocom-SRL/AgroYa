@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter/services.dart' show PlatformException;
@@ -12,26 +13,58 @@ class PermisoCamaraDenegado implements Exception {
   const PermisoCamaraDenegado();
 }
 
+/// El dispositivo no tiene cámara (un simulador): no hay nada que permitir.
+class CamaraNoDisponible implements Exception {
+  const CamaraNoDisponible();
+}
+
 abstract class SelectorImagen {
   /// `null` si la persona canceló.
   Future<Uint8List?> tomarFoto();
 
   Future<Uint8List?> elegirDeGaleria();
+
+  /// La selfie: solo cámara y cámara frontal, sin salida a la galería.
+  Future<Uint8List?> tomarSelfie();
 }
 
 class SelectorImagenImagePicker implements SelectorImagen {
-  Future<Uint8List?> _de(ImageSource fuente) async {
+  Future<Uint8List?> _de(
+    ImageSource fuente, {
+    CameraDevice camara = CameraDevice.rear,
+  }) async {
     try {
-      final archivo = await ImagePicker().pickImage(source: fuente);
-      return await archivo?.readAsBytes();
+      final archivo = await ImagePicker().pickImage(
+        source: fuente,
+        preferredCameraDevice: camara,
+      );
+      if (archivo == null) return null;
+      final bytes = await archivo.readAsBytes();
+      // La captura de la cámara es una copia temporal: ya está en memoria,
+      // no debe quedar en el caché del teléfono.
+      if (fuente == ImageSource.camera) await _borrar(archivo.path);
+      return bytes;
     } on PlatformException catch (e) {
       if (e.code == 'camera_access_denied') throw const PermisoCamaraDenegado();
+      if (e.code == 'no_available_camera') throw const CamaraNoDisponible();
       rethrow;
+    }
+  }
+
+  static Future<void> _borrar(String ruta) async {
+    try {
+      await File(ruta).delete();
+    } on FileSystemException {
+      // Ya no está: nada que limpiar.
     }
   }
 
   @override
   Future<Uint8List?> tomarFoto() => _de(ImageSource.camera);
+
+  @override
+  Future<Uint8List?> tomarSelfie() =>
+      _de(ImageSource.camera, camara: CameraDevice.front);
 
   @override
   Future<Uint8List?> elegirDeGaleria() => _de(ImageSource.gallery);
