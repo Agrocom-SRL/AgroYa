@@ -313,8 +313,6 @@ class FuenteSolicitudes {
   /// lo vuelve a intentar.
   Future<void> invalidar() async {
     if (!_alCambiar.isClosed) _alCambiar.add(null);
-    // Sin quien observe la lista entera no hace falta recorrer sus páginas.
-    if (!_cambios.hasListener) return;
     try {
       final lista = await cargar();
       if (!_cambios.isClosed) _cambios.add(lista);
