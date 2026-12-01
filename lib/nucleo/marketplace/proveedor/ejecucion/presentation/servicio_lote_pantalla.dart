@@ -96,6 +96,7 @@ class ServicioLoteVista extends StatelessWidget {
                       ? EstadoVacioMarketplace(
                           key: const ValueKey('servicio-no-encontrado'),
                           icono: Icons.search_off_rounded,
+                          ilustracion: IlustracionCampo.noEncontrado,
                           titulo:
                               l10n.proveedorEjecucionEncontramosEsteServicio,
                           detalle: l10n.proveedorEjecucionPuedeQueClienteHaya,

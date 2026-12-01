@@ -2126,6 +2126,7 @@
   "ajustesNombrePiloto": "DronAgro Piloto",
   "acercaTitulo": "Acerca de DronAgro",
   "acercaDescripcion": "DronAgro conecta a quien necesita fumigar con drones con pilotos que ofrecen el servicio. Agrocom es el titular.",
+  "acercaCreditoIlustraciones": "Ilustraciones de Storyset",
   "acercaVersion": "Versión {version} (build {build})",
   "@acercaVersion": {"placeholders": {"version": {"type": "String"}, "build": {"type": "String"}}},
   "acercaVersionSinBuild": "Versión {version}",

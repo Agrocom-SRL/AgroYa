@@ -582,6 +582,7 @@ class _Cuerpo extends StatelessWidget {
           }
           return EstadoVacioMarketplace(
             icono: Icons.filter_alt_off_outlined,
+            ilustracion: IlustracionCampo.vacioMapaPiloto,
             titulo: l10n.proveedorNegociacionNingunaSolicitudConEstos,
             detalle: l10n.proveedorNegociacionQuitaAlgunFiltroPrueba,
           );

@@ -89,6 +89,7 @@ class DronesVista extends StatelessWidget {
                   EstadoVacioMarketplace(
                     key: const ValueKey('vacio'),
                     icono: Icons.flight_outlined,
+                    ilustracion: IlustracionCampo.vacioDrones,
                     titulo: l10n.proveedorDronTodaviaRegistrasteDrones,
                     detalle: l10n.proveedorDronSinDronAprobadoLlegan,
                   ),

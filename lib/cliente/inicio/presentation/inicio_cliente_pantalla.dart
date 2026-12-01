@@ -1066,6 +1066,9 @@ class _Fallo extends StatelessWidget {
                 icono: sinConexion
                     ? Icons.wifi_off_rounded
                     : Icons.error_outline_rounded,
+                ilustracion: sinConexion
+                    ? IlustracionCampo.sinRed
+                    : IlustracionCampo.error,
                 titulo: sinConexion
                     ? l10n.inicioSinConexion
                     : l10n.inicioPudimosCargarInicio,

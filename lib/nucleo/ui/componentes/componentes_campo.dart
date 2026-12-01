@@ -65,6 +65,7 @@ export 'hoja_arrastrable_campo.dart';
 export 'hoja_inferior_campo.dart';
 export 'icono_agrocom.dart';
 export 'icono_burbuja_campo.dart';
+export 'ilustracion_campo.dart';
 export 'imagen_red_campo.dart';
 export 'indicador_rondas_campo.dart';
 export 'indicador_pasos_campo.dart';

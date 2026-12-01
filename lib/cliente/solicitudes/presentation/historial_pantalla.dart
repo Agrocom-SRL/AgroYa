@@ -155,6 +155,7 @@ class _Lista extends StatelessWidget {
       if (visibles.isEmpty)
         EstadoVacioMarketplace(
           icono: Icons.inbox_outlined,
+          ilustracion: IlustracionCampo.vacioSolicitudes,
           titulo: switch (estado.filtro) {
             FiltroHistorial.todos =>
               l10n.solicitudesTodaviaPublicasteSolicitudes,

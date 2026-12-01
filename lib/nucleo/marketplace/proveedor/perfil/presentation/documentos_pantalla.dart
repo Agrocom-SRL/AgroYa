@@ -26,6 +26,7 @@ class DocumentosPantalla extends StatelessWidget {
           if (proveedor.documentos.isEmpty)
             EstadoVacioMarketplace(
               icono: Icons.description_outlined,
+              ilustracion: IlustracionCampo.vacioDocumentos,
               titulo: t.perfilProveedorDocumentosVacio,
             ),
           for (final doc in proveedor.documentos) ...[

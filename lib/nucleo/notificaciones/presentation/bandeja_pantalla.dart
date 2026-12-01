@@ -5,6 +5,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../marketplace/ui/aparicion_marketplace.dart';
 import '../../marketplace/ui/estado_error_marketplace.dart';
 import '../../marketplace/ui/estado_vacio_marketplace.dart';
+import '../../ui/componentes/ilustracion_campo.dart';
 import '../../marketplace/ui/formato_marketplace.dart';
 import '../../ui/componentes/chip_compacto_campo.dart';
 import '../../ui/componentes/esqueleto_formas_campo.dart';
@@ -99,6 +100,7 @@ class _Cuerpo extends StatelessWidget {
                             children: [
                               EstadoVacioMarketplace(
                                 icono: Icons.notifications_none_rounded,
+                                ilustracion: IlustracionCampo.vacioAvisos,
                                 titulo: estado.canal == null
                                     ? l10n.avisosVacioTitulo
                                     : l10n.avisosVacioCanal,

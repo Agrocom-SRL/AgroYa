@@ -6830,6 +6830,9 @@ class AppLocalizationsEs extends AppLocalizations {
       'DronAgro conecta a quien necesita fumigar con drones con pilotos que ofrecen el servicio. Agrocom es el titular.';
 
   @override
+  String get acercaCreditoIlustraciones => 'Ilustraciones de Storyset';
+
+  @override
   String acercaVersion(String version, String build) {
     return 'Versión $version (build $build)';
   }

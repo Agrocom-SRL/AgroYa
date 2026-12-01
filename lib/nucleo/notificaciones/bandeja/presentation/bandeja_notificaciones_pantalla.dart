@@ -448,25 +448,29 @@ class _Vacia extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
-    final (icono, titulo, detalle) = switch (filtro) {
+    final (icono, titulo, detalle, ilustracion) = switch (filtro) {
       FiltroBandeja.todas => (
         Icons.notifications_none_rounded,
         t.bandejaVacioTitulo,
         t.bandejaVacioDetalle,
+        IlustracionCampo.vacioAvisos,
       ),
       FiltroBandeja.mensajes => (
         Icons.chat_bubble_outline_rounded,
         t.bandejaVacioMensajesTitulo,
         t.bandejaVacioMensajesDetalle,
+        IlustracionCampo.vacioChat,
       ),
       FiltroBandeja.sistema => (
         Icons.eco_outlined,
         t.bandejaVacioSistemaTitulo,
         t.bandejaVacioSistemaDetalle,
+        IlustracionCampo.vacioAvisos,
       ),
     };
     return EstadoVacioMarketplace(
       icono: icono,
+      ilustracion: ilustracion,
       titulo: titulo,
       detalle: detalle,
     );

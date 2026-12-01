@@ -5,6 +5,7 @@ import '../../../../../l10n/app_localizations.dart';
 import '../../../../ui/componentes/cabecera_verde_campo.dart';
 import '../../../../ui/componentes/chat_campo.dart';
 import '../../../../ui/componentes/esqueleto_formas_campo.dart';
+import '../../../../ui/componentes/ilustracion_campo.dart';
 import '../../../../ui/paleta_campo.dart';
 import '../../../../ui/tipografia_campo.dart';
 import '../../../../ui/tokens_campo.dart';
@@ -131,6 +132,7 @@ class _ChatVistaState extends State<ChatVista> {
                   : mensajes.isEmpty && estado.pendiente == null
                   ? EstadoVacioMarketplace(
                       icono: Icons.chat_bubble_outline_rounded,
+                      ilustracion: IlustracionCampo.vacioChat,
                       titulo: l10n.proveedorNegociacionTodaviaHayMensajes,
                       detalle: l10n
                           .proveedorNegociacionEscribeleClienteParaCoordinar,

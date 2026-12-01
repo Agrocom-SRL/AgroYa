@@ -244,6 +244,7 @@ class _MapaConListaState extends State<_MapaConLista> {
           PropiedadesListas(:final propiedades) when propiedades.isEmpty =>
             EstadoVacioMarketplace(
               key: const ValueKey('propiedades-vacio'),
+              ilustracion: IlustracionCampo.vacioPropiedades,
               icono: Icons.add_location_alt_outlined,
               titulo: l10n.propiedadesVacioTitulo,
               detalle: l10n.propiedadesVacioDetalle,

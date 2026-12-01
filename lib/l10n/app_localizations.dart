@@ -11033,6 +11033,12 @@ abstract class AppLocalizations {
   /// **'DronAgro conecta a quien necesita fumigar con drones con pilotos que ofrecen el servicio. Agrocom es el titular.'**
   String get acercaDescripcion;
 
+  /// No description provided for @acercaCreditoIlustraciones.
+  ///
+  /// In es, this message translates to:
+  /// **'Ilustraciones de Storyset'**
+  String get acercaCreditoIlustraciones;
+
   /// No description provided for @acercaVersion.
   ///
   /// In es, this message translates to:

@@ -236,6 +236,7 @@ class _CuerpoState extends State<_Cuerpo> {
                   child: estado.mensajes.isEmpty && estado.pendiente == null
                       ? EstadoVacioMarketplace(
                           icono: Icons.chat_bubble_outline_rounded,
+                          ilustracion: IlustracionCampo.vacioChat,
                           titulo: AppLocalizations.of(context).chatVacioTitulo,
                           detalle: AppLocalizations.of(
                             context,
