@@ -5225,19 +5225,19 @@ abstract class AppLocalizations {
   /// No description provided for @proveedorAccesoNumeroLicenciaPiloto.
   ///
   /// In es, this message translates to:
-  /// **'Número de licencia de piloto'**
+  /// **'Número de licencia de piloto (opcional)'**
   String get proveedorAccesoNumeroLicenciaPiloto;
 
   /// No description provided for @proveedorAccesoVence.
   ///
   /// In es, this message translates to:
-  /// **'Vence el'**
+  /// **'Vence el (opcional)'**
   String get proveedorAccesoVence;
 
   /// No description provided for @proveedorAccesoCategoriaHabilitacion.
   ///
   /// In es, this message translates to:
-  /// **'Categoría de habilitación'**
+  /// **'Categoría de habilitación (opcional)'**
   String get proveedorAccesoCategoriaHabilitacion;
 
   /// No description provided for @proveedorAccesoComoFiguraLicencia.
@@ -11090,7 +11090,7 @@ abstract class AppLocalizations {
   /// No description provided for @acercaLegalError.
   ///
   /// In es, this message translates to:
-  /// **'No pudimos cargar los documentos. Vuelve a intentarlo en unos minutos.'**
+  /// **'No pudimos mostrar los documentos legales. Vuelve a intentarlo en unos minutos.'**
   String get acercaLegalError;
 
   /// No description provided for @perfilGrupoActividad.

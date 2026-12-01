@@ -3212,14 +3212,14 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get proveedorAccesoNumeroLicenciaPiloto =>
-      'Número de licencia de piloto';
+      'Número de licencia de piloto (opcional)';
 
   @override
-  String get proveedorAccesoVence => 'Vence el';
+  String get proveedorAccesoVence => 'Vence el (opcional)';
 
   @override
   String get proveedorAccesoCategoriaHabilitacion =>
-      'Categoría de habilitación';
+      'Categoría de habilitación (opcional)';
 
   @override
   String get proveedorAccesoComoFiguraLicencia => 'Como figura en tu licencia.';
@@ -6864,7 +6864,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get acercaLegalError =>
-      'No pudimos cargar los documentos. Vuelve a intentarlo en unos minutos.';
+      'No pudimos mostrar los documentos legales. Vuelve a intentarlo en unos minutos.';
 
   @override
   String get perfilGrupoActividad => 'Actividad';

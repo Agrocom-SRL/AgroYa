@@ -10,6 +10,8 @@ import 'package:agrocom_field/l10n/app_localizations.dart';
 import 'package:agrocom_field/nucleo/flavor.dart';
 import 'package:agrocom_field/nucleo/legal/data/legal_demo.dart';
 import 'package:agrocom_field/nucleo/legal/domain/legal.dart';
+import 'package:agrocom_field/nucleo/legal/presentation/bloque_legal_registro.dart'
+    show abridorDeEnlaces;
 import 'package:agrocom_field/nucleo/ui/ajustes/acerca_de_pantalla.dart';
 import 'package:agrocom_field/nucleo/ui/ajustes/menu_configuracion_campo.dart';
 import 'package:agrocom_field/nucleo/ui/paleta_campo.dart';
@@ -66,6 +68,8 @@ Future<void> _tamano(WidgetTester t, double ancho) async {
 }
 
 void main() {
+  // Sin navegador en las pruebas: el documento cae a la hoja con «Copiar».
+  abridorDeEnlaces = (_) async => false;
   TestWidgetsFlutterBinding.ensureInitialized();
 
   setUpAll(() async {
@@ -172,7 +176,10 @@ void main() {
       _app(AcercaDePantalla(legal: _LegalFalla(MotivoFalloLegal.desconocido))),
     );
     await t.pumpAndSettle();
-    expect(find.textContaining('No pudimos cargar los documentos'), findsOne);
+    expect(
+      find.textContaining('No pudimos mostrar los documentos legales'),
+      findsOne,
+    );
   });
 
   testWidgets('Licencias abre la página de licencias de la app', (t) async {
