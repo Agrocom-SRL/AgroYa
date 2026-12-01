@@ -9,6 +9,9 @@ import '../domain/negociacion_repositorios.dart';
 
 /// Estado en memoria del mercado y la negociación en modo demo (ADR 0010).
 /// Datos ficticios de Santa Cruz: valles y Chiquitania.
+/// Mensajes por página del chat de la demo, como el `limite` de la app.
+const _ventanaChat = 50;
+
 class AlmacenNegociacionDemo {
   AlmacenNegociacionDemo({
     DateTime Function()? reloj,
@@ -532,9 +535,25 @@ class MensajesDemo implements MensajesRepositorio {
   final AlmacenNegociacionDemo _a;
 
   @override
-  Future<PaginaMensajes> leer(int solicitudId, {int? despues}) =>
+  Future<PaginaMensajes> leer(int solicitudId, {int? despues, int? antes}) =>
       _conRed(_a, () async {
         final todos = _a.mensajesDe(solicitudId);
+        if (antes != null) {
+          final previos = [
+            for (final m in todos)
+              if (antes == 0 || m.id < antes) m,
+          ];
+          final ventana = previos.length > _ventanaChat
+              ? previos.sublist(previos.length - _ventanaChat)
+              : previos;
+          return PaginaMensajes(
+            mensajes: ventana,
+            cursor: todos.isEmpty ? null : todos.last.id,
+            cursorAntes: previos.length > _ventanaChat
+                ? ventana.first.id
+                : null,
+          );
+        }
         return PaginaMensajes(
           mensajes: [
             for (final m in todos)

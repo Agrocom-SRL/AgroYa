@@ -182,8 +182,43 @@ class _CuerpoState extends State<_Cuerpo> {
     }
   }
 
+  String? _primeroAnterior;
+
+  /// Con mensajes más viejos antepuestos la posición de lectura no salta:
+  /// se corrige por lo que creció la lista. Con uno nuevo abajo, se baja.
+  void _alCambiarMensajes(ChatEstado estado) {
+    final primero = estado.mensajes.firstOrNull?.id;
+    final antepuestos =
+        _primeroAnterior != null &&
+        primero != null &&
+        primero != _primeroAnterior &&
+        _scroll.hasClients;
+    _primeroAnterior = primero;
+    if (!antepuestos) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _alFinal());
+      return;
+    }
+    final extentAntes = _scroll.position.maxScrollExtent;
+    final pixelsAntes = _scroll.position.pixels;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!_scroll.hasClients) return;
+      _scroll.jumpTo(
+        pixelsAntes + (_scroll.position.maxScrollExtent - extentAntes),
+      );
+    });
+  }
+
+  /// El chat ya se colocó abajo la primera vez; antes de eso no se piden
+  /// mensajes viejos (la lista arranca arriba, junto al comienzo).
+  bool _yaBajo = false;
+
   void _alFinal() {
     if (!_scroll.hasClients) return;
+    if (!_yaBajo) {
+      _scroll.jumpTo(_scroll.position.maxScrollExtent);
+      setState(() => _yaBajo = true);
+      return;
+    }
     _scroll.animateTo(
       _scroll.position.maxScrollExtent,
       duration: MovimientoCampo.duracion(context, MovimientoCampo.media),
@@ -196,8 +231,7 @@ class _CuerpoState extends State<_Cuerpo> {
     final l10n = AppLocalizations.of(context);
     return BlocConsumer<ChatCubit, ChatEstado>(
       listenWhen: (a, b) => a.mensajes.length != b.mensajes.length,
-      listener: (context, _) =>
-          WidgetsBinding.instance.addPostFrameCallback((_) => _alFinal()),
+      listener: (context, estado) => _alCambiarMensajes(estado),
       builder: (context, estado) {
         final cubit = context.read<ChatCubit>();
         if (estado.fase == FaseChat.cargando) return const _Cargando();
@@ -208,6 +242,7 @@ class _CuerpoState extends State<_Cuerpo> {
             alReintentar: cubit.cargar,
           );
         }
+        final conPie = estado.cursorAntes != null || estado.errorAnteriores;
         final margen = EspaciadoCampo.margenLateral(
           MediaQuery.sizeOf(context).width,
         );
@@ -241,31 +276,50 @@ class _CuerpoState extends State<_Cuerpo> {
                             context,
                           ).chatVacioDetalle,
                         )
-                      : ListView.separated(
-                          controller: _scroll,
-                          padding: EdgeInsets.symmetric(
-                            horizontal: margen,
-                            vertical: EspaciadoCampo.l,
-                          ),
-                          itemCount: estado.mensajes.length,
-                          separatorBuilder: (_, _) =>
-                              const SizedBox(height: EspaciadoCampo.s),
-                          itemBuilder: (context, i) {
-                            final m = estado.mensajes[i];
-                            final nuevoDia =
-                                i == 0 ||
-                                !_mismoDia(
-                                  estado.mensajes[i - 1].creadoEn,
-                                  m.creadoEn,
+                      : CargaAlFinalCampo(
+                          hayMas: _yaBajo && estado.cursorAntes != null,
+                          ocupado: estado.cargandoAnteriores,
+                          conError: estado.errorAnteriores,
+                          alCargarMas: cubit.cargarAnteriores,
+                          alInicio: true,
+                          child: ListView.separated(
+                            controller: _scroll,
+                            padding: EdgeInsets.symmetric(
+                              horizontal: margen,
+                              vertical: EspaciadoCampo.l,
+                            ),
+                            itemCount:
+                                estado.mensajes.length + (conPie ? 1 : 0),
+                            separatorBuilder: (_, _) =>
+                                const SizedBox(height: EspaciadoCampo.s),
+                            itemBuilder: (context, k) {
+                              if (conPie && k == 0) {
+                                return PieDePaginaCampo(
+                                  cargando: estado.cargandoAnteriores,
+                                  error: estado.errorAnteriores
+                                      ? 'No pudimos cargar los mensajes '
+                                            'anteriores.'
+                                      : null,
+                                  onReintentar: cubit.cargarAnteriores,
                                 );
-                            return Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [
-                                if (nuevoDia) _SeparadorDia(dia: m.creadoEn),
-                                _Mensaje(mensaje: m),
-                              ],
-                            );
-                          },
+                              }
+                              final i = conPie ? k - 1 : k;
+                              final m = estado.mensajes[i];
+                              final nuevoDia =
+                                  i == 0 ||
+                                  !_mismoDia(
+                                    estado.mensajes[i - 1].creadoEn,
+                                    m.creadoEn,
+                                  );
+                              return Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  if (nuevoDia) _SeparadorDia(dia: m.creadoEn),
+                                  _Mensaje(mensaje: m),
+                                ],
+                              );
+                            },
+                          ),
                         ),
                 ),
                 _Redactor(

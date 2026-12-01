@@ -68,7 +68,9 @@ abstract interface class NegociacionRepositorio {
 /// Chat con el cliente, abierto desde la adjudicación. Solo texto: las fotos
 /// van como evidencia.
 abstract interface class MensajesRepositorio {
-  Future<PaginaMensajes> leer(int solicitudId, {int? despues});
+  /// Los mensajes posteriores a [despues]; con [antes] (`0` parte del
+  /// final) los más viejos que ese id, para cargar el historial al subir.
+  Future<PaginaMensajes> leer(int solicitudId, {int? despues, int? antes});
 
   Future<MensajeChat> enviar(
     int solicitudId, {

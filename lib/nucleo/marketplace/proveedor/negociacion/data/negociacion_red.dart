@@ -173,10 +173,14 @@ class MensajesRed implements MensajesRepositorio {
   final MarketplaceHttp _http;
 
   @override
-  Future<PaginaMensajes> leer(int solicitudId, {int? despues}) async {
+  Future<PaginaMensajes> leer(
+    int solicitudId, {
+    int? despues,
+    int? antes,
+  }) async {
     final cuerpo = await _http.obtener(
       '/api/solicitudes/$solicitudId/mensajes',
-      query: {'despues': ?despues},
+      query: {'despues': ?despues, 'antes': ?antes, 'limite': 50},
     );
     return PaginaMensajes(
       mensajes: [
@@ -184,6 +188,7 @@ class MensajesRed implements MensajesRepositorio {
           MapeoNegociacion.mensaje(Map<String, dynamic>.from(m as Map)),
       ],
       cursor: (cuerpo['cursor'] as num?)?.toInt(),
+      cursorAntes: (cuerpo['cursor_antes'] as num?)?.toInt(),
       soloLectura: cuerpo['solo_lectura'] == true,
     );
   }

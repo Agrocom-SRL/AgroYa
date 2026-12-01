@@ -20,6 +20,7 @@ class CargaAlFinalCampo extends StatelessWidget {
     this.ocupado = false,
     this.conError = false,
     this.umbral = 240,
+    this.alInicio = false,
     super.key,
   });
 
@@ -36,9 +37,16 @@ class CargaAlFinalCampo extends StatelessWidget {
   final double umbral;
   final VoidCallback alCargarMas;
 
+  /// Pide al acercarse al comienzo de la lista (un chat que se lee de abajo
+  /// hacia arriba) en vez de al final.
+  final bool alInicio;
+
   bool _revisar(ScrollMetrics m) {
     if (!hayMas || ocupado || conError) return false;
-    if (m.maxScrollExtent - m.pixels <= umbral) alCargarMas();
+    final distancia = alInicio
+        ? m.pixels - m.minScrollExtent
+        : m.maxScrollExtent - m.pixels;
+    if (distancia <= umbral) alCargarMas();
     return false;
   }
 

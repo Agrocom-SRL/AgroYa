@@ -48,6 +48,7 @@ class _ChatSinMensajes implements SeguimientoRepositorio {
   Future<PaginaMensajes> mensajes(
     String solicitudId, {
     String? despues,
+    String? antes,
   }) async => const PaginaMensajes(mensajes: []);
 
   @override

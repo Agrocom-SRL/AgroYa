@@ -36,7 +36,7 @@ class _Falla implements BandejaRepositorio {
   final leidas = <int>[];
 
   @override
-  Future<Bandeja> leer() async {
+  Future<Bandeja> leer({Object? desde}) async {
     lecturas++;
     throw falla;
   }
@@ -51,7 +51,8 @@ class _Intermitente extends BandejaDemo {
   bool cae = false;
 
   @override
-  Future<Bandeja> leer() => cae ? throw const SinConexion() : super.leer();
+  Future<Bandeja> leer({Object? desde}) =>
+      cae ? throw const SinConexion() : super.leer(desde: desde);
 }
 
 /// Pantalla amplia: las listas construyen solo lo visible y los chips de

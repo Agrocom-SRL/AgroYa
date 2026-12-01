@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../../l10n/app_localizations.dart';
 import '../../../../ui/componentes/cabecera_verde_campo.dart';
+import '../../../../ui/componentes/carga_al_final_campo.dart';
 import '../../../../ui/componentes/chat_campo.dart';
 import '../../../../ui/componentes/esqueleto_campo.dart';
 import '../../../../ui/paleta_campo.dart';
@@ -109,6 +110,7 @@ class _ChatVistaState extends State<ChatVista> {
     return BlocBuilder<ChatCubit, ChatEstado>(
       builder: (context, estado) {
         final mensajes = estado.mensajes;
+        final conPie = estado.cursorAntes != null || estado.errorAntes;
         return Column(
           children: [
             if (estado.sinRed)
@@ -135,28 +137,47 @@ class _ChatVistaState extends State<ChatVista> {
                       detalle: l10n
                           .proveedorNegociacionEscribeleClienteParaCoordinar,
                     )
-                  : ListView.separated(
-                      // Al revés: el último mensaje queda abajo, junto al
-                      // redactor, sin desplazar a mano.
-                      reverse: true,
-                      padding: const EdgeInsets.all(EspaciadoCampo.l),
-                      itemCount: mensajes.length,
-                      separatorBuilder: (_, _) =>
-                          const SizedBox(height: EspaciadoCampo.s),
-                      itemBuilder: (context, i) {
-                        final j = mensajes.length - 1 - i;
-                        final m = mensajes[j];
-                        final nuevoDia =
-                            j == 0 ||
-                            !_mismoDia(mensajes[j - 1].creadoEn, m.creadoEn);
-                        return Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            if (nuevoDia) _SeparadorDia(dia: m.creadoEn),
-                            _Burbuja(mensaje: m),
-                          ],
-                        );
-                      },
+                  : CargaAlFinalCampo(
+                      // Al revés: el «final» de la lista es el principio
+                      // del chat; al llegar ahí se traen los más viejos.
+                      hayMas: estado.cursorAntes != null,
+                      ocupado: estado.cargandoAntes,
+                      conError: estado.errorAntes,
+                      alCargarMas: context.read<ChatCubit>().cargarAnteriores,
+                      child: ListView.separated(
+                        // Al revés: el último mensaje queda abajo, junto al
+                        // redactor, sin desplazar a mano.
+                        reverse: true,
+                        padding: const EdgeInsets.all(EspaciadoCampo.l),
+                        itemCount: mensajes.length + (conPie ? 1 : 0),
+                        separatorBuilder: (_, _) =>
+                            const SizedBox(height: EspaciadoCampo.s),
+                        itemBuilder: (context, i) {
+                          if (i == mensajes.length) {
+                            return PieDePaginaCampo(
+                              cargando: estado.cargandoAntes,
+                              error: estado.errorAntes
+                                  ? l10n.listaPaginadaReintentar
+                                  : null,
+                              onReintentar: context
+                                  .read<ChatCubit>()
+                                  .cargarAnteriores,
+                            );
+                          }
+                          final j = mensajes.length - 1 - i;
+                          final m = mensajes[j];
+                          final nuevoDia =
+                              j == 0 ||
+                              !_mismoDia(mensajes[j - 1].creadoEn, m.creadoEn);
+                          return Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              if (nuevoDia) _SeparadorDia(dia: m.creadoEn),
+                              _Burbuja(mensaje: m),
+                            ],
+                          );
+                        },
+                      ),
                     ),
             ),
             _Redactor(estado: estado, campo: _texto, alEnviar: _enviar),

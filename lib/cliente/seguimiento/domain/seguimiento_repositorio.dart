@@ -12,8 +12,13 @@ abstract interface class SeguimientoRepositorio {
   /// no está en ejecución.
   Future<UbicacionPiloto?> ubicacionDelPiloto(String solicitudId);
 
-  /// Mensajes posteriores a [despues] (todos si es `null`), en orden.
-  Future<PaginaMensajes> mensajes(String solicitudId, {String? despues});
+  /// Mensajes posteriores a [despues], en orden. Con [antes] (`0` parte del
+  /// final) los más viejos que ese id: el historial al subir el chat.
+  Future<PaginaMensajes> mensajes(
+    String solicitudId, {
+    String? despues,
+    String? antes,
+  });
 
   /// Envía un mensaje. [claveCliente] nace al escribirlo y se reutiliza en
   /// cada reintento: el servidor devuelve el mismo mensaje.
