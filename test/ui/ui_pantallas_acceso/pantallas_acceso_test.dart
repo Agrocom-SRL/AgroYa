@@ -12,9 +12,14 @@ import 'dart:io' show Platform;
 import 'package:agrocom_field/cliente/acceso/data/acceso_demo.dart';
 import 'package:agrocom_field/cliente/acceso/domain/acceso_repositorio.dart'
     hide MotivoFalloAcceso;
+import 'package:agrocom_field/cliente/acceso/presentation/login_cliente_pantalla.dart';
 import 'package:agrocom_field/cliente/acceso/presentation/onboarding_cubit.dart';
 import 'package:agrocom_field/cliente/acceso/presentation/onboarding_pantalla.dart';
 import 'package:agrocom_field/cliente/acceso/presentation/registro_cliente_pantalla.dart';
+import 'package:agrocom_field/nucleo/auth/cuenta/data/cuenta_seguridad_demo.dart';
+import 'package:agrocom_field/nucleo/auth/cuenta/domain/cuenta_seguridad.dart';
+import 'package:agrocom_field/nucleo/auth/cuenta/presentation/cuenta_ya_registrada_pantalla.dart';
+import 'package:agrocom_field/nucleo/auth/cuenta/presentation/recuperar_acceso_pantalla.dart';
 import 'package:agrocom_field/nucleo/camara/selector_imagen.dart';
 import 'package:agrocom_field/nucleo/legal/data/legal_demo.dart';
 import 'package:agrocom_field/nucleo/legal/domain/legal.dart';
@@ -121,6 +126,15 @@ Future<void> _montar(
     final contexto = tester.element(find.byType(MaterialApp));
     for (final f in _fotos) {
       await precacheImage(AssetImage(f), contexto);
+      // El fondo del acceso decodifica al ancho de la pantalla.
+      await precacheImage(
+        ResizeImage.resizeIfNeeded(
+          (tamano.width * 2).round(),
+          null,
+          AssetImage(f),
+        ),
+        contexto,
+      );
     }
   });
   await tester.pump(const Duration(milliseconds: 50));
@@ -434,7 +448,19 @@ void main() {
       ) async {
         await _montar(tester, _registro(), modo: modo);
         Future<void> escribir(String etiqueta, String valor) async {
-          await tester.ensureVisible(find.bySemanticsLabel(etiqueta));
+          await tester.pump(const Duration(milliseconds: 300));
+          // La lista es perezosa y la hoja deja menos alto: se baja hasta
+          // construir el campo.
+          await tester.scrollUntilVisible(
+            find.bySemanticsLabel(etiqueta),
+            120,
+            scrollable: find
+                .descendant(
+                  of: find.byKey(const Key('registro-piloto-lista')),
+                  matching: find.byType(Scrollable),
+                )
+                .first,
+          );
           await tester.enterText(find.bySemanticsLabel(etiqueta), valor);
         }
 
@@ -479,6 +505,18 @@ void main() {
         await escribir('Categoría de habilitación', 'AGRO-2');
         await continuar();
         expect(find.text('3 de 4'), findsOneWidget);
+        tester
+            .state<ScrollableState>(
+              find
+                  .descendant(
+                    of: find.byKey(const Key('registro-piloto-lista')),
+                    matching: find.byType(Scrollable),
+                  )
+                  .first,
+            )
+            .position
+            .jumpTo(0);
+        await tester.pump();
         expect(find.text('Tu equipo'), findsOneWidget);
         await _golden(tester, 'registro_equipo_${nombre}_412x915');
         expect(tester.takeException(), isNull);
@@ -567,6 +605,168 @@ void main() {
         await _golden(tester, 'registro_piloto_revision_${nombre}_360x640');
       }
     });
+  });
+
+  _accesoConFotoDeFondo();
+}
+
+/// La foto de fondo de [ruta] en pantalla (con o sin `cacheWidth`).
+Finder _foto(String ruta) => find.byWidgetPredicate((w) {
+  if (w is! Image) return false;
+  var proveedor = w.image;
+  if (proveedor is ResizeImage) proveedor = proveedor.imageProvider;
+  return proveedor is AssetImage && proveedor.assetName == ruta;
+});
+
+Widget _loginCliente() => RepositoryProvider<AccesoRepositorio>.value(
+  value: AccesoDemo(almacenFijo(), latencia: Duration.zero),
+  child: LoginClientePantalla(alEntrar: (_) {}, alCrearCuenta: () {}),
+);
+
+Widget _registroCliente() => MultiRepositoryProvider(
+  providers: [
+    RepositoryProvider<AccesoRepositorio>.value(
+      value: AccesoDemo(almacenFijo(), latencia: Duration.zero),
+    ),
+    RepositoryProvider<LegalRepositorio>.value(value: LegalDemo()),
+  ],
+  child: RegistroClientePantalla(alEntrar: (_) {}, alVolver: () {}),
+);
+
+Widget _recuperar(AppCuenta app) =>
+    RepositoryProvider<CuentaSeguridadRepositorio>.value(
+      value: CuentaSeguridadDemo(),
+      child: RecuperarAccesoPantalla(app: app),
+    );
+
+Widget _yaRegistrada(AppCuenta app) => CuentaYaRegistradaPantalla(
+  app: app,
+  alIniciarSesion: () {},
+  alRecuperarAcceso: () {},
+);
+
+void _accesoConFotoDeFondo() {
+  group('acceso con foto de fondo', () {
+    final pantallas = <String, (Widget Function(), String)>{
+      'ingreso del cliente': (_loginCliente, ImagenesCampo.perfilCliente),
+      'registro del cliente': (_registroCliente, ImagenesCampo.perfilCliente),
+      'ingreso del piloto': (_puertaPiloto, ImagenesCampo.portadaPiloto),
+      'registro del piloto': (_registro, ImagenesCampo.portadaPiloto),
+      'recuperar acceso del cliente': (
+        () => _recuperar(AppCuenta.cliente),
+        ImagenesCampo.perfilCliente,
+      ),
+      'recuperar acceso del piloto': (
+        () => _recuperar(AppCuenta.proveedor),
+        ImagenesCampo.portadaPiloto,
+      ),
+      'cuenta ya registrada del cliente': (
+        () => _yaRegistrada(AppCuenta.cliente),
+        ImagenesCampo.perfilCliente,
+      ),
+      'cuenta ya registrada del piloto': (
+        () => _yaRegistrada(AppCuenta.proveedor),
+        ImagenesCampo.portadaPiloto,
+      ),
+    };
+
+    for (final MapEntry(key: nombre, value: (construir, foto))
+        in pantallas.entries) {
+      for (final modo in ModoVisualCampo.values) {
+        testWidgets('$nombre lleva su foto de fondo, ${modo.name}', (
+          tester,
+        ) async {
+          await _montar(tester, construir(), modo: modo, tamano: _chico);
+          expect(_foto(foto), findsOneWidget);
+          expect(tester.takeException(), isNull);
+        });
+      }
+    }
+
+    testWidgets('la foto no se mueve ni se deforma con el teclado abierto', (
+      tester,
+    ) async {
+      await _montar(tester, _loginCliente(), tamano: _chico);
+      final antes = tester.getRect(_foto(ImagenesCampo.perfilCliente));
+      tester.view.viewInsets = const FakeViewPadding(bottom: 300 * 2);
+      addTearDown(tester.view.resetViewInsets);
+      await tester.pump();
+      expect(tester.getRect(_foto(ImagenesCampo.perfilCliente)), antes);
+      // El formulario sigue a la vista, por encima del teclado.
+      await tester.ensureVisible(find.byKey(const Key('login-ingresar')));
+      await tester.pump();
+      final boton = tester.getRect(find.byKey(const Key('login-ingresar')));
+      expect(boton.bottom, lessThanOrEqualTo(_chico.height - 300 + 1));
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('el registro del piloto con teclado conserva el formulario', (
+      tester,
+    ) async {
+      await _montar(tester, _registro(), tamano: _chico);
+      final antes = tester.getRect(_foto(ImagenesCampo.portadaPiloto));
+      tester.view.viewInsets = const FakeViewPadding(bottom: 300 * 2);
+      addTearDown(tester.view.resetViewInsets);
+      await tester.pump();
+      expect(tester.getRect(_foto(ImagenesCampo.portadaPiloto)), antes);
+      expect(find.byKey(const Key('registro-piloto-lista')), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    for (final (nombre, construir) in <(String, Widget Function())>[
+      ('ingreso del cliente', _loginCliente),
+      ('registro del cliente', _registroCliente),
+      ('ingreso del piloto', _puertaPiloto),
+      ('registro del piloto', _registro),
+    ]) {
+      testWidgets('$nombre se lee con el texto al 200 %', (tester) async {
+        await _montar(tester, construir(), tamano: _chico, escala: 2);
+        expect(tester.takeException(), isNull);
+        tester.view.viewInsets = const FakeViewPadding(bottom: 300 * 2);
+        addTearDown(tester.view.resetViewInsets);
+        await tester.pump();
+        expect(tester.takeException(), isNull);
+      });
+    }
+
+    for (final tamano in [_chico, _grande]) {
+      final t = _tam(tamano);
+      for (final (modo, nombre) in [
+        (ModoVisualCampo.claro, 'claro'),
+        (ModoVisualCampo.oscuro, 'oscuro'),
+      ]) {
+        testWidgets('golden ingreso del cliente, $nombre $t', (tester) async {
+          await _montar(tester, _loginCliente(), modo: modo, tamano: tamano);
+          await _golden(tester, 'ingreso_cliente_${nombre}_$t');
+        });
+
+        testWidgets('golden registro del cliente, paso 1, $nombre $t', (
+          tester,
+        ) async {
+          await _montar(tester, _registroCliente(), modo: modo, tamano: tamano);
+          await _golden(tester, 'registro_cliente_${nombre}_$t');
+        });
+
+        testWidgets('golden recuperar acceso, cliente y piloto, $nombre $t', (
+          tester,
+        ) async {
+          await _montar(
+            tester,
+            _recuperar(AppCuenta.cliente),
+            modo: modo,
+            tamano: tamano,
+          );
+          await _golden(tester, 'recuperar_cliente_${nombre}_$t');
+          await _montar(
+            tester,
+            _recuperar(AppCuenta.proveedor),
+            modo: modo,
+            tamano: tamano,
+          );
+          await _golden(tester, 'recuperar_piloto_${nombre}_$t');
+        });
+      }
+    }
   });
 }
 

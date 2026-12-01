@@ -250,24 +250,15 @@ class DatosDemo {
         drones: [drones[0], drones[1]],
         resenas: resenasRodrigo,
         documentos: [
-          DocumentoProveedor(
-            nombre: 'Licencia de piloto remoto',
+          const DocumentoProveedor(
+            nombre: 'Cédula de identidad',
+            descripcion: 'Foto de frente y de dorso, legible y sin reflejos.',
             estado: EstadoDocumento.vigente,
-            vence: ahora.add(const Duration(days: 310)),
           ),
-          DocumentoProveedor(
-            nombre: 'Matrícula del dron AGR-T50-014',
+          const DocumentoProveedor(
+            nombre: 'Licencia de conducir',
+            descripcion: 'Opcional. Foto de frente de tu licencia vigente.',
             estado: EstadoDocumento.vigente,
-            vence: ahora.add(const Duration(days: 220)),
-          ),
-          DocumentoProveedor(
-            nombre: 'Seguro de responsabilidad civil',
-            estado: EstadoDocumento.porVencer,
-            vence: ahora.add(const Duration(days: 18)),
-          ),
-          DocumentoProveedor(
-            nombre: 'Certificado de aplicador de agroquímicos',
-            estado: EstadoDocumento.enRevision,
           ),
         ],
       ),

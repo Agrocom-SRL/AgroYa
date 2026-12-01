@@ -8,9 +8,9 @@ Los permisos propios de cada flavor viven en su source set; el manifest común (
 
 | Permiso o característica | `cliente` | `piloto` | Por qué |
 | --- | --- | --- | --- |
-| `INTERNET` | sí | sí | Negociar, sincronizar y subir fotos; el tráfico en claro está prohibido en release |
-| `CAMERA` (+ `uses-feature camera` y `camera.autofocus` con `required=false`) | sí | sí | Fotos de perfil, terreno, avance, documentos y chat. Permiso de ejecución: se pide con el motivo explicado justo antes de abrir la cámara (`lib/nucleo/permisos`). Declarado, el intent de captura exige que esté concedido; sin cámara el dispositivo sigue instalando y elige de galería |
-| `ACCESS_FINE_LOCATION` y `ACCESS_COARSE_LOCATION` | no | sí | Solo el piloto comparte su última posición, durante `en_ejecucion`, y puede desactivarla; también la toma una vez, solo si pulsa el botón de auxilio o reporta una incidencia (ADR 0025). No hay ubicación en segundo plano ni servicio en primer plano. El SOS del cliente usa la ubicación del terreno del servicio y no pide permiso |
+| `INTERNET` | sí | sí | Negociar, rescindir, calificar, chatear y subir fotos; el tráfico en claro está prohibido en release |
+| `CAMERA` (+ `uses-feature camera` y `camera.autofocus` con `required=false`) | sí | sí | Fotos de perfil, terreno, documentos y chat. Permiso de ejecución: se pide con el motivo explicado justo antes de abrir la cámara (`lib/nucleo/permisos`). Declarado, el intent de captura exige que esté concedido; sin cámara el dispositivo sigue instalando y elige de galería |
+| `ACCESS_FINE_LOCATION` y `ACCESS_COARSE_LOCATION` | no | sí | Solo el piloto, para centrar el mapa de solicitudes con «Usar mi ubicación»; la posición se usa en el dispositivo y no se envía ni se guarda. No hay ubicación en segundo plano ni servicio en primer plano. El cliente no pide permiso |
 | `POST_NOTIFICATIONS` | no | sí | El piloto recibe avisos locales de solicitudes nuevas. El cliente no tiene avisos hoy |
 | `uses-feature camera.flash` (`required=false`) | no | sí | Linterna de emergencia del piloto (`torch_light`); no excluye dispositivos sin flash |
 | `USE_BIOMETRIC` | sí | sí | Desbloquear con huella o rostro el token ya guardado (opcional, ADR 0026); lo aporta `local_auth` |
@@ -24,9 +24,9 @@ Nunca al arrancar. `asegurarPermiso` explica el motivo, luego muestra el aviso d
 
 | Permiso | Android | iOS | Dónde se pide |
 | --- | --- | --- | --- |
-| Cámara | todas las versiones (`CAMERA`) | `NSCameraUsageDescription` | Al tomar foto: perfil, terreno, avance, registro del proveedor, chat |
+| Cámara | todas las versiones (`CAMERA`) | `NSCameraUsageDescription` | Al tomar foto: perfil, terreno, registro del proveedor, chat |
 | Galería | no requerido (selector del sistema) | no requerido (PHPicker) | — |
-| Ubicación | `ACCESS_COARSE/FINE_LOCATION` solo `piloto`; en Android 12+ la persona elige aproximada o precisa | `NSLocationWhenInUseUsageDescription` | Piloto: botón «Usar mi ubicación» del mapa de solicitudes y el servicio en ejecución. El mapa funciona sin ella. El cliente no la pide |
+| Ubicación | `ACCESS_COARSE/FINE_LOCATION` solo `piloto`; en Android 12+ la persona elige aproximada o precisa | `NSLocationWhenInUseUsageDescription` | Piloto: botón «Usar mi ubicación» del mapa de solicitudes. El mapa funciona sin ella. El cliente no la pide |
 | Notificaciones | `POST_NOTIFICATIONS` (Android 13+, solo `piloto`) | aviso del sistema | Al activar «Nuevas solicitudes» en avisos |
 
 En el simulador de iOS no hay cámara, así que el aviso de cámara no aparece; en el emulador de Android aparece con el emulador de cámara activo.
@@ -43,9 +43,9 @@ Para ver el manifest fusionado de un flavor: `bin/probar flutter build apk --deb
 
 | Clave | Quién la usa | Texto |
 | --- | --- | --- |
-| `NSCameraUsageDescription` | ambos | Selfie de verificación, documento, fotos del terreno y del avance del servicio, y quién las ve |
+| `NSCameraUsageDescription` | ambos | Selfie de verificación, documento y fotos del terreno, y quién las ve |
 | `NSPhotoLibraryUsageDescription` | ambos | Fotos que la persona elige (perfil, logo, documentos, terreno); no se lee el resto de la galería |
-| `NSLocationWhenInUseUsageDescription` | `piloto` (el cliente nunca la pide) | Nombra «DronAgro Piloto»: la última ubicación se comparte con el cliente solo durante un servicio en ejecución y puede desactivarse; **debe agregar** que también se usa, solo si pulsa el botón de auxilio o reporta una incidencia, para avisar a soporte dónde está (ADR 0025, punto 15) |
+| `NSLocationWhenInUseUsageDescription` | `piloto` (el cliente nunca la pide) | Nombra «DronAgro Piloto»: la ubicación se usa solo mientras la app está abierta y solo si pulsa «Usar mi ubicación», para centrar el mapa; no se envía ni se guarda (ADR 0025, punto 13) |
 
 | `NSFaceIDUsageDescription` | ambos | Desbloquear la sesión en este teléfono si la persona lo activa; la biometría no sale del teléfono (ADR 0026) |
 | `UIBackgroundModes` = `remote-notification` | ambos | Reservado para el push remoto; no hace nada hasta que exista el entitlement `aps-environment` (ADR 0026, punto 5) |

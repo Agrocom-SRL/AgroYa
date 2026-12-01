@@ -35,7 +35,7 @@ Archivo `prompts/NN-nombre-corto.md`. La primera línea declara los metadatos:
 | Clave | Significado |
 |---|---|
 | `rama` | Rama que crea el ciclo desde `develop`; la sesión no la elige |
-| `critica` | `si` activa la sesión verificadora independiente (motor de sync y esquema `drift`) |
+| `critica` | `si` activa la sesión verificadora independiente (rescisión y penalización, verificación de identidad, tokens) |
 | `turno-noche` | `1` activa los congelamientos del hook |
 | `etapas` | Tope de sesiones encadenadas sobre la misma rama |
 | `descongela` | Zonas editables: `tests`, `decisiones`, `claude`, `github` (separadas por coma) |

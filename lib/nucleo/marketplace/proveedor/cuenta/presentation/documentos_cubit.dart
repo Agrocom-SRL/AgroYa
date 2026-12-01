@@ -42,7 +42,12 @@ class ItemDocumento {
       etapa == EtapaDocumento.vencido ||
       etapa == EtapaDocumento.errorEnvio;
 
-  bool get requiereAccion => puedeCapturar;
+  /// La licencia es opcional: sin foto no pide acción.
+  bool get requiereAccion =>
+      puedeCapturar && (tipo.obligatorio || etapa != EtapaDocumento.faltante);
+
+  /// Es un documento que aún no se envió y la cuenta no lo exige.
+  bool get opcional => !tipo.obligatorio;
 }
 
 class DocumentosEstado {
@@ -77,8 +82,8 @@ class DocumentosEstado {
   );
 }
 
-/// La lista de documentos que el servidor pide (`documentos_faltantes`) más
-/// los ya enviados, con la cámara por ítem. La foto se comprime a menos de
+/// La lista fija de documentos del piloto (cédula de identidad y licencia de
+/// conducir) con lo ya enviado al servidor, con la cámara por ítem. La foto se comprime a menos de
 /// 300 KB y vive solo en memoria hasta que se sube: no se guarda en disco ni
 /// en `drift` (ADR 0024, punto 7).
 class DocumentosCubit extends Cubit<DocumentosEstado> {
@@ -91,7 +96,6 @@ class DocumentosCubit extends Cubit<DocumentosEstado> {
 
   int? _proveedorId;
   List<DocumentoEnviado> _enviados = const [];
-  List<TipoDocumentoProveedor> _faltantes = const [];
 
   /// Fotos que fallaron al subir, por tipo, para el reintento.
   final Map<TipoDocumentoProveedor, DocumentoPorSubir> _pendientes = {};
@@ -103,7 +107,6 @@ class DocumentosCubit extends Cubit<DocumentosEstado> {
     try {
       final cuenta = await _repositorio.estado();
       _proveedorId = cuenta.proveedorId;
-      _faltantes = cuenta.documentosFaltantes;
       _enviados = await _repositorio.documentos(cuenta.proveedorId);
       _publicar(cargando: false);
     } on SinConexion {
@@ -124,13 +127,8 @@ class DocumentosCubit extends Cubit<DocumentosEstado> {
     for (final d in _enviados) {
       ultimo.putIfAbsent(d.tipo, () => d);
     }
-    final tipos = <TipoDocumentoProveedor>[
-      ..._faltantes,
-      for (final t in ultimo.keys)
-        if (!_faltantes.contains(t)) t,
-      for (final t in _pendientes.keys)
-        if (!_faltantes.contains(t) && !ultimo.containsKey(t)) t,
-    ];
+    // Siempre los dos: la cédula (obligatoria) y la licencia (opcional).
+    final tipos = TipoDocumentoProveedor.values;
     final items = [for (final tipo in tipos) _item(tipo, ultimo[tipo])];
     if (isClosed) return;
     emit(state.copiarCon(cargando: cargando, items: items, aviso: aviso));
@@ -196,10 +194,6 @@ class DocumentosCubit extends Cubit<DocumentosEstado> {
       final nuevo = await _repositorio.subirDocumento(id, documento);
       _pendientes.remove(tipo);
       _enviados = [nuevo, ..._enviados];
-      _faltantes = [
-        for (final t in _faltantes)
-          if (t != tipo) t,
-      ];
     } on SinConexion {
       _pendientes[tipo] = documento;
       _errores[tipo] = _l10n.documentosErrorSinRed;
