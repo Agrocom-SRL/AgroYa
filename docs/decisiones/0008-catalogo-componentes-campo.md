@@ -10,7 +10,7 @@ El piloto y el auxiliar trabajan al aire libre: sol directo, guantes, el control
 
 ### Alcance
 
-El modo campo es el tema global de los flavors `piloto` y `auxiliar` (`AgrocomThemeCampo.construir()` en el `MaterialApp`) y de todas sus pantallas: login, selector de rol, ofertas, servicio asignado, sesión de vuelo, incidencias, carga, bloqueo de versión y emergencia. Convive con `AgrocomTheme.light()` (ADR 0003), que usa el flavor `cliente`. Ambos lenguajes comparten tokens de espacio y radio en `nucleo/ui`.
+El modo campo es el tema global de los flavors `piloto` y `auxiliar` (`AgrocomThemeCampo.construir()` en el `MaterialApp`) y de todas sus pantallas: login, ofertas, contratos, carga y bloqueo de versión. Convive con `AgrocomTheme.light()` (ADR 0003), que usa el flavor `cliente`. Ambos lenguajes comparten tokens de espacio y radio en `nucleo/ui`.
 
 El modo se expone como una `ThemeExtension` propia (`TemaCampo`) más los tokens `ColoresCampo` y `TipografiaCampo`. Una pantalla no declara colores, radios ni espacios propios.
 
@@ -32,7 +32,7 @@ Contraste medido con la fórmula de luminancia relativa de WCAG:
 
 ### Tipografía
 
-Manrope para texto humano y JetBrains Mono para dato técnico (etiquetas en mayúscula, badges, marcas de tiempo, estado de sync). Son fuentes variables empaquetadas en `assets/fonts/` (SIL OFL 1.1; procedencia en `assets/fonts/FUENTES.md`) y declaradas en `pubspec.yaml`. No se usa el paquete `google_fonts`: resolver fuentes por red en ejecución contradice el funcionamiento sin señal del lote. `TipografiaCampo` define la escala con nombre: `tituloHero`, `tituloPantalla`, `tituloSeccion`, `valorDestacado`, `tituloTarjeta`, `cuerpo`, `cuerpoSecundario`, `etiquetaMono`, `datoMono` y `datoMonoDestacado`. Un ajuste puntual se hace con `copyWith`, nunca redefiniendo la familia en una pantalla.
+Manrope para texto humano y JetBrains Mono para dato técnico (etiquetas en mayúscula, badges, marcas de tiempo). Son fuentes variables empaquetadas en `assets/fonts/` (SIL OFL 1.1; procedencia en `assets/fonts/FUENTES.md`) y declaradas en `pubspec.yaml`. No se usa el paquete `google_fonts`: resolver fuentes por red en ejecución agrega una espera de red al arrancar. `TipografiaCampo` define la escala con nombre: `tituloHero`, `tituloPantalla`, `tituloSeccion`, `valorDestacado`, `tituloTarjeta`, `cuerpo`, `cuerpoSecundario`, `etiquetaMono`, `datoMono` y `datoMonoDestacado`. Un ajuste puntual se hace con `copyWith`, nunca redefiniendo la familia en una pantalla.
 
 ### Catálogo de componentes (`lib/nucleo/ui/componentes/`)
 
@@ -66,7 +66,7 @@ Un archivo por widget, cada uno sobre `TemaCampo`/`ColoresCampo`:
 
 - **Iconografía**: `Icons.*` de Material, nunca glifos Unicode crudos; llevan semántica y accesibilidad.
 - **Radios y espacios**: constantes nombradas en `TemaCampo` (pill 999, tarjeta grande 24 a 26, tarjeta chica 14 a 20, badge 7 a 9).
-- **Datos**: la pantalla muestra solo lo que existe en `drift` o en el contrato de `agrocom-api`; ningún dato de muestra llega a una pantalla real.
+- **Datos**: la pantalla muestra solo lo que existe en el contrato de `agrocom-api`; ningún dato de muestra llega a una pantalla real.
 - **Estados**: cada pantalla define carga, vacío, error, sin red y éxito con los átomos del catálogo.
 - **Pruebas**: cada átomo y cada pantalla tienen golden tests; una vista previa de componentes (`lib/nucleo/ui/vitrina_campo/`) solo es alcanzable en `kDebugMode`.
 
