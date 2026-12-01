@@ -2006,6 +2006,12 @@ abstract class AppLocalizations {
   /// **'Ver seguimiento'**
   String get inicioVerSeguimiento;
 
+  /// No description provided for @inicioVerContrato.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver contrato'**
+  String get inicioVerContrato;
+
   /// No description provided for @inicioCalificar.
   ///
   /// In es, this message translates to:
@@ -3170,7 +3176,7 @@ abstract class AppLocalizations {
   /// No description provided for @solicitudesVerSeguimientoChat.
   ///
   /// In es, this message translates to:
-  /// **'Ver seguimiento y chat'**
+  /// **'Ver contrato y chat'**
   String get solicitudesVerSeguimientoChat;
 
   /// No description provided for @solicitudesCalificarPiloto.
@@ -11156,6 +11162,228 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Al cerrar un servicio con sus hectáreas, queda aquí con el precio final.'**
   String get serviciosFiltroVacioTerminadosDetalle;
+
+  /// No description provided for @seguimientoContratoEnEjecucion.
+  ///
+  /// In es, this message translates to:
+  /// **'Contrato en ejecución'**
+  String get seguimientoContratoEnEjecucion;
+
+  /// No description provided for @seguimientoContratoAdjudicado.
+  ///
+  /// In es, this message translates to:
+  /// **'Contrato adjudicado'**
+  String get seguimientoContratoAdjudicado;
+
+  /// No description provided for @seguimientoTrabajoTerminado.
+  ///
+  /// In es, this message translates to:
+  /// **'Trabajo terminado'**
+  String get seguimientoTrabajoTerminado;
+
+  /// No description provided for @seguimientoContratoRescindido.
+  ///
+  /// In es, this message translates to:
+  /// **'Contrato rescindido'**
+  String get seguimientoContratoRescindido;
+
+  /// No description provided for @seguimientoContratoDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Coordinen en persona y por el chat cómo trabajar el lote.'**
+  String get seguimientoContratoDetalle;
+
+  /// No description provided for @seguimientoPeriodoAcordado.
+  ///
+  /// In es, this message translates to:
+  /// **'Del {desde} al {hasta}'**
+  String seguimientoPeriodoAcordado(String desde, String hasta);
+
+  /// No description provided for @seguimientoLoMarcasTu.
+  ///
+  /// In es, this message translates to:
+  /// **'Lo marcas tú cuando el piloto termina.'**
+  String get seguimientoLoMarcasTu;
+
+  /// No description provided for @seguimientoCuentaComoTeFue.
+  ///
+  /// In es, this message translates to:
+  /// **'Cuenta cómo te fue con el piloto.'**
+  String get seguimientoCuentaComoTeFue;
+
+  /// No description provided for @seguimientoPrecioAcordadoEtiqueta.
+  ///
+  /// In es, this message translates to:
+  /// **'Precio acordado'**
+  String get seguimientoPrecioAcordadoEtiqueta;
+
+  /// No description provided for @seguimientoPrecioAcordadoHa.
+  ///
+  /// In es, this message translates to:
+  /// **'{precio} / ha'**
+  String seguimientoPrecioAcordadoHa(String precio);
+
+  /// No description provided for @seguimientoMontoAcordado.
+  ///
+  /// In es, this message translates to:
+  /// **'Monto acordado'**
+  String get seguimientoMontoAcordado;
+
+  /// No description provided for @seguimientoMontoAcordadoApoyo.
+  ///
+  /// In es, this message translates to:
+  /// **'{hectareas} × {precio} por hectárea. Lo pagas al piloto fuera de la app.'**
+  String seguimientoMontoAcordadoApoyo(String hectareas, String precio);
+
+  /// No description provided for @seguimientoHectareasSolicitadas.
+  ///
+  /// In es, this message translates to:
+  /// **'Hectáreas'**
+  String get seguimientoHectareasSolicitadas;
+
+  /// No description provided for @seguimientoFechas.
+  ///
+  /// In es, this message translates to:
+  /// **'Fechas'**
+  String get seguimientoFechas;
+
+  /// No description provided for @seguimientoDron.
+  ///
+  /// In es, this message translates to:
+  /// **'Dron'**
+  String get seguimientoDron;
+
+  /// No description provided for @seguimientoContacto.
+  ///
+  /// In es, this message translates to:
+  /// **'Contacto'**
+  String get seguimientoContacto;
+
+  /// No description provided for @seguimientoAccionTerminado.
+  ///
+  /// In es, this message translates to:
+  /// **'Trabajo terminado'**
+  String get seguimientoAccionTerminado;
+
+  /// No description provided for @seguimientoAccionRescindir.
+  ///
+  /// In es, this message translates to:
+  /// **'Rescindir contrato'**
+  String get seguimientoAccionRescindir;
+
+  /// No description provided for @seguimientoConfirmarTerminadoTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'¿El trabajo ya terminó?'**
+  String get seguimientoConfirmarTerminadoTitulo;
+
+  /// No description provided for @seguimientoConfirmarTerminadoCuerpo.
+  ///
+  /// In es, this message translates to:
+  /// **'Confirma que el piloto terminó el trabajo. Después podrás calificarlo.'**
+  String get seguimientoConfirmarTerminadoCuerpo;
+
+  /// No description provided for @seguimientoConfirmarTerminadoSi.
+  ///
+  /// In es, this message translates to:
+  /// **'Sí, terminó'**
+  String get seguimientoConfirmarTerminadoSi;
+
+  /// No description provided for @seguimientoRescindirTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Rescindir contrato'**
+  String get seguimientoRescindirTitulo;
+
+  /// No description provided for @seguimientoRescindirAviso.
+  ///
+  /// In es, this message translates to:
+  /// **'Rescindir baja tu calificación. El piloto podrá calificarte.'**
+  String get seguimientoRescindirAviso;
+
+  /// No description provided for @seguimientoRescindirMotivo.
+  ///
+  /// In es, this message translates to:
+  /// **'Motivo'**
+  String get seguimientoRescindirMotivo;
+
+  /// No description provided for @seguimientoRescindirMotivoAyuda.
+  ///
+  /// In es, this message translates to:
+  /// **'Cuéntale al piloto por qué rescindes (10 a 500 caracteres).'**
+  String get seguimientoRescindirMotivoAyuda;
+
+  /// No description provided for @seguimientoRescindirMotivoCorto.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe al menos 10 caracteres.'**
+  String get seguimientoRescindirMotivoCorto;
+
+  /// No description provided for @seguimientoRescindirConfirmar.
+  ///
+  /// In es, this message translates to:
+  /// **'Rescindir'**
+  String get seguimientoRescindirConfirmar;
+
+  /// No description provided for @seguimientoVolver.
+  ///
+  /// In es, this message translates to:
+  /// **'Volver'**
+  String get seguimientoVolver;
+
+  /// No description provided for @seguimientoTerminadoApoyo.
+  ///
+  /// In es, this message translates to:
+  /// **'El trabajo quedó terminado. Pagas lo acordado al piloto fuera de la app.'**
+  String get seguimientoTerminadoApoyo;
+
+  /// No description provided for @seguimientoRescindidoPorTi.
+  ///
+  /// In es, this message translates to:
+  /// **'Rescindiste este contrato: {motivo}'**
+  String seguimientoRescindidoPorTi(String motivo);
+
+  /// No description provided for @seguimientoRescindidoPorPiloto.
+  ///
+  /// In es, this message translates to:
+  /// **'El piloto rescindió este contrato: {motivo}'**
+  String seguimientoRescindidoPorPiloto(String motivo);
+
+  /// No description provided for @seguimientoAccionSinConexion.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin conexión. No se registró el cambio; vuelve a intentarlo cuando tengas red.'**
+  String get seguimientoAccionSinConexion;
+
+  /// No description provided for @seguimientoAccionNoPermitida.
+  ///
+  /// In es, this message translates to:
+  /// **'Este contrato ya no admite esta acción. Mira su estado actualizado.'**
+  String get seguimientoAccionNoPermitida;
+
+  /// No description provided for @seguimientoAccionFallo.
+  ///
+  /// In es, this message translates to:
+  /// **'No pudimos completar la acción. Vuelve a intentarlo en un momento.'**
+  String get seguimientoAccionFallo;
+
+  /// No description provided for @seguimientoContrato.
+  ///
+  /// In es, this message translates to:
+  /// **'Contrato'**
+  String get seguimientoContrato;
+
+  /// No description provided for @seguimientoContrato2.
+  ///
+  /// In es, this message translates to:
+  /// **'el contrato'**
+  String get seguimientoContrato2;
+
+  /// No description provided for @seguimientoCalificacionHito.
+  ///
+  /// In es, this message translates to:
+  /// **'Calificación'**
+  String get seguimientoCalificacionHito;
 }
 
 class _AppLocalizationsDelegate

@@ -25,6 +25,7 @@ import 'package:agrocom_field/cliente/seguimiento/presentation/chat_pantalla.dar
 import 'package:agrocom_field/cliente/seguimiento/presentation/seguimiento_pantalla.dart';
 import 'package:agrocom_field/cliente/solicitudes/domain/solicitud.dart';
 import 'package:agrocom_field/cliente/solicitudes/presentation/historial_pantalla.dart';
+import 'package:agrocom_field/cliente/calificar/presentation/calificar_pantalla.dart';
 import 'package:agrocom_field/cliente/solicitudes/presentation/solicitud_detalle_pantalla.dart';
 import 'package:agrocom_field/nucleo/marketplace/demo/datos_demo.dart';
 import 'package:agrocom_field/nucleo/marketplace/dominio/dominio.dart';
@@ -341,13 +342,12 @@ void main() {
       expect(a.porId('4105')!.estado, EstadoSolicitud.abierta);
     });
 
-    testWidgets('finalizada: muestra el precio final y deja calificar', (
+    testWidgets('finalizada: no ofrece precio final y deja calificar', (
       tester,
     ) async {
       final a = await abrir(tester, '4103');
-      // 64 ha × Bs 125/ha, congelado por el servidor.
-      expect(find.textContaining('8.000', findRichText: true), findsWidgets);
-      expect(find.textContaining('Le pagas al piloto'), findsOneWidget);
+      expect(find.byKey(const ValueKey('precio-final')), findsNothing);
+      expect(find.textContaining('Le pagas al piloto'), findsNothing);
       await tester.tap(find.byKey(const ValueKey('calificar')));
       await asentar(tester);
       await tester.tap(find.bySemanticsLabel('4 estrellas'));
@@ -364,7 +364,7 @@ void main() {
       tester,
     ) async {
       await abrir(tester, '4102');
-      expect(find.text('Ver seguimiento y chat'), findsOneWidget);
+      expect(find.text('Ver contrato y chat'), findsOneWidget);
       expect(find.text('Marcelo Roca Vaca'), findsOneWidget);
       await tester.tap(find.byKey(const ValueKey('ver-seguimiento')));
       await asentar(tester, veces: 10);
@@ -875,11 +875,12 @@ void main() {
   });
 
   group('seguimiento', () {
-    Future<void> abrir(
+    Future<AlmacenDemoCliente> abrir(
       WidgetTester tester,
-      AlmacenDemoCliente almacen,
-      String id,
-    ) async {
+      String id, {
+      AlmacenDemoCliente? existente,
+    }) async {
+      final almacen = existente ?? almacenDePrueba();
       await montar(
         tester,
         flavor: Flavor.cliente,
@@ -890,82 +891,131 @@ void main() {
         ),
         dependencias: dependenciasDePrueba(almacen),
       );
-      await precargarFotos(tester);
       await asentar(tester);
+      return almacen;
     }
 
-    testWidgets('en ejecución muestra el avance, la ubicación y las fotos', (
+    testWidgets('en ejecución es un contrato: sin avance, fotos ni mapa', (
       tester,
     ) async {
-      final almacen = almacenDePrueba();
-      await abrir(tester, almacen, '4102');
-      expect(find.text('61 %'), findsOneWidget);
-      expect(
-        find.textContaining('52 / 85,5 ha', findRichText: true),
-        findsWidgets,
-      );
-      expect(find.byKey(const ValueKey('foto-f1')), findsOneWidget);
-      expect(find.byKey(const ValueKey('foto-f2')), findsOneWidget);
-      // La ubicación va más abajo, bajo la cabecera de pasto.
-      await bajarHasta(tester, find.textContaining('Última ubicación hace'));
-      expect(
-        find.textContaining('Última ubicación hace 1 min'),
-        findsOneWidget,
-      );
-      // Solo un punto: sin ruta, estela ni tiempo estimado.
-      expect(find.textContaining('tiempo estimado'), findsNothing);
-      expect(find.textContaining('ETA'), findsNothing);
+      await abrir(tester, '4102');
+      expect(find.text('Contrato en ejecución'), findsWidgets);
+      expect(find.text('Marcelo Roca Vaca'), findsOneWidget);
+      expect(find.byKey(const ValueKey('piloto-contacto')), findsOneWidget);
+      expect(find.byKey(const ValueKey('piloto-dron')), findsOneWidget);
+      expect(find.byKey(const ValueKey('monto-acordado')), findsOneWidget);
+      expect(find.byKey(const ValueKey('trabajo-terminado')), findsOneWidget);
+      expect(find.byKey(const ValueKey('rescindir-contrato')), findsOneWidget);
+      expect(find.byKey(const ValueKey('abrir-chat')), findsOneWidget);
+      // Nada de la ejecución en el lote.
+      expect(find.textContaining('%'), findsNothing);
+      expect(find.textContaining('todavía no empezó'), findsNothing);
+      expect(find.textContaining('Todavía no hay fotos'), findsNothing);
+      expect(find.text('Dónde está el piloto'), findsNothing);
+      expect(find.textContaining('Inicio de vuelo'), findsNothing);
+      expect(find.textContaining('Cierre y precio final'), findsNothing);
+      expect(find.byKey(const ValueKey('foto-f1')), findsNothing);
     });
 
-    testWidgets('una foto se abre a pantalla completa y se cierra', (
-      tester,
-    ) async {
-      await abrir(tester, almacenDePrueba(), '4102');
-      await tester.dragUntilVisible(
-        find.byKey(const ValueKey('foto-f1')),
-        find.byType(ListView).first,
-        const Offset(0, -150),
-      );
-      await tester.tap(find.byKey(const ValueKey('foto-f1')));
-      await asentar(tester);
-      expect(find.byType(InteractiveViewer), findsOneWidget);
-      await tester.tap(find.byTooltip('Cerrar'));
-      await asentar(tester);
-      expect(find.byType(InteractiveViewer), findsNothing);
-    });
-
-    testWidgets('adjudicada: todavía no empezó y no hay ubicación', (
+    testWidgets('adjudicada antes de la fecha es «Contrato adjudicado»', (
       tester,
     ) async {
       final almacen = almacenDePrueba();
       almacen.adjudicar(almacen.ofertaPorId('of-4101-a')!);
-      await abrir(tester, almacen, '4101');
-      expect(find.textContaining('todavía no empezó'), findsOneWidget);
-      expect(
-        find.textContaining('comparte su ubicación cuando empieza'),
-        findsOneWidget,
-      );
-      expect(find.textContaining('Todavía no hay fotos'), findsOneWidget);
+      await abrir(tester, '4101', existente: almacen);
+      expect(find.text('Contrato adjudicado'), findsOneWidget);
+      expect(find.byKey(const ValueKey('trabajo-terminado')), findsOneWidget);
     });
 
-    testWidgets('terminada: muestra el precio final y quita la ubicación', (
+    testWidgets('«Trabajo terminado» confirma, finaliza y ofrece calificar', (
       tester,
     ) async {
-      await abrir(tester, almacenDePrueba(), '4103');
-      expect(
-        find.byKey(const ValueKey('seguimiento-precio-final')),
-        findsOneWidget,
-      );
-      expect(find.text('Dónde está el piloto'), findsNothing);
+      final almacen = await abrir(tester, '4102');
+      await tester.tap(find.byKey(const ValueKey('trabajo-terminado')));
+      await asentar(tester);
+      expect(find.text('¿El trabajo ya terminó?'), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('confirmar-terminado')));
+      await asentar(tester, veces: 10);
+      expect(almacen.porId('4102')!.estado, EstadoSolicitud.finalizada);
+      expect(find.byType(CalificarPantalla), findsOneWidget);
     });
 
-    testWidgets('el chat se abre desde el seguimiento', (tester) async {
-      await abrir(tester, almacenDePrueba(), '4102');
-      await tester.dragUntilVisible(
-        find.byKey(const ValueKey('abrir-chat')),
-        find.byType(ListView).first,
-        const Offset(0, -200),
+    testWidgets('volver en la confirmación no finaliza', (tester) async {
+      final almacen = await abrir(tester, '4102');
+      await tester.tap(find.byKey(const ValueKey('trabajo-terminado')));
+      await asentar(tester);
+      await tester.tap(find.text('Volver'));
+      await asentar(tester);
+      expect(almacen.porId('4102')!.estado, EstadoSolicitud.enEjecucion);
+    });
+
+    testWidgets('«Rescindir contrato» pide un motivo de al menos 10 letras', (
+      tester,
+    ) async {
+      final almacen = await abrir(tester, '4102');
+      await tester.tap(find.byKey(const ValueKey('rescindir-contrato')));
+      await asentar(tester);
+      expect(
+        find.text(
+          'Rescindir baja tu calificación. El piloto podrá calificarte.',
+        ),
+        findsOneWidget,
       );
+      FilledButton boton() => tester.widget<FilledButton>(
+        find.byKey(const ValueKey('confirmar-rescindir')),
+      );
+      expect(boton().onPressed, isNull);
+      await tester.enterText(
+        find.byKey(const ValueKey('motivo-rescision')),
+        'corto',
+      );
+      await tester.pump();
+      expect(boton().onPressed, isNull);
+      await tester.enterText(
+        find.byKey(const ValueKey('motivo-rescision')),
+        'No se presentó el día acordado',
+      );
+      await tester.pump();
+      expect(boton().onPressed, isNotNull);
+      await tester.tap(find.byKey(const ValueKey('confirmar-rescindir')));
+      await asentar(tester, veces: 10);
+      final s = almacen.porId('4102')!;
+      expect(s.estado, EstadoSolicitud.cancelada);
+      expect(s.rescindidaPor, RescindidaPor.cliente);
+      expect(s.motivoRescision, 'No se presentó el día acordado');
+      // Tras rescindir se puede calificar al piloto.
+      expect(find.byType(CalificarPantalla), findsOneWidget);
+    });
+
+    testWidgets('sin conexión al terminar avisa y no cambia el estado', (
+      tester,
+    ) async {
+      final almacen = await abrir(tester, '4102');
+      almacen.sinRed = true;
+      await tester.tap(find.byKey(const ValueKey('trabajo-terminado')));
+      await asentar(tester);
+      await tester.tap(find.byKey(const ValueKey('confirmar-terminado')));
+      await asentar(tester, veces: 10);
+      expect(find.byKey(const ValueKey('aviso-contrato')), findsOneWidget);
+      almacen.sinRed = false;
+      expect(almacen.porId('4102')!.estado, EstadoSolicitud.enEjecucion);
+    });
+
+    testWidgets('terminada: sin acciones y con «Calificar al piloto»', (
+      tester,
+    ) async {
+      await abrir(tester, '4103');
+      expect(find.byKey(const ValueKey('trabajo-terminado')), findsNothing);
+      expect(find.byKey(const ValueKey('rescindir-contrato')), findsNothing);
+      expect(find.byKey(const ValueKey('calificar-piloto')), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey('seguimiento-precio-final')),
+        findsNothing,
+      );
+    });
+
+    testWidgets('el chat se abre desde el contrato', (tester) async {
+      await abrir(tester, '4102');
       await tester.tap(find.byKey(const ValueKey('abrir-chat')));
       await asentar(tester, veces: 10);
       expect(find.byType(ChatPantalla), findsOneWidget);
@@ -973,12 +1023,42 @@ void main() {
 
     testWidgets('sin conexión al abrir ofrece reintentar', (tester) async {
       final almacen = almacenDePrueba()..sinRed = true;
-      await abrir(tester, almacen, '4102');
+      await abrir(tester, '4102', existente: almacen);
       expect(find.text('Sin conexión'), findsOneWidget);
       almacen.sinRed = false;
       await tester.tap(find.text('Reintentar ahora'));
       await asentar(tester);
-      expect(find.text('61 %'), findsOneWidget);
+      expect(find.text('Contrato en ejecución'), findsWidgets);
+    });
+  });
+
+  group('detalle de una solicitud rescindida', () {
+    testWidgets('muestra quién rescindió y el motivo, y deja calificar', (
+      tester,
+    ) async {
+      final almacen = almacenDePrueba();
+      final s = almacen.porId('4102')!;
+      almacen.reemplazar(
+        s.copiarCon(
+          estado: EstadoSolicitud.cancelada,
+          rescindidaPor: RescindidaPor.proveedor,
+          motivoRescision: 'Se dañó el dron y no hay repuesto',
+        ),
+      );
+      await montar(
+        tester,
+        flavor: Flavor.cliente,
+        pantalla: const SolicitudDetallePantalla(solicitudId: '4102'),
+        dependencias: dependenciasDePrueba(almacen),
+      );
+      await asentar(tester);
+      expect(
+        find.textContaining(
+          'El piloto rescindió este contrato: Se dañó el dron y no hay repuesto',
+        ),
+        findsOneWidget,
+      );
+      expect(find.byKey(const ValueKey('calificar')), findsOneWidget);
     });
   });
 

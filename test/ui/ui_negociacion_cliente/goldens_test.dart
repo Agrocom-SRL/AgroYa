@@ -11,7 +11,6 @@
 // Solo corren en macOS (el render de texto difiere en Linux).
 
 import 'dart:async';
-import 'dart:typed_data';
 
 import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
@@ -27,9 +26,6 @@ import 'package:agrocom_field/cliente/ofertas/domain/ofertas_repositorio.dart';
 import 'package:agrocom_field/cliente/ofertas/presentation/ofertas_cubit.dart';
 import 'package:agrocom_field/cliente/ofertas/presentation/ofertas_pantalla.dart';
 import 'package:agrocom_field/cliente/problema/presentation/reportar_problema_pantalla.dart';
-import 'package:agrocom_field/cliente/seguimiento/data/seguimiento_demo.dart';
-import 'package:agrocom_field/cliente/seguimiento/domain/seguimiento.dart';
-import 'package:agrocom_field/cliente/seguimiento/domain/seguimiento_repositorio.dart';
 import 'package:agrocom_field/cliente/seguimiento/presentation/chat_pantalla.dart';
 import 'package:agrocom_field/cliente/seguimiento/presentation/seguimiento_pantalla.dart';
 import 'package:agrocom_field/cliente/solicitar/data/solicitud_demo.dart';
@@ -86,48 +82,6 @@ class _CuentaPendiente implements CuentaRepositorio {
     serviciosTotales: _almacen.solicitudes.length,
     estado: EstadoCuentaCliente.pendiente,
   );
-}
-
-/// Seguimiento que delega en la demo pero decide la ubicación del piloto.
-class _SeguimientoConUbicacion implements SeguimientoRepositorio {
-  _SeguimientoConUbicacion(this._base, this._ubicacion);
-
-  final SeguimientoRepositorio _base;
-  final UbicacionPiloto? Function(UbicacionPiloto?) _ubicacion;
-
-  @override
-  Future<AvanceServicio> avance(String id) => _base.avance(id);
-
-  @override
-  Future<UbicacionPiloto?> ubicacionDelPiloto(String id) async =>
-      _ubicacion(await _base.ubicacionDelPiloto(id));
-
-  @override
-  Future<PaginaMensajes> mensajes(String id, {String? despues}) =>
-      _base.mensajes(id, despues: despues);
-
-  @override
-  Future<MensajeChat> enviarMensaje(
-    String id, {
-    required String texto,
-    required String claveCliente,
-  }) => _base.enviarMensaje(id, texto: texto, claveCliente: claveCliente);
-
-  @override
-  Future<MensajeChat> enviarFoto(
-    String id, {
-    required Uint8List bytes,
-    required String claveCliente,
-    String? pie,
-  }) =>
-      _base.enviarFoto(id, bytes: bytes, claveCliente: claveCliente, pie: pie);
-
-  @override
-  Future<Uint8List> archivo(String ruta) => _base.archivo(ruta);
-
-  @override
-  Future<void> marcarLeidos(String id, String cursor) =>
-      _base.marcarLeidos(id, cursor);
 }
 
 /// Decodifica las fotos empaquetadas que ya están en pantalla (las del
@@ -561,48 +515,29 @@ void main() {
       );
     });
 
-    unica('seguimiento_ubicacion_vieja', (tester, v) async {
+    unica('seguimiento_rescindido_por_el_piloto', (tester, v) async {
       final almacen = almacenDePrueba();
-      await abrir(
-        tester,
-        almacen,
-        _seguimiento('4102'),
-        v,
-        conFotos: true,
-        deps: (a) => dependenciasDePrueba(
-          a,
-          seguimiento: _SeguimientoConUbicacion(
-            SeguimientoDemo(a, latencia: Duration.zero),
-            (u) => u == null
-                ? null
-                : UbicacionPiloto(
-                    punto: u.punto,
-                    capturadaEn: u.capturadaEn.subtract(
-                      const Duration(minutes: 20),
-                    ),
-                    vigente: false,
-                  ),
-          ),
+      final s = almacen.porId('4102')!;
+      almacen.reemplazar(
+        s.copiarCon(
+          estado: EstadoSolicitud.cancelada,
+          rescindidaPor: RescindidaPor.proveedor,
+          motivoRescision: 'Se dañó el dron y no hay repuesto esta semana.',
         ),
       );
+      await abrir(tester, almacen, _seguimiento('4102'), v);
     });
 
-    unica('seguimiento_sin_ubicacion', (tester, v) async {
-      final almacen = almacenDePrueba();
-      await abrir(
-        tester,
-        almacen,
-        _seguimiento('4102'),
-        v,
-        conFotos: true,
-        deps: (a) => dependenciasDePrueba(
-          a,
-          seguimiento: _SeguimientoConUbicacion(
-            SeguimientoDemo(a, latencia: Duration.zero),
-            (_) => null,
-          ),
-        ),
-      );
+    unica('seguimiento_rescindir_dialogo', (tester, v) async {
+      await abrir(tester, almacenDePrueba(), _seguimiento('4102'), v);
+      await tester.tap(find.byKey(const ValueKey('rescindir-contrato')));
+      await asentar(tester);
+    });
+
+    unica('seguimiento_terminado_dialogo', (tester, v) async {
+      await abrir(tester, almacenDePrueba(), _seguimiento('4102'), v);
+      await tester.tap(find.byKey(const ValueKey('trabajo-terminado')));
+      await asentar(tester);
     });
 
     unica('seguimiento_cargando', (tester, v) async {

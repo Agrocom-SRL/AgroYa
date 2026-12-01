@@ -519,18 +519,7 @@ class _Encabezado extends StatelessWidget {
               Positioned.fill(
                 child: DecoratedBox(
                   decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: [
-                        paleta.cabecera.withValues(
-                          alpha: CabeceraVerdeCampo.opacidadVeloPastoArriba,
-                        ),
-                        paleta.cabecera.withValues(
-                          alpha: CabeceraVerdeCampo.opacidadVeloPastoAbajo,
-                        ),
-                      ],
-                    ),
+                    gradient: CabeceraVerdeCampo.veloPasto(paleta),
                   ),
                 ),
               ),

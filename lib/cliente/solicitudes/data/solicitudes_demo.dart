@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:decimal/decimal.dart';
 
+import '../../../nucleo/marketplace/dominio/dominio.dart';
 import '../../demo/almacen_demo_cliente.dart';
 import '../domain/solicitud.dart';
 import '../domain/solicitudes_repositorio.dart';
@@ -49,7 +50,11 @@ class SolicitudesDemo implements SolicitudesRepositorio {
   }
 
   @override
-  Future<void> cambiarPrecio(String id, Decimal precioHa) async {
+  Future<void> cambiarPrecio(
+    String id,
+    Decimal precioHa, {
+    String? justificacion,
+  }) async {
     await Future<void>.delayed(latencia);
     _almacen.exigirRed();
     final s = _almacen.porId(id);
@@ -73,5 +78,51 @@ class SolicitudesDemo implements SolicitudesRepositorio {
     final s = _almacen.porId(id);
     if (s == null || s.estado != EstadoSolicitud.expirada) return;
     _almacen.reemplazar(s.copiarCon(estado: EstadoSolicitud.abierta));
+  }
+
+  @override
+  Future<void> finalizar(String id) async {
+    await Future<void>.delayed(latencia);
+    _almacen.exigirRed();
+    final s = _almacen.porId(id);
+    if (s == null) return;
+    if (s.estado != EstadoSolicitud.adjudicada &&
+        s.estado != EstadoSolicitud.enEjecucion) {
+      throw const OperacionRechazada(
+        'Este contrato ya no se puede marcar como terminado.',
+        codigo: 409,
+        motivo: 'estado_no_permite_finalizar',
+      );
+    }
+    _almacen.reemplazar(
+      s.copiarCon(
+        estado: EstadoSolicitud.finalizada,
+        montoFinal: s.montoAcordado ?? s.totalEstimado,
+      ),
+    );
+  }
+
+  @override
+  Future<void> rescindir(String id, String motivo) async {
+    await Future<void>.delayed(latencia);
+    _almacen.exigirRed();
+    final s = _almacen.porId(id);
+    if (s == null) return;
+    if (s.estado != EstadoSolicitud.adjudicada &&
+        s.estado != EstadoSolicitud.enEjecucion) {
+      throw const OperacionRechazada(
+        'Este contrato ya no se puede rescindir.',
+        codigo: 409,
+        motivo: 'estado_no_permite_rescindir',
+      );
+    }
+    _almacen.reemplazar(
+      s.copiarCon(
+        estado: EstadoSolicitud.cancelada,
+        rescindidaPor: RescindidaPor.cliente,
+        motivoRescision: motivo.trim(),
+        rescindidaEn: _almacen.ahora,
+      ),
+    );
   }
 }

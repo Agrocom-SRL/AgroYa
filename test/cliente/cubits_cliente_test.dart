@@ -541,28 +541,70 @@ void main() {
 
   group('SeguimientoCubit', () {
     SeguimientoCubit crear(String id) => SeguimientoCubit(
-      seguimiento: SeguimientoDemo(almacen, latencia: Duration.zero),
       solicitudes: SolicitudesDemo(almacen, latencia: Duration.zero),
       solicitudId: id,
       intervalo: null,
     );
 
-    test('en ejecución trae el avance, las fotos y la ubicación', () async {
+    test('en ejecución carga el contrato con su precio acordado', () async {
       final cubit = crear('4102');
       await cubit.cargar();
       expect(cubit.state.fase, FaseSeguimiento.listo);
-      expect(cubit.state.avance!.porcentaje, Decimal.parse('60.82'));
-      expect(cubit.state.avance!.fotos, hasLength(2));
-      expect(cubit.state.ubicacion, isNotNull);
-      expect(cubit.state.ubicacion!.vigente, isTrue);
+      expect(cubit.state.solicitud!.estado, EstadoSolicitud.enEjecucion);
+      expect(cubit.state.solicitud!.montoAcordado, isNotNull);
       await cubit.close();
     });
 
-    test('una solicitud terminada no muestra ubicación', () async {
+    test('finalizar pasa a finalizada con el monto acordado', () async {
+      final cubit = crear('4102');
+      await cubit.cargar();
+      expect(await cubit.finalizar(), isTrue);
+      final s = cubit.state.solicitud!;
+      expect(s.estado, EstadoSolicitud.finalizada);
+      expect(s.montoFinal, s.montoAcordado);
+      expect(cubit.state.enCurso, isFalse);
+      await cubit.close();
+    });
+
+    test('finalizar dos veces: el segundo 409 se explica', () async {
+      final cubit = crear('4102');
+      await cubit.cargar();
+      await cubit.finalizar();
+      expect(await cubit.finalizar(), isFalse);
+      expect(cubit.state.fallo, FalloContrato.noPermitido);
+      await cubit.close();
+    });
+
+    test('rescindir cancela con quién y el motivo', () async {
+      final cubit = crear('4102');
+      await cubit.cargar();
+      expect(await cubit.rescindir('  No llegó el día acordado  '), isTrue);
+      final s = cubit.state.solicitud!;
+      expect(s.estado, EstadoSolicitud.cancelada);
+      expect(s.rescindidaPor, RescindidaPor.cliente);
+      expect(s.motivoRescision, 'No llegó el día acordado');
+      expect(s.rescindida, isTrue);
+      expect(s.calificable, isTrue);
+      await cubit.close();
+    });
+
+    test('rescindir un contrato ya terminado es un 409', () async {
       final cubit = crear('4103');
       await cubit.cargar();
-      expect(cubit.state.ubicacion, isNull);
-      expect(cubit.state.avance!.progreso, 1.0);
+      expect(await cubit.rescindir('Ya no lo necesito más'), isFalse);
+      expect(cubit.state.fallo, FalloContrato.noPermitido);
+      await cubit.close();
+    });
+
+    test('sin red, finalizar y rescindir avisan y no cambian nada', () async {
+      final cubit = crear('4102');
+      await cubit.cargar();
+      almacen.sinRed = true;
+      expect(await cubit.finalizar(), isFalse);
+      expect(cubit.state.fallo, FalloContrato.sinConexion);
+      expect(await cubit.rescindir('Motivo de prueba'), isFalse);
+      expect(cubit.state.fallo, FalloContrato.sinConexion);
+      expect(cubit.state.solicitud!.estado, EstadoSolicitud.enEjecucion);
       await cubit.close();
     });
 
@@ -573,7 +615,6 @@ void main() {
       await cubit.actualizar();
       expect(cubit.state.fase, FaseSeguimiento.listo);
       expect(cubit.state.sinConexion, isTrue);
-      expect(cubit.state.avance, isNotNull);
       almacen.sinRed = false;
       await cubit.actualizar();
       expect(cubit.state.sinConexion, isFalse);

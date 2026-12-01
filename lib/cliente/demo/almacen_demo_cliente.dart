@@ -175,6 +175,17 @@ class AlmacenDemoCliente {
         ronda: o.ronda,
       );
 
+  /// Celular de relleno del piloto, estable por proveedor.
+  static String _telefonoDemo(String proveedorId) {
+    final n = proveedorId.codeUnits.fold<int>(0, (a, c) => a * 31 + c) % 10000;
+    return '+591 7123 ${n.toString().padLeft(4, '0')}';
+  }
+
+  static String? _nombreDron(ProveedorOfertante p) {
+    final nombre = [?p.marcaDron, ?p.modeloDron].join(' ').trim();
+    return nombre.isEmpty ? null : nombre;
+  }
+
   /// Adjudica la solicitud a [oferta]: las demás ofertas vigentes se cierran
   /// y se abre el chat con el piloto.
   void adjudicar(OfertaRecibida oferta) {
@@ -212,6 +223,8 @@ class AlmacenDemoCliente {
           CambioEstado(estado: EstadoSolicitud.adjudicada, momento: ahora),
         ],
         nombreProveedor: oferta.proveedor.nombre,
+        telefonoProveedor: _telefonoDemo(oferta.proveedor.id),
+        dronProveedor: _nombreDron(oferta.proveedor),
       ),
     );
     _avances[s.id] = AvanceServicio.vacio(s.hectareas);
@@ -433,6 +446,7 @@ class AlmacenDemoCliente {
       String? nombreProveedor,
       int? puntaje,
       String? motivo,
+      String? dron,
       required List<CambioEstado> historial,
     }) => Solicitud(
       id: id,
@@ -460,6 +474,10 @@ class AlmacenDemoCliente {
       nombreProveedor: nombreProveedor,
       puntajeDelCliente: puntaje,
       motivoCancelacion: motivo,
+      telefonoProveedor: proveedorId == null
+          ? null
+          : _telefonoDemo(proveedorId),
+      dronProveedor: dron,
     );
 
     // 1. Abierta con tres ofertas para comparar.
@@ -540,6 +558,7 @@ class AlmacenDemoCliente {
       porcentaje: _d('60.82'),
       proveedorId: marcelo.id,
       nombreProveedor: marcelo.nombre,
+      dron: drones[1 % drones.length].modelo,
       historial: [
         CambioEstado(
           estado: EstadoSolicitud.abierta,

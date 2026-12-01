@@ -1170,6 +1170,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get inicioVerSeguimiento => 'Ver seguimiento';
 
   @override
+  String get inicioVerContrato => 'Ver contrato';
+
+  @override
   String get inicioCalificar => 'Calificar';
 
   @override
@@ -1902,7 +1905,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get solicitudesVerLasOfertas => 'Ver las ofertas';
 
   @override
-  String get solicitudesVerSeguimientoChat => 'Ver seguimiento y chat';
+  String get solicitudesVerSeguimientoChat => 'Ver contrato y chat';
 
   @override
   String get solicitudesCalificarPiloto => 'Calificar al piloto';
@@ -6913,4 +6916,134 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get serviciosFiltroVacioTerminadosDetalle =>
       'Al cerrar un servicio con sus hectáreas, queda aquí con el precio final.';
+
+  @override
+  String get seguimientoContratoEnEjecucion => 'Contrato en ejecución';
+
+  @override
+  String get seguimientoContratoAdjudicado => 'Contrato adjudicado';
+
+  @override
+  String get seguimientoTrabajoTerminado => 'Trabajo terminado';
+
+  @override
+  String get seguimientoContratoRescindido => 'Contrato rescindido';
+
+  @override
+  String get seguimientoContratoDetalle =>
+      'Coordinen en persona y por el chat cómo trabajar el lote.';
+
+  @override
+  String seguimientoPeriodoAcordado(String desde, String hasta) {
+    return 'Del $desde al $hasta';
+  }
+
+  @override
+  String get seguimientoLoMarcasTu => 'Lo marcas tú cuando el piloto termina.';
+
+  @override
+  String get seguimientoCuentaComoTeFue => 'Cuenta cómo te fue con el piloto.';
+
+  @override
+  String get seguimientoPrecioAcordadoEtiqueta => 'Precio acordado';
+
+  @override
+  String seguimientoPrecioAcordadoHa(String precio) {
+    return '$precio / ha';
+  }
+
+  @override
+  String get seguimientoMontoAcordado => 'Monto acordado';
+
+  @override
+  String seguimientoMontoAcordadoApoyo(String hectareas, String precio) {
+    return '$hectareas × $precio por hectárea. Lo pagas al piloto fuera de la app.';
+  }
+
+  @override
+  String get seguimientoHectareasSolicitadas => 'Hectáreas';
+
+  @override
+  String get seguimientoFechas => 'Fechas';
+
+  @override
+  String get seguimientoDron => 'Dron';
+
+  @override
+  String get seguimientoContacto => 'Contacto';
+
+  @override
+  String get seguimientoAccionTerminado => 'Trabajo terminado';
+
+  @override
+  String get seguimientoAccionRescindir => 'Rescindir contrato';
+
+  @override
+  String get seguimientoConfirmarTerminadoTitulo => '¿El trabajo ya terminó?';
+
+  @override
+  String get seguimientoConfirmarTerminadoCuerpo =>
+      'Confirma que el piloto terminó el trabajo. Después podrás calificarlo.';
+
+  @override
+  String get seguimientoConfirmarTerminadoSi => 'Sí, terminó';
+
+  @override
+  String get seguimientoRescindirTitulo => 'Rescindir contrato';
+
+  @override
+  String get seguimientoRescindirAviso =>
+      'Rescindir baja tu calificación. El piloto podrá calificarte.';
+
+  @override
+  String get seguimientoRescindirMotivo => 'Motivo';
+
+  @override
+  String get seguimientoRescindirMotivoAyuda =>
+      'Cuéntale al piloto por qué rescindes (10 a 500 caracteres).';
+
+  @override
+  String get seguimientoRescindirMotivoCorto =>
+      'Escribe al menos 10 caracteres.';
+
+  @override
+  String get seguimientoRescindirConfirmar => 'Rescindir';
+
+  @override
+  String get seguimientoVolver => 'Volver';
+
+  @override
+  String get seguimientoTerminadoApoyo =>
+      'El trabajo quedó terminado. Pagas lo acordado al piloto fuera de la app.';
+
+  @override
+  String seguimientoRescindidoPorTi(String motivo) {
+    return 'Rescindiste este contrato: $motivo';
+  }
+
+  @override
+  String seguimientoRescindidoPorPiloto(String motivo) {
+    return 'El piloto rescindió este contrato: $motivo';
+  }
+
+  @override
+  String get seguimientoAccionSinConexion =>
+      'Sin conexión. No se registró el cambio; vuelve a intentarlo cuando tengas red.';
+
+  @override
+  String get seguimientoAccionNoPermitida =>
+      'Este contrato ya no admite esta acción. Mira su estado actualizado.';
+
+  @override
+  String get seguimientoAccionFallo =>
+      'No pudimos completar la acción. Vuelve a intentarlo en un momento.';
+
+  @override
+  String get seguimientoContrato => 'Contrato';
+
+  @override
+  String get seguimientoContrato2 => 'el contrato';
+
+  @override
+  String get seguimientoCalificacionHito => 'Calificación';
 }
