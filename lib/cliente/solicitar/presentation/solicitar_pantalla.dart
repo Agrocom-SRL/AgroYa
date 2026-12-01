@@ -215,42 +215,43 @@ class _VistaSolicitar extends StatelessWidget {
           enviando: estado.enviando,
           mensaje: AppLocalizations.of(context).envioPublicandoSolicitud,
           child: SafeArea(
-          top: false,
-          child: LayoutBuilder(
-            builder: (context, limites) {
-              final dividido =
-                  ClasePantallaCampo.deAncho(limites.maxWidth) ==
-                  ClasePantallaCampo.expandido;
-              Widget conBanda(Widget cuerpo) => Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  _Encabezado(estado: estado, conPaso: false),
-                  Expanded(child: cuerpo),
-                ],
-              );
-              return switch (estado.carga) {
-                CargaSolicitud.cargando => conBanda(
-                  _Cargando(dividido: dividido),
-                ),
-                CargaSolicitud.error => conBanda(
-                  _ErrorDeCarga(
-                    alReintentar: context.read<SolicitarCubit>().cargar,
+            top: false,
+            child: LayoutBuilder(
+              builder: (context, limites) {
+                final dividido =
+                    ClasePantallaCampo.deAncho(limites.maxWidth) ==
+                    ClasePantallaCampo.expandido;
+                Widget conBanda(Widget cuerpo) => Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    _Encabezado(estado: estado, conPaso: false),
+                    Expanded(child: cuerpo),
+                  ],
+                );
+                return switch (estado.carga) {
+                  CargaSolicitud.cargando => conBanda(
+                    _Cargando(dividido: dividido),
                   ),
-                ),
-                CargaSolicitud.lista =>
-                  dividido
-                      ? _Dividido(estado: estado)
-                      : Align(
-                          alignment: Alignment.topCenter,
-                          child: ConstrainedBox(
-                            constraints: const BoxConstraints(maxWidth: 720),
-                            child: _Columna(estado: estado, conMapa: true),
+                  CargaSolicitud.error => conBanda(
+                    _ErrorDeCarga(
+                      alReintentar: context.read<SolicitarCubit>().cargar,
+                    ),
+                  ),
+                  CargaSolicitud.lista =>
+                    dividido
+                        ? _Dividido(estado: estado)
+                        : Align(
+                            alignment: Alignment.topCenter,
+                            child: ConstrainedBox(
+                              constraints: const BoxConstraints(maxWidth: 720),
+                              child: _Columna(estado: estado, conMapa: true),
+                            ),
                           ),
-                        ),
-              };
-            },
+                };
+              },
+            ),
           ),
-        ));
+        );
       },
     );
   }

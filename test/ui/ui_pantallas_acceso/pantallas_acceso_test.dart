@@ -371,9 +371,7 @@ void main() {
       expect(elegido, RolElegido.piloto);
     });
 
-    testWidgets('el botón anuncia Enviando… mientras carga', (
-      tester,
-    ) async {
+    testWidgets('el botón anuncia Enviando… mientras carga', (tester) async {
       await _montar(
         tester,
         ElegirRolPantalla(
