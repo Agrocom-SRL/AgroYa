@@ -258,7 +258,46 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get nuevaPropiedadTitulo => 'Agregar propiedad';
+  String get nuevaPropiedadUbicarTitulo => 'Ubica tu propiedad';
+
+  @override
+  String get nuevaPropiedadDatosTitulo => 'Datos de la propiedad';
+
+  @override
+  String nuevaPropiedadPaso(int paso, int total) {
+    return 'Paso $paso de $total';
+  }
+
+  @override
+  String get nuevaPropiedadUsarPunto => 'Usar este punto';
+
+  @override
+  String get nuevaPropiedadCambiarUbicacion => 'Cambiar ubicación';
+
+  @override
+  String get nuevaPropiedadMiniaturaAccesible => 'Punto elegido en el mapa';
+
+  @override
+  String get nuevaPropiedadFaltaNombre => 'Escribe el nombre de la propiedad.';
+
+  @override
+  String get nuevaPropiedadFaltaHectareas => 'Escribe las hectáreas.';
+
+  @override
+  String get nuevaPropiedadFaltaCultivo => 'Elige el cultivo.';
+
+  @override
+  String get nuevaPropiedadSalirPregunta => '¿Salir sin guardar?';
+
+  @override
+  String get nuevaPropiedadSalirAviso =>
+      'Lo que escribiste de esta propiedad se perderá.';
+
+  @override
+  String get nuevaPropiedadSeguir => 'Seguir aquí';
+
+  @override
+  String get nuevaPropiedadSalir => 'Salir';
 
   @override
   String get nuevaPropiedadAyudaMapa =>
@@ -337,21 +376,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String get nuevaPropiedadGuardar => 'Guardar propiedad';
 
   @override
-  String get nuevaPropiedadCompletar =>
-      'Completa el nombre, las hectáreas y el cultivo para guardar.';
-
-  @override
   String get nuevaPropiedadSinRed =>
       'No hay conexión y la propiedad no se guardó. Revisa tu señal y vuelve a intentarlo: lo que escribiste se conserva.';
-
-  @override
-  String get nuevaPropiedadUbicarTitulo => 'Ubica la entrada del campo';
-
-  @override
-  String get nuevaPropiedadUbicacionElegida => 'Punto elegido';
-
-  @override
-  String get nuevaPropiedadConfirmarUbicacion => 'Confirmar ubicación';
 
   @override
   String get nuevaPropiedadErrorGeneral =>

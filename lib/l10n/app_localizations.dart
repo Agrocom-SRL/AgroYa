@@ -508,11 +508,83 @@ abstract class AppLocalizations {
   /// **'Guardamos «{nombre}» en tus propiedades.'**
   String propiedadesGuardada(String nombre);
 
-  /// No description provided for @nuevaPropiedadTitulo.
+  /// No description provided for @nuevaPropiedadUbicarTitulo.
   ///
   /// In es, this message translates to:
-  /// **'Agregar propiedad'**
-  String get nuevaPropiedadTitulo;
+  /// **'Ubica tu propiedad'**
+  String get nuevaPropiedadUbicarTitulo;
+
+  /// No description provided for @nuevaPropiedadDatosTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Datos de la propiedad'**
+  String get nuevaPropiedadDatosTitulo;
+
+  /// No description provided for @nuevaPropiedadPaso.
+  ///
+  /// In es, this message translates to:
+  /// **'Paso {paso} de {total}'**
+  String nuevaPropiedadPaso(int paso, int total);
+
+  /// No description provided for @nuevaPropiedadUsarPunto.
+  ///
+  /// In es, this message translates to:
+  /// **'Usar este punto'**
+  String get nuevaPropiedadUsarPunto;
+
+  /// No description provided for @nuevaPropiedadCambiarUbicacion.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambiar ubicación'**
+  String get nuevaPropiedadCambiarUbicacion;
+
+  /// No description provided for @nuevaPropiedadMiniaturaAccesible.
+  ///
+  /// In es, this message translates to:
+  /// **'Punto elegido en el mapa'**
+  String get nuevaPropiedadMiniaturaAccesible;
+
+  /// No description provided for @nuevaPropiedadFaltaNombre.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe el nombre de la propiedad.'**
+  String get nuevaPropiedadFaltaNombre;
+
+  /// No description provided for @nuevaPropiedadFaltaHectareas.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe las hectáreas.'**
+  String get nuevaPropiedadFaltaHectareas;
+
+  /// No description provided for @nuevaPropiedadFaltaCultivo.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige el cultivo.'**
+  String get nuevaPropiedadFaltaCultivo;
+
+  /// No description provided for @nuevaPropiedadSalirPregunta.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Salir sin guardar?'**
+  String get nuevaPropiedadSalirPregunta;
+
+  /// No description provided for @nuevaPropiedadSalirAviso.
+  ///
+  /// In es, this message translates to:
+  /// **'Lo que escribiste de esta propiedad se perderá.'**
+  String get nuevaPropiedadSalirAviso;
+
+  /// No description provided for @nuevaPropiedadSeguir.
+  ///
+  /// In es, this message translates to:
+  /// **'Seguir aquí'**
+  String get nuevaPropiedadSeguir;
+
+  /// No description provided for @nuevaPropiedadSalir.
+  ///
+  /// In es, this message translates to:
+  /// **'Salir'**
+  String get nuevaPropiedadSalir;
 
   /// No description provided for @nuevaPropiedadAyudaMapa.
   ///
@@ -652,35 +724,11 @@ abstract class AppLocalizations {
   /// **'Guardar propiedad'**
   String get nuevaPropiedadGuardar;
 
-  /// No description provided for @nuevaPropiedadCompletar.
-  ///
-  /// In es, this message translates to:
-  /// **'Completa el nombre, las hectáreas y el cultivo para guardar.'**
-  String get nuevaPropiedadCompletar;
-
   /// No description provided for @nuevaPropiedadSinRed.
   ///
   /// In es, this message translates to:
   /// **'No hay conexión y la propiedad no se guardó. Revisa tu señal y vuelve a intentarlo: lo que escribiste se conserva.'**
   String get nuevaPropiedadSinRed;
-
-  /// No description provided for @nuevaPropiedadUbicarTitulo.
-  ///
-  /// In es, this message translates to:
-  /// **'Ubica la entrada del campo'**
-  String get nuevaPropiedadUbicarTitulo;
-
-  /// No description provided for @nuevaPropiedadUbicacionElegida.
-  ///
-  /// In es, this message translates to:
-  /// **'Punto elegido'**
-  String get nuevaPropiedadUbicacionElegida;
-
-  /// No description provided for @nuevaPropiedadConfirmarUbicacion.
-  ///
-  /// In es, this message translates to:
-  /// **'Confirmar ubicación'**
-  String get nuevaPropiedadConfirmarUbicacion;
 
   /// No description provided for @nuevaPropiedadErrorGeneral.
   ///
