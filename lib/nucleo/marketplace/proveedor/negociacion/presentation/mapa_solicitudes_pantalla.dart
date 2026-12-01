@@ -311,20 +311,24 @@ class _MapaConListaState extends State<_MapaConLista> {
       // mapa casi entero a la vista.
       compacto: true,
       ladoControles: lado,
-      // Arriba, bajo la barra de estado: la disponibilidad a la izquierda y
-      // la campana a la derecha; justo debajo, el saludo sin fondo.
+      // Arriba, bajo la barra de estado: el saludo sin fondo con la campana a
+      // su altura, a la derecha; debajo, la disponibilidad.
       superior: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Row(
+          Row(
             children: [
-              Expanded(child: PastillaDisponibilidad()),
-              SizedBox(width: EspaciadoCampo.s),
-              CampanaMercado(),
+              Expanded(child: widget.saludo ?? const SizedBox.shrink()),
+              const SizedBox(width: EspaciadoCampo.s),
+              const CampanaMercado(),
             ],
           ),
-          if (widget.saludo != null) widget.saludo!,
+          const SizedBox(height: EspaciadoCampo.s),
+          const Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: PastillaDisponibilidad(),
+          ),
         ],
       ),
       // Debajo, a la derecha, una sola cápsula: «Ampliar mapa» (baja la hoja
