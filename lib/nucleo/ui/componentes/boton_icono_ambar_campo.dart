@@ -3,43 +3,50 @@ import 'package:flutter/material.dart';
 import '../paleta_campo.dart';
 import '../tokens_campo.dart';
 
-/// Átomo «ícono ámbar»: la acción de crear de una página, en la cabecera
-/// (el «+» de Mis drones). Círculo ámbar con el ícono en grafito
-/// (`sobreAmbar`), de 44 dp visibles y 56 dp de objetivo táctil (guantes).
-/// Va en la cabecera y no como botón flotante: la lista conserva todo su
-/// alto. [tooltip] es también lo que anuncia el lector de pantalla.
+/// Átomo «botón de ícono ámbar»: círculo de 48 en ámbar con el ícono en
+/// `sobreAmbar`, la acción de agregar de la cabecera de una página
+/// (`PaginaPerfilCampo.acciones`). El ámbar es el 10 % de la atención: va en
+/// la única acción de la pantalla, nunca en un bloque grande. El lector de
+/// pantalla oye [etiqueta] como botón. [lado] es 48 por defecto; en la app
+/// del piloto (guantes) se pasa `ObjetivoTactilCampo.guantes`, 56.
 class BotonIconoAmbarCampo extends StatelessWidget {
   const BotonIconoAmbarCampo({
+    required this.icono,
+    required this.etiqueta,
     required this.onPressed,
-    required this.tooltip,
-    this.icono = Icons.add_rounded,
+    this.lado = ObjetivoTactilCampo.minimo,
     super.key,
   });
 
-  final VoidCallback? onPressed;
-  final String tooltip;
   final IconData icono;
+  final String etiqueta;
+  final VoidCallback? onPressed;
 
-  /// Diámetro del círculo visible.
-  static const double diametro = 44;
+  /// Diámetro del círculo, que es también su objetivo táctil.
+  final double lado;
 
   @override
   Widget build(BuildContext context) {
     final paleta = context.paleta;
-    return IconButton(
-      onPressed: onPressed,
-      tooltip: tooltip,
-      style: IconButton.styleFrom(
-        minimumSize: const Size.square(ObjetivoTactilCampo.guantes),
-        fixedSize: const Size.square(ObjetivoTactilCampo.guantes),
-        padding: EdgeInsets.zero,
-        tapTargetSize: MaterialTapTargetSize.padded,
-      ),
-      icon: Container(
-        width: diametro,
-        height: diametro,
-        decoration: BoxDecoration(color: paleta.ambar, shape: BoxShape.circle),
-        child: Icon(icono, color: paleta.sobreAmbar, size: 28),
+    return Semantics(
+      button: true,
+      enabled: onPressed != null,
+      label: etiqueta,
+      excludeSemantics: true,
+      child: Tooltip(
+        message: etiqueta,
+        child: SizedBox.square(
+          dimension: lado,
+          child: Material(
+            color: paleta.ambar,
+            shape: const CircleBorder(),
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
+              onTap: onPressed,
+              child: Icon(icono, size: 24, color: paleta.sobreAmbar),
+            ),
+          ),
+        ),
       ),
     );
   }

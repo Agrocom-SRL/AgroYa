@@ -42,7 +42,9 @@ class DronesPantalla extends StatelessWidget {
               if (!soloLectura)
                 BotonIconoAmbarCampo(
                   key: const Key('drones-agregar'),
-                  tooltip: l10n.proveedorDronAgregar,
+                  icono: Icons.add_rounded,
+                  etiqueta: l10n.proveedorDronAgregar,
+                  lado: ObjetivoTactilCampo.guantes,
                   onPressed: () => abrirFormularioDron(context),
                 ),
             ],
@@ -122,6 +124,7 @@ class DronesVista extends StatelessWidget {
                   EstadoVacioMarketplace(
                     key: const ValueKey('vacio'),
                     icono: Icons.flight_outlined,
+                    ilustracion: IlustracionCampo.vacioDrones,
                     titulo: l10n.proveedorDronTodaviaRegistrasteDrones,
                     detalle: soloLectura
                         ? l10n.proveedorDronSinDronAprobadoLlegan
@@ -209,8 +212,8 @@ class TarjetaDron extends StatelessWidget {
       key: ValueKey('dron-${dron.id}'),
       color: paleta.superficie,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(RadioCampo.tarjetaCompacta),
-        side: context.bordeTarjetaCompacta,
+        borderRadius: BorderRadius.circular(RadioCampo.cuadro),
+        side: context.bordePerfil,
       ),
       clipBehavior: Clip.antiAlias,
       child: Column(

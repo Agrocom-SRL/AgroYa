@@ -60,8 +60,7 @@ abstract final class EscalaPaginaCampo {
 /// Cabecera verde con pasto ([CabeceraVerdeCampo] con `conPasto`, el mismo
 /// fondo de la cabecera del perfil) con flecha de volver y [titulo], cuerpo
 /// sobre el fondo de la paleta con tarjetas blancas ([TarjetaPaginaCampo],
-/// [GrupoFilasCampo]); sin borde en el `cliente` y con el borde tenue de la
-/// tarjeta compacta en el `piloto`. Es la misma forma en los dos flavors
+/// [GrupoFilasCampo]) con el borde tenue de la paleta en los dos flavors. Es la misma forma en los dos flavors
 /// (ADR 0029). En claro el título blanco queda en 4,5:1 o más sobre el
 /// pasto bajo el velo; en el oscuro (las dos apps) el pasto se ve bajo un
 /// velo de `#24562F` más denso (0,80 a 0,85) y el título blanco queda en
@@ -79,16 +78,13 @@ class PaginaPerfilCampo extends StatelessWidget {
     required this.titulo,
     required this.cuerpo,
     this.pie,
-    this.acciones = const [],
     this.conVolver = true,
     this.etiquetaVolver,
+    this.acciones = const [],
     super.key,
   });
 
   final String titulo;
-
-  /// Botones a la derecha del título (el «+» ámbar de Mis drones).
-  final List<Widget> acciones;
 
   /// Contenido de la página; normalmente un `ListView` con [relleno].
   final Widget cuerpo;
@@ -101,6 +97,10 @@ class PaginaPerfilCampo extends StatelessWidget {
 
   /// Lo que anuncia el lector de pantalla en «volver».
   final String? etiquetaVolver;
+
+  /// Botones a la derecha del título (p. ej. un `BotonIconoAmbarCampo` de
+  /// agregar); cada uno trae su tamaño táctil.
+  final List<Widget> acciones;
 
   /// Margen del cuerpo: el mismo de Calificaciones y del Perfil.
   static const EdgeInsets relleno = EdgeInsets.all(EspaciadoCampo.l);
@@ -127,6 +127,7 @@ class PaginaPerfilCampo extends StatelessWidget {
     String titulo,
     double ancho, {
     required bool conVolver,
+    double anchoAcciones = 0,
   }) {
     final sistema = MediaQuery.textScalerOf(context);
     final estilo = conVolver
@@ -134,6 +135,7 @@ class PaginaPerfilCampo extends StatelessWidget {
         : TipografiaCampo.saludo;
     final disponible =
         ancho -
+        anchoAcciones -
         EspaciadoCampo.margenCliente -
         (conVolver
             ? EspaciadoCampo.xs * 2 + ObjetivoTactilCampo.minimo
@@ -164,35 +166,74 @@ class PaginaPerfilCampo extends StatelessWidget {
     final paleta = context.paleta;
     final puedeVolver = conVolver && Navigator.of(context).canPop();
     final contenido = CuerpoConPieCampo(cuerpo: cuerpo, pie: pie);
-    return Scaffold(
-      backgroundColor: paleta.fondo,
-      body: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          LayoutBuilder(
-            builder: (context, restricciones) => MediaQuery(
-              data: MediaQuery.of(context).copyWith(
-                textScaler: escalaTitulo(
-                  context,
-                  titulo,
-                  restricciones.maxWidth,
-                  conVolver: puedeVolver,
+    return TemaPerfilCampo(
+      child: Scaffold(
+        backgroundColor: paleta.fondo,
+        body: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            LayoutBuilder(
+              builder: (context, restricciones) => MediaQuery(
+                data: MediaQuery.of(context).copyWith(
+                  textScaler: escalaTitulo(
+                    context,
+                    titulo,
+                    restricciones.maxWidth,
+                    conVolver: puedeVolver,
+                    anchoAcciones:
+                        acciones.length *
+                        (ObjetivoTactilCampo.minimo + EspaciadoCampo.s),
+                  ),
+                ),
+                child: CabeceraVerdeCampo(
+                  titulo: titulo,
+                  alVolver: puedeVolver
+                      ? () => Navigator.of(context).maybePop()
+                      : null,
+                  etiquetaVolver: etiquetaVolver,
+                  acciones: acciones,
+                  conPasto: true,
                 ),
               ),
-              child: CabeceraVerdeCampo(
-                titulo: titulo,
-                alVolver: puedeVolver
-                    ? () => Navigator.of(context).maybePop()
-                    : null,
-                etiquetaVolver: etiquetaVolver,
-                acciones: acciones,
-                conPasto: true,
-              ),
             ),
-          ),
-          Expanded(child: contenido),
-        ],
+            Expanded(child: contenido),
+          ],
+        ),
       ),
+    );
+  }
+}
+
+/// El tema de las páginas del perfil, igual en las dos apps: botones con las
+/// esquinas del cliente ([TemaCampo.paraPerfil]), campos con el foco, el
+/// cursor, la selección y las manijas en ámbar (`PaletaCampo.focoAmbar`).
+/// [PaginaPerfilCampo] lo instala sobre toda la página; una hoja que se abre
+/// desde ella (otro `Navigator`) lo envuelve a mano.
+class TemaPerfilCampo extends StatelessWidget {
+  const TemaPerfilCampo({required this.child, super.key});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final base = Theme.of(context);
+    final paleta = context.paleta;
+    final tema = context.temaCampo.paraPerfil();
+    final foco = paleta.focoAmbar;
+    return Theme(
+      data: base.copyWith(
+        extensions: [
+          for (final e in base.extensions.values)
+            if (e is! TemaCampo) e,
+          tema,
+        ],
+        textSelectionTheme: TextSelectionThemeData(
+          cursorColor: foco,
+          selectionColor: paleta.seleccionAmbar,
+          selectionHandleColor: foco,
+        ),
+      ),
+      child: child,
     );
   }
 }
@@ -242,8 +283,8 @@ class CuerpoConPieCampo extends StatelessWidget {
 }
 
 /// Tarjeta del cuerpo de una página del perfil: superficie blanca de radio
-/// 18, sin borde en el `cliente` y con el borde tenue en el `piloto` (el
-/// mismo criterio que [GrupoFilasCampo]). Con [onTap] se encoge al tocarla.
+/// 18 con el borde tenue de la paleta, igual en el `cliente` y en el
+/// `piloto` (el mismo criterio que [GrupoFilasCampo]). Con [onTap] se encoge al tocarla.
 class TarjetaPaginaCampo extends StatelessWidget {
   const TarjetaPaginaCampo({
     required this.child,
@@ -259,8 +300,8 @@ class TarjetaPaginaCampo extends StatelessWidget {
     return Material(
       color: context.paleta.superficie,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(RadioCampo.tarjetaCompacta),
-        side: context.bordeTarjetaCompacta,
+        borderRadius: BorderRadius.circular(RadioCampo.cuadro),
+        side: context.bordePerfil,
       ),
       clipBehavior: Clip.antiAlias,
       child: Padding(padding: padding, child: child),

@@ -1208,7 +1208,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get cultivosVacioDetalle =>
-      'Cuando una propiedad tenga su cultivo, aparecerá aquí con sus hectáreas.';
+      'Toca el botón + para asignarle un cultivo a una de tus propiedades.';
 
   @override
   String cultivosPropiedades(int cantidad) {
@@ -1219,6 +1219,91 @@ class AppLocalizationsEs extends AppLocalizations {
       one: '1 propiedad',
     );
     return '$_temp0';
+  }
+
+  @override
+  String get cultivosAgregar => 'Agregar cultivo';
+
+  @override
+  String get cultivosAgregarTitulo => 'Agregar cultivo';
+
+  @override
+  String get cultivosEditarTitulo => 'Cambiar cultivo';
+
+  @override
+  String get cultivosElegirPropiedad => '¿En qué propiedad?';
+
+  @override
+  String get cultivosSinPropiedadesTitulo => 'Aún no tienes propiedades';
+
+  @override
+  String get cultivosSinPropiedadesDetalle =>
+      'Agrega una propiedad en la pestaña Propiedades y vuelve aquí para asignarle un cultivo.';
+
+  @override
+  String cultivosPropiedadSinCultivo(String hectareas) {
+    return '$hectareas · Sin cultivo';
+  }
+
+  @override
+  String cultivosPropiedadSeReemplaza(String cultivo) {
+    return 'Tiene $cultivo · se reemplazará';
+  }
+
+  @override
+  String get cultivosEtiquetaCultivo => 'Cultivo';
+
+  @override
+  String get cultivosMarcadorCultivo => 'Ej. Soya';
+
+  @override
+  String get cultivosAyudaCultivo => 'Elige uno de la lista o escribe el tuyo.';
+
+  @override
+  String get cultivosSugerencias => 'Sugerencias';
+
+  @override
+  String get cultivosGuardar => 'Guardar cultivo';
+
+  @override
+  String get cultivosGuardando => 'Guardando…';
+
+  @override
+  String get cultivosQuitar => 'Quitar cultivo';
+
+  @override
+  String get cultivosQuitarTitulo => '¿Quitar el cultivo?';
+
+  @override
+  String cultivosQuitarCuerpo(String propiedad) {
+    return '$propiedad quedará sin cultivo. Puedes asignarle otro cuando quieras.';
+  }
+
+  @override
+  String get cultivosQuitarConfirmar => 'Quitar';
+
+  @override
+  String get cultivosCancelar => 'Cancelar';
+
+  @override
+  String get cultivosErrorGuardar =>
+      'No pudimos guardar el cambio. Vuelve a intentarlo.';
+
+  @override
+  String get cultivosSinConexionGuardar =>
+      'Sin conexión. Revisa tu señal y vuelve a intentarlo.';
+
+  @override
+  String get cultivosDetallePropiedades => 'Propiedades con este cultivo';
+
+  @override
+  String cultivosCambiarDe(String propiedad) {
+    return 'Cambiar el cultivo de $propiedad';
+  }
+
+  @override
+  String cultivosDetalleResumen(String propiedades, String hectareas) {
+    return '$propiedades · $hectareas';
   }
 
   @override
@@ -1662,8 +1747,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String get solicitudesTotal => 'Total';
 
   @override
-  String solicitudesCalificasteCon(int puntajeDelCliente) {
-    return 'Calificaste con $puntajeDelCliente';
+  String solicitudesCalificasteEstrellas(int puntajeDelCliente) {
+    return 'Calificaste con $puntajeDelCliente de 5 estrellas';
   }
 
   @override
@@ -5600,8 +5685,8 @@ class AppLocalizationsEs extends AppLocalizations {
       'Elige qué notificaciones suenan en este teléfono y a qué hora. Lo que se te avisa lo decide el servidor con tus preferencias.';
 
   @override
-  String get avisosCanalObligatorio =>
-      'Siempre activo: son notificaciones de tu cuenta';
+  String get avisosCanalSeguridadSiempre =>
+      'Las notificaciones de seguridad de tu cuenta siempre te llegan.';
 
   @override
   String get avisosCanalActivo => 'Activo';
@@ -6461,6 +6546,9 @@ class AppLocalizationsEs extends AppLocalizations {
       'DronAgro conecta a quien necesita fumigar con drones con pilotos que ofrecen el servicio. Agrocom es el titular.';
 
   @override
+  String get acercaCreditoIlustraciones => 'Ilustraciones de Storyset';
+
+  @override
   String acercaVersion(String version, String build) {
     return 'Versión $version (build $build)';
   }
@@ -6766,6 +6854,9 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get nuevaPropiedadGuardarCambios => 'Guardar cambios';
+
+  @override
+  String get nuevaPropiedadSiguiente => 'Siguiente';
 
   @override
   String get paginaFalloSinConexion =>

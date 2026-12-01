@@ -75,6 +75,7 @@ class SolicitudDetallePantalla extends StatelessWidget {
                     FaseDetalle.noEncontrado => EstadoVacioMarketplace(
                       key: ValueKey('no-encontrado'),
                       icono: Icons.search_off_rounded,
+                      ilustracion: IlustracionCampo.noEncontrado,
                       titulo: l10n.solicitudesEncontramosEstaSolicitud,
                       detalle: l10n.solicitudesVuelveSolicitudesAbrelaNuevo,
                     ),

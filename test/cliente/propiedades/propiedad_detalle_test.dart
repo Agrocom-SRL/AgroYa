@@ -11,6 +11,7 @@ import 'package:agrocom_field/cliente/propiedades/presentation/propiedades_panta
 import 'package:agrocom_field/cliente/solicitar/domain/solicitud_repositorio.dart';
 import 'package:agrocom_field/cliente/solicitar/presentation/nueva_propiedad_pantalla.dart';
 import 'package:agrocom_field/nucleo/marketplace/dominio/dominio.dart';
+import 'package:agrocom_field/nucleo/marketplace/ui/mapa_punto_central_campo.dart';
 import 'package:agrocom_field/nucleo/ui/componentes/visor_fotos_campo.dart';
 import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
@@ -70,6 +71,12 @@ Future<void> _abrir(
 
 PropiedadesControladas _repo({Propiedad? propiedad}) =>
     PropiedadesControladas()..fijas = [propiedad ?? _propiedad()];
+
+/// «Siguiente» en el mapa de «Editar propiedad»: pasa a los datos.
+Future<void> _siguiente(WidgetTester tester) async {
+  await tester.tap(find.byKey(const ValueKey('nueva-propiedad-usar-punto')));
+  await tester.pumpAndSettle();
+}
 
 /// Baja la página hasta que [finder] esté en pantalla (el cuerpo es perezoso).
 Future<void> _hastaVerla(WidgetTester tester, Finder finder) =>
@@ -181,6 +188,8 @@ void main() {
       await _abrir(tester, _repo());
       final foto = find.byKey(const ValueKey('visor-foto-1'));
       await _hastaVerla(tester, foto);
+      await tester.ensureVisible(foto);
+      await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('visor-foto-0')), findsOneWidget);
       expect(find.byKey(const ValueKey('visor-foto-2')), findsOneWidget);
       await tester.tap(foto);
@@ -313,9 +322,13 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('propiedad-editar')));
       await tester.pumpAndSettle();
       expect(find.byType(NuevaPropiedadPantalla), findsOneWidget);
-      // Abre directo en los datos, sin «Paso 2 de 2».
+      // Mismo flujo de dos pasos que al crear: abre en el mapa.
+      expect(find.text('Paso 1 de 2'), findsOneWidget);
+      expect(find.byKey(const ValueKey('nueva-propiedad-mapa')), findsOne);
+      expect(find.text('Siguiente'), findsOneWidget);
+      await _siguiente(tester);
       expect(find.text('Editar propiedad'), findsOneWidget);
-      expect(find.text('Paso 2 de 2'), findsNothing);
+      expect(find.text('Paso 2 de 2'), findsOneWidget);
       expect(
         tester.widget<TextField>(_campo('propiedad-nombre')).controller!.text,
         'Soya Norte',
@@ -348,6 +361,7 @@ void main() {
       );
       await tester.tap(find.byKey(const ValueKey('propiedad-editar')));
       await tester.pumpAndSettle();
+      await _siguiente(tester);
       await tester.enterText(_campo('propiedad-nombre'), 'Soya Norte II');
       await tester.enterText(_campo('propiedad-hectareas'), '130,5');
       await tester.tap(find.byKey(const ValueKey('propiedad-guardar')));
@@ -368,6 +382,30 @@ void main() {
       );
     });
 
+    testWidgets(
+      'mover el punto en el paso 1 y guardar envía la nueva ubicación',
+      (tester) async {
+        final repo = PropiedadesControladas();
+        final demo = (await repo.demo.propiedades()).items.firstWhere(
+          (p) => p.id == 'lote-soya-norte',
+        );
+        await _abrir(tester, repo, id: demo.id, inicial: demo);
+        await tester.tap(find.byKey(const ValueKey('propiedad-editar')));
+        await tester.pumpAndSettle();
+        // El punto actual llega precargado en el mapa.
+        final mapa = tester.widget<MapaPuntoCentralCampo>(
+          find.byKey(const ValueKey('nueva-propiedad-mapa')),
+        );
+        expect(mapa.inicial, demo.ubicacion);
+        await _siguiente(tester);
+        await tester.tap(find.byKey(const ValueKey('propiedad-guardar')));
+        await tester.pumpAndSettle();
+        final (_, datos) = repo.actualizadas.single;
+        expect(datos.lote.poligono, [demo.ubicacion]);
+        expect(datos.lote.nombre, 'Soya Norte');
+      },
+    );
+
     testWidgets('si no hay red al guardar, el formulario conserva lo escrito', (
       tester,
     ) async {
@@ -379,6 +417,7 @@ void main() {
       await _abrir(tester, repo, id: demo.id, inicial: demo);
       await tester.tap(find.byKey(const ValueKey('propiedad-editar')));
       await tester.pumpAndSettle();
+      await _siguiente(tester);
       await tester.enterText(_campo('propiedad-nombre'), 'Otro nombre');
       await tester.tap(find.byKey(const ValueKey('propiedad-guardar')));
       await tester.pumpAndSettle();
@@ -400,9 +439,7 @@ void main() {
       await _abrir(tester, repo, id: demo.id, inicial: demo);
       await tester.tap(find.byKey(const ValueKey('propiedad-editar')));
       await tester.pumpAndSettle();
-      await tester.tap(
-        find.byKey(const ValueKey('nueva-propiedad-volver-datos')),
-      );
+      await tester.tap(find.byKey(const ValueKey('nueva-propiedad-volver')));
       await tester.pumpAndSettle();
       expect(find.byType(NuevaPropiedadPantalla), findsNothing);
       expect(find.byType(AlertDialog), findsNothing);
@@ -418,12 +455,42 @@ void main() {
       await _abrir(tester, repo, id: demo.id, inicial: demo);
       await tester.tap(find.byKey(const ValueKey('propiedad-editar')));
       await tester.pumpAndSettle();
+      await _siguiente(tester);
       await tester.enterText(_campo('propiedad-nombre'), 'Cambiado');
       await tester.tap(
         find.byKey(const ValueKey('nueva-propiedad-volver-datos')),
       );
       await tester.pumpAndSettle();
+      // Volver del paso 2 regresa al mapa; salir de allí pregunta.
+      expect(find.text('Paso 1 de 2'), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('nueva-propiedad-volver')));
+      await tester.pumpAndSettle();
       expect(find.text('¿Salir sin guardar?'), findsOneWidget);
+    });
+  });
+
+  group('accesibilidad', () {
+    testWidgets('360x640 al 200 % no desborda y llega a las fotos', (
+      tester,
+    ) async {
+      final repo = _repo();
+      prepararPantallaPropiedades(
+        tester,
+        tamano: const Size(360, 640),
+        escala: 2,
+      );
+      await tester.pumpWidget(
+        envolverPropiedades(
+          repositorio: repo,
+          conScaffold: false,
+          child: const PropiedadDetallePantalla(propiedadId: '7'),
+        ),
+      );
+      await precargarFotos(tester);
+      await asentarPropiedades(tester);
+      expect(tester.takeException(), isNull);
+      await _hastaVerla(tester, find.byKey(const ValueKey('propiedad-fotos')));
+      expect(tester.takeException(), isNull);
     });
   });
 
@@ -467,6 +534,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('propiedad-editar')));
       await tester.pumpAndSettle();
+      await _siguiente(tester);
       await tester.enterText(_campo('propiedad-nombre'), 'La Curva Nueva');
       await tester.tap(find.byKey(const ValueKey('propiedad-guardar')));
       await tester.pumpAndSettle();

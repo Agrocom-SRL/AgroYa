@@ -37,6 +37,10 @@ abstract final class RadioCampo {
   /// Marcas pequeñas: esquina de una pastilla de precio, borde de un tab.
   static const double xs = 6;
 
+  /// Cuadros de las páginas del perfil, iguales en las dos apps: tarjetas,
+  /// grupos de filas, cuadros de hora y botones. Casi cuadrados.
+  static const double cuadro = 8;
+
   /// Chips y filtros.
   static const double chip = 12;
 
@@ -223,4 +227,16 @@ enum ClasePantallaCampo {
 
   static ClasePantallaCampo of(BuildContext context) =>
       deAncho(MediaQuery.sizeOf(context).width);
+}
+
+/// Medidas de las ilustraciones de los estados vacíos, de error, de «no
+/// encontrado» y sin conexión (`IlustracionCampo`).
+abstract final class IlustracionMedidasCampo {
+  /// Ancho máximo: en teléfono ancho, horizontal o tableta no crece más y se
+  /// centra.
+  static const double anchoMaximo = 480;
+
+  /// Fracción del alto disponible que puede ocupar, para que el título, el
+  /// texto y el botón sigan a la vista en una pantalla de 360 × 640.
+  static const double fraccionAlto = 0.45;
 }

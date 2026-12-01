@@ -30,13 +30,12 @@ class CifrasPerfilCampo extends StatelessWidget {
             ],
           )
         : Row(children: [for (final c in celdas) Expanded(child: c)]);
-    // Superficie blanca como los grupos de filas: sin borde en el cliente,
-    // con el borde tenue de la tarjeta compacta en el piloto.
+    // Superficie blanca con borde como los grupos de filas, en las dos apps.
     return Material(
       color: context.paleta.superficie,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(RadioCampo.tarjetaCompacta),
-        side: context.bordeTarjetaCompacta,
+        borderRadius: BorderRadius.circular(RadioCampo.cuadro),
+        side: context.bordePerfil,
       ),
       child: Padding(
         padding: const EdgeInsets.all(EspaciadoCampo.l),

@@ -4,7 +4,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../../l10n/app_localizations.dart';
 import '../../../../ui/componentes/componentes_campo.dart';
-import '../../../../ui/componentes/foto_decorativa_campo.dart';
 import '../../../../ui/componentes/tarjeta_foto_estado_campo.dart';
 import '../../../../ui/imagenes_campo.dart';
 import '../../../../ui/paleta_campo.dart';
@@ -272,9 +271,9 @@ class _Vacio extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const FotoDecorativaCampo(foto: ImagenesCampo.mandoRc),
         EstadoVacioMarketplace(
           icono: icono,
+          ilustracion: IlustracionCampo.vacioMisOfertas,
           titulo: titulo,
           detalle: detalle,
           etiquetaAccion: alIrAlMapa == null

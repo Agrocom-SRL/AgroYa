@@ -185,13 +185,11 @@ void main() {
         expect(find.byTooltip('Agregar dron'), findsOneWidget);
         // Círculo ámbar de la paleta, con objetivo táctil de 56 dp.
         final ctx = tester.element(mas);
-        final circulo = tester.widget<Container>(
-          find.descendant(of: mas, matching: find.byType(Container)).first,
+        final circulo = tester.widget<Material>(
+          find.descendant(of: mas, matching: find.byType(Material)).first,
         );
-        expect((circulo.decoration! as BoxDecoration).color, ctx.paleta.ambar);
-        final caja = tester.getSize(
-          find.descendant(of: mas, matching: find.byType(IconButton)),
-        );
+        expect(circulo.color, ctx.paleta.ambar);
+        final caja = tester.getSize(mas);
         expect(caja.shortestSide, greaterThanOrEqualTo(56));
       },
     );
