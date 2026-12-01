@@ -133,7 +133,8 @@ void main() {
       'avisa de la única edición, valida y confirma antes de guardar',
       (tester) async {
         await _abrir(tester, _demo());
-        expect(find.byKey(const Key('datos-aviso-una-vez')), findsOneWidget);
+        expect(find.byKey(const Key('datos-nota-una-vez')), findsOneWidget);
+        expect(find.byKey(const Key('datos-aviso-una-vez')), findsNothing);
         expect(find.text('Hugo Antelo'), findsOneWidget);
 
         // Correo inválido: no avanza y marca el error en línea.
