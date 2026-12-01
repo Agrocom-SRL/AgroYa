@@ -2813,11 +2813,11 @@ abstract class AppLocalizations {
   /// **'Total'**
   String get solicitudesTotal;
 
-  /// No description provided for @solicitudesCalificasteCon.
+  /// No description provided for @solicitudesCalificasteEstrellas.
   ///
   /// In es, this message translates to:
-  /// **'Calificaste con {puntajeDelCliente}'**
-  String solicitudesCalificasteCon(int puntajeDelCliente);
+  /// **'Calificaste con {puntajeDelCliente} de 5 estrellas'**
+  String solicitudesCalificasteEstrellas(int puntajeDelCliente);
 
   /// No description provided for @solicitudesSolicitud.
   ///
@@ -10978,6 +10978,12 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Guardar cambios'**
   String get nuevaPropiedadGuardarCambios;
+
+  /// No description provided for @nuevaPropiedadSiguiente.
+  ///
+  /// In es, this message translates to:
+  /// **'Siguiente'**
+  String get nuevaPropiedadSiguiente;
 
   /// No description provided for @paginaFalloSinConexion.
   ///
