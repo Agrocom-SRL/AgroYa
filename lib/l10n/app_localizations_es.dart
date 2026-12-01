@@ -398,16 +398,6 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String perfilProveedorDocumentoAtencion(String nombre) {
-    return '«$nombre» necesita tu atención. Un documento vencido suspende las ofertas.';
-  }
-
-  @override
-  String perfilProveedorDocumentosAtencion(int n) {
-    return '$n documentos necesitan tu atención. Un documento vencido suspende las ofertas.';
-  }
-
-  @override
   String get perfilProveedorDronLicencia => 'Dron y licencia';
 
   @override
@@ -4572,28 +4562,18 @@ class AppLocalizationsEs extends AppLocalizations {
       'Toma una foto de cada documento con la cámara. Se envían por conexión segura y no se guardan en tu teléfono.';
 
   @override
-  String get documentosTipoIdentidad => 'Documento de identidad';
+  String get documentosTipoCedula => 'Cédula de identidad';
 
   @override
-  String get documentosTipoLicenciaPiloto => 'Licencia de piloto';
+  String get documentosTipoLicenciaConducir => 'Licencia de conducir';
 
   @override
-  String get documentosTipoHabilitacionDron => 'Habilitación del dron';
+  String get documentosDescripcionCedula =>
+      'Foto de frente y de dorso, legible y sin reflejos.';
 
   @override
-  String get documentosTipoSeguroResponsabilidad => 'Seguro de responsabilidad';
-
-  @override
-  String get documentosTipoRegistroDron => 'Matrícula del dron';
-
-  @override
-  String get documentosTipoCertificadoFumigacion => 'Certificado de fumigación';
-
-  @override
-  String get documentosTipoAntecedentes => 'Antecedentes';
-
-  @override
-  String get documentosTipoOtro => 'Otro documento';
+  String get documentosDescripcionLicencia =>
+      'Opcional. Foto de frente de tu licencia vigente.';
 
   @override
   String get documentosEtapaFaltante => 'Falta';
@@ -4629,9 +4609,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String documentosVence(String fecha) {
     return 'Vence el $fecha';
   }
-
-  @override
-  String get documentosPreguntaVence => '¿Cuándo vence este documento?';
 
   @override
   String get documentosErrorSinRed =>
@@ -4694,16 +4671,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String documentosVolverATomarDe(String documento) {
     return 'Volver a tomar: $documento';
   }
-
-  @override
-  String get documentosVenceDetalle =>
-      'Te avisamos antes de que venza. Un documento vencido suspende las ofertas.';
-
-  @override
-  String get documentosVenceEtiqueta => 'Fecha de vencimiento';
-
-  @override
-  String get documentosEnviar => 'Enviar documento';
 
   @override
   String get cuentaPasoRegistro => 'Registro';
@@ -4818,7 +4785,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get perfilCuentaDocumentosDetalle =>
-      'Licencia, matrícula y lo que falta para tu aprobación';
+      'Cédula de identidad y licencia de conducir';
 
   @override
   String get perfilCuentaDisponibilidad => 'Disponibilidad';
@@ -6327,7 +6294,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get preparacionDocumentosDetalle =>
-      'Licencia, registro del dron y seguro vigentes';
+      'Cédula de identidad y licencia de conducir';
 
   @override
   String get preparacionClima => 'Viento y lluvia revisados';
@@ -6474,7 +6441,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get perfilPilDocumentosDetalle =>
-      'Licencia, matrícula, seguro y certificado';
+      'Cédula de identidad y licencia de conducir';
 
   @override
   String get perfilPilCalificaciones => 'Calificaciones';
@@ -6823,7 +6790,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String get perfilR3Cancelacion => 'cancelación';
 
   @override
-  String get perfilR3DocumentosDetalle => 'Licencia, matrícula, seguro y más';
+  String get perfilR3DocumentosDetalle =>
+      'Cédula de identidad y licencia de conducir';
 
   @override
   String get contrasenaErrorSinRed =>

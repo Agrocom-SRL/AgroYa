@@ -33,7 +33,7 @@ class CuentaProveedorRed implements CuentaProveedorRepositorio {
         id: (j['id'] as num).toInt(),
         tipo:
             TipoDocumentoProveedor.deCodigo(j['tipo'] as String?) ??
-            TipoDocumentoProveedor.otro,
+            TipoDocumentoProveedor.cedulaIdentidad,
         estado: EstadoDocumentoEnviado.deCodigo(j['estado'] as String?),
         venceEn: _fecha(j['vence_en']),
         motivoRechazo: j['motivo_rechazo'] as String?,
@@ -76,14 +76,12 @@ class CuentaProveedorRed implements CuentaProveedorRepositorio {
     int proveedorId,
     DocumentoPorSubir documento,
   ) async {
-    final venceEn = documento.venceEn;
     final r = await _http.subir(
       '/api/proveedores/documentos',
       campos: {
         'sujeto_tipo': 'proveedor',
         'sujeto_id': proveedorId,
         'tipo': documento.tipo.codigo,
-        if (venceEn != null) 'vence_en': fechaIso(venceEn),
       },
       campoArchivo: 'archivo',
       bytes: documento.bytes,
@@ -91,12 +89,6 @@ class CuentaProveedorRed implements CuentaProveedorRepositorio {
     );
     return CuentaProveedorRed.documento(r['documento'] as Map);
   }
-
-  /// `AAAA-MM-DD`, como pide el contrato.
-  static String fechaIso(DateTime f) =>
-      '${f.year.toString().padLeft(4, '0')}-'
-      '${f.month.toString().padLeft(2, '0')}-'
-      '${f.day.toString().padLeft(2, '0')}';
 
   @override
   Future<void> reenviarARevision() async {

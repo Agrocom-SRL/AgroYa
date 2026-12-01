@@ -2,24 +2,19 @@ import 'dart:typed_data';
 
 import '../../../dominio/dominio.dart' show EstadoAprobacion;
 
-/// Los tipos de documento que el contrato acepta (`POST /api/proveedores/documentos`).
+/// Los tipos de documento que se piden al piloto (`POST
+/// /api/proveedores/documentos`): la cédula de identidad (obligatoria) y la
+/// licencia de conducir (opcional). Siempre se suben como foto.
 enum TipoDocumentoProveedor {
-  identidad('identidad'),
-  licenciaPiloto('licencia_piloto', exigeVencimiento: true),
-  habilitacionDron('habilitacion_dron', exigeVencimiento: true),
-  seguroResponsabilidad('seguro_responsabilidad', exigeVencimiento: true),
-  registroDron('registro_dron'),
-  certificadoFumigacion('certificado_fumigacion'),
-  antecedentes('antecedentes'),
-  otro('otro');
+  cedulaIdentidad('cedula_identidad', obligatorio: true),
+  licenciaConducir('licencia_conducir');
 
-  const TipoDocumentoProveedor(this.codigo, {this.exigeVencimiento = false});
+  const TipoDocumentoProveedor(this.codigo, {this.obligatorio = false});
 
   final String codigo;
 
-  /// Licencia, seguro y habilitación piden fecha de vencimiento: el servidor
-  /// avisa a los 30 y 7 días y suspende si vence.
-  final bool exigeVencimiento;
+  /// Sin la obligatoria no se aprueba la cuenta; la otra suma, pero no exige.
+  final bool obligatorio;
 
   static TipoDocumentoProveedor? deCodigo(String? codigo) {
     for (final t in values) {
@@ -166,15 +161,10 @@ class EstadoCuentaProveedor {
 
 /// Un documento ya comprimido (<300 KB), solo en memoria hasta subirlo.
 class DocumentoPorSubir {
-  const DocumentoPorSubir({
-    required this.tipo,
-    required this.bytes,
-    this.venceEn,
-  });
+  const DocumentoPorSubir({required this.tipo, required this.bytes});
 
   final TipoDocumentoProveedor tipo;
   final Uint8List bytes;
-  final DateTime? venceEn;
 }
 
 /// Estado de la cuenta del proveedor, sus documentos y su disponibilidad.
