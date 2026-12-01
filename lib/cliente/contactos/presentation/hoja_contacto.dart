@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../../nucleo/marketplace/ui/boton_principal_marketplace.dart';
+import '../../../nucleo/marketplace/ui/campo_formulario_marketplace.dart';
 import '../../../nucleo/ui/componentes/pagina_perfil_campo.dart';
 import '../../../nucleo/ui/paleta_campo.dart';
 import '../../../nucleo/ui/tokens_campo.dart';
@@ -109,37 +110,39 @@ class _HojaContactoState extends State<HojaContacto> {
               ),
             ),
             const SizedBox(height: EspaciadoCampo.l),
-            TextField(
+            CampoFormularioMarketplace(
+              estilo: EstiloCampo.limpio,
+              icono: Icons.person_outline_rounded,
               key: const ValueKey('contacto-nombre'),
               controller: _nombre,
               textCapitalization: TextCapitalization.words,
               textInputAction: TextInputAction.next,
-              decoration: InputDecoration(
-                labelText: t.contactosNombre,
-                errorText: _intento && !_nombreValido
-                    ? t.contactosErrorNombre
-                    : null,
-              ),
+              etiqueta: t.contactosNombre,
+              errorServidor: _intento && !_nombreValido
+                  ? t.contactosErrorNombre
+                  : null,
             ),
             const SizedBox(height: EspaciadoCampo.m),
-            TextField(
+            CampoFormularioMarketplace(
+              estilo: EstiloCampo.limpio,
+              icono: Icons.phone_outlined,
               key: const ValueKey('contacto-celular'),
               controller: _celular,
               keyboardType: TextInputType.phone,
               textInputAction: TextInputAction.next,
-              decoration: InputDecoration(
-                labelText: t.contactosCelular,
-                errorText: _intento && !_celularValido
-                    ? t.contactosErrorCelular
-                    : null,
-              ),
+              etiqueta: t.contactosCelular,
+              errorServidor: _intento && !_celularValido
+                  ? t.contactosErrorCelular
+                  : null,
             ),
             const SizedBox(height: EspaciadoCampo.m),
-            TextField(
+            CampoFormularioMarketplace(
+              estilo: EstiloCampo.limpio,
+              icono: Icons.work_outline_rounded,
               key: const ValueKey('contacto-cargo'),
               controller: _cargo,
               textCapitalization: TextCapitalization.sentences,
-              decoration: InputDecoration(labelText: t.contactosCargo),
+              etiqueta: t.contactosCargo,
             ),
             const SizedBox(height: EspaciadoCampo.s),
             SwitchListTile(

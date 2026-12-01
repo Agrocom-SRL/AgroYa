@@ -2,15 +2,30 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../l10n/app_localizations.dart';
+import '../../flavor.dart';
 import '../../ui/paleta_campo.dart';
 import '../../ui/tema_campo.dart';
 import '../../ui/tokens_campo.dart';
+
+/// Estilo visual de [CampoFormularioMarketplace].
+enum EstiloCampo {
+  /// Caja con borde: ingreso, registro, recuperación y verificación.
+  caja,
+
+  /// Sin caja: ícono a la izquierda, etiqueta flotante sobre el valor y solo
+  /// una línea inferior. Es el de las páginas que editan datos del perfil.
+  limpio,
+}
 
 /// Molécula «campo»: etiqueta visible arriba (14/700, con «(opcional)» en el
 /// tono secundario si [opcional]), caja de superficie con borde de la paleta
 /// activa, foco en el acento (grosor de `TemaCampo.bordeFocoCampo`: 1,5 en el
 /// cliente) y error en línea. A diferencia de `CampoTextoCampo` (modo
 /// campo fijo), lee `PaletaCampo` y funciona en claro y oscuro.
+///
+/// Con [estilo] `limpio` el campo no lleva caja: [icono] (decorativo) a la
+/// izquierda, la etiqueta flotante sobre el valor y una línea inferior que
+/// empieza donde empieza el texto (acento en foco, `error` con error).
 ///
 /// Con [obscureText] agrega el control para ver u ocultar lo escrito.
 /// [errorServidor] muestra un error que no viene del validador local (por
@@ -37,8 +52,16 @@ class CampoFormularioMarketplace extends StatefulWidget {
     this.sufijo,
     this.marcador,
     this.cifra = false,
+    this.estilo = EstiloCampo.caja,
+    this.icono,
     super.key,
   });
+
+  /// Caja (por defecto) o línea inferior sin caja.
+  final EstiloCampo estilo;
+
+  /// Ícono que describe el campo; solo lo usa el estilo `limpio`.
+  final IconData? icono;
 
   /// Marca la etiqueta con «(opcional)».
   final bool opcional;
@@ -83,9 +106,172 @@ class CampoFormularioMarketplace extends StatefulWidget {
 class _CampoFormularioMarketplaceState
     extends State<CampoFormularioMarketplace> {
   late bool _oculto = widget.obscureText;
+  final _foco = FocusNode();
+  bool _enfocado = false;
+  bool _errorLocal = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _foco.addListener(_alCambiarFoco);
+  }
+
+  void _alCambiarFoco() {
+    if (_enfocado != _foco.hasFocus) {
+      setState(() => _enfocado = _foco.hasFocus);
+    }
+  }
+
+  @override
+  void dispose() {
+    _foco
+      ..removeListener(_alCambiarFoco)
+      ..dispose();
+    super.dispose();
+  }
+
+  /// Avisa al ícono (que vive fuera del `InputDecorator`) si hay error local.
+  String? _validar(String? valor) {
+    final error = widget.validator?.call(valor);
+    final hay = error != null;
+    if (hay != _errorLocal) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) setState(() => _errorLocal = hay);
+      });
+    }
+    return error;
+  }
+
+  Widget _construirLimpio(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final paleta = context.paleta;
+    final texto = Theme.of(context).textTheme;
+    final tema = context.temaCampo;
+    final alto = tema.flavor == Flavor.cliente
+        ? ObjetivoTactilCampo.minimo
+        : ObjetivoTactilCampo.guantes;
+    final hayError = _errorLocal || widget.errorServidor != null;
+    final colorIcono = hayError
+        ? paleta.error
+        : (_enfocado ? paleta.acentoTexto : paleta.textoSecundario);
+    final valor = widget.cifra
+        ? texto.bodyLarge?.copyWith(
+            fontFamily: tema.familiaMonoespaciada,
+            fontWeight: FontWeight.w500,
+          )
+        : texto.bodyLarge;
+    UnderlineInputBorder linea(Color color, double ancho) =>
+        UnderlineInputBorder(
+          borderSide: BorderSide(color: color, width: ancho),
+        );
+    final etiqueta = widget.opcional
+        ? '${widget.etiqueta} ${l10n.uiOpcional}'
+        : widget.etiqueta;
+    final estiloEtiqueta = WidgetStateTextStyle.resolveWith((estados) {
+      final color = estados.contains(WidgetState.error)
+          ? paleta.error
+          : (estados.contains(WidgetState.focused)
+                ? paleta.acentoTexto
+                : paleta.textoSecundario);
+      return (texto.bodyLarge ?? const TextStyle()).copyWith(color: color);
+    });
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (widget.icono != null) ...[
+          ExcludeSemantics(
+            child: SizedBox(
+              width: alto - EspaciadoCampo.s,
+              height: alto + EspaciadoCampo.s,
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: Icon(widget.icono, color: colorIcono),
+              ),
+            ),
+          ),
+        ],
+        Expanded(
+          child: TextFormField(
+            controller: widget.controller,
+            focusNode: _foco,
+            validator: _validar,
+            enabled: widget.enabled,
+            keyboardType: widget.keyboardType,
+            textInputAction: widget.textInputAction,
+            textCapitalization: widget.textCapitalization,
+            autofillHints: widget.autofillHints,
+            inputFormatters: widget.inputFormatters,
+            obscureText: _oculto,
+            minLines: widget.obscureText ? 1 : widget.minLines,
+            maxLines: widget.obscureText ? 1 : widget.maxLines,
+            enableSuggestions: !widget.obscureText,
+            autocorrect: false,
+            onChanged: widget.onChanged,
+            onFieldSubmitted: widget.onFieldSubmitted,
+            cursorColor: paleta.acentoTexto,
+            style: valor?.copyWith(color: paleta.texto),
+            decoration: InputDecoration(
+              constraints: BoxConstraints(minHeight: alto + EspaciadoCampo.s),
+              label: Text(etiqueta, maxLines: 2),
+              labelStyle: estiloEtiqueta,
+              floatingLabelStyle: estiloEtiqueta,
+              hintText: widget.marcador,
+              hintStyle: texto.bodyLarge?.copyWith(
+                color: paleta.textoSecundario,
+              ),
+              filled: false,
+              contentPadding: const EdgeInsets.symmetric(
+                vertical: EspaciadoCampo.s,
+              ),
+              border: linea(paleta.bordeFuerte, 1),
+              enabledBorder: linea(paleta.bordeFuerte, 1),
+              disabledBorder: linea(paleta.borde, 1),
+              focusedBorder: linea(paleta.acentoTexto, tema.bordeFocoCampo),
+              errorBorder: linea(paleta.error, 1.5),
+              focusedErrorBorder: linea(paleta.error, 2),
+              errorText: widget.errorServidor,
+              errorMaxLines: 3,
+              errorStyle: texto.bodyMedium?.copyWith(
+                color: paleta.error,
+                fontWeight: FontWeight.w600,
+              ),
+              helperText: widget.ayuda,
+              helperMaxLines: 3,
+              helperStyle: texto.bodyMedium?.copyWith(
+                color: paleta.textoSecundario,
+              ),
+              suffixIconConstraints: widget.sufijo == null
+                  ? null
+                  : const BoxConstraints(),
+              suffixIcon: widget.obscureText
+                  ? IconButton(
+                      tooltip: _oculto
+                          ? l10n.uiMostrarContrasena
+                          : l10n.uiOcultarContrasena,
+                      onPressed: () => setState(() => _oculto = !_oculto),
+                      icon: Icon(
+                        _oculto
+                            ? Icons.visibility_outlined
+                            : Icons.visibility_off_outlined,
+                        color: paleta.textoSecundario,
+                      ),
+                    )
+                  : widget.sufijo == null
+                  ? null
+                  : Text(
+                      widget.sufijo!,
+                      style: valor?.copyWith(color: paleta.textoSecundario),
+                    ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
+    if (widget.estilo == EstiloCampo.limpio) return _construirLimpio(context);
     final l10n = AppLocalizations.of(context);
     final paleta = context.paleta;
     final texto = Theme.of(context).textTheme;

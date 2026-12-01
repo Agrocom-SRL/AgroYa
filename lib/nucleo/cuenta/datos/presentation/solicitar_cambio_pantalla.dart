@@ -92,6 +92,8 @@ class _SolicitarCambioPantallaState extends State<SolicitarCambioPantalla> {
             ),
             const SizedBox(height: PaginaPerfilCampo.separacion),
             CampoFormularioMarketplace(
+              estilo: EstiloCampo.limpio,
+              icono: Icons.chat_bubble_outline_rounded,
               etiqueta: t.datosPersonalesMotivo,
               controller: _motivo,
               enabled: !_enviando,

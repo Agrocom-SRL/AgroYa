@@ -12,10 +12,19 @@ import '../tokens_campo.dart';
 ///
 /// Decorativo: la fila que lo contiene lleva el texto y la semántica.
 class IconoBurbujaCampo extends StatelessWidget {
-  const IconoBurbujaCampo(this.icono, {this.tamano = lado, super.key});
+  const IconoBurbujaCampo(
+    this.icono, {
+    this.tamano = lado,
+    this.peligro = false,
+    super.key,
+  });
 
   final IconData icono;
   final double tamano;
+
+  /// Pinta la casilla en `errorContenedor` y el ícono en
+  /// `sobreErrorContenedor`: para íconos de borrar.
+  final bool peligro;
 
   /// Lado por defecto: el de la casilla de `FilaAjusteCampo`.
   static const double lado = 36;
@@ -31,13 +40,15 @@ class IconoBurbujaCampo extends StatelessWidget {
         width: tamano,
         height: tamano,
         decoration: BoxDecoration(
-          color: paleta.acentoContenedor,
+          color: peligro ? paleta.errorContenedor : paleta.acentoContenedor,
           borderRadius: BorderRadius.circular(RadioCampo.chip),
         ),
         child: Icon(
           icono,
           size: tamano * _proporcionIcono,
-          color: paleta.sobreAcentoContenedor,
+          color: peligro
+              ? paleta.sobreErrorContenedor
+              : paleta.sobreAcentoContenedor,
         ),
       ),
     );

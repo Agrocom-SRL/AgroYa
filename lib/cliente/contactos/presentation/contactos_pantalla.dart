@@ -198,7 +198,12 @@ class _Lista extends StatelessWidget {
                       onPressed: unico || estado.ocupado
                           ? null
                           : () => _quitar(context, c),
-                      icon: const Icon(Icons.delete_outline_rounded),
+                      icon: Icon(
+                        Icons.delete_outline_rounded,
+                        color: unico || estado.ocupado
+                            ? null
+                            : context.paleta.error,
+                      ),
                     ),
                   ],
                 ),

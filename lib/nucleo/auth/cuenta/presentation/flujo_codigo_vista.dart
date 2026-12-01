@@ -200,12 +200,17 @@ class FlujoCodigoVista extends StatefulWidget {
     this.envioCondicional = false,
     this.tonoConfirmar = TonoBotonCampo.accion,
     this.confirmarDestructivo = false,
+    this.estiloCampo = EstiloCampo.caja,
     super.key,
   });
 
   /// Confirmar es irreversible (eliminar la cuenta): el botón va en el tono
   /// de error ([BotonDestructivoCuenta]) en vez de [tonoConfirmar].
   final bool confirmarDestructivo;
+
+  /// Estilo de los campos: caja en recuperación y verificación, limpio en la
+  /// página de cuenta del perfil.
+  final EstiloCampo estiloCampo;
 
   /// Tono del botón de confirmar: verde de marca en una página del perfil
   /// del cliente (`PaginaPerfilCampo.tonoPrincipal`), ámbar en el resto.
@@ -367,6 +372,8 @@ class _FlujoCodigoVistaState extends State<FlujoCodigoVista> {
           ],
           CampoFormularioMarketplace(
             key: const Key('campo-codigo'),
+            estilo: widget.estiloCampo,
+            icono: Icons.pin_outlined,
             etiqueta: l10n.cuentaCodigoEtiqueta,
             controller: _codigo,
             enabled: !estado.ocupado,
@@ -393,6 +400,8 @@ class _FlujoCodigoVistaState extends State<FlujoCodigoVista> {
             const SizedBox(height: EspaciadoCampo.l),
             CampoFormularioMarketplace(
               key: const Key('campo-contrasena-nueva'),
+              estilo: widget.estiloCampo,
+              icono: Icons.lock_outline_rounded,
               etiqueta: l10n.cuentaContrasenaNuevaEtiqueta,
               controller: _contrasena,
               enabled: !estado.ocupado,

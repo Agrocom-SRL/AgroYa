@@ -1,25 +1,12 @@
 import 'package:decimal/decimal.dart';
 
 import '../../../nucleo/marketplace/dominio/dominio.dart';
+import '../../../nucleo/ui/saludo_por_hora.dart';
 import '../../cuenta/domain/cuenta_repositorio.dart';
 import '../../cultivos/domain/grupo_cultivo.dart';
 import '../../solicitudes/domain/solicitud.dart';
 
 enum TonoAvisoInicio { info, alerta }
-
-/// Parte del día para el saludo («Buenos días», «Buenas tardes», «Buenas
-/// noches»), según la hora local del dispositivo.
-enum FranjaDelDia {
-  manana,
-  tarde,
-  noche;
-
-  static FranjaDelDia de(DateTime momento) => switch (momento.hour) {
-    >= 5 && < 12 => manana,
-    >= 12 && < 19 => tarde,
-    _ => noche,
-  };
-}
 
 /// Aviso breve del inicio: algo que al cliente le conviene saber hoy.
 class AvisoInicio {
