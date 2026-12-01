@@ -6,7 +6,7 @@
 
 `agrocom-field` arranca su bootstrap técnico (ADR 0005 de `agrocom-api`: BLoC feature-first, `nucleo/` vs `features/`) y necesita, desde el primer commit de código, una forma de consumir el contrato de API que publica `agrocom-api` (`docs/api/openapi.yaml`, generado code-first por ADR 0014 de ese repo — "el código es la fuente de verdad y genera el YAML; el YAML versionado es el contrato que consume la app"). Ese contrato está activamente en movimiento: TE-05 (`POST /api/sync` idempotente) es, a la fecha, la tarea crítica en curso del lado servidor, y es justamente el endpoint del que depende el protocolo de sync (especificación §2.1).
 
-ADR 0005 fija la arquitectura de carpetas y la regla de dependencia (los blocs leen de `drift`, nunca de la API directo) pero no decide con qué herramienta concreta se habla con la API ni dónde vive exactamente esa pieza dentro de `nucleo/`. Tampoco lo decide ningún otro ADR de `agrocom-api`, porque el cliente HTTP es una pieza exclusiva del lado app.
+ADR 0005 fija la arquitectura de carpetas y la regla de dependencia (los blocs leen del repositorio, nunca de la API directo) pero no decide con qué herramienta concreta se habla con la API ni dónde vive exactamente esa pieza dentro de `nucleo/`. Tampoco lo decide ningún otro ADR de `agrocom-api`, porque el cliente HTTP es una pieza exclusiva del lado app.
 
 ## Decisión
 
@@ -18,7 +18,7 @@ Cliente HTTP escrito a mano sobre el paquete `dio`, viviendo en `lib/nucleo/api/
 
 Los modelos de payload (DTOs) se modelan con `freezed` + `json_serializable`. Esto no agrega una herramienta nueva al proyecto: `drift_dev` (esquema de la base local) ya exige `build_runner`, así que `freezed`/`json_serializable` reutilizan la misma toolchain de generación de código.
 
-Este cliente es **infraestructura pura de `nucleo/`**: ningún bloc ni nada en `presentation/` lo llama directo. Solo lo usan los repositorios de `nucleo/sync/` y `nucleo/catalogo/` — la misma regla de dependencia de ADR 0005 e invariante 1 de `CLAUDE.md` de este repo ("la UI nunca lee de la red directamente"). `ApiExcepcionRed` (sin conectividad) es el caso normal en el lote, no una excepción rara: el repositorio la captura y el registro queda `pendiente` en el outbox local (invariante 3 de `CLAUDE.md`); nunca sube como error visible de UI.
+Este cliente es **infraestructura pura de `nucleo/`**: ningún bloc ni nada en `presentation/` lo llama directo. Solo lo usan los repositorios (`nucleo/catalogo/`, `nucleo/marketplace/` y los de cada flavor), con la misma regla de dependencia de ADR 0005. `ApiExcepcionRed` (sin conectividad) llega a la pantalla como el estado «sin conexión» con una salida clara; no se encola nada (ADR 0030).
 
 ## Alternativas descartadas
 
@@ -28,4 +28,4 @@ Este cliente es **infraestructura pura de `nucleo/`**: ningún bloc ni nada en `
 
 - Mantener el cliente sincronizado con `openapi.yaml` es un trabajo manual: cada endpoint nuevo se agrega a mano cuando se implementa el caso de uso que lo necesita (TE-05/TE-06 y las features siguientes), no por regeneración automática.
 - Revisar esta decisión si el contrato de API crece mucho en superficie o se estabiliza del todo — en ese punto el costo de generación automática podría justificarse.
-- `logica-offline` y `modelo-datos-flutter` son quienes escriben los repositorios que consumen este cliente; `flutter-ui` y cualquier bloc no deberían importar `lib/nucleo/api/` directamente — si aparece un import de ese tipo en un PR, es una violación de esta decisión y de la invariante 1 de `CLAUDE.md`.
+- `logica-offline` (lógica de dominio en línea) y `modelo-datos-flutter` (modelos y DTOs) son quienes escriben los repositorios que consumen este cliente; `flutter-ui` y cualquier bloc no deberían importar `lib/nucleo/api/` directamente — si aparece un import de ese tipo en un PR, es una violación de esta decisión.

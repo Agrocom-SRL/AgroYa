@@ -326,14 +326,34 @@ void main() {
       await esperar(tester);
     }
 
+    testWidgets('el pie solo lleva las dos acciones: la nota va en la hoja', (
+      tester,
+    ) async {
+      await abrirDetalle(tester);
+      final antes = entorno.almacenNegociacion.ofertas.length;
+      expect(
+        find.byKey(const ValueKey('campo-justificacion-precio')),
+        findsNothing,
+      );
+      await tester.tap(find.byKey(const ValueKey('detalle-aceptar')));
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const ValueKey('campo-justificacion-precio')),
+        findsOneWidget,
+      );
+      expect(entorno.almacenNegociacion.ofertas, hasLength(antes));
+    });
+
     testWidgets('lleva la nota opcional «¿Por qué este precio?» y la envía', (
       tester,
     ) async {
       await abrirDetalle(tester);
+      await tester.tap(find.byKey(const ValueKey('detalle-aceptar')));
+      await tester.pumpAndSettle();
       final campo = find.byKey(const ValueKey('campo-justificacion-precio'));
       expect(campo, findsOneWidget);
       await tester.enterText(campo, 'Incluye el traslado del equipo');
-      await tester.tap(find.textContaining('Aceptar Bs 121'));
+      await tester.tap(find.byKey(const ValueKey('hoja-aceptar-enviar')));
       await esperar(tester);
       final oferta = entorno.almacenNegociacion.ofertas.first;
       expect(oferta.solicitudId, 1);
@@ -342,7 +362,9 @@ void main() {
 
     testWidgets('sin nota, la oferta rápida sale igual', (tester) async {
       await abrirDetalle(tester);
-      await tester.tap(find.textContaining('Aceptar Bs 121'));
+      await tester.tap(find.byKey(const ValueKey('detalle-aceptar')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('hoja-aceptar-enviar')));
       await esperar(tester);
       final oferta = entorno.almacenNegociacion.ofertas.first;
       expect(oferta.solicitudId, 1);

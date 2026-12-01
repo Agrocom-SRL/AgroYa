@@ -15,6 +15,7 @@ import '../../../../legal/presentation/legal_cubit.dart';
 import '../../../../ui/componentes/barra_acciones_campo.dart';
 import '../../../../ui/componentes/boton_secundario_campo.dart';
 import '../../../../ui/componentes/encabezado_de_marca.dart';
+import 'lienzo_acceso_piloto.dart';
 import '../../../../ui/componentes/indicador_pasos_campo.dart';
 import '../../../../ui/paleta_campo.dart';
 import '../../../../ui/tipografia_campo.dart';
@@ -100,6 +101,8 @@ class _RegistroProveedorPantallaState extends State<RegistroProveedorPantalla> {
   ];
   final _claves = List.generate(3, (_) => GlobalKey<FormState>());
   int _paso = 0;
+  int _pasoMostrado = 0;
+  final _lista = ScrollController();
 
   final _nombres = TextEditingController();
   final _apellidos = TextEditingController();
@@ -137,6 +140,7 @@ class _RegistroProveedorPantallaState extends State<RegistroProveedorPantalla> {
 
   @override
   void dispose() {
+    _lista.dispose();
     _legal.close();
     for (final c in [
       _nombres,
@@ -570,6 +574,14 @@ class _RegistroProveedorPantallaState extends State<RegistroProveedorPantalla> {
         final margen = EspaciadoCampo.margenLateral(
           MediaQuery.sizeOf(context).width,
         );
+        if (_pasoMostrado != _paso) {
+          // Cada paso empieza arriba: la lista no arrastra el desplazamiento
+          // del paso anterior.
+          _pasoMostrado = _paso;
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (_lista.hasClients) _lista.jumpTo(0);
+          });
+        }
         final faltanFotos = _paso == 3 && !estado.fotosObligatoriasListas;
         if (estado.terminado) {
           return Scaffold(body: _Listo(alTerminar: widget.alTerminar));
@@ -582,12 +594,20 @@ class _RegistroProveedorPantallaState extends State<RegistroProveedorPantalla> {
               setState(() => _paso--);
             }
           },
-          child: Scaffold(
-            body: SafeArea(
+          child: LienzoAccesoPiloto(
+            desplazable: false,
+            encabezado: const EncabezadoDeMarca(
+              rol: RolApp.piloto,
+              compacto: true,
+              sobreFoto: true,
+            ),
+            child: SafeArea(
+              top: false,
               bottom: false,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
+                  const SizedBox(height: EspaciadoCampo.m),
                   _Cabecera(
                     paso: _paso,
                     etiquetas: _etiquetasPasos,
@@ -598,6 +618,7 @@ class _RegistroProveedorPantallaState extends State<RegistroProveedorPantalla> {
                   Expanded(
                     child: ListView(
                       key: const Key('registro-piloto-lista'),
+                      controller: _lista,
                       padding: EdgeInsets.fromLTRB(
                         margen,
                         EspaciadoCampo.xl,
@@ -605,11 +626,6 @@ class _RegistroProveedorPantallaState extends State<RegistroProveedorPantalla> {
                         EspaciadoCampo.xl,
                       ),
                       children: [
-                        const EncabezadoDeMarca(
-                          rol: RolApp.piloto,
-                          compacto: true,
-                        ),
-                        const SizedBox(height: EspaciadoCampo.xl),
                         Semantics(
                           liveRegion: true,
                           header: true,

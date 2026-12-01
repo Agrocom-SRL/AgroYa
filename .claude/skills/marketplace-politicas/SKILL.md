@@ -1,18 +1,18 @@
 ---
 name: marketplace-politicas
-description: Resumen operativo de las políticas del marketplace de fumigación con drones de Agrocom — roles, ciclo de una solicitud, negociación de ofertas por precio por hectárea, qué ve cada parte, calificaciones, precio final sin cobro en la app, aprobaciones y excepciones de red. Usar antes de diseñar o implementar cualquier pantalla, caso de uso o regla que dependa de quién puede hacer qué y cuándo.
+description: Resumen operativo de las políticas del marketplace de fumigación con drones de Agrocom — roles, ciclo de una solicitud, negociación de ofertas por precio por hectárea, qué ve cada parte, calificaciones, rescisión con penalización, trabajo terminado, monto acordado sin cobro en la app, aprobaciones y reglas de red. Usar antes de diseñar o implementar cualquier pantalla, caso de uso o regla que dependa de quién puede hacer qué y cuándo.
 ---
 
 # Políticas del marketplace — referencia operativa
 
-Agrocom es un marketplace de servicio de fumigación con drones donde el precio se negocia. El cliente publica una solicitud con un precio por hectárea; los pilotos la ven en un mapa y aceptan o contraofertan; el cliente elige. Los drones son los "vehículos". Agrocom es el nexo y el registro del resultado, y además un proveedor propio que compite como cualquier otro. Lo operativo en el lote lo acuerdan en persona las partes. Cada regla de abajo es una decisión revisable: si cambia, se cambia aquí y en la especificación de `agrocom-api` (`docs/especificacion/`, ruta local `/Applications/MAMP/htdocs/agrocom-api`; la lista exacta de estados, reglas y recursos está en `negociacion-contrato.md`), no en el código solamente.
+Agrocom es un marketplace de servicio de fumigación con drones donde el precio se negocia. El cliente publica una solicitud con un precio por hectárea; los pilotos la ven en un mapa y aceptan o contraofertan; el cliente elige. Los drones son los "vehículos". Agrocom es el nexo y el registro del acuerdo y del resultado, y además un proveedor propio que compite como cualquier otro. Agrocom no es responsable del avance ni de la ejecución: lo operativo en el lote lo acuerdan en persona las partes (ADR 0030). Cada regla de abajo es una decisión revisable: si cambia, se cambia aquí y en la especificación de `agrocom-api` (`docs/especificacion/`, ruta local `/Applications/MAMP/htdocs/agrocom-api`; la lista exacta de estados, reglas y recursos está en `negociacion-contrato.md`), no en el código solamente.
 
 ## Roles
 
 | Rol | Qué hace | Superficie |
 |---|---|---|
-| Cliente | Publica la solicitud con su precio, compara y elige ofertas, ve fotos, chat y ubicación del piloto, califica; debe estar aprobado | Flavor `cliente` (online-first, sin outbox) |
-| Proveedor | Ve el mapa de solicitudes abiertas, ofrece, marca inicio, avance y cierre, sube fotos, chatea, ajusta sus avisos de nuevas solicitudes (filtros) y su disponibilidad | Flavor `piloto` |
+| Cliente | Publica la solicitud con su precio, compara y elige ofertas, ve el contrato en ejecución y el chat, marca «Trabajo terminado» o rescinde, califica; debe estar aprobado | Flavor `cliente` (en línea) |
+| Proveedor | Ve el mapa de solicitudes abiertas, ofrece, ve sus contratos con el contacto del cliente, chatea, rescinde, ajusta sus avisos de nuevas solicitudes (filtros) y su disponibilidad (a mano) | Flavor `piloto` (en línea) |
 | Proveedor independiente / dueño de drones / piloto propio de Agrocom | Se registra con datos de la persona y del dron con fotos; opera tras aprobación; compite en igualdad | Flavor `piloto` |
 | Admin / operador | Personal de Agrocom: verifica y aprueba clientes y proveedores y drones con sus fotos, modera calificaciones, resuelve reclamos | Panel web de `agrocom-api` |
 
@@ -20,12 +20,12 @@ Cada app admite un solo tipo de cuenta, con su propio usuario, verificación y a
 
 ## Ciclo de una solicitud
 
-`borrador` → `abierta` → `con_ofertas` → (`en_acuerdo`, opcional, lo marca el cliente) → `adjudicada` → `en_ejecucion` → `finalizada` → `calificada`; además `cancelada` y `disputada`. Todo es solicitud por solicitud: no hay contratos ni campañas.
+`borrador` → `abierta` → `con_ofertas` → (`en_acuerdo`, opcional, lo marca el cliente) → `adjudicada` → `en_ejecucion` → `finalizada` → `calificada`; además `cancelada` y `disputada`. «Trabajo terminado» lo marca el cliente (`finalizada`); rescindir lleva a `cancelada`. Todo es solicitud por solicitud: no hay contratos ni campañas.
 
 ## Negociación
 
 1. El cliente propone un precio por hectárea; la solicitud queda abierta y visible en el mapa del piloto.
-2. El piloto acepta el precio o contraoferta, con el dron que usará, después de ver los lotes y sus fotos.
+2. El piloto acepta el precio o contraoferta, con el dron que usará, después de ver los lotes y sus fotos. Oferta, contraoferta y cambio de precio admiten la nota opcional «¿Por qué este precio?» (`justificacion_precio`).
 3. En cada negociación hay una sola oferta vigente: quien la recibe acepta, contraoferta o rechaza. Hay un máximo de ofertas y la última es definitiva. La oferta vence (24 horas desde que llega a la bandeja del cliente); la solicitud no vence sola.
 4. Aceptar la oferta vigente de la contraparte adjudica la solicitud con su precio acordado; las demás ofertas se cierran.
 5. No hay asignación automática, zonas, radios, precio de referencia ni sanciones automáticas: el cliente elige. Hay prioridad solo en el aviso y en el orden sugerido: los avisos salen por oleadas desde el servidor (propios y mejor calificados primero, a nadie dos veces) y las ofertas se ordenan por defecto con los propios primero y luego por calificación.
@@ -36,25 +36,29 @@ El detalle de reglas y casos límite lo mantiene el agente `negociacion-ofertas`
 
 - Antes de ofertar, el piloto ve lotes, hectáreas, cultivo, accesos, observaciones y fotos del terreno; no ve datos del cliente ni las ofertas de otros pilotos.
 - El cliente ve por oferta el precio, la calificación y el dron con fotos aprobadas, y qué requisito no cumple. No hay distancia calculada.
-- Los datos de contacto se entregan solo tras adjudicar. La ubicación del piloto se comparte con el cliente solo durante `en_ejecucion`.
+- Los datos de contacto se entregan solo tras adjudicar. La app no comparte la ubicación del piloto.
 
 ## Reglas de red
 
-- **Negociar requiere red** (excepción documentada): ofertar, contraofertar, aceptar, rechazar y retirar los confirma el servidor y no pasan por el outbox.
-- **Lo registrado en el lote sigue offline**: inicio, avance, cierre, mensajes del piloto y fotos se guardan en local y se sincronizan después (skill `protocolo-sync`).
-- El flavor `cliente` lee de la red con caché local y muestra estados de carga, error y reintento.
+- **Toda acción de mercado requiere red**: ofertar, contraofertar, aceptar, rechazar, retirar, rescindir, terminar y calificar los confirma el servidor; nada se encola.
+- **No se registra lo que ocurre en el lote**: no hay inicio, avance, fotos de avance, cierre con hectáreas ni outbox.
+- Las dos apps leen de la red con caché de lectura y muestran estados de carga, error, sin red y reintento.
 
 ## Calificaciones
 
-El cliente califica al proveedor en un registro propio. El proveedor solo ve su calificación; no la edita. El admin modera (oculta o corrige abusos con motivo y autor). El proveedor califica al cliente en un registro privado aparte. Una calificación confirmada no se reescribe: se agrega un registro de moderación.
+Tras terminar o rescindir, cada parte califica a la otra durante 7 días. El cliente califica al proveedor en un registro propio. El proveedor solo ve su calificación; no la edita. El admin modera (oculta o corrige abusos con motivo y autor). El proveedor califica al cliente en un registro privado aparte. Una calificación confirmada no se reescribe: se agrega un registro de moderación.
 
 ## Dinero
 
-La app no cobra ni calcula comisión. Precio acordado al adjudicar; precio final = hectáreas ejecutadas × precio acordado, que calcula el servidor y la app muestra como monto a pagar fuera de ella. Dinero y hectáreas usan siempre un tipo decimal exacto, nunca `double`.
+La app no cobra ni calcula comisión. Precio acordado al adjudicar; monto acordado = hectáreas solicitadas × precio acordado, que calcula el servidor; al terminar el trabajo es el monto final y la app lo muestra como monto a pagar fuera de ella. Dinero y hectáreas usan siempre un tipo decimal exacto, nunca `double`.
 
-## Cancelación
+## Cancelación y rescisión
 
-Gratuita y sin registro antes de adjudicar. Tras adjudicar se registra quién cancela y se muestra en su tasa de cancelación; sin penalidad en dinero ni restricción automática.
+Cancelar es gratuito y sin registro antes de adjudicar. Tras adjudicar, `cancelar` y `cancelar-proveedor` responden `usar_rescindir`: la única salida es **rescindir** (cliente o proveedor, en `adjudicada` o `en_ejecucion`, con motivo de 10 a 500 caracteres). A quien rescinde se le registra una penalización que cuenta como 1 estrella en su promedio, en un registro propio; sin penalidad en dinero ni restricción automática.
+
+## Pendiente por decidir (no vigente)
+
+Reserva automática del periodo con fecha fin referencial, piloto «Ocupado» en ese periodo, alarmas «hoy comienza tu labor», mínimo de 3 fotos de dron y de propiedad y «exigir fotos».
 
 ## Alta y aprobación
 

@@ -21,6 +21,7 @@ class DistanciaAlLoteVista extends StatelessWidget {
   const DistanciaAlLoteVista({
     required this.lote,
     required this.servicio,
+    this.compacta = false,
     super.key,
   });
 
@@ -28,17 +29,22 @@ class DistanciaAlLoteVista extends StatelessWidget {
   final GeoPunto? lote;
   final ServicioUbicacion servicio;
 
+  /// Fila discreta para el detalle: ícono simple, texto de apoyo y la acción
+  /// como texto, sin la casilla verde ni la ayuda de la pregunta.
+  final bool compacta;
+
   @override
   Widget build(BuildContext context) => BlocProvider(
     create: (_) => DistanciaCubit(servicio),
-    child: _Contenido(lote: lote),
+    child: _Contenido(lote: lote, compacta: compacta),
   );
 }
 
 class _Contenido extends StatelessWidget {
-  const _Contenido({required this.lote});
+  const _Contenido({required this.lote, required this.compacta});
 
   final GeoPunto? lote;
+  final bool compacta;
 
   Future<bool> _explicar(BuildContext context) async =>
       await mostrarHojaInferiorCampo<bool>(
@@ -92,11 +98,20 @@ class _Contenido extends StatelessWidget {
               children: [
                 // La casilla green-100 de las filas del catálogo: el mismo
                 // ícono y tamaño que el resto de la página.
-                IconoBurbujaCampo(
-                  e.fase == FaseDistancia.lista
-                      ? Icons.near_me_rounded
-                      : Icons.near_me_outlined,
-                ),
+                if (compacta)
+                  ExcludeSemantics(
+                    child: Icon(
+                      Icons.near_me_outlined,
+                      size: 20,
+                      color: paleta.textoSecundario,
+                    ),
+                  )
+                else
+                  IconoBurbujaCampo(
+                    e.fase == FaseDistancia.lista
+                        ? Icons.near_me_rounded
+                        : Icons.near_me_outlined,
+                  ),
                 const SizedBox(width: EspaciadoCampo.m),
                 Expanded(
                   child: Column(
@@ -104,11 +119,16 @@ class _Contenido extends StatelessWidget {
                     children: [
                       Text(
                         titulo,
-                        style: TipografiaCampo.etiquetaCampo.copyWith(
-                          color: paleta.texto,
-                        ),
+                        style: compacta
+                            ? TipografiaCampo.cuerpoSecundario.copyWith(
+                                color: paleta.textoSecundario,
+                              )
+                            : TipografiaCampo.etiquetaCampo.copyWith(
+                                color: paleta.texto,
+                              ),
                       ),
-                      if (detalle != null)
+                      if (detalle != null &&
+                          (!compacta || e.fase == FaseDistancia.lista))
                         Text(
                           detalle,
                           style: TipografiaCampo.ayuda.copyWith(
