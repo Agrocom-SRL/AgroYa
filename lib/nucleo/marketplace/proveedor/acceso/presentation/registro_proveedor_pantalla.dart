@@ -101,6 +101,8 @@ class _RegistroProveedorPantallaState extends State<RegistroProveedorPantalla> {
   ];
   final _claves = List.generate(3, (_) => GlobalKey<FormState>());
   int _paso = 0;
+  int _pasoMostrado = 0;
+  final _lista = ScrollController();
 
   final _nombres = TextEditingController();
   final _apellidos = TextEditingController();
@@ -138,6 +140,7 @@ class _RegistroProveedorPantallaState extends State<RegistroProveedorPantalla> {
 
   @override
   void dispose() {
+    _lista.dispose();
     _legal.close();
     for (final c in [
       _nombres,
@@ -571,6 +574,14 @@ class _RegistroProveedorPantallaState extends State<RegistroProveedorPantalla> {
         final margen = EspaciadoCampo.margenLateral(
           MediaQuery.sizeOf(context).width,
         );
+        if (_pasoMostrado != _paso) {
+          // Cada paso empieza arriba: la lista no arrastra el desplazamiento
+          // del paso anterior.
+          _pasoMostrado = _paso;
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (_lista.hasClients) _lista.jumpTo(0);
+          });
+        }
         final faltanFotos = _paso == 3 && !estado.fotosObligatoriasListas;
         if (estado.terminado) {
           return Scaffold(body: _Listo(alTerminar: widget.alTerminar));
@@ -607,6 +618,7 @@ class _RegistroProveedorPantallaState extends State<RegistroProveedorPantalla> {
                   Expanded(
                     child: ListView(
                       key: const Key('registro-piloto-lista'),
+                      controller: _lista,
                       padding: EdgeInsets.fromLTRB(
                         margen,
                         EspaciadoCampo.xl,
