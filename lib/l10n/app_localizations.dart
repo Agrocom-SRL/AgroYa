@@ -10607,11 +10607,17 @@ abstract class AppLocalizations {
   /// **'Acerca de DronAgro'**
   String get acercaTitulo;
 
-  /// No description provided for @acercaDescripcion.
+  /// No description provided for @acercaDescripcionCliente.
   ///
   /// In es, this message translates to:
-  /// **'DronAgro conecta a quien necesita fumigar con drones con pilotos que ofrecen el servicio. Agrocom es el titular.'**
-  String get acercaDescripcion;
+  /// **'DronAgro te conecta con pilotos de drones verificados para fumigar tus campos. Publica lo que necesitas, recibe ofertas con precio por hectárea y elige la que más te convenga, todo desde tu teléfono. Agrocom es el titular.'**
+  String get acercaDescripcionCliente;
+
+  /// No description provided for @acercaDescripcionPiloto.
+  ///
+  /// In es, this message translates to:
+  /// **'DronAgro te conecta con productores que necesitan fumigar sus campos con drones. Encuentra solicitudes cerca de ti, ofrece tu precio por hectárea y consigue nuevos clientes sin salir a buscarlos. Agrocom es el titular.'**
+  String get acercaDescripcionPiloto;
 
   /// No description provided for @acercaCreditoIlustraciones.
   ///

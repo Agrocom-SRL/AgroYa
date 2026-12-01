@@ -82,7 +82,9 @@ class _AcercaDePantallaState extends State<AcercaDePantalla> {
                     _Version(paquete: _paquete),
                     const SizedBox(height: EspaciadoCampo.m),
                     Text(
-                      t.acercaDescripcion,
+                      rol == RolApp.cliente
+                          ? t.acercaDescripcionCliente
+                          : t.acercaDescripcionPiloto,
                       style: EscalaPaginaCampo.cuerpo(context),
                     ),
                   ],
