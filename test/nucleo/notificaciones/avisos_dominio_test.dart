@@ -24,7 +24,9 @@ void main() {
       expect(CanalAviso.deTipo('oferta_recibida'), CanalAviso.ofertas);
       expect(CanalAviso.deTipo('solicitud_adjudicada'), CanalAviso.ofertas);
       expect(CanalAviso.deTipo('mensaje_nuevo'), CanalAviso.mensajes);
-      expect(CanalAviso.deTipo('avance_registrado'), CanalAviso.ejecucion);
+      expect(CanalAviso.deTipo('solicitud_finalizada'), CanalAviso.ofertas);
+      expect(CanalAviso.deTipo('solicitud_rescindida'), CanalAviso.ofertas);
+      expect(CanalAviso.deTipo('avance_registrado'), CanalAviso.cuenta);
       expect(CanalAviso.deTipo('sujeto_aprobado'), CanalAviso.cuenta);
     });
 
@@ -167,7 +169,7 @@ void main() {
       );
       expect(p.permite(CanalAviso.ofertas, noche), isFalse);
       expect(p.permite(CanalAviso.ofertas, DateTime(2026, 11, 27, 12)), isTrue);
-      expect(p.permite(CanalAviso.ejecucion, noche), isTrue);
+      expect(p.permite(CanalAviso.cuenta, noche), isTrue);
     });
 
     test('el canal obligatorio no se puede silenciar', () {
