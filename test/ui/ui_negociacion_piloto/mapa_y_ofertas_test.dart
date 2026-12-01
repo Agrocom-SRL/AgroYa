@@ -123,11 +123,85 @@ void main() {
       });
     }
 
-    testWidgets('no hay segmentado Lista | Mapa ni saludo', (tester) async {
+    testWidgets('no hay segmentado Lista | Mapa', (tester) async {
       await abrir(tester);
       expect(find.byKey(const Key('mercado-vista')), findsNothing);
       expect(find.text('Lista'), findsNothing);
-      expect(find.text('Buenos días'), findsNothing);
+    });
+
+    testWidgets('saluda según la hora con el nombre de pila, sin fondo y como '
+        'encabezado', (tester) async {
+      await abrir(tester);
+      final saludo = find.byKey(const ValueKey('mercado-saludo'));
+      final pastilla = find.byKey(const ValueKey('mercado-disponibilidad'));
+      expect(saludo, findsOneWidget);
+      // El reloj fijo marca las 9: mañana.
+      expect(find.text('Buenos días'), findsOneWidget);
+      expect(find.text('Hola, Rodrigo'), findsOneWidget);
+      // Solo texto sobre el mapa: ni píldora, ni tarjeta, ni color de fondo.
+      for (final contenedor in [
+        find.byType(DecoratedBox),
+        find.byType(ColoredBox),
+        find.byType(Material),
+        find.byType(Card),
+      ]) {
+        expect(find.descendant(of: saludo, matching: contenedor), findsNothing);
+      }
+      // Se lee como encabezado.
+      final semantica = tester.getSemantics(find.text('Hola, Rodrigo'));
+      expect(semantica.getSemanticsData().flagsCollection.isHeader, isTrue);
+      // Debajo de la fila de la disponibilidad y la campana, al margen.
+      expect(
+        tester.getTopLeft(saludo).dy,
+        greaterThanOrEqualTo(tester.getRect(pastilla).bottom),
+      );
+      expect(tester.getTopLeft(saludo).dx, tester.getTopLeft(pastilla).dx);
+    });
+
+    testWidgets('el saludo cambia con la franja del reloj', (tester) async {
+      tester.view.padding = const FakeViewPadding(top: barraEstado * 2);
+      addTearDown(tester.view.resetPadding);
+      await montar(
+        tester,
+        Scaffold(
+          body: MapaSolicitudesPantalla(
+            reloj: () => DateTime(2026, 11, 24, 20),
+          ),
+        ),
+        dependencias: entorno.dependencias,
+        envolverEnScaffold: false,
+      );
+      await esperar(tester);
+      expect(find.text('Buenas noches'), findsOneWidget);
+      expect(find.text('Hola, Rodrigo'), findsOneWidget);
+    });
+
+    testWidgets('con texto al 200 % el saludo no rompe la fila de arriba', (
+      tester,
+    ) async {
+      await abrir(tester, tamano: telefonoChico, escala: 2.0);
+      expect(tester.takeException(), isNull);
+      expect(find.byKey(const ValueKey('mercado-saludo')), findsOneWidget);
+      expect(find.text('Buenos días'), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey('mercado-disponibilidad')),
+        findsOneWidget,
+      );
+      expect(find.byKey(const ValueKey('campana-avisos')), findsOneWidget);
+    });
+
+    testWidgets('a pantalla completa no hay saludo', (tester) async {
+      await abrir(tester);
+      await tester.tap(find.byKey(const ValueKey('mercado-pantalla-completa')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('mercado-mapa-completo')), findsOne);
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey('mercado-mapa-completo')),
+          matching: find.byKey(const ValueKey('mercado-saludo')),
+        ),
+        findsNothing,
+      );
     });
 
     testWidgets('el mapa llega a sangre bajo la barra de estado y los '
