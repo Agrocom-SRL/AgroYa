@@ -212,131 +212,132 @@ class _Contenido extends StatelessWidget {
             : _abrir(context, DocumentosPantalla(proveedor: p)),
       ),
     ];
-    return ListView(
-      padding: EdgeInsets.zero,
-      children: [
-        FotoPerfilProveedor(
-          urlInicial: p.fotoUrl,
-          child: Column(
-            children: [
-              CabeceraPerfilCampo(
-                imagen: ImagenesCampo.perfilPiloto,
-                alineacionImagen: const Alignment(-0.2, -0.3),
-                accion: MenuConfiguracionCampo(bloqueo: bloqueo),
-                insignia: _InsigniaAprobacion(proveedor: p),
-                avatar: AvatarFotoPerfil(
-                  iniciales: p.iniciales,
-                  nombre: p.nombre,
-                  tamano: 88,
-                ),
-                nombre: p.nombre,
-                detalle: '${t.perfilProveedorRolPiloto} · ${p.tipo.etiqueta}',
-                // Sin calificaciones el piloto empieza con 5 estrellas. Solo
-                // lectura: las calificaciones se abren desde «Actividad».
-                extra: EstrellasPerfilCampo(
-                  key: const Key('perfil-estrellas'),
-                  valor: sinCalificaciones ? 5 : p.calificacion,
-                  total: datos.calificaciones.total,
-                ),
-              ),
-              const Padding(
-                padding: EdgeInsets.symmetric(horizontal: EspaciadoCampo.l),
-                child: AccionesFotoPerfil(compacta: true),
-              ),
-            ],
+    return FotoPerfilProveedor(
+      urlInicial: p.fotoUrl,
+      child: CustomScrollView(
+        slivers: [
+          SliverCabeceraPerfilCampo(
+            imagen: ImagenesCampo.perfilPiloto,
+            alineacionImagen: const Alignment(-0.2, -0.3),
+            accion: MenuConfiguracionCampo(bloqueo: bloqueo),
+            insignia: _InsigniaAprobacion(proveedor: p),
+            avatar: AvatarFotoPerfil(
+              iniciales: p.iniciales,
+              nombre: p.nombre,
+              tamano: 88,
+            ),
+            nombre: p.nombre,
+            detalle: '${t.perfilProveedorRolPiloto} · ${p.tipo.etiqueta}',
+            // Sin calificaciones el piloto empieza con 5 estrellas. Solo
+            // lectura: las calificaciones se abren desde «Actividad».
+            extra: EstrellasPerfilCampo(
+              key: const Key('perfil-estrellas'),
+              valor: sinCalificaciones ? 5 : p.calificacion,
+              total: datos.calificaciones.total,
+            ),
           ),
-        ),
-        Padding(
-          padding: const EdgeInsets.all(EspaciadoCampo.l),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: EntradaCampo.escalonar([
-              _Aprobacion(proveedor: p),
-              _Metricas(metricas: datos.metricas),
-              const SizedBox(height: EspaciadoCampo.xl),
-              GrupoFilasCampo(titulo: t.perfilR3MiCuenta, filas: miCuenta),
-              const SizedBox(height: EspaciadoCampo.xl),
-              GrupoFilasCampo(
-                titulo: t.perfilGrupoMiTrabajo,
-                filas: [
-                  if (onVerDrones != null)
-                    FilaAjusteCampo(
-                      clave: const Key('perfil-ver-drones'),
-                      icono: Icons.flight_rounded,
-                      titulo: t.perfilPilMisDrones,
-                      detalle: p.drones.length == 1
-                          ? t.perfilProveedorDronesUno
-                          : t.perfilProveedorDronesVarios(p.drones.length),
-                      alToque: onVerDrones,
-                    ),
-                  FilaAjusteCampo(
-                    clave: const Key('perfil-disponibilidad'),
-                    icono: Icons.toggle_on_outlined,
-                    titulo: t.perfilCuentaDisponibilidad,
-                    detalle: t.perfilCuentaDisponibilidadDetalle,
-                    alToque: () =>
-                        _abrir(context, const DisponibilidadPantalla()),
-                  ),
-                  FilaAjusteCampo(
-                    clave: const Key('perfil-actividad'),
-                    icono: Icons.map_outlined,
-                    titulo: t.perfilPilActividad,
-                    detalle: t.perfilActividadDetalle,
-                    alToque: () => _abrir(
-                      context,
-                      ActividadPantalla(
-                        meses: datos.hectareasPorMes,
-                        zonas: p.zonas,
+          const SliverToBoxAdapter(
+            child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: EspaciadoCampo.l),
+              child: AccionesFotoPerfil(compacta: true),
+            ),
+          ),
+          SliverPadding(
+            padding: const EdgeInsets.all(EspaciadoCampo.l),
+            sliver: SliverList(
+              delegate: SliverChildListDelegate(
+                EntradaCampo.escalonar([
+                  _Aprobacion(proveedor: p),
+                  _Metricas(metricas: datos.metricas),
+                  const SizedBox(height: EspaciadoCampo.xl),
+                  GrupoFilasCampo(titulo: t.perfilR3MiCuenta, filas: miCuenta),
+                  const SizedBox(height: EspaciadoCampo.xl),
+                  GrupoFilasCampo(
+                    titulo: t.perfilGrupoMiTrabajo,
+                    filas: [
+                      if (onVerDrones != null)
+                        FilaAjusteCampo(
+                          clave: const Key('perfil-ver-drones'),
+                          icono: Icons.flight_rounded,
+                          titulo: t.perfilPilMisDrones,
+                          detalle: p.drones.length == 1
+                              ? t.perfilProveedorDronesUno
+                              : t.perfilProveedorDronesVarios(p.drones.length),
+                          alToque: onVerDrones,
+                        ),
+                      FilaAjusteCampo(
+                        clave: const Key('perfil-disponibilidad'),
+                        icono: Icons.toggle_on_outlined,
+                        titulo: t.perfilCuentaDisponibilidad,
+                        detalle: t.perfilCuentaDisponibilidadDetalle,
+                        alToque: () =>
+                            _abrir(context, const DisponibilidadPantalla()),
                       ),
-                    ),
-                  ),
-                  if (conAvisos)
-                    FilaAjusteCampo(
-                      clave: const Key('perfil-avisos-solicitudes'),
-                      icono: Icons.notifications_active_outlined,
-                      titulo: t.perfilAvisosSolicitudes,
-                      detalle: t.perfilPil2AvisosConfigDetalle,
-                      alToque: () => _abrir(context, const AvisosPantalla()),
-                    ),
-                ],
-              ),
-              const SizedBox(height: EspaciadoCampo.xl),
-              GrupoFilasCampo(
-                titulo: t.perfilGrupoActividad,
-                filas: [
-                  FilaAjusteCampo(
-                    clave: const Key('perfil-calificaciones'),
-                    icono: Icons.star_outline_rounded,
-                    titulo: t.perfilPilCalificaciones,
-                    detalle: sinCalificaciones
-                        ? t.perfilProveedorSinCalificaciones
-                        : t.perfilPilCalificacionesDetalle(
-                            promedio,
-                            datos.calificaciones.total,
+                      FilaAjusteCampo(
+                        clave: const Key('perfil-actividad'),
+                        icono: Icons.map_outlined,
+                        titulo: t.perfilPilActividad,
+                        detalle: t.perfilActividadDetalle,
+                        alToque: () => _abrir(
+                          context,
+                          ActividadPantalla(
+                            meses: datos.hectareasPorMes,
+                            zonas: p.zonas,
                           ),
-                    alToque: () => _abrir(
-                      context,
-                      CalificacionesPantalla(
-                        resumen: datos.calificaciones,
-                        cargarPagina: context
-                            .read<PerfilCubit>()
-                            .calificacionesDePagina,
-                        reloj: () => ahora,
+                        ),
                       ),
-                    ),
+                      if (conAvisos)
+                        FilaAjusteCampo(
+                          clave: const Key('perfil-avisos-solicitudes'),
+                          icono: Icons.notifications_active_outlined,
+                          titulo: t.perfilAvisosSolicitudes,
+                          detalle: t.perfilPil2AvisosConfigDetalle,
+                          alToque: () =>
+                              _abrir(context, const AvisosPantalla()),
+                        ),
+                    ],
                   ),
-                ],
+                  const SizedBox(height: EspaciadoCampo.xl),
+                  GrupoFilasCampo(
+                    titulo: t.perfilGrupoActividad,
+                    filas: [
+                      FilaAjusteCampo(
+                        clave: const Key('perfil-calificaciones'),
+                        icono: Icons.star_outline_rounded,
+                        titulo: t.perfilPilCalificaciones,
+                        detalle: sinCalificaciones
+                            ? t.perfilProveedorSinCalificaciones
+                            : t.perfilPilCalificacionesDetalle(
+                                promedio,
+                                datos.calificaciones.total,
+                              ),
+                        alToque: () => _abrir(
+                          context,
+                          CalificacionesPantalla(
+                            resumen: datos.calificaciones,
+                            cargarPagina: context
+                                .read<PerfilCubit>()
+                                .calificacionesDePagina,
+                            reloj: () => ahora,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  if (alSalir != null) ...[
+                    const SizedBox(height: EspaciadoCampo.xl),
+                    GrupoPrivacidadPerfil(
+                      alCerrarSesion: () => _salir(context),
+                    ),
+                    const SizedBox(height: EspaciadoCampo.xl),
+                    BotonCerrarSesionPerfil(alSalir: () => _salir(context)),
+                  ],
+                ]),
               ),
-              if (alSalir != null) ...[
-                const SizedBox(height: EspaciadoCampo.xl),
-                GrupoPrivacidadPerfil(alCerrarSesion: () => _salir(context)),
-                const SizedBox(height: EspaciadoCampo.xl),
-                BotonCerrarSesionPerfil(alSalir: () => _salir(context)),
-              ],
-            ]),
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }
