@@ -142,7 +142,8 @@ class SolicitudDetalleCubit extends Cubit<SolicitudDetalleEstado> {
   /// calificar o de reportar.
   Future<void> recargarAnexos() async {
     final estado = state.solicitud?.estado;
-    if (estado == null || !estado.terminada) return;
+    if (estado == null) return;
+    if (!estado.terminada && !(state.solicitud?.rescindida ?? false)) return;
     try {
       final problema = await _problemas.delServicio(solicitudId);
       final calificacion = await _calificaciones.emitida(solicitudId);
@@ -176,8 +177,14 @@ class SolicitudDetalleCubit extends Cubit<SolicitudDetalleEstado> {
 
   // ── Acciones ──────────────────────────────────────────────────────────
 
-  Future<bool> cambiarPrecio(Decimal precioHa) =>
-      _accion(() => _solicitudes.cambiarPrecio(solicitudId, precioHa));
+  Future<bool> cambiarPrecio(Decimal precioHa, {String? justificacion}) =>
+      _accion(
+        () => _solicitudes.cambiarPrecio(
+          solicitudId,
+          precioHa,
+          justificacion: justificacion,
+        ),
+      );
 
   Future<bool> cancelar(String motivo) =>
       _accion(() => _solicitudes.cancelar(solicitudId, motivo));

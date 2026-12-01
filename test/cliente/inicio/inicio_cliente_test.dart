@@ -245,17 +245,17 @@ void main() {
           ),
           findsOneWidget,
         );
-        // La tarjeta destaca la solicitud en ejecución con su avance.
+        // La tarjeta destaca la solicitud en ejecución como contrato.
         final destacada = find.byKey(const Key('inicio-destacada'));
-        expect(
-          find.descendant(of: destacada, matching: find.text('En ejecución')),
-          findsOneWidget,
-        );
         expect(
           find.descendant(
             of: destacada,
-            matching: find.text('Ver seguimiento'),
+            matching: find.text('Contrato en ejecución'),
           ),
+          findsOneWidget,
+        );
+        expect(
+          find.descendant(of: destacada, matching: find.text('Ver contrato')),
           findsOneWidget,
         );
         expect(find.byKey(const Key('inicio-solicitar')), findsOneWidget);
@@ -442,13 +442,13 @@ void main() {
       expect(find.byType(CalificacionesPantalla), findsOneWidget);
     });
 
-    testWidgets('«Ver seguimiento» abre el seguimiento de la solicitud', (
+    testWidgets('«Ver contrato» abre el contrato de la solicitud', (
       tester,
     ) async {
       prepararTelefono(tester);
       await _abrir(tester, InicioControlado.fijo(_resumenDemo()));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Ver seguimiento'));
+      await tester.tap(find.text('Ver contrato'));
       await tester.pump();
       await tester.pump(const Duration(seconds: 1));
       expect(find.byType(SeguimientoPantalla), findsOneWidget);

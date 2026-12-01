@@ -9,6 +9,7 @@ import 'package:agrocom_field/nucleo/ui/ajustes/apariencia_pantalla.dart';
 import 'package:agrocom_field/nucleo/ui/ajustes/menu_configuracion_campo.dart';
 import 'package:agrocom_field/nucleo/flavor.dart';
 import 'package:agrocom_field/nucleo/ui/componentes/componentes_campo.dart';
+import 'package:agrocom_field/nucleo/ui/colores_campo.dart';
 import 'package:agrocom_field/nucleo/ui/contraste_wcag.dart';
 import 'package:agrocom_field/nucleo/ui/paleta_campo.dart';
 import 'package:agrocom_field/nucleo/ui/tema_campo.dart';
@@ -346,26 +347,25 @@ void main() {
     );
   });
 
-  test('CabeceraPerfilCampo del piloto en oscuro: texto blanco AAA bajo el '
-      'velo', () {
-    // Peor caso bajo el nombre: el verde más vivo del pasto o un píxel
-    // blanco de la foto, cubiertos por el velo de la cabecera.
-    const fondos = [Color(0xFF3F9A38), Color(0xFFFFFFFF)];
-    // En claro la cabecera es la del cliente (velo suave sobre el pasto).
-    for (final modo in [ModoVisualCampo.oscuro]) {
-      final paleta = PaletaCampo.deModo(modo, flavor: Flavor.piloto);
-      final velo = paleta.cabecera.withValues(
-        alpha: CabeceraPerfilCampo.opacidadVeloPiloto,
+  test('CabeceraPerfilCampo en oscuro: texto blanco AAA bajo el velo y el '
+      'pasto visible', () {
+    // Bajo el nombre la foto ya se fundió: el peor caso es el verde más vivo
+    // del pasto cubierto por el velo oscuro.
+    for (final flavor in Flavor.values) {
+      final paleta = PaletaCampo.deModo(ModoVisualCampo.oscuro, flavor: flavor);
+      final bajoTexto = Color.alphaBlend(
+        ColoresCampo.veloPastoOscuro.withValues(
+          alpha: CabeceraPerfilCampo.opacidadVeloOscuro,
+        ),
+        const Color(0xFF3F9A38),
       );
-      for (final fondo in fondos) {
-        final bajoTexto = Color.alphaBlend(velo, fondo);
-        expect(
-          ContrasteWcag.ratio(paleta.sobreCabecera, bajoTexto),
-          greaterThanOrEqualTo(ContrasteWcag.aaaTexto),
-          reason: '${modo.name} sobre $fondo',
-        );
-      }
+      expect(
+        ContrasteWcag.ratio(paleta.sobreCabecera, bajoTexto),
+        greaterThanOrEqualTo(ContrasteWcag.aaaTexto),
+        reason: flavor.name,
+      );
     }
+    expect(CabeceraPerfilCampo.opacidadVeloOscuroAbajo, lessThanOrEqualTo(0.6));
   });
 
   testWidgets('CabeceraPerfilCampo del piloto en oscuro: detalle en blanco '
