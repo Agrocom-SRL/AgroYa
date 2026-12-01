@@ -11006,7 +11006,7 @@ abstract class AppLocalizations {
   /// No description provided for @ajustesAcercaDe.
   ///
   /// In es, this message translates to:
-  /// **'Acerca de la app'**
+  /// **'Acerca de DronAgro'**
   String get ajustesAcercaDe;
 
   /// No description provided for @ajustesNombrePiloto.
@@ -11015,11 +11015,77 @@ abstract class AppLocalizations {
   /// **'DronAgro Piloto'**
   String get ajustesNombrePiloto;
 
-  /// No description provided for @ajustesVersion.
+  /// No description provided for @acercaTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Acerca de DronAgro'**
+  String get acercaTitulo;
+
+  /// No description provided for @acercaDescripcion.
+  ///
+  /// In es, this message translates to:
+  /// **'DronAgro conecta a quien necesita fumigar con drones con pilotos que ofrecen el servicio. Agrocom es el titular.'**
+  String get acercaDescripcion;
+
+  /// No description provided for @acercaVersion.
+  ///
+  /// In es, this message translates to:
+  /// **'Versión {version} (build {build})'**
+  String acercaVersion(String version, String build);
+
+  /// No description provided for @acercaVersionSinBuild.
   ///
   /// In es, this message translates to:
   /// **'Versión {version}'**
-  String ajustesVersion(String version);
+  String acercaVersionSinBuild(String version);
+
+  /// No description provided for @acercaVersionCargando.
+  ///
+  /// In es, this message translates to:
+  /// **'Leyendo la versión de la app'**
+  String get acercaVersionCargando;
+
+  /// No description provided for @acercaVersionNoDisponible.
+  ///
+  /// In es, this message translates to:
+  /// **'No pudimos leer la versión de la app.'**
+  String get acercaVersionNoDisponible;
+
+  /// No description provided for @acercaGrupoLegal.
+  ///
+  /// In es, this message translates to:
+  /// **'Información legal'**
+  String get acercaGrupoLegal;
+
+  /// No description provided for @acercaLicencias.
+  ///
+  /// In es, this message translates to:
+  /// **'Licencias de código abierto'**
+  String get acercaLicencias;
+
+  /// No description provided for @acercaCopyright.
+  ///
+  /// In es, this message translates to:
+  /// **'© 2026 Agrocom'**
+  String get acercaCopyright;
+
+  /// No description provided for @acercaLegalCargando.
+  ///
+  /// In es, this message translates to:
+  /// **'Cargando…'**
+  String get acercaLegalCargando;
+
+  /// No description provided for @acercaLegalSinConexion.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin conexión. Conéctate para leer los documentos y vuelve a intentarlo.'**
+  String get acercaLegalSinConexion;
+
+  /// No description provided for @acercaLegalError.
+  ///
+  /// In es, this message translates to:
+  /// **'No pudimos cargar los documentos. Vuelve a intentarlo en unos minutos.'**
+  String get acercaLegalError;
 
   /// No description provided for @perfilGrupoActividad.
   ///

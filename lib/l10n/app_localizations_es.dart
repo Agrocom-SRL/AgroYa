@@ -6814,15 +6814,54 @@ class AppLocalizationsEs extends AppLocalizations {
   String get ajustesPermisos => 'Permisos del teléfono';
 
   @override
-  String get ajustesAcercaDe => 'Acerca de la app';
+  String get ajustesAcercaDe => 'Acerca de DronAgro';
 
   @override
   String get ajustesNombrePiloto => 'DronAgro Piloto';
 
   @override
-  String ajustesVersion(String version) {
+  String get acercaTitulo => 'Acerca de DronAgro';
+
+  @override
+  String get acercaDescripcion =>
+      'DronAgro conecta a quien necesita fumigar con drones con pilotos que ofrecen el servicio. Agrocom es el titular.';
+
+  @override
+  String acercaVersion(String version, String build) {
+    return 'Versión $version (build $build)';
+  }
+
+  @override
+  String acercaVersionSinBuild(String version) {
     return 'Versión $version';
   }
+
+  @override
+  String get acercaVersionCargando => 'Leyendo la versión de la app';
+
+  @override
+  String get acercaVersionNoDisponible =>
+      'No pudimos leer la versión de la app.';
+
+  @override
+  String get acercaGrupoLegal => 'Información legal';
+
+  @override
+  String get acercaLicencias => 'Licencias de código abierto';
+
+  @override
+  String get acercaCopyright => '© 2026 Agrocom';
+
+  @override
+  String get acercaLegalCargando => 'Cargando…';
+
+  @override
+  String get acercaLegalSinConexion =>
+      'Sin conexión. Conéctate para leer los documentos y vuelve a intentarlo.';
+
+  @override
+  String get acercaLegalError =>
+      'No pudimos cargar los documentos. Vuelve a intentarlo en unos minutos.';
 
   @override
   String get perfilGrupoActividad => 'Actividad';
