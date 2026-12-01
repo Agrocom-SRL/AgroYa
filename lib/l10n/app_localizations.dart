@@ -9935,6 +9935,12 @@ abstract class AppLocalizations {
   /// **'Ofertar'**
   String get pilotoDetalleOfertar;
 
+  /// No description provided for @pilotoDetalleEnviarOferta.
+  ///
+  /// In es, this message translates to:
+  /// **'Enviar oferta'**
+  String get pilotoDetalleEnviarOferta;
+
   /// No description provided for @pilotoDetalleQuePide.
   ///
   /// In es, this message translates to:
