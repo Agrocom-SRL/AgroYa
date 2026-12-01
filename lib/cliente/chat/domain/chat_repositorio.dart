@@ -1,17 +1,11 @@
 import 'dart:typed_data';
 
-import 'seguimiento.dart';
+import 'chat.dart';
 
-/// Seguimiento de un servicio adjudicado: avance con fotos, última ubicación
-/// del piloto y chat. Online-first (ADR 0017): el cliente consulta con
-/// sondeo corto y escribe en línea; sin red lanza `SinConexion`.
-abstract interface class SeguimientoRepositorio {
-  Future<AvanceServicio> avance(String solicitudId);
-
-  /// La última ubicación, o `null` si el piloto no la reportó o el servicio
-  /// no está en ejecución.
-  Future<UbicacionPiloto?> ubicacionDelPiloto(String solicitudId);
-
+/// Chat de un servicio adjudicado entre el cliente y su piloto. Online-first
+/// (ADR 0017): el cliente consulta con sondeo corto y escribe en línea; sin
+/// red lanza `SinConexion`.
+abstract interface class ChatRepositorio {
   /// Mensajes posteriores a [despues] (todos si es `null`), en orden.
   Future<PaginaMensajes> mensajes(String solicitudId, {String? despues});
 
@@ -33,7 +27,7 @@ abstract interface class SeguimientoRepositorio {
     String? pie,
   });
 
-  /// Descarga una foto (de avance o del dron) con la sesión del cliente.
+  /// Descarga una foto (del chat o del dron) con la sesión del cliente.
   Future<Uint8List> archivo(String ruta);
 
   Future<void> marcarLeidos(String solicitudId, String cursor);

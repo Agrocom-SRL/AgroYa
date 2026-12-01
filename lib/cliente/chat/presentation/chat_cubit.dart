@@ -5,8 +5,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../../nucleo/marketplace/dominio/dominio.dart';
-import '../domain/seguimiento.dart';
-import '../domain/seguimiento_repositorio.dart';
+import '../domain/chat.dart';
+import '../domain/chat_repositorio.dart';
 
 enum FaseChat { cargando, lista, error }
 
@@ -63,7 +63,7 @@ const _igual = Object();
 /// (cada [intervalo]; ADR 0017).
 class ChatCubit extends Cubit<ChatEstado> {
   ChatCubit({
-    required SeguimientoRepositorio repositorio,
+    required ChatRepositorio repositorio,
     required this.solicitudId,
     Duration? intervalo = const Duration(seconds: 5),
     Uuid? uuid,
@@ -75,7 +75,7 @@ class ChatCubit extends Cubit<ChatEstado> {
     }
   }
 
-  final SeguimientoRepositorio _repositorio;
+  final ChatRepositorio _repositorio;
   final String solicitudId;
   final Uuid _uuid;
   Timer? _temporizador;

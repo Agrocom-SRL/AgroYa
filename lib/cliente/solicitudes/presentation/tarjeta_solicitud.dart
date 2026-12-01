@@ -35,7 +35,9 @@ class TarjetaSolicitud extends StatelessWidget {
     final s = solicitud;
     final (etiquetaEstado, tono, icono) = pastillaDeSolicitud(l10n, s);
     final hectareas = FormatoMarketplace.hectareas(s.hectareas);
-    final total = FormatoMarketplace.bs(s.totalAPagar);
+    final total = FormatoMarketplace.bs(
+      (s.montoFinal ?? s.montoAcordado ?? s.totalEstimado),
+    );
     final conPiloto =
         s.nombreProveedor != null && (s.estado.conPiloto || s.rescindida);
     final calificada =
@@ -52,7 +54,9 @@ class TarjetaSolicitud extends StatelessWidget {
         ),
         DatoCifraCampo(
           etiqueta: l10n.solicitudesTotal,
-          valor: FormatoMarketplace.bsNumero(s.totalAPagar),
+          valor: FormatoMarketplace.bsNumero(
+            (s.montoFinal ?? s.montoAcordado ?? s.totalEstimado),
+          ),
           unidad: 'Bs',
           destacado: true,
         ),

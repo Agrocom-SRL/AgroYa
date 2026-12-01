@@ -15,8 +15,8 @@ import '../../comun/presentation/cabecera_pagina_cliente.dart';
 import '../../comun/presentation/estado_falla.dart';
 import '../../solicitudes/domain/solicitud.dart';
 import '../../solicitudes/domain/solicitudes_repositorio.dart';
-import '../domain/seguimiento.dart';
-import '../domain/seguimiento_repositorio.dart';
+import '../domain/chat.dart';
+import '../domain/chat_repositorio.dart';
 import 'chat_cubit.dart';
 import '../../../nucleo/permisos/permiso_app.dart';
 import '../../../nucleo/permisos/presentation/asegurar_permiso.dart';
@@ -66,7 +66,7 @@ class _ChatPantallaState extends State<ChatPantalla> {
   Widget build(BuildContext context) {
     return BlocProvider(
       create: (context) => ChatCubit(
-        repositorio: context.read<SeguimientoRepositorio>(),
+        repositorio: context.read<ChatRepositorio>(),
         solicitudId: widget.solicitudId,
         intervalo: widget.intervalo,
       )..cargar(),

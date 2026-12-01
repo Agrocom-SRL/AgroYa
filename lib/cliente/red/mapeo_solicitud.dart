@@ -278,8 +278,6 @@ abstract final class MapeoSolicitud {
       precioHaPropuesto: decimal(j['precio_ha_propuesto']),
       precioHaAcordado: decimalOpcional(j['precio_ha_acordado']),
       montoEstimado: decimalOpcional(j['monto_estimado']),
-      hectareasEjecutadas: decimalOpcional(j['hectareas_ejecutadas']),
-      porcentajeAvance: decimalOpcional(j['porcentaje_avance']),
       montoFinal: decimalOpcional(j['monto_final']),
       estado: EstadoSolicitud.desdeApi(j['estado'] as String?),
       proveedorId: j['proveedor_id'] == null ? null : '${j['proveedor_id']}',

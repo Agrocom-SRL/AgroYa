@@ -4,41 +4,15 @@ import 'package:flutter/services.dart';
 
 import '../../demo/almacen_demo_cliente.dart';
 import '../../solicitudes/domain/solicitud.dart';
-import '../domain/seguimiento.dart';
-import '../domain/seguimiento_repositorio.dart';
+import '../domain/chat.dart';
+import '../domain/chat_repositorio.dart';
 
-/// Seguimiento simulado: el avance, la ubicación y el chat salen del almacén
-/// en memoria. La ubicación se reporta como «hace 90 s» para que la demo
-/// muestre un punto vigente.
-class SeguimientoDemo implements SeguimientoRepositorio {
-  SeguimientoDemo(
-    this._almacen, {
-    this.latencia = const Duration(milliseconds: 250),
-  });
+/// Chat simulado: los mensajes salen del almacén en memoria.
+class ChatDemo implements ChatRepositorio {
+  ChatDemo(this._almacen, {this.latencia = const Duration(milliseconds: 250)});
 
   final AlmacenDemoCliente _almacen;
   final Duration latencia;
-
-  @override
-  Future<AvanceServicio> avance(String solicitudId) async {
-    await Future<void>.delayed(latencia);
-    _almacen.exigirRed();
-    return _almacen.avanceDe(solicitudId);
-  }
-
-  @override
-  Future<UbicacionPiloto?> ubicacionDelPiloto(String solicitudId) async {
-    _almacen.exigirRed();
-    final punto = _almacen.ubicacionDe(solicitudId);
-    final s = _almacen.porId(solicitudId);
-    if (punto == null || s?.estado != EstadoSolicitud.enEjecucion) return null;
-    return UbicacionPiloto(
-      punto: punto,
-      capturadaEn: _almacen.ahora.subtract(const Duration(seconds: 90)),
-      vigente: true,
-      precisionMetros: 12,
-    );
-  }
 
   @override
   Future<PaginaMensajes> mensajes(String solicitudId, {String? despues}) async {

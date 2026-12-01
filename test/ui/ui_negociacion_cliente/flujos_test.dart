@@ -19,9 +19,9 @@ import 'package:agrocom_field/cliente/ofertas/domain/ofertas_repositorio.dart';
 import 'package:agrocom_field/cliente/ofertas/presentation/ofertas_cubit.dart';
 import 'package:agrocom_field/cliente/ofertas/presentation/ofertas_pantalla.dart';
 import 'package:agrocom_field/cliente/problema/presentation/reportar_problema_pantalla.dart';
-import 'package:agrocom_field/cliente/seguimiento/domain/seguimiento.dart';
-import 'package:agrocom_field/cliente/seguimiento/domain/seguimiento_repositorio.dart';
-import 'package:agrocom_field/cliente/seguimiento/presentation/chat_pantalla.dart';
+import 'package:agrocom_field/cliente/chat/domain/chat.dart';
+import 'package:agrocom_field/cliente/chat/domain/chat_repositorio.dart';
+import 'package:agrocom_field/cliente/chat/presentation/chat_pantalla.dart';
 import 'package:agrocom_field/cliente/seguimiento/presentation/seguimiento_pantalla.dart';
 import 'package:agrocom_field/cliente/solicitudes/domain/solicitud.dart';
 import 'package:agrocom_field/cliente/solicitudes/presentation/historial_pantalla.dart';
@@ -43,7 +43,7 @@ import 'ayudas.dart';
 const _alta = Variante(ModoVisualCampo.claro, Size(412, 2400), 1);
 
 /// Chat sin ningún mensaje (ni siquiera el del sistema).
-class _ChatSinMensajes implements SeguimientoRepositorio {
+class _ChatSinMensajes implements ChatRepositorio {
   @override
   Future<PaginaMensajes> mensajes(
     String solicitudId, {
@@ -1156,10 +1156,7 @@ void main() {
         tester,
         flavor: Flavor.cliente,
         pantalla: ChatPantalla(solicitudId: '4101', intervalo: null),
-        dependencias: dependenciasDePrueba(
-          almacen,
-          seguimiento: _ChatSinMensajes(),
-        ),
+        dependencias: dependenciasDePrueba(almacen, chat: _ChatSinMensajes()),
       );
       await asentar(tester);
       expect(find.text('Todavía no hay mensajes'), findsOneWidget);
