@@ -9179,11 +9179,11 @@ abstract class AppLocalizations {
   /// **'Elige qué notificaciones suenan en este teléfono y a qué hora. Lo que se te avisa lo decide el servidor con tus preferencias.'**
   String get avisosCanalesIntro;
 
-  /// No description provided for @avisosCanalObligatorio.
+  /// No description provided for @avisosCanalSeguridadSiempre.
   ///
   /// In es, this message translates to:
-  /// **'Siempre activo: son notificaciones de tu cuenta'**
-  String get avisosCanalObligatorio;
+  /// **'Los avisos de seguridad de tu cuenta siempre te llegan.'**
+  String get avisosCanalSeguridadSiempre;
 
   /// No description provided for @avisosCanalActivo.
   ///

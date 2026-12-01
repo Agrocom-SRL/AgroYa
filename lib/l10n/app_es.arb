@@ -1779,7 +1779,7 @@
   "@avisosSinLeerCantidad": {"placeholders": {"cantidad": {"type": "int"}}},
   "avisosCanalesTitulo": "Canales de notificación",
   "avisosCanalesIntro": "Elige qué notificaciones suenan en este teléfono y a qué hora. Lo que se te avisa lo decide el servidor con tus preferencias.",
-  "avisosCanalObligatorio": "Siempre activo: son notificaciones de tu cuenta",
+  "avisosCanalSeguridadSiempre": "Los avisos de seguridad de tu cuenta siempre te llegan.",
   "avisosCanalActivo": "Activo",
   "avisosCanalSilenciado": "Silenciado",
   "avisosHorarioSilencio": "Horario de silencio",

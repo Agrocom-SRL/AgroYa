@@ -86,7 +86,11 @@ void main() {
         final codigo = File(ruta).readAsStringSync();
         // Apariencia es la excepción: su vista previa enseña el 60/30/10 y
         // por eso pinta el ámbar del 10 % (pedido del dueño, 2026-11-30).
-        if (ruta != 'lib/nucleo/ui/ajustes/apariencia_pantalla.dart') {
+        // Notificaciones tambien: los cuadros de hora del horario de silencio
+        // van en ambar suave (pedido del dueno, 2026-12-01).
+        if (ruta != 'lib/nucleo/ui/ajustes/apariencia_pantalla.dart' &&
+            ruta !=
+                'lib/nucleo/notificaciones/presentation/canales_pantalla.dart') {
           expect(codigo.contains('paleta.ambar'), isFalse, reason: ruta);
         }
         // Todo botón principal declara su tono (el de la plantilla).

@@ -186,9 +186,10 @@ class _OpcionCanal extends StatelessWidget {
         key: clave,
         onTap: alToque,
         color: elegida ? paleta.acentoContenedor : paleta.superficie,
+        forma: BorderRadius.circular(RadioCampo.cuadro),
         borde: elegida
             ? BorderSide(color: paleta.acento, width: 1.5)
-            : context.bordeTarjetaCompacta,
+            : context.bordePerfil,
         child: AnimatedContainer(
           duration: MovimientoCampo.duracion(context, MovimientoCampo.rapida),
           constraints: const BoxConstraints(
