@@ -177,6 +177,7 @@ class PasoPropiedad extends StatelessWidget {
         if (nueva == null && estado.lotes.isEmpty)
           EstadoVacioMarketplace(
             icono: Icons.landscape_outlined,
+            ilustracion: IlustracionCampo.vacioPropiedades,
             titulo: l10n.solicitarSinPropiedadesTitulo,
             detalle: l10n.solicitarSinPropiedadesDetalle,
           )

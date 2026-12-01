@@ -59,6 +59,9 @@ import '../inicio/domain/inicio_cliente_repositorio.dart';
 import '../ofertas/data/ofertas_demo.dart';
 import '../ofertas/data/ofertas_red.dart';
 import '../ofertas/domain/ofertas_repositorio.dart';
+import '../cultivos/data/cultivos_demo.dart';
+import '../cultivos/data/cultivos_red.dart';
+import '../cultivos/domain/cultivos_repositorio.dart';
 import '../propiedades/data/propiedades_demo.dart';
 import '../propiedades/data/propiedades_red.dart';
 import '../propiedades/domain/propiedad.dart';
@@ -113,12 +116,14 @@ class DependenciasCliente {
     this.sesionExpirada,
     this.bloqueo,
     PropiedadesRepositorio? propiedades,
+    CultivosRepositorio? cultivos,
     ConectividadServicio? conectividad,
     CuentaSeguridadRepositorio? seguridad,
     GestorPermisos? permisos,
     LegalRepositorio? legal,
   }) : propiedades =
            propiedades ?? PropiedadesDemo(solicitud, latencia: Duration.zero),
+       _cultivos = cultivos,
        conectividad = conectividad ?? ConectividadFalsa(),
        seguridad = seguridad ?? CuentaSeguridadDemo(),
        permisos = permisos ?? GestorPermisosEnMemoria(),
@@ -145,6 +150,9 @@ class DependenciasCliente {
     final solicitud = latencia == null
         ? SolicitudDemo(almacen)
         : SolicitudDemo(almacen, latencia: latencia);
+    final propiedadesDemo = latencia == null
+        ? PropiedadesDemo(solicitud, almacen: almacen)
+        : PropiedadesDemo(solicitud, almacen: almacen, latencia: latencia);
     return DependenciasCliente(
       // Sin latencia (la app demo) el piloto adjudicado lleva un avatar de
       // relleno en el contrato y el chat; nunca antes de adjudicar.
@@ -152,9 +160,7 @@ class DependenciasCliente {
           ? SolicitudesDemo(almacen, fotoPiloto: avatarDemo)
           : SolicitudesDemo(almacen, latencia: latencia),
       solicitud: solicitud,
-      propiedades: latencia == null
-          ? PropiedadesDemo(solicitud, almacen: almacen)
-          : PropiedadesDemo(solicitud, almacen: almacen, latencia: latencia),
+      propiedades: propiedadesDemo,
       ofertas: latencia == null
           ? OfertasDemo(almacen)
           : OfertasDemo(almacen, latencia: latencia),
@@ -218,6 +224,7 @@ class DependenciasCliente {
     final fuente = FuenteSolicitudes(http, ZonasRed(http));
     final cuenta = CuentaRed(http);
     final solicitud = SolicitudRed(http, fuente);
+    final propiedadesRed = PropiedadesRed(api, http, fuente);
     final marketplace = MarketplaceHttp(api);
     final push = DispositivosPushRed(marketplace, TokenPushStoreSeguro());
     final expiracion = StreamController<void>.broadcast();
@@ -234,7 +241,8 @@ class DependenciasCliente {
     return DependenciasCliente(
       solicitudes: SolicitudesRed(http, fuente),
       solicitud: solicitud,
-      propiedades: PropiedadesRed(api, http, fuente),
+      propiedades: propiedadesRed,
+      cultivos: CultivosRed(api, http, propiedadesRed),
       ofertas: OfertasRed(http, fuente),
       chat: ChatRed(http),
       calificacion: CalificacionRed(http, fuente),
@@ -290,6 +298,12 @@ class DependenciasCliente {
   /// Propiedades del cliente (pestaña Propiedades). Sin él, las de
   /// [solicitud] con lo nuevo en memoria (pruebas que no lo necesitan).
   final PropiedadesRepositorio propiedades;
+
+  /// «Mis cultivos»: el cultivo de cada propiedad. Sin él, la demo en
+  /// memoria sobre [propiedades].
+  late final CultivosRepositorio cultivos =
+      _cultivos ?? CultivosDemo(propiedades);
+  final CultivosRepositorio? _cultivos;
   final OfertasRepositorio ofertas;
   final ChatRepositorio chat;
   final CalificacionRepositorio calificacion;
@@ -362,6 +376,7 @@ class DependenciasCliente {
       RepositoryProvider<SolicitudesRepositorio>.value(value: solicitudes),
       RepositoryProvider<SolicitudRepositorio>.value(value: solicitud),
       RepositoryProvider<PropiedadesRepositorio>.value(value: propiedades),
+      RepositoryProvider<CultivosRepositorio>.value(value: cultivos),
       RepositoryProvider<OfertasRepositorio>.value(value: ofertas),
       RepositoryProvider<ChatRepositorio>.value(value: chat),
       RepositoryProvider<CalificacionRepositorio>.value(value: calificacion),

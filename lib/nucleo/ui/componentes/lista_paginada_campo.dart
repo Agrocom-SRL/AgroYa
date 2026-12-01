@@ -6,6 +6,7 @@ import '../tipografia_campo.dart';
 import '../tokens_campo.dart';
 import 'boton_secundario_campo.dart';
 import 'esqueleto_variantes_campo.dart';
+import 'ilustracion_campo.dart';
 
 /// Estado de una [ListaPaginadaCampo], tal como lo lleva un bloc — este
 /// widget no pide datos por sí mismo, solo pinta lo que el bloc entrega y
@@ -64,6 +65,7 @@ class ListaPaginadaCampo<T> extends StatefulWidget {
     required this.onRefrescar,
     this.onCargarMas,
     this.vacio,
+    this.ilustracionVacia,
     this.esqueletoFila = const EsqueletoFilaListaCampo(),
     this.separacion = EspaciadoCampo.m,
     this.margen = const EdgeInsets.all(EspaciadoCampo.l),
@@ -86,6 +88,10 @@ class ListaPaginadaCampo<T> extends StatefulWidget {
 
   /// Reemplaza el estado vacío por defecto.
   final Widget? vacio;
+
+  /// Ilustración del vacío por defecto (si no se pasa [vacio]); sin ella se
+  /// ve el ícono de la bandeja. El error y la falta de red llevan la suya.
+  final IlustracionCampo? ilustracionVacia;
 
   /// Forma de cada bloque del esqueleto (3 se repiten en la carga inicial).
   final Widget esqueletoFila;
@@ -152,6 +158,7 @@ class _ListaPaginadaCampoState<T> extends State<ListaPaginadaCampo<T>> {
     if (estado.sinRed && estado.items.isEmpty) {
       return _EstadoCentrado(
         icono: Icons.wifi_off_rounded,
+        ilustracion: IlustracionCampo.sinRed,
         texto: l10n.listaPaginadaSinRed,
         accion: BotonSecundarioCampo(
           texto: l10n.listaPaginadaReintentar,
@@ -163,6 +170,7 @@ class _ListaPaginadaCampoState<T> extends State<ListaPaginadaCampo<T>> {
     if (estado.errorInicial != null && estado.items.isEmpty) {
       return _EstadoCentrado(
         icono: Icons.error_outline_rounded,
+        ilustracion: IlustracionCampo.error,
         texto: estado.errorInicial!,
         accion: BotonSecundarioCampo(
           texto: l10n.listaPaginadaReintentar,
@@ -184,6 +192,7 @@ class _ListaPaginadaCampoState<T> extends State<ListaPaginadaCampo<T>> {
       return widget.vacio ??
           _EstadoCentrado(
             icono: Icons.inbox_outlined,
+            ilustracion: widget.ilustracionVacia,
             texto: l10n.listaPaginadaVacia,
           );
     }
@@ -283,38 +292,65 @@ class _EstadoCentrado extends StatelessWidget {
   const _EstadoCentrado({
     required this.icono,
     required this.texto,
+    this.ilustracion,
     this.accion,
   });
 
   final IconData icono;
   final String texto;
+  final IlustracionCampo? ilustracion;
   final Widget? accion;
 
   @override
   Widget build(BuildContext context) {
     final paleta = context.paleta;
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(EspaciadoCampo.xl),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icono, size: 40, color: paleta.textoSecundario),
-            const SizedBox(height: EspaciadoCampo.m),
-            Text(
-              texto,
-              textAlign: TextAlign.center,
-              style: TipografiaCampo.cuerpo.copyWith(
-                color: paleta.textoSecundario,
+    final iconoGrande = Icon(icono, size: 40, color: paleta.textoSecundario);
+    return LayoutBuilder(
+      builder: (context, c) {
+        final alto = c.hasBoundedHeight
+            ? c.maxHeight
+            : MediaQuery.sizeOf(context).height;
+        return Center(
+          child: SingleChildScrollView(
+            padding: EdgeInsets.all(
+              ilustracion == null
+                  ? EspaciadoCampo.xl
+                  : EspaciadoCampo.margenLateral(c.maxWidth),
+            ),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(
+                maxWidth: IlustracionMedidasCampo.anchoMaximo,
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (ilustracion != null)
+                    IlustracionEstadoCampo(
+                      ilustracion: ilustracion!,
+                      altoDisponible: alto,
+                      respaldo: Center(child: iconoGrande),
+                    )
+                  else
+                    Center(child: iconoGrande),
+                  const SizedBox(height: EspaciadoCampo.m),
+                  Text(
+                    texto,
+                    textAlign: TextAlign.center,
+                    style: TipografiaCampo.cuerpo.copyWith(
+                      color: paleta.textoSecundario,
+                    ),
+                  ),
+                  if (accion != null) ...[
+                    const SizedBox(height: EspaciadoCampo.l),
+                    Center(child: accion!),
+                  ],
+                ],
               ),
             ),
-            if (accion != null) ...[
-              const SizedBox(height: EspaciadoCampo.l),
-              accion!,
-            ],
-          ],
-        ),
-      ),
+          ),
+        );
+      },
     );
   }
 }

@@ -166,28 +166,20 @@ class _Cuerpo extends StatelessWidget {
           ],
         );
       case FaseNegociacion.sinRed:
-        return ListView(
-          children: [
-            EstadoErrorMarketplace(
-              sinConexion: true,
-              tablaSinRed: true,
-              titulo: l10n.proveedorNegociacionSinConexion,
-              detalle: l10n.proveedorNegociacionNegociarEntreDosPersonas,
-              onReintentar: cubit.cargar,
-            ),
-          ],
+        // Sin ListView: con alto acotado el estado deja «Reintentar» al pie.
+        return EstadoErrorMarketplace(
+          sinConexion: true,
+          tablaSinRed: true,
+          titulo: l10n.proveedorNegociacionSinConexion,
+          detalle: l10n.proveedorNegociacionNegociarEntreDosPersonas,
+          onReintentar: cubit.cargar,
         );
       case FaseNegociacion.error:
-        return ListView(
-          children: [
-            EstadoErrorMarketplace(
-              titulo: l10n.proveedorNegociacionPudimosAbrirNegociacion,
-              detalle:
-                  estado.mensaje ??
-                  l10n.proveedorNegociacionIntentaNuevoMomento,
-              onReintentar: cubit.cargar,
-            ),
-          ],
+        return EstadoErrorMarketplace(
+          titulo: l10n.proveedorNegociacionPudimosAbrirNegociacion,
+          detalle:
+              estado.mensaje ?? l10n.proveedorNegociacionIntentaNuevoMomento,
+          onReintentar: cubit.cargar,
         );
       case FaseNegociacion.lista:
         final conPrecio = estado.esMiTurno && !estado.esDefinitiva;
