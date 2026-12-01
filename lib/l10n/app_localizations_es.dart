@@ -3212,14 +3212,14 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get proveedorAccesoNumeroLicenciaPiloto =>
-      'Número de licencia de piloto';
+      'Número de licencia de piloto (opcional)';
 
   @override
-  String get proveedorAccesoVence => 'Vence el';
+  String get proveedorAccesoVence => 'Vence el (opcional)';
 
   @override
   String get proveedorAccesoCategoriaHabilitacion =>
-      'Categoría de habilitación';
+      'Categoría de habilitación (opcional)';
 
   @override
   String get proveedorAccesoComoFiguraLicencia => 'Como figura en tu licencia.';

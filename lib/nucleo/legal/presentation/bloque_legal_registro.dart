@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../flavor.dart';
@@ -381,17 +382,37 @@ class _Enlace extends StatelessWidget {
   }
 }
 
-/// Muestra un documento legal en una hoja: su versión, la dirección de su
-/// página y «Copiar la dirección». El repo no tiene un paquete para abrir el
-/// navegador externo, así que la persona copia la dirección y la abre ella.
+/// Abre una dirección en el navegador externo; `false` si no se pudo.
+typedef AbridorDeEnlaces = Future<bool> Function(Uri url);
+
+Future<bool> _abrirEnNavegador(Uri url) async {
+  try {
+    return await launchUrl(url, mode: LaunchMode.externalApplication);
+  } on Object {
+    return false;
+  }
+}
+
+/// Cómo se abren los documentos legales; las pruebas lo sustituyen.
+@visibleForTesting
+AbridorDeEnlaces abridorDeEnlaces = _abrirEnNavegador;
+
+/// Abre un documento legal en el navegador. Si no se puede (dirección
+/// inválida o sin navegador), cae a una hoja con la versión, la dirección y
+/// «Copiar la dirección», para que la persona la abra ella.
 Future<void> mostrarDocumentoLegal(
   BuildContext context, {
   required String titulo,
   required DocumentoLegal documento,
-}) => mostrarHojaInferiorCampo<void>(
-  context: context,
-  builder: (_) => _HojaDocumento(titulo: titulo, documento: documento),
-);
+}) async {
+  final url = Uri.tryParse(documento.url);
+  if (url != null && url.hasScheme && await abridorDeEnlaces(url)) return;
+  if (!context.mounted) return;
+  await mostrarHojaInferiorCampo<void>(
+    context: context,
+    builder: (_) => _HojaDocumento(titulo: titulo, documento: documento),
+  );
+}
 
 class _HojaDocumento extends StatefulWidget {
   const _HojaDocumento({required this.titulo, required this.documento});
