@@ -4,6 +4,7 @@ import 'package:agrocom_field/cliente/propiedades/domain/propiedad.dart';
 import 'package:agrocom_field/cliente/propiedades/presentation/propiedades_pantalla.dart';
 import 'package:agrocom_field/cliente/solicitar/presentation/nueva_propiedad_pantalla.dart';
 import 'package:agrocom_field/nucleo/marketplace/dominio/dominio.dart';
+import 'package:agrocom_field/nucleo/paginacion/pagina_de.dart';
 import 'package:agrocom_field/nucleo/ui/componentes/componentes_campo.dart';
 import 'package:agrocom_field/nucleo/ui/tokens_campo.dart';
 import 'package:flutter/material.dart';
@@ -22,6 +23,20 @@ Future<PropiedadesControladas> _abrir(
   );
   await asentarPropiedades(tester);
   return r;
+}
+
+/// Sirve las propiedades de la demo en dos páginas (3 y el resto).
+class _PorPaginas extends PropiedadesControladas {
+  final pedidos = <Object?>[];
+
+  @override
+  Future<PaginaDe<Propiedad>> propiedades({Object? desde}) async {
+    pedidos.add(desde);
+    final todas = (await demo.propiedades()).items;
+    return desde == null
+        ? PaginaDe(items: todas.sublist(0, 3), siguiente: 2)
+        : PaginaDe.unica(todas.sublist(3));
+  }
 }
 
 bool _seleccionada(WidgetTester tester, String id) => tester
@@ -253,5 +268,17 @@ void main() {
     expect(find.text('Guardamos «Aroma» en tus propiedades.'), findsOneWidget);
     expect(find.text('8 · 807 ha'), findsOneWidget);
     expect(find.text('33 ha · Maíz'), findsOneWidget);
+  });
+
+  testWidgets('al desplazar la hoja hasta el final pide la página que sigue', (
+    tester,
+  ) async {
+    final repo = _PorPaginas();
+    await _abrir(tester, repo: repo);
+    // Las tres primeras no llenan la hoja: llegó al final y pide la siguiente.
+    await tester.drag(find.byType(Scrollable).last, const Offset(0, -3000));
+    await asentarPropiedades(tester);
+    expect(repo.pedidos, [null, 2]);
+    expect(find.text('7 · 774 ha'), findsOneWidget);
   });
 }

@@ -42,7 +42,7 @@ class BandejaDemo implements BandejaRepositorio {
 
   @override
   Future<Bandeja> leer({Object? desde}) async {
-    final pagina = (desde as int?) ?? 1;
+    final pagina = int.tryParse('${desde ?? 1}') ?? 1;
     return Bandeja(
       avisos: PaginaDemo.de(_avisos, pagina),
       noLeidas: _avisos.where((a) => !a.leida).length,

@@ -249,4 +249,29 @@ void main() {
       expect(cuenta.value, isTrue);
     });
   });
+
+  testWidgets('al desplazar hasta el final pide la página que sigue', (
+    tester,
+  ) async {
+    final demo = BandejaDemo([
+      for (var i = 1; i <= 45; i++) _aviso(i, 'mensaje_nuevo', leida: true),
+    ]);
+    final cubit = BandejaCubit(demo);
+    await tester.pumpWidget(
+      _app(
+        BlocProvider.value(
+          value: cubit..cargar(),
+          child: BandejaPantalla(reloj: () => DateTime.now()),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(cubit.state.visibles, hasLength(20));
+    expect(cubit.state.hayMas, isTrue);
+
+    await tester.drag(find.byType(Scrollable).last, const Offset(0, -6000));
+    await tester.pumpAndSettle();
+    expect(cubit.state.visibles.length, greaterThan(20));
+    await cubit.close();
+  });
 }
