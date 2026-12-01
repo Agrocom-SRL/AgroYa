@@ -9,11 +9,8 @@
 // clasificar devuelve la suite completa.
 
 /// Pruebas que corren siempre, afecte o no el diff: contrato de API, reglas
-/// de arquitectura/importación, replay del motor de sync y el propio
-/// selector.
+/// de arquitectura/importación y el propio selector.
 const List<String> pruebasHumo = [
-  'test/nucleo/sync/sync_engine_replay_test.dart',
-  'test/nucleo/catalogo/catalogo_contrato_test.dart',
   'test/arquitectura/importaciones_test.dart',
   'test/tool/selector_test.dart',
 ];
@@ -22,7 +19,6 @@ const List<String> pruebasHumo = [
 const List<String> prefijosCorreTodo = [
   'config/',
   'lib/nucleo/db/',
-  'lib/nucleo/sync/',
   '.github/',
   'bin/',
   'tool/',

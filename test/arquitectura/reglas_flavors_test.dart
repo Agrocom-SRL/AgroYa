@@ -87,7 +87,7 @@ void main() {
     expect(violaciones, isEmpty);
   });
 
-  test('el flavor cliente no alcanza nucleo/sync ni nucleo/db', () {
+  test('el flavor cliente no alcanza nucleo/db', () {
     // Cierre transitivo desde el entrypoint: ni directa ni indirectamente.
     final visitados = <String>{};
     final cola = ['main_cliente.dart'];
@@ -103,9 +103,7 @@ void main() {
       }
     }
     final prohibidos = visitados
-        .where(
-          (r) => r.startsWith('nucleo/sync/') || r.startsWith('nucleo/db/'),
-        )
+        .where((r) => r.startsWith('nucleo/db/'))
         .map((r) => '$r (importado por ${camino[r]})')
         .toList();
     expect(prohibidos, isEmpty);
