@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../l10n/app_localizations.dart';
+import '../../../nucleo/marketplace/dominio/dominio.dart' show Lote;
 import '../../../nucleo/marketplace/ui/marketplace_ui.dart';
 import '../../../nucleo/notificaciones/bandeja/presentation/bandeja_notificaciones_pantalla.dart';
 import '../../../nucleo/ui/componentes/componentes_campo.dart';
@@ -40,6 +41,7 @@ class InicioClientePantalla extends StatelessWidget {
     required this.alSolicitar,
     this.alVerServicios,
     this.alVerLotes,
+    this.alVerCampo,
     this.alVerPerfil,
     super.key,
   });
@@ -54,6 +56,9 @@ class InicioClientePantalla extends StatelessWidget {
 
   /// Abre la pestaña de propiedades.
   final VoidCallback? alVerLotes;
+
+  /// Abre la vista de una propiedad de «Mis campos».
+  final ValueChanged<Lote>? alVerCampo;
 
   @override
   Widget build(BuildContext context) {
@@ -76,6 +81,7 @@ class InicioClientePantalla extends StatelessWidget {
               resumen: resumen,
               alVerServicios: alVerServicios,
               alVerLotes: alVerLotes,
+              alVerCampo: alVerCampo,
               alVerPerfil: alVerPerfil,
             ),
           ),
@@ -240,6 +246,7 @@ class _Contenido extends StatelessWidget {
     required this.resumen,
     required this.alVerServicios,
     required this.alVerLotes,
+    required this.alVerCampo,
     required this.alVerPerfil,
   });
 
@@ -247,6 +254,7 @@ class _Contenido extends StatelessWidget {
   final VoidCallback? alVerPerfil;
   final VoidCallback? alVerServicios;
   final VoidCallback? alVerLotes;
+  final ValueChanged<Lote>? alVerCampo;
 
   @override
   Widget build(BuildContext context) {
@@ -275,6 +283,7 @@ class _Contenido extends StatelessWidget {
                   resumen: resumen,
                   margen: margen.left,
                   alVerLotes: alVerLotes,
+                  alVerCampo: alVerCampo,
                 ),
               ],
               const SizedBox(height: EspaciadoCampo.bloque),
@@ -508,6 +517,7 @@ class _MisCampos extends StatelessWidget {
     required this.resumen,
     required this.margen,
     required this.alVerLotes,
+    required this.alVerCampo,
   });
 
   final ResumenInicio resumen;
@@ -515,6 +525,7 @@ class _MisCampos extends StatelessWidget {
   /// Margen lateral de la pantalla.
   final double margen;
   final VoidCallback? alVerLotes;
+  final ValueChanged<Lote>? alVerCampo;
 
   @override
   Widget build(BuildContext context) {
@@ -576,7 +587,9 @@ class _MisCampos extends StatelessWidget {
                         foto: ImagenesCampo.deCultivo(lote.cultivo),
                         titulo: lote.nombre,
                         dato: FormatoMarketplace.hectareas(lote.hectareas),
-                        onTap: alVerLotes,
+                        onTap: alVerCampo == null
+                            ? alVerLotes
+                            : () => alVerCampo!(lote),
                       ),
                     ),
                     const SizedBox(width: EspaciadoCampo.rejilla),

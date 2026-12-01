@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:agrocom_field/cliente/propiedades/domain/propiedad.dart';
+import 'package:agrocom_field/cliente/propiedades/presentation/propiedad_detalle_pantalla.dart';
 import 'package:agrocom_field/cliente/propiedades/presentation/propiedades_pantalla.dart';
 import 'package:agrocom_field/cliente/solicitar/presentation/nueva_propiedad_pantalla.dart';
 import 'package:agrocom_field/nucleo/marketplace/dominio/dominio.dart';
@@ -99,24 +100,32 @@ void main() {
     expect(tarjeta.top, greaterThan(300));
   });
 
-  testWidgets('tocar una tarjeta la resalta en el mapa', (tester) async {
+  testWidgets('tocar una tarjeta abre su vista y al volver sigue resaltada', (
+    tester,
+  ) async {
     await _abrir(tester);
     final maiz = find.byKey(const ValueKey('propiedad-lote-maiz-sur'));
     await tester.ensureVisible(maiz);
     await tester.pump();
     await tester.tap(maiz);
+    await tester.pumpAndSettle();
+    expect(find.byType(PropiedadDetallePantalla), findsOneWidget);
+    await tester.tap(find.byTooltip('Atrás'));
     await asentarPropiedades(tester);
+    expect(find.byType(PropiedadDetallePantalla), findsNothing);
     expect(_seleccionada(tester, 'lote-maiz-sur'), isTrue);
   });
 
-  testWidgets('desde la hoja completa, tocar una tarjeta baja a media altura', (
-    tester,
-  ) async {
+  testWidgets('desde la hoja completa, tocar una tarjeta abre su vista y al '
+      'volver la hoja queda a media altura', (tester) async {
     await _abrir(tester);
     await tester.tap(find.byTooltip('Ver a pantalla completa'));
     await asentarPropiedades(tester);
     expect(find.byTooltip('Ver el mapa'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('propiedad-lote-maiz-sur')));
+    await tester.pumpAndSettle();
+    expect(find.byType(PropiedadDetallePantalla), findsOneWidget);
+    await tester.tap(find.byTooltip('Atrás'));
     await asentarPropiedades(tester);
     expect(_seleccionada(tester, 'lote-maiz-sur'), isTrue);
     expect(find.byTooltip('Ver a pantalla completa'), findsOneWidget);

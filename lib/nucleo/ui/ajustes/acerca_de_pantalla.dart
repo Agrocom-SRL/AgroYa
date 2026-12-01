@@ -25,8 +25,8 @@ import '../tokens_campo.dart';
 /// Los documentos legales salen de la misma fuente y se abren igual que en el
 /// registro: las versiones y direcciones vigentes llegan de
 /// `GET /api/legal/vigentes` ([LegalRepositorio]) y [mostrarDocumentoLegal]
-/// enseña su dirección con «Copiar la dirección» (el repo no abre el
-/// navegador externo). Si no se pudieron cargar, un aviso dice qué hacer y
+/// los abre en el navegador (si no se puede, enseña su dirección con
+/// «Copiar la dirección»). Si no se pudieron cargar, un aviso dice qué hacer y
 /// ofrece «Reintentar».
 class AcercaDePantalla extends StatefulWidget {
   const AcercaDePantalla({this.legal, super.key});

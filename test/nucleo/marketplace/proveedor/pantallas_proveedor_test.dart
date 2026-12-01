@@ -250,8 +250,9 @@ void main() {
         findsOneWidget,
       );
       expect(find.byKey(const Key('perfil-documentos-accion')), findsNothing);
-      expect(find.text('Todavía sin calificaciones'), findsOneWidget);
       await golden(tester, 'perfil_en_revision_360x640_x1');
+      await irA(tester, find.text('Todavía sin calificaciones'));
+      expect(find.text('Todavía sin calificaciones'), findsOneWidget);
 
       // Los documentos y sus avisos viven en su página, no en el perfil.
       expect(find.textContaining('La póliza no cubre'), findsNothing);
@@ -312,7 +313,7 @@ void main() {
       tester,
     ) async {
       await montar(tester, PerfilPantalla(reloj: () => ahora));
-      expect(find.byType(CabeceraPerfilCampo), findsOneWidget);
+      expect(find.byType(SliverCabeceraPerfilCampo), findsOneWidget);
       await irA(tester, find.byKey(const Key('perfil-calificaciones')));
       final grupos = tester
           .widgetList<GrupoFilasCampo>(find.byType(GrupoFilasCampo))

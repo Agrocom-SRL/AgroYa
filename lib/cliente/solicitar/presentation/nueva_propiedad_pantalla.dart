@@ -40,12 +40,19 @@ import '../domain/solicitud_repositorio.dart';
 /// él la devuelve sin guardarla y la registra quien la pidió (el flujo de
 /// publicar, al publicar). En los dos casos devuelve la [PropiedadNueva].
 ///
+/// Con [editar] es «Editar propiedad»: abre directo en los datos de esa
+/// propiedad (el paso 2, con todo cargado; «Cambiar ubicación» lleva al
+/// mapa) y «Guardar cambios» la corrige por [alGuardar] en vez de crear otra.
+///
 /// No pide la ubicación del dispositivo: el cliente no la necesita para
 /// marcar su campo (`CLAUDE.md`, privacidad de ubicación).
 class NuevaPropiedadPantalla extends StatelessWidget {
-  const NuevaPropiedadPantalla({this.alGuardar, super.key});
+  const NuevaPropiedadPantalla({this.alGuardar, this.editar, super.key});
 
   final Future<Propiedad> Function(PropiedadNueva nueva)? alGuardar;
+
+  /// La propiedad que se corrige; sin ella se agrega una nueva.
+  final Propiedad? editar;
 
   @override
   Widget build(BuildContext context) {
@@ -63,14 +70,18 @@ class NuevaPropiedadPantalla extends StatelessWidget {
         inicial: MapaPuntosCampo.centroPorDefecto,
         zonaMarcada: l10n.nuevaPropiedadZonaMarcada,
         guardar: alGuardar,
+        editar: editar,
       )..cargarCultivos(),
-      child: const _Vista(),
+      child: _Vista(editando: editar != null),
     );
   }
 }
 
 class _Vista extends StatefulWidget {
-  const _Vista();
+  const _Vista({required this.editando});
+
+  /// Corrige una propiedad que ya existe: abre en el paso 2.
+  final bool editando;
 
   @override
   State<_Vista> createState() => _VistaState();
@@ -89,7 +100,29 @@ class _VistaState extends State<_Vista> with SingleTickerProviderStateMixin {
   late final AnimationController _paso = AnimationController(vsync: this);
 
   /// Hacia qué paso va (o en cuál está) la página; el controlador anima.
-  bool _enDatos = false;
+  late bool _enDatos = widget.editando;
+
+  /// Lo que traía el formulario al abrirse: al corregir una propiedad,
+  /// salir sin cambios no pregunta nada.
+  late final NuevaPropiedadEstado _base = context
+      .read<NuevaPropiedadCubit>()
+      .state;
+
+  /// El mapa del paso 1 ya se abrió: «Volver» del paso 2 regresa a él.
+  bool _vioElMapa = false;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.editando) {
+      final e = _base;
+      _nombre.text = e.nombre;
+      _hectareas.text = e.hectareas;
+      _distancia.text = e.distancia;
+      _accesos.text = e.accesos;
+      _paso.value = 1;
+    }
+  }
 
   /// Ya se intentó guardar: lo que falta se marca en su campo.
   bool _intento = false;
@@ -114,8 +147,20 @@ class _VistaState extends State<_Vista> with SingleTickerProviderStateMixin {
     } else {
       _paso.reverse();
     }
-    setState(() => _enDatos = aDatos);
+    setState(() {
+      _enDatos = aDatos;
+      if (!aDatos) _vioElMapa = true;
+    });
   }
+
+  bool _cambiado(NuevaPropiedadEstado e) =>
+      e.nombre != _base.nombre ||
+      e.hectareas != _base.hectareas ||
+      e.cultivo != _base.cultivo ||
+      e.terreno != _base.terreno ||
+      e.distancia != _base.distancia ||
+      e.accesos != _base.accesos ||
+      e.ubicacion != _base.ubicacion;
 
   bool _hayDatos(NuevaPropiedadEstado e) =>
       e.nombre.trim().isNotEmpty ||
@@ -127,13 +172,15 @@ class _VistaState extends State<_Vista> with SingleTickerProviderStateMixin {
   /// Volver: del paso 2 al 1; del paso 1, salir (confirmando si ya hay algo
   /// escrito).
   Future<void> _atras() async {
-    if (_enDatos) {
+    // Al agregar, el paso 2 vuelve al mapa; al corregir se abre en los datos
+    // y salir es salir.
+    if (_enDatos && (!widget.editando || _vioElMapa)) {
       _ir(aDatos: false);
       return;
     }
     final estado = context.read<NuevaPropiedadCubit>().state;
     final navegador = Navigator.of(context);
-    if (_hayDatos(estado)) {
+    if (widget.editando ? _cambiado(estado) : _hayDatos(estado)) {
       final l10n = AppLocalizations.of(context);
       final salir = await showDialog<bool>(
         context: context,
@@ -374,6 +421,7 @@ class _VistaState extends State<_Vista> with SingleTickerProviderStateMixin {
                           child: _PasoDatos(
                             estado: estado,
                             alVolver: _atras,
+                            editando: widget.editando,
                             alCambiarUbicacion: () => _ir(aDatos: false),
                             alGuardar: () => _guardar(estado),
                             lista: _lista,
@@ -599,6 +647,7 @@ class _PasoDatos extends StatelessWidget {
   const _PasoDatos({
     required this.estado,
     required this.alVolver,
+    required this.editando,
     required this.alCambiarUbicacion,
     required this.alGuardar,
     required this.lista,
@@ -607,6 +656,10 @@ class _PasoDatos extends StatelessWidget {
 
   final NuevaPropiedadEstado estado;
   final VoidCallback alVolver;
+
+  /// Corrige una propiedad: otro título, sin «Paso 2 de 2» y «Guardar
+  /// cambios».
+  final bool editando;
   final VoidCallback alCambiarUbicacion;
   final VoidCallback alGuardar;
   final ScrollController lista;
@@ -659,11 +712,13 @@ class _PasoDatos extends StatelessWidget {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              const _IndicadorPaso(2),
+                              if (!editando) const _IndicadorPaso(2),
                               Semantics(
                                 header: true,
                                 child: Text(
-                                  l10n.nuevaPropiedadDatosTitulo,
+                                  editando
+                                      ? l10n.nuevaPropiedadEditarTitulo
+                                      : l10n.nuevaPropiedadDatosTitulo,
                                   style: TipografiaCampo.tituloPagina.copyWith(
                                     color: paleta.texto,
                                   ),
@@ -720,7 +775,9 @@ class _PasoDatos extends StatelessWidget {
                         ],
                         BotonPrimarioCampo(
                           key: const ValueKey('propiedad-guardar'),
-                          texto: l10n.nuevaPropiedadGuardar,
+                          texto: editando
+                              ? l10n.nuevaPropiedadGuardarCambios
+                              : l10n.nuevaPropiedadGuardar,
                           anchoCompleto: true,
                           cargando: estado.enviando,
                           onPressed: alGuardar,

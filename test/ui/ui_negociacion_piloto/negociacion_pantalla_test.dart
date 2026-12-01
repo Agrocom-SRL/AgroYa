@@ -65,6 +65,43 @@ void main() {
       });
     }
 
+    testWidgets('muestra las fotos del terreno al final y se abren en el '
+        'visor', (tester) async {
+      await abrir(tester, 1);
+      final lista = find.byKey(const ValueKey('negociacion-desplazable'));
+      final galeria = find.byKey(const ValueKey('negociacion-fotos-terreno'));
+      await tester.dragUntilVisible(galeria, lista, const Offset(0, -200));
+      // Sube la galería sobre la acción anclada al pie.
+      await tester.drag(lista, const Offset(0, -300));
+      await tester.pump();
+      expect(find.text('Fotos del terreno'), findsOneWidget);
+      expect(galeria, findsOneWidget);
+      // Primero va el precio: la galería queda debajo de la acción de precio.
+      expect(
+        tester.getTopLeft(galeria).dy,
+        greaterThan(
+          tester
+              .getBottomLeft(find.byKey(const ValueKey('negociacion-total')))
+              .dy,
+        ),
+      );
+      await tester.tap(find.byKey(const ValueKey('visor-foto-0')));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('1 de '), findsOneWidget);
+      await tester.tap(find.byTooltip('Cerrar las fotos'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('1 de '), findsNothing);
+    });
+
+    testWidgets('sin fotos del terreno no pinta la galería', (tester) async {
+      await abrir(tester, 2);
+      expect(
+        find.byKey(const ValueKey('negociacion-fotos-terreno')),
+        findsNothing,
+      );
+      expect(find.byKey(const ValueKey('negociacion-rondas')), findsOneWidget);
+    });
+
     testWidgets('muestra la solicitud publicada como ronda 1 y la ronda 2', (
       tester,
     ) async {

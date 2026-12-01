@@ -90,11 +90,11 @@ class DatosPersona {
     required this.telefono,
     required this.usuario,
     required this.contrasena,
-    required this.licenciaNumero,
-    required this.licenciaVence,
-    required this.categoriaHabilitacion,
     required this.correo,
     required this.aceptacion,
+    this.licenciaNumero,
+    this.licenciaVence,
+    this.categoriaHabilitacion,
     this.razonSocial,
     this.documentoFiscal,
   });
@@ -106,9 +106,11 @@ class DatosPersona {
   final String telefono;
   final String usuario;
   final String contrasena;
-  final String licenciaNumero;
-  final DateTime licenciaVence;
-  final String categoriaHabilitacion;
+
+  /// La licencia es opcional: si no se llena, no se envía.
+  final String? licenciaNumero;
+  final DateTime? licenciaVence;
+  final String? categoriaHabilitacion;
 
   /// Correo de respaldo (`email`): ahí llega el código para recuperar el
   /// acceso o cambiar el teléfono.
