@@ -290,7 +290,8 @@ class _Lista extends StatelessWidget {
   }
 }
 
-/// Botón de acción irreversible: tonal de error, nunca el verde de acento.
+/// Botón de acción irreversible: con borde y texto en el color de error, sin
+/// relleno, nunca el verde de acento.
 class BotonDestructivoCuenta extends StatelessWidget {
   const BotonDestructivoCuenta({
     required this.texto,
@@ -313,21 +314,20 @@ class BotonDestructivoCuenta extends StatelessWidget {
           : null,
       child: SizedBox(
         width: double.infinity,
-        child: FilledButton(
+        child: OutlinedButton(
           onPressed: cargando ? null : onPressed,
-          style: FilledButton.styleFrom(
+          style: OutlinedButton.styleFrom(
             minimumSize: const Size(64, ObjetivoTactilCampo.guantes),
-            backgroundColor: paleta.errorContenedor,
-            foregroundColor: paleta.sobreErrorContenedor,
-            disabledBackgroundColor: paleta.errorContenedor,
-            disabledForegroundColor: paleta.sobreErrorContenedor,
+            foregroundColor: paleta.error,
+            disabledForegroundColor: paleta.error,
+            side: BorderSide(color: paleta.error, width: 1.5),
           ),
           child: cargando
               ? SizedBox.square(
                   dimension: 22,
                   child: CircularProgressIndicator(
                     strokeWidth: 2.5,
-                    color: paleta.sobreErrorContenedor,
+                    color: paleta.error,
                   ),
                 )
               : Text(texto),
