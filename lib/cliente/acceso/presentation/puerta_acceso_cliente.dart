@@ -10,6 +10,7 @@ import '../../../nucleo/auth/cuenta/domain/cuenta_seguridad.dart';
 import '../../../nucleo/auth/cuenta/presentation/cuenta_en_eliminacion_pantalla.dart';
 import '../../../nucleo/auth/presentation/bloqueo_biometrico_widgets.dart';
 import '../../../nucleo/marketplace/ui/estado_vacio_marketplace.dart';
+import '../../../nucleo/ui/componentes/ilustracion_campo.dart';
 import '../../../nucleo/ui/tokens_campo.dart';
 import '../domain/acceso_repositorio.dart';
 import 'arranque_cubit.dart';
@@ -195,6 +196,7 @@ class _ErrorArranque extends StatelessWidget {
               children: [
                 EstadoVacioMarketplace(
                   icono: Icons.error_outline_rounded,
+                  ilustracion: IlustracionCampo.error,
                   titulo: l10n.accesoPudimosAbrirSesion,
                   detalle: l10n.accesoIntentaNuevoMomento,
                 ),

@@ -71,6 +71,7 @@ flutter:
   assets:
     - assets/imagenes/
     - assets/iconos/
+    - assets/ilustraciones/
     # Índice de lugares de Bolivia del buscador del mapa (GeoNames, CC BY
     # 4.0; procedencia en `assets/datos/FUENTES.md`).
     - assets/datos/lugares_bolivia.json

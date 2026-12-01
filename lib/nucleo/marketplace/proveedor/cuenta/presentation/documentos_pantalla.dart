@@ -273,6 +273,7 @@ class _Cuerpo extends StatelessWidget {
         children: [
           EstadoVacioMarketplace(
             icono: Icons.task_alt_rounded,
+            ilustracion: IlustracionCampo.vacioDocumentos,
             titulo: l10n.documentosVacio,
             detalle: l10n.documentosVacioDetalle,
           ),

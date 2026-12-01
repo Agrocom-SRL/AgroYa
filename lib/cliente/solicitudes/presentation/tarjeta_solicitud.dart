@@ -5,8 +5,6 @@ import '../../../nucleo/marketplace/ui/marketplace_ui.dart';
 import '../../../nucleo/ui/componentes/componentes_campo.dart';
 import '../../../nucleo/ui/componentes/tarjeta_foto_estado_campo.dart';
 import '../../../nucleo/ui/imagenes_campo.dart';
-import '../../../nucleo/ui/paleta_campo.dart';
-import '../../../nucleo/ui/tipografia_campo.dart';
 import '../../../nucleo/ui/tokens_campo.dart';
 import '../domain/solicitud.dart';
 
@@ -31,7 +29,6 @@ class TarjetaSolicitud extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final paleta = context.paleta;
     final s = solicitud;
     final (etiquetaEstado, tono, icono) = pastillaDeSolicitud(l10n, s);
     final hectareas = FormatoMarketplace.hectareas(s.hectareas);
@@ -94,19 +91,11 @@ class TarjetaSolicitud extends StatelessWidget {
               children: [
                 cifras,
                 const SizedBox(height: EspaciadoCampo.m),
-                Row(
-                  children: [
-                    const EstrellaCampo(tamano: 16),
-                    const SizedBox(width: EspaciadoCampo.xs),
-                    Expanded(
-                      child: Text(
-                        l10n.solicitudesCalificasteCon(s.puntajeDelCliente!),
-                        style: TipografiaCampo.ayuda.copyWith(
-                          color: paleta.textoSecundario,
-                        ),
-                      ),
-                    ),
-                  ],
+                EstrellasPuntajeCampo(
+                  valor: s.puntajeDelCliente!,
+                  etiqueta: l10n.solicitudesCalificasteEstrellas(
+                    s.puntajeDelCliente!,
+                  ),
                 ),
               ],
             )
@@ -120,7 +109,8 @@ class TarjetaSolicitud extends StatelessWidget {
         l10n.uiEstado(etiquetaEstado),
         l10n.listaTotalSemantica(total),
         if (conPiloto) s.nombreProveedor!,
-        if (calificada) l10n.solicitudesCalificasteCon(s.puntajeDelCliente!),
+        if (calificada)
+          l10n.solicitudesCalificasteEstrellas(s.puntajeDelCliente!),
       ].join(', '),
     );
   }

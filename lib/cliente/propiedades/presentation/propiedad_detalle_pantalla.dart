@@ -14,9 +14,9 @@ import '../../solicitar/presentation/nueva_propiedad_pantalla.dart';
 import '../domain/propiedad.dart';
 import 'propiedad_detalle_cubit.dart';
 
-/// Ver una propiedad (cliente): cabecera de pasto con el nombre, el mapa del
-/// punto sin interacción, sus datos en filas con ícono (hectáreas, cultivo,
-/// obstáculos, distancia, cómo se llega y ubicación) y la galería de fotos
+/// Ver una propiedad (cliente): cabecera de pasto con el nombre y, en tarjetas
+/// de la página común, el mapa del punto sin interacción, sus datos en filas
+/// con ícono (hectáreas y kilómetros en mono) y la galería de fotos
 /// del terreno, que se abren a pantalla completa. Al pie, la acción
 /// principal «Publicar solicitud aquí» y «Editar» como secundaria.
 ///
@@ -24,8 +24,8 @@ import 'propiedad_detalle_cubit.dart';
 /// lista) se ve de inmediato y se refresca en segundo plano; sin ella carga
 /// con esqueleto y, si falla, dice qué pasó y deja reintentar.
 ///
-/// «Editar» abre el formulario de [NuevaPropiedadPantalla] con los datos
-/// cargados y guarda con `PUT /api/terrenos/{id}`; tras guardar avisa por
+/// «Editar» abre [NuevaPropiedadPantalla] en sus dos pasos (mapa y datos, con
+/// lo actual cargado) y guarda con `PUT /api/terrenos/{id}`; tras guardar avisa por
 /// [alActualizada] para que la lista de propiedades se ponga al día.
 /// «Publicar solicitud aquí» cierra esta página y entrega la propiedad a
 /// [alPublicar], que abre el flujo de publicar con ella ya elegida.
@@ -180,6 +180,7 @@ class _Cuerpo extends StatelessWidget {
         icono: Icons.crop_square_rounded,
         etiqueta: l10n.nuevaPropiedadHectareas,
         valor: FormatoMarketplace.hectareas(p.hectareas),
+        cifra: true,
       ),
       if (p.cultivo.isNotEmpty)
         _DatoPropiedad(
@@ -209,6 +210,7 @@ class _Cuerpo extends StatelessWidget {
           icono: Icons.route_outlined,
           etiqueta: l10n.nuevaPropiedadDistancia,
           valor: FormatoMarketplace.kilometros(p.distanciaKm!),
+          cifra: true,
         ),
       if (p.accesos != null)
         _DatoPropiedad(
@@ -229,25 +231,34 @@ class _Cuerpo extends StatelessWidget {
       key: const ValueKey('propiedad-detalle-desplazable'),
       padding: PaginaPerfilCampo.relleno,
       children: [
-        Semantics(
-          container: true,
-          label: l10n.propiedadDetalleMapa,
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(RadioCampo.cuadro),
-            child: SizedBox(
-              height: altoMapa,
-              child: ExcludeSemantics(
-                child: IgnorePointer(
-                  child: MapaPuntoCentralCampo(
-                    key: const ValueKey('propiedad-detalle-mapa'),
-                    inicial: p.ubicacion,
-                    zoomInicial: 15,
-                    alMover: (_) {},
-                    etiqueta: l10n.propiedadDetalleMapa,
+        TarjetaPaginaCampo(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              TituloSeccionPaginaCampo(titulo: l10n.propiedadDetalleUbicacion),
+              const SizedBox(height: EspaciadoCampo.m),
+              Semantics(
+                container: true,
+                label: l10n.propiedadDetalleMapa,
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(RadioCampo.cuadro),
+                  child: SizedBox(
+                    height: altoMapa,
+                    child: ExcludeSemantics(
+                      child: IgnorePointer(
+                        child: MapaPuntoCentralCampo(
+                          key: const ValueKey('propiedad-detalle-mapa'),
+                          inicial: p.ubicacion,
+                          zoomInicial: 15,
+                          alMover: (_) {},
+                          etiqueta: l10n.propiedadDetalleMapa,
+                        ),
+                      ),
+                    ),
                   ),
                 ),
               ),
-            ),
+            ],
           ),
         ),
         const SizedBox(height: PaginaPerfilCampo.separacion),
@@ -265,16 +276,26 @@ class _Cuerpo extends StatelessWidget {
           ),
         ),
         const SizedBox(height: PaginaPerfilCampo.separacion),
-        TituloSeccionPaginaCampo(titulo: l10n.terrenosFotosDelTerreno),
-        const SizedBox(height: EspaciadoCampo.s),
-        if (fotos.isEmpty)
-          Text(
-            l10n.propiedadDetalleSinFotos,
-            key: const ValueKey('propiedad-sin-fotos'),
-            style: EscalaPaginaCampo.cuerpo(context),
-          )
-        else
-          GaleriaTerreno(key: const ValueKey('propiedad-fotos'), fotos: fotos),
+        TarjetaPaginaCampo(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              TituloSeccionPaginaCampo(titulo: l10n.terrenosFotosDelTerreno),
+              const SizedBox(height: EspaciadoCampo.m),
+              if (fotos.isEmpty)
+                Text(
+                  l10n.propiedadDetalleSinFotos,
+                  key: const ValueKey('propiedad-sin-fotos'),
+                  style: EscalaPaginaCampo.cuerpo(context),
+                )
+              else
+                GaleriaTerreno(
+                  key: const ValueKey('propiedad-fotos'),
+                  fotos: fotos,
+                ),
+            ],
+          ),
+        ),
       ],
     );
   }
@@ -286,12 +307,16 @@ class _DatoPropiedad {
     required this.icono,
     required this.etiqueta,
     required this.valor,
+    this.cifra = false,
   });
 
   final String clave;
   final IconData icono;
   final String etiqueta;
   final String valor;
+
+  /// El valor es una cifra (hectáreas, kilómetros): va en mono.
+  final bool cifra;
 }
 
 /// Una fila de datos: el ícono en su círculo, la etiqueta discreta y el valor
@@ -339,10 +364,14 @@ class _FilaDato extends StatelessWidget {
                   ),
                   Text(
                     dato.valor,
-                    style: TipografiaCampo.cuerpo.copyWith(
-                      color: paleta.texto,
-                      fontWeight: FontWeight.w700,
-                    ),
+                    style: dato.cifra
+                        ? TipografiaCampo.cifraDato.copyWith(
+                            color: paleta.texto,
+                          )
+                        : TipografiaCampo.cuerpo.copyWith(
+                            color: paleta.texto,
+                            fontWeight: FontWeight.w700,
+                          ),
                   ),
                 ],
               ),
@@ -371,13 +400,13 @@ class _Cargando extends StatelessWidget {
         padding: PaginaPerfilCampo.relleno,
         children: const [
           EsqueletoCampo(
-            alto: _Cuerpo.altoMapa,
+            alto: _Cuerpo.altoMapa + 72,
             radio: RadioCampo.tarjetaCompacta,
           ),
           SizedBox(height: PaginaPerfilCampo.separacion),
           EsqueletoCampo(alto: 220, radio: RadioCampo.tarjetaCompacta),
           SizedBox(height: PaginaPerfilCampo.separacion),
-          EsqueletoCampo(alto: 120, radio: RadioCampo.media),
+          EsqueletoCampo(alto: 140, radio: RadioCampo.tarjetaCompacta),
         ],
       ),
     );
