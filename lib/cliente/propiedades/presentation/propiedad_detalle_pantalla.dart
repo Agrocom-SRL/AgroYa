@@ -241,7 +241,7 @@ class _Cuerpo extends StatelessWidget {
                 container: true,
                 label: l10n.propiedadDetalleMapa,
                 child: ClipRRect(
-                  borderRadius: BorderRadius.circular(RadioCampo.media),
+                  borderRadius: BorderRadius.circular(RadioCampo.cuadro),
                   child: SizedBox(
                     height: altoMapa,
                     child: ExcludeSemantics(

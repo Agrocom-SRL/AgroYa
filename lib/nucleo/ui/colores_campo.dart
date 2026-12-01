@@ -69,6 +69,14 @@ abstract final class ColoresCampo {
   /// cifras grandes y en negrita.
   static const Color ambarTextoClaro = Color(0xFFC47F00);
 
+  /// Ámbar del foco de los campos en tema claro: línea o borde del campo
+  /// enfocado, cursor y manijas de selección. El ámbar de relleno
+  /// (`#F5A524`) da 2,0:1 sobre blanco y `ambarTextoClaro` queda en 2,999:1
+  /// sobre el fondo `#F3F5F1`; este llega a 3,6:1 sobre blanco, 3,3:1 sobre
+  /// el fondo y 3,1:1 sobre `superficie2` (≥ 3:1, WCAG 1.4.11). En oscuro
+  /// el foco usa [acentoAmbar] (12:1 sobre la superficie).
+  static const Color ambarFocoClaro = Color(0xFFB87A00);
+
   // --- Tema claro del piloto (ADR 0029): misma familia del cliente,
   // oscurecida donde hacía falta para AAA (7:1) en todo texto, porque el
   // piloto trabaja siempre a pleno sol y con guantes. Ratios documentados
