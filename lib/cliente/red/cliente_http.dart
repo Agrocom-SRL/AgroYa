@@ -4,7 +4,7 @@ import '../../nucleo/api/api_client.dart';
 import '../../nucleo/api/api_excepcion.dart';
 import '../../nucleo/marketplace/dominio/dominio.dart';
 import '../ofertas/domain/oferta_recibida.dart';
-import '../seguimiento/domain/seguimiento.dart';
+import '../chat/domain/chat.dart';
 
 /// Puerta de las implementaciones de red del flavor cliente hacia
 /// [ApiClient]: devuelve JSON ya decodificado y traduce los fallos de red a

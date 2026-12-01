@@ -1,3 +1,5 @@
+import '../../../../paginacion/pagina_de.dart';
+import '../../../../paginacion/pagina_demo.dart';
 import 'package:decimal/decimal.dart';
 
 import '../../../dominio/dominio.dart';
@@ -7,6 +9,9 @@ import '../domain/negociacion_repositorios.dart';
 
 /// Estado en memoria del mercado y la negociación en modo demo (ADR 0010).
 /// Datos ficticios de Santa Cruz: valles y Chiquitania.
+/// Mensajes por página del chat de la demo, como el `limite` de la app.
+const _ventanaChat = 50;
+
 class AlmacenNegociacionDemo {
   AlmacenNegociacionDemo({
     DateTime Function()? reloj,
@@ -467,6 +472,16 @@ class NegociacionDemo implements NegociacionRepositorio {
   }
 
   @override
+  Future<PaginaDe<OfertaNegociada>> misOfertasPagina({Object? desde}) async {
+    final todas = await misOfertas();
+    final pagina = (desde as int?) ?? 1;
+    return PaginaDe(
+      items: PaginaDemo.de(todas, pagina),
+      siguiente: pagina < PaginaDemo.paginas(todas.length) ? pagina + 1 : null,
+    );
+  }
+
+  @override
   Future<List<OfertaNegociada>> misOfertas() =>
       _conRed(_a, () async => [for (final o in _a.ofertas) _conZona(o)]);
 
@@ -520,9 +535,25 @@ class MensajesDemo implements MensajesRepositorio {
   final AlmacenNegociacionDemo _a;
 
   @override
-  Future<PaginaMensajes> leer(int solicitudId, {int? despues}) =>
+  Future<PaginaMensajes> leer(int solicitudId, {int? despues, int? antes}) =>
       _conRed(_a, () async {
         final todos = _a.mensajesDe(solicitudId);
+        if (antes != null) {
+          final previos = [
+            for (final m in todos)
+              if (antes == 0 || m.id < antes) m,
+          ];
+          final ventana = previos.length > _ventanaChat
+              ? previos.sublist(previos.length - _ventanaChat)
+              : previos;
+          return PaginaMensajes(
+            mensajes: ventana,
+            cursor: todos.isEmpty ? null : todos.last.id,
+            cursorAntes: previos.length > _ventanaChat
+                ? ventana.first.id
+                : null,
+          );
+        }
         return PaginaMensajes(
           mensajes: [
             for (final m in todos)

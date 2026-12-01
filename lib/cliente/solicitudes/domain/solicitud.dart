@@ -111,8 +111,6 @@ class Solicitud {
     this.accesos,
     this.precioHaAcordado,
     this.montoEstimado,
-    this.hectareasEjecutadas,
-    this.porcentajeAvance,
     this.montoFinal,
     this.proveedorId,
     this.ofertaAdjudicadaId,
@@ -152,12 +150,8 @@ class Solicitud {
   /// Lo que quedó acordado al adjudicar; nulo mientras se negocia.
   final Decimal? precioHaAcordado;
   final Decimal? montoEstimado;
-  final Decimal? hectareasEjecutadas;
 
-  /// De 0 a 100, calculado por el servidor.
-  final Decimal? porcentajeAvance;
-
-  /// Hectáreas ejecutadas por precio acordado, congelado al finalizar.
+  /// Lo acordado, congelado por el servidor al finalizar.
   final Decimal? montoFinal;
   final EstadoSolicitud estado;
   final String? proveedorId;
@@ -213,17 +207,6 @@ class Solicitud {
   /// Total estimado con el precio que rige.
   Decimal get totalEstimado => montoEstimado ?? hectareas * precioHaVigente;
 
-  /// Lo que se muestra a pagar: el final si ya se congeló; si no, el
-  /// estimado.
-  Decimal get totalAPagar => montoFinal ?? totalEstimado;
-
-  /// Avance de 0 a 1, solo para dibujar la barra.
-  double get progreso {
-    final p = porcentajeAvance;
-    if (p == null) return 0;
-    return (p.toDouble() / 100).clamp(0.0, 1.0);
-  }
-
   DateTime? momentoDe(EstadoSolicitud e) {
     for (final c in historial.reversed) {
       if (c.estado == e) return c.momento;
@@ -256,8 +239,6 @@ class Solicitud {
     precioHaPropuesto: precioHaPropuesto ?? this.precioHaPropuesto,
     precioHaAcordado: precioHaAcordado,
     montoEstimado: montoEstimado,
-    hectareasEjecutadas: hectareasEjecutadas,
-    porcentajeAvance: porcentajeAvance,
     montoFinal: montoFinal ?? this.montoFinal,
     estado: estado ?? this.estado,
     proveedorId: proveedorId,

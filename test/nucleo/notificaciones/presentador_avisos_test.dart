@@ -138,10 +138,10 @@ void main() {
       _bandeja([
         _aviso(1, 'mensaje_nuevo'),
         _aviso(2, 'oferta_recibida'),
-        _aviso(3, 'avance_registrado'),
+        _aviso(3, 'sujeto_aprobado'),
       ]),
     );
-    expect(notificador.mostradas.map((m) => m.canal), [CanalAviso.ejecucion]);
+    expect(notificador.mostradas.map((m) => m.canal), [CanalAviso.cuenta]);
   });
 
   test('muchos avisos a la vez salen en una sola notificación', () async {

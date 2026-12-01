@@ -1,18 +1,15 @@
 // Trabajo del piloto con el lenguaje visual del cliente (FASE 2 del
-// rediseño): Mis ofertas, Servicio (lista y servicio en el lote), la
-// preparación del equipo, el chat y las notificaciones. Comportamiento
+// rediseño): Mis ofertas, Servicio (lista y contrato), el chat y las notificaciones. Comportamiento
 // nuevo y goldens en claro (el oscuro lo cubren `lote_y_acceso_test.dart` y
 // `mapa_y_ofertas_test.dart`) a 360 y 412, y al 200 % a 360.
 
 import 'package:agrocom_field/l10n/app_localizations.dart';
-import 'package:agrocom_field/nucleo/marketplace/proveedor/ejecucion/data/ejecucion_demo.dart';
-import 'package:agrocom_field/nucleo/marketplace/proveedor/ejecucion/presentation/servicio_lote_pantalla.dart';
-import 'package:agrocom_field/nucleo/marketplace/proveedor/ejecucion/presentation/servicios_lote_pantalla.dart';
+import 'package:agrocom_field/nucleo/marketplace/proveedor/contratos/data/contratos_demo.dart';
+import 'package:agrocom_field/nucleo/marketplace/proveedor/contratos/presentation/contrato_pantalla.dart';
+import 'package:agrocom_field/nucleo/marketplace/proveedor/contratos/presentation/contratos_pantalla.dart';
 import 'package:agrocom_field/nucleo/marketplace/proveedor/negociacion/presentation/avisos_pantalla.dart';
 import 'package:agrocom_field/nucleo/marketplace/proveedor/negociacion/presentation/chat_pantalla.dart';
 import 'package:agrocom_field/nucleo/marketplace/proveedor/negociacion/presentation/mis_ofertas_pantalla.dart';
-import 'package:agrocom_field/nucleo/marketplace/proveedor/preparacion/domain/preparacion.dart';
-import 'package:agrocom_field/nucleo/marketplace/proveedor/preparacion/presentation/preparacion_pantalla.dart';
 import 'package:agrocom_field/nucleo/marketplace/ui/chip_estado_marketplace.dart';
 import 'package:agrocom_field/nucleo/marketplace/ui/mapa_expandible_campo.dart';
 import 'package:agrocom_field/nucleo/marketplace/ui/mapa_lote.dart';
@@ -22,7 +19,6 @@ import 'package:agrocom_field/nucleo/ui/componentes/cabecera_verde_campo.dart';
 import 'package:agrocom_field/nucleo/ui/componentes/cifras_tarjeta_campo.dart';
 import 'package:agrocom_field/nucleo/ui/componentes/ilustracion_campo.dart';
 import 'package:agrocom_field/nucleo/ui/componentes/tarjeta_foto_estado_campo.dart';
-import 'package:agrocom_field/nucleo/ui/componentes/tarjeta_total_campo.dart';
 import 'package:agrocom_field/nucleo/ui/paleta_campo.dart';
 import 'package:agrocom_field/nucleo/ui/tema_campo.dart';
 import 'package:agrocom_field/nucleo/marketplace/proveedor/negociacion/presentation/solicitud_detalle_pantalla.dart';
@@ -100,18 +96,12 @@ void main() {
 
   final pantallas = <String, (Widget Function(), bool)>{
     'mis_ofertas': (() => const MisOfertasPantalla(), true),
-    'servicios': (() => const ServiciosLotePantalla(), true),
-    'servicio': (() => const ServicioLotePantalla(servicioId: 10), false),
-    'preparacion': (
-      () => PreparacionEquipoPantalla(
-        store: PreparacionMemoria()
-          ..guardar(
-            const ChecklistPreparacion({
-              ItemPreparacion.baterias,
-              ItemPreparacion.tanque,
-              ItemPreparacion.epp,
-            }),
-          ),
+    'servicios': (() => const ContratosPantalla(), true),
+    'servicio': (
+      () => ContratoPantalla(
+        contrato: ContratosDemo(
+          reloj: relojFijo,
+        ).todos.firstWhere((c) => c.id == 10),
       ),
       false,
     ),
@@ -241,7 +231,7 @@ void main() {
     testWidgets(
       'cada servicio es una tarjeta con foto, estado, precio y monto',
       (tester) async {
-        await montarEn(tester, const ServiciosLotePantalla());
+        await montarEn(tester, const ContratosPantalla());
         expect(find.text('2 contratos en ejecución'), findsOneWidget);
         final tarjetas = tester
             .widgetList<TarjetaFotoEstadoCampo>(
@@ -261,7 +251,7 @@ void main() {
     testWidgets('los filtros separan lo que está en curso de lo terminado', (
       tester,
     ) async {
-      await montarEn(tester, const ServiciosLotePantalla());
+      await montarEn(tester, const ContratosPantalla());
       final todas = find.byType(TarjetaFotoEstadoCampo).evaluate().length;
       await tester.tap(find.byKey(const ValueKey('servicios-filtro-enCurso')));
       await esperar(tester);
@@ -279,7 +269,7 @@ void main() {
     testWidgets('los filtros miden 56 de alto para usarse con guantes', (
       tester,
     ) async {
-      await montarEn(tester, const ServiciosLotePantalla());
+      await montarEn(tester, const ContratosPantalla());
       final alto = tester
           .getSize(find.byKey(const ValueKey('servicios-filtro-todos')))
           .height;
@@ -289,7 +279,7 @@ void main() {
     testWidgets('la cabecera lleva el pasto y los en curso en una pastilla', (
       tester,
     ) async {
-      await montarEn(tester, const ServiciosLotePantalla());
+      await montarEn(tester, const ContratosPantalla());
       final cabecera = tester.widget<CabeceraVerdeCampo>(
         find.byType(CabeceraVerdeCampo),
       );
@@ -305,12 +295,12 @@ void main() {
       tester,
     ) async {
       final vacio = EntornoNegociacion(
-        ejecucion: EjecucionDemo(reloj: relojFijo, vacia: true),
+        contratos: ContratosDemo(reloj: relojFijo, vacia: true),
       );
       var alMapa = false;
       await montarEn(
         tester,
-        ServiciosLotePantalla(alIrAlMapa: () => alMapa = true),
+        ContratosPantalla(alIrAlMapa: () => alMapa = true),
         con: vacio,
         tamano: telefonoChico,
       );
@@ -321,10 +311,14 @@ void main() {
     });
   });
 
-  group('Servicio en el lote', () {
+  group('Contrato', () {
     Future<void> abrir(WidgetTester tester, int id) => montarEn(
       tester,
-      ServicioLotePantalla(servicioId: id),
+      ContratoPantalla(
+        contrato: ContratosDemo(
+          reloj: relojFijo,
+        ).todos.firstWhere((c) => c.id == id),
+      ),
       conScaffold: false,
     );
 
@@ -358,22 +352,6 @@ void main() {
       );
     });
 
-    testWidgets('finalizado: el precio va en una tarjeta clara, sin bloque '
-        'verde profundo', (tester) async {
-      await abrir(tester, 10);
-      await irA(tester, find.text('Finalizar servicio'));
-      await tester.tap(find.text('Finalizar servicio'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Finalizar'));
-      await esperar(tester);
-      expect(find.byType(TarjetaTotalCampo), findsNothing);
-      await irA(tester, find.byKey(const ValueKey('servicio-precio-final')));
-      final cifra = tester.widget<Text>(
-        find.byKey(const ValueKey('servicio-precio-final')),
-      );
-      expect(cifra.style?.fontSize, 26, reason: 'la cifra es la protagonista');
-    }, skip: true /* ejecución fuera de alcance, se borra en PR posterior */);
-
     testWidgets('una sola acción principal y las demás secundarias en verde', (
       tester,
     ) async {
@@ -389,77 +367,12 @@ void main() {
       }
     });
 
-    testWidgets('con todo subido lo dice sin jerga: «Todo enviado»', (
-      tester,
-    ) async {
-      await abrir(tester, 10);
-      expect(find.text('Todo enviado'), findsOneWidget);
-      expect(find.textContaining('sincroniz'), findsNothing);
-    }, skip: true /* ejecución fuera de alcance, se borra en PR posterior */);
-
     testWidgets('el chat se abre desde la tarjeta del cliente', (tester) async {
       await abrir(tester, 10);
       await irA(tester, find.byKey(const ValueKey('servicio-chat')));
       await tester.tap(find.byKey(const ValueKey('servicio-chat')));
       await esperar(tester);
       expect(find.text('Chat con el cliente'), findsOneWidget);
-    });
-
-    testWidgets('compartir la ubicación se puede apagar', (tester) async {
-      await abrir(tester, 10);
-      await irA(tester, find.text('Compartir mi ubicación'));
-      await tester.tap(find.text('Compartir mi ubicación'));
-      await esperar(tester);
-      expect(find.text('Compartiendo tu ubicación'), findsOneWidget);
-      await irA(tester, find.byKey(const ValueKey('ubicacion-dejar')));
-      await tester.tap(find.byKey(const ValueKey('ubicacion-dejar')));
-      await esperar(tester);
-      expect(find.text('Compartiendo tu ubicación'), findsNothing);
-      expect(find.text('Dile al cliente dónde estás'), findsOneWidget);
-    }, skip: true /* ejecución fuera de alcance, se borra en PR posterior */);
-  });
-
-  group('Preparación del equipo', () {
-    testWidgets('empezar de nuevo desmarca la lista', (tester) async {
-      final store = PreparacionMemoria();
-      await store.guardar(
-        const ChecklistPreparacion({ItemPreparacion.baterias}),
-      );
-      await montarEn(
-        tester,
-        PreparacionEquipoPantalla(store: store),
-        conScaffold: false,
-      );
-      expect(find.text('1 de 9 listos'), findsOneWidget);
-      await irA(tester, find.byKey(const ValueKey('preparacion-reiniciar')));
-      await tester.tap(find.byKey(const ValueKey('preparacion-reiniciar')));
-      await esperar(tester);
-      expect((await store.leer()).completados, 0);
-      expect(find.byIcon(Icons.check_circle_rounded), findsNothing);
-    });
-
-    testWidgets('cada paso se anuncia como casilla marcada o no', (
-      tester,
-    ) async {
-      final manejador = tester.ensureSemantics();
-      await montarEn(
-        tester,
-        PreparacionEquipoPantalla(store: PreparacionMemoria()),
-        conScaffold: false,
-      );
-      expect(
-        tester.getSemantics(find.byKey(const ValueKey('preparacion-baterias'))),
-        matchesSemantics(
-          hasCheckedState: true,
-          isChecked: false,
-          isButton: true,
-          hasTapAction: true,
-          label:
-              'Baterías cargadas. Las del dron y las de repuesto, con el '
-              'cargador a mano',
-        ),
-      );
-      manejador.dispose();
     });
   });
 

@@ -7,6 +7,7 @@ import '../../marketplace/ui/estado_error_marketplace.dart';
 import '../../marketplace/ui/estado_vacio_marketplace.dart';
 import '../../ui/componentes/ilustracion_campo.dart';
 import '../../marketplace/ui/formato_marketplace.dart';
+import '../../ui/componentes/carga_al_final_campo.dart';
 import '../../ui/componentes/chip_compacto_campo.dart';
 import '../../ui/componentes/esqueleto_formas_campo.dart';
 import '../../ui/componentes/icono_burbuja_campo.dart';
@@ -18,8 +19,8 @@ import '../../ui/tipografia_campo.dart';
 import '../../ui/tokens_campo.dart';
 import '../domain/aviso.dart';
 import '../domain/canal_aviso.dart';
-import 'bandeja_cubit.dart';
 import '../domain/textos_canal.dart';
+import 'bandeja_cubit.dart';
 
 /// «Mis notificaciones»: los avisos de la cuenta, los no leídos primero, con
 /// un grupo por canal. Página del piloto con la cabecera de pasto
@@ -82,6 +83,7 @@ class _Cuerpo extends StatelessWidget {
             );
           case FaseBandeja.lista:
             final visibles = estado.visibles;
+            final conPie = estado.hayMas || estado.errorPagina != null;
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -94,45 +96,62 @@ class _Cuerpo extends StatelessWidget {
                 Expanded(
                   child: RefreshIndicator(
                     onRefresh: cubit.cargar,
-                    child: visibles.isEmpty
-                        ? ListView(
-                            physics: const AlwaysScrollableScrollPhysics(),
-                            children: [
-                              EstadoVacioMarketplace(
-                                icono: Icons.notifications_none_rounded,
-                                ilustracion: IlustracionCampo.vacioAvisos,
-                                titulo: estado.canal == null
-                                    ? l10n.avisosVacioTitulo
-                                    : l10n.avisosVacioCanal,
-                                detalle: estado.canal == null
-                                    ? l10n.avisosVacioDetalle
-                                    : null,
+                    child: CargaAlFinalCampo(
+                      hayMas: estado.hayMas,
+                      ocupado: estado.cargandoMas || estado.refrescando,
+                      conError: estado.errorPagina != null,
+                      alCargarMas: cubit.cargarMas,
+                      child: visibles.isEmpty
+                          ? ListView(
+                              physics: const AlwaysScrollableScrollPhysics(),
+                              children: [
+                                EstadoVacioMarketplace(
+                                  icono: Icons.notifications_none_rounded,
+                                  ilustracion: IlustracionCampo.vacioAvisos,
+                                  titulo: estado.canal == null
+                                      ? l10n.avisosVacioTitulo
+                                      : l10n.avisosVacioCanal,
+                                  detalle: estado.canal == null
+                                      ? l10n.avisosVacioDetalle
+                                      : null,
+                                ),
+                              ],
+                            )
+                          : ListView.separated(
+                              physics: const AlwaysScrollableScrollPhysics(),
+                              padding: const EdgeInsets.fromLTRB(
+                                EspaciadoCampo.l,
+                                EspaciadoCampo.m,
+                                EspaciadoCampo.l,
+                                EspaciadoCampo.xl,
                               ),
-                            ],
-                          )
-                        : ListView.separated(
-                            physics: const AlwaysScrollableScrollPhysics(),
-                            padding: const EdgeInsets.fromLTRB(
-                              EspaciadoCampo.l,
-                              EspaciadoCampo.m,
-                              EspaciadoCampo.l,
-                              EspaciadoCampo.xl,
+                              itemCount: visibles.length + (conPie ? 1 : 0),
+                              separatorBuilder: (_, _) =>
+                                  const SizedBox(height: EspaciadoCampo.s),
+                              itemBuilder: (context, i) => i == visibles.length
+                                  ? PieDePaginaCampo(
+                                      cargando: estado.cargandoMas,
+                                      error: estado.errorPagina?.texto(
+                                        AppLocalizations.of(context),
+                                        AppLocalizations.of(
+                                          context,
+                                        ).paginaFalloAvisos,
+                                      ),
+                                      onReintentar: cubit.cargarMas,
+                                    )
+                                  : AparicionMarketplace(
+                                      orden: i,
+                                      child: _FilaAviso(
+                                        aviso: visibles[i],
+                                        ahora: reloj(),
+                                        alTocar: () {
+                                          cubit.marcarLeida(visibles[i]);
+                                          alAbrir?.call(visibles[i]);
+                                        },
+                                      ),
+                                    ),
                             ),
-                            itemCount: visibles.length,
-                            separatorBuilder: (_, _) =>
-                                const SizedBox(height: EspaciadoCampo.s),
-                            itemBuilder: (context, i) => AparicionMarketplace(
-                              orden: i,
-                              child: _FilaAviso(
-                                aviso: visibles[i],
-                                ahora: reloj(),
-                                alTocar: () {
-                                  cubit.marcarLeida(visibles[i]);
-                                  alAbrir?.call(visibles[i]);
-                                },
-                              ),
-                            ),
-                          ),
+                    ),
                   ),
                 ),
               ],

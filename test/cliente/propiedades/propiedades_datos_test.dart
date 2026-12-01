@@ -42,7 +42,7 @@ void main() {
       final guardada = await repo.demo.guardar(_nueva(accesos: 'Tranca'));
       expect(guardada.terreno, TipoTerreno.muchosObstaculos);
       expect(guardada.ubicacion, const GeoPunto(-17.231412, -62.887101));
-      final todas = await repo.demo.propiedades();
+      final todas = (await repo.demo.propiedades()).items;
       expect(todas.map((p) => p.id), contains(guardada.id));
       final lotes = await repo.solicitudes.lotesDelCliente();
       expect(lotes.map((l) => l.id), contains(guardada.id));
@@ -84,7 +84,7 @@ void main() {
           ],
         },
       );
-      final p = (await repo.propiedades()).single;
+      final p = (await repo.propiedades()).items.single;
       expect(p.ubicacion, const GeoPunto(-17.231412, -62.887101));
       expect(p.accesos, 'Tranca norte');
       expect(p.terreno, TipoTerreno.algunosObstaculos);
@@ -106,7 +106,7 @@ void main() {
           ],
         },
       );
-      final lista = await repo.propiedades();
+      final lista = (await repo.propiedades()).items;
       final p = lista.single;
       expect(p.ubicacion, const GeoPunto(-17.231412, -62.887101));
       expect(p.accesos, 'Tranca norte');

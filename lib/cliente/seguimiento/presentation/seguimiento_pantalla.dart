@@ -14,7 +14,7 @@ import '../../comun/presentation/fila_dato.dart';
 import '../../comun/presentation/linea_tiempo_solicitud.dart';
 import '../../solicitudes/domain/solicitud.dart';
 import '../../solicitudes/domain/solicitudes_repositorio.dart';
-import 'chat_pantalla.dart';
+import '../../chat/presentation/chat_pantalla.dart';
 import 'dialogos_contrato.dart';
 import 'seguimiento_cubit.dart';
 

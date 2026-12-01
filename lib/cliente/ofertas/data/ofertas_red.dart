@@ -1,6 +1,8 @@
 import 'package:decimal/decimal.dart';
 
 import '../../../nucleo/marketplace/precio/justificacion_precio.dart';
+import '../../../nucleo/paginacion/cursor_api.dart';
+import '../../../nucleo/paginacion/pagina_de.dart';
 import '../../red/cliente_http.dart';
 import '../../red/fuente_solicitudes.dart';
 import '../../red/mapeo_solicitud.dart';
@@ -17,23 +19,43 @@ class OfertasRed implements OfertasRepositorio {
   final ClienteHttp _http;
   final FuenteSolicitudes _fuente;
 
+  /// Una página de las ofertas; [desde] es el cursor de la anterior. Sin
+  /// `siguiente_cursor` (API que aún no pagina) es la lista entera.
+  Future<PaginaDe<OfertaRecibida>> pagina(
+    String solicitudId, {
+    FiltrosOfertas filtros = const FiltrosOfertas(),
+    Object? desde,
+  }) async {
+    final r = await _http.obtener(
+      '/api/solicitudes/$solicitudId/ofertas',
+      query: CursorApi.query(desde, extra: filtros.aConsulta()),
+    );
+    final lista = r['ofertas'];
+    if (lista is! List) return const PaginaDe.unica([]);
+    // El orden lo decide el servidor (vigentes primero); la app lo respeta.
+    return CursorApi.pagina(r, [
+      for (final o in lista)
+        if (o is Map) MapeoSolicitud.oferta(Map<String, dynamic>.from(o)),
+    ]);
+  }
+
+  /// Todas las ofertas: el comparador pone lado a lado a los pilotos y se
+  /// relee cada tanto, así que se recorren las páginas hasta el final.
   @override
   Future<List<OfertaRecibida>> deLaSolicitud(
     String solicitudId, {
     FiltrosOfertas filtros = const FiltrosOfertas(),
   }) async {
-    final r = await _http.obtener(
-      '/api/solicitudes/$solicitudId/ofertas',
-      query: filtros.aConsulta(),
-    );
-    final lista = r['ofertas'];
-    if (lista is! List) return const [];
-    final ofertas = [
-      for (final o in lista)
-        if (o is Map) MapeoSolicitud.oferta(Map<String, dynamic>.from(o)),
-    ];
-    // El orden lo decide el servidor (vigentes primero); la app lo respeta.
-    return ofertas;
+    final todas = <OfertaRecibida>[];
+    Object? desde;
+    // El tope evita un bucle si el servidor repite el cursor.
+    for (var i = 0; i < 50; i++) {
+      final p = await pagina(solicitudId, filtros: filtros, desde: desde);
+      todas.addAll(p.items);
+      if (!p.hayMas || p.siguiente == desde) break;
+      desde = p.siguiente;
+    }
+    return todas;
   }
 
   @override

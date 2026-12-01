@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../l10n/app_localizations.dart';
+import '../../../flavor.dart';
 import '../../../marketplace/ui/marketplace_ui.dart';
 import '../../../ui/componentes/componentes_campo.dart';
-import '../../../flavor.dart';
 import '../../../ui/paleta_campo.dart';
 import '../../../ui/tema_campo.dart';
 import '../../../ui/tipografia_campo.dart';
@@ -150,40 +150,55 @@ class _Lista extends StatelessWidget {
         Expanded(
           child: visibles.isEmpty
               ? _Vacia(filtro: estado.filtro)
-              : ListView(
-                  padding: const EdgeInsets.fromLTRB(
-                    EspaciadoCampo.l,
-                    EspaciadoCampo.s,
-                    EspaciadoCampo.l,
-                    EspaciadoCampo.xl,
-                  ),
-                  children: EntradaCampo.escalonar([
-                    for (final grupo in _grupos(visibles, ahora, t)) ...[
-                      _TituloGrupo(grupo.titulo),
-                      SuperficieMarketplace(
-                        padding: EdgeInsets.zero,
-                        child: Column(
-                          children: [
-                            for (var i = 0; i < grupo.avisos.length; i++) ...[
-                              if (i > 0)
-                                Divider(
-                                  height: 1,
-                                  indent: EspaciadoCampo.l,
-                                  endIndent: EspaciadoCampo.l,
-                                  color: context.paleta.borde,
+              : CargaAlFinalCampo(
+                  hayMas: estado.hayMas,
+                  ocupado: estado.cargandoMas,
+                  conError: estado.errorPagina != null,
+                  alCargarMas: cubit.cargarMas,
+                  child: ListView(
+                    padding: const EdgeInsets.fromLTRB(
+                      EspaciadoCampo.l,
+                      EspaciadoCampo.s,
+                      EspaciadoCampo.l,
+                      EspaciadoCampo.xl,
+                    ),
+                    children: EntradaCampo.escalonar([
+                      for (final grupo in _grupos(visibles, ahora, t)) ...[
+                        _TituloGrupo(grupo.titulo),
+                        SuperficieMarketplace(
+                          padding: EdgeInsets.zero,
+                          child: Column(
+                            children: [
+                              for (var i = 0; i < grupo.avisos.length; i++) ...[
+                                if (i > 0)
+                                  Divider(
+                                    height: 1,
+                                    indent: EspaciadoCampo.l,
+                                    endIndent: EspaciadoCampo.l,
+                                    color: context.paleta.borde,
+                                  ),
+                                _Fila(
+                                  aviso: grupo.avisos[i],
+                                  ahora: ahora,
+                                  alToque: () => cubit.abrir(grupo.avisos[i]),
                                 ),
-                              _Fila(
-                                aviso: grupo.avisos[i],
-                                ahora: ahora,
-                                alToque: () => cubit.abrir(grupo.avisos[i]),
-                              ),
+                              ],
                             ],
-                          ],
+                          ),
                         ),
-                      ),
-                      const SizedBox(height: EspaciadoCampo.m),
-                    ],
-                  ]),
+                        const SizedBox(height: EspaciadoCampo.m),
+                      ],
+                      if (estado.hayMas || estado.errorPagina != null)
+                        PieDePaginaCampo(
+                          cargando: estado.cargandoMas,
+                          error: estado.errorPagina?.texto(
+                            AppLocalizations.of(context),
+                            AppLocalizations.of(context).paginaFalloAvisos,
+                          ),
+                          onReintentar: cubit.cargarMas,
+                        ),
+                    ]),
+                  ),
                 ),
         ),
       ],

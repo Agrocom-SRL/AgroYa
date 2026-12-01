@@ -1,30 +1,23 @@
 import 'package:agrocom_field/l10n/app_localizations_es.dart';
-// Servicio adjudicado en el lote (offline-first), ingreso y registro del
-// piloto, en modo campo: comportamiento, estados, texto al 200 % y goldens.
+// Contratos del piloto, ingreso y registro, en modo campo: comportamiento, estados, texto al 200 % y goldens.
 
 import 'dart:typed_data';
 
-import 'package:agrocom_field/nucleo/camara/selector_foto.dart';
 import 'package:agrocom_field/nucleo/camara/selector_imagen.dart';
 import 'package:agrocom_field/nucleo/marketplace/proveedor/acceso/domain/acceso_proveedor.dart';
 import 'package:agrocom_field/nucleo/marketplace/proveedor/acceso/presentation/acceso_cubit.dart';
 import 'package:agrocom_field/nucleo/marketplace/proveedor/acceso/presentation/acceso_pantallas.dart';
 import 'package:agrocom_field/nucleo/marketplace/proveedor/acceso/presentation/registro_cubit.dart';
 import 'package:agrocom_field/nucleo/marketplace/proveedor/acceso/presentation/registro_proveedor_pantalla.dart';
-import 'package:agrocom_field/nucleo/marketplace/proveedor/ejecucion/data/ejecucion_demo.dart';
-import 'package:agrocom_field/nucleo/marketplace/proveedor/ejecucion/presentation/servicio_lote_pantalla.dart';
-import 'package:agrocom_field/nucleo/marketplace/proveedor/ejecucion/presentation/servicios_lote_pantalla.dart';
+import 'package:agrocom_field/nucleo/marketplace/proveedor/contratos/data/contratos_demo.dart';
+import 'package:agrocom_field/nucleo/marketplace/proveedor/contratos/presentation/contrato_pantalla.dart';
+import 'package:agrocom_field/nucleo/marketplace/proveedor/contratos/presentation/contratos_pantalla.dart';
 import 'package:agrocom_field/nucleo/ui/tokens_campo.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'ayudas.dart';
-
-class _Camara implements SelectorFoto {
-  @override
-  Future<Uint8List?> tomarFoto() async => Uint8List.fromList([1, 2, 3]);
-}
 
 class _AccesoFalso implements AccesoProveedorRepositorio {
   @override
@@ -74,7 +67,7 @@ void main() {
   setUpAll(cargarFuentes);
 
   late EntornoNegociacion entorno;
-  setUp(() => entorno = EntornoNegociacion(camara: _Camara()));
+  setUp(() => entorno = EntornoNegociacion());
 
   Future<void> esperar(WidgetTester tester) async {
     await tester.pump();
@@ -82,14 +75,14 @@ void main() {
     await tester.pump(const Duration(milliseconds: 50));
   }
 
-  group('Servicios del equipo', () {
+  group('Contratos del equipo', () {
     for (final (tamano, escala) in matriz) {
       testWidgets('la lista se lee completa en ${sufijo(tamano, escala)}', (
         tester,
       ) async {
         await montar(
           tester,
-          const ServiciosLotePantalla(),
+          const ContratosPantalla(),
           dependencias: entorno.dependencias,
           tamano: tamano,
           escala: escala,
@@ -107,7 +100,7 @@ void main() {
     ) async {
       await montar(
         tester,
-        const ServiciosLotePantalla(),
+        const ContratosPantalla(),
         dependencias: entorno.dependencias,
       );
       await esperar(tester);
@@ -117,16 +110,74 @@ void main() {
       expect(find.textContaining('%', findRichText: true), findsNothing);
     });
 
+    testWidgets('sin red muestra el error con «Reintentar» y recarga', (
+      tester,
+    ) async {
+      final sinRed = EntornoNegociacion(
+        contratos: ContratosDemo(reloj: relojFijo)..sinRed = true,
+      );
+      await montar(
+        tester,
+        const ContratosPantalla(),
+        dependencias: sinRed.dependencias,
+      );
+      await esperar(tester);
+      expect(find.text('No pudimos leer tus contratos'), findsOneWidget);
+      expect(find.textContaining('Necesitamos señal'), findsOneWidget);
+      expect(find.text('Contrato en ejecución'), findsNothing);
+      sinRed.contratosDemo.sinRed = false;
+      await tester.tap(find.text('Reintentar ahora'));
+      await esperar(tester);
+      expect(find.text('No pudimos leer tus contratos'), findsNothing);
+      expect(find.text('Contrato en ejecución'), findsNWidgets(2));
+    });
+
+    testWidgets('un error del servidor lo dice y deja reintentar', (
+      tester,
+    ) async {
+      final conError = EntornoNegociacion(
+        contratos: ContratosDemo(reloj: relojFijo)..conError = true,
+      );
+      await montar(
+        tester,
+        const ContratosPantalla(),
+        dependencias: conError.dependencias,
+      );
+      await esperar(tester);
+      expect(find.text('No pudimos leer tus contratos'), findsOneWidget);
+      expect(find.textContaining('Algo falló'), findsOneWidget);
+      expect(find.text('Reintentar ahora'), findsOneWidget);
+    });
+
+    testWidgets('jalar para actualizar vuelve a pedir los contratos', (
+      tester,
+    ) async {
+      await montar(
+        tester,
+        const ContratosPantalla(),
+        dependencias: entorno.dependencias,
+      );
+      await esperar(tester);
+      entorno.contratosDemo.sinRed = true;
+      await tester.drag(find.byType(ListView).first, const Offset(0, 400));
+      await tester.pumpAndSettle();
+      // Con datos a la vista, el fallo solo avisa y conserva la lista.
+      expect(
+        find.byKey(const ValueKey('servicios-actualizacion-fallo')),
+        findsOneWidget,
+      );
+      expect(find.text('Contrato en ejecución'), findsNWidgets(2));
+    });
+
     testWidgets('sin servicios, el vacío explica cuándo aparecerán', (
       tester,
     ) async {
       final vacio = EntornoNegociacion(
-        ejecucion: EjecucionDemo(reloj: relojFijo, vacia: true),
-        camara: _Camara(),
+        contratos: ContratosDemo(reloj: relojFijo, vacia: true),
       );
       await montar(
         tester,
-        const ServiciosLotePantalla(),
+        const ContratosPantalla(),
         dependencias: vacio.dependencias,
         tamano: telefonoChico,
       );
@@ -140,16 +191,19 @@ void main() {
     });
   });
 
-  group('Servicio en el lote', () {
+  group('Contrato', () {
     Future<void> abrir(
       WidgetTester tester,
       int id, {
       Size tamano = telefonoGrande,
       double escala = 1.0,
     }) async {
+      final elegido = (await entorno.contratosDemo.listar()).firstWhere(
+        (c) => c.id == id,
+      );
       await montar(
         tester,
-        ServicioLotePantalla(servicioId: id),
+        ContratoPantalla(contrato: elegido),
         dependencias: entorno.dependencias,
         tamano: tamano,
         escala: escala,
@@ -211,113 +265,6 @@ void main() {
       await irA(tester, find.text('Luis Antelo'));
       expect(find.text('+591 71234567'), findsOneWidget);
     });
-
-    testWidgets('marcar avance en hectáreas actualiza la barra', (
-      tester,
-    ) async {
-      await abrir(tester, 10);
-      await irA(tester, find.text('Marcar avance'));
-      await tester.tap(find.text('Marcar avance'));
-      await tester.pumpAndSettle();
-      await tester.enterText(find.byType(TextFormField).first, '60');
-      await tester.tap(find.text('Guardar avance'));
-      await esperar(tester);
-      expect(find.text('Avance guardado.'), findsOneWidget);
-      expect(find.textContaining('60 ha de 80 ha'), findsOneWidget);
-      expect(find.textContaining('75 %'), findsOneWidget);
-    }, skip: true /* ejecución fuera de alcance, se borra en PR posterior */);
-
-    testWidgets('un avance mayor al servicio no se acepta', (tester) async {
-      await abrir(tester, 10);
-      await irA(tester, find.text('Marcar avance'));
-      await tester.tap(find.text('Marcar avance'));
-      await tester.pumpAndSettle();
-      await tester.enterText(find.byType(TextFormField).first, '95');
-      await tester.tap(find.text('Guardar avance'));
-      await tester.pumpAndSettle();
-      expect(
-        find.textContaining('No puede ser mayor que las hectáreas'),
-        findsOneWidget,
-      );
-    }, skip: true /* ejecución fuera de alcance, se borra en PR posterior */);
-
-    testWidgets('bajar el avance exige el motivo de la corrección', (
-      tester,
-    ) async {
-      await abrir(tester, 10);
-      await irA(tester, find.text('Marcar avance'));
-      await tester.tap(find.text('Marcar avance'));
-      await tester.pumpAndSettle();
-      await tester.enterText(find.byType(TextFormField).first, '30');
-      await tester.pump();
-      expect(find.text('Motivo de la corrección'), findsOneWidget);
-      await tester.tap(find.text('Guardar avance'));
-      await tester.pumpAndSettle();
-      expect(find.text('El motivo es obligatorio.'), findsOneWidget);
-    }, skip: true /* ejecución fuera de alcance, se borra en PR posterior */);
-
-    testWidgets('subir una foto de avance la guarda para subir luego', (
-      tester,
-    ) async {
-      await abrir(tester, 10);
-      await tester.tap(find.text('Subir foto de avance'));
-      await esperar(tester);
-      expect(find.textContaining('Foto guardada'), findsOneWidget);
-      expect(find.text('3 fotos de avance'), findsOneWidget);
-    }, skip: true /* ejecución fuera de alcance, se borra en PR posterior */);
-
-    testWidgets('sin señal lo guardado queda «por subir»', (tester) async {
-      entorno.ejecucionDemo.enLinea = false;
-      await abrir(tester, 10);
-      await tester.tap(find.text('Subir foto de avance'));
-      await esperar(tester);
-      expect(find.text('1 envío por subir'), findsOneWidget);
-      expect(find.textContaining('se sube solo'), findsOneWidget);
-      await decodificarImagenes(tester);
-      await golden(tester, 'servicio_por_subir_412x915_x1');
-      entorno.ejecucionDemo.enLinea = true;
-      await entorno.ejecucionDemo.sincronizarAhora();
-      await esperar(tester);
-      expect(find.textContaining('por subir'), findsNothing);
-    }, skip: true /* ejecución fuera de alcance, se borra en PR posterior */);
-
-    testWidgets('finalizar muestra el precio a pagar, sin cobro en la app', (
-      tester,
-    ) async {
-      await abrir(tester, 10);
-      await irA(tester, find.text('Finalizar servicio'));
-      await tester.tap(find.text('Finalizar servicio'));
-      await tester.pumpAndSettle();
-      expect(find.text('Finalizar el servicio'), findsOneWidget);
-      await tester.enterText(find.byType(TextFormField).first, '75');
-      await tester.pump();
-      expect(find.textContaining('A pagar: Bs 8.625'), findsOneWidget);
-      await tester.tap(find.text('Finalizar'));
-      await esperar(tester);
-      expect(find.text('Finalizado'), findsOneWidget);
-      expect(find.text('Precio estimado'), findsOneWidget);
-      expect(find.text('Bs 8.625'), findsOneWidget);
-      expect(find.text('Subir foto de avance'), findsNothing);
-      await decodificarImagenes(tester);
-      await golden(tester, 'servicio_finalizado_412x915_x1');
-    }, skip: true /* ejecución fuera de alcance, se borra en PR posterior */);
-
-    testWidgets('la ubicación se explica antes de pedir el permiso', (
-      tester,
-    ) async {
-      await abrir(tester, 10);
-      await irA(tester, find.text('Dile al cliente dónde estás'));
-      expect(find.textContaining('No guardamos tu recorrido'), findsOneWidget);
-      expect(entorno.ubicacionDemo.permiso.name, 'denegado');
-      expect(entorno.publicador.publicadas, isEmpty);
-      await decodificarImagenes(tester);
-      await golden(tester, 'servicio_ubicacion_412x915_x1');
-
-      await tester.tap(find.text('Compartir mi ubicación'));
-      await esperar(tester);
-      expect(find.text('Compartiendo tu ubicación'), findsOneWidget);
-      expect(entorno.publicador.publicadas, isNotEmpty);
-    }, skip: true /* ejecución fuera de alcance, se borra en PR posterior */);
   });
 
   group('Ingreso y registro', () {

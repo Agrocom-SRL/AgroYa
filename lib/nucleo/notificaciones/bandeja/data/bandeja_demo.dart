@@ -1,3 +1,5 @@
+import '../../../paginacion/pagina_de.dart';
+import '../../../paginacion/pagina_demo.dart';
 import '../domain/bandeja_repositorio.dart';
 import '../domain/notificacion.dart';
 
@@ -50,8 +52,7 @@ class BandejaDemo implements BandejaRepositorio {
         id: 5,
         origen: const OrigenPersona('Hugo Antelo'),
         titulo: 'Hugo Antelo',
-        cuerpo:
-            'Subí las fotos del avance. Quedan 40 hectáreas para terminar el lote.',
+        cuerpo: 'Buen día. ¿Coordinamos el día y la hora para el lote?',
         fecha: ahora.subtract(const Duration(days: 1, hours: 8)),
         destino: const DestinoNotificacion('solicitud', 40),
       ),
@@ -59,7 +60,7 @@ class BandejaDemo implements BandejaRepositorio {
         id: 6,
         origen: const OrigenSistema(),
         titulo: 'Servicio finalizado: Cuatro Cañadas',
-        cuerpo: 'El precio final es de Bs 18.400. Págalo fuera de la app.',
+        cuerpo: 'El monto acordado es de Bs 18.400. Págalo fuera de la app.',
         fecha: ahora.subtract(const Duration(days: 4)),
         leida: true,
         destino: const DestinoNotificacion('solicitud', 38),
@@ -81,14 +82,18 @@ class BandejaDemo implements BandejaRepositorio {
   late List<Notificacion> _avisos;
 
   @override
-  Future<List<Notificacion>> listar() async {
+  Future<PaginaDe<Notificacion>> listar({Object? desde}) async {
     await Future<void>.delayed(latencia);
     final orden = [..._avisos]
       ..sort((a, b) {
         if (a.leida != b.leida) return a.leida ? 1 : -1;
         return b.fecha.compareTo(a.fecha);
       });
-    return orden;
+    final pagina = (desde as int?) ?? 1;
+    return PaginaDe(
+      items: PaginaDemo.de(orden, pagina),
+      siguiente: pagina < PaginaDemo.paginas(orden.length) ? pagina + 1 : null,
+    );
   }
 
   @override

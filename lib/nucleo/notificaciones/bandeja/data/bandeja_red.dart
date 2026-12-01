@@ -1,4 +1,6 @@
 import '../../../api/marketplace_http.dart';
+import '../../../paginacion/cursor_api.dart';
+import '../../../paginacion/pagina_de.dart';
 import '../domain/bandeja_repositorio.dart';
 import '../domain/notificacion.dart';
 
@@ -18,16 +20,26 @@ class BandejaRed implements BandejaRepositorio {
   List<Notificacion> _ultimas = const [];
 
   @override
-  Future<List<Notificacion>> listar() async {
-    final r = await _http.obtener('/api/notificaciones');
+  Future<PaginaDe<Notificacion>> listar({Object? desde}) async {
+    final r = await _http.obtener(
+      '/api/notificaciones',
+      query: CursorApi.query(desde),
+    );
     final datos = r['data'];
     final lista = <Notificacion>[
       if (datos is List)
         for (final d in datos)
           if (d is Map) _aviso(Map<String, dynamic>.from(d)),
     ];
-    _ultimas = lista;
-    return lista;
+    // «Marcar todas» alcanza lo que ya se cargó.
+    _ultimas = desde == null
+        ? lista
+        : [
+            ..._ultimas,
+            for (final n in lista)
+              if (!_ultimas.any((u) => u.id == n.id)) n,
+          ];
+    return CursorApi.pagina(r, lista);
   }
 
   static Notificacion _aviso(Map<String, dynamic> j) {

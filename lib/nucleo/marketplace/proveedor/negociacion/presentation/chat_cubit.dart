@@ -17,9 +17,18 @@ class ChatEstado {
     this.pendiente,
     this.aviso,
     this.sinRed = false,
+    this.cursorAntes,
+    this.cargandoAntes = false,
+    this.errorAntes = false,
   });
 
   final bool cargando;
+
+  /// El `antes` de los mensajes más viejos aún por traer; `null` si ya se
+  /// llegó al principio del chat.
+  final int? cursorAntes;
+  final bool cargandoAntes;
+  final bool errorAntes;
   final List<MensajeChat> mensajes;
   final bool soloLectura;
   final bool enviando;
@@ -37,6 +46,9 @@ class ChatEstado {
     String? Function()? pendiente,
     String? Function()? aviso,
     bool? sinRed,
+    int? Function()? cursorAntes,
+    bool? cargandoAntes,
+    bool? errorAntes,
   }) => ChatEstado(
     cargando: cargando ?? this.cargando,
     mensajes: mensajes ?? this.mensajes,
@@ -45,6 +57,9 @@ class ChatEstado {
     pendiente: pendiente != null ? pendiente() : this.pendiente,
     aviso: aviso != null ? aviso() : this.aviso,
     sinRed: sinRed ?? this.sinRed,
+    cursorAntes: cursorAntes != null ? cursorAntes() : this.cursorAntes,
+    cargandoAntes: cargandoAntes ?? this.cargandoAntes,
+    errorAntes: errorAntes ?? this.errorAntes,
   );
 }
 
@@ -71,6 +86,10 @@ class ChatCubit extends Cubit<ChatEstado> {
   String? _claveEnVuelo;
   String? _textoEnVuelo;
 
+  /// Ya se trajeron mensajes más viejos que la ventana de los últimos: el
+  /// sondeo deja de tocar el cursor del principio.
+  bool _cargoViejos = false;
+
   Future<void> iniciar() async {
     await _actualizar();
     _reloj?.cancel();
@@ -79,14 +98,24 @@ class ChatCubit extends Cubit<ChatEstado> {
 
   Future<void> _actualizar() async {
     try {
-      final pagina = await _repositorio.leer(solicitudId);
+      // Siempre la ventana de los últimos: refresca lo leído y trae lo
+      // nuevo; los más viejos ya cargados se conservan.
+      final pagina = await _repositorio.leer(solicitudId, antes: 0);
       if (isClosed) return;
+      final primero = pagina.mensajes.firstOrNull;
+      final viejos = primero == null
+          ? state.mensajes
+          : [
+              for (final m in state.mensajes)
+                if (m.id < primero.id) m,
+            ];
       emit(
         state.copiarCon(
           cargando: false,
-          mensajes: pagina.mensajes,
+          mensajes: [...viejos, ...pagina.mensajes],
           soloLectura: pagina.soloLectura,
           sinRed: false,
+          cursorAntes: _cargoViejos ? null : () => pagina.cursorAntes,
         ),
       );
       final ultimoAjeno = pagina.mensajes.where((m) => !m.propio).lastOrNull;
@@ -102,6 +131,36 @@ class ChatCubit extends Cubit<ChatEstado> {
     } on OperacionRechazada catch (e) {
       if (!isClosed) {
         emit(state.copiarCon(cargando: false, aviso: () => e.mensaje));
+      }
+    }
+  }
+
+  /// Al llegar arriba del chat: trae los mensajes más viejos y los antepone
+  /// (la lista va al revés, así que la posición de lectura no salta). Sirve
+  /// también de «Reintentar» tras un error.
+  Future<void> cargarAnteriores() async {
+    final antes = state.cursorAntes;
+    if (antes == null || state.cargandoAntes || state.cargando) return;
+    emit(state.copiarCon(cargandoAntes: true, errorAntes: false));
+    try {
+      final pagina = await _repositorio.leer(solicitudId, antes: antes);
+      if (isClosed) return;
+      _cargoViejos = true;
+      final conocidos = {for (final m in state.mensajes) m.id};
+      emit(
+        state.copiarCon(
+          mensajes: [
+            for (final m in pagina.mensajes)
+              if (!conocidos.contains(m.id)) m,
+            ...state.mensajes,
+          ],
+          cursorAntes: () => pagina.cursorAntes,
+          cargandoAntes: false,
+        ),
+      );
+    } on Object {
+      if (!isClosed) {
+        emit(state.copiarCon(cargandoAntes: false, errorAntes: true));
       }
     }
   }

@@ -1,3 +1,4 @@
+import 'package:agrocom_field/nucleo/paginacion/pagina_de.dart';
 import 'package:agrocom_field/l10n/app_localizations.dart';
 import 'package:agrocom_field/nucleo/notificaciones/bandeja/data/bandeja_demo.dart';
 import 'package:agrocom_field/nucleo/notificaciones/bandeja/domain/bandeja_repositorio.dart';
@@ -12,7 +13,8 @@ import 'package:flutter_test/flutter_test.dart';
 
 class _Vacia implements BandejaRepositorio {
   @override
-  Future<List<Notificacion>> listar() async => const [];
+  Future<PaginaDe<Notificacion>> listar({Object? desde}) async =>
+      const PaginaDe.unica([]);
 
   @override
   Future<void> marcarLeida(int id) async {}

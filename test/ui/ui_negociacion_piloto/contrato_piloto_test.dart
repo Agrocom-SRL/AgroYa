@@ -1,11 +1,11 @@
-// El servicio adjudicado del piloto como contrato: sin rastro de ejecución,
+// El contrato adjudicado del piloto: sin rastro de ejecución,
 // con «Pasar a En trabajo», «Rescindir contrato» y «Calificar al cliente»
 // (llamadas en línea, con sus estados de error y sin red), y la oferta
 // rápida con su nota «¿Por qué este precio?».
 
 import 'package:agrocom_field/nucleo/marketplace/dominio/falla.dart';
-import 'package:agrocom_field/nucleo/marketplace/proveedor/ejecucion/domain/contrato.dart';
-import 'package:agrocom_field/nucleo/marketplace/proveedor/ejecucion/presentation/servicio_lote_pantalla.dart';
+import 'package:agrocom_field/nucleo/marketplace/proveedor/contratos/domain/acciones_contrato.dart';
+import 'package:agrocom_field/nucleo/marketplace/proveedor/contratos/presentation/contrato_pantalla.dart';
 import 'package:agrocom_field/nucleo/marketplace/proveedor/negociacion/presentation/solicitud_detalle_pantalla.dart';
 import 'package:agrocom_field/nucleo/ui/componentes/boton_primario_campo.dart';
 import 'package:flutter/material.dart';
@@ -13,7 +13,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'ayudas.dart';
 
-class _ContratoFalso implements ContratoRepositorio {
+class _ContratoFalso implements AccionesContratoRepositorio {
   Object? falla;
   final rescindidos = <(int, String)>[];
   final calificados = <(int, int, Set<EtiquetaCliente>, String?)>[];
@@ -53,9 +53,12 @@ void main() {
   }
 
   Future<void> abrir(WidgetTester tester, int id) async {
+    final elegido = (await entorno.contratosDemo.listar()).firstWhere(
+      (c) => c.id == id,
+    );
     await montar(
       tester,
-      ServicioLotePantalla(servicioId: id),
+      ContratoPantalla(contrato: elegido),
       dependencias: entorno.dependencias,
       envolverEnScaffold: false,
     );
@@ -237,6 +240,14 @@ void main() {
       expect(find.byKey(const ValueKey('calificar-cliente')), findsOneWidget);
       expect(find.byKey(const ValueKey('rescindir-contrato')), findsNothing);
       expect(find.byKey(const ValueKey('pasar-en-trabajo')), findsNothing);
+    });
+
+    testWidgets('si el servidor no lo permite, no ofrece calificar', (
+      tester,
+    ) async {
+      // El contrato 10 sigue en curso: no se califica.
+      await abrir(tester, 10);
+      expect(find.byKey(const ValueKey('calificar-cliente')), findsNothing);
     });
 
     testWidgets('enviar queda apagado hasta elegir una estrella', (

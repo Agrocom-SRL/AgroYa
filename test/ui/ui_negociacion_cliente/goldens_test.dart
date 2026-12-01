@@ -26,7 +26,7 @@ import 'package:agrocom_field/cliente/ofertas/domain/ofertas_repositorio.dart';
 import 'package:agrocom_field/cliente/ofertas/presentation/ofertas_cubit.dart';
 import 'package:agrocom_field/cliente/ofertas/presentation/ofertas_pantalla.dart';
 import 'package:agrocom_field/cliente/problema/presentation/reportar_problema_pantalla.dart';
-import 'package:agrocom_field/cliente/seguimiento/presentation/chat_pantalla.dart';
+import 'package:agrocom_field/cliente/chat/presentation/chat_pantalla.dart';
 import 'package:agrocom_field/cliente/seguimiento/presentation/seguimiento_pantalla.dart';
 import 'package:agrocom_field/cliente/solicitar/data/solicitud_demo.dart';
 import 'package:agrocom_field/cliente/solicitar/domain/solicitud_repositorio.dart';
@@ -34,7 +34,9 @@ import 'package:agrocom_field/cliente/solicitudes/domain/solicitud.dart';
 import 'package:agrocom_field/cliente/solicitudes/domain/solicitudes_repositorio.dart';
 import 'package:agrocom_field/cliente/solicitudes/presentation/historial_pantalla.dart';
 import 'package:agrocom_field/cliente/solicitudes/presentation/solicitud_detalle_pantalla.dart';
+import 'package:agrocom_field/cliente/solicitudes/domain/resumen_solicitudes.dart';
 import 'package:agrocom_field/nucleo/flavor.dart';
+import 'package:agrocom_field/nucleo/paginacion/pagina_de.dart';
 
 import 'ayudas.dart';
 
@@ -47,6 +49,14 @@ class _SolicitudesFijas implements SolicitudesRepositorio {
   @override
   Stream<List<Solicitud>> observar() =>
       lista == null ? const Stream.empty() : Stream.value(lista!);
+
+  @override
+  Stream<void> get alCambiar => const Stream.empty();
+
+  @override
+  Future<PaginaSolicitudes> pagina({Object? desde}) => lista == null
+      ? Completer<PaginaSolicitudes>().future
+      : Future.value(PaginaSolicitudes(pagina: PaginaDe.unica(lista!)));
 
   @override
   Future<Solicitud?> porId(String id) async => null;
