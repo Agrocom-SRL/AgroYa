@@ -6,7 +6,6 @@ import '../../../../auth/cuenta/domain/cuenta_seguridad.dart';
 import '../../../../auth/cuenta/presentation/cuenta_en_eliminacion_pantalla.dart';
 import '../../../../auth/cuenta/presentation/recuperar_acceso_pantalla.dart';
 import '../../../../auth/presentation/bloqueo_biometrico_widgets.dart';
-import '../../../../ui/componentes/encabezado_de_marca.dart';
 import '../../../../ui/paleta_campo.dart';
 import '../../../../ui/tokens_campo.dart';
 import '../../../ui/boton_principal_marketplace.dart';
@@ -172,8 +171,6 @@ class _IngresoProveedorPantallaState extends State<IngresoProveedorPantalla> {
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
-              const EncabezadoDeMarca(rol: RolApp.piloto),
-              const SizedBox(height: EspaciadoCampo.xl),
               Text(
                 l10n.proveedorAccesoEntraCuenta,
                 style: texto.headlineMedium,
