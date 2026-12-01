@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../l10n/app_localizations.dart';
+import '../../../flavor.dart';
 import '../../../marketplace/ui/marketplace_ui.dart';
 import '../../../ui/componentes/componentes_campo.dart';
-import '../../../flavor.dart';
 import '../../../ui/paleta_campo.dart';
 import '../../../ui/tema_campo.dart';
 import '../../../ui/tipografia_campo.dart';
@@ -203,7 +203,10 @@ class _Lista extends StatelessWidget {
                       if (estado.hayMas || estado.errorPagina != null)
                         PieDePaginaCampo(
                           cargando: estado.cargandoMas,
-                          error: estado.errorPagina,
+                          error: estado.errorPagina?.texto(
+                            AppLocalizations.of(context),
+                            AppLocalizations.of(context).paginaFalloAvisos,
+                          ),
                           onReintentar: cubit.cargarMas,
                         ),
                     ]),

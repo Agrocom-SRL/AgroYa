@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../marketplace/dominio/falla.dart';
+import '../../../paginacion/fallo_pagina.dart';
 import '../domain/bandeja_repositorio.dart';
 import '../domain/notificacion.dart';
 
@@ -40,7 +41,7 @@ class BandejaLista extends BandejaEstado {
   final bool cargandoMas;
 
   /// Mensaje si falló la página que seguía (lo cargado se conserva).
-  final String? errorPagina;
+  final FalloPagina? errorPagina;
 
   List<Notificacion> get visibles => switch (filtro) {
     FiltroBandeja.todas => todas,
@@ -61,7 +62,7 @@ class BandejaLista extends BandejaEstado {
     FiltroBandeja? filtro,
     bool? hayMas,
     bool? cargandoMas,
-    String? Function()? errorPagina,
+    FalloPagina? Function()? errorPagina,
   }) => BandejaLista(
     todas ?? this.todas,
     filtro: filtro ?? this.filtro,
@@ -129,9 +130,8 @@ class BandejaCubit extends Cubit<BandejaEstado> {
       emit(
         ahora.copiar(
           cargandoMas: false,
-          errorPagina: () => e is SinConexion
-              ? 'Sin conexión. Revisa tu señal e intenta de nuevo.'
-              : 'No pudimos cargar más avisos. Intenta de nuevo.',
+          errorPagina: () =>
+              e is SinConexion ? FalloPagina.sinConexion : FalloPagina.general,
         ),
       );
     }

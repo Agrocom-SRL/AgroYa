@@ -4,6 +4,7 @@ import 'package:decimal/decimal.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../nucleo/marketplace/dominio/dominio.dart';
+import '../../../nucleo/paginacion/fallo_pagina.dart';
 import '../domain/resumen_solicitudes.dart';
 import '../domain/solicitud.dart';
 import '../domain/solicitudes_repositorio.dart';
@@ -48,7 +49,7 @@ class HistorialEstado {
   final bool cargandoMas;
 
   /// Mensaje si falló la página que seguía (lo cargado se conserva).
-  final String? errorPagina;
+  final FalloPagina? errorPagina;
   final FiltroHistorial filtro;
   final bool sinConexion;
 
@@ -135,7 +136,7 @@ class HistorialEstado {
     ResumenSolicitudes? resumen,
     bool? hayMas,
     bool? cargandoMas,
-    String? Function()? errorPagina,
+    FalloPagina? Function()? errorPagina,
   }) => HistorialEstado(
     fase: fase ?? this.fase,
     servicios: servicios ?? this.servicios,
@@ -232,9 +233,8 @@ class HistorialCubit extends Cubit<HistorialEstado> {
       emit(
         state.copiarCon(
           cargandoMas: false,
-          errorPagina: () => e is SinConexion
-              ? 'Sin conexión. Revisa tu señal e intenta de nuevo.'
-              : 'No pudimos cargar más solicitudes. Intenta de nuevo.',
+          errorPagina: () =>
+              e is SinConexion ? FalloPagina.sinConexion : FalloPagina.general,
         ),
       );
     }

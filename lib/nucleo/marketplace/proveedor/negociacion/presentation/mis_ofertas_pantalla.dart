@@ -4,11 +4,11 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../../l10n/app_localizations.dart';
 import '../../../../ui/componentes/componentes_campo.dart';
-import '../../../../ui/paleta_campo.dart';
-import '../../../../ui/tipografia_campo.dart';
 import '../../../../ui/componentes/foto_decorativa_campo.dart';
 import '../../../../ui/componentes/tarjeta_foto_estado_campo.dart';
 import '../../../../ui/imagenes_campo.dart';
+import '../../../../ui/paleta_campo.dart';
+import '../../../../ui/tipografia_campo.dart';
 import '../../../../ui/tokens_campo.dart';
 import '../../../../ui/transiciones_campo.dart';
 import '../../../ui/marketplace_ui.dart';
@@ -220,7 +220,10 @@ class _MisOfertasVistaState extends State<MisOfertasVista> {
                           (estado.hayMas || estado.errorPagina != null))
                         PieDePaginaCampo(
                           cargando: estado.cargandoMas,
-                          error: estado.errorPagina,
+                          error: estado.errorPagina?.texto(
+                            AppLocalizations.of(context),
+                            AppLocalizations.of(context).paginaFalloOfertas,
+                          ),
                           onReintentar: cubit.cargarMas,
                         ),
                     ],

@@ -18,8 +18,8 @@ import '../../ui/tipografia_campo.dart';
 import '../../ui/tokens_campo.dart';
 import '../domain/aviso.dart';
 import '../domain/canal_aviso.dart';
-import 'bandeja_cubit.dart';
 import '../domain/textos_canal.dart';
+import 'bandeja_cubit.dart';
 
 /// «Mis notificaciones»: los avisos de la cuenta, los no leídos primero, con
 /// un grupo por canal. Página del piloto con la cabecera de pasto
@@ -136,7 +136,12 @@ class _Cuerpo extends StatelessWidget {
                               itemBuilder: (context, i) => i == visibles.length
                                   ? PieDePaginaCampo(
                                       cargando: estado.cargandoMas,
-                                      error: estado.errorPagina,
+                                      error: estado.errorPagina?.texto(
+                                        AppLocalizations.of(context),
+                                        AppLocalizations.of(
+                                          context,
+                                        ).paginaFalloAvisos,
+                                      ),
                                       onReintentar: cubit.cargarMas,
                                     )
                                   : AparicionMarketplace(

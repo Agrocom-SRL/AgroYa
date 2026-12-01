@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../../../../l10n/app_localizations.dart';
+import '../../../../paginacion/fallo_pagina.dart';
 import '../../../dominio/dominio.dart';
 import '../domain/negociacion.dart';
 import '../domain/negociacion_repositorios.dart';
@@ -56,7 +57,7 @@ class MisOfertasEstado {
   final bool cargandoMas;
 
   /// Mensaje si falló la página que seguía (lo cargado se conserva).
-  final String? errorPagina;
+  final FalloPagina? errorPagina;
   final List<OfertaNegociada> ofertas;
 
   /// La oferta sobre la que hay una acción en vuelo.
@@ -128,7 +129,7 @@ class MisOfertasEstado {
     bool? avisoEsError,
     bool? hayMas,
     bool? cargandoMas,
-    String? Function()? errorPagina,
+    FalloPagina? Function()? errorPagina,
   }) => MisOfertasEstado(
     estado: estado ?? this.estado,
     ofertas: ofertas ?? this.ofertas,
@@ -232,9 +233,8 @@ class MisOfertasCubit extends Cubit<MisOfertasEstado> {
       emit(
         state.copiarCon(
           cargandoMas: false,
-          errorPagina: () => e is SinConexion
-              ? 'Sin conexión. Revisa tu señal e intenta de nuevo.'
-              : 'No pudimos cargar más ofertas. Intenta de nuevo.',
+          errorPagina: () =>
+              e is SinConexion ? FalloPagina.sinConexion : FalloPagina.general,
         ),
       );
     }

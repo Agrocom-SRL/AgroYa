@@ -6,20 +6,20 @@ import '../../../nucleo/marketplace/dominio/dominio.dart'
     show OperacionRechazada;
 import '../../../nucleo/marketplace/foto_preparador.dart';
 import '../../../nucleo/marketplace/ui/marketplace_ui.dart';
-import '../../comun/presentation/foto_remota.dart';
+import '../../../nucleo/permisos/permiso_app.dart';
+import '../../../nucleo/permisos/presentation/asegurar_permiso.dart';
 import '../../../nucleo/ui/componentes/componentes_campo.dart';
 import '../../../nucleo/ui/paleta_campo.dart';
-import '../../../nucleo/ui/tokens_campo.dart';
 import '../../../nucleo/ui/tipografia_campo.dart';
+import '../../../nucleo/ui/tokens_campo.dart';
 import '../../comun/presentation/cabecera_pagina_cliente.dart';
 import '../../comun/presentation/estado_falla.dart';
+import '../../comun/presentation/foto_remota.dart';
 import '../../solicitudes/domain/solicitud.dart';
 import '../../solicitudes/domain/solicitudes_repositorio.dart';
 import '../domain/seguimiento.dart';
 import '../domain/seguimiento_repositorio.dart';
 import 'chat_cubit.dart';
-import '../../../nucleo/permisos/permiso_app.dart';
-import '../../../nucleo/permisos/presentation/asegurar_permiso.dart';
 
 /// Chat de texto con el piloto adjudicado. Los mensajes llegan por sondeo
 /// corto mientras la pantalla está abierta; el cliente escribe en línea y, si
@@ -297,8 +297,7 @@ class _CuerpoState extends State<_Cuerpo> {
                                 return PieDePaginaCampo(
                                   cargando: estado.cargandoAnteriores,
                                   error: estado.errorAnteriores
-                                      ? 'No pudimos cargar los mensajes '
-                                            'anteriores.'
+                                      ? l10n.chatFalloMensajesAnteriores
                                       : null,
                                   onReintentar: cubit.cargarAnteriores,
                                 );

@@ -2229,5 +2229,10 @@
   "propiedadDetalleActualizada": "Guardamos los cambios de «{nombre}».",
   "@propiedadDetalleActualizada": {"placeholders": {"nombre": {"type": "String"}}},
   "nuevaPropiedadEditarTitulo": "Editar propiedad",
-  "nuevaPropiedadGuardarCambios": "Guardar cambios"
+  "nuevaPropiedadGuardarCambios": "Guardar cambios",
+  "paginaFalloSinConexion": "Sin conexión. Revisa tu señal y vuelve a intentarlo.",
+  "paginaFalloAvisos": "No pudimos cargar más notificaciones. Vuelve a intentarlo.",
+  "paginaFalloOfertas": "No pudimos cargar más ofertas. Vuelve a intentarlo.",
+  "paginaFalloSolicitudes": "No pudimos cargar más solicitudes. Vuelve a intentarlo.",
+  "chatFalloMensajesAnteriores": "No pudimos cargar los mensajes anteriores."
 }

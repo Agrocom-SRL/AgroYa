@@ -11558,6 +11558,36 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Guardar cambios'**
   String get nuevaPropiedadGuardarCambios;
+
+  /// No description provided for @paginaFalloSinConexion.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin conexión. Revisa tu señal y vuelve a intentarlo.'**
+  String get paginaFalloSinConexion;
+
+  /// No description provided for @paginaFalloAvisos.
+  ///
+  /// In es, this message translates to:
+  /// **'No pudimos cargar más notificaciones. Vuelve a intentarlo.'**
+  String get paginaFalloAvisos;
+
+  /// No description provided for @paginaFalloOfertas.
+  ///
+  /// In es, this message translates to:
+  /// **'No pudimos cargar más ofertas. Vuelve a intentarlo.'**
+  String get paginaFalloOfertas;
+
+  /// No description provided for @paginaFalloSolicitudes.
+  ///
+  /// In es, this message translates to:
+  /// **'No pudimos cargar más solicitudes. Vuelve a intentarlo.'**
+  String get paginaFalloSolicitudes;
+
+  /// No description provided for @chatFalloMensajesAnteriores.
+  ///
+  /// In es, this message translates to:
+  /// **'No pudimos cargar los mensajes anteriores.'**
+  String get chatFalloMensajesAnteriores;
 }
 
 class _AppLocalizationsDelegate

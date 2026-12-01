@@ -195,7 +195,10 @@ class _Lista extends StatelessWidget {
             items: visibles,
             hayMasPaginas: estado.hayMas,
             cargandoMas: estado.cargandoMas,
-            errorPagina: estado.errorPagina,
+            errorPagina: estado.errorPagina?.texto(
+              AppLocalizations.of(context),
+              AppLocalizations.of(context).paginaFalloSolicitudes,
+            ),
           ),
           margen: relleno,
           mostrarFin: false,
