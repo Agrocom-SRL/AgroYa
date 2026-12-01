@@ -216,10 +216,6 @@ class _Cuerpo extends StatelessWidget {
               ),
               const SizedBox(height: EspaciadoCampo.xl),
             ],
-            if (estado.solicitud?.terreno?.fotos.isNotEmpty ?? false) ...[
-              _FotosTerreno(fotos: estado.solicitud!.terreno!.fotos),
-              const SizedBox(height: EspaciadoCampo.xl),
-            ],
             _Rondas(estado: estado),
             const SizedBox(height: EspaciadoCampo.xl),
             Semantics(
@@ -255,6 +251,11 @@ class _Cuerpo extends StatelessWidget {
             if (conPrecio) ...[
               const SizedBox(height: EspaciadoCampo.xl),
               _Precio(estado: estado, justificacion: justificacion),
+            ],
+            // Las fotos van al final: el precio y la acción van primero.
+            if (estado.solicitud?.terreno?.fotos.isNotEmpty ?? false) ...[
+              const SizedBox(height: EspaciadoCampo.xl),
+              _FotosTerreno(fotos: estado.solicitud!.terreno!.fotos),
             ],
           ],
         );

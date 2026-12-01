@@ -124,6 +124,7 @@ class _VisorFotosCampoState extends State<VisorFotosCampo> {
                       message: l10n.galeriaCerrar,
                       child: Semantics(
                         button: true,
+                        onTap: _cerrar,
                         label: l10n.galeriaCerrar,
                         excludeSemantics: true,
                         child: GestureDetector(

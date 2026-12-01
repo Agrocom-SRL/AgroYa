@@ -377,29 +377,6 @@ class _ListaState extends State<_Lista> {
                     },
                   ),
                 ),
-              if (s.lote.fotos.isNotEmpty)
-                separado(
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Semantics(
-                        header: true,
-                        child: Text(
-                          l10n.galeriaFotosPropiedad,
-                          style: TipografiaCampo.etiquetaCampo.copyWith(
-                            color: context.paleta.textoSecundario,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: EspaciadoCampo.s),
-                      GaleriaTerreno(
-                        key: const ValueKey('ofertas-fotos-propiedad'),
-                        fotos: s.lote.fotos,
-                        aspecto: 1.6,
-                      ),
-                    ],
-                  ),
-                ),
               if (!cerradaLaSolicitud &&
                   (vigentes.isNotEmpty || estado.filtros.hayFiltros))
                 separado(
@@ -447,6 +424,25 @@ class _ListaState extends State<_Lista> {
                     ),
                   ),
               if (!cerradaLaSolicitud) const _NotaPrivacidad(),
+              // Las fotos de la propiedad van al final: primero, las ofertas.
+              if (s.lote.fotos.isNotEmpty) ...[
+                const SizedBox(height: EspaciadoCampo.xl),
+                Semantics(
+                  header: true,
+                  child: Text(
+                    l10n.galeriaFotosPropiedad,
+                    style: TipografiaCampo.etiquetaCampo.copyWith(
+                      color: context.paleta.textoSecundario,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: EspaciadoCampo.s),
+                GaleriaTerreno(
+                  key: const ValueKey('ofertas-fotos-propiedad'),
+                  fotos: s.lote.fotos,
+                  aspecto: 1.6,
+                ),
+              ],
               if (cerradas.isNotEmpty) ...[
                 const SizedBox(height: EspaciadoCampo.xl),
                 Semantics(

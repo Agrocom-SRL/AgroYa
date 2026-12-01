@@ -177,6 +177,7 @@ class _Celda extends StatelessWidget {
     return Semantics(
       image: true,
       button: true,
+      onTap: alTocar,
       label: restantes > 0
           ? '${foto.descripcion}. ${l10n.galeriaVerMas(restantes)}'
           : foto.descripcion,
