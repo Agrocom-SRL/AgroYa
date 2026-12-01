@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../colores_campo.dart';
 import '../paleta_campo.dart';
 import '../tipografia_campo.dart';
 import '../tokens_campo.dart';
@@ -29,8 +30,9 @@ import 'fondo_pasto_campo.dart';
 /// [opacidadVeloPastoArriba] a [opacidadVeloPastoAbajo]; las esquinas y las
 /// medidas no cambian. Es la cabecera de las páginas de información
 /// (`PaginaPerfilCampo`). En el oscuro el pasto también se ve, bajo un velo
-/// más denso ([opacidadVeloPastoOscuroArriba] a
-/// [opacidadVeloPastoOscuroAbajo]) que mantiene el título blanco en AAA.
+/// verde casi negro ([opacidadVeloPastoOscuroArriba] a
+/// [opacidadVeloPastoOscuroAbajo]) que lo oscurece sin aplanarlo y mantiene
+/// el título blanco en AAA.
 class CabeceraVerdeCampo extends StatelessWidget {
   const CabeceraVerdeCampo({
     required this.titulo,
@@ -98,14 +100,36 @@ class CabeceraVerdeCampo extends StatelessWidget {
   /// perfil en claro).
   static const double opacidadVeloPastoAbajo = 0.45;
 
-  /// Velo del oscuro, arriba: más denso que el del claro para que el pasto
-  /// se vea sin bajar el título blanco de 7:1 (regla AAA del oscuro). Es el
-  /// mínimo que lo logra sobre el verde más vivo del pasto (7,09:1 con el
-  /// verde `#24562F` de la cabecera; con 0,62 quedaba en 6,0:1).
-  static const double opacidadVeloPastoOscuroArriba = 0.80;
+  /// Velo del oscuro, arriba. No es la cabecera sino
+  /// [ColoresCampo.veloPastoOscuro], un verde casi negro: oscurece el pasto
+  /// sin aplanarlo, así las briznas se ven como en el claro y el título
+  /// blanco queda en AAA sobre el verde más vivo del pasto (7,2:1).
+  static const double opacidadVeloPastoOscuroArriba = 0.45;
 
   /// Velo del oscuro, abajo.
-  static const double opacidadVeloPastoOscuroAbajo = 0.85;
+  static const double opacidadVeloPastoOscuroAbajo = 0.55;
+
+  /// El velo que va sobre el pasto en la paleta de [paleta]: el de la
+  /// cabecera en el claro y el verde casi negro en el oscuro. Lo comparten
+  /// las bandas con pasto que no usan esta molécula (la de Solicitar).
+  static LinearGradient veloPasto(PaletaCampo paleta) {
+    final oscuro = paleta.brillo == Brightness.dark;
+    final color = oscuro ? ColoresCampo.veloPastoOscuro : paleta.cabecera;
+    return LinearGradient(
+      begin: Alignment.topCenter,
+      end: Alignment.bottomCenter,
+      colors: [
+        color.withValues(
+          alpha: oscuro
+              ? opacidadVeloPastoOscuroArriba
+              : opacidadVeloPastoArriba,
+        ),
+        color.withValues(
+          alpha: oscuro ? opacidadVeloPastoOscuroAbajo : opacidadVeloPastoAbajo,
+        ),
+      ],
+    );
+  }
 
   /// Si la banda lleva el pasto en este tema: con [conPasto], en los dos
   /// temas de las dos apps.
@@ -121,13 +145,6 @@ class CabeceraVerdeCampo extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final paleta = context.paleta;
-    final oscuro = paleta.brillo == Brightness.dark;
-    final veloArriba = oscuro
-        ? opacidadVeloPastoOscuroArriba
-        : opacidadVeloPastoArriba;
-    final veloAbajo = oscuro
-        ? opacidadVeloPastoOscuroAbajo
-        : opacidadVeloPastoAbajo;
     final pagina = alVolver != null;
     final apilado =
         MediaQuery.textScalerOf(context).scale(10) / 10 >= escalaApilada;
@@ -267,16 +284,7 @@ class CabeceraVerdeCampo extends StatelessWidget {
                   ),
                   Positioned.fill(
                     child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          begin: Alignment.topCenter,
-                          end: Alignment.bottomCenter,
-                          colors: [
-                            paleta.cabecera.withValues(alpha: veloArriba),
-                            paleta.cabecera.withValues(alpha: veloAbajo),
-                          ],
-                        ),
-                      ),
+                      decoration: BoxDecoration(gradient: veloPasto(paleta)),
                     ),
                   ),
                   relleno,

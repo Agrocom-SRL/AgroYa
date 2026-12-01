@@ -16,12 +16,13 @@ import '../tokens_campo.dart';
 ///
 /// En claro, cliente y piloto comparten la misma cabecera: green-900 con
 /// la textura de pasto y la foto bajo un velo suave (decisión del dueño,
-/// 2026-11-30). En el oscuro de campo del piloto el velo verde se cierra
-/// antes: desde [paradaVeloPiloto] del alto es la cabecera al
-/// [opacidadVeloPiloto], así el nombre, el detalle y las estrellas, que van
-/// en la mitad de abajo, quedan sobre un verde casi sólido (7:1 o más con el
-/// blanco aun sobre el verde más vivo del pasto o un píxel blanco de la foto)
-/// y el detalle va en blanco pleno. La foto se ve arriba, detrás del avatar.
+/// 2026-11-30). En el oscuro de las dos apps el velo es
+/// [ColoresCampo.veloPastoOscuro], un verde casi negro que oscurece el pasto
+/// sin aplanarlo (las briznas se ven como en el claro): la foto se funde del
+/// todo antes de [paradaVeloOscuro] y desde ahí el velo queda en
+/// [opacidadVeloOscuro], así el nombre, el detalle y las estrellas, que van
+/// en la mitad de abajo, quedan en 7:1 o más con el blanco aun sobre el
+/// verde más vivo del pasto, y el detalle va en blanco pleno.
 class CabeceraPerfilCampo extends StatelessWidget {
   const CabeceraPerfilCampo({
     required this.avatar,
@@ -59,22 +60,23 @@ class CabeceraPerfilCampo extends StatelessWidget {
   /// Qué parte de la foto queda visible al recortarla para llenar la banda.
   final AlignmentGeometry alineacionImagen;
 
-  /// Opacidad del velo verde bajo el texto en el oscuro de campo del piloto.
-  static const double opacidadVeloPiloto = 0.94;
+  /// Opacidad del velo oscuro bajo el texto en el oscuro.
+  static const double opacidadVeloOscuro = 0.50;
 
-  /// Fracción del alto desde la que ese velo es pleno.
-  static const double paradaVeloPiloto = 0.45;
+  /// Opacidad del velo oscuro abajo de todo.
+  static const double opacidadVeloOscuroAbajo = 0.55;
+
+  /// Fracción del alto donde la foto ya se fundió del todo y el velo oscuro
+  /// llega a [opacidadVeloOscuro]: por debajo solo queda el pasto.
+  static const double paradaVeloOscuro = 0.50;
 
   @override
   Widget build(BuildContext context) {
     final paleta = context.paleta;
     final texto = Theme.of(context).textTheme;
-    // El velo denso solo en el oscuro de campo del piloto (lectura a pleno
-    // sol); en claro, los dos flavors comparten la cabecera del cliente: el
-    // pasto y la foto se ven bajo un velo suave.
-    final veloDenso =
-        context.temaCampo.flavor == Flavor.piloto &&
-        paleta.brillo == Brightness.dark;
+    // En el oscuro, velo casi negro y la foto fundida antes del texto; en
+    // claro, el pasto y la foto bajo un velo suave de la cabecera.
+    final oscuro = paleta.brillo == Brightness.dark;
     final forma = const BorderRadius.vertical(
       bottom: Radius.circular(RadioCampo.tarjeta),
     );
@@ -142,7 +144,7 @@ class CabeceraPerfilCampo extends StatelessWidget {
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: texto.bodyMedium?.copyWith(
-                color: veloDenso
+                color: oscuro
                     ? paleta.sobreCabecera
                     : paleta.sobreCabecera.withValues(alpha: 0.85),
               ),
@@ -172,11 +174,13 @@ class CabeceraPerfilCampo extends StatelessWidget {
                 Positioned.fill(
                   child: ShaderMask(
                     blendMode: BlendMode.dstIn,
-                    shaderCallback: (r) => const LinearGradient(
+                    shaderCallback: (r) => LinearGradient(
                       begin: Alignment.topCenter,
                       end: Alignment.bottomCenter,
-                      colors: [Color(0xFFFFFFFF), Color(0x00FFFFFF)],
-                      stops: [0.25, 0.75],
+                      colors: const [Color(0xFFFFFFFF), Color(0x00FFFFFF)],
+                      stops: oscuro
+                          ? const [0.2, paradaVeloOscuro]
+                          : const [0.25, 0.75],
                     ).createShader(r),
                     child: ExcludeSemantics(
                       child: Image.asset(
@@ -192,20 +196,22 @@ class CabeceraPerfilCampo extends StatelessWidget {
               Positioned.fill(
                 child: DecoratedBox(
                   decoration: BoxDecoration(
-                    gradient: veloDenso
+                    gradient: oscuro
                         ? LinearGradient(
                             begin: Alignment.topCenter,
                             end: Alignment.bottomCenter,
                             colors: [
-                              paleta.cabecera.withValues(alpha: 0.10),
-                              paleta.cabecera.withValues(
-                                alpha: opacidadVeloPiloto,
+                              ColoresCampo.veloPastoOscuro.withValues(
+                                alpha: 0.15,
                               ),
-                              paleta.cabecera.withValues(
-                                alpha: opacidadVeloPiloto,
+                              ColoresCampo.veloPastoOscuro.withValues(
+                                alpha: opacidadVeloOscuro,
+                              ),
+                              ColoresCampo.veloPastoOscuro.withValues(
+                                alpha: opacidadVeloOscuroAbajo,
                               ),
                             ],
-                            stops: const [0, paradaVeloPiloto, 1],
+                            stops: const [0, paradaVeloOscuro, 1],
                           )
                         : LinearGradient(
                             begin: Alignment.topCenter,
