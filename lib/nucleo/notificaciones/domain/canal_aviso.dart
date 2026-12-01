@@ -9,14 +9,12 @@ enum CanalAviso {
   /// Solicitudes nuevas que llegan por oleadas al proveedor.
   nuevasSolicitudes('nuevas_solicitudes', NivelAviso.alto, soloProveedor: true),
 
-  /// Ofertas, contraofertas y la adjudicación.
+  /// Ofertas, contraofertas, la adjudicación y el cierre del contrato
+  /// (finalizado o rescindido).
   ofertas('ofertas', NivelAviso.alto),
 
   /// Mensajes del chat con la otra parte.
   mensajes('mensajes', NivelAviso.alto),
-
-  /// El servicio ya adjudicado: inicio, avance, cierre y precio final.
-  ejecucion('ejecucion', NivelAviso.medio),
 
   /// Cuenta, documentos, calificaciones y avisos del sistema. Son
   /// obligatorios: no se apagan.
@@ -54,16 +52,9 @@ enum CanalAviso {
     'solicitud_adjudicada' ||
     'solicitud_reabierta' ||
     'solicitud_rescindida' ||
+    'solicitud_finalizada' ||
     'solicitud_sin_proveedor' => ofertas,
     'mensaje_nuevo' => mensajes,
-    'ejecucion_iniciada' ||
-    'avance_registrado' ||
-    'solicitud_finalizada' ||
-    'solicitud_ejecutada' ||
-    'solicitud_completada' ||
-    'precio_final_confirmado' ||
-    'equipo_en_camino' ||
-    'trabajo_cerrado' => ejecucion,
     _ => cuenta,
   };
 

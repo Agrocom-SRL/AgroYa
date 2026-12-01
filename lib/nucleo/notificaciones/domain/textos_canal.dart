@@ -10,7 +10,6 @@ extension TextosCanalAviso on CanalAviso {
     CanalAviso.nuevasSolicitudes => l10n.avisosCanalNuevasSolicitudes,
     CanalAviso.ofertas => l10n.avisosCanalOfertas,
     CanalAviso.mensajes => l10n.avisosCanalMensajes,
-    CanalAviso.ejecucion => l10n.avisosCanalEjecucion,
     CanalAviso.cuenta => l10n.avisosCanalCuenta,
   };
 
@@ -18,7 +17,6 @@ extension TextosCanalAviso on CanalAviso {
     CanalAviso.nuevasSolicitudes => l10n.avisosCanalNuevasSolicitudesDetalle,
     CanalAviso.ofertas => l10n.avisosCanalOfertasDetalle,
     CanalAviso.mensajes => l10n.avisosCanalMensajesDetalle,
-    CanalAviso.ejecucion => l10n.avisosCanalEjecucionDetalle,
     CanalAviso.cuenta => l10n.avisosCanalCuentaDetalle,
   };
 
@@ -26,7 +24,6 @@ extension TextosCanalAviso on CanalAviso {
     CanalAviso.nuevasSolicitudes => Icons.map_outlined,
     CanalAviso.ofertas => Icons.request_quote_outlined,
     CanalAviso.mensajes => Icons.chat_bubble_outline_rounded,
-    CanalAviso.ejecucion => Icons.flight_takeoff_rounded,
     CanalAviso.cuenta => Icons.verified_user_outlined,
   };
 }

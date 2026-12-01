@@ -10,7 +10,7 @@ import '../../../../ui/tokens_campo.dart';
 import '../../../dominio/geo.dart';
 import '../../../ui/boton_principal_marketplace.dart';
 import '../../../ui/formato_marketplace.dart';
-import '../../ejecucion/domain/ejecucion.dart';
+import '../../../../ubicacion/domain/servicio_ubicacion.dart';
 import 'distancia_cubit.dart';
 
 /// «A 12,4 km del lote»: la distancia del piloto al lote para decidir su

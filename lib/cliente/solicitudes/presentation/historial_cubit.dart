@@ -61,11 +61,9 @@ class HistorialEstado {
 
   int get totalCompletados => _completados.length;
 
-  /// Superficie fumigada en los servicios completados, decimal exacto.
-  Decimal get hectareasFumigadas => _completados.fold(
-    Decimal.zero,
-    (a, s) => a + (s.hectareasEjecutadas ?? Decimal.zero),
-  );
+  /// Superficie de los servicios completados, decimal exacto.
+  Decimal get hectareasFumigadas =>
+      _completados.fold(Decimal.zero, (a, s) => a + s.hectareas);
 
   /// Hectáreas fumigadas en cada uno de los últimos [meses] meses hasta
   /// [hasta], del más antiguo al más reciente. Los meses sin servicios van
@@ -83,10 +81,7 @@ class HistorialEstado {
                 s.ventanaDesde.year == mes.year &&
                 s.ventanaDesde.month == mes.month,
           )
-          .fold(
-            Decimal.zero,
-            (a, s) => a + (s.hectareasEjecutadas ?? Decimal.zero),
-          );
+          .fold(Decimal.zero, (a, s) => a + s.hectareas);
       resultado.add(HectareasDelMes(mes: mes, hectareas: suma));
     }
     return resultado;

@@ -860,46 +860,6 @@ class EsqueletoSeguimiento extends StatelessWidget {
   );
 }
 
-/// El precio final: la tarjeta del monto (cifra mono grande) y las dos
-/// acciones.
-class EsqueletoPrecioFinal extends StatelessWidget {
-  const EsqueletoPrecioFinal({super.key});
-
-  @override
-  Widget build(BuildContext context) => EsqueletoPantallaCampo(
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        SuperficieEsqueletoCampo(
-          radio: RadioCampo.tarjeta,
-          padding: const EdgeInsets.all(EspaciadoCampo.xl),
-          child: Column(
-            children: [
-              EsqueletoLineaCampo(TipografiaCampo.etiqueta, ancho: 120),
-              const SizedBox(height: EspaciadoCampo.m),
-              EsqueletoLineaCampo(TipografiaCampo.cifraDisplay, ancho: 216),
-              const SizedBox(height: EspaciadoCampo.l),
-              const _DivisorEsqueleto(),
-              const SizedBox(height: EspaciadoCampo.l),
-              const _CifrasEsqueleto(),
-            ],
-          ),
-        ),
-        const SizedBox(height: EspaciadoCampo.l),
-        const EsqueletoCampo(
-          alto: ObjetivoTactilCampo.guantes,
-          radio: RadioCampo.pildora,
-        ),
-        const SizedBox(height: EspaciadoCampo.m),
-        const EsqueletoCampo(
-          alto: ObjetivoTactilCampo.minimo,
-          radio: RadioCampo.tarjetaCompacta,
-        ),
-      ],
-    ),
-  );
-}
-
 /// Una calificación recibida: avatar redondo, nombre y estrellas, y el
 /// comentario en dos líneas.
 class EsqueletoTarjetaCalificacion extends StatelessWidget {

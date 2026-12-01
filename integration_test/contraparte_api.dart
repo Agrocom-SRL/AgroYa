@@ -7,7 +7,6 @@
 // Solo para pruebas de integración contra la API local; nunca se importa
 // desde `lib/`.
 import 'package:dio/dio.dart';
-import 'package:flutter/services.dart';
 import 'package:uuid/uuid.dart';
 
 import 'package:agrocom_field/nucleo/entorno/api_base_url.dart';
@@ -109,6 +108,11 @@ class Contraparte {
   Future<Map<String, dynamic>> aceptarOferta(int ofertaId) =>
       enviar('/api/ofertas/$ofertaId/aceptar');
 
+  /// «Trabajo terminado»: el cliente finaliza el contrato.
+  Future<void> finalizar(int solicitudId) async {
+    await enviar('/api/solicitudes/$solicitudId/finalizar');
+  }
+
   Future<void> calificar(int solicitudId, {int estrellas = 5}) async {
     await enviar('/api/solicitudes/$solicitudId/calificaciones', {
       'calificaciones': [
@@ -136,59 +140,10 @@ class Contraparte {
     return (r['oferta'] as Map)['id'] as int;
   }
 
-  Future<void> iniciarServicio(int solicitudId) async {
-    await enviar('/api/solicitudes/$solicitudId/inicio', {
-      'uuid_cliente': _uuid.v4(),
-    });
-  }
-
-  Future<void> marcarAvance(int solicitudId, String porcentaje) async {
-    await enviar('/api/solicitudes/$solicitudId/avance', {
-      'uuid_cliente': _uuid.v4(),
-      'porcentaje': porcentaje,
-    });
-  }
-
-  /// Sube una foto (de los recursos de la app) como evidencia del servicio.
-  Future<void> subirFoto(
-    int solicitudId, {
-    String tipo = 'foto_avance',
-    String recurso = 'assets/imagenes/fondo_dron_pulverizando.jpg',
-  }) async {
-    final bytes = (await rootBundle.load(recurso)).buffer.asUint8List();
-    await _ok(
-      await _dio.post(
-        '/api/solicitudes/$solicitudId/evidencias',
-        data: FormData.fromMap({
-          'uuid_cliente': _uuid.v4(),
-          'tipo': tipo,
-          'archivo': MultipartFile.fromBytes(bytes, filename: 'foto.jpg'),
-        }),
-      ),
-      'evidencias',
-    );
-  }
-
-  Future<void> enviarUbicacion(int solicitudId, double lat, double lon) async {
-    await poner('/api/ubicacion', {
-      'solicitud_id': solicitudId,
-      'latitud': lat,
-      'longitud': lon,
-      'precision_m': 8,
-    });
-  }
-
   Future<void> escribir(int solicitudId, String texto) async {
     await enviar('/api/solicitudes/$solicitudId/mensajes', {
       'uuid_cliente': _uuid.v4(),
       'texto': texto,
-    });
-  }
-
-  Future<void> cerrarServicio(int solicitudId, String hectareas) async {
-    await enviar('/api/solicitudes/$solicitudId/cierre', {
-      'uuid_cliente': _uuid.v4(),
-      'hectareas_ejecutadas': hectareas,
     });
   }
 }

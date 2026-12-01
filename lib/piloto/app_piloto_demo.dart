@@ -7,7 +7,7 @@ import '../nucleo/conectividad/domain/conectividad_servicio.dart';
 import '../nucleo/conectividad/presentation/con_banner_de_red.dart';
 import '../nucleo/marketplace/proveedor/cuenta/presentation/estado_cuenta_pantalla.dart';
 import '../nucleo/marketplace/proveedor/dron/presentation/drones_pantalla.dart';
-import '../nucleo/marketplace/proveedor/ejecucion/presentation/servicios_lote_pantalla.dart';
+import '../nucleo/marketplace/proveedor/contratos/presentation/contratos_pantalla.dart';
 import '../nucleo/marketplace/proveedor/negociacion/presentation/mapa_solicitudes_pantalla.dart';
 import '../nucleo/marketplace/proveedor/negociacion/presentation/mis_ofertas_pantalla.dart';
 import '../nucleo/marketplace/proveedor/perfil/presentation/perfil_pantalla.dart';
@@ -152,9 +152,7 @@ class _ShellPilotoState extends State<ShellPiloto> {
           1 => MisOfertasPantalla(
             alIrAlMapa: () => setState(() => _indice = 0),
           ),
-          2 => ServiciosLotePantalla(
-            alIrAlMapa: () => setState(() => _indice = 0),
-          ),
+          2 => ContratosPantalla(alIrAlMapa: () => setState(() => _indice = 0)),
           _ => PerfilPantalla(
             onVerDrones: _verDrones,
             alSalir: widget.alSalir,

@@ -7,7 +7,7 @@
 
 import 'package:agrocom_field/cliente/app_cliente.dart';
 import 'package:agrocom_field/cliente/ofertas/presentation/ofertas_pantalla.dart';
-import 'package:agrocom_field/cliente/seguimiento/presentation/chat_pantalla.dart';
+import 'package:agrocom_field/cliente/chat/presentation/chat_pantalla.dart';
 import 'package:agrocom_field/cliente/seguimiento/presentation/seguimiento_pantalla.dart';
 import 'package:agrocom_field/cliente/solicitudes/presentation/solicitud_detalle_pantalla.dart';
 import 'package:agrocom_field/nucleo/marketplace/ui/mapa_lote.dart';

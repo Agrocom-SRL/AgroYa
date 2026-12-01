@@ -6,7 +6,7 @@ import '../../nucleo/marketplace/demo/datos_demo.dart';
 import '../../nucleo/marketplace/dominio/dominio.dart';
 import '../acceso/domain/acceso_repositorio.dart';
 import '../ofertas/domain/oferta_recibida.dart';
-import '../seguimiento/domain/seguimiento.dart';
+import '../chat/domain/chat.dart';
 import '../solicitudes/domain/solicitud.dart';
 
 Decimal _d(String v) => Decimal.parse(v);
@@ -36,8 +36,6 @@ class AlmacenDemoCliente {
 
   final _solicitudes = <Solicitud>[];
   final _ofertas = <String, List<OfertaRecibida>>{};
-  final _avances = <String, AvanceServicio>{};
-  final _ubicaciones = <String, GeoPunto>{};
   final _mensajes = <String, List<MensajeChat>>{};
   final _cambios = StreamController<List<Solicitud>>.broadcast();
   final _porClave = <String, Solicitud>{};
@@ -227,7 +225,6 @@ class AlmacenDemoCliente {
         dronProveedor: _nombreDron(oferta.proveedor),
       ),
     );
-    _avances[s.id] = AvanceServicio.vacio(s.hectareas);
     // Al adjudicar, el sistema abre el chat con su evento, como el servidor.
     _mensajes[s.id] = [
       MensajeChat(
@@ -299,13 +296,7 @@ class AlmacenDemoCliente {
     }
   }
 
-  // ── Seguimiento ───────────────────────────────────────────────────────
-
-  AvanceServicio avanceDe(String id) =>
-      _avances[id] ??
-      AvanceServicio.vacio(porId(id)?.hectareas ?? Decimal.zero);
-
-  GeoPunto? ubicacionDe(String id) => _ubicaciones[id];
+  // ── Chat ───────────────────────────────────────────────────────────
 
   List<MensajeChat> mensajesDe(String id) =>
       List.unmodifiable(_mensajes[id] ?? const []);
@@ -439,8 +430,6 @@ class AlmacenDemoCliente {
       EstadoSolicitud estado, {
       DateTime? desde,
       Decimal? acordado,
-      Decimal? ejecutadas,
-      Decimal? porcentaje,
       Decimal? montoFinal,
       String? proveedorId,
       String? nombreProveedor,
@@ -462,8 +451,6 @@ class AlmacenDemoCliente {
       precioHaPropuesto: propuesto,
       precioHaAcordado: acordado,
       montoEstimado: ha * (acordado ?? propuesto),
-      hectareasEjecutadas: ejecutadas,
-      porcentajeAvance: porcentaje,
       montoFinal: montoFinal,
       estado: estado,
       proveedorId: proveedorId,
@@ -542,7 +529,7 @@ class AlmacenDemoCliente {
       oferta('4101-c', 'prov-daniela', drones[2 % drones.length], '121', '9.8'),
     ];
 
-    // 2. En ejecución, con avance, fotos, chat y ubicación del piloto.
+    // 2. En ejecución, con su chat.
     final lote2 = lotes[1];
     final marcelo = datos.proveedorPorId('prov-marcelo');
     final ejecucion = base(
@@ -554,8 +541,6 @@ class AlmacenDemoCliente {
       EstadoSolicitud.enEjecucion,
       desde: ahora,
       acordado: _d('118'),
-      ejecutadas: _d('52.0'),
-      porcentaje: _d('60.82'),
       proveedorId: marcelo.id,
       nombreProveedor: marcelo.nombre,
       dron: drones[1 % drones.length].modelo,
@@ -575,51 +560,6 @@ class AlmacenDemoCliente {
       ],
     );
     _solicitudes.add(ejecucion);
-    _avances[ejecucion.id] = AvanceServicio(
-      hectareasSolicitadas: ejecucion.hectareas,
-      hectareasEjecutadas: _d('52.0'),
-      porcentaje: _d('60.82'),
-      precioHaAcordado: _d('118'),
-      iniciadaEn: hace(const Duration(hours: 5)),
-      ultimoAvanceEn: hace(const Duration(minutes: 40)),
-      registros: [
-        RegistroAvance(
-          id: 'r1',
-          tipo: 'avance',
-          momento: hace(const Duration(hours: 3)),
-          hectareas: _d('26.0'),
-          porcentaje: _d('30.41'),
-          nota: 'Primera franja, lado oeste.',
-        ),
-        RegistroAvance(
-          id: 'r2',
-          tipo: 'avance',
-          momento: hace(const Duration(minutes: 40)),
-          hectareas: _d('52.0'),
-          porcentaje: _d('60.82'),
-          nota: 'Sector central terminado.',
-        ),
-      ],
-      fotos: [
-        FotoAvance(
-          id: 'f1',
-          ruta: 'assets/imagenes/fondo_dron_pulverizando.jpg',
-          subidaEn: hace(const Duration(hours: 3)),
-          nota: 'Primera franja, lado oeste.',
-        ),
-        FotoAvance(
-          id: 'f2',
-          ruta: 'assets/imagenes/fondo_dron_sobre_agua.jpg',
-          subidaEn: hace(const Duration(minutes: 40)),
-          nota: 'Sector central terminado.',
-        ),
-      ],
-    );
-    final centro = lote2.centro;
-    _ubicaciones[ejecucion.id] = GeoPunto(
-      centro.latitud + 0.0012,
-      centro.longitud - 0.0009,
-    );
     _mensajes[ejecucion.id] = [
       MensajeChat(
         id: 'm1',
@@ -648,7 +588,7 @@ class AlmacenDemoCliente {
       ),
     ];
 
-    // 3. Finalizada: el precio final espera al cliente.
+    // 3. Finalizada, con su monto acordado.
     final lote3 = lotes[2];
     final fernando = datos.proveedorPorId('prov-fernando');
     final finalizada = base(
@@ -660,8 +600,6 @@ class AlmacenDemoCliente {
       EstadoSolicitud.finalizada,
       desde: hace(const Duration(days: 2)),
       acordado: _d('125'),
-      ejecutadas: lote3.hectareas,
-      porcentaje: _d('100'),
       montoFinal: lote3.hectareas * _d('125'),
       proveedorId: fernando.id,
       nombreProveedor: fernando.nombre,
@@ -685,27 +623,10 @@ class AlmacenDemoCliente {
       ],
     );
     _solicitudes.add(finalizada);
-    _avances[finalizada.id] = AvanceServicio(
-      hectareasSolicitadas: finalizada.hectareas,
-      hectareasEjecutadas: finalizada.hectareas,
-      porcentaje: _d('100'),
-      precioHaAcordado: _d('125'),
-      montoFinal: finalizada.montoFinal,
-      iniciadaEn: hace(const Duration(days: 2)),
-      finalizadaEn: hace(const Duration(hours: 6)),
-      fotos: [
-        FotoAvance(
-          id: 'f3',
-          ruta: 'assets/imagenes/fondo_equipo_dron.jpg',
-          subidaEn: hace(const Duration(hours: 7)),
-          nota: 'Lote terminado.',
-        ),
-      ],
-    );
     _mensajes[finalizada.id] = [
       MensajeChat(
         id: 'm3',
-        texto: 'Terminamos. Subí las fotos del lote completo.',
+        texto: 'Terminamos el lote. Gracias por la confianza.',
         creadoEn: hace(const Duration(hours: 6)),
         propio: false,
       ),
@@ -724,8 +645,6 @@ class AlmacenDemoCliente {
         EstadoSolicitud.calificada,
         desde: hace(const Duration(days: 20)),
         acordado: _d('102'),
-        ejecutadas: lote4.hectareas,
-        porcentaje: _d('100'),
         montoFinal: lote4.hectareas * _d('102'),
         proveedorId: daniela.id,
         nombreProveedor: daniela.nombre,
@@ -789,8 +708,6 @@ class AlmacenDemoCliente {
           EstadoSolicitud.calificada,
           desde: hace(Duration(days: dias + 2)),
           acordado: _d(precio),
-          ejecutadas: lote.hectareas,
-          porcentaje: _d('100'),
           montoFinal: lote.hectareas * _d(precio),
           proveedorId: proveedor.id,
           nombreProveedor: proveedor.nombre,

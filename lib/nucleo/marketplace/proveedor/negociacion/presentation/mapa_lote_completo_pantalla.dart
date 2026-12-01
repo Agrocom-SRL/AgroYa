@@ -7,7 +7,7 @@ import '../../../dominio/dominio.dart';
 import '../../../ui/ambito_mapa_campo.dart';
 import '../../../ui/mapa_expandible_campo.dart';
 import '../../../ui/mapa_lote.dart';
-import '../../ejecucion/domain/ejecucion.dart';
+import '../../../../ubicacion/domain/servicio_ubicacion.dart';
 import 'distancia_al_lote_vista.dart';
 import 'piezas_mercado.dart';
 

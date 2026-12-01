@@ -1,7 +1,6 @@
-// Contactos de referencia, precio final y chat con adjuntos contra los
-// ejemplos reales del contrato de `agrocom-api` (`docs/api/ejemplos/`,
-// copiados en `test/fixtures/api_cliente/`). El chat con fotos y el precio
-// final dependen de los PR #353 y #354 de la API.
+// Contactos de referencia y chat con adjuntos contra los ejemplos reales
+// del contrato de `agrocom-api` (`docs/api/ejemplos/`, copiados en
+// `test/fixtures/api_cliente/`).
 
 import 'dart:convert';
 import 'dart:io';
@@ -9,11 +8,9 @@ import 'dart:typed_data';
 
 import 'package:agrocom_field/cliente/contactos/data/contactos_red.dart';
 import 'package:agrocom_field/cliente/contactos/domain/contacto.dart';
-import 'package:agrocom_field/cliente/precio_final/data/precio_final_red.dart';
-import 'package:agrocom_field/cliente/seguimiento/data/seguimiento_red.dart';
-import 'package:agrocom_field/cliente/seguimiento/domain/seguimiento.dart';
+import 'package:agrocom_field/cliente/chat/data/chat_red.dart';
+import 'package:agrocom_field/cliente/chat/domain/chat.dart';
 import 'package:agrocom_field/nucleo/marketplace/dominio/dominio.dart';
-import 'package:decimal/decimal.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'dobles_red.dart';
@@ -134,71 +131,14 @@ void main() {
     });
   });
 
-  group('PrecioFinalRed', () {
-    test('pendiente: decimales exactos y sin confirmar', () async {
-      red.servidor.responder(
-        'GET',
-        '/api/solicitudes/18/precio-final',
-        cuerpo: _cuerpo('precio-final-ver-pendiente'),
-      );
-      final p = await PrecioFinalRed(red.http).ver('18');
-      expect(p!.hectareasEjecutadas, Decimal.parse('98.5'));
-      expect(p.precioHaAcordado, Decimal.parse('121'));
-      expect(p.montoFinal, Decimal.parse('11918.50'));
-      expect(p.confirmado, isFalse);
-      expect(p.confirmadoEn, isNull);
-    });
-
-    test('sin cierre del piloto es null', () async {
-      red.servidor.responder(
-        'GET',
-        '/api/solicitudes/18/precio-final',
-        cuerpo: {'precio_final': null},
-      );
-      expect(await PrecioFinalRed(red.http).ver('18'), isNull);
-    });
-
-    test('confirmar no lleva cuerpo y devuelve lo confirmado', () async {
-      red.servidor.responder(
-        'POST',
-        '/api/solicitudes/18/precio-final/confirmar',
-        codigo: 201,
-        cuerpo: _cuerpo('precio-final-confirmar'),
-      );
-      final p = await PrecioFinalRed(red.http).confirmar('18');
-      expect(p.confirmado, isTrue);
-      expect(p.confirmadoEn, isNotNull);
-      expect(
-        red.servidor
-            .de('POST', '/api/solicitudes/18/precio-final/confirmar')
-            .single
-            .cuerpo,
-        isNull,
-      );
-    });
-
-    test('un 409 estado_invalido es operación rechazada', () async {
-      red.servidor.responder(
-        'POST',
-        '/api/solicitudes/18/precio-final/confirmar',
-        codigo: 409,
-        cuerpo: {'message': 'Todavía no terminó.', 'codigo': 'estado_invalido'},
-      );
-      expect(
-        PrecioFinalRed(red.http).confirmar('18'),
-        throwsA(isA<OperacionRechazada>()),
-      );
-    });
-  });
-
-  group('SeguimientoRed · chat con adjuntos', () {
+  group('ChatRed · chat con adjuntos', () {
     test('lee tipo, evento y ruta de la foto', () async {
       red.servidor.responder(
         'GET',
         '/api/solicitudes/18/mensajes',
         cuerpo: _cuerpo('mensajes-lista'),
       );
-      final pagina = await SeguimientoRed(red.http).mensajes('18');
+      final pagina = await ChatRed(red.http).mensajes('18');
       final tipos = pagina.mensajes.map((m) => m.tipo).toList();
       expect(tipos, [
         TipoMensajeChat.sistema,
@@ -219,7 +159,7 @@ void main() {
         codigo: 201,
         cuerpo: _cuerpo('mensajes-foto-enviar'),
       );
-      final m = await SeguimientoRed(red.http).enviarFoto(
+      final m = await ChatRed(red.http).enviarFoto(
         '18',
         bytes: Uint8List.fromList(List.filled(1888, 7)),
         claveCliente: '9c1d7e40-5a2b-4f3c-8e61-0d4b7a2c9e23',

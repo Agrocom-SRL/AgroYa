@@ -50,8 +50,7 @@ class BandejaDemo implements BandejaRepositorio {
         id: 5,
         origen: const OrigenPersona('Hugo Antelo'),
         titulo: 'Hugo Antelo',
-        cuerpo:
-            'Subí las fotos del avance. Quedan 40 hectáreas para terminar el lote.',
+        cuerpo: 'Buen día. ¿Coordinamos el día y la hora para el lote?',
         fecha: ahora.subtract(const Duration(days: 1, hours: 8)),
         destino: const DestinoNotificacion('solicitud', 40),
       ),
@@ -59,7 +58,7 @@ class BandejaDemo implements BandejaRepositorio {
         id: 6,
         origen: const OrigenSistema(),
         titulo: 'Servicio finalizado: Cuatro Cañadas',
-        cuerpo: 'El precio final es de Bs 18.400. Págalo fuera de la app.',
+        cuerpo: 'El monto acordado es de Bs 18.400. Págalo fuera de la app.',
         fecha: ahora.subtract(const Duration(days: 4)),
         leida: true,
         destino: const DestinoNotificacion('solicitud', 38),

@@ -25,18 +25,15 @@ class AccesoProveedorRed implements AccesoProveedorRepositorio {
     required DispositivoStore dispositivoStore,
     required this.rolesPreferidos,
     required this.nombreDispositivo,
-    Future<void> Function()? alCerrarSesion,
     Future<void> Function()? retirarPush,
   }) : _api = api,
        _tokenStore = tokenStore,
        _dispositivo = dispositivoStore,
-       _alCerrarSesion = alCerrarSesion,
        _retirarPush = retirarPush;
 
   final ApiClient _api;
   final TokenStore _tokenStore;
   final DispositivoStore _dispositivo;
-  final Future<void> Function()? _alCerrarSesion;
 
   /// Retira el token de push del servidor. Va antes de borrar el token de
   /// sesión, porque la baja va autenticada (ADR 0020).
@@ -288,11 +285,7 @@ class AccesoProveedorRed implements AccesoProveedorRepositorio {
 
   @override
   Future<void> cerrarSesion() async {
-    try {
-      await _descartarToken();
-    } finally {
-      await _alCerrarSesion?.call();
-    }
+    await _descartarToken();
   }
 
   /// Revoca el dispositivo en el servidor (si hay red) y borra el token

@@ -1,4 +1,3 @@
-import 'package:decimal/decimal.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -12,6 +11,9 @@ import '../../../legal/domain/legal.dart';
 import '../../../notificaciones/push/dispositivos_push_repositorio.dart';
 import '../../../permisos/data/gestor_permisos_plataforma.dart';
 import '../../../permisos/domain/permiso.dart';
+import '../../../ubicacion/data/servicio_ubicacion_demo.dart';
+import '../../../ubicacion/data/servicio_ubicacion_geolocator.dart';
+import '../../../ubicacion/domain/servicio_ubicacion.dart';
 import '../../../notificaciones/push/token_push_store.dart';
 import '../../../notificaciones/bandeja/data/bandeja_demo.dart';
 import '../../../notificaciones/bandeja/data/bandeja_red.dart';
@@ -21,7 +23,6 @@ import '../../../cuenta/data/contrasena_red.dart';
 import '../../../cuenta/domain/contrasena_repositorio.dart';
 import '../../foto_perfil/foto_perfil_repositorio.dart';
 import '../../foto_preparador.dart';
-import '../../pago/pagos_repositorio.dart';
 import '../acceso/domain/acceso_proveedor.dart';
 import '../cuenta/data/cuenta_proveedor_demo.dart';
 import '../cuenta/data/cuenta_proveedor_red.dart';
@@ -30,8 +31,7 @@ import '../demo/almacen_demo_proveedor.dart';
 import '../dron/data/drones_demo.dart';
 import '../dron/data/drones_red.dart';
 import '../dron/domain/drones_repositorio.dart';
-import '../ejecucion/di/dependencias_ejecucion.dart';
-import '../ejecucion/domain/ejecucion.dart';
+import '../contratos/di/dependencias_contratos.dart';
 import '../negociacion/di/dependencias_negociacion.dart';
 import '../../../cuenta/datos/data/datos_personales_demo.dart';
 import '../../../cuenta/datos/data/datos_personales_red.dart';
@@ -43,18 +43,18 @@ import '../perfil/domain/perfil_repositorio.dart';
 import '../../../api/marketplace_http.dart';
 
 /// Repositorios de la superficie del proveedor: la negociación (mapa de
-/// solicitudes, mis ofertas, chat y avisos), la ejecución del servicio
-/// adjudicado, el perfil y los drones. La monta el flavor `piloto` (ADR 0012).
+/// solicitudes, mis ofertas, chat y avisos), los contratos adjudicados, el
+/// perfil y los drones. La monta el flavor `piloto` (ADR 0012).
 class DependenciasProveedor {
   DependenciasProveedor({
     required this.negociacion,
-    required this.ejecucion,
+    required this.contratos,
     required this.drones,
     required this.perfil,
     required this.fotoPerfil,
-    required this.pagos,
     required this.preparadorFoto,
     required this.push,
+    ServicioUbicacion? ubicacion,
     CuentaProveedorRepositorio? cuenta,
     GestorPermisos? permisos,
     CuentaSeguridadRepositorio? seguridad,
@@ -62,7 +62,8 @@ class DependenciasProveedor {
     this.contrasena,
     this.datosPersonales,
     this.bandeja,
-  }) : cuenta = cuenta ?? CuentaProveedorDemo(),
+  }) : ubicacion = ubicacion ?? ServicioUbicacionDemo(),
+       cuenta = cuenta ?? CuentaProveedorDemo(),
        permisos = permisos ?? GestorPermisosEnMemoria(),
        seguridad = seguridad ?? CuentaSeguridadDemo(),
        legal = legal ?? LegalDemo();
@@ -70,16 +71,14 @@ class DependenciasProveedor {
   factory DependenciasProveedor.demo(
     AlmacenDemoProveedor almacen, {
     DependenciasNegociacion? negociacion,
-    DependenciasEjecucion? ejecucion,
-    bool compartirUbicacion = true,
+    DependenciasContratos? contratos,
+    ServicioUbicacion? ubicacion,
     SelectorImagen? selectorImagen,
     PreparadorFoto? preparadorFoto,
-    PagosRepositorio? pagos,
   }) => DependenciasProveedor(
     negociacion: negociacion ?? DependenciasNegociacion.demo(),
-    ejecucion:
-        ejecucion ??
-        DependenciasEjecucion.demo(compartirUbicacion: compartirUbicacion),
+    contratos: contratos ?? DependenciasContratos.demo(),
+    ubicacion: ubicacion,
     drones: DronesDemo(almacen),
     perfil: PerfilDemo(almacen),
     fotoPerfil: FotoPerfilDemo(),
@@ -93,11 +92,6 @@ class DependenciasProveedor {
         documento: '4587123 SC',
       ),
     ),
-    pagos:
-        pagos ??
-        PagosDemo(
-          montos: {10: Decimal.parse('9200'), 9: Decimal.parse('14880')},
-        ),
     preparadorFoto:
         preparadorFoto ??
         PreparadorFoto(
@@ -107,24 +101,23 @@ class DependenciasProveedor {
     push: DispositivosPushDemo(TokenPushEnMemoria()),
   );
 
-  /// Contra la API: perfil y drones por red; la negociación y la ejecución
-  /// las arma quien compone la app (necesitan la base local y la cámara).
+  /// Contra la API: contratos, perfil y drones por red; la negociación la
+  /// arma quien compone la app (necesita el notificador local).
   factory DependenciasProveedor.red(
     MarketplaceHttp http, {
     required DependenciasNegociacion negociacion,
-    required DependenciasEjecucion ejecucion,
     required LegalRepositorio legal,
     CuentaSeguridadRepositorio? seguridad,
   }) => DependenciasProveedor(
     negociacion: negociacion,
-    ejecucion: ejecucion,
+    contratos: DependenciasContratos.red(http),
+    ubicacion: ServicioUbicacionGeolocator(),
     drones: DronesRed(http),
     perfil: PerfilRed(http),
     fotoPerfil: FotoPerfilRed(http),
     datosPersonales: const DatosPersonalesRed(),
     contrasena: ContrasenaRed(http),
     bandeja: BandejaRed(http),
-    pagos: PagosRed(http),
     preparadorFoto: PreparadorFoto(
       SelectorImagenImagePicker(),
       CompresorEvidenciaAdaptativo(),
@@ -137,7 +130,10 @@ class DependenciasProveedor {
   );
 
   final DependenciasNegociacion negociacion;
-  final DependenciasEjecucion ejecucion;
+  final DependenciasContratos contratos;
+
+  /// Ubicación puntual del dispositivo, solo para la distancia al lote.
+  final ServicioUbicacion ubicacion;
   final DronesRepositorio drones;
   final PerfilRepositorio perfil;
 
@@ -153,9 +149,6 @@ class DependenciasProveedor {
   /// Edición única de datos personales y solicitud de cambio; sin él (o con
   /// `disponible` falso) Ajustes no ofrece la fila.
   final DatosPersonalesRepositorio? datosPersonales;
-
-  /// «Ya recibí el pago» del titular en el servicio finalizado.
-  final PagosRepositorio pagos;
 
   /// Elige y comprime las fotos que se suben (perfil).
   final PreparadorFoto preparadorFoto;
@@ -180,20 +173,16 @@ class DependenciasProveedor {
   /// Para sumarlos al `MultiRepositoryProvider` del flavor.
   List<RepositoryProvider<Object>> get proveedores => [
     ...negociacion.proveedores,
-    ...ejecucion.proveedores,
+    ...contratos.proveedores,
+    RepositoryProvider<ServicioUbicacion>.value(value: ubicacion),
     RepositoryProvider<DronesRepositorio>.value(value: drones),
     RepositoryProvider<PerfilRepositorio>.value(value: perfil),
     RepositoryProvider<FotoPerfilRepositorio>.value(value: fotoPerfil),
-    RepositoryProvider<PagosRepositorio>.value(value: pagos),
     RepositoryProvider<PreparadorFoto>.value(value: preparadorFoto),
     RepositoryProvider<CuentaProveedorRepositorio>.value(value: cuenta),
     RepositoryProvider<GestorPermisos>.value(value: permisos),
     RepositoryProvider<CuentaSeguridadRepositorio>.value(value: seguridad),
     RepositoryProvider<LegalRepositorio>.value(value: legal),
-    // Antes de eliminar la cuenta hay que subir lo del lote.
-    RepositoryProvider<PendientesDeSincronizacion>.value(
-      value: _PendientesDelLote(ejecucion.repositorio),
-    ),
     if (contrasena != null)
       RepositoryProvider<ContrasenaRepositorio>.value(value: contrasena!),
     if (bandeja != null)
@@ -235,25 +224,4 @@ class DependenciasAccesoProveedor {
   /// Renueva el token al desbloquear con la biometría si le quedan pocos
   /// días (`POST /api/auth/renovar`).
   final RenovadorSesion? renovarSesion;
-}
-
-/// Lo que el lote tiene sin subir, visto desde la eliminación de la cuenta.
-class _PendientesDelLote implements PendientesDeSincronizacion {
-  _PendientesDelLote(this._repositorio);
-
-  final EjecucionRepositorio _repositorio;
-
-  @override
-  Future<int> cantidad() async {
-    // Si la base no responde pronto, no se bloquea la pantalla: el servidor
-    // sigue decidiendo.
-    final servicios = await _repositorio.observar().first.timeout(
-      const Duration(seconds: 3),
-      onTimeout: () => const <ServicioEnLote>[],
-    );
-    return servicios.fold<int>(0, (suma, s) => suma + s.pendientes);
-  }
-
-  @override
-  Future<void> sincronizar() => _repositorio.sincronizarAhora();
 }

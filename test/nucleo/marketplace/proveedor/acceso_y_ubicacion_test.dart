@@ -1,11 +1,10 @@
 import 'package:agrocom_field/l10n/app_localizations_es.dart';
-// Acceso y alta del proveedor, compresión de fotos y ubicación del piloto.
+// Acceso y alta del proveedor y compresión de fotos.
 
 import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:agrocom_field/nucleo/api/marketplace_http.dart';
-import 'package:agrocom_field/nucleo/camara/selector_foto.dart';
 import 'package:agrocom_field/nucleo/camara/selector_imagen.dart';
 import 'package:agrocom_field/nucleo/evidencias/compresor_adaptativo.dart';
 import 'package:agrocom_field/nucleo/evidencias/compresor_evidencia.dart';
@@ -14,9 +13,6 @@ import 'package:agrocom_field/nucleo/marketplace/proveedor/acceso/data/acceso_pr
 import 'package:agrocom_field/nucleo/marketplace/proveedor/acceso/domain/acceso_proveedor.dart';
 import 'package:agrocom_field/nucleo/marketplace/proveedor/acceso/presentation/acceso_cubit.dart';
 import 'package:agrocom_field/nucleo/marketplace/proveedor/acceso/presentation/registro_cubit.dart';
-import 'package:agrocom_field/nucleo/marketplace/proveedor/ejecucion/data/ejecucion_demo.dart';
-import 'package:agrocom_field/nucleo/marketplace/proveedor/ejecucion/domain/ejecucion.dart';
-import 'package:agrocom_field/nucleo/marketplace/proveedor/ejecucion/presentation/ejecucion_cubits.dart';
 import 'package:agrocom_field/nucleo/legal/domain/legal.dart';
 import 'package:decimal/decimal.dart';
 import 'package:dio/dio.dart';
@@ -243,18 +239,15 @@ void main() {
     test('cerrar sesión borra el token aunque no haya red', () async {
       e.tokens.token = 'abc';
       e.servidor.sinRed = true;
-      var limpio = false;
       final a = AccesoProveedorRed(
         api: e.api,
         tokenStore: e.tokens,
         dispositivoStore: DispositivoFijo(),
         rolesPreferidos: const ['piloto'],
         nombreDispositivo: 'x',
-        alCerrarSesion: () async => limpio = true,
       );
       await a.cerrarSesion();
       expect(e.tokens.token, isNull);
-      expect(limpio, isTrue);
     });
 
     test(
@@ -513,81 +506,4 @@ void main() {
       },
     );
   });
-
-  group('ubicación del piloto', () {
-    test('no pide el permiso hasta que el piloto acepta compartir', () async {
-      final servicio = ServicioUbicacionDemo();
-      final repo = UbicacionDemo();
-      final cubit = UbicacionCubit(servicio, repo, 10);
-      await cubit.iniciar();
-      // Sin permiso todavía: la pantalla explica el motivo y ofrece compartir.
-      expect(cubit.state.fase, FaseUbicacion.denegada);
-      expect(servicio.permiso, PermisoUbicacion.denegado);
-      expect(repo.publicadas, isEmpty);
-      await cubit.compartir();
-      expect(cubit.state.fase, FaseUbicacion.compartiendo);
-      await Future<void>.delayed(Duration.zero);
-      expect(repo.publicadas, hasLength(1));
-      cubit.detener();
-      await cubit.close();
-    });
-
-    test(
-      'con el permiso ya concedido empieza solo y publica cada intervalo',
-      () async {
-        final servicio = ServicioUbicacionDemo(
-          permiso: PermisoUbicacion.concedido,
-        );
-        final repo = UbicacionDemo();
-        final cubit = UbicacionCubit(
-          servicio,
-          repo,
-          10,
-          intervalo: const Duration(milliseconds: 20),
-        );
-        await cubit.iniciar();
-        await Future<void>.delayed(const Duration(milliseconds: 90));
-        expect(repo.publicadas.length, greaterThanOrEqualTo(3));
-        cubit.detener();
-        final n = repo.publicadas.length;
-        await Future<void>.delayed(const Duration(milliseconds: 60));
-        expect(repo.publicadas.length, n);
-        await cubit.close();
-      },
-    );
-
-    test('un permiso bloqueado se explica y no publica', () async {
-      final repo = UbicacionDemo();
-      final cubit = UbicacionCubit(
-        ServicioUbicacionDemo(permiso: PermisoUbicacion.denegadoParaSiempre),
-        repo,
-        10,
-      );
-      await cubit.iniciar();
-      expect(cubit.state.fase, FaseUbicacion.denegadaParaSiempre);
-      expect(repo.publicadas, isEmpty);
-      await cubit.close();
-    });
-  });
-
-  test('las fotos de avance usan la cámara y se guardan comprimidas', () async {
-    final repo = EjecucionDemo();
-    final cubit = ServicioLoteCubit(
-      repo,
-      10,
-      AppLocalizationsEs(),
-      selector: _SelectorFoto(),
-    );
-    cubit.iniciar();
-    await Future<void>.delayed(Duration.zero);
-    await cubit.tomarFotoDeAvance();
-    expect(cubit.state.servicio!.fotosTotal, 3);
-    expect(cubit.state.aviso, contains('Foto guardada'));
-    await cubit.close();
-  }, skip: 'ejecución fuera de alcance, se borra en PR posterior');
-}
-
-class _SelectorFoto implements SelectorFoto {
-  @override
-  Future<Uint8List?> tomarFoto() async => Uint8List.fromList([1, 2, 3]);
 }

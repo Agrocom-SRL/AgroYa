@@ -1,7 +1,7 @@
 import 'package:agrocom_field/cliente/ofertas/domain/oferta_recibida.dart';
 import 'package:agrocom_field/cliente/red/cliente_http.dart';
 import 'package:agrocom_field/cliente/red/mapeo_solicitud.dart';
-import 'package:agrocom_field/cliente/seguimiento/domain/seguimiento.dart';
+import 'package:agrocom_field/cliente/chat/domain/chat.dart';
 import 'package:agrocom_field/cliente/solicitudes/domain/solicitud.dart';
 import 'package:agrocom_field/nucleo/marketplace/dominio/dominio.dart';
 import 'package:decimal/decimal.dart';
@@ -110,8 +110,6 @@ void main() {
       expect(s.precioHaPropuesto, Decimal.parse('120'));
       expect(s.precioHaAcordado, Decimal.parse('124'));
       expect(s.montoFinal, Decimal.parse('7440.00'));
-      expect(s.totalAPagar, Decimal.parse('7440.00'));
-      expect(s.hectareasEjecutadas, Decimal.parse('60'));
       expect(s.producto, 'Glifosato 480 SL, 2 L/ha');
       expect(s.lote.zona, 'Cuatro Cañadas');
       expect(s.lote.poligono, hasLength(4));
@@ -147,7 +145,7 @@ void main() {
         expect(s.montoFinal, isNull);
         expect(s.proveedorId, isNull);
         expect(s.precioHaVigente, Decimal.parse('120'));
-        expect(s.totalAPagar, Decimal.parse('7440.00'));
+        expect(s.totalEstimado, Decimal.parse('7440.00'));
         expect(s.ofertasVigentes, 2);
         expect(s.lote.zona, 'Sin zona asignada');
       },

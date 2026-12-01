@@ -1,0 +1,106 @@
+import 'dart:typed_data';
+
+import '../../../nucleo/marketplace/dominio/dominio.dart';
+import '../../red/cliente_http.dart';
+import '../../red/mapeo_solicitud.dart';
+import '../domain/chat.dart';
+import '../domain/chat_repositorio.dart';
+
+/// Chat contra la API (`/api/solicitudes/{id}/mensajes`, paginado por
+/// cursor).
+class ChatRed implements ChatRepositorio {
+  ChatRed(this._http);
+
+  final ClienteHttp _http;
+
+  @override
+  Future<PaginaMensajes> mensajes(String solicitudId, {String? despues}) async {
+    final r = await _http.obtener(
+      '/api/solicitudes/$solicitudId/mensajes',
+      query: {'despues': ?despues, 'limite': 50},
+    );
+    final lista = r['mensajes'];
+    return PaginaMensajes(
+      mensajes: [
+        if (lista is List)
+          for (final m in lista)
+            if (m is Map) ?_mensaje(Map<String, dynamic>.from(m)),
+      ],
+      cursor: r['cursor'] == null ? despues : '${r['cursor']}',
+      soloLectura: r['solo_lectura'] == true,
+    );
+  }
+
+  MensajeChat? _mensaje(Map<String, dynamic> m) {
+    final creado = MapeoSolicitud.fecha(m['creado_en']);
+    if (creado == null) return null;
+    return MensajeChat(
+      id: '${m['id']}',
+      texto: '${m['texto']}',
+      creadoEn: creado,
+      propio: m['propio'] == true,
+      claveCliente: m['uuid_cliente'] as String?,
+      tipo: switch (m['tipo']) {
+        'foto' => TipoMensajeChat.foto,
+        'sistema' => TipoMensajeChat.sistema,
+        _ => TipoMensajeChat.texto,
+      },
+      evento: m['evento'] as String?,
+      ruta: m['url'] as String?,
+    );
+  }
+
+  @override
+  Future<MensajeChat> enviarFoto(
+    String solicitudId, {
+    required Uint8List bytes,
+    required String claveCliente,
+    String? pie,
+  }) async {
+    final r = await _http.subir(
+      '/api/solicitudes/$solicitudId/mensajes/fotos',
+      campos: {
+        'uuid_cliente': claveCliente,
+        if (pie != null && pie.trim().isNotEmpty) 'texto': pie.trim(),
+      },
+      campoArchivo: 'archivo',
+      bytes: bytes,
+    );
+    final m = r['mensaje'];
+    final mensaje = m is Map ? _mensaje(Map<String, dynamic>.from(m)) : null;
+    if (mensaje == null) {
+      throw const OperacionRechazada('No pudimos enviar la foto.');
+    }
+    return mensaje;
+  }
+
+  @override
+  Future<MensajeChat> enviarMensaje(
+    String solicitudId, {
+    required String texto,
+    required String claveCliente,
+  }) async {
+    final r = await _http.enviar(
+      '/api/solicitudes/$solicitudId/mensajes',
+      datos: {'uuid_cliente': claveCliente, 'texto': texto.trim()},
+    );
+    final m = r['mensaje'];
+    final mensaje = m is Map ? _mensaje(Map<String, dynamic>.from(m)) : null;
+    if (mensaje == null) {
+      throw const OperacionRechazada('No pudimos enviar el mensaje.');
+    }
+    return mensaje;
+  }
+
+  @override
+  Future<Uint8List> archivo(String ruta) async =>
+      Uint8List.fromList(await _http.descargar(ruta));
+
+  @override
+  Future<void> marcarLeidos(String solicitudId, String cursor) async {
+    await _http.enviar(
+      '/api/solicitudes/$solicitudId/mensajes/leidos',
+      datos: {'hasta': int.tryParse(cursor) ?? 0},
+    );
+  }
+}

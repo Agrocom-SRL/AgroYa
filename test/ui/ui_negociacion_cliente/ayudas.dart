@@ -11,15 +11,14 @@ import 'package:agrocom_field/cliente/contactos/data/contactos_demo.dart';
 import 'package:agrocom_field/cliente/contactos/domain/contactos_repositorio.dart';
 import 'package:agrocom_field/cliente/cuenta/data/cuenta_demo.dart';
 import 'package:agrocom_field/cliente/cuenta/domain/cuenta_repositorio.dart';
-import 'package:agrocom_field/cliente/precio_final/data/precio_final_demo.dart';
 import 'package:agrocom_field/cliente/demo/almacen_demo_cliente.dart';
 import 'package:agrocom_field/cliente/di/dependencias_cliente.dart';
 import 'package:agrocom_field/cliente/inicio/data/inicio_cliente_demo.dart';
 import 'package:agrocom_field/cliente/problema/data/problema_demo.dart';
 import 'package:agrocom_field/cliente/ofertas/data/ofertas_demo.dart';
 import 'package:agrocom_field/cliente/ofertas/domain/ofertas_repositorio.dart';
-import 'package:agrocom_field/cliente/seguimiento/data/seguimiento_demo.dart';
-import 'package:agrocom_field/cliente/seguimiento/domain/seguimiento_repositorio.dart';
+import 'package:agrocom_field/cliente/chat/data/chat_demo.dart';
+import 'package:agrocom_field/cliente/chat/domain/chat_repositorio.dart';
 import 'package:agrocom_field/cliente/solicitudes/data/solicitudes_demo.dart';
 import 'package:agrocom_field/cliente/solicitudes/domain/solicitud.dart';
 import 'package:agrocom_field/cliente/solicitudes/domain/solicitudes_repositorio.dart';
@@ -27,7 +26,6 @@ import 'package:agrocom_field/cliente/solicitar/data/solicitud_demo.dart';
 import 'package:agrocom_field/l10n/app_localizations.dart';
 import 'package:agrocom_field/nucleo/flavor.dart';
 import 'package:agrocom_field/nucleo/marketplace/foto_perfil/foto_perfil_repositorio.dart';
-import 'package:agrocom_field/nucleo/marketplace/pago/pagos_repositorio.dart';
 import 'package:agrocom_field/nucleo/marketplace/terrenos/fotos_terreno_repositorio.dart';
 import 'package:agrocom_field/nucleo/notificaciones/push/dispositivos_push_repositorio.dart';
 import 'package:agrocom_field/nucleo/notificaciones/push/token_push_store.dart';
@@ -60,20 +58,20 @@ AlmacenDemoCliente almacenDePrueba() =>
     AlmacenDemoCliente(datos: DatosDemo(reloj: () => ahoraDePrueba));
 
 /// Repositorios demo sin latencia sobre [almacen]. [solicitudes], [ofertas] y
-/// [seguimiento] reemplazan a los demo cuando la prueba necesita controlar
+/// [chat] reemplazan a los demo cuando la prueba necesita controlar
 /// el flujo de datos (una carga que no termina, una ubicación vieja).
 DependenciasCliente dependenciasDePrueba(
   AlmacenDemoCliente almacen, {
   SolicitudesRepositorio? solicitudes,
   OfertasRepositorio? ofertas,
-  SeguimientoRepositorio? seguimiento,
+  ChatRepositorio? chat,
   ContactosRepositorio? contactos,
   CuentaRepositorio? cuenta,
 }) => DependenciasCliente(
   solicitudes: solicitudes ?? SolicitudesDemo(almacen, latencia: Duration.zero),
   solicitud: SolicitudDemo(almacen, latencia: Duration.zero),
   ofertas: ofertas ?? OfertasDemo(almacen, latencia: Duration.zero),
-  seguimiento: seguimiento ?? SeguimientoDemo(almacen, latencia: Duration.zero),
+  chat: chat ?? ChatDemo(almacen, latencia: Duration.zero),
   calificacion: CalificacionDemo(almacen, latencia: Duration.zero),
   problema: ProblemaDemo(almacen, latencia: Duration.zero),
   cuenta: cuenta ?? CuentaDemo(almacen),
@@ -86,11 +84,9 @@ DependenciasCliente dependenciasDePrueba(
   inicio: InicioClienteDemo(almacen, latencia: Duration.zero),
   fotoPerfil: FotoPerfilDemo(),
   fotosTerreno: FotosTerrenoDemo(),
-  pagos: PagosDemo(),
   preparadorFoto: preparadorDePrueba(),
   push: DispositivosPushDemo(TokenPushEnMemoria()),
   contactos: contactos ?? ContactosDemo(),
-  precioFinal: PrecioFinalDemo(almacen),
 );
 
 /// Variante visual de una captura: modo, tamaño lógico y escala de texto.

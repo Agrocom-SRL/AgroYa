@@ -281,11 +281,10 @@ void main() {
       'config/algo.json': 'config/',
       'lib/nucleo/db/database.dart': 'esquema',
       'lib/nucleo/db/tablas/orden.dart': 'esquema',
-      'lib/nucleo/sync/sync_engine.dart': 'motor de sync',
       '.github/workflows/ci.yml': 'CI',
       'bin/verify': 'scripts',
       'tool/tests_afectados.dart': 'selector',
-      'test/fixtures/sync_catalogo_respuesta.json': 'fixtures',
+      'test/fixtures/api_cliente/legal-vigentes.json': 'fixtures',
       'test/helpers/ayuda.dart': 'prueba compartida',
       'assets/fonts/Manrope.ttf': 'assets',
     };
@@ -374,9 +373,11 @@ import 'stub.dart'
       }
     });
 
-    test('un cambio en el repositorio de catálogo selecciona sus pruebas', () {
+    test('un cambio en el repositorio de contratos selecciona sus pruebas', () {
       final r = seleccionar(
-        cambiados: ['lib/nucleo/catalogo/catalogo_repository.dart'],
+        cambiados: [
+          'lib/nucleo/marketplace/proveedor/contratos/data/contratos_red.dart',
+        ],
         grafo: real,
         existentes: enDisco,
         fuentes: fuentesReales,
@@ -384,7 +385,9 @@ import 'stub.dart'
       expect(r.todo, isFalse);
       expect(
         r.pruebas,
-        contains('test/nucleo/catalogo/catalogo_repository_test.dart'),
+        contains(
+          'test/nucleo/marketplace/proveedor/contratos/contratos_red_test.dart',
+        ),
       );
       expect(r.pruebas, containsAll(pruebasHumo));
     });

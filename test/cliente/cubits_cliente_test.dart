@@ -11,8 +11,8 @@ import 'package:agrocom_field/cliente/ofertas/domain/oferta_recibida.dart';
 import 'package:agrocom_field/cliente/ofertas/presentation/ofertas_cubit.dart';
 import 'package:agrocom_field/cliente/problema/data/problema_demo.dart';
 import 'package:agrocom_field/cliente/problema/presentation/reportar_problema_cubit.dart';
-import 'package:agrocom_field/cliente/seguimiento/data/seguimiento_demo.dart';
-import 'package:agrocom_field/cliente/seguimiento/presentation/chat_cubit.dart';
+import 'package:agrocom_field/cliente/chat/data/chat_demo.dart';
+import 'package:agrocom_field/cliente/chat/presentation/chat_cubit.dart';
 import 'package:agrocom_field/cliente/seguimiento/presentation/seguimiento_cubit.dart';
 import 'package:agrocom_field/cliente/solicitudes/data/solicitudes_demo.dart';
 import 'package:agrocom_field/cliente/solicitudes/domain/solicitud.dart';
@@ -640,7 +640,7 @@ void main() {
 
   group('ChatCubit', () {
     ChatCubit crear({String id = '4102'}) => ChatCubit(
-      repositorio: SeguimientoDemo(almacen, latencia: Duration.zero),
+      repositorio: ChatDemo(almacen, latencia: Duration.zero),
       solicitudId: id,
       intervalo: null,
     );

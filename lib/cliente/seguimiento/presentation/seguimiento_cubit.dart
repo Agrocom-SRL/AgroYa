@@ -5,7 +5,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../nucleo/marketplace/dominio/dominio.dart';
 import '../../solicitudes/domain/solicitud.dart';
 import '../../solicitudes/domain/solicitudes_repositorio.dart';
-import '../domain/seguimiento.dart';
 
 enum FaseSeguimiento { cargando, listo, noEncontrado, error }
 
@@ -16,8 +15,6 @@ class SeguimientoEstado {
   const SeguimientoEstado({
     required this.fase,
     this.solicitud,
-    this.avance,
-    this.ubicacion,
     this.sinConexion = false,
     this.enCurso = false,
     this.fallo,
@@ -25,10 +22,6 @@ class SeguimientoEstado {
 
   final FaseSeguimiento fase;
   final Solicitud? solicitud;
-  final AvanceServicio? avance;
-
-  /// La última ubicación del piloto; `null` si no reportó ninguna.
-  final UbicacionPiloto? ubicacion;
 
   /// La última lectura falló por falta de red: se muestra lo último que
   /// llegó.
@@ -41,18 +34,12 @@ class SeguimientoEstado {
   SeguimientoEstado copiarCon({
     FaseSeguimiento? fase,
     Solicitud? solicitud,
-    AvanceServicio? avance,
-    Object? ubicacion = _igual,
     bool? sinConexion,
     bool? enCurso,
     Object? fallo = _igual,
   }) => SeguimientoEstado(
     fase: fase ?? this.fase,
     solicitud: solicitud ?? this.solicitud,
-    avance: avance ?? this.avance,
-    ubicacion: identical(ubicacion, _igual)
-        ? this.ubicacion
-        : ubicacion as UbicacionPiloto?,
     sinConexion: sinConexion ?? this.sinConexion,
     enCurso: enCurso ?? this.enCurso,
     fallo: identical(fallo, _igual) ? this.fallo : fallo as FalloContrato?,
@@ -64,8 +51,7 @@ const _igual = Object();
 /// El contrato de un servicio adjudicado: la solicitud con su piloto y su
 /// precio acordado, más las acciones en línea «Trabajo terminado» y
 /// «Rescindir contrato». Vuelve a leer cada [intervalo] mientras la pantalla
-/// está abierta; sin red conserva lo último que llegó. El avance, las fotos y
-/// la ubicación del piloto ya no se muestran (decisión del dueño).
+/// está abierta; sin red conserva lo último que llegó.
 class SeguimientoCubit extends Cubit<SeguimientoEstado> {
   SeguimientoCubit({
     required SolicitudesRepositorio solicitudes,

@@ -6,7 +6,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../nucleo/ui/paleta_campo.dart';
 import '../../../nucleo/ui/tokens_campo.dart';
-import '../../seguimiento/domain/seguimiento_repositorio.dart';
+import '../../chat/domain/chat_repositorio.dart';
 
 /// Foto de avance o del dron. Una ruta `assets/…` es un recurso empaquetado
 /// (la demo); cualquier otra se descarga con la sesión del cliente, porque
@@ -76,7 +76,7 @@ class FotoRemota extends StatelessWidget {
     }
     final futuro = _cache.putIfAbsent(
       ruta,
-      () => context.read<SeguimientoRepositorio>().archivo(ruta),
+      () => context.read<ChatRepositorio>().archivo(ruta),
     );
     return marco(
       FutureBuilder<Uint8List>(
