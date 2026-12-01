@@ -90,10 +90,10 @@ void main() {
     }
   });
 
-  testWidgets('los 14 íconos tienen etiqueta semántica en español', (
+  testWidgets('los 12 íconos tienen etiqueta semántica en español', (
     tester,
   ) async {
-    expect(IconoAgrocomId.values, hasLength(14));
+    expect(IconoAgrocomId.values, hasLength(12));
     late AppLocalizations l10n;
     await tester.pumpWidget(
       _envolver(

@@ -86,7 +86,7 @@ void main() {
         _envolver(const DistintivoRol(rol: RolApp.piloto)),
       );
       expect(find.text('Piloto'), findsOneWidget);
-      expect(find.byType(IconoAgrocom), findsOneWidget);
+      expect(find.byIcon(RolApp.piloto.icono), findsOneWidget);
     });
   });
 
