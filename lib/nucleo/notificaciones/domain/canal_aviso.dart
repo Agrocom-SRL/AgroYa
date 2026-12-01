@@ -53,6 +53,7 @@ enum CanalAviso {
     'solicitud_reasignada' ||
     'solicitud_adjudicada' ||
     'solicitud_reabierta' ||
+    'solicitud_rescindida' ||
     'solicitud_sin_proveedor' => ofertas,
     'mensaje_nuevo' => mensajes,
     'ejecucion_iniciada' ||

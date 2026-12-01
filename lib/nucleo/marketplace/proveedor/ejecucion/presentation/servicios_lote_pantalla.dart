@@ -1,4 +1,3 @@
-import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -13,12 +12,11 @@ import '../../../../ui/transiciones_campo.dart';
 import '../../../ui/marketplace_ui.dart';
 import '../di/dependencias_ejecucion.dart';
 import '../domain/ejecucion.dart';
-import '../../preparacion/presentation/preparacion_pantalla.dart';
 import 'ejecucion_cubits.dart';
 import 'servicio_lote_pantalla.dart';
 
-/// La pestaña «Servicio»: los servicios adjudicados del equipo, que se ven y
-/// se operan sin red. Lee de la base local.
+/// La pestaña «Servicio»: los contratos adjudicados del equipo, con lo
+/// acordado y el contacto del cliente. Lee de la base local.
 class ServiciosLotePantalla extends StatelessWidget {
   const ServiciosLotePantalla({this.alIrAlMapa, super.key});
 
@@ -40,9 +38,9 @@ class ServiciosLotePantalla extends StatelessWidget {
 enum FiltroServicios { todos, enCurso, terminados }
 
 /// Cabecera verde con pasto (la de «Mis solicitudes» del cliente) con
-/// cuántos servicios están en curso y cuánto lleva fumigado el equipo, la
-/// entrada a la preparación, los filtros en cápsulas y una tarjeta con foto
-/// por servicio. El filtro es de la vista: no cambia lo que lee el cubit.
+/// cuántos contratos están en ejecución, los filtros en cápsulas y una
+/// tarjeta con foto por servicio. El filtro es de la vista: no cambia lo que
+/// lee el cubit.
 class ServiciosLoteVista extends StatefulWidget {
   const ServiciosLoteVista({this.alIrAlMapa, super.key});
 
@@ -76,15 +74,8 @@ class _ServiciosLoteVistaState extends State<ServiciosLoteVista> {
           _ => const <ServicioEnLote>[],
         };
         final enCurso = servicios
-            .where((s) => s.estado == EstadoServicioLote.enEjecucion)
+            .where((s) => s.estado != EstadoServicioLote.finalizada)
             .length;
-        final terminados = servicios
-            .where((s) => s.estado == EstadoServicioLote.finalizada)
-            .toList();
-        final fumigadas = terminados.fold(
-          Decimal.zero,
-          (a, s) => a + (s.hectareasEjecutadas ?? Decimal.zero),
-        );
         final visibles = [
           for (final s in servicios)
             if (_entra(s, _filtro)) s,
@@ -99,44 +90,25 @@ class _ServiciosLoteVistaState extends State<ServiciosLoteVista> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             // La cabecera de pasto de las páginas del perfil; en la banda
-            // solo el título blanco y, debajo, cuántos servicios están en
-            // curso en una pastilla blanca (no es una alerta: va sin ámbar)
-            // y, si ya terminó alguno, cuánto lleva fumigado.
+            // solo el título blanco y, debajo, cuántos contratos están en
+            // ejecución en una pastilla blanca (no es una alerta: va sin
+            // ámbar).
             CabeceraVerdeCampo(
               titulo: l10n.proveedorEjecucionServicio,
               conPasto: true,
-              pie: enCurso == 0 && terminados.isEmpty
+              pie: enCurso == 0
                   ? null
-                  : Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        if (enCurso > 0)
-                          Align(
-                            alignment: AlignmentDirectional.centerStart,
-                            child: ChipEstadoMarketplace(
-                              key: const ValueKey('servicios-en-curso'),
-                              etiqueta: l10n.trabajoServiciosEnCurso(enCurso),
-                              etiquetaSemantica: l10n.trabajoServiciosEnCurso(
-                                enCurso,
-                              ),
-                              tono: TonoEstado.sobreFoto,
-                              icono: Icons.flight_takeoff_rounded,
-                            ),
-                          ),
-                        if (enCurso > 0 && terminados.isNotEmpty)
-                          const SizedBox(height: EspaciadoCampo.m),
-                        if (terminados.isNotEmpty)
-                          ResumenHectareasCampo(
-                            etiqueta: l10n.solicitudesFumigadoConAgrocom,
-                            cifra: FormatoMarketplace.hectareasNumero(
-                              fumigadas,
-                            ),
-                            detalle: l10n.historialEnServicios(
-                              terminados.length,
-                            ),
-                          ),
-                      ],
+                  : Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: ChipEstadoMarketplace(
+                        key: const ValueKey('servicios-en-curso'),
+                        etiqueta: l10n.contratoServiciosEnEjecucion(enCurso),
+                        etiquetaSemantica: l10n.contratoServiciosEnEjecucion(
+                          enCurso,
+                        ),
+                        tono: TonoEstado.sobreFoto,
+                        icono: Icons.assignment_turned_in_rounded,
+                      ),
                     ),
             ),
             Expanded(
@@ -146,8 +118,6 @@ class _ServiciosLoteVistaState extends State<ServiciosLoteVista> {
                   physics: const AlwaysScrollableScrollPhysics(),
                   padding: const EdgeInsets.all(EspaciadoCampo.l),
                   children: [
-                    const AccesoPreparacionEquipo(),
-                    const SizedBox(height: EspaciadoCampo.m),
                     if (servicios.isNotEmpty) ...[
                       Wrap(
                         spacing: EspaciadoCampo.s,
@@ -207,7 +177,7 @@ class _ServiciosLoteVistaState extends State<ServiciosLoteVista> {
                                   ? null
                                   : l10n.listaVerLotesMapa,
                               alAccion: alIrAlMapa,
-                              icono: Icons.flight_takeoff_outlined,
+                              icono: Icons.assignment_turned_in_outlined,
                               titulo: l10n
                                   .proveedorEjecucionTodaviaTienesServicioAdjudicado,
                               detalle: l10n
@@ -220,7 +190,7 @@ class _ServiciosLoteVistaState extends State<ServiciosLoteVista> {
                             key: ValueKey('servicios-vacio-${_filtro.name}'),
                             icono: terminadosElegido
                                 ? Icons.task_alt_rounded
-                                : Icons.flight_takeoff_outlined,
+                                : Icons.assignment_turned_in_outlined,
                             titulo: terminadosElegido
                                 ? l10n.serviciosFiltroVacioTerminados
                                 : l10n.serviciosFiltroVacioEnCurso,
@@ -251,16 +221,16 @@ class _ServiciosLoteVistaState extends State<ServiciosLoteVista> {
   }
 }
 
-/// Tono e ícono de un estado del servicio: lo que avanza en verde y lo que
-/// espera empezar en información. El ámbar queda para lo urgente.
+/// Tono e ícono de un estado del servicio: el contrato en ejecución en
+/// información y el finalizado en verde. El ámbar queda para lo urgente.
 (TonoEstado, IconData) estiloEstado(EstadoServicioLote e) => switch (e) {
   EstadoServicioLote.adjudicada => (
     TonoEstado.info,
     Icons.assignment_turned_in_rounded,
   ),
   EstadoServicioLote.enEjecucion => (
-    TonoEstado.exito,
-    Icons.flight_takeoff_rounded,
+    TonoEstado.info,
+    Icons.assignment_turned_in_rounded,
   ),
   EstadoServicioLote.finalizada => (
     TonoEstado.exito,
@@ -284,9 +254,9 @@ String _cultivoVisible(String cultivo) =>
 /// Un servicio en la lista: la tarjeta con foto y estado del catálogo
 /// (`TarjetaFotoEstadoCampo`, la misma de «Mis solicitudes» del cliente y
 /// de «Mis ofertas»). Arriba, la foto del cultivo, el lote, dónde queda, el
-/// cultivo y las hectáreas con su ícono, y la pastilla del estado (con lo
-/// que falta subir); abajo, el avance «52 de 85,5 ha · 61%», el precio
-/// acordado y el total, o el precio final. Toda la tarjeta abre el servicio.
+/// cultivo y las hectáreas con su ícono, y la pastilla del estado del
+/// contrato; abajo, el precio acordado y el monto. Toda la tarjeta abre el
+/// servicio.
 class TarjetaServicioLote extends StatelessWidget {
   const TarjetaServicioLote({required this.servicio, super.key});
 
@@ -301,49 +271,24 @@ class TarjetaServicioLote extends StatelessWidget {
     final s = servicio;
     final (tono, icono) = estiloEstado(s.estado);
     final hectareas = FormatoMarketplace.hectareas(s.hectareas);
-    final monto = s.montoAPagar;
-    final porcentaje = FormatoMarketplace.numero(
-      s.porcentaje ?? Decimal.zero,
-      decimales: 0,
-    );
-    final hechas = s.hectareasEjecutadas == null
-        ? '0'
-        : FormatoMarketplace.hectareasNumero(s.hectareasEjecutadas!);
-    final total = FormatoMarketplace.hectareasNumero(s.hectareas);
     final precio = s.precioHaAcordado;
-    final Widget? pie = switch (s.estado) {
-      EstadoServicioLote.enEjecucion => AvanceHectareasCampo(
-        hecho: hechas,
-        deTotal: l10n.listaDeHectareas(total),
-        porcentaje: porcentaje,
-        fraccion: s.progreso,
-        etiquetaSemantica: l10n.listaAvanceSemantica(hechas, total, porcentaje),
-      ),
-      EstadoServicioLote.finalizada when monto != null => DatoCifraCampo(
-        etiqueta: s.montoConfirmado
-            ? l10n.proveedorEjecucionPrecioFinalPagar
-            : l10n.proveedorEjecucionPrecioEstimado,
-        valor: FormatoMarketplace.bsNumero(monto),
-        unidad: 'Bs',
-        destacado: true,
-      ),
-      EstadoServicioLote.adjudicada when precio != null => GrupoStatsCampo(
-        children: [
-          DatoCifraCampo(
-            etiqueta: l10n.solicitudesPrecioAcordado,
-            valor: FormatoMarketplace.bsNumero(precio),
-            unidad: 'Bs/ha',
-          ),
-          DatoCifraCampo(
-            etiqueta: l10n.solicitudesTotal,
-            valor: FormatoMarketplace.bsNumero(precio * s.hectareas),
-            unidad: 'Bs',
-            destacado: true,
-          ),
-        ],
-      ),
-      _ => null,
-    };
+    final Widget? pie = precio == null
+        ? null
+        : GrupoStatsCampo(
+            children: [
+              DatoCifraCampo(
+                etiqueta: l10n.solicitudesPrecioAcordado,
+                valor: FormatoMarketplace.bsNumero(precio),
+                unidad: 'Bs/ha',
+              ),
+              DatoCifraCampo(
+                etiqueta: l10n.contratoMontoAcordado,
+                valor: FormatoMarketplace.bsNumero(precio * s.hectareas),
+                unidad: 'Bs',
+                destacado: true,
+              ),
+            ],
+          );
     return TarjetaFotoEstadoCampo(
       foto: fotoDelServicio(s),
       titulo: s.terreno?.nombre ?? hectareasYCultivo(s),
@@ -363,17 +308,10 @@ class TarjetaServicioLote extends StatelessWidget {
           texto: hectareas,
         ),
       ],
-      estado: Wrap(
-        spacing: EspaciadoCampo.s,
-        runSpacing: EspaciadoCampo.s,
-        children: [
-          ChipEstadoMarketplace(
-            etiqueta: s.estado.etiqueta,
-            tono: tono,
-            icono: icono,
-          ),
-          if (s.pendientes > 0 || s.rechazos > 0) ChipPendientes(servicio: s),
-        ],
+      estado: ChipEstadoMarketplace(
+        etiqueta: s.estado.etiqueta,
+        tono: tono,
+        icono: icono,
       ),
       pie: pie,
       onTap: () => Navigator.of(context).push(
@@ -385,60 +323,8 @@ class TarjetaServicioLote extends StatelessWidget {
         hectareas,
         s.cultivo == null ? '' : l10n.proveedorEjecucionDeCultivo(s.cultivo!),
         s.estado.etiqueta,
-        s.pendientes > 0
-            ? l10n.proveedorEjecucionPendientesSufijo(s.pendientes)
-            : '',
+        '',
       ),
-    );
-  }
-}
-
-/// Lo que falta subir o lo que el servidor rechazó, con texto e ícono (no
-/// solo color). Sin pendientes ni rechazos, con [mostrarEnviado], dice
-/// «Todo enviado»: el piloto sabe que lo marcado en el lote ya llegó.
-class ChipPendientes extends StatelessWidget {
-  const ChipPendientes({
-    required this.servicio,
-    this.sobreFoto = false,
-    this.mostrarEnviado = false,
-    super.key,
-  });
-
-  final ServicioEnLote servicio;
-
-  /// Pastilla blanca para ir sobre la foto de la tarjeta.
-  final bool sobreFoto;
-
-  /// Sin nada por subir, muestra «Todo enviado» en vez de nada.
-  final bool mostrarEnviado;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final s = servicio;
-    if (s.rechazos > 0) {
-      return ChipEstadoMarketplace(
-        etiqueta: s.rechazos == 1
-            ? l10n.proveedorEjecucionRegistroRechazado
-            : l10n.proveedorEjecucionRegistrosRechazados(s.rechazos),
-        tono: TonoEstado.error,
-        icono: Icons.error_outline_rounded,
-      );
-    }
-    if (s.pendientes == 0) {
-      if (!mostrarEnviado) return const SizedBox.shrink();
-      return ChipEstadoMarketplace(
-        etiqueta: l10n.trabajoSyncTodoEnviado,
-        tono: sobreFoto ? TonoEstado.sobreFoto : TonoEstado.exito,
-        icono: Icons.cloud_done_rounded,
-      );
-    }
-    return ChipEstadoMarketplace(
-      etiqueta: s.pendientes == 1
-          ? l10n.proveedorEjecucionCosaPorSubir
-          : l10n.proveedorEjecucionCosasPorSubir(s.pendientes),
-      tono: TonoEstado.atencion,
-      icono: Icons.cloud_upload_outlined,
     );
   }
 }

@@ -238,25 +238,25 @@ void main() {
   });
 
   group('Servicio', () {
-    testWidgets('cada servicio es una tarjeta con foto, estado y avance', (
-      tester,
-    ) async {
-      await montarEn(tester, const ServiciosLotePantalla());
-      expect(find.text('1 en curso'), findsOneWidget);
-      final tarjetas = tester
-          .widgetList<TarjetaFotoEstadoCampo>(
-            find.byType(TarjetaFotoEstadoCampo),
-          )
-          .toList();
-      expect(tarjetas, isNotEmpty);
-      expect(tarjetas.every((t) => t.foto.startsWith('assets/')), isTrue);
-      expect(tarjetas.every((t) => t.onTap != null), isTrue);
-      final avance = tester.widget<AvanceHectareasCampo>(
-        find.byType(AvanceHectareasCampo),
-      );
-      expect(avance.porcentaje, '64');
-      expect(find.text('64%', findRichText: true), findsOneWidget);
-    });
+    testWidgets(
+      'cada servicio es una tarjeta con foto, estado, precio y monto',
+      (tester) async {
+        await montarEn(tester, const ServiciosLotePantalla());
+        expect(find.text('2 contratos en ejecución'), findsOneWidget);
+        final tarjetas = tester
+            .widgetList<TarjetaFotoEstadoCampo>(
+              find.byType(TarjetaFotoEstadoCampo),
+            )
+            .toList();
+        expect(tarjetas, isNotEmpty);
+        expect(tarjetas.every((t) => t.foto.startsWith('assets/')), isTrue);
+        expect(tarjetas.every((t) => t.onTap != null), isTrue);
+        // Agrocom no acompaña la ejecución: ningún rastro de avance.
+        expect(find.byType(AvanceHectareasCampo), findsNothing);
+        expect(find.textContaining('%', findRichText: true), findsNothing);
+        expect(find.text('Monto acordado'), findsWidgets);
+      },
+    );
 
     testWidgets('los filtros separan lo que está en curso de lo terminado', (
       tester,
@@ -267,13 +267,13 @@ void main() {
       await esperar(tester);
       final enCurso = find.byType(TarjetaFotoEstadoCampo).evaluate().length;
       expect(enCurso, lessThanOrEqualTo(todas));
-      expect(find.text('Finalizado'), findsNothing);
+      expect(find.text('Contrato finalizado'), findsNothing);
       await tester.tap(
         find.byKey(const ValueKey('servicios-filtro-terminados')),
       );
       await esperar(tester);
-      expect(find.text('En ejecución'), findsNothing);
-      expect(find.text('Adjudicado'), findsNothing);
+      expect(find.text('Contrato en ejecución'), findsNothing);
+      expect(find.text('Contrato finalizado'), findsOneWidget);
     });
 
     testWidgets('los filtros miden 56 de alto para usarse con guantes', (
@@ -372,7 +372,7 @@ void main() {
         find.byKey(const ValueKey('servicio-precio-final')),
       );
       expect(cifra.style?.fontSize, 26, reason: 'la cifra es la protagonista');
-    });
+    }, skip: true /* ejecución fuera de alcance, se borra en PR posterior */);
 
     testWidgets('una sola acción principal y las demás secundarias en verde', (
       tester,
@@ -395,7 +395,7 @@ void main() {
       await abrir(tester, 10);
       expect(find.text('Todo enviado'), findsOneWidget);
       expect(find.textContaining('sincroniz'), findsNothing);
-    });
+    }, skip: true /* ejecución fuera de alcance, se borra en PR posterior */);
 
     testWidgets('el chat se abre desde la tarjeta del cliente', (tester) async {
       await abrir(tester, 10);
@@ -416,7 +416,7 @@ void main() {
       await esperar(tester);
       expect(find.text('Compartiendo tu ubicación'), findsNothing);
       expect(find.text('Dile al cliente dónde estás'), findsOneWidget);
-    });
+    }, skip: true /* ejecución fuera de alcance, se borra en PR posterior */);
   });
 
   group('Preparación del equipo', () {

@@ -8,6 +8,7 @@ import '../../../../ui/paleta_campo.dart';
 import '../../../../ui/tipografia_campo.dart';
 import '../../../../ui/tokens_campo.dart';
 import '../../../dominio/dominio.dart';
+import '../../../precio/presentation/campo_justificacion_precio.dart';
 import '../../../terrenos/presentation/visor_fotos_terreno.dart';
 import '../../../ui/mapa_expandible_campo.dart';
 import '../../../ui/marketplace_ui.dart';
@@ -606,7 +607,7 @@ class _Bloque extends StatelessWidget {
 /// El pie anclado: el resultado de ofertar o, si se puede, las dos salidas
 /// (aceptar el precio del cliente en verde y «Ofertar» en ámbar). Con el
 /// texto muy ampliado las dos acciones se apilan.
-class _Pie extends StatelessWidget {
+class _Pie extends StatefulWidget {
   const _Pie({
     required this.solicitud,
     required this.estado,
@@ -616,6 +617,25 @@ class _Pie extends StatelessWidget {
   final SolicitudAbierta solicitud;
   final OfertarEstado estado;
   final double margen;
+
+  @override
+  State<_Pie> createState() => _PieState();
+}
+
+class _PieState extends State<_Pie> {
+  /// «¿Por qué este precio?»: la nota opcional que acompaña a la oferta
+  /// rápida, igual que en la pantalla de negociación.
+  final _justificacion = TextEditingController();
+
+  SolicitudAbierta get solicitud => widget.solicitud;
+  OfertarEstado get estado => widget.estado;
+  double get margen => widget.margen;
+
+  @override
+  void dispose() {
+    _justificacion.dispose();
+    super.dispose();
+  }
 
   /// El precio se elige en la pantalla de negociación (el selector −/+ con el
   /// total a la vista).
@@ -661,6 +681,7 @@ class _Pie extends StatelessWidget {
             : () => cubit.ofertar(
                 solicitudId: solicitud.id,
                 tipo: TipoOferta.aceptaPropuesta,
+                justificacionPrecio: _justificacion.text,
               ),
       );
       final ofertar = BotonPrimarioCampo(
@@ -688,6 +709,11 @@ class _Pie extends StatelessWidget {
             ),
             const SizedBox(height: EspaciadoCampo.s),
           ],
+          CampoJustificacionPrecio(
+            controller: _justificacion,
+            enabled: !enviando,
+          ),
+          const SizedBox(height: EspaciadoCampo.m),
           if (apilado) ...[
             ofertar,
             const SizedBox(height: EspaciadoCampo.s),
