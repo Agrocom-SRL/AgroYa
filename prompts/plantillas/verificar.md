@@ -7,8 +7,8 @@ convenció; por eso esta verificación corre aparte.
 Los tests están congelados (`AGROCOM_TURNO_NOCHE=1`): si un test está mal, eso
 es un hallazgo, no algo que arregles.
 
-Cargá el skill `verificacion` siempre, y `protocolo-sync` si la tarea tocó
-`nucleo/sync`, `nucleo/db` o cualquier repositorio de outbox.
+Cargá el skill `verificacion` siempre, y `marketplace-politicas` si la tarea
+tocó negociación, contrato, rescisión o calificación.
 
 ## Qué mirar
 
@@ -34,15 +34,11 @@ Cargá el skill `verificacion` siempre, y `protocolo-sync` si la tarea tocó
    no cuenta como cobertura — decilo si lo ves.
 4. **Reglas de `CLAUDE.md`**: las invariantes físicas del lote (flavors
    `piloto` y `auxiliar`) y las políticas de UI, seguridad y marketplace. Mirá
-   con lupa las que toca el cambio. Las que más caro salen: la UI del lote lee
-   de `drift`, nunca de la red; `uuid_cliente` generado en el dispositivo y
-   nunca reutilizado entre reintentos; insertar y encolar en una sola
-   transacción; un solo rol escritor por tipo de registro; orden por
-   `secuencia` local; nada confirmado se reescribe; evidencias de menos de
-   300 KB; hectáreas y dinero nunca en `double`; prueba de replay intacta. En
-   marketplace: aceptar o rechazar una oferta pasa por la red y no por el
-   outbox; `cliente/`, `piloto/` y `auxiliar/` no se importan entre sí; el
-   flavor `cliente` no importa `nucleo/sync` ni `nucleo/db`. En seguridad:
+   con lupa las que toca el cambio. Las que más caro salen: hectáreas y dinero
+   nunca en `double`; un solo rol escritor por registro (la penalización es de
+   quien rescinde); la app no replica reglas del servidor. En marketplace:
+   aceptar, rechazar, rescindir y terminar pasan por la red y no se encolan;
+   `cliente/` y `piloto/` no se importan entre sí. En seguridad:
    ningún secreto, token ni ubicación en logs o en el repo. En UI: tokens de
    `nucleo/ui`, todos los estados, golden tests actualizados.
 5. **ADRs de `docs/decisiones/`** que el cambio toque.

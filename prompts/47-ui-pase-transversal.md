@@ -6,7 +6,7 @@
 
 Cargá `verificacion`, `flujo-git-pr`; `impeccable`, `design-taste-frontend` y `emil-design-eng` como criterio.
 
-1. Llevá a calidad premium las pantallas de los tres flavors, con una auditoría final (los tres flavors). Las funciones ya existen; esta tarea es de aspecto, jerarquía y detalle, sin cambiar blocs, repositorios ni `drift`.
+1. Llevá a calidad premium las pantallas de los tres flavors, con una auditoría final (los tres flavors). Las funciones ya existen; esta tarea es de aspecto, jerarquía y detalle, sin cambiar blocs ni repositorios.
 2. Primero mirá la pantalla corriendo en el emulador de Android o el simulador de iOS y anotá en `runs/47.md` qué sobra y qué falta. Después quitá antes que agregar: una acción principal, tres niveles de jerarquía, espacio generoso, un solo acento.
 3. Auditoría de consistencia: mismos patrones de navegación, mismos textos de error y vacío, mismas duraciones de movimiento.
 4. Auditoría de accesibilidad: recorrer cada pantalla con escala de texto 2.0 y revisar la semántica, y corregir lo que falle.

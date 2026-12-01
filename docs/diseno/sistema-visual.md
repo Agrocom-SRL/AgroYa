@@ -1,6 +1,6 @@
 # Sistema visual de DronAgro
 
-DronAgro (titular: Agrocom) es un marketplace de fumigación con drones: el cliente solicita un servicio, los proveedores (pilotos y dueños de drones) ofertan y lo ejecutan. La interfaz móvil es la fortaleza del producto y se publica en Android, iOS y iPad con dos flavors: `cliente` (online-first) y `piloto` (offline en el lote).
+DronAgro (titular: Agrocom) es un marketplace de fumigación con drones: el cliente solicita un servicio, los proveedores (pilotos y dueños de drones) ofertan y acuerdan el trabajo con el cliente. La interfaz móvil es la fortaleza del producto y se publica en Android, iOS y iPad con dos flavors: `cliente` (online-first) y `piloto` (también en línea).
 
 Este documento fija el lenguaje visual común. El código vive en `lib/nucleo/ui/`; la vitrina (`lib/nucleo/ui/vitrina_campo/`, pestaña **Sistema**) lo muestra corriendo; las capturas están en `docs/diseno/capturas/`. Las decisiones de librerías están en `docs/decisiones/0009-sistema-visual-y-librerias-ui.md`.
 
@@ -9,7 +9,7 @@ Este documento fija el lenguaje visual común. El código vive en `lib/nucleo/ui
 1. **Una acción principal por pantalla.** El botón verde ocupa el ancho completo y es el elemento de mayor peso. Todo lo demás es secundario.
 2. **Sin sobrecarga.** Un dato protagonista, un apoyo, una acción. Cada elemento adicional debe justificar el espacio que ocupa.
 3. **El contraste es una función, no un gusto.** Cada par de color tiene un ratio medido y un test que lo vigila.
-4. **El lote no tiene señal; la interfaz tampoco espera.** En piloto la pantalla cambia antes de que exista respuesta (datos desde `drift`, sin esqueletos). Solo el flavor cliente muestra esqueletos de carga.
+4. **Todo es en línea y la interfaz lo dice.** Mientras llega la respuesta se muestran esqueletos de carga; sin red, el banner «Sin señal» con una salida clara. Nada queda en cola.
 5. **Movimiento con propósito.** Se anima lo que explica un cambio de estado; no se anima lo que se repite cien veces al día.
 6. **Una sola voz visual.** Los dos flavors comparten tokens, componentes y modo por defecto (los dos arrancan en claro). El flavor cambia su propia paleta de claro y el tamaño táctil, no el lenguaje.
 
@@ -126,7 +126,7 @@ Reglas:
 2. Nada aparece desde escala 0: las entradas parten de 0,95 con opacidad.
 3. Solo se animan `transform` y `opacity`; no se animan dimensiones de layout en listas largas.
 4. **Reducción de movimiento.** Con "Reducir movimiento" (iOS) o "Quitar animaciones" (Android), `MovimientoCampo.duracion(context, d)` devuelve `Duration.zero`: los desplazamientos, escalas y el barrido del esqueleto se detienen. La opacidad y el color pueden seguir cambiando: reducir no es eliminar el feedback.
-5. Háptica (`HapticaCampo`): `seleccion` al cambiar una selección o tomar una foto, `confirmacion` al aceptar una oferta o confirmar un cierre o una incidencia, `alerta` en una oferta por vencer y en un error. Nunca es el único canal de feedback.
+5. Háptica (`HapticaCampo`): `seleccion` al cambiar una selección o tomar una foto, `confirmacion` al aceptar una oferta o confirmar «Trabajo terminado» o una rescisión, `alerta` en una oferta por vencer y en un error. Nunca es el único canal de feedback.
 6. Ningún elemento anima en bucle salvo el esqueleto de carga y el indicador de sincronización activa. Con movimiento reducido los dos quedan quietos.
 
 **Transiciones de página** (`TransicionesCampo`, `lib/nucleo/ui/transiciones_campo.dart`): `.detalle()` para navegación maestro→detalle (la página nueva entra desde la derecha, la actual se atenúa un poco) y `.modal()` para una pantalla completa que se apila (entra desde abajo con un fundido, como el mapa expandido). Ninguna pantalla construye su propia `PageRouteBuilder`; las dos respetan "reducir movimiento" cayendo a un fundido simple.
@@ -144,12 +144,11 @@ Catálogo `*Campo` en `lib/nucleo/ui/componentes/` (un solo import: `componentes
 | `EsqueletoCampo` | Marcador de carga con la forma del contenido; estático con movimiento reducido. Solo en lecturas en línea: flavor cliente y superficie del proveedor (ofertas, perfil, drones). |
 | `NavegacionAdaptativaCampo` | Barra inferior en teléfono; riel lateral en iPad y tabletas (extendido en horizontal); contenido acotado a 720 px. |
 | `BarraAccionesCampo` | Acciones ancladas al borde inferior de una pantalla del lote: principal abajo, secundaria encima, nota de apoyo opcional. Respeta el área segura. |
-| `EstadoSyncCampo` | Pastilla de estado de sincronización con ícono y texto en mono: «En el dispositivo», «Sincronizando», «Sincronizado», «Sin sincronizar». |
 | `GrupoStatsCampo` | Fila de `StatChipCampo` que se apila cuando el ancho no alcanza para el texto escalado. |
 | `BurbujaNegociacionCampo` | Una ronda de la negociación: cliente a la izquierda, piloto a la derecha, «R# · QUIÉN», Bs/ha, total y barra de rondas con el turno en ámbar. |
 | `TicketPedidoCampo` | Ticket con cabecera grafito (número y estado en ámbar), filas clave/valor (`FilaTicketCampo`), separador punteado y total. |
 | `PostItOfertaCampo` | Oferta de un piloto como post-it dibujado en código: esquina doblada, giro de 1° (sin giro con movimiento reducido) e insignia «ELEGIDO». |
-| `CollageFotosCampo` | Foto grande, foto y bloque ámbar con el dato de avance, con la hora en mono sobre cada foto. |
+| `CollageFotosCampo` | Foto grande, foto y bloque ámbar con un dato, con la hora en mono sobre cada foto. |
 | `BannerSinSenalCampo` | Franja ámbar superior «Sin señal · …» con ícono. |
 | `StepperCampo` | Entero ±1 con la cifra en mono y botones de 56 px (72 px en campo). |
 | `HojaInferiorCampo` | Hoja inferior de radio 32 con manija de 36×4; `mostrarHojaInferiorCampo` la abre como modal. El contenido va en un scroll acotado al 90 % del alto: con el texto al 200 % se desplaza, nunca desborda. |
@@ -180,11 +179,11 @@ Los botones principales y secundarios del tema (`FilledButton`, `OutlinedButton`
 
 **Ofertas recibidas (cliente).** Lista de las ofertas de una solicitud, cada una con el nombre del piloto, su calificación, el precio por hectárea, el dron, el requisito que no cumple si lo hay y el vencimiento. El orden recomendado es del servidor (propios primero, luego calificación) y el cliente lo cambia. Aceptar es la acción principal de la oferta vigente; contraofertar y rechazar son secundarias. Solo se habilita lo que el servidor permite según el autor y el estado de la oferta. Sin ofertas, el estado vacío explica que los pilotos las verán en el mapa y que el cliente recibirá un aviso.
 
-**Mapa de seguimiento (cliente).** Mapa a pantalla completa con una hoja inferior arrastrable (peek 30 %, expandida 70 %): estado del servicio, piloto, calificación y avance. Un punto marca la última ubicación del piloto, sin estela; con movimiento reducido salta a la posición nueva. Ninguna decoración sobre el mapa salvo controles de zoom y recentrado a 48 px.
+**Mapa del contrato (cliente).** Mapa del lote a pantalla completa con una hoja inferior arrastrable (peek 30 %, expandida 70 %): estado del contrato, piloto, dron, monto acordado y calificación. Ninguna decoración sobre el mapa salvo controles de zoom y recentrado a 48 px.
 
 **Oferta en el mapa (proveedor).** Cada solicitud abierta es un marcador con el precio por hectárea escrito; el detalle muestra ubicación (departamento, provincia, municipio, comunidad), hectáreas, cultivo, producto, fecha y los requisitos del cliente. Jerarquía: precio propuesto como título; aceptarlo o contraofertar abajo (56 px, ancho completo). En «Mis ofertas» se ordena por quién tiene el turno. La oferta que ya no está vigente y la solicitud ya adjudicada quedan a la vista con un texto neutro, sin color de error. Ofertar y responder requieren red: si no hay señal, el botón muestra el estado y no se queda a medias.
 
-**Línea de tiempo del servicio (cliente).** Seis puntos en vertical: publicada, ofertas, piloto elegido, fumigación, precio final y calificación. Solo el punto en curso lleva su explicación; los demás quedan en una línea. El nodo hecho lleva una tilde, el actual un punto sobre el acento y el pendiente un anillo vacío: el estado no depende solo del color.
+**Línea de tiempo del servicio (cliente).** Cinco puntos en vertical: publicada, ofertas, piloto elegido, trabajo terminado y calificación. Solo el punto en curso lleva su explicación; los demás quedan en una línea. El nodo hecho lleva una tilde, el actual un punto sobre el acento y el pendiente un anillo vacío: el estado no depende solo del color.
 
 **Evidencias y acta (cliente).** Superficie confirmada como dato protagonista, estado del acta con ícono y texto, datos de la aplicación y grilla de evidencias con la leyenda debajo de cada foto. La acción principal es dar la conformidad, con una confirmación en hoja; reportar un problema es la acción secundaria en texto.
 
@@ -194,10 +193,8 @@ Los botones principales y secundarios del tema (`FilledButton`, `OutlinedButton`
 
 **Mis drones (proveedor).** Una tarjeta por dron: modelo, matrícula, propiedad y tanque; estado con chip; ciclos de batería con barra y los ciclos que quedan. Desde tres cuartos de vida útil la barra pasa a ámbar y el texto pide planificar el recambio. Primero se listan los drones que piden atención.
 
-**Servicio adjudicado (piloto).** El servicio vigente arriba y grande: estado, lote, hectáreas y precio acordado, con la acción principal anclada abajo. Debajo, los próximos y los terminados como filas tocables de al menos 56 px. Lo que se hace en el lote es subir fotos de avance, marcar el progreso y cerrar; todo se lee de `drift` y el registro queda en el dispositivo hasta que hay señal (ADR 0018).
+**Contrato (piloto).** El contrato vigente arriba y grande: estado, lote, hectáreas, precio y monto acordados y el contacto del cliente, con «Escribir al cliente» anclado abajo. Debajo, los próximos y los terminados como filas tocables de al menos 56 px. Todo se lee en línea; lo que se hace en el lote no se registra en la app (ADR 0018 y 0030).
 
-
-**Incidencia con foto.** Tipo en un selector segmentado, descripción opcional y la foto obligatoria con el hueco en ámbar mientras falte. «Guardar incidencia» anclado abajo, habilitado recién con tipo y foto.
 
 ## 10. Reglas por plataforma
 
@@ -221,6 +218,6 @@ Los botones principales y secundarios del tema (`FilledButton`, `OutlinedButton`
 - [ ] Ninguna animación supera 300 ms salvo entrada de pantalla u hoja.
 - [ ] Cada ícono sin texto tiene etiqueta accesible; el estado nunca depende solo del color.
 - [ ] Estados cubiertos: cargando (esqueleto en cliente), vacío, error, sin conexión.
-- [ ] En piloto lee de `drift` y escribe en el outbox; no espera a la red.
+- [ ] En piloto y en cliente la acción se confirma con el servidor: muestra carga, éxito, error y sin red, y no encola nada.
 - [ ] Dinero y hectáreas en tipo decimal exacto; nunca `double`.
 - [ ] Tiene test de widget y, si es un componente, golden test.

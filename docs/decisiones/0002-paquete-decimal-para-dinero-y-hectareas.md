@@ -4,7 +4,7 @@
 
 ## Contexto
 
-La invariante 9 de `CLAUDE.md` de este repo prohíbe `double`/`float` para dinero y hectáreas — espejo del lado servidor, donde `agrocom-api` usa `DECIMAL` (nunca `float`) — y explícitamente advierte "no asumir que alcanza sin confirmar qué paquete Dart se adopta antes de introducir el primer cálculo". `docs/api/openapi.yaml` de `agrocom-api` confirma el mismo criterio del lado contrato: la descripción general del spec declara "Dinero y hectáreas viajan como string decimal, nunca como número de punto flotante", y cada campo `DECIMAL` del modelo de datos relevante para esta app (dosis, litros de caldo, hectáreas declaradas y acumuladas, límites climáticos y de vuelo) está anotado explícitamente como "DECIMAL como string" en la especificación de cada endpoint. Este repo necesita fijar, antes del primer cálculo real, qué tipo Dart representa esos valores tanto al deserializar el JSON de la API como al mostrarlos en pantalla.
+La regla de dinero y hectáreas de `CLAUDE.md` de este repo prohíbe `double`/`float` para dinero y hectáreas — espejo del lado servidor, donde `agrocom-api` usa `DECIMAL` (nunca `float`) — y explícitamente advierte "no asumir que alcanza sin confirmar qué paquete Dart se adopta antes de introducir el primer cálculo". `docs/api/openapi.yaml` de `agrocom-api` confirma el mismo criterio del lado contrato: la descripción general del spec declara "Dinero y hectáreas viajan como string decimal, nunca como número de punto flotante", y cada campo `DECIMAL` del modelo de datos relevante para esta app (dosis, litros de caldo, hectáreas declaradas y acumuladas, límites climáticos y de vuelo) está anotado explícitamente como "DECIMAL como string" en la especificación de cada endpoint. Este repo necesita fijar, antes del primer cálculo real, qué tipo Dart representa esos valores tanto al deserializar el JSON de la API como al mostrarlos en pantalla.
 
 ## Decisión
 
@@ -21,5 +21,5 @@ Se define un `JsonConverter<Decimal, String>` en `lib/nucleo/tipos/decimal_json_
 ## Consecuencias
 
 - Todo cálculo mostrado en pantalla o serializado hacia la API pasa por `Decimal`, nunca por aritmética de `double` intermedia.
-- `modelo-datos-flutter` debe reutilizar este mismo paquete (no reinventar otro) el día que agregue la primera columna decimal de negocio en `drift`, y crear en ese momento el `TypeConverter` equivalente al `JsonConverter` ya definido acá.
+- `modelo-datos-flutter` debe reutilizar este mismo paquete (no reinventar otro) cada vez que un modelo necesite un valor decimal de negocio, con el `JsonConverter` ya definido acá.
 - `flutter-ui` no debería formatear un `Decimal` convirtiéndolo primero a `double` para mostrarlo — el paquete `decimal` expone su propio formateo; hacerlo así reintroduce el problema que esta decisión evita.

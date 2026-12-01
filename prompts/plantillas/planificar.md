@@ -84,8 +84,8 @@ trabajo: porque ninguna de las pendientes califica, o porque no queda ninguna
 pendiente.
 
 Las tareas de la lista "qué no delegar sin revisión línea por línea" de
-`CLAUDE.md` — **el motor de sync (`nucleo/sync`) y el esquema `drift`
-(`nucleo/db`)** — **sí se toman**, pero se marcan `critica=si`: su PR se
+`CLAUDE.md` — **la verificación de identidad, la rescisión y la penalización,
+el almacenamiento de tokens y la eliminación de cuenta** — **sí se toman**, pero se marcan `critica=si`: su PR se
 integra igual, pero queda anotado en `runs/revision-pendiente.txt` para que el
 usuario lo revise línea por línea sobre `develop`. No las saltees por críticas
 ni las degrades para que dejen de serlo.
@@ -116,7 +116,7 @@ línea, exactamente este formato:
   terminar la HU. Dimensionalo por el tamaño de la historia, no por miedo: 2
   para algo acotado, 4–5 para una HU de 2 días o más del plan de sprints. Si no
   lo ponés, son 5.
-- `critica=si` para lo de la lista de arriba (motor de sync, esquema drift).
+- `critica=si` para lo de la lista de arriba (verificación de identidad, rescisión y penalización, tokens).
 - `turno-noche=1` **siempre**. Lo que cambia por tarea es `descongela=`, con
   las zonas que esa tarea necesita escribir, separadas por coma:
 
@@ -145,15 +145,14 @@ antes del qué, cero relleno.
 Secciones:
 
 - **Qué hacer**: el objetivo en una frase, y después los pasos concretos. Decí
-  qué skills cargar (`verificacion` siempre; `protocolo-sync` si la tarea toca
-  `nucleo/sync`, `nucleo/db` o cualquier repositorio de outbox; `flujo-git-pr`
+  qué skills cargar (`verificacion` siempre; `marketplace-politicas` si la tarea toca
+  negociación, contrato, rescisión o calificación; `flujo-git-pr`
   antes de la rama/commit/PR). Nombrá los archivos que hay que tocar cuando ya
-  se sepan, y qué NO hay que tocar. Recordá la regla de `cliente/`, `piloto/` y
-  `auxiliar/`: no se importan entre sí, solo de `nucleo/`. Cubrí la HU entera: **todos**
+  se sepan, y qué NO hay que tocar. Recordá la regla de `cliente/` y `piloto/`: no se importan entre sí, solo de `nucleo/`. Cubrí la HU entera: **todos**
   sus criterios de aceptación del plan de sprints, cada uno con su test.
 - **Cómo repartir las etapas**: si la HU claramente no entra en una sesión,
-  sugerí el corte (p. ej. "etapa 1: esquema drift; etapa 2: motor de sync;
-  etapa 3: prueba de replay"). Es una sugerencia, no un contrato.
+  sugerí el corte (p. ej. "etapa 1: repositorio de red; etapa 2: cubit;
+  etapa 3: pantalla"). Es una sugerencia, no un contrato.
 - **Qué NO hacer**: los desvíos previsibles. Si en `runs/{{ID}}.md` quedó
   anotada una tentación (reabrir una decisión, ampliar el alcance), nombrala.
 - **Criterio de aceptación**: el comando, textual, y qué tiene que devolver.
