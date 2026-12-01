@@ -222,6 +222,60 @@ void main() {
       expect(ultimo.top, greaterThan(primero.top));
     });
 
+    testWidgets('la cápsula visible es compacta y el toque llega al borde del '
+        'área táctil', (tester) async {
+      var tocado = 0;
+      await montar(
+        tester,
+        Wrap(
+          children: [
+            FiltroChipCampo(
+              etiqueta: 'Todos',
+              seleccionado: false,
+              alto: 56,
+              onTap: () => tocado++,
+            ),
+          ],
+        ),
+      );
+      final area = tester.getRect(find.byType(FiltroChipCampo));
+      final visible = tester.getRect(
+        find.descendant(
+          of: find.byType(FiltroChipCampo),
+          matching: find.byType(AnimatedContainer),
+        ),
+      );
+      expect(area.height, greaterThanOrEqualTo(56));
+      expect(visible.height, FiltroChipCampo.altoVisible);
+      expect(visible.height, lessThanOrEqualTo(36));
+      await tester.tapAt(Offset(area.center.dx, area.top + 1));
+      await tester.tapAt(Offset(area.center.dx, area.bottom - 1));
+      expect(tocado, 2);
+    });
+
+    testWidgets('al 200 % la cápsula crece sin cortar el texto', (
+      tester,
+    ) async {
+      await montar(
+        tester,
+        FiltroChipCampo(
+          etiqueta: 'Terminados',
+          cifra: 3,
+          seleccionado: true,
+          onTap: () {},
+        ),
+        escala: 2,
+      );
+      expect(tester.takeException(), isNull);
+      final visible = tester.getSize(
+        find.descendant(
+          of: find.byType(FiltroChipCampo),
+          matching: find.byType(AnimatedContainer),
+        ),
+      );
+      expect(visible.height, greaterThan(FiltroChipCampo.altoVisible));
+    });
+
     testWidgets('el piloto pasa 56 de alto', (tester) async {
       await montar(
         tester,
