@@ -118,100 +118,100 @@ class _CuentaPantallaState extends State<CuentaPantalla> {
           context,
         ).push(MaterialPageRoute<void>(builder: (_) => pantalla));
         final miCuenta = SeccionesCuentaPerfil.filasMiCuenta(context);
-        return ListView(
-          padding: EdgeInsets.zero,
-          children: [
-            FotoPerfilProveedor(
-              child: Column(
-                children: [
-                  CabeceraPerfilCampo(
-                    imagen: ImagenesCampo.perfilCliente,
-                    alineacionImagen: const Alignment(-0.6, 0),
-                    accion: MenuConfiguracionCampo(bloqueo: widget.bloqueo),
-                    insignia: _InsigniaEstado(estado: cuenta.estado),
-                    avatar: AvatarFotoPerfil(
-                      iniciales: _iniciales(cuenta.nombre),
-                      nombre: cuenta.nombre,
-                      tamano: 88,
-                    ),
-                    nombre: cuenta.nombre,
-                    detalle: cuenta.empresa.isEmpty
-                        ? t.perfilClienteRol
-                        : '${t.perfilClienteRol} · ${cuenta.empresa}',
-                    // Solo lectura: las calificaciones se abren desde su
-                    // fila en «Actividad».
-                    extra: EstrellasPerfilCampo(
-                      key: const Key('perfil-estrellas'),
-                      valor: resumen.total == 0 ? 5 : resumen.promedio,
-                      total: resumen.total,
-                    ),
-                  ),
-                  const Padding(
-                    padding: EdgeInsets.symmetric(horizontal: EspaciadoCampo.l),
-                    child: AccionesFotoPerfil(compacta: true),
-                  ),
-                ],
+        return FotoPerfilProveedor(
+          child: CustomScrollView(
+            slivers: [
+              SliverCabeceraPerfilCampo(
+                imagen: ImagenesCampo.perfilCliente,
+                alineacionImagen: const Alignment(-0.6, 0),
+                accion: MenuConfiguracionCampo(bloqueo: widget.bloqueo),
+                insignia: _InsigniaEstado(estado: cuenta.estado),
+                avatar: AvatarFotoPerfil(
+                  iniciales: _iniciales(cuenta.nombre),
+                  nombre: cuenta.nombre,
+                  tamano: 88,
+                ),
+                nombre: cuenta.nombre,
+                detalle: cuenta.empresa.isEmpty
+                    ? t.perfilClienteRol
+                    : '${t.perfilClienteRol} · ${cuenta.empresa}',
+                // Solo lectura: las calificaciones se abren desde su
+                // fila en «Actividad».
+                extra: EstrellasPerfilCampo(
+                  key: const Key('perfil-estrellas'),
+                  valor: resumen.total == 0 ? 5 : resumen.promedio,
+                  total: resumen.total,
+                ),
               ),
-            ),
-            Padding(
-              padding: const EdgeInsets.all(EspaciadoCampo.l),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: EntradaCampo.escalonar([
-                  CifrasPerfilCampo(
-                    cifras: [
-                      (
-                        valor: '${d.lotes.length}',
-                        etiqueta: t.perfilClienteEstadLotes,
-                      ),
-                      (
-                        valor: '${cuenta.serviciosTotales}',
-                        etiqueta: t.perfilClienteEstadServicios,
-                      ),
-                      (
-                        valor: FormatoMarketplace.hectareasNumero(hectareas),
-                        etiqueta: t.perfilCli2EstadHectareas,
-                      ),
-                    ],
-                  ),
-                  if (miCuenta.isNotEmpty) ...[
-                    const SizedBox(height: EspaciadoCampo.xl),
-                    GrupoFilasCampo(
-                      titulo: t.perfilR3MiCuenta,
-                      filas: miCuenta,
-                    ),
-                  ],
-                  const SizedBox(height: EspaciadoCampo.xl),
-                  GrupoFilasCampo(
-                    titulo: t.perfilGrupoActividad,
-                    filas: [
-                      FilaAjusteCampo(
-                        clave: const Key('perfil-calificaciones'),
-                        icono: Icons.star_outline_rounded,
-                        titulo: t.perfilUxCalificacionesTitulo,
-                        detalle: resumen.total == 0
-                            ? t.perfilCliCalificacionesSinDatos
-                            : t.perfilCliCalificacionesDetalle(
-                                promedio,
-                                resumen.total,
-                              ),
-                        alToque: () =>
-                            abrir(CalificacionesPantalla(resumen: resumen)),
-                      ),
-                      if (cuenta.empresa.isNotEmpty && conContactos)
-                        const _FilaContactos(),
-                    ],
-                  ),
-                  if (widget.alCerrarSesion != null) ...[
-                    const SizedBox(height: EspaciadoCampo.xl),
-                    GrupoPrivacidadPerfil(alCerrarSesion: _salir),
-                    const SizedBox(height: EspaciadoCampo.xl),
-                    BotonCerrarSesionPerfil(alSalir: _salir),
-                  ],
-                ]),
+              const SliverToBoxAdapter(
+                child: Padding(
+                  padding: EdgeInsets.symmetric(horizontal: EspaciadoCampo.l),
+                  child: AccionesFotoPerfil(compacta: true),
+                ),
               ),
-            ),
-          ],
+              SliverPadding(
+                padding: const EdgeInsets.all(EspaciadoCampo.l),
+                sliver: SliverList(
+                  delegate: SliverChildListDelegate(
+                    EntradaCampo.escalonar([
+                      CifrasPerfilCampo(
+                        cifras: [
+                          (
+                            valor: '${d.lotes.length}',
+                            etiqueta: t.perfilClienteEstadLotes,
+                          ),
+                          (
+                            valor: '${cuenta.serviciosTotales}',
+                            etiqueta: t.perfilClienteEstadServicios,
+                          ),
+                          (
+                            valor: FormatoMarketplace.hectareasNumero(
+                              hectareas,
+                            ),
+                            etiqueta: t.perfilCli2EstadHectareas,
+                          ),
+                        ],
+                      ),
+                      if (miCuenta.isNotEmpty) ...[
+                        const SizedBox(height: EspaciadoCampo.xl),
+                        GrupoFilasCampo(
+                          titulo: t.perfilR3MiCuenta,
+                          filas: miCuenta,
+                        ),
+                      ],
+                      const SizedBox(height: EspaciadoCampo.xl),
+                      GrupoFilasCampo(
+                        titulo: t.perfilGrupoActividad,
+                        filas: [
+                          FilaAjusteCampo(
+                            clave: const Key('perfil-calificaciones'),
+                            icono: Icons.star_outline_rounded,
+                            titulo: t.perfilUxCalificacionesTitulo,
+                            detalle: resumen.total == 0
+                                ? t.perfilCliCalificacionesSinDatos
+                                : t.perfilCliCalificacionesDetalle(
+                                    promedio,
+                                    resumen.total,
+                                  ),
+                            alToque: () =>
+                                abrir(CalificacionesPantalla(resumen: resumen)),
+                          ),
+                          if (cuenta.empresa.isNotEmpty && conContactos)
+                            const _FilaContactos(),
+                        ],
+                      ),
+                      if (widget.alCerrarSesion != null) ...[
+                        const SizedBox(height: EspaciadoCampo.xl),
+                        GrupoPrivacidadPerfil(alCerrarSesion: _salir),
+                        const SizedBox(height: EspaciadoCampo.xl),
+                        BotonCerrarSesionPerfil(alSalir: _salir),
+                      ],
+                    ]),
+                  ),
+                ),
+              ),
+            ],
+          ),
         );
       },
     );
