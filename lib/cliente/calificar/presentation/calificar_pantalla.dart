@@ -262,12 +262,11 @@ class CalificarPantalla extends StatelessWidget {
     );
   }
 
-  /// «El Tajibo Norte · 118 ha · Bs 7.552», con lo ejecutado y lo acordado
-  /// cuando el servidor ya los congeló.
+  /// «El Tajibo Norte · 118 ha · Bs 7.552», con las hectáreas y el monto
+  /// acordados.
   static String _resumen(Solicitud s) {
-    final ejecutadas = s.hectareasEjecutadas ?? s.hectareas;
-    return '${s.lote.nombre} · ${FormatoMarketplace.hectareas(ejecutadas)}'
-        ' · ${FormatoMarketplace.bs(s.totalAPagar)}';
+    return '${s.lote.nombre} · ${FormatoMarketplace.hectareas(s.hectareas)}'
+        ' · ${FormatoMarketplace.bs(s.montoAcordado ?? s.totalEstimado)}';
   }
 }
 

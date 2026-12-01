@@ -1,33 +1,27 @@
-import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../l10n/app_localizations.dart';
-import '../../../nucleo/marketplace/pago/presentation/tarjetas_pago.dart';
 import '../../../nucleo/marketplace/ui/marketplace_ui.dart';
-import '../../../nucleo/ui/colores_campo.dart';
 import '../../../nucleo/ui/componentes/componentes_campo.dart';
 import '../../../nucleo/ui/paleta_campo.dart';
 import '../../../nucleo/ui/tipografia_campo.dart';
 import '../../../nucleo/ui/tokens_campo.dart';
+import '../../calificar/presentation/calificar_pantalla.dart';
 import '../../comun/presentation/cabecera_pagina_cliente.dart';
 import '../../comun/presentation/estado_falla.dart';
 import '../../comun/presentation/fila_dato.dart';
-import '../../comun/presentation/foto_remota.dart';
 import '../../comun/presentation/linea_tiempo_solicitud.dart';
 import '../../solicitudes/domain/solicitud.dart';
 import '../../solicitudes/domain/solicitudes_repositorio.dart';
-import '../domain/seguimiento.dart';
-import '../domain/seguimiento_repositorio.dart';
 import 'chat_pantalla.dart';
-import 'mapa_ubicacion_piloto.dart';
-import 'precio_final_pantalla.dart';
+import 'dialogos_contrato.dart';
 import 'seguimiento_cubit.dart';
 
-/// Seguimiento simple de un servicio adjudicado: cuánto lleva el piloto, las
-/// fotos que subió, su última ubicación (un punto, sin ruta ni tiempo
-/// estimado) y el acceso al chat. Lo operativo se acuerda en persona; la app
-/// es el nexo y registra el estado (ADR 0017).
+/// El contrato de un servicio adjudicado: el piloto con su contacto, el
+/// precio y el monto acordados, las fechas y el chat. El cliente marca
+/// «Trabajo terminado» al final, o rescinde con un motivo. Agrocom no sigue
+/// la ejecución en el lote: lo operativo se acuerda en persona.
 class SeguimientoPantalla extends StatelessWidget {
   const SeguimientoPantalla({
     required this.solicitudId,
@@ -38,7 +32,8 @@ class SeguimientoPantalla extends StatelessWidget {
 
   final String solicitudId;
 
-  /// Reloj para «hace 2 min»; en pruebas, uno fijo.
+  /// Reloj para decidir si el contrato ya está en ejecución; en pruebas, uno
+  /// fijo.
   final DateTime Function()? reloj;
 
   /// Cada cuánto se vuelve a leer; `null` lo apaga.
@@ -47,9 +42,9 @@ class SeguimientoPantalla extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final ahora = (reloj ?? DateTime.now)();
     return BlocProvider(
       create: (context) => SeguimientoCubit(
-        seguimiento: context.read<SeguimientoRepositorio>(),
         solicitudes: context.read<SolicitudesRepositorio>(),
         solicitudId: solicitudId,
         intervalo: intervalo,
@@ -61,22 +56,13 @@ class SeguimientoPantalla extends StatelessWidget {
             children: [
               CabeceraPaginaCliente(
                 titulo:
-                    estado.solicitud?.lote.nombre ??
-                    l10n.seguimientoSeguimiento,
+                    estado.solicitud?.lote.nombre ?? l10n.seguimientoContrato,
                 pastillas: [
                   if (estado.solicitud != null)
-                    estado.solicitud!.estado.terminada
-                        ? PastillaCabecera(
-                            l10n.seguimientoServicioTerminado2,
-                            icono: Icons.check_circle_outline_rounded,
-                          )
-                        : PastillaCabecera(
-                            l10n.seguimientoServicioCurso,
-                            icono: Icons.timelapse_rounded,
-                          ),
+                    _pastilla(l10n, estado.solicitud!, ahora),
                 ],
               ),
-              Expanded(child: _cuerpo(context, l10n, estado)),
+              Expanded(child: _cuerpo(context, l10n, estado, ahora)),
             ],
           ),
         ),
@@ -84,10 +70,43 @@ class SeguimientoPantalla extends StatelessWidget {
     );
   }
 
+  static PastillaCabecera _pastilla(
+    AppLocalizations l10n,
+    Solicitud s,
+    DateTime ahora,
+  ) {
+    if (s.rescindida) {
+      return PastillaCabecera(
+        l10n.seguimientoContratoRescindido,
+        icono: Icons.cancel_outlined,
+      );
+    }
+    if (s.estado.terminada) {
+      return PastillaCabecera(
+        l10n.seguimientoTrabajoTerminado,
+        icono: Icons.check_circle_outline_rounded,
+      );
+    }
+    return PastillaCabecera(
+      _enEjecucion(s, ahora)
+          ? l10n.seguimientoContratoEnEjecucion
+          : l10n.seguimientoContratoAdjudicado,
+      icono: Icons.handshake_outlined,
+    );
+  }
+
+  /// En ejecución desde que el servidor lo marca o desde el día acordado.
+  static bool _enEjecucion(Solicitud s, DateTime ahora) {
+    if (s.estado == EstadoSolicitud.enEjecucion) return true;
+    final desde = s.ventanaDesde;
+    return !DateTime(desde.year, desde.month, desde.day).isAfter(ahora);
+  }
+
   Widget _cuerpo(
     BuildContext context,
     AppLocalizations l10n,
     SeguimientoEstado estado,
+    DateTime ahora,
   ) => AnimatedSwitcher(
     duration: MovimientoCampo.duracion(context, MovimientoCampo.media),
     switchInCurve: MovimientoCampo.entrada,
@@ -96,11 +115,11 @@ class SeguimientoPantalla extends StatelessWidget {
       FaseSeguimiento.error => EstadoFalla(
         key: const ValueKey('error'),
         sinConexion: estado.sinConexion,
-        queNoCargo: l10n.seguimientoSeguimiento2,
+        queNoCargo: l10n.seguimientoContrato2,
         alReintentar: context.read<SeguimientoCubit>().cargar,
       ),
       FaseSeguimiento.noEncontrado => EstadoVacioMarketplace(
-        key: ValueKey('no-encontrado'),
+        key: const ValueKey('no-encontrado'),
         icono: Icons.search_off_rounded,
         titulo: l10n.seguimientoEncontramosEsteServicio,
         detalle: l10n.seguimientoVuelveSolicitudesAbreloNuevo,
@@ -108,42 +127,113 @@ class SeguimientoPantalla extends StatelessWidget {
       FaseSeguimiento.listo => _Contenido(
         key: const ValueKey('contenido'),
         estado: estado,
-        reloj: reloj ?? DateTime.now,
+        ahora: ahora,
       ),
     },
   );
 }
 
 class _Contenido extends StatelessWidget {
-  const _Contenido({required this.estado, required this.reloj, super.key});
+  const _Contenido({required this.estado, required this.ahora, super.key});
 
   final SeguimientoEstado estado;
-  final DateTime Function() reloj;
+  final DateTime ahora;
+
+  Future<void> _terminar(BuildContext context, Solicitud s) async {
+    final cubit = context.read<SeguimientoCubit>();
+    if (!await confirmarTrabajoTerminado(context)) return;
+    if (await cubit.finalizar() && context.mounted) {
+      await _calificar(context, cubit.state.solicitud ?? s);
+    }
+  }
+
+  Future<void> _rescindir(BuildContext context, Solicitud s) async {
+    final cubit = context.read<SeguimientoCubit>();
+    final motivo = await pedirMotivoRescision(context);
+    if (motivo == null) return;
+    if (await cubit.rescindir(motivo) && context.mounted) {
+      await _calificar(context, cubit.state.solicitud ?? s);
+    }
+  }
+
+  Future<void> _calificar(BuildContext context, Solicitud s) async {
+    final cubit = context.read<SeguimientoCubit>();
+    if (await abrirCalificar(context, s)) await cubit.actualizar();
+  }
+
+  /// Los pasos del contrato: piloto confirmado, contrato en ejecución,
+  /// trabajo terminado (lo marca el cliente) y calificación.
+  static List<HitoSolicitud> _hitos(
+    AppLocalizations l10n,
+    Solicitud s,
+    DateTime ahora,
+  ) {
+    final terminada = s.estado.terminada;
+    final rescindida = s.rescindida;
+    final enEjecucion = SeguimientoPantalla._enEjecucion(s, ahora);
+    final calificada =
+        s.estado == EstadoSolicitud.calificada || s.puntajeDelCliente != null;
+    return [
+      HitoSolicitud(
+        clave: 'piloto',
+        estado: EstadoHito.hecho,
+        titulo: l10n.seguimientoPilotoConfirmado,
+        detalle: s.nombreProveedor ?? l10n.seguimientoElPiloto,
+        momento: s.momentoDe(EstadoSolicitud.adjudicada),
+      ),
+      HitoSolicitud(
+        clave: 'contrato',
+        estado: terminada || rescindida
+            ? EstadoHito.hecho
+            : enEjecucion
+            ? EstadoHito.actual
+            : EstadoHito.pendiente,
+        titulo: l10n.seguimientoContratoEnEjecucion,
+        detalle: l10n.seguimientoPeriodoAcordado(
+          FormatoMarketplace.fechaCorta(s.ventanaDesde),
+          FormatoMarketplace.fechaCorta(s.ventanaHasta),
+        ),
+      ),
+      HitoSolicitud(
+        clave: 'terminado',
+        estado: terminada ? EstadoHito.hecho : EstadoHito.pendiente,
+        titulo: l10n.seguimientoTrabajoTerminado,
+        detalle: l10n.seguimientoLoMarcasTu,
+        momento: s.momentoDe(EstadoSolicitud.finalizada),
+      ),
+      HitoSolicitud(
+        clave: 'calificacion',
+        estado: calificada ? EstadoHito.hecho : EstadoHito.pendiente,
+        titulo: l10n.seguimientoCalificacionHito,
+        detalle: l10n.seguimientoCuentaComoTeFue,
+      ),
+    ];
+  }
+
+  String? _mensajeFallo(AppLocalizations l10n) => switch (estado.fallo) {
+    FalloContrato.sinConexion => l10n.seguimientoAccionSinConexion,
+    FalloContrato.noPermitido => l10n.seguimientoAccionNoPermitida,
+    FalloContrato.rechazada => l10n.seguimientoAccionFallo,
+    null => null,
+  };
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final paleta = context.paleta;
     final s = estado.solicitud!;
-    final a = estado.avance ?? AvanceServicio.vacio(s.hectareas);
-    final ahora = reloj();
     final margen = EspaciadoCampo.margenLateral(
       MediaQuery.sizeOf(context).width,
     );
-    final enEjecucion = s.estado == EstadoSolicitud.enEjecucion;
-    final ejecutadas = a.hectareasEjecutadas ?? s.hectareasEjecutadas;
-    final notas = [
-      for (final r in a.registros.reversed)
-        if (r.nota != null && r.nota!.isNotEmpty) r,
-    ];
-    // Las fotos, de la más reciente a la más antigua: las dos primeras van
-    // en el mosaico y el resto en una tira.
-    final fotos = a.fotos.reversed.toList();
-    // Con el texto muy ampliado la tarjeta del piloto ocuparía media pantalla
-    // anclada: pasa al final de la lista.
-    final anclarPiloto = MediaQuery.textScalerOf(context).scale(1) <= 1.3;
-    final tarjetaPiloto = s.estado.conPiloto && s.nombreProveedor != null
-        ? _TarjetaPiloto(solicitud: s, margen: margen)
-        : null;
+    final puedeActuar =
+        s.estado == EstadoSolicitud.adjudicada ||
+        s.estado == EstadoSolicitud.enEjecucion;
+    final fallo = _mensajeFallo(l10n);
+    final montoAcordado = s.montoAcordado;
+    final precioAcordado = s.precioHaAcordado;
+    final secundario = TipografiaCampo.cuerpoSecundario.copyWith(
+      color: paleta.textoSecundario,
+    );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -171,300 +261,158 @@ class _Contenido extends StatelessWidget {
                       ),
                       const SizedBox(height: EspaciadoCampo.l),
                     ],
-                    _Avance(
-                      solicitud: s,
-                      avance: a,
-                      ejecutadas: ejecutadas,
-                      ahora: ahora,
-                    ),
-                    const SizedBox(height: EspaciadoCampo.l),
-                    if (fotos.isEmpty)
-                      const _SinFotos()
-                    else
-                      _Mosaico(fotos: fotos, ahora: ahora),
-                    if (fotos.length > 2) ...[
-                      TituloSeccion(l10n.seguimientoMasFotosDelAvance),
-                      _Galeria(fotos: fotos.skip(2).toList(), ahora: ahora),
+                    if (fallo != null) ...[
+                      Semantics(
+                        liveRegion: true,
+                        child: AvisoMarketplace(
+                          key: const ValueKey('aviso-contrato'),
+                          tono: TonoAviso.error,
+                          icono: estado.fallo == FalloContrato.sinConexion
+                              ? Icons.wifi_off_rounded
+                              : null,
+                          mensaje: fallo,
+                        ),
+                      ),
+                      const SizedBox(height: EspaciadoCampo.l),
                     ],
-                    const SizedBox(height: EspaciadoCampo.xl),
-                    LineaTiempoSolicitud(
-                      hitos: _hitos(l10n, s, a, fotos.length, ahora),
+                    if (s.rescindida) ...[
+                      AvisoMarketplace(
+                        key: const ValueKey('aviso-rescision'),
+                        tono: TonoAviso.alerta,
+                        icono: Icons.cancel_outlined,
+                        mensaje: s.rescindidaPor == RescindidaPor.cliente
+                            ? l10n.seguimientoRescindidoPorTi(
+                                s.motivoRescision ?? '',
+                              )
+                            : l10n.seguimientoRescindidoPorPiloto(
+                                s.motivoRescision ?? '',
+                              ),
+                      ),
+                      const SizedBox(height: EspaciadoCampo.l),
+                    ],
+                    if (s.nombreProveedor != null) ...[
+                      _TarjetaPiloto(solicitud: s),
+                      const SizedBox(height: EspaciadoCampo.l),
+                    ],
+                    if (precioAcordado != null && montoAcordado != null) ...[
+                      SuperficieMarketplace(
+                        resaltada: true,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              l10n.seguimientoMontoAcordado,
+                              style: TipografiaCampo.etiqueta.copyWith(
+                                color: paleta.textoSecundario,
+                              ),
+                            ),
+                            const SizedBox(height: EspaciadoCampo.xs),
+                            FittedBox(
+                              fit: BoxFit.scaleDown,
+                              alignment: Alignment.centerLeft,
+                              child: CifraCampo(
+                                key: const ValueKey('monto-acordado'),
+                                valor: FormatoMarketplace.bsNumero(
+                                  montoAcordado,
+                                ),
+                                prefijo: 'Bs',
+                                estilo: TipografiaCampo.cifraGrande,
+                              ),
+                            ),
+                            const SizedBox(height: EspaciadoCampo.xs),
+                            Text(
+                              l10n.seguimientoMontoAcordadoApoyo(
+                                FormatoMarketplace.hectareas(s.hectareas),
+                                FormatoMarketplace.bs(precioAcordado),
+                              ),
+                              style: secundario,
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: EspaciadoCampo.m),
+                    ],
+                    SuperficieMarketplace(
+                      child: ListaDatos([
+                        if (precioAcordado != null)
+                          FilaDato(
+                            l10n.seguimientoPrecioAcordadoEtiqueta,
+                            l10n.seguimientoPrecioAcordadoHa(
+                              FormatoMarketplace.bs(precioAcordado),
+                            ),
+                          ),
+                        FilaDato(
+                          l10n.seguimientoHectareasSolicitadas,
+                          FormatoMarketplace.hectareas(s.hectareas),
+                        ),
+                        FilaDato(
+                          l10n.seguimientoFechas,
+                          l10n.seguimientoPeriodoAcordado(
+                            FormatoMarketplace.fechaCorta(s.ventanaDesde),
+                            FormatoMarketplace.fechaCorta(s.ventanaHasta),
+                          ),
+                        ),
+                      ]),
                     ),
                     if (s.estado.terminada) ...[
                       const SizedBox(height: EspaciadoCampo.l),
-                      _PrecioFinal(solicitud: s),
-                      if (int.tryParse(s.id) != null) ...[
-                        const SizedBox(height: EspaciadoCampo.m),
-                        TarjetaPagoDelCliente(solicitudId: int.parse(s.id)),
-                      ],
-                    ],
-                    if (enEjecucion ||
-                        s.estado == EstadoSolicitud.adjudicada) ...[
-                      TituloSeccion(l10n.seguimientoDondeEstaPiloto),
-                      _Ubicacion(
-                        solicitud: s,
-                        ubicacion: estado.ubicacion,
-                        ahora: ahora,
+                      Text(
+                        l10n.seguimientoTerminadoApoyo,
+                        key: const ValueKey('apoyo-terminado'),
+                        style: TipografiaCampo.cuerpo.copyWith(
+                          color: paleta.texto,
+                        ),
                       ),
                     ],
-                    if (notas.isNotEmpty) ...[
-                      TituloSeccion(l10n.seguimientoNotasDelPiloto),
-                      SuperficieMarketplace(
-                        child: ListaDatos([
-                          for (final r in notas.take(5))
-                            FilaDato(
-                              '${FormatoMarketplace.fechaCorta(r.momento)}, '
-                              '${FormatoMarketplace.hora(r.momento)}',
-                              r.nota!,
-                            ),
-                        ]),
+                    if (s.calificable && s.puntajeDelCliente == null) ...[
+                      const SizedBox(height: EspaciadoCampo.m),
+                      BotonPrimarioCampo(
+                        key: const ValueKey('calificar-piloto'),
+                        anchoCompleto: true,
+                        texto: l10n.seguimientoCalificarPiloto,
+                        icono: Icons.star_rounded,
+                        onPressed: () => _calificar(context, s),
                       ),
                     ],
-                    if (!anclarPiloto && tarjetaPiloto != null) tarjetaPiloto,
+                    const SizedBox(height: EspaciadoCampo.xl),
+                    LineaTiempoSolicitud(hitos: _hitos(l10n, s, ahora)),
                   ],
                 ),
               ),
             ),
           ),
         ),
-        if (anclarPiloto && tarjetaPiloto != null) tarjetaPiloto,
+        if (puedeActuar)
+          _BarraAcciones(
+            margen: margen,
+            enCurso: estado.enCurso,
+            alTerminar: () => _terminar(context, s),
+            alRescindir: () => _rescindir(context, s),
+          ),
       ],
     );
   }
-
-  /// Los cuatro pasos del servicio: piloto confirmado, inicio de vuelo,
-  /// avance y cierre con precio final.
-  static List<HitoSolicitud> _hitos(
-    AppLocalizations l10n,
-    Solicitud s,
-    AvanceServicio a,
-    int fotos,
-    DateTime ahora,
-  ) {
-    final terminada = s.estado.terminada;
-    final enEjecucion = s.estado == EstadoSolicitud.enEjecucion;
-    final inicio = a.iniciadaEn ?? s.momentoDe(EstadoSolicitud.enEjecucion);
-    final porcentaje = (a.porcentaje ?? s.porcentajeAvance)?.toStringAsFixed(0);
-    final ultima = a.ultimoAvanceEn;
-    return [
-      HitoSolicitud(
-        clave: 'piloto',
-        estado: EstadoHito.hecho,
-        titulo: l10n.seguimientoPilotoConfirmado,
-        detalle: s.nombreProveedor ?? l10n.seguimientoElPiloto,
-        momento: s.momentoDe(EstadoSolicitud.adjudicada),
-      ),
-      HitoSolicitud(
-        clave: 'inicio',
-        estado: enEjecucion || terminada ? EstadoHito.hecho : EstadoHito.actual,
-        titulo: l10n.seguimientoInicioVuelo,
-        detalle: l10n.seguimientoAcuerdenFechaPorChat,
-        momento: inicio,
-      ),
-      HitoSolicitud(
-        clave: 'avance',
-        estado: terminada
-            ? EstadoHito.hecho
-            : enEjecucion
-            ? EstadoHito.actual
-            : EstadoHito.pendiente,
-        titulo: l10n.seguimientoHitoAvance(porcentaje ?? '0'),
-        detalle: l10n.seguimientoHitoFotos(
-          fotos,
-          ultima == null
-              ? ''
-              : l10n.seguimientoHitoHaceSufijo(
-                  FormatoMarketplace.hace(ultima, ahora),
-                ),
-        ),
-      ),
-      HitoSolicitud(
-        clave: 'cierre',
-        estado: terminada ? EstadoHito.hecho : EstadoHito.pendiente,
-        titulo: l10n.seguimientoCierrePrecioFinal,
-        detalle: l10n.seguimientoTerminarLote,
-      ),
-    ];
-  }
 }
 
-/// «48 / 120 ha» en mono grande, la barra de avance y, debajo, el porcentaje
-/// y el precio acordado.
-class _Avance extends StatelessWidget {
-  const _Avance({
-    required this.solicitud,
-    required this.avance,
-    required this.ejecutadas,
-    required this.ahora,
+/// Anclada abajo: la acción principal «Trabajo terminado» y, debajo, la
+/// secundaria destructiva «Rescindir contrato».
+class _BarraAcciones extends StatelessWidget {
+  const _BarraAcciones({
+    required this.margen,
+    required this.enCurso,
+    required this.alTerminar,
+    required this.alRescindir,
   });
 
-  final Solicitud solicitud;
-  final AvanceServicio avance;
-  final Decimal? ejecutadas;
-  final DateTime ahora;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final paleta = context.paleta;
-    final s = solicitud;
-    final iniciado =
-        s.estado == EstadoSolicitud.enEjecucion || s.estado.terminada;
-    final porcentaje = avance.porcentaje ?? s.porcentajeAvance;
-    final hechas = ejecutadas == null
-        ? '0'
-        : FormatoMarketplace.hectareasNumero(ejecutadas!);
-    final total = FormatoMarketplace.hectareasNumero(s.hectareas);
-    final etiqueta = l10n.seguimientoDeHa(hechas, total);
-    final secundario = TipografiaCampo.datoMono.copyWith(
-      color: paleta.textoSecundario,
-    );
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        FittedBox(
-          fit: BoxFit.scaleDown,
-          alignment: Alignment.centerLeft,
-          child: Text.rich(
-            TextSpan(
-              children: [
-                TextSpan(
-                  text: hechas,
-                  style: TipografiaCampo.cifraDisplay.copyWith(
-                    color: paleta.texto,
-                  ),
-                ),
-                TextSpan(
-                  text: l10n.seguimientoHa(total),
-                  style: TipografiaCampo.cifraGrande.copyWith(
-                    color: paleta.textoSecundario,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-        const SizedBox(height: EspaciadoCampo.m),
-        BarraProgresoCampo(
-          fraccion: avance.progreso,
-          etiqueta: etiqueta,
-          alto: EspaciadoCampo.m,
-        ),
-        const SizedBox(height: EspaciadoCampo.xs),
-        Wrap(
-          alignment: WrapAlignment.spaceBetween,
-          spacing: EspaciadoCampo.m,
-          children: [
-            Text(
-              iniciado ? '${porcentaje?.toStringAsFixed(0) ?? '0'} %' : '0 %',
-              key: const ValueKey('avance-porcentaje'),
-              style: secundario,
-            ),
-            Text(
-              s.precioHaAcordado == null
-                  ? l10n.seguimientoPropuesto(
-                      FormatoMarketplace.bs(s.precioHaPropuesto),
-                    )
-                  : l10n.seguimientoAcordado(
-                      FormatoMarketplace.bs(s.precioHaAcordado!),
-                    ),
-              style: secundario,
-            ),
-          ],
-        ),
-        if (!iniciado) ...[
-          const SizedBox(height: EspaciadoCampo.s),
-          Text(
-            l10n.seguimientoPilotoTodaviaEmpezoAcuerden,
-            style: TipografiaCampo.cuerpo.copyWith(color: paleta.texto),
-          ),
-        ] else if (avance.ultimoAvanceEn != null) ...[
-          const SizedBox(height: EspaciadoCampo.xs),
-          Text(
-            l10n.seguimientoUltimaActualizacion(
-              FormatoMarketplace.hace(avance.ultimoAvanceEn!, ahora),
-            ),
-            style: TipografiaCampo.cuerpoSecundario.copyWith(
-              color: paleta.textoSecundario,
-            ),
-          ),
-        ],
-      ],
-    );
-  }
-}
-
-/// Con el servicio terminado, el precio final se abre como ticket.
-class _PrecioFinal extends StatelessWidget {
-  const _PrecioFinal({required this.solicitud});
-
-  final Solicitud solicitud;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final paleta = context.paleta;
-    final s = solicitud;
-    return SuperficieMarketplace(
-      resaltada: true,
-      onTap: () => Navigator.of(context).push(
-        MaterialPageRoute<void>(
-          builder: (_) => PrecioFinalPantalla(solicitudId: s.id),
-        ),
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  l10n.seguimientoPrecioFinalPagar,
-                  style: TipografiaCampo.etiqueta.copyWith(
-                    color: paleta.textoSecundario,
-                  ),
-                ),
-                const SizedBox(height: EspaciadoCampo.xs),
-                CifraCampo(
-                  key: const ValueKey('seguimiento-precio-final'),
-                  valor: FormatoMarketplace.bsNumero(s.totalAPagar),
-                  prefijo: 'Bs',
-                ),
-                const SizedBox(height: EspaciadoCampo.xs),
-                Text(
-                  l10n.seguimientoPagasPilotoFueraApp,
-                  style: TipografiaCampo.cuerpoSecundario.copyWith(
-                    color: paleta.textoSecundario,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          Icon(Icons.chevron_right_rounded, color: paleta.textoSecundario),
-        ],
-      ),
-    );
-  }
-}
-
-/// Anclada abajo: el piloto elegido y el acceso al chat.
-class _TarjetaPiloto extends StatelessWidget {
-  const _TarjetaPiloto({required this.solicitud, required this.margen});
-
-  final Solicitud solicitud;
   final double margen;
+  final bool enCurso;
+  final VoidCallback alTerminar;
+  final VoidCallback alRescindir;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final paleta = context.paleta;
-    final nombre = solicitud.nombreProveedor!;
-    final iniciales = nombre
-        .split(' ')
-        .where((p) => p.isNotEmpty)
-        .take(2)
-        .map((p) => p[0].toUpperCase())
-        .join();
     return SafeArea(
       top: false,
       child: Padding(
@@ -478,46 +426,31 @@ class _TarjetaPiloto extends StatelessWidget {
           heightFactor: 1,
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 720),
-            child: SuperficieMarketplace(
-              radio: RadioCampo.tarjeta,
-              padding: const EdgeInsets.all(EspaciadoCampo.m),
-              child: _FilaPiloto(
-                avatar: AvatarFoto(
-                  iniciales: iniciales,
-                  etiqueta: l10n.seguimientoFoto(nombre),
-                  url: solicitud.fotoProveedorUrl,
-                  tamano: ObjetivoTactilCampo.guantes - EspaciadoCampo.s,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                BotonPrimarioCampo(
+                  key: const ValueKey('trabajo-terminado'),
+                  anchoCompleto: true,
+                  texto: l10n.seguimientoAccionTerminado,
+                  icono: Icons.task_alt_rounded,
+                  cargando: enCurso,
+                  onPressed: enCurso ? null : alTerminar,
                 ),
-                datos: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      nombre,
-                      style: TipografiaCampo.tituloSeccion.copyWith(
-                        color: paleta.texto,
-                      ),
-                    ),
-                    Text(
-                      l10n.seguimientoPiloto,
-                      style: TipografiaCampo.cuerpoSecundario.copyWith(
-                        color: paleta.textoSecundario,
-                      ),
-                    ),
-                  ],
-                ),
-                // El chat es un acceso, no la acción del marketplace: va en
-                // verde (regla 60/30/10).
-                boton: BotonSecundarioCampo(
-                  key: const ValueKey('abrir-chat'),
-                  onPressed: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => ChatPantalla(solicitudId: solicitud.id),
+                const SizedBox(height: EspaciadoCampo.xs),
+                TextButton(
+                  key: const ValueKey('rescindir-contrato'),
+                  style: TextButton.styleFrom(
+                    foregroundColor: paleta.error,
+                    minimumSize: const Size.fromHeight(
+                      ObjetivoTactilCampo.minimo,
                     ),
                   ),
-                  icono: Icons.chat_bubble_outline_rounded,
-                  texto: l10n.seguimientoChat,
+                  onPressed: enCurso ? null : alRescindir,
+                  child: Text(l10n.seguimientoAccionRescindir),
                 ),
-              ),
+              ],
             ),
           ),
         ),
@@ -526,210 +459,74 @@ class _TarjetaPiloto extends StatelessWidget {
   }
 }
 
-class _Ubicacion extends StatelessWidget {
-  const _Ubicacion({
-    required this.solicitud,
-    required this.ubicacion,
-    required this.ahora,
-  });
+/// El piloto elegido con su dron y su contacto, y el acceso al chat.
+class _TarjetaPiloto extends StatelessWidget {
+  const _TarjetaPiloto({required this.solicitud});
 
   final Solicitud solicitud;
-  final UbicacionPiloto? ubicacion;
-  final DateTime ahora;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final paleta = context.paleta;
-    final u = ubicacion;
-    final vigente = u != null && u.vigente;
-    final mensaje = solicitud.estado != EstadoSolicitud.enEjecucion
-        ? l10n.seguimientoPilotoComparteUbicacionCuando
-        : u == null
-        ? l10n.seguimientoSinUbicacionRecienteEscribele
-        : vigente
-        ? l10n.seguimientoUltimaUbicacion(
-            FormatoMarketplace.hace(u.capturadaEn, ahora),
-          )
-        : l10n.seguimientoSinUbicacionRecienteUltima(
-            FormatoMarketplace.hace(u.capturadaEn, ahora),
-          );
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        SizedBox(
-          height: 200,
-          child: MapaUbicacionPiloto(
-            lote: solicitud.lote,
-            punto: u?.punto,
-            vigente: vigente,
-          ),
-        ),
-        const SizedBox(height: EspaciadoCampo.s),
-        Semantics(
-          liveRegion: true,
-          child: Text(
-            mensaje,
-            key: const ValueKey('ubicacion-mensaje'),
-            style: TipografiaCampo.cuerpoSecundario.copyWith(
-              color: paleta.textoSecundario,
-            ),
-          ),
-        ),
-      ],
+    final nombre = solicitud.nombreProveedor!;
+    final iniciales = nombre
+        .split(' ')
+        .where((p) => p.isNotEmpty)
+        .take(2)
+        .map((p) => p[0].toUpperCase())
+        .join();
+    final detalle = TipografiaCampo.cuerpoSecundario.copyWith(
+      color: paleta.textoSecundario,
     );
-  }
-}
-
-class _SinFotos extends StatelessWidget {
-  const _SinFotos();
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    return AvisoMarketplace(mensaje: l10n.seguimientoTodaviaHayFotosPiloto);
-  }
-}
-
-/// Abre la foto a pantalla completa.
-void _abrirFoto(BuildContext context, FotoAvance f) {
-  final l10n = AppLocalizations.of(context);
-  showDialog<void>(
-    context: context,
-    builder: (_) => Dialog.fullscreen(
-      backgroundColor: ColoresCampo.visorFoto,
-      child: Stack(
-        children: [
-          Positioned.fill(
-            child: InteractiveViewer(
-              child: FotoRemota(
-                ruta: f.ruta,
-                etiqueta: l10n.seguimientoFotoDelAvance,
+    return SuperficieMarketplace(
+      radio: RadioCampo.tarjeta,
+      padding: const EdgeInsets.all(EspaciadoCampo.m),
+      child: _FilaPiloto(
+        avatar: AvatarFoto(
+          iniciales: iniciales,
+          etiqueta: l10n.seguimientoFoto(nombre),
+          url: solicitud.fotoProveedorUrl,
+          tamano: ObjetivoTactilCampo.guantes - EspaciadoCampo.s,
+        ),
+        datos: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              nombre,
+              style: TipografiaCampo.tituloSeccion.copyWith(
+                color: paleta.texto,
               ),
             ),
-          ),
-          SafeArea(
-            child: Align(
-              alignment: Alignment.topRight,
-              child: IconButton.filled(
-                tooltip: l10n.seguimientoCerrar,
-                onPressed: () => Navigator.of(context).pop(),
-                icon: const Icon(Icons.close_rounded),
+            Text(l10n.seguimientoPiloto, style: detalle),
+            if (solicitud.dronProveedor != null)
+              Text(
+                '${l10n.seguimientoDron}: ${solicitud.dronProveedor}',
+                key: const ValueKey('piloto-dron'),
+                style: detalle,
               ),
-            ),
-          ),
-        ],
-      ),
-    ),
-  );
-}
-
-/// Las dos últimas fotos y el total en un bloque ámbar; con una sola foto,
-/// esa foto sola. Cada foto se abre a pantalla completa.
-class _Mosaico extends StatelessWidget {
-  const _Mosaico({required this.fotos, required this.ahora});
-
-  /// De la más reciente a la más antigua; nunca vacía.
-  final List<FotoAvance> fotos;
-  final DateTime ahora;
-
-  Widget _tocable(BuildContext context, FotoAvance f) => Material(
-    type: MaterialType.transparency,
-    child: InkWell(
-      key: ValueKey('foto-${f.id}'),
-      onTap: () => _abrirFoto(context, f),
-      child: FotoRemota(ruta: f.ruta),
-    ),
-  );
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final ultima = fotos.first;
-    if (fotos.length == 1) {
-      return SizedBox(
-        height: 240,
-        child: Semantics(
-          image: true,
-          label: l10n.seguimientoFotoDelAvance2(
-            FormatoMarketplace.hora(ultima.subidaEn),
-          ),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(RadioCampo.tarjetaCompacta),
-            child: _tocable(context, ultima),
-          ),
+            if (solicitud.telefonoProveedor != null)
+              Text(
+                '${l10n.seguimientoContacto}: ${solicitud.telefonoProveedor}',
+                key: const ValueKey('piloto-contacto'),
+                style: detalle,
+              ),
+          ],
         ),
-      );
-    }
-    final anterior = fotos[1];
-    return CollageFotosCampo(
-      principal: FotoCollageCampo(
-        imagen: _tocable(context, ultima),
-        hora: l10n.seguimientoHoraUltima(
-          FormatoMarketplace.hora(ultima.subidaEn),
-        ),
-        descripcion: l10n.seguimientoUltimaFotoDelAvance,
-      ),
-      secundaria: FotoCollageCampo(
-        imagen: _tocable(context, anterior),
-        hora: FormatoMarketplace.hora(anterior.subidaEn),
-        descripcion: l10n.seguimientoFotoAnteriorDelAvance,
-      ),
-      valorDato: '${fotos.length}',
-      unidadDato: l10n.seguimientoFotosUnidad,
-      etiquetaDato: l10n.seguimientoDelServicio,
-    );
-  }
-}
-
-class _Galeria extends StatelessWidget {
-  const _Galeria({required this.fotos, required this.ahora});
-
-  final List<FotoAvance> fotos;
-  final DateTime ahora;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final paleta = context.paleta;
-    return SizedBox(
-      height: 152,
-      child: ListView.separated(
-        scrollDirection: Axis.horizontal,
-        itemCount: fotos.length,
-        separatorBuilder: (_, _) => const SizedBox(width: EspaciadoCampo.s),
-        itemBuilder: (context, i) {
-          final f = fotos[i];
-          return Semantics(
-            button: true,
-            label: l10n.seguimientoFotoDelAvanceToca(
-              FormatoMarketplace.fechaCorta(f.subidaEn),
-              FormatoMarketplace.hora(f.subidaEn),
-            ),
-            excludeSemantics: true,
-            child: InkWell(
-              key: ValueKey('foto-${f.id}'),
-              borderRadius: BorderRadius.circular(RadioCampo.chip),
-              onTap: () => _abrirFoto(context, f),
-              child: SizedBox(
-                width: 128,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    FotoRemota(ruta: f.ruta, ancho: 128, alto: 104),
-                    const SizedBox(height: EspaciadoCampo.xs),
-                    Text(
-                      FormatoMarketplace.hace(f.subidaEn, ahora),
-                      style: TipografiaCampo.cuerpoSecundario.copyWith(
-                        color: paleta.textoSecundario,
-                      ),
-                    ),
-                  ],
+        // El chat es un acceso, no la acción del marketplace: va en verde
+        // (regla 60/30/10). Cancelada, el chat ya no se ofrece.
+        boton: solicitud.estado == EstadoSolicitud.cancelada
+            ? null
+            : BotonSecundarioCampo(
+                key: const ValueKey('abrir-chat'),
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => ChatPantalla(solicitudId: solicitud.id),
+                  ),
                 ),
+                icono: Icons.chat_bubble_outline_rounded,
+                texto: l10n.seguimientoChat,
               ),
-            ),
-          );
-        },
       ),
     );
   }
@@ -745,13 +542,13 @@ class _Cargando extends StatelessWidget {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        EsqueletoCampo(alto: EspaciadoCampo.xl, ancho: 140),
-        SizedBox(height: EspaciadoCampo.m),
+        EsqueletoCampo(alto: 96, radio: RadioCampo.tarjetaCompacta),
+        SizedBox(height: EspaciadoCampo.l),
         EsqueletoCampo(alto: EspaciadoCampo.xxl, ancho: 220),
         SizedBox(height: EspaciadoCampo.xl),
         EsqueletoCampo(alto: 14, radio: RadioCampo.capsula),
         SizedBox(height: EspaciadoCampo.l),
-        EsqueletoCampo(alto: 240, radio: RadioCampo.tarjetaCompacta),
+        EsqueletoCampo(alto: 160, radio: RadioCampo.tarjetaCompacta),
       ],
     ),
   );
@@ -767,7 +564,7 @@ class _FilaPiloto extends StatelessWidget {
 
   final Widget avatar;
   final Widget datos;
-  final Widget boton;
+  final Widget? boton;
 
   @override
   Widget build(BuildContext context) {
@@ -782,8 +579,10 @@ class _FilaPiloto extends StatelessWidget {
               Expanded(child: datos),
             ],
           ),
-          const SizedBox(height: EspaciadoCampo.m),
-          boton,
+          if (boton != null) ...[
+            const SizedBox(height: EspaciadoCampo.m),
+            boton!,
+          ],
         ],
       );
     }
@@ -792,8 +591,7 @@ class _FilaPiloto extends StatelessWidget {
         avatar,
         const SizedBox(width: EspaciadoCampo.m),
         Expanded(child: datos),
-        const SizedBox(width: EspaciadoCampo.s),
-        boton,
+        if (boton != null) ...[const SizedBox(width: EspaciadoCampo.s), boton!],
       ],
     );
   }

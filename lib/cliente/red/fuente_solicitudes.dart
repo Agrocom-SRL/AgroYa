@@ -62,6 +62,12 @@ class FuenteSolicitudes {
   /// cambian una vez calificadas o adjudicadas.
   final _puntajes = <String, int>{};
   final _nombresProveedor = <String, String>{};
+  final _contactosProveedor = <String, ({String? telefono, String? dron})>{};
+
+  /// Calificada, o cancelada por rescisión (también se califica).
+  static bool _puedeTenerCalificacion(Map<String, dynamic> s) =>
+      s['estado'] == 'calificada' ||
+      (s['estado'] == 'cancelada' && s['rescindida_por'] != null);
 
   Future<Map<int, ZonaCatalogo>> zonas() => _zonas.cargar();
 
@@ -95,7 +101,7 @@ class FuenteSolicitudes {
     final conteos = <String, int>{};
     await Future.wait([
       for (final s in visibles) ...[
-        if (s['estado'] == 'calificada') _conocerCalificacion('${s['id']}'),
+        if (_puedeTenerCalificacion(s)) _conocerCalificacion('${s['id']}'),
         if (s['oferta_adjudicada_id'] != null)
           _conocerProveedor('${s['id']}', '${s['oferta_adjudicada_id']}'),
         if (s['estado'] == 'abierta' || s['estado'] == 'con_ofertas')
@@ -121,6 +127,8 @@ class FuenteSolicitudes {
       puntajeDelCliente: _puntajes[id],
       nombreProveedor: _nombresProveedor[id],
       ofertasVigentes: ofertasVigentes,
+      telefonoProveedor: _contactosProveedor[id]?.telefono,
+      dronProveedor: _contactosProveedor[id]?.dron,
     );
   }
 
@@ -158,6 +166,20 @@ class FuenteSolicitudes {
         final proveedor = oferta['proveedor'];
         if (proveedor is Map && proveedor['nombre'] is String) {
           _nombresProveedor[id] = proveedor['nombre'] as String;
+          final dron = proveedor['dron'] is Map
+              ? proveedor['dron'] as Map
+              : const {};
+          final marcaModelo = [
+            for (final p in [dron['marca'], dron['modelo']])
+              if (p is String && p.trim().isNotEmpty) p.trim(),
+          ].join(' ');
+          final telefono = proveedor['telefono'];
+          _contactosProveedor[id] = (
+            telefono: telefono is String && telefono.trim().isNotEmpty
+                ? telefono.trim()
+                : null,
+            dron: marcaModelo.isEmpty ? null : marcaModelo,
+          );
         }
       });
 
@@ -196,7 +218,7 @@ class FuenteSolicitudes {
 
   Future<Solicitud> armar(Map<String, dynamic> crudo) async {
     final id = '${crudo['id']}';
-    if (crudo['estado'] == 'calificada') await _conocerCalificacion(id);
+    if (_puedeTenerCalificacion(crudo)) await _conocerCalificacion(id);
     if (crudo['oferta_adjudicada_id'] != null) {
       await _conocerProveedor(id, '${crudo['oferta_adjudicada_id']}');
     }
@@ -233,5 +255,6 @@ class FuenteSolicitudes {
     _cache = null;
     _puntajes.clear();
     _nombresProveedor.clear();
+    _contactosProveedor.clear();
   }
 }

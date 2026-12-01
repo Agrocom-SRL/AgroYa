@@ -222,7 +222,19 @@ abstract final class MapeoSolicitud {
     int? puntajeDelCliente,
     String? nombreProveedor,
     int? ofertasVigentes,
+    String? telefonoProveedor,
+    String? dronProveedor,
   }) {
+    final proveedor = j['proveedor'] is Map
+        ? Map<String, dynamic>.from(j['proveedor'] as Map)
+        : const <String, dynamic>{};
+    final dron = proveedor['dron'] is Map
+        ? Map<String, dynamic>.from(proveedor['dron'] as Map)
+        : const <String, dynamic>{};
+    final marcaModelo = [
+      for (final p in [dron['marca'], dron['modelo']])
+        if (p is String && p.trim().isNotEmpty) p.trim(),
+    ].join(' ');
     final terreno = j['terreno'] is Map
         ? Map<String, dynamic>.from(j['terreno'] as Map)
         : <String, dynamic>{
@@ -281,7 +293,21 @@ abstract final class MapeoSolicitud {
       puntajeDelCliente: puntajeDelCliente,
       nombreProveedor: nombreProveedor,
       ofertasVigentes: ofertasVigentes,
+      telefonoProveedor:
+          telefonoProveedor ??
+          _texto(proveedor['telefono'] ?? j['proveedor_telefono']),
+      dronProveedor:
+          dronProveedor ?? (marcaModelo.isEmpty ? null : marcaModelo),
+      rescindidaPor: RescindidaPor.desdeApi(j['rescindida_por'] as String?),
+      motivoRescision: _texto(j['motivo_rescision']),
+      rescindidaEn: fecha(j['rescindida_en']),
     );
+  }
+
+  static String? _texto(Object? valor) {
+    if (valor is! String) return null;
+    final t = valor.trim();
+    return t.isEmpty ? null : t;
   }
 
   /// La oferta tal como la devuelve `GET /api/solicitudes/{id}/ofertas`.

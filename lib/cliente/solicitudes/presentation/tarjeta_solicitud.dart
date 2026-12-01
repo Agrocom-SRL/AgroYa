@@ -36,29 +36,28 @@ class TarjetaSolicitud extends StatelessWidget {
     final (etiquetaEstado, tono, icono) = pastillaDeSolicitud(l10n, s);
     final hectareas = FormatoMarketplace.hectareas(s.hectareas);
     final total = FormatoMarketplace.bs(s.totalAPagar);
-    final conPiloto = s.nombreProveedor != null && s.estado.conPiloto;
+    final conPiloto =
+        s.nombreProveedor != null && (s.estado.conPiloto || s.rescindida);
     final calificada =
         s.estado == EstadoSolicitud.calificada && s.puntajeDelCliente != null;
 
-    final Widget cifras = s.estado == EstadoSolicitud.enEjecucion
-        ? _Avance(solicitud: s)
-        : GrupoStatsCampo(
-            children: [
-              DatoCifraCampo(
-                etiqueta: s.precioHaAcordado != null
-                    ? l10n.solicitudesPrecioAcordado
-                    : l10n.solicitudesPrecio,
-                valor: FormatoMarketplace.bsNumero(s.precioHaVigente),
-                unidad: 'Bs/ha',
-              ),
-              DatoCifraCampo(
-                etiqueta: l10n.solicitudesTotal,
-                valor: FormatoMarketplace.bsNumero(s.totalAPagar),
-                unidad: 'Bs',
-                destacado: true,
-              ),
-            ],
-          );
+    final Widget cifras = GrupoStatsCampo(
+      children: [
+        DatoCifraCampo(
+          etiqueta: s.precioHaAcordado != null
+              ? l10n.solicitudesPrecioAcordado
+              : l10n.solicitudesPrecio,
+          valor: FormatoMarketplace.bsNumero(s.precioHaVigente),
+          unidad: 'Bs/ha',
+        ),
+        DatoCifraCampo(
+          etiqueta: l10n.solicitudesTotal,
+          valor: FormatoMarketplace.bsNumero(s.totalAPagar),
+          unidad: 'Bs',
+          destacado: true,
+        ),
+      ],
+    );
 
     return TarjetaFotoEstadoCampo(
       foto: ImagenesCampo.deCultivo(s.cultivo),
@@ -115,10 +114,7 @@ class TarjetaSolicitud extends StatelessWidget {
         s.cultivo,
         hectareas,
         l10n.uiEstado(etiquetaEstado),
-        if (s.estado == EstadoSolicitud.enEjecucion)
-          _Avance.semantica(l10n, s)
-        else
-          l10n.listaTotalSemantica(total),
+        l10n.listaTotalSemantica(total),
         if (conPiloto) s.nombreProveedor!,
         if (calificada) l10n.solicitudesCalificasteCon(s.puntajeDelCliente!),
       ].join(', '),
@@ -179,46 +175,8 @@ class TarjetaSolicitud extends StatelessWidget {
     Icons.hourglass_disabled_rounded,
   ),
   EstadoSolicitud.cancelada => (
-    s.estado.etiqueta,
+    s.rescindida ? l10n.seguimientoContratoRescindido : s.estado.etiqueta,
     TonoEstado.neutro,
     Icons.cancel_outlined,
   ),
 };
-
-/// El avance de una solicitud en ejecución: hectáreas hechas de las del
-/// lote, el porcentaje y la barra.
-class _Avance extends StatelessWidget {
-  const _Avance({required this.solicitud});
-
-  final Solicitud solicitud;
-
-  static String _hechas(Solicitud s) => s.hectareasEjecutadas == null
-      ? '0'
-      : FormatoMarketplace.hectareasNumero(s.hectareasEjecutadas!);
-
-  static String _porcentaje(Solicitud s) => s.porcentajeAvance == null
-      ? '0'
-      : FormatoMarketplace.numero(s.porcentajeAvance!, decimales: 0);
-
-  static String semantica(AppLocalizations l10n, Solicitud s) =>
-      l10n.listaAvanceSemantica(
-        _hechas(s),
-        FormatoMarketplace.hectareasNumero(s.hectareas),
-        _porcentaje(s),
-      );
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final s = solicitud;
-    return AvanceHectareasCampo(
-      hecho: _hechas(s),
-      deTotal: l10n.listaDeHectareas(
-        FormatoMarketplace.hectareasNumero(s.hectareas),
-      ),
-      porcentaje: _porcentaje(s),
-      fraccion: s.progreso,
-      etiquetaSemantica: semantica(l10n, s),
-    );
-  }
-}

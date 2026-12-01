@@ -437,7 +437,7 @@ class _Saludo extends StatelessWidget {
   }
 }
 
-/// La tarjeta con foto: avance de la solicitud en ejecución; si no hay,
+/// La tarjeta con foto: el contrato en ejecución; si no hay,
 /// la activa más relevante; si no hay ninguna, orienta hacia la primera.
 class _TarjetaDestacada extends StatelessWidget {
   const _TarjetaDestacada({required this.solicitud});
@@ -457,41 +457,12 @@ class _TarjetaDestacada extends StatelessWidget {
       );
     }
     final titulo = '${s.cultivo} · ${s.lote.nombre}';
+    final contrato = s.estado == EstadoSolicitud.enEjecucion;
     final pastilla = ChipEstadoMarketplace(
       etiqueta: s.estado.etiqueta,
       tono: TonoEstado.sobreFoto,
       icono: _iconoDe(s.estado),
     );
-    if (s.estado == EstadoSolicitud.enEjecucion) {
-      final porcentaje = s.porcentajeAvance;
-      final ejecutadas = s.hectareasEjecutadas;
-      final detalle = ejecutadas == null
-          ? null
-          : l10n.inicioHectareasDe(
-              FormatoMarketplace.hectareasNumero(ejecutadas),
-              FormatoMarketplace.hectareas(s.hectareas),
-            );
-      return TarjetaFotoProgresoCampo(
-        key: const Key('inicio-destacada'),
-        foto: ImagenesCampo.dronMontana,
-        pastilla: pastilla,
-        titulo: titulo,
-        cifra: porcentaje == null
-            ? null
-            : l10n.inicioPorcentaje(
-                FormatoMarketplace.numero(porcentaje, decimales: 0),
-              ),
-        progreso: porcentaje == null ? null : s.progreso,
-        etiquetaProgreso: detalle,
-        detalle: detalle,
-        accion: l10n.inicioVerSeguimiento,
-        onAccion: () => Navigator.of(context).push(
-          MaterialPageRoute<void>(
-            builder: (_) => SeguimientoPantalla(solicitudId: s.id),
-          ),
-        ),
-      );
-    }
     return TarjetaFotoProgresoCampo(
       key: const Key('inicio-destacada'),
       foto: ImagenesCampo.dronMontana,
@@ -501,10 +472,12 @@ class _TarjetaDestacada extends StatelessWidget {
         FormatoMarketplace.hectareas(s.hectareas),
         FormatoMarketplace.bs(s.precioHaVigente),
       ),
-      accion: l10n.inicioVerSolicitud,
+      accion: contrato ? l10n.inicioVerContrato : l10n.inicioVerSolicitud,
       onAccion: () => Navigator.of(context).push(
         MaterialPageRoute<void>(
-          builder: (_) => SolicitudDetallePantalla(solicitudId: s.id),
+          builder: (_) => contrato
+              ? SeguimientoPantalla(solicitudId: s.id)
+              : SolicitudDetallePantalla(solicitudId: s.id),
         ),
       ),
     );
@@ -806,7 +779,7 @@ class _FilaReciente extends StatelessWidget {
     final nombre = s.lote.nombre;
     final detalle = l10n.inicioRecienteDetalle(
       FormatoMarketplace.fechaCorta(ReglasInicioCliente.fechaReciente(s)),
-      FormatoMarketplace.hectareas(s.hectareasEjecutadas ?? s.hectareas),
+      FormatoMarketplace.hectareas(s.hectareas),
     );
     final puntaje = s.puntajeDelCliente;
     return Semantics(
