@@ -6380,42 +6380,6 @@ abstract class AppLocalizations {
   /// **'Cuando un cliente te elija, el servicio aparece aquí con sus datos de contacto. Desliza hacia abajo para actualizar.'**
   String get proveedorEjecucionCuandoClienteElijaServicio;
 
-  /// No description provided for @proveedorEjecucionSinAvanceMarcado.
-  ///
-  /// In es, this message translates to:
-  /// **'Sin avance marcado'**
-  String get proveedorEjecucionSinAvanceMarcado;
-
-  /// No description provided for @proveedorEjecucionRegistroRechazado.
-  ///
-  /// In es, this message translates to:
-  /// **'1 envío rechazado'**
-  String get proveedorEjecucionRegistroRechazado;
-
-  /// No description provided for @proveedorEjecucionRegistrosRechazados.
-  ///
-  /// In es, this message translates to:
-  /// **'{rechazos} envíos rechazados'**
-  String proveedorEjecucionRegistrosRechazados(int rechazos);
-
-  /// No description provided for @proveedorEjecucionCosaPorSubir.
-  ///
-  /// In es, this message translates to:
-  /// **'1 envío por subir'**
-  String get proveedorEjecucionCosaPorSubir;
-
-  /// No description provided for @proveedorEjecucionCosasPorSubir.
-  ///
-  /// In es, this message translates to:
-  /// **'{pendientes} envíos por subir'**
-  String proveedorEjecucionCosasPorSubir(int pendientes);
-
-  /// No description provided for @proveedorEjecucionChatConCliente.
-  ///
-  /// In es, this message translates to:
-  /// **'Chat con el cliente'**
-  String get proveedorEjecucionChatConCliente;
-
   /// No description provided for @proveedorEjecucionEncontramosEsteServicio.
   ///
   /// In es, this message translates to:
@@ -6428,304 +6392,6 @@ abstract class AppLocalizations {
   /// **'Puede que el cliente lo haya cancelado. Vuelve a la lista y actualiza.'**
   String get proveedorEjecucionPuedeQueClienteHaya;
 
-  /// No description provided for @proveedorEjecucionTusFotosAvancesQuedan.
-  ///
-  /// In es, this message translates to:
-  /// **'tus fotos y avances quedan guardados y se suben solos.'**
-  String get proveedorEjecucionTusFotosAvancesQuedan;
-
-  /// No description provided for @proveedorEjecucionServidorAceptoAlgoQue.
-  ///
-  /// In es, this message translates to:
-  /// **'No pudimos aceptar algo de lo que guardaste. Avisa a soporte desde tu perfil.'**
-  String get proveedorEjecucionServidorAceptoAlgoQue;
-
-  /// No description provided for @proveedorEjecucionEstaGuardadoEsteCelular.
-  ///
-  /// In es, this message translates to:
-  /// **'Está guardado en este teléfono y se sube solo cuando vuelva la señal.'**
-  String get proveedorEjecucionEstaGuardadoEsteCelular;
-
-  /// No description provided for @proveedorEjecucionAvance.
-  ///
-  /// In es, this message translates to:
-  /// **'Avance'**
-  String get proveedorEjecucionAvance;
-
-  /// No description provided for @proveedorEjecucionAvancePorCiento.
-  ///
-  /// In es, this message translates to:
-  /// **'Avance {porcentaje} por ciento'**
-  String proveedorEjecucionAvancePorCiento(String porcentaje);
-
-  /// No description provided for @proveedorEjecucionTodaviaMarcasteAvance.
-  ///
-  /// In es, this message translates to:
-  /// **'Todavía no marcaste avance.'**
-  String get proveedorEjecucionTodaviaMarcasteAvance;
-
-  /// No description provided for @proveedorEjecucionSinFotosAvance.
-  ///
-  /// In es, this message translates to:
-  /// **'Sin fotos de avance'**
-  String get proveedorEjecucionSinFotosAvance;
-
-  /// No description provided for @proveedorEjecucionFotoAvance.
-  ///
-  /// In es, this message translates to:
-  /// **'1 foto de avance'**
-  String get proveedorEjecucionFotoAvance;
-
-  /// No description provided for @proveedorEjecucionFotosAvance.
-  ///
-  /// In es, this message translates to:
-  /// **'{fotosTotal} fotos de avance'**
-  String proveedorEjecucionFotosAvance(int fotosTotal);
-
-  /// No description provided for @proveedorEjecucionMarcarEjecucion.
-  ///
-  /// In es, this message translates to:
-  /// **'Marcar en ejecución'**
-  String get proveedorEjecucionMarcarEjecucion;
-
-  /// No description provided for @proveedorEjecucionMarcaloCuandoEmpiecesLote.
-  ///
-  /// In es, this message translates to:
-  /// **'Márcalo cuando empieces en el lote. El cliente recibe una notificación.'**
-  String get proveedorEjecucionMarcaloCuandoEmpiecesLote;
-
-  /// No description provided for @proveedorEjecucionSubirFotoAvance.
-  ///
-  /// In es, this message translates to:
-  /// **'Subir foto de avance'**
-  String get proveedorEjecucionSubirFotoAvance;
-
-  /// No description provided for @proveedorEjecucionMarcarAvance.
-  ///
-  /// In es, this message translates to:
-  /// **'Marcar avance'**
-  String get proveedorEjecucionMarcarAvance;
-
-  /// No description provided for @proveedorEjecucionFinalizarServicio.
-  ///
-  /// In es, this message translates to:
-  /// **'Finalizar servicio'**
-  String get proveedorEjecucionFinalizarServicio;
-
-  /// No description provided for @proveedorEjecucionEscribeNumeroMayorCero.
-  ///
-  /// In es, this message translates to:
-  /// **'Escribe un número mayor a cero.'**
-  String get proveedorEjecucionEscribeNumeroMayorCero;
-
-  /// No description provided for @proveedorEjecucionPuedePasarLasHectareas.
-  ///
-  /// In es, this message translates to:
-  /// **'No puede ser mayor que las hectáreas del servicio.'**
-  String get proveedorEjecucionPuedePasarLasHectareas;
-
-  /// No description provided for @proveedorEjecucionPuedePasar100.
-  ///
-  /// In es, this message translates to:
-  /// **'No puede ser mayor que 100 %.'**
-  String get proveedorEjecucionPuedePasar100;
-
-  /// No description provided for @proveedorEjecucionHectareas.
-  ///
-  /// In es, this message translates to:
-  /// **'Hectáreas'**
-  String get proveedorEjecucionHectareas;
-
-  /// No description provided for @proveedorEjecucionPorcentaje.
-  ///
-  /// In es, this message translates to:
-  /// **'Porcentaje'**
-  String get proveedorEjecucionPorcentaje;
-
-  /// No description provided for @proveedorEjecucionHectareasEjecutadasTotal.
-  ///
-  /// In es, this message translates to:
-  /// **'Hectáreas ejecutadas en total'**
-  String get proveedorEjecucionHectareasEjecutadasTotal;
-
-  /// No description provided for @proveedorEjecucionPorcentajeEjecutadoTotal.
-  ///
-  /// In es, this message translates to:
-  /// **'Porcentaje ejecutado en total'**
-  String get proveedorEjecucionPorcentajeEjecutadoTotal;
-
-  /// No description provided for @proveedorEjecucionMenosQueUltimoAvance.
-  ///
-  /// In es, this message translates to:
-  /// **'Es menos que tu último avance. Cuéntanos por qué lo corriges.'**
-  String get proveedorEjecucionMenosQueUltimoAvance;
-
-  /// No description provided for @proveedorEjecucionMotivoCorreccion.
-  ///
-  /// In es, this message translates to:
-  /// **'Motivo de la corrección'**
-  String get proveedorEjecucionMotivoCorreccion;
-
-  /// No description provided for @proveedorEjecucionMotivoObligatorio.
-  ///
-  /// In es, this message translates to:
-  /// **'El motivo es obligatorio.'**
-  String get proveedorEjecucionMotivoObligatorio;
-
-  /// No description provided for @proveedorEjecucionNotaOpcional.
-  ///
-  /// In es, this message translates to:
-  /// **'Nota (opcional)'**
-  String get proveedorEjecucionNotaOpcional;
-
-  /// No description provided for @proveedorEjecucionGuardarAvance.
-  ///
-  /// In es, this message translates to:
-  /// **'Guardar avance'**
-  String get proveedorEjecucionGuardarAvance;
-
-  /// No description provided for @proveedorEjecucionEscribeLasHectareasRealmente.
-  ///
-  /// In es, this message translates to:
-  /// **'Escribe las hectáreas realmente ejecutadas.'**
-  String get proveedorEjecucionEscribeLasHectareasRealmente;
-
-  /// No description provided for @proveedorEjecucionFinalizarServicio2.
-  ///
-  /// In es, this message translates to:
-  /// **'Finalizar el servicio'**
-  String get proveedorEjecucionFinalizarServicio2;
-
-  /// No description provided for @proveedorEjecucionConfirmaLasHectareasQue.
-  ///
-  /// In es, this message translates to:
-  /// **'Confirma las hectáreas que realmente ejecutaste. El precio final es hectáreas ejecutadas por el precio acordado.'**
-  String get proveedorEjecucionConfirmaLasHectareasQue;
-
-  /// No description provided for @proveedorEjecucionHectareasEjecutadas.
-  ///
-  /// In es, this message translates to:
-  /// **'Hectáreas ejecutadas'**
-  String get proveedorEjecucionHectareasEjecutadas;
-
-  /// No description provided for @proveedorEjecucionPagar.
-  ///
-  /// In es, this message translates to:
-  /// **'A pagar: {monto} ({ha} × {precioHaAcordado})'**
-  String proveedorEjecucionPagar(
-    String monto,
-    String ha,
-    String precioHaAcordado,
-  );
-
-  /// No description provided for @proveedorEjecucionFinalizar.
-  ///
-  /// In es, this message translates to:
-  /// **'Finalizar'**
-  String get proveedorEjecucionFinalizar;
-
-  /// No description provided for @proveedorEjecucionPrecioFinalPagar.
-  ///
-  /// In es, this message translates to:
-  /// **'Precio final a pagar'**
-  String get proveedorEjecucionPrecioFinalPagar;
-
-  /// No description provided for @proveedorEjecucionPrecioEstimado.
-  ///
-  /// In es, this message translates to:
-  /// **'Precio estimado'**
-  String get proveedorEjecucionPrecioEstimado;
-
-  /// No description provided for @proveedorEjecucionCalculando.
-  ///
-  /// In es, this message translates to:
-  /// **'Calculando…'**
-  String get proveedorEjecucionCalculando;
-
-  /// No description provided for @proveedorEjecucionHectareasEjecutadasPorPrecio.
-  ///
-  /// In es, this message translates to:
-  /// **'Hectáreas ejecutadas por el precio acordado.'**
-  String get proveedorEjecucionHectareasEjecutadasPorPrecio;
-
-  /// No description provided for @proveedorEjecucionClientePagaDirectamenteApp.
-  ///
-  /// In es, this message translates to:
-  /// **'El cliente te paga directamente: la app no cobra.'**
-  String get proveedorEjecucionClientePagaDirectamenteApp;
-
-  /// No description provided for @proveedorEjecucionUnaEstimacionHechaEste.
-  ///
-  /// In es, this message translates to:
-  /// **'Es una estimación hecha en este teléfono. Agrocom confirma el monto final cuando haya señal.'**
-  String get proveedorEjecucionUnaEstimacionHechaEste;
-
-  /// No description provided for @proveedorEjecucionCompartiendoUbicacion.
-  ///
-  /// In es, this message translates to:
-  /// **'Compartiendo tu ubicación'**
-  String get proveedorEjecucionCompartiendoUbicacion;
-
-  /// No description provided for @proveedorEjecucionSinSenalReanudaSola.
-  ///
-  /// In es, this message translates to:
-  /// **'Sin señal: se reanuda sola. Nada se guarda en el teléfono.'**
-  String get proveedorEjecucionSinSenalReanudaSola;
-
-  /// No description provided for @proveedorEjecucionClienteUltimaPosicionMapa.
-  ///
-  /// In es, this message translates to:
-  /// **'El cliente ve tu última posición en un mapa mientras esta pantalla esté abierta.'**
-  String get proveedorEjecucionClienteUltimaPosicionMapa;
-
-  /// No description provided for @proveedorEjecucionUbicacionBloqueada.
-  ///
-  /// In es, this message translates to:
-  /// **'Ubicación bloqueada'**
-  String get proveedorEjecucionUbicacionBloqueada;
-
-  /// No description provided for @proveedorEjecucionActivalaDesdeLosAjustes.
-  ///
-  /// In es, this message translates to:
-  /// **'Actívala desde los ajustes del teléfono si quieres que el cliente vea dónde estás.'**
-  String get proveedorEjecucionActivalaDesdeLosAjustes;
-
-  /// No description provided for @proveedorEjecucionUbicacionDelTelefonoEsta.
-  ///
-  /// In es, this message translates to:
-  /// **'La ubicación del teléfono está apagada'**
-  String get proveedorEjecucionUbicacionDelTelefonoEsta;
-
-  /// No description provided for @proveedorEjecucionEnciendelaParaQueCliente.
-  ///
-  /// In es, this message translates to:
-  /// **'Enciéndela para que el cliente vea tu última posición.'**
-  String get proveedorEjecucionEnciendelaParaQueCliente;
-
-  /// No description provided for @proveedorEjecucionDileClienteDondeEstas.
-  ///
-  /// In es, this message translates to:
-  /// **'Dile al cliente dónde estás'**
-  String get proveedorEjecucionDileClienteDondeEstas;
-
-  /// No description provided for @proveedorEjecucionAceptasCompartimosUltimaPosicion.
-  ///
-  /// In es, this message translates to:
-  /// **'Si lo aceptas, compartimos tu última posición con el cliente mientras el servicio esté en ejecución y esta pantalla abierta. Se deja de compartir al cerrarla o al finalizar. No guardamos tu recorrido.'**
-  String get proveedorEjecucionAceptasCompartimosUltimaPosicion;
-
-  /// No description provided for @proveedorEjecucionCompartirUbicacion.
-  ///
-  /// In es, this message translates to:
-  /// **'Compartir mi ubicación'**
-  String get proveedorEjecucionCompartirUbicacion;
-
-  /// No description provided for @proveedorEjecucionUltimaVez.
-  ///
-  /// In es, this message translates to:
-  /// **'Última vez {ultimaEn}'**
-  String proveedorEjecucionUltimaVez(String ultimaEn);
-
   /// No description provided for @proveedorEjecucionPrecioAcordado.
   ///
   /// In es, this message translates to:
@@ -6737,12 +6403,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'{precioHaAcordado} por ha'**
   String proveedorEjecucionPor(String precioHaAcordado);
-
-  /// No description provided for @proveedorEjecucionFecha.
-  ///
-  /// In es, this message translates to:
-  /// **'Fecha'**
-  String get proveedorEjecucionFecha;
 
   /// No description provided for @proveedorEjecucionAl.
   ///
@@ -6845,6 +6505,168 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'No pudimos guardarlo. Vuelve a intentarlo.'**
   String get proveedorEjecucionPudimosGuardarloIntentaNuevo;
+
+  /// No description provided for @contratoRescindidoEstado.
+  ///
+  /// In es, this message translates to:
+  /// **'Contrato rescindido'**
+  String get contratoRescindidoEstado;
+
+  /// No description provided for @contratoElAcuerdo.
+  ///
+  /// In es, this message translates to:
+  /// **'Lo acordado'**
+  String get contratoElAcuerdo;
+
+  /// No description provided for @contratoMontoAcordado.
+  ///
+  /// In es, this message translates to:
+  /// **'Monto acordado'**
+  String get contratoMontoAcordado;
+
+  /// No description provided for @contratoPeriodo.
+  ///
+  /// In es, this message translates to:
+  /// **'Periodo'**
+  String get contratoPeriodo;
+
+  /// No description provided for @contratoAcuerdoEnPersona.
+  ///
+  /// In es, this message translates to:
+  /// **'Cómo y cuándo se trabaja el lote lo acuerdas en persona con el cliente. Agrocom registra el contrato, no acompaña el trabajo.'**
+  String get contratoAcuerdoEnPersona;
+
+  /// No description provided for @contratoPasarEnTrabajo.
+  ///
+  /// In es, this message translates to:
+  /// **'Pasar a «En trabajo»'**
+  String get contratoPasarEnTrabajo;
+
+  /// No description provided for @contratoYaEnTrabajo.
+  ///
+  /// In es, this message translates to:
+  /// **'Estás en «En trabajo»: no recibes notificaciones de nuevas solicitudes hasta que vuelvas a «Disponible».'**
+  String get contratoYaEnTrabajo;
+
+  /// No description provided for @contratoRescindir.
+  ///
+  /// In es, this message translates to:
+  /// **'Rescindir contrato'**
+  String get contratoRescindir;
+
+  /// No description provided for @contratoRescindirTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Rescindir el contrato?'**
+  String get contratoRescindirTitulo;
+
+  /// No description provided for @contratoRescindirAviso.
+  ///
+  /// In es, this message translates to:
+  /// **'Rescindir baja tu calificación. El cliente podrá calificarte.'**
+  String get contratoRescindirAviso;
+
+  /// No description provided for @contratoMotivo.
+  ///
+  /// In es, this message translates to:
+  /// **'Motivo'**
+  String get contratoMotivo;
+
+  /// No description provided for @contratoMotivoAyuda.
+  ///
+  /// In es, this message translates to:
+  /// **'Cuéntale al cliente qué pasó, de {minimo} a {maximo} caracteres.'**
+  String contratoMotivoAyuda(int minimo, int maximo);
+
+  /// No description provided for @contratoMotivoCorto.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe al menos {minimo} caracteres.'**
+  String contratoMotivoCorto(int minimo);
+
+  /// No description provided for @contratoVolver.
+  ///
+  /// In es, this message translates to:
+  /// **'Volver'**
+  String get contratoVolver;
+
+  /// No description provided for @contratoRescindidoAviso.
+  ///
+  /// In es, this message translates to:
+  /// **'Rescindiste el contrato. Ya puedes calificar al cliente.'**
+  String get contratoRescindidoAviso;
+
+  /// No description provided for @contratoSinRed.
+  ///
+  /// In es, this message translates to:
+  /// **'No hay conexión. No se guardó nada: conéctate y vuelve a intentarlo.'**
+  String get contratoSinRed;
+
+  /// No description provided for @contratoErrorGenerico.
+  ///
+  /// In es, this message translates to:
+  /// **'No pudimos completar la acción. Vuelve a intentarlo en un momento.'**
+  String get contratoErrorGenerico;
+
+  /// No description provided for @contratoNoPermiteRescindir.
+  ///
+  /// In es, this message translates to:
+  /// **'Este contrato ya no se puede rescindir. Vuelve a la lista de servicios y actualiza.'**
+  String get contratoNoPermiteRescindir;
+
+  /// No description provided for @contratoCalificarCliente.
+  ///
+  /// In es, this message translates to:
+  /// **'Calificar al cliente'**
+  String get contratoCalificarCliente;
+
+  /// No description provided for @contratoCalificarTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Cómo fue trabajar con este cliente?'**
+  String get contratoCalificarTitulo;
+
+  /// No description provided for @contratoCalificarEtiquetas.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Qué destacas? (opcional)'**
+  String get contratoCalificarEtiquetas;
+
+  /// No description provided for @contratoCalificarComentario.
+  ///
+  /// In es, this message translates to:
+  /// **'Comentario (opcional)'**
+  String get contratoCalificarComentario;
+
+  /// No description provided for @contratoCalificarEnviar.
+  ///
+  /// In es, this message translates to:
+  /// **'Enviar calificación'**
+  String get contratoCalificarEnviar;
+
+  /// No description provided for @contratoCalificarReintentar.
+  ///
+  /// In es, this message translates to:
+  /// **'Reintentar'**
+  String get contratoCalificarReintentar;
+
+  /// No description provided for @contratoCalificarGracias.
+  ///
+  /// In es, this message translates to:
+  /// **'Gracias. Tu calificación quedó registrada.'**
+  String get contratoCalificarGracias;
+
+  /// No description provided for @contratoCalificado.
+  ///
+  /// In es, this message translates to:
+  /// **'Ya calificaste a este cliente'**
+  String get contratoCalificado;
+
+  /// No description provided for @contratoServiciosEnEjecucion.
+  ///
+  /// In es, this message translates to:
+  /// **'{cantidad, plural, =1{1 contrato en ejecución} other{{cantidad} contratos en ejecución}}'**
+  String contratoServiciosEnEjecucion(int cantidad);
 
   /// No description provided for @proveedorAccesoPudimosAchicarEsaFoto.
   ///
@@ -7018,12 +6840,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **' de {cultivo}'**
   String proveedorEjecucionDeCultivo(String cultivo);
-
-  /// No description provided for @proveedorEjecucionPendientesSufijo.
-  ///
-  /// In es, this message translates to:
-  /// **', {cantidad} por subir'**
-  String proveedorEjecucionPendientesSufijo(int cantidad);
 
   /// No description provided for @proveedorPerfilGraficoBarras.
   ///
@@ -7240,18 +7056,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'{ejecutadas} / {total} ha'**
   String solicitudesAvanceHectareas(String ejecutadas, String total);
-
-  /// No description provided for @proveedorEjecucionDeTotal.
-  ///
-  /// In es, this message translates to:
-  /// **'{ejecutadas} de {total}'**
-  String proveedorEjecucionDeTotal(String ejecutadas, String total);
-
-  /// No description provided for @proveedorEjecucionHectareasPorPrecio.
-  ///
-  /// In es, this message translates to:
-  /// **'{hectareas} × {precio} por ha'**
-  String proveedorEjecucionHectareasPorPrecio(String hectareas, String precio);
 
   /// No description provided for @permisosCamaraQuienVe.
   ///
@@ -8288,13 +8092,13 @@ abstract class AppLocalizations {
   /// No description provided for @capacidadesPilotoSinSenal.
   ///
   /// In es, this message translates to:
-  /// **'Trabaja sin señal en el lote: lo que registras se envía cuando vuelve la red.'**
+  /// **'Habla con el cliente por el chat y consulta los datos de tu contrato.'**
   String get capacidadesPilotoSinSenal;
 
   /// No description provided for @capacidadesPilotoRegistro.
   ///
   /// In es, this message translates to:
-  /// **'Marca el inicio, el avance y el cierre con fotos y las hectáreas ejecutadas.'**
+  /// **'Pasa a «En trabajo» a mano y rescinde el contrato si hace falta.'**
   String get capacidadesPilotoRegistro;
 
   /// No description provided for @capacidadesPilotoCalificaciones.
@@ -10347,30 +10151,6 @@ abstract class AppLocalizations {
   /// **'{cantidad, plural, =1{1 por responder} other{{cantidad} por responder}}'**
   String trabajoOfertasPorResponder(int cantidad);
 
-  /// No description provided for @trabajoPorciento.
-  ///
-  /// In es, this message translates to:
-  /// **'{valor} %'**
-  String trabajoPorciento(String valor);
-
-  /// No description provided for @trabajoSyncTodoEnviado.
-  ///
-  /// In es, this message translates to:
-  /// **'Todo enviado'**
-  String get trabajoSyncTodoEnviado;
-
-  /// No description provided for @trabajoSyncTodoEnviadoDetalle.
-  ///
-  /// In es, this message translates to:
-  /// **'Lo que registraste en el lote ya le llegó a Agrocom.'**
-  String get trabajoSyncTodoEnviadoDetalle;
-
-  /// No description provided for @trabajoDejarDeCompartir.
-  ///
-  /// In es, this message translates to:
-  /// **'Dejar de compartir'**
-  String get trabajoDejarDeCompartir;
-
   /// No description provided for @trabajoEscribirAlCliente.
   ///
   /// In es, this message translates to:
@@ -10388,12 +10168,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Datos del servicio'**
   String get trabajoDatosDelServicio;
-
-  /// No description provided for @trabajoAccionesTitulo.
-  ///
-  /// In es, this message translates to:
-  /// **'En el lote'**
-  String get trabajoAccionesTitulo;
 
   /// No description provided for @trabajoChatAutorCliente.
   ///

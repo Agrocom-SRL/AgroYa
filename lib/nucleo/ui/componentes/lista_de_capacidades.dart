@@ -39,11 +39,11 @@ List<CapacidadApp> capacidadesDeRol(RolApp rol, AppLocalizations l10n) {
         texto: l10n.capacidadesPilotoOfertar,
       ),
       CapacidadApp(
-        icono: datos(Icons.signal_wifi_off_rounded),
+        icono: datos(Icons.chat_bubble_outline_rounded),
         texto: l10n.capacidadesPilotoSinSenal,
       ),
       CapacidadApp(
-        icono: datos(Icons.photo_camera_outlined),
+        icono: datos(Icons.handshake_outlined),
         texto: l10n.capacidadesPilotoRegistro,
       ),
       CapacidadApp(
@@ -65,7 +65,7 @@ List<CapacidadApp> capacidadesDeRol(RolApp rol, AppLocalizations l10n) {
         texto: l10n.capacidadesClienteElegir,
       ),
       CapacidadApp(
-        icono: datos(Icons.photo_camera_outlined),
+        icono: datos(Icons.handshake_outlined),
         texto: l10n.capacidadesClienteSeguir,
       ),
       CapacidadApp(
