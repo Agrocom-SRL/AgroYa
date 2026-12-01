@@ -4,7 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../../l10n/app_localizations.dart';
 import '../../../../notificaciones/presentation/campana_avisos.dart';
 import '../../../../ui/componentes/controles_mapa_campo.dart';
-import '../../../../ui/componentes/esqueleto_campo.dart';
+import '../../../../ui/componentes/esqueleto_formas_campo.dart';
 import '../../../../ui/componentes/tarjeta_foto_fila_campo.dart';
 import '../../../../ui/imagenes_campo.dart';
 import '../../../../ui/paleta_campo.dart';
@@ -136,45 +136,14 @@ class TarjetaSolicitudAbierta extends StatelessWidget {
   }
 }
 
-/// Esqueleto con la forma de [TarjetaSolicitudAbierta]: la foto y tres
-/// líneas. Sin brillo con «reducir movimiento» (`EsqueletoCampo`).
+/// Esqueleto con la forma de [TarjetaSolicitudAbierta]: la silueta de
+/// `TarjetaFotoFilaCampo` (foto, título, dato y nota). Sin brillo con
+/// «reducir movimiento» (`EsqueletoCampo`).
 class EsqueletoTarjetaSolicitud extends StatelessWidget {
   const EsqueletoTarjetaSolicitud({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return const Row(
-      children: [
-        EsqueletoCampo(
-          ancho: TarjetaFotoFilaCampo.ladoFoto,
-          alto: TarjetaFotoFilaCampo.ladoFoto,
-          radio: RadioCampo.media,
-        ),
-        SizedBox(width: EspaciadoCampo.m),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              EsqueletoCampo(
-                ancho: EsqueletoMedidasCampo.anchoLineaTitulo,
-                alto: EsqueletoMedidasCampo.altoLineaChica,
-              ),
-              SizedBox(height: EspaciadoCampo.s),
-              EsqueletoCampo(
-                ancho: EsqueletoMedidasCampo.anchoLineaChica,
-                alto: EsqueletoMedidasCampo.altoLineaChica,
-              ),
-              SizedBox(height: EspaciadoCampo.s),
-              EsqueletoCampo(
-                ancho: EsqueletoMedidasCampo.anchoLineaTitulo,
-                alto: EsqueletoMedidasCampo.altoLineaChica,
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
+  Widget build(BuildContext context) => const EsqueletoTarjetaPropiedad();
 }
 
 /// La campana de «Mis notificaciones», flotando sobre el mapa del inicio

@@ -2,9 +2,9 @@
 
 Complementa `docs/diseno/sistema-visual.md` (tokens, paleta, tipografía, motion) con la API concreta y un ejemplo de uso de cada componente agregado en la ola de sistema de diseño / íconos / motion. Todo vive en `lib/nucleo/ui/` (o `lib/nucleo/marketplace/ui/` para el mapa) y se importa con el barril `componentes_campo.dart`, salvo donde se indique. Ningún ejemplo usa un color o una medida literal: todos leen de `context.paleta` y de los tokens de `tokens_campo.dart`.
 
-## 1. Esqueletos con forma (`esqueleto_variantes_campo.dart`)
+## 1. Esqueletos con forma (`esqueleto_formas_campo.dart` y `esqueleto_variantes_campo.dart`)
 
-Cuatro recortes de `EsqueletoCampo` con la silueta exacta del componente que van a reemplazar — la lista no "salta" cuando llegan los datos.
+Recortes de `EsqueletoCampo` con la silueta exacta del componente que van a reemplazar — la lista no "salta" cuando llegan los datos. `esqueleto_formas_campo.dart` trae una variante por tarjeta y por pantalla (`EsqueletoTarjetaSolicitudCliente`, `EsqueletoTarjetaContrato`, `EsqueletoTarjetaPropiedad`, `EsqueletoTarjetaOfertaCampo`, `EsqueletoFilaAviso`, `EsqueletoBandejaAvisos`, `EsqueletoBurbujasChat`, `EsqueletoDetalleSolicitud`, `EsqueletoSeguimiento`, `EsqueletoPrecioFinal`, `EsqueletoPerfilCuenta`, `EsqueletoGrupoFilasCampo`, `EsqueletoTarjetaDron`, `EsqueletoTarjetaDocumento`, `EsqueletoTarjetaCalificacion`, `EsqueletoTarjetaPersona`, `EsqueletoFiltrosCampo`) con las medidas de los tokens y de las constantes del componente real. Cada una anuncia «Cargando» una sola vez (`EsqueletoPantallaCampo`); varias juntas se envuelven en `EsqueletoColumnaCampo`. Con «reducir movimiento» no hay barrido. `esqueleto_variantes_campo.dart` conserva la fila de lista, el perfil y el mapa.
 
 ```dart
 // Tarjeta de oferta entrante mientras se decide si ya hay datos.

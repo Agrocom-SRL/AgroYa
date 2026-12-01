@@ -144,18 +144,11 @@ class _ServiciosLoteVistaState extends State<ServiciosLoteVista> {
                       ),
                       switchInCurve: MovimientoCampo.entrada,
                       child: switch (estado) {
-                        ServiciosLoteCargando() => const Column(
+                        ServiciosLoteCargando() => const EsqueletoColumnaCampo(
                           key: ValueKey('servicios-cargando'),
-                          children: [
-                            EsqueletoCampo(
-                              alto: TarjetaServicioLote.alto,
-                              radio: RadioCampo.tarjetaCompacta,
-                            ),
-                            SizedBox(height: EspaciadoCampo.m),
-                            EsqueletoCampo(
-                              alto: TarjetaServicioLote.alto,
-                              radio: RadioCampo.tarjetaCompacta,
-                            ),
+                          hijos: [
+                            EsqueletoTarjetaContrato(),
+                            EsqueletoTarjetaContrato(),
                           ],
                         ),
                         ServiciosLoteError() => EstadoErrorMarketplace(

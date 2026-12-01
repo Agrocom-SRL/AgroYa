@@ -46,10 +46,7 @@ class _CultivosPantallaState extends State<CultivosPantalla> {
           if (lotes == null) {
             return const Padding(
               padding: PaginaPerfilCampo.relleno,
-              child: EsqueletoCampo(
-                alto: 160,
-                radio: RadioCampo.tarjetaCompacta,
-              ),
+              child: EsqueletoGrupoFilasCampo(filas: 4, conTitulo: false),
             );
           }
           final grupos = agruparCultivos(lotes);

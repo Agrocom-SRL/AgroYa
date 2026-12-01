@@ -43,6 +43,7 @@ export 'encabezado_campo.dart';
 export 'encabezado_de_marca.dart';
 export 'entrada_campo.dart';
 export 'esqueleto_campo.dart';
+export 'esqueleto_formas_campo.dart';
 export 'esqueleto_lista_campo.dart';
 export 'esqueleto_variantes_campo.dart';
 export 'estado_sync_campo.dart';

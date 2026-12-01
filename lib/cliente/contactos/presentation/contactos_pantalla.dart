@@ -55,7 +55,7 @@ class _Vista extends StatelessWidget {
         cuerpo: switch (estado) {
           ContactosCargando() => const Padding(
             padding: PaginaPerfilCampo.relleno,
-            child: EsqueletoCampo(alto: 160),
+            child: EsqueletoGrupoFilasCampo(filas: 3, conTitulo: false),
           ),
           ContactosError(:final sinConexion) => EstadoFalla(
             sinConexion: sinConexion,

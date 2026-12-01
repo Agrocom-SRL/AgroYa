@@ -359,15 +359,6 @@ class _Cargando extends StatelessWidget {
   Widget build(BuildContext context) => const SingleChildScrollView(
     physics: NeverScrollableScrollPhysics(),
     padding: EdgeInsets.all(EspaciadoCampo.l),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        EsqueletoCampo(alto: 260, radio: RadioCampo.tarjeta),
-        SizedBox(height: EspaciadoCampo.m),
-        EsqueletoCampo(alto: 64, radio: RadioCampo.media),
-        SizedBox(height: EspaciadoCampo.m),
-        EsqueletoCampo(alto: 64, radio: RadioCampo.media),
-      ],
-    ),
+    child: EsqueletoPrecioFinal(),
   );
 }

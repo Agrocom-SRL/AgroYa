@@ -60,7 +60,7 @@ class _Vista extends StatelessWidget {
           cuerpo: switch (estado.fase) {
             FaseDatosPersonales.cargando => const Padding(
               padding: PaginaPerfilCampo.relleno,
-              child: EsqueletoCampo(alto: 220),
+              child: EsqueletoGrupoFilasCampo(filas: 4, conTitulo: false),
             ),
             FaseDatosPersonales.error => EstadoErrorMarketplace(
               titulo: t.datosPersonalesErrorTitulo,
