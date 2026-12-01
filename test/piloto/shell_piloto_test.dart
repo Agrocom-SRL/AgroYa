@@ -65,8 +65,8 @@ void main() {
       await tester.tap(find.text('Servicios').last);
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
-      expect(find.text('En ejecución'), findsOneWidget);
-      expect(find.text('Adjudicado'), findsOneWidget);
+      // Los servicios adjudicados se presentan como contratos, sin avance.
+      expect(find.text('Contrato en ejecución'), findsWidgets);
 
       await tester.tap(find.text('Perfil').last);
       await tester.pump();

@@ -6,9 +6,11 @@ import '../../../dominio/dominio.dart';
 
 /// Estado de un servicio adjudicado en el lote.
 enum EstadoServicioLote {
-  adjudicada('Adjudicado', 'Listo para empezar'),
-  enEjecucion('En ejecución', 'Sube fotos y marca el avance'),
-  finalizada('Finalizado', 'Terminado');
+  // Agrocom no acompaña la ejecución: para el piloto un servicio adjudicado
+  // es un contrato en ejecución hasta que termina o lo rescinde.
+  adjudicada('Contrato en ejecución', 'Acordado con el cliente'),
+  enEjecucion('Contrato en ejecución', 'Acordado con el cliente'),
+  finalizada('Contrato finalizado', 'Ya puedes calificar al cliente');
 
   const EstadoServicioLote(this.etiqueta, this.apoyo);
   final String etiqueta;
@@ -117,6 +119,12 @@ class ServicioEnLote {
 
   /// Cuánto queda por subir cuando vuelva la señal.
   int get pendientes => registrosPendientes + fotosPendientes;
+
+  /// El monto acordado: el precio por hectárea de la oferta adjudicada por
+  /// las hectáreas del servicio. Es lo que las partes acordaron; la app no
+  /// cobra ni acompaña la ejecución.
+  Decimal? get montoAcordado =>
+      precioHaAcordado == null ? null : precioHaAcordado! * hectareas;
 
   /// Precio a pagar: el que congeló el servidor o, mientras tanto, el
   /// estimado (hectáreas ejecutadas por precio acordado).

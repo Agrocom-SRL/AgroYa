@@ -10,6 +10,7 @@ import 'package:agrocom_field/nucleo/marketplace/proveedor/demo/almacen_demo_pro
 import 'package:agrocom_field/nucleo/marketplace/proveedor/di/dependencias_proveedor.dart';
 import 'package:agrocom_field/nucleo/marketplace/proveedor/ejecucion/data/ejecucion_demo.dart';
 import 'package:agrocom_field/nucleo/marketplace/proveedor/ejecucion/di/dependencias_ejecucion.dart';
+import 'package:agrocom_field/nucleo/marketplace/proveedor/ejecucion/domain/contrato.dart';
 import 'package:agrocom_field/nucleo/marketplace/proveedor/negociacion/data/negociacion_demo.dart';
 import 'package:agrocom_field/nucleo/marketplace/proveedor/negociacion/di/dependencias_negociacion.dart';
 import 'package:agrocom_field/nucleo/marketplace/ui/mapa_lote.dart';
@@ -59,6 +60,7 @@ class EntornoNegociacion {
     ServicioUbicacionDemo? gps,
     SelectorFoto? camara,
     bool compartirUbicacion = true,
+    ContratoRepositorio? contrato,
   }) : almacenNegociacion = AlmacenNegociacionDemo(
          reloj: relojFijo,
          latencia: Duration.zero,
@@ -76,6 +78,7 @@ class EntornoNegociacion {
         publicador: publicador,
         selectorFoto: camara,
         compartirUbicacion: compartirUbicacion,
+        contrato: contrato,
       ),
     );
   }
