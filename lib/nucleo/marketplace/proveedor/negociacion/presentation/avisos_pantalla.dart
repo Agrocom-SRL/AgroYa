@@ -271,7 +271,10 @@ class _Cargando extends StatelessWidget {
   const _Cargando();
 
   @override
-  Widget build(BuildContext context) => const Padding(
+  Widget build(BuildContext context) => const SingleChildScrollView(
+    // No se desplaza: solo evita el desborde cuando el texto crece y el
+    // esqueleto, de la forma real de la página, ya no cabe en la pantalla.
+    physics: NeverScrollableScrollPhysics(),
     padding: PaginaPerfilCampo.relleno,
     child: EsqueletoColumnaCampo(
       separacion: PaginaPerfilCampo.separacion,
