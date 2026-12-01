@@ -88,6 +88,9 @@ class _SelectorFalso implements SelectorImagen {
 
   @override
   Future<Uint8List?> elegirDeGaleria() async => Uint8List.fromList([4, 5, 6]);
+
+  @override
+  Future<Uint8List?> tomarSelfie() async => null;
 }
 
 class _CompresorIdentidad implements CompresorEvidencia {
@@ -108,9 +111,6 @@ final _persona = DatosPersona(
     terminosVersion: '2026-3',
     privacidadVersion: '2026-3',
   ),
-  licenciaNumero: 'L-1',
-  licenciaVence: DateTime(2027),
-  categoriaHabilitacion: 'A',
 );
 
 final _dron = DatosDron(
@@ -251,7 +251,7 @@ void main() {
     });
 
     test(
-      'el registro manda los datos de la persona, de la licencia y fechas',
+      'el registro manda los datos de la persona, sin licencia, y la fecha',
       () async {
         e.servidor.responder(
           'POST',
@@ -265,7 +265,9 @@ void main() {
                 as Map;
         expect(c['tipo'], 'independiente');
         expect(c['fecha_nacimiento'], '1990-01-01');
-        expect(c['licencia_vence'], '2027-01-01');
+        expect(c.containsKey('licencia_numero'), isFalse);
+        expect(c.containsKey('licencia_vence'), isFalse);
+        expect(c.containsKey('categoria_habilitacion'), isFalse);
         // Sin razón social ni documento fiscal, se usan el nombre y el carnet.
         expect(c['razon_social'], 'Carlos Mamani');
         expect(c['documento_fiscal'], '123');

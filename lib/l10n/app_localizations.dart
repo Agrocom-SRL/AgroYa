@@ -763,7 +763,7 @@ abstract class AppLocalizations {
   /// No description provided for @perfilProveedorDronLicencia.
   ///
   /// In es, this message translates to:
-  /// **'Dron y licencia'**
+  /// **'Dron'**
   String get perfilProveedorDronLicencia;
 
   /// No description provided for @perfilProveedorDronesUno.
@@ -4790,12 +4790,6 @@ abstract class AppLocalizations {
   /// **'Datos personales'**
   String get proveedorAccesoDatosPersonales;
 
-  /// No description provided for @proveedorAccesoLicencia.
-  ///
-  /// In es, this message translates to:
-  /// **'Tu licencia'**
-  String get proveedorAccesoLicencia;
-
   /// No description provided for @proveedorAccesoEquipo.
   ///
   /// In es, this message translates to:
@@ -4813,12 +4807,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Así te identificamos y te contactan los clientes.'**
   String get proveedorAccesoAsiIdentificamosContactanLos;
-
-  /// No description provided for @proveedorAccesoAdministradorRevisaAntesQue.
-  ///
-  /// In es, this message translates to:
-  /// **'Un administrador la revisa antes de que veas solicitudes.'**
-  String get proveedorAccesoAdministradorRevisaAntesQue;
 
   /// No description provided for @proveedorAccesoDronVehiculoRevisamosAntes.
   ///
@@ -4873,30 +4861,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Usa al menos 8 caracteres.'**
   String get proveedorAccesoUsaMenosCaracteres;
-
-  /// No description provided for @proveedorAccesoNumeroLicenciaPiloto.
-  ///
-  /// In es, this message translates to:
-  /// **'Número de licencia de piloto (opcional)'**
-  String get proveedorAccesoNumeroLicenciaPiloto;
-
-  /// No description provided for @proveedorAccesoVence.
-  ///
-  /// In es, this message translates to:
-  /// **'Vence el (opcional)'**
-  String get proveedorAccesoVence;
-
-  /// No description provided for @proveedorAccesoCategoriaHabilitacion.
-  ///
-  /// In es, this message translates to:
-  /// **'Categoría de habilitación (opcional)'**
-  String get proveedorAccesoCategoriaHabilitacion;
-
-  /// No description provided for @proveedorAccesoComoFiguraLicencia.
-  ///
-  /// In es, this message translates to:
-  /// **'Como figura en tu licencia.'**
-  String get proveedorAccesoComoFiguraLicencia;
 
   /// No description provided for @proveedorAccesoRevisionTerminarRegistro.
   ///
@@ -5036,11 +5000,11 @@ abstract class AppLocalizations {
   /// **'Tu registro está en revisión'**
   String get proveedorAccesoRegistroEstaRevision;
 
-  /// No description provided for @proveedorAccesoAdministradorRevisaLicenciaDron.
+  /// No description provided for @proveedorAccesoAdministradorRevisaDron.
   ///
   /// In es, this message translates to:
-  /// **'Un administrador revisa tu licencia y tu dron. Mientras tanto no verás solicitudes; te avisamos cuando estés aprobado.'**
-  String get proveedorAccesoAdministradorRevisaLicenciaDron;
+  /// **'Un administrador revisa tu dron. Mientras tanto no verás solicitudes; te avisamos cuando estés aprobado.'**
+  String get proveedorAccesoAdministradorRevisaDron;
 
   /// No description provided for @proveedorAccesoEntrarApp.
   ///
@@ -6952,32 +6916,128 @@ abstract class AppLocalizations {
   /// No description provided for @documentosIntro.
   ///
   /// In es, this message translates to:
-  /// **'Toma una foto de cada documento con la cámara. Se envían por conexión segura y no se guardan en tu teléfono.'**
+  /// **'Necesitamos tu selfie y las dos caras de tu cédula. Se envían por conexión segura y no se guardan en tu teléfono.'**
   String get documentosIntro;
 
-  /// No description provided for @documentosTipoCedula.
+  /// No description provided for @documentosTipoSelfie.
   ///
   /// In es, this message translates to:
-  /// **'Cédula de identidad'**
-  String get documentosTipoCedula;
+  /// **'Selfie'**
+  String get documentosTipoSelfie;
 
-  /// No description provided for @documentosTipoLicenciaConducir.
+  /// No description provided for @documentosTipoCedulaAnverso.
   ///
   /// In es, this message translates to:
-  /// **'Licencia de conducir'**
-  String get documentosTipoLicenciaConducir;
+  /// **'Cédula de identidad, anverso'**
+  String get documentosTipoCedulaAnverso;
 
-  /// No description provided for @documentosDescripcionCedula.
+  /// No description provided for @documentosTipoCedulaReverso.
   ///
   /// In es, this message translates to:
-  /// **'Foto de frente y de dorso, legible y sin reflejos.'**
-  String get documentosDescripcionCedula;
+  /// **'Cédula de identidad, reverso'**
+  String get documentosTipoCedulaReverso;
 
-  /// No description provided for @documentosDescripcionLicencia.
+  /// No description provided for @documentosDescripcionSelfie.
   ///
   /// In es, this message translates to:
-  /// **'Opcional. Foto de frente de tu licencia vigente.'**
-  String get documentosDescripcionLicencia;
+  /// **'Toma una foto de tu rostro, con buena luz y sin lentes oscuros.'**
+  String get documentosDescripcionSelfie;
+
+  /// No description provided for @documentosDescripcionCedulaAnverso.
+  ///
+  /// In es, this message translates to:
+  /// **'Foto del frente de tu cédula, legible y sin reflejos.'**
+  String get documentosDescripcionCedulaAnverso;
+
+  /// No description provided for @documentosDescripcionCedulaReverso.
+  ///
+  /// In es, this message translates to:
+  /// **'Foto del dorso de tu cédula, legible y sin reflejos.'**
+  String get documentosDescripcionCedulaReverso;
+
+  /// No description provided for @documentosAccionSelfie.
+  ///
+  /// In es, this message translates to:
+  /// **'Tomar selfie'**
+  String get documentosAccionSelfie;
+
+  /// No description provided for @documentosAccionSelfieRepetir.
+  ///
+  /// In es, this message translates to:
+  /// **'Volver a tomar la selfie'**
+  String get documentosAccionSelfieRepetir;
+
+  /// No description provided for @documentosAccionCedula.
+  ///
+  /// In es, this message translates to:
+  /// **'Agregar foto'**
+  String get documentosAccionCedula;
+
+  /// No description provided for @documentosAccionCedulaCambiar.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambiar foto'**
+  String get documentosAccionCedulaCambiar;
+
+  /// No description provided for @documentosOrigenCamara.
+  ///
+  /// In es, this message translates to:
+  /// **'Tomar una foto'**
+  String get documentosOrigenCamara;
+
+  /// No description provided for @documentosOrigenGaleria.
+  ///
+  /// In es, this message translates to:
+  /// **'Elegir de la galería'**
+  String get documentosOrigenGaleria;
+
+  /// No description provided for @documentosVistaPreviaTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Revisa tu foto'**
+  String get documentosVistaPreviaTitulo;
+
+  /// No description provided for @documentosVistaPreviaSemantica.
+  ///
+  /// In es, this message translates to:
+  /// **'Vista previa de la foto: {documento}'**
+  String documentosVistaPreviaSemantica(String documento);
+
+  /// No description provided for @documentosRepetir.
+  ///
+  /// In es, this message translates to:
+  /// **'Repetir'**
+  String get documentosRepetir;
+
+  /// No description provided for @documentosUsarFoto.
+  ///
+  /// In es, this message translates to:
+  /// **'Usar foto'**
+  String get documentosUsarFoto;
+
+  /// No description provided for @documentosSubiendo.
+  ///
+  /// In es, this message translates to:
+  /// **'Enviando tu foto…'**
+  String get documentosSubiendo;
+
+  /// No description provided for @documentosSelfieSinCamara.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin la cámara no podemos tomar tu selfie, y es obligatoria. La foto no se puede elegir de la galería.'**
+  String get documentosSelfieSinCamara;
+
+  /// No description provided for @documentosCamaraNoDisponible.
+  ///
+  /// In es, this message translates to:
+  /// **'La cámara no está disponible en este dispositivo'**
+  String get documentosCamaraNoDisponible;
+
+  /// No description provided for @documentosVolverATomar.
+  ///
+  /// In es, this message translates to:
+  /// **'Volver a tomar'**
+  String get documentosVolverATomar;
 
   /// No description provided for @documentosEtapaFaltante.
   ///
@@ -7020,18 +7080,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'No se envió'**
   String get documentosEtapaError;
-
-  /// No description provided for @documentosTomarFoto.
-  ///
-  /// In es, this message translates to:
-  /// **'Tomar foto'**
-  String get documentosTomarFoto;
-
-  /// No description provided for @documentosVolverATomar.
-  ///
-  /// In es, this message translates to:
-  /// **'Volver a tomar'**
-  String get documentosVolverATomar;
 
   /// No description provided for @documentosReintentar.
   ///
@@ -7104,30 +7152,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Un administrador los revisa. Te avisamos cuando los apruebe.'**
   String get documentosResumenListoDetalle;
-
-  /// No description provided for @documentosPorEnviar.
-  ///
-  /// In es, this message translates to:
-  /// **'Por enviar'**
-  String get documentosPorEnviar;
-
-  /// No description provided for @documentosEnviados.
-  ///
-  /// In es, this message translates to:
-  /// **'Enviados'**
-  String get documentosEnviados;
-
-  /// No description provided for @documentosTomarFotoDe.
-  ///
-  /// In es, this message translates to:
-  /// **'Tomar foto: {documento}'**
-  String documentosTomarFotoDe(String documento);
-
-  /// No description provided for @documentosVolverATomarDe.
-  ///
-  /// In es, this message translates to:
-  /// **'Volver a tomar: {documento}'**
-  String documentosVolverATomarDe(String documento);
 
   /// No description provided for @cuentaPasoRegistro.
   ///
@@ -7288,7 +7312,7 @@ abstract class AppLocalizations {
   /// No description provided for @perfilCuentaDocumentosDetalle.
   ///
   /// In es, this message translates to:
-  /// **'Cédula de identidad y licencia de conducir'**
+  /// **'Selfie y cédula de identidad'**
   String get perfilCuentaDocumentosDetalle;
 
   /// No description provided for @perfilCuentaDisponibilidad.
@@ -7662,12 +7686,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Tus datos'**
   String get proveedorRegistroPasoDatos;
-
-  /// No description provided for @proveedorRegistroPasoLicencia.
-  ///
-  /// In es, this message translates to:
-  /// **'Licencia'**
-  String get proveedorRegistroPasoLicencia;
 
   /// No description provided for @proveedorRegistroPasoDron.
   ///
@@ -9704,7 +9722,7 @@ abstract class AppLocalizations {
   /// No description provided for @preparacionDocumentosDetalle.
   ///
   /// In es, this message translates to:
-  /// **'Cédula de identidad y licencia de conducir'**
+  /// **'Selfie y cédula de identidad'**
   String get preparacionDocumentosDetalle;
 
   /// No description provided for @preparacionClima.
@@ -9926,7 +9944,7 @@ abstract class AppLocalizations {
   /// No description provided for @perfilPilDocumentosDetalle.
   ///
   /// In es, this message translates to:
-  /// **'Cédula de identidad y licencia de conducir'**
+  /// **'Selfie y cédula de identidad'**
   String get perfilPilDocumentosDetalle;
 
   /// No description provided for @perfilPilCalificaciones.
@@ -10412,7 +10430,7 @@ abstract class AppLocalizations {
   /// No description provided for @perfilPil2DronesDetalle.
   ///
   /// In es, this message translates to:
-  /// **'{cantidad} · Dron y licencia'**
+  /// **'{cantidad} · Dron'**
   String perfilPil2DronesDetalle(String cantidad);
 
   /// No description provided for @bandejaTitulo.
@@ -10550,7 +10568,7 @@ abstract class AppLocalizations {
   /// No description provided for @perfilR3DocumentosDetalle.
   ///
   /// In es, this message translates to:
-  /// **'Cédula de identidad y licencia de conducir'**
+  /// **'Selfie y cédula de identidad'**
   String get perfilR3DocumentosDetalle;
 
   /// No description provided for @contrasenaErrorSinRed.
@@ -11284,6 +11302,174 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Subiendo documento…'**
   String get envioSubiendoDocumento;
+
+  /// No description provided for @proveedorDronAgregar.
+  ///
+  /// In es, this message translates to:
+  /// **'Agregar dron'**
+  String get proveedorDronAgregar;
+
+  /// No description provided for @proveedorDronEditar.
+  ///
+  /// In es, this message translates to:
+  /// **'Editar dron'**
+  String get proveedorDronEditar;
+
+  /// No description provided for @proveedorDronCorregir.
+  ///
+  /// In es, this message translates to:
+  /// **'Corregir dron'**
+  String get proveedorDronCorregir;
+
+  /// No description provided for @proveedorDronDatosTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Datos del dron'**
+  String get proveedorDronDatosTitulo;
+
+  /// No description provided for @proveedorDronFotosTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Fotos del dron'**
+  String get proveedorDronFotosTitulo;
+
+  /// No description provided for @proveedorDronFotosAyuda.
+  ///
+  /// In es, this message translates to:
+  /// **'Sube la foto frontal, la lateral y la de la placa de serie. Un administrador las revisa antes de aprobar tu dron.'**
+  String get proveedorDronFotosAyuda;
+
+  /// No description provided for @proveedorDronFotoOtra.
+  ///
+  /// In es, this message translates to:
+  /// **'Otra foto (opcional)'**
+  String get proveedorDronFotoOtra;
+
+  /// No description provided for @proveedorDronEnviarRevision.
+  ///
+  /// In es, this message translates to:
+  /// **'Enviar a revisión'**
+  String get proveedorDronEnviarRevision;
+
+  /// No description provided for @proveedorDronGuardarCambios.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar cambios'**
+  String get proveedorDronGuardarCambios;
+
+  /// No description provided for @proveedorDronCorregirReenviar.
+  ///
+  /// In es, this message translates to:
+  /// **'Corregir y reenviar'**
+  String get proveedorDronCorregirReenviar;
+
+  /// No description provided for @proveedorDronEnviandoRegistro.
+  ///
+  /// In es, this message translates to:
+  /// **'Enviando tu dron…'**
+  String get proveedorDronEnviandoRegistro;
+
+  /// No description provided for @proveedorDronGuardando.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardando tu dron…'**
+  String get proveedorDronGuardando;
+
+  /// No description provided for @proveedorDronNoPudimosGuardar.
+  ///
+  /// In es, this message translates to:
+  /// **'No pudimos guardar tu dron. Vuelve a intentarlo.'**
+  String get proveedorDronNoPudimosGuardar;
+
+  /// No description provided for @proveedorDronFaltanFotos.
+  ///
+  /// In es, this message translates to:
+  /// **'Faltan fotos: frontal, lateral y placa de serie.'**
+  String get proveedorDronFaltanFotos;
+
+  /// No description provided for @proveedorDronRegistradoTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Dron en revisión'**
+  String get proveedorDronRegistradoTitulo;
+
+  /// No description provided for @proveedorDronRegistradoDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Un administrador revisa tu dron y sus fotos. Cuando lo apruebe, podrás recibir ofertas con él.'**
+  String get proveedorDronRegistradoDetalle;
+
+  /// No description provided for @proveedorDronGuardadoTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambios guardados'**
+  String get proveedorDronGuardadoTitulo;
+
+  /// No description provided for @proveedorDronGuardadoDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu dron sigue en revisión.'**
+  String get proveedorDronGuardadoDetalle;
+
+  /// No description provided for @proveedorDronReenviadoTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Dron reenviado a revisión'**
+  String get proveedorDronReenviadoTitulo;
+
+  /// No description provided for @proveedorDronReenviadoDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Un administrador volverá a revisar tu dron con lo que corregiste.'**
+  String get proveedorDronReenviadoDetalle;
+
+  /// No description provided for @proveedorDronListo.
+  ///
+  /// In es, this message translates to:
+  /// **'Listo'**
+  String get proveedorDronListo;
+
+  /// No description provided for @proveedorDronMotivoRechazo.
+  ///
+  /// In es, this message translates to:
+  /// **'Motivo del rechazo: {motivo}'**
+  String proveedorDronMotivoRechazo(String motivo);
+
+  /// No description provided for @proveedorDronMotivo.
+  ///
+  /// In es, this message translates to:
+  /// **'Motivo: {motivo}'**
+  String proveedorDronMotivo(String motivo);
+
+  /// No description provided for @proveedorDronFotoRechazada.
+  ///
+  /// In es, this message translates to:
+  /// **'Foto rechazada: {motivo}'**
+  String proveedorDronFotoRechazada(String motivo);
+
+  /// No description provided for @proveedorDronAgregaTuPrimero.
+  ///
+  /// In es, this message translates to:
+  /// **'Agrega tu primer dron con el botón «+». Un administrador lo revisa y, al aprobarlo, podrás recibir ofertas.'**
+  String get proveedorDronAgregaTuPrimero;
+
+  /// No description provided for @proveedorDronAgregarPrimero.
+  ///
+  /// In es, this message translates to:
+  /// **'Agregar mi dron'**
+  String get proveedorDronAgregarPrimero;
+
+  /// No description provided for @proveedorDronFotoDeServidor.
+  ///
+  /// In es, this message translates to:
+  /// **'Foto {etiqueta} del dron, {estado}'**
+  String proveedorDronFotoDeServidor(String etiqueta, String estado);
+
+  /// No description provided for @proveedorDronPonerNumeroValido.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe un año de cuatro cifras.'**
+  String get proveedorDronPonerNumeroValido;
 }
 
 class _AppLocalizationsDelegate

@@ -41,6 +41,10 @@ class MarketplaceHttp {
     await _api.delete(ruta);
   });
 
+  /// Descarga un archivo (una foto) con la sesión del dispositivo.
+  Future<List<int>> descargar(String ruta) =>
+      proteger(() => _api.getBytes(ruta));
+
   /// Sube un archivo (multipart) con sus campos de texto. Con [reemplazar]
   /// usa `PUT` (la foto de perfil); si no, `POST`.
   Future<Map<String, dynamic>> subir(
@@ -74,6 +78,7 @@ class MarketplaceHttp {
         mensajeDeServidor(e.codigo, e.cuerpo),
         codigo: e.codigo,
         motivo: codigoDeConflicto(e.cuerpo),
+        errores: erroresPorCampo(e.cuerpo),
       );
     } on ApiExcepcionDesconocida {
       throw const OperacionRechazada(_mensajeGenerico);

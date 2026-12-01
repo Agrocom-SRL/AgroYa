@@ -58,15 +58,15 @@ Future<void> abrirRegistro(BuildContext context) {
   );
 }
 
-/// El alta del piloto independiente en cuatro pasos: sus datos (con el
-/// correo de respaldo), su licencia, su dron y las fotos del dron; antes de
+/// El alta del piloto independiente en tres pasos: sus datos (con el
+/// correo de respaldo), su dron y las fotos del dron; antes de
 /// «Crear cuenta», en el último paso, la mayoría de edad y la aceptación de
 /// los términos y la privacidad vigentes, que se cargan al abrir el registro
 /// (`GET /api/legal/vigentes`). Un administrador lo aprueba antes de que
 /// pueda ver solicitudes.
 ///
 /// Con el lenguaje de «Publicar solicitud» del cliente: cabecera con la
-/// flecha del paso anterior a la izquierda, el título y «N de 4», y la ✕ que
+/// flecha del paso anterior a la izquierda, el título y «N de 3», y la ✕ que
 /// cierra el registro a la derecha; debajo el indicador de pasos
 /// ([IndicadorPasosCampo]); y una sola acción principal anclada al pie.
 class RegistroProveedorPantalla extends StatefulWidget {
@@ -84,23 +84,20 @@ class _RegistroProveedorPantallaState extends State<RegistroProveedorPantalla> {
 
   List<String> _titulos(BuildContext context) => [
     l10n.proveedorAccesoDatosPersonales,
-    l10n.proveedorAccesoLicencia,
     l10n.proveedorAccesoEquipo,
     l10n.proveedorAccesoFotosDelDron,
   ];
   List<String> _apoyos(BuildContext context) => [
     l10n.proveedorAccesoAsiIdentificamosContactanLos,
-    l10n.proveedorAccesoAdministradorRevisaAntesQue,
     l10n.proveedorAccesoDronVehiculoRevisamosAntes,
     l10n.proveedorAccesoFrontalLateralPlacaSerie,
   ];
   List<String> get _etiquetasPasos => [
     l10n.proveedorRegistroPasoDatos,
-    l10n.proveedorRegistroPasoLicencia,
     l10n.proveedorRegistroPasoDron,
     l10n.proveedorRegistroPasoFotos,
   ];
-  final _claves = List.generate(3, (_) => GlobalKey<FormState>());
+  final _claves = List.generate(2, (_) => GlobalKey<FormState>());
   int _paso = 0;
   int _pasoMostrado = 0;
   final _lista = ScrollController();
@@ -112,9 +109,6 @@ class _RegistroProveedorPantallaState extends State<RegistroProveedorPantalla> {
   final _telefono = TextEditingController();
   final _usuario = TextEditingController();
   final _contrasena = TextEditingController();
-  final _licencia = TextEditingController();
-  final _licenciaVence = TextEditingController();
-  final _categoria = TextEditingController();
   final _marca = TextEditingController();
   final _modelo = TextEditingController();
   final _serie = TextEditingController();
@@ -124,7 +118,6 @@ class _RegistroProveedorPantallaState extends State<RegistroProveedorPantalla> {
   final _correo = TextEditingController();
 
   DateTime? _fechaNacimiento;
-  DateTime? _fechaVence;
 
   /// Versiones legales vigentes; se piden al abrir el registro para que
   /// estén listas al llegar al último paso.
@@ -151,9 +144,6 @@ class _RegistroProveedorPantallaState extends State<RegistroProveedorPantalla> {
       _telefono,
       _usuario,
       _contrasena,
-      _licencia,
-      _licenciaVence,
-      _categoria,
       _marca,
       _modelo,
       _serie,
@@ -195,14 +185,14 @@ class _RegistroProveedorPantallaState extends State<RegistroProveedorPantalla> {
       '${f.month.toString().padLeft(2, '0')}/${f.year}';
 
   void _siguiente() {
-    if (_paso < 3 && !(_claves[_paso].currentState?.validate() ?? false)) {
+    if (_paso < 2 && !(_claves[_paso].currentState?.validate() ?? false)) {
       return;
     }
     if (_paso == 0 && _fechaNacimiento == null) {
       setState(() {});
       return;
     }
-    if (_paso < 3) {
+    if (_paso < 2) {
       setState(() => _paso++);
       return;
     }
@@ -227,11 +217,6 @@ class _RegistroProveedorPantallaState extends State<RegistroProveedorPantalla> {
       telefono: _telefono.text,
       usuario: _usuario.text,
       contrasena: _contrasena.text,
-      licenciaNumero: _licencia.text.trim().isEmpty ? null : _licencia.text,
-      licenciaVence: _fechaVence,
-      categoriaHabilitacion: _categoria.text.trim().isEmpty
-          ? null
-          : _categoria.text,
       correo: _correo.text.trim(),
       aceptacion: AceptacionLegal(
         terminosVersion: _legal.state.vigentes?.terminos.version ?? '',
@@ -325,15 +310,9 @@ class _RegistroProveedorPantallaState extends State<RegistroProveedorPantalla> {
       'acepta_terminos_version',
       'acepta_privacidad_version',
     };
-    const licencia = {
-      'licencia_numero',
-      'licencia_vence',
-      'categoria_habilitacion',
-    };
     if (errores.keys.any(persona.contains)) return 0;
-    if (errores.keys.any(licencia.contains)) return 1;
-    if (errores.keys.any(legal.contains)) return 3;
-    return 2;
+    if (errores.keys.any(legal.contains)) return 2;
+    return 1;
   }
 
   Widget _pasoPersona(Map<String, String> errores) => Form(
@@ -429,62 +408,8 @@ class _RegistroProveedorPantallaState extends State<RegistroProveedorPantalla> {
     );
   }
 
-  /// La licencia es opcional (en Bolivia no se exige): se valida solo si la
-  /// persona llena alguno de sus tres datos, y entonces se piden los tres.
-  bool get _licenciaEmpezada =>
-      _licencia.text.trim().isNotEmpty ||
-      _categoria.text.trim().isNotEmpty ||
-      _fechaVence != null;
-
-  String? _licenciaCompleta(String? v) =>
-      _licenciaEmpezada && (v ?? '').trim().isEmpty
-      ? l10n.proveedorAccesoDatoObligatorio
-      : null;
-
-  Widget _pasoLicencia(Map<String, String> errores) => Form(
-    key: _claves[1],
-    child: Column(
-      children: [
-        _campo(
-          l10n.proveedorAccesoNumeroLicenciaPiloto,
-          _licencia,
-          validator: _licenciaCompleta,
-          errorServidor: errores['licencia_numero'],
-          mayusculas: TextCapitalization.characters,
-        ),
-        _fecha(
-          l10n.proveedorAccesoVence,
-          _licenciaVence,
-          _fechaVence,
-          () async {
-            final f = await _elegirFecha(
-              inicial: DateTime.now().add(const Duration(days: 365)),
-              primera: DateTime.now(),
-              ultima: DateTime.now().add(const Duration(days: 365 * 10)),
-            );
-            if (f != null) {
-              setState(() {
-                _fechaVence = f;
-                _licenciaVence.text = _texto(f);
-              });
-            }
-          },
-          obligatoria: _licenciaEmpezada,
-        ),
-        _campo(
-          l10n.proveedorAccesoCategoriaHabilitacion,
-          _categoria,
-          validator: _licenciaCompleta,
-          errorServidor: errores['categoria_habilitacion'],
-          ayuda: l10n.proveedorAccesoComoFiguraLicencia,
-          mayusculas: TextCapitalization.characters,
-        ),
-      ],
-    ),
-  );
-
   Widget _pasoDron(Map<String, String> errores) => Form(
-    key: _claves[2],
+    key: _claves[1],
     child: Column(
       children: [
         Padding(
@@ -565,7 +490,7 @@ class _RegistroProveedorPantallaState extends State<RegistroProveedorPantalla> {
             _legal.cambiaron(e.vigentesNuevas!);
             setState(() {
               _aceptaLegal = false;
-              _paso = 3;
+              _paso = 2;
             });
           },
         ),
@@ -598,7 +523,7 @@ class _RegistroProveedorPantallaState extends State<RegistroProveedorPantalla> {
             if (_lista.hasClients) _lista.jumpTo(0);
           });
         }
-        final faltanFotos = _paso == 3 && !estado.fotosObligatoriasListas;
+        final faltanFotos = _paso == 2 && !estado.fotosObligatoriasListas;
         if (estado.terminado) {
           return Scaffold(body: _Listo(alTerminar: widget.alTerminar));
         }
@@ -693,11 +618,10 @@ class _RegistroProveedorPantallaState extends State<RegistroProveedorPantalla> {
                           ),
                           switch (_paso) {
                             0 => _pasoPersona(errores),
-                            1 => _pasoLicencia(errores),
-                            2 => _pasoDron(errores),
+                            1 => _pasoDron(errores),
                             _ => _PasoFotos(estado: estado),
                           },
-                          if (_paso == 3 && estado.paso == PasoRegistro.cuenta)
+                          if (_paso == 2 && estado.paso == PasoRegistro.cuenta)
                             _bloqueLegal(estado),
                         ],
                       ),
@@ -713,7 +637,7 @@ class _RegistroProveedorPantallaState extends State<RegistroProveedorPantalla> {
                           : null,
                       principal: BotonPrincipalMarketplace(
                         key: const Key('registro-piloto-continuar'),
-                        texto: _paso < 3
+                        texto: _paso < 2
                             ? l10n.proveedorAccesoContinuar
                             : estado.paso == PasoRegistro.cuenta
                             ? l10n.proveedorAccesoCrearCuenta
@@ -737,7 +661,7 @@ class _RegistroProveedorPantallaState extends State<RegistroProveedorPantalla> {
 
 /// Cabecera del registro, la misma fila de «Publicar solicitud» del cliente:
 /// la flecha del paso anterior a la izquierda (desde el segundo paso), el
-/// título «Registro de piloto» con «N de 4» en mono y la ✕ que cierra el
+/// título «Registro de piloto» con «N de 3» en mono y la ✕ que cierra el
 /// registro a la derecha; debajo, el indicador de pasos. Con el texto muy
 /// grande el título baja a su propia línea y el indicador queda en barras.
 class _Cabecera extends StatelessWidget {
@@ -1051,7 +975,7 @@ class _Listo extends StatelessWidget {
                     ),
                     const SizedBox(height: EspaciadoCampo.s),
                     Text(
-                      l10n.proveedorAccesoAdministradorRevisaLicenciaDron,
+                      l10n.proveedorAccesoAdministradorRevisaDron,
                       style: texto.bodyLarge?.copyWith(
                         color: paleta.textoSecundario,
                       ),

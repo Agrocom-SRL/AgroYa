@@ -44,9 +44,6 @@ final _persona = DatosPersona(
     terminosVersion: '2026-3',
     privacidadVersion: '2026-3',
   ),
-  licenciaNumero: 'L-1',
-  licenciaVence: DateTime(2027),
-  categoriaHabilitacion: 'A',
 );
 
 void main() {
@@ -344,7 +341,11 @@ void main() {
         '/api/proveedores/mi',
         cuerpo: {
           'proveedor': {'id': 3, 'estado': 'pendiente'},
-          'documentos_faltantes': ['cedula_identidad'],
+          'documentos_faltantes': [
+            'selfie',
+            'cedula_anverso',
+            'cedula_reverso',
+          ],
           'apto_para_ofertas': false,
           'disponibilidad': {'valor': 'disponible'},
           'disponibilidad_empresa': {'valor': 'disponible'},
@@ -459,6 +460,9 @@ class _Selector implements SelectorImagen {
 
   @override
   Future<Uint8List?> elegirDeGaleria() async => Uint8List.fromList([2]);
+
+  @override
+  Future<Uint8List?> tomarSelfie() async => null;
 }
 
 class _Compresor implements CompresorEvidencia {

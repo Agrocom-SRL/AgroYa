@@ -236,12 +236,6 @@ class AccesoProveedorRed implements AccesoProveedorRepositorio {
           'documento_fiscal': d.documentoFiscal?.trim().isNotEmpty == true
               ? d.documentoFiscal!.trim()
               : d.documentoIdentidad.trim(),
-          if (d.licenciaNumero?.trim().isNotEmpty ?? false)
-            'licencia_numero': d.licenciaNumero!.trim(),
-          if (d.licenciaVence != null)
-            'licencia_vence': fecha(d.licenciaVence!),
-          if (d.categoriaHabilitacion?.trim().isNotEmpty ?? false)
-            'categoria_habilitacion': d.categoriaHabilitacion!.trim(),
           'email': d.correo.trim(),
           ...d.aceptacion.aCuerpo(),
         },

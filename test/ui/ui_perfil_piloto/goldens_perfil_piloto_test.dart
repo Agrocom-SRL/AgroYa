@@ -45,13 +45,17 @@ const _variantes = [
 String _sufijo(Size t, double escala) =>
     '${t.width.toInt()}x${t.height.toInt()}_x${escala.toInt()}';
 
-/// Cuenta en revisión con la licencia por subir: la que ve la pestaña Mapa.
+/// Cuenta en revisión con los documentos por subir: la que ve la pestaña Mapa.
 final _cuentaPorCompletar = CuentaProveedorDemo(
   estado: const EstadoCuentaProveedor(
     proveedorId: 1,
     aprobacion: EstadoAprobacion.pendiente,
     siguientePaso: SiguientePasoProveedor.subirDocumentos,
-    documentosFaltantes: [TipoDocumentoProveedor.cedulaIdentidad],
+    documentosFaltantes: [
+      TipoDocumentoProveedor.selfie,
+      TipoDocumentoProveedor.cedulaAnverso,
+      TipoDocumentoProveedor.cedulaReverso,
+    ],
     aptoParaOfertas: false,
     disponibilidad: EstadoDisponibilidad(valor: Disponibilidad.disponible),
     disponibilidadEmpresa: EstadoDisponibilidad(
@@ -60,14 +64,18 @@ final _cuentaPorCompletar = CuentaProveedorDemo(
   ),
 );
 
-/// Cuenta en revisión con la cédula por subir y la licencia rechazada con
-/// motivo. Ninguno trae foto: la página muestra solo su estado.
+/// Cuenta en revisión con la selfie en revisión, el anverso de la cédula
+/// rechazado con motivo y el reverso por subir. Ninguno trae foto: la página muestra solo su estado.
 CuentaProveedorDemo _cuentaConDocumentos() => CuentaProveedorDemo(
   estado: const EstadoCuentaProveedor(
     proveedorId: 1,
     aprobacion: EstadoAprobacion.pendiente,
     siguientePaso: SiguientePasoProveedor.subirDocumentos,
-    documentosFaltantes: [TipoDocumentoProveedor.cedulaIdentidad],
+    documentosFaltantes: [
+      TipoDocumentoProveedor.selfie,
+      TipoDocumentoProveedor.cedulaAnverso,
+      TipoDocumentoProveedor.cedulaReverso,
+    ],
     aptoParaOfertas: false,
     disponibilidad: EstadoDisponibilidad(valor: Disponibilidad.disponible),
     disponibilidadEmpresa: EstadoDisponibilidad(
@@ -77,9 +85,14 @@ CuentaProveedorDemo _cuentaConDocumentos() => CuentaProveedorDemo(
   documentos: const [
     DocumentoEnviado(
       id: 1,
-      tipo: TipoDocumentoProveedor.licenciaConducir,
+      tipo: TipoDocumentoProveedor.cedulaAnverso,
       estado: EstadoDocumentoEnviado.rechazado,
       motivoRechazo: 'La foto salió borrosa; tómala con buena luz.',
+    ),
+    DocumentoEnviado(
+      id: 2,
+      tipo: TipoDocumentoProveedor.selfie,
+      estado: EstadoDocumentoEnviado.enRevision,
     ),
   ],
 );

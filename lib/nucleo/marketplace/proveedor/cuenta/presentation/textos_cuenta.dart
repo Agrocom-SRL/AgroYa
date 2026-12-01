@@ -8,22 +8,25 @@ import 'documentos_cubit.dart';
 /// Textos de los enums de la cuenta, con `switch` exhaustivo (ADR 0022).
 extension TextosTipoDocumento on TipoDocumentoProveedor {
   String etiqueta(AppLocalizations l10n) => switch (this) {
-    TipoDocumentoProveedor.cedulaIdentidad => l10n.documentosTipoCedula,
-    TipoDocumentoProveedor.licenciaConducir =>
-      l10n.documentosTipoLicenciaConducir,
+    TipoDocumentoProveedor.selfie => l10n.documentosTipoSelfie,
+    TipoDocumentoProveedor.cedulaAnverso => l10n.documentosTipoCedulaAnverso,
+    TipoDocumentoProveedor.cedulaReverso => l10n.documentosTipoCedulaReverso,
   };
 
   /// Qué subir, bajo el nombre del documento.
   String descripcion(AppLocalizations l10n) => switch (this) {
-    TipoDocumentoProveedor.cedulaIdentidad => l10n.documentosDescripcionCedula,
-    TipoDocumentoProveedor.licenciaConducir =>
-      l10n.documentosDescripcionLicencia,
+    TipoDocumentoProveedor.selfie => l10n.documentosDescripcionSelfie,
+    TipoDocumentoProveedor.cedulaAnverso =>
+      l10n.documentosDescripcionCedulaAnverso,
+    TipoDocumentoProveedor.cedulaReverso =>
+      l10n.documentosDescripcionCedulaReverso,
   };
 
   /// Ícono de la casilla del tipo (nunca una foto del documento).
   IconData get icono => switch (this) {
-    TipoDocumentoProveedor.cedulaIdentidad => Icons.badge_outlined,
-    TipoDocumentoProveedor.licenciaConducir => Icons.card_membership_outlined,
+    TipoDocumentoProveedor.selfie => Icons.face_retouching_natural_outlined,
+    TipoDocumentoProveedor.cedulaAnverso => Icons.badge_outlined,
+    TipoDocumentoProveedor.cedulaReverso => Icons.flip_outlined,
   };
 }
 

@@ -38,7 +38,7 @@ class TarjetaDocumentoMarketplace extends StatelessWidget {
     super.key,
   });
 
-  /// Ícono del tipo de documento (licencia, dron, seguro…).
+  /// Ícono del tipo de documento (selfie, cédula…).
   final IconData icono;
   final String nombre;
   final String etiquetaEstado;

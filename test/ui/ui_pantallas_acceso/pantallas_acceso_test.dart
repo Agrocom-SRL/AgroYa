@@ -88,6 +88,9 @@ class _Imagenes implements SelectorImagen {
   Future<Uint8List?> tomarFoto() async => null;
 
   @override
+  Future<Uint8List?> tomarSelfie() async => null;
+
+  @override
   Future<Uint8List?> elegirDeGaleria() async => null;
 }
 
@@ -425,7 +428,7 @@ void main() {
           modo: ModoVisualCampo.oscuro,
           tamano: tamano,
         );
-        expect(find.text('1 de 4'), findsOneWidget);
+        expect(find.text('1 de 3'), findsOneWidget);
         await _golden(tester, 'registro_datos_campo_$t');
         expect(tester.takeException(), isNull);
       });
@@ -441,7 +444,7 @@ void main() {
       (ModoVisualCampo.oscuro, 'campo'),
       (ModoVisualCampo.claro, 'claro'),
     ]) {
-      testWidgets('registro del piloto: equipo (paso 3), $nombre', (
+      testWidgets('registro del piloto: equipo (paso 2), $nombre', (
         tester,
       ) async {
         await _montar(tester, _registro(), modo: modo);
@@ -497,12 +500,7 @@ void main() {
         await escribir('Contraseña', 'segura1234');
         await escribir('Correo de respaldo', 'rodrigo.suarez@correo.bo');
         await continuar();
-        expect(find.text('2 de 4'), findsOneWidget);
-        await escribir('Número de licencia de piloto (opcional)', 'LIC-2291');
-        await fecha('Vence el (opcional)');
-        await escribir('Categoría de habilitación (opcional)', 'AGRO-2');
-        await continuar();
-        expect(find.text('3 de 4'), findsOneWidget);
+        expect(find.text('2 de 3'), findsOneWidget);
         tester
             .state<ScrollableState>(
               find
@@ -570,7 +568,7 @@ void main() {
             tamano: tamano,
             escala: escala,
           );
-          expect(find.textContaining('1 de 4'), findsOneWidget);
+          expect(find.textContaining('1 de 3'), findsOneWidget);
           expect(tester.takeException(), isNull);
           await _golden(tester, 'registro_piloto_${nombre}_$t');
         });
