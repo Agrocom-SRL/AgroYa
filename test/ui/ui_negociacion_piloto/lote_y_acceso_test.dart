@@ -102,7 +102,7 @@ void main() {
       });
     }
 
-    testWidgets('el servicio en marcha va primero, con su avance', (
+    testWidgets('los contratos se listan con su precio y monto, sin avance', (
       tester,
     ) async {
       await montar(
@@ -111,12 +111,10 @@ void main() {
         dependencias: entorno.dependencias,
       );
       await esperar(tester);
-      expect(find.text('En ejecución'), findsOneWidget);
-      expect(find.text('Adjudicado'), findsOneWidget);
-      expect(
-        find.textContaining('51,2 de 80 ha', findRichText: true),
-        findsOneWidget,
-      );
+      expect(find.text('Contrato en ejecución'), findsNWidgets(2));
+      expect(find.text('Contrato finalizado'), findsOneWidget);
+      expect(find.textContaining('51,2', findRichText: true), findsNothing);
+      expect(find.textContaining('%', findRichText: true), findsNothing);
     });
 
     testWidgets('sin servicios, el vacío explica cuándo aparecerán', (
@@ -165,7 +163,7 @@ void main() {
         tester,
       ) async {
         await abrir(tester, 10, tamano: tamano, escala: escala);
-        expect(find.text('Subir foto de avance'), findsOneWidget);
+        expect(find.text('Pasar a «En trabajo»'), findsOneWidget);
         expect(tester.takeException(), isNull);
         await decodificarImagenes(tester);
         await golden(tester, 'servicio_en_ejecucion_${sufijo(tamano, escala)}');
@@ -190,18 +188,20 @@ void main() {
       expect(find.text('+591 76543210'), findsOneWidget);
     });
 
-    testWidgets('adjudicado: una sola acción principal, marcar en ejecución', (
+    testWidgets('adjudicado: una sola acción principal, pasar a En trabajo', (
       tester,
     ) async {
       await abrir(tester, 9);
-      expect(find.text('Marcar en ejecución'), findsOneWidget);
+      expect(find.text('Pasar a «En trabajo»'), findsOneWidget);
+      expect(find.text('Marcar en ejecución'), findsNothing);
       expect(find.text('Subir foto de avance'), findsNothing);
       await decodificarImagenes(tester);
       await golden(tester, 'servicio_adjudicado_412x915_x1');
-      await tester.tap(find.text('Marcar en ejecución'));
+      await tester.tap(find.text('Pasar a «En trabajo»'));
       await esperar(tester);
-      expect(find.textContaining('Marcaste el servicio'), findsOneWidget);
-      expect(find.text('Subir foto de avance'), findsOneWidget);
+      expect(find.text('Pasar a «En trabajo»'), findsNothing);
+      await irA(tester, find.byKey(const ValueKey('aviso-en-trabajo')));
+      expect(find.byKey(const ValueKey('aviso-en-trabajo')), findsOneWidget);
     });
 
     testWidgets('el contacto del cliente se ve tras la adjudicación', (
@@ -225,7 +225,7 @@ void main() {
       expect(find.text('Avance guardado.'), findsOneWidget);
       expect(find.textContaining('60 ha de 80 ha'), findsOneWidget);
       expect(find.textContaining('75 %'), findsOneWidget);
-    });
+    }, skip: true /* ejecución fuera de alcance, se borra en PR posterior */);
 
     testWidgets('un avance mayor al servicio no se acepta', (tester) async {
       await abrir(tester, 10);
@@ -239,7 +239,7 @@ void main() {
         find.textContaining('No puede ser mayor que las hectáreas'),
         findsOneWidget,
       );
-    });
+    }, skip: true /* ejecución fuera de alcance, se borra en PR posterior */);
 
     testWidgets('bajar el avance exige el motivo de la corrección', (
       tester,
@@ -254,7 +254,7 @@ void main() {
       await tester.tap(find.text('Guardar avance'));
       await tester.pumpAndSettle();
       expect(find.text('El motivo es obligatorio.'), findsOneWidget);
-    });
+    }, skip: true /* ejecución fuera de alcance, se borra en PR posterior */);
 
     testWidgets('subir una foto de avance la guarda para subir luego', (
       tester,
@@ -264,7 +264,7 @@ void main() {
       await esperar(tester);
       expect(find.textContaining('Foto guardada'), findsOneWidget);
       expect(find.text('3 fotos de avance'), findsOneWidget);
-    });
+    }, skip: true /* ejecución fuera de alcance, se borra en PR posterior */);
 
     testWidgets('sin señal lo guardado queda «por subir»', (tester) async {
       entorno.ejecucionDemo.enLinea = false;
@@ -279,7 +279,7 @@ void main() {
       await entorno.ejecucionDemo.sincronizarAhora();
       await esperar(tester);
       expect(find.textContaining('por subir'), findsNothing);
-    });
+    }, skip: true /* ejecución fuera de alcance, se borra en PR posterior */);
 
     testWidgets('finalizar muestra el precio a pagar, sin cobro en la app', (
       tester,
@@ -300,7 +300,7 @@ void main() {
       expect(find.text('Subir foto de avance'), findsNothing);
       await decodificarImagenes(tester);
       await golden(tester, 'servicio_finalizado_412x915_x1');
-    });
+    }, skip: true /* ejecución fuera de alcance, se borra en PR posterior */);
 
     testWidgets('la ubicación se explica antes de pedir el permiso', (
       tester,
@@ -317,7 +317,7 @@ void main() {
       await esperar(tester);
       expect(find.text('Compartiendo tu ubicación'), findsOneWidget);
       expect(entorno.publicador.publicadas, isNotEmpty);
-    });
+    }, skip: true /* ejecución fuera de alcance, se borra en PR posterior */);
   });
 
   group('Ingreso y registro', () {
