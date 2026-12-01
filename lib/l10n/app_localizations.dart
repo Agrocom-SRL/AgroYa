@@ -2093,7 +2093,7 @@ abstract class AppLocalizations {
   /// No description provided for @cultivosVacioDetalle.
   ///
   /// In es, this message translates to:
-  /// **'Cuando una propiedad tenga su cultivo, aparecerá aquí con sus hectáreas.'**
+  /// **'Toca el botón + para asignarle un cultivo a una de tus propiedades.'**
   String get cultivosVacioDetalle;
 
   /// No description provided for @cultivosPropiedades.
@@ -2101,6 +2101,150 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'{cantidad, plural, =1{1 propiedad} other{{cantidad} propiedades}}'**
   String cultivosPropiedades(int cantidad);
+
+  /// No description provided for @cultivosAgregar.
+  ///
+  /// In es, this message translates to:
+  /// **'Agregar cultivo'**
+  String get cultivosAgregar;
+
+  /// No description provided for @cultivosAgregarTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Agregar cultivo'**
+  String get cultivosAgregarTitulo;
+
+  /// No description provided for @cultivosEditarTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambiar cultivo'**
+  String get cultivosEditarTitulo;
+
+  /// No description provided for @cultivosElegirPropiedad.
+  ///
+  /// In es, this message translates to:
+  /// **'¿En qué propiedad?'**
+  String get cultivosElegirPropiedad;
+
+  /// No description provided for @cultivosSinPropiedadesTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Aún no tienes propiedades'**
+  String get cultivosSinPropiedadesTitulo;
+
+  /// No description provided for @cultivosSinPropiedadesDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Agrega una propiedad en la pestaña Propiedades y vuelve aquí para asignarle un cultivo.'**
+  String get cultivosSinPropiedadesDetalle;
+
+  /// No description provided for @cultivosPropiedadSinCultivo.
+  ///
+  /// In es, this message translates to:
+  /// **'{hectareas} · Sin cultivo'**
+  String cultivosPropiedadSinCultivo(String hectareas);
+
+  /// No description provided for @cultivosPropiedadSeReemplaza.
+  ///
+  /// In es, this message translates to:
+  /// **'Tiene {cultivo} · se reemplazará'**
+  String cultivosPropiedadSeReemplaza(String cultivo);
+
+  /// No description provided for @cultivosEtiquetaCultivo.
+  ///
+  /// In es, this message translates to:
+  /// **'Cultivo'**
+  String get cultivosEtiquetaCultivo;
+
+  /// No description provided for @cultivosMarcadorCultivo.
+  ///
+  /// In es, this message translates to:
+  /// **'Ej. Soya'**
+  String get cultivosMarcadorCultivo;
+
+  /// No description provided for @cultivosAyudaCultivo.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige uno de la lista o escribe el tuyo.'**
+  String get cultivosAyudaCultivo;
+
+  /// No description provided for @cultivosSugerencias.
+  ///
+  /// In es, this message translates to:
+  /// **'Sugerencias'**
+  String get cultivosSugerencias;
+
+  /// No description provided for @cultivosGuardar.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar cultivo'**
+  String get cultivosGuardar;
+
+  /// No description provided for @cultivosGuardando.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardando…'**
+  String get cultivosGuardando;
+
+  /// No description provided for @cultivosQuitar.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar cultivo'**
+  String get cultivosQuitar;
+
+  /// No description provided for @cultivosQuitarTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Quitar el cultivo?'**
+  String get cultivosQuitarTitulo;
+
+  /// No description provided for @cultivosQuitarCuerpo.
+  ///
+  /// In es, this message translates to:
+  /// **'{propiedad} quedará sin cultivo. Puedes asignarle otro cuando quieras.'**
+  String cultivosQuitarCuerpo(String propiedad);
+
+  /// No description provided for @cultivosQuitarConfirmar.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar'**
+  String get cultivosQuitarConfirmar;
+
+  /// No description provided for @cultivosCancelar.
+  ///
+  /// In es, this message translates to:
+  /// **'Cancelar'**
+  String get cultivosCancelar;
+
+  /// No description provided for @cultivosErrorGuardar.
+  ///
+  /// In es, this message translates to:
+  /// **'No pudimos guardar el cambio. Vuelve a intentarlo.'**
+  String get cultivosErrorGuardar;
+
+  /// No description provided for @cultivosSinConexionGuardar.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin conexión. Revisa tu señal y vuelve a intentarlo.'**
+  String get cultivosSinConexionGuardar;
+
+  /// No description provided for @cultivosDetallePropiedades.
+  ///
+  /// In es, this message translates to:
+  /// **'Propiedades con este cultivo'**
+  String get cultivosDetallePropiedades;
+
+  /// No description provided for @cultivosCambiarDe.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambiar el cultivo de {propiedad}'**
+  String cultivosCambiarDe(String propiedad);
+
+  /// No description provided for @cultivosDetalleResumen.
+  ///
+  /// In es, this message translates to:
+  /// **'{propiedades} · {hectareas}'**
+  String cultivosDetalleResumen(String propiedades, String hectareas);
 
   /// No description provided for @inicioHola.
   ///
@@ -8972,7 +9116,7 @@ abstract class AppLocalizations {
   /// No description provided for @avisosCanalSeguridadSiempre.
   ///
   /// In es, this message translates to:
-  /// **'Los avisos de seguridad de tu cuenta siempre te llegan.'**
+  /// **'Las notificaciones de seguridad de tu cuenta siempre te llegan.'**
   String get avisosCanalSeguridadSiempre;
 
   /// No description provided for @avisosCanalActivo.
@@ -10402,6 +10546,12 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'DronAgro conecta a quien necesita fumigar con drones con pilotos que ofrecen el servicio. Agrocom es el titular.'**
   String get acercaDescripcion;
+
+  /// No description provided for @acercaCreditoIlustraciones.
+  ///
+  /// In es, this message translates to:
+  /// **'Ilustraciones de Storyset'**
+  String get acercaCreditoIlustraciones;
 
   /// No description provided for @acercaVersion.
   ///

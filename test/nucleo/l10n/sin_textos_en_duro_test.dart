@@ -130,6 +130,9 @@ const _archivosExentos = <String, String>{
   'lib/nucleo/marketplace/ui/formato_marketplace.dart':
       'Formateador de cifras, unidades y fechas relativas (es-BO) sin '
       'contexto; pasa a intl cuando se agregue una segunda lengua.',
+  'lib/nucleo/marketplace/ui/avatar_aleatorio.dart':
+      'Parámetros del servicio de avatares (avataaars.io): son valores de '
+      'la API, no texto de pantalla.',
   'lib/main_cliente.dart': 'Arranque: el título de marca «Agrocom».',
   'lib/main_piloto.dart': 'Arranque: el título de marca «Agrocom».',
 };
