@@ -11583,6 +11583,12 @@ abstract class AppLocalizations {
   /// **'Aceptando…'**
   String get envioAceptando;
 
+  /// No description provided for @envioQuitando.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitando contacto…'**
+  String get envioQuitando;
+
   /// No description provided for @envioContraofertando.
   ///
   /// In es, this message translates to:
