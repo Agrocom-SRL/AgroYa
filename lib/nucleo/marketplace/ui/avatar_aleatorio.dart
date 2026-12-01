@@ -6,7 +6,8 @@ import 'avatar_foto.dart';
 /// Los parámetros de un avatar de avataaars (getavataaars.com), elegidos con
 /// un hash del id de la cuenta: la misma cuenta siempre da el mismo avatar y
 /// la URL lleva solo estos rasgos, nunca un nombre, teléfono ni foto. Solo hay
-/// combinaciones sobrias (sin accesorios raros, ojos y boca amables).
+/// combinaciones sobrias y masculinas (cabello corto o gorro, sin pelo largo
+/// ni hijab; sin accesorios raros, ojos y boca amables).
 class AvataaarsCuenta {
   const AvataaarsCuenta._(this.parametros);
 
@@ -49,17 +50,18 @@ class AvataaarsCuenta {
     return h;
   }
 
+  /// Solo cabello corto o gorro: todos los avatares son de hombre.
   static const _cabello = [
     'ShortHairShortFlat',
-    'ShortHairShortWaved',
-    'ShortHairShortCurly',
     'ShortHairShortRound',
-    'ShortHairTheCaesar',
+    'ShortHairShortWaved',
     'ShortHairSides',
-    'LongHairStraight',
-    'LongHairBob',
-    'LongHairBun',
-    'LongHairCurvy',
+    'ShortHairTheCaesar',
+    'ShortHairDreads01',
+    'ShortHairFrizzle',
+    'Hat',
+    'WinterHat2',
+    'NoHair',
   ];
   static const _accesorios = [
     'Blank',
@@ -79,9 +81,9 @@ class AvataaarsCuenta {
   static const _barba = [
     'Blank',
     'Blank',
-    'Blank',
     'BeardLight',
     'BeardMedium',
+    'MoustacheFancy',
   ];
   static const _ropa = [
     'BlazerShirt',
@@ -161,16 +163,15 @@ class FuenteAvatarAmbito extends InheritedWidget {
   bool updateShouldNotify(FuenteAvatarAmbito old) => fuente != old.fuente;
 }
 
-/// El avatar de una cuenta: su foto de perfil si la subió y, si no, un
-/// avatar de avataaars fijo por cuenta. Debajo (mientras carga o sin red)
-/// quedan las iniciales. Nunca usa la selfie ni el documento de la
-/// verificación. Con [alTocar] es un botón de al menos [ladoTocable].
+/// El avatar de una cuenta: siempre un avatar de avataaars fijo por cuenta
+/// (nunca su foto de perfil). Debajo (mientras carga, sin red o sin id) quedan
+/// las iniciales. Nunca usa la selfie ni el documento de la verificación. Con
+/// [alTocar] es un botón de al menos [ladoTocable].
 class AvatarCuenta extends StatelessWidget {
   const AvatarCuenta({
     required this.cuentaId,
     required this.iniciales,
     required this.etiqueta,
-    this.fotoUrl,
     this.tamano = 48,
     this.alTocar,
     this.ladoTocable = 48,
@@ -181,23 +182,20 @@ class AvatarCuenta extends StatelessWidget {
   final String? cuentaId;
   final String iniciales;
   final String etiqueta;
-  final String? fotoUrl;
   final double tamano;
   final VoidCallback? alTocar;
   final double ladoTocable;
 
   @override
   Widget build(BuildContext context) {
-    final conFoto = fotoUrl != null && fotoUrl!.isNotEmpty;
     final respaldo = AvatarFoto(
       iniciales: iniciales,
       etiqueta: etiqueta,
-      url: conFoto ? fotoUrl : null,
       tamano: tamano,
     );
     Widget avatar = respaldo;
     final id = cuentaId;
-    if (!conFoto && id != null && id.isNotEmpty) {
+    if (id != null && id.isNotEmpty) {
       final url = AvataaarsCuenta.de(id).url;
       avatar = ClipOval(
         child: SizedBox.square(

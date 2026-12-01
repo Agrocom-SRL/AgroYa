@@ -173,12 +173,8 @@ class DependenciasCliente {
         onboardingVisto: !primerUso || conSesion,
         sesionIniciada: !primerUso || conSesion,
       ),
-      // Sin latencia (pruebas) no hay avatar de red: quedan las iniciales.
       inicio: latencia == null
-          ? InicioClienteDemo(
-              almacen,
-              fotoUrl: avatarDemo(DatosDemo.clienteNombre),
-            )
+          ? InicioClienteDemo(almacen)
           : InicioClienteDemo(almacen, latencia: latencia),
       fotoPerfil: FotoPerfilDemo(),
       fotosTerreno: FotosTerrenoDemo(),

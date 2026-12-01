@@ -388,7 +388,6 @@ class _Saludo extends StatelessWidget {
         cuentaId: resumen.cuentaId,
         iniciales: nombre.isEmpty ? '?' : nombre[0].toUpperCase(),
         etiqueta: l10n.inicioPerfil,
-        fotoUrl: resumen.fotoUrl,
         alTocar: alVerPerfil,
       ),
       accion: BotonIconoContadorCampo(
@@ -907,7 +906,7 @@ class _Cargando extends StatelessWidget {
             const EsqueletoCampo(
               ancho: TarjetaMiniaturaFotoCampo.anchoEnCarrusel,
               alto: EsqueletoMedidasCampo.altoMiniaturaFoto,
-              radio: RadioCampo.tarjetaCompacta,
+              radio: RadioCampo.cuadro,
             ),
           ],
         ],
@@ -918,14 +917,14 @@ class _Cargando extends StatelessWidget {
         const Expanded(
           child: EsqueletoCampo(
             alto: EsqueletoMedidasCampo.altoAccesoRapido,
-            radio: RadioCampo.tarjetaCompacta,
+            radio: RadioCampo.cuadro,
           ),
         ),
         const SizedBox(width: EspaciadoCampo.rejilla),
         const Expanded(
           child: EsqueletoCampo(
             alto: EsqueletoMedidasCampo.altoAccesoRapido,
-            radio: RadioCampo.tarjetaCompacta,
+            radio: RadioCampo.cuadro,
           ),
         ),
       ],
@@ -975,7 +974,7 @@ class _Cargando extends StatelessWidget {
               const SizedBox(height: EspaciadoCampo.l),
               const EsqueletoCampo(
                 alto: TarjetaFotoProgresoCampo.altoPredeterminado,
-                radio: RadioCampo.tarjetaFoto,
+                radio: RadioCampo.cuadro,
               ),
               const SizedBox(height: EspaciadoCampo.s),
               Text(

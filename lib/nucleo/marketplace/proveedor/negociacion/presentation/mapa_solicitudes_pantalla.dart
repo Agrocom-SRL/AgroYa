@@ -471,7 +471,6 @@ class _Saludo extends StatefulWidget {
 class _SaludoState extends State<_Saludo> {
   String? _nombre;
   String? _cuentaId;
-  String? _fotoUrl;
 
   @override
   void initState() {
@@ -487,7 +486,6 @@ class _SaludoState extends State<_Saludo> {
       setState(() {
         if (pila.isNotEmpty) _nombre = pila;
         _cuentaId = perfil.id;
-        _fotoUrl = perfil.fotoUrl;
       });
     } on Object {
       // Sin perfil el saludo queda en la franja: no estorba al mercado.
@@ -509,7 +507,6 @@ class _SaludoState extends State<_Saludo> {
           cuentaId: _cuentaId,
           iniciales: nombre.isEmpty ? '?' : nombre[0].toUpperCase(),
           etiqueta: l10n.inicioPerfil,
-          fotoUrl: _fotoUrl,
           alTocar: widget.alVerPerfil,
           ladoTocable: ladoTactilPiloto(context),
         ),
