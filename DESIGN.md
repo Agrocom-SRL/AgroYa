@@ -4,9 +4,9 @@ Guía de diseño viva del proyecto. Cualquier cambio de UI la consulta antes y l
 
 ## 1. Producto
 - DronAgro (titular: Agrocom) es un marketplace de fumigación con drones por negociación, con dos apps: cliente y piloto. Cada una se rotula a primera vista con el distintivo «Cliente» o «Piloto» junto al nombre (`EncabezadoDeMarca`, `DistintivoRol`) y lista lo que su rol puede hacer (`ListaDeCapacidades`).
-- Flujo: publicar lote → ofertas → hasta 5 rondas → elegir piloto → ejecución con fotos → precio final (ha ejecutadas × precio acordado) → calificación o reclamo.
+- Flujo: publicar lote → ofertas → hasta 5 rondas → elegir piloto → contrato en ejecución (el trabajo en el lote queda entre las partes) → trabajo terminado o rescisión → calificación o reclamo. Monto acordado = hectáreas solicitadas × precio acordado.
 - Sin cobro dentro de la app: el pago es directo entre cliente y piloto. Todos los textos van en español (Bolivia, moneda Bs) y neutro; la redacción sigue [`docs/diseno/guia-de-textos.md`](docs/diseno/guia-de-textos.md).
-- Contexto de uso: en el lote, a pleno sol, muchas veces sin señal y con una mano.
+- Contexto de uso: a pleno sol y con una mano; las dos apps son en línea y, sin red, dicen «Sin señal» con una salida clara.
 
 ## 2. Principios
 1. **El número manda.** Hectáreas, Bs/ha, totales y rondas van en JetBrains Mono, grandes y alineados. Siempre que haya un precio por ha, se muestra también el total.
@@ -137,7 +137,7 @@ Escala del cliente (sin color: lo pone la paleta): `saludo` 24/800, `tituloPagin
 ## 6. Componentes
 - **Botones:** primario (primary), secundario (surface con borde), texto (primary), destructivo (texto en error), especial (FAB grafito con "+" en ámbar).
 - **Chip de estado** (`ChipEstadoMarketplace`, par `contenedorDe`): ok, warn, info, err o neutro, y `atencion` (relleno ámbar con texto grafito) para el contador accionable de una tarjeta («3 ofertas»). Píldora 12/700.
-- **Listas de lo propio** («Mis solicitudes» del cliente; «Servicio» y «Mis ofertas» del piloto): una sola tarjeta, `TarjetaFotoEstadoCampo` con `detalles` de ícono (lugar, cultivo, superficie, piloto), la pastilla bajo el título y las cifras bajo un divisor (`DatoCifraCampo`, `AvanceHectareasCampo`); filtros en cápsulas con su cifra (`FiltroChipCampo`); el resumen de hectáreas en el pie de la cabecera (`ResumenHectareasCampo`, con `BarrasMesCampo`).
+- **Listas de lo propio** («Mis solicitudes» del cliente; «Contratos» y «Mis ofertas» del piloto): una sola tarjeta, `TarjetaFotoEstadoCampo` con `detalles` de ícono (lugar, cultivo, superficie, piloto), la pastilla bajo el título y las cifras bajo un divisor (`DatoCifraCampo`, `AvanceHectareasCampo`); filtros en cápsulas con su cifra (`FiltroChipCampo`); el resumen de hectáreas en el pie de la cabecera (`ResumenHectareasCampo`, con `BarrasMesCampo`).
 - **Filtro:** cápsula `FiltroChipCampo`; elegido en green-100 con borde de 1,5 en el acento y texto 800, sin elegir en superficie con el borde de la tarjeta.
 - **Barra inferior:** 4 destinos por rol. En el piloto, indicador tonal de 56×30 en el activo; en el cliente, píldora green-900 de 64×30 con el ícono relleno en blanco y la etiqueta en green-900/800.
   - Cliente: Inicio, Propiedades, Solicitudes, Perfil.
@@ -172,7 +172,7 @@ Escala del cliente (sin color: lo pone la paleta): `saludo` 24/800, `tituloPagin
 ## 8. Iconografía e imágenes
 - Material Icons redondeados (`Icons.*_rounded`) para todo lo genérico, sin mezclar con otras fuentes de íconos. Pasar a Material Symbols Rounded de peso 500 requiere sumar la fuente variable; queda como deuda.
 - Íconos dedicados del dominio en SVG (ADR 0028), para lo que Material no cubre: la flota de drones Agras (T10 a T50), tanque de pulverizado, lote, cultivo, batería, mando RC, hectárea, check de equipo y piloto (persona con mando y dron). Viven en `assets/iconos/`, se pintan con `IconoAgrocom` (`lib/nucleo/ui/componentes/icono_agrocom.dart`) y comparten trazo (2 px, cuadrícula 24×24) entre sí y con el estilo "outlined" de Material. Son siluetas genéricas por categoría; nunca copian el isotipo real de un fabricante.
-- Fotos reales del servicio (avance, dron, lote). En la demo se usan fotos de Unsplash, y en producción vienen del backend.
+- Fotos reales del dron y del terreno. En la demo se usan fotos de Unsplash, y en producción vienen del backend.
 - Fotos decorativas del cliente (`ImagenesCampo`): `dronMontana` en la tarjeta destacada del inicio y en la confirmación de una solicitud publicada y una foto por cultivo (`ImagenesCampo.deCultivo`) en «Mis campos», en las tarjetas de Propiedades y en la propiedad de cada paso de «Publicar solicitud» y de su confirmación. Los productos no llevan foto: van con ícono. Procedencia en `assets/imagenes/FUENTES.md`.
 - Avatares de la demo: `avatarDemo(nombre)` (`lib/nucleo/marketplace/demo/avatar_demo.dart`) arma una URL de unavatar.io con un identificador inventado y un respaldo ilustrado de DiceBear; solo en datos demo, nunca en código de red. Sin foto, `AvatarFoto` muestra las iniciales en green-100/green-900.
 - Los mapas usan el SDK del proyecto; la captura satelital del handoff es solo de demo.
