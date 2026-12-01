@@ -78,7 +78,7 @@ class AccesoProveedorExcepcion implements Exception {
   String toString() => 'AccesoProveedorExcepcion(${motivo.name})';
 }
 
-/// Datos de la persona y su licencia para el alta de un proveedor
+/// Datos de la persona para el alta de un proveedor
 /// independiente (`POST /api/proveedores/registro`), con el correo de
 /// respaldo y la [aceptacion] legal (mayoría de edad y versiones aceptadas).
 class DatosPersona {
@@ -92,9 +92,6 @@ class DatosPersona {
     required this.contrasena,
     required this.correo,
     required this.aceptacion,
-    this.licenciaNumero,
-    this.licenciaVence,
-    this.categoriaHabilitacion,
     this.razonSocial,
     this.documentoFiscal,
   });
@@ -106,11 +103,6 @@ class DatosPersona {
   final String telefono;
   final String usuario;
   final String contrasena;
-
-  /// La licencia es opcional: si no se llena, no se envía.
-  final String? licenciaNumero;
-  final DateTime? licenciaVence;
-  final String? categoriaHabilitacion;
 
   /// Correo de respaldo (`email`): ahí llega el código para recuperar el
   /// acceso o cambiar el teléfono.
