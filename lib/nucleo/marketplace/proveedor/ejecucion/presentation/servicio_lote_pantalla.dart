@@ -124,18 +124,9 @@ class _Cargando extends StatelessWidget {
       label: l10n.trabajoCargandoServicio,
       liveRegion: true,
       child: const ExcludeSemantics(
-        child: Padding(
-          padding: EdgeInsets.all(EspaciadoCampo.l),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              EsqueletoCampo(ancho: 200, alto: 32, radio: RadioCampo.capsula),
-              SizedBox(height: EspaciadoCampo.l),
-              EsqueletoCampo(alto: 160, radio: RadioCampo.tarjetaCompacta),
-              SizedBox(height: EspaciadoCampo.l),
-              EsqueletoCampo(alto: 120, radio: RadioCampo.tarjetaCompacta),
-            ],
-          ),
+        child: SingleChildScrollView(
+          physics: NeverScrollableScrollPhysics(),
+          child: EsqueletoDetalleSolicitud(),
         ),
       ),
     );

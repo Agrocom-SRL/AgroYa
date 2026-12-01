@@ -4,7 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../../l10n/app_localizations.dart';
 import '../../../../ui/componentes/cabecera_verde_campo.dart';
 import '../../../../ui/componentes/chat_campo.dart';
-import '../../../../ui/componentes/esqueleto_campo.dart';
+import '../../../../ui/componentes/esqueleto_formas_campo.dart';
 import '../../../../ui/paleta_campo.dart';
 import '../../../../ui/tipografia_campo.dart';
 import '../../../../ui/tokens_campo.dart';
@@ -338,18 +338,6 @@ class _Cargando extends StatelessWidget {
   @override
   Widget build(BuildContext context) => const Padding(
     padding: EdgeInsets.all(EspaciadoCampo.l),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        EsqueletoCampo(alto: 56, ancho: 240, radio: RadioCampo.campo),
-        SizedBox(height: EspaciadoCampo.s),
-        Align(
-          alignment: Alignment.centerRight,
-          child: EsqueletoCampo(alto: 44, ancho: 200, radio: RadioCampo.campo),
-        ),
-        SizedBox(height: EspaciadoCampo.s),
-        EsqueletoCampo(alto: 56, ancho: 260, radio: RadioCampo.campo),
-      ],
-    ),
+    child: EsqueletoBurbujasChat(),
   );
 }

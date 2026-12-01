@@ -3,7 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../ui/componentes/boton_secundario_campo.dart';
-import '../../ui/componentes/esqueleto_campo.dart';
+import '../../ui/componentes/esqueleto_formas_campo.dart';
 import '../../ui/componentes/icono_burbuja_campo.dart';
 import '../../ui/componentes/pagina_perfil_campo.dart';
 import '../../ui/tokens_campo.dart';
@@ -65,7 +65,7 @@ class CanalesPantalla extends StatelessWidget {
             if (estado.cargando) {
               return const Padding(
                 padding: PaginaPerfilCampo.relleno,
-                child: EsqueletoCampo(alto: 160),
+                child: EsqueletoGrupoFilasCampo(filas: 4, conTitulo: false),
               );
             }
             return ListView(

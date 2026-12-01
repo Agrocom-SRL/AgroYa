@@ -75,11 +75,13 @@ class _ObservadorState extends State<_Observador> with WidgetsBindingObserver {
             padding: PaginaPerfilCampo.relleno,
             physics: const NeverScrollableScrollPhysics(),
             children: const [
-              EsqueletoCampo(alto: 168, radio: RadioCampo.tarjetaCompacta),
-              SizedBox(height: PaginaPerfilCampo.separacion),
-              EsqueletoCampo(alto: 12, ancho: 96),
-              SizedBox(height: EspaciadoCampo.s),
-              EsqueletoCampo(alto: 128, radio: RadioCampo.tarjetaCompacta),
+              EsqueletoColumnaCampo(
+                separacion: PaginaPerfilCampo.separacion,
+                hijos: [
+                  EsqueletoTarjetaDocumento(),
+                  EsqueletoGrupoFilasCampo(filas: 3),
+                ],
+              ),
             ],
           ),
         ),
