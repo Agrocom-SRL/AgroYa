@@ -13,6 +13,7 @@ import '../../../../permisos/ubicacion_puntual.dart';
 import '../../../../ui/componentes/componentes_campo.dart';
 import '../../../../ui/imagenes_campo.dart';
 import '../../../../ui/paleta_campo.dart';
+import '../../../../ui/saludo_por_hora.dart';
 import '../../../../ui/tipografia_campo.dart';
 import '../../../../ui/tokens_campo.dart';
 import '../../../dominio/dominio.dart';
@@ -23,6 +24,7 @@ import '../../../ui/mapa_con_hoja_campo.dart';
 import '../../../ui/marketplace_ui.dart';
 import '../../cuenta/domain/cuenta_proveedor.dart';
 import '../../cuenta/presentation/disponibilidad_cubit.dart';
+import '../../perfil/domain/perfil_repositorio.dart';
 import '../di/dependencias_negociacion.dart';
 import '../domain/negociacion.dart';
 import '../domain/negociacion_repositorios.dart';
@@ -192,35 +194,6 @@ class _MapaSolicitudesVistaState extends State<MapaSolicitudesVista> {
     ],
   );
 
-  /// El mapa a pantalla completa (sin la barra de navegación), sobre los
-  /// mismos cubits: lo elegido allí sigue elegido al cerrar.
-  void _abrirPantallaCompleta() {
-    final mercado = context.read<MapaSolicitudesCubit>();
-    final disponibilidad = context.read<DisponibilidadCubit>();
-    MapaConHojaCampo.abrir<void>(
-      context,
-      (context) => MultiBlocProvider(
-        providers: [
-          BlocProvider.value(value: mercado),
-          BlocProvider.value(value: disponibilidad),
-        ],
-        child: BlocBuilder<MapaSolicitudesCubit, MapaSolicitudesEstado>(
-          builder: (context, estado) => _MapaConLista(
-            key: const ValueKey('mercado-mapa-completo'),
-            estado: estado,
-            visibles: _visibles(estado.solicitudes),
-            ahora: _ahora,
-            miUbicacion: _miUbicacion,
-            buscandoUbicacion: _buscandoUbicacion,
-            alCentrar: _centrarEnMiUbicacion,
-            alAbrir: _abrirDetalle,
-            alCerrar: () => Navigator.of(context).maybePop(),
-          ),
-        ),
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -254,11 +227,11 @@ class _MapaSolicitudesVistaState extends State<MapaSolicitudesVista> {
                       visibles: _visibles(estado.solicitudes),
                       ahora: _ahora,
                       filtros: _filtros(estado),
+                      saludo: _Saludo(ahora: _ahora),
                       miUbicacion: _miUbicacion,
                       buscandoUbicacion: _buscandoUbicacion,
                       alCentrar: _centrarEnMiUbicacion,
                       alAbrir: _abrirDetalle,
-                      alPantallaCompleta: _abrirPantallaCompleta,
                     ),
                   ),
                 ),
@@ -284,8 +257,7 @@ class _MapaConLista extends StatefulWidget {
     required this.alCentrar,
     required this.alAbrir,
     this.filtros,
-    this.alPantallaCompleta,
-    this.alCerrar,
+    this.saludo,
     super.key,
   });
 
@@ -297,10 +269,11 @@ class _MapaConLista extends StatefulWidget {
   final ValueChanged<MapaControladoCampo?> alCentrar;
   final ValueChanged<SolicitudAbierta> alAbrir;
 
-  /// Búsqueda y filtros arriba de las tarjetas (no a pantalla completa).
+  /// Búsqueda y filtros arriba de las tarjetas.
   final Widget? filtros;
-  final VoidCallback? alPantallaCompleta;
-  final VoidCallback? alCerrar;
+
+  /// Saludo por hora sobre el mapa.
+  final Widget? saludo;
 
   @override
   State<_MapaConLista> createState() => _MapaConListaState();
@@ -338,27 +311,27 @@ class _MapaConListaState extends State<_MapaConLista> {
       // mapa casi entero a la vista.
       compacto: true,
       ladoControles: lado,
-      alCerrar: widget.alCerrar,
       // Arriba, bajo la barra de estado: la disponibilidad a la izquierda y
-      // la campana a la derecha.
-      superior: Row(
+      // la campana a la derecha; justo debajo, el saludo sin fondo.
+      superior: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
         children: [
-          const Expanded(child: PastillaDisponibilidad()),
-          const SizedBox(width: EspaciadoCampo.s),
-          const CampanaMercado(),
+          const Row(
+            children: [
+              Expanded(child: PastillaDisponibilidad()),
+              SizedBox(width: EspaciadoCampo.s),
+              CampanaMercado(),
+            ],
+          ),
+          if (widget.saludo != null) widget.saludo!,
         ],
       ),
-      // Debajo, a la derecha, una sola cápsula: pantalla completa y «Usar mi
-      // ubicación». Sin zoom: se pellizca (con lector de pantalla, el zoom
+      // Debajo, a la derecha, una sola cápsula: «Ampliar mapa» (baja la hoja
+      // a su mínimo) y «Usar mi ubicación». Sin zoom: se pellizca (con lector de pantalla, el zoom
       // aparece en la misma cápsula).
+      ampliable: true,
       grupo: [
-        if (widget.alPantallaCompleta != null)
-          AccionMapaCampo(
-            clave: const ValueKey('mercado-pantalla-completa'),
-            icono: Icons.open_in_full_rounded,
-            tooltip: l10n.mapaExpandibleAbrir,
-            onPressed: widget.alPantallaCompleta,
-          ),
         AccionMapaCampo(
           clave: const ValueKey('mapa-mi-ubicacion'),
           icono: widget.buscandoUbicacion
@@ -368,24 +341,35 @@ class _MapaConListaState extends State<_MapaConLista> {
           onPressed: () => widget.alCentrar(_hoja.mapa),
         ),
       ],
-      mapa: MapaSolicitudes(
-        solicitudes: widget.visibles,
-        seleccionada: estado.seleccionada,
-        ahora: widget.ahora,
-        miUbicacion: widget.miUbicacion,
-        // Los pines se encuadran bajo la fila de arriba (y la barra de
-        // estado) y a la izquierda de la cápsula, con algo de holgura: no
-        // tapan los controles.
-        relleno: EdgeInsets.fromLTRB(
-          EspaciadoCampo.xxxl,
-          MediaQuery.paddingOf(context).top + lado + EspaciadoCampo.xl,
-          lado + EspaciadoCampo.xl,
-          EspaciadoCampo.xxxl,
+      mapa: _ConVeloSuperior(
+        alto: widget.saludo == null
+            ? 0
+            : MediaQuery.paddingOf(context).top +
+                  lado +
+                  _Saludo.alto(context) +
+                  EspaciadoCampo.xl,
+        child: MapaSolicitudes(
+          solicitudes: widget.visibles,
+          seleccionada: estado.seleccionada,
+          ahora: widget.ahora,
+          miUbicacion: widget.miUbicacion,
+          // Los pines se encuadran bajo la fila de arriba (y la barra de
+          // estado) y a la izquierda de la cápsula, con algo de holgura: no
+          // tapan los controles.
+          relleno: EdgeInsets.fromLTRB(
+            EspaciadoCampo.xxxl,
+            MediaQuery.paddingOf(context).top +
+                lado +
+                (widget.saludo == null ? 0 : _Saludo.alto(context)) +
+                EspaciadoCampo.xl,
+            lado + EspaciadoCampo.xl,
+            EspaciadoCampo.xxxl,
+          ),
+          alSeleccionar: (s) {
+            cubit.seleccionar(s.id);
+            _hoja.mostrar(_clave(s.id));
+          },
         ),
-        alSeleccionar: (s) {
-          cubit.seleccionar(s.id);
-          _hoja.mostrar(_clave(s.id));
-        },
       ),
       hoja: [
         if (widget.filtros != null) ...[
@@ -419,6 +403,86 @@ class _MapaConListaState extends State<_MapaConLista> {
             ),
     );
   }
+}
+
+/// El mapa y, si lleva saludo, el degradado del velo en su borde superior
+/// (modo campo) que lo hace legible sin darle fondo al texto.
+class _ConVeloSuperior extends StatelessWidget {
+  const _ConVeloSuperior({required this.alto, required this.child});
+
+  final double alto;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    if (alto <= 0) return child;
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        child,
+        Positioned(
+          top: 0,
+          left: 0,
+          right: 0,
+          child: VeloSuperiorMapaCampo(alto: alto),
+        ),
+      ],
+    );
+  }
+}
+
+/// «Buenos días» / «Hola, Hugo» sobre el mapa, sin fondo. El nombre de pila
+/// sale del perfil del proveedor; mientras llega (o si falla) se muestra solo
+/// la franja. La hora viene del reloj de la pantalla.
+class _Saludo extends StatefulWidget {
+  const _Saludo({required this.ahora});
+
+  final DateTime ahora;
+
+  /// Alto que ocupa (dos líneas), con la escala de texto del sistema; sirve
+  /// para encuadrar los pines por debajo.
+  static double alto(BuildContext context) {
+    final escala = MediaQuery.textScalerOf(context);
+    final dosLineas =
+        escala.scale(TipografiaCampo.etiquetaCampo.fontSize!) *
+            TipografiaCampo.etiquetaCampo.height! +
+        escala.scale(TipografiaCampo.tituloPagina.fontSize!) *
+            TipografiaCampo.tituloPagina.height!;
+    return dosLineas + EspaciadoCampo.xs;
+  }
+
+  @override
+  State<_Saludo> createState() => _SaludoState();
+}
+
+class _SaludoState extends State<_Saludo> {
+  String? _nombre;
+
+  @override
+  void initState() {
+    super.initState();
+    _cargar();
+  }
+
+  Future<void> _cargar() async {
+    try {
+      final perfil = await context.read<PerfilRepositorio>().perfil();
+      final pila = perfil.nombre.trim().split(RegExp(r'\s+')).first;
+      if (mounted && pila.isNotEmpty) setState(() => _nombre = pila);
+    } on Object {
+      // Sin perfil el saludo queda en la franja: no estorba al mercado.
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(top: EspaciadoCampo.xs),
+    child: SaludoSobreMapaCampo(
+      key: const ValueKey('mercado-saludo'),
+      franja: FranjaDelDia.de(widget.ahora),
+      nombre: _nombre,
+    ),
+  );
 }
 
 /// La acción principal de la hoja con una solicitud elegida: «Ver y ofertar»
