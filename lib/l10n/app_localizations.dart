@@ -760,18 +760,6 @@ abstract class AppLocalizations {
   /// **'{n} servicios'**
   String perfilProveedorServicios(int n);
 
-  /// No description provided for @perfilProveedorDocumentoAtencion.
-  ///
-  /// In es, this message translates to:
-  /// **'«{nombre}» necesita tu atención. Un documento vencido suspende las ofertas.'**
-  String perfilProveedorDocumentoAtencion(String nombre);
-
-  /// No description provided for @perfilProveedorDocumentosAtencion.
-  ///
-  /// In es, this message translates to:
-  /// **'{n} documentos necesitan tu atención. Un documento vencido suspende las ofertas.'**
-  String perfilProveedorDocumentosAtencion(int n);
-
   /// No description provided for @perfilProveedorDronLicencia.
   ///
   /// In es, this message translates to:
@@ -6823,53 +6811,29 @@ abstract class AppLocalizations {
   /// **'Toma una foto de cada documento con la cámara. Se envían por conexión segura y no se guardan en tu teléfono.'**
   String get documentosIntro;
 
-  /// No description provided for @documentosTipoIdentidad.
+  /// No description provided for @documentosTipoCedula.
   ///
   /// In es, this message translates to:
-  /// **'Documento de identidad'**
-  String get documentosTipoIdentidad;
+  /// **'Cédula de identidad'**
+  String get documentosTipoCedula;
 
-  /// No description provided for @documentosTipoLicenciaPiloto.
+  /// No description provided for @documentosTipoLicenciaConducir.
   ///
   /// In es, this message translates to:
-  /// **'Licencia de piloto'**
-  String get documentosTipoLicenciaPiloto;
+  /// **'Licencia de conducir'**
+  String get documentosTipoLicenciaConducir;
 
-  /// No description provided for @documentosTipoHabilitacionDron.
+  /// No description provided for @documentosDescripcionCedula.
   ///
   /// In es, this message translates to:
-  /// **'Habilitación del dron'**
-  String get documentosTipoHabilitacionDron;
+  /// **'Foto de frente y de dorso, legible y sin reflejos.'**
+  String get documentosDescripcionCedula;
 
-  /// No description provided for @documentosTipoSeguroResponsabilidad.
+  /// No description provided for @documentosDescripcionLicencia.
   ///
   /// In es, this message translates to:
-  /// **'Seguro de responsabilidad'**
-  String get documentosTipoSeguroResponsabilidad;
-
-  /// No description provided for @documentosTipoRegistroDron.
-  ///
-  /// In es, this message translates to:
-  /// **'Matrícula del dron'**
-  String get documentosTipoRegistroDron;
-
-  /// No description provided for @documentosTipoCertificadoFumigacion.
-  ///
-  /// In es, this message translates to:
-  /// **'Certificado de fumigación'**
-  String get documentosTipoCertificadoFumigacion;
-
-  /// No description provided for @documentosTipoAntecedentes.
-  ///
-  /// In es, this message translates to:
-  /// **'Antecedentes'**
-  String get documentosTipoAntecedentes;
-
-  /// No description provided for @documentosTipoOtro.
-  ///
-  /// In es, this message translates to:
-  /// **'Otro documento'**
-  String get documentosTipoOtro;
+  /// **'Opcional. Foto de frente de tu licencia vigente.'**
+  String get documentosDescripcionLicencia;
 
   /// No description provided for @documentosEtapaFaltante.
   ///
@@ -6936,12 +6900,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Vence el {fecha}'**
   String documentosVence(String fecha);
-
-  /// No description provided for @documentosPreguntaVence.
-  ///
-  /// In es, this message translates to:
-  /// **'¿Cuándo vence este documento?'**
-  String get documentosPreguntaVence;
 
   /// No description provided for @documentosErrorSinRed.
   ///
@@ -7026,24 +6984,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Volver a tomar: {documento}'**
   String documentosVolverATomarDe(String documento);
-
-  /// No description provided for @documentosVenceDetalle.
-  ///
-  /// In es, this message translates to:
-  /// **'Te avisamos antes de que venza. Un documento vencido suspende las ofertas.'**
-  String get documentosVenceDetalle;
-
-  /// No description provided for @documentosVenceEtiqueta.
-  ///
-  /// In es, this message translates to:
-  /// **'Fecha de vencimiento'**
-  String get documentosVenceEtiqueta;
-
-  /// No description provided for @documentosEnviar.
-  ///
-  /// In es, this message translates to:
-  /// **'Enviar documento'**
-  String get documentosEnviar;
 
   /// No description provided for @cuentaPasoRegistro.
   ///
@@ -7204,7 +7144,7 @@ abstract class AppLocalizations {
   /// No description provided for @perfilCuentaDocumentosDetalle.
   ///
   /// In es, this message translates to:
-  /// **'Licencia, matrícula y lo que falta para tu aprobación'**
+  /// **'Cédula de identidad y licencia de conducir'**
   String get perfilCuentaDocumentosDetalle;
 
   /// No description provided for @perfilCuentaDisponibilidad.
@@ -9491,6 +9431,174 @@ abstract class AppLocalizations {
   /// **'En conversación'**
   String get pilotoColaConversacion;
 
+  /// No description provided for @preparacionTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Preparación del equipo'**
+  String get preparacionTitulo;
+
+  /// No description provided for @preparacionIntro.
+  ///
+  /// In es, this message translates to:
+  /// **'Revisa tu equipo antes de salir al lote. Es una guía tuya: no te impide ofertar ni iniciar un servicio.'**
+  String get preparacionIntro;
+
+  /// No description provided for @preparacionProgreso.
+  ///
+  /// In es, this message translates to:
+  /// **'{hechos} de {total} listos'**
+  String preparacionProgreso(int hechos, int total);
+
+  /// No description provided for @preparacionCompleta.
+  ///
+  /// In es, this message translates to:
+  /// **'Todo listo para salir'**
+  String get preparacionCompleta;
+
+  /// No description provided for @preparacionReiniciar.
+  ///
+  /// In es, this message translates to:
+  /// **'Empezar de nuevo'**
+  String get preparacionReiniciar;
+
+  /// No description provided for @preparacionNoGuardo.
+  ///
+  /// In es, this message translates to:
+  /// **'No pudimos guardar el último cambio en tu teléfono. Lo ves aquí, pero puede perderse al cerrar la app.'**
+  String get preparacionNoGuardo;
+
+  /// No description provided for @preparacionAcceso.
+  ///
+  /// In es, this message translates to:
+  /// **'Antes de salir'**
+  String get preparacionAcceso;
+
+  /// No description provided for @preparacionAccesoDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Revisa baterías, tanque, boquillas y clima'**
+  String get preparacionAccesoDetalle;
+
+  /// No description provided for @preparacionBaterias.
+  ///
+  /// In es, this message translates to:
+  /// **'Baterías cargadas'**
+  String get preparacionBaterias;
+
+  /// No description provided for @preparacionBateriasDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Las del dron y las de repuesto, con el cargador a mano'**
+  String get preparacionBateriasDetalle;
+
+  /// No description provided for @preparacionTanque.
+  ///
+  /// In es, this message translates to:
+  /// **'Tanque limpio y con el producto'**
+  String get preparacionTanque;
+
+  /// No description provided for @preparacionTanqueDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin residuos de otra aplicación y con la mezcla lista'**
+  String get preparacionTanqueDetalle;
+
+  /// No description provided for @preparacionBoquillas.
+  ///
+  /// In es, this message translates to:
+  /// **'Boquillas limpias'**
+  String get preparacionBoquillas;
+
+  /// No description provided for @preparacionBoquillasDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin tapones y con el caudal que pide la aplicación'**
+  String get preparacionBoquillasDetalle;
+
+  /// No description provided for @preparacionMandoRc.
+  ///
+  /// In es, this message translates to:
+  /// **'Mando RC cargado y enlazado'**
+  String get preparacionMandoRc;
+
+  /// No description provided for @preparacionMandoRcDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Con batería y conectado al dron'**
+  String get preparacionMandoRcDetalle;
+
+  /// No description provided for @preparacionDron.
+  ///
+  /// In es, this message translates to:
+  /// **'Dron y hélices revisados'**
+  String get preparacionDron;
+
+  /// No description provided for @preparacionDronDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Hélices sin daño, brazos firmes y software al día'**
+  String get preparacionDronDetalle;
+
+  /// No description provided for @preparacionEpp.
+  ///
+  /// In es, this message translates to:
+  /// **'Equipo de protección puesto'**
+  String get preparacionEpp;
+
+  /// No description provided for @preparacionEppDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Guantes, mascarilla, lentes y ropa adecuada'**
+  String get preparacionEppDetalle;
+
+  /// No description provided for @preparacionDocumentos.
+  ///
+  /// In es, this message translates to:
+  /// **'Documentos al día'**
+  String get preparacionDocumentos;
+
+  /// No description provided for @preparacionDocumentosDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Cédula de identidad y licencia de conducir'**
+  String get preparacionDocumentosDetalle;
+
+  /// No description provided for @preparacionClima.
+  ///
+  /// In es, this message translates to:
+  /// **'Viento y lluvia revisados'**
+  String get preparacionClima;
+
+  /// No description provided for @preparacionClimaDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin viento fuerte ni lluvia en el lote'**
+  String get preparacionClimaDetalle;
+
+  /// No description provided for @preparacionPronostico.
+  ///
+  /// In es, this message translates to:
+  /// **'Pronóstico de las próximas horas'**
+  String get preparacionPronostico;
+
+  /// No description provided for @preparacionPronosticoDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Que el clima aguante lo que dura la aplicación'**
+  String get preparacionPronosticoDetalle;
+
+  /// No description provided for @preparacionListaTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Lista de revisión'**
+  String get preparacionListaTitulo;
+
+  /// No description provided for @trabajoServiciosEnCurso.
+  ///
+  /// In es, this message translates to:
+  /// **'{cantidad, plural, =1{1 en curso} other{{cantidad} en curso}}'**
+  String trabajoServiciosEnCurso(int cantidad);
+
   /// No description provided for @trabajoOfertasPorResponder.
   ///
   /// In es, this message translates to:
@@ -9674,7 +9782,7 @@ abstract class AppLocalizations {
   /// No description provided for @perfilPilDocumentosDetalle.
   ///
   /// In es, this message translates to:
-  /// **'Licencia, matrícula, seguro y certificado'**
+  /// **'Cédula de identidad y licencia de conducir'**
   String get perfilPilDocumentosDetalle;
 
   /// No description provided for @perfilPilCalificaciones.
@@ -10298,7 +10406,7 @@ abstract class AppLocalizations {
   /// No description provided for @perfilR3DocumentosDetalle.
   ///
   /// In es, this message translates to:
-  /// **'Licencia, matrícula, seguro y más'**
+  /// **'Cédula de identidad y licencia de conducir'**
   String get perfilR3DocumentosDetalle;
 
   /// No description provided for @contrasenaErrorSinRed.

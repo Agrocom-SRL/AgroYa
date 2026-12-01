@@ -20,10 +20,7 @@ import '../../dobles_foto.dart';
 const _pendiente = EstadoCuentaProveedor(
   proveedorId: 12,
   aprobacion: EstadoAprobacion.pendiente,
-  documentosFaltantes: [
-    TipoDocumentoProveedor.licenciaPiloto,
-    TipoDocumentoProveedor.registroDron,
-  ],
+  documentosFaltantes: [TipoDocumentoProveedor.cedulaIdentidad],
   aptoParaOfertas: false,
   disponibilidad: EstadoDisponibilidad(valor: Disponibilidad.disponible),
   disponibilidadEmpresa: EstadoDisponibilidad(valor: Disponibilidad.disponible),
@@ -71,7 +68,7 @@ void main() {
               'motivo_estado': 'Licencia ilegible',
             },
             'documentos_faltantes': [
-              'licencia_piloto',
+              'cedula_identidad',
               'tipo_que_la_app_no_conoce',
               'seguro_responsabilidad',
             ],
@@ -84,10 +81,7 @@ void main() {
         expect(c.proveedorId, 12);
         expect(c.aprobacion, EstadoAprobacion.rechazado);
         expect(c.motivo, 'Licencia ilegible');
-        expect(c.documentosFaltantes, [
-          TipoDocumentoProveedor.licenciaPiloto,
-          TipoDocumentoProveedor.seguroResponsabilidad,
-        ]);
+        expect(c.documentosFaltantes, [TipoDocumentoProveedor.cedulaIdentidad]);
         expect(c.puedeVerMapa, isFalse);
         expect(c.disponibilidad.laCambioLaEmpresa, isTrue);
         expect(c.disponibilidadEmpresa.laCambioLaEmpresa, isFalse);
@@ -104,7 +98,7 @@ void main() {
               'id': 40,
               'sujeto_tipo': 'proveedor',
               'sujeto_id': 12,
-              'tipo': 'licencia_piloto',
+              'tipo': 'licencia_conducir',
               'estado': 'rechazado',
               'vence_en': '2027-05-01',
               'motivo_rechazo': 'Borrosa',
@@ -121,45 +115,40 @@ void main() {
       expect(p.query['sujeto_id'], 12);
     });
 
-    test(
-      'sube el documento como multipart con tipo, sujeto y vencimiento',
-      () async {
-        e.servidor.responder(
-          'POST',
-          '/api/proveedores/documentos',
-          codigo: 201,
-          cuerpo: {
-            'documento': {
-              'id': 41,
-              'sujeto_tipo': 'proveedor',
-              'sujeto_id': 12,
-              'tipo': 'licencia_piloto',
-              'estado': 'en_revision',
-            },
+    test('sube el documento como multipart con tipo y sujeto', () async {
+      e.servidor.responder(
+        'POST',
+        '/api/proveedores/documentos',
+        codigo: 201,
+        cuerpo: {
+          'documento': {
+            'id': 41,
+            'sujeto_tipo': 'proveedor',
+            'sujeto_id': 12,
+            'tipo': 'licencia_conducir',
+            'estado': 'en_revision',
           },
-        );
-        final nuevo = await repo.subirDocumento(
-          12,
-          DocumentoPorSubir(
-            tipo: TipoDocumentoProveedor.licenciaPiloto,
-            bytes: fotoDePrueba,
-            venceEn: DateTime(2027, 3, 9),
-          ),
-        );
-        expect(nuevo.estado, EstadoDocumentoEnviado.enRevision);
-        final cuerpo =
-            e.servidor.de('POST', '/api/proveedores/documentos').single.cuerpo!
-                as FormData;
-        final campos = {for (final f in cuerpo.fields) f.key: f.value};
-        expect(campos, {
-          'sujeto_tipo': 'proveedor',
-          'sujeto_id': '12',
-          'tipo': 'licencia_piloto',
-          'vence_en': '2027-03-09',
-        });
-        expect(cuerpo.files.single.key, 'archivo');
-      },
-    );
+        },
+      );
+      final nuevo = await repo.subirDocumento(
+        12,
+        DocumentoPorSubir(
+          tipo: TipoDocumentoProveedor.licenciaConducir,
+          bytes: fotoDePrueba,
+        ),
+      );
+      expect(nuevo.estado, EstadoDocumentoEnviado.enRevision);
+      final cuerpo =
+          e.servidor.de('POST', '/api/proveedores/documentos').single.cuerpo!
+              as FormData;
+      final campos = {for (final f in cuerpo.fields) f.key: f.value};
+      expect(campos, {
+        'sujeto_tipo': 'proveedor',
+        'sujeto_id': '12',
+        'tipo': 'licencia_conducir',
+      });
+      expect(cuerpo.files.single.key, 'archivo');
+    });
 
     test('cambia la disponibilidad con PUT', () async {
       e.servidor.responder(
@@ -220,15 +209,10 @@ void main() {
         estado: _pendiente,
         documentos: const [
           DocumentoEnviado(
-            id: 3,
-            tipo: TipoDocumentoProveedor.identidad,
-            estado: EstadoDocumentoEnviado.aprobado,
-          ),
-          DocumentoEnviado(
             id: 2,
-            tipo: TipoDocumentoProveedor.registroDron,
+            tipo: TipoDocumentoProveedor.licenciaConducir,
             estado: EstadoDocumentoEnviado.rechazado,
-            motivoRechazo: 'No se lee la serie',
+            motivoRechazo: 'No se lee el número',
           ),
         ],
       );
@@ -244,51 +228,69 @@ void main() {
     ItemDocumento item(TipoDocumentoProveedor t) =>
         cubit.state.items.firstWhere((i) => i.tipo == t);
 
-    test('junta lo que falta con lo ya enviado, cada uno con su estado', () {
+    test('muestra siempre la cédula y la licencia, cada una con su estado', () {
+      expect(cubit.state.items.map((i) => i.tipo), [
+        TipoDocumentoProveedor.cedulaIdentidad,
+        TipoDocumentoProveedor.licenciaConducir,
+      ]);
       expect(
-        item(TipoDocumentoProveedor.licenciaPiloto).etapa,
+        item(TipoDocumentoProveedor.cedulaIdentidad).etapa,
         EtapaDocumento.faltante,
       );
       expect(
-        item(TipoDocumentoProveedor.registroDron).etapa,
+        item(TipoDocumentoProveedor.cedulaIdentidad).requiereAccion,
+        isTrue,
+      );
+      expect(
+        item(TipoDocumentoProveedor.licenciaConducir).etapa,
         EtapaDocumento.rechazado,
       );
       expect(
-        item(TipoDocumentoProveedor.registroDron).mensaje,
-        'No se lee la serie',
+        item(TipoDocumentoProveedor.licenciaConducir).mensaje,
+        'No se lee el número',
       );
-      expect(
-        item(TipoDocumentoProveedor.identidad).etapa,
-        EtapaDocumento.aprobado,
-      );
-      expect(item(TipoDocumentoProveedor.identidad).puedeCapturar, isFalse);
     });
+
+    test(
+      'la licencia sin enviar es opcional: se puede subir, no se exige',
+      () async {
+        final solo = DocumentosCubit(
+          CuentaProveedorDemo(estado: _pendiente),
+          preparadorDePrueba(SelectorImagenFalso()),
+          AppLocalizationsEs(),
+        );
+        await solo.cargar();
+        final licencia = solo.state.items.firstWhere(
+          (i) => i.tipo == TipoDocumentoProveedor.licenciaConducir,
+        );
+        expect(licencia.etapa, EtapaDocumento.faltante);
+        expect(licencia.opcional, isTrue);
+        expect(licencia.puedeCapturar, isTrue);
+        expect(licencia.requiereAccion, isFalse);
+      },
+    );
 
     test('tomar abre la cámara y envía; queda en revisión', () async {
       final foto = await cubit.tomar(
-        TipoDocumentoProveedor.licenciaPiloto,
+        TipoDocumentoProveedor.cedulaIdentidad,
         alDenegar: () => fail('no debía negarse'),
       );
       expect(foto, isNotNull);
       expect(selector.llamadas, 1);
       await cubit.enviar(
-        DocumentoPorSubir(
-          tipo: foto!.tipo,
-          bytes: foto.bytes,
-          venceEn: DateTime(2027, 1, 1),
-        ),
+        DocumentoPorSubir(tipo: foto!.tipo, bytes: foto.bytes),
       );
       expect(
-        item(TipoDocumentoProveedor.licenciaPiloto).etapa,
+        item(TipoDocumentoProveedor.cedulaIdentidad).etapa,
         EtapaDocumento.enRevision,
       );
-      expect(repo.subidos.single.venceEn, DateTime(2027, 1, 1));
+      expect(repo.subidos.single.tipo, TipoDocumentoProveedor.cedulaIdentidad);
     });
 
     test('cancelar la cámara no envía nada', () async {
       selector.cancela = true;
       final foto = await cubit.tomar(
-        TipoDocumentoProveedor.licenciaPiloto,
+        TipoDocumentoProveedor.cedulaIdentidad,
         alDenegar: () {},
       );
       expect(foto, isNull);
@@ -298,19 +300,22 @@ void main() {
     test('sin red: marca el error, conserva la foto y reintenta', () async {
       repo.fallaProximaSubida = const SinConexion();
       final doc = DocumentoPorSubir(
-        tipo: TipoDocumentoProveedor.registroDron,
+        tipo: TipoDocumentoProveedor.licenciaConducir,
         bytes: fotoDePrueba,
       );
       await cubit.enviar(doc);
       expect(
-        item(TipoDocumentoProveedor.registroDron).etapa,
+        item(TipoDocumentoProveedor.licenciaConducir).etapa,
         EtapaDocumento.errorEnvio,
       );
-      expect(item(TipoDocumentoProveedor.registroDron).puedeCapturar, isTrue);
-
-      await cubit.reintentar(TipoDocumentoProveedor.registroDron);
       expect(
-        item(TipoDocumentoProveedor.registroDron).etapa,
+        item(TipoDocumentoProveedor.licenciaConducir).puedeCapturar,
+        isTrue,
+      );
+
+      await cubit.reintentar(TipoDocumentoProveedor.licenciaConducir);
+      expect(
+        item(TipoDocumentoProveedor.licenciaConducir).etapa,
         EtapaDocumento.enRevision,
       );
       expect(repo.subidos, hasLength(1));
@@ -320,11 +325,11 @@ void main() {
       repo.fallaProximaSubida = const OperacionRechazada('Archivo inválido');
       await cubit.enviar(
         DocumentoPorSubir(
-          tipo: TipoDocumentoProveedor.licenciaPiloto,
+          tipo: TipoDocumentoProveedor.cedulaIdentidad,
           bytes: fotoDePrueba,
         ),
       );
-      final i = item(TipoDocumentoProveedor.licenciaPiloto);
+      final i = item(TipoDocumentoProveedor.cedulaIdentidad);
       expect(i.etapa, EtapaDocumento.errorEnvio);
       expect(i.mensaje, 'Archivo inválido');
     });

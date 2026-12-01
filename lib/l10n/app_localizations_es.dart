@@ -398,16 +398,6 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String perfilProveedorDocumentoAtencion(String nombre) {
-    return '«$nombre» necesita tu atención. Un documento vencido suspende las ofertas.';
-  }
-
-  @override
-  String perfilProveedorDocumentosAtencion(int n) {
-    return '$n documentos necesitan tu atención. Un documento vencido suspende las ofertas.';
-  }
-
-  @override
   String get perfilProveedorDronLicencia => 'Dron y licencia';
 
   @override
@@ -4227,28 +4217,18 @@ class AppLocalizationsEs extends AppLocalizations {
       'Toma una foto de cada documento con la cámara. Se envían por conexión segura y no se guardan en tu teléfono.';
 
   @override
-  String get documentosTipoIdentidad => 'Documento de identidad';
+  String get documentosTipoCedula => 'Cédula de identidad';
 
   @override
-  String get documentosTipoLicenciaPiloto => 'Licencia de piloto';
+  String get documentosTipoLicenciaConducir => 'Licencia de conducir';
 
   @override
-  String get documentosTipoHabilitacionDron => 'Habilitación del dron';
+  String get documentosDescripcionCedula =>
+      'Foto de frente y de dorso, legible y sin reflejos.';
 
   @override
-  String get documentosTipoSeguroResponsabilidad => 'Seguro de responsabilidad';
-
-  @override
-  String get documentosTipoRegistroDron => 'Matrícula del dron';
-
-  @override
-  String get documentosTipoCertificadoFumigacion => 'Certificado de fumigación';
-
-  @override
-  String get documentosTipoAntecedentes => 'Antecedentes';
-
-  @override
-  String get documentosTipoOtro => 'Otro documento';
+  String get documentosDescripcionLicencia =>
+      'Opcional. Foto de frente de tu licencia vigente.';
 
   @override
   String get documentosEtapaFaltante => 'Falta';
@@ -4284,9 +4264,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String documentosVence(String fecha) {
     return 'Vence el $fecha';
   }
-
-  @override
-  String get documentosPreguntaVence => '¿Cuándo vence este documento?';
 
   @override
   String get documentosErrorSinRed =>
@@ -4349,16 +4326,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String documentosVolverATomarDe(String documento) {
     return 'Volver a tomar: $documento';
   }
-
-  @override
-  String get documentosVenceDetalle =>
-      'Te avisamos antes de que venza. Un documento vencido suspende las ofertas.';
-
-  @override
-  String get documentosVenceEtiqueta => 'Fecha de vencimiento';
-
-  @override
-  String get documentosEnviar => 'Enviar documento';
 
   @override
   String get cuentaPasoRegistro => 'Registro';
@@ -4473,7 +4440,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get perfilCuentaDocumentosDetalle =>
-      'Licencia, matrícula y lo que falta para tu aprobación';
+      'Cédula de identidad y licencia de conducir';
 
   @override
   String get perfilCuentaDisponibilidad => 'Disponibilidad';
@@ -5890,6 +5857,111 @@ class AppLocalizationsEs extends AppLocalizations {
   String get pilotoColaConversacion => 'En conversación';
 
   @override
+  String get preparacionTitulo => 'Preparación del equipo';
+
+  @override
+  String get preparacionIntro =>
+      'Revisa tu equipo antes de salir al lote. Es una guía tuya: no te impide ofertar ni iniciar un servicio.';
+
+  @override
+  String preparacionProgreso(int hechos, int total) {
+    return '$hechos de $total listos';
+  }
+
+  @override
+  String get preparacionCompleta => 'Todo listo para salir';
+
+  @override
+  String get preparacionReiniciar => 'Empezar de nuevo';
+
+  @override
+  String get preparacionNoGuardo =>
+      'No pudimos guardar el último cambio en tu teléfono. Lo ves aquí, pero puede perderse al cerrar la app.';
+
+  @override
+  String get preparacionAcceso => 'Antes de salir';
+
+  @override
+  String get preparacionAccesoDetalle =>
+      'Revisa baterías, tanque, boquillas y clima';
+
+  @override
+  String get preparacionBaterias => 'Baterías cargadas';
+
+  @override
+  String get preparacionBateriasDetalle =>
+      'Las del dron y las de repuesto, con el cargador a mano';
+
+  @override
+  String get preparacionTanque => 'Tanque limpio y con el producto';
+
+  @override
+  String get preparacionTanqueDetalle =>
+      'Sin residuos de otra aplicación y con la mezcla lista';
+
+  @override
+  String get preparacionBoquillas => 'Boquillas limpias';
+
+  @override
+  String get preparacionBoquillasDetalle =>
+      'Sin tapones y con el caudal que pide la aplicación';
+
+  @override
+  String get preparacionMandoRc => 'Mando RC cargado y enlazado';
+
+  @override
+  String get preparacionMandoRcDetalle => 'Con batería y conectado al dron';
+
+  @override
+  String get preparacionDron => 'Dron y hélices revisados';
+
+  @override
+  String get preparacionDronDetalle =>
+      'Hélices sin daño, brazos firmes y software al día';
+
+  @override
+  String get preparacionEpp => 'Equipo de protección puesto';
+
+  @override
+  String get preparacionEppDetalle =>
+      'Guantes, mascarilla, lentes y ropa adecuada';
+
+  @override
+  String get preparacionDocumentos => 'Documentos al día';
+
+  @override
+  String get preparacionDocumentosDetalle =>
+      'Cédula de identidad y licencia de conducir';
+
+  @override
+  String get preparacionClima => 'Viento y lluvia revisados';
+
+  @override
+  String get preparacionClimaDetalle =>
+      'Sin viento fuerte ni lluvia en el lote';
+
+  @override
+  String get preparacionPronostico => 'Pronóstico de las próximas horas';
+
+  @override
+  String get preparacionPronosticoDetalle =>
+      'Que el clima aguante lo que dura la aplicación';
+
+  @override
+  String get preparacionListaTitulo => 'Lista de revisión';
+
+  @override
+  String trabajoServiciosEnCurso(int cantidad) {
+    String _temp0 = intl.Intl.pluralLogic(
+      cantidad,
+      locale: localeName,
+      other: '$cantidad en curso',
+      one: '1 en curso',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String trabajoOfertasPorResponder(int cantidad) {
     String _temp0 = intl.Intl.pluralLogic(
       cantidad,
@@ -6003,7 +6075,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get perfilPilDocumentosDetalle =>
-      'Licencia, matrícula, seguro y certificado';
+      'Cédula de identidad y licencia de conducir';
 
   @override
   String get perfilPilCalificaciones => 'Calificaciones';
@@ -6352,7 +6424,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String get perfilR3Cancelacion => 'cancelación';
 
   @override
-  String get perfilR3DocumentosDetalle => 'Licencia, matrícula, seguro y más';
+  String get perfilR3DocumentosDetalle =>
+      'Cédula de identidad y licencia de conducir';
 
   @override
   String get contrasenaErrorSinRed =>

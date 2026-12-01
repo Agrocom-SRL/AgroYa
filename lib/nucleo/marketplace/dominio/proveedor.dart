@@ -130,16 +130,21 @@ enum EstadoDocumento {
       this == porVencer || this == rechazado || this == vencido;
 }
 
-/// Licencia de piloto, matrícula del dron, seguro: los revisa el admin.
+/// Cédula de identidad (obligatoria) y licencia de conducir (opcional): los
+/// revisa el admin.
 class DocumentoProveedor {
   const DocumentoProveedor({
     required this.nombre,
     required this.estado,
+    this.descripcion,
     this.vence,
     this.motivoRechazo,
   });
 
   final String nombre;
+
+  /// Qué subir, bajo el nombre.
+  final String? descripcion;
   final EstadoDocumento estado;
   final DateTime? vence;
 
