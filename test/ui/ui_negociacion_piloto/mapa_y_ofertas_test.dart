@@ -449,17 +449,12 @@ void main() {
       expect(fondo(6), paleta(tester).acento);
     });
 
-    testWidgets('el contador de la campana es ámbar y el punto de filtros, '
-        'verde', (tester) async {
+    testWidgets('el contador de la campana es ámbar', (tester) async {
       await abrir(tester);
       final tema = Theme.of(
         tester.element(find.byKey(const ValueKey('campana-avisos'))),
       );
       expect(tema.badgeTheme.backgroundColor, paleta(tester).ambar);
-      final punto = tester.widget<Badge>(
-        find.byKey(const ValueKey('mercado-filtros-aplicados')),
-      );
-      expect(punto.backgroundColor, paleta(tester).acento);
     });
 
     testWidgets('ampliar el mapa baja la hoja al mínimo y reducir la '
@@ -593,20 +588,124 @@ void main() {
       expect(find.text('Sin conexión'), findsNothing);
     });
 
-    testWidgets('el panel de filtros pide hectáreas, precio, cultivo y orden', (
+    testWidgets('el buscador es compacto, con borde de 1 px y sin botón de '
+        'filtros', (tester) async {
+      await abrir(tester);
+      expect(find.byTooltip('Filtros'), findsNothing);
+      expect(find.byIcon(Icons.tune_rounded), findsNothing);
+      expect(
+        find.byKey(const ValueKey('mercado-filtros-aplicados')),
+        findsNothing,
+      );
+      final caja = find.ancestor(
+        of: find.byKey(const ValueKey('mercado-buscar')),
+        matching: find.byWidgetPredicate(
+          (w) => w is DecoratedBox && w.decoration is BoxDecoration,
+        ),
+      );
+      final deco =
+          tester.widget<DecoratedBox>(caja.first).decoration as BoxDecoration;
+      expect(deco.border, Border.all(color: paleta(tester).borde));
+      expect(deco.borderRadius, BorderRadius.circular(RadioCampo.cuadro));
+      final alto = tester.getSize(caja.first).height;
+      // Modo campo (el de esta prueba): 56 dp, el alto táctil del piloto.
+      expect(alto, 56);
+    });
+
+    testWidgets('en claro el buscador mide 44 y el chip lleva su borde', (
+      tester,
+    ) async {
+      tester.view.physicalSize = telefonoGrande * 2;
+      tester.view.devicePixelRatio = 2;
+      addTearDown(tester.view.reset);
+      ConfiguracionMapa.teselas = false;
+      addTearDown(() => ConfiguracionMapa.teselas = true);
+      await tester.pumpWidget(
+        MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          locale: const Locale('es'),
+          theme: AgrocomThemeCampo.construir(modo: ModoVisualCampo.claro),
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(context).copyWith(disableAnimations: true),
+            child: entorno.dependencias.proveer(child: child!),
+          ),
+          home: Scaffold(body: MapaSolicitudesPantalla(reloj: relojFijo)),
+        ),
+      );
+      await esperar(tester);
+      final caja = find
+          .ancestor(
+            of: find.byKey(const ValueKey('mercado-buscar')),
+            matching: find.byWidgetPredicate(
+              (w) => w is DecoratedBox && w.decoration is BoxDecoration,
+            ),
+          )
+          .first;
+      expect(tester.getSize(caja).height, 44);
+      final deco =
+          tester.widget<DecoratedBox>(caja).decoration as BoxDecoration;
+      expect(deco.border, Border.all(color: paleta(tester).borde));
+      final forma =
+          (tester
+                          .widget<DecoratedBox>(
+                            find
+                                .ancestor(
+                                  of: chip('Vence hoy'),
+                                  matching: find.byWidgetPredicate(
+                                    (w) =>
+                                        w is DecoratedBox &&
+                                        w.decoration is ShapeDecoration,
+                                  ),
+                                )
+                                .first,
+                          )
+                          .decoration
+                      as ShapeDecoration)
+                  .shape
+              as StadiumBorder;
+      expect(forma.side.color, paleta(tester).borde);
+      expect(forma.side.width, 1);
+    });
+
+    testWidgets('no hay navegación a una hoja de filtros', (tester) async {
+      await abrir(tester);
+      expect(find.text('Filtrar solicitudes'), findsNothing);
+      expect(find.text('Quitar filtros'), findsNothing);
+      expect(find.text('Ordenar por'), findsNothing);
+    });
+
+    testWidgets('los chips llevan borde de 1 px y siguen siendo cápsulas', (
       tester,
     ) async {
       await abrir(tester);
-      await tester.tap(find.byTooltip('Filtros'));
-      await tester.pumpAndSettle();
-      expect(find.text('Filtrar solicitudes'), findsOneWidget);
-      expect(find.text('Ordenar por'), findsOneWidget);
-      await golden(tester, 'mapa_filtros_412x915_x1');
-      await tester.enterText(find.byType(TextFormField).first, '100');
-      await tester.tap(find.text('Ver solicitudes'));
-      await tester.pumpAndSettle();
-      expect(find.textContaining('250 ha'), findsWidgets);
-      expect(find.textContaining('40 ha'), findsNothing);
+      final chipDeco = find.ancestor(
+        of: chip('Vence hoy'),
+        matching: find.byWidgetPredicate(
+          (w) => w is DecoratedBox && w.decoration is ShapeDecoration,
+        ),
+      );
+      final forma =
+          (tester.widget<DecoratedBox>(chipDeco.first).decoration
+                      as ShapeDecoration)
+                  .shape
+              as StadiumBorder;
+      expect(forma.side.color, paleta(tester).borde);
+      expect(forma.side.width, 1);
+      await tester.tap(chip('Vence hoy'));
+      await esperar(tester);
+      final activo =
+          (tester.widget<DecoratedBox>(chipDeco.first).decoration
+                      as ShapeDecoration)
+                  .shape
+              as StadiumBorder;
+      expect(activo.side.color, paleta(tester).acento);
+    });
+
+    testWidgets('el buscador no desborda en 360x640 al 200 %', (tester) async {
+      await abrir(tester, tamano: telefonoChico, escala: 2.0);
+      expect(tester.takeException(), isNull);
+      expect(find.byKey(const ValueKey('mercado-buscar')), findsOneWidget);
     });
   });
 
