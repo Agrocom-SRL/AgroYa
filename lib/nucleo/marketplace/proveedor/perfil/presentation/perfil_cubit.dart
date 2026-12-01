@@ -1,5 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../dominio/dominio.dart';
 import '../domain/perfil_repositorio.dart';
 import 'perfil_estado.dart';
 
@@ -10,6 +11,11 @@ class PerfilCubit extends Cubit<PerfilEstado> {
   PerfilCubit(this._repositorio) : super(const PerfilCargando());
 
   final PerfilRepositorio _repositorio;
+
+  /// Reseñas de la [pagina] pedida (desde 1), para el scroll de
+  /// «Calificaciones».
+  Future<ResumenCalificaciones> calificacionesDePagina(int pagina) =>
+      _repositorio.calificaciones(pagina: pagina);
 
   Future<void> cargar() async {
     if (state is! PerfilCargando) emit(const PerfilCargando());
