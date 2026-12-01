@@ -194,7 +194,11 @@ class _VistaSolicitar extends StatelessWidget {
         }
         // Arriba no hay área segura: la banda de pasto pinta bajo la barra
         // de estado y suma su margen.
-        return SafeArea(
+        return PantallaEnviandoCampo(
+          key: const ValueKey('solicitar-enviando'),
+          enviando: estado.enviando,
+          mensaje: AppLocalizations.of(context).envioPublicandoSolicitud,
+          child: SafeArea(
           top: false,
           child: LayoutBuilder(
             builder: (context, limites) {
@@ -230,7 +234,7 @@ class _VistaSolicitar extends StatelessWidget {
               };
             },
           ),
-        );
+        ));
       },
     );
   }
@@ -646,7 +650,8 @@ class _BarraAccion extends StatelessWidget {
                 : l10n.solicitarContinuar,
             iconoDespues: ultimo ? null : Icons.arrow_forward_rounded,
             anchoCompleto: true,
-            cargando: e.enviando,
+            enviando: e.enviando,
+            textoEnviando: l10n.envioPublicando,
             onPressed: e.puedeAvanzar
                 ? context.read<SolicitarCubit>().avanzar
                 : null,

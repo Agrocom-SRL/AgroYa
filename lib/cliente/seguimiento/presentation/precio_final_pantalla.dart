@@ -300,7 +300,8 @@ class _Contenido extends StatelessWidget {
                           key: const ValueKey('confirmar-precio-final'),
                           texto: t.precioFinalConfirmar,
                           icono: Icons.check_rounded,
-                          cargando: precio.confirmando,
+                          enviando: precio.confirmando,
+                          textoEnviando: t.envioConfirmando,
                           onPressed: () =>
                               context.read<PrecioFinalCubit>().confirmar(),
                         ),

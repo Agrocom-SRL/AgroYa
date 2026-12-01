@@ -211,7 +211,8 @@ class _Contenido extends StatelessWidget {
           key: const ValueKey('renovar'),
           texto: l10n.solicitudesVolverAbrirSolicitud,
           icono: Icons.refresh_rounded,
-          cargando: estado.enCurso,
+          enviando: estado.enCurso,
+          textoEnviando: l10n.envioReabriendo,
           onPressed: cubit.renovar,
         );
       default:

@@ -321,7 +321,7 @@ Widget? _accionPrincipal(
     key: const ValueKey('pasar-en-trabajo'),
     texto: l10n.contratoPasarEnTrabajo,
     icono: Icons.work_rounded,
-    cargando: disponibilidad.cambiando,
+    enviando: disponibilidad.cambiando,
     anchoCompleto: true,
     onPressed: () =>
         context.read<DisponibilidadCubit>().cambiar(Disponibilidad.enTrabajo),
@@ -629,7 +629,8 @@ class _HojaCalificarState extends State<_HojaCalificar> {
                   texto: accion.fallo
                       ? l10n.contratoCalificarReintentar
                       : l10n.contratoCalificarEnviar,
-                  cargando: enviando,
+                  enviando: enviando,
+                  textoEnviando: l10n.envioCalificando,
                   anchoCompleto: true,
                   onPressed: _estrellas == 0 ? null : _enviar,
                 ),

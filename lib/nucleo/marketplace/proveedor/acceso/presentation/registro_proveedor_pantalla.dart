@@ -699,7 +699,8 @@ class _RegistroProveedorPantallaState extends State<RegistroProveedorPantalla> {
                           ? l10n.proveedorAccesoCrearCuenta
                           : l10n.proveedorAccesoReintentar,
                       alto: ObjetivoTactilCampo.guantes,
-                      cargando: estado.enviando,
+                      enviando: estado.enviando,
+                      textoEnviando: l10n.envioCreandoCuenta,
                       onPressed: faltanFotos ? null : _siguiente,
                     ),
                   ),

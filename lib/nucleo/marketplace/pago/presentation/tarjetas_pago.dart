@@ -155,7 +155,8 @@ class _VistaConfirmar extends StatelessWidget {
                   icono: estado.fase == FasePago.error
                       ? Icons.refresh_rounded
                       : Icons.payments_outlined,
-                  cargando: estado.fase == FasePago.confirmando,
+                  enviando: estado.fase == FasePago.confirmando,
+                  textoEnviando: l10n.envioConfirmando,
                   onPressed: () => falloDeLectura
                       ? cubit.cargar()
                       : estado.fase == FasePago.error
