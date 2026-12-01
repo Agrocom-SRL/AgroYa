@@ -5024,18 +5024,6 @@ abstract class AppLocalizations {
   /// **'Buscar zona o lote'**
   String get proveedorNegociacionBuscarZonaLote;
 
-  /// No description provided for @proveedorNegociacionFiltrosHayFiltrosAplicados.
-  ///
-  /// In es, this message translates to:
-  /// **'Filtros, hay filtros aplicados'**
-  String get proveedorNegociacionFiltrosHayFiltrosAplicados;
-
-  /// No description provided for @proveedorNegociacionFiltros.
-  ///
-  /// In es, this message translates to:
-  /// **'Filtros'**
-  String get proveedorNegociacionFiltros;
-
   /// No description provided for @proveedorNegociacionCerca.
   ///
   /// In es, this message translates to:
@@ -5221,60 +5209,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'sin ofertas'**
   String get proveedorNegociacionSinOfertas;
-
-  /// No description provided for @proveedorNegociacionFiltrarSolicitudes.
-  ///
-  /// In es, this message translates to:
-  /// **'Filtrar solicitudes'**
-  String get proveedorNegociacionFiltrarSolicitudes;
-
-  /// No description provided for @proveedorNegociacionHectareasDesde.
-  ///
-  /// In es, this message translates to:
-  /// **'Hectáreas desde'**
-  String get proveedorNegociacionHectareasDesde;
-
-  /// No description provided for @proveedorNegociacionHectareasHasta.
-  ///
-  /// In es, this message translates to:
-  /// **'Hectáreas hasta'**
-  String get proveedorNegociacionHectareasHasta;
-
-  /// No description provided for @proveedorNegociacionPorDesde.
-  ///
-  /// In es, this message translates to:
-  /// **'Bs por ha desde'**
-  String get proveedorNegociacionPorDesde;
-
-  /// No description provided for @proveedorNegociacionPorHasta.
-  ///
-  /// In es, this message translates to:
-  /// **'Bs por ha hasta'**
-  String get proveedorNegociacionPorHasta;
-
-  /// No description provided for @proveedorNegociacionCultivo.
-  ///
-  /// In es, this message translates to:
-  /// **'Cultivo'**
-  String get proveedorNegociacionCultivo;
-
-  /// No description provided for @proveedorNegociacionOrdenarPor.
-  ///
-  /// In es, this message translates to:
-  /// **'Ordenar por'**
-  String get proveedorNegociacionOrdenarPor;
-
-  /// No description provided for @proveedorNegociacionVerSolicitudes.
-  ///
-  /// In es, this message translates to:
-  /// **'Ver solicitudes'**
-  String get proveedorNegociacionVerSolicitudes;
-
-  /// No description provided for @proveedorNegociacionQuitarFiltros.
-  ///
-  /// In es, this message translates to:
-  /// **'Quitar filtros'**
-  String get proveedorNegociacionQuitarFiltros;
 
   /// No description provided for @proveedorNegociacionAvisos.
   ///

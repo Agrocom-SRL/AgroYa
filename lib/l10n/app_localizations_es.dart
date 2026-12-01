@@ -3069,13 +3069,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get proveedorNegociacionBuscarZonaLote => 'Buscar zona o lote';
 
   @override
-  String get proveedorNegociacionFiltrosHayFiltrosAplicados =>
-      'Filtros, hay filtros aplicados';
-
-  @override
-  String get proveedorNegociacionFiltros => 'Filtros';
-
-  @override
   String get proveedorNegociacionCerca => 'Cerca de mí';
 
   @override
@@ -3193,33 +3186,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get proveedorNegociacionSinOfertas => 'sin ofertas';
-
-  @override
-  String get proveedorNegociacionFiltrarSolicitudes => 'Filtrar solicitudes';
-
-  @override
-  String get proveedorNegociacionHectareasDesde => 'Hectáreas desde';
-
-  @override
-  String get proveedorNegociacionHectareasHasta => 'Hectáreas hasta';
-
-  @override
-  String get proveedorNegociacionPorDesde => 'Bs por ha desde';
-
-  @override
-  String get proveedorNegociacionPorHasta => 'Bs por ha hasta';
-
-  @override
-  String get proveedorNegociacionCultivo => 'Cultivo';
-
-  @override
-  String get proveedorNegociacionOrdenarPor => 'Ordenar por';
-
-  @override
-  String get proveedorNegociacionVerSolicitudes => 'Ver solicitudes';
-
-  @override
-  String get proveedorNegociacionQuitarFiltros => 'Quitar filtros';
 
   @override
   String get proveedorNegociacionAvisos => 'Notificaciones';
