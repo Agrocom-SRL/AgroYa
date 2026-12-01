@@ -42,23 +42,16 @@ EstadoCuentaProveedor _pendiente(List<TipoDocumentoProveedor> faltan) =>
 
 CuentaProveedorDemo _cuenta({
   List<TipoDocumentoProveedor> faltan = const [
-    TipoDocumentoProveedor.licenciaPiloto,
-    TipoDocumentoProveedor.identidad,
+    TipoDocumentoProveedor.cedulaIdentidad,
   ],
 }) => CuentaProveedorDemo(
   estado: _pendiente(faltan),
-  documentos: [
-    const DocumentoEnviado(
-      id: 1,
-      tipo: TipoDocumentoProveedor.registroDron,
-      estado: EstadoDocumentoEnviado.rechazado,
-      motivoRechazo: 'No se lee la serie',
-    ),
+  documentos: const [
     DocumentoEnviado(
-      id: 2,
-      tipo: TipoDocumentoProveedor.seguroResponsabilidad,
-      estado: EstadoDocumentoEnviado.aprobado,
-      venceEn: DateTime(2027, 8, 30),
+      id: 1,
+      tipo: TipoDocumentoProveedor.licenciaConducir,
+      estado: EstadoDocumentoEnviado.rechazado,
+      motivoRechazo: 'No se lee el número',
     ),
   ],
 );
@@ -116,55 +109,65 @@ Future<void> _montar(
 }
 
 void main() {
-  testWidgets('resume lo que falta y agrupa por enviar y enviados', (
-    tester,
-  ) async {
+  testWidgets('muestra solo la cédula (obligatoria) y la licencia (opcional) '
+      'con su subtexto y sin alerta', (tester) async {
+    await _montar(tester, CuentaProveedorDemo(estado: _pendiente(const [])));
+    // Sin enviar nada y sin faltantes del servidor, igual salen los dos.
+    expect(find.byKey(const Key('documento-cedula_identidad')), findsOneWidget);
+    expect(
+      find.byKey(const Key('documento-licencia_conducir')),
+      findsOneWidget,
+    );
+    expect(find.byType(TarjetaDocumentoMarketplace), findsNWidgets(2));
+    expect(find.text('Cédula de identidad'), findsOneWidget);
+    expect(find.text('Licencia de conducir'), findsOneWidget);
+    expect(
+      find.text('Foto de frente y de dorso, legible y sin reflejos.'),
+      findsOneWidget,
+    );
+    expect(
+      find.text('Opcional. Foto de frente de tu licencia vigente.'),
+      findsOneWidget,
+    );
+    // Ni matrícula, seguro ni certificado; y ningún aviso de alerta.
+    expect(find.textContaining('Matrícula'), findsNothing);
+    expect(find.textContaining('Seguro'), findsNothing);
+    expect(find.textContaining('Certificado'), findsNothing);
+    expect(find.byType(AvisoMarketplace), findsNothing);
+    // Solo la cédula cuenta como pendiente.
+    expect(find.text('Te falta 1 documento'), findsOneWidget);
+    expect(find.text('0 de 1 enviados'), findsOneWidget);
+  });
+
+  testWidgets('resume lo que falta y el rechazo dice por qué', (tester) async {
     await _montar(tester, _cuenta());
     expect(find.byType(PaginaPerfilCampo), findsOneWidget);
     expect(find.byType(AppBar), findsNothing);
-    expect(find.text('Te faltan 3 documentos'), findsOneWidget);
-    expect(find.text('1 de 4 enviados'), findsOneWidget);
+    expect(find.text('Te falta 1 documento'), findsOneWidget);
     expect(find.text('Por enviar'), findsOneWidget);
-    // El rechazo dice por qué, con su pastilla de texto.
     await tester.scrollUntilVisible(
-      find.text('Motivo: No se lee la serie'),
+      find.text('Motivo: No se lee el número'),
       200,
       scrollable: find.byType(Scrollable).first,
     );
     expect(find.text('Rechazado'), findsOneWidget);
-    await tester.scrollUntilVisible(
-      find.text('Vence el 30 ago 2027'),
-      200,
-      scrollable: find.byType(Scrollable).first,
-    );
-    expect(find.text('Enviados'), findsOneWidget);
-    expect(find.text('Aprobado'), findsOneWidget);
   });
 
-  testWidgets('el siguiente va en el pie, verde de marca; el resto en verde '
-      'secundario', (tester) async {
+  testWidgets('el siguiente va en el pie, verde de marca; la licencia en '
+      'verde secundario', (tester) async {
     await _montar(tester, _cuenta());
     final pie = find.byKey(const Key('documentos-siguiente'));
     expect(pie, findsOneWidget);
-    expect(find.text('Tomar foto: Licencia de piloto'), findsOneWidget);
+    expect(find.text('Tomar foto: Cédula de identidad'), findsOneWidget);
     expect(tester.widget<BotonPrimarioCampo>(pie).tono, TonoBotonCampo.marca);
-    // La licencia no repite su acción en la tarjeta; la identidad y la
-    // matrícula rechazada sí la llevan, en verde.
     expect(
-      find.byKey(const Key('documento-licencia_piloto-accion')),
+      find.byKey(const Key('documento-cedula_identidad-accion')),
       findsNothing,
     );
-    for (final clave in ['identidad', 'registro_dron']) {
-      final boton = tester.widget<BotonSecundarioCampo>(
-        find.byKey(Key('documento-$clave-accion')),
-      );
-      expect(boton.enAcento, isTrue, reason: clave);
-    }
-    // Lo aprobado no ofrece acción.
-    expect(
-      find.byKey(const Key('documento-seguro_responsabilidad-accion')),
-      findsNothing,
+    final boton = tester.widget<BotonSecundarioCampo>(
+      find.byKey(const Key('documento-licencia_conducir-accion')),
     );
+    expect(boton.enAcento, isTrue);
   });
 
   testWidgets('ninguna pastilla de estado es ámbar', (tester) async {
@@ -176,39 +179,17 @@ void main() {
     }
   });
 
-  testWidgets('sin vencimiento, tomar la foto la envía y pasa a enviados', (
+  testWidgets('tomar la foto la envía sin pedir fecha y pasa a enviados', (
     tester,
   ) async {
-    final repo = _cuenta(faltan: const [TipoDocumentoProveedor.identidad]);
-    await _montar(tester, repo);
-    expect(find.text('Tomar foto: Documento de identidad'), findsOneWidget);
-    await tester.tap(find.byKey(const Key('documentos-siguiente')));
-    await tester.pumpAndSettle();
-    expect(repo.subidos.single.tipo, TipoDocumentoProveedor.identidad);
-    expect(find.text('En revisión'), findsOneWidget);
-    // Ya no queda nada por tomar por primera vez: el pie pasa a la
-    // matrícula rechazada.
-    expect(find.text('Volver a tomar: Matrícula del dron'), findsOneWidget);
-  });
-
-  testWidgets('con vencimiento, pide la fecha en una hoja y sin ella no '
-      'envía', (tester) async {
     final repo = _cuenta();
     await _montar(tester, repo);
     await tester.tap(find.byKey(const Key('documentos-siguiente')));
     await tester.pumpAndSettle();
-    expect(find.text('¿Cuándo vence este documento?'), findsOneWidget);
-    expect(find.byType(SelectorFechaTresCuadrosCampo), findsOneWidget);
-    expect(find.byType(DatePickerDialog), findsNothing);
-    final enviar = tester.widget<BotonPrimarioCampo>(
-      find.byKey(const Key('documentos-vence-enviar')),
-    );
-    expect(enviar.onPressed, isNull);
-    expect(enviar.tono, TonoBotonCampo.marca);
-    // Cerrar la hoja cancela el envío.
-    await tester.tapAt(const Offset(20, 20));
-    await tester.pumpAndSettle();
-    expect(repo.subidos, isEmpty);
+    expect(repo.subidos.single.tipo, TipoDocumentoProveedor.cedulaIdentidad);
+    expect(find.text('En revisión'), findsOneWidget);
+    // Lo obligatorio ya está enviado: el pie pasa a la licencia rechazada.
+    expect(find.text('Volver a tomar: Licencia de conducir'), findsOneWidget);
   });
 
   testWidgets('todo enviado: lo dice y no hay pie', (tester) async {
@@ -219,19 +200,13 @@ void main() {
         documentos: const [
           DocumentoEnviado(
             id: 1,
-            tipo: TipoDocumentoProveedor.identidad,
+            tipo: TipoDocumentoProveedor.cedulaIdentidad,
             estado: EstadoDocumentoEnviado.enRevision,
           ),
         ],
       ),
     );
     expect(find.text('Enviaste todos tus documentos'), findsOneWidget);
-    expect(find.byKey(const Key('documentos-siguiente')), findsNothing);
-  });
-
-  testWidgets('vacío: orienta y no hay pie', (tester) async {
-    await _montar(tester, CuentaProveedorDemo(estado: _pendiente(const [])));
-    expect(find.byType(EstadoVacioMarketplace), findsOneWidget);
     expect(find.byKey(const Key('documentos-siguiente')), findsNothing);
   });
 
@@ -261,7 +236,7 @@ void main() {
     );
     expect(
       tester
-          .getSize(find.byKey(const Key('documento-identidad-accion')))
+          .getSize(find.byKey(const Key('documento-licencia_conducir-accion')))
           .height,
       greaterThanOrEqualTo(ObjetivoTactilCampo.campo),
     );
@@ -271,7 +246,7 @@ void main() {
     await _montar(tester, _cuenta());
     expect(
       tester
-          .getSize(find.byKey(const Key('documento-identidad-accion')))
+          .getSize(find.byKey(const Key('documento-licencia_conducir-accion')))
           .height,
       greaterThanOrEqualTo(ObjetivoTactilCampo.guantes),
     );
@@ -301,14 +276,14 @@ void main() {
             children: [
               FilaDocumentoProveedor(
                 documento: DocumentoProveedor(
-                  nombre: 'Seguro',
+                  nombre: 'Cédula de identidad',
                   estado: EstadoDocumento.porVencer,
                   vence: DateTime(2026, 12, 11),
                 ),
               ),
               const FilaDocumentoProveedor(
                 documento: DocumentoProveedor(
-                  nombre: 'Matrícula',
+                  nombre: 'Licencia de conducir',
                   estado: EstadoDocumento.rechazado,
                   motivoRechazo: 'Foto borrosa',
                 ),
