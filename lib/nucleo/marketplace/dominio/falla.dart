@@ -15,7 +15,12 @@ final class SinConexion extends FallaMarketplace {
 
 /// El servidor rechazó la operación con un mensaje para el usuario.
 final class OperacionRechazada extends FallaMarketplace {
-  const OperacionRechazada(this.mensaje, {this.codigo, this.motivo});
+  const OperacionRechazada(
+    this.mensaje, {
+    this.codigo,
+    this.motivo,
+    this.errores = const {},
+  });
 
   final String mensaje;
 
@@ -25,6 +30,9 @@ final class OperacionRechazada extends FallaMarketplace {
   /// Código de negocio del servidor (`oferta_no_vigente`,
   /// `solicitud_ya_adjudicada`...), si lo trae.
   final String? motivo;
+
+  /// Mensajes por campo de un `422` (`{numero_serie: «...»}`), si vienen.
+  final Map<String, String> errores;
 
   @override
   String toString() => 'OperacionRechazada($mensaje)';
