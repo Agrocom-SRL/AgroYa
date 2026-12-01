@@ -172,7 +172,7 @@ void main() {
       _app(AcercaDePantalla(legal: _LegalFalla(MotivoFalloLegal.desconocido))),
     );
     await t.pumpAndSettle();
-    expect(find.textContaining('No pudimos cargar los documentos'), findsOne);
+    expect(find.textContaining('No pudimos mostrar los documentos legales'), findsOne);
   });
 
   testWidgets('Licencias abre la página de licencias de la app', (t) async {

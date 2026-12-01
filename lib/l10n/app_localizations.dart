@@ -11090,7 +11090,7 @@ abstract class AppLocalizations {
   /// No description provided for @acercaLegalError.
   ///
   /// In es, this message translates to:
-  /// **'No pudimos cargar los documentos. Vuelve a intentarlo en unos minutos.'**
+  /// **'No pudimos mostrar los documentos legales. Vuelve a intentarlo en unos minutos.'**
   String get acercaLegalError;
 
   /// No description provided for @perfilGrupoActividad.
