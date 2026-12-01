@@ -1,6 +1,6 @@
 // Recorrido visual del flavor cliente contra la API real (no la demo):
 // acceso, publicar una solicitud, comparar ofertas, elegir piloto, seguir el
-// servicio (fotos, chat, ubicación), precio final y calificación.
+// contrato (chat), trabajo terminado y calificación.
 //
 // La contraparte (los pilotos que ofertan y ejecutan) actúa por la API con
 // `Contraparte`. No corre en `bin/verify` ni en CI: necesita la API local con
@@ -175,26 +175,15 @@ void main() {
       await captura(t, 'cliente_15_piloto_elegido');
     });
 
-    await paso('el piloto ejecuta', () async {
-      await rodrigo.iniciarServicio(solicitudId!);
-      await rodrigo.marcarAvance(solicitudId!, '40');
-      await rodrigo.subirFoto(solicitudId!);
-      await rodrigo.subirFoto(
-        solicitudId!,
-        recurso: 'assets/imagenes/fondo_dron_agras_t50.jpg',
-      );
-      await rodrigo.enviarUbicacion(solicitudId!, -17.5341, -63.1968);
-      await rodrigo.escribir(solicitudId!, 'Ya empecé el primer tramo.');
+    await paso('el piloto escribe', () async {
+      await rodrigo.escribir(solicitudId!, 'Ya coordiné el primer tramo.');
     });
 
     await paso('seguimiento', () async {
       await abrirSolicitud(t, solicitudId!);
       await captura(t, 'cliente_16_solicitud_en_ejecucion');
       await tocar(t, find.byKey(const ValueKey('ver-seguimiento')), ms: 3000);
-      await captura(t, 'cliente_17_seguimiento', ms: 1500);
-      await bajar(t, 500);
-      await captura(t, 'cliente_18_seguimiento_fotos');
-      await bajar(t, -500);
+      await captura(t, 'cliente_17_contrato', ms: 1500);
     });
 
     await paso('chat', () async {
@@ -210,21 +199,19 @@ void main() {
       await atras(t);
     });
 
-    await paso('el piloto finaliza', () async {
-      await rodrigo.marcarAvance(solicitudId!, '95');
-      await rodrigo.subirFoto(solicitudId!, tipo: 'foto_final');
-      await rodrigo.cerrarServicio(solicitudId!, '58');
-    });
-
-    await paso('precio final', () async {
-      await abrirSolicitud(t, solicitudId!);
-      await captura(t, 'cliente_21_servicio_finalizado', ms: 1500);
-      await bajar(t, 500);
-      await captura(t, 'cliente_22_precio_final');
-      await bajar(t, -500);
+    await paso('trabajo terminado', () async {
+      await tocar(t, find.byKey(const ValueKey('trabajo-terminado')), ms: 1500);
+      await captura(t, 'cliente_21_confirmar_terminado');
+      await tocar(
+        t,
+        find.byKey(const ValueKey('confirmar-terminado')),
+        ms: 3000,
+      );
+      await captura(t, 'cliente_22_contrato_terminado', ms: 1500);
     });
 
     await paso('calificar', () async {
+      await abrirSolicitud(t, solicitudId!);
       await tocar(t, find.byKey(const ValueKey('calificar')), ms: 2000);
       await captura(t, 'cliente_23_calificar');
       await tocar(t, find.bySemanticsLabel('5 estrellas'));

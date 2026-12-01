@@ -1,39 +1,27 @@
 // Recorrido visual del flavor piloto contra la API real (no la demo): mapa de
-// solicitudes abiertas, detalle, contraoferta, aceptación del cliente,
-// ejecución, foto de avance y finalización.
+// solicitudes abiertas, detalle, contraoferta, aceptación del cliente y el
+// contrato adjudicado hasta que el cliente lo da por terminado.
 //
 // La contraparte (el cliente que publica y elige) actúa por la API con
-// `Contraparte`. La cámara se reemplaza por una foto de los recursos, porque
-// el simulador no tiene cámara. No corre en `bin/verify` ni en CI: necesita la
+// `Contraparte`. No corre en `bin/verify` ni en CI: necesita la
 // API local con los datos demo y un simulador. Ver
 // docs/gestion/recorrido-visual.md.
 //
 //   tool/recorrido_visual.sh piloto <simulador>
-import 'package:agrocom_field/nucleo/camara/selector_foto.dart';
 import 'package:agrocom_field/nucleo/di/composicion_proveedor.dart';
 import 'package:agrocom_field/nucleo/flavor.dart';
 import 'package:agrocom_field/nucleo/marketplace/proveedor/acceso/presentation/app_proveedor.dart';
 import 'package:agrocom_field/nucleo/marketplace/ui/mapa_lote.dart';
 import 'package:agrocom_field/piloto/app_piloto_demo.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'ayuda_capturas.dart';
 import 'contraparte_api.dart';
 
-/// Cámara del recorrido: entrega siempre la misma foto de los recursos.
-class _CamaraDeRecorrido implements SelectorFoto {
-  @override
-  Future<Uint8List?> tomarFoto() async => (await rootBundle.load(
-    'assets/imagenes/fondo_dron_pulverizando_vertical.jpg',
-  )).buffer.asUint8List();
-}
-
 void main() {
   binding;
   ConfiguracionMapa.teselas = false;
-  testWidgets('piloto conectado: del mapa a la finalización', (t) async {
+  testWidgets('piloto conectado: del mapa al contrato terminado', (t) async {
     final marca = 120 + DateTime.now().millisecondsSinceEpoch % 40;
     final cliente = await Contraparte.ingresar('agro.sanrafael');
     final solicitudId = await cliente.publicarSolicitud(
@@ -42,10 +30,7 @@ void main() {
       observaciones: 'Recorrido visual piloto $marca',
     );
 
-    final c = await componerProveedor(
-      Flavor.piloto,
-      selectorFoto: _CamaraDeRecorrido(),
-    );
+    final c = await componerProveedor(Flavor.piloto);
     await t.pumpWidget(
       AppProveedor(
         proveedor: c.proveedor,
@@ -114,38 +99,12 @@ void main() {
       await bajar(t, -500);
     });
 
-    await paso('marcar en ejecución', () async {
-      await tocar(t, find.text('Marcar en ejecución'), ms: 3000);
-      await captura(t, 'piloto_13_servicio_en_ejecucion');
-    });
-
-    await paso('foto de avance', () async {
-      await tocar(t, find.text('Subir foto de avance'), ms: 3500);
-      await captura(t, 'piloto_14_foto_de_avance', ms: 1500);
-      await bajar(t, 500);
-      await captura(t, 'piloto_15_foto_de_avance_abajo');
-      await bajar(t, -500);
-    });
-
-    await paso('marcar avance', () async {
-      await tocar(t, find.text('Marcar avance').last, ms: 1500);
-      await captura(t, 'piloto_16_marcar_avance_hoja');
-      await escribir(t, find.byType(TextField).first, '22');
-      await esperar(t, 300);
-      await captura(t, 'piloto_17_marcar_avance_escrito');
-      await tocar(t, find.text('Guardar avance'), ms: 2500);
-      await captura(t, 'piloto_18_avance_guardado');
-    });
-
-    await paso('finalizar', () async {
-      await tocar(t, find.text('Finalizar servicio'), ms: 1500);
-      await captura(t, 'piloto_19_finalizar_hoja');
-      await escribir(t, find.byType(TextField).first, '44');
-      await esperar(t, 300);
-      await tocar(t, find.text('Finalizar').last, ms: 4000);
-      await captura(t, 'piloto_20_servicio_finalizado', ms: 1500);
-      await bajar(t, 500);
-      await captura(t, 'piloto_21_servicio_finalizado_abajo');
+    await paso('el cliente da por terminado el trabajo', () async {
+      await cliente.finalizar(solicitudId);
+      // El contrato se lee en línea: se vuelve a pedir la lista.
+      await atras(t);
+      await tocar(t, find.text('Servicio').last, ms: 3000);
+      await captura(t, 'piloto_13_contrato_terminado', ms: 1500);
     });
 
     // Una solicitud finalizada sin calificar sigue ocupando el equipo del
@@ -157,7 +116,7 @@ void main() {
     await paso('perfil', () async {
       await atras(t);
       await tocar(t, find.text('Perfil').last, ms: 2500);
-      await captura(t, 'piloto_22_perfil');
+      await captura(t, 'piloto_14_perfil');
     });
 
     expect(pasosFallidos, isEmpty, reason: pasosFallidos.join('\n'));
