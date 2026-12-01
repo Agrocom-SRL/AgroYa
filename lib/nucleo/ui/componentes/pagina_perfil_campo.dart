@@ -79,12 +79,16 @@ class PaginaPerfilCampo extends StatelessWidget {
     required this.titulo,
     required this.cuerpo,
     this.pie,
+    this.acciones = const [],
     this.conVolver = true,
     this.etiquetaVolver,
     super.key,
   });
 
   final String titulo;
+
+  /// Botones a la derecha del título (el «+» ámbar de Mis drones).
+  final List<Widget> acciones;
 
   /// Contenido de la página; normalmente un `ListView` con [relleno].
   final Widget cuerpo;
@@ -181,6 +185,7 @@ class PaginaPerfilCampo extends StatelessWidget {
                     ? () => Navigator.of(context).maybePop()
                     : null,
                 etiquetaVolver: etiquetaVolver,
+                acciones: acciones,
                 conPasto: true,
               ),
             ),

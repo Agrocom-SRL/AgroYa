@@ -15,6 +15,7 @@ export 'barra_progreso_campo.dart';
 export 'barras_mes_campo.dart';
 export 'boton_agregar_punteado_campo.dart';
 export 'boton_circular_campo.dart';
+export 'boton_icono_ambar_campo.dart';
 export 'boton_envio_campo.dart';
 export 'boton_icono_contador_campo.dart';
 export 'boton_primario_campo.dart';

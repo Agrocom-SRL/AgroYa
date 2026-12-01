@@ -6846,4 +6846,103 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get envioSubiendoDocumento => 'Subiendo documento…';
+
+  @override
+  String get proveedorDronAgregar => 'Agregar dron';
+
+  @override
+  String get proveedorDronEditar => 'Editar dron';
+
+  @override
+  String get proveedorDronCorregir => 'Corregir dron';
+
+  @override
+  String get proveedorDronDatosTitulo => 'Datos del dron';
+
+  @override
+  String get proveedorDronFotosTitulo => 'Fotos del dron';
+
+  @override
+  String get proveedorDronFotosAyuda =>
+      'Sube la foto frontal, la lateral y la de la placa de serie. Un administrador las revisa antes de aprobar tu dron.';
+
+  @override
+  String get proveedorDronFotoOtra => 'Otra foto (opcional)';
+
+  @override
+  String get proveedorDronEnviarRevision => 'Enviar a revisión';
+
+  @override
+  String get proveedorDronGuardarCambios => 'Guardar cambios';
+
+  @override
+  String get proveedorDronCorregirReenviar => 'Corregir y reenviar';
+
+  @override
+  String get proveedorDronEnviandoRegistro => 'Enviando tu dron…';
+
+  @override
+  String get proveedorDronGuardando => 'Guardando tu dron…';
+
+  @override
+  String get proveedorDronNoPudimosGuardar =>
+      'No pudimos guardar tu dron. Vuelve a intentarlo.';
+
+  @override
+  String get proveedorDronFaltanFotos =>
+      'Faltan fotos: frontal, lateral y placa de serie.';
+
+  @override
+  String get proveedorDronRegistradoTitulo => 'Dron en revisión';
+
+  @override
+  String get proveedorDronRegistradoDetalle =>
+      'Un administrador revisa tu dron y sus fotos. Cuando lo apruebe, podrás recibir ofertas con él.';
+
+  @override
+  String get proveedorDronGuardadoTitulo => 'Cambios guardados';
+
+  @override
+  String get proveedorDronGuardadoDetalle => 'Tu dron sigue en revisión.';
+
+  @override
+  String get proveedorDronReenviadoTitulo => 'Dron reenviado a revisión';
+
+  @override
+  String get proveedorDronReenviadoDetalle =>
+      'Un administrador volverá a revisar tu dron con lo que corregiste.';
+
+  @override
+  String get proveedorDronListo => 'Listo';
+
+  @override
+  String proveedorDronMotivoRechazo(String motivo) {
+    return 'Motivo del rechazo: $motivo';
+  }
+
+  @override
+  String proveedorDronMotivo(String motivo) {
+    return 'Motivo: $motivo';
+  }
+
+  @override
+  String proveedorDronFotoRechazada(String motivo) {
+    return 'Foto rechazada: $motivo';
+  }
+
+  @override
+  String get proveedorDronAgregaTuPrimero =>
+      'Agrega tu primer dron con el botón «+». Un administrador lo revisa y, al aprobarlo, podrás recibir ofertas.';
+
+  @override
+  String get proveedorDronAgregarPrimero => 'Agregar mi dron';
+
+  @override
+  String proveedorDronFotoDeServidor(String etiqueta, String estado) {
+    return 'Foto $etiqueta del dron, $estado';
+  }
+
+  @override
+  String get proveedorDronPonerNumeroValido =>
+      'Escribe un año de cuatro cifras.';
 }

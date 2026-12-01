@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../l10n/app_localizations.dart';
 import '../nucleo/auth/bloqueo_biometrico.dart';
 import '../nucleo/conectividad/data/conectividad_falsa.dart';
 import '../nucleo/conectividad/domain/conectividad_servicio.dart';
 import '../nucleo/conectividad/presentation/con_banner_de_red.dart';
+import '../nucleo/marketplace/proveedor/acceso/presentation/acceso_cubit.dart';
 import '../nucleo/marketplace/proveedor/cuenta/presentation/estado_cuenta_pantalla.dart';
 import '../nucleo/marketplace/proveedor/dron/presentation/drones_pantalla.dart';
 import '../nucleo/marketplace/proveedor/contratos/presentation/contratos_pantalla.dart';
@@ -104,9 +106,24 @@ class _ShellPilotoState extends State<ShellPiloto> {
 
   void _verDrones() {
     // «Mis drones» es una página del perfil: trae su propia cabecera.
-    Navigator.of(
-      context,
-    ).push(MaterialPageRoute<void>(builder: (_) => const DronesPantalla()));
+    // El piloto de un proveedor ve los drones de su equipo en solo lectura:
+    // quien gestiona es el titular (`rol` `proveedor`).
+    final soloLectura = _esPilotoDeProveedor();
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => DronesPantalla(soloLectura: soloLectura),
+      ),
+    );
+  }
+
+  bool _esPilotoDeProveedor() {
+    try {
+      final acceso = context.read<AccesoCubit>().state;
+      return acceso is AccesoDentro && acceso.sesion.rol == 'piloto';
+    } on ProviderNotFoundException {
+      // Sin puerta de acceso (la demo), el titular de la demo gestiona.
+      return false;
+    }
   }
 
   /// El mapa; el avatar del saludo abre la pestaña del perfil.
