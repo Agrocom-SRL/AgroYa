@@ -15,12 +15,26 @@ abstract interface class SolicitudesRepositorio {
   /// Vuelve a leer del servidor y avisa a quienes observan.
   Future<void> refrescar();
 
-  /// Cambia el precio por hectárea mientras se negocia.
-  Future<void> cambiarPrecio(String id, Decimal precioHa);
+  /// Cambia el precio por hectárea mientras se negocia; [justificacion] es la
+  /// nota opcional «¿Por qué este precio?» que ven los pilotos.
+  Future<void> cambiarPrecio(
+    String id,
+    Decimal precioHa, {
+    String? justificacion,
+  });
 
   /// Cancela con motivo; es gratuito y sin penalidad.
   Future<void> cancelar(String id, String motivo);
 
   /// Vuelve a abrir una solicitud expirada.
   Future<void> renovar(String id);
+
+  /// Marca «Trabajo terminado» (`POST /api/solicitudes/{id}/finalizar`). En
+  /// línea: la solicitud pasa a `finalizada` con el monto acordado. Falla con
+  /// [OperacionRechazada] si el servidor no lo permite (`409`).
+  Future<void> finalizar(String id);
+
+  /// Rescinde el contrato adjudicado con [motivo] (de 10 a 500 caracteres).
+  /// En línea: la solicitud pasa a `cancelada` con `rescindida_por`.
+  Future<void> rescindir(String id, String motivo);
 }
