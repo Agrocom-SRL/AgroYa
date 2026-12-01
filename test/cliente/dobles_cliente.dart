@@ -12,12 +12,11 @@ import 'package:agrocom_field/cliente/di/dependencias_cliente.dart';
 import 'package:agrocom_field/cliente/inicio/data/inicio_cliente_demo.dart';
 import 'package:agrocom_field/cliente/inicio/domain/inicio_cliente_repositorio.dart';
 import 'package:agrocom_field/cliente/problema/data/problema_demo.dart';
-import 'package:agrocom_field/cliente/seguimiento/data/seguimiento_demo.dart';
+import 'package:agrocom_field/cliente/chat/data/chat_demo.dart';
 import 'package:agrocom_field/cliente/ofertas/data/ofertas_demo.dart';
 import 'package:agrocom_field/cliente/solicitudes/data/solicitudes_demo.dart';
 import 'package:agrocom_field/cliente/solicitar/data/solicitud_demo.dart';
 import 'package:agrocom_field/nucleo/marketplace/foto_perfil/foto_perfil_repositorio.dart';
-import 'package:agrocom_field/nucleo/marketplace/pago/pagos_repositorio.dart';
 import 'package:agrocom_field/nucleo/marketplace/terrenos/fotos_terreno_repositorio.dart';
 import 'package:agrocom_field/nucleo/notificaciones/push/dispositivos_push_repositorio.dart';
 import 'package:agrocom_field/nucleo/notificaciones/push/token_push_store.dart';
@@ -95,7 +94,7 @@ DependenciasCliente dependenciasDePrueba({
     solicitudes: SolicitudesDemo(almacen, latencia: Duration.zero),
     solicitud: SolicitudDemo(almacen, latencia: Duration.zero),
     ofertas: OfertasDemo(almacen, latencia: Duration.zero),
-    seguimiento: SeguimientoDemo(almacen, latencia: Duration.zero),
+    chat: ChatDemo(almacen, latencia: Duration.zero),
     calificacion: CalificacionDemo(almacen, latencia: Duration.zero),
     problema: ProblemaDemo(almacen, latencia: Duration.zero),
     cuenta: CuentaDemo(almacen),
@@ -111,7 +110,6 @@ DependenciasCliente dependenciasDePrueba({
     notaAcceso: notaAcceso,
     fotoPerfil: FotoPerfilDemo(),
     fotosTerreno: FotosTerrenoDemo(),
-    pagos: PagosDemo(),
     preparadorFoto: preparadorDePrueba(),
     push: DispositivosPushDemo(TokenPushEnMemoria()),
   );

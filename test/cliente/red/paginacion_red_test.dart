@@ -5,7 +5,7 @@
 import 'package:agrocom_field/cliente/contactos/data/contactos_red.dart';
 import 'package:agrocom_field/cliente/ofertas/data/ofertas_red.dart';
 import 'package:agrocom_field/cliente/propiedades/data/propiedades_red.dart';
-import 'package:agrocom_field/cliente/seguimiento/data/seguimiento_red.dart';
+import 'package:agrocom_field/cliente/chat/data/chat_red.dart';
 import 'package:agrocom_field/cliente/solicitudes/data/solicitudes_red.dart';
 import 'package:agrocom_field/nucleo/api/marketplace_http.dart';
 import 'package:agrocom_field/nucleo/marketplace/proveedor/negociacion/data/negociacion_red.dart';
@@ -197,7 +197,7 @@ void main() {
           'cursor_antes': '7',
         },
       );
-      final p = await SeguimientoRed(red.http).mensajes('5', antes: '12');
+      final p = await ChatRed(red.http).mensajes('5', antes: '12');
       expect(p.mensajes.single.texto, 'Hola');
       expect(p.cursorAntes, '7');
       final q = red.servidor.de('GET', '/api/solicitudes/5/mensajes').single;
@@ -212,7 +212,7 @@ void main() {
         '/api/solicitudes/5/mensajes',
         cuerpo: {'mensajes': <Object>[]},
       );
-      final p = await SeguimientoRed(red.http).mensajes('5');
+      final p = await ChatRed(red.http).mensajes('5');
       expect(p.cursorAntes, isNull);
     });
   });

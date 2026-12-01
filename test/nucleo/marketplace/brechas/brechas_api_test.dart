@@ -1,5 +1,5 @@
 // Pruebas de las rutas que la API sumó (PR #334 de `agrocom-api`): token
-// push, confirmación de pago, foto de perfil, fotos de terreno y precio de
+// push, foto de perfil, fotos de terreno y precio de
 // referencia. Los cuerpos de ejemplo reproducen los de `docs/api/openapi.yaml`
 // de `agrocom-api` (develop).
 
@@ -10,8 +10,6 @@ import 'package:agrocom_field/nucleo/api/marketplace_http.dart';
 import 'package:agrocom_field/nucleo/marketplace/proveedor/negociacion/data/mapeo_negociacion.dart';
 import 'package:agrocom_field/nucleo/marketplace/dominio/dominio.dart';
 import 'package:agrocom_field/nucleo/marketplace/foto_perfil/foto_perfil_repositorio.dart';
-import 'package:agrocom_field/nucleo/marketplace/pago/pago_confirmado.dart';
-import 'package:agrocom_field/nucleo/marketplace/pago/pagos_repositorio.dart';
 import 'package:agrocom_field/nucleo/marketplace/terrenos/fotos_terreno_repositorio.dart';
 import 'package:agrocom_field/nucleo/notificaciones/push/dispositivos_push_repositorio.dart';
 import 'package:agrocom_field/nucleo/notificaciones/push/token_push_store.dart';
@@ -19,18 +17,6 @@ import 'package:decimal/decimal.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../cliente/red/dobles_red.dart';
-
-const _pagoJson = {
-  'id': 3,
-  'uuid_cliente': '5b0b8f0e-0b6e-4d0e-9a53-1d9d5b3b6f10',
-  'solicitud_id': 8,
-  'monto': '9440.10',
-  'metodo': 'transferencia',
-  'nota': 'Pagó el administrador',
-  'confirmado_en': '2026-11-20T15:30:00+00:00',
-};
-
-const _uuid = '5b0b8f0e-0b6e-4d0e-9a53-1d9d5b3b6f10';
 
 List<int> _foto([int n = 1000]) => List.filled(n, 7);
 
@@ -40,134 +26,6 @@ void main() {
   setUp(() {
     red = EntornoRed();
     http = MarketplaceHttp(red.api);
-  });
-
-  group('pago confirmado', () {
-    test('ver devuelve el pago con el monto decimal exacto', () async {
-      red.servidor.responder(
-        'GET',
-        '/api/solicitudes/8/pago-confirmado',
-        cuerpo: {'pago': _pagoJson},
-      );
-      final pago = await PagosRed(http).ver(8);
-      expect(pago!.monto, Decimal.parse('9440.10'));
-      expect(pago.metodo, MetodoPago.transferencia);
-      expect(pago.confirmadoEn.isUtc, isTrue);
-    });
-
-    test('ver sin confirmar devuelve null', () async {
-      red.servidor.responder(
-        'GET',
-        '/api/solicitudes/8/pago-confirmado',
-        cuerpo: {'pago': null},
-      );
-      expect(await PagosRed(http).ver(8), isNull);
-    });
-
-    test('confirmar envía uuid_cliente y método, sin monto', () async {
-      red.servidor.responder(
-        'POST',
-        '/api/solicitudes/8/pago-confirmado',
-        codigo: 201,
-        cuerpo: {'pago': _pagoJson},
-      );
-      final pago = await PagosRed(
-        http,
-      ).confirmar(8, uuidCliente: _uuid, metodo: MetodoPago.transferencia);
-      expect(pago.id, 3);
-      final enviado =
-          red.servidor
-                  .de('POST', '/api/solicitudes/8/pago-confirmado')
-                  .single
-                  .cuerpo!
-              as Map;
-      expect(enviado, {'uuid_cliente': _uuid, 'metodo': 'transferencia'});
-    });
-
-    test('repetir con el mismo uuid_cliente (200) devuelve el pago', () async {
-      red.servidor.responder(
-        'POST',
-        '/api/solicitudes/8/pago-confirmado',
-        cuerpo: {'pago': _pagoJson},
-      );
-      final pago = await PagosRed(http).confirmar(8, uuidCliente: _uuid);
-      expect(pago.uuidCliente, _uuid);
-    });
-
-    test('409 pago_ya_confirmado conserva el motivo', () async {
-      red.servidor.responder(
-        'POST',
-        '/api/solicitudes/8/pago-confirmado',
-        codigo: 409,
-        cuerpo: {
-          'message': 'El pago ya fue confirmado.',
-          'codigo': 'pago_ya_confirmado',
-        },
-      );
-      await expectLater(
-        PagosRed(http).confirmar(8, uuidCliente: 'otro'),
-        throwsA(
-          isA<OperacionRechazada>()
-              .having((e) => e.codigo, 'codigo', 409)
-              .having((e) => e.motivo, 'motivo', MotivoPago.yaConfirmado),
-        ),
-      );
-    });
-
-    test('403 pago_solo_titular y 404 se distinguen', () async {
-      red.servidor.responder(
-        'POST',
-        '/api/solicitudes/8/pago-confirmado',
-        codigo: 403,
-        cuerpo: {'message': 'Solo el titular.', 'codigo': 'pago_solo_titular'},
-      );
-      red.servidor.responder(
-        'POST',
-        '/api/solicitudes/9/pago-confirmado',
-        codigo: 404,
-        cuerpo: {'message': 'No encontrada'},
-      );
-      await expectLater(
-        PagosRed(http).confirmar(8, uuidCliente: _uuid),
-        throwsA(
-          isA<OperacionRechazada>()
-              .having((e) => e.codigo, 'codigo', 403)
-              .having((e) => e.motivo, 'motivo', MotivoPago.soloTitular),
-        ),
-      );
-      await expectLater(
-        PagosRed(http).confirmar(9, uuidCliente: _uuid),
-        throwsA(isA<OperacionRechazada>().having((e) => e.codigo, 'c', 404)),
-      );
-    });
-
-    test('sin red lanza SinConexion', () async {
-      red.servidor.sinRed = true;
-      await expectLater(
-        PagosRed(http).confirmar(8, uuidCliente: _uuid),
-        throwsA(isA<SinConexion>()),
-      );
-    });
-
-    test('demo: un solo pago por solicitud, idempotente', () async {
-      final demo = PagosDemo(montos: {8: Decimal.parse('9440.10')});
-      final a = await demo.confirmar(8, uuidCliente: 'u1');
-      final b = await demo.confirmar(8, uuidCliente: 'u1');
-      expect(b, same(a));
-      expect(a.monto, Decimal.parse('9440.10'));
-      await expectLater(
-        demo.confirmar(8, uuidCliente: 'u2'),
-        throwsA(
-          isA<OperacionRechazada>().having(
-            (e) => e.motivo,
-            'motivo',
-            MotivoPago.yaConfirmado,
-          ),
-        ),
-      );
-      expect(await demo.ver(8), same(a));
-      expect(await demo.ver(99), isNull);
-    });
   });
 
   group('token push', () {

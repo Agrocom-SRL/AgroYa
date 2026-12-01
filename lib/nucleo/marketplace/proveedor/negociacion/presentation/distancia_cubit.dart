@@ -2,7 +2,7 @@ import 'package:decimal/decimal.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../dominio/geo.dart';
-import '../../ejecucion/domain/ejecucion.dart';
+import '../../../../ubicacion/domain/servicio_ubicacion.dart';
 import '../domain/distancia_al_lote.dart';
 
 enum FaseDistancia {

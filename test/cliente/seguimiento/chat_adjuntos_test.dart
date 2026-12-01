@@ -3,10 +3,10 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:agrocom_field/cliente/seguimiento/data/seguimiento_demo.dart';
-import 'package:agrocom_field/cliente/seguimiento/domain/seguimiento.dart';
-import 'package:agrocom_field/cliente/seguimiento/presentation/chat_cubit.dart';
-import 'package:agrocom_field/cliente/seguimiento/presentation/chat_pantalla.dart';
+import 'package:agrocom_field/cliente/chat/data/chat_demo.dart';
+import 'package:agrocom_field/cliente/chat/domain/chat.dart';
+import 'package:agrocom_field/cliente/chat/presentation/chat_cubit.dart';
+import 'package:agrocom_field/cliente/chat/presentation/chat_pantalla.dart';
 import 'package:agrocom_field/nucleo/ui/componentes/chat_campo.dart';
 
 import '../../ui/ui_negociacion_cliente/ayudas.dart';
@@ -69,7 +69,7 @@ void main() {
 
   test('enviar la misma foto dos veces reutiliza la clave', () async {
     final almacen = almacenDePrueba();
-    final repo = SeguimientoDemo(almacen, latencia: Duration.zero);
+    final repo = ChatDemo(almacen, latencia: Duration.zero);
     final bytes = Uint8List.fromList([1, 2, 3]);
     final a = await repo.enviarFoto('4102', bytes: bytes, claveCliente: 'k1');
     final b = await repo.enviarFoto('4102', bytes: bytes, claveCliente: 'k1');
@@ -82,7 +82,7 @@ void main() {
     () async {
       final almacen = almacenDePrueba();
       final cubit = ChatCubit(
-        repositorio: SeguimientoDemo(almacen, latencia: Duration.zero),
+        repositorio: ChatDemo(almacen, latencia: Duration.zero),
         solicitudId: '4102',
         intervalo: null,
       );

@@ -11,7 +11,7 @@ import '../../../dominio/dominio.dart';
 import '../../../terrenos/presentation/visor_fotos_terreno.dart';
 import '../../../ui/mapa_expandible_campo.dart';
 import '../../../ui/marketplace_ui.dart';
-import '../../ejecucion/di/dependencias_ejecucion.dart';
+import '../../../../ubicacion/domain/servicio_ubicacion.dart';
 import '../domain/negociacion.dart';
 import '../domain/negociacion_repositorios.dart';
 import 'cifras_negociacion.dart';
@@ -155,7 +155,7 @@ class _Contenido extends StatelessWidget {
     context,
     lote: solicitud.terreno!,
     centro: solicitud.ubicacion,
-    servicioUbicacion: context.read<DependenciasEjecucion>().ubicacion,
+    servicioUbicacion: context.read<ServicioUbicacion>(),
   );
 
   @override
@@ -223,7 +223,7 @@ class _Contenido extends StatelessWidget {
       DistanciaAlLoteVista(
         compacta: true,
         lote: s.ubicacion,
-        servicio: context.read<DependenciasEjecucion>().ubicacion,
+        servicio: context.read<ServicioUbicacion>(),
       ),
       Divider(height: 1, color: paleta.borde),
       const SizedBox(height: EspaciadoCampo.m),

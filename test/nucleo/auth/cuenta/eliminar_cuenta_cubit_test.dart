@@ -106,42 +106,6 @@ void main() {
     await c.close();
   });
 
-  test(
-    'con registros del lote sin subir no ofrece eliminar hasta sincronizar',
-    () async {
-      final lote = _Lote(3);
-      final c = EliminarCuentaCubit(
-        CuentaSeguridadDemo(ahora: () => ahora),
-        pendientes: lote,
-      );
-      await c.cargar();
-      expect(c.state.pendientesPorSubir, 3);
-      await c.sincronizar();
-      expect(lote.sincronizaciones, 1);
-      expect(c.state.pendientesPorSubir, 0);
-      expect(c.state.sincronizando, isFalse);
-      await c.close();
-    },
-  );
-
-  test('sin señal, sincronizar deja los pendientes como estaban', () async {
-    final lote = _Lote(2, sinSenal: true);
-    final c = EliminarCuentaCubit(CuentaSeguridadDemo(), pendientes: lote);
-    await c.cargar();
-    await c.sincronizar();
-    expect(c.state.pendientesPorSubir, 2);
-    await c.close();
-  });
-
-  test('el cliente no tiene lote: nunca hay pendientes', () async {
-    final c = EliminarCuentaCubit(CuentaSeguridadDemo());
-    await c.cargar();
-    expect(c.state.pendientesPorSubir, 0);
-    await c.sincronizar();
-    expect(c.state.sincronizando, isFalse);
-    await c.close();
-  });
-
   test('ajustes de seguridad: lee si el teléfono está verificado', () async {
     final repo = CuentaSeguridadDemo();
     final c = AjustesSeguridadCubit(repo);
@@ -184,21 +148,4 @@ class _SinRed extends CuentaSeguridadDemo {
 
   @override
   Future<PerfilSeguridad> perfil() async => throw const CuentaSinConexion();
-}
-
-class _Lote implements PendientesDeSincronizacion {
-  _Lote(this.pendientes, {this.sinSenal = false});
-
-  int pendientes;
-  final bool sinSenal;
-  int sincronizaciones = 0;
-
-  @override
-  Future<int> cantidad() async => pendientes;
-
-  @override
-  Future<void> sincronizar() async {
-    sincronizaciones++;
-    if (!sinSenal) pendientes = 0;
-  }
 }

@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:decimal/decimal.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -18,8 +17,6 @@ import '../../nucleo/legal/data/legal_red.dart';
 import '../../nucleo/legal/domain/legal.dart';
 import '../../nucleo/marketplace/foto_perfil/foto_perfil_repositorio.dart';
 import '../../nucleo/marketplace/foto_preparador.dart';
-import '../../nucleo/marketplace/pago/pago_confirmado.dart';
-import '../../nucleo/marketplace/pago/pagos_repositorio.dart';
 import '../../nucleo/marketplace/terrenos/fotos_terreno_repositorio.dart';
 import '../../nucleo/notificaciones/data/almacenes_locales.dart';
 import '../../nucleo/notificaciones/data/bandeja_red.dart' as avisos_red;
@@ -56,9 +53,6 @@ import '../cuenta/data/cuenta_demo.dart';
 import '../cuenta/data/cuenta_red.dart';
 import '../cuenta/domain/cuenta_repositorio.dart';
 import '../demo/almacen_demo_cliente.dart';
-import '../precio_final/data/precio_final_demo.dart';
-import '../precio_final/data/precio_final_red.dart';
-import '../precio_final/domain/precio_final_repositorio.dart';
 import '../inicio/data/inicio_cliente_demo.dart';
 import '../inicio/data/inicio_cliente_red.dart';
 import '../inicio/domain/inicio_cliente_repositorio.dart';
@@ -73,9 +67,9 @@ import '../problema/data/problema_red.dart';
 import '../problema/domain/problema_repositorio.dart';
 import '../red/cliente_http.dart';
 import '../red/fuente_solicitudes.dart';
-import '../seguimiento/data/seguimiento_demo.dart';
-import '../seguimiento/data/seguimiento_red.dart';
-import '../seguimiento/domain/seguimiento_repositorio.dart';
+import '../chat/data/chat_demo.dart';
+import '../chat/data/chat_red.dart';
+import '../chat/domain/chat_repositorio.dart';
 import '../solicitar/data/solicitud_demo.dart';
 import '../solicitar/data/solicitud_red.dart';
 import '../solicitar/domain/solicitud_repositorio.dart';
@@ -92,15 +86,15 @@ import '../solicitudes/domain/solicitudes_repositorio.dart';
 /// Repositorios del flavor cliente. La interfaz de cada feature es lo único
 /// que ven las pantallas; este contenedor decide qué implementación se usa.
 ///
-/// El flavor cliente es online-first: no usa `drift`, `SyncEngine` ni outbox,
-/// y por eso este archivo no importa `nucleo/db` ni `nucleo/sync` (ADR 0009,
+/// El flavor cliente es online-first: no usa `drift` ni outbox,
+/// y por eso este archivo no importa `nucleo/db` (ADR 0009,
 /// regla 5; lo vigila `test/arquitectura/importaciones_test.dart`).
 class DependenciasCliente {
   DependenciasCliente({
     required this.solicitudes,
     required this.solicitud,
     required this.ofertas,
-    required this.seguimiento,
+    required this.chat,
     required this.calificacion,
     required this.problema,
     required this.cuenta,
@@ -108,12 +102,10 @@ class DependenciasCliente {
     required this.inicio,
     required this.fotoPerfil,
     required this.fotosTerreno,
-    required this.pagos,
     required this.preparadorFoto,
     required this.push,
     this.avisos,
     this.contactos,
-    this.precioFinal,
     this.contrasena,
     this.datosPersonales,
     this.bandeja,
@@ -148,7 +140,6 @@ class DependenciasCliente {
     Duration? latencia,
     SelectorImagen? selectorImagen,
     PreparadorFoto? preparadorFoto,
-    PagosRepositorio? pagos,
   }) {
     almacen ??= AlmacenDemoCliente(respuestasAutomaticas: primerUso);
     final solicitud = latencia == null
@@ -156,7 +147,7 @@ class DependenciasCliente {
         : SolicitudDemo(almacen, latencia: latencia);
     return DependenciasCliente(
       // Sin latencia (la app demo) el piloto adjudicado lleva un avatar de
-      // relleno en el seguimiento y el chat; nunca antes de adjudicar.
+      // relleno en el contrato y el chat; nunca antes de adjudicar.
       solicitudes: latencia == null
           ? SolicitudesDemo(almacen, fotoPiloto: avatarDemo)
           : SolicitudesDemo(almacen, latencia: latencia),
@@ -167,9 +158,9 @@ class DependenciasCliente {
       ofertas: latencia == null
           ? OfertasDemo(almacen)
           : OfertasDemo(almacen, latencia: latencia),
-      seguimiento: latencia == null
-          ? SeguimientoDemo(almacen)
-          : SeguimientoDemo(almacen, latencia: latencia),
+      chat: latencia == null
+          ? ChatDemo(almacen)
+          : ChatDemo(almacen, latencia: latencia),
       calificacion: latencia == null
           ? CalificacionDemo(almacen)
           : CalificacionDemo(almacen, latencia: latencia),
@@ -191,7 +182,6 @@ class DependenciasCliente {
           : InicioClienteDemo(almacen, latencia: latencia),
       fotoPerfil: FotoPerfilDemo(),
       fotosTerreno: FotosTerrenoDemo(),
-      pagos: pagos ?? _pagosDemo(almacen),
       preparadorFoto:
           preparadorFoto ??
           PreparadorFoto(
@@ -210,29 +200,10 @@ class DependenciasCliente {
           empresa: DatosDemo.clienteEmpresa,
         ),
       ),
-      precioFinal: PrecioFinalDemo(almacen),
       seguridad: CuentaSeguridadDemo(),
       notaAcceso:
           'Modo demo: ingresa con cualquier usuario y una contraseña de 4 '
           'caracteres o más. Los datos son ficticios.',
-    );
-  }
-
-  /// El pago de la solicitud finalizada de la demo ya está confirmado por
-  /// el piloto, para que el seguimiento muestre «Pago confirmado».
-  static PagosRepositorio _pagosDemo(AlmacenDemoCliente almacen) {
-    final lote = almacen.datos.lotes[2];
-    return PagosDemo(
-      previos: [
-        PagoConfirmado(
-          id: 1,
-          uuidCliente: 'demo-pago-4103',
-          solicitudId: 4103,
-          monto: lote.hectareas * Decimal.fromInt(125),
-          metodo: MetodoPago.transferencia,
-          confirmadoEn: almacen.ahora.subtract(const Duration(hours: 3)),
-        ),
-      ],
     );
   }
 
@@ -269,7 +240,7 @@ class DependenciasCliente {
       solicitud: solicitud,
       propiedades: PropiedadesRed(api, http, fuente),
       ofertas: OfertasRed(http, fuente),
-      seguimiento: SeguimientoRed(http),
+      chat: ChatRed(http),
       calificacion: CalificacionRed(http, fuente),
       problema: ProblemaRed(http, fuente),
       cuenta: cuenta,
@@ -284,7 +255,6 @@ class DependenciasCliente {
       inicio: InicioClienteRed(fuente, http, cuenta, solicitud: solicitud),
       fotoPerfil: FotoPerfilRed(marketplace),
       fotosTerreno: FotosTerrenoRed(marketplace),
-      pagos: PagosRed(marketplace),
       preparadorFoto: PreparadorFoto(
         SelectorImagenImagePicker(),
         CompresorEvidenciaAdaptativo(),
@@ -305,7 +275,6 @@ class DependenciasCliente {
       contrasena: ContrasenaRed(marketplace),
       bandeja: BandejaRed(marketplace),
       datosPersonales: const DatosPersonalesRed(),
-      precioFinal: PrecioFinalRed(http),
       notaAcceso: notaAcceso,
       sesionExpirada: expiracion.stream,
       bloqueo: BloqueoBiometrico(
@@ -326,7 +295,7 @@ class DependenciasCliente {
   /// [solicitud] con lo nuevo en memoria (pruebas que no lo necesitan).
   final PropiedadesRepositorio propiedades;
   final OfertasRepositorio ofertas;
-  final SeguimientoRepositorio seguimiento;
+  final ChatRepositorio chat;
   final CalificacionRepositorio calificacion;
   final ProblemaRepositorio problema;
   final CuentaRepositorio cuenta;
@@ -338,9 +307,6 @@ class DependenciasCliente {
 
   /// Fotos de los terrenos del cliente (hasta 8 por terreno).
   final FotosTerrenoRepositorio fotosTerreno;
-
-  /// El pago confirmado por el proveedor, de solo lectura para el cliente.
-  final PagosRepositorio pagos;
 
   /// Elige y comprime las fotos que se suben.
   final PreparadorFoto preparadorFoto;
@@ -365,10 +331,6 @@ class DependenciasCliente {
   /// Edición única de datos personales y solicitud de cambio; sin él (o con
   /// `disponible` falso) Ajustes no ofrece la fila.
   final DatosPersonalesRepositorio? datosPersonales;
-
-  /// Precio final y su confirmación; sin él la pantalla muestra solo lo de
-  /// la solicitud.
-  final PrecioFinalRepositorio? precioFinal;
 
   /// Seguridad de la cuenta: recuperar el acceso, contraseña, teléfono y
   /// eliminar la cuenta (códigos por WhatsApp, SMS o correo).
@@ -405,7 +367,7 @@ class DependenciasCliente {
       RepositoryProvider<SolicitudRepositorio>.value(value: solicitud),
       RepositoryProvider<PropiedadesRepositorio>.value(value: propiedades),
       RepositoryProvider<OfertasRepositorio>.value(value: ofertas),
-      RepositoryProvider<SeguimientoRepositorio>.value(value: seguimiento),
+      RepositoryProvider<ChatRepositorio>.value(value: chat),
       RepositoryProvider<CalificacionRepositorio>.value(value: calificacion),
       RepositoryProvider<ProblemaRepositorio>.value(value: problema),
       RepositoryProvider<CuentaRepositorio>.value(value: cuenta),
@@ -416,12 +378,9 @@ class DependenciasCliente {
       RepositoryProvider<GestorPermisos>.value(value: permisos),
       RepositoryProvider<LegalRepositorio>.value(value: legal),
       RepositoryProvider<FotosTerrenoRepositorio>.value(value: fotosTerreno),
-      RepositoryProvider<PagosRepositorio>.value(value: pagos),
       RepositoryProvider<PreparadorFoto>.value(value: preparadorFoto),
       if (avisos != null)
         RepositoryProvider<AvisosDeLaCuenta>.value(value: avisos!),
-      if (precioFinal != null)
-        RepositoryProvider<PrecioFinalRepositorio>.value(value: precioFinal!),
       if (contactos != null)
         RepositoryProvider<ContactosRepositorio>.value(value: contactos!),
       if (contrasena != null)

@@ -55,9 +55,7 @@ class SolicitudesDemo implements SolicitudesRepositorio {
       final mes =
           '${s.ventanaDesde.year}-'
           '${s.ventanaDesde.month.toString().padLeft(2, '0')}';
-      porMes[mes] =
-          (porMes[mes] ?? Decimal.zero) +
-          (s.hectareasEjecutadas ?? Decimal.zero);
+      porMes[mes] = (porMes[mes] ?? Decimal.zero) + s.hectareas;
     }
     return PaginaSolicitudes(
       pagina: PaginaDe(
@@ -69,7 +67,7 @@ class SolicitudesDemo implements SolicitudesRepositorio {
       resumen: ResumenSolicitudes(
         hectareasFumigadas: completadas.fold(
           Decimal.zero,
-          (a, s) => a + (s.hectareasEjecutadas ?? Decimal.zero),
+          (a, s) => a + s.hectareas,
         ),
         hectareasPorMes: porMes,
         todas: todas.length,

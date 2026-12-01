@@ -19,9 +19,8 @@ import 'package:agrocom_field/cliente/demo/almacen_demo_cliente.dart';
 import 'package:agrocom_field/cliente/cuenta/presentation/cuenta_pantalla.dart';
 import 'package:agrocom_field/cliente/ofertas/domain/oferta_recibida.dart';
 import 'package:agrocom_field/cliente/ofertas/presentation/perfil_proveedor_pantalla.dart';
-import 'package:agrocom_field/cliente/seguimiento/domain/seguimiento.dart';
-import 'package:agrocom_field/cliente/seguimiento/presentation/chat_pantalla.dart';
-import 'package:agrocom_field/cliente/seguimiento/presentation/precio_final_pantalla.dart';
+import 'package:agrocom_field/cliente/chat/domain/chat.dart';
+import 'package:agrocom_field/cliente/chat/presentation/chat_pantalla.dart';
 import 'package:agrocom_field/nucleo/marketplace/ui/calificaciones_pantalla.dart';
 import 'package:agrocom_field/nucleo/marketplace/ui/estado_error_marketplace.dart';
 import 'package:agrocom_field/nucleo/marketplace/ui/estado_vacio_marketplace.dart';
@@ -132,12 +131,6 @@ void main() {
     ),
     flavor: Flavor.cliente,
   );
-  matriz(
-    'precio_final_por_confirmar',
-    () => const PrecioFinalPantalla(solicitudId: '4103'),
-    flavor: Flavor.cliente,
-  );
-
   matriz(
     'chat_foto_y_sistema',
     () => const ChatPantalla(solicitudId: '4102', intervalo: null),

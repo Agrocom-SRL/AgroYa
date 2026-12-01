@@ -1,6 +1,6 @@
 import 'package:agrocom_field/l10n/app_localizations.dart';
 import 'package:agrocom_field/nucleo/marketplace/dominio/geo.dart';
-import 'package:agrocom_field/nucleo/marketplace/proveedor/ejecucion/domain/ejecucion.dart';
+import 'package:agrocom_field/nucleo/ubicacion/domain/servicio_ubicacion.dart';
 import 'package:agrocom_field/nucleo/marketplace/proveedor/negociacion/domain/distancia_al_lote.dart';
 import 'package:agrocom_field/nucleo/marketplace/proveedor/negociacion/presentation/distancia_al_lote_vista.dart';
 import 'package:agrocom_field/nucleo/marketplace/proveedor/negociacion/presentation/distancia_cubit.dart';

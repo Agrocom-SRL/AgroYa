@@ -26,7 +26,7 @@ import 'package:agrocom_field/cliente/ofertas/domain/ofertas_repositorio.dart';
 import 'package:agrocom_field/cliente/ofertas/presentation/ofertas_cubit.dart';
 import 'package:agrocom_field/cliente/ofertas/presentation/ofertas_pantalla.dart';
 import 'package:agrocom_field/cliente/problema/presentation/reportar_problema_pantalla.dart';
-import 'package:agrocom_field/cliente/seguimiento/presentation/chat_pantalla.dart';
+import 'package:agrocom_field/cliente/chat/presentation/chat_pantalla.dart';
 import 'package:agrocom_field/cliente/seguimiento/presentation/seguimiento_pantalla.dart';
 import 'package:agrocom_field/cliente/solicitar/data/solicitud_demo.dart';
 import 'package:agrocom_field/cliente/solicitar/domain/solicitud_repositorio.dart';

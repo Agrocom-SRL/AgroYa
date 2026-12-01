@@ -230,11 +230,10 @@ void main() {
     ) async {
       final enRevision = DependenciasProveedor(
         negociacion: deps.negociacion,
-        ejecucion: deps.ejecucion,
+        contratos: deps.contratos,
         drones: deps.drones,
         perfil: _PerfilEnRevision(almacen, almacen.piloto),
         fotoPerfil: deps.fotoPerfil,
-        pagos: deps.pagos,
         preparadorFoto: deps.preparadorFoto,
         push: deps.push,
       );
@@ -390,11 +389,10 @@ void main() {
     testWidgets('sin drones explica qué hace falta', (tester) async {
       final sinDrones = DependenciasProveedor(
         negociacion: deps.negociacion,
-        ejecucion: deps.ejecucion,
+        contratos: deps.contratos,
         drones: _SinDrones(),
         perfil: deps.perfil,
         fotoPerfil: deps.fotoPerfil,
-        pagos: deps.pagos,
         preparadorFoto: deps.preparadorFoto,
         push: deps.push,
       );

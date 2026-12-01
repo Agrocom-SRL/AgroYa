@@ -2,7 +2,6 @@ import 'package:decimal/decimal.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:agrocom_field/nucleo/marketplace/demo/datos_demo.dart';
-import 'package:agrocom_field/nucleo/marketplace/demo/recorrido_demo.dart';
 import 'package:agrocom_field/nucleo/marketplace/dominio/dominio.dart';
 
 void main() {
@@ -53,18 +52,5 @@ void main() {
     final ofertas = datos.ofertasIniciales();
     expect(ofertas.first.esDeAgrocom, isTrue);
     expect(ofertas.first.restante(ahora), const Duration(minutes: 3));
-  });
-
-  test('el recorrido arranca y termina en el lote y el avance es monótono', () {
-    final servicio = datos.servicios.first;
-    final r = RecorridoDemo.paraLote(servicio.lote);
-    expect(r.en(0), r.puntos.first);
-    expect(r.en(1), r.puntos.last);
-    var previo = 0;
-    for (var i = 0; i <= 10; i++) {
-      final trazo = r.trazadoHasta(i / 10);
-      expect(trazo.length, greaterThanOrEqualTo(previo));
-      previo = trazo.length;
-    }
   });
 }

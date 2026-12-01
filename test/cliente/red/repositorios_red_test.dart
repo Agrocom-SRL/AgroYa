@@ -6,8 +6,8 @@ import 'package:agrocom_field/cliente/inicio/domain/inicio_cliente_repositorio.d
 import 'package:agrocom_field/cliente/problema/data/problema_red.dart';
 import 'package:agrocom_field/cliente/ofertas/data/ofertas_red.dart';
 import 'package:agrocom_field/cliente/ofertas/domain/oferta_recibida.dart';
-import 'package:agrocom_field/cliente/seguimiento/data/seguimiento_red.dart';
-import 'package:agrocom_field/cliente/seguimiento/domain/seguimiento.dart';
+import 'package:agrocom_field/cliente/chat/data/chat_red.dart';
+import 'package:agrocom_field/cliente/chat/domain/chat.dart';
 import 'package:agrocom_field/cliente/solicitar/data/solicitud_red.dart';
 import 'package:agrocom_field/cliente/solicitudes/data/solicitudes_red.dart';
 import 'package:agrocom_field/cliente/solicitudes/domain/solicitud.dart';
@@ -710,98 +710,7 @@ void main() {
     });
   });
 
-  group('SeguimientoRed', () {
-    const avance = {
-      'avance': {
-        'solicitud_id': 5,
-        'estado': 'en_ejecucion',
-        'lado': 'cliente',
-        'hectareas_solicitadas': '80.0000',
-        'hectareas_ejecutadas': '51.2000',
-        'porcentaje_avance': '64.00',
-        'precio_ha_acordado': '115.0000',
-        'monto_estimado': '9200.00',
-        'monto_final': null,
-        'iniciada_en': '2026-11-24T11:03:45+00:00',
-        'ultimo_avance_en': '2026-11-24T14:03:45+00:00',
-        'cierre_solicitado_en': null,
-        'finalizada_en': null,
-        'registros': [
-          {
-            'id': 3,
-            'uuid_cliente': 'u3',
-            'tipo': 'avance',
-            'hectareas_ejecutadas': '51.2000',
-            'porcentaje': '64.00',
-            'nota': 'Terminamos el sector central.',
-            'registrado_en': '2026-11-24T14:03:45+00:00',
-          },
-        ],
-        'fotos': [
-          {
-            'id': 2,
-            'uuid_cliente': 'f2',
-            'tipo': 'foto_avance',
-            'avance_id': 3,
-            'url': '/api/evidencias/2/archivo',
-            'subida_en': '2026-11-24T14:03:45+00:00',
-          },
-        ],
-      },
-    };
-
-    test(
-      'el avance trae las hectáreas exactas, las notas y las fotos',
-      () async {
-        final red = EntornoRed();
-        red.servidor.responder(
-          'GET',
-          '/api/solicitudes/5/avance',
-          cuerpo: avance,
-        );
-        final a = await SeguimientoRed(red.http).avance('5');
-        expect(a.hectareasEjecutadas, Decimal.parse('51.2'));
-        expect(a.porcentaje, Decimal.parse('64'));
-        expect(a.progreso, closeTo(0.64, 1e-9));
-        expect(a.registros.single.nota, 'Terminamos el sector central.');
-        expect(a.fotos.single.ruta, '/api/evidencias/2/archivo');
-        // La foto lleva la nota del avance al que pertenece.
-        expect(a.fotos.single.nota, 'Terminamos el sector central.');
-      },
-    );
-
-    test('la ubicación del piloto es un punto con su antigüedad', () async {
-      final red = EntornoRed();
-      red.servidor.responder(
-        'GET',
-        '/api/solicitudes/5/ubicacion-piloto',
-        cuerpo: {
-          'ubicacion': {
-            'latitud': -17.512,
-            'longitud': -63.17,
-            'precision_m': 12,
-            'capturado_en': '2026-11-24T16:01:45+00:00',
-            'antiguedad_s': 90,
-            'vigente': true,
-          },
-        },
-      );
-      final u = await SeguimientoRed(red.http).ubicacionDelPiloto('5');
-      expect(u?.punto, const GeoPunto(-17.512, -63.17));
-      expect(u?.vigente, isTrue);
-      expect(u?.precisionMetros, 12);
-    });
-
-    test('sin ubicación el servidor responde null', () async {
-      final red = EntornoRed();
-      red.servidor.responder(
-        'GET',
-        '/api/solicitudes/5/ubicacion-piloto',
-        cuerpo: {'ubicacion': null},
-      );
-      expect(await SeguimientoRed(red.http).ubicacionDelPiloto('5'), isNull);
-    });
-
+  group('ChatRed', () {
     test(
       'los mensajes se piden con el cursor y marcan quién escribió',
       () async {
@@ -836,9 +745,7 @@ void main() {
             'solo_lectura': false,
           },
         );
-        final pagina = await SeguimientoRed(
-          red.http,
-        ).mensajes('5', despues: '6');
+        final pagina = await ChatRed(red.http).mensajes('5', despues: '6');
         expect(pagina.mensajes.map((m) => m.propio), [false, true]);
         expect(pagina.cursor, '8');
         expect(pagina.soloLectura, isFalse);
@@ -870,7 +777,7 @@ void main() {
             },
           },
         );
-        final m = await SeguimientoRed(
+        final m = await ChatRed(
           red.http,
         ).enviarMensaje('5', texto: ' Hola ', claveCliente: 'clave-9');
         expect(m.id, '9');
@@ -895,9 +802,7 @@ void main() {
         cuerpo: {'message': 'El chat se cerró.', 'codigo': 'chat_cerrado'},
       );
       await expectLater(
-        SeguimientoRed(
-          red.http,
-        ).enviarMensaje('5', texto: 'Hola', claveCliente: 'k'),
+        ChatRed(red.http).enviarMensaje('5', texto: 'Hola', claveCliente: 'k'),
         throwsA(isA<ChatCerrado>()),
       );
     });
@@ -909,7 +814,7 @@ void main() {
         '/api/solicitudes/5/mensajes/leidos',
         cuerpo: {},
       );
-      await SeguimientoRed(red.http).marcarLeidos('5', '8');
+      await ChatRed(red.http).marcarLeidos('5', '8');
       expect(
         (red.servidor
                 .de('POST', '/api/solicitudes/5/mensajes/leidos')
@@ -924,7 +829,7 @@ void main() {
       final red = EntornoRed();
       red.servidor.sinRed = true;
       await expectLater(
-        SeguimientoRed(red.http).avance('5'),
+        ChatRed(red.http).mensajes('5'),
         throwsA(isA<SinConexion>()),
       );
     });
