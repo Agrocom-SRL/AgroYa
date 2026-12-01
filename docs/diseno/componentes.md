@@ -10,7 +10,7 @@ Cuatro recortes de `EsqueletoCampo` con la silueta exacta del componente que van
 // Tarjeta de oferta entrante mientras se decide si ya hay datos.
 if (cargando) const EsqueletoTarjetaOfertaCampo() else OfertaServicioCampo(...);
 
-// Fila de una lista (perfil de proveedor, registro de la cola de sync).
+// Fila de una lista (perfil de proveedor, drones del proveedor).
 ListView.separated(
   itemCount: 6,
   itemBuilder: (_, __) => const EsqueletoFilaListaCampo(),
@@ -24,7 +24,7 @@ const EsqueletoPerfilCampo();
 const EsqueletoMapaCampo(alto: 220);
 ```
 
-Úsalas solo en superficies online (flavor `cliente` y superficie del proveedor) — en `piloto` el lote se lee de `drift` y ya hay contenido, nunca esqueleto.
+Úsalas en las dos apps: toda lectura es en línea.
 
 ## 2. `ListaPaginadaCampo<T>` (`lista_paginada_campo.dart`)
 
@@ -148,7 +148,7 @@ const ChipNotaCampo(
 );
 ```
 
-`BannerAlertaCampo` sigue existiendo para el caso puntual "sin señal" del encabezado de una pantalla del lote; `ChipNotaCampo` es la pieza general para cualquier otro aviso con jerarquía.
+`BannerAlertaCampo` sigue existiendo para el caso puntual "sin señal" del encabezado de una pantalla; `ChipNotaCampo` es la pieza general para cualquier otro aviso con jerarquía.
 
 ## 5. Transiciones de página (`transiciones_campo.dart`)
 
@@ -170,14 +170,13 @@ Envuelve una miniatura de `MapaLote` (no interactiva) con un toque que apila una
 MapaExpandibleCampo(
   lotes: [lote],
   seleccionado: lote,
-  posicionDron: ultimaPosicionDelPiloto, // solo durante en_ejecucion; nunca se guarda
   altoMiniatura: 180,
 );
 ```
 
-No guarda ninguna posición: solo pinta lo que ya recibió (invariante de privacidad de ubicación de `CLAUDE.md`).
+No guarda ni muestra ninguna posición del piloto (regla de privacidad de ubicación de `CLAUDE.md`).
 
-Una pantalla que ya pinta su propio mapa (a sangre bajo una hoja, como el detalle de la solicitud) abre la misma página grande con `MapaExpandibleCampo.abrir(context, lotes:, seleccionado:, posicionDron:, trazado:)` y pone su propio `ControlMapaCampo`.
+Una pantalla que ya pinta su propio mapa (a sangre bajo una hoja, como el detalle de la solicitud) abre la misma página grande con `MapaExpandibleCampo.abrir(context, lotes:, seleccionado:, trazado:)` y pone su propio `ControlMapaCampo`.
 
 La miniatura lleva arriba a la derecha un botón visible de 48 («Ver el mapa en pantalla completa», `ControlMapaCampo` con `Icons.open_in_full_rounded`); toda la miniatura también la abre, pero el lector de pantalla anuncia solo el botón. `ControlMapaCampo` (`icono`, `tooltip`, `onPressed`) es el botón redondo de 48 de cualquier control sobre un mapa (el borde de 1 se pinta sin restar del objetivo táctil, que mide 48 entero): cerrar, acercar, alejar, recentrar, abrir a pantalla completa; sin `onPressed` queda apagado (ícono tenue, anunciado como deshabilitado). El zoom de la página grande es `ControlesZoomMapaCampo` dentro de un `AmbitoMapaCampo` (§10). Para un mapa que va acompañado de una lista o un formulario, `MapaConHojaCampo` (§10).
 
