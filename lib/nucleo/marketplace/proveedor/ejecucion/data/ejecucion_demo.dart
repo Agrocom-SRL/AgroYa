@@ -6,8 +6,8 @@ import 'package:decimal/decimal.dart';
 import '../../../dominio/dominio.dart';
 import '../domain/ejecucion.dart';
 
-/// Ejecución en memoria para el modo demo (ADR 0010): dos servicios del
-/// equipo, uno por empezar y otro en marcha. Sin `drift` ni red.
+/// Servicios del equipo en memoria para el modo demo (ADR 0010): dos
+/// contratos en ejecución y uno finalizado. Sin `drift` ni red.
 class EjecucionDemo implements EjecucionRepositorio {
   EjecucionDemo({DateTime Function()? reloj, bool vacia = false})
     : _reloj = reloj ?? DateTime.now {
@@ -31,13 +31,10 @@ class EjecucionDemo implements EjecucionRepositorio {
         terreno: _terreno,
         referenciasAcceso: 'Camino vecinal a 3 km de la ruta principal.',
         precioHaAcordado: Decimal.parse('115'),
-        hectareasEjecutadas: Decimal.parse('51.2'),
-        porcentaje: Decimal.parse('64'),
         contactoNombre: 'Rosario Antelo Vaca',
         contactoTelefono: '+591 76543210',
         contactoCargo: 'Gerente',
         contactoEmpresa: 'Agropecuaria San Rafael SRL',
-        fotosTotal: 2,
       ),
       ServicioEnLote(
         id: 9,
@@ -54,6 +51,20 @@ class EjecucionDemo implements EjecucionRepositorio {
         precioHaAcordado: Decimal.parse('124'),
         contactoNombre: 'Luis Antelo',
         contactoTelefono: '+591 71234567',
+      ),
+      ServicioEnLote(
+        id: 8,
+        uuidCliente: 'demo-servicio-8',
+        estado: EstadoServicioLote.finalizada,
+        hectareas: Decimal.parse('60'),
+        tipoAplicacion: 'fungicida',
+        cultivo: 'Trigo',
+        ventanaDesde: hoy.subtract(const Duration(days: 12)),
+        ventanaHasta: hoy.subtract(const Duration(days: 8)),
+        terreno: _terreno,
+        precioHaAcordado: Decimal.parse('110'),
+        contactoNombre: 'Carmen Suárez',
+        contactoTelefono: '+591 77001122',
       ),
     ];
   }
@@ -105,6 +116,16 @@ class EjecucionDemo implements EjecucionRepositorio {
     await for (final _ in _cambios.stream) {
       yield _buscar(id);
     }
+  }
+
+  /// Un contrato rescindido deja de estar activo: sale de la lista, como
+  /// cuando el servidor lo pasa a `cancelada`.
+  void quitarRescindido(int id) {
+    _servicios = [
+      for (final s in _servicios)
+        if (s.id != id) s,
+    ];
+    _cambios.add(null);
   }
 
   int _pendientes(ServicioEnLote s) => enLinea ? 0 : s.registrosPendientes + 1;

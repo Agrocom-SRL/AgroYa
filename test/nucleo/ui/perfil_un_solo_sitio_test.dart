@@ -26,7 +26,7 @@ const _configuracion = {
   'Notificaciones',
   'Huella o rostro',
   'Permisos del teléfono',
-  'Acerca de la app',
+  'Acerca de DronAgro',
 };
 
 /// Lo propio de la cuenta: va solo en la página del perfil.

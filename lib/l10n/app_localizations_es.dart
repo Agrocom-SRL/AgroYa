@@ -3941,28 +3941,6 @@ class AppLocalizationsEs extends AppLocalizations {
       'Cuando un cliente te elija, el servicio aparece aquí con sus datos de contacto. Desliza hacia abajo para actualizar.';
 
   @override
-  String get proveedorEjecucionSinAvanceMarcado => 'Sin avance marcado';
-
-  @override
-  String get proveedorEjecucionRegistroRechazado => '1 envío rechazado';
-
-  @override
-  String proveedorEjecucionRegistrosRechazados(int rechazos) {
-    return '$rechazos envíos rechazados';
-  }
-
-  @override
-  String get proveedorEjecucionCosaPorSubir => '1 envío por subir';
-
-  @override
-  String proveedorEjecucionCosasPorSubir(int pendientes) {
-    return '$pendientes envíos por subir';
-  }
-
-  @override
-  String get proveedorEjecucionChatConCliente => 'Chat con el cliente';
-
-  @override
   String get proveedorEjecucionEncontramosEsteServicio =>
       'No encontramos este servicio';
 
@@ -3971,197 +3949,12 @@ class AppLocalizationsEs extends AppLocalizations {
       'Puede que el cliente lo haya cancelado. Vuelve a la lista y actualiza.';
 
   @override
-  String get proveedorEjecucionTusFotosAvancesQuedan =>
-      'tus fotos y avances quedan guardados y se suben solos.';
-
-  @override
-  String get proveedorEjecucionServidorAceptoAlgoQue =>
-      'No pudimos aceptar algo de lo que guardaste. Avisa a soporte desde tu perfil.';
-
-  @override
-  String get proveedorEjecucionEstaGuardadoEsteCelular =>
-      'Está guardado en este teléfono y se sube solo cuando vuelva la señal.';
-
-  @override
-  String get proveedorEjecucionAvance => 'Avance';
-
-  @override
-  String proveedorEjecucionAvancePorCiento(String porcentaje) {
-    return 'Avance $porcentaje por ciento';
-  }
-
-  @override
-  String get proveedorEjecucionTodaviaMarcasteAvance =>
-      'Todavía no marcaste avance.';
-
-  @override
-  String get proveedorEjecucionSinFotosAvance => 'Sin fotos de avance';
-
-  @override
-  String get proveedorEjecucionFotoAvance => '1 foto de avance';
-
-  @override
-  String proveedorEjecucionFotosAvance(int fotosTotal) {
-    return '$fotosTotal fotos de avance';
-  }
-
-  @override
-  String get proveedorEjecucionMarcarEjecucion => 'Marcar en ejecución';
-
-  @override
-  String get proveedorEjecucionMarcaloCuandoEmpiecesLote =>
-      'Márcalo cuando empieces en el lote. El cliente recibe una notificación.';
-
-  @override
-  String get proveedorEjecucionSubirFotoAvance => 'Subir foto de avance';
-
-  @override
-  String get proveedorEjecucionMarcarAvance => 'Marcar avance';
-
-  @override
-  String get proveedorEjecucionFinalizarServicio => 'Finalizar servicio';
-
-  @override
-  String get proveedorEjecucionEscribeNumeroMayorCero =>
-      'Escribe un número mayor a cero.';
-
-  @override
-  String get proveedorEjecucionPuedePasarLasHectareas =>
-      'No puede ser mayor que las hectáreas del servicio.';
-
-  @override
-  String get proveedorEjecucionPuedePasar100 => 'No puede ser mayor que 100 %.';
-
-  @override
-  String get proveedorEjecucionHectareas => 'Hectáreas';
-
-  @override
-  String get proveedorEjecucionPorcentaje => 'Porcentaje';
-
-  @override
-  String get proveedorEjecucionHectareasEjecutadasTotal =>
-      'Hectáreas ejecutadas en total';
-
-  @override
-  String get proveedorEjecucionPorcentajeEjecutadoTotal =>
-      'Porcentaje ejecutado en total';
-
-  @override
-  String get proveedorEjecucionMenosQueUltimoAvance =>
-      'Es menos que tu último avance. Cuéntanos por qué lo corriges.';
-
-  @override
-  String get proveedorEjecucionMotivoCorreccion => 'Motivo de la corrección';
-
-  @override
-  String get proveedorEjecucionMotivoObligatorio => 'El motivo es obligatorio.';
-
-  @override
-  String get proveedorEjecucionNotaOpcional => 'Nota (opcional)';
-
-  @override
-  String get proveedorEjecucionGuardarAvance => 'Guardar avance';
-
-  @override
-  String get proveedorEjecucionEscribeLasHectareasRealmente =>
-      'Escribe las hectáreas realmente ejecutadas.';
-
-  @override
-  String get proveedorEjecucionFinalizarServicio2 => 'Finalizar el servicio';
-
-  @override
-  String get proveedorEjecucionConfirmaLasHectareasQue =>
-      'Confirma las hectáreas que realmente ejecutaste. El precio final es hectáreas ejecutadas por el precio acordado.';
-
-  @override
-  String get proveedorEjecucionHectareasEjecutadas => 'Hectáreas ejecutadas';
-
-  @override
-  String proveedorEjecucionPagar(
-    String monto,
-    String ha,
-    String precioHaAcordado,
-  ) {
-    return 'A pagar: $monto ($ha × $precioHaAcordado)';
-  }
-
-  @override
-  String get proveedorEjecucionFinalizar => 'Finalizar';
-
-  @override
-  String get proveedorEjecucionPrecioFinalPagar => 'Precio final a pagar';
-
-  @override
-  String get proveedorEjecucionPrecioEstimado => 'Precio estimado';
-
-  @override
-  String get proveedorEjecucionCalculando => 'Calculando…';
-
-  @override
-  String get proveedorEjecucionHectareasEjecutadasPorPrecio =>
-      'Hectáreas ejecutadas por el precio acordado.';
-
-  @override
-  String get proveedorEjecucionClientePagaDirectamenteApp =>
-      'El cliente te paga directamente: la app no cobra.';
-
-  @override
-  String get proveedorEjecucionUnaEstimacionHechaEste =>
-      'Es una estimación hecha en este teléfono. Agrocom confirma el monto final cuando haya señal.';
-
-  @override
-  String get proveedorEjecucionCompartiendoUbicacion =>
-      'Compartiendo tu ubicación';
-
-  @override
-  String get proveedorEjecucionSinSenalReanudaSola =>
-      'Sin señal: se reanuda sola. Nada se guarda en el teléfono.';
-
-  @override
-  String get proveedorEjecucionClienteUltimaPosicionMapa =>
-      'El cliente ve tu última posición en un mapa mientras esta pantalla esté abierta.';
-
-  @override
-  String get proveedorEjecucionUbicacionBloqueada => 'Ubicación bloqueada';
-
-  @override
-  String get proveedorEjecucionActivalaDesdeLosAjustes =>
-      'Actívala desde los ajustes del teléfono si quieres que el cliente vea dónde estás.';
-
-  @override
-  String get proveedorEjecucionUbicacionDelTelefonoEsta =>
-      'La ubicación del teléfono está apagada';
-
-  @override
-  String get proveedorEjecucionEnciendelaParaQueCliente =>
-      'Enciéndela para que el cliente vea tu última posición.';
-
-  @override
-  String get proveedorEjecucionDileClienteDondeEstas =>
-      'Dile al cliente dónde estás';
-
-  @override
-  String get proveedorEjecucionAceptasCompartimosUltimaPosicion =>
-      'Si lo aceptas, compartimos tu última posición con el cliente mientras el servicio esté en ejecución y esta pantalla abierta. Se deja de compartir al cerrarla o al finalizar. No guardamos tu recorrido.';
-
-  @override
-  String get proveedorEjecucionCompartirUbicacion => 'Compartir mi ubicación';
-
-  @override
-  String proveedorEjecucionUltimaVez(String ultimaEn) {
-    return 'Última vez $ultimaEn';
-  }
-
-  @override
   String get proveedorEjecucionPrecioAcordado => 'Precio acordado';
 
   @override
   String proveedorEjecucionPor(String precioHaAcordado) {
     return '$precioHaAcordado por ha';
   }
-
-  @override
-  String get proveedorEjecucionFecha => 'Fecha';
 
   @override
   String proveedorEjecucionAl(String ventanaDesde, String ventanaHasta) {
@@ -4220,6 +4013,107 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get proveedorEjecucionPudimosGuardarloIntentaNuevo =>
       'No pudimos guardarlo. Vuelve a intentarlo.';
+
+  @override
+  String get contratoRescindidoEstado => 'Contrato rescindido';
+
+  @override
+  String get contratoElAcuerdo => 'Lo acordado';
+
+  @override
+  String get contratoMontoAcordado => 'Monto acordado';
+
+  @override
+  String get contratoPeriodo => 'Periodo';
+
+  @override
+  String get contratoAcuerdoEnPersona =>
+      'Cómo y cuándo se trabaja el lote lo acuerdas en persona con el cliente. Agrocom registra el contrato, no acompaña el trabajo.';
+
+  @override
+  String get contratoPasarEnTrabajo => 'Pasar a «En trabajo»';
+
+  @override
+  String get contratoYaEnTrabajo =>
+      'Estás en «En trabajo»: no recibes notificaciones de nuevas solicitudes hasta que vuelvas a «Disponible».';
+
+  @override
+  String get contratoRescindir => 'Rescindir contrato';
+
+  @override
+  String get contratoRescindirTitulo => '¿Rescindir el contrato?';
+
+  @override
+  String get contratoRescindirAviso =>
+      'Rescindir baja tu calificación. El cliente podrá calificarte.';
+
+  @override
+  String get contratoMotivo => 'Motivo';
+
+  @override
+  String contratoMotivoAyuda(int minimo, int maximo) {
+    return 'Cuéntale al cliente qué pasó, de $minimo a $maximo caracteres.';
+  }
+
+  @override
+  String contratoMotivoCorto(int minimo) {
+    return 'Escribe al menos $minimo caracteres.';
+  }
+
+  @override
+  String get contratoVolver => 'Volver';
+
+  @override
+  String get contratoRescindidoAviso =>
+      'Rescindiste el contrato. Ya puedes calificar al cliente.';
+
+  @override
+  String get contratoSinRed =>
+      'No hay conexión. No se guardó nada: conéctate y vuelve a intentarlo.';
+
+  @override
+  String get contratoErrorGenerico =>
+      'No pudimos completar la acción. Vuelve a intentarlo en un momento.';
+
+  @override
+  String get contratoNoPermiteRescindir =>
+      'Este contrato ya no se puede rescindir. Vuelve a la lista de servicios y actualiza.';
+
+  @override
+  String get contratoCalificarCliente => 'Calificar al cliente';
+
+  @override
+  String get contratoCalificarTitulo => '¿Cómo fue trabajar con este cliente?';
+
+  @override
+  String get contratoCalificarEtiquetas => '¿Qué destacas? (opcional)';
+
+  @override
+  String get contratoCalificarComentario => 'Comentario (opcional)';
+
+  @override
+  String get contratoCalificarEnviar => 'Enviar calificación';
+
+  @override
+  String get contratoCalificarReintentar => 'Reintentar';
+
+  @override
+  String get contratoCalificarGracias =>
+      'Gracias. Tu calificación quedó registrada.';
+
+  @override
+  String get contratoCalificado => 'Ya calificaste a este cliente';
+
+  @override
+  String contratoServiciosEnEjecucion(int cantidad) {
+    String _temp0 = intl.Intl.pluralLogic(
+      cantidad,
+      locale: localeName,
+      other: '$cantidad contratos en ejecución',
+      one: '1 contrato en ejecución',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get proveedorAccesoPudimosAchicarEsaFoto =>
@@ -4338,11 +4232,6 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String proveedorEjecucionDeCultivo(String cultivo) {
     return ' de $cultivo';
-  }
-
-  @override
-  String proveedorEjecucionPendientesSufijo(int cantidad) {
-    return ', $cantidad por subir';
   }
 
   @override
@@ -4506,16 +4395,6 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String solicitudesAvanceHectareas(String ejecutadas, String total) {
     return '$ejecutadas / $total ha';
-  }
-
-  @override
-  String proveedorEjecucionDeTotal(String ejecutadas, String total) {
-    return '$ejecutadas de $total';
-  }
-
-  @override
-  String proveedorEjecucionHectareasPorPrecio(String hectareas, String precio) {
-    return '$hectareas × $precio por ha';
   }
 
   @override
@@ -4980,6 +4859,12 @@ class AppLocalizationsEs extends AppLocalizations {
   String get mapaHojaVerMapa => 'Ver el mapa';
 
   @override
+  String get mapaAmpliar => 'Ampliar mapa';
+
+  @override
+  String get mapaReducir => 'Reducir mapa';
+
+  @override
   String get buscadorLugarMarcador => 'Municipio o localidad';
 
   @override
@@ -5142,11 +5027,11 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get capacidadesPilotoSinSenal =>
-      'Trabaja sin señal en el lote: lo que registras se envía cuando vuelve la red.';
+      'Habla con el cliente por el chat y consulta los datos de tu contrato.';
 
   @override
   String get capacidadesPilotoRegistro =>
-      'Marca el inicio, el avance y el cierre con fotos y las hectáreas ejecutadas.';
+      'Pasa a «En trabajo» a mano y rescinde el contrato si hace falta.';
 
   @override
   String get capacidadesPilotoCalificaciones =>
@@ -6458,21 +6343,6 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String trabajoPorciento(String valor) {
-    return '$valor %';
-  }
-
-  @override
-  String get trabajoSyncTodoEnviado => 'Todo enviado';
-
-  @override
-  String get trabajoSyncTodoEnviadoDetalle =>
-      'Lo que registraste en el lote ya le llegó a Agrocom.';
-
-  @override
-  String get trabajoDejarDeCompartir => 'Dejar de compartir';
-
-  @override
   String get trabajoEscribirAlCliente => 'Escribir al cliente';
 
   @override
@@ -6480,9 +6350,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get trabajoDatosDelServicio => 'Datos del servicio';
-
-  @override
-  String get trabajoAccionesTitulo => 'En el lote';
 
   @override
   String get trabajoChatAutorCliente => 'El cliente';
@@ -6953,15 +6820,54 @@ class AppLocalizationsEs extends AppLocalizations {
   String get ajustesPermisos => 'Permisos del teléfono';
 
   @override
-  String get ajustesAcercaDe => 'Acerca de la app';
+  String get ajustesAcercaDe => 'Acerca de DronAgro';
 
   @override
   String get ajustesNombrePiloto => 'DronAgro Piloto';
 
   @override
-  String ajustesVersion(String version) {
+  String get acercaTitulo => 'Acerca de DronAgro';
+
+  @override
+  String get acercaDescripcion =>
+      'DronAgro conecta a quien necesita fumigar con drones con pilotos que ofrecen el servicio. Agrocom es el titular.';
+
+  @override
+  String acercaVersion(String version, String build) {
+    return 'Versión $version (build $build)';
+  }
+
+  @override
+  String acercaVersionSinBuild(String version) {
     return 'Versión $version';
   }
+
+  @override
+  String get acercaVersionCargando => 'Leyendo la versión de la app';
+
+  @override
+  String get acercaVersionNoDisponible =>
+      'No pudimos leer la versión de la app.';
+
+  @override
+  String get acercaGrupoLegal => 'Información legal';
+
+  @override
+  String get acercaLicencias => 'Licencias de código abierto';
+
+  @override
+  String get acercaCopyright => '© 2026 Agrocom';
+
+  @override
+  String get acercaLegalCargando => 'Cargando…';
+
+  @override
+  String get acercaLegalSinConexion =>
+      'Sin conexión. Conéctate para leer los documentos y vuelve a intentarlo.';
+
+  @override
+  String get acercaLegalError =>
+      'No pudimos cargar los documentos. Vuelve a intentarlo en unos minutos.';
 
   @override
   String get perfilGrupoActividad => 'Actividad';

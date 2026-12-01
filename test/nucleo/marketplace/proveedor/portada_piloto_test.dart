@@ -59,10 +59,16 @@ void main() {
     await tester.pumpWidget(
       _app(PortadaPilotoPantalla(alEntrar: () {}, alRegistrarse: () {})),
     );
-    expect(find.textContaining('Trabaja sin señal'), findsNothing);
+    expect(
+      find.textContaining('Habla con el cliente por el chat'),
+      findsNothing,
+    );
     await tester.tap(find.byKey(const Key('portada-piloto-capacidades')));
     await tester.pumpAndSettle();
-    expect(find.textContaining('Trabaja sin señal'), findsOneWidget);
+    expect(
+      find.textContaining('Habla con el cliente por el chat'),
+      findsOneWidget,
+    );
     expect(find.textContaining('Ofrece tu precio'), findsOneWidget);
   });
 
