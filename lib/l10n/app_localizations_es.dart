@@ -6864,7 +6864,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get acercaLegalError =>
-      'No pudimos cargar los documentos. Vuelve a intentarlo en unos minutos.';
+      'No pudimos mostrar los documentos legales. Vuelve a intentarlo en unos minutos.';
 
   @override
   String get perfilGrupoActividad => 'Actividad';

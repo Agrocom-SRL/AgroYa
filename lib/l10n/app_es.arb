@@ -2137,7 +2137,7 @@
   "acercaCopyright": "© 2026 Agrocom",
   "acercaLegalCargando": "Cargando…",
   "acercaLegalSinConexion": "Sin conexión. Conéctate para leer los documentos y vuelve a intentarlo.",
-  "acercaLegalError": "No pudimos cargar los documentos. Vuelve a intentarlo en unos minutos.",
+  "acercaLegalError": "No pudimos mostrar los documentos legales. Vuelve a intentarlo en unos minutos.",
   "perfilGrupoActividad": "Actividad",
   "perfilGrupoMiTrabajo": "Mi trabajo",
   "perfilTelefono": "Teléfono",
