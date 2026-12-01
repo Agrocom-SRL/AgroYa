@@ -150,10 +150,10 @@ void main() {
       // Se lee como encabezado.
       final semantica = tester.getSemantics(find.text('Hola, Rodrigo'));
       expect(semantica.getSemanticsData().flagsCollection.isHeader, isTrue);
-      // Debajo de la fila de la disponibilidad y la campana, al margen.
+      // Encima de la disponibilidad, al margen.
       expect(
-        tester.getTopLeft(saludo).dy,
-        greaterThanOrEqualTo(tester.getRect(pastilla).bottom),
+        tester.getRect(saludo).bottom,
+        lessThanOrEqualTo(tester.getTopLeft(pastilla).dy),
       );
       expect(tester.getTopLeft(saludo).dx, tester.getTopLeft(pastilla).dx);
     });
