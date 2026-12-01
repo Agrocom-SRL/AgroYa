@@ -182,7 +182,8 @@ class EstadoCuentaPantalla extends StatelessWidget {
             texto: l10n.cuentaReenviar,
             tono: PaginaPerfilCampo.tonoPrincipal(context),
             anchoCompleto: true,
-            cargando: estado.reenviando,
+            enviando: estado.reenviando,
+            textoEnviando: l10n.envioReenviando,
             onPressed: () => cubit.reenviar(mensajeSinRed: l10n.cuentaSinRed),
           )
         : cuenta.debeSubirDocumentos

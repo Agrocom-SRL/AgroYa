@@ -13,6 +13,9 @@ import '../domain/ofertas_repositorio.dart';
 
 enum FaseOfertas { cargando, lista, noEncontrada, error }
 
+/// Qué respuesta viaja al servidor (el botón que la envió muestra el gerundio).
+enum AccionOferta { aceptar, contraofertar, rechazar }
+
 /// Qué pasó con la última respuesta, para que la pantalla lo diga.
 enum AvisoOfertas {
   contraofertaEnviada,
@@ -34,6 +37,7 @@ class OfertasEstado {
     this.filtrando = false,
     this.sinConexion = false,
     this.respondiendo,
+    this.accion,
     this.aviso,
     this.mensajeAviso,
     this.adjudicada = false,
@@ -52,6 +56,9 @@ class OfertasEstado {
 
   /// Id de la oferta cuya respuesta viaja al servidor.
   final String? respondiendo;
+
+  /// La respuesta en curso sobre [respondiendo].
+  final AccionOferta? accion;
   final AvisoOfertas? aviso;
   final String? mensajeAviso;
 
@@ -80,6 +87,7 @@ class OfertasEstado {
     bool? filtrando,
     bool? sinConexion,
     Object? respondiendo = _igual,
+    Object? accion = _igual,
     Object? aviso = _igual,
     Object? mensajeAviso = _igual,
     bool? adjudicada,
@@ -93,6 +101,7 @@ class OfertasEstado {
     respondiendo: identical(respondiendo, _igual)
         ? this.respondiendo
         : respondiendo as String?,
+    accion: identical(accion, _igual) ? this.accion : accion as AccionOferta?,
     aviso: identical(aviso, _igual) ? this.aviso : aviso as AvisoOfertas?,
     mensajeAviso: identical(mensajeAviso, _igual)
         ? this.mensajeAviso
@@ -219,6 +228,7 @@ class OfertasCubit extends Cubit<OfertasEstado> {
 
   Future<void> aceptar(OfertaRecibida oferta) => _responder(
     oferta,
+    AccionOferta.aceptar,
     () => _ofertas.aceptar(oferta.id),
     alTerminar: () => emit(state.copiarCon(adjudicada: true)),
   );
@@ -230,6 +240,7 @@ class OfertasCubit extends Cubit<OfertasEstado> {
     String? justificacionPrecio,
   }) => _responder(
     oferta,
+    AccionOferta.contraofertar,
     () => _ofertas.contraofertar(
       oferta.id,
       precioHa: precioHa,
@@ -245,12 +256,14 @@ class OfertasCubit extends Cubit<OfertasEstado> {
 
   Future<void> rechazar(OfertaRecibida oferta) => _responder(
     oferta,
+    AccionOferta.rechazar,
     () => _ofertas.rechazar(oferta.id),
     aviso: AvisoOfertas.rechazada,
   );
 
   Future<void> _responder(
     OfertaRecibida oferta,
+    AccionOferta tipo,
     Future<void> Function() accion, {
     AvisoOfertas? aviso,
     void Function()? alTerminar,
@@ -258,12 +271,17 @@ class OfertasCubit extends Cubit<OfertasEstado> {
     // Un segundo toque mientras viaja el primero no hace nada.
     if (state.respondiendo != null) return;
     emit(
-      state.copiarCon(respondiendo: oferta.id, aviso: null, mensajeAviso: null),
+      state.copiarCon(
+        respondiendo: oferta.id,
+        accion: tipo,
+        aviso: null,
+        mensajeAviso: null,
+      ),
     );
     try {
       await accion();
       if (isClosed) return;
-      emit(state.copiarCon(respondiendo: null, aviso: aviso));
+      emit(state.copiarCon(respondiendo: null, accion: null, aviso: aviso));
       alTerminar?.call();
       await _leer();
     } on OfertaCambio catch (e) {
@@ -273,6 +291,7 @@ class OfertasCubit extends Cubit<OfertasEstado> {
       emit(
         state.copiarCon(
           respondiendo: null,
+          accion: null,
           aviso: AvisoOfertas.cambio,
           mensajeAviso: e.mensaje,
         ),
@@ -281,13 +300,18 @@ class OfertasCubit extends Cubit<OfertasEstado> {
     } on SinConexion {
       if (isClosed) return;
       emit(
-        state.copiarCon(respondiendo: null, aviso: AvisoOfertas.sinConexion),
+        state.copiarCon(
+          respondiendo: null,
+          accion: null,
+          aviso: AvisoOfertas.sinConexion,
+        ),
       );
     } on OperacionRechazada catch (e) {
       if (isClosed) return;
       emit(
         state.copiarCon(
           respondiendo: null,
+          accion: null,
           aviso: AvisoOfertas.error,
           mensajeAviso: e.mensaje,
         ),

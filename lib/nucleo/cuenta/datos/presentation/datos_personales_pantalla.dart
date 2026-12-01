@@ -245,7 +245,8 @@ class _FormularioState extends State<_Formulario> {
         key: const Key('datos-guardar'),
         tono: PaginaPerfilCampo.tonoPrincipal(context),
         texto: t.datosPersonalesGuardar,
-        cargando: widget.guardando,
+        enviando: widget.guardando,
+        textoEnviando: t.envioGuardando,
         onPressed: _guardar,
       ),
     );

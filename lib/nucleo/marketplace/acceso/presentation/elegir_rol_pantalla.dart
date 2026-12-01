@@ -185,7 +185,7 @@ class _ElegirRolPantallaState extends State<ElegirRolPantalla> {
                         texto: l10n.marketplaceAccesoContinuarComo(
                           _rol.enBoton(l10n),
                         ),
-                        cargando: widget.cargando,
+                        enviando: widget.cargando,
                         onPressed: () => widget.alContinuar(_rol),
                       ),
                       const SizedBox(height: EspaciadoCampo.xs),

@@ -147,7 +147,7 @@ class _Estado extends StatelessWidget {
           texto: vigente ? l10n.cuentaConservarMiCuenta : l10n.cuentaContinuar,
           alto: ObjetivoTactilCampo.guantes,
           tono: PaginaPerfilCampo.tonoPrincipal(context),
-          cargando: enviando,
+          enviando: enviando,
           onPressed: vigente ? alConservar : alContinuar,
         ),
         const SizedBox(height: EspaciadoCampo.s),

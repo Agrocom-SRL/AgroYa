@@ -107,7 +107,12 @@ class _Lista extends StatelessWidget {
       ),
     );
     if (ok != true) return;
-    final r = await cubit.darDeBaja(c.id);
+    if (!context.mounted) return;
+    final r = await enviarConCarga(
+      context,
+      () => cubit.darDeBaja(c.id),
+      mensaje: t.envioQuitando,
+    );
     if (r is ContactoFallo) {
       mensajes.showSnackBar(
         SnackBar(

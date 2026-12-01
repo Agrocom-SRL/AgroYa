@@ -121,7 +121,7 @@ class _SolicitarCambioPantallaState extends State<SolicitarCambioPantalla> {
         key: const Key('solicitar-cambio-enviar'),
         tono: PaginaPerfilCampo.tonoPrincipal(context),
         texto: t.datosPersonalesEnviar,
-        cargando: _enviando,
+        enviando: _enviando,
         onPressed: _enviar,
       ),
     );

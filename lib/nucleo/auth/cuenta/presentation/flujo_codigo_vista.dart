@@ -424,7 +424,7 @@ class _FlujoCodigoVistaState extends State<FlujoCodigoVista> {
             BotonDestructivoCuenta(
               key: const Key('confirmar-codigo'),
               texto: widget.textoConfirmar,
-              cargando: estado.confirmando,
+              enviando: estado.confirmando,
               onPressed: () => _confirmar(cubit),
             )
           else
@@ -433,7 +433,7 @@ class _FlujoCodigoVistaState extends State<FlujoCodigoVista> {
               texto: widget.textoConfirmar,
               alto: ObjetivoTactilCampo.guantes,
               tono: widget.tonoConfirmar,
-              cargando: estado.confirmando,
+              enviando: estado.confirmando,
               onPressed: () => _confirmar(cubit),
             ),
           const SizedBox(height: EspaciadoCampo.s),

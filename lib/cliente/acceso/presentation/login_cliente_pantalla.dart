@@ -183,7 +183,8 @@ class _FormularioState extends State<_Formulario> {
                 BotonPrincipalMarketplace(
                   key: const Key('login-ingresar'),
                   texto: l10n.accesoIngresar,
-                  cargando: estado.enviando,
+                  enviando: estado.enviando,
+                  textoEnviando: l10n.envioIngresando,
                   onPressed: estado.enEspera ? null : _enviar,
                 ),
                 const SizedBox(height: EspaciadoCampo.xs),

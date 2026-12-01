@@ -180,7 +180,8 @@ class _HojaContactoState extends State<HojaContacto> {
               key: const ValueKey('contacto-guardar'),
               texto: t.contactosGuardar,
               tono: PaginaPerfilCampo.tonoPrincipal(context),
-              cargando: _enviando,
+              enviando: _enviando,
+              textoEnviando: t.envioGuardando,
               onPressed: _guardar,
             ),
             TextButton(

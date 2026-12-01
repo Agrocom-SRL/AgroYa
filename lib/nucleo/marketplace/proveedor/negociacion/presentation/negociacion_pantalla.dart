@@ -593,7 +593,8 @@ class _Pie extends StatelessWidget {
           key: const ValueKey('negociacion-aceptar'),
           texto: textoAceptar,
           alto: alto,
-          cargando: estado.enviando,
+          enviando: estado.enviando,
+          textoEnviando: l10n.envioAceptando,
           onPressed: alAceptar,
         );
         acciones = estado.pendiente == null
@@ -612,7 +613,8 @@ class _Pie extends StatelessWidget {
           key: const ValueKey('negociacion-aceptar'),
           texto: textoAceptar,
           alto: alto,
-          cargando: estado.enviando,
+          enviando: estado.enviando,
+          textoEnviando: l10n.envioAceptando,
           onPressed: alAceptar,
         );
       } else {
@@ -633,7 +635,7 @@ class _Pie extends StatelessWidget {
                 ? l10n.proveedorNegociacionReintentarPrecio(precio)
                 : l10n.proveedorNegociacionContraofertarPrecio(precio),
             alto: alto,
-            cargando: estado.enviando,
+            enviando: estado.enviando,
             onPressed: () => cubit.enviar(),
           ),
         );
