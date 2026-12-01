@@ -22,10 +22,14 @@ class SelectorImagenFalso implements SelectorImagen {
 
   /// Cuántas veces se pidió la cámara frontal (la selfie) y la galería.
   var selfies = 0;
+
+  /// Con `true`, el dispositivo no tiene cámara (un simulador).
+  bool sinCamara = false;
   var galeria = 0;
 
   @override
   Future<Uint8List?> tomarFoto() async {
+    if (sinCamara) throw const CamaraNoDisponible();
     llamadas++;
     return cancela ? null : fotoDePrueba;
   }
@@ -39,6 +43,7 @@ class SelectorImagenFalso implements SelectorImagen {
 
   @override
   Future<Uint8List?> tomarSelfie() async {
+    if (sinCamara) throw const CamaraNoDisponible();
     llamadas++;
     selfies++;
     return cancela ? null : fotoDePrueba;

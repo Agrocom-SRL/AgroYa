@@ -1335,6 +1335,7 @@
   "documentosUsarFoto": "Usar foto",
   "documentosSubiendo": "Enviando tu foto…",
   "documentosSelfieSinCamara": "Sin la cámara no podemos tomar tu selfie, y es obligatoria. La foto no se puede elegir de la galería.",
+  "documentosCamaraNoDisponible": "La cámara no está disponible en este dispositivo",
   "documentosVolverATomar": "Volver a tomar",
   "documentosEtapaFaltante": "Falta",
   "documentosEtapaSubiendo": "Subiendo",

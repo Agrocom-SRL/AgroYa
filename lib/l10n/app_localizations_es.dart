@@ -4256,6 +4256,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'Sin la cámara no podemos tomar tu selfie, y es obligatoria. La foto no se puede elegir de la galería.';
 
   @override
+  String get documentosCamaraNoDisponible =>
+      'La cámara no está disponible en este dispositivo';
+
+  @override
   String get documentosVolverATomar => 'Volver a tomar';
 
   @override

@@ -6883,6 +6883,12 @@ abstract class AppLocalizations {
   /// **'Sin la cámara no podemos tomar tu selfie, y es obligatoria. La foto no se puede elegir de la galería.'**
   String get documentosSelfieSinCamara;
 
+  /// No description provided for @documentosCamaraNoDisponible.
+  ///
+  /// In es, this message translates to:
+  /// **'La cámara no está disponible en este dispositivo'**
+  String get documentosCamaraNoDisponible;
+
   /// No description provided for @documentosVolverATomar.
   ///
   /// In es, this message translates to:

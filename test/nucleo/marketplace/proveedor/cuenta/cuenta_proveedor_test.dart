@@ -336,6 +336,24 @@ void main() {
       expect(repo.subidos.single.tipo, TipoDocumentoProveedor.selfie);
     });
 
+    test(
+      'sin cámara (simulador): avisa y la selfie no cae a la galería',
+      () async {
+        selector.sinCamara = true;
+        final foto = await cubit.tomar(
+          TipoDocumentoProveedor.selfie,
+          alDenegar: () => fail('no es un permiso'),
+        );
+        expect(foto, isNull);
+        expect(
+          cubit.state.aviso,
+          'La cámara no está disponible en este dispositivo',
+        );
+        expect(selector.galeria, 0);
+        expect(repo.subidos, isEmpty);
+      },
+    );
+
     test('cancelar la cámara no envía nada', () async {
       selector.cancela = true;
       final foto = await cubit.tomar(

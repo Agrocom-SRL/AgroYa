@@ -177,6 +177,10 @@ class DocumentosCubit extends Cubit<DocumentosEstado> {
     } on PermisoCamaraDenegado {
       alDenegar();
       return null;
+    } on CamaraNoDisponible {
+      // Sin cámara (un simulador): se avisa; la selfie no cae a la galería.
+      _publicar(aviso: () => _l10n.documentosCamaraNoDisponible);
+      return null;
     } on FotoMuyPesada {
       _publicar(aviso: () => _l10n.fotoMuyPesada);
       return null;

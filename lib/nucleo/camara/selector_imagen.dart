@@ -13,6 +13,11 @@ class PermisoCamaraDenegado implements Exception {
   const PermisoCamaraDenegado();
 }
 
+/// El dispositivo no tiene cámara (un simulador): no hay nada que permitir.
+class CamaraNoDisponible implements Exception {
+  const CamaraNoDisponible();
+}
+
 abstract class SelectorImagen {
   /// `null` si la persona canceló.
   Future<Uint8List?> tomarFoto();
@@ -41,6 +46,7 @@ class SelectorImagenImagePicker implements SelectorImagen {
       return bytes;
     } on PlatformException catch (e) {
       if (e.code == 'camera_access_denied') throw const PermisoCamaraDenegado();
+      if (e.code == 'no_available_camera') throw const CamaraNoDisponible();
       rethrow;
     }
   }
