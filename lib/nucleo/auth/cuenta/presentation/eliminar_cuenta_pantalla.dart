@@ -178,6 +178,7 @@ class _Explicacion extends StatelessWidget {
         _Lista(
           titulo: l10n.cuentaEliminarQueSeBorra,
           icono: Icons.delete_outline_rounded,
+          peligro: true,
           lineas: TextosCuentaSeguridad.seBorra(l10n),
         ),
         const SizedBox(height: EspaciadoCampo.l),
@@ -244,10 +245,12 @@ class _Lista extends StatelessWidget {
     required this.titulo,
     required this.icono,
     required this.lineas,
+    this.peligro = false,
   });
 
   final String titulo;
   final IconData icono;
+  final bool peligro;
   final List<String> lineas;
 
   @override
@@ -259,7 +262,7 @@ class _Lista extends StatelessWidget {
         children: [
           Row(
             children: [
-              IconoBurbujaCampo(icono),
+              IconoBurbujaCampo(icono, peligro: peligro),
               const SizedBox(width: EspaciadoCampo.m),
               Expanded(
                 child: Semantics(
@@ -290,8 +293,8 @@ class _Lista extends StatelessWidget {
   }
 }
 
-/// Botón de acción irreversible: con borde y texto en el color de error, sin
-/// relleno, nunca el verde de acento.
+/// Botón de acción irreversible: borde en el color de error sobre un relleno
+/// tonal de error suave, nunca el verde de acento.
 class BotonDestructivoCuenta extends StatelessWidget {
   const BotonDestructivoCuenta({
     required this.texto,
@@ -318,8 +321,10 @@ class BotonDestructivoCuenta extends StatelessWidget {
           onPressed: cargando ? null : onPressed,
           style: OutlinedButton.styleFrom(
             minimumSize: const Size(64, ObjetivoTactilCampo.guantes),
-            foregroundColor: paleta.error,
-            disabledForegroundColor: paleta.error,
+            backgroundColor: paleta.errorContenedor,
+            disabledBackgroundColor: paleta.errorContenedor,
+            foregroundColor: paleta.sobreErrorContenedor,
+            disabledForegroundColor: paleta.sobreErrorContenedor,
             side: BorderSide(color: paleta.error, width: 1.5),
           ),
           child: cargando
@@ -327,7 +332,7 @@ class BotonDestructivoCuenta extends StatelessWidget {
                   dimension: 22,
                   child: CircularProgressIndicator(
                     strokeWidth: 2.5,
-                    color: paleta.error,
+                    color: paleta.sobreErrorContenedor,
                   ),
                 )
               : Text(texto),

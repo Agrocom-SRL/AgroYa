@@ -180,6 +180,7 @@ class AccionesFotoPerfil extends StatelessWidget {
                           ObjetivoTactilCampo.minimo,
                           ObjetivoTactilCampo.guantes,
                         ),
+                        iconColor: context.paleta.error,
                       ),
                       onPressed: cubit.quitar,
                       icon: const Icon(Icons.delete_outline_rounded),
@@ -272,6 +273,7 @@ Future<void> mostrarOpcionesFotoPerfil(BuildContext context) {
             _OpcionHoja(
               clave: const Key('foto-perfil-quitar-hoja'),
               icono: Icons.delete_outline_rounded,
+              peligro: true,
               texto: l10n.fotoPerfilQuitarFoto,
               alToque: () {
                 Navigator.pop(hoja);
@@ -291,9 +293,11 @@ class _OpcionHoja extends StatelessWidget {
     required this.icono,
     required this.texto,
     required this.alToque,
+    this.peligro = false,
   });
 
   final Key clave;
+  final bool peligro;
   final IconData icono;
   final String texto;
   final VoidCallback alToque;
@@ -302,7 +306,10 @@ class _OpcionHoja extends StatelessWidget {
   Widget build(BuildContext context) => ListTile(
     key: clave,
     minTileHeight: ObjetivoTactilCampo.guantes,
-    leading: Icon(icono, color: context.paleta.acentoTexto),
+    leading: Icon(
+      icono,
+      color: peligro ? context.paleta.error : context.paleta.acentoTexto,
+    ),
     title: Text(texto),
     onTap: alToque,
   );
