@@ -7,7 +7,9 @@ import '../../../../ui/componentes/componentes_campo.dart';
 import '../../../../ui/paleta_campo.dart';
 import '../../../../ui/tipografia_campo.dart';
 import '../../../../ui/tokens_campo.dart';
+import '../../../dominio/dominio.dart' show FotoTerreno;
 import '../../../precio/presentation/campo_justificacion_precio.dart';
+import '../../../terrenos/presentation/visor_fotos_terreno.dart';
 import '../../../ui/boton_principal_marketplace.dart';
 import '../../../ui/marketplace_ui.dart';
 import '../domain/negociacion.dart';
@@ -214,6 +216,10 @@ class _Cuerpo extends StatelessWidget {
               ),
               const SizedBox(height: EspaciadoCampo.xl),
             ],
+            if (estado.solicitud?.terreno?.fotos.isNotEmpty ?? false) ...[
+              _FotosTerreno(fotos: estado.solicitud!.terreno!.fotos),
+              const SizedBox(height: EspaciadoCampo.xl),
+            ],
             _Rondas(estado: estado),
             const SizedBox(height: EspaciadoCampo.xl),
             Semantics(
@@ -253,6 +259,39 @@ class _Cuerpo extends StatelessWidget {
           ],
         );
     }
+  }
+}
+
+/// Las fotos del terreno que subió el cliente, en el mosaico común: ayudan a
+/// decidir el precio. Solo el estado del terreno, sin datos de la persona.
+class _FotosTerreno extends StatelessWidget {
+  const _FotosTerreno({required this.fotos});
+
+  final List<FotoTerreno> fotos;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Semantics(
+          header: true,
+          child: Text(
+            l10n.terrenosFotosDelTerreno,
+            style: TipografiaCampo.etiqueta.copyWith(
+              color: context.paleta.textoSecundario,
+            ),
+          ),
+        ),
+        const SizedBox(height: EspaciadoCampo.s),
+        GaleriaTerreno(
+          key: const ValueKey('negociacion-fotos-terreno'),
+          fotos: fotos,
+          aspecto: 1.6,
+        ),
+      ],
+    );
   }
 }
 

@@ -112,18 +112,41 @@ class NuevaPropiedadEstado {
 /// la devuelve, y la crea quien la pidió (el flujo de publicar la registra
 /// al publicar). La validación que manda es la del servidor: aquí solo se
 /// lee el número y se pide lo mínimo para enviar.
+///
+/// Con [editar] el formulario arranca con los datos de esa propiedad y lo
+/// que se guarda la corrige (`PUT`) en vez de crear otra: el lote devuelto
+/// conserva su id.
 class NuevaPropiedadCubit extends Cubit<NuevaPropiedadEstado> {
   NuevaPropiedadCubit({
     required Future<List<String>> Function() cultivos,
     required GeoPunto inicial,
     required this.zonaMarcada,
     this.guardar,
+    this.editar,
     DateTime Function()? reloj,
     String? claveIdempotencia,
   }) : _cultivos = cultivos,
        _reloj = reloj ?? DateTime.now,
        claveIdempotencia = claveIdempotencia ?? const Uuid().v4(),
-       super(NuevaPropiedadEstado(ubicacion: inicial));
+       super(
+         editar == null
+             ? NuevaPropiedadEstado(ubicacion: inicial)
+             : estadoDe(editar),
+       );
+
+  /// La propiedad que se corrige; `null` al agregar una nueva.
+  final Propiedad? editar;
+
+  /// El formulario con los datos de [p], tal como se escriben.
+  static NuevaPropiedadEstado estadoDe(Propiedad p) => NuevaPropiedadEstado(
+    ubicacion: p.ubicacion,
+    nombre: p.nombre,
+    hectareas: '${p.hectareas}',
+    cultivo: p.cultivo.isEmpty ? null : p.cultivo,
+    terreno: p.terreno ?? TipoTerreno.limpio,
+    distancia: p.distanciaKm == null ? '' : '${p.distanciaKm}',
+    accesos: p.accesos ?? '',
+  );
 
   /// Nace al abrir el formulario y viaja en cada intento de guardar: un
   /// reintento tras perder la respuesta no crea otra propiedad.
@@ -174,9 +197,9 @@ class NuevaPropiedadCubit extends Cubit<NuevaPropiedadEstado> {
     final accesos = s.accesos.trim();
     return PropiedadNueva(
       lote: Lote(
-        id: 'lote-${_reloj().microsecondsSinceEpoch}',
+        id: editar?.id ?? 'lote-${_reloj().microsecondsSinceEpoch}',
         nombre: s.nombre.trim(),
-        zona: zonaMarcada,
+        zona: editar?.lote.zona ?? zonaMarcada,
         cultivo: s.cultivo ?? '',
         hectareas: ha,
         poligono: [s.ubicacion],

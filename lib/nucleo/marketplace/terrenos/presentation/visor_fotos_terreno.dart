@@ -3,6 +3,8 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 
 import '../../../../l10n/app_localizations.dart';
+import '../../../ui/componentes/galeria_fotos_campo.dart';
+import '../../../ui/componentes/visor_fotos_campo.dart';
 import '../../../ui/paleta_campo.dart';
 import '../../../ui/tokens_campo.dart';
 import '../../dominio/dominio.dart';
@@ -11,13 +13,56 @@ import 'imagen_terreno.dart';
 /// Una foto para mostrar: la elegida en el celular o la del servidor.
 typedef ImagenParaVer = ({Uint8List? bytes, String? url});
 
-/// Las fotos del terreno que el cliente subió, en una tira horizontal, para
-/// que el piloto vea el estado antes de ofertar. Sin fotos lo dice, en vez
-/// de dejar un hueco. Un toque abre la foto a pantalla completa.
-class VisorFotosTerreno extends StatelessWidget {
-  const VisorFotosTerreno({required this.fotos, super.key});
+/// «Foto 2 de 5 del terreno: descripción», lo que lee el lector de pantalla.
+String _etiquetaFoto(
+  AppLocalizations l10n,
+  int indice,
+  int total,
+  String? descripcion,
+) => l10n.terrenosFotoSemantica(
+  indice + 1,
+  total,
+  descripcion == null || descripcion.isEmpty
+      ? ''
+      : l10n.terrenosFotoDescripcionSufijo(descripcion),
+);
+
+/// Las fotos del terreno del servidor como fotos de la galería común.
+List<FotoGaleriaCampo> fotosDeTerreno(
+  AppLocalizations l10n,
+  List<FotoTerreno> fotos,
+) => [
+  for (final (i, f) in fotos.indexed)
+    FotoGaleriaCampo(
+      imagen: (ajuste) => ImagenTerreno(url: f.url, fit: ajuste),
+      descripcion: _etiquetaFoto(l10n, i, fotos.length, f.descripcion),
+    ),
+];
+
+/// Las fotos del terreno en el mosaico común ([GaleriaFotosCampo]); un toque
+/// abre el visor. Sin fotos no pinta nada.
+class GaleriaTerreno extends StatelessWidget {
+  const GaleriaTerreno({required this.fotos, this.aspecto, super.key});
 
   final List<FotoTerreno> fotos;
+  final double? aspecto;
+
+  @override
+  Widget build(BuildContext context) => GaleriaFotosCampo(
+    claveBase: 'visor-foto',
+    aspecto: aspecto,
+    fotos: fotosDeTerreno(AppLocalizations.of(context), fotos),
+  );
+}
+
+/// Las fotos del terreno que el cliente subió, en mosaico, para que el piloto
+/// vea el estado antes de ofertar. Sin fotos lo dice, en vez de dejar un
+/// hueco. Un toque abre la foto a pantalla completa.
+class VisorFotosTerreno extends StatelessWidget {
+  const VisorFotosTerreno({required this.fotos, this.aspecto, super.key});
+
+  final List<FotoTerreno> fotos;
+  final double? aspecto;
 
   @override
   Widget build(BuildContext context) {
@@ -39,110 +84,30 @@ class VisorFotosTerreno extends StatelessWidget {
             style: texto.bodyMedium?.copyWith(color: paleta.textoSecundario),
           )
         else
-          SizedBox(
-            height: 120,
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              itemCount: fotos.length,
-              separatorBuilder: (_, _) =>
-                  const SizedBox(width: EspaciadoCampo.s),
-              itemBuilder: (context, i) => Semantics(
-                image: true,
-                button: true,
-                label: l10n.terrenosFotoSemantica(
-                  i + 1,
-                  fotos.length,
-                  fotos[i].descripcion == null
-                      ? ''
-                      : l10n.terrenosFotoDescripcionSufijo(
-                          fotos[i].descripcion!,
-                        ),
-                ),
-                excludeSemantics: true,
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(RadioCampo.media),
-                  child: InkWell(
-                    key: Key('visor-foto-$i'),
-                    onTap: () => abrirVisorFotos(context, [
-                      for (final f in fotos) (bytes: null, url: f.url),
-                    ], i),
-                    child: SizedBox(
-                      width: 160,
-                      height: 120,
-                      child: ImagenTerreno(url: fotos[i].url),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
+          GaleriaTerreno(fotos: fotos, aspecto: aspecto),
       ],
     );
   }
 }
 
-/// Abre las fotos a pantalla completa, con zoom y desplazamiento entre
-/// ellas.
+/// Abre las fotos (las elegidas en el celular o las del servidor) a pantalla
+/// completa, con zoom y desplazamiento entre ellas.
 void abrirVisorFotos(
   BuildContext context,
   List<ImagenParaVer> fotos,
   int inicial,
 ) {
-  Navigator.of(context).push(
-    MaterialPageRoute<void>(
-      fullscreenDialog: true,
-      builder: (_) => _PantallaVisor(fotos: fotos, inicial: inicial),
-    ),
+  final l10n = AppLocalizations.of(context);
+  abrirVisorFotosCampo(
+    context,
+    inicial: inicial,
+    fotos: [
+      for (final (i, f) in fotos.indexed)
+        FotoGaleriaCampo(
+          imagen: (ajuste) =>
+              ImagenTerreno(bytes: f.bytes, url: f.url, fit: ajuste),
+          descripcion: _etiquetaFoto(l10n, i, fotos.length, null),
+        ),
+    ],
   );
-}
-
-class _PantallaVisor extends StatefulWidget {
-  const _PantallaVisor({required this.fotos, required this.inicial});
-
-  final List<ImagenParaVer> fotos;
-  final int inicial;
-
-  @override
-  State<_PantallaVisor> createState() => _PantallaVisorState();
-}
-
-class _PantallaVisorState extends State<_PantallaVisor> {
-  late final _controlador = PageController(initialPage: widget.inicial);
-  late int _actual = widget.inicial;
-
-  @override
-  void dispose() {
-    _controlador.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.terrenosFoto(_actual + 1, widget.fotos.length)),
-        leading: IconButton(
-          tooltip: l10n.terrenosCerrar,
-          icon: const Icon(Icons.close_rounded),
-          onPressed: () => Navigator.of(context).pop(),
-        ),
-      ),
-      body: PageView.builder(
-        controller: _controlador,
-        itemCount: widget.fotos.length,
-        onPageChanged: (i) => setState(() => _actual = i),
-        itemBuilder: (context, i) => InteractiveViewer(
-          maxScale: 4,
-          child: Center(
-            child: ImagenTerreno(
-              bytes: widget.fotos[i].bytes,
-              url: widget.fotos[i].url,
-              fit: BoxFit.contain,
-            ),
-          ),
-        ),
-      ),
-    );
-  }
 }

@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../../nucleo/marketplace/dominio/proveedor.dart' show TipoProveedor;
+import '../../../nucleo/marketplace/terrenos/presentation/visor_fotos_terreno.dart';
 import '../../../nucleo/marketplace/ui/marketplace_ui.dart';
 import '../../../nucleo/ui/componentes/componentes_campo.dart';
 import '../../../nucleo/ui/paleta_campo.dart';
@@ -376,6 +377,29 @@ class _ListaState extends State<_Lista> {
                     },
                   ),
                 ),
+              if (s.lote.fotos.isNotEmpty)
+                separado(
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Semantics(
+                        header: true,
+                        child: Text(
+                          l10n.galeriaFotosPropiedad,
+                          style: TipografiaCampo.etiquetaCampo.copyWith(
+                            color: context.paleta.textoSecundario,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: EspaciadoCampo.s),
+                      GaleriaTerreno(
+                        key: const ValueKey('ofertas-fotos-propiedad'),
+                        fotos: s.lote.fotos,
+                        aspecto: 1.6,
+                      ),
+                    ],
+                  ),
+                ),
               if (!cerradaLaSolicitud &&
                   (vigentes.isNotEmpty || estado.filtros.hayFiltros))
                 separado(
@@ -680,22 +704,22 @@ class _Detalle extends StatelessWidget {
         ],
         if (p.fotosDron.isNotEmpty) ...[
           const SizedBox(height: EspaciadoCampo.m),
-          SizedBox(
-            height: 72,
-            child: ListView(
-              scrollDirection: Axis.horizontal,
-              children: [
-                for (final f in p.fotosDron) ...[
-                  FotoRemota(
-                    ruta: f.ruta,
-                    ancho: 96,
-                    alto: 72,
-                    etiqueta: l10n.ofertasFotoDelDron(p.dron),
-                  ),
-                  const SizedBox(width: EspaciadoCampo.s),
-                ],
-              ],
-            ),
+          Text(l10n.galeriaFotosDron, style: estiloEtiqueta),
+          const SizedBox(height: EspaciadoCampo.s),
+          GaleriaFotosCampo(
+            key: ValueKey('fotos-dron-${o.id}'),
+            claveBase: 'foto-dron-${o.id}',
+            aspecto: 1.6,
+            fotos: [
+              for (final (i, f) in p.fotosDron.indexed)
+                FotoGaleriaCampo(
+                  imagen: (ajuste) =>
+                      FotoRemota(ruta: f.ruta, ajuste: ajuste, conMarco: false),
+                  descripcion:
+                      '${l10n.galeriaFotoNumero(i + 1, p.fotosDron.length)}: '
+                      '${l10n.ofertasFotoDelDron(p.dron)}',
+                ),
+            ],
           ),
         ],
         if (o.ronda.isNotEmpty) ...[

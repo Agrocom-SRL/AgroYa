@@ -59,6 +59,15 @@ class PropiedadesControladas implements PropiedadesRepositorio {
 
   final guardadas = <PropiedadNueva>[];
 
+  /// Lo que se corrigió con «Editar»: el id y los datos nuevos.
+  final actualizadas = <(String, PropiedadNueva)>[];
+
+  /// Con valor, actualizar falla con este error.
+  Object? falloActualizar;
+
+  /// Con valor, leer una propiedad falla con este error.
+  Object? falloPropiedad;
+
   @override
   Future<List<Propiedad>> propiedades() async {
     final p = pendiente;
@@ -66,6 +75,24 @@ class PropiedadesControladas implements PropiedadesRepositorio {
     final f = falloCarga;
     if (f != null) throw f;
     return fijas ?? await demo.propiedades();
+  }
+
+  @override
+  Future<Propiedad> propiedad(String id) async {
+    final f = falloPropiedad;
+    if (f != null) throw f;
+    for (final p in fijas ?? const <Propiedad>[]) {
+      if (p.id == id) return p;
+    }
+    return demo.propiedad(id);
+  }
+
+  @override
+  Future<Propiedad> actualizar(String id, PropiedadNueva datos) async {
+    actualizadas.add((id, datos));
+    final f = falloActualizar;
+    if (f != null) throw f;
+    return demo.actualizar(id, datos);
   }
 
   @override
