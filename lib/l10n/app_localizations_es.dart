@@ -1662,8 +1662,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String get solicitudesTotal => 'Total';
 
   @override
-  String solicitudesCalificasteCon(int puntajeDelCliente) {
-    return 'Calificaste con $puntajeDelCliente';
+  String solicitudesCalificasteEstrellas(int puntajeDelCliente) {
+    return 'Calificaste con $puntajeDelCliente de 5 estrellas';
   }
 
   @override
@@ -6766,6 +6766,9 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get nuevaPropiedadGuardarCambios => 'Guardar cambios';
+
+  @override
+  String get nuevaPropiedadSiguiente => 'Siguiente';
 
   @override
   String get paginaFalloSinConexion =>
