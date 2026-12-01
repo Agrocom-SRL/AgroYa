@@ -59,6 +59,7 @@ class FotoDelDron {
     required this.tipo,
     required this.estado,
     this.motivo,
+    this.urlMiniatura,
   });
 
   final int id;
@@ -67,6 +68,9 @@ class FotoDelDron {
   final String tipo;
   final EstadoFotoDron estado;
   final String? motivo;
+
+  /// Ruta del derivado chico de la foto (se pide con la sesión).
+  final String? urlMiniatura;
 }
 
 /// El dron es el «vehículo» del marketplace.
@@ -82,6 +86,11 @@ class Dron {
     required this.cicloMaximoBateria,
     this.aprobacion = EstadoAprobacion.aprobado,
     this.fotos = const [],
+    this.marca = '',
+    this.nombreModelo = '',
+    this.anio,
+    this.anchoPasadaM,
+    this.motivoEstado,
   });
 
   final String id;
@@ -100,6 +109,41 @@ class Dron {
 
   /// Las fotos que subió el proveedor, con su estado de revisión.
   final List<FotoDelDron> fotos;
+
+  /// Marca y modelo por separado (el formulario los edita aparte; [modelo]
+  /// es el nombre completo que se muestra).
+  final String marca;
+  final String nombreModelo;
+  final int? anio;
+
+  /// Ancho de pasada en metros, decimal exacto.
+  final Decimal? anchoPasadaM;
+
+  /// Motivo con el que un administrador rechazó o suspendió el dron.
+  final String? motivoEstado;
+
+  /// Una copia con otra aprobación, otras fotos o el motivo del rechazo.
+  Dron copiarCon({
+    EstadoAprobacion? aprobacion,
+    List<FotoDelDron>? fotos,
+    String? Function()? motivoEstado,
+  }) => Dron(
+    id: id,
+    matricula: matricula,
+    modelo: modelo,
+    capacidadLitros: capacidadLitros,
+    estado: estado,
+    propiedad: propiedad,
+    ciclosBateria: ciclosBateria,
+    cicloMaximoBateria: cicloMaximoBateria,
+    aprobacion: aprobacion ?? this.aprobacion,
+    fotos: fotos ?? this.fotos,
+    marca: marca,
+    nombreModelo: nombreModelo,
+    anio: anio,
+    anchoPasadaM: anchoPasadaM,
+    motivoEstado: motivoEstado != null ? motivoEstado() : this.motivoEstado,
+  );
 
   /// Fracción de vida útil de la batería ya consumida, de 0 a 1.
   double get desgasteBateria => cicloMaximoBateria == 0

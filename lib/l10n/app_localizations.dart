@@ -11302,6 +11302,174 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Subiendo documento…'**
   String get envioSubiendoDocumento;
+
+  /// No description provided for @proveedorDronAgregar.
+  ///
+  /// In es, this message translates to:
+  /// **'Agregar dron'**
+  String get proveedorDronAgregar;
+
+  /// No description provided for @proveedorDronEditar.
+  ///
+  /// In es, this message translates to:
+  /// **'Editar dron'**
+  String get proveedorDronEditar;
+
+  /// No description provided for @proveedorDronCorregir.
+  ///
+  /// In es, this message translates to:
+  /// **'Corregir dron'**
+  String get proveedorDronCorregir;
+
+  /// No description provided for @proveedorDronDatosTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Datos del dron'**
+  String get proveedorDronDatosTitulo;
+
+  /// No description provided for @proveedorDronFotosTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Fotos del dron'**
+  String get proveedorDronFotosTitulo;
+
+  /// No description provided for @proveedorDronFotosAyuda.
+  ///
+  /// In es, this message translates to:
+  /// **'Sube la foto frontal, la lateral y la de la placa de serie. Un administrador las revisa antes de aprobar tu dron.'**
+  String get proveedorDronFotosAyuda;
+
+  /// No description provided for @proveedorDronFotoOtra.
+  ///
+  /// In es, this message translates to:
+  /// **'Otra foto (opcional)'**
+  String get proveedorDronFotoOtra;
+
+  /// No description provided for @proveedorDronEnviarRevision.
+  ///
+  /// In es, this message translates to:
+  /// **'Enviar a revisión'**
+  String get proveedorDronEnviarRevision;
+
+  /// No description provided for @proveedorDronGuardarCambios.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar cambios'**
+  String get proveedorDronGuardarCambios;
+
+  /// No description provided for @proveedorDronCorregirReenviar.
+  ///
+  /// In es, this message translates to:
+  /// **'Corregir y reenviar'**
+  String get proveedorDronCorregirReenviar;
+
+  /// No description provided for @proveedorDronEnviandoRegistro.
+  ///
+  /// In es, this message translates to:
+  /// **'Enviando tu dron…'**
+  String get proveedorDronEnviandoRegistro;
+
+  /// No description provided for @proveedorDronGuardando.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardando tu dron…'**
+  String get proveedorDronGuardando;
+
+  /// No description provided for @proveedorDronNoPudimosGuardar.
+  ///
+  /// In es, this message translates to:
+  /// **'No pudimos guardar tu dron. Vuelve a intentarlo.'**
+  String get proveedorDronNoPudimosGuardar;
+
+  /// No description provided for @proveedorDronFaltanFotos.
+  ///
+  /// In es, this message translates to:
+  /// **'Faltan fotos: frontal, lateral y placa de serie.'**
+  String get proveedorDronFaltanFotos;
+
+  /// No description provided for @proveedorDronRegistradoTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Dron en revisión'**
+  String get proveedorDronRegistradoTitulo;
+
+  /// No description provided for @proveedorDronRegistradoDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Un administrador revisa tu dron y sus fotos. Cuando lo apruebe, podrás recibir ofertas con él.'**
+  String get proveedorDronRegistradoDetalle;
+
+  /// No description provided for @proveedorDronGuardadoTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambios guardados'**
+  String get proveedorDronGuardadoTitulo;
+
+  /// No description provided for @proveedorDronGuardadoDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu dron sigue en revisión.'**
+  String get proveedorDronGuardadoDetalle;
+
+  /// No description provided for @proveedorDronReenviadoTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Dron reenviado a revisión'**
+  String get proveedorDronReenviadoTitulo;
+
+  /// No description provided for @proveedorDronReenviadoDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Un administrador volverá a revisar tu dron con lo que corregiste.'**
+  String get proveedorDronReenviadoDetalle;
+
+  /// No description provided for @proveedorDronListo.
+  ///
+  /// In es, this message translates to:
+  /// **'Listo'**
+  String get proveedorDronListo;
+
+  /// No description provided for @proveedorDronMotivoRechazo.
+  ///
+  /// In es, this message translates to:
+  /// **'Motivo del rechazo: {motivo}'**
+  String proveedorDronMotivoRechazo(String motivo);
+
+  /// No description provided for @proveedorDronMotivo.
+  ///
+  /// In es, this message translates to:
+  /// **'Motivo: {motivo}'**
+  String proveedorDronMotivo(String motivo);
+
+  /// No description provided for @proveedorDronFotoRechazada.
+  ///
+  /// In es, this message translates to:
+  /// **'Foto rechazada: {motivo}'**
+  String proveedorDronFotoRechazada(String motivo);
+
+  /// No description provided for @proveedorDronAgregaTuPrimero.
+  ///
+  /// In es, this message translates to:
+  /// **'Agrega tu primer dron con el botón «+». Un administrador lo revisa y, al aprobarlo, podrás recibir ofertas.'**
+  String get proveedorDronAgregaTuPrimero;
+
+  /// No description provided for @proveedorDronAgregarPrimero.
+  ///
+  /// In es, this message translates to:
+  /// **'Agregar mi dron'**
+  String get proveedorDronAgregarPrimero;
+
+  /// No description provided for @proveedorDronFotoDeServidor.
+  ///
+  /// In es, this message translates to:
+  /// **'Foto {etiqueta} del dron, {estado}'**
+  String proveedorDronFotoDeServidor(String etiqueta, String estado);
+
+  /// No description provided for @proveedorDronPonerNumeroValido.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe un año de cuatro cifras.'**
+  String get proveedorDronPonerNumeroValido;
 }
 
 class _AppLocalizationsDelegate

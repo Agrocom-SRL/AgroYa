@@ -7,12 +7,14 @@ import '../tokens_campo.dart';
 /// `sobreAmbar`, la acción de agregar de la cabecera de una página
 /// (`PaginaPerfilCampo.acciones`). El ámbar es el 10 % de la atención: va en
 /// la única acción de la pantalla, nunca en un bloque grande. El lector de
-/// pantalla oye [etiqueta] como botón.
+/// pantalla oye [etiqueta] como botón. [lado] es 48 por defecto; en la app
+/// del piloto (guantes) se pasa `ObjetivoTactilCampo.guantes`, 56.
 class BotonIconoAmbarCampo extends StatelessWidget {
   const BotonIconoAmbarCampo({
     required this.icono,
     required this.etiqueta,
     required this.onPressed,
+    this.lado = ObjetivoTactilCampo.minimo,
     super.key,
   });
 
@@ -20,7 +22,8 @@ class BotonIconoAmbarCampo extends StatelessWidget {
   final String etiqueta;
   final VoidCallback? onPressed;
 
-  static const double lado = ObjetivoTactilCampo.minimo;
+  /// Diámetro del círculo, que es también su objetivo táctil.
+  final double lado;
 
   @override
   Widget build(BuildContext context) {
