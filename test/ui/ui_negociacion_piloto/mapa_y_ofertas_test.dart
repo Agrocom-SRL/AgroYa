@@ -597,12 +597,9 @@ void main() {
         find.byKey(const ValueKey('mercado-filtros-aplicados')),
         findsNothing,
       );
-      final caja = find.ancestor(
-        of: find.byKey(const ValueKey('mercado-buscar')),
-        matching: find.byWidgetPredicate(
-          (w) => w is DecoratedBox && w.decoration is BoxDecoration,
-        ),
-      );
+      // La caja se dibuja detrás del campo: el campo ocupa todo el alto
+      // táctil y la caja conserva su alto visible.
+      final caja = find.byKey(const ValueKey('mercado-buscar-caja'));
       final deco =
           tester.widget<DecoratedBox>(caja.first).decoration as BoxDecoration;
       expect(deco.border, Border.all(color: paleta(tester).borde));
@@ -634,15 +631,13 @@ void main() {
         ),
       );
       await esperar(tester);
-      final caja = find
-          .ancestor(
-            of: find.byKey(const ValueKey('mercado-buscar')),
-            matching: find.byWidgetPredicate(
-              (w) => w is DecoratedBox && w.decoration is BoxDecoration,
-            ),
-          )
-          .first;
+      final caja = find.byKey(const ValueKey('mercado-buscar-caja'));
       expect(tester.getSize(caja).height, 44);
+      // El campo, en cambio, cumple el objetivo táctil de 48 dp.
+      expect(
+        tester.getSize(find.byKey(const ValueKey('mercado-buscar'))).height,
+        greaterThanOrEqualTo(48),
+      );
       final deco =
           tester.widget<DecoratedBox>(caja).decoration as BoxDecoration;
       expect(deco.border, Border.all(color: paleta(tester).borde));

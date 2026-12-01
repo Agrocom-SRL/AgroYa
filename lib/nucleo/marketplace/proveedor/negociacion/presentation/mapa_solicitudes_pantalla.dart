@@ -700,67 +700,87 @@ class _BusquedaState extends State<_Busqueda> {
     final paleta = context.paleta;
     final lado = ladoTactilPiloto(context);
     final alto = paleta.esCampo ? math.min(lado, 56.0) : _Busqueda.altoVisible;
+    // Con texto grande la caja crece con su línea de texto, como antes.
+    final linea = TextPainter(
+      text: TextSpan(text: ' ', style: TipografiaCampo.cuerpo),
+      textDirection: TextDirection.ltr,
+      textScaler: MediaQuery.textScalerOf(context),
+    )..layout();
+    final altoCaja = math.max(alto, linea.height + 2 * EspaciadoCampo.s);
+    linea.dispose();
+    final tactil = math.max(lado, altoCaja);
+    // La caja se dibuja con su alto visible, pero el campo de texto ocupa
+    // todo el alto táctil: el objetivo táctil es el campo, no solo la caja.
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: _foco.requestFocus,
-      child: ConstrainedBox(
-        constraints: BoxConstraints(minHeight: math.max(lado, alto)),
-        child: Center(
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: paleta.superficie2,
-              borderRadius: BorderRadius.circular(RadioCampo.cuadro),
-              border: Border.all(color: paleta.borde),
-            ),
-            child: ConstrainedBox(
-              constraints: BoxConstraints(minHeight: alto),
-              child: Row(
-                children: [
-                  const SizedBox(width: EspaciadoCampo.m),
-                  ExcludeSemantics(
-                    child: Icon(
-                      Icons.search_rounded,
-                      size: 20,
-                      color: paleta.textoSecundario,
-                    ),
+      child: Stack(
+        children: [
+          Positioned.fill(
+            child: Center(
+              child: SizedBox(
+                height: altoCaja,
+                width: double.infinity,
+                child: DecoratedBox(
+                  key: const ValueKey('mercado-buscar-caja'),
+                  decoration: BoxDecoration(
+                    color: paleta.superficie2,
+                    borderRadius: BorderRadius.circular(RadioCampo.cuadro),
+                    border: Border.all(color: paleta.borde),
                   ),
-                  const SizedBox(width: EspaciadoCampo.s),
-                  Expanded(
-                    child: Semantics(
-                      textField: true,
-                      label: l10n.proveedorNegociacionBuscarZonaLote,
-                      child: TextField(
-                        key: const ValueKey('mercado-buscar'),
-                        controller: widget.controlador,
-                        focusNode: _foco,
-                        onChanged: (_) => widget.alCambiar(),
-                        style: TipografiaCampo.cuerpo.copyWith(
-                          color: paleta.texto,
+                ),
+              ),
+            ),
+          ),
+          ConstrainedBox(
+            constraints: BoxConstraints(minHeight: tactil),
+            child: Row(
+              children: [
+                const SizedBox(width: EspaciadoCampo.m),
+                ExcludeSemantics(
+                  child: Icon(
+                    Icons.search_rounded,
+                    size: 20,
+                    color: paleta.textoSecundario,
+                  ),
+                ),
+                const SizedBox(width: EspaciadoCampo.s),
+                Expanded(
+                  child: Semantics(
+                    textField: true,
+                    label: l10n.proveedorNegociacionBuscarZonaLote,
+                    child: TextField(
+                      key: const ValueKey('mercado-buscar'),
+                      controller: widget.controlador,
+                      focusNode: _foco,
+                      onChanged: (_) => widget.alCambiar(),
+                      style: TipografiaCampo.cuerpo.copyWith(
+                        color: paleta.texto,
+                      ),
+                      textInputAction: TextInputAction.search,
+                      decoration: InputDecoration(
+                        // Sin isDense: el campo mide al menos 48 dp y
+                        // centra el texto, aunque la caja dibujada sea menor.
+                        border: InputBorder.none,
+                        enabledBorder: InputBorder.none,
+                        focusedBorder: InputBorder.none,
+                        filled: false,
+                        contentPadding: const EdgeInsets.symmetric(
+                          vertical: EspaciadoCampo.s,
                         ),
-                        textInputAction: TextInputAction.search,
-                        decoration: InputDecoration(
-                          isDense: true,
-                          border: InputBorder.none,
-                          enabledBorder: InputBorder.none,
-                          focusedBorder: InputBorder.none,
-                          filled: false,
-                          contentPadding: const EdgeInsets.symmetric(
-                            vertical: EspaciadoCampo.s,
-                          ),
-                          hintText: l10n.proveedorNegociacionBuscarZonaLote,
-                          hintStyle: TipografiaCampo.cuerpo.copyWith(
-                            color: paleta.textoSecundario,
-                          ),
+                        hintText: l10n.proveedorNegociacionBuscarZonaLote,
+                        hintStyle: TipografiaCampo.cuerpo.copyWith(
+                          color: paleta.textoSecundario,
                         ),
                       ),
                     ),
                   ),
-                  const SizedBox(width: EspaciadoCampo.m),
-                ],
-              ),
+                ),
+                const SizedBox(width: EspaciadoCampo.m),
+              ],
             ),
           ),
-        ),
+        ],
       ),
     );
   }
