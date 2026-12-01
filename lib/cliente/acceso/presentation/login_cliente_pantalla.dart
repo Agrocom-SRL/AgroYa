@@ -7,7 +7,6 @@ import '../../../nucleo/auth/cuenta/presentation/recuperar_acceso_pantalla.dart'
 import '../../../nucleo/marketplace/ui/aviso_marketplace.dart';
 import '../../../nucleo/marketplace/ui/boton_principal_marketplace.dart';
 import '../../../nucleo/marketplace/ui/campo_formulario_marketplace.dart';
-import '../../../nucleo/ui/componentes/componentes_campo.dart';
 import '../../../nucleo/ui/paleta_campo.dart';
 import '../../../nucleo/ui/tokens_campo.dart';
 import '../domain/acceso_repositorio.dart';
@@ -116,10 +115,6 @@ class _FormularioState extends State<_Formulario> {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                const LogoAgrocomCampo(ancho: 104, sombra: false),
-                const SizedBox(height: EspaciadoCampo.s),
-                const DistintivoRol(rol: RolApp.cliente),
-                const SizedBox(height: EspaciadoCampo.xl),
                 Text(l10n.accesoIngresaCuenta, style: texto.headlineMedium),
                 const SizedBox(height: EspaciadoCampo.s),
                 Text(

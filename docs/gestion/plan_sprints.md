@@ -2,15 +2,14 @@
 
 Plan de la app móvil del marketplace de fumigación con drones: dos flavors (`cliente`, `piloto`) sobre un solo código. Describe qué se construye, en qué orden y con qué criterio de aceptación. La cola ejecutable, con un prompt y un comando de aceptación por tarea, está en [cola_tareas.md](cola_tareas.md); el panorama del producto, en [../vision.md](../vision.md); las reglas, en `CLAUDE.md`.
 
-**Convención.** **HU** es una historia de usuario; **TE** es una tarea técnica habilitante; **UI** es una tarea de calidad visual de una pantalla. Cada fila lleva el número de tarea de la cola (`T30` a `T47`). El contrato de API lo publica `agrocom-api`; una tarea que depende de un endpoint no publicado queda bloqueada hasta que exista.
+**Convención.** **HU** es una historia de usuario; **TE** es una tarea técnica habilitante; **UI** es una tarea de calidad visual de una pantalla. Cada fila lleva el número de tarea de la cola (`T30` a `T48`). El contrato de API lo publica `agrocom-api`; una tarea que depende de un endpoint no publicado queda bloqueada hasta que exista.
 
 ## Infraestructura ya disponible
 
 | Pieza | Descripción |
 |---|---|
 | Esqueleto Flutter | Flavors, tema Material 3 desde el logo, cliente `dio`, inyección y entorno por `--dart-define-from-file` |
-| Motor de sync | Outbox, `POST /api/sync` idempotente por `uuid_cliente`, pull con cursor, cola de evidencias, disparador único y prueba de replay |
-| Ejecución en el lote | Inicio, avance, cierre y fotos de avance sobre `drift`, con `uuid_cliente` y `secuencia` locales (ADR 0018) |
+| Contrato y rescisión | Contrato en ejecución, rescindir con penalización y «Trabajo terminado» en línea (ADR 0030) |
 | Seguridad y versión | Token en almacenamiento seguro, bloqueo por versión mínima, versionado SemVer automatizado |
 | Modo campo | Tokens, tipografía y catálogo de componentes de alto contraste (ADR 0008) |
 
@@ -20,8 +19,8 @@ Objetivo: que existan los dos flavors, que el esquema local hable el idioma del 
 
 | Id | Tipo | Qué | Criterio de aceptación | Tarea |
 |---|---|---|---|---|
-| TE-M01 | TE | Flavor `cliente`: bloque Gradle, `main_cliente.dart`, `applicationId`, label «Agrocom», CI de los tres APK | Compila el APK del flavor; el test de importaciones prohíbe que el cliente use `nucleo/sync` y `nucleo/db` | T30 |
-| TE-M02 | TE | Esquema `drift` del servicio asignado, dron y personas, en una migración sin pérdida de datos (crítica) | Un test de migración con filas en todas las tablas de escritura y en `cola_sync` conserva `uuid_cliente` y orden; el replay sigue verde | T31 |
+| TE-M01 | TE | Flavor `cliente`: bloque Gradle, `main_cliente.dart`, `applicationId`, label «Agrocom», CI de los tres APK | Compila el APK del flavor; el test de importaciones prohíbe que `cliente/` y `piloto/` se importen entre sí | T30 |
+| TE-M02 | TE | Retirada (ADR 0030): la app no guarda datos de campo, así que no hay esquema local del servicio asignado | Sin criterio: no se reimplementa | T31 |
 | TE-M03 | TE | Sistema de diseño: tokens, tema claro del cliente, componentes y goldens | Los goldens de cada componente existen; un test falla si una pantalla declara colores sueltos | T32 |
 
 ## Sprint 2 — Cuenta y catálogo del proveedor
@@ -41,10 +40,10 @@ Objetivo: que un cliente publique su solicitud con un precio por hectárea, los 
 
 | Id | Tipo | Qué | Criterio de aceptación | Tarea |
 |---|---|---|---|---|
-| HU-M05 | HU | Negociación del piloto: mapa de solicitudes, oferta, contraoferta, aceptación y chat con red, sin outbox (crítica) | Tests de oferta no vigente, solicitud ya adjudicada, sin red e idempotencia por `uuid_cliente`; sin `cola_sync` en `lib/nucleo/marketplace/proveedor/negociacion` | T37 |
+| HU-M05 | HU | Negociación del piloto: mapa de solicitudes, oferta, contraoferta, aceptación y chat con red (crítica) | Tests de oferta no vigente, solicitud ya adjudicada, sin red e idempotencia por `uuid_cliente`; sin `cola_sync` en `lib/nucleo/marketplace/proveedor/negociacion` | T37 |
 | HU-M06 | HU | Solicitar servicio: lote en el mapa, hectáreas decimales, producto, fecha y precio por hectárea, con clave de idempotencia | Tests de polígono a hectáreas, doble envío y sin red; reglas de importación | T38 |
-| HU-M07 | HU | Seguimiento del servicio: línea de estados, avance con fotos, mensajes y última ubicación del piloto | Tests de estados, privacidad de la ubicación y sin red | T39 |
-| HU-M08 | HU | Calificar: el cliente califica al proveedor; el proveedor ve la calificación y califica al cliente en un registro propio | Tests de calificación única, moderación y replay | T40 |
+| HU-M07 | HU | Retirada (ADR 0030): el seguimiento con avance, fotos y ubicación del piloto no es parte de la app; lo reemplaza el contrato en ejecución (T48) | Sin criterio: no se reimplementa | T39 |
+| HU-M08 | HU | Calificar: el cliente califica al proveedor; el proveedor ve la calificación y califica al cliente en un registro propio | Tests de calificación única y moderación | T40 |
 
 ## Sprint 4 — Calidad visual por pantalla
 
@@ -54,10 +53,10 @@ Objetivo: llevar cada superficie a una calidad visual premium, sin sobrecarga, c
 |---|---|---|---|---|
 | UI-M01 | UI | Acceso del cliente: bienvenida, registro y login | Goldens claro y oscuro, dos anchos, dos escalas de texto | T41 |
 | UI-M02 | UI | Solicitar servicio: mapa, producto, fecha, precio y confirmación | Goldens de cada paso y estado | T42 |
-| UI-M03 | UI | Ofertas, seguimiento del servicio y calificación | Goldens de cada estado de la línea | T43 |
+| UI-M03 | UI | Ofertas, contrato en ejecución y calificación | Goldens de cada estado de la línea | T43 |
 | UI-M04 | UI | Mapa de solicitudes, detalle y mis ofertas (modo campo) | Goldens con oferta vigente, no vigente y solicitud ya adjudicada | T44 |
 | UI-M05 | UI | Perfil, documentos y drones (modo campo) | Goldens de cada estado de documento | T45 |
-| UI-M06 | UI | Servicio adjudicado y fotos de avance del piloto (modo campo) | Goldens de cada pantalla del lote | T46 |
+| UI-M06 | UI | Retirada (ADR 0030): UI de la ejecución del piloto | Sin criterio: no se reimplementa | T46 |
 | UI-M07 | UI | Pase transversal: consistencia, accesibilidad y pantallas de sistema | Goldens con escala de texto 2.0; sin valores sueltos | T47 |
 
 ## Pendientes con dueño humano

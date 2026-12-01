@@ -4,9 +4,9 @@ Estado de `agrocom-field` sobre `develop`: qué hay construido en cada flavor, q
 
 ## Resumen
 
-- El marketplace es por negociación: el cliente publica una solicitud con un precio por hectárea, los pilotos aceptan o contraofertan por rondas, el cliente elige y, una vez adjudicado, se ejecuta el servicio. La app no asigna ni calcula comisión; el precio final lo calcula el servidor y el pago ocurre fuera de ella.
-- **Cliente** (online-first, sin outbox, ADR 0013 a 0017): arranque, presentación, ingreso, registro, inicio, solicitar (lote, aplicación, cuándo y precio), ofertas recibidas con aceptar, contraofertar y rechazar, seguimiento del servicio (avance con fotos, chat y última ubicación del piloto), precio final, calificación, reporte de un problema y cuenta.
-- **Piloto** (modo campo, ADR 0012 y 0018): mapa de solicitudes abiertas con filtros, oferta y contraoferta, mis ofertas, chat y avisos de solicitudes nuevas, alta del piloto independiente, drones con fotos, perfil y la ejecución en el lote sobre `drift` (inicio, avance con fotos y cierre, con cola propia y prueba de replay).
+- El marketplace es por negociación: el cliente publica una solicitud con un precio por hectárea, los pilotos aceptan o contraofertan por rondas, el cliente elige y, una vez adjudicado, ve el contrato; el trabajo en el lote queda entre las partes (ADR 0030). La app no asigna ni calcula comisión; el monto acordado lo calcula el servidor y el pago ocurre fuera de ella.
+- **Cliente** (en línea, ADR 0013 y 0030): arranque, presentación, ingreso, registro, inicio, solicitar (lote, aplicación, cuándo y precio), ofertas recibidas con aceptar, contraofertar y rechazar, contrato en ejecución (piloto, contacto, dron, monto acordado y chat), rescindir, «Trabajo terminado», calificación, reporte de un problema y cuenta.
+- **Piloto** (en línea, ADR 0012, 0018 y 0030): mapa de solicitudes abiertas con filtros, oferta y contraoferta, mis ofertas, chat y avisos de solicitudes nuevas, alta del piloto independiente, drones con fotos, perfil, contratos con contacto y chat, y rescindir.
 - El sistema visual es común a los tres (`docs/diseno/sistema-visual.md`): claro y oscuro en el cliente, modo campo de alto contraste en piloto.
 - Los dos flavors corren contra la API y también en modo demo con repositorios en memoria (ADR 0010).
 
@@ -38,7 +38,7 @@ El script usa `flutter drive` con `integration_test/<flavor>_capturas_test.dart`
 
 ## Qué publica la API
 
-`agrocom-api` publica el contrato de la negociación (`docs/especificacion/negociacion-contrato.md`): solicitudes, mapa de abiertas, ofertas por rondas, adjudicación, seguimiento con fotos, mensajes y ubicación, calificaciones, reclamos y métricas. El catálogo de sincronización entrega los servicios adjudicados del piloto.
+`agrocom-api` publica el contrato de la negociación (`docs/especificacion/negociacion-contrato.md`): solicitudes, mapa de abiertas, ofertas por rondas, adjudicación, contrato, rescisión con penalización, cierre por el cliente, mensajes, calificaciones, reclamos y métricas. `GET /api/proveedores/mi/servicios` entrega los contratos del piloto.
 
 ## Qué falta
 
@@ -53,14 +53,12 @@ El script usa `flutter drive` con `integration_test/<flavor>_capturas_test.dart`
 
 - **Negociar exige red** y compite contra otras ofertas: el flujo con red inestable (reintento, oferta no vigente, doble toque) se resuelve con `uuid_cliente` por intento y la respuesta del servidor; conviene probarlo en campo.
 - **Teselas del mapa**: el servidor público de OpenStreetMap no es apto para producción.
-- **La ubicación del piloto es un dato personal**: se publica solo con la pantalla del servicio abierta y se detiene al finalizar (ADR 0017 y 0018).
 - **Dependencia de desarrollo**: `integration_test` (del SDK de Flutter) trae `flutter_driver`, `webdriver` y `sync_http` solo para desarrollo; no entran en la app.
 
 ## Qué debe revisar una persona
 
 Según `CLAUDE.md`, la revisión es línea por línea y posterior a la integración:
 
-1. **Esquema `drift` y migraciones locales** (`lib/nucleo/db/`): una migración mal escrita pierde datos de campo capturados sin señal. Las migraciones integradas están en `runs/revision-pendiente.txt`.
-2. **Motor de sincronización** (`lib/nucleo/sync/`) y `EjecucionSyncEngine`: outbox, replay e idempotencia por `uuid_cliente`.
-3. **Negociación con red** (`lib/nucleo/marketplace/proveedor/negociacion/`): es la excepción documentada a la regla de no esperar al servidor; su manejo de errores define si dos partes creen haber cerrado lo mismo.
-4. **Decisiones de producto y de gusto**: tuteo en el cliente y voseo en el lote, modo campo sin claro y oscuro, y la estética en el emulador de Android.
+1. **Rescisión y penalización**: quién puede rescindir, el motivo y que se registre una sola penalización a quien rescinde.
+2. **Negociación con red** (`lib/nucleo/marketplace/proveedor/negociacion/`): su manejo de errores define si dos partes creen haber cerrado lo mismo.
+3. **Decisiones de producto y de gusto**: tuteo en las dos apps y la estética en el emulador de Android.

@@ -53,7 +53,6 @@ class CuentaProveedorDemo implements CuentaProveedorRepositorio {
       id: 100 + subidos.length,
       tipo: documento.tipo,
       estado: EstadoDocumentoEnviado.enRevision,
-      venceEn: documento.venceEn,
     );
     _documentos.insert(0, nuevo);
     _estado = EstadoCuentaProveedor(

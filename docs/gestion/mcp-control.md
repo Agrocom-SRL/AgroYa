@@ -25,7 +25,7 @@ intervención humana. Está registrado en `.mcp.json` como `agrocom-control`.
 | `listar_prs` | `gh pr list` de ambos repos con el resumen de checks (`verde`, `rojo`, `pendiente`). |
 | `cola_estado` | Parsea `docs/gestion/cola_tareas.md` y `prompts/`: tareas hechas, pendientes y desajustes entre tabla y prompts. |
 | `correr_verify` | Ejecuta `bin/verify` en field, o en un worktree de api (la ruta es obligatoria y debe figurar en `git worktree list`). Devuelve etapas y la cola de la salida. |
-| `riesgos_migracion` | Migraciones Laravel pendientes en `origin/develop` o destructivas, y bloques `onUpgrade` de drift que recrean tablas o borran filas. |
+| `riesgos_migracion` | Migraciones Laravel pendientes en `origin/develop` o destructivas. |
 | `registrar_decision` | Agrega una entrada a `docs/decisiones/registro-automatico.md`. Se niega en `master`, `main` y `develop`. No hace commit: el commit va en la rama del PR. |
 
 La clasificación de migraciones es heurística (busca `dropColumn`, `->change()`,

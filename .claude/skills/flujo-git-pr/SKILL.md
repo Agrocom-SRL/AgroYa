@@ -14,7 +14,7 @@ GitFlow simplificado (ADR 0006 de `agrocom-api`, vigente "en ambos repositorios"
 - **`feature/<nombre-corto>`**: una por feature o tarea técnica. Nace de `develop`, muere mergeada a `develop`.
 - **`fix/<nombre-corto>`**: corrección puntual. Nace de `master`, vuelve a `master` y se reincorpora a `develop`.
 
-**Nombres de rama de 2–3 palabras**, de la función: `feature/sync-outbox`, `feature/checklist-mezcla`, `fix/hectarea-acumulada`. Nunca de la actividad ni de un número de tarea.
+**Nombres de rama de 2–3 palabras**, de la función: `feature/rescindir-contrato`, `feature/nota-precio`, `fix/monto-acordado`. Nunca de la actividad ni de un número de tarea.
 
 ## Un PR = una feature completa, con varios commits adentro
 
@@ -27,9 +27,9 @@ Vale abrir el PR a mitad de camino, **en borrador**: el auto-merge se saltea los
 En español, imperativo, sin punto final:
 
 ```
-agrega motor de sync con outbox e idempotencia por uuid_cliente
+agrega la rescisión con motivo y penalización
 corrige cálculo de hectárea acumulada en relevo de piloto
-documenta la visión del proyecto y el protocolo de sync
+documenta la visión del proyecto y el alcance sin ejecución
 ```
 
 **Sin trailer `Co-Authored-By`** — `.claude/settings.json` declara `"includeCoAuthoredBy": false`, mismo mecanismo que `agrocom-api`. Vale también para los subagentes: ninguno commitea por su cuenta sin permiso explícito.

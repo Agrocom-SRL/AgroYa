@@ -1,57 +1,49 @@
 import 'package:flutter/material.dart';
 
 import '../../../../../l10n/app_localizations.dart';
+import '../../../../ui/componentes/encabezado_de_marca.dart';
+import '../../../../ui/componentes/fondo_acceso_campo.dart';
 import '../../../../ui/componentes/fondo_foto_campo.dart';
 import '../../../../ui/imagenes_campo.dart';
 import '../../../../ui/sobre_foto_campo.dart';
 import '../../../../ui/tokens_campo.dart';
 
-/// Marco del ingreso del piloto, el mismo del ingreso del cliente: en
-/// teléfono y iPad vertical, una columna centrada de lectura corta; en iPad
-/// horizontal (ancho expandido) suma a la izquierda el panel de marca con la
-/// foto del dron fumigando.
+/// Marco del ingreso y del registro del piloto, el mismo del cliente: la foto
+/// del dron fumigando a sangre detrás con la marca encima y, sobre ella, la
+/// hoja con el formulario (`FondoAccesoCampo`). En iPad horizontal (ancho
+/// expandido) la foto pasa a un panel de marca a la izquierda.
 ///
-/// El contenido siempre se desplaza: con el teclado abierto o el texto al
-/// 200 % ningún campo queda tapado ni cortado.
+/// Con [desplazable] el contenido se desplaza con el encabezado; sin él, el
+/// [child] trae su propio desplazamiento (el registro, con barra fija).
 class LienzoAccesoPiloto extends StatelessWidget {
-  const LienzoAccesoPiloto({required this.child, super.key});
+  const LienzoAccesoPiloto({
+    required this.child,
+    this.encabezado = const EncabezadoDeMarca(
+      rol: RolApp.piloto,
+      sobreFoto: true,
+    ),
+    this.desplazable = true,
+    super.key,
+  });
 
   final Widget child;
 
+  /// Lo que va sobre la foto; por defecto, la marca del piloto.
+  final Widget? encabezado;
+  final bool desplazable;
+
   /// Ancho máximo del formulario.
-  static const double anchoFormulario = 440;
+  static const double anchoFormulario = FondoAccesoCampo.anchoFormulario;
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: LayoutBuilder(
-        builder: (context, c) {
-          final columna = SafeArea(
-            child: Center(
-              child: SingleChildScrollView(
-                padding: EdgeInsets.symmetric(
-                  horizontal: EspaciadoCampo.margenLateral(c.maxWidth),
-                  vertical: EspaciadoCampo.xl,
-                ),
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: anchoFormulario),
-                  child: child,
-                ),
-              ),
-            ),
-          );
-          if (ClasePantallaCampo.deAncho(c.maxWidth) !=
-              ClasePantallaCampo.expandido) {
-            return columna;
-          }
-          return Row(
-            children: [
-              const Expanded(flex: 5, child: PanelMarcaPiloto()),
-              Expanded(flex: 6, child: columna),
-            ],
-          );
-        },
-      ),
+    return FondoAccesoCampo(
+      imagen: ImagenesCampo.portadaPiloto,
+      alineacion: const Alignment(0, -0.2),
+      encabezado: encabezado,
+      desplazable: desplazable,
+      panelExpandido: const PanelMarcaPiloto(),
+      child: child,
     );
   }
 }
