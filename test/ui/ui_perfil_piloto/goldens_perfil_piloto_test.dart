@@ -51,10 +51,7 @@ final _cuentaPorCompletar = CuentaProveedorDemo(
     proveedorId: 1,
     aprobacion: EstadoAprobacion.pendiente,
     siguientePaso: SiguientePasoProveedor.subirDocumentos,
-    documentosFaltantes: [
-      TipoDocumentoProveedor.licenciaPiloto,
-      TipoDocumentoProveedor.seguroResponsabilidad,
-    ],
+    documentosFaltantes: [TipoDocumentoProveedor.cedulaIdentidad],
     aptoParaOfertas: false,
     disponibilidad: EstadoDisponibilidad(valor: Disponibilidad.disponible),
     disponibilidadEmpresa: EstadoDisponibilidad(
@@ -63,44 +60,26 @@ final _cuentaPorCompletar = CuentaProveedorDemo(
   ),
 );
 
-/// Cuenta en revisión con un documento en cada estado: lo que falta, en
-/// revisión, aprobado con vigencia, rechazado con motivo y vencido. Ninguno
-/// trae foto: la página muestra solo su estado.
+/// Cuenta en revisión con la cédula por subir y la licencia rechazada con
+/// motivo. Ninguno trae foto: la página muestra solo su estado.
 CuentaProveedorDemo _cuentaConDocumentos() => CuentaProveedorDemo(
   estado: const EstadoCuentaProveedor(
     proveedorId: 1,
     aprobacion: EstadoAprobacion.pendiente,
     siguientePaso: SiguientePasoProveedor.subirDocumentos,
-    documentosFaltantes: [TipoDocumentoProveedor.licenciaPiloto],
+    documentosFaltantes: [TipoDocumentoProveedor.cedulaIdentidad],
     aptoParaOfertas: false,
     disponibilidad: EstadoDisponibilidad(valor: Disponibilidad.disponible),
     disponibilidadEmpresa: EstadoDisponibilidad(
       valor: Disponibilidad.disponible,
     ),
   ),
-  documentos: [
+  documentos: const [
     DocumentoEnviado(
       id: 1,
-      tipo: TipoDocumentoProveedor.identidad,
-      estado: EstadoDocumentoEnviado.aprobado,
-    ),
-    DocumentoEnviado(
-      id: 2,
-      tipo: TipoDocumentoProveedor.seguroResponsabilidad,
-      estado: EstadoDocumentoEnviado.enRevision,
-      venceEn: DateTime(2027, 8, 30),
-    ),
-    const DocumentoEnviado(
-      id: 3,
-      tipo: TipoDocumentoProveedor.registroDron,
+      tipo: TipoDocumentoProveedor.licenciaConducir,
       estado: EstadoDocumentoEnviado.rechazado,
       motivoRechazo: 'La foto salió borrosa; tómala con buena luz.',
-    ),
-    DocumentoEnviado(
-      id: 4,
-      tipo: TipoDocumentoProveedor.habilitacionDron,
-      estado: EstadoDocumentoEnviado.vencido,
-      venceEn: DateTime(2026, 10, 2),
     ),
   ],
 );
