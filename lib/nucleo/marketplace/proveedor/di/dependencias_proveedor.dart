@@ -7,6 +7,8 @@ import '../../../evidencias/compresor_adaptativo.dart';
 import '../../../auth/bloqueo_biometrico.dart';
 import '../../../auth/cuenta/data/cuenta_seguridad_demo.dart';
 import '../../../auth/cuenta/domain/cuenta_seguridad.dart';
+import '../../../legal/data/legal_demo.dart';
+import '../../../legal/domain/legal.dart';
 import '../../../notificaciones/push/dispositivos_push_repositorio.dart';
 import '../../../permisos/data/gestor_permisos_plataforma.dart';
 import '../../../permisos/domain/permiso.dart';
@@ -56,12 +58,14 @@ class DependenciasProveedor {
     CuentaProveedorRepositorio? cuenta,
     GestorPermisos? permisos,
     CuentaSeguridadRepositorio? seguridad,
+    LegalRepositorio? legal,
     this.contrasena,
     this.datosPersonales,
     this.bandeja,
   }) : cuenta = cuenta ?? CuentaProveedorDemo(),
        permisos = permisos ?? GestorPermisosEnMemoria(),
-       seguridad = seguridad ?? CuentaSeguridadDemo();
+       seguridad = seguridad ?? CuentaSeguridadDemo(),
+       legal = legal ?? LegalDemo();
 
   factory DependenciasProveedor.demo(
     AlmacenDemoProveedor almacen, {
@@ -109,6 +113,7 @@ class DependenciasProveedor {
     MarketplaceHttp http, {
     required DependenciasNegociacion negociacion,
     required DependenciasEjecucion ejecucion,
+    required LegalRepositorio legal,
     CuentaSeguridadRepositorio? seguridad,
   }) => DependenciasProveedor(
     negociacion: negociacion,
@@ -128,6 +133,7 @@ class DependenciasProveedor {
     cuenta: CuentaProveedorRed(http),
     permisos: GestorPermisosPlataforma(),
     seguridad: seguridad,
+    legal: legal,
   );
 
   final DependenciasNegociacion negociacion;
@@ -167,6 +173,10 @@ class DependenciasProveedor {
   /// eliminar la cuenta (códigos por WhatsApp, SMS o correo).
   final CuentaSeguridadRepositorio seguridad;
 
+  /// Versiones legales vigentes que el registro muestra y acepta
+  /// (`GET /api/legal/vigentes`); en demo y pruebas, las de [LegalDemo].
+  final LegalRepositorio legal;
+
   /// Para sumarlos al `MultiRepositoryProvider` del flavor.
   List<RepositoryProvider<Object>> get proveedores => [
     ...negociacion.proveedores,
@@ -179,6 +189,7 @@ class DependenciasProveedor {
     RepositoryProvider<CuentaProveedorRepositorio>.value(value: cuenta),
     RepositoryProvider<GestorPermisos>.value(value: permisos),
     RepositoryProvider<CuentaSeguridadRepositorio>.value(value: seguridad),
+    RepositoryProvider<LegalRepositorio>.value(value: legal),
     // Antes de eliminar la cuenta hay que subir lo del lote.
     RepositoryProvider<PendientesDeSincronizacion>.value(
       value: _PendientesDelLote(ejecucion.repositorio),

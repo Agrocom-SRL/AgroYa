@@ -677,9 +677,16 @@ void main() {
 
     matriz('calificar_con_estrellas', (tester, v) async {
       await hoja(tester, v);
+      // Con el texto al 200 % en un teléfono chico, las estrellas quedan
+      // bajo la cabecera de pasto: se desplaza hasta ellas.
+      await tester.ensureVisible(find.bySemanticsLabel('5 estrellas'));
+      await asentar(tester);
       await tester.tap(find.bySemanticsLabel('5 estrellas'));
       await asentar(tester);
-      await tester.tap(find.byKey(const ValueKey('etiqueta-puntualidad')));
+      final etiqueta = find.byKey(const ValueKey('etiqueta-puntualidad'));
+      await tester.ensureVisible(etiqueta);
+      await asentar(tester);
+      await tester.tap(etiqueta);
       await asentar(tester);
     });
   });

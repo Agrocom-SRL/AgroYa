@@ -6,8 +6,10 @@ import '../../../l10n/app_localizations.dart';
 import '../../../nucleo/marketplace/dominio/dominio.dart';
 import '../../../nucleo/marketplace/ui/marketplace_ui.dart';
 import '../../../nucleo/ui/paleta_campo.dart';
+import '../../../nucleo/ui/tipografia_campo.dart';
 import '../../../nucleo/ui/tokens_campo.dart';
 import '../../../nucleo/ui/componentes/componentes_campo.dart';
+import '../../comun/presentation/cabecera_pagina_cliente.dart';
 import '../../solicitudes/domain/solicitud.dart';
 import '../domain/problema_repositorio.dart';
 import 'reportar_problema_cubit.dart';
@@ -51,20 +53,38 @@ class _Vista extends StatelessWidget {
             if (!salio) Navigator.of(context).pop(true);
           },
           child: Scaffold(
-            appBar: AppBar(title: Text(l10n.problemaTitulo)),
-            body: AnimatedSwitcher(
-              duration: MovimientoCampo.duracion(
-                context,
-                MovimientoCampo.media,
-              ),
-              switchInCurve: MovimientoCampo.entrada,
-              child: enviado
-                  ? _Enviado(key: const ValueKey('enviado'), caso: estado.caso!)
-                  : _Formulario(
-                      key: const ValueKey('formulario'),
-                      servicio: servicio,
-                      estado: estado,
+            body: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                CabeceraPaginaCliente(
+                  titulo: l10n.problemaTitulo,
+                  pastillas: [
+                    PastillaCabecera(
+                      '${servicio.lote.nombre} · '
+                      '${FormatoMarketplace.fechaCorta(servicio.ventanaDesde)}',
+                      icono: Icons.landscape_outlined,
                     ),
+                  ],
+                ),
+                Expanded(
+                  child: AnimatedSwitcher(
+                    duration: MovimientoCampo.duracion(
+                      context,
+                      MovimientoCampo.media,
+                    ),
+                    switchInCurve: MovimientoCampo.entrada,
+                    child: enviado
+                        ? _Enviado(
+                            key: const ValueKey('enviado'),
+                            caso: estado.caso!,
+                          )
+                        : _Formulario(
+                            key: const ValueKey('formulario'),
+                            estado: estado,
+                          ),
+                  ),
+                ),
+              ],
             ),
             bottomNavigationBar: SafeArea(
               minimum: const EdgeInsets.all(EspaciadoCampo.l),
@@ -94,16 +114,14 @@ class _Vista extends StatelessWidget {
 }
 
 class _Formulario extends StatelessWidget {
-  const _Formulario({required this.servicio, required this.estado, super.key});
+  const _Formulario({required this.estado, super.key});
 
-  final Solicitud servicio;
   final ReportarProblemaEstado estado;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final paleta = context.paleta;
-    final texto = Theme.of(context).textTheme;
     final cubit = context.read<ReportarProblemaCubit>();
     final bloqueado = estado.fase == FaseReporte.enviando;
     final margen = EspaciadoCampo.margenLateral(
@@ -120,17 +138,16 @@ class _Formulario extends StatelessWidget {
             EspaciadoCampo.xl,
           ),
           children: [
-            Text(
-              '${servicio.lote.nombre} · '
-              '${FormatoMarketplace.fechaLarga(servicio.ventanaDesde)}',
-              style: texto.bodyMedium?.copyWith(color: paleta.textoSecundario),
-            ),
-            const SizedBox(height: EspaciadoCampo.xs),
             Semantics(
               header: true,
-              child: Text(l10n.problemaPregunta, style: texto.headlineSmall),
+              child: Text(
+                l10n.problemaPregunta,
+                style: TipografiaCampo.tituloSeccion.copyWith(
+                  color: paleta.texto,
+                ),
+              ),
             ),
-            const SizedBox(height: EspaciadoCampo.l),
+            const SizedBox(height: EspaciadoCampo.m),
             Semantics(
               container: true,
               label: l10n.problemaMotivoSemantica,
@@ -161,7 +178,22 @@ class _Formulario extends StatelessWidget {
                 helperText: l10n.problemaDetalleAyuda,
                 helperMaxLines: 3,
                 alignLabelWithHint: true,
-                border: OutlineInputBorder(),
+                // El campo del cliente: superficie blanca, borde de control
+                // y foco en el acento (como el comentario de Calificar).
+                filled: true,
+                fillColor: paleta.superficie,
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(RadioCampo.campo),
+                  borderSide: BorderSide(color: paleta.bordeFuerte),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(RadioCampo.campo),
+                  borderSide: BorderSide(color: paleta.acento, width: 1.5),
+                ),
+                disabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(RadioCampo.campo),
+                  borderSide: BorderSide(color: paleta.borde),
+                ),
               ),
             ),
             const SizedBox(height: EspaciadoCampo.m),
@@ -200,8 +232,10 @@ class _OpcionMotivo extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final paleta = context.paleta;
-    final texto = Theme.of(context).textTheme;
-    final forma = BorderRadius.circular(EspaciadoCampo.l);
+    final forma = BorderRadius.circular(RadioCampo.tarjetaCompacta);
+    // Elegido: green-100 con borde de 1,5 en el acento y el check (el estado
+    // no depende solo del color), como el resto de las selecciones.
+    final colorTitulo = elegido ? paleta.sobreAcentoContenedor : paleta.texto;
     return Semantics(
       inMutuallyExclusiveGroup: true,
       checked: elegido,
@@ -209,61 +243,61 @@ class _OpcionMotivo extends StatelessWidget {
       enabled: alElegir != null,
       label: '${motivo.etiquetaL10n(l10n)}. ${motivo.ayudaL10n(l10n)}',
       excludeSemantics: true,
-      child: Material(
-        color: paleta.superficie,
-        shape: RoundedRectangleBorder(
-          borderRadius: forma,
-          side: BorderSide(
-            color: elegido ? paleta.acentoTexto : paleta.borde,
-            width: elegido ? 2 : 1,
-          ),
+      child: PresionableCampo(
+        key: ValueKey('motivo-${motivo.name}'),
+        color: elegido ? paleta.acentoContenedor : paleta.superficie,
+        forma: forma,
+        borde: BorderSide(
+          color: elegido ? paleta.acento : paleta.borde,
+          width: elegido ? 1.5 : 1,
         ),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          key: ValueKey('motivo-${motivo.name}'),
-          onTap: alElegir == null
-              ? null
-              : () {
-                  HapticaCampo.seleccion();
-                  alElegir!();
-                },
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(
-              minHeight: ObjetivoTactilCampo.guantes,
+        onTap: alElegir == null
+            ? null
+            : () {
+                HapticaCampo.seleccion();
+                alElegir!();
+              },
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(
+            minHeight: ObjetivoTactilCampo.minimo,
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: EspaciadoCampo.m,
+              vertical: EspaciadoCampo.s + 2,
             ),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: EspaciadoCampo.l,
-                vertical: EspaciadoCampo.m,
-              ),
-              child: Row(
-                children: [
-                  Icon(
-                    elegido
-                        ? Icons.radio_button_checked_rounded
-                        : Icons.radio_button_unchecked_rounded,
-                    color: elegido ? paleta.acentoTexto : paleta.bordeFuerte,
-                  ),
-                  const SizedBox(width: EspaciadoCampo.m),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          motivo.etiquetaL10n(l10n),
-                          style: texto.titleSmall,
+            child: Row(
+              children: [
+                Icon(
+                  elegido
+                      ? Icons.check_circle_rounded
+                      : Icons.radio_button_unchecked_rounded,
+                  size: 20,
+                  color: elegido ? paleta.acentoTexto : paleta.bordeFuerte,
+                ),
+                const SizedBox(width: EspaciadoCampo.m),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        motivo.etiquetaL10n(l10n),
+                        style: TipografiaCampo.tituloTarjeta.copyWith(
+                          color: colorTitulo,
                         ),
-                        Text(
-                          motivo.ayudaL10n(l10n),
-                          style: texto.bodySmall?.copyWith(
-                            color: paleta.textoSecundario,
-                          ),
+                      ),
+                      Text(
+                        motivo.ayudaL10n(l10n),
+                        style: TipografiaCampo.ayuda.copyWith(
+                          color: elegido
+                              ? paleta.sobreAcentoContenedor
+                              : paleta.textoSecundario,
                         ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
         ),
@@ -281,45 +315,33 @@ class _Enviado extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final paleta = context.paleta;
-    final texto = Theme.of(context).textTheme;
     return Center(
       child: SingleChildScrollView(
-        padding: const EdgeInsets.all(EspaciadoCampo.xxl),
-        child: Semantics(
-          liveRegion: true,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(
-                Icons.mark_email_read_outlined,
-                size: EspaciadoCampo.xxxl,
-                color: paleta.acentoTexto,
-              ),
-              const SizedBox(height: EspaciadoCampo.l),
-              Text(
-                l10n.problemaEnviadoTitulo,
-                style: texto.headlineSmall,
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: EspaciadoCampo.s),
-              Text(
+        padding: const EdgeInsets.all(EspaciadoCampo.xl),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            EstadoFinalPaginaCampo(
+              icono: Icons.mark_email_read_outlined,
+              titulo: l10n.problemaEnviadoTitulo,
+              detalle: l10n.problemaEnviadoMensaje,
+            ),
+            const SizedBox(height: EspaciadoCampo.l),
+            // El número de caso es lo que la persona cita a soporte.
+            Center(
+              child: Text(
                 l10n.problemaEnviadoCaso(
                   caso.numeroCaso,
                   caso.motivo.etiquetaL10n(l10n),
                 ),
-                style: texto.titleMedium,
                 textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: EspaciadoCampo.s),
-              Text(
-                l10n.problemaEnviadoMensaje,
-                style: texto.bodyMedium?.copyWith(
-                  color: paleta.textoSecundario,
+                style: TipografiaCampo.tituloTarjeta.copyWith(
+                  color: paleta.texto,
                 ),
-                textAlign: TextAlign.center,
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

@@ -11,6 +11,7 @@ import '../../../nucleo/ui/componentes/componentes_campo.dart';
 import '../../../nucleo/ui/paleta_campo.dart';
 import '../../../nucleo/ui/tokens_campo.dart';
 import '../../../nucleo/ui/tipografia_campo.dart';
+import '../../comun/presentation/cabecera_pagina_cliente.dart';
 import '../../comun/presentation/estado_falla.dart';
 import '../../solicitudes/domain/solicitud.dart';
 import '../../solicitudes/domain/solicitudes_repositorio.dart';
@@ -70,20 +71,21 @@ class _ChatPantallaState extends State<ChatPantalla> {
         intervalo: widget.intervalo,
       )..cargar(),
       child: Scaffold(
-        appBar: AppBar(
-          title: _Cabecera(solicitud: _solicitud),
-          bottom: PreferredSize(
-            preferredSize: const Size.fromHeight(1),
-            child: Divider(height: 1, color: context.paleta.borde),
-          ),
+        body: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _Cabecera(solicitud: _solicitud),
+            const Expanded(child: _Cuerpo()),
+          ],
         ),
-        body: const _Cuerpo(),
       ),
     );
   }
 }
 
-/// Avatar con iniciales, nombre del piloto y «lote · estado».
+/// La banda de pasto con el nombre del piloto y, debajo, «lote · estado» en
+/// una pastilla blanca. Con el teclado abierto la pastilla se oculta: la
+/// conversación necesita el alto.
 class _Cabecera extends StatelessWidget {
   const _Cabecera({required this.solicitud});
 
@@ -91,53 +93,18 @@ class _Cabecera extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final paleta = context.paleta;
+    final l10n = AppLocalizations.of(context);
     final s = solicitud;
     final nombre = s?.nombreProveedor;
-    if (s == null || nombre == null) {
-      return Text(
-        AppLocalizations.of(context).chatTitulo,
-        style: TipografiaCampo.tituloSeccion.copyWith(color: paleta.texto),
-      );
-    }
-    final iniciales = nombre
-        .split(' ')
-        .where((p) => p.isNotEmpty)
-        .take(2)
-        .map((p) => p[0].toUpperCase())
-        .join();
-    return Row(
-      children: [
-        AvatarFoto(
-          iniciales: iniciales,
-          etiqueta: AppLocalizations.of(context).chatFotoDe(nombre),
-          url: s.fotoProveedorUrl,
-          tamano: ObjetivoTactilCampo.minimo - EspaciadoCampo.s,
-        ),
-        const SizedBox(width: EspaciadoCampo.m),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                nombre,
-                overflow: TextOverflow.ellipsis,
-                style: TipografiaCampo.tituloSeccion.copyWith(
-                  color: paleta.texto,
-                ),
-              ),
-              Text(
-                AppLocalizations.of(
-                  context,
-                ).chatCabecera(s.lote.nombre, s.estado.etiqueta.toLowerCase()),
-                overflow: TextOverflow.ellipsis,
-                style: TipografiaCampo.cuerpoSecundario.copyWith(
-                  color: paleta.textoSecundario,
-                ),
-              ),
-            ],
+    final teclado = MediaQuery.viewInsetsOf(context).bottom > 0;
+    return CabeceraPaginaCliente(
+      titulo: nombre ?? l10n.chatTitulo,
+      pastillas: [
+        if (s != null && !teclado)
+          PastillaCabecera(
+            l10n.chatCabecera(s.lote.nombre, s.estado.etiqueta.toLowerCase()),
+            icono: Icons.landscape_outlined,
           ),
-        ),
       ],
     );
   }

@@ -15,6 +15,7 @@ import '../entorno/info_entorno.dart';
 import '../evidencias/compresor_adaptativo.dart';
 import '../evidencias/directorio_evidencias.dart';
 import '../flavor.dart';
+import '../legal/data/legal_red.dart';
 import '../marketplace/proveedor/acceso/data/acceso_proveedor_red.dart';
 import '../marketplace/proveedor/di/dependencias_proveedor.dart';
 import '../marketplace/proveedor/ejecucion/di/dependencias_ejecucion.dart';
@@ -102,6 +103,7 @@ Future<ComposicionProveedor> componerProveedor(
     negociacion: negociacion,
     ejecucion: ejecucion,
     seguridad: seguridad,
+    legal: LegalRed(api),
   );
 
   return ComposicionProveedor(

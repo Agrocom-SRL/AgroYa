@@ -3,9 +3,11 @@ import 'package:flutter/material.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../nucleo/marketplace/ui/boton_principal_marketplace.dart';
 import '../../../nucleo/marketplace/ui/marketplace_ui.dart';
+import '../../../nucleo/ui/componentes/componentes_campo.dart';
 import '../../../nucleo/ui/paleta_campo.dart';
 import '../../../nucleo/ui/tipografia_campo.dart';
 import '../../../nucleo/ui/tokens_campo.dart';
+import '../../comun/presentation/cabecera_pagina_cliente.dart';
 import '../domain/oferta_recibida.dart';
 
 /// Perfil público del piloto (pantalla 19): lo que el cliente ve antes de
@@ -30,89 +32,96 @@ class PerfilProveedorPantalla extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
     final t = AppLocalizations.of(context);
     final paleta = context.paleta;
-    final texto = Theme.of(context).textTheme;
     final p = oferta.proveedor;
     final margen = EspaciadoCampo.margenLateral(
       MediaQuery.sizeOf(context).width,
     );
     return Scaffold(
-      appBar: AppBar(
-        toolbarHeight: 72,
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              t.perfilPublicoOfertaPara(nombreLote),
-              style: texto.bodyMedium?.copyWith(color: paleta.textoSecundario),
-            ),
-            Text(t.perfilPublicoTitulo, style: texto.titleLarge),
-          ],
-        ),
-      ),
-      body: ListView(
-        padding: EdgeInsets.all(margen),
+      backgroundColor: paleta.fondo,
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            children: [
-              AvatarFoto(
-                iniciales: p.iniciales,
-                etiqueta: t.perfilPublicoFotoDe(p.nombre),
-                url: p.fotoUrl,
-                tamano: 72,
-              ),
-              const SizedBox(width: EspaciadoCampo.l),
-              Expanded(
-                child: Semantics(
-                  header: true,
-                  child: Text(p.nombre, style: texto.headlineSmall),
-                ),
+          CabeceraPaginaCliente(
+            titulo: t.perfilPublicoTitulo,
+            pastillas: [
+              PastillaCabecera(
+                t.perfilPublicoOfertaPara(nombreLote),
+                icono: Icons.landscape_outlined,
               ),
             ],
           ),
-          const SizedBox(height: EspaciadoCampo.l),
-          SuperficieMarketplace(
-            child: Row(
+          Expanded(
+            child: ListView(
+              padding: EdgeInsets.all(margen),
               children: [
-                Expanded(
-                  child: _Cifra(
-                    p.calificaciones == 0
-                        ? '—'
-                        : p.calificacion
-                              .toStringAsFixed(1)
-                              .replaceAll('.', ','),
-                    t.perfilPublicoEstadCalificacion,
+                Row(
+                  children: [
+                    AvatarFoto(
+                      iniciales: p.iniciales,
+                      etiqueta: t.perfilPublicoFotoDe(p.nombre),
+                      url: p.fotoUrl,
+                      tamano: 72,
+                    ),
+                    const SizedBox(width: EspaciadoCampo.l),
+                    Expanded(
+                      child: Semantics(
+                        header: true,
+                        child: Text(
+                          p.nombre,
+                          style: TipografiaCampo.tituloPagina.copyWith(
+                            color: paleta.texto,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: EspaciadoCampo.l),
+                SuperficieMarketplace(
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: _Cifra(
+                          p.calificaciones == 0
+                              ? '—'
+                              : p.calificacion
+                                    .toStringAsFixed(1)
+                                    .replaceAll('.', ','),
+                          t.perfilPublicoEstadCalificacion,
+                        ),
+                      ),
+                      Expanded(
+                        child: _Cifra(
+                          '${p.calificaciones}',
+                          t.perfilPublicoEstadResenas,
+                        ),
+                      ),
+                      Expanded(
+                        child: _Cifra(
+                          '${(p.tasaCancelacion * 100).round()} %',
+                          t.perfilPublicoEstadCumplimiento,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-                Expanded(
-                  child: _Cifra(
-                    '${p.calificaciones}',
-                    t.perfilPublicoEstadResenas,
+                const SizedBox(height: EspaciadoCampo.xl),
+                Semantics(
+                  header: true,
+                  child: Text(
+                    t.perfilPublicoEquipo,
+                    style: TipografiaCampo.etiqueta.copyWith(
+                      color: paleta.textoSecundario,
+                    ),
                   ),
                 ),
-                Expanded(
-                  child: _Cifra(
-                    '${(p.tasaCancelacion * 100).round()} %',
-                    t.perfilPublicoEstadCumplimiento,
-                  ),
-                ),
+                const SizedBox(height: EspaciadoCampo.s),
+                SuperficieMarketplace(child: _Dron(proveedor: p)),
               ],
             ),
           ),
-          const SizedBox(height: EspaciadoCampo.xl),
-          Semantics(
-            header: true,
-            child: Text(
-              t.perfilPublicoEquipo,
-              style: TipografiaCampo.etiquetaMono.copyWith(
-                color: paleta.textoSecundario,
-              ),
-            ),
-          ),
-          const SizedBox(height: EspaciadoCampo.s),
-          SuperficieMarketplace(child: _Dron(proveedor: p)),
         ],
       ),
       bottomNavigationBar: SafeArea(
@@ -132,24 +141,26 @@ class PerfilProveedorPantalla extends StatelessWidget {
                     children: [
                       Text(
                         t.perfilPublicoSuOferta,
-                        style: texto.bodyMedium?.copyWith(
+                        style: TipografiaCampo.etiqueta.copyWith(
                           color: paleta.textoSecundario,
                         ),
                       ),
-                      Text(
-                        l10n.ofertasBsHa(
-                          FormatoMarketplace.bsNumero(oferta.precioHa),
-                        ),
-                        key: const ValueKey('perfil-publico-precio'),
-                        style: TipografiaCampo.cifraMedia.copyWith(
-                          color: paleta.texto,
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: CifraCampo(
+                          key: const ValueKey('perfil-publico-precio'),
+                          valor: FormatoMarketplace.bsNumero(oferta.precioHa),
+                          prefijo: 'Bs',
+                          unidad: '/ha',
+                          estilo: TipografiaCampo.cifraMedia,
                         ),
                       ),
                       Text(
                         t.perfilPublicoTotal(
                           FormatoMarketplace.bs(oferta.montoEstimado),
                         ),
-                        style: TipografiaCampo.datoMono.copyWith(
+                        style: TipografiaCampo.cifraSecundaria.copyWith(
                           color: paleta.textoSecundario,
                         ),
                       ),
@@ -185,26 +196,19 @@ class _Dron extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
     final paleta = context.paleta;
-    final texto = Theme.of(context).textTheme;
     final p = proveedor;
     if (p.dron.isEmpty) {
       return Text(
         t.perfilPublicoSinDron,
-        style: texto.bodyMedium?.copyWith(color: paleta.textoSecundario),
+        style: TipografiaCampo.cuerpoSecundario.copyWith(
+          color: paleta.textoSecundario,
+        ),
       );
     }
     final litros = p.capacidadLitros;
     return Row(
       children: [
-        Container(
-          width: ObjetivoTactilCampo.minimo,
-          height: ObjetivoTactilCampo.minimo,
-          decoration: BoxDecoration(
-            color: paleta.grafito,
-            borderRadius: BorderRadius.circular(RadioCampo.media),
-          ),
-          child: Icon(Icons.flight_rounded, color: paleta.sobreGrafito),
-        ),
+        const IconoBurbujaCampo(Icons.flight_rounded),
         const SizedBox(width: EspaciadoCampo.m),
         Expanded(
           child: Column(
@@ -217,12 +221,14 @@ class _Dron extends StatelessWidget {
                         p.dron,
                         FormatoMarketplace.numero(litros, decimales: 0),
                       ),
-                style: texto.titleMedium,
+                style: TipografiaCampo.tituloTarjeta.copyWith(
+                  color: paleta.texto,
+                ),
               ),
               if (p.anioDron != null)
                 Text(
                   t.perfilPublicoDronAnio(p.anioDron!),
-                  style: texto.bodyMedium?.copyWith(
+                  style: TipografiaCampo.cuerpoSecundario.copyWith(
                     color: paleta.textoSecundario,
                   ),
                 ),
@@ -234,6 +240,7 @@ class _Dron extends StatelessWidget {
   }
 }
 
+/// Una cifra del resumen: el valor en mono protagonista y el rótulo chico.
 class _Cifra extends StatelessWidget {
   const _Cifra(this.valor, this.etiqueta);
 
@@ -250,10 +257,11 @@ class _Cifra extends StatelessWidget {
             color: context.paleta.texto,
           ),
         ),
+        const SizedBox(height: EspaciadoCampo.xs),
         Text(
           etiqueta,
           textAlign: TextAlign.center,
-          style: Theme.of(context).textTheme.bodySmall?.copyWith(
+          style: TipografiaCampo.etiqueta.copyWith(
             color: context.paleta.textoSecundario,
           ),
         ),

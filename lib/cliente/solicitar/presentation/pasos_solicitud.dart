@@ -654,8 +654,9 @@ class _PasoCuandoState extends State<PasoCuando> {
           color: paleta.superficie,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(RadioCampo.tarjetaCompacta),
+            // Lo urgente es parte del 10 % de ámbar: el borde y el rayo.
             side: BorderSide(
-              color: e.urgente ? paleta.acento : paleta.borde,
+              color: e.urgente ? paleta.ambar : paleta.borde,
               width: e.urgente ? 1.5 : 1,
             ),
           ),
@@ -667,6 +668,10 @@ class _PasoCuandoState extends State<PasoCuando> {
               HapticaCampo.seleccion();
               cubit.cambiarUrgente(v);
             },
+            secondary: Icon(
+              Icons.bolt_rounded,
+              color: e.urgente ? paleta.alerta : paleta.textoSecundario,
+            ),
             contentPadding: const EdgeInsets.symmetric(
               horizontal: EspaciadoCampo.l,
               vertical: EspaciadoCampo.xs,
@@ -892,13 +897,15 @@ class _PasoPrecioState extends State<PasoPrecio> {
           ayuda: l10n.precioJustificacionAyuda,
         ),
         _entreBloques,
+        // La variante clara: el total acompaña la decisión sin un bloque
+        // verde oscuro en el cuerpo (regla 60/30/10).
         TarjetaTotalCampo(
           key: const ValueKey('publicar-total'),
+          liviana: true,
+          moneda: 'Bs',
           titulo: l10n.solicitarTotalEstimado,
           claveCifra: const ValueKey('resumen-precio'),
-          cifra: total == null
-              ? l10n.solicitarBs2
-              : FormatoMarketplace.bs(total),
+          cifra: total == null ? '—' : FormatoMarketplace.bsNumero(total),
           detalle: total == null || precio == null
               ? l10n.solicitarEscribePrecioParaVer
               : l10n.publicarTotalDetalle(

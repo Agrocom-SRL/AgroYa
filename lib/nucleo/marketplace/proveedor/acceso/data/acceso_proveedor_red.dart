@@ -5,6 +5,8 @@ import '../../../../api/api_excepcion.dart';
 import '../../../../api/marketplace_http.dart';
 import '../../../../auth/dispositivo_store.dart';
 import '../../../../auth/token_store.dart';
+import '../../../../legal/data/legal_red.dart';
+import '../../../../legal/domain/legal.dart';
 import '../domain/acceso_proveedor.dart';
 
 /// Acceso contra la API: `POST /api/auth/token` (usuario y contraseña, nunca
@@ -240,6 +242,8 @@ class AccesoProveedorRed implements AccesoProveedorRepositorio {
           'licencia_numero': d.licenciaNumero.trim(),
           'licencia_vence': fecha(d.licenciaVence),
           'categoria_habilitacion': d.categoriaHabilitacion.trim(),
+          'email': d.correo.trim(),
+          ...d.aceptacion.aCuerpo(),
         },
       );
     } on ApiExcepcionRed {
@@ -254,6 +258,10 @@ class AccesoProveedorRed implements AccesoProveedorRepositorio {
         );
       }
       if (e.codigo == 422) {
+        // Los términos o la privacidad cambiaron: no se creó nada y vienen
+        // las vigentes para aceptarlas de nuevo.
+        final vigentes = MapeoLegal.desactualizada(e.cuerpo);
+        if (vigentes != null) throw VersionLegalDesactualizada(vigentes);
         throw AccesoProveedorExcepcion(
           MotivoFalloAcceso.validacion,
           mensaje: MarketplaceHttp.mensajeDeServidor(422, e.cuerpo),

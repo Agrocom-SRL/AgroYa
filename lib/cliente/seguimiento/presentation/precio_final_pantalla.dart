@@ -10,6 +10,7 @@ import '../../../nucleo/ui/tipografia_campo.dart';
 import '../../../nucleo/ui/tokens_campo.dart';
 import '../../calificar/domain/calificacion_repositorio.dart';
 import '../../calificar/presentation/calificar_pantalla.dart';
+import '../../comun/presentation/cabecera_pagina_cliente.dart';
 import '../../comun/presentation/estado_falla.dart';
 import '../../precio_final/domain/precio_final_repositorio.dart';
 import '../../precio_final/presentation/precio_final_cubit.dart';
@@ -62,73 +63,56 @@ class PrecioFinalPantalla extends StatelessWidget {
         builder: (context, estado) {
           final s = estado.solicitud;
           return Scaffold(
-            appBar: AppBar(
-              title: _Titulo(
-                apoyo: s == null
-                    ? null
-                    : l10n.seguimientoServicioTerminado(s.lote.nombre),
-              ),
-            ),
-            body: AnimatedSwitcher(
-              duration: MovimientoCampo.duracion(
-                context,
-                MovimientoCampo.media,
-              ),
-              switchInCurve: MovimientoCampo.entrada,
-              child: switch (estado.fase) {
-                FaseDetalle.cargando => const _Cargando(key: ValueKey('carga')),
-                FaseDetalle.error => EstadoFalla(
-                  key: const ValueKey('error'),
-                  sinConexion: estado.sinConexion,
-                  queNoCargo: l10n.seguimientoPrecioFinal2,
-                  alReintentar: context
-                      .read<SolicitudDetalleCubit>()
-                      .reintentar,
+            body: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                CabeceraPaginaCliente(
+                  titulo: l10n.seguimientoPrecioFinal,
+                  pastillas: [
+                    if (s != null)
+                      PastillaCabecera(
+                        s.lote.nombre,
+                        icono: Icons.landscape_outlined,
+                      ),
+                  ],
                 ),
-                FaseDetalle.noEncontrado => EstadoVacioMarketplace(
-                  key: ValueKey('no-encontrado'),
-                  icono: Icons.search_off_rounded,
-                  titulo: l10n.seguimientoEncontramosEsteServicio,
-                  detalle: l10n.seguimientoVuelveSolicitudesAbreloNuevo,
+                Expanded(
+                  child: AnimatedSwitcher(
+                    duration: MovimientoCampo.duracion(
+                      context,
+                      MovimientoCampo.media,
+                    ),
+                    switchInCurve: MovimientoCampo.entrada,
+                    child: switch (estado.fase) {
+                      FaseDetalle.cargando => const _Cargando(
+                        key: ValueKey('carga'),
+                      ),
+                      FaseDetalle.error => EstadoFalla(
+                        key: const ValueKey('error'),
+                        sinConexion: estado.sinConexion,
+                        queNoCargo: l10n.seguimientoPrecioFinal2,
+                        alReintentar: context
+                            .read<SolicitudDetalleCubit>()
+                            .reintentar,
+                      ),
+                      FaseDetalle.noEncontrado => EstadoVacioMarketplace(
+                        key: ValueKey('no-encontrado'),
+                        icono: Icons.search_off_rounded,
+                        titulo: l10n.seguimientoEncontramosEsteServicio,
+                        detalle: l10n.seguimientoVuelveSolicitudesAbreloNuevo,
+                      ),
+                      FaseDetalle.listo => _Contenido(
+                        key: const ValueKey('contenido'),
+                        estado: estado,
+                      ),
+                    },
+                  ),
                 ),
-                FaseDetalle.listo => _Contenido(
-                  key: const ValueKey('contenido'),
-                  estado: estado,
-                ),
-              },
+              ],
             ),
           );
         },
       ),
-    );
-  }
-}
-
-class _Titulo extends StatelessWidget {
-  const _Titulo({this.apoyo});
-
-  final String? apoyo;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final paleta = context.paleta;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        if (apoyo != null)
-          Text(
-            apoyo!,
-            style: TipografiaCampo.cuerpoSecundario.copyWith(
-              color: paleta.textoSecundario,
-            ),
-            overflow: TextOverflow.ellipsis,
-          ),
-        Text(
-          l10n.seguimientoPrecioFinal,
-          style: TipografiaCampo.tituloSeccion.copyWith(color: paleta.texto),
-        ),
-      ],
     );
   }
 }
@@ -320,7 +304,18 @@ class _Contenido extends StatelessWidget {
                           onPressed: () =>
                               context.read<PrecioFinalCubit>().confirmar(),
                         ),
-                      if (puedeCalificar)
+                      // Una sola acción principal: con el precio por
+                      // confirmar, calificar queda como secundaria verde.
+                      if (puedeCalificar && puedeConfirmar) ...[
+                        const SizedBox(height: EspaciadoCampo.s),
+                        BotonSecundarioCampo(
+                          anchoCompleto: true,
+                          key: const ValueKey('calificar-desde-precio'),
+                          texto: l10n.seguimientoCalificarPiloto,
+                          icono: Icons.star_outline_rounded,
+                          onPressed: () => _calificar(context, s),
+                        ),
+                      ] else if (puedeCalificar)
                         BotonPrimarioCampo(
                           anchoCompleto: true,
                           key: const ValueKey('calificar-desde-precio'),

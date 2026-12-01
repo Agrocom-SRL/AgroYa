@@ -5,6 +5,7 @@ import 'package:agrocom_field/cliente/solicitudes/domain/solicitud.dart';
 import 'package:agrocom_field/cliente/solicitar/data/solicitud_red.dart';
 import 'package:agrocom_field/cliente/solicitar/domain/solicitud_repositorio.dart';
 import 'package:agrocom_field/nucleo/marketplace/dominio/dominio.dart';
+import 'package:agrocom_field/nucleo/legal/domain/legal.dart';
 import 'package:decimal/decimal.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -611,6 +612,11 @@ void main() {
           telefono: '+591 76543210',
           usuario: 'rosa.condori',
           contrasena: 'clave1234',
+          correo: 'respaldo@correo.bo',
+          aceptacion: AceptacionLegal(
+            terminosVersion: '2026-3',
+            privacidadVersion: '2026-3',
+          ),
         ),
       );
       expect(sesion.usuario, 'agro.sanrafael');
@@ -645,6 +651,11 @@ void main() {
             telefono: '+591 76543210',
             usuario: 'rosa.condori',
             contrasena: 'clave1234',
+            correo: 'respaldo@correo.bo',
+            aceptacion: AceptacionLegal(
+              terminosVersion: '2026-3',
+              privacidadVersion: '2026-3',
+            ),
             tipo: TipoCliente.empresa,
             razonSocial: ' Agropecuaria San Rafael SRL ',
             documentoFiscal: '1029384027',
@@ -678,7 +689,7 @@ void main() {
           'errors': {
             'username': ['El username ya está en uso.'],
             'password': ['La contraseña es muy corta.'],
-            'email': ['Otro campo'],
+            'campo_desconocido': ['Otro campo'],
           },
         },
       );
@@ -689,6 +700,11 @@ void main() {
             telefono: '1234567',
             usuario: 'rosa.condori',
             contrasena: 'clave1234',
+            correo: 'respaldo@correo.bo',
+            aceptacion: AceptacionLegal(
+              terminosVersion: '2026-3',
+              privacidadVersion: '2026-3',
+            ),
           ),
         ),
         throwsA(

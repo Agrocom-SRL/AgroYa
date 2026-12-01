@@ -1,3 +1,5 @@
+import '../../../nucleo/legal/domain/legal.dart';
+
 /// Sesión del cliente: lo mínimo que la interfaz necesita para saludar y
 /// para saber que hay alguien dentro. El token nunca sale del repositorio.
 class SesionCliente {
@@ -41,12 +43,16 @@ enum TipoCliente { persona, empresa }
 /// Datos del formulario de registro del cliente. El registro es siempre de una
 /// persona; con «Asociar a una empresa» envía además razón social y documento
 /// fiscal (NIT) y esa persona queda como contacto principal de la empresa.
+/// Siempre lleva el correo de respaldo y la [aceptacion] legal (mayoría de
+/// edad y versiones de los términos y la privacidad que la persona aceptó).
 class DatosRegistroCliente {
   const DatosRegistroCliente({
     required this.nombre,
     required this.telefono,
     required this.usuario,
     required this.contrasena,
+    required this.correo,
+    required this.aceptacion,
     this.tipo = TipoCliente.persona,
     this.razonSocial,
     this.documentoFiscal,
@@ -65,6 +71,13 @@ class DatosRegistroCliente {
   final String telefono;
   final String usuario;
   final String contrasena;
+
+  /// Correo de respaldo (`email`): ahí llega el código para recuperar el
+  /// acceso o cambiar el teléfono.
+  final String correo;
+
+  /// `mayor_de_edad` y las versiones legales aceptadas.
+  final AceptacionLegal aceptacion;
 }
 
 /// Campos del acceso; sirven de clave para los errores que el servidor
@@ -76,6 +89,13 @@ enum CampoAcceso {
   contrasena,
   razonSocial,
   documentoFiscal,
+  correo,
+
+  /// La casilla «Soy mayor de 18 años» (`mayor_de_edad`).
+  mayorDeEdad,
+
+  /// La casilla de los términos y la privacidad (versiones aceptadas).
+  aceptaLegal,
 }
 
 enum MotivoFalloAcceso {

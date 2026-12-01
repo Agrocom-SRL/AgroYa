@@ -1,5 +1,6 @@
 import '../../../l10n/app_localizations.dart';
 import '../../../nucleo/auth/cuenta/presentation/textos_cuenta_seguridad.dart';
+import '../../../nucleo/legal/domain/legal.dart';
 import '../domain/acceso_repositorio.dart';
 
 /// Estado compartido por los formularios de ingreso y de registro.
@@ -11,6 +12,7 @@ class FormularioAccesoEstado {
     this.sesion,
     this.esperaSegundos = 0,
     this.tipoCuenta,
+    this.vigentesNuevas,
   });
 
   final bool enviando;
@@ -30,6 +32,10 @@ class FormularioAccesoEstado {
 
   /// `tipo_cuenta` de un `409 cuenta_ya_registrada`.
   final String? tipoCuenta;
+
+  /// Las versiones legales de un `422 version_legal_desactualizada`: la
+  /// pantalla las muestra y pide aceptarlas de nuevo.
+  final VersionesLegales? vigentesNuevas;
 
   /// Mensaje para el aviso general, o `null` si no corresponde mostrarlo.
   String? mensajeFallo(AppLocalizations l10n) => switch (fallo) {
@@ -60,6 +66,7 @@ class FormularioAccesoEstado {
       other.sesion == sesion &&
       other.esperaSegundos == esperaSegundos &&
       other.tipoCuenta == tipoCuenta &&
+      other.vigentesNuevas == vigentesNuevas &&
       other.porCampo.length == porCampo.length &&
       other.porCampo.entries.every((e) => porCampo[e.key] == e.value);
 
@@ -71,5 +78,6 @@ class FormularioAccesoEstado {
     porCampo.length,
     esperaSegundos,
     tipoCuenta,
+    vigentesNuevas,
   );
 }
