@@ -20,7 +20,6 @@ import '../../comun/presentation/linea_tiempo_solicitud.dart';
 import '../../ofertas/presentation/ofertas_pantalla.dart';
 import '../../problema/domain/problema_repositorio.dart';
 import '../../problema/presentation/reportar_problema_pantalla.dart';
-import '../../seguimiento/presentation/precio_final_pantalla.dart';
 import '../../seguimiento/presentation/seguimiento_pantalla.dart';
 import '../domain/solicitud.dart';
 import '../domain/solicitudes_repositorio.dart';
@@ -140,8 +139,14 @@ class _Contenido extends StatelessWidget {
       hectareas: s.hectareas,
       inicial: s.precioHaPropuesto,
       apoyo: l10n.solicitudesLasOfertasQueRecibiste,
+      conJustificacion: true,
     );
-    if (escrito != null) await cubit.cambiarPrecio(escrito.precio);
+    if (escrito != null) {
+      await cubit.cambiarPrecio(
+        escrito.precio,
+        justificacion: escrito.justificacion,
+      );
+    }
   }
 
   Future<void> _cancelar(BuildContext context) async {
@@ -184,11 +189,13 @@ class _Contenido extends StatelessWidget {
           anchoCompleto: true,
           key: const ValueKey('ver-seguimiento'),
           texto: l10n.solicitudesVerSeguimientoChat,
-          icono: Icons.timeline_rounded,
+          icono: Icons.handshake_outlined,
           onPressed: () => _seguir(context, s),
         );
-      case EstadoSolicitud.finalizada:
-        if (s.puntajeDelCliente == null && estado.problema == null) {
+      case EstadoSolicitud.finalizada || EstadoSolicitud.cancelada:
+        if (s.calificable &&
+            s.puntajeDelCliente == null &&
+            estado.problema == null) {
           return BotonPrimarioCampo(
             anchoCompleto: true,
             key: const ValueKey('calificar'),
@@ -382,10 +389,6 @@ class _Contenido extends StatelessWidget {
           ),
         ),
       ],
-      if (s.estado.terminada) ...[
-        const SizedBox(height: EspaciadoCampo.l),
-        _PrecioFinal(solicitud: s),
-      ],
       if (estado.anexosIncompletos) ...[
         const SizedBox(height: EspaciadoCampo.l),
         AvisoMarketplace(
@@ -407,9 +410,16 @@ class _Contenido extends StatelessWidget {
       if (s.estado == EstadoSolicitud.cancelada) ...[
         const SizedBox(height: EspaciadoCampo.l),
         AvisoMarketplace(
+          key: const ValueKey('aviso-cancelada'),
           tono: TonoAviso.alerta,
           icono: Icons.cancel_outlined,
-          mensaje: s.motivoCancelacion == null || s.motivoCancelacion!.isEmpty
+          mensaje: s.rescindida
+              ? (s.rescindidaPor == RescindidaPor.cliente
+                    ? l10n.seguimientoRescindidoPorTi(s.motivoRescision ?? '')
+                    : l10n.seguimientoRescindidoPorPiloto(
+                        s.motivoRescision ?? '',
+                      ))
+              : s.motivoCancelacion == null || s.motivoCancelacion!.isEmpty
               ? l10n.solicitudesCancelasteEstaSolicitudPuedes
               : l10n.solicitudesCancelasteEstaSolicitudPuedes2(
                   s.motivoCancelacion!,
@@ -422,7 +432,8 @@ class _Contenido extends StatelessWidget {
       ],
       TituloSeccion(l10n.solicitudesEstado),
       LineaTiempoSolicitud(hitos: estado.hitos),
-      if (s.nombreProveedor != null && s.estado.conPiloto) ...[
+      if (s.nombreProveedor != null &&
+          (s.estado.conPiloto || s.rescindida)) ...[
         TituloSeccion(l10n.solicitudesQuienFumiga),
         SuperficieMarketplace(
           child: Row(
@@ -652,68 +663,6 @@ class _Celda extends StatelessWidget {
                 color: paleta.texto,
               ),
             ),
-        ],
-      ),
-    );
-  }
-}
-
-/// El precio final que calcula el servidor: hectáreas ejecutadas por precio
-/// acordado. La app no cobra: el pago es fuera de ella. Se abre el ticket
-/// completo con un toque.
-class _PrecioFinal extends StatelessWidget {
-  const _PrecioFinal({required this.solicitud});
-
-  final Solicitud solicitud;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final paleta = context.paleta;
-    final s = solicitud;
-    final ejecutadas = s.hectareasEjecutadas ?? s.hectareas;
-    return SuperficieMarketplace(
-      resaltada: s.estado == EstadoSolicitud.finalizada,
-      onTap: () => Navigator.of(context).push(
-        MaterialPageRoute<void>(
-          builder: (_) => PrecioFinalPantalla(solicitudId: s.id),
-        ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            l10n.solicitudesPrecioFinalPagar,
-            style: TipografiaCampo.etiqueta.copyWith(
-              color: paleta.textoSecundario,
-            ),
-          ),
-          const SizedBox(height: EspaciadoCampo.xs),
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            alignment: Alignment.centerLeft,
-            child: CifraCampo(
-              key: const ValueKey('precio-final'),
-              valor: FormatoMarketplace.bsNumero(s.totalAPagar),
-              prefijo: 'Bs',
-              estilo: TipografiaCampo.cifraGrande,
-            ),
-          ),
-          const SizedBox(height: EspaciadoCampo.xs),
-          Text(
-            l10n.solicitudesEjecutadas(
-              FormatoMarketplace.hectareas(ejecutadas),
-              FormatoMarketplace.bs(s.precioHaVigente),
-            ),
-            style: TipografiaCampo.datoMono.copyWith(color: paleta.texto),
-          ),
-          const SizedBox(height: EspaciadoCampo.s),
-          Text(
-            l10n.solicitudesPagasPilotoDirectamenteFuera,
-            style: TipografiaCampo.cuerpoSecundario.copyWith(
-              color: paleta.textoSecundario,
-            ),
-          ),
         ],
       ),
     );
