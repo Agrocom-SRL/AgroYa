@@ -487,7 +487,7 @@
 			baseConfigurationReference = 9D6270CADC61566027C60023 /* Profile-piloto.xcconfig */;
 			buildSettings = {
 				APP_DISPLAY_NAME = "DronAgro Piloto";
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon-piloto;
 				CLANG_ENABLE_MODULES = YES;
 				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
 				ENABLE_BITCODE = NO;
@@ -655,7 +655,7 @@
 			baseConfigurationReference = 98CB13C0AB4B30CEC4028CCE /* Debug-cliente.xcconfig */;
 			buildSettings = {
 				APP_DISPLAY_NAME = DronAgro;
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon-cliente;
 				CLANG_ENABLE_MODULES = YES;
 				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
 				ENABLE_BITCODE = NO;
@@ -822,7 +822,7 @@
 			baseConfigurationReference = 024FBC1AD90512596BDD6EFD /* Profile-cliente.xcconfig */;
 			buildSettings = {
 				APP_DISPLAY_NAME = DronAgro;
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon-cliente;
 				CLANG_ENABLE_MODULES = YES;
 				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
 				ENABLE_BITCODE = NO;
@@ -968,7 +968,7 @@
 			baseConfigurationReference = 44872F004CA2F9E5EFDF2B1C /* Debug-piloto.xcconfig */;
 			buildSettings = {
 				APP_DISPLAY_NAME = "DronAgro Piloto";
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon-piloto;
 				CLANG_ENABLE_MODULES = YES;
 				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
 				ENABLE_BITCODE = NO;
@@ -991,7 +991,7 @@
 			baseConfigurationReference = 50FEA3A430A8FFC10AC1471B /* Release-cliente.xcconfig */;
 			buildSettings = {
 				APP_DISPLAY_NAME = DronAgro;
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon-cliente;
 				CLANG_ENABLE_MODULES = YES;
 				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
 				ENABLE_BITCODE = NO;
@@ -1240,7 +1240,7 @@
 			baseConfigurationReference = 6DB4BA1546518BF6F59AFA86 /* Release-piloto.xcconfig */;
 			buildSettings = {
 				APP_DISPLAY_NAME = "DronAgro Piloto";
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon-piloto;
 				CLANG_ENABLE_MODULES = YES;
 				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
 				ENABLE_BITCODE = NO;

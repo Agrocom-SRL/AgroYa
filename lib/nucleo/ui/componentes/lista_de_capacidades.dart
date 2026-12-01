@@ -31,7 +31,7 @@ List<CapacidadApp> capacidadesDeRol(RolApp rol, AppLocalizations l10n) {
   return switch (rol) {
     RolApp.piloto => [
       CapacidadApp(
-        icono: catalogo(IconoAgrocomId.lote),
+        icono: datos(Icons.map_outlined),
         texto: l10n.capacidadesPilotoMapa,
       ),
       CapacidadApp(

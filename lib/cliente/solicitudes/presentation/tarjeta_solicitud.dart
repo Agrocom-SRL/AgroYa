@@ -75,7 +75,7 @@ class TarjetaSolicitud extends StatelessWidget {
         ),
         if (conPiloto)
           DetalleIconoCampo(
-            iconoAgrocom: IconoAgrocomId.piloto,
+            icono: Icons.flight_takeoff_rounded,
             texto: s.nombreProveedor!,
           ),
       ],

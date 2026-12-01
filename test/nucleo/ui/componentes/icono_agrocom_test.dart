@@ -41,11 +41,11 @@ void main() {
   ) async {
     await tester.pumpWidget(
       _envolver(
-        const IconoAgrocom(IconoAgrocomId.lote, excluirSemantica: true),
+        const IconoAgrocom(IconoAgrocomId.cultivo, excluirSemantica: true),
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.bySemanticsLabel('Lote'), findsNothing);
+    expect(find.bySemanticsLabel('Cultivo'), findsNothing);
   });
 
   test('IconoAgrocomId.deModeloDron reconoce el código del modelo', () {

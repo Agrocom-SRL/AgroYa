@@ -7525,12 +7525,6 @@ abstract class AppLocalizations {
   /// **'Tanque de pulverizado'**
   String get iconoPulverizadorTanque;
 
-  /// No description provided for @iconoLote.
-  ///
-  /// In es, this message translates to:
-  /// **'Lote'**
-  String get iconoLote;
-
   /// No description provided for @iconoCultivo.
   ///
   /// In es, this message translates to:
@@ -7560,12 +7554,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Equipo aprobado'**
   String get iconoCheckEquipo;
-
-  /// No description provided for @iconoPiloto.
-  ///
-  /// In es, this message translates to:
-  /// **'Piloto con control remoto'**
-  String get iconoPiloto;
 
   /// No description provided for @marcaNombre.
   ///

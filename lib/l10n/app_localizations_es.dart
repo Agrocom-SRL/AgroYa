@@ -4661,9 +4661,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get iconoPulverizadorTanque => 'Tanque de pulverizado';
 
   @override
-  String get iconoLote => 'Lote';
-
-  @override
   String get iconoCultivo => 'Cultivo';
 
   @override
@@ -4677,9 +4674,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get iconoCheckEquipo => 'Equipo aprobado';
-
-  @override
-  String get iconoPiloto => 'Piloto con control remoto';
 
   @override
   String get marcaNombre => 'DronAgro';

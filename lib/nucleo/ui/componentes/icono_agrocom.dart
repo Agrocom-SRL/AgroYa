@@ -32,13 +32,11 @@ enum IconoAgrocomId {
   dronT40('assets/iconos/dron_t40.svg'),
   dronT50('assets/iconos/dron_t50.svg'),
   pulverizadorTanque('assets/iconos/pulverizador_tanque.svg'),
-  lote('assets/iconos/lote.svg'),
   cultivo('assets/iconos/cultivo.svg'),
   bateria('assets/iconos/bateria.svg'),
   mandoRc('assets/iconos/mando_rc.svg'),
   hectarea('assets/iconos/hectarea.svg'),
-  checkEquipo('assets/iconos/check_equipo.svg'),
-  piloto('assets/iconos/piloto.svg');
+  checkEquipo('assets/iconos/check_equipo.svg');
 
   const IconoAgrocomId(this.asset);
 
@@ -56,13 +54,11 @@ enum IconoAgrocomId {
     dronT40 => l10n.iconoDronT40,
     dronT50 => l10n.iconoDronT50,
     pulverizadorTanque => l10n.iconoPulverizadorTanque,
-    lote => l10n.iconoLote,
     cultivo => l10n.iconoCultivo,
     bateria => l10n.iconoBateria,
     mandoRc => l10n.iconoMandoRc,
     hectarea => l10n.iconoHectarea,
     checkEquipo => l10n.iconoCheckEquipo,
-    piloto => l10n.iconoPiloto,
   };
 
   /// El ícono del modelo cuyo código ("T10", "T20"…) aparece en [modelo]

@@ -12,11 +12,11 @@ enum RolApp {
   piloto,
   cliente;
 
-  /// Ícono del distintivo: el piloto con su mando y su dron; el cliente, su
-  /// lote.
-  IconoAgrocomId get icono => switch (this) {
-    piloto => IconoAgrocomId.piloto,
-    cliente => IconoAgrocomId.lote,
+  /// Ícono de Material del distintivo: el despegue para el piloto, el
+  /// tractor para el cliente (el productor).
+  IconData get icono => switch (this) {
+    piloto => Icons.flight_takeoff_rounded,
+    cliente => Icons.agriculture_rounded,
   };
 
   /// Logo ilustrado de la app de este rol (dron sobre el lote del cliente o
@@ -71,18 +71,21 @@ class DistintivoRol extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            IconoAgrocom(
-              rol.icono,
-              tamano: TamanoIconoCampo.chico,
-              color: contenido,
-              excluirSemantica: true,
+            ExcludeSemantics(
+              child: Icon(
+                rol.icono,
+                size: TamanoIconoCampo.chico,
+                color: contenido,
+              ),
             ),
             const SizedBox(width: EspaciadoCampo.xs),
             Flexible(
               child: Text(
                 rol.distintivo(l10n),
-                style: Theme.of(context).textTheme.labelLarge
-                    ?.copyWith(color: contenido, fontWeight: FontWeight.w700),
+                style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                  color: contenido,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
             ),
           ],
@@ -158,15 +161,16 @@ class EncabezadoDeMarca extends StatelessWidget {
                 width: medida,
                 height: medida,
                 child: Center(
-                  child: IconoAgrocom(
-                    rol.icono,
-                    tamano: compacto
-                        ? TamanoIconoCampo.grande
-                        : TamanoIconoCampo.destacado,
-                    color: sobreFoto
-                        ? SobreFotoCampo.texto
-                        : paleta.sobreAcentoContenedor,
-                    excluirSemantica: true,
+                  child: ExcludeSemantics(
+                    child: Icon(
+                      rol.icono,
+                      size: compacto
+                          ? TamanoIconoCampo.grande
+                          : TamanoIconoCampo.destacado,
+                      color: sobreFoto
+                          ? SobreFotoCampo.texto
+                          : paleta.sobreAcentoContenedor,
+                    ),
                   ),
                 ),
               ),
