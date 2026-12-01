@@ -61,7 +61,7 @@ EstadoCuentaProveedor _con(EstadoAprobacion a, {String? motivo}) =>
       proveedorId: 1,
       aprobacion: a,
       motivo: motivo,
-      documentosFaltantes: const [TipoDocumentoProveedor.licenciaPiloto],
+      documentosFaltantes: const [TipoDocumentoProveedor.cedulaIdentidad],
       aptoParaOfertas: a == EstadoAprobacion.aprobado,
       disponibilidad: const EstadoDisponibilidad(
         valor: Disponibilidad.disponible,
@@ -89,7 +89,7 @@ void main() {
     );
     expect(find.text('MAPA-DE-SOLICITUDES'), findsNothing);
     expect(find.text('Tu cuenta está en revisión'), findsOneWidget);
-    expect(find.text('Licencia de piloto'), findsOneWidget);
+    expect(find.text('Cédula de identidad'), findsOneWidget);
     expect(find.byKey(const Key('cuenta-subir-documentos')), findsOneWidget);
   });
 

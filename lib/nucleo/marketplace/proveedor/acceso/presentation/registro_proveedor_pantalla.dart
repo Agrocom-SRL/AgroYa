@@ -202,10 +202,6 @@ class _RegistroProveedorPantallaState extends State<RegistroProveedorPantalla> {
       setState(() {});
       return;
     }
-    if (_paso == 1 && _fechaVence == null) {
-      setState(() {});
-      return;
-    }
     if (_paso < 3) {
       setState(() => _paso++);
       return;
@@ -231,9 +227,11 @@ class _RegistroProveedorPantallaState extends State<RegistroProveedorPantalla> {
       telefono: _telefono.text,
       usuario: _usuario.text,
       contrasena: _contrasena.text,
-      licenciaNumero: _licencia.text,
-      licenciaVence: _fechaVence!,
-      categoriaHabilitacion: _categoria.text,
+      licenciaNumero: _licencia.text.trim().isEmpty ? null : _licencia.text,
+      licenciaVence: _fechaVence,
+      categoriaHabilitacion: _categoria.text.trim().isEmpty
+          ? null
+          : _categoria.text,
       correo: _correo.text.trim(),
       aceptacion: AceptacionLegal(
         terminosVersion: _legal.state.vigentes?.terminos.version ?? '',
@@ -283,8 +281,9 @@ class _RegistroProveedorPantallaState extends State<RegistroProveedorPantalla> {
     String etiqueta,
     TextEditingController c,
     DateTime? valor,
-    Future<void> Function() elegir,
-  ) => Padding(
+    Future<void> Function() elegir, {
+    bool obligatoria = true,
+  }) => Padding(
     padding: const EdgeInsets.only(bottom: EspaciadoCampo.m),
     child: Semantics(
       button: true,
@@ -299,8 +298,9 @@ class _RegistroProveedorPantallaState extends State<RegistroProveedorPantalla> {
           child: CampoFormularioMarketplace(
             etiqueta: etiqueta,
             controller: c,
-            validator: (_) =>
-                valor == null ? l10n.proveedorAccesoEligeUnaFecha : null,
+            validator: (_) => obligatoria && valor == null
+                ? l10n.proveedorAccesoEligeUnaFecha
+                : null,
           ),
         ),
       ),
@@ -429,6 +429,18 @@ class _RegistroProveedorPantallaState extends State<RegistroProveedorPantalla> {
     );
   }
 
+  /// La licencia es opcional (en Bolivia no se exige): se valida solo si la
+  /// persona llena alguno de sus tres datos, y entonces se piden los tres.
+  bool get _licenciaEmpezada =>
+      _licencia.text.trim().isNotEmpty ||
+      _categoria.text.trim().isNotEmpty ||
+      _fechaVence != null;
+
+  String? _licenciaCompleta(String? v) =>
+      _licenciaEmpezada && (v ?? '').trim().isEmpty
+      ? l10n.proveedorAccesoDatoObligatorio
+      : null;
+
   Widget _pasoLicencia(Map<String, String> errores) => Form(
     key: _claves[1],
     child: Column(
@@ -436,6 +448,7 @@ class _RegistroProveedorPantallaState extends State<RegistroProveedorPantalla> {
         _campo(
           l10n.proveedorAccesoNumeroLicenciaPiloto,
           _licencia,
+          validator: _licenciaCompleta,
           errorServidor: errores['licencia_numero'],
           mayusculas: TextCapitalization.characters,
         ),
@@ -456,10 +469,12 @@ class _RegistroProveedorPantallaState extends State<RegistroProveedorPantalla> {
               });
             }
           },
+          obligatoria: _licenciaEmpezada,
         ),
         _campo(
           l10n.proveedorAccesoCategoriaHabilitacion,
           _categoria,
+          validator: _licenciaCompleta,
           errorServidor: errores['categoria_habilitacion'],
           ayuda: l10n.proveedorAccesoComoFiguraLicencia,
           mayusculas: TextCapitalization.characters,

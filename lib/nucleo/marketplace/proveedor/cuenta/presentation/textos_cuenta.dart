@@ -8,30 +8,22 @@ import 'documentos_cubit.dart';
 /// Textos de los enums de la cuenta, con `switch` exhaustivo (ADR 0022).
 extension TextosTipoDocumento on TipoDocumentoProveedor {
   String etiqueta(AppLocalizations l10n) => switch (this) {
-    TipoDocumentoProveedor.identidad => l10n.documentosTipoIdentidad,
-    TipoDocumentoProveedor.licenciaPiloto => l10n.documentosTipoLicenciaPiloto,
-    TipoDocumentoProveedor.habilitacionDron =>
-      l10n.documentosTipoHabilitacionDron,
-    TipoDocumentoProveedor.seguroResponsabilidad =>
-      l10n.documentosTipoSeguroResponsabilidad,
-    TipoDocumentoProveedor.registroDron => l10n.documentosTipoRegistroDron,
-    TipoDocumentoProveedor.certificadoFumigacion =>
-      l10n.documentosTipoCertificadoFumigacion,
-    TipoDocumentoProveedor.antecedentes => l10n.documentosTipoAntecedentes,
-    TipoDocumentoProveedor.otro => l10n.documentosTipoOtro,
+    TipoDocumentoProveedor.cedulaIdentidad => l10n.documentosTipoCedula,
+    TipoDocumentoProveedor.licenciaConducir =>
+      l10n.documentosTipoLicenciaConducir,
+  };
+
+  /// Qué subir, bajo el nombre del documento.
+  String descripcion(AppLocalizations l10n) => switch (this) {
+    TipoDocumentoProveedor.cedulaIdentidad => l10n.documentosDescripcionCedula,
+    TipoDocumentoProveedor.licenciaConducir =>
+      l10n.documentosDescripcionLicencia,
   };
 
   /// Ícono de la casilla del tipo (nunca una foto del documento).
   IconData get icono => switch (this) {
-    TipoDocumentoProveedor.identidad => Icons.badge_outlined,
-    TipoDocumentoProveedor.licenciaPiloto => Icons.card_membership_outlined,
-    TipoDocumentoProveedor.habilitacionDron => Icons.verified_outlined,
-    TipoDocumentoProveedor.seguroResponsabilidad => Icons.shield_outlined,
-    TipoDocumentoProveedor.registroDron => Icons.flight_outlined,
-    TipoDocumentoProveedor.certificadoFumigacion =>
-      Icons.workspace_premium_outlined,
-    TipoDocumentoProveedor.antecedentes => Icons.gavel_outlined,
-    TipoDocumentoProveedor.otro => Icons.description_outlined,
+    TipoDocumentoProveedor.cedulaIdentidad => Icons.badge_outlined,
+    TipoDocumentoProveedor.licenciaConducir => Icons.card_membership_outlined,
   };
 }
 

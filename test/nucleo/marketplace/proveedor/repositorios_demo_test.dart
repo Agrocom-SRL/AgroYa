@@ -25,7 +25,11 @@ void main() {
     final repo = PerfilDemo(almacen);
     final perfil = await repo.perfil();
     expect(perfil.aprobacion, EstadoAprobacion.aprobado);
-    expect(perfil.documentosConAccion.single.estado, EstadoDocumento.porVencer);
+    expect(perfil.documentos.map((d) => d.nombre), [
+      'Cédula de identidad',
+      'Licencia de conducir',
+    ]);
+    expect(perfil.documentosConAccion, isEmpty);
 
     final metricas = await repo.metricas();
     expect(metricas.hectareasAtendidas, isA<Decimal>());

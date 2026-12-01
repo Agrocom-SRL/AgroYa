@@ -62,7 +62,7 @@ class DocumentosPantalla extends StatelessWidget {
 ItemDocumento? _siguiente(DocumentosEstado estado) {
   if (estado.cargando || estado.error) return null;
   for (final item in estado.items) {
-    if (item.puedeCapturar && item.etapa != EtapaDocumento.errorEnvio) {
+    if (item.requiereAccion && item.etapa != EtapaDocumento.errorEnvio) {
       return item;
     }
   }
@@ -73,8 +73,7 @@ bool _enviado(ItemDocumento item) =>
     item.etapa == EtapaDocumento.enRevision ||
     item.etapa == EtapaDocumento.aprobado;
 
-/// Pide el permiso de cámara explicando el motivo, toma la foto, pide la
-/// fecha de vencimiento si el tipo la exige y la envía. La foto vive solo en
+/// Pide el permiso de cámara explicando el motivo, toma la foto y la envía. La foto vive solo en
 /// memoria (la maneja [DocumentosCubit]).
 Future<void> _capturar(BuildContext context, ItemDocumento item) async {
   final cubit = context.read<DocumentosCubit>();
@@ -103,19 +102,7 @@ Future<void> _capturar(BuildContext context, ItemDocumento item) async {
   }
   if (foto == null) return;
 
-  DateTime? vence;
-  if (item.tipo.exigeVencimiento) {
-    vence = await mostrarHojaInferiorCampo<DateTime>(
-      context: context,
-      desplazable: false,
-      builder: (_) => const _HojaVencimiento(),
-    );
-    // Sin fecha no se envía: el servidor la exige y suspendería al vencer.
-    if (vence == null) return;
-  }
-  await cubit.enviar(
-    DocumentoPorSubir(tipo: foto.tipo, bytes: foto.bytes, venceEn: vence),
-  );
+  await cubit.enviar(DocumentoPorSubir(tipo: foto.tipo, bytes: foto.bytes));
   final subido = cubit.state.items.where((i) => i.tipo == item.tipo);
   if (subido.isNotEmpty && subido.first.etapa == EtapaDocumento.enRevision) {
     HapticaCampo.confirmacion();
@@ -225,9 +212,18 @@ class _Cuerpo extends StatelessWidget {
       padding: PaginaPerfilCampo.relleno,
       children: [
         _Resumen(
-          pendientes: porEnviar.length,
-          enviados: enviados.length,
-          total: estado.items.length,
+          pendientes: [
+            for (final i in porEnviar)
+              if (i.tipo.obligatorio) i,
+          ].length,
+          enviados: [
+            for (final i in enviados)
+              if (i.tipo.obligatorio) i,
+          ].length,
+          total: [
+            for (final i in estado.items)
+              if (i.tipo.obligatorio) i,
+          ].length,
         ),
         if (estado.aviso != null) ...[
           const SizedBox(height: EspaciadoCampo.m),
@@ -414,6 +410,7 @@ class _TarjetaDocumento extends StatelessWidget {
       key: Key('documento-${item.tipo.codigo}'),
       icono: item.tipo.icono,
       nombre: nombre,
+      descripcion: item.tipo.descripcion(l10n),
       etiquetaEstado: etapa,
       iconoEstado: item.etapa.icono,
       tonoEstado: item.etapa.tono,
@@ -422,66 +419,6 @@ class _TarjetaDocumento extends StatelessWidget {
       motivo: motivo,
       enCurso: item.etapa == EtapaDocumento.subiendo,
       accion: accion,
-    );
-  }
-}
-
-/// Hoja «¿Cuándo vence este documento?»: la fecha en tres cuadros y, al
-/// pie, «Enviar documento». Devuelve la fecha elegida; cerrarla sin elegir
-/// cancela el envío.
-class _HojaVencimiento extends StatefulWidget {
-  const _HojaVencimiento();
-
-  @override
-  State<_HojaVencimiento> createState() => _HojaVencimientoState();
-}
-
-class _HojaVencimientoState extends State<_HojaVencimiento> {
-  FechaEnCuadros _valor = FechaEnCuadros.vacia;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final ahora = DateTime.now();
-    final hoy = DateTime(ahora.year, ahora.month, ahora.day);
-    final fecha = _valor.fecha;
-    return Padding(
-      padding: PaginaPerfilCampo.relleno,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          TituloSeccionPaginaCampo(
-            titulo: l10n.documentosPreguntaVence,
-            detalle: l10n.documentosVenceDetalle,
-          ),
-          const SizedBox(height: PaginaPerfilCampo.separacion),
-          SelectorFechaTresCuadrosCampo(
-            primerDia: hoy,
-            ultimoDia: DateTime(hoy.year + 20, hoy.month, hoy.day),
-            valor: _valor,
-            alCambiar: (v) => setState(() => _valor = v),
-            etiqueta: l10n.documentosVenceEtiqueta,
-            hoy: hoy,
-            prefijoClave: 'vence',
-          ),
-          const SizedBox(height: PaginaPerfilCampo.separacion),
-          ConstrainedBox(
-            constraints: BoxConstraints(
-              minHeight: ladoTactilDocumentos(context),
-            ),
-            child: BotonPrimarioCampo(
-              key: const Key('documentos-vence-enviar'),
-              texto: l10n.documentosEnviar,
-              tono: PaginaPerfilCampo.tonoPrincipal(context),
-              anchoCompleto: true,
-              onPressed: fecha == null
-                  ? null
-                  : () => Navigator.of(context).pop(fecha),
-            ),
-          ),
-        ],
-      ),
     );
   }
 }

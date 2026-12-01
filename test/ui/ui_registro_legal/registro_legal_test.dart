@@ -20,6 +20,8 @@ import 'package:agrocom_field/nucleo/evidencias/compresor_evidencia.dart';
 import 'package:agrocom_field/nucleo/flavor.dart';
 import 'package:agrocom_field/nucleo/legal/data/legal_demo.dart';
 import 'package:agrocom_field/nucleo/legal/domain/legal.dart';
+import 'package:agrocom_field/nucleo/legal/presentation/bloque_legal_registro.dart'
+    show abridorDeEnlaces;
 import 'package:agrocom_field/nucleo/marketplace/proveedor/acceso/domain/acceso_proveedor.dart'
     as proveedor;
 import 'package:agrocom_field/nucleo/marketplace/proveedor/acceso/presentation/registro_cubit.dart';
@@ -224,6 +226,8 @@ const _sinRed =
     'intentarlo.';
 
 void main() {
+  // Sin navegador en las pruebas: el documento cae a la hoja con «Copiar».
+  abridorDeEnlaces = (_) async => false;
   setUpAll(() async {
     TestWidgetsFlutterBinding.ensureInitialized();
     Future<void> fuente(String familia, String ruta) async {
@@ -507,7 +511,10 @@ void main() {
           ),
         );
 
-    Future<void> hastaLasFotos(WidgetTester tester) async {
+    Future<void> hastaLasFotos(
+      WidgetTester tester, {
+      bool conLicencia = true,
+    }) async {
       Future<void> fecha(String etiqueta) async {
         final campo = find
             .ancestor(of: find.text(etiqueta), matching: find.byType(InkWell))
@@ -542,9 +549,15 @@ void main() {
       await _escribir(tester, 'Correo de respaldo', 'mario.vaca@correo.bo');
       await continuar();
       expect(find.text('2 de 4'), findsOneWidget);
-      await _escribir(tester, 'Número de licencia de piloto', 'RPA-5512');
-      await fecha('Vence el');
-      await _escribir(tester, 'Categoría de habilitación', 'A');
+      if (conLicencia) {
+        await _escribir(
+          tester,
+          'Número de licencia de piloto (opcional)',
+          'RPA-5512',
+        );
+        await fecha('Vence el (opcional)');
+        await _escribir(tester, 'Categoría de habilitación (opcional)', 'A');
+      }
       await continuar();
       expect(find.text('3 de 4'), findsOneWidget);
       await _escribir(tester, 'Marca', 'DJI');
@@ -567,6 +580,21 @@ void main() {
       await _tocar(tester, find.text('Continuar'));
       expect(find.text('Escribe un correo de respaldo.'), findsOneWidget);
       expect(find.text('1 de 4'), findsOneWidget);
+    });
+
+    testWidgets('la licencia es opcional: sin llenarla se avanza y no se '
+        'envía', (tester) async {
+      final acceso = _AccesoPiloto();
+      await _montar(tester, registro(acceso), flavor: Flavor.piloto);
+      await hastaLasFotos(tester, conLicencia: false);
+      await _tocar(tester, find.byKey(const Key('registro-mayor-de-edad')));
+      await _tocar(tester, find.byKey(const Key('registro-acepta-legal')));
+      await _tocar(tester, find.text('Crear cuenta'));
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(acceso.enviados, hasLength(1));
+      expect(acceso.enviados.single.licenciaNumero, isNull);
+      expect(acceso.enviados.single.licenciaVence, isNull);
+      expect(acceso.enviados.single.categoriaHabilitacion, isNull);
     });
 
     for (final (modo, nombre) in [

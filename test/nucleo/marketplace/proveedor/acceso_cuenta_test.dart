@@ -344,7 +344,7 @@ void main() {
         '/api/proveedores/mi',
         cuerpo: {
           'proveedor': {'id': 3, 'estado': 'pendiente'},
-          'documentos_faltantes': ['identidad'],
+          'documentos_faltantes': ['cedula_identidad'],
           'apto_para_ofertas': false,
           'disponibilidad': {'valor': 'disponible'},
           'disponibilidad_empresa': {'valor': 'disponible'},
