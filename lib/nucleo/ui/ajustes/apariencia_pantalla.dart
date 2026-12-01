@@ -101,7 +101,7 @@ class _OpcionTema extends StatelessWidget {
         key: Key('apariencia-${modo.name}'),
         onTap: () => context.read<TemaVisualCubit>().elegir(modo),
         color: activa ? paleta.acentoContenedor : paleta.superficie,
-        forma: BorderRadius.circular(RadioCampo.media),
+        forma: BorderRadius.circular(RadioCampo.cuadro),
         borde: BorderSide(
           color: activa ? paleta.acento : paleta.borde,
           width: activa ? 1.5 : 1,
@@ -158,7 +158,7 @@ class _VistaPrevia extends StatelessWidget {
       padding: const EdgeInsets.all(EspaciadoCampo.s),
       decoration: BoxDecoration(
         color: p.fondo,
-        borderRadius: BorderRadius.circular(RadioCampo.campo),
+        borderRadius: BorderRadius.circular(RadioCampo.cuadro),
         border: Border.all(color: p.borde),
       ),
       child: Column(
@@ -190,7 +190,7 @@ class _VistaPrevia extends StatelessWidget {
               padding: const EdgeInsets.all(EspaciadoCampo.s),
               decoration: BoxDecoration(
                 color: p.superficie,
-                borderRadius: BorderRadius.circular(RadioCampo.chip),
+                borderRadius: BorderRadius.circular(RadioCampo.cuadro),
                 border: Border.all(color: p.borde),
               ),
               // Una fila de tarjeta: casilla green-100 con su ícono verde,

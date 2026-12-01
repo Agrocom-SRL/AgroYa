@@ -231,7 +231,7 @@ void main() {
   });
 
   group('CanalesPantalla', () {
-    testWidgets('silenciar un canal lo guarda; el de cuenta no se apaga', (
+    testWidgets('silenciar un canal lo guarda; el de cuenta no se muestra', (
       tester,
     ) async {
       _pantallaAmplia(tester);
@@ -242,11 +242,13 @@ void main() {
       await tester.pumpAndSettle();
       final guardadas = await store.leer();
       expect(guardadas.de(CanalAviso.mensajes).activo, isFalse);
-      final cuenta = tester.widget<Switch>(
-        find.byKey(const ValueKey('canal-cuenta')),
+      // El canal obligatorio no se muestra (sin control muerto) y una línea
+      // dice que los avisos de seguridad siempre llegan.
+      expect(find.byKey(const ValueKey('canal-cuenta')), findsNothing);
+      expect(
+        find.byKey(const Key('canales-seguridad-siempre')),
+        findsOneWidget,
       );
-      expect(cuenta.onChanged, isNull);
-      expect(cuenta.value, isTrue);
     });
   });
 
