@@ -137,7 +137,7 @@ void main() {
       for (final clave in [
         'mercado-disponibilidad',
         'campana-avisos',
-        'mercado-pantalla-completa',
+        'mapa-con-hoja-ampliar',
       ]) {
         expect(
           tester.getTopLeft(find.byKey(ValueKey(clave))).dy,
@@ -209,7 +209,7 @@ void main() {
       for (final clave in [
         'mercado-disponibilidad',
         'campana-avisos',
-        'mercado-pantalla-completa',
+        'mapa-con-hoja-ampliar',
         'mapa-mi-ubicacion',
         'mapa-con-hoja-alternar',
       ]) {
@@ -386,19 +386,32 @@ void main() {
       expect(punto.backgroundColor, paleta(tester).acento);
     });
 
-    testWidgets('el mapa se abre a pantalla completa y se cierra', (
-      tester,
-    ) async {
+    testWidgets('ampliar el mapa baja la hoja al mínimo y reducir la '
+        'devuelve; subirla con el dedo reduce el mapa', (tester) async {
       await abrir(tester);
-      await tester.tap(find.byKey(const ValueKey('mercado-pantalla-completa')));
+      final lista = find.byKey(const ValueKey('mapa-con-hoja-lista'));
+      final antes = tester.getTopLeft(lista).dy;
+      expect(find.byTooltip('Ampliar mapa'), findsOneWidget);
+
+      await tester.tap(find.byKey(const ValueKey('mapa-con-hoja-ampliar')));
       await tester.pumpAndSettle();
-      expect(
-        find.byKey(const ValueKey('mercado-mapa-completo')),
-        findsOneWidget,
+      final minima = tester.getTopLeft(lista).dy;
+      expect(minima, greaterThan(antes + 100));
+      expect(find.byTooltip('Reducir mapa'), findsOneWidget);
+
+      await tester.tap(find.byKey(const ValueKey('mapa-con-hoja-ampliar')));
+      await tester.pumpAndSettle();
+      expect(tester.getTopLeft(lista).dy, closeTo(antes, 1));
+      expect(find.byTooltip('Ampliar mapa'), findsOneWidget);
+
+      await tester.tap(find.byKey(const ValueKey('mapa-con-hoja-ampliar')));
+      await tester.pumpAndSettle();
+      await tester.drag(
+        find.byKey(const ValueKey('mapa-con-hoja-asa')),
+        const Offset(0, -300),
       );
-      await tester.tap(find.byKey(const ValueKey('mapa-con-hoja-cerrar')));
       await tester.pumpAndSettle();
-      expect(find.byKey(const ValueKey('mercado-mapa-completo')), findsNothing);
+      expect(find.byTooltip('Ampliar mapa'), findsOneWidget);
     });
 
     testWidgets('tocar una tarjeta abre el detalle con «Ofertar»', (

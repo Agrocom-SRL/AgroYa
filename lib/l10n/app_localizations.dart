@@ -7861,6 +7861,18 @@ abstract class AppLocalizations {
   /// **'Ver el mapa'**
   String get mapaHojaVerMapa;
 
+  /// No description provided for @mapaAmpliar.
+  ///
+  /// In es, this message translates to:
+  /// **'Ampliar mapa'**
+  String get mapaAmpliar;
+
+  /// No description provided for @mapaReducir.
+  ///
+  /// In es, this message translates to:
+  /// **'Reducir mapa'**
+  String get mapaReducir;
+
   /// No description provided for @buscadorLugarMarcador.
   ///
   /// In es, this message translates to:

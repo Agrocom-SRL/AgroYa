@@ -4885,6 +4885,12 @@ class AppLocalizationsEs extends AppLocalizations {
   String get mapaHojaVerMapa => 'Ver el mapa';
 
   @override
+  String get mapaAmpliar => 'Ampliar mapa';
+
+  @override
+  String get mapaReducir => 'Reducir mapa';
+
+  @override
   String get buscadorLugarMarcador => 'Municipio o localidad';
 
   @override

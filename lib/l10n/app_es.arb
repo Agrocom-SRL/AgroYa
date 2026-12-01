@@ -1535,6 +1535,8 @@
   "mapaHojaCompleta": "A pantalla completa",
   "mapaHojaVerCompleta": "Ver a pantalla completa",
   "mapaHojaVerMapa": "Ver el mapa",
+  "mapaAmpliar": "Ampliar mapa",
+  "mapaReducir": "Reducir mapa",
   "buscadorLugarMarcador": "Municipio o localidad",
   "buscadorLugarEtiqueta": "Buscar un lugar para centrar el mapa",
   "buscadorLugarLimpiar": "Borrar la búsqueda",

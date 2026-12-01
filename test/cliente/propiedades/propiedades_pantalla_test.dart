@@ -44,9 +44,7 @@ void main() {
     expect(find.text('Lista'), findsNothing);
     // Los controles flotantes respetan el área segura.
     expect(
-      tester
-          .getRect(find.byKey(const ValueKey('propiedades-pantalla-completa')))
-          .top,
+      tester.getRect(find.byKey(const ValueKey('mapa-con-hoja-ampliar'))).top,
       greaterThanOrEqualTo(24),
     );
     // La hoja lleva el título, el resumen y las tarjetas.
@@ -128,9 +126,7 @@ void main() {
     tester,
   ) async {
     await _abrir(tester);
-    final completa = find.byKey(
-      const ValueKey('propiedades-pantalla-completa'),
-    );
+    final completa = find.byKey(const ValueKey('mapa-con-hoja-ampliar'));
     expect(tester.getSize(completa), const Size.square(48));
     final superficie = tester.getSize(
       find.byType(SuperficieFlotanteCampo).first,
@@ -149,37 +145,32 @@ void main() {
     expect(find.byTooltip('Ver a pantalla completa'), findsOneWidget);
   });
 
-  testWidgets('abre el mapa a pantalla completa sobre el mismo estado', (
+  testWidgets('ampliar el mapa baja la hoja al mínimo y reducir la devuelve', (
     tester,
   ) async {
     await _abrir(tester);
-    await tester.tap(
-      find.byKey(const ValueKey('propiedades-pantalla-completa')),
+    final lista = find.byKey(const ValueKey('mapa-con-hoja-lista'));
+    final ampliar = find.byKey(const ValueKey('mapa-con-hoja-ampliar'));
+    final antes = tester.getTopLeft(lista).dy;
+    expect(find.byTooltip('Ampliar mapa'), findsOneWidget);
+
+    await tester.tap(ampliar);
+    await asentarPropiedades(tester);
+    expect(tester.getTopLeft(lista).dy, greaterThan(antes + 100));
+    expect(find.byTooltip('Reducir mapa'), findsOneWidget);
+
+    await tester.tap(ampliar);
+    await asentarPropiedades(tester);
+    expect(tester.getTopLeft(lista).dy, closeTo(antes, 1));
+
+    await tester.tap(ampliar);
+    await asentarPropiedades(tester);
+    await tester.drag(
+      find.byKey(const ValueKey('mapa-con-hoja-asa')),
+      const Offset(0, -300),
     );
     await asentarPropiedades(tester);
-    final completo = find.byKey(const ValueKey('propiedades-mapa-completo'));
-    expect(completo, findsOne);
-    // La pestaña sigue debajo (la ruta no es opaca): se busca dentro.
-    Finder dentro(Finder f) => find.descendant(of: completo, matching: f);
-    expect(dentro(find.text('Mis propiedades')), findsOneWidget);
-    expect(dentro(find.byKey(const Key('propiedades-agregar'))), findsNothing);
-
-    await tester.tap(dentro(find.byKey(const ValueKey('pin-lote-trigo'))));
-    await asentarPropiedades(tester);
-    expect(
-      tester
-          .widget<TarjetaFotoFilaCampo>(
-            dentro(find.byKey(const ValueKey('propiedad-lote-trigo'))),
-          )
-          .seleccionada,
-      isTrue,
-    );
-
-    await tester.tap(find.byTooltip('Cerrar el mapa'));
-    await asentarPropiedades(tester);
-    expect(completo, findsNothing);
-    // Lo elegido allí sigue elegido en la pestaña.
-    expect(_seleccionada(tester, 'lote-trigo'), isTrue);
+    expect(find.byTooltip('Ampliar mapa'), findsOneWidget);
   });
 
   testWidgets('cargando: esqueleto con su texto y la acción a la vista', (
