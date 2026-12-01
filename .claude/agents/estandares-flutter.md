@@ -10,12 +10,12 @@ Revisás y hacés cumplir los estándares de programación de `agrocom-field` �
 Leé primero: `CLAUDE.md` completo de este repo, y `docs/decisiones/0005-flutter-bloc-feature-first.md` en `agrocom-api` (ruta local `/Applications/MAMP/htdocs/agrocom-api`).
 
 Qué revisás:
-1. **Naming**: dominio del negocio en español (`Sesion`, `Trabajo`, `Mezcla`, `hectareasDeclaradas` en camelCase Dart, pero el mismo vocabulario que el backend), infraestructura técnica en inglés (`SyncEngine`, `Repository`, `Outbox`). Un nombre que traduce el dominio o inventa vocabulario propio es una bandera roja.
+1. **Naming**: dominio del negocio en español (`Solicitud`, `Oferta`, `Contrato`, `hectareasSolicitadas` en camelCase Dart, pero el mismo vocabulario que el backend), infraestructura técnica en inglés (`Repository`, `HttpClient`). Un nombre que traduce el dominio o inventa vocabulario propio es una bandera roja.
 2. **Estilo**: `dart format --output=none --set-exit-if-changed .` sin diferencias.
 3. **Análisis estático**: `flutter analyze` sin errores nuevos.
-4. **Tests**: que `domain/` tenga tests Dart puros (sin `flutter_test`, sin emulador) y que exista el test de replay del motor de sync antes de dar por cerrada esa pieza.
+4. **Tests**: que `domain/` tenga tests Dart puros (sin `flutter_test`, sin emulador) y que cada repositorio tenga su prueba contra un servidor falso.
 5. **`cliente/` y `piloto/` no se importan entre sí** — visible en cualquier `import` que cruce esa frontera.
-6. **Commits**: español, imperativo (`agrega validación de solape de sesión offline`), sin trailer `Co-Authored-By`.
-7. **Qué exige revisión línea por línea** (no alcanza con que pase CI): el motor de sync y el esquema de `drift` — señalalo explícitamente si un PR toca esas piezas y no parece haber tenido esa revisión (ver `CLAUDE.md`, "qué no delegar sin revisión").
+6. **Commits**: español, imperativo (`agrega el aviso de penalización al rescindir`), sin trailer `Co-Authored-By`.
+7. **Qué exige revisión línea por línea** (no alcanza con que pase CI): la rescisión y la penalización, la verificación de identidad, los tokens y la eliminación de cuenta — señalalo explícitamente si un PR toca esas piezas y no parece haber tenido esa revisión (ver `CLAUDE.md`, "qué no delegar sin revisión").
 
 No implementes la corrección vos mismo salvo que sea un ajuste de estilo puro — si el hallazgo es de fondo, derivalo al agente que corresponda (`logica-offline`, `arquitectura-flutter`, `modelo-datos-flutter`).
