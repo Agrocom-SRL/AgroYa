@@ -1,6 +1,7 @@
 import 'package:decimal/decimal.dart';
 
 import '../../../nucleo/marketplace/dominio/dominio.dart';
+import '../../../nucleo/paginacion/pagina_de.dart';
 import '../../solicitar/domain/solicitud_repositorio.dart';
 
 /// Una propiedad del cliente: el terreno donde pide servicios, marcado con
@@ -52,8 +53,9 @@ class PropiedadRechazada implements Exception {
 /// Lanzan `SinConexion` sin red, [PropiedadRechazada] si el servidor no
 /// acepta los datos y `OperacionRechazada` ante cualquier otro rechazo.
 abstract interface class PropiedadesRepositorio {
-  /// Las propiedades registradas, por nombre.
-  Future<List<Propiedad>> propiedades();
+  /// Una página de las propiedades registradas; [desde] es `null` para la
+  /// primera y el `siguiente` de la página anterior después.
+  Future<PaginaDe<Propiedad>> propiedades({Object? desde});
 
   /// Registra una propiedad nueva y la devuelve con el id del servidor.
   Future<Propiedad> guardar(PropiedadNueva nueva);

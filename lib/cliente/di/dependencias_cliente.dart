@@ -292,7 +292,7 @@ class DependenciasCliente {
       push: push,
       avisos: AvisosDeLaCuenta(
         bandeja: avisos_red.BandejaRed(
-          obtener: (ruta) => http.obtener(ruta),
+          obtener: (ruta, query) => http.obtener(ruta, query: query),
           enviar: (ruta) => http.enviar(ruta),
         ),
         presentador: PresentadorAvisos(

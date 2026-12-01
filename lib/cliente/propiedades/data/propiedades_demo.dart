@@ -1,4 +1,6 @@
 import '../../../nucleo/marketplace/dominio/dominio.dart';
+import '../../../nucleo/paginacion/pagina_de.dart';
+import '../../../nucleo/paginacion/pagina_demo.dart';
 import '../../demo/almacen_demo_cliente.dart';
 import '../../solicitar/domain/solicitud_repositorio.dart';
 import '../domain/propiedad.dart';
@@ -40,14 +42,18 @@ class PropiedadesDemo implements PropiedadesRepositorio {
   }
 
   @override
-  Future<List<Propiedad>> propiedades() async {
+  Future<PaginaDe<Propiedad>> propiedades({Object? desde}) async {
     await _esperar();
     final lotes = [...await _lotes.lotesDelCliente()];
     for (final l in _nuevas) {
       if (!lotes.any((o) => o.id == l.id)) lotes.add(l);
     }
     lotes.sort((a, b) => a.nombre.compareTo(b.nombre));
-    return [for (final l in lotes) _propiedad(l)];
+    final pagina = (desde as int?) ?? 1;
+    return PaginaDe(
+      items: [for (final l in PaginaDemo.de(lotes, pagina)) _propiedad(l)],
+      siguiente: pagina < PaginaDemo.paginas(lotes.length) ? pagina + 1 : null,
+    );
   }
 
   Propiedad _propiedad(Lote lote) {

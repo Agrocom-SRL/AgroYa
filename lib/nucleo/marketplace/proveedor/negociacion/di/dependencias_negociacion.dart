@@ -55,7 +55,7 @@ class DependenciasNegociacion {
       mensajes: MensajesRed(http),
       avisos: avisos,
       bandeja: BandejaRed(
-        obtener: (ruta) => http.obtener(ruta),
+        obtener: (ruta, query) => http.obtener(ruta, query: query),
         enviar: (ruta) => http.enviar(ruta),
       ),
       notificador: notificador,

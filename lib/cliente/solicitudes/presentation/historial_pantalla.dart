@@ -7,6 +7,7 @@ import '../../../nucleo/ui/componentes/componentes_campo.dart';
 import '../../../nucleo/ui/tokens_campo.dart';
 import '../../../nucleo/ui/transiciones_campo.dart';
 import '../../comun/presentation/estado_falla.dart';
+import '../domain/solicitud.dart';
 import '../domain/solicitudes_repositorio.dart';
 import 'historial_cubit.dart';
 import 'solicitud_detalle_pantalla.dart';
@@ -177,26 +178,52 @@ class _Lista extends StatelessWidget {
         ),
     ];
     return LayoutBuilder(
-      builder: (context, restricciones) => ListView.builder(
-        padding: _relleno(restricciones.maxWidth),
-        itemCount: cabecera.length + visibles.length,
-        itemBuilder: (context, i) {
-          if (i < cabecera.length) return cabecera[i];
-          final s = visibles[i - cabecera.length];
-          return Padding(
-            padding: const EdgeInsets.only(bottom: EspaciadoCampo.m),
-            child: TarjetaSolicitud(
-              key: ValueKey('solicitud-${s.id}'),
-              solicitud: s,
-              onTap: () => Navigator.of(context).push(
-                TransicionesCampo.detalle<void>(
-                  (_) => SolicitudDetallePantalla(solicitudId: s.id),
+      builder: (context, restricciones) {
+        final relleno = _relleno(restricciones.maxWidth);
+        if (visibles.isEmpty) {
+          return ListView(
+            padding: relleno,
+            children: [
+              ...cabecera,
+              if (estado.cargandoMas)
+                const Center(child: CircularProgressIndicator()),
+            ],
+          );
+        }
+        return ListaPaginadaCampo<Solicitud>(
+          estado: EstadoListaPaginadaCampo<Solicitud>(
+            items: visibles,
+            hayMasPaginas: estado.hayMas,
+            cargandoMas: estado.cargandoMas,
+            errorPagina: estado.errorPagina,
+          ),
+          margen: relleno,
+          mostrarFin: false,
+          esqueletoFila: const EsqueletoListaCampo(
+            bloques: [
+              BloqueEsqueleto(alto: 176, radio: RadioCampo.tarjetaCompacta),
+            ],
+          ),
+          encabezado: cabecera.isEmpty
+              ? null
+              : Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: cabecera,
                 ),
+          separacionTrasEncabezado: 0,
+          onRefrescar: cubit.refrescar,
+          onCargarMas: cubit.cargarMas,
+          constructorItem: (context, s, _) => TarjetaSolicitud(
+            key: ValueKey('solicitud-${s.id}'),
+            solicitud: s,
+            onTap: () => Navigator.of(context).push(
+              TransicionesCampo.detalle<void>(
+                (_) => SolicitudDetallePantalla(solicitudId: s.id),
               ),
             ),
-          );
-        },
-      ),
+          ),
+        );
+      },
     );
   }
 }

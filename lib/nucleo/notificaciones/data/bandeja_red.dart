@@ -1,3 +1,5 @@
+import '../../paginacion/cursor_api.dart';
+import '../../paginacion/pagina_demo.dart';
 import '../domain/aviso.dart';
 
 /// Los avisos propios contra la API (`GET /api/notificaciones` y
@@ -5,17 +7,26 @@ import '../domain/aviso.dart';
 /// funciones para servir a los dos flavors, cada uno con su puerta HTTP.
 class BandejaRed implements BandejaRepositorio {
   BandejaRed({
-    required Future<Map<String, dynamic>> Function(String ruta) obtener,
+    required Future<Map<String, dynamic>> Function(
+      String ruta,
+      Map<String, dynamic> query,
+    )
+    obtener,
     required Future<Map<String, dynamic>> Function(String ruta) enviar,
   }) : _obtener = obtener,
        _enviar = enviar;
 
-  final Future<Map<String, dynamic>> Function(String ruta) _obtener;
+  final Future<Map<String, dynamic>> Function(
+    String ruta,
+    Map<String, dynamic> query,
+  )
+  _obtener;
   final Future<Map<String, dynamic>> Function(String ruta) _enviar;
 
   @override
-  Future<Bandeja> leer() async =>
-      Bandeja.deJson(await _obtener('/api/notificaciones'));
+  Future<Bandeja> leer({Object? desde}) async => Bandeja.deJson(
+    await _obtener('/api/notificaciones', CursorApi.query(desde)),
+  );
 
   @override
   Future<void> marcarLeida(int id) async {
@@ -30,10 +41,16 @@ class BandejaDemo implements BandejaRepositorio {
   final List<Aviso> _avisos;
 
   @override
-  Future<Bandeja> leer() async => Bandeja(
-    avisos: List.unmodifiable(_avisos),
-    noLeidas: _avisos.where((a) => !a.leida).length,
-  );
+  Future<Bandeja> leer({Object? desde}) async {
+    final pagina = (desde as int?) ?? 1;
+    return Bandeja(
+      avisos: PaginaDemo.de(_avisos, pagina),
+      noLeidas: _avisos.where((a) => !a.leida).length,
+      siguiente: pagina < PaginaDemo.paginas(_avisos.length)
+          ? '${pagina + 1}'
+          : null,
+    );
+  }
 
   @override
   Future<void> marcarLeida(int id) async {
