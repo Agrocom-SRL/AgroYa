@@ -35,6 +35,7 @@ class TemaCampo extends ThemeExtension<TemaCampo> {
     this.bordeFocoCampo = 2,
     this.anchoIndicadorNavegacion = 56,
     this.bordeTarjetaCompacta = 1,
+    this.focoAmbar = false,
     this.flavor = Flavor.piloto,
   });
 
@@ -97,6 +98,23 @@ class TemaCampo extends ThemeExtension<TemaCampo> {
   /// superficie blanca sobre el fondo, sin contorno.
   final double bordeTarjetaCompacta;
 
+  /// Los campos de texto marcan el foco, el cursor y la selección en ámbar
+  /// (`PaletaCampo.focoAmbar`) en vez de en verde. Solo lo activan las
+  /// páginas de edición del perfil ([paraPerfil]).
+  final bool focoAmbar;
+
+  /// Grosor del borde de las tarjetas y los grupos de filas de las páginas
+  /// del perfil, igual en las dos apps y en claro y oscuro.
+  static const double bordePagina = 1;
+
+  /// La geometría de las páginas del perfil: botones con el radio chico
+  /// [RadioCampo.cuadro] en los dos flavors, nunca cápsula, y foco ámbar en los campos. Los altos de cada app no cambian.
+  TemaCampo paraPerfil() => copyWith(
+    radioBotonPrincipal: RadioCampo.cuadro,
+    radioBotonSecundario: RadioCampo.cuadro,
+    focoAmbar: true,
+  );
+
   /// La app que instaló este tema (p. ej. para la vista previa de los temas
   /// en Apariencia).
   final Flavor flavor;
@@ -119,6 +137,7 @@ class TemaCampo extends ThemeExtension<TemaCampo> {
     double? bordeFocoCampo,
     double? anchoIndicadorNavegacion,
     double? bordeTarjetaCompacta,
+    bool? focoAmbar,
     Flavor? flavor,
   }) {
     return TemaCampo(
@@ -139,6 +158,7 @@ class TemaCampo extends ThemeExtension<TemaCampo> {
       anchoIndicadorNavegacion:
           anchoIndicadorNavegacion ?? this.anchoIndicadorNavegacion,
       bordeTarjetaCompacta: bordeTarjetaCompacta ?? this.bordeTarjetaCompacta,
+      focoAmbar: focoAmbar ?? this.focoAmbar,
       flavor: flavor ?? this.flavor,
     );
   }
@@ -167,6 +187,11 @@ extension TemaCampoContexto on BuildContext {
         ? BorderSide(color: paleta.borde, width: grosor)
         : BorderSide.none;
   }
+
+  /// Contorno de toda tarjeta o grupo de filas de una página del perfil:
+  /// el mismo en el cliente y en el piloto, en claro y oscuro.
+  BorderSide get bordePerfil =>
+      BorderSide(color: paleta.borde, width: TemaCampo.bordePagina);
 }
 
 /// Construye el `ThemeData` del sistema visual (docs/diseno/sistema-visual.md)

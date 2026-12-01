@@ -2,10 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../l10n/app_localizations.dart';
-import '../../ui/componentes/boton_secundario_campo.dart';
 import '../../ui/componentes/esqueleto_formas_campo.dart';
 import '../../ui/componentes/icono_burbuja_campo.dart';
 import '../../ui/componentes/pagina_perfil_campo.dart';
+import '../../ui/paleta_campo.dart';
+import '../../ui/tipografia_campo.dart';
 import '../../ui/tokens_campo.dart';
 import '../data/almacenes_locales.dart';
 import '../domain/canal_aviso.dart';
@@ -76,13 +77,22 @@ class CanalesPantalla extends StatelessWidget {
                   style: EscalaPaginaCampo.cuerpo(context),
                 ),
                 const SizedBox(height: PaginaPerfilCampo.separacion),
-                for (final c in CanalAviso.values) ...[
+                // Los canales obligatorios no se muestran: un interruptor
+                // apagado que nadie puede mover es un control muerto.
+                for (final c in CanalAviso.values.where(
+                  (c) => !c.obligatorio,
+                )) ...[
                   _TarjetaCanal(
                     canal: c,
                     preferencia: estado.preferencias.de(c),
                   ),
                   const SizedBox(height: EspaciadoCampo.m),
                 ],
+                Text(
+                  l10n.avisosCanalSeguridadSiempre,
+                  key: const Key('canales-seguridad-siempre'),
+                  style: EscalaPaginaCampo.secundario(context),
+                ),
               ],
             );
           },
@@ -152,9 +162,7 @@ class _TarjetaCanal extends StatelessWidget {
                       style: EscalaPaginaCampo.tituloFila(context),
                     ),
                     Text(
-                      canal.obligatorio
-                          ? l10n.avisosCanalObligatorio
-                          : canal.descripcion(l10n),
+                      canal.descripcion(l10n),
                       style: EscalaPaginaCampo.secundario(context),
                     ),
                   ],
@@ -166,18 +174,14 @@ class _TarjetaCanal extends StatelessWidget {
                     '${preferencia.activo ? l10n.avisosCanalActivo : l10n.avisosCanalSilenciado}',
                 child: Switch(
                   key: ValueKey('canal-${canal.codigo}'),
-                  value: canal.obligatorio || preferencia.activo,
-                  onChanged: canal.obligatorio
-                      ? null
-                      : (v) => cubit.cambiar(
-                          canal,
-                          preferencia.copiarCon(activo: v),
-                        ),
+                  value: preferencia.activo,
+                  onChanged: (v) =>
+                      cubit.cambiar(canal, preferencia.copiarCon(activo: v)),
                 ),
               ),
             ],
           ),
-          if (!canal.obligatorio && preferencia.activo) ...[
+          if (preferencia.activo) ...[
             const Divider(height: EspaciadoCampo.xl),
             Text(
               preferencia.tieneHorario
@@ -193,19 +197,17 @@ class _TarjetaCanal extends StatelessWidget {
               spacing: EspaciadoCampo.s,
               runSpacing: EspaciadoCampo.s,
               children: [
-                BotonSecundarioCampo(
+                _CuadroHora(
                   key: ValueKey('desde-${canal.codigo}'),
                   onPressed: () => _elegirHora(context, desde: true),
-                  texto:
-                      '${l10n.avisosHorarioDesde} '
-                      '${_hora(preferencia.silencioDesde ?? 22 * 60)}',
+                  etiqueta: l10n.avisosHorarioDesde,
+                  hora: _hora(preferencia.silencioDesde ?? 22 * 60),
                 ),
-                BotonSecundarioCampo(
+                _CuadroHora(
                   key: ValueKey('hasta-${canal.codigo}'),
                   onPressed: () => _elegirHora(context, desde: false),
-                  texto:
-                      '${l10n.avisosHorarioHasta} '
-                      '${_hora(preferencia.silencioHasta ?? 6 * 60)}',
+                  etiqueta: l10n.avisosHorarioHasta,
+                  hora: _hora(preferencia.silencioHasta ?? 6 * 60),
                 ),
                 if (preferencia.tieneHorario)
                   TextButton(
@@ -223,6 +225,74 @@ class _TarjetaCanal extends StatelessWidget {
             ),
           ],
         ],
+      ),
+    );
+  }
+}
+
+/// Cuadro de una hora del horario de silencio: casi cuadrado (radio
+/// [RadioCampo.cuadro]), con fondo y borde ámbar suave y la hora en el ámbar
+/// de texto de la paleta (`alerta`, ≥ 4,5:1 sobre su contenedor), igual en
+/// las dos apps. Alto táctil de [ObjetivoTactilCampo.minimo].
+class _CuadroHora extends StatelessWidget {
+  const _CuadroHora({
+    required this.etiqueta,
+    required this.hora,
+    required this.onPressed,
+    super.key,
+  });
+
+  final String etiqueta;
+  final String hora;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final paleta = context.paleta;
+    final forma = BorderRadius.circular(RadioCampo.cuadro);
+    return Semantics(
+      button: true,
+      label: '$etiqueta $hora',
+      excludeSemantics: true,
+      child: Material(
+        color: paleta.ambarContenedor,
+        shape: RoundedRectangleBorder(
+          borderRadius: forma,
+          side: BorderSide(color: paleta.focoAmbar),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onPressed,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(
+              minHeight: ObjetivoTactilCampo.minimo,
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: EspaciadoCampo.l,
+                vertical: EspaciadoCampo.s,
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    etiqueta,
+                    style: EscalaPaginaCampo.secundario(
+                      context,
+                    ).copyWith(color: paleta.alerta),
+                  ),
+                  const SizedBox(width: EspaciadoCampo.s),
+                  Text(
+                    hora,
+                    style: TipografiaCampo.cifraMedia.copyWith(
+                      color: paleta.alerta,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }

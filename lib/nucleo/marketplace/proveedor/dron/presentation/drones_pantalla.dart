@@ -153,8 +153,8 @@ class TarjetaDron extends StatelessWidget {
       key: ValueKey('dron-${dron.id}'),
       color: paleta.superficie,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(RadioCampo.tarjetaCompacta),
-        side: context.bordeTarjetaCompacta,
+        borderRadius: BorderRadius.circular(RadioCampo.cuadro),
+        side: context.bordePerfil,
       ),
       clipBehavior: Clip.antiAlias,
       child: Column(

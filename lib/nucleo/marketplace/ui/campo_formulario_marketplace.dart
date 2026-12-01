@@ -142,6 +142,18 @@ class _CampoFormularioMarketplaceState
     return error;
   }
 
+  /// Color del foco: línea o borde, cursor y manijas. En las páginas de
+  /// edición del perfil ([TemaCampo.focoAmbar]) es el ámbar de
+  /// `PaletaCampo.focoAmbar` (≥ 3:1 sobre el fondo); en el resto, el acento.
+  Color _colorFoco(PaletaCampo paleta, TemaCampo tema) =>
+      tema.focoAmbar ? paleta.focoAmbar : paleta.acentoTexto;
+
+  /// Color de la etiqueta y del ícono con foco: son texto, piden 4,5:1, así
+  /// que con el foco ámbar usan el ámbar de advertencia de la paleta
+  /// (`alerta`) y no el de la línea.
+  Color _colorTextoFoco(PaletaCampo paleta, TemaCampo tema) =>
+      tema.focoAmbar ? paleta.alerta : paleta.acentoTexto;
+
   Widget _construirLimpio(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final paleta = context.paleta;
@@ -151,9 +163,10 @@ class _CampoFormularioMarketplaceState
         ? ObjetivoTactilCampo.minimo
         : ObjetivoTactilCampo.guantes;
     final hayError = _errorLocal || widget.errorServidor != null;
+    final foco = _colorFoco(paleta, tema);
     final colorIcono = hayError
         ? paleta.error
-        : (_enfocado ? paleta.acentoTexto : paleta.textoSecundario);
+        : (_enfocado ? _colorTextoFoco(paleta, tema) : paleta.textoSecundario);
     final valor = widget.cifra
         ? texto.bodyLarge?.copyWith(
             fontFamily: tema.familiaMonoespaciada,
@@ -171,7 +184,7 @@ class _CampoFormularioMarketplaceState
       final color = estados.contains(WidgetState.error)
           ? paleta.error
           : (estados.contains(WidgetState.focused)
-                ? paleta.acentoTexto
+                ? _colorTextoFoco(paleta, tema)
                 : paleta.textoSecundario);
       return (texto.bodyLarge ?? const TextStyle()).copyWith(color: color);
     });
@@ -208,7 +221,7 @@ class _CampoFormularioMarketplaceState
             autocorrect: false,
             onChanged: widget.onChanged,
             onFieldSubmitted: widget.onFieldSubmitted,
-            cursorColor: paleta.acentoTexto,
+            cursorColor: foco,
             style: valor?.copyWith(color: paleta.texto),
             decoration: InputDecoration(
               constraints: BoxConstraints(minHeight: alto + EspaciadoCampo.s),
@@ -226,7 +239,7 @@ class _CampoFormularioMarketplaceState
               border: linea(paleta.bordeFuerte, 1),
               enabledBorder: linea(paleta.bordeFuerte, 1),
               disabledBorder: linea(paleta.borde, 1),
-              focusedBorder: linea(paleta.acentoTexto, tema.bordeFocoCampo),
+              focusedBorder: linea(foco, tema.bordeFocoCampo),
               errorBorder: linea(paleta.error, 1.5),
               focusedErrorBorder: linea(paleta.error, 2),
               errorText: widget.errorServidor,
@@ -277,6 +290,7 @@ class _CampoFormularioMarketplaceState
     final texto = Theme.of(context).textTheme;
 
     final tema = context.temaCampo;
+    final foco = _colorFoco(paleta, tema);
     // Una cifra va en mono (16/500), como el resto de cifras de negocio.
     final valor = widget.cifra
         ? texto.bodyLarge?.copyWith(
@@ -336,7 +350,7 @@ class _CampoFormularioMarketplaceState
             autocorrect: false,
             onChanged: widget.onChanged,
             onFieldSubmitted: widget.onFieldSubmitted,
-            cursorColor: paleta.acentoTexto,
+            cursorColor: foco,
             style: valor?.copyWith(color: paleta.texto),
             decoration: InputDecoration(
               hintText: widget.marcador,
@@ -356,7 +370,7 @@ class _CampoFormularioMarketplaceState
               border: borde(paleta.bordeFuerte),
               enabledBorder: borde(paleta.bordeFuerte),
               disabledBorder: borde(paleta.borde),
-              focusedBorder: borde(paleta.acentoTexto, tema.bordeFocoCampo),
+              focusedBorder: borde(foco, tema.bordeFocoCampo),
               errorBorder: borde(paleta.error, 1.5),
               focusedErrorBorder: borde(paleta.error, 2),
               errorText: widget.errorServidor,

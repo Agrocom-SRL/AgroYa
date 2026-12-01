@@ -5600,8 +5600,8 @@ class AppLocalizationsEs extends AppLocalizations {
       'Elige qué notificaciones suenan en este teléfono y a qué hora. Lo que se te avisa lo decide el servidor con tus preferencias.';
 
   @override
-  String get avisosCanalObligatorio =>
-      'Siempre activo: son notificaciones de tu cuenta';
+  String get avisosCanalSeguridadSiempre =>
+      'Los avisos de seguridad de tu cuenta siempre te llegan.';
 
   @override
   String get avisosCanalActivo => 'Activo';

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../ui/componentes/boton_primario_campo.dart';
 import '../../ui/componentes/contenido_envio_campo.dart';
 import '../../ui/paleta_campo.dart';
+import '../../ui/tema_campo.dart';
 import '../../ui/tokens_campo.dart';
 
 /// Acción principal de una pantalla del marketplace: botón ámbar del tema a
@@ -89,7 +90,13 @@ class _BotonPrincipalMarketplaceState extends State<BotonPrincipalMarketplace> {
                 minimumSize: Size(64, widget.alto),
                 backgroundColor: marca ? fondo : null,
                 foregroundColor: marca ? sobreFondo : null,
-                shape: marca ? const StadiumBorder() : null,
+                shape: marca
+                    ? RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(
+                          context.temaCampo.radioBotonPrincipal,
+                        ),
+                      )
+                    : null,
                 // Enviando conserva su color: un botón gris parecería
                 // deshabilitado por un error.
                 disabledBackgroundColor: widget.enviando
