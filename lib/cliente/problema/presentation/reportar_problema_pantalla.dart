@@ -100,7 +100,8 @@ class _Vista extends StatelessWidget {
                       texto: estado.fase == FaseReporte.error
                           ? l10n.problemaBotonReintentar
                           : l10n.problemaBotonEnviar,
-                      cargando: estado.fase == FaseReporte.enviando,
+                      enviando: estado.fase == FaseReporte.enviando,
+                      textoEnviando: l10n.envioReportando,
                       onPressed: estado.puedeEnviar
                           ? context.read<ReportarProblemaCubit>().enviar
                           : null,

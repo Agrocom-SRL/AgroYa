@@ -117,7 +117,10 @@ void main() {
       expect(find.textContaining('Publica una solicitud'), findsOneWidget);
       expect(find.textContaining('Compara las ofertas'), findsOneWidget);
       expect(find.textContaining('contraoferta o acepta'), findsOneWidget);
-      expect(find.textContaining('por el chat y consulta tu contrato'), findsOneWidget);
+      expect(
+        find.textContaining('por el chat y consulta tu contrato'),
+        findsOneWidget,
+      );
       expect(find.textContaining('Califica al piloto'), findsOneWidget);
     });
 

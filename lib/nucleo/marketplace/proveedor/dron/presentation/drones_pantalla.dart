@@ -74,20 +74,10 @@ class DronesVista extends StatelessWidget {
                 children: [...anteriores, ?actual],
               ),
               child: switch (estado) {
-                DronesCargando() => const Column(
+                DronesCargando() => const EsqueletoColumnaCampo(
                   key: ValueKey('cargando'),
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    EsqueletoCampo(
-                      alto: 300,
-                      radio: RadioCampo.tarjetaCompacta,
-                    ),
-                    SizedBox(height: PaginaPerfilCampo.separacion),
-                    EsqueletoCampo(
-                      alto: 300,
-                      radio: RadioCampo.tarjetaCompacta,
-                    ),
-                  ],
+                  separacion: PaginaPerfilCampo.separacion,
+                  hijos: [EsqueletoTarjetaDron(), EsqueletoTarjetaDron()],
                 ),
                 DronesError() => EstadoErrorMarketplace(
                   key: const ValueKey('error'),

@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
-import '../../../l10n/app_localizations.dart';
 import '../paleta_campo.dart';
 import '../tema_campo.dart';
+import 'contenido_envio_campo.dart';
 
 /// Tono del [BotonPrimarioCampo] (y de `BotonPrincipalMarketplace`).
 enum TonoBotonCampo {
@@ -27,13 +27,16 @@ enum TonoBotonCampo {
 /// Cliente»). El alto es un mínimo, no un valor fijo: con el texto escalado
 /// al 200 % el botón crece en vez de cortar la etiqueta.
 ///
-/// Mientras [cargando] no acepta toques, muestra un indicador y lo anuncia
-/// al lector de pantalla. Con [anchoCompleto] ocupa todo el ancho.
+/// Mientras [enviando] mantiene su ancho y alto, no acepta toques (tampoco
+/// un doble toque), muestra un indicador del color del texto con el
+/// gerundio ([textoEnviando], «Enviando…» por defecto) y lo anuncia al
+/// lector de pantalla como región viva. Con [anchoCompleto] ocupa todo el ancho.
 class BotonPrimarioCampo extends StatelessWidget {
   const BotonPrimarioCampo({
     required this.texto,
     required this.onPressed,
-    this.cargando = false,
+    this.enviando = false,
+    this.textoEnviando,
     this.icono,
     this.iconoDespues,
     this.anchoCompleto = false,
@@ -46,7 +49,12 @@ class BotonPrimarioCampo extends StatelessWidget {
 
   final String texto;
   final VoidCallback? onPressed;
-  final bool cargando;
+
+  /// Hay un envío en curso: el botón se deshabilita y muestra el gerundio.
+  final bool enviando;
+
+  /// Gerundio visible y anunciado mientras [enviando] («Guardando…»).
+  final String? textoEnviando;
 
   /// Ícono opcional a la izquierda de la etiqueta; nunca reemplaza al texto.
   final IconData? icono;
@@ -72,10 +80,13 @@ class BotonPrimarioCampo extends StatelessWidget {
     final boton = ConstrainedBox(
       constraints: const BoxConstraints(minHeight: altoMinimo),
       child: FilledButton(
-        onPressed: cargando ? null : onPressed,
+        onPressed: enviando ? null : onPressed,
         style: FilledButton.styleFrom(
           backgroundColor: fondo,
-          disabledBackgroundColor: fondo.withValues(alpha: 0.4),
+          // Enviando conserva su color: un botón apagado parecería un error.
+          disabledBackgroundColor: enviando
+              ? fondo
+              : fondo.withValues(alpha: 0.4),
           foregroundColor: sobreFondo,
           disabledForegroundColor: marca ? sobreFondo : null,
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
@@ -83,49 +94,45 @@ class BotonPrimarioCampo extends StatelessWidget {
             borderRadius: BorderRadius.circular(tema.radioBotonPrincipal),
           ),
         ),
-        child: cargando
-            ? SizedBox(
-                height: 20,
-                width: 20,
-                child: CircularProgressIndicator(
-                  strokeWidth: 2,
-                  color: sobreFondo,
-                ),
-              )
-            : icono == null && iconoDespues == null
-            ? Text(texto, textAlign: TextAlign.center, style: etiqueta)
-            : Row(
-                mainAxisSize: MainAxisSize.min,
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  if (icono != null) ...[
-                    Icon(icono, size: 22),
-                    SizedBox(width: tema.separacionIconoBoton),
-                  ],
-                  // Con el texto partido en dos líneas, el ancho es el de
-                  // la línea más larga: el ícono queda pegado al texto.
-                  Flexible(
-                    child: Text(
-                      texto,
-                      textAlign: TextAlign.center,
-                      textWidthBasis: TextWidthBasis.longestLine,
-                      style: etiqueta,
+        child: ContenidoEnvioCampo(
+          enviando: enviando,
+          textoEnviando: textoEnviando,
+          color: sobreFondo,
+          child: icono == null && iconoDespues == null
+              ? Text(texto, textAlign: TextAlign.center, style: etiqueta)
+              : Row(
+                  mainAxisSize: MainAxisSize.min,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    if (icono != null) ...[
+                      Icon(icono, size: 22),
+                      SizedBox(width: tema.separacionIconoBoton),
+                    ],
+                    // Con el texto partido en dos líneas, el ancho es el de
+                    // la línea más larga: el ícono queda pegado al texto.
+                    Flexible(
+                      child: Text(
+                        texto,
+                        textAlign: TextAlign.center,
+                        textWidthBasis: TextWidthBasis.longestLine,
+                        style: etiqueta,
+                      ),
                     ),
-                  ),
-                  if (iconoDespues != null) ...[
-                    SizedBox(width: tema.separacionIconoBoton),
-                    Icon(iconoDespues, size: 22),
+                    if (iconoDespues != null) ...[
+                      SizedBox(width: tema.separacionIconoBoton),
+                      Icon(iconoDespues, size: 22),
+                    ],
                   ],
-                ],
-              ),
+                ),
+        ),
       ),
     );
-    final conSemantica = cargando
-        ? Semantics(
-            label: AppLocalizations.of(context).uiCurso(texto),
-            child: ExcludeSemantics(child: boton),
-          )
-        : boton;
+    final conSemantica = semanticaDeEnvio(
+      context,
+      enviando: enviando,
+      textoEnviando: textoEnviando,
+      child: boton,
+    );
     return anchoCompleto
         ? SizedBox(width: double.infinity, child: conSemantica)
         : conSemantica;

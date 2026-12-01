@@ -55,7 +55,7 @@ class _Vista extends StatelessWidget {
         cuerpo: switch (estado) {
           ContactosCargando() => const Padding(
             padding: PaginaPerfilCampo.relleno,
-            child: EsqueletoCampo(alto: 160),
+            child: EsqueletoGrupoFilasCampo(filas: 3, conTitulo: false),
           ),
           ContactosError(:final sinConexion) => EstadoFalla(
             sinConexion: sinConexion,
@@ -107,7 +107,12 @@ class _Lista extends StatelessWidget {
       ),
     );
     if (ok != true) return;
-    final r = await cubit.darDeBaja(c.id);
+    if (!context.mounted) return;
+    final r = await enviarConCarga(
+      context,
+      () => cubit.darDeBaja(c.id),
+      mensaje: t.envioQuitando,
+    );
     if (r is ContactoFallo) {
       mensajes.showSnackBar(
         SnackBar(

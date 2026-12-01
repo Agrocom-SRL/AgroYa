@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
 
-import '../../../l10n/app_localizations.dart';
 import '../../ui/componentes/boton_primario_campo.dart';
+import '../../ui/componentes/contenido_envio_campo.dart';
 import '../../ui/paleta_campo.dart';
 import '../../ui/tokens_campo.dart';
 
 /// Acción principal de una pantalla del marketplace: botón ámbar del tema a
-/// ancho completo, con estado de envío. Mientras [cargando] no acepta toques
-/// y lo anuncia a los lectores de pantalla.
+/// ancho completo, con estado de envío. Mientras [enviando] no acepta toques,
+/// muestra el gerundio ([textoEnviando]) con un indicador y lo anuncia a los
+/// lectores de pantalla.
 ///
 /// Se encoge apenas al presionarlo (`MovimientoCampo.escalaPresionado`);
 /// con movimiento reducido no hay escala.
@@ -15,7 +16,8 @@ class BotonPrincipalMarketplace extends StatefulWidget {
   const BotonPrincipalMarketplace({
     required this.texto,
     required this.onPressed,
-    this.cargando = false,
+    this.enviando = false,
+    this.textoEnviando,
     this.icono,
     this.alto = altoMinimo,
     this.tono = TonoBotonCampo.accion,
@@ -28,7 +30,12 @@ class BotonPrincipalMarketplace extends StatefulWidget {
 
   final String texto;
   final VoidCallback? onPressed;
-  final bool cargando;
+
+  /// Hay un envío en curso.
+  final bool enviando;
+
+  /// Gerundio visible y anunciado mientras [enviando].
+  final String? textoEnviando;
 
   /// Ícono al final del texto (por ejemplo, una flecha de avance).
   final IconData? icono;
@@ -54,15 +61,16 @@ class _BotonPrincipalMarketplaceState extends State<BotonPrincipalMarketplace> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
     final paleta = context.paleta;
-    final activo = widget.onPressed != null && !widget.cargando;
+    final activo = widget.onPressed != null && !widget.enviando;
     final reducido = MovimientoCampo.reducido(context);
     final marca = widget.tono == TonoBotonCampo.marca;
     final fondo = marca ? paleta.acento : paleta.ambar;
     final sobreFondo = marca ? paleta.sobreAcento : paleta.sobreAmbar;
-    return Semantics(
-      label: widget.cargando ? l10n.uiCurso(widget.texto) : null,
+    return semanticaDeEnvio(
+      context,
+      enviando: widget.enviando,
+      textoEnviando: widget.textoEnviando,
       child: Listener(
         onPointerDown: (_) => _presionar(activo),
         onPointerUp: (_) => _presionar(false),
@@ -84,39 +92,31 @@ class _BotonPrincipalMarketplaceState extends State<BotonPrincipalMarketplace> {
                 shape: marca ? const StadiumBorder() : null,
                 // Enviando conserva su color: un botón gris parecería
                 // deshabilitado por un error.
-                disabledBackgroundColor: widget.cargando
+                disabledBackgroundColor: widget.enviando
                     ? fondo
                     : paleta.texto.withValues(alpha: 0.12),
-                disabledForegroundColor: widget.cargando
+                disabledForegroundColor: widget.enviando
                     ? sobreFondo
                     : paleta.textoSecundario,
               ),
-              child: widget.cargando
-                  ? ExcludeSemantics(
-                      child: SizedBox.square(
-                        dimension: 22,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2.5,
-                          color: sobreFondo,
-                        ),
-                      ),
-                    )
-                  : Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Flexible(
-                          child: Text(
-                            widget.texto,
-                            textAlign: TextAlign.center,
-                          ),
-                        ),
-                        if (widget.icono != null) ...[
-                          const SizedBox(width: EspaciadoCampo.s),
-                          Icon(widget.icono, size: 20),
-                        ],
-                      ],
+              child: ContenidoEnvioCampo(
+                enviando: widget.enviando,
+                textoEnviando: widget.textoEnviando,
+                color: sobreFondo,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Flexible(
+                      child: Text(widget.texto, textAlign: TextAlign.center),
                     ),
+                    if (widget.icono != null) ...[
+                      const SizedBox(width: EspaciadoCampo.s),
+                      Icon(widget.icono, size: 20),
+                    ],
+                  ],
+                ),
+              ),
             ),
           ),
         ),

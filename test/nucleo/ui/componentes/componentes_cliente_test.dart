@@ -77,14 +77,14 @@ void main() {
         _app(
           BotonPrimarioCampo(
             texto: 'Publicar',
-            cargando: true,
+            enviando: true,
             onPressed: () => toques++,
           ),
         ),
       );
       await tester.tap(find.byType(FilledButton));
       expect(toques, 0);
-      expect(find.bySemanticsLabel('Publicar, en curso'), findsOneWidget);
+      expect(find.bySemanticsLabel('Enviando…'), findsOneWidget);
     });
   });
 

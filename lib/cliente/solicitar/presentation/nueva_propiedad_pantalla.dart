@@ -779,7 +779,8 @@ class _PasoDatos extends StatelessWidget {
                               ? l10n.nuevaPropiedadGuardarCambios
                               : l10n.nuevaPropiedadGuardar,
                           anchoCompleto: true,
-                          cargando: estado.enviando,
+                          enviando: estado.enviando,
+                          textoEnviando: l10n.envioGuardando,
                           onPressed: alGuardar,
                         ),
                       ],

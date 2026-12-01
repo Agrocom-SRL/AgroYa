@@ -170,13 +170,14 @@ class _Cuerpo extends StatelessWidget {
         padding: PaginaPerfilCampo.relleno,
         physics: const NeverScrollableScrollPhysics(),
         children: const [
-          EsqueletoCampo(alto: 120, radio: RadioCampo.tarjetaCompacta),
-          SizedBox(height: PaginaPerfilCampo.separacion),
-          EsqueletoCampo(alto: 12, ancho: 96),
-          SizedBox(height: EspaciadoCampo.s),
-          EsqueletoCampo(alto: 136, radio: RadioCampo.tarjetaCompacta),
-          SizedBox(height: EspaciadoCampo.m),
-          EsqueletoCampo(alto: 136, radio: RadioCampo.tarjetaCompacta),
+          EsqueletoColumnaCampo(
+            separacion: PaginaPerfilCampo.separacion,
+            hijos: [
+              EsqueletoTarjetaDocumento(),
+              EsqueletoTarjetaDocumento(),
+              EsqueletoTarjetaDocumento(),
+            ],
+          ),
         ],
       );
     }

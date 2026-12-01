@@ -415,6 +415,9 @@ class _ListaState extends State<_Lista> {
                         ahora: ahora,
                         ocupada: estado.respondiendo != null,
                         respondiendoEsta: estado.respondiendo == o.id,
+                        accion: estado.respondiendo == o.id
+                            ? estado.accion
+                            : null,
                         sinRed: estado.sinConexion,
                         cuentaAprobada: widget.cuenta.aprobada,
                         alAceptar: () => _aceptar(o, s),
@@ -761,6 +764,7 @@ class _Acciones extends StatelessWidget {
     required this.ahora,
     required this.ocupada,
     required this.respondiendoEsta,
+    required this.accion,
     required this.sinRed,
     required this.cuentaAprobada,
     required this.alAceptar,
@@ -773,6 +777,7 @@ class _Acciones extends StatelessWidget {
   final DateTime ahora;
   final bool ocupada;
   final bool respondiendoEsta;
+  final AccionOferta? accion;
   final bool sinRed;
   final bool cuentaAprobada;
   final VoidCallback alAceptar;
@@ -826,6 +831,8 @@ class _Acciones extends StatelessWidget {
             key: ValueKey('contraofertar-${o.id}'),
             texto: l10n.ofertasContraofertar,
             anchoCompleto: true,
+            enviando: accion == AccionOferta.contraofertar,
+            textoEnviando: l10n.envioContraofertando,
             onPressed: bloqueada || !cuentaAprobada ? null : alContraofertar,
           );
     final rechazar = ConstrainedBox(
@@ -838,26 +845,20 @@ class _Acciones extends StatelessWidget {
           minimumSize: const Size(64, ObjetivoTactilCampo.minimo),
           textStyle: TipografiaCampo.etiquetaCampo,
         ),
-        child: Text(l10n.ofertasRechazar, textAlign: TextAlign.center),
+        child: accion == AccionOferta.rechazar
+            ? Text(l10n.envioRechazando, textAlign: TextAlign.center)
+            : Text(l10n.ofertasRechazar, textAlign: TextAlign.center),
       ),
     );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (respondiendoEsta) ...[
-          Semantics(
-            liveRegion: true,
-            label: l10n.ofertasEnviandoRespuesta,
-            child: const LinearProgressIndicator(
-              key: ValueKey('respondiendo-oferta'),
-            ),
-          ),
-          const SizedBox(height: EspaciadoCampo.s),
-        ],
         BotonPrimarioCampo(
           key: ValueKey('aceptar-${o.id}'),
           texto: l10n.ofertasAceptarYAdjudicar,
           anchoCompleto: true,
+          enviando: accion == AccionOferta.aceptar,
+          textoEnviando: l10n.envioAceptando,
           onPressed: bloqueada || !cuentaAprobada ? null : alAceptar,
         ),
         const SizedBox(height: EspaciadoCampo.s - 2),
@@ -1166,12 +1167,11 @@ class _Cargando extends StatelessWidget {
   Widget build(BuildContext context) => const SingleChildScrollView(
     physics: NeverScrollableScrollPhysics(),
     padding: EdgeInsets.all(EspaciadoCampo.margenCliente),
-    child: EsqueletoListaCampo(
-      bloques: [
-        BloqueEsqueleto(alto: 48, radio: RadioCampo.media),
-        BloqueEsqueleto(alto: 260, radio: RadioCampo.tarjeta),
-        BloqueEsqueleto(alto: 180, radio: RadioCampo.tarjeta),
-        BloqueEsqueleto(alto: 180, radio: RadioCampo.tarjeta),
+    child: EsqueletoColumnaCampo(
+      hijos: [
+        EsqueletoFiltrosCampo(cantidad: 2),
+        EsqueletoTarjetaOfertaCampo(),
+        EsqueletoTarjetaOfertaCampo(),
       ],
     ),
   );

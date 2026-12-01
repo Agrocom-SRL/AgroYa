@@ -156,18 +156,11 @@ class _ContratosVistaState extends State<ContratosVista> {
                       ),
                       switchInCurve: MovimientoCampo.entrada,
                       child: switch (estado) {
-                        ContratosCargando() => const Column(
+                        ContratosCargando() => const EsqueletoColumnaCampo(
                           key: ValueKey('servicios-cargando'),
-                          children: [
-                            EsqueletoCampo(
-                              alto: TarjetaContrato.alto,
-                              radio: RadioCampo.tarjetaCompacta,
-                            ),
-                            SizedBox(height: EspaciadoCampo.m),
-                            EsqueletoCampo(
-                              alto: TarjetaContrato.alto,
-                              radio: RadioCampo.tarjetaCompacta,
-                            ),
+                          hijos: [
+                            EsqueletoTarjetaContrato(),
+                            EsqueletoTarjetaContrato(),
                           ],
                         ),
                         ContratosError(:final sinRed) => EstadoErrorMarketplace(

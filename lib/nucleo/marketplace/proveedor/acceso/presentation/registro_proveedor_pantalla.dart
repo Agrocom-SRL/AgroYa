@@ -14,6 +14,7 @@ import '../../../../legal/presentation/bloque_legal_registro.dart';
 import '../../../../legal/presentation/legal_cubit.dart';
 import '../../../../ui/componentes/barra_acciones_campo.dart';
 import '../../../../ui/componentes/boton_secundario_campo.dart';
+import '../../../../ui/componentes/capa_enviando_campo.dart';
 import '../../../../ui/componentes/encabezado_de_marca.dart';
 import 'lienzo_acceso_piloto.dart';
 import '../../../../ui/componentes/indicador_pasos_campo.dart';
@@ -601,124 +602,130 @@ class _RegistroProveedorPantallaState extends State<RegistroProveedorPantalla> {
         if (estado.terminado) {
           return Scaffold(body: _Listo(alTerminar: widget.alTerminar));
         }
-        return PopScope(
-          // El gesto de volver retrocede un paso; en el primero cierra.
-          canPop: _paso == 0 && !estado.enviando,
-          onPopInvokedWithResult: (salio, _) {
-            if (!salio && _paso > 0 && !estado.enviando) {
-              setState(() => _paso--);
-            }
-          },
-          child: LienzoAccesoPiloto(
-            desplazable: false,
-            encabezado: const EncabezadoDeMarca(
-              rol: RolApp.piloto,
-              compacto: true,
-              sobreFoto: true,
-            ),
-            child: SafeArea(
-              top: false,
-              bottom: false,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  const SizedBox(height: EspaciadoCampo.m),
-                  _Cabecera(
-                    paso: _paso,
-                    etiquetas: _etiquetasPasos,
-                    enviando: estado.enviando,
-                    alRetroceder: () => setState(() => _paso--),
-                    alCerrar: () => Navigator.of(context).pop(),
-                  ),
-                  Expanded(
-                    child: ListView(
-                      key: const Key('registro-piloto-lista'),
-                      controller: _lista,
-                      padding: EdgeInsets.fromLTRB(
-                        margen,
-                        EspaciadoCampo.xl,
-                        margen,
-                        EspaciadoCampo.xl,
-                      ),
-                      children: [
-                        Semantics(
-                          liveRegion: true,
-                          header: true,
-                          label: l10n.proveedorAccesoPaso(
-                            _paso + 1,
-                            _titulos(context).length,
-                            _titulos(context)[_paso],
-                          ),
-                          excludeSemantics: true,
-                          child: Text(
-                            _titulos(context)[_paso],
-                            style: texto.headlineMedium,
-                          ),
-                        ),
-                        const SizedBox(height: EspaciadoCampo.s),
-                        Text(
-                          _apoyos(context)[_paso],
-                          style: texto.bodyLarge?.copyWith(
-                            color: paleta.textoSecundario,
-                          ),
-                        ),
-                        const SizedBox(height: EspaciadoCampo.xl),
-                        AnimatedSwitcher(
-                          duration: MovimientoCampo.duracion(
-                            context,
-                            MovimientoCampo.media,
-                          ),
-                          switchInCurve: MovimientoCampo.entrada,
-                          switchOutCurve: MovimientoCampo.salida,
-                          child: estado.mensaje == null
-                              ? const SizedBox(width: double.infinity)
-                              : Padding(
-                                  key: ValueKey(estado.mensaje),
-                                  padding: const EdgeInsets.only(
-                                    bottom: EspaciadoCampo.l,
-                                  ),
-                                  child: Semantics(
-                                    liveRegion: true,
-                                    child: AvisoMarketplace(
-                                      mensaje: estado.mensaje!,
-                                      tono: TonoAviso.error,
-                                    ),
-                                  ),
-                                ),
-                        ),
-                        switch (_paso) {
-                          0 => _pasoPersona(errores),
-                          1 => _pasoLicencia(errores),
-                          2 => _pasoDron(errores),
-                          _ => _PasoFotos(estado: estado),
-                        },
-                        if (_paso == 3 && estado.paso == PasoRegistro.cuenta)
-                          _bloqueLegal(estado),
-                      ],
+        return PantallaEnviandoCampo(
+          key: const Key('registro-piloto-enviando'),
+          enviando: estado.enviando,
+          mensaje: l10n.envioCreandoCuenta,
+          child: PopScope(
+            // El gesto de volver retrocede un paso; en el primero cierra.
+            canPop: _paso == 0 && !estado.enviando,
+            onPopInvokedWithResult: (salio, _) {
+              if (!salio && _paso > 0 && !estado.enviando) {
+                setState(() => _paso--);
+              }
+            },
+            child: LienzoAccesoPiloto(
+              desplazable: false,
+              encabezado: const EncabezadoDeMarca(
+                rol: RolApp.piloto,
+                compacto: true,
+                sobreFoto: true,
+              ),
+              child: SafeArea(
+                top: false,
+                bottom: false,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    const SizedBox(height: EspaciadoCampo.m),
+                    _Cabecera(
+                      paso: _paso,
+                      etiquetas: _etiquetasPasos,
+                      enviando: estado.enviando,
+                      alRetroceder: () => setState(() => _paso--),
+                      alCerrar: () => Navigator.of(context).pop(),
                     ),
-                  ),
-                  BarraAccionesCampo(
-                    nota: faltanFotos
-                        ? Text(
-                            l10n.proveedorAccesoFaltanLasFotosObligatorias,
-                            style: texto.bodyMedium?.copyWith(
+                    Expanded(
+                      child: ListView(
+                        key: const Key('registro-piloto-lista'),
+                        controller: _lista,
+                        padding: EdgeInsets.fromLTRB(
+                          margen,
+                          EspaciadoCampo.xl,
+                          margen,
+                          EspaciadoCampo.xl,
+                        ),
+                        children: [
+                          Semantics(
+                            liveRegion: true,
+                            header: true,
+                            label: l10n.proveedorAccesoPaso(
+                              _paso + 1,
+                              _titulos(context).length,
+                              _titulos(context)[_paso],
+                            ),
+                            excludeSemantics: true,
+                            child: Text(
+                              _titulos(context)[_paso],
+                              style: texto.headlineMedium,
+                            ),
+                          ),
+                          const SizedBox(height: EspaciadoCampo.s),
+                          Text(
+                            _apoyos(context)[_paso],
+                            style: texto.bodyLarge?.copyWith(
                               color: paleta.textoSecundario,
                             ),
-                          )
-                        : null,
-                    principal: BotonPrincipalMarketplace(
-                      key: const Key('registro-piloto-continuar'),
-                      texto: _paso < 3
-                          ? l10n.proveedorAccesoContinuar
-                          : estado.paso == PasoRegistro.cuenta
-                          ? l10n.proveedorAccesoCrearCuenta
-                          : l10n.proveedorAccesoReintentar,
-                      alto: ObjetivoTactilCampo.guantes,
-                      cargando: estado.enviando,
-                      onPressed: faltanFotos ? null : _siguiente,
+                          ),
+                          const SizedBox(height: EspaciadoCampo.xl),
+                          AnimatedSwitcher(
+                            duration: MovimientoCampo.duracion(
+                              context,
+                              MovimientoCampo.media,
+                            ),
+                            switchInCurve: MovimientoCampo.entrada,
+                            switchOutCurve: MovimientoCampo.salida,
+                            child: estado.mensaje == null
+                                ? const SizedBox(width: double.infinity)
+                                : Padding(
+                                    key: ValueKey(estado.mensaje),
+                                    padding: const EdgeInsets.only(
+                                      bottom: EspaciadoCampo.l,
+                                    ),
+                                    child: Semantics(
+                                      liveRegion: true,
+                                      child: AvisoMarketplace(
+                                        mensaje: estado.mensaje!,
+                                        tono: TonoAviso.error,
+                                      ),
+                                    ),
+                                  ),
+                          ),
+                          switch (_paso) {
+                            0 => _pasoPersona(errores),
+                            1 => _pasoLicencia(errores),
+                            2 => _pasoDron(errores),
+                            _ => _PasoFotos(estado: estado),
+                          },
+                          if (_paso == 3 && estado.paso == PasoRegistro.cuenta)
+                            _bloqueLegal(estado),
+                        ],
+                      ),
                     ),
-                  ),
-                ],
+                    BarraAccionesCampo(
+                      nota: faltanFotos
+                          ? Text(
+                              l10n.proveedorAccesoFaltanLasFotosObligatorias,
+                              style: texto.bodyMedium?.copyWith(
+                                color: paleta.textoSecundario,
+                              ),
+                            )
+                          : null,
+                      principal: BotonPrincipalMarketplace(
+                        key: const Key('registro-piloto-continuar'),
+                        texto: _paso < 3
+                            ? l10n.proveedorAccesoContinuar
+                            : estado.paso == PasoRegistro.cuenta
+                            ? l10n.proveedorAccesoCrearCuenta
+                            : l10n.proveedorAccesoReintentar,
+                        alto: ObjetivoTactilCampo.guantes,
+                        enviando: estado.enviando,
+                        textoEnviando: l10n.envioCreandoCuenta,
+                        onPressed: faltanFotos ? null : _siguiente,
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),

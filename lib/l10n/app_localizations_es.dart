@@ -6766,4 +6766,64 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get nuevaPropiedadGuardarCambios => 'Guardar cambios';
+
+  @override
+  String get envioIngresando => 'Ingresando…';
+
+  @override
+  String get envioCreandoCuenta => 'Creando tu cuenta…';
+
+  @override
+  String get envioCalificando => 'Enviando calificación…';
+
+  @override
+  String get envioGuardando => 'Guardando…';
+
+  @override
+  String get envioReportando => 'Enviando reporte…';
+
+  @override
+  String get envioConfirmando => 'Confirmando…';
+
+  @override
+  String get envioPublicando => 'Publicando…';
+
+  @override
+  String get envioReabriendo => 'Reabriendo…';
+
+  @override
+  String get envioSincronizando => 'Sincronizando…';
+
+  @override
+  String get envioDesbloqueando => 'Desbloqueando…';
+
+  @override
+  String get envioAceptando => 'Aceptando…';
+
+  @override
+  String get envioQuitando => 'Quitando contacto…';
+
+  @override
+  String get envioContraofertando => 'Enviando…';
+
+  @override
+  String get envioRechazando => 'Rechazando…';
+
+  @override
+  String get envioEnviandoMensaje => 'Enviando mensaje…';
+
+  @override
+  String get envioReenviando => 'Reenviando…';
+
+  @override
+  String get envioEliminando => 'Eliminando tu cuenta…';
+
+  @override
+  String get envioPublicandoSolicitud => 'Publicando tu solicitud…';
+
+  @override
+  String get envioSubiendoFotos => 'Subiendo fotos…';
+
+  @override
+  String get envioSubiendoDocumento => 'Subiendo documento…';
 }

@@ -226,7 +226,8 @@ class CalificarPantalla extends StatelessWidget {
                                   texto: estado.fase == FaseCalificar.error
                                       ? l10n.calificarReintentar
                                       : l10n.calificarEnviarCalificacion,
-                                  cargando: enviando,
+                                  enviando: enviando,
+                                  textoEnviando: l10n.envioCalificando,
                                   onPressed: estado.puedeEnviar
                                       ? cubit.enviar
                                       : null,

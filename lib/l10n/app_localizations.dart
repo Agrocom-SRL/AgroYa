@@ -10978,6 +10978,126 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Guardar cambios'**
   String get nuevaPropiedadGuardarCambios;
+
+  /// No description provided for @envioIngresando.
+  ///
+  /// In es, this message translates to:
+  /// **'Ingresando…'**
+  String get envioIngresando;
+
+  /// No description provided for @envioCreandoCuenta.
+  ///
+  /// In es, this message translates to:
+  /// **'Creando tu cuenta…'**
+  String get envioCreandoCuenta;
+
+  /// No description provided for @envioCalificando.
+  ///
+  /// In es, this message translates to:
+  /// **'Enviando calificación…'**
+  String get envioCalificando;
+
+  /// No description provided for @envioGuardando.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardando…'**
+  String get envioGuardando;
+
+  /// No description provided for @envioReportando.
+  ///
+  /// In es, this message translates to:
+  /// **'Enviando reporte…'**
+  String get envioReportando;
+
+  /// No description provided for @envioConfirmando.
+  ///
+  /// In es, this message translates to:
+  /// **'Confirmando…'**
+  String get envioConfirmando;
+
+  /// No description provided for @envioPublicando.
+  ///
+  /// In es, this message translates to:
+  /// **'Publicando…'**
+  String get envioPublicando;
+
+  /// No description provided for @envioReabriendo.
+  ///
+  /// In es, this message translates to:
+  /// **'Reabriendo…'**
+  String get envioReabriendo;
+
+  /// No description provided for @envioSincronizando.
+  ///
+  /// In es, this message translates to:
+  /// **'Sincronizando…'**
+  String get envioSincronizando;
+
+  /// No description provided for @envioDesbloqueando.
+  ///
+  /// In es, this message translates to:
+  /// **'Desbloqueando…'**
+  String get envioDesbloqueando;
+
+  /// No description provided for @envioAceptando.
+  ///
+  /// In es, this message translates to:
+  /// **'Aceptando…'**
+  String get envioAceptando;
+
+  /// No description provided for @envioQuitando.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitando contacto…'**
+  String get envioQuitando;
+
+  /// No description provided for @envioContraofertando.
+  ///
+  /// In es, this message translates to:
+  /// **'Enviando…'**
+  String get envioContraofertando;
+
+  /// No description provided for @envioRechazando.
+  ///
+  /// In es, this message translates to:
+  /// **'Rechazando…'**
+  String get envioRechazando;
+
+  /// No description provided for @envioEnviandoMensaje.
+  ///
+  /// In es, this message translates to:
+  /// **'Enviando mensaje…'**
+  String get envioEnviandoMensaje;
+
+  /// No description provided for @envioReenviando.
+  ///
+  /// In es, this message translates to:
+  /// **'Reenviando…'**
+  String get envioReenviando;
+
+  /// No description provided for @envioEliminando.
+  ///
+  /// In es, this message translates to:
+  /// **'Eliminando tu cuenta…'**
+  String get envioEliminando;
+
+  /// No description provided for @envioPublicandoSolicitud.
+  ///
+  /// In es, this message translates to:
+  /// **'Publicando tu solicitud…'**
+  String get envioPublicandoSolicitud;
+
+  /// No description provided for @envioSubiendoFotos.
+  ///
+  /// In es, this message translates to:
+  /// **'Subiendo fotos…'**
+  String get envioSubiendoFotos;
+
+  /// No description provided for @envioSubiendoDocumento.
+  ///
+  /// In es, this message translates to:
+  /// **'Subiendo documento…'**
+  String get envioSubiendoDocumento;
 }
 
 class _AppLocalizationsDelegate
