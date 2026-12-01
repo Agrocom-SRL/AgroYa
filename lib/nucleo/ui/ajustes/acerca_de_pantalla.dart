@@ -20,7 +20,7 @@ import '../tokens_campo.dart';
 
 /// Ajustes → Acerca de DronAgro: la marca de la app (con el distintivo del
 /// flavor), su versión instalada, qué es y el acceso a los Términos y
-/// condiciones, la Política de privacidad y las licencias de código abierto.
+/// condiciones y la Política de privacidad.
 ///
 /// Los documentos legales salen de la misma fuente y se abren igual que en el
 /// registro: las versiones y direcciones vigentes llegan de
@@ -132,12 +132,6 @@ class _AcercaDePantallaState extends State<AcercaDePantalla> {
                     legal: legal,
                     documento: legal.vigentes?.privacidad,
                   ),
-                  FilaAjusteCampo(
-                    clave: const Key('acerca-licencias'),
-                    icono: Icons.code_rounded,
-                    titulo: t.acercaLicencias,
-                    alToque: () => _licencias(context),
-                  ),
                 ],
               ),
               const SizedBox(height: EspaciadoCampo.xl),
@@ -145,15 +139,6 @@ class _AcercaDePantallaState extends State<AcercaDePantalla> {
                 child: Text(
                   t.acercaCopyright,
                   key: const Key('acerca-copyright'),
-                  style: EscalaPaginaCampo.secundario(context),
-                ),
-              ),
-              const SizedBox(height: EspaciadoCampo.xs),
-              Center(
-                child: Text(
-                  t.acercaCreditoIlustraciones,
-                  key: const Key('acerca-credito-ilustraciones'),
-                  textAlign: TextAlign.center,
                   style: EscalaPaginaCampo.secundario(context),
                 ),
               ),
@@ -185,26 +170,6 @@ class _AcercaDePantallaState extends State<AcercaDePantalla> {
               titulo: titulo,
               documento: documento,
             ),
-    );
-  }
-
-  Future<void> _licencias(BuildContext context) async {
-    final t = AppLocalizations.of(context);
-    final nombre = context.temaCampo.flavor == Flavor.cliente
-        ? t.marcaNombre
-        : t.ajustesNombrePiloto;
-    String? version;
-    try {
-      version = (await _paquete).version;
-    } on Object {
-      version = null;
-    }
-    if (!context.mounted) return;
-    showLicensePage(
-      context: context,
-      applicationName: nombre,
-      applicationVersion: version,
-      applicationLegalese: t.acercaCopyright,
     );
   }
 }

@@ -6550,9 +6550,6 @@ class AppLocalizationsEs extends AppLocalizations {
       'DronAgro te conecta con productores que necesitan fumigar sus campos con drones. Encuentra solicitudes cerca de ti, ofrece tu precio por hectárea y consigue nuevos clientes sin salir a buscarlos. Agrocom es el titular.';
 
   @override
-  String get acercaCreditoIlustraciones => 'Ilustraciones de Storyset';
-
-  @override
   String acercaVersion(String version, String build) {
     return 'Versión $version (build $build)';
   }
@@ -6571,9 +6568,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get acercaGrupoLegal => 'Información legal';
-
-  @override
-  String get acercaLicencias => 'Licencias de código abierto';
 
   @override
   String get acercaCopyright => '© 2026 Agrocom';

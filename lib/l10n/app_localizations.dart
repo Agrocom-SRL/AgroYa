@@ -10619,12 +10619,6 @@ abstract class AppLocalizations {
   /// **'DronAgro te conecta con productores que necesitan fumigar sus campos con drones. Encuentra solicitudes cerca de ti, ofrece tu precio por hectárea y consigue nuevos clientes sin salir a buscarlos. Agrocom es el titular.'**
   String get acercaDescripcionPiloto;
 
-  /// No description provided for @acercaCreditoIlustraciones.
-  ///
-  /// In es, this message translates to:
-  /// **'Ilustraciones de Storyset'**
-  String get acercaCreditoIlustraciones;
-
   /// No description provided for @acercaVersion.
   ///
   /// In es, this message translates to:
@@ -10654,12 +10648,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Información legal'**
   String get acercaGrupoLegal;
-
-  /// No description provided for @acercaLicencias.
-  ///
-  /// In es, this message translates to:
-  /// **'Licencias de código abierto'**
-  String get acercaLicencias;
 
   /// No description provided for @acercaCopyright.
   ///
