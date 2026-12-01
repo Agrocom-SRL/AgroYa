@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../../l10n/app_localizations.dart';
 import '../paleta_campo.dart';
 import '../tokens_campo.dart';
 import 'esqueleto_campo.dart';
@@ -8,62 +7,10 @@ import 'tarjeta_campo.dart';
 
 /// Formas de [EsqueletoCampo] recortadas a la silueta de un componente real
 /// — así la lista no "salta" cuando llegan los datos: el esqueleto ya ocupa
-/// el espacio y la posición exacta del contenido final. Las cuatro variantes
-/// que pide el catálogo: oferta, fila de lista, perfil y mapa.
-///
-/// Comparten el envoltorio `Semantics` con el texto "Cargando" (una sola
-/// vez, no por bloque) y respetan "reducir movimiento" porque delegan el
-/// barrido en [EsqueletoCampo].
-class EsqueletoTarjetaOfertaCampo extends StatelessWidget {
-  const EsqueletoTarjetaOfertaCampo({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final paleta = context.paleta;
-    return Semantics(
-      label: l10n.componentesCargando,
-      excludeSemantics: true,
-      child: Container(
-        padding: const EdgeInsets.all(EspaciadoCampo.xl),
-        decoration: BoxDecoration(
-          color: ElevacionCampo.superficie(paleta, 2),
-          borderRadius: BorderRadius.circular(28),
-          border: Border.all(color: paleta.borde),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Row(
-              children: [
-                Expanded(child: const EsqueletoCampo(alto: 12)),
-                const SizedBox(width: EspaciadoCampo.m),
-                const EsqueletoCampo(ancho: 56, alto: 56, radio: 28),
-              ],
-            ),
-            const SizedBox(height: EspaciadoCampo.l),
-            const EsqueletoCampo(ancho: 160, alto: 22),
-            const SizedBox(height: EspaciadoCampo.s),
-            const EsqueletoCampo(alto: 14),
-            const SizedBox(height: EspaciadoCampo.l),
-            const EsqueletoCampo(alto: 132, radio: 16),
-            const SizedBox(height: EspaciadoCampo.l),
-            Row(
-              children: [
-                Expanded(child: const EsqueletoCampo(alto: 32)),
-                const SizedBox(width: EspaciadoCampo.l),
-                Expanded(child: const EsqueletoCampo(alto: 32)),
-              ],
-            ),
-            const SizedBox(height: EspaciadoCampo.xl),
-            const EsqueletoCampo(alto: ObjetivoTactilCampo.guantes, radio: 28),
-          ],
-        ),
-      ),
-    );
-  }
-}
+/// el espacio y la posición exacta del contenido final: fila de lista,
+/// perfil y mapa. La oferta y las siluetas de cada tarjeta y pantalla viven
+/// en `esqueleto_formas_campo.dart`. Respetan "reducir movimiento" porque
+/// delegan el barrido en [EsqueletoCampo].
 
 /// Fila de lista en espera — misma geometría que `ItemListaCampo`.
 class EsqueletoFilaListaCampo extends StatelessWidget {
