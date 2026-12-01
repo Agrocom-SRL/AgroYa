@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../flavor.dart';
+import '../../paginacion/pagina_de.dart';
+import '../../paginacion/paginacion_cubit.dart';
 import '../../ui/componentes/componentes_campo.dart';
 import '../../ui/paleta_campo.dart';
 import '../../ui/tema_campo.dart';
@@ -29,38 +32,85 @@ import 'formato_marketplace.dart';
 class CalificacionesPantalla extends StatelessWidget {
   const CalificacionesPantalla({
     required this.resumen,
+    this.cargarPagina,
     this.reloj = DateTime.now,
     super.key,
   });
 
+  /// El resumen con la primera página de reseñas.
   final ResumenCalificaciones resumen;
+
+  /// Pide las reseñas de una página (desde 1) al servidor. Sin él la lista
+  /// es solo la primera página; con él se piden las demás al desplazarse y
+  /// al deslizar hacia abajo se vuelve a la primera.
+  final Future<ResumenCalificaciones> Function(int pagina)? cargarPagina;
+
   final DateTime Function() reloj;
+
+  /// La página de reseñas que sigue a [pagina] según las [paginas] totales.
+  static PaginaDe<CalificacionRecibida> _pagina(
+    ResumenCalificaciones r,
+    int pagina,
+  ) => PaginaDe(
+    items: r.recientes,
+    siguiente: pagina < r.paginas ? pagina + 1 : null,
+  );
 
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
-    final ahora = reloj();
     final cuerpo = resumen.total == 0 && resumen.recientes.isEmpty
         ? EstadoVacioMarketplace(
             icono: Icons.star_rounded,
             titulo: t.perfilUxCalificacionesVacioTitulo,
             detalle: t.perfilUxCalificacionesVacioDetalle,
           )
-        : ListView(
-            padding: PaginaPerfilCampo.relleno,
-            children: EntradaCampo.escalonar([
-              ResumenCalificacionesCampo(resumen: resumen),
-              const SizedBox(height: PaginaPerfilCampo.separacion),
-              for (final c in resumen.recientes) ...[
-                ResenaCalificacionCampo(calificacion: c, ahora: ahora),
-                const SizedBox(height: EspaciadoCampo.m),
-              ],
-            ]),
+        : BlocProvider(
+            create: (_) => PaginacionCubit<CalificacionRecibida>((desde) async {
+              final pagina = (desde as int?) ?? 1;
+              final cargar = cargarPagina;
+              if (cargar == null) return _pagina(resumen, 1);
+              return _pagina(await cargar(pagina), pagina);
+            }, inicial: _pagina(resumen, 1)),
+            child: _ListaResenas(resumen: resumen, reloj: reloj),
           );
     return PaginaPerfilCampo(
       titulo: t.perfilUxCalificacionesTitulo,
       etiquetaVolver: t.componentesVolver,
       cuerpo: cuerpo,
+    );
+  }
+}
+
+/// Resumen y reseñas con carga perezosa: solo se construyen las visibles y
+/// la página siguiente se pide al acercarse al final.
+class _ListaResenas extends StatelessWidget {
+  const _ListaResenas({required this.resumen, required this.reloj});
+
+  final ResumenCalificaciones resumen;
+  final DateTime Function() reloj;
+
+  @override
+  Widget build(BuildContext context) {
+    final cubit = context.read<PaginacionCubit<CalificacionRecibida>>();
+    final ahora = reloj();
+    return BlocBuilder<
+      PaginacionCubit<CalificacionRecibida>,
+      EstadoPaginacion<CalificacionRecibida>
+    >(
+      builder: (context, estado) => ListaPaginadaCampo<CalificacionRecibida>(
+        key: const Key('calificaciones-lista'),
+        estado: estado.paraLista(),
+        margen: PaginaPerfilCampo.relleno,
+        separacion: EspaciadoCampo.m,
+        separacionTrasEncabezado: PaginaPerfilCampo.separacion,
+        mostrarFin: false,
+        encabezado: ResumenCalificacionesCampo(resumen: resumen),
+        onRefrescar: cubit.refrescar,
+        onCargarMas: cubit.cargarMas,
+        constructorItem: (context, c, _) =>
+            ResenaCalificacionCampo(calificacion: c, ahora: ahora),
+      ),
     );
   }
 }

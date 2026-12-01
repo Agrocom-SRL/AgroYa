@@ -811,7 +811,7 @@ void main() {
       expect(find.text('Ganadas 0'), findsOneWidget);
       expect(find.text('Tu turno · R4/5'), findsOneWidget);
       expect(find.text('Esperando · R3/5'), findsOneWidget);
-      await tester.tap(find.text('Cerradas'));
+      await tester.tap(find.byKey(const ValueKey('ofertas-filtro-cerradas')));
       await esperar(tester);
       expect(find.text('Rechazada'), findsOneWidget);
       await tester.tap(find.text('Ganadas 0'));
