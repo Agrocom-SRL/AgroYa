@@ -9038,7 +9038,7 @@ abstract class AppLocalizations {
   /// No description provided for @avisosCanalSeguridadSiempre.
   ///
   /// In es, this message translates to:
-  /// **'Los avisos de seguridad de tu cuenta siempre te llegan.'**
+  /// **'Las notificaciones de seguridad de tu cuenta siempre te llegan.'**
   String get avisosCanalSeguridadSiempre;
 
   /// No description provided for @avisosCanalActivo.

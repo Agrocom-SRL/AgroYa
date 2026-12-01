@@ -5601,7 +5601,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get avisosCanalSeguridadSiempre =>
-      'Los avisos de seguridad de tu cuenta siempre te llegan.';
+      'Las notificaciones de seguridad de tu cuenta siempre te llegan.';
 
   @override
   String get avisosCanalActivo => 'Activo';
