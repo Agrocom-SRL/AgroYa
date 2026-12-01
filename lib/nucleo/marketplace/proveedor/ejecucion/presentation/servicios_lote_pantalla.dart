@@ -437,7 +437,7 @@ class ChipPendientes extends StatelessWidget {
       etiqueta: s.pendientes == 1
           ? l10n.proveedorEjecucionCosaPorSubir
           : l10n.proveedorEjecucionCosasPorSubir(s.pendientes),
-      tono: sobreFoto ? TonoEstado.sobreFoto : TonoEstado.info,
+      tono: TonoEstado.atencion,
       icono: Icons.cloud_upload_outlined,
     );
   }
