@@ -4916,13 +4916,13 @@ abstract class AppLocalizations {
   /// No description provided for @proveedorDronCiclosBateria.
   ///
   /// In es, this message translates to:
-  /// **'CICLOS DE BATERÍA'**
+  /// **'Ciclos de batería'**
   String get proveedorDronCiclosBateria;
 
   /// No description provided for @proveedorDronDe.
   ///
   /// In es, this message translates to:
-  /// **' de {cicloMaximoBateria}'**
+  /// **'/{cicloMaximoBateria}'**
   String proveedorDronDe(int cicloMaximoBateria);
 
   /// No description provided for @proveedorDronBateriaCumplioVidaUtil.
@@ -5780,12 +5780,6 @@ abstract class AppLocalizations {
   /// **'Para ver el detalle y ofertar necesitas señal. Vuelve a intentarlo cuando tengas señal.'**
   String get proveedorNegociacionParaVerDetalleOfertar;
 
-  /// No description provided for @proveedorNegociacionClientePropone.
-  ///
-  /// In es, this message translates to:
-  /// **'El cliente propone'**
-  String get proveedorNegociacionClientePropone;
-
   /// No description provided for @proveedorNegociacionPor.
   ///
   /// In es, this message translates to:
@@ -5923,12 +5917,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Abierta hasta'**
   String get proveedorNegociacionAbiertaHasta;
-
-  /// No description provided for @proveedorNegociacionAceptarPor.
-  ///
-  /// In es, this message translates to:
-  /// **'Aceptar {precioHaPropuesto} por ha'**
-  String proveedorNegociacionAceptarPor(String precioHaPropuesto);
 
   /// No description provided for @proveedorNegociacionContraofertarPrecio.
   ///
@@ -9777,6 +9765,12 @@ abstract class AppLocalizations {
   /// **'Leída'**
   String get avisosLeida;
 
+  /// No description provided for @avisosSinLeerCantidad.
+  ///
+  /// In es, this message translates to:
+  /// **'{cantidad} sin leer'**
+  String avisosSinLeerCantidad(int cantidad);
+
   /// No description provided for @avisosCanalesTitulo.
   ///
   /// In es, this message translates to:
@@ -10106,12 +10100,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Total al precio del cliente'**
   String get pilotoDetalleTotalCliente;
-
-  /// No description provided for @pilotoDetalleTotalCalculo.
-  ///
-  /// In es, this message translates to:
-  /// **'{hectareas} × {precio}'**
-  String pilotoDetalleTotalCalculo(String hectareas, String precio);
 
   /// No description provided for @pilotoDetalleNotaTotal.
   ///

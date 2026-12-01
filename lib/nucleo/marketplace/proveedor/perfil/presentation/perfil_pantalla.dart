@@ -459,7 +459,7 @@ class _Metricas extends StatelessWidget {
           etiqueta: l10n.perfilR3Hectareas,
         ),
         (
-          valor: '${metricas.tasaCancelacion} %',
+          valor: '${metricas.tasaCancelacion}%',
           etiqueta: l10n.perfilR3Cancelacion,
         ),
       ],

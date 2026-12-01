@@ -52,10 +52,15 @@ class _Cuerpo extends StatelessWidget {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            // La cabecera de pasto de las páginas del piloto (sólida en el
+            // oscuro de campo), con solo el título en la banda.
             CabeceraVerdeCampo(
               titulo: l10n.preparacionTitulo,
               alVolver: () => Navigator.of(context).maybePop(),
-              ladoVolver: ObjetivoTactilCampo.guantes,
+              ladoVolver: context.paleta.esCampo
+                  ? ObjetivoTactilCampo.campo
+                  : ObjetivoTactilCampo.guantes,
+              conPasto: true,
             ),
             Expanded(
               child: estado.cargando
@@ -201,7 +206,7 @@ class _FilaItem extends StatelessWidget {
                   : Icons.radio_button_unchecked_rounded,
               key: ValueKey(hecho),
               color: hecho ? paleta.acentoTexto : paleta.bordeFuerte,
-              size: 28,
+              size: 24,
             ),
           ),
         ),

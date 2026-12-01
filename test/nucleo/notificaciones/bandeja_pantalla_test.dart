@@ -8,6 +8,8 @@ import 'package:agrocom_field/nucleo/notificaciones/presentation/bandeja_cubit.d
 import 'package:agrocom_field/nucleo/notificaciones/presentation/bandeja_pantalla.dart';
 import 'package:agrocom_field/nucleo/notificaciones/presentation/campana_avisos.dart';
 import 'package:agrocom_field/nucleo/notificaciones/presentation/canales_pantalla.dart';
+import 'package:agrocom_field/nucleo/ui/componentes/cabecera_verde_campo.dart';
+import 'package:agrocom_field/nucleo/ui/componentes/contador_campo.dart';
 import 'package:agrocom_field/nucleo/ui/paleta_campo.dart';
 import 'package:agrocom_field/nucleo/ui/tema_campo.dart';
 import 'package:flutter/material.dart';
@@ -58,6 +60,17 @@ void _pantallaAmplia(WidgetTester tester) {
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = const Size(2400, 1800);
   addTearDown(tester.view.reset);
+}
+
+/// Los grupos van en una fila que se desplaza de lado: trae a la vista el
+/// chip de [codigo].
+Future<void> _verGrupo(WidgetTester tester, String codigo) async {
+  await tester.dragUntilVisible(
+    find.byKey(ValueKey('grupo-$codigo')),
+    find.byKey(const ValueKey('bandeja-grupos')),
+    const Offset(-200, 0),
+  );
+  await tester.pumpAndSettle();
 }
 
 Widget _app(Widget hijo) => MaterialApp(
@@ -125,7 +138,35 @@ void main() {
     expect(find.text('Mis notificaciones'), findsOneWidget);
     expect(find.text('Aviso número 1'), findsOneWidget);
     expect(find.text('Aviso número 3'), findsOneWidget);
-    expect(find.text('Mensajes · 1'), findsOneWidget);
+    await _verGrupo(tester, 'mensajes');
+    // El grupo dice cuántos esperan en una cifra ámbar, y el lector lo lee.
+    expect(find.bySemanticsLabel('Mensajes, 1 sin leer'), findsOneWidget);
+  });
+
+  testWidgets('cabecera de pasto, grupos compactos de 56 y lo sin leer en '
+      'ámbar', (tester) async {
+    _pantallaAmplia(tester);
+    final demo = BandejaDemo([
+      _aviso(1, 'mensaje_nuevo'),
+      _aviso(2, 'sujeto_aprobado', leida: true),
+    ]);
+    await tester.pumpWidget(_bandeja(demo));
+    await tester.pumpAndSettle();
+    final cabecera = tester.widget<CabeceraVerdeCampo>(
+      find.byType(CabeceraVerdeCampo),
+    );
+    expect(cabecera.conPasto, isTrue);
+    expect(find.byType(AppBar), findsNothing);
+    await _verGrupo(tester, 'mensajes');
+    final grupo = find.byKey(const ValueKey('grupo-mensajes'));
+    expect(tester.getSize(grupo).height, greaterThanOrEqualTo(56));
+    final contador = tester.widget<ContadorCampo>(
+      find.descendant(of: grupo, matching: find.byType(ContadorCampo)),
+    );
+    expect(contador.tono, TonoContador.aviso);
+    // Solo el aviso sin leer lo dice (además del punto ámbar y la negrita).
+    expect(find.bySemanticsLabel(RegExp(r'Sin leer$')), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp(r'Leída$')), findsOneWidget);
   });
 
   testWidgets('un grupo filtra por canal', (tester) async {
@@ -136,6 +177,7 @@ void main() {
     ]);
     await tester.pumpWidget(_bandeja(demo));
     await tester.pumpAndSettle();
+    await _verGrupo(tester, 'mensajes');
     await tester.tap(find.byKey(const ValueKey('grupo-mensajes')));
     await tester.pumpAndSettle();
     expect(find.text('Aviso número 1'), findsOneWidget);

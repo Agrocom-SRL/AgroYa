@@ -14,6 +14,7 @@ import '../../../ui/marketplace_ui.dart';
 import '../../ejecucion/di/dependencias_ejecucion.dart';
 import '../domain/negociacion.dart';
 import '../domain/negociacion_repositorios.dart';
+import 'cifras_negociacion.dart';
 import 'distancia_al_lote_vista.dart';
 import 'mapa_lote_completo_pantalla.dart';
 import 'negociacion_pantalla.dart';
@@ -90,12 +91,16 @@ class _VistaState extends State<_Vista> {
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                // La cabecera de pasto de las páginas del piloto (sólida en
+                // el oscuro de campo), con solo el título en la banda.
                 CabeceraVerdeCampo(
                   titulo:
                       widget.solicitud.zona ??
                       l10n.proveedorNegociacionSolicitud,
                   alVolver: () => Navigator.of(context).maybePop(),
                   etiquetaVolver: l10n.proveedorNegociacionVolver,
+                  ladoVolver: ladoTactilPiloto(context),
+                  conPasto: true,
                 ),
                 Expanded(
                   child: EstadoErrorMarketplace(
@@ -197,27 +202,7 @@ class _Contenido extends StatelessWidget {
         servicio: context.read<DependenciasEjecucion>().ubicacion,
       ),
       const SizedBox(height: EspaciadoCampo.l),
-      TarjetaTotalCampo(
-        key: const ValueKey('detalle-propuesta'),
-        titulo: l10n.proveedorNegociacionClientePropone,
-        cifra: l10n.pilotoOfertarPrecioClienteValor(
-          FormatoMarketplace.bs(s.precioHaPropuesto),
-        ),
-        detalle: [
-          l10n.proveedorNegociacionTotalEstimado(
-            FormatoMarketplace.bs(s.montoPropuesto),
-          ),
-          l10n.pilotoDetalleTotalCalculo(
-            FormatoMarketplace.hectareas(s.hectareas),
-            FormatoMarketplace.bs(s.precioHaPropuesto),
-          ),
-        ].join(' · '),
-        nota: s.ofertasVigentes == 0
-            ? l10n.proveedorNegociacionTodaviaTieneOfertasPrimero
-            : s.ofertasVigentes == 1
-            ? l10n.proveedorNegociacionTieneOfertaVigente
-            : l10n.proveedorNegociacionTieneOfertasVigentes(s.ofertasVigentes),
-      ),
+      _TarjetaPropuesta(solicitud: s),
       if (s.justificacionPrecio != null) ...[
         const SizedBox(height: EspaciadoCampo.m),
         TarjetaPaginaCampo(
@@ -357,6 +342,66 @@ class _Contenido extends StatelessWidget {
           ],
         );
       },
+    );
+  }
+}
+
+/// Lo que propone el cliente, con la misma pieza que la negociación
+/// (`TarjetaPrecioContraparteCampo`: el precio de la otra parte, al que se
+/// responde, en el contenedor ámbar con la cifra en mono y la unidad pegada)
+/// y, debajo, cuántas ofertas tiene la solicitud (nunca sus precios).
+class _TarjetaPropuesta extends StatelessWidget {
+  const _TarjetaPropuesta({required this.solicitud});
+
+  final SolicitudAbierta solicitud;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final paleta = context.paleta;
+    final s = solicitud;
+    final ofertas = s.ofertasVigentes == 0
+        ? l10n.proveedorNegociacionTodaviaTieneOfertasPrimero
+        : s.ofertasVigentes == 1
+        ? l10n.proveedorNegociacionTieneOfertaVigente
+        : l10n.proveedorNegociacionTieneOfertasVigentes(s.ofertasVigentes);
+    return Column(
+      key: const ValueKey('detalle-propuesta'),
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        TarjetaPrecioContraparteCampo(
+          titulo: l10n.pilotoOfertarPrecioCliente,
+          moneda: 'Bs',
+          cifra: CifrasNegociacion.bsHa(s.precioHaPropuesto),
+          unidad: '/ha',
+          detalle: l10n.proveedorNegociacionPrecioClienteDetalle(
+            CifrasNegociacion.bs(s.montoPropuesto),
+            FormatoMarketplace.hectareas(s.hectareas),
+          ),
+          claveCifra: const ValueKey('detalle-precio-cliente'),
+        ),
+        const SizedBox(height: EspaciadoCampo.s),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            ExcludeSemantics(
+              child: Icon(
+                Icons.groups_outlined,
+                size: 20,
+                color: paleta.acentoTexto,
+              ),
+            ),
+            const SizedBox(width: EspaciadoCampo.s),
+            Expanded(
+              child: Text(
+                ofertas,
+                key: const ValueKey('detalle-ofertas-vigentes'),
+                style: EscalaPaginaCampo.secundario(context),
+              ),
+            ),
+          ],
+        ),
+      ],
     );
   }
 }
@@ -506,7 +551,8 @@ class _Terreno extends StatelessWidget {
   }
 }
 
-/// Etiqueta (14/500 secundaria) y texto en párrafo; se lee «etiqueta: texto».
+/// Etiqueta pequeña (12/700 secundaria) y texto en párrafo; se lee
+/// «etiqueta: texto».
 class _Bloque extends StatelessWidget {
   const _Bloque({
     required this.etiqueta,
@@ -533,13 +579,7 @@ class _Bloque extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            etiqueta,
-            style: TipografiaCampo.etiquetaCampo.copyWith(
-              color: paleta.textoSecundario,
-              fontWeight: FontWeight.w500,
-            ),
-          ),
+          Text(etiqueta, style: EscalaPaginaCampo.rotuloGrupo(context)),
           const SizedBox(height: EspaciadoCampo.xs),
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -613,8 +653,8 @@ class _Pie extends StatelessWidget {
         key: const ValueKey('detalle-aceptar'),
         enAcento: true,
         anchoCompleto: true,
-        texto: l10n.proveedorNegociacionAceptarPor(
-          FormatoMarketplace.bs(solicitud.precioHaPropuesto),
+        texto: l10n.proveedorNegociacionAceptarPrecio(
+          CifrasNegociacion.bsHa(solicitud.precioHaPropuesto),
         ),
         onPressed: enviando
             ? null

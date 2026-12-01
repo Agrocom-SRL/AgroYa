@@ -25,10 +25,26 @@ import 'package:agrocom_field/nucleo/ui/componentes/tarjeta_foto_estado_campo.da
 import 'package:agrocom_field/nucleo/ui/componentes/tarjeta_total_campo.dart';
 import 'package:agrocom_field/nucleo/ui/paleta_campo.dart';
 import 'package:agrocom_field/nucleo/ui/tema_campo.dart';
+import 'package:agrocom_field/nucleo/marketplace/proveedor/negociacion/presentation/solicitud_detalle_pantalla.dart';
+import 'package:agrocom_field/nucleo/notificaciones/data/bandeja_red.dart';
+import 'package:agrocom_field/nucleo/notificaciones/domain/aviso.dart';
+import 'package:agrocom_field/nucleo/notificaciones/presentation/bandeja_cubit.dart';
+import 'package:agrocom_field/nucleo/notificaciones/presentation/bandeja_pantalla.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'ayudas.dart';
+
+Aviso _aviso(int id, String tipo, String titulo, {bool leida = false}) => Aviso(
+  id: id,
+  tipo: tipo,
+  titulo: titulo,
+  recursoTipo: 'solicitud',
+  recursoId: id,
+  leida: leida,
+  creadaEn: relojFijo().subtract(Duration(minutes: 5 * id)),
+);
 
 void main() {
   setUpAll(cargarFuentes);
@@ -101,6 +117,37 @@ void main() {
     ),
     'chat': (() => const ChatPantalla(solicitudId: 10), false),
     'notificaciones': (() => const AvisosPantalla(), false),
+    'bandeja': (
+      () => BlocProvider(
+        create: (_) => BandejaCubit(
+          BandejaDemo([
+            _aviso(
+              1,
+              'nueva_solicitud_abierta',
+              'Nueva solicitud: 40 ha de soya',
+            ),
+            _aviso(2, 'mensaje_nuevo', 'El cliente te escribió'),
+            _aviso(
+              3,
+              'oferta_recibida',
+              'El cliente contraofertó',
+              leida: true,
+            ),
+          ]),
+        )..cargar(),
+        child: BandejaPantalla(reloj: relojFijo),
+      ),
+      false,
+    ),
+    'detalle': (
+      () => SolicitudDetallePantalla(
+        solicitud: entorno.almacenNegociacion.solicitudes.firstWhere(
+          (s) => s.id == 1,
+        ),
+        reloj: relojFijo,
+      ),
+      false,
+    ),
   };
 
   group('Goldens del trabajo del piloto en claro', () {

@@ -3025,11 +3025,11 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get proveedorDronCiclosBateria => 'CICLOS DE BATERÍA';
+  String get proveedorDronCiclosBateria => 'Ciclos de batería';
 
   @override
   String proveedorDronDe(int cicloMaximoBateria) {
-    return ' de $cicloMaximoBateria';
+    return '/$cicloMaximoBateria';
   }
 
   @override
@@ -3551,9 +3551,6 @@ class AppLocalizationsEs extends AppLocalizations {
       'Para ver el detalle y ofertar necesitas señal. Vuelve a intentarlo cuando tengas señal.';
 
   @override
-  String get proveedorNegociacionClientePropone => 'El cliente propone';
-
-  @override
   String proveedorNegociacionPor(String precioHaPropuesto) {
     return '$precioHaPropuesto por ha';
   }
@@ -3634,11 +3631,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get proveedorNegociacionAbiertaHasta => 'Abierta hasta';
-
-  @override
-  String proveedorNegociacionAceptarPor(String precioHaPropuesto) {
-    return 'Aceptar $precioHaPropuesto por ha';
-  }
 
   @override
   String proveedorNegociacionContraofertarPrecio(String precio) {
@@ -6081,6 +6073,11 @@ class AppLocalizationsEs extends AppLocalizations {
   String get avisosLeida => 'Leída';
 
   @override
+  String avisosSinLeerCantidad(int cantidad) {
+    return '$cantidad sin leer';
+  }
+
+  @override
   String get avisosCanalesTitulo => 'Canales de notificación';
 
   @override
@@ -6300,11 +6297,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get pilotoDetalleTotalCliente => 'Total al precio del cliente';
-
-  @override
-  String pilotoDetalleTotalCalculo(String hectareas, String precio) {
-    return '$hectareas × $precio';
-  }
 
   @override
   String get pilotoDetalleNotaTotal =>

@@ -27,6 +27,7 @@ export 'calificacion_campo.dart';
 export 'campo_selector_campo.dart';
 export 'campo_texto_campo.dart';
 export 'chat_campo.dart';
+export 'chip_compacto_campo.dart';
 export 'chip_nota_campo.dart';
 export 'cifra_campo.dart';
 export 'cifras_tarjeta_campo.dart';
