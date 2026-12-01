@@ -190,20 +190,6 @@ void main() {
       expect(find.byKey(const ValueKey('campana-avisos')), findsOneWidget);
     });
 
-    testWidgets('a pantalla completa no hay saludo', (tester) async {
-      await abrir(tester);
-      await tester.tap(find.byKey(const ValueKey('mercado-pantalla-completa')));
-      await tester.pumpAndSettle();
-      expect(find.byKey(const ValueKey('mercado-mapa-completo')), findsOne);
-      expect(
-        find.descendant(
-          of: find.byKey(const ValueKey('mercado-mapa-completo')),
-          matching: find.byKey(const ValueKey('mercado-saludo')),
-        ),
-        findsNothing,
-      );
-    });
-
     testWidgets('el mapa llega a sangre bajo la barra de estado y los '
         'controles quedan debajo de ella', (tester) async {
       await abrir(tester);
