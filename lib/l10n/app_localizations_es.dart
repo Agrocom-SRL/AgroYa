@@ -1747,8 +1747,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String get solicitudesTotal => 'Total';
 
   @override
-  String solicitudesCalificasteCon(int puntajeDelCliente) {
-    return 'Calificaste con $puntajeDelCliente';
+  String solicitudesCalificasteEstrellas(int puntajeDelCliente) {
+    return 'Calificaste con $puntajeDelCliente de 5 estrellas';
   }
 
   @override
@@ -5686,7 +5686,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get avisosCanalSeguridadSiempre =>
-      'Los avisos de seguridad de tu cuenta siempre te llegan.';
+      'Las notificaciones de seguridad de tu cuenta siempre te llegan.';
 
   @override
   String get avisosCanalActivo => 'Activo';
@@ -6546,6 +6546,9 @@ class AppLocalizationsEs extends AppLocalizations {
       'DronAgro conecta a quien necesita fumigar con drones con pilotos que ofrecen el servicio. Agrocom es el titular.';
 
   @override
+  String get acercaCreditoIlustraciones => 'Ilustraciones de Storyset';
+
+  @override
   String acercaVersion(String version, String build) {
     return 'Versión $version (build $build)';
   }
@@ -6851,6 +6854,9 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get nuevaPropiedadGuardarCambios => 'Guardar cambios';
+
+  @override
+  String get nuevaPropiedadSiguiente => 'Siguiente';
 
   @override
   String get paginaFalloSinConexion =>

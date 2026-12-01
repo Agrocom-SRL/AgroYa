@@ -40,9 +40,10 @@ import '../domain/solicitud_repositorio.dart';
 /// él la devuelve sin guardarla y la registra quien la pidió (el flujo de
 /// publicar, al publicar). En los dos casos devuelve la [PropiedadNueva].
 ///
-/// Con [editar] es «Editar propiedad»: abre directo en los datos de esa
-/// propiedad (el paso 2, con todo cargado; «Cambiar ubicación» lleva al
-/// mapa) y «Guardar cambios» la corrige por [alGuardar] en vez de crear otra.
+/// Con [editar] es «Editar propiedad» con el mismo flujo de dos pasos: abre
+/// en el mapa con el punto de esa propiedad ya puesto («Siguiente» sin mover
+/// nada pasa a los datos, ya cargados) y «Guardar cambios» la corrige por
+/// [alGuardar] en vez de crear otra.
 ///
 /// No pide la ubicación del dispositivo: el cliente no la necesita para
 /// marcar su campo (`CLAUDE.md`, privacidad de ubicación).
@@ -80,7 +81,7 @@ class NuevaPropiedadPantalla extends StatelessWidget {
 class _Vista extends StatefulWidget {
   const _Vista({required this.editando});
 
-  /// Corrige una propiedad que ya existe: abre en el paso 2.
+  /// Corrige una propiedad que ya existe: mismo flujo, con todo cargado.
   final bool editando;
 
   @override
@@ -100,16 +101,13 @@ class _VistaState extends State<_Vista> with SingleTickerProviderStateMixin {
   late final AnimationController _paso = AnimationController(vsync: this);
 
   /// Hacia qué paso va (o en cuál está) la página; el controlador anima.
-  late bool _enDatos = widget.editando;
+  bool _enDatos = false;
 
   /// Lo que traía el formulario al abrirse: al corregir una propiedad,
   /// salir sin cambios no pregunta nada.
   late final NuevaPropiedadEstado _base = context
       .read<NuevaPropiedadCubit>()
       .state;
-
-  /// El mapa del paso 1 ya se abrió: «Volver» del paso 2 regresa a él.
-  bool _vioElMapa = false;
 
   @override
   void initState() {
@@ -120,7 +118,6 @@ class _VistaState extends State<_Vista> with SingleTickerProviderStateMixin {
       _hectareas.text = e.hectareas;
       _distancia.text = e.distancia;
       _accesos.text = e.accesos;
-      _paso.value = 1;
     }
   }
 
@@ -149,7 +146,6 @@ class _VistaState extends State<_Vista> with SingleTickerProviderStateMixin {
     }
     setState(() {
       _enDatos = aDatos;
-      if (!aDatos) _vioElMapa = true;
     });
   }
 
@@ -172,9 +168,7 @@ class _VistaState extends State<_Vista> with SingleTickerProviderStateMixin {
   /// Volver: del paso 2 al 1; del paso 1, salir (confirmando si ya hay algo
   /// escrito).
   Future<void> _atras() async {
-    // Al agregar, el paso 2 vuelve al mapa; al corregir se abre en los datos
-    // y salir es salir.
-    if (_enDatos && (!widget.editando || _vioElMapa)) {
+    if (_enDatos) {
       _ir(aDatos: false);
       return;
     }
@@ -395,6 +389,7 @@ class _VistaState extends State<_Vista> with SingleTickerProviderStateMixin {
                         child: _PasoUbicar(
                           ubicacion: estado.ubicacion,
                           alVolver: _atras,
+                          editando: widget.editando,
                           alUsar: () => _ir(aDatos: true),
                         ),
                       ),
@@ -514,9 +509,11 @@ class _PasoUbicar extends StatelessWidget {
     required this.ubicacion,
     required this.alVolver,
     required this.alUsar,
+    required this.editando,
   });
 
   final GeoPunto ubicacion;
+  final bool editando;
   final VoidCallback alVolver;
   final VoidCallback alUsar;
 
@@ -625,7 +622,9 @@ class _PasoUbicar extends StatelessWidget {
                     const SizedBox(height: EspaciadoCampo.m),
                     BotonPrimarioCampo(
                       key: const ValueKey('nueva-propiedad-usar-punto'),
-                      texto: l10n.nuevaPropiedadUsarPunto,
+                      texto: editando
+                          ? l10n.nuevaPropiedadSiguiente
+                          : l10n.nuevaPropiedadUsarPunto,
                       iconoDespues: Icons.arrow_forward_rounded,
                       anchoCompleto: true,
                       onPressed: alUsar,
@@ -657,8 +656,7 @@ class _PasoDatos extends StatelessWidget {
   final NuevaPropiedadEstado estado;
   final VoidCallback alVolver;
 
-  /// Corrige una propiedad: otro título, sin «Paso 2 de 2» y «Guardar
-  /// cambios».
+  /// Corrige una propiedad: otro título y «Guardar cambios».
   final bool editando;
   final VoidCallback alCambiarUbicacion;
   final VoidCallback alGuardar;
@@ -712,7 +710,7 @@ class _PasoDatos extends StatelessWidget {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              if (!editando) const _IndicadorPaso(2),
+                              const _IndicadorPaso(2),
                               Semantics(
                                 header: true,
                                 child: Text(

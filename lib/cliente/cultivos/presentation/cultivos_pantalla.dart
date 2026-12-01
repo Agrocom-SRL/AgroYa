@@ -67,6 +67,7 @@ class _Pagina extends StatelessWidget {
           ),
           CultivosListos() when estado.grupos.isEmpty => EstadoVacioMarketplace(
             icono: Icons.eco_outlined,
+            ilustracion: IlustracionCampo.vacioCultivos,
             titulo: t.cultivosVacioTitulo,
             detalle: t.cultivosVacioDetalle,
           ),

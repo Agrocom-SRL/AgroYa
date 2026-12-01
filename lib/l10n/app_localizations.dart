@@ -2957,11 +2957,11 @@ abstract class AppLocalizations {
   /// **'Total'**
   String get solicitudesTotal;
 
-  /// No description provided for @solicitudesCalificasteCon.
+  /// No description provided for @solicitudesCalificasteEstrellas.
   ///
   /// In es, this message translates to:
-  /// **'Calificaste con {puntajeDelCliente}'**
-  String solicitudesCalificasteCon(int puntajeDelCliente);
+  /// **'Calificaste con {puntajeDelCliente} de 5 estrellas'**
+  String solicitudesCalificasteEstrellas(int puntajeDelCliente);
 
   /// No description provided for @solicitudesSolicitud.
   ///
@@ -9182,7 +9182,7 @@ abstract class AppLocalizations {
   /// No description provided for @avisosCanalSeguridadSiempre.
   ///
   /// In es, this message translates to:
-  /// **'Los avisos de seguridad de tu cuenta siempre te llegan.'**
+  /// **'Las notificaciones de seguridad de tu cuenta siempre te llegan.'**
   String get avisosCanalSeguridadSiempre;
 
   /// No description provided for @avisosCanalActivo.
@@ -10613,6 +10613,12 @@ abstract class AppLocalizations {
   /// **'DronAgro conecta a quien necesita fumigar con drones con pilotos que ofrecen el servicio. Agrocom es el titular.'**
   String get acercaDescripcion;
 
+  /// No description provided for @acercaCreditoIlustraciones.
+  ///
+  /// In es, this message translates to:
+  /// **'Ilustraciones de Storyset'**
+  String get acercaCreditoIlustraciones;
+
   /// No description provided for @acercaVersion.
   ///
   /// In es, this message translates to:
@@ -11122,6 +11128,12 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Guardar cambios'**
   String get nuevaPropiedadGuardarCambios;
+
+  /// No description provided for @nuevaPropiedadSiguiente.
+  ///
+  /// In es, this message translates to:
+  /// **'Siguiente'**
+  String get nuevaPropiedadSiguiente;
 
   /// No description provided for @paginaFalloSinConexion.
   ///

@@ -5,7 +5,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../../l10n/app_localizations.dart';
 import '../../../../ui/componentes/componentes_campo.dart';
-import '../../../../ui/componentes/foto_decorativa_campo.dart';
 import '../../../../ui/componentes/tarjeta_foto_estado_campo.dart';
 import '../../../../ui/imagenes_campo.dart';
 import '../../../../ui/paleta_campo.dart';
@@ -176,15 +175,13 @@ class _ContratosVistaState extends State<ContratosVista> {
                           key: const ValueKey('servicios-vacio'),
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            const FotoDecorativaCampo(
-                              foto: ImagenesCampo.dronPreparacion,
-                            ),
                             EstadoVacioMarketplace(
                               etiquetaAccion: alIrAlMapa == null
                                   ? null
                                   : l10n.listaVerLotesMapa,
                               alAccion: alIrAlMapa,
                               icono: Icons.assignment_turned_in_outlined,
+                              ilustracion: IlustracionCampo.vacioServicios,
                               titulo: l10n
                                   .proveedorEjecucionTodaviaTienesServicioAdjudicado,
                               detalle: l10n
@@ -195,6 +192,7 @@ class _ContratosVistaState extends State<ContratosVista> {
                         ContratosListos() when visibles.isEmpty =>
                           EstadoVacioMarketplace(
                             key: ValueKey('servicios-vacio-${_filtro.name}'),
+                            ilustracion: IlustracionCampo.vacioServicios,
                             icono: terminadosElegido
                                 ? Icons.task_alt_rounded
                                 : Icons.assignment_turned_in_outlined,

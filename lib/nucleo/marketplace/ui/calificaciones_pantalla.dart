@@ -62,6 +62,7 @@ class CalificacionesPantalla extends StatelessWidget {
     final cuerpo = resumen.total == 0 && resumen.recientes.isEmpty
         ? EstadoVacioMarketplace(
             icono: Icons.star_rounded,
+            ilustracion: IlustracionCampo.vacioCalificaciones,
             titulo: t.perfilUxCalificacionesVacioTitulo,
             detalle: t.perfilUxCalificacionesVacioDetalle,
           )

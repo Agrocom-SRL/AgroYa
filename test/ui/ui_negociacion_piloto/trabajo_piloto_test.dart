@@ -17,7 +17,7 @@ import 'package:agrocom_field/nucleo/ui/componentes/boton_primario_campo.dart';
 import 'package:agrocom_field/nucleo/ui/componentes/boton_secundario_campo.dart';
 import 'package:agrocom_field/nucleo/ui/componentes/cabecera_verde_campo.dart';
 import 'package:agrocom_field/nucleo/ui/componentes/cifras_tarjeta_campo.dart';
-import 'package:agrocom_field/nucleo/ui/componentes/foto_decorativa_campo.dart';
+import 'package:agrocom_field/nucleo/ui/componentes/ilustracion_campo.dart';
 import 'package:agrocom_field/nucleo/ui/componentes/tarjeta_foto_estado_campo.dart';
 import 'package:agrocom_field/nucleo/ui/paleta_campo.dart';
 import 'package:agrocom_field/nucleo/ui/tema_campo.dart';
@@ -304,7 +304,7 @@ void main() {
         con: vacio,
         tamano: telefonoChico,
       );
-      expect(find.byType(FotoDecorativaCampo), findsOneWidget);
+      expect(find.byType(IlustracionEstadoCampo), findsOneWidget);
       await irA(tester, find.text('Ver lotes en el mapa'));
       await tester.tap(find.text('Ver lotes en el mapa'));
       expect(alMapa, isTrue);

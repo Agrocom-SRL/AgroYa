@@ -228,3 +228,15 @@ enum ClasePantallaCampo {
   static ClasePantallaCampo of(BuildContext context) =>
       deAncho(MediaQuery.sizeOf(context).width);
 }
+
+/// Medidas de las ilustraciones de los estados vacíos, de error, de «no
+/// encontrado» y sin conexión (`IlustracionCampo`).
+abstract final class IlustracionMedidasCampo {
+  /// Ancho máximo: en teléfono ancho, horizontal o tableta no crece más y se
+  /// centra.
+  static const double anchoMaximo = 480;
+
+  /// Fracción del alto disponible que puede ocupar, para que el título, el
+  /// texto y el botón sigan a la vista en una pantalla de 360 × 640.
+  static const double fraccionAlto = 0.45;
+}
