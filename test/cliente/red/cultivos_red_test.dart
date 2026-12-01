@@ -99,24 +99,29 @@ void main() {
   });
 
   group('asignar', () {
-    test('PUT del terreno con el cultivo nuevo y el resto intacto', () async {
-      red.servidor.responder(
-        'PUT',
-        '/api/terrenos/7',
-        cuerpo: {'terreno': _terreno(7, 'La Cañada', 'Girasol')},
-      );
-      final r = await repo.asignar(propiedad(), '  Girasol ');
-      expect(r.cultivo, 'Girasol');
-      final cuerpo =
-          red.servidor.de('PUT', '/api/terrenos/7').single.cuerpo!
-              as Map<String, dynamic>;
-      expect(cuerpo['cultivo'], 'Girasol');
-      expect(cuerpo['nombre'], 'La Cañada');
-      expect(cuerpo['hectareas'], '45');
-      expect(cuerpo['limpieza'], 'algunos_obstaculos');
-      expect(cuerpo['referencias_acceso'], 'Por el camino viejo');
-      expect(cuerpo['geometria'], isNotNull);
-    });
+    test(
+      'PUT del terreno con solo lo obligatorio y el cultivo nuevo',
+      () async {
+        red.servidor.responder(
+          'PUT',
+          '/api/terrenos/7',
+          cuerpo: {'terreno': _terreno(7, 'La Cañada', 'Girasol')},
+        );
+        final r = await repo.asignar(propiedad(), '  Girasol ');
+        expect(r.cultivo, 'Girasol');
+        final cuerpo =
+            red.servidor.de('PUT', '/api/terrenos/7').single.cuerpo!
+                as Map<String, dynamic>;
+        expect(cuerpo['cultivo'], 'Girasol');
+        expect(cuerpo['nombre'], 'La Cañada');
+        expect(cuerpo['hectareas'], '45');
+        // No manda geometría, acceso ni uuid: la API deja intacto lo omitido.
+        expect(
+          cuerpo.keys,
+          unorderedEquals(['nombre', 'hectareas', 'cultivo']),
+        );
+      },
+    );
 
     test('quitar manda cultivo null', () async {
       red.servidor.responder(

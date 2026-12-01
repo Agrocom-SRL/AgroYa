@@ -180,6 +180,9 @@ class PaginaPerfilCampo extends StatelessWidget {
                     titulo,
                     restricciones.maxWidth,
                     conVolver: puedeVolver,
+                    anchoAcciones:
+                        acciones.length *
+                        (ObjetivoTactilCampo.minimo + EspaciadoCampo.s),
                   ),
                 ),
                 child: CabeceraVerdeCampo(
@@ -188,6 +191,7 @@ class PaginaPerfilCampo extends StatelessWidget {
                       ? () => Navigator.of(context).maybePop()
                       : null,
                   etiquetaVolver: etiquetaVolver,
+                  acciones: acciones,
                   conPasto: true,
                 ),
               ),
