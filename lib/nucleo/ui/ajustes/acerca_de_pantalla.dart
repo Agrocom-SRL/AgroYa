@@ -77,7 +77,7 @@ class _AcercaDePantallaState extends State<AcercaDePantalla> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    EncabezadoDeMarca(rol: rol),
+                    EncabezadoDeMarca(rol: rol, conLogo: true),
                     const SizedBox(height: EspaciadoCampo.l),
                     _Version(paquete: _paquete),
                     const SizedBox(height: EspaciadoCampo.m),

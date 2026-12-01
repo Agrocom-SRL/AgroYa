@@ -19,6 +19,13 @@ enum RolApp {
     cliente => IconoAgrocomId.lote,
   };
 
+  /// Logo ilustrado de la app de este rol (dron sobre el lote del cliente o
+  /// sobre el mando del piloto), el que muestra «Acerca de».
+  String get logo => switch (this) {
+    piloto => 'assets/imagenes/logo_app_piloto.png',
+    cliente => 'assets/imagenes/logo_app_cliente.png',
+  };
+
   /// «Piloto» o «Cliente».
   String distintivo(AppLocalizations l10n) => switch (this) {
     piloto => l10n.marcaDistintivoPiloto,
@@ -74,10 +81,8 @@ class DistintivoRol extends StatelessWidget {
             Flexible(
               child: Text(
                 rol.distintivo(l10n),
-                style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                  color: contenido,
-                  fontWeight: FontWeight.w700,
-                ),
+                style: Theme.of(context).textTheme.labelLarge
+                    ?.copyWith(color: contenido, fontWeight: FontWeight.w700),
               ),
             ),
           ],
@@ -93,18 +98,25 @@ class DistintivoRol extends StatelessWidget {
 /// distingan sin mostrar un selector de rol.
 ///
 /// Con [compacto] reduce el tamaño para el encabezado de un formulario largo.
+/// Con [conLogo] muestra el logo ilustrado de la app ([RolApp.logo]) en lugar
+/// del ícono del rol, más grande; lo usa «Acerca de».
 /// Un lector de pantalla lo anuncia como una sola frase.
 class EncabezadoDeMarca extends StatelessWidget {
   const EncabezadoDeMarca({
     required this.rol,
     this.compacto = false,
     this.sobreFoto = false,
+    this.conLogo = false,
     super.key,
   });
 
   final RolApp rol;
   final bool compacto;
   final bool sobreFoto;
+  final bool conLogo;
+
+  /// Lado del logo ilustrado cuando [conLogo] está activo.
+  static const double ladoLogo = 88;
 
   @override
   Widget build(BuildContext context) {
@@ -122,30 +134,43 @@ class EncabezadoDeMarca extends StatelessWidget {
       excludeSemantics: true,
       child: Row(
         children: [
-          DecoratedBox(
-            decoration: BoxDecoration(
-              color: sobreFoto
-                  ? SobreFotoCampo.fondoDistintivo
-                  : paleta.acentoContenedor,
+          if (conLogo)
+            ClipRRect(
               borderRadius: BorderRadius.circular(RadioCampo.tarjeta),
-            ),
-            child: SizedBox(
-              width: medida,
-              height: medida,
-              child: Center(
-                child: IconoAgrocom(
-                  rol.icono,
-                  tamano: compacto
-                      ? TamanoIconoCampo.grande
-                      : TamanoIconoCampo.destacado,
-                  color: sobreFoto
-                      ? SobreFotoCampo.texto
-                      : paleta.sobreAcentoContenedor,
-                  excluirSemantica: true,
+              child: Image.asset(
+                rol.logo,
+                key: const Key('marca-logo'),
+                width: ladoLogo,
+                height: ladoLogo,
+                fit: BoxFit.cover,
+                excludeFromSemantics: true,
+              ),
+            )
+          else
+            DecoratedBox(
+              decoration: BoxDecoration(
+                color: sobreFoto
+                    ? SobreFotoCampo.fondoDistintivo
+                    : paleta.acentoContenedor,
+                borderRadius: BorderRadius.circular(RadioCampo.tarjeta),
+              ),
+              child: SizedBox(
+                width: medida,
+                height: medida,
+                child: Center(
+                  child: IconoAgrocom(
+                    rol.icono,
+                    tamano: compacto
+                        ? TamanoIconoCampo.grande
+                        : TamanoIconoCampo.destacado,
+                    color: sobreFoto
+                        ? SobreFotoCampo.texto
+                        : paleta.sobreAcentoContenedor,
+                    excluirSemantica: true,
+                  ),
                 ),
               ),
             ),
-          ),
           const SizedBox(width: EspaciadoCampo.m),
           Flexible(
             child: Column(
