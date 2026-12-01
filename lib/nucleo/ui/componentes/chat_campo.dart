@@ -1,6 +1,7 @@
 import 'package:chat_bubbles/chat_bubbles.dart';
 import 'package:flutter/material.dart';
 
+import '../../../l10n/app_localizations.dart';
 import '../paleta_campo.dart';
 import '../tipografia_campo.dart';
 import '../tokens_campo.dart';
@@ -17,11 +18,16 @@ class BurbujaTextoChatCampo extends StatelessWidget {
     required this.propio,
     required this.hora,
     required this.etiquetaSemantica,
+    this.pendiente = false,
     super.key,
   });
 
   final String texto;
   final bool propio;
+
+  /// El mensaje aún viaja al servidor: se ve atenuado con «Enviando…» en
+  /// lugar de la hora y se anuncia como región viva.
+  final bool pendiente;
 
   /// «10:32», ya formateada.
   final String hora;
@@ -33,21 +39,29 @@ class BurbujaTextoChatCampo extends StatelessWidget {
   Widget build(BuildContext context) {
     final paleta = context.paleta;
     final color = propio ? paleta.sobreAcento : paleta.texto;
+    final duracion = MovimientoCampo.duracion(context, MovimientoCampo.rapida);
     return Semantics(
       container: true,
+      liveRegion: pendiente,
       label: etiquetaSemantica,
       excludeSemantics: true,
-      child: BubbleNormal(
-        text: texto,
-        isSender: propio,
-        color: propio ? paleta.acento : paleta.superficie,
-        tail: true,
-        bubbleRadius: RadioCampo.tarjetaCompacta,
-        timestamp: hora,
-        textStyle: TipografiaCampo.cuerpo.copyWith(color: color),
-        padding: EdgeInsets.zero,
-        constraints: BoxConstraints(
-          maxWidth: MediaQuery.sizeOf(context).width * 0.8,
+      child: AnimatedOpacity(
+        opacity: pendiente ? 0.6 : 1,
+        duration: duracion,
+        child: BubbleNormal(
+          text: texto,
+          isSender: propio,
+          color: propio ? paleta.acento : paleta.superficie,
+          tail: true,
+          bubbleRadius: RadioCampo.tarjetaCompacta,
+          timestamp: pendiente
+              ? AppLocalizations.of(context).componentesEnviando
+              : hora,
+          textStyle: TipografiaCampo.cuerpo.copyWith(color: color),
+          padding: EdgeInsets.zero,
+          constraints: BoxConstraints(
+            maxWidth: MediaQuery.sizeOf(context).width * 0.8,
+          ),
         ),
       ),
     );

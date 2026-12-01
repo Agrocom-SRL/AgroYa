@@ -7155,6 +7155,15 @@ class AppLocalizationsEs extends AppLocalizations {
   String get envioAceptando => 'Aceptando…';
 
   @override
+  String get envioContraofertando => 'Enviando…';
+
+  @override
+  String get envioRechazando => 'Rechazando…';
+
+  @override
+  String get envioEnviandoMensaje => 'Enviando mensaje…';
+
+  @override
   String get envioReenviando => 'Reenviando…';
 
   @override

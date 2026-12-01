@@ -11583,6 +11583,24 @@ abstract class AppLocalizations {
   /// **'Aceptando…'**
   String get envioAceptando;
 
+  /// No description provided for @envioContraofertando.
+  ///
+  /// In es, this message translates to:
+  /// **'Enviando…'**
+  String get envioContraofertando;
+
+  /// No description provided for @envioRechazando.
+  ///
+  /// In es, this message translates to:
+  /// **'Rechazando…'**
+  String get envioRechazando;
+
+  /// No description provided for @envioEnviandoMensaje.
+  ///
+  /// In es, this message translates to:
+  /// **'Enviando mensaje…'**
+  String get envioEnviandoMensaje;
+
   /// No description provided for @envioReenviando.
   ///
   /// In es, this message translates to:
