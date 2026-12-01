@@ -188,7 +188,7 @@ class FondoPerfilCampo extends StatelessWidget {
               colors: const [Color(0xFFFFFFFF), Color(0x00FFFFFF)],
               stops: oscuro
                   ? const [0.2, CabeceraPerfilCampo.paradaVeloOscuro]
-                  : const [0.25, 0.75],
+                  : const [0.2, 0.55],
             ).createShader(r),
             child: ExcludeSemantics(
               child: Image.asset(
