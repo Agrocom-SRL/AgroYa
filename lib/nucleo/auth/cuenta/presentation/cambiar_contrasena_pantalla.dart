@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../l10n/app_localizations.dart';
 import '../../../marketplace/ui/boton_principal_marketplace.dart';
+import '../../../marketplace/ui/campo_formulario_marketplace.dart';
 import '../../../ui/componentes/pagina_perfil_campo.dart';
 import '../../../ui/tokens_campo.dart';
 import '../domain/cuenta_seguridad.dart';
@@ -46,6 +47,7 @@ class CambiarContrasenaPantalla extends StatelessWidget {
                   detalleElegir: l10n.cuentaCambiarConfirmaDetalle,
                   textoConfirmar: l10n.cuentaCambiarContrasena,
                   pideContrasenaNueva: true,
+                  estiloCampo: EstiloCampo.limpio,
                   tonoConfirmar: PaginaPerfilCampo.tonoPrincipal(context),
                 ),
             ],

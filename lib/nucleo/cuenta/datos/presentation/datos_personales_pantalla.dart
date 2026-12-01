@@ -168,6 +168,8 @@ class _FormularioState extends State<_Formulario> {
               ),
               separacion,
               CampoFormularioMarketplace(
+                estilo: EstiloCampo.limpio,
+                icono: Icons.person_outline_rounded,
                 etiqueta: t.datosPersonalesNombre,
                 controller: _nombre,
                 enabled: !widget.guardando,
@@ -180,6 +182,8 @@ class _FormularioState extends State<_Formulario> {
               ),
               separacion,
               CampoFormularioMarketplace(
+                estilo: EstiloCampo.limpio,
+                icono: Icons.mail_outline_rounded,
                 etiqueta: t.datosPersonalesCorreo,
                 controller: _correo,
                 enabled: !widget.guardando,
@@ -192,6 +196,8 @@ class _FormularioState extends State<_Formulario> {
               ),
               separacion,
               CampoFormularioMarketplace(
+                estilo: EstiloCampo.limpio,
+                icono: Icons.phone_outlined,
                 etiqueta: t.datosPersonalesTelefono,
                 controller: _telefono,
                 enabled: !widget.guardando,
@@ -206,6 +212,8 @@ class _FormularioState extends State<_Formulario> {
               if (widget.datos.empresa != null) ...[
                 separacion,
                 CampoFormularioMarketplace(
+                  estilo: EstiloCampo.limpio,
+                  icono: Icons.business_outlined,
                   etiqueta: t.datosPersonalesEmpresa,
                   controller: _empresa,
                   enabled: !widget.guardando,
@@ -220,6 +228,8 @@ class _FormularioState extends State<_Formulario> {
               if (widget.datos.documento != null) ...[
                 separacion,
                 CampoFormularioMarketplace(
+                  estilo: EstiloCampo.limpio,
+                  icono: Icons.badge_outlined,
                   etiqueta: t.datosPersonalesDocumento,
                   controller: _documento,
                   enabled: !widget.guardando,

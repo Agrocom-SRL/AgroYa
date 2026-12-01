@@ -54,7 +54,7 @@ Una solicitud sin adjudicar no vence sola: sigue hasta que se adjudica o el clie
 - **Empresas:** un cliente o proveedor puede cargar, opcionalmente, logo, NIT, razón social y nombre comercial.
 - El **auxiliar no usa la app** (ADR 0021). El proveedor puede anotar, opcionalmente, nombre y celular de las personas de su equipo, solo como información, dentro del formulario del equipo; el cliente ve el equipo completo, con el piloto marcado, solo después de adjudicar.
 - El **dron es el vehículo**: tiene matrícula, modelo, capacidad, fotos y estado, y pertenece a Agrocom o a un tercero. El cliente ve el modelo y las fotos aprobadas en cada oferta.
-- Los **documentos del proveedor** (licencia de piloto, matrícula del dron, seguros) se suben desde su perfil y los revisa el admin.
+- Los **documentos del proveedor** son dos, siempre como foto: la **cédula de identidad (obligatoria)** y la **licencia de conducir (opcional)**. Se suben desde su perfil y los revisa el admin.
 
 ## Arquitectura
 

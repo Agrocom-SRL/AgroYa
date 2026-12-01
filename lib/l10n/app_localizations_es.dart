@@ -258,7 +258,46 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get nuevaPropiedadTitulo => 'Agregar propiedad';
+  String get nuevaPropiedadUbicarTitulo => 'Ubica tu propiedad';
+
+  @override
+  String get nuevaPropiedadDatosTitulo => 'Datos de la propiedad';
+
+  @override
+  String nuevaPropiedadPaso(int paso, int total) {
+    return 'Paso $paso de $total';
+  }
+
+  @override
+  String get nuevaPropiedadUsarPunto => 'Usar este punto';
+
+  @override
+  String get nuevaPropiedadCambiarUbicacion => 'Cambiar ubicación';
+
+  @override
+  String get nuevaPropiedadMiniaturaAccesible => 'Punto elegido en el mapa';
+
+  @override
+  String get nuevaPropiedadFaltaNombre => 'Escribe el nombre de la propiedad.';
+
+  @override
+  String get nuevaPropiedadFaltaHectareas => 'Escribe las hectáreas.';
+
+  @override
+  String get nuevaPropiedadFaltaCultivo => 'Elige el cultivo.';
+
+  @override
+  String get nuevaPropiedadSalirPregunta => '¿Salir sin guardar?';
+
+  @override
+  String get nuevaPropiedadSalirAviso =>
+      'Lo que escribiste de esta propiedad se perderá.';
+
+  @override
+  String get nuevaPropiedadSeguir => 'Seguir aquí';
+
+  @override
+  String get nuevaPropiedadSalir => 'Salir';
 
   @override
   String get nuevaPropiedadAyudaMapa =>
@@ -337,21 +376,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String get nuevaPropiedadGuardar => 'Guardar propiedad';
 
   @override
-  String get nuevaPropiedadCompletar =>
-      'Completa el nombre, las hectáreas y el cultivo para guardar.';
-
-  @override
   String get nuevaPropiedadSinRed =>
       'No hay conexión y la propiedad no se guardó. Revisa tu señal y vuelve a intentarlo: lo que escribiste se conserva.';
-
-  @override
-  String get nuevaPropiedadUbicarTitulo => 'Ubica la entrada del campo';
-
-  @override
-  String get nuevaPropiedadUbicacionElegida => 'Punto elegido';
-
-  @override
-  String get nuevaPropiedadConfirmarUbicacion => 'Confirmar ubicación';
 
   @override
   String get nuevaPropiedadErrorGeneral =>
@@ -4859,6 +4885,12 @@ class AppLocalizationsEs extends AppLocalizations {
   String get mapaHojaVerMapa => 'Ver el mapa';
 
   @override
+  String get mapaAmpliar => 'Ampliar mapa';
+
+  @override
+  String get mapaReducir => 'Reducir mapa';
+
+  @override
   String get buscadorLugarMarcador => 'Municipio o localidad';
 
   @override
@@ -6163,6 +6195,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get pilotoDetalleOfertar => 'Ofertar';
 
   @override
+  String get pilotoDetalleEnviarOferta => 'Enviar oferta';
+
+  @override
   String get pilotoDetalleQuePide => 'Qué pide el cliente';
 
   @override
@@ -6814,15 +6849,54 @@ class AppLocalizationsEs extends AppLocalizations {
   String get ajustesPermisos => 'Permisos del teléfono';
 
   @override
-  String get ajustesAcercaDe => 'Acerca de la app';
+  String get ajustesAcercaDe => 'Acerca de DronAgro';
 
   @override
   String get ajustesNombrePiloto => 'DronAgro Piloto';
 
   @override
-  String ajustesVersion(String version) {
+  String get acercaTitulo => 'Acerca de DronAgro';
+
+  @override
+  String get acercaDescripcion =>
+      'DronAgro conecta a quien necesita fumigar con drones con pilotos que ofrecen el servicio. Agrocom es el titular.';
+
+  @override
+  String acercaVersion(String version, String build) {
+    return 'Versión $version (build $build)';
+  }
+
+  @override
+  String acercaVersionSinBuild(String version) {
     return 'Versión $version';
   }
+
+  @override
+  String get acercaVersionCargando => 'Leyendo la versión de la app';
+
+  @override
+  String get acercaVersionNoDisponible =>
+      'No pudimos leer la versión de la app.';
+
+  @override
+  String get acercaGrupoLegal => 'Información legal';
+
+  @override
+  String get acercaLicencias => 'Licencias de código abierto';
+
+  @override
+  String get acercaCopyright => '© 2026 Agrocom';
+
+  @override
+  String get acercaLegalCargando => 'Cargando…';
+
+  @override
+  String get acercaLegalSinConexion =>
+      'Sin conexión. Conéctate para leer los documentos y vuelve a intentarlo.';
+
+  @override
+  String get acercaLegalError =>
+      'No pudimos cargar los documentos. Vuelve a intentarlo en unos minutos.';
 
   @override
   String get perfilGrupoActividad => 'Actividad';

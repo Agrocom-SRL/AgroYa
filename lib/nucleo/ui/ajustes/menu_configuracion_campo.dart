@@ -1,23 +1,21 @@
 import 'package:flutter/material.dart';
-import 'package:package_info_plus/package_info_plus.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../auth/bloqueo_biometrico.dart';
 import '../../auth/presentation/bloqueo_biometrico_widgets.dart';
-import '../../flavor.dart';
 import '../../notificaciones/presentation/canales_pantalla.dart';
 import '../../permisos/permisos_servicio.dart';
 import '../componentes/hoja_inferior_campo.dart';
 import '../componentes/menu_acciones_campo.dart';
 import '../paleta_campo.dart';
-import '../tema_campo.dart';
 import '../tokens_campo.dart';
+import 'acerca_de_pantalla.dart';
 import 'apariencia_pantalla.dart';
 
 /// El menú ⋮ de la cabecera del perfil: la configuración de la app en este
 /// teléfono, y solo eso. Apariencia, Notificaciones (canales), Huella o
 /// rostro (si la app ofrece el desbloqueo), Permisos del teléfono y Acerca
-/// de (con la versión). Lo propio de la persona y de su cuenta vive en la
+/// de DronAgro (marca, versión, términos y privacidad). Lo propio de la persona y de su cuenta vive en la
 /// página del perfil; nada de este menú se repite allí.
 class MenuConfiguracionCampo extends StatelessWidget {
   const MenuConfiguracionCampo({this.bloqueo, super.key});
@@ -87,31 +85,9 @@ class MenuConfiguracionCampo extends StatelessWidget {
           clave: claves[4],
           texto: t.ajustesAcercaDe,
           icono: Icons.info_outline_rounded,
-          onElegir: () => _acercaDe(context),
+          onElegir: () => abrir(const AcercaDePantalla()),
         ),
       ],
-    );
-  }
-
-  /// Nombre de la app, versión instalada y licencias. Si el teléfono no da
-  /// la versión, el diálogo sale sin ella.
-  static Future<void> _acercaDe(BuildContext context) async {
-    final t = AppLocalizations.of(context);
-    final nombre = context.temaCampo.flavor == Flavor.cliente
-        ? t.marcaNombre
-        : t.ajustesNombrePiloto;
-    String? version;
-    try {
-      final paquete = await PackageInfo.fromPlatform();
-      version = t.ajustesVersion(paquete.version);
-    } on Object {
-      version = null;
-    }
-    if (!context.mounted) return;
-    showAboutDialog(
-      context: context,
-      applicationName: nombre,
-      applicationVersion: version,
     );
   }
 }

@@ -188,6 +188,7 @@ Escala del cliente (sin color: lo pone la paleta): `saludo` 24/800, `tituloPagin
 - Cada componente nuevo se agrega aquí con su nombre en código.
 - Si cambia un token, se actualizan `tokens.json`, `PaletaCampo` (o el archivo de `nucleo/ui` que lo lleve), el test de contraste y esta guía en el mismo cambio.
 - Registro de decisiones:
+  - 2026-12-01: las pantallas de acceso de las dos apps (portada, ingreso y registro) llevan una foto de fondo con velo que asegura el contraste del texto. Los campos de las páginas de edición del Perfil son limpios: solo una línea inferior, sin caja ni relleno, con la etiqueta flotante; en error y en foco la línea cambia de color. Los chips de filtro son cápsulas compactas de 36 dp de alto con el área de toque aparte, y «Mis ofertas» del piloto filtra con chips con cifra en lugar de pestañas. Los documentos del piloto son dos fotos: la cédula de identidad (obligatoria) y la licencia de conducir (opcional).
   - 2026-11-25: se adopta Industrial AgTech, que reemplaza el verde hoja #1F5F2E.
   - 2026-11-29: el cliente tiene su propio claro (handoff «DronAgro Cliente»: green-900/700/100, grafito #1F2623, ámbar #F5A524 solo en la acción principal y el contador de notificaciones) y medidas de componentes por flavor en `TemaCampo`; el piloto no cambia. Se agregan los componentes del catálogo del cliente y el inicio fotográfico (1b).
   - 2026-11-29: Propiedades (1d, lista y mapa) y Agregar propiedad (1e, pin central fijo) del cliente, con sus piezas en el catálogo (`docs/diseno/componentes.md`, §10).

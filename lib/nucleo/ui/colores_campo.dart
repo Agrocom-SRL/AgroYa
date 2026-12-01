@@ -132,6 +132,13 @@ abstract final class ColoresCampo {
   /// Sombra de una pastilla de precio sobre el mapa.
   static const Color sombraPastilla = Color(0x44000000);
 
+  /// Halo claro de un texto sobre el mapa en el tema claro (el texto es
+  /// oscuro): separa las letras de calles y etiquetas del mapa.
+  static const Color haloTextoMapa = Color(0xCCFFFFFF);
+
+  /// Sombra de un texto sobre el mapa en el modo campo (el texto es claro).
+  static const Color sombraTextoMapa = Color(0xCC000000);
+
   /// Fondo de la atribución legal del mapa.
   static const Color atribucionMapa = Color(0xCCFFFFFF);
 
