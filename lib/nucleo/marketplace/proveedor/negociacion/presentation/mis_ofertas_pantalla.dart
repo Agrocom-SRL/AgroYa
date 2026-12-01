@@ -17,6 +17,7 @@ import '../domain/negociacion_repositorios.dart';
 import 'cifras_negociacion.dart';
 import 'mis_ofertas_cubit.dart';
 import 'negociacion_pantalla.dart';
+import 'piezas_mercado.dart';
 
 /// La pestaña «Ofertas» (pantalla 16): una tarjeta por negociación con lo
 /// último que pidió el cliente y lo último que ofreciste. La que espera tu
@@ -115,28 +116,37 @@ class _MisOfertasVistaState extends State<MisOfertasVista> {
                 child: ListView(
                   padding: const EdgeInsets.all(EspaciadoCampo.l),
                   children: [
-                    PestanasCampo<_Pestana>(
-                      seleccionada: _pestana,
-                      onSeleccionar: (p) => setState(() => _pestana = p),
-                      opciones: [
-                        (
-                          _Pestana.activas,
-                          l10n.proveedorNegociacionActivas,
-                          listo ? estado.activas.length : null,
-                        ),
-                        (
-                          _Pestana.ganadas,
-                          l10n.proveedorNegociacionGanadas,
-                          listo ? estado.ganadas.length : null,
-                        ),
-                        (
-                          _Pestana.cerradas,
-                          l10n.proveedorNegociacionCerradas,
-                          null,
-                        ),
+                    Wrap(
+                      spacing: EspaciadoCampo.s,
+                      children: [
+                        for (final (p, etiqueta, cifra) in [
+                          (
+                            _Pestana.activas,
+                            l10n.proveedorNegociacionActivas,
+                            listo ? estado.activas.length : null,
+                          ),
+                          (
+                            _Pestana.ganadas,
+                            l10n.proveedorNegociacionGanadas,
+                            listo ? estado.ganadas.length : null,
+                          ),
+                          (
+                            _Pestana.cerradas,
+                            l10n.proveedorNegociacionCerradas,
+                            listo ? estado.cerradas.length : null,
+                          ),
+                        ])
+                          FiltroChipCampo(
+                            key: ValueKey('ofertas-filtro-${p.name}'),
+                            etiqueta: etiqueta,
+                            cifra: cifra,
+                            alto: ladoTactilPiloto(context),
+                            seleccionado: _pestana == p,
+                            onTap: () => setState(() => _pestana = p),
+                          ),
                       ],
                     ),
-                    const SizedBox(height: EspaciadoCampo.l),
+                    const SizedBox(height: EspaciadoCampo.s),
                     if (estado.aviso != null && !estado.avisoEsError) ...[
                       Semantics(
                         liveRegion: true,

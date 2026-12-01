@@ -60,11 +60,11 @@ class _PerfilEnRevision extends PerfilDemo {
     aprobacion: EstadoAprobacion.pendiente,
     documentos: const [
       DocumentoProveedor(
-        nombre: 'Licencia de piloto remoto',
+        nombre: 'Cédula de identidad',
         estado: EstadoDocumento.enRevision,
       ),
       DocumentoProveedor(
-        nombre: 'Seguro de responsabilidad civil',
+        nombre: 'Licencia de conducir',
         estado: EstadoDocumento.rechazado,
         motivoRechazo: 'La póliza no cubre aplicación aérea.',
       ),
@@ -72,7 +72,7 @@ class _PerfilEnRevision extends PerfilDemo {
   );
 
   @override
-  Future<ResumenCalificaciones> calificaciones() async =>
+  Future<ResumenCalificaciones> calificaciones({int pagina = 1}) async =>
       const ResumenCalificaciones(promedio: 0, total: 0, recientes: []);
 
   @override
@@ -209,10 +209,10 @@ void main() {
         await irA(tester, find.byKey(const Key('perfil-documentos')));
         await tester.tap(find.byKey(const Key('perfil-documentos')));
         await tester.pumpAndSettle();
-        expect(
-          find.byKey(const Key('perfil-documentos-accion')),
-          findsOneWidget,
-        );
+        // Solo cédula y licencia, sin aviso de alerta.
+        expect(find.text('Cédula de identidad'), findsOneWidget);
+        expect(find.text('Licencia de conducir'), findsOneWidget);
+        expect(find.byKey(const Key('perfil-documentos-accion')), findsNothing);
         Navigator.of(tester.element(find.byType(Scaffold).last)).pop();
         await tester.pumpAndSettle();
 
@@ -270,7 +270,10 @@ void main() {
       expect(find.text('Mis drones'), findsOneWidget);
       // Subtexto de una sola línea con la cantidad.
       expect(find.text('2 drones'), findsOneWidget);
-      expect(find.textContaining('licencia'), findsNothing);
+      expect(
+        find.descendant(of: fila, matching: find.textContaining('licencia')),
+        findsNothing,
+      );
       expect(tester.getSize(fila).height, greaterThanOrEqualTo(56));
       await tester.tap(fila);
       expect(abiertos, 1);

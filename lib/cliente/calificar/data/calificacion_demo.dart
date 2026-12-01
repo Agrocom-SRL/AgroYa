@@ -1,4 +1,5 @@
 import '../../../nucleo/marketplace/dominio/dominio.dart';
+import '../../../nucleo/paginacion/pagina_demo.dart';
 import '../../demo/almacen_demo_cliente.dart';
 import '../../solicitudes/domain/solicitud.dart';
 import '../domain/calificacion_repositorio.dart';
@@ -63,9 +64,10 @@ class CalificacionDemo implements CalificacionRepositorio {
   /// que dejaron los pilotos (ADR 0051 de `agrocom-api`), las más recientes
   /// primero. Los autores son pilotos y empresas ficticios de los datos demo.
   @override
-  Future<ResumenCalificaciones> recibidas() async {
+  Future<ResumenCalificaciones> recibidas({int pagina = 1}) async {
     final lista = _almacen.datos.calificacionesDelCliente;
     final suma = lista.fold<int>(0, (a, c) => a + c.puntaje);
+    final ordenadas = [...lista]..sort((a, b) => b.fecha.compareTo(a.fecha));
     return ResumenCalificaciones(
       promedio: lista.isEmpty ? 0 : suma / lista.length,
       total: lista.length,
@@ -73,7 +75,8 @@ class CalificacionDemo implements CalificacionRepositorio {
         for (var p = 5; p >= 1; p--)
           p: lista.where((c) => c.puntaje == p).length,
       },
-      recientes: [...lista]..sort((a, b) => b.fecha.compareTo(a.fecha)),
+      recientes: PaginaDemo.de(ordenadas, pagina),
+      paginas: PaginaDemo.paginas(ordenadas.length),
     );
   }
 }

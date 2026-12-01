@@ -14,5 +14,7 @@ abstract interface class PerfilRepositorio {
   Future<MetricasProveedor> metricas();
 
   /// Calificaciones que los clientes dejaron sobre el proveedor.
-  Future<ResumenCalificaciones> calificaciones();
+  ///
+  /// [pagina] (desde 1) pide las reseñas de esa página; el resumen es el mismo.
+  Future<ResumenCalificaciones> calificaciones({int pagina = 1});
 }

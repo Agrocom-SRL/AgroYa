@@ -97,8 +97,11 @@ class CalificacionRed implements CalificacionRepositorio {
   }
 
   @override
-  Future<ResumenCalificaciones> recibidas() async {
-    final r = await _http.obtener('/api/clientes/mi/calificaciones');
+  Future<ResumenCalificaciones> recibidas({int pagina = 1}) async {
+    final r = await _http.obtener(
+      '/api/clientes/mi/calificaciones',
+      query: {if (pagina > 1) 'page': pagina},
+    );
     return resumenRecibido(r);
   }
 
@@ -119,6 +122,7 @@ class CalificacionRed implements CalificacionRepositorio {
         promedio: 0,
         total: recientes.length,
         recientes: recientes,
+        paginas: (json['paginas'] as num?)?.toInt() ?? 1,
       );
     }
     final porPuntaje = <int, int>{};
@@ -138,6 +142,7 @@ class CalificacionRed implements CalificacionRepositorio {
       total: (resumen['calificaciones_conteo'] as num?)?.toInt() ?? 0,
       porPuntaje: porPuntaje,
       recientes: recientes,
+      paginas: (json['paginas'] as num?)?.toInt() ?? 1,
     );
   }
 }
