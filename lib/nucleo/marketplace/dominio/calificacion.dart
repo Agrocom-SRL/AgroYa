@@ -56,7 +56,12 @@ class ResumenCalificaciones {
     required this.total,
     required this.recientes,
     this.porPuntaje = const {},
+    this.paginas = 1,
   });
+
+  /// Cuántas páginas de reseñas tiene el servidor; [recientes] es la
+  /// primera.
+  final int paginas;
 
   final double promedio;
   final int total;

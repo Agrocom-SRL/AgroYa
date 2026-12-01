@@ -19,5 +19,7 @@ abstract interface class CalificacionRepositorio {
   Future<CalificacionEmitida?> emitida(String servicioId);
 
   /// Lo que los proveedores calificaron del cliente.
-  Future<ResumenCalificaciones> recibidas();
+  ///
+  /// [pagina] (desde 1) pide las reseñas de esa página, de a 20.
+  Future<ResumenCalificaciones> recibidas({int pagina = 1});
 }
