@@ -262,16 +262,12 @@ class _Cargando extends StatelessWidget {
     builder: (context, restricciones) => SingleChildScrollView(
       physics: const NeverScrollableScrollPhysics(),
       padding: _relleno(restricciones.maxWidth),
-      child: const EsqueletoListaCampo(
-        separacion: EspaciadoCampo.m,
-        bloques: [
-          BloqueEsqueleto(
-            alto: ObjetivoTactilCampo.minimo,
-            radio: RadioCampo.capsula,
-          ),
-          BloqueEsqueleto(alto: 176, radio: RadioCampo.tarjetaCompacta),
-          BloqueEsqueleto(alto: 176, radio: RadioCampo.tarjetaCompacta),
-          BloqueEsqueleto(alto: 176, radio: RadioCampo.tarjetaCompacta),
+      child: const EsqueletoColumnaCampo(
+        hijos: [
+          EsqueletoFiltrosCampo(),
+          EsqueletoTarjetaSolicitudCliente(),
+          EsqueletoTarjetaSolicitudCliente(),
+          EsqueletoTarjetaSolicitudCliente(),
         ],
       ),
     ),

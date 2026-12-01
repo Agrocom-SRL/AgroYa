@@ -498,18 +498,6 @@ class _Cargando extends StatelessWidget {
   @override
   Widget build(BuildContext context) => const Padding(
     padding: EdgeInsets.all(EspaciadoCampo.l),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        EsqueletoCampo(alto: 56, ancho: 240, radio: RadioCampo.campo),
-        SizedBox(height: EspaciadoCampo.s),
-        Align(
-          alignment: Alignment.centerRight,
-          child: EsqueletoCampo(alto: 44, ancho: 200, radio: RadioCampo.campo),
-        ),
-        SizedBox(height: EspaciadoCampo.s),
-        EsqueletoCampo(alto: 56, ancho: 260, radio: RadioCampo.campo),
-      ],
-    ),
+    child: EsqueletoBurbujasChat(),
   );
 }

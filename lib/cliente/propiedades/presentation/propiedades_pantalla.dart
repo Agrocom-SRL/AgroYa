@@ -354,28 +354,7 @@ class _Cargando extends StatelessWidget {
     final paleta = context.paleta;
     Widget tarjeta() => const Padding(
       padding: EdgeInsets.only(top: EspaciadoCampo.m),
-      child: Row(
-        children: [
-          EsqueletoCampo(
-            ancho: TarjetaFotoFilaCampo.ladoFoto,
-            alto: TarjetaFotoFilaCampo.ladoFoto,
-            radio: RadioCampo.media,
-          ),
-          SizedBox(width: EspaciadoCampo.m),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                EsqueletoCampo(ancho: 140, alto: 16),
-                SizedBox(height: EspaciadoCampo.s),
-                EsqueletoCampo(ancho: 100, alto: 12),
-                SizedBox(height: EspaciadoCampo.s),
-                EsqueletoCampo(ancho: 110, alto: 12),
-              ],
-            ),
-          ),
-        ],
-      ),
+      child: EsqueletoTarjetaPropiedad(),
     );
     return Semantics(
       label: l10n.propiedadesCargando,

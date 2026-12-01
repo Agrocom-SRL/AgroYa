@@ -789,26 +789,6 @@ class _Cargando extends StatelessWidget {
   @override
   Widget build(BuildContext context) => const SingleChildScrollView(
     physics: NeverScrollableScrollPhysics(),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        EsqueletoCampo(alto: _altoMapa, radio: 0),
-        Padding(
-          padding: EdgeInsets.all(EspaciadoCampo.l),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              EsqueletoCampo(alto: EspaciadoCampo.xl, ancho: 140),
-              SizedBox(height: EspaciadoCampo.m),
-              EsqueletoCampo(alto: EspaciadoCampo.xxl, ancho: 220),
-              SizedBox(height: EspaciadoCampo.xl),
-              EsqueletoCampo(alto: 96, radio: RadioCampo.tarjetaCompacta),
-              SizedBox(height: EspaciadoCampo.m),
-              EsqueletoCampo(alto: 96, radio: RadioCampo.tarjetaCompacta),
-            ],
-          ),
-        ),
-      ],
-    ),
+    child: EsqueletoDetalleSolicitud(altoMapa: _altoMapa),
   );
 }

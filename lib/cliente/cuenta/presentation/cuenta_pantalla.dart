@@ -100,9 +100,9 @@ class _CuentaPantallaState extends State<CuentaPantalla> {
         }
         final d = snap.data;
         if (d == null) {
-          return const Padding(
-            padding: EdgeInsets.all(EspaciadoCampo.l),
-            child: EsqueletoCampo(alto: 160),
+          return const SingleChildScrollView(
+            physics: NeverScrollableScrollPhysics(),
+            child: EsqueletoPerfilCuenta(),
           );
         }
         final cuenta = d.cuenta;
