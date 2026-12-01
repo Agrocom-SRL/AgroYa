@@ -13,8 +13,9 @@ import '../tokens_campo.dart';
 /// borde y el peso del texto); sin elegir: superficie con el borde de la
 /// tarjeta y el texto en 600. Sin check, para que «Todas · Activas ·
 /// Terminadas» con su cifra entren en una fila de un teléfono de 360. La [cifra], si la hay, va en mono después de la
-/// etiqueta. El área táctil mide [alto] (48 en el cliente; el piloto pasa
-/// 56 o 72) aunque la cápsula visible sea 12 más baja.
+/// etiqueta. La cápsula visible es compacta ([altoVisible], 36, como
+/// `ChipCompactoCampo`) y el área táctil mide [alto] (48 en el cliente; el
+/// piloto pasa 56 o 72): lo que crece es el área transparente, no el chip.
 class FiltroChipCampo extends StatelessWidget {
   const FiltroChipCampo({
     required this.etiqueta,
@@ -32,11 +33,11 @@ class FiltroChipCampo extends StatelessWidget {
   /// Cuántos elementos deja ver el filtro.
   final int? cifra;
 
-  /// Alto del área táctil.
+  /// Alto mínimo del área táctil.
   final double alto;
 
-  /// Lo que el área táctil excede a la cápsula visible.
-  static const double margenTactil = EspaciadoCampo.m;
+  /// Alto de la cápsula visible; con texto ampliado crece lo necesario.
+  static const double altoVisible = 36;
 
   @override
   Widget build(BuildContext context) {
@@ -64,8 +65,9 @@ class FiltroChipCampo extends StatelessWidget {
                 MovimientoCampo.rapida,
               ),
               curve: MovimientoCampo.movimiento,
+              constraints: const BoxConstraints(minHeight: altoVisible),
               padding: const EdgeInsets.symmetric(
-                horizontal: EspaciadoCampo.rejilla,
+                horizontal: EspaciadoCampo.m,
                 vertical: EspaciadoCampo.xs,
               ),
               decoration: BoxDecoration(
@@ -78,42 +80,37 @@ class FiltroChipCampo extends StatelessWidget {
                   width: seleccionado ? 1.5 : 1,
                 ),
               ),
-              child: ConstrainedBox(
-                constraints: BoxConstraints(
-                  minHeight: alto - margenTactil - EspaciadoCampo.s,
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Flexible(
-                      child: Text.rich(
-                        TextSpan(
-                          children: [
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Flexible(
+                    child: Text.rich(
+                      TextSpan(
+                        children: [
+                          TextSpan(
+                            text: etiqueta,
+                            style: TipografiaCampo.etiquetaCampo.copyWith(
+                              color: tinta,
+                              fontWeight: seleccionado
+                                  ? FontWeight.w800
+                                  : FontWeight.w600,
+                            ),
+                          ),
+                          if (cifra != null)
                             TextSpan(
-                              text: etiqueta,
-                              style: TipografiaCampo.etiquetaCampo.copyWith(
-                                color: tinta,
-                                fontWeight: seleccionado
-                                    ? FontWeight.w800
-                                    : FontWeight.w600,
+                              text: ' $cifra',
+                              style: TipografiaCampo.cifraSecundaria.copyWith(
+                                color: seleccionado
+                                    ? tinta
+                                    : paleta.textoSecundario,
+                                fontWeight: FontWeight.w700,
                               ),
                             ),
-                            if (cifra != null)
-                              TextSpan(
-                                text: ' $cifra',
-                                style: TipografiaCampo.cifraSecundaria.copyWith(
-                                  color: seleccionado
-                                      ? tinta
-                                      : paleta.textoSecundario,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                          ],
-                        ),
+                        ],
                       ),
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
           ),
