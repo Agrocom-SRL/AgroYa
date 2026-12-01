@@ -24,6 +24,9 @@ class _PerfilQueFalla extends PerfilDemo {
 }
 
 class _DronesFijos implements DronesRepositorio {
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+
   _DronesFijos(this._crear);
 
   final Stream<List<Dron>> Function() _crear;

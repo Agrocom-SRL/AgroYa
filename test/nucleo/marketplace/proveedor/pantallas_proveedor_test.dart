@@ -89,6 +89,9 @@ class _PerfilEnRevision extends PerfilDemo {
 
 class _SinDrones implements DronesRepositorio {
   @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+
+  @override
   Stream<List<Dron>> observar() => Stream.value(const []);
 }
 
@@ -398,7 +401,7 @@ void main() {
       );
       await montar(tester, const DronesPantalla(), dependencias: sinDrones);
       expect(find.text('Todavía no registraste drones'), findsOneWidget);
-      expect(find.textContaining('Sin un dron aprobado'), findsOneWidget);
+      expect(find.textContaining('podrás recibir ofertas'), findsOneWidget);
     });
 
     for (final (tamano, escala) in _matriz) {
