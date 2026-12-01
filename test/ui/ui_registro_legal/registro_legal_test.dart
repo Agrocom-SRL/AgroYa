@@ -124,6 +124,9 @@ class _Galeria implements SelectorImagen {
   Future<Uint8List?> tomarFoto() async => null;
 
   @override
+  Future<Uint8List?> tomarSelfie() async => null;
+
+  @override
   Future<Uint8List?> elegirDeGaleria() async => base64Decode(_pngDeUnPixel);
 }
 
@@ -511,10 +514,7 @@ void main() {
           ),
         );
 
-    Future<void> hastaLasFotos(
-      WidgetTester tester, {
-      bool conLicencia = true,
-    }) async {
+    Future<void> hastaLasFotos(WidgetTester tester) async {
       Future<void> fecha(String etiqueta) async {
         final campo = find
             .ancestor(of: find.text(etiqueta), matching: find.byType(InkWell))
@@ -548,25 +548,14 @@ void main() {
       await _escribir(tester, 'Contraseña', 'abcd');
       await _escribir(tester, 'Correo de respaldo', 'mario.vaca@correo.bo');
       await continuar();
-      expect(find.text('2 de 4'), findsOneWidget);
-      if (conLicencia) {
-        await _escribir(
-          tester,
-          'Número de licencia de piloto (opcional)',
-          'RPA-5512',
-        );
-        await fecha('Vence el (opcional)');
-        await _escribir(tester, 'Categoría de habilitación (opcional)', 'A');
-      }
-      await continuar();
-      expect(find.text('3 de 4'), findsOneWidget);
+      expect(find.text('2 de 3'), findsOneWidget);
       await _escribir(tester, 'Marca', 'DJI');
       await _escribir(tester, 'Modelo', 'Agras T40');
       await _escribir(tester, 'Número de serie', 'SN1');
       await _escribir(tester, 'Capacidad del tanque (litros)', '40');
       await _escribir(tester, 'Ancho de pasada (metros)', '11');
       await continuar();
-      expect(find.text('4 de 4'), findsOneWidget);
+      expect(find.text('3 de 3'), findsOneWidget);
       for (var i = 0; i < 3; i++) {
         await _tocar(tester, find.text('Galería').at(i));
         await tester.pump(const Duration(milliseconds: 100));
@@ -579,22 +568,21 @@ void main() {
       await _montar(tester, registro(_AccesoPiloto()), flavor: Flavor.piloto);
       await _tocar(tester, find.text('Continuar'));
       expect(find.text('Escribe un correo de respaldo.'), findsOneWidget);
-      expect(find.text('1 de 4'), findsOneWidget);
+      expect(find.text('1 de 3'), findsOneWidget);
     });
 
-    testWidgets('la licencia es opcional: sin llenarla se avanza y no se '
+    testWidgets('el registro ya no pide licencia: son tres pasos y no se '
         'envía', (tester) async {
       final acceso = _AccesoPiloto();
       await _montar(tester, registro(acceso), flavor: Flavor.piloto);
-      await hastaLasFotos(tester, conLicencia: false);
+      await hastaLasFotos(tester);
+      expect(find.textContaining('licencia'), findsNothing);
+      expect(find.text('Tu licencia'), findsNothing);
       await _tocar(tester, find.byKey(const Key('registro-mayor-de-edad')));
       await _tocar(tester, find.byKey(const Key('registro-acepta-legal')));
       await _tocar(tester, find.text('Crear cuenta'));
       await tester.pump(const Duration(milliseconds: 100));
       expect(acceso.enviados, hasLength(1));
-      expect(acceso.enviados.single.licenciaNumero, isNull);
-      expect(acceso.enviados.single.licenciaVence, isNull);
-      expect(acceso.enviados.single.categoriaHabilitacion, isNull);
     });
 
     for (final (modo, nombre) in [

@@ -48,9 +48,6 @@ DatosPersona _personaDelEjemplo({String? terminos}) {
     telefono: p['telefono'] as String,
     usuario: p['username'] as String,
     contrasena: p['password'] as String,
-    licenciaNumero: p['licencia_numero'] as String,
-    licenciaVence: DateTime.parse(p['licencia_vence'] as String),
-    categoriaHabilitacion: p['categoria_habilitacion'] as String,
     razonSocial: p['razon_social'] as String,
     documentoFiscal: p['documento_fiscal'] as String,
     correo: p['email'] as String,
@@ -104,6 +101,9 @@ class _Imagenes implements SelectorImagen {
 
   @override
   Future<Uint8List?> elegirDeGaleria() async => null;
+
+  @override
+  Future<Uint8List?> tomarSelfie() async => null;
 }
 
 final _dron = DatosDron(
@@ -157,9 +157,6 @@ void main() {
         'apellidos',
         'documento_identidad',
         'fecha_nacimiento',
-        'licencia_numero',
-        'licencia_vence',
-        'categoria_habilitacion',
         'mayor_de_edad',
         'acepta_terminos_version',
         'acepta_privacidad_version',

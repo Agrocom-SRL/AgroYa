@@ -254,13 +254,20 @@ class DatosDemo {
         resenas: resenasRodrigo,
         documentos: [
           const DocumentoProveedor(
-            nombre: 'Cédula de identidad',
-            descripcion: 'Foto de frente y de dorso, legible y sin reflejos.',
+            nombre: 'Selfie',
+            descripcion:
+                'Toma una foto de tu rostro, con buena luz y sin lentes oscuros.',
             estado: EstadoDocumento.vigente,
           ),
           const DocumentoProveedor(
-            nombre: 'Licencia de conducir',
-            descripcion: 'Opcional. Foto de frente de tu licencia vigente.',
+            nombre: 'Cédula de identidad, anverso',
+            descripcion:
+                'Foto del frente de tu cédula, legible y sin reflejos.',
+            estado: EstadoDocumento.vigente,
+          ),
+          const DocumentoProveedor(
+            nombre: 'Cédula de identidad, reverso',
+            descripcion: 'Foto del dorso de tu cédula, legible y sin reflejos.',
             estado: EstadoDocumento.vigente,
           ),
         ],

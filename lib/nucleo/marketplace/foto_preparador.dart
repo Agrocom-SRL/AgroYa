@@ -6,8 +6,9 @@ import '../../l10n/app_localizations.dart';
 import '../evidencias/compresor_evidencia.dart';
 import 'dominio/falla.dart';
 
-/// De dónde sale la foto que la persona va a subir.
-enum OrigenFoto { camara, galeria }
+/// De dónde sale la foto que la persona va a subir. [selfie] es solo cámara
+/// frontal, sin galería.
+enum OrigenFoto { camara, galeria, selfie }
 
 /// Elige una foto (cámara o galería) y la deja comprimida a menos de 300 KB,
 /// lista para subir (invariante 7). Una sola puerta para las fotos de perfil
@@ -24,6 +25,7 @@ class PreparadorFoto {
     final original = switch (origen) {
       OrigenFoto.camara => await _selector.tomarFoto(),
       OrigenFoto.galeria => await _selector.elegirDeGaleria(),
+      OrigenFoto.selfie => await _selector.tomarSelfie(),
     };
     if (original == null) return null;
     try {

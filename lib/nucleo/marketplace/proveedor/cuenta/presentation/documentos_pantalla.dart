@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -26,20 +28,20 @@ Future<void> abrirDocumentos(
   alVolver?.call();
 }
 
-/// «Mis documentos»: lo que el servidor pide para aprobar la cuenta y lo ya
-/// enviado, como página del perfil ([PaginaPerfilCampo]).
+/// «Mis documentos»: las tres fotos que el servidor pide para aprobar la
+/// cuenta (selfie, cédula anverso y cédula reverso), como página del perfil
+/// ([PaginaPerfilCampo]).
 ///
-/// - Arriba, una tarjeta de resumen: cuántos faltan y por qué se piden (o,
-///   si no falta nada, que un administrador los revisa).
-/// - Dos grupos, «Por enviar» y «Enviados», con una
-///   [TarjetaDocumentoMarketplace] por documento: casilla del tipo, pastilla
-///   del estado (ícono y texto) y la vigencia o el motivo del rechazo.
-/// - Al pie, la acción principal verde de marca para el siguiente documento
-///   por enviar; los demás llevan su acción secundaria verde en la tarjeta.
+/// - Arriba, una tarjeta de resumen con el avance «N de 3 enviados».
+/// - Una [TarjetaDocumentoMarketplace] por documento, siempre en el orden
+///   selfie, anverso, reverso: casilla del tipo, pastilla del estado (ícono y
+///   texto), el motivo del rechazo y su propia acción.
+/// - La selfie solo sale de la cámara frontal, sin galería; la cédula, de la
+///   cámara o de la galería. Toda foto pasa por una vista previa («Repetir» /
+///   «Usar foto») y se envía con la capa de progreso.
 ///
-/// Las fotos no se muestran ni se guardan: solo su estado. La captura, la
-/// compresión y el envío los hace [DocumentosCubit]; esta página solo los
-/// presenta.
+/// Las fotos no se muestran después ni se guardan: solo su estado. La
+/// captura, la compresión y el envío los hace [DocumentosCubit].
 class DocumentosPantalla extends StatelessWidget {
   const DocumentosPantalla({super.key});
 
@@ -57,53 +59,162 @@ class DocumentosPantalla extends StatelessWidget {
   }
 }
 
-/// El primer documento que se puede fotografiar (falta, rechazado o
-/// vencido): el de la acción principal del pie.
-ItemDocumento? _siguiente(DocumentosEstado estado) {
-  if (estado.cargando || estado.error) return null;
-  for (final item in estado.items) {
-    if (item.requiereAccion && item.etapa != EtapaDocumento.errorEnvio) {
-      return item;
-    }
-  }
-  return null;
+/// Con la cédula se elige cámara o galería; la selfie no pregunta.
+Future<OrigenFoto?> _elegirOrigen(
+  BuildContext context,
+  TipoDocumentoProveedor tipo,
+) async {
+  if (tipo.soloCamara) return OrigenFoto.selfie;
+  final l10n = AppLocalizations.of(context);
+  return mostrarHojaInferiorCampo<OrigenFoto>(
+    context: context,
+    // El fondo de la hoja tapa la tinta del toque: va su propio Material.
+    builder: (ctx) => Material(
+      type: MaterialType.transparency,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          ListTile(
+            key: const Key('documento-origen-camara'),
+            leading: const Icon(Icons.photo_camera_outlined),
+            title: Text(l10n.documentosOrigenCamara),
+            onTap: () => Navigator.of(ctx).pop(OrigenFoto.camara),
+          ),
+          ListTile(
+            key: const Key('documento-origen-galeria'),
+            leading: const Icon(Icons.photo_library_outlined),
+            title: Text(l10n.documentosOrigenGaleria),
+            onTap: () => Navigator.of(ctx).pop(OrigenFoto.galeria),
+          ),
+        ],
+      ),
+    ),
+  );
 }
 
-bool _enviado(ItemDocumento item) =>
-    item.etapa == EtapaDocumento.enRevision ||
-    item.etapa == EtapaDocumento.aprobado;
+/// La foto recién tomada, antes de enviarla: `true` para usarla, `false`
+/// para repetirla y `null` si se cierra la hoja. Solo vive en memoria.
+Future<bool?> _vistaPrevia(
+  BuildContext context,
+  TipoDocumentoProveedor tipo,
+  Uint8List bytes,
+) {
+  final l10n = AppLocalizations.of(context);
+  final paleta = context.paleta;
+  return mostrarHojaInferiorCampo<bool>(
+    context: context,
+    builder: (ctx) => Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          l10n.documentosVistaPreviaTitulo,
+          style: EscalaPaginaCampo.tituloSeccion(ctx),
+        ),
+        const SizedBox(height: EspaciadoCampo.m),
+        Flexible(
+          child: Semantics(
+            image: true,
+            label: l10n.documentosVistaPreviaSemantica(tipo.etiqueta(l10n)),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(RadioCampo.cuadro),
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  border: Border.all(color: paleta.borde),
+                  borderRadius: BorderRadius.circular(RadioCampo.cuadro),
+                ),
+                child: Image.memory(
+                  bytes,
+                  key: const Key('documento-vista-previa'),
+                  height: 280,
+                  fit: BoxFit.contain,
+                  gaplessPlayback: true,
+                  excludeFromSemantics: true,
+                ),
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: EspaciadoCampo.l),
+        BotonPrimarioCampo(
+          key: const Key('documento-usar-foto'),
+          texto: l10n.documentosUsarFoto,
+          tono: PaginaPerfilCampo.tonoPrincipal(context),
+          anchoCompleto: true,
+          onPressed: () => Navigator.of(ctx).pop(true),
+        ),
+        const SizedBox(height: EspaciadoCampo.s),
+        TextButton(
+          key: const Key('documento-repetir'),
+          style: TextButton.styleFrom(
+            foregroundColor: paleta.acentoTexto,
+            minimumSize: Size.fromHeight(ladoTactilDocumentos(ctx)),
+          ),
+          onPressed: () => Navigator.of(ctx).pop(false),
+          child: Text(l10n.documentosRepetir),
+        ),
+      ],
+    ),
+  );
+}
 
-/// Pide el permiso de cámara explicando el motivo, toma la foto y la envía. La foto vive solo en
-/// memoria (la maneja [DocumentosCubit]).
+/// Elige el origen, pide el permiso de cámara explicando el motivo (la
+/// selfie nunca cae a la galería), toma la foto, la muestra para confirmarla
+/// y la envía con la capa de progreso. La foto vive solo en memoria (la
+/// maneja [DocumentosCubit]).
 Future<void> _capturar(BuildContext context, ItemDocumento item) async {
   final cubit = context.read<DocumentosCubit>();
   final gestor = context.read<GestorPermisos>();
+  final tipo = item.tipo;
+
+  final origen = await _elegirOrigen(context, tipo);
+  if (origen == null || !context.mounted) return;
 
   // Primero se explica para qué; solo entonces sale el aviso del sistema.
-  final permiso = await pedirPermisoConExplicacion(
-    context,
-    gestor,
-    PermisoApp.camara,
-  );
-  if (permiso != ResultadoPermiso.concedido || !context.mounted) return;
-
-  var denegada = false;
-  final foto = await cubit.tomar(
-    item.tipo,
-    alDenegar: () {
-      gestor.registrarDenegadoParaSiempre(PermisoApp.camara);
-      denegada = true;
-    },
-  );
-  if (!context.mounted) return;
-  if (denegada) {
-    await pedirPermisoConExplicacion(context, gestor, PermisoApp.camara);
-    return;
+  if (origen != OrigenFoto.galeria) {
+    final permiso = await pedirPermisoConExplicacion(
+      context,
+      gestor,
+      PermisoApp.camara,
+      soloCamara: tipo.soloCamara,
+    );
+    if (permiso != ResultadoPermiso.concedido || !context.mounted) return;
   }
-  if (foto == null) return;
 
-  await cubit.enviar(DocumentoPorSubir(tipo: foto.tipo, bytes: foto.bytes));
-  final subido = cubit.state.items.where((i) => i.tipo == item.tipo);
+  DocumentoPorSubir? foto;
+  while (true) {
+    var denegada = false;
+    foto = await cubit.tomar(
+      tipo,
+      origen: origen,
+      alDenegar: () {
+        gestor.registrarDenegadoParaSiempre(PermisoApp.camara);
+        denegada = true;
+      },
+    );
+    if (!context.mounted) return;
+    if (denegada) {
+      await pedirPermisoConExplicacion(
+        context,
+        gestor,
+        PermisoApp.camara,
+        soloCamara: tipo.soloCamara,
+      );
+      return;
+    }
+    if (foto == null) return;
+    final usar = await _vistaPrevia(context, tipo, foto.bytes);
+    if (usar == null || !context.mounted) return;
+    if (usar) break;
+  }
+
+  final l10n = AppLocalizations.of(context);
+  await enviarConCarga(
+    context,
+    () => cubit.enviar(foto!),
+    mensaje: l10n.documentosSubiendo,
+  );
+  final subido = cubit.state.items.where((i) => i.tipo == tipo);
   if (subido.isNotEmpty && subido.first.etapa == EtapaDocumento.enRevision) {
     HapticaCampo.confirmacion();
   }
@@ -116,51 +227,18 @@ class _Pagina extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return BlocBuilder<DocumentosCubit, DocumentosEstado>(
-      builder: (context, estado) {
-        final siguiente = _siguiente(estado);
-        return PaginaPerfilCampo(
-          titulo: l10n.documentosTitulo,
-          pie: siguiente == null
-              ? null
-              : ConstrainedBox(
-                  constraints: BoxConstraints(
-                    minHeight: ladoTactilDocumentos(context),
-                  ),
-                  child: BotonPrimarioCampo(
-                    key: const Key('documentos-siguiente'),
-                    // Con el texto muy ampliado, sin el nombre: es el
-                    // primero de «Por enviar».
-                    texto: switch ((
-                      siguiente.etapa == EtapaDocumento.faltante,
-                      MediaQuery.textScalerOf(context).scale(10) > 13,
-                    )) {
-                      (true, false) => l10n.documentosTomarFotoDe(
-                        siguiente.tipo.etiqueta(l10n),
-                      ),
-                      (false, false) => l10n.documentosVolverATomarDe(
-                        siguiente.tipo.etiqueta(l10n),
-                      ),
-                      (true, true) => l10n.documentosTomarFoto,
-                      (false, true) => l10n.documentosVolverATomar,
-                    },
-                    tono: PaginaPerfilCampo.tonoPrincipal(context),
-                    icono: Icons.photo_camera_outlined,
-                    anchoCompleto: true,
-                    onPressed: () => _capturar(context, siguiente),
-                  ),
-                ),
-          cuerpo: _Cuerpo(estado: estado, siguiente: siguiente),
-        );
-      },
+      builder: (context, estado) => PaginaPerfilCampo(
+        titulo: l10n.documentosTitulo,
+        cuerpo: _Cuerpo(estado: estado),
+      ),
     );
   }
 }
 
 class _Cuerpo extends StatelessWidget {
-  const _Cuerpo({required this.estado, required this.siguiente});
+  const _Cuerpo({required this.estado});
 
   final DocumentosEstado estado;
-  final ItemDocumento? siguiente;
 
   @override
   Widget build(BuildContext context) {
@@ -202,30 +280,17 @@ class _Cuerpo extends StatelessWidget {
         ],
       );
     }
-    final porEnviar = [
-      for (final i in estado.items)
-        if (!_enviado(i)) i,
-    ];
     final enviados = [
       for (final i in estado.items)
-        if (_enviado(i)) i,
-    ];
+        if (i.enviado) i,
+    ].length;
     return ListView(
       padding: PaginaPerfilCampo.relleno,
       children: [
         _Resumen(
-          pendientes: [
-            for (final i in porEnviar)
-              if (i.tipo.obligatorio) i,
-          ].length,
-          enviados: [
-            for (final i in enviados)
-              if (i.tipo.obligatorio) i,
-          ].length,
-          total: [
-            for (final i in estado.items)
-              if (i.tipo.obligatorio) i,
-          ].length,
+          pendientes: estado.items.length - enviados,
+          enviados: enviados,
+          total: estado.items.length,
         ),
         if (estado.aviso != null) ...[
           const SizedBox(height: EspaciadoCampo.m),
@@ -237,24 +302,10 @@ class _Cuerpo extends StatelessWidget {
             ),
           ),
         ],
-        if (porEnviar.isNotEmpty) ...[
-          const SizedBox(height: PaginaPerfilCampo.separacion),
-          _Rotulo(l10n.documentosPorEnviar),
-          for (final item in porEnviar) ...[
-            const SizedBox(height: EspaciadoCampo.s),
-            _TarjetaDocumento(
-              item: item,
-              conAccion: item.tipo != siguiente?.tipo,
-            ),
-          ],
-        ],
-        if (enviados.isNotEmpty) ...[
-          const SizedBox(height: PaginaPerfilCampo.separacion),
-          _Rotulo(l10n.documentosEnviados),
-          for (final item in enviados) ...[
-            const SizedBox(height: EspaciadoCampo.s),
-            _TarjetaDocumento(item: item, conAccion: false),
-          ],
+        const SizedBox(height: PaginaPerfilCampo.separacion),
+        for (final item in estado.items) ...[
+          _TarjetaDocumento(item: item),
+          const SizedBox(height: EspaciadoCampo.s),
         ],
       ],
     );
@@ -323,31 +374,10 @@ class _Resumen extends StatelessWidget {
   }
 }
 
-/// Rótulo de un grupo de tarjetas, como el de [GrupoFilasCampo].
-class _Rotulo extends StatelessWidget {
-  const _Rotulo(this.texto);
-
-  final String texto;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: EspaciadoCampo.xs),
-      child: Semantics(
-        header: true,
-        child: Text(texto, style: EscalaPaginaCampo.rotuloGrupo(context)),
-      ),
-    );
-  }
-}
-
 class _TarjetaDocumento extends StatelessWidget {
-  const _TarjetaDocumento({required this.item, required this.conAccion});
+  const _TarjetaDocumento({required this.item});
 
   final ItemDocumento item;
-
-  /// Lleva su propia acción (el siguiente la tiene en el pie).
-  final bool conAccion;
 
   @override
   Widget build(BuildContext context) {
@@ -370,7 +400,7 @@ class _TarjetaDocumento extends StatelessWidget {
     };
     final lado = ladoTactilDocumentos(context);
     final cubit = context.read<DocumentosCubit>();
-    final Widget? accion = !conAccion || !item.puedeCapturar
+    final Widget? accion = !item.puedeCapturar
         ? null
         : item.etapa == EtapaDocumento.errorEnvio
         ? Column(
@@ -403,10 +433,18 @@ class _TarjetaDocumento extends StatelessWidget {
             anchoCompleto: true,
             enAcento: true,
             onPressed: () => _capturar(context, item),
-            icono: Icons.photo_camera_outlined,
-            texto: item.etapa == EtapaDocumento.faltante
-                ? l10n.documentosTomarFoto
-                : l10n.documentosVolverATomar,
+            icono: item.tipo.soloCamara
+                ? Icons.photo_camera_front_outlined
+                : Icons.add_a_photo_outlined,
+            texto: switch ((
+              item.tipo.soloCamara,
+              item.etapa == EtapaDocumento.faltante,
+            )) {
+              (true, true) => l10n.documentosAccionSelfie,
+              (true, false) => l10n.documentosAccionSelfieRepetir,
+              (false, true) => l10n.documentosAccionCedula,
+              (false, false) => l10n.documentosAccionCedulaCambiar,
+            },
           );
     return TarjetaDocumentoMarketplace(
       key: Key('documento-${item.tipo.codigo}'),
