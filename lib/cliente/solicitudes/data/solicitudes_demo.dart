@@ -4,6 +4,9 @@ import 'package:decimal/decimal.dart';
 
 import '../../../nucleo/marketplace/dominio/dominio.dart';
 import '../../demo/almacen_demo_cliente.dart';
+import '../../../nucleo/paginacion/pagina_de.dart';
+import '../../../nucleo/paginacion/pagina_demo.dart';
+import '../domain/resumen_solicitudes.dart';
 import '../domain/solicitud.dart';
 import '../domain/solicitudes_repositorio.dart';
 
@@ -35,6 +38,47 @@ class SolicitudesDemo implements SolicitudesRepositorio {
     _almacen.exigirRed();
     yield* _almacen.observar().map((l) => [for (final s in l) _conFoto(s)]);
   }
+
+  @override
+  Future<PaginaSolicitudes> pagina({Object? desde}) async {
+    _almacen.exigirRed();
+    final numero = (desde as int?) ?? 1;
+    final todas = [for (final s in _almacen.solicitudes) _conFoto(s)];
+    final completadas = [
+      for (final s in todas)
+        if (s.estado == EstadoSolicitud.finalizada ||
+            s.estado == EstadoSolicitud.calificada)
+          s,
+    ];
+    final porMes = <String, Decimal>{};
+    for (final s in completadas) {
+      final mes =
+          '${s.ventanaDesde.year}-'
+          '${s.ventanaDesde.month.toString().padLeft(2, '0')}';
+      porMes[mes] = (porMes[mes] ?? Decimal.zero) + s.hectareas;
+    }
+    return PaginaSolicitudes(
+      pagina: PaginaDe(
+        items: PaginaDemo.de(todas, numero),
+        siguiente: numero < PaginaDemo.paginas(todas.length)
+            ? numero + 1
+            : null,
+      ),
+      resumen: ResumenSolicitudes(
+        hectareasFumigadas: completadas.fold(
+          Decimal.zero,
+          (a, s) => a + s.hectareas,
+        ),
+        hectareasPorMes: porMes,
+        todas: todas.length,
+        activas: todas.where((s) => s.estado.activa).length,
+        terminadas: completadas.length,
+      ),
+    );
+  }
+
+  @override
+  Stream<void> get alCambiar => _almacen.observar().skip(1).map((_) {});
 
   @override
   Future<Solicitud?> porId(String id) async {

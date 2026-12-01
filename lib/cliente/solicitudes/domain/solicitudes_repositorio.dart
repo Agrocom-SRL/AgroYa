@@ -1,5 +1,6 @@
 import 'package:decimal/decimal.dart';
 
+import 'resumen_solicitudes.dart';
 import 'solicitud.dart';
 
 /// Solicitudes del cliente: las que negocia, las que se ejecutan y el
@@ -9,6 +10,15 @@ abstract interface class SolicitudesRepositorio {
   /// Todas las solicitudes (menos los borradores), de la más reciente a la
   /// más antigua. Vuelve a emitir cuando algo cambia o tras [refrescar].
   Stream<List<Solicitud>> observar();
+
+  /// Una página de «Mis solicitudes» (menos los borradores) con el resumen
+  /// del servidor; [desde] es `null` para la primera y el `siguiente` de la
+  /// anterior después.
+  Future<PaginaSolicitudes> pagina({Object? desde});
+
+  /// Avisa que algo cambió (una solicitud nueva, cancelada, calificada…):
+  /// quien pagina vuelve a pedir su primera página.
+  Stream<void> get alCambiar;
 
   Future<Solicitud?> porId(String id);
 

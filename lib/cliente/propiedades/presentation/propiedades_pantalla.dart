@@ -251,6 +251,7 @@ class _MapaConListaState extends State<_MapaConLista> {
           PropiedadesListas() => _Lista(
             estado: estado,
             clave: _clave,
+            alCargarMas: cubit.cargarMas,
             alTocar: (p) {
               cubit.seleccionar(p.id);
               _abrir(p);
@@ -270,8 +271,10 @@ class _Lista extends StatelessWidget {
     required this.estado,
     required this.clave,
     required this.alTocar,
+    required this.alCargarMas,
   });
 
+  final VoidCallback alCargarMas;
   final PropiedadesListas estado;
   final GlobalKey Function(String id) clave;
   final ValueChanged<Propiedad> alTocar;
@@ -321,7 +324,62 @@ class _Lista extends StatelessWidget {
             ),
           ),
         ],
+        if (estado.hayMas || estado.errorPagina)
+          _PieDePagina(
+            key: ValueKey('pie-${propiedades.length}-${estado.errorPagina}'),
+            conError: estado.errorPagina,
+            alCargarMas: alCargarMas,
+          ),
       ],
+    );
+  }
+}
+
+/// Pie de la lista de propiedades: pide la página que sigue en cuanto la
+/// hoja lo construye (las propiedades también son pines del mapa) y, si
+/// falla, deja «Reintentar» en vez de insistir solo.
+class _PieDePagina extends StatefulWidget {
+  const _PieDePagina({
+    required this.conError,
+    required this.alCargarMas,
+    super.key,
+  });
+
+  final bool conError;
+  final VoidCallback alCargarMas;
+
+  @override
+  State<_PieDePagina> createState() => _PieDePaginaState();
+}
+
+class _PieDePaginaState extends State<_PieDePagina> {
+  @override
+  void initState() {
+    super.initState();
+    if (!widget.conError) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) widget.alCargarMas();
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(top: EspaciadoCampo.m),
+      child: widget.conError
+          ? BotonSecundarioCampo(
+              texto: l10n.solicitudesReintentar,
+              onPressed: widget.alCargarMas,
+              anchoCompleto: true,
+            )
+          : const Center(
+              child: SizedBox.square(
+                dimension: 24,
+                child: CircularProgressIndicator(strokeWidth: 2.5),
+              ),
+            ),
     );
   }
 }

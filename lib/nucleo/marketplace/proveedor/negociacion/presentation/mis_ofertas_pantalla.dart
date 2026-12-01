@@ -4,11 +4,11 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../../l10n/app_localizations.dart';
 import '../../../../ui/componentes/componentes_campo.dart';
-import '../../../../ui/paleta_campo.dart';
-import '../../../../ui/tipografia_campo.dart';
 import '../../../../ui/componentes/foto_decorativa_campo.dart';
 import '../../../../ui/componentes/tarjeta_foto_estado_campo.dart';
 import '../../../../ui/imagenes_campo.dart';
+import '../../../../ui/paleta_campo.dart';
+import '../../../../ui/tipografia_campo.dart';
 import '../../../../ui/tokens_campo.dart';
 import '../../../../ui/transiciones_campo.dart';
 import '../../../ui/marketplace_ui.dart';
@@ -113,96 +113,115 @@ class _MisOfertasVistaState extends State<MisOfertasVista> {
             Expanded(
               child: RefreshIndicator(
                 onRefresh: cubit.cargar,
-                child: ListView(
-                  padding: const EdgeInsets.all(EspaciadoCampo.l),
-                  children: [
-                    Wrap(
-                      spacing: EspaciadoCampo.s,
-                      children: [
-                        for (final (p, etiqueta, cifra) in [
-                          (
-                            _Pestana.activas,
-                            l10n.proveedorNegociacionActivas,
-                            listo ? estado.activas.length : null,
-                          ),
-                          (
-                            _Pestana.ganadas,
-                            l10n.proveedorNegociacionGanadas,
-                            listo ? estado.ganadas.length : null,
-                          ),
-                          (
-                            _Pestana.cerradas,
-                            l10n.proveedorNegociacionCerradas,
-                            listo ? estado.cerradas.length : null,
-                          ),
-                        ])
-                          FiltroChipCampo(
-                            key: ValueKey('ofertas-filtro-${p.name}'),
-                            etiqueta: etiqueta,
-                            cifra: cifra,
-                            alto: ladoTactilPiloto(context),
-                            seleccionado: _pestana == p,
-                            onTap: () => setState(() => _pestana = p),
-                          ),
-                      ],
-                    ),
-                    const SizedBox(height: EspaciadoCampo.s),
-                    if (estado.aviso != null && !estado.avisoEsError) ...[
-                      Semantics(
-                        liveRegion: true,
-                        child: AvisoMarketplace(
-                          mensaje: estado.aviso!,
-                          icono: Icons.check_circle_rounded,
-                        ),
-                      ),
-                      const SizedBox(height: EspaciadoCampo.m),
-                    ],
-                    switch (estado.estado) {
-                      EstadoMisOfertas.cargando => const EsqueletoColumnaCampo(
-                        hijos: [
-                          EsqueletoTarjetaContrato(),
-                          EsqueletoTarjetaContrato(),
-                        ],
-                      ),
-                      EstadoMisOfertas.sinRed => EstadoErrorMarketplace(
-                        sinConexion: true,
-                        tablaSinRed: true,
-                        titulo: l10n.proveedorNegociacionSinConexion,
-                        detalle: l10n.proveedorNegociacionParaVerResponderTus,
-                        onReintentar: cubit.cargar,
-                      ),
-                      EstadoMisOfertas.error => EstadoErrorMarketplace(
-                        titulo:
-                            l10n.proveedorNegociacionPudimosCargarTusOfertas,
-                        detalle: l10n.proveedorNegociacionIntentaNuevoMomento,
-                        onReintentar: cubit.cargar,
-                      ),
-                      EstadoMisOfertas.listo when visibles.isEmpty => _Vacio(
-                        hayOfertas: estado.ofertas.isNotEmpty,
-                        pestana: _pestana,
-                        alIrAlMapa: widget.alIrAlMapa,
-                      ),
-                      EstadoMisOfertas.listo => Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                child: CargaAlFinalCampo(
+                  hayMas: listo && estado.hayMas,
+                  ocupado: estado.cargandoMas,
+                  conError: estado.errorPagina != null,
+                  alCargarMas: cubit.cargarMas,
+                  child: ListView(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    padding: const EdgeInsets.all(EspaciadoCampo.l),
+                    children: [
+                      Wrap(
+                        spacing: EspaciadoCampo.s,
                         children: [
-                          if (estado.aviso != null && estado.avisoEsError) ...[
-                            AvisoMarketplace(
-                              mensaje: estado.aviso!,
-                              tono: TonoAviso.alerta,
+                          for (final (p, etiqueta, cifra) in [
+                            (
+                              _Pestana.activas,
+                              l10n.proveedorNegociacionActivas,
+                              listo ? estado.activas.length : null,
                             ),
-                            const SizedBox(height: EspaciadoCampo.m),
-                          ],
-                          for (final n in visibles) ...[
-                            TarjetaNegociacion(
-                              negociacion: n,
-                              alToque: () => _abrir(n),
+                            (
+                              _Pestana.ganadas,
+                              l10n.proveedorNegociacionGanadas,
+                              listo ? estado.ganadas.length : null,
                             ),
-                            const SizedBox(height: EspaciadoCampo.m),
-                          ],
+                            (
+                              _Pestana.cerradas,
+                              l10n.proveedorNegociacionCerradas,
+                              listo ? estado.cerradas.length : null,
+                            ),
+                          ])
+                            FiltroChipCampo(
+                              key: ValueKey('ofertas-filtro-${p.name}'),
+                              etiqueta: etiqueta,
+                              cifra: cifra,
+                              alto: ladoTactilPiloto(context),
+                              seleccionado: _pestana == p,
+                              onTap: () => setState(() => _pestana = p),
+                            ),
                         ],
                       ),
-                    },
-                  ],
+                      const SizedBox(height: EspaciadoCampo.s),
+                      if (estado.aviso != null && !estado.avisoEsError) ...[
+                        Semantics(
+                          liveRegion: true,
+                          child: AvisoMarketplace(
+                            mensaje: estado.aviso!,
+                            icono: Icons.check_circle_rounded,
+                          ),
+                        ),
+                        const SizedBox(height: EspaciadoCampo.m),
+                      ],
+                      switch (estado.estado) {
+                        EstadoMisOfertas.cargando =>
+                          const EsqueletoColumnaCampo(
+                            hijos: [
+                              EsqueletoTarjetaContrato(),
+                              EsqueletoTarjetaContrato(),
+                            ],
+                          ),
+                        EstadoMisOfertas.sinRed => EstadoErrorMarketplace(
+                          sinConexion: true,
+                          tablaSinRed: true,
+                          titulo: l10n.proveedorNegociacionSinConexion,
+                          detalle: l10n.proveedorNegociacionParaVerResponderTus,
+                          onReintentar: cubit.cargar,
+                        ),
+                        EstadoMisOfertas.error => EstadoErrorMarketplace(
+                          titulo:
+                              l10n.proveedorNegociacionPudimosCargarTusOfertas,
+                          detalle: l10n.proveedorNegociacionIntentaNuevoMomento,
+                          onReintentar: cubit.cargar,
+                        ),
+                        EstadoMisOfertas.listo when visibles.isEmpty => _Vacio(
+                          hayOfertas: estado.ofertas.isNotEmpty,
+                          pestana: _pestana,
+                          alIrAlMapa: widget.alIrAlMapa,
+                        ),
+                        EstadoMisOfertas.listo => Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            if (estado.aviso != null &&
+                                estado.avisoEsError) ...[
+                              AvisoMarketplace(
+                                mensaje: estado.aviso!,
+                                tono: TonoAviso.alerta,
+                              ),
+                              const SizedBox(height: EspaciadoCampo.m),
+                            ],
+                            for (final n in visibles) ...[
+                              TarjetaNegociacion(
+                                negociacion: n,
+                                alToque: () => _abrir(n),
+                              ),
+                              const SizedBox(height: EspaciadoCampo.m),
+                            ],
+                          ],
+                        ),
+                      },
+                      if (listo &&
+                          (estado.hayMas || estado.errorPagina != null))
+                        PieDePaginaCampo(
+                          cargando: estado.cargandoMas,
+                          error: estado.errorPagina?.texto(
+                            AppLocalizations.of(context),
+                            AppLocalizations.of(context).paginaFalloOfertas,
+                          ),
+                          onReintentar: cubit.cargarMas,
+                        ),
+                    ],
+                  ),
                 ),
               ),
             ),

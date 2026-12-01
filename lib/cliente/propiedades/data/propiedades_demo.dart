@@ -1,4 +1,6 @@
 import '../../../nucleo/marketplace/dominio/dominio.dart';
+import '../../../nucleo/paginacion/pagina_de.dart';
+import '../../../nucleo/paginacion/pagina_demo.dart';
 import '../../demo/almacen_demo_cliente.dart';
 import '../../solicitar/domain/solicitud_repositorio.dart';
 import '../domain/propiedad.dart';
@@ -42,9 +44,8 @@ class PropiedadesDemo implements PropiedadesRepositorio {
     almacen?.exigirRed();
   }
 
-  @override
-  Future<List<Propiedad>> propiedades() async {
-    await _esperar();
+  /// Todos los lotes del cliente, ordenados, sin paginar.
+  Future<List<Lote>> _todosLosLotes() async {
     final lotes = [
       for (final l in await _lotes.lotesDelCliente()) _editados[l.id] ?? l,
     ];
@@ -52,17 +53,27 @@ class PropiedadesDemo implements PropiedadesRepositorio {
       if (!lotes.any((o) => o.id == l.id)) lotes.add(l);
     }
     lotes.sort((a, b) => a.nombre.compareTo(b.nombre));
-    return [for (final l in lotes) _propiedad(l)];
+    return lotes;
+  }
+
+  @override
+  Future<PaginaDe<Propiedad>> propiedades({Object? desde}) async {
+    await _esperar();
+    final lotes = await _todosLosLotes();
+    final pagina = (desde as int?) ?? 1;
+    return PaginaDe(
+      items: [for (final l in PaginaDemo.de(lotes, pagina)) _propiedad(l)],
+      siguiente: pagina < PaginaDemo.paginas(lotes.length) ? pagina + 1 : null,
+    );
   }
 
   @override
   Future<Propiedad> propiedad(String id) async {
-    final todas = await propiedades();
-    return todas.firstWhere(
-      (p) => p.id == id,
-      orElse: () =>
-          throw const OperacionRechazada('No encontramos esa propiedad.'),
-    );
+    await _esperar();
+    for (final l in await _todosLosLotes()) {
+      if (l.id == id) return _propiedad(l);
+    }
+    throw const OperacionRechazada('No encontramos esa propiedad.');
   }
 
   @override

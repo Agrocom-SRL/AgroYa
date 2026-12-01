@@ -4,6 +4,8 @@ import 'package:decimal/decimal.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../nucleo/marketplace/dominio/dominio.dart';
+import '../../../nucleo/paginacion/fallo_pagina.dart';
+import '../domain/resumen_solicitudes.dart';
 import '../domain/solicitud.dart';
 import '../domain/solicitudes_repositorio.dart';
 
@@ -26,12 +28,28 @@ class HistorialEstado {
     this.servicios = const [],
     this.filtro = FiltroHistorial.todos,
     this.sinConexion = false,
+    this.resumen,
+    this.hayMas = false,
+    this.cargandoMas = false,
+    this.errorPagina,
   });
 
   final FaseHistorial fase;
 
-  /// Todas las solicitudes, de la más reciente a la más antigua.
+  /// Las solicitudes ya cargadas, de la más reciente a la más antigua.
   final List<Solicitud> servicios;
+
+  /// Lo que el servidor calcula sobre todas las solicitudes (cifras de los
+  /// filtros y de la cabecera); `null` si no lo entregó y entonces se
+  /// calcula sobre lo cargado.
+  final ResumenSolicitudes? resumen;
+
+  /// Quedan páginas por pedir.
+  final bool hayMas;
+  final bool cargandoMas;
+
+  /// Mensaje si falló la página que seguía (lo cargado se conserva).
+  final FalloPagina? errorPagina;
   final FiltroHistorial filtro;
   final bool sinConexion;
 
@@ -41,8 +59,17 @@ class HistorialEstado {
   ];
 
   /// Cuántas solicitudes deja ver [filtro], para su cifra en el filtro.
-  int cantidad(FiltroHistorial filtro) =>
-      servicios.where((s) => _entra(s, filtro)).length;
+  int cantidad(FiltroHistorial filtro) {
+    final r = resumen;
+    if (r != null) {
+      return switch (filtro) {
+        FiltroHistorial.todos => r.todas,
+        FiltroHistorial.activos => r.activas,
+        FiltroHistorial.completados => r.terminadas,
+      };
+    }
+    return servicios.where((s) => _entra(s, filtro)).length;
+  }
 
   static bool _entra(Solicitud s, FiltroHistorial filtro) => switch (filtro) {
     FiltroHistorial.todos => true,
@@ -59,10 +86,11 @@ class HistorialEstado {
         s.estado == EstadoSolicitud.calificada,
   );
 
-  int get totalCompletados => _completados.length;
+  int get totalCompletados => resumen?.terminadas ?? _completados.length;
 
   /// Superficie de los servicios completados, decimal exacto.
   Decimal get hectareasFumigadas =>
+      resumen?.hectareasFumigadas ??
       _completados.fold(Decimal.zero, (a, s) => a + s.hectareas);
 
   /// Hectáreas fumigadas en cada uno de los últimos [meses] meses hasta
@@ -75,6 +103,13 @@ class HistorialEstado {
     final resultado = <HectareasDelMes>[];
     for (var i = meses - 1; i >= 0; i--) {
       final mes = DateTime(hasta.year, hasta.month - i);
+      final delServidor = resumen;
+      if (delServidor != null) {
+        resultado.add(
+          HectareasDelMes(mes: mes, hectareas: delServidor.hectareasDe(mes)),
+        );
+        continue;
+      }
       final suma = _completados
           .where(
             (s) =>
@@ -92,62 +127,134 @@ class HistorialEstado {
     List<Solicitud>? servicios,
     FiltroHistorial? filtro,
     bool? sinConexion,
+    ResumenSolicitudes? resumen,
+    bool? hayMas,
+    bool? cargandoMas,
+    FalloPagina? Function()? errorPagina,
   }) => HistorialEstado(
     fase: fase ?? this.fase,
     servicios: servicios ?? this.servicios,
     filtro: filtro ?? this.filtro,
     sinConexion: sinConexion ?? this.sinConexion,
+    resumen: resumen ?? this.resumen,
+    hayMas: hayMas ?? this.hayMas,
+    cargandoMas: cargandoMas ?? this.cargandoMas,
+    errorPagina: errorPagina != null ? errorPagina() : this.errorPagina,
   );
 }
 
-/// Historial de solicitudes del cliente con un filtro simple.
+/// Historial de solicitudes del cliente: pide la primera página al abrir,
+/// la siguiente al acercarse al final de la lista y vuelve a la primera
+/// cuando algo cambia o el cliente desliza para refrescar. El filtro solo
+/// elige qué se ve de lo ya cargado; las cifras vienen del servidor.
 class HistorialCubit extends Cubit<HistorialEstado> {
   HistorialCubit(this._repositorio)
     : super(const HistorialEstado(fase: FaseHistorial.cargando)) {
-    _escuchar();
+    _suscripcion = _repositorio.alCambiar.listen((_) => refrescar());
+    cargarInicial();
   }
 
   final SolicitudesRepositorio _repositorio;
-  StreamSubscription<List<Solicitud>>? _suscripcion;
+  StreamSubscription<void>? _suscripcion;
+  Object? _siguiente;
+  int _generacion = 0;
 
-  void _escuchar() {
-    _suscripcion?.cancel();
+  /// Primera página; con datos ya cargados los conserva si falla.
+  Future<void> cargarInicial() async {
+    final generacion = ++_generacion;
     try {
-      _suscripcion = _repositorio.observar().listen(
-        (lista) => emit(
-          state.copiarCon(
-            fase: FaseHistorial.listo,
-            servicios: lista,
-            sinConexion: false,
-          ),
+      final r = await _repositorio.pagina();
+      if (isClosed || generacion != _generacion) return;
+      _siguiente = r.pagina.siguiente;
+      emit(
+        HistorialEstado(
+          fase: FaseHistorial.listo,
+          servicios: r.pagina.items,
+          filtro: state.filtro,
+          resumen: r.resumen,
+          hayMas: r.pagina.hayMas,
         ),
-        onError: _alFallar,
       );
+      _siFaltanParaElFiltro();
     } on Object catch (e) {
-      _alFallar(e);
+      if (isClosed || generacion != _generacion) return;
+      emit(
+        state.copiarCon(
+          // Con datos ya cargados se conserva lo último conocido.
+          fase: state.servicios.isEmpty
+              ? FaseHistorial.error
+              : FaseHistorial.listo,
+          sinConexion: e is SinConexion,
+          cargandoMas: false,
+        ),
+      );
     }
   }
 
-  void _alFallar(Object error) {
-    if (isClosed) return;
-    emit(
-      state.copiarCon(
-        // Con datos ya cargados se conserva lo último conocido.
-        fase: state.servicios.isEmpty
-            ? FaseHistorial.error
-            : FaseHistorial.listo,
-        sinConexion: error is SinConexion,
-      ),
-    );
+  /// Pull-to-refresh y cambios: vuelve a la primera página.
+  Future<void> refrescar() => cargarInicial();
+
+  /// Pide la página que sigue; sirve también de «Reintentar» tras un error
+  /// de página.
+  Future<void> cargarMas() async {
+    if (state.cargandoMas ||
+        !state.hayMas ||
+        state.fase != FaseHistorial.listo) {
+      return;
+    }
+    final generacion = _generacion;
+    emit(state.copiarCon(cargandoMas: true, errorPagina: () => null));
+    try {
+      final r = await _repositorio.pagina(desde: _siguiente);
+      if (isClosed || generacion != _generacion) return;
+      _siguiente = r.pagina.siguiente;
+      final conocidas = {for (final s in state.servicios) s.id};
+      emit(
+        state.copiarCon(
+          servicios: [
+            ...state.servicios,
+            for (final s in r.pagina.items)
+              if (!conocidas.contains(s.id)) s,
+          ],
+          resumen: r.resumen,
+          hayMas: r.pagina.hayMas,
+          cargandoMas: false,
+        ),
+      );
+      _siFaltanParaElFiltro();
+    } on Object catch (e) {
+      if (isClosed || generacion != _generacion) return;
+      emit(
+        state.copiarCon(
+          cargandoMas: false,
+          errorPagina: () =>
+              e is SinConexion ? FalloPagina.sinConexion : FalloPagina.general,
+        ),
+      );
+    }
   }
 
-  void filtrar(FiltroHistorial filtro) => emit(state.copiarCon(filtro: filtro));
+  void filtrar(FiltroHistorial filtro) {
+    emit(state.copiarCon(filtro: filtro));
+    _siFaltanParaElFiltro();
+  }
+
+  /// Si el filtro no deja ver nada de lo cargado pero quedan páginas, pide
+  /// la siguiente: sin ítems no hay desplazamiento que lo dispare.
+  void _siFaltanParaElFiltro() {
+    if (state.fase == FaseHistorial.listo &&
+        state.hayMas &&
+        state.visibles.isEmpty &&
+        state.errorPagina == null) {
+      unawaited(cargarMas());
+    }
+  }
 
   void reintentar() {
     if (state.servicios.isEmpty) {
       emit(state.copiarCon(fase: FaseHistorial.cargando, sinConexion: false));
     }
-    _escuchar();
+    cargarInicial();
   }
 
   @override

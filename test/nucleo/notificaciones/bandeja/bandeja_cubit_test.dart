@@ -1,3 +1,4 @@
+import 'package:agrocom_field/nucleo/paginacion/pagina_de.dart';
 import 'package:agrocom_field/nucleo/marketplace/dominio/falla.dart';
 import 'package:agrocom_field/nucleo/notificaciones/bandeja/data/bandeja_demo.dart';
 import 'package:agrocom_field/nucleo/notificaciones/bandeja/domain/bandeja_repositorio.dart';
@@ -11,7 +12,7 @@ class _Falla implements BandejaRepositorio {
   final FallaMarketplace falla;
 
   @override
-  Future<List<Notificacion>> listar() async => throw falla;
+  Future<PaginaDe<Notificacion>> listar({Object? desde}) async => throw falla;
 
   @override
   Future<void> marcarLeida(int id) async => throw falla;

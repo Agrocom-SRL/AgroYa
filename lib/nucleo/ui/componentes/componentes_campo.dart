@@ -19,6 +19,7 @@ export 'boton_envio_campo.dart';
 export 'boton_icono_contador_campo.dart';
 export 'boton_primario_campo.dart';
 export 'boton_secundario_campo.dart';
+export 'carga_al_final_campo.dart';
 export 'buscador_lugar_campo.dart';
 export 'capa_enviando_campo.dart';
 export 'contenido_envio_campo.dart';

@@ -306,7 +306,7 @@ void main() {
       tester,
     ) async {
       final repo = PropiedadesControladas();
-      final demo = (await repo.demo.propiedades()).firstWhere(
+      final demo = (await repo.demo.propiedades()).items.firstWhere(
         (p) => p.id == 'lote-soya-norte',
       );
       await _abrir(tester, repo, id: demo.id, inicial: demo);
@@ -335,7 +335,7 @@ void main() {
       tester,
     ) async {
       final repo = PropiedadesControladas();
-      final demo = (await repo.demo.propiedades()).firstWhere(
+      final demo = (await repo.demo.propiedades()).items.firstWhere(
         (p) => p.id == 'lote-soya-norte',
       );
       Propiedad? avisada;
@@ -372,7 +372,7 @@ void main() {
       tester,
     ) async {
       final repo = PropiedadesControladas();
-      final demo = (await repo.demo.propiedades()).firstWhere(
+      final demo = (await repo.demo.propiedades()).items.firstWhere(
         (p) => p.id == 'lote-soya-norte',
       );
       repo.falloActualizar = const SinConexion();
@@ -394,7 +394,7 @@ void main() {
       tester,
     ) async {
       final repo = PropiedadesControladas();
-      final demo = (await repo.demo.propiedades()).firstWhere(
+      final demo = (await repo.demo.propiedades()).items.firstWhere(
         (p) => p.id == 'lote-soya-norte',
       );
       await _abrir(tester, repo, id: demo.id, inicial: demo);
@@ -412,7 +412,7 @@ void main() {
       tester,
     ) async {
       final repo = PropiedadesControladas();
-      final demo = (await repo.demo.propiedades()).firstWhere(
+      final demo = (await repo.demo.propiedades()).items.firstWhere(
         (p) => p.id == 'lote-soya-norte',
       );
       await _abrir(tester, repo, id: demo.id, inicial: demo);

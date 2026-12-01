@@ -3,6 +3,8 @@ import 'package:uuid/uuid.dart';
 import '../../../nucleo/api/api_client.dart';
 import '../../../nucleo/api/api_excepcion.dart';
 import '../../../nucleo/marketplace/dominio/dominio.dart';
+import '../../../nucleo/paginacion/cursor_api.dart';
+import '../../../nucleo/paginacion/pagina_de.dart';
 import '../../red/cliente_http.dart';
 import '../../red/fuente_solicitudes.dart';
 import '../../red/mapeo_catalogo.dart';
@@ -31,15 +33,18 @@ class PropiedadesRed implements PropiedadesRepositorio {
   static const _prefijoUbicacion = 'Ubicación:';
 
   @override
-  Future<List<Propiedad>> propiedades() async {
+  Future<PaginaDe<Propiedad>> propiedades({Object? desde}) async {
     final zonas = await _fuente.zonas();
-    final r = await _http.obtener('/api/terrenos');
+    final r = await _http.obtener(
+      '/api/terrenos',
+      query: CursorApi.query(desde),
+    );
     final terrenos = r['terrenos'];
-    if (terrenos is! List) return const [];
-    return [
+    if (terrenos is! List) return const PaginaDe.unica([]);
+    return CursorApi.pagina(r, [
       for (final t in terrenos)
         if (t is Map) _propiedad(Map<String, dynamic>.from(t), zonas),
-    ];
+    ]);
   }
 
   @override

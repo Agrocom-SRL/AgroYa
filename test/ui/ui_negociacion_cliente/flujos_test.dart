@@ -49,6 +49,7 @@ class _ChatSinMensajes implements ChatRepositorio {
   Future<PaginaMensajes> mensajes(
     String solicitudId, {
     String? despues,
+    String? antes,
   }) async => const PaginaMensajes(mensajes: []);
 
   @override

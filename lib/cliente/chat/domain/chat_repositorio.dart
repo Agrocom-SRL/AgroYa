@@ -6,8 +6,14 @@ import 'chat.dart';
 /// (ADR 0017): el cliente consulta con sondeo corto y escribe en línea; sin
 /// red lanza `SinConexion`.
 abstract interface class ChatRepositorio {
-  /// Mensajes posteriores a [despues] (todos si es `null`), en orden.
-  Future<PaginaMensajes> mensajes(String solicitudId, {String? despues});
+  /// Mensajes posteriores a [despues] (todos si es `null`), en orden. Con
+  /// [antes] (`0` parte del final) los más viejos que ese id: el historial al
+  /// subir el chat.
+  Future<PaginaMensajes> mensajes(
+    String solicitudId, {
+    String? despues,
+    String? antes,
+  });
 
   /// Envía un mensaje. [claveCliente] nace al escribirlo y se reutiliza en
   /// cada reintento: el servidor devuelve el mismo mensaje.

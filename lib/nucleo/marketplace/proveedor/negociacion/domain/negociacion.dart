@@ -368,10 +368,15 @@ class PaginaMensajes {
     required this.mensajes,
     this.cursor,
     this.soloLectura = false,
+    this.cursorAntes,
   });
 
   final List<MensajeChat> mensajes;
   final int? cursor;
+
+  /// El `antes` para pedir los mensajes más viejos que estos; `null` si ya
+  /// no hay (`cursor_antes`).
+  final int? cursorAntes;
 
   /// La solicitud ya cerró: se lee pero no se escribe.
   final bool soloLectura;

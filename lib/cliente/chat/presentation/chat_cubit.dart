@@ -23,9 +23,18 @@ class ChatEstado {
     this.pendiente,
     this.fallo,
     this.sinConexion = false,
+    this.cursorAntes,
+    this.cargandoAnteriores = false,
+    this.errorAnteriores = false,
   });
 
   final FaseChat fase;
+
+  /// El `antes` de los mensajes más viejos aún por traer; `null` si ya se
+  /// llegó al principio del chat.
+  final String? cursorAntes;
+  final bool cargandoAnteriores;
+  final bool errorAnteriores;
   final List<MensajeChat> mensajes;
   final String? cursor;
 
@@ -50,6 +59,9 @@ class ChatEstado {
     Object? pendiente = _igual,
     Object? fallo = _igual,
     bool? sinConexion,
+    String? Function()? cursorAntes,
+    bool? cargandoAnteriores,
+    bool? errorAnteriores,
   }) => ChatEstado(
     fase: fase ?? this.fase,
     mensajes: mensajes ?? this.mensajes,
@@ -61,6 +73,9 @@ class ChatEstado {
         : pendiente as String?,
     fallo: identical(fallo, _igual) ? this.fallo : fallo as FalloMensaje?,
     sinConexion: sinConexion ?? this.sinConexion,
+    cursorAntes: cursorAntes != null ? cursorAntes() : this.cursorAntes,
+    cargandoAnteriores: cargandoAnteriores ?? this.cargandoAnteriores,
+    errorAnteriores: errorAnteriores ?? this.errorAnteriores,
   );
 }
 
@@ -111,9 +126,13 @@ class ChatCubit extends Cubit<ChatEstado> {
     if (isClosed || _leyendo) return;
     _leyendo = true;
     try {
+      // La primera lectura trae los últimos mensajes (`antes=0`); después,
+      // solo los posteriores al cursor.
+      final primera = state.cursor == null;
       final pagina = await _repositorio.mensajes(
         solicitudId,
         despues: state.cursor,
+        antes: primera ? '0' : null,
       );
       if (isClosed) return;
       final conocidos = {for (final m in state.mensajes) m.id};
@@ -128,6 +147,7 @@ class ChatCubit extends Cubit<ChatEstado> {
           cursor: pagina.cursor,
           soloLectura: pagina.soloLectura,
           sinConexion: false,
+          cursorAntes: primera ? () => pagina.cursorAntes : null,
         ),
       );
       final cursor = pagina.cursor;
@@ -144,6 +164,38 @@ class ChatCubit extends Cubit<ChatEstado> {
       );
     } finally {
       _leyendo = false;
+    }
+  }
+
+  /// Al llegar arriba del chat: trae los mensajes más viejos y los antepone.
+  /// Sirve también de «Reintentar» tras un error.
+  Future<void> cargarAnteriores() async {
+    final antes = state.cursorAntes;
+    if (antes == null ||
+        state.cargandoAnteriores ||
+        state.fase != FaseChat.lista) {
+      return;
+    }
+    emit(state.copiarCon(cargandoAnteriores: true, errorAnteriores: false));
+    try {
+      final pagina = await _repositorio.mensajes(solicitudId, antes: antes);
+      if (isClosed) return;
+      final conocidos = {for (final m in state.mensajes) m.id};
+      emit(
+        state.copiarCon(
+          mensajes: [
+            for (final m in pagina.mensajes)
+              if (!conocidos.contains(m.id)) m,
+            ...state.mensajes,
+          ],
+          cursorAntes: () => pagina.cursorAntes,
+          cargandoAnteriores: false,
+        ),
+      );
+    } on Object {
+      if (!isClosed) {
+        emit(state.copiarCon(cargandoAnteriores: false, errorAnteriores: true));
+      }
     }
   }
 

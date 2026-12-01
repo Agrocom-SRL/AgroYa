@@ -192,7 +192,11 @@ void main() {
         ),
       );
       final p = red.servidor.de('GET', '/api/solicitudes/5/ofertas').single;
-      expect(p.query, {'orden': 'precio', 'calificacion_min': '4'});
+      expect(p.query, {
+        'orden': 'precio',
+        'calificacion_min': '4',
+        'limite': 20,
+      });
     });
 
     test('contraofertar envía la justificación y nunca el total', () async {

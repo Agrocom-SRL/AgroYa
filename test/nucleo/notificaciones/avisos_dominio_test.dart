@@ -99,7 +99,7 @@ void main() {
     test('pide la bandeja y marca como leída por id', () async {
       final rutas = <String>[];
       final red = BandejaRed(
-        obtener: (ruta) async {
+        obtener: (ruta, query) async {
           rutas.add('GET $ruta');
           return {'data': <Object>[], 'no_leidas': 0};
         },

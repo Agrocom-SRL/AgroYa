@@ -8,6 +8,7 @@ import 'package:agrocom_field/cliente/demo/almacen_demo_cliente.dart';
 import 'package:agrocom_field/cliente/propiedades/data/propiedades_demo.dart';
 import 'package:agrocom_field/cliente/propiedades/domain/propiedad.dart';
 import 'package:agrocom_field/cliente/solicitar/data/solicitud_demo.dart';
+import 'package:agrocom_field/nucleo/paginacion/pagina_de.dart';
 import 'package:agrocom_field/cliente/solicitar/domain/solicitud_repositorio.dart';
 import 'package:agrocom_field/l10n/app_localizations.dart';
 import 'package:agrocom_field/nucleo/flavor.dart';
@@ -72,12 +73,14 @@ class PropiedadesControladas implements PropiedadesRepositorio {
   Completer<Propiedad>? propiedadPendiente;
 
   @override
-  Future<List<Propiedad>> propiedades() async {
+  Future<PaginaDe<Propiedad>> propiedades({Object? desde}) async {
     final p = pendiente;
-    if (p != null) return p.future;
+    if (p != null) return PaginaDe.unica(await p.future);
     final f = falloCarga;
     if (f != null) throw f;
-    return fijas ?? await demo.propiedades();
+    final lista = fijas;
+    if (lista != null) return PaginaDe.unica(lista);
+    return demo.propiedades(desde: desde);
   }
 
   @override

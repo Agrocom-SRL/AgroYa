@@ -3,6 +3,7 @@ import 'package:decimal/decimal.dart';
 import '../../../nucleo/marketplace/precio/justificacion_precio.dart';
 import '../../red/cliente_http.dart';
 import '../../red/fuente_solicitudes.dart';
+import '../domain/resumen_solicitudes.dart';
 import '../domain/solicitud.dart';
 import '../domain/solicitudes_repositorio.dart';
 
@@ -15,6 +16,13 @@ class SolicitudesRed implements SolicitudesRepositorio {
 
   @override
   Stream<List<Solicitud>> observar() => _fuente.observar();
+
+  @override
+  Future<PaginaSolicitudes> pagina({Object? desde}) =>
+      _fuente.pagina((desde as int?) ?? 1);
+
+  @override
+  Stream<void> get alCambiar => _fuente.alCambiar;
 
   @override
   Future<Solicitud?> porId(String id) => _fuente.detalle(id);

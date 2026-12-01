@@ -8,6 +8,9 @@ import '../domain/chat.dart';
 import '../domain/chat_repositorio.dart';
 
 /// Chat simulado: los mensajes salen del almacén en memoria.
+/// Mensajes por página del chat de la demo, como el `limite` de la app.
+const _ventanaChat = 50;
+
 class ChatDemo implements ChatRepositorio {
   ChatDemo(this._almacen, {this.latencia = const Duration(milliseconds: 250)});
 
@@ -15,18 +18,35 @@ class ChatDemo implements ChatRepositorio {
   final Duration latencia;
 
   @override
-  Future<PaginaMensajes> mensajes(String solicitudId, {String? despues}) async {
+  Future<PaginaMensajes> mensajes(
+    String solicitudId, {
+    String? despues,
+    String? antes,
+  }) async {
     _almacen.exigirRed();
     final todos = _almacen.mensajesDe(solicitudId);
+    final s = _almacen.porId(solicitudId);
+    final soloLectura = s == null || s.estado == EstadoSolicitud.calificada;
+    if (antes != null) {
+      final hasta = antes == '0'
+          ? todos.length
+          : todos.indexWhere((m) => m.id == antes).clamp(0, todos.length);
+      final desde = hasta > _ventanaChat ? hasta - _ventanaChat : 0;
+      return PaginaMensajes(
+        mensajes: todos.sublist(desde, hasta),
+        cursor: todos.isEmpty ? null : todos.last.id,
+        soloLectura: soloLectura,
+        cursorAntes: desde > 0 ? todos[desde].id : null,
+      );
+    }
     final desde = despues == null
         ? 0
         : todos.indexWhere((m) => m.id == despues) + 1;
     final nuevos = todos.sublist(desde < 0 ? 0 : desde);
-    final s = _almacen.porId(solicitudId);
     return PaginaMensajes(
       mensajes: nuevos,
       cursor: todos.isEmpty ? despues : todos.last.id,
-      soloLectura: s == null || s.estado == EstadoSolicitud.calificada,
+      soloLectura: soloLectura,
     );
   }
 

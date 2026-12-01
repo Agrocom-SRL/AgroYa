@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import '../../nucleo/marketplace/dominio/dominio.dart';
+import '../../nucleo/paginacion/pagina_de.dart';
+import '../solicitudes/domain/resumen_solicitudes.dart';
 import '../solicitudes/domain/solicitud.dart';
 import 'cliente_http.dart';
 import 'mapeo_solicitud.dart';
@@ -64,6 +66,14 @@ class FuenteSolicitudes {
   final _nombresProveedor = <String, String>{};
   final _contactosProveedor = <String, ({String? telefono, String? dron})>{};
 
+  /// Solicitudes cuyo piloto ya se leyó completo (con su dron).
+  final _proveedorCompleto = <String>{};
+
+  /// Avisa que algo cambió (sin la lista): «Mis solicitudes» vuelve a pedir
+  /// su primera página.
+  final _alCambiar = StreamController<void>.broadcast();
+  Stream<void> get alCambiar => _alCambiar.stream;
+
   /// Calificada, o cancelada por rescisión (también se califica).
   static bool _puedeTenerCalificacion(Map<String, dynamic> s) =>
       s['estado'] == 'calificada' ||
@@ -72,7 +82,9 @@ class FuenteSolicitudes {
   Future<Map<int, ZonaCatalogo>> zonas() => _zonas.cargar();
 
   /// Todas las solicitudes (excepto borradores) del cliente, de la más
-  /// reciente a la más antigua.
+  /// reciente a la más antigua. Recorre las páginas: lo usan el inicio y el
+  /// detalle, que necesitan la lista entera; «Mis solicitudes» pide
+  /// [pagina] de a una.
   Future<List<Solicitud>> cargar() async {
     final zonas = await _zonas.cargar();
     final crudos = <Map<String, dynamic>>[];
@@ -83,36 +95,94 @@ class FuenteSolicitudes {
         '/api/solicitudes',
         query: {'page': pagina},
       );
-      final lista = r['solicitudes'];
-      if (lista is List) {
-        crudos.addAll([
-          for (final s in lista)
-            if (s is Map) Map<String, dynamic>.from(s),
-        ]);
-      }
+      crudos.addAll(_crudos(r));
       paginas = (r['paginas'] as int?) ?? 1;
       pagina++;
     } while (pagina <= paginas);
+    final solicitudes = await _armarLista(crudos, zonas);
+    _cache = solicitudes;
+    return solicitudes;
+  }
 
+  /// La página [numero] (desde 1) de las solicitudes, con el `resumen` del
+  /// servidor sobre todas ellas.
+  Future<PaginaSolicitudes> pagina(int numero) async {
+    final zonas = await _zonas.cargar();
+    final r = await _http.obtener('/api/solicitudes', query: {'page': numero});
+    final paginas = (r['paginas'] as int?) ?? 1;
+    final solicitudes = await _armarLista(_crudos(r), zonas);
+    return PaginaSolicitudes(
+      pagina: PaginaDe(
+        items: solicitudes,
+        siguiente: numero < paginas ? numero + 1 : null,
+      ),
+      resumen: ResumenSolicitudes.deJson(r['resumen']),
+    );
+  }
+
+  static List<Map<String, dynamic>> _crudos(Map<String, dynamic> r) {
+    final lista = r['solicitudes'];
+    return [
+      if (lista is List)
+        for (final s in lista)
+          if (s is Map) Map<String, dynamic>.from(s),
+    ];
+  }
+
+  /// Arma las solicitudes (sin borradores). Lo que el servidor ya trae en
+  /// cada ítem (`oferta_adjudicada`, `puntaje_cliente`, `ofertas_vigentes`)
+  /// se usa tal cual; si falta, se pide por solicitud como antes.
+  Future<List<Solicitud>> _armarLista(
+    List<Map<String, dynamic>> crudos,
+    Map<int, ZonaCatalogo> zonas,
+  ) async {
     final visibles = [
       for (final s in crudos)
         if (s['estado'] != 'borrador') s,
     ];
     final conteos = <String, int>{};
-    await Future.wait([
-      for (final s in visibles) ...[
-        if (_puedeTenerCalificacion(s)) _conocerCalificacion('${s['id']}'),
-        if (s['oferta_adjudicada_id'] != null)
-          _conocerProveedor('${s['id']}', '${s['oferta_adjudicada_id']}'),
-        if (s['estado'] == 'abierta' || s['estado'] == 'con_ofertas')
-          _contarOfertas('${s['id']}', conteos),
-      ],
-    ]);
-    final solicitudes = [
-      for (final s in visibles) _armar(s, zonas, conteos['${s['id']}']),
-    ];
-    _cache = solicitudes;
-    return solicitudes;
+    final tareas = <Future<void>>[];
+    for (final s in visibles) {
+      final id = '${s['id']}';
+      if (s.containsKey('puntaje_cliente')) {
+        final p = s['puntaje_cliente'];
+        if (p is num) _puntajes[id] = p.toInt();
+      } else if (_puedeTenerCalificacion(s)) {
+        tareas.add(_conocerCalificacion(id));
+      }
+      final adjudicada = s['oferta_adjudicada'];
+      if (adjudicada is Map) {
+        _anotarProveedor(
+          id,
+          nombre: adjudicada['proveedor_nombre'],
+          telefono: adjudicada['proveedor_telefono'],
+        );
+      } else if (!s.containsKey('oferta_adjudicada') &&
+          s['oferta_adjudicada_id'] != null) {
+        tareas.add(_conocerProveedor(id, '${s['oferta_adjudicada_id']}'));
+      }
+      if (s.containsKey('ofertas_vigentes')) {
+        conteos[id] = (s['ofertas_vigentes'] as num?)?.toInt() ?? 0;
+      } else if (s['estado'] == 'abierta' || s['estado'] == 'con_ofertas') {
+        tareas.add(_contarOfertas(id, conteos));
+      }
+    }
+    await Future.wait(tareas);
+    return [for (final s in visibles) _armar(s, zonas, conteos['${s['id']}'])];
+  }
+
+  /// Anota nombre y teléfono del piloto adjudicado que trae la lista (sin el
+  /// dron: ese se completa al abrir el detalle).
+  void _anotarProveedor(String id, {Object? nombre, Object? telefono}) {
+    if (nombre is! String || nombre.trim().isEmpty) return;
+    _nombresProveedor[id] = nombre.trim();
+    final previo = _contactosProveedor[id];
+    _contactosProveedor[id] = (
+      telefono: telefono is String && telefono.trim().isNotEmpty
+          ? telefono.trim()
+          : previo?.telefono,
+      dron: previo?.dron,
+    );
   }
 
   Solicitud _armar(
@@ -159,7 +229,7 @@ class FuenteSolicitudes {
 
   Future<void> _conocerProveedor(String id, String ofertaId) =>
       _tolerar(() async {
-        if (_nombresProveedor.containsKey(id)) return;
+        if (_proveedorCompleto.contains(id)) return;
         final r = await _http.obtener('/api/ofertas/$ofertaId');
         final oferta = r['oferta'];
         if (oferta is! Map) return;
@@ -180,6 +250,7 @@ class FuenteSolicitudes {
                 : null,
             dron: marcaModelo.isEmpty ? null : marcaModelo,
           );
+          _proveedorCompleto.add(id);
         }
       });
 
@@ -241,6 +312,7 @@ class FuenteSolicitudes {
   /// leer y avisa a quienes observan. Un fallo se ignora; la próxima lectura
   /// lo vuelve a intentar.
   Future<void> invalidar() async {
+    if (!_alCambiar.isClosed) _alCambiar.add(null);
     try {
       final lista = await cargar();
       if (!_cambios.isClosed) _cambios.add(lista);
@@ -256,5 +328,6 @@ class FuenteSolicitudes {
     _puntajes.clear();
     _nombresProveedor.clear();
     _contactosProveedor.clear();
+    _proveedorCompleto.clear();
   }
 }

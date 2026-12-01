@@ -6768,6 +6768,26 @@ class AppLocalizationsEs extends AppLocalizations {
   String get nuevaPropiedadGuardarCambios => 'Guardar cambios';
 
   @override
+  String get paginaFalloSinConexion =>
+      'Sin conexión. Revisa tu señal y vuelve a intentarlo.';
+
+  @override
+  String get paginaFalloAvisos =>
+      'No pudimos cargar más notificaciones. Vuelve a intentarlo.';
+
+  @override
+  String get paginaFalloOfertas =>
+      'No pudimos cargar más ofertas. Vuelve a intentarlo.';
+
+  @override
+  String get paginaFalloSolicitudes =>
+      'No pudimos cargar más solicitudes. Vuelve a intentarlo.';
+
+  @override
+  String get chatFalloMensajesAnteriores =>
+      'No pudimos cargar los mensajes anteriores.';
+
+  @override
   String get envioIngresando => 'Ingresando…';
 
   @override

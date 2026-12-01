@@ -14,10 +14,14 @@ class ChatRed implements ChatRepositorio {
   final ClienteHttp _http;
 
   @override
-  Future<PaginaMensajes> mensajes(String solicitudId, {String? despues}) async {
+  Future<PaginaMensajes> mensajes(
+    String solicitudId, {
+    String? despues,
+    String? antes,
+  }) async {
     final r = await _http.obtener(
       '/api/solicitudes/$solicitudId/mensajes',
-      query: {'despues': ?despues, 'limite': 50},
+      query: {'despues': ?despues, 'antes': ?antes, 'limite': 50},
     );
     final lista = r['mensajes'];
     return PaginaMensajes(
@@ -28,6 +32,7 @@ class ChatRed implements ChatRepositorio {
       ],
       cursor: r['cursor'] == null ? despues : '${r['cursor']}',
       soloLectura: r['solo_lectura'] == true,
+      cursorAntes: r['cursor_antes'] == null ? null : '${r['cursor_antes']}',
     );
   }
 
