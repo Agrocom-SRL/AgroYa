@@ -7483,12 +7483,6 @@ abstract class AppLocalizations {
   /// **'Tanque de pulverizado'**
   String get iconoPulverizadorTanque;
 
-  /// No description provided for @iconoLote.
-  ///
-  /// In es, this message translates to:
-  /// **'Lote'**
-  String get iconoLote;
-
   /// No description provided for @iconoCultivo.
   ///
   /// In es, this message translates to:
@@ -7518,12 +7512,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Equipo aprobado'**
   String get iconoCheckEquipo;
-
-  /// No description provided for @iconoPiloto.
-  ///
-  /// In es, this message translates to:
-  /// **'Piloto con control remoto'**
-  String get iconoPiloto;
 
   /// No description provided for @marcaNombre.
   ///
@@ -10559,17 +10547,17 @@ abstract class AppLocalizations {
   /// **'Acerca de DronAgro'**
   String get acercaTitulo;
 
-  /// No description provided for @acercaDescripcion.
+  /// No description provided for @acercaDescripcionCliente.
   ///
   /// In es, this message translates to:
-  /// **'DronAgro conecta a quien necesita fumigar con drones con pilotos que ofrecen el servicio. Agrocom es el titular.'**
-  String get acercaDescripcion;
+  /// **'DronAgro te conecta con pilotos de drones verificados para fumigar tus campos. Publica lo que necesitas, recibe ofertas con precio por hectárea y elige la que más te convenga, todo desde tu teléfono. Agrocom es el titular.'**
+  String get acercaDescripcionCliente;
 
-  /// No description provided for @acercaCreditoIlustraciones.
+  /// No description provided for @acercaDescripcionPiloto.
   ///
   /// In es, this message translates to:
-  /// **'Ilustraciones de Storyset'**
-  String get acercaCreditoIlustraciones;
+  /// **'DronAgro te conecta con productores que necesitan fumigar sus campos con drones. Encuentra solicitudes cerca de ti, ofrece tu precio por hectárea y consigue nuevos clientes sin salir a buscarlos. Agrocom es el titular.'**
+  String get acercaDescripcionPiloto;
 
   /// No description provided for @acercaVersion.
   ///
@@ -10600,12 +10588,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Información legal'**
   String get acercaGrupoLegal;
-
-  /// No description provided for @acercaLicencias.
-  ///
-  /// In es, this message translates to:
-  /// **'Licencias de código abierto'**
-  String get acercaLicencias;
 
   /// No description provided for @acercaCopyright.
   ///

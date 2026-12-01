@@ -26,7 +26,6 @@ class IconosCampoVitrina extends StatelessWidget {
     ];
     const resto = [
       IconoAgrocomId.pulverizadorTanque,
-      IconoAgrocomId.lote,
       IconoAgrocomId.cultivo,
       IconoAgrocomId.bateria,
       IconoAgrocomId.mandoRc,

@@ -1,0 +1,11 @@
+# Ícono del launcher de la app cliente: el logo ilustrado de la app
+# (assets/imagenes/logo_app_cliente.png) a sangre sobre su fondo oscuro.
+# Regenerar con: dart run flutter_launcher_icons
+flutter_launcher_icons:
+  android: true
+  image_path: assets/icono_launcher/icono_cliente.png
+  adaptive_icon_background: "#1D2A2C"
+  adaptive_icon_foreground: assets/icono_launcher/icono_cliente_foreground.png
+  min_sdk_android: 29
+  ios: true
+  remove_alpha_ios: true
