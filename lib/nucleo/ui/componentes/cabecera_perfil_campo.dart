@@ -73,10 +73,6 @@ class CabeceraPerfilCampo extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final paleta = context.paleta;
-    final texto = Theme.of(context).textTheme;
-    // En el oscuro, velo casi negro y la foto fundida antes del texto; en
-    // claro, el pasto y la foto bajo un velo suave de la cabecera.
-    final oscuro = paleta.brillo == Brightness.dark;
     final forma = const BorderRadius.vertical(
       bottom: Radius.circular(RadioCampo.tarjeta),
     );
@@ -115,45 +111,12 @@ class CabeceraPerfilCampo extends StatelessWidget {
               ],
             ),
           ),
-          Center(child: avatar),
-          const SizedBox(height: EspaciadoCampo.m),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Flexible(
-                child: Semantics(
-                  header: true,
-                  child: Text(
-                    nombre,
-                    textAlign: TextAlign.center,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: texto.headlineSmall?.copyWith(
-                      color: paleta.sobreCabecera,
-                    ),
-                  ),
-                ),
-              ),
-            ],
+          ContenidoPerfilCampo(
+            avatar: avatar,
+            nombre: nombre,
+            detalle: detalle,
+            extra: extra,
           ),
-          if (detalle != null) ...[
-            const SizedBox(height: EspaciadoCampo.xs),
-            Text(
-              detalle!,
-              textAlign: TextAlign.center,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: texto.bodyMedium?.copyWith(
-                color: oscuro
-                    ? paleta.sobreCabecera
-                    : paleta.sobreCabecera.withValues(alpha: 0.85),
-              ),
-            ),
-          ],
-          if (extra != null) ...[
-            const SizedBox(height: EspaciadoCampo.s),
-            Center(child: extra!),
-          ],
         ],
       ),
     );
@@ -167,61 +130,10 @@ class CabeceraPerfilCampo extends StatelessWidget {
           borderRadius: forma,
           child: Stack(
             children: [
-              // Base de pasto (varios verdes); la foto se funde hacia abajo
-              // sobre ella y un velo oscuro mantiene el contraste del texto.
-              const Positioned.fill(child: FondoPastoCampo()),
-              if (imagen != null) ...[
-                Positioned.fill(
-                  child: ShaderMask(
-                    blendMode: BlendMode.dstIn,
-                    shaderCallback: (r) => LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: const [Color(0xFFFFFFFF), Color(0x00FFFFFF)],
-                      stops: oscuro
-                          ? const [0.2, paradaVeloOscuro]
-                          : const [0.25, 0.75],
-                    ).createShader(r),
-                    child: ExcludeSemantics(
-                      child: Image.asset(
-                        imagen!,
-                        fit: BoxFit.cover,
-                        alignment: alineacionImagen,
-                        cacheWidth: 1000,
-                      ),
-                    ),
-                  ),
-                ),
-              ],
               Positioned.fill(
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: oscuro
-                        ? LinearGradient(
-                            begin: Alignment.topCenter,
-                            end: Alignment.bottomCenter,
-                            colors: [
-                              ColoresCampo.veloPastoOscuro.withValues(
-                                alpha: 0.15,
-                              ),
-                              ColoresCampo.veloPastoOscuro.withValues(
-                                alpha: opacidadVeloOscuro,
-                              ),
-                              ColoresCampo.veloPastoOscuro.withValues(
-                                alpha: opacidadVeloOscuroAbajo,
-                              ),
-                            ],
-                            stops: const [0, paradaVeloOscuro, 1],
-                          )
-                        : LinearGradient(
-                            begin: Alignment.topCenter,
-                            end: Alignment.bottomCenter,
-                            colors: [
-                              paleta.cabecera.withValues(alpha: 0.10),
-                              paleta.cabecera.withValues(alpha: 0.45),
-                            ],
-                          ),
-                  ),
+                child: FondoPerfilCampo(
+                  imagen: imagen,
+                  alineacionImagen: alineacionImagen,
                 ),
               ),
               contenido,
@@ -229,6 +141,162 @@ class CabeceraPerfilCampo extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// El fondo de la cabecera de perfil: pasto, la foto que se funde hacia abajo
+/// y el velo que mantiene el contraste del texto. Lo comparten la cabecera
+/// estática y la colapsable; se pinta llenando el espacio que le da quien lo
+/// usa (un `Stack`).
+class FondoPerfilCampo extends StatelessWidget {
+  const FondoPerfilCampo({
+    this.imagen,
+    this.alineacionImagen = Alignment.center,
+    this.conVelo = true,
+    this.conFoto = true,
+    this.conPasto = true,
+    super.key,
+  });
+
+  final String? imagen;
+  final AlignmentGeometry alineacionImagen;
+
+  /// Pinta el velo del perfil (el de la cabecera expandida).
+  final bool conVelo;
+
+  /// Pinta la foto sobre el pasto.
+  final bool conFoto;
+
+  /// Pinta la base de pasto; la cabecera colapsable la pone aparte.
+  final bool conPasto;
+
+  @override
+  Widget build(BuildContext context) {
+    final paleta = context.paleta;
+    final oscuro = paleta.brillo == Brightness.dark;
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        if (conPasto) const FondoPastoCampo(),
+        if (imagen != null && conFoto)
+          ShaderMask(
+            blendMode: BlendMode.dstIn,
+            shaderCallback: (r) => LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: const [Color(0xFFFFFFFF), Color(0x00FFFFFF)],
+              stops: oscuro
+                  ? const [0.2, CabeceraPerfilCampo.paradaVeloOscuro]
+                  : const [0.25, 0.75],
+            ).createShader(r),
+            child: ExcludeSemantics(
+              child: Image.asset(
+                imagen!,
+                fit: BoxFit.cover,
+                alignment: alineacionImagen,
+                cacheWidth: 1000,
+              ),
+            ),
+          ),
+        if (conVelo)
+          DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: oscuro
+                  ? LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        ColoresCampo.veloPastoOscuro.withValues(alpha: 0.15),
+                        ColoresCampo.veloPastoOscuro.withValues(
+                          alpha: CabeceraPerfilCampo.opacidadVeloOscuro,
+                        ),
+                        ColoresCampo.veloPastoOscuro.withValues(
+                          alpha: CabeceraPerfilCampo.opacidadVeloOscuroAbajo,
+                        ),
+                      ],
+                      stops: const [0, CabeceraPerfilCampo.paradaVeloOscuro, 1],
+                    )
+                  : LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        paleta.cabecera.withValues(alpha: 0.10),
+                        paleta.cabecera.withValues(alpha: 0.45),
+                      ],
+                    ),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// Avatar, nombre, detalle y línea extra de la cabecera de perfil, centrados.
+/// Lo comparten la cabecera estática y la colapsable.
+class ContenidoPerfilCampo extends StatelessWidget {
+  const ContenidoPerfilCampo({
+    required this.avatar,
+    required this.nombre,
+    this.detalle,
+    this.extra,
+    super.key,
+  });
+
+  final Widget avatar;
+  final String nombre;
+  final String? detalle;
+  final Widget? extra;
+
+  @override
+  Widget build(BuildContext context) {
+    final paleta = context.paleta;
+    final texto = Theme.of(context).textTheme;
+    final oscuro = paleta.brillo == Brightness.dark;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Center(child: avatar),
+        const SizedBox(height: EspaciadoCampo.m),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Flexible(
+              child: Semantics(
+                header: true,
+                child: Text(
+                  nombre,
+                  textAlign: TextAlign.center,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: texto.headlineSmall?.copyWith(
+                    color: paleta.sobreCabecera,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+        if (detalle != null) ...[
+          const SizedBox(height: EspaciadoCampo.xs),
+          Text(
+            detalle!,
+            textAlign: TextAlign.center,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: texto.bodyMedium?.copyWith(
+              color: oscuro
+                  ? paleta.sobreCabecera
+                  : paleta.sobreCabecera.withValues(alpha: 0.85),
+            ),
+          ),
+        ],
+        if (extra != null) ...[
+          const SizedBox(height: EspaciadoCampo.s),
+          Center(child: extra!),
+        ],
+      ],
     );
   }
 }

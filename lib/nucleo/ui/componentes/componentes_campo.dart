@@ -22,6 +22,7 @@ export 'boton_secundario_campo.dart';
 export 'buscador_lugar_campo.dart';
 export 'burbuja_negociacion_campo.dart';
 export 'cabecera_perfil_campo.dart';
+export 'sliver_cabecera_perfil_campo.dart';
 export 'cabecera_verde_campo.dart';
 export 'calificacion_campo.dart';
 export 'campo_selector_campo.dart';
