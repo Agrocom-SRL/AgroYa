@@ -4,8 +4,8 @@ Dos pruebas de `integration_test/` recorren el marketplace de punta a punta en u
 
 | Prueba | Recorrido |
 |---|---|
-| `integration_test/recorrido_cliente_test.dart` | acceso, publicar solicitud (lote, aplicación, cuándo, precio), ofertas de dos proveedores, contraofertar, elegir piloto, seguimiento (avance, ubicación, fotos), chat, precio final, calificar |
-| `integration_test/recorrido_piloto_test.dart` | acceso, mapa de solicitudes abiertas, detalle, contraoferta, oferta aceptada, servicio adjudicado, marcar en ejecución, foto de avance, marcar avance, finalizar, perfil |
+| `integration_test/recorrido_cliente_test.dart` | acceso, publicar solicitud (lote, aplicación, cuándo, precio), ofertas de dos proveedores, contraofertar, elegir piloto, contrato en ejecución, chat, trabajo terminado, calificar |
+| `integration_test/recorrido_piloto_test.dart` | acceso, mapa de solicitudes abiertas, detalle, contraoferta, oferta aceptada, contratos, contrato adjudicado, perfil |
 
 Cada prueba es una sola app. La otra mitad del marketplace (los pilotos que ofertan y ejecutan, o el cliente que publica y elige) actúa por la API con las cuentas demo desde `integration_test/contraparte_api.dart`. En el piloto, la cámara se reemplaza por una foto de `assets/imagenes/`, porque el simulador no tiene cámara (`componerProveedor(selectorFoto:)`).
 
@@ -30,7 +30,7 @@ Para guardarlas en el repositorio se comprimen a JPEG (`sips -s format jpeg -s f
 
 ### Capturas del iPad y del modo oscuro
 
-Las mismas dos pruebas se corren en un iPad (simulador `qa-ipad`) en claro y en oscuro (`xcrun simctl ui <id> appearance dark`). Los JPEG quedan en `docs/diseno/capturas/recorrido/ipad-claro/` y `docs/diseno/capturas/recorrido/ipad-oscuro/`, con la misma numeración que las de teléfono. El recorrido del cliente cubre el servicio en curso (16 y 17), el servicio finalizado y el precio final (21 y 22) y la calificación (23 a 25).
+Las mismas dos pruebas se corren en un iPad (simulador `qa-ipad`) en claro y en oscuro (`xcrun simctl ui <id> appearance dark`). Los JPEG quedan en `docs/diseno/capturas/recorrido/ipad-claro/` y `docs/diseno/capturas/recorrido/ipad-oscuro/`, con la misma numeración que las de teléfono. El recorrido del cliente cubre el contrato en ejecución (16 y 17), el trabajo terminado y el monto a pagar (21 y 22) y la calificación (23 a 25).
 
 ## Cuándo correrlo
 
