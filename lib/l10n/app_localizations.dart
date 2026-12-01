@@ -11456,6 +11456,108 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Calificación'**
   String get seguimientoCalificacionHito;
+
+  /// No description provided for @galeriaContador.
+  ///
+  /// In es, this message translates to:
+  /// **'{actual} de {total}'**
+  String galeriaContador(int actual, int total);
+
+  /// No description provided for @galeriaVerMas.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver {cantidad} fotos más'**
+  String galeriaVerMas(int cantidad);
+
+  /// No description provided for @galeriaCerrar.
+  ///
+  /// In es, this message translates to:
+  /// **'Cerrar las fotos'**
+  String get galeriaCerrar;
+
+  /// No description provided for @galeriaFotoNumero.
+  ///
+  /// In es, this message translates to:
+  /// **'Foto {numero} de {total}'**
+  String galeriaFotoNumero(int numero, int total);
+
+  /// No description provided for @galeriaFotosPropiedad.
+  ///
+  /// In es, this message translates to:
+  /// **'Fotos de la propiedad'**
+  String get galeriaFotosPropiedad;
+
+  /// No description provided for @galeriaFotosDron.
+  ///
+  /// In es, this message translates to:
+  /// **'Fotos del dron'**
+  String get galeriaFotosDron;
+
+  /// No description provided for @propiedadDetalleSinFotos.
+  ///
+  /// In es, this message translates to:
+  /// **'Esta propiedad todavía no tiene fotos. Los pilotos las ven antes de ofertar.'**
+  String get propiedadDetalleSinFotos;
+
+  /// No description provided for @propiedadDetalleEditar.
+  ///
+  /// In es, this message translates to:
+  /// **'Editar'**
+  String get propiedadDetalleEditar;
+
+  /// No description provided for @propiedadDetallePublicar.
+  ///
+  /// In es, this message translates to:
+  /// **'Publicar solicitud aquí'**
+  String get propiedadDetallePublicar;
+
+  /// No description provided for @propiedadDetalleDatos.
+  ///
+  /// In es, this message translates to:
+  /// **'Datos de la propiedad'**
+  String get propiedadDetalleDatos;
+
+  /// No description provided for @propiedadDetalleUbicacion.
+  ///
+  /// In es, this message translates to:
+  /// **'Ubicación'**
+  String get propiedadDetalleUbicacion;
+
+  /// No description provided for @propiedadDetalleSinDato.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin dato'**
+  String get propiedadDetalleSinDato;
+
+  /// No description provided for @propiedadDetalleMapa.
+  ///
+  /// In es, this message translates to:
+  /// **'Mapa con la ubicación de la propiedad'**
+  String get propiedadDetalleMapa;
+
+  /// No description provided for @propiedadDetalleQueNoCargo.
+  ///
+  /// In es, this message translates to:
+  /// **'esta propiedad'**
+  String get propiedadDetalleQueNoCargo;
+
+  /// No description provided for @propiedadDetalleActualizada.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardamos los cambios de «{nombre}».'**
+  String propiedadDetalleActualizada(String nombre);
+
+  /// No description provided for @nuevaPropiedadEditarTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Editar propiedad'**
+  String get nuevaPropiedadEditarTitulo;
+
+  /// No description provided for @nuevaPropiedadGuardarCambios.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar cambios'**
+  String get nuevaPropiedadGuardarCambios;
 }
 
 class _AppLocalizationsDelegate

@@ -18,6 +18,8 @@ class FotoRemota extends StatelessWidget {
     this.alto,
     this.ancho,
     this.etiqueta,
+    this.ajuste = BoxFit.cover,
+    this.conMarco = true,
     super.key,
   });
 
@@ -27,6 +29,13 @@ class FotoRemota extends StatelessWidget {
 
   /// Lo que anuncia el lector de pantalla.
   final String? etiqueta;
+
+  /// Cómo llena su caja: recortada, o entera en un visor.
+  final BoxFit ajuste;
+
+  /// Sin marco no recorta ni anuncia nada: quien la contiene (una celda de
+  /// la galería) ya lo hace.
+  final bool conMarco;
 
   /// Descargas ya hechas: una foto no cambia, y volver a abrir la pantalla
   /// no debe volver a pedirla. Se vacía al cerrar sesión.
@@ -38,16 +47,18 @@ class FotoRemota extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final paleta = context.paleta;
-    Widget marco(Widget hijo) => Semantics(
-      image: true,
-      label: etiqueta ?? l10n.comunFoto,
-      child: ExcludeSemantics(
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(RadioCampo.chip),
-          child: SizedBox(width: ancho, height: alto, child: hijo),
-        ),
-      ),
-    );
+    Widget marco(Widget hijo) => !conMarco
+        ? hijo
+        : Semantics(
+            image: true,
+            label: etiqueta ?? l10n.comunFoto,
+            child: ExcludeSemantics(
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(RadioCampo.chip),
+                child: SizedBox(width: ancho, height: alto, child: hijo),
+              ),
+            ),
+          );
     final vacio = ColoredBox(
       color: paleta.borde,
       child: Center(
@@ -60,7 +71,7 @@ class FotoRemota extends StatelessWidget {
     );
     if (ruta.startsWith('assets/')) {
       return marco(
-        Image.asset(ruta, fit: BoxFit.cover, errorBuilder: (_, _, _) => vacio),
+        Image.asset(ruta, fit: ajuste, errorBuilder: (_, _, _) => vacio),
       );
     }
     final futuro = _cache.putIfAbsent(
@@ -79,7 +90,7 @@ class FotoRemota extends StatelessWidget {
           if (bytes == null) return ColoredBox(color: paleta.borde);
           return Image.memory(
             bytes,
-            fit: BoxFit.cover,
+            fit: ajuste,
             errorBuilder: (_, _, _) => vacio,
           );
         },

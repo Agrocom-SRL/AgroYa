@@ -229,10 +229,10 @@ void main() {
       await asentar(tester);
       await tester.tap(find.byType(InkWell).first);
       await asentar(tester);
-      expect(find.text('Foto 1 de 1'), findsOneWidget);
-      await tester.tap(find.byTooltip('Cerrar'));
+      expect(find.text('1 de 1'), findsOneWidget);
+      await tester.tap(find.byTooltip('Cerrar las fotos'));
       await asentar(tester, veces: 10);
-      expect(find.text('Foto 1 de 1'), findsNothing);
+      expect(find.text('1 de 1'), findsNothing);
     });
 
     for (final v in matrizCliente) {
@@ -285,7 +285,7 @@ void main() {
       );
       await tester.tap(find.byKey(const Key('visor-foto-1')));
       await asentar(tester);
-      expect(find.text('Foto 2 de 2'), findsOneWidget);
+      expect(find.text('2 de 2'), findsOneWidget);
     });
 
     for (final v in matrizCampo) {

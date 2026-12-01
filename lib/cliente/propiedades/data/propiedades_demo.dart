@@ -30,6 +30,9 @@ class PropiedadesDemo implements PropiedadesRepositorio {
   };
 
   final _nuevas = <Lote>[];
+
+  /// Los lotes corregidos con «Editar», que mandan sobre los de origen.
+  final _editados = <String, Lote>{};
   final _declarado = <String, PropiedadNueva>{};
   final _porClave = <String, String>{};
   var _siguiente = 1;
@@ -42,7 +45,9 @@ class PropiedadesDemo implements PropiedadesRepositorio {
   @override
   Future<List<Propiedad>> propiedades() async {
     await _esperar();
-    final lotes = [...await _lotes.lotesDelCliente()];
+    final lotes = [
+      for (final l in await _lotes.lotesDelCliente()) _editados[l.id] ?? l,
+    ];
     for (final l in _nuevas) {
       if (!lotes.any((o) => o.id == l.id)) lotes.add(l);
     }
@@ -50,7 +55,38 @@ class PropiedadesDemo implements PropiedadesRepositorio {
     return [for (final l in lotes) _propiedad(l)];
   }
 
+  @override
+  Future<Propiedad> propiedad(String id) async {
+    final todas = await propiedades();
+    return todas.firstWhere(
+      (p) => p.id == id,
+      orElse: () =>
+          throw const OperacionRechazada('No encontramos esa propiedad.'),
+    );
+  }
+
+  @override
+  Future<Propiedad> actualizar(String id, PropiedadNueva datos) async {
+    final actual = await propiedad(id);
+    final lote = Lote(
+      id: id,
+      nombre: datos.lote.nombre,
+      zona: actual.lote.zona,
+      cultivo: datos.lote.cultivo,
+      hectareas: datos.lote.hectareas,
+      poligono: [datos.lote.centro],
+      fotos: actual.lote.fotos,
+    );
+    _editados[id] = lote;
+    _declarado[id] = datos;
+    final enLaDemo = almacen?.datos.lotes;
+    final i = enLaDemo?.indexWhere((l) => l.id == id) ?? -1;
+    if (i >= 0) enLaDemo![i] = lote;
+    return _propiedad(lote);
+  }
+
   Propiedad _propiedad(Lote lote) {
+    lote = _editados[lote.id] ?? lote;
     final declarado = _declarado[lote.id];
     return Propiedad(
       lote: lote,
