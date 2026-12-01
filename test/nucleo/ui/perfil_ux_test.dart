@@ -234,7 +234,7 @@ void main() {
           ),
         ),
       );
-      expect(find.text('Aún no hay calificaciones'), findsOneWidget);
+      expect(find.text('Todavía no tienes calificaciones'), findsOneWidget);
     });
 
     testWidgets('con reseñas: promedio y comentario', (t) async {

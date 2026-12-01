@@ -379,7 +379,7 @@ void main() {
   });
 
   group('CalificacionRed con el contrato', () {
-    test('lo recibido es solo el resumen, sin reseñas', () async {
+    test('lo recibido trae el resumen y las reseñas de los pilotos', () async {
       final red = EntornoRed();
       red.servidor.responder(
         'GET',
@@ -390,7 +390,34 @@ void main() {
       expect(r.promedio, 5.0);
       expect(r.total, 1);
       expect(r.porPuntaje, {5: 1, 4: 0, 3: 0, 2: 0, 1: 0});
-      expect(r.recientes, isEmpty);
+      final resenas =
+          _respuesta('clientes-mi-calificaciones')['resenas'] as List;
+      final ejemplo = resenas.single as Map;
+      final resena = r.recientes.single;
+      expect(resena.servicioId, '${ejemplo['solicitud_id']}');
+      expect(resena.autor, (ejemplo['autor'] as Map)['nombre']);
+      expect(resena.puntaje, ejemplo['estrellas']);
+      expect(resena.comentario, ejemplo['comentario']);
+      expect(resena.fecha, DateTime.parse(ejemplo['creada_en'] as String));
+    });
+
+    test('una reseña sin autor ni comentario no rompe el mapeo', () {
+      final r = CalificacionRed.resumenRecibido({
+        'resenas': [
+          {
+            'id': 1,
+            'solicitud_id': 9,
+            'estrellas': 4,
+            'etiquetas': <String>[],
+            'comentario': null,
+            'creada_en': '2026-11-20T10:00:00+00:00',
+          },
+        ],
+      });
+      expect(r.total, 1);
+      expect(r.recientes.single.autor, CalificacionRed.autorSinNombre);
+      expect(r.recientes.single.comentario, isNull);
+      expect(r.recientes.single.servicioId, '9');
     });
 
     test('una respuesta sin resumen es un resumen vacío', () {

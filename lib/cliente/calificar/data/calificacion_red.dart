@@ -1,5 +1,6 @@
 import 'package:uuid/uuid.dart';
 
+import '../../../nucleo/api/mapeo_calificacion.dart';
 import '../../../nucleo/marketplace/dominio/dominio.dart';
 import '../../red/cliente_http.dart';
 import '../../red/fuente_solicitudes.dart';
@@ -13,10 +14,12 @@ import '../domain/calificacion_repositorio.dart';
 ///   pantalla). El `uuid_cliente` se deriva del servicio, así que un
 ///   reintento es el mismo registro y el servidor responde `409` o `200`.
 /// - Leer lo emitido: `GET /api/solicitudes/{id}/calificaciones`.
-/// - Lo que el cliente recibe: `GET /api/clientes/mi/calificaciones`, solo
-///   el resumen (promedio, total y cuántas hay de cada puntaje). El autor y
-///   el comentario de cada calificación de un proveedor al cliente son
-///   privados (ADR 0031 de `agrocom-api`) y no llegan a la app.
+/// - Lo que el cliente recibe: `GET /api/clientes/mi/calificaciones`, el
+///   resumen (promedio, total y cuántas hay de cada puntaje) y las reseñas
+///   que le dejaron los pilotos, con el nombre visible del autor, su
+///   comentario y su fecha (`resenas`, ADR 0051 de `agrocom-api`). Se
+///   mapean como las calificaciones que recibe el piloto
+///   ([MapeoCalificacion]).
 class CalificacionRed implements CalificacionRepositorio {
   CalificacionRed(this._http, this._fuente, {Uuid? uuid})
     : _uuid = uuid ?? const Uuid();
@@ -99,12 +102,24 @@ class CalificacionRed implements CalificacionRepositorio {
     return resumenRecibido(r);
   }
 
-  /// La respuesta de `GET /api/clientes/mi/calificaciones` como resumen sin
-  /// reseñas.
+  /// Autor de una reseña que llega sin nombre (no debería: el servidor
+  /// siempre lo manda).
+  static const autorSinNombre = 'Piloto';
+
+  /// La respuesta de `GET /api/clientes/mi/calificaciones` como resumen con
+  /// sus reseñas, las más recientes primero (el orden del servidor).
   static ResumenCalificaciones resumenRecibido(Map<String, dynamic> json) {
+    final recientes = MapeoCalificacion.lista(
+      json['resenas'],
+      autorPorDefecto: autorSinNombre,
+    );
     final resumen = json['resumen'];
     if (resumen is! Map) {
-      return const ResumenCalificaciones(promedio: 0, total: 0, recientes: []);
+      return ResumenCalificaciones(
+        promedio: 0,
+        total: recientes.length,
+        recientes: recientes,
+      );
     }
     final porPuntaje = <int, int>{};
     final estrellas = resumen['por_estrellas'];
@@ -122,7 +137,7 @@ class CalificacionRed implements CalificacionRepositorio {
       promedio: double.tryParse('${resumen['calificacion_promedio']}') ?? 0,
       total: (resumen['calificaciones_conteo'] as num?)?.toInt() ?? 0,
       porPuntaje: porPuntaje,
-      recientes: const [],
+      recientes: recientes,
     );
   }
 }

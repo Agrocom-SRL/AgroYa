@@ -1,5 +1,6 @@
 import 'package:decimal/decimal.dart';
 
+import '../../../../api/mapeo_calificacion.dart';
 import '../../../../api/marketplace_http.dart';
 import '../../../dominio/dominio.dart';
 import '../../dron/data/drones_red.dart';
@@ -131,16 +132,10 @@ class PerfilRed implements PerfilRepositorio {
       ).toDouble(),
       total: (resumen['calificaciones_conteo'] as num?)?.toInt() ?? 0,
       porPuntaje: porEstrellas,
-      recientes: [
-        for (final c in (r['calificaciones'] as List? ?? const []))
-          CalificacionRecibida(
-            servicioId: '${(c as Map)['solicitud_id']}',
-            autor: 'Cliente',
-            puntaje: (c['estrellas'] as num?)?.toInt() ?? 0,
-            fecha: MapeoNegociacion.fecha(c['creada_en']) ?? DateTime.now(),
-            comentario: c['comentario'] as String?,
-          ),
-      ],
+      recientes: MapeoCalificacion.lista(
+        r['calificaciones'],
+        autorPorDefecto: 'Cliente',
+      ),
     );
   }
 }

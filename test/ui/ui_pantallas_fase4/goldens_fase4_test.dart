@@ -102,17 +102,13 @@ void main() {
     flavor: Flavor.cliente,
     fotos: const [ImagenesCampo.perfilCliente],
   );
-  // Calificaciones recibidas por el cliente: el resumen con barras, sin
-  // reseñas (los comentarios de los pilotos son privados, ADR 0031 de la
-  // API), con los tokens del cliente.
+  // Calificaciones recibidas por el cliente: el resumen con barras y las
+  // reseñas de los pilotos (ADR 0051 de la API), con los tokens del cliente.
   late ResumenCalificaciones recibidas;
   matriz(
     'calificaciones_cliente',
-    () => CalificacionesPantalla(
-      resumen: recibidas,
-      reloj: () => ahoraDePrueba,
-      comentariosPrivados: true,
-    ),
+    () =>
+        CalificacionesPantalla(resumen: recibidas, reloj: () => ahoraDePrueba),
     flavor: Flavor.cliente,
     preparar: (almacen) {
       final lista = almacen.datos.calificacionesDelCliente;
@@ -123,7 +119,7 @@ void main() {
           for (var p = 5; p >= 1; p--)
             p: lista.where((c) => c.puntaje == p).length,
         },
-        recientes: const [],
+        recientes: [...lista]..sort((a, b) => b.fecha.compareTo(a.fecha)),
       );
     },
   );

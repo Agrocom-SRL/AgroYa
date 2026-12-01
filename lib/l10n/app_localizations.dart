@@ -10452,7 +10452,7 @@ abstract class AppLocalizations {
   /// No description provided for @perfilUxCalificacionesVacioTitulo.
   ///
   /// In es, this message translates to:
-  /// **'Aún no hay calificaciones'**
+  /// **'Todavía no tienes calificaciones'**
   String get perfilUxCalificacionesVacioTitulo;
 
   /// No description provided for @perfilUxCalificacionesVacioDetalle.
@@ -10460,12 +10460,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Cuando termines un servicio, aquí verás lo que opinan de ti.'**
   String get perfilUxCalificacionesVacioDetalle;
-
-  /// No description provided for @perfilUxCalificacionesComentariosPrivados.
-  ///
-  /// In es, this message translates to:
-  /// **'Los comentarios de los pilotos son privados: aquí ves tu promedio y cuántas estrellas te dieron.'**
-  String get perfilUxCalificacionesComentariosPrivados;
 
   /// No description provided for @ajustesApariencia.
   ///

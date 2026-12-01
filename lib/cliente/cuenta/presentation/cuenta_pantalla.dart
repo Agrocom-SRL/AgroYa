@@ -195,12 +195,8 @@ class _CuentaPantallaState extends State<CuentaPantalla> {
                                 promedio,
                                 resumen.total,
                               ),
-                        alToque: () => abrir(
-                          CalificacionesPantalla(
-                            resumen: resumen,
-                            comentariosPrivados: true,
-                          ),
-                        ),
+                        alToque: () =>
+                            abrir(CalificacionesPantalla(resumen: resumen)),
                       ),
                       if (cuenta.empresa.isNotEmpty && conContactos)
                         const _FilaContactos(),
