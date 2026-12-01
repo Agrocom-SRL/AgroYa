@@ -661,7 +661,8 @@ void main() {
       await abrir(tester, id: 1);
       await bajarHasta(tester, find.text('Precio del cliente'));
       expect(find.byType(TarjetaTotalCampo), findsNothing);
-      expect(find.byType(TarjetaPrecioContraparteCampo), findsOneWidget);
+      // Superficie neutra: el ámbar queda para la acción principal.
+      expect(find.byType(TarjetaPrecioContraparteCampo), findsNothing);
       final precio = tester.widget<CifraCampo>(
         find.byKey(const ValueKey('detalle-precio-cliente')),
       );
@@ -701,7 +702,9 @@ void main() {
 
     testWidgets('aceptar el precio propuesto envía la oferta', (tester) async {
       await abrir(tester, id: 1);
-      await tester.tap(find.textContaining('Aceptar Bs 121'));
+      await tester.tap(find.byKey(const ValueKey('detalle-aceptar')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('hoja-aceptar-enviar')));
       await esperar(tester);
       expect(find.textContaining('Oferta enviada'), findsOneWidget);
       expect(entorno.almacenNegociacion.ofertas.first.solicitudId, 1);
@@ -730,15 +733,20 @@ void main() {
     ) async {
       await abrir(tester, id: 1);
       entorno.almacenNegociacion.enLinea = false;
-      await tester.tap(find.textContaining('Aceptar Bs 121'));
+      await tester.tap(find.byKey(const ValueKey('detalle-aceptar')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('hoja-aceptar-enviar')));
       await esperar(tester);
+      await tester.pumpAndSettle();
       expect(
         find.textContaining('vuelve a intentarlo cuando tengas señal'),
         findsOneWidget,
       );
       expect(find.textContaining('Aceptar Bs 121'), findsOneWidget);
       entorno.almacenNegociacion.enLinea = true;
-      await tester.tap(find.textContaining('Aceptar Bs 121'));
+      await tester.tap(find.byKey(const ValueKey('detalle-aceptar')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('hoja-aceptar-enviar')));
       await esperar(tester);
       expect(find.textContaining('Oferta enviada'), findsOneWidget);
     });
