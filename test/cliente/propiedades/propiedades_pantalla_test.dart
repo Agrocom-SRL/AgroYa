@@ -233,6 +233,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(NuevaPropiedadPantalla), findsOneWidget);
     expect(find.byType(BarraInferiorCampo), findsNothing);
+    await tester.tap(find.byKey(const ValueKey('nueva-propiedad-usar-punto')));
+    await tester.pumpAndSettle();
 
     await tester.enterText(
       find.descendant(
