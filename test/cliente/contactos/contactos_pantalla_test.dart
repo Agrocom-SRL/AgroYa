@@ -7,6 +7,7 @@ import 'package:agrocom_field/cliente/contactos/domain/contacto.dart';
 import 'package:agrocom_field/cliente/contactos/presentation/contactos_pantalla.dart';
 import 'package:agrocom_field/cliente/cuenta/presentation/cuenta_pantalla.dart';
 import 'package:agrocom_field/nucleo/marketplace/dominio/dominio.dart';
+import 'package:agrocom_field/nucleo/ui/paleta_campo.dart';
 import 'package:agrocom_field/nucleo/ui/tema_visual/tema_visual_cubit.dart';
 
 import '../../ui/ui_negociacion_cliente/ayudas.dart';
@@ -32,6 +33,20 @@ void main() {
     expect(find.text('Gerente'), findsOneWidget);
     expect(find.text('Principal'), findsOneWidget);
     expect(find.text('Mario Suárez Rojas'), findsOneWidget);
+  });
+
+  testWidgets('el ícono de quitar contacto va en el color de peligro', (
+    tester,
+  ) async {
+    await _abrir(tester);
+    final boton = find.byKey(const ValueKey('contacto-quitar-1'));
+    final icono = tester.widget<Icon>(
+      find.descendant(
+        of: boton,
+        matching: find.byIcon(Icons.delete_outline_rounded),
+      ),
+    );
+    expect(icono.color, tester.element(boton).paleta.error);
   });
 
   testWidgets('agregar un contacto lo suma a la lista', (tester) async {

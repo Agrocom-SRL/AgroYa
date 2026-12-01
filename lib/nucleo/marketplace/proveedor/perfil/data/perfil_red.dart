@@ -21,9 +21,12 @@ class PerfilRed implements PerfilRepositorio {
 
   final MarketplaceHttp _http;
 
-  Future<Map<String, dynamic>?> _opcional(String ruta) async {
+  Future<Map<String, dynamic>?> _opcional(
+    String ruta, {
+    Map<String, dynamic>? query,
+  }) async {
     try {
-      return await _http.obtener(ruta);
+      return await _http.obtener(ruta, query: query);
     } on OperacionRechazada catch (e) {
       if (e.codigo == 403 || e.codigo == 404) return null;
       rethrow;
@@ -113,8 +116,11 @@ class PerfilRed implements PerfilRepositorio {
   }
 
   @override
-  Future<ResumenCalificaciones> calificaciones() async {
-    final r = await _opcional('/api/calificaciones/recibidas');
+  Future<ResumenCalificaciones> calificaciones({int pagina = 1}) async {
+    final r = await _opcional(
+      '/api/calificaciones/recibidas',
+      query: {if (pagina > 1) 'page': pagina},
+    );
     if (r == null) {
       return const ResumenCalificaciones(promedio: 0, total: 0, recientes: []);
     }
@@ -132,6 +138,7 @@ class PerfilRed implements PerfilRepositorio {
       ).toDouble(),
       total: (resumen['calificaciones_conteo'] as num?)?.toInt() ?? 0,
       porPuntaje: porEstrellas,
+      paginas: (r['paginas'] as num?)?.toInt() ?? 1,
       recientes: MapeoCalificacion.lista(
         r['calificaciones'],
         autorPorDefecto: 'Cliente',

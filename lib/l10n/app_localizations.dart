@@ -508,11 +508,83 @@ abstract class AppLocalizations {
   /// **'Guardamos «{nombre}» en tus propiedades.'**
   String propiedadesGuardada(String nombre);
 
-  /// No description provided for @nuevaPropiedadTitulo.
+  /// No description provided for @nuevaPropiedadUbicarTitulo.
   ///
   /// In es, this message translates to:
-  /// **'Agregar propiedad'**
-  String get nuevaPropiedadTitulo;
+  /// **'Ubica tu propiedad'**
+  String get nuevaPropiedadUbicarTitulo;
+
+  /// No description provided for @nuevaPropiedadDatosTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Datos de la propiedad'**
+  String get nuevaPropiedadDatosTitulo;
+
+  /// No description provided for @nuevaPropiedadPaso.
+  ///
+  /// In es, this message translates to:
+  /// **'Paso {paso} de {total}'**
+  String nuevaPropiedadPaso(int paso, int total);
+
+  /// No description provided for @nuevaPropiedadUsarPunto.
+  ///
+  /// In es, this message translates to:
+  /// **'Usar este punto'**
+  String get nuevaPropiedadUsarPunto;
+
+  /// No description provided for @nuevaPropiedadCambiarUbicacion.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambiar ubicación'**
+  String get nuevaPropiedadCambiarUbicacion;
+
+  /// No description provided for @nuevaPropiedadMiniaturaAccesible.
+  ///
+  /// In es, this message translates to:
+  /// **'Punto elegido en el mapa'**
+  String get nuevaPropiedadMiniaturaAccesible;
+
+  /// No description provided for @nuevaPropiedadFaltaNombre.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe el nombre de la propiedad.'**
+  String get nuevaPropiedadFaltaNombre;
+
+  /// No description provided for @nuevaPropiedadFaltaHectareas.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe las hectáreas.'**
+  String get nuevaPropiedadFaltaHectareas;
+
+  /// No description provided for @nuevaPropiedadFaltaCultivo.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige el cultivo.'**
+  String get nuevaPropiedadFaltaCultivo;
+
+  /// No description provided for @nuevaPropiedadSalirPregunta.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Salir sin guardar?'**
+  String get nuevaPropiedadSalirPregunta;
+
+  /// No description provided for @nuevaPropiedadSalirAviso.
+  ///
+  /// In es, this message translates to:
+  /// **'Lo que escribiste de esta propiedad se perderá.'**
+  String get nuevaPropiedadSalirAviso;
+
+  /// No description provided for @nuevaPropiedadSeguir.
+  ///
+  /// In es, this message translates to:
+  /// **'Seguir aquí'**
+  String get nuevaPropiedadSeguir;
+
+  /// No description provided for @nuevaPropiedadSalir.
+  ///
+  /// In es, this message translates to:
+  /// **'Salir'**
+  String get nuevaPropiedadSalir;
 
   /// No description provided for @nuevaPropiedadAyudaMapa.
   ///
@@ -652,35 +724,11 @@ abstract class AppLocalizations {
   /// **'Guardar propiedad'**
   String get nuevaPropiedadGuardar;
 
-  /// No description provided for @nuevaPropiedadCompletar.
-  ///
-  /// In es, this message translates to:
-  /// **'Completa el nombre, las hectáreas y el cultivo para guardar.'**
-  String get nuevaPropiedadCompletar;
-
   /// No description provided for @nuevaPropiedadSinRed.
   ///
   /// In es, this message translates to:
   /// **'No hay conexión y la propiedad no se guardó. Revisa tu señal y vuelve a intentarlo: lo que escribiste se conserva.'**
   String get nuevaPropiedadSinRed;
-
-  /// No description provided for @nuevaPropiedadUbicarTitulo.
-  ///
-  /// In es, this message translates to:
-  /// **'Ubica la entrada del campo'**
-  String get nuevaPropiedadUbicarTitulo;
-
-  /// No description provided for @nuevaPropiedadUbicacionElegida.
-  ///
-  /// In es, this message translates to:
-  /// **'Punto elegido'**
-  String get nuevaPropiedadUbicacionElegida;
-
-  /// No description provided for @nuevaPropiedadConfirmarUbicacion.
-  ///
-  /// In es, this message translates to:
-  /// **'Confirmar ubicación'**
-  String get nuevaPropiedadConfirmarUbicacion;
 
   /// No description provided for @nuevaPropiedadErrorGeneral.
   ///
@@ -1757,7 +1805,7 @@ abstract class AppLocalizations {
   /// No description provided for @accesoSolicitaServicioSigueloVivo.
   ///
   /// In es, this message translates to:
-  /// **'Solicita un servicio y síguelo en vivo.'**
+  /// **'Solicita un servicio y acuerda el precio con el piloto.'**
   String get accesoSolicitaServicioSigueloVivo;
 
   /// No description provided for @accesoUsuario.
@@ -7279,6 +7327,18 @@ abstract class AppLocalizations {
   /// **'Ver el mapa'**
   String get mapaHojaVerMapa;
 
+  /// No description provided for @mapaAmpliar.
+  ///
+  /// In es, this message translates to:
+  /// **'Ampliar mapa'**
+  String get mapaAmpliar;
+
+  /// No description provided for @mapaReducir.
+  ///
+  /// In es, this message translates to:
+  /// **'Reducir mapa'**
+  String get mapaReducir;
+
   /// No description provided for @buscadorLugarMarcador.
   ///
   /// In es, this message translates to:
@@ -10274,7 +10334,7 @@ abstract class AppLocalizations {
   /// No description provided for @ajustesAcercaDe.
   ///
   /// In es, this message translates to:
-  /// **'Acerca de la app'**
+  /// **'Acerca de DronAgro'**
   String get ajustesAcercaDe;
 
   /// No description provided for @ajustesNombrePiloto.
@@ -10283,11 +10343,77 @@ abstract class AppLocalizations {
   /// **'DronAgro Piloto'**
   String get ajustesNombrePiloto;
 
-  /// No description provided for @ajustesVersion.
+  /// No description provided for @acercaTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Acerca de DronAgro'**
+  String get acercaTitulo;
+
+  /// No description provided for @acercaDescripcion.
+  ///
+  /// In es, this message translates to:
+  /// **'DronAgro conecta a quien necesita fumigar con drones con pilotos que ofrecen el servicio. Agrocom es el titular.'**
+  String get acercaDescripcion;
+
+  /// No description provided for @acercaVersion.
+  ///
+  /// In es, this message translates to:
+  /// **'Versión {version} (build {build})'**
+  String acercaVersion(String version, String build);
+
+  /// No description provided for @acercaVersionSinBuild.
   ///
   /// In es, this message translates to:
   /// **'Versión {version}'**
-  String ajustesVersion(String version);
+  String acercaVersionSinBuild(String version);
+
+  /// No description provided for @acercaVersionCargando.
+  ///
+  /// In es, this message translates to:
+  /// **'Leyendo la versión de la app'**
+  String get acercaVersionCargando;
+
+  /// No description provided for @acercaVersionNoDisponible.
+  ///
+  /// In es, this message translates to:
+  /// **'No pudimos leer la versión de la app.'**
+  String get acercaVersionNoDisponible;
+
+  /// No description provided for @acercaGrupoLegal.
+  ///
+  /// In es, this message translates to:
+  /// **'Información legal'**
+  String get acercaGrupoLegal;
+
+  /// No description provided for @acercaLicencias.
+  ///
+  /// In es, this message translates to:
+  /// **'Licencias de código abierto'**
+  String get acercaLicencias;
+
+  /// No description provided for @acercaCopyright.
+  ///
+  /// In es, this message translates to:
+  /// **'© 2026 Agrocom'**
+  String get acercaCopyright;
+
+  /// No description provided for @acercaLegalCargando.
+  ///
+  /// In es, this message translates to:
+  /// **'Cargando…'**
+  String get acercaLegalCargando;
+
+  /// No description provided for @acercaLegalSinConexion.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin conexión. Conéctate para leer los documentos y vuelve a intentarlo.'**
+  String get acercaLegalSinConexion;
+
+  /// No description provided for @acercaLegalError.
+  ///
+  /// In es, this message translates to:
+  /// **'No pudimos cargar los documentos. Vuelve a intentarlo en unos minutos.'**
+  String get acercaLegalError;
 
   /// No description provided for @perfilGrupoActividad.
   ///

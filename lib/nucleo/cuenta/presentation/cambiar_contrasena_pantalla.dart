@@ -282,6 +282,8 @@ class _PasoCodigoState extends State<_PasoCodigo> {
                   children: [
                     CampoFormularioMarketplace(
                       key: const Key('contrasena-codigo'),
+                      estilo: EstiloCampo.limpio,
+                      icono: Icons.pin_outlined,
                       etiqueta: t.contrasenaCampoCodigo,
                       controller: _codigo,
                       enabled: !bloqueado,
@@ -302,6 +304,8 @@ class _PasoCodigoState extends State<_PasoCodigo> {
                     const SizedBox(height: EspaciadoCampo.l),
                     CampoFormularioMarketplace(
                       key: const Key('contrasena-nueva'),
+                      estilo: EstiloCampo.limpio,
+                      icono: Icons.lock_outline_rounded,
                       etiqueta: t.contrasenaCampoNueva,
                       ayuda: t.contrasenaCampoNuevaAyuda,
                       controller: _nueva,
@@ -314,6 +318,8 @@ class _PasoCodigoState extends State<_PasoCodigo> {
                     const SizedBox(height: EspaciadoCampo.l),
                     CampoFormularioMarketplace(
                       key: const Key('contrasena-repetir'),
+                      estilo: EstiloCampo.limpio,
+                      icono: Icons.lock_reset_rounded,
                       etiqueta: t.contrasenaCampoRepetir,
                       controller: _repetir,
                       enabled: !bloqueado,

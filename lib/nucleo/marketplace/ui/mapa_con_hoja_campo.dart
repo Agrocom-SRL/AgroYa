@@ -33,6 +33,13 @@ class ControladorMapaConHojaCampo extends ChangeNotifier {
   PosicionHojaCampo get posicion =>
       _estado?._posicion ?? PosicionHojaCampo.media;
 
+  /// Si el mapa está ampliado: la hoja bajó a su mínimo con el botón
+  /// «Ampliar mapa» y nadie la ha subido desde entonces.
+  bool get ampliado => _estado?._ampliado ?? false;
+
+  /// Hace lo mismo que el botón «Ampliar mapa» / «Reducir mapa».
+  Future<void> alternarAmpliado() async => _estado?._alternarAmpliado();
+
   /// Lleva la hoja a [posicion], con un salto si se pidió reducir el
   /// movimiento.
   Future<void> irA(PosicionHojaCampo posicion) async => _estado?._irA(posicion);
@@ -110,6 +117,7 @@ class MapaConHojaCampo extends StatefulWidget {
     this.ladoControles = ObjetivoTactilCampo.minimo,
     this.compacto = false,
     this.grupo = const [],
+    this.ampliable = false,
     super.key,
   });
 
@@ -156,6 +164,12 @@ class MapaConHojaCampo extends StatefulWidget {
   /// zoom accesible se suma al final). Van debajo de las [acciones].
   final List<AccionMapaCampo> grupo;
 
+  /// Con [compacto]: pone al inicio del [grupo] el botón «Ampliar mapa» /
+  /// «Reducir mapa», que baja la hoja a su altura mínima (el mapa libre) y,
+  /// al reducir, la devuelve a la altura que tenía. Si la hoja se sube con
+  /// el dedo, el mapa deja de estar ampliado.
+  final bool ampliable;
+
   /// Fracción del alto en media pantalla.
   static const double fraccionMedia = 0.5;
 
@@ -181,6 +195,16 @@ class _MapaConHojaCampoState extends State<MapaConHojaCampo> {
   final _ambito = GlobalKey();
   late final ValueNotifier<double> _tamano;
   late PosicionHojaCampo _posicion = widget.inicial;
+
+  /// El mapa está ampliado (hoja en su mínimo por el botón).
+  bool _ampliado = false;
+
+  /// Altura de la hoja antes de ampliar, para devolverla al reducir.
+  double? _previa;
+
+  /// Mientras el propio botón mueve la hoja, sus cuadros no cuentan como un
+  /// arrastre del usuario.
+  bool _moviendoPorBoton = false;
 
   /// Fracción mínima calculada en el último layout (depende del alto y del
   /// tamaño del texto).
@@ -230,6 +254,11 @@ class _MapaConHojaCampoState extends State<MapaConHojaCampo> {
   void _alMoverse() {
     final t = _hoja.size;
     _tamano.value = t;
+    // Subir la hoja con el dedo saca al mapa del modo ampliado.
+    if (_ampliado && !_moviendoPorBoton && t > _minima + 0.02 && mounted) {
+      setState(() => _ampliado = false);
+      widget.controlador?._avisar();
+    }
     // La altura «en la que quedó» es la más cercana; cambia al cruzar la
     // mitad entre dos alturas, no en cada cuadro.
     final cercana = PosicionHojaCampo.values
@@ -255,6 +284,36 @@ class _MapaConHojaCampoState extends State<MapaConHojaCampo> {
         duration: MovimientoCampo.media,
         curve: MovimientoCampo.movimiento,
       );
+    }
+  }
+
+  /// Ampliar: guarda la altura y baja la hoja al mínimo. Reducir: la devuelve
+  /// a la altura guardada (media si estaba ya en el mínimo).
+  Future<void> _alternarAmpliado() async {
+    if (!_hoja.isAttached || !mounted) return;
+    final ampliar = !_ampliado;
+    final double destino;
+    if (ampliar) {
+      _previa = _hoja.size > _minima + 0.02 ? _hoja.size : _media;
+      destino = _fraccion(PosicionHojaCampo.minima);
+    } else {
+      destino = _previa ?? _media;
+    }
+    setState(() => _ampliado = ampliar);
+    widget.controlador?._avisar();
+    _moviendoPorBoton = true;
+    try {
+      if (MovimientoCampo.reducido(context)) {
+        _hoja.jumpTo(destino);
+      } else {
+        await _hoja.animateTo(
+          destino,
+          duration: MovimientoCampo.media,
+          curve: MovimientoCampo.movimiento,
+        );
+      }
+    } finally {
+      _moviendoPorBoton = false;
     }
   }
 
@@ -488,6 +547,7 @@ class _MapaConHojaCampoState extends State<MapaConHojaCampo> {
       widget.alCerrar != null ||
       widget.acciones.isNotEmpty ||
       widget.grupo.isNotEmpty ||
+      widget.ampliable ||
       widget.conZoom ||
       widget.buscador != null ||
       widget.superior != null;
@@ -500,7 +560,18 @@ class _MapaConHojaCampoState extends State<MapaConHojaCampo> {
       ...widget.acciones,
       if (widget.compacto)
         _GrupoConZoom(
-          acciones: widget.grupo,
+          acciones: [
+            if (widget.ampliable)
+              AccionMapaCampo(
+                clave: const ValueKey('mapa-con-hoja-ampliar'),
+                icono: _ampliado
+                    ? Icons.close_fullscreen_rounded
+                    : Icons.open_in_full_rounded,
+                tooltip: _ampliado ? l10n.mapaReducir : l10n.mapaAmpliar,
+                onPressed: _alternarAmpliado,
+              ),
+            ...widget.grupo,
+          ],
           conZoom: widget.conZoom,
           areaToque: widget.ladoControles,
         )

@@ -72,7 +72,7 @@ class _PerfilEnRevision extends PerfilDemo {
   );
 
   @override
-  Future<ResumenCalificaciones> calificaciones() async =>
+  Future<ResumenCalificaciones> calificaciones({int pagina = 1}) async =>
       const ResumenCalificaciones(promedio: 0, total: 0, recientes: []);
 
   @override

@@ -345,7 +345,10 @@ class _Contenido extends StatelessWidget {
     unawaited(
       navegador.push(
         MaterialPageRoute<void>(
-          builder: (_) => CalificacionesPantalla(resumen: resumen),
+          builder: (_) => CalificacionesPantalla(
+            resumen: resumen,
+            cargarPagina: (pagina) => repo.recibidas(pagina: pagina),
+          ),
         ),
       ),
     );
@@ -367,11 +370,7 @@ class _Saludo extends StatelessWidget {
     final nombre = resumen.nombre;
     final hola = l10n.inicioHola(nombre);
     final corte = nombre.isEmpty ? hola.length : hola.lastIndexOf(nombre);
-    final franja = switch (resumen.franja) {
-      FranjaDelDia.manana => l10n.inicioBuenosDias,
-      FranjaDelDia.tarde => l10n.inicioBuenasTardes,
-      FranjaDelDia.noche => l10n.inicioBuenasNoches,
-    };
+    final franja = resumen.franja.saludo(l10n);
     return Row(
       children: [
         Expanded(
