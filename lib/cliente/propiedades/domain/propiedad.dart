@@ -55,6 +55,13 @@ abstract interface class PropiedadesRepositorio {
   /// Las propiedades registradas, por nombre.
   Future<List<Propiedad>> propiedades();
 
+  /// Una propiedad por su id, con sus fotos y su ubicación al día.
+  Future<Propiedad> propiedad(String id);
+
   /// Registra una propiedad nueva y la devuelve con el id del servidor.
   Future<Propiedad> guardar(PropiedadNueva nueva);
+
+  /// Corrige los datos de la propiedad [id] y la devuelve ya actualizada. Las
+  /// solicitudes que ya se publicaron conservan sus propias hectáreas.
+  Future<Propiedad> actualizar(String id, PropiedadNueva datos);
 }

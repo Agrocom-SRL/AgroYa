@@ -10,7 +10,8 @@ import '../../red/mapeo_solicitud.dart';
 import '../../solicitar/domain/solicitud_repositorio.dart';
 import '../domain/propiedad.dart';
 
-/// Propiedades del cliente contra la API: `GET` y `POST /api/terrenos`.
+/// Propiedades del cliente contra la API: `GET` y `POST /api/terrenos`,
+/// `GET` y `PUT /api/terrenos/{id}`.
 ///
 /// La propiedad se registra con su punto (`geometria` `Point`), su limpieza
 /// (`limpieza`), la distancia desde la hacienda (`distancia_hacienda_km`,
@@ -42,19 +43,51 @@ class PropiedadesRed implements PropiedadesRepositorio {
   }
 
   @override
+  Future<Propiedad> propiedad(String id) async {
+    final zonas = await _fuente.zonas();
+    final r = await _http.obtener('/api/terrenos/$id');
+    final terreno = r['terreno'];
+    if (terreno is! Map) {
+      throw const OperacionRechazada('No encontramos esa propiedad.');
+    }
+    return _propiedad(Map<String, dynamic>.from(terreno), zonas);
+  }
+
+  @override
   Future<Propiedad> guardar(PropiedadNueva nueva) async {
-    final cuerpo = MapeoSolicitud.terrenoNuevo(
+    final cuerpo = _cuerpo(
+      nueva,
       // Sin clave del formulario el alta no es idempotente, pero igual
       // nace en el dispositivo.
-      uuidCliente: nueva.claveIdempotencia ?? _uuid.v4(),
-      lote: nueva.lote,
-      limpieza: nueva.tipoTerreno,
-      distanciaKm: nueva.distanciaKm,
-      accesos: nueva.accesos,
+      nueva.claveIdempotencia ?? _uuid.v4(),
     );
+    return _enviar(
+      () async => (await _api.post('/api/terrenos', data: cuerpo)).data,
+    );
+  }
+
+  @override
+  Future<Propiedad> actualizar(String id, PropiedadNueva datos) {
+    // En `PUT` el servidor ignora el `uuid_cliente`.
+    final cuerpo = _cuerpo(datos, datos.claveIdempotencia ?? _uuid.v4());
+    return _enviar(
+      () async => (await _api.put('/api/terrenos/$id', data: cuerpo)).data,
+    );
+  }
+
+  static Map<String, dynamic> _cuerpo(PropiedadNueva p, String uuidCliente) =>
+      MapeoSolicitud.terrenoNuevo(
+        uuidCliente: uuidCliente,
+        lote: p.lote,
+        limpieza: p.tipoTerreno,
+        distanciaKm: p.distanciaKm,
+        accesos: p.accesos,
+      );
+
+  Future<Propiedad> _enviar(Future<Object?> Function() llamada) async {
     final r = await ClienteHttp.proteger(() async {
       try {
-        return (await _api.post('/api/terrenos', data: cuerpo)).data;
+        return await llamada();
       } on ApiExcepcionServidor catch (e) {
         if (e.codigo == 422) {
           throw PropiedadRechazada(
