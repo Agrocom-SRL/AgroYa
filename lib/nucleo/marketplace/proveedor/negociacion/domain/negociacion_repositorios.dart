@@ -1,3 +1,4 @@
+import '../../../../paginacion/pagina_de.dart';
 import 'package:decimal/decimal.dart';
 
 import 'negociacion.dart';
@@ -38,8 +39,13 @@ abstract interface class MercadoRepositorio {
 
 /// Las ofertas del propio piloto y su negociación con el cliente.
 abstract interface class NegociacionRepositorio {
-  /// De la más nueva a la más vieja.
+  /// Todas, de la más nueva a la más vieja (recorre las páginas): lo usa el
+  /// detalle de una negociación.
   Future<List<OfertaNegociada>> misOfertas();
+
+  /// Una página de las ofertas; [desde] es `null` para la primera y el
+  /// `siguiente` de la anterior después.
+  Future<PaginaDe<OfertaNegociada>> misOfertasPagina({Object? desde});
 
   /// Responde a la oferta vigente del cliente con otro precio por hectárea.
   Future<OfertaNegociada> contraofertar(

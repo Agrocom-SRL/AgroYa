@@ -1,3 +1,5 @@
+import '../../../../paginacion/cursor_api.dart';
+import '../../../../paginacion/pagina_de.dart';
 import 'package:decimal/decimal.dart';
 
 import '../../../../api/marketplace_http.dart';
@@ -103,12 +105,29 @@ class NegociacionRed implements NegociacionRepositorio {
   final MarketplaceHttp _http;
 
   @override
-  Future<List<OfertaNegociada>> misOfertas() async {
-    final cuerpo = await _http.obtener('/api/ofertas');
-    return [
+  Future<PaginaDe<OfertaNegociada>> misOfertasPagina({Object? desde}) async {
+    final cuerpo = await _http.obtener(
+      '/api/ofertas',
+      query: CursorApi.query(desde),
+    );
+    return CursorApi.pagina(cuerpo, [
       for (final o in (cuerpo['ofertas'] as List? ?? const []))
         MapeoNegociacion.oferta(Map<String, dynamic>.from(o as Map)),
-    ];
+    ]);
+  }
+
+  @override
+  Future<List<OfertaNegociada>> misOfertas() async {
+    final todas = <OfertaNegociada>[];
+    Object? desde;
+    // El tope evita un bucle si el servidor repite el cursor.
+    for (var i = 0; i < 50; i++) {
+      final p = await misOfertasPagina(desde: desde);
+      todas.addAll(p.items);
+      if (!p.hayMas || p.siguiente == desde) break;
+      desde = p.siguiente;
+    }
+    return todas;
   }
 
   Future<OfertaNegociada> _accion(String ruta, [Object? datos]) async {

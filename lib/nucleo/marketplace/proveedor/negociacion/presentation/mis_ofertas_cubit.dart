@@ -44,9 +44,19 @@ class MisOfertasEstado {
     this.enCurso,
     this.aviso,
     this.avisoEsError = false,
+    this.hayMas = false,
+    this.cargandoMas = false,
+    this.errorPagina,
   });
 
   final EstadoMisOfertas estado;
+
+  /// Quedan páginas por pedir.
+  final bool hayMas;
+  final bool cargandoMas;
+
+  /// Mensaje si falló la página que seguía (lo cargado se conserva).
+  final String? errorPagina;
   final List<OfertaNegociada> ofertas;
 
   /// La oferta sobre la que hay una acción en vuelo.
@@ -116,12 +126,18 @@ class MisOfertasEstado {
     int? Function()? enCurso,
     String? Function()? aviso,
     bool? avisoEsError,
+    bool? hayMas,
+    bool? cargandoMas,
+    String? Function()? errorPagina,
   }) => MisOfertasEstado(
     estado: estado ?? this.estado,
     ofertas: ofertas ?? this.ofertas,
     enCurso: enCurso != null ? enCurso() : this.enCurso,
     aviso: aviso != null ? aviso() : this.aviso,
     avisoEsError: avisoEsError ?? this.avisoEsError,
+    hayMas: hayMas ?? this.hayMas,
+    cargandoMas: cargandoMas ?? this.cargandoMas,
+    errorPagina: errorPagina != null ? errorPagina() : this.errorPagina,
   );
 }
 
@@ -140,15 +156,26 @@ class MisOfertasCubit extends Cubit<MisOfertasEstado> {
   /// Una clave por oferta respondida, conservada entre reintentos.
   final _claves = <int, String>{};
 
+  Object? _siguiente;
+  int _generacion = 0;
+
+  /// Primera página de las ofertas. Las cifras de los filtros (Activas,
+  /// Ganadas, Cerradas) se cuentan sobre lo cargado: la API aún no entrega
+  /// conteos de todas las negociaciones.
   Future<void> cargar() async {
+    final generacion = ++_generacion;
     try {
-      final ofertas = await _repositorio.misOfertas();
-      if (isClosed) return;
+      final pagina = await _repositorio.misOfertasPagina();
+      if (isClosed || generacion != _generacion) return;
+      _siguiente = pagina.siguiente;
       emit(
         state.copiarCon(
           estado: EstadoMisOfertas.listo,
-          ofertas: ofertas,
+          ofertas: pagina.items,
           enCurso: () => null,
+          hayMas: pagina.hayMas,
+          cargandoMas: false,
+          errorPagina: () => null,
         ),
       );
     } on SinConexion {
@@ -169,6 +196,45 @@ class MisOfertasCubit extends Cubit<MisOfertasEstado> {
           estado: EstadoMisOfertas.error,
           aviso: () => e.mensaje,
           avisoEsError: true,
+        ),
+      );
+    }
+  }
+
+  /// Pide la página que sigue y la suma; sirve también de «Reintentar» tras
+  /// un error de página.
+  Future<void> cargarMas() async {
+    if (state.estado != EstadoMisOfertas.listo ||
+        !state.hayMas ||
+        state.cargandoMas) {
+      return;
+    }
+    final generacion = _generacion;
+    emit(state.copiarCon(cargandoMas: true, errorPagina: () => null));
+    try {
+      final pagina = await _repositorio.misOfertasPagina(desde: _siguiente);
+      if (isClosed || generacion != _generacion) return;
+      _siguiente = pagina.siguiente;
+      final conocidas = {for (final o in state.ofertas) o.id};
+      emit(
+        state.copiarCon(
+          ofertas: [
+            ...state.ofertas,
+            for (final o in pagina.items)
+              if (!conocidas.contains(o.id)) o,
+          ],
+          hayMas: pagina.hayMas,
+          cargandoMas: false,
+        ),
+      );
+    } on Object catch (e) {
+      if (isClosed || generacion != _generacion) return;
+      emit(
+        state.copiarCon(
+          cargandoMas: false,
+          errorPagina: () => e is SinConexion
+              ? 'Sin conexión. Revisa tu señal e intenta de nuevo.'
+              : 'No pudimos cargar más ofertas. Intenta de nuevo.',
         ),
       );
     }

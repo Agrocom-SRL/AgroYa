@@ -1,3 +1,5 @@
+import '../../../../paginacion/pagina_de.dart';
+import '../../../../paginacion/pagina_demo.dart';
 import 'package:decimal/decimal.dart';
 
 import '../../../dominio/dominio.dart';
@@ -464,6 +466,16 @@ class NegociacionDemo implements NegociacionRepositorio {
     );
     _a.reemplazarOferta(nueva);
     return nueva;
+  }
+
+  @override
+  Future<PaginaDe<OfertaNegociada>> misOfertasPagina({Object? desde}) async {
+    final todas = await misOfertas();
+    final pagina = (desde as int?) ?? 1;
+    return PaginaDe(
+      items: PaginaDemo.de(todas, pagina),
+      siguiente: pagina < PaginaDemo.paginas(todas.length) ? pagina + 1 : null,
+    );
   }
 
   @override
