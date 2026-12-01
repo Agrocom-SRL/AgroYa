@@ -108,6 +108,11 @@ abstract final class ColoresCampo {
   /// superficie elevada (4,54:1), donde el relleno [acentoHojaOscuro] no llega.
   static const Color acentoTextoOscuro = Color(0xFF6BBE73);
 
+  /// Velo del pasto en el oscuro: un verde casi negro que oscurece la
+  /// textura en vez de taparla con el verde plano de la cabecera, así las
+  /// briznas se siguen viendo y el texto blanco queda en AAA.
+  static const Color veloPastoOscuro = Color(0xFF0A1F0E);
+
   /// Píldora «Aprobado» de la cabecera de perfil: verde petróleo oscuro con
   /// letras blancas en el claro; verde suave cielo con letras negras en el
   /// oscuro. Ninguno es un verde vivo.

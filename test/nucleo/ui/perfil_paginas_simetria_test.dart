@@ -11,6 +11,7 @@ import 'dart:io';
 import 'package:agrocom_field/l10n/app_localizations.dart';
 import 'package:agrocom_field/nucleo/flavor.dart';
 import 'package:agrocom_field/nucleo/ui/componentes/componentes_campo.dart';
+import 'package:agrocom_field/nucleo/ui/colores_campo.dart';
 import 'package:agrocom_field/nucleo/ui/contraste_wcag.dart';
 import 'package:agrocom_field/nucleo/ui/paleta_campo.dart';
 import 'package:agrocom_field/nucleo/ui/tema_campo.dart';
@@ -234,7 +235,7 @@ void main() {
           flavor: flavor,
         );
         final bajoTitulo = Color.alphaBlend(
-          paleta.cabecera.withValues(
+          ColoresCampo.veloPastoOscuro.withValues(
             alpha: CabeceraVerdeCampo.opacidadVeloPastoOscuroArriba,
           ),
           pastoVivo,
@@ -249,12 +250,11 @@ void main() {
         CabeceraVerdeCampo.opacidadVeloPastoOscuroAbajo,
         greaterThanOrEqualTo(CabeceraVerdeCampo.opacidadVeloPastoOscuroArriba),
       );
-      // Más denso que el del claro, pero el pasto se sigue viendo.
+      // El velo deja ver al menos el 40 % del pasto: las briznas se notan.
       expect(
-        CabeceraVerdeCampo.opacidadVeloPastoOscuroArriba,
-        greaterThan(CabeceraVerdeCampo.opacidadVeloPastoArriba),
+        CabeceraVerdeCampo.opacidadVeloPastoOscuroAbajo,
+        lessThanOrEqualTo(0.6),
       );
-      expect(CabeceraVerdeCampo.opacidadVeloPastoOscuroAbajo, lessThan(1));
     });
 
     test('el título blanco sobre el pasto es AA en los dos claros', () {
