@@ -4,12 +4,14 @@ import '../paleta_campo.dart';
 import '../tipografia_campo.dart';
 import '../tokens_campo.dart';
 import 'imagen_red_campo.dart';
+import 'marca_elegida_campo.dart';
 
 /// Molécula «fila seleccionable»: una fila de superficie de radio 18 con un
 /// ícono en el acento, un título 14/700 y un [detalle] en mono 13
 /// secundario («420 ha · Soya»). Elegida, toma el fondo `acentoContenedor`,
-/// el borde de 1,5 en el acento y un check: el estado no depende solo del
-/// color. Sirve para elegir una entre varias (propiedad, contacto).
+/// el borde de 1,5 en el acento y la marca ámbar de lo elegido
+/// ([MarcaElegidaCampo], un check): el estado no depende solo del color.
+/// Sirve para elegir una entre varias (propiedad, contacto).
 ///
 /// Sin [onTap] es una fila informativa (el resumen de la propiedad elegida);
 /// con [detalleAlLado] el detalle va a la derecha del título. Con [foto]
@@ -144,7 +146,7 @@ class FilaSeleccionableCampo extends StatelessWidget {
                     ),
                   if (seleccionada) ...[
                     const SizedBox(width: EspaciadoCampo.s),
-                    Icon(Icons.check_circle_rounded, color: paleta.acento),
+                    const MarcaElegidaCampo(),
                   ],
                 ],
               ),

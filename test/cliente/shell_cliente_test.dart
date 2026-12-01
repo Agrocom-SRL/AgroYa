@@ -205,6 +205,6 @@ void main() {
     expect(almacen.modo, ModoVisualCampo.oscuro);
     final app = tester.widget<MaterialApp>(find.byType(MaterialApp));
     expect(app.themeMode, ThemeMode.light);
-    expect(app.theme?.scaffoldBackgroundColor, const Color(0xFF0F1A13));
+    expect(app.theme?.scaffoldBackgroundColor, PaletaCampo.oscuro.fondo);
   });
 }

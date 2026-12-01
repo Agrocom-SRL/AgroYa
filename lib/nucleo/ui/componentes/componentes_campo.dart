@@ -67,6 +67,7 @@ export 'item_lista_campo.dart';
 export 'lista_de_capacidades.dart';
 export 'lista_paginada_campo.dart';
 export 'logo_agrocom_campo.dart';
+export 'marca_elegida_campo.dart';
 export 'menu_acciones_campo.dart';
 export 'miniatura_cultivo_campo.dart';
 export 'navegacion_adaptativa_campo.dart';

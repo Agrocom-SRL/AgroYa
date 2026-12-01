@@ -140,9 +140,11 @@ abstract final class ColoresCampo {
   static const Color veloMapaOscuro = Color(0x6117251C);
   static const Color veloMapaCampo = Color(0x8017251C);
 
-  /// Fondo del mapa sin teselas.
+  /// Fondo del mapa sin teselas. En el oscuro es un neutro casi negro, un
+  /// paso por encima del fondo (`#0A0D0B`) y apenas bajo la superficie
+  /// (`#141917`): no se confunde con los verdes de los pines y el lote.
   static const Color mapaVacioClaro = Color(0xFFE9EEE7);
-  static const Color mapaVacioOscuro = Color(0xFF17251C);
+  static const Color mapaVacioOscuro = Color(0xFF121614);
 
   static const Color textoPrincipal = Color(0xFFFFFFFF);
 

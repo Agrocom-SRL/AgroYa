@@ -330,7 +330,7 @@ void main() {
           ),
         ),
       );
-      expect(find.byIcon(Icons.check_circle_rounded), findsOneWidget);
+      expect(find.byType(MarcaElegidaCampo), findsOneWidget);
       final material = tester.widget<Material>(
         find
             .ancestor(
@@ -365,7 +365,7 @@ void main() {
           ),
         ),
       );
-      expect(find.byIcon(Icons.check_circle_rounded), findsNothing);
+      expect(find.byType(MarcaElegidaCampo), findsNothing);
       final titulo = tester.getRect(find.text('El Palmar'));
       final detalle = tester.getRect(find.text('420 ha · Soya'));
       expect(detalle.left, greaterThan(titulo.left));

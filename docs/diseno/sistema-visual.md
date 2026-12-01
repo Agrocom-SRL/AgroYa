@@ -15,7 +15,7 @@ Este documento fija el lenguaje visual común. El código vive en `lib/nucleo/ui
 
 ## 2. Modos y paleta
 
-Paleta Industrial AgTech: verde agrícola `#347A36` para la acción, grafito `#29343A` para la estructura y ámbar `#F5A623` solo para lo que pide atención (regla 60 / 30 / 10). El código lleva los valores a `PaletaCampo` y `ColoresCampo`; `docs/diseno/tokens/tokens.json` conserva el handoff original (los bloques `dark` y `campo` por separado), hoy fusionados en un solo oscuro. Dos modos (`ModoVisualCampo`): **claro** (predeterminado en los dos flavors) y **oscuro** (alto contraste AAA sobre verde profundo, no negro puro, para sol directo y guantes; fusiona lo que el handoff separaba en «Oscuro» y «Campo AAA», ADR 0008). El modo se elige y persiste en Ajustes; ningún flavor sigue el modo del sistema. Cada pantalla lee roles de `PaletaCampo` (`context.paleta.texto`), nunca valores hexadecimales.
+Paleta Industrial AgTech: verde agrícola `#347A36` para la acción, grafito `#29343A` para la estructura y ámbar `#F5A623` solo para lo que pide atención (regla 60 / 30 / 10). El código lleva los valores a `PaletaCampo` y `ColoresCampo`; `docs/diseno/tokens/tokens.json` conserva el handoff original (los bloques `dark` y `campo` por separado), hoy fusionados en un solo oscuro. Dos modos (`ModoVisualCampo`): **claro** (predeterminado en los dos flavors) y **oscuro** (alto contraste AAA sobre un fondo casi negro y neutro, no negro puro, para que los verdes se distingan del fondo; para sol directo y guantes; fusiona lo que el handoff separaba en «Oscuro» y «Campo AAA», ADR 0008). El modo se elige y persiste en Ajustes; ningún flavor sigue el modo del sistema. Cada pantalla lee roles de `PaletaCampo` (`context.paleta.texto`), nunca valores hexadecimales.
 
 **Claro del cliente.** El flavor `cliente` tiene su propio claro (`PaletaCampo.claroCliente`, handoff «DronAgro Cliente»): verde profundo `#0F3D2A` para identidad (cabeceras, pestaña activa, contadores), verde bosque `#1B6B43` para selección, foco, enlaces y progreso, verde tenue `#E1EDE3` para chips y pastillas, texto grafito `#1F2623` y secundario `#5E6A64`, y ámbar `#F5A524` solo en la acción principal y el contador de notificaciones. El flavor se elige al construir el tema (`AgrocomThemeCampo.construir(modo:, flavor:)`, `TemaVisualApp(flavor:)`), que instala además las medidas de componentes de cada app (`TemaCampo`); el oscuro es común a los dos flavors.
 
@@ -27,22 +27,22 @@ Ratios medidos con la fórmula WCAG 2.x de luminancia relativa (`ContrasteWcag`,
 
 | Rol | Claro | Oscuro | Uso |
 |---|---|---|---|
-| `fondo` | `#F3F5F1` | `#0F1A13` | Fondo de pantalla |
-| `superficie` | `#FFFFFF` | `#16241B` | Tarjetas, hojas |
-| `superficieElevada` | `#FFFFFF` | `#1A2A20` | Modal, oferta entrante, menú |
-| `superficie2` | `#E9EEE7` | `#1A2A20` | Chips, filtros inactivos, bloques internos |
+| `fondo` | `#F3F5F1` | `#0A0D0B` | Fondo de pantalla |
+| `superficie` | `#FFFFFF` | `#141917` | Tarjetas, hojas |
+| `superficieElevada` | `#FFFFFF` | `#1A201D` | Modal, oferta entrante, menú |
+| `superficie2` | `#E9EEE7` | `#1C2320` | Chips, filtros inactivos, bloques internos |
 | `texto` | `#202A2E` | `#FFFFFF` | Texto principal (AAA) |
 | `textoSecundario` | `#5F6C65` | `#D7E2D9` | Apoyo (AA en las tres superficies del claro; AAA en las del oscuro) |
 | `acento` | `#347A36` | `#8EE08F` | Relleno de la acción principal |
 | `sobreAcento` | `#FFFFFF` | `#000000` | Texto sobre el acento |
 | `acentoTexto` / `exito` | `#347A36` | `#8EE08F` | Acento y éxito como texto o ícono |
-| `grafito` / `sobreGrafito` | `#29343A` / `#FFFFFF` | `#1A2A20` / `#FFFFFF` | Cabecera de ticket, filtro activo, FAB secundario |
+| `grafito` / `sobreGrafito` | `#29343A` / `#FFFFFF` | `#1C2320` / `#FFFFFF` | Cabecera de ticket, filtro activo, FAB secundario |
 | `ambar` / `sobreAmbar` | `#F5A623` / `#29343A` | `#FFC547` / `#000000` | Relleno de atención (banner sin señal, turno); no es color de texto |
 | `alerta` | `#7A4B00` | `#FFC547` | Advertencia como texto o ícono |
 | `error` | `#A12727` | `#FF9494` | Error como texto o ícono |
 | `info` | `#14577F` | `#8CCBF2` | Información como texto o ícono |
 | `rellenoError`, `rellenoInfo` | `#DC4545`, `#2785C7` | `#FF9494`, `#8CCBF2` | Relleno vivo (pin, botón destructivo); no es color de texto |
-| `borde` | `#DDE4DC` | `#34493B` | Divisor decorativo |
+| `borde` | `#DDE4DC` | `#2E3833` | Divisor decorativo |
 | `bordeFuerte` | `#7A877D` | `#6B8272` | Borde de campos y controles (3:1) |
 | `apoyo` | `#4C8C3A` | `#8EE08F` | Íconos, marcadores y gráficos; nunca texto |
 
@@ -53,7 +53,8 @@ Medidas que sostienen la tabla:
 - `texto` sobre `fondo` claro: 13,37:1; `textoSecundario` claro: 5,01:1 sobre `fondo`, 5,50:1 sobre `superficie` y 4,67:1 sobre `superficie2`. El valor del handoff `#68756D` medía 4,40:1 sobre `#F3F5F1`; se oscureció a `#5F6C65` y no se limita a superficies blancas.
 - En claro, el verde de acento mide 4,81:1 sobre `fondo` y 5,27:1 sobre `superficie`; el texto blanco sobre el acento, 5,27:1.
 - Los colores de texto semánticos de claro son las variantes oscuras del handoff (`onErrorContainer`, `onInfoContainer`, `onAmberContainer`): 6,75:1 o más sobre `fondo`. Los tonos vivos del handoff miden menos de 4,5:1 como texto y solo se usan como relleno.
-- En oscuro, el acento es el mismo tono como relleno y como texto (`#8EE08F`): 9,46:1 o más incluso sobre `superficieElevada`, y el texto sobre el relleno (`sobreAcento`, negro) llega a 13,21:1.
+- En oscuro, el acento es el mismo tono como relleno y como texto (`#8EE08F`): 10,08:1 o más incluso sobre `superficie2`, y el texto sobre el relleno (`sobreAcento`, negro) llega a 13,21:1.
+- El fondo del oscuro es casi negro y neutro (`#0A0D0B`, no negro puro) y las superficies suben de claridad en gris verdoso apenas teñido (`#141917`, `#1A201D`, `#1C2320`): así la cabecera `#24562F` (2,3:1 contra el fondo), el acento y los contenedores verdes se distinguen del fondo en vez de fundirse en una sola paleta verde.
 - En oscuro todo texto, acento y color semántico cumple AAA (7:1) sobre fondo, superficie, superficie elevada y `superficie2`: es el mismo nivel de contraste que el handoff original pedía para su modo campo, ahora el único oscuro que existe.
 - El claro del piloto (ADR 0029) cumple AAA en todo texto sobre `fondo`, `superficie`, `superficieElevada` y `superficie2`: `textoSecundario` 7,60/8,33/—/7,08:1, acento 8,03/8,81/—/7,49:1, `alerta` 7,65/8,40/—/7,14:1, `error` 7,81/8,57/—/7,28:1, `info` 7,53/8,26/—/7,02:1 (lo vigila `test/nucleo/ui/paleta_campo_test.dart`). `ambar` queda fuera de esta exigencia: es un relleno (CTA, banner), nunca texto — su par de texto es `sobreAmbar`, que ya llega a 7,57:1.
 
@@ -62,7 +63,7 @@ La elevación en oscuro se expresa subiendo la claridad de la superficie. Los co
 ### Reglas de color
 
 - El verde agrícola es el único acento de marca; el verde pasto (`apoyo`) acompaña en íconos, marcadores y gráficos, nunca como texto. Un color semántico nunca es el único portador del estado: lleva ícono o texto.
-- La acción principal es el botón ámbar con texto grafito, uno por pantalla; en el cliente el ámbar no aparece en ningún otro lugar salvo el contador de notificaciones.
+- La acción principal es el botón ámbar con texto grafito, uno por pantalla. Fuera de él, el ámbar es el 10 % que resalta: la marca de lo elegido (`MarcaElegidaCampo`, la casilla de `OpcionGrandeCampo`), los contadores, lo urgente y lo pendiente. Siempre como relleno con su `sobreAmbar` o como `ambarContenedor` con `sobreAmbarContenedor`; nunca texto ámbar sobre blanco.
 - El texto sobre un acento usa su `sobre*` a opacidad completa; no se apaga con alpha.
 - Sin fondos completamente verdes, neón ni degradados decorativos. En mapas: verde para lote abierto o sano, ámbar para lo que requiere atención.
 - Un color nuevo no entra al sistema sin ratio medido y test.

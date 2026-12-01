@@ -206,22 +206,11 @@ void main() {
         expect(cabecera.conPasto, isTrue, reason: flavor.name);
         expect(pastoDeLaCabecera(), findsOneWidget, reason: flavor.name);
       }
-      // En el oscuro del cliente también.
-      await abrir(tester, flavor: Flavor.cliente, modo: ModoVisualCampo.oscuro);
-      expect(pastoDeLaCabecera(), findsOneWidget);
-    });
-
-    testWidgets('en el oscuro de campo del piloto la banda queda sólida', (
-      tester,
-    ) async {
-      await abrir(tester, flavor: Flavor.piloto, modo: ModoVisualCampo.oscuro);
-      expect(
-        tester
-            .widget<CabeceraVerdeCampo>(find.byType(CabeceraVerdeCampo))
-            .conPasto,
-        isTrue,
-      );
-      expect(pastoDeLaCabecera(), findsNothing);
+      // En el oscuro también, en las dos apps.
+      for (final flavor in Flavor.values) {
+        await abrir(tester, flavor: flavor, modo: ModoVisualCampo.oscuro);
+        expect(pastoDeLaCabecera(), findsOneWidget, reason: flavor.name);
+      }
     });
 
     testWidgets('una cabecera que no es de información no lleva pasto', (
@@ -233,11 +222,42 @@ void main() {
       expect(pastoDeLaCabecera(), findsNothing);
     });
 
-    test('el título blanco sobre el pasto es AA en claro (y en el oscuro '
-        'del cliente)', () {
-      // Peor caso: el verde más vivo del pasto bajo el velo más tenue (el de
-      // arriba de la banda).
-      const pastoVivo = Color(0xFF3F9A38);
+    // Peor caso: el verde más vivo del pasto bajo el velo más tenue (el de
+    // arriba de la banda).
+    const pastoVivo = Color(0xFF3F9A38);
+
+    test('el título blanco sobre el pasto es AAA en el oscuro de las dos '
+        'apps', () {
+      for (final flavor in Flavor.values) {
+        final paleta = PaletaCampo.deModo(
+          ModoVisualCampo.oscuro,
+          flavor: flavor,
+        );
+        final bajoTitulo = Color.alphaBlend(
+          paleta.cabecera.withValues(
+            alpha: CabeceraVerdeCampo.opacidadVeloPastoOscuroArriba,
+          ),
+          pastoVivo,
+        );
+        expect(
+          ContrasteWcag.ratio(paleta.sobreCabecera, bajoTitulo),
+          greaterThanOrEqualTo(ContrasteWcag.aaaTexto),
+          reason: flavor.name,
+        );
+      }
+      expect(
+        CabeceraVerdeCampo.opacidadVeloPastoOscuroAbajo,
+        greaterThanOrEqualTo(CabeceraVerdeCampo.opacidadVeloPastoOscuroArriba),
+      );
+      // Más denso que el del claro, pero el pasto se sigue viendo.
+      expect(
+        CabeceraVerdeCampo.opacidadVeloPastoOscuroArriba,
+        greaterThan(CabeceraVerdeCampo.opacidadVeloPastoArriba),
+      );
+      expect(CabeceraVerdeCampo.opacidadVeloPastoOscuroAbajo, lessThan(1));
+    });
+
+    test('el título blanco sobre el pasto es AA en los dos claros', () {
       final casos = {
         'claro cliente': PaletaCampo.deModo(
           ModoVisualCampo.claro,
@@ -246,10 +266,6 @@ void main() {
         'claro piloto': PaletaCampo.deModo(
           ModoVisualCampo.claro,
           flavor: Flavor.piloto,
-        ),
-        'oscuro cliente': PaletaCampo.deModo(
-          ModoVisualCampo.oscuro,
-          flavor: Flavor.cliente,
         ),
       };
       for (final MapEntry(key: nombre, value: paleta) in casos.entries) {

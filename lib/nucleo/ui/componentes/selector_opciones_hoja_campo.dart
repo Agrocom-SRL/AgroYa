@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 
+import '../../flavor.dart';
 import '../paleta_campo.dart';
+import '../tema_campo.dart';
 import '../tipografia_campo.dart';
 import '../tokens_campo.dart';
 import 'fila_seleccionable_campo.dart';
 import 'hoja_inferior_campo.dart';
+import 'marca_elegida_campo.dart';
 
 /// Una opción de [mostrarSelectorOpcionesCampo].
 @immutable
@@ -30,10 +33,12 @@ class OpcionHojaCampo<T> {
 /// Abre una hoja inferior con una lista de opciones de elección única —
 /// reemplaza un `AlertDialog` con radios o un menú desplegable largo
 /// (principio "sin sobrecarga": el menor uso posible de diálogos). Cada fila
-/// es un objetivo táctil de 48 px (56 en modo campo); la opción elegida
-/// lleva la tilde. Si alguna opción trae [OpcionHojaCampo.miniatura], todas
-/// van como `FilaSeleccionableCampo` (miniatura de 56, título y la elegida
-/// en green-100 con borde y check), separadas por 8. Devuelve el [T]
+/// es un objetivo táctil de 48 en el cliente y 56 en el piloto; la opción
+/// elegida va en 700 y lleva la marca ámbar de lo elegido
+/// ([MarcaElegidaCampo]). Si alguna opción trae
+/// [OpcionHojaCampo.miniatura], todas van como `FilaSeleccionableCampo`
+/// (miniatura de 56, título y la elegida en green-100 con borde y la marca
+/// ámbar), separadas por 8. Devuelve el [T]
 /// elegido, o `null` si se cierra sin elegir.
 Future<T?> mostrarSelectorOpcionesCampo<T>({
   required BuildContext context,
@@ -98,8 +103,10 @@ class _FilaOpcion<T> extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(RadioCampo.media),
         child: ConstrainedBox(
-          constraints: const BoxConstraints(
-            minHeight: ObjetivoTactilCampo.minimo,
+          constraints: BoxConstraints(
+            minHeight: context.temaCampo.flavor == Flavor.piloto
+                ? ObjetivoTactilCampo.guantes
+                : ObjetivoTactilCampo.minimo,
           ),
           child: Padding(
             padding: const EdgeInsets.symmetric(vertical: EspaciadoCampo.s),
@@ -133,12 +140,7 @@ class _FilaOpcion<T> extends StatelessWidget {
                     ],
                   ),
                 ),
-                if (elegida)
-                  Icon(
-                    Icons.check_rounded,
-                    color: paleta.acentoTexto,
-                    size: 22,
-                  ),
+                if (elegida) const MarcaElegidaCampo(),
               ],
             ),
           ),

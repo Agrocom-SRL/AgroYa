@@ -8,8 +8,8 @@ import '../tokens_campo.dart';
 /// Molécula «indicador de pasos» de un flujo corto (Publicar solicitud: 4
 /// pasos). Una columna por paso, separadas por 6: barra de 6 de alto (acento
 /// en los hechos y el actual, borde en los pendientes) y la etiqueta 12/700
-/// debajo; los hechos llevan «✓» delante, así el avance no depende solo del
-/// color. El lector de pantalla anuncia «Paso N de M: etiqueta».
+/// debajo; los hechos llevan un ícono de check delante, así el avance no
+/// depende solo del color. El lector de pantalla anuncia «Paso N de M: etiqueta».
 ///
 /// Con [soloBarras] no dibuja las etiquetas: para el texto muy ampliado,
 /// cuando la pantalla nombra el paso en curso en otro lugar.
@@ -55,8 +55,26 @@ class IndicadorPasosCampo extends StatelessWidget {
                   ),
                   if (!soloBarras) ...[
                     const SizedBox(height: EspaciadoCampo.xs + 2),
-                    Text(
-                      i < actual ? '✓ ${pasos[i]}' : pasos[i],
+                    // El check es un ícono y no el carácter «✓»: Manrope no
+                    // trae ese glifo y se veía como un cuadro vacío.
+                    Text.rich(
+                      TextSpan(
+                        children: [
+                          if (i < actual)
+                            WidgetSpan(
+                              alignment: PlaceholderAlignment.middle,
+                              child: Padding(
+                                padding: const EdgeInsets.only(right: 2),
+                                child: Icon(
+                                  Icons.check_rounded,
+                                  size: 14,
+                                  color: paleta.acentoTexto,
+                                ),
+                              ),
+                            ),
+                          TextSpan(text: pasos[i]),
+                        ],
+                      ),
                       style: TipografiaCampo.etiqueta.copyWith(
                         color: i <= actual
                             ? paleta.texto

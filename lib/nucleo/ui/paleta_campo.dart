@@ -4,8 +4,8 @@ import '../flavor.dart';
 import 'colores_campo.dart';
 
 /// Los dos modos visuales del marketplace: [claro] (el predeterminado de los
-/// dos flavors) y [oscuro] (alto contraste AAA sobre verde profundo, no negro
-/// puro). Cualquier modo es válido en cualquier flavor y se elige en el
+/// dos flavors) y [oscuro] (alto contraste AAA sobre un fondo casi negro y
+/// neutro, no negro puro). Cualquier modo es válido en cualquier flavor y se elige en el
 /// perfil; cada flavor tiene su propia paleta clara —
 /// [PaletaCampo.claroCliente] (AA, uso cotidiano) y [PaletaCampo.claroPiloto]
 /// (AAA, modo de campo, ADR 0029) — porque el piloto trabaja siempre a pleno
@@ -377,13 +377,15 @@ class PaletaCampo extends ThemeExtension<PaletaCampo> {
   );
 
   /// Modo oscuro: contraste AAA de texto y acentos (el antiguo «campo», ADR
-  /// 0008) sobre un verde profundo en vez de negro puro (el antiguo «oscuro»).
+  /// 0008) sobre un fondo casi negro y neutro (no negro puro), para que los
+  /// verdes de la cabecera, el acento y los contenedores se distingan del
+  /// fondo en vez de fundirse en una sola paleta.
   static const PaletaCampo oscuro = PaletaCampo(
     brillo: Brightness.dark,
-    fondo: Color(0xFF0F1A13),
-    superficie: Color(0xFF16241B),
-    superficieElevada: Color(0xFF1A2A20),
-    borde: Color(0xFF34493B),
+    fondo: Color(0xFF0A0D0B),
+    superficie: Color(0xFF141917),
+    superficieElevada: Color(0xFF1A201D),
+    borde: Color(0xFF2E3833),
     bordeFuerte: Color(0xFF6B8272),
     texto: ColoresCampo.textoPrincipal,
     textoSecundario: Color(0xFFD7E2D9),
@@ -395,11 +397,11 @@ class PaletaCampo extends ThemeExtension<PaletaCampo> {
     alerta: ColoresCampo.acentoAmbar,
     error: ColoresCampo.acentoRojo,
     info: Color(0xFF8CCBF2),
-    superficie2: Color(0xFF1A2A20),
+    superficie2: Color(0xFF1C2320),
     acentoContenedor: Color(0xFF1B3A22),
     sobreAcentoContenedor: Color(0xFFCBF5CB),
     acentoHover: Color(0xFFA8EBA8),
-    grafito: Color(0xFF1A2A20),
+    grafito: Color(0xFF1C2320),
     sobreGrafito: Color(0xFFFFFFFF),
     ambar: ColoresCampo.acentoAmbar,
     sobreAmbar: Color(0xFF000000),

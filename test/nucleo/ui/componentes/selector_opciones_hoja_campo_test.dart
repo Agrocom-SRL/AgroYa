@@ -1,4 +1,5 @@
 import 'package:agrocom_field/l10n/app_localizations.dart';
+import 'package:agrocom_field/nucleo/ui/componentes/marca_elegida_campo.dart';
 import 'package:agrocom_field/nucleo/ui/componentes/selector_opciones_hoja_campo.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -45,7 +46,9 @@ void main() {
     expect(elegido, 'precio');
   });
 
-  testWidgets('la opción elegida muestra la tilde', (tester) async {
+  testWidgets('la opción elegida muestra la tilde en la marca ámbar', (
+    tester,
+  ) async {
     await tester.pumpWidget(
       MaterialApp(
         localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -72,5 +75,12 @@ void main() {
     await tester.tap(find.text('Abrir'));
     await tester.pumpAndSettle();
     expect(find.byIcon(Icons.check_rounded), findsOneWidget);
+    expect(
+      find.ancestor(
+        of: find.byIcon(Icons.check_rounded),
+        matching: find.byType(MarcaElegidaCampo),
+      ),
+      findsOneWidget,
+    );
   });
 }
