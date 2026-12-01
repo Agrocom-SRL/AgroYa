@@ -6,8 +6,8 @@ import '../entorno/api_base_url.dart';
 import '../flavor.dart';
 
 /// Inyección mínima del flavor cliente: solo lo que necesita sin base local
-/// (API y sesión). No registra `AppDatabase`, `SyncEngine` ni
-/// `DisparadorSync`: el cliente es online-first y no usa outbox (ADR 0009).
+/// (API y sesión). No registra `AppDatabase`: el cliente es
+/// online-first y no usa outbox (ADR 0009).
 Future<void> configurarDependenciasCliente() async {
   final getIt = GetIt.instance;
   getIt.registerLazySingleton<Flavor>(() => Flavor.cliente);

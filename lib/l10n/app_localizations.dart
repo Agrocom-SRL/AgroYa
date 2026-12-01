@@ -808,12 +808,6 @@ abstract class AppLocalizations {
   /// **'Nuevas solicitudes en tus zonas, mensajes y ofertas'**
   String get perfilProveedorAvisosDetalle;
 
-  /// No description provided for @perfilProveedorCerrarSesionDetalle.
-  ///
-  /// In es, this message translates to:
-  /// **'Lo que aún no se subió se conserva en este teléfono'**
-  String get perfilProveedorCerrarSesionDetalle;
-
   /// No description provided for @perfilPublicoTitulo.
   ///
   /// In es, this message translates to:
@@ -1366,54 +1360,6 @@ abstract class AppLocalizations {
   /// **'{autor}, {hora}: foto. {pie}'**
   String chatFotoSemantica(String autor, String hora, String pie);
 
-  /// No description provided for @precioFinalConfirmar.
-  ///
-  /// In es, this message translates to:
-  /// **'Confirmar precio final'**
-  String get precioFinalConfirmar;
-
-  /// No description provided for @precioFinalPorConfirmar.
-  ///
-  /// In es, this message translates to:
-  /// **'POR CONFIRMAR'**
-  String get precioFinalPorConfirmar;
-
-  /// No description provided for @precioFinalConfirmado.
-  ///
-  /// In es, this message translates to:
-  /// **'CONFIRMADO'**
-  String get precioFinalConfirmado;
-
-  /// No description provided for @precioFinalConfirmadoAviso.
-  ///
-  /// In es, this message translates to:
-  /// **'Confirmaste el precio final. El pago sigue siendo directo al piloto.'**
-  String get precioFinalConfirmadoAviso;
-
-  /// No description provided for @precioFinalFalloSinConexion.
-  ///
-  /// In es, this message translates to:
-  /// **'Sin conexión. No se confirmó nada; vuelve a intentarlo cuando tengas señal.'**
-  String get precioFinalFalloSinConexion;
-
-  /// No description provided for @precioFinalFalloRechazado.
-  ///
-  /// In es, this message translates to:
-  /// **'El servicio todavía no terminó, así que no se puede confirmar el precio.'**
-  String get precioFinalFalloRechazado;
-
-  /// No description provided for @precioFinalFalloDesconocido.
-  ///
-  /// In es, this message translates to:
-  /// **'No pudimos confirmar el precio final. Vuelve a intentarlo.'**
-  String get precioFinalFalloDesconocido;
-
-  /// No description provided for @precioFinalAbrirDisputa.
-  ///
-  /// In es, this message translates to:
-  /// **'Abrir un reclamo'**
-  String get precioFinalAbrirDisputa;
-
   /// No description provided for @contactoPilotoTitulo.
   ///
   /// In es, this message translates to:
@@ -1874,12 +1820,6 @@ abstract class AppLocalizations {
   /// **'hectáreas publicadas'**
   String get accesoHectareasPublicadas;
 
-  /// No description provided for @accesoPrecioFinal.
-  ///
-  /// In es, this message translates to:
-  /// **'Precio final'**
-  String get accesoPrecioFinal;
-
   /// No description provided for @accesoPudimosAbrirSesion.
   ///
   /// In es, this message translates to:
@@ -1999,12 +1939,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Comparar ofertas'**
   String get inicioCompararOfertas;
-
-  /// No description provided for @inicioVerSeguimiento.
-  ///
-  /// In es, this message translates to:
-  /// **'Ver seguimiento'**
-  String get inicioVerSeguimiento;
 
   /// No description provided for @inicioVerContrato.
   ///
@@ -2327,36 +2261,6 @@ abstract class AppLocalizations {
   /// **'Vuelve a «Solicitudes» y ábrelo de nuevo.'**
   String get seguimientoVuelveSolicitudesAbreloNuevo;
 
-  /// No description provided for @seguimientoPrecioFinal.
-  ///
-  /// In es, this message translates to:
-  /// **'Precio final'**
-  String get seguimientoPrecioFinal;
-
-  /// No description provided for @seguimientoSonMenosQueLas.
-  ///
-  /// In es, this message translates to:
-  /// **'Son {menos} menos que las publicadas ({hectareas}). El total sale de lo que el piloto ejecutó.'**
-  String seguimientoSonMenosQueLas(String menos, String hectareas);
-
-  /// No description provided for @seguimientoPagoDirectoPilotoAgrocom.
-  ///
-  /// In es, this message translates to:
-  /// **'El pago es directo al piloto. Agrocom no cobra dentro de la app.'**
-  String get seguimientoPagoDirectoPilotoAgrocom;
-
-  /// No description provided for @seguimientoReportasteProblemaCasoSoporte.
-  ///
-  /// In es, this message translates to:
-  /// **'Reportaste un problema (caso {numeroCaso}). Soporte te responde en 24 horas hábiles.'**
-  String seguimientoReportasteProblemaCasoSoporte(String numeroCaso);
-
-  /// No description provided for @seguimientoCalificacion.
-  ///
-  /// In es, this message translates to:
-  /// **'Tu calificación'**
-  String get seguimientoCalificacion;
-
   /// No description provided for @seguimientoCalificarPiloto.
   ///
   /// In es, this message translates to:
@@ -2375,60 +2279,6 @@ abstract class AppLocalizations {
   /// **'Piloto confirmado'**
   String get seguimientoPilotoConfirmado;
 
-  /// No description provided for @seguimientoInicioVuelo.
-  ///
-  /// In es, this message translates to:
-  /// **'Inicio de vuelo'**
-  String get seguimientoInicioVuelo;
-
-  /// No description provided for @seguimientoAcuerdenFechaPorChat.
-  ///
-  /// In es, this message translates to:
-  /// **'Acuerda la fecha con el piloto por el chat.'**
-  String get seguimientoAcuerdenFechaPorChat;
-
-  /// No description provided for @seguimientoCierrePrecioFinal.
-  ///
-  /// In es, this message translates to:
-  /// **'Cierre y precio final'**
-  String get seguimientoCierrePrecioFinal;
-
-  /// No description provided for @seguimientoTerminarLote.
-  ///
-  /// In es, this message translates to:
-  /// **'Al terminar el lote'**
-  String get seguimientoTerminarLote;
-
-  /// No description provided for @seguimientoHa.
-  ///
-  /// In es, this message translates to:
-  /// **' / {total} ha'**
-  String seguimientoHa(String total);
-
-  /// No description provided for @seguimientoPilotoTodaviaEmpezoAcuerden.
-  ///
-  /// In es, this message translates to:
-  /// **'El piloto todavía no empezó. Acuerda la fecha con él por el chat.'**
-  String get seguimientoPilotoTodaviaEmpezoAcuerden;
-
-  /// No description provided for @seguimientoUltimaActualizacion.
-  ///
-  /// In es, this message translates to:
-  /// **'Última actualización {ahora}'**
-  String seguimientoUltimaActualizacion(String ahora);
-
-  /// No description provided for @seguimientoPrecioFinalPagar.
-  ///
-  /// In es, this message translates to:
-  /// **'Precio final a pagar'**
-  String get seguimientoPrecioFinalPagar;
-
-  /// No description provided for @seguimientoPagasPilotoFueraApp.
-  ///
-  /// In es, this message translates to:
-  /// **'Le pagas al piloto fuera de la app.'**
-  String get seguimientoPagasPilotoFueraApp;
-
   /// No description provided for @seguimientoFoto.
   ///
   /// In es, this message translates to:
@@ -2446,66 +2296,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Chat'**
   String get seguimientoChat;
-
-  /// No description provided for @seguimientoTodaviaHayFotosPiloto.
-  ///
-  /// In es, this message translates to:
-  /// **'Todavía no hay fotos. El piloto las sube a medida que avanza, y las verás aquí.'**
-  String get seguimientoTodaviaHayFotosPiloto;
-
-  /// No description provided for @seguimientoFotoDelAvance.
-  ///
-  /// In es, this message translates to:
-  /// **'Foto del avance'**
-  String get seguimientoFotoDelAvance;
-
-  /// No description provided for @seguimientoCerrar.
-  ///
-  /// In es, this message translates to:
-  /// **'Cerrar'**
-  String get seguimientoCerrar;
-
-  /// No description provided for @seguimientoFotoDelAvance2.
-  ///
-  /// In es, this message translates to:
-  /// **'Foto del avance, {subidaEn}'**
-  String seguimientoFotoDelAvance2(String subidaEn);
-
-  /// No description provided for @seguimientoUltimaFotoDelAvance.
-  ///
-  /// In es, this message translates to:
-  /// **'Última foto del avance'**
-  String get seguimientoUltimaFotoDelAvance;
-
-  /// No description provided for @seguimientoFotoAnteriorDelAvance.
-  ///
-  /// In es, this message translates to:
-  /// **'Foto anterior del avance'**
-  String get seguimientoFotoAnteriorDelAvance;
-
-  /// No description provided for @seguimientoFotoDelAvanceToca.
-  ///
-  /// In es, this message translates to:
-  /// **'Foto del avance, {subidaEn} {subidaEn2}. Toca para ampliar'**
-  String seguimientoFotoDelAvanceToca(String subidaEn, String subidaEn2);
-
-  /// No description provided for @seguimientoHitoAvance.
-  ///
-  /// In es, this message translates to:
-  /// **'Avance {porcentaje} %'**
-  String seguimientoHitoAvance(String porcentaje);
-
-  /// No description provided for @seguimientoHitoFotos.
-  ///
-  /// In es, this message translates to:
-  /// **'{fotos, plural, =1{1 foto} other{{fotos} fotos}}{hace}'**
-  String seguimientoHitoFotos(int fotos, String hace);
-
-  /// No description provided for @seguimientoHitoHaceSufijo.
-  ///
-  /// In es, this message translates to:
-  /// **' · {hace}'**
-  String seguimientoHitoHaceSufijo(String hace);
 
   /// No description provided for @ofertasContraofertarA.
   ///
@@ -2675,132 +2465,6 @@ abstract class AppLocalizations {
   /// **'el chat'**
   String get seguimientoChat2;
 
-  /// No description provided for @seguimientoMapaDelLoteSin.
-  ///
-  /// In es, this message translates to:
-  /// **'Mapa del lote {nombre}, sin ubicación del piloto'**
-  String seguimientoMapaDelLoteSin(String nombre);
-
-  /// No description provided for @seguimientoMapaDelLoteCon.
-  ///
-  /// In es, this message translates to:
-  /// **'Mapa del lote {nombre} con la última ubicación del piloto'**
-  String seguimientoMapaDelLoteCon(String nombre);
-
-  /// No description provided for @seguimientoServicioTerminado.
-  ///
-  /// In es, this message translates to:
-  /// **'{nombre} · servicio terminado'**
-  String seguimientoServicioTerminado(String nombre);
-
-  /// No description provided for @seguimientoPrecioFinal2.
-  ///
-  /// In es, this message translates to:
-  /// **'el precio final'**
-  String get seguimientoPrecioFinal2;
-
-  /// No description provided for @seguimientoPedido.
-  ///
-  /// In es, this message translates to:
-  /// **'SOLICITUD #{id}'**
-  String seguimientoPedido(String id);
-
-  /// No description provided for @seguimientoTotalPagarPiloto.
-  ///
-  /// In es, this message translates to:
-  /// **'Total a pagar al piloto'**
-  String get seguimientoTotalPagarPiloto;
-
-  /// No description provided for @seguimientoReportarProblema.
-  ///
-  /// In es, this message translates to:
-  /// **'Reportar un problema'**
-  String get seguimientoReportarProblema;
-
-  /// No description provided for @seguimientoServicioTerminado2.
-  ///
-  /// In es, this message translates to:
-  /// **'Servicio terminado'**
-  String get seguimientoServicioTerminado2;
-
-  /// No description provided for @seguimientoServicioCurso.
-  ///
-  /// In es, this message translates to:
-  /// **'Servicio en curso'**
-  String get seguimientoServicioCurso;
-
-  /// No description provided for @seguimientoSeguimiento.
-  ///
-  /// In es, this message translates to:
-  /// **'Seguimiento'**
-  String get seguimientoSeguimiento;
-
-  /// No description provided for @seguimientoSeguimiento2.
-  ///
-  /// In es, this message translates to:
-  /// **'el seguimiento'**
-  String get seguimientoSeguimiento2;
-
-  /// No description provided for @seguimientoMasFotosDelAvance.
-  ///
-  /// In es, this message translates to:
-  /// **'Más fotos del avance'**
-  String get seguimientoMasFotosDelAvance;
-
-  /// No description provided for @seguimientoDondeEstaPiloto.
-  ///
-  /// In es, this message translates to:
-  /// **'Dónde está el piloto'**
-  String get seguimientoDondeEstaPiloto;
-
-  /// No description provided for @seguimientoNotasDelPiloto.
-  ///
-  /// In es, this message translates to:
-  /// **'Notas del piloto'**
-  String get seguimientoNotasDelPiloto;
-
-  /// No description provided for @seguimientoDeHa.
-  ///
-  /// In es, this message translates to:
-  /// **'{hechas} de {total} ha'**
-  String seguimientoDeHa(String hechas, String total);
-
-  /// No description provided for @seguimientoPropuesto.
-  ///
-  /// In es, this message translates to:
-  /// **'{precioHaPropuesto}/ha propuesto'**
-  String seguimientoPropuesto(String precioHaPropuesto);
-
-  /// No description provided for @seguimientoAcordado.
-  ///
-  /// In es, this message translates to:
-  /// **'{precioHaAcordado}/ha acordado'**
-  String seguimientoAcordado(String precioHaAcordado);
-
-  /// No description provided for @seguimientoPilotoComparteUbicacionCuando.
-  ///
-  /// In es, this message translates to:
-  /// **'El piloto comparte su ubicación cuando empieza el trabajo.'**
-  String get seguimientoPilotoComparteUbicacionCuando;
-
-  /// No description provided for @seguimientoSinUbicacionRecienteEscribele.
-  ///
-  /// In es, this message translates to:
-  /// **'Sin ubicación reciente. Escríbele por el chat si necesitas saber dónde está.'**
-  String get seguimientoSinUbicacionRecienteEscribele;
-
-  /// No description provided for @seguimientoUltimaUbicacion.
-  ///
-  /// In es, this message translates to:
-  /// **'Última ubicación {ahora}.'**
-  String seguimientoUltimaUbicacion(String ahora);
-
-  /// No description provided for @seguimientoSinUbicacionRecienteUltima.
-  ///
-  /// In es, this message translates to:
-  /// **'Sin ubicación reciente. La última fue {ahora}.'**
-  String seguimientoSinUbicacionRecienteUltima(String ahora);
-
   /// No description provided for @ofertasRondaCorta.
   ///
   /// In es, this message translates to:
@@ -2842,24 +2506,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'El piloto'**
   String get seguimientoElPiloto;
-
-  /// No description provided for @seguimientoHoraUltima.
-  ///
-  /// In es, this message translates to:
-  /// **'{hora} · ÚLTIMA'**
-  String seguimientoHoraUltima(String hora);
-
-  /// No description provided for @seguimientoFotosUnidad.
-  ///
-  /// In es, this message translates to:
-  /// **'fotos'**
-  String get seguimientoFotosUnidad;
-
-  /// No description provided for @seguimientoDelServicio.
-  ///
-  /// In es, this message translates to:
-  /// **'del servicio'**
-  String get seguimientoDelServicio;
 
   /// No description provided for @solicitarHectareasFumigar.
   ///
@@ -3238,24 +2884,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Volver'**
   String get solicitudesVolver;
-
-  /// No description provided for @solicitudesPrecioFinalPagar.
-  ///
-  /// In es, this message translates to:
-  /// **'Precio final a pagar'**
-  String get solicitudesPrecioFinalPagar;
-
-  /// No description provided for @solicitudesEjecutadas.
-  ///
-  /// In es, this message translates to:
-  /// **'{ejecutadas} ejecutadas × {precioHaVigente}/ha'**
-  String solicitudesEjecutadas(String ejecutadas, String precioHaVigente);
-
-  /// No description provided for @solicitudesPagasPilotoDirectamenteFuera.
-  ///
-  /// In es, this message translates to:
-  /// **'Le pagas al piloto directamente, fuera de la app. Agrocom no cobra ni suma nada a este monto.'**
-  String get solicitudesPagasPilotoDirectamenteFuera;
 
   /// No description provided for @solicitudesReportasteProblemaCasoSoporte.
   ///
@@ -3816,7 +3444,7 @@ abstract class AppLocalizations {
   /// No description provided for @solicitudesCuandoPilotoTerminaQueda.
   ///
   /// In es, this message translates to:
-  /// **'Cuando un piloto termina, queda guardado aquí con sus fotos y el precio final.'**
+  /// **'Cuando un servicio termina, queda guardado aquí con el monto acordado.'**
   String get solicitudesCuandoPilotoTerminaQueda;
 
   /// No description provided for @solicitudesPublicaLoteComparaLas.
@@ -4080,7 +3708,7 @@ abstract class AppLocalizations {
   /// No description provided for @publicarNotaPago.
   ///
   /// In es, this message translates to:
-  /// **'El pago se hace fuera de la app. El precio final será hectáreas ejecutadas × precio acordado.'**
+  /// **'El pago se hace fuera de la app. El monto será las hectáreas × el precio acordado.'**
   String get publicarNotaPago;
 
   /// No description provided for @publicarResumenAplicacion.
@@ -4288,7 +3916,7 @@ abstract class AppLocalizations {
   /// No description provided for @accesoPortadaPagasDetalle.
   ///
   /// In es, this message translates to:
-  /// **'Precio final = hectáreas ejecutadas × precio acordado. El pago es directo con el piloto.'**
+  /// **'Monto = hectáreas × precio acordado. El pago es directo con el piloto.'**
   String get accesoPortadaPagasDetalle;
 
   /// No description provided for @historialMesEne.
@@ -4555,108 +4183,6 @@ abstract class AppLocalizations {
   /// **'Sin un dron aprobado no llegan ofertas. Cada dron lo aprueba un administrador.'**
   String get proveedorDronSinDronAprobadoLlegan;
 
-  /// No description provided for @pagoPagoConfirmado.
-  ///
-  /// In es, this message translates to:
-  /// **'Pago confirmado. {detalle}'**
-  String pagoPagoConfirmado(String detalle);
-
-  /// No description provided for @pagoPagoConfirmado2.
-  ///
-  /// In es, this message translates to:
-  /// **'Pago confirmado'**
-  String get pagoPagoConfirmado2;
-
-  /// No description provided for @pagoQuedoRegistradoClienteHay.
-  ///
-  /// In es, this message translates to:
-  /// **'Ya quedó registrado y el cliente lo ve. No hay nada más que hacer.'**
-  String get pagoQuedoRegistradoClienteHay;
-
-  /// No description provided for @pagoPilotoConfirmoQueRecibio.
-  ///
-  /// In es, this message translates to:
-  /// **'El piloto confirmó que recibió el pago. Gracias por usar DronAgro.'**
-  String get pagoPilotoConfirmoQueRecibio;
-
-  /// No description provided for @pagoPudimosRevisarPago.
-  ///
-  /// In es, this message translates to:
-  /// **'No pudimos revisar el pago.'**
-  String get pagoPudimosRevisarPago;
-
-  /// No description provided for @pagoReintentar.
-  ///
-  /// In es, this message translates to:
-  /// **'Reintentar'**
-  String get pagoReintentar;
-
-  /// No description provided for @pagoPagoPendiente.
-  ///
-  /// In es, this message translates to:
-  /// **'Pago pendiente'**
-  String get pagoPagoPendiente;
-
-  /// No description provided for @pagoPagasPilotoDirectamenteCuando.
-  ///
-  /// In es, this message translates to:
-  /// **'Le pagas al piloto directamente. Cuando él confirme que lo recibió, lo verás aquí.'**
-  String get pagoPagasPilotoDirectamenteCuando;
-
-  /// No description provided for @pagoConfirmasQueRecibistePago.
-  ///
-  /// In es, this message translates to:
-  /// **'¿Confirmas que recibiste el pago?'**
-  String get pagoConfirmasQueRecibistePago;
-
-  /// No description provided for @pagoSoloPuedeConfirmarUna.
-  ///
-  /// In es, this message translates to:
-  /// **'Solo se puede confirmar una vez. El cliente verá que el pago quedó confirmado.'**
-  String get pagoSoloPuedeConfirmarUna;
-
-  /// No description provided for @pagoTodavia.
-  ///
-  /// In es, this message translates to:
-  /// **'Todavía no'**
-  String get pagoTodavia;
-
-  /// No description provided for @pagoRecibi.
-  ///
-  /// In es, this message translates to:
-  /// **'Sí, lo recibí'**
-  String get pagoRecibi;
-
-  /// No description provided for @pagoPagaron.
-  ///
-  /// In es, this message translates to:
-  /// **'¿Ya te pagaron?'**
-  String get pagoPagaron;
-
-  /// No description provided for @pagoClientePagaDirectamenteCuando.
-  ///
-  /// In es, this message translates to:
-  /// **'El cliente te paga directamente. Cuando lo recibas, confírmalo aquí: la app no cobra ni mueve dinero.'**
-  String get pagoClientePagaDirectamenteCuando;
-
-  /// No description provided for @pagoComoPagoOpcional.
-  ///
-  /// In es, this message translates to:
-  /// **'¿Cómo te pagó? (opcional)'**
-  String get pagoComoPagoOpcional;
-
-  /// No description provided for @pagoPudimosConfirmarPago.
-  ///
-  /// In es, this message translates to:
-  /// **'No pudimos confirmar el pago.'**
-  String get pagoPudimosConfirmarPago;
-
-  /// No description provided for @pagoRecibiPago.
-  ///
-  /// In es, this message translates to:
-  /// **'Ya recibí el pago'**
-  String get pagoRecibiPago;
-
   /// No description provided for @marketplaceAccesoFumigacionConDron.
   ///
   /// In es, this message translates to:
@@ -4800,24 +4326,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'No pudimos subir la foto. Vuelve a intentarlo.'**
   String get fotoPerfilNoSubida;
-
-  /// No description provided for @pagoNoPudimosRevisar.
-  ///
-  /// In es, this message translates to:
-  /// **'No pudimos revisar el pago. Vuelve a intentarlo.'**
-  String get pagoNoPudimosRevisar;
-
-  /// No description provided for @pagoNoPudimosConfirmar.
-  ///
-  /// In es, this message translates to:
-  /// **'No pudimos confirmar el pago. Tu confirmación no se perdió: vuelve a intentarlo.'**
-  String get pagoNoPudimosConfirmar;
-
-  /// No description provided for @pagoSoloTitular.
-  ///
-  /// In es, this message translates to:
-  /// **'Solo el titular del proveedor puede confirmar el pago. Pídele que lo haga desde su cuenta.'**
-  String get pagoSoloTitular;
 
   /// No description provided for @terrenosFotosMaximo.
   ///
@@ -6362,17 +5870,29 @@ abstract class AppLocalizations {
   /// **'Servicio'**
   String get proveedorEjecucionServicio;
 
-  /// No description provided for @proveedorEjecucionPudimosLeerTusServicios.
+  /// No description provided for @contratosErrorTitulo.
   ///
   /// In es, this message translates to:
-  /// **'No pudimos leer tus servicios'**
-  String get proveedorEjecucionPudimosLeerTusServicios;
+  /// **'No pudimos leer tus contratos'**
+  String get contratosErrorTitulo;
 
-  /// No description provided for @proveedorEjecucionCierraAbreAppQue.
+  /// No description provided for @contratosErrorDetalle.
   ///
   /// In es, this message translates to:
-  /// **'Cierra la app y vuelve a abrirla. Lo que guardaste sigue aquí.'**
-  String get proveedorEjecucionCierraAbreAppQue;
+  /// **'Algo falló de nuestro lado. Vuelve a intentarlo en un momento.'**
+  String get contratosErrorDetalle;
+
+  /// No description provided for @contratosErrorSinRed.
+  ///
+  /// In es, this message translates to:
+  /// **'Necesitamos señal para ver tus contratos. Conéctate y vuelve a intentarlo.'**
+  String get contratosErrorSinRed;
+
+  /// No description provided for @contratosActualizacionFallo.
+  ///
+  /// In es, this message translates to:
+  /// **'No pudimos actualizar. Estás viendo lo último que cargó; desliza hacia abajo para reintentar.'**
+  String get contratosActualizacionFallo;
 
   /// No description provided for @proveedorEjecucionTodaviaTienesServicioAdjudicado.
   ///
@@ -6385,18 +5905,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Cuando un cliente te elija, el servicio aparece aquí con sus datos de contacto. Desliza hacia abajo para actualizar.'**
   String get proveedorEjecucionCuandoClienteElijaServicio;
-
-  /// No description provided for @proveedorEjecucionEncontramosEsteServicio.
-  ///
-  /// In es, this message translates to:
-  /// **'No encontramos este servicio'**
-  String get proveedorEjecucionEncontramosEsteServicio;
-
-  /// No description provided for @proveedorEjecucionPuedeQueClienteHaya.
-  ///
-  /// In es, this message translates to:
-  /// **'Puede que el cliente lo haya cancelado. Vuelve a la lista y actualiza.'**
-  String get proveedorEjecucionPuedeQueClienteHaya;
 
   /// No description provided for @proveedorEjecucionPrecioAcordado.
   ///
@@ -6475,42 +5983,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Observaciones'**
   String get proveedorEjecucionObservaciones;
-
-  /// No description provided for @proveedorEjecucionMarcasteServicioEjecucion.
-  ///
-  /// In es, this message translates to:
-  /// **'Marcaste el servicio en ejecución.'**
-  String get proveedorEjecucionMarcasteServicioEjecucion;
-
-  /// No description provided for @proveedorEjecucionAvanceGuardado.
-  ///
-  /// In es, this message translates to:
-  /// **'Avance guardado.'**
-  String get proveedorEjecucionAvanceGuardado;
-
-  /// No description provided for @proveedorEjecucionServicioFinalizadoPrecioPagar.
-  ///
-  /// In es, this message translates to:
-  /// **'Servicio finalizado. El precio a pagar queda a la vista.'**
-  String get proveedorEjecucionServicioFinalizadoPrecioPagar;
-
-  /// No description provided for @proveedorEjecucionFotoGuardadaSubeSola.
-  ///
-  /// In es, this message translates to:
-  /// **'Foto guardada. Se sube sola cuando haya señal.'**
-  String get proveedorEjecucionFotoGuardadaSubeSola;
-
-  /// No description provided for @proveedorEjecucionPudimosAchicarFotoSuficiente.
-  ///
-  /// In es, this message translates to:
-  /// **'No pudimos reducir el tamaño de la foto lo suficiente. Toma otra con menos detalle.'**
-  String get proveedorEjecucionPudimosAchicarFotoSuficiente;
-
-  /// No description provided for @proveedorEjecucionPudimosGuardarloIntentaNuevo.
-  ///
-  /// In es, this message translates to:
-  /// **'No pudimos guardarlo. Vuelve a intentarlo.'**
-  String get proveedorEjecucionPudimosGuardarloIntentaNuevo;
 
   /// No description provided for @contratoRescindidoEstado.
   ///
@@ -7057,16 +6529,10 @@ abstract class AppLocalizations {
   /// **'Sin sincronizar'**
   String get componentesSyncSinSincronizar;
 
-  /// No description provided for @solicitudesAvanceHectareas.
-  ///
-  /// In es, this message translates to:
-  /// **'{ejecutadas} / {total} ha'**
-  String solicitudesAvanceHectareas(String ejecutadas, String total);
-
   /// No description provided for @permisosCamaraQuienVe.
   ///
   /// In es, this message translates to:
-  /// **'Solo las ve el equipo de Agrocom que las revisa y, en las fotos de avance, el cliente del servicio.'**
+  /// **'Solo las ve el equipo de Agrocom que las revisa y, en las fotos del chat, la otra parte del servicio.'**
   String get permisosCamaraQuienVe;
 
   /// No description provided for @permisosCamaraSin.
@@ -7078,13 +6544,13 @@ abstract class AppLocalizations {
   /// No description provided for @permisosUbicacionQuienVe.
   ///
   /// In es, this message translates to:
-  /// **'La ve el cliente del servicio en curso y, solo en un auxilio, soporte de Agrocom. Puedes desactivarla cuando quieras.'**
+  /// **'No se guarda ni se comparte con el cliente. Solo en un auxilio la ve soporte de Agrocom.'**
   String get permisosUbicacionQuienVe;
 
   /// No description provided for @permisosUbicacionSin.
   ///
   /// In es, this message translates to:
-  /// **'Sin la ubicación no puedes compartir tu posición con el cliente ni avisar dónde estás en un auxilio.'**
+  /// **'Sin la ubicación no verás la distancia a cada lote ni podrás avisar dónde estás en un auxilio.'**
   String get permisosUbicacionSin;
 
   /// No description provided for @permisosNotificacionesQuienVe.
@@ -8146,7 +7612,7 @@ abstract class AppLocalizations {
   /// No description provided for @capacidadesClienteSeguir.
   ///
   /// In es, this message translates to:
-  /// **'Sigue el servicio con fotos, avance y chat.'**
+  /// **'Habla con el piloto por el chat y consulta tu contrato.'**
   String get capacidadesClienteSeguir;
 
   /// No description provided for @capacidadesClienteCalificar.
@@ -8796,18 +8262,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Qué se conserva'**
   String get cuentaEliminarQueSeConserva;
-
-  /// No description provided for @cuentaEliminarPendientes.
-  ///
-  /// In es, this message translates to:
-  /// **'Primero sincroniza lo que registraste en el lote: tienes {cantidad, plural, =1{1 registro} other{{cantidad} registros}} sin subir. Hazlo con señal y vuelve aquí.'**
-  String cuentaEliminarPendientes(int cantidad);
-
-  /// No description provided for @cuentaEliminarSincronizarAhora.
-  ///
-  /// In es, this message translates to:
-  /// **'Sincronizar ahora'**
-  String get cuentaEliminarSincronizarAhora;
 
   /// No description provided for @cuentaBotonEnCurso.
   ///
@@ -9470,7 +8924,7 @@ abstract class AppLocalizations {
   /// No description provided for @avisosCanalOfertasDetalle.
   ///
   /// In es, this message translates to:
-  /// **'Precios que recibes, respuestas y adjudicaciones'**
+  /// **'Precios que recibes, respuestas, adjudicaciones y el cierre del contrato'**
   String get avisosCanalOfertasDetalle;
 
   /// No description provided for @avisosCanalMensajes.
@@ -9484,18 +8938,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Chat con la otra parte del servicio'**
   String get avisosCanalMensajesDetalle;
-
-  /// No description provided for @avisosCanalEjecucion.
-  ///
-  /// In es, this message translates to:
-  /// **'Ejecución del servicio'**
-  String get avisosCanalEjecucion;
-
-  /// No description provided for @avisosCanalEjecucionDetalle.
-  ///
-  /// In es, this message translates to:
-  /// **'Inicio, avance, cierre y precio final'**
-  String get avisosCanalEjecucionDetalle;
 
   /// No description provided for @avisosCanalCuenta.
   ///
@@ -9983,174 +9425,6 @@ abstract class AppLocalizations {
   /// **'En conversación'**
   String get pilotoColaConversacion;
 
-  /// No description provided for @preparacionTitulo.
-  ///
-  /// In es, this message translates to:
-  /// **'Preparación del equipo'**
-  String get preparacionTitulo;
-
-  /// No description provided for @preparacionIntro.
-  ///
-  /// In es, this message translates to:
-  /// **'Revisa tu equipo antes de salir al lote. Es una guía tuya: no te impide ofertar ni iniciar un servicio.'**
-  String get preparacionIntro;
-
-  /// No description provided for @preparacionProgreso.
-  ///
-  /// In es, this message translates to:
-  /// **'{hechos} de {total} listos'**
-  String preparacionProgreso(int hechos, int total);
-
-  /// No description provided for @preparacionCompleta.
-  ///
-  /// In es, this message translates to:
-  /// **'Todo listo para salir'**
-  String get preparacionCompleta;
-
-  /// No description provided for @preparacionReiniciar.
-  ///
-  /// In es, this message translates to:
-  /// **'Empezar de nuevo'**
-  String get preparacionReiniciar;
-
-  /// No description provided for @preparacionNoGuardo.
-  ///
-  /// In es, this message translates to:
-  /// **'No pudimos guardar el último cambio en tu teléfono. Lo ves aquí, pero puede perderse al cerrar la app.'**
-  String get preparacionNoGuardo;
-
-  /// No description provided for @preparacionAcceso.
-  ///
-  /// In es, this message translates to:
-  /// **'Antes de salir'**
-  String get preparacionAcceso;
-
-  /// No description provided for @preparacionAccesoDetalle.
-  ///
-  /// In es, this message translates to:
-  /// **'Revisa baterías, tanque, boquillas y clima'**
-  String get preparacionAccesoDetalle;
-
-  /// No description provided for @preparacionBaterias.
-  ///
-  /// In es, this message translates to:
-  /// **'Baterías cargadas'**
-  String get preparacionBaterias;
-
-  /// No description provided for @preparacionBateriasDetalle.
-  ///
-  /// In es, this message translates to:
-  /// **'Las del dron y las de repuesto, con el cargador a mano'**
-  String get preparacionBateriasDetalle;
-
-  /// No description provided for @preparacionTanque.
-  ///
-  /// In es, this message translates to:
-  /// **'Tanque limpio y con el producto'**
-  String get preparacionTanque;
-
-  /// No description provided for @preparacionTanqueDetalle.
-  ///
-  /// In es, this message translates to:
-  /// **'Sin residuos de otra aplicación y con la mezcla lista'**
-  String get preparacionTanqueDetalle;
-
-  /// No description provided for @preparacionBoquillas.
-  ///
-  /// In es, this message translates to:
-  /// **'Boquillas limpias'**
-  String get preparacionBoquillas;
-
-  /// No description provided for @preparacionBoquillasDetalle.
-  ///
-  /// In es, this message translates to:
-  /// **'Sin tapones y con el caudal que pide la aplicación'**
-  String get preparacionBoquillasDetalle;
-
-  /// No description provided for @preparacionMandoRc.
-  ///
-  /// In es, this message translates to:
-  /// **'Mando RC cargado y enlazado'**
-  String get preparacionMandoRc;
-
-  /// No description provided for @preparacionMandoRcDetalle.
-  ///
-  /// In es, this message translates to:
-  /// **'Con batería y conectado al dron'**
-  String get preparacionMandoRcDetalle;
-
-  /// No description provided for @preparacionDron.
-  ///
-  /// In es, this message translates to:
-  /// **'Dron y hélices revisados'**
-  String get preparacionDron;
-
-  /// No description provided for @preparacionDronDetalle.
-  ///
-  /// In es, this message translates to:
-  /// **'Hélices sin daño, brazos firmes y software al día'**
-  String get preparacionDronDetalle;
-
-  /// No description provided for @preparacionEpp.
-  ///
-  /// In es, this message translates to:
-  /// **'Equipo de protección puesto'**
-  String get preparacionEpp;
-
-  /// No description provided for @preparacionEppDetalle.
-  ///
-  /// In es, this message translates to:
-  /// **'Guantes, mascarilla, lentes y ropa adecuada'**
-  String get preparacionEppDetalle;
-
-  /// No description provided for @preparacionDocumentos.
-  ///
-  /// In es, this message translates to:
-  /// **'Documentos al día'**
-  String get preparacionDocumentos;
-
-  /// No description provided for @preparacionDocumentosDetalle.
-  ///
-  /// In es, this message translates to:
-  /// **'Licencia, registro del dron y seguro vigentes'**
-  String get preparacionDocumentosDetalle;
-
-  /// No description provided for @preparacionClima.
-  ///
-  /// In es, this message translates to:
-  /// **'Viento y lluvia revisados'**
-  String get preparacionClima;
-
-  /// No description provided for @preparacionClimaDetalle.
-  ///
-  /// In es, this message translates to:
-  /// **'Sin viento fuerte ni lluvia en el lote'**
-  String get preparacionClimaDetalle;
-
-  /// No description provided for @preparacionPronostico.
-  ///
-  /// In es, this message translates to:
-  /// **'Pronóstico de las próximas horas'**
-  String get preparacionPronostico;
-
-  /// No description provided for @preparacionPronosticoDetalle.
-  ///
-  /// In es, this message translates to:
-  /// **'Que el clima aguante lo que dura la aplicación'**
-  String get preparacionPronosticoDetalle;
-
-  /// No description provided for @preparacionListaTitulo.
-  ///
-  /// In es, this message translates to:
-  /// **'Lista de revisión'**
-  String get preparacionListaTitulo;
-
-  /// No description provided for @trabajoServiciosEnCurso.
-  ///
-  /// In es, this message translates to:
-  /// **'{cantidad, plural, =1{1 en curso} other{{cantidad} en curso}}'**
-  String trabajoServiciosEnCurso(int cantidad);
-
   /// No description provided for @trabajoOfertasPorResponder.
   ///
   /// In es, this message translates to:
@@ -10180,12 +9454,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'El cliente'**
   String get trabajoChatAutorCliente;
-
-  /// No description provided for @trabajoCargandoServicio.
-  ///
-  /// In es, this message translates to:
-  /// **'Cargando el servicio…'**
-  String get trabajoCargandoServicio;
 
   /// No description provided for @trabajoNotificacionesFiltros.
   ///
@@ -11105,16 +10373,6 @@ abstract class AppLocalizations {
   /// **'de {total} ha'**
   String listaDeHectareas(String total);
 
-  /// No description provided for @listaAvanceSemantica.
-  ///
-  /// In es, this message translates to:
-  /// **'Avance: {ejecutadas} de {total} ha, {porcentaje} %'**
-  String listaAvanceSemantica(
-    String ejecutadas,
-    String total,
-    String porcentaje,
-  );
-
   /// No description provided for @listaTotalSemantica.
   ///
   /// In es, this message translates to:
@@ -11148,7 +10406,7 @@ abstract class AppLocalizations {
   /// No description provided for @serviciosFiltroVacioEnCursoDetalle.
   ///
   /// In es, this message translates to:
-  /// **'Cuando el cliente te elija, el servicio aparece aquí para trabajarlo sin señal.'**
+  /// **'Cuando el cliente te elija, el contrato aparece aquí con sus datos.'**
   String get serviciosFiltroVacioEnCursoDetalle;
 
   /// No description provided for @serviciosFiltroVacioTerminados.
@@ -11160,7 +10418,7 @@ abstract class AppLocalizations {
   /// No description provided for @serviciosFiltroVacioTerminadosDetalle.
   ///
   /// In es, this message translates to:
-  /// **'Al cerrar un servicio con sus hectáreas, queda aquí con el precio final.'**
+  /// **'Cuando un contrato termina o se rescinde, queda aquí.'**
   String get serviciosFiltroVacioTerminadosDetalle;
 
   /// No description provided for @seguimientoContratoEnEjecucion.
@@ -11186,12 +10444,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Contrato rescindido'**
   String get seguimientoContratoRescindido;
-
-  /// No description provided for @seguimientoContratoDetalle.
-  ///
-  /// In es, this message translates to:
-  /// **'Coordinen en persona y por el chat cómo trabajar el lote.'**
-  String get seguimientoContratoDetalle;
 
   /// No description provided for @seguimientoPeriodoAcordado.
   ///

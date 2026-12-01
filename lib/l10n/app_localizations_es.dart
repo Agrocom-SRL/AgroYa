@@ -433,10 +433,6 @@ class AppLocalizationsEs extends AppLocalizations {
       'Nuevas solicitudes en tus zonas, mensajes y ofertas';
 
   @override
-  String get perfilProveedorCerrarSesionDetalle =>
-      'Lo que aún no se subió se conserva en este teléfono';
-
-  @override
   String get perfilPublicoTitulo => 'Perfil del piloto';
 
   @override
@@ -775,34 +771,6 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get precioFinalConfirmar => 'Confirmar precio final';
-
-  @override
-  String get precioFinalPorConfirmar => 'POR CONFIRMAR';
-
-  @override
-  String get precioFinalConfirmado => 'CONFIRMADO';
-
-  @override
-  String get precioFinalConfirmadoAviso =>
-      'Confirmaste el precio final. El pago sigue siendo directo al piloto.';
-
-  @override
-  String get precioFinalFalloSinConexion =>
-      'Sin conexión. No se confirmó nada; vuelve a intentarlo cuando tengas señal.';
-
-  @override
-  String get precioFinalFalloRechazado =>
-      'El servicio todavía no terminó, así que no se puede confirmar el precio.';
-
-  @override
-  String get precioFinalFalloDesconocido =>
-      'No pudimos confirmar el precio final. Vuelve a intentarlo.';
-
-  @override
-  String get precioFinalAbrirDisputa => 'Abrir un reclamo';
-
-  @override
   String get contactoPilotoTitulo => 'Persona de contacto';
 
   @override
@@ -1097,9 +1065,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get accesoHectareasPublicadas => 'hectáreas publicadas';
 
   @override
-  String get accesoPrecioFinal => 'Precio final';
-
-  @override
   String get accesoPudimosAbrirSesion => 'No pudimos abrir tu sesión';
 
   @override
@@ -1165,9 +1130,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get inicioCompararOfertas => 'Comparar ofertas';
-
-  @override
-  String get inicioVerSeguimiento => 'Ver seguimiento';
 
   @override
   String get inicioVerContrato => 'Ver contrato';
@@ -1374,26 +1336,6 @@ class AppLocalizationsEs extends AppLocalizations {
       'Vuelve a «Solicitudes» y ábrelo de nuevo.';
 
   @override
-  String get seguimientoPrecioFinal => 'Precio final';
-
-  @override
-  String seguimientoSonMenosQueLas(String menos, String hectareas) {
-    return 'Son $menos menos que las publicadas ($hectareas). El total sale de lo que el piloto ejecutó.';
-  }
-
-  @override
-  String get seguimientoPagoDirectoPilotoAgrocom =>
-      'El pago es directo al piloto. Agrocom no cobra dentro de la app.';
-
-  @override
-  String seguimientoReportasteProblemaCasoSoporte(String numeroCaso) {
-    return 'Reportaste un problema (caso $numeroCaso). Soporte te responde en 24 horas hábiles.';
-  }
-
-  @override
-  String get seguimientoCalificacion => 'Tu calificación';
-
-  @override
   String get seguimientoCalificarPiloto => 'Calificar al piloto';
 
   @override
@@ -1402,40 +1344,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get seguimientoPilotoConfirmado => 'Piloto confirmado';
-
-  @override
-  String get seguimientoInicioVuelo => 'Inicio de vuelo';
-
-  @override
-  String get seguimientoAcuerdenFechaPorChat =>
-      'Acuerda la fecha con el piloto por el chat.';
-
-  @override
-  String get seguimientoCierrePrecioFinal => 'Cierre y precio final';
-
-  @override
-  String get seguimientoTerminarLote => 'Al terminar el lote';
-
-  @override
-  String seguimientoHa(String total) {
-    return ' / $total ha';
-  }
-
-  @override
-  String get seguimientoPilotoTodaviaEmpezoAcuerden =>
-      'El piloto todavía no empezó. Acuerda la fecha con él por el chat.';
-
-  @override
-  String seguimientoUltimaActualizacion(String ahora) {
-    return 'Última actualización $ahora';
-  }
-
-  @override
-  String get seguimientoPrecioFinalPagar => 'Precio final a pagar';
-
-  @override
-  String get seguimientoPagasPilotoFueraApp =>
-      'Le pagas al piloto fuera de la app.';
 
   @override
   String seguimientoFoto(String nombre) {
@@ -1447,53 +1355,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get seguimientoChat => 'Chat';
-
-  @override
-  String get seguimientoTodaviaHayFotosPiloto =>
-      'Todavía no hay fotos. El piloto las sube a medida que avanza, y las verás aquí.';
-
-  @override
-  String get seguimientoFotoDelAvance => 'Foto del avance';
-
-  @override
-  String get seguimientoCerrar => 'Cerrar';
-
-  @override
-  String seguimientoFotoDelAvance2(String subidaEn) {
-    return 'Foto del avance, $subidaEn';
-  }
-
-  @override
-  String get seguimientoUltimaFotoDelAvance => 'Última foto del avance';
-
-  @override
-  String get seguimientoFotoAnteriorDelAvance => 'Foto anterior del avance';
-
-  @override
-  String seguimientoFotoDelAvanceToca(String subidaEn, String subidaEn2) {
-    return 'Foto del avance, $subidaEn $subidaEn2. Toca para ampliar';
-  }
-
-  @override
-  String seguimientoHitoAvance(String porcentaje) {
-    return 'Avance $porcentaje %';
-  }
-
-  @override
-  String seguimientoHitoFotos(int fotos, String hace) {
-    String _temp0 = intl.Intl.pluralLogic(
-      fotos,
-      locale: localeName,
-      other: '$fotos fotos',
-      one: '1 foto',
-    );
-    return '$_temp0$hace';
-  }
-
-  @override
-  String seguimientoHitoHaceSufijo(String hace) {
-    return ' · $hace';
-  }
 
   @override
   String ofertasContraofertarA(String nombre) {
@@ -1606,89 +1467,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get seguimientoChat2 => 'el chat';
 
   @override
-  String seguimientoMapaDelLoteSin(String nombre) {
-    return 'Mapa del lote $nombre, sin ubicación del piloto';
-  }
-
-  @override
-  String seguimientoMapaDelLoteCon(String nombre) {
-    return 'Mapa del lote $nombre con la última ubicación del piloto';
-  }
-
-  @override
-  String seguimientoServicioTerminado(String nombre) {
-    return '$nombre · servicio terminado';
-  }
-
-  @override
-  String get seguimientoPrecioFinal2 => 'el precio final';
-
-  @override
-  String seguimientoPedido(String id) {
-    return 'SOLICITUD #$id';
-  }
-
-  @override
-  String get seguimientoTotalPagarPiloto => 'Total a pagar al piloto';
-
-  @override
-  String get seguimientoReportarProblema => 'Reportar un problema';
-
-  @override
-  String get seguimientoServicioTerminado2 => 'Servicio terminado';
-
-  @override
-  String get seguimientoServicioCurso => 'Servicio en curso';
-
-  @override
-  String get seguimientoSeguimiento => 'Seguimiento';
-
-  @override
-  String get seguimientoSeguimiento2 => 'el seguimiento';
-
-  @override
-  String get seguimientoMasFotosDelAvance => 'Más fotos del avance';
-
-  @override
-  String get seguimientoDondeEstaPiloto => 'Dónde está el piloto';
-
-  @override
-  String get seguimientoNotasDelPiloto => 'Notas del piloto';
-
-  @override
-  String seguimientoDeHa(String hechas, String total) {
-    return '$hechas de $total ha';
-  }
-
-  @override
-  String seguimientoPropuesto(String precioHaPropuesto) {
-    return '$precioHaPropuesto/ha propuesto';
-  }
-
-  @override
-  String seguimientoAcordado(String precioHaAcordado) {
-    return '$precioHaAcordado/ha acordado';
-  }
-
-  @override
-  String get seguimientoPilotoComparteUbicacionCuando =>
-      'El piloto comparte su ubicación cuando empieza el trabajo.';
-
-  @override
-  String get seguimientoSinUbicacionRecienteEscribele =>
-      'Sin ubicación reciente. Escríbele por el chat si necesitas saber dónde está.';
-
-  @override
-  String seguimientoUltimaUbicacion(String ahora) {
-    return 'Última ubicación $ahora.';
-  }
-
-  @override
-  String seguimientoSinUbicacionRecienteUltima(String ahora) {
-    return 'Sin ubicación reciente. La última fue $ahora.';
-  }
-
-  @override
   String ofertasRondaCorta(int numero, int maximo) {
     return 'R$numero/$maximo';
   }
@@ -1720,17 +1498,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get seguimientoElPiloto => 'El piloto';
-
-  @override
-  String seguimientoHoraUltima(String hora) {
-    return '$hora · ÚLTIMA';
-  }
-
-  @override
-  String get seguimientoFotosUnidad => 'fotos';
-
-  @override
-  String get seguimientoDelServicio => 'del servicio';
 
   @override
   String get solicitarHectareasFumigar => 'Hectáreas a fumigar';
@@ -1938,18 +1705,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get solicitudesVolver => 'Volver';
-
-  @override
-  String get solicitudesPrecioFinalPagar => 'Precio final a pagar';
-
-  @override
-  String solicitudesEjecutadas(String ejecutadas, String precioHaVigente) {
-    return '$ejecutadas ejecutadas × $precioHaVigente/ha';
-  }
-
-  @override
-  String get solicitudesPagasPilotoDirectamenteFuera =>
-      'Le pagas al piloto directamente, fuera de la app. Agrocom no cobra ni suma nada a este monto.';
 
   @override
   String solicitudesReportasteProblemaCasoSoporte(
@@ -2296,7 +2051,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get solicitudesCuandoPilotoTerminaQueda =>
-      'Cuando un piloto termina, queda guardado aquí con sus fotos y el precio final.';
+      'Cuando un servicio termina, queda guardado aquí con el monto acordado.';
 
   @override
   String get solicitudesPublicaLoteComparaLas =>
@@ -2456,7 +2211,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get publicarNotaPago =>
-      'El pago se hace fuera de la app. El precio final será hectáreas ejecutadas × precio acordado.';
+      'El pago se hace fuera de la app. El monto será las hectáreas × el precio acordado.';
 
   @override
   String get publicarResumenAplicacion => 'Aplicación';
@@ -2628,7 +2383,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get accesoPortadaPagasDetalle =>
-      'Precio final = hectáreas ejecutadas × precio acordado. El pago es directo con el piloto.';
+      'Monto = hectáreas × precio acordado. El pago es directo con el piloto.';
 
   @override
   String get historialMesEne => 'Ene';
@@ -2805,65 +2560,6 @@ class AppLocalizationsEs extends AppLocalizations {
       'Sin un dron aprobado no llegan ofertas. Cada dron lo aprueba un administrador.';
 
   @override
-  String pagoPagoConfirmado(String detalle) {
-    return 'Pago confirmado. $detalle';
-  }
-
-  @override
-  String get pagoPagoConfirmado2 => 'Pago confirmado';
-
-  @override
-  String get pagoQuedoRegistradoClienteHay =>
-      'Ya quedó registrado y el cliente lo ve. No hay nada más que hacer.';
-
-  @override
-  String get pagoPilotoConfirmoQueRecibio =>
-      'El piloto confirmó que recibió el pago. Gracias por usar DronAgro.';
-
-  @override
-  String get pagoPudimosRevisarPago => 'No pudimos revisar el pago.';
-
-  @override
-  String get pagoReintentar => 'Reintentar';
-
-  @override
-  String get pagoPagoPendiente => 'Pago pendiente';
-
-  @override
-  String get pagoPagasPilotoDirectamenteCuando =>
-      'Le pagas al piloto directamente. Cuando él confirme que lo recibió, lo verás aquí.';
-
-  @override
-  String get pagoConfirmasQueRecibistePago =>
-      '¿Confirmas que recibiste el pago?';
-
-  @override
-  String get pagoSoloPuedeConfirmarUna =>
-      'Solo se puede confirmar una vez. El cliente verá que el pago quedó confirmado.';
-
-  @override
-  String get pagoTodavia => 'Todavía no';
-
-  @override
-  String get pagoRecibi => 'Sí, lo recibí';
-
-  @override
-  String get pagoPagaron => '¿Ya te pagaron?';
-
-  @override
-  String get pagoClientePagaDirectamenteCuando =>
-      'El cliente te paga directamente. Cuando lo recibas, confírmalo aquí: la app no cobra ni mueve dinero.';
-
-  @override
-  String get pagoComoPagoOpcional => '¿Cómo te pagó? (opcional)';
-
-  @override
-  String get pagoPudimosConfirmarPago => 'No pudimos confirmar el pago.';
-
-  @override
-  String get pagoRecibiPago => 'Ya recibí el pago';
-
-  @override
   String get marketplaceAccesoFumigacionConDron => 'Fumigación con dron';
 
   @override
@@ -2948,18 +2644,6 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get fotoPerfilNoSubida =>
       'No pudimos subir la foto. Vuelve a intentarlo.';
-
-  @override
-  String get pagoNoPudimosRevisar =>
-      'No pudimos revisar el pago. Vuelve a intentarlo.';
-
-  @override
-  String get pagoNoPudimosConfirmar =>
-      'No pudimos confirmar el pago. Tu confirmación no se perdió: vuelve a intentarlo.';
-
-  @override
-  String get pagoSoloTitular =>
-      'Solo el titular del proveedor puede confirmar el pago. Pídele que lo haga desde su cuenta.';
 
   @override
   String terrenosFotosMaximo(int maximo) {
@@ -3925,12 +3609,19 @@ class AppLocalizationsEs extends AppLocalizations {
   String get proveedorEjecucionServicio => 'Servicio';
 
   @override
-  String get proveedorEjecucionPudimosLeerTusServicios =>
-      'No pudimos leer tus servicios';
+  String get contratosErrorTitulo => 'No pudimos leer tus contratos';
 
   @override
-  String get proveedorEjecucionCierraAbreAppQue =>
-      'Cierra la app y vuelve a abrirla. Lo que guardaste sigue aquí.';
+  String get contratosErrorDetalle =>
+      'Algo falló de nuestro lado. Vuelve a intentarlo en un momento.';
+
+  @override
+  String get contratosErrorSinRed =>
+      'Necesitamos señal para ver tus contratos. Conéctate y vuelve a intentarlo.';
+
+  @override
+  String get contratosActualizacionFallo =>
+      'No pudimos actualizar. Estás viendo lo último que cargó; desliza hacia abajo para reintentar.';
 
   @override
   String get proveedorEjecucionTodaviaTienesServicioAdjudicado =>
@@ -3939,14 +3630,6 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get proveedorEjecucionCuandoClienteElijaServicio =>
       'Cuando un cliente te elija, el servicio aparece aquí con sus datos de contacto. Desliza hacia abajo para actualizar.';
-
-  @override
-  String get proveedorEjecucionEncontramosEsteServicio =>
-      'No encontramos este servicio';
-
-  @override
-  String get proveedorEjecucionPuedeQueClienteHaya =>
-      'Puede que el cliente lo haya cancelado. Vuelve a la lista y actualiza.';
 
   @override
   String get proveedorEjecucionPrecioAcordado => 'Precio acordado';
@@ -3990,29 +3673,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get proveedorEjecucionObservaciones => 'Observaciones';
-
-  @override
-  String get proveedorEjecucionMarcasteServicioEjecucion =>
-      'Marcaste el servicio en ejecución.';
-
-  @override
-  String get proveedorEjecucionAvanceGuardado => 'Avance guardado.';
-
-  @override
-  String get proveedorEjecucionServicioFinalizadoPrecioPagar =>
-      'Servicio finalizado. El precio a pagar queda a la vista.';
-
-  @override
-  String get proveedorEjecucionFotoGuardadaSubeSola =>
-      'Foto guardada. Se sube sola cuando haya señal.';
-
-  @override
-  String get proveedorEjecucionPudimosAchicarFotoSuficiente =>
-      'No pudimos reducir el tamaño de la foto lo suficiente. Toma otra con menos detalle.';
-
-  @override
-  String get proveedorEjecucionPudimosGuardarloIntentaNuevo =>
-      'No pudimos guardarlo. Vuelve a intentarlo.';
 
   @override
   String get contratoRescindidoEstado => 'Contrato rescindido';
@@ -4393,13 +4053,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String get componentesSyncSinSincronizar => 'Sin sincronizar';
 
   @override
-  String solicitudesAvanceHectareas(String ejecutadas, String total) {
-    return '$ejecutadas / $total ha';
-  }
-
-  @override
   String get permisosCamaraQuienVe =>
-      'Solo las ve el equipo de Agrocom que las revisa y, en las fotos de avance, el cliente del servicio.';
+      'Solo las ve el equipo de Agrocom que las revisa y, en las fotos del chat, la otra parte del servicio.';
 
   @override
   String get permisosCamaraSin =>
@@ -4407,11 +4062,11 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get permisosUbicacionQuienVe =>
-      'La ve el cliente del servicio en curso y, solo en un auxilio, soporte de Agrocom. Puedes desactivarla cuando quieras.';
+      'No se guarda ni se comparte con el cliente. Solo en un auxilio la ve soporte de Agrocom.';
 
   @override
   String get permisosUbicacionSin =>
-      'Sin la ubicación no puedes compartir tu posición con el cliente ni avisar dónde estás en un auxilio.';
+      'Sin la ubicación no verás la distancia a cada lote ni podrás avisar dónde estás en un auxilio.';
 
   @override
   String get permisosNotificacionesQuienVe =>
@@ -5051,7 +4706,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get capacidadesClienteSeguir =>
-      'Sigue el servicio con fotos, avance y chat.';
+      'Habla con el piloto por el chat y consulta tu contrato.';
 
   @override
   String get capacidadesClienteCalificar => 'Califica al piloto al terminar.';
@@ -5451,20 +5106,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get cuentaEliminarQueSeConserva => 'Qué se conserva';
-
-  @override
-  String cuentaEliminarPendientes(int cantidad) {
-    String _temp0 = intl.Intl.pluralLogic(
-      cantidad,
-      locale: localeName,
-      other: '$cantidad registros',
-      one: '1 registro',
-    );
-    return 'Primero sincroniza lo que registraste en el lote: tienes $_temp0 sin subir. Hazlo con señal y vuelve aquí.';
-  }
-
-  @override
-  String get cuentaEliminarSincronizarAhora => 'Sincronizar ahora';
 
   @override
   String cuentaBotonEnCurso(String texto) {
@@ -5895,7 +5536,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get avisosCanalOfertasDetalle =>
-      'Precios que recibes, respuestas y adjudicaciones';
+      'Precios que recibes, respuestas, adjudicaciones y el cierre del contrato';
 
   @override
   String get avisosCanalMensajes => 'Mensajes';
@@ -5903,13 +5544,6 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get avisosCanalMensajesDetalle =>
       'Chat con la otra parte del servicio';
-
-  @override
-  String get avisosCanalEjecucion => 'Ejecución del servicio';
-
-  @override
-  String get avisosCanalEjecucionDetalle =>
-      'Inicio, avance, cierre y precio final';
 
   @override
   String get avisosCanalCuenta => 'Cuenta y notificaciones';
@@ -6221,111 +5855,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get pilotoColaConversacion => 'En conversación';
 
   @override
-  String get preparacionTitulo => 'Preparación del equipo';
-
-  @override
-  String get preparacionIntro =>
-      'Revisa tu equipo antes de salir al lote. Es una guía tuya: no te impide ofertar ni iniciar un servicio.';
-
-  @override
-  String preparacionProgreso(int hechos, int total) {
-    return '$hechos de $total listos';
-  }
-
-  @override
-  String get preparacionCompleta => 'Todo listo para salir';
-
-  @override
-  String get preparacionReiniciar => 'Empezar de nuevo';
-
-  @override
-  String get preparacionNoGuardo =>
-      'No pudimos guardar el último cambio en tu teléfono. Lo ves aquí, pero puede perderse al cerrar la app.';
-
-  @override
-  String get preparacionAcceso => 'Antes de salir';
-
-  @override
-  String get preparacionAccesoDetalle =>
-      'Revisa baterías, tanque, boquillas y clima';
-
-  @override
-  String get preparacionBaterias => 'Baterías cargadas';
-
-  @override
-  String get preparacionBateriasDetalle =>
-      'Las del dron y las de repuesto, con el cargador a mano';
-
-  @override
-  String get preparacionTanque => 'Tanque limpio y con el producto';
-
-  @override
-  String get preparacionTanqueDetalle =>
-      'Sin residuos de otra aplicación y con la mezcla lista';
-
-  @override
-  String get preparacionBoquillas => 'Boquillas limpias';
-
-  @override
-  String get preparacionBoquillasDetalle =>
-      'Sin tapones y con el caudal que pide la aplicación';
-
-  @override
-  String get preparacionMandoRc => 'Mando RC cargado y enlazado';
-
-  @override
-  String get preparacionMandoRcDetalle => 'Con batería y conectado al dron';
-
-  @override
-  String get preparacionDron => 'Dron y hélices revisados';
-
-  @override
-  String get preparacionDronDetalle =>
-      'Hélices sin daño, brazos firmes y software al día';
-
-  @override
-  String get preparacionEpp => 'Equipo de protección puesto';
-
-  @override
-  String get preparacionEppDetalle =>
-      'Guantes, mascarilla, lentes y ropa adecuada';
-
-  @override
-  String get preparacionDocumentos => 'Documentos al día';
-
-  @override
-  String get preparacionDocumentosDetalle =>
-      'Licencia, registro del dron y seguro vigentes';
-
-  @override
-  String get preparacionClima => 'Viento y lluvia revisados';
-
-  @override
-  String get preparacionClimaDetalle =>
-      'Sin viento fuerte ni lluvia en el lote';
-
-  @override
-  String get preparacionPronostico => 'Pronóstico de las próximas horas';
-
-  @override
-  String get preparacionPronosticoDetalle =>
-      'Que el clima aguante lo que dura la aplicación';
-
-  @override
-  String get preparacionListaTitulo => 'Lista de revisión';
-
-  @override
-  String trabajoServiciosEnCurso(int cantidad) {
-    String _temp0 = intl.Intl.pluralLogic(
-      cantidad,
-      locale: localeName,
-      other: '$cantidad en curso',
-      one: '1 en curso',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String trabajoOfertasPorResponder(int cantidad) {
     String _temp0 = intl.Intl.pluralLogic(
       cantidad,
@@ -6347,9 +5876,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get trabajoChatAutorCliente => 'El cliente';
-
-  @override
-  String get trabajoCargandoServicio => 'Cargando el servicio…';
 
   @override
   String get trabajoNotificacionesFiltros => 'Qué solicitudes te llegan';
@@ -6880,15 +6406,6 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String listaAvanceSemantica(
-    String ejecutadas,
-    String total,
-    String porcentaje,
-  ) {
-    return 'Avance: $ejecutadas de $total ha, $porcentaje %';
-  }
-
-  @override
   String listaTotalSemantica(String monto) {
     return 'Total: $monto';
   }
@@ -6907,7 +6424,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get serviciosFiltroVacioEnCursoDetalle =>
-      'Cuando el cliente te elija, el servicio aparece aquí para trabajarlo sin señal.';
+      'Cuando el cliente te elija, el contrato aparece aquí con sus datos.';
 
   @override
   String get serviciosFiltroVacioTerminados =>
@@ -6915,7 +6432,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get serviciosFiltroVacioTerminadosDetalle =>
-      'Al cerrar un servicio con sus hectáreas, queda aquí con el precio final.';
+      'Cuando un contrato termina o se rescinde, queda aquí.';
 
   @override
   String get seguimientoContratoEnEjecucion => 'Contrato en ejecución';
@@ -6928,10 +6445,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get seguimientoContratoRescindido => 'Contrato rescindido';
-
-  @override
-  String get seguimientoContratoDetalle =>
-      'Coordinen en persona y por el chat cómo trabajar el lote.';
 
   @override
   String seguimientoPeriodoAcordado(String desde, String hasta) {
