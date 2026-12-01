@@ -62,7 +62,7 @@ class BotonSecundarioCampo extends StatelessWidget {
         onPressed: enviando ? null : onPressed,
         style: OutlinedButton.styleFrom(
           foregroundColor: color,
-          disabledForegroundColor: color,
+          disabledForegroundColor: enviando ? color : null,
           minimumSize: Size(64, tema.altoBotonSecundario),
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
           side: BorderSide(color: borde, width: grosor),

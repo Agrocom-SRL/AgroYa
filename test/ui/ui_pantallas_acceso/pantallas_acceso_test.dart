@@ -371,7 +371,7 @@ void main() {
       expect(elegido, RolElegido.piloto);
     });
 
-    testWidgets('el botón avisa que está en curso mientras carga', (
+    testWidgets('el botón anuncia Enviando… mientras carga', (
       tester,
     ) async {
       await _montar(
@@ -382,7 +382,7 @@ void main() {
           cargando: true,
         ),
       );
-      expect(find.bySemanticsLabel(RegExp('en curso')), findsOneWidget);
+      expect(find.bySemanticsLabel('Enviando…'), findsOneWidget);
     });
   });
 
