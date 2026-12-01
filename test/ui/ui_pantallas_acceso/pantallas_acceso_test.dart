@@ -500,9 +500,9 @@ void main() {
         await escribir('Correo de respaldo', 'rodrigo.suarez@correo.bo');
         await continuar();
         expect(find.text('2 de 4'), findsOneWidget);
-        await escribir('Número de licencia de piloto', 'LIC-2291');
-        await fecha('Vence el');
-        await escribir('Categoría de habilitación', 'AGRO-2');
+        await escribir('Número de licencia de piloto (opcional)', 'LIC-2291');
+        await fecha('Vence el (opcional)');
+        await escribir('Categoría de habilitación (opcional)', 'AGRO-2');
         await continuar();
         expect(find.text('3 de 4'), findsOneWidget);
         tester

@@ -162,11 +162,6 @@ class _FormularioState extends State<_Formulario> {
             padding: PaginaPerfilCampo.relleno,
             keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
             children: EntradaCampo.escalonar([
-              AvisoMarketplace(
-                key: const Key('datos-aviso-una-vez'),
-                mensaje: t.datosPersonalesAvisoUnaVez,
-              ),
-              separacion,
               CampoFormularioMarketplace(
                 estilo: EstiloCampo.limpio,
                 icono: Icons.person_outline_rounded,
@@ -236,6 +231,12 @@ class _FormularioState extends State<_Formulario> {
                   textInputAction: TextInputAction.done,
                 ),
               ],
+              separacion,
+              Text(
+                t.datosPersonalesAvisoUnaVez,
+                key: const Key('datos-nota-una-vez'),
+                style: EscalaPaginaCampo.cuerpo(context),
+              ),
             ]),
           ),
         ),

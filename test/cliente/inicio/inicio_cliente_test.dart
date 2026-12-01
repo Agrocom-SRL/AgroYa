@@ -10,7 +10,10 @@ import 'package:agrocom_field/cliente/inicio/data/inicio_cliente_demo.dart';
 import 'package:agrocom_field/cliente/inicio/domain/inicio_cliente_repositorio.dart';
 import 'package:agrocom_field/cliente/inicio/domain/reglas_inicio_cliente.dart';
 import 'package:agrocom_field/cliente/inicio/presentation/inicio_cliente_cubit.dart';
+import 'package:agrocom_field/cliente/propiedades/presentation/propiedad_detalle_pantalla.dart';
 import 'package:agrocom_field/cliente/propiedades/presentation/propiedades_pantalla.dart';
+import 'package:agrocom_field/cliente/solicitar/presentation/solicitar_cubit.dart';
+import 'package:agrocom_field/cliente/solicitar/presentation/solicitar_pantalla.dart';
 import 'package:agrocom_field/cliente/seguimiento/presentation/seguimiento_pantalla.dart';
 import 'package:agrocom_field/cliente/solicitudes/domain/solicitud.dart';
 import 'package:agrocom_field/cliente/solicitudes/presentation/historial_pantalla.dart';
@@ -20,6 +23,7 @@ import 'package:agrocom_field/nucleo/ui/componentes/componentes_campo.dart';
 import 'package:agrocom_field/nucleo/ui/saludo_por_hora.dart';
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../nucleo/marketplace/ayudas_prueba.dart';
@@ -349,7 +353,9 @@ void main() {
       expect(find.byType(PropiedadesPantalla), findsOneWidget);
     });
 
-    testWidgets('una tarjeta de «Mis campos» abre Propiedades', (tester) async {
+    testWidgets('una tarjeta de «Mis campos» abre la vista de esa propiedad', (
+      tester,
+    ) async {
       prepararTelefono(tester);
       await _abrir(tester, InicioControlado.fijo(_resumenDemo()));
       await tester.pumpAndSettle();
@@ -360,7 +366,32 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(primera);
       await tester.pumpAndSettle();
-      expect(find.byType(PropiedadesPantalla), findsOneWidget);
+      expect(find.byType(PropiedadDetallePantalla), findsOneWidget);
+      expect(find.byType(PropiedadesPantalla), findsNothing);
+      expect(find.text('Soya Norte'), findsWidgets);
+      expect(find.byKey(const ValueKey('propiedad-editar')), findsOneWidget);
+    });
+
+    testWidgets('«Publicar solicitud aquí» abre el flujo de publicar con esa '
+        'propiedad ya elegida', (tester) async {
+      prepararTelefono(tester);
+      await _abrir(tester, InicioControlado.fijo(_resumenDemo()));
+      await tester.pumpAndSettle();
+      final primera = find.byKey(
+        const ValueKey('inicio-campo-lote-soya-norte'),
+      );
+      await tester.ensureVisible(primera);
+      await tester.pumpAndSettle();
+      await tester.tap(primera);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('propiedad-publicar')));
+      await tester.pumpAndSettle();
+      expect(find.byType(PropiedadDetallePantalla), findsNothing);
+      expect(find.byType(SolicitarPantalla), findsOneWidget);
+      final cubit = BlocProvider.of<SolicitarCubit>(
+        tester.element(find.byType(SolicitarVista)),
+      );
+      expect(cubit.state.loteGuardado?.id, 'lote-soya-norte');
     });
 
     testWidgets('«Recientes» abre el detalle de la solicitud', (tester) async {

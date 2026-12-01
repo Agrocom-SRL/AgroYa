@@ -25,6 +25,8 @@ import 'solicitudes/presentation/historial_pantalla.dart';
 import 'solicitudes/presentation/solicitud_detalle_pantalla.dart';
 import 'cuenta/domain/cuenta_repositorio.dart' show EstadoCuentaCliente;
 import 'cuenta/presentation/cuenta_pantalla.dart';
+import '../nucleo/marketplace/dominio/dominio.dart' show Lote;
+import 'propiedades/presentation/propiedad_detalle_pantalla.dart';
 import 'propiedades/presentation/propiedades_pantalla.dart';
 
 /// App del flavor cliente. Arranca en claro mientras la
@@ -118,7 +120,7 @@ class _ShellClienteState extends State<ShellCliente> {
   /// Abre el flujo de publicación sobre la navegación. Tras la confirmación,
   /// «Ver mi solicitud» lo cierra y abre el detalle (desde donde se ven las
   /// ofertas) y «Volver al inicio» lo cierra sobre la pestaña Inicio.
-  Future<void> _publicarLote() async {
+  Future<void> _publicarLote({Lote? lote}) async {
     final navegador = Navigator.of(context);
     final estado = _inicio.state;
     final cuenta = estado is InicioClienteListo
@@ -127,7 +129,8 @@ class _ShellClienteState extends State<ShellCliente> {
     final resultado = await navegador.push<_Publicada>(
       MaterialPageRoute<_Publicada>(
         fullscreenDialog: true,
-        builder: (_) => _PublicarLoteRuta(estadoCuenta: cuenta),
+        builder: (_) =>
+            _PublicarLoteRuta(estadoCuenta: cuenta, loteInicial: lote),
       ),
     );
     if (resultado == null || !mounted) return;
@@ -139,6 +142,19 @@ class _ShellClienteState extends State<ShellCliente> {
         MaterialPageRoute<void>(
           builder: (_) =>
               SolicitudDetallePantalla(solicitudId: resultado.solicitud.id),
+        ),
+      ),
+    );
+  }
+
+  /// La vista de una propiedad sobre la navegación. «Publicar solicitud aquí»
+  /// abre el flujo de publicar con esa propiedad ya elegida.
+  void _verPropiedad(Lote lote) {
+    Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        builder: (_) => PropiedadDetallePantalla(
+          propiedadId: lote.id,
+          alPublicar: (p) => _publicarLote(lote: p.lote),
         ),
       ),
     );
@@ -187,10 +203,13 @@ class _ShellClienteState extends State<ShellCliente> {
               alSolicitar: _publicarLote,
               alVerServicios: () => setState(() => _indice = 2),
               alVerLotes: () => setState(() => _indice = 1),
+              alVerCampo: _verPropiedad,
               alVerPerfil: () => setState(() => _indice = 3),
             ),
           ),
-          1 => const PropiedadesPantalla(),
+          1 => PropiedadesPantalla(
+            alPublicar: (p) => _publicarLote(lote: p.lote),
+          ),
           2 => HistorialPantalla(alPublicar: _publicarLote),
           _ => CuentaPantalla(
             alCerrarSesion: widget.alCerrarSesion,
@@ -209,15 +228,19 @@ typedef _Publicada = ({Solicitud solicitud, bool verDetalle});
 /// El flujo de publicar como pantalla propia. La cabecera (con la flecha que
 /// cierra el flujo) y la confirmación a pantalla completa las pone el flujo.
 class _PublicarLoteRuta extends StatelessWidget {
-  const _PublicarLoteRuta({required this.estadoCuenta});
+  const _PublicarLoteRuta({required this.estadoCuenta, this.loteInicial});
 
   final EstadoCuentaCliente estadoCuenta;
+
+  /// La propiedad con la que se abre el flujo, si se viene de su vista.
+  final Lote? loteInicial;
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       body: SolicitarPantalla(
         estadoCuenta: estadoCuenta,
+        loteInicial: loteInicial,
         alSolicitado: (solicitud) => Navigator.of(
           context,
         ).pop<_Publicada>((solicitud: solicitud, verDetalle: true)),
