@@ -138,7 +138,7 @@ class _OpcionCanal extends StatelessWidget {
               },
         // Con borde también en el cliente: la opción vive tanto en una
         // página (sobre el fondo) como en una hoja (sobre blanco).
-        borde: BorderSide(color: paleta.borde),
+        borde: BorderSide(color: paleta.bordeTarjeta),
         child: Container(
           constraints: const BoxConstraints(
             minHeight: ObjetivoTactilCampo.guantes,

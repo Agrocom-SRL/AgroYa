@@ -34,7 +34,7 @@ class PestanasCampo<T> extends StatelessWidget {
       decoration: BoxDecoration(
         color: paleta.superficie2,
         borderRadius: BorderRadius.circular(RadioCampo.tarjetaCompacta),
-        border: Border.all(color: paleta.borde),
+        border: Border.all(color: paleta.bordeTarjeta),
       ),
       child: Padding(
         padding: const EdgeInsets.all(EspaciadoCampo.xs),

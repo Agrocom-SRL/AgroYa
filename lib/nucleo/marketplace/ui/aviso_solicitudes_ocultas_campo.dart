@@ -39,7 +39,7 @@ class AvisoSolicitudesOcultasCampo extends StatelessWidget {
       padding: const EdgeInsets.all(EspaciadoCampo.l),
       decoration: BoxDecoration(
         color: paleta.cabecera,
-        borderRadius: BorderRadius.circular(RadioCampo.tarjeta),
+        borderRadius: BorderRadius.circular(RadioCampo.cuadro),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

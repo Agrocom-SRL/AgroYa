@@ -57,7 +57,8 @@ class TarjetaPrecioContraparteCampo extends StatelessWidget {
       child: DecoratedBox(
         decoration: BoxDecoration(
           color: paleta.ambarContenedor,
-          borderRadius: BorderRadius.circular(RadioCampo.tarjetaCompacta),
+          border: Border.all(color: paleta.bordeTarjeta),
+          borderRadius: BorderRadius.circular(RadioCampo.cuadro),
         ),
         child: Padding(
           padding: const EdgeInsets.all(EspaciadoCampo.l),

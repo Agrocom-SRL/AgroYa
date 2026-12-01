@@ -399,14 +399,11 @@ class _Cargando extends StatelessWidget {
         physics: const NeverScrollableScrollPhysics(),
         padding: PaginaPerfilCampo.relleno,
         children: const [
-          EsqueletoCampo(
-            alto: _Cuerpo.altoMapa + 72,
-            radio: RadioCampo.tarjetaCompacta,
-          ),
+          EsqueletoCampo(alto: _Cuerpo.altoMapa + 72, radio: RadioCampo.cuadro),
           SizedBox(height: PaginaPerfilCampo.separacion),
-          EsqueletoCampo(alto: 220, radio: RadioCampo.tarjetaCompacta),
+          EsqueletoCampo(alto: 220, radio: RadioCampo.cuadro),
           SizedBox(height: PaginaPerfilCampo.separacion),
-          EsqueletoCampo(alto: 140, radio: RadioCampo.tarjetaCompacta),
+          EsqueletoCampo(alto: 140, radio: RadioCampo.cuadro),
         ],
       ),
     );

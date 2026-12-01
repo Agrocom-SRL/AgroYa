@@ -404,7 +404,7 @@ class _EtiquetaElegible extends StatelessWidget {
                 color: elegida ? paleta.acentoContenedor : paleta.superficie,
                 borderRadius: forma,
                 border: Border.all(
-                  color: elegida ? paleta.acento : paleta.borde,
+                  color: elegida ? paleta.acento : paleta.bordeTarjeta,
                   width: elegida ? 1.5 : 1,
                 ),
               ),

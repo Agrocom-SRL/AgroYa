@@ -103,7 +103,7 @@ class _OpcionTema extends StatelessWidget {
         color: activa ? paleta.acentoContenedor : paleta.superficie,
         forma: BorderRadius.circular(RadioCampo.cuadro),
         borde: BorderSide(
-          color: activa ? paleta.acento : paleta.borde,
+          color: activa ? paleta.acento : paleta.bordeTarjeta,
           width: activa ? 1.5 : 1,
         ),
         child: Padding(

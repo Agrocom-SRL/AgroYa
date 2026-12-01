@@ -195,12 +195,12 @@ class _Cargando extends StatelessWidget {
         for (var i = 0; i < Disponibilidad.values.length; i++) ...[
           const EsqueletoCampo(
             alto: OpcionGrandeCampo.altoMinimo,
-            radio: RadioCampo.tarjetaCompacta,
+            radio: RadioCampo.cuadro,
           ),
           const SizedBox(height: EspaciadoCampo.s),
         ],
         const SizedBox(height: PaginaPerfilCampo.separacion),
-        const EsqueletoCampo(alto: 200, radio: RadioCampo.tarjetaCompacta),
+        const EsqueletoCampo(alto: 200, radio: RadioCampo.cuadro),
       ],
     );
   }

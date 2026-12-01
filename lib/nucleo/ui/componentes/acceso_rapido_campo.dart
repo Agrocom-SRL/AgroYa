@@ -13,8 +13,8 @@ import 'presionable_campo.dart';
 /// [apilado], la etiqueta va debajo del ícono. Si hay algo esperando, un
 /// [ContadorCampo] en la esquina de la casilla del ícono (en la esquina de
 /// la superficie taparía la primera línea de la etiqueta en un teléfono
-/// angosto). El contorno sale del flavor (`bordeTarjetaCompacta`): el
-/// cliente no lleva borde. Se encoge al presionarlo (`PresionableCampo`).
+/// angosto). El contorno sale del tema (`bordeTarjetaCompacta`, 1 px):
+/// igual en las dos apps. Se encoge al presionarlo (`PresionableCampo`).
 /// Navega a un destino que ya existe en otro sitio
 /// (una pestaña o una página): no lo duplica.
 class AccesoRapidoCampo extends StatelessWidget {
@@ -101,7 +101,7 @@ class AccesoRapidoCampo extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final paleta = context.paleta;
-    final forma = BorderRadius.circular(RadioCampo.tarjetaCompacta);
+    final forma = BorderRadius.circular(RadioCampo.cuadro);
     final casilla = Stack(
       clipBehavior: Clip.none,
       children: [

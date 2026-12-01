@@ -23,6 +23,10 @@ import 'package:agrocom_field/nucleo/ui/componentes/componentes_campo.dart';
 import 'package:agrocom_field/nucleo/ui/saludo_por_hora.dart';
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
+import 'package:agrocom_field/nucleo/ui/paleta_campo.dart';
+import 'package:agrocom_field/nucleo/ui/componentes/tarjeta_miniatura_foto_campo.dart';
+import 'package:agrocom_field/nucleo/ui/tokens_campo.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -484,6 +488,54 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(seconds: 1));
       expect(find.byType(SeguimientoPantalla), findsOneWidget);
+    });
+
+    testWidgets(
+      'los accesos y las tarjetas de «Mis campos» llevan borde de 1 px',
+      (tester) async {
+        prepararTelefono(tester);
+        await _abrir(tester, InicioControlado.fijo(_resumenDemo()));
+        await tester.pumpAndSettle();
+        final token = PaletaCampo.claroCliente.bordeTarjeta;
+        for (final raiz in [
+          find.byKey(const Key('inicio-acceso-servicios')),
+          find.byType(TarjetaMiniaturaFotoCampo).first,
+        ]) {
+          final tarjeta = tester.widget<Material>(
+            find.descendant(of: raiz, matching: find.byType(Material)).first,
+          );
+          final forma = tarjeta.shape! as RoundedRectangleBorder;
+          expect(forma.side.color, token);
+          expect(forma.side.width, 1);
+          expect(forma.borderRadius, BorderRadius.circular(RadioCampo.cuadro));
+        }
+      },
+    );
+
+    testWidgets('el avatar es de avataaars aunque haya foto de perfil', (
+      tester,
+    ) async {
+      prepararTelefono(tester);
+      final base = _resumenDemo();
+      await _abrir(
+        tester,
+        InicioControlado.fijo(
+          ReglasInicioCliente.resumir(
+            nombre: 'Hugo',
+            fotoUrl: 'https://ejemplo.invalid/foto.jpg',
+            cuentaId: 'demo-cliente-1',
+            solicitudes: almacenFijo().solicitudes,
+            avisos: base.avisos,
+            ahora: relojFijo(),
+          ),
+        ),
+      );
+      await tester.pump();
+      final avatar = tester.widget<AvatarCuenta>(
+        find.byKey(const Key('inicio-avatar')),
+      );
+      expect(avatar.cuentaId, 'demo-cliente-1');
+      expect(find.byType(SvgPicture), findsOneWidget);
     });
 
     testWidgets('el avatar lleva al perfil', (tester) async {

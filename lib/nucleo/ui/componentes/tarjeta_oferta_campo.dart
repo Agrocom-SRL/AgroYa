@@ -201,9 +201,9 @@ class TarjetaOfertaCampo extends StatelessWidget {
         padding: const EdgeInsets.all(EspaciadoCampo.l),
         decoration: BoxDecoration(
           color: paleta.superficie,
-          borderRadius: BorderRadius.circular(RadioCampo.tarjeta),
+          borderRadius: BorderRadius.circular(RadioCampo.cuadro),
           border: Border.all(
-            color: expandida ? paleta.acento : paleta.borde,
+            color: expandida ? paleta.acento : paleta.bordeTarjeta,
             width: expandida ? 1.5 : 1,
           ),
         ),

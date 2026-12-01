@@ -41,7 +41,7 @@ class TemaCampo extends ThemeExtension<TemaCampo> {
 
   /// El del flavor `cliente`: botón principal de radio 18 y texto 17/800,
   /// secundario de 48 con borde de 1,5 en el acento, campo con foco de 1,5,
-  /// indicador de navegación de 64 y tarjetas compactas sin borde.
+  /// indicador de navegación de 64.
   static const TemaCampo cliente = TemaCampo(
     radioBotonPrincipal: RadioCampo.tarjetaCompacta,
     estiloBotonPrincipal: TipografiaCampo.botonPrincipal,
@@ -52,7 +52,6 @@ class TemaCampo extends ThemeExtension<TemaCampo> {
     secundarioEnAcento: true,
     bordeFocoCampo: 1.5,
     anchoIndicadorNavegacion: 64,
-    bordeTarjetaCompacta: 0,
     flavor: Flavor.cliente,
   );
 
@@ -184,14 +183,14 @@ extension TemaCampoContexto on BuildContext {
   BorderSide get bordeTarjetaCompacta {
     final grosor = temaCampo.bordeTarjetaCompacta;
     return grosor > 0
-        ? BorderSide(color: paleta.borde, width: grosor)
+        ? BorderSide(color: paleta.bordeTarjeta, width: grosor)
         : BorderSide.none;
   }
 
   /// Contorno de toda tarjeta o grupo de filas de una página del perfil:
   /// el mismo en el cliente y en el piloto, en claro y oscuro.
   BorderSide get bordePerfil =>
-      BorderSide(color: paleta.borde, width: TemaCampo.bordePagina);
+      BorderSide(color: paleta.bordeTarjeta, width: TemaCampo.bordePagina);
 }
 
 /// Construye el `ThemeData` del sistema visual (docs/diseno/sistema-visual.md)
@@ -271,7 +270,7 @@ abstract final class AgrocomThemeCampo {
         elevation: 0,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(RadioCampo.tarjeta),
-          side: BorderSide(color: paleta.borde),
+          side: BorderSide(color: paleta.bordeTarjeta),
         ),
       ),
       dividerColor: paleta.borde,

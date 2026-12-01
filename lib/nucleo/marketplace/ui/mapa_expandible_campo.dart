@@ -241,7 +241,7 @@ class ControlMapaCampo extends StatelessWidget {
         decoration: BoxDecoration(
           color: paleta.superficieElevada,
           shape: BoxShape.circle,
-          border: Border.all(color: paleta.borde),
+          border: Border.all(color: paleta.bordeTarjeta),
           boxShadow: sombra ? ElevacionCampo.sombras(paleta, 2) : null,
         ),
         child: IconButton(

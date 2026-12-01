@@ -203,9 +203,7 @@ class _Lista extends StatelessWidget {
           margen: relleno,
           mostrarFin: false,
           esqueletoFila: const EsqueletoListaCampo(
-            bloques: [
-              BloqueEsqueleto(alto: 176, radio: RadioCampo.tarjetaCompacta),
-            ],
+            bloques: [BloqueEsqueleto(alto: 176, radio: RadioCampo.cuadro)],
           ),
           encabezado: cabecera.isEmpty
               ? null

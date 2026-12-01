@@ -251,9 +251,9 @@ class _OpcionRol extends StatelessWidget {
         curve: MovimientoCampo.movimiento,
         decoration: BoxDecoration(
           color: elegido ? paleta.acentoContenedor : paleta.superficie,
-          borderRadius: BorderRadius.circular(RadioCampo.tarjeta),
+          borderRadius: BorderRadius.circular(RadioCampo.cuadro),
           border: Border.all(
-            color: elegido ? paleta.acento : paleta.borde,
+            color: elegido ? paleta.acento : paleta.bordeTarjeta,
             width: elegido ? EspaciadoCampo.xs / 2 : 1,
           ),
         ),
@@ -261,7 +261,7 @@ class _OpcionRol extends StatelessWidget {
           type: MaterialType.transparency,
           child: InkWell(
             key: Key('rol-${rol.name}'),
-            borderRadius: BorderRadius.circular(RadioCampo.tarjeta),
+            borderRadius: BorderRadius.circular(RadioCampo.cuadro),
             onTap: alElegir,
             child: ConstrainedBox(
               constraints: const BoxConstraints(

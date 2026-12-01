@@ -246,8 +246,8 @@ class _TarjetaPublicada extends StatelessWidget {
       child: Material(
         color: paleta.superficie,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(RadioCampo.tarjetaCompacta),
-          side: BorderSide(color: paleta.borde),
+          borderRadius: BorderRadius.circular(RadioCampo.cuadro),
+          side: BorderSide(color: paleta.bordeTarjeta),
         ),
         child: Padding(
           padding: const EdgeInsets.all(EspaciadoCampo.l),

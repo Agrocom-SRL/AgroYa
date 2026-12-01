@@ -47,7 +47,7 @@ class TotalSoloLectura extends StatelessWidget {
         decoration: BoxDecoration(
           color: paleta.superficieElevada,
           borderRadius: BorderRadius.circular(RadioCampo.media),
-          border: Border.all(color: paleta.borde),
+          border: Border.all(color: paleta.bordeTarjeta),
         ),
         child: Row(
           children: [

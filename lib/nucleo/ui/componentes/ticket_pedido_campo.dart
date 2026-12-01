@@ -58,12 +58,12 @@ class TicketPedidoCampo extends StatelessWidget {
       child: DecoratedBox(
         decoration: BoxDecoration(
           color: paleta.superficie,
-          border: Border.all(color: paleta.borde),
-          borderRadius: BorderRadius.circular(RadioCampo.tarjeta),
+          border: Border.all(color: paleta.bordeTarjeta),
+          borderRadius: BorderRadius.circular(RadioCampo.cuadro),
           boxShadow: ElevacionCampo.sombras(paleta, 1),
         ),
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(RadioCampo.tarjeta),
+          borderRadius: BorderRadius.circular(RadioCampo.cuadro),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,

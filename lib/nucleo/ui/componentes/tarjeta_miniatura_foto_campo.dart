@@ -13,8 +13,8 @@ import 'presionable_campo.dart';
 /// Se usa en el carrusel «Mis campos» del inicio, con [anchoEnCarrusel].
 /// Con texto grande crece en alto: el título no se corta. Sin [onTap] es
 /// informativa; con él se encoge al presionarla (`PresionableCampo`). El
-/// contorno sale del flavor (`bordeTarjetaCompacta`): el cliente no lleva
-/// borde.
+/// contorno sale del tema (`bordeTarjetaCompacta`, 1 px), igual en las dos
+/// apps.
 class TarjetaMiniaturaFotoCampo extends StatelessWidget {
   const TarjetaMiniaturaFotoCampo({
     required this.foto,
@@ -39,7 +39,7 @@ class TarjetaMiniaturaFotoCampo extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final paleta = context.paleta;
-    final forma = BorderRadius.circular(RadioCampo.tarjetaCompacta);
+    final forma = BorderRadius.circular(RadioCampo.cuadro);
     return Semantics(
       container: true,
       button: onTap != null,

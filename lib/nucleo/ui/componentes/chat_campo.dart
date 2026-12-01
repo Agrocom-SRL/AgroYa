@@ -10,8 +10,9 @@ import '../tokens_campo.dart';
 /// estilada con la paleta: lo propio a la derecha en `acento` y lo de la otra
 /// parte a la izquierda en `superficie`. Se lee en los tres modos visuales.
 ///
-/// El paquete no dibuja el borde de la burbuja ajena; la separación del fondo
-/// la da la `superficie` y la cola. [hora] va en mono dentro de la burbuja.
+/// El paquete no dibuja bordes: la burbuja ajena se arma aquí con el borde de
+/// 1 px de la paleta (como la de foto), igual en las dos apps. [hora] va en
+/// mono dentro de la burbuja.
 class BurbujaTextoChatCampo extends StatelessWidget {
   const BurbujaTextoChatCampo({
     required this.texto,
@@ -48,20 +49,76 @@ class BurbujaTextoChatCampo extends StatelessWidget {
       child: AnimatedOpacity(
         opacity: pendiente ? 0.6 : 1,
         duration: duracion,
-        child: BubbleNormal(
-          text: texto,
-          isSender: propio,
-          color: propio ? paleta.acento : paleta.superficie,
-          tail: true,
-          bubbleRadius: RadioCampo.tarjetaCompacta,
-          timestamp: pendiente
-              ? AppLocalizations.of(context).componentesEnviando
-              : hora,
-          textStyle: TipografiaCampo.cuerpo.copyWith(color: color),
-          padding: EdgeInsets.zero,
-          constraints: BoxConstraints(
-            maxWidth: MediaQuery.sizeOf(context).width * 0.8,
+        child: propio
+            ? _burbujaPropia(context, color)
+            : _burbujaAjena(context, color),
+      ),
+    );
+  }
+
+  Widget _burbujaPropia(BuildContext context, Color color) {
+    final paleta = context.paleta;
+    return BubbleNormal(
+      text: texto,
+      isSender: true,
+      color: paleta.acento,
+      tail: true,
+      bubbleRadius: RadioCampo.cuadro,
+      timestamp: pendiente
+          ? AppLocalizations.of(context).componentesEnviando
+          : hora,
+      textStyle: TipografiaCampo.cuerpo.copyWith(color: color),
+      padding: EdgeInsets.zero,
+      constraints: BoxConstraints(
+        maxWidth: MediaQuery.sizeOf(context).width * 0.8,
+      ),
+    );
+  }
+
+  Widget _burbujaAjena(BuildContext context, Color color) {
+    final paleta = context.paleta;
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: Container(
+        margin: const EdgeInsets.symmetric(
+          horizontal: EspaciadoCampo.m,
+          vertical: EspaciadoCampo.xs,
+        ),
+        constraints: BoxConstraints(
+          maxWidth: MediaQuery.sizeOf(context).width * 0.8,
+        ),
+        padding: const EdgeInsets.symmetric(
+          horizontal: EspaciadoCampo.m,
+          vertical: EspaciadoCampo.s,
+        ),
+        decoration: BoxDecoration(
+          color: paleta.superficie,
+          border: Border.all(color: paleta.bordeTarjeta),
+          borderRadius: const BorderRadius.only(
+            topLeft: Radius.circular(RadioCampo.cuadro),
+            topRight: Radius.circular(RadioCampo.cuadro),
+            bottomRight: Radius.circular(RadioCampo.cuadro),
+            bottomLeft: Radius.circular(RadioCampo.xs),
           ),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Align(
+              alignment: Alignment.centerLeft,
+              child: Text(
+                texto,
+                style: TipografiaCampo.cuerpo.copyWith(color: color),
+              ),
+            ),
+            Text(
+              hora,
+              style: TipografiaCampo.cifraSecundaria.copyWith(
+                color: paleta.textoSecundario,
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -117,7 +174,7 @@ class BurbujaFotoChatCampo extends StatelessWidget {
             padding: const EdgeInsets.all(EspaciadoCampo.xs),
             decoration: BoxDecoration(
               color: propio ? paleta.acento : paleta.superficie,
-              border: propio ? null : Border.all(color: paleta.borde),
+              border: propio ? null : Border.all(color: paleta.bordeTarjeta),
               borderRadius: BorderRadius.only(
                 topLeft: radio,
                 topRight: radio,

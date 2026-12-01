@@ -142,7 +142,7 @@ class _HojaContraofertaState extends State<HojaContraoferta> {
             padding: const EdgeInsets.all(EspaciadoCampo.m),
             decoration: BoxDecoration(
               color: paleta.superficie,
-              borderRadius: BorderRadius.circular(RadioCampo.tarjetaCompacta),
+              borderRadius: BorderRadius.circular(RadioCampo.cuadro),
               border: Border.all(color: paleta.acento, width: 1.5),
             ),
             child: SelectorCantidadCampo(

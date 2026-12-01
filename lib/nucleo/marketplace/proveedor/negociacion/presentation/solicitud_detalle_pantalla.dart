@@ -371,8 +371,8 @@ class _Precio extends StatelessWidget {
         key: const ValueKey('detalle-propuesta'),
         decoration: BoxDecoration(
           color: paleta.superficie,
-          borderRadius: BorderRadius.circular(RadioCampo.tarjetaCompacta),
-          border: Border.all(color: paleta.borde),
+          borderRadius: BorderRadius.circular(RadioCampo.cuadro),
+          border: Border.all(color: paleta.bordeTarjeta),
         ),
         child: Padding(
           padding: const EdgeInsets.all(EspaciadoCampo.l),

@@ -162,7 +162,7 @@ class OpcionSeleccionableCampo extends StatelessWidget {
             shape: RoundedRectangleBorder(
               borderRadius: forma,
               side: BorderSide(
-                color: seleccionada ? paleta.acento : paleta.borde,
+                color: seleccionada ? paleta.acento : paleta.bordeTarjeta,
                 width: seleccionada ? 1.5 : 1,
               ),
             ),

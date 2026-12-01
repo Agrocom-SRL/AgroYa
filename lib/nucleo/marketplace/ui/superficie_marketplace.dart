@@ -11,7 +11,7 @@ class SuperficieMarketplace extends StatelessWidget {
     required this.child,
     this.onTap,
     this.padding = const EdgeInsets.all(EspaciadoCampo.l),
-    this.radio = RadioCampo.tarjetaCompacta,
+    this.radio = RadioCampo.cuadro,
     this.resaltada = false,
     this.colorBorde,
     super.key,
@@ -37,7 +37,9 @@ class SuperficieMarketplace extends StatelessWidget {
       shape: RoundedRectangleBorder(
         borderRadius: forma,
         side: BorderSide(
-          color: colorBorde ?? (resaltada ? paleta.acentoTexto : paleta.borde),
+          color:
+              colorBorde ??
+              (resaltada ? paleta.acentoTexto : paleta.bordeTarjeta),
           width: colorBorde != null ? 2 : (resaltada ? 1.5 : 1),
         ),
       ),

@@ -73,7 +73,7 @@ class HistorialRondasCampo extends StatelessWidget {
     return Material(
       color: paleta.superficie,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(RadioCampo.tarjetaCompacta),
+        borderRadius: BorderRadius.circular(RadioCampo.cuadro),
         side: context.bordeTarjetaCompacta,
       ),
       clipBehavior: Clip.antiAlias,

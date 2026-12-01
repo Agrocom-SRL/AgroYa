@@ -160,9 +160,9 @@ class _Cuerpo extends StatelessWidget {
           children: const [
             EsqueletoCampo(alto: 48, radio: RadioCampo.chip),
             SizedBox(height: EspaciadoCampo.l),
-            EsqueletoCampo(alto: 152, radio: RadioCampo.tarjetaCompacta),
+            EsqueletoCampo(alto: 152, radio: RadioCampo.cuadro),
             SizedBox(height: EspaciadoCampo.l),
-            EsqueletoCampo(alto: 112, radio: RadioCampo.tarjetaCompacta),
+            EsqueletoCampo(alto: 112, radio: RadioCampo.cuadro),
           ],
         );
       case FaseNegociacion.sinRed:
@@ -448,7 +448,7 @@ class _Precio extends StatelessWidget {
         DecoratedBox(
           decoration: BoxDecoration(
             color: paleta.superficie,
-            borderRadius: BorderRadius.circular(RadioCampo.tarjetaCompacta),
+            borderRadius: BorderRadius.circular(RadioCampo.cuadro),
             border: Border.all(color: paleta.acento, width: 1.5),
           ),
           child: Padding(
