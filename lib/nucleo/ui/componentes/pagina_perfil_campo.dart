@@ -80,6 +80,7 @@ class PaginaPerfilCampo extends StatelessWidget {
     this.pie,
     this.conVolver = true,
     this.etiquetaVolver,
+    this.acciones = const [],
     super.key,
   });
 
@@ -96,6 +97,10 @@ class PaginaPerfilCampo extends StatelessWidget {
 
   /// Lo que anuncia el lector de pantalla en «volver».
   final String? etiquetaVolver;
+
+  /// Botones a la derecha del título (p. ej. un `BotonIconoAmbarCampo` de
+  /// agregar); cada uno trae su tamaño táctil.
+  final List<Widget> acciones;
 
   /// Margen del cuerpo: el mismo de Calificaciones y del Perfil.
   static const EdgeInsets relleno = EdgeInsets.all(EspaciadoCampo.l);
@@ -122,6 +127,7 @@ class PaginaPerfilCampo extends StatelessWidget {
     String titulo,
     double ancho, {
     required bool conVolver,
+    double anchoAcciones = 0,
   }) {
     final sistema = MediaQuery.textScalerOf(context);
     final estilo = conVolver
@@ -129,6 +135,7 @@ class PaginaPerfilCampo extends StatelessWidget {
         : TipografiaCampo.saludo;
     final disponible =
         ancho -
+        anchoAcciones -
         EspaciadoCampo.margenCliente -
         (conVolver
             ? EspaciadoCampo.xs * 2 + ObjetivoTactilCampo.minimo
@@ -173,6 +180,9 @@ class PaginaPerfilCampo extends StatelessWidget {
                     titulo,
                     restricciones.maxWidth,
                     conVolver: puedeVolver,
+                    anchoAcciones:
+                        acciones.length *
+                        (ObjetivoTactilCampo.minimo + EspaciadoCampo.s),
                   ),
                 ),
                 child: CabeceraVerdeCampo(
@@ -181,6 +191,7 @@ class PaginaPerfilCampo extends StatelessWidget {
                       ? () => Navigator.of(context).maybePop()
                       : null,
                   etiquetaVolver: etiquetaVolver,
+                  acciones: acciones,
                   conPasto: true,
                 ),
               ),
