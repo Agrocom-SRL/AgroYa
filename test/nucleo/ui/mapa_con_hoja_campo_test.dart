@@ -1,5 +1,6 @@
 import 'package:agrocom_field/l10n/app_localizations.dart';
 import 'package:agrocom_field/nucleo/marketplace/ui/mapa_con_hoja_campo.dart';
+import 'package:agrocom_field/nucleo/ui/componentes/controles_mapa_campo.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -284,5 +285,52 @@ void main() {
       ),
     );
     expect(find.byKey(const ValueKey('mapa-acercar')), findsNothing);
+  });
+
+  testWidgets('compacto: cápsula translúcida sin zoom y la hoja baja a la '
+      'mínima al arrastrarla', (tester) async {
+    tester.view.physicalSize = const Size(400, _alto);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final controlador = ControladorMapaConHojaCampo();
+    addTearDown(controlador.dispose);
+    var tocada = 0;
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        locale: const Locale('es'),
+        home: Scaffold(
+          body: MapaConHojaCampo(
+            controlador: controlador,
+            compacto: true,
+            titulo: 'Propiedades',
+            grupo: [
+              AccionMapaCampo(
+                clave: const ValueKey('accion'),
+                icono: Icons.open_in_full_rounded,
+                tooltip: 'Ver el mapa en pantalla completa',
+                onPressed: () => tocada++,
+              ),
+            ],
+            mapa: const ColoredBox(color: Colors.green),
+            hoja: const [SizedBox(height: 600, child: Text('Fila'))],
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(SuperficieFlotanteCampo), findsOneWidget);
+    expect(find.byType(BackdropFilter), findsNWidgets(2));
+    expect(find.byKey(const ValueKey('mapa-acercar')), findsNothing);
+    expect(controlador.mapa, isNotNull);
+    await tester.tap(find.byKey(const ValueKey('accion')));
+    expect(tocada, 1);
+
+    await tester.drag(_asa, const Offset(0, 600));
+    await tester.pumpAndSettle();
+    expect(controlador.posicion, PosicionHojaCampo.minima);
+    expect(tester.getSemantics(_asa).value, 'Contraída');
+    expect(_alto - tester.getTopLeft(_asa).dy, inInclusiveRange(80, 100));
   });
 }

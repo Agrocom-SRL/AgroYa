@@ -10,6 +10,7 @@ import '../../../nucleo/ui/componentes/componentes_campo.dart';
 import '../../../nucleo/ui/paleta_campo.dart';
 import '../../../nucleo/ui/tipografia_campo.dart';
 import '../../../nucleo/ui/tokens_campo.dart';
+import '../../comun/presentation/cabecera_pagina_cliente.dart';
 import '../../comun/presentation/estado_falla.dart';
 import '../../comun/presentation/fila_dato.dart';
 import '../../comun/presentation/foto_remota.dart';
@@ -55,73 +56,62 @@ class SeguimientoPantalla extends StatelessWidget {
       )..cargar(),
       child: BlocBuilder<SeguimientoCubit, SeguimientoEstado>(
         builder: (context, estado) => Scaffold(
-          appBar: AppBar(
-            title: _Titulo(
-              apoyo: estado.solicitud?.estado.terminada ?? false
-                  ? l10n.seguimientoServicioTerminado2
-                  : l10n.seguimientoServicioCurso,
-              titulo:
-                  estado.solicitud?.lote.nombre ?? l10n.seguimientoSeguimiento,
-            ),
-          ),
-          body: AnimatedSwitcher(
-            duration: MovimientoCampo.duracion(context, MovimientoCampo.media),
-            switchInCurve: MovimientoCampo.entrada,
-            child: switch (estado.fase) {
-              FaseSeguimiento.cargando => const _Cargando(
-                key: ValueKey('carga'),
+          body: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              CabeceraPaginaCliente(
+                titulo:
+                    estado.solicitud?.lote.nombre ??
+                    l10n.seguimientoSeguimiento,
+                pastillas: [
+                  if (estado.solicitud != null)
+                    estado.solicitud!.estado.terminada
+                        ? PastillaCabecera(
+                            l10n.seguimientoServicioTerminado2,
+                            icono: Icons.check_circle_outline_rounded,
+                          )
+                        : PastillaCabecera(
+                            l10n.seguimientoServicioCurso,
+                            icono: Icons.timelapse_rounded,
+                          ),
+                ],
               ),
-              FaseSeguimiento.error => EstadoFalla(
-                key: const ValueKey('error'),
-                sinConexion: estado.sinConexion,
-                queNoCargo: l10n.seguimientoSeguimiento2,
-                alReintentar: context.read<SeguimientoCubit>().cargar,
-              ),
-              FaseSeguimiento.noEncontrado => EstadoVacioMarketplace(
-                key: ValueKey('no-encontrado'),
-                icono: Icons.search_off_rounded,
-                titulo: l10n.seguimientoEncontramosEsteServicio,
-                detalle: l10n.seguimientoVuelveSolicitudesAbreloNuevo,
-              ),
-              FaseSeguimiento.listo => _Contenido(
-                key: const ValueKey('contenido'),
-                estado: estado,
-                reloj: reloj ?? DateTime.now,
-              ),
-            },
+              Expanded(child: _cuerpo(context, l10n, estado)),
+            ],
           ),
         ),
       ),
     );
   }
-}
 
-class _Titulo extends StatelessWidget {
-  const _Titulo({required this.apoyo, required this.titulo});
-
-  final String apoyo;
-  final String titulo;
-
-  @override
-  Widget build(BuildContext context) {
-    final paleta = context.paleta;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          apoyo,
-          style: TipografiaCampo.cuerpoSecundario.copyWith(
-            color: paleta.textoSecundario,
-          ),
-        ),
-        Text(
-          titulo,
-          style: TipografiaCampo.tituloSeccion.copyWith(color: paleta.texto),
-          overflow: TextOverflow.ellipsis,
-        ),
-      ],
-    );
-  }
+  Widget _cuerpo(
+    BuildContext context,
+    AppLocalizations l10n,
+    SeguimientoEstado estado,
+  ) => AnimatedSwitcher(
+    duration: MovimientoCampo.duracion(context, MovimientoCampo.media),
+    switchInCurve: MovimientoCampo.entrada,
+    child: switch (estado.fase) {
+      FaseSeguimiento.cargando => const _Cargando(key: ValueKey('carga')),
+      FaseSeguimiento.error => EstadoFalla(
+        key: const ValueKey('error'),
+        sinConexion: estado.sinConexion,
+        queNoCargo: l10n.seguimientoSeguimiento2,
+        alReintentar: context.read<SeguimientoCubit>().cargar,
+      ),
+      FaseSeguimiento.noEncontrado => EstadoVacioMarketplace(
+        key: ValueKey('no-encontrado'),
+        icono: Icons.search_off_rounded,
+        titulo: l10n.seguimientoEncontramosEsteServicio,
+        detalle: l10n.seguimientoVuelveSolicitudesAbreloNuevo,
+      ),
+      FaseSeguimiento.listo => _Contenido(
+        key: const ValueKey('contenido'),
+        estado: estado,
+        reloj: reloj ?? DateTime.now,
+      ),
+    },
+  );
 }
 
 class _Contenido extends StatelessWidget {
@@ -168,7 +158,7 @@ class _Contenido extends StatelessWidget {
                   physics: const AlwaysScrollableScrollPhysics(),
                   padding: EdgeInsets.fromLTRB(
                     margen,
-                    EspaciadoCampo.s,
+                    EspaciadoCampo.l,
                     margen,
                     EspaciadoCampo.xl,
                   ),
@@ -430,15 +420,17 @@ class _PrecioFinal extends StatelessWidget {
               children: [
                 Text(
                   l10n.seguimientoPrecioFinalPagar,
-                  style: TipografiaCampo.cuerpoSecundario.copyWith(
+                  style: TipografiaCampo.etiqueta.copyWith(
                     color: paleta.textoSecundario,
                   ),
                 ),
+                const SizedBox(height: EspaciadoCampo.xs),
                 CifraCampo(
                   key: const ValueKey('seguimiento-precio-final'),
                   valor: FormatoMarketplace.bsNumero(s.totalAPagar),
-                  unidad: 'Bs',
+                  prefijo: 'Bs',
                 ),
+                const SizedBox(height: EspaciadoCampo.xs),
                 Text(
                   l10n.seguimientoPagasPilotoFueraApp,
                   style: TipografiaCampo.cuerpoSecundario.copyWith(
@@ -513,15 +505,17 @@ class _TarjetaPiloto extends StatelessWidget {
                     ),
                   ],
                 ),
-                boton: FilledButton.tonalIcon(
+                // El chat es un acceso, no la acción del marketplace: va en
+                // verde (regla 60/30/10).
+                boton: BotonSecundarioCampo(
                   key: const ValueKey('abrir-chat'),
                   onPressed: () => Navigator.of(context).push(
                     MaterialPageRoute<void>(
                       builder: (_) => ChatPantalla(solicitudId: solicitud.id),
                     ),
                   ),
-                  icon: const Icon(Icons.chat_bubble_outline_rounded),
-                  label: Text(l10n.seguimientoChat),
+                  icono: Icons.chat_bubble_outline_rounded,
+                  texto: l10n.seguimientoChat,
                 ),
               ),
             ),
@@ -547,7 +541,6 @@ class _Ubicacion extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final paleta = context.paleta;
-    final texto = Theme.of(context).textTheme;
     final u = ubicacion;
     final vigente = u != null && u.vigente;
     final mensaje = solicitud.estado != EstadoSolicitud.enEjecucion
@@ -578,7 +571,9 @@ class _Ubicacion extends StatelessWidget {
           child: Text(
             mensaje,
             key: const ValueKey('ubicacion-mensaje'),
-            style: texto.bodyMedium?.copyWith(color: paleta.textoSecundario),
+            style: TipografiaCampo.cuerpoSecundario.copyWith(
+              color: paleta.textoSecundario,
+            ),
           ),
         ),
       ],

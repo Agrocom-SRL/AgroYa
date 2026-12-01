@@ -16,6 +16,8 @@ import 'package:agrocom_field/cliente/acceso/presentation/onboarding_cubit.dart'
 import 'package:agrocom_field/cliente/acceso/presentation/onboarding_pantalla.dart';
 import 'package:agrocom_field/cliente/acceso/presentation/registro_cliente_pantalla.dart';
 import 'package:agrocom_field/nucleo/camara/selector_imagen.dart';
+import 'package:agrocom_field/nucleo/legal/data/legal_demo.dart';
+import 'package:agrocom_field/nucleo/legal/domain/legal.dart';
 import 'package:agrocom_field/nucleo/marketplace/acceso/presentation/elegir_rol_pantalla.dart';
 import 'package:agrocom_field/nucleo/marketplace/proveedor/acceso/domain/acceso_proveedor.dart';
 import 'package:agrocom_field/nucleo/marketplace/proveedor/acceso/presentation/acceso_cubit.dart';
@@ -159,14 +161,17 @@ Widget _puertaPiloto({bool conPortada = false}) => MultiRepositoryProvider(
   ),
 );
 
-Widget _registro() => BlocProvider(
-  create: (_) => RegistroCubit(
-    acceso: _AccesoFalso(),
-    drones: _DronesFalso(),
-    selector: _Imagenes(),
-    l10n: AppLocalizationsEs(),
+Widget _registro() => RepositoryProvider<LegalRepositorio>.value(
+  value: LegalDemo(),
+  child: BlocProvider(
+    create: (_) => RegistroCubit(
+      acceso: _AccesoFalso(),
+      drones: _DronesFalso(),
+      selector: _Imagenes(),
+      l10n: AppLocalizationsEs(),
+    ),
+    child: RegistroProveedorPantalla(alTerminar: () {}),
   ),
-  child: RegistroProveedorPantalla(alTerminar: () {}),
 );
 
 void main() {
@@ -285,8 +290,13 @@ void main() {
   });
 
   group('04 registro del cliente · asociar a una empresa', () {
-    Widget registro() => RepositoryProvider<AccesoRepositorio>.value(
-      value: AccesoDemo(almacenFijo(), latencia: Duration.zero),
+    Widget registro() => MultiRepositoryProvider(
+      providers: [
+        RepositoryProvider<AccesoRepositorio>.value(
+          value: AccesoDemo(almacenFijo(), latencia: Duration.zero),
+        ),
+        RepositoryProvider<LegalRepositorio>.value(value: LegalDemo()),
+      ],
       child: RegistroClientePantalla(alEntrar: (_) {}, alVolver: () {}),
     );
 
@@ -429,11 +439,21 @@ void main() {
         }
 
         Future<void> fecha(String etiqueta) async {
-          final campo = find.bySemanticsLabel(RegExp('^$etiqueta')).first;
+          // El campo va bajo `IgnorePointer`: abre el calendario la fila.
+          final campo = find
+              .ancestor(of: find.text(etiqueta), matching: find.byType(InkWell))
+              .first;
+          await tester.pump(const Duration(milliseconds: 200));
           await tester.ensureVisible(campo);
-          await tester.tap(campo);
+          tester.widget<InkWell>(campo).onTap!();
           await tester.pump(const Duration(milliseconds: 300));
-          await tester.tap(find.text('ACEPTAR'));
+          final dialogo = find.byType(DatePickerDialog);
+          expect(dialogo, findsOneWidget);
+          await tester.tap(
+            find
+                .descendant(of: dialogo, matching: find.byType(TextButton))
+                .last,
+          );
           await tester.pump(const Duration(milliseconds: 300));
         }
 
@@ -451,6 +471,7 @@ void main() {
         await escribir('Teléfono', '71234567');
         await escribir('Usuario', 'rodrigo.suarez');
         await escribir('Contraseña', 'segura1234');
+        await escribir('Correo de respaldo', 'rodrigo.suarez@correo.bo');
         await continuar();
         expect(find.text('2 de 4'), findsOneWidget);
         await escribir('Número de licencia de piloto', 'LIC-2291');
@@ -530,9 +551,12 @@ void main() {
         final cubit = _RegistroTerminado();
         await _montar(
           tester,
-          BlocProvider<RegistroCubit>.value(
-            value: cubit,
-            child: RegistroProveedorPantalla(alTerminar: () {}),
+          RepositoryProvider<LegalRepositorio>.value(
+            value: LegalDemo(),
+            child: BlocProvider<RegistroCubit>.value(
+              value: cubit,
+              child: RegistroProveedorPantalla(alTerminar: () {}),
+            ),
           ),
           modo: modo,
           tamano: _chico,

@@ -546,33 +546,38 @@ void main() {
     expect(c.state.loteGuardado?.nombre, 'La Curva');
   });
 
-  testWidgets('la cabecera: ✕ a la derecha del título y flecha desde el '
-      'paso 2, en la misma fila', (tester) async {
+  testWidgets('la cabecera: banda de pasto con la ✕ a la derecha del título, '
+      'la flecha desde el paso 2 y «N de 4» bajo el título', (tester) async {
     prepararPantalla(tester, _telefono);
     await tester.pumpWidget(vista());
     unawaited(cubit.cargar());
     await tester.pumpAndSettle();
 
+    expect(find.byType(FondoPastoCampo), findsOneWidget);
     expect(find.byKey(const ValueKey('solicitar-atras')), findsNothing);
     final cerrar = tester.getRect(
       find.byKey(const ValueKey('solicitar-cerrar')),
     );
     final titulo = tester.getRect(find.text('Publicar solicitud'));
     final cuenta = tester.getRect(find.text('1 de 4'));
-    expect(cerrar.left, greaterThan(cuenta.right));
-    expect(cuenta.left, greaterThan(titulo.right));
+    expect(cerrar.left, greaterThan(titulo.right));
     expect((cerrar.center.dy - titulo.center.dy).abs(), lessThan(4));
+    // «1 de 4» no queda en la esquina: va debajo, alineado con el título.
+    expect(cuenta.top, greaterThanOrEqualTo(titulo.bottom - 1));
+    expect((cuenta.left - titulo.left).abs(), lessThan(1));
     expect(find.byTooltip('Cerrar'), findsOneWidget);
 
     cubit.elegirLote(cubit.state.lotes[1]);
     await cubit.avanzar();
     await tester.pumpAndSettle();
     final atras = tester.getRect(find.byKey(const ValueKey('solicitar-atras')));
-    expect(
-      atras.right,
-      lessThanOrEqualTo(tester.getRect(find.text('Publicar solicitud')).left),
-    );
+    final tituloPaso2 = tester.getRect(find.text('Publicar solicitud'));
+    expect(atras.right, lessThanOrEqualTo(tituloPaso2.left));
     expect((atras.center.dy - cerrar.center.dy).abs(), lessThan(1));
+    expect(
+      (tester.getRect(find.text('2 de 4')).left - tituloPaso2.left).abs(),
+      lessThan(1),
+    );
   });
 
   testWidgets('la cabecera al 200 %: nada se solapa', (tester) async {
@@ -589,9 +594,10 @@ void main() {
     );
     final paso = tester.getRect(find.text('2 de 4 · Aplicación'));
     final titulo = tester.getRect(find.text('Publicar solicitud'));
-    expect(paso.left, greaterThanOrEqualTo(atras.right));
-    expect(cerrar.left, greaterThanOrEqualTo(paso.right));
-    expect(titulo.top, greaterThanOrEqualTo(cerrar.bottom - 1));
+    expect(titulo.left, greaterThanOrEqualTo(atras.right));
+    expect(cerrar.left, greaterThanOrEqualTo(titulo.right));
+    expect(paso.top, greaterThanOrEqualTo(titulo.bottom - 1));
+    expect(paso.right, lessThanOrEqualTo(360));
   });
 
   testWidgets('la ✕ cierra el flujo', (tester) async {

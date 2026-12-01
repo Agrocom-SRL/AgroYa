@@ -36,7 +36,7 @@ void main() {
       final s = cubit.state as PropiedadesListas;
       expect(s.propiedades, hasLength(7));
       expect(s.hectareasTotales, Decimal.parse('774'));
-      expect(s.vista, VistaPropiedades.lista);
+      expect(s.seleccionada, isNull);
       final trigo = s.propiedades.firstWhere((p) => p.id == 'lote-trigo');
       expect(trigo.terreno, TipoTerreno.muchosObstaculos);
       final soya = s.propiedades.firstWhere((p) => p.id == 'lote-soya-norte');
@@ -60,39 +60,25 @@ void main() {
       );
     });
 
-    test('alterna lista y mapa y resalta una propiedad', () async {
-      final cubit = PropiedadesCubit(PropiedadesControladas());
-      addTearDown(cubit.close);
-      await cubit.cargar();
-      cubit.cambiarVista(VistaPropiedades.mapa);
-      expect((cubit.state as PropiedadesListas).vista, VistaPropiedades.mapa);
-      cubit
-        ..cambiarVista(VistaPropiedades.lista)
-        ..verEnMapa('lote-trigo');
-      final s = cubit.state as PropiedadesListas;
-      expect(s.vista, VistaPropiedades.mapa);
-      expect(s.elegida?.nombre, 'Trigo Okinawa');
-    });
-
-    test('seleccionar resalta sin cambiar de vista', () async {
+    test('seleccionar resalta una propiedad en el mapa', () async {
       final cubit = PropiedadesCubit(PropiedadesControladas());
       addTearDown(cubit.close);
       await cubit.cargar();
       cubit.seleccionar('lote-trigo');
       final s = cubit.state as PropiedadesListas;
-      expect(s.vista, VistaPropiedades.lista);
+      expect(s.seleccionada, 'lote-trigo');
       expect(s.elegida?.nombre, 'Trigo Okinawa');
     });
 
-    test('actualizar conserva la vista elegida', () async {
-      final cubit = PropiedadesCubit(PropiedadesControladas());
+    test('reintentar tras un fallo vuelve a cargar', () async {
+      final repo = PropiedadesControladas()..falloCarga = const SinConexion();
+      final cubit = PropiedadesCubit(repo);
       addTearDown(cubit.close);
       await cubit.cargar();
-      cubit.verEnMapa('lote-trigo');
-      await cubit.actualizar();
-      final s = cubit.state as PropiedadesListas;
-      expect(s.vista, VistaPropiedades.mapa);
-      expect(s.seleccionada, 'lote-trigo');
+      expect(cubit.state, isA<PropiedadesFallidas>());
+      repo.falloCarga = null;
+      await cubit.cargar();
+      expect((cubit.state as PropiedadesListas).propiedades, hasLength(7));
     });
 
     test('la propiedad agregada entra ordenada y resaltada', () async {

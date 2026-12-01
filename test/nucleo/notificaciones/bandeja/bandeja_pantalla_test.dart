@@ -3,6 +3,7 @@ import 'package:agrocom_field/nucleo/notificaciones/bandeja/data/bandeja_demo.da
 import 'package:agrocom_field/nucleo/notificaciones/bandeja/domain/bandeja_repositorio.dart';
 import 'package:agrocom_field/nucleo/notificaciones/bandeja/domain/notificacion.dart';
 import 'package:agrocom_field/nucleo/notificaciones/bandeja/presentation/bandeja_notificaciones_pantalla.dart';
+import 'package:agrocom_field/nucleo/ui/componentes/componentes_campo.dart';
 import 'package:agrocom_field/nucleo/ui/paleta_campo.dart';
 import 'package:agrocom_field/nucleo/ui/tema_campo.dart';
 import 'package:flutter/material.dart';
@@ -69,6 +70,25 @@ void main() {
     expect(find.byKey(const Key('bandeja-punto-1')), findsNothing);
     expect(find.byKey(const Key('bandeja-punto-2')), findsNothing);
     expect(find.byKey(const Key('bandeja-marcar-todas')), findsNothing);
+  });
+
+  testWidgets('cabecera de pasto con solo el título; «Marcar todas» va en '
+      'el cuerpo, bajo la banda', (tester) async {
+    await _abrir(tester, BandejaDemo(latencia: Duration.zero));
+    expect(find.byType(FondoPastoCampo), findsOneWidget);
+    expect(
+      tester
+          .widget<CabeceraVerdeCampo>(find.byType(CabeceraVerdeCampo))
+          .acciones,
+      isEmpty,
+    );
+    final banda = tester.getRect(find.byType(CabeceraVerdeCampo));
+    final marcar = tester.getRect(
+      find.byKey(const Key('bandeja-marcar-todas')),
+    );
+    expect(marcar.top, greaterThanOrEqualTo(banda.bottom));
+    expect(marcar.height, greaterThanOrEqualTo(48));
+    expect(find.byType(FiltroChipCampo), findsNWidgets(3));
   });
 
   testWidgets('sin avisos orienta en vez de quedar vacía', (tester) async {

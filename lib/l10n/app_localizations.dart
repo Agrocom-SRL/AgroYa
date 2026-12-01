@@ -436,18 +436,6 @@ abstract class AppLocalizations {
   /// **'{cantidad, plural, =1{1 propiedad} other{{cantidad} propiedades}}, {hectareas} en total'**
   String propiedadesResumenAccesible(int cantidad, String hectareas);
 
-  /// No description provided for @propiedadesVistaLista.
-  ///
-  /// In es, this message translates to:
-  /// **'Lista'**
-  String get propiedadesVistaLista;
-
-  /// No description provided for @propiedadesVistaMapa.
-  ///
-  /// In es, this message translates to:
-  /// **'Mapa'**
-  String get propiedadesVistaMapa;
-
   /// No description provided for @propiedadesAgregar.
   ///
   /// In es, this message translates to:
@@ -478,35 +466,17 @@ abstract class AppLocalizations {
   /// **'Muchos obstáculos'**
   String get propiedadesTerrenoMuchos;
 
-  /// No description provided for @propiedadesUbicaciones.
-  ///
-  /// In es, this message translates to:
-  /// **'mapa · {cantidad, plural, =1{1 ubicación} other{{cantidad} ubicaciones}}'**
-  String propiedadesUbicaciones(int cantidad);
-
   /// No description provided for @propiedadesMapaAccesible.
   ///
   /// In es, this message translates to:
   /// **'Mapa con {cantidad, plural, =1{tu propiedad} other{tus {cantidad} propiedades}}'**
   String propiedadesMapaAccesible(int cantidad);
 
-  /// No description provided for @propiedadesVerMapaCompleto.
-  ///
-  /// In es, this message translates to:
-  /// **'Ver el mapa completo'**
-  String get propiedadesVerMapaCompleto;
-
   /// No description provided for @propiedadesMapaTocaPin.
   ///
   /// In es, this message translates to:
   /// **'Toca un pin para ver la propiedad.'**
   String get propiedadesMapaTocaPin;
-
-  /// No description provided for @propiedadesHojaTitulo.
-  ///
-  /// In es, this message translates to:
-  /// **'{cantidad, plural, =1{1 propiedad} other{{cantidad} propiedades}}'**
-  String propiedadesHojaTitulo(int cantidad);
 
   /// No description provided for @propiedadesCargando.
   ///
@@ -1119,6 +1089,144 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Tu nombre y teléfono quedan como contacto principal. Después puedes agregar a otras personas desde tu perfil.'**
   String get registroEmpresaContactoNota;
+
+  /// Etiqueta del campo de correo en el registro de las dos apps (obligatorio para la API).
+  ///
+  /// In es, this message translates to:
+  /// **'Correo de respaldo'**
+  String get registroCorreoEtiqueta;
+
+  /// No description provided for @registroCorreoAyuda.
+  ///
+  /// In es, this message translates to:
+  /// **'Si olvidas tu usuario o contraseña, te enviamos ahí un código para recuperar el acceso.'**
+  String get registroCorreoAyuda;
+
+  /// No description provided for @registroCorreoVacio.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe un correo de respaldo.'**
+  String get registroCorreoVacio;
+
+  /// No description provided for @registroCorreoInvalido.
+  ///
+  /// In es, this message translates to:
+  /// **'Revisa el correo. Ejemplo: ana.roca@correo.bo'**
+  String get registroCorreoInvalido;
+
+  /// No description provided for @registroLegalTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Antes de crear tu cuenta'**
+  String get registroLegalTitulo;
+
+  /// Casilla obligatoria del registro; la edad la entrega GET /api/legal/vigentes.
+  ///
+  /// In es, this message translates to:
+  /// **'Soy mayor de {edad} años'**
+  String registroLegalMayorDeEdad(int edad);
+
+  /// No description provided for @registroLegalMayorDeEdadFalta.
+  ///
+  /// In es, this message translates to:
+  /// **'Para usar DronAgro debes ser mayor de {edad} años.'**
+  String registroLegalMayorDeEdadFalta(int edad);
+
+  /// No description provided for @registroLegalAcepto.
+  ///
+  /// In es, this message translates to:
+  /// **'Acepto los Términos y la Política de privacidad'**
+  String get registroLegalAcepto;
+
+  /// No description provided for @registroLegalAceptoFalta.
+  ///
+  /// In es, this message translates to:
+  /// **'Acepta los Términos y la Política de privacidad para crear tu cuenta.'**
+  String get registroLegalAceptoFalta;
+
+  /// No description provided for @registroLegalLeerTerminos.
+  ///
+  /// In es, this message translates to:
+  /// **'Leer los Términos'**
+  String get registroLegalLeerTerminos;
+
+  /// No description provided for @registroLegalLeerPrivacidad.
+  ///
+  /// In es, this message translates to:
+  /// **'Leer la Política de privacidad'**
+  String get registroLegalLeerPrivacidad;
+
+  /// No description provided for @registroLegalTerminos.
+  ///
+  /// In es, this message translates to:
+  /// **'Términos y condiciones'**
+  String get registroLegalTerminos;
+
+  /// No description provided for @registroLegalPrivacidad.
+  ///
+  /// In es, this message translates to:
+  /// **'Política de privacidad'**
+  String get registroLegalPrivacidad;
+
+  /// No description provided for @registroLegalVersion.
+  ///
+  /// In es, this message translates to:
+  /// **'Versión {version} · vigente desde el {fecha}'**
+  String registroLegalVersion(String version, String fecha);
+
+  /// No description provided for @registroLegalVersionSinFecha.
+  ///
+  /// In es, this message translates to:
+  /// **'Versión {version}'**
+  String registroLegalVersionSinFecha(String version);
+
+  /// No description provided for @registroLegalAbrirEnNavegador.
+  ///
+  /// In es, this message translates to:
+  /// **'Para leerla, copia la dirección y ábrela en el navegador de tu teléfono.'**
+  String get registroLegalAbrirEnNavegador;
+
+  /// No description provided for @registroLegalCopiar.
+  ///
+  /// In es, this message translates to:
+  /// **'Copiar la dirección'**
+  String get registroLegalCopiar;
+
+  /// No description provided for @registroLegalCopiada.
+  ///
+  /// In es, this message translates to:
+  /// **'Dirección copiada'**
+  String get registroLegalCopiada;
+
+  /// No description provided for @registroLegalCargando.
+  ///
+  /// In es, this message translates to:
+  /// **'Cargando los términos y la política de privacidad'**
+  String get registroLegalCargando;
+
+  /// No description provided for @registroLegalSinConexion.
+  ///
+  /// In es, this message translates to:
+  /// **'Necesitas conexión para registrarte. Revisa tu señal y vuelve a intentarlo.'**
+  String get registroLegalSinConexion;
+
+  /// No description provided for @registroLegalError.
+  ///
+  /// In es, this message translates to:
+  /// **'No pudimos cargar los términos y la política de privacidad. Vuelve a intentarlo.'**
+  String get registroLegalError;
+
+  /// No description provided for @registroLegalReintentar.
+  ///
+  /// In es, this message translates to:
+  /// **'Reintentar'**
+  String get registroLegalReintentar;
+
+  /// No description provided for @registroLegalCambiaron.
+  ///
+  /// In es, this message translates to:
+  /// **'Los términos cambiaron, revísalos y acéptalos de nuevo.'**
+  String get registroLegalCambiaron;
 
   /// No description provided for @chatTitulo.
   ///
@@ -10406,6 +10514,30 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Oscuro'**
   String get aparienciaTemaOscuro;
+
+  /// No description provided for @aparienciaProporcionNeutros.
+  ///
+  /// In es, this message translates to:
+  /// **'Neutros 60 %'**
+  String get aparienciaProporcionNeutros;
+
+  /// No description provided for @aparienciaProporcionVerde.
+  ///
+  /// In es, this message translates to:
+  /// **'Verde 30 %'**
+  String get aparienciaProporcionVerde;
+
+  /// No description provided for @aparienciaProporcionAmbar.
+  ///
+  /// In es, this message translates to:
+  /// **'Ámbar 10 %'**
+  String get aparienciaProporcionAmbar;
+
+  /// No description provided for @aparienciaProporcionAccesible.
+  ///
+  /// In es, this message translates to:
+  /// **'Los dos temas usan 60 % de neutros, 30 % de verde y 10 % de ámbar, el color de la acción principal y de lo urgente.'**
+  String get aparienciaProporcionAccesible;
 
   /// No description provided for @perfilCliMetricas.
   ///

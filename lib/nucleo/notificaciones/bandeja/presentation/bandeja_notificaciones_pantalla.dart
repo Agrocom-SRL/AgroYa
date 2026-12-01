@@ -4,7 +4,10 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../marketplace/ui/marketplace_ui.dart';
 import '../../../ui/componentes/componentes_campo.dart';
+import '../../../flavor.dart';
 import '../../../ui/paleta_campo.dart';
+import '../../../ui/tema_campo.dart';
+import '../../../ui/tipografia_campo.dart';
 import '../../../ui/tokens_campo.dart';
 import '../domain/bandeja_repositorio.dart';
 import '../domain/notificacion.dart';
@@ -38,40 +41,55 @@ class _Vista extends StatelessWidget {
     final t = AppLocalizations.of(context);
     final estado = context.watch<BandejaCubit>().state;
     final hayNoLeidas = estado is BandejaLista && estado.noLeidas > 0;
+    final navegador = Navigator.of(context);
+    // La banda de pasto de las páginas de información, con solo el título;
+    // «Marcar todas como leídas» baja al cuerpo, junto a los filtros.
     return Scaffold(
-      appBar: AppBar(
-        title: Text(t.bandejaTitulo),
-        actions: [
-          if (hayNoLeidas)
-            IconButton(
-              key: const Key('bandeja-marcar-todas'),
-              tooltip: t.bandejaMarcarTodas,
-              icon: const Icon(Icons.done_all_rounded),
-              onPressed: context.read<BandejaCubit>().marcarTodasLeidas,
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          CabeceraVerdeCampo(
+            titulo: t.bandejaTitulo,
+            conPasto: true,
+            ladoVolver: _ladoTactil(context),
+            alVolver: navegador.canPop() ? () => navegador.maybePop() : null,
+          ),
+          Expanded(
+            child: AnimatedSwitcher(
+              duration: MovimientoCampo.duracion(
+                context,
+                MovimientoCampo.media,
+              ),
+              child: switch (estado) {
+                BandejaCargando() => const _Cargando(key: ValueKey('cargando')),
+                BandejaError(:final sinConexion) => EstadoErrorMarketplace(
+                  key: const ValueKey('error'),
+                  titulo: t.bandejaErrorTitulo,
+                  detalle: t.bandejaErrorDetalle,
+                  sinConexion: sinConexion,
+                  onReintentar: context.read<BandejaCubit>().cargar,
+                ),
+                BandejaLista() => _Lista(
+                  key: const ValueKey('lista'),
+                  estado: estado,
+                  ahora: reloj(),
+                  hayNoLeidas: hayNoLeidas,
+                ),
+              },
             ),
+          ),
         ],
-      ),
-      body: AnimatedSwitcher(
-        duration: MovimientoCampo.duracion(context, MovimientoCampo.media),
-        child: switch (estado) {
-          BandejaCargando() => const _Cargando(key: ValueKey('cargando')),
-          BandejaError(:final sinConexion) => EstadoErrorMarketplace(
-            key: const ValueKey('error'),
-            titulo: t.bandejaErrorTitulo,
-            detalle: t.bandejaErrorDetalle,
-            sinConexion: sinConexion,
-            onReintentar: context.read<BandejaCubit>().cargar,
-          ),
-          BandejaLista() => _Lista(
-            key: const ValueKey('lista'),
-            estado: estado,
-            ahora: reloj(),
-          ),
-        },
       ),
     );
   }
 }
+
+/// Lado táctil de los controles: 48 en el cliente, 56 en el piloto (con
+/// guantes).
+double _ladoTactil(BuildContext context) =>
+    context.temaCampo.flavor == Flavor.piloto
+    ? ObjetivoTactilCampo.guantes
+    : ObjetivoTactilCampo.minimo;
 
 class _Cargando extends StatelessWidget {
   const _Cargando({super.key});
@@ -98,10 +116,16 @@ class _Cargando extends StatelessWidget {
 }
 
 class _Lista extends StatelessWidget {
-  const _Lista({required this.estado, required this.ahora, super.key});
+  const _Lista({
+    required this.estado,
+    required this.ahora,
+    required this.hayNoLeidas,
+    super.key,
+  });
 
   final BandejaLista estado;
   final DateTime ahora;
+  final bool hayNoLeidas;
 
   @override
   Widget build(BuildContext context) {
@@ -110,8 +134,31 @@ class _Lista extends StatelessWidget {
     final visibles = [...estado.visibles]
       ..sort((a, b) => b.fecha.compareTo(a.fecha));
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        const SizedBox(height: EspaciadoCampo.s),
         _Filtros(actual: estado.filtro, alElegir: cubit.filtrar),
+        if (hayNoLeidas)
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: EspaciadoCampo.s),
+            child: Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: TextButton.icon(
+                key: const Key('bandeja-marcar-todas'),
+                onPressed: cubit.marcarTodasLeidas,
+                style: TextButton.styleFrom(
+                  foregroundColor: context.paleta.acentoTexto,
+                  minimumSize: Size(
+                    ObjetivoTactilCampo.minimo,
+                    _ladoTactil(context),
+                  ),
+                  textStyle: TipografiaCampo.etiquetaCampo,
+                ),
+                icon: const Icon(Icons.done_all_rounded, size: 20),
+                label: Text(t.bandejaMarcarTodas),
+              ),
+            ),
+          ),
         Expanded(
           child: visibles.isEmpty
               ? _Vacia(filtro: estado.filtro)
@@ -193,35 +240,27 @@ class _Filtros extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
-    final paleta = context.paleta;
-    final texto = Theme.of(context).textTheme;
     final opciones = [
       (FiltroBandeja.todas, t.bandejaFiltroTodas),
       (FiltroBandeja.mensajes, t.bandejaFiltroMensajes),
       (FiltroBandeja.sistema, t.bandejaFiltroSistema),
     ];
+    // Las cápsulas livianas de las listas: elegida en green-100 con borde
+    // del acento (nunca un bloque verde oscuro).
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: EspaciadoCampo.l),
       child: Align(
-        alignment: Alignment.centerLeft,
+        alignment: AlignmentDirectional.centerStart,
         child: Wrap(
           spacing: EspaciadoCampo.s,
           children: [
             for (final (filtro, etiqueta) in opciones)
-              ChoiceChip(
+              FiltroChipCampo(
                 key: Key('bandeja-filtro-${filtro.name}'),
-                label: Text(etiqueta),
-                selected: filtro == actual,
-                onSelected: (_) => alElegir(filtro),
-                showCheckmark: false,
-                labelStyle: texto.labelLarge?.copyWith(
-                  color: filtro == actual ? paleta.sobreCabecera : paleta.texto,
-                  fontWeight: FontWeight.w700,
-                ),
-                selectedColor: paleta.cabecera,
-                backgroundColor: paleta.superficie2,
-                side: BorderSide.none,
-                materialTapTargetSize: MaterialTapTargetSize.padded,
+                etiqueta: etiqueta,
+                seleccionado: filtro == actual,
+                alto: _ladoTactil(context),
+                onTap: () => alElegir(filtro),
               ),
           ],
         ),
@@ -246,7 +285,7 @@ class _TituloGrupo extends StatelessWidget {
         header: true,
         child: Text(
           texto,
-          style: Theme.of(context).textTheme.titleMedium?.copyWith(
+          style: TipografiaCampo.etiqueta.copyWith(
             color: context.paleta.textoSecundario,
           ),
         ),
@@ -270,7 +309,6 @@ class _Fila extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
     final paleta = context.paleta;
-    final texto = Theme.of(context).textTheme;
     final cuando = FormatoMarketplace.hace(aviso.fecha, ahora);
     final noLeida = !aviso.leida;
     final remitente = switch (aviso.origen) {
@@ -308,7 +346,8 @@ class _Fila extends StatelessWidget {
                         aviso.titulo,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: texto.titleMedium?.copyWith(
+                        style: TipografiaCampo.tituloTarjeta.copyWith(
+                          color: paleta.texto,
                           fontWeight: noLeida
                               ? FontWeight.w800
                               : FontWeight.w600,
@@ -320,7 +359,7 @@ class _Fila extends StatelessWidget {
                           aviso.cuerpo,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
-                          style: texto.bodyMedium?.copyWith(
+                          style: TipografiaCampo.cuerpoSecundario.copyWith(
                             color: paleta.textoSecundario,
                           ),
                         ),
@@ -334,7 +373,7 @@ class _Fila extends StatelessWidget {
                   children: [
                     Text(
                       cuando,
-                      style: texto.bodySmall?.copyWith(
+                      style: TipografiaCampo.cifraSecundaria.copyWith(
                         color: paleta.textoSecundario,
                       ),
                     ),
@@ -383,10 +422,14 @@ class _Avatar extends StatelessWidget {
           width: 44,
           height: 44,
           decoration: BoxDecoration(
-            color: paleta.cabecera,
+            color: paleta.acentoContenedor,
             shape: BoxShape.circle,
           ),
-          child: Icon(Icons.eco_rounded, color: paleta.sobreCabecera),
+          child: Icon(
+            Icons.eco_outlined,
+            size: 22,
+            color: paleta.sobreAcentoContenedor,
+          ),
         ),
         OrigenPersona(:final nombre) => Container(
           width: 44,
@@ -398,7 +441,7 @@ class _Avatar extends StatelessWidget {
           ),
           child: Text(
             _iniciales(nombre),
-            style: Theme.of(context).textTheme.titleSmall?.copyWith(
+            style: TipografiaCampo.tituloTarjeta.copyWith(
               color: paleta.sobreAcentoContenedor,
               fontWeight: FontWeight.w800,
             ),

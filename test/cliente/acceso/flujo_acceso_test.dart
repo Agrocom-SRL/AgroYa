@@ -189,8 +189,30 @@ void main() {
     await tester.tap(crear);
     await tester.pumpAndSettle();
     expect(find.text('Usa al menos 4 caracteres'), findsOneWidget);
+    // Sin el correo de respaldo ni las dos casillas no se envía nada.
+    expect(find.text('Escribe un correo de respaldo.'), findsOneWidget);
+    expect(
+      find.text('Para usar DronAgro debes ser mayor de 18 años.'),
+      findsOneWidget,
+    );
+    expect(
+      find.text(
+        'Acepta los Términos y la Política de privacidad para crear tu '
+        'cuenta.',
+      ),
+      findsOneWidget,
+    );
 
     await tester.enterText(find.bySemanticsLabel('Contraseña'), 'segura123');
+    await tester.enterText(
+      find.bySemanticsLabel('Correo de respaldo'),
+      'ana.roca@correo.bo',
+    );
+    for (final casilla in ['registro-mayor-de-edad', 'registro-acepta-legal']) {
+      await tester.ensureVisible(find.byKey(Key(casilla)));
+      await tester.tap(find.byKey(Key(casilla)));
+      await tester.pumpAndSettle();
+    }
     await tester.ensureVisible(crear);
     await tester.tap(crear);
     await tester.pumpAndSettle();

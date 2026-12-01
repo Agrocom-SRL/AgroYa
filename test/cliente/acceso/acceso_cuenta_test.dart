@@ -13,6 +13,7 @@ import 'package:agrocom_field/l10n/app_localizations_es.dart';
 import 'package:agrocom_field/nucleo/auth/biometria.dart';
 import 'package:agrocom_field/nucleo/auth/bloqueo_biometrico.dart';
 import 'package:agrocom_field/nucleo/auth/bloqueo_biometrico_store.dart';
+import 'package:agrocom_field/nucleo/legal/domain/legal.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../red/dobles_red.dart';
@@ -141,6 +142,11 @@ void main() {
             telefono: '70012345',
             usuario: 'rosa.c',
             contrasena: 'abcd',
+            correo: 'respaldo@correo.bo',
+            aceptacion: AceptacionLegal(
+              terminosVersion: '2026-3',
+              privacidadVersion: '2026-3',
+            ),
           ),
         ),
         throwsA(

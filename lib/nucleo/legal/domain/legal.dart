@@ -1,0 +1,120 @@
+/// Un documento legal vigente (términos o política de privacidad) tal como
+/// lo publica `GET /api/legal/vigentes`: su versión (`AAAA-N`), desde cuándo
+/// rige y la dirección de su página pública.
+class DocumentoLegal {
+  const DocumentoLegal({
+    required this.version,
+    required this.url,
+    this.vigenteDesde,
+  });
+
+  /// Lo que el registro envía como versión aceptada.
+  final String version;
+
+  /// Página pública del documento, sin sesión.
+  final String url;
+
+  /// Fecha (`AAAA-MM-DD`) desde la que rige; solo se muestra.
+  final String? vigenteDesde;
+
+  @override
+  bool operator ==(Object other) =>
+      other is DocumentoLegal &&
+      other.version == version &&
+      other.url == url &&
+      other.vigenteDesde == vigenteDesde;
+
+  @override
+  int get hashCode => Object.hash(version, url, vigenteDesde);
+}
+
+/// Las versiones vigentes de los términos y la privacidad, más la edad
+/// mínima que el registro pide declarar. Cada documento tiene su versión
+/// propia. La app no decide nada con esto: lo muestra y envía las versiones
+/// que la persona aceptó; el servidor dice si siguen vigentes.
+class VersionesLegales {
+  const VersionesLegales({
+    required this.terminos,
+    required this.privacidad,
+    required this.edadMinima,
+  });
+
+  final DocumentoLegal terminos;
+  final DocumentoLegal privacidad;
+  final int edadMinima;
+
+  @override
+  bool operator ==(Object other) =>
+      other is VersionesLegales &&
+      other.terminos == terminos &&
+      other.privacidad == privacidad &&
+      other.edadMinima == edadMinima;
+
+  @override
+  int get hashCode => Object.hash(terminos, privacidad, edadMinima);
+}
+
+/// Lo que la persona declaró y aceptó en el registro, tal como viaja en
+/// `POST /api/clientes/registro` y `POST /api/proveedores/registro`:
+/// `mayor_de_edad` siempre `true` (sin la casilla no se envía) y las
+/// versiones de los documentos que la app mostró.
+class AceptacionLegal {
+  const AceptacionLegal({
+    required this.terminosVersion,
+    required this.privacidadVersion,
+  });
+
+  /// Arma la aceptación con las versiones que la persona vio.
+  factory AceptacionLegal.de(VersionesLegales vigentes) => AceptacionLegal(
+    terminosVersion: vigentes.terminos.version,
+    privacidadVersion: vigentes.privacidad.version,
+  );
+
+  final String terminosVersion;
+  final String privacidadVersion;
+
+  /// Los campos del cuerpo del registro.
+  Map<String, Object> aCuerpo() => {
+    'mayor_de_edad': true,
+    'acepta_terminos_version': terminosVersion,
+    'acepta_privacidad_version': privacidadVersion,
+  };
+}
+
+/// `422 version_legal_desactualizada`: la app mostró un texto viejo. No se
+/// creó nada; [vigentes] trae las versiones nuevas para mostrarlas y pedir
+/// que se acepten de nuevo.
+class VersionLegalDesactualizada implements Exception {
+  const VersionLegalDesactualizada(this.vigentes);
+
+  final VersionesLegales vigentes;
+
+  @override
+  String toString() => 'VersionLegalDesactualizada';
+}
+
+enum MotivoFalloLegal { sinConexion, desconocido }
+
+/// No se pudieron leer las versiones vigentes.
+class LegalExcepcion implements Exception {
+  const LegalExcepcion(this.motivo);
+
+  final MotivoFalloLegal motivo;
+
+  @override
+  String toString() => 'LegalExcepcion(${motivo.name})';
+}
+
+/// Validación local del correo de respaldo: solo evita un viaje de red
+/// inútil; el servidor vuelve a validar (formato y que no esté en uso).
+abstract final class ReglasCorreo {
+  static final _formato = RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]{2,}$');
+
+  static bool esValido(String valor) => _formato.hasMatch(valor.trim());
+}
+
+/// Las versiones legales vigentes (`GET /api/legal/vigentes`, sin token).
+/// Registrarse es en línea, sin outbox: sin red, lanza [LegalExcepcion].
+abstract interface class LegalRepositorio {
+  Future<VersionesLegales> vigentes();
+}

@@ -1,8 +1,10 @@
 import 'dart:math' as math;
+import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/material.dart';
 
 import '../../../l10n/app_localizations.dart';
+import '../../ui/componentes/controles_mapa_campo.dart';
 import '../../ui/paleta_campo.dart';
 import '../../ui/tipografia_campo.dart';
 import '../../ui/tokens_campo.dart';
@@ -38,6 +40,11 @@ class ControladorMapaConHojaCampo extends ChangeNotifier {
   /// Desplaza la lista de la hoja hasta el widget de [clave] (si estaba
   /// contraída, la sube a media altura antes).
   Future<void> mostrar(GlobalKey clave) async => _estado?._mostrar(clave);
+
+  /// El mapa del ámbito de la hoja (para mover la cámara desde una acción
+  /// del [MapaConHojaCampo.grupo], p. ej. «Usar mi ubicación»).
+  MapaControladoCampo? get mapa =>
+      _estado?._ambito.currentState as MapaControladoCampo?;
 
   void _avisar() => notifyListeners();
 }
@@ -76,6 +83,15 @@ class ControladorMapaConHojaCampo extends ChangeNotifier {
 /// desaparecer (entra y sale cambiando de alto, o de golpe con «reducir
 /// movimiento») sin que el mapa ni la hoja pierdan su estado. Para abrirlo
 /// a pantalla completa, [MapaConHojaCampo.abrir].
+///
+/// Con [compacto] sigue el patrón de Apple Maps: los controles flotantes son
+/// chicos y translúcidos (`BotonMapaCampo`, 44 visibles con el área de toque
+/// de [ladoControles] alrededor), las acciones de la derecha van juntas en
+/// una sola cápsula ([grupo], `GrupoBotonesMapaCampo`) y sin los botones de
+/// zoom, que reemplaza el gesto de pellizcar: solo aparecen, dentro de la
+/// misma cápsula, con la navegación accesible del sistema (lector de
+/// pantalla o acceso con interruptores), que no puede pellizcar. La hoja es
+/// translúcida, con el mapa desenfocado detrás, y su título sube a 20/800.
 class MapaConHojaCampo extends StatefulWidget {
   const MapaConHojaCampo({
     required this.mapa,
@@ -92,6 +108,8 @@ class MapaConHojaCampo extends StatefulWidget {
     this.sombraControles = false,
     this.pie,
     this.ladoControles = ObjetivoTactilCampo.minimo,
+    this.compacto = false,
+    this.grupo = const [],
     super.key,
   });
 
@@ -131,6 +149,13 @@ class MapaConHojaCampo extends StatefulWidget {
   /// Las [acciones] traen el suyo.
   final double ladoControles;
 
+  /// Controles chicos y translúcidos, hoja translúcida (patrón Apple Maps).
+  final bool compacto;
+
+  /// Con [compacto]: las acciones de la derecha, en una sola cápsula (el
+  /// zoom accesible se suma al final). Van debajo de las [acciones].
+  final List<AccionMapaCampo> grupo;
+
   /// Fracción del alto en media pantalla.
   static const double fraccionMedia = 0.5;
 
@@ -153,6 +178,7 @@ class MapaConHojaCampo extends StatefulWidget {
 
 class _MapaConHojaCampoState extends State<MapaConHojaCampo> {
   final _hoja = DraggableScrollableController();
+  final _ambito = GlobalKey();
   late final ValueNotifier<double> _tamano;
   late PosicionHojaCampo _posicion = widget.inicial;
 
@@ -308,7 +334,19 @@ class _MapaConHojaCampoState extends State<MapaConHojaCampo> {
                   child: SafeArea(
                     bottom: false,
                     child: Padding(
-                      padding: const EdgeInsets.all(EspaciadoCampo.l),
+                      // En compacto, el borde visible de los botones queda a
+                      // 16 del borde: su área de toque sobresale hacia afuera.
+                      padding: EdgeInsets.all(
+                        widget.compacto
+                            ? math.max(
+                                0,
+                                EspaciadoCampo.l -
+                                    (widget.ladoControles -
+                                            ControlFlotanteCampo.visible) /
+                                        2,
+                              )
+                            : EspaciadoCampo.l,
+                      ),
                       child: _controles(context),
                     ),
                   ),
@@ -335,9 +373,13 @@ class _MapaConHojaCampoState extends State<MapaConHojaCampo> {
                       1.0,
                     );
                     final radio = RadioCampo.hoja * (1 - avance);
+                    final relleno = Padding(
+                      padding: EdgeInsets.only(top: margenSuperior * avance),
+                      child: contenido,
+                    );
                     return DecoratedBox(
                       decoration: BoxDecoration(
-                        color: paleta.fondo,
+                        color: widget.compacto ? null : paleta.fondo,
                         borderRadius: BorderRadius.vertical(
                           top: Radius.circular(radio),
                         ),
@@ -347,12 +389,19 @@ class _MapaConHojaCampoState extends State<MapaConHojaCampo> {
                         borderRadius: BorderRadius.vertical(
                           top: Radius.circular(radio),
                         ),
-                        child: Padding(
-                          padding: EdgeInsets.only(
-                            top: margenSuperior * avance,
-                          ),
-                          child: contenido,
-                        ),
+                        child: widget.compacto
+                            // Translúcida, con el mapa desenfocado detrás.
+                            ? BackdropFilter(
+                                filter: ImageFilter.blur(
+                                  sigmaX: ControlFlotanteCampo.desenfoque,
+                                  sigmaY: ControlFlotanteCampo.desenfoque,
+                                ),
+                                child: ColoredBox(
+                                  color: _fondoHoja(paleta),
+                                  child: relleno,
+                                ),
+                              )
+                            : relleno,
                       ),
                     );
                   },
@@ -409,6 +458,7 @@ class _MapaConHojaCampoState extends State<MapaConHojaCampo> {
     // que el mapa ni la hoja se vuelvan a crear. Entra cambiando de alto y,
     // con «reducir movimiento», de golpe.
     return AmbitoMapaCampo(
+      key: _ambito,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -427,9 +477,17 @@ class _MapaConHojaCampoState extends State<MapaConHojaCampo> {
     );
   }
 
+  /// Fondo de la hoja: translúcido en compacto (opaco en el modo campo).
+  Color _fondoHoja(PaletaCampo paleta) => widget.compacto
+      ? paleta.fondo.withValues(
+          alpha: paleta.esCampo ? 1 : ControlFlotanteCampo.opacidadHoja,
+        )
+      : paleta.fondo;
+
   bool get _conControles =>
       widget.alCerrar != null ||
       widget.acciones.isNotEmpty ||
+      widget.grupo.isNotEmpty ||
       widget.conZoom ||
       widget.buscador != null ||
       widget.superior != null;
@@ -440,7 +498,13 @@ class _MapaConHojaCampoState extends State<MapaConHojaCampo> {
     final l10n = AppLocalizations.of(context);
     final derecha = [
       ...widget.acciones,
-      if (widget.conZoom)
+      if (widget.compacto)
+        _GrupoConZoom(
+          acciones: widget.grupo,
+          conZoom: widget.conZoom,
+          areaToque: widget.ladoControles,
+        )
+      else if (widget.conZoom)
         ControlesZoomMapaCampo(
           lado: widget.ladoControles,
           sombra: widget.sombraControles,
@@ -450,13 +514,26 @@ class _MapaConHojaCampoState extends State<MapaConHojaCampo> {
       mainAxisSize: MainAxisSize.min,
       children: [
         for (final (i, a) in derecha.indexed) ...[
-          if (i > 0) const SizedBox(height: EspaciadoCampo.s),
+          if (i > 0)
+            SizedBox(
+              height: widget.compacto ? EspaciadoCampo.xs : EspaciadoCampo.s,
+            ),
           a,
         ],
       ],
     );
     final cerrar = widget.alCerrar == null
         ? null
+        : widget.compacto
+        ? BotonMapaCampo(
+            key: const ValueKey('mapa-con-hoja-cerrar'),
+            accion: AccionMapaCampo(
+              icono: Icons.close_rounded,
+              tooltip: l10n.mapaExpandibleCerrar,
+              onPressed: widget.alCerrar,
+            ),
+            areaToque: widget.ladoControles,
+          )
         : ControlMapaCampo(
             key: const ValueKey('mapa-con-hoja-cerrar'),
             icono: Icons.close_rounded,
@@ -508,7 +585,9 @@ class _MapaConHojaCampoState extends State<MapaConHojaCampo> {
     final abajo = _abajo;
     final completa = _posicion == PosicionHojaCampo.completa;
     return ColoredBox(
-      color: paleta.fondo,
+      // Tapa lo que pasa por debajo al desplazar; en compacto, con el mismo
+      // fondo translúcido de la hoja (casi no se distingue de ella).
+      color: _fondoHoja(paleta),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -553,9 +632,11 @@ class _MapaConHojaCampoState extends State<MapaConHojaCampo> {
                       widget.titulo,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: TipografiaCampo.tituloSeccion.copyWith(
-                        color: paleta.texto,
-                      ),
+                      style:
+                          (widget.compacto
+                                  ? TipografiaCampo.tituloPagina
+                                  : TipografiaCampo.tituloSeccion)
+                              .copyWith(color: paleta.texto),
                     ),
                   ),
                 ),
@@ -582,6 +663,57 @@ class _MapaConHojaCampoState extends State<MapaConHojaCampo> {
                 ),
               ],
             ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// La cápsula de la derecha en compacto: las acciones del [MapaConHojaCampo]
+/// y, si el sistema pide navegación accesible (lector de pantalla o acceso
+/// con interruptores, que no pueden pellizcar), «Acercar» y «Alejar» al
+/// final, apagados en su límite.
+class _GrupoConZoom extends StatelessWidget {
+  const _GrupoConZoom({
+    required this.acciones,
+    required this.conZoom,
+    required this.areaToque,
+  });
+
+  final List<AccionMapaCampo> acciones;
+  final bool conZoom;
+  final double areaToque;
+
+  @override
+  Widget build(BuildContext context) {
+    final ambito = AmbitoMapaCampo.de(context);
+    final accesible = MediaQuery.accessibleNavigationOf(context);
+    if (!conZoom || !accesible || ambito == null) {
+      return GrupoBotonesMapaCampo(acciones: acciones, areaToque: areaToque);
+    }
+    final l10n = AppLocalizations.of(context);
+    return ValueListenableBuilder<double?>(
+      valueListenable: ambito.zoom,
+      builder: (context, zoom, _) => GrupoBotonesMapaCampo(
+        areaToque: areaToque,
+        acciones: [
+          ...acciones,
+          AccionMapaCampo(
+            clave: const ValueKey('mapa-acercar'),
+            icono: Icons.add_rounded,
+            tooltip: l10n.mapaExpandibleAcercar,
+            onPressed: zoom != null && zoom >= AmbitoMapaCampo.zoomMaximo
+                ? null
+                : ambito.acercar,
+          ),
+          AccionMapaCampo(
+            clave: const ValueKey('mapa-alejar'),
+            icono: Icons.remove_rounded,
+            tooltip: l10n.mapaExpandibleAlejar,
+            onPressed: zoom != null && zoom <= AmbitoMapaCampo.zoomMinimo
+                ? null
+                : ambito.alejar,
           ),
         ],
       ),

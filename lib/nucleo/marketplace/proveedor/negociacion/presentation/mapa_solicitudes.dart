@@ -292,8 +292,8 @@ class _CapaMarcadores extends StatelessWidget {
 }
 
 /// Medidas de la pastilla dibujada (con holgura) y del objetivo táctil.
-const double _anchoPastilla = 104;
-const double _altoPastilla = 38;
+const double _anchoPastilla = 92;
+const double _altoPastilla = 30;
 const double _anchoMarcador = 132;
 // El objetivo táctil del pin es el de guantes (56), aunque se dibuje menor.
 const double _altoMarcador = ObjetivoTactilCampo.guantes;
@@ -325,8 +325,9 @@ class _Marcador extends StatelessWidget {
     final propia = solicitud.miNegociacion == MiNegociacion.vigente;
     final fondo = atencion ? paleta.ambar : paleta.acento;
     final tinta = atencion ? paleta.sobreAmbar : paleta.sobreAcento;
-    final estilo = TipografiaCampo.cifraUnidad.copyWith(
-      fontSize: 14,
+    // Chico, como un marcador de Apple Maps: cifra de 13 y relleno corto.
+    final estilo = TipografiaCampo.cifraSecundaria.copyWith(
+      fontWeight: FontWeight.w700,
       color: tinta,
     );
     // Los pines son la vista visual de la lista de la hoja inferior; quien
@@ -359,7 +360,7 @@ class _Marcador extends StatelessWidget {
                       // grueso y en el color del texto.
                       border: Border.all(
                         color: activo ? paleta.texto : paleta.superficie,
-                        width: activo ? 3 : 2,
+                        width: activo ? 2.5 : 1.5,
                       ),
                       boxShadow: const [
                         BoxShadow(
@@ -370,8 +371,8 @@ class _Marcador extends StatelessWidget {
                     ),
                     child: Padding(
                       padding: const EdgeInsets.symmetric(
-                        horizontal: EspaciadoCampo.m,
-                        vertical: EspaciadoCampo.xs + 2,
+                        horizontal: EspaciadoCampo.s,
+                        vertical: EspaciadoCampo.xs,
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
@@ -381,7 +382,7 @@ class _Marcador extends StatelessWidget {
                               solicitud.urgente
                                   ? Icons.priority_high_rounded
                                   : Icons.handshake_rounded,
-                              size: 14,
+                              size: 13,
                               color: tinta,
                             ),
                             const SizedBox(width: EspaciadoCampo.xs),

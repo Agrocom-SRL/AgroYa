@@ -117,7 +117,8 @@ class TicketPedidoCampo extends StatelessWidget {
                               ),
                             ),
                           ),
-                          CifraCampo(valor: total!, unidad: 'Bs'),
+                          // La moneda delante, en Manrope: «Bs 7.680».
+                          CifraCampo(valor: total!, prefijo: 'Bs'),
                         ],
                       ),
                     ],

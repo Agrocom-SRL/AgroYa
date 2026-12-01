@@ -4,6 +4,8 @@ import '../../../nucleo/api/api_client.dart';
 import '../../../nucleo/api/api_excepcion.dart';
 import '../../../nucleo/auth/dispositivo_store.dart';
 import '../../../nucleo/auth/token_store.dart';
+import '../../../nucleo/legal/data/legal_red.dart';
+import '../../../nucleo/legal/domain/legal.dart';
 import '../../red/cliente_http.dart';
 import '../domain/acceso_repositorio.dart';
 
@@ -29,7 +31,9 @@ class OnboardingStoreLocal implements OnboardingStore {
 }
 
 /// Acceso del cliente contra la API: `POST /api/auth/token` (usuario y
-/// contraseña, nunca correo), `POST /api/clientes/registro` y
+/// contraseña, nunca correo), `POST /api/clientes/registro` (con el correo de
+/// respaldo, la mayoría de edad y las versiones legales aceptadas; lanza
+/// [VersionLegalDesactualizada] si ya no son las vigentes) y
 /// `DELETE /api/auth/token`.
 ///
 /// El token vive solo en almacenamiento seguro ([TokenStore]); la contraseña
@@ -237,6 +241,8 @@ class AccesoRed implements AccesoRepositorio {
           'username': datos.usuario.trim(),
           'password': datos.contrasena,
           'telefono': datos.telefono.trim(),
+          'email': datos.correo.trim(),
+          ...datos.aceptacion.aCuerpo(),
           if (datos.tipo == TipoCliente.empresa) ...{
             'razon_social': datos.razonSocial?.trim(),
             'documento_fiscal': datos.documentoFiscal?.trim(),
@@ -270,6 +276,10 @@ class AccesoRed implements AccesoRepositorio {
         );
       }
       if (e.codigo == 422) {
+        // Los términos o la privacidad cambiaron: no se creó nada y vienen
+        // las vigentes para aceptarlas de nuevo.
+        final vigentes = MapeoLegal.desactualizada(e.cuerpo);
+        if (vigentes != null) throw VersionLegalDesactualizada(vigentes);
         throw AccesoExcepcion(
           MotivoFalloAcceso.validacion,
           porCampo: _camposDe(ClienteHttp.erroresPorCampo(e.cuerpo)),
@@ -292,6 +302,10 @@ class AccesoRed implements AccesoRepositorio {
     'nombre' => CampoAcceso.nombre,
     'razon_social' => CampoAcceso.razonSocial,
     'documento_fiscal' => CampoAcceso.documentoFiscal,
+    'email' => CampoAcceso.correo,
+    'mayor_de_edad' => CampoAcceso.mayorDeEdad,
+    'acepta_terminos_version' ||
+    'acepta_privacidad_version' => CampoAcceso.aceptaLegal,
     _ => null,
   };
 

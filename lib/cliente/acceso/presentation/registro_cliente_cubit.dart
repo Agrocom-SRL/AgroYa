@@ -1,10 +1,13 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../nucleo/legal/domain/legal.dart';
 import '../domain/acceso_repositorio.dart';
 import 'formulario_acceso_estado.dart';
 
 /// Registro del cliente. Los errores por campo del servidor (`422`) quedan
-/// en el estado para mostrarlos junto a cada campo.
+/// en el estado para mostrarlos junto a cada campo; un
+/// `422 version_legal_desactualizada` deja las vigentes nuevas en
+/// [FormularioAccesoEstado.vigentesNuevas].
 class RegistroClienteCubit extends Cubit<FormularioAccesoEstado> {
   RegistroClienteCubit(this._acceso) : super(const FormularioAccesoEstado());
 
@@ -25,6 +28,9 @@ class RegistroClienteCubit extends Cubit<FormularioAccesoEstado> {
           tipoCuenta: e.tipoCuenta,
         ),
       );
+    } on VersionLegalDesactualizada catch (e) {
+      // El aviso va en el bloque legal, junto a la casilla que se desmarca.
+      emit(FormularioAccesoEstado(vigentesNuevas: e.vigentes));
     } on Object {
       emit(const FormularioAccesoEstado(fallo: MotivoFalloAcceso.desconocido));
     }

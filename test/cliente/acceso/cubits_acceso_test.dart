@@ -6,6 +6,7 @@ import 'package:agrocom_field/cliente/acceso/presentation/login_cliente_cubit.da
 import 'package:agrocom_field/cliente/acceso/presentation/onboarding_cubit.dart';
 import 'package:agrocom_field/cliente/acceso/presentation/registro_cliente_cubit.dart';
 import 'package:agrocom_field/cliente/demo/almacen_demo_cliente.dart';
+import 'package:agrocom_field/nucleo/legal/domain/legal.dart';
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -162,6 +163,11 @@ void main() {
       telefono: '77123456',
       usuario: AccesoDemo.usuarioOcupado,
       contrasena: 'segura123',
+      correo: 'respaldo@correo.bo',
+      aceptacion: AceptacionLegal(
+        terminosVersion: '2026-3',
+        privacidadVersion: '2026-3',
+      ),
     );
 
     blocTest<RegistroClienteCubit, FormularioAccesoEstado>(
