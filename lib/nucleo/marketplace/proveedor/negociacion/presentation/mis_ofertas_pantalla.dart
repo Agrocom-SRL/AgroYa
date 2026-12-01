@@ -164,19 +164,13 @@ class _MisOfertasVistaState extends State<MisOfertasVista> {
                         const SizedBox(height: EspaciadoCampo.m),
                       ],
                       switch (estado.estado) {
-                        EstadoMisOfertas.cargando => const Column(
-                          children: [
-                            EsqueletoCampo(
-                              alto: 168,
-                              radio: RadioCampo.tarjetaCompacta,
-                            ),
-                            SizedBox(height: EspaciadoCampo.m),
-                            EsqueletoCampo(
-                              alto: 168,
-                              radio: RadioCampo.tarjetaCompacta,
-                            ),
-                          ],
-                        ),
+                        EstadoMisOfertas.cargando =>
+                          const EsqueletoColumnaCampo(
+                            hijos: [
+                              EsqueletoTarjetaContrato(),
+                              EsqueletoTarjetaContrato(),
+                            ],
+                          ),
                         EstadoMisOfertas.sinRed => EstadoErrorMarketplace(
                           sinConexion: true,
                           tablaSinRed: true,

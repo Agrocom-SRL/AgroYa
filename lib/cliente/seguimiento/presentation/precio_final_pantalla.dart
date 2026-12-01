@@ -300,7 +300,8 @@ class _Contenido extends StatelessWidget {
                           key: const ValueKey('confirmar-precio-final'),
                           texto: t.precioFinalConfirmar,
                           icono: Icons.check_rounded,
-                          cargando: precio.confirmando,
+                          enviando: precio.confirmando,
+                          textoEnviando: t.envioConfirmando,
                           onPressed: () =>
                               context.read<PrecioFinalCubit>().confirmar(),
                         ),
@@ -358,15 +359,6 @@ class _Cargando extends StatelessWidget {
   Widget build(BuildContext context) => const SingleChildScrollView(
     physics: NeverScrollableScrollPhysics(),
     padding: EdgeInsets.all(EspaciadoCampo.l),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        EsqueletoCampo(alto: 260, radio: RadioCampo.tarjeta),
-        SizedBox(height: EspaciadoCampo.m),
-        EsqueletoCampo(alto: 64, radio: RadioCampo.media),
-        SizedBox(height: EspaciadoCampo.m),
-        EsqueletoCampo(alto: 64, radio: RadioCampo.media),
-      ],
-    ),
+    child: EsqueletoPrecioFinal(),
   );
 }

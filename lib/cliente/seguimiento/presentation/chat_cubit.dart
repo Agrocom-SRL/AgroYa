@@ -20,6 +20,7 @@ class ChatEstado {
     this.cursor,
     this.soloLectura = false,
     this.enviando = false,
+    this.pendiente,
     this.fallo,
     this.sinConexion = false,
     this.cursorAntes,
@@ -40,6 +41,10 @@ class ChatEstado {
   /// El plazo del chat cerró: se lee, no se escribe.
   final bool soloLectura;
   final bool enviando;
+
+  /// Texto que viaja al servidor: la pantalla lo muestra como una burbuja
+  /// «Enviando…» al final de la lista.
+  final String? pendiente;
   final FalloMensaje? fallo;
 
   /// La última lectura falló por falta de red.
@@ -51,6 +56,7 @@ class ChatEstado {
     String? cursor,
     bool? soloLectura,
     bool? enviando,
+    Object? pendiente = _igual,
     Object? fallo = _igual,
     bool? sinConexion,
     String? Function()? cursorAntes,
@@ -62,6 +68,9 @@ class ChatEstado {
     cursor: cursor ?? this.cursor,
     soloLectura: soloLectura ?? this.soloLectura,
     enviando: enviando ?? this.enviando,
+    pendiente: identical(pendiente, _igual)
+        ? this.pendiente
+        : pendiente as String?,
     fallo: identical(fallo, _igual) ? this.fallo : fallo as FalloMensaje?,
     sinConexion: sinConexion ?? this.sinConexion,
     cursorAntes: cursorAntes != null ? cursorAntes() : this.cursorAntes,
@@ -208,7 +217,7 @@ class ChatCubit extends Cubit<ChatEstado> {
       _textoActual = limpio;
       _claveActual = _uuid.v4();
     }
-    emit(state.copiarCon(enviando: true, fallo: null));
+    emit(state.copiarCon(enviando: true, pendiente: limpio, fallo: null));
     try {
       final mensaje = await _repositorio.enviarMensaje(
         solicitudId,
@@ -222,6 +231,7 @@ class ChatCubit extends Cubit<ChatEstado> {
       emit(
         state.copiarCon(
           enviando: false,
+          pendiente: null,
           mensajes: conocidos.contains(mensaje.id)
               ? state.mensajes
               : [...state.mensajes, mensaje],
@@ -235,6 +245,7 @@ class ChatCubit extends Cubit<ChatEstado> {
         emit(
           state.copiarCon(
             enviando: false,
+            pendiente: null,
             soloLectura: true,
             fallo: FalloMensaje.cerrado,
           ),
@@ -242,11 +253,23 @@ class ChatCubit extends Cubit<ChatEstado> {
       }
     } on SinConexion {
       if (!isClosed) {
-        emit(state.copiarCon(enviando: false, fallo: FalloMensaje.sinConexion));
+        emit(
+          state.copiarCon(
+            enviando: false,
+            pendiente: null,
+            fallo: FalloMensaje.sinConexion,
+          ),
+        );
       }
     } on Object {
       if (!isClosed) {
-        emit(state.copiarCon(enviando: false, fallo: FalloMensaje.desconocido));
+        emit(
+          state.copiarCon(
+            enviando: false,
+            pendiente: null,
+            fallo: FalloMensaje.desconocido,
+          ),
+        );
       }
     }
     return false;

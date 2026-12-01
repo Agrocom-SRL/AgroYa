@@ -7,6 +7,7 @@ import '../../../marketplace/ui/boton_principal_marketplace.dart';
 import '../../../marketplace/ui/campo_formulario_marketplace.dart';
 import '../../../marketplace/ui/estado_error_marketplace.dart';
 import '../../../marketplace/ui/formato_marketplace.dart';
+import '../../../ui/componentes/contenido_envio_campo.dart';
 import '../../../ui/componentes/esqueleto_campo.dart';
 import '../../../ui/componentes/hoja_inferior_campo.dart';
 import '../../../ui/componentes/icono_burbuja_campo.dart';
@@ -214,14 +215,16 @@ class _Explicacion extends StatelessWidget {
             icono: Icons.sync_rounded,
             alto: ObjetivoTactilCampo.guantes,
             tono: PaginaPerfilCampo.tonoPrincipal(context),
-            cargando: estado.sincronizando,
+            enviando: estado.sincronizando,
+            textoEnviando: l10n.envioSincronizando,
             onPressed: cubit.sincronizar,
           ),
         ] else
           BotonDestructivoCuenta(
             key: const Key('eliminar-continuar'),
             texto: l10n.cuentaContinuar,
-            cargando: estado.etapa == EtapaEliminar.enviando,
+            enviando: estado.etapa == EtapaEliminar.enviando,
+            textoEnviando: l10n.envioEliminando,
             onPressed: () => _confirmar(context, cubit),
           ),
       ],
@@ -299,26 +302,29 @@ class BotonDestructivoCuenta extends StatelessWidget {
   const BotonDestructivoCuenta({
     required this.texto,
     required this.onPressed,
-    this.cargando = false,
+    this.enviando = false,
+    this.textoEnviando,
     super.key,
   });
 
   final String texto;
   final VoidCallback? onPressed;
-  final bool cargando;
+
+  /// Hay un envío en curso: se deshabilita y muestra el gerundio.
+  final bool enviando;
+  final String? textoEnviando;
 
   @override
   Widget build(BuildContext context) {
     final paleta = context.paleta;
-    return Semantics(
-      button: true,
-      label: cargando
-          ? AppLocalizations.of(context).cuentaBotonEnCurso(texto)
-          : null,
+    return semanticaDeEnvio(
+      context,
+      enviando: enviando,
+      textoEnviando: textoEnviando,
       child: SizedBox(
         width: double.infinity,
         child: OutlinedButton(
-          onPressed: cargando ? null : onPressed,
+          onPressed: enviando ? null : onPressed,
           style: OutlinedButton.styleFrom(
             minimumSize: const Size(64, ObjetivoTactilCampo.guantes),
             backgroundColor: paleta.errorContenedor,
@@ -327,15 +333,12 @@ class BotonDestructivoCuenta extends StatelessWidget {
             disabledForegroundColor: paleta.sobreErrorContenedor,
             side: BorderSide(color: paleta.error, width: 1.5),
           ),
-          child: cargando
-              ? SizedBox.square(
-                  dimension: 22,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2.5,
-                    color: paleta.sobreErrorContenedor,
-                  ),
-                )
-              : Text(texto),
+          child: ContenidoEnvioCampo(
+            enviando: enviando,
+            textoEnviando: textoEnviando,
+            color: paleta.sobreErrorContenedor,
+            child: Text(texto),
+          ),
         ),
       ),
     );
@@ -476,7 +479,8 @@ class _HojaConfirmarEliminacionState extends State<HojaConfirmarEliminacion> {
               BotonDestructivoCuenta(
                 key: const Key('eliminar-confirmar'),
                 texto: l10n.cuentaEliminarMiCuenta,
-                cargando: enviando,
+                enviando: enviando,
+                textoEnviando: l10n.envioEliminando,
                 onPressed: () => _enviar(cubit),
               ),
               const SizedBox(height: EspaciadoCampo.s),

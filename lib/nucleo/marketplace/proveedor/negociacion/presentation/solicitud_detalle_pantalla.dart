@@ -773,7 +773,7 @@ class _Pie extends StatelessWidget {
         texto: l10n.pilotoDetalleOfertar,
         icono: Icons.local_offer_outlined,
         anchoCompleto: true,
-        cargando: enviando,
+        enviando: enviando,
         onPressed: () => _ofertar(context),
       );
       final apilado = MediaQuery.textScalerOf(context).scale(1) > 1.3;

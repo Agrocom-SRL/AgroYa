@@ -148,7 +148,7 @@ class _PasoCanal extends StatelessWidget {
             key: const Key('contrasena-enviar-codigo'),
             tono: PaginaPerfilCampo.tonoPrincipal(context),
             texto: t.contrasenaEnviarCodigo,
-            cargando: estado.enviando,
+            enviando: estado.enviando,
             onPressed: cubit.pedirCodigo,
           ),
         );
@@ -347,7 +347,8 @@ class _PasoCodigoState extends State<_PasoCodigo> {
               key: const Key('contrasena-guardar'),
               tono: PaginaPerfilCampo.tonoPrincipal(context),
               texto: t.contrasenaGuardar,
-              cargando: bloqueado,
+              enviando: bloqueado,
+              textoEnviando: t.envioGuardando,
               onPressed: _enviar,
             ),
           ),

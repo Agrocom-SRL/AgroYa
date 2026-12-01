@@ -417,7 +417,8 @@ class _FormularioState extends State<_Formulario> {
                 BotonPrincipalMarketplace(
                   key: const Key('registro-crear'),
                   texto: l10n.accesoCrearCuenta,
-                  cargando: estado.enviando,
+                  enviando: estado.enviando,
+                  textoEnviando: l10n.envioCreandoCuenta,
                   onPressed: _enviar,
                 ),
               ],

@@ -142,18 +142,9 @@ class _Cargando extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // La forma del perfil: cabecera, cifras y dos grupos de filas.
-    return ListView(
-      padding: const EdgeInsets.all(EspaciadoCampo.l),
-      physics: const NeverScrollableScrollPhysics(),
-      children: const [
-        EsqueletoCampo(alto: 240, radio: RadioCampo.tarjeta),
-        SizedBox(height: EspaciadoCampo.xl),
-        EsqueletoCampo(alto: 88, radio: RadioCampo.tarjetaCompacta),
-        SizedBox(height: EspaciadoCampo.xl),
-        EsqueletoCampo(alto: 200, radio: RadioCampo.tarjetaCompacta),
-        SizedBox(height: EspaciadoCampo.xl),
-        EsqueletoCampo(alto: 200, radio: RadioCampo.tarjetaCompacta),
-      ],
+    return const SingleChildScrollView(
+      physics: NeverScrollableScrollPhysics(),
+      child: EsqueletoPerfilCuenta(),
     );
   }
 }

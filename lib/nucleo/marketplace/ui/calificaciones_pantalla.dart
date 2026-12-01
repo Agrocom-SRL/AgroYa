@@ -105,6 +105,7 @@ class _ListaResenas extends StatelessWidget {
         separacion: EspaciadoCampo.m,
         separacionTrasEncabezado: PaginaPerfilCampo.separacion,
         mostrarFin: false,
+        esqueletoFila: const EsqueletoTarjetaCalificacion(),
         encabezado: ResumenCalificacionesCampo(resumen: resumen),
         onRefrescar: cubit.refrescar,
         onCargarMas: cubit.cargarMas,

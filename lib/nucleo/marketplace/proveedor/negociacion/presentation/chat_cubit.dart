@@ -14,6 +14,7 @@ class ChatEstado {
     this.mensajes = const [],
     this.soloLectura = false,
     this.enviando = false,
+    this.pendiente,
     this.aviso,
     this.sinRed = false,
     this.cursorAntes,
@@ -31,6 +32,9 @@ class ChatEstado {
   final List<MensajeChat> mensajes;
   final bool soloLectura;
   final bool enviando;
+
+  /// Texto que viaja al servidor: se ve como burbuja «Enviando…».
+  final String? pendiente;
   final String? aviso;
   final bool sinRed;
 
@@ -39,6 +43,7 @@ class ChatEstado {
     List<MensajeChat>? mensajes,
     bool? soloLectura,
     bool? enviando,
+    String? Function()? pendiente,
     String? Function()? aviso,
     bool? sinRed,
     int? Function()? cursorAntes,
@@ -49,6 +54,7 @@ class ChatEstado {
     mensajes: mensajes ?? this.mensajes,
     soloLectura: soloLectura ?? this.soloLectura,
     enviando: enviando ?? this.enviando,
+    pendiente: pendiente != null ? pendiente() : this.pendiente,
     aviso: aviso != null ? aviso() : this.aviso,
     sinRed: sinRed ?? this.sinRed,
     cursorAntes: cursorAntes != null ? cursorAntes() : this.cursorAntes,
@@ -170,13 +176,19 @@ class ChatCubit extends Cubit<ChatEstado> {
       _textoEnVuelo = limpio;
     }
     final clave = _claveEnVuelo ??= _uuid.v4();
-    emit(state.copiarCon(enviando: true, aviso: () => null));
+    emit(
+      state.copiarCon(
+        enviando: true,
+        pendiente: () => limpio,
+        aviso: () => null,
+      ),
+    );
     try {
       await _repositorio.enviar(solicitudId, uuidCliente: clave, texto: limpio);
       _claveEnVuelo = null;
       _textoEnVuelo = null;
       if (isClosed) return true;
-      emit(state.copiarCon(enviando: false));
+      emit(state.copiarCon(enviando: false, pendiente: () => null));
       await _actualizar();
       return true;
     } on SinConexion {
@@ -184,6 +196,7 @@ class ChatCubit extends Cubit<ChatEstado> {
         emit(
           state.copiarCon(
             enviando: false,
+            pendiente: () => null,
             aviso: () => _l10n.proveedorNegociacionSinConexionMensajeSigue,
           ),
         );
@@ -193,7 +206,13 @@ class ChatCubit extends Cubit<ChatEstado> {
       _claveEnVuelo = null;
       _textoEnVuelo = null;
       if (!isClosed) {
-        emit(state.copiarCon(enviando: false, aviso: () => e.mensaje));
+        emit(
+          state.copiarCon(
+            enviando: false,
+            pendiente: () => null,
+            aviso: () => e.mensaje,
+          ),
+        );
       }
       return false;
     }

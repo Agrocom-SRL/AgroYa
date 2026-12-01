@@ -5,7 +5,7 @@ import '../../../../../l10n/app_localizations.dart';
 import '../../../../ui/componentes/cabecera_verde_campo.dart';
 import '../../../../ui/componentes/carga_al_final_campo.dart';
 import '../../../../ui/componentes/chat_campo.dart';
-import '../../../../ui/componentes/esqueleto_campo.dart';
+import '../../../../ui/componentes/esqueleto_formas_campo.dart';
 import '../../../../ui/paleta_campo.dart';
 import '../../../../ui/tipografia_campo.dart';
 import '../../../../ui/tokens_campo.dart';
@@ -130,7 +130,7 @@ class _ChatVistaState extends State<ChatVista> {
             Expanded(
               child: estado.cargando
                   ? const _Cargando()
-                  : mensajes.isEmpty
+                  : mensajes.isEmpty && estado.pendiente == null
                   ? EstadoVacioMarketplace(
                       icono: Icons.chat_bubble_outline_rounded,
                       titulo: l10n.proveedorNegociacionTodaviaHayMensajes,
@@ -149,10 +149,26 @@ class _ChatVistaState extends State<ChatVista> {
                         // redactor, sin desplazar a mano.
                         reverse: true,
                         padding: const EdgeInsets.all(EspaciadoCampo.l),
-                        itemCount: mensajes.length + (conPie ? 1 : 0),
+                        itemCount:
+                            mensajes.length +
+                            (conPie ? 1 : 0) +
+                            (estado.pendiente == null ? 0 : 1),
                         separatorBuilder: (_, _) =>
                             const SizedBox(height: EspaciadoCampo.s),
                         itemBuilder: (context, i) {
+                          if (estado.pendiente != null) {
+                            if (i == 0) {
+                              return BurbujaTextoChatCampo(
+                                texto: estado.pendiente!,
+                                propio: true,
+                                pendiente: true,
+                                hora: '',
+                                etiquetaSemantica:
+                                    '${estado.pendiente!}. ${l10n.componentesEnviando}',
+                              );
+                            }
+                            i -= 1;
+                          }
                           if (i == mensajes.length) {
                             return PieDePaginaCampo(
                               cargando: estado.cargandoAntes,
@@ -333,15 +349,7 @@ class _Redactor extends StatelessWidget {
                       height: ObjetivoTactilCampo.guantes,
                     ),
                     onPressed: estado.enviando ? null : alEnviar,
-                    icon: estado.enviando
-                        ? SizedBox.square(
-                            dimension: 20,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2.5,
-                              color: paleta.sobreAcento,
-                            ),
-                          )
-                        : const Icon(Icons.arrow_upward_rounded),
+                    icon: const Icon(Icons.arrow_upward_rounded),
                   ),
                 ],
               ),
@@ -359,18 +367,6 @@ class _Cargando extends StatelessWidget {
   @override
   Widget build(BuildContext context) => const Padding(
     padding: EdgeInsets.all(EspaciadoCampo.l),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        EsqueletoCampo(alto: 56, ancho: 240, radio: RadioCampo.campo),
-        SizedBox(height: EspaciadoCampo.s),
-        Align(
-          alignment: Alignment.centerRight,
-          child: EsqueletoCampo(alto: 44, ancho: 200, radio: RadioCampo.campo),
-        ),
-        SizedBox(height: EspaciadoCampo.s),
-        EsqueletoCampo(alto: 56, ancho: 260, radio: RadioCampo.campo),
-      ],
-    ),
+    child: EsqueletoBurbujasChat(),
   );
 }

@@ -435,7 +435,8 @@ class _BarraAcciones extends StatelessWidget {
                   anchoCompleto: true,
                   texto: l10n.seguimientoAccionTerminado,
                   icono: Icons.task_alt_rounded,
-                  cargando: enCurso,
+                  enviando: enCurso,
+                  textoEnviando: l10n.envioConfirmando,
                   onPressed: enCurso ? null : alTerminar,
                 ),
                 const SizedBox(height: EspaciadoCampo.xs),
@@ -539,18 +540,7 @@ class _Cargando extends StatelessWidget {
   Widget build(BuildContext context) => const SingleChildScrollView(
     physics: NeverScrollableScrollPhysics(),
     padding: EdgeInsets.all(EspaciadoCampo.l),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        EsqueletoCampo(alto: 96, radio: RadioCampo.tarjetaCompacta),
-        SizedBox(height: EspaciadoCampo.l),
-        EsqueletoCampo(alto: EspaciadoCampo.xxl, ancho: 220),
-        SizedBox(height: EspaciadoCampo.xl),
-        EsqueletoCampo(alto: 14, radio: RadioCampo.capsula),
-        SizedBox(height: EspaciadoCampo.l),
-        EsqueletoCampo(alto: 160, radio: RadioCampo.tarjetaCompacta),
-      ],
-    ),
+    child: EsqueletoSeguimiento(),
   );
 }
 

@@ -8,7 +8,7 @@ import '../../marketplace/ui/estado_vacio_marketplace.dart';
 import '../../marketplace/ui/formato_marketplace.dart';
 import '../../ui/componentes/carga_al_final_campo.dart';
 import '../../ui/componentes/chip_compacto_campo.dart';
-import '../../ui/componentes/esqueleto_lista_campo.dart';
+import '../../ui/componentes/esqueleto_formas_campo.dart';
 import '../../ui/componentes/icono_burbuja_campo.dart';
 import '../../ui/componentes/pagina_perfil_campo.dart';
 import '../../ui/componentes/presionable_campo.dart';
@@ -65,16 +65,9 @@ class _Cuerpo extends StatelessWidget {
       builder: (context, estado) {
         switch (estado.fase) {
           case FaseBandeja.cargando:
-            return const Padding(
-              padding: PaginaPerfilCampo.relleno,
-              child: EsqueletoListaCampo(
-                bloques: [
-                  BloqueEsqueleto(alto: 40, radio: RadioCampo.capsula),
-                  BloqueEsqueleto(alto: 72, radio: RadioCampo.tarjetaCompacta),
-                  BloqueEsqueleto(alto: 72, radio: RadioCampo.tarjetaCompacta),
-                  BloqueEsqueleto(alto: 72, radio: RadioCampo.tarjetaCompacta),
-                ],
-              ),
+            return const SingleChildScrollView(
+              physics: NeverScrollableScrollPhysics(),
+              child: EsqueletoBandejaAvisos(),
             );
           case FaseBandeja.error:
             return ListView(

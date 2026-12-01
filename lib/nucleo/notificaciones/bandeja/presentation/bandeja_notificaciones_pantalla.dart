@@ -96,21 +96,9 @@ class _Cargando extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ListView(
-      padding: const EdgeInsets.all(EspaciadoCampo.l),
-      physics: const NeverScrollableScrollPhysics(),
-      children: [
-        for (var i = 0; i < 5; i++) ...[
-          const Row(
-            children: [
-              EsqueletoCampo(ancho: 44, alto: 44, radio: 22),
-              SizedBox(width: EspaciadoCampo.m),
-              Expanded(child: EsqueletoCampo(alto: 52)),
-            ],
-          ),
-          const SizedBox(height: EspaciadoCampo.l),
-        ],
-      ],
+    return const SingleChildScrollView(
+      physics: NeverScrollableScrollPhysics(),
+      child: EsqueletoBandejaAvisos(),
     );
   }
 }

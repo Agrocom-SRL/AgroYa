@@ -124,18 +124,9 @@ class _Cargando extends StatelessWidget {
       label: l10n.trabajoCargandoServicio,
       liveRegion: true,
       child: const ExcludeSemantics(
-        child: Padding(
-          padding: EdgeInsets.all(EspaciadoCampo.l),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              EsqueletoCampo(ancho: 200, alto: 32, radio: RadioCampo.capsula),
-              SizedBox(height: EspaciadoCampo.l),
-              EsqueletoCampo(alto: 160, radio: RadioCampo.tarjetaCompacta),
-              SizedBox(height: EspaciadoCampo.l),
-              EsqueletoCampo(alto: 120, radio: RadioCampo.tarjetaCompacta),
-            ],
-          ),
+        child: SingleChildScrollView(
+          physics: NeverScrollableScrollPhysics(),
+          child: EsqueletoDetalleSolicitud(),
         ),
       ),
     );
@@ -321,7 +312,7 @@ Widget? _accionPrincipal(
     key: const ValueKey('pasar-en-trabajo'),
     texto: l10n.contratoPasarEnTrabajo,
     icono: Icons.work_rounded,
-    cargando: disponibilidad.cambiando,
+    enviando: disponibilidad.cambiando,
     anchoCompleto: true,
     onPressed: () =>
         context.read<DisponibilidadCubit>().cambiar(Disponibilidad.enTrabajo),
@@ -629,7 +620,8 @@ class _HojaCalificarState extends State<_HojaCalificar> {
                   texto: accion.fallo
                       ? l10n.contratoCalificarReintentar
                       : l10n.contratoCalificarEnviar,
-                  cargando: enviando,
+                  enviando: enviando,
+                  textoEnviando: l10n.envioCalificando,
                   anchoCompleto: true,
                   onPressed: _estrellas == 0 ? null : _enviar,
                 ),

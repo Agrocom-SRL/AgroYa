@@ -921,10 +921,7 @@ void main() {
         await asentar(tester);
         await tester.tap(find.byKey(const ValueKey('rechazar-of-4101-a')));
         await tester.pump(const Duration(milliseconds: 100));
-        expect(
-          find.byKey(const ValueKey('respondiendo-oferta')),
-          findsOneWidget,
-        );
+        expect(find.text('Rechazando…'), findsOneWidget);
         expect(alPresionar(tester, 'aceptar-of-4101-a'), isNull);
         await tester.pump(espera);
         await tester.pump(espera);

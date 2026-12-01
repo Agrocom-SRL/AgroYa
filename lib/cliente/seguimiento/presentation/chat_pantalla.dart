@@ -268,7 +268,7 @@ class _CuerpoState extends State<_Cuerpo> {
                     ),
                   ),
                 Expanded(
-                  child: estado.mensajes.isEmpty
+                  child: estado.mensajes.isEmpty && estado.pendiente == null
                       ? EstadoVacioMarketplace(
                           icono: Icons.chat_bubble_outline_rounded,
                           titulo: AppLocalizations.of(context).chatVacioTitulo,
@@ -289,7 +289,9 @@ class _CuerpoState extends State<_Cuerpo> {
                               vertical: EspaciadoCampo.l,
                             ),
                             itemCount:
-                                estado.mensajes.length + (conPie ? 1 : 0),
+                                estado.mensajes.length +
+                                (conPie ? 1 : 0) +
+                                (estado.pendiente == null ? 0 : 1),
                             separatorBuilder: (_, _) =>
                                 const SizedBox(height: EspaciadoCampo.s),
                             itemBuilder: (context, k) {
@@ -303,6 +305,11 @@ class _CuerpoState extends State<_Cuerpo> {
                                 );
                               }
                               final i = conPie ? k - 1 : k;
+                              if (i == estado.mensajes.length) {
+                                return _MensajePendiente(
+                                  texto: estado.pendiente!,
+                                );
+                              }
                               final m = estado.mensajes[i];
                               final nuevoDia =
                                   i == 0 ||
@@ -362,6 +369,25 @@ class _SeparadorDia extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// El mensaje propio que aún viaja al servidor, con «Enviando…» en la hora.
+class _MensajePendiente extends StatelessWidget {
+  const _MensajePendiente({required this.texto});
+
+  final String texto;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    return BurbujaTextoChatCampo(
+      texto: texto,
+      propio: true,
+      pendiente: true,
+      hora: '',
+      etiquetaSemantica: '${t.chatAutorTu}: $texto. ${t.componentesEnviando}',
     );
   }
 }
@@ -525,15 +551,7 @@ class _Redactor extends StatelessWidget {
                       minHeight: ObjetivoTactilCampo.guantes,
                     ),
                     onPressed: estado.enviando ? null : alEnviar,
-                    icon: estado.enviando
-                        ? SizedBox.square(
-                            dimension: 20,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2.5,
-                              color: paleta.sobreAcento,
-                            ),
-                          )
-                        : const Icon(Icons.arrow_upward_rounded),
+                    icon: const Icon(Icons.arrow_upward_rounded),
                   ),
                 ),
               ],
@@ -551,18 +569,6 @@ class _Cargando extends StatelessWidget {
   @override
   Widget build(BuildContext context) => const Padding(
     padding: EdgeInsets.all(EspaciadoCampo.l),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        EsqueletoCampo(alto: 56, ancho: 240, radio: RadioCampo.campo),
-        SizedBox(height: EspaciadoCampo.s),
-        Align(
-          alignment: Alignment.centerRight,
-          child: EsqueletoCampo(alto: 44, ancho: 200, radio: RadioCampo.campo),
-        ),
-        SizedBox(height: EspaciadoCampo.s),
-        EsqueletoCampo(alto: 56, ancho: 260, radio: RadioCampo.campo),
-      ],
-    ),
+    child: EsqueletoBurbujasChat(),
   );
 }
