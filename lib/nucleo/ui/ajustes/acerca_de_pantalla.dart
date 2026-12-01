@@ -146,6 +146,15 @@ class _AcercaDePantallaState extends State<AcercaDePantalla> {
                   style: EscalaPaginaCampo.secundario(context),
                 ),
               ),
+              const SizedBox(height: EspaciadoCampo.xs),
+              Center(
+                child: Text(
+                  t.acercaCreditoIlustraciones,
+                  key: const Key('acerca-credito-ilustraciones'),
+                  textAlign: TextAlign.center,
+                  style: EscalaPaginaCampo.secundario(context),
+                ),
+              ),
             ],
           );
         },

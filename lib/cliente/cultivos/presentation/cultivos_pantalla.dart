@@ -53,6 +53,7 @@ class _CultivosPantallaState extends State<CultivosPantalla> {
           if (grupos.isEmpty) {
             return EstadoVacioMarketplace(
               icono: Icons.eco_outlined,
+              ilustracion: IlustracionCampo.vacioCultivos,
               titulo: t.cultivosVacioTitulo,
               detalle: t.cultivosVacioDetalle,
             );

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../ui/componentes/banner_sin_senal_campo.dart';
+import '../../ui/componentes/ilustracion_campo.dart';
 import '../../ui/paleta_campo.dart';
 import '../../ui/tipografia_campo.dart';
 import '../../ui/tokens_campo.dart';
@@ -13,6 +14,11 @@ import 'superficie_marketplace.dart';
 /// las acciones al pie: «Reintentar ahora» y, si hay otra salida, un botón
 /// secundario («Volver a la negociación»).
 ///
+/// Fuera de una hoja ([compacto]) el «!» se reemplaza por una ilustración:
+/// la de sin conexión si falta la red, la de error en los demás casos o la
+/// que se pase en [ilustracion] (p. ej. «no encontrado»); sin el archivo se
+/// ve el «!».
+///
 /// Sirve para los errores de carga de las listas y para los de envío (una
 /// oferta, una solicitud): el texto dice qué quedó guardado y qué hacer.
 class EstadoErrorMarketplace extends StatelessWidget {
@@ -23,6 +29,7 @@ class EstadoErrorMarketplace extends StatelessWidget {
     this.sinConexion = false,
     this.tablaSinRed = false,
     this.compacto = false,
+    this.ilustracion,
     this.etiquetaReintentar,
     this.etiquetaSecundaria,
     this.onSecundaria,
@@ -46,6 +53,9 @@ class EstadoErrorMarketplace extends StatelessWidget {
   /// banner ni tabla y sin ocupar toda la altura.
   final bool compacto;
 
+  /// Ilustración en lugar del «!»; por defecto, según [sinConexion].
+  final IlustracionCampo? ilustracion;
+
   /// Por defecto «Reintentar ahora».
   final String? etiquetaReintentar;
   final VoidCallback onReintentar;
@@ -58,37 +68,53 @@ class EstadoErrorMarketplace extends StatelessWidget {
     final t = AppLocalizations.of(context);
     final paleta = context.paleta;
     final texto = Theme.of(context).textTheme;
-    final contenido = Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        ExcludeSemantics(
-          child: Container(
-            width: 88,
-            height: 88,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: paleta.errorContenedor,
-              borderRadius: BorderRadius.circular(RadioCampo.tarjeta),
-            ),
-            child: Text(
-              '!',
-              style: TipografiaCampo.cifraGrande.copyWith(
-                color: paleta.sobreErrorContenedor,
-              ),
-            ),
-          ),
+    final signo = Container(
+      width: 88,
+      height: 88,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: paleta.errorContenedor,
+        borderRadius: BorderRadius.circular(RadioCampo.tarjeta),
+      ),
+      child: Text(
+        '!',
+        style: TipografiaCampo.cifraGrande.copyWith(
+          color: paleta.sobreErrorContenedor,
         ),
+      ),
+    );
+    final dibujo =
+        ilustracion ??
+        (sinConexion ? IlustracionCampo.sinRed : IlustracionCampo.error);
+    Widget contenidoPara(double alto) => Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: compacto
+          ? CrossAxisAlignment.start
+          : CrossAxisAlignment.stretch,
+      children: [
+        if (compacto)
+          ExcludeSemantics(child: signo)
+        else
+          IlustracionEstadoCampo(
+            ilustracion: dibujo,
+            altoDisponible: alto,
+            respaldo: Center(child: signo),
+          ),
         const SizedBox(height: EspaciadoCampo.xl),
         Semantics(
           header: true,
           liveRegion: true,
-          child: Text(titulo, style: texto.headlineSmall),
+          child: Text(
+            titulo,
+            textAlign: compacto ? TextAlign.start : TextAlign.center,
+            style: texto.headlineSmall,
+          ),
         ),
         if (detalle != null) ...[
           const SizedBox(height: EspaciadoCampo.s),
           Text(
             detalle!,
+            textAlign: compacto ? TextAlign.start : TextAlign.center,
             style: texto.bodyLarge?.copyWith(color: paleta.textoSecundario),
           ),
         ],
@@ -124,6 +150,10 @@ class EstadoErrorMarketplace extends StatelessWidget {
       builder: (context, c) {
         // Pantalla completa: contenido centrado y acciones al pie. Dentro de
         // una lista (alto sin tope): todo en su lugar, en orden.
+        final alto = c.hasBoundedHeight
+            ? c.maxHeight
+            : MediaQuery.sizeOf(context).height;
+        final contenido = contenidoPara(alto);
         if (compacto || !c.hasBoundedHeight) {
           return Column(
             mainAxisSize: MainAxisSize.min,
@@ -154,7 +184,12 @@ class EstadoErrorMarketplace extends StatelessWidget {
               child: Center(
                 child: SingleChildScrollView(
                   padding: const EdgeInsets.all(EspaciadoCampo.xl),
-                  child: contenido,
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(
+                      maxWidth: IlustracionMedidasCampo.anchoMaximo,
+                    ),
+                    child: contenido,
+                  ),
                 ),
               ),
             ),

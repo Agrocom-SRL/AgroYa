@@ -749,6 +749,7 @@ class _ErrorDeCarga extends StatelessWidget {
           children: [
             EstadoVacioMarketplace(
               icono: Icons.cloud_off_rounded,
+              ilustracion: IlustracionCampo.error,
               titulo: l10n.solicitarPudimosCargarTusLotes,
               detalle: l10n.solicitarPublicarUnaSolicitudNecesita,
             ),

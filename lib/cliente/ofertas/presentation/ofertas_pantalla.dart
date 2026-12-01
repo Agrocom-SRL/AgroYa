@@ -159,6 +159,7 @@ class _VistaState extends State<_Vista> {
                   ),
                   FaseOfertas.noEncontrada => EstadoVacioMarketplace(
                     icono: Icons.search_off_rounded,
+                    ilustracion: IlustracionCampo.noEncontrado,
                     titulo: l10n.ofertasEncontramosEstaSolicitud,
                     detalle: l10n.ofertasVuelveSolicitudesAbrelaNuevo,
                   ),
@@ -1081,6 +1082,7 @@ class _SinOfertas extends StatelessWidget {
       return EstadoVacioMarketplace(
         key: const ValueKey('sin-resultados-filtros'),
         icono: Icons.filter_alt_off_outlined,
+        ilustracion: IlustracionCampo.sinResultados,
         titulo: l10n.ofertasSinResultadosTitulo,
         detalle: l10n.ofertasSinResultadosDetalle,
         etiquetaAccion: l10n.ofertasFiltrosQuitar,
@@ -1089,6 +1091,7 @@ class _SinOfertas extends StatelessWidget {
     }
     return EstadoVacioMarketplace(
       icono: Icons.hourglass_empty_rounded,
+      ilustracion: IlustracionCampo.vacioOfertas,
       titulo: l10n.ofertasTodaviaHayOfertas,
       detalle: l10n.ofertasLosPilotosZonaVen,
     );

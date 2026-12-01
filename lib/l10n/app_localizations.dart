@@ -9038,7 +9038,7 @@ abstract class AppLocalizations {
   /// No description provided for @avisosCanalSeguridadSiempre.
   ///
   /// In es, this message translates to:
-  /// **'Los avisos de seguridad de tu cuenta siempre te llegan.'**
+  /// **'Las notificaciones de seguridad de tu cuenta siempre te llegan.'**
   String get avisosCanalSeguridadSiempre;
 
   /// No description provided for @avisosCanalActivo.
@@ -10468,6 +10468,12 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'DronAgro conecta a quien necesita fumigar con drones con pilotos que ofrecen el servicio. Agrocom es el titular.'**
   String get acercaDescripcion;
+
+  /// No description provided for @acercaCreditoIlustraciones.
+  ///
+  /// In es, this message translates to:
+  /// **'Ilustraciones de Storyset'**
+  String get acercaCreditoIlustraciones;
 
   /// No description provided for @acercaVersion.
   ///

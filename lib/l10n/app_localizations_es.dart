@@ -5601,7 +5601,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get avisosCanalSeguridadSiempre =>
-      'Los avisos de seguridad de tu cuenta siempre te llegan.';
+      'Las notificaciones de seguridad de tu cuenta siempre te llegan.';
 
   @override
   String get avisosCanalActivo => 'Activo';
@@ -6459,6 +6459,9 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get acercaDescripcion =>
       'DronAgro conecta a quien necesita fumigar con drones con pilotos que ofrecen el servicio. Agrocom es el titular.';
+
+  @override
+  String get acercaCreditoIlustraciones => 'Ilustraciones de Storyset';
 
   @override
   String acercaVersion(String version, String build) {
