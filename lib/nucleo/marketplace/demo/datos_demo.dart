@@ -56,6 +56,9 @@ class DatosDemo {
   late final ResumenCalificaciones calificacionesDelPiloto;
 
   static const clienteNombre = 'Hugo Antelo Suárez';
+
+  /// Id de la cuenta demo del cliente: de él sale su avatar.
+  static const clienteId = 'demo-cliente-1';
   static const clienteEmpresa = 'Agropecuaria Los Tajibos';
   static const pilotoNombre = 'Rodrigo Sandoval Justiniano';
 

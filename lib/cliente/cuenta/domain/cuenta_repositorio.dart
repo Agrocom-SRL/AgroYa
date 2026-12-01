@@ -27,6 +27,7 @@ class CuentaCliente {
     required this.usuario,
     required this.serviciosTotales,
     this.estado = EstadoCuentaCliente.aprobado,
+    this.id,
   });
 
   final String nombre;
@@ -35,6 +36,9 @@ class CuentaCliente {
   final String usuario;
   final int serviciosTotales;
   final EstadoCuentaCliente estado;
+
+  /// Id de la cuenta (para el avatar); nulo si el servidor no lo trae.
+  final String? id;
 }
 
 abstract interface class CuentaRepositorio {

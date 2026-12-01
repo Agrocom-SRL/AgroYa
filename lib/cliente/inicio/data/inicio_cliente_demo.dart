@@ -49,6 +49,7 @@ class InicioClienteDemo implements InicioClienteRepositorio {
             sesion?.primerNombre ?? DatosDemo.clienteNombre.split(' ').first,
         empresa: sesion == null ? DatosDemo.clienteEmpresa : sesion.empresa,
         fotoUrl: fotoUrl,
+        cuentaId: DatosDemo.clienteId,
         solicitudes: solicitudes,
         avisos: avisos,
         notificacionesSinLeer: avisos.length,

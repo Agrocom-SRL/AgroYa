@@ -40,6 +40,16 @@ void main() {
     expect(find.text('Valles'), findsOneWidget);
   });
 
+  testWidgets('el avatar del saludo abre la pestaña del perfil', (
+    tester,
+  ) async {
+    await montar(tester);
+    await tester.tap(find.byKey(const ValueKey('mercado-avatar')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.byKey(const Key('perfil-menu')), findsOneWidget);
+  });
+
   testWidgets('el destino Mapa pinta bajo la barra de estado', (tester) async {
     await montar(tester);
     final destinos = tester

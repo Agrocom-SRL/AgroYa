@@ -39,6 +39,7 @@ class InicioClienteRed implements InicioClienteRepositorio {
           avisos: avisos,
           notificacionesSinLeer: sinLeer,
           estadoCuenta: perfil.estado,
+          cuentaId: perfil.id,
           lotes: await _lotes(),
         );
       }
