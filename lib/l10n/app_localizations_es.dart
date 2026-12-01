@@ -6195,6 +6195,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get pilotoDetalleOfertar => 'Ofertar';
 
   @override
+  String get pilotoDetalleEnviarOferta => 'Enviar oferta';
+
+  @override
   String get pilotoDetalleQuePide => 'Qué pide el cliente';
 
   @override
