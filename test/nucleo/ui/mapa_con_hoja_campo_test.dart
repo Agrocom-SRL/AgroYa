@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:agrocom_field/l10n/app_localizations.dart';
 import 'package:agrocom_field/nucleo/marketplace/ui/mapa_con_hoja_campo.dart';
 import 'package:agrocom_field/nucleo/ui/componentes/controles_mapa_campo.dart';
@@ -8,6 +10,7 @@ const _alto = 800.0;
 
 final _lista = find.byKey(const ValueKey('mapa-con-hoja-lista'));
 final _asa = find.byKey(const ValueKey('mapa-con-hoja-asa'));
+final _ampliar = find.byKey(const ValueKey('mapa-con-hoja-ampliar'));
 final _alternar = find.byKey(const ValueKey('mapa-con-hoja-alternar'));
 
 /// Fracción del alto que ocupa la hoja.
@@ -20,6 +23,7 @@ Future<void> _montar(
   bool reducido = false,
   VoidCallback? alCerrar,
   int filas = 3,
+  bool ampliable = false,
 }) async {
   tester.view.physicalSize = const Size(400, _alto);
   tester.view.devicePixelRatio = 1;
@@ -41,6 +45,8 @@ Future<void> _montar(
           controlador: controlador,
           titulo: 'Propiedades',
           alCerrar: alCerrar,
+          compacto: ampliable,
+          ampliable: ampliable,
           mapa: const ColoredBox(key: ValueKey('mapa'), color: Colors.green),
           hoja: [
             for (var i = 0; i < filas; i++)
@@ -332,5 +338,71 @@ void main() {
     expect(controlador.posicion, PosicionHojaCampo.minima);
     expect(tester.getSemantics(_asa).value, 'Contraída');
     expect(_alto - tester.getTopLeft(_asa).dy, inInclusiveRange(80, 100));
+  });
+
+  group('ampliar el mapa', () {
+    testWidgets('baja la hoja al mínimo y reducir la devuelve', (tester) async {
+      final c = ControladorMapaConHojaCampo();
+      addTearDown(c.dispose);
+      await _montar(tester, ampliable: true, controlador: c);
+      expect(find.byTooltip('Ampliar mapa'), findsOneWidget);
+      expect(_fraccion(tester), closeTo(0.5, 0.01));
+
+      await tester.tap(_ampliar);
+      await tester.pumpAndSettle();
+      expect(_fraccion(tester), lessThan(0.2));
+      expect(c.ampliado, isTrue);
+      expect(find.byTooltip('Reducir mapa'), findsOneWidget);
+      expect(find.byTooltip('Ampliar mapa'), findsNothing);
+      expect(find.text('Propiedades'), findsOneWidget);
+
+      await tester.tap(_ampliar);
+      await tester.pumpAndSettle();
+      expect(_fraccion(tester), closeTo(0.5, 0.01));
+      expect(c.ampliado, isFalse);
+      expect(find.byTooltip('Ampliar mapa'), findsOneWidget);
+    });
+
+    testWidgets('devuelve la altura que tenía (completa)', (tester) async {
+      final c = ControladorMapaConHojaCampo();
+      addTearDown(c.dispose);
+      await _montar(tester, ampliable: true, controlador: c);
+      await tester.tap(_alternar);
+      await tester.pumpAndSettle();
+      expect(_fraccion(tester), closeTo(1, 0.01));
+      unawaited(c.alternarAmpliado());
+      await tester.pumpAndSettle();
+      expect(_fraccion(tester), lessThan(0.2));
+      expect(c.ampliado, isTrue);
+      unawaited(c.alternarAmpliado());
+      await tester.pumpAndSettle();
+      expect(_fraccion(tester), closeTo(1, 0.01));
+      expect(c.ampliado, isFalse);
+    });
+
+    testWidgets('subir la hoja con el dedo saca al mapa del modo ampliado', (
+      tester,
+    ) async {
+      final c = ControladorMapaConHojaCampo();
+      addTearDown(c.dispose);
+      await _montar(tester, ampliable: true, controlador: c);
+      await tester.tap(_ampliar);
+      await tester.pumpAndSettle();
+      expect(c.ampliado, isTrue);
+
+      await tester.drag(find.text('Propiedades'), const Offset(0, -300));
+      await tester.pumpAndSettle();
+      expect(_fraccion(tester), greaterThan(0.3));
+      expect(c.ampliado, isFalse);
+      expect(find.byTooltip('Ampliar mapa'), findsOneWidget);
+    });
+
+    testWidgets('con reducir movimiento es un salto', (tester) async {
+      await _montar(tester, ampliable: true, reducido: true);
+      await tester.tap(_ampliar);
+      await tester.pump();
+      expect(_fraccion(tester), lessThan(0.2));
+      expect(find.byTooltip('Reducir mapa'), findsOneWidget);
+    });
   });
 }
