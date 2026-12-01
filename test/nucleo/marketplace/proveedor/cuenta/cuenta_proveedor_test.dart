@@ -3,6 +3,8 @@ import 'package:agrocom_field/nucleo/api/marketplace_http.dart';
 import 'package:agrocom_field/nucleo/marketplace/dominio/dominio.dart'
     show EstadoAprobacion;
 import 'package:agrocom_field/nucleo/marketplace/dominio/falla.dart';
+import 'package:agrocom_field/nucleo/marketplace/foto_preparador.dart'
+    show OrigenFoto;
 import 'package:agrocom_field/nucleo/marketplace/proveedor/cuenta/data/cuenta_proveedor_demo.dart';
 import 'package:agrocom_field/nucleo/marketplace/proveedor/cuenta/data/cuenta_proveedor_red.dart';
 import 'package:agrocom_field/nucleo/marketplace/proveedor/cuenta/domain/cuenta_proveedor.dart';
@@ -20,7 +22,7 @@ import '../../dobles_foto.dart';
 const _pendiente = EstadoCuentaProveedor(
   proveedorId: 12,
   aprobacion: EstadoAprobacion.pendiente,
-  documentosFaltantes: [TipoDocumentoProveedor.cedulaIdentidad],
+  documentosFaltantes: [TipoDocumentoProveedor.selfie],
   aptoParaOfertas: false,
   disponibilidad: EstadoDisponibilidad(valor: Disponibilidad.disponible),
   disponibilidadEmpresa: EstadoDisponibilidad(valor: Disponibilidad.disponible),
@@ -68,9 +70,9 @@ void main() {
               'motivo_estado': 'Licencia ilegible',
             },
             'documentos_faltantes': [
-              'cedula_identidad',
+              'cedula_anverso',
               'tipo_que_la_app_no_conoce',
-              'seguro_responsabilidad',
+              'licencia_conducir',
             ],
             'apto_para_ofertas': false,
             'disponibilidad': _disp('ocupado', propia: false),
@@ -81,7 +83,7 @@ void main() {
         expect(c.proveedorId, 12);
         expect(c.aprobacion, EstadoAprobacion.rechazado);
         expect(c.motivo, 'Licencia ilegible');
-        expect(c.documentosFaltantes, [TipoDocumentoProveedor.cedulaIdentidad]);
+        expect(c.documentosFaltantes, [TipoDocumentoProveedor.cedulaAnverso]);
         expect(c.puedeVerMapa, isFalse);
         expect(c.disponibilidad.laCambioLaEmpresa, isTrue);
         expect(c.disponibilidadEmpresa.laCambioLaEmpresa, isFalse);
@@ -98,15 +100,25 @@ void main() {
               'id': 40,
               'sujeto_tipo': 'proveedor',
               'sujeto_id': 12,
-              'tipo': 'licencia_conducir',
+              'tipo': 'cedula_reverso',
               'estado': 'rechazado',
               'vence_en': '2027-05-01',
               'motivo_rechazo': 'Borrosa',
+            },
+            {
+              'id': 39,
+              'sujeto_tipo': 'proveedor',
+              'sujeto_id': 12,
+              'tipo': 'licencia_conducir',
+              'estado': 'aprobado',
             },
           ],
         },
       );
       final docs = await repo.documentos(12);
+      // Un tipo que la app ya no pide (la licencia) se ignora.
+      expect(docs, hasLength(1));
+      expect(docs.single.tipo, TipoDocumentoProveedor.cedulaReverso);
       expect(docs.single.estado, EstadoDocumentoEnviado.rechazado);
       expect(docs.single.motivoRechazo, 'Borrosa');
       expect(docs.single.venceEn, DateTime(2027, 5, 1));
@@ -125,7 +137,7 @@ void main() {
             'id': 41,
             'sujeto_tipo': 'proveedor',
             'sujeto_id': 12,
-            'tipo': 'licencia_conducir',
+            'tipo': 'selfie',
             'estado': 'en_revision',
           },
         },
@@ -133,7 +145,7 @@ void main() {
       final nuevo = await repo.subirDocumento(
         12,
         DocumentoPorSubir(
-          tipo: TipoDocumentoProveedor.licenciaConducir,
+          tipo: TipoDocumentoProveedor.selfie,
           bytes: fotoDePrueba,
         ),
       );
@@ -145,9 +157,19 @@ void main() {
       expect(campos, {
         'sujeto_tipo': 'proveedor',
         'sujeto_id': '12',
-        'tipo': 'licencia_conducir',
+        'tipo': 'selfie',
       });
       expect(cuerpo.files.single.key, 'archivo');
+    });
+
+    test('los tres tipos viajan con su código exacto', () {
+      expect(TipoDocumentoProveedor.values.map((t) => t.codigo), [
+        'selfie',
+        'cedula_anverso',
+        'cedula_reverso',
+      ]);
+      expect(TipoDocumentoProveedor.deCodigo('cedula_identidad'), isNull);
+      expect(TipoDocumentoProveedor.deCodigo('licencia_conducir'), isNull);
     });
 
     test('cambia la disponibilidad con PUT', () async {
@@ -210,7 +232,7 @@ void main() {
         documentos: const [
           DocumentoEnviado(
             id: 2,
-            tipo: TipoDocumentoProveedor.licenciaConducir,
+            tipo: TipoDocumentoProveedor.cedulaAnverso,
             estado: EstadoDocumentoEnviado.rechazado,
             motivoRechazo: 'No se lee el número',
           ),
@@ -228,51 +250,78 @@ void main() {
     ItemDocumento item(TipoDocumentoProveedor t) =>
         cubit.state.items.firstWhere((i) => i.tipo == t);
 
-    test('muestra siempre la cédula y la licencia, cada una con su estado', () {
+    Future<void> enviarTodos() async {
+      for (final t in TipoDocumentoProveedor.values) {
+        await cubit.enviar(DocumentoPorSubir(tipo: t, bytes: fotoDePrueba));
+      }
+    }
+
+    test('muestra siempre selfie, anverso y reverso, en ese orden', () {
       expect(cubit.state.items.map((i) => i.tipo), [
-        TipoDocumentoProveedor.cedulaIdentidad,
-        TipoDocumentoProveedor.licenciaConducir,
+        TipoDocumentoProveedor.selfie,
+        TipoDocumentoProveedor.cedulaAnverso,
+        TipoDocumentoProveedor.cedulaReverso,
       ]);
       expect(
-        item(TipoDocumentoProveedor.cedulaIdentidad).etapa,
+        item(TipoDocumentoProveedor.selfie).etapa,
         EtapaDocumento.faltante,
       );
       expect(
-        item(TipoDocumentoProveedor.cedulaIdentidad).requiereAccion,
-        isTrue,
-      );
-      expect(
-        item(TipoDocumentoProveedor.licenciaConducir).etapa,
+        item(TipoDocumentoProveedor.cedulaAnverso).etapa,
         EtapaDocumento.rechazado,
       );
       expect(
-        item(TipoDocumentoProveedor.licenciaConducir).mensaje,
+        item(TipoDocumentoProveedor.cedulaAnverso).mensaje,
         'No se lee el número',
+      );
+      expect(
+        item(TipoDocumentoProveedor.cedulaReverso).etapa,
+        EtapaDocumento.faltante,
       );
     });
 
-    test(
-      'la licencia sin enviar es opcional: se puede subir, no se exige',
-      () async {
-        final solo = DocumentosCubit(
-          CuentaProveedorDemo(estado: _pendiente),
-          preparadorDePrueba(SelectorImagenFalso()),
-          AppLocalizationsEs(),
-        );
-        await solo.cargar();
-        final licencia = solo.state.items.firstWhere(
-          (i) => i.tipo == TipoDocumentoProveedor.licenciaConducir,
-        );
-        expect(licencia.etapa, EtapaDocumento.faltante);
-        expect(licencia.opcional, isTrue);
-        expect(licencia.puedeCapturar, isTrue);
-        expect(licencia.requiereAccion, isFalse);
-      },
-    );
+    test('faltantes: ninguno está enviado y todos se pueden capturar', () {
+      expect(cubit.state.items.where((i) => i.enviado), isEmpty);
+      expect(cubit.state.items.every((i) => i.puedeCapturar), isTrue);
+    });
+
+    test('con las tres enviadas, todas quedan en revisión', () async {
+      await enviarTodos();
+      expect(
+        cubit.state.items.map((i) => i.etapa),
+        everyElement(EtapaDocumento.enRevision),
+      );
+      expect(cubit.state.items.where((i) => i.enviado), hasLength(3));
+      expect(repo.subidos.map((d) => d.tipo), TipoDocumentoProveedor.values);
+    });
+
+    test('la selfie sale de la cámara frontal, nunca de la galería', () async {
+      final foto = await cubit.tomar(
+        TipoDocumentoProveedor.selfie,
+        // Aunque se pida galería, la selfie ignora el origen.
+        origen: OrigenFoto.galeria,
+        alDenegar: () => fail('no debía negarse'),
+      );
+      expect(foto, isNotNull);
+      expect(selector.selfies, 1);
+      expect(selector.galeria, 0);
+    });
+
+    test('la cédula puede salir de la cámara o de la galería', () async {
+      await cubit.tomar(
+        TipoDocumentoProveedor.cedulaReverso,
+        origen: OrigenFoto.galeria,
+        alDenegar: () {},
+      );
+      expect(selector.galeria, 1);
+      await cubit.tomar(TipoDocumentoProveedor.cedulaReverso, alDenegar: () {});
+      expect(selector.selfies, 0);
+      expect(selector.llamadas, 2);
+    });
 
     test('tomar abre la cámara y envía; queda en revisión', () async {
       final foto = await cubit.tomar(
-        TipoDocumentoProveedor.cedulaIdentidad,
+        TipoDocumentoProveedor.selfie,
         alDenegar: () => fail('no debía negarse'),
       );
       expect(foto, isNotNull);
@@ -281,16 +330,16 @@ void main() {
         DocumentoPorSubir(tipo: foto!.tipo, bytes: foto.bytes),
       );
       expect(
-        item(TipoDocumentoProveedor.cedulaIdentidad).etapa,
+        item(TipoDocumentoProveedor.selfie).etapa,
         EtapaDocumento.enRevision,
       );
-      expect(repo.subidos.single.tipo, TipoDocumentoProveedor.cedulaIdentidad);
+      expect(repo.subidos.single.tipo, TipoDocumentoProveedor.selfie);
     });
 
     test('cancelar la cámara no envía nada', () async {
       selector.cancela = true;
       final foto = await cubit.tomar(
-        TipoDocumentoProveedor.cedulaIdentidad,
+        TipoDocumentoProveedor.selfie,
         alDenegar: () {},
       );
       expect(foto, isNull);
@@ -300,22 +349,19 @@ void main() {
     test('sin red: marca el error, conserva la foto y reintenta', () async {
       repo.fallaProximaSubida = const SinConexion();
       final doc = DocumentoPorSubir(
-        tipo: TipoDocumentoProveedor.licenciaConducir,
+        tipo: TipoDocumentoProveedor.cedulaReverso,
         bytes: fotoDePrueba,
       );
       await cubit.enviar(doc);
       expect(
-        item(TipoDocumentoProveedor.licenciaConducir).etapa,
+        item(TipoDocumentoProveedor.cedulaReverso).etapa,
         EtapaDocumento.errorEnvio,
       );
-      expect(
-        item(TipoDocumentoProveedor.licenciaConducir).puedeCapturar,
-        isTrue,
-      );
+      expect(item(TipoDocumentoProveedor.cedulaReverso).puedeCapturar, isTrue);
 
-      await cubit.reintentar(TipoDocumentoProveedor.licenciaConducir);
+      await cubit.reintentar(TipoDocumentoProveedor.cedulaReverso);
       expect(
-        item(TipoDocumentoProveedor.licenciaConducir).etapa,
+        item(TipoDocumentoProveedor.cedulaReverso).etapa,
         EtapaDocumento.enRevision,
       );
       expect(repo.subidos, hasLength(1));
@@ -325,11 +371,11 @@ void main() {
       repo.fallaProximaSubida = const OperacionRechazada('Archivo inválido');
       await cubit.enviar(
         DocumentoPorSubir(
-          tipo: TipoDocumentoProveedor.cedulaIdentidad,
+          tipo: TipoDocumentoProveedor.selfie,
           bytes: fotoDePrueba,
         ),
       );
-      final i = item(TipoDocumentoProveedor.cedulaIdentidad);
+      final i = item(TipoDocumentoProveedor.selfie);
       expect(i.etapa, EtapaDocumento.errorEnvio);
       expect(i.mensaje, 'Archivo inválido');
     });

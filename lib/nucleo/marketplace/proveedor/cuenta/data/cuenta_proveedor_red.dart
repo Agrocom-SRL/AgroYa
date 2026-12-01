@@ -28,16 +28,19 @@ class CuentaProveedorRed implements CuentaProveedorRepositorio {
     );
   }
 
-  static DocumentoEnviado documento(Map<dynamic, dynamic> j) =>
-      DocumentoEnviado(
-        id: (j['id'] as num).toInt(),
-        tipo:
-            TipoDocumentoProveedor.deCodigo(j['tipo'] as String?) ??
-            TipoDocumentoProveedor.cedulaIdentidad,
-        estado: EstadoDocumentoEnviado.deCodigo(j['estado'] as String?),
-        venceEn: _fecha(j['vence_en']),
-        motivoRechazo: j['motivo_rechazo'] as String?,
-      );
+  /// `null` si el tipo no es de los que la app pide (un registro viejo del
+  /// servidor): se ignora, no se hace pasar por otro.
+  static DocumentoEnviado? documento(Map<dynamic, dynamic> j) {
+    final tipo = TipoDocumentoProveedor.deCodigo(j['tipo'] as String?);
+    if (tipo == null) return null;
+    return DocumentoEnviado(
+      id: (j['id'] as num).toInt(),
+      tipo: tipo,
+      estado: EstadoDocumentoEnviado.deCodigo(j['estado'] as String?),
+      venceEn: _fecha(j['vence_en']),
+      motivoRechazo: j['motivo_rechazo'] as String?,
+    );
+  }
 
   @override
   Future<EstadoCuentaProveedor> estado() async {
@@ -67,7 +70,7 @@ class CuentaProveedorRed implements CuentaProveedorRepositorio {
     );
     return [
       for (final d in (r['data'] as List? ?? const []))
-        documento(d as Map<dynamic, dynamic>),
+        ?documento(d as Map<dynamic, dynamic>),
     ];
   }
 
@@ -87,7 +90,7 @@ class CuentaProveedorRed implements CuentaProveedorRepositorio {
       bytes: documento.bytes,
       nombreArchivo: '${documento.tipo.codigo}.jpg',
     );
-    return CuentaProveedorRed.documento(r['documento'] as Map);
+    return CuentaProveedorRed.documento(r['documento'] as Map)!;
   }
 
   @override

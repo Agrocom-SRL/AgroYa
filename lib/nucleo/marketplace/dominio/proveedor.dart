@@ -130,8 +130,8 @@ enum EstadoDocumento {
       this == porVencer || this == rechazado || this == vencido;
 }
 
-/// Cédula de identidad (obligatoria) y licencia de conducir (opcional): los
-/// revisa el admin.
+/// Selfie y cédula de identidad (anverso y reverso), las tres obligatorias:
+/// los revisa el admin.
 class DocumentoProveedor {
   const DocumentoProveedor({
     required this.nombre,

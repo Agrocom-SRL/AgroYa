@@ -398,7 +398,7 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get perfilProveedorDronLicencia => 'Dron y licencia';
+  String get perfilProveedorDronLicencia => 'Dron';
 
   @override
   String get perfilProveedorDronesUno => '1 dron';
@@ -2848,9 +2848,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get proveedorAccesoDatosPersonales => 'Datos personales';
 
   @override
-  String get proveedorAccesoLicencia => 'Tu licencia';
-
-  @override
   String get proveedorAccesoEquipo => 'Tu equipo';
 
   @override
@@ -2859,10 +2856,6 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get proveedorAccesoAsiIdentificamosContactanLos =>
       'Así te identificamos y te contactan los clientes.';
-
-  @override
-  String get proveedorAccesoAdministradorRevisaAntesQue =>
-      'Un administrador la revisa antes de que veas solicitudes.';
 
   @override
   String get proveedorAccesoDronVehiculoRevisamosAntes =>
@@ -2893,20 +2886,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get proveedorAccesoUsaMenosCaracteres => 'Usa al menos 8 caracteres.';
-
-  @override
-  String get proveedorAccesoNumeroLicenciaPiloto =>
-      'Número de licencia de piloto (opcional)';
-
-  @override
-  String get proveedorAccesoVence => 'Vence el (opcional)';
-
-  @override
-  String get proveedorAccesoCategoriaHabilitacion =>
-      'Categoría de habilitación (opcional)';
-
-  @override
-  String get proveedorAccesoComoFiguraLicencia => 'Como figura en tu licencia.';
 
   @override
   String get proveedorAccesoRevisionTerminarRegistro =>
@@ -2991,8 +2970,8 @@ class AppLocalizationsEs extends AppLocalizations {
       'Tu registro está en revisión';
 
   @override
-  String get proveedorAccesoAdministradorRevisaLicenciaDron =>
-      'Un administrador revisa tu licencia y tu dron. Mientras tanto no verás solicitudes; te avisamos cuando estés aprobado.';
+  String get proveedorAccesoAdministradorRevisaDron =>
+      'Un administrador revisa tu dron. Mientras tanto no verás solicitudes; te avisamos cuando estés aprobado.';
 
   @override
   String get proveedorAccesoEntrarApp => 'Ingresar a la app';
@@ -4214,21 +4193,70 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get documentosIntro =>
-      'Toma una foto de cada documento con la cámara. Se envían por conexión segura y no se guardan en tu teléfono.';
+      'Necesitamos tu selfie y las dos caras de tu cédula. Se envían por conexión segura y no se guardan en tu teléfono.';
 
   @override
-  String get documentosTipoCedula => 'Cédula de identidad';
+  String get documentosTipoSelfie => 'Selfie';
 
   @override
-  String get documentosTipoLicenciaConducir => 'Licencia de conducir';
+  String get documentosTipoCedulaAnverso => 'Cédula de identidad, anverso';
 
   @override
-  String get documentosDescripcionCedula =>
-      'Foto de frente y de dorso, legible y sin reflejos.';
+  String get documentosTipoCedulaReverso => 'Cédula de identidad, reverso';
 
   @override
-  String get documentosDescripcionLicencia =>
-      'Opcional. Foto de frente de tu licencia vigente.';
+  String get documentosDescripcionSelfie =>
+      'Toma una foto de tu rostro, con buena luz y sin lentes oscuros.';
+
+  @override
+  String get documentosDescripcionCedulaAnverso =>
+      'Foto del frente de tu cédula, legible y sin reflejos.';
+
+  @override
+  String get documentosDescripcionCedulaReverso =>
+      'Foto del dorso de tu cédula, legible y sin reflejos.';
+
+  @override
+  String get documentosAccionSelfie => 'Tomar selfie';
+
+  @override
+  String get documentosAccionSelfieRepetir => 'Volver a tomar la selfie';
+
+  @override
+  String get documentosAccionCedula => 'Agregar foto';
+
+  @override
+  String get documentosAccionCedulaCambiar => 'Cambiar foto';
+
+  @override
+  String get documentosOrigenCamara => 'Tomar una foto';
+
+  @override
+  String get documentosOrigenGaleria => 'Elegir de la galería';
+
+  @override
+  String get documentosVistaPreviaTitulo => 'Revisa tu foto';
+
+  @override
+  String documentosVistaPreviaSemantica(String documento) {
+    return 'Vista previa de la foto: $documento';
+  }
+
+  @override
+  String get documentosRepetir => 'Repetir';
+
+  @override
+  String get documentosUsarFoto => 'Usar foto';
+
+  @override
+  String get documentosSubiendo => 'Enviando tu foto…';
+
+  @override
+  String get documentosSelfieSinCamara =>
+      'Sin la cámara no podemos tomar tu selfie, y es obligatoria. La foto no se puede elegir de la galería.';
+
+  @override
+  String get documentosVolverATomar => 'Volver a tomar';
 
   @override
   String get documentosEtapaFaltante => 'Falta';
@@ -4250,12 +4278,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get documentosEtapaError => 'No se envió';
-
-  @override
-  String get documentosTomarFoto => 'Tomar foto';
-
-  @override
-  String get documentosVolverATomar => 'Volver a tomar';
 
   @override
   String get documentosReintentar => 'Reintentar';
@@ -4310,22 +4332,6 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get documentosResumenListoDetalle =>
       'Un administrador los revisa. Te avisamos cuando los apruebe.';
-
-  @override
-  String get documentosPorEnviar => 'Por enviar';
-
-  @override
-  String get documentosEnviados => 'Enviados';
-
-  @override
-  String documentosTomarFotoDe(String documento) {
-    return 'Tomar foto: $documento';
-  }
-
-  @override
-  String documentosVolverATomarDe(String documento) {
-    return 'Volver a tomar: $documento';
-  }
 
   @override
   String get cuentaPasoRegistro => 'Registro';
@@ -4439,8 +4445,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get perfilCuentaDocumentos => 'Mis documentos';
 
   @override
-  String get perfilCuentaDocumentosDetalle =>
-      'Cédula de identidad y licencia de conducir';
+  String get perfilCuentaDocumentosDetalle => 'Selfie y cédula de identidad';
 
   @override
   String get perfilCuentaDisponibilidad => 'Disponibilidad';
@@ -4649,9 +4654,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get proveedorRegistroPasoDatos => 'Tus datos';
-
-  @override
-  String get proveedorRegistroPasoLicencia => 'Licencia';
 
   @override
   String get proveedorRegistroPasoDron => 'Dron';
@@ -5930,8 +5932,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get preparacionDocumentos => 'Documentos al día';
 
   @override
-  String get preparacionDocumentosDetalle =>
-      'Cédula de identidad y licencia de conducir';
+  String get preparacionDocumentosDetalle => 'Selfie y cédula de identidad';
 
   @override
   String get preparacionClima => 'Viento y lluvia revisados';
@@ -6074,8 +6075,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get perfilPilMisDrones => 'Mis drones';
 
   @override
-  String get perfilPilDocumentosDetalle =>
-      'Cédula de identidad y licencia de conducir';
+  String get perfilPilDocumentosDetalle => 'Selfie y cédula de identidad';
 
   @override
   String get perfilPilCalificaciones => 'Calificaciones';
@@ -6351,7 +6351,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String perfilPil2DronesDetalle(String cantidad) {
-    return '$cantidad · Dron y licencia';
+    return '$cantidad · Dron';
   }
 
   @override
@@ -6424,8 +6424,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get perfilR3Cancelacion => 'cancelación';
 
   @override
-  String get perfilR3DocumentosDetalle =>
-      'Cédula de identidad y licencia de conducir';
+  String get perfilR3DocumentosDetalle => 'Selfie y cédula de identidad';
 
   @override
   String get contrasenaErrorSinRed =>

@@ -3,18 +3,19 @@ import 'dart:typed_data';
 import '../../../dominio/dominio.dart' show EstadoAprobacion;
 
 /// Los tipos de documento que se piden al piloto (`POST
-/// /api/proveedores/documentos`): la cédula de identidad (obligatoria) y la
-/// licencia de conducir (opcional). Siempre se suben como foto.
+/// /api/proveedores/documentos`): su selfie y las dos caras de su cédula de
+/// identidad, las tres obligatorias y siempre como foto.
 enum TipoDocumentoProveedor {
-  cedulaIdentidad('cedula_identidad', obligatorio: true),
-  licenciaConducir('licencia_conducir');
+  selfie('selfie'),
+  cedulaAnverso('cedula_anverso'),
+  cedulaReverso('cedula_reverso');
 
-  const TipoDocumentoProveedor(this.codigo, {this.obligatorio = false});
+  const TipoDocumentoProveedor(this.codigo);
 
   final String codigo;
 
-  /// Sin la obligatoria no se aprueba la cuenta; la otra suma, pero no exige.
-  final bool obligatorio;
+  /// La selfie solo sale de la cámara frontal: nunca de la galería.
+  bool get soloCamara => this == selfie;
 
   static TipoDocumentoProveedor? deCodigo(String? codigo) {
     for (final t in values) {

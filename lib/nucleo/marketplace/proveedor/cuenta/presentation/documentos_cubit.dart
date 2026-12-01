@@ -42,12 +42,9 @@ class ItemDocumento {
       etapa == EtapaDocumento.vencido ||
       etapa == EtapaDocumento.errorEnvio;
 
-  /// La licencia es opcional: sin foto no pide acción.
-  bool get requiereAccion =>
-      puedeCapturar && (tipo.obligatorio || etapa != EtapaDocumento.faltante);
-
-  /// Es un documento que aún no se envió y la cuenta no lo exige.
-  bool get opcional => !tipo.obligatorio;
+  /// Ya llegó al servidor: en revisión o aprobado.
+  bool get enviado =>
+      etapa == EtapaDocumento.enRevision || etapa == EtapaDocumento.aprobado;
 }
 
 class DocumentosEstado {
@@ -82,10 +79,10 @@ class DocumentosEstado {
   );
 }
 
-/// La lista fija de documentos del piloto (cédula de identidad y licencia de
-/// conducir) con lo ya enviado al servidor, con la cámara por ítem. La foto se comprime a menos de
-/// 300 KB y vive solo en memoria hasta que se sube: no se guarda en disco ni
-/// en `drift` (ADR 0024, punto 7).
+/// La lista fija de documentos del piloto (selfie, cédula anverso y cédula
+/// reverso, las tres obligatorias) con lo ya enviado al servidor. La foto se
+/// comprime a menos de 300 KB y vive solo en memoria hasta que se sube: no se
+/// guarda en disco ni en `drift`, ni se escribe en logs (ADR 0024, punto 7).
 class DocumentosCubit extends Cubit<DocumentosEstado> {
   DocumentosCubit(this._repositorio, this._preparador, this._l10n)
     : super(const DocumentosEstado());
@@ -127,7 +124,7 @@ class DocumentosCubit extends Cubit<DocumentosEstado> {
     for (final d in _enviados) {
       ultimo.putIfAbsent(d.tipo, () => d);
     }
-    // Siempre los dos: la cédula (obligatoria) y la licencia (opcional).
+    // Siempre los tres, en este orden: selfie, anverso y reverso.
     final tipos = TipoDocumentoProveedor.values;
     final items = [for (final tipo in tipos) _item(tipo, ultimo[tipo])];
     if (isClosed) return;
@@ -161,15 +158,19 @@ class DocumentosCubit extends Cubit<DocumentosEstado> {
     );
   }
 
-  /// Abre la cámara y devuelve la foto ya comprimida, o `null` si la persona
+  /// Toma la foto y la devuelve ya comprimida, o `null` si la persona
   /// cancela, el sistema negó la cámara ([alDenegar]) o la foto no baja del
-  /// tope de 300 KB (queda un aviso).
+  /// tope de 300 KB (queda un aviso). La selfie sale siempre de la cámara
+  /// frontal, sin importar [origen]; la cédula, de la cámara o la galería.
   Future<DocumentoPorSubir?> tomar(
     TipoDocumentoProveedor tipo, {
     required void Function() alDenegar,
+    OrigenFoto origen = OrigenFoto.camara,
   }) async {
     try {
-      final bytes = await _preparador.preparar(OrigenFoto.camara);
+      final bytes = await _preparador.preparar(
+        tipo.soloCamara ? OrigenFoto.selfie : origen,
+      );
       if (bytes == null) return null;
       _publicar(aviso: () => null);
       return DocumentoPorSubir(tipo: tipo, bytes: bytes);
