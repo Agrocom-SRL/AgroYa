@@ -68,6 +68,9 @@ class ListaPaginadaCampo<T> extends StatefulWidget {
     this.separacion = EspaciadoCampo.m,
     this.margen = const EdgeInsets.all(EspaciadoCampo.l),
     this.umbralCargaMas = 240,
+    this.encabezado,
+    this.separacionTrasEncabezado,
+    this.mostrarFin = true,
     super.key,
   });
 
@@ -94,6 +97,17 @@ class ListaPaginadaCampo<T> extends StatefulWidget {
   /// siguiente.
   final double umbralCargaMas;
 
+  /// Contenido fijo al inicio que se desplaza con la lista (un resumen). Se
+  /// ve mientras hay ítems; los estados de carga, error y vacío lo ocultan.
+  final Widget? encabezado;
+
+  /// Espacio entre el [encabezado] y el primer ítem; por defecto,
+  /// [separacion].
+  final double? separacionTrasEncabezado;
+
+  /// Si la lista termina con «No hay más resultados» al agotarse.
+  final bool mostrarFin;
+
   @override
   State<ListaPaginadaCampo<T>> createState() => _ListaPaginadaCampoState<T>();
 }
@@ -119,6 +133,14 @@ class _ListaPaginadaCampoState<T> extends State<ListaPaginadaCampo<T>> {
     if (!_scroll.hasClients) return;
     final restante = _scroll.position.maxScrollExtent - _scroll.position.pixels;
     if (restante <= widget.umbralCargaMas) widget.onCargarMas!();
+  }
+
+  /// Tras cada cuadro: si la lista aún no llena la pantalla no habrá scroll
+  /// que dispare la carga, así que la página siguiente se pide sola.
+  void _programarRevision() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _avisarSiCercaDelFinal();
+    });
   }
 
   @override
@@ -168,8 +190,10 @@ class _ListaPaginadaCampoState<T> extends State<ListaPaginadaCampo<T>> {
 
     final hayPie =
         estado.cargandoMas ||
-        !estado.hayMasPaginas ||
+        (!estado.hayMasPaginas && widget.mostrarFin) ||
         estado.errorPagina != null;
+    final desfase = widget.encabezado == null ? 0 : 1;
+    _programarRevision();
 
     return RefreshIndicator(
       onRefresh: widget.onRefrescar,
@@ -180,10 +204,17 @@ class _ListaPaginadaCampoState<T> extends State<ListaPaginadaCampo<T>> {
         },
         child: ListView.separated(
           controller: _scroll,
+          physics: const AlwaysScrollableScrollPhysics(),
           padding: widget.margen,
-          itemCount: estado.items.length + (hayPie ? 1 : 0),
-          separatorBuilder: (_, _) => SizedBox(height: widget.separacion),
-          itemBuilder: (context, indice) {
+          itemCount: desfase + estado.items.length + (hayPie ? 1 : 0),
+          separatorBuilder: (_, indice) => SizedBox(
+            height: desfase == 1 && indice == 0
+                ? widget.separacionTrasEncabezado ?? widget.separacion
+                : widget.separacion,
+          ),
+          itemBuilder: (context, posicion) {
+            if (desfase == 1 && posicion == 0) return widget.encabezado!;
+            final indice = posicion - desfase;
             if (indice < estado.items.length) {
               return widget.constructorItem(
                 context,

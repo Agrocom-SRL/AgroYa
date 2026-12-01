@@ -318,6 +318,9 @@ class _Contenido extends StatelessWidget {
                       context,
                       CalificacionesPantalla(
                         resumen: datos.calificaciones,
+                        cargarPagina: context
+                            .read<PerfilCubit>()
+                            .calificacionesDePagina,
                         reloj: () => ahora,
                       ),
                     ),

@@ -121,76 +121,81 @@ class _Lista extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final cubit = context.read<HistorialCubit>();
     final visibles = estado.visibles;
+    // Cabecera (aviso y filtros) y vacío van primero; las tarjetas se
+    // construyen perezosamente, solo las que entran en pantalla.
+    final cabecera = <Widget>[
+      if (estado.sinConexion) ...[
+        AvisoMarketplace(
+          tono: TonoAviso.alerta,
+          icono: Icons.wifi_off_rounded,
+          mensaje: l10n.solicitudesSinConexionVesUltimo,
+        ),
+        const SizedBox(height: EspaciadoCampo.m),
+      ],
+      if (estado.servicios.isNotEmpty) ...[
+        Wrap(
+          spacing: EspaciadoCampo.s,
+          children: [
+            for (final (filtro, etiqueta) in [
+              (FiltroHistorial.todos, l10n.solicitudesTodos),
+              (FiltroHistorial.activos, l10n.solicitudesActivos),
+              (FiltroHistorial.completados, l10n.solicitudesListos),
+            ])
+              FiltroChipCampo(
+                key: ValueKey('historial-filtro-${filtro.name}'),
+                etiqueta: etiqueta,
+                cifra: estado.cantidad(filtro),
+                seleccionado: estado.filtro == filtro,
+                onTap: () => cubit.filtrar(filtro),
+              ),
+          ],
+        ),
+        const SizedBox(height: EspaciadoCampo.s),
+      ],
+      if (visibles.isEmpty)
+        EstadoVacioMarketplace(
+          icono: Icons.inbox_outlined,
+          titulo: switch (estado.filtro) {
+            FiltroHistorial.todos =>
+              l10n.solicitudesTodaviaPublicasteSolicitudes,
+            FiltroHistorial.activos => l10n.solicitudesHaySolicitudesCurso,
+            FiltroHistorial.completados =>
+              l10n.solicitudesTodaviaHayServiciosTerminados,
+          },
+          detalle: switch (estado.filtro) {
+            FiltroHistorial.completados =>
+              l10n.solicitudesCuandoPilotoTerminaQueda,
+            _ => l10n.solicitudesPublicaLoteComparaLas,
+          },
+          etiquetaAccion:
+              estado.filtro == FiltroHistorial.completados || alPublicar == null
+              ? null
+              : l10n.publicarLote,
+          alAccion: estado.filtro == FiltroHistorial.completados
+              ? null
+              : alPublicar,
+        ),
+    ];
     return LayoutBuilder(
-      builder: (context, restricciones) => ListView(
+      builder: (context, restricciones) => ListView.builder(
         padding: _relleno(restricciones.maxWidth),
-        children: [
-          if (estado.sinConexion) ...[
-            AvisoMarketplace(
-              tono: TonoAviso.alerta,
-              icono: Icons.wifi_off_rounded,
-              mensaje: l10n.solicitudesSinConexionVesUltimo,
-            ),
-            const SizedBox(height: EspaciadoCampo.m),
-          ],
-          if (estado.servicios.isNotEmpty) ...[
-            Wrap(
-              spacing: EspaciadoCampo.s,
-              children: [
-                for (final (filtro, etiqueta) in [
-                  (FiltroHistorial.todos, l10n.solicitudesTodos),
-                  (FiltroHistorial.activos, l10n.solicitudesActivos),
-                  (FiltroHistorial.completados, l10n.solicitudesListos),
-                ])
-                  FiltroChipCampo(
-                    key: ValueKey('historial-filtro-${filtro.name}'),
-                    etiqueta: etiqueta,
-                    cifra: estado.cantidad(filtro),
-                    seleccionado: estado.filtro == filtro,
-                    onTap: () => cubit.filtrar(filtro),
-                  ),
-              ],
-            ),
-            const SizedBox(height: EspaciadoCampo.s),
-          ],
-          if (visibles.isEmpty)
-            EstadoVacioMarketplace(
-              icono: Icons.inbox_outlined,
-              titulo: switch (estado.filtro) {
-                FiltroHistorial.todos =>
-                  l10n.solicitudesTodaviaPublicasteSolicitudes,
-                FiltroHistorial.activos => l10n.solicitudesHaySolicitudesCurso,
-                FiltroHistorial.completados =>
-                  l10n.solicitudesTodaviaHayServiciosTerminados,
-              },
-              detalle: switch (estado.filtro) {
-                FiltroHistorial.completados =>
-                  l10n.solicitudesCuandoPilotoTerminaQueda,
-                _ => l10n.solicitudesPublicaLoteComparaLas,
-              },
-              etiquetaAccion:
-                  estado.filtro == FiltroHistorial.completados ||
-                      alPublicar == null
-                  ? null
-                  : l10n.publicarLote,
-              alAccion: estado.filtro == FiltroHistorial.completados
-                  ? null
-                  : alPublicar,
-            )
-          else
-            for (final s in visibles) ...[
-              TarjetaSolicitud(
-                key: ValueKey('solicitud-${s.id}'),
-                solicitud: s,
-                onTap: () => Navigator.of(context).push(
-                  TransicionesCampo.detalle<void>(
-                    (_) => SolicitudDetallePantalla(solicitudId: s.id),
-                  ),
+        itemCount: cabecera.length + visibles.length,
+        itemBuilder: (context, i) {
+          if (i < cabecera.length) return cabecera[i];
+          final s = visibles[i - cabecera.length];
+          return Padding(
+            padding: const EdgeInsets.only(bottom: EspaciadoCampo.m),
+            child: TarjetaSolicitud(
+              key: ValueKey('solicitud-${s.id}'),
+              solicitud: s,
+              onTap: () => Navigator.of(context).push(
+                TransicionesCampo.detalle<void>(
+                  (_) => SolicitudDetallePantalla(solicitudId: s.id),
                 ),
               ),
-              const SizedBox(height: EspaciadoCampo.m),
-            ],
-        ],
+            ),
+          );
+        },
       ),
     );
   }

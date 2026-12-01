@@ -49,6 +49,7 @@ export 'fila_accion_campo.dart';
 export 'fila_dato_campo.dart';
 export 'fila_seleccionable_campo.dart';
 export 'filtro_chip_campo.dart';
+export 'fondo_acceso_campo.dart';
 export 'fondo_foto_campo.dart';
 export 'fondo_pasto_campo.dart';
 export 'galeria_fotos_campo.dart';

@@ -1,3 +1,4 @@
+import '../../../../paginacion/pagina_demo.dart';
 import '../../../dominio/dominio.dart';
 import '../../demo/almacen_demo_proveedor.dart';
 import '../domain/perfil_repositorio.dart';
@@ -26,6 +27,14 @@ class PerfilDemo implements PerfilRepositorio {
   Future<MetricasProveedor> metricas() async => _almacen.datos.metricasPiloto;
 
   @override
-  Future<ResumenCalificaciones> calificaciones() async =>
-      _almacen.datos.calificacionesDelPiloto;
+  Future<ResumenCalificaciones> calificaciones({int pagina = 1}) async {
+    final todo = _almacen.datos.calificacionesDelPiloto;
+    return ResumenCalificaciones(
+      promedio: todo.promedio,
+      total: todo.total,
+      porPuntaje: todo.porPuntaje,
+      recientes: PaginaDemo.de(todo.recientes, pagina),
+      paginas: PaginaDemo.paginas(todo.recientes.length),
+    );
+  }
 }
