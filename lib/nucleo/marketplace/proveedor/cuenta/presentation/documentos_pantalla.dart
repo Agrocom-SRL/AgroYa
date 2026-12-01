@@ -109,7 +109,7 @@ Future<bool?> _vistaPrevia(
       children: [
         Text(
           l10n.documentosVistaPreviaTitulo,
-          style: Theme.of(ctx).textTheme.titleLarge,
+          style: EscalaPaginaCampo.tituloSeccion(ctx),
         ),
         const SizedBox(height: EspaciadoCampo.m),
         Flexible(
