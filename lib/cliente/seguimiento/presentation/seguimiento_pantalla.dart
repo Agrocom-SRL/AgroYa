@@ -482,7 +482,7 @@ class _TarjetaPiloto extends StatelessWidget {
       color: paleta.textoSecundario,
     );
     return SuperficieMarketplace(
-      radio: RadioCampo.tarjeta,
+      radio: RadioCampo.cuadro,
       padding: const EdgeInsets.all(EspaciadoCampo.m),
       child: _FilaPiloto(
         avatar: AvatarFoto(

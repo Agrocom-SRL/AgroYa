@@ -141,8 +141,8 @@ class _Caja extends StatelessWidget {
       ),
       decoration: BoxDecoration(
         color: paleta.superficie,
-        borderRadius: BorderRadius.circular(RadioCampo.tarjetaCompacta),
-        border: Border.all(color: paleta.borde),
+        borderRadius: BorderRadius.circular(RadioCampo.cuadro),
+        border: Border.all(color: paleta.bordeTarjeta),
       ),
       child: child,
     );
@@ -654,10 +654,10 @@ class _PasoCuandoState extends State<PasoCuando> {
         Material(
           color: paleta.superficie,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(RadioCampo.tarjetaCompacta),
+            borderRadius: BorderRadius.circular(RadioCampo.cuadro),
             // Lo urgente es parte del 10 % de ámbar: el borde y el rayo.
             side: BorderSide(
-              color: e.urgente ? paleta.ambar : paleta.borde,
+              color: e.urgente ? paleta.ambar : paleta.bordeTarjeta,
               width: e.urgente ? 1.5 : 1,
             ),
           ),
@@ -853,9 +853,9 @@ class _PasoPrecioState extends State<PasoPrecio> {
           padding: const EdgeInsets.all(EspaciadoCampo.m),
           decoration: BoxDecoration(
             color: paleta.superficie,
-            borderRadius: BorderRadius.circular(RadioCampo.tarjeta),
+            borderRadius: BorderRadius.circular(RadioCampo.cuadro),
             border: Border.all(
-              color: e.errorPrecio == null ? paleta.borde : paleta.error,
+              color: e.errorPrecio == null ? paleta.bordeTarjeta : paleta.error,
             ),
           ),
           child: SelectorCantidadCampo(

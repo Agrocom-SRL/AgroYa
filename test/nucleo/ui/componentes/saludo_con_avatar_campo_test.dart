@@ -26,7 +26,7 @@ void main() {
     ModoVisualCampo modo = ModoVisualCampo.claro,
     double escala = 1,
     FuenteAvatar fuente = const FuenteAvatarSinRed(),
-    String cuentaId = 'cuenta-42',
+    String? cuentaId = 'cuenta-42',
     VoidCallback? alTocar,
     bool colapsa = true,
   }) async {
@@ -180,6 +180,45 @@ void main() {
       expect(['Smile', 'Default'], contains(p['mouthType']));
       expect(['Default', 'Happy'], contains(p['eyeType']));
     }
+  });
+
+  test('todos los avatares son masculinos: pelo corto o gorro, sin hijab', () {
+    const cabello = {
+      'ShortHairShortFlat',
+      'ShortHairShortRound',
+      'ShortHairShortWaved',
+      'ShortHairSides',
+      'ShortHairTheCaesar',
+      'ShortHairDreads01',
+      'ShortHairFrizzle',
+      'Hat',
+      'WinterHat2',
+      'NoHair',
+    };
+    const barba = {'Blank', 'BeardLight', 'BeardMedium', 'MoustacheFancy'};
+    for (var i = 0; i < 500; i++) {
+      final p = AvataaarsCuenta.de('cuenta-$i').parametros;
+      expect(cabello, contains(p['topType']));
+      expect(barba, contains(p['facialHairType']));
+      expect(p['topType'], isNot(contains('LongHair')));
+      expect(p['topType'], isNot(contains('Hijab')));
+    }
+  });
+
+  testWidgets('siempre avataaars: no hay foto de perfil que lo reemplace', (
+    t,
+  ) async {
+    final fuente = _FuenteQueAnota();
+    await montar(t, fuente: fuente, cuentaId: 'demo-cliente-1');
+    expect(fuente.urls, hasLength(1));
+    expect(fuente.urls.single.host, 'avataaars.io');
+  });
+
+  testWidgets('sin id de cuenta quedan las iniciales como respaldo', (t) async {
+    final fuente = _FuenteQueAnota();
+    await montar(t, fuente: fuente, cuentaId: null);
+    expect(fuente.urls, isEmpty);
+    expect(find.text('H'), findsOneWidget);
   });
 
   testWidgets('tocable: botón «Tu perfil» de al menos 48 dp que avisa', (

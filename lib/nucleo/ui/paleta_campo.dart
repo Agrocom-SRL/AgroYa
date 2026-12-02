@@ -33,6 +33,7 @@ class PaletaCampo extends ThemeExtension<PaletaCampo> {
     required this.superficieElevada,
     required this.borde,
     required this.bordeFuerte,
+    required this.bordeTarjeta,
     required this.texto,
     required this.textoSecundario,
     required this.acento,
@@ -90,6 +91,13 @@ class PaletaCampo extends ThemeExtension<PaletaCampo> {
 
   /// Divisores y bordes decorativos (no portan información por sí solos).
   final Color borde;
+
+  /// Borde de 1 px de tarjetas, cuadros y grupos de filas: un gris que se nota
+  /// sobre la superficie y el fondo (claro `#B8C2BA`: 1,83:1 sobre la
+  /// superficie blanca y 1,67:1 sobre el fondo; oscuro `#3A4740`: 1,82:1
+  /// sobre la superficie y 2,0:1 sobre el fondo). `borde` queda para
+  /// divisores.
+  final Color bordeTarjeta;
 
   /// Borde de campos y controles: contraste >= 3:1 contra fondo y superficie.
   final Color bordeFuerte;
@@ -230,6 +238,7 @@ class PaletaCampo extends ThemeExtension<PaletaCampo> {
     superficieElevada: Color(0xFFFFFFFF),
     borde: Color(0xFFDDE4DC),
     bordeFuerte: Color(0xFF7A877D),
+    bordeTarjeta: Color(0xFFB8C2BA),
     texto: Color(0xFF202A2E),
     textoSecundario: Color(0xFF5F6C65),
     acento: ColoresCampo.verdeHoja,
@@ -280,6 +289,7 @@ class PaletaCampo extends ThemeExtension<PaletaCampo> {
     superficieElevada: Color(0xFFFFFFFF),
     borde: ColoresCampo.bordeCliente,
     bordeFuerte: Color(0xFF7A877D),
+    bordeTarjeta: Color(0xFFB8C2BA),
     texto: ColoresCampo.grafitoCliente,
     textoSecundario: ColoresCampo.apagadoCliente,
     acento: ColoresCampo.verdeBosque,
@@ -335,6 +345,7 @@ class PaletaCampo extends ThemeExtension<PaletaCampo> {
     superficieElevada: Color(0xFFFFFFFF),
     borde: ColoresCampo.bordeCliente,
     bordeFuerte: Color(0xFF7A877D),
+    bordeTarjeta: Color(0xFFB8C2BA),
     texto: ColoresCampo.grafitoCliente,
     textoSecundario: ColoresCampo.apagadoPiloto,
     acento: ColoresCampo.verdeBosque,
@@ -387,6 +398,7 @@ class PaletaCampo extends ThemeExtension<PaletaCampo> {
     superficieElevada: Color(0xFF1A201D),
     borde: Color(0xFF2E3833),
     bordeFuerte: Color(0xFF6B8272),
+    bordeTarjeta: Color(0xFF3A4740),
     texto: ColoresCampo.textoPrincipal,
     textoSecundario: Color(0xFFD7E2D9),
     acento: ColoresCampo.acentoHoja,
@@ -465,6 +477,7 @@ class PaletaCampo extends ThemeExtension<PaletaCampo> {
     Color? superficieElevada,
     Color? borde,
     Color? bordeFuerte,
+    Color? bordeTarjeta,
     Color? texto,
     Color? textoSecundario,
     Color? acento,
@@ -512,6 +525,7 @@ class PaletaCampo extends ThemeExtension<PaletaCampo> {
       superficieElevada: superficieElevada ?? this.superficieElevada,
       borde: borde ?? this.borde,
       bordeFuerte: bordeFuerte ?? this.bordeFuerte,
+      bordeTarjeta: bordeTarjeta ?? this.bordeTarjeta,
       texto: texto ?? this.texto,
       textoSecundario: textoSecundario ?? this.textoSecundario,
       acento: acento ?? this.acento,
@@ -569,6 +583,7 @@ class PaletaCampo extends ThemeExtension<PaletaCampo> {
       superficieElevada: mezcla(superficieElevada, other.superficieElevada),
       borde: mezcla(borde, other.borde),
       bordeFuerte: mezcla(bordeFuerte, other.bordeFuerte),
+      bordeTarjeta: mezcla(bordeTarjeta, other.bordeTarjeta),
       texto: mezcla(texto, other.texto),
       textoSecundario: mezcla(textoSecundario, other.textoSecundario),
       acento: mezcla(acento, other.acento),

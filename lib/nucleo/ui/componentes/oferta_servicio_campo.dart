@@ -101,7 +101,7 @@ class OfertaServicioCampo extends StatelessWidget {
         decoration: BoxDecoration(
           color: ElevacionCampo.superficie(paleta, 2),
           borderRadius: BorderRadius.circular(28),
-          border: Border.all(color: paleta.borde),
+          border: Border.all(color: paleta.bordeTarjeta),
           boxShadow: ElevacionCampo.sombras(paleta, 2),
         ),
         child: Column(

@@ -46,7 +46,7 @@ class OpcionGrandeCampo extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final paleta = context.paleta;
-    final forma = BorderRadius.circular(RadioCampo.tarjetaCompacta);
+    final forma = BorderRadius.circular(RadioCampo.cuadro);
     // Sobre el contenedor del acento, todo el texto va en su tono propio
     // (AAA en los dos modos del piloto).
     final colorTitulo = seleccionada
@@ -65,7 +65,7 @@ class OpcionGrandeCampo extends StatelessWidget {
       excludeSemantics: true,
       child: PresionableCampo(
         borde: BorderSide(
-          color: seleccionada ? paleta.acento : paleta.borde,
+          color: seleccionada ? paleta.acento : paleta.bordeTarjeta,
           width: seleccionada ? 1.5 : 1,
         ),
         onTap: onTap,

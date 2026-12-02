@@ -482,7 +482,7 @@ class _HojaDocumentoState extends State<_HojaDocumento> {
             decoration: BoxDecoration(
               color: paleta.superficie2,
               borderRadius: BorderRadius.circular(RadioCampo.media),
-              border: Border.all(color: paleta.borde),
+              border: Border.all(color: paleta.bordeTarjeta),
             ),
             child: Padding(
               padding: const EdgeInsets.all(EspaciadoCampo.l),

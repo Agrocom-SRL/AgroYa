@@ -76,7 +76,7 @@ void main() {
             .toList();
         expect(formas, hasLength(2));
         for (final f in formas) {
-          expect(f.side.color, paleta.borde);
+          expect(f.side.color, paleta.bordeTarjeta);
           expect(f.side.width, TemaCampo.bordePagina);
           expect(f.borderRadius, BorderRadius.circular(RadioCampo.cuadro));
         }

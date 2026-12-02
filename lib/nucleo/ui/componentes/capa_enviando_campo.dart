@@ -48,7 +48,7 @@ class CapaEnviandoCampo extends StatelessWidget {
                   decoration: BoxDecoration(
                     color: paleta.superficieElevada,
                     borderRadius: BorderRadius.circular(RadioCampo.tarjeta),
-                    border: Border.all(color: paleta.borde),
+                    border: Border.all(color: paleta.bordeTarjeta),
                   ),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,

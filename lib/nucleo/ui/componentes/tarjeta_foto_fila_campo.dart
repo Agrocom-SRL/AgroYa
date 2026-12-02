@@ -57,7 +57,7 @@ class TarjetaFotoFilaCampo extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final paleta = context.paleta;
-    final forma = BorderRadius.circular(RadioCampo.tarjetaCompacta);
+    final forma = BorderRadius.circular(RadioCampo.cuadro);
     final colorNota = notaTono == TonoNotaCampo.aviso
         ? paleta.alerta
         // En el oscuro, el verde de cabecera no se lee sobre la superficie.
@@ -77,7 +77,7 @@ class TarjetaFotoFilaCampo extends StatelessWidget {
           borderRadius: forma,
           side: seleccionada
               ? BorderSide(color: paleta.acento, width: 1.5)
-              : BorderSide(color: paleta.borde),
+              : BorderSide(color: paleta.bordeTarjeta),
         ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(

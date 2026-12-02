@@ -614,7 +614,7 @@ class _Cuadro extends StatelessWidget {
           color: paleta.superficie,
           borderRadius: forma,
           border: Border.all(
-            color: abierto ? paleta.acento : paleta.borde,
+            color: abierto ? paleta.acento : paleta.bordeTarjeta,
             width: abierto ? 2 : 1,
           ),
           boxShadow: ElevacionCampo.sombras(paleta, 1),

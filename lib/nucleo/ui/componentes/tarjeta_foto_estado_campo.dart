@@ -83,7 +83,7 @@ class TarjetaFotoEstadoCampo extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final paleta = context.paleta;
-    final forma = BorderRadius.circular(RadioCampo.tarjetaCompacta);
+    final forma = BorderRadius.circular(RadioCampo.cuadro);
     final contenido = Padding(
       padding: const EdgeInsets.all(EspaciadoCampo.m),
       child: Column(
@@ -176,7 +176,7 @@ class TarjetaFotoEstadoCampo extends StatelessWidget {
         forma: forma,
         borde: resaltada
             ? BorderSide(color: paleta.ambar, width: bordeResaltado)
-            : BorderSide(color: paleta.borde),
+            : BorderSide(color: paleta.bordeTarjeta),
         child: contenido,
       ),
     );

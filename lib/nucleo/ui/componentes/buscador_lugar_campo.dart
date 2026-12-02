@@ -279,7 +279,7 @@ class _BuscadorLugarCampoState extends State<BuscadorLugarCampo> {
         separacion -
         EspaciadoCampo.s;
     final alto = math.max(BuscadorLugarCampo.altoFila, disponible);
-    final forma = BorderRadius.circular(RadioCampo.tarjetaCompacta);
+    final forma = BorderRadius.circular(RadioCampo.cuadro);
     final resultados = widget.resultados;
     return Positioned(
       left: 0,
@@ -309,7 +309,7 @@ class _BuscadorLugarCampoState extends State<BuscadorLugarCampo> {
                     color: paleta.superficie,
                     shape: RoundedRectangleBorder(
                       borderRadius: forma,
-                      side: BorderSide(color: paleta.borde),
+                      side: BorderSide(color: paleta.bordeTarjeta),
                     ),
                     clipBehavior: Clip.antiAlias,
                     child: resultados.isEmpty

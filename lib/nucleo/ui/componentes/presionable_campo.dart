@@ -20,9 +20,7 @@ class PresionableCampo extends StatefulWidget {
     required this.child,
     required this.onTap,
     this.color,
-    this.forma = const BorderRadius.all(
-      Radius.circular(RadioCampo.tarjetaCompacta),
-    ),
+    this.forma = const BorderRadius.all(Radius.circular(RadioCampo.cuadro)),
     this.borde = BorderSide.none,
     super.key,
   });

@@ -42,7 +42,7 @@ class SuperficieEsqueletoCampo extends StatelessWidget {
   const SuperficieEsqueletoCampo({
     required this.child,
     this.padding = const EdgeInsets.all(EspaciadoCampo.m),
-    this.radio = RadioCampo.tarjetaCompacta,
+    this.radio = RadioCampo.cuadro,
     this.bordeDelTema = false,
     super.key,
   });
@@ -60,7 +60,7 @@ class SuperficieEsqueletoCampo extends StatelessWidget {
     final paleta = context.paleta;
     final borde = bordeDelTema
         ? context.bordeTarjetaCompacta
-        : BorderSide(color: paleta.borde);
+        : BorderSide(color: paleta.bordeTarjeta);
     return Container(
       padding: padding,
       decoration: BoxDecoration(
@@ -421,7 +421,7 @@ class EsqueletoBurbujasChat extends StatelessWidget {
                   child: EsqueletoCampo(
                     ancho: ancho * anchoMaximo * _burbujas[i].$1,
                     alto: _burbujas[i].$2,
-                    radio: RadioCampo.tarjetaCompacta,
+                    radio: RadioCampo.cuadro,
                   ),
                 ),
               ),
@@ -441,7 +441,7 @@ class EsqueletoTarjetaOfertaCampo extends StatelessWidget {
   @override
   Widget build(BuildContext context) => EsqueletoPantallaCampo(
     child: SuperficieEsqueletoCampo(
-      radio: RadioCampo.tarjeta,
+      radio: RadioCampo.cuadro,
       padding: const EdgeInsets.all(EspaciadoCampo.l),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -493,7 +493,7 @@ class EsqueletoTarjetaOfertaCampo extends StatelessWidget {
           const SizedBox(height: EspaciadoCampo.m),
           const EsqueletoCampo(
             alto: ObjetivoTactilCampo.minimo,
-            radio: RadioCampo.tarjetaCompacta,
+            radio: RadioCampo.cuadro,
           ),
         ],
       ),
@@ -806,7 +806,7 @@ class EsqueletoDetalleSolicitud extends StatelessWidget {
                 ),
                 const SizedBox(height: EspaciadoCampo.l),
                 SuperficieEsqueletoCampo(
-                  radio: RadioCampo.tarjeta,
+                  radio: RadioCampo.cuadro,
                   padding: const EdgeInsets.all(EspaciadoCampo.l),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,

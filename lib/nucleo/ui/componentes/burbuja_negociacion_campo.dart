@@ -99,7 +99,9 @@ class BurbujaNegociacionCampo extends StatelessWidget {
                 child: DecoratedBox(
                   decoration: BoxDecoration(
                     color: fondo,
-                    border: delPiloto ? null : Border.all(color: paleta.borde),
+                    border: delPiloto
+                        ? null
+                        : Border.all(color: paleta.bordeTarjeta),
                     borderRadius: BorderRadius.only(
                       topLeft: radio,
                       topRight: radio,

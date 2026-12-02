@@ -233,7 +233,7 @@ class _OpcionMotivo extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final paleta = context.paleta;
-    final forma = BorderRadius.circular(RadioCampo.tarjetaCompacta);
+    final forma = BorderRadius.circular(RadioCampo.cuadro);
     // Elegido: green-100 con borde de 1,5 en el acento y el check (el estado
     // no depende solo del color), como el resto de las selecciones.
     final colorTitulo = elegido ? paleta.sobreAcentoContenedor : paleta.texto;
@@ -249,7 +249,7 @@ class _OpcionMotivo extends StatelessWidget {
         color: elegido ? paleta.acentoContenedor : paleta.superficie,
         forma: forma,
         borde: BorderSide(
-          color: elegido ? paleta.acento : paleta.borde,
+          color: elegido ? paleta.acento : paleta.bordeTarjeta,
           width: elegido ? 1.5 : 1,
         ),
         onTap: alElegir == null

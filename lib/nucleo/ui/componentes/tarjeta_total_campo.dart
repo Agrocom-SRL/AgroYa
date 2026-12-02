@@ -66,7 +66,7 @@ class TarjetaTotalCampo extends StatelessWidget {
         padding: const EdgeInsets.all(EspaciadoCampo.l),
         decoration: BoxDecoration(
           color: paleta.cabecera,
-          borderRadius: BorderRadius.circular(RadioCampo.tarjeta),
+          borderRadius: BorderRadius.circular(RadioCampo.cuadro),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -121,7 +121,7 @@ class TarjetaTotalCampo extends StatelessWidget {
       child: Material(
         color: paleta.superficie,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(RadioCampo.tarjetaCompacta),
+          borderRadius: BorderRadius.circular(RadioCampo.cuadro),
           side: context.bordeTarjetaCompacta,
         ),
         child: Padding(

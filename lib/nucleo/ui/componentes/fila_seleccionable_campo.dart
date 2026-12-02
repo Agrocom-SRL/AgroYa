@@ -84,9 +84,9 @@ class FilaSeleccionableCampo extends StatelessWidget {
       child: Material(
         color: seleccionada ? paleta.acentoContenedor : paleta.superficie,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(RadioCampo.tarjetaCompacta),
+          borderRadius: BorderRadius.circular(RadioCampo.cuadro),
           side: BorderSide(
-            color: seleccionada ? paleta.acento : paleta.borde,
+            color: seleccionada ? paleta.acento : paleta.bordeTarjeta,
             width: seleccionada ? 1.5 : 1,
           ),
         ),

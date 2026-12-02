@@ -67,7 +67,7 @@ class TarjetaFotoProgresoCampo extends StatelessWidget {
     final paleta = context.paleta;
     final valor = progreso?.clamp(0.0, 1.0);
     return ClipRRect(
-      borderRadius: BorderRadius.circular(RadioCampo.tarjetaFoto),
+      borderRadius: BorderRadius.circular(RadioCampo.cuadro),
       child: ConstrainedBox(
         constraints: BoxConstraints(minHeight: alto),
         child: IntrinsicHeight(
@@ -94,9 +94,7 @@ class TarjetaFotoProgresoCampo extends StatelessWidget {
                     child: DecoratedBox(
                       decoration: BoxDecoration(
                         color: paleta.superficie,
-                        borderRadius: BorderRadius.circular(
-                          RadioCampo.tarjetaCompacta,
-                        ),
+                        borderRadius: BorderRadius.circular(RadioCampo.cuadro),
                       ),
                       child: Padding(
                         padding: const EdgeInsets.symmetric(

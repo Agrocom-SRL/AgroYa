@@ -145,7 +145,7 @@ class _Contenido extends StatelessWidget {
             lotes: [s.terreno!],
             seleccionado: s.terreno,
             altoMiniatura: _altoMapa,
-            radio: RadioCampo.tarjetaCompacta,
+            radio: RadioCampo.cuadro,
           ),
         ],
         const SizedBox(height: EspaciadoCampo.l),
