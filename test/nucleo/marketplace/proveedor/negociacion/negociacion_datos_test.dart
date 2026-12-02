@@ -349,28 +349,10 @@ void main() {
     });
 
     test(
-      'el resumen por zona lee solicitudes, hectáreas y precio medio',
+      'el resumen por zona ya no consulta la API: las zonas se retiraron',
       () async {
-        e.servidor.responder(
-          'GET',
-          '/api/solicitudes-abiertas/resumen-zonas',
-          cuerpo: {
-            'zonas': [
-              {
-                'zona_id': 11,
-                'zona': 'Vallegrande',
-                'macrorregion': 'valles',
-                'solicitudes': 1,
-                'hectareas_total': '60.0000',
-                'precio_ha_promedio': '130.0000',
-              },
-            ],
-          },
-        );
         final zonas = await MercadoRed(http).resumenZonas(const FiltrosMapa());
-        expect(zonas.single.macrorregion, Macrorregion.valles);
-        expect(zonas.single.hectareas, Decimal.parse('60'));
-        expect(zonas.single.precioHaPromedio, Decimal.parse('130'));
+        expect(zonas, isEmpty);
       },
     );
   });
