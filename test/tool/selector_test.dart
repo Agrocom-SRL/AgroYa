@@ -247,8 +247,8 @@ void main() {
       expect(r.notas.single, contains('ningún .dart'));
     });
 
-    test('el ícono del launcher no corre pruebas', () {
-      final r = sel(['assets/icono_launcher/icono.png']);
+    test('el splash nativo no corre pruebas', () {
+      final r = sel(['assets/splash/splash-cliente.png']);
       expect(r.todo, isFalse);
     });
 
