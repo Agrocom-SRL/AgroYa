@@ -78,6 +78,11 @@ class DatosDemo {
         id: 'lote-soya-norte',
         nombre: 'Soya Norte',
         ubicacion: 'Cuatro Cañadas · Ñuflo de Chávez, Santa Cruz',
+        lugar: const UbicacionTerreno(
+          departamentoCodigo: '07',
+          provinciaCodigo: '0711',
+          municipio: 'Cuatro Cañadas',
+        ),
         cultivo: 'Soya',
         hectareas: _d('120.0'),
         fotos: const [
@@ -100,6 +105,11 @@ class DatosDemo {
         id: 'lote-maiz-sur',
         nombre: 'La Curva',
         ubicacion: 'San Julián · Ñuflo de Chávez, Santa Cruz',
+        lugar: const UbicacionTerreno(
+          departamentoCodigo: '07',
+          provinciaCodigo: '0711',
+          municipio: 'San Julián',
+        ),
         cultivo: 'Maíz',
         hectareas: _d('85.5'),
         poligono: _parcela(
@@ -114,6 +124,11 @@ class DatosDemo {
         id: 'lote-girasol',
         nombre: 'Girasol El Palmar',
         ubicacion: 'Pailón · Chiquitos, Santa Cruz',
+        lugar: const UbicacionTerreno(
+          departamentoCodigo: '07',
+          provinciaCodigo: '0705',
+          municipio: 'Pailón',
+        ),
         cultivo: 'Girasol',
         hectareas: _d('64.0'),
         poligono: _parcela(
@@ -128,6 +143,11 @@ class DatosDemo {
         id: 'lote-trigo',
         nombre: 'Trigo Okinawa',
         ubicacion: 'Colonia Okinawa · Warnes, Santa Cruz',
+        lugar: const UbicacionTerreno(
+          departamentoCodigo: '07',
+          provinciaCodigo: '0702',
+          municipio: 'Colonia Okinawa',
+        ),
         cultivo: 'Trigo',
         hectareas: _d('210.0'),
         poligono: _parcela(
@@ -142,6 +162,11 @@ class DatosDemo {
         id: 'lote-sorgo',
         nombre: 'Sorgo Tres Cruces',
         ubicacion: 'San Julián · Ñuflo de Chávez, Santa Cruz',
+        lugar: const UbicacionTerreno(
+          departamentoCodigo: '07',
+          provinciaCodigo: '0711',
+          municipio: 'San Julián',
+        ),
         cultivo: 'Sorgo',
         hectareas: _d('48.5'),
         poligono: _parcela(
@@ -156,6 +181,11 @@ class DatosDemo {
         id: 'lote-tajibos',
         nombre: 'Los Tajibos',
         ubicacion: 'Cuatro Cañadas · Ñuflo de Chávez, Santa Cruz',
+        lugar: const UbicacionTerreno(
+          departamentoCodigo: '07',
+          provinciaCodigo: '0711',
+          municipio: 'Cuatro Cañadas',
+        ),
         cultivo: 'Soya',
         hectareas: _d('150.0'),
         poligono: _parcela(
@@ -170,6 +200,11 @@ class DatosDemo {
         id: 'lote-pozo-azul',
         nombre: 'Pozo Azul',
         ubicacion: 'Pailón · Chiquitos, Santa Cruz',
+        lugar: const UbicacionTerreno(
+          departamentoCodigo: '07',
+          provinciaCodigo: '0705',
+          municipio: 'Pailón',
+        ),
         cultivo: 'Maíz',
         hectareas: _d('96.0'),
         poligono: _parcela(
