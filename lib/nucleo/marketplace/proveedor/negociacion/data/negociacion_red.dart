@@ -42,20 +42,11 @@ class MercadoRed implements MercadoRepositorio {
     );
   }
 
+  /// La API retiró las zonas (agrocom-api #390, ADR 0045): ya no existe
+  /// `/api/solicitudes-abiertas/resumen-zonas` y pedirlo daba 404, que el mapa
+  /// tomaba como una falla de toda la carga. Sin zonas no hay resumen.
   @override
-  Future<List<ResumenZona>> resumenZonas(FiltrosMapa filtros) async {
-    final consulta = MapeoNegociacion.consulta(filtros)
-      ..remove('orden')
-      ..remove('cursor');
-    final cuerpo = await _http.obtener(
-      '/api/solicitudes-abiertas/resumen-zonas',
-      query: consulta,
-    );
-    return [
-      for (final z in (cuerpo['zonas'] as List? ?? const []))
-        MapeoNegociacion.zona(Map<String, dynamic>.from(z as Map)),
-    ];
-  }
+  Future<List<ResumenZona>> resumenZonas(FiltrosMapa filtros) async => const [];
 
   @override
   Future<SolicitudAbierta> detalle(int solicitudId) async {
