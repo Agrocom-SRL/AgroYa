@@ -9,6 +9,7 @@ import 'package:agroya/cliente/propiedades/data/propiedades_demo.dart';
 import 'package:agroya/cliente/propiedades/domain/propiedad.dart';
 import 'package:agroya/cliente/solicitar/data/solicitud_demo.dart';
 import 'package:agroya/nucleo/paginacion/pagina_de.dart';
+import 'package:agroya/nucleo/ubicacion/domain/catalogo_ubicaciones.dart';
 import 'package:agroya/cliente/solicitar/domain/solicitud_repositorio.dart';
 import 'package:agroya/l10n/app_localizations.dart';
 import 'package:agroya/nucleo/flavor.dart';
@@ -71,6 +72,24 @@ class PropiedadesControladas implements PropiedadesRepositorio {
 
   /// Con valor, leer una propiedad queda esperando este completador.
   Completer<Propiedad>? propiedadPendiente;
+
+  /// Con valor, el catálogo de ubicaciones es éste (por defecto, el de la
+  /// demo); [CatalogoUbicaciones.vacio] simula que no cargó.
+  CatalogoUbicaciones catalogo = CatalogoUbicaciones.demo;
+
+  /// Cuántas veces se pidió el catálogo.
+  var lecturasCatalogo = 0;
+
+  /// Con valor, el catálogo queda esperando este completador.
+  Completer<CatalogoUbicaciones>? catalogoPendiente;
+
+  @override
+  Future<CatalogoUbicaciones> catalogoUbicaciones() async {
+    lecturasCatalogo++;
+    final espera = catalogoPendiente;
+    if (espera != null) return espera.future;
+    return catalogo;
+  }
 
   @override
   Future<PaginaDe<Propiedad>> propiedades({Object? desde}) async {
@@ -190,5 +209,46 @@ Future<void> precargarFotos(WidgetTester tester) async {
 Future<void> asentarPropiedades(WidgetTester tester) async {
   for (var i = 0; i < 6; i++) {
     await tester.pump(const Duration(milliseconds: 200));
+  }
+}
+
+/// Desplaza el formulario hasta que [objetivo] está construido y a la vista
+/// (la lista arma sus filas a medida que se desplaza).
+Future<void> llevarAPropiedades(WidgetTester tester, Finder objetivo) async {
+  await tester.drag(find.byType(ListView).first, const Offset(0, 5000));
+  await tester.pump();
+  for (var i = 0; i < 40 && objetivo.evaluate().isEmpty; i++) {
+    await tester.drag(find.byType(ListView).first, const Offset(0, -150));
+    await tester.pump();
+  }
+  // Lo deja cerca del borde de arriba: lo que sigue queda debajo, a la vista.
+  await Scrollable.ensureVisible(
+    tester.element(objetivo.first),
+    alignment: 0.05,
+  );
+  await tester.pump();
+}
+
+/// Elige Santa Cruz y Ñuflo de Chávez en los selectores de ubicación del
+/// formulario de propiedad (los desplaza a la vista antes de tocarlos).
+Future<void> elegirUbicacionPropiedad(
+  WidgetTester tester, {
+  String departamento = 'Santa Cruz',
+  String provincia = 'Ñuflo de Chávez',
+}) async {
+  for (final (clave, nombre) in [
+    ('propiedad-departamento', departamento),
+    ('propiedad-provincia', provincia),
+  ]) {
+    final campo = find.byKey(ValueKey(clave));
+    await llevarAPropiedades(tester, campo);
+    await tester.tap(campo);
+    await tester.pumpAndSettle();
+    final opcion = find.text(nombre).last;
+    // Con el texto ampliado la hoja desborda y se desplaza.
+    await tester.ensureVisible(opcion);
+    await tester.pumpAndSettle();
+    await tester.tap(opcion);
+    await tester.pumpAndSettle();
   }
 }

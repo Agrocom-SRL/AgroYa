@@ -1,6 +1,7 @@
 import '../../../nucleo/marketplace/dominio/dominio.dart';
 import '../../../nucleo/paginacion/pagina_de.dart';
 import '../../../nucleo/paginacion/pagina_demo.dart';
+import '../../../nucleo/ubicacion/domain/catalogo_ubicaciones.dart';
 import '../../demo/almacen_demo_cliente.dart';
 import '../../solicitar/domain/solicitud_repositorio.dart';
 import '../domain/propiedad.dart';
@@ -77,16 +78,23 @@ class PropiedadesDemo implements PropiedadesRepositorio {
   }
 
   @override
+  Future<CatalogoUbicaciones> catalogoUbicaciones() async {
+    await _esperar();
+    return CatalogoUbicaciones.demo;
+  }
+
+  @override
   Future<Propiedad> actualizar(String id, PropiedadNueva datos) async {
     final actual = await propiedad(id);
     final lote = Lote(
       id: id,
       nombre: datos.lote.nombre,
-      ubicacion: actual.lote.ubicacion,
+      ubicacion: datos.lote.ubicacion,
       cultivo: datos.lote.cultivo,
       hectareas: datos.lote.hectareas,
       poligono: [datos.lote.centro],
       fotos: actual.lote.fotos,
+      lugar: datos.lote.lugar,
     );
     _editados[id] = lote;
     _declarado[id] = datos;
@@ -126,6 +134,7 @@ class PropiedadesDemo implements PropiedadesRepositorio {
       cultivo: nueva.lote.cultivo,
       hectareas: nueva.lote.hectareas,
       poligono: [nueva.lote.centro],
+      lugar: nueva.lote.lugar,
     );
     _declarado[lote.id] = nueva;
     if (clave != null) _porClave[clave] = lote.id;

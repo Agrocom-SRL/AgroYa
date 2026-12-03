@@ -22,6 +22,9 @@ import '../domain/propiedad.dart';
 /// `uuid_cliente` que hace idempotente el alta. Al leer, un terreno creado
 /// antes de la geometría `Point` todavía trae su ubicación como primera línea
 /// de `referencias_acceso` («Ubicación: lat, lng»): se recupera de ahí.
+///
+/// Dónde queda (`departamento_codigo`, `provincia_codigo`, `municipio`,
+/// `comunidad`) viaja en el lote y el servidor lo exige para publicar.
 class PropiedadesRed implements PropiedadesRepositorio {
   PropiedadesRed(this._api, this._http, this._fuente, {Uuid? uuid})
     : _uuid = uuid ?? const Uuid();
@@ -58,6 +61,9 @@ class PropiedadesRed implements PropiedadesRepositorio {
     }
     return _propiedad(Map<String, dynamic>.from(terreno), ubicaciones);
   }
+
+  @override
+  Future<CatalogoUbicaciones> catalogoUbicaciones() => _fuente.ubicaciones();
 
   @override
   Future<Propiedad> guardar(PropiedadNueva nueva) async {
@@ -157,6 +163,7 @@ class PropiedadesRed implements PropiedadesRepositorio {
             hectareas: base.hectareas,
             poligono: [punto],
             fotos: base.fotos,
+            lugar: base.lugar,
           );
     return Propiedad(
       lote: lote,
@@ -182,6 +189,10 @@ class PropiedadesRed implements PropiedadesRepositorio {
     'hectareas' => CampoPropiedad.hectareas,
     'cultivo' => CampoPropiedad.cultivo,
     'referencias_acceso' => CampoPropiedad.accesos,
+    'departamento_codigo' => CampoPropiedad.departamento,
+    'provincia_codigo' => CampoPropiedad.provincia,
+    'municipio' => CampoPropiedad.municipio,
+    'comunidad' => CampoPropiedad.comunidad,
     _ => null,
   };
 }

@@ -60,6 +60,7 @@ Future<void> _completar(WidgetTester tester) async {
   await tester.pumpAndSettle();
   await tester.tap(find.text('Soya').last);
   await tester.pumpAndSettle();
+  await elegirUbicacionPropiedad(tester);
 }
 
 void main() {
@@ -130,7 +131,7 @@ void main() {
     );
     expect(find.byKey(const ValueKey('nueva-propiedad-miniatura')), findsOne);
     expect(find.text('Cambiar ubicación'), findsOneWidget);
-    expect(find.text('Obstáculos en el terreno'), findsOneWidget);
+    expect(find.text('Departamento'), findsOneWidget);
     expect(find.text('Guardar propiedad'), findsOneWidget);
     // El buscador y «Usar este punto» del paso 1 ya no están a la vista.
     expect(find.text('Usar este punto'), findsNothing);
@@ -142,9 +143,12 @@ void main() {
     await _abrir(tester);
     await _aDatos(tester);
     await _completar(tester);
-    await tester.tap(
-      find.byKey(const ValueKey('nueva-propiedad-cambiar-ubicacion')),
+    final cambiar = find.byKey(
+      const ValueKey('nueva-propiedad-cambiar-ubicacion'),
     );
+    await tester.drag(find.byType(ListView), const Offset(0, 2000));
+    await tester.pumpAndSettle();
+    await tester.tap(cambiar);
     await tester.pumpAndSettle();
     expect(find.text('Paso 1 de 2'), findsOneWidget);
     expect(find.byKey(const ValueKey('propiedad-nombre')), findsNothing);
@@ -154,6 +158,8 @@ void main() {
     );
     await tester.pumpAndSettle();
     await _aDatos(tester);
+    await tester.drag(find.byType(ListView), const Offset(0, 2000));
+    await tester.pumpAndSettle();
     expect(
       tester
           .widget<EditableText>(
@@ -291,6 +297,9 @@ void main() {
     expect(r.tipoTerreno, TipoTerreno.muchosObstaculos);
     expect(r.distanciaKm, Decimal.fromInt(12));
     expect(r.accesos, 'Tranca norte');
+    expect(r.lote.lugar.departamentoCodigo, '07');
+    expect(r.lote.lugar.provinciaCodigo, '0711');
+    expect(r.lote.ubicacion, 'Ñuflo de Chávez, Santa Cruz');
   });
 
   testWidgets('sin red avisa y no cierra', (tester) async {
@@ -314,6 +323,8 @@ void main() {
     await _aDatos(tester);
     await _completar(tester);
     await tester.tap(find.byKey(const ValueKey('propiedad-guardar')));
+    await tester.pumpAndSettle();
+    await tester.drag(find.byType(ListView), const Offset(0, 3000));
     await tester.pumpAndSettle();
     expect(find.text('Ya tienes una propiedad así.'), findsOneWidget);
   });

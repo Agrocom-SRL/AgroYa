@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../../nucleo/marketplace/dominio/dominio.dart';
+import '../../../nucleo/ubicacion/domain/catalogo_ubicaciones.dart';
 import '../../solicitar/domain/solicitud_repositorio.dart';
 import '../domain/propiedad.dart';
 import '../domain/reglas_propiedad.dart';
@@ -24,6 +25,9 @@ final class RechazoNuevaPropiedad extends AvisoNuevaPropiedad {
   final String? mensaje;
 }
 
+/// Cómo va la lectura del catálogo de departamentos y provincias.
+enum CargaUbicaciones { cargando, lista, error }
+
 /// Lo escrito en «Agregar propiedad» y el estado del envío.
 class NuevaPropiedadEstado {
   const NuevaPropiedadEstado({
@@ -34,6 +38,12 @@ class NuevaPropiedadEstado {
     this.terreno = TipoTerreno.limpio,
     this.distancia = '',
     this.accesos = '',
+    this.departamentoCodigo,
+    this.provinciaCodigo,
+    this.municipio = '',
+    this.comunidad = '',
+    this.catalogo = CatalogoUbicaciones.vacio,
+    this.cargaUbicaciones = CargaUbicaciones.cargando,
     this.cultivos = const [],
     this.enviando = false,
     this.errores = const {},
@@ -49,6 +59,18 @@ class NuevaPropiedadEstado {
   final TipoTerreno terreno;
   final String distancia;
   final String accesos;
+
+  /// Departamento y provincia elegidos del catálogo (códigos del INE).
+  final String? departamentoCodigo;
+  final String? provinciaCodigo;
+
+  /// Municipio y comunidad, texto libre opcional.
+  final String municipio;
+  final String comunidad;
+
+  /// Departamentos y provincias para elegir, y cómo va su lectura.
+  final CatalogoUbicaciones catalogo;
+  final CargaUbicaciones cargaUbicaciones;
 
   /// Cultivos para elegir sin teclear.
   final List<String> cultivos;
@@ -72,8 +94,14 @@ class NuevaPropiedadEstado {
   /// El cultivo se pide cuando hay de dónde elegirlo.
   bool get faltaCultivo => cultivos.isNotEmpty && cultivo == null;
 
+  /// La ubicación se pide completa para guardar: departamento y provincia.
+  bool get faltaDepartamento => departamentoCodigo == null;
+  bool get faltaProvincia => provinciaCodigo == null;
+
   bool get completa =>
       nombre.trim().isNotEmpty &&
+      !faltaDepartamento &&
+      !faltaProvincia &&
       hectareasValidas != null &&
       !faltaCultivo &&
       !distanciaInvalida;
@@ -86,6 +114,12 @@ class NuevaPropiedadEstado {
     TipoTerreno? terreno,
     String? distancia,
     String? accesos,
+    String? Function()? departamentoCodigo,
+    String? Function()? provinciaCodigo,
+    String? municipio,
+    String? comunidad,
+    CatalogoUbicaciones? catalogo,
+    CargaUbicaciones? cargaUbicaciones,
     List<String>? cultivos,
     bool? enviando,
     Map<CampoPropiedad, String>? errores,
@@ -99,6 +133,16 @@ class NuevaPropiedadEstado {
     terreno: terreno ?? this.terreno,
     distancia: distancia ?? this.distancia,
     accesos: accesos ?? this.accesos,
+    departamentoCodigo: departamentoCodigo == null
+        ? this.departamentoCodigo
+        : departamentoCodigo(),
+    provinciaCodigo: provinciaCodigo == null
+        ? this.provinciaCodigo
+        : provinciaCodigo(),
+    municipio: municipio ?? this.municipio,
+    comunidad: comunidad ?? this.comunidad,
+    catalogo: catalogo ?? this.catalogo,
+    cargaUbicaciones: cargaUbicaciones ?? this.cargaUbicaciones,
     cultivos: cultivos ?? this.cultivos,
     enviando: enviando ?? this.enviando,
     errores: errores ?? this.errores,
@@ -119,6 +163,7 @@ class NuevaPropiedadEstado {
 class NuevaPropiedadCubit extends Cubit<NuevaPropiedadEstado> {
   NuevaPropiedadCubit({
     required Future<List<String>> Function() cultivos,
+    Future<CatalogoUbicaciones> Function()? ubicaciones,
     required GeoPunto inicial,
     required this.ubicacionMarcada,
     this.guardar,
@@ -126,6 +171,7 @@ class NuevaPropiedadCubit extends Cubit<NuevaPropiedadEstado> {
     DateTime Function()? reloj,
     String? claveIdempotencia,
   }) : _cultivos = cultivos,
+       _ubicaciones = ubicaciones ?? (() async => CatalogoUbicaciones.vacio),
        _reloj = reloj ?? DateTime.now,
        claveIdempotencia = claveIdempotencia ?? const Uuid().v4(),
        super(
@@ -146,6 +192,10 @@ class NuevaPropiedadCubit extends Cubit<NuevaPropiedadEstado> {
     terreno: p.terreno ?? TipoTerreno.limpio,
     distancia: p.distanciaKm == null ? '' : '${p.distanciaKm}',
     accesos: p.accesos ?? '',
+    departamentoCodigo: p.lote.lugar.departamentoCodigo,
+    provinciaCodigo: p.lote.lugar.provinciaCodigo,
+    municipio: p.lote.lugar.municipio ?? '',
+    comunidad: p.lote.lugar.comunidad ?? '',
   );
 
   /// Nace al abrir el formulario y viaja en cada intento de guardar: un
@@ -153,6 +203,7 @@ class NuevaPropiedadCubit extends Cubit<NuevaPropiedadEstado> {
   final String claveIdempotencia;
 
   final Future<List<String>> Function() _cultivos;
+  final Future<CatalogoUbicaciones> Function() _ubicaciones;
   final Future<Propiedad> Function(PropiedadNueva nueva)? guardar;
   final DateTime Function() _reloj;
 
@@ -169,6 +220,28 @@ class NuevaPropiedadCubit extends Cubit<NuevaPropiedadEstado> {
     }
   }
 
+  /// Lee el catálogo de departamentos y provincias. Sin él (sin red o sin
+  /// respuesta) el formulario lo avisa y [cargarUbicaciones] se puede
+  /// repetir con «Reintentar»; sin ubicación no se puede guardar.
+  Future<void> cargarUbicaciones() async {
+    emit(state.copiar(cargaUbicaciones: CargaUbicaciones.cargando));
+    CatalogoUbicaciones catalogo;
+    try {
+      catalogo = await _ubicaciones();
+    } on Object {
+      catalogo = CatalogoUbicaciones.vacio;
+    }
+    if (isClosed) return;
+    emit(
+      state.copiar(
+        catalogo: catalogo,
+        cargaUbicaciones: catalogo.sinDatos
+            ? CargaUbicaciones.error
+            : CargaUbicaciones.lista,
+      ),
+    );
+  }
+
   Map<CampoPropiedad, String> _sin(CampoPropiedad campo) =>
       Map.of(state.errores)..remove(campo);
 
@@ -183,6 +256,33 @@ class NuevaPropiedadCubit extends Cubit<NuevaPropiedadEstado> {
   void elegirCultivo(String v) =>
       emit(state.copiar(cultivo: v, errores: _sin(CampoPropiedad.cultivo)));
 
+  /// Elegir otro departamento limpia la provincia: es de otro departamento.
+  void elegirDepartamento(String codigo) {
+    if (codigo == state.departamentoCodigo) return;
+    emit(
+      state.copiar(
+        departamentoCodigo: () => codigo,
+        provinciaCodigo: () => null,
+        errores: Map.of(state.errores)
+          ..remove(CampoPropiedad.departamento)
+          ..remove(CampoPropiedad.provincia),
+      ),
+    );
+  }
+
+  void elegirProvincia(String codigo) => emit(
+    state.copiar(
+      provinciaCodigo: () => codigo,
+      errores: _sin(CampoPropiedad.provincia),
+    ),
+  );
+
+  void cambiarMunicipio(String v) =>
+      emit(state.copiar(municipio: v, errores: _sin(CampoPropiedad.municipio)));
+
+  void cambiarComunidad(String v) =>
+      emit(state.copiar(comunidad: v, errores: _sin(CampoPropiedad.comunidad)));
+
   void elegirTerreno(TipoTerreno v) => emit(state.copiar(terreno: v));
 
   void cambiarDistancia(String v) => emit(state.copiar(distancia: v));
@@ -195,11 +295,25 @@ class NuevaPropiedadCubit extends Cubit<NuevaPropiedadEstado> {
     final ha = s.hectareasValidas;
     if (!s.completa || ha == null) return null;
     final accesos = s.accesos.trim();
+    final lugar = UbicacionTerreno(
+      departamentoCodigo: s.departamentoCodigo,
+      provinciaCodigo: s.provinciaCodigo,
+      municipio: s.municipio.trim().isEmpty ? null : s.municipio.trim(),
+      comunidad: s.comunidad.trim().isEmpty ? null : s.comunidad.trim(),
+    );
     return PropiedadNueva(
       lote: Lote(
         id: editar?.id ?? 'lote-${_reloj().microsecondsSinceEpoch}',
         nombre: s.nombre.trim(),
-        ubicacion: editar?.lote.ubicacion ?? ubicacionMarcada,
+        ubicacion:
+            s.catalogo.etiqueta(
+              departamentoCodigo: lugar.departamentoCodigo,
+              provinciaCodigo: lugar.provinciaCodigo,
+              municipio: lugar.municipio,
+            ) ??
+            editar?.lote.ubicacion ??
+            ubicacionMarcada,
+        lugar: lugar,
         cultivo: s.cultivo ?? '',
         hectareas: ha,
         poligono: [s.ubicacion],

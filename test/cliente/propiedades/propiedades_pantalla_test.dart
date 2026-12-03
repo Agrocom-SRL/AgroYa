@@ -269,6 +269,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Maíz').last);
     await tester.pumpAndSettle();
+    await elegirUbicacionPropiedad(tester);
     await tester.tap(find.byKey(const ValueKey('propiedad-guardar')));
     await tester.pumpAndSettle();
 

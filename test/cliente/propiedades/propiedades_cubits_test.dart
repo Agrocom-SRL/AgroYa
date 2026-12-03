@@ -24,7 +24,9 @@ NuevaPropiedadCubit _formulario({
 void _completar(NuevaPropiedadCubit c) => c
   ..cambiarNombre('El Palmar')
   ..cambiarHectareas('420,5')
-  ..elegirCultivo('Soya');
+  ..elegirCultivo('Soya')
+  ..elegirDepartamento('07')
+  ..elegirProvincia('0711');
 
 void main() {
   group('PropiedadesCubit', () {
@@ -115,6 +117,10 @@ void main() {
         ..cambiarHectareas('420');
       expect(c.state.completa, isFalse, reason: 'falta el cultivo');
       c.elegirCultivo('Soya');
+      expect(c.state.completa, isFalse, reason: 'falta la ubicación');
+      c
+        ..elegirDepartamento('07')
+        ..elegirProvincia('0711');
       expect(c.state.completa, isTrue);
     });
 
@@ -124,7 +130,9 @@ void main() {
       await c.cargarCultivos();
       c
         ..cambiarNombre('El Palmar')
-        ..cambiarHectareas('420');
+        ..cambiarHectareas('420')
+        ..elegirDepartamento('07')
+        ..elegirProvincia('0711');
       expect(c.state.completa, isTrue);
     });
 
