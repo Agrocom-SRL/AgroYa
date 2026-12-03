@@ -5,7 +5,7 @@ import '../../solicitudes/domain/solicitud.dart';
 
 /// Cuántos obstáculos tiene el terreno a fumigar (árboles, postes, líneas
 /// eléctricas): el catálogo `limpieza` del lote (HU-73 de `agrocom-api`:
-/// `limpio`, `algunos_obstaculos`, `muchos_obstaculos`). El piloto lo lee
+/// `limpio`, `algunos_obstaculos`, `muchos_obstaculos`). El operador lo lee
 /// antes de ofertar.
 enum TipoTerreno { limpio, algunosObstaculos, muchosObstaculos }
 
@@ -41,7 +41,7 @@ abstract final class CatalogoProductos {
   };
 }
 
-/// Por qué el cliente declara urgente su solicitud (opcional). El piloto lo
+/// Por qué el cliente declara urgente su solicitud (opcional). El operador lo
 /// ve junto a la insignia «Urgente» (ADR 0023).
 enum MotivoUrgencia { plaga, siembra, cosecha, clima, otro }
 
@@ -84,7 +84,7 @@ class SolicitudCuentaNoAprobada implements Exception {
   final String? mensaje;
 }
 
-/// Lo que el cliente declara para abrir su solicitud a los pilotos.
+/// Lo que el cliente declara para abrir su solicitud a los operadores.
 /// `claveIdempotencia` nace en el dispositivo al abrir el formulario para que
 /// un reintento no cree dos solicitudes (ADR 0009).
 class NuevaSolicitud {
@@ -130,7 +130,7 @@ class NuevaSolicitud {
   final int? contactoId;
 
   /// Por qué el cliente propone ese precio (opcional, hasta 500
-  /// caracteres); el piloto lo lee antes de ofertar.
+  /// caracteres); el operador lo lee antes de ofertar.
   final String? justificacionPrecio;
 
   /// Obstáculos del terreno: ninguno, algunos o muchos.
@@ -172,7 +172,7 @@ abstract interface class SolicitudRepositorio {
   /// Cultivos habituales de la zona, para elegir sin teclear.
   Future<List<String>> cultivosSugeridos();
 
-  /// Crea la solicitud y la abre a los pilotos. Lanza [SolicitudSinConexion]
+  /// Crea la solicitud y la abre a los operadores. Lanza [SolicitudSinConexion]
   /// si no hay red.
   Future<Solicitud> publicar(NuevaSolicitud solicitud);
 }

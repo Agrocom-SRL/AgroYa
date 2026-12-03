@@ -287,7 +287,7 @@ Map<String, dynamic> calificacionesJson({
       'calificacion': calificacion,
     },
     {
-      'tipo': 'piloto',
+      'tipo': 'operador',
       'id': 1,
       'nombre': 'Rodrigo Suárez Peña',
       'calificacion': null,

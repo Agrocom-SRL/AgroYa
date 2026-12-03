@@ -192,7 +192,7 @@ void main() {
     // Sin el correo de respaldo ni las dos casillas no se envía nada.
     expect(find.text('Escribe un correo de respaldo.'), findsOneWidget);
     expect(
-      find.text('Para usar DronAgro debes ser mayor de 18 años.'),
+      find.text('Para usar AgroYa debes ser mayor de 18 años.'),
       findsOneWidget,
     );
     expect(

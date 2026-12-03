@@ -12,7 +12,7 @@ void main() {
   test('el ícono sobre el ámbar es AA o más en los tres temas', () {
     final casos = {
       'claro cliente': PaletaCampo.claroCliente,
-      'claro piloto': PaletaCampo.claroPiloto,
+      'claro operador': PaletaCampo.claroOperador,
       'oscuro': PaletaCampo.oscuro,
     };
     for (final MapEntry(key: nombre, value: paleta) in casos.entries) {

@@ -107,7 +107,7 @@ EntornoRed _entornoConServicios() {
 void main() {
   group('SolicitudesRed', () {
     test(
-      'lista las solicitudes sin borradores, con piloto y calificación',
+      'lista las solicitudes sin borradores, con operador y calificación',
       () async {
         final red = _entornoConServicios();
         final repo = SolicitudesRed(red.http, red.fuente);

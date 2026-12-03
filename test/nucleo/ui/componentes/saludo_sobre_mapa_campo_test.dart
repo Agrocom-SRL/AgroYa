@@ -83,7 +83,7 @@ void main() {
     const tesela = Color(0xFFFFFFFF);
 
     test('claro: texto oscuro con el velo claro es AAA', () {
-      const paleta = PaletaCampo.claroPiloto;
+      const paleta = PaletaCampo.claroOperador;
       final fondo = Color.alphaBlend(ColoresCampo.veloMapaClaro, tesela);
       expect(
         ContrasteWcag.ratio(paleta.texto, fondo),

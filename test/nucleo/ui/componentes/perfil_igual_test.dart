@@ -30,8 +30,8 @@ Widget _app(Flavor flavor, ModoVisualCampo modo, Widget hijo) => MaterialApp(
 const _combinaciones = [
   (Flavor.cliente, ModoVisualCampo.claro),
   (Flavor.cliente, ModoVisualCampo.oscuro),
-  (Flavor.piloto, ModoVisualCampo.claro),
-  (Flavor.piloto, ModoVisualCampo.oscuro),
+  (Flavor.operador, ModoVisualCampo.claro),
+  (Flavor.operador, ModoVisualCampo.oscuro),
 ];
 
 void main() {

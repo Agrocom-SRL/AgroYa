@@ -15,7 +15,7 @@ import '../domain/solicitud_repositorio.dart';
 /// Publicación de solicitudes contra la API.
 ///
 /// Crea un borrador (`POST /api/solicitudes`, con el precio por hectárea que
-/// propone el cliente) y lo abre a los pilotos (`POST
+/// propone el cliente) y lo abre a los operadores (`POST
 /// /api/solicitudes/{id}/publicar`). El `uuid_cliente` del borrador se deriva
 /// de la clave de idempotencia y de lo escrito: reintentar no crea otro, y
 /// cambiar un dato crea un borrador nuevo. Los borradores no se muestran en

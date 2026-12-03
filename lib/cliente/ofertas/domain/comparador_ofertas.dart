@@ -4,7 +4,7 @@ import '../../../nucleo/marketplace/dominio/proveedor.dart';
 import 'oferta_recibida.dart';
 
 /// Cómo ordena el servidor las ofertas del comparador. `recomendado` pone
-/// primero a los pilotos propios de Agrocom, luego la mayor calificación, el
+/// primero a los operadores propios de Agrocom, luego la mayor calificación, el
 /// menor precio y la oferta más antigua.
 enum OrdenOfertas {
   recomendado('recomendado'),

@@ -38,7 +38,7 @@ const matrizCliente = [
   Variante('claro_360_texto200', ModoVisualCampo.claro, chico, 2),
 ];
 
-/// El modo campo (alto contraste) de piloto y auxiliar.
+/// El modo campo (alto contraste) de operador y auxiliar.
 const matrizCampo = [
   Variante('campo_360', ModoVisualCampo.oscuro, chico, 1),
   Variante('campo_412', ModoVisualCampo.oscuro, grande, 1),

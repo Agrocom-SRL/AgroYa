@@ -16,7 +16,7 @@ Decimal _d(String v) => Decimal.parse(v);
 /// lista, una oferta aceptada adjudique y una calificación quede guardada. Se
 /// pierde al cerrar la app.
 ///
-/// Con [respuestasAutomaticas] la demo simula a los pilotos: ofertan unos
+/// Con [respuestasAutomaticas] la demo simula a los operadores: ofertan unos
 /// segundos después de publicar, responden las contraofertas y contestan el
 /// chat. Las pruebas lo apagan para controlar el tiempo.
 class AlmacenDemoCliente {
@@ -31,7 +31,7 @@ class AlmacenDemoCliente {
   final DatosDemo datos;
   final bool respuestasAutomaticas;
 
-  /// Cuánto tarda un piloto simulado en responder.
+  /// Cuánto tarda un operador simulado en responder.
   final Duration espera;
 
   final _solicitudes = <Solicitud>[];
@@ -173,7 +173,7 @@ class AlmacenDemoCliente {
         ronda: o.ronda,
       );
 
-  /// Celular de relleno del piloto, estable por proveedor.
+  /// Celular de relleno del operador, estable por proveedor.
   static String _telefonoDemo(String proveedorId) {
     final n = proveedorId.codeUnits.fold<int>(0, (a, c) => a * 31 + c) % 10000;
     return '+591 7123 ${n.toString().padLeft(4, '0')}';
@@ -185,7 +185,7 @@ class AlmacenDemoCliente {
   }
 
   /// Adjudica la solicitud a [oferta]: las demás ofertas vigentes se cierran
-  /// y se abre el chat con el piloto.
+  /// y se abre el chat con el operador.
   void adjudicar(OfertaRecibida oferta) {
     final s = porId(oferta.solicitudId);
     if (s == null) return;
@@ -306,7 +306,7 @@ class AlmacenDemoCliente {
     if (!_cambios.isClosed) _cambios.add(solicitudes);
   }
 
-  // ── Pilotos simulados ─────────────────────────────────────────────────
+  // ── Operadores simulados ─────────────────────────────────────────────────
 
   void _tras(void Function() accion, [Duration? tras]) {
     if (_cambios.isClosed) return;
@@ -333,7 +333,7 @@ class AlmacenDemoCliente {
     );
   }
 
-  /// Dos pilotos simulados ofertan sobre una solicitud nueva: uno acepta el
+  /// Dos operadores simulados ofertan sobre una solicitud nueva: uno acepta el
   /// precio y otro contraoferta.
   void _simularOfertas(Solicitud s) {
     final drones = datos.drones;
@@ -376,7 +376,7 @@ class AlmacenDemoCliente {
     }, espera * 2);
   }
 
-  /// Un piloto simulado responde a la contraoferta del cliente con el punto
+  /// Un operador simulado responde a la contraoferta del cliente con el punto
   /// medio, hasta que la ronda es definitiva.
   void responderContraoferta(OfertaRecibida cliente, Decimal precioPrevio) {
     if (!respuestasAutomaticas) return;

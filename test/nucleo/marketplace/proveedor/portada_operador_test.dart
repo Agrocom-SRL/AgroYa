@@ -1,8 +1,8 @@
-// Portada de la app del piloto: dice que es la app DE PILOTO y lista lo que
-// un piloto puede hacer; las acciones quedan al alcance con guantes.
+// Portada de la app del operador: dice que es la app DE OPERADOR y lista lo que
+// un operador puede hacer; las acciones quedan al alcance con guantes.
 
 import 'package:agrocom_field/l10n/app_localizations.dart';
-import 'package:agrocom_field/nucleo/marketplace/proveedor/acceso/presentation/portada_piloto_pantalla.dart';
+import 'package:agrocom_field/nucleo/marketplace/proveedor/acceso/presentation/portada_operador_pantalla.dart';
 import 'package:agrocom_field/nucleo/ui/tema_campo.dart';
 import 'package:agrocom_field/nucleo/ui/tokens_campo.dart';
 import 'package:flutter/material.dart';
@@ -23,15 +23,15 @@ Widget _app(Widget home, {double escala = 1}) => MaterialApp(
 );
 
 void main() {
-  testWidgets('se identifica como la app de piloto y lista sus capacidades', (
+  testWidgets('se identifica como la app de operador y lista sus capacidades', (
     tester,
   ) async {
     await tester.pumpWidget(
-      _app(PortadaPilotoPantalla(alEntrar: () {}, alRegistrarse: () {})),
+      _app(PortadaOperadorPantalla(alEntrar: () {}, alRegistrarse: () {})),
     );
-    expect(find.text('DronAgro'), findsOneWidget);
-    expect(find.text('Piloto'), findsOneWidget);
-    expect(find.text('Qué puedes hacer como piloto'), findsOneWidget);
+    expect(find.text('AgroYa'), findsOneWidget);
+    expect(find.text('Operador'), findsOneWidget);
+    expect(find.text('Qué puedes hacer como operador'), findsOneWidget);
     expect(find.text('Cliente'), findsNothing);
     expect(find.textContaining('Publica una solicitud'), findsNothing);
   });
@@ -41,29 +41,29 @@ void main() {
     var registro = 0;
     await tester.pumpWidget(
       _app(
-        PortadaPilotoPantalla(
+        PortadaOperadorPantalla(
           alEntrar: () => entrar++,
           alRegistrarse: () => registro++,
         ),
       ),
     );
-    await tester.tap(find.byKey(const Key('portada-piloto-entrar')));
-    await tester.tap(find.byKey(const Key('portada-piloto-registro')));
+    await tester.tap(find.byKey(const Key('portada-operador-entrar')));
+    await tester.tap(find.byKey(const Key('portada-operador-registro')));
     expect(entrar, 1);
     expect(registro, 1);
   });
 
-  testWidgets('«Qué puedes hacer como piloto» abre la lista en una hoja', (
+  testWidgets('«Qué puedes hacer como operador» abre la lista en una hoja', (
     tester,
   ) async {
     await tester.pumpWidget(
-      _app(PortadaPilotoPantalla(alEntrar: () {}, alRegistrarse: () {})),
+      _app(PortadaOperadorPantalla(alEntrar: () {}, alRegistrarse: () {})),
     );
     expect(
       find.textContaining('Habla con el cliente por el chat'),
       findsNothing,
     );
-    await tester.tap(find.byKey(const Key('portada-piloto-capacidades')));
+    await tester.tap(find.byKey(const Key('portada-operador-capacidades')));
     await tester.pumpAndSettle();
     expect(
       find.textContaining('Habla con el cliente por el chat'),
@@ -76,30 +76,30 @@ void main() {
     'el texto va sobre la foto con su velo, sin semántica de imagen',
     (tester) async {
       await tester.pumpWidget(
-        _app(PortadaPilotoPantalla(alEntrar: () {}, alRegistrarse: () {})),
+        _app(PortadaOperadorPantalla(alEntrar: () {}, alRegistrarse: () {})),
       );
       final foto = tester.widget<Image>(find.byType(Image));
       expect(foto.excludeFromSemantics, isTrue);
       expect(
-        find.bySemanticsLabel('DronAgro, app para pilotos'),
+        find.bySemanticsLabel('AgroYa, app para operadores'),
         findsOneWidget,
       );
     },
   );
 
   testWidgets('sin registro abierto no ofrece el alta', (tester) async {
-    await tester.pumpWidget(_app(PortadaPilotoPantalla(alEntrar: () {})));
-    expect(find.byKey(const Key('portada-piloto-registro')), findsNothing);
+    await tester.pumpWidget(_app(PortadaOperadorPantalla(alEntrar: () {})));
+    expect(find.byKey(const Key('portada-operador-registro')), findsNothing);
   });
 
   testWidgets('los botones miden 56 dp o más', (tester) async {
     await tester.pumpWidget(
-      _app(PortadaPilotoPantalla(alEntrar: () {}, alRegistrarse: () {})),
+      _app(PortadaOperadorPantalla(alEntrar: () {}, alRegistrarse: () {})),
     );
     for (final clave in [
-      'portada-piloto-entrar',
-      'portada-piloto-registro',
-      'portada-piloto-capacidades',
+      'portada-operador-entrar',
+      'portada-operador-registro',
+      'portada-operador-capacidades',
     ]) {
       final alto = tester.getSize(find.byKey(Key(clave))).height;
       expect(alto, greaterThanOrEqualTo(ObjetivoTactilCampo.guantes));
@@ -114,12 +114,12 @@ void main() {
       addTearDown(tester.view.reset);
       await tester.pumpWidget(
         _app(
-          PortadaPilotoPantalla(alEntrar: () {}, alRegistrarse: () {}),
+          PortadaOperadorPantalla(alEntrar: () {}, alRegistrarse: () {}),
           escala: 2,
         ),
       );
       expect(tester.takeException(), isNull);
-      expect(find.byKey(const Key('portada-piloto-entrar')), findsOneWidget);
+      expect(find.byKey(const Key('portada-operador-entrar')), findsOneWidget);
     },
   );
 }

@@ -16,7 +16,7 @@ Future<void> _montar(
   WidgetTester tester,
   Widget campo, {
   ModoVisualCampo modo = ModoVisualCampo.claro,
-  Flavor flavor = Flavor.piloto,
+  Flavor flavor = Flavor.operador,
   double escala = 1,
 }) async {
   tester.view.physicalSize = const Size(360, 640);
@@ -162,7 +162,7 @@ void main() {
     semantica.dispose();
   });
 
-  testWidgets('el objetivo táctil mide 48 en el cliente y 56 en el piloto', (
+  testWidgets('el objetivo táctil mide 48 en el cliente y 56 en el operador', (
     tester,
   ) async {
     await _montar(tester, _limpio(), flavor: Flavor.cliente);

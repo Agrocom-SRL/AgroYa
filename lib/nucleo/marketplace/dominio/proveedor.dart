@@ -2,8 +2,8 @@ import 'package:decimal/decimal.dart';
 
 /// Quién ejecuta el servicio y cómo se relaciona con Agrocom.
 enum TipoProveedor {
-  propioAgrocom('Piloto de Agrocom'),
-  independiente('Piloto independiente'),
+  propioAgrocom('Operador de Agrocom'),
+  independiente('Operador independiente'),
   duenoDeDrones('Dueño de drones');
 
   const TipoProveedor(this.etiqueta);
@@ -27,7 +27,7 @@ enum EstadoDron {
   final String etiqueta;
 }
 
-/// Estado de aprobación de un proveedor, un piloto o un dron.
+/// Estado de aprobación de un proveedor, un operador o un dron.
 /// Solo un administrador lo cambia desde el panel web.
 enum EstadoAprobacion {
   pendiente('En revisión'),

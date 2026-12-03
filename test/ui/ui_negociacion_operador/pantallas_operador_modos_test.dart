@@ -1,4 +1,4 @@
-// Mapa de solicitudes, negociación y mis ofertas del piloto en los tres
+// Mapa de solicitudes, negociación y mis ofertas del operador en los tres
 // modos visuales (claro, oscuro y campo AAA), a ancho de teléfono pequeño
 // (360) y grande (412), con la fuente real. Los goldens solo corren en macOS.
 

@@ -7,7 +7,7 @@ import 'presionable_campo.dart';
 
 /// Molécula «opción grande»: una de pocas opciones excluyentes que se elige
 /// con el pulgar (o con guantes) y que necesita una línea de explicación —
-/// la disponibilidad del piloto («Disponible / Ocupado / En trabajo»).
+/// la disponibilidad del operador («Disponible / Ocupado / En trabajo»).
 ///
 /// Tarjeta de radio 18 con la casilla del [icono] (36, radio 12), el
 /// [titulo] 16/700 y el [detalle] 13/500 en el tono secundario. Es el lenguaje de
@@ -48,7 +48,7 @@ class OpcionGrandeCampo extends StatelessWidget {
     final paleta = context.paleta;
     final forma = BorderRadius.circular(RadioCampo.cuadro);
     // Sobre el contenedor del acento, todo el texto va en su tono propio
-    // (AAA en los dos modos del piloto).
+    // (AAA en los dos modos del operador).
     final colorTitulo = seleccionada
         ? paleta.sobreAcentoContenedor
         : paleta.texto;

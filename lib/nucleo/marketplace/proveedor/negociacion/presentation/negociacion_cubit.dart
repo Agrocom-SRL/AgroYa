@@ -12,7 +12,7 @@ import '../domain/negociacion_repositorios.dart';
 class RondaVista {
   const RondaVista({
     required this.numero,
-    required this.delPiloto,
+    required this.delOperador,
     required this.precioHa,
     required this.total,
     this.nota,
@@ -21,9 +21,9 @@ class RondaVista {
   });
 
   /// Número de ronda visible: la solicitud publicada es la R1 y la primera
-  /// oferta del piloto es la R2 (el servidor numera desde la oferta).
+  /// oferta del operador es la R2 (el servidor numera desde la oferta).
   final int numero;
-  final bool delPiloto;
+  final bool delOperador;
   final Decimal precioHa;
   final Decimal total;
   final String? nota;
@@ -56,7 +56,7 @@ class NegociacionEstado {
   final SolicitudAbierta? solicitud;
   final List<RondaVista> rondas;
 
-  /// La oferta vigente del cliente a la que le toca responder al piloto.
+  /// La oferta vigente del cliente a la que le toca responder al operador.
   final OfertaNegociada? pendiente;
 
   /// Mi oferta vigente, que espera al cliente.
@@ -65,7 +65,7 @@ class NegociacionEstado {
   /// El precio por hectárea del stepper, en bolivianos enteros.
   final int precio;
 
-  /// La justificación opcional que el piloto escribe para su oferta.
+  /// La justificación opcional que el operador escribe para su oferta.
   final String justificacion;
   final bool enviando;
 
@@ -80,7 +80,7 @@ class NegociacionEstado {
   /// Lo último que dijo el cliente: el precio que se acepta.
   Decimal? get precioDelCliente {
     for (final r in rondas.reversed) {
-      if (!r.delPiloto) return r.precioHa;
+      if (!r.delOperador) return r.precioHa;
     }
     return null;
   }
@@ -94,16 +94,16 @@ class NegociacionEstado {
   /// El servidor marcó la oferta del cliente como la última.
   bool get esDefinitiva => pendiente?.esDefinitiva ?? false;
 
-  /// Le toca al piloto: no hay oferta suya vigente ni la negociación cerró.
+  /// Le toca al operador: no hay oferta suya vigente ni la negociación cerró.
   bool get esMiTurno {
     if (solicitud == null || enviado != null) return false;
     if (pendiente != null) return true;
     return solicitud!.puedeOfertar &&
-        !rondas.any((r) => r.delPiloto) &&
+        !rondas.any((r) => r.delOperador) &&
         solicitud!.miNegociacion != MiNegociacion.vigente;
   }
 
-  /// La oferta del piloto está en manos del cliente.
+  /// La oferta del operador está en manos del cliente.
   bool get esperaAlCliente =>
       enviado == 'contraoferta' ||
       enviado == 'oferta' ||
@@ -191,7 +191,7 @@ class NegociacionCubit extends Cubit<NegociacionEstado> {
       final rondas = [
         RondaVista(
           numero: 1,
-          delPiloto: false,
+          delOperador: false,
           precioHa: solicitud.precioHaPropuesto,
           total: solicitud.montoPropuesto,
           justificacion: solicitud.justificacionPrecio,
@@ -200,7 +200,7 @@ class NegociacionCubit extends Cubit<NegociacionEstado> {
         for (final o in mias)
           RondaVista(
             numero: o.numero + 1,
-            delPiloto: o.autor == AutorOferta.proveedor,
+            delOperador: o.autor == AutorOferta.proveedor,
             precioHa: o.precioHa,
             total: o.monto,
             nota: o.nota,
@@ -373,7 +373,7 @@ class NegociacionCubit extends Cubit<NegociacionEstado> {
   String _explicar(OperacionRechazada e) => switch (e.motivo) {
     'oferta_no_vigente' => _l10n.proveedorNegociacionEsaOfertaEstaVigente2,
     'solicitud_ya_adjudicada' =>
-      _l10n.proveedorNegociacionClienteEligioOtroPiloto,
+      _l10n.proveedorNegociacionClienteEligioOtroOperador,
     'equipo_no_disponible' =>
       _l10n.proveedorNegociacionEquipoEstaDisponiblePara,
     _ => e.mensaje,

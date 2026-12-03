@@ -27,7 +27,7 @@ OfertaRecibida _oferta(
   creadaEn: creada ?? DateTime(2026, 11, 20),
   proveedor: ProveedorOfertante(
     id: 'p$id',
-    nombre: 'Piloto $id',
+    nombre: 'Operador $id',
     calificacion: calificacion,
     calificaciones: 5,
     tasaCancelacion: 0,

@@ -68,7 +68,7 @@ void main() {
         const EstadoVacioMarketplace(
           icono: Icons.inbox_outlined,
           titulo: 'Todavía no hay mensajes',
-          detalle: 'Escríbele al piloto para coordinar el día de la visita.',
+          detalle: 'Escríbele al operador para coordinar el día de la visita.',
         ),
         escala: 2,
       );

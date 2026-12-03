@@ -11,7 +11,7 @@ import '../domain/cuenta_proveedor.dart';
 import 'disponibilidad_cubit.dart';
 import 'textos_cuenta.dart';
 
-/// Disponibilidad del piloto: «Disponible», «Ocupado» o «En trabajo» como
+/// Disponibilidad del operador: «Disponible», «Ocupado» o «En trabajo» como
 /// tres opciones grandes ([OpcionGrandeCampo]) y, debajo, el resumen de sus
 /// notificaciones de solicitudes con el acceso a ajustarlas. Página del
 /// perfil ([PaginaPerfilCampo]). Cambiarla es una llamada en línea: sin red

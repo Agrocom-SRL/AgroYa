@@ -22,8 +22,8 @@ enum TonoBotonCampo {
 /// 10 % del sistema 60/30/10) con texto grafito; con [TonoBotonCampo.marca]
 /// es verde con texto blanco y forma de píldora (páginas del perfil).
 ///
-/// La forma y la etiqueta salen del [TemaCampo] instalado: en el `piloto`,
-/// píldora y 16/700; en el `cliente`, radio 18 y 17/800 (handoff «DronAgro
+/// La forma y la etiqueta salen del [TemaCampo] instalado: en el `operador`,
+/// píldora y 16/700; en el `cliente`, radio 18 y 17/800 (handoff «AgroYa
 /// Cliente»). El alto es un mínimo, no un valor fijo: con el texto escalado
 /// al 200 % el botón crece en vez de cortar la etiqueta.
 ///

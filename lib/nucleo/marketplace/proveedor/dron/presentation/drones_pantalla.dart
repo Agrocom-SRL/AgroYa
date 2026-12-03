@@ -21,7 +21,7 @@ import 'drones_cubit.dart';
 ///
 /// El titular los gestiona: el «+» ámbar de la cabecera registra uno y cada
 /// dron `pendiente` o `rechazado` se abre para corregirlo. Con
-/// [soloLectura] (el piloto de un proveedor, que ve los drones de su equipo)
+/// [soloLectura] (el operador de un proveedor, que ve los drones de su equipo)
 /// no hay «+» ni edición.
 class DronesPantalla extends StatelessWidget {
   const DronesPantalla({this.soloLectura = false, super.key});

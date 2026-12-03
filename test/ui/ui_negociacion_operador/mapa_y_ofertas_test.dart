@@ -1,5 +1,5 @@
-// Inicio del piloto (el mapa de solicitudes abiertas), detalle, primera oferta, mis ofertas, chat y
-// avisos del piloto, en modo campo: comportamiento, estados (carga, vacío,
+// Inicio del operador (el mapa de solicitudes abiertas), detalle, primera oferta, mis ofertas, chat y
+// avisos del operador, en modo campo: comportamiento, estados (carga, vacío,
 // error, sin red, éxito), texto al 200 % y goldens.
 
 import 'dart:math' as math;
@@ -46,7 +46,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 50));
   }
 
-  group('Inicio del piloto: el mapa de solicitudes', () {
+  group('Inicio del operador: el mapa de solicitudes', () {
     Finder chip(String texto) => find.descendant(
       of: find.byKey(const ValueKey('mercado-filtros')),
       matching: find.text(texto),
@@ -605,7 +605,7 @@ void main() {
       expect(deco.border, Border.all(color: paleta(tester).borde));
       expect(deco.borderRadius, BorderRadius.circular(RadioCampo.cuadro));
       final alto = tester.getSize(caja.first).height;
-      // Modo campo (el de esta prueba): 56 dp, el alto táctil del piloto.
+      // Modo campo (el de esta prueba): 56 dp, el alto táctil del operador.
       expect(alto, 56);
     });
 

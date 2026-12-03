@@ -43,7 +43,7 @@ class _ReporteEquiposCampoVitrinaState
           children: [
             const EncabezadoCampo(
               titulo: 'Reporte de equipos',
-              subtitulo: 'Piloto · cierre de jornada · evidencia_equipo',
+              subtitulo: 'Operador · cierre de jornada · evidencia_equipo',
             ),
             Expanded(
               child: ListView(

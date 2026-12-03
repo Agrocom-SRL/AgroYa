@@ -243,7 +243,7 @@ void main() {
       );
     });
 
-    test('la lista trae piloto, dron, contacto y la calificación del '
+    test('la lista trae operador, dron, contacto y la calificación del '
         'contrato rescindido', () async {
       final red = _entorno();
       final lista = await red.fuente.cargar();

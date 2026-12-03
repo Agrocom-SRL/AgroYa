@@ -1,4 +1,4 @@
-// Ayudas de las pruebas de UI de la negociación del piloto: fuentes reales,
+// Ayudas de las pruebas de UI de la negociación del operador: fuentes reales,
 // reloj fijo, dependencias demo sin espera y un montaje con el tema de modo
 // campo en los tamaños de teléfono que exige el sistema visual.
 

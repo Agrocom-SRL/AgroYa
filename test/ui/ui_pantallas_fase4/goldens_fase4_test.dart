@@ -1,5 +1,5 @@
 // Goldens de las pantallas nuevas de las fases 4 y 5 del plan 02: perfil del
-// cliente, contactos, perfil público del piloto, chat con foto y
+// cliente, contactos, perfil público del operador, chat con foto y
 // evento del sistema, precio final por confirmar, y los estados vacío y de
 // error de envío. Cada una en claro (teléfono chico y grande) y oscuro
 // (grande), más el texto al 200 % en el chico; un desborde falla antes de
@@ -61,7 +61,7 @@ void main() {
   setUpAll(cargarFuentes);
 
   /// [flavor] va explícito en cada caso: `ayudas.dart` lo comparten las
-  /// pruebas del piloto y su valor por defecto es el del piloto. [fotos] se
+  /// pruebas del operador y su valor por defecto es el del operador. [fotos] se
   /// decodifican antes de capturar para que la imagen salga siempre.
   void matriz(
     String nombre,
@@ -102,7 +102,7 @@ void main() {
     fotos: const [ImagenesCampo.perfilCliente],
   );
   // Calificaciones recibidas por el cliente: el resumen con barras y las
-  // reseñas de los pilotos (ADR 0051 de la API), con los tokens del cliente.
+  // reseñas de los operadores (ADR 0051 de la API), con los tokens del cliente.
   late ResumenCalificaciones recibidas;
   matriz(
     'calificaciones_cliente',
@@ -124,7 +124,7 @@ void main() {
   );
   matriz('contactos', () => const ContactosPantalla(), flavor: Flavor.cliente);
   matriz(
-    'perfil_publico_piloto',
+    'perfil_publico_operador',
     () => PerfilProveedorPantalla(
       oferta: _oferta(),
       nombreLote: 'El Tajibo Norte',
@@ -176,7 +176,7 @@ void main() {
         alAccion: () {},
       ),
     ),
-    flavor: Flavor.piloto,
+    flavor: Flavor.operador,
   );
 
   matriz(
@@ -195,6 +195,6 @@ void main() {
         onSecundaria: () {},
       ),
     ),
-    flavor: Flavor.piloto,
+    flavor: Flavor.operador,
   );
 }

@@ -472,8 +472,8 @@ void main() {
 
     unica('ofertas_ultima_ronda', (tester, v) async {
       final almacen = almacenDePrueba();
-      // Ronda 1 del piloto, 2 del cliente, 3 del piloto, 4 del cliente y 5
-      // del piloto: la última, que solo se acepta o se rechaza.
+      // Ronda 1 del operador, 2 del cliente, 3 del operador, 4 del cliente y 5
+      // del operador: la última, que solo se acepta o se rechaza.
       var o = almacen.ofertaPorId('of-4101-b')!;
       o = almacen.contraofertar(o, AutorOferta.cliente, Decimal.parse('100'));
       o = almacen.contraofertar(o, AutorOferta.proveedor, Decimal.parse('103'));
@@ -490,7 +490,7 @@ void main() {
     unica('ofertas_cambio_mientras_decidia', (tester, v) async {
       final almacen = almacenDePrueba();
       await abrir(tester, almacen, _ofertas('4101'), v);
-      // El piloto retiró su oferta mientras el cliente la miraba.
+      // El operador retiró su oferta mientras el cliente la miraba.
       almacen.rechazarOferta(almacen.ofertaPorId('of-4101-a')!);
       await tocar(tester, 'aceptar-of-4101-a');
       await tester.tap(find.byKey(const ValueKey('confirmar-aceptar')));
@@ -525,7 +525,7 @@ void main() {
       );
     });
 
-    unica('seguimiento_rescindido_por_el_piloto', (tester, v) async {
+    unica('seguimiento_rescindido_por_el_operador', (tester, v) async {
       final almacen = almacenDePrueba();
       final s = almacen.porId('4102')!;
       almacen.reemplazar(

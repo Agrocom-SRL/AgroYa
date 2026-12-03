@@ -28,7 +28,7 @@ class DistanciaEstado {
   final Decimal? km;
 }
 
-/// Calcula la distancia del piloto al lote con la posición actual. La
+/// Calcula la distancia del operador al lote con la posición actual. La
 /// posición se lee una sola vez por cálculo y se descarta: no se guarda en
 /// `drift`, no se registra y no se envía a ninguna parte. El permiso se pide
 /// recién cuando la persona toca «Ver distancia», con su explicación.

@@ -13,7 +13,7 @@ import 'token_store.dart';
 /// dispositivo (`POST /api/auth/token`, operationId
 /// `emitirTokenDispositivo`) y lo persiste con [TokenStore.guardarToken].
 /// También persiste `usuario.persona_id` (HU-05: lo necesita
-/// `AperturaSesion.piloto_id`) con [PersonaOperativaStore] — nullable, así
+/// `AperturaSesion.operador_id`) con [PersonaOperativaStore] — nullable, así
 /// que un usuario sin persona operativa enlazada queda con `null` guardado,
 /// nunca con un valor de un login anterior — y el `rol` del `201` con
 /// [RolActivoStore] (ADR 0005 de este repo).

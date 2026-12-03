@@ -1,12 +1,12 @@
-// Goldens del Perfil del piloto y sus páginas con la plantilla del cliente
+// Goldens del Perfil del operador y sus páginas con la plantilla del cliente
 // (ADR 0029): cabecera verde, tarjetas sobre el fondo, selección en
 // green-100 y el botón principal verde de marca, en los tokens AAA del
-// piloto. Claro y oscuro, en teléfono chico y grande, y el chico con el
+// operador. Claro y oscuro, en teléfono chico y grande, y el chico con el
 // texto al 200 %; un desborde hace fallar la prueba en cualquier
 // plataforma y la comparación solo corre en macOS.
 //
 // Se regeneran con
-// `flutter test --update-goldens test/ui/ui_perfil_piloto/goldens_perfil_piloto_test.dart`.
+// `flutter test --update-goldens test/ui/ui_perfil_operador/goldens_perfil_operador_test.dart`.
 
 import 'package:agrocom_field/l10n/app_localizations.dart';
 import 'package:agrocom_field/nucleo/marketplace/demo/datos_demo.dart';
@@ -30,7 +30,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import '../ui_negociacion_piloto/ayudas.dart'
+import '../ui_negociacion_operador/ayudas.dart'
     show cargarFuentes, conGoldens, telefonoChico, telefonoGrande;
 
 DateTime _ahora() => DateTime(2026, 11, 23, 9);
@@ -176,24 +176,24 @@ void main() {
   setUpAll(cargarFuentes);
 
   final pantallas = <String, Widget Function()>{
-    'perfil_piloto': () => Scaffold(
+    'perfil_operador': () => Scaffold(
       body: PerfilPantalla(reloj: _ahora, onVerDrones: () {}, alSalir: () {}),
     ),
-    'disponibilidad_piloto': () => const _Anfitrion(DisponibilidadPantalla()),
-    'drones_piloto': () => const _Anfitrion(DronesPantalla()),
+    'disponibilidad_operador': () => const _Anfitrion(DisponibilidadPantalla()),
+    'drones_operador': () => const _Anfitrion(DronesPantalla()),
     // El repositorio va dentro de la ruta: la página se apila encima.
-    'documentos_piloto': () => _Anfitrion(
+    'documentos_operador': () => _Anfitrion(
       RepositoryProvider<CuentaProveedorRepositorio>.value(
         value: _cuentaConDocumentos(),
         child: const DocumentosPantalla(),
       ),
     ),
-    'documentos_demo_piloto': () => _Anfitrion(
+    'documentos_demo_operador': () => _Anfitrion(
       demo.DocumentosPantalla(
         proveedor: DatosDemo(reloj: _ahora).proveedores.first,
       ),
     ),
-    'estado_cuenta_piloto': () =>
+    'estado_cuenta_operador': () =>
         RepositoryProvider<CuentaProveedorRepositorio>.value(
           value: _cuentaPorCompletar,
           child: const Scaffold(body: PuertaAprobacion(child: SizedBox())),

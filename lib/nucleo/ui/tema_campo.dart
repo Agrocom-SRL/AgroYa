@@ -9,9 +9,9 @@ import 'tokens_campo.dart';
 
 /// Radios, medidas de componentes y familia monoespaciada, como
 /// `ThemeExtension`: un widget del catálogo los lee de `Theme.of(context)` en
-/// vez de repetir números sueltos. Cada flavor instala la suya: el `piloto`
+/// vez de repetir números sueltos. Cada flavor instala la suya: el `operador`
 /// la predeterminada (modo campo, ADR 0008) y el `cliente` [TemaCampo.cliente]
-/// (handoff «DronAgro Cliente»), así un mismo componente se ve como pide cada
+/// (handoff «AgroYa Cliente»), así un mismo componente se ve como pide cada
 /// app sin que una pantalla declare medidas propias.
 @immutable
 class TemaCampo extends ThemeExtension<TemaCampo> {
@@ -36,7 +36,7 @@ class TemaCampo extends ThemeExtension<TemaCampo> {
     this.anchoIndicadorNavegacion = 56,
     this.bordeTarjetaCompacta = 1,
     this.focoAmbar = false,
-    this.flavor = Flavor.piloto,
+    this.flavor = Flavor.operador,
   });
 
   /// El del flavor `cliente`: botón principal de radio 18 y texto 17/800,
@@ -188,20 +188,20 @@ extension TemaCampoContexto on BuildContext {
   }
 
   /// Contorno de toda tarjeta o grupo de filas de una página del perfil:
-  /// el mismo en el cliente y en el piloto, en claro y oscuro.
+  /// el mismo en el cliente y en el operador, en claro y oscuro.
   BorderSide get bordePerfil =>
       BorderSide(color: paleta.bordeTarjeta, width: TemaCampo.bordePagina);
 }
 
 /// Construye el `ThemeData` del sistema visual (docs/diseno/sistema-visual.md)
 /// para uno de los dos [ModoVisualCampo] y un [Flavor]. Sin argumentos
-/// devuelve el modo campo del `piloto`, el tema de `app.dart` y de todo el
+/// devuelve el modo campo del `operador`, el tema de `app.dart` y de todo el
 /// catálogo `*Campo`. Con `flavor: Flavor.cliente` instala el claro del
 /// cliente y [TemaCampo.cliente].
 abstract final class AgrocomThemeCampo {
   static ThemeData construir({
     ModoVisualCampo modo = ModoVisualCampo.oscuro,
-    Flavor flavor = Flavor.piloto,
+    Flavor flavor = Flavor.operador,
   }) {
     final paleta = PaletaCampo.deModo(modo, flavor: flavor);
     final esCliente = flavor == Flavor.cliente;
@@ -348,7 +348,7 @@ abstract final class AgrocomThemeCampo {
   }
 
   /// Caja de un chip de Material: su área táctil, 48 en el cliente y 56 en
-  /// el piloto (guantes, ADR 0008).
+  /// el operador (guantes, ADR 0008).
   static double altoChip(Flavor flavor) => flavor == Flavor.cliente
       ? ObjetivoTactilCampo.minimo
       : ObjetivoTactilCampo.guantes;

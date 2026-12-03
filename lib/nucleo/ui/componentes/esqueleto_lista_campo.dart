@@ -15,7 +15,7 @@ class BloqueEsqueleto {
 }
 
 /// Esqueleto de carga del flavor `cliente` (online-first), con `skeletonizer`.
-/// El piloto lee de `drift` y no lo usa. Respeta «reducir movimiento»: sin
+/// El operador lee de `drift` y no lo usa. Respeta «reducir movimiento»: sin
 /// barrido, solo los bloques tenues. [separacion] va entre bloques.
 class EsqueletoListaCampo extends StatelessWidget {
   const EsqueletoListaCampo({

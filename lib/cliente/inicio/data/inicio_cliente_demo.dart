@@ -33,7 +33,7 @@ class InicioClienteDemo implements InicioClienteRepositorio {
       id: 'precio-competitivo',
       titulo: 'Un buen precio atrae más ofertas',
       detalle:
-          'Los pilotos comparan el precio por hectárea: si tardan en '
+          'Los operadores comparan el precio por hectárea: si tardan en '
           'ofertar, puedes subirlo.',
       tono: TonoAvisoInicio.alerta,
     ),

@@ -1,4 +1,4 @@
-// Acerca de DronAgro: marca, versión, documentos legales (misma fuente y
+// Acerca de AgroYa: marca, versión, documentos legales (misma fuente y
 // misma hoja que el registro) y licencias; en las dos apps, claro y oscuro.
 //
 // Los goldens se regeneran con `flutter test --update-goldens` y solo corren
@@ -79,8 +79,8 @@ void main() {
 
   setUp(() {
     PackageInfo.setMockInitialValues(
-      appName: 'DronAgro',
-      packageName: 'com.agrocom.dronagro.cliente',
+      appName: 'AgroYa',
+      packageName: 'com.agrocom.agroya.cliente',
       version: '1.4.2',
       buildNumber: '57',
       buildSignature: '',
@@ -95,8 +95,8 @@ void main() {
     // Mientras se lee la versión hay esqueleto, no un texto vacío.
     expect(find.byKey(const Key('acerca-version-cargando')), findsOneWidget);
     await t.pumpAndSettle();
-    expect(find.text('Acerca de DronAgro'), findsOneWidget);
-    expect(find.text('DronAgro'), findsOneWidget);
+    expect(find.text('Acerca de AgroYa'), findsOneWidget);
+    expect(find.text('AgroYa'), findsOneWidget);
     expect(find.text('Cliente'), findsOneWidget);
     expect(find.text('Versión 1.4.2 (build 57)'), findsOneWidget);
     expect(find.textContaining('Agrocom es el titular'), findsOneWidget);
@@ -104,18 +104,18 @@ void main() {
     expect(find.textContaining('Agrocom Field'), findsNothing);
   });
 
-  testWidgets('el piloto lleva su distintivo', (t) async {
+  testWidgets('el operador lleva su distintivo', (t) async {
     await _tamano(t, 360);
     await t.pumpWidget(
-      _app(AcercaDePantalla(legal: LegalDemo()), flavor: Flavor.piloto),
+      _app(AcercaDePantalla(legal: LegalDemo()), flavor: Flavor.operador),
     );
     await t.pumpAndSettle();
-    expect(find.text('Piloto'), findsOneWidget);
+    expect(find.text('Operador'), findsOneWidget);
   });
 
   testWidgets('versión sin build', (t) async {
     PackageInfo.setMockInitialValues(
-      appName: 'DronAgro',
+      appName: 'AgroYa',
       packageName: 'x',
       version: '2.0.0',
       buildNumber: '',
@@ -131,12 +131,12 @@ void main() {
     (
       'acerca-terminos',
       'Términos y condiciones',
-      'https://dronagro.example/terminos',
+      'https://agroya.example/terminos',
     ),
     (
       'acerca-privacidad',
       'Política de privacidad',
-      'https://dronagro.example/privacidad',
+      'https://agroya.example/privacidad',
     ),
   ]) {
     testWidgets('«$titulo» abre la hoja con la dirección vigente', (t) async {
@@ -188,14 +188,14 @@ void main() {
       _app(
         AcercaDePantalla(legal: LegalDemo()),
         escala: 2,
-        flavor: Flavor.piloto,
+        flavor: Flavor.operador,
       ),
     );
     await t.pumpAndSettle();
     expect(t.takeException(), isNull);
   });
 
-  testWidgets('el menú ⋮ lleva «Acerca de DronAgro» y navega', (t) async {
+  testWidgets('el menú ⋮ lleva «Acerca de AgroYa» y navega', (t) async {
     await _tamano(t, 360);
     await t.pumpWidget(
       RepositoryProvider<LegalRepositorio>.value(
@@ -207,7 +207,7 @@ void main() {
     );
     await t.tap(find.byKey(const Key('perfil-menu')));
     await t.pumpAndSettle();
-    expect(find.text('Acerca de DronAgro'), findsOneWidget);
+    expect(find.text('Acerca de AgroYa'), findsOneWidget);
     expect(find.text('Acerca de la app'), findsNothing);
     await t.tap(find.byKey(MenuConfiguracionCampo.claves.last));
     await t.pumpAndSettle();

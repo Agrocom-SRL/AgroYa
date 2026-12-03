@@ -1,4 +1,4 @@
-// Acceso del piloto según el contrato de cuenta: `app` en el ingreso, `429`,
+// Acceso del operador según el contrato de cuenta: `app` en el ingreso, `429`,
 // `403 tipo_de_cuenta_incorrecto`, `409 cuenta_ya_registrada`, sesión
 // restringida por eliminación, renovación al desbloquear y `siguiente_paso`.
 
@@ -57,13 +57,13 @@ void main() {
         api: e.api,
         tokenStore: e.tokens,
         dispositivoStore: DispositivoFijo(),
-        rolesPreferidos: const ['proveedor', 'piloto'],
-        nombreDispositivo: 'Agrocom Piloto',
+        rolesPreferidos: const ['proveedor', 'operador'],
+        nombreDispositivo: 'Agrocom Operador',
       );
       e.servidor.responder('DELETE', '/api/auth/token', codigo: 204);
     });
 
-    test('el ingreso declara la app piloto', () async {
+    test('el ingreso declara la app operador', () async {
       e.servidor.responder(
         'POST',
         '/api/auth/token',
@@ -73,7 +73,7 @@ void main() {
       await acceso.iniciarSesion(usuario: '70012345', contrasena: 'abcd');
       final cuerpo =
           e.servidor.de('POST', '/api/auth/token').single.cuerpo! as Map;
-      expect(cuerpo['app'], 'piloto');
+      expect(cuerpo['app'], 'operador');
     });
 
     test('429 se distingue de una contraseña errada', () async {

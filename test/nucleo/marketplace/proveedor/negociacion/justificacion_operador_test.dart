@@ -1,4 +1,4 @@
-// La justificación del precio en la negociación del piloto: se escribe junto
+// La justificación del precio en la negociación del operador: se escribe junto
 // al precio por hectárea, viaja con la contraoferta y la contraparte la lee;
 // el total se calcula y nunca se envía.
 

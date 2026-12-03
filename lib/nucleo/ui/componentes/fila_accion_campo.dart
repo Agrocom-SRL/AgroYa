@@ -14,7 +14,7 @@ import 'presionable_campo.dart';
 ///
 /// Sin [alToque] es informativa: sin chevron y sin anunciarse como botón.
 /// [destructiva] pinta ícono y título en el color de error (eliminar la
-/// cuenta). El alto mínimo sigue al flavor: 48 en el cliente, 56 en el piloto.
+/// cuenta). El alto mínimo sigue al flavor: 48 en el cliente, 56 en el operador.
 class FilaAjusteCampo extends StatelessWidget {
   const FilaAjusteCampo({
     required this.icono,
@@ -124,7 +124,7 @@ class FilaAjusteCampo extends StatelessWidget {
 /// Grupo de filas del perfil: un [titulo] discreto (encabezado para el lector
 /// de pantalla) y una sola superficie de radio 18 con las [filas] separadas
 /// por un divisor fino que arranca después de la casilla del ícono. Sin borde
-/// en el cliente; con el borde tenue de la tarjeta compacta en el piloto.
+/// en el cliente; con el borde tenue de la tarjeta compacta en el operador.
 /// Las filas suelen ser [FilaAjusteCampo]; las nulas no se muestran.
 class GrupoFilasCampo extends StatelessWidget {
   const GrupoFilasCampo({required this.filas, this.titulo, super.key});

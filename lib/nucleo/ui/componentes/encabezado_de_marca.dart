@@ -9,37 +9,37 @@ import 'icono_agrocom.dart';
 /// Para quién es la app que se está viendo. El flavor lo fija y no hay
 /// selector de rol (ADR 0021): este valor solo decide cómo se rotula.
 enum RolApp {
-  piloto,
+  operador,
   cliente;
 
-  /// Ícono de Material del distintivo: el despegue para el piloto, el
+  /// Ícono de Material del distintivo: el despegue para el operador, el
   /// tractor para el cliente (el productor).
   IconData get icono => switch (this) {
-    piloto => Icons.flight_takeoff_rounded,
+    operador => Icons.flight_takeoff_rounded,
     cliente => Icons.agriculture_rounded,
   };
 
   /// Logo ilustrado de la app de este rol (dron sobre el lote del cliente o
-  /// sobre el mando del piloto), el que muestra «Acerca de».
+  /// sobre el mando del operador), el que muestra «Acerca de».
   String get logo => switch (this) {
-    piloto => 'assets/imagenes/logo_app_piloto.png',
+    operador => 'assets/imagenes/logo_app_operador.png',
     cliente => 'assets/imagenes/logo_app_cliente.png',
   };
 
-  /// «Piloto» o «Cliente».
+  /// «Operador» o «Cliente».
   String distintivo(AppLocalizations l10n) => switch (this) {
-    piloto => l10n.marcaDistintivoPiloto,
+    operador => l10n.marcaDistintivoOperador,
     cliente => l10n.marcaDistintivoCliente,
   };
 
-  /// «DronAgro, app para pilotos» o «DronAgro, app para clientes».
+  /// «AgroYa, app para operadores» o «AgroYa, app para clientes».
   String etiquetaSemantica(AppLocalizations l10n) => switch (this) {
-    piloto => l10n.marcaEtiquetaPiloto,
+    operador => l10n.marcaEtiquetaOperador,
     cliente => l10n.marcaEtiquetaCliente,
   };
 }
 
-/// Píldora con el ícono y el nombre del rol («Piloto» / «Cliente»): lo que
+/// Píldora con el ícono y el nombre del rol («Operador» / «Cliente»): lo que
 /// dice a primera vista para quién es esta app. No depende solo del color: lleva
 /// ícono y texto.
 ///
@@ -95,8 +95,8 @@ class DistintivoRol extends StatelessWidget {
   }
 }
 
-/// Marca de la app: el nombre «DronAgro» con el distintivo del rol debajo
-/// («Piloto» o «Cliente») y, a la izquierda, el ícono del rol. Es lo que
+/// Marca de la app: el nombre «AgroYa» con el distintivo del rol debajo
+/// («Operador» o «Cliente») y, a la izquierda, el ícono del rol. Es lo que
 /// encabeza la portada, el ingreso y el registro, para que las dos apps se
 /// distingan sin mostrar un selector de rol.
 ///

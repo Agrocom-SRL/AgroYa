@@ -43,7 +43,7 @@ class TarjetaPrecioContraparteCampo extends StatelessWidget {
   /// El total u otra línea de apoyo.
   final String? detalle;
 
-  /// Quién propone: persona para el cliente, dron para el piloto.
+  /// Quién propone: persona para el cliente, dron para el operador.
   final IconData icono;
 
   /// Clave de la cifra, para pruebas.

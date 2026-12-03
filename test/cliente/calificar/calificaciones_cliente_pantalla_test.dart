@@ -1,6 +1,6 @@
 // La pantalla de calificaciones en el flavor cliente: muestra las reseñas
-// que dejaron los pilotos (ADR 0051 de `agrocom-api`) con el mismo
-// componente que el piloto, y orienta cuando todavía no hay ninguna.
+// que dejaron los operadores (ADR 0051 de `agrocom-api`) con el mismo
+// componente que el operador, y orienta cuando todavía no hay ninguna.
 
 import 'package:agrocom_field/l10n/app_localizations.dart';
 import 'package:agrocom_field/nucleo/flavor.dart';
@@ -41,7 +41,7 @@ void main() {
     expect(find.byType(ResenaCalificacionCampo), findsNothing);
   });
 
-  testWidgets('con reseñas: cada piloto con su comentario, sin aviso de '
+  testWidgets('con reseñas: cada operador con su comentario, sin aviso de '
       'comentarios privados', (t) async {
     await t.pumpWidget(
       _app(

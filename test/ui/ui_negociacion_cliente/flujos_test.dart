@@ -87,14 +87,14 @@ class _CuentaPendiente implements CuentaRepositorio {
 }
 
 /// Ofertas de la demo como las manda el contrato: con nombre y foto del
-/// piloto (`proveedor.foto_url`), que la pantalla no debe mostrar antes de
+/// operador (`proveedor.foto_url`), que la pantalla no debe mostrar antes de
 /// adjudicar.
 class _OfertasConFoto implements OfertasRepositorio {
   _OfertasConFoto(this._base, {this.fotosDron = const []});
 
   final OfertasRepositorio _base;
 
-  /// Fotos del dron que se agregan a cada piloto (la demo no trae).
+  /// Fotos del dron que se agregan a cada operador (la demo no trae).
   final List<FotoDron> fotosDron;
 
   OfertaRecibida _conFoto(OfertaRecibida o) {
@@ -352,7 +352,7 @@ void main() {
     ) async {
       final a = await abrir(tester, '4103');
       expect(find.byKey(const ValueKey('precio-final')), findsNothing);
-      expect(find.textContaining('Le pagas al piloto'), findsNothing);
+      expect(find.textContaining('Le pagas al operador'), findsNothing);
       await tester.tap(find.byKey(const ValueKey('calificar')));
       await asentar(tester);
       await tester.tap(find.bySemanticsLabel('4 estrellas'));
@@ -513,16 +513,16 @@ void main() {
       expect(find.text('2 de 2'), findsOneWidget);
     });
 
-    testWidgets('cada piloto es una letra; la primera tarjeta va desplegada', (
+    testWidgets('cada operador es una letra; la primera tarjeta va desplegada', (
       tester,
     ) async {
       await abrirOfertas(tester);
       expect(find.text('3 ofertas'), findsOneWidget);
       // Orden recomendado: el propio de Agrocom primero y luego por
       // calificación. La letra sigue ese orden de llegada.
-      expect(enTarjeta('of-4101-a', find.text('Piloto A')), findsOneWidget);
-      expect(enTarjeta('of-4101-c', find.text('Piloto B')), findsOneWidget);
-      expect(enTarjeta('of-4101-b', find.text('Piloto C')), findsOneWidget);
+      expect(enTarjeta('of-4101-a', find.text('Operador A')), findsOneWidget);
+      expect(enTarjeta('of-4101-c', find.text('Operador B')), findsOneWidget);
+      expect(enTarjeta('of-4101-b', find.text('Operador C')), findsOneWidget);
       expect(
         enTarjeta('of-4101-a', find.text('Propio de Agrocom')),
         findsOneWidget,
@@ -565,7 +565,7 @@ void main() {
     });
 
     testWidgets(
-      'antes de adjudicar no muestra nombre, teléfono ni foto del piloto',
+      'antes de adjudicar no muestra nombre, teléfono ni foto del operador',
       (tester) async {
         // Aunque la oferta traiga nombre y foto (el contrato los manda), la
         // pantalla no los muestra hasta adjudicar.
@@ -578,9 +578,9 @@ void main() {
             ofertas: _OfertasConFoto(OfertasDemo(a, latencia: Duration.zero)),
           ),
         );
-        Future<void> sinDatosDelPiloto() async {
+        Future<void> sinDatosDelOperador() async {
           for (final nombre in [
-            DatosDemo.pilotoNombre,
+            DatosDemo.operadorNombre,
             'Marcelo Roca Vaca',
             'Daniela Egüez Rojas',
           ]) {
@@ -595,7 +595,7 @@ void main() {
           expect(find.textContaining('+591'), findsNothing);
           expect(find.byType(AvatarFoto), findsNothing);
           // Solo hay imágenes en la galería de la propiedad (el estado del
-          // terreno es del cliente); ninguna es del piloto.
+          // terreno es del cliente); ninguna es del operador.
           final galeria = find.byKey(const ValueKey('ofertas-fotos-propiedad'));
           expect(
             find.byType(ImagenRedCampo),
@@ -627,22 +627,22 @@ void main() {
         }
 
         final semantica = tester.ensureSemantics();
-        await sinDatosDelPiloto();
+        await sinDatosDelOperador();
         for (final id in ['of-4101-c', 'of-4101-b']) {
           await tester.tap(find.byKey(ValueKey('ver-oferta-$id')));
           await asentar(tester);
-          await sinDatosDelPiloto();
+          await sinDatosDelOperador();
         }
         await tester.tap(find.byKey(const ValueKey('contraofertar-of-4101-b')));
         await asentar(tester);
-        expect(find.text('Contraofertar a Piloto C'), findsOneWidget);
-        await sinDatosDelPiloto();
+        expect(find.text('Contraofertar a Operador C'), findsOneWidget);
+        await sinDatosDelOperador();
         await tester.tapAt(const Offset(10, 10));
         await asentar(tester);
         await tester.tap(find.byKey(const ValueKey('aceptar-of-4101-b')));
         await asentar(tester);
-        expect(find.text('¿Adjudicar a Piloto C?'), findsOneWidget);
-        await sinDatosDelPiloto();
+        expect(find.text('¿Adjudicar a Operador C?'), findsOneWidget);
+        await sinDatosDelOperador();
         semantica.dispose();
       },
     );
@@ -661,8 +661,8 @@ void main() {
       await ordenarPor(tester, 'Menor precio');
       expect(alto('of-4101-b'), lessThan(alto('of-4101-a')));
       expect(alto('of-4101-a'), lessThan(alto('of-4101-c')));
-      // La letra es del piloto, no de la posición.
-      expect(enTarjeta('of-4101-b', find.text('Piloto C')), findsOneWidget);
+      // La letra es del operador, no de la posición.
+      expect(enTarjeta('of-4101-b', find.text('Operador C')), findsOneWidget);
       expect(find.text('Menor precio'), findsOneWidget);
     });
 
@@ -684,7 +684,7 @@ void main() {
       final almacen = await abrirOfertas(tester);
       await tester.tap(find.byKey(const ValueKey('aceptar-of-4101-a')));
       await asentar(tester);
-      expect(find.text('¿Adjudicar a Piloto A?'), findsOneWidget);
+      expect(find.text('¿Adjudicar a Operador A?'), findsOneWidget);
       expect(
         find.textContaining('Las demás ofertas se cierran'),
         findsOneWidget,
@@ -713,7 +713,7 @@ void main() {
         await asentar(tester);
         await tester.tap(find.byKey(const ValueKey('contraofertar-of-4101-c')));
         await asentar(tester);
-        expect(find.text('Contraofertar a Piloto B'), findsOneWidget);
+        expect(find.text('Contraofertar a Operador B'), findsOneWidget);
         expect(
           find.text('Ronda 2 · tu respuesta reemplaza la oferta vigente'),
           findsOneWidget,
@@ -761,10 +761,10 @@ void main() {
         expect(nueva.precioHa, Decimal.fromInt(116));
         expect(nueva.justificacionPrecio, 'Es mi tope');
         expect(find.byKey(const ValueKey('aviso-respuesta')), findsOneWidget);
-        expect(find.text('Esperando la respuesta de Piloto B'), findsOneWidget);
+        expect(find.text('Esperando la respuesta de Operador B'), findsOneWidget);
         // La letra va en la cabecera de la tarjeta y en su historial de
         // rondas.
-        expect(enTarjeta(nueva.id, find.text('Piloto B')), findsNWidgets(2));
+        expect(enTarjeta(nueva.id, find.text('Operador B')), findsNWidgets(2));
         expect(find.byKey(ValueKey('aceptar-${nueva.id}')), findsNothing);
       },
     );
@@ -780,7 +780,7 @@ void main() {
       expect(find.byKey(const ValueKey('oferta-of-4101-c')), findsNothing);
       expect(find.text('Ofertas cerradas'), findsOneWidget);
       expect(find.text('Rechazada'), findsOneWidget);
-      expect(find.text('Piloto B'), findsOneWidget);
+      expect(find.text('Operador B'), findsOneWidget);
       expect(find.text('2 ofertas'), findsOneWidget);
     });
 
@@ -810,7 +810,7 @@ void main() {
         matching: find.byKey(ValueKey('historial-ronda-$n')),
       );
       expect(
-        find.descendant(of: fila(5), matching: find.text('Piloto C')),
+        find.descendant(of: fila(5), matching: find.text('Operador C')),
         findsOneWidget,
       );
       expect(
@@ -825,7 +825,7 @@ void main() {
         find.descendant(of: fila(4), matching: find.text('Bs 101/ha')),
         findsOneWidget,
       );
-      // La última del piloto espera tu respuesta: va marcada «Vigente».
+      // La última del operador espera tu respuesta: va marcada «Vigente».
       expect(
         find.descendant(of: fila(5), matching: find.text('Vigente')),
         findsOneWidget,
@@ -986,8 +986,8 @@ void main() {
       await abrir(tester, '4102');
       expect(find.text('Contrato en ejecución'), findsWidgets);
       expect(find.text('Marcelo Roca Vaca'), findsOneWidget);
-      expect(find.byKey(const ValueKey('piloto-contacto')), findsOneWidget);
-      expect(find.byKey(const ValueKey('piloto-dron')), findsOneWidget);
+      expect(find.byKey(const ValueKey('operador-contacto')), findsOneWidget);
+      expect(find.byKey(const ValueKey('operador-dron')), findsOneWidget);
       expect(find.byKey(const ValueKey('monto-acordado')), findsOneWidget);
       expect(find.byKey(const ValueKey('trabajo-terminado')), findsOneWidget);
       expect(find.byKey(const ValueKey('rescindir-contrato')), findsOneWidget);
@@ -996,7 +996,7 @@ void main() {
       expect(find.textContaining('%'), findsNothing);
       expect(find.textContaining('todavía no empezó'), findsNothing);
       expect(find.textContaining('Todavía no hay fotos'), findsNothing);
-      expect(find.text('Dónde está el piloto'), findsNothing);
+      expect(find.text('Dónde está el operador'), findsNothing);
       expect(find.textContaining('Inicio de vuelo'), findsNothing);
       expect(find.textContaining('Cierre y precio final'), findsNothing);
       expect(find.byKey(const ValueKey('foto-f1')), findsNothing);
@@ -1042,7 +1042,7 @@ void main() {
       await asentar(tester);
       expect(
         find.text(
-          'Rescindir baja tu calificación. El piloto podrá calificarte.',
+          'Rescindir baja tu calificación. El operador podrá calificarte.',
         ),
         findsOneWidget,
       );
@@ -1068,7 +1068,7 @@ void main() {
       expect(s.estado, EstadoSolicitud.cancelada);
       expect(s.rescindidaPor, RescindidaPor.cliente);
       expect(s.motivoRescision, 'No se presentó el día acordado');
-      // Tras rescindir se puede calificar al piloto.
+      // Tras rescindir se puede calificar al operador.
       expect(find.byType(CalificarPantalla), findsOneWidget);
     });
 
@@ -1086,13 +1086,13 @@ void main() {
       expect(almacen.porId('4102')!.estado, EstadoSolicitud.enEjecucion);
     });
 
-    testWidgets('terminada: sin acciones y con «Calificar al piloto»', (
+    testWidgets('terminada: sin acciones y con «Calificar al operador»', (
       tester,
     ) async {
       await abrir(tester, '4103');
       expect(find.byKey(const ValueKey('trabajo-terminado')), findsNothing);
       expect(find.byKey(const ValueKey('rescindir-contrato')), findsNothing);
-      expect(find.byKey(const ValueKey('calificar-piloto')), findsOneWidget);
+      expect(find.byKey(const ValueKey('calificar-operador')), findsOneWidget);
       expect(
         find.byKey(const ValueKey('seguimiento-precio-final')),
         findsNothing,
@@ -1139,7 +1139,7 @@ void main() {
       await asentar(tester);
       expect(
         find.textContaining(
-          'El piloto rescindió este contrato: Se dañó el dron y no hay repuesto',
+          'El operador rescindió este contrato: Se dañó el dron y no hay repuesto',
         ),
         findsOneWidget,
       );

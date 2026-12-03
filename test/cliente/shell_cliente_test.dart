@@ -98,7 +98,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // Abre el detalle de la solicitud, abierta y todavía sin ofertas.
-    expect(find.text('Buscando piloto'), findsWidgets);
+    expect(find.text('Buscando operador'), findsWidgets);
     expect(find.text('Tu precio'), findsOneWidget);
     expect(find.byKey(const ValueKey('precio-propuesto')), findsOneWidget);
     expect(find.text('La Curva'), findsWidgets);
@@ -108,7 +108,7 @@ void main() {
     expect(find.text('Hola, Hugo'), findsOneWidget);
   });
 
-  testWidgets('comparar las ofertas y elegir un piloto lleva al seguimiento', (
+  testWidgets('comparar las ofertas y elegir un operador lleva al seguimiento', (
     tester,
   ) async {
     prepararTelefono(tester);
@@ -141,7 +141,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byKey(const ValueKey('trabajo-terminado')), findsOneWidget);
-    expect(find.byKey(const ValueKey('piloto-contacto')), findsOneWidget);
+    expect(find.byKey(const ValueKey('operador-contacto')), findsOneWidget);
     expect(find.byKey(const ValueKey('abrir-chat')), findsOneWidget);
   });
 

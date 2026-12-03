@@ -257,7 +257,7 @@ void main() {
   });
 
   group('mapeo de lo que la API sumó a recursos existentes', () {
-    test('la oferta trae la foto del piloto (o null)', () {
+    test('la oferta trae la foto del operador (o null)', () {
       Map<String, dynamic> oferta(Object? foto) => {
         'id': 1,
         'solicitud_id': 8,
@@ -274,7 +274,7 @@ void main() {
       expect(MapeoSolicitud.oferta(oferta(null)).proveedor.fotoUrl, isNull);
     });
 
-    test('el terreno trae sus fotos en el lote del cliente y del piloto', () {
+    test('el terreno trae sus fotos en el lote del cliente y del operador', () {
       final terreno = {
         'id': 12,
         'nombre': 'Lote Norte',

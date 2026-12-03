@@ -8,13 +8,13 @@ import '../tipografia_campo.dart';
 import '../tokens_campo.dart';
 import 'cifra_campo.dart';
 
-/// Oferta de un piloto como post-it: papel amarillo en degradado, esquina
+/// Oferta de un operador como post-it: papel amarillo en degradado, esquina
 /// doblada, giro de 1° (sin giro con movimiento reducido) y la insignia
 /// «ELEGIDO» cuando es la oferta que el cliente eligió. Se dibuja en código,
 /// nunca como imagen.
 class PostItOfertaCampo extends StatelessWidget {
   const PostItOfertaCampo({
-    required this.piloto,
+    required this.operador,
     required this.precioPorHectarea,
     required this.total,
     this.detalle,
@@ -24,7 +24,7 @@ class PostItOfertaCampo extends StatelessWidget {
     super.key,
   });
 
-  final String piloto;
+  final String operador;
 
   /// Precio por hectárea con formato, sin unidad.
   final String precioPorHectarea;
@@ -35,7 +35,7 @@ class PostItOfertaCampo extends StatelessWidget {
   /// Apoyo bajo el nombre ("4,9 de 5 · 12 km").
   final String? detalle;
 
-  /// Iniciales del piloto para el cuadro redondeado de la izquierda.
+  /// Iniciales del operador para el cuadro redondeado de la izquierda.
   final String? iniciales;
 
   final bool elegido;
@@ -53,7 +53,7 @@ class PostItOfertaCampo extends StatelessWidget {
       button: onTap != null,
       selected: elegido,
       label: l10n.componentesOfertaSemantica(
-        piloto,
+        operador,
         precioPorHectarea,
         total,
         elegido ? l10n.componentesElegidaSufijo : '',
@@ -83,7 +83,7 @@ class PostItOfertaCampo extends StatelessWidget {
                       child: Padding(
                         padding: const EdgeInsets.all(EspaciadoCampo.l),
                         child: _Contenido(
-                          piloto: piloto,
+                          operador: operador,
                           detalle: detalle,
                           iniciales: iniciales,
                           precioPorHectarea: precioPorHectarea,
@@ -139,11 +139,11 @@ class PostItOfertaCampo extends StatelessWidget {
 }
 
 /// Corta la esquina inferior derecha en diagonal.
-/// Datos del piloto a la izquierda y las cifras a la derecha, como en el
+/// Datos del operador a la izquierda y las cifras a la derecha, como en el
 /// handoff; apilados cuando el texto es muy grande.
 class _Contenido extends StatelessWidget {
   const _Contenido({
-    required this.piloto,
+    required this.operador,
     required this.detalle,
     required this.iniciales,
     required this.precioPorHectarea,
@@ -151,7 +151,7 @@ class _Contenido extends StatelessWidget {
     required this.apilado,
   });
 
-  final String piloto;
+  final String operador;
   final String? detalle;
   final String? iniciales;
   final String precioPorHectarea;
@@ -166,7 +166,7 @@ class _Contenido extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         Text(
-          piloto,
+          operador,
           style: TipografiaCampo.tituloSeccion.copyWith(
             color: paleta.sobrePapel,
           ),

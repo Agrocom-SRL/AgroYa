@@ -101,14 +101,14 @@ final List<_Pantalla> _pantallas = [
   (
     nombre: 'avisos',
     titulo: 'Avisos',
-    flavor: Flavor.piloto,
+    flavor: Flavor.operador,
     conCabecera: true,
     cuerpo: const EsqueletoBandejaAvisos(),
   ),
   (
-    nombre: 'servicios_piloto',
+    nombre: 'servicios_operador',
     titulo: 'Servicios',
-    flavor: Flavor.piloto,
+    flavor: Flavor.operador,
     conCabecera: true,
     cuerpo: const Padding(
       padding: _margen,
@@ -124,7 +124,7 @@ final List<_Pantalla> _pantallas = [
   (
     nombre: 'drones_documentos',
     titulo: 'Mis drones',
-    flavor: Flavor.piloto,
+    flavor: Flavor.operador,
     conCabecera: true,
     cuerpo: const Padding(
       padding: _margen,

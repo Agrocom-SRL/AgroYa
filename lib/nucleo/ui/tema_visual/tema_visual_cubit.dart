@@ -97,7 +97,7 @@ class ConfiguracionTema {
   factory ConfiguracionTema.de({
     required ModoVisualCampo? elegido,
     required ModoVisualCampo predeterminado,
-    Flavor flavor = Flavor.piloto,
+    Flavor flavor = Flavor.operador,
   }) {
     final tema = AgrocomThemeCampo.construir(
       modo: elegido ?? predeterminado,

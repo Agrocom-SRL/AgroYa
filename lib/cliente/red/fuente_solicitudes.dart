@@ -60,13 +60,13 @@ class FuenteSolicitudes {
   List<Solicitud>? _cache;
   final _cambios = StreamController<List<Solicitud>>.broadcast();
 
-  /// Estrellas y nombre del piloto de las solicitudes ya conocidas: no
+  /// Estrellas y nombre del operador de las solicitudes ya conocidas: no
   /// cambian una vez calificadas o adjudicadas.
   final _puntajes = <String, int>{};
   final _nombresProveedor = <String, String>{};
   final _contactosProveedor = <String, ({String? telefono, String? dron})>{};
 
-  /// Solicitudes cuyo piloto ya se leyó completo (con su dron).
+  /// Solicitudes cuyo operador ya se leyó completo (con su dron).
   final _proveedorCompleto = <String>{};
 
   /// Avisa que algo cambió (sin la lista): «Mis solicitudes» vuelve a pedir
@@ -171,7 +171,7 @@ class FuenteSolicitudes {
     return [for (final s in visibles) _armar(s, zonas, conteos['${s['id']}'])];
   }
 
-  /// Anota nombre y teléfono del piloto adjudicado que trae la lista (sin el
+  /// Anota nombre y teléfono del operador adjudicado que trae la lista (sin el
   /// dron: ese se completa al abrir el detalle).
   void _anotarProveedor(String id, {Object? nombre, Object? telefono}) {
     if (nombre is! String || nombre.trim().isEmpty) return;
@@ -203,7 +203,7 @@ class FuenteSolicitudes {
   }
 
   /// Un fallo del servidor no bloquea la lista; la falta de red sí, para no
-  /// mostrar «sin calificar» o «sin piloto» por error.
+  /// mostrar «sin calificar» o «sin operador» por error.
   Future<void> _tolerar(Future<void> Function() accion) async {
     try {
       await accion();

@@ -7,8 +7,8 @@ import 'colores_campo.dart';
 /// dos flavors) y [oscuro] (alto contraste AAA sobre un fondo casi negro y
 /// neutro, no negro puro). Cualquier modo es válido en cualquier flavor y se elige en el
 /// perfil; cada flavor tiene su propia paleta clara —
-/// [PaletaCampo.claroCliente] (AA, uso cotidiano) y [PaletaCampo.claroPiloto]
-/// (AAA, modo de campo, ADR 0029) — porque el piloto trabaja siempre a pleno
+/// [PaletaCampo.claroCliente] (AA, uso cotidiano) y [PaletaCampo.claroOperador]
+/// (AAA, modo de campo, ADR 0029) — porque el operador trabaja siempre a pleno
 /// sol y con guantes, también en su claro.
 enum ModoVisualCampo { claro, oscuro }
 
@@ -17,7 +17,7 @@ enum ModoVisualCampo { claro, oscuro }
 /// `docs/diseno/tokens/tokens.json`.
 ///
 /// Cada rol existe en los dos modos y cumple WCAG 2.2 AA como mínimo, AAA en
-/// el claro y el oscuro del piloto (verificado en
+/// el claro y el oscuro del operador (verificado en
 /// `test/nucleo/ui/paleta_campo_test.dart`). Las pantallas leen roles
 /// (`context.paleta.texto`), nunca valores hexadecimales.
 ///
@@ -228,8 +228,8 @@ class PaletaCampo extends ThemeExtension<PaletaCampo> {
       esqueletoBrillo ?? texto.withValues(alpha: 0.16);
 
   /// Paleta clara original de Industrial AgTech (ADR 0008), previa al
-  /// rediseño del piloto (ADR 0029). `deModo` ya no la devuelve para
-  /// ningún flavor — el piloto usa [claroPiloto] —, pero se conserva: la
+  /// rediseño del operador (ADR 0029). `deModo` ya no la devuelve para
+  /// ningún flavor — el operador usa [claroOperador] —, pero se conserva: la
   /// referencian directamente pruebas que no tocó esta fase.
   static const PaletaCampo claro = PaletaCampo(
     brillo: Brightness.light,
@@ -278,9 +278,9 @@ class PaletaCampo extends ThemeExtension<PaletaCampo> {
     estrella: ColoresCampo.dorado,
   );
 
-  /// Claro del flavor `cliente` (handoff «DronAgro Cliente»): verde profundo
+  /// Claro del flavor `cliente` (handoff «AgroYa Cliente»): verde profundo
   /// de identidad, verde bosque de acento y ámbar solo en la acción
-  /// principal y el contador de notificaciones. El `piloto` sigue en
+  /// principal y el contador de notificaciones. El `operador` sigue en
   /// [claro].
   static const PaletaCampo claroCliente = PaletaCampo(
     brillo: Brightness.light,
@@ -331,14 +331,14 @@ class PaletaCampo extends ThemeExtension<PaletaCampo> {
     esqueletoBrillo: ColoresCampo.esqueletoBrilloCliente,
   );
 
-  /// Claro del flavor `piloto` (ADR 0029): la misma familia del cliente
+  /// Claro del flavor `operador` (ADR 0029): la misma familia del cliente
   /// (verde profundo de identidad, verde bosque de acento, ámbar solo en la
   /// acción principal), oscurecida donde hacía falta para que todo texto
-  /// llegue a AAA (7:1) — el piloto trabaja siempre a pleno sol y con
+  /// llegue a AAA (7:1) — el operador trabaja siempre a pleno sol y con
   /// guantes, así que su claro exige el mismo contraste que antes solo pedía
   /// el modo oscuro. Ratios y el porqué de cada ajuste en
-  /// `docs/decisiones/0029-piloto-adopta-lenguaje-visual-cliente.md`.
-  static const PaletaCampo claroPiloto = PaletaCampo(
+  /// `docs/decisiones/0029-operador-adopta-lenguaje-visual-cliente.md`.
+  static const PaletaCampo claroOperador = PaletaCampo(
     brillo: Brightness.light,
     fondo: Color(0xFFF3F5F1),
     superficie: Color(0xFFFFFFFF),
@@ -347,15 +347,15 @@ class PaletaCampo extends ThemeExtension<PaletaCampo> {
     bordeFuerte: Color(0xFF7A877D),
     bordeTarjeta: Color(0xFFB8C2BA),
     texto: ColoresCampo.grafitoCliente,
-    textoSecundario: ColoresCampo.apagadoPiloto,
+    textoSecundario: ColoresCampo.apagadoOperador,
     acento: ColoresCampo.verdeBosque,
     apoyo: ColoresCampo.verdeBosque,
     sobreAcento: Color(0xFFFFFFFF),
     acentoTexto: ColoresCampo.verdeBosque,
     exito: ColoresCampo.verdeBosque,
-    alerta: ColoresCampo.ambarTextoPiloto,
-    error: ColoresCampo.errorPiloto,
-    info: ColoresCampo.infoPiloto,
+    alerta: ColoresCampo.ambarTextoOperador,
+    error: ColoresCampo.errorOperador,
+    info: ColoresCampo.infoOperador,
     superficie2: Color(0xFFE9EEE7),
     acentoContenedor: ColoresCampo.verdeTenue,
     sobreAcentoContenedor: ColoresCampo.verdeProfundo,
@@ -365,13 +365,13 @@ class PaletaCampo extends ThemeExtension<PaletaCampo> {
     ambar: ColoresCampo.ambarCliente,
     sobreAmbar: ColoresCampo.grafitoCliente,
     ambarContenedor: Color(0xFFFDF0D3),
-    sobreAmbarContenedor: ColoresCampo.ambarTextoPiloto,
+    sobreAmbarContenedor: ColoresCampo.ambarTextoOperador,
     rellenoInfo: Color(0xFF2785C7),
     infoContenedor: Color(0xFFE2F0FA),
-    sobreInfoContenedor: ColoresCampo.infoPiloto,
+    sobreInfoContenedor: ColoresCampo.infoOperador,
     rellenoError: Color(0xFFDC4545),
     errorContenedor: Color(0xFFFCE6E6),
-    sobreErrorContenedor: ColoresCampo.errorPiloto,
+    sobreErrorContenedor: ColoresCampo.errorOperador,
     papel: Color(0xFFFFE680),
     papel2: Color(0xFFFFDA55),
     papelDoblez: Color(0xFFE8C13E),
@@ -382,7 +382,7 @@ class PaletaCampo extends ThemeExtension<PaletaCampo> {
     navegacionActiva: ColoresCampo.verdeProfundo,
     sobreNavegacionActiva: Color(0xFFFFFFFF),
     etiquetaNavegacionActiva: ColoresCampo.verdeProfundo,
-    estrella: ColoresCampo.estrellaPiloto,
+    estrella: ColoresCampo.estrellaOperador,
     esqueleto: ColoresCampo.esqueletoCliente,
     esqueletoBrillo: ColoresCampo.esqueletoBrilloCliente,
   );
@@ -458,14 +458,14 @@ class PaletaCampo extends ThemeExtension<PaletaCampo> {
   }
 
   /// La paleta de [modo] para [flavor]: cada flavor tiene su propio claro
-  /// ([claroCliente] o [claroPiloto], ADR 0029); el oscuro es común a los
+  /// ([claroCliente] o [claroOperador], ADR 0029); el oscuro es común a los
   /// dos.
   static PaletaCampo deModo(
     ModoVisualCampo modo, {
-    Flavor flavor = Flavor.piloto,
+    Flavor flavor = Flavor.operador,
   }) => switch (modo) {
     ModoVisualCampo.claro =>
-      flavor == Flavor.cliente ? claroCliente : claroPiloto,
+      flavor == Flavor.cliente ? claroCliente : claroOperador,
     ModoVisualCampo.oscuro => oscuro,
   };
 

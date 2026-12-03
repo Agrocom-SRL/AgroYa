@@ -18,7 +18,7 @@ import '../tema_campo.dart';
 import '../tipografia_campo.dart';
 import '../tokens_campo.dart';
 
-/// Ajustes → Acerca de DronAgro: la marca de la app (con el distintivo del
+/// Ajustes → Acerca de AgroYa: la marca de la app (con el distintivo del
 /// flavor), su versión instalada, qué es y el acceso a los Términos y
 /// condiciones y la Política de privacidad.
 ///
@@ -61,7 +61,7 @@ class _AcercaDePantallaState extends State<AcercaDePantalla> {
     final t = AppLocalizations.of(context);
     final rol = context.temaCampo.flavor == Flavor.cliente
         ? RolApp.cliente
-        : RolApp.piloto;
+        : RolApp.operador;
     return PaginaPerfilCampo(
       titulo: t.acercaTitulo,
       etiquetaVolver: t.componentesVolver,
@@ -84,7 +84,7 @@ class _AcercaDePantallaState extends State<AcercaDePantalla> {
                     Text(
                       rol == RolApp.cliente
                           ? t.acercaDescripcionCliente
-                          : t.acercaDescripcionPiloto,
+                          : t.acercaDescripcionOperador,
                       style: EscalaPaginaCampo.cuerpo(context),
                     ),
                   ],

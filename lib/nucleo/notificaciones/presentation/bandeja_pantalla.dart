@@ -23,7 +23,7 @@ import '../domain/textos_canal.dart';
 import 'bandeja_cubit.dart';
 
 /// «Mis notificaciones»: los avisos de la cuenta, los no leídos primero, con
-/// un grupo por canal. Página del piloto con la cabecera de pasto
+/// un grupo por canal. Página del operador con la cabecera de pasto
 /// (`PaginaPerfilCampo`), los grupos en chips compactos (`ChipCompactoCampo`,
 /// con la cifra ámbar de lo sin leer) y cada aviso en una fila blanca con la
 /// casilla green-100 de su canal; lo sin leer va en negrita con el punto
@@ -163,7 +163,7 @@ class _Cuerpo extends StatelessWidget {
 }
 
 /// Los grupos por canal en chips compactos, con la cifra ámbar de lo sin
-/// leer de cada uno. La fila mide el área táctil del piloto (56, 72 en el
+/// leer de cada uno. La fila mide el área táctil del operador (56, 72 en el
 /// oscuro de campo) aunque la píldora visible sea chica.
 class _Grupos extends StatelessWidget {
   const _Grupos({required this.estado});

@@ -126,7 +126,7 @@ Future<void> montar(
   required DependenciasCliente dependencias,
   Variante variante = Variante.base,
   bool reducirMovimiento = false,
-  Flavor flavor = Flavor.piloto,
+  Flavor flavor = Flavor.operador,
 }) async {
   ConfiguracionMapa.teselas = false;
   tester.view.physicalSize = variante.tamano;

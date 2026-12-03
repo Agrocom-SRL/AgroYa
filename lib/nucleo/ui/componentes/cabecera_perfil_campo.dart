@@ -14,7 +14,7 @@ import '../tokens_campo.dart';
 /// [accion] (derecha). Es lo único que lleva el verde a todo el ancho; el
 /// resto del perfil va sobre el fondo neutro.
 ///
-/// En claro, cliente y piloto comparten la misma cabecera: green-900 con
+/// En claro, cliente y operador comparten la misma cabecera: green-900 con
 /// la textura de pasto y la foto bajo un velo suave (decisión del dueño,
 /// 2026-11-30). En el oscuro de las dos apps el velo es
 /// [ColoresCampo.veloPastoOscuro], un verde casi negro que oscurece el pasto
@@ -303,7 +303,7 @@ class ContenidoPerfilCampo extends StatelessWidget {
 
 /// Píldora compacta de la cabecera: ícono y texto sobre un fondo claro
 /// translúcido oscuro, que conserva el contraste sobre la foto (p. ej.
-/// «Aprobado»). En el oscuro de campo del piloto el fondo no intenso es la
+/// «Aprobado»). En el oscuro de campo del operador el fondo no intenso es la
 /// cabecera sólida.
 class InsigniaCabeceraCampo extends StatelessWidget {
   const InsigniaCabeceraCampo({
@@ -331,9 +331,9 @@ class InsigniaCabeceraCampo extends StatelessWidget {
         ? (paleta.brillo == Brightness.dark
               ? ColoresCampo.insigniaAprobadoOscuro
               : ColoresCampo.insigniaAprobadoClaro)
-        // En el oscuro de campo del piloto, sólida: el blanco sobre la cabecera es AAA aunque
+        // En el oscuro de campo del operador, sólida: el blanco sobre la cabecera es AAA aunque
         // debajo haya cielo claro en la foto.
-        : context.temaCampo.flavor == Flavor.piloto &&
+        : context.temaCampo.flavor == Flavor.operador &&
               paleta.brillo == Brightness.dark
         ? paleta.cabecera
         : paleta.cabecera.withValues(alpha: 0.7);

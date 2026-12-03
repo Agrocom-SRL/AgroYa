@@ -1,5 +1,5 @@
 import 'package:agrocom_field/l10n/app_localizations_es.dart';
-// Contratos del piloto, ingreso y registro, en modo campo: comportamiento, estados, texto al 200 % y goldens.
+// Contratos del operador, ingreso y registro, en modo campo: comportamiento, estados, texto al 200 % y goldens.
 
 import 'dart:typed_data';
 
@@ -434,10 +434,10 @@ void main() {
         envoltorios: [conAcceso],
       );
       await esperar(tester);
-      await tester.tap(find.byKey(const Key('portada-piloto-registro')));
+      await tester.tap(find.byKey(const Key('portada-operador-registro')));
       await tester.pumpAndSettle();
-      expect(find.text('Registro de piloto'), findsOneWidget);
-      await tester.tap(find.byKey(const Key('registro-piloto-cerrar')));
+      expect(find.text('Registro de operador'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('registro-operador-cerrar')));
       await tester.pumpAndSettle();
       expect(find.text('Ingresa a tu cuenta'), findsOneWidget);
     });
@@ -469,17 +469,17 @@ void main() {
       );
       await tester.tap(find.text('abrir'));
       await tester.pumpAndSettle();
-      expect(find.text('Registro de piloto'), findsOneWidget);
+      expect(find.text('Registro de operador'), findsOneWidget);
       // En el primer paso no hay flecha: solo la ✕.
-      expect(find.byKey(const Key('registro-piloto-atras')), findsNothing);
-      final cerrar = find.byKey(const Key('registro-piloto-cerrar'));
+      expect(find.byKey(const Key('registro-operador-atras')), findsNothing);
+      final cerrar = find.byKey(const Key('registro-operador-cerrar'));
       expect(
         tester.getSize(cerrar).height,
         greaterThanOrEqualTo(ObjetivoTactilCampo.guantes),
       );
       await tester.tap(cerrar);
       await tester.pumpAndSettle();
-      expect(find.text('Registro de piloto'), findsNothing);
+      expect(find.text('Registro de operador'), findsNothing);
       expect(find.text('abrir'), findsOneWidget);
     });
   });

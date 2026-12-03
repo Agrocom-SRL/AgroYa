@@ -4,14 +4,14 @@ import 'package:flutter_test/flutter_test.dart';
 
 /// Permisos por flavor (docs/seguridad/permisos.md). Google Play penaliza los
 /// permisos declarados y no usados: el cliente no usa ubicación, linterna ni
-/// avisos locales, y esos permisos viven solo en `src/piloto`. Lee los
+/// avisos locales, y esos permisos viven solo en `src/operador`. Lee los
 /// manifiestos fuente (el fusionado depende de los plugins y de un build).
 void main() {
   String leer(String ruta) => File(ruta).readAsStringSync();
 
   final principal = leer('android/app/src/main/AndroidManifest.xml');
   final cliente = leer('android/app/src/cliente/AndroidManifest.xml');
-  final piloto = leer('android/app/src/piloto/AndroidManifest.xml');
+  final operador = leer('android/app/src/operador/AndroidManifest.xml');
 
   /// Nombres de `<uses-permission>` declarados, sin los que llevan
   /// `tools:node="remove"` (esos los quita el fusionador de manifiestos).
@@ -75,9 +75,9 @@ void main() {
     );
   });
 
-  test('el piloto declara ubicación, avisos y linterna opcional', () {
+  test('el operador declara ubicación, avisos y linterna opcional', () {
     expect(
-      declarados(piloto),
+      declarados(operador),
       containsAll({
         'android.permission.ACCESS_COARSE_LOCATION',
         'android.permission.ACCESS_FINE_LOCATION',
@@ -85,24 +85,24 @@ void main() {
       }),
     );
     expect(
-      declarados(piloto),
+      declarados(operador),
       isNot(contains('android.permission.ACCESS_BACKGROUND_LOCATION')),
     );
-    expect(piloto, contains('android.hardware.camera.flash'));
-    expect(piloto, contains('android:required="false"'));
+    expect(operador, contains('android.hardware.camera.flash'));
+    expect(operador, contains('android:required="false"'));
   });
 
   test(
     'CAMERA solo está en el manifest común; nadie declara almacenamiento amplio',
     () {
-      for (final conComentarios in [cliente, piloto]) {
+      for (final conComentarios in [cliente, operador]) {
         final manifest = conComentarios.replaceAll(
           RegExp(r'<!--.*?-->', dotAll: true),
           '',
         );
         expect(manifest, isNot(contains('android.permission.CAMERA')));
       }
-      for (final conComentarios in [principal, cliente, piloto]) {
+      for (final conComentarios in [principal, cliente, operador]) {
         final manifest = conComentarios.replaceAll(
           RegExp(r'<!--.*?-->', dotAll: true),
           '',
@@ -132,7 +132,7 @@ void main() {
         expect(texto, isNotNull);
         expect(texto!.length, greaterThan(40));
         expect(texto, isNot(contains('Agrocom Field')));
-        expect(texto, startsWith('DronAgro'));
+        expect(texto, startsWith('AgroYa'));
       });
     }
 

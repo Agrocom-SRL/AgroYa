@@ -685,7 +685,7 @@ abstract class AppLocalizations {
   /// No description provided for @nuevaPropiedadTerrenoAyuda.
   ///
   /// In es, this message translates to:
-  /// **'Árboles, postes o cables que el piloto debe esquivar.'**
+  /// **'Árboles, postes o cables que el operador debe esquivar.'**
   String get nuevaPropiedadTerrenoAyuda;
 
   /// No description provided for @nuevaPropiedadDistancia.
@@ -736,11 +736,11 @@ abstract class AppLocalizations {
   /// **'No pudimos guardar la propiedad. Vuelve a intentarlo en un momento.'**
   String get nuevaPropiedadErrorGeneral;
 
-  /// No description provided for @perfilProveedorRolPiloto.
+  /// No description provided for @perfilProveedorRolOperador.
   ///
   /// In es, this message translates to:
-  /// **'Piloto'**
-  String get perfilProveedorRolPiloto;
+  /// **'Operador'**
+  String get perfilProveedorRolOperador;
 
   /// No description provided for @perfilProveedorAjustes.
   ///
@@ -847,7 +847,7 @@ abstract class AppLocalizations {
   /// No description provided for @perfilPublicoTitulo.
   ///
   /// In es, this message translates to:
-  /// **'Perfil del piloto'**
+  /// **'Perfil del operador'**
   String get perfilPublicoTitulo;
 
   /// No description provided for @perfilPublicoOfertaPara.
@@ -895,7 +895,7 @@ abstract class AppLocalizations {
   /// No description provided for @perfilPublicoSinDron.
   ///
   /// In es, this message translates to:
-  /// **'Este piloto aún no muestra su dron.'**
+  /// **'Este operador aún no muestra su dron.'**
   String get perfilPublicoSinDron;
 
   /// No description provided for @perfilPublicoSuOferta.
@@ -937,7 +937,7 @@ abstract class AppLocalizations {
   /// No description provided for @contactosIntro.
   ///
   /// In es, this message translates to:
-  /// **'El piloto que elijas ve a la persona de contacto de cada solicitud, con su cargo, solo después de adjudicarla.'**
+  /// **'El operador que elijas ve a la persona de contacto de cada solicitud, con su cargo, solo después de adjudicarla.'**
   String get contactosIntro;
 
   /// No description provided for @contactosPrincipal.
@@ -1081,7 +1081,7 @@ abstract class AppLocalizations {
   /// No description provided for @contactosEmpresaPublicarAyuda.
   ///
   /// In es, this message translates to:
-  /// **'El piloto elegido verá a quién llamar.'**
+  /// **'El operador elegido verá a quién llamar.'**
   String get contactosEmpresaPublicarAyuda;
 
   /// No description provided for @registroEmpresaInterruptor.
@@ -1159,7 +1159,7 @@ abstract class AppLocalizations {
   /// No description provided for @registroLegalMayorDeEdadFalta.
   ///
   /// In es, this message translates to:
-  /// **'Para usar DronAgro debes ser mayor de {edad} años.'**
+  /// **'Para usar AgroYa debes ser mayor de {edad} años.'**
   String registroLegalMayorDeEdadFalta(int edad);
 
   /// No description provided for @registroLegalAcepto.
@@ -1261,7 +1261,7 @@ abstract class AppLocalizations {
   /// No description provided for @chatTitulo.
   ///
   /// In es, this message translates to:
-  /// **'Chat con el piloto'**
+  /// **'Chat con el operador'**
   String get chatTitulo;
 
   /// No description provided for @chatHoy.
@@ -1291,7 +1291,7 @@ abstract class AppLocalizations {
   /// No description provided for @chatVacioDetalle.
   ///
   /// In es, this message translates to:
-  /// **'Escríbele al piloto para coordinar el día de la visita y los accesos al lote.'**
+  /// **'Escríbele al operador para coordinar el día de la visita y los accesos al lote.'**
   String get chatVacioDetalle;
 
   /// No description provided for @chatSinConexionAviso.
@@ -1378,11 +1378,11 @@ abstract class AppLocalizations {
   /// **'Tú'**
   String get chatAutorTu;
 
-  /// No description provided for @chatAutorPiloto.
+  /// No description provided for @chatAutorOperador.
   ///
   /// In es, this message translates to:
-  /// **'Piloto'**
-  String get chatAutorPiloto;
+  /// **'Operador'**
+  String get chatAutorOperador;
 
   /// No description provided for @chatMensajeSemantica.
   ///
@@ -1396,11 +1396,11 @@ abstract class AppLocalizations {
   /// **'{autor}, {hora}: foto. {pie}'**
   String chatFotoSemantica(String autor, String hora, String pie);
 
-  /// No description provided for @contactoPilotoTitulo.
+  /// No description provided for @contactoOperadorTitulo.
   ///
   /// In es, this message translates to:
   /// **'Persona de contacto'**
-  String get contactoPilotoTitulo;
+  String get contactoOperadorTitulo;
 
   /// No description provided for @estadoReintentarAhora.
   ///
@@ -1573,7 +1573,7 @@ abstract class AppLocalizations {
   /// No description provided for @componentesAgrocom.
   ///
   /// In es, this message translates to:
-  /// **'DronAgro'**
+  /// **'AgroYa'**
   String get componentesAgrocom;
 
   /// No description provided for @componentesOfertaServicioQuedanPara.
@@ -1666,11 +1666,11 @@ abstract class AppLocalizations {
   /// **', turno de responder'**
   String get componentesTurnoSufijo;
 
-  /// No description provided for @componentesPilotoMinuscula.
+  /// No description provided for @componentesOperadorMinuscula.
   ///
   /// In es, this message translates to:
-  /// **'piloto'**
-  String get componentesPilotoMinuscula;
+  /// **'operador'**
+  String get componentesOperadorMinuscula;
 
   /// No description provided for @componentesClienteMinuscula.
   ///
@@ -1678,11 +1678,11 @@ abstract class AppLocalizations {
   /// **'cliente'**
   String get componentesClienteMinuscula;
 
-  /// No description provided for @componentesPilotoMayuscula.
+  /// No description provided for @componentesOperadorMayuscula.
   ///
   /// In es, this message translates to:
-  /// **'PILOTO'**
-  String get componentesPilotoMayuscula;
+  /// **'OPERADOR'**
+  String get componentesOperadorMayuscula;
 
   /// No description provided for @componentesClienteMayuscula.
   ///
@@ -1736,9 +1736,9 @@ abstract class AppLocalizations {
   /// No description provided for @componentesOfertaSemantica.
   ///
   /// In es, this message translates to:
-  /// **'Oferta de {piloto}: {precio} bolivianos por hectárea, total {total} bolivianos{elegida}'**
+  /// **'Oferta de {operador}: {precio} bolivianos por hectárea, total {total} bolivianos{elegida}'**
   String componentesOfertaSemantica(
-    String piloto,
+    String operador,
     Object precio,
     Object total,
     String elegida,
@@ -1781,7 +1781,7 @@ abstract class AppLocalizations {
   /// No description provided for @accesoSolicitaServicioSigueVuelo.
   ///
   /// In es, this message translates to:
-  /// **'Solicita el servicio, sigue el vuelo en vivo y califica al piloto.'**
+  /// **'Solicita el servicio, sigue el vuelo en vivo y califica al operador.'**
   String get accesoSolicitaServicioSigueVuelo;
 
   /// No description provided for @accesoIngresaCuenta.
@@ -1793,7 +1793,7 @@ abstract class AppLocalizations {
   /// No description provided for @accesoSolicitaServicioSigueloVivo.
   ///
   /// In es, this message translates to:
-  /// **'Solicita un servicio y acuerda el precio con el piloto.'**
+  /// **'Solicita un servicio y acuerda el precio con el operador.'**
   String get accesoSolicitaServicioSigueloVivo;
 
   /// No description provided for @accesoUsuario.
@@ -1817,7 +1817,7 @@ abstract class AppLocalizations {
   /// No description provided for @accesoPrimeraVezAgrocom.
   ///
   /// In es, this message translates to:
-  /// **'¿Primera vez en DronAgro?'**
+  /// **'¿Primera vez en AgroYa?'**
   String get accesoPrimeraVezAgrocom;
 
   /// No description provided for @accesoCrearCuenta.
@@ -1952,11 +1952,11 @@ abstract class AppLocalizations {
   /// **'Bs/ha'**
   String get comunBsHa;
 
-  /// No description provided for @comunMensajeParaPilotoOpcional.
+  /// No description provided for @comunMensajeParaOperadorOpcional.
   ///
   /// In es, this message translates to:
-  /// **'Mensaje para el piloto (opcional)'**
-  String get comunMensajeParaPilotoOpcional;
+  /// **'Mensaje para el operador (opcional)'**
+  String get comunMensajeParaOperadorOpcional;
 
   /// No description provided for @comunAvanceSolicitud.
   ///
@@ -2045,7 +2045,7 @@ abstract class AppLocalizations {
   /// No description provided for @inicioAyudaCliente.
   ///
   /// In es, this message translates to:
-  /// **'Publica tu solicitud y recibe ofertas de pilotos.'**
+  /// **'Publica tu solicitud y recibe ofertas de operadores.'**
   String get inicioAyudaCliente;
 
   /// No description provided for @inicioQueQuieresFumigar.
@@ -2273,7 +2273,7 @@ abstract class AppLocalizations {
   /// No description provided for @inicioTocaPublicarLoteMarca.
   ///
   /// In es, this message translates to:
-  /// **'Toca «Publicar solicitud», marca tu terreno y compara las ofertas de los pilotos.'**
+  /// **'Toca «Publicar solicitud», marca tu terreno y compara las ofertas de los operadores.'**
   String get inicioTocaPublicarLoteMarca;
 
   /// No description provided for @inicioDescartarAviso.
@@ -2321,7 +2321,7 @@ abstract class AppLocalizations {
   /// No description provided for @ofertasQuedanAcordadosPorHectarea.
   ///
   /// In es, this message translates to:
-  /// **'Quedan acordados {precioHa} por hectárea ({montoEstimado} estimados). Las demás ofertas se cierran y el piloto recibe tu contacto.'**
+  /// **'Quedan acordados {precioHa} por hectárea ({montoEstimado} estimados). Las demás ofertas se cierran y el operador recibe tu contacto.'**
   String ofertasQuedanAcordadosPorHectarea(
     String precioHa,
     String montoEstimado,
@@ -2333,17 +2333,17 @@ abstract class AppLocalizations {
   /// **'Volver'**
   String get ofertasVolver;
 
-  /// No description provided for @ofertasElegirPiloto.
+  /// No description provided for @ofertasElegirOperador.
   ///
   /// In es, this message translates to:
-  /// **'Elegir piloto'**
-  String get ofertasElegirPiloto;
+  /// **'Elegir operador'**
+  String get ofertasElegirOperador;
 
-  /// No description provided for @ofertasPideProponPrecioPiloto.
+  /// No description provided for @ofertasPideProponPrecioOperador.
   ///
   /// In es, this message translates to:
-  /// **'Pide {precioHa}/ha. Propón tu precio; el piloto puede aceptar o responder.'**
-  String ofertasPideProponPrecioPiloto(String precioHa);
+  /// **'Pide {precioHa}/ha. Propón tu precio; el operador puede aceptar o responder.'**
+  String ofertasPideProponPrecioOperador(String precioHa);
 
   /// No description provided for @ofertasSinConexionVesUltimo.
   ///
@@ -2393,11 +2393,11 @@ abstract class AppLocalizations {
   /// **'Todavía no hay ofertas'**
   String get ofertasTodaviaHayOfertas;
 
-  /// No description provided for @ofertasLosPilotosZonaVen.
+  /// No description provided for @ofertasLosOperadoresZonaVen.
   ///
   /// In es, this message translates to:
-  /// **'Los pilotos de la zona ya ven tu solicitud. Cuando alguno ofrezca, te avisamos. Si tarda, puedes subir tu precio.'**
-  String get ofertasLosPilotosZonaVen;
+  /// **'Los operadores de la zona ya ven tu solicitud. Cuando alguno ofrezca, te avisamos. Si tarda, puedes subir tu precio.'**
+  String get ofertasLosOperadoresZonaVen;
 
   /// No description provided for @ofertasFoto.
   ///
@@ -2441,11 +2441,11 @@ abstract class AppLocalizations {
   /// **'Vuelve a «Solicitudes» y ábrelo de nuevo.'**
   String get seguimientoVuelveSolicitudesAbreloNuevo;
 
-  /// No description provided for @seguimientoCalificarPiloto.
+  /// No description provided for @seguimientoCalificarOperador.
   ///
   /// In es, this message translates to:
-  /// **'Calificar al piloto'**
-  String get seguimientoCalificarPiloto;
+  /// **'Calificar al operador'**
+  String get seguimientoCalificarOperador;
 
   /// No description provided for @seguimientoSinConexionVesUltimo.
   ///
@@ -2453,11 +2453,11 @@ abstract class AppLocalizations {
   /// **'Sin conexión. Ves lo último que cargamos; puede estar desactualizado.'**
   String get seguimientoSinConexionVesUltimo;
 
-  /// No description provided for @seguimientoPilotoConfirmado.
+  /// No description provided for @seguimientoOperadorConfirmado.
   ///
   /// In es, this message translates to:
-  /// **'Piloto confirmado'**
-  String get seguimientoPilotoConfirmado;
+  /// **'Operador confirmado'**
+  String get seguimientoOperadorConfirmado;
 
   /// No description provided for @seguimientoFoto.
   ///
@@ -2465,11 +2465,11 @@ abstract class AppLocalizations {
   /// **'Foto de {nombre}'**
   String seguimientoFoto(String nombre);
 
-  /// No description provided for @seguimientoPiloto.
+  /// No description provided for @seguimientoOperador.
   ///
   /// In es, this message translates to:
-  /// **'Tu piloto'**
-  String get seguimientoPiloto;
+  /// **'Tu operador'**
+  String get seguimientoOperador;
 
   /// No description provided for @seguimientoChat.
   ///
@@ -2525,11 +2525,11 @@ abstract class AppLocalizations {
   /// **'La solicitud se canceló.'**
   String get ofertasSolicitudCancelo;
 
-  /// No description provided for @ofertasElegistePilotoParaEsta.
+  /// No description provided for @ofertasElegisteOperadorParaEsta.
   ///
   /// In es, this message translates to:
-  /// **'Ya elegiste a un piloto para esta solicitud.'**
-  String get ofertasElegistePilotoParaEsta;
+  /// **'Ya elegiste a un operador para esta solicitud.'**
+  String get ofertasElegisteOperadorParaEsta;
 
   /// No description provided for @ofertasOfertasCerradas.
   ///
@@ -2555,11 +2555,11 @@ abstract class AppLocalizations {
   /// **'Tu contraoferta · R{numero}/{maximo}'**
   String ofertasContraoferta(int numero, int maximo);
 
-  /// No description provided for @ofertasEnviamosContraofertaPilotoTiene.
+  /// No description provided for @ofertasEnviamosContraofertaOperadorTiene.
   ///
   /// In es, this message translates to:
-  /// **'Enviamos tu contraoferta. El piloto tiene que responder.'**
-  String get ofertasEnviamosContraofertaPilotoTiene;
+  /// **'Enviamos tu contraoferta. El operador tiene que responder.'**
+  String get ofertasEnviamosContraofertaOperadorTiene;
 
   /// No description provided for @ofertasRechazasteOfertaLasDemas.
   ///
@@ -2681,11 +2681,11 @@ abstract class AppLocalizations {
   /// **'{motivo} Actualizamos la lista.'**
   String ofertasActualizamosLista(String motivo);
 
-  /// No description provided for @seguimientoElPiloto.
+  /// No description provided for @seguimientoElOperador.
   ///
   /// In es, this message translates to:
-  /// **'El piloto'**
-  String get seguimientoElPiloto;
+  /// **'El operador'**
+  String get seguimientoElOperador;
 
   /// No description provided for @solicitarHectareasFumigar.
   ///
@@ -2858,7 +2858,7 @@ abstract class AppLocalizations {
   /// No description provided for @solicitarDistanciaAyuda.
   ///
   /// In es, this message translates to:
-  /// **'Opcional. Ayuda al piloto a calcular su traslado.'**
+  /// **'Opcional. Ayuda al operador a calcular su traslado.'**
   String get solicitarDistanciaAyuda;
 
   /// No description provided for @solicitarDistanciaError.
@@ -2990,7 +2990,7 @@ abstract class AppLocalizations {
   /// No description provided for @solicitudesLasOfertasQueRecibiste.
   ///
   /// In es, this message translates to:
-  /// **'Las ofertas que ya recibiste no cambian; los pilotos que negocian contigo reciben una notificación.'**
+  /// **'Las ofertas que ya recibiste no cambian; los operadores que negocian contigo reciben una notificación.'**
   String get solicitudesLasOfertasQueRecibiste;
 
   /// No description provided for @solicitudesVerLasOfertas.
@@ -3005,11 +3005,11 @@ abstract class AppLocalizations {
   /// **'Ver contrato y chat'**
   String get solicitudesVerSeguimientoChat;
 
-  /// No description provided for @solicitudesCalificarPiloto.
+  /// No description provided for @solicitudesCalificarOperador.
   ///
   /// In es, this message translates to:
-  /// **'Calificar al piloto'**
-  String get solicitudesCalificarPiloto;
+  /// **'Calificar al operador'**
+  String get solicitudesCalificarOperador;
 
   /// No description provided for @solicitudesVolverAbrirSolicitud.
   ///
@@ -3081,11 +3081,11 @@ abstract class AppLocalizations {
   /// **'¿Cancelar la solicitud?'**
   String get solicitudesCancelarSolicitud2;
 
-  /// No description provided for @solicitudesGratisLosPilotosCon.
+  /// No description provided for @solicitudesGratisLosOperadoresCon.
   ///
   /// In es, this message translates to:
-  /// **'Es gratis. Los pilotos con ofertas verán que se cerró.'**
-  String get solicitudesGratisLosPilotosCon;
+  /// **'Es gratis. Los operadores con ofertas verán que se cerró.'**
+  String get solicitudesGratisLosOperadoresCon;
 
   /// No description provided for @solicitudesMotivo.
   ///
@@ -3132,7 +3132,7 @@ abstract class AppLocalizations {
   /// No description provided for @solicitudesFumigadoConAgrocom.
   ///
   /// In es, this message translates to:
-  /// **'Fumigado con DronAgro'**
+  /// **'Fumigado con AgroYa'**
   String get solicitudesFumigadoConAgrocom;
 
   /// No description provided for @solicitarQueLoteFumigamos.
@@ -3621,16 +3621,16 @@ abstract class AppLocalizations {
   /// **'Todavía no hay servicios terminados'**
   String get solicitudesTodaviaHayServiciosTerminados;
 
-  /// No description provided for @solicitudesCuandoPilotoTerminaQueda.
+  /// No description provided for @solicitudesCuandoOperadorTerminaQueda.
   ///
   /// In es, this message translates to:
   /// **'Cuando un servicio termina, queda guardado aquí con el monto acordado.'**
-  String get solicitudesCuandoPilotoTerminaQueda;
+  String get solicitudesCuandoOperadorTerminaQueda;
 
   /// No description provided for @solicitudesPublicaLoteComparaLas.
   ///
   /// In es, this message translates to:
-  /// **'Publica un lote, compara las ofertas de los pilotos y elige.'**
+  /// **'Publica un lote, compara las ofertas de los operadores y elige.'**
   String get solicitudesPublicaLoteComparaLas;
 
   /// No description provided for @solicitarErrorHectareasVacio.
@@ -3756,7 +3756,7 @@ abstract class AppLocalizations {
   /// No description provided for @publicarSugerenciaUrgente.
   ///
   /// In es, this message translates to:
-  /// **'¿Es urgente? Márcalo para avisar más seguido a los pilotos.'**
+  /// **'¿Es urgente? Márcalo para avisar más seguido a los operadores.'**
   String get publicarSugerenciaUrgente;
 
   /// No description provided for @publicarMarcarUrgente.
@@ -3774,7 +3774,7 @@ abstract class AppLocalizations {
   /// No description provided for @publicarUrgenteAyuda.
   ///
   /// In es, this message translates to:
-  /// **'Avisaremos a los pilotos más seguido y verán que es urgente. No cambia el precio: lo acuerdas con el piloto.'**
+  /// **'Avisaremos a los operadores más seguido y verán que es urgente. No cambia el precio: lo acuerdas con el operador.'**
   String get publicarUrgenteAyuda;
 
   /// No description provided for @publicarFechaLimite.
@@ -3870,7 +3870,7 @@ abstract class AppLocalizations {
   /// No description provided for @publicarPrecioAyuda.
   ///
   /// In es, this message translates to:
-  /// **'Los pilotos pueden aceptar o contraofertar. Tú eliges.'**
+  /// **'Los operadores pueden aceptar o contraofertar. Tú eliges.'**
   String get publicarPrecioAyuda;
 
   /// No description provided for @publicarJustificacion.
@@ -3930,7 +3930,7 @@ abstract class AppLocalizations {
   /// No description provided for @publicarConfirmacionTexto.
   ///
   /// In es, this message translates to:
-  /// **'Te avisaremos cuando lleguen ofertas de pilotos. Puedes negociar con hasta 3 a la vez.'**
+  /// **'Te avisaremos cuando lleguen ofertas de operadores. Puedes negociar con hasta 3 a la vez.'**
   String get publicarConfirmacionTexto;
 
   /// No description provided for @publicarConfirmacionResumen.
@@ -4072,7 +4072,7 @@ abstract class AppLocalizations {
   /// No description provided for @accesoPortadaPublicaDetalle.
   ///
   /// In es, this message translates to:
-  /// **'Marca el área, define tu precio por hectárea y recibe ofertas de pilotos cercanos.'**
+  /// **'Marca el área, define tu precio por hectárea y recibe ofertas de operadores cercanos.'**
   String get accesoPortadaPublicaDetalle;
 
   /// No description provided for @accesoPortadaNegociaTitulo.
@@ -4084,7 +4084,7 @@ abstract class AppLocalizations {
   /// No description provided for @accesoPortadaNegociaDetalle.
   ///
   /// In es, this message translates to:
-  /// **'Cada piloto acepta tu precio o contraoferta. Tú eliges con quién trabajar.'**
+  /// **'Cada operador acepta tu precio o contraoferta. Tú eliges con quién trabajar.'**
   String get accesoPortadaNegociaDetalle;
 
   /// No description provided for @accesoPortadaPagasTitulo.
@@ -4096,7 +4096,7 @@ abstract class AppLocalizations {
   /// No description provided for @accesoPortadaPagasDetalle.
   ///
   /// In es, this message translates to:
-  /// **'Monto = hectáreas × precio acordado. El pago es directo con el piloto.'**
+  /// **'Monto = hectáreas × precio acordado. El pago es directo con el operador.'**
   String get accesoPortadaPagasDetalle;
 
   /// No description provided for @historialMesEne.
@@ -4177,11 +4177,11 @@ abstract class AppLocalizations {
   /// **'Ver {cantidad, plural, =1{1 oferta} other{{cantidad} ofertas}}'**
   String solicitudesVerOfertas(int cantidad);
 
-  /// No description provided for @solicitudesPilotosOfertaron.
+  /// No description provided for @solicitudesOperadoresOfertaron.
   ///
   /// In es, this message translates to:
-  /// **'{cantidad, plural, =1{1 piloto ofertó} other{{cantidad} pilotos ofertaron}}. Compáralas y elige la que prefieras.'**
-  String solicitudesPilotosOfertaron(int cantidad);
+  /// **'{cantidad, plural, =1{1 operador ofertó} other{{cantidad} operadores ofertaron}}. Compáralas y elige la que prefieras.'**
+  String solicitudesOperadoresOfertaron(int cantidad);
 
   /// No description provided for @solicitudesComentarioEntreComillas.
   ///
@@ -4282,7 +4282,7 @@ abstract class AppLocalizations {
   /// No description provided for @terrenosAgregaFotosDelEstado.
   ///
   /// In es, this message translates to:
-  /// **'Agrega fotos del estado del terreno: el piloto las ve antes de ofertar y ajusta mejor su precio.'**
+  /// **'Agrega fotos del estado del terreno: el operador las ve antes de ofertar y ajusta mejor su precio.'**
   String get terrenosAgregaFotosDelEstado;
 
   /// No description provided for @terrenosSubenCuandoPubliquesSolicitud.
@@ -4291,11 +4291,11 @@ abstract class AppLocalizations {
   /// **'Se suben cuando publiques la solicitud.'**
   String get terrenosSubenCuandoPubliquesSolicitud;
 
-  /// No description provided for @terrenosPilotoLasAntesOfertar.
+  /// No description provided for @terrenosOperadorLasAntesOfertar.
   ///
   /// In es, this message translates to:
-  /// **'El piloto las ve antes de ofertar.'**
-  String get terrenosPilotoLasAntesOfertar;
+  /// **'El operador las ve antes de ofertar.'**
+  String get terrenosOperadorLasAntesOfertar;
 
   /// No description provided for @terrenosTomarUnaFoto.
   ///
@@ -4378,13 +4378,13 @@ abstract class AppLocalizations {
   /// No description provided for @marketplaceAccesoPublicaLoteRecibeOfertas.
   ///
   /// In es, this message translates to:
-  /// **'Publica tu lote, recibe ofertas de pilotos y elige. El pago es directo con el piloto.'**
+  /// **'Publica tu lote, recibe ofertas de operadores y elige. El pago es directo con el operador.'**
   String get marketplaceAccesoPublicaLoteRecibeOfertas;
 
   /// No description provided for @marketplaceAccesoComoVasUsarAgrocom.
   ///
   /// In es, this message translates to:
-  /// **'¿Cómo vas a usar DronAgro?'**
+  /// **'¿Cómo vas a usar AgroYa?'**
   String get marketplaceAccesoComoVasUsarAgrocom;
 
   /// No description provided for @marketplaceAccesoEligeRol.
@@ -4778,11 +4778,11 @@ abstract class AppLocalizations {
   /// **'Ingresar'**
   String get proveedorAccesoEntrar;
 
-  /// No description provided for @proveedorAccesoSoyPilotoQuieroRegistrarme.
+  /// No description provided for @proveedorAccesoSoyOperadorQuieroRegistrarme.
   ///
   /// In es, this message translates to:
-  /// **'Soy piloto y quiero registrarme'**
-  String get proveedorAccesoSoyPilotoQuieroRegistrarme;
+  /// **'Soy operador y quiero registrarme'**
+  String get proveedorAccesoSoyOperadorQuieroRegistrarme;
 
   /// No description provided for @proveedorAccesoDatosPersonales.
   ///
@@ -4892,11 +4892,11 @@ abstract class AppLocalizations {
   /// **'Ancho de pasada (metros)'**
   String get proveedorAccesoAnchoPasadaMetros;
 
-  /// No description provided for @proveedorAccesoRegistroPiloto.
+  /// No description provided for @proveedorAccesoRegistroOperador.
   ///
   /// In es, this message translates to:
-  /// **'Registro de piloto'**
-  String get proveedorAccesoRegistroPiloto;
+  /// **'Registro de operador'**
+  String get proveedorAccesoRegistroOperador;
 
   /// No description provided for @proveedorAccesoPasoAnterior.
   ///
@@ -6332,11 +6332,11 @@ abstract class AppLocalizations {
   /// **'Esa oferta ya no está vigente: el cliente respondió o venció. Actualizamos tu lista.'**
   String get proveedorNegociacionEsaOfertaEstaVigente;
 
-  /// No description provided for @proveedorNegociacionClienteEligioOtroPiloto.
+  /// No description provided for @proveedorNegociacionClienteEligioOtroOperador.
   ///
   /// In es, this message translates to:
-  /// **'El cliente ya eligió a otro piloto para esta solicitud.'**
-  String get proveedorNegociacionClienteEligioOtroPiloto;
+  /// **'El cliente ya eligió a otro operador para esta solicitud.'**
+  String get proveedorNegociacionClienteEligioOtroOperador;
 
   /// No description provided for @proveedorNegociacionEquipoEstaDisponiblePara.
   ///
@@ -6520,7 +6520,7 @@ abstract class AppLocalizations {
   /// No description provided for @accesoRolClienteDetalle.
   ///
   /// In es, this message translates to:
-  /// **'Publico lotes y elijo al piloto'**
+  /// **'Publico lotes y elijo al operador'**
   String get accesoRolClienteDetalle;
 
   /// No description provided for @accesoRolClienteBoton.
@@ -6529,23 +6529,23 @@ abstract class AppLocalizations {
   /// **'cliente'**
   String get accesoRolClienteBoton;
 
-  /// No description provided for @accesoRolPiloto.
+  /// No description provided for @accesoRolOperador.
   ///
   /// In es, this message translates to:
-  /// **'Piloto'**
-  String get accesoRolPiloto;
+  /// **'Operador'**
+  String get accesoRolOperador;
 
-  /// No description provided for @accesoRolPilotoDetalle.
+  /// No description provided for @accesoRolOperadorDetalle.
   ///
   /// In es, this message translates to:
   /// **'Busco lotes y negocio el precio'**
-  String get accesoRolPilotoDetalle;
+  String get accesoRolOperadorDetalle;
 
-  /// No description provided for @accesoRolPilotoBoton.
+  /// No description provided for @accesoRolOperadorBoton.
   ///
   /// In es, this message translates to:
-  /// **'piloto'**
-  String get accesoRolPilotoBoton;
+  /// **'operador'**
+  String get accesoRolOperadorBoton;
 
   /// No description provided for @proveedorNegociacionVenceHoySufijo.
   ///
@@ -6688,7 +6688,7 @@ abstract class AppLocalizations {
   /// No description provided for @biometriaMotivoDesbloqueo.
   ///
   /// In es, this message translates to:
-  /// **'Confirma que eres tú para abrir DronAgro'**
+  /// **'Confirma que eres tú para abrir AgroYa'**
   String get biometriaMotivoDesbloqueo;
 
   /// No description provided for @biometriaMotivoActivar.
@@ -6712,7 +6712,7 @@ abstract class AppLocalizations {
   /// No description provided for @biometriaAjusteDetalle.
   ///
   /// In es, this message translates to:
-  /// **'Al abrir la app te pedimos tu huella o rostro en vez de ingresar directo. No se envía a DronAgro.'**
+  /// **'Al abrir la app te pedimos tu huella o rostro en vez de ingresar directo. No se envía a AgroYa.'**
   String get biometriaAjusteDetalle;
 
   /// No description provided for @biometriaAjusteSinRegistrar.
@@ -7516,14 +7516,14 @@ abstract class AppLocalizations {
   /// No description provided for @marcaNombre.
   ///
   /// In es, this message translates to:
-  /// **'DronAgro'**
+  /// **'AgroYa'**
   String get marcaNombre;
 
-  /// No description provided for @marcaDistintivoPiloto.
+  /// No description provided for @marcaDistintivoOperador.
   ///
   /// In es, this message translates to:
-  /// **'Piloto'**
-  String get marcaDistintivoPiloto;
+  /// **'Operador'**
+  String get marcaDistintivoOperador;
 
   /// No description provided for @marcaDistintivoCliente.
   ///
@@ -7531,29 +7531,29 @@ abstract class AppLocalizations {
   /// **'Cliente'**
   String get marcaDistintivoCliente;
 
-  /// No description provided for @marcaEtiquetaPiloto.
+  /// No description provided for @marcaEtiquetaOperador.
   ///
   /// In es, this message translates to:
-  /// **'DronAgro, app para pilotos'**
-  String get marcaEtiquetaPiloto;
+  /// **'AgroYa, app para operadores'**
+  String get marcaEtiquetaOperador;
 
   /// No description provided for @marcaEtiquetaCliente.
   ///
   /// In es, this message translates to:
-  /// **'DronAgro, app para clientes'**
+  /// **'AgroYa, app para clientes'**
   String get marcaEtiquetaCliente;
 
-  /// No description provided for @portadaPilotoLema.
+  /// No description provided for @portadaOperadorLema.
   ///
   /// In es, this message translates to:
-  /// **'Tu trabajo como piloto, también en el lote sin señal'**
-  String get portadaPilotoLema;
+  /// **'Tu trabajo como operador, también en el lote sin señal'**
+  String get portadaOperadorLema;
 
-  /// No description provided for @portadaPilotoPanelDetalle.
+  /// No description provided for @portadaOperadorPanelDetalle.
   ///
   /// In es, this message translates to:
   /// **'Ofrece tu precio por hectárea, registra el trabajo en el lote y recibe tus calificaciones.'**
-  String get portadaPilotoPanelDetalle;
+  String get portadaOperadorPanelDetalle;
 
   /// No description provided for @proveedorAccesoRegistrate.
   ///
@@ -7627,41 +7627,41 @@ abstract class AppLocalizations {
   /// **'Cerrar el registro'**
   String get proveedorRegistroCerrar;
 
-  /// No description provided for @capacidadesTituloPiloto.
+  /// No description provided for @capacidadesTituloOperador.
   ///
   /// In es, this message translates to:
-  /// **'Qué puedes hacer como piloto'**
-  String get capacidadesTituloPiloto;
+  /// **'Qué puedes hacer como operador'**
+  String get capacidadesTituloOperador;
 
-  /// No description provided for @capacidadesPilotoMapa.
+  /// No description provided for @capacidadesOperadorMapa.
   ///
   /// In es, this message translates to:
   /// **'Mira en el mapa las solicitudes abiertas, con el lote, las hectáreas y las fotos del terreno.'**
-  String get capacidadesPilotoMapa;
+  String get capacidadesOperadorMapa;
 
-  /// No description provided for @capacidadesPilotoOfertar.
+  /// No description provided for @capacidadesOperadorOfertar.
   ///
   /// In es, this message translates to:
   /// **'Ofrece tu precio por hectárea con tu dron, o contraoferta al cliente.'**
-  String get capacidadesPilotoOfertar;
+  String get capacidadesOperadorOfertar;
 
-  /// No description provided for @capacidadesPilotoSinSenal.
+  /// No description provided for @capacidadesOperadorSinSenal.
   ///
   /// In es, this message translates to:
   /// **'Habla con el cliente por el chat y consulta los datos de tu contrato.'**
-  String get capacidadesPilotoSinSenal;
+  String get capacidadesOperadorSinSenal;
 
-  /// No description provided for @capacidadesPilotoRegistro.
+  /// No description provided for @capacidadesOperadorRegistro.
   ///
   /// In es, this message translates to:
   /// **'Pasa a «En trabajo» a mano y rescinde el contrato si hace falta.'**
-  String get capacidadesPilotoRegistro;
+  String get capacidadesOperadorRegistro;
 
-  /// No description provided for @capacidadesPilotoCalificaciones.
+  /// No description provided for @capacidadesOperadorCalificaciones.
   ///
   /// In es, this message translates to:
   /// **'Consulta las calificaciones que recibes y califica al cliente.'**
-  String get capacidadesPilotoCalificaciones;
+  String get capacidadesOperadorCalificaciones;
 
   /// No description provided for @capacidadesTituloCliente.
   ///
@@ -7684,7 +7684,7 @@ abstract class AppLocalizations {
   /// No description provided for @capacidadesClienteComparar.
   ///
   /// In es, this message translates to:
-  /// **'Compara las ofertas de los pilotos.'**
+  /// **'Compara las ofertas de los operadores.'**
   String get capacidadesClienteComparar;
 
   /// No description provided for @capacidadesClienteElegir.
@@ -7696,13 +7696,13 @@ abstract class AppLocalizations {
   /// No description provided for @capacidadesClienteSeguir.
   ///
   /// In es, this message translates to:
-  /// **'Habla con el piloto por el chat y consulta tu contrato.'**
+  /// **'Habla con el operador por el chat y consulta tu contrato.'**
   String get capacidadesClienteSeguir;
 
   /// No description provided for @capacidadesClienteCalificar.
   ///
   /// In es, this message translates to:
-  /// **'Califica al piloto al terminar.'**
+  /// **'Califica al operador al terminar.'**
   String get capacidadesClienteCalificar;
 
   /// No description provided for @notificacionCanalOfertas.
@@ -7726,7 +7726,7 @@ abstract class AppLocalizations {
   /// No description provided for @notificacionCanalSistema.
   ///
   /// In es, this message translates to:
-  /// **'Notificaciones de DronAgro'**
+  /// **'Notificaciones de AgroYa'**
   String get notificacionCanalSistema;
 
   /// No description provided for @cuentaCanalWhatsApp.
@@ -7897,17 +7897,17 @@ abstract class AppLocalizations {
   /// **'Espera a que se resuelva; después podrás eliminar tu cuenta.'**
   String get cuentaImpedimentoReclamoSalida;
 
-  /// No description provided for @cuentaImpedimentoPilotosTitulo.
+  /// No description provided for @cuentaImpedimentoOperadoresTitulo.
   ///
   /// In es, this message translates to:
-  /// **'Tu empresa tiene pilotos vinculados'**
-  String get cuentaImpedimentoPilotosTitulo;
+  /// **'Tu empresa tiene operadores vinculados'**
+  String get cuentaImpedimentoOperadoresTitulo;
 
-  /// No description provided for @cuentaImpedimentoPilotosSalida.
+  /// No description provided for @cuentaImpedimentoOperadoresSalida.
   ///
   /// In es, this message translates to:
   /// **'Libéralos o pide a un administrador de Agrocom el cambio de encargado.'**
-  String get cuentaImpedimentoPilotosSalida;
+  String get cuentaImpedimentoOperadoresSalida;
 
   /// No description provided for @cuentaSeBorra1.
   ///
@@ -8233,22 +8233,22 @@ abstract class AppLocalizations {
   /// **'Ya tienes una cuenta'**
   String get cuentaYaRegistradaTitulo;
 
-  /// No description provided for @cuentaYaRegistradaComoPiloto.
+  /// No description provided for @cuentaYaRegistradaComoOperador.
   ///
   /// In es, this message translates to:
-  /// **'Ese teléfono o documento ya está registrado como piloto. Usa la app de DronAgro que le corresponde.'**
-  String get cuentaYaRegistradaComoPiloto;
+  /// **'Ese teléfono o documento ya está registrado como operador. Usa la app de AgroYa que le corresponde.'**
+  String get cuentaYaRegistradaComoOperador;
 
   /// No description provided for @cuentaYaRegistradaComoCliente.
   ///
   /// In es, this message translates to:
-  /// **'Ese teléfono o documento ya está registrado como cliente. Usa la app de DronAgro que le corresponde.'**
+  /// **'Ese teléfono o documento ya está registrado como cliente. Usa la app de AgroYa que le corresponde.'**
   String get cuentaYaRegistradaComoCliente;
 
   /// No description provided for @cuentaYaRegistradaDetalle.
   ///
   /// In es, this message translates to:
-  /// **'Ese teléfono o documento ya está registrado en DronAgro, así que no creamos otra cuenta. Inicia sesión o recupera tu acceso.'**
+  /// **'Ese teléfono o documento ya está registrado en AgroYa, así que no creamos otra cuenta. Inicia sesión o recupera tu acceso.'**
   String get cuentaYaRegistradaDetalle;
 
   /// No description provided for @cuentaYaRegistradaRegistroIncompleto.
@@ -8716,13 +8716,13 @@ abstract class AppLocalizations {
   /// No description provided for @ofertasOrdenRecomendadoDetalle.
   ///
   /// In es, this message translates to:
-  /// **'Pilotos de Agrocom primero, luego por calificación'**
+  /// **'Operadores de Agrocom primero, luego por calificación'**
   String get ofertasOrdenRecomendadoDetalle;
 
   /// No description provided for @ofertasAlias.
   ///
   /// In es, this message translates to:
-  /// **'Piloto {letra}'**
+  /// **'Operador {letra}'**
   String ofertasAlias(String letra);
 
   /// No description provided for @ofertasTipoPropio.
@@ -8806,7 +8806,7 @@ abstract class AppLocalizations {
   /// No description provided for @ofertasNotaPrivacidad.
   ///
   /// In es, this message translates to:
-  /// **'Verás el nombre y teléfono del piloto cuando adjudiques.'**
+  /// **'Verás el nombre y teléfono del operador cuando adjudiques.'**
   String get ofertasNotaPrivacidad;
 
   /// No description provided for @ofertasConfirmarTitulo.
@@ -8818,7 +8818,7 @@ abstract class AppLocalizations {
   /// No description provided for @ofertasConfirmarDetalle.
   ///
   /// In es, this message translates to:
-  /// **'Quedan acordados {precioHa} por hectárea: unos {total} por {hectareas}. Las demás ofertas se cierran y verás el nombre y teléfono del piloto.'**
+  /// **'Quedan acordados {precioHa} por hectárea: unos {total} por {hectareas}. Las demás ofertas se cierran y verás el nombre y teléfono del operador.'**
   String ofertasConfirmarDetalle(
     String precioHa,
     String total,
@@ -8942,7 +8942,7 @@ abstract class AppLocalizations {
   /// No description provided for @contraofertaMensajeAyuda.
   ///
   /// In es, this message translates to:
-  /// **'Explica tu precio; el piloto lo lee junto a tu contraoferta.'**
+  /// **'Explica tu precio; el operador lo lee junto a tu contraoferta.'**
   String get contraofertaMensajeAyuda;
 
   /// No description provided for @contraofertaTuPrecioReferencia.
@@ -9317,203 +9317,203 @@ abstract class AppLocalizations {
   /// **'Por qué el cliente propone ese precio'**
   String get proveedorNegociacionJustificacionCliente;
 
-  /// No description provided for @pilotoMercadoAbiertas.
+  /// No description provided for @operadorMercadoAbiertas.
   ///
   /// In es, this message translates to:
   /// **'{cantidad, plural, =0{Sin solicitudes abiertas} =1{1 solicitud abierta} other{{cantidad} solicitudes abiertas}}'**
-  String pilotoMercadoAbiertas(int cantidad);
+  String operadorMercadoAbiertas(int cantidad);
 
-  /// No description provided for @pilotoMercadoVerYOfertar.
+  /// No description provided for @operadorMercadoVerYOfertar.
   ///
   /// In es, this message translates to:
   /// **'Ver y ofertar'**
-  String get pilotoMercadoVerYOfertar;
+  String get operadorMercadoVerYOfertar;
 
-  /// No description provided for @pilotoMercadoVerSolicitud.
+  /// No description provided for @operadorMercadoVerSolicitud.
   ///
   /// In es, this message translates to:
   /// **'Ver la solicitud'**
-  String get pilotoMercadoVerSolicitud;
+  String get operadorMercadoVerSolicitud;
 
-  /// No description provided for @pilotoMercadoDisponibilidad.
+  /// No description provided for @operadorMercadoDisponibilidad.
   ///
   /// In es, this message translates to:
   /// **'Tu disponibilidad: {estado}. Toca para cambiarla'**
-  String pilotoMercadoDisponibilidad(String estado);
+  String operadorMercadoDisponibilidad(String estado);
 
-  /// No description provided for @pilotoMercadoTarjetaDato.
+  /// No description provided for @operadorMercadoTarjetaDato.
   ///
   /// In es, this message translates to:
   /// **'{hectareas} · {precio}/ha'**
-  String pilotoMercadoTarjetaDato(String hectareas, String precio);
+  String operadorMercadoTarjetaDato(String hectareas, String precio);
 
-  /// No description provided for @pilotoMercadoTocaPin.
+  /// No description provided for @operadorMercadoTocaPin.
   ///
   /// In es, this message translates to:
   /// **'Toca un precio en el mapa para ver su solicitud en la lista.'**
-  String get pilotoMercadoTocaPin;
+  String get operadorMercadoTocaPin;
 
-  /// No description provided for @pilotoMercadoUrgente.
+  /// No description provided for @operadorMercadoUrgente.
   ///
   /// In es, this message translates to:
   /// **'Urgente'**
-  String get pilotoMercadoUrgente;
+  String get operadorMercadoUrgente;
 
-  /// No description provided for @pilotoMercadoUrgenteFaltan.
+  /// No description provided for @operadorMercadoUrgenteFaltan.
   ///
   /// In es, this message translates to:
   /// **'{dias, plural, =0{Urgente · vence hoy} =1{Urgente · falta 1 día} other{Urgente · faltan {dias} días}}'**
-  String pilotoMercadoUrgenteFaltan(int dias);
+  String operadorMercadoUrgenteFaltan(int dias);
 
-  /// No description provided for @pilotoMercadoOtroDepartamento.
+  /// No description provided for @operadorMercadoOtroDepartamento.
   ///
   /// In es, this message translates to:
   /// **'En otro departamento'**
-  String get pilotoMercadoOtroDepartamento;
+  String get operadorMercadoOtroDepartamento;
 
-  /// No description provided for @pilotoMercadoCargando.
+  /// No description provided for @operadorMercadoCargando.
   ///
   /// In es, this message translates to:
   /// **'Cargando las solicitudes abiertas…'**
-  String get pilotoMercadoCargando;
+  String get operadorMercadoCargando;
 
-  /// No description provided for @pilotoMercadoOcultas.
+  /// No description provided for @operadorMercadoOcultas.
   ///
   /// In es, this message translates to:
   /// **'{cantidad, plural, =0{Por ahora no hay solicitudes abiertas} =1{Hay 1 solicitud abierta que no puedes ver hasta que te aprueben} other{Hay {cantidad} solicitudes abiertas que no puedes ver hasta que te aprueben}}'**
-  String pilotoMercadoOcultas(int cantidad);
+  String operadorMercadoOcultas(int cantidad);
 
-  /// No description provided for @pilotoMercadoOcultasDetalle.
+  /// No description provided for @operadorMercadoOcultasDetalle.
   ///
   /// In es, this message translates to:
   /// **'Cuando un administrador apruebe tu cuenta verás el mapa, los lotes y podrás ofertar.'**
-  String get pilotoMercadoOcultasDetalle;
+  String get operadorMercadoOcultasDetalle;
 
-  /// No description provided for @pilotoMercadoOcultasEn.
+  /// No description provided for @operadorMercadoOcultasEn.
   ///
   /// In es, this message translates to:
   /// **'En {departamento}'**
-  String pilotoMercadoOcultasEn(String departamento);
+  String operadorMercadoOcultasEn(String departamento);
 
-  /// No description provided for @pilotoDetalleOfertar.
+  /// No description provided for @operadorDetalleOfertar.
   ///
   /// In es, this message translates to:
   /// **'Ofertar'**
-  String get pilotoDetalleOfertar;
+  String get operadorDetalleOfertar;
 
-  /// No description provided for @pilotoDetalleEnviarOferta.
+  /// No description provided for @operadorDetalleEnviarOferta.
   ///
   /// In es, this message translates to:
   /// **'Enviar oferta'**
-  String get pilotoDetalleEnviarOferta;
+  String get operadorDetalleEnviarOferta;
 
-  /// No description provided for @pilotoDetalleQuePide.
+  /// No description provided for @operadorDetalleQuePide.
   ///
   /// In es, this message translates to:
   /// **'Qué pide el cliente'**
-  String get pilotoDetalleQuePide;
+  String get operadorDetalleQuePide;
 
-  /// No description provided for @pilotoDetalleElTerreno.
+  /// No description provided for @operadorDetalleElTerreno.
   ///
   /// In es, this message translates to:
   /// **'El terreno'**
-  String get pilotoDetalleElTerreno;
+  String get operadorDetalleElTerreno;
 
-  /// No description provided for @pilotoDetalleCultivo.
+  /// No description provided for @operadorDetalleCultivo.
   ///
   /// In es, this message translates to:
   /// **'Cultivo'**
-  String get pilotoDetalleCultivo;
+  String get operadorDetalleCultivo;
 
-  /// No description provided for @pilotoDetalleDistancia.
+  /// No description provided for @operadorDetalleDistancia.
   ///
   /// In es, this message translates to:
   /// **'Distancia'**
-  String get pilotoDetalleDistancia;
+  String get operadorDetalleDistancia;
 
-  /// No description provided for @pilotoDetalleSuperficie.
+  /// No description provided for @operadorDetalleSuperficie.
   ///
   /// In es, this message translates to:
   /// **'Superficie'**
-  String get pilotoDetalleSuperficie;
+  String get operadorDetalleSuperficie;
 
-  /// No description provided for @pilotoDetalleTotalCliente.
+  /// No description provided for @operadorDetalleTotalCliente.
   ///
   /// In es, this message translates to:
   /// **'Total al precio del cliente'**
-  String get pilotoDetalleTotalCliente;
+  String get operadorDetalleTotalCliente;
 
-  /// No description provided for @pilotoDetalleNotaTotal.
+  /// No description provided for @operadorDetalleNotaTotal.
   ///
   /// In es, this message translates to:
   /// **'Es una vista previa. El monto final lo calcula el servidor con las hectáreas que fumigues, y se paga fuera de la app.'**
-  String get pilotoDetalleNotaTotal;
+  String get operadorDetalleNotaTotal;
 
-  /// No description provided for @pilotoDetalleAccionesCerrada.
+  /// No description provided for @operadorDetalleAccionesCerrada.
   ///
   /// In es, this message translates to:
   /// **'Esta solicitud ya no recibe tu oferta.'**
-  String get pilotoDetalleAccionesCerrada;
+  String get operadorDetalleAccionesCerrada;
 
-  /// No description provided for @pilotoOfertarTuPrecio.
+  /// No description provided for @operadorOfertarTuPrecio.
   ///
   /// In es, this message translates to:
   /// **'Tu precio por hectárea'**
-  String get pilotoOfertarTuPrecio;
+  String get operadorOfertarTuPrecio;
 
-  /// No description provided for @pilotoOfertarPorHectarea.
+  /// No description provided for @operadorOfertarPorHectarea.
   ///
   /// In es, this message translates to:
   /// **'por hectárea'**
-  String get pilotoOfertarPorHectarea;
+  String get operadorOfertarPorHectarea;
 
-  /// No description provided for @pilotoOfertarBajar.
+  /// No description provided for @operadorOfertarBajar.
   ///
   /// In es, this message translates to:
   /// **'Bajar el precio'**
-  String get pilotoOfertarBajar;
+  String get operadorOfertarBajar;
 
-  /// No description provided for @pilotoOfertarSubir.
+  /// No description provided for @operadorOfertarSubir.
   ///
   /// In es, this message translates to:
   /// **'Subir el precio'**
-  String get pilotoOfertarSubir;
+  String get operadorOfertarSubir;
 
-  /// No description provided for @pilotoOfertarTotalTitulo.
+  /// No description provided for @operadorOfertarTotalTitulo.
   ///
   /// In es, this message translates to:
   /// **'Total estimado'**
-  String get pilotoOfertarTotalTitulo;
+  String get operadorOfertarTotalTitulo;
 
-  /// No description provided for @pilotoOfertarPrecioCliente.
+  /// No description provided for @operadorOfertarPrecioCliente.
   ///
   /// In es, this message translates to:
   /// **'Precio del cliente'**
-  String get pilotoOfertarPrecioCliente;
+  String get operadorOfertarPrecioCliente;
 
-  /// No description provided for @pilotoOfertarPrecioClienteValor.
+  /// No description provided for @operadorOfertarPrecioClienteValor.
   ///
   /// In es, this message translates to:
   /// **'{precio}/ha'**
-  String pilotoOfertarPrecioClienteValor(String precio);
+  String operadorOfertarPrecioClienteValor(String precio);
 
-  /// No description provided for @pilotoColaEnCola.
+  /// No description provided for @operadorColaEnCola.
   ///
   /// In es, this message translates to:
   /// **'Tu oferta está en cola'**
-  String get pilotoColaEnCola;
+  String get operadorColaEnCola;
 
-  /// No description provided for @pilotoColaViendo.
+  /// No description provided for @operadorColaViendo.
   ///
   /// In es, this message translates to:
   /// **'El cliente la está viendo'**
-  String get pilotoColaViendo;
+  String get operadorColaViendo;
 
-  /// No description provided for @pilotoColaConversacion.
+  /// No description provided for @operadorColaConversacion.
   ///
   /// In es, this message translates to:
   /// **'En conversación'**
-  String get pilotoColaConversacion;
+  String get operadorColaConversacion;
 
   /// No description provided for @preparacionTitulo.
   ///
@@ -10532,32 +10532,32 @@ abstract class AppLocalizations {
   /// No description provided for @ajustesAcercaDe.
   ///
   /// In es, this message translates to:
-  /// **'Acerca de DronAgro'**
+  /// **'Acerca de AgroYa'**
   String get ajustesAcercaDe;
 
-  /// No description provided for @ajustesNombrePiloto.
+  /// No description provided for @ajustesNombreOperador.
   ///
   /// In es, this message translates to:
-  /// **'DronAgro Piloto'**
-  String get ajustesNombrePiloto;
+  /// **'AgroYa Operador'**
+  String get ajustesNombreOperador;
 
   /// No description provided for @acercaTitulo.
   ///
   /// In es, this message translates to:
-  /// **'Acerca de DronAgro'**
+  /// **'Acerca de AgroYa'**
   String get acercaTitulo;
 
   /// No description provided for @acercaDescripcionCliente.
   ///
   /// In es, this message translates to:
-  /// **'DronAgro te conecta con pilotos de drones verificados para fumigar tus campos. Publica lo que necesitas, recibe ofertas con precio por hectárea y elige la que más te convenga, todo desde tu teléfono. Agrocom es el titular.'**
+  /// **'AgroYa te conecta con operadores de drones verificados para fumigar tus campos. Publica lo que necesitas, recibe ofertas con precio por hectárea y elige la que más te convenga, todo desde tu teléfono. Agrocom es el titular.'**
   String get acercaDescripcionCliente;
 
-  /// No description provided for @acercaDescripcionPiloto.
+  /// No description provided for @acercaDescripcionOperador.
   ///
   /// In es, this message translates to:
-  /// **'DronAgro te conecta con productores que necesitan fumigar sus campos con drones. Encuentra solicitudes cerca de ti, ofrece tu precio por hectárea y consigue nuevos clientes sin salir a buscarlos. Agrocom es el titular.'**
-  String get acercaDescripcionPiloto;
+  /// **'AgroYa te conecta con productores que necesitan fumigar sus campos con drones. Encuentra solicitudes cerca de ti, ofrece tu precio por hectárea y consigue nuevos clientes sin salir a buscarlos. Agrocom es el titular.'**
+  String get acercaDescripcionOperador;
 
   /// No description provided for @acercaVersion.
   ///
@@ -10778,13 +10778,13 @@ abstract class AppLocalizations {
   /// No description provided for @seguimientoLoMarcasTu.
   ///
   /// In es, this message translates to:
-  /// **'Lo marcas tú cuando el piloto termina.'**
+  /// **'Lo marcas tú cuando el operador termina.'**
   String get seguimientoLoMarcasTu;
 
   /// No description provided for @seguimientoCuentaComoTeFue.
   ///
   /// In es, this message translates to:
-  /// **'Cuenta cómo te fue con el piloto.'**
+  /// **'Cuenta cómo te fue con el operador.'**
   String get seguimientoCuentaComoTeFue;
 
   /// No description provided for @seguimientoPrecioAcordadoEtiqueta.
@@ -10808,7 +10808,7 @@ abstract class AppLocalizations {
   /// No description provided for @seguimientoMontoAcordadoApoyo.
   ///
   /// In es, this message translates to:
-  /// **'{hectareas} × {precio} por hectárea. Lo pagas al piloto fuera de la app.'**
+  /// **'{hectareas} × {precio} por hectárea. Lo pagas al operador fuera de la app.'**
   String seguimientoMontoAcordadoApoyo(String hectareas, String precio);
 
   /// No description provided for @seguimientoHectareasSolicitadas.
@@ -10856,7 +10856,7 @@ abstract class AppLocalizations {
   /// No description provided for @seguimientoConfirmarTerminadoCuerpo.
   ///
   /// In es, this message translates to:
-  /// **'Confirma que el piloto terminó el trabajo. Después podrás calificarlo.'**
+  /// **'Confirma que el operador terminó el trabajo. Después podrás calificarlo.'**
   String get seguimientoConfirmarTerminadoCuerpo;
 
   /// No description provided for @seguimientoConfirmarTerminadoSi.
@@ -10874,7 +10874,7 @@ abstract class AppLocalizations {
   /// No description provided for @seguimientoRescindirAviso.
   ///
   /// In es, this message translates to:
-  /// **'Rescindir baja tu calificación. El piloto podrá calificarte.'**
+  /// **'Rescindir baja tu calificación. El operador podrá calificarte.'**
   String get seguimientoRescindirAviso;
 
   /// No description provided for @seguimientoRescindirMotivo.
@@ -10886,7 +10886,7 @@ abstract class AppLocalizations {
   /// No description provided for @seguimientoRescindirMotivoAyuda.
   ///
   /// In es, this message translates to:
-  /// **'Cuéntale al piloto por qué rescindes (10 a 500 caracteres).'**
+  /// **'Cuéntale al operador por qué rescindes (10 a 500 caracteres).'**
   String get seguimientoRescindirMotivoAyuda;
 
   /// No description provided for @seguimientoRescindirMotivoCorto.
@@ -10910,7 +10910,7 @@ abstract class AppLocalizations {
   /// No description provided for @seguimientoTerminadoApoyo.
   ///
   /// In es, this message translates to:
-  /// **'El trabajo quedó terminado. Pagas lo acordado al piloto fuera de la app.'**
+  /// **'El trabajo quedó terminado. Pagas lo acordado al operador fuera de la app.'**
   String get seguimientoTerminadoApoyo;
 
   /// No description provided for @seguimientoRescindidoPorTi.
@@ -10919,11 +10919,11 @@ abstract class AppLocalizations {
   /// **'Rescindiste este contrato: {motivo}'**
   String seguimientoRescindidoPorTi(String motivo);
 
-  /// No description provided for @seguimientoRescindidoPorPiloto.
+  /// No description provided for @seguimientoRescindidoPorOperador.
   ///
   /// In es, this message translates to:
-  /// **'El piloto rescindió este contrato: {motivo}'**
-  String seguimientoRescindidoPorPiloto(String motivo);
+  /// **'El operador rescindió este contrato: {motivo}'**
+  String seguimientoRescindidoPorOperador(String motivo);
 
   /// No description provided for @seguimientoAccionSinConexion.
   ///
@@ -11000,7 +11000,7 @@ abstract class AppLocalizations {
   /// No description provided for @propiedadDetalleSinFotos.
   ///
   /// In es, this message translates to:
-  /// **'Esta propiedad todavía no tiene fotos. Los pilotos las ven antes de ofertar.'**
+  /// **'Esta propiedad todavía no tiene fotos. Los operadores las ven antes de ofertar.'**
   String get propiedadDetalleSinFotos;
 
   /// No description provided for @propiedadDetalleEditar.

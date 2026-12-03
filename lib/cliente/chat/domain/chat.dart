@@ -1,7 +1,7 @@
 /// Qué es un mensaje del chat (`tipo` del contrato).
 enum TipoMensajeChat { texto, foto, sistema }
 
-/// Un mensaje del chat entre el cliente y el piloto adjudicado. Puede ser de
+/// Un mensaje del chat entre el cliente y el operador adjudicado. Puede ser de
 /// texto, una foto con pie opcional o un evento del sistema (adjudicación,
 /// finalización o rescisión).
 class MensajeChat {

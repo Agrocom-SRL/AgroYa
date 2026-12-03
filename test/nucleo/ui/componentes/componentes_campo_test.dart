@@ -72,7 +72,7 @@ void main() {
     expect(find.text('Volver a medir'), findsOneWidget);
   });
 
-  testWidgets('BotonSecundarioCampo del piloto sigue neutro: texto principal '
+  testWidgets('BotonSecundarioCampo del operador sigue neutro: texto principal '
       'y borde tenue de 1, no el acento del cliente', (tester) async {
     await tester.pumpWidget(
       _envolver(
@@ -376,7 +376,7 @@ void main() {
       _envolver(
         ItemListaCampo(
           key: const Key('rol_1'),
-          titulo: 'Piloto de dron',
+          titulo: 'Operador de dron',
           icono: Icons.flight_takeoff,
           onTap: () => tocado = true,
         ),
@@ -484,14 +484,14 @@ void main() {
     await tester.pumpWidget(
       _envolver(
         const PieEntornoCampo(
-          flavor: Flavor.piloto,
+          flavor: Flavor.operador,
           entorno: '192.168.0.3',
           version: '0.1.0',
         ),
       ),
     );
 
-    expect(find.textContaining('PILOTO'), findsOneWidget);
+    expect(find.textContaining('OPERADOR'), findsOneWidget);
     expect(find.textContaining('192.168.0.3'), findsOneWidget);
     expect(find.textContaining('v0.1.0'), findsOneWidget);
   });
@@ -510,7 +510,7 @@ void main() {
       ),
     );
 
-    expect(find.bySemanticsLabel('DronAgro'), findsNWidgets(2));
+    expect(find.bySemanticsLabel('AgroYa'), findsNWidgets(2));
     // Con sombra: la copia teñida + el logo; sin sombra: solo el logo.
     expect(find.byType(Image), findsNWidgets(3));
   });

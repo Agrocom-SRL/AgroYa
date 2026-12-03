@@ -61,8 +61,8 @@ class CalificacionDemo implements CalificacionRepositorio {
   }
 
   /// Como `GET /api/clientes/mi/calificaciones`: el resumen y las reseñas
-  /// que dejaron los pilotos (ADR 0051 de `agrocom-api`), las más recientes
-  /// primero. Los autores son pilotos y empresas ficticios de los datos demo.
+  /// que dejaron los operadores (ADR 0051 de `agrocom-api`), las más recientes
+  /// primero. Los autores son operadores y empresas ficticios de los datos demo.
   @override
   Future<ResumenCalificaciones> recibidas({int pagina = 1}) async {
     final lista = _almacen.datos.calificacionesDelCliente;

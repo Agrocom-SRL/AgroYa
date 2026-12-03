@@ -16,7 +16,7 @@ import '../../../../ui/componentes/barra_acciones_campo.dart';
 import '../../../../ui/componentes/boton_secundario_campo.dart';
 import '../../../../ui/componentes/capa_enviando_campo.dart';
 import '../../../../ui/componentes/encabezado_de_marca.dart';
-import 'lienzo_acceso_piloto.dart';
+import 'lienzo_acceso_operador.dart';
 import '../../../../ui/componentes/indicador_pasos_campo.dart';
 import '../../../../ui/paleta_campo.dart';
 import '../../../../ui/tipografia_campo.dart';
@@ -30,7 +30,7 @@ import 'registro_cubit.dart';
 import '../../../../permisos/permiso_app.dart';
 import '../../../../permisos/presentation/asegurar_permiso.dart';
 
-/// Abre el alta del piloto independiente sobre el ingreso. Al terminar, la
+/// Abre el alta del operador independiente sobre el ingreso. Al terminar, la
 /// sesión ya quedó iniciada y la puerta de acceso muestra la app.
 Future<void> abrirRegistro(BuildContext context) {
   final acceso = context.read<AccesoCubit>();
@@ -58,7 +58,7 @@ Future<void> abrirRegistro(BuildContext context) {
   );
 }
 
-/// El alta del piloto independiente en tres pasos: sus datos (con el
+/// El alta del operador independiente en tres pasos: sus datos (con el
 /// correo de respaldo), su dron y las fotos del dron; antes de
 /// «Crear cuenta», en el último paso, la mayoría de edad y la aceptación de
 /// los términos y la privacidad vigentes, que se cargan al abrir el registro
@@ -528,7 +528,7 @@ class _RegistroProveedorPantallaState extends State<RegistroProveedorPantalla> {
           return Scaffold(body: _Listo(alTerminar: widget.alTerminar));
         }
         return PantallaEnviandoCampo(
-          key: const Key('registro-piloto-enviando'),
+          key: const Key('registro-operador-enviando'),
           enviando: estado.enviando,
           mensaje: l10n.envioCreandoCuenta,
           child: PopScope(
@@ -539,10 +539,10 @@ class _RegistroProveedorPantallaState extends State<RegistroProveedorPantalla> {
                 setState(() => _paso--);
               }
             },
-            child: LienzoAccesoPiloto(
+            child: LienzoAccesoOperador(
               desplazable: false,
               encabezado: const EncabezadoDeMarca(
-                rol: RolApp.piloto,
+                rol: RolApp.operador,
                 compacto: true,
                 sobreFoto: true,
               ),
@@ -562,7 +562,7 @@ class _RegistroProveedorPantallaState extends State<RegistroProveedorPantalla> {
                     ),
                     Expanded(
                       child: ListView(
-                        key: const Key('registro-piloto-lista'),
+                        key: const Key('registro-operador-lista'),
                         controller: _lista,
                         padding: EdgeInsets.fromLTRB(
                           margen,
@@ -636,7 +636,7 @@ class _RegistroProveedorPantallaState extends State<RegistroProveedorPantalla> {
                             )
                           : null,
                       principal: BotonPrincipalMarketplace(
-                        key: const Key('registro-piloto-continuar'),
+                        key: const Key('registro-operador-continuar'),
                         texto: _paso < 2
                             ? l10n.proveedorAccesoContinuar
                             : estado.paso == PasoRegistro.cuenta
@@ -661,7 +661,7 @@ class _RegistroProveedorPantallaState extends State<RegistroProveedorPantalla> {
 
 /// Cabecera del registro, la misma fila de «Publicar solicitud» del cliente:
 /// la flecha del paso anterior a la izquierda (desde el segundo paso), el
-/// título «Registro de piloto» con «N de 3» en mono y la ✕ que cierra el
+/// título «Registro de operador» con «N de 3» en mono y la ✕ que cierra el
 /// registro a la derecha; debajo, el indicador de pasos. Con el texto muy
 /// grande el título baja a su propia línea y el indicador queda en barras.
 class _Cabecera extends StatelessWidget {
@@ -694,14 +694,14 @@ class _Cabecera extends StatelessWidget {
     final atras = paso == 0
         ? null
         : IconButton(
-            key: const Key('registro-piloto-atras'),
+            key: const Key('registro-operador-atras'),
             tooltip: l10n.proveedorAccesoPasoAnterior,
             constraints: tamano,
             onPressed: enviando ? null : alRetroceder,
             icon: const Icon(Icons.arrow_back_rounded),
           );
     final cerrar = IconButton(
-      key: const Key('registro-piloto-cerrar'),
+      key: const Key('registro-operador-cerrar'),
       tooltip: l10n.proveedorRegistroCerrar,
       constraints: tamano,
       onPressed: enviando ? null : alCerrar,
@@ -710,7 +710,7 @@ class _Cabecera extends StatelessWidget {
     final titulo = Semantics(
       header: true,
       child: Text(
-        l10n.proveedorAccesoRegistroPiloto,
+        l10n.proveedorAccesoRegistroOperador,
         style: TipografiaCampo.tituloPagina.copyWith(color: paleta.texto),
       ),
     );
@@ -1003,7 +1003,7 @@ class _Listo extends StatelessWidget {
                 )
               : null,
           principal: BotonPrincipalMarketplace(
-            key: const Key('registro-piloto-entrar-app'),
+            key: const Key('registro-operador-entrar-app'),
             texto: l10n.proveedorAccesoEntrarApp,
             alto: ObjetivoTactilCampo.guantes,
             onPressed: alTerminar,

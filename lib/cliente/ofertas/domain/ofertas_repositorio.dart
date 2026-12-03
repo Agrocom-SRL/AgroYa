@@ -3,7 +3,7 @@ import 'package:decimal/decimal.dart';
 import 'comparador_ofertas.dart';
 import 'oferta_recibida.dart';
 
-/// Ofertas que los pilotos hacen a una solicitud del cliente y sus
+/// Ofertas que los operadores hacen a una solicitud del cliente y sus
 /// respuestas. Requiere red: el flavor cliente no tiene outbox y negociar es
 /// una decisión entre dos partes que el servidor resuelve de forma atómica
 /// (ADR 0016).
@@ -18,7 +18,7 @@ abstract interface class OfertasRepositorio {
     FiltrosOfertas filtros = const FiltrosOfertas(),
   });
 
-  /// Acepta la oferta vigente del piloto: adjudica la solicitud.
+  /// Acepta la oferta vigente del operador: adjudica la solicitud.
   Future<void> aceptar(String ofertaId);
 
   /// Responde con otro precio por hectárea. [claveIdempotencia] nace al abrir

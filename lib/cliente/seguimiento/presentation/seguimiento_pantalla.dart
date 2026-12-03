@@ -18,7 +18,7 @@ import '../../chat/presentation/chat_pantalla.dart';
 import 'dialogos_contrato.dart';
 import 'seguimiento_cubit.dart';
 
-/// El contrato de un servicio adjudicado: el piloto con su contacto, el
+/// El contrato de un servicio adjudicado: el operador con su contacto, el
 /// precio y el monto acordados, las fechas y el chat. El cliente marca
 /// «Trabajo terminado» al final, o rescinde con un motivo. Agrocom no sigue
 /// la ejecución en el lote: lo operativo se acuerda en persona.
@@ -162,7 +162,7 @@ class _Contenido extends StatelessWidget {
     if (await abrirCalificar(context, s)) await cubit.actualizar();
   }
 
-  /// Los pasos del contrato: piloto confirmado, contrato en ejecución,
+  /// Los pasos del contrato: operador confirmado, contrato en ejecución,
   /// trabajo terminado (lo marca el cliente) y calificación.
   static List<HitoSolicitud> _hitos(
     AppLocalizations l10n,
@@ -176,10 +176,10 @@ class _Contenido extends StatelessWidget {
         s.estado == EstadoSolicitud.calificada || s.puntajeDelCliente != null;
     return [
       HitoSolicitud(
-        clave: 'piloto',
+        clave: 'operador',
         estado: EstadoHito.hecho,
-        titulo: l10n.seguimientoPilotoConfirmado,
-        detalle: s.nombreProveedor ?? l10n.seguimientoElPiloto,
+        titulo: l10n.seguimientoOperadorConfirmado,
+        detalle: s.nombreProveedor ?? l10n.seguimientoElOperador,
         momento: s.momentoDe(EstadoSolicitud.adjudicada),
       ),
       HitoSolicitud(
@@ -285,14 +285,14 @@ class _Contenido extends StatelessWidget {
                             ? l10n.seguimientoRescindidoPorTi(
                                 s.motivoRescision ?? '',
                               )
-                            : l10n.seguimientoRescindidoPorPiloto(
+                            : l10n.seguimientoRescindidoPorOperador(
                                 s.motivoRescision ?? '',
                               ),
                       ),
                       const SizedBox(height: EspaciadoCampo.l),
                     ],
                     if (s.nombreProveedor != null) ...[
-                      _TarjetaPiloto(solicitud: s),
+                      _TarjetaOperador(solicitud: s),
                       const SizedBox(height: EspaciadoCampo.l),
                     ],
                     if (precioAcordado != null && montoAcordado != null) ...[
@@ -368,9 +368,9 @@ class _Contenido extends StatelessWidget {
                     if (s.calificable && s.puntajeDelCliente == null) ...[
                       const SizedBox(height: EspaciadoCampo.m),
                       BotonPrimarioCampo(
-                        key: const ValueKey('calificar-piloto'),
+                        key: const ValueKey('calificar-operador'),
                         anchoCompleto: true,
-                        texto: l10n.seguimientoCalificarPiloto,
+                        texto: l10n.seguimientoCalificarOperador,
                         icono: Icons.star_rounded,
                         onPressed: () => _calificar(context, s),
                       ),
@@ -461,9 +461,9 @@ class _BarraAcciones extends StatelessWidget {
   }
 }
 
-/// El piloto elegido con su dron y su contacto, y el acceso al chat.
-class _TarjetaPiloto extends StatelessWidget {
-  const _TarjetaPiloto({required this.solicitud});
+/// El operador elegido con su dron y su contacto, y el acceso al chat.
+class _TarjetaOperador extends StatelessWidget {
+  const _TarjetaOperador({required this.solicitud});
 
   final Solicitud solicitud;
 
@@ -484,7 +484,7 @@ class _TarjetaPiloto extends StatelessWidget {
     return SuperficieMarketplace(
       radio: RadioCampo.cuadro,
       padding: const EdgeInsets.all(EspaciadoCampo.m),
-      child: _FilaPiloto(
+      child: _FilaOperador(
         avatar: AvatarFoto(
           iniciales: iniciales,
           etiqueta: l10n.seguimientoFoto(nombre),
@@ -500,17 +500,17 @@ class _TarjetaPiloto extends StatelessWidget {
                 color: paleta.texto,
               ),
             ),
-            Text(l10n.seguimientoPiloto, style: detalle),
+            Text(l10n.seguimientoOperador, style: detalle),
             if (solicitud.dronProveedor != null)
               Text(
                 '${l10n.seguimientoDron}: ${solicitud.dronProveedor}',
-                key: const ValueKey('piloto-dron'),
+                key: const ValueKey('operador-dron'),
                 style: detalle,
               ),
             if (solicitud.telefonoProveedor != null)
               Text(
                 '${l10n.seguimientoContacto}: ${solicitud.telefonoProveedor}',
-                key: const ValueKey('piloto-contacto'),
+                key: const ValueKey('operador-contacto'),
                 style: detalle,
               ),
           ],
@@ -546,8 +546,8 @@ class _Cargando extends StatelessWidget {
 }
 
 /// Avatar, datos y botón en una fila; en columna con el texto muy ampliado.
-class _FilaPiloto extends StatelessWidget {
-  const _FilaPiloto({
+class _FilaOperador extends StatelessWidget {
+  const _FilaOperador({
     required this.avatar,
     required this.datos,
     required this.boton,

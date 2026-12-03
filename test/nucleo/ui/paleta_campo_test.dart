@@ -202,7 +202,7 @@ void main() {
   test('el ámbar resalta lo elegido con su par legible en todo tema', () {
     for (final p in [
       PaletaCampo.claroCliente,
-      PaletaCampo.claroPiloto,
+      PaletaCampo.claroOperador,
       PaletaCampo.oscuro,
     ]) {
       expect(
@@ -216,9 +216,9 @@ void main() {
     }
   });
 
-  test('el claro del piloto cumple AAA en el texto neutro y semántico y usa el '
+  test('el claro del operador cumple AAA en el texto neutro y semántico y usa el '
       'verde del cliente (ADR 0029)', () {
-    final p = PaletaCampo.claroPiloto;
+    final p = PaletaCampo.claroOperador;
     // [ambar] queda fuera a propósito: es un relleno (CTA, banner), nunca
     // texto (igual que en sistema-visual.md §2); su par de texto es
     // [sobreAmbar], comprobado más abajo junto al resto de los contenedores.
@@ -307,7 +307,7 @@ void main() {
 
   test('construir() instala la paleta del modo en el tema', () {
     final tema = AgrocomThemeCampo.construir(modo: ModoVisualCampo.claro);
-    expect(tema.extension<PaletaCampo>(), PaletaCampo.claroPiloto);
+    expect(tema.extension<PaletaCampo>(), PaletaCampo.claroOperador);
     expect(tema.brightness, Brightness.light);
     // Sin argumentos conserva el modo campo (tema de la app).
     expect(
@@ -329,7 +329,7 @@ void main() {
     expect(p.alerta, const Color(0xFF8A5A00));
     // Dorado vivo: complemento de la cifra, no portador (WCAG 1.4.11).
     expect(p.estrella, const Color(0xFFF2B01E));
-    expect(PaletaCampo.claroPiloto.estrella, const Color(0xFFB87A00));
+    expect(PaletaCampo.claroOperador.estrella, const Color(0xFFB87A00));
     expect(p.colorEsqueleto, const Color(0xFFE6EAE4));
     // Verde profundo con texto blanco y su secundario: AA.
     expect(
@@ -350,9 +350,9 @@ void main() {
     expect(cliente.extension<PaletaCampo>(), PaletaCampo.claroCliente);
     expect(cliente.extension<TemaCampo>()?.flavor, Flavor.cliente);
     expect(cliente.extension<TemaCampo>()?.radioBotonPrincipal, 18);
-    final piloto = AgrocomThemeCampo.construir(modo: ModoVisualCampo.claro);
-    expect(piloto.extension<PaletaCampo>(), PaletaCampo.claroPiloto);
-    expect(piloto.extension<TemaCampo>()?.radioBotonPrincipal, 999);
+    final operador = AgrocomThemeCampo.construir(modo: ModoVisualCampo.claro);
+    expect(operador.extension<PaletaCampo>(), PaletaCampo.claroOperador);
+    expect(operador.extension<TemaCampo>()?.radioBotonPrincipal, 999);
     // El oscuro es común a los dos flavors.
     expect(
       AgrocomThemeCampo.construir(

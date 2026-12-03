@@ -4,7 +4,7 @@ enum PermisoApp {
   /// Selfie, documentos y fotos de avance.
   camara,
 
-  /// Última posición del piloto durante un servicio y auxilio.
+  /// Última posición del operador durante un servicio y auxilio.
   ubicacion,
 
   /// Avisos de solicitudes nuevas y de la negociación.

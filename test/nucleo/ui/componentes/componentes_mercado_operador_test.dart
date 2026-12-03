@@ -1,7 +1,7 @@
-// Piezas del mercado del piloto (ADR 0029 y el inicio con el mapa a
+// Piezas del mercado del operador (ADR 0029 y el inicio con el mapa a
 // sangre): lo que se sumó al catálogo compartido sin cambiar al cliente
 // (parámetros opcionales), los pines y los componentes nuevos, montados con
-// el tema del flavor `piloto`.
+// el tema del flavor `operador`.
 
 import 'package:agrocom_field/l10n/app_localizations.dart';
 import 'package:agrocom_field/nucleo/flavor.dart';
@@ -24,7 +24,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 Widget _app(
   Widget hijo, {
-  Flavor flavor = Flavor.piloto,
+  Flavor flavor = Flavor.operador,
   ModoVisualCampo modo = ModoVisualCampo.claro,
 }) => MaterialApp(
   localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -40,7 +40,7 @@ PaletaCampo _paleta(WidgetTester tester, Finder f) => tester.element(f).paleta;
 
 void main() {
   group('BotonSecundarioCampo(enAcento)', () {
-    testWidgets('en el piloto, por omisión el texto va en el tono principal', (
+    testWidgets('en el operador, por omisión el texto va en el tono principal', (
       tester,
     ) async {
       await tester.pumpWidget(
@@ -100,7 +100,7 @@ void main() {
       expect(accion.left, greaterThan(titulo.right));
     });
 
-    testWidgets('la flecha de volver toma el lado del piloto', (tester) async {
+    testWidgets('la flecha de volver toma el lado del operador', (tester) async {
       await tester.pumpWidget(
         _app(
           CabeceraVerdeCampo(
@@ -225,7 +225,7 @@ void main() {
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       locale: const Locale('es'),
-      theme: AgrocomThemeCampo.construir(flavor: Flavor.piloto),
+      theme: AgrocomThemeCampo.construir(flavor: Flavor.operador),
       home: Scaffold(
         body: MapaConHojaCampo(
           mapa: const _MapaConEstado(),

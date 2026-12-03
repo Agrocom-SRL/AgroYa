@@ -9,30 +9,30 @@ import '../../ui/boton_principal_marketplace.dart';
 
 /// Rol que la persona dice tener al abrir Agrocom. Solo hay dos: el
 /// auxiliar dejó de ser un usuario de la app (ADR 0021).
-enum RolElegido { cliente, piloto }
+enum RolElegido { cliente, operador }
 
 /// Los textos de cada rol. El `switch` es exhaustivo: un rol nuevo no compila
 /// hasta tener sus textos (ADR 0022).
 extension TextosRolElegido on RolElegido {
   String titulo(AppLocalizations l10n) => switch (this) {
     RolElegido.cliente => l10n.accesoRolCliente,
-    RolElegido.piloto => l10n.accesoRolPiloto,
+    RolElegido.operador => l10n.accesoRolOperador,
   };
 
   String detalle(AppLocalizations l10n) => switch (this) {
     RolElegido.cliente => l10n.accesoRolClienteDetalle,
-    RolElegido.piloto => l10n.accesoRolPilotoDetalle,
+    RolElegido.operador => l10n.accesoRolOperadorDetalle,
   };
 
   /// Cómo se nombra en «Continuar como …».
   String enBoton(AppLocalizations l10n) => switch (this) {
     RolElegido.cliente => l10n.accesoRolClienteBoton,
-    RolElegido.piloto => l10n.accesoRolPilotoBoton,
+    RolElegido.operador => l10n.accesoRolOperadorBoton,
   };
 }
 
 /// «Elige tu rol»: collage de marca, propuesta y dos opciones (Cliente y
-/// Piloto). La elegida lleva fondo de acento suave y borde de 2 dp, y un
+/// Operador). La elegida lleva fondo de acento suave y borde de 2 dp, y un
 /// círculo relleno, así que no depende solo del color.
 class ElegirRolPantalla extends StatefulWidget {
   const ElegirRolPantalla({
@@ -101,7 +101,7 @@ class _ElegirRolPantallaState extends State<ElegirRolPantalla> {
                         const SizedBox(height: EspaciadoCampo.xs),
                         Expanded(
                           child: BloqueAmbarCampo(
-                            titulo: 'DronAgro',
+                            titulo: 'AgroYa',
                             etiqueta: l10n.marketplaceAccesoFumigacionConDron,
                             cifra: false,
                             radio: 0,

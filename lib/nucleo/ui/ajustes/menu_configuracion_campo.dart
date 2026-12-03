@@ -15,7 +15,7 @@ import 'apariencia_pantalla.dart';
 /// El menú ⋮ de la cabecera del perfil: la configuración de la app en este
 /// teléfono, y solo eso. Apariencia, Notificaciones (canales), Huella o
 /// rostro (si la app ofrece el desbloqueo), Permisos del teléfono y Acerca
-/// de DronAgro (marca, versión, términos y privacidad). Lo propio de la persona y de su cuenta vive en la
+/// de AgroYa (marca, versión, términos y privacidad). Lo propio de la persona y de su cuenta vive en la
 /// página del perfil; nada de este menú se repite allí.
 class MenuConfiguracionCampo extends StatelessWidget {
   const MenuConfiguracionCampo({this.bloqueo, super.key});

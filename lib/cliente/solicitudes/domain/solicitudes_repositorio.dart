@@ -26,7 +26,7 @@ abstract interface class SolicitudesRepositorio {
   Future<void> refrescar();
 
   /// Cambia el precio por hectárea mientras se negocia; [justificacion] es la
-  /// nota opcional «¿Por qué este precio?» que ven los pilotos.
+  /// nota opcional «¿Por qué este precio?» que ven los operadores.
   Future<void> cambiarPrecio(
     String id,
     Decimal precioHa, {

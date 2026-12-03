@@ -9,7 +9,7 @@ import '../../../ui/boton_principal_marketplace.dart';
 import '../../../ui/campo_formulario_marketplace.dart';
 import '../../../ui/formato_marketplace.dart';
 
-/// Lo que el piloto escribió al contraofertar.
+/// Lo que el operador escribió al contraofertar.
 class PrecioPropuesto {
   const PrecioPropuesto(this.precioHa, this.nota);
 

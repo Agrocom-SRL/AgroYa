@@ -7,7 +7,7 @@ import '../paleta_campo.dart';
 /// calificación que dio el cliente, en una tarjeta): las [valor] primeras
 /// llenas en el dorado de la estrella y el resto en contorno gris.
 ///
-/// En claro el dorado es el ocre oscuro de la estrella (`estrellaPiloto`,
+/// En claro el dorado es el ocre oscuro de la estrella (`estrellaOperador`,
 /// 3,6:1 sobre la tarjeta blanca, WCAG 1.4.11); en oscuro, la estrella de la
 /// paleta. No lleva texto visible: anuncia [etiqueta] («Calificaste con 5 de
 /// 5 estrellas») al lector de pantalla.
@@ -29,7 +29,7 @@ class EstrellasPuntajeCampo extends StatelessWidget {
   Widget build(BuildContext context) {
     final paleta = context.paleta;
     final claro = Theme.of(context).brightness == Brightness.light;
-    final lleno = claro ? ColoresCampo.estrellaPiloto : paleta.estrella;
+    final lleno = claro ? ColoresCampo.estrellaOperador : paleta.estrella;
     return Semantics(
       container: true,
       label: etiqueta,

@@ -18,13 +18,13 @@ void main() {
         TarjetaNotificacionCampo(
           canal: CanalNotificacionCampo.ofertas,
           titulo: 'Nueva oferta por tu solicitud',
-          cuerpo: 'Un piloto ofertó Bs 120 por hectárea',
+          cuerpo: 'Un operador ofertó Bs 120 por hectárea',
           cuando: 'Hace 5 min',
         ),
       ),
     );
     expect(find.text('Nueva oferta por tu solicitud'), findsOneWidget);
-    expect(find.text('Un piloto ofertó Bs 120 por hectárea'), findsOneWidget);
+    expect(find.text('Un operador ofertó Bs 120 por hectárea'), findsOneWidget);
     expect(find.text('Hace 5 min'), findsOneWidget);
     expect(find.byIcon(Icons.local_offer_rounded), findsOneWidget);
   });
@@ -34,7 +34,7 @@ void main() {
       _envolver(
         const TarjetaNotificacionCampo(
           canal: CanalNotificacionCampo.servicio,
-          titulo: 'El piloto llegó al lote',
+          titulo: 'El operador llegó al lote',
           cuerpo: 'Empezó la fumigación',
           cuando: 'Hace 2 min',
           leida: false,

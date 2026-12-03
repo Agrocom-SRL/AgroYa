@@ -14,7 +14,7 @@ import '../../../nucleo/ui/tokens_campo.dart';
 /// Lo que el cliente decidió en la hoja: el precio por hectárea de su
 /// contraoferta y el mensaje opcional con que lo explica (viaja como
 /// `justificacion_precio`). Con [aceptar] eligió aceptar la oferta vigente
-/// del piloto tal cual (quien abrió la hoja sigue el camino de aceptar, con
+/// del operador tal cual (quien abrió la hoja sigue el camino de aceptar, con
 /// su confirmación). El total no forma parte: lo calcula el servidor.
 typedef ContraofertaEscrita = ({Decimal precio, String? mensaje, bool aceptar});
 
@@ -40,7 +40,7 @@ Future<ContraofertaEscrita?> mostrarHojaContraoferta(
 );
 
 /// Contenido de la hoja, con el mismo lenguaje que la negociación del
-/// piloto: la oferta vigente del piloto en su tarjeta ámbar tenue
+/// operador: la oferta vigente del operador en su tarjeta ámbar tenue
 /// (`TarjetaPrecioContraparteCampo`) con tu precio inicial como referencia,
 /// el selector −/+ de a Bs 1 (solo la cifra; «Bs por hectárea» debajo), el
 /// total en vivo en la tarjeta clara (`TarjetaTotalCampo.liviana`), el

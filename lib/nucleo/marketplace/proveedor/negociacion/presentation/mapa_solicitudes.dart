@@ -28,7 +28,7 @@ bool venceHoy(SolicitudAbierta s, DateTime ahora) {
 }
 
 /// ¿La solicitud pide atención? Urgente (lo declara el cliente y lo manda el
-/// servidor) o que vence hoy. Es lo único del inicio del piloto que va en
+/// servidor) o que vence hoy. Es lo único del inicio del operador que va en
 /// ámbar, junto al contador de la campana y la acción principal de la hoja.
 bool pideAtencion(SolicitudAbierta s, DateTime ahora) =>
     s.urgente || venceHoy(s, ahora);
@@ -65,11 +65,11 @@ class MapaSolicitudes extends StatelessWidget {
   /// tapan parte del mapa).
   final EdgeInsets relleno;
 
-  /// Para mover la cámara (p. ej. al centrar en la ubicación del piloto); sin
+  /// Para mover la cámara (p. ej. al centrar en la ubicación del operador); sin
   /// él, el del `AmbitoMapaCampo` que lo contenga.
   final MapController? controlador;
 
-  /// Dónde está el piloto, solo si lo pidió con «Usar mi ubicación». Vive en
+  /// Dónde está el operador, solo si lo pidió con «Usar mi ubicación». Vive en
   /// memoria de la pantalla: no se guarda ni se envía.
   final LatLng? miUbicacion;
 

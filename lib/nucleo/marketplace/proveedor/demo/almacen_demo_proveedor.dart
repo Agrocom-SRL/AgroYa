@@ -4,7 +4,7 @@ import '../../demo/datos_demo.dart';
 import '../../dominio/dominio.dart';
 
 /// Estado en memoria del proveedor en modo demo. Lo comparten los flavors
-/// `piloto`: la bandeja, el perfil y los drones son del
+/// `operador`: la bandeja, el perfil y los drones son del
 /// proveedor, no de un rol.
 class AlmacenDemoProveedor {
   AlmacenDemoProveedor({DatosDemo? datos}) : datos = datos ?? DatosDemo() {
@@ -18,7 +18,7 @@ class AlmacenDemoProveedor {
   final _respuestas = <String, ResultadoRespuestaOferta>{};
   bool _enLinea = true;
 
-  Proveedor get piloto => datos.pilotoDemo;
+  Proveedor get operador => datos.operadorDemo;
 
   List<Oferta> get ofertas => List.unmodifiable(_ofertas);
 

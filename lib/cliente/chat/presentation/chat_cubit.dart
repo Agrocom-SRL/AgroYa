@@ -81,7 +81,7 @@ class ChatEstado {
 
 const _igual = Object();
 
-/// Chat entre el cliente y el piloto adjudicado. Texto solamente: las fotos
+/// Chat entre el cliente y el operador adjudicado. Texto solamente: las fotos
 /// viajan como evidencia de avance. El cliente escribe en línea; la lectura
 /// es por cursor con sondeo corto mientras el chat está abierto
 /// (cada [intervalo]; ADR 0017).
@@ -235,7 +235,7 @@ class ChatCubit extends Cubit<ChatEstado> {
           mensajes: conocidos.contains(mensaje.id)
               ? state.mensajes
               : [...state.mensajes, mensaje],
-          // El cursor no avanza: la próxima lectura trae lo que el piloto
+          // El cursor no avanza: la próxima lectura trae lo que el operador
           // escribió antes de este mensaje, y los repetidos se descartan.
         ),
       );

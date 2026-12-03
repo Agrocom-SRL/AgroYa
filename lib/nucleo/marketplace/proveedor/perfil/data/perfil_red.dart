@@ -11,7 +11,7 @@ import '../domain/perfil_repositorio.dart';
 /// `/api/proveedores/mi`, `/api/proveedores/drones`, `/api/reputacion` y
 /// `/api/calificaciones/recibidas`.
 ///
-/// Una cuenta con rol `piloto` (un piloto de Agrocom, por ejemplo) consulta
+/// Una cuenta con rol `operador` (un operador de Agrocom, por ejemplo) consulta
 /// `proveedores/mi` y `proveedores/drones` en solo lectura: recibe el
 /// proveedor al que pertenece. Si una cuenta aún no pertenece a ninguno
 /// (`403` o `404`), el perfil muestra a la persona con su reputación y sin

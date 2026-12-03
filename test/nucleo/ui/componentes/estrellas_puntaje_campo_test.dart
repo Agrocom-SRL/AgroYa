@@ -44,7 +44,7 @@ void main() {
     final llena = tester.widget<Icon>(_estrellas('llena').first);
     final vacia = tester.widget<Icon>(_estrellas('vacia'));
     expect(llena.icon, Icons.star_rounded);
-    expect(llena.color, ColoresCampo.estrellaPiloto);
+    expect(llena.color, ColoresCampo.estrellaOperador);
     // Ícono sobre la tarjeta blanca: al menos 3:1 (WCAG 1.4.11).
     final l = llena.color!.computeLuminance();
     expect((1.05) / (l + 0.05), greaterThanOrEqualTo(3));

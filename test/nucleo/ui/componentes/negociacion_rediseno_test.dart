@@ -1,4 +1,4 @@
-// Piezas de la negociación compartidas por el piloto y el cliente: el
+// Piezas de la negociación compartidas por el operador y el cliente: el
 // precio de la contraparte, el indicador de rondas, el historial a ancho
 // completo, el total liviano y la moneda en Manrope delante de la cifra.
 
@@ -21,7 +21,7 @@ Widget _envolver(
   Widget child, {
   double ancho = 360,
   double escala = 1,
-  Flavor flavor = Flavor.piloto,
+  Flavor flavor = Flavor.operador,
 }) => MaterialApp(
   localizationsDelegates: AppLocalizations.localizationsDelegates,
   supportedLocales: AppLocalizations.supportedLocales,
@@ -54,7 +54,7 @@ const _rondas = [
   ),
   RondaHistorialCampo(
     numero: 2,
-    autor: AutorRonda.piloto,
+    autor: AutorRonda.operador,
     quien: 'Tú',
     precioHa: '1.105',
     total: '44.200',

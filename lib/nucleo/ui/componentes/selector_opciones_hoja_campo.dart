@@ -33,7 +33,7 @@ class OpcionHojaCampo<T> {
 /// Abre una hoja inferior con una lista de opciones de elección única —
 /// reemplaza un `AlertDialog` con radios o un menú desplegable largo
 /// (principio "sin sobrecarga": el menor uso posible de diálogos). Cada fila
-/// es un objetivo táctil de 48 en el cliente y 56 en el piloto; la opción
+/// es un objetivo táctil de 48 en el cliente y 56 en el operador; la opción
 /// elegida va en 700 y lleva la marca ámbar de lo elegido
 /// ([MarcaElegidaCampo]). Si alguna opción trae
 /// [OpcionHojaCampo.miniatura], todas van como `FilaSeleccionableCampo`
@@ -104,7 +104,7 @@ class _FilaOpcion<T> extends StatelessWidget {
         borderRadius: BorderRadius.circular(RadioCampo.media),
         child: ConstrainedBox(
           constraints: BoxConstraints(
-            minHeight: context.temaCampo.flavor == Flavor.piloto
+            minHeight: context.temaCampo.flavor == Flavor.operador
                 ? ObjetivoTactilCampo.guantes
                 : ObjetivoTactilCampo.minimo,
           ),

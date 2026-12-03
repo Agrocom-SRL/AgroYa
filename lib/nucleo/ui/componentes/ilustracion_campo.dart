@@ -16,7 +16,7 @@ enum IlustracionCampo {
   vacioChat('vacio_chat', 1),
   vacioAvisos('vacio_avisos', 1),
   vacioCalificaciones('vacio_calificaciones', 1),
-  vacioMapaPiloto('vacio_mapa_piloto', 1),
+  vacioMapaOperador('vacio_mapa_operador', 1),
   vacioMisOfertas('vacio_mis_ofertas', 1),
   vacioServicios('vacio_servicios', 1),
   vacioDrones('vacio_drones', 1),

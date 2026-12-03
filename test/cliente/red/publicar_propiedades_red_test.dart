@@ -379,7 +379,7 @@ void main() {
   });
 
   group('CalificacionRed con el contrato', () {
-    test('lo recibido trae el resumen y las reseñas de los pilotos', () async {
+    test('lo recibido trae el resumen y las reseñas de los operadores', () async {
       final red = EntornoRed();
       red.servidor.responder(
         'GET',

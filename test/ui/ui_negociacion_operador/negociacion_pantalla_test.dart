@@ -1,4 +1,4 @@
-// La negociación del piloto (pantalla 15): el precio del cliente en su
+// La negociación del operador (pantalla 15): el precio del cliente en su
 // tarjeta ámbar, una sola indicación de ronda y turno, el historial a ancho
 // completo, stepper de ±1 Bs/ha con el total en vivo, una sola acción
 // principal (aceptar con su precio, contraofertar si lo cambias), «Sin
@@ -238,7 +238,7 @@ void main() {
       expect(find.byKey(const ValueKey('historial-ronda-2')), findsOneWidget);
       expect(find.text('Tú'), findsOneWidget);
       expect(find.text('Ver mis ofertas'), findsOneWidget);
-      // Esperando, nadie tiene el turno en el piloto.
+      // Esperando, nadie tiene el turno en el operador.
       expect(find.text('Tu turno'), findsNothing);
       final oferta = entorno.almacenNegociacion.ofertas.first;
       expect(oferta.solicitudId, 1);
@@ -328,7 +328,7 @@ void main() {
       expect(find.textContaining('la solicitud es tuya'), findsOneWidget);
     });
 
-    testWidgets('contraofertar de vuelta agrega la ronda del piloto', (
+    testWidgets('contraofertar de vuelta agrega la ronda del operador', (
       tester,
     ) async {
       await abrir(tester, 4);

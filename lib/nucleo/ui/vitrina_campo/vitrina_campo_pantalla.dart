@@ -8,7 +8,7 @@ import 'condiciones_campo_vitrina.dart';
 import 'crear_aplicacion_campo_vitrina.dart';
 import 'iconos_campo_vitrina.dart';
 import 'inicio_decision_campo_vitrina.dart';
-import 'inicio_piloto_campo_vitrina.dart';
+import 'inicio_operador_campo_vitrina.dart';
 import 'login_dispositivo_campo_vitrina.dart';
 import 'onboarding_campo_vitrina.dart';
 import 'orden_detalle_campo_vitrina.dart';
@@ -91,7 +91,7 @@ class _VitrinaCampoPantallaState extends State<VitrinaCampoPantalla> {
                   children: const [
                     OnboardingCampoVitrina(),
                     LoginDispositivoCampoVitrina(),
-                    InicioPilotoCampoVitrina(),
+                    InicioOperadorCampoVitrina(),
                     InicioDecisionCampoVitrina(),
                     CrearAplicacionCampoVitrina(),
                     CondicionesCampoVitrina(),

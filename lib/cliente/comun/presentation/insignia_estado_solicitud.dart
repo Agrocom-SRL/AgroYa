@@ -12,7 +12,7 @@ class InsigniaEstadoSolicitud extends StatelessWidget {
   final EstadoSolicitud estado;
 
   /// Cuántas ofertas vigentes tiene; con valor, se suma a la etiqueta de
-  /// «Buscando piloto».
+  /// «Buscando operador».
   final int? ofertas;
 
   @override

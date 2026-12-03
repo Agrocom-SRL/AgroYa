@@ -156,7 +156,7 @@ class SolicitarEstado {
   /// Motivo opcional de la urgencia.
   final MotivoUrgencia? motivoUrgencia;
 
-  /// Cómo se llega al lote, para los pilotos que lo evalúan.
+  /// Cómo se llega al lote, para los operadores que lo evalúan.
   final String accesos;
   final String observaciones;
 

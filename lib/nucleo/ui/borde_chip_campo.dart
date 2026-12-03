@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 /// Forma de los chips de Material del tema (`ChipThemeData.shape`): un
 /// rectángulo redondeado que se pinta [margenVertical] más adentro arriba y
 /// abajo de la caja del chip. Así la caja (y el área táctil) mide lo que
-/// pide el flavor — 48 en el cliente, 56 en el piloto — y lo visible queda
+/// pide el flavor — 48 en el cliente, 56 en el operador — y lo visible queda
 /// compacto, 8 más bajo, como `OpcionSeleccionableCampo`. El fondo, el
 /// borde y la onda del toque siguen esta forma; tocar el margen también
 /// elige, porque es parte de la caja del chip.

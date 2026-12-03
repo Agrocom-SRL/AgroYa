@@ -12,7 +12,7 @@ import '../domain/drones_repositorio.dart';
 /// decide la demo: un dron nuevo queda «En revisión».
 class DronesDemo implements DronesRepositorio {
   DronesDemo(AlmacenDemoProveedor almacen)
-    : _drones = [...almacen.piloto.drones];
+    : _drones = [...almacen.operador.drones];
 
   final List<Dron> _drones;
   final _fotos = <String, List<FotoDelDron>>{};

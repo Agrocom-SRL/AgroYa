@@ -16,8 +16,8 @@ import 'formato_marketplace.dart';
 
 /// Pantalla de calificaciones: el promedio en grande con las estrellas
 /// doradas, cuántas hay de cada puntaje y cada reseña con su autor,
-/// estrellas, fecha y comentario. La usan `cliente` y `piloto` (cada rol ve
-/// lo que escribió la contraparte: el cliente, las reseñas de los pilotos,
+/// estrellas, fecha y comentario. La usan `cliente` y `operador` (cada rol ve
+/// lo que escribió la contraparte: el cliente, las reseñas de los operadores,
 /// ADR 0051 de `agrocom-api`). Sin calificaciones orienta en vez de mostrar
 /// una pantalla vacía.
 ///
@@ -26,7 +26,7 @@ import 'formato_marketplace.dart';
 /// tarjetas blancas sin borde, barras en el acento sobre su contenedor
 /// (green-700 sobre green-100), estrellas en el dorado vivo de la paleta
 /// (`estrella`; complemento de la cifra, que es la que comunica), cifras con
-/// la tipografía del tema, igual que en el piloto, y el comentario en el tono suave de cuerpo.
+/// la tipografía del tema, igual que en el operador, y el comentario en el tono suave de cuerpo.
 /// Las reseñas usan el mismo componente ([ResenaCalificacionCampo]) en las
 /// dos apps.
 class CalificacionesPantalla extends StatelessWidget {
@@ -121,8 +121,8 @@ bool _esCliente(BuildContext context) =>
     context.temaCampo.flavor == Flavor.cliente;
 
 /// Estilo de las cifras: el mismo en las dos apps (la tipografía del tema,
-/// como el resumen del piloto), para que el promedio y los conteos se lean
-/// igual en el cliente y en el piloto.
+/// como el resumen del operador), para que el promedio y los conteos se lean
+/// igual en el cliente y en el operador.
 TextStyle _cifra(BuildContext context, TextStyle base) => base;
 
 /// Promedio en grande y cuántas calificaciones hay de cada puntaje.

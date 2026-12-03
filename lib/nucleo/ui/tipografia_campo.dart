@@ -100,7 +100,7 @@ abstract final class TipografiaCampo {
     color: ColoresCampo.textoPrincipal,
   );
 
-  // --- Escala del cliente (handoff «DronAgro Cliente») ---
+  // --- Escala del cliente (handoff «AgroYa Cliente») ---
   //
   // Sin color: lo pone quien la usa desde `context.paleta`.
 

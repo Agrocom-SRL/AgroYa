@@ -1,4 +1,4 @@
-// El contrato adjudicado del piloto: sin rastro de ejecución,
+// El contrato adjudicado del operador: sin rastro de ejecución,
 // con «Pasar a En trabajo», «Rescindir contrato» y «Calificar al cliente»
 // (llamadas en línea, con sus estados de error y sin red), y la oferta
 // rápida con su nota «¿Por qué este precio?».

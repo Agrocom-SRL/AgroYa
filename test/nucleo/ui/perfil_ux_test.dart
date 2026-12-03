@@ -155,16 +155,16 @@ void main() {
     final titulo = t.widget<Text>(find.text('Eliminar mi cuenta'));
     expect(
       titulo.style?.color,
-      PaletaCampo.deModo(ModoVisualCampo.claro, flavor: Flavor.piloto).error,
+      PaletaCampo.deModo(ModoVisualCampo.claro, flavor: Flavor.operador).error,
     );
   });
 
-  testWidgets('FilaAjusteCampo mide 48 en el cliente y 56 en el piloto', (
+  testWidgets('FilaAjusteCampo mide 48 en el cliente y 56 en el operador', (
     t,
   ) async {
     for (final (flavor, minimo) in [
       (Flavor.cliente, 48.0),
-      (Flavor.piloto, 56.0),
+      (Flavor.operador, 56.0),
     ]) {
       await t.pumpWidget(
         MaterialApp(
@@ -209,7 +209,7 @@ void main() {
       'Apariencia',
       'Notificaciones',
       'Permisos del teléfono',
-      'Acerca de DronAgro',
+      'Acerca de AgroYa',
     ]) {
       expect(find.text(texto), findsOneWidget, reason: texto);
     }
@@ -316,7 +316,7 @@ void main() {
           body: CabeceraPerfilCampo(
             avatar: SizedBox(key: Key('av'), width: 88, height: 88),
             nombre: 'Rodrigo Sandoval Justiniano',
-            detalle: 'Piloto · Piloto de Agrocom',
+            detalle: 'Operador · Operador de Agrocom',
             extra: EstrellasPerfilCampo(key: Key('es'), valor: 4.8),
             insignia: InsigniaCabeceraCampo(
               icono: Icons.verified_rounded,
@@ -335,7 +335,7 @@ void main() {
       closeTo(centro, 1),
     );
     expect(
-      t.getCenter(find.text('Piloto · Piloto de Agrocom')).dx,
+      t.getCenter(find.text('Operador · Operador de Agrocom')).dx,
       closeTo(centro, 1),
     );
     expect(t.getCenter(find.byKey(const Key('es'))).dx, closeTo(centro, 1));
@@ -368,7 +368,7 @@ void main() {
     expect(CabeceraPerfilCampo.opacidadVeloOscuroAbajo, lessThanOrEqualTo(0.6));
   });
 
-  testWidgets('CabeceraPerfilCampo del piloto en oscuro: detalle en blanco '
+  testWidgets('CabeceraPerfilCampo del operador en oscuro: detalle en blanco '
       'pleno', (t) async {
     await t.pumpWidget(
       MaterialApp(
@@ -377,17 +377,17 @@ void main() {
           body: CabeceraPerfilCampo(
             avatar: SizedBox(width: 88, height: 88),
             nombre: 'Rodrigo',
-            detalle: 'Piloto · Independiente',
+            detalle: 'Operador · Independiente',
           ),
         ),
       ),
     );
-    final detalle = t.widget<Text>(find.text('Piloto · Independiente'));
+    final detalle = t.widget<Text>(find.text('Operador · Independiente'));
     expect(
       detalle.style!.color,
       PaletaCampo.deModo(
         ModoVisualCampo.oscuro,
-        flavor: Flavor.piloto,
+        flavor: Flavor.operador,
       ).sobreCabecera,
     );
   });

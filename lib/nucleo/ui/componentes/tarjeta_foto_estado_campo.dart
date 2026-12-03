@@ -23,12 +23,12 @@ class DetalleIconoCampo {
 /// Molécula «tarjeta con foto y estado»: la fila con foto del catálogo
 /// (`TarjetaFotoFilaCampo`) con lugar para una pastilla de [estado] bajo el
 /// título y un [pie] separado por un divisor (cifras, un vencimiento). Sirve
-/// a una lista de trabajo en curso: las negociaciones del piloto en «Mis
+/// a una lista de trabajo en curso: las negociaciones del operador en «Mis
 /// ofertas».
 ///
 /// Superficie de radio 18 con la foto de 72 (radio 14) a la izquierda, el
 /// [titulo] 17/800, el [dato] en mono 13 secundario y los [detalles] con
-/// ícono (lugar, cultivo, superficie, piloto) en un `Wrap`, que con el texto
+/// ícono (lugar, cultivo, superficie, operador) en un `Wrap`, que con el texto
 /// ampliado baja de línea. Con [resaltada] lleva
 /// un borde de 2 en ámbar (le toca responder a quien la mira); el [estado]
 /// debe decirlo también con texto e ícono: el color nunca va solo.

@@ -166,7 +166,7 @@ class _Lista extends StatelessWidget {
           },
           detalle: switch (estado.filtro) {
             FiltroHistorial.completados =>
-              l10n.solicitudesCuandoPilotoTerminaQueda,
+              l10n.solicitudesCuandoOperadorTerminaQueda,
             _ => l10n.solicitudesPublicaLoteComparaLas,
           },
           etiquetaAccion:

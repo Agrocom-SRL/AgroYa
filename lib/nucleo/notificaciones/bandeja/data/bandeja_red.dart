@@ -9,7 +9,7 @@ import '../domain/notificacion.dart';
 ///
 /// El contrato solo trae avisos del sistema (título ya armado, sin cuerpo ni
 /// remitente), así que todos salen con [OrigenSistema]; los mensajes entre
-/// cliente y piloto no llegan por aquí (ver
+/// cliente y operador no llegan por aquí (ver
 /// `docs/gestion/solicitud-api-bandeja-notificaciones.md`). El contrato no
 /// tiene «marcar todas»: se marcan una por una las no leídas.
 class BandejaRed implements BandejaRepositorio {

@@ -23,19 +23,19 @@ const double _anchoMaximoTexto = 560;
 const double _alturaPantallaBaja = 700;
 const double _escalaMaximaTextoPantallaBaja = 1.3;
 
-/// Portada de la app del piloto, antes del ingreso, con el lenguaje de la
+/// Portada de la app del operador, antes del ingreso, con el lenguaje de la
 /// portada del cliente: la foto de un dron fumigando a sangre, la marca
-/// «DronAgro» con el distintivo «Piloto» arriba y, al pie, el lema y las
-/// acciones al alcance del pulgar («Ingresar» y «Soy piloto y quiero
-/// registrarme»), con objetivos de 56 dp. «Qué puedes hacer como piloto»
+/// «AgroYa» con el distintivo «Operador» arriba y, al pie, el lema y las
+/// acciones al alcance del pulgar («Ingresar» y «Soy operador y quiero
+/// registrarme»), con objetivos de 56 dp. «Qué puedes hacer como operador»
 /// abre la lista de capacidades en una hoja.
 ///
 /// Todo texto va sobre un velo de 75 % o más ([SobreFotoCampo.veloMarcaAaa],
 /// [SobreFotoCampo.veloTextoAaa]): AAA aun sobre la zona más clara de la
 /// foto. Es la misma en claro y en oscuro (la foto manda). Con el texto
 /// grande, el bloque del pie se desplaza y la marca queda fija.
-class PortadaPilotoPantalla extends StatelessWidget {
-  const PortadaPilotoPantalla({
+class PortadaOperadorPantalla extends StatelessWidget {
+  const PortadaOperadorPantalla({
     required this.alEntrar,
     this.alRegistrarse,
     super.key,
@@ -48,7 +48,7 @@ class PortadaPilotoPantalla extends StatelessWidget {
 
   void _verCapacidades(BuildContext context) => mostrarHojaInferiorCampo<void>(
     context: context,
-    builder: (_) => const ListaDeCapacidades(rol: RolApp.piloto),
+    builder: (_) => const ListaDeCapacidades(rol: RolApp.operador),
   );
 
   @override
@@ -97,7 +97,7 @@ class PortadaPilotoPantalla extends StatelessWidget {
                   child: MediaQuery(
                     data: MediaQuery.of(context).copyWith(textScaler: escala),
                     child: const EncabezadoDeMarca(
-                      rol: RolApp.piloto,
+                      rol: RolApp.operador,
                       sobreFoto: true,
                     ),
                   ),
@@ -126,7 +126,7 @@ class PortadaPilotoPantalla extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       Text(
-                        l10n.portadaPilotoLema,
+                        l10n.portadaOperadorLema,
                         textScaler: escala,
                         style: texto.headlineMedium?.copyWith(
                           color: SobreFotoCampo.texto,
@@ -136,10 +136,10 @@ class PortadaPilotoPantalla extends StatelessWidget {
                       Align(
                         alignment: Alignment.centerLeft,
                         child: TextButton.icon(
-                          key: const Key('portada-piloto-capacidades'),
+                          key: const Key('portada-operador-capacidades'),
                           onPressed: () => _verCapacidades(context),
                           icon: const Icon(Icons.info_outline_rounded),
-                          label: Text(l10n.capacidadesTituloPiloto),
+                          label: Text(l10n.capacidadesTituloOperador),
                           style: TextButton.styleFrom(
                             minimumSize: const Size(
                               ObjetivoTactilCampo.guantes,
@@ -152,7 +152,7 @@ class PortadaPilotoPantalla extends StatelessWidget {
                       ),
                       const SizedBox(height: EspaciadoCampo.m),
                       BotonPrincipalMarketplace(
-                        key: const Key('portada-piloto-entrar'),
+                        key: const Key('portada-operador-entrar'),
                         texto: l10n.proveedorAccesoEntrar,
                         alto: ObjetivoTactilCampo.guantes,
                         onPressed: alEntrar,
@@ -160,7 +160,7 @@ class PortadaPilotoPantalla extends StatelessWidget {
                       if (alRegistrarse != null) ...[
                         const SizedBox(height: EspaciadoCampo.m),
                         OutlinedButton(
-                          key: const Key('portada-piloto-registro'),
+                          key: const Key('portada-operador-registro'),
                           onPressed: alRegistrarse,
                           style: OutlinedButton.styleFrom(
                             minimumSize: const Size.fromHeight(
@@ -179,7 +179,7 @@ class PortadaPilotoPantalla extends StatelessWidget {
                             textStyle: estiloBoton,
                           ),
                           child: Text(
-                            l10n.proveedorAccesoSoyPilotoQuieroRegistrarme,
+                            l10n.proveedorAccesoSoyOperadorQuieroRegistrarme,
                             textAlign: TextAlign.center,
                           ),
                         ),
@@ -194,8 +194,8 @@ class PortadaPilotoPantalla extends StatelessWidget {
               children: [
                 Image.asset(
                   ancha
-                      ? ImagenesCampo.portadaPilotoAncha
-                      : ImagenesCampo.portadaPiloto,
+                      ? ImagenesCampo.portadaOperadorAncha
+                      : ImagenesCampo.portadaOperador,
                   fit: BoxFit.cover,
                   excludeFromSemantics: true,
                 ),
@@ -208,7 +208,7 @@ class PortadaPilotoPantalla extends StatelessWidget {
                       child: Align(
                         alignment: Alignment.bottomCenter,
                         child: SingleChildScrollView(
-                          key: const Key('portada-piloto-lista'),
+                          key: const Key('portada-operador-lista'),
                           reverse: true,
                           child: Column(
                             mainAxisSize: MainAxisSize.min,

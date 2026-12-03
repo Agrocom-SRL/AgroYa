@@ -11,7 +11,7 @@ import 'package:flutter_test/flutter_test.dart';
 Widget _app(
   Widget hijo, {
   ModoVisualCampo modo = ModoVisualCampo.claro,
-  Flavor flavor = Flavor.piloto,
+  Flavor flavor = Flavor.operador,
 }) => MaterialApp(
   theme: AgrocomThemeCampo.construir(modo: modo, flavor: flavor),
   home: Scaffold(body: Center(child: hijo)),
@@ -23,7 +23,7 @@ Finder _pildora() => find.descendant(
 );
 
 void main() {
-  testWidgets('en el piloto lo visible es chico y el área táctil mide 56', (
+  testWidgets('en el operador lo visible es chico y el área táctil mide 56', (
     tester,
   ) async {
     await tester.pumpWidget(

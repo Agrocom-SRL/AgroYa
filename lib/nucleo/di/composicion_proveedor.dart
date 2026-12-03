@@ -21,7 +21,7 @@ import '../auth/bloqueo_biometrico_store.dart';
 import '../auth/cuenta/data/cuenta_seguridad_red.dart';
 import '../notificaciones/notificador_local.dart';
 
-/// Todo lo que la app real de `piloto` necesita: la superficie
+/// Todo lo que la app real de `operador` necesita: la superficie
 /// del proveedor (negociación, contratos, perfil y drones), el acceso y el
 /// alta, y el selector de imágenes.
 class ComposicionProveedor {
@@ -82,8 +82,8 @@ Future<ComposicionProveedor> componerProveedor(Flavor flavor) async {
         api: api,
         tokenStore: tokenStore,
         dispositivoStore: DispositivoStoreSeguro(),
-        rolesPreferidos: const ['proveedor', 'piloto'],
-        nombreDispositivo: 'Agrocom Piloto',
+        rolesPreferidos: const ['proveedor', 'operador'],
+        nombreDispositivo: 'Agrocom Operador',
         retirarPush: proveedor.push.retirar,
       ),
       registroDrones: RegistroDronesRed(http),

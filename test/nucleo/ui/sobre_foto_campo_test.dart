@@ -1,4 +1,4 @@
-// Los velos AAA de la portada del piloto: el texto blanco y el secundario
+// Los velos AAA de la portada del operador: el texto blanco y el secundario
 // llegan a 7:1 aun sobre la zona más clara posible de la foto (blanco puro).
 
 import 'package:agrocom_field/nucleo/ui/contraste_wcag.dart';

@@ -1,5 +1,5 @@
 import 'package:agrocom_field/l10n/app_localizations_es.dart';
-// Cubits de la negociación del piloto: mapa, primera oferta, mis ofertas,
+// Cubits de la negociación del operador: mapa, primera oferta, mis ofertas,
 // chat y avisos. La negociación no usa outbox (ADR 0016): los reintentos son
 // seguros porque cada intento conserva su `uuid_cliente`.
 
@@ -279,7 +279,7 @@ void main() {
       final cubit = MisOfertasCubit(negociacion, AppLocalizationsEs());
       await cubit.cargar();
       await cubit.aceptar(cubit.state.ofertas.firstWhere((o) => o.id == 501));
-      expect(cubit.state.aviso, contains('eligió a otro piloto'));
+      expect(cubit.state.aviso, contains('eligió a otro operador'));
       expect(cubit.state.avisoEsError, isTrue);
       expect(cubit.state.enCurso, isNull);
       await cubit.close();

@@ -2,7 +2,7 @@ import 'dart:typed_data';
 
 import '../../../dominio/dominio.dart' show EstadoAprobacion;
 
-/// Los tipos de documento que se piden al piloto (`POST
+/// Los tipos de documento que se piden al operador (`POST
 /// /api/proveedores/documentos`): su selfie y las dos caras de su cédula de
 /// identidad, las tres obligatorias y siempre como foto.
 enum TipoDocumentoProveedor {

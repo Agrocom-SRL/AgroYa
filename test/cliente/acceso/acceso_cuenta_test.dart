@@ -106,7 +106,7 @@ void main() {
         cuerpo: {
           'message':
               'Esta cuenta es de proveedor: ingresa en la app Agrocom '
-              'Piloto.',
+              'Operador.',
           'codigo': 'tipo_de_cuenta_incorrecto',
           'tipo_cuenta': 'proveedor',
         },
@@ -117,7 +117,7 @@ void main() {
           isA<AccesoExcepcion>().having(
             (e) => e.porCampo[CampoAcceso.usuario],
             'mensaje',
-            contains('app Agrocom Piloto'),
+            contains('app Agrocom Operador'),
           ),
         ),
       );

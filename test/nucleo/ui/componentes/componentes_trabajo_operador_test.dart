@@ -1,4 +1,4 @@
-// Piezas del catálogo que suma la FASE 2 del rediseño del piloto:
+// Piezas del catálogo que suma la FASE 2 del rediseño del operador:
 // `TarjetaFotoEstadoCampo`, `FotoDecorativaCampo`, el `enAcento` de
 // `BotonSecundarioCampo` y el `ladoVolver` de `CabeceraVerdeCampo`.
 
@@ -137,7 +137,7 @@ void main() {
   });
 
   group('BotonSecundarioCampo.enAcento', () {
-    testWidgets('en el piloto, el texto y el borde pasan al acento', (
+    testWidgets('en el operador, el texto y el borde pasan al acento', (
       tester,
     ) async {
       await montar(

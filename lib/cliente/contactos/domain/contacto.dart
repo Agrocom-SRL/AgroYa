@@ -1,5 +1,5 @@
 /// Persona de referencia de un cliente empresa (`ClienteContacto` del
-/// contrato): a quien el piloto adjudicado llama o escribe.
+/// contrato): a quien el operador adjudicado llama o escribe.
 class ContactoCliente {
   const ContactoCliente({
     required this.id,

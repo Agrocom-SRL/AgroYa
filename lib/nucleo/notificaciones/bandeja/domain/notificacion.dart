@@ -1,5 +1,5 @@
 /// Quién envía el aviso: el sistema de Agrocom o la otra parte del servicio
-/// (el piloto para el cliente, el cliente para el piloto).
+/// (el operador para el cliente, el cliente para el operador).
 sealed class OrigenNotificacion {
   const OrigenNotificacion();
 }

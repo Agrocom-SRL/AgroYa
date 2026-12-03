@@ -52,18 +52,18 @@ class DatosDemo {
   late final List<Servicio> servicios;
   late final List<HectareasMensuales> hectareasMensuales;
   late final List<CalificacionRecibida> calificacionesDelCliente;
-  late final MetricasProveedor metricasPiloto;
-  late final ResumenCalificaciones calificacionesDelPiloto;
+  late final MetricasProveedor metricasOperador;
+  late final ResumenCalificaciones calificacionesDelOperador;
 
   static const clienteNombre = 'Hugo Antelo Suárez';
 
   /// Id de la cuenta demo del cliente: de él sale su avatar.
   static const clienteId = 'demo-cliente-1';
   static const clienteEmpresa = 'Agropecuaria Los Tajibos';
-  static const pilotoNombre = 'Rodrigo Sandoval Justiniano';
+  static const operadorNombre = 'Rodrigo Sandoval Justiniano';
 
-  /// Proveedor que usa la sesión demo del piloto.
-  Proveedor get pilotoDemo => proveedores.first;
+  /// Proveedor que usa la sesión demo del operador.
+  Proveedor get operadorDemo => proveedores.first;
 
   Proveedor proveedorPorId(String id) =>
       proveedores.firstWhere((p) => p.id == id);
@@ -245,7 +245,7 @@ class DatosDemo {
     proveedores = [
       Proveedor(
         id: 'prov-rodrigo',
-        nombre: pilotoNombre,
+        nombre: operadorNombre,
         tipo: TipoProveedor.propioAgrocom,
         calificacion: 4.8,
         serviciosCompletados: 142,
@@ -419,14 +419,14 @@ class DatosDemo {
         HectareasMensuales(etiqueta: meses[i], hectareas: _d(valores[i])),
     ];
 
-    metricasPiloto = MetricasProveedor(
+    metricasOperador = MetricasProveedor(
       serviciosCompletados: rodrigo.serviciosCompletados,
       hectareasAtendidas: _d('11846.5'),
       tasaAceptacion: 92,
       tasaCancelacion: 2,
     );
 
-    calificacionesDelPiloto = ResumenCalificaciones(
+    calificacionesDelOperador = ResumenCalificaciones(
       promedio: rodrigo.calificacion,
       total: 128,
       porPuntaje: const {5: 108, 4: 15, 3: 4, 2: 1, 1: 0},
@@ -486,7 +486,7 @@ class DatosDemo {
     ];
   }
 
-  /// Ofertas de ejemplo para la bandeja del piloto, con ventana respecto de
+  /// Ofertas de ejemplo para la bandeja del operador, con ventana respecto de
   /// [ahora]. La primera es de la flota propia de Agrocom.
   List<Oferta> ofertasIniciales() {
     final t = ahora;

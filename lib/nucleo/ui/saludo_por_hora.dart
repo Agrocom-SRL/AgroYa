@@ -2,7 +2,7 @@ import '../../l10n/app_localizations.dart';
 
 /// Parte del día para el saludo («Buenos días», «Buenas tardes», «Buenas
 /// noches»), según la hora local del dispositivo. La comparten el inicio del
-/// cliente y el mapa del piloto.
+/// cliente y el mapa del operador.
 enum FranjaDelDia {
   manana,
   tarde,

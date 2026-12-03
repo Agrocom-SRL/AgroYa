@@ -21,7 +21,7 @@ class ResumenNegociacion {
   OfertaNegociada get ultima => filas.last;
   String? get zona => filas.map((o) => o.zona).whereType<String>().lastOrNull;
 
-  /// Lo último que pidió el cliente y lo último que ofreció el piloto.
+  /// Lo último que pidió el cliente y lo último que ofreció el operador.
   OfertaNegociada? get ultimaDelCliente =>
       filas.where((o) => o.autor == AutorOferta.cliente).lastOrNull;
   OfertaNegociada? get ultimaMia =>
@@ -327,7 +327,7 @@ class MisOfertasCubit extends Cubit<MisOfertasEstado> {
   String _explicar(OperacionRechazada e) => switch (e.motivo) {
     'oferta_no_vigente' => _l10n.proveedorNegociacionEsaOfertaEstaVigente,
     'solicitud_ya_adjudicada' =>
-      _l10n.proveedorNegociacionClienteEligioOtroPiloto,
+      _l10n.proveedorNegociacionClienteEligioOtroOperador,
     'equipo_no_disponible' =>
       _l10n.proveedorNegociacionEquipoEstaDisponiblePara,
     _ => e.mensaje,

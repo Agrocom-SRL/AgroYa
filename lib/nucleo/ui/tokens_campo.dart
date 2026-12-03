@@ -15,7 +15,7 @@ abstract final class EspaciadoCampo {
   static const double xxxl = 48;
 
   /// Margen lateral de las pantallas del cliente en teléfono (handoff
-  /// «DronAgro Cliente»).
+  /// «AgroYa Cliente»).
   static const double margenCliente = 20;
 
   /// Separación de las rejillas del cliente (accesos, tarjetas en fila). Es
@@ -99,7 +99,7 @@ abstract final class ObjetivoTactilCampo {
 /// Controles que flotan sobre un mapa a sangre (patrón Apple Maps): se ven
 /// chicos y translúcidos, pero el área de toque alrededor sigue siendo la
 /// de [ObjetivoTactilCampo] (48 en el cliente, 56 con guantes y 72 en el
-/// modo campo del piloto). Lo que crece es el área invisible, no el botón.
+/// modo campo del operador). Lo que crece es el área invisible, no el botón.
 abstract final class ControlFlotanteCampo {
   /// Lado visible del botón o ancho visible del grupo.
   static const double visible = 44;

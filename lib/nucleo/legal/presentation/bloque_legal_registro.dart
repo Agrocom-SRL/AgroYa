@@ -24,7 +24,7 @@ FormFieldValidator<String> validarCorreoRespaldo(AppLocalizations l10n) =>
       return null;
     };
 
-/// El paso legal del registro, compartido por el cliente y el piloto: la
+/// El paso legal del registro, compartido por el cliente y el operador: la
 /// casilla «Soy mayor de 18 años», la casilla explícita «Acepto los Términos
 /// y la Política de privacidad» y el acceso a cada documento.
 ///
@@ -32,7 +32,7 @@ FormFieldValidator<String> validarCorreoRespaldo(AppLocalizations l10n) =>
 /// ellas no se puede registrar, así que la carga, el error y la falta de red
 /// tienen su propio estado con «Reintentar». La selección es compacta (la
 /// casilla de Material) con un área táctil de toda la fila: 48 dp en el
-/// cliente y 56 en el piloto. El estado de las casillas vive en el
+/// cliente y 56 en el operador. El estado de las casillas vive en el
 /// formulario de cada app; este bloque solo lo pinta.
 class BloqueLegalRegistro extends StatelessWidget {
   const BloqueLegalRegistro({
@@ -70,7 +70,7 @@ class BloqueLegalRegistro extends StatelessWidget {
   /// otros bloques y no lo pasa.
   final String? titulo;
 
-  /// 48 dp en el cliente y 56 en el piloto (guantes).
+  /// 48 dp en el cliente y 56 en el operador (guantes).
   static double altoTactil(BuildContext context) =>
       Theme.of(context).extension<TemaCampo>()?.flavor == Flavor.cliente
       ? ObjetivoTactilCampo.minimo

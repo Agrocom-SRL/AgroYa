@@ -13,7 +13,7 @@ class TemaVisualApp extends StatelessWidget {
     required this.predeterminado,
     required this.construir,
     this.almacen,
-    this.flavor = Flavor.piloto,
+    this.flavor = Flavor.operador,
     super.key,
   });
 

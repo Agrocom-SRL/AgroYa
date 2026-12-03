@@ -5,7 +5,7 @@ import '../tipografia_campo.dart';
 import '../tokens_campo.dart';
 import 'boton_secundario_campo.dart';
 
-/// Organismo «tarjeta de oferta» del comparador (handoff «DronAgro Cliente»,
+/// Organismo «tarjeta de oferta» del comparador (handoff «AgroYa Cliente»,
 /// 1i): un círculo de 44 con la [letra] de quien oferta (nunca su foto),
 /// [titulo] 16/800, la calificación con estrella, el dron, las [pastillas]
 /// (tipo de proveedor y estado de la negociación) y el precio en mono 26/700
@@ -40,7 +40,7 @@ class TarjetaOfertaCampo extends StatelessWidget {
   /// La letra del círculo («A»).
   final String letra;
 
-  /// «Piloto A».
+  /// «Operador A».
   final String titulo;
 
   /// «Bs 85» y su unidad («/ha»).

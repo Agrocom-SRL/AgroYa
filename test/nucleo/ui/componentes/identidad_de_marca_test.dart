@@ -1,5 +1,5 @@
-// Identidad de cada app: el encabezado de marca («DronAgro» con el distintivo
-// «Piloto» o «Cliente») y la lista «Qué puedes hacer como …» por flavor.
+// Identidad de cada app: el encabezado de marca («AgroYa» con el distintivo
+// «Operador» o «Cliente») y la lista «Qué puedes hacer como …» por flavor.
 
 import 'package:agrocom_field/l10n/app_localizations.dart';
 import 'package:agrocom_field/nucleo/ui/componentes/componentes_campo.dart';
@@ -23,21 +23,21 @@ Widget _envolver(
 
 void main() {
   group('EncabezadoDeMarca', () {
-    testWidgets('el piloto muestra «DronAgro» con el distintivo «Piloto»', (
+    testWidgets('el operador muestra «AgroYa» con el distintivo «Operador»', (
       tester,
     ) async {
       final semantica = tester.ensureSemantics();
       await tester.pumpWidget(
-        _envolver(const EncabezadoDeMarca(rol: RolApp.piloto)),
+        _envolver(const EncabezadoDeMarca(rol: RolApp.operador)),
       );
-      expect(find.text('DronAgro'), findsOneWidget);
-      expect(find.text('Piloto'), findsOneWidget);
+      expect(find.text('AgroYa'), findsOneWidget);
+      expect(find.text('Operador'), findsOneWidget);
       expect(find.text('Cliente'), findsNothing);
-      expect(find.bySemanticsLabel('DronAgro, app para pilotos'), findsOne);
+      expect(find.bySemanticsLabel('AgroYa, app para operadores'), findsOne);
       semantica.dispose();
     });
 
-    testWidgets('el cliente muestra «DronAgro» con el distintivo «Cliente»', (
+    testWidgets('el cliente muestra «AgroYa» con el distintivo «Cliente»', (
       tester,
     ) async {
       final semantica = tester.ensureSemantics();
@@ -47,17 +47,17 @@ void main() {
           modo: ModoVisualCampo.claro,
         ),
       );
-      expect(find.text('DronAgro'), findsOneWidget);
+      expect(find.text('AgroYa'), findsOneWidget);
       expect(find.text('Cliente'), findsOneWidget);
-      expect(find.text('Piloto'), findsNothing);
-      expect(find.bySemanticsLabel('DronAgro, app para clientes'), findsOne);
+      expect(find.text('Operador'), findsNothing);
+      expect(find.bySemanticsLabel('AgroYa, app para clientes'), findsOne);
       semantica.dispose();
     });
 
     testWidgets('el ícono de cada rol es distinto', (tester) async {
-      expect(RolApp.piloto.icono, Icons.flight_takeoff_rounded);
+      expect(RolApp.operador.icono, Icons.flight_takeoff_rounded);
       expect(RolApp.cliente.icono, Icons.agriculture_rounded);
-      expect(RolApp.cliente.icono, isNot(RolApp.piloto.icono));
+      expect(RolApp.cliente.icono, isNot(RolApp.operador.icono));
     });
 
     testWidgets('compacto y sobre foto no desbordan con texto al 200 %', (
@@ -69,7 +69,7 @@ void main() {
           child: _envolver(
             const Column(
               children: [
-                EncabezadoDeMarca(rol: RolApp.piloto, compacto: true),
+                EncabezadoDeMarca(rol: RolApp.operador, compacto: true),
                 EncabezadoDeMarca(rol: RolApp.cliente, sobreFoto: true),
               ],
             ),
@@ -83,19 +83,19 @@ void main() {
   group('DistintivoRol', () {
     testWidgets('lleva texto e ícono, no solo color', (tester) async {
       await tester.pumpWidget(
-        _envolver(const DistintivoRol(rol: RolApp.piloto)),
+        _envolver(const DistintivoRol(rol: RolApp.operador)),
       );
-      expect(find.text('Piloto'), findsOneWidget);
-      expect(find.byIcon(RolApp.piloto.icono), findsOneWidget);
+      expect(find.text('Operador'), findsOneWidget);
+      expect(find.byIcon(RolApp.operador.icono), findsOneWidget);
     });
   });
 
   group('ListaDeCapacidades', () {
-    testWidgets('piloto: título y cinco capacidades de piloto', (tester) async {
+    testWidgets('operador: título y cinco capacidades de operador', (tester) async {
       await tester.pumpWidget(
-        _envolver(const ListaDeCapacidades(rol: RolApp.piloto)),
+        _envolver(const ListaDeCapacidades(rol: RolApp.operador)),
       );
-      expect(find.text('Qué puedes hacer como piloto'), findsOneWidget);
+      expect(find.text('Qué puedes hacer como operador'), findsOneWidget);
       expect(find.text('Qué puedes hacer como cliente'), findsNothing);
       expect(find.textContaining('solicitudes abiertas'), findsOneWidget);
       expect(find.textContaining('precio por hectárea con tu dron'), findsOne);
@@ -114,7 +114,7 @@ void main() {
         ),
       );
       expect(find.text('Qué puedes hacer como cliente'), findsOneWidget);
-      expect(find.text('Qué puedes hacer como piloto'), findsNothing);
+      expect(find.text('Qué puedes hacer como operador'), findsNothing);
       expect(find.textContaining('Publica una solicitud'), findsOneWidget);
       expect(find.textContaining('Compara las ofertas'), findsOneWidget);
       expect(find.textContaining('contraoferta o acepta'), findsOneWidget);
@@ -122,17 +122,17 @@ void main() {
         find.textContaining('por el chat y consulta tu contrato'),
         findsOneWidget,
       );
-      expect(find.textContaining('Califica al piloto'), findsOneWidget);
+      expect(find.textContaining('Califica al operador'), findsOneWidget);
     });
 
     testWidgets('el título es un encabezado semántico', (tester) async {
       final semantica = tester.ensureSemantics();
       await tester.pumpWidget(
-        _envolver(const ListaDeCapacidades(rol: RolApp.piloto)),
+        _envolver(const ListaDeCapacidades(rol: RolApp.operador)),
       );
       expect(
-        tester.getSemantics(find.text('Qué puedes hacer como piloto')),
-        matchesSemantics(label: 'Qué puedes hacer como piloto', isHeader: true),
+        tester.getSemantics(find.text('Qué puedes hacer como operador')),
+        matchesSemantics(label: 'Qué puedes hacer como operador', isHeader: true),
       );
       semantica.dispose();
     });

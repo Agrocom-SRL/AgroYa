@@ -1,4 +1,4 @@
-// Pantallas de seguridad de la cuenta (cliente y piloto): recuperar acceso,
+// Pantallas de seguridad de la cuenta (cliente y operador): recuperar acceso,
 // verificar teléfono, ajustes, eliminar la cuenta, cuenta en eliminación y
 // «Ya tienes una cuenta». Con el repositorio en memoria (código 000000).
 
@@ -403,7 +403,7 @@ void main() {
         ),
         CuentaSeguridadDemo(),
       );
-      expect(find.textContaining('registrado como piloto'), findsOneWidget);
+      expect(find.textContaining('registrado como operador'), findsOneWidget);
       expect(
         find.byKey(const Key('ya-registrada-iniciar-sesion')),
         findsNothing,

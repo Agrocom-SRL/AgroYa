@@ -1,4 +1,4 @@
-// «Hectáreas y zonas» del piloto: el gráfico de hectáreas por mes usa las
+// «Hectáreas y zonas» del operador: el gráfico de hectáreas por mes usa las
 // barras bajas del catálogo (`BarrasMesCampo`, las de «Mis solicitudes»),
 // con el valor sobre cada mes y sin la librería de gráficos.
 

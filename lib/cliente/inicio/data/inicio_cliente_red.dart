@@ -102,11 +102,11 @@ class InicioClienteRed implements InicioClienteRepositorio {
   static String _tituloDe(String tipo) {
     if (tipo.contains('disputa')) return 'Novedad en tu reclamo';
     if (tipo.contains('oferta')) return 'Nueva oferta';
-    if (tipo.contains('mensaje')) return 'Mensaje del piloto';
+    if (tipo.contains('mensaje')) return 'Mensaje del operador';
     if (tipo.contains('finalizada')) return 'Servicio terminado';
     if (tipo.contains('expirada')) return 'Solicitud expirada';
     if (tipo.contains('cancelada')) return 'Solicitud cancelada';
-    if (tipo.contains('adjudicada')) return 'Ya tienes piloto';
+    if (tipo.contains('adjudicada')) return 'Ya tienes operador';
     return 'Notificación de Agrocom';
   }
 }

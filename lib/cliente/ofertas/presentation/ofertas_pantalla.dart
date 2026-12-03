@@ -20,21 +20,21 @@ import '../../solicitudes/domain/solicitudes_repositorio.dart';
 import '../domain/comparador_ofertas.dart';
 import '../domain/oferta_recibida.dart';
 import '../domain/ofertas_repositorio.dart';
-import 'alias_pilotos.dart';
+import 'alias_operadores.dart';
 import 'hoja_contraoferta.dart';
 import 'hoja_filtros_ofertas.dart';
 import 'ofertas_cubit.dart';
 import 'textos_orden.dart';
 
-/// Comparar ofertas (handoff «DronAgro Cliente», 1i): las ofertas que los
-/// pilotos hicieron a una solicitud, una tarjeta por piloto. El cliente
+/// Comparar ofertas (handoff «AgroYa Cliente», 1i): las ofertas que los
+/// operadores hicieron a una solicitud, una tarjeta por operador. El cliente
 /// acepta y adjudica, contraoferta o rechaza; todo es en línea y lo confirma
 /// el servidor, que decide qué procede (ADR 0016). La pantalla no replica
 /// reglas de rondas, vigencias, cupo ni cola: ofrece lo que el estado de
 /// cada oferta permite.
 ///
-/// Antes de adjudicar no muestra nombre, teléfono ni foto del piloto: cada
-/// uno es «Piloto A», «Piloto B»… ([AliasPilotos]).
+/// Antes de adjudicar no muestra nombre, teléfono ni foto del operador: cada
+/// uno es «Operador A», «Operador B»… ([AliasOperadores]).
 class OfertasPantalla extends StatelessWidget {
   const OfertasPantalla({
     required this.solicitudId,
@@ -75,7 +75,7 @@ class _Vista extends StatefulWidget {
 }
 
 class _VistaState extends State<_Vista> {
-  final _alias = AliasPilotos();
+  final _alias = AliasOperadores();
 
   /// Estado de aprobación de la cuenta: solo para bloquear «Aceptar y
   /// adjudicar» con un aviso. Sin dato se toma como aprobada; si no lo está,
@@ -106,7 +106,7 @@ class _VistaState extends State<_Vista> {
       listenWhen: (a, b) => !a.adjudicada && b.adjudicada,
       listener: (context, estado) {
         HapticaCampo.confirmacion();
-        // El piloto quedó elegido: de aquí en adelante se sigue el trabajo.
+        // El operador quedó elegido: de aquí en adelante se sigue el trabajo.
         Navigator.of(context).pushReplacement(
           MaterialPageRoute<void>(
             builder: (_) =>
@@ -189,7 +189,7 @@ class _Lista extends StatefulWidget {
 
   final OfertasEstado estado;
   final DateTime Function() reloj;
-  final AliasPilotos alias;
+  final AliasOperadores alias;
   final EstadoCuentaCliente cuenta;
 
   @override
@@ -197,7 +197,7 @@ class _Lista extends StatefulWidget {
 }
 
 class _ListaState extends State<_Lista> {
-  /// El piloto cuya tarjeta está desplegada: una contraoferta reemplaza la
+  /// El operador cuya tarjeta está desplegada: una contraoferta reemplaza la
   /// oferta (cambia su id) y la tarjeta sigue abierta. Nulo = la primera.
   String? _desplegado;
 
@@ -374,7 +374,7 @@ class _ListaState extends State<_Lista> {
                       EstadoSolicitud.expirada =>
                         l10n.ofertasSolicitudExpiroAbrelaNuevo,
                       EstadoSolicitud.cancelada => l10n.ofertasSolicitudCancelo,
-                      _ => l10n.ofertasElegistePilotoParaEsta,
+                      _ => l10n.ofertasElegisteOperadorParaEsta,
                     },
                   ),
                 ),
@@ -734,13 +734,13 @@ class _Detalle extends StatelessWidget {
                   numero: r.numero,
                   autor: r.autor == AutorOferta.cliente
                       ? AutorRonda.cliente
-                      : AutorRonda.piloto,
+                      : AutorRonda.operador,
                   quien: r.autor == AutorOferta.cliente
                       ? l10n.ofertasTu
                       : nombre,
                   precioHa: FormatoMarketplace.bsNumero(r.precioHa),
                   total: FormatoMarketplace.bsNumero(r.montoEstimado),
-                  // La del piloto que espera tu respuesta.
+                  // La del operador que espera tu respuesta.
                   vigente:
                       identical(r, o) &&
                       r.autor != AutorOferta.cliente &&
@@ -756,7 +756,7 @@ class _Detalle extends StatelessWidget {
 
 /// Las acciones de la tarjeta desplegada: «Aceptar y adjudicar»
 /// (principal), «Contraofertar» (secundario) y «Rechazar» (texto). Si la
-/// respuesta le toca al piloto, solo se dice que se espera. Sin red o
+/// respuesta le toca al operador, solo se dice que se espera. Sin red o
 /// mientras viaja una respuesta, las acciones quedan bloqueadas.
 class _Acciones extends StatelessWidget {
   const _Acciones({
@@ -982,7 +982,7 @@ class _BarraComparador extends StatelessWidget {
   }
 }
 
-/// «Verás el nombre y teléfono del piloto cuando adjudiques.»
+/// «Verás el nombre y teléfono del operador cuando adjudiques.»
 class _NotaPrivacidad extends StatelessWidget {
   const _NotaPrivacidad();
 
@@ -1027,7 +1027,7 @@ class _AvisoRespuesta extends StatelessWidget {
       AvisoOfertas.contraofertaEnviada => (
         TonoAviso.info,
         Icons.send_rounded,
-        l10n.ofertasEnviamosContraofertaPilotoTiene,
+        l10n.ofertasEnviamosContraofertaOperadorTiene,
       ),
       AvisoOfertas.rechazada => (
         TonoAviso.info,
@@ -1093,13 +1093,13 @@ class _SinOfertas extends StatelessWidget {
       icono: Icons.hourglass_empty_rounded,
       ilustracion: IlustracionCampo.vacioOfertas,
       titulo: l10n.ofertasTodaviaHayOfertas,
-      detalle: l10n.ofertasLosPilotosZonaVen,
+      detalle: l10n.ofertasLosOperadoresZonaVen,
     );
   }
 }
 
 /// Una oferta que ya no se puede responder (rechazada, vencida, retirada),
-/// con el alias del piloto.
+/// con el alias del operador.
 class _FilaCerrada extends StatelessWidget {
   const _FilaCerrada({required this.oferta, required this.nombre});
 

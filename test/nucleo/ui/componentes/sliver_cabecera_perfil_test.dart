@@ -9,7 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 const _avatar = Key('avatar');
 const _nombre = 'Rodrigo Fernández Aguilera';
-const _detalle = 'Piloto · Independiente';
+const _detalle = 'Operador · Independiente';
 
 Widget _avatarDePrueba() => const SizedBox(key: _avatar, width: 88, height: 88);
 

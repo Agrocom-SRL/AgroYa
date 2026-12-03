@@ -55,7 +55,7 @@ class GaleriaTerreno extends StatelessWidget {
   );
 }
 
-/// Las fotos del terreno que el cliente subió, en mosaico, para que el piloto
+/// Las fotos del terreno que el cliente subió, en mosaico, para que el operador
 /// vea el estado antes de ofertar. Sin fotos lo dice, en vez de dejar un
 /// hueco. Un toque abre la foto a pantalla completa.
 class VisorFotosTerreno extends StatelessWidget {

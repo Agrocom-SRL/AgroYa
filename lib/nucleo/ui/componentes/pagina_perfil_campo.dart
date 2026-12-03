@@ -66,7 +66,7 @@ abstract final class EscalaPaginaCampo {
 /// velo de `#24562F` más denso (0,80 a 0,85) y el título blanco queda en
 /// 7:1 o más (AAA). La banda
 /// de la página solo lleva el título en `sobreCabecera`: el secundario de
-/// cabecera (6,4:1 en el oscuro) no se usa en el piloto.
+/// cabecera (6,4:1 en el oscuro) no se usa en el operador.
 ///
 /// [pie] es la acción principal, anclada abajo en la zona del pulgar
 /// (un [BotonPrimarioCampo] con [tonoPrincipal]); sin acción principal,
@@ -113,7 +113,7 @@ class PaginaPerfilCampo extends StatelessWidget {
 
   /// Tono del botón principal de estas páginas: verde de marca en los dos
   /// flavors (el ámbar queda para el CTA del marketplace, regla 60/30/10).
-  /// En el piloto el verde es su acento AAA: blanco sobre `#155535` en el
+  /// En el operador el verde es su acento AAA: blanco sobre `#155535` en el
   /// claro (8,8:1) y negro sobre `#8EE08F` en el oscuro.
   static TonoBotonCampo tonoPrincipal(BuildContext context) =>
       TonoBotonCampo.marca;
@@ -284,7 +284,7 @@ class CuerpoConPieCampo extends StatelessWidget {
 
 /// Tarjeta del cuerpo de una página del perfil: superficie blanca de radio
 /// 18 con el borde tenue de la paleta, igual en el `cliente` y en el
-/// `piloto` (el mismo criterio que [GrupoFilasCampo]). Con [onTap] se encoge al tocarla.
+/// `operador` (el mismo criterio que [GrupoFilasCampo]). Con [onTap] se encoge al tocarla.
 class TarjetaPaginaCampo extends StatelessWidget {
   const TarjetaPaginaCampo({
     required this.child,

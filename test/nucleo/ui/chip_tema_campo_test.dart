@@ -23,7 +23,7 @@ Widget _app(
 void main() {
   for (final (flavor, alto) in [
     (Flavor.cliente, ObjetivoTactilCampo.minimo),
-    (Flavor.piloto, ObjetivoTactilCampo.guantes),
+    (Flavor.operador, ObjetivoTactilCampo.guantes),
   ]) {
     testWidgets('${flavor.name}: la caja del chip mide $alto y lo visible '
         '8 menos', (tester) async {

@@ -38,7 +38,7 @@ void main() {
         propio: false,
         hora: '10:32',
         pie: 'Así queda el punto de carga.',
-        etiquetaSemantica: 'Piloto, 10:32: foto',
+        etiquetaSemantica: 'Operador, 10:32: foto',
       ),
     );
     final burbuja = find.descendant(

@@ -41,11 +41,11 @@ abstract final class SobreFotoCampo {
 
   static const Color _veloAaa = Color(0xBF050A06);
 
-  /// Fondo de la marca arriba de la portada del piloto: crece con el texto
+  /// Fondo de la marca arriba de la portada del operador: crece con el texto
   /// y nunca baja de [opacidadMinimaAaa].
   static const List<Color> veloMarcaAaa = [Color(0xD9050A06), _veloAaa];
 
-  /// Fondo del bloque de texto y acciones al pie de la portada del piloto:
+  /// Fondo del bloque de texto y acciones al pie de la portada del operador:
   /// de [opacidadMinimaAaa] hacia abajo, más oscuro.
   static const List<Color> veloTextoAaa = [_veloAaa, Color(0xE6050A06)];
 

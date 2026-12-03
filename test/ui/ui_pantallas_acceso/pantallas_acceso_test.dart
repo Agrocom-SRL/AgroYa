@@ -1,7 +1,7 @@
 import 'package:agrocom_field/l10n/app_localizations_es.dart';
 // Pantallas 01 a 05 del plan 02 (portadas, elegir rol, datos personales y
 // equipo): comportamiento y goldens en claro y oscuro (cliente) y en modo
-// campo (piloto), a ancho de teléfono chico y grande, con la fuente real.
+// campo (operador), a ancho de teléfono chico y grande, con la fuente real.
 //
 // Regenerar: flutter test --update-goldens test/ui/ui_pantallas_acceso
 // Los goldens solo se comparan en macOS; en otra plataforma la prueba monta
@@ -27,7 +27,7 @@ import 'package:agrocom_field/nucleo/marketplace/acceso/presentation/elegir_rol_
 import 'package:agrocom_field/nucleo/marketplace/proveedor/acceso/domain/acceso_proveedor.dart';
 import 'package:agrocom_field/nucleo/marketplace/proveedor/acceso/presentation/acceso_cubit.dart';
 import 'package:agrocom_field/nucleo/marketplace/proveedor/acceso/presentation/acceso_pantallas.dart';
-import 'package:agrocom_field/nucleo/marketplace/proveedor/acceso/presentation/portada_piloto_pantalla.dart';
+import 'package:agrocom_field/nucleo/marketplace/proveedor/acceso/presentation/portada_operador_pantalla.dart';
 import 'package:agrocom_field/nucleo/marketplace/proveedor/acceso/presentation/registro_cubit.dart';
 import 'package:agrocom_field/nucleo/marketplace/proveedor/acceso/presentation/registro_proveedor_pantalla.dart';
 import 'package:agrocom_field/nucleo/ui/imagenes_campo.dart';
@@ -52,8 +52,8 @@ const _fotos = [
   ImagenesCampo.dronPulverizando,
   ImagenesCampo.dronPulverizandoVertical,
   ImagenesCampo.equipoDron,
-  ImagenesCampo.portadaPiloto,
-  ImagenesCampo.portadaPilotoAncha,
+  ImagenesCampo.portadaOperador,
+  ImagenesCampo.portadaOperadorAncha,
 ];
 
 class _AccesoFalso implements AccesoProveedorRepositorio {
@@ -162,8 +162,8 @@ Future<void> _golden(WidgetTester tester, String nombre) async {
 
 String _tam(Size t) => '${t.width.toInt()}x${t.height.toInt()}';
 
-/// La puerta de acceso del piloto, sin sesión: la portada o el ingreso.
-Widget _puertaPiloto({bool conPortada = false}) => MultiRepositoryProvider(
+/// La puerta de acceso del operador, sin sesión: la portada o el ingreso.
+Widget _puertaOperador({bool conPortada = false}) => MultiRepositoryProvider(
   providers: [
     RepositoryProvider<AccesoProveedorRepositorio>.value(value: _AccesoFalso()),
     RepositoryProvider<RegistroDronesRepositorio>.value(value: _DronesFalso()),
@@ -352,7 +352,7 @@ void main() {
   });
 
   group('03 elegir rol · comportamiento', () {
-    testWidgets('ofrece solo Cliente y Piloto y cambia el botón', (
+    testWidgets('ofrece solo Cliente y Operador y cambia el botón', (
       tester,
     ) async {
       RolElegido? elegido;
@@ -365,13 +365,13 @@ void main() {
       );
       expect(find.text('Auxiliar'), findsNothing);
       expect(find.text('Cliente'), findsOneWidget);
-      expect(find.text('Piloto'), findsOneWidget);
+      expect(find.text('Operador'), findsOneWidget);
       expect(find.text('Continuar como cliente'), findsOneWidget);
-      await tester.tap(find.byKey(const Key('rol-piloto')));
+      await tester.tap(find.byKey(const Key('rol-operador')));
       await tester.pump(const Duration(milliseconds: 50));
-      expect(find.text('Continuar como piloto'), findsOneWidget);
+      expect(find.text('Continuar como operador'), findsOneWidget);
       await tester.tap(find.byKey(const Key('rol-continuar')));
-      expect(elegido, RolElegido.piloto);
+      expect(elegido, RolElegido.operador);
     });
 
     testWidgets('el botón anuncia Enviando… mientras carga', (tester) async {
@@ -419,7 +419,7 @@ void main() {
         });
       }
 
-      testWidgets('registro del piloto: datos y equipo, campo $t', (
+      testWidgets('registro del operador: datos y equipo, campo $t', (
         tester,
       ) async {
         await _montar(
@@ -433,7 +433,7 @@ void main() {
         expect(tester.takeException(), isNull);
       });
 
-      testWidgets('registro del piloto: datos, claro $t', (tester) async {
+      testWidgets('registro del operador: datos, claro $t', (tester) async {
         await _montar(tester, _registro(), tamano: tamano);
         await _golden(tester, 'registro_datos_claro_$t');
         expect(tester.takeException(), isNull);
@@ -444,7 +444,7 @@ void main() {
       (ModoVisualCampo.oscuro, 'campo'),
       (ModoVisualCampo.claro, 'claro'),
     ]) {
-      testWidgets('registro del piloto: equipo (paso 2), $nombre', (
+      testWidgets('registro del operador: equipo (paso 2), $nombre', (
         tester,
       ) async {
         await _montar(tester, _registro(), modo: modo);
@@ -457,7 +457,7 @@ void main() {
             120,
             scrollable: find
                 .descendant(
-                  of: find.byKey(const Key('registro-piloto-lista')),
+                  of: find.byKey(const Key('registro-operador-lista')),
                   matching: find.byType(Scrollable),
                 )
                 .first,
@@ -505,7 +505,7 @@ void main() {
             .state<ScrollableState>(
               find
                   .descendant(
-                    of: find.byKey(const Key('registro-piloto-lista')),
+                    of: find.byKey(const Key('registro-operador-lista')),
                     matching: find.byType(Scrollable),
                   )
                   .first,
@@ -520,7 +520,7 @@ void main() {
     }
   });
 
-  group('acceso del piloto · goldens', () {
+  group('acceso del operador · goldens', () {
     for (final (tamano, escala) in [
       (_chico, 1.0),
       (_chico, 2.0),
@@ -532,24 +532,24 @@ void main() {
         (ModoVisualCampo.claro, 'claro'),
         (ModoVisualCampo.oscuro, 'oscuro'),
       ]) {
-        testWidgets('portada del piloto, $nombre $t', (tester) async {
+        testWidgets('portada del operador, $nombre $t', (tester) async {
           await _montar(
             tester,
-            _puertaPiloto(conPortada: true),
+            _puertaOperador(conPortada: true),
             modo: modo,
             tamano: tamano,
             escala: escala,
           );
           await tester.pump(const Duration(milliseconds: 50));
-          expect(find.byType(PortadaPilotoPantalla), findsOneWidget);
+          expect(find.byType(PortadaOperadorPantalla), findsOneWidget);
           expect(tester.takeException(), isNull);
-          await _golden(tester, 'portada_piloto_${nombre}_$t');
+          await _golden(tester, 'portada_operador_${nombre}_$t');
         });
 
-        testWidgets('ingreso del piloto, $nombre $t', (tester) async {
+        testWidgets('ingreso del operador, $nombre $t', (tester) async {
           await _montar(
             tester,
-            _puertaPiloto(),
+            _puertaOperador(),
             modo: modo,
             tamano: tamano,
             escala: escala,
@@ -557,10 +557,10 @@ void main() {
           await tester.pump(const Duration(milliseconds: 50));
           expect(find.text('Ingresa a tu cuenta'), findsOneWidget);
           expect(tester.takeException(), isNull);
-          await _golden(tester, 'ingreso_piloto_${nombre}_$t');
+          await _golden(tester, 'ingreso_operador_${nombre}_$t');
         });
 
-        testWidgets('registro del piloto, paso 1, $nombre $t', (tester) async {
+        testWidgets('registro del operador, paso 1, $nombre $t', (tester) async {
           await _montar(
             tester,
             _registro(),
@@ -570,12 +570,12 @@ void main() {
           );
           expect(find.textContaining('1 de 3'), findsOneWidget);
           expect(tester.takeException(), isNull);
-          await _golden(tester, 'registro_piloto_${nombre}_$t');
+          await _golden(tester, 'registro_operador_${nombre}_$t');
         });
       }
     }
 
-    testWidgets('registro del piloto en revisión, claro y oscuro', (
+    testWidgets('registro del operador en revisión, claro y oscuro', (
       tester,
     ) async {
       for (final (modo, nombre) in [
@@ -598,7 +598,7 @@ void main() {
         expect(find.text('Tu registro está en revisión'), findsOneWidget);
         expect(find.text('Ingresar a la app'), findsOneWidget);
         expect(tester.takeException(), isNull);
-        await _golden(tester, 'registro_piloto_revision_${nombre}_360x640');
+        await _golden(tester, 'registro_operador_revision_${nombre}_360x640');
       }
     });
   });
@@ -646,23 +646,23 @@ void _accesoConFotoDeFondo() {
     final pantallas = <String, (Widget Function(), String)>{
       'ingreso del cliente': (_loginCliente, ImagenesCampo.perfilCliente),
       'registro del cliente': (_registroCliente, ImagenesCampo.perfilCliente),
-      'ingreso del piloto': (_puertaPiloto, ImagenesCampo.portadaPiloto),
-      'registro del piloto': (_registro, ImagenesCampo.portadaPiloto),
+      'ingreso del operador': (_puertaOperador, ImagenesCampo.portadaOperador),
+      'registro del operador': (_registro, ImagenesCampo.portadaOperador),
       'recuperar acceso del cliente': (
         () => _recuperar(AppCuenta.cliente),
         ImagenesCampo.perfilCliente,
       ),
-      'recuperar acceso del piloto': (
+      'recuperar acceso del operador': (
         () => _recuperar(AppCuenta.proveedor),
-        ImagenesCampo.portadaPiloto,
+        ImagenesCampo.portadaOperador,
       ),
       'cuenta ya registrada del cliente': (
         () => _yaRegistrada(AppCuenta.cliente),
         ImagenesCampo.perfilCliente,
       ),
-      'cuenta ya registrada del piloto': (
+      'cuenta ya registrada del operador': (
         () => _yaRegistrada(AppCuenta.proveedor),
-        ImagenesCampo.portadaPiloto,
+        ImagenesCampo.portadaOperador,
       ),
     };
 
@@ -696,24 +696,24 @@ void _accesoConFotoDeFondo() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('el registro del piloto con teclado conserva el formulario', (
+    testWidgets('el registro del operador con teclado conserva el formulario', (
       tester,
     ) async {
       await _montar(tester, _registro(), tamano: _chico);
-      final antes = tester.getRect(_foto(ImagenesCampo.portadaPiloto));
+      final antes = tester.getRect(_foto(ImagenesCampo.portadaOperador));
       tester.view.viewInsets = const FakeViewPadding(bottom: 300 * 2);
       addTearDown(tester.view.resetViewInsets);
       await tester.pump();
-      expect(tester.getRect(_foto(ImagenesCampo.portadaPiloto)), antes);
-      expect(find.byKey(const Key('registro-piloto-lista')), findsOneWidget);
+      expect(tester.getRect(_foto(ImagenesCampo.portadaOperador)), antes);
+      expect(find.byKey(const Key('registro-operador-lista')), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 
     for (final (nombre, construir) in <(String, Widget Function())>[
       ('ingreso del cliente', _loginCliente),
       ('registro del cliente', _registroCliente),
-      ('ingreso del piloto', _puertaPiloto),
-      ('registro del piloto', _registro),
+      ('ingreso del operador', _puertaOperador),
+      ('registro del operador', _registro),
     ]) {
       testWidgets('$nombre se lee con el texto al 200 %', (tester) async {
         await _montar(tester, construir(), tamano: _chico, escala: 2);
@@ -743,7 +743,7 @@ void _accesoConFotoDeFondo() {
           await _golden(tester, 'registro_cliente_${nombre}_$t');
         });
 
-        testWidgets('golden recuperar acceso, cliente y piloto, $nombre $t', (
+        testWidgets('golden recuperar acceso, cliente y operador, $nombre $t', (
           tester,
         ) async {
           await _montar(
@@ -759,7 +759,7 @@ void _accesoConFotoDeFondo() {
             modo: modo,
             tamano: tamano,
           );
-          await _golden(tester, 'recuperar_piloto_${nombre}_$t');
+          await _golden(tester, 'recuperar_operador_${nombre}_$t');
         });
       }
     }

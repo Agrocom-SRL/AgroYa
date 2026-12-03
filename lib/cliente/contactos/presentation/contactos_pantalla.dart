@@ -14,7 +14,7 @@ import '../domain/contactos_repositorio.dart';
 import 'contactos_cubit.dart';
 import 'hoja_contacto.dart';
 
-/// Contactos de referencia del cliente empresa: quién atiende al piloto en
+/// Contactos de referencia del cliente empresa: quién atiende al operador en
 /// cada solicitud. Se agrega, se corrige (tocando la fila) y se quita; el
 /// principal es el que se usa cuando una solicitud no elige a otra persona.
 /// Usa la plantilla de las páginas del perfil ([PaginaPerfilCampo]): cada

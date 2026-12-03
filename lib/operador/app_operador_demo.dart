@@ -16,25 +16,25 @@ import '../nucleo/marketplace/proveedor/perfil/presentation/perfil_pantalla.dart
 import '../nucleo/ui/componentes/componentes_campo.dart';
 import '../nucleo/ui/paleta_campo.dart';
 import '../nucleo/ui/tema_visual/tema_visual_app.dart';
-import 'di/dependencias_piloto.dart';
+import 'di/dependencias_operador.dart';
 
-/// Superficie del marketplace del flavor piloto con datos ficticios
+/// Superficie del marketplace del flavor operador con datos ficticios
 /// (`MODO_DEMO`, ADR 0010). Tema modo campo (alto contraste, objetivos de
-/// 56 px). La misma [ShellPiloto] la monta la app real (`AppPiloto`) con los
+/// 56 px). La misma [ShellOperador] la monta la app real (`AppOperador`) con los
 /// repositorios de red.
-class AppPilotoDemo extends StatefulWidget {
-  const AppPilotoDemo({required this.dependencias, super.key});
+class AppOperadorDemo extends StatefulWidget {
+  const AppOperadorDemo({required this.dependencias, super.key});
 
-  final DependenciasPiloto dependencias;
+  final DependenciasOperador dependencias;
 
   @override
-  State<AppPilotoDemo> createState() => _AppPilotoDemoState();
+  State<AppOperadorDemo> createState() => _AppOperadorDemoState();
 }
 
-class _AppPilotoDemoState extends State<AppPilotoDemo> {
+class _AppOperadorDemoState extends State<AppOperadorDemo> {
   final _navegador = GlobalKey<NavigatorState>();
 
-  DependenciasPiloto get dependencias => widget.dependencias;
+  DependenciasOperador get dependencias => widget.dependencias;
 
   /// La demo no tiene sesión: «Cerrar sesión» vuelve al inicio con un shell
   /// nuevo, para poder ver el flujo.
@@ -46,7 +46,7 @@ class _AppPilotoDemoState extends State<AppPilotoDemo> {
   }
 
   Widget _shell() =>
-      ShellPiloto(conectividad: dependencias.conectividad, alSalir: _reiniciar);
+      ShellOperador(conectividad: dependencias.conectividad, alSalir: _reiniciar);
 
   @override
   Widget build(BuildContext context) {
@@ -54,7 +54,7 @@ class _AppPilotoDemoState extends State<AppPilotoDemo> {
       predeterminado: ModoVisualCampo.claro,
       construir: (context, tema) => MaterialApp(
         navigatorKey: _navegador,
-        title: 'DronAgro Piloto',
+        title: 'AgroYa Operador',
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         locale: const Locale('es'),
@@ -71,10 +71,10 @@ class _AppPilotoDemoState extends State<AppPilotoDemo> {
   }
 }
 
-/// Navegación del piloto: el mapa de solicitudes abiertas, sus ofertas, sus
+/// Navegación del operador: el mapa de solicitudes abiertas, sus ofertas, sus
 /// servicios adjudicados y el perfil (que lleva el dron y los documentos).
-class ShellPiloto extends StatefulWidget {
-  const ShellPiloto({
+class ShellOperador extends StatefulWidget {
+  const ShellOperador({
     this.conectividad,
     this.alSalir,
     this.bloqueo,
@@ -96,19 +96,19 @@ class ShellPiloto extends StatefulWidget {
   final VoidCallback? alSalir;
 
   @override
-  State<ShellPiloto> createState() => _ShellPilotoState();
+  State<ShellOperador> createState() => _ShellOperadorState();
 }
 
-class _ShellPilotoState extends State<ShellPiloto> {
+class _ShellOperadorState extends State<ShellOperador> {
   int _indice = 0;
   late final ConectividadServicio _conectividad =
       widget.conectividad ?? ConectividadFalsa();
 
   void _verDrones() {
     // «Mis drones» es una página del perfil: trae su propia cabecera.
-    // El piloto de un proveedor ve los drones de su equipo en solo lectura:
+    // El operador de un proveedor ve los drones de su equipo en solo lectura:
     // quien gestiona es el titular (`rol` `proveedor`).
-    final soloLectura = _esPilotoDeProveedor();
+    final soloLectura = _esOperadorDeProveedor();
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => DronesPantalla(soloLectura: soloLectura),
@@ -116,10 +116,10 @@ class _ShellPilotoState extends State<ShellPiloto> {
     );
   }
 
-  bool _esPilotoDeProveedor() {
+  bool _esOperadorDeProveedor() {
     try {
       final acceso = context.read<AccesoCubit>().state;
-      return acceso is AccesoDentro && acceso.sesion.rol == 'piloto';
+      return acceso is AccesoDentro && acceso.sesion.rol == 'operador';
     } on ProviderNotFoundException {
       // Sin puerta de acceso (la demo), el titular de la demo gestiona.
       return false;

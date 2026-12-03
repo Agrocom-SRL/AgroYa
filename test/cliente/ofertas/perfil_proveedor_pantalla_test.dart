@@ -89,6 +89,6 @@ void main() {
   ) async {
     await _abrir(tester, _oferta(conDron: false), puedeElegir: false);
     expect(find.byKey(const ValueKey('perfil-publico-elegir')), findsNothing);
-    expect(find.text('Este piloto aún no muestra su dron.'), findsOneWidget);
+    expect(find.text('Este operador aún no muestra su dron.'), findsOneWidget);
   });
 }

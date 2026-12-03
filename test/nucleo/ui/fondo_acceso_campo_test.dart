@@ -12,7 +12,7 @@ import 'package:flutter_test/flutter_test.dart';
 // `PaletaCampo.claro` no la usa ningún flavor (ver su documentación).
 const _paletas = {
   'claroCliente': PaletaCampo.claroCliente,
-  'claroPiloto': PaletaCampo.claroPiloto,
+  'claroOperador': PaletaCampo.claroOperador,
   'oscuro': PaletaCampo.oscuro,
 };
 

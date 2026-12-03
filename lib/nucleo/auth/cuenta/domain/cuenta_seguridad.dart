@@ -64,7 +64,7 @@ class PerfilSeguridad {
 enum ImpedimentoEliminacion {
   servicioEnCurso('servicio_en_curso'),
   reclamoAbierto('reclamo_abierto'),
-  pilotosVinculados('pilotos_vinculados');
+  operadoresVinculados('operadores_vinculados');
 
   const ImpedimentoEliminacion(this.codigo);
   final String codigo;

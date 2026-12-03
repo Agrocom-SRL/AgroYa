@@ -1,4 +1,4 @@
-// Trabajo del piloto con el lenguaje visual del cliente (FASE 2 del
+// Trabajo del operador con el lenguaje visual del cliente (FASE 2 del
 // rediseño): Mis ofertas, Servicio (lista y contrato), el chat y las notificaciones. Comportamiento
 // nuevo y goldens en claro (el oscuro lo cubren `lote_y_acceso_test.dart` y
 // `mapa_y_ofertas_test.dart`) a 360 y 412, y al 200 % a 360.
@@ -54,7 +54,7 @@ void main() {
     }
   }
 
-  /// Monta [pantalla] con el tema del piloto en [modo] (claro por defecto).
+  /// Monta [pantalla] con el tema del operador en [modo] (claro por defecto).
   Future<void> montarEn(
     WidgetTester tester,
     Widget pantalla, {
@@ -140,7 +140,7 @@ void main() {
     ),
   };
 
-  group('Goldens del trabajo del piloto en claro', () {
+  group('Goldens del trabajo del operador en claro', () {
     for (final MapEntry(key: nombre, value: (pantalla, conScaffold))
         in pantallas.entries) {
       for (final (tamano, escala) in [

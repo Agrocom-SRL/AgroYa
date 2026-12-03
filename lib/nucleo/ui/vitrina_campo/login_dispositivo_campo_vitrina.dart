@@ -55,7 +55,7 @@ class LoginDispositivoCampoVitrina extends StatelessWidget {
                         const Expanded(
                           child: StatChipCampo(
                             etiqueta: 'Rol del apk',
-                            valor: 'Piloto',
+                            valor: 'Operador',
                           ),
                         ),
                         const SizedBox(width: 12),

@@ -39,7 +39,7 @@ class OfertasRed implements OfertasRepositorio {
     ]);
   }
 
-  /// Todas las ofertas: el comparador pone lado a lado a los pilotos y se
+  /// Todas las ofertas: el comparador pone lado a lado a los operadores y se
   /// relee cada tanto, así que se recorren las páginas hasta el final.
   @override
   Future<List<OfertaRecibida>> deLaSolicitud(

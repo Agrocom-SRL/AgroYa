@@ -5,10 +5,10 @@ import 'nucleo/di/composicion_proveedor.dart';
 import 'nucleo/entorno/modo_demo.dart';
 import 'nucleo/flavor.dart';
 import 'nucleo/marketplace/proveedor/acceso/presentation/app_proveedor.dart';
-import 'piloto/app_piloto_demo.dart';
-import 'piloto/di/dependencias_piloto.dart';
+import 'operador/app_operador_demo.dart';
+import 'operador/di/dependencias_operador.dart';
 
-/// Entrypoint del flavor `piloto`.
+/// Entrypoint del flavor `operador`.
 ///
 /// Con `MODO_DEMO` corre contra repositorios en memoria con datos ficticios,
 /// sin red ni `drift` (`--dart-define-from-file=config/env.demo.json`,
@@ -20,17 +20,17 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   if (modoDemo) {
-    runApp(AppPilotoDemo(dependencias: DependenciasPiloto.demo()));
+    runApp(AppOperadorDemo(dependencias: DependenciasOperador.demo()));
     return;
   }
 
-  final c = await componerProveedor(Flavor.piloto);
+  final c = await componerProveedor(Flavor.operador);
   runApp(
     AppProveedor(
       proveedor: c.proveedor,
       acceso: c.acceso,
       selectorImagen: c.selectorImagen,
-      construirShell: (context, alSalir) => ShellPiloto(
+      construirShell: (context, alSalir) => ShellOperador(
         conectividad: ConectividadReal(),
         alSalir: alSalir,
         bloqueo: c.acceso.bloqueo,

@@ -30,12 +30,12 @@ void main() {
 
   test('con valor guardado, leerRolActivo lo decodifica', () async {
     when(() => almacenamiento.read(key: 'rol_activo')).thenAnswer(
-      (_) async => '{"id":1,"name":"piloto","description":"Piloto de dron"}',
+      (_) async => '{"id":1,"name":"operador","description":"Operador de dron"}',
     );
 
     expect(
       await store.leerRolActivo(),
-      const RolActivo(id: 1, name: 'piloto', description: 'Piloto de dron'),
+      const RolActivo(id: 1, name: 'operador', description: 'Operador de dron'),
     );
   });
 

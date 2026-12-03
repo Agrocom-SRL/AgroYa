@@ -5,14 +5,14 @@ import '../componentes/componentes_campo.dart';
 import '../imagenes_campo.dart';
 import '../tipografia_campo.dart';
 
-/// 03 · Inicio del piloto (HU-70) — el trabajo asignado por el jefe de
+/// 03 · Inicio del operador (HU-70) — el trabajo asignado por el jefe de
 /// campo ya resuelto al entrar (`TrabajoCatalogo` del pull: `orden_id`,
 /// `lote_id`, `hectareas_declaradas`, `equipo_trabajo_id`), clima resumido
 /// y accesos rápidos. Recreada del mockup (ADR 0008); "Rubén", "Lote 14" y
 /// los valores de clima son datos mock, no vienen de `drift`. Cultivo y
 /// producto no viajan en el catálogo, por eso no se muestran.
-class InicioPilotoCampoVitrina extends StatelessWidget {
-  const InicioPilotoCampoVitrina({super.key});
+class InicioOperadorCampoVitrina extends StatelessWidget {
+  const InicioOperadorCampoVitrina({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -62,7 +62,7 @@ class InicioPilotoCampoVitrina extends StatelessWidget {
                         ),
                       ),
                       Text(
-                        'Piloto · Equipo 2 · dom 13 sep',
+                        'Operador · Equipo 2 · dom 13 sep',
                         style: TipografiaCampo.cuerpoSecundario.copyWith(
                           fontSize: 13,
                         ),

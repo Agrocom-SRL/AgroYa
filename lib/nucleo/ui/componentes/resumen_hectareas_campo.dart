@@ -6,7 +6,7 @@ import '../tokens_campo.dart';
 import 'cifra_campo.dart';
 
 /// Molécula «resumen de hectáreas» para el pie de `CabeceraVerdeCampo`:
-/// cuánto lleva fumigado alguien («Fumigado con DronAgro · 520 ha · en 4
+/// cuánto lleva fumigado alguien («Fumigado con AgroYa · 520 ha · en 4
 /// servicios») y, si lo hay, un gráfico bajo a la derecha (normalmente
 /// `BarrasMesCampo(sobreCabecera: true)`).
 ///
@@ -27,7 +27,7 @@ class ResumenHectareasCampo extends StatelessWidget {
     super.key,
   });
 
-  /// «Fumigado con DronAgro».
+  /// «Fumigado con AgroYa».
   final String etiqueta;
 
   /// La cifra ya formateada («520», «85,5»).

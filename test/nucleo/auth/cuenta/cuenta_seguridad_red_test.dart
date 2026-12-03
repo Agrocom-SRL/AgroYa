@@ -315,7 +315,7 @@ void main() {
       when(() => api.post(any(), data: any(named: 'data'))).thenThrow(
         const ApiExcepcionServidor(409, {
           'codigo': 'eliminacion_bloqueada',
-          'motivos': ['pilotos_vinculados'],
+          'motivos': ['operadores_vinculados'],
         }),
       );
       expect(
@@ -324,7 +324,7 @@ void main() {
           isA<CuentaEliminacionBloqueada>().having(
             (f) => f.motivos,
             'motivos',
-            [ImpedimentoEliminacion.pilotosVinculados],
+            [ImpedimentoEliminacion.operadoresVinculados],
           ),
         ),
       );

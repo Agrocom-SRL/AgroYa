@@ -79,7 +79,7 @@ Widget _vacio(IlustracionCampo i) => EstadoVacioMarketplace(
   icono: Icons.inbox_outlined,
   ilustracion: i,
   titulo: 'Todavía no publicaste solicitudes',
-  detalle: 'Publica tu lote y compara las ofertas de los pilotos.',
+  detalle: 'Publica tu lote y compara las ofertas de los operadores.',
   etiquetaAccion: 'Publicar lote',
   alAccion: () {},
 );
@@ -308,7 +308,7 @@ void main() {
         _vacio(IlustracionCampo.vacioSolicitudes),
         Flavor.cliente,
       ),
-      'vacio_piloto': (
+      'vacio_operador': (
         EstadoVacioMarketplace(
           icono: Icons.inbox_outlined,
           ilustracion: IlustracionCampo.vacioMisOfertas,
@@ -317,7 +317,7 @@ void main() {
           etiquetaAccion: 'Ver lotes en el mapa',
           alAccion: () {},
         ),
-        Flavor.piloto,
+        Flavor.operador,
       ),
       'sin_red': (
         EstadoErrorMarketplace(
@@ -334,7 +334,7 @@ void main() {
           detalle: 'Intenta de nuevo en un momento.',
           onReintentar: () {},
         ),
-        Flavor.piloto,
+        Flavor.operador,
       ),
       'no_encontrado': (
         EstadoErrorMarketplace(
@@ -343,7 +343,7 @@ void main() {
           detalle: 'Vuelve a Solicitudes y ábrela de nuevo.',
           onReintentar: () {},
         ),
-        Flavor.piloto,
+        Flavor.operador,
       ),
     };
     for (final e in pantallas.entries) {

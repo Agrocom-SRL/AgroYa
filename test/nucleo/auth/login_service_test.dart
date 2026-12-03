@@ -82,7 +82,7 @@ void main() {
           'username': 'camila.rojas',
           'persona_id': 3,
         },
-        'rol': {'id': 1, 'name': 'piloto', 'description': 'Piloto de dron'},
+        'rol': {'id': 1, 'name': 'operador', 'description': 'Operador de dron'},
       }),
     );
 
@@ -96,7 +96,7 @@ void main() {
     verify(() => personaOperativaStore.guardarPersonaId(3)).called(1);
     verify(
       () => rolActivoStore.guardarRolActivo(
-        const RolActivo(id: 1, name: 'piloto', description: 'Piloto de dron'),
+        const RolActivo(id: 1, name: 'operador', description: 'Operador de dron'),
       ),
     ).called(1);
     verify(
@@ -146,7 +146,7 @@ void main() {
           'username': 'miguelito.justiniano',
           'persona_id': null,
         },
-        'rol': {'id': 1, 'name': 'piloto', 'description': null},
+        'rol': {'id': 1, 'name': 'operador', 'description': null},
       }),
     );
 
@@ -190,7 +190,7 @@ void main() {
       const ApiExcepcionServidor(409, {
         'message': 'Elegí un rol.',
         'roles': [
-          {'id': 1, 'name': 'piloto', 'description': null},
+          {'id': 1, 'name': 'operador', 'description': null},
           {'id': 2, 'name': 'auxiliar', 'description': 'Auxiliar de campo'},
         ],
       }),
@@ -203,7 +203,7 @@ void main() {
 
     expect(resultado, isA<LoginRolAmbiguo>());
     expect((resultado as LoginRolAmbiguo).roles, [
-      const RolActivo(id: 1, name: 'piloto'),
+      const RolActivo(id: 1, name: 'operador'),
       const RolActivo(
         id: 2,
         name: 'auxiliar',

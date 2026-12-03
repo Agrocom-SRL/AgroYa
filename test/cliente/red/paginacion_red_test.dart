@@ -217,7 +217,7 @@ void main() {
     });
   });
 
-  group('Mis ofertas del piloto', () {
+  group('Mis ofertas del operador', () {
     Map<String, dynamic> oferta(int id) => {
       'id': id,
       'uuid_cliente': 'u$id',

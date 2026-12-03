@@ -1,4 +1,4 @@
-// Golden tests del flujo «Publicar solicitud» (handoff «DronAgro Cliente»,
+// Golden tests del flujo «Publicar solicitud» (handoff «AgroYa Cliente»,
 // 1f a 1h): cada paso y estado (también la hoja de días de la fecha abierta) en el claro del cliente (360x640 y 412x915) y
 // con el texto al 200 % (360x640), la confirmación, y el panel dividido de
 // iPad.

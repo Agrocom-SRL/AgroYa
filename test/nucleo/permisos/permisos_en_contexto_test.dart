@@ -105,7 +105,7 @@ void main() {
     // permisos ni los plugins que muestran el aviso del sistema.
     const arranque = [
       'lib/main_cliente.dart',
-      'lib/main_piloto.dart',
+      'lib/main_operador.dart',
       'lib/cliente/app_cliente.dart',
       'lib/cliente/acceso/presentation/puerta_acceso_cliente.dart',
       'lib/cliente/acceso/presentation/arranque_cubit.dart',

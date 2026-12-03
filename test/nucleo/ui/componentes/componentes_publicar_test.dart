@@ -1,5 +1,5 @@
 // Componentes que agrega el flujo «Publicar solicitud» del cliente
-// (handoff «DronAgro Cliente», 1f y 1g): selector −/+ (también el de la
+// (handoff «AgroYa Cliente», 1f y 1g): selector −/+ (también el de la
 // contraoferta, 1j), tarjeta de total,
 // tarjeta de resumen, fila seleccionable y el ícono final del botón
 // principal.

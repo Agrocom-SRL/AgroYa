@@ -4,7 +4,7 @@ import '../../flavor.dart';
 import '../colores_campo.dart';
 import '../tipografia_campo.dart';
 
-/// Pie de pantalla con flavor · entorno · versión ("PILOTO · 192.168.0.3 ·
+/// Pie de pantalla con flavor · entorno · versión ("OPERADOR · 192.168.0.3 ·
 /// v0.1.0"), en mono chico y atenuado, con el entorno en ámbar. Va al pie
 /// del login para que quien va a cargar trabajo real vea contra qué servidor
 /// lo hace antes de entrar (ADR 0004: la URL base la inyecta el build, un

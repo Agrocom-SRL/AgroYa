@@ -238,7 +238,7 @@ void main() {
         negociacion: deps.negociacion,
         contratos: deps.contratos,
         drones: deps.drones,
-        perfil: _PerfilEnRevision(almacen, almacen.piloto),
+        perfil: _PerfilEnRevision(almacen, almacen.operador),
         fotoPerfil: deps.fotoPerfil,
         preparadorFoto: deps.preparadorFoto,
         push: deps.push,

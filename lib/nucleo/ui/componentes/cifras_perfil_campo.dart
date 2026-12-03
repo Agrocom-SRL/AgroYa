@@ -7,7 +7,7 @@ import '../tokens_campo.dart';
 
 /// Bloque de cifras del perfil (p. ej. «2 lotes · 6 servicios · 5,0»): una
 /// sola tarjeta con columnas iguales y centradas. Es el mismo bloque en
-/// `cliente` y `piloto` (la superficie de las páginas del perfil). Con el
+/// `cliente` y `operador` (la superficie de las páginas del perfil). Con el
 /// texto al 200 % pasa a una columna para no cortar las etiquetas.
 class CifrasPerfilCampo extends StatelessWidget {
   const CifrasPerfilCampo({required this.cifras, super.key});

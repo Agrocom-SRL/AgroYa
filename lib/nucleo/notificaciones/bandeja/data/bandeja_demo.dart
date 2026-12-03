@@ -4,7 +4,7 @@ import '../domain/bandeja_repositorio.dart';
 import '../domain/notificacion.dart';
 
 /// Bandeja en memoria del modo demo (ADR 0010): mensajes entre cliente y
-/// piloto y avisos del sistema, con fechas relativas a [ahora] para que los
+/// operador y avisos del sistema, con fechas relativas a [ahora] para que los
 /// grupos «Hoy», «Ayer» y «Antes» siempre se vean.
 class BandejaDemo implements BandejaRepositorio {
   BandejaDemo({

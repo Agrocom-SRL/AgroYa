@@ -1,4 +1,4 @@
-// «Mis documentos» del piloto como página del perfil: tres tarjetas (selfie,
+// «Mis documentos» del operador como página del perfil: tres tarjetas (selfie,
 // cédula anverso y cédula reverso) con su pastilla de estado y su acción, el
 // avance «N de 3», la selfie solo con cámara frontal y sin galería, la vista
 // previa con «Repetir» y «Usar foto», y los estados de carga y sin red. El
@@ -94,7 +94,7 @@ Future<void> _montar(
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         locale: const Locale('es'),
-        theme: AgrocomThemeCampo.construir(modo: modo, flavor: Flavor.piloto),
+        theme: AgrocomThemeCampo.construir(modo: modo, flavor: Flavor.operador),
         home: const DocumentosPantalla(),
       ),
     ),
@@ -347,7 +347,7 @@ void main() {
         locale: const Locale('es'),
         theme: AgrocomThemeCampo.construir(
           modo: ModoVisualCampo.claro,
-          flavor: Flavor.piloto,
+          flavor: Flavor.operador,
         ),
         home: Scaffold(
           body: ListView(

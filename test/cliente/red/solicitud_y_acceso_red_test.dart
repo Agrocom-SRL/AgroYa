@@ -531,7 +531,7 @@ void main() {
             {
               'message': 'Elige un rol',
               'roles': [
-                {'id': 2, 'name': 'piloto'},
+                {'id': 2, 'name': 'operador'},
                 {'id': 6, 'name': 'cliente'},
               ],
             },
@@ -557,7 +557,7 @@ void main() {
         cuerpo: {
           'message': 'Elige un rol',
           'roles': [
-            {'id': 2, 'name': 'piloto'},
+            {'id': 2, 'name': 'operador'},
           ],
         },
       );
@@ -581,7 +581,7 @@ void main() {
         codigo: 201,
         cuerpo: {
           ...cuerpoToken,
-          'rol': {'id': 2, 'name': 'piloto'},
+          'rol': {'id': 2, 'name': 'operador'},
         },
       );
       await expectLater(

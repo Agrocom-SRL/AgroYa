@@ -2,7 +2,7 @@ import 'dart:typed_data';
 
 import 'chat.dart';
 
-/// Chat de un servicio adjudicado entre el cliente y su piloto. Online-first
+/// Chat de un servicio adjudicado entre el cliente y su operador. Online-first
 /// (ADR 0017): el cliente consulta con sondeo corto y escribe en línea; sin
 /// red lanza `SinConexion`.
 abstract interface class ChatRepositorio {

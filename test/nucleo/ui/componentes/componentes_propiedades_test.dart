@@ -1,4 +1,4 @@
-// Piezas de Propiedades y Agregar propiedad (handoff «DronAgro Cliente», 1d y
+// Piezas de Propiedades y Agregar propiedad (handoff «AgroYa Cliente», 1d y
 // 1e) montadas con el tema del flavor `cliente`: cabecera verde,
 // fila con foto, campo de selección, campo con sufijo y
 // los dos mapas de puntos.

@@ -47,7 +47,7 @@ class AvisosEstado {
   );
 }
 
-/// Preferencias de aviso del piloto. Activar las nuevas solicitudes pide el
+/// Preferencias de aviso del operador. Activar las nuevas solicitudes pide el
 /// permiso de notificaciones del sistema, con el motivo a la vista; cada
 /// cambio se guarda al momento y, si falla, se revierte y se dice por qué.
 class AvisosCubit extends Cubit<AvisosEstado> {
@@ -121,7 +121,7 @@ class AvisosCubit extends Cubit<AvisosEstado> {
 
 // ---------------------------------------------------------------- pantalla
 
-/// «Notificaciones» del piloto: de qué quiere enterarse. Página del perfil
+/// «Notificaciones» del operador: de qué quiere enterarse. Página del perfil
 /// (`PaginaPerfilCampo`) con grupos de filas del catálogo: cada fila con su
 /// casilla, título, detalle y el interruptor; los filtros de las solicitudes
 /// nuevas (zonas y hectáreas mínimas) en una tarjeta bajo su fila. Cada

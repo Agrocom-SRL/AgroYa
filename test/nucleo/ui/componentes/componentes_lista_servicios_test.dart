@@ -1,5 +1,5 @@
 // Piezas del catálogo que suma el rediseño de «Mis solicitudes» (cliente) y
-// «Servicio» (piloto): `BarrasMesCampo`, `ResumenHectareasCampo`,
+// «Servicio» (operador): `BarrasMesCampo`, `ResumenHectareasCampo`,
 // `FiltroChipCampo`, `DatoCifraCampo`, `AvanceHectareasCampo`, los
 // `detalles` de `TarjetaFotoEstadoCampo`, el tono `atencion` de
 // `ChipEstadoMarketplace` y la unidad pegada de `CifraCampo`.
@@ -130,7 +130,7 @@ void main() {
     Widget resumen() => ColoredBox(
       color: Colors.black,
       child: ResumenHectareasCampo(
-        etiqueta: 'Fumigado con DronAgro',
+        etiqueta: 'Fumigado con AgroYa',
         cifra: '520',
         detalle: 'en 4 servicios',
         grafico: BarrasMesCampo(
@@ -276,7 +276,7 @@ void main() {
       expect(visible.height, greaterThan(FiltroChipCampo.altoVisible));
     });
 
-    testWidgets('el piloto pasa 56 de alto', (tester) async {
+    testWidgets('el operador pasa 56 de alto', (tester) async {
       await montar(
         tester,
         Wrap(

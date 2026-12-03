@@ -8,12 +8,12 @@ import 'package:agrocom_field/nucleo/marketplace/proveedor/negociacion/di/depend
 import 'package:agrocom_field/nucleo/marketplace/proveedor/negociacion/presentation/mapa_solicitudes.dart';
 import 'package:agrocom_field/nucleo/ui/componentes/menu_acciones_campo.dart';
 import 'package:agrocom_field/nucleo/ui/componentes/navegacion_adaptativa_campo.dart';
-import 'package:agrocom_field/piloto/app_piloto_demo.dart';
-import 'package:agrocom_field/piloto/di/dependencias_piloto.dart';
+import 'package:agrocom_field/operador/app_operador_demo.dart';
+import 'package:agrocom_field/operador/di/dependencias_operador.dart';
 
 import '../nucleo/marketplace/ayudas_prueba.dart';
 
-DependenciasPiloto _dependencias() => DependenciasPiloto.demo(
+DependenciasOperador _dependencias() => DependenciasOperador.demo(
   proveedor: DependenciasProveedor.demo(
     AlmacenDemoProveedor(),
     negociacion: DependenciasNegociacion.demo(
@@ -25,7 +25,7 @@ DependenciasPiloto _dependencias() => DependenciasPiloto.demo(
 void main() {
   Future<void> montar(WidgetTester tester) async {
     prepararTelefono(tester);
-    await tester.pumpWidget(AppPilotoDemo(dependencias: _dependencias()));
+    await tester.pumpWidget(AppOperadorDemo(dependencias: _dependencias()));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
   }
@@ -144,7 +144,7 @@ void main() {
       'Apariencia',
       'Notificaciones',
       'Permisos del teléfono',
-      'Acerca de DronAgro',
+      'Acerca de AgroYa',
     ]) {
       expect(find.text(texto), findsOneWidget, reason: texto);
     }
@@ -165,7 +165,7 @@ void main() {
     expect(find.text('Canales de notificación'), findsOneWidget);
   });
 
-  testWidgets('la navegación tiene los cuatro destinos del piloto', (
+  testWidgets('la navegación tiene los cuatro destinos del operador', (
     tester,
   ) async {
     await montar(tester);

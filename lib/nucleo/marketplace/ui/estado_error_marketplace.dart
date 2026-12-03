@@ -45,7 +45,7 @@ class EstadoErrorMarketplace extends StatelessWidget {
   /// El fallo fue falta de red: muestra el banner ámbar.
   final bool sinConexion;
 
-  /// Muestra «Qué funciona sin red» (solo en el flavor `piloto`, que
+  /// Muestra «Qué funciona sin red» (solo en el flavor `operador`, que
   /// trabaja sin señal en el lote).
   final bool tablaSinRed;
 

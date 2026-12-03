@@ -15,7 +15,7 @@ import '../tokens_campo.dart';
 /// Terminadas» con su cifra entren en una fila de un teléfono de 360. La [cifra], si la hay, va en mono después de la
 /// etiqueta. La cápsula visible es compacta ([altoVisible], 36, como
 /// `ChipCompactoCampo`) y el área táctil mide [alto] (48 en el cliente; el
-/// piloto pasa 56 o 72): lo que crece es el área transparente, no el chip.
+/// operador pasa 56 o 72): lo que crece es el área transparente, no el chip.
 class FiltroChipCampo extends StatelessWidget {
   const FiltroChipCampo({
     required this.etiqueta,
