@@ -14,6 +14,9 @@ bool _googleDisponible() {
 const double _zoomInicial = 6.2;
 const double _zoomEncuadreMaximo = 11;
 
+/// Mapas de bits intermedios al crecer o encoger el pin elegido.
+const int _pasosAnimacion = 4;
+
 /// El mapa de solicitudes sobre Google Maps: los mismos lotes, pines de
 /// precio y punto de «mi ubicación» que la versión con `flutter_map`. Los
 /// pines son mapas de bits pintados con los tokens de la paleta (Google Maps
@@ -30,6 +33,7 @@ class _MapaSolicitudesGoogle extends StatefulWidget {
     required this.seleccionada,
     required this.ahora,
     required this.relleno,
+    required this.tapadoAbajo,
     required this.miUbicacion,
     required this.alSeleccionar,
   });
@@ -39,6 +43,10 @@ class _MapaSolicitudesGoogle extends StatefulWidget {
   final int? seleccionada;
   final DateTime ahora;
   final EdgeInsets relleno;
+
+  /// Cuánto del borde inferior del mapa tapa la hoja (su esquina redondeada
+  /// pasa por encima): el logo de Google y el encuadre quedan por encima.
+  final double tapadoAbajo;
   final LatLng? miUbicacion;
   final ValueChanged<SolicitudAbierta> alSeleccionar;
 
@@ -59,6 +67,31 @@ class _MapaSolicitudesGoogleState extends State<_MapaSolicitudesGoogle>
 
   final _bitmaps = <String, gm.BitmapDescriptor>{};
   final _pintando = <String>{};
+
+  /// El último mapa de bits que llevó cada marcador: mientras se pinta el
+  /// nuevo, el marcador no desaparece.
+  final _ultimo = <String, gm.BitmapDescriptor>{};
+
+  /// Escala de los pines que están cambiando de tamaño (al elegir uno).
+  final _escalas = <int, double>{};
+  Timer? _animacion;
+
+  /// Tamaño del mapa en el último layout, para encuadrar.
+  Size _tamano = Size.zero;
+
+  /// Relleno del GoogleMap: el logo queda justo sobre la hoja.
+  EdgeInsets get _rellenoMapa => EdgeInsets.fromLTRB(
+    widget.relleno.left,
+    widget.relleno.top,
+    widget.relleno.right,
+    widget.tapadoAbajo + EspaciadoCampo.s,
+  );
+
+  /// Zona donde se encuadran los pines: el relleno pedido sobre lo que la
+  /// hoja deja a la vista.
+  EdgeInsets get _rellenoEncuadre => widget.relleno.copyWith(
+    bottom: widget.relleno.bottom + widget.tapadoAbajo,
+  );
 
   @override
   set alCambiarZoom(ValueChanged<double>? aviso) {
@@ -84,12 +117,78 @@ class _MapaSolicitudesGoogleState extends State<_MapaSolicitudesGoogle>
     if (anterior.solicitudes.length < 2 && widget.solicitudes.length >= 2) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _encuadrar());
     }
+    if (anterior.seleccionada != widget.seleccionada) {
+      _animarSeleccion(anterior.seleccionada, widget.seleccionada);
+    }
   }
 
   @override
   void dispose() {
+    _animacion?.cancel();
     _ambito?.desvincularMotor(this);
     super.dispose();
+  }
+
+  /// El pin elegido crece y el anterior vuelve a su tamaño en
+  /// [_pasosAnimacion] mapas de bits intermedios durante
+  /// [MovimientoCampo.rapida]. Con «reducir movimiento», de golpe.
+  void _animarSeleccion(int? antes, int? ahora) {
+    _animacion?.cancel();
+    _escalas.clear();
+    if (MovimientoCampo.reducido(context)) return;
+    const grande = _Marcador._escalaActivo;
+    double escala(int paso, {required bool crece}) {
+      final t = paso / _pasosAnimacion;
+      return crece ? 1 + (grande - 1) * t : grande - (grande - 1) * t;
+    }
+
+    void fijar(int paso) {
+      if (ahora != null) _escalas[ahora] = escala(paso, crece: true);
+      if (antes != null) _escalas[antes] = escala(paso, crece: false);
+    }
+
+    // El primer cuadro ya sale con el tamaño de partida.
+    fijar(0);
+    final paleta = context.paleta;
+    final dpr = MediaQuery.devicePixelRatioOf(context);
+    final pendientes = <Future<void>>[
+      for (final s in widget.solicitudes)
+        if (s.id == ahora || s.id == antes)
+          for (var paso = 0; paso <= _pasosAnimacion; paso++)
+            _asegurar(
+              _pinDe(s, paleta, escala(paso, crece: s.id == ahora)),
+              dpr,
+            ),
+    ];
+    Future.wait(pendientes).then((_) {
+      if (!mounted || widget.seleccionada != ahora) return;
+      var paso = 0;
+      final intervalo = MovimientoCampo.rapida ~/ _pasosAnimacion;
+      _animacion = Timer.periodic(intervalo, (t) {
+        if (!mounted) return t.cancel();
+        paso++;
+        setState(() {
+          if (paso >= _pasosAnimacion) {
+            _escalas.clear();
+            t.cancel();
+          } else {
+            fijar(paso);
+          }
+        });
+      });
+    });
+  }
+
+  _Pin _pinDe(SolicitudAbierta s, PaletaCampo paleta, double? escala) {
+    final activo = s.id == widget.seleccionada;
+    return _Pin.de(
+      s,
+      paleta: paleta,
+      activo: activo,
+      escala: escala ?? (activo ? _Marcador._escalaActivo : 1),
+      hoy: venceHoy(s, widget.ahora),
+      atencion: pideAtencion(s, widget.ahora),
+    );
   }
 
   @override
@@ -114,10 +213,14 @@ class _MapaSolicitudesGoogleState extends State<_MapaSolicitudesGoogle>
   }
 
   /// Encuadra todos los puntos dentro del relleno, sin acercar más de 11.
+  /// La cuenta se hace aquí (no con `newLatLngBounds`, que solo admite un
+  /// margen igual en los cuatro lados): el encuadre respeta la hoja y los
+  /// controles de arriba, y el centro se corrige porque la cámara centra en
+  /// la zona de [_rellenoMapa].
   Future<void> _encuadrar() async {
     final mapa = _mapa;
     final s = widget.solicitudes;
-    if (mapa == null || s.length < 2 || !mounted) return;
+    if (mapa == null || s.length < 2 || !mounted || _tamano.isEmpty) return;
     var sur = 90.0, norte = -90.0, oeste = 180.0, este = -180.0;
     for (final x in s) {
       final p = x.ubicacion!;
@@ -126,21 +229,39 @@ class _MapaSolicitudesGoogleState extends State<_MapaSolicitudesGoogle>
       oeste = math.min(oeste, p.longitud);
       este = math.max(este, p.longitud);
     }
+    final zona = _rellenoEncuadre;
+    final ancho = math.max(1.0, _tamano.width - zona.horizontal);
+    final alto = math.max(1.0, _tamano.height - zona.vertical);
+    // A zoom 0 el mundo mide 256 puntos.
+    final so = _proyectar(sur, oeste, 256);
+    final ne = _proyectar(norte, este, 256);
+    final dx = math.max((ne.dx - so.dx).abs(), 1e-9);
+    final dy = math.max((so.dy - ne.dy).abs(), 1e-9);
+    final zoom = (math.log(math.min(ancho / dx, alto / dy)) / math.ln2).clamp(
+      AmbitoMapaCampo.zoomMinimo,
+      _zoomEncuadreMaximo,
+    );
+    final escala = 256 * math.pow(2, zoom).toDouble();
+    final centroPuntos = Offset.lerp(
+      _proyectar(sur, oeste, escala),
+      _proyectar(norte, este, escala),
+      0.5,
+    )!;
+    // Centro de la zona de encuadre menos centro de la zona de la cámara.
+    final camara = _rellenoMapa;
+    final desfase = Offset(
+      (zona.left - zona.right - camara.left + camara.right) / 2,
+      (zona.top - zona.bottom - camara.top + camara.bottom) / 2,
+    );
     try {
       await mapa.moveCamera(
-        gm.CameraUpdate.newLatLngBounds(
-          gm.LatLngBounds(
-            southwest: gm.LatLng(sur, oeste),
-            northeast: gm.LatLng(norte, este),
-          ),
-          0,
+        gm.CameraUpdate.newLatLngZoom(
+          _desproyectar(centroPuntos - desfase, escala),
+          zoom,
         ),
       );
-      if (await mapa.getZoomLevel() > _zoomEncuadreMaximo) {
-        await mapa.moveCamera(gm.CameraUpdate.zoomTo(_zoomEncuadreMaximo));
-      }
     } on Object {
-      // El mapa todavía no tiene tamaño: se queda en el centro inicial.
+      // El mapa todavía no está listo: se queda en el centro inicial.
     }
   }
 
@@ -156,16 +277,32 @@ class _MapaSolicitudesGoogleState extends State<_MapaSolicitudesGoogle>
 
   /// El mapa de bits de [pin]; si todavía no está, lo pinta y vuelve a
   /// construir al terminar.
-  gm.BitmapDescriptor? _bitmap(_Dibujo pin, double dpr) {
+  gm.BitmapDescriptor? _bitmap(_Dibujo pin, double dpr, {String? marcador}) {
     final clave = '${pin.clave}|$dpr';
     final hecho = _bitmaps[clave];
-    if (hecho != null || _pintando.contains(clave)) return hecho;
+    if (marcador != null) {
+      if (hecho != null) return _ultimo[marcador] = hecho;
+      _pintarLuego(pin, clave, dpr);
+      return _ultimo[marcador];
+    }
+    if (hecho == null) _pintarLuego(pin, clave, dpr);
+    return hecho;
+  }
+
+  void _pintarLuego(_Dibujo pin, String clave, double dpr) {
+    if (_pintando.contains(clave)) return;
     _pintando.add(clave);
     pin.pintar(dpr).then((b) {
       _pintando.remove(clave);
       if (mounted) setState(() => _bitmaps[clave] = b);
     });
-    return null;
+  }
+
+  /// Pinta [pin] si todavía no está, sin reconstruir.
+  Future<void> _asegurar(_Dibujo pin, double dpr) async {
+    final clave = '${pin.clave}|$dpr';
+    if (_bitmaps.containsKey(clave)) return;
+    _bitmaps[clave] = await pin.pintar(dpr);
   }
 
   Set<gm.Marker> _marcadores(PaletaCampo paleta, double dpr) {
@@ -192,14 +329,9 @@ class _MapaSolicitudesGoogleState extends State<_MapaSolicitudesGoogle>
       colocados.add(caja());
       final activo = s.id == widget.seleccionada;
       final icono = _bitmap(
-        _Pin.de(
-          s,
-          paleta: paleta,
-          activo: activo,
-          hoy: venceHoy(s, widget.ahora),
-          atencion: pideAtencion(s, widget.ahora),
-        ),
+        _pinDe(s, paleta, _escalas[s.id]),
         dpr,
+        marcador: 'pin-${s.id}',
       );
       if (icono == null) continue;
       marcadores.add(
@@ -218,7 +350,11 @@ class _MapaSolicitudesGoogleState extends State<_MapaSolicitudesGoogle>
     }
     final yo = widget.miUbicacion;
     if (yo != null) {
-      final punto = _bitmap(_PuntoUbicacion(paleta), dpr);
+      final punto = _bitmap(
+        _PuntoUbicacion(paleta),
+        dpr,
+        marcador: 'mi-ubicacion',
+      );
       if (punto != null) {
         marcadores.add(
           gm.Marker(
@@ -277,6 +413,15 @@ class _MapaSolicitudesGoogleState extends State<_MapaSolicitudesGoogle>
   Widget build(BuildContext context) {
     final paleta = context.paleta;
     final dpr = MediaQuery.devicePixelRatioOf(context);
+    return LayoutBuilder(
+      builder: (context, restricciones) {
+        _tamano = restricciones.biggest;
+        return _mapaGoogle(paleta, dpr);
+      },
+    );
+  }
+
+  Widget _mapaGoogle(PaletaCampo paleta, double dpr) {
     return ColoredBox(
       color: ConfiguracionMapa.fondo(paleta),
       child: gm.GoogleMap(
@@ -291,7 +436,7 @@ class _MapaSolicitudesGoogleState extends State<_MapaSolicitudesGoogle>
         onCameraMove: _alMoverCamara,
         onCameraIdle: _alDetenerCamara,
         style: _estiloMapa(paleta),
-        padding: widget.relleno,
+        padding: _rellenoMapa,
         minMaxZoomPreference: const gm.MinMaxZoomPreference(
           AmbitoMapaCampo.zoomMinimo,
           AmbitoMapaCampo.zoomMaximo,
@@ -334,9 +479,13 @@ gm.LatLng _desproyectar(Offset punto, double escala) {
   );
 }
 
-/// Estilo del mapa según la paleta: sin lugares de interés ni transporte
-/// (solo distraen del lote) y, en el tema oscuro, con los colores de la
-/// paleta para que los pines se lean igual que sobre el velo `map-dim`.
+/// Estilo del mapa según la paleta. El mapa es el 60 % neutro (regla
+/// 60-30-10): desaturado, sin lugares de interés, transporte, rutas
+/// rotuladas ni escudos, y sin nombres de localidades (el estilo JSON de
+/// Google no distingue una ciudad grande de un pueblo, y los nombres se
+/// montaban sobre el saludo). Quedan los límites y nombres de departamentos
+/// y países, apagados. Los colores salen de la paleta en claro y en oscuro;
+/// lo que domina son los pines de precio.
 String _estiloMapa(PaletaCampo paleta) {
   String hex(Color c) =>
       '#${(c.toARGB32() & 0xFFFFFF).toRadixString(16).padLeft(6, '0')}';
@@ -344,29 +493,41 @@ String _estiloMapa(PaletaCampo paleta) {
       '{${tipo == null ? '' : '"featureType":"$tipo",'}'
       '${elemento == null ? '' : '"elementType":"$elemento",'}'
       '"stylers":[$estilo]}';
+  const oculto = '{"visibility":"off"}';
+  final oscuro = paleta.brillo == Brightness.dark;
+  final fondo = hex(ConfiguracionMapa.fondo(paleta));
   final reglas = [
-    regla('poi', null, '{"visibility":"off"}'),
-    regla('transit', null, '{"visibility":"off"}'),
+    regla(null, null, '{"saturation":-80}'),
+    regla(null, 'geometry', '{"color":"$fondo"}'),
+    regla(null, 'labels', oculto),
+    regla('poi', null, oculto),
+    regla('transit', null, oculto),
+    regla('road', 'labels', oculto),
+    regla(
+      'road',
+      'geometry',
+      '{"color":"${hex(paleta.superficie)}"},'
+          '{"lightness":${oscuro ? -10 : 20}}',
+    ),
+    regla(
+      'water',
+      'geometry',
+      '{"color":"${hex(oscuro ? paleta.fondo : paleta.superficie2)}"}',
+    ),
+    regla(
+      'administrative',
+      'geometry.stroke',
+      '{"color":"${hex(paleta.borde)}"}',
+    ),
+    regla('administrative.country', 'labels', '{"visibility":"on"}'),
+    regla('administrative.province', 'labels', '{"visibility":"on"}'),
+    regla(
+      'administrative',
+      'labels.text.fill',
+      '{"color":"${hex(paleta.textoSecundario)}"}',
+    ),
+    regla('administrative', 'labels.text.stroke', '{"color":"$fondo"}'),
   ];
-  if (paleta.brillo == Brightness.dark) {
-    final fondo = hex(ConfiguracionMapa.fondo(paleta));
-    reglas.addAll([
-      regla(null, 'geometry', '{"color":"$fondo"}'),
-      regla(
-        null,
-        'labels.text.fill',
-        '{"color":"${hex(paleta.textoSecundario)}"}',
-      ),
-      regla(null, 'labels.text.stroke', '{"color":"$fondo"}'),
-      regla('road', 'geometry', '{"color":"${hex(paleta.superficie)}"}'),
-      regla('water', 'geometry', '{"color":"${hex(paleta.fondo)}"}'),
-      regla(
-        'administrative',
-        'geometry.stroke',
-        '{"color":"${hex(paleta.borde)}"}',
-      ),
-    ]);
-  }
   return '[${reglas.join(',')}]';
 }
 
@@ -409,12 +570,14 @@ class _Pin implements _Dibujo {
     required this.tinta,
     required this.borde,
     required this.activo,
+    required this.escala,
   });
 
   factory _Pin.de(
     SolicitudAbierta s, {
     required PaletaCampo paleta,
     required bool activo,
+    required double escala,
     required bool hoy,
     required bool atencion,
   }) {
@@ -431,6 +594,7 @@ class _Pin implements _Dibujo {
       tinta: atencion ? paleta.sobreAmbar : paleta.sobreAcento,
       borde: activo ? paleta.texto : paleta.superficie,
       activo: activo,
+      escala: escala,
     );
   }
 
@@ -441,12 +605,17 @@ class _Pin implements _Dibujo {
   final Color borde;
   final bool activo;
 
+  /// 1 en reposo, [_Marcador._escalaActivo] el elegido; intermedia mientras
+  /// cambia.
+  final double escala;
+
   static const double _margen = 8;
 
   @override
   String get clave =>
       'pin|$texto|${icono?.codePoint}|${fondo.toARGB32()}|'
-      '${tinta.toARGB32()}|${borde.toARGB32()}|$activo';
+      '${tinta.toARGB32()}|${borde.toARGB32()}|$activo|'
+      '${escala.toStringAsFixed(3)}';
 
   @override
   Future<gm.BitmapDescriptor> pintar(double dpr) {
@@ -484,7 +653,6 @@ class _Pin implements _Dibujo {
       anchoContenido + 2 * EspaciadoCampo.s,
       altoContenido + 2 * EspaciadoCampo.xs,
     );
-    final escala = activo ? _Marcador._escalaActivo : 1.0;
     final total = Size(
       caja.width * escala + 2 * _margen,
       caja.height * escala + 2 * _margen,

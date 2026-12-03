@@ -344,6 +344,8 @@ class _MapaConListaState extends State<_MapaConLista> {
           seleccionada: estado.seleccionada,
           ahora: widget.ahora,
           miUbicacion: widget.miUbicacion,
+          // La esquina redondeada de la hoja pasa por encima del mapa.
+          tapadoAbajo: RadioCampo.hoja,
           // Los pines se encuadran bajo la fila de arriba (y la barra de
           // estado) y a la izquierda de la cápsula, con algo de holgura: no
           // tapan los controles.

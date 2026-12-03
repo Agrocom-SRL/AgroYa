@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io' show Platform;
 import 'dart:math' as math;
 import 'dart:ui' as ui;
@@ -61,6 +62,7 @@ class MapaSolicitudes extends StatelessWidget {
     this.relleno = const EdgeInsets.all(EspaciadoCampo.xxxl),
     this.controlador,
     this.miUbicacion,
+    this.tapadoAbajo = 0,
     super.key,
   });
 
@@ -83,6 +85,10 @@ class MapaSolicitudes extends StatelessWidget {
   /// Dónde está el operador, solo si lo pidió con «Usar mi ubicación». Vive en
   /// memoria de la pantalla: no se guarda ni se envía.
   final LatLng? miUbicacion;
+
+  /// Cuánto del borde inferior tapa lo que va encima (la esquina de la hoja):
+  /// con Google Maps, el logo y el encuadre quedan por encima.
+  final double tapadoAbajo;
 
   /// ¿Las teselas salen de Google Maps? Falso fuera de Android e iOS y bajo
   /// `flutter test`; una prueba puede cambiarlo.
@@ -107,6 +113,7 @@ class MapaSolicitudes extends StatelessWidget {
             seleccionada: seleccionada,
             ahora: hoy,
             relleno: relleno,
+            tapadoAbajo: tapadoAbajo,
             miUbicacion: miUbicacion,
             alSeleccionar: alSeleccionar,
           ),
