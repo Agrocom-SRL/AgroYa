@@ -182,3 +182,6 @@ Desktop.ini
 
 # Diferencias que flutter test escribe cuando falla un golden
 **/failures/
+
+# Capturas de pantalla generadas por tool/capturar_pantallas.sh y el recorrido visual: no se versionan
+docs/diseno/capturas/

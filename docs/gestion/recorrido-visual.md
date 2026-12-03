@@ -26,7 +26,7 @@ tool/recorrido_visual.sh operador  <id-simulador> [carpeta]
 
 El script corre `flutter drive` con el flavor correspondiente y, por cada pedido de captura de la prueba, toma la imagen con `xcrun simctl io <id> screenshot`. Las PNG quedan en `carpeta` (por defecto `~/Desktop/agrocom-demo`) con nombres ordenados: `cliente_01_acceso.png`, `operador_01_acceso.png`, etc. Un paso que falla se imprime como `PASO FALLIDO` y la prueba termina en rojo, pero las capturas de los demás pasos se conservan.
 
-Para guardarlas en el repositorio se comprimen a JPEG (`sips -s format jpeg -s formatOptions 78 --resampleWidth 560`) en `docs/diseno/capturas/recorrido/`.
+Se comprimen a JPEG (`sips -s format jpeg -s formatOptions 78 --resampleWidth 560`) en `docs/diseno/capturas/recorrido/`, carpeta local que no se versiona (está en `.gitignore`).
 
 ### Capturas del iPad y del modo oscuro
 

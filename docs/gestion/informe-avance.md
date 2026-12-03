@@ -25,7 +25,7 @@ Estado de `agrocom-field` sobre `develop`: qué hay construido en cada flavor, q
 
 ## Capturas
 
-Las capturas del simulador de iOS (iPhone 17 Pro e iPad Pro 11 pulgadas) están en `docs/diseno/capturas/`. Las de operador se retiraron porque mostraban pantallas que ya no existen; los recorridos de `integration_test/operador_capturas_test.dart` y `auxiliar_capturas_test.dart` se reescriben para las pantallas vigentes antes de regenerarlas con `tool/capturar_pantallas.sh`. No hay emulador de Android en esta máquina.
+Las capturas de pantalla no se guardan en el repositorio: se generan cuando hacen falta con `tool/capturar_pantallas.sh` y el recorrido visual (`docs/gestion/recorrido-visual.md`). No hay emulador de Android en esta máquina.
 
 ```bash
 xcrun simctl boot <id-del-simulador>

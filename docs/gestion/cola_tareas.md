@@ -43,7 +43,7 @@ Una fila entra a la cola solo si su criterio de aceptación es un comando. Lo si
 | Trabajo | Motivo |
 |---|---|
 | Spike del control remoto del dron: instalar el APK de `operador` y confirmar versión de Android y rendimiento | Necesita el hardware en la mano |
-| Revisión visual final de cada pantalla en el emulador de Android y el simulador de iOS | El criterio es de gusto del dueño; los goldens detectan regresiones, no deciden estética. Las capturas del simulador de iOS están en `docs/diseno/capturas/`; falta Android |
+| Revisión visual final de cada pantalla en el emulador de Android y el simulador de iOS | El criterio es de gusto del dueño; los goldens detectan regresiones, no deciden estética. Las capturas se toman al revisar (`tool/capturar_pantallas.sh`) y no se guardan en el repositorio |
 | Distribución a tiendas (firmas, fichas, políticas de privacidad) | Requiere credenciales y decisiones del dueño que los agentes no leen |
 | Cobro dentro de la app y modelo de comisión | La primera versión no cobra en la app; la decisión vive en el negocio |
 | Notificaciones push (FCM) | Requiere la cuenta del proyecto y una decisión del dueño; mientras tanto, polling y notificaciones locales |
