@@ -266,7 +266,7 @@ class _Resumen extends StatelessWidget {
         ),
     ];
     return ResumenHectareasCampo(
-      etiqueta: l10n.solicitudesFumigadoConAgrocom,
+      etiqueta: l10n.solicitudesFumigadoConAgroya,
       cifra: FormatoMarketplace.hectareasNumero(estado.hectareasFumigadas),
       detalle: l10n.historialEnServicios(estado.totalCompletados),
       grafico: BarrasMesCampo(

@@ -56,7 +56,7 @@ Un archivo por widget, cada uno sobre `TemaCampo`/`ColoresCampo`:
 - `grid_evidencias_campo.dart` — grilla 2x2 de evidencias; una celda sin foto es un slot «agregar», en ámbar si es obligatoria.
 - `campo_texto_campo.dart` — campo de texto sobre un `TextFormField` real, con etiqueta mono, borde verde con foco y acción corta opcional.
 - `fondo_foto_campo.dart` — foto con degradado a `fondoProfundo`; única forma de poner una foto detrás de una pantalla.
-- `logo_agrocom_campo.dart` — logo sobre foto o fondo liso.
+- `logo_agroya.dart` — logo sobre foto o fondo liso.
 - `pie_entorno_campo.dart` — flavor, entorno y versión al pie, con el entorno en ámbar para no operar contra producción por error (ADR 0004).
 - `componentes_campo.dart` — archivo barril: un solo `import` para todo el catálogo.
 

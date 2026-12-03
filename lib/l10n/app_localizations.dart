@@ -1570,11 +1570,11 @@ abstract class AppLocalizations {
   /// **'Arrastra para ver más o menos'**
   String get componentesArrastraParaVerMas;
 
-  /// No description provided for @componentesAgrocom.
+  /// No description provided for @componentesAgroya.
   ///
   /// In es, this message translates to:
   /// **'AgroYa'**
-  String get componentesAgrocom;
+  String get componentesAgroya;
 
   /// No description provided for @componentesOfertaServicioQuedanPara.
   ///
@@ -1814,11 +1814,11 @@ abstract class AppLocalizations {
   /// **'Ingresar'**
   String get accesoIngresar;
 
-  /// No description provided for @accesoPrimeraVezAgrocom.
+  /// No description provided for @accesoPrimeraVezAgroya.
   ///
   /// In es, this message translates to:
   /// **'¿Primera vez en AgroYa?'**
-  String get accesoPrimeraVezAgrocom;
+  String get accesoPrimeraVezAgroya;
 
   /// No description provided for @accesoCrearCuenta.
   ///
@@ -3129,11 +3129,11 @@ abstract class AppLocalizations {
   /// **'Terminadas'**
   String get solicitudesListos;
 
-  /// No description provided for @solicitudesFumigadoConAgrocom.
+  /// No description provided for @solicitudesFumigadoConAgroya.
   ///
   /// In es, this message translates to:
   /// **'Fumigado con AgroYa'**
-  String get solicitudesFumigadoConAgrocom;
+  String get solicitudesFumigadoConAgroya;
 
   /// No description provided for @solicitarQueLoteFumigamos.
   ///
@@ -4381,11 +4381,11 @@ abstract class AppLocalizations {
   /// **'Publica tu lote, recibe ofertas de operadores y elige. El pago es directo con el operador.'**
   String get marketplaceAccesoPublicaLoteRecibeOfertas;
 
-  /// No description provided for @marketplaceAccesoComoVasUsarAgrocom.
+  /// No description provided for @marketplaceAccesoComoVasUsarAgroya.
   ///
   /// In es, this message translates to:
   /// **'¿Cómo vas a usar AgroYa?'**
-  String get marketplaceAccesoComoVasUsarAgrocom;
+  String get marketplaceAccesoComoVasUsarAgroya;
 
   /// No description provided for @marketplaceAccesoEligeRol.
   ///

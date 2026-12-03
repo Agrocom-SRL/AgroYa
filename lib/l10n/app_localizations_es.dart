@@ -893,7 +893,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get componentesArrastraParaVerMas => 'Arrastra para ver más o menos';
 
   @override
-  String get componentesAgrocom => 'AgroYa';
+  String get componentesAgroya => 'AgroYa';
 
   @override
   String componentesOfertaServicioQuedanPara(
@@ -1058,7 +1058,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get accesoIngresar => 'Ingresar';
 
   @override
-  String get accesoPrimeraVezAgrocom => '¿Primera vez en AgroYa?';
+  String get accesoPrimeraVezAgroya => '¿Primera vez en AgroYa?';
 
   @override
   String get accesoCrearCuenta => 'Crear cuenta';
@@ -1846,7 +1846,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get solicitudesListos => 'Terminadas';
 
   @override
-  String get solicitudesFumigadoConAgrocom => 'Fumigado con AgroYa';
+  String get solicitudesFumigadoConAgroya => 'Fumigado con AgroYa';
 
   @override
   String get solicitarQueLoteFumigamos => '¿Dónde fumigamos?';
@@ -2672,7 +2672,7 @@ class AppLocalizationsEs extends AppLocalizations {
       'Publica tu lote, recibe ofertas de operadores y elige. El pago es directo con el operador.';
 
   @override
-  String get marketplaceAccesoComoVasUsarAgrocom => '¿Cómo vas a usar AgroYa?';
+  String get marketplaceAccesoComoVasUsarAgroya => '¿Cómo vas a usar AgroYa?';
 
   @override
   String get marketplaceAccesoEligeRol => 'Elige tu rol';

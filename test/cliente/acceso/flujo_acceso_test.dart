@@ -39,7 +39,7 @@ void main() {
     prepararTelefono(tester);
     await _abrir(tester);
     expect(find.byType(SplashPantalla), findsOneWidget);
-    expect(find.byType(LogoAgrocomCampo), findsOneWidget);
+    expect(find.byType(LogoAgroYa), findsOneWidget);
     await tester.pumpAndSettle();
     expect(find.byType(SplashPantalla), findsNothing);
     expect(find.text('Publica tu lote en el mapa'), findsOneWidget);

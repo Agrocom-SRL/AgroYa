@@ -261,7 +261,7 @@ class _IngresoProveedorPantallaState extends State<IngresoProveedorPantalla> {
                     crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
                       Text(
-                        l10n.accesoPrimeraVezAgrocom,
+                        l10n.accesoPrimeraVezAgroya,
                         style: texto.bodyMedium?.copyWith(
                           color: paleta.textoSecundario,
                         ),

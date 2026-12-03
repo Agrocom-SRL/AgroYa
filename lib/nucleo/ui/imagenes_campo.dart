@@ -6,9 +6,21 @@
 /// fondos decorativos — nunca evidencia de un trabajo real (invariante 8 de
 /// `CLAUDE.md`: la evidencia siempre la captura el operador).
 abstract final class ImagenesCampo {
-  /// Logo completo (isotipo + wordmark AGROCOM) — es lo que nombra a la app
-  /// en pantalla; ninguna pantalla escribe el nombre además del logo.
-  static const String logo = 'assets/imagenes/agrocom_logo.png';
+  /// Símbolo de AgroYa (el mismo en las dos apps), para fondo claro y para
+  /// fondo oscuro o foto. Con variantes `2.0x/` y `3.0x/` en `assets/marca/`.
+  static const String simbolo = 'assets/marca/agroya-simbolo.png';
+  static const String simboloOscuro = 'assets/marca/agroya-simbolo-oscuro.png';
+
+  /// Logo vertical (símbolo y nombre) de AgroYa: splash y onboarding.
+  static const String logoVertical = 'assets/marca/agroya-logo-vertical.png';
+  static const String logoVerticalOscuro =
+      'assets/marca/agroya-logo-vertical-oscuro.png';
+
+  /// Logo horizontal de AgroYa, para donde el alto es escaso.
+  static const String logoHorizontal =
+      'assets/marca/agroya-logo-horizontal.png';
+  static const String logoHorizontalOscuro =
+      'assets/marca/agroya-logo-horizontal-oscuro.png';
 
   /// Agras pulverizando sobre un cultivo verde al atardecer, apaisada —
   /// fondo pleno del login.

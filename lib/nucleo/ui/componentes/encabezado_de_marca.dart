@@ -5,6 +5,7 @@ import '../paleta_campo.dart';
 import '../sobre_foto_campo.dart';
 import '../tokens_campo.dart';
 import 'icono_agrocom.dart';
+import 'logo_agroya.dart';
 
 /// Para quién es la app que se está viendo. El flavor lo fija y no hay
 /// selector de rol (ADR 0021): este valor solo decide cómo se rotula.
@@ -17,13 +18,6 @@ enum RolApp {
   IconData get icono => switch (this) {
     operador => Icons.flight_takeoff_rounded,
     cliente => Icons.agriculture_rounded,
-  };
-
-  /// Logo ilustrado de la app de este rol (dron sobre el lote del cliente o
-  /// sobre el mando del operador), el que muestra «Acerca de».
-  String get logo => switch (this) {
-    operador => 'assets/imagenes/logo_app_operador.png',
-    cliente => 'assets/imagenes/logo_app_cliente.png',
   };
 
   /// «Operador» o «Cliente».
@@ -101,8 +95,8 @@ class DistintivoRol extends StatelessWidget {
 /// distingan sin mostrar un selector de rol.
 ///
 /// Con [compacto] reduce el tamaño para el encabezado de un formulario largo.
-/// Con [conLogo] muestra el logo ilustrado de la app ([RolApp.logo]) en lugar
-/// del ícono del rol, más grande; lo usa «Acerca de».
+/// Muestra el símbolo de AgroYa, el mismo en las dos apps. Con [conLogo] lo
+/// muestra más grande; lo usa «Acerca de».
 /// Un lector de pantalla lo anuncia como una sola frase.
 class EncabezadoDeMarca extends StatelessWidget {
   const EncabezadoDeMarca({
@@ -118,7 +112,7 @@ class EncabezadoDeMarca extends StatelessWidget {
   final bool sobreFoto;
   final bool conLogo;
 
-  /// Lado del logo ilustrado cuando [conLogo] está activo.
+  /// Alto del símbolo cuando [conLogo] está activo.
   static const double ladoLogo = 88;
 
   @override
@@ -137,44 +131,12 @@ class EncabezadoDeMarca extends StatelessWidget {
       excludeSemantics: true,
       child: Row(
         children: [
-          if (conLogo)
-            ClipRRect(
-              borderRadius: BorderRadius.circular(RadioCampo.tarjeta),
-              child: Image.asset(
-                rol.logo,
-                key: const Key('marca-logo'),
-                width: ladoLogo,
-                height: ladoLogo,
-                fit: BoxFit.cover,
-                excludeFromSemantics: true,
-              ),
-            )
-          else
-            DecoratedBox(
-              decoration: BoxDecoration(
-                color: sobreFoto
-                    ? SobreFotoCampo.fondoDistintivo
-                    : paleta.acentoContenedor,
-                borderRadius: BorderRadius.circular(RadioCampo.tarjeta),
-              ),
-              child: SizedBox(
-                width: medida,
-                height: medida,
-                child: Center(
-                  child: ExcludeSemantics(
-                    child: Icon(
-                      rol.icono,
-                      size: compacto
-                          ? TamanoIconoCampo.grande
-                          : TamanoIconoCampo.destacado,
-                      color: sobreFoto
-                          ? SobreFotoCampo.texto
-                          : paleta.sobreAcentoContenedor,
-                    ),
-                  ),
-                ),
-              ),
-            ),
+          // El mismo símbolo en las dos apps; el rol lo dice el distintivo.
+          SimboloAgroYa(
+            key: const Key('marca-logo'),
+            alto: conLogo ? ladoLogo : medida,
+            sobreOscuro: sobreFoto,
+          ),
           const SizedBox(width: EspaciadoCampo.m),
           Flexible(
             child: Column(

@@ -496,15 +496,13 @@ void main() {
     expect(find.textContaining('v0.1.0'), findsOneWidget);
   });
 
-  testWidgets('LogoAgrocomCampo carga el logo con y sin sombra', (
-    tester,
-  ) async {
+  testWidgets('LogoAgroYa carga el logo con y sin sombra', (tester) async {
     await tester.pumpWidget(
       _envolver(
         const Column(
           children: [
-            LogoAgrocomCampo(ancho: 120),
-            LogoAgrocomCampo(ancho: 120, sombra: false),
+            LogoAgroYa(ancho: 120),
+            LogoAgroYa(ancho: 120, sombra: false),
           ],
         ),
       ),

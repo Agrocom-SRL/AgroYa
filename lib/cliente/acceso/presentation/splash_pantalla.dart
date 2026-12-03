@@ -86,7 +86,7 @@ class _SplashPantallaState extends State<SplashPantalla>
                   opacity: _logo,
                   child: ScaleTransition(
                     scale: Tween<double>(begin: 0.95, end: 1).animate(_logo),
-                    child: const LogoAgrocomCampo(ancho: 190, sombra: false),
+                    child: const LogoAgroYa(ancho: 190, sombra: false),
                   ),
                 ),
                 const SizedBox(height: EspaciadoCampo.m),

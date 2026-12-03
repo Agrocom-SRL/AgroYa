@@ -33,7 +33,10 @@ Future<void> _cargarFuente(String familia, String ruta) async {
 }
 
 const _imagenes = [
-  ImagenesCampo.logo,
+  ImagenesCampo.logoVertical,
+  ImagenesCampo.logoVerticalOscuro,
+  ImagenesCampo.simbolo,
+  ImagenesCampo.simboloOscuro,
   ImagenesCampo.dronPulverizando,
   ImagenesCampo.dronPulverizandoVertical,
   ImagenesCampo.equipoDron,

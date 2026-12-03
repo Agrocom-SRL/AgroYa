@@ -142,7 +142,7 @@ class _ElegirRolPantallaState extends State<ElegirRolPantalla> {
                       ),
                       const SizedBox(height: EspaciadoCampo.xl),
                       Text(
-                        l10n.marketplaceAccesoComoVasUsarAgrocom,
+                        l10n.marketplaceAccesoComoVasUsarAgroya,
                         style: texto.titleMedium,
                       ),
                       const SizedBox(height: EspaciadoCampo.m),

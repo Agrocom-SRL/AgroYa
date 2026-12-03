@@ -78,7 +78,14 @@ void main() {
       await tester.pumpWidget(
         _app(PortadaOperadorPantalla(alEntrar: () {}, alRegistrarse: () {})),
       );
-      final foto = tester.widget<Image>(find.byType(Image));
+      final foto = tester.widget<Image>(
+        find.byWidgetPredicate(
+          (w) =>
+              w is Image &&
+              w.image is AssetImage &&
+              (w.image as AssetImage).assetName.startsWith('assets/imagenes/'),
+        ),
+      );
       expect(foto.excludeFromSemantics, isTrue);
       expect(
         find.bySemanticsLabel('AgroYa, app para operadores'),

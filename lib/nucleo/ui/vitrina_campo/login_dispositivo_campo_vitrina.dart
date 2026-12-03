@@ -31,7 +31,7 @@ class LoginDispositivoCampoVitrina extends StatelessWidget {
                   children: [
                     const Align(
                       alignment: Alignment.centerLeft,
-                      child: LogoAgrocomCampo(ancho: 132),
+                      child: LogoAgroYa(ancho: 132, sobreOscuro: true),
                     ),
                     const SizedBox(height: 12),
                     const Text(
