@@ -32,14 +32,13 @@ void main() {
       red.http,
       PropiedadesRed(red.api, red.http, red.fuente),
     );
-    red.servidor.responder('GET', '/api/zonas', cuerpo: zonasJson);
   });
 
   Propiedad propiedad({String cultivo = 'Soya'}) => Propiedad(
     lote: Lote(
       id: '7',
       nombre: 'La Cañada',
-      zona: 'Zona',
+      ubicacion: 'Warnes, Santa Cruz',
       cultivo: cultivo,
       hectareas: Decimal.parse('45'),
       poligono: const [GeoPunto(-17.33, -63.18)],

@@ -4,6 +4,7 @@ import 'package:agroya/cliente/red/mapeo_solicitud.dart';
 import 'package:agroya/cliente/chat/domain/chat.dart';
 import 'package:agroya/cliente/solicitudes/domain/solicitud.dart';
 import 'package:agroya/nucleo/marketplace/dominio/dominio.dart';
+import 'package:agroya/nucleo/ubicacion/domain/catalogo_ubicaciones.dart';
 import 'package:decimal/decimal.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -94,13 +95,7 @@ void main() {
             pasoHistorial('abierta', '2026-11-24T12:01:00+00:00'),
           ],
         ),
-        zonas: const {
-          6: ZonaCatalogo(
-            id: 6,
-            nombre: 'Cuatro Cañadas',
-            centro: GeoPunto(-17.35, -62.56),
-          ),
-        },
+        ubicaciones: CatalogoUbicaciones.deJson(ubicacionesJson['data']),
         puntajeDelCliente: 5,
         nombreProveedor: 'Agrocom SRL',
       );
@@ -111,7 +106,7 @@ void main() {
       expect(s.precioHaAcordado, Decimal.parse('124'));
       expect(s.montoFinal, Decimal.parse('7440.00'));
       expect(s.producto, 'Glifosato 480 SL, 2 L/ha');
-      expect(s.lote.zona, 'Cuatro Cañadas');
+      expect(s.lote.ubicacion, 'Cuatro Cañadas · Ñuflo de Chávez, Santa Cruz');
       expect(s.lote.poligono, hasLength(4));
       expect(s.ventanaDesde, DateTime(2026, 11, 27));
       expect(s.ventanaHasta, DateTime(2026, 12, 6));
@@ -147,7 +142,8 @@ void main() {
         expect(s.precioHaVigente, Decimal.parse('120'));
         expect(s.totalEstimado, Decimal.parse('7440.00'));
         expect(s.ofertasVigentes, 2);
-        expect(s.lote.zona, 'Sin zona asignada');
+        // Sin catálogo se muestra lo que haya: el municipio.
+        expect(s.lote.ubicacion, 'Cuatro Cañadas');
       },
     );
 

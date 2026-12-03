@@ -22,16 +22,14 @@ void main() {
 
     test('pide con limite y devuelve el siguiente_cursor', () async {
       final red = EntornoRed();
-      red.servidor
-        ..responder('GET', '/api/zonas', cuerpo: zonasJson)
-        ..responder(
-          'GET',
-          '/api/terrenos',
-          cuerpo: {
-            'terrenos': [terrenoJson(id: 1), terrenoJson(id: 2)],
-            'siguiente_cursor': 'abc',
-          },
-        );
+      red.servidor.responder(
+        'GET',
+        '/api/terrenos',
+        cuerpo: {
+          'terrenos': [terrenoJson(id: 1), terrenoJson(id: 2)],
+          'siguiente_cursor': 'abc',
+        },
+      );
       final p = await repo(red).propiedades(desde: 'xyz');
       expect(p.items, hasLength(2));
       expect(p.siguiente, 'abc');
@@ -44,15 +42,13 @@ void main() {
 
     test('sin siguiente_cursor es página única', () async {
       final red = EntornoRed();
-      red.servidor
-        ..responder('GET', '/api/zonas', cuerpo: zonasJson)
-        ..responder(
-          'GET',
-          '/api/terrenos',
-          cuerpo: {
-            'terrenos': [terrenoJson(id: 1)],
-          },
-        );
+      red.servidor.responder(
+        'GET',
+        '/api/terrenos',
+        cuerpo: {
+          'terrenos': [terrenoJson(id: 1)],
+        },
+      );
       final p = await repo(red).propiedades();
       expect(p.items, hasLength(1));
       expect(p.siguiente, isNull);
@@ -281,25 +277,23 @@ void main() {
           }
           ..['puntaje_cliente'] = 4
           ..['ofertas_vigentes'] = 0;
-        red.servidor
-          ..responder('GET', '/api/zonas', cuerpo: zonasJson)
-          ..responder(
-            'GET',
-            '/api/solicitudes',
-            cuerpo: {
-              'solicitudes': [item],
-              'pagina': 1,
-              'paginas': 1,
-              'total': 1,
-              'resumen': {
-                'hectareas_fumigadas': '120.5000',
-                'hectareas_por_mes': [
-                  {'mes': '2026-11', 'hectareas': '120.5000'},
-                ],
-                'conteos': {'todas': 3, 'activas': 1, 'terminadas': 2},
-              },
+        red.servidor.responder(
+          'GET',
+          '/api/solicitudes',
+          cuerpo: {
+            'solicitudes': [item],
+            'pagina': 1,
+            'paginas': 1,
+            'total': 1,
+            'resumen': {
+              'hectareas_fumigadas': '120.5000',
+              'hectareas_por_mes': [
+                {'mes': '2026-11', 'hectareas': '120.5000'},
+              ],
+              'conteos': {'todas': 3, 'activas': 1, 'terminadas': 2},
             },
-          );
+          },
+        );
         final p = await SolicitudesRed(red.http, red.fuente).pagina();
         final r = p.resumen!;
         expect(r.hectareasFumigadas, Decimal.parse('120.5'));
@@ -323,7 +317,6 @@ void main() {
     test('sin resumen devuelve null y cae a la lógica actual', () async {
       final red = EntornoRed();
       red.servidor
-        ..responder('GET', '/api/zonas', cuerpo: zonasJson)
         ..responder(
           'GET',
           '/api/solicitudes',

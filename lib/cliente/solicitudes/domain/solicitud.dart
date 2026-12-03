@@ -307,7 +307,7 @@ List<HitoSolicitud> lineaDeTiempo(Solicitud s) {
       clave: 'publicada',
       estado: de(0),
       titulo: 'Solicitud publicada',
-      detalle: 'Los operadores de la zona ven tu precio por hectárea.',
+      detalle: 'Los operadores ven tu precio por hectárea.',
       momento: s.publicadaEn ?? s.momentoDe(EstadoSolicitud.abierta),
     ),
     HitoSolicitud(

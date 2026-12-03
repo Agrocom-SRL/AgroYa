@@ -9,7 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 final _lote = Lote(
   id: 'lote-1',
   nombre: 'La Nena',
-  zona: 'Cuatro Cañadas',
+  ubicacion: 'Cuatro Cañadas',
   cultivo: 'Soja',
   hectareas: Decimal.parse('42.5'),
   poligono: const [

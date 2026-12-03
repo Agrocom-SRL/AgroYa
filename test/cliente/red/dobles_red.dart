@@ -8,8 +8,10 @@ import 'dart:typed_data';
 import 'package:agroya/cliente/red/cliente_http.dart';
 import 'package:agroya/cliente/red/fuente_solicitudes.dart';
 import 'package:agroya/nucleo/api/api_client.dart';
+import 'package:agroya/nucleo/api/marketplace_http.dart';
 import 'package:agroya/nucleo/auth/dispositivo_store.dart';
 import 'package:agroya/nucleo/auth/token_store.dart';
+import 'package:agroya/nucleo/ubicacion/data/ubicaciones_red.dart';
 import 'package:dio/dio.dart';
 
 /// Una petición que llegó al servidor falso.
@@ -134,7 +136,12 @@ class EntornoRed {
         ..httpClientAdapter = servidor,
     );
     http = ClienteHttp(api);
-    fuente = FuenteSolicitudes(http, ZonasRed(http));
+    servidor.responder(
+      'GET',
+      '/api/catalogos/ubicaciones',
+      cuerpo: ubicacionesJson,
+    );
+    fuente = FuenteSolicitudes(http, UbicacionesRed(MarketplaceHttp(api)));
   }
 
   final servidor = AdaptadorFalso();
@@ -150,7 +157,9 @@ Map<String, dynamic> terrenoJson({
   int id = 1,
   String hectareas = '80.0000',
   Object? geometria,
-  int? zonaId = 6,
+  String? departamentoCodigo = '07',
+  String? provinciaCodigo = '0706',
+  String? municipio = 'Cuatro Cañadas',
 }) => {
   'id': id,
   'nombre': 'Lote Norte',
@@ -160,7 +169,9 @@ Map<String, dynamic> terrenoJson({
   'referencias_acceso': null,
   'colindantes_sensibles': null,
   'acceso_dificil': false,
-  'zona_id': zonaId,
+  'departamento_codigo': departamentoCodigo,
+  'provincia_codigo': provinciaCodigo,
+  'municipio': municipio,
 };
 
 Map<String, dynamic> solicitudJson({
@@ -260,14 +271,15 @@ Map<String, dynamic> pasoHistorial(String estado, String cuando) => {
   'creado_en': cuando,
 };
 
-const zonasJson = {
+const ubicacionesJson = {
   'data': [
     {
-      'id': 6,
-      'nombre': 'Cuatro Cañadas',
-      'centroide_lat': '-17.3583000',
-      'centroide_lng': '-62.5667000',
-      'radio_km': '45.0',
+      'codigo': '07',
+      'nombre': 'Santa Cruz',
+      'provincias': [
+        {'codigo': '0702', 'nombre': 'Warnes'},
+        {'codigo': '0706', 'nombre': 'Ñuflo de Chávez'},
+      ],
     },
   ],
 };

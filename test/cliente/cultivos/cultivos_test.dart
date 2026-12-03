@@ -6,7 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 Lote _lote(String id, String cultivo, String ha) => Lote(
   id: id,
   nombre: 'Lote $id',
-  zona: 'Zona',
+  ubicacion: 'Warnes, Santa Cruz',
   cultivo: cultivo,
   hectareas: Decimal.parse(ha),
   poligono: const [GeoPunto(-17.0, -62.0)],

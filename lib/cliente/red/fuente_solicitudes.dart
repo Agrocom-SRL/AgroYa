@@ -2,47 +2,12 @@ import 'dart:async';
 
 import '../../nucleo/marketplace/dominio/dominio.dart';
 import '../../nucleo/paginacion/pagina_de.dart';
+import '../../nucleo/ubicacion/data/ubicaciones_red.dart';
+import '../../nucleo/ubicacion/domain/catalogo_ubicaciones.dart';
 import '../solicitudes/domain/resumen_solicitudes.dart';
 import '../solicitudes/domain/solicitud.dart';
 import 'cliente_http.dart';
 import 'mapeo_solicitud.dart';
-
-/// Catálogo de zonas (`GET /api/zonas`, sin autenticación). Se pide una vez y
-/// se reutiliza: sirve para ponerle nombre a la zona de cada terreno.
-class ZonasRed {
-  ZonasRed(this._http);
-
-  final ClienteHttp _http;
-  Map<int, ZonaCatalogo>? _cache;
-
-  /// Si el catálogo no responde, devuelve un mapa vacío: el terreno se
-  /// muestra «Sin zona asignada» en vez de bloquear la pantalla.
-  Future<Map<int, ZonaCatalogo>> cargar() async {
-    final previo = _cache;
-    if (previo != null) return previo;
-    try {
-      final r = await _http.obtener('/api/zonas');
-      final zonas = <int, ZonaCatalogo>{};
-      final datos = r['data'];
-      if (datos is List) {
-        for (final z in datos) {
-          if (z is! Map || z['id'] is! int) continue;
-          final lat = double.tryParse('${z['centroide_lat']}');
-          final lng = double.tryParse('${z['centroide_lng']}');
-          if (lat == null || lng == null) continue;
-          zonas[z['id'] as int] = ZonaCatalogo(
-            id: z['id'] as int,
-            nombre: '${z['nombre']}',
-            centro: GeoPunto(lat, lng),
-          );
-        }
-      }
-      return _cache = zonas;
-    } on FallaMarketplace {
-      return const {};
-    }
-  }
-}
 
 /// Solicitudes del cliente leídas de la API, compartidas por los
 /// repositorios de solicitudes, inicio, calificación y reclamo.
@@ -52,10 +17,10 @@ class ZonasRed {
 /// cambia una solicitud llama [invalidar] y todas las pantallas se
 /// actualizan.
 class FuenteSolicitudes {
-  FuenteSolicitudes(this._http, this._zonas);
+  FuenteSolicitudes(this._http, this._ubicaciones);
 
   final ClienteHttp _http;
-  final ZonasRed _zonas;
+  final UbicacionesRed _ubicaciones;
 
   List<Solicitud>? _cache;
   final _cambios = StreamController<List<Solicitud>>.broadcast();
@@ -79,14 +44,15 @@ class FuenteSolicitudes {
       s['estado'] == 'calificada' ||
       (s['estado'] == 'cancelada' && s['rescindida_por'] != null);
 
-  Future<Map<int, ZonaCatalogo>> zonas() => _zonas.cargar();
+  /// Nombres de departamentos y provincias para mostrar la ubicación.
+  Future<CatalogoUbicaciones> ubicaciones() => _ubicaciones.cargar();
 
   /// Todas las solicitudes (excepto borradores) del cliente, de la más
   /// reciente a la más antigua. Recorre las páginas: lo usan el inicio y el
   /// detalle, que necesitan la lista entera; «Mis solicitudes» pide
   /// [pagina] de a una.
   Future<List<Solicitud>> cargar() async {
-    final zonas = await _zonas.cargar();
+    final ubicaciones = await _ubicaciones.cargar();
     final crudos = <Map<String, dynamic>>[];
     var pagina = 1;
     var paginas = 1;
@@ -99,7 +65,7 @@ class FuenteSolicitudes {
       paginas = (r['paginas'] as int?) ?? 1;
       pagina++;
     } while (pagina <= paginas);
-    final solicitudes = await _armarLista(crudos, zonas);
+    final solicitudes = await _armarLista(crudos, ubicaciones);
     _cache = solicitudes;
     return solicitudes;
   }
@@ -107,10 +73,10 @@ class FuenteSolicitudes {
   /// La página [numero] (desde 1) de las solicitudes, con el `resumen` del
   /// servidor sobre todas ellas.
   Future<PaginaSolicitudes> pagina(int numero) async {
-    final zonas = await _zonas.cargar();
+    final ubicaciones = await _ubicaciones.cargar();
     final r = await _http.obtener('/api/solicitudes', query: {'page': numero});
     final paginas = (r['paginas'] as int?) ?? 1;
-    final solicitudes = await _armarLista(_crudos(r), zonas);
+    final solicitudes = await _armarLista(_crudos(r), ubicaciones);
     return PaginaSolicitudes(
       pagina: PaginaDe(
         items: solicitudes,
@@ -134,7 +100,7 @@ class FuenteSolicitudes {
   /// se usa tal cual; si falta, se pide por solicitud como antes.
   Future<List<Solicitud>> _armarLista(
     List<Map<String, dynamic>> crudos,
-    Map<int, ZonaCatalogo> zonas,
+    CatalogoUbicaciones ubicaciones,
   ) async {
     final visibles = [
       for (final s in crudos)
@@ -168,7 +134,9 @@ class FuenteSolicitudes {
       }
     }
     await Future.wait(tareas);
-    return [for (final s in visibles) _armar(s, zonas, conteos['${s['id']}'])];
+    return [
+      for (final s in visibles) _armar(s, ubicaciones, conteos['${s['id']}']),
+    ];
   }
 
   /// Anota nombre y teléfono del operador adjudicado que trae la lista (sin el
@@ -187,13 +155,13 @@ class FuenteSolicitudes {
 
   Solicitud _armar(
     Map<String, dynamic> crudo,
-    Map<int, ZonaCatalogo> zonas, [
+    CatalogoUbicaciones ubicaciones, [
     int? ofertasVigentes,
   ]) {
     final id = '${crudo['id']}';
     return MapeoSolicitud.solicitud(
       crudo,
-      zonas: zonas,
+      ubicaciones: ubicaciones,
       puntajeDelCliente: _puntajes[id],
       nombreProveedor: _nombresProveedor[id],
       ofertasVigentes: ofertasVigentes,
@@ -293,7 +261,7 @@ class FuenteSolicitudes {
     if (crudo['oferta_adjudicada_id'] != null) {
       await _conocerProveedor(id, '${crudo['oferta_adjudicada_id']}');
     }
-    return _armar(crudo, await _zonas.cargar());
+    return _armar(crudo, await _ubicaciones.cargar());
   }
 
   /// La solicitud [id], o `null` si no existe o no es del cliente (el

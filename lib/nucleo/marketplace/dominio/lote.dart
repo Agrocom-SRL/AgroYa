@@ -8,7 +8,7 @@ class Lote {
   const Lote({
     required this.id,
     required this.nombre,
-    required this.zona,
+    required this.ubicacion,
     required this.cultivo,
     required this.hectareas,
     required this.poligono,
@@ -18,8 +18,10 @@ class Lote {
   final String id;
   final String nombre;
 
-  /// Municipio o zona agrícola, para mostrar («Cuatro Cañadas»).
-  final String zona;
+  /// Dónde queda, ya armada para mostrar: «Cuatro Cañadas · Ñuflo de
+  /// Chávez, Santa Cruz» (municipio, provincia y departamento; solo lo que
+  /// el servidor y el catálogo entregan).
+  final String ubicacion;
   final String cultivo;
 
   /// Superficie declarada, decimal exacto (ADR 0002).

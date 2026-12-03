@@ -26,7 +26,7 @@ Propiedad _propiedad({bool conFotos = true}) => Propiedad(
   lote: Lote(
     id: '7',
     nombre: 'El Palmar',
-    zona: 'Cuatro Cañadas',
+    ubicacion: 'Cuatro Cañadas',
     cultivo: 'Soya',
     hectareas: Decimal.parse('120'),
     poligono: const [GeoPunto(-17.2, -62.65)],

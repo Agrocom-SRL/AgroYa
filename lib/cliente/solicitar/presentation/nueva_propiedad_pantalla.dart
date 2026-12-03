@@ -69,7 +69,7 @@ class NuevaPropiedadPantalla extends StatelessWidget {
         cultivos:
             solicitudes?.cultivosSugeridos ?? () async => const <String>[],
         inicial: MapaPuntosCampo.centroPorDefecto,
-        zonaMarcada: l10n.nuevaPropiedadZonaMarcada,
+        ubicacionMarcada: l10n.nuevaPropiedadUbicacionMarcada,
         guardar: alGuardar,
         editar: editar,
       )..cargarCultivos(),

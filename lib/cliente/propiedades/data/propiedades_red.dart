@@ -5,6 +5,7 @@ import '../../../nucleo/api/api_excepcion.dart';
 import '../../../nucleo/marketplace/dominio/dominio.dart';
 import '../../../nucleo/paginacion/cursor_api.dart';
 import '../../../nucleo/paginacion/pagina_de.dart';
+import '../../../nucleo/ubicacion/domain/catalogo_ubicaciones.dart';
 import '../../red/cliente_http.dart';
 import '../../red/fuente_solicitudes.dart';
 import '../../red/mapeo_catalogo.dart';
@@ -34,7 +35,7 @@ class PropiedadesRed implements PropiedadesRepositorio {
 
   @override
   Future<PaginaDe<Propiedad>> propiedades({Object? desde}) async {
-    final zonas = await _fuente.zonas();
+    final ubicaciones = await _fuente.ubicaciones();
     final r = await _http.obtener(
       '/api/terrenos',
       query: CursorApi.query(desde),
@@ -43,19 +44,19 @@ class PropiedadesRed implements PropiedadesRepositorio {
     if (terrenos is! List) return const PaginaDe.unica([]);
     return CursorApi.pagina(r, [
       for (final t in terrenos)
-        if (t is Map) _propiedad(Map<String, dynamic>.from(t), zonas),
+        if (t is Map) _propiedad(Map<String, dynamic>.from(t), ubicaciones),
     ]);
   }
 
   @override
   Future<Propiedad> propiedad(String id) async {
-    final zonas = await _fuente.zonas();
+    final ubicaciones = await _fuente.ubicaciones();
     final r = await _http.obtener('/api/terrenos/$id');
     final terreno = r['terreno'];
     if (terreno is! Map) {
       throw const OperacionRechazada('No encontramos esa propiedad.');
     }
-    return _propiedad(Map<String, dynamic>.from(terreno), zonas);
+    return _propiedad(Map<String, dynamic>.from(terreno), ubicaciones);
   }
 
   @override
@@ -107,8 +108,8 @@ class PropiedadesRed implements PropiedadesRepositorio {
     if (terreno is! Map) {
       throw const OperacionRechazada('No pudimos guardar la propiedad.');
     }
-    final zonas = await _fuente.zonas();
-    return _propiedad(Map<String, dynamic>.from(terreno), zonas);
+    final ubicaciones = await _fuente.ubicaciones();
+    return _propiedad(Map<String, dynamic>.from(terreno), ubicaciones);
   }
 
   /// Separa de `referencias_acceso` la ubicación marcada y el resto (cómo se
@@ -138,9 +139,9 @@ class PropiedadesRed implements PropiedadesRepositorio {
 
   static Propiedad _propiedad(
     Map<String, dynamic> terreno,
-    Map<int, ZonaCatalogo> zonas,
+    CatalogoUbicaciones ubicaciones,
   ) {
-    final base = MapeoSolicitud.lote(terreno, zonas: zonas);
+    final base = MapeoSolicitud.lote(terreno, ubicaciones: ubicaciones);
     final refs = leerReferencias(terreno['referencias_acceso'] as String?);
     final geometria = terreno['geometria'];
     final punto =
@@ -151,7 +152,7 @@ class PropiedadesRed implements PropiedadesRepositorio {
         : Lote(
             id: base.id,
             nombre: base.nombre,
-            zona: base.zona,
+            ubicacion: base.ubicacion,
             cultivo: base.cultivo,
             hectareas: base.hectareas,
             poligono: [punto],

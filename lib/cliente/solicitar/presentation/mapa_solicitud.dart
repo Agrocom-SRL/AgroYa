@@ -11,7 +11,7 @@ import '../../../nucleo/ui/tokens_campo.dart';
 LatLng _ll(GeoPunto p) => LatLng(p.latitud, p.longitud);
 GeoPunto _geo(LatLng p) => GeoPunto(p.latitude, p.longitude);
 
-/// Centro de la zona agrícola de Santa Cruz: donde abre el mapa cuando el
+/// Centro del área agrícola de Santa Cruz: donde abre el mapa cuando el
 /// cliente todavía no tiene propiedades ni marcó ninguna ubicación.
 const _centroPorDefecto = LatLng(-17.2, -62.65);
 
@@ -159,7 +159,7 @@ class _MapaSolicitudState extends State<MapaSolicitud>
       label: marcando
           ? l10n.solicitarMapaParaMarcarUbicacion
           : elegido != null
-          ? l10n.solicitarMapaLoteElegido(elegido.nombre, elegido.zona)
+          ? l10n.solicitarMapaLoteElegido(elegido.nombre, elegido.ubicacion)
           : l10n.solicitarMapaTusLotesToca,
       child: Stack(
         fit: StackFit.expand,

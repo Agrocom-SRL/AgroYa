@@ -41,7 +41,6 @@ const _sesion = {
 EntornoRed _entornoConServicios() {
   final red = EntornoRed();
   red.servidor
-    ..responder('GET', '/api/zonas', cuerpo: zonasJson)
     ..responder(
       'GET',
       '/api/solicitudes',
@@ -117,7 +116,10 @@ void main() {
         expect(calificada.estado, EstadoSolicitud.calificada);
         expect(calificada.puntajeDelCliente, 4);
         expect(calificada.nombreProveedor, 'Mamani Agroservicios');
-        expect(calificada.lote.zona, 'Cuatro Cañadas');
+        expect(
+          calificada.lote.ubicacion,
+          'Cuatro Cañadas · Ñuflo de Chávez, Santa Cruz',
+        );
         final conOfertas = solicitudes.last;
         expect(conOfertas.estado, EstadoSolicitud.conOfertas);
         // Cuenta solo las ofertas vigentes: la vencida no suma.
@@ -127,24 +129,22 @@ void main() {
 
     test('recorre todas las páginas', () async {
       final red = EntornoRed();
-      red.servidor
-        ..responder('GET', '/api/zonas', cuerpo: zonasJson)
-        ..responder(
-          'GET',
-          '/api/solicitudes',
-          cuerpo: {
-            'solicitudes': [
-              solicitudJson(
-                id: 1,
-                estado: 'adjudicada',
-                ofertaAdjudicadaId: null,
-              ),
-            ],
-            'pagina': 1,
-            'paginas': 2,
-            'total': 2,
-          },
-        );
+      red.servidor.responder(
+        'GET',
+        '/api/solicitudes',
+        cuerpo: {
+          'solicitudes': [
+            solicitudJson(
+              id: 1,
+              estado: 'adjudicada',
+              ofertaAdjudicadaId: null,
+            ),
+          ],
+          'pagina': 1,
+          'paginas': 2,
+          'total': 2,
+        },
+      );
       final solicitudes = await red.fuente.cargar();
       expect(solicitudes, hasLength(2));
       expect(

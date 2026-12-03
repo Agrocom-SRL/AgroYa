@@ -67,7 +67,7 @@ void main() {
     lote: Lote(
       id: 'lote-nuevo',
       nombre: 'Lote Norte',
-      zona: 'Ubicación marcada',
+      ubicacion: 'Ubicación marcada',
       cultivo: '',
       hectareas: Decimal.fromInt(120),
       poligono: [contornoDePrueba.first],

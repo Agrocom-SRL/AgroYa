@@ -120,7 +120,7 @@ class NuevaPropiedadCubit extends Cubit<NuevaPropiedadEstado> {
   NuevaPropiedadCubit({
     required Future<List<String>> Function() cultivos,
     required GeoPunto inicial,
-    required this.zonaMarcada,
+    required this.ubicacionMarcada,
     this.guardar,
     this.editar,
     DateTime Function()? reloj,
@@ -156,9 +156,9 @@ class NuevaPropiedadCubit extends Cubit<NuevaPropiedadEstado> {
   final Future<Propiedad> Function(PropiedadNueva nueva)? guardar;
   final DateTime Function() _reloj;
 
-  /// Texto de la zona de una propiedad marcada a mano («Ubicación
-  /// marcada»), hasta que el servidor la ubique en el catálogo.
-  final String zonaMarcada;
+  /// Texto de la ubicación de una propiedad marcada a mano («Ubicación
+  /// marcada»), hasta que el servidor devuelva su departamento y provincia.
+  final String ubicacionMarcada;
 
   Future<void> cargarCultivos() async {
     try {
@@ -199,7 +199,7 @@ class NuevaPropiedadCubit extends Cubit<NuevaPropiedadEstado> {
       lote: Lote(
         id: editar?.id ?? 'lote-${_reloj().microsecondsSinceEpoch}',
         nombre: s.nombre.trim(),
-        zona: editar?.lote.zona ?? zonaMarcada,
+        ubicacion: editar?.lote.ubicacion ?? ubicacionMarcada,
         cultivo: s.cultivo ?? '',
         hectareas: ha,
         poligono: [s.ubicacion],

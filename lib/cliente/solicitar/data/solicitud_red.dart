@@ -56,14 +56,17 @@ class SolicitudRed implements SolicitudRepositorio {
 
   @override
   Future<List<Lote>> lotesDelCliente() async {
-    final zonas = await _fuente.zonas();
+    final ubicaciones = await _fuente.ubicaciones();
     final r = await _http.obtener('/api/terrenos');
     final terrenos = r['terrenos'];
     if (terrenos is! List) return const [];
     return [
       for (final t in terrenos)
         if (t is Map)
-          MapeoSolicitud.lote(Map<String, dynamic>.from(t), zonas: zonas),
+          MapeoSolicitud.lote(
+            Map<String, dynamic>.from(t),
+            ubicaciones: ubicaciones,
+          ),
     ];
   }
 

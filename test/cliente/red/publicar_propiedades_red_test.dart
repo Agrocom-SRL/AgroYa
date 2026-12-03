@@ -44,7 +44,7 @@ PropiedadNueva _laCanada({String? clave}) => PropiedadNueva(
   lote: Lote(
     id: 'lote-local',
     nombre: 'Propiedad La Cañada',
-    zona: 'Ubicación marcada',
+    ubicacion: 'Ubicación marcada',
     cultivo: 'Maíz',
     hectareas: Decimal.parse('45.0000'),
     poligono: const [GeoPunto(-17.3312, -63.1821)],
@@ -157,7 +157,6 @@ void main() {
     setUp(() {
       red = EntornoRed();
       repo = PropiedadesRed(red.api, red.http, red.fuente);
-      red.servidor.responder('GET', '/api/zonas', cuerpo: zonasJson);
     });
 
     test('alta y reintento con el mismo uuid devuelven el mismo '
@@ -196,7 +195,6 @@ void main() {
     setUp(() {
       red = EntornoRed();
       red.servidor
-        ..responder('GET', '/api/zonas', cuerpo: zonasJson)
         ..responder(
           'POST',
           '/api/solicitudes',
@@ -246,7 +244,7 @@ void main() {
     final guardado = Lote(
       id: '11',
       nombre: 'Lote Los Álamos',
-      zona: 'Warnes',
+      ubicacion: 'Warnes',
       cultivo: 'Soya',
       hectareas: Decimal.parse('118.25'),
       poligono: const [GeoPunto(-17.5, -63.1)],
@@ -302,7 +300,7 @@ void main() {
       final marcado = Lote(
         id: 'lote-123',
         nombre: 'Propiedad La Cañada',
-        zona: 'Ubicación marcada',
+        ubicacion: 'Ubicación marcada',
         cultivo: 'Maíz',
         hectareas: Decimal.parse('45'),
         poligono: const [GeoPunto(-17.3312, -63.1821)],

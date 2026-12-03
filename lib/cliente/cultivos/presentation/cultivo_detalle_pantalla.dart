@@ -126,7 +126,7 @@ class _FilaPropiedad extends StatelessWidget {
       container: true,
       button: true,
       label:
-          '${lote.nombre}, ${lote.zona}, ${t.perfilHectareasUnidad(ha)}. '
+          '${lote.nombre}, ${lote.ubicacion}, ${t.perfilHectareasUnidad(ha)}. '
           '${t.cultivosCambiarDe(lote.nombre)}',
       excludeSemantics: true,
       child: PresionableCampo(
@@ -146,7 +146,7 @@ class _FilaPropiedad extends StatelessWidget {
                       style: EscalaPaginaCampo.tituloFila(context),
                     ),
                     Text(
-                      lote.zona,
+                      lote.ubicacion,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: EscalaPaginaCampo.secundario(context),
