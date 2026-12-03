@@ -3,7 +3,7 @@
          Es permiso de tiempo de ejecución en Android 13+; la propia API del
          plugin lo pide (ver NotificadorLocalPlugin.pedirPermiso). -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
-    <!-- Ubicación del piloto para centrar el mapa y calcular la distancia al
+    <!-- Ubicación del operador para centrar el mapa y calcular la distancia al
          lote: se pide solo cuando una función la necesita, con el motivo
          explicado antes del permiso. Sin servicio en segundo plano ni
          permiso de ubicación permanente. El cliente no la declara (ver

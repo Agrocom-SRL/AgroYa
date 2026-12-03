@@ -1,5 +1,5 @@
 name: agrocom_field
-description: "App de campo de Agrocom SRL — offline-first, flavors cliente/piloto"
+description: "App de campo de Agrocom SRL — offline-first, flavors cliente/operador"
 publish_to: 'none'
 version: 0.1.0+1
 
@@ -105,4 +105,4 @@ flutter:
           weight: 700
 
 # Ícono del launcher: uno por flavor, en flutter_launcher_icons-cliente.yaml y
-# flutter_launcher_icons-piloto.yaml (logo ilustrado de cada app).
+# flutter_launcher_icons-operador.yaml (logo ilustrado de cada app).

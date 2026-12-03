@@ -16,11 +16,11 @@ Cambios sobre los originales: se les quitaron los metadatos y, en `no_encontrado
 | `vacio_chat.svg` | Voice chat | Chat sin mensajes, las dos apps |
 | `vacio_avisos.svg` | Mobile inbox | Notificaciones vacías, las dos apps |
 | `vacio_calificaciones.svg` | Online review | Sin calificaciones, las dos apps |
-| `vacio_mapa_piloto.svg` | Directions | Piloto: ninguna solicitud cerca o con esos filtros |
-| `vacio_mis_ofertas.svg` | Agreement | Piloto: Mis ofertas vacía |
-| `vacio_servicios.svg` | Signing a contract | Piloto: sin servicios |
-| `vacio_drones.svg` | Drone surveillance | Piloto: sin drones |
-| `vacio_documentos.svg` | Documents | Piloto: sin documentos |
+| `vacio_mapa_operador.svg` | Directions | Operador: ninguna solicitud cerca o con esos filtros |
+| `vacio_mis_ofertas.svg` | Agreement | Operador: Mis ofertas vacía |
+| `vacio_servicios.svg` | Signing a contract | Operador: sin servicios |
+| `vacio_drones.svg` | Drone surveillance | Operador: sin drones |
+| `vacio_documentos.svg` | Documents | Operador: sin documentos |
 | `sin_resultados.svg` | Search | Filtro o búsqueda sin resultados, las dos apps |
 | `no_encontrado.svg` | 404 error page not found with people connecting a plug | Recurso que no existe o ya no está disponible |
 | `sin_red.svg` | No connection | Sin conexión |

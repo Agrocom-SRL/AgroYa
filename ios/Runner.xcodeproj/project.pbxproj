@@ -47,29 +47,29 @@
 /* Begin PBXFileReference section */
 		A1B2C3D4E5F60718293A4B5D /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		024FBC1AD90512596BDD6EFD /* Profile-cliente.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; path = "Flutter/Profile-cliente.xcconfig"; sourceTree = "<group>"; };
-		0DF37BDC4E33154D4510AD35 /* Pods-RunnerTests.debug-piloto.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-RunnerTests.debug-piloto.xcconfig"; path = "Target Support Files/Pods-RunnerTests/Pods-RunnerTests.debug-piloto.xcconfig"; sourceTree = "<group>"; };
+		0DF37BDC4E33154D4510AD35 /* Pods-RunnerTests.debug-operador.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-RunnerTests.debug-operador.xcconfig"; path = "Target Support Files/Pods-RunnerTests/Pods-RunnerTests.debug-operador.xcconfig"; sourceTree = "<group>"; };
 		1498D2321E8E86230040F4C2 /* GeneratedPluginRegistrant.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = GeneratedPluginRegistrant.h; sourceTree = "<group>"; };
 		1498D2331E8E89220040F4C2 /* GeneratedPluginRegistrant.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = GeneratedPluginRegistrant.m; sourceTree = "<group>"; };
 		2B8971D24A03F52940FEB83D /* Pods-Runner.debug-cliente.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Runner.debug-cliente.xcconfig"; path = "Target Support Files/Pods-Runner/Pods-Runner.debug-cliente.xcconfig"; sourceTree = "<group>"; };
 		309D1FF2648B5E682C666DE8 /* Pods-Runner.profile.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Runner.profile.xcconfig"; path = "Target Support Files/Pods-Runner/Pods-Runner.profile.xcconfig"; sourceTree = "<group>"; };
-		324FD63415E37142192BCD0B /* Pods-RunnerTests.release-piloto.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-RunnerTests.release-piloto.xcconfig"; path = "Target Support Files/Pods-RunnerTests/Pods-RunnerTests.release-piloto.xcconfig"; sourceTree = "<group>"; };
+		324FD63415E37142192BCD0B /* Pods-RunnerTests.release-operador.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-RunnerTests.release-operador.xcconfig"; path = "Target Support Files/Pods-RunnerTests/Pods-RunnerTests.release-operador.xcconfig"; sourceTree = "<group>"; };
 		331C807B294A618700263BE5 /* RunnerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RunnerTests.swift; sourceTree = "<group>"; };
 		331C8081294A63A400263BE5 /* RunnerTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = RunnerTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		3B3967151E833CAA004F5970 /* AppFrameworkInfo.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = AppFrameworkInfo.plist; path = Flutter/AppFrameworkInfo.plist; sourceTree = "<group>"; };
-		44872F004CA2F9E5EFDF2B1C /* Debug-piloto.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; path = "Flutter/Debug-piloto.xcconfig"; sourceTree = "<group>"; };
+		44872F004CA2F9E5EFDF2B1C /* Debug-operador.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; path = "Flutter/Debug-operador.xcconfig"; sourceTree = "<group>"; };
 		50B26AFFB4586B4FAFE9F373 /* Pods-Runner.release-cliente.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Runner.release-cliente.xcconfig"; path = "Target Support Files/Pods-Runner/Pods-Runner.release-cliente.xcconfig"; sourceTree = "<group>"; };
 		50FEA3A430A8FFC10AC1471B /* Release-cliente.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; path = "Flutter/Release-cliente.xcconfig"; sourceTree = "<group>"; };
 		5249D01C787C0F3EAD954FC7 /* Pods-Runner.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Runner.release.xcconfig"; path = "Target Support Files/Pods-Runner/Pods-Runner.release.xcconfig"; sourceTree = "<group>"; };
 		5EADB0F586C6D0B07358EB9F /* Pods_RunnerTests.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_RunnerTests.framework; sourceTree = BUILT_PRODUCTS_DIR; };
-		6A3B229BD6321EAB42CF7EDF /* Pods-Runner.profile-piloto.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Runner.profile-piloto.xcconfig"; path = "Target Support Files/Pods-Runner/Pods-Runner.profile-piloto.xcconfig"; sourceTree = "<group>"; };
+		6A3B229BD6321EAB42CF7EDF /* Pods-Runner.profile-operador.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Runner.profile-operador.xcconfig"; path = "Target Support Files/Pods-Runner/Pods-Runner.profile-operador.xcconfig"; sourceTree = "<group>"; };
 		6CD1C76FFF9DBA0B7DA55632 /* Pods-RunnerTests.profile.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-RunnerTests.profile.xcconfig"; path = "Target Support Files/Pods-RunnerTests/Pods-RunnerTests.profile.xcconfig"; sourceTree = "<group>"; };
-		6DB4BA1546518BF6F59AFA86 /* Release-piloto.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; path = "Flutter/Release-piloto.xcconfig"; sourceTree = "<group>"; };
+		6DB4BA1546518BF6F59AFA86 /* Release-operador.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; path = "Flutter/Release-operador.xcconfig"; sourceTree = "<group>"; };
 		74858FAD1ED2DC5600515810 /* Runner-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "Runner-Bridging-Header.h"; sourceTree = "<group>"; };
 		74858FAE1ED2DC5600515810 /* AppDelegate.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
 		76EF7EB8F1B7431C969A4FA8 /* Pods-Runner.profile-cliente.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Runner.profile-cliente.xcconfig"; path = "Target Support Files/Pods-Runner/Pods-Runner.profile-cliente.xcconfig"; sourceTree = "<group>"; };
 		7884E8672EC3CC0400C636F2 /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
 		78E0A7A72DC9AD7400C4905E /* FlutterGeneratedPluginSwiftPackage */ = {isa = PBXFileReference; lastKnownFileType = wrapper; name = FlutterGeneratedPluginSwiftPackage; path = Flutter/ephemeral/Packages/FlutterGeneratedPluginSwiftPackage; sourceTree = "<group>"; };
-		79990F4C7BDF400C925AD8FD /* Pods-Runner.debug-piloto.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Runner.debug-piloto.xcconfig"; path = "Target Support Files/Pods-Runner/Pods-Runner.debug-piloto.xcconfig"; sourceTree = "<group>"; };
+		79990F4C7BDF400C925AD8FD /* Pods-Runner.debug-operador.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Runner.debug-operador.xcconfig"; path = "Target Support Files/Pods-Runner/Pods-Runner.debug-operador.xcconfig"; sourceTree = "<group>"; };
 		7AFA3C8E1D35360C0083082E /* Release.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = Release.xcconfig; path = Flutter/Release.xcconfig; sourceTree = "<group>"; };
 		9740EEB21CF90195004384FC /* Debug.xcconfig */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.xcconfig; name = Debug.xcconfig; path = Flutter/Debug.xcconfig; sourceTree = "<group>"; };
 		9740EEB31CF90195004384FC /* Generated.xcconfig */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.xcconfig; name = Generated.xcconfig; path = Flutter/Generated.xcconfig; sourceTree = "<group>"; };
@@ -80,13 +80,13 @@
 		97C147021CF9000F007C117D /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		98CB13C0AB4B30CEC4028CCE /* Debug-cliente.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; path = "Flutter/Debug-cliente.xcconfig"; sourceTree = "<group>"; };
 		9B861D8B08E8843985D53F3D /* Pods-RunnerTests.debug-cliente.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-RunnerTests.debug-cliente.xcconfig"; path = "Target Support Files/Pods-RunnerTests/Pods-RunnerTests.debug-cliente.xcconfig"; sourceTree = "<group>"; };
-		9D6270CADC61566027C60023 /* Profile-piloto.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; path = "Flutter/Profile-piloto.xcconfig"; sourceTree = "<group>"; };
+		9D6270CADC61566027C60023 /* Profile-operador.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; path = "Flutter/Profile-operador.xcconfig"; sourceTree = "<group>"; };
 		C61DACDB45F2E255EED271BD /* Pods-RunnerTests.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-RunnerTests.debug.xcconfig"; path = "Target Support Files/Pods-RunnerTests/Pods-RunnerTests.debug.xcconfig"; sourceTree = "<group>"; };
 		CCD6667F89E72395A9B72FEE /* Pods-Runner.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Runner.debug.xcconfig"; path = "Target Support Files/Pods-Runner/Pods-Runner.debug.xcconfig"; sourceTree = "<group>"; };
-		D767D3E4A6CB79B9D5EC565B /* Pods-Runner.release-piloto.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Runner.release-piloto.xcconfig"; path = "Target Support Files/Pods-Runner/Pods-Runner.release-piloto.xcconfig"; sourceTree = "<group>"; };
+		D767D3E4A6CB79B9D5EC565B /* Pods-Runner.release-operador.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Runner.release-operador.xcconfig"; path = "Target Support Files/Pods-Runner/Pods-Runner.release-operador.xcconfig"; sourceTree = "<group>"; };
 		D7A0E651649E282B3DD1689D /* Pods-RunnerTests.profile-cliente.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-RunnerTests.profile-cliente.xcconfig"; path = "Target Support Files/Pods-RunnerTests/Pods-RunnerTests.profile-cliente.xcconfig"; sourceTree = "<group>"; };
 		DB651EA411942F50CD8648AE /* Pods-RunnerTests.release-cliente.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-RunnerTests.release-cliente.xcconfig"; path = "Target Support Files/Pods-RunnerTests/Pods-RunnerTests.release-cliente.xcconfig"; sourceTree = "<group>"; };
-		DC6E0D59DA7EE56C02FD07A8 /* Pods-RunnerTests.profile-piloto.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-RunnerTests.profile-piloto.xcconfig"; path = "Target Support Files/Pods-RunnerTests/Pods-RunnerTests.profile-piloto.xcconfig"; sourceTree = "<group>"; };
+		DC6E0D59DA7EE56C02FD07A8 /* Pods-RunnerTests.profile-operador.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-RunnerTests.profile-operador.xcconfig"; path = "Target Support Files/Pods-RunnerTests/Pods-RunnerTests.profile-operador.xcconfig"; sourceTree = "<group>"; };
 		E1B4C668597F84118F57EC7A /* Pods-RunnerTests.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-RunnerTests.release.xcconfig"; path = "Target Support Files/Pods-RunnerTests/Pods-RunnerTests.release.xcconfig"; sourceTree = "<group>"; };
 		F3A10864E20E946E05BDAC02 /* Pods_Runner.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_Runner.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
@@ -128,11 +128,11 @@
 				9740EEB21CF90195004384FC /* Debug.xcconfig */,
 				7AFA3C8E1D35360C0083082E /* Release.xcconfig */,
 				9740EEB31CF90195004384FC /* Generated.xcconfig */,
-				44872F004CA2F9E5EFDF2B1C /* Debug-piloto.xcconfig */,
+				44872F004CA2F9E5EFDF2B1C /* Debug-operador.xcconfig */,
 				98CB13C0AB4B30CEC4028CCE /* Debug-cliente.xcconfig */,
-				6DB4BA1546518BF6F59AFA86 /* Release-piloto.xcconfig */,
+				6DB4BA1546518BF6F59AFA86 /* Release-operador.xcconfig */,
 				50FEA3A430A8FFC10AC1471B /* Release-cliente.xcconfig */,
-				9D6270CADC61566027C60023 /* Profile-piloto.xcconfig */,
+				9D6270CADC61566027C60023 /* Profile-operador.xcconfig */,
 				024FBC1AD90512596BDD6EFD /* Profile-cliente.xcconfig */,
 			);
 			name = Flutter;
@@ -191,20 +191,20 @@
 				CCD6667F89E72395A9B72FEE /* Pods-Runner.debug.xcconfig */,
 				5249D01C787C0F3EAD954FC7 /* Pods-Runner.release.xcconfig */,
 				309D1FF2648B5E682C666DE8 /* Pods-Runner.profile.xcconfig */,
-				79990F4C7BDF400C925AD8FD /* Pods-Runner.debug-piloto.xcconfig */,
+				79990F4C7BDF400C925AD8FD /* Pods-Runner.debug-operador.xcconfig */,
 				2B8971D24A03F52940FEB83D /* Pods-Runner.debug-cliente.xcconfig */,
-				D767D3E4A6CB79B9D5EC565B /* Pods-Runner.release-piloto.xcconfig */,
+				D767D3E4A6CB79B9D5EC565B /* Pods-Runner.release-operador.xcconfig */,
 				50B26AFFB4586B4FAFE9F373 /* Pods-Runner.release-cliente.xcconfig */,
-				6A3B229BD6321EAB42CF7EDF /* Pods-Runner.profile-piloto.xcconfig */,
+				6A3B229BD6321EAB42CF7EDF /* Pods-Runner.profile-operador.xcconfig */,
 				76EF7EB8F1B7431C969A4FA8 /* Pods-Runner.profile-cliente.xcconfig */,
 				C61DACDB45F2E255EED271BD /* Pods-RunnerTests.debug.xcconfig */,
 				E1B4C668597F84118F57EC7A /* Pods-RunnerTests.release.xcconfig */,
 				6CD1C76FFF9DBA0B7DA55632 /* Pods-RunnerTests.profile.xcconfig */,
-				0DF37BDC4E33154D4510AD35 /* Pods-RunnerTests.debug-piloto.xcconfig */,
+				0DF37BDC4E33154D4510AD35 /* Pods-RunnerTests.debug-operador.xcconfig */,
 				9B861D8B08E8843985D53F3D /* Pods-RunnerTests.debug-cliente.xcconfig */,
-				324FD63415E37142192BCD0B /* Pods-RunnerTests.release-piloto.xcconfig */,
+				324FD63415E37142192BCD0B /* Pods-RunnerTests.release-operador.xcconfig */,
 				DB651EA411942F50CD8648AE /* Pods-RunnerTests.release-cliente.xcconfig */,
-				DC6E0D59DA7EE56C02FD07A8 /* Pods-RunnerTests.profile-piloto.xcconfig */,
+				DC6E0D59DA7EE56C02FD07A8 /* Pods-RunnerTests.profile-operador.xcconfig */,
 				D7A0E651649E282B3DD1689D /* Pods-RunnerTests.profile-cliente.xcconfig */,
 			);
 			name = Pods;
@@ -482,12 +482,12 @@
 /* End PBXVariantGroup section */
 
 /* Begin XCBuildConfiguration section */
-		00D5B9322E44853327320194 /* Profile-piloto */ = {
+		00D5B9322E44853327320194 /* Profile-operador */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 9D6270CADC61566027C60023 /* Profile-piloto.xcconfig */;
+			baseConfigurationReference = 9D6270CADC61566027C60023 /* Profile-operador.xcconfig */;
 			buildSettings = {
-				APP_DISPLAY_NAME = "DronAgro Piloto";
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon-piloto;
+				APP_DISPLAY_NAME = "AgroYa Operador";
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon-operador;
 				CLANG_ENABLE_MODULES = YES;
 				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
 				ENABLE_BITCODE = NO;
@@ -496,31 +496,31 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.agrocom.dronagro.piloto;
+				PRODUCT_BUNDLE_IDENTIFIER = com.agrocom.agroya.operador;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_OBJC_BRIDGING_HEADER = "Runner/Runner-Bridging-Header.h";
 				SWIFT_VERSION = 5.0;
 				VERSIONING_SYSTEM = "apple-generic";
 			};
-			name = "Profile-piloto";
+			name = "Profile-operador";
 		};
-		0E1A3A41F3DF6DAD81793AB8 /* Profile-piloto */ = {
+		0E1A3A41F3DF6DAD81793AB8 /* Profile-operador */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = DC6E0D59DA7EE56C02FD07A8 /* Pods-RunnerTests.profile-piloto.xcconfig */;
+			baseConfigurationReference = DC6E0D59DA7EE56C02FD07A8 /* Pods-RunnerTests.profile-operador.xcconfig */;
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = YES;
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.agrocom.dronagro.piloto.RunnerTests;
+				PRODUCT_BUNDLE_IDENTIFIER = com.agrocom.agroya.operador.RunnerTests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_VERSION = 5.0;
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Runner.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Runner";
 			};
-			name = "Profile-piloto";
+			name = "Profile-operador";
 		};
-		17554A849436639241BD18F4 /* Release-piloto */ = {
+		17554A849436639241BD18F4 /* Release-operador */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
@@ -573,7 +573,7 @@
 				TARGETED_DEVICE_FAMILY = "1,2";
 				VALIDATE_PRODUCT = YES;
 			};
-			name = "Release-piloto";
+			name = "Release-operador";
 		};
 		249021D3217E4FDB00AE95B9 /* Profile */ = {
 			isa = XCBuildConfiguration;
@@ -632,7 +632,7 @@
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = 7AFA3C8E1D35360C0083082E /* Release.xcconfig */;
 			buildSettings = {
-				APP_DISPLAY_NAME = DronAgro;
+				APP_DISPLAY_NAME = AgroYa;
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
 				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
@@ -642,7 +642,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.agrocom.dronagro;
+				PRODUCT_BUNDLE_IDENTIFIER = com.agrocom.agroya;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_OBJC_BRIDGING_HEADER = "Runner/Runner-Bridging-Header.h";
 				SWIFT_VERSION = 5.0;
@@ -654,7 +654,7 @@
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = 98CB13C0AB4B30CEC4028CCE /* Debug-cliente.xcconfig */;
 			buildSettings = {
-				APP_DISPLAY_NAME = DronAgro;
+				APP_DISPLAY_NAME = AgroYa;
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon-cliente;
 				CLANG_ENABLE_MODULES = YES;
 				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
@@ -664,7 +664,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.agrocom.dronagro.cliente;
+				PRODUCT_BUNDLE_IDENTIFIER = com.agrocom.agroya.cliente;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_OBJC_BRIDGING_HEADER = "Runner/Runner-Bridging-Header.h";
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
@@ -682,7 +682,7 @@
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = YES;
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.agrocom.dronagro.RunnerTests;
+				PRODUCT_BUNDLE_IDENTIFIER = com.agrocom.agroya.RunnerTests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
@@ -700,7 +700,7 @@
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = YES;
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.agrocom.dronagro.RunnerTests;
+				PRODUCT_BUNDLE_IDENTIFIER = com.agrocom.agroya.RunnerTests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_VERSION = 5.0;
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Runner.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Runner";
@@ -716,7 +716,7 @@
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = YES;
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.agrocom.dronagro.RunnerTests;
+				PRODUCT_BUNDLE_IDENTIFIER = com.agrocom.agroya.RunnerTests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_VERSION = 5.0;
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Runner.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Runner";
@@ -732,7 +732,7 @@
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = YES;
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.agrocom.dronagro.cliente.RunnerTests;
+				PRODUCT_BUNDLE_IDENTIFIER = com.agrocom.agroya.cliente.RunnerTests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
@@ -741,23 +741,23 @@
 			};
 			name = "Debug-cliente";
 		};
-		36905A28F4605F11197B2B83 /* Debug-piloto */ = {
+		36905A28F4605F11197B2B83 /* Debug-operador */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 0DF37BDC4E33154D4510AD35 /* Pods-RunnerTests.debug-piloto.xcconfig */;
+			baseConfigurationReference = 0DF37BDC4E33154D4510AD35 /* Pods-RunnerTests.debug-operador.xcconfig */;
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = YES;
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.agrocom.dronagro.piloto.RunnerTests;
+				PRODUCT_BUNDLE_IDENTIFIER = com.agrocom.agroya.operador.RunnerTests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				SWIFT_VERSION = 5.0;
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Runner.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Runner";
 			};
-			name = "Debug-piloto";
+			name = "Debug-operador";
 		};
 		36E38A00C31E3E3E77BCB074 /* Debug-cliente */ = {
 			isa = XCBuildConfiguration;
@@ -821,7 +821,7 @@
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = 024FBC1AD90512596BDD6EFD /* Profile-cliente.xcconfig */;
 			buildSettings = {
-				APP_DISPLAY_NAME = DronAgro;
+				APP_DISPLAY_NAME = AgroYa;
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon-cliente;
 				CLANG_ENABLE_MODULES = YES;
 				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
@@ -831,7 +831,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.agrocom.dronagro.cliente;
+				PRODUCT_BUNDLE_IDENTIFIER = com.agrocom.agroya.cliente;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_OBJC_BRIDGING_HEADER = "Runner/Runner-Bridging-Header.h";
 				SWIFT_VERSION = 5.0;
@@ -839,21 +839,21 @@
 			};
 			name = "Profile-cliente";
 		};
-		6176B526591A80A0FA69BC4C /* Release-piloto */ = {
+		6176B526591A80A0FA69BC4C /* Release-operador */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 324FD63415E37142192BCD0B /* Pods-RunnerTests.release-piloto.xcconfig */;
+			baseConfigurationReference = 324FD63415E37142192BCD0B /* Pods-RunnerTests.release-operador.xcconfig */;
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = YES;
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.agrocom.dronagro.piloto.RunnerTests;
+				PRODUCT_BUNDLE_IDENTIFIER = com.agrocom.agroya.operador.RunnerTests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_VERSION = 5.0;
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Runner.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Runner";
 			};
-			name = "Release-piloto";
+			name = "Release-operador";
 		};
 		6A72E201C7FD45CF97A2AF6C /* Profile-cliente */ = {
 			isa = XCBuildConfiguration;
@@ -963,12 +963,12 @@
 			};
 			name = "Release-cliente";
 		};
-		87DD51B0690B7E682E998E90 /* Debug-piloto */ = {
+		87DD51B0690B7E682E998E90 /* Debug-operador */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 44872F004CA2F9E5EFDF2B1C /* Debug-piloto.xcconfig */;
+			baseConfigurationReference = 44872F004CA2F9E5EFDF2B1C /* Debug-operador.xcconfig */;
 			buildSettings = {
-				APP_DISPLAY_NAME = "DronAgro Piloto";
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon-piloto;
+				APP_DISPLAY_NAME = "AgroYa Operador";
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon-operador;
 				CLANG_ENABLE_MODULES = YES;
 				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
 				ENABLE_BITCODE = NO;
@@ -977,20 +977,20 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.agrocom.dronagro.piloto;
+				PRODUCT_BUNDLE_IDENTIFIER = com.agrocom.agroya.operador;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_OBJC_BRIDGING_HEADER = "Runner/Runner-Bridging-Header.h";
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				SWIFT_VERSION = 5.0;
 				VERSIONING_SYSTEM = "apple-generic";
 			};
-			name = "Debug-piloto";
+			name = "Debug-operador";
 		};
 		87F3D66EF19F42812F917D5A /* Release-cliente */ = {
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = 50FEA3A430A8FFC10AC1471B /* Release-cliente.xcconfig */;
 			buildSettings = {
-				APP_DISPLAY_NAME = DronAgro;
+				APP_DISPLAY_NAME = AgroYa;
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon-cliente;
 				CLANG_ENABLE_MODULES = YES;
 				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
@@ -1000,7 +1000,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.agrocom.dronagro.cliente;
+				PRODUCT_BUNDLE_IDENTIFIER = com.agrocom.agroya.cliente;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_OBJC_BRIDGING_HEADER = "Runner/Runner-Bridging-Header.h";
 				SWIFT_VERSION = 5.0;
@@ -1017,7 +1017,7 @@
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = YES;
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.agrocom.dronagro.cliente.RunnerTests;
+				PRODUCT_BUNDLE_IDENTIFIER = com.agrocom.agroya.cliente.RunnerTests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_VERSION = 5.0;
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Runner.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Runner";
@@ -1141,7 +1141,7 @@
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = 9740EEB21CF90195004384FC /* Debug.xcconfig */;
 			buildSettings = {
-				APP_DISPLAY_NAME = DronAgro;
+				APP_DISPLAY_NAME = AgroYa;
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
 				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
@@ -1151,7 +1151,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.agrocom.dronagro;
+				PRODUCT_BUNDLE_IDENTIFIER = com.agrocom.agroya;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_OBJC_BRIDGING_HEADER = "Runner/Runner-Bridging-Header.h";
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
@@ -1164,7 +1164,7 @@
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = 7AFA3C8E1D35360C0083082E /* Release.xcconfig */;
 			buildSettings = {
-				APP_DISPLAY_NAME = DronAgro;
+				APP_DISPLAY_NAME = AgroYa;
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
 				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
@@ -1174,7 +1174,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.agrocom.dronagro;
+				PRODUCT_BUNDLE_IDENTIFIER = com.agrocom.agroya;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_OBJC_BRIDGING_HEADER = "Runner/Runner-Bridging-Header.h";
 				SWIFT_VERSION = 5.0;
@@ -1182,7 +1182,7 @@
 			};
 			name = Release;
 		};
-		AF3D4AC3F42672F87E180393 /* Profile-piloto */ = {
+		AF3D4AC3F42672F87E180393 /* Profile-operador */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
@@ -1233,14 +1233,14 @@
 				TARGETED_DEVICE_FAMILY = "1,2";
 				VALIDATE_PRODUCT = YES;
 			};
-			name = "Profile-piloto";
+			name = "Profile-operador";
 		};
-		B03A591EB022F84DA2198669 /* Release-piloto */ = {
+		B03A591EB022F84DA2198669 /* Release-operador */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 6DB4BA1546518BF6F59AFA86 /* Release-piloto.xcconfig */;
+			baseConfigurationReference = 6DB4BA1546518BF6F59AFA86 /* Release-operador.xcconfig */;
 			buildSettings = {
-				APP_DISPLAY_NAME = "DronAgro Piloto";
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon-piloto;
+				APP_DISPLAY_NAME = "AgroYa Operador";
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon-operador;
 				CLANG_ENABLE_MODULES = YES;
 				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
 				ENABLE_BITCODE = NO;
@@ -1249,13 +1249,13 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.agrocom.dronagro.piloto;
+				PRODUCT_BUNDLE_IDENTIFIER = com.agrocom.agroya.operador;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_OBJC_BRIDGING_HEADER = "Runner/Runner-Bridging-Header.h";
 				SWIFT_VERSION = 5.0;
 				VERSIONING_SYSTEM = "apple-generic";
 			};
-			name = "Release-piloto";
+			name = "Release-operador";
 		};
 		C923D293378EB8D4E6E3A959 /* Release-cliente */ = {
 			isa = XCBuildConfiguration;
@@ -1266,14 +1266,14 @@
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = YES;
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.agrocom.dronagro.cliente.RunnerTests;
+				PRODUCT_BUNDLE_IDENTIFIER = com.agrocom.agroya.cliente.RunnerTests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_VERSION = 5.0;
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Runner.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Runner";
 			};
 			name = "Release-cliente";
 		};
-		F6191494B2754F0670A6AFF6 /* Debug-piloto */ = {
+		F6191494B2754F0670A6AFF6 /* Debug-operador */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
@@ -1329,7 +1329,7 @@
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};
-			name = "Debug-piloto";
+			name = "Debug-operador";
 		};
 /* End XCBuildConfiguration section */
 
@@ -1340,11 +1340,11 @@
 				331C8088294A63A400263BE5 /* Debug */,
 				331C8089294A63A400263BE5 /* Release */,
 				331C808A294A63A400263BE5 /* Profile */,
-				36905A28F4605F11197B2B83 /* Debug-piloto */,
+				36905A28F4605F11197B2B83 /* Debug-operador */,
 				354E877DA2A4FF2A62C8E896 /* Debug-cliente */,
-				6176B526591A80A0FA69BC4C /* Release-piloto */,
+				6176B526591A80A0FA69BC4C /* Release-operador */,
 				C923D293378EB8D4E6E3A959 /* Release-cliente */,
-				0E1A3A41F3DF6DAD81793AB8 /* Profile-piloto */,
+				0E1A3A41F3DF6DAD81793AB8 /* Profile-operador */,
 				8F51E2F3D83C3AE9A2835760 /* Profile-cliente */,
 			);
 			defaultConfigurationIsVisible = 0;
@@ -1356,11 +1356,11 @@
 				97C147031CF9000F007C117D /* Debug */,
 				97C147041CF9000F007C117D /* Release */,
 				249021D3217E4FDB00AE95B9 /* Profile */,
-				F6191494B2754F0670A6AFF6 /* Debug-piloto */,
+				F6191494B2754F0670A6AFF6 /* Debug-operador */,
 				36E38A00C31E3E3E77BCB074 /* Debug-cliente */,
-				17554A849436639241BD18F4 /* Release-piloto */,
+				17554A849436639241BD18F4 /* Release-operador */,
 				876B7DB4C30EC1986164DCE7 /* Release-cliente */,
-				AF3D4AC3F42672F87E180393 /* Profile-piloto */,
+				AF3D4AC3F42672F87E180393 /* Profile-operador */,
 				6A72E201C7FD45CF97A2AF6C /* Profile-cliente */,
 			);
 			defaultConfigurationIsVisible = 0;
@@ -1372,11 +1372,11 @@
 				97C147061CF9000F007C117D /* Debug */,
 				97C147071CF9000F007C117D /* Release */,
 				249021D4217E4FDB00AE95B9 /* Profile */,
-				87DD51B0690B7E682E998E90 /* Debug-piloto */,
+				87DD51B0690B7E682E998E90 /* Debug-operador */,
 				2E0712E95C52B2FFEDB5C807 /* Debug-cliente */,
-				B03A591EB022F84DA2198669 /* Release-piloto */,
+				B03A591EB022F84DA2198669 /* Release-operador */,
 				87F3D66EF19F42812F917D5A /* Release-cliente */,
-				00D5B9322E44853327320194 /* Profile-piloto */,
+				00D5B9322E44853327320194 /* Profile-operador */,
 				3D077B0840200B89DFD27191 /* Profile-cliente */,
 			);
 			defaultConfigurationIsVisible = 0;

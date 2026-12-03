@@ -5,7 +5,7 @@
 # `flutter drive` y responde cada pedido de captura con
 # `xcrun simctl io <id> screenshot`.
 #
-#   tool/recorrido_visual.sh <cliente|piloto> <simulador> [salida]
+#   tool/recorrido_visual.sh <cliente|operador> <simulador> [salida]
 #
 # Requiere la API en `API_BASE_URL` (`config/env.local.json`, local y fuera
 # de git) con los datos demo. Las capturas PNG quedan en `salida`

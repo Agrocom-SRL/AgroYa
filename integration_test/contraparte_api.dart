@@ -1,7 +1,7 @@
 // La "otra mitad" del marketplace para los recorridos visuales: el cliente y
-// el piloto son apps distintas, y cada recorrido corre una sola. Esta ayuda
+// el operador son apps distintas, y cada recorrido corre una sola. Esta ayuda
 // hace por la API, con las cuentas demo, lo que haría la contraparte (el
-// piloto que oferta y ejecuta, o el cliente que publica y elige) para que la
+// operador que oferta y ejecuta, o el cliente que publica y elige) para que la
 // app bajo prueba tenga algo real que mostrar.
 //
 // Solo para pruebas de integración contra la API local; nunca se importa
@@ -21,7 +21,7 @@ class Contraparte {
   final String usuario;
 
   /// Ingresa con [usuario] (contraseña demo `0000`). Si la cuenta tiene
-  /// varios roles, elige [rol] (por ejemplo `proveedor` o `piloto`).
+  /// varios roles, elige [rol] (por ejemplo `proveedor` o `operador`).
   static Future<Contraparte> ingresar(String usuario, {String? rol}) async {
     final dio = Dio(
       BaseOptions(

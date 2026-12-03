@@ -1,8 +1,8 @@
 // Recorrido visual del flavor cliente contra la API real (no la demo):
-// acceso, publicar una solicitud, comparar ofertas, elegir piloto, seguir el
+// acceso, publicar una solicitud, comparar ofertas, elegir operador, seguir el
 // contrato (chat), trabajo terminado y calificación.
 //
-// La contraparte (los pilotos que ofertan y ejecutan) actúa por la API con
+// La contraparte (los operadores que ofertan y ejecutan) actúa por la API con
 // `Contraparte`. No corre en `bin/verify` ni en CI: necesita la API local con
 // los datos demo y un simulador. Ver docs/gestion/recorrido-visual.md.
 //
@@ -123,7 +123,7 @@ void main() {
       await tocar(t, find.byKey(const ValueKey('publicar-ver-solicitud')));
     });
 
-    await paso('ofertas de los pilotos', () async {
+    await paso('ofertas de los operadores', () async {
       final lista = await cliente.obtener('/api/solicitudes');
       solicitudId = (lista['solicitudes'] as List)
           .cast<Map>()
@@ -168,14 +168,14 @@ void main() {
       await atras(t);
     });
 
-    await paso('elegir piloto', () async {
+    await paso('elegir operador', () async {
       await tocar(t, find.byKey(ValueKey('aceptar-$ofertaElegida')));
       await captura(t, 'cliente_14_confirmar_eleccion');
       await tocar(t, find.byKey(const ValueKey('confirmar-aceptar')), ms: 3000);
-      await captura(t, 'cliente_15_piloto_elegido');
+      await captura(t, 'cliente_15_operador_elegido');
     });
 
-    await paso('el piloto escribe', () async {
+    await paso('el operador escribe', () async {
       await rodrigo.escribir(solicitudId!, 'Ya coordiné el primer tramo.');
     });
 
