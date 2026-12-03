@@ -13,7 +13,7 @@ enum TipoLugar {
 }
 
 /// Un lugar de Bolivia para ubicar el mapa: no es la propiedad, sino la
-/// zona donde la persona empieza a buscarla («San Matías», «Cuatro
+/// lugar donde la persona empieza a buscarla («San Matías», «Cuatro
 /// Cañadas»). Lo da un índice empaquetado en la app, sin red.
 class Lugar {
   const Lugar({
