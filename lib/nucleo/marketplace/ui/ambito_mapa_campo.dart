@@ -28,12 +28,33 @@ abstract interface class MapaControladoCampo {
   /// Centra el mapa en [punto] con [zoom] (un salto: el destino puede estar
   /// a cientos de kilómetros).
   void irA(GeoPunto punto, double zoom);
+
+  /// Conecta un mapa que no es `FlutterMap` (Google Maps): mientras está
+  /// conectado, acercar, alejar e [irA] lo mueven a él y no a [controlador].
+  void vincularMotor(MotorMapaCampo motor);
+
+  /// Desconecta [motor] si es el conectado.
+  void desvincularMotor(MotorMapaCampo motor);
+}
+
+/// Un mapa ajeno a `flutter_map` que el ámbito puede mover. Informa su zoom
+/// con [MapaControladoCampo.zoom] a través de [alCambiarZoom].
+abstract interface class MotorMapaCampo {
+  /// Lleva la cámara a [centro] con [zoom]; con [animado] en falso, de golpe.
+  void moverA(GeoPunto centro, double zoom, {required bool animado});
+
+  /// Cambia el zoom sin mover el centro.
+  void zoomA(double zoom, {required bool animado});
+
+  /// Lo llama el ámbito al conectarlo: el motor avisa así cada zoom nuevo.
+  set alCambiarZoom(ValueChanged<double>? aviso);
 }
 
 /// Ámbito de un mapa con controles: crea el `MapController` que comparten
 /// el mapa de adentro (`MapaPuntosCampo`, `MapaPuntoCentralCampo`,
 /// `MapaLote`, que lo toman si no traen uno propio) y los controles que van
-/// encima ([ControlesZoomMapaCampo], el buscador de lugares).
+/// encima ([ControlesZoomMapaCampo], el buscador de lugares). Un mapa de
+/// Google Maps se conecta con [MapaControladoCampo.vincularMotor].
 ///
 /// El cambio de zoom con los botones dura [MovimientoCampo.rapida]; con
 /// «reducir movimiento» es un salto. No guarda posiciones: solo mueve la
@@ -73,6 +94,20 @@ class _AmbitoMapaCampoState extends State<AmbitoMapaCampo>
   late final StreamSubscription<MapEvent> _eventos;
   Animation<double>? _zoomAnimado;
   LatLng? _centroAnimado;
+  MotorMapaCampo? _motor;
+
+  @override
+  void vincularMotor(MotorMapaCampo motor) {
+    _motor = motor;
+    motor.alCambiarZoom = (z) => zoom.value = z;
+  }
+
+  @override
+  void desvincularMotor(MotorMapaCampo motor) {
+    if (!identical(_motor, motor)) return;
+    motor.alCambiarZoom = null;
+    _motor = null;
+  }
 
   @override
   void initState() {
@@ -109,6 +144,19 @@ class _AmbitoMapaCampoState extends State<AmbitoMapaCampo>
   }
 
   void _cambiarZoom(double paso) {
+    final motor = _motor;
+    if (motor != null) {
+      final desde = zoom.value;
+      if (desde == null) return;
+      final hasta = (desde + paso).roundToDouble().clamp(
+        AmbitoMapaCampo.zoomMinimo,
+        AmbitoMapaCampo.zoomMaximo,
+      );
+      if (hasta != desde) {
+        motor.zoomA(hasta, animado: !MovimientoCampo.reducido(context));
+      }
+      return;
+    }
     final camara = _camara;
     if (camara == null) return;
     final desde = _zoomAnimado?.value ?? camara.zoom;
@@ -139,13 +187,18 @@ class _AmbitoMapaCampoState extends State<AmbitoMapaCampo>
 
   @override
   void irA(GeoPunto punto, double zoom) {
+    final limitado = zoom.clamp(
+      AmbitoMapaCampo.zoomMinimo,
+      AmbitoMapaCampo.zoomMaximo,
+    );
+    if (_motor case final motor?) {
+      motor.moverA(punto, limitado, animado: false);
+      return;
+    }
     if (_camara == null) return;
     _animacion.stop();
     _zoomAnimado = null;
-    controlador.move(
-      LatLng(punto.latitud, punto.longitud),
-      zoom.clamp(AmbitoMapaCampo.zoomMinimo, AmbitoMapaCampo.zoomMaximo),
-    );
+    controlador.move(LatLng(punto.latitud, punto.longitud), limitado);
   }
 
   @override
