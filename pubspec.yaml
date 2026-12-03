@@ -1,5 +1,5 @@
-name: agrocom_field
-description: "App de campo de Agrocom SRL — offline-first, flavors cliente/operador"
+name: agroya
+description: "AgroYa, app de campo de Agrocom SRL: flavors cliente/operador"
 publish_to: 'none'
 version: 0.1.0+1
 

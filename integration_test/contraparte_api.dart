@@ -9,7 +9,7 @@
 import 'package:dio/dio.dart';
 import 'package:uuid/uuid.dart';
 
-import 'package:agrocom_field/nucleo/entorno/api_base_url.dart';
+import 'package:agroya/nucleo/entorno/api_base_url.dart';
 
 const _uuid = Uuid();
 

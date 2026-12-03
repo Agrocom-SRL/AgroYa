@@ -3,11 +3,11 @@
 // (llamadas en línea, con sus estados de error y sin red), y la oferta
 // rápida con su nota «¿Por qué este precio?».
 
-import 'package:agrocom_field/nucleo/marketplace/dominio/falla.dart';
-import 'package:agrocom_field/nucleo/marketplace/proveedor/contratos/domain/acciones_contrato.dart';
-import 'package:agrocom_field/nucleo/marketplace/proveedor/contratos/presentation/contrato_pantalla.dart';
-import 'package:agrocom_field/nucleo/marketplace/proveedor/negociacion/presentation/solicitud_detalle_pantalla.dart';
-import 'package:agrocom_field/nucleo/ui/componentes/boton_primario_campo.dart';
+import 'package:agroya/nucleo/marketplace/dominio/falla.dart';
+import 'package:agroya/nucleo/marketplace/proveedor/contratos/domain/acciones_contrato.dart';
+import 'package:agroya/nucleo/marketplace/proveedor/contratos/presentation/contrato_pantalla.dart';
+import 'package:agroya/nucleo/marketplace/proveedor/negociacion/presentation/solicitud_detalle_pantalla.dart';
+import 'package:agroya/nucleo/ui/componentes/boton_primario_campo.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

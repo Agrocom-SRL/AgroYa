@@ -1,4 +1,4 @@
-package com.agrocom.agrocom_field
+package com.agrocom.agroya
 
 import io.flutter.embedding.android.FlutterFragmentActivity
 

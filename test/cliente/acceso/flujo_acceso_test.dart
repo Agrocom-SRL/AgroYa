@@ -1,10 +1,10 @@
 // Recorrido de acceso del cliente de punta a punta, con la app real y
 // repositorios demo sin latencia.
 
-import 'package:agrocom_field/cliente/acceso/data/acceso_demo.dart';
-import 'package:agrocom_field/cliente/acceso/presentation/splash_pantalla.dart';
-import 'package:agrocom_field/cliente/app_cliente.dart';
-import 'package:agrocom_field/nucleo/ui/componentes/componentes_campo.dart';
+import 'package:agroya/cliente/acceso/data/acceso_demo.dart';
+import 'package:agroya/cliente/acceso/presentation/splash_pantalla.dart';
+import 'package:agroya/cliente/app_cliente.dart';
+import 'package:agroya/nucleo/ui/componentes/componentes_campo.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

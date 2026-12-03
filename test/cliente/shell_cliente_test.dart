@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:agrocom_field/cliente/app_cliente.dart';
-import 'package:agrocom_field/cliente/demo/almacen_demo_cliente.dart';
-import 'package:agrocom_field/cliente/di/dependencias_cliente.dart';
-import 'package:agrocom_field/nucleo/ui/tema_visual/tema_visual_cubit.dart';
-import 'package:agrocom_field/nucleo/ui/componentes/barra_inferior_campo.dart';
-import 'package:agrocom_field/nucleo/ui/paleta_campo.dart';
+import 'package:agroya/cliente/app_cliente.dart';
+import 'package:agroya/cliente/demo/almacen_demo_cliente.dart';
+import 'package:agroya/cliente/di/dependencias_cliente.dart';
+import 'package:agroya/nucleo/ui/tema_visual/tema_visual_cubit.dart';
+import 'package:agroya/nucleo/ui/componentes/barra_inferior_campo.dart';
+import 'package:agroya/nucleo/ui/paleta_campo.dart';
 
 import '../nucleo/marketplace/ayudas_prueba.dart';
 

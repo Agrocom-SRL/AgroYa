@@ -1,4 +1,4 @@
-import 'package:agrocom_field/nucleo/notificaciones/remotas/notificaciones_remotas.dart';
+import 'package:agroya/nucleo/notificaciones/remotas/notificaciones_remotas.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

@@ -3,22 +3,22 @@
 // (parámetros opcionales), los pines y los componentes nuevos, montados con
 // el tema del flavor `operador`.
 
-import 'package:agrocom_field/l10n/app_localizations.dart';
-import 'package:agrocom_field/nucleo/flavor.dart';
-import 'package:agrocom_field/nucleo/marketplace/dominio/dominio.dart';
-import 'package:agrocom_field/nucleo/marketplace/proveedor/negociacion/domain/negociacion.dart';
-import 'package:agrocom_field/nucleo/marketplace/proveedor/negociacion/presentation/mapa_solicitudes.dart';
-import 'package:agrocom_field/nucleo/marketplace/ui/aviso_solicitudes_ocultas_campo.dart';
-import 'package:agrocom_field/nucleo/marketplace/ui/mapa_con_hoja_campo.dart';
-import 'package:agrocom_field/nucleo/marketplace/ui/mapa_expandible_campo.dart';
-import 'package:agrocom_field/nucleo/marketplace/ui/mapa_lote.dart';
-import 'package:agrocom_field/nucleo/ui/tokens_campo.dart';
+import 'package:agroya/l10n/app_localizations.dart';
+import 'package:agroya/nucleo/flavor.dart';
+import 'package:agroya/nucleo/marketplace/dominio/dominio.dart';
+import 'package:agroya/nucleo/marketplace/proveedor/negociacion/domain/negociacion.dart';
+import 'package:agroya/nucleo/marketplace/proveedor/negociacion/presentation/mapa_solicitudes.dart';
+import 'package:agroya/nucleo/marketplace/ui/aviso_solicitudes_ocultas_campo.dart';
+import 'package:agroya/nucleo/marketplace/ui/mapa_con_hoja_campo.dart';
+import 'package:agroya/nucleo/marketplace/ui/mapa_expandible_campo.dart';
+import 'package:agroya/nucleo/marketplace/ui/mapa_lote.dart';
+import 'package:agroya/nucleo/ui/tokens_campo.dart';
 import 'package:decimal/decimal.dart';
-import 'package:agrocom_field/nucleo/marketplace/ui/pastilla_cola_oferta.dart';
-import 'package:agrocom_field/nucleo/ui/componentes/componentes_campo.dart';
-import 'package:agrocom_field/nucleo/ui/imagenes_campo.dart';
-import 'package:agrocom_field/nucleo/ui/paleta_campo.dart';
-import 'package:agrocom_field/nucleo/ui/tema_campo.dart';
+import 'package:agroya/nucleo/marketplace/ui/pastilla_cola_oferta.dart';
+import 'package:agroya/nucleo/ui/componentes/componentes_campo.dart';
+import 'package:agroya/nucleo/ui/imagenes_campo.dart';
+import 'package:agroya/nucleo/ui/paleta_campo.dart';
+import 'package:agroya/nucleo/ui/tema_campo.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

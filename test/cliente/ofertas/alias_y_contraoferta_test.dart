@@ -1,13 +1,13 @@
 // La letra estable de cada operador antes de adjudicar y la hoja de
 // contraoferta (1j): punto de partida, total en vivo y lo que devuelve.
 
-import 'package:agrocom_field/cliente/ofertas/domain/oferta_recibida.dart';
-import 'package:agrocom_field/cliente/ofertas/presentation/alias_operadores.dart';
-import 'package:agrocom_field/cliente/ofertas/presentation/hoja_contraoferta.dart';
-import 'package:agrocom_field/l10n/app_localizations.dart';
-import 'package:agrocom_field/nucleo/flavor.dart';
-import 'package:agrocom_field/nucleo/ui/paleta_campo.dart';
-import 'package:agrocom_field/nucleo/ui/tema_campo.dart';
+import 'package:agroya/cliente/ofertas/domain/oferta_recibida.dart';
+import 'package:agroya/cliente/ofertas/presentation/alias_operadores.dart';
+import 'package:agroya/cliente/ofertas/presentation/hoja_contraoferta.dart';
+import 'package:agroya/l10n/app_localizations.dart';
+import 'package:agroya/nucleo/flavor.dart';
+import 'package:agroya/nucleo/ui/paleta_campo.dart';
+import 'package:agroya/nucleo/ui/tema_campo.dart';
 import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

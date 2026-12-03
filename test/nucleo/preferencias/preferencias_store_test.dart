@@ -3,8 +3,8 @@
 // valores por defecto, guardar/releer, persistencia entre reinicios
 // simulados y el borrado de `idioma` al guardar `null`.
 
-import 'package:agrocom_field/nucleo/flavor.dart';
-import 'package:agrocom_field/nucleo/preferencias/preferencias_store.dart';
+import 'package:agroya/nucleo/flavor.dart';
+import 'package:agroya/nucleo/preferencias/preferencias_store.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';

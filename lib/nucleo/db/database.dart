@@ -24,7 +24,7 @@ part 'database.g.dart';
 @DriftDatabase(tables: [])
 class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? implementation])
-    : super(implementation ?? driftDatabase(name: 'agrocom_field'));
+    : super(implementation ?? driftDatabase(name: 'agroya'));
 
   @override
   int get schemaVersion => 16;

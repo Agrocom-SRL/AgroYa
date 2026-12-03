@@ -8,14 +8,14 @@
 
 import 'dart:io';
 
-import 'package:agrocom_field/l10n/app_localizations.dart';
-import 'package:agrocom_field/nucleo/flavor.dart';
-import 'package:agrocom_field/nucleo/marketplace/ui/estado_error_marketplace.dart';
-import 'package:agrocom_field/nucleo/marketplace/ui/estado_vacio_marketplace.dart';
-import 'package:agrocom_field/nucleo/ui/componentes/ilustracion_campo.dart';
-import 'package:agrocom_field/nucleo/ui/paleta_campo.dart';
-import 'package:agrocom_field/nucleo/ui/tema_campo.dart';
-import 'package:agrocom_field/nucleo/ui/tokens_campo.dart';
+import 'package:agroya/l10n/app_localizations.dart';
+import 'package:agroya/nucleo/flavor.dart';
+import 'package:agroya/nucleo/marketplace/ui/estado_error_marketplace.dart';
+import 'package:agroya/nucleo/marketplace/ui/estado_vacio_marketplace.dart';
+import 'package:agroya/nucleo/ui/componentes/ilustracion_campo.dart';
+import 'package:agroya/nucleo/ui/paleta_campo.dart';
+import 'package:agroya/nucleo/ui/tema_campo.dart';
+import 'package:agroya/nucleo/ui/tokens_campo.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';

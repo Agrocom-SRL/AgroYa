@@ -1,23 +1,23 @@
-import 'package:agrocom_field/cliente/demo/almacen_demo_cliente.dart';
-import 'package:agrocom_field/cliente/solicitar/data/solicitud_demo.dart';
-import 'package:agrocom_field/cliente/solicitar/domain/solicitud_repositorio.dart';
-import 'package:agrocom_field/cliente/solicitar/presentation/solicitar_cubit.dart';
-import 'package:agrocom_field/cliente/solicitudes/domain/solicitud.dart';
-import 'package:agrocom_field/l10n/app_localizations_es.dart';
-import 'package:agrocom_field/nucleo/marketplace/demo/datos_demo.dart';
-import 'package:agrocom_field/nucleo/marketplace/dominio/dominio.dart';
-import 'package:agrocom_field/nucleo/marketplace/terrenos/fotos_terreno_repositorio.dart';
-import 'package:agrocom_field/nucleo/marketplace/terrenos/presentation/fotos_terreno_cubit.dart';
-import 'package:agrocom_field/nucleo/flavor.dart';
-import 'package:agrocom_field/nucleo/marketplace/ui/mapa_lote.dart';
-import 'package:agrocom_field/nucleo/ui/paleta_campo.dart';
-import 'package:agrocom_field/nucleo/ui/tema_campo.dart';
+import 'package:agroya/cliente/demo/almacen_demo_cliente.dart';
+import 'package:agroya/cliente/solicitar/data/solicitud_demo.dart';
+import 'package:agroya/cliente/solicitar/domain/solicitud_repositorio.dart';
+import 'package:agroya/cliente/solicitar/presentation/solicitar_cubit.dart';
+import 'package:agroya/cliente/solicitudes/domain/solicitud.dart';
+import 'package:agroya/l10n/app_localizations_es.dart';
+import 'package:agroya/nucleo/marketplace/demo/datos_demo.dart';
+import 'package:agroya/nucleo/marketplace/dominio/dominio.dart';
+import 'package:agroya/nucleo/marketplace/terrenos/fotos_terreno_repositorio.dart';
+import 'package:agroya/nucleo/marketplace/terrenos/presentation/fotos_terreno_cubit.dart';
+import 'package:agroya/nucleo/flavor.dart';
+import 'package:agroya/nucleo/marketplace/ui/mapa_lote.dart';
+import 'package:agroya/nucleo/ui/paleta_campo.dart';
+import 'package:agroya/nucleo/ui/tema_campo.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:agrocom_field/l10n/app_localizations.dart';
+import 'package:agroya/l10n/app_localizations.dart';
 
 import '../../nucleo/marketplace/dobles_foto.dart';
 

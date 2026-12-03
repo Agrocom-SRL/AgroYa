@@ -4,20 +4,20 @@
 
 import 'dart:typed_data';
 
-import 'package:agrocom_field/l10n/app_localizations_es.dart';
-import 'package:agrocom_field/nucleo/api/marketplace_http.dart';
-import 'package:agrocom_field/nucleo/auth/biometria.dart';
-import 'package:agrocom_field/nucleo/auth/bloqueo_biometrico.dart';
-import 'package:agrocom_field/nucleo/auth/bloqueo_biometrico_store.dart';
-import 'package:agrocom_field/nucleo/camara/selector_imagen.dart';
-import 'package:agrocom_field/nucleo/evidencias/compresor_evidencia.dart';
-import 'package:agrocom_field/nucleo/marketplace/proveedor/acceso/data/acceso_proveedor_red.dart';
-import 'package:agrocom_field/nucleo/marketplace/proveedor/acceso/domain/acceso_proveedor.dart';
-import 'package:agrocom_field/nucleo/marketplace/proveedor/acceso/presentation/acceso_cubit.dart';
-import 'package:agrocom_field/nucleo/marketplace/proveedor/acceso/presentation/registro_cubit.dart';
-import 'package:agrocom_field/nucleo/marketplace/proveedor/cuenta/data/cuenta_proveedor_red.dart';
-import 'package:agrocom_field/nucleo/marketplace/proveedor/cuenta/domain/cuenta_proveedor.dart';
-import 'package:agrocom_field/nucleo/legal/domain/legal.dart';
+import 'package:agroya/l10n/app_localizations_es.dart';
+import 'package:agroya/nucleo/api/marketplace_http.dart';
+import 'package:agroya/nucleo/auth/biometria.dart';
+import 'package:agroya/nucleo/auth/bloqueo_biometrico.dart';
+import 'package:agroya/nucleo/auth/bloqueo_biometrico_store.dart';
+import 'package:agroya/nucleo/camara/selector_imagen.dart';
+import 'package:agroya/nucleo/evidencias/compresor_evidencia.dart';
+import 'package:agroya/nucleo/marketplace/proveedor/acceso/data/acceso_proveedor_red.dart';
+import 'package:agroya/nucleo/marketplace/proveedor/acceso/domain/acceso_proveedor.dart';
+import 'package:agroya/nucleo/marketplace/proveedor/acceso/presentation/acceso_cubit.dart';
+import 'package:agroya/nucleo/marketplace/proveedor/acceso/presentation/registro_cubit.dart';
+import 'package:agroya/nucleo/marketplace/proveedor/cuenta/data/cuenta_proveedor_red.dart';
+import 'package:agroya/nucleo/marketplace/proveedor/cuenta/domain/cuenta_proveedor.dart';
+import 'package:agroya/nucleo/legal/domain/legal.dart';
 import 'package:decimal/decimal.dart';
 import 'package:flutter_test/flutter_test.dart';
 

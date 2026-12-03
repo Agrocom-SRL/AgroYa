@@ -1,4 +1,4 @@
-import 'package:agrocom_field/nucleo/ui/componentes/hoja_inferior_campo.dart';
+import 'package:agroya/nucleo/ui/componentes/hoja_inferior_campo.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

@@ -1,10 +1,10 @@
 // Portada de la app del operador: dice que es la app DE OPERADOR y lista lo que
 // un operador puede hacer; las acciones quedan al alcance con guantes.
 
-import 'package:agrocom_field/l10n/app_localizations.dart';
-import 'package:agrocom_field/nucleo/marketplace/proveedor/acceso/presentation/portada_operador_pantalla.dart';
-import 'package:agrocom_field/nucleo/ui/tema_campo.dart';
-import 'package:agrocom_field/nucleo/ui/tokens_campo.dart';
+import 'package:agroya/l10n/app_localizations.dart';
+import 'package:agroya/nucleo/marketplace/proveedor/acceso/presentation/portada_operador_pantalla.dart';
+import 'package:agroya/nucleo/ui/tema_campo.dart';
+import 'package:agroya/nucleo/ui/tokens_campo.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

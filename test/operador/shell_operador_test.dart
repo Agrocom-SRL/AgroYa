@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:agrocom_field/nucleo/marketplace/proveedor/demo/almacen_demo_proveedor.dart';
-import 'package:agrocom_field/nucleo/marketplace/proveedor/di/dependencias_proveedor.dart';
-import 'package:agrocom_field/nucleo/marketplace/proveedor/negociacion/data/negociacion_demo.dart';
-import 'package:agrocom_field/nucleo/marketplace/proveedor/negociacion/di/dependencias_negociacion.dart';
-import 'package:agrocom_field/nucleo/marketplace/proveedor/negociacion/presentation/mapa_solicitudes.dart';
-import 'package:agrocom_field/nucleo/ui/componentes/menu_acciones_campo.dart';
-import 'package:agrocom_field/nucleo/ui/componentes/navegacion_adaptativa_campo.dart';
-import 'package:agrocom_field/operador/app_operador_demo.dart';
-import 'package:agrocom_field/operador/di/dependencias_operador.dart';
+import 'package:agroya/nucleo/marketplace/proveedor/demo/almacen_demo_proveedor.dart';
+import 'package:agroya/nucleo/marketplace/proveedor/di/dependencias_proveedor.dart';
+import 'package:agroya/nucleo/marketplace/proveedor/negociacion/data/negociacion_demo.dart';
+import 'package:agroya/nucleo/marketplace/proveedor/negociacion/di/dependencias_negociacion.dart';
+import 'package:agroya/nucleo/marketplace/proveedor/negociacion/presentation/mapa_solicitudes.dart';
+import 'package:agroya/nucleo/ui/componentes/menu_acciones_campo.dart';
+import 'package:agroya/nucleo/ui/componentes/navegacion_adaptativa_campo.dart';
+import 'package:agroya/operador/app_operador_demo.dart';
+import 'package:agroya/operador/di/dependencias_operador.dart';
 
 import '../nucleo/marketplace/ayudas_prueba.dart';
 

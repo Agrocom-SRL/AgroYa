@@ -9,13 +9,13 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:agrocom_field/cliente/calificar/data/calificacion_red.dart';
-import 'package:agrocom_field/cliente/propiedades/data/propiedades_red.dart';
-import 'package:agrocom_field/cliente/red/mapeo_catalogo.dart';
-import 'package:agrocom_field/cliente/red/mapeo_solicitud.dart';
-import 'package:agrocom_field/cliente/solicitar/data/solicitud_red.dart';
-import 'package:agrocom_field/cliente/solicitar/domain/solicitud_repositorio.dart';
-import 'package:agrocom_field/nucleo/marketplace/dominio/dominio.dart';
+import 'package:agroya/cliente/calificar/data/calificacion_red.dart';
+import 'package:agroya/cliente/propiedades/data/propiedades_red.dart';
+import 'package:agroya/cliente/red/mapeo_catalogo.dart';
+import 'package:agroya/cliente/red/mapeo_solicitud.dart';
+import 'package:agroya/cliente/solicitar/data/solicitud_red.dart';
+import 'package:agroya/cliente/solicitar/domain/solicitud_repositorio.dart';
+import 'package:agroya/nucleo/marketplace/dominio/dominio.dart';
 import 'package:decimal/decimal.dart';
 import 'package:flutter_test/flutter_test.dart';
 

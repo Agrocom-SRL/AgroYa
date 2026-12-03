@@ -7,7 +7,7 @@
 Cargá `verificacion`, `flujo-git-pr`.
 
 1. Agregá el tercer flavor. Objetivo: que `flutter run --flavor cliente -t lib/main_cliente.dart` arranque una app con una pantalla inicial mínima y el pie de entorno, sin tocar `operador` ni `auxiliar`.
-2. `android/app/build.gradle.kts`: `productFlavors` con `cliente`, `applicationIdSuffix = ".cliente"` (queda `com.agrocom.agrocom_field.cliente`), label de launcher «Agrocom», versionado por el mismo mecanismo de ADR 0007.
+2. `android/app/build.gradle.kts`: `productFlavors` con `cliente`, `applicationIdSuffix = ".cliente"` (queda `com.agrocom.agroya.cliente`), label de launcher «Agrocom», versionado por el mismo mecanismo de ADR 0007.
 3. `lib/main_cliente.dart`: entrypoint que registra solo la inyección de `nucleo` que el cliente necesita (API, auth, tema, entorno). No inicializa `drift`, `SyncEngine` ni `DisparadorSync`.
 4. `lib/nucleo/flavor.dart`: valor `Flavor.cliente`. `app.dart` toma el tema del flavor (tema claro de ADR 0003 para `cliente`, modo campo de ADR 0008 para los otros dos).
 5. Ícono de launcher, `config/env.*.json.example` y los workflows de `.github/` (compilación de los tres APK y bump de versión) cubren el flavor nuevo.

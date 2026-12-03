@@ -1,12 +1,12 @@
 import 'dart:typed_data';
 
-import 'package:agrocom_field/l10n/app_localizations_es.dart';
-import 'package:agrocom_field/nucleo/evidencias/compresor_adaptativo.dart'
+import 'package:agroya/l10n/app_localizations_es.dart';
+import 'package:agroya/nucleo/evidencias/compresor_adaptativo.dart'
     show FotoDemasiadoPesada;
-import 'package:agrocom_field/nucleo/marketplace/dominio/dominio.dart';
-import 'package:agrocom_field/nucleo/marketplace/foto_preparador.dart';
-import 'package:agrocom_field/nucleo/marketplace/proveedor/acceso/domain/acceso_proveedor.dart';
-import 'package:agrocom_field/nucleo/marketplace/proveedor/dron/presentation/dron_gestion_cubit.dart';
+import 'package:agroya/nucleo/marketplace/dominio/dominio.dart';
+import 'package:agroya/nucleo/marketplace/foto_preparador.dart';
+import 'package:agroya/nucleo/marketplace/proveedor/acceso/domain/acceso_proveedor.dart';
+import 'package:agroya/nucleo/marketplace/proveedor/dron/presentation/dron_gestion_cubit.dart';
 import 'package:decimal/decimal.dart';
 import 'package:flutter_test/flutter_test.dart';
 

@@ -1,7 +1,7 @@
 import 'dart:async';
 
-import 'package:agrocom_field/cliente/cultivos/presentation/cultivos_cubit.dart';
-import 'package:agrocom_field/nucleo/marketplace/dominio/dominio.dart';
+import 'package:agroya/cliente/cultivos/presentation/cultivos_cubit.dart';
+import 'package:agroya/nucleo/marketplace/dominio/dominio.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'ayudas_cultivos.dart';

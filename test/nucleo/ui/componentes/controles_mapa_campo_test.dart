@@ -1,12 +1,12 @@
 // Controles flotantes del mapa (patrón Apple Maps): se ven de 44 y se tocan
 // en el área del flavor (48 en el cliente, 56 con guantes).
 
-import 'package:agrocom_field/l10n/app_localizations.dart';
-import 'package:agrocom_field/nucleo/flavor.dart';
-import 'package:agrocom_field/nucleo/ui/componentes/controles_mapa_campo.dart';
-import 'package:agrocom_field/nucleo/ui/paleta_campo.dart';
-import 'package:agrocom_field/nucleo/ui/tema_campo.dart';
-import 'package:agrocom_field/nucleo/ui/tokens_campo.dart';
+import 'package:agroya/l10n/app_localizations.dart';
+import 'package:agroya/nucleo/flavor.dart';
+import 'package:agroya/nucleo/ui/componentes/controles_mapa_campo.dart';
+import 'package:agroya/nucleo/ui/paleta_campo.dart';
+import 'package:agroya/nucleo/ui/tema_campo.dart';
+import 'package:agroya/nucleo/ui/tokens_campo.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

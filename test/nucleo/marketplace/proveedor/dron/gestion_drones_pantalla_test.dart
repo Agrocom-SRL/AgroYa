@@ -8,20 +8,20 @@
 import 'dart:async';
 import 'dart:io' show Platform;
 
-import 'package:agrocom_field/l10n/app_localizations.dart';
-import 'package:agrocom_field/nucleo/marketplace/demo/datos_demo.dart';
-import 'package:agrocom_field/nucleo/marketplace/dominio/dominio.dart';
-import 'package:agrocom_field/nucleo/marketplace/proveedor/acceso/domain/acceso_proveedor.dart'
+import 'package:agroya/l10n/app_localizations.dart';
+import 'package:agroya/nucleo/marketplace/demo/datos_demo.dart';
+import 'package:agroya/nucleo/marketplace/dominio/dominio.dart';
+import 'package:agroya/nucleo/marketplace/proveedor/acceso/domain/acceso_proveedor.dart'
     show DatosDron;
-import 'package:agrocom_field/nucleo/marketplace/proveedor/demo/almacen_demo_proveedor.dart';
-import 'package:agrocom_field/nucleo/marketplace/proveedor/di/dependencias_proveedor.dart';
-import 'package:agrocom_field/nucleo/marketplace/proveedor/dron/domain/drones_repositorio.dart';
-import 'package:agrocom_field/nucleo/marketplace/proveedor/dron/presentation/dron_formulario_pantalla.dart';
-import 'package:agrocom_field/nucleo/marketplace/proveedor/dron/presentation/drones_pantalla.dart';
-import 'package:agrocom_field/nucleo/marketplace/proveedor/dron/presentation/foto_dron_remota.dart';
-import 'package:agrocom_field/nucleo/ui/componentes/componentes_campo.dart';
-import 'package:agrocom_field/nucleo/ui/paleta_campo.dart';
-import 'package:agrocom_field/nucleo/ui/tema_campo.dart';
+import 'package:agroya/nucleo/marketplace/proveedor/demo/almacen_demo_proveedor.dart';
+import 'package:agroya/nucleo/marketplace/proveedor/di/dependencias_proveedor.dart';
+import 'package:agroya/nucleo/marketplace/proveedor/dron/domain/drones_repositorio.dart';
+import 'package:agroya/nucleo/marketplace/proveedor/dron/presentation/dron_formulario_pantalla.dart';
+import 'package:agroya/nucleo/marketplace/proveedor/dron/presentation/drones_pantalla.dart';
+import 'package:agroya/nucleo/marketplace/proveedor/dron/presentation/foto_dron_remota.dart';
+import 'package:agroya/nucleo/ui/componentes/componentes_campo.dart';
+import 'package:agroya/nucleo/ui/paleta_campo.dart';
+import 'package:agroya/nucleo/ui/tema_campo.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';

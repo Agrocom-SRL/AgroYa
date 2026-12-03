@@ -8,24 +8,24 @@
 // Se regeneran con
 // `flutter test --update-goldens test/ui/ui_perfil_operador/goldens_perfil_operador_test.dart`.
 
-import 'package:agrocom_field/l10n/app_localizations.dart';
-import 'package:agrocom_field/nucleo/marketplace/demo/datos_demo.dart';
-import 'package:agrocom_field/nucleo/marketplace/dominio/dominio.dart'
+import 'package:agroya/l10n/app_localizations.dart';
+import 'package:agroya/nucleo/marketplace/demo/datos_demo.dart';
+import 'package:agroya/nucleo/marketplace/dominio/dominio.dart'
     show EstadoAprobacion;
-import 'package:agrocom_field/nucleo/marketplace/proveedor/cuenta/data/cuenta_proveedor_demo.dart';
-import 'package:agrocom_field/nucleo/marketplace/proveedor/cuenta/domain/cuenta_proveedor.dart';
-import 'package:agrocom_field/nucleo/marketplace/proveedor/cuenta/presentation/disponibilidad_pantalla.dart';
-import 'package:agrocom_field/nucleo/marketplace/proveedor/cuenta/presentation/documentos_pantalla.dart';
-import 'package:agrocom_field/nucleo/marketplace/proveedor/cuenta/presentation/estado_cuenta_pantalla.dart';
-import 'package:agrocom_field/nucleo/marketplace/proveedor/demo/almacen_demo_proveedor.dart';
-import 'package:agrocom_field/nucleo/marketplace/proveedor/di/dependencias_proveedor.dart';
-import 'package:agrocom_field/nucleo/marketplace/proveedor/dron/presentation/drones_pantalla.dart';
-import 'package:agrocom_field/nucleo/marketplace/proveedor/perfil/presentation/documentos_pantalla.dart'
+import 'package:agroya/nucleo/marketplace/proveedor/cuenta/data/cuenta_proveedor_demo.dart';
+import 'package:agroya/nucleo/marketplace/proveedor/cuenta/domain/cuenta_proveedor.dart';
+import 'package:agroya/nucleo/marketplace/proveedor/cuenta/presentation/disponibilidad_pantalla.dart';
+import 'package:agroya/nucleo/marketplace/proveedor/cuenta/presentation/documentos_pantalla.dart';
+import 'package:agroya/nucleo/marketplace/proveedor/cuenta/presentation/estado_cuenta_pantalla.dart';
+import 'package:agroya/nucleo/marketplace/proveedor/demo/almacen_demo_proveedor.dart';
+import 'package:agroya/nucleo/marketplace/proveedor/di/dependencias_proveedor.dart';
+import 'package:agroya/nucleo/marketplace/proveedor/dron/presentation/drones_pantalla.dart';
+import 'package:agroya/nucleo/marketplace/proveedor/perfil/presentation/documentos_pantalla.dart'
     as demo;
-import 'package:agrocom_field/nucleo/marketplace/proveedor/perfil/presentation/perfil_pantalla.dart';
-import 'package:agrocom_field/nucleo/marketplace/ui/mapa_lote.dart';
-import 'package:agrocom_field/nucleo/ui/paleta_campo.dart';
-import 'package:agrocom_field/nucleo/ui/tema_campo.dart';
+import 'package:agroya/nucleo/marketplace/proveedor/perfil/presentation/perfil_pantalla.dart';
+import 'package:agroya/nucleo/marketplace/ui/mapa_lote.dart';
+import 'package:agroya/nucleo/ui/paleta_campo.dart';
+import 'package:agroya/nucleo/ui/tema_campo.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';

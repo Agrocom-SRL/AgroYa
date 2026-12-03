@@ -1,4 +1,4 @@
-import 'package:agrocom_field/l10n/app_localizations_es.dart';
+import 'package:agroya/l10n/app_localizations_es.dart';
 // Pantallas 01 a 05 del plan 02 (portadas, elegir rol, datos personales y
 // equipo): comportamiento y goldens en claro y oscuro (cliente) y en modo
 // campo (operador), a ancho de teléfono chico y grande, con la fuente real.
@@ -9,36 +9,36 @@ import 'package:agrocom_field/l10n/app_localizations_es.dart';
 
 import 'dart:io' show Platform;
 
-import 'package:agrocom_field/cliente/acceso/data/acceso_demo.dart';
-import 'package:agrocom_field/cliente/acceso/domain/acceso_repositorio.dart'
+import 'package:agroya/cliente/acceso/data/acceso_demo.dart';
+import 'package:agroya/cliente/acceso/domain/acceso_repositorio.dart'
     hide MotivoFalloAcceso;
-import 'package:agrocom_field/cliente/acceso/presentation/login_cliente_pantalla.dart';
-import 'package:agrocom_field/cliente/acceso/presentation/onboarding_cubit.dart';
-import 'package:agrocom_field/cliente/acceso/presentation/onboarding_pantalla.dart';
-import 'package:agrocom_field/cliente/acceso/presentation/registro_cliente_pantalla.dart';
-import 'package:agrocom_field/nucleo/auth/cuenta/data/cuenta_seguridad_demo.dart';
-import 'package:agrocom_field/nucleo/auth/cuenta/domain/cuenta_seguridad.dart';
-import 'package:agrocom_field/nucleo/auth/cuenta/presentation/cuenta_ya_registrada_pantalla.dart';
-import 'package:agrocom_field/nucleo/auth/cuenta/presentation/recuperar_acceso_pantalla.dart';
-import 'package:agrocom_field/nucleo/camara/selector_imagen.dart';
-import 'package:agrocom_field/nucleo/legal/data/legal_demo.dart';
-import 'package:agrocom_field/nucleo/legal/domain/legal.dart';
-import 'package:agrocom_field/nucleo/marketplace/acceso/presentation/elegir_rol_pantalla.dart';
-import 'package:agrocom_field/nucleo/marketplace/proveedor/acceso/domain/acceso_proveedor.dart';
-import 'package:agrocom_field/nucleo/marketplace/proveedor/acceso/presentation/acceso_cubit.dart';
-import 'package:agrocom_field/nucleo/marketplace/proveedor/acceso/presentation/acceso_pantallas.dart';
-import 'package:agrocom_field/nucleo/marketplace/proveedor/acceso/presentation/portada_operador_pantalla.dart';
-import 'package:agrocom_field/nucleo/marketplace/proveedor/acceso/presentation/registro_cubit.dart';
-import 'package:agrocom_field/nucleo/marketplace/proveedor/acceso/presentation/registro_proveedor_pantalla.dart';
-import 'package:agrocom_field/nucleo/ui/imagenes_campo.dart';
-import 'package:agrocom_field/nucleo/ui/paleta_campo.dart';
-import 'package:agrocom_field/nucleo/ui/tema_campo.dart';
+import 'package:agroya/cliente/acceso/presentation/login_cliente_pantalla.dart';
+import 'package:agroya/cliente/acceso/presentation/onboarding_cubit.dart';
+import 'package:agroya/cliente/acceso/presentation/onboarding_pantalla.dart';
+import 'package:agroya/cliente/acceso/presentation/registro_cliente_pantalla.dart';
+import 'package:agroya/nucleo/auth/cuenta/data/cuenta_seguridad_demo.dart';
+import 'package:agroya/nucleo/auth/cuenta/domain/cuenta_seguridad.dart';
+import 'package:agroya/nucleo/auth/cuenta/presentation/cuenta_ya_registrada_pantalla.dart';
+import 'package:agroya/nucleo/auth/cuenta/presentation/recuperar_acceso_pantalla.dart';
+import 'package:agroya/nucleo/camara/selector_imagen.dart';
+import 'package:agroya/nucleo/legal/data/legal_demo.dart';
+import 'package:agroya/nucleo/legal/domain/legal.dart';
+import 'package:agroya/nucleo/marketplace/acceso/presentation/elegir_rol_pantalla.dart';
+import 'package:agroya/nucleo/marketplace/proveedor/acceso/domain/acceso_proveedor.dart';
+import 'package:agroya/nucleo/marketplace/proveedor/acceso/presentation/acceso_cubit.dart';
+import 'package:agroya/nucleo/marketplace/proveedor/acceso/presentation/acceso_pantallas.dart';
+import 'package:agroya/nucleo/marketplace/proveedor/acceso/presentation/portada_operador_pantalla.dart';
+import 'package:agroya/nucleo/marketplace/proveedor/acceso/presentation/registro_cubit.dart';
+import 'package:agroya/nucleo/marketplace/proveedor/acceso/presentation/registro_proveedor_pantalla.dart';
+import 'package:agroya/nucleo/ui/imagenes_campo.dart';
+import 'package:agroya/nucleo/ui/paleta_campo.dart';
+import 'package:agroya/nucleo/ui/tema_campo.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:agrocom_field/l10n/app_localizations.dart';
+import 'package:agroya/l10n/app_localizations.dart';
 
 import '../../cliente/dobles_cliente.dart';
 

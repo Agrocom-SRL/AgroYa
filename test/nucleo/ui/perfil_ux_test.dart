@@ -1,19 +1,19 @@
 // Componentes compartidos del perfil: estrellas, cifras, filas y grupos,
 // menú ⋮ de configuración, calificaciones, apariencia y cerrar sesión.
 
-import 'package:agrocom_field/l10n/app_localizations.dart';
-import 'package:agrocom_field/nucleo/marketplace/dominio/dominio.dart';
-import 'package:agrocom_field/nucleo/marketplace/ui/marketplace_ui.dart';
-import 'package:agrocom_field/nucleo/cuenta/presentation/secciones_cuenta_perfil.dart';
-import 'package:agrocom_field/nucleo/ui/ajustes/apariencia_pantalla.dart';
-import 'package:agrocom_field/nucleo/ui/ajustes/menu_configuracion_campo.dart';
-import 'package:agrocom_field/nucleo/flavor.dart';
-import 'package:agrocom_field/nucleo/ui/componentes/componentes_campo.dart';
-import 'package:agrocom_field/nucleo/ui/colores_campo.dart';
-import 'package:agrocom_field/nucleo/ui/contraste_wcag.dart';
-import 'package:agrocom_field/nucleo/ui/paleta_campo.dart';
-import 'package:agrocom_field/nucleo/ui/tema_campo.dart';
-import 'package:agrocom_field/nucleo/ui/tema_visual/tema_visual_cubit.dart';
+import 'package:agroya/l10n/app_localizations.dart';
+import 'package:agroya/nucleo/marketplace/dominio/dominio.dart';
+import 'package:agroya/nucleo/marketplace/ui/marketplace_ui.dart';
+import 'package:agroya/nucleo/cuenta/presentation/secciones_cuenta_perfil.dart';
+import 'package:agroya/nucleo/ui/ajustes/apariencia_pantalla.dart';
+import 'package:agroya/nucleo/ui/ajustes/menu_configuracion_campo.dart';
+import 'package:agroya/nucleo/flavor.dart';
+import 'package:agroya/nucleo/ui/componentes/componentes_campo.dart';
+import 'package:agroya/nucleo/ui/colores_campo.dart';
+import 'package:agroya/nucleo/ui/contraste_wcag.dart';
+import 'package:agroya/nucleo/ui/paleta_campo.dart';
+import 'package:agroya/nucleo/ui/tema_campo.dart';
+import 'package:agroya/nucleo/ui/tema_visual/tema_visual_cubit.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';

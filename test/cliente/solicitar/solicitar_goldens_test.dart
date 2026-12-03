@@ -10,14 +10,14 @@
 import 'dart:async';
 import 'dart:io' show Platform;
 
-import 'package:agrocom_field/cliente/solicitar/domain/solicitud_repositorio.dart';
-import 'package:agrocom_field/cliente/solicitar/presentation/solicitar_cubit.dart';
-import 'package:agrocom_field/cliente/solicitar/presentation/solicitar_estado.dart';
-import 'package:agrocom_field/cliente/solicitar/presentation/solicitar_pantalla.dart';
-import 'package:agrocom_field/cliente/cuenta/domain/cuenta_repositorio.dart';
-import 'package:agrocom_field/nucleo/marketplace/dominio/dominio.dart';
-import 'package:agrocom_field/nucleo/ui/imagenes_campo.dart';
-import 'package:agrocom_field/nucleo/ui/paleta_campo.dart';
+import 'package:agroya/cliente/solicitar/domain/solicitud_repositorio.dart';
+import 'package:agroya/cliente/solicitar/presentation/solicitar_cubit.dart';
+import 'package:agroya/cliente/solicitar/presentation/solicitar_estado.dart';
+import 'package:agroya/cliente/solicitar/presentation/solicitar_pantalla.dart';
+import 'package:agroya/cliente/cuenta/domain/cuenta_repositorio.dart';
+import 'package:agroya/nucleo/marketplace/dominio/dominio.dart';
+import 'package:agroya/nucleo/ui/imagenes_campo.dart';
+import 'package:agroya/nucleo/ui/paleta_campo.dart';
 import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';

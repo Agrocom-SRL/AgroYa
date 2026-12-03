@@ -1,7 +1,7 @@
-import 'package:agrocom_field/nucleo/notificaciones/data/bandeja_red.dart';
-import 'package:agrocom_field/nucleo/notificaciones/domain/aviso.dart';
-import 'package:agrocom_field/nucleo/notificaciones/domain/canal_aviso.dart';
-import 'package:agrocom_field/nucleo/notificaciones/domain/preferencias_canales.dart';
+import 'package:agroya/nucleo/notificaciones/data/bandeja_red.dart';
+import 'package:agroya/nucleo/notificaciones/domain/aviso.dart';
+import 'package:agroya/nucleo/notificaciones/domain/canal_aviso.dart';
+import 'package:agroya/nucleo/notificaciones/domain/preferencias_canales.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 Map<String, dynamic> _json(int id, String tipo, {bool leida = false}) => {

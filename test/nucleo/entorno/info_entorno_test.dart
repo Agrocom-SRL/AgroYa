@@ -1,4 +1,4 @@
-import 'package:agrocom_field/nucleo/entorno/info_entorno.dart';
+import 'package:agroya/nucleo/entorno/info_entorno.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

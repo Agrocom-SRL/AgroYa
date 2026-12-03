@@ -3,18 +3,18 @@
 // configuración de la app). Recorre los dos flavors con la demo y cuenta
 // cada destino en los dos lugares.
 
-import 'package:agrocom_field/cliente/app_cliente.dart';
-import 'package:agrocom_field/cliente/demo/almacen_demo_cliente.dart';
-import 'package:agrocom_field/cliente/di/dependencias_cliente.dart';
-import 'package:agrocom_field/nucleo/marketplace/proveedor/demo/almacen_demo_proveedor.dart';
-import 'package:agrocom_field/nucleo/marketplace/proveedor/di/dependencias_proveedor.dart';
-import 'package:agrocom_field/nucleo/marketplace/proveedor/negociacion/data/negociacion_demo.dart';
-import 'package:agrocom_field/nucleo/marketplace/proveedor/negociacion/di/dependencias_negociacion.dart';
-import 'package:agrocom_field/nucleo/ui/ajustes/menu_configuracion_campo.dart';
-import 'package:agrocom_field/nucleo/ui/componentes/componentes_campo.dart';
-import 'package:agrocom_field/nucleo/ui/tema_visual/tema_visual_cubit.dart';
-import 'package:agrocom_field/operador/app_operador_demo.dart';
-import 'package:agrocom_field/operador/di/dependencias_operador.dart';
+import 'package:agroya/cliente/app_cliente.dart';
+import 'package:agroya/cliente/demo/almacen_demo_cliente.dart';
+import 'package:agroya/cliente/di/dependencias_cliente.dart';
+import 'package:agroya/nucleo/marketplace/proveedor/demo/almacen_demo_proveedor.dart';
+import 'package:agroya/nucleo/marketplace/proveedor/di/dependencias_proveedor.dart';
+import 'package:agroya/nucleo/marketplace/proveedor/negociacion/data/negociacion_demo.dart';
+import 'package:agroya/nucleo/marketplace/proveedor/negociacion/di/dependencias_negociacion.dart';
+import 'package:agroya/nucleo/ui/ajustes/menu_configuracion_campo.dart';
+import 'package:agroya/nucleo/ui/componentes/componentes_campo.dart';
+import 'package:agroya/nucleo/ui/tema_visual/tema_visual_cubit.dart';
+import 'package:agroya/operador/app_operador_demo.dart';
+import 'package:agroya/operador/di/dependencias_operador.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

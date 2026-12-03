@@ -3,11 +3,11 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:agrocom_field/cliente/chat/data/chat_demo.dart';
-import 'package:agrocom_field/cliente/chat/domain/chat.dart';
-import 'package:agrocom_field/cliente/chat/presentation/chat_cubit.dart';
-import 'package:agrocom_field/cliente/chat/presentation/chat_pantalla.dart';
-import 'package:agrocom_field/nucleo/ui/componentes/chat_campo.dart';
+import 'package:agroya/cliente/chat/data/chat_demo.dart';
+import 'package:agroya/cliente/chat/domain/chat.dart';
+import 'package:agroya/cliente/chat/presentation/chat_cubit.dart';
+import 'package:agroya/cliente/chat/presentation/chat_pantalla.dart';
+import 'package:agroya/nucleo/ui/componentes/chat_campo.dart';
 
 import '../../ui/ui_negociacion_cliente/ayudas.dart';
 

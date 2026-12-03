@@ -1,9 +1,9 @@
-import 'package:agrocom_field/l10n/app_localizations.dart';
-import 'package:agrocom_field/nucleo/marketplace/precio/justificacion_precio.dart';
-import 'package:agrocom_field/nucleo/marketplace/precio/presentation/campo_justificacion_precio.dart';
-import 'package:agrocom_field/nucleo/marketplace/precio/presentation/total_solo_lectura.dart';
-import 'package:agrocom_field/nucleo/ui/paleta_campo.dart';
-import 'package:agrocom_field/nucleo/ui/tema_campo.dart';
+import 'package:agroya/l10n/app_localizations.dart';
+import 'package:agroya/nucleo/marketplace/precio/justificacion_precio.dart';
+import 'package:agroya/nucleo/marketplace/precio/presentation/campo_justificacion_precio.dart';
+import 'package:agroya/nucleo/marketplace/precio/presentation/total_solo_lectura.dart';
+import 'package:agroya/nucleo/ui/paleta_campo.dart';
+import 'package:agroya/nucleo/ui/tema_campo.dart';
 import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

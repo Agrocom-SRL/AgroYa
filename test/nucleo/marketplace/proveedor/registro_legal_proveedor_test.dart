@@ -8,13 +8,13 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:agrocom_field/l10n/app_localizations_es.dart';
-import 'package:agrocom_field/nucleo/camara/selector_imagen.dart';
-import 'package:agrocom_field/nucleo/legal/data/legal_demo.dart';
-import 'package:agrocom_field/nucleo/legal/domain/legal.dart';
-import 'package:agrocom_field/nucleo/marketplace/proveedor/acceso/data/acceso_proveedor_red.dart';
-import 'package:agrocom_field/nucleo/marketplace/proveedor/acceso/domain/acceso_proveedor.dart';
-import 'package:agrocom_field/nucleo/marketplace/proveedor/acceso/presentation/registro_cubit.dart';
+import 'package:agroya/l10n/app_localizations_es.dart';
+import 'package:agroya/nucleo/camara/selector_imagen.dart';
+import 'package:agroya/nucleo/legal/data/legal_demo.dart';
+import 'package:agroya/nucleo/legal/domain/legal.dart';
+import 'package:agroya/nucleo/marketplace/proveedor/acceso/data/acceso_proveedor_red.dart';
+import 'package:agroya/nucleo/marketplace/proveedor/acceso/domain/acceso_proveedor.dart';
+import 'package:agroya/nucleo/marketplace/proveedor/acceso/presentation/registro_cubit.dart';
 import 'package:decimal/decimal.dart';
 import 'package:flutter_test/flutter_test.dart';
 

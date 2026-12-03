@@ -10,12 +10,12 @@
 
 import 'dart:io' show Platform;
 
-import 'package:agrocom_field/cliente/acceso/data/acceso_demo.dart';
-import 'package:agrocom_field/cliente/app_cliente.dart';
-import 'package:agrocom_field/cliente/di/dependencias_cliente.dart';
-import 'package:agrocom_field/cliente/inicio/domain/inicio_cliente_repositorio.dart';
-import 'package:agrocom_field/nucleo/marketplace/ui/mapa_lote.dart';
-import 'package:agrocom_field/nucleo/ui/imagenes_campo.dart';
+import 'package:agroya/cliente/acceso/data/acceso_demo.dart';
+import 'package:agroya/cliente/app_cliente.dart';
+import 'package:agroya/cliente/di/dependencias_cliente.dart';
+import 'package:agroya/cliente/inicio/domain/inicio_cliente_repositorio.dart';
+import 'package:agroya/nucleo/marketplace/ui/mapa_lote.dart';
+import 'package:agroya/nucleo/ui/imagenes_campo.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';

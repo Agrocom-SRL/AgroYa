@@ -1,4 +1,4 @@
-import 'package:agrocom_field/nucleo/permisos/domain/permiso.dart';
+import 'package:agroya/nucleo/permisos/domain/permiso.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

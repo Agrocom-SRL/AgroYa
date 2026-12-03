@@ -2,17 +2,17 @@
 // verificar teléfono, ajustes, eliminar la cuenta, cuenta en eliminación y
 // «Ya tienes una cuenta». Con el repositorio en memoria (código 000000).
 
-import 'package:agrocom_field/l10n/app_localizations.dart';
-import 'package:agrocom_field/nucleo/auth/cuenta/data/cuenta_seguridad_demo.dart';
-import 'package:agrocom_field/nucleo/auth/cuenta/domain/cuenta_seguridad.dart';
-import 'package:agrocom_field/nucleo/auth/cuenta/presentation/cuenta_en_eliminacion_pantalla.dart';
-import 'package:agrocom_field/nucleo/auth/cuenta/presentation/cuenta_ya_registrada_pantalla.dart';
-import 'package:agrocom_field/nucleo/auth/cuenta/presentation/eliminar_cuenta_pantalla.dart';
-import 'package:agrocom_field/nucleo/auth/cuenta/presentation/recuperar_acceso_pantalla.dart';
-import 'package:agrocom_field/nucleo/auth/cuenta/presentation/verificar_telefono_hoja.dart';
-import 'package:agrocom_field/nucleo/cuenta/presentation/secciones_cuenta_perfil.dart';
-import 'package:agrocom_field/nucleo/ui/paleta_campo.dart';
-import 'package:agrocom_field/nucleo/ui/tema_campo.dart';
+import 'package:agroya/l10n/app_localizations.dart';
+import 'package:agroya/nucleo/auth/cuenta/data/cuenta_seguridad_demo.dart';
+import 'package:agroya/nucleo/auth/cuenta/domain/cuenta_seguridad.dart';
+import 'package:agroya/nucleo/auth/cuenta/presentation/cuenta_en_eliminacion_pantalla.dart';
+import 'package:agroya/nucleo/auth/cuenta/presentation/cuenta_ya_registrada_pantalla.dart';
+import 'package:agroya/nucleo/auth/cuenta/presentation/eliminar_cuenta_pantalla.dart';
+import 'package:agroya/nucleo/auth/cuenta/presentation/recuperar_acceso_pantalla.dart';
+import 'package:agroya/nucleo/auth/cuenta/presentation/verificar_telefono_hoja.dart';
+import 'package:agroya/nucleo/cuenta/presentation/secciones_cuenta_perfil.dart';
+import 'package:agroya/nucleo/ui/paleta_campo.dart';
+import 'package:agroya/nucleo/ui/tema_campo.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';

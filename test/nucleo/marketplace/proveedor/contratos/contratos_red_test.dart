@@ -2,10 +2,10 @@
 // `GET /api/proveedores/mi/servicios`, el error del servidor y la falta de
 // red. Sin copia local: cada lectura es una llamada.
 
-import 'package:agrocom_field/nucleo/api/marketplace_http.dart';
-import 'package:agrocom_field/nucleo/marketplace/dominio/falla.dart';
-import 'package:agrocom_field/nucleo/marketplace/proveedor/contratos/data/contratos_red.dart';
-import 'package:agrocom_field/nucleo/marketplace/proveedor/contratos/domain/contrato.dart';
+import 'package:agroya/nucleo/api/marketplace_http.dart';
+import 'package:agroya/nucleo/marketplace/dominio/falla.dart';
+import 'package:agroya/nucleo/marketplace/proveedor/contratos/data/contratos_red.dart';
+import 'package:agroya/nucleo/marketplace/proveedor/contratos/domain/contrato.dart';
 import 'package:decimal/decimal.dart';
 import 'package:flutter_test/flutter_test.dart';
 

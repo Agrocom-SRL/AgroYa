@@ -1,9 +1,9 @@
 // `Retry-After` de un `429` llega a la excepción del servidor: las pantallas de
 // código y de ingreso muestran la cuenta regresiva con esos segundos.
 
-import 'package:agrocom_field/nucleo/api/api_client.dart';
-import 'package:agrocom_field/nucleo/api/api_excepcion.dart';
-import 'package:agrocom_field/nucleo/auth/token_store.dart';
+import 'package:agroya/nucleo/api/api_client.dart';
+import 'package:agroya/nucleo/api/api_excepcion.dart';
+import 'package:agroya/nucleo/auth/token_store.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 

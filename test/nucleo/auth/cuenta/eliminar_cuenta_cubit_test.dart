@@ -1,10 +1,10 @@
 // «Eliminar mi cuenta» (ADR 0047): impedimentos, confirmación con contraseña,
 // motivos nuevos tras un 409 y «Conservar mi cuenta» en la gracia.
 
-import 'package:agrocom_field/nucleo/auth/cuenta/data/cuenta_seguridad_demo.dart';
-import 'package:agrocom_field/nucleo/auth/cuenta/domain/cuenta_seguridad.dart';
-import 'package:agrocom_field/nucleo/auth/cuenta/presentation/ajustes_seguridad_cubit.dart';
-import 'package:agrocom_field/nucleo/auth/cuenta/presentation/eliminar_cuenta_cubit.dart';
+import 'package:agroya/nucleo/auth/cuenta/data/cuenta_seguridad_demo.dart';
+import 'package:agroya/nucleo/auth/cuenta/domain/cuenta_seguridad.dart';
+import 'package:agroya/nucleo/auth/cuenta/presentation/ajustes_seguridad_cubit.dart';
+import 'package:agroya/nucleo/auth/cuenta/presentation/eliminar_cuenta_cubit.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

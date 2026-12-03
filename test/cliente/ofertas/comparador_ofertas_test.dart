@@ -1,7 +1,7 @@
-import 'package:agrocom_field/cliente/ofertas/data/ofertas_red.dart';
-import 'package:agrocom_field/cliente/ofertas/domain/comparador_ofertas.dart';
-import 'package:agrocom_field/cliente/ofertas/domain/oferta_recibida.dart';
-import 'package:agrocom_field/nucleo/marketplace/dominio/proveedor.dart';
+import 'package:agroya/cliente/ofertas/data/ofertas_red.dart';
+import 'package:agroya/cliente/ofertas/domain/comparador_ofertas.dart';
+import 'package:agroya/cliente/ofertas/domain/oferta_recibida.dart';
+import 'package:agroya/nucleo/marketplace/dominio/proveedor.dart';
 import 'package:decimal/decimal.dart';
 import 'package:flutter_test/flutter_test.dart';
 

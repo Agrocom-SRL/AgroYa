@@ -8,11 +8,11 @@
 // docs/gestion/recorrido-visual.md.
 //
 //   tool/recorrido_visual.sh operador <simulador>
-import 'package:agrocom_field/nucleo/di/composicion_proveedor.dart';
-import 'package:agrocom_field/nucleo/flavor.dart';
-import 'package:agrocom_field/nucleo/marketplace/proveedor/acceso/presentation/app_proveedor.dart';
-import 'package:agrocom_field/nucleo/marketplace/ui/mapa_lote.dart';
-import 'package:agrocom_field/operador/app_operador_demo.dart';
+import 'package:agroya/nucleo/di/composicion_proveedor.dart';
+import 'package:agroya/nucleo/flavor.dart';
+import 'package:agroya/nucleo/marketplace/proveedor/acceso/presentation/app_proveedor.dart';
+import 'package:agroya/nucleo/marketplace/ui/mapa_lote.dart';
+import 'package:agroya/operador/app_operador_demo.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'ayuda_capturas.dart';

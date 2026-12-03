@@ -11,9 +11,9 @@
 import 'dart:async';
 import 'dart:io' show Platform;
 
-import 'package:agrocom_field/cliente/propiedades/domain/propiedad.dart';
-import 'package:agrocom_field/cliente/propiedades/presentation/propiedades_pantalla.dart';
-import 'package:agrocom_field/nucleo/marketplace/dominio/dominio.dart';
+import 'package:agroya/cliente/propiedades/domain/propiedad.dart';
+import 'package:agroya/cliente/propiedades/presentation/propiedades_pantalla.dart';
+import 'package:agroya/nucleo/marketplace/dominio/dominio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

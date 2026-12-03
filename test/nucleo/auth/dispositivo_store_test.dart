@@ -2,7 +2,7 @@
 // reutiliza — nunca se regenera (si se regenerara, el servidor vería cada
 // reintento como un dispositivo nuevo).
 
-import 'package:agrocom_field/nucleo/auth/dispositivo_store.dart';
+import 'package:agroya/nucleo/auth/dispositivo_store.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';

@@ -5,14 +5,14 @@
 
 import 'dart:io';
 
-import 'package:agrocom_field/cliente/red/mapeo_solicitud.dart';
-import 'package:agrocom_field/nucleo/api/marketplace_http.dart';
-import 'package:agrocom_field/nucleo/marketplace/proveedor/negociacion/data/mapeo_negociacion.dart';
-import 'package:agrocom_field/nucleo/marketplace/dominio/dominio.dart';
-import 'package:agrocom_field/nucleo/marketplace/foto_perfil/foto_perfil_repositorio.dart';
-import 'package:agrocom_field/nucleo/marketplace/terrenos/fotos_terreno_repositorio.dart';
-import 'package:agrocom_field/nucleo/notificaciones/push/dispositivos_push_repositorio.dart';
-import 'package:agrocom_field/nucleo/notificaciones/push/token_push_store.dart';
+import 'package:agroya/cliente/red/mapeo_solicitud.dart';
+import 'package:agroya/nucleo/api/marketplace_http.dart';
+import 'package:agroya/nucleo/marketplace/proveedor/negociacion/data/mapeo_negociacion.dart';
+import 'package:agroya/nucleo/marketplace/dominio/dominio.dart';
+import 'package:agroya/nucleo/marketplace/foto_perfil/foto_perfil_repositorio.dart';
+import 'package:agroya/nucleo/marketplace/terrenos/fotos_terreno_repositorio.dart';
+import 'package:agroya/nucleo/notificaciones/push/dispositivos_push_repositorio.dart';
+import 'package:agroya/nucleo/notificaciones/push/token_push_store.dart';
 import 'package:decimal/decimal.dart';
 import 'package:flutter_test/flutter_test.dart';
 

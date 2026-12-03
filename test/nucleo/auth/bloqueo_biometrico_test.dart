@@ -1,11 +1,11 @@
-import 'package:agrocom_field/cliente/acceso/data/acceso_demo.dart';
-import 'package:agrocom_field/cliente/acceso/presentation/arranque_cubit.dart';
-import 'package:agrocom_field/cliente/demo/almacen_demo_cliente.dart';
-import 'package:agrocom_field/l10n/app_localizations_es.dart';
-import 'package:agrocom_field/nucleo/auth/biometria.dart';
-import 'package:agrocom_field/nucleo/auth/bloqueo_biometrico.dart';
-import 'package:agrocom_field/nucleo/auth/bloqueo_biometrico_store.dart';
-import 'package:agrocom_field/nucleo/auth/presentation/bloqueo_biometrico_cubit.dart';
+import 'package:agroya/cliente/acceso/data/acceso_demo.dart';
+import 'package:agroya/cliente/acceso/presentation/arranque_cubit.dart';
+import 'package:agroya/cliente/demo/almacen_demo_cliente.dart';
+import 'package:agroya/l10n/app_localizations_es.dart';
+import 'package:agroya/nucleo/auth/biometria.dart';
+import 'package:agroya/nucleo/auth/bloqueo_biometrico.dart';
+import 'package:agroya/nucleo/auth/bloqueo_biometrico_store.dart';
+import 'package:agroya/nucleo/auth/presentation/bloqueo_biometrico_cubit.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

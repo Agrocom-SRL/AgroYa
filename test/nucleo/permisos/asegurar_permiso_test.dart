@@ -1,9 +1,9 @@
-import 'package:agrocom_field/l10n/app_localizations.dart';
-import 'package:agrocom_field/nucleo/permisos/permiso_app.dart';
-import 'package:agrocom_field/nucleo/permisos/permisos_servicio.dart';
-import 'package:agrocom_field/nucleo/permisos/presentation/asegurar_permiso.dart';
-import 'package:agrocom_field/nucleo/ui/tema_campo.dart';
-import 'package:agrocom_field/nucleo/ui/paleta_campo.dart';
+import 'package:agroya/l10n/app_localizations.dart';
+import 'package:agroya/nucleo/permisos/permiso_app.dart';
+import 'package:agroya/nucleo/permisos/permisos_servicio.dart';
+import 'package:agroya/nucleo/permisos/presentation/asegurar_permiso.dart';
+import 'package:agroya/nucleo/ui/tema_campo.dart';
+import 'package:agroya/nucleo/ui/paleta_campo.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:permission_handler/permission_handler.dart';

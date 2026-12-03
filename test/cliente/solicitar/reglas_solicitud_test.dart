@@ -1,5 +1,5 @@
-import 'package:agrocom_field/cliente/solicitar/domain/reglas_solicitud.dart';
-import 'package:agrocom_field/nucleo/marketplace/dominio/dominio.dart';
+import 'package:agroya/cliente/solicitar/domain/reglas_solicitud.dart';
+import 'package:agroya/nucleo/marketplace/dominio/dominio.dart';
 import 'package:decimal/decimal.dart';
 import 'package:flutter_test/flutter_test.dart';
 

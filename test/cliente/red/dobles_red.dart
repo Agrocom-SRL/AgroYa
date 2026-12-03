@@ -5,11 +5,11 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
-import 'package:agrocom_field/cliente/red/cliente_http.dart';
-import 'package:agrocom_field/cliente/red/fuente_solicitudes.dart';
-import 'package:agrocom_field/nucleo/api/api_client.dart';
-import 'package:agrocom_field/nucleo/auth/dispositivo_store.dart';
-import 'package:agrocom_field/nucleo/auth/token_store.dart';
+import 'package:agroya/cliente/red/cliente_http.dart';
+import 'package:agroya/cliente/red/fuente_solicitudes.dart';
+import 'package:agroya/nucleo/api/api_client.dart';
+import 'package:agroya/nucleo/auth/dispositivo_store.dart';
+import 'package:agroya/nucleo/auth/token_store.dart';
 import 'package:dio/dio.dart';
 
 /// Una petición que llegó al servidor falso.

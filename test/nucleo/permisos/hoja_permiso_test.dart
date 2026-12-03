@@ -1,7 +1,7 @@
-import 'package:agrocom_field/l10n/app_localizations.dart';
-import 'package:agrocom_field/nucleo/permisos/domain/permiso.dart';
-import 'package:agrocom_field/nucleo/permisos/presentation/hoja_permiso.dart';
-import 'package:agrocom_field/nucleo/ui/tema_campo.dart';
+import 'package:agroya/l10n/app_localizations.dart';
+import 'package:agroya/nucleo/permisos/domain/permiso.dart';
+import 'package:agroya/nucleo/permisos/presentation/hoja_permiso.dart';
+import 'package:agroya/nucleo/ui/tema_campo.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

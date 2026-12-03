@@ -16,7 +16,7 @@ abstract final class ConfiguracionMapa {
   static bool teselas = true;
 
   static const urlTeselas = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
-  static const agenteUsuario = 'com.agrocom.agrocom_field';
+  static const agenteUsuario = 'com.agrocom.agroya';
 
   /// Velo `map-dim` que va sobre las teselas, según el modo de la paleta.
   static Color velo(PaletaCampo paleta) => paleta.esCampo

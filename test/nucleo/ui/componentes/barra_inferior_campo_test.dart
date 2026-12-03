@@ -1,12 +1,12 @@
-import 'package:agrocom_field/l10n/app_localizations.dart';
+import 'package:agroya/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:agrocom_field/nucleo/ui/componentes/barra_inferior_campo.dart';
-import 'package:agrocom_field/nucleo/ui/componentes/navegacion_adaptativa_campo.dart';
-import 'package:agrocom_field/nucleo/ui/paleta_campo.dart';
-import 'package:agrocom_field/nucleo/ui/tema_campo.dart';
+import 'package:agroya/nucleo/ui/componentes/barra_inferior_campo.dart';
+import 'package:agroya/nucleo/ui/componentes/navegacion_adaptativa_campo.dart';
+import 'package:agroya/nucleo/ui/paleta_campo.dart';
+import 'package:agroya/nucleo/ui/tema_campo.dart';
 
 const _destinos = [
   DestinoCampo(

@@ -1,12 +1,12 @@
-import 'package:agrocom_field/cliente/acceso/data/acceso_demo.dart';
-import 'package:agrocom_field/cliente/acceso/domain/acceso_repositorio.dart';
-import 'package:agrocom_field/cliente/acceso/presentation/arranque_cubit.dart';
-import 'package:agrocom_field/cliente/acceso/presentation/formulario_acceso_estado.dart';
-import 'package:agrocom_field/cliente/acceso/presentation/login_cliente_cubit.dart';
-import 'package:agrocom_field/cliente/acceso/presentation/onboarding_cubit.dart';
-import 'package:agrocom_field/cliente/acceso/presentation/registro_cliente_cubit.dart';
-import 'package:agrocom_field/cliente/demo/almacen_demo_cliente.dart';
-import 'package:agrocom_field/nucleo/legal/domain/legal.dart';
+import 'package:agroya/cliente/acceso/data/acceso_demo.dart';
+import 'package:agroya/cliente/acceso/domain/acceso_repositorio.dart';
+import 'package:agroya/cliente/acceso/presentation/arranque_cubit.dart';
+import 'package:agroya/cliente/acceso/presentation/formulario_acceso_estado.dart';
+import 'package:agroya/cliente/acceso/presentation/login_cliente_cubit.dart';
+import 'package:agroya/cliente/acceso/presentation/onboarding_cubit.dart';
+import 'package:agroya/cliente/acceso/presentation/registro_cliente_cubit.dart';
+import 'package:agroya/cliente/demo/almacen_demo_cliente.dart';
+import 'package:agroya/nucleo/legal/domain/legal.dart';
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 

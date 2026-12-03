@@ -4,15 +4,15 @@
 // resultados de `POST /api/auth/token` (201/401/409/422) más el caso sin
 // red, el `role_id` opcional del body y la persistencia del rol activo.
 
-import 'package:agrocom_field/nucleo/api/api_client.dart';
-import 'package:agrocom_field/nucleo/api/api_excepcion.dart';
-import 'package:agrocom_field/nucleo/auth/dispositivo_store.dart';
-import 'package:agrocom_field/nucleo/auth/login_service.dart';
-import 'package:agrocom_field/nucleo/auth/persona_operativa_store.dart';
-import 'package:agrocom_field/nucleo/auth/resultado_login.dart';
-import 'package:agrocom_field/nucleo/auth/rol_activo.dart';
-import 'package:agrocom_field/nucleo/auth/rol_activo_store.dart';
-import 'package:agrocom_field/nucleo/auth/token_store.dart';
+import 'package:agroya/nucleo/api/api_client.dart';
+import 'package:agroya/nucleo/api/api_excepcion.dart';
+import 'package:agroya/nucleo/auth/dispositivo_store.dart';
+import 'package:agroya/nucleo/auth/login_service.dart';
+import 'package:agroya/nucleo/auth/persona_operativa_store.dart';
+import 'package:agroya/nucleo/auth/resultado_login.dart';
+import 'package:agroya/nucleo/auth/rol_activo.dart';
+import 'package:agroya/nucleo/auth/rol_activo_store.dart';
+import 'package:agroya/nucleo/auth/token_store.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';

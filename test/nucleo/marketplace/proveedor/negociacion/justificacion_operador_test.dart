@@ -2,10 +2,10 @@
 // al precio por hectárea, viaja con la contraoferta y la contraparte la lee;
 // el total se calcula y nunca se envía.
 
-import 'package:agrocom_field/l10n/app_localizations_es.dart';
-import 'package:agrocom_field/nucleo/marketplace/proveedor/negociacion/data/negociacion_demo.dart';
-import 'package:agrocom_field/nucleo/marketplace/proveedor/negociacion/domain/negociacion.dart';
-import 'package:agrocom_field/nucleo/marketplace/proveedor/negociacion/presentation/negociacion_cubit.dart';
+import 'package:agroya/l10n/app_localizations_es.dart';
+import 'package:agroya/nucleo/marketplace/proveedor/negociacion/data/negociacion_demo.dart';
+import 'package:agroya/nucleo/marketplace/proveedor/negociacion/domain/negociacion.dart';
+import 'package:agroya/nucleo/marketplace/proveedor/negociacion/presentation/negociacion_cubit.dart';
 import 'package:decimal/decimal.dart';
 import 'package:flutter_test/flutter_test.dart';
 

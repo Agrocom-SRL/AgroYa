@@ -1,8 +1,8 @@
-import 'package:agrocom_field/cliente/acceso/data/acceso_demo.dart';
-import 'package:agrocom_field/cliente/acceso/domain/acceso_repositorio.dart';
-import 'package:agrocom_field/cliente/acceso/domain/reglas_acceso.dart';
-import 'package:agrocom_field/cliente/demo/almacen_demo_cliente.dart';
-import 'package:agrocom_field/nucleo/legal/domain/legal.dart';
+import 'package:agroya/cliente/acceso/data/acceso_demo.dart';
+import 'package:agroya/cliente/acceso/domain/acceso_repositorio.dart';
+import 'package:agroya/cliente/acceso/domain/reglas_acceso.dart';
+import 'package:agroya/cliente/demo/almacen_demo_cliente.dart';
+import 'package:agroya/nucleo/legal/domain/legal.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

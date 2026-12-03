@@ -4,22 +4,22 @@
 // previa con «Repetir» y «Usar foto», y los estados de carga y sin red. El
 // cubit (tipos, orígenes, reintentos) lo prueba `cuenta_proveedor_test.dart`.
 
-import 'package:agrocom_field/l10n/app_localizations.dart';
-import 'package:agrocom_field/nucleo/flavor.dart';
-import 'package:agrocom_field/nucleo/marketplace/dominio/dominio.dart'
+import 'package:agroya/l10n/app_localizations.dart';
+import 'package:agroya/nucleo/flavor.dart';
+import 'package:agroya/nucleo/marketplace/dominio/dominio.dart'
     show DocumentoProveedor, EstadoAprobacion, EstadoDocumento, SinConexion;
-import 'package:agrocom_field/nucleo/marketplace/foto_preparador.dart';
-import 'package:agrocom_field/nucleo/marketplace/proveedor/cuenta/data/cuenta_proveedor_demo.dart';
-import 'package:agrocom_field/nucleo/marketplace/proveedor/cuenta/domain/cuenta_proveedor.dart';
-import 'package:agrocom_field/nucleo/marketplace/proveedor/cuenta/presentation/documentos_pantalla.dart';
-import 'package:agrocom_field/nucleo/marketplace/proveedor/perfil/presentation/documentos_pantalla.dart'
+import 'package:agroya/nucleo/marketplace/foto_preparador.dart';
+import 'package:agroya/nucleo/marketplace/proveedor/cuenta/data/cuenta_proveedor_demo.dart';
+import 'package:agroya/nucleo/marketplace/proveedor/cuenta/domain/cuenta_proveedor.dart';
+import 'package:agroya/nucleo/marketplace/proveedor/cuenta/presentation/documentos_pantalla.dart';
+import 'package:agroya/nucleo/marketplace/proveedor/perfil/presentation/documentos_pantalla.dart'
     show FilaDocumentoProveedor;
-import 'package:agrocom_field/nucleo/marketplace/ui/marketplace_ui.dart';
-import 'package:agrocom_field/nucleo/permisos/domain/permiso.dart';
-import 'package:agrocom_field/nucleo/ui/componentes/componentes_campo.dart';
-import 'package:agrocom_field/nucleo/ui/paleta_campo.dart';
-import 'package:agrocom_field/nucleo/ui/tema_campo.dart';
-import 'package:agrocom_field/nucleo/ui/tokens_campo.dart';
+import 'package:agroya/nucleo/marketplace/ui/marketplace_ui.dart';
+import 'package:agroya/nucleo/permisos/domain/permiso.dart';
+import 'package:agroya/nucleo/ui/componentes/componentes_campo.dart';
+import 'package:agroya/nucleo/ui/paleta_campo.dart';
+import 'package:agroya/nucleo/ui/tema_campo.dart';
+import 'package:agroya/nucleo/ui/tokens_campo.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';

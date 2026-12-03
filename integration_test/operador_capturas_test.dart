@@ -1,6 +1,6 @@
-import 'package:agrocom_field/nucleo/marketplace/ui/mapa_lote.dart';
-import 'package:agrocom_field/operador/app_operador_demo.dart';
-import 'package:agrocom_field/operador/di/dependencias_operador.dart';
+import 'package:agroya/nucleo/marketplace/ui/mapa_lote.dart';
+import 'package:agroya/operador/app_operador_demo.dart';
+import 'package:agroya/operador/di/dependencias_operador.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'ayuda_capturas.dart';

@@ -19,7 +19,7 @@ El check requerido por `auto-merge.yml` sigue siendo `flutter-tests`. Es un job 
 `tool/tests_afectados.dart` (con la lógica pura en `tool/selector/`) hace lo siguiente:
 
 1. Calcula los archivos cambiados contra el merge-base con la base (`origin/develop` por defecto): commits de la rama, árbol de trabajo y archivos sin seguimiento.
-2. Construye el grafo de imports de `lib/` y `test/` (`package:agrocom_field/...`, relativos, `export`, imports condicionales y `part`/`part of` en ambos sentidos).
+2. Construye el grafo de imports de `lib/` y `test/` (`package:agroya/...`, relativos, `export`, imports condicionales y `part`/`part of` en ambos sentidos).
 3. Calcula el cierre de imports inverso de los archivos cambiados y se queda con los `*_test.dart` alcanzados.
 4. Suma siempre el humo mínimo.
 

@@ -1,8 +1,8 @@
 import 'dart:async';
 
-import 'package:agrocom_field/l10n/app_localizations.dart';
-import 'package:agrocom_field/nucleo/marketplace/ui/mapa_con_hoja_campo.dart';
-import 'package:agrocom_field/nucleo/ui/componentes/controles_mapa_campo.dart';
+import 'package:agroya/l10n/app_localizations.dart';
+import 'package:agroya/nucleo/marketplace/ui/mapa_con_hoja_campo.dart';
+import 'package:agroya/nucleo/ui/componentes/controles_mapa_campo.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

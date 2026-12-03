@@ -1,8 +1,8 @@
 // El recorrido «elegir canal, recibir el código, confirmarlo»: canal caído
 // (503), cuenta regresiva de reenvío (429 y envío exitoso) y confirmación.
 
-import 'package:agrocom_field/nucleo/auth/cuenta/domain/cuenta_seguridad.dart';
-import 'package:agrocom_field/nucleo/auth/cuenta/presentation/flujo_codigo_cubit.dart';
+import 'package:agroya/nucleo/auth/cuenta/domain/cuenta_seguridad.dart';
+import 'package:agroya/nucleo/auth/cuenta/presentation/flujo_codigo_cubit.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 const _paso = Duration(milliseconds: 4);

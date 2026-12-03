@@ -12,8 +12,8 @@ Agrocom es un marketplace de servicio de fumigación con drones. La app móvil a
 
 | Flavor | Entrypoint | `applicationId` | Conectividad | Persistencia |
 |---|---|---|---|---|
-| `cliente` | `lib/main_cliente.dart` | `com.agrocom.agrocom_field.cliente` | online-first | caché liviana de lectura |
-| `operador` | `lib/main_operador.dart` | `com.agrocom.agrocom_field.operador` | online-first | caché liviana de lectura |
+| `cliente` | `lib/main_cliente.dart` | `com.agrocom.agroya.cliente` | online-first | caché liviana de lectura |
+| `operador` | `lib/main_operador.dart` | `com.agrocom.agroya.operador` | online-first | caché liviana de lectura |
 
 Cada flavor define su `Flavor` en `nucleo/flavor.dart`, su `applicationIdSuffix` y su label de launcher en `android/app/build.gradle.kts`, y su entrypoint. El nombre visible es «AgroYa» (titular Agrocom; `CLAUDE.md`).
 

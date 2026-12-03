@@ -36,7 +36,7 @@ void main() {
         .where((p) => p.$2.contains('/features/') || p.$2.contains('features/'))
         .where(
           (p) =>
-              p.$2.startsWith('package:agrocom_field/features/') ||
+              p.$2.startsWith('package:agroya/features/') ||
               p.$2.startsWith('../features/') ||
               p.$2.contains('../../features/'),
         )

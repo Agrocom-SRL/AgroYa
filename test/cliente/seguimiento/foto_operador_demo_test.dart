@@ -1,9 +1,9 @@
 // La foto de relleno del operador en la demo aparece solo después de adjudicar
 // (seguimiento y chat); antes, el cliente no ve la foto del operador.
 
-import 'package:agrocom_field/cliente/demo/almacen_demo_cliente.dart';
-import 'package:agrocom_field/cliente/solicitudes/data/solicitudes_demo.dart';
-import 'package:agrocom_field/nucleo/marketplace/demo/datos_demo.dart';
+import 'package:agroya/cliente/demo/almacen_demo_cliente.dart';
+import 'package:agroya/cliente/solicitudes/data/solicitudes_demo.dart';
+import 'package:agroya/nucleo/marketplace/demo/datos_demo.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

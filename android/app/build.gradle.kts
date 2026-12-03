@@ -6,7 +6,7 @@ plugins {
 }
 
 android {
-    namespace = "com.agrocom.agrocom_field"
+    namespace = "com.agrocom.agroya"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 

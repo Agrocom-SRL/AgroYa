@@ -1,9 +1,9 @@
-import 'package:agrocom_field/l10n/app_localizations.dart';
-import 'package:agrocom_field/nucleo/marketplace/dominio/dominio.dart';
-import 'package:agrocom_field/nucleo/marketplace/ui/calificaciones_pantalla.dart';
-import 'package:agrocom_field/nucleo/paginacion/pagina_de.dart';
-import 'package:agrocom_field/nucleo/paginacion/paginacion_cubit.dart';
-import 'package:agrocom_field/nucleo/ui/componentes/lista_paginada_campo.dart';
+import 'package:agroya/l10n/app_localizations.dart';
+import 'package:agroya/nucleo/marketplace/dominio/dominio.dart';
+import 'package:agroya/nucleo/marketplace/ui/calificaciones_pantalla.dart';
+import 'package:agroya/nucleo/paginacion/pagina_de.dart';
+import 'package:agroya/nucleo/paginacion/paginacion_cubit.dart';
+import 'package:agroya/nucleo/ui/componentes/lista_paginada_campo.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';

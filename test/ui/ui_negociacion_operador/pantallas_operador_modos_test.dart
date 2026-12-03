@@ -2,17 +2,17 @@
 // modos visuales (claro, oscuro y campo AAA), a ancho de teléfono pequeño
 // (360) y grande (412), con la fuente real. Los goldens solo corren en macOS.
 
-import 'package:agrocom_field/nucleo/marketplace/proveedor/negociacion/presentation/mapa_solicitudes_pantalla.dart';
-import 'package:agrocom_field/nucleo/marketplace/proveedor/negociacion/presentation/mis_ofertas_pantalla.dart';
-import 'package:agrocom_field/nucleo/marketplace/proveedor/negociacion/presentation/negociacion_pantalla.dart';
-import 'package:agrocom_field/nucleo/marketplace/proveedor/negociacion/presentation/solicitud_detalle_pantalla.dart';
-import 'package:agrocom_field/nucleo/marketplace/ui/mapa_lote.dart';
-import 'package:agrocom_field/nucleo/ui/paleta_campo.dart';
-import 'package:agrocom_field/nucleo/ui/tema_campo.dart';
+import 'package:agroya/nucleo/marketplace/proveedor/negociacion/presentation/mapa_solicitudes_pantalla.dart';
+import 'package:agroya/nucleo/marketplace/proveedor/negociacion/presentation/mis_ofertas_pantalla.dart';
+import 'package:agroya/nucleo/marketplace/proveedor/negociacion/presentation/negociacion_pantalla.dart';
+import 'package:agroya/nucleo/marketplace/proveedor/negociacion/presentation/solicitud_detalle_pantalla.dart';
+import 'package:agroya/nucleo/marketplace/ui/mapa_lote.dart';
+import 'package:agroya/nucleo/ui/paleta_campo.dart';
+import 'package:agroya/nucleo/ui/tema_campo.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:agrocom_field/l10n/app_localizations.dart';
+import 'package:agroya/l10n/app_localizations.dart';
 
 import 'ayudas.dart';
 

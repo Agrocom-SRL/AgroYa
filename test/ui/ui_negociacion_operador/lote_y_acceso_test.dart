@@ -1,18 +1,18 @@
-import 'package:agrocom_field/l10n/app_localizations_es.dart';
+import 'package:agroya/l10n/app_localizations_es.dart';
 // Contratos del operador, ingreso y registro, en modo campo: comportamiento, estados, texto al 200 % y goldens.
 
 import 'dart:typed_data';
 
-import 'package:agrocom_field/nucleo/camara/selector_imagen.dart';
-import 'package:agrocom_field/nucleo/marketplace/proveedor/acceso/domain/acceso_proveedor.dart';
-import 'package:agrocom_field/nucleo/marketplace/proveedor/acceso/presentation/acceso_cubit.dart';
-import 'package:agrocom_field/nucleo/marketplace/proveedor/acceso/presentation/acceso_pantallas.dart';
-import 'package:agrocom_field/nucleo/marketplace/proveedor/acceso/presentation/registro_cubit.dart';
-import 'package:agrocom_field/nucleo/marketplace/proveedor/acceso/presentation/registro_proveedor_pantalla.dart';
-import 'package:agrocom_field/nucleo/marketplace/proveedor/contratos/data/contratos_demo.dart';
-import 'package:agrocom_field/nucleo/marketplace/proveedor/contratos/presentation/contrato_pantalla.dart';
-import 'package:agrocom_field/nucleo/marketplace/proveedor/contratos/presentation/contratos_pantalla.dart';
-import 'package:agrocom_field/nucleo/ui/tokens_campo.dart';
+import 'package:agroya/nucleo/camara/selector_imagen.dart';
+import 'package:agroya/nucleo/marketplace/proveedor/acceso/domain/acceso_proveedor.dart';
+import 'package:agroya/nucleo/marketplace/proveedor/acceso/presentation/acceso_cubit.dart';
+import 'package:agroya/nucleo/marketplace/proveedor/acceso/presentation/acceso_pantallas.dart';
+import 'package:agroya/nucleo/marketplace/proveedor/acceso/presentation/registro_cubit.dart';
+import 'package:agroya/nucleo/marketplace/proveedor/acceso/presentation/registro_proveedor_pantalla.dart';
+import 'package:agroya/nucleo/marketplace/proveedor/contratos/data/contratos_demo.dart';
+import 'package:agroya/nucleo/marketplace/proveedor/contratos/presentation/contrato_pantalla.dart';
+import 'package:agroya/nucleo/marketplace/proveedor/contratos/presentation/contratos_pantalla.dart';
+import 'package:agroya/nucleo/ui/tokens_campo.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';

@@ -321,7 +321,7 @@ void main() {
       const fuente = '''
 import 'dart:io';
 import 'package:flutter/material.dart';
-import 'package:agrocom_field/nucleo/util.dart';
+import 'package:agroya/nucleo/util.dart';
 import '../otro/relativo.dart' show Algo;
 export 'sub/exportado.dart';
 part 'host.g.dart';
