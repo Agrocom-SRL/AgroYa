@@ -14,7 +14,7 @@ Leé primero:
 Reglas de trabajo:
 1. **Dinero y hectáreas nunca en `double`**: tipo `Decimal` con su `JsonConverter` (ADR 0002).
 2. **Los DTOs espejan el contrato, no lo reinterpretan.** Un campo nuevo del servidor entra como opcional hasta que el contrato lo publique; los fixtures de `test/fixtures/` se actualizan con los ejemplos del contrato.
-3. **No se modela lo que la app no registra**: inicio, avance, fotos de avance, cierre con hectáreas, ubicación del piloto, sesión de vuelo, mezcla ni condiciones de vuelo. Si una tarea los pide, señalalo antes de crearlos (ADR 0030).
+3. **No se modela lo que la app no registra**: inicio, avance, fotos de avance, cierre con hectáreas, ubicación del operador, sesión de vuelo, mezcla ni condiciones de vuelo. Si una tarea los pide, señalalo antes de crearlos (ADR 0030).
 4. **Datos en el dispositivo**: solo la sesión (almacenamiento seguro), preferencias y una caché de lectura desechable. Nunca selfie, documento, códigos de verificación ni datos de otras personas más allá de lo que muestra la pantalla.
 5. Si una tarea propone persistencia local nueva, consultá con `arquitectura-flutter` y con `confianza-seguridad` antes de crearla.
 

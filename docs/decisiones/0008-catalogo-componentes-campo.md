@@ -1,16 +1,16 @@
-# ADR 0008 — Catálogo de componentes «campo»: modo de alto contraste de los flavors `piloto` y `auxiliar`
+# ADR 0008 — Catálogo de componentes «campo»: modo de alto contraste de los flavors `operador` y `auxiliar`
 
-**Estado:** Aceptada · **Serie:** ADR propios de `agrocom-field` (ver nota de numeración en ADR 0001). Revisada por ADR 0029: el claro del piloto adopta la familia de color del cliente, oscurecida para seguir en AAA; el oscuro y los tokens de alto contraste de este ADR no cambian.
+**Estado:** Aceptada · **Serie:** ADR propios de `agrocom-field` (ver nota de numeración en ADR 0001). Revisada por ADR 0029: el claro del operador adopta la familia de color del cliente, oscurecida para seguir en AAA; el oscuro y los tokens de alto contraste de este ADR no cambian.
 
 ## Contexto
 
-El piloto y el auxiliar trabajan al aire libre: sol directo, guantes, el control remoto del dron (Android de gama media) y poca atención disponible. Esa condición pide un lenguaje visual de contraste muy alto, con objetivos táctiles grandes y una sola acción principal por pantalla. El flavor `cliente` no trabaja en esas condiciones y usa el tema claro de ADR 0003 (ver «Alcance»).
+El operador y el auxiliar trabajan al aire libre: sol directo, guantes, el control remoto del dron (Android de gama media) y poca atención disponible. Esa condición pide un lenguaje visual de contraste muy alto, con objetivos táctiles grandes y una sola acción principal por pantalla. El flavor `cliente` no trabaja en esas condiciones y usa el tema claro de ADR 0003 (ver «Alcance»).
 
 ## Decisión
 
 ### Alcance
 
-El modo campo es el tema global de los flavors `piloto` y `auxiliar` (`AgrocomThemeCampo.construir()` en el `MaterialApp`) y de todas sus pantallas: login, ofertas, contratos, carga y bloqueo de versión. Convive con `AgrocomTheme.light()` (ADR 0003), que usa el flavor `cliente`. Ambos lenguajes comparten tokens de espacio y radio en `nucleo/ui`.
+El modo campo es el tema global de los flavors `operador` y `auxiliar` (`AgrocomThemeCampo.construir()` en el `MaterialApp`) y de todas sus pantallas: login, ofertas, contratos, carga y bloqueo de versión. Convive con `AgrocomTheme.light()` (ADR 0003), que usa el flavor `cliente`. Ambos lenguajes comparten tokens de espacio y radio en `nucleo/ui`.
 
 El modo se expone como una `ThemeExtension` propia (`TemaCampo`) más los tokens `ColoresCampo` y `TipografiaCampo`. Una pantalla no declara colores, radios ni espacios propios.
 

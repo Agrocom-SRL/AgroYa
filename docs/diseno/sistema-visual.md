@@ -1,6 +1,6 @@
-# Sistema visual de DronAgro
+# Sistema visual de AgroYa
 
-DronAgro (titular: Agrocom) es un marketplace de fumigación con drones: el cliente solicita un servicio, los proveedores (pilotos y dueños de drones) ofertan y acuerdan el trabajo con el cliente. La interfaz móvil es la fortaleza del producto y se publica en Android, iOS y iPad con dos flavors: `cliente` (online-first) y `piloto` (también en línea).
+AgroYa (titular: Agrocom) es un marketplace de fumigación con drones: el cliente solicita un servicio, los proveedores (operadores y dueños de drones) ofertan y acuerdan el trabajo con el cliente. La interfaz móvil es la fortaleza del producto y se publica en Android, iOS y iPad con dos flavors: `cliente` (online-first) y `operador` (también en línea).
 
 Este documento fija el lenguaje visual común. El código vive en `lib/nucleo/ui/`; la vitrina (`lib/nucleo/ui/vitrina_campo/`, pestaña **Sistema**) lo muestra corriendo; las capturas están en `docs/diseno/capturas/`. Las decisiones de librerías están en `docs/decisiones/0009-sistema-visual-y-librerias-ui.md`.
 
@@ -17,9 +17,9 @@ Este documento fija el lenguaje visual común. El código vive en `lib/nucleo/ui
 
 Paleta Industrial AgTech: verde agrícola `#347A36` para la acción, grafito `#29343A` para la estructura y ámbar `#F5A623` solo para lo que pide atención (regla 60 / 30 / 10). El código lleva los valores a `PaletaCampo` y `ColoresCampo`; `docs/diseno/tokens/tokens.json` conserva el handoff original (los bloques `dark` y `campo` por separado), hoy fusionados en un solo oscuro. Dos modos (`ModoVisualCampo`): **claro** (predeterminado en los dos flavors) y **oscuro** (alto contraste AAA sobre un fondo casi negro y neutro, no negro puro, para que los verdes se distingan del fondo; para sol directo y guantes; fusiona lo que el handoff separaba en «Oscuro» y «Campo AAA», ADR 0008). El modo se elige y persiste en Ajustes; ningún flavor sigue el modo del sistema. Cada pantalla lee roles de `PaletaCampo` (`context.paleta.texto`), nunca valores hexadecimales.
 
-**Claro del cliente.** El flavor `cliente` tiene su propio claro (`PaletaCampo.claroCliente`, handoff «DronAgro Cliente»): verde profundo `#0F3D2A` para identidad (cabeceras, pestaña activa, contadores), verde bosque `#1B6B43` para selección, foco, enlaces y progreso, verde tenue `#E1EDE3` para chips y pastillas, texto grafito `#1F2623` y secundario `#5E6A64`, y ámbar `#F5A524` solo en la acción principal y el contador de notificaciones. El flavor se elige al construir el tema (`AgrocomThemeCampo.construir(modo:, flavor:)`, `TemaVisualApp(flavor:)`), que instala además las medidas de componentes de cada app (`TemaCampo`); el oscuro es común a los dos flavors.
+**Claro del cliente.** El flavor `cliente` tiene su propio claro (`PaletaCampo.claroCliente`, handoff «AgroYa Cliente»): verde profundo `#0F3D2A` para identidad (cabeceras, pestaña activa, contadores), verde bosque `#1B6B43` para selección, foco, enlaces y progreso, verde tenue `#E1EDE3` para chips y pastillas, texto grafito `#1F2623` y secundario `#5E6A64`, y ámbar `#F5A524` solo en la acción principal y el contador de notificaciones. El flavor se elige al construir el tema (`AgrocomThemeCampo.construir(modo:, flavor:)`, `TemaVisualApp(flavor:)`), que instala además las medidas de componentes de cada app (`TemaCampo`); el oscuro es común a los dos flavors.
 
-**Claro del piloto (ADR 0029).** El flavor `piloto` tiene su propio claro (`PaletaCampo.claroPiloto`): la misma familia que el claro del cliente — mismo `fondo`, `superficie` y ámbar solo en la acción principal — oscurecida donde hace falta para que todo texto llegue a AAA (7:1), porque el piloto trabaja siempre a pleno sol y con guantes, también en su claro. Cambian `textoSecundario` (`#47504C`), el acento (`#155535`, acento/acentoTexto/éxito/apoyo) y los tres semánticos de texto (`alerta` `#6B4600`, `error` `#902323`, `info` `#135379`); `texto` (`#1F2623`) ya era AAA y no cambia. El oscuro no cambia.
+**Claro del operador (ADR 0029).** El flavor `operador` tiene su propio claro (`PaletaCampo.claroOperador`): la misma familia que el claro del cliente — mismo `fondo`, `superficie` y ámbar solo en la acción principal — oscurecida donde hace falta para que todo texto llegue a AAA (7:1), porque el operador trabaja siempre a pleno sol y con guantes, también en su claro. Cambian `textoSecundario` (`#47504C`), el acento (`#155535`, acento/acentoTexto/éxito/apoyo) y los tres semánticos de texto (`alerta` `#6B4600`, `error` `#902323`, `info` `#135379`); `texto` (`#1F2623`) ya era AAA y no cambia. El oscuro no cambia.
 
 Ratios medidos con la fórmula WCAG 2.x de luminancia relativa (`ContrasteWcag`, vigilados en `test/nucleo/ui/paleta_campo_test.dart`).
 
@@ -56,7 +56,7 @@ Medidas que sostienen la tabla:
 - En oscuro, el acento es el mismo tono como relleno y como texto (`#8EE08F`): 10,08:1 o más incluso sobre `superficie2`, y el texto sobre el relleno (`sobreAcento`, negro) llega a 13,21:1.
 - El fondo del oscuro es casi negro y neutro (`#0A0D0B`, no negro puro) y las superficies suben de claridad en gris verdoso apenas teñido (`#141917`, `#1A201D`, `#1C2320`): así la cabecera `#24562F` (2,3:1 contra el fondo), el acento y los contenedores verdes se distinguen del fondo en vez de fundirse en una sola paleta verde.
 - En oscuro todo texto, acento y color semántico cumple AAA (7:1) sobre fondo, superficie, superficie elevada y `superficie2`: es el mismo nivel de contraste que el handoff original pedía para su modo campo, ahora el único oscuro que existe.
-- El claro del piloto (ADR 0029) cumple AAA en todo texto sobre `fondo`, `superficie`, `superficieElevada` y `superficie2`: `textoSecundario` 7,60/8,33/—/7,08:1, acento 8,03/8,81/—/7,49:1, `alerta` 7,65/8,40/—/7,14:1, `error` 7,81/8,57/—/7,28:1, `info` 7,53/8,26/—/7,02:1 (lo vigila `test/nucleo/ui/paleta_campo_test.dart`). `ambar` queda fuera de esta exigencia: es un relleno (CTA, banner), nunca texto — su par de texto es `sobreAmbar`, que ya llega a 7,57:1.
+- El claro del operador (ADR 0029) cumple AAA en todo texto sobre `fondo`, `superficie`, `superficieElevada` y `superficie2`: `textoSecundario` 7,60/8,33/—/7,08:1, acento 8,03/8,81/—/7,49:1, `alerta` 7,65/8,40/—/7,14:1, `error` 7,81/8,57/—/7,28:1, `info` 7,53/8,26/—/7,02:1 (lo vigila `test/nucleo/ui/paleta_campo_test.dart`). `ambar` queda fuera de esta exigencia: es un relleno (CTA, banner), nunca texto — su par de texto es `sobreAmbar`, que ya llega a 7,57:1.
 
 La elevación en oscuro se expresa subiendo la claridad de la superficie. Los colores que no son de la paleta (sombra de marcadores, atribución y fondo del mapa sin teselas, visor de fotos) son tokens de `ColoresCampo`; una pantalla no declara colores propios (lo vigila `test/nucleo/ui/tokens_sin_sueltos_test.dart`).
 
@@ -104,7 +104,7 @@ Una sola sombra sutil (`ElevacionCampo`): en claro `0 1 2 / 6 %` más `0 4 14 / 
 
 Material Icons redondeados (`Icons.*_rounded` y `_outlined` para el estado inactivo) como base, 24 px por defecto, 28 px en barras de calificación. El estado activo cambia de contorno a relleno. Un ícono solo, sin texto, lleva `tooltip` o `Semantics.label`. El isotipo de la marca se usa únicamente como marca (launcher, encabezado de sesión).
 
-**Íconos dedicados del dominio** (ADR 0028): lo que Material no cubre — la flota de drones Agras (T10 a T50), el tanque de pulverizado, el lote, el cultivo, la batería, el mando RC, la hectárea, el check de equipo y el piloto (persona con mando y dron, distintivo de la app del piloto) — son SVG propios en `assets/iconos/`, con el mismo trazo (2 px, cuadrícula 24×24) y pintados con `IconoAgrocom`, misma API que `Icon` (`semanticLabel`, `color` de `PaletaCampo`, tamaño de `TamanoIconoCampo`). Son siluetas genéricas por categoría, nunca una copia del isotipo real de un fabricante. Vitrina en la pestaña **Íconos**.
+**Íconos dedicados del dominio** (ADR 0028): lo que Material no cubre — la flota de drones Agras (T10 a T50), el tanque de pulverizado, el lote, el cultivo, la batería, el mando RC, la hectárea, el check de equipo y el operador (persona con mando y dron, distintivo de la app del operador) — son SVG propios en `assets/iconos/`, con el mismo trazo (2 px, cuadrícula 24×24) y pintados con `IconoAgrocom`, misma API que `Icon` (`semanticLabel`, `color` de `PaletaCampo`, tamaño de `TamanoIconoCampo`). Son siluetas genéricas por categoría, nunca una copia del isotipo real de un fabricante. Vitrina en la pestaña **Íconos**.
 
 ## 7. Motion
 
@@ -145,9 +145,9 @@ Catálogo `*Campo` en `lib/nucleo/ui/componentes/` (un solo import: `componentes
 | `NavegacionAdaptativaCampo` | Barra inferior en teléfono; riel lateral en iPad y tabletas (extendido en horizontal); contenido acotado a 720 px. |
 | `BarraAccionesCampo` | Acciones ancladas al borde inferior de una pantalla del lote: principal abajo, secundaria encima, nota de apoyo opcional. Respeta el área segura. |
 | `GrupoStatsCampo` | Fila de `StatChipCampo` que se apila cuando el ancho no alcanza para el texto escalado. |
-| `BurbujaNegociacionCampo` | Una ronda de la negociación: cliente a la izquierda, piloto a la derecha, «R# · QUIÉN», Bs/ha, total y barra de rondas con el turno en ámbar. |
+| `BurbujaNegociacionCampo` | Una ronda de la negociación: cliente a la izquierda, operador a la derecha, «R# · QUIÉN», Bs/ha, total y barra de rondas con el turno en ámbar. |
 | `TicketPedidoCampo` | Ticket con cabecera grafito (número y estado en ámbar), filas clave/valor (`FilaTicketCampo`), separador punteado y total. |
-| `PostItOfertaCampo` | Oferta de un piloto como post-it dibujado en código: esquina doblada, giro de 1° (sin giro con movimiento reducido) e insignia «ELEGIDO». |
+| `PostItOfertaCampo` | Oferta de un operador como post-it dibujado en código: esquina doblada, giro de 1° (sin giro con movimiento reducido) e insignia «ELEGIDO». |
 | `CollageFotosCampo` | Foto grande, foto y bloque ámbar con un dato, con la hora en mono sobre cada foto. |
 | `BannerSinSenalCampo` | Franja ámbar superior «Sin señal · …» con ícono. |
 | `StepperCampo` | Entero ±1 con la cifra en mono y botones de 56 px (72 px en campo). |
@@ -173,17 +173,17 @@ Los botones principales y secundarios del tema (`FilledButton`, `OutlinedButton`
 - *Terreno.* El mapa ocupa el 40 % superior: cada propiedad guardada es un pin y un toque la elige; la superficie se lee en grande sobre el mapa. Sin doble toque para acercar: el toque responde al instante y el zoom es por pellizco. Debajo, la lista de propiedades (una sola lista, sin pestañas) y el botón flotante «Agregar propiedad», que abre el panel «Marca la ubicación»: un toque en el mapa pone el punto, se le da un nombre y la acción principal de la barra inferior pasa a «Usar esta ubicación». No se dibuja el contorno: la propiedad nueva es un punto y las hectáreas las declara el cliente en el paso siguiente.
 - *Aplicación.* Hectáreas editables (propuestas desde el lote o el contorno), cultivo, producto y dosis. Las opciones son pastillas con tilde y borde de acento cuando están elegidas.
 - *Cuándo.* Tira horizontal de fechas a partir de mañana y tres franjas horarias. La fecha deseada es opcional. Debajo, el interruptor «Es urgente» pide una fecha límite y un motivo opcional (pastillas: Plaga, Siembra, Cosecha, Clima, Otro) y explica las consecuencias; una fecha a menos de 2 días solo sugiere marcarla, nunca la marca sola. La urgencia no lleva recargo.
-- *Precio.* El cliente propone el precio por hectárea; la superficie total es el dato protagonista (`tituloHero`) y debajo van el total estimado y el resumen de lo que se publica. El precio no es una tarifa: los pilotos lo aceptan o contraofertan. La app no cobra: el texto dice que el pago se hace fuera de ella. Un solo botón publica.
+- *Precio.* El cliente propone el precio por hectárea; la superficie total es el dato protagonista (`tituloHero`) y debajo van el total estimado y el resumen de lo que se publica. El precio no es una tarifa: los operadores lo aceptan o contraofertan. La app no cobra: el texto dice que el pago se hace fuera de ella. Un solo botón publica.
 - *Estados.* Esqueleto al cargar, vacío que lleva a agregar una propiedad, error con reintento, y sin conexión al enviar: el aviso aparece arriba del resumen, el formulario queda intacto y el botón pasa a «Reintentar envío».
 - *iPad horizontal.* Panel dividido: el mapa fijo a la izquierda en los cuatro pasos y el formulario en una columna de 420 px a la derecha (`NavegacionAdaptativaCampo.anchoCompleto`).
 
-**Ofertas recibidas (cliente).** Lista de las ofertas de una solicitud, cada una con el nombre del piloto, su calificación, el precio por hectárea, el dron, el requisito que no cumple si lo hay y el vencimiento. El orden recomendado es del servidor (propios primero, luego calificación) y el cliente lo cambia. Aceptar es la acción principal de la oferta vigente; contraofertar y rechazar son secundarias. Solo se habilita lo que el servidor permite según el autor y el estado de la oferta. Sin ofertas, el estado vacío explica que los pilotos las verán en el mapa y que el cliente recibirá un aviso.
+**Ofertas recibidas (cliente).** Lista de las ofertas de una solicitud, cada una con el nombre del operador, su calificación, el precio por hectárea, el dron, el requisito que no cumple si lo hay y el vencimiento. El orden recomendado es del servidor (propios primero, luego calificación) y el cliente lo cambia. Aceptar es la acción principal de la oferta vigente; contraofertar y rechazar son secundarias. Solo se habilita lo que el servidor permite según el autor y el estado de la oferta. Sin ofertas, el estado vacío explica que los operadores las verán en el mapa y que el cliente recibirá un aviso.
 
-**Mapa del contrato (cliente).** Mapa del lote a pantalla completa con una hoja inferior arrastrable (peek 30 %, expandida 70 %): estado del contrato, piloto, dron, monto acordado y calificación. Ninguna decoración sobre el mapa salvo controles de zoom y recentrado a 48 px.
+**Mapa del contrato (cliente).** Mapa del lote a pantalla completa con una hoja inferior arrastrable (peek 30 %, expandida 70 %): estado del contrato, operador, dron, monto acordado y calificación. Ninguna decoración sobre el mapa salvo controles de zoom y recentrado a 48 px.
 
 **Oferta en el mapa (proveedor).** Cada solicitud abierta es un marcador con el precio por hectárea escrito; el detalle muestra ubicación (departamento, provincia, municipio, comunidad), hectáreas, cultivo, producto, fecha y los requisitos del cliente. Jerarquía: precio propuesto como título; aceptarlo o contraofertar abajo (56 px, ancho completo). En «Mis ofertas» se ordena por quién tiene el turno. La oferta que ya no está vigente y la solicitud ya adjudicada quedan a la vista con un texto neutro, sin color de error. Ofertar y responder requieren red: si no hay señal, el botón muestra el estado y no se queda a medias.
 
-**Línea de tiempo del servicio (cliente).** Cinco puntos en vertical: publicada, ofertas, piloto elegido, trabajo terminado y calificación. Solo el punto en curso lleva su explicación; los demás quedan en una línea. El nodo hecho lleva una tilde, el actual un punto sobre el acento y el pendiente un anillo vacío: el estado no depende solo del color.
+**Línea de tiempo del servicio (cliente).** Cinco puntos en vertical: publicada, ofertas, operador elegido, trabajo terminado y calificación. Solo el punto en curso lleva su explicación; los demás quedan en una línea. El nodo hecho lleva una tilde, el actual un punto sobre el acento y el pendiente un anillo vacío: el estado no depende solo del color.
 
 **Evidencias y acta (cliente).** Superficie confirmada como dato protagonista, estado del acta con ícono y texto, datos de la aplicación y grilla de evidencias con la leyenda debajo de cada foto. La acción principal es dar la conformidad, con una confirmación en hoja; reportar un problema es la acción secundaria en texto.
 
@@ -193,7 +193,7 @@ Los botones principales y secundarios del tema (`FilledButton`, `OutlinedButton`
 
 **Mis drones (proveedor).** Una tarjeta por dron: modelo, matrícula, propiedad y tanque; estado con chip; ciclos de batería con barra y los ciclos que quedan. Desde tres cuartos de vida útil la barra pasa a ámbar y el texto pide planificar el recambio. Primero se listan los drones que piden atención.
 
-**Contrato (piloto).** El contrato vigente arriba y grande: estado, lote, hectáreas, precio y monto acordados y el contacto del cliente, con «Escribir al cliente» anclado abajo. Debajo, los próximos y los terminados como filas tocables de al menos 56 px. Todo se lee en línea; lo que se hace en el lote no se registra en la app (ADR 0018 y 0030).
+**Contrato (operador).** El contrato vigente arriba y grande: estado, lote, hectáreas, precio y monto acordados y el contacto del cliente, con «Escribir al cliente» anclado abajo. Debajo, los próximos y los terminados como filas tocables de al menos 56 px. Todo se lee en línea; lo que se hace en el lote no se registra en la app (ADR 0018 y 0030).
 
 
 ## 10. Reglas por plataforma
@@ -210,7 +210,7 @@ Los botones principales y secundarios del tema (`FilledButton`, `OutlinedButton`
 - [ ] Lee roles de `PaletaCampo`; no hay hexadecimales ni `Colors.*` sueltos.
 - [ ] Todo texto cumple AA (4,5:1); el texto de apoyo no baja de ese umbral.
 - [ ] Bordes e íconos funcionales cumplen 3:1.
-- [ ] Objetivos táctiles de 48 px (56 px de alto de botón en piloto; 72 px en controles de campo).
+- [ ] Objetivos táctiles de 48 px (56 px de alto de botón en operador; 72 px en controles de campo).
 - [ ] Verificada en claro, oscuro y campo.
 - [ ] Verificada con texto al 200 % sin cortes ni desbordes.
 - [ ] Verificada en iPhone, Android compacto e iPad vertical y horizontal.
@@ -218,6 +218,6 @@ Los botones principales y secundarios del tema (`FilledButton`, `OutlinedButton`
 - [ ] Ninguna animación supera 300 ms salvo entrada de pantalla u hoja.
 - [ ] Cada ícono sin texto tiene etiqueta accesible; el estado nunca depende solo del color.
 - [ ] Estados cubiertos: cargando (esqueleto en cliente), vacío, error, sin conexión.
-- [ ] En piloto y en cliente la acción se confirma con el servidor: muestra carga, éxito, error y sin red, y no encola nada.
+- [ ] En operador y en cliente la acción se confirma con el servidor: muestra carga, éxito, error y sin red, y no encola nada.
 - [ ] Dinero y hectáreas en tipo decimal exacto; nunca `double`.
 - [ ] Tiene test de widget y, si es un componente, golden test.

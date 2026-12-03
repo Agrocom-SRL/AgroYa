@@ -33,12 +33,12 @@ tocó negociación, contrato, rescisión o calificación.
    lo cubre, con `archivo:línea`. Un test que pasaría igual con el código roto
    no cuenta como cobertura — decilo si lo ves.
 4. **Reglas de `CLAUDE.md`**: las invariantes físicas del lote (flavors
-   `piloto` y `auxiliar`) y las políticas de UI, seguridad y marketplace. Mirá
+   `operador` y `auxiliar`) y las políticas de UI, seguridad y marketplace. Mirá
    con lupa las que toca el cambio. Las que más caro salen: hectáreas y dinero
    nunca en `double`; un solo rol escritor por registro (la penalización es de
    quien rescinde); la app no replica reglas del servidor. En marketplace:
    aceptar, rechazar, rescindir y terminar pasan por la red y no se encolan;
-   `cliente/` y `piloto/` no se importan entre sí. En seguridad:
+   `cliente/` y `operador/` no se importan entre sí. En seguridad:
    ningún secreto, token ni ubicación en logs o en el repo. En UI: tokens de
    `nucleo/ui`, todos los estados, golden tests actualizados.
 5. **ADRs de `docs/decisiones/`** que el cambio toque.

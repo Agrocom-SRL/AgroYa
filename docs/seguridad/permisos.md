@@ -6,13 +6,13 @@ Google Play y la App Store penalizan los permisos declarados y no usados y exige
 
 Los permisos propios de cada flavor viven en su source set; el manifest común (`android/app/src/main/AndroidManifest.xml`) solo declara lo compartido. Gradle fusiona el manifest del flavor sobre el común, y los plugins aportan los suyos al fusionado.
 
-| Permiso o característica | `cliente` | `piloto` | Por qué |
+| Permiso o característica | `cliente` | `operador` | Por qué |
 | --- | --- | --- | --- |
 | `INTERNET` | sí | sí | Negociar, rescindir, calificar, chatear y subir fotos; el tráfico en claro está prohibido en release |
 | `CAMERA` (+ `uses-feature camera` y `camera.autofocus` con `required=false`) | sí | sí | Fotos de perfil, terreno, documentos y chat. Permiso de ejecución: se pide con el motivo explicado justo antes de abrir la cámara (`lib/nucleo/permisos`). Declarado, el intent de captura exige que esté concedido; sin cámara el dispositivo sigue instalando y elige de galería |
-| `ACCESS_FINE_LOCATION` y `ACCESS_COARSE_LOCATION` | no | sí | Solo el piloto, para centrar el mapa de solicitudes con «Usar mi ubicación»; la posición se usa en el dispositivo y no se envía ni se guarda. No hay ubicación en segundo plano ni servicio en primer plano. El cliente no pide permiso |
-| `POST_NOTIFICATIONS` | no | sí | El piloto recibe avisos locales de solicitudes nuevas. El cliente no tiene avisos hoy |
-| `uses-feature camera.flash` (`required=false`) | no | sí | Linterna de emergencia del piloto (`torch_light`); no excluye dispositivos sin flash |
+| `ACCESS_FINE_LOCATION` y `ACCESS_COARSE_LOCATION` | no | sí | Solo el operador, para centrar el mapa de solicitudes con «Usar mi ubicación»; la posición se usa en el dispositivo y no se envía ni se guarda. No hay ubicación en segundo plano ni servicio en primer plano. El cliente no pide permiso |
+| `POST_NOTIFICATIONS` | no | sí | El operador recibe avisos locales de solicitudes nuevas. El cliente no tiene avisos hoy |
+| `uses-feature camera.flash` (`required=false`) | no | sí | Linterna de emergencia del operador (`torch_light`); no excluye dispositivos sin flash |
 | `USE_BIOMETRIC` | sí | sí | Desbloquear con huella o rostro el token ya guardado (opcional, ADR 0026); lo aporta `local_auth` |
 | `ACCESS_NETWORK_STATE`, `VIBRATE` | `ACCESS_NETWORK_STATE` | ambos | Los aportan `connectivity_plus` y `flutter_local_notifications`; son permisos normales, sin aviso al usuario. El cliente quita `VIBRATE` |
 
@@ -26,8 +26,8 @@ Nunca al arrancar. `asegurarPermiso` explica el motivo, luego muestra el aviso d
 | --- | --- | --- | --- |
 | Cámara | todas las versiones (`CAMERA`) | `NSCameraUsageDescription` | Al tomar foto: perfil, terreno, registro del proveedor, chat |
 | Galería | no requerido (selector del sistema) | no requerido (PHPicker) | — |
-| Ubicación | `ACCESS_COARSE/FINE_LOCATION` solo `piloto`; en Android 12+ la persona elige aproximada o precisa | `NSLocationWhenInUseUsageDescription` | Piloto: botón «Usar mi ubicación» del mapa de solicitudes. El mapa funciona sin ella. El cliente no la pide |
-| Notificaciones | `POST_NOTIFICATIONS` (Android 13+, solo `piloto`) | aviso del sistema | Al activar «Nuevas solicitudes» en avisos |
+| Ubicación | `ACCESS_COARSE/FINE_LOCATION` solo `operador`; en Android 12+ la persona elige aproximada o precisa | `NSLocationWhenInUseUsageDescription` | Operador: botón «Usar mi ubicación» del mapa de solicitudes. El mapa funciona sin ella. El cliente no la pide |
+| Notificaciones | `POST_NOTIFICATIONS` (Android 13+, solo `operador`) | aviso del sistema | Al activar «Nuevas solicitudes» en avisos |
 
 En el simulador de iOS no hay cámara, así que el aviso de cámara no aparece; en el emulador de Android aparece con el emulador de cámara activo.
 
@@ -35,7 +35,7 @@ Los plugins `flutter_local_notifications` y `geolocator` están en el `pubspec.y
 
 Para ver el manifest fusionado de un flavor: `bin/probar flutter build apk --debug --flavor <flavor> -t lib/main_<flavor>.dart` y leer `build/app/intermediates/merged_manifests/<flavor>Debug/`.
 
-`test/android/permisos_por_flavor_test.dart` falla si reaparece la ubicación (o `POST_NOTIFICATIONS`, la linterna o el servicio de ubicación) en el cliente, o si el piloto pierde los suyos.
+`test/android/permisos_por_flavor_test.dart` falla si reaparece la ubicación (o `POST_NOTIFICATIONS`, la linterna o el servicio de ubicación) en el cliente, o si el operador pierde los suyos.
 
 ## iOS
 
@@ -45,7 +45,7 @@ Para ver el manifest fusionado de un flavor: `bin/probar flutter build apk --deb
 | --- | --- | --- |
 | `NSCameraUsageDescription` | ambos | Selfie de verificación, documento y fotos del terreno, y quién las ve |
 | `NSPhotoLibraryUsageDescription` | ambos | Fotos que la persona elige (perfil, logo, documentos, terreno); no se lee el resto de la galería |
-| `NSLocationWhenInUseUsageDescription` | `piloto` (el cliente nunca la pide) | Nombra «DronAgro Piloto»: la ubicación se usa solo mientras la app está abierta y solo si pulsa «Usar mi ubicación», para centrar el mapa; no se envía ni se guarda (ADR 0025, punto 13) |
+| `NSLocationWhenInUseUsageDescription` | `operador` (el cliente nunca la pide) | Nombra «AgroYa Operador»: la ubicación se usa solo mientras la app está abierta y solo si pulsa «Usar mi ubicación», para centrar el mapa; no se envía ni se guarda (ADR 0025, punto 13) |
 
 | `NSFaceIDUsageDescription` | ambos | Desbloquear la sesión en este teléfono si la persona lo activa; la biometría no sale del teléfono (ADR 0026) |
 | `UIBackgroundModes` = `remote-notification` | ambos | Reservado para el push remoto; no hace nada hasta que exista el entitlement `aps-environment` (ADR 0026, punto 5) |

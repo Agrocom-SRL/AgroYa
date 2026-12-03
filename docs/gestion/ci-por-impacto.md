@@ -39,7 +39,7 @@ Un cambio de UI trae así solo su prueba y sus goldens. Quien actualiza goldens 
 ### Humo mínimo (corre siempre)
 
 - `test/nucleo/catalogo/catalogo_contrato_test.dart`: contrato de API contra el fixture.
-- `test/arquitectura/importaciones_test.dart`: reglas de importación (`nucleo/` no depende de `features/` y `cliente/` no se mezcla con `piloto/`).
+- `test/arquitectura/importaciones_test.dart`: reglas de importación (`nucleo/` no depende de `features/` y `cliente/` no se mezcla con `operador/`).
 - `test/tool/selector_test.dart`: el propio selector.
 
 La lista está en `pruebasHumo` de `tool/selector/selector.dart`. Si falta alguna de esas pruebas en disco, el selector devuelve la suite completa.

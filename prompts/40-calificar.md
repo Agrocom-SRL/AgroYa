@@ -18,12 +18,12 @@ Cargá `verificacion`, `flujo-git-pr`.
 - No toques `agrocom-api` ni edites `docs/api/openapi.yaml`.
 - No agregues una dependencia sin motivo escrito en el PR.
 - No leas ni imprimas credenciales, tokens, keystores ni `key.properties`.
-- Los flavors `cliente/`, `piloto/` y `auxiliar/` no se importan entre sí; lo compartido va a `nucleo/`.
+- Los flavors `cliente/`, `operador/` y `auxiliar/` no se importan entre sí; lo compartido va a `nucleo/`.
 
 ## Criterio de aceptación
 
 - `./bin/verify` devuelve 0.
-- `flutter test test/cliente/calificar test/piloto/calificaciones` devuelve 0, con casos: calificar una vez, no editar, moderada oculta, calificación del proveedor al cliente idempotente.
+- `flutter test test/cliente/calificar test/operador/calificaciones` devuelve 0, con casos: calificar una vez, no editar, moderada oculta, calificación del proveedor al cliente idempotente.
 
 ## Cierre de cada etapa
 

@@ -6,7 +6,7 @@
 
 Cargá `verificacion`, `flujo-git-pr`.
 
-1. Agregá el tercer flavor. Objetivo: que `flutter run --flavor cliente -t lib/main_cliente.dart` arranque una app con una pantalla inicial mínima y el pie de entorno, sin tocar `piloto` ni `auxiliar`.
+1. Agregá el tercer flavor. Objetivo: que `flutter run --flavor cliente -t lib/main_cliente.dart` arranque una app con una pantalla inicial mínima y el pie de entorno, sin tocar `operador` ni `auxiliar`.
 2. `android/app/build.gradle.kts`: `productFlavors` con `cliente`, `applicationIdSuffix = ".cliente"` (queda `com.agrocom.agrocom_field.cliente`), label de launcher «Agrocom», versionado por el mismo mecanismo de ADR 0007.
 3. `lib/main_cliente.dart`: entrypoint que registra solo la inyección de `nucleo` que el cliente necesita (API, auth, tema, entorno). No inicializa `drift`, `SyncEngine` ni `DisparadorSync`.
 4. `lib/nucleo/flavor.dart`: valor `Flavor.cliente`. `app.dart` toma el tema del flavor (tema claro de ADR 0003 para `cliente`, modo campo de ADR 0008 para los otros dos).
@@ -16,11 +16,11 @@ Cargá `verificacion`, `flujo-git-pr`.
 ## Qué NO hacer
 
 - No implementes pantallas de negocio del cliente: son las tareas siguientes.
-- No cambies el `applicationId` de `piloto` ni de `auxiliar`: ya están distribuidos.
+- No cambies el `applicationId` de `operador` ni de `auxiliar`: ya están distribuidos.
 - No toques `agrocom-api` ni edites `docs/api/openapi.yaml`.
 - No agregues una dependencia sin motivo escrito en el PR.
 - No leas ni imprimas credenciales, tokens, keystores ni `key.properties`.
-- Los flavors `cliente/`, `piloto/` y `auxiliar/` no se importan entre sí; lo compartido va a `nucleo/`.
+- Los flavors `cliente/`, `operador/` y `auxiliar/` no se importan entre sí; lo compartido va a `nucleo/`.
 
 ## Criterio de aceptación
 

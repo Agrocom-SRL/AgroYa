@@ -4,7 +4,7 @@
 
 ## Contexto
 
-La interfaz móvil es la fortaleza del producto: un marketplace de fumigación con drones en tres flavors (`cliente`, `piloto`, `auxiliar`) sobre Android, iOS y iPad. El sistema visual (`docs/diseno/sistema-visual.md`) necesita un conjunto de tokens, un tema por modo y una decisión explícita sobre qué librerías de terceros se adoptan. Criterio: la mejor interfaz con la menor carga; cada dependencia paga su peso, sus riesgos de mantenimiento y su superficie de actualización, y el lote no tiene señal, así que nada depende de la red para renderizar.
+La interfaz móvil es la fortaleza del producto: un marketplace de fumigación con drones en tres flavors (`cliente`, `operador`, `auxiliar`) sobre Android, iOS y iPad. El sistema visual (`docs/diseno/sistema-visual.md`) necesita un conjunto de tokens, un tema por modo y una decisión explícita sobre qué librerías de terceros se adoptan. Criterio: la mejor interfaz con la menor carga; cada dependencia paga su peso, sus riesgos de mantenimiento y su superficie de actualización, y el lote no tiene señal, así que nada depende de la red para renderizar.
 
 ## Decisión
 
@@ -52,4 +52,4 @@ Una librería entra cuando existe la pantalla que la usa, con su versión fijada
 - Peso: tres dependencias de interfaz (`flutter_map` con `latlong2`, `fl_chart`, `lottie`); el resto del sistema es código propio.
 - Los golden tests se generan y comparan en macOS y se omiten en Linux (el render de texto difiere); la compuerta de CI sigue cubriendo los tests de comportamiento y de contraste.
 - Los widgets del catálogo `*Campo` anteriores leen `ColoresCampo` (modo campo); los componentes nuevos leen `PaletaCampo` y funcionan en los tres modos. La migración del resto del catálogo a `PaletaCampo` es incremental, pantalla por pantalla.
-- El proyecto `ios/` define un esquema Xcode por flavor (`piloto`, `auxiliar`, `cliente`), con identificador de paquete `com.agrocom.dronagro.<flavor>` y soporte de iPad. Las capturas de `docs/diseno/capturas/` se generan con el motor de Flutter a tamaño de iPhone 17 Pro y de iPad Pro 11 (`test/nucleo/ui/vitrina_campo/capturas_sistema_visual_test.dart`), no desde el simulador.
+- El proyecto `ios/` define un esquema Xcode por flavor (`operador`, `auxiliar`, `cliente`), con identificador de paquete `com.agrocom.agroya.<flavor>` y soporte de iPad. Las capturas de `docs/diseno/capturas/` se generan con el motor de Flutter a tamaño de iPhone 17 Pro y de iPad Pro 11 (`test/nucleo/ui/vitrina_campo/capturas_sistema_visual_test.dart`), no desde el simulador.

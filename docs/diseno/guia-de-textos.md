@@ -5,7 +5,7 @@ Los textos visibles de las dos apps viven en `lib/l10n/app_es.arb` (ADR 0022). E
 ## Criterios
 
 - **Español neutro, tuteo.** Se habla a la persona de «tú»: «Revisa», «Puedes», «Elige». Sin voseo (`tenés`, `elegí`), sin regionalismos locales ni anglicismos que sobren.
-- **Un nombre por concepto.** Solicitud, oferta, contraoferta, proveedor, piloto, dron, reclamo, calificación, cliente, lote. «Teléfono» y no «celular»; «Notificaciones» y no «avisos» para lo que llega a la lista o a la campana; «Eliminar» y nunca «dar de baja»; «Subir» fotos y documentos. «Cargar» solo significa traer datos a la pantalla («No pudimos cargar tus lotes»).
+- **Un nombre por concepto.** Solicitud, oferta, contraoferta, proveedor, operador, dron, reclamo, calificación, cliente, lote. «Teléfono» y no «celular»; «Notificaciones» y no «avisos» para lo que llega a la lista o a la campana; «Eliminar» y nunca «dar de baja»; «Subir» fotos y documentos. «Cargar» solo significa traer datos a la pantalla («No pudimos cargar tus lotes»).
 - **Etiquetas con el sustantivo primero**, concordando en género y número con él. Un adjetivo suelto lleva su sustantivo a la vista o concuerda con él: las solicitudes son «Todas», «Activas», «Terminadas»; el reclamo es masculino («Abierto», «En reclamo»).
 - **Botones** con verbo en infinitivo («Enviar», «Publicar solicitud», «Reintentar»). Las instrucciones y los títulos de pasos hablan en imperativo («Elige la fecha», «Escribe tu usuario»).
 - **Ingresar.** Se «ingresa» a la cuenta y a la app; «Entrar» no se usa.

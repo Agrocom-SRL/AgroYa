@@ -1,6 +1,6 @@
 # Plan de sprints de `agrocom-field`
 
-Plan de la app móvil del marketplace de fumigación con drones: dos flavors (`cliente`, `piloto`) sobre un solo código. Describe qué se construye, en qué orden y con qué criterio de aceptación. La cola ejecutable, con un prompt y un comando de aceptación por tarea, está en [cola_tareas.md](cola_tareas.md); el panorama del producto, en [../vision.md](../vision.md); las reglas, en `CLAUDE.md`.
+Plan de la app móvil del marketplace de fumigación con drones: dos flavors (`cliente`, `operador`) sobre un solo código. Describe qué se construye, en qué orden y con qué criterio de aceptación. La cola ejecutable, con un prompt y un comando de aceptación por tarea, está en [cola_tareas.md](cola_tareas.md); el panorama del producto, en [../vision.md](../vision.md); las reglas, en `CLAUDE.md`.
 
 **Convención.** **HU** es una historia de usuario; **TE** es una tarea técnica habilitante; **UI** es una tarea de calidad visual de una pantalla. Cada fila lleva el número de tarea de la cola (`T30` a `T48`). El contrato de API lo publica `agrocom-api`; una tarea que depende de un endpoint no publicado queda bloqueada hasta que exista.
 
@@ -19,7 +19,7 @@ Objetivo: que existan los dos flavors, que el esquema local hable el idioma del 
 
 | Id | Tipo | Qué | Criterio de aceptación | Tarea |
 |---|---|---|---|---|
-| TE-M01 | TE | Flavor `cliente`: bloque Gradle, `main_cliente.dart`, `applicationId`, label «Agrocom», CI de los tres APK | Compila el APK del flavor; el test de importaciones prohíbe que `cliente/` y `piloto/` se importen entre sí | T30 |
+| TE-M01 | TE | Flavor `cliente`: bloque Gradle, `main_cliente.dart`, `applicationId`, label «Agrocom», CI de los tres APK | Compila el APK del flavor; el test de importaciones prohíbe que `cliente/` y `operador/` se importen entre sí | T30 |
 | TE-M02 | TE | Retirada (ADR 0030): la app no guarda datos de campo, así que no hay esquema local del servicio asignado | Sin criterio: no se reimplementa | T31 |
 | TE-M03 | TE | Sistema de diseño: tokens, tema claro del cliente, componentes y goldens | Los goldens de cada componente existen; un test falla si una pantalla declara colores sueltos | T32 |
 
@@ -30,19 +30,19 @@ Objetivo: que las dos poblaciones entren a la app y que el proveedor tenga sus s
 | Id | Tipo | Qué | Criterio de aceptación | Tarea |
 |---|---|---|---|---|
 | HU-M01 | HU | Registro e inicio de sesión de cliente y de proveedor; cuenta en revisión hasta la aprobación del admin | Tests: registro, `422` por campo, `409` con selector de rol, cuenta pendiente, cierre de sesión que borra el token | T33 |
-| HU-M02 | HU | Servicios adjudicados del piloto con lista y detalle sin red (crítica) | Pull idempotente con fixture real del catálogo; la migración conserva los datos | T34 |
+| HU-M02 | HU | Servicios adjudicados del operador con lista y detalle sin red (crítica) | Pull idempotente con fixture real del catálogo; la migración conserva los datos | T34 |
 | HU-M03 | HU | Dron como vehículo: alta con fotos, edición, baja lógica, ciclos de batería, elección al ofertar | Tests de dron; la oferta lleva el dron elegido | T35 |
 | HU-M04 | HU | Perfil del proveedor y documentos (compresión a menos de 300 KB, estado por documento) | Tests de subida, rechazo con motivo y limpieza al cerrar sesión | T36 |
 
 ## Sprint 3 — El ciclo del servicio
 
-Objetivo: que un cliente publique su solicitud con un precio por hectárea, los pilotos ofrezcan o contraoferten, el cliente elija, el servicio se ejecute y el cliente lo siga y lo califique.
+Objetivo: que un cliente publique su solicitud con un precio por hectárea, los operadores ofrezcan o contraoferten, el cliente elija, el servicio se ejecute y el cliente lo siga y lo califique.
 
 | Id | Tipo | Qué | Criterio de aceptación | Tarea |
 |---|---|---|---|---|
-| HU-M05 | HU | Negociación del piloto: mapa de solicitudes, oferta, contraoferta, aceptación y chat con red (crítica) | Tests de oferta no vigente, solicitud ya adjudicada, sin red e idempotencia por `uuid_cliente`; sin `cola_sync` en `lib/nucleo/marketplace/proveedor/negociacion` | T37 |
+| HU-M05 | HU | Negociación del operador: mapa de solicitudes, oferta, contraoferta, aceptación y chat con red (crítica) | Tests de oferta no vigente, solicitud ya adjudicada, sin red e idempotencia por `uuid_cliente`; sin `cola_sync` en `lib/nucleo/marketplace/proveedor/negociacion` | T37 |
 | HU-M06 | HU | Solicitar servicio: lote en el mapa, hectáreas decimales, producto, fecha y precio por hectárea, con clave de idempotencia | Tests de polígono a hectáreas, doble envío y sin red; reglas de importación | T38 |
-| HU-M07 | HU | Retirada (ADR 0030): el seguimiento con avance, fotos y ubicación del piloto no es parte de la app; lo reemplaza el contrato en ejecución (T48) | Sin criterio: no se reimplementa | T39 |
+| HU-M07 | HU | Retirada (ADR 0030): el seguimiento con avance, fotos y ubicación del operador no es parte de la app; lo reemplaza el contrato en ejecución (T48) | Sin criterio: no se reimplementa | T39 |
 | HU-M08 | HU | Calificar: el cliente califica al proveedor; el proveedor ve la calificación y califica al cliente en un registro propio | Tests de calificación única y moderación | T40 |
 
 ## Sprint 4 — Calidad visual por pantalla
@@ -56,7 +56,7 @@ Objetivo: llevar cada superficie a una calidad visual premium, sin sobrecarga, c
 | UI-M03 | UI | Ofertas, contrato en ejecución y calificación | Goldens de cada estado de la línea | T43 |
 | UI-M04 | UI | Mapa de solicitudes, detalle y mis ofertas (modo campo) | Goldens con oferta vigente, no vigente y solicitud ya adjudicada | T44 |
 | UI-M05 | UI | Perfil, documentos y drones (modo campo) | Goldens de cada estado de documento | T45 |
-| UI-M06 | UI | Retirada (ADR 0030): UI de la ejecución del piloto | Sin criterio: no se reimplementa | T46 |
+| UI-M06 | UI | Retirada (ADR 0030): UI de la ejecución del operador | Sin criterio: no se reimplementa | T46 |
 | UI-M07 | UI | Pase transversal: consistencia, accesibilidad y pantallas de sistema | Goldens con escala de texto 2.0; sin valores sueltos | T47 |
 
 ## Pendientes con dueño humano

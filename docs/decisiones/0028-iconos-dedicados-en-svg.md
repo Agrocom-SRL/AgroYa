@@ -4,7 +4,7 @@
 
 ## Contexto
 
-El sistema visual (`docs/diseno/sistema-visual.md §6`) usa una sola familia de íconos, Material Icons redondeados, y lo deja así para todo lo genérico (volver, cerrar, aceptar, chevron). Pero el dominio de Agrocom tiene formas que Material no cubre y que el cliente y el piloto necesitan distinguir de un vistazo: los seis modelos de dron DJI Agras T-series que opera la flota (T10, T20, T25, T30, T40, T50 — se diferencian por tamaño, brazos y tanque), el tanque de pulverizado, el lote, el cultivo, la batería, el mando RC, la hectárea y el check de equipo. Dibujar esas siluetas requiere trazos propios, no glifos de una fuente de íconos genérica.
+El sistema visual (`docs/diseno/sistema-visual.md §6`) usa una sola familia de íconos, Material Icons redondeados, y lo deja así para todo lo genérico (volver, cerrar, aceptar, chevron). Pero el dominio de Agrocom tiene formas que Material no cubre y que el cliente y el operador necesitan distinguir de un vistazo: los seis modelos de dron DJI Agras T-series que opera la flota (T10, T20, T25, T30, T40, T50 — se diferencian por tamaño, brazos y tanque), el tanque de pulverizado, el lote, el cultivo, la batería, el mando RC, la hectárea y el check de equipo. Dibujar esas siluetas requiere trazos propios, no glifos de una fuente de íconos genérica.
 
 `Icon` con `IconData` solo pinta glifos de una fuente de íconos (vectores con un único color de relleno, sin curvas compuestas finas). Para una silueta reconocible de un dron con brazos y rotores el camino natural es un vector SVG dibujado a mano, con trazo (`stroke`) uniforme — el mismo lenguaje que ya usan los Material Icons "outlined" del catálogo.
 
@@ -30,5 +30,5 @@ Los SVG se dibujan a mano en este repo, en una cuadrícula simple de líneas y a
 ## Consecuencias
 
 - `assets/iconos/` se declara en `pubspec.yaml` junto a `assets/imagenes/`; un ícono nuevo se agrega ahí y se registra en `IconoAgrocomId` (ver `docs/diseno/componentes.md`).
-- `flutter_svg` resuelve el SVG a su representación interna (`vector_graphics`) en tiempo de build; no hay descarga ni parseo de red en tiempo de ejecución, compatible con el uso sin señal del flavor `piloto`.
+- `flutter_svg` resuelve el SVG a su representación interna (`vector_graphics`) en tiempo de build; no hay descarga ni parseo de red en tiempo de ejecución, compatible con el uso sin señal del flavor `operador`.
 - Si el catálogo de íconos dedicados crece mucho (varias decenas), conviene revisar si conviene precompilar con el flag `--no-vector_graphics` desactivado o activar la compilación offline del paquete; no es necesario con el tamaño actual.

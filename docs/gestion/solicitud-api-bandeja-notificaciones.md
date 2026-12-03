@@ -1,7 +1,7 @@
 # Solicitud de API: bandeja de notificaciones con mensajes entre personas
 
-La bandeja de la app (cliente y piloto) muestra avisos del sistema y mensajes
-entre cliente y piloto. El contrato actual (`GET /api/notificaciones`,
+La bandeja de la app (cliente y operador) muestra avisos del sistema y mensajes
+entre cliente y operador. El contrato actual (`GET /api/notificaciones`,
 `POST /api/notificaciones/{id}/leida`) cubre solo los **avisos del sistema**:
 título ya armado, `recurso_tipo` y `recurso_id`, sin cuerpo ni remitente.
 

@@ -4,7 +4,7 @@
 
 ## Contexto
 
-Publicar una solicitud es la acción principal del cliente del marketplace (`agrocom-api`, `docs/especificacion/marketplace.md` y `negociacion-contrato.md`; ADR 0016 de este repo). El flujo necesita un terreno con geometría, una superficie en decimal exacto, los datos que un piloto necesita para decidir si oferta y el precio por hectárea que propone el cliente. Al publicar, la solicitud queda abierta y visible para los pilotos. El flavor cliente es online-first: no tiene outbox.
+Publicar una solicitud es la acción principal del cliente del marketplace (`agrocom-api`, `docs/especificacion/marketplace.md` y `negociacion-contrato.md`; ADR 0016 de este repo). El flujo necesita un terreno con geometría, una superficie en decimal exacto, los datos que un operador necesita para decidir si oferta y el precio por hectárea que propone el cliente. Al publicar, la solicitud queda abierta y visible para los operadores. El flavor cliente es online-first: no tiene outbox.
 
 ## Decisión
 
@@ -20,7 +20,7 @@ Publicar una solicitud es la acción principal del cliente del marketplace (`agr
 3. **Cuándo.** Fecha deseada, cómo se llega al lote (solo para un terreno nuevo; uno registrado trae sus accesos) y observaciones.
 4. **Precio.** El precio por hectárea que propone el cliente, el total estimado (hectáreas por precio, en decimal exacto) y un resumen. «Publicar solicitud» es la acción principal.
 
-El precio no es una tarifa: los pilotos aceptan ese precio o contraofertan. La app no sugiere ni limita el monto; el máximo de sanidad lo valida el servidor.
+El precio no es una tarifa: los operadores aceptan ese precio o contraofertan. La app no sugiere ni limita el monto; el máximo de sanidad lo valida el servidor.
 
 ### Idempotencia y red
 
@@ -38,12 +38,12 @@ El precio no es una tarifa: los pilotos aceptan ese precio o contraofertan. La a
 
 ### Después de publicar
 
-- La solicitud publicada abre su detalle, que dice «Buscando piloto» y muestra el precio propuesto. Las ofertas llegan a medida que los pilotos las hacen; el cliente las compara desde el detalle (ADR 0013).
+- La solicitud publicada abre su detalle, que dice «Buscando operador» y muestra el precio propuesto. Las ofertas llegan a medida que los operadores las hacen; el cliente las compara desde el detalle (ADR 0013).
 - El cliente puede cambiar su precio o cancelar mientras la solicitud no esté adjudicada.
 
 ### Demo
 
-- `SolicitudDemo` publica en memoria una solicitud abierta con el precio escrito. Con las respuestas automáticas de la demo, un piloto acepta el precio unos segundos después y otro ofrece un 12 % más.
+- `SolicitudDemo` publica en memoria una solicitud abierta con el precio escrito. Con las respuestas automáticas de la demo, un operador acepta el precio unos segundos después y otro ofrece un 12 % más.
 
 ## Consecuencias
 
