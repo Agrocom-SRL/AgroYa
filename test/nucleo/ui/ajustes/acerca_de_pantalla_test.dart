@@ -131,12 +131,12 @@ void main() {
     (
       'acerca-terminos',
       'Términos y condiciones',
-      'https://agroya.example/terminos',
+      'https://drones.agrocom.com.bo/terminos',
     ),
     (
       'acerca-privacidad',
       'Política de privacidad',
-      'https://agroya.example/privacidad',
+      'https://drones.agrocom.com.bo/privacidad',
     ),
   ]) {
     testWidgets('«$titulo» abre la hoja con la dirección vigente', (t) async {

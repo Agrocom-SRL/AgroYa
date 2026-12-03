@@ -440,11 +440,14 @@ void main() {
         find.text('Versión 2026-3 · vigente desde el 30/11/2026'),
         findsOneWidget,
       );
-      expect(find.text('https://agroya.example/privacidad'), findsOneWidget);
+      expect(
+        find.text('https://drones.agrocom.com.bo/privacidad'),
+        findsOneWidget,
+      );
       await _golden(tester, 'registro_legal_hoja_cliente_claro_412x915');
       await tester.tap(find.byKey(const Key('registro-legal-copiar')));
       await tester.pump();
-      expect(copiado, 'https://agroya.example/privacidad');
+      expect(copiado, 'https://drones.agrocom.com.bo/privacidad');
       expect(find.text('Dirección copiada'), findsOneWidget);
     });
 
