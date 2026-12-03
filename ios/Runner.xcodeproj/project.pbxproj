@@ -7,6 +7,8 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		A1B2C3D4E5F60718293A5C02 /* LaunchScreenCliente.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60718293A5C01 /* LaunchScreenCliente.storyboard */; };
+		A1B2C3D4E5F60718293A5C04 /* LaunchScreenOperador.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60718293A5C03 /* LaunchScreenOperador.storyboard */; };
 		1498D2341E8E89220040F4C2 /* GeneratedPluginRegistrant.m in Sources */ = {isa = PBXBuildFile; fileRef = 1498D2331E8E89220040F4C2 /* GeneratedPluginRegistrant.m */; };
 		331C808B294A63AB00263BE5 /* RunnerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 331C807B294A618700263BE5 /* RunnerTests.swift */; };
 		3B3967161E833CAA004F5970 /* AppFrameworkInfo.plist in Resources */ = {isa = PBXBuildFile; fileRef = 3B3967151E833CAA004F5970 /* AppFrameworkInfo.plist */; };
@@ -17,7 +19,6 @@
 		78A318202AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage in Frameworks */ = {isa = PBXBuildFile; productRef = 78A3181F2AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage */; };
 		97C146FC1CF9000F007C117D /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FA1CF9000F007C117D /* Main.storyboard */; };
 		97C146FE1CF9000F007C117D /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FD1CF9000F007C117D /* Assets.xcassets */; };
-		97C147011CF9000F007C117D /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FF1CF9000F007C117D /* LaunchScreen.storyboard */; };
 		A1B2C3D4E5F60718293A4B5C /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60718293A4B5D /* PrivacyInfo.xcprivacy */; };
 /* End PBXBuildFile section */
 
@@ -45,6 +46,8 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		A1B2C3D4E5F60718293A5C01 /* LaunchScreenCliente.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = Base.lproj/LaunchScreenCliente.storyboard; sourceTree = "<group>"; };
+		A1B2C3D4E5F60718293A5C03 /* LaunchScreenOperador.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = Base.lproj/LaunchScreenOperador.storyboard; sourceTree = "<group>"; };
 		A1B2C3D4E5F60718293A4B5D /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		024FBC1AD90512596BDD6EFD /* Profile-cliente.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; path = "Flutter/Profile-cliente.xcconfig"; sourceTree = "<group>"; };
 		0DF37BDC4E33154D4510AD35 /* Pods-RunnerTests.debug-operador.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-RunnerTests.debug-operador.xcconfig"; path = "Target Support Files/Pods-RunnerTests/Pods-RunnerTests.debug-operador.xcconfig"; sourceTree = "<group>"; };
@@ -76,7 +79,6 @@
 		97C146EE1CF9000F007C117D /* Runner.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Runner.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		97C146FB1CF9000F007C117D /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/Main.storyboard; sourceTree = "<group>"; };
 		97C146FD1CF9000F007C117D /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
-		97C147001CF9000F007C117D /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/LaunchScreen.storyboard; sourceTree = "<group>"; };
 		97C147021CF9000F007C117D /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		98CB13C0AB4B30CEC4028CCE /* Debug-cliente.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; path = "Flutter/Debug-cliente.xcconfig"; sourceTree = "<group>"; };
 		9B861D8B08E8843985D53F3D /* Pods-RunnerTests.debug-cliente.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-RunnerTests.debug-cliente.xcconfig"; path = "Target Support Files/Pods-RunnerTests/Pods-RunnerTests.debug-cliente.xcconfig"; sourceTree = "<group>"; };
@@ -164,7 +166,8 @@
 			children = (
 				97C146FA1CF9000F007C117D /* Main.storyboard */,
 				97C146FD1CF9000F007C117D /* Assets.xcassets */,
-				97C146FF1CF9000F007C117D /* LaunchScreen.storyboard */,
+				A1B2C3D4E5F60718293A5C01 /* LaunchScreenCliente.storyboard */,
+				A1B2C3D4E5F60718293A5C03 /* LaunchScreenOperador.storyboard */,
 				97C147021CF9000F007C117D /* Info.plist */,
 				A1B2C3D4E5F60718293A4B5D /* PrivacyInfo.xcprivacy */,
 				1498D2321E8E86230040F4C2 /* GeneratedPluginRegistrant.h */,
@@ -313,7 +316,8 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				97C147011CF9000F007C117D /* LaunchScreen.storyboard in Resources */,
+				A1B2C3D4E5F60718293A5C02 /* LaunchScreenCliente.storyboard in Resources */,
+				A1B2C3D4E5F60718293A5C04 /* LaunchScreenOperador.storyboard in Resources */,
 				3B3967161E833CAA004F5970 /* AppFrameworkInfo.plist in Resources */,
 				97C146FE1CF9000F007C117D /* Assets.xcassets in Resources */,
 				97C146FC1CF9000F007C117D /* Main.storyboard in Resources */,
@@ -471,14 +475,6 @@
 			name = Main.storyboard;
 			sourceTree = "<group>";
 		};
-		97C146FF1CF9000F007C117D /* LaunchScreen.storyboard */ = {
-			isa = PBXVariantGroup;
-			children = (
-				97C147001CF9000F007C117D /* Base */,
-			);
-			name = LaunchScreen.storyboard;
-			sourceTree = "<group>";
-		};
 /* End PBXVariantGroup section */
 
 /* Begin XCBuildConfiguration section */
@@ -488,6 +484,7 @@
 			buildSettings = {
 				APP_DISPLAY_NAME = "AgroYa Operador";
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon-operador;
+				LAUNCH_SCREEN_STORYBOARD = LaunchScreenOperador;
 				CLANG_ENABLE_MODULES = YES;
 				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
 				ENABLE_BITCODE = NO;
@@ -634,6 +631,7 @@
 			buildSettings = {
 				APP_DISPLAY_NAME = AgroYa;
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				LAUNCH_SCREEN_STORYBOARD = LaunchScreenCliente;
 				CLANG_ENABLE_MODULES = YES;
 				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
 				ENABLE_BITCODE = NO;
@@ -656,6 +654,7 @@
 			buildSettings = {
 				APP_DISPLAY_NAME = AgroYa;
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon-cliente;
+				LAUNCH_SCREEN_STORYBOARD = LaunchScreenCliente;
 				CLANG_ENABLE_MODULES = YES;
 				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
 				ENABLE_BITCODE = NO;
@@ -823,6 +822,7 @@
 			buildSettings = {
 				APP_DISPLAY_NAME = AgroYa;
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon-cliente;
+				LAUNCH_SCREEN_STORYBOARD = LaunchScreenCliente;
 				CLANG_ENABLE_MODULES = YES;
 				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
 				ENABLE_BITCODE = NO;
@@ -969,6 +969,7 @@
 			buildSettings = {
 				APP_DISPLAY_NAME = "AgroYa Operador";
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon-operador;
+				LAUNCH_SCREEN_STORYBOARD = LaunchScreenOperador;
 				CLANG_ENABLE_MODULES = YES;
 				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
 				ENABLE_BITCODE = NO;
@@ -992,6 +993,7 @@
 			buildSettings = {
 				APP_DISPLAY_NAME = AgroYa;
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon-cliente;
+				LAUNCH_SCREEN_STORYBOARD = LaunchScreenCliente;
 				CLANG_ENABLE_MODULES = YES;
 				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
 				ENABLE_BITCODE = NO;
@@ -1143,6 +1145,7 @@
 			buildSettings = {
 				APP_DISPLAY_NAME = AgroYa;
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				LAUNCH_SCREEN_STORYBOARD = LaunchScreenCliente;
 				CLANG_ENABLE_MODULES = YES;
 				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
 				ENABLE_BITCODE = NO;
@@ -1166,6 +1169,7 @@
 			buildSettings = {
 				APP_DISPLAY_NAME = AgroYa;
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				LAUNCH_SCREEN_STORYBOARD = LaunchScreenCliente;
 				CLANG_ENABLE_MODULES = YES;
 				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
 				ENABLE_BITCODE = NO;
@@ -1241,6 +1245,7 @@
 			buildSettings = {
 				APP_DISPLAY_NAME = "AgroYa Operador";
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon-operador;
+				LAUNCH_SCREEN_STORYBOARD = LaunchScreenOperador;
 				CLANG_ENABLE_MODULES = YES;
 				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
 				ENABLE_BITCODE = NO;
