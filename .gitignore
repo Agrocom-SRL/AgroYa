@@ -74,6 +74,8 @@ unlinked_spec.ds
 **/android/gradlew
 **/android/gradlew.bat
 **/android/local.properties
+# Claves de Google Maps para iOS (MAPS_API_KEY_IOS); ver docs/seguridad/claves-google-maps.md
+ios/Flutter/Secretos.xcconfig
 **/android/**/GeneratedPluginRegistrant.java
 **/android/key.properties
 *.jks

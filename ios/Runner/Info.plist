@@ -24,6 +24,8 @@
 	<string>????</string>
 	<key>CFBundleVersion</key>
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
+	<key>GMSApiKey</key>
+	<string>$(MAPS_API_KEY_IOS)</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>AgroYa Operador usa tu ubicación para centrar el mapa de solicitudes donde estás y mostrarte a qué distancia queda cada lote, solo mientras usas la app. También la usa una sola vez, si pulsas el botón de auxilio o reportas una incidencia, para avisar a soporte dónde estás.</string>
 	<key>NSFaceIDUsageDescription</key>
