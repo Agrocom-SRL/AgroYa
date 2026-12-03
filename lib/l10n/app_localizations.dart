@@ -658,6 +658,102 @@ abstract class AppLocalizations {
   /// **'¿Qué cultivo tiene?'**
   String get nuevaPropiedadCultivoPregunta;
 
+  /// No description provided for @nuevaPropiedadDepartamento.
+  ///
+  /// In es, this message translates to:
+  /// **'Departamento'**
+  String get nuevaPropiedadDepartamento;
+
+  /// No description provided for @nuevaPropiedadProvincia.
+  ///
+  /// In es, this message translates to:
+  /// **'Provincia'**
+  String get nuevaPropiedadProvincia;
+
+  /// No description provided for @nuevaPropiedadDepartamentoElegir.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige'**
+  String get nuevaPropiedadDepartamentoElegir;
+
+  /// No description provided for @nuevaPropiedadProvinciaElegir.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige'**
+  String get nuevaPropiedadProvinciaElegir;
+
+  /// No description provided for @nuevaPropiedadProvinciaPrimero.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige primero el departamento'**
+  String get nuevaPropiedadProvinciaPrimero;
+
+  /// No description provided for @nuevaPropiedadDepartamentoPregunta.
+  ///
+  /// In es, this message translates to:
+  /// **'¿En qué departamento queda?'**
+  String get nuevaPropiedadDepartamentoPregunta;
+
+  /// No description provided for @nuevaPropiedadProvinciaPregunta.
+  ///
+  /// In es, this message translates to:
+  /// **'¿En qué provincia queda?'**
+  String get nuevaPropiedadProvinciaPregunta;
+
+  /// No description provided for @nuevaPropiedadFaltaDepartamento.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige el departamento.'**
+  String get nuevaPropiedadFaltaDepartamento;
+
+  /// No description provided for @nuevaPropiedadFaltaProvincia.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige la provincia.'**
+  String get nuevaPropiedadFaltaProvincia;
+
+  /// No description provided for @nuevaPropiedadMunicipio.
+  ///
+  /// In es, this message translates to:
+  /// **'Municipio'**
+  String get nuevaPropiedadMunicipio;
+
+  /// No description provided for @nuevaPropiedadMunicipioEjemplo.
+  ///
+  /// In es, this message translates to:
+  /// **'Cuatro Cañadas'**
+  String get nuevaPropiedadMunicipioEjemplo;
+
+  /// No description provided for @nuevaPropiedadComunidad.
+  ///
+  /// In es, this message translates to:
+  /// **'Comunidad'**
+  String get nuevaPropiedadComunidad;
+
+  /// No description provided for @nuevaPropiedadComunidadEjemplo.
+  ///
+  /// In es, this message translates to:
+  /// **'Los Álamos'**
+  String get nuevaPropiedadComunidadEjemplo;
+
+  /// No description provided for @nuevaPropiedadUbicacionCargando.
+  ///
+  /// In es, this message translates to:
+  /// **'Cargando departamentos y provincias…'**
+  String get nuevaPropiedadUbicacionCargando;
+
+  /// No description provided for @nuevaPropiedadUbicacionError.
+  ///
+  /// In es, this message translates to:
+  /// **'No pudimos cargar los departamentos y provincias. Revisa tu conexión y vuelve a intentarlo: sin la ubicación no se puede guardar la propiedad.'**
+  String get nuevaPropiedadUbicacionError;
+
+  /// No description provided for @nuevaPropiedadUbicacionReintentar.
+  ///
+  /// In es, this message translates to:
+  /// **'Reintentar'**
+  String get nuevaPropiedadUbicacionReintentar;
+
   /// No description provided for @nuevaPropiedadTipoTerreno.
   ///
   /// In es, this message translates to:
@@ -1479,6 +1575,30 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'No pudimos publicarla. Lo que escribiste sigue aquí.'**
   String get envioErrorDetalleRechazo;
+
+  /// No description provided for @envioErrorUbicacionTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Falta la ubicación de tu propiedad'**
+  String get envioErrorUbicacionTitulo;
+
+  /// No description provided for @envioErrorUbicacionDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Para publicar necesitamos el departamento y la provincia de la propiedad. Complétalos y vuelve a publicar: lo que escribiste sigue aquí.'**
+  String get envioErrorUbicacionDetalle;
+
+  /// No description provided for @envioErrorUbicacionAccion.
+  ///
+  /// In es, this message translates to:
+  /// **'Completar ubicación'**
+  String get envioErrorUbicacionAccion;
+
+  /// No description provided for @envioErrorUbicacionNoEncontrada.
+  ///
+  /// In es, this message translates to:
+  /// **'No pudimos abrir la propiedad. Revisa tu conexión y vuelve a intentarlo.'**
+  String get envioErrorUbicacionNoEncontrada;
 
   /// No description provided for @envioErrorVolver.
   ///

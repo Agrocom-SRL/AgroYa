@@ -208,6 +208,7 @@ void main() {
               .having((e) => e.porCampo, 'por campo', {
                 CampoPropiedad.hectareas:
                     'Las hectáreas deben ser mayores que 0.',
+                CampoPropiedad.departamento: 'No existe.',
               })
               .having((e) => e.mensaje, 'mensaje', 'Los datos no son válidos.'),
         ),

@@ -24,6 +24,9 @@ class SolicitudDemo implements SolicitudRepositorio {
   /// cuenta_no_aprobada` del servidor.
   bool cuentaNoAprobada;
 
+  /// Simula el `422` del servidor por un terreno sin departamento o provincia.
+  bool terrenoSinUbicacion = false;
+
   @override
   Future<List<Lote>> lotesDelCliente() async => _almacen.datos.lotes;
 
@@ -49,6 +52,7 @@ class SolicitudDemo implements SolicitudRepositorio {
     if (cuentaNoAprobada) {
       throw const SolicitudCuentaNoAprobada();
     }
+    if (terrenoSinUbicacion) throw const SolicitudTerrenoSinUbicacion();
     final ahora = _almacen.ahora;
     final nueva = Solicitud(
       id: _almacen.nuevoId(),

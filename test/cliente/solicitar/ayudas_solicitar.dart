@@ -1,4 +1,6 @@
 import 'package:agroya/cliente/demo/almacen_demo_cliente.dart';
+import 'package:agroya/cliente/propiedades/data/propiedades_demo.dart';
+import 'package:agroya/cliente/propiedades/domain/propiedad.dart';
 import 'package:agroya/cliente/solicitar/data/solicitud_demo.dart';
 import 'package:agroya/cliente/solicitar/domain/solicitud_repositorio.dart';
 import 'package:agroya/cliente/solicitar/presentation/solicitar_cubit.dart';
@@ -137,6 +139,10 @@ Widget envolver({
   return MultiRepositoryProvider(
     providers: [
       RepositoryProvider<SolicitudRepositorio>.value(value: repositorio),
+      // «Agregar propiedad» lee de aquí el catálogo de ubicaciones.
+      RepositoryProvider<PropiedadesRepositorio>.value(
+        value: PropiedadesDemo(repositorio, latencia: Duration.zero),
+      ),
     ],
     child: BlocProvider(
       create: (_) => FotosTerrenoCubit(

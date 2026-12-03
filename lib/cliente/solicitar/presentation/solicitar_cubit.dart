@@ -95,6 +95,18 @@ class SolicitarCubit extends Cubit<SolicitarEstado> {
   void descartarFallo() =>
       emit(state.copiarCon(falloEnvio: null, mensajeRechazo: null));
 
+  /// La propiedad elegida se corrigió (se le completó la ubicación): queda
+  /// elegida con sus datos nuevos, sin tocar lo demás que escribió el
+  /// cliente, y se vuelve al formulario para publicar.
+  void propiedadCorregida(Lote lote) => emit(
+    state.copiarCon(
+      loteGuardado: lote,
+      lotes: [for (final l in state.lotes) l.id == lote.id ? lote : l],
+      falloEnvio: null,
+      mensajeRechazo: null,
+    ),
+  );
+
   void elegirContacto(int id) => emit(state.copiarCon(contactoId: id));
 
   // ── Paso 1: lote ─────────────────────────────────────────────────────
@@ -365,6 +377,15 @@ class SolicitarCubit extends Cubit<SolicitarEstado> {
       if (isClosed) return;
       emit(
         state.copiarCon(enviando: false, falloEnvio: FalloEnvio.sinConexion),
+      );
+    } on SolicitudTerrenoSinUbicacion catch (e) {
+      if (isClosed) return;
+      emit(
+        state.copiarCon(
+          enviando: false,
+          falloEnvio: FalloEnvio.terrenoSinUbicacion,
+          mensajeRechazo: e.mensaje,
+        ),
       );
     } on SolicitudCuentaNoAprobada catch (e) {
       if (isClosed) return;

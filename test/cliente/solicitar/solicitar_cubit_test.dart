@@ -417,6 +417,47 @@ void main() {
       await c.close();
     });
 
+    test(
+      'un terreno sin ubicación rechazado lleva a completarla y, al '
+      'corregir la propiedad, vuelve al formulario con ella elegida',
+      () async {
+        await completarHastaPrecio(cubit);
+        cubit.cambiarPrecio('120');
+        repo.demo.terrenoSinUbicacion = true;
+        await cubit.avanzar();
+        expect(cubit.state.falloEnvio, FalloEnvio.terrenoSinUbicacion);
+        expect(cubit.state.solicitud, isNull);
+        // No es un bloqueo de cuenta: se puede volver a publicar.
+        expect(cubit.state.bloqueadaPorCuenta, isFalse);
+        final elegido = cubit.state.lote!;
+        cubit.propiedadCorregida(
+          Lote(
+            id: elegido.id,
+            nombre: elegido.nombre,
+            ubicacion: 'Warnes, Santa Cruz',
+            cultivo: elegido.cultivo,
+            hectareas: elegido.hectareas,
+            poligono: elegido.poligono,
+            lugar: const UbicacionTerreno(
+              departamentoCodigo: '07',
+              provinciaCodigo: '0702',
+            ),
+          ),
+        );
+        expect(cubit.state.falloEnvio, isNull);
+        expect(cubit.state.lote!.lugar.provinciaCodigo, '0702');
+        expect(
+          cubit.state.lotes.firstWhere((l) => l.id == elegido.id).lugar,
+          cubit.state.lote!.lugar,
+        );
+        // Sigue en el mismo paso, con lo que había escrito.
+        expect(cubit.state.precioTexto, '120');
+        repo.demo.terrenoSinUbicacion = false;
+        await cubit.publicar();
+        expect(cubit.state.solicitud, isNotNull);
+      },
+    );
+
     test('el 403 del servidor bloquea la publicación con su aviso', () async {
       await completarHastaPrecio(cubit);
       cubit.cambiarPrecio('120');

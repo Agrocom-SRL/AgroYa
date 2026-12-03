@@ -4,6 +4,7 @@ import 'package:agroya/cliente/cuenta/domain/cuenta_repositorio.dart';
 import 'package:agroya/cliente/solicitar/domain/solicitud_repositorio.dart';
 import 'package:decimal/decimal.dart';
 import 'package:agroya/cliente/solicitar/presentation/mapa_solicitud.dart';
+import 'package:agroya/cliente/solicitar/presentation/nueva_propiedad_pantalla.dart';
 import 'package:agroya/cliente/solicitar/presentation/solicitar_cubit.dart';
 import 'package:agroya/cliente/solicitar/presentation/solicitar_estado.dart';
 import 'package:agroya/cliente/solicitar/presentation/solicitar_pantalla.dart';
@@ -14,6 +15,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../propiedades/ayudas_propiedades.dart' show elegirUbicacionPropiedad;
 import 'ayudas_solicitar.dart';
 
 const _telefono = Size(390, 844);
@@ -310,6 +312,44 @@ void main() {
     expect(repo.enviadas, isEmpty);
   });
 
+  testWidgets('terreno sin ubicación: explica y abre la propiedad para '
+      'completarla', (tester) async {
+    prepararPantalla(tester, _telefono);
+    await completarHastaPrecio(cubit);
+    cubit.cambiarPrecio('120');
+    repo.demo.terrenoSinUbicacion = true;
+    await tester.pumpWidget(vista());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(_continuar));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('solicitar-error-envio')), findsOneWidget);
+    expect(find.text('Falta la ubicación de tu propiedad'), findsOneWidget);
+    expect(find.text('Completar ubicación'), findsOneWidget);
+
+    // «Completar ubicación» abre «Editar propiedad» con sus datos.
+    await tester.tap(find.text('Completar ubicación'));
+    await tester.pumpAndSettle();
+    expect(find.byType(NuevaPropiedadPantalla), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('nueva-propiedad-usar-punto')));
+    await tester.pumpAndSettle();
+    expect(find.text('Editar propiedad'), findsOneWidget);
+    await elegirUbicacionPropiedad(
+      tester,
+      departamento: 'La Paz',
+      provincia: 'Murillo',
+    );
+    await tester.ensureVisible(find.byKey(const ValueKey('propiedad-guardar')));
+    await tester.tap(find.byKey(const ValueKey('propiedad-guardar')));
+    await tester.pumpAndSettle();
+
+    // Vuelve al formulario con la propiedad corregida; sin el aviso de error.
+    expect(find.byType(NuevaPropiedadPantalla), findsNothing);
+    expect(find.byKey(const ValueKey('solicitar-error-envio')), findsNothing);
+    expect(cubit.state.lote!.lugar.departamentoCodigo, '02');
+    expect(cubit.state.lote!.lugar.provinciaCodigo, '0201');
+  });
+
   testWidgets('el 403 del servidor deja el formulario con el aviso', (
     tester,
   ) async {
@@ -431,6 +471,7 @@ void main() {
     await tocarEnPagina(find.byKey(const ValueKey('propiedad-cultivo')));
     await tester.tap(find.text('Soya').last);
     await tester.pumpAndSettle();
+    await elegirUbicacionPropiedad(tester);
     await tocarEnPagina(
       find.byKey(const ValueKey('opcion-TipoTerreno.muchosObstaculos')),
     );

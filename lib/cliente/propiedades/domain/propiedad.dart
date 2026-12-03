@@ -2,6 +2,7 @@ import 'package:decimal/decimal.dart';
 
 import '../../../nucleo/marketplace/dominio/dominio.dart';
 import '../../../nucleo/paginacion/pagina_de.dart';
+import '../../../nucleo/ubicacion/domain/catalogo_ubicaciones.dart';
 import '../../solicitar/domain/solicitud_repositorio.dart';
 
 /// Una propiedad del cliente: el terreno donde pide servicios, marcado con
@@ -40,6 +41,7 @@ class Propiedad {
       hectareas: lote.hectareas,
       poligono: lote.poligono,
       fotos: lote.fotos,
+      lugar: lote.lugar,
     ),
     terreno: terreno,
     distanciaKm: distanciaKm,
@@ -49,7 +51,16 @@ class Propiedad {
 
 /// Campos del formulario de una propiedad que el servidor puede rechazar
 /// (`422` por campo de `POST /api/terrenos`).
-enum CampoPropiedad { nombre, hectareas, cultivo, accesos }
+enum CampoPropiedad {
+  nombre,
+  hectareas,
+  cultivo,
+  accesos,
+  departamento,
+  provincia,
+  municipio,
+  comunidad,
+}
 
 /// El servidor rechazó la propiedad: [porCampo] trae el motivo de cada campo
 /// y [mensaje] el general, ambos escritos por el servidor.
@@ -75,6 +86,11 @@ abstract interface class PropiedadesRepositorio {
 
   /// Una propiedad por su id, con sus fotos y su ubicación al día.
   Future<Propiedad> propiedad(String id);
+
+  /// Los departamentos y provincias para elegir la ubicación. Sin catálogo
+  /// (no cargó, sin red) devuelve [CatalogoUbicaciones.vacio]: el formulario
+  /// lo dice y deja reintentar.
+  Future<CatalogoUbicaciones> catalogoUbicaciones();
 
   /// Registra una propiedad nueva y la devuelve con el id del servidor.
   Future<Propiedad> guardar(PropiedadNueva nueva);

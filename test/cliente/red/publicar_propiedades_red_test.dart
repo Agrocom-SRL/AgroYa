@@ -11,6 +11,7 @@ import 'dart:io';
 
 import 'package:agroya/cliente/calificar/data/calificacion_red.dart';
 import 'package:agroya/cliente/propiedades/data/propiedades_red.dart';
+import 'package:agroya/cliente/propiedades/domain/propiedad.dart';
 import 'package:agroya/cliente/red/mapeo_catalogo.dart';
 import 'package:agroya/cliente/red/mapeo_solicitud.dart';
 import 'package:agroya/cliente/solicitar/data/solicitud_red.dart';
@@ -48,6 +49,10 @@ PropiedadNueva _laCanada({String? clave}) => PropiedadNueva(
     cultivo: 'Maíz',
     hectareas: Decimal.parse('45.0000'),
     poligono: const [GeoPunto(-17.3312, -63.1821)],
+    lugar: const UbicacionTerreno(
+      departamentoCodigo: '07',
+      provinciaCodigo: '0702',
+    ),
   ),
   tipoTerreno: TipoTerreno.algunosObstaculos,
   distanciaKm: Decimal.parse('12.5'),
@@ -139,9 +144,15 @@ void main() {
         'geometria',
         'limpieza',
         'distancia_hacienda_km',
+        'departamento_codigo',
+        'provincia_codigo',
       ]) {
         expect(cuerpo[campo], esperado[campo], reason: campo);
       }
+      // Municipio y comunidad viajan siempre: vacíos, como `null`.
+      expect(cuerpo.containsKey('municipio'), isTrue);
+      expect(cuerpo['municipio'], isNull);
+      expect(cuerpo['comunidad'], isNull);
       expect(
         Decimal.parse(cuerpo['hectareas'] as String),
         Decimal.parse(esperado['hectareas'] as String),
@@ -185,6 +196,111 @@ void main() {
       for (final p in enviados) {
         expect((p.cuerpo! as Map)['uuid_cliente'], uuid);
       }
+    });
+  });
+
+  group('PropiedadesRed: ubicación', () {
+    late EntornoRed red;
+    late PropiedadesRed repo;
+
+    setUp(() {
+      red = EntornoRed();
+      repo = PropiedadesRed(red.api, red.http, red.fuente);
+    });
+
+    PropiedadNueva conTextos() => PropiedadNueva(
+      lote: Lote(
+        id: '10',
+        nombre: 'Propiedad La Cañada',
+        ubicacion: 'x',
+        cultivo: 'Maíz',
+        hectareas: Decimal.parse('45'),
+        poligono: const [GeoPunto(-17.3312, -63.1821)],
+        lugar: const UbicacionTerreno(
+          departamentoCodigo: '07',
+          provinciaCodigo: '0702',
+          municipio: ' Warnes ',
+          comunidad: 'Los Álamos',
+        ),
+      ),
+    );
+
+    test('crear y editar envían códigos, municipio y comunidad', () async {
+      red.servidor
+        ..responder(
+          'POST',
+          '/api/terrenos',
+          codigo: 201,
+          cuerpo: _respuesta('terrenos-crear-punto'),
+        )
+        ..responder(
+          'PUT',
+          '/api/terrenos/10',
+          cuerpo: _respuesta('terrenos-crear-punto'),
+        );
+      await repo.guardar(conTextos());
+      await repo.actualizar('10', conTextos());
+      final enviados = [
+        red.servidor.de('POST', '/api/terrenos').single.cuerpo! as Map,
+        red.servidor.de('PUT', '/api/terrenos/10').single.cuerpo! as Map,
+      ];
+      for (final c in enviados) {
+        expect(c['departamento_codigo'], '07');
+        expect(c['provincia_codigo'], '0702');
+        expect(c['municipio'], 'Warnes');
+        expect(c['comunidad'], 'Los Álamos');
+      }
+    });
+
+    test('lee la ubicación del terreno con sus nombres del catálogo', () async {
+      red.servidor
+        ..responder(
+          'GET',
+          '/api/terrenos/10',
+          cuerpo: {
+            'terreno': {
+              ...(_respuesta('terrenos-crear-punto')['terreno'] as Map)
+                  .cast<String, dynamic>(),
+              'municipio': 'Warnes',
+              'comunidad': 'Los Álamos',
+            },
+          },
+        )
+        ..responder(
+          'GET',
+          '/api/catalogos/ubicaciones',
+          cuerpo: ubicacionesJson,
+        );
+      final p = await repo.propiedad('10');
+      expect(p.lote.lugar.departamentoCodigo, '07');
+      expect(p.lote.lugar.provinciaCodigo, '0702');
+      expect(p.lote.lugar.municipio, 'Warnes');
+      expect(p.lote.lugar.comunidad, 'Los Álamos');
+      expect(p.lote.ubicacion, 'Warnes · Warnes, Santa Cruz');
+    });
+
+    test('el 422 de departamento y provincia va por campo', () async {
+      red.servidor.responder(
+        'POST',
+        '/api/terrenos',
+        codigo: 422,
+        cuerpo: {
+          'message': 'Elige un departamento.',
+          'errors': {
+            'departamento_codigo': ['Elige un departamento.'],
+            'provincia_codigo': ['La provincia no es de ese departamento.'],
+          },
+        },
+      );
+      await expectLater(
+        repo.guardar(conTextos()),
+        throwsA(
+          isA<PropiedadRechazada>().having((e) => e.porCampo, 'porCampo', {
+            CampoPropiedad.departamento: 'Elige un departamento.',
+            CampoPropiedad.provincia: 'La provincia no es de ese departamento.',
+          }),
+        ),
+      );
     });
   });
 
@@ -248,6 +364,43 @@ void main() {
       cultivo: 'Soya',
       hectareas: Decimal.parse('118.25'),
       poligono: const [GeoPunto(-17.5, -63.1)],
+    );
+
+    test(
+      'un terreno sin ubicación rechazado al publicar lleva a completarla',
+      () async {
+        red.servidor.responder(
+          'POST',
+          '/api/solicitudes/18/publicar',
+          codigo: 422,
+          cuerpo: {
+            'message': 'El terreno no tiene departamento.',
+            'errors': {
+              'departamento_codigo': ['El terreno no tiene departamento.'],
+            },
+          },
+        );
+        await expectLater(
+          repo.publicar(nueva(lote: guardado)),
+          throwsA(isA<SolicitudTerrenoSinUbicacion>()),
+        );
+        // Otro 422 (p. ej. el precio) sigue siendo un rechazo común.
+        red.servidor.responder(
+          'POST',
+          '/api/solicitudes/18/publicar',
+          codigo: 422,
+          cuerpo: {
+            'message': 'Falta el precio.',
+            'errors': {
+              'precio_ha_propuesto': ['Falta el precio.'],
+            },
+          },
+        );
+        await expectLater(
+          repo.publicar(nueva(lote: guardado, clave: 'otra')),
+          throwsA(isA<OperacionRechazada>()),
+        );
+      },
     );
 
     test('el borrador lleva los campos del ejemplo del contrato', () async {

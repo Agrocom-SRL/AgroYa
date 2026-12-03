@@ -341,6 +341,57 @@ class AppLocalizationsEs extends AppLocalizations {
   String get nuevaPropiedadCultivoPregunta => '¿Qué cultivo tiene?';
 
   @override
+  String get nuevaPropiedadDepartamento => 'Departamento';
+
+  @override
+  String get nuevaPropiedadProvincia => 'Provincia';
+
+  @override
+  String get nuevaPropiedadDepartamentoElegir => 'Elige';
+
+  @override
+  String get nuevaPropiedadProvinciaElegir => 'Elige';
+
+  @override
+  String get nuevaPropiedadProvinciaPrimero => 'Elige primero el departamento';
+
+  @override
+  String get nuevaPropiedadDepartamentoPregunta =>
+      '¿En qué departamento queda?';
+
+  @override
+  String get nuevaPropiedadProvinciaPregunta => '¿En qué provincia queda?';
+
+  @override
+  String get nuevaPropiedadFaltaDepartamento => 'Elige el departamento.';
+
+  @override
+  String get nuevaPropiedadFaltaProvincia => 'Elige la provincia.';
+
+  @override
+  String get nuevaPropiedadMunicipio => 'Municipio';
+
+  @override
+  String get nuevaPropiedadMunicipioEjemplo => 'Cuatro Cañadas';
+
+  @override
+  String get nuevaPropiedadComunidad => 'Comunidad';
+
+  @override
+  String get nuevaPropiedadComunidadEjemplo => 'Los Álamos';
+
+  @override
+  String get nuevaPropiedadUbicacionCargando =>
+      'Cargando departamentos y provincias…';
+
+  @override
+  String get nuevaPropiedadUbicacionError =>
+      'No pudimos cargar los departamentos y provincias. Revisa tu conexión y vuelve a intentarlo: sin la ubicación no se puede guardar la propiedad.';
+
+  @override
+  String get nuevaPropiedadUbicacionReintentar => 'Reintentar';
+
+  @override
   String get nuevaPropiedadTipoTerreno => 'Obstáculos en el terreno';
 
   @override
@@ -831,6 +882,20 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get envioErrorDetalleRechazo =>
       'No pudimos publicarla. Lo que escribiste sigue aquí.';
+
+  @override
+  String get envioErrorUbicacionTitulo => 'Falta la ubicación de tu propiedad';
+
+  @override
+  String get envioErrorUbicacionDetalle =>
+      'Para publicar necesitamos el departamento y la provincia de la propiedad. Complétalos y vuelve a publicar: lo que escribiste sigue aquí.';
+
+  @override
+  String get envioErrorUbicacionAccion => 'Completar ubicación';
+
+  @override
+  String get envioErrorUbicacionNoEncontrada =>
+      'No pudimos abrir la propiedad. Revisa tu conexión y vuelve a intentarlo.';
 
   @override
   String get envioErrorVolver => 'Volver al formulario';

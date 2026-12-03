@@ -100,6 +100,13 @@ class SolicitudRed implements SolicitudRepositorio {
         final r = await _http.enviar('/api/solicitudes/$id/publicar');
         crudo = Map<String, dynamic>.from(r['solicitud'] as Map);
       } on OperacionRechazada catch (e) {
+        // El terreno no tiene departamento o provincia (un terreno viejo): el
+        // servidor lo rechaza y la app lleva a completar la ubicación.
+        if (e.codigo == 422 &&
+            (e.errores.containsKey('departamento_codigo') ||
+                e.errores.containsKey('provincia_codigo'))) {
+          throw SolicitudTerrenoSinUbicacion(e.mensaje);
+        }
         // La cuenta todavía no está aprobada: el servidor no deja publicar
         // (ADR 0046). El borrador queda y se publica cuando la aprueben; la
         // pantalla lo explica con su propio texto.

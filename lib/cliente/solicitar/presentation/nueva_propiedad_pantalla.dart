@@ -64,15 +64,26 @@ class NuevaPropiedadPantalla extends StatelessWidget {
     } on ProviderNotFoundException {
       solicitudes = null;
     }
+    PropiedadesRepositorio? propiedades;
+    try {
+      propiedades = context.read<PropiedadesRepositorio>();
+    } on ProviderNotFoundException {
+      propiedades = null;
+    }
     return BlocProvider(
-      create: (_) => NuevaPropiedadCubit(
-        cultivos:
-            solicitudes?.cultivosSugeridos ?? () async => const <String>[],
-        inicial: MapaPuntosCampo.centroPorDefecto,
-        ubicacionMarcada: l10n.nuevaPropiedadUbicacionMarcada,
-        guardar: alGuardar,
-        editar: editar,
-      )..cargarCultivos(),
+      create: (_) =>
+          NuevaPropiedadCubit(
+              cultivos:
+                  solicitudes?.cultivosSugeridos ??
+                  () async => const <String>[],
+              ubicaciones: propiedades?.catalogoUbicaciones,
+              inicial: MapaPuntosCampo.centroPorDefecto,
+              ubicacionMarcada: l10n.nuevaPropiedadUbicacionMarcada,
+              guardar: alGuardar,
+              editar: editar,
+            )
+            ..cargarCultivos()
+            ..cargarUbicaciones(),
       child: _Vista(editando: editar != null),
     );
   }
@@ -95,6 +106,8 @@ class _VistaState extends State<_Vista> with SingleTickerProviderStateMixin {
   final _hectareas = TextEditingController();
   final _distancia = TextEditingController();
   final _accesos = TextEditingController();
+  final _municipio = TextEditingController();
+  final _comunidad = TextEditingController();
   final _lista = ScrollController();
 
   /// 0 = paso 1 (mapa), 1 = paso 2 (datos): conduce el cambio de página.
@@ -118,6 +131,8 @@ class _VistaState extends State<_Vista> with SingleTickerProviderStateMixin {
       _hectareas.text = e.hectareas;
       _distancia.text = e.distancia;
       _accesos.text = e.accesos;
+      _municipio.text = e.municipio;
+      _comunidad.text = e.comunidad;
     }
   }
 
@@ -132,6 +147,8 @@ class _VistaState extends State<_Vista> with SingleTickerProviderStateMixin {
     _hectareas.dispose();
     _distancia.dispose();
     _accesos.dispose();
+    _municipio.dispose();
+    _comunidad.dispose();
     super.dispose();
   }
 
@@ -156,6 +173,10 @@ class _VistaState extends State<_Vista> with SingleTickerProviderStateMixin {
       e.terreno != _base.terreno ||
       e.distancia != _base.distancia ||
       e.accesos != _base.accesos ||
+      e.departamentoCodigo != _base.departamentoCodigo ||
+      e.provinciaCodigo != _base.provinciaCodigo ||
+      e.municipio != _base.municipio ||
+      e.comunidad != _base.comunidad ||
       e.ubicacion != _base.ubicacion;
 
   bool _hayDatos(NuevaPropiedadEstado e) =>
@@ -163,7 +184,10 @@ class _VistaState extends State<_Vista> with SingleTickerProviderStateMixin {
       e.hectareas.trim().isNotEmpty ||
       e.cultivo != null ||
       e.distancia.trim().isNotEmpty ||
-      e.accesos.trim().isNotEmpty;
+      e.accesos.trim().isNotEmpty ||
+      e.departamentoCodigo != null ||
+      e.municipio.trim().isNotEmpty ||
+      e.comunidad.trim().isNotEmpty;
 
   /// Volver: del paso 2 al 1; del paso 1, salir (confirmando si ya hay algo
   /// escrito).
@@ -199,15 +223,43 @@ class _VistaState extends State<_Vista> with SingleTickerProviderStateMixin {
     navegador.pop();
   }
 
+  /// Primer campo de la ubicación: a él se lleva a quien intenta guardar sin
+  /// elegir departamento o provincia.
+  final _claveUbicacion = GlobalKey();
+
   void _guardar(NuevaPropiedadEstado estado) {
     if (!estado.completa) {
       setState(() => _intento = true);
-      if (_lista.hasClients) {
-        _lista.animateTo(
-          0,
-          duration: MovimientoCampo.duracion(context, MovimientoCampo.rapida),
+      final duracion = MovimientoCampo.duracion(
+        context,
+        MovimientoCampo.rapida,
+      );
+      // Si ya están nombre, hectáreas y cultivo, lo que falta es la
+      // ubicación, más abajo: se lleva a ella en vez de volver arriba.
+      final faltaSoloUbicacion =
+          estado.nombre.trim().isNotEmpty &&
+          estado.hectareasValidas != null &&
+          !estado.faltaCultivo &&
+          !estado.distanciaInvalida;
+      final ubicacion = _claveUbicacion.currentContext;
+      if (faltaSoloUbicacion && ubicacion != null) {
+        Scrollable.ensureVisible(
+          ubicacion,
+          duration: duracion,
           curve: MovimientoCampo.entrada,
         );
+      } else if (_lista.hasClients) {
+        // Con «reducir movimiento» la duración es cero y `animateTo` no
+        // la admite: se salta.
+        if (duracion == Duration.zero) {
+          _lista.jumpTo(0);
+        } else {
+          _lista.animateTo(
+            0,
+            duration: duracion,
+            curve: MovimientoCampo.entrada,
+          );
+        }
       }
       return;
     }
@@ -234,6 +286,126 @@ class _VistaState extends State<_Vista> with SingleTickerProviderStateMixin {
       ],
     );
     if (elegido != null) cubit.elegirCultivo(elegido);
+  }
+
+  Future<void> _elegirDepartamento(NuevaPropiedadEstado estado) async {
+    final cubit = context.read<NuevaPropiedadCubit>();
+    final l10n = AppLocalizations.of(context);
+    final elegido = await mostrarSelectorOpcionesCampo<String>(
+      context: context,
+      titulo: l10n.nuevaPropiedadDepartamentoPregunta,
+      seleccionado: estado.departamentoCodigo,
+      opciones: [
+        for (final d in estado.catalogo.departamentos.entries)
+          OpcionHojaCampo(valor: d.key, texto: d.value),
+      ],
+    );
+    if (elegido != null) cubit.elegirDepartamento(elegido);
+  }
+
+  Future<void> _elegirProvincia(NuevaPropiedadEstado estado) async {
+    final cubit = context.read<NuevaPropiedadCubit>();
+    final l10n = AppLocalizations.of(context);
+    final elegido = await mostrarSelectorOpcionesCampo<String>(
+      context: context,
+      titulo: l10n.nuevaPropiedadProvinciaPregunta,
+      seleccionado: estado.provinciaCodigo,
+      opciones: [
+        for (final p
+            in estado.catalogo.provinciasDe(estado.departamentoCodigo).entries)
+          OpcionHojaCampo(valor: p.key, texto: p.value),
+      ],
+    );
+    if (elegido != null) cubit.elegirProvincia(elegido);
+  }
+
+  /// Departamento y provincia (obligatorios) con municipio y comunidad
+  /// (texto libre): dónde queda la propiedad. Mientras el catálogo carga o
+  /// si falla, en su lugar va el estado con su salida.
+  List<Widget> _ubicacion(
+    BuildContext context,
+    NuevaPropiedadEstado estado,
+    NuevaPropiedadCubit cubit,
+  ) {
+    final l10n = AppLocalizations.of(context);
+    final selectores = switch (estado.cargaUbicaciones) {
+      CargaUbicaciones.cargando => [
+        _UbicacionCargando(texto: l10n.nuevaPropiedadUbicacionCargando),
+      ],
+      CargaUbicaciones.error => [
+        _UbicacionError(
+          mensaje: l10n.nuevaPropiedadUbicacionError,
+          reintentar: l10n.nuevaPropiedadUbicacionReintentar,
+          alReintentar: cubit.cargarUbicaciones,
+        ),
+      ],
+      CargaUbicaciones.lista => [
+        CampoSelectorCampo(
+          key: const ValueKey('propiedad-departamento'),
+          etiqueta: l10n.nuevaPropiedadDepartamento,
+          valor: estado.catalogo.nombreDepartamento(estado.departamentoCodigo),
+          marcador: l10n.nuevaPropiedadDepartamentoElegir,
+          error:
+              estado.errores[CampoPropiedad.departamento] ??
+              (_intento && estado.faltaDepartamento
+                  ? l10n.nuevaPropiedadFaltaDepartamento
+                  : null),
+          onTap: () => _elegirDepartamento(estado),
+        ),
+        const SizedBox(height: EspaciadoCampo.l),
+        CampoSelectorCampo(
+          key: const ValueKey('propiedad-provincia'),
+          etiqueta: l10n.nuevaPropiedadProvincia,
+          valor: estado.catalogo.nombreProvincia(estado.provinciaCodigo),
+          marcador: estado.departamentoCodigo == null
+              ? l10n.nuevaPropiedadProvinciaPrimero
+              : l10n.nuevaPropiedadProvinciaElegir,
+          error:
+              estado.errores[CampoPropiedad.provincia] ??
+              (_intento && !estado.faltaDepartamento && estado.faltaProvincia
+                  ? l10n.nuevaPropiedadFaltaProvincia
+                  : null),
+          onTap: estado.departamentoCodigo == null
+              ? null
+              : () => _elegirProvincia(estado),
+        ),
+      ],
+    };
+    return [
+      KeyedSubtree(
+        key: _claveUbicacion,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: selectores,
+        ),
+      ),
+      const SizedBox(height: EspaciadoCampo.l),
+      CampoFormularioMarketplace(
+        key: const ValueKey('propiedad-municipio'),
+        etiqueta: l10n.nuevaPropiedadMunicipio,
+        opcional: true,
+        controller: _municipio,
+        marcador: l10n.nuevaPropiedadMunicipioEjemplo,
+        textCapitalization: TextCapitalization.words,
+        textInputAction: TextInputAction.next,
+        inputFormatters: [LengthLimitingTextInputFormatter(100)],
+        onChanged: cubit.cambiarMunicipio,
+        errorServidor: estado.errores[CampoPropiedad.municipio],
+      ),
+      const SizedBox(height: EspaciadoCampo.l),
+      CampoFormularioMarketplace(
+        key: const ValueKey('propiedad-comunidad'),
+        etiqueta: l10n.nuevaPropiedadComunidad,
+        opcional: true,
+        controller: _comunidad,
+        marcador: l10n.nuevaPropiedadComunidadEjemplo,
+        textCapitalization: TextCapitalization.words,
+        textInputAction: TextInputAction.next,
+        inputFormatters: [LengthLimitingTextInputFormatter(100)],
+        onChanged: cubit.cambiarComunidad,
+        errorServidor: estado.errores[CampoPropiedad.comunidad],
+      ),
+    ];
   }
 
   /// Los campos del formulario del paso 2; lo que falta se marca tras el
@@ -319,6 +491,8 @@ class _VistaState extends State<_Vista> with SingleTickerProviderStateMixin {
         const SizedBox(height: EspaciadoCampo.l),
         cultivo,
       ],
+      const SizedBox(height: EspaciadoCampo.l),
+      ..._ubicacion(context, estado, cubit),
       const SizedBox(height: EspaciadoCampo.l),
       _Terreno(elegido: estado.terreno, alElegir: cubit.elegirTerreno),
       const SizedBox(height: EspaciadoCampo.l),
@@ -855,6 +1029,80 @@ class _Miniatura extends StatelessWidget {
             texto: l10n.nuevaPropiedadCambiarUbicacion,
             icono: Icons.edit_location_alt_outlined,
             onPressed: alCambiar,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// El catálogo de departamentos y provincias está cargando.
+class _UbicacionCargando extends StatelessWidget {
+  const _UbicacionCargando({required this.texto});
+
+  final String texto;
+
+  @override
+  Widget build(BuildContext context) {
+    final paleta = context.paleta;
+    return Semantics(
+      liveRegion: true,
+      label: texto,
+      excludeSemantics: true,
+      child: Row(
+        key: const ValueKey('propiedad-ubicacion-cargando'),
+        children: [
+          const SizedBox(
+            width: 20,
+            height: 20,
+            child: CircularProgressIndicator(strokeWidth: 2.5),
+          ),
+          const SizedBox(width: EspaciadoCampo.m),
+          Expanded(
+            child: Text(
+              texto,
+              style: TipografiaCampo.ayuda.copyWith(
+                color: paleta.textoSecundario,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// El catálogo no cargó: dice qué pasó y deja reintentar.
+class _UbicacionError extends StatelessWidget {
+  const _UbicacionError({
+    required this.mensaje,
+    required this.reintentar,
+    required this.alReintentar,
+  });
+
+  final String mensaje;
+  final String reintentar;
+  final VoidCallback alReintentar;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      key: const ValueKey('propiedad-ubicacion-error'),
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        AvisoMarketplace(
+          mensaje: mensaje,
+          tono: TonoAviso.alerta,
+          icono: Icons.wifi_off_rounded,
+        ),
+        const SizedBox(height: EspaciadoCampo.s),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: BotonSecundarioCampo(
+            key: const ValueKey('propiedad-ubicacion-reintentar'),
+            texto: reintentar,
+            icono: Icons.refresh_rounded,
+            onPressed: alReintentar,
           ),
         ),
       ],
