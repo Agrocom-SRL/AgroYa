@@ -75,6 +75,16 @@ class SolicitudSinConexion implements Exception {
   const SolicitudSinConexion();
 }
 
+/// El servidor no deja publicar porque el terreno no tiene departamento y
+/// provincia (o no son coherentes): `422` sobre `departamento_codigo` o
+/// `provincia_codigo`. La app no lo decide: lleva a completar la ubicación
+/// de la propiedad. [mensaje] es el del servidor.
+class SolicitudTerrenoSinUbicacion implements Exception {
+  const SolicitudTerrenoSinUbicacion([this.mensaje]);
+
+  final String? mensaje;
+}
+
 /// El servidor no deja publicar porque la cuenta todavía no está aprobada
 /// (`403 cuenta_no_aprobada`, ADR 0046). La app no lo decide: lo muestra.
 class SolicitudCuentaNoAprobada implements Exception {

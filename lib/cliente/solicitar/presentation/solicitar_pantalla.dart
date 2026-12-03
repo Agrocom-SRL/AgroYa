@@ -5,7 +5,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../l10n/app_localizations.dart';
-import '../../../nucleo/marketplace/dominio/dominio.dart' show Lote;
+import '../../../nucleo/marketplace/dominio/dominio.dart'
+    show FallaMarketplace, Lote;
 import '../../../nucleo/marketplace/foto_preparador.dart';
 import '../../../nucleo/marketplace/terrenos/fotos_terreno_repositorio.dart';
 import '../../../nucleo/marketplace/terrenos/presentation/fotos_terreno_cubit.dart';
@@ -18,6 +19,7 @@ import '../../../nucleo/ui/tipografia_campo.dart';
 import '../../../nucleo/ui/tokens_campo.dart';
 import '../../contactos/domain/contactos_repositorio.dart';
 import '../../cuenta/domain/cuenta_repositorio.dart' show EstadoCuentaCliente;
+import '../../propiedades/domain/propiedad.dart';
 import '../../solicitudes/domain/solicitud.dart';
 import '../domain/solicitud_repositorio.dart';
 import 'confirmacion_publicada.dart';
@@ -194,15 +196,23 @@ class _VistaSolicitar extends StatelessWidget {
             child: EstadoErrorMarketplace(
               key: const ValueKey('solicitar-error-envio'),
               sinConexion: fallo == FalloEnvio.sinConexion,
-              titulo: t.envioErrorTitulo,
+              titulo: fallo == FalloEnvio.terrenoSinUbicacion
+                  ? t.envioErrorUbicacionTitulo
+                  : t.envioErrorTitulo,
               detalle: switch (fallo) {
                 FalloEnvio.sinConexion => t.envioErrorDetalleSinRed,
+                FalloEnvio.terrenoSinUbicacion => t.envioErrorUbicacionDetalle,
                 FalloEnvio.rechazado =>
                   estado.mensajeRechazo ?? t.envioErrorDetalleRechazo,
                 FalloEnvio.cuentaNoAprobada ||
                 FalloEnvio.desconocido => t.envioErrorDetalleRechazo,
               },
-              onReintentar: cubit.publicar,
+              etiquetaReintentar: fallo == FalloEnvio.terrenoSinUbicacion
+                  ? t.envioErrorUbicacionAccion
+                  : null,
+              onReintentar: fallo == FalloEnvio.terrenoSinUbicacion
+                  ? () => _completarUbicacion(context, estado)
+                  : cubit.publicar,
               etiquetaSecundaria: t.envioErrorVolver,
               onSecundaria: cubit.descartarFallo,
             ),
@@ -274,6 +284,44 @@ Widget _mapa(
     editable: editable,
     alSeleccionar: cubit.elegirLote,
   );
+}
+
+/// El servidor pidió la ubicación de la propiedad elegida: abre «Editar
+/// propiedad» con sus datos. Al guardar, la propiedad queda elegida con su
+/// ubicación y se vuelve al formulario para publicar.
+Future<void> _completarUbicacion(
+  BuildContext context,
+  SolicitarEstado estado,
+) async {
+  final lote = estado.lote;
+  if (lote == null) return;
+  final cubit = context.read<SolicitarCubit>();
+  final repositorio = context.read<PropiedadesRepositorio>();
+  final navegador = Navigator.of(context);
+  final mensajes = ScaffoldMessenger.of(context);
+  final mensajeError = AppLocalizations.of(
+    context,
+  ).envioErrorUbicacionNoEncontrada;
+  final Propiedad propiedad;
+  try {
+    propiedad = await repositorio.propiedad(lote.id);
+  } on FallaMarketplace {
+    mensajes.showSnackBar(SnackBar(content: Text(mensajeError)));
+    return;
+  }
+  Propiedad? guardada;
+  final datos = await navegador.push<PropiedadNueva>(
+    MaterialPageRoute<PropiedadNueva>(
+      builder: (_) => NuevaPropiedadPantalla(
+        editar: propiedad,
+        alGuardar: (n) async =>
+            guardada = await repositorio.actualizar(propiedad.id, n),
+      ),
+    ),
+  );
+  final nueva = guardada;
+  if (datos == null || nueva == null || cubit.isClosed) return;
+  cubit.propiedadCorregida(nueva.lote);
 }
 
 /// Abre «Agregar propiedad» en su página y deja elegida la que se guarde.

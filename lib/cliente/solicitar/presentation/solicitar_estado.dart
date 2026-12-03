@@ -21,7 +21,15 @@ enum CargaSolicitud { cargando, lista, error }
 
 /// Por qué no salió la solicitud. [cuentaNoAprobada] no es una pantalla de
 /// error: deja el formulario con la publicación bloqueada y su aviso.
-enum FalloEnvio { sinConexion, rechazado, cuentaNoAprobada, desconocido }
+/// [terrenoSinUbicacion]: el servidor pide completar el departamento y la
+/// provincia de la propiedad.
+enum FalloEnvio {
+  sinConexion,
+  rechazado,
+  cuentaNoAprobada,
+  terrenoSinUbicacion,
+  desconocido,
+}
 
 const _sinCambio = Object();
 

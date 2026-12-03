@@ -113,6 +113,7 @@ class ClienteHttp {
         mensajeDeServidor(e.codigo, e.cuerpo),
         codigo: e.codigo,
         motivo: codigoDeError(e.cuerpo),
+        errores: e.codigo == 422 ? erroresPorCampo(e.cuerpo) : const {},
       );
     } on ApiExcepcionDesconocida {
       throw const OperacionRechazada(_mensajeGenerico);
