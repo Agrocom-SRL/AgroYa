@@ -565,7 +565,11 @@ void main() {
     testWidgets('el correo de respaldo es obligatorio en el primer paso', (
       tester,
     ) async {
-      await _montar(tester, registro(_AccesoOperador()), flavor: Flavor.operador);
+      await _montar(
+        tester,
+        registro(_AccesoOperador()),
+        flavor: Flavor.operador,
+      );
       await _tocar(tester, find.text('Continuar'));
       expect(find.text('Escribe un correo de respaldo.'), findsOneWidget);
       expect(find.text('1 de 3'), findsOneWidget);

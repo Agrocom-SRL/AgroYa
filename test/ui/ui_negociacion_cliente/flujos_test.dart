@@ -513,56 +513,57 @@ void main() {
       expect(find.text('2 de 2'), findsOneWidget);
     });
 
-    testWidgets('cada operador es una letra; la primera tarjeta va desplegada', (
-      tester,
-    ) async {
-      await abrirOfertas(tester);
-      expect(find.text('3 ofertas'), findsOneWidget);
-      // Orden recomendado: el propio de Agrocom primero y luego por
-      // calificación. La letra sigue ese orden de llegada.
-      expect(enTarjeta('of-4101-a', find.text('Operador A')), findsOneWidget);
-      expect(enTarjeta('of-4101-c', find.text('Operador B')), findsOneWidget);
-      expect(enTarjeta('of-4101-b', find.text('Operador C')), findsOneWidget);
-      expect(
-        enTarjeta('of-4101-a', find.text('Propio de Agrocom')),
-        findsOneWidget,
-      );
-      expect(
-        enTarjeta('of-4101-a', find.text('Aceptó tu precio')),
-        findsOneWidget,
-      );
-      expect(
-        enTarjeta('of-4101-c', find.text('Te contraofertó · ronda 1')),
-        findsOneWidget,
-      );
-      expect(
-        enTarjeta('of-4101-b', find.textContaining('Bs 104')),
-        findsOneWidget,
-      );
-      expect(
-        enTarjeta(
-          'of-4101-a',
-          find.textContaining('Bs 110', findRichText: true),
-        ),
-        findsWidgets,
-      );
-      expect(find.byKey(const ValueKey('aceptar-of-4101-a')), findsOneWidget);
-      expect(find.byKey(const ValueKey('aceptar-of-4101-c')), findsNothing);
-      expect(
-        find.byKey(const ValueKey('ver-oferta-of-4101-c')),
-        findsOneWidget,
-      );
-      // Tocar otra la despliega y pliega la anterior.
-      await tester.tap(find.byKey(const ValueKey('ver-oferta-of-4101-b')));
-      await asentar(tester);
-      expect(find.byKey(const ValueKey('aceptar-of-4101-b')), findsOneWidget);
-      expect(find.byKey(const ValueKey('aceptar-of-4101-a')), findsNothing);
-      expect(find.textContaining('menos que tu precio'), findsOneWidget);
-      expect(
-        find.byKey(const ValueKey('ofertas-nota-privacidad')),
-        findsOneWidget,
-      );
-    });
+    testWidgets(
+      'cada operador es una letra; la primera tarjeta va desplegada',
+      (tester) async {
+        await abrirOfertas(tester);
+        expect(find.text('3 ofertas'), findsOneWidget);
+        // Orden recomendado: el propio de Agrocom primero y luego por
+        // calificación. La letra sigue ese orden de llegada.
+        expect(enTarjeta('of-4101-a', find.text('Operador A')), findsOneWidget);
+        expect(enTarjeta('of-4101-c', find.text('Operador B')), findsOneWidget);
+        expect(enTarjeta('of-4101-b', find.text('Operador C')), findsOneWidget);
+        expect(
+          enTarjeta('of-4101-a', find.text('Propio de Agrocom')),
+          findsOneWidget,
+        );
+        expect(
+          enTarjeta('of-4101-a', find.text('Aceptó tu precio')),
+          findsOneWidget,
+        );
+        expect(
+          enTarjeta('of-4101-c', find.text('Te contraofertó · ronda 1')),
+          findsOneWidget,
+        );
+        expect(
+          enTarjeta('of-4101-b', find.textContaining('Bs 104')),
+          findsOneWidget,
+        );
+        expect(
+          enTarjeta(
+            'of-4101-a',
+            find.textContaining('Bs 110', findRichText: true),
+          ),
+          findsWidgets,
+        );
+        expect(find.byKey(const ValueKey('aceptar-of-4101-a')), findsOneWidget);
+        expect(find.byKey(const ValueKey('aceptar-of-4101-c')), findsNothing);
+        expect(
+          find.byKey(const ValueKey('ver-oferta-of-4101-c')),
+          findsOneWidget,
+        );
+        // Tocar otra la despliega y pliega la anterior.
+        await tester.tap(find.byKey(const ValueKey('ver-oferta-of-4101-b')));
+        await asentar(tester);
+        expect(find.byKey(const ValueKey('aceptar-of-4101-b')), findsOneWidget);
+        expect(find.byKey(const ValueKey('aceptar-of-4101-a')), findsNothing);
+        expect(find.textContaining('menos que tu precio'), findsOneWidget);
+        expect(
+          find.byKey(const ValueKey('ofertas-nota-privacidad')),
+          findsOneWidget,
+        );
+      },
+    );
 
     testWidgets(
       'antes de adjudicar no muestra nombre, teléfono ni foto del operador',
@@ -761,7 +762,10 @@ void main() {
         expect(nueva.precioHa, Decimal.fromInt(116));
         expect(nueva.justificacionPrecio, 'Es mi tope');
         expect(find.byKey(const ValueKey('aviso-respuesta')), findsOneWidget);
-        expect(find.text('Esperando la respuesta de Operador B'), findsOneWidget);
+        expect(
+          find.text('Esperando la respuesta de Operador B'),
+          findsOneWidget,
+        );
         // La letra va en la cabecera de la tarjeta y en su historial de
         // rondas.
         expect(enTarjeta(nueva.id, find.text('Operador B')), findsNWidgets(2));

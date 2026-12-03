@@ -34,7 +34,8 @@ abstract final class ImagenesCampo {
   static const String equipoDron = 'assets/imagenes/fondo_equipo_dron.jpg';
 
   /// Fondo de la cabecera del perfil del operador (dron y control remoto).
-  static const String perfilOperador = 'assets/imagenes/perfil_operador_dron.jpg';
+  static const String perfilOperador =
+      'assets/imagenes/perfil_operador_dron.jpg';
 
   /// Dron pulverizando frente a la montaña, apaisada — tarjeta destacada del
   /// inicio del cliente (la solicitud en curso).

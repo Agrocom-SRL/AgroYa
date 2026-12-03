@@ -560,7 +560,9 @@ void main() {
           await _golden(tester, 'ingreso_operador_${nombre}_$t');
         });
 
-        testWidgets('registro del operador, paso 1, $nombre $t', (tester) async {
+        testWidgets('registro del operador, paso 1, $nombre $t', (
+          tester,
+        ) async {
           await _montar(
             tester,
             _registro(),

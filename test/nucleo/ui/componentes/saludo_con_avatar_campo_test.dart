@@ -108,7 +108,10 @@ void main() {
   test('el nombre en verde alcanza 4,5:1 sobre los fondos reales', () {
     const tesela = Color(0xFFFFFFFF);
     // Claro (cliente y operador): sobre el fondo y sobre el mapa con su velo.
-    for (final paleta in [PaletaCampo.claroCliente, PaletaCampo.claroOperador]) {
+    for (final paleta in [
+      PaletaCampo.claroCliente,
+      PaletaCampo.claroOperador,
+    ]) {
       expect(
         ContrasteWcag.ratio(paleta.acentoTexto, paleta.fondo),
         greaterThanOrEqualTo(ContrasteWcag.aaTexto),

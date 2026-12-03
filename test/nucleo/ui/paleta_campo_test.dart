@@ -216,68 +216,71 @@ void main() {
     }
   });
 
-  test('el claro del operador cumple AAA en el texto neutro y semántico y usa el '
-      'verde del cliente (ADR 0029)', () {
-    final p = PaletaCampo.claroOperador;
-    // [ambar] queda fuera a propósito: es un relleno (CTA, banner), nunca
-    // texto (igual que en sistema-visual.md §2); su par de texto es
-    // [sobreAmbar], comprobado más abajo junto al resto de los contenedores.
-    for (final base in [
-      p.fondo,
-      p.superficie,
-      p.superficieElevada,
-      p.superficie2,
-    ]) {
-      for (final color in [
-        p.texto,
-        p.textoSecundario,
-        p.alerta,
-        p.error,
-        p.info,
+  test(
+    'el claro del operador cumple AAA en el texto neutro y semántico y usa el '
+    'verde del cliente (ADR 0029)',
+    () {
+      final p = PaletaCampo.claroOperador;
+      // [ambar] queda fuera a propósito: es un relleno (CTA, banner), nunca
+      // texto (igual que en sistema-visual.md §2); su par de texto es
+      // [sobreAmbar], comprobado más abajo junto al resto de los contenedores.
+      for (final base in [
+        p.fondo,
+        p.superficie,
+        p.superficieElevada,
+        p.superficie2,
       ]) {
-        expect(
-          ContrasteWcag.ratio(color, base),
-          greaterThanOrEqualTo(ContrasteWcag.aaaTexto),
-          reason: '$color sobre $base',
-        );
+        for (final color in [
+          p.texto,
+          p.textoSecundario,
+          p.alerta,
+          p.error,
+          p.info,
+        ]) {
+          expect(
+            ContrasteWcag.ratio(color, base),
+            greaterThanOrEqualTo(ContrasteWcag.aaaTexto),
+            reason: '$color sobre $base',
+          );
+        }
+        // El verde es el del cliente (green-700) por decisión del dueño
+        // (2026-11-30, ADR 0029): una sola identidad en las dos apps. Mide
+        // AA (≥ 4,5:1), no AAA; el oscuro de campo sigue siendo AAA.
+        for (final color in [p.acentoTexto, p.exito]) {
+          expect(
+            ContrasteWcag.ratio(color, base),
+            greaterThanOrEqualTo(ContrasteWcag.aaTexto),
+            reason: '$color sobre $base',
+          );
+        }
       }
-      // El verde es el del cliente (green-700) por decisión del dueño
-      // (2026-11-30, ADR 0029): una sola identidad en las dos apps. Mide
-      // AA (≥ 4,5:1), no AAA; el oscuro de campo sigue siendo AAA.
-      for (final color in [p.acentoTexto, p.exito]) {
-        expect(
-          ContrasteWcag.ratio(color, base),
-          greaterThanOrEqualTo(ContrasteWcag.aaTexto),
-          reason: '$color sobre $base',
-        );
-      }
-    }
-    expect(p.acento, PaletaCampo.claroCliente.acento);
-    expect(p.cabecera, PaletaCampo.claroCliente.cabecera);
-    expect(
-      ContrasteWcag.ratio(p.sobreAcento, p.acento),
-      greaterThanOrEqualTo(ContrasteWcag.aaTexto),
-    );
-    // Bonus ya presente en el handoff del cliente: el grafito sobre ámbar
-    // también llega a AAA, aunque el test general solo le exige AA.
-    expect(
-      ContrasteWcag.ratio(p.sobreAmbar, p.ambar),
-      greaterThanOrEqualTo(ContrasteWcag.aaaTexto),
-    );
-    final contenedores = {
-      'contenedor del acento': (p.sobreAcentoContenedor, p.acentoContenedor),
-      'contenedor ámbar': (p.sobreAmbarContenedor, p.ambarContenedor),
-      'contenedor info': (p.sobreInfoContenedor, p.infoContenedor),
-      'contenedor error': (p.sobreErrorContenedor, p.errorContenedor),
-    };
-    contenedores.forEach((nombre, par) {
+      expect(p.acento, PaletaCampo.claroCliente.acento);
+      expect(p.cabecera, PaletaCampo.claroCliente.cabecera);
       expect(
-        ContrasteWcag.ratio(par.$1, par.$2),
-        greaterThanOrEqualTo(ContrasteWcag.aaaTexto),
-        reason: nombre,
+        ContrasteWcag.ratio(p.sobreAcento, p.acento),
+        greaterThanOrEqualTo(ContrasteWcag.aaTexto),
       );
-    });
-  });
+      // Bonus ya presente en el handoff del cliente: el grafito sobre ámbar
+      // también llega a AAA, aunque el test general solo le exige AA.
+      expect(
+        ContrasteWcag.ratio(p.sobreAmbar, p.ambar),
+        greaterThanOrEqualTo(ContrasteWcag.aaaTexto),
+      );
+      final contenedores = {
+        'contenedor del acento': (p.sobreAcentoContenedor, p.acentoContenedor),
+        'contenedor ámbar': (p.sobreAmbarContenedor, p.ambarContenedor),
+        'contenedor info': (p.sobreInfoContenedor, p.infoContenedor),
+        'contenedor error': (p.sobreErrorContenedor, p.errorContenedor),
+      };
+      contenedores.forEach((nombre, par) {
+        expect(
+          ContrasteWcag.ratio(par.$1, par.$2),
+          greaterThanOrEqualTo(ContrasteWcag.aaaTexto),
+          reason: nombre,
+        );
+      });
+    },
+  );
 
   test(
     'el texto secundario del claro cumple AA sobre el fondo del handoff',

@@ -226,7 +226,9 @@ class _Cuerpo extends StatelessWidget {
                 for (final r in estado.rondas)
                   RondaHistorialCampo(
                     numero: r.numero,
-                    autor: r.delOperador ? AutorRonda.operador : AutorRonda.cliente,
+                    autor: r.delOperador
+                        ? AutorRonda.operador
+                        : AutorRonda.cliente,
                     quien: r.delOperador
                         ? l10n.proveedorNegociacionQuienTu
                         : l10n.proveedorNegociacionQuienCliente,

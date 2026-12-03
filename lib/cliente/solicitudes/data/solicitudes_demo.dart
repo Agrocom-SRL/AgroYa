@@ -29,7 +29,9 @@ class SolicitudesDemo implements SolicitudesRepositorio {
   /// solicitud que ya tiene operador.
   Solicitud _conFoto(Solicitud s) {
     final nombre = s.nombreProveedor;
-    if (fotoOperador == null || nombre == null || !s.estado.conOperador) return s;
+    if (fotoOperador == null || nombre == null || !s.estado.conOperador) {
+      return s;
+    }
     return s.copiarCon(fotoProveedorUrl: fotoOperador!(nombre));
   }
 

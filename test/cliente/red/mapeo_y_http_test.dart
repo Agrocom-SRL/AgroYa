@@ -178,21 +178,24 @@ void main() {
       expect(o.proveedor.capacidadLitros, Decimal.parse('40'));
     });
 
-    test('una oferta vigente espera al cliente solo si la hizo el operador', () {
-      final ahora = DateTime.utc(2026, 11, 24, 12);
-      final delOperador = MapeoSolicitud.oferta(ofertaJson());
-      final delCliente = MapeoSolicitud.oferta(
-        ofertaJson(autor: 'cliente', numero: 2),
-      );
-      final vencida = MapeoSolicitud.oferta(
-        ofertaJson(venceEn: '2026-11-24T11:00:00+00:00'),
-      );
-      expect(delOperador.esperaAlCliente(ahora), isTrue);
-      expect(delCliente.esperaAlCliente(ahora), isFalse);
-      expect(delCliente.esperaAlOperador(ahora), isTrue);
-      expect(vencida.esperaAlCliente(ahora), isFalse);
-      expect(vencida.restante(ahora), Duration.zero);
-    });
+    test(
+      'una oferta vigente espera al cliente solo si la hizo el operador',
+      () {
+        final ahora = DateTime.utc(2026, 11, 24, 12);
+        final delOperador = MapeoSolicitud.oferta(ofertaJson());
+        final delCliente = MapeoSolicitud.oferta(
+          ofertaJson(autor: 'cliente', numero: 2),
+        );
+        final vencida = MapeoSolicitud.oferta(
+          ofertaJson(venceEn: '2026-11-24T11:00:00+00:00'),
+        );
+        expect(delOperador.esperaAlCliente(ahora), isTrue);
+        expect(delCliente.esperaAlCliente(ahora), isFalse);
+        expect(delCliente.esperaAlOperador(ahora), isTrue);
+        expect(vencida.esperaAlCliente(ahora), isFalse);
+        expect(vencida.restante(ahora), Duration.zero);
+      },
+    );
 
     test('el tipo de aplicación sale del producto escrito', () {
       expect(MapeoSolicitud.tipoAplicacion('Glifosato 480 SL'), 'herbicida');

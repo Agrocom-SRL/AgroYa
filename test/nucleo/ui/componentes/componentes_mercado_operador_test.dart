@@ -40,18 +40,19 @@ PaletaCampo _paleta(WidgetTester tester, Finder f) => tester.element(f).paleta;
 
 void main() {
   group('BotonSecundarioCampo(enAcento)', () {
-    testWidgets('en el operador, por omisión el texto va en el tono principal', (
-      tester,
-    ) async {
-      await tester.pumpWidget(
-        _app(BotonSecundarioCampo(texto: 'Neutro', onPressed: () {})),
-      );
-      final estilo = tester
-          .widget<OutlinedButton>(find.byType(OutlinedButton))
-          .style!;
-      final paleta = _paleta(tester, find.byType(OutlinedButton));
-      expect(estilo.foregroundColor!.resolve({}), paleta.texto);
-    });
+    testWidgets(
+      'en el operador, por omisión el texto va en el tono principal',
+      (tester) async {
+        await tester.pumpWidget(
+          _app(BotonSecundarioCampo(texto: 'Neutro', onPressed: () {})),
+        );
+        final estilo = tester
+            .widget<OutlinedButton>(find.byType(OutlinedButton))
+            .style!;
+        final paleta = _paleta(tester, find.byType(OutlinedButton));
+        expect(estilo.foregroundColor!.resolve({}), paleta.texto);
+      },
+    );
 
     testWidgets('con enAcento va en verde, con borde de 1,5', (tester) async {
       await tester.pumpWidget(
@@ -100,7 +101,9 @@ void main() {
       expect(accion.left, greaterThan(titulo.right));
     });
 
-    testWidgets('la flecha de volver toma el lado del operador', (tester) async {
+    testWidgets('la flecha de volver toma el lado del operador', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         _app(
           CabeceraVerdeCampo(

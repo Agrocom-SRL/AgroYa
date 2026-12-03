@@ -12,7 +12,9 @@ void main() {
   binding;
   ConfiguracionMapa.teselas = false;
   testWidgets('operador: recorrido de capturas', (t) async {
-    await t.pumpWidget(AppOperadorDemo(dependencias: DependenciasOperador.demo()));
+    await t.pumpWidget(
+      AppOperadorDemo(dependencias: DependenciasOperador.demo()),
+    );
     await captura(t, 'operador_01_mapa', ms: 1500);
     for (final (indice, destino) in [
       (2, 'ofertas'),

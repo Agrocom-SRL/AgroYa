@@ -3,8 +3,7 @@ import 'package:agroya/nucleo/api/marketplace_http.dart';
 import 'package:agroya/nucleo/marketplace/dominio/dominio.dart'
     show EstadoAprobacion;
 import 'package:agroya/nucleo/marketplace/dominio/falla.dart';
-import 'package:agroya/nucleo/marketplace/foto_preparador.dart'
-    show OrigenFoto;
+import 'package:agroya/nucleo/marketplace/foto_preparador.dart' show OrigenFoto;
 import 'package:agroya/nucleo/marketplace/proveedor/cuenta/data/cuenta_proveedor_demo.dart';
 import 'package:agroya/nucleo/marketplace/proveedor/cuenta/data/cuenta_proveedor_red.dart';
 import 'package:agroya/nucleo/marketplace/proveedor/cuenta/domain/cuenta_proveedor.dart';

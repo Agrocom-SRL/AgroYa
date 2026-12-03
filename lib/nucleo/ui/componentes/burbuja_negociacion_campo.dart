@@ -64,7 +64,9 @@ class BurbujaNegociacionCampo extends StatelessWidget {
     final delOperador = autor == AutorRonda.operador;
     final fondo = delOperador ? paleta.acento : paleta.superficie;
     final textoPrincipal = delOperador ? paleta.sobreAcento : paleta.texto;
-    final textoApoyo = delOperador ? paleta.sobreAcento : paleta.textoSecundario;
+    final textoApoyo = delOperador
+        ? paleta.sobreAcento
+        : paleta.textoSecundario;
     final autorEtiqueta =
         quien ??
         (delOperador

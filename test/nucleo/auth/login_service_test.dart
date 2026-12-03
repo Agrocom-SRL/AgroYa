@@ -96,7 +96,11 @@ void main() {
     verify(() => personaOperativaStore.guardarPersonaId(3)).called(1);
     verify(
       () => rolActivoStore.guardarRolActivo(
-        const RolActivo(id: 1, name: 'operador', description: 'Operador de dron'),
+        const RolActivo(
+          id: 1,
+          name: 'operador',
+          description: 'Operador de dron',
+        ),
       ),
     ).called(1);
     verify(

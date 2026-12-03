@@ -45,8 +45,10 @@ class _AppOperadorDemoState extends State<AppOperadorDemo> {
     );
   }
 
-  Widget _shell() =>
-      ShellOperador(conectividad: dependencias.conectividad, alSalir: _reiniciar);
+  Widget _shell() => ShellOperador(
+    conectividad: dependencias.conectividad,
+    alSalir: _reiniciar,
+  );
 
   @override
   Widget build(BuildContext context) {

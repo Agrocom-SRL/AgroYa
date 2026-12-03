@@ -91,7 +91,9 @@ void main() {
   });
 
   group('ListaDeCapacidades', () {
-    testWidgets('operador: título y cinco capacidades de operador', (tester) async {
+    testWidgets('operador: título y cinco capacidades de operador', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         _envolver(const ListaDeCapacidades(rol: RolApp.operador)),
       );
@@ -132,7 +134,10 @@ void main() {
       );
       expect(
         tester.getSemantics(find.text('Qué puedes hacer como operador')),
-        matchesSemantics(label: 'Qué puedes hacer como operador', isHeader: true),
+        matchesSemantics(
+          label: 'Qué puedes hacer como operador',
+          isHeader: true,
+        ),
       );
       semantica.dispose();
     });
