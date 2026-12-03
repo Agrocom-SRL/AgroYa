@@ -13,7 +13,6 @@ Registro de origen/licencia — para poder mostrarlo si alguna vez se cuestiona 
 | `fondo_equipo_dron.jpg` | `NuWay_Ag-Merch_Update-55389_-_Square.webp` | _a completar_ | Reservada: pantallas de equipos/baterías (HU-80) |
 | `perfil_operador_dron.jpg` | `T-20-2.jpg` (aportada por el dueño el 27/11/2026) | _a completar_ | Fondo de la cabecera del perfil del operador |
 | `perfil_cliente_campo.jpg` | `como-conquistar-a-un-nuevo-cliente-en-el-agro.jpg` (aportada por el dueño el 27/11/2026) | _a completar_ | Fondo de la cabecera del perfil del cliente |
-| `agrocom_logo.png` | — | Marca propia de Agrocom SRL | Logo en pantalla y origen del ícono del launcher |
 
 Uso: fondos decorativos de pantallas del modo campo (ADR 0008) — nunca como evidencia de un trabajo real ("sin captura no cierra", invariante 8 de `CLAUDE.md`: la evidencia siempre la captura el operador/auxiliar en el momento).
 
