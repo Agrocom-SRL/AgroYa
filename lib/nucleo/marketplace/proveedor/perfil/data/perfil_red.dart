@@ -53,7 +53,6 @@ class PerfilRed implements PerfilRepositorio {
         tipo: TipoProveedor.propioAgrocom,
         calificacion: promedio,
         serviciosCompletados: conteo,
-        zonas: const [],
         fotoUrl: usuario['foto_url'] as String?,
       );
     }
@@ -71,7 +70,6 @@ class PerfilRed implements PerfilRepositorio {
         p['calificacion_promedio'],
       ).toDouble(),
       serviciosCompletados: conteo,
-      zonas: const [],
       drones: drones,
       fotoUrl: usuario['foto_url'] as String?,
       aprobacion: switch (p['estado']) {

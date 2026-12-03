@@ -13,7 +13,7 @@ PropiedadNueva _nueva({String? accesos, String? clave}) => PropiedadNueva(
   lote: Lote(
     id: 'lote-local',
     nombre: 'El Palmar',
-    zona: 'Ubicación marcada',
+    ubicacion: 'Ubicación marcada',
     cultivo: 'Soya',
     hectareas: Decimal.parse('420.5'),
     poligono: const [GeoPunto(-17.231412, -62.887101)],
@@ -62,7 +62,6 @@ void main() {
     setUp(() {
       red = EntornoRed();
       repo = PropiedadesRed(red.api, red.http, red.fuente);
-      red.servidor.responder('GET', '/api/zonas', cuerpo: zonasJson);
     });
 
     test('lee el punto, la limpieza y la distancia del terreno', () async {

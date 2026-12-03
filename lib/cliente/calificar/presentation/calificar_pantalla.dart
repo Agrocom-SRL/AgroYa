@@ -66,7 +66,6 @@ class CalificarPantalla extends StatelessWidget {
             tipo: TipoProveedor.independiente,
             calificacion: 0,
             serviciosCompletados: 0,
-            zonas: const [],
           );
     final duracion = MovimientoCampo.duracion(context, MovimientoCampo.media);
     final margen = EspaciadoCampo.margenLateral(

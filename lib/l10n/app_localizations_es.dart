@@ -313,7 +313,7 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get nuevaPropiedadZonaMarcada => 'Ubicación marcada';
+  String get nuevaPropiedadUbicacionMarcada => 'Ubicación marcada';
 
   @override
   String get nuevaPropiedadNombre => 'Nombre';
@@ -423,14 +423,6 @@ class AppLocalizationsEs extends AppLocalizations {
       'Todavía no subiste documentos. Sin ellos no se puede aprobar tu perfil.';
 
   @override
-  String get perfilProveedorZonas => 'Zonas de cobertura';
-
-  @override
-  String perfilProveedorZonaSemantica(String zona) {
-    return 'Zona: $zona';
-  }
-
-  @override
   String get perfilProveedorCalificaciones => 'Calificaciones recibidas';
 
   @override
@@ -446,7 +438,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get perfilProveedorAvisosDetalle =>
-      'Nuevas solicitudes en tus zonas, mensajes y ofertas';
+      'Nuevas solicitudes, mensajes y ofertas';
 
   @override
   String get perfilPublicoTitulo => 'Perfil del operador';
@@ -1402,8 +1394,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String get ofertasTodaviaHayOfertas => 'Todavía no hay ofertas';
 
   @override
-  String get ofertasLosOperadoresZonaVen =>
-      'Los operadores de la zona ya ven tu solicitud. Cuando alguno ofrezca, te avisamos. Si tarda, puedes subir tu precio.';
+  String get ofertasLosOperadoresYaVen =>
+      'Los operadores ya ven tu solicitud. Cuando alguno ofrezca, te avisamos. Si tarda, puedes subir tu precio.';
 
   @override
   String ofertasFoto(String nombre) {
@@ -1868,8 +1860,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String get solicitarContinuar => 'Continuar';
 
   @override
-  String solicitarMapaLoteElegido(String nombre, String zona) {
-    return 'Mapa. Lote elegido: $nombre, $zona.';
+  String solicitarMapaLoteElegido(String nombre, String ubicacion) {
+    return 'Mapa. Lote elegido: $nombre, $ubicacion.';
   }
 
   @override
@@ -2083,8 +2075,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String get solicitudesGuardarPrecio => 'Guardar precio';
 
   @override
-  String solicitudesPublicada(String zona, String publicadaEn) {
-    return '$zona · publicada el $publicadaEn';
+  String solicitudesPublicada(String ubicacion, String publicadaEn) {
+    return '$ubicacion · publicada el $publicadaEn';
   }
 
   @override
@@ -2779,8 +2771,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String get componentesAceptarServicio => 'Aceptar servicio';
 
   @override
-  String uiMapaDelLote(String nombre, String zona) {
-    return 'Mapa del lote $nombre, $zona';
+  String uiMapaDelLote(String nombre, String ubicacion) {
+    return 'Mapa del lote $nombre, $ubicacion';
   }
 
   @override
@@ -3065,7 +3057,7 @@ class AppLocalizationsEs extends AppLocalizations {
       'las solicitudes y las ofertas necesitan red.';
 
   @override
-  String get proveedorNegociacionBuscarZonaLote => 'Buscar zona o lote';
+  String get proveedorNegociacionBuscarUbicacion => 'Buscar lugar o cultivo';
 
   @override
   String get proveedorNegociacionCerca => 'Cerca de mí';
@@ -3140,11 +3132,11 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get proveedorNegociacionQuitaAlgunFiltroPrueba =>
-      'Quita algún filtro o prueba con otra zona.';
+      'Quita algún filtro o prueba con otra búsqueda.';
 
   @override
   String get proveedorNegociacionActivaLosAvisosPerfil =>
-      'Activa las notificaciones en tu perfil y te avisamos cuando llegue una en tus zonas.';
+      'Activa las notificaciones en tu perfil y te avisamos cuando llegue una que te corresponda.';
 
   @override
   String get proveedorNegociacionCargando => 'Cargando…';
@@ -3153,23 +3145,12 @@ class AppLocalizationsEs extends AppLocalizations {
   String get proveedorNegociacionVerMasSolicitudes => 'Ver más solicitudes';
 
   @override
-  String get proveedorNegociacionDondeHayTrabajo => 'Dónde hay trabajo';
-
-  @override
-  String get proveedorNegociacionOtrasZonas => 'Otras zonas';
-
-  @override
   String proveedorNegociacionSolicitudes(
     String nombre,
     int cuantas,
     String ha,
   ) {
     return '$nombre: $cuantas solicitudes, $ha';
-  }
-
-  @override
-  String proveedorNegociacionHa(int cuantas, String ha) {
-    return '$cuantas · $ha ha';
   }
 
   @override
@@ -3202,13 +3183,13 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get proveedorNegociacionAvisamosCuandoClientePublica =>
-      'Te avisamos cuando un cliente publica una solicitud en tus zonas. Así ofertas antes que los demás.';
+      'Te avisamos cuando un cliente publica una solicitud que te corresponde. Así ofertas antes que los demás.';
 
   @override
-  String get proveedorNegociacionZonas => 'Zonas';
+  String get proveedorNegociacionRegiones => 'Regiones';
 
   @override
-  String get proveedorNegociacionTodasLasZonas => 'Todas las zonas';
+  String get proveedorNegociacionTodasLasRegiones => 'Todas las regiones';
 
   @override
   String get proveedorNegociacionHectareasMinimas => 'Hectáreas mínimas';
@@ -3962,7 +3943,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String proveedorNegociacionSolicitudSemantica(
-    String zona,
+    String ubicacion,
     String hectareas,
     String precio,
     int cantidad,
@@ -3974,11 +3955,11 @@ class AppLocalizationsEs extends AppLocalizations {
       other: '$cantidad ofertas',
       one: '1 oferta',
     );
-    return 'Solicitud en $zona, $hectareas, $precio por hectárea, $_temp0$vence';
+    return 'Solicitud en $ubicacion, $hectareas, $precio por hectárea, $_temp0$vence';
   }
 
   @override
-  String get proveedorNegociacionZonaSinNombre => 'zona sin nombre';
+  String get proveedorNegociacionUbicacionSinIndicar => 'ubicación sin indicar';
 
   @override
   String get proveedorNegociacionAvisosSinConexion =>
@@ -6134,11 +6115,10 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get perfilPilActividad => 'Hectáreas y zonas';
+  String get perfilPilActividad => 'Hectáreas';
 
   @override
-  String get perfilPilActividadDetalle =>
-      'Hectáreas por mes y zonas de cobertura';
+  String get perfilPilActividadDetalle => 'Lo que trabajaste cada mes';
 
   @override
   String get perfilPilAjustesDetalle => 'Apariencia, notificaciones y cuenta';
@@ -6395,7 +6375,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String get perfilCli2EstadHectareas => 'hectáreas';
 
   @override
-  String get perfilPil2AvisosConfigDetalle => 'Nuevas solicitudes por zona';
+  String get perfilPil2AvisosConfigDetalle =>
+      'Nuevas solicitudes según tus filtros';
 
   @override
   String perfilPil2DronesDetalle(String cantidad) {
@@ -6566,8 +6547,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get perfilVerificacionDocumentos => 'Verificación y documentos';
 
   @override
-  String get perfilActividadDetalle =>
-      'Hectáreas por mes y zonas donde trabajaste';
+  String get perfilActividadDetalle => 'Lo que trabajaste cada mes';
 
   @override
   String get perfilAvisosSolicitudes => 'Notificaciones de solicitudes';

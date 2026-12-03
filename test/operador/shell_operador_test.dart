@@ -36,8 +36,8 @@ void main() {
     // filtros viven en su hoja.
     expect(find.byType(MapaSolicitudes), findsOneWidget);
     expect(find.text('Lista'), findsNothing);
-    expect(find.text('Buscar zona o lote'), findsOneWidget);
-    expect(find.text('Valles'), findsOneWidget);
+    expect(find.text('Buscar lugar o cultivo'), findsOneWidget);
+    expect(find.text('Vence hoy'), findsWidgets);
   });
 
   testWidgets('el avatar del saludo abre la pestaña del perfil', (
@@ -191,7 +191,7 @@ void main() {
     await tester.tap(find.byKey(const Key('perfil-confirmar-salida')));
     await tester.pumpAndSettle();
     // La demo vuelve al inicio: el mapa de solicitudes.
-    expect(find.text('Buscar zona o lote'), findsOneWidget);
+    expect(find.text('Buscar lugar o cultivo'), findsOneWidget);
   });
 
   testWidgets('el perfil no muestra el selector de tema (vive en el menú ⋮)', (

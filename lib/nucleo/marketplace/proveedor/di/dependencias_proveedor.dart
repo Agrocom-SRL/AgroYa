@@ -41,6 +41,7 @@ import '../perfil/data/perfil_demo.dart';
 import '../perfil/data/perfil_red.dart';
 import '../perfil/domain/perfil_repositorio.dart';
 import '../../../api/marketplace_http.dart';
+import '../../../ubicacion/data/ubicaciones_red.dart';
 
 /// Repositorios de la superficie del proveedor: la negociación (mapa de
 /// solicitudes, mis ofertas, chat y avisos), los contratos adjudicados, el
@@ -108,9 +109,10 @@ class DependenciasProveedor {
     required DependenciasNegociacion negociacion,
     required LegalRepositorio legal,
     CuentaSeguridadRepositorio? seguridad,
+    UbicacionesRed? ubicaciones,
   }) => DependenciasProveedor(
     negociacion: negociacion,
-    contratos: DependenciasContratos.red(http),
+    contratos: DependenciasContratos.red(http, ubicaciones: ubicaciones),
     ubicacion: ServicioUbicacionGeolocator(),
     drones: DronesRed(http),
     perfil: PerfilRed(http),

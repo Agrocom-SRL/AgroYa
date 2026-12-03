@@ -169,7 +169,7 @@ abstract interface class SolicitudRepositorio {
   /// para elegir sin teclear.
   Future<Map<TipoProducto, List<String>>> productosSugeridos();
 
-  /// Cultivos habituales de la zona, para elegir sin teclear.
+  /// Cultivos habituales, para elegir sin teclear.
   Future<List<String>> cultivosSugeridos();
 
   /// Crea la solicitud y la abre a los operadores. Lanza [SolicitudSinConexion]

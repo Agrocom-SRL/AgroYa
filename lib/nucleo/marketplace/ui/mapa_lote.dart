@@ -81,7 +81,7 @@ class MapaLote extends StatelessWidget {
     final fondo = ConfiguracionMapa.fondo(paleta);
     return Semantics(
       label: seleccionado != null
-          ? l10n.uiMapaDelLote(seleccionado!.nombre, seleccionado!.zona)
+          ? l10n.uiMapaDelLote(seleccionado!.nombre, seleccionado!.ubicacion)
           : l10n.uiMapaLotes,
       child: ClipRect(
         child: FlutterMap(

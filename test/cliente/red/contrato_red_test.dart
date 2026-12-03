@@ -13,7 +13,6 @@ import 'dobles_red.dart';
 EntornoRed _entorno() {
   final red = EntornoRed();
   red.servidor
-    ..responder('GET', '/api/zonas', cuerpo: zonasJson)
     ..responder(
       'GET',
       '/api/solicitudes',

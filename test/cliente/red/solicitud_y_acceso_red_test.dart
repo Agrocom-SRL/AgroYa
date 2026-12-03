@@ -30,7 +30,6 @@ void main() {
     setUp(() async {
       red = EntornoRed();
       red.servidor
-        ..responder('GET', '/api/zonas', cuerpo: zonasJson)
         ..responder(
           'GET',
           '/api/terrenos',
@@ -92,9 +91,9 @@ void main() {
           observaciones: 'Hay una línea eléctrica al sur',
         );
 
-    test('lee los terrenos del cliente como lotes con su zona', () {
+    test('lee los terrenos del cliente como lotes con su ubicación', () {
       expect(lote.id, '1');
-      expect(lote.zona, 'Cuatro Cañadas');
+      expect(lote.ubicacion, 'Cuatro Cañadas · Ñuflo de Chávez, Santa Cruz');
       expect(lote.hectareas, Decimal.parse('80'));
     });
 
@@ -336,7 +335,7 @@ void main() {
         final dibujado = Lote(
           id: 'lote-clave',
           nombre: 'Lote nuevo',
-          zona: 'Ubicación marcada',
+          ubicacion: 'Ubicación marcada',
           cultivo: 'Soya',
           hectareas: Decimal.parse('45.5'),
           poligono: const [GeoPunto(-17.0, -62.0)],
@@ -769,7 +768,6 @@ void main() {
         codigo: 401,
         cuerpo: {},
       );
-      red.servidor.responder('GET', '/api/zonas', cuerpo: zonasJson);
       final deps = DependenciasCliente.red(
         api: red.api,
         tokenStore: red.tokens,

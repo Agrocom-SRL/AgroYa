@@ -604,11 +604,11 @@ abstract class AppLocalizations {
   /// **'Coordenadas del punto: {coordenadas}'**
   String nuevaPropiedadCoordenadasAccesible(String coordenadas);
 
-  /// No description provided for @nuevaPropiedadZonaMarcada.
+  /// No description provided for @nuevaPropiedadUbicacionMarcada.
   ///
   /// In es, this message translates to:
   /// **'Ubicación marcada'**
-  String get nuevaPropiedadZonaMarcada;
+  String get nuevaPropiedadUbicacionMarcada;
 
   /// No description provided for @nuevaPropiedadNombre.
   ///
@@ -802,18 +802,6 @@ abstract class AppLocalizations {
   /// **'Todavía no subiste documentos. Sin ellos no se puede aprobar tu perfil.'**
   String get perfilProveedorDocumentosVacio;
 
-  /// No description provided for @perfilProveedorZonas.
-  ///
-  /// In es, this message translates to:
-  /// **'Zonas de cobertura'**
-  String get perfilProveedorZonas;
-
-  /// No description provided for @perfilProveedorZonaSemantica.
-  ///
-  /// In es, this message translates to:
-  /// **'Zona: {zona}'**
-  String perfilProveedorZonaSemantica(String zona);
-
   /// No description provided for @perfilProveedorCalificaciones.
   ///
   /// In es, this message translates to:
@@ -841,7 +829,7 @@ abstract class AppLocalizations {
   /// No description provided for @perfilProveedorAvisosDetalle.
   ///
   /// In es, this message translates to:
-  /// **'Nuevas solicitudes en tus zonas, mensajes y ofertas'**
+  /// **'Nuevas solicitudes, mensajes y ofertas'**
   String get perfilProveedorAvisosDetalle;
 
   /// No description provided for @perfilPublicoTitulo.
@@ -2393,11 +2381,11 @@ abstract class AppLocalizations {
   /// **'Todavía no hay ofertas'**
   String get ofertasTodaviaHayOfertas;
 
-  /// No description provided for @ofertasLosOperadoresZonaVen.
+  /// No description provided for @ofertasLosOperadoresYaVen.
   ///
   /// In es, this message translates to:
-  /// **'Los operadores de la zona ya ven tu solicitud. Cuando alguno ofrezca, te avisamos. Si tarda, puedes subir tu precio.'**
-  String get ofertasLosOperadoresZonaVen;
+  /// **'Los operadores ya ven tu solicitud. Cuando alguno ofrezca, te avisamos. Si tarda, puedes subir tu precio.'**
+  String get ofertasLosOperadoresYaVen;
 
   /// No description provided for @ofertasFoto.
   ///
@@ -3174,8 +3162,8 @@ abstract class AppLocalizations {
   /// No description provided for @solicitarMapaLoteElegido.
   ///
   /// In es, this message translates to:
-  /// **'Mapa. Lote elegido: {nombre}, {zona}.'**
-  String solicitarMapaLoteElegido(String nombre, String zona);
+  /// **'Mapa. Lote elegido: {nombre}, {ubicacion}.'**
+  String solicitarMapaLoteElegido(String nombre, String ubicacion);
 
   /// No description provided for @solicitarMapaTusLotesToca.
   ///
@@ -3510,8 +3498,8 @@ abstract class AppLocalizations {
   /// No description provided for @solicitudesPublicada.
   ///
   /// In es, this message translates to:
-  /// **'{zona} · publicada el {publicadaEn}'**
-  String solicitudesPublicada(String zona, String publicadaEn);
+  /// **'{ubicacion} · publicada el {publicadaEn}'**
+  String solicitudesPublicada(String ubicacion, String publicadaEn);
 
   /// No description provided for @solicitudesSinConexionGuardoCambio.
   ///
@@ -4564,8 +4552,8 @@ abstract class AppLocalizations {
   /// No description provided for @uiMapaDelLote.
   ///
   /// In es, this message translates to:
-  /// **'Mapa del lote {nombre}, {zona}'**
-  String uiMapaDelLote(String nombre, String zona);
+  /// **'Mapa del lote {nombre}, {ubicacion}'**
+  String uiMapaDelLote(String nombre, String ubicacion);
 
   /// No description provided for @uiMapaLotes.
   ///
@@ -5018,11 +5006,11 @@ abstract class AppLocalizations {
   /// **'las solicitudes y las ofertas necesitan red.'**
   String get proveedorNegociacionLasSolicitudesLasOfertas;
 
-  /// No description provided for @proveedorNegociacionBuscarZonaLote.
+  /// No description provided for @proveedorNegociacionBuscarUbicacion.
   ///
   /// In es, this message translates to:
-  /// **'Buscar zona o lote'**
-  String get proveedorNegociacionBuscarZonaLote;
+  /// **'Buscar lugar o cultivo'**
+  String get proveedorNegociacionBuscarUbicacion;
 
   /// No description provided for @proveedorNegociacionCerca.
   ///
@@ -5141,13 +5129,13 @@ abstract class AppLocalizations {
   /// No description provided for @proveedorNegociacionQuitaAlgunFiltroPrueba.
   ///
   /// In es, this message translates to:
-  /// **'Quita algún filtro o prueba con otra zona.'**
+  /// **'Quita algún filtro o prueba con otra búsqueda.'**
   String get proveedorNegociacionQuitaAlgunFiltroPrueba;
 
   /// No description provided for @proveedorNegociacionActivaLosAvisosPerfil.
   ///
   /// In es, this message translates to:
-  /// **'Activa las notificaciones en tu perfil y te avisamos cuando llegue una en tus zonas.'**
+  /// **'Activa las notificaciones en tu perfil y te avisamos cuando llegue una que te corresponda.'**
   String get proveedorNegociacionActivaLosAvisosPerfil;
 
   /// No description provided for @proveedorNegociacionCargando.
@@ -5162,29 +5150,11 @@ abstract class AppLocalizations {
   /// **'Ver más solicitudes'**
   String get proveedorNegociacionVerMasSolicitudes;
 
-  /// No description provided for @proveedorNegociacionDondeHayTrabajo.
-  ///
-  /// In es, this message translates to:
-  /// **'Dónde hay trabajo'**
-  String get proveedorNegociacionDondeHayTrabajo;
-
-  /// No description provided for @proveedorNegociacionOtrasZonas.
-  ///
-  /// In es, this message translates to:
-  /// **'Otras zonas'**
-  String get proveedorNegociacionOtrasZonas;
-
   /// No description provided for @proveedorNegociacionSolicitudes.
   ///
   /// In es, this message translates to:
   /// **'{nombre}: {cuantas} solicitudes, {ha}'**
   String proveedorNegociacionSolicitudes(String nombre, int cuantas, String ha);
-
-  /// No description provided for @proveedorNegociacionHa.
-  ///
-  /// In es, this message translates to:
-  /// **'{cuantas} · {ha} ha'**
-  String proveedorNegociacionHa(int cuantas, String ha);
 
   /// No description provided for @proveedorNegociacionOfertaste.
   ///
@@ -5237,20 +5207,20 @@ abstract class AppLocalizations {
   /// No description provided for @proveedorNegociacionAvisamosCuandoClientePublica.
   ///
   /// In es, this message translates to:
-  /// **'Te avisamos cuando un cliente publica una solicitud en tus zonas. Así ofertas antes que los demás.'**
+  /// **'Te avisamos cuando un cliente publica una solicitud que te corresponde. Así ofertas antes que los demás.'**
   String get proveedorNegociacionAvisamosCuandoClientePublica;
 
-  /// No description provided for @proveedorNegociacionZonas.
+  /// No description provided for @proveedorNegociacionRegiones.
   ///
   /// In es, this message translates to:
-  /// **'Zonas'**
-  String get proveedorNegociacionZonas;
+  /// **'Regiones'**
+  String get proveedorNegociacionRegiones;
 
-  /// No description provided for @proveedorNegociacionTodasLasZonas.
+  /// No description provided for @proveedorNegociacionTodasLasRegiones.
   ///
   /// In es, this message translates to:
-  /// **'Todas las zonas'**
-  String get proveedorNegociacionTodasLasZonas;
+  /// **'Todas las regiones'**
+  String get proveedorNegociacionTodasLasRegiones;
 
   /// No description provided for @proveedorNegociacionHectareasMinimas.
   ///
@@ -6418,20 +6388,20 @@ abstract class AppLocalizations {
   /// No description provided for @proveedorNegociacionSolicitudSemantica.
   ///
   /// In es, this message translates to:
-  /// **'Solicitud en {zona}, {hectareas}, {precio} por hectárea, {cantidad, plural, =1{1 oferta} other{{cantidad} ofertas}}{vence}'**
+  /// **'Solicitud en {ubicacion}, {hectareas}, {precio} por hectárea, {cantidad, plural, =1{1 oferta} other{{cantidad} ofertas}}{vence}'**
   String proveedorNegociacionSolicitudSemantica(
-    String zona,
+    String ubicacion,
     String hectareas,
     String precio,
     int cantidad,
     String vence,
   );
 
-  /// No description provided for @proveedorNegociacionZonaSinNombre.
+  /// No description provided for @proveedorNegociacionUbicacionSinIndicar.
   ///
   /// In es, this message translates to:
-  /// **'zona sin nombre'**
-  String get proveedorNegociacionZonaSinNombre;
+  /// **'ubicación sin indicar'**
+  String get proveedorNegociacionUbicacionSinIndicar;
 
   /// No description provided for @proveedorNegociacionAvisosSinConexion.
   ///
@@ -9884,13 +9854,13 @@ abstract class AppLocalizations {
   /// No description provided for @perfilPilActividad.
   ///
   /// In es, this message translates to:
-  /// **'Hectáreas y zonas'**
+  /// **'Hectáreas'**
   String get perfilPilActividad;
 
   /// No description provided for @perfilPilActividadDetalle.
   ///
   /// In es, this message translates to:
-  /// **'Hectáreas por mes y zonas de cobertura'**
+  /// **'Lo que trabajaste cada mes'**
   String get perfilPilActividadDetalle;
 
   /// No description provided for @perfilPilAjustesDetalle.
@@ -10346,7 +10316,7 @@ abstract class AppLocalizations {
   /// No description provided for @perfilPil2AvisosConfigDetalle.
   ///
   /// In es, this message translates to:
-  /// **'Nuevas solicitudes por zona'**
+  /// **'Nuevas solicitudes según tus filtros'**
   String get perfilPil2AvisosConfigDetalle;
 
   /// No description provided for @perfilPil2DronesDetalle.
@@ -10652,7 +10622,7 @@ abstract class AppLocalizations {
   /// No description provided for @perfilActividadDetalle.
   ///
   /// In es, this message translates to:
-  /// **'Hectáreas por mes y zonas donde trabajaste'**
+  /// **'Lo que trabajaste cada mes'**
   String get perfilActividadDetalle;
 
   /// No description provided for @perfilAvisosSolicitudes.

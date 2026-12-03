@@ -16,7 +16,7 @@ NuevaPropiedadCubit _formulario({
 }) => NuevaPropiedadCubit(
   cultivos: () async => cultivos,
   inicial: _inicio,
-  zonaMarcada: 'Ubicación marcada',
+  ubicacionMarcada: 'Ubicación marcada',
   guardar: guardar,
   reloj: relojFijo,
 );
@@ -90,7 +90,7 @@ void main() {
         lote: Lote(
           id: '9',
           nombre: 'Aroma',
-          zona: '',
+          ubicacion: '',
           cultivo: 'Soya',
           hectareas: Decimal.parse('12'),
           poligono: const [_inicio],

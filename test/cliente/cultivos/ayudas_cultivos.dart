@@ -22,7 +22,7 @@ Propiedad propiedadDe(String id, String cultivo, String ha, {String? nombre}) =>
       lote: Lote(
         id: id,
         nombre: nombre ?? 'Lote $id',
-        zona: 'Cuatro Cañadas',
+        ubicacion: 'Cuatro Cañadas',
         cultivo: cultivo,
         hectareas: Decimal.parse(ha),
         poligono: const [GeoPunto(-17.0, -62.0)],

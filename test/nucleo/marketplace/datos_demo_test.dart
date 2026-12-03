@@ -8,7 +8,7 @@ void main() {
   final ahora = DateTime(2026, 11, 23, 9);
   final datos = DatosDemo(reloj: () => ahora);
 
-  test('los lotes caen en la zona agrícola de Santa Cruz, Bolivia', () {
+  test('los lotes caen en el área agrícola de Santa Cruz, Bolivia', () {
     for (final lote in datos.lotes) {
       final c = lote.centro;
       expect(c.latitud, inInclusiveRange(-18.0, -16.5), reason: lote.nombre);

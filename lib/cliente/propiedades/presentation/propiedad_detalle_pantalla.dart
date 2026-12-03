@@ -223,7 +223,7 @@ class _Cuerpo extends StatelessWidget {
         clave: 'ubicacion',
         icono: Icons.place_outlined,
         etiqueta: l10n.propiedadDetalleUbicacion,
-        valor: p.lote.zona,
+        valor: p.lote.ubicacion,
       ),
     ];
     final fotos = p.lote.fotos;

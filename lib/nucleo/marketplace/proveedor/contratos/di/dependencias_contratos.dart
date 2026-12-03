@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../api/marketplace_http.dart';
+import '../../../../ubicacion/data/ubicaciones_red.dart';
 import '../data/acciones_contrato_demo.dart';
 import '../data/acciones_contrato_red.dart';
 import '../data/contratos_demo.dart';
@@ -33,11 +34,13 @@ class DependenciasContratos {
   }
 
   /// Contra la API.
-  factory DependenciasContratos.red(MarketplaceHttp http) =>
-      DependenciasContratos(
-        contratos: ContratosRed(http),
-        acciones: AccionesContratoRed(http),
-      );
+  factory DependenciasContratos.red(
+    MarketplaceHttp http, {
+    UbicacionesRed? ubicaciones,
+  }) => DependenciasContratos(
+    contratos: ContratosRed(http, ubicaciones),
+    acciones: AccionesContratoRed(http),
+  );
 
   final ContratosRepositorio contratos;
 

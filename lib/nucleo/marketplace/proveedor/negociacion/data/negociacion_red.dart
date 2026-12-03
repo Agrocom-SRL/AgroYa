@@ -3,6 +3,7 @@ import '../../../../paginacion/pagina_de.dart';
 import 'package:decimal/decimal.dart';
 
 import '../../../../api/marketplace_http.dart';
+import '../../../../ubicacion/data/ubicaciones_red.dart';
 import '../../../precio/justificacion_precio.dart';
 import '../domain/negociacion.dart';
 import '../domain/negociacion_repositorios.dart';
@@ -13,9 +14,13 @@ import 'mapeo_negociacion.dart';
 /// outbox: ofertar es una acción de dos partes que el servidor resuelve de
 /// forma atómica (ADR 0016).
 class MercadoRed implements MercadoRepositorio {
-  MercadoRed(this._http);
+  MercadoRed(this._http, [UbicacionesRed? ubicaciones])
+    : _ubicaciones = ubicaciones ?? UbicacionesRed(_http);
 
   final MarketplaceHttp _http;
+
+  /// Nombres de departamentos y provincias para mostrar la ubicación.
+  final UbicacionesRed _ubicaciones;
 
   @override
   Future<PaginaSolicitudes> solicitudes(
@@ -24,6 +29,7 @@ class MercadoRed implements MercadoRepositorio {
     double? lat,
     double? lon,
   }) async {
+    final ubicaciones = await _ubicaciones.cargar();
     final cuerpo = await _http.obtener(
       '/api/solicitudes-abiertas',
       query: MapeoNegociacion.consulta(
@@ -36,25 +42,24 @@ class MercadoRed implements MercadoRepositorio {
     return PaginaSolicitudes(
       solicitudes: [
         for (final s in (cuerpo['solicitudes'] as List? ?? const []))
-          MapeoNegociacion.solicitud(Map<String, dynamic>.from(s as Map)),
+          MapeoNegociacion.solicitud(
+            Map<String, dynamic>.from(s as Map),
+            ubicaciones,
+          ),
       ],
       siguienteCursor: cuerpo['siguiente_cursor'] as String?,
     );
   }
 
-  /// La API retiró las zonas (agrocom-api #390, ADR 0045): ya no existe
-  /// `/api/solicitudes-abiertas/resumen-zonas` y pedirlo daba 404, que el mapa
-  /// tomaba como una falla de toda la carga. Sin zonas no hay resumen.
-  @override
-  Future<List<ResumenZona>> resumenZonas(FiltrosMapa filtros) async => const [];
-
   @override
   Future<SolicitudAbierta> detalle(int solicitudId) async {
+    final ubicaciones = await _ubicaciones.cargar();
     final cuerpo = await _http.obtener(
       '/api/solicitudes-abiertas/$solicitudId',
     );
     return MapeoNegociacion.solicitud(
       Map<String, dynamic>.from(cuerpo['solicitud'] as Map),
+      ubicaciones,
     );
   }
 
@@ -91,19 +96,27 @@ class MercadoRed implements MercadoRepositorio {
 
 /// Mis ofertas y su negociación (`/api/ofertas`).
 class NegociacionRed implements NegociacionRepositorio {
-  NegociacionRed(this._http);
+  NegociacionRed(this._http, [UbicacionesRed? ubicaciones])
+    : _ubicaciones = ubicaciones ?? UbicacionesRed(_http);
 
   final MarketplaceHttp _http;
 
+  /// Nombres de departamentos para mostrar dónde queda cada solicitud.
+  final UbicacionesRed _ubicaciones;
+
   @override
   Future<PaginaDe<OfertaNegociada>> misOfertasPagina({Object? desde}) async {
+    final ubicaciones = await _ubicaciones.cargar();
     final cuerpo = await _http.obtener(
       '/api/ofertas',
       query: CursorApi.query(desde),
     );
     return CursorApi.pagina(cuerpo, [
       for (final o in (cuerpo['ofertas'] as List? ?? const []))
-        MapeoNegociacion.oferta(Map<String, dynamic>.from(o as Map)),
+        MapeoNegociacion.oferta(
+          Map<String, dynamic>.from(o as Map),
+          ubicaciones,
+        ),
     ]);
   }
 
@@ -125,6 +138,7 @@ class NegociacionRed implements NegociacionRepositorio {
     final cuerpo = await _http.enviar(ruta, datos: datos);
     return MapeoNegociacion.oferta(
       Map<String, dynamic>.from(cuerpo['oferta'] as Map),
+      await _ubicaciones.cargar(),
     );
   }
 

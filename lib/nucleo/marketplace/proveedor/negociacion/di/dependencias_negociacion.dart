@@ -6,6 +6,7 @@ import '../data/negociacion_red.dart';
 import '../domain/avisador_solicitudes.dart';
 import '../domain/negociacion_repositorios.dart';
 import '../../../../api/marketplace_http.dart';
+import '../../../../ubicacion/data/ubicaciones_red.dart';
 import '../../../../notificaciones/data/almacenes_locales.dart';
 import '../../../../notificaciones/data/bandeja_red.dart';
 import '../../../../notificaciones/domain/aviso.dart';
@@ -46,12 +47,14 @@ class DependenciasNegociacion {
     MarketplaceHttp http, {
     required NotificadorLocal notificador,
     AvisadorSolicitudesNuevas? avisador,
+    UbicacionesRed? ubicaciones,
   }) {
-    final mercado = MercadoRed(http);
+    ubicaciones ??= UbicacionesRed(http);
+    final mercado = MercadoRed(http, ubicaciones);
     final avisos = AvisosRed(http);
     return DependenciasNegociacion(
       mercado: mercado,
-      negociacion: NegociacionRed(http),
+      negociacion: NegociacionRed(http, ubicaciones),
       mensajes: MensajesRed(http),
       avisos: avisos,
       bandeja: BandejaRed(

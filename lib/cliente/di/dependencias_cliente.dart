@@ -9,6 +9,7 @@ import '../../nucleo/conectividad/data/conectividad_real.dart';
 import '../../nucleo/conectividad/domain/conectividad_servicio.dart';
 import '../../nucleo/auth/dispositivo_store.dart';
 import '../../nucleo/api/marketplace_http.dart';
+import '../../nucleo/ubicacion/data/ubicaciones_red.dart';
 import '../../nucleo/auth/token_store.dart';
 import '../../nucleo/camara/selector_imagen.dart';
 import '../../nucleo/evidencias/compresor_adaptativo.dart';
@@ -221,11 +222,11 @@ class DependenciasCliente {
     String? notaAcceso,
   }) {
     final http = ClienteHttp(api);
-    final fuente = FuenteSolicitudes(http, ZonasRed(http));
+    final marketplace = MarketplaceHttp(api);
+    final fuente = FuenteSolicitudes(http, UbicacionesRed(marketplace));
     final cuenta = CuentaRed(http);
     final solicitud = SolicitudRed(http, fuente);
     final propiedadesRed = PropiedadesRed(api, http, fuente);
-    final marketplace = MarketplaceHttp(api);
     final push = DispositivosPushRed(marketplace, TokenPushStoreSeguro());
     final expiracion = StreamController<void>.broadcast();
     void olvidar() {

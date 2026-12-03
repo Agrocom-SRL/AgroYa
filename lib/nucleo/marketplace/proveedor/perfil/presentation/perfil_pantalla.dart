@@ -29,7 +29,7 @@ import 'perfil_estado.dart';
 /// - Aprobación (si no está aprobado) y cifras.
 /// - «Mi cuenta»: datos personales, teléfono, contraseña y «Verificación y
 ///   documentos».
-/// - «Mi trabajo»: Mis drones, Disponibilidad, Hectáreas y zonas y
+/// - «Mi trabajo»: Mis drones, Disponibilidad, Hectáreas y
 ///   Notificaciones de solicitudes.
 /// - «Actividad»: Calificaciones.
 /// - «Privacidad y datos» (eliminar la cuenta) y «Cerrar sesión».
@@ -268,10 +268,7 @@ class _Contenido extends StatelessWidget {
                         detalle: t.perfilActividadDetalle,
                         alToque: () => _abrir(
                           context,
-                          ActividadPantalla(
-                            meses: datos.hectareasPorMes,
-                            zonas: p.zonas,
-                          ),
+                          ActividadPantalla(meses: datos.hectareasPorMes),
                         ),
                       ),
                       if (conAvisos)

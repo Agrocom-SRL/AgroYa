@@ -14,7 +14,6 @@ class MapaSolicitudesEstado {
     this.estado = EstadoMapa.cargando,
     this.filtros = const FiltrosMapa(),
     this.solicitudes = const [],
-    this.zonas = const [],
     this.seleccionada,
     this.mensaje,
     this.hayMas = false,
@@ -24,7 +23,6 @@ class MapaSolicitudesEstado {
   final EstadoMapa estado;
   final FiltrosMapa filtros;
   final List<SolicitudAbierta> solicitudes;
-  final List<ResumenZona> zonas;
 
   /// La solicitud resaltada en el mapa y la lista.
   final int? seleccionada;
@@ -36,7 +34,6 @@ class MapaSolicitudesEstado {
     EstadoMapa? estado,
     FiltrosMapa? filtros,
     List<SolicitudAbierta>? solicitudes,
-    List<ResumenZona>? zonas,
     int? Function()? seleccionada,
     String? Function()? mensaje,
     bool? hayMas,
@@ -45,19 +42,16 @@ class MapaSolicitudesEstado {
     estado: estado ?? this.estado,
     filtros: filtros ?? this.filtros,
     solicitudes: solicitudes ?? this.solicitudes,
-    zonas: zonas ?? this.zonas,
     seleccionada: seleccionada != null ? seleccionada() : this.seleccionada,
     mensaje: mensaje != null ? mensaje() : this.mensaje,
     hayMas: hayMas ?? this.hayMas,
     cargandoMas: cargandoMas ?? this.cargandoMas,
   );
 
-  int get totalSolicitudes => zonas.isEmpty
-      ? solicitudes.length
-      : zonas.fold(0, (a, z) => a + z.solicitudes);
+  int get totalSolicitudes => solicitudes.length;
 }
 
-/// El mapa de solicitudes abiertas: lectura en línea con filtros por zona,
+/// El mapa de solicitudes abiertas: lectura en línea con filtros del usuario,
 /// hectáreas y precio. Al cargar, avisa con una notificación local si hay
 /// solicitudes nuevas que encajan con las preferencias del operador.
 class MapaSolicitudesCubit extends Cubit<MapaSolicitudesEstado> {
@@ -119,18 +113,17 @@ class MapaSolicitudesCubit extends Cubit<MapaSolicitudesEstado> {
 
   Future<void> _consultar(FiltrosMapa filtros, {bool avisar = false}) async {
     try {
-      final resultados = await Future.wait([
-        _mercado.solicitudes(filtros, lat: ubicacion?.lat, lon: ubicacion?.lon),
-        _mercado.resumenZonas(filtros),
-      ]);
+      final pagina = await _mercado.solicitudes(
+        filtros,
+        lat: ubicacion?.lat,
+        lon: ubicacion?.lon,
+      );
       if (isClosed) return;
-      final pagina = resultados[0] as PaginaSolicitudes;
       _cursor = pagina.siguienteCursor;
       emit(
         state.copiarCon(
           estado: EstadoMapa.listo,
           solicitudes: pagina.solicitudes,
-          zonas: resultados[1] as List<ResumenZona>,
           hayMas: _cursor != null,
         ),
       );

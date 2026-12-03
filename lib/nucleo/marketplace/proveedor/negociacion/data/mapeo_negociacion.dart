@@ -1,5 +1,6 @@
 import 'package:decimal/decimal.dart';
 
+import '../../../../ubicacion/domain/catalogo_ubicaciones.dart';
 import '../../../dominio/dominio.dart';
 import '../domain/negociacion.dart';
 
@@ -45,8 +46,16 @@ abstract final class MapeoNegociacion {
     return GeoPunto(lat.toDouble(), lon.toDouble());
   }
 
-  static SolicitudAbierta solicitud(Map<String, dynamic> j) {
+  static SolicitudAbierta solicitud(
+    Map<String, dynamic> j, [
+    CatalogoUbicaciones ubicaciones = CatalogoUbicaciones.vacio,
+  ]) {
     final terreno = j['terreno'];
+    final lugar = ubicaciones.etiqueta(
+      departamentoCodigo: _texto(j['departamento_codigo']),
+      provinciaCodigo: _texto(j['provincia_codigo']),
+      municipio: _texto(j['municipio']),
+    );
     Lote? lote;
     if (terreno is Map) {
       final poligonoTerreno = poligono(terreno['geometria']);
@@ -54,7 +63,7 @@ abstract final class MapeoNegociacion {
         lote = Lote(
           id: 'terreno-${j['id']}',
           nombre: '${terreno['nombre'] ?? 'Terreno'}',
-          zona: '${j['zona'] ?? ''}',
+          ubicacion: lugar ?? CatalogoUbicaciones.sinIndicar,
           cultivo: '${terreno['cultivo'] ?? j['cultivo'] ?? ''}',
           hectareas: decimal(terreno['hectareas']),
           poligono: poligonoTerreno,
@@ -68,8 +77,7 @@ abstract final class MapeoNegociacion {
       hectareas: decimal(j['hectareas_solicitadas']),
       precioHaPropuesto: decimal(j['precio_ha_propuesto']),
       ofertasVigentes: (j['ofertas_vigentes'] as num?)?.toInt() ?? 0,
-      zona: j['zona'] as String?,
-      zonaId: (j['zona_id'] as num?)?.toInt(),
+      lugar: lugar,
       macrorregion: Macrorregion.deCodigo(j['macrorregion'] as String?),
       cultivo: j['cultivo'] as String?,
       tipoAplicacion: j['tipo_aplicacion'] as String?,
@@ -94,17 +102,19 @@ abstract final class MapeoNegociacion {
     );
   }
 
-  static ResumenZona zona(Map<String, dynamic> j) => ResumenZona(
-    zonaId: (j['zona_id'] as num?)?.toInt(),
-    zona: '${j['zona'] ?? 'Sin zona'}',
-    macrorregion: Macrorregion.deCodigo(j['macrorregion'] as String?),
-    solicitudes: (j['solicitudes'] as num?)?.toInt() ?? 0,
-    hectareas: decimal(j['hectareas_total']),
-    precioHaPromedio: decimal(j['precio_ha_promedio']),
-    centro: punto(j['centro']),
-  );
+  /// Texto no vacío, o `null`.
+  static String? _texto(Object? valor) {
+    if (valor == null) return null;
+    final t = '$valor'.trim();
+    return t.isEmpty ? null : t;
+  }
 
-  static OfertaNegociada oferta(Map<String, dynamic> j) => OfertaNegociada(
+  /// La oferta del servidor. Solo trae el código del departamento de la
+  /// solicitud: con el catálogo se le pone nombre.
+  static OfertaNegociada oferta(
+    Map<String, dynamic> j, [
+    CatalogoUbicaciones ubicaciones = CatalogoUbicaciones.vacio,
+  ]) => OfertaNegociada(
     id: j['id'] as int,
     uuidCliente: '${j['uuid_cliente']}',
     solicitudId: j['solicitud_id'] as int,
@@ -133,7 +143,7 @@ abstract final class MapeoNegociacion {
     distanciaKm: decimalOpcional(j['distancia_km']),
     creadaEn: fecha(j['creada_en']),
     respondidaEn: fecha(j['respondida_en']),
-    zona: j['zona'] as String?,
+    lugar: ubicaciones.nombreDepartamento(_texto(j['departamento_codigo'])),
     lote: j['lote'] as String?,
   );
 
@@ -196,7 +206,6 @@ abstract final class MapeoNegociacion {
     double? lon,
   }) => {
     if (f.macrorregion != null) 'macrorregion': f.macrorregion!.codigo,
-    'zona_id': ?f.zonaId,
     if (f.hectareasMin != null) 'hectareas_min': f.hectareasMin.toString(),
     if (f.hectareasMax != null) 'hectareas_max': f.hectareasMax.toString(),
     if (f.precioHaMin != null) 'precio_ha_min': f.precioHaMin.toString(),

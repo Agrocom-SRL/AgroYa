@@ -98,7 +98,7 @@ class TarjetaSolicitudAbierta extends StatelessWidget {
     final s = solicitud;
     final cultivo = cultivoVisible(s.cultivo);
     final lugar = [
-      ?s.zona,
+      ?s.lugar,
       ?s.macrorregion?.etiqueta,
       if (s.distanciaKm != null) FormatoMarketplace.kilometros(s.distanciaKm!),
     ].join(' · ');
@@ -119,7 +119,7 @@ class TarjetaSolicitudAbierta extends StatelessWidget {
       onTap: alTocar,
       etiquetaSemantica: [
         l10n.proveedorNegociacionSolicitudSemantica(
-          s.zona ?? l10n.proveedorNegociacionZonaSinNombre,
+          s.lugar ?? l10n.proveedorNegociacionUbicacionSinIndicar,
           FormatoMarketplace.hectareas(s.hectareas),
           FormatoMarketplace.bs(s.precioHaPropuesto),
           s.ofertasVigentes,

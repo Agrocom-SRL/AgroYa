@@ -33,7 +33,7 @@ Propiedad _propiedad({List<FotoTerreno> fotos = _fotos}) => Propiedad(
   lote: Lote(
     id: '7',
     nombre: 'El Palmar',
-    zona: 'Cuatro Cañadas',
+    ubicacion: 'Cuatro Cañadas',
     cultivo: 'Soya',
     hectareas: Decimal.parse('120'),
     poligono: const [GeoPunto(-17.2, -62.65)],
@@ -143,7 +143,7 @@ void main() {
         lote: Lote(
           id: '7',
           nombre: 'El Palmar',
-          zona: 'Cuatro Cañadas',
+          ubicacion: 'Cuatro Cañadas',
           cultivo: '',
           hectareas: Decimal.parse('10'),
           poligono: const [GeoPunto(-17.2, -62.65)],

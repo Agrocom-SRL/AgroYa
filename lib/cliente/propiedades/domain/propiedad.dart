@@ -35,7 +35,7 @@ class Propiedad {
     lote: Lote(
       id: lote.id,
       nombre: lote.nombre,
-      zona: lote.zona,
+      ubicacion: lote.ubicacion,
       cultivo: cultivo ?? '',
       hectareas: lote.hectareas,
       poligono: lote.poligono,

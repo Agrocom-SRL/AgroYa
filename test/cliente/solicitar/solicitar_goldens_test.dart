@@ -119,7 +119,7 @@ final _escenasFormulario = <String, (_Preparar, List<_Variante>)>{
           lote: Lote(
             id: 'lote-nuevo',
             nombre: 'Lote Norte',
-            zona: 'Ubicación marcada',
+            ubicacion: 'Ubicación marcada',
             cultivo: '',
             hectareas: Decimal.fromInt(100),
             poligono: [contornoDePrueba.first],

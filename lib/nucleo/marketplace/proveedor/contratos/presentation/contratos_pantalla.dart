@@ -296,7 +296,7 @@ class TarjetaContrato extends StatelessWidget {
         if (s.terreno != null)
           DetalleIconoCampo(
             icono: Icons.place_outlined,
-            texto: s.terreno!.zona,
+            texto: s.terreno!.ubicacion,
           ),
         if (s.cultivo != null)
           DetalleIconoCampo(

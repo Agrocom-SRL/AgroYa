@@ -1093,7 +1093,7 @@ class _SinOfertas extends StatelessWidget {
       icono: Icons.hourglass_empty_rounded,
       ilustracion: IlustracionCampo.vacioOfertas,
       titulo: l10n.ofertasTodaviaHayOfertas,
-      detalle: l10n.ofertasLosOperadoresZonaVen,
+      detalle: l10n.ofertasLosOperadoresYaVen,
     );
   }
 }

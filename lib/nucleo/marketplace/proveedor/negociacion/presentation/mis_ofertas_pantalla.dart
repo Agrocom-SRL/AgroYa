@@ -298,7 +298,7 @@ const _fotosNegociacion = [
   ImagenesCampo.dronPulverizando,
 ];
 
-/// Una negociación: foto, la zona o el lote, su estado en una pastilla con
+/// Una negociación: foto, el lote o la solicitud, su estado en una pastilla con
 /// ícono y texto, y bajo un divisor las dos cifras que importan (lo último
 /// que pide el cliente y lo último que ofreciste) con su vencimiento. Con
 /// borde ámbar si es tu turno; la pastilla lo dice también con texto.
@@ -343,12 +343,11 @@ class TarjetaNegociacion extends StatelessWidget {
       ),
       _ => (TonoEstado.neutro, Icons.history_rounded, o.estado.etiqueta),
     };
-    final titulo =
-        o.lote ??
-        (n.zona ?? l10n.proveedorNegociacionSolicitud2(o.solicitudId));
+    // La oferta solo trae el departamento: no sirve de título.
+    final titulo = o.lote ?? l10n.proveedorNegociacionSolicitud2(o.solicitudId);
     final detalle = [
       l10n.proveedorNegociacionHa3(CifrasNegociacion.ha(o.hectareas)),
-      if (n.zona != null && o.lote != null) n.zona!,
+      ?n.lugar,
     ].join(' · ');
     final hayCifras = cliente != null || mia != null;
     // Si te toca responder, el vencimiento es una alerta: va en el tono

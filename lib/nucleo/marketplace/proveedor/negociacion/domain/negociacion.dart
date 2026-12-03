@@ -61,8 +61,7 @@ class SolicitudAbierta {
     required this.precioHaPropuesto,
     required this.ofertasVigentes,
     this.centro,
-    this.zona,
-    this.zonaId,
+    this.lugar,
     this.macrorregion,
     this.cultivo,
     this.tipoAplicacion,
@@ -88,8 +87,10 @@ class SolicitudAbierta {
 
   /// Lo que propone el cliente por hectárea, en bolivianos.
   final Decimal precioHaPropuesto;
-  final String? zona;
-  final int? zonaId;
+
+  /// Dónde queda, armada para mostrar con el catálogo del servidor
+  /// («Ñuflo de Chávez, Santa Cruz»); `null` si no se sabe.
+  final String? lugar;
   final Macrorregion? macrorregion;
   final String? cultivo;
   final String? tipoAplicacion;
@@ -127,28 +128,6 @@ class SolicitudAbierta {
   bool get puedeOfertar => miNegociacion != MiNegociacion.cerrada;
 }
 
-/// Una fila del resumen por zona: cuántas solicitudes, hectáreas y a qué
-/// precio medio hay en cada zona.
-class ResumenZona {
-  const ResumenZona({
-    required this.zona,
-    required this.solicitudes,
-    required this.hectareas,
-    required this.precioHaPromedio,
-    this.zonaId,
-    this.macrorregion,
-    this.centro,
-  });
-
-  final int? zonaId;
-  final String zona;
-  final Macrorregion? macrorregion;
-  final int solicitudes;
-  final Decimal hectareas;
-  final Decimal precioHaPromedio;
-  final GeoPunto? centro;
-}
-
 /// Orden de las solicitudes del mapa.
 enum OrdenMapa {
   reciente('reciente', 'Más recientes'),
@@ -165,7 +144,6 @@ enum OrdenMapa {
 class FiltrosMapa {
   const FiltrosMapa({
     this.macrorregion,
-    this.zonaId,
     this.hectareasMin,
     this.hectareasMax,
     this.precioHaMin,
@@ -175,7 +153,6 @@ class FiltrosMapa {
   });
 
   final Macrorregion? macrorregion;
-  final int? zonaId;
   final Decimal? hectareasMin;
   final Decimal? hectareasMax;
   final Decimal? precioHaMin;
@@ -185,7 +162,6 @@ class FiltrosMapa {
 
   bool get hayFiltros =>
       macrorregion != null ||
-      zonaId != null ||
       hectareasMin != null ||
       hectareasMax != null ||
       precioHaMin != null ||
@@ -194,7 +170,6 @@ class FiltrosMapa {
 
   FiltrosMapa copiarCon({
     Macrorregion? Function()? macrorregion,
-    int? Function()? zonaId,
     Decimal? Function()? hectareasMin,
     Decimal? Function()? hectareasMax,
     Decimal? Function()? precioHaMin,
@@ -203,7 +178,6 @@ class FiltrosMapa {
     OrdenMapa? orden,
   }) => FiltrosMapa(
     macrorregion: macrorregion != null ? macrorregion() : this.macrorregion,
-    zonaId: zonaId != null ? zonaId() : this.zonaId,
     hectareasMin: hectareasMin != null ? hectareasMin() : this.hectareasMin,
     hectareasMax: hectareasMax != null ? hectareasMax() : this.hectareasMax,
     precioHaMin: precioHaMin != null ? precioHaMin() : this.precioHaMin,
@@ -216,7 +190,6 @@ class FiltrosMapa {
   bool operator ==(Object other) =>
       other is FiltrosMapa &&
       other.macrorregion == macrorregion &&
-      other.zonaId == zonaId &&
       other.hectareasMin == hectareasMin &&
       other.hectareasMax == hectareasMax &&
       other.precioHaMin == precioHaMin &&
@@ -227,7 +200,6 @@ class FiltrosMapa {
   @override
   int get hashCode => Object.hash(
     macrorregion,
-    zonaId,
     hectareasMin,
     hectareasMax,
     precioHaMin,
@@ -278,7 +250,7 @@ class OfertaNegociada {
     this.distanciaKm,
     this.creadaEn,
     this.respondidaEn,
-    this.zona,
+    this.lugar,
     this.lote,
   });
 
@@ -305,8 +277,9 @@ class OfertaNegociada {
   final DateTime? creadaEn;
   final DateTime? respondidaEn;
 
-  /// Zona de la solicitud, tal como la devuelve el servidor.
-  final String? zona;
+  /// Departamento de la solicitud, con el nombre del catálogo; `null` si no
+  /// se sabe.
+  final String? lugar;
 
   /// Nombre del lote del cliente. El servidor solo lo envía cuando la
   /// solicitud quedó adjudicada a este proveedor; antes es nulo.
@@ -400,7 +373,7 @@ class PreferenciasAviso {
 
   final bool nuevasSolicitudes;
 
-  /// Vacío: todas las zonas.
+  /// Vacío: todas las regiones.
   final List<Macrorregion> macrorregiones;
   final Decimal? hectareasMinimas;
 

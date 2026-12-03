@@ -11,6 +11,7 @@ import 'package:agroya/nucleo/marketplace/proveedor/negociacion/domain/avisador_
 import 'package:agroya/nucleo/marketplace/proveedor/negociacion/domain/negociacion.dart';
 import 'package:agroya/nucleo/notificaciones/domain/canal_aviso.dart';
 import 'package:agroya/nucleo/notificaciones/notificador_local.dart';
+import 'package:agroya/nucleo/ubicacion/domain/catalogo_ubicaciones.dart';
 import 'package:decimal/decimal.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -27,8 +28,9 @@ Map<String, dynamic> _abierta({
   'centro': {'latitud': -17.5351, 'longitud': -63.1978},
   'hectareas_solicitadas': ha,
   'precio_ha_propuesto': precio,
-  'zona': 'Warnes',
-  'zona_id': 2,
+  'departamento_codigo': '07',
+  'provincia_codigo': '0702',
+  'municipio': 'Warnes',
   'macrorregion': macro,
   'cultivo': 'Soya',
   'tipo_aplicacion': 'herbicida',
@@ -130,22 +132,57 @@ void main() {
       expect(cerrada.estado.activa, isFalse);
     });
 
-    test('la oferta lee la zona y el lote que manda el servidor', () {
+    test('la oferta nombra el departamento y lee el lote del servidor', () {
+      final catalogo = CatalogoUbicaciones.deJson(ubicacionesJson['data']);
       final sinLote = MapeoNegociacion.oferta({
         ..._oferta(),
-        'zona': 'Montero',
-        'zona_id': 3,
+        'departamento_codigo': '07',
         'lote': null,
-      });
+      }, catalogo);
       final adjudicada = MapeoNegociacion.oferta({
         ..._oferta(),
-        'zona': 'Montero',
+        'departamento_codigo': '07',
         'lote': 'Lote Sur',
       });
-      expect(sinLote.zona, 'Montero');
+      expect(sinLote.lugar, 'Santa Cruz');
       expect(sinLote.lote, isNull);
       expect(adjudicada.lote, 'Lote Sur');
-      expect(MapeoNegociacion.oferta(_oferta()).zona, isNull);
+      // Sin catálogo no hay nombre que mostrar.
+      expect(adjudicada.lugar, isNull);
+      expect(MapeoNegociacion.oferta(_oferta()).lugar, isNull);
+    });
+
+    test('la solicitud arma «municipio · provincia, departamento»', () {
+      final catalogo = CatalogoUbicaciones.deJson(ubicacionesJson['data']);
+      expect(
+        MapeoNegociacion.solicitud(_abierta(), catalogo).lugar,
+        'Warnes · Warnes, Santa Cruz',
+      );
+      expect(
+        MapeoNegociacion.solicitud({
+          ..._abierta(),
+          'municipio': null,
+        }, catalogo).lugar,
+        'Warnes, Santa Cruz',
+      );
+      // Sin catálogo muestra lo que haya; sin nada, nada.
+      expect(MapeoNegociacion.solicitud(_abierta()).lugar, 'Warnes');
+      expect(
+        MapeoNegociacion.solicitud({
+          ..._abierta(),
+          'municipio': null,
+          'departamento_codigo': null,
+          'provincia_codigo': null,
+        }).lugar,
+        isNull,
+      );
+    });
+
+    test('el mapa no envía filtros de zona al servidor', () {
+      expect(
+        MapeoNegociacion.consulta(const FiltrosMapa()).keys,
+        isNot(contains('zona_id')),
+      );
     });
 
     test('las preferencias viajan de ida y vuelta', () {
@@ -226,6 +263,7 @@ void main() {
         http,
       ).solicitudes(const FiltrosMapa(macrorregion: Macrorregion.valles));
       expect(pagina.solicitudes.single.id, 16);
+      expect(pagina.solicitudes.single.lugar, 'Warnes · Warnes, Santa Cruz');
       expect(pagina.siguienteCursor, 'Mg==');
       final p = e.servidor.de('GET', '/api/solicitudes-abiertas').single;
       expect(p.query['macrorregion'], 'valles');
@@ -347,14 +385,6 @@ void main() {
       ).guardar(const PreferenciasAviso(nuevasSolicitudes: false));
       expect(p.nuevasSolicitudes, isFalse);
     });
-
-    test(
-      'el resumen por zona ya no consulta la API: las zonas se retiraron',
-      () async {
-        final zonas = await MercadoRed(http).resumenZonas(const FiltrosMapa());
-        expect(zonas, isEmpty);
-      },
-    );
   });
 
   group('aviso local de solicitudes nuevas', () {
@@ -381,7 +411,7 @@ void main() {
       expect((await vistas.leer())!.length, 6);
     });
 
-    test('una solicitud nueva en sus zonas avisa una sola vez', () async {
+    test('una solicitud nueva de sus regiones avisa una sola vez', () async {
       await avisador.revisar();
       await vistas.guardar({1, 2, 3, 4, 5}); // la 6 «llega» ahora
       expect(await avisador.revisar(), 1);
@@ -408,7 +438,7 @@ void main() {
       expect(notificador.mostradas, isEmpty);
     });
 
-    test('solo avisa de las zonas elegidas', () async {
+    test('solo avisa de las regiones elegidas', () async {
       almacen.preferencias = const PreferenciasAviso(
         macrorregiones: [Macrorregion.valles],
       );

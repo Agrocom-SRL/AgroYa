@@ -6,20 +6,14 @@ import '../../../../ui/tokens_campo.dart';
 import '../../../dominio/dominio.dart';
 import '../../../ui/marketplace_ui.dart';
 
-/// Hectáreas por mes y zonas de cobertura del proveedor. Salen del perfil:
-/// allí solo queda el enlace «Hectáreas y zonas». Página del perfil
-/// ([PaginaPerfilCampo]): el gráfico (`BarrasMesCampo`, el mismo de «Mis
-/// solicitudes» del cliente, con el valor sobre cada barra) en una tarjeta
-/// y las zonas en otra.
+/// Hectáreas por mes del proveedor. Salen del perfil: allí solo queda el
+/// enlace «Hectáreas». Página del perfil ([PaginaPerfilCampo]): el gráfico
+/// (`BarrasMesCampo`, el mismo de «Mis solicitudes» del cliente, con el valor
+/// sobre cada barra) en una tarjeta.
 class ActividadPantalla extends StatelessWidget {
-  const ActividadPantalla({
-    required this.meses,
-    required this.zonas,
-    super.key,
-  });
+  const ActividadPantalla({required this.meses, super.key});
 
   final List<HectareasMensuales> meses;
-  final List<String> zonas;
 
   @override
   Widget build(BuildContext context) {
@@ -59,23 +53,6 @@ class ActividadPantalla extends StatelessWidget {
                 ),
               ),
             ),
-          const SizedBox(height: EspaciadoCampo.xl),
-          titulo(t.perfilProveedorZonas),
-          TarjetaPaginaCampo(
-            child: Wrap(
-              spacing: EspaciadoCampo.s,
-              runSpacing: EspaciadoCampo.s,
-              children: [
-                for (final z in zonas)
-                  ChipEstadoMarketplace(
-                    etiqueta: z,
-                    etiquetaSemantica: t.perfilProveedorZonaSemantica(z),
-                    tono: TonoEstado.neutro,
-                    icono: Icons.place_outlined,
-                  ),
-              ],
-            ),
-          ),
         ]),
       ),
     );

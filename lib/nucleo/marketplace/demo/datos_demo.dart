@@ -30,8 +30,8 @@ List<GeoPunto> _parcela(
   return [v(-1, -1), v(1, -0.94), v(0.96, 1), v(-1, 0.92)];
 }
 
-/// Conjunto de datos ficticios pero creíbles del marketplace en la zona
-/// agrícola de Santa Cruz de la Sierra, Bolivia (Cuatro Cañadas, San Julián,
+/// Conjunto de datos ficticios pero creíbles del marketplace en el
+/// área agrícola de Santa Cruz de la Sierra, Bolivia (Cuatro Cañadas, San Julián,
 /// Pailón y Colonia Okinawa). Lo comparten los repositorios demo de los tres
 /// flavors; ninguno lo muta: cada fake guarda su propio estado encima.
 ///
@@ -77,7 +77,7 @@ class DatosDemo {
       Lote(
         id: 'lote-soya-norte',
         nombre: 'Soya Norte',
-        zona: 'Cuatro Cañadas',
+        ubicacion: 'Cuatro Cañadas · Ñuflo de Chávez, Santa Cruz',
         cultivo: 'Soya',
         hectareas: _d('120.0'),
         fotos: const [
@@ -99,7 +99,7 @@ class DatosDemo {
       Lote(
         id: 'lote-maiz-sur',
         nombre: 'La Curva',
-        zona: 'San Julián',
+        ubicacion: 'San Julián · Ñuflo de Chávez, Santa Cruz',
         cultivo: 'Maíz',
         hectareas: _d('85.5'),
         poligono: _parcela(
@@ -113,7 +113,7 @@ class DatosDemo {
       Lote(
         id: 'lote-girasol',
         nombre: 'Girasol El Palmar',
-        zona: 'Pailón',
+        ubicacion: 'Pailón · Chiquitos, Santa Cruz',
         cultivo: 'Girasol',
         hectareas: _d('64.0'),
         poligono: _parcela(
@@ -127,7 +127,7 @@ class DatosDemo {
       Lote(
         id: 'lote-trigo',
         nombre: 'Trigo Okinawa',
-        zona: 'Colonia Okinawa',
+        ubicacion: 'Colonia Okinawa · Warnes, Santa Cruz',
         cultivo: 'Trigo',
         hectareas: _d('210.0'),
         poligono: _parcela(
@@ -141,7 +141,7 @@ class DatosDemo {
       Lote(
         id: 'lote-sorgo',
         nombre: 'Sorgo Tres Cruces',
-        zona: 'San Julián',
+        ubicacion: 'San Julián · Ñuflo de Chávez, Santa Cruz',
         cultivo: 'Sorgo',
         hectareas: _d('48.5'),
         poligono: _parcela(
@@ -155,7 +155,7 @@ class DatosDemo {
       Lote(
         id: 'lote-tajibos',
         nombre: 'Los Tajibos',
-        zona: 'Cuatro Cañadas',
+        ubicacion: 'Cuatro Cañadas · Ñuflo de Chávez, Santa Cruz',
         cultivo: 'Soya',
         hectareas: _d('150.0'),
         poligono: _parcela(
@@ -169,7 +169,7 @@ class DatosDemo {
       Lote(
         id: 'lote-pozo-azul',
         nombre: 'Pozo Azul',
-        zona: 'Pailón',
+        ubicacion: 'Pailón · Chiquitos, Santa Cruz',
         cultivo: 'Maíz',
         hectareas: _d('96.0'),
         poligono: _parcela(
@@ -249,7 +249,6 @@ class DatosDemo {
         tipo: TipoProveedor.propioAgrocom,
         calificacion: 4.8,
         serviciosCompletados: 142,
-        zonas: const ['Cuatro Cañadas', 'San Julián', 'Pailón'],
         drones: [drones[0], drones[1]],
         resenas: resenasRodrigo,
         documentos: [
@@ -278,7 +277,6 @@ class DatosDemo {
         tipo: TipoProveedor.independiente,
         calificacion: 4.7,
         serviciosCompletados: 88,
-        zonas: const ['San Julián', 'Colonia Okinawa'],
         drones: [drones[2]],
       ),
       Proveedor(
@@ -287,7 +285,6 @@ class DatosDemo {
         tipo: TipoProveedor.duenoDeDrones,
         calificacion: 4.5,
         serviciosCompletados: 61,
-        zonas: const ['Pailón', 'Colonia Okinawa'],
       ),
       Proveedor(
         id: 'prov-daniela',
@@ -295,7 +292,6 @@ class DatosDemo {
         tipo: TipoProveedor.independiente,
         calificacion: 4.9,
         serviciosCompletados: 203,
-        zonas: const ['Cuatro Cañadas', 'Colonia Okinawa'],
       ),
     ];
 

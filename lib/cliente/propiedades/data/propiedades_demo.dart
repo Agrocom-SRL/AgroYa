@@ -82,7 +82,7 @@ class PropiedadesDemo implements PropiedadesRepositorio {
     final lote = Lote(
       id: id,
       nombre: datos.lote.nombre,
-      zona: actual.lote.zona,
+      ubicacion: actual.lote.ubicacion,
       cultivo: datos.lote.cultivo,
       hectareas: datos.lote.hectareas,
       poligono: [datos.lote.centro],
@@ -122,7 +122,7 @@ class PropiedadesDemo implements PropiedadesRepositorio {
     final lote = Lote(
       id: 'propiedad-demo-${_siguiente++}',
       nombre: nueva.lote.nombre,
-      zona: nueva.lote.zona,
+      ubicacion: nueva.lote.ubicacion,
       cultivo: nueva.lote.cultivo,
       hectareas: nueva.lote.hectareas,
       poligono: [nueva.lote.centro],

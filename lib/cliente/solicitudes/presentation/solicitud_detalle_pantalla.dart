@@ -322,9 +322,9 @@ class _Contenido extends StatelessWidget {
       ),
       Text(
         s.publicadaEn == null
-            ? s.lote.zona
+            ? s.lote.ubicacion
             : l10n.solicitudesPublicada(
-                s.lote.zona,
+                s.lote.ubicacion,
                 FormatoMarketplace.fechaCorta(s.publicadaEn!),
               ),
         style: secundario,

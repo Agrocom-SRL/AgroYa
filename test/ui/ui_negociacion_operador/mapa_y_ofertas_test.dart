@@ -389,8 +389,7 @@ void main() {
         find.descendant(of: tarjeta(1), matching: find.text('Vence hoy')),
         findsOneWidget,
       );
-      await verEnHoja(tester, find.text('Dónde hay trabajo'));
-      expect(find.text('Dónde hay trabajo'), findsOneWidget);
+      expect(find.text('Dónde hay trabajo'), findsNothing);
     });
 
     testWidgets('antes de adjudicar no aparece nada del cliente', (
@@ -501,7 +500,7 @@ void main() {
       expect(find.text('Ofertar'), findsOneWidget);
     });
 
-    testWidgets('filtrar por zona deja solo las solicitudes de esa zona', (
+    testWidgets('filtrar por región deja solo las solicitudes de esa región', (
       tester,
     ) async {
       await abrir(tester);
@@ -532,7 +531,9 @@ void main() {
       expect(tarjeta(1), findsNothing);
     });
 
-    testWidgets('sin solicitudes en la zona, el vacío orienta', (tester) async {
+    testWidgets('sin solicitudes en la región, el vacío orienta', (
+      tester,
+    ) async {
       await abrir(tester, tamano: telefonoChico);
       await tester.dragUntilVisible(
         chip('Chaco'),
@@ -947,19 +948,18 @@ void main() {
       expect(tarjetas.where((t) => t.resaltada), hasLength(1));
     });
 
-    testWidgets('cada negociación se titula con la zona de su solicitud', (
-      tester,
-    ) async {
+    testWidgets('cada negociación se titula con su solicitud y dice el '
+        'departamento', (tester) async {
       await abrir(tester);
-      expect(find.text('Santa Cruz de la Sierra'), findsOneWidget);
-      expect(find.text('Solicitud 4'), findsNothing);
+      expect(find.text('Solicitud 4'), findsOneWidget);
+      expect(find.textContaining('Santa Cruz'), findsWidgets);
     });
 
     testWidgets(
       'aceptar la contraoferta del cliente deja la solicitud ganada',
       (tester) async {
         await abrir(tester);
-        await tester.tap(find.text('Santa Cruz de la Sierra'));
+        await tester.tap(find.text('Solicitud 4'));
         await esperar(tester);
         expect(find.text('Negociación'), findsOneWidget);
         await tester.tap(find.text('Aceptar Bs 122/ha'));
@@ -978,7 +978,7 @@ void main() {
 
     testWidgets('retirar la oferta propia la cierra', (tester) async {
       await abrir(tester);
-      await tester.tap(find.text('San Ignacio de Velasco'));
+      await tester.tap(find.text('Solicitud 5'));
       await esperar(tester);
       await tester.tap(find.text('Retirar mi oferta'));
       await esperar(tester);
@@ -1107,7 +1107,7 @@ void main() {
       );
     });
 
-    testWidgets('elegir una zona se guarda', (tester) async {
+    testWidgets('elegir una región se guarda', (tester) async {
       await montar(
         tester,
         const AvisosPantalla(),
@@ -1136,9 +1136,6 @@ class _MercadoVacio implements MercadoRepositorio {
     double? lat,
     double? lon,
   }) async => const PaginaSolicitudes(solicitudes: []);
-
-  @override
-  Future<List<ResumenZona>> resumenZonas(FiltrosMapa filtros) async => [];
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);

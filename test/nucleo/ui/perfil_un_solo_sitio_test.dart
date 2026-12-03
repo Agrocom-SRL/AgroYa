@@ -145,7 +145,7 @@ void main() {
         'Mis drones',
         'Disponibilidad',
         'Verificación y documentos',
-        'Hectáreas y zonas',
+        'Hectáreas',
         'Notificaciones de solicitudes',
       ]),
     );

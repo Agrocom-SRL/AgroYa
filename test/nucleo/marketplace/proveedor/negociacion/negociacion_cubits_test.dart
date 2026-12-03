@@ -101,16 +101,15 @@ AlmacenNegociacionDemo _almacen() =>
 
 void main() {
   group('mapa de solicitudes', () {
-    test('carga las solicitudes y el resumen por zona', () async {
+    test('carga las solicitudes', () async {
       final cubit = MapaSolicitudesCubit(MercadoDemo(_almacen()));
       await cubit.cargar();
       expect(cubit.state.estado, EstadoMapa.listo);
       expect(cubit.state.solicitudes, hasLength(6));
-      expect(cubit.state.zonas, hasLength(6));
       await cubit.close();
     });
 
-    test('filtrar por macrorregión deja solo las de esa zona', () async {
+    test('filtrar por macrorregión deja solo las de esa región', () async {
       final cubit = MapaSolicitudesCubit(MercadoDemo(_almacen()));
       await cubit.aplicarFiltros(
         const FiltrosMapa(macrorregion: Macrorregion.chiquitania),

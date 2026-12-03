@@ -3,24 +3,12 @@ import 'dart:math' as math;
 import 'package:decimal/decimal.dart';
 
 import '../../nucleo/marketplace/dominio/dominio.dart';
+import '../../nucleo/ubicacion/domain/catalogo_ubicaciones.dart';
 import '../ofertas/domain/comparador_ofertas.dart';
 import '../ofertas/domain/oferta_recibida.dart';
 import '../solicitar/domain/solicitud_repositorio.dart';
 import '../solicitudes/domain/solicitud.dart';
 import 'mapeo_catalogo.dart';
-
-/// Zona del catálogo (`GET /api/zonas`): nombre y centroide.
-class ZonaCatalogo {
-  const ZonaCatalogo({
-    required this.id,
-    required this.nombre,
-    required this.centro,
-  });
-
-  final int id;
-  final String nombre;
-  final GeoPunto centro;
-}
 
 /// Traducción entre el JSON de la API (`SolicitudServicio`, `Terreno`) y el
 /// dominio de la app. Funciones puras: se prueban sin red. Los importes y las
@@ -28,7 +16,7 @@ class ZonaCatalogo {
 /// (ADR 0002).
 abstract final class MapeoSolicitud {
   /// Santa Cruz de la Sierra: centro de reserva cuando un terreno no tiene
-  /// geometría ni zona.
+  /// geometría.
   static const centroPorDefecto = GeoPunto(-17.7833, -63.1821);
 
   static Decimal decimal(Object? valor, [Decimal? porDefecto]) {
@@ -171,21 +159,25 @@ abstract final class MapeoSolicitud {
 
   static Lote lote(
     Map<String, dynamic> terreno, {
-    Map<int, ZonaCatalogo> zonas = const {},
+    CatalogoUbicaciones ubicaciones = CatalogoUbicaciones.vacio,
     String? cultivoDeSolicitud,
   }) {
-    final zonaId = terreno['zona_id'];
-    final zona = zonaId is int ? zonas[zonaId] : null;
     final hectareas = decimal(terreno['hectareas']);
     final poligono = MapeoSolicitud.poligono(
       terreno['geometria'],
       hectareas: hectareas,
-      centro: zona?.centro ?? centroPorDefecto,
+      centro: centroPorDefecto,
     );
     return Lote(
       id: '${terreno['id']}',
       nombre: '${terreno['nombre'] ?? 'Terreno'}',
-      zona: zona?.nombre ?? 'Sin zona asignada',
+      ubicacion:
+          ubicaciones.etiqueta(
+            departamentoCodigo: _texto(terreno['departamento_codigo']),
+            provinciaCodigo: _texto(terreno['provincia_codigo']),
+            municipio: _texto(terreno['municipio']),
+          ) ??
+          CatalogoUbicaciones.sinIndicar,
       cultivo: '${terreno['cultivo'] ?? cultivoDeSolicitud ?? ''}',
       hectareas: hectareas,
       poligono: poligono,
@@ -218,7 +210,7 @@ abstract final class MapeoSolicitud {
   /// La solicitud tal como la devuelve `GET /api/solicitudes[/{id}]`.
   static Solicitud solicitud(
     Map<String, dynamic> j, {
-    Map<int, ZonaCatalogo> zonas = const {},
+    CatalogoUbicaciones ubicaciones = CatalogoUbicaciones.vacio,
     int? puntajeDelCliente,
     String? nombreProveedor,
     int? ofertasVigentes,
@@ -242,9 +234,17 @@ abstract final class MapeoSolicitud {
             'nombre': 'Terreno',
             'hectareas': j['hectareas_solicitadas'],
           };
+    // La ubicación congelada al publicar manda sobre la del terreno.
+    for (final clave in const [
+      'departamento_codigo',
+      'provincia_codigo',
+      'municipio',
+    ]) {
+      if (_texto(j[clave]) != null) terreno[clave] = j[clave];
+    }
     final lote = MapeoSolicitud.lote(
       terreno,
-      zonas: zonas,
+      ubicaciones: ubicaciones,
       cultivoDeSolicitud: j['cultivo'] as String?,
     );
     final historial = <CambioEstado>[];

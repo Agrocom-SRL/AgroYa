@@ -369,7 +369,7 @@ void main() {
           estado: base.estado,
           esDefinitiva: true,
           venceEn: base.venceEn,
-          zona: base.zona,
+          lugar: base.lugar,
         ),
       );
       await abrir(tester, 4);

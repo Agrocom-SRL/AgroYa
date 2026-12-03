@@ -64,7 +64,7 @@ class TarjetaSolicitud extends StatelessWidget {
       foto: ImagenesCampo.deCultivo(s.cultivo),
       titulo: s.lote.nombre,
       detalles: [
-        DetalleIconoCampo(icono: Icons.place_outlined, texto: s.lote.zona),
+        DetalleIconoCampo(icono: Icons.place_outlined, texto: s.lote.ubicacion),
         DetalleIconoCampo(
           iconoAgrocom: IconoAgrocomId.cultivo,
           texto: s.cultivo,
@@ -103,7 +103,7 @@ class TarjetaSolicitud extends StatelessWidget {
       onTap: onTap,
       etiquetaSemantica: [
         s.lote.nombre,
-        s.lote.zona,
+        s.lote.ubicacion,
         s.cultivo,
         hectareas,
         l10n.uiEstado(etiquetaEstado),

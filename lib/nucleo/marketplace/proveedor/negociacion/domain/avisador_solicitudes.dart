@@ -45,7 +45,7 @@ class SolicitudesVistasLocal implements SolicitudesVistasStore {
 }
 
 /// Avisa con una notificación local cuando aparecen solicitudes nuevas en
-/// las zonas que el operador pidió seguir. Corre al abrir o refrescar el mapa:
+/// las regiones que el operador pidió seguir. Corre al abrir o refrescar el mapa:
 /// no hay un servicio en segundo plano ni una cuenta de push (ADR 0016).
 ///
 /// La primera vez solo registra lo que ya hay, para no avisar de todo el
@@ -86,7 +86,7 @@ class AvisadorSolicitudesNuevas {
       final s = nuevas.first;
       await _notificador.mostrar(
         id: _idNotificacion,
-        titulo: 'Nueva solicitud en ${s.zona ?? 'tu zona'}',
+        titulo: 'Nueva solicitud en ${s.lugar ?? 'tu departamento'}',
         cuerpo:
             '${FormatoMarketplace.hectareas(s.hectareas)} · '
             '${FormatoMarketplace.bs(s.precioHaPropuesto)} por ha. '

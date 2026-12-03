@@ -1,3 +1,4 @@
+import '../../../../ubicacion/domain/catalogo_ubicaciones.dart';
 import '../../../dominio/dominio.dart';
 import '../../negociacion/data/mapeo_negociacion.dart';
 import '../domain/contrato.dart';
@@ -6,7 +7,10 @@ import '../domain/contrato.dart';
 /// Las hectáreas y el dinero llegan como texto decimal y nunca pasan por
 /// `double` (ADR 0002).
 abstract final class MapeoContrato {
-  static Contrato contrato(Map<String, dynamic> j) {
+  static Contrato contrato(
+    Map<String, dynamic> j, [
+    CatalogoUbicaciones ubicaciones = CatalogoUbicaciones.vacio,
+  ]) {
     final terrenoJson = j['terreno'] is Map
         ? Map<String, dynamic>.from(j['terreno'] as Map)
         : const <String, dynamic>{};
@@ -31,7 +35,17 @@ abstract final class MapeoContrato {
       ventanaHasta: MapeoNegociacion.fecha(j['ventana_hasta']),
       urgente: j['urgente'] == true,
       observaciones: _texto(j['observaciones']),
-      terreno: _terreno(id, cultivo, terrenoJson),
+      terreno: _terreno(
+        id,
+        cultivo,
+        terrenoJson,
+        ubicaciones.etiqueta(
+              departamentoCodigo: _texto(j['departamento_codigo']),
+              provinciaCodigo: _texto(j['provincia_codigo']),
+              municipio: _texto(j['municipio']),
+            ) ??
+            CatalogoUbicaciones.sinIndicar,
+      ),
       accesoDificil: terrenoJson['acceso_dificil'] == true,
       referenciasAcceso: _texto(terrenoJson['referencias_acceso']),
       colindantesSensibles: _texto(terrenoJson['colindantes_sensibles']),
@@ -50,13 +64,18 @@ abstract final class MapeoContrato {
     );
   }
 
-  static Lote? _terreno(int id, String? cultivo, Map<String, dynamic> terreno) {
+  static Lote? _terreno(
+    int id,
+    String? cultivo,
+    Map<String, dynamic> terreno,
+    String ubicacion,
+  ) {
     final poligono = MapeoNegociacion.poligono(terreno['geometria']);
     if (poligono.length < 3) return null;
     return Lote(
       id: 'servicio-$id',
       nombre: '${terreno['nombre'] ?? 'Terreno'}',
-      zona: '',
+      ubicacion: ubicacion,
       cultivo: cultivo ?? '',
       hectareas: MapeoNegociacion.decimal(terreno['hectareas']),
       poligono: poligono,
