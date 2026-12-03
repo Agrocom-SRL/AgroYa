@@ -1,5 +1,5 @@
-import 'package:agrocom_field/l10n/app_localizations.dart';
-import 'package:agrocom_field/nucleo/ui/componentes/icono_agrocom.dart';
+import 'package:agroya/l10n/app_localizations.dart';
+import 'package:agroya/nucleo/ui/componentes/icono_agrocom.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

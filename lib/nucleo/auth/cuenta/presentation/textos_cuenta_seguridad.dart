@@ -78,9 +78,9 @@ abstract final class TextosCuentaSeguridad {
       titulo: l10n.cuentaImpedimentoReclamoTitulo,
       salida: l10n.cuentaImpedimentoReclamoSalida,
     ),
-    ImpedimentoEliminacion.pilotosVinculados => (
-      titulo: l10n.cuentaImpedimentoPilotosTitulo,
-      salida: l10n.cuentaImpedimentoPilotosSalida,
+    ImpedimentoEliminacion.operadoresVinculados => (
+      titulo: l10n.cuentaImpedimentoOperadoresTitulo,
+      salida: l10n.cuentaImpedimentoOperadoresSalida,
     ),
   };
 

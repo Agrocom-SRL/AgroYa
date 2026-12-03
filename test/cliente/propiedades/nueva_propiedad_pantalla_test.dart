@@ -1,9 +1,9 @@
-import 'package:agrocom_field/cliente/propiedades/domain/propiedad.dart';
-import 'package:agrocom_field/cliente/solicitar/domain/solicitud_repositorio.dart';
-import 'package:agrocom_field/cliente/solicitar/presentation/nueva_propiedad_pantalla.dart';
-import 'package:agrocom_field/nucleo/marketplace/dominio/dominio.dart';
-import 'package:agrocom_field/nucleo/ui/componentes/fila_seleccionable_campo.dart';
-import 'package:agrocom_field/nucleo/ui/componentes/miniatura_cultivo_campo.dart';
+import 'package:agroya/cliente/propiedades/domain/propiedad.dart';
+import 'package:agroya/cliente/solicitar/domain/solicitud_repositorio.dart';
+import 'package:agroya/cliente/solicitar/presentation/nueva_propiedad_pantalla.dart';
+import 'package:agroya/nucleo/marketplace/dominio/dominio.dart';
+import 'package:agroya/nucleo/ui/componentes/fila_seleccionable_campo.dart';
+import 'package:agroya/nucleo/ui/componentes/miniatura_cultivo_campo.dart';
 import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

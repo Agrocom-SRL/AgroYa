@@ -21,7 +21,7 @@ final class LoginCredencialesInvalidas extends ResultadoLogin {
 /// medias. [roles] trae los roles vivos del cuerpo del error (ADR 0005 de
 /// este repo): en el flavor `auxiliar`, `LoginCubit` los usa para mostrar
 /// un selector y reintentar el login con el `role_id` elegido; en
-/// `piloto`, sigue mostrando un mensaje genérico sin selector.
+/// `operador`, sigue mostrando un mensaje genérico sin selector.
 final class LoginRolAmbiguo extends ResultadoLogin {
   const LoginRolAmbiguo(this.roles);
 

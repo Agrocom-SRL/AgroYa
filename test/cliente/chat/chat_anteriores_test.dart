@@ -1,6 +1,6 @@
-import 'package:agrocom_field/cliente/chat/domain/chat.dart';
-import 'package:agrocom_field/cliente/chat/domain/chat_repositorio.dart';
-import 'package:agrocom_field/cliente/chat/presentation/chat_cubit.dart';
+import 'package:agroya/cliente/chat/domain/chat.dart';
+import 'package:agroya/cliente/chat/domain/chat_repositorio.dart';
+import 'package:agroya/cliente/chat/presentation/chat_cubit.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 MensajeChat _m(int id) => MensajeChat(

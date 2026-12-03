@@ -76,10 +76,10 @@ class CabeceraVerdeCampo extends StatelessWidget {
   final Widget? pie;
 
   /// Botones a la derecha de la fila del título, después del dato (la
-  /// campana del inicio del piloto). Cada uno trae su tamaño táctil.
+  /// campana del inicio del operador). Cada uno trae su tamaño táctil.
   final List<Widget> acciones;
 
-  /// Lado táctil de la flecha de volver: 48 en el cliente; el piloto pasa
+  /// Lado táctil de la flecha de volver: 48 en el cliente; el operador pasa
   /// 56 (guantes) o 72 (modo campo).
   final double ladoVolver;
 
@@ -92,7 +92,7 @@ class CabeceraVerdeCampo extends StatelessWidget {
   /// Velo de la cabecera sobre el pasto, arriba de la banda. Es el mínimo
   /// que deja el título blanco en 4,5:1 o más sobre el verde más vivo del
   /// pasto en los dos claros y en el oscuro del cliente (el peor, el verde
-  /// hierba del claro del piloto: 4,55:1). El velo del perfil arranca en
+  /// hierba del claro del operador: 4,55:1). El velo del perfil arranca en
   /// 0,10, pero allí el nombre va en la mitad de abajo.
   static const double opacidadVeloPastoArriba = 0.36;
 

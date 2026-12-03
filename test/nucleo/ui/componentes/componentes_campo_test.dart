@@ -2,12 +2,12 @@
 // widget montado bajo `AgrocomThemeCampo.construir()`, más el comportamiento
 // interactivo de los que lo tienen (selector segmentado, grid de evidencias).
 
-import 'package:agrocom_field/l10n/app_localizations.dart';
-import 'package:agrocom_field/nucleo/flavor.dart';
-import 'package:agrocom_field/nucleo/ui/componentes/componentes_campo.dart';
-import 'package:agrocom_field/nucleo/ui/imagenes_campo.dart';
-import 'package:agrocom_field/nucleo/ui/paleta_campo.dart';
-import 'package:agrocom_field/nucleo/ui/tema_campo.dart';
+import 'package:agroya/l10n/app_localizations.dart';
+import 'package:agroya/nucleo/flavor.dart';
+import 'package:agroya/nucleo/ui/componentes/componentes_campo.dart';
+import 'package:agroya/nucleo/ui/imagenes_campo.dart';
+import 'package:agroya/nucleo/ui/paleta_campo.dart';
+import 'package:agroya/nucleo/ui/tema_campo.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -72,7 +72,7 @@ void main() {
     expect(find.text('Volver a medir'), findsOneWidget);
   });
 
-  testWidgets('BotonSecundarioCampo del piloto sigue neutro: texto principal '
+  testWidgets('BotonSecundarioCampo del operador sigue neutro: texto principal '
       'y borde tenue de 1, no el acento del cliente', (tester) async {
     await tester.pumpWidget(
       _envolver(
@@ -376,7 +376,7 @@ void main() {
       _envolver(
         ItemListaCampo(
           key: const Key('rol_1'),
-          titulo: 'Piloto de dron',
+          titulo: 'Operador de dron',
           icono: Icons.flight_takeoff,
           onTap: () => tocado = true,
         ),
@@ -484,33 +484,31 @@ void main() {
     await tester.pumpWidget(
       _envolver(
         const PieEntornoCampo(
-          flavor: Flavor.piloto,
+          flavor: Flavor.operador,
           entorno: '192.168.0.3',
           version: '0.1.0',
         ),
       ),
     );
 
-    expect(find.textContaining('PILOTO'), findsOneWidget);
+    expect(find.textContaining('OPERADOR'), findsOneWidget);
     expect(find.textContaining('192.168.0.3'), findsOneWidget);
     expect(find.textContaining('v0.1.0'), findsOneWidget);
   });
 
-  testWidgets('LogoAgrocomCampo carga el logo con y sin sombra', (
-    tester,
-  ) async {
+  testWidgets('LogoAgroYa carga el logo con y sin sombra', (tester) async {
     await tester.pumpWidget(
       _envolver(
         const Column(
           children: [
-            LogoAgrocomCampo(ancho: 120),
-            LogoAgrocomCampo(ancho: 120, sombra: false),
+            LogoAgroYa(ancho: 120),
+            LogoAgroYa(ancho: 120, sombra: false),
           ],
         ),
       ),
     );
 
-    expect(find.bySemanticsLabel('DronAgro'), findsNWidgets(2));
+    expect(find.bySemanticsLabel('AgroYa'), findsNWidgets(2));
     // Con sombra: la copia teñida + el logo; sin sombra: solo el logo.
     expect(find.byType(Image), findsNWidgets(3));
   });

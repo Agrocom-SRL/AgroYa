@@ -2,12 +2,12 @@
 // en un teléfono de 360x640 ni con el texto al 200 %, anuncia «Cargando» una
 // sola vez y, con «reducir movimiento», queda estático.
 
-import 'package:agrocom_field/l10n/app_localizations.dart';
-import 'package:agrocom_field/nucleo/flavor.dart';
-import 'package:agrocom_field/nucleo/ui/componentes/componentes_campo.dart';
-import 'package:agrocom_field/nucleo/ui/componentes/tarjeta_foto_estado_campo.dart';
-import 'package:agrocom_field/nucleo/ui/paleta_campo.dart';
-import 'package:agrocom_field/nucleo/ui/tema_campo.dart';
+import 'package:agroya/l10n/app_localizations.dart';
+import 'package:agroya/nucleo/flavor.dart';
+import 'package:agroya/nucleo/ui/componentes/componentes_campo.dart';
+import 'package:agroya/nucleo/ui/componentes/tarjeta_foto_estado_campo.dart';
+import 'package:agroya/nucleo/ui/paleta_campo.dart';
+import 'package:agroya/nucleo/ui/tema_campo.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

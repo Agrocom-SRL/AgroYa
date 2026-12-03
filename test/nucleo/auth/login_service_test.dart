@@ -4,15 +4,15 @@
 // resultados de `POST /api/auth/token` (201/401/409/422) más el caso sin
 // red, el `role_id` opcional del body y la persistencia del rol activo.
 
-import 'package:agrocom_field/nucleo/api/api_client.dart';
-import 'package:agrocom_field/nucleo/api/api_excepcion.dart';
-import 'package:agrocom_field/nucleo/auth/dispositivo_store.dart';
-import 'package:agrocom_field/nucleo/auth/login_service.dart';
-import 'package:agrocom_field/nucleo/auth/persona_operativa_store.dart';
-import 'package:agrocom_field/nucleo/auth/resultado_login.dart';
-import 'package:agrocom_field/nucleo/auth/rol_activo.dart';
-import 'package:agrocom_field/nucleo/auth/rol_activo_store.dart';
-import 'package:agrocom_field/nucleo/auth/token_store.dart';
+import 'package:agroya/nucleo/api/api_client.dart';
+import 'package:agroya/nucleo/api/api_excepcion.dart';
+import 'package:agroya/nucleo/auth/dispositivo_store.dart';
+import 'package:agroya/nucleo/auth/login_service.dart';
+import 'package:agroya/nucleo/auth/persona_operativa_store.dart';
+import 'package:agroya/nucleo/auth/resultado_login.dart';
+import 'package:agroya/nucleo/auth/rol_activo.dart';
+import 'package:agroya/nucleo/auth/rol_activo_store.dart';
+import 'package:agroya/nucleo/auth/token_store.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -82,7 +82,7 @@ void main() {
           'username': 'camila.rojas',
           'persona_id': 3,
         },
-        'rol': {'id': 1, 'name': 'piloto', 'description': 'Piloto de dron'},
+        'rol': {'id': 1, 'name': 'operador', 'description': 'Operador de dron'},
       }),
     );
 
@@ -96,7 +96,11 @@ void main() {
     verify(() => personaOperativaStore.guardarPersonaId(3)).called(1);
     verify(
       () => rolActivoStore.guardarRolActivo(
-        const RolActivo(id: 1, name: 'piloto', description: 'Piloto de dron'),
+        const RolActivo(
+          id: 1,
+          name: 'operador',
+          description: 'Operador de dron',
+        ),
       ),
     ).called(1);
     verify(
@@ -146,7 +150,7 @@ void main() {
           'username': 'miguelito.justiniano',
           'persona_id': null,
         },
-        'rol': {'id': 1, 'name': 'piloto', 'description': null},
+        'rol': {'id': 1, 'name': 'operador', 'description': null},
       }),
     );
 
@@ -190,7 +194,7 @@ void main() {
       const ApiExcepcionServidor(409, {
         'message': 'Elegí un rol.',
         'roles': [
-          {'id': 1, 'name': 'piloto', 'description': null},
+          {'id': 1, 'name': 'operador', 'description': null},
           {'id': 2, 'name': 'auxiliar', 'description': 'Auxiliar de campo'},
         ],
       }),
@@ -203,7 +207,7 @@ void main() {
 
     expect(resultado, isA<LoginRolAmbiguo>());
     expect((resultado as LoginRolAmbiguo).roles, [
-      const RolActivo(id: 1, name: 'piloto'),
+      const RolActivo(id: 1, name: 'operador'),
       const RolActivo(
         id: 2,
         name: 'auxiliar',

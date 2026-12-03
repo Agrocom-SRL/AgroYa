@@ -10,7 +10,7 @@ import '../domain/ofertas_repositorio.dart';
 
 /// Negociación simulada en memoria: aceptar adjudica la solicitud y cierra
 /// las demás ofertas; contraofertar abre la siguiente ronda y, en modo
-/// automático, el piloto responde con el punto medio.
+/// automático, el operador responde con el punto medio.
 class OfertasDemo implements OfertasRepositorio {
   OfertasDemo(
     this._almacen, {
@@ -50,7 +50,7 @@ class OfertasDemo implements OfertasRepositorio {
     final oferta = _vigente(ofertaId);
     final s = _almacen.porId(oferta.solicitudId);
     if (s != null && !s.estado.negociando) {
-      throw const OfertaCambio('La solicitud ya se adjudicó a otro piloto.');
+      throw const OfertaCambio('La solicitud ya se adjudicó a otro operador.');
     }
     _almacen.adjudicar(oferta);
   }

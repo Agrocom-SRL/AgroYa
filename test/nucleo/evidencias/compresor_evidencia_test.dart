@@ -7,7 +7,7 @@
 // los parámetros correctos y que el resultado del canal se devuelva tal
 // cual (lo que `EvidenciaRepository` persiste después).
 
-import 'package:agrocom_field/nucleo/evidencias/compresor_evidencia.dart';
+import 'package:agroya/nucleo/evidencias/compresor_evidencia.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_image_compress_common/flutter_image_compress_common.dart';
 import 'package:flutter_test/flutter_test.dart';

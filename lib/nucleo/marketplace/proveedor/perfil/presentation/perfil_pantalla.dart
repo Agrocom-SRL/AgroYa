@@ -21,7 +21,7 @@ import 'perfil_estado.dart';
 
 /// Perfil del proveedor (pestaña Perfil): lo propio de la persona, de su
 /// cuenta y de su trabajo, cada opción en un solo sitio. Tiene la forma del
-/// perfil del cliente (ADR 0029), en los tokens AAA del piloto.
+/// perfil del cliente (ADR 0029), en los tokens AAA del operador.
 ///
 /// - Cabecera: foto, nombre, tipo, insignia de aprobación (ícono y texto),
 ///   estrellas (solo lectura) y el menú ⋮ con la configuración de la app
@@ -205,7 +205,7 @@ class _Contenido extends StatelessWidget {
       child: CustomScrollView(
         slivers: [
           SliverCabeceraPerfilCampo(
-            imagen: ImagenesCampo.perfilPiloto,
+            imagen: ImagenesCampo.perfilOperador,
             alineacionImagen: const Alignment(-0.2, -0.3),
             accion: MenuConfiguracionCampo(bloqueo: bloqueo),
             insignia: _InsigniaAprobacion(proveedor: p),
@@ -215,8 +215,8 @@ class _Contenido extends StatelessWidget {
               tamano: 88,
             ),
             nombre: p.nombre,
-            detalle: '${t.perfilProveedorRolPiloto} · ${p.tipo.etiqueta}',
-            // Sin calificaciones el piloto empieza con 5 estrellas. Solo
+            detalle: '${t.perfilProveedorRolOperador} · ${p.tipo.etiqueta}',
+            // Sin calificaciones el operador empieza con 5 estrellas. Solo
             // lectura: las calificaciones se abren desde «Actividad».
             extra: EstrellasPerfilCampo(
               key: const Key('perfil-estrellas'),

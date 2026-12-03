@@ -44,7 +44,7 @@ class EsqueletoFilaListaCampo extends StatelessWidget {
 }
 
 /// Encabezado de perfil en espera: avatar circular, nombre y una fila de
-/// métricas. Para el perfil del proveedor y el detalle de un piloto elegido.
+/// métricas. Para el perfil del proveedor y el detalle de un operador elegido.
 class EsqueletoPerfilCampo extends StatelessWidget {
   const EsqueletoPerfilCampo({super.key});
 

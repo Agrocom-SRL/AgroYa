@@ -9,7 +9,7 @@ import 'navegacion_adaptativa_campo.dart';
 /// Organismo «barra inferior» de cuatro destinos: el destino activo lleva una
 /// píldora de 30 de alto detrás del ícono relleno (`navegacionActiva`, ancho
 /// de `TemaCampo.anchoIndicadorNavegacion`) y su etiqueta en 12/800; los
-/// demás, ícono de línea y etiqueta 12/600 atenuados. En el `piloto` la
+/// demás, ícono de línea y etiqueta 12/600 atenuados. En el `operador` la
 /// píldora es tonal (56); en el `cliente`, verde profundo con el ícono blanco
 /// (64).
 /// Cada destino mide al menos 64 de alto, por encima del objetivo táctil

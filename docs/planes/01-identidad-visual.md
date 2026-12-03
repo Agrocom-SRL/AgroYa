@@ -18,7 +18,7 @@
 
 ## Decisiones abiertas
 
-- Qué flavor usa campo AAA por defecto (hoy `piloto`).
+- Qué flavor usa campo AAA por defecto (hoy `operador`).
 - Si el modo oscuro del cliente se ofrece en Ajustes o sigue al sistema.
 
 ## Riesgos

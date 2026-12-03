@@ -22,7 +22,7 @@ import 'solicitar_cubit.dart';
 import 'solicitar_estado.dart';
 import 'textos_errores_solicitud.dart';
 
-/// Margen de cada paso: 20 a los lados (handoff «DronAgro Cliente»).
+/// Margen de cada paso: 20 a los lados (handoff «AgroYa Cliente»).
 const _margen = EdgeInsets.fromLTRB(
   EspaciadoCampo.margenCliente,
   EspaciadoCampo.l,
@@ -559,7 +559,7 @@ class _CampoHectareas extends StatelessWidget {
 /// «Año | Mes | Día» que abren cada uno una hoja con sus opciones (se puede
 /// pedir con meses de anticipación; igual la fecha límite), la urgencia
 /// (interruptor, fecha límite y motivo), el contacto de referencia de una
-/// empresa y las observaciones para los pilotos. La app solo sugiere
+/// empresa y las observaciones para los operadores. La app solo sugiere
 /// marcarla urgente: nunca la marca sola (ADR 0023).
 class PasoCuando extends StatefulWidget {
   const PasoCuando({required this.estado, super.key});
@@ -806,7 +806,7 @@ int _diasEntre(DateTime desde, DateTime hasta) =>
 /// El precio por hectárea que propone el cliente (−/+ o escrito), la
 /// justificación opcional, el total estimado en vivo y el resumen, con la
 /// foto de la propiedad en su encabezado. El precio
-/// no es una tarifa: los pilotos aceptan o contraofertan. El total es solo
+/// no es una tarifa: los operadores aceptan o contraofertan. El total es solo
 /// una estimación: el precio final lo calcula el servidor con las hectáreas
 /// ejecutadas.
 class PasoPrecio extends StatefulWidget {

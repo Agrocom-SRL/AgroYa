@@ -8,7 +8,7 @@ import '../flavor.dart';
 /// Existe para que un APK apuntado al entorno equivocado se note antes de
 /// cargar trabajo real (ADR 0004: la URL base la inyecta el build, y por
 /// afuera dos APK son indistinguibles) y para que soporte sepa qué versión
-/// tiene el piloto en la mano sin mandarlo a Ajustes (ADR 0007).
+/// tiene el operador en la mano sin mandarlo a Ajustes (ADR 0007).
 class InfoEntorno {
   const InfoEntorno({
     required this.flavor,
@@ -25,7 +25,7 @@ class InfoEntorno {
 
   /// `versionName+versionCode` tal como los reporta la plataforma (p. ej.
   /// `0.1.0+1`) — el mismo formato que `pubspec.yaml` y que el tag de
-  /// release (ADR 0007), para que soporte y el piloto hablen del mismo
+  /// release (ADR 0007), para que soporte y el operador hablen del mismo
   /// número.
   final String version;
 

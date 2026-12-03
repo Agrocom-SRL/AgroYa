@@ -83,7 +83,7 @@ class ControladorMapaConHojaCampo extends ChangeNotifier {
 /// controles comparten un `AmbitoMapaCampo`: el [mapa] tiene que tomar su
 /// controlador de ahí (lo hacen `MapaPuntosCampo`, `MapaPuntoCentralCampo` y
 /// `MapaLote`). En lugar del buscador puede ir una fila [superior] propia
-/// (p. ej. la disponibilidad y la campana del inicio del piloto). Con
+/// (p. ej. la disponibilidad y la campana del inicio del operador). Con
 /// [sombraControles] los controles flotantes llevan la sombra suave de
 /// `ElevacionCampo`, para leerse sobre un mapa a sangre. El [pie] queda
 /// anclado debajo de la hoja en cualquier altura; puede aparecer y
@@ -153,7 +153,7 @@ class MapaConHojaCampo extends StatefulWidget {
   final Widget? pie;
 
   /// Lado de «Cerrar el mapa», del zoom y del botón del encabezado de la
-  /// hoja: 48 en el cliente; el piloto pasa 56 (guantes) o 72 (modo campo).
+  /// hoja: 48 en el cliente; el operador pasa 56 (guantes) o 72 (modo campo).
   /// Las [acciones] traen el suyo.
   final double ladoControles;
 

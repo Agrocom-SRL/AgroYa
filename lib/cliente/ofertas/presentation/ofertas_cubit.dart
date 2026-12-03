@@ -145,7 +145,7 @@ class OfertasCubit extends Cubit<OfertasEstado> {
   /// perder la respuesta crea una sola oferta (ADR 0016).
   final _claves = <String, String>{};
 
-  /// Ofertas del piloto ya vistas: una distinta avisa que llegó una nueva.
+  /// Ofertas del operador ya vistas: una distinta avisa que llegó una nueva.
   final _vistas = <String>{};
   bool _leyoUnaVez = false;
 

@@ -47,7 +47,7 @@ class AppCliente extends StatelessWidget {
       flavor: Flavor.cliente,
       almacen: almacenTema,
       construir: (context, tema) => MaterialApp(
-        title: 'DronAgro',
+        title: 'AgroYa',
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         locale: const Locale('es'),

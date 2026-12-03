@@ -16,7 +16,7 @@ import '../datos/presentation/datos_personales_pantalla.dart';
 import '../domain/contrasena_repositorio.dart';
 import 'cambiar_contrasena_pantalla.dart';
 
-/// Las piezas de cuenta que comparten los perfiles del cliente y del piloto:
+/// Las piezas de cuenta que comparten los perfiles del cliente y del operador:
 /// las filas de «Mi cuenta» (datos personales, teléfono y contraseña), el
 /// grupo «Privacidad y datos» (eliminar la cuenta) y «Cerrar sesión». Cada
 /// una existe una sola vez en la app: aquí. Las que dependen de un

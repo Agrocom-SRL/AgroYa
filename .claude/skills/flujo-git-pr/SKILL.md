@@ -28,7 +28,7 @@ En español, imperativo, sin punto final:
 
 ```
 agrega la rescisión con motivo y penalización
-corrige cálculo de hectárea acumulada en relevo de piloto
+corrige cálculo de hectárea acumulada en relevo de operador
 documenta la visión del proyecto y el alcance sin ejecución
 ```
 

@@ -148,7 +148,7 @@ Secciones:
   qué skills cargar (`verificacion` siempre; `marketplace-politicas` si la tarea toca
   negociación, contrato, rescisión o calificación; `flujo-git-pr`
   antes de la rama/commit/PR). Nombrá los archivos que hay que tocar cuando ya
-  se sepan, y qué NO hay que tocar. Recordá la regla de `cliente/` y `piloto/`: no se importan entre sí, solo de `nucleo/`. Cubrí la HU entera: **todos**
+  se sepan, y qué NO hay que tocar. Recordá la regla de `cliente/` y `operador/`: no se importan entre sí, solo de `nucleo/`. Cubrí la HU entera: **todos**
   sus criterios de aceptación del plan de sprints, cada uno con su test.
 - **Cómo repartir las etapas**: si la HU claramente no entra en una sesión,
   sugerí el corte (p. ej. "etapa 1: repositorio de red; etapa 2: cubit;

@@ -19,7 +19,7 @@ El check requerido por `auto-merge.yml` sigue siendo `flutter-tests`. Es un job 
 `tool/tests_afectados.dart` (con la lógica pura en `tool/selector/`) hace lo siguiente:
 
 1. Calcula los archivos cambiados contra el merge-base con la base (`origin/develop` por defecto): commits de la rama, árbol de trabajo y archivos sin seguimiento.
-2. Construye el grafo de imports de `lib/` y `test/` (`package:agrocom_field/...`, relativos, `export`, imports condicionales y `part`/`part of` en ambos sentidos).
+2. Construye el grafo de imports de `lib/` y `test/` (`package:agroya/...`, relativos, `export`, imports condicionales y `part`/`part of` en ambos sentidos).
 3. Calcula el cierre de imports inverso de los archivos cambiados y se queda con los `*_test.dart` alcanzados.
 4. Suma siempre el humo mínimo.
 
@@ -31,7 +31,7 @@ Estos archivos no son `.dart`, pero tienen dueño conocido, así que no caen a l
 
 - **Golden** (`.png` bajo `test/**/goldens/`). Corren las pruebas que lo referencian: las que nombran el archivo literalmente y las que llaman a `matchesGoldenFile('<carpeta>/...')` sobre su carpeta (la ruta se resuelve contra la carpeta del `.dart`, como hace `flutter test`, incluido `../goldens/`). Si la llamada está en un helper (`ayudas.dart`), entran las pruebas que importan ese helper. Los nombres de golden suelen armarse con interpolación, por eso la unidad es la carpeta y no el archivo. Un golden que ninguna prueba referencia se ignora y el selector lo anota por stderr (`selector: nota: ...`). Un `.png` bajo `test/` fuera de `goldens/` sigue sin clasificar y corre todo.
 - **Capturas e imágenes de `docs/`** (por ejemplo `docs/diseno/capturas`): ignoradas por el prefijo `docs/`; ninguna prueba las lee como entrada.
-- **Fotos e íconos de `assets/imagenes/` y `assets/icono_launcher/`** (`.png`, `.jpg`, `.jpeg`, `.webp`): corren las pruebas del código `.dart` que nombra el archivo (y de todo lo que lo importa). Si nada lo nombra, se ignora con nota. Las fuentes (`assets/fonts/`) y cualquier otro tipo bajo `assets/` corren todo, porque cambian el render de todos los goldens.
+- **Fotos e íconos de `assets/imagenes/`, `assets/marca/` y `assets/splash/`** (`.png`, `.jpg`, `.jpeg`, `.webp`): corren las pruebas del código `.dart` que nombra el archivo (y de todo lo que lo importa). Si nada lo nombra, se ignora con nota. Las fuentes (`assets/fonts/`) y cualquier otro tipo bajo `assets/` corren todo, porque cambian el render de todos los goldens.
 - **Textos de l10n** (`lib/l10n/*.arb`): el impacto lo llevan `app_localizations*.dart`, que se versionan. Si el diff trae el `.arb` junto con `lib/l10n/app_localizations.dart`, el `.arb` se ignora y la selección sale de los `.dart` generados. Un `.arb` sin su código regenerado corre todo (el diff está incompleto: falta `flutter gen-l10n`).
 
 Un cambio de UI trae así solo su prueba y sus goldens. Quien actualiza goldens ejecuta únicamente las pruebas listadas, nunca una carpeta entera ni la suite.
@@ -39,7 +39,7 @@ Un cambio de UI trae así solo su prueba y sus goldens. Quien actualiza goldens 
 ### Humo mínimo (corre siempre)
 
 - `test/nucleo/catalogo/catalogo_contrato_test.dart`: contrato de API contra el fixture.
-- `test/arquitectura/importaciones_test.dart`: reglas de importación (`nucleo/` no depende de `features/` y `cliente/` no se mezcla con `piloto/`).
+- `test/arquitectura/importaciones_test.dart`: reglas de importación (`nucleo/` no depende de `features/` y `cliente/` no se mezcla con `operador/`).
 - `test/tool/selector_test.dart`: el propio selector.
 
 La lista está en `pruebasHumo` de `tool/selector/selector.dart`. Si falta alguna de esas pruebas en disco, el selector devuelve la suite completa.

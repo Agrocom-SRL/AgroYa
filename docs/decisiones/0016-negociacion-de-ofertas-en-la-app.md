@@ -4,7 +4,7 @@
 
 ## Contexto
 
-El cliente publica una solicitud con un precio por hectárea; los pilotos la ven en un mapa y aceptan o contraofertan; el cliente compara y elige. El precio nace de la negociación. La app es el nexo y el registro del estado y del resultado; lo operativo se acuerda en persona. Negociar es una decisión entre dos partes que el servidor tiene que resolver de forma atómica, y por eso toda la acción de mercado es en línea (ADR 0030).
+El cliente publica una solicitud con un precio por hectárea; los operadores la ven en un mapa y aceptan o contraofertan; el cliente compara y elige. El precio nace de la negociación. La app es el nexo y el registro del estado y del resultado; lo operativo se acuerda en persona. Negociar es una decisión entre dos partes que el servidor tiene que resolver de forma atómica, y por eso toda la acción de mercado es en línea (ADR 0030).
 
 ## Decisión
 
@@ -12,8 +12,8 @@ El cliente publica una solicitud con un precio por hectárea; los pilotos la ven
 
 | Flavor | Negociación |
 |---|---|
-| `cliente` | Dibuja su propiedad y lotes, crea la solicitud con su precio por hectárea, la publica, cambia el precio, compara las ofertas (precio por hectárea y total, calificación, dron con fotos, vigencia y los requisitos que una oferta no cumple), acepta, contraoferta o rechaza, elige «Sin buscar más pilotos», y renueva o cancela. Cada precio puede llevar la nota opcional «¿Por qué este precio?». Tras adjudicar ve el contrato, rescinde o marca «Trabajo terminado» (ADR 0030). |
-| `piloto` | Ve el mapa de solicitudes abiertas con filtro por departamento, abre el detalle (lotes, hectáreas, cultivo, accesos, observaciones y fotos del terreno), acepta el precio propuesto o contraoferta con su dron, responde a las contraofertas y retira su oferta (con la nota opcional «¿Por qué este precio?»). Tras adjudicar ve sus contratos y puede rescindir. Configura sus notificaciones. |
+| `cliente` | Dibuja su propiedad y lotes, crea la solicitud con su precio por hectárea, la publica, cambia el precio, compara las ofertas (precio por hectárea y total, calificación, dron con fotos, vigencia y los requisitos que una oferta no cumple), acepta, contraoferta o rechaza, elige «Sin buscar más operadores», y renueva o cancela. Cada precio puede llevar la nota opcional «¿Por qué este precio?». Tras adjudicar ve el contrato, rescinde o marca «Trabajo terminado» (ADR 0030). |
+| `operador` | Ve el mapa de solicitudes abiertas con filtro por departamento, abre el detalle (lotes, hectáreas, cultivo, accesos, observaciones y fotos del terreno), acepta el precio propuesto o contraoferta con su dron, responde a las contraofertas y retira su oferta (con la nota opcional «¿Por qué este precio?»). Tras adjudicar ve sus contratos y puede rescindir. Configura sus notificaciones. |
 
 ### La negociación requiere red
 
@@ -25,13 +25,13 @@ La app no replica reglas de la negociación: ni el máximo de rondas, ni las vig
 
 ### Estados de la solicitud en la app
 
-`borrador`, `abierta`, `con_ofertas`, `adjudicada`, `en_ejecucion`, `finalizada`, `calificada`, `disputada` y `cancelada` (la solicitud no vence sola; su etapa «Esperando piloto» es una condición, no un estado; ADR 0023), con el texto y el ícono propios de cada uno (no se comunica solo con color). El cliente ve «Buscando piloto» en `abierta` y `con_ofertas`.
+`borrador`, `abierta`, `con_ofertas`, `adjudicada`, `en_ejecucion`, `finalizada`, `calificada`, `disputada` y `cancelada` (la solicitud no vence sola; su etapa «Esperando operador» es una condición, no un estado; ADR 0023), con el texto y el ícono propios de cada uno (no se comunica solo con color). El cliente ve «Buscando operador» en `abierta` y `con_ofertas`.
 
 ### Qué ve cada flavor y cuándo
 
-- El piloto ve lotes y fotos del terreno antes de ofertar; no ve nombre, teléfono ni dirección del cliente hasta la adjudicación. No ve las ofertas de otros pilotos, solo cuántas hay.
-- El cliente ve nombre, foto y calificación del piloto, y marca, modelo y fotos aprobadas del dron en cada oferta; el teléfono, tras adjudicar.
-- Al adjudicar, el cliente ve «Contrato en ejecución» y el piloto lo ve en sus contratos en línea (`GET /api/proveedores/mi/servicios`), con los lotes, el precio acordado y el contacto de la contraparte.
+- El operador ve lotes y fotos del terreno antes de ofertar; no ve nombre, teléfono ni dirección del cliente hasta la adjudicación. No ve las ofertas de otros operadores, solo cuántas hay.
+- El cliente ve nombre, foto y calificación del operador, y marca, modelo y fotos aprobadas del dron en cada oferta; el teléfono, tras adjudicar.
+- Al adjudicar, el cliente ve «Contrato en ejecución» y el operador lo ve en sus contratos en línea (`GET /api/proveedores/mi/servicios`), con los lotes, el precio acordado y el contacto de la contraparte.
 
 ### Dinero y hectáreas
 
@@ -39,11 +39,11 @@ Precio por hectárea, montos y hectáreas son `Decimal` (ADR 0002) en el dominio
 
 ### Mapa
 
-`flutter_map` con teselas abiertas (ya en uso). El piloto ve pines por solicitud, con filtro por departamento; no hay zonas ni distancia (ADR 0023). El cliente dibuja sus lotes y ve los de sus solicitudes.
+`flutter_map` con teselas abiertas (ya en uso). El operador ve pines por solicitud, con filtro por departamento; no hay zonas ni distancia (ADR 0023). El cliente dibuja sus lotes y ve los de sus solicitudes.
 
 ### Notificaciones
 
-Cada cuenta administra sus preferencias (nuevas solicitudes con sus filtros de departamentos, hectáreas mínimas y tipos de aplicación, ofertas, mensajes, contratos, calificaciones) y registra el token de push de su dispositivo, que se retira al cerrar sesión. Las categorías obligatorias no se pueden apagar. El permiso de notificaciones del sistema se pide explicando el motivo, cuando el piloto activa las nuevas solicitudes.
+Cada cuenta administra sus preferencias (nuevas solicitudes con sus filtros de departamentos, hectáreas mínimas y tipos de aplicación, ofertas, mensajes, contratos, calificaciones) y registra el token de push de su dispositivo, que se retira al cerrar sesión. Las categorías obligatorias no se pueden apagar. El permiso de notificaciones del sistema se pide explicando el motivo, cuando el operador activa las nuevas solicitudes.
 
 ### Registro del proveedor
 
@@ -57,6 +57,6 @@ Pide datos de la persona (nombres, apellidos, documento, teléfono, foto de perf
 
 ## Consecuencias
 
-- Los repositorios de red del flavor `cliente` y de la superficie del proveedor (`nucleo/marketplace/proveedor/`) consumen los recursos de negociación; los contratos del piloto salen de `GET /api/proveedores/mi/servicios`.
+- Los repositorios de red del flavor `cliente` y de la superficie del proveedor (`nucleo/marketplace/proveedor/`) consumen los recursos de negociación; los contratos del operador salen de `GET /api/proveedores/mi/servicios`.
 - Las pantallas y los ADR 0012, 0013 y 0014 se reescriben junto con cada pantalla que se reemplaza; hasta entonces describen la interfaz que existe.
 - La excepción de red es revisable: si la operación demostrara que hace falta ofertar sin señal, se diseña con una reserva en el servidor y no con una cola local.

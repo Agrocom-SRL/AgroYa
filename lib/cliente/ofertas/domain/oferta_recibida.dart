@@ -2,7 +2,7 @@ import 'package:decimal/decimal.dart';
 
 import '../../../nucleo/marketplace/dominio/proveedor.dart' show TipoProveedor;
 
-/// Quién escribió una oferta. En cada ronda alterna: el piloto abre y el
+/// Quién escribió una oferta. En cada ronda alterna: el operador abre y el
 /// cliente responde.
 enum AutorOferta { proveedor, cliente }
 
@@ -29,7 +29,7 @@ enum EstadoOferta {
   };
 }
 
-/// Foto aprobada del dron del piloto.
+/// Foto aprobada del dron del operador.
 class FotoDron {
   const FotoDron({required this.id, required this.ruta, this.tipo});
 
@@ -40,7 +40,7 @@ class FotoDron {
   final String? tipo;
 }
 
-/// Lo que el cliente ve del piloto y su dron en una oferta.
+/// Lo que el cliente ve del operador y su dron en una oferta.
 class ProveedorOfertante {
   const ProveedorOfertante({
     required this.id,
@@ -72,7 +72,7 @@ class ProveedorOfertante {
   final Decimal? capacidadLitros;
   final List<FotoDron> fotosDron;
 
-  /// Foto de perfil del piloto: URL firmada de corta vida (15 minutos), que
+  /// Foto de perfil del operador: URL firmada de corta vida (15 minutos), que
   /// se pide sin token; `null` si no tiene.
   final String? fotoUrl;
 
@@ -118,7 +118,7 @@ class OfertaRecibida {
   final String id;
   final String solicitudId;
 
-  /// Ronda de la negociación: 1 es la primera oferta del piloto.
+  /// Ronda de la negociación: 1 es la primera oferta del operador.
   final int numero;
   final AutorOferta autor;
 
@@ -131,7 +131,7 @@ class OfertaRecibida {
   /// Última ronda: ya no admite contraoferta, solo aceptar o rechazar.
   final bool esDefinitiva;
 
-  /// El piloto acepta exactamente el precio que propuso el cliente.
+  /// El operador acepta exactamente el precio que propuso el cliente.
   final bool aceptaPropuesta;
   final String? nota;
 
@@ -149,13 +149,13 @@ class OfertaRecibida {
       estado == EstadoOferta.vigente &&
       (venceEn == null || venceEn!.isAfter(ahora));
 
-  /// La oferta espera la respuesta del cliente: la hizo el piloto y sigue
+  /// La oferta espera la respuesta del cliente: la hizo el operador y sigue
   /// vigente.
   bool esperaAlCliente(DateTime ahora) =>
       autor == AutorOferta.proveedor && vigenteA(ahora);
 
-  /// El cliente contraofertó y espera al piloto.
-  bool esperaAlPiloto(DateTime ahora) =>
+  /// El cliente contraofertó y espera al operador.
+  bool esperaAlOperador(DateTime ahora) =>
       autor == AutorOferta.cliente && vigenteA(ahora);
 
   /// Cuánto falta para que venza, o `null` si no tiene vencimiento.
@@ -172,7 +172,7 @@ enum ResultadoRespuesta {
   /// La oferta quedó aceptada y la solicitud, adjudicada.
   adjudicada,
 
-  /// Se envió la contraoferta; ahora responde el piloto.
+  /// Se envió la contraoferta; ahora responde el operador.
   contraofertada,
 
   /// Se rechazó la oferta.
@@ -180,7 +180,7 @@ enum ResultadoRespuesta {
 }
 
 /// El servidor rechazó la respuesta porque la oferta cambió: ya no está
-/// vigente, la solicitud se adjudicó a otra o el piloto ya no está
+/// vigente, la solicitud se adjudicó a otra o el operador ya no está
 /// disponible. La pantalla lo explica y recarga.
 class OfertaCambio implements Exception {
   const OfertaCambio(this.mensaje);

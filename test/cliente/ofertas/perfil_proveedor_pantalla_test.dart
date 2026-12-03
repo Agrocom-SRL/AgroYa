@@ -2,11 +2,11 @@ import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:agrocom_field/cliente/ofertas/domain/oferta_recibida.dart';
-import 'package:agrocom_field/cliente/ofertas/presentation/perfil_proveedor_pantalla.dart';
-import 'package:agrocom_field/l10n/app_localizations.dart';
-import 'package:agrocom_field/nucleo/ui/paleta_campo.dart';
-import 'package:agrocom_field/nucleo/ui/tema_campo.dart';
+import 'package:agroya/cliente/ofertas/domain/oferta_recibida.dart';
+import 'package:agroya/cliente/ofertas/presentation/perfil_proveedor_pantalla.dart';
+import 'package:agroya/l10n/app_localizations.dart';
+import 'package:agroya/nucleo/ui/paleta_campo.dart';
+import 'package:agroya/nucleo/ui/tema_campo.dart';
 
 OfertaRecibida _oferta({bool conDron = true}) => OfertaRecibida(
   id: 'of-1',
@@ -89,6 +89,6 @@ void main() {
   ) async {
     await _abrir(tester, _oferta(conDron: false), puedeElegir: false);
     expect(find.byKey(const ValueKey('perfil-publico-elegir')), findsNothing);
-    expect(find.text('Este piloto aún no muestra su dron.'), findsOneWidget);
+    expect(find.text('Este operador aún no muestra su dron.'), findsOneWidget);
   });
 }

@@ -1,13 +1,13 @@
-// La letra estable de cada piloto antes de adjudicar y la hoja de
+// La letra estable de cada operador antes de adjudicar y la hoja de
 // contraoferta (1j): punto de partida, total en vivo y lo que devuelve.
 
-import 'package:agrocom_field/cliente/ofertas/domain/oferta_recibida.dart';
-import 'package:agrocom_field/cliente/ofertas/presentation/alias_pilotos.dart';
-import 'package:agrocom_field/cliente/ofertas/presentation/hoja_contraoferta.dart';
-import 'package:agrocom_field/l10n/app_localizations.dart';
-import 'package:agrocom_field/nucleo/flavor.dart';
-import 'package:agrocom_field/nucleo/ui/paleta_campo.dart';
-import 'package:agrocom_field/nucleo/ui/tema_campo.dart';
+import 'package:agroya/cliente/ofertas/domain/oferta_recibida.dart';
+import 'package:agroya/cliente/ofertas/presentation/alias_operadores.dart';
+import 'package:agroya/cliente/ofertas/presentation/hoja_contraoferta.dart';
+import 'package:agroya/l10n/app_localizations.dart';
+import 'package:agroya/nucleo/flavor.dart';
+import 'package:agroya/nucleo/ui/paleta_campo.dart';
+import 'package:agroya/nucleo/ui/tema_campo.dart';
 import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -32,13 +32,13 @@ OfertaRecibida _oferta(String id, String proveedor) => OfertaRecibida(
 );
 
 void main() {
-  group('AliasPilotos', () {
+  group('AliasOperadores', () {
     test('asigna letras en orden de llegada y no las cambia', () {
-      final alias = AliasPilotos()
+      final alias = AliasOperadores()
         ..registrar([_oferta('o1', 'p1'), _oferta('o2', 'p2')]);
       expect(alias.letra('p1'), 'A');
       expect(alias.letra('p2'), 'B');
-      // Reordenar o una contraoferta (otro id, mismo piloto) no cambia nada.
+      // Reordenar o una contraoferta (otro id, mismo operador) no cambia nada.
       alias.registrar([
         _oferta('o3', 'p2'),
         _oferta('o4', 'p1'),
@@ -49,16 +49,16 @@ void main() {
       expect(alias.letra('p3'), 'C');
     });
 
-    test('un piloto que no estaba recibe la siguiente letra', () {
-      final alias = AliasPilotos()..registrar([_oferta('o1', 'p1')]);
+    test('un operador que no estaba recibe la siguiente letra', () {
+      final alias = AliasOperadores()..registrar([_oferta('o1', 'p1')]);
       expect(alias.letra('nuevo'), 'B');
       expect(alias.letra('nuevo'), 'B');
     });
 
     test('después de la Z sigue con números', () {
-      expect(AliasPilotos.deIndice(0), 'A');
-      expect(AliasPilotos.deIndice(25), 'Z');
-      expect(AliasPilotos.deIndice(26), '27');
+      expect(AliasOperadores.deIndice(0), 'A');
+      expect(AliasOperadores.deIndice(25), 'Z');
+      expect(AliasOperadores.deIndice(26), '27');
     });
   });
 
@@ -88,7 +88,7 @@ void main() {
                   onPressed: () async =>
                       resultado = await mostrarHojaContraoferta(
                         context,
-                        alias: 'Piloto A',
+                        alias: 'Operador A',
                         ronda: 2,
                         suOferta: _d('85'),
                         tuPrecioInicial: _d('80'),
@@ -103,7 +103,7 @@ void main() {
       );
       await tester.tap(find.text('abrir'));
       await tester.pumpAndSettle();
-      expect(find.text('Contraofertar a Piloto A'), findsOneWidget);
+      expect(find.text('Contraofertar a Operador A'), findsOneWidget);
       expect(
         find.text('Ronda 2 · tu respuesta reemplaza la oferta vigente'),
         findsOneWidget,
@@ -155,7 +155,7 @@ void main() {
                   onPressed: () async =>
                       resultado = await mostrarHojaContraoferta(
                         context,
-                        alias: 'Piloto A',
+                        alias: 'Operador A',
                         ronda: 2,
                         suOferta: _d('85'),
                         tuPrecioInicial: _d('84'),

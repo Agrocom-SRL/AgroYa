@@ -9,7 +9,7 @@ import '../domain/cuenta_seguridad.dart';
 extension ImagenAccesoCuenta on AppCuenta {
   String get imagenAcceso => switch (this) {
     AppCuenta.cliente => ImagenesCampo.perfilCliente,
-    AppCuenta.proveedor => ImagenesCampo.portadaPiloto,
+    AppCuenta.proveedor => ImagenesCampo.portadaOperador,
   };
 
   /// Qué parte de la foto queda a la vista en la franja de arriba.

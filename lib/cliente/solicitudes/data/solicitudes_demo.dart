@@ -14,23 +14,25 @@ class SolicitudesDemo implements SolicitudesRepositorio {
   SolicitudesDemo(
     this._almacen, {
     this.latencia = const Duration(milliseconds: 300),
-    this.fotoPiloto,
+    this.fotoOperador,
   });
 
   final AlmacenDemoCliente _almacen;
   final Duration latencia;
 
-  /// Foto de relleno del piloto adjudicado (`avatarDemo`), solo para las
+  /// Foto de relleno del operador adjudicado (`avatarDemo`), solo para las
   /// pantallas posteriores a adjudicar. Las pruebas la dejan nula: quedan
   /// las iniciales, sin red.
-  final String Function(String nombre)? fotoPiloto;
+  final String Function(String nombre)? fotoOperador;
 
-  /// Antes de adjudicar no hay foto del piloto: solo se agrega a una
-  /// solicitud que ya tiene piloto.
+  /// Antes de adjudicar no hay foto del operador: solo se agrega a una
+  /// solicitud que ya tiene operador.
   Solicitud _conFoto(Solicitud s) {
     final nombre = s.nombreProveedor;
-    if (fotoPiloto == null || nombre == null || !s.estado.conPiloto) return s;
-    return s.copiarCon(fotoProveedorUrl: fotoPiloto!(nombre));
+    if (fotoOperador == null || nombre == null || !s.estado.conOperador) {
+      return s;
+    }
+    return s.copiarCon(fotoProveedorUrl: fotoOperador!(nombre));
   }
 
   @override

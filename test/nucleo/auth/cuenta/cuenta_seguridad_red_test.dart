@@ -2,11 +2,11 @@
 // contrato de errores de cuenta (422/429/503/409/403) y la renovación de la
 // sesión.
 
-import 'package:agrocom_field/nucleo/api/api_client.dart';
-import 'package:agrocom_field/nucleo/api/api_excepcion.dart';
-import 'package:agrocom_field/nucleo/auth/cuenta/data/cuenta_seguridad_red.dart';
-import 'package:agrocom_field/nucleo/auth/cuenta/domain/cuenta_seguridad.dart';
-import 'package:agrocom_field/nucleo/auth/token_store.dart';
+import 'package:agroya/nucleo/api/api_client.dart';
+import 'package:agroya/nucleo/api/api_excepcion.dart';
+import 'package:agroya/nucleo/auth/cuenta/data/cuenta_seguridad_red.dart';
+import 'package:agroya/nucleo/auth/cuenta/domain/cuenta_seguridad.dart';
+import 'package:agroya/nucleo/auth/token_store.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -315,7 +315,7 @@ void main() {
       when(() => api.post(any(), data: any(named: 'data'))).thenThrow(
         const ApiExcepcionServidor(409, {
           'codigo': 'eliminacion_bloqueada',
-          'motivos': ['pilotos_vinculados'],
+          'motivos': ['operadores_vinculados'],
         }),
       );
       expect(
@@ -324,7 +324,7 @@ void main() {
           isA<CuentaEliminacionBloqueada>().having(
             (f) => f.motivos,
             'motivos',
-            [ImpedimentoEliminacion.pilotosVinculados],
+            [ImpedimentoEliminacion.operadoresVinculados],
           ),
         ),
       );

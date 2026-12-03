@@ -49,7 +49,7 @@ class ChatPantalla extends StatelessWidget {
         body: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // La cabecera de pasto de las páginas del piloto (sólida en el
+            // La cabecera de pasto de las páginas del operador (sólida en el
             // oscuro de campo): en la banda solo el título y, debajo, el lote
             // en una pastilla blanca, que se lee sobre el pasto.
             CabeceraVerdeCampo(

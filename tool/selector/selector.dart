@@ -224,7 +224,8 @@ Seleccion seleccionar({
     // Fotos e íconos: solo el código que las nombra (y sus pruebas).
     if (esImagen &&
         (ruta.startsWith('assets/imagenes/') ||
-            ruta.startsWith('assets/icono_launcher/'))) {
+            ruta.startsWith('assets/marca/') ||
+            ruta.startsWith('assets/splash/'))) {
       final usuarios = _usuariosDe(ruta, fuentes, golden: false);
       if (usuarios.isEmpty) {
         notas.add('$ruta: ningún .dart lo referencia, se ignora');

@@ -3,8 +3,8 @@
 // como JSON en una sola clave — acá solo se cubre el store en sí
 // (leer/guardar/borrar).
 
-import 'package:agrocom_field/nucleo/auth/rol_activo.dart';
-import 'package:agrocom_field/nucleo/auth/rol_activo_store.dart';
+import 'package:agroya/nucleo/auth/rol_activo.dart';
+import 'package:agroya/nucleo/auth/rol_activo_store.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -30,12 +30,13 @@ void main() {
 
   test('con valor guardado, leerRolActivo lo decodifica', () async {
     when(() => almacenamiento.read(key: 'rol_activo')).thenAnswer(
-      (_) async => '{"id":1,"name":"piloto","description":"Piloto de dron"}',
+      (_) async =>
+          '{"id":1,"name":"operador","description":"Operador de dron"}',
     );
 
     expect(
       await store.leerRolActivo(),
-      const RolActivo(id: 1, name: 'piloto', description: 'Piloto de dron'),
+      const RolActivo(id: 1, name: 'operador', description: 'Operador de dron'),
     );
   });
 

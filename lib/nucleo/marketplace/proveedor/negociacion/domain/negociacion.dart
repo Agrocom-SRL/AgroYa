@@ -51,7 +51,7 @@ enum MiNegociacion {
   };
 }
 
-/// Una solicitud abierta del mercado, tal como la ve un piloto antes de
+/// Una solicitud abierta del mercado, tal como la ve un operador antes de
 /// ofertar: sin nombre, teléfono ni dirección del cliente (esos datos llegan
 /// solo tras la adjudicación).
 class SolicitudAbierta {
@@ -96,7 +96,7 @@ class SolicitudAbierta {
   final DateTime? ventanaDesde;
   final DateTime? ventanaHasta;
 
-  /// Cuántas ofertas vigentes tiene; no se ven las de otros pilotos.
+  /// Cuántas ofertas vigentes tiene; no se ven las de otros operadores.
   final int ofertasVigentes;
   final MiNegociacion miNegociacion;
   final Decimal? distanciaKm;
@@ -382,7 +382,7 @@ class PaginaMensajes {
   final bool soloLectura;
 }
 
-/// Qué avisos recibe el piloto. Las categorías obligatorias (adjudicación,
+/// Qué avisos recibe el operador. Las categorías obligatorias (adjudicación,
 /// cierre, expiración, cuenta, reclamos, emergencias) no se pueden apagar y
 /// por eso no aparecen aquí.
 class PreferenciasAviso {
@@ -440,7 +440,7 @@ class PreferenciasAviso {
     calificaciones: calificaciones ?? this.calificaciones,
   );
 
-  /// ¿Esta solicitud entra en lo que el piloto pidió que le avisen?
+  /// ¿Esta solicitud entra en lo que el operador pidió que le avisen?
   bool aplicaA(SolicitudAbierta s) {
     if (!nuevasSolicitudes) return false;
     if (macrorregiones.isNotEmpty &&

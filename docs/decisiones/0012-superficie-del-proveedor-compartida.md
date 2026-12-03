@@ -4,7 +4,7 @@
 
 ## Contexto
 
-En el marketplace quien negocia, tiene drones, documentos y calificaciones es el **proveedor**. Su superficie (perfil, drones, acceso, negociación y contratos) es la misma para el flavor `piloto` y para quien la use de empresa. La regla 2 de ADR 0009 dice que lo que dos flavors necesitan va a `nucleo/` y no se duplica ni se importa cruzado.
+En el marketplace quien negocia, tiene drones, documentos y calificaciones es el **proveedor**. Su superficie (perfil, drones, acceso, negociación y contratos) es la misma para el flavor `operador` y para quien la use de empresa. La regla 2 de ADR 0009 dice que lo que dos flavors necesitan va a `nucleo/` y no se duplica ni se importa cruzado.
 
 ## Decisión
 
@@ -23,11 +23,11 @@ lib/nucleo/marketplace/proveedor/
   di/           DependenciasProveedor (los repositorios que monta cada flavor)
 ```
 
-`DependenciasPiloto` compone un `DependenciasProveedor`. La app real se arma en `lib/nucleo/di/composicion_proveedor.dart` y la puerta de acceso (`AppProveedor`) decide entre el ingreso y la superficie. Las pruebas están en `test/nucleo/marketplace/proveedor/` y `test/ui/ui_negociacion_piloto/`.
+`DependenciasOperador` compone un `DependenciasProveedor`. La app real se arma en `lib/nucleo/di/composicion_proveedor.dart` y la puerta de acceso (`AppProveedor`) decide entre el ingreso y la superficie. Las pruebas están en `test/nucleo/marketplace/proveedor/` y `test/ui/ui_negociacion_operador/`.
 
 ### Navegación
 
-- `piloto`: Mapa, Ofertas, Contratos, Drones, Perfil.
+- `operador`: Mapa, Ofertas, Contratos, Drones, Perfil.
 
 ### Estado en cubits
 
@@ -46,5 +46,5 @@ Cada pantalla tiene su cubit, creado por la pantalla contra la interfaz del repo
 ## Consecuencias
 
 - Un cambio en el perfil, los drones o los contratos se escribe una sola vez y se prueba una sola vez.
-- `lib/piloto/` queda con la navegación y las dependencias del flavor.
+- `lib/operador/` queda con la navegación y las dependencias del flavor.
 - Si un flavor necesitara una variante propia de alguna de estas pantallas, se resuelve con un parámetro de la pantalla (como `onVerDrones` o `extras` en el perfil), no con una copia en el flavor.

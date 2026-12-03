@@ -354,7 +354,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get nuevaPropiedadTerrenoAyuda =>
-      'Árboles, postes o cables que el piloto debe esquivar.';
+      'Árboles, postes o cables que el operador debe esquivar.';
 
   @override
   String get nuevaPropiedadDistancia => 'Distancia desde la hacienda';
@@ -384,7 +384,7 @@ class AppLocalizationsEs extends AppLocalizations {
       'No pudimos guardar la propiedad. Vuelve a intentarlo en un momento.';
 
   @override
-  String get perfilProveedorRolPiloto => 'Piloto';
+  String get perfilProveedorRolOperador => 'Operador';
 
   @override
   String get perfilProveedorAjustes => 'Ajustes';
@@ -449,7 +449,7 @@ class AppLocalizationsEs extends AppLocalizations {
       'Nuevas solicitudes en tus zonas, mensajes y ofertas';
 
   @override
-  String get perfilPublicoTitulo => 'Perfil del piloto';
+  String get perfilPublicoTitulo => 'Perfil del operador';
 
   @override
   String perfilPublicoOfertaPara(String lote) {
@@ -479,7 +479,7 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get perfilPublicoSinDron => 'Este piloto aún no muestra su dron.';
+  String get perfilPublicoSinDron => 'Este operador aún no muestra su dron.';
 
   @override
   String get perfilPublicoSuOferta => 'Su oferta';
@@ -505,7 +505,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get contactosIntro =>
-      'El piloto que elijas ve a la persona de contacto de cada solicitud, con su cargo, solo después de adjudicarla.';
+      'El operador que elijas ve a la persona de contacto de cada solicitud, con su cargo, solo después de adjudicarla.';
 
   @override
   String get contactosPrincipal => 'Principal';
@@ -596,7 +596,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get contactosEmpresaPublicarAyuda =>
-      'El piloto elegido verá a quién llamar.';
+      'El operador elegido verá a quién llamar.';
 
   @override
   String get registroEmpresaInterruptor => 'Asociar a una empresa';
@@ -642,7 +642,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String registroLegalMayorDeEdadFalta(int edad) {
-    return 'Para usar DronAgro debes ser mayor de $edad años.';
+    return 'Para usar AgroYa debes ser mayor de $edad años.';
   }
 
   @override
@@ -705,7 +705,7 @@ class AppLocalizationsEs extends AppLocalizations {
       'Los términos cambiaron, revísalos y acéptalos de nuevo.';
 
   @override
-  String get chatTitulo => 'Chat con el piloto';
+  String get chatTitulo => 'Chat con el operador';
 
   @override
   String get chatHoy => 'HOY';
@@ -725,7 +725,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get chatVacioDetalle =>
-      'Escríbele al piloto para coordinar el día de la visita y los accesos al lote.';
+      'Escríbele al operador para coordinar el día de la visita y los accesos al lote.';
 
   @override
   String get chatSinConexionAviso =>
@@ -774,7 +774,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get chatAutorTu => 'Tú';
 
   @override
-  String get chatAutorPiloto => 'Piloto';
+  String get chatAutorOperador => 'Operador';
 
   @override
   String chatMensajeSemantica(String autor, String hora, String texto) {
@@ -787,7 +787,7 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get contactoPilotoTitulo => 'Persona de contacto';
+  String get contactoOperadorTitulo => 'Persona de contacto';
 
   @override
   String get estadoReintentarAhora => 'Reintentar ahora';
@@ -893,7 +893,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get componentesArrastraParaVerMas => 'Arrastra para ver más o menos';
 
   @override
-  String get componentesAgrocom => 'DronAgro';
+  String get componentesAgroya => 'AgroYa';
 
   @override
   String componentesOfertaServicioQuedanPara(
@@ -956,13 +956,13 @@ class AppLocalizationsEs extends AppLocalizations {
   String get componentesTurnoSufijo => ', turno de responder';
 
   @override
-  String get componentesPilotoMinuscula => 'piloto';
+  String get componentesOperadorMinuscula => 'operador';
 
   @override
   String get componentesClienteMinuscula => 'cliente';
 
   @override
-  String get componentesPilotoMayuscula => 'PILOTO';
+  String get componentesOperadorMayuscula => 'OPERADOR';
 
   @override
   String get componentesClienteMayuscula => 'CLIENTE';
@@ -1000,12 +1000,12 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String componentesOfertaSemantica(
-    String piloto,
+    String operador,
     Object precio,
     Object total,
     String elegida,
   ) {
-    return 'Oferta de $piloto: $precio bolivianos por hectárea, total $total bolivianos$elegida';
+    return 'Oferta de $operador: $precio bolivianos por hectárea, total $total bolivianos$elegida';
   }
 
   @override
@@ -1039,14 +1039,14 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get accesoSolicitaServicioSigueVuelo =>
-      'Solicita el servicio, sigue el vuelo en vivo y califica al piloto.';
+      'Solicita el servicio, sigue el vuelo en vivo y califica al operador.';
 
   @override
   String get accesoIngresaCuenta => 'Ingresa a tu cuenta';
 
   @override
   String get accesoSolicitaServicioSigueloVivo =>
-      'Solicita un servicio y acuerda el precio con el piloto.';
+      'Solicita un servicio y acuerda el precio con el operador.';
 
   @override
   String get accesoUsuario => 'Usuario';
@@ -1058,7 +1058,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get accesoIngresar => 'Ingresar';
 
   @override
-  String get accesoPrimeraVezAgrocom => '¿Primera vez en DronAgro?';
+  String get accesoPrimeraVezAgroya => '¿Primera vez en AgroYa?';
 
   @override
   String get accesoCrearCuenta => 'Crear cuenta';
@@ -1135,8 +1135,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String get comunBsHa => 'Bs/ha';
 
   @override
-  String get comunMensajeParaPilotoOpcional =>
-      'Mensaje para el piloto (opcional)';
+  String get comunMensajeParaOperadorOpcional =>
+      'Mensaje para el operador (opcional)';
 
   @override
   String get comunAvanceSolicitud => 'Avance de la solicitud';
@@ -1183,7 +1183,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get inicioAyudaCliente =>
-      'Publica tu solicitud y recibe ofertas de pilotos.';
+      'Publica tu solicitud y recibe ofertas de operadores.';
 
   @override
   String get inicioQueQuieresFumigar => '¿Qué quieres fumigar?';
@@ -1322,7 +1322,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get inicioTocaPublicarLoteMarca =>
-      'Toca «Publicar solicitud», marca tu terreno y compara las ofertas de los pilotos.';
+      'Toca «Publicar solicitud», marca tu terreno y compara las ofertas de los operadores.';
 
   @override
   String get inicioDescartarAviso => 'Descartar notificación';
@@ -1355,18 +1355,18 @@ class AppLocalizationsEs extends AppLocalizations {
     String precioHa,
     String montoEstimado,
   ) {
-    return 'Quedan acordados $precioHa por hectárea ($montoEstimado estimados). Las demás ofertas se cierran y el piloto recibe tu contacto.';
+    return 'Quedan acordados $precioHa por hectárea ($montoEstimado estimados). Las demás ofertas se cierran y el operador recibe tu contacto.';
   }
 
   @override
   String get ofertasVolver => 'Volver';
 
   @override
-  String get ofertasElegirPiloto => 'Elegir piloto';
+  String get ofertasElegirOperador => 'Elegir operador';
 
   @override
-  String ofertasPideProponPrecioPiloto(String precioHa) {
-    return 'Pide $precioHa/ha. Propón tu precio; el piloto puede aceptar o responder.';
+  String ofertasPideProponPrecioOperador(String precioHa) {
+    return 'Pide $precioHa/ha. Propón tu precio; el operador puede aceptar o responder.';
   }
 
   @override
@@ -1402,8 +1402,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String get ofertasTodaviaHayOfertas => 'Todavía no hay ofertas';
 
   @override
-  String get ofertasLosPilotosZonaVen =>
-      'Los pilotos de la zona ya ven tu solicitud. Cuando alguno ofrezca, te avisamos. Si tarda, puedes subir tu precio.';
+  String get ofertasLosOperadoresZonaVen =>
+      'Los operadores de la zona ya ven tu solicitud. Cuando alguno ofrezca, te avisamos. Si tarda, puedes subir tu precio.';
 
   @override
   String ofertasFoto(String nombre) {
@@ -1437,14 +1437,14 @@ class AppLocalizationsEs extends AppLocalizations {
       'Vuelve a «Solicitudes» y ábrelo de nuevo.';
 
   @override
-  String get seguimientoCalificarPiloto => 'Calificar al piloto';
+  String get seguimientoCalificarOperador => 'Calificar al operador';
 
   @override
   String get seguimientoSinConexionVesUltimo =>
       'Sin conexión. Ves lo último que cargamos; puede estar desactualizado.';
 
   @override
-  String get seguimientoPilotoConfirmado => 'Piloto confirmado';
+  String get seguimientoOperadorConfirmado => 'Operador confirmado';
 
   @override
   String seguimientoFoto(String nombre) {
@@ -1452,7 +1452,7 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get seguimientoPiloto => 'Tu piloto';
+  String get seguimientoOperador => 'Tu operador';
 
   @override
   String get seguimientoChat => 'Chat';
@@ -1489,8 +1489,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String get ofertasSolicitudCancelo => 'La solicitud se canceló.';
 
   @override
-  String get ofertasElegistePilotoParaEsta =>
-      'Ya elegiste a un piloto para esta solicitud.';
+  String get ofertasElegisteOperadorParaEsta =>
+      'Ya elegiste a un operador para esta solicitud.';
 
   @override
   String get ofertasOfertasCerradas => 'Ofertas cerradas';
@@ -1507,8 +1507,8 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get ofertasEnviamosContraofertaPilotoTiene =>
-      'Enviamos tu contraoferta. El piloto tiene que responder.';
+  String get ofertasEnviamosContraofertaOperadorTiene =>
+      'Enviamos tu contraoferta. El operador tiene que responder.';
 
   @override
   String get ofertasRechazasteOfertaLasDemas =>
@@ -1598,7 +1598,7 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get seguimientoElPiloto => 'El piloto';
+  String get seguimientoElOperador => 'El operador';
 
   @override
   String get solicitarHectareasFumigar => 'Hectáreas a fumigar';
@@ -1691,7 +1691,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get solicitarDistanciaAyuda =>
-      'Opcional. Ayuda al piloto a calcular su traslado.';
+      'Opcional. Ayuda al operador a calcular su traslado.';
 
   @override
   String get solicitarDistanciaError =>
@@ -1767,7 +1767,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get solicitudesLasOfertasQueRecibiste =>
-      'Las ofertas que ya recibiste no cambian; los pilotos que negocian contigo reciben una notificación.';
+      'Las ofertas que ya recibiste no cambian; los operadores que negocian contigo reciben una notificación.';
 
   @override
   String get solicitudesVerLasOfertas => 'Ver las ofertas';
@@ -1776,7 +1776,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get solicitudesVerSeguimientoChat => 'Ver contrato y chat';
 
   @override
-  String get solicitudesCalificarPiloto => 'Calificar al piloto';
+  String get solicitudesCalificarOperador => 'Calificar al operador';
 
   @override
   String get solicitudesVolverAbrirSolicitud => 'Volver a abrir la solicitud';
@@ -1820,8 +1820,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String get solicitudesCancelarSolicitud2 => '¿Cancelar la solicitud?';
 
   @override
-  String get solicitudesGratisLosPilotosCon =>
-      'Es gratis. Los pilotos con ofertas verán que se cerró.';
+  String get solicitudesGratisLosOperadoresCon =>
+      'Es gratis. Los operadores con ofertas verán que se cerró.';
 
   @override
   String get solicitudesMotivo => 'Motivo';
@@ -1846,7 +1846,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get solicitudesListos => 'Terminadas';
 
   @override
-  String get solicitudesFumigadoConAgrocom => 'Fumigado con DronAgro';
+  String get solicitudesFumigadoConAgroya => 'Fumigado con AgroYa';
 
   @override
   String get solicitarQueLoteFumigamos => '¿Dónde fumigamos?';
@@ -2151,12 +2151,12 @@ class AppLocalizationsEs extends AppLocalizations {
       'Todavía no hay servicios terminados';
 
   @override
-  String get solicitudesCuandoPilotoTerminaQueda =>
+  String get solicitudesCuandoOperadorTerminaQueda =>
       'Cuando un servicio termina, queda guardado aquí con el monto acordado.';
 
   @override
   String get solicitudesPublicaLoteComparaLas =>
-      'Publica un lote, compara las ofertas de los pilotos y elige.';
+      'Publica un lote, compara las ofertas de los operadores y elige.';
 
   @override
   String get solicitarErrorHectareasVacio =>
@@ -2236,7 +2236,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get publicarSugerenciaUrgente =>
-      '¿Es urgente? Márcalo para avisar más seguido a los pilotos.';
+      '¿Es urgente? Márcalo para avisar más seguido a los operadores.';
 
   @override
   String get publicarMarcarUrgente => 'Marcar como urgente';
@@ -2246,7 +2246,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get publicarUrgenteAyuda =>
-      'Avisaremos a los pilotos más seguido y verán que es urgente. No cambia el precio: lo acuerdas con el piloto.';
+      'Avisaremos a los operadores más seguido y verán que es urgente. No cambia el precio: lo acuerdas con el operador.';
 
   @override
   String get publicarFechaLimite => 'Fecha límite';
@@ -2300,7 +2300,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get publicarPrecioAyuda =>
-      'Los pilotos pueden aceptar o contraofertar. Tú eliges.';
+      'Los operadores pueden aceptar o contraofertar. Tú eliges.';
 
   @override
   String get publicarJustificacion => 'Justificación';
@@ -2345,7 +2345,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get publicarConfirmacionTexto =>
-      'Te avisaremos cuando lleguen ofertas de pilotos. Puedes negociar con hasta 3 a la vez.';
+      'Te avisaremos cuando lleguen ofertas de operadores. Puedes negociar con hasta 3 a la vez.';
 
   @override
   String publicarConfirmacionResumen(
@@ -2470,21 +2470,21 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get accesoPortadaPublicaDetalle =>
-      'Marca el área, define tu precio por hectárea y recibe ofertas de pilotos cercanos.';
+      'Marca el área, define tu precio por hectárea y recibe ofertas de operadores cercanos.';
 
   @override
   String get accesoPortadaNegociaTitulo => 'Negocia hasta 5 rondas';
 
   @override
   String get accesoPortadaNegociaDetalle =>
-      'Cada piloto acepta tu precio o contraoferta. Tú eliges con quién trabajar.';
+      'Cada operador acepta tu precio o contraoferta. Tú eliges con quién trabajar.';
 
   @override
   String get accesoPortadaPagasTitulo => 'Pagas lo que se fumigó';
 
   @override
   String get accesoPortadaPagasDetalle =>
-      'Monto = hectáreas × precio acordado. El pago es directo con el piloto.';
+      'Monto = hectáreas × precio acordado. El pago es directo con el operador.';
 
   @override
   String get historialMesEne => 'Ene';
@@ -2534,12 +2534,12 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String solicitudesPilotosOfertaron(int cantidad) {
+  String solicitudesOperadoresOfertaron(int cantidad) {
     String _temp0 = intl.Intl.pluralLogic(
       cantidad,
       locale: localeName,
-      other: '$cantidad pilotos ofertaron',
-      one: '1 piloto ofertó',
+      other: '$cantidad operadores ofertaron',
+      one: '1 operador ofertó',
     );
     return '$_temp0. Compáralas y elige la que prefieras.';
   }
@@ -2611,15 +2611,15 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get terrenosAgregaFotosDelEstado =>
-      'Agrega fotos del estado del terreno: el piloto las ve antes de ofertar y ajusta mejor su precio.';
+      'Agrega fotos del estado del terreno: el operador las ve antes de ofertar y ajusta mejor su precio.';
 
   @override
   String get terrenosSubenCuandoPubliquesSolicitud =>
       'Se suben cuando publiques la solicitud.';
 
   @override
-  String get terrenosPilotoLasAntesOfertar =>
-      'El piloto las ve antes de ofertar.';
+  String get terrenosOperadorLasAntesOfertar =>
+      'El operador las ve antes de ofertar.';
 
   @override
   String get terrenosTomarUnaFoto => 'Tomar una foto';
@@ -2669,11 +2669,10 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get marketplaceAccesoPublicaLoteRecibeOfertas =>
-      'Publica tu lote, recibe ofertas de pilotos y elige. El pago es directo con el piloto.';
+      'Publica tu lote, recibe ofertas de operadores y elige. El pago es directo con el operador.';
 
   @override
-  String get marketplaceAccesoComoVasUsarAgrocom =>
-      '¿Cómo vas a usar DronAgro?';
+  String get marketplaceAccesoComoVasUsarAgroya => '¿Cómo vas a usar AgroYa?';
 
   @override
   String get marketplaceAccesoEligeRol => 'Elige tu rol';
@@ -2926,8 +2925,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String get proveedorAccesoEntrar => 'Ingresar';
 
   @override
-  String get proveedorAccesoSoyPilotoQuieroRegistrarme =>
-      'Soy piloto y quiero registrarme';
+  String get proveedorAccesoSoyOperadorQuieroRegistrarme =>
+      'Soy operador y quiero registrarme';
 
   @override
   String get proveedorAccesoDatosPersonales => 'Datos personales';
@@ -2990,7 +2989,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get proveedorAccesoAnchoPasadaMetros => 'Ancho de pasada (metros)';
 
   @override
-  String get proveedorAccesoRegistroPiloto => 'Registro de piloto';
+  String get proveedorAccesoRegistroOperador => 'Registro de operador';
 
   @override
   String get proveedorAccesoPasoAnterior => 'Paso anterior';
@@ -3893,8 +3892,8 @@ class AppLocalizationsEs extends AppLocalizations {
       'Esa oferta ya no está vigente: el cliente respondió o venció. Actualizamos tu lista.';
 
   @override
-  String get proveedorNegociacionClienteEligioOtroPiloto =>
-      'El cliente ya eligió a otro piloto para esta solicitud.';
+  String get proveedorNegociacionClienteEligioOtroOperador =>
+      'El cliente ya eligió a otro operador para esta solicitud.';
 
   @override
   String get proveedorNegociacionEquipoEstaDisponiblePara =>
@@ -4053,19 +4052,19 @@ class AppLocalizationsEs extends AppLocalizations {
   String get accesoRolCliente => 'Cliente';
 
   @override
-  String get accesoRolClienteDetalle => 'Publico lotes y elijo al piloto';
+  String get accesoRolClienteDetalle => 'Publico lotes y elijo al operador';
 
   @override
   String get accesoRolClienteBoton => 'cliente';
 
   @override
-  String get accesoRolPiloto => 'Piloto';
+  String get accesoRolOperador => 'Operador';
 
   @override
-  String get accesoRolPilotoDetalle => 'Busco lotes y negocio el precio';
+  String get accesoRolOperadorDetalle => 'Busco lotes y negocio el precio';
 
   @override
-  String get accesoRolPilotoBoton => 'piloto';
+  String get accesoRolOperadorBoton => 'operador';
 
   @override
   String get proveedorNegociacionVenceHoySufijo => ', vence hoy';
@@ -4148,7 +4147,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get biometriaMotivoDesbloqueo =>
-      'Confirma que eres tú para abrir DronAgro';
+      'Confirma que eres tú para abrir AgroYa';
 
   @override
   String get biometriaMotivoActivar =>
@@ -4163,7 +4162,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get biometriaAjusteDetalle =>
-      'Al abrir la app te pedimos tu huella o rostro en vez de ingresar directo. No se envía a DronAgro.';
+      'Al abrir la app te pedimos tu huella o rostro en vez de ingresar directo. No se envía a AgroYa.';
 
   @override
   String get biometriaAjusteSinRegistrar =>
@@ -4651,26 +4650,26 @@ class AppLocalizationsEs extends AppLocalizations {
   String get iconoCheckEquipo => 'Equipo aprobado';
 
   @override
-  String get marcaNombre => 'DronAgro';
+  String get marcaNombre => 'AgroYa';
 
   @override
-  String get marcaDistintivoPiloto => 'Piloto';
+  String get marcaDistintivoOperador => 'Operador';
 
   @override
   String get marcaDistintivoCliente => 'Cliente';
 
   @override
-  String get marcaEtiquetaPiloto => 'DronAgro, app para pilotos';
+  String get marcaEtiquetaOperador => 'AgroYa, app para operadores';
 
   @override
-  String get marcaEtiquetaCliente => 'DronAgro, app para clientes';
+  String get marcaEtiquetaCliente => 'AgroYa, app para clientes';
 
   @override
-  String get portadaPilotoLema =>
-      'Tu trabajo como piloto, también en el lote sin señal';
+  String get portadaOperadorLema =>
+      'Tu trabajo como operador, también en el lote sin señal';
 
   @override
-  String get portadaPilotoPanelDetalle =>
+  String get portadaOperadorPanelDetalle =>
       'Ofrece tu precio por hectárea, registra el trabajo en el lote y recibe tus calificaciones.';
 
   @override
@@ -4714,26 +4713,26 @@ class AppLocalizationsEs extends AppLocalizations {
   String get proveedorRegistroCerrar => 'Cerrar el registro';
 
   @override
-  String get capacidadesTituloPiloto => 'Qué puedes hacer como piloto';
+  String get capacidadesTituloOperador => 'Qué puedes hacer como operador';
 
   @override
-  String get capacidadesPilotoMapa =>
+  String get capacidadesOperadorMapa =>
       'Mira en el mapa las solicitudes abiertas, con el lote, las hectáreas y las fotos del terreno.';
 
   @override
-  String get capacidadesPilotoOfertar =>
+  String get capacidadesOperadorOfertar =>
       'Ofrece tu precio por hectárea con tu dron, o contraoferta al cliente.';
 
   @override
-  String get capacidadesPilotoSinSenal =>
+  String get capacidadesOperadorSinSenal =>
       'Habla con el cliente por el chat y consulta los datos de tu contrato.';
 
   @override
-  String get capacidadesPilotoRegistro =>
+  String get capacidadesOperadorRegistro =>
       'Pasa a «En trabajo» a mano y rescinde el contrato si hace falta.';
 
   @override
-  String get capacidadesPilotoCalificaciones =>
+  String get capacidadesOperadorCalificaciones =>
       'Consulta las calificaciones que recibes y califica al cliente.';
 
   @override
@@ -4748,7 +4747,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get capacidadesClienteComparar =>
-      'Compara las ofertas de los pilotos.';
+      'Compara las ofertas de los operadores.';
 
   @override
   String get capacidadesClienteElegir =>
@@ -4756,10 +4755,10 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get capacidadesClienteSeguir =>
-      'Habla con el piloto por el chat y consulta tu contrato.';
+      'Habla con el operador por el chat y consulta tu contrato.';
 
   @override
-  String get capacidadesClienteCalificar => 'Califica al piloto al terminar.';
+  String get capacidadesClienteCalificar => 'Califica al operador al terminar.';
 
   @override
   String get notificacionCanalOfertas => 'Ofertas nuevas';
@@ -4771,7 +4770,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get notificacionCanalSincronizacion => 'Sincronización';
 
   @override
-  String get notificacionCanalSistema => 'Notificaciones de DronAgro';
+  String get notificacionCanalSistema => 'Notificaciones de AgroYa';
 
   @override
   String get cuentaCanalWhatsApp => 'WhatsApp';
@@ -4881,11 +4880,11 @@ class AppLocalizationsEs extends AppLocalizations {
       'Espera a que se resuelva; después podrás eliminar tu cuenta.';
 
   @override
-  String get cuentaImpedimentoPilotosTitulo =>
-      'Tu empresa tiene pilotos vinculados';
+  String get cuentaImpedimentoOperadoresTitulo =>
+      'Tu empresa tiene operadores vinculados';
 
   @override
-  String get cuentaImpedimentoPilotosSalida =>
+  String get cuentaImpedimentoOperadoresSalida =>
       'Libéralos o pide a un administrador de Agrocom el cambio de encargado.';
 
   @override
@@ -5084,16 +5083,16 @@ class AppLocalizationsEs extends AppLocalizations {
   String get cuentaYaRegistradaTitulo => 'Ya tienes una cuenta';
 
   @override
-  String get cuentaYaRegistradaComoPiloto =>
-      'Ese teléfono o documento ya está registrado como piloto. Usa la app de DronAgro que le corresponde.';
+  String get cuentaYaRegistradaComoOperador =>
+      'Ese teléfono o documento ya está registrado como operador. Usa la app de AgroYa que le corresponde.';
 
   @override
   String get cuentaYaRegistradaComoCliente =>
-      'Ese teléfono o documento ya está registrado como cliente. Usa la app de DronAgro que le corresponde.';
+      'Ese teléfono o documento ya está registrado como cliente. Usa la app de AgroYa que le corresponde.';
 
   @override
   String get cuentaYaRegistradaDetalle =>
-      'Ese teléfono o documento ya está registrado en DronAgro, así que no creamos otra cuenta. Inicia sesión o recupera tu acceso.';
+      'Ese teléfono o documento ya está registrado en AgroYa, así que no creamos otra cuenta. Inicia sesión o recupera tu acceso.';
 
   @override
   String get cuentaYaRegistradaRegistroIncompleto =>
@@ -5388,11 +5387,11 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get ofertasOrdenRecomendadoDetalle =>
-      'Pilotos de Agrocom primero, luego por calificación';
+      'Operadores de Agrocom primero, luego por calificación';
 
   @override
   String ofertasAlias(String letra) {
-    return 'Piloto $letra';
+    return 'Operador $letra';
   }
 
   @override
@@ -5453,7 +5452,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get ofertasNotaPrivacidad =>
-      'Verás el nombre y teléfono del piloto cuando adjudiques.';
+      'Verás el nombre y teléfono del operador cuando adjudiques.';
 
   @override
   String ofertasConfirmarTitulo(String alias) {
@@ -5466,7 +5465,7 @@ class AppLocalizationsEs extends AppLocalizations {
     String total,
     String hectareas,
   ) {
-    return 'Quedan acordados $precioHa por hectárea: unos $total por $hectareas. Las demás ofertas se cierran y verás el nombre y teléfono del piloto.';
+    return 'Quedan acordados $precioHa por hectárea: unos $total por $hectareas. Las demás ofertas se cierran y verás el nombre y teléfono del operador.';
   }
 
   @override
@@ -5542,7 +5541,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get contraofertaMensajeAyuda =>
-      'Explica tu precio; el piloto lo lee junto a tu contraoferta.';
+      'Explica tu precio; el operador lo lee junto a tu contraoferta.';
 
   @override
   String contraofertaTuPrecioReferencia(String precio) {
@@ -5769,7 +5768,7 @@ class AppLocalizationsEs extends AppLocalizations {
       'Por qué el cliente propone ese precio';
 
   @override
-  String pilotoMercadoAbiertas(int cantidad) {
+  String operadorMercadoAbiertas(int cantidad) {
     String _temp0 = intl.Intl.pluralLogic(
       cantidad,
       locale: localeName,
@@ -5781,30 +5780,30 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get pilotoMercadoVerYOfertar => 'Ver y ofertar';
+  String get operadorMercadoVerYOfertar => 'Ver y ofertar';
 
   @override
-  String get pilotoMercadoVerSolicitud => 'Ver la solicitud';
+  String get operadorMercadoVerSolicitud => 'Ver la solicitud';
 
   @override
-  String pilotoMercadoDisponibilidad(String estado) {
+  String operadorMercadoDisponibilidad(String estado) {
     return 'Tu disponibilidad: $estado. Toca para cambiarla';
   }
 
   @override
-  String pilotoMercadoTarjetaDato(String hectareas, String precio) {
+  String operadorMercadoTarjetaDato(String hectareas, String precio) {
     return '$hectareas · $precio/ha';
   }
 
   @override
-  String get pilotoMercadoTocaPin =>
+  String get operadorMercadoTocaPin =>
       'Toca un precio en el mapa para ver su solicitud en la lista.';
 
   @override
-  String get pilotoMercadoUrgente => 'Urgente';
+  String get operadorMercadoUrgente => 'Urgente';
 
   @override
-  String pilotoMercadoUrgenteFaltan(int dias) {
+  String operadorMercadoUrgenteFaltan(int dias) {
     String _temp0 = intl.Intl.pluralLogic(
       dias,
       locale: localeName,
@@ -5816,13 +5815,13 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get pilotoMercadoOtroDepartamento => 'En otro departamento';
+  String get operadorMercadoOtroDepartamento => 'En otro departamento';
 
   @override
-  String get pilotoMercadoCargando => 'Cargando las solicitudes abiertas…';
+  String get operadorMercadoCargando => 'Cargando las solicitudes abiertas…';
 
   @override
-  String pilotoMercadoOcultas(int cantidad) {
+  String operadorMercadoOcultas(int cantidad) {
     String _temp0 = intl.Intl.pluralLogic(
       cantidad,
       locale: localeName,
@@ -5835,77 +5834,77 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get pilotoMercadoOcultasDetalle =>
+  String get operadorMercadoOcultasDetalle =>
       'Cuando un administrador apruebe tu cuenta verás el mapa, los lotes y podrás ofertar.';
 
   @override
-  String pilotoMercadoOcultasEn(String departamento) {
+  String operadorMercadoOcultasEn(String departamento) {
     return 'En $departamento';
   }
 
   @override
-  String get pilotoDetalleOfertar => 'Ofertar';
+  String get operadorDetalleOfertar => 'Ofertar';
 
   @override
-  String get pilotoDetalleEnviarOferta => 'Enviar oferta';
+  String get operadorDetalleEnviarOferta => 'Enviar oferta';
 
   @override
-  String get pilotoDetalleQuePide => 'Qué pide el cliente';
+  String get operadorDetalleQuePide => 'Qué pide el cliente';
 
   @override
-  String get pilotoDetalleElTerreno => 'El terreno';
+  String get operadorDetalleElTerreno => 'El terreno';
 
   @override
-  String get pilotoDetalleCultivo => 'Cultivo';
+  String get operadorDetalleCultivo => 'Cultivo';
 
   @override
-  String get pilotoDetalleDistancia => 'Distancia';
+  String get operadorDetalleDistancia => 'Distancia';
 
   @override
-  String get pilotoDetalleSuperficie => 'Superficie';
+  String get operadorDetalleSuperficie => 'Superficie';
 
   @override
-  String get pilotoDetalleTotalCliente => 'Total al precio del cliente';
+  String get operadorDetalleTotalCliente => 'Total al precio del cliente';
 
   @override
-  String get pilotoDetalleNotaTotal =>
+  String get operadorDetalleNotaTotal =>
       'Es una vista previa. El monto final lo calcula el servidor con las hectáreas que fumigues, y se paga fuera de la app.';
 
   @override
-  String get pilotoDetalleAccionesCerrada =>
+  String get operadorDetalleAccionesCerrada =>
       'Esta solicitud ya no recibe tu oferta.';
 
   @override
-  String get pilotoOfertarTuPrecio => 'Tu precio por hectárea';
+  String get operadorOfertarTuPrecio => 'Tu precio por hectárea';
 
   @override
-  String get pilotoOfertarPorHectarea => 'por hectárea';
+  String get operadorOfertarPorHectarea => 'por hectárea';
 
   @override
-  String get pilotoOfertarBajar => 'Bajar el precio';
+  String get operadorOfertarBajar => 'Bajar el precio';
 
   @override
-  String get pilotoOfertarSubir => 'Subir el precio';
+  String get operadorOfertarSubir => 'Subir el precio';
 
   @override
-  String get pilotoOfertarTotalTitulo => 'Total estimado';
+  String get operadorOfertarTotalTitulo => 'Total estimado';
 
   @override
-  String get pilotoOfertarPrecioCliente => 'Precio del cliente';
+  String get operadorOfertarPrecioCliente => 'Precio del cliente';
 
   @override
-  String pilotoOfertarPrecioClienteValor(String precio) {
+  String operadorOfertarPrecioClienteValor(String precio) {
     return '$precio/ha';
   }
 
   @override
-  String get pilotoColaEnCola => 'Tu oferta está en cola';
+  String get operadorColaEnCola => 'Tu oferta está en cola';
 
   @override
-  String get pilotoColaViendo => 'El cliente la está viendo';
+  String get operadorColaViendo => 'El cliente la está viendo';
 
   @override
-  String get pilotoColaConversacion => 'En conversación';
+  String get operadorColaConversacion => 'En conversación';
 
   @override
   String get preparacionTitulo => 'Preparación del equipo';
@@ -6496,21 +6495,21 @@ class AppLocalizationsEs extends AppLocalizations {
   String get ajustesPermisos => 'Permisos del teléfono';
 
   @override
-  String get ajustesAcercaDe => 'Acerca de DronAgro';
+  String get ajustesAcercaDe => 'Acerca de AgroYa';
 
   @override
-  String get ajustesNombrePiloto => 'DronAgro Piloto';
+  String get ajustesNombreOperador => 'AgroYa Operador';
 
   @override
-  String get acercaTitulo => 'Acerca de DronAgro';
+  String get acercaTitulo => 'Acerca de AgroYa';
 
   @override
   String get acercaDescripcionCliente =>
-      'DronAgro te conecta con pilotos de drones verificados para fumigar tus campos. Publica lo que necesitas, recibe ofertas con precio por hectárea y elige la que más te convenga, todo desde tu teléfono. Agrocom es el titular.';
+      'AgroYa te conecta con operadores de drones verificados para fumigar tus campos. Publica lo que necesitas, recibe ofertas con precio por hectárea y elige la que más te convenga, todo desde tu teléfono. Agrocom es el titular.';
 
   @override
-  String get acercaDescripcionPiloto =>
-      'DronAgro te conecta con productores que necesitan fumigar sus campos con drones. Encuentra solicitudes cerca de ti, ofrece tu precio por hectárea y consigue nuevos clientes sin salir a buscarlos. Agrocom es el titular.';
+  String get acercaDescripcionOperador =>
+      'AgroYa te conecta con productores que necesitan fumigar sus campos con drones. Encuentra solicitudes cerca de ti, ofrece tu precio por hectárea y consigue nuevos clientes sin salir a buscarlos. Agrocom es el titular.';
 
   @override
   String acercaVersion(String version, String build) {
@@ -6648,10 +6647,12 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get seguimientoLoMarcasTu => 'Lo marcas tú cuando el piloto termina.';
+  String get seguimientoLoMarcasTu =>
+      'Lo marcas tú cuando el operador termina.';
 
   @override
-  String get seguimientoCuentaComoTeFue => 'Cuenta cómo te fue con el piloto.';
+  String get seguimientoCuentaComoTeFue =>
+      'Cuenta cómo te fue con el operador.';
 
   @override
   String get seguimientoPrecioAcordadoEtiqueta => 'Precio acordado';
@@ -6666,7 +6667,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String seguimientoMontoAcordadoApoyo(String hectareas, String precio) {
-    return '$hectareas × $precio por hectárea. Lo pagas al piloto fuera de la app.';
+    return '$hectareas × $precio por hectárea. Lo pagas al operador fuera de la app.';
   }
 
   @override
@@ -6692,7 +6693,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get seguimientoConfirmarTerminadoCuerpo =>
-      'Confirma que el piloto terminó el trabajo. Después podrás calificarlo.';
+      'Confirma que el operador terminó el trabajo. Después podrás calificarlo.';
 
   @override
   String get seguimientoConfirmarTerminadoSi => 'Sí, terminó';
@@ -6702,14 +6703,14 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get seguimientoRescindirAviso =>
-      'Rescindir baja tu calificación. El piloto podrá calificarte.';
+      'Rescindir baja tu calificación. El operador podrá calificarte.';
 
   @override
   String get seguimientoRescindirMotivo => 'Motivo';
 
   @override
   String get seguimientoRescindirMotivoAyuda =>
-      'Cuéntale al piloto por qué rescindes (10 a 500 caracteres).';
+      'Cuéntale al operador por qué rescindes (10 a 500 caracteres).';
 
   @override
   String get seguimientoRescindirMotivoCorto =>
@@ -6723,7 +6724,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get seguimientoTerminadoApoyo =>
-      'El trabajo quedó terminado. Pagas lo acordado al piloto fuera de la app.';
+      'El trabajo quedó terminado. Pagas lo acordado al operador fuera de la app.';
 
   @override
   String seguimientoRescindidoPorTi(String motivo) {
@@ -6731,8 +6732,8 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String seguimientoRescindidoPorPiloto(String motivo) {
-    return 'El piloto rescindió este contrato: $motivo';
+  String seguimientoRescindidoPorOperador(String motivo) {
+    return 'El operador rescindió este contrato: $motivo';
   }
 
   @override
@@ -6782,7 +6783,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get propiedadDetalleSinFotos =>
-      'Esta propiedad todavía no tiene fotos. Los pilotos las ven antes de ofertar.';
+      'Esta propiedad todavía no tiene fotos. Los operadores las ven antes de ofertar.';
 
   @override
   String get propiedadDetalleEditar => 'Editar';

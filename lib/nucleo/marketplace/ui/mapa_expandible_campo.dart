@@ -11,7 +11,7 @@ import 'ambito_mapa_campo.dart';
 import 'mapa_lote.dart';
 
 /// Mapa con expansión a pantalla completa, reutilizable por `cliente` y
-/// `piloto`: la miniatura vive dentro de una tarjeta (oferta, seguimiento
+/// `operador`: la miniatura vive dentro de una tarjeta (oferta, seguimiento
 /// del servicio) y un toque la lleva a una página propia con el mismo mapa
 /// más grande, controles de zoom y recentrado accesibles (48 px) y un botón
 /// de cerrar. La transición es [TransicionesCampo.modal] (entra desde abajo
@@ -226,7 +226,7 @@ class ControlMapaCampo extends StatelessWidget {
   /// mapa a sangre; en el oscuro de campo no hay sombras y basta el borde.
   final bool sombra;
 
-  /// Lado del círculo: 48 en el cliente; el piloto pasa 56 (guantes) o 72
+  /// Lado del círculo: 48 en el cliente; el operador pasa 56 (guantes) o 72
   /// (modo campo).
   final double lado;
 

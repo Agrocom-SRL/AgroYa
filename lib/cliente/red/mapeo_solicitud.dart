@@ -361,7 +361,7 @@ abstract final class MapeoSolicitud {
       ronda: historial,
       proveedor: ProveedorOfertante(
         id: '${j['proveedor_id'] ?? p['id']}',
-        nombre: '${p['nombre'] ?? 'Piloto'}',
+        nombre: '${p['nombre'] ?? 'Operador'}',
         calificacion: double.tryParse('${p['calificacion_promedio']}') ?? 0,
         calificaciones: (p['calificaciones_conteo'] as num?)?.toInt() ?? 0,
         tasaCancelacion: double.tryParse('${p['tasa_cancelacion']}') ?? 0,

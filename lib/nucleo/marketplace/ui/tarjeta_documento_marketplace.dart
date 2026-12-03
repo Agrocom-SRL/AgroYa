@@ -5,13 +5,13 @@ import '../../ui/paleta_campo.dart';
 import '../../ui/tokens_campo.dart';
 import 'chip_estado_marketplace.dart';
 
-/// Lado táctil de las acciones de las páginas de documentos del piloto: 56
+/// Lado táctil de las acciones de las páginas de documentos del operador: 56
 /// (guantes) y 72 en el oscuro de campo, el que se usa a pleno sol.
 double ladoTactilDocumentos(BuildContext context) => context.paleta.esCampo
     ? ObjetivoTactilCampo.campo
     : ObjetivoTactilCampo.guantes;
 
-/// Molécula «tarjeta de documento» de las páginas del perfil del piloto
+/// Molécula «tarjeta de documento» de las páginas del perfil del operador
 /// (Mis documentos, Documentos): una [TarjetaPaginaCampo] con la casilla
 /// green-100 del tipo de documento ([icono], nunca una foto del documento),
 /// el [nombre], la pastilla del estado ([ChipEstadoMarketplace]: ícono y

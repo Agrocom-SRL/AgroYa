@@ -76,7 +76,7 @@ export 'interruptor_campo.dart';
 export 'item_lista_campo.dart';
 export 'lista_de_capacidades.dart';
 export 'lista_paginada_campo.dart';
-export 'logo_agrocom_campo.dart';
+export 'logo_agroya.dart';
 export 'marca_elegida_campo.dart';
 export 'menu_acciones_campo.dart';
 export 'miniatura_cultivo_campo.dart';

@@ -84,7 +84,7 @@ class _NegociacionCampoVitrinaState extends State<NegociacionCampoVitrina> {
                 ),
                 const SizedBox(height: EspaciadoCampo.m),
                 const BurbujaNegociacionCampo(
-                  autor: AutorRonda.piloto,
+                  autor: AutorRonda.operador,
                   ronda: 2,
                   precioPorHectarea: '95',
                   total: '8.550',
@@ -129,7 +129,7 @@ class _NegociacionCampoVitrinaState extends State<NegociacionCampoVitrina> {
                     ),
                     RondaHistorialCampo(
                       numero: 2,
-                      autor: AutorRonda.piloto,
+                      autor: AutorRonda.operador,
                       quien: 'Tú',
                       precioHa: '105',
                       total: '4.200',
@@ -187,7 +187,7 @@ class _NegociacionCampoVitrinaState extends State<NegociacionCampoVitrina> {
                   children: [
                     Expanded(
                       child: PostItOfertaCampo(
-                        piloto: 'Rubén M.',
+                        operador: 'Rubén M.',
                         detalle: '4,9 de 5 · 12 km',
                         precioPorHectarea: '85',
                         total: '7.650',
@@ -197,7 +197,7 @@ class _NegociacionCampoVitrinaState extends State<NegociacionCampoVitrina> {
                     SizedBox(width: EspaciadoCampo.l),
                     Expanded(
                       child: PostItOfertaCampo(
-                        piloto: 'Ana C.',
+                        operador: 'Ana C.',
                         detalle: '4,7 de 5 · 20 km',
                         precioPorHectarea: '90',
                         total: '8.100',

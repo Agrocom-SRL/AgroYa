@@ -1,11 +1,11 @@
 import 'dart:async';
 
-import 'package:agrocom_field/nucleo/notificaciones/domain/aviso.dart';
-import 'package:agrocom_field/nucleo/notificaciones/domain/canal_aviso.dart';
-import 'package:agrocom_field/nucleo/notificaciones/domain/preferencias_canales.dart';
-import 'package:agrocom_field/nucleo/notificaciones/domain/presentador_avisos.dart';
-import 'package:agrocom_field/nucleo/notificaciones/notificador_local.dart';
-import 'package:agrocom_field/nucleo/notificaciones/remotas/notificaciones_remotas.dart';
+import 'package:agroya/nucleo/notificaciones/domain/aviso.dart';
+import 'package:agroya/nucleo/notificaciones/domain/canal_aviso.dart';
+import 'package:agroya/nucleo/notificaciones/domain/preferencias_canales.dart';
+import 'package:agroya/nucleo/notificaciones/domain/presentador_avisos.dart';
+import 'package:agroya/nucleo/notificaciones/notificador_local.dart';
+import 'package:agroya/nucleo/notificaciones/remotas/notificaciones_remotas.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 class _Notificador implements NotificadorLocal {

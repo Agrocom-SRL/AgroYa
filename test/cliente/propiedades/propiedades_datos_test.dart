@@ -1,8 +1,8 @@
-import 'package:agrocom_field/cliente/propiedades/data/propiedades_red.dart';
-import 'package:agrocom_field/cliente/propiedades/domain/propiedad.dart';
-import 'package:agrocom_field/cliente/propiedades/domain/reglas_propiedad.dart';
-import 'package:agrocom_field/cliente/solicitar/domain/solicitud_repositorio.dart';
-import 'package:agrocom_field/nucleo/marketplace/dominio/dominio.dart';
+import 'package:agroya/cliente/propiedades/data/propiedades_red.dart';
+import 'package:agroya/cliente/propiedades/domain/propiedad.dart';
+import 'package:agroya/cliente/propiedades/domain/reglas_propiedad.dart';
+import 'package:agroya/cliente/solicitar/domain/solicitud_repositorio.dart';
+import 'package:agroya/nucleo/marketplace/dominio/dominio.dart';
 import 'package:decimal/decimal.dart';
 import 'package:flutter_test/flutter_test.dart';
 

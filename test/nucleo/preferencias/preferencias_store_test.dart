@@ -3,8 +3,8 @@
 // valores por defecto, guardar/releer, persistencia entre reinicios
 // simulados y el borrado de `idioma` al guardar `null`.
 
-import 'package:agrocom_field/nucleo/flavor.dart';
-import 'package:agrocom_field/nucleo/preferencias/preferencias_store.dart';
+import 'package:agroya/nucleo/flavor.dart';
+import 'package:agroya/nucleo/preferencias/preferencias_store.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -27,24 +27,24 @@ void main() {
 
     await store.guardarTema(ThemeMode.dark);
     await store.guardarIdioma('pt');
-    await store.guardarUltimoFlavor(Flavor.piloto);
+    await store.guardarUltimoFlavor(Flavor.operador);
 
     expect(await store.leerTema(), ThemeMode.dark);
     expect(await store.leerIdioma(), 'pt');
-    expect(await store.leerUltimoFlavor(), Flavor.piloto);
+    expect(await store.leerUltimoFlavor(), Flavor.operador);
   });
 
   test('persiste entre reinicios (nueva instancia del store)', () async {
     final storeAntes = PreferenciasStoreLocal();
     await storeAntes.guardarTema(ThemeMode.light);
     await storeAntes.guardarIdioma('es');
-    await storeAntes.guardarUltimoFlavor(Flavor.piloto);
+    await storeAntes.guardarUltimoFlavor(Flavor.operador);
 
     final storeDespues = PreferenciasStoreLocal();
 
     expect(await storeDespues.leerTema(), ThemeMode.light);
     expect(await storeDespues.leerIdioma(), 'es');
-    expect(await storeDespues.leerUltimoFlavor(), Flavor.piloto);
+    expect(await storeDespues.leerUltimoFlavor(), Flavor.operador);
   });
 
   test('guardar idioma null borra una preferencia ya guardada', () async {

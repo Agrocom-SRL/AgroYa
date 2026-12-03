@@ -9,9 +9,9 @@ import 'marca_elegida_campo.dart';
 
 /// Átomo «opción seleccionable»: una casilla de chip o de segmentado. Lo
 /// visible mide como mínimo [altoVisible] (40 en el cliente, 48 en el
-/// piloto) y el área táctil suma un margen transparente de [margenTactil]
+/// operador) y el área táctil suma un margen transparente de [margenTactil]
 /// arriba y abajo hasta [altoTactil] (48 en el cliente, 56 con guantes en
-/// el piloto, ADR 0008).
+/// el operador, ADR 0008).
 ///
 /// Seleccionada lleva fondo `acentoContenedor`, borde de 1,5 en el acento,
 /// texto `sobreAcentoContenedor` y su ícono (el check o el propio de la
@@ -48,9 +48,9 @@ class OpcionSeleccionableCampo extends StatelessWidget {
   /// que la palabra no se parta. Lo decide con [cabeEnFila].
   final bool apilada;
 
-  /// Área táctil mínima del flavor: 48 en el cliente, 56 en el piloto.
+  /// Área táctil mínima del flavor: 48 en el cliente, 56 en el operador.
   static double altoTactil(BuildContext context) =>
-      context.temaCampo.flavor == Flavor.piloto
+      context.temaCampo.flavor == Flavor.operador
       ? ObjetivoTactilCampo.guantes
       : ObjetivoTactilCampo.minimo;
 

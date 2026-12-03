@@ -33,7 +33,7 @@ import 'textos_errores_solicitud.dart';
 const _anchoPanel = 420.0;
 
 /// Publicar una solicitud de fumigación, un paso por pantalla (handoff
-/// «DronAgro Cliente», 1f a 1h): propiedad (con el mapa), aplicación
+/// «AgroYa Cliente», 1f a 1h): propiedad (con el mapa), aplicación
 /// (hectáreas, productos, tipo y aplicaciones), cuándo (fecha deseada,
 /// urgencia, contacto y observaciones) y precio por hectárea. Al publicar,
 /// la confirmación a pantalla completa. En iPad horizontal el mapa queda

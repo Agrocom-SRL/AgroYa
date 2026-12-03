@@ -16,7 +16,7 @@ abstract final class ColoresCampo {
   /// [verdeHoja], así no se lee como verde lechuga bajo un velo sobre foto.
   static const Color verdeHierba = Color(0xFF1A6420);
 
-  // --- Tema claro del cliente (handoff «DronAgro Cliente») ---
+  // --- Tema claro del cliente (handoff «AgroYa Cliente») ---
 
   /// Verde profundo (green-900): cabeceras, pestaña activa, contadores y
   /// texto sobre el verde tenue.
@@ -60,9 +60,9 @@ abstract final class ColoresCampo {
   /// Las vacías van en contorno del mismo dorado.
   static const Color estrellaCliente = Color(0xFFF2B01E);
 
-  /// Estrella de calificación del claro del piloto: ocre más oscuro, que
+  /// Estrella de calificación del claro del operador: ocre más oscuro, que
   /// llega al 3:1 sobre blanco a pleno sol (ADR 0029).
-  static const Color estrellaPiloto = Color(0xFFB87A00);
+  static const Color estrellaOperador = Color(0xFFB87A00);
 
   /// Ámbar como texto sobre fondo claro (números de los accesos del inicio):
   /// el ámbar de relleno `#F5A623` no llega a 3:1 sobre blanco; este sí, en
@@ -77,34 +77,34 @@ abstract final class ColoresCampo {
   /// el foco usa [acentoAmbar] (12:1 sobre la superficie).
   static const Color ambarFocoClaro = Color(0xFFB87A00);
 
-  // --- Tema claro del piloto (ADR 0029): misma familia del cliente,
+  // --- Tema claro del operador (ADR 0029): misma familia del cliente,
   // oscurecida donde hacía falta para AAA (7:1) en todo texto, porque el
-  // piloto trabaja siempre a pleno sol y con guantes. Ratios documentados
+  // operador trabaja siempre a pleno sol y con guantes. Ratios documentados
   // en el ADR y vigilados en `test/nucleo/ui/paleta_campo_test.dart`. ---
 
-  /// Texto secundario del piloto (apagadoCliente oscurecido): 7,60:1 sobre
+  /// Texto secundario del operador (apagadoCliente oscurecido): 7,60:1 sobre
   /// `fondo`, 8,33:1 sobre `superficie`, 7,08:1 sobre `superficie2`.
-  static const Color apagadoPiloto = Color(0xFF47504C);
+  static const Color apagadoOperador = Color(0xFF47504C);
 
-  /// Acento del piloto (verdeBosque oscurecido): acción de texto, borde de
+  /// Acento del operador (verdeBosque oscurecido): acción de texto, borde de
   /// selección y foco. 8,03:1 sobre `fondo`, 8,81:1 sobre `superficie`,
   /// 7,49:1 sobre `superficie2`, 7,31:1 sobre su contenedor tonal.
-  static const Color verdeBosquePiloto = Color(0xFF155535);
+  static const Color verdeBosqueOperador = Color(0xFF155535);
 
-  /// Alerta del piloto (ambar-text oscurecido): 7,65:1 sobre `fondo`,
+  /// Alerta del operador (ambar-text oscurecido): 7,65:1 sobre `fondo`,
   /// 8,40:1 sobre `superficie`, 7,14:1 sobre `superficie2`, 7,43:1 sobre su
   /// contenedor tonal.
-  static const Color ambarTextoPiloto = Color(0xFF6B4600);
+  static const Color ambarTextoOperador = Color(0xFF6B4600);
 
-  /// Error del piloto (oscurecido): 7,81:1 sobre `fondo`, 8,57:1 sobre
+  /// Error del operador (oscurecido): 7,81:1 sobre `fondo`, 8,57:1 sobre
   /// `superficie`, 7,28:1 sobre `superficie2`, 7,18:1 sobre su contenedor
   /// tonal.
-  static const Color errorPiloto = Color(0xFF902323);
+  static const Color errorOperador = Color(0xFF902323);
 
-  /// Información del piloto (oscurecida): 7,53:1 sobre `fondo`, 8,26:1
+  /// Información del operador (oscurecida): 7,53:1 sobre `fondo`, 8,26:1
   /// sobre `superficie`, 7,02:1 sobre `superficie2`, 7,11:1 sobre su
   /// contenedor tonal.
-  static const Color infoPiloto = Color(0xFF135379);
+  static const Color infoOperador = Color(0xFF135379);
 
   /// Verde pasto: apoyo de marca (relleno de íconos y gráficos, no texto).
   static const Color verdePasto = Color(0xFF4C8C3A);

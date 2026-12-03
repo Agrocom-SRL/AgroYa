@@ -10,15 +10,15 @@ import '../domain/calificacion_repositorio.dart';
 /// Calificaciones del cliente contra la API.
 ///
 /// - Escribir: `POST /api/solicitudes/{id}/calificaciones` (solo al
-///   proveedor; el cliente no califica al piloto desde esta
+///   proveedor; el cliente no califica al operador desde esta
 ///   pantalla). El `uuid_cliente` se deriva del servicio, así que un
 ///   reintento es el mismo registro y el servidor responde `409` o `200`.
 /// - Leer lo emitido: `GET /api/solicitudes/{id}/calificaciones`.
 /// - Lo que el cliente recibe: `GET /api/clientes/mi/calificaciones`, el
 ///   resumen (promedio, total y cuántas hay de cada puntaje) y las reseñas
-///   que le dejaron los pilotos, con el nombre visible del autor, su
+///   que le dejaron los operadores, con el nombre visible del autor, su
 ///   comentario y su fecha (`resenas`, ADR 0051 de `agrocom-api`). Se
-///   mapean como las calificaciones que recibe el piloto
+///   mapean como las calificaciones que recibe el operador
 ///   ([MapeoCalificacion]).
 class CalificacionRed implements CalificacionRepositorio {
   CalificacionRed(this._http, this._fuente, {Uuid? uuid})
@@ -107,7 +107,7 @@ class CalificacionRed implements CalificacionRepositorio {
 
   /// Autor de una reseña que llega sin nombre (no debería: el servidor
   /// siempre lo manda).
-  static const autorSinNombre = 'Piloto';
+  static const autorSinNombre = 'Operador';
 
   /// La respuesta de `GET /api/clientes/mi/calificaciones` como resumen con
   /// sus reseñas, las más recientes primero (el orden del servidor).

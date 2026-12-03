@@ -63,7 +63,7 @@ class CuentaYaRegistradaPantalla extends StatelessWidget {
           Text(
             deOtraApp
                 ? (tipoCuenta == 'proveedor'
-                      ? l10n.cuentaYaRegistradaComoPiloto
+                      ? l10n.cuentaYaRegistradaComoOperador
                       : l10n.cuentaYaRegistradaComoCliente)
                 : l10n.cuentaYaRegistradaDetalle,
             style: texto.bodyLarge?.copyWith(color: paleta.textoSecundario),

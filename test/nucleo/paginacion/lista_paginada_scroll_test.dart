@@ -1,9 +1,9 @@
-import 'package:agrocom_field/l10n/app_localizations.dart';
-import 'package:agrocom_field/nucleo/marketplace/dominio/dominio.dart';
-import 'package:agrocom_field/nucleo/marketplace/ui/calificaciones_pantalla.dart';
-import 'package:agrocom_field/nucleo/paginacion/pagina_de.dart';
-import 'package:agrocom_field/nucleo/paginacion/paginacion_cubit.dart';
-import 'package:agrocom_field/nucleo/ui/componentes/lista_paginada_campo.dart';
+import 'package:agroya/l10n/app_localizations.dart';
+import 'package:agroya/nucleo/marketplace/dominio/dominio.dart';
+import 'package:agroya/nucleo/marketplace/ui/calificaciones_pantalla.dart';
+import 'package:agroya/nucleo/paginacion/pagina_de.dart';
+import 'package:agroya/nucleo/paginacion/paginacion_cubit.dart';
+import 'package:agroya/nucleo/ui/componentes/lista_paginada_campo.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -18,7 +18,7 @@ List<CalificacionRecibida> _resenas(int pagina) => [
   for (var i = 0; i < 20; i++)
     CalificacionRecibida(
       servicioId: 's$pagina-$i',
-      autor: 'Piloto $pagina-$i',
+      autor: 'Operador $pagina-$i',
       puntaje: 5,
       fecha: DateTime(2026, 11, 20),
     ),
@@ -93,8 +93,8 @@ void main() {
     );
     await t.pumpAndSettle();
     expect(find.byType(ResumenCalificacionesCampo), findsOneWidget);
-    expect(find.text('Piloto 1-0'), findsOneWidget);
-    expect(find.text('Piloto 1-19'), findsNothing);
+    expect(find.text('Operador 1-0'), findsOneWidget);
+    expect(find.text('Operador 1-19'), findsNothing);
     expect(pedidas, isEmpty);
 
     await t.drag(find.byType(ListView), const Offset(0, -20000));
@@ -102,7 +102,7 @@ void main() {
     expect(pedidas, [2]);
     await t.drag(find.byType(ListView), const Offset(0, -20000));
     await t.pumpAndSettle();
-    expect(find.text('Piloto 2-19'), findsOneWidget);
+    expect(find.text('Operador 2-19'), findsOneWidget);
     expect(pedidas, [2]);
   });
 }

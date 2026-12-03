@@ -4,14 +4,14 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:decimal/decimal.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:agrocom_field/nucleo/marketplace/dominio/dominio.dart';
-import 'package:agrocom_field/nucleo/marketplace/proveedor/demo/almacen_demo_proveedor.dart';
-import 'package:agrocom_field/nucleo/marketplace/proveedor/dron/domain/drones_repositorio.dart';
-import 'package:agrocom_field/nucleo/marketplace/proveedor/dron/presentation/drones_cubit.dart';
-import 'package:agrocom_field/nucleo/marketplace/proveedor/perfil/data/perfil_demo.dart';
-import 'package:agrocom_field/nucleo/marketplace/proveedor/perfil/domain/perfil_repositorio.dart';
-import 'package:agrocom_field/nucleo/marketplace/proveedor/perfil/presentation/perfil_cubit.dart';
-import 'package:agrocom_field/nucleo/marketplace/proveedor/perfil/presentation/perfil_estado.dart';
+import 'package:agroya/nucleo/marketplace/dominio/dominio.dart';
+import 'package:agroya/nucleo/marketplace/proveedor/demo/almacen_demo_proveedor.dart';
+import 'package:agroya/nucleo/marketplace/proveedor/dron/domain/drones_repositorio.dart';
+import 'package:agroya/nucleo/marketplace/proveedor/dron/presentation/drones_cubit.dart';
+import 'package:agroya/nucleo/marketplace/proveedor/perfil/data/perfil_demo.dart';
+import 'package:agroya/nucleo/marketplace/proveedor/perfil/domain/perfil_repositorio.dart';
+import 'package:agroya/nucleo/marketplace/proveedor/perfil/presentation/perfil_cubit.dart';
+import 'package:agroya/nucleo/marketplace/proveedor/perfil/presentation/perfil_estado.dart';
 
 class _PerfilQueFalla extends PerfilDemo {
   _PerfilQueFalla(super.almacen);

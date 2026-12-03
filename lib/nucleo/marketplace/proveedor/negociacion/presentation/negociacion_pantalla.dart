@@ -128,7 +128,7 @@ class _Encabezado extends StatelessWidget {
             ].join(' · '),
       alVolver: () => Navigator.of(context).maybePop(),
       etiquetaVolver: l10n.proveedorNegociacionVolver,
-      ladoVolver: ladoTactilPiloto(context),
+      ladoVolver: ladoTactilOperador(context),
       conPasto: true,
       // Con el banner de red arriba, la barra de estado ya está ocupada.
       bajoBarraEstado: !estado.sinRed,
@@ -186,7 +186,7 @@ class _Cuerpo extends StatelessWidget {
         // Lo último que dijo el cliente: la cifra que se responde.
         RondaVista? delCliente;
         for (final r in estado.rondas) {
-          if (!r.delPiloto) delCliente = r;
+          if (!r.delOperador) delCliente = r;
         }
         return ListView(
           key: const ValueKey('negociacion-desplazable'),
@@ -195,7 +195,7 @@ class _Cuerpo extends StatelessWidget {
             if (delCliente != null) ...[
               TarjetaPrecioContraparteCampo(
                 key: const ValueKey('negociacion-precio-cliente'),
-                titulo: l10n.pilotoOfertarPrecioCliente,
+                titulo: l10n.operadorOfertarPrecioCliente,
                 moneda: 'Bs',
                 cifra: CifrasNegociacion.bsHa(delCliente.precioHa),
                 unidad: '/ha',
@@ -226,8 +226,10 @@ class _Cuerpo extends StatelessWidget {
                 for (final r in estado.rondas)
                   RondaHistorialCampo(
                     numero: r.numero,
-                    autor: r.delPiloto ? AutorRonda.piloto : AutorRonda.cliente,
-                    quien: r.delPiloto
+                    autor: r.delOperador
+                        ? AutorRonda.operador
+                        : AutorRonda.cliente,
+                    quien: r.delOperador
                         ? l10n.proveedorNegociacionQuienTu
                         : l10n.proveedorNegociacionQuienCliente,
                     precioHa: CifrasNegociacion.bsHa(r.precioHa),
@@ -315,7 +317,7 @@ class _Rondas extends StatelessWidget {
       ronda: ronda,
       total: total,
       // Con la oferta enviada o la negociación cerrada nadie "tiene el
-      // turno" en el piloto: ni pastilla ni segmento ámbar.
+      // turno" en el operador: ni pastilla ni segmento ámbar.
       etiquetaTurno: turno ? l10n.proveedorNegociacionTuTurno : null,
       nota: nota,
       semantica: l10n.proveedorNegociacionRondaSemantica(
@@ -432,7 +434,7 @@ class _Precio extends StatelessWidget {
         Semantics(
           header: true,
           child: Text(
-            l10n.pilotoOfertarTuPrecio,
+            l10n.operadorOfertarTuPrecio,
             style: TipografiaCampo.tituloSeccion.copyWith(color: paleta.texto),
           ),
         ),
@@ -449,12 +451,12 @@ class _Precio extends StatelessWidget {
               key: const ValueKey('negociacion-precio'),
               valor: precio,
               etiqueta: l10n.proveedorNegociacionPrecioPorHectarea2,
-              etiquetaMenos: l10n.pilotoOfertarBajar,
-              etiquetaMas: l10n.pilotoOfertarSubir,
+              etiquetaMenos: l10n.operadorOfertarBajar,
+              etiquetaMas: l10n.operadorOfertarSubir,
               minimo: Decimal.one,
               maximo: Decimal.fromInt(99999),
               unidad: l10n.proveedorNegociacionUnidadPrecio,
-              lado: ladoTactilPiloto(context),
+              lado: ladoTactilOperador(context),
               estiloValor: TipografiaCampo.cifraHeroe,
               expandido: true,
               formato: FormatoMarketplace.bsNumero,
@@ -481,7 +483,7 @@ class _Precio extends StatelessWidget {
           child: TarjetaTotalCampo(
             key: const ValueKey('negociacion-total'),
             liviana: true,
-            titulo: l10n.pilotoOfertarTotalTitulo,
+            titulo: l10n.operadorOfertarTotalTitulo,
             claveCifra: const ValueKey('negociacion-total-cifra'),
             moneda: total == null ? null : 'Bs',
             cifra: total == null ? '—' : FormatoMarketplace.bsNumero(total),
@@ -524,7 +526,7 @@ class _Pie extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final paleta = context.paleta;
     final cubit = context.read<NegociacionCubit>();
-    final alto = ladoTactilPiloto(context);
+    final alto = ladoTactilOperador(context);
     final margen = EspaciadoCampo.margenLateral(
       MediaQuery.sizeOf(context).width,
     );

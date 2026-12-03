@@ -11,7 +11,7 @@ import '../domain/contrato.dart';
 
 /// Lo que necesitan los contratos del proveedor: leerlos y rescindir o
 /// calificar al cliente. Todo en línea, sin `drift` ni outbox (ADR 0016 y
-/// 0025). Lo monta el flavor `piloto` (ADR 0012).
+/// 0025). Lo monta el flavor `operador` (ADR 0012).
 class DependenciasContratos {
   DependenciasContratos({required this.contratos, required this.acciones});
 

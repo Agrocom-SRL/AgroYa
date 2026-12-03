@@ -2,24 +2,24 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:decimal/decimal.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:agrocom_field/cliente/calificar/data/calificacion_demo.dart';
-import 'package:agrocom_field/cliente/calificar/presentation/calificar_cubit.dart';
-import 'package:agrocom_field/cliente/demo/almacen_demo_cliente.dart';
-import 'package:agrocom_field/cliente/ofertas/data/ofertas_demo.dart';
-import 'package:agrocom_field/cliente/ofertas/domain/comparador_ofertas.dart';
-import 'package:agrocom_field/cliente/ofertas/domain/oferta_recibida.dart';
-import 'package:agrocom_field/cliente/ofertas/presentation/ofertas_cubit.dart';
-import 'package:agrocom_field/cliente/problema/data/problema_demo.dart';
-import 'package:agrocom_field/cliente/problema/presentation/reportar_problema_cubit.dart';
-import 'package:agrocom_field/cliente/chat/data/chat_demo.dart';
-import 'package:agrocom_field/cliente/chat/presentation/chat_cubit.dart';
-import 'package:agrocom_field/cliente/seguimiento/presentation/seguimiento_cubit.dart';
-import 'package:agrocom_field/cliente/solicitudes/data/solicitudes_demo.dart';
-import 'package:agrocom_field/cliente/solicitudes/domain/solicitud.dart';
-import 'package:agrocom_field/cliente/solicitudes/presentation/historial_cubit.dart';
-import 'package:agrocom_field/cliente/solicitudes/presentation/solicitud_detalle_cubit.dart';
-import 'package:agrocom_field/nucleo/marketplace/demo/datos_demo.dart';
-import 'package:agrocom_field/nucleo/marketplace/dominio/dominio.dart';
+import 'package:agroya/cliente/calificar/data/calificacion_demo.dart';
+import 'package:agroya/cliente/calificar/presentation/calificar_cubit.dart';
+import 'package:agroya/cliente/demo/almacen_demo_cliente.dart';
+import 'package:agroya/cliente/ofertas/data/ofertas_demo.dart';
+import 'package:agroya/cliente/ofertas/domain/comparador_ofertas.dart';
+import 'package:agroya/cliente/ofertas/domain/oferta_recibida.dart';
+import 'package:agroya/cliente/ofertas/presentation/ofertas_cubit.dart';
+import 'package:agroya/cliente/problema/data/problema_demo.dart';
+import 'package:agroya/cliente/problema/presentation/reportar_problema_cubit.dart';
+import 'package:agroya/cliente/chat/data/chat_demo.dart';
+import 'package:agroya/cliente/chat/presentation/chat_cubit.dart';
+import 'package:agroya/cliente/seguimiento/presentation/seguimiento_cubit.dart';
+import 'package:agroya/cliente/solicitudes/data/solicitudes_demo.dart';
+import 'package:agroya/cliente/solicitudes/domain/solicitud.dart';
+import 'package:agroya/cliente/solicitudes/presentation/historial_cubit.dart';
+import 'package:agroya/cliente/solicitudes/presentation/solicitud_detalle_cubit.dart';
+import 'package:agroya/nucleo/marketplace/demo/datos_demo.dart';
+import 'package:agroya/nucleo/marketplace/dominio/dominio.dart';
 
 /// Solicitudes de la demo (ver `AlmacenDemoCliente`): 4101 con tres ofertas,
 /// 4102 en ejecución, 4103 finalizada sin calificar, 4104 calificada y 4105
@@ -423,7 +423,7 @@ void main() {
             .firstWhere((o) => o.autor == AutorOferta.cliente);
         expect(nueva.numero, 2);
         expect(nueva.precioHa, Decimal.parse('107'));
-        expect(nueva.esperaAlPiloto(ahora), isTrue);
+        expect(nueva.esperaAlOperador(ahora), isTrue);
         expect(
           cubit.state.cerradas(ahora).map((o) => o.id),
           contains('of-4101-b'),
@@ -447,7 +447,7 @@ void main() {
       final cubit = crear();
       await cubit.cargar();
       final vieja = cubit.state.ofertas.firstWhere((o) => o.id == 'of-4101-a');
-      // El piloto la retiró mientras el cliente decidía.
+      // El operador la retiró mientras el cliente decidía.
       almacen.rechazarOferta(vieja);
       await cubit.aceptar(vieja);
       expect(cubit.state.aviso, AvisoOfertas.cambio);
@@ -508,7 +508,7 @@ void main() {
     });
 
     test(
-      'el piloto simulado responde la contraoferta con el punto medio',
+      'el operador simulado responde la contraoferta con el punto medio',
       () async {
         final automatico = AlmacenDemoCliente(
           datos: DatosDemo(reloj: () => ahora),

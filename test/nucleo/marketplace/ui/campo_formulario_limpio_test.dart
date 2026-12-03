@@ -2,13 +2,13 @@
 // a la izquierda, etiqueta flotante y solo una línea inferior. La caja se
 // conserva por defecto (ingreso, registro, recuperación y verificación).
 
-import 'package:agrocom_field/l10n/app_localizations.dart';
-import 'package:agrocom_field/nucleo/flavor.dart';
-import 'package:agrocom_field/nucleo/marketplace/ui/campo_formulario_marketplace.dart';
-import 'package:agrocom_field/nucleo/ui/contraste_wcag.dart';
-import 'package:agrocom_field/nucleo/ui/paleta_campo.dart';
-import 'package:agrocom_field/nucleo/ui/tema_campo.dart';
-import 'package:agrocom_field/nucleo/ui/tokens_campo.dart';
+import 'package:agroya/l10n/app_localizations.dart';
+import 'package:agroya/nucleo/flavor.dart';
+import 'package:agroya/nucleo/marketplace/ui/campo_formulario_marketplace.dart';
+import 'package:agroya/nucleo/ui/contraste_wcag.dart';
+import 'package:agroya/nucleo/ui/paleta_campo.dart';
+import 'package:agroya/nucleo/ui/tema_campo.dart';
+import 'package:agroya/nucleo/ui/tokens_campo.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -16,7 +16,7 @@ Future<void> _montar(
   WidgetTester tester,
   Widget campo, {
   ModoVisualCampo modo = ModoVisualCampo.claro,
-  Flavor flavor = Flavor.piloto,
+  Flavor flavor = Flavor.operador,
   double escala = 1,
 }) async {
   tester.view.physicalSize = const Size(360, 640);
@@ -162,7 +162,7 @@ void main() {
     semantica.dispose();
   });
 
-  testWidgets('el objetivo táctil mide 48 en el cliente y 56 en el piloto', (
+  testWidgets('el objetivo táctil mide 48 en el cliente y 56 en el operador', (
     tester,
   ) async {
     await _montar(tester, _limpio(), flavor: Flavor.cliente);

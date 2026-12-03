@@ -10,7 +10,7 @@ import '../../../nucleo/ui/tokens_campo.dart';
 import '../../comun/presentation/cabecera_pagina_cliente.dart';
 import '../domain/oferta_recibida.dart';
 
-/// Perfil público del piloto (pantalla 19): lo que el cliente ve antes de
+/// Perfil público del operador (pantalla 19): lo que el cliente ve antes de
 /// elegir. Solo muestra lo que el contrato entrega con la oferta: nombre,
 /// foto, calificación, cancelaciones y el dron. Lo demás (licencia verificada,
 /// servicios, hectáreas, reseñas) está en `docs/gestion/brechas-api.md`.

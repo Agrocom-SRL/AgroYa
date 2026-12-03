@@ -44,7 +44,7 @@ import '../../../api/marketplace_http.dart';
 
 /// Repositorios de la superficie del proveedor: la negociación (mapa de
 /// solicitudes, mis ofertas, chat y avisos), los contratos adjudicados, el
-/// perfil y los drones. La monta el flavor `piloto` (ADR 0012).
+/// perfil y los drones. La monta el flavor `operador` (ADR 0012).
 class DependenciasProveedor {
   DependenciasProveedor({
     required this.negociacion,

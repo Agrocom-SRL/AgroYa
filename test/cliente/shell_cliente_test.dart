@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:agrocom_field/cliente/app_cliente.dart';
-import 'package:agrocom_field/cliente/demo/almacen_demo_cliente.dart';
-import 'package:agrocom_field/cliente/di/dependencias_cliente.dart';
-import 'package:agrocom_field/nucleo/ui/tema_visual/tema_visual_cubit.dart';
-import 'package:agrocom_field/nucleo/ui/componentes/barra_inferior_campo.dart';
-import 'package:agrocom_field/nucleo/ui/paleta_campo.dart';
+import 'package:agroya/cliente/app_cliente.dart';
+import 'package:agroya/cliente/demo/almacen_demo_cliente.dart';
+import 'package:agroya/cliente/di/dependencias_cliente.dart';
+import 'package:agroya/nucleo/ui/tema_visual/tema_visual_cubit.dart';
+import 'package:agroya/nucleo/ui/componentes/barra_inferior_campo.dart';
+import 'package:agroya/nucleo/ui/paleta_campo.dart';
 
 import '../nucleo/marketplace/ayudas_prueba.dart';
 
@@ -98,7 +98,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // Abre el detalle de la solicitud, abierta y todavía sin ofertas.
-    expect(find.text('Buscando piloto'), findsWidgets);
+    expect(find.text('Buscando operador'), findsWidgets);
     expect(find.text('Tu precio'), findsOneWidget);
     expect(find.byKey(const ValueKey('precio-propuesto')), findsOneWidget);
     expect(find.text('La Curva'), findsWidgets);
@@ -108,42 +108,51 @@ void main() {
     expect(find.text('Hola, Hugo'), findsOneWidget);
   });
 
-  testWidgets('comparar las ofertas y elegir un piloto lleva al seguimiento', (
-    tester,
-  ) async {
-    prepararTelefono(tester);
-    await tester.pumpWidget(
-      AppCliente(
-        dependencias: _demo(),
-        almacenTema: AlmacenTemaVisualMemoria(),
-      ),
-    );
-    await tester.pumpAndSettle();
+  testWidgets(
+    'comparar las ofertas y elegir un operador lleva al seguimiento',
+    (tester) async {
+      prepararTelefono(tester);
+      await tester.pumpWidget(
+        AppCliente(
+          dependencias: _demo(),
+          almacenTema: AlmacenTemaVisualMemoria(),
+        ),
+      );
+      await tester.pumpAndSettle();
 
-    // El detalle de la solicitud ya no está en el inicio: se llega por la
-    // pestaña Solicitudes.
-    await tester.tap(find.text('Solicitudes').last);
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Soya Norte').first);
-    await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(find.textContaining('Ver 3 ofertas'), 200);
-    await tester.tap(find.textContaining('Ver 3 ofertas'));
-    await tester.pumpAndSettle();
-    expect(find.text('Ofertas'), findsWidgets);
-    // La primera oferta (la recomendada) va desplegada con sus acciones.
-    expect(find.text('3 ofertas'), findsOneWidget);
-    await tester.ensureVisible(find.byKey(const ValueKey('aceptar-of-4101-a')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('aceptar-of-4101-a')));
-    await tester.pumpAndSettle();
-    expect(find.textContaining('Las demás ofertas se cierran'), findsOneWidget);
-    await tester.tap(find.byKey(const ValueKey('confirmar-aceptar')));
-    await tester.pumpAndSettle();
+      // El detalle de la solicitud ya no está en el inicio: se llega por la
+      // pestaña Solicitudes.
+      await tester.tap(find.text('Solicitudes').last);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Soya Norte').first);
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(
+        find.textContaining('Ver 3 ofertas'),
+        200,
+      );
+      await tester.tap(find.textContaining('Ver 3 ofertas'));
+      await tester.pumpAndSettle();
+      expect(find.text('Ofertas'), findsWidgets);
+      // La primera oferta (la recomendada) va desplegada con sus acciones.
+      expect(find.text('3 ofertas'), findsOneWidget);
+      await tester.ensureVisible(
+        find.byKey(const ValueKey('aceptar-of-4101-a')),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('aceptar-of-4101-a')));
+      await tester.pumpAndSettle();
+      expect(
+        find.textContaining('Las demás ofertas se cierran'),
+        findsOneWidget,
+      );
+      await tester.tap(find.byKey(const ValueKey('confirmar-aceptar')));
+      await tester.pumpAndSettle();
 
-    expect(find.byKey(const ValueKey('trabajo-terminado')), findsOneWidget);
-    expect(find.byKey(const ValueKey('piloto-contacto')), findsOneWidget);
-    expect(find.byKey(const ValueKey('abrir-chat')), findsOneWidget);
-  });
+      expect(find.byKey(const ValueKey('trabajo-terminado')), findsOneWidget);
+      expect(find.byKey(const ValueKey('operador-contacto')), findsOneWidget);
+      expect(find.byKey(const ValueKey('abrir-chat')), findsOneWidget);
+    },
+  );
 
   testWidgets('en iPad la navegación pasa a riel lateral', (tester) async {
     prepararIpad(tester);

@@ -1,7 +1,7 @@
-import 'package:agrocom_field/nucleo/cuenta/data/contrasena_demo.dart';
-import 'package:agrocom_field/nucleo/cuenta/domain/contrasena_repositorio.dart';
-import 'package:agrocom_field/nucleo/cuenta/presentation/cambiar_contrasena_cubit.dart';
-import 'package:agrocom_field/nucleo/marketplace/dominio/falla.dart';
+import 'package:agroya/nucleo/cuenta/data/contrasena_demo.dart';
+import 'package:agroya/nucleo/cuenta/domain/contrasena_repositorio.dart';
+import 'package:agroya/nucleo/cuenta/presentation/cambiar_contrasena_cubit.dart';
+import 'package:agroya/nucleo/marketplace/dominio/falla.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 class _Falso implements ContrasenaRepositorio {

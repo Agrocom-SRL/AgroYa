@@ -1,8 +1,8 @@
-import 'package:agrocom_field/l10n/app_localizations.dart';
-import 'package:agrocom_field/nucleo/conectividad/data/conectividad_falsa.dart';
-import 'package:agrocom_field/nucleo/conectividad/domain/conectividad_servicio.dart';
-import 'package:agrocom_field/nucleo/conectividad/presentation/con_banner_de_red.dart';
-import 'package:agrocom_field/nucleo/conectividad/presentation/conectividad_cubit.dart';
+import 'package:agroya/l10n/app_localizations.dart';
+import 'package:agroya/nucleo/conectividad/data/conectividad_falsa.dart';
+import 'package:agroya/nucleo/conectividad/domain/conectividad_servicio.dart';
+import 'package:agroya/nucleo/conectividad/presentation/con_banner_de_red.dart';
+import 'package:agroya/nucleo/conectividad/presentation/conectividad_cubit.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

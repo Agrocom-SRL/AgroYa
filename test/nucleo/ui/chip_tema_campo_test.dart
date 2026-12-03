@@ -2,12 +2,12 @@
 // lenguaje de OpcionSeleccionableCampo (compactos, área táctil del flavor,
 // elegido en green-100 con borde verde y texto legible).
 
-import 'package:agrocom_field/nucleo/flavor.dart';
-import 'package:agrocom_field/nucleo/ui/borde_chip_campo.dart';
-import 'package:agrocom_field/nucleo/ui/contraste_wcag.dart';
-import 'package:agrocom_field/nucleo/ui/paleta_campo.dart';
-import 'package:agrocom_field/nucleo/ui/tema_campo.dart';
-import 'package:agrocom_field/nucleo/ui/tokens_campo.dart';
+import 'package:agroya/nucleo/flavor.dart';
+import 'package:agroya/nucleo/ui/borde_chip_campo.dart';
+import 'package:agroya/nucleo/ui/contraste_wcag.dart';
+import 'package:agroya/nucleo/ui/paleta_campo.dart';
+import 'package:agroya/nucleo/ui/tema_campo.dart';
+import 'package:agroya/nucleo/ui/tokens_campo.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -23,7 +23,7 @@ Widget _app(
 void main() {
   for (final (flavor, alto) in [
     (Flavor.cliente, ObjetivoTactilCampo.minimo),
-    (Flavor.piloto, ObjetivoTactilCampo.guantes),
+    (Flavor.operador, ObjetivoTactilCampo.guantes),
   ]) {
     testWidgets('${flavor.name}: la caja del chip mide $alto y lo visible '
         '8 menos', (tester) async {

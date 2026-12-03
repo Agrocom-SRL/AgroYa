@@ -1,10 +1,10 @@
 // Contrato del cliente en línea: «Trabajo terminado» y «Rescindir contrato»
 // contra la API, el mapeo de la rescisión y la nota del precio.
 
-import 'package:agrocom_field/cliente/red/mapeo_solicitud.dart';
-import 'package:agrocom_field/cliente/solicitudes/data/solicitudes_red.dart';
-import 'package:agrocom_field/cliente/solicitudes/domain/solicitud.dart';
-import 'package:agrocom_field/nucleo/marketplace/dominio/dominio.dart';
+import 'package:agroya/cliente/red/mapeo_solicitud.dart';
+import 'package:agroya/cliente/solicitudes/data/solicitudes_red.dart';
+import 'package:agroya/cliente/solicitudes/domain/solicitud.dart';
+import 'package:agroya/nucleo/marketplace/dominio/dominio.dart';
 import 'package:decimal/decimal.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -243,7 +243,7 @@ void main() {
       );
     });
 
-    test('la lista trae piloto, dron, contacto y la calificación del '
+    test('la lista trae operador, dron, contacto y la calificación del '
         'contrato rescindido', () async {
       final red = _entorno();
       final lista = await red.fuente.cargar();

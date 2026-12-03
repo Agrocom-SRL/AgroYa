@@ -25,7 +25,7 @@ import '../domain/solicitud.dart';
 import '../domain/solicitudes_repositorio.dart';
 import 'solicitud_detalle_cubit.dart';
 
-/// Detalle de una solicitud: en qué está, qué se pidió, el piloto elegido y
+/// Detalle de una solicitud: en qué está, qué se pidió, el operador elegido y
 /// la única acción que corresponde a su estado (ver las ofertas, seguir el
 /// trabajo, calificar o volver a abrirla).
 class SolicitudDetallePantalla extends StatelessWidget {
@@ -200,7 +200,7 @@ class _Contenido extends StatelessWidget {
           return BotonPrimarioCampo(
             anchoCompleto: true,
             key: const ValueKey('calificar'),
-            texto: l10n.solicitudesCalificarPiloto,
+            texto: l10n.solicitudesCalificarOperador,
             icono: Icons.star_rounded,
             onPressed: () => _calificar(context, s),
           );
@@ -364,7 +364,7 @@ class _Contenido extends StatelessWidget {
           tono: TonoAviso.alerta,
           icono: Icons.local_offer_rounded,
           mensaje: (s.ofertasVigentes ?? 0) > 0
-              ? l10n.solicitudesPilotosOfertaron(s.ofertasVigentes!)
+              ? l10n.solicitudesOperadoresOfertaron(s.ofertasVigentes!)
               : s.estado.apoyo,
         )
       else
@@ -418,7 +418,7 @@ class _Contenido extends StatelessWidget {
           mensaje: s.rescindida
               ? (s.rescindidaPor == RescindidaPor.cliente
                     ? l10n.seguimientoRescindidoPorTi(s.motivoRescision ?? '')
-                    : l10n.seguimientoRescindidoPorPiloto(
+                    : l10n.seguimientoRescindidoPorOperador(
                         s.motivoRescision ?? '',
                       ))
               : s.motivoCancelacion == null || s.motivoCancelacion!.isEmpty
@@ -435,7 +435,7 @@ class _Contenido extends StatelessWidget {
       TituloSeccion(l10n.solicitudesEstado),
       LineaTiempoSolicitud(hitos: estado.hitos),
       if (s.nombreProveedor != null &&
-          (s.estado.conPiloto || s.rescindida)) ...[
+          (s.estado.conOperador || s.rescindida)) ...[
         TituloSeccion(l10n.solicitudesQuienFumiga),
         SuperficieMarketplace(
           child: Row(
@@ -755,7 +755,7 @@ class _DialogoCancelarState extends State<_DialogoCancelar> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(l10n.solicitudesGratisLosPilotosCon),
+          Text(l10n.solicitudesGratisLosOperadoresCon),
           const SizedBox(height: EspaciadoCampo.m),
           TextField(
             key: const ValueKey('motivo-cancelacion'),

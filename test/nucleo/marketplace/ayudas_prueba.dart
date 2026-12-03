@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:agrocom_field/nucleo/marketplace/ui/mapa_lote.dart';
+import 'package:agroya/nucleo/marketplace/ui/mapa_lote.dart';
 
 /// Pantalla de teléfono (390 x 844 lógicos) y mapas sin red.
 void prepararTelefono(WidgetTester tester) {

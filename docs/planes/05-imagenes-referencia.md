@@ -1,6 +1,6 @@
 # Plan 05 · Imágenes de referencia
 
-**Objetivo.** Tener fotos del servicio (dron fumigando, lotes, boquillas, pilotos) para portadas, estados vacíos y ejemplos, sin riesgo de licencia.
+**Objetivo.** Tener fotos del servicio (dron fumigando, lotes, boquillas, operadores) para portadas, estados vacíos y ejemplos, sin riesgo de licencia.
 
 **Ya disponible.** `docs/diseno/prototipo/assets/fotos/` tiene seis fotos de Unsplash (licencia Unsplash) y una captura satelital de demo que **no** puede ir a producción.
 

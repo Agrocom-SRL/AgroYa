@@ -6,7 +6,7 @@
 // plataforma porque en `flutter test` puro (sin widget pump) el registro
 // automático de plugins no corre.
 
-import 'package:agrocom_field/nucleo/notificaciones/notificador_local.dart';
+import 'package:agroya/nucleo/notificaciones/notificador_local.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';

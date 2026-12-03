@@ -14,13 +14,14 @@
          cámara o sin autoenfoque. La app funciona sin ellas (elige de galería). -->
     <uses-feature android:name="android.hardware.camera" android:required="false"/>
     <uses-feature android:name="android.hardware.camera.autofocus" android:required="false"/>
-    <!-- Los permisos propios de cada flavor viven en src/cliente y src/piloto
+    <!-- Los permisos propios de cada flavor viven en src/cliente y src/operador
          (docs/seguridad/permisos.md): aquí solo va lo que comparten. El
          manifest de cada flavor se fusiona sobre este. -->
     <application
         android:label="@string/app_name"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher_round"
         android:allowBackup="false"
         android:fullBackupContent="false"
         android:dataExtractionRules="@xml/data_extraction_rules"

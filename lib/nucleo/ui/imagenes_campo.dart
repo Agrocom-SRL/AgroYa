@@ -4,11 +4,23 @@
 ///
 /// Procedencia y peso de cada foto: `assets/imagenes/FUENTES.md`. Son
 /// fondos decorativos — nunca evidencia de un trabajo real (invariante 8 de
-/// `CLAUDE.md`: la evidencia siempre la captura el piloto).
+/// `CLAUDE.md`: la evidencia siempre la captura el operador).
 abstract final class ImagenesCampo {
-  /// Logo completo (isotipo + wordmark AGROCOM) — es lo que nombra a la app
-  /// en pantalla; ninguna pantalla escribe el nombre además del logo.
-  static const String logo = 'assets/imagenes/agrocom_logo.png';
+  /// Símbolo de AgroYa (el mismo en las dos apps), para fondo claro y para
+  /// fondo oscuro o foto. Con variantes `2.0x/` y `3.0x/` en `assets/marca/`.
+  static const String simbolo = 'assets/marca/agroya-simbolo.png';
+  static const String simboloOscuro = 'assets/marca/agroya-simbolo-oscuro.png';
+
+  /// Logo vertical (símbolo y nombre) de AgroYa: splash y onboarding.
+  static const String logoVertical = 'assets/marca/agroya-logo-vertical.png';
+  static const String logoVerticalOscuro =
+      'assets/marca/agroya-logo-vertical-oscuro.png';
+
+  /// Logo horizontal de AgroYa, para donde el alto es escaso.
+  static const String logoHorizontal =
+      'assets/marca/agroya-logo-horizontal.png';
+  static const String logoHorizontalOscuro =
+      'assets/marca/agroya-logo-horizontal-oscuro.png';
 
   /// Agras pulverizando sobre un cultivo verde al atardecer, apaisada —
   /// fondo pleno del login.
@@ -33,17 +45,18 @@ abstract final class ImagenesCampo {
   /// pantallas de equipos y baterías (HU-80).
   static const String equipoDron = 'assets/imagenes/fondo_equipo_dron.jpg';
 
-  /// Fondo de la cabecera del perfil del piloto (dron y control remoto).
-  static const String perfilPiloto = 'assets/imagenes/perfil_piloto_dron.jpg';
+  /// Fondo de la cabecera del perfil del operador (dron y control remoto).
+  static const String perfilOperador =
+      'assets/imagenes/perfil_operador_dron.jpg';
 
   /// Dron pulverizando frente a la montaña, apaisada — tarjeta destacada del
   /// inicio del cliente (la solicitud en curso).
   static const String dronMontana = 'assets/imagenes/dron_montana.jpg';
 
-  /// Piloto cargando el tanque del dron en el campo — vacío del mercado del
-  /// piloto (todavía no hay solicitudes abiertas).
-  static const String pilotoCargandoDron =
-      'assets/imagenes/piloto_cargando_dron.jpg';
+  /// Operador cargando el tanque del dron en el campo — vacío del mercado del
+  /// operador (todavía no hay solicitudes abiertas).
+  static const String operadorCargandoDron =
+      'assets/imagenes/operador_cargando_dron.jpg';
 
   /// Fotos por cultivo de las tarjetas «Mis campos» del inicio del cliente.
   /// La de trigo es provisional (no muestra trigo).
@@ -70,13 +83,13 @@ abstract final class ImagenesCampo {
   }
 
   /// Agras pulverizando un cultivo verde, vertical y centrado en el dron —
-  /// portada del piloto en teléfono y panel de marca del ingreso en iPad.
-  static const String portadaPiloto =
-      'assets/imagenes/portada_piloto_dron_fumigando.jpg';
+  /// portada del operador en teléfono y panel de marca del ingreso en iPad.
+  static const String portadaOperador =
+      'assets/imagenes/portada_operador_dron_fumigando.jpg';
 
-  /// La misma escena apaisada — portada del piloto en pantalla ancha.
-  static const String portadaPilotoAncha =
-      'assets/imagenes/portada_piloto_dron_fumigando_ancha.jpg';
+  /// La misma escena apaisada — portada del operador en pantalla ancha.
+  static const String portadaOperadorAncha =
+      'assets/imagenes/portada_operador_dron_fumigando_ancha.jpg';
 
   /// Dron agrícola en tierra mientras le cargan el tanque — foto de
   /// referencia de la tarjeta de un dron en «Mis drones» cuando no hay una
@@ -85,7 +98,7 @@ abstract final class ImagenesCampo {
 
   /// Foto de referencia de un dron por su [modelo] («DJI Agras T50»): la del
   /// T50 si el modelo lo es y, si no, [dronEnTierra]. Es decoración: no es
-  /// la foto del dron del piloto (esas las revisa un administrador y la app
+  /// la foto del dron del operador (esas las revisa un administrador y la app
   /// no las descarga).
   static String deDron(String modelo) =>
       modelo.toUpperCase().contains('T50') ? dronAgrasT50 : dronEnTierra;
@@ -94,10 +107,10 @@ abstract final class ImagenesCampo {
   static const String perfilCliente =
       'assets/imagenes/perfil_cliente_campo.jpg';
 
-  /// Piloto cargando el tanque del dron en el lote — preparación del equipo
-  /// y el vacío de la pestaña Servicio del piloto.
+  /// Operador cargando el tanque del dron en el lote — preparación del equipo
+  /// y el vacío de la pestaña Servicio del operador.
   static const String dronPreparacion = 'assets/imagenes/dron_preparacion.jpg';
 
-  /// Mando RC con el lote en pantalla — vacío de «Mis ofertas» del piloto.
+  /// Mando RC con el lote en pantalla — vacío de «Mis ofertas» del operador.
   static const String mandoRc = 'assets/imagenes/mando_rc.jpg';
 }

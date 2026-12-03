@@ -1,10 +1,10 @@
-// OpcionGrandeCampo: la selección grande de la disponibilidad del piloto.
+// OpcionGrandeCampo: la selección grande de la disponibilidad del operador.
 
-import 'package:agrocom_field/nucleo/flavor.dart';
-import 'package:agrocom_field/nucleo/ui/componentes/componentes_campo.dart';
-import 'package:agrocom_field/nucleo/ui/contraste_wcag.dart';
-import 'package:agrocom_field/nucleo/ui/paleta_campo.dart';
-import 'package:agrocom_field/nucleo/ui/tema_campo.dart';
+import 'package:agroya/nucleo/flavor.dart';
+import 'package:agroya/nucleo/ui/componentes/componentes_campo.dart';
+import 'package:agroya/nucleo/ui/contraste_wcag.dart';
+import 'package:agroya/nucleo/ui/paleta_campo.dart';
+import 'package:agroya/nucleo/ui/tema_campo.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -66,7 +66,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      final paleta = PaletaCampo.deModo(modo, flavor: Flavor.piloto);
+      final paleta = PaletaCampo.deModo(modo, flavor: Flavor.operador);
       final check = tester.widget<AnimatedOpacity>(
         find.ancestor(
           of: find.byIcon(Icons.check_circle_rounded),

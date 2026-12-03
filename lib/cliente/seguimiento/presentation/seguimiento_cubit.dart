@@ -48,7 +48,7 @@ class SeguimientoEstado {
 
 const _igual = Object();
 
-/// El contrato de un servicio adjudicado: la solicitud con su piloto y su
+/// El contrato de un servicio adjudicado: la solicitud con su operador y su
 /// precio acordado, más las acciones en línea «Trabajo terminado» y
 /// «Rescindir contrato». Vuelve a leer cada [intervalo] mientras la pantalla
 /// está abierta; sin red conserva lo último que llegó.

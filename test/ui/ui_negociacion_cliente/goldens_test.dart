@@ -17,26 +17,26 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:agrocom_field/cliente/cuenta/domain/cuenta_repositorio.dart';
-import 'package:agrocom_field/cliente/demo/almacen_demo_cliente.dart';
-import 'package:agrocom_field/cliente/di/dependencias_cliente.dart';
-import 'package:agrocom_field/cliente/ofertas/domain/comparador_ofertas.dart';
-import 'package:agrocom_field/cliente/ofertas/domain/oferta_recibida.dart';
-import 'package:agrocom_field/cliente/ofertas/domain/ofertas_repositorio.dart';
-import 'package:agrocom_field/cliente/ofertas/presentation/ofertas_cubit.dart';
-import 'package:agrocom_field/cliente/ofertas/presentation/ofertas_pantalla.dart';
-import 'package:agrocom_field/cliente/problema/presentation/reportar_problema_pantalla.dart';
-import 'package:agrocom_field/cliente/chat/presentation/chat_pantalla.dart';
-import 'package:agrocom_field/cliente/seguimiento/presentation/seguimiento_pantalla.dart';
-import 'package:agrocom_field/cliente/solicitar/data/solicitud_demo.dart';
-import 'package:agrocom_field/cliente/solicitar/domain/solicitud_repositorio.dart';
-import 'package:agrocom_field/cliente/solicitudes/domain/solicitud.dart';
-import 'package:agrocom_field/cliente/solicitudes/domain/solicitudes_repositorio.dart';
-import 'package:agrocom_field/cliente/solicitudes/presentation/historial_pantalla.dart';
-import 'package:agrocom_field/cliente/solicitudes/presentation/solicitud_detalle_pantalla.dart';
-import 'package:agrocom_field/cliente/solicitudes/domain/resumen_solicitudes.dart';
-import 'package:agrocom_field/nucleo/flavor.dart';
-import 'package:agrocom_field/nucleo/paginacion/pagina_de.dart';
+import 'package:agroya/cliente/cuenta/domain/cuenta_repositorio.dart';
+import 'package:agroya/cliente/demo/almacen_demo_cliente.dart';
+import 'package:agroya/cliente/di/dependencias_cliente.dart';
+import 'package:agroya/cliente/ofertas/domain/comparador_ofertas.dart';
+import 'package:agroya/cliente/ofertas/domain/oferta_recibida.dart';
+import 'package:agroya/cliente/ofertas/domain/ofertas_repositorio.dart';
+import 'package:agroya/cliente/ofertas/presentation/ofertas_cubit.dart';
+import 'package:agroya/cliente/ofertas/presentation/ofertas_pantalla.dart';
+import 'package:agroya/cliente/problema/presentation/reportar_problema_pantalla.dart';
+import 'package:agroya/cliente/chat/presentation/chat_pantalla.dart';
+import 'package:agroya/cliente/seguimiento/presentation/seguimiento_pantalla.dart';
+import 'package:agroya/cliente/solicitar/data/solicitud_demo.dart';
+import 'package:agroya/cliente/solicitar/domain/solicitud_repositorio.dart';
+import 'package:agroya/cliente/solicitudes/domain/solicitud.dart';
+import 'package:agroya/cliente/solicitudes/domain/solicitudes_repositorio.dart';
+import 'package:agroya/cliente/solicitudes/presentation/historial_pantalla.dart';
+import 'package:agroya/cliente/solicitudes/presentation/solicitud_detalle_pantalla.dart';
+import 'package:agroya/cliente/solicitudes/domain/resumen_solicitudes.dart';
+import 'package:agroya/nucleo/flavor.dart';
+import 'package:agroya/nucleo/paginacion/pagina_de.dart';
 
 import 'ayudas.dart';
 
@@ -472,8 +472,8 @@ void main() {
 
     unica('ofertas_ultima_ronda', (tester, v) async {
       final almacen = almacenDePrueba();
-      // Ronda 1 del piloto, 2 del cliente, 3 del piloto, 4 del cliente y 5
-      // del piloto: la última, que solo se acepta o se rechaza.
+      // Ronda 1 del operador, 2 del cliente, 3 del operador, 4 del cliente y 5
+      // del operador: la última, que solo se acepta o se rechaza.
       var o = almacen.ofertaPorId('of-4101-b')!;
       o = almacen.contraofertar(o, AutorOferta.cliente, Decimal.parse('100'));
       o = almacen.contraofertar(o, AutorOferta.proveedor, Decimal.parse('103'));
@@ -490,7 +490,7 @@ void main() {
     unica('ofertas_cambio_mientras_decidia', (tester, v) async {
       final almacen = almacenDePrueba();
       await abrir(tester, almacen, _ofertas('4101'), v);
-      // El piloto retiró su oferta mientras el cliente la miraba.
+      // El operador retiró su oferta mientras el cliente la miraba.
       almacen.rechazarOferta(almacen.ofertaPorId('of-4101-a')!);
       await tocar(tester, 'aceptar-of-4101-a');
       await tester.tap(find.byKey(const ValueKey('confirmar-aceptar')));
@@ -525,7 +525,7 @@ void main() {
       );
     });
 
-    unica('seguimiento_rescindido_por_el_piloto', (tester, v) async {
+    unica('seguimiento_rescindido_por_el_operador', (tester, v) async {
       final almacen = almacenDePrueba();
       final s = almacen.porId('4102')!;
       almacen.reemplazar(

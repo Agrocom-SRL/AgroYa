@@ -9,7 +9,7 @@ import 'contador_campo.dart';
 
 /// Átomo «chip compacto»: una opción de filtro o de selección con lo visible
 /// chico (una píldora de [altoVisible], texto 13/700) y el área táctil
-/// grande alrededor ([ladoTactil]: 48 en el cliente, 56 en el piloto y 72
+/// grande alrededor ([ladoTactil]: 48 en el cliente, 56 en el operador y 72
 /// en su oscuro de campo, ADR 0008). Así una fila de filtros no se ve
 /// pesada y se elige igual con guantes.
 ///
@@ -54,7 +54,7 @@ class ChipCompactoCampo extends StatelessWidget {
 
   /// Área táctil según el flavor y el modo.
   static double ladoTactil(BuildContext context) {
-    if (context.temaCampo.flavor != Flavor.piloto) {
+    if (context.temaCampo.flavor != Flavor.operador) {
       return ObjetivoTactilCampo.minimo;
     }
     return context.paleta.esCampo

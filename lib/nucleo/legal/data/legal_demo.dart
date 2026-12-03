@@ -11,12 +11,12 @@ class LegalDemo implements LegalRepositorio {
     terminos: DocumentoLegal(
       version: '2026-3',
       vigenteDesde: '2026-11-30',
-      url: 'https://dronagro.example/terminos',
+      url: 'https://drones.agrocom.com.bo/terminos',
     ),
     privacidad: DocumentoLegal(
       version: '2026-3',
       vigenteDesde: '2026-11-30',
-      url: 'https://dronagro.example/privacidad',
+      url: 'https://drones.agrocom.com.bo/privacidad',
     ),
     edadMinima: 18,
   );
@@ -27,12 +27,12 @@ class LegalDemo implements LegalRepositorio {
     terminos: DocumentoLegal(
       version: '2026-4',
       vigenteDesde: '2026-12-01',
-      url: 'https://dronagro.example/terminos',
+      url: 'https://drones.agrocom.com.bo/terminos',
     ),
     privacidad: DocumentoLegal(
       version: '2026-3',
       vigenteDesde: '2026-11-30',
-      url: 'https://dronagro.example/privacidad',
+      url: 'https://drones.agrocom.com.bo/privacidad',
     ),
     edadMinima: 18,
   );

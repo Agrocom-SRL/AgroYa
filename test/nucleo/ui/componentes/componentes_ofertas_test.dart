@@ -1,13 +1,13 @@
-// Piezas del comparador de ofertas del cliente (handoff «DronAgro Cliente»,
+// Piezas del comparador de ofertas del cliente (handoff «AgroYa Cliente»,
 // 1i y 1j): la tarjeta de oferta plegable, la cabecera verde de página y la
 // pastilla de marca. El selector −/+ se prueba en componentes_publicar_test.
 
-import 'package:agrocom_field/l10n/app_localizations.dart';
-import 'package:agrocom_field/nucleo/flavor.dart';
-import 'package:agrocom_field/nucleo/marketplace/ui/marketplace_ui.dart';
-import 'package:agrocom_field/nucleo/ui/componentes/componentes_campo.dart';
-import 'package:agrocom_field/nucleo/ui/paleta_campo.dart';
-import 'package:agrocom_field/nucleo/ui/tema_campo.dart';
+import 'package:agroya/l10n/app_localizations.dart';
+import 'package:agroya/nucleo/flavor.dart';
+import 'package:agroya/nucleo/marketplace/ui/marketplace_ui.dart';
+import 'package:agroya/nucleo/ui/componentes/componentes_campo.dart';
+import 'package:agroya/nucleo/ui/paleta_campo.dart';
+import 'package:agroya/nucleo/ui/tema_campo.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -34,7 +34,7 @@ void main() {
     Widget tarjeta({bool expandida = false, VoidCallback? alExpandir}) =>
         TarjetaOfertaCampo(
           letra: 'A',
-          titulo: 'Piloto A',
+          titulo: 'Operador A',
           calificacion: '4,9',
           cantidadCalificaciones: '(32)',
           dron: 'Agras T40',
@@ -54,7 +54,7 @@ void main() {
           textoVerOferta: 'Ver oferta',
           claveVerOferta: const ValueKey('ver'),
           contenido: const Text('acciones'),
-          etiquetaSemantica: 'Piloto A, resumen',
+          etiquetaSemantica: 'Operador A, resumen',
         );
 
     testWidgets('plegada muestra «Ver oferta» y se despliega al tocar', (
@@ -62,7 +62,7 @@ void main() {
     ) async {
       var veces = 0;
       await tester.pumpWidget(_app(tarjeta(alExpandir: () => veces++)));
-      expect(find.text('Piloto A'), findsOneWidget);
+      expect(find.text('Operador A'), findsOneWidget);
       expect(find.text('A'), findsOneWidget);
       expect(
         find.textContaining('Agras T40', findRichText: true),
@@ -71,7 +71,7 @@ void main() {
       expect(find.text('acciones'), findsNothing);
       await tester.tap(find.byKey(const ValueKey('ver')));
       // Tocar la tarjeta también la despliega.
-      await tester.tap(find.text('Piloto A'));
+      await tester.tap(find.text('Operador A'));
       expect(veces, 2);
     });
 
@@ -84,7 +84,7 @@ void main() {
       expect(find.byKey(const ValueKey('ver')), findsNothing);
     });
 
-    testWidgets('nunca dibuja una foto: el piloto es una letra', (
+    testWidgets('nunca dibuja una foto: el operador es una letra', (
       tester,
     ) async {
       await tester.pumpWidget(_app(tarjeta(expandida: true)));
@@ -97,7 +97,7 @@ void main() {
     ) async {
       final semantica = tester.ensureSemantics();
       await tester.pumpWidget(_app(tarjeta()));
-      expect(find.bySemanticsLabel('Piloto A, resumen'), findsOneWidget);
+      expect(find.bySemanticsLabel('Operador A, resumen'), findsOneWidget);
       semantica.dispose();
     });
 

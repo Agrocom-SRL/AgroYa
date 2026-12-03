@@ -2,7 +2,7 @@
 // mecanismo que `DispositivoStore`/`TokenStore` — acá solo se cubre el
 // store en sí (leer/guardar/borrar, incluyendo el caso nulo).
 
-import 'package:agrocom_field/nucleo/auth/persona_operativa_store.dart';
+import 'package:agroya/nucleo/auth/persona_operativa_store.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';

@@ -5,7 +5,7 @@ import 'package:flutter/services.dart' show PlatformException;
 import 'package:image_picker/image_picker.dart';
 
 /// Elige una imagen con la cámara o desde la galería. Sirve para las fotos
-/// del dron, que el piloto puede ya tener guardadas; las fotos de avance del
+/// del dron, que el operador puede ya tener guardadas; las fotos de avance del
 /// lote siguen saliendo de `SelectorFoto` (siempre cámara).
 /// El sistema negó el permiso de la cámara (iOS: `camera_access_denied`). Quien
 /// captura lo traduce a «denegado» y guía a los ajustes (ADR 0026).

@@ -8,7 +8,7 @@ import '../tokens_campo.dart';
 /// (`PaginaPerfilCampo.acciones`). El ámbar es el 10 % de la atención: va en
 /// la única acción de la pantalla, nunca en un bloque grande. El lector de
 /// pantalla oye [etiqueta] como botón. [lado] es 48 por defecto; en la app
-/// del piloto (guantes) se pasa `ObjetivoTactilCampo.guantes`, 56.
+/// del operador (guantes) se pasa `ObjetivoTactilCampo.guantes`, 56.
 class BotonIconoAmbarCampo extends StatelessWidget {
   const BotonIconoAmbarCampo({
     required this.icono,

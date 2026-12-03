@@ -37,7 +37,7 @@ class OnboardingCampoVitrina extends StatelessWidget {
                     borderRadius: BorderRadius.circular(999),
                   ),
                   child: Text(
-                    'PILOTO · v0.15',
+                    'OPERADOR · v0.15',
                     style: TipografiaCampo.datoMonoDestacado.copyWith(
                       color: ColoresCampo.textoPrincipal,
                     ),

@@ -22,7 +22,7 @@ class OpcionCampo<T> {
 ///   ancho («Herbicida», «Fungicida»…).
 ///
 /// Lo visible de cada casilla es compacto (40 en el cliente, 48 en el
-/// piloto) y su área táctil llega a 48 o 56; la elegida lleva la marca ámbar
+/// operador) y su área táctil llega a 48 o 56; la elegida lleva la marca ámbar
 /// ([OpcionSeleccionableCampo]). Sin estado propio: la selección la guarda el
 /// cubit de la pantalla.
 class GrupoOpcionesCampo<T> extends StatelessWidget {

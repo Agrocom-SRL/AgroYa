@@ -7,10 +7,10 @@ import '../tokens_campo.dart';
 import 'cifra_campo.dart';
 
 /// Quién escribe una ronda de la negociación.
-enum AutorRonda { cliente, piloto }
+enum AutorRonda { cliente, operador }
 
 /// Una ronda de la negociación como burbuja de conversación: el cliente a la
-/// izquierda sobre la superficie y el piloto a la derecha en el acento.
+/// izquierda sobre la superficie y el operador a la derecha en el acento.
 ///
 /// Muestra la etiqueta «R# · QUIÉN», el precio por hectárea y el total (ambos
 /// ya formateados), y una barra de [totalRondas] segmentos: hechas en el
@@ -53,22 +53,24 @@ class BurbujaNegociacionCampo extends StatelessWidget {
   /// ofertó).
   final String? nota;
 
-  /// Quién escribe, en mayúsculas, si no es «CLIENTE» ni «PILOTO» (la
-  /// pantalla del propio piloto dice «TÚ»).
+  /// Quién escribe, en mayúsculas, si no es «CLIENTE» ni «OPERADOR» (la
+  /// pantalla del propio operador dice «TÚ»).
   final String? quien;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final paleta = context.paleta;
-    final delPiloto = autor == AutorRonda.piloto;
-    final fondo = delPiloto ? paleta.acento : paleta.superficie;
-    final textoPrincipal = delPiloto ? paleta.sobreAcento : paleta.texto;
-    final textoApoyo = delPiloto ? paleta.sobreAcento : paleta.textoSecundario;
+    final delOperador = autor == AutorRonda.operador;
+    final fondo = delOperador ? paleta.acento : paleta.superficie;
+    final textoPrincipal = delOperador ? paleta.sobreAcento : paleta.texto;
+    final textoApoyo = delOperador
+        ? paleta.sobreAcento
+        : paleta.textoSecundario;
     final autorEtiqueta =
         quien ??
-        (delPiloto
-            ? l10n.componentesPilotoMayuscula
+        (delOperador
+            ? l10n.componentesOperadorMayuscula
             : l10n.componentesClienteMayuscula);
     const radio = Radius.circular(RadioCampo.tarjeta);
     const esquina = Radius.circular(RadioCampo.xs);
@@ -78,8 +80,8 @@ class BurbujaNegociacionCampo extends StatelessWidget {
         ronda,
         totalRondas,
         quien?.toLowerCase() ??
-            (delPiloto
-                ? l10n.componentesPilotoMinuscula
+            (delOperador
+                ? l10n.componentesOperadorMinuscula
                 : l10n.componentesClienteMinuscula),
         precioPorHectarea,
         total,
@@ -89,7 +91,7 @@ class BurbujaNegociacionCampo extends StatelessWidget {
       excludeSemantics: true,
       child: LayoutBuilder(
         builder: (context, caja) => Row(
-          mainAxisAlignment: delPiloto
+          mainAxisAlignment: delOperador
               ? MainAxisAlignment.end
               : MainAxisAlignment.start,
           children: [
@@ -99,14 +101,14 @@ class BurbujaNegociacionCampo extends StatelessWidget {
                 child: DecoratedBox(
                   decoration: BoxDecoration(
                     color: fondo,
-                    border: delPiloto
+                    border: delOperador
                         ? null
                         : Border.all(color: paleta.bordeTarjeta),
                     borderRadius: BorderRadius.only(
                       topLeft: radio,
                       topRight: radio,
-                      bottomLeft: delPiloto ? radio : esquina,
-                      bottomRight: delPiloto ? esquina : radio,
+                      bottomLeft: delOperador ? radio : esquina,
+                      bottomRight: delOperador ? esquina : radio,
                     ),
                     boxShadow: ElevacionCampo.sombras(paleta, 1),
                   ),
@@ -157,10 +159,10 @@ class BurbujaNegociacionCampo extends StatelessWidget {
                             ronda: ronda,
                             total: totalRondas,
                             esTurno: esTurno,
-                            hecho: delPiloto
+                            hecho: delOperador
                                 ? paleta.sobreAcento
                                 : paleta.acento,
-                            vacio: delPiloto
+                            vacio: delOperador
                                 ? paleta.sobreAcento.withValues(alpha: 0.3)
                                 : paleta.borde,
                             turno: paleta.ambar,

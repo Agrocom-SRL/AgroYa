@@ -2,7 +2,7 @@
 // respaldo, «Soy mayor de 18 años» y «Acepto los Términos y la Política de
 // privacidad» obligatorias, la carga de las versiones vigentes con su error y
 // su falta de red, el `422 version_legal_desactualizada` y la hoja de cada
-// documento. Goldens del bloque en claro y oscuro, cliente y piloto.
+// documento. Goldens del bloque en claro y oscuro, cliente y operador.
 //
 // Regenerar: flutter test --update-goldens test/ui/ui_registro_legal
 // Los goldens solo se comparan en macOS.
@@ -11,23 +11,23 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io' show Platform;
 
-import 'package:agrocom_field/cliente/acceso/domain/acceso_repositorio.dart';
-import 'package:agrocom_field/cliente/acceso/presentation/registro_cliente_pantalla.dart';
-import 'package:agrocom_field/l10n/app_localizations.dart';
-import 'package:agrocom_field/l10n/app_localizations_es.dart';
-import 'package:agrocom_field/nucleo/camara/selector_imagen.dart';
-import 'package:agrocom_field/nucleo/evidencias/compresor_evidencia.dart';
-import 'package:agrocom_field/nucleo/flavor.dart';
-import 'package:agrocom_field/nucleo/legal/data/legal_demo.dart';
-import 'package:agrocom_field/nucleo/legal/domain/legal.dart';
-import 'package:agrocom_field/nucleo/legal/presentation/bloque_legal_registro.dart'
+import 'package:agroya/cliente/acceso/domain/acceso_repositorio.dart';
+import 'package:agroya/cliente/acceso/presentation/registro_cliente_pantalla.dart';
+import 'package:agroya/l10n/app_localizations.dart';
+import 'package:agroya/l10n/app_localizations_es.dart';
+import 'package:agroya/nucleo/camara/selector_imagen.dart';
+import 'package:agroya/nucleo/evidencias/compresor_evidencia.dart';
+import 'package:agroya/nucleo/flavor.dart';
+import 'package:agroya/nucleo/legal/data/legal_demo.dart';
+import 'package:agroya/nucleo/legal/domain/legal.dart';
+import 'package:agroya/nucleo/legal/presentation/bloque_legal_registro.dart'
     show abridorDeEnlaces;
-import 'package:agrocom_field/nucleo/marketplace/proveedor/acceso/domain/acceso_proveedor.dart'
+import 'package:agroya/nucleo/marketplace/proveedor/acceso/domain/acceso_proveedor.dart'
     as proveedor;
-import 'package:agrocom_field/nucleo/marketplace/proveedor/acceso/presentation/registro_cubit.dart';
-import 'package:agrocom_field/nucleo/marketplace/proveedor/acceso/presentation/registro_proveedor_pantalla.dart';
-import 'package:agrocom_field/nucleo/ui/paleta_campo.dart';
-import 'package:agrocom_field/nucleo/ui/tema_campo.dart';
+import 'package:agroya/nucleo/marketplace/proveedor/acceso/presentation/registro_cubit.dart';
+import 'package:agroya/nucleo/marketplace/proveedor/acceso/presentation/registro_proveedor_pantalla.dart';
+import 'package:agroya/nucleo/ui/paleta_campo.dart';
+import 'package:agroya/nucleo/ui/tema_campo.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -90,7 +90,7 @@ class _LegalFalla implements LegalRepositorio {
   }
 }
 
-class _AccesoPiloto implements proveedor.AccesoProveedorRepositorio {
+class _AccesoOperador implements proveedor.AccesoProveedorRepositorio {
   final enviados = <proveedor.DatosPersona>[];
 
   @override
@@ -220,7 +220,7 @@ bool _marcada(WidgetTester tester, String clave) => tester
     )
     .value!;
 
-const _faltaMayor = 'Para usar DronAgro debes ser mayor de 18 años.';
+const _faltaMayor = 'Para usar AgroYa debes ser mayor de 18 años.';
 const _faltaLegal =
     'Acepta los Términos y la Política de privacidad para crear tu cuenta.';
 const _cambiaron = 'Los términos cambiaron, revísalos y acéptalos de nuevo.';
@@ -440,11 +440,14 @@ void main() {
         find.text('Versión 2026-3 · vigente desde el 30/11/2026'),
         findsOneWidget,
       );
-      expect(find.text('https://dronagro.example/privacidad'), findsOneWidget);
+      expect(
+        find.text('https://drones.agrocom.com.bo/privacidad'),
+        findsOneWidget,
+      );
       await _golden(tester, 'registro_legal_hoja_cliente_claro_412x915');
       await tester.tap(find.byKey(const Key('registro-legal-copiar')));
       await tester.pump();
-      expect(copiado, 'https://dronagro.example/privacidad');
+      expect(copiado, 'https://drones.agrocom.com.bo/privacidad');
       expect(find.text('Dirección copiada'), findsOneWidget);
     });
 
@@ -498,8 +501,8 @@ void main() {
     }
   });
 
-  group('registro del piloto', () {
-    Widget registro(_AccesoPiloto acceso) =>
+  group('registro del operador', () {
+    Widget registro(_AccesoOperador acceso) =>
         RepositoryProvider<LegalRepositorio>.value(
           value: LegalDemo(),
           child: BlocProvider(
@@ -565,7 +568,11 @@ void main() {
     testWidgets('el correo de respaldo es obligatorio en el primer paso', (
       tester,
     ) async {
-      await _montar(tester, registro(_AccesoPiloto()), flavor: Flavor.piloto);
+      await _montar(
+        tester,
+        registro(_AccesoOperador()),
+        flavor: Flavor.operador,
+      );
       await _tocar(tester, find.text('Continuar'));
       expect(find.text('Escribe un correo de respaldo.'), findsOneWidget);
       expect(find.text('1 de 3'), findsOneWidget);
@@ -573,8 +580,8 @@ void main() {
 
     testWidgets('el registro ya no pide licencia: son tres pasos y no se '
         'envía', (tester) async {
-      final acceso = _AccesoPiloto();
-      await _montar(tester, registro(acceso), flavor: Flavor.piloto);
+      final acceso = _AccesoOperador();
+      await _montar(tester, registro(acceso), flavor: Flavor.operador);
       await hastaLasFotos(tester);
       expect(find.textContaining('licencia'), findsNothing);
       expect(find.text('Tu licencia'), findsNothing);
@@ -591,11 +598,11 @@ void main() {
     ]) {
       testWidgets('el último paso pide las dos casillas antes de crear la '
           'cuenta, $nombre', (tester) async {
-        final acceso = _AccesoPiloto();
+        final acceso = _AccesoOperador();
         await _montar(
           tester,
           registro(acceso),
-          flavor: Flavor.piloto,
+          flavor: Flavor.operador,
           modo: modo,
         );
         await hastaLasFotos(tester);
@@ -619,7 +626,7 @@ void main() {
         );
         await tester.pump();
         expect(tester.takeException(), isNull);
-        await _golden(tester, 'registro_legal_piloto_${nombre}_412x915');
+        await _golden(tester, 'registro_legal_operador_${nombre}_412x915');
 
         await _tocar(tester, find.byKey(const Key('registro-mayor-de-edad')));
         await _tocar(tester, find.byKey(const Key('registro-acepta-legal')));

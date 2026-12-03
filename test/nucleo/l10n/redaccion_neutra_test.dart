@@ -42,7 +42,7 @@ void main() {
   test('el detector reconoce lo prohibido y deja pasar lo correcto', () {
     bool hay(String texto) => _prohibidas.any((p) => p.patron.hasMatch(texto));
     expect(hay('Intenta de nuevo en un momento.'), isTrue);
-    expect(hay('Tenés que elegir un piloto'), isTrue);
+    expect(hay('Tenés que elegir un operador'), isTrue);
     expect(hay('Se guarda acá'), isTrue);
     expect(hay('Vuelve a intentarlo en un momento.'), isFalse);
     expect(hay('Aquí aparecen tus solicitudes.'), isFalse);

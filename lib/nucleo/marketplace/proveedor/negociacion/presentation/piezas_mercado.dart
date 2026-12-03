@@ -19,11 +19,11 @@ import '../di/dependencias_negociacion.dart';
 import '../domain/negociacion.dart';
 import 'mapa_solicitudes.dart';
 
-/// Piezas del mercado del piloto (inicio, detalle y negociación) con el
-/// lenguaje del cliente y las medidas del piloto: guantes y sol directo.
+/// Piezas del mercado del operador (inicio, detalle y negociación) con el
+/// lenguaje del cliente y las medidas del operador: guantes y sol directo.
 
-/// Lado táctil del piloto: 56 (guantes) y 72 en el modo de campo oscuro.
-double ladoTactilPiloto(BuildContext context) => context.paleta.esCampo
+/// Lado táctil del operador: 56 (guantes) y 72 en el modo de campo oscuro.
+double ladoTactilOperador(BuildContext context) => context.paleta.esCampo
     ? ObjetivoTactilCampo.campo
     : ObjetivoTactilCampo.guantes;
 
@@ -47,7 +47,7 @@ List<Widget> insigniasDeSolicitud(
     if (s.urgente)
       ChipEstadoMarketplace(
         key: const ValueKey('insignia-urgente'),
-        etiqueta: l10n.pilotoMercadoUrgente,
+        etiqueta: l10n.operadorMercadoUrgente,
         tono: TonoEstado.alerta,
         icono: Icons.priority_high_rounded,
       ),
@@ -74,7 +74,7 @@ List<Widget> insigniasDeSolicitud(
 
 /// Una solicitud abierta en la hoja del mapa del inicio: la foto de su
 /// cultivo, el cultivo, «40 ha · Bs 121/ha», dónde queda y sus pastillas. Un
-/// toque abre el detalle. Nada del cliente: antes de adjudicar el piloto no
+/// toque abre el detalle. Nada del cliente: antes de adjudicar el operador no
 /// ve su nombre, teléfono ni dirección.
 class TarjetaSolicitudAbierta extends StatelessWidget {
   const TarjetaSolicitudAbierta({
@@ -108,7 +108,7 @@ class TarjetaSolicitudAbierta extends StatelessWidget {
       key: ValueKey('solicitud-${s.id}'),
       foto: ImagenesCampo.deCultivo(s.cultivo ?? ''),
       titulo: cultivo ?? l10n.proveedorNegociacionSolicitudAbierta,
-      dato: l10n.pilotoMercadoTarjetaDato(
+      dato: l10n.operadorMercadoTarjetaDato(
         FormatoMarketplace.hectareas(s.hectareas),
         FormatoMarketplace.bs(s.precioHaPropuesto),
       ),
@@ -126,7 +126,7 @@ class TarjetaSolicitudAbierta extends StatelessWidget {
           hoy ? l10n.proveedorNegociacionVenceHoySufijo : '',
         ),
         ?cultivo,
-        if (s.urgente) l10n.pilotoMercadoUrgente,
+        if (s.urgente) l10n.operadorMercadoUrgente,
         if (s.miNegociacion == MiNegociacion.vigente)
           l10n.proveedorNegociacionOfertaste,
         if (s.miNegociacion == MiNegociacion.cerrada)
@@ -150,7 +150,7 @@ class EsqueletoTarjetaSolicitud extends StatelessWidget {
 /// como un botón de Apple Maps: círculo translúcido de 44
 /// (`SuperficieFlotanteCampo`) con el ícono de 22 y el contador ámbar de no
 /// leídas (uno de los tres usos del ámbar en el inicio); el área de toque es
-/// la del piloto alrededor. Con el presentador de la composición, lo nuevo
+/// la del operador alrededor. Con el presentador de la composición, lo nuevo
 /// sale también como notificación del sistema.
 class CampanaMercado extends StatelessWidget {
   const CampanaMercado({super.key});
@@ -159,7 +159,7 @@ class CampanaMercado extends StatelessWidget {
   Widget build(BuildContext context) {
     final deps = context.read<DependenciasNegociacion>();
     final paleta = context.paleta;
-    final lado = ladoTactilPiloto(context);
+    final lado = ladoTactilOperador(context);
     final tema = Theme.of(context);
     return SizedBox.square(
       dimension: lado,
@@ -202,10 +202,10 @@ class CampanaMercado extends StatelessWidget {
   }
 }
 
-/// La disponibilidad del piloto, flotando arriba del mapa del inicio: una
+/// La disponibilidad del operador, flotando arriba del mapa del inicio: una
 /// pastilla compacta y translúcida de la altura visible de los botones (44,
 /// `SuperficieFlotanteCampo`), con su ícono y su texto («Disponible»,
-/// «Ocupado», «En trabajo»); el área de toque es la del piloto. Tocarla abre
+/// «Ocupado», «En trabajo»); el área de toque es la del operador. Tocarla abre
 /// la pantalla de disponibilidad, donde se cambia (en línea). Mientras carga
 /// o si falla, no ocupa lugar: el mercado sigue usable.
 class PastillaDisponibilidad extends StatelessWidget {
@@ -223,7 +223,7 @@ class PastillaDisponibilidad extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final paleta = context.paleta;
-    final lado = ladoTactilPiloto(context);
+    final lado = ladoTactilOperador(context);
     return BlocBuilder<DisponibilidadCubit, DisponibilidadEstado>(
       builder: (context, estado) {
         final propia = estado.propia;
@@ -240,13 +240,13 @@ class PastillaDisponibilidad extends StatelessWidget {
           alignment: AlignmentDirectional.centerStart,
           child: Semantics(
             button: true,
-            label: l10n.pilotoMercadoDisponibilidad(valor.etiqueta(l10n)),
+            label: l10n.operadorMercadoDisponibilidad(valor.etiqueta(l10n)),
             excludeSemantics: true,
             child: GestureDetector(
               key: const ValueKey('mercado-disponibilidad'),
               behavior: HitTestBehavior.opaque,
               onTap: () => _abrir(context),
-              // El alto táctil del piloto; la pastilla dibujada, de 44.
+              // El alto táctil del operador; la pastilla dibujada, de 44.
               child: ConstrainedBox(
                 constraints: BoxConstraints(minHeight: lado),
                 child: Center(

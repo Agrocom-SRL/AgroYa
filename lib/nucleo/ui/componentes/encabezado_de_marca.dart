@@ -5,41 +5,35 @@ import '../paleta_campo.dart';
 import '../sobre_foto_campo.dart';
 import '../tokens_campo.dart';
 import 'icono_agrocom.dart';
+import 'logo_agroya.dart';
 
 /// Para quién es la app que se está viendo. El flavor lo fija y no hay
 /// selector de rol (ADR 0021): este valor solo decide cómo se rotula.
 enum RolApp {
-  piloto,
+  operador,
   cliente;
 
-  /// Ícono de Material del distintivo: el despegue para el piloto, el
+  /// Ícono de Material del distintivo: el despegue para el operador, el
   /// tractor para el cliente (el productor).
   IconData get icono => switch (this) {
-    piloto => Icons.flight_takeoff_rounded,
+    operador => Icons.flight_takeoff_rounded,
     cliente => Icons.agriculture_rounded,
   };
 
-  /// Logo ilustrado de la app de este rol (dron sobre el lote del cliente o
-  /// sobre el mando del piloto), el que muestra «Acerca de».
-  String get logo => switch (this) {
-    piloto => 'assets/imagenes/logo_app_piloto.png',
-    cliente => 'assets/imagenes/logo_app_cliente.png',
-  };
-
-  /// «Piloto» o «Cliente».
+  /// «Operador» o «Cliente».
   String distintivo(AppLocalizations l10n) => switch (this) {
-    piloto => l10n.marcaDistintivoPiloto,
+    operador => l10n.marcaDistintivoOperador,
     cliente => l10n.marcaDistintivoCliente,
   };
 
-  /// «DronAgro, app para pilotos» o «DronAgro, app para clientes».
+  /// «AgroYa, app para operadores» o «AgroYa, app para clientes».
   String etiquetaSemantica(AppLocalizations l10n) => switch (this) {
-    piloto => l10n.marcaEtiquetaPiloto,
+    operador => l10n.marcaEtiquetaOperador,
     cliente => l10n.marcaEtiquetaCliente,
   };
 }
 
-/// Píldora con el ícono y el nombre del rol («Piloto» / «Cliente»): lo que
+/// Píldora con el ícono y el nombre del rol («Operador» / «Cliente»): lo que
 /// dice a primera vista para quién es esta app. No depende solo del color: lleva
 /// ícono y texto.
 ///
@@ -95,14 +89,14 @@ class DistintivoRol extends StatelessWidget {
   }
 }
 
-/// Marca de la app: el nombre «DronAgro» con el distintivo del rol debajo
-/// («Piloto» o «Cliente») y, a la izquierda, el ícono del rol. Es lo que
+/// Marca de la app: el nombre «AgroYa» con el distintivo del rol debajo
+/// («Operador» o «Cliente») y, a la izquierda, el ícono del rol. Es lo que
 /// encabeza la portada, el ingreso y el registro, para que las dos apps se
 /// distingan sin mostrar un selector de rol.
 ///
 /// Con [compacto] reduce el tamaño para el encabezado de un formulario largo.
-/// Con [conLogo] muestra el logo ilustrado de la app ([RolApp.logo]) en lugar
-/// del ícono del rol, más grande; lo usa «Acerca de».
+/// Muestra el símbolo de AgroYa, el mismo en las dos apps. Con [conLogo] lo
+/// muestra más grande; lo usa «Acerca de».
 /// Un lector de pantalla lo anuncia como una sola frase.
 class EncabezadoDeMarca extends StatelessWidget {
   const EncabezadoDeMarca({
@@ -118,7 +112,7 @@ class EncabezadoDeMarca extends StatelessWidget {
   final bool sobreFoto;
   final bool conLogo;
 
-  /// Lado del logo ilustrado cuando [conLogo] está activo.
+  /// Alto del símbolo cuando [conLogo] está activo.
   static const double ladoLogo = 88;
 
   @override
@@ -137,44 +131,12 @@ class EncabezadoDeMarca extends StatelessWidget {
       excludeSemantics: true,
       child: Row(
         children: [
-          if (conLogo)
-            ClipRRect(
-              borderRadius: BorderRadius.circular(RadioCampo.tarjeta),
-              child: Image.asset(
-                rol.logo,
-                key: const Key('marca-logo'),
-                width: ladoLogo,
-                height: ladoLogo,
-                fit: BoxFit.cover,
-                excludeFromSemantics: true,
-              ),
-            )
-          else
-            DecoratedBox(
-              decoration: BoxDecoration(
-                color: sobreFoto
-                    ? SobreFotoCampo.fondoDistintivo
-                    : paleta.acentoContenedor,
-                borderRadius: BorderRadius.circular(RadioCampo.tarjeta),
-              ),
-              child: SizedBox(
-                width: medida,
-                height: medida,
-                child: Center(
-                  child: ExcludeSemantics(
-                    child: Icon(
-                      rol.icono,
-                      size: compacto
-                          ? TamanoIconoCampo.grande
-                          : TamanoIconoCampo.destacado,
-                      color: sobreFoto
-                          ? SobreFotoCampo.texto
-                          : paleta.sobreAcentoContenedor,
-                    ),
-                  ),
-                ),
-              ),
-            ),
+          // El mismo símbolo en las dos apps; el rol lo dice el distintivo.
+          SimboloAgroYa(
+            key: const Key('marca-logo'),
+            alto: conLogo ? ladoLogo : medida,
+            sobreOscuro: sobreFoto,
+          ),
           const SizedBox(width: EspaciadoCampo.m),
           Flexible(
             child: Column(

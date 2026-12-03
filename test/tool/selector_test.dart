@@ -247,8 +247,8 @@ void main() {
       expect(r.notas.single, contains('ningún .dart'));
     });
 
-    test('el ícono del launcher no corre pruebas', () {
-      final r = sel(['assets/icono_launcher/icono.png']);
+    test('el splash nativo no corre pruebas', () {
+      final r = sel(['assets/splash/splash-cliente.png']);
       expect(r.todo, isFalse);
     });
 
@@ -321,7 +321,7 @@ void main() {
       const fuente = '''
 import 'dart:io';
 import 'package:flutter/material.dart';
-import 'package:agrocom_field/nucleo/util.dart';
+import 'package:agroya/nucleo/util.dart';
 import '../otro/relativo.dart' show Algo;
 export 'sub/exportado.dart';
 part 'host.g.dart';

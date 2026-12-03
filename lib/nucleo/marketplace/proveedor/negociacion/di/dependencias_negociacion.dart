@@ -15,7 +15,7 @@ import '../../../../permisos/data/gestor_permisos_plataforma.dart';
 import '../../../../permisos/domain/permiso.dart';
 
 /// Los repositorios de la negociación del proveedor: mapa de solicitudes,
-/// mis ofertas, chat y avisos. Los monta `piloto` (ADR 0012).
+/// mis ofertas, chat y avisos. Los monta `operador` (ADR 0012).
 class DependenciasNegociacion {
   const DependenciasNegociacion({
     required this.mercado,
@@ -61,7 +61,7 @@ class DependenciasNegociacion {
       notificador: notificador,
       permisos: GestorPermisosPlataforma(),
       // Los avisos de nuevas solicitudes salen del servidor (por oleadas) y
-      // se presentan desde la bandeja; el piloto ya no compara el mercado
+      // se presentan desde la bandeja; el operador ya no compara el mercado
       // completo en el teléfono (ADR 0023).
       presentador: PresentadorAvisos(
         notificador: notificador,

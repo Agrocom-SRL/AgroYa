@@ -20,7 +20,7 @@ Define los valores en `~/.gradle/gradle.properties` (fuera del repo) o como
 variables de entorno de la sesión, y compila:
 
 ```bash
-flutter build apk --release --flavor piloto -t lib/main_piloto.dart
+flutter build apk --release --flavor operador -t lib/main_operador.dart
 ```
 
 ## Secrets en GitHub

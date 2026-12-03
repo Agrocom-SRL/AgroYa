@@ -1,16 +1,16 @@
-import 'package:agrocom_field/l10n/app_localizations_es.dart';
-// Cubits de la negociación del piloto: mapa, primera oferta, mis ofertas,
+import 'package:agroya/l10n/app_localizations_es.dart';
+// Cubits de la negociación del operador: mapa, primera oferta, mis ofertas,
 // chat y avisos. La negociación no usa outbox (ADR 0016): los reintentos son
 // seguros porque cada intento conserva su `uuid_cliente`.
 
-import 'package:agrocom_field/nucleo/marketplace/dominio/dominio.dart';
-import 'package:agrocom_field/nucleo/marketplace/proveedor/negociacion/data/negociacion_demo.dart';
-import 'package:agrocom_field/nucleo/marketplace/proveedor/negociacion/domain/negociacion.dart';
-import 'package:agrocom_field/nucleo/marketplace/proveedor/negociacion/presentation/avisos_pantalla.dart';
-import 'package:agrocom_field/nucleo/marketplace/proveedor/negociacion/presentation/chat_cubit.dart';
-import 'package:agrocom_field/nucleo/marketplace/proveedor/negociacion/presentation/mapa_solicitudes_cubit.dart';
-import 'package:agrocom_field/nucleo/marketplace/proveedor/negociacion/presentation/mis_ofertas_cubit.dart';
-import 'package:agrocom_field/nucleo/marketplace/proveedor/negociacion/presentation/ofertar_cubit.dart';
+import 'package:agroya/nucleo/marketplace/dominio/dominio.dart';
+import 'package:agroya/nucleo/marketplace/proveedor/negociacion/data/negociacion_demo.dart';
+import 'package:agroya/nucleo/marketplace/proveedor/negociacion/domain/negociacion.dart';
+import 'package:agroya/nucleo/marketplace/proveedor/negociacion/presentation/avisos_pantalla.dart';
+import 'package:agroya/nucleo/marketplace/proveedor/negociacion/presentation/chat_cubit.dart';
+import 'package:agroya/nucleo/marketplace/proveedor/negociacion/presentation/mapa_solicitudes_cubit.dart';
+import 'package:agroya/nucleo/marketplace/proveedor/negociacion/presentation/mis_ofertas_cubit.dart';
+import 'package:agroya/nucleo/marketplace/proveedor/negociacion/presentation/ofertar_cubit.dart';
 import 'package:decimal/decimal.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:uuid/uuid.dart';
@@ -279,7 +279,7 @@ void main() {
       final cubit = MisOfertasCubit(negociacion, AppLocalizationsEs());
       await cubit.cargar();
       await cubit.aceptar(cubit.state.ofertas.firstWhere((o) => o.id == 501));
-      expect(cubit.state.aviso, contains('eligió a otro piloto'));
+      expect(cubit.state.aviso, contains('eligió a otro operador'));
       expect(cubit.state.avisoEsError, isTrue);
       expect(cubit.state.enCurso, isNull);
       await cubit.close();

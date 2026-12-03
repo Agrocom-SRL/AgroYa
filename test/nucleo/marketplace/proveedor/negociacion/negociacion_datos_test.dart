@@ -1,16 +1,16 @@
-// Datos de la negociación del piloto: traducción del JSON de la API al
+// Datos de la negociación del operador: traducción del JSON de la API al
 // dominio, repositorios de red contra un servidor falso y el aviso local de
 // solicitudes nuevas.
 
-import 'package:agrocom_field/nucleo/api/marketplace_http.dart';
-import 'package:agrocom_field/nucleo/marketplace/dominio/dominio.dart';
-import 'package:agrocom_field/nucleo/marketplace/proveedor/negociacion/data/mapeo_negociacion.dart';
-import 'package:agrocom_field/nucleo/marketplace/proveedor/negociacion/data/negociacion_demo.dart';
-import 'package:agrocom_field/nucleo/marketplace/proveedor/negociacion/data/negociacion_red.dart';
-import 'package:agrocom_field/nucleo/marketplace/proveedor/negociacion/domain/avisador_solicitudes.dart';
-import 'package:agrocom_field/nucleo/marketplace/proveedor/negociacion/domain/negociacion.dart';
-import 'package:agrocom_field/nucleo/notificaciones/domain/canal_aviso.dart';
-import 'package:agrocom_field/nucleo/notificaciones/notificador_local.dart';
+import 'package:agroya/nucleo/api/marketplace_http.dart';
+import 'package:agroya/nucleo/marketplace/dominio/dominio.dart';
+import 'package:agroya/nucleo/marketplace/proveedor/negociacion/data/mapeo_negociacion.dart';
+import 'package:agroya/nucleo/marketplace/proveedor/negociacion/data/negociacion_demo.dart';
+import 'package:agroya/nucleo/marketplace/proveedor/negociacion/data/negociacion_red.dart';
+import 'package:agroya/nucleo/marketplace/proveedor/negociacion/domain/avisador_solicitudes.dart';
+import 'package:agroya/nucleo/marketplace/proveedor/negociacion/domain/negociacion.dart';
+import 'package:agroya/nucleo/notificaciones/domain/canal_aviso.dart';
+import 'package:agroya/nucleo/notificaciones/notificador_local.dart';
 import 'package:decimal/decimal.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -119,7 +119,7 @@ void main() {
       expect(s.referenciasAcceso, 'Camino vecinal');
     });
 
-    test('una oferta del cliente vigente le toca responder al piloto', () {
+    test('una oferta del cliente vigente le toca responder al operador', () {
       final o = MapeoNegociacion.oferta(_oferta());
       expect(o.esperaMiRespuesta, isTrue);
       expect(o.esperaAlCliente, isFalse);
@@ -279,7 +279,7 @@ void main() {
         '/api/ofertas/5/aceptar',
         codigo: 409,
         cuerpo: {
-          'message': 'El cliente ya eligió a otro piloto.',
+          'message': 'El cliente ya eligió a otro operador.',
           'codigo': 'solicitud_ya_adjudicada',
         },
       );
@@ -292,7 +292,7 @@ void main() {
               .having(
                 (e) => e.mensaje,
                 'mensaje',
-                'El cliente ya eligió a otro piloto.',
+                'El cliente ya eligió a otro operador.',
               ),
         ),
       );

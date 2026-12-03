@@ -2,14 +2,14 @@
 // `limite`, devuelve la página con su `siguiente_cursor` y, si la API no lo
 // trae, la trata como página única.
 
-import 'package:agrocom_field/cliente/contactos/data/contactos_red.dart';
-import 'package:agrocom_field/cliente/ofertas/data/ofertas_red.dart';
-import 'package:agrocom_field/cliente/propiedades/data/propiedades_red.dart';
-import 'package:agrocom_field/cliente/chat/data/chat_red.dart';
-import 'package:agrocom_field/cliente/solicitudes/data/solicitudes_red.dart';
-import 'package:agrocom_field/nucleo/api/marketplace_http.dart';
-import 'package:agrocom_field/nucleo/marketplace/proveedor/negociacion/data/negociacion_red.dart';
-import 'package:agrocom_field/nucleo/notificaciones/domain/aviso.dart';
+import 'package:agroya/cliente/contactos/data/contactos_red.dart';
+import 'package:agroya/cliente/ofertas/data/ofertas_red.dart';
+import 'package:agroya/cliente/propiedades/data/propiedades_red.dart';
+import 'package:agroya/cliente/chat/data/chat_red.dart';
+import 'package:agroya/cliente/solicitudes/data/solicitudes_red.dart';
+import 'package:agroya/nucleo/api/marketplace_http.dart';
+import 'package:agroya/nucleo/marketplace/proveedor/negociacion/data/negociacion_red.dart';
+import 'package:agroya/nucleo/notificaciones/domain/aviso.dart';
 import 'package:decimal/decimal.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -217,7 +217,7 @@ void main() {
     });
   });
 
-  group('Mis ofertas del piloto', () {
+  group('Mis ofertas del operador', () {
     Map<String, dynamic> oferta(int id) => {
       'id': id,
       'uuid_cliente': 'u$id',

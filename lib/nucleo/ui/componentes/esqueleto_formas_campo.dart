@@ -177,7 +177,7 @@ class _CifrasEsqueleto extends StatelessWidget {
 /// La silueta de `TarjetaFotoEstadoCampo`: foto de 72, título, dato mono,
 /// [detalles] con ícono, la pastilla de estado y, con [conPie], el divisor
 /// y las dos cifras. La comparten las solicitudes del cliente y los
-/// contratos y ofertas del piloto.
+/// contratos y ofertas del operador.
 class EsqueletoTarjetaFotoEstadoCampo extends StatelessWidget {
   const EsqueletoTarjetaFotoEstadoCampo({
     this.detalles = 2,
@@ -257,7 +257,7 @@ class _DivisorEsqueleto extends StatelessWidget {
 }
 
 /// Una solicitud en «Mis solicitudes» del cliente: foto del cultivo, lote,
-/// lugar, cultivo, superficie y piloto, la pastilla y el precio con el total.
+/// lugar, cultivo, superficie y operador, la pastilla y el precio con el total.
 class EsqueletoTarjetaSolicitudCliente extends StatelessWidget {
   const EsqueletoTarjetaSolicitudCliente({super.key});
 
@@ -266,7 +266,7 @@ class EsqueletoTarjetaSolicitudCliente extends StatelessWidget {
       const EsqueletoTarjetaFotoEstadoCampo(detalles: 3);
 }
 
-/// Un contrato u oferta del piloto («Servicios», «Mis ofertas»): foto, lote,
+/// Un contrato u oferta del operador («Servicios», «Mis ofertas»): foto, lote,
 /// lugar y superficie, la pastilla y el precio acordado con el monto.
 class EsqueletoTarjetaContrato extends StatelessWidget {
   const EsqueletoTarjetaContrato({super.key});
@@ -706,7 +706,7 @@ class EsqueletoPerfilCuenta extends StatelessWidget {
   }
 }
 
-/// Quien atiende el servicio (`_FilaPiloto` del seguimiento): avatar
+/// Quien atiende el servicio (`_FilaOperador` del seguimiento): avatar
 /// redondo de 56, nombre, dato y el botón redondo del chat.
 class EsqueletoTarjetaPersona extends StatelessWidget {
   const EsqueletoTarjetaPersona({super.key});
@@ -908,7 +908,7 @@ class EsqueletoTarjetaCalificacion extends StatelessWidget {
   );
 }
 
-/// Una tarjeta de la flota del piloto: la miniatura de 72 con el modelo y
+/// Una tarjeta de la flota del operador: la miniatura de 72 con el modelo y
 /// la pastilla de estado, el divisor y tres datos en filas.
 class EsqueletoTarjetaDron extends StatelessWidget {
   const EsqueletoTarjetaDron({super.key});

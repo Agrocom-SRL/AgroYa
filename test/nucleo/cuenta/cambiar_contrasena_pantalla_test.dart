@@ -1,10 +1,10 @@
-import 'package:agrocom_field/l10n/app_localizations.dart';
-import 'package:agrocom_field/nucleo/cuenta/data/contrasena_demo.dart';
-import 'package:agrocom_field/nucleo/cuenta/domain/contrasena_repositorio.dart';
-import 'package:agrocom_field/nucleo/cuenta/presentation/cambiar_contrasena_pantalla.dart';
-import 'package:agrocom_field/nucleo/cuenta/presentation/secciones_cuenta_perfil.dart';
-import 'package:agrocom_field/nucleo/ui/paleta_campo.dart';
-import 'package:agrocom_field/nucleo/ui/tema_campo.dart';
+import 'package:agroya/l10n/app_localizations.dart';
+import 'package:agroya/nucleo/cuenta/data/contrasena_demo.dart';
+import 'package:agroya/nucleo/cuenta/domain/contrasena_repositorio.dart';
+import 'package:agroya/nucleo/cuenta/presentation/cambiar_contrasena_pantalla.dart';
+import 'package:agroya/nucleo/cuenta/presentation/secciones_cuenta_perfil.dart';
+import 'package:agroya/nucleo/ui/paleta_campo.dart';
+import 'package:agroya/nucleo/ui/tema_campo.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';

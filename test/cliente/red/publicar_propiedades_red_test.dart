@@ -9,13 +9,13 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:agrocom_field/cliente/calificar/data/calificacion_red.dart';
-import 'package:agrocom_field/cliente/propiedades/data/propiedades_red.dart';
-import 'package:agrocom_field/cliente/red/mapeo_catalogo.dart';
-import 'package:agrocom_field/cliente/red/mapeo_solicitud.dart';
-import 'package:agrocom_field/cliente/solicitar/data/solicitud_red.dart';
-import 'package:agrocom_field/cliente/solicitar/domain/solicitud_repositorio.dart';
-import 'package:agrocom_field/nucleo/marketplace/dominio/dominio.dart';
+import 'package:agroya/cliente/calificar/data/calificacion_red.dart';
+import 'package:agroya/cliente/propiedades/data/propiedades_red.dart';
+import 'package:agroya/cliente/red/mapeo_catalogo.dart';
+import 'package:agroya/cliente/red/mapeo_solicitud.dart';
+import 'package:agroya/cliente/solicitar/data/solicitud_red.dart';
+import 'package:agroya/cliente/solicitar/domain/solicitud_repositorio.dart';
+import 'package:agroya/nucleo/marketplace/dominio/dominio.dart';
 import 'package:decimal/decimal.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -379,27 +379,30 @@ void main() {
   });
 
   group('CalificacionRed con el contrato', () {
-    test('lo recibido trae el resumen y las reseñas de los pilotos', () async {
-      final red = EntornoRed();
-      red.servidor.responder(
-        'GET',
-        '/api/clientes/mi/calificaciones',
-        cuerpo: _respuesta('clientes-mi-calificaciones'),
-      );
-      final r = await CalificacionRed(red.http, red.fuente).recibidas();
-      expect(r.promedio, 5.0);
-      expect(r.total, 1);
-      expect(r.porPuntaje, {5: 1, 4: 0, 3: 0, 2: 0, 1: 0});
-      final resenas =
-          _respuesta('clientes-mi-calificaciones')['resenas'] as List;
-      final ejemplo = resenas.single as Map;
-      final resena = r.recientes.single;
-      expect(resena.servicioId, '${ejemplo['solicitud_id']}');
-      expect(resena.autor, (ejemplo['autor'] as Map)['nombre']);
-      expect(resena.puntaje, ejemplo['estrellas']);
-      expect(resena.comentario, ejemplo['comentario']);
-      expect(resena.fecha, DateTime.parse(ejemplo['creada_en'] as String));
-    });
+    test(
+      'lo recibido trae el resumen y las reseñas de los operadores',
+      () async {
+        final red = EntornoRed();
+        red.servidor.responder(
+          'GET',
+          '/api/clientes/mi/calificaciones',
+          cuerpo: _respuesta('clientes-mi-calificaciones'),
+        );
+        final r = await CalificacionRed(red.http, red.fuente).recibidas();
+        expect(r.promedio, 5.0);
+        expect(r.total, 1);
+        expect(r.porPuntaje, {5: 1, 4: 0, 3: 0, 2: 0, 1: 0});
+        final resenas =
+            _respuesta('clientes-mi-calificaciones')['resenas'] as List;
+        final ejemplo = resenas.single as Map;
+        final resena = r.recientes.single;
+        expect(resena.servicioId, '${ejemplo['solicitud_id']}');
+        expect(resena.autor, (ejemplo['autor'] as Map)['nombre']);
+        expect(resena.puntaje, ejemplo['estrellas']);
+        expect(resena.comentario, ejemplo['comentario']);
+        expect(resena.fecha, DateTime.parse(ejemplo['creada_en'] as String));
+      },
+    );
 
     test('una reseña sin autor ni comentario no rompe el mapeo', () {
       final r = CalificacionRed.resumenRecibido({

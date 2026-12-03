@@ -26,11 +26,11 @@ class RondaHistorialCampo {
   /// Número visible de la ronda, desde 1.
   final int numero;
 
-  /// Decide el ícono: persona para el cliente, dron para el piloto.
+  /// Decide el ícono: persona para el cliente, dron para el operador.
   final AutorRonda autor;
 
   /// Cómo se nombra a quien la propuso en esta app («Cliente», «Tú»,
-  /// «Piloto B»).
+  /// «Operador B»).
   final String quien;
 
   /// Precio por hectárea, sin moneda ni unidad.
@@ -57,7 +57,7 @@ class RondaHistorialCampo {
 /// tono secundario; a la derecha, el precio por hectárea en mono 17/700 con
 /// «Bs» en Manrope delante y el total debajo en mono 13. La justificación
 /// va bajo el nombre. Con el texto muy ampliado las cifras bajan bajo el
-/// nombre. La usan la negociación del piloto y el detalle de una oferta del
+/// nombre. La usan la negociación del operador y el detalle de una oferta del
 /// cliente; no calcula ni ordena: recibe las rondas armadas.
 class HistorialRondasCampo extends StatelessWidget {
   const HistorialRondasCampo({required this.rondas, super.key});

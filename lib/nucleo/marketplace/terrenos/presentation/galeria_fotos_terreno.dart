@@ -73,7 +73,7 @@ class GaleriaFotosTerreno extends StatelessWidget {
                   ? l10n.terrenosAgregaFotosDelEstado
                   : nuevo
                   ? l10n.terrenosSubenCuandoPubliquesSolicitud
-                  : l10n.terrenosPilotoLasAntesOfertar,
+                  : l10n.terrenosOperadorLasAntesOfertar,
               style: texto.bodyMedium?.copyWith(color: paleta.textoSecundario),
             ),
             const SizedBox(height: EspaciadoCampo.m),

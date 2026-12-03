@@ -12,7 +12,7 @@ import 'distancia_al_lote_vista.dart';
 import 'piezas_mercado.dart';
 
 /// El mapa del lote a pantalla completa, con los controles del mapa del
-/// cliente al lado táctil del piloto: «Cerrar el mapa» arriba a la
+/// cliente al lado táctil del operador: «Cerrar el mapa» arriba a la
 /// izquierda, acercar, alejar y centrar en el lote a la derecha, y la
 /// distancia al lote en una franja inferior.
 class MapaLoteCompletoPantalla extends StatelessWidget {
@@ -64,7 +64,7 @@ class MapaLoteCompletoPantalla extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final paleta = context.paleta;
-    final lado = ladoTactilPiloto(context);
+    final lado = ladoTactilOperador(context);
     return Scaffold(
       backgroundColor: paleta.fondo,
       body: AmbitoMapaCampo(

@@ -196,7 +196,7 @@ class OrdenDetalleCampoVitrina extends StatelessWidget {
                   const SizedBox(height: 10),
                   const ItemListaCampo(
                     titulo: 'Sesión 1 · en ejecución',
-                    subtitulo: 'sesion · piloto Rubén · dron T50 #2',
+                    subtitulo: 'sesion · operador Rubén · dron T50 #2',
                     icono: Icons.play_arrow,
                     colorIcono: ColoresCampo.acentoAmbar,
                     valor: 'PEND',

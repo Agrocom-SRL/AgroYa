@@ -1,0 +1,10 @@
+# Splash del operador (AgroYa Operador). Generar con: dart run flutter_native_splash:create --path=flutter_native_splash-operador.yaml
+flutter_native_splash:
+  color: "#1E7D32"
+  image: assets/splash/splash-operador.png
+  fullscreen: false
+  android: true
+  ios: true
+  android_12:
+    color: "#1E7D32"
+    image: assets/splash/splash-operador-android12.png

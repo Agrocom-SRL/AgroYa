@@ -1,11 +1,11 @@
-import 'package:agrocom_field/l10n/app_localizations.dart';
-import 'package:agrocom_field/nucleo/marketplace/ui/avatar_aleatorio.dart';
-import 'package:agrocom_field/nucleo/ui/colores_campo.dart';
-import 'package:agrocom_field/nucleo/ui/componentes/saludo_sobre_mapa_campo.dart';
-import 'package:agrocom_field/nucleo/ui/contraste_wcag.dart';
-import 'package:agrocom_field/nucleo/ui/paleta_campo.dart';
-import 'package:agrocom_field/nucleo/ui/saludo_por_hora.dart';
-import 'package:agrocom_field/nucleo/ui/tema_campo.dart';
+import 'package:agroya/l10n/app_localizations.dart';
+import 'package:agroya/nucleo/marketplace/ui/avatar_aleatorio.dart';
+import 'package:agroya/nucleo/ui/colores_campo.dart';
+import 'package:agroya/nucleo/ui/componentes/saludo_sobre_mapa_campo.dart';
+import 'package:agroya/nucleo/ui/contraste_wcag.dart';
+import 'package:agroya/nucleo/ui/paleta_campo.dart';
+import 'package:agroya/nucleo/ui/saludo_por_hora.dart';
+import 'package:agroya/nucleo/ui/tema_campo.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -107,8 +107,11 @@ void main() {
 
   test('el nombre en verde alcanza 4,5:1 sobre los fondos reales', () {
     const tesela = Color(0xFFFFFFFF);
-    // Claro (cliente y piloto): sobre el fondo y sobre el mapa con su velo.
-    for (final paleta in [PaletaCampo.claroCliente, PaletaCampo.claroPiloto]) {
+    // Claro (cliente y operador): sobre el fondo y sobre el mapa con su velo.
+    for (final paleta in [
+      PaletaCampo.claroCliente,
+      PaletaCampo.claroOperador,
+    ]) {
       expect(
         ContrasteWcag.ratio(paleta.acentoTexto, paleta.fondo),
         greaterThanOrEqualTo(ContrasteWcag.aaTexto),

@@ -26,7 +26,7 @@ Los textos del flavor `cliente` están escritos en los widgets. Eso dispersa la 
 
 ## Estado
 
-Todos los textos visibles de las pantallas, componentes, etiquetas semánticas, ayudas, tooltips y avisos de los cubits están en `lib/l10n/app_es.arb` (módulos `cliente/*`, `nucleo/ui`, `nucleo/marketplace/*` y `piloto`). La prueba `test/nucleo/l10n/sin_textos_en_duro_test.dart` falla si aparece un literal visible en `lib/`; sus excepciones están escritas y justificadas en la propia prueba.
+Todos los textos visibles de las pantallas, componentes, etiquetas semánticas, ayudas, tooltips y avisos de los cubits están en `lib/l10n/app_es.arb` (módulos `cliente/*`, `nucleo/ui`, `nucleo/marketplace/*` y `operador`). La prueba `test/nucleo/l10n/sin_textos_en_duro_test.dart` falla si aparece un literal visible en `lib/`; sus excepciones están escritas y justificadas en la propia prueba.
 
 Reglas que salieron de la migración:
 

@@ -6,7 +6,7 @@ plugins {
 }
 
 android {
-    namespace = "com.agrocom.agrocom_field"
+    namespace = "com.agrocom.agroya"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -21,8 +21,8 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.agrocom.dronagro"
-        // Android 10 — el RC del dron DJI Agras (flavor piloto) no sube de acá.
+        applicationId = "com.agrocom.agroya"
+        // Android 10 — el RC del dron DJI Agras (flavor operador) no sube de acá.
         // No bajar sin confirmar hardware; no subir sin confirmar que el RC lo tolera.
         minSdk = 29
         targetSdk = flutter.targetSdkVersion
@@ -33,15 +33,15 @@ android {
     flavorDimensions += "rol"
 
     productFlavors {
-        create("piloto") {
+        create("operador") {
             dimension = "rol"
-            applicationIdSuffix = ".piloto"
-            resValue(type = "string", name = "app_name", value = "DronAgro Piloto")
+            applicationIdSuffix = ".operador"
+            resValue(type = "string", name = "app_name", value = "AgroYa Operador")
         }
         create("cliente") {
             dimension = "rol"
             applicationIdSuffix = ".cliente"
-            resValue(type = "string", name = "app_name", value = "DronAgro")
+            resValue(type = "string", name = "app_name", value = "AgroYa")
         }
     }
 

@@ -367,7 +367,7 @@ class _Contenido extends StatelessWidget {
 /// El avatar a la izquierda (lleva al perfil), «Buenos días» y «Hola, Hugo»
 /// (el nombre en el verde de marca) a continuación y, a la derecha, la
 /// campana con el contador ámbar de no leídas. Es el mismo componente que
-/// el mapa del piloto.
+/// el mapa del operador.
 class _Saludo extends StatelessWidget {
   const _Saludo({required this.resumen, this.alVerPerfil});
 

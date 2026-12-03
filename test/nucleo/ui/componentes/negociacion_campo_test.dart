@@ -7,11 +7,11 @@
 
 import 'dart:io' show Platform;
 
-import 'package:agrocom_field/l10n/app_localizations.dart';
-import 'package:agrocom_field/nucleo/ui/componentes/componentes_campo.dart';
-import 'package:agrocom_field/nucleo/ui/paleta_campo.dart';
-import 'package:agrocom_field/nucleo/ui/tema_campo.dart';
-import 'package:agrocom_field/nucleo/ui/vitrina_campo/negociacion_campo_vitrina.dart';
+import 'package:agroya/l10n/app_localizations.dart';
+import 'package:agroya/nucleo/ui/componentes/componentes_campo.dart';
+import 'package:agroya/nucleo/ui/paleta_campo.dart';
+import 'package:agroya/nucleo/ui/tema_campo.dart';
+import 'package:agroya/nucleo/ui/vitrina_campo/negociacion_campo_vitrina.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -110,7 +110,7 @@ void main() {
     await tester.pumpWidget(
       _envolver(
         const BurbujaNegociacionCampo(
-          autor: AutorRonda.piloto,
+          autor: AutorRonda.operador,
           ronda: 2,
           precioPorHectarea: '95',
           total: '8.550',
@@ -119,10 +119,10 @@ void main() {
       ),
     );
     expect(
-      find.bySemanticsLabel(RegExp('Ronda 2 de 5, piloto: 95 bolivianos')),
+      find.bySemanticsLabel(RegExp('Ronda 2 de 5, operador: 95 bolivianos')),
       findsOneWidget,
     );
-    expect(find.text('R2 · PILOTO'), findsOneWidget);
+    expect(find.text('R2 · OPERADOR'), findsOneWidget);
     semantica.dispose();
   });
 
@@ -139,7 +139,7 @@ void main() {
     await tester.pumpWidget(
       _envolver(
         const PostItOfertaCampo(
-          piloto: 'Rubén M.',
+          operador: 'Rubén M.',
           precioPorHectarea: '85',
           total: '7.650',
           elegido: true,

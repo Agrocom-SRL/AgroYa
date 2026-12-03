@@ -5,7 +5,7 @@ import '../../../ui/formato_marketplace.dart';
 import 'negociacion.dart';
 import 'negociacion_repositorios.dart';
 
-/// Las solicitudes que el piloto ya vio, para avisar solo de las nuevas.
+/// Las solicitudes que el operador ya vio, para avisar solo de las nuevas.
 abstract interface class SolicitudesVistasStore {
   /// `null` si nunca se guardó nada (primer uso).
   Future<Set<int>?> leer();
@@ -28,7 +28,7 @@ class SolicitudesVistasLocal implements SolicitudesVistasStore {
     : _preferencias = preferencias ?? SharedPreferences.getInstance();
 
   final Future<SharedPreferences> _preferencias;
-  static const _clave = 'piloto_solicitudes_vistas';
+  static const _clave = 'operador_solicitudes_vistas';
 
   @override
   Future<Set<int>?> leer() async {
@@ -45,7 +45,7 @@ class SolicitudesVistasLocal implements SolicitudesVistasStore {
 }
 
 /// Avisa con una notificación local cuando aparecen solicitudes nuevas en
-/// las zonas que el piloto pidió seguir. Corre al abrir o refrescar el mapa:
+/// las zonas que el operador pidió seguir. Corre al abrir o refrescar el mapa:
 /// no hay un servicio en segundo plano ni una cuenta de push (ADR 0016).
 ///
 /// La primera vez solo registra lo que ya hay, para no avisar de todo el

@@ -24,8 +24,8 @@ void main() {
     for (final m in patron.allMatches(archivo.readAsStringSync())) {
       final ruta = m.group(1)!;
       if (ruta.startsWith('dart:')) continue;
-      if (ruta.startsWith('package:agrocom_field/')) {
-        resultado.add(ruta.substring('package:agrocom_field/'.length));
+      if (ruta.startsWith('package:agroya/')) {
+        resultado.add(ruta.substring('package:agroya/'.length));
       } else if (!ruta.startsWith('package:')) {
         final destino = archivo.uri.resolve(ruta).toFilePath();
         resultado.add(destino.substring(lib.path.length + 1));
@@ -39,7 +39,7 @@ void main() {
   List<File> de(String carpeta) =>
       archivos.where((f) => relativa(f).startsWith('$carpeta/')).toList();
 
-  const flavors = ['cliente', 'piloto'];
+  const flavors = ['cliente', 'operador'];
 
   for (final flavor in flavors) {
     test('lib/$flavor no importa a otro flavor', () {

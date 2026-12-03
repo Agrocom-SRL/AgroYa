@@ -9,7 +9,7 @@ import '../../../nucleo/ui/tokens_campo.dart';
 import '../domain/solicitud.dart';
 
 /// Una solicitud en «Mis solicitudes»: la tarjeta con foto y estado del
-/// catálogo (`TarjetaFotoEstadoCampo`, la misma de las listas del piloto).
+/// catálogo (`TarjetaFotoEstadoCampo`, la misma de las listas del operador).
 ///
 /// - Arriba: la foto del cultivo, el lote, dónde queda, el cultivo y la
 ///   superficie (cada dato con su ícono) y la pastilla del estado. «3
@@ -35,8 +35,8 @@ class TarjetaSolicitud extends StatelessWidget {
     final total = FormatoMarketplace.bs(
       (s.montoFinal ?? s.montoAcordado ?? s.totalEstimado),
     );
-    final conPiloto =
-        s.nombreProveedor != null && (s.estado.conPiloto || s.rescindida);
+    final conOperador =
+        s.nombreProveedor != null && (s.estado.conOperador || s.rescindida);
     final calificada =
         s.estado == EstadoSolicitud.calificada && s.puntajeDelCliente != null;
 
@@ -73,7 +73,7 @@ class TarjetaSolicitud extends StatelessWidget {
           iconoAgrocom: IconoAgrocomId.hectarea,
           texto: hectareas,
         ),
-        if (conPiloto)
+        if (conOperador)
           DetalleIconoCampo(
             icono: Icons.flight_takeoff_rounded,
             texto: s.nombreProveedor!,
@@ -108,7 +108,7 @@ class TarjetaSolicitud extends StatelessWidget {
         hectareas,
         l10n.uiEstado(etiquetaEstado),
         l10n.listaTotalSemantica(total),
-        if (conPiloto) s.nombreProveedor!,
+        if (conOperador) s.nombreProveedor!,
         if (calificada)
           l10n.solicitudesCalificasteEstrellas(s.puntajeDelCliente!),
       ].join(', '),

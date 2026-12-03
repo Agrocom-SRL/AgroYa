@@ -7,10 +7,10 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:agrocom_field/nucleo/legal/data/legal_demo.dart';
-import 'package:agrocom_field/nucleo/legal/data/legal_red.dart';
-import 'package:agrocom_field/nucleo/legal/domain/legal.dart';
-import 'package:agrocom_field/nucleo/legal/presentation/legal_cubit.dart';
+import 'package:agroya/nucleo/legal/data/legal_demo.dart';
+import 'package:agroya/nucleo/legal/data/legal_red.dart';
+import 'package:agroya/nucleo/legal/domain/legal.dart';
+import 'package:agroya/nucleo/legal/presentation/legal_cubit.dart';
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 

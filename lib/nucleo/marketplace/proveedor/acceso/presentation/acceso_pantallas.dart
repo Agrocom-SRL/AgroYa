@@ -13,11 +13,11 @@ import '../../../ui/campo_formulario_marketplace.dart';
 import '../../../ui/marketplace_ui.dart';
 import '../domain/acceso_proveedor.dart';
 import 'acceso_cubit.dart';
-import 'lienzo_acceso_piloto.dart';
-import 'portada_piloto_pantalla.dart';
+import 'lienzo_acceso_operador.dart';
+import 'portada_operador_pantalla.dart';
 import 'registro_proveedor_pantalla.dart';
 
-/// La puerta de la app real del piloto: mientras no hay
+/// La puerta de la app real del operador: mientras no hay
 /// sesión muestra el ingreso; con sesión, [construir] arma la superficie.
 class PuertaAcceso extends StatefulWidget {
   const PuertaAcceso({
@@ -37,8 +37,8 @@ class PuertaAcceso extends StatefulWidget {
   /// antes de operar (ADR 0004).
   final String? nota;
 
-  /// Antes del ingreso muestra la portada del piloto («Qué puedes hacer como
-  /// piloto»). Se ve una vez por arranque, mientras no hay sesión.
+  /// Antes del ingreso muestra la portada del operador («Qué puedes hacer como
+  /// operador»). Se ve una vez por arranque, mientras no hay sesión.
   final bool conPortada;
 
   @override
@@ -60,7 +60,7 @@ class _PuertaAccesoState extends State<PuertaAcceso> {
         AccesoVerificando() => const Scaffold(
           body: Center(child: CircularProgressIndicator()),
         ),
-        AccesoSinSesion() when _verPortada => PortadaPilotoPantalla(
+        AccesoSinSesion() when _verPortada => PortadaOperadorPantalla(
           alEntrar: () => setState(() => _verPortada = false),
           // El alta se abre sobre el ingreso: «Ya tienes una cuenta» y el
           // cierre del registro vuelven al ingreso, no a la portada.
@@ -91,11 +91,11 @@ class _PuertaAccesoState extends State<PuertaAcceso> {
   }
 }
 
-/// Ingreso del piloto con el lenguaje del ingreso del cliente: la marca con
-/// el distintivo «Piloto», el título, usuario y contraseña en campos del
+/// Ingreso del operador con el lenguaje del ingreso del cliente: la marca con
+/// el distintivo «Operador», el título, usuario y contraseña en campos del
 /// catálogo y una sola acción principal. Requiere red: si falla, el aviso
 /// dice por qué (sin señal va como alerta con su ícono) y lo escrito se
-/// conserva. Debajo, «Olvidé mi contraseña» y el alta del piloto.
+/// conserva. Debajo, «Olvidé mi contraseña» y el alta del operador.
 class IngresoProveedorPantalla extends StatefulWidget {
   const IngresoProveedorPantalla({
     required this.estado,
@@ -160,7 +160,7 @@ class _IngresoProveedorPantallaState extends State<IngresoProveedorPantalla> {
       ),
       foregroundColor: paleta.acentoTexto,
     );
-    return LienzoAccesoPiloto(
+    return LienzoAccesoOperador(
       child: Form(
         key: _clave,
         autovalidateMode: _intentado
@@ -261,7 +261,7 @@ class _IngresoProveedorPantallaState extends State<IngresoProveedorPantalla> {
                     crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
                       Text(
-                        l10n.accesoPrimeraVezAgrocom,
+                        l10n.accesoPrimeraVezAgroya,
                         style: texto.bodyMedium?.copyWith(
                           color: paleta.textoSecundario,
                         ),

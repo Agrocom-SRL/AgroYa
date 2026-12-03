@@ -1,6 +1,6 @@
 import '../marketplace/dominio/dominio.dart';
 
-/// Mapeo de una calificación recibida, el mismo en las dos apps: el piloto
+/// Mapeo de una calificación recibida, el mismo en las dos apps: el operador
 /// lee las suyas de `GET /api/calificaciones/recibidas` (esquema
 /// `Calificacion`) y el cliente sus reseñas de `GET
 /// /api/clientes/mi/calificaciones` (esquema `ResenaDelCliente`, ADR 0051

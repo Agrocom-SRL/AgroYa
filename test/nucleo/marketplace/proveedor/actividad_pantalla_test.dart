@@ -1,13 +1,13 @@
-// «Hectáreas y zonas» del piloto: el gráfico de hectáreas por mes usa las
+// «Hectáreas y zonas» del operador: el gráfico de hectáreas por mes usa las
 // barras bajas del catálogo (`BarrasMesCampo`, las de «Mis solicitudes»),
 // con el valor sobre cada mes y sin la librería de gráficos.
 
-import 'package:agrocom_field/l10n/app_localizations.dart';
-import 'package:agrocom_field/nucleo/marketplace/dominio/dominio.dart';
-import 'package:agrocom_field/nucleo/marketplace/proveedor/perfil/presentation/actividad_pantalla.dart';
-import 'package:agrocom_field/nucleo/ui/componentes/barras_mes_campo.dart';
-import 'package:agrocom_field/nucleo/ui/paleta_campo.dart';
-import 'package:agrocom_field/nucleo/ui/tema_campo.dart';
+import 'package:agroya/l10n/app_localizations.dart';
+import 'package:agroya/nucleo/marketplace/dominio/dominio.dart';
+import 'package:agroya/nucleo/marketplace/proveedor/perfil/presentation/actividad_pantalla.dart';
+import 'package:agroya/nucleo/ui/componentes/barras_mes_campo.dart';
+import 'package:agroya/nucleo/ui/paleta_campo.dart';
+import 'package:agroya/nucleo/ui/tema_campo.dart';
 import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

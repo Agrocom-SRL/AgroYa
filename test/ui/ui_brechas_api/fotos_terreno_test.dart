@@ -1,13 +1,13 @@
 // Fotos del terreno: la galería del cliente (hasta 8, compresión, subida con
-// reintento) y la tira que ve el piloto en la solicitud abierta.
+// reintento) y la tira que ve el operador en la solicitud abierta.
 
-import 'package:agrocom_field/l10n/app_localizations_es.dart';
-import 'package:agrocom_field/nucleo/marketplace/dominio/dominio.dart';
-import 'package:agrocom_field/nucleo/marketplace/foto_preparador.dart';
-import 'package:agrocom_field/nucleo/marketplace/terrenos/fotos_terreno_repositorio.dart';
-import 'package:agrocom_field/nucleo/marketplace/terrenos/presentation/fotos_terreno_cubit.dart';
-import 'package:agrocom_field/nucleo/marketplace/terrenos/presentation/galeria_fotos_terreno.dart';
-import 'package:agrocom_field/nucleo/marketplace/terrenos/presentation/visor_fotos_terreno.dart';
+import 'package:agroya/l10n/app_localizations_es.dart';
+import 'package:agroya/nucleo/marketplace/dominio/dominio.dart';
+import 'package:agroya/nucleo/marketplace/foto_preparador.dart';
+import 'package:agroya/nucleo/marketplace/terrenos/fotos_terreno_repositorio.dart';
+import 'package:agroya/nucleo/marketplace/terrenos/presentation/fotos_terreno_cubit.dart';
+import 'package:agroya/nucleo/marketplace/terrenos/presentation/galeria_fotos_terreno.dart';
+import 'package:agroya/nucleo/marketplace/terrenos/presentation/visor_fotos_terreno.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -165,7 +165,7 @@ void main() {
       await montar(tester, _galeria(_cubit(_Inestable())..usarTerreno(7)));
       expect(find.text('Fotos del terreno'), findsOneWidget);
       expect(find.text('0/8'), findsOneWidget);
-      expect(find.textContaining('el piloto las ve'), findsOneWidget);
+      expect(find.textContaining('el operador las ve'), findsOneWidget);
       expect(find.byKey(const Key('fotos-terreno-agregar')), findsOneWidget);
     });
 
@@ -267,7 +267,7 @@ void main() {
     }, skip: saltarGolden != null);
   });
 
-  group('VisorFotosTerreno (piloto)', () {
+  group('VisorFotosTerreno (operador)', () {
     testWidgets('sin fotos lo dice', (tester) async {
       await montar(
         tester,

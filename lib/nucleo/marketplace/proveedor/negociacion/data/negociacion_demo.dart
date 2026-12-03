@@ -116,7 +116,7 @@ class AlmacenNegociacionDemo {
 
   void agregarOferta(OfertaNegociada nueva) => _ofertas = [nueva, ..._ofertas];
 
-  /// Sin ofertas hechas: el piloto que todavía no negoció.
+  /// Sin ofertas hechas: el operador que todavía no negoció.
   void vaciarOfertas() => _ofertas = [];
 
   List<MensajeChat> mensajesDe(int solicitudId) =>

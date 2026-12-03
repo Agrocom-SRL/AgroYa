@@ -1,4 +1,4 @@
-// Golden tests del flujo «Publicar solicitud» (handoff «DronAgro Cliente»,
+// Golden tests del flujo «Publicar solicitud» (handoff «AgroYa Cliente»,
 // 1f a 1h): cada paso y estado (también la hoja de días de la fecha abierta) en el claro del cliente (360x640 y 412x915) y
 // con el texto al 200 % (360x640), la confirmación, y el panel dividido de
 // iPad.
@@ -10,14 +10,14 @@
 import 'dart:async';
 import 'dart:io' show Platform;
 
-import 'package:agrocom_field/cliente/solicitar/domain/solicitud_repositorio.dart';
-import 'package:agrocom_field/cliente/solicitar/presentation/solicitar_cubit.dart';
-import 'package:agrocom_field/cliente/solicitar/presentation/solicitar_estado.dart';
-import 'package:agrocom_field/cliente/solicitar/presentation/solicitar_pantalla.dart';
-import 'package:agrocom_field/cliente/cuenta/domain/cuenta_repositorio.dart';
-import 'package:agrocom_field/nucleo/marketplace/dominio/dominio.dart';
-import 'package:agrocom_field/nucleo/ui/imagenes_campo.dart';
-import 'package:agrocom_field/nucleo/ui/paleta_campo.dart';
+import 'package:agroya/cliente/solicitar/domain/solicitud_repositorio.dart';
+import 'package:agroya/cliente/solicitar/presentation/solicitar_cubit.dart';
+import 'package:agroya/cliente/solicitar/presentation/solicitar_estado.dart';
+import 'package:agroya/cliente/solicitar/presentation/solicitar_pantalla.dart';
+import 'package:agroya/cliente/cuenta/domain/cuenta_repositorio.dart';
+import 'package:agroya/nucleo/marketplace/dominio/dominio.dart';
+import 'package:agroya/nucleo/ui/imagenes_campo.dart';
+import 'package:agroya/nucleo/ui/paleta_campo.dart';
 import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';

@@ -4,9 +4,9 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
-import 'package:agrocom_field/nucleo/camara/selector_imagen.dart';
-import 'package:agrocom_field/nucleo/evidencias/compresor_evidencia.dart';
-import 'package:agrocom_field/nucleo/marketplace/foto_preparador.dart';
+import 'package:agroya/nucleo/camara/selector_imagen.dart';
+import 'package:agroya/nucleo/evidencias/compresor_evidencia.dart';
+import 'package:agroya/nucleo/marketplace/foto_preparador.dart';
 
 /// Un PNG verde de 8 x 8 píxeles.
 final Uint8List fotoDePrueba = base64Decode(

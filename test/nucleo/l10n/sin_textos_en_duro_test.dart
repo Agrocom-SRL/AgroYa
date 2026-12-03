@@ -101,8 +101,8 @@ final tipo = 'cliente';
 const _literalesPermitidos = {
   'Agrocom',
   'AGROCOM',
-  'DronAgro',
-  'DronAgro Piloto',
+  'AgroYa',
+  'AgroYa Operador',
   'OpenStreetMap',
   'Bs',
 };
@@ -134,7 +134,7 @@ const _archivosExentos = <String, String>{
       'Parámetros del servicio de avatares (avataaars.io): son valores de '
       'la API, no texto de pantalla.',
   'lib/main_cliente.dart': 'Arranque: el título de marca «Agrocom».',
-  'lib/main_piloto.dart': 'Arranque: el título de marca «Agrocom».',
+  'lib/main_operador.dart': 'Arranque: el título de marca «Agrocom».',
 };
 
 /// Carpetas exentas, con su motivo.

@@ -2,17 +2,17 @@
 // directo sobre la foto (la marca y la barra de volver) llega a 4,5:1 aun
 // sobre el peor píxel posible de la foto (blanco puro), en todas las paletas.
 
-import 'package:agrocom_field/nucleo/ui/componentes/fondo_acceso_campo.dart';
-import 'package:agrocom_field/nucleo/ui/contraste_wcag.dart';
-import 'package:agrocom_field/nucleo/ui/paleta_campo.dart';
-import 'package:agrocom_field/nucleo/ui/sobre_foto_campo.dart';
+import 'package:agroya/nucleo/ui/componentes/fondo_acceso_campo.dart';
+import 'package:agroya/nucleo/ui/contraste_wcag.dart';
+import 'package:agroya/nucleo/ui/paleta_campo.dart';
+import 'package:agroya/nucleo/ui/sobre_foto_campo.dart';
 import 'package:flutter/painting.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 // `PaletaCampo.claro` no la usa ningún flavor (ver su documentación).
 const _paletas = {
   'claroCliente': PaletaCampo.claroCliente,
-  'claroPiloto': PaletaCampo.claroPiloto,
+  'claroOperador': PaletaCampo.claroOperador,
   'oscuro': PaletaCampo.oscuro,
 };
 

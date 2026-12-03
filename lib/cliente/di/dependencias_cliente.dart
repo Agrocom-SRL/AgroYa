@@ -134,8 +134,8 @@ class DependenciasCliente {
   /// Por defecto la sesión ya está iniciada y la app abre en el inicio. Con
   /// [primerUso] arranca como recién instalada: presentación, acceso y
   /// después el inicio (así corre `main_cliente.dart` en modo demo), y los
-  /// pilotos simulados responden: ofertan, contraofertan y contestan el chat.
-  /// Con [conSesion] sigue con los pilotos simulados pero ya dentro de la app
+  /// operadores simulados responden: ofertan, contraofertan y contestan el chat.
+  /// Con [conSesion] sigue con los operadores simulados pero ya dentro de la app
   /// (`SESION_DEMO`). Con [almacen] y [latencia] las pruebas fijan los datos y quitan la
   /// espera simulada.
   factory DependenciasCliente.demo({
@@ -154,10 +154,10 @@ class DependenciasCliente {
         ? PropiedadesDemo(solicitud, almacen: almacen)
         : PropiedadesDemo(solicitud, almacen: almacen, latencia: latencia);
     return DependenciasCliente(
-      // Sin latencia (la app demo) el piloto adjudicado lleva un avatar de
+      // Sin latencia (la app demo) el operador adjudicado lleva un avatar de
       // relleno en el contrato y el chat; nunca antes de adjudicar.
       solicitudes: latencia == null
-          ? SolicitudesDemo(almacen, fotoPiloto: avatarDemo)
+          ? SolicitudesDemo(almacen, fotoOperador: avatarDemo)
           : SolicitudesDemo(almacen, latencia: latencia),
       solicitud: solicitud,
       propiedades: propiedadesDemo,

@@ -609,7 +609,7 @@ class _Contacto extends StatelessWidget {
             child: Text(
               s.contactoNombre == null
                   ? l10n.trabajoClienteTitulo
-                  : l10n.contactoPilotoTitulo,
+                  : l10n.contactoOperadorTitulo,
               style: EscalaPaginaCampo.rotuloGrupo(context),
             ),
           ),

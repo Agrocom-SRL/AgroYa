@@ -1,7 +1,7 @@
-import 'package:agrocom_field/l10n/app_localizations.dart';
-import 'package:agrocom_field/nucleo/marketplace/dominio/dominio.dart';
-import 'package:agrocom_field/nucleo/marketplace/ui/mapa_expandible_campo.dart';
-import 'package:agrocom_field/nucleo/marketplace/ui/mapa_lote.dart';
+import 'package:agroya/l10n/app_localizations.dart';
+import 'package:agroya/nucleo/marketplace/dominio/dominio.dart';
+import 'package:agroya/nucleo/marketplace/ui/mapa_expandible_campo.dart';
+import 'package:agroya/nucleo/marketplace/ui/mapa_lote.dart';
 import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

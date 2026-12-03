@@ -1,10 +1,10 @@
 // Recorrido de acceso del cliente de punta a punta, con la app real y
 // repositorios demo sin latencia.
 
-import 'package:agrocom_field/cliente/acceso/data/acceso_demo.dart';
-import 'package:agrocom_field/cliente/acceso/presentation/splash_pantalla.dart';
-import 'package:agrocom_field/cliente/app_cliente.dart';
-import 'package:agrocom_field/nucleo/ui/componentes/componentes_campo.dart';
+import 'package:agroya/cliente/acceso/data/acceso_demo.dart';
+import 'package:agroya/cliente/acceso/presentation/splash_pantalla.dart';
+import 'package:agroya/cliente/app_cliente.dart';
+import 'package:agroya/nucleo/ui/componentes/componentes_campo.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -39,7 +39,7 @@ void main() {
     prepararTelefono(tester);
     await _abrir(tester);
     expect(find.byType(SplashPantalla), findsOneWidget);
-    expect(find.byType(LogoAgrocomCampo), findsOneWidget);
+    expect(find.byType(LogoAgroYa), findsOneWidget);
     await tester.pumpAndSettle();
     expect(find.byType(SplashPantalla), findsNothing);
     expect(find.text('Publica tu lote en el mapa'), findsOneWidget);
@@ -192,7 +192,7 @@ void main() {
     // Sin el correo de respaldo ni las dos casillas no se envía nada.
     expect(find.text('Escribe un correo de respaldo.'), findsOneWidget);
     expect(
-      find.text('Para usar DronAgro debes ser mayor de 18 años.'),
+      find.text('Para usar AgroYa debes ser mayor de 18 años.'),
       findsOneWidget,
     );
     expect(

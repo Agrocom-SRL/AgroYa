@@ -10,7 +10,7 @@ import '../../../nucleo/ui/colores_campo.dart';
 import '../../../nucleo/ui/componentes/encabezado_de_marca.dart';
 import '../../../nucleo/ui/componentes/hoja_inferior_campo.dart';
 import '../../../nucleo/ui/componentes/lista_de_capacidades.dart';
-import '../../../nucleo/ui/componentes/logo_agrocom_campo.dart';
+import '../../../nucleo/ui/componentes/logo_agroya.dart';
 import '../../../nucleo/ui/imagenes_campo.dart';
 import '../../../nucleo/ui/paleta_campo.dart';
 import '../../../nucleo/ui/sobre_foto_campo.dart';
@@ -512,7 +512,7 @@ class _SelloAgrocom extends StatelessWidget {
     crossAxisAlignment: CrossAxisAlignment.start,
     mainAxisSize: MainAxisSize.min,
     children: [
-      LogoAgrocomCampo(ancho: 112),
+      LogoAgroYa(ancho: 112, sobreOscuro: true),
       SizedBox(height: EspaciadoCampo.xs),
       DistintivoRol(rol: RolApp.cliente, sobreFoto: true),
     ],

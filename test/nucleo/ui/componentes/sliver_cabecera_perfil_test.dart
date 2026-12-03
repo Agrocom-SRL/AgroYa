@@ -1,15 +1,15 @@
-import 'package:agrocom_field/l10n/app_localizations.dart';
-import 'package:agrocom_field/nucleo/ui/ajustes/menu_configuracion_campo.dart';
-import 'package:agrocom_field/nucleo/ui/componentes/componentes_campo.dart';
-import 'package:agrocom_field/nucleo/ui/paleta_campo.dart';
-import 'package:agrocom_field/nucleo/ui/tema_campo.dart';
+import 'package:agroya/l10n/app_localizations.dart';
+import 'package:agroya/nucleo/ui/ajustes/menu_configuracion_campo.dart';
+import 'package:agroya/nucleo/ui/componentes/componentes_campo.dart';
+import 'package:agroya/nucleo/ui/paleta_campo.dart';
+import 'package:agroya/nucleo/ui/tema_campo.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 const _avatar = Key('avatar');
 const _nombre = 'Rodrigo Fernández Aguilera';
-const _detalle = 'Piloto · Independiente';
+const _detalle = 'Operador · Independiente';
 
 Widget _avatarDePrueba() => const SizedBox(key: _avatar, width: 88, height: 88);
 

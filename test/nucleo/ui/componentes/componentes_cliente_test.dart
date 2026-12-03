@@ -1,17 +1,17 @@
-// Átomos y moléculas del sistema visual del cliente (handoff «DronAgro
+// Átomos y moléculas del sistema visual del cliente (handoff «AgroYa
 // Cliente») montados con el tema del flavor `cliente`, y lo que cambia (o
-// no) con el tema del `piloto`.
+// no) con el tema del `operador`.
 
-import 'package:agrocom_field/l10n/app_localizations.dart';
-import 'package:agrocom_field/nucleo/flavor.dart';
-import 'package:agrocom_field/nucleo/marketplace/demo/avatar_demo.dart';
-import 'package:agrocom_field/nucleo/marketplace/ui/marketplace_ui.dart';
-import 'package:agrocom_field/nucleo/marketplace/ui/campo_formulario_marketplace.dart';
-import 'package:agrocom_field/nucleo/ui/componentes/componentes_campo.dart';
-import 'package:agrocom_field/nucleo/ui/imagenes_campo.dart';
-import 'package:agrocom_field/nucleo/ui/paleta_campo.dart';
-import 'package:agrocom_field/nucleo/ui/tema_campo.dart';
-import 'package:agrocom_field/nucleo/ui/tokens_campo.dart';
+import 'package:agroya/l10n/app_localizations.dart';
+import 'package:agroya/nucleo/flavor.dart';
+import 'package:agroya/nucleo/marketplace/demo/avatar_demo.dart';
+import 'package:agroya/nucleo/marketplace/ui/marketplace_ui.dart';
+import 'package:agroya/nucleo/marketplace/ui/campo_formulario_marketplace.dart';
+import 'package:agroya/nucleo/ui/componentes/componentes_campo.dart';
+import 'package:agroya/nucleo/ui/imagenes_campo.dart';
+import 'package:agroya/nucleo/ui/paleta_campo.dart';
+import 'package:agroya/nucleo/ui/tema_campo.dart';
+import 'package:agroya/nucleo/ui/tokens_campo.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -58,11 +58,11 @@ void main() {
       expect(tester.getSize(find.byType(FilledButton)).width, 800 - 32);
     });
 
-    testWidgets('en el piloto sigue siendo una píldora', (tester) async {
+    testWidgets('en el operador sigue siendo una píldora', (tester) async {
       await tester.pumpWidget(
         _app(
           BotonPrimarioCampo(texto: 'Guardar', onPressed: () {}),
-          flavor: Flavor.piloto,
+          flavor: Flavor.operador,
         ),
       );
       final forma =
@@ -153,10 +153,10 @@ void main() {
     });
 
     testWidgets('lo visible es compacto y el área táctil llega a 48 en el '
-        'cliente y a 56 en el piloto', (tester) async {
+        'cliente y a 56 en el operador', (tester) async {
       for (final (flavor, tactil) in [
         (Flavor.cliente, ObjetivoTactilCampo.minimo),
-        (Flavor.piloto, ObjetivoTactilCampo.guantes),
+        (Flavor.operador, ObjetivoTactilCampo.guantes),
       ]) {
         var toques = 0;
         await tester.pumpWidget(

@@ -14,7 +14,7 @@ import '../../solicitar/presentation/textos_errores_solicitud.dart';
 import '../../../nucleo/ui/componentes/componentes_campo.dart';
 
 /// Precio por hectárea que el cliente escribió en la hoja, con la
-/// justificación opcional que verá el piloto. El total no forma parte de lo
+/// justificación opcional que verá el operador. El total no forma parte de lo
 /// escrito: se calcula y se muestra de solo lectura.
 typedef PrecioEscrito = ({Decimal precio, String? justificacion});
 

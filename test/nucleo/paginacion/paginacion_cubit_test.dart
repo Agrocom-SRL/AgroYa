@@ -1,9 +1,9 @@
 import 'dart:async';
 
-import 'package:agrocom_field/nucleo/marketplace/dominio/falla.dart';
-import 'package:agrocom_field/nucleo/paginacion/pagina_demo.dart';
-import 'package:agrocom_field/nucleo/paginacion/pagina_de.dart';
-import 'package:agrocom_field/nucleo/paginacion/paginacion_cubit.dart';
+import 'package:agroya/nucleo/marketplace/dominio/falla.dart';
+import 'package:agroya/nucleo/paginacion/pagina_demo.dart';
+import 'package:agroya/nucleo/paginacion/pagina_de.dart';
+import 'package:agroya/nucleo/paginacion/paginacion_cubit.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Servidor falso de tres páginas de dos elementos: `desde` es el número de

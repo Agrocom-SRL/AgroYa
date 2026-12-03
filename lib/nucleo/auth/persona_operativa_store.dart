@@ -2,7 +2,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 /// `persona_id` de `UsuarioCampo` (`POST /api/auth/token`, ver
 /// `docs/api/openapi.yaml`) — la persona operativa del módulo `Personal` que
-/// HU-05 necesita para completar `AperturaSesion.piloto_id`. Nullable: no
+/// HU-05 necesita para completar `AperturaSesion.operador_id`. Nullable: no
 /// todo usuario logueado tiene una persona operativa enlazada. Mismo
 /// mecanismo de almacenamiento que [TokenStore]/[DispositivoStore].
 abstract class PersonaOperativaStore {

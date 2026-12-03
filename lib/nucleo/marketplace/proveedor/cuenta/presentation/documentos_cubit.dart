@@ -79,7 +79,7 @@ class DocumentosEstado {
   );
 }
 
-/// La lista fija de documentos del piloto (selfie, cédula anverso y cédula
+/// La lista fija de documentos del operador (selfie, cédula anverso y cédula
 /// reverso, las tres obligatorias) con lo ya enviado al servidor. La foto se
 /// comprime a menos de 300 KB y vive solo en memoria hasta que se sube: no se
 /// guarda en disco ni en `drift`, ni se escribe en logs (ADR 0024, punto 7).

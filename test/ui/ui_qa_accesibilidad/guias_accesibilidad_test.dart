@@ -3,16 +3,16 @@
 // etiqueta semántica en cada control y contraste de texto.
 //
 // Recorre cada pestaña de la demo, en claro y oscuro (cliente) o en modo
-// campo (piloto), con texto al 100 % y al 200 %.
+// campo (operador), con texto al 100 % y al 200 %.
 
-import 'package:agrocom_field/cliente/app_cliente.dart';
-import 'package:agrocom_field/cliente/ofertas/presentation/ofertas_pantalla.dart';
-import 'package:agrocom_field/cliente/chat/presentation/chat_pantalla.dart';
-import 'package:agrocom_field/cliente/seguimiento/presentation/seguimiento_pantalla.dart';
-import 'package:agrocom_field/cliente/solicitudes/presentation/solicitud_detalle_pantalla.dart';
-import 'package:agrocom_field/nucleo/marketplace/ui/mapa_lote.dart';
-import 'package:agrocom_field/piloto/app_piloto_demo.dart';
-import 'package:agrocom_field/piloto/di/dependencias_piloto.dart';
+import 'package:agroya/cliente/app_cliente.dart';
+import 'package:agroya/cliente/ofertas/presentation/ofertas_pantalla.dart';
+import 'package:agroya/cliente/chat/presentation/chat_pantalla.dart';
+import 'package:agroya/cliente/seguimiento/presentation/seguimiento_pantalla.dart';
+import 'package:agroya/cliente/solicitudes/presentation/solicitud_detalle_pantalla.dart';
+import 'package:agroya/nucleo/marketplace/ui/mapa_lote.dart';
+import 'package:agroya/operador/app_operador_demo.dart';
+import 'package:agroya/operador/di/dependencias_operador.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -75,11 +75,11 @@ void main() {
         );
       }
 
-      testWidgets('piloto campo $nombre: pestañas', (tester) async {
+      testWidgets('operador campo $nombre: pestañas', (tester) async {
         final semantica = tester.ensureSemantics();
         await _preparar(tester, tamano, escala);
         await tester.pumpWidget(
-          AppPilotoDemo(dependencias: DependenciasPiloto.demo()),
+          AppOperadorDemo(dependencias: DependenciasOperador.demo()),
         );
         await asentar(tester, veces: 12);
         // Abre en el mapa: también se audita antes de cambiar de pestaña.

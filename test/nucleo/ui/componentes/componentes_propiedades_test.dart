@@ -1,19 +1,19 @@
-// Piezas de Propiedades y Agregar propiedad (handoff «DronAgro Cliente», 1d y
+// Piezas de Propiedades y Agregar propiedad (handoff «AgroYa Cliente», 1d y
 // 1e) montadas con el tema del flavor `cliente`: cabecera verde,
 // fila con foto, campo de selección, campo con sufijo y
 // los dos mapas de puntos.
 
-import 'package:agrocom_field/l10n/app_localizations.dart';
-import 'package:agrocom_field/nucleo/flavor.dart';
-import 'package:agrocom_field/nucleo/marketplace/dominio/dominio.dart';
-import 'package:agrocom_field/nucleo/marketplace/ui/campo_formulario_marketplace.dart';
-import 'package:agrocom_field/nucleo/marketplace/ui/mapa_lote.dart';
-import 'package:agrocom_field/nucleo/marketplace/ui/mapa_punto_central_campo.dart';
-import 'package:agrocom_field/nucleo/marketplace/ui/mapa_puntos_campo.dart';
-import 'package:agrocom_field/nucleo/ui/componentes/componentes_campo.dart';
-import 'package:agrocom_field/nucleo/ui/imagenes_campo.dart';
-import 'package:agrocom_field/nucleo/ui/paleta_campo.dart';
-import 'package:agrocom_field/nucleo/ui/tema_campo.dart';
+import 'package:agroya/l10n/app_localizations.dart';
+import 'package:agroya/nucleo/flavor.dart';
+import 'package:agroya/nucleo/marketplace/dominio/dominio.dart';
+import 'package:agroya/nucleo/marketplace/ui/campo_formulario_marketplace.dart';
+import 'package:agroya/nucleo/marketplace/ui/mapa_lote.dart';
+import 'package:agroya/nucleo/marketplace/ui/mapa_punto_central_campo.dart';
+import 'package:agroya/nucleo/marketplace/ui/mapa_puntos_campo.dart';
+import 'package:agroya/nucleo/ui/componentes/componentes_campo.dart';
+import 'package:agroya/nucleo/ui/imagenes_campo.dart';
+import 'package:agroya/nucleo/ui/paleta_campo.dart';
+import 'package:agroya/nucleo/ui/tema_campo.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

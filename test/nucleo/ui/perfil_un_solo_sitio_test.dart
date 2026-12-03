@@ -3,18 +3,18 @@
 // configuración de la app). Recorre los dos flavors con la demo y cuenta
 // cada destino en los dos lugares.
 
-import 'package:agrocom_field/cliente/app_cliente.dart';
-import 'package:agrocom_field/cliente/demo/almacen_demo_cliente.dart';
-import 'package:agrocom_field/cliente/di/dependencias_cliente.dart';
-import 'package:agrocom_field/nucleo/marketplace/proveedor/demo/almacen_demo_proveedor.dart';
-import 'package:agrocom_field/nucleo/marketplace/proveedor/di/dependencias_proveedor.dart';
-import 'package:agrocom_field/nucleo/marketplace/proveedor/negociacion/data/negociacion_demo.dart';
-import 'package:agrocom_field/nucleo/marketplace/proveedor/negociacion/di/dependencias_negociacion.dart';
-import 'package:agrocom_field/nucleo/ui/ajustes/menu_configuracion_campo.dart';
-import 'package:agrocom_field/nucleo/ui/componentes/componentes_campo.dart';
-import 'package:agrocom_field/nucleo/ui/tema_visual/tema_visual_cubit.dart';
-import 'package:agrocom_field/piloto/app_piloto_demo.dart';
-import 'package:agrocom_field/piloto/di/dependencias_piloto.dart';
+import 'package:agroya/cliente/app_cliente.dart';
+import 'package:agroya/cliente/demo/almacen_demo_cliente.dart';
+import 'package:agroya/cliente/di/dependencias_cliente.dart';
+import 'package:agroya/nucleo/marketplace/proveedor/demo/almacen_demo_proveedor.dart';
+import 'package:agroya/nucleo/marketplace/proveedor/di/dependencias_proveedor.dart';
+import 'package:agroya/nucleo/marketplace/proveedor/negociacion/data/negociacion_demo.dart';
+import 'package:agroya/nucleo/marketplace/proveedor/negociacion/di/dependencias_negociacion.dart';
+import 'package:agroya/nucleo/ui/ajustes/menu_configuracion_campo.dart';
+import 'package:agroya/nucleo/ui/componentes/componentes_campo.dart';
+import 'package:agroya/nucleo/ui/tema_visual/tema_visual_cubit.dart';
+import 'package:agroya/operador/app_operador_demo.dart';
+import 'package:agroya/operador/di/dependencias_operador.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -26,7 +26,7 @@ const _configuracion = {
   'Notificaciones',
   'Huella o rostro',
   'Permisos del teléfono',
-  'Acerca de DronAgro',
+  'Acerca de AgroYa',
 };
 
 /// Lo propio de la cuenta: va solo en la página del perfil.
@@ -76,7 +76,7 @@ Future<({List<String> perfil, List<String> menu})> _recorrer(
   return (perfil: perfil, menu: menu);
 }
 
-/// Sin `pumpAndSettle`: el mapa del piloto programa cuadros sin fin.
+/// Sin `pumpAndSettle`: el mapa del operador programa cuadros sin fin.
 Future<void> _asentar(WidgetTester tester) async {
   for (var i = 0; i < 12; i++) {
     await tester.pump(const Duration(milliseconds: 100));
@@ -119,11 +119,11 @@ void main() {
     expect(r.perfil, contains('Contactos de referencia'));
   });
 
-  testWidgets('piloto: cada destino aparece una sola vez', (tester) async {
+  testWidgets('operador: cada destino aparece una sola vez', (tester) async {
     final r = await _recorrer(
       tester,
-      AppPilotoDemo(
-        dependencias: DependenciasPiloto.demo(
+      AppOperadorDemo(
+        dependencias: DependenciasOperador.demo(
           proveedor: DependenciasProveedor.demo(
             AlmacenDemoProveedor(),
             negociacion: DependenciasNegociacion.demo(

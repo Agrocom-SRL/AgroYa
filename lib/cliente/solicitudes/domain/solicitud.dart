@@ -6,19 +6,19 @@ import '../../../nucleo/marketplace/dominio/dominio.dart';
 /// decide cada transición; la app solo lo muestra.
 enum EstadoSolicitud {
   borrador('Borrador', 'Todavía no está publicada.'),
-  abierta('Buscando piloto', 'Los pilotos ya pueden ver tu solicitud.'),
-  conOfertas('Buscando piloto', 'Ya tienes ofertas para comparar.'),
+  abierta('Buscando operador', 'Los operadores ya pueden ver tu solicitud.'),
+  conOfertas('Buscando operador', 'Ya tienes ofertas para comparar.'),
   adjudicada(
     'Contrato adjudicado',
     'Acuerda en persona cómo trabajar el lote.',
   ),
   enEjecucion(
     'Contrato en ejecución',
-    'Coordina con tu piloto por el chat. Márcalo terminado al final.',
+    'Coordina con tu operador por el chat. Márcalo terminado al final.',
   ),
   finalizada(
     'Trabajo terminado',
-    'Marcaste el trabajo como terminado. Califica al piloto.',
+    'Marcaste el trabajo como terminado. Califica al operador.',
   ),
   calificada('Calificada', 'Gracias por calificar el servicio.'),
   disputada('En reclamo', 'Soporte está revisando el caso.'),
@@ -44,8 +44,8 @@ enum EstadoSolicitud {
     calificada || expirada || cancelada => false,
   };
 
-  /// Ya hay piloto elegido: aparecen el chat y el seguimiento.
-  bool get conPiloto => switch (this) {
+  /// Ya hay operador elegido: aparecen el chat y el seguimiento.
+  bool get conOperador => switch (this) {
     adjudicada || enEjecucion || finalizada || calificada || disputada => true,
     _ => false,
   };
@@ -72,7 +72,7 @@ enum EstadoSolicitud {
 /// Quién rescindió el contrato (`rescindida_por`).
 enum RescindidaPor {
   cliente('Tú'),
-  proveedor('El piloto');
+  proveedor('El operador');
 
   const RescindidaPor(this.etiqueta);
   final String etiqueta;
@@ -164,22 +164,22 @@ class Solicitud {
   /// Estrellas que el cliente dio al proveedor, si ya calificó.
   final int? puntajeDelCliente;
 
-  /// Nombre del piloto o proveedor adjudicado, cuando se conoce.
+  /// Nombre del operador o proveedor adjudicado, cuando se conoce.
   final String? nombreProveedor;
 
-  /// Foto de perfil del piloto adjudicado. Solo existe después de adjudicar
-  /// (antes el cliente no ve la foto del piloto); hoy la llena solo el modo
+  /// Foto de perfil del operador adjudicado. Solo existe después de adjudicar
+  /// (antes el cliente no ve la foto del operador); hoy la llena solo el modo
   /// demo (`docs/gestion/brechas-api.md`).
   final String? fotoProveedorUrl;
 
   /// Cuántas ofertas vigentes tiene; solo lo informa la lista de ofertas.
   final int? ofertasVigentes;
 
-  /// Celular del piloto adjudicado; el servidor lo entrega solo después de
+  /// Celular del operador adjudicado; el servidor lo entrega solo después de
   /// adjudicar.
   final String? telefonoProveedor;
 
-  /// Dron del piloto adjudicado («Marca Modelo»), si el servidor lo informa.
+  /// Dron del operador adjudicado («Marca Modelo»), si el servidor lo informa.
   final String? dronProveedor;
 
   /// Quién rescindió el contrato; nulo si no se rescindió.
@@ -192,7 +192,7 @@ class Solicitud {
   bool get rescindida =>
       estado == EstadoSolicitud.cancelada && rescindidaPor != null;
 
-  /// Se puede calificar al piloto: el servicio terminó o el contrato se
+  /// Se puede calificar al operador: el servicio terminó o el contrato se
   /// rescindió.
   bool get calificable => estado == EstadoSolicitud.finalizada || rescindida;
 
@@ -301,19 +301,19 @@ List<HitoSolicitud> lineaDeTiempo(Solicitud s) {
       ? EstadoHito.hecho
       : EstadoHito.pendiente;
 
-  final proveedor = s.nombreProveedor ?? 'El piloto';
+  final proveedor = s.nombreProveedor ?? 'El operador';
   return [
     HitoSolicitud(
       clave: 'publicada',
       estado: de(0),
       titulo: 'Solicitud publicada',
-      detalle: 'Los pilotos de la zona ven tu precio por hectárea.',
+      detalle: 'Los operadores de la zona ven tu precio por hectárea.',
       momento: s.publicadaEn ?? s.momentoDe(EstadoSolicitud.abierta),
     ),
     HitoSolicitud(
       clave: 'ofertas',
       estado: de(1),
-      titulo: 'Ofertas de pilotos',
+      titulo: 'Ofertas de operadores',
       detalle:
           'Aceptan tu precio o proponen el suyo. Compara y elige a quien '
           'prefieras.',
@@ -333,21 +333,21 @@ List<HitoSolicitud> lineaDeTiempo(Solicitud s) {
       estado: de(3),
       titulo: 'Contrato en ejecución',
       detalle:
-          'Coordina con el piloto por el chat. Márcalo terminado al final.',
+          'Coordina con el operador por el chat. Márcalo terminado al final.',
       momento: s.momentoDe(EstadoSolicitud.enEjecucion),
     ),
     HitoSolicitud(
       clave: 'finalizada',
       estado: de(4),
       titulo: 'Trabajo terminado',
-      detalle: 'El piloto terminó. Paga lo acordado fuera de la app.',
+      detalle: 'El operador terminó. Paga lo acordado fuera de la app.',
       momento: s.momentoDe(EstadoSolicitud.finalizada),
     ),
     HitoSolicitud(
       clave: 'calificada',
       estado: de(5),
       titulo: 'Calificación',
-      detalle: 'Cuenta cómo te fue con el piloto.',
+      detalle: 'Cuenta cómo te fue con el operador.',
       momento: s.momentoDe(EstadoSolicitud.calificada),
     ),
   ];

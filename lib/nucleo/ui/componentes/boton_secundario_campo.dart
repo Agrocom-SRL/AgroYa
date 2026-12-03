@@ -7,9 +7,9 @@ import 'contenido_envio_campo.dart';
 /// Átomo «botón secundario»: contorno sin relleno, junto a un
 /// `BotonPrimarioCampo` o dentro de una tarjeta («Comparar ofertas →»).
 ///
-/// Medidas y tono salen del [TemaCampo]: en el `piloto`, píldora de 56 con el
+/// Medidas y tono salen del [TemaCampo]: en el `operador`, píldora de 56 con el
 /// texto principal y un borde tenue; en el `cliente`, alto 48, radio 16,
-/// borde de 1,5 y texto 15/700 en el acento (handoff «DronAgro Cliente»).
+/// borde de 1,5 y texto 15/700 en el acento (handoff «AgroYa Cliente»).
 /// El alto es un mínimo: con el texto escalado al 200 % el botón crece.
 class BotonSecundarioCampo extends StatelessWidget {
   const BotonSecundarioCampo({
@@ -34,7 +34,7 @@ class BotonSecundarioCampo extends StatelessWidget {
 
   /// Texto y borde en el acento (verde) aunque el flavor use el secundario
   /// neutro: las acciones secundarias del mercado y del trabajo en el lote
-  /// del piloto. Nulo = lo que diga `TemaCampo.secundarioEnAcento`.
+  /// del operador. Nulo = lo que diga `TemaCampo.secundarioEnAcento`.
   final bool? enAcento;
 
   /// Hay un envío en curso (rechazar una oferta, retirarla): deshabilita el

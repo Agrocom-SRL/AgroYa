@@ -96,7 +96,7 @@ class _VistaState extends State<_Vista> {
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                // La cabecera de pasto de las páginas del piloto (sólida en
+                // La cabecera de pasto de las páginas del operador (sólida en
                 // el oscuro de campo), con solo el título en la banda.
                 CabeceraVerdeCampo(
                   titulo:
@@ -104,7 +104,7 @@ class _VistaState extends State<_Vista> {
                       l10n.proveedorNegociacionSolicitud,
                   alVolver: () => Navigator.of(context).maybePop(),
                   etiquetaVolver: l10n.proveedorNegociacionVolver,
-                  ladoVolver: ladoTactilPiloto(context),
+                  ladoVolver: ladoTactilOperador(context),
                   conPasto: true,
                 ),
                 Expanded(
@@ -208,10 +208,10 @@ class _Contenido extends StatelessWidget {
       const SizedBox(height: EspaciadoCampo.l),
       _Precio(solicitud: s),
       const SizedBox(height: EspaciadoCampo.xl),
-      _Titulo(l10n.pilotoDetalleQuePide),
+      _Titulo(l10n.operadorDetalleQuePide),
       _QuePide(solicitud: s),
       const SizedBox(height: EspaciadoCampo.xl),
-      _Titulo(l10n.pilotoDetalleElTerreno),
+      _Titulo(l10n.operadorDetalleElTerreno),
       _Terreno(solicitud: s),
       const SizedBox(height: EspaciadoCampo.l),
       if (cargandoDetalle)
@@ -311,7 +311,7 @@ class _Contenido extends StatelessWidget {
                         ),
                       ),
                       // Volver y ampliar: círculos de 56, el objetivo táctil
-                      // del piloto con guantes, también en el modo campo.
+                      // del operador con guantes, también en el modo campo.
                       SafeArea(
                         child: Padding(
                           padding: const EdgeInsets.all(EspaciadoCampo.m),
@@ -380,7 +380,7 @@ class _Precio extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                l10n.pilotoOfertarPrecioCliente,
+                l10n.operadorOfertarPrecioCliente,
                 style: EscalaPaginaCampo.rotuloGrupo(context),
               ),
               const SizedBox(height: EspaciadoCampo.xs),
@@ -603,13 +603,13 @@ class _QuePide extends StatelessWidget {
       filas: [
         _FilaDato(
           icono: Icons.crop_square_rounded,
-          etiqueta: l10n.pilotoDetalleSuperficie,
+          etiqueta: l10n.operadorDetalleSuperficie,
           valor: FormatoMarketplace.hectareas(s.hectareas),
         ),
         if (cultivo != null)
           _FilaDato(
             icono: Icons.grass_rounded,
-            etiqueta: l10n.pilotoDetalleCultivo,
+            etiqueta: l10n.operadorDetalleCultivo,
             valor: cultivo,
           ),
         if (s.tipoAplicacion != null)
@@ -770,7 +770,7 @@ class _Pie extends StatelessWidget {
       );
       final ofertar = BotonPrimarioCampo(
         key: const ValueKey('detalle-ofertar'),
-        texto: l10n.pilotoDetalleOfertar,
+        texto: l10n.operadorDetalleOfertar,
         icono: Icons.local_offer_outlined,
         anchoCompleto: true,
         enviando: enviando,

@@ -21,7 +21,7 @@ import '../domain/chat.dart';
 import '../domain/chat_repositorio.dart';
 import 'chat_cubit.dart';
 
-/// Chat de texto con el piloto adjudicado. Los mensajes llegan por sondeo
+/// Chat de texto con el operador adjudicado. Los mensajes llegan por sondeo
 /// corto mientras la pantalla está abierta; el cliente escribe en línea y, si
 /// el envío falla, el texto queda en el campo para reintentar.
 class ChatPantalla extends StatefulWidget {
@@ -41,7 +41,7 @@ class ChatPantalla extends StatefulWidget {
 }
 
 class _ChatPantallaState extends State<ChatPantalla> {
-  /// El servicio, para la cabecera (piloto y lote). Si no carga, la
+  /// El servicio, para la cabecera (operador y lote). Si no carga, la
   /// cabecera queda genérica: el chat funciona igual.
   Solicitud? _solicitud;
 
@@ -83,7 +83,7 @@ class _ChatPantallaState extends State<ChatPantalla> {
   }
 }
 
-/// La banda de pasto con el nombre del piloto y, debajo, «lote · estado» en
+/// La banda de pasto con el nombre del operador y, debajo, «lote · estado» en
 /// una pastilla blanca. Con el teclado abierto la pastilla se oculta: la
 /// conversación necesita el alto.
 class _Cabecera extends StatelessWidget {
@@ -403,7 +403,7 @@ class _Mensaje extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
     final hora = FormatoMarketplace.hora(mensaje.creadoEn);
-    final autor = mensaje.propio ? t.chatAutorTu : t.chatAutorPiloto;
+    final autor = mensaje.propio ? t.chatAutorTu : t.chatAutorOperador;
     switch (mensaje.tipo) {
       case TipoMensajeChat.sistema:
         return EventoSistemaChatCampo(texto: mensaje.texto);

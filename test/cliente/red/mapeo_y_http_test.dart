@@ -1,9 +1,9 @@
-import 'package:agrocom_field/cliente/ofertas/domain/oferta_recibida.dart';
-import 'package:agrocom_field/cliente/red/cliente_http.dart';
-import 'package:agrocom_field/cliente/red/mapeo_solicitud.dart';
-import 'package:agrocom_field/cliente/chat/domain/chat.dart';
-import 'package:agrocom_field/cliente/solicitudes/domain/solicitud.dart';
-import 'package:agrocom_field/nucleo/marketplace/dominio/dominio.dart';
+import 'package:agroya/cliente/ofertas/domain/oferta_recibida.dart';
+import 'package:agroya/cliente/red/cliente_http.dart';
+import 'package:agroya/cliente/red/mapeo_solicitud.dart';
+import 'package:agroya/cliente/chat/domain/chat.dart';
+import 'package:agroya/cliente/solicitudes/domain/solicitud.dart';
+import 'package:agroya/nucleo/marketplace/dominio/dominio.dart';
 import 'package:decimal/decimal.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -126,7 +126,7 @@ void main() {
     });
 
     test(
-      'una solicitud abierta propone precio y no tiene acordado ni piloto',
+      'una solicitud abierta propone precio y no tiene acordado ni operador',
       () {
         final s = MapeoSolicitud.solicitud(
           solicitudJson(
@@ -151,7 +151,7 @@ void main() {
       },
     );
 
-    test('la oferta trae el precio, el piloto y su dron', () {
+    test('la oferta trae el precio, el operador y su dron', () {
       final o = MapeoSolicitud.oferta(
         ofertaJson(
           precioHa: '118.5000',
@@ -178,21 +178,24 @@ void main() {
       expect(o.proveedor.capacidadLitros, Decimal.parse('40'));
     });
 
-    test('una oferta vigente espera al cliente solo si la hizo el piloto', () {
-      final ahora = DateTime.utc(2026, 11, 24, 12);
-      final delPiloto = MapeoSolicitud.oferta(ofertaJson());
-      final delCliente = MapeoSolicitud.oferta(
-        ofertaJson(autor: 'cliente', numero: 2),
-      );
-      final vencida = MapeoSolicitud.oferta(
-        ofertaJson(venceEn: '2026-11-24T11:00:00+00:00'),
-      );
-      expect(delPiloto.esperaAlCliente(ahora), isTrue);
-      expect(delCliente.esperaAlCliente(ahora), isFalse);
-      expect(delCliente.esperaAlPiloto(ahora), isTrue);
-      expect(vencida.esperaAlCliente(ahora), isFalse);
-      expect(vencida.restante(ahora), Duration.zero);
-    });
+    test(
+      'una oferta vigente espera al cliente solo si la hizo el operador',
+      () {
+        final ahora = DateTime.utc(2026, 11, 24, 12);
+        final delOperador = MapeoSolicitud.oferta(ofertaJson());
+        final delCliente = MapeoSolicitud.oferta(
+          ofertaJson(autor: 'cliente', numero: 2),
+        );
+        final vencida = MapeoSolicitud.oferta(
+          ofertaJson(venceEn: '2026-11-24T11:00:00+00:00'),
+        );
+        expect(delOperador.esperaAlCliente(ahora), isTrue);
+        expect(delCliente.esperaAlCliente(ahora), isFalse);
+        expect(delCliente.esperaAlOperador(ahora), isTrue);
+        expect(vencida.esperaAlCliente(ahora), isFalse);
+        expect(vencida.restante(ahora), Duration.zero);
+      },
+    );
 
     test('el tipo de aplicación sale del producto escrito', () {
       expect(MapeoSolicitud.tipoAplicacion('Glifosato 480 SL'), 'herbicida');

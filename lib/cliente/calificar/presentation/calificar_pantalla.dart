@@ -93,7 +93,7 @@ class CalificarPantalla extends StatelessWidget {
               // La banda de pasto con el título; la flecha cierra sin
               // calificar, igual que «Omitir» al pie.
               CabeceraPaginaCliente(
-                titulo: l10n.seguimientoCalificarPiloto,
+                titulo: l10n.seguimientoCalificarOperador,
                 alVolver: omitir ?? () {},
               ),
               Expanded(

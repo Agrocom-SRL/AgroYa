@@ -3,7 +3,7 @@
 // (`com.svprdga.torchlight/main`) — sin dispositivo ni emulador, mismo
 // criterio que `test/nucleo/notificaciones/notificador_local_plugin_test.dart`.
 
-import 'package:agrocom_field/nucleo/linterna/linterna_controlador.dart';
+import 'package:agroya/nucleo/linterna/linterna_controlador.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:torch_light/torch_light.dart';

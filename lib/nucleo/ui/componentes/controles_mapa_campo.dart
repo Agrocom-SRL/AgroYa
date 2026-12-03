@@ -76,7 +76,7 @@ class AccionMapaCampo {
 /// Átomo «botón sobre el mapa»: se ve como un círculo translúcido de 44
 /// ([ControlFlotanteCampo.visible]) con el ícono de 22 en el color del
 /// texto, pero ocupa y responde en [areaToque] (48 en el cliente, 56 o 72
-/// en el piloto): el área invisible alrededor del círculo cumple el
+/// en el operador): el área invisible alrededor del círculo cumple el
 /// objetivo táctil sin agrandar el botón.
 class BotonMapaCampo extends StatelessWidget {
   const BotonMapaCampo({

@@ -8,14 +8,14 @@
 
 import 'dart:io';
 
-import 'package:agrocom_field/l10n/app_localizations.dart';
-import 'package:agrocom_field/nucleo/flavor.dart';
-import 'package:agrocom_field/nucleo/marketplace/ui/estado_error_marketplace.dart';
-import 'package:agrocom_field/nucleo/marketplace/ui/estado_vacio_marketplace.dart';
-import 'package:agrocom_field/nucleo/ui/componentes/ilustracion_campo.dart';
-import 'package:agrocom_field/nucleo/ui/paleta_campo.dart';
-import 'package:agrocom_field/nucleo/ui/tema_campo.dart';
-import 'package:agrocom_field/nucleo/ui/tokens_campo.dart';
+import 'package:agroya/l10n/app_localizations.dart';
+import 'package:agroya/nucleo/flavor.dart';
+import 'package:agroya/nucleo/marketplace/ui/estado_error_marketplace.dart';
+import 'package:agroya/nucleo/marketplace/ui/estado_vacio_marketplace.dart';
+import 'package:agroya/nucleo/ui/componentes/ilustracion_campo.dart';
+import 'package:agroya/nucleo/ui/paleta_campo.dart';
+import 'package:agroya/nucleo/ui/tema_campo.dart';
+import 'package:agroya/nucleo/ui/tokens_campo.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -79,7 +79,7 @@ Widget _vacio(IlustracionCampo i) => EstadoVacioMarketplace(
   icono: Icons.inbox_outlined,
   ilustracion: i,
   titulo: 'Todavía no publicaste solicitudes',
-  detalle: 'Publica tu lote y compara las ofertas de los pilotos.',
+  detalle: 'Publica tu lote y compara las ofertas de los operadores.',
   etiquetaAccion: 'Publicar lote',
   alAccion: () {},
 );
@@ -308,7 +308,7 @@ void main() {
         _vacio(IlustracionCampo.vacioSolicitudes),
         Flavor.cliente,
       ),
-      'vacio_piloto': (
+      'vacio_operador': (
         EstadoVacioMarketplace(
           icono: Icons.inbox_outlined,
           ilustracion: IlustracionCampo.vacioMisOfertas,
@@ -317,7 +317,7 @@ void main() {
           etiquetaAccion: 'Ver lotes en el mapa',
           alAccion: () {},
         ),
-        Flavor.piloto,
+        Flavor.operador,
       ),
       'sin_red': (
         EstadoErrorMarketplace(
@@ -334,7 +334,7 @@ void main() {
           detalle: 'Intenta de nuevo en un momento.',
           onReintentar: () {},
         ),
-        Flavor.piloto,
+        Flavor.operador,
       ),
       'no_encontrado': (
         EstadoErrorMarketplace(
@@ -343,7 +343,7 @@ void main() {
           detalle: 'Vuelve a Solicitudes y ábrela de nuevo.',
           onReintentar: () {},
         ),
-        Flavor.piloto,
+        Flavor.operador,
       ),
     };
     for (final e in pantallas.entries) {

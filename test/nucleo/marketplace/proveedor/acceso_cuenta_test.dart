@@ -1,23 +1,23 @@
-// Acceso del piloto según el contrato de cuenta: `app` en el ingreso, `429`,
+// Acceso del operador según el contrato de cuenta: `app` en el ingreso, `429`,
 // `403 tipo_de_cuenta_incorrecto`, `409 cuenta_ya_registrada`, sesión
 // restringida por eliminación, renovación al desbloquear y `siguiente_paso`.
 
 import 'dart:typed_data';
 
-import 'package:agrocom_field/l10n/app_localizations_es.dart';
-import 'package:agrocom_field/nucleo/api/marketplace_http.dart';
-import 'package:agrocom_field/nucleo/auth/biometria.dart';
-import 'package:agrocom_field/nucleo/auth/bloqueo_biometrico.dart';
-import 'package:agrocom_field/nucleo/auth/bloqueo_biometrico_store.dart';
-import 'package:agrocom_field/nucleo/camara/selector_imagen.dart';
-import 'package:agrocom_field/nucleo/evidencias/compresor_evidencia.dart';
-import 'package:agrocom_field/nucleo/marketplace/proveedor/acceso/data/acceso_proveedor_red.dart';
-import 'package:agrocom_field/nucleo/marketplace/proveedor/acceso/domain/acceso_proveedor.dart';
-import 'package:agrocom_field/nucleo/marketplace/proveedor/acceso/presentation/acceso_cubit.dart';
-import 'package:agrocom_field/nucleo/marketplace/proveedor/acceso/presentation/registro_cubit.dart';
-import 'package:agrocom_field/nucleo/marketplace/proveedor/cuenta/data/cuenta_proveedor_red.dart';
-import 'package:agrocom_field/nucleo/marketplace/proveedor/cuenta/domain/cuenta_proveedor.dart';
-import 'package:agrocom_field/nucleo/legal/domain/legal.dart';
+import 'package:agroya/l10n/app_localizations_es.dart';
+import 'package:agroya/nucleo/api/marketplace_http.dart';
+import 'package:agroya/nucleo/auth/biometria.dart';
+import 'package:agroya/nucleo/auth/bloqueo_biometrico.dart';
+import 'package:agroya/nucleo/auth/bloqueo_biometrico_store.dart';
+import 'package:agroya/nucleo/camara/selector_imagen.dart';
+import 'package:agroya/nucleo/evidencias/compresor_evidencia.dart';
+import 'package:agroya/nucleo/marketplace/proveedor/acceso/data/acceso_proveedor_red.dart';
+import 'package:agroya/nucleo/marketplace/proveedor/acceso/domain/acceso_proveedor.dart';
+import 'package:agroya/nucleo/marketplace/proveedor/acceso/presentation/acceso_cubit.dart';
+import 'package:agroya/nucleo/marketplace/proveedor/acceso/presentation/registro_cubit.dart';
+import 'package:agroya/nucleo/marketplace/proveedor/cuenta/data/cuenta_proveedor_red.dart';
+import 'package:agroya/nucleo/marketplace/proveedor/cuenta/domain/cuenta_proveedor.dart';
+import 'package:agroya/nucleo/legal/domain/legal.dart';
 import 'package:decimal/decimal.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -57,13 +57,13 @@ void main() {
         api: e.api,
         tokenStore: e.tokens,
         dispositivoStore: DispositivoFijo(),
-        rolesPreferidos: const ['proveedor', 'piloto'],
-        nombreDispositivo: 'Agrocom Piloto',
+        rolesPreferidos: const ['proveedor', 'operador'],
+        nombreDispositivo: 'Agrocom Operador',
       );
       e.servidor.responder('DELETE', '/api/auth/token', codigo: 204);
     });
 
-    test('el ingreso declara la app piloto', () async {
+    test('el ingreso declara la app operador', () async {
       e.servidor.responder(
         'POST',
         '/api/auth/token',
@@ -73,7 +73,7 @@ void main() {
       await acceso.iniciarSesion(usuario: '70012345', contrasena: 'abcd');
       final cuerpo =
           e.servidor.de('POST', '/api/auth/token').single.cuerpo! as Map;
-      expect(cuerpo['app'], 'piloto');
+      expect(cuerpo['app'], 'operador');
     });
 
     test('429 se distingue de una contraseña errada', () async {

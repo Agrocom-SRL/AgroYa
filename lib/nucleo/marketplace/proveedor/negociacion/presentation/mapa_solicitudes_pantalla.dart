@@ -33,7 +33,7 @@ import 'mapa_solicitudes_cubit.dart';
 import 'piezas_mercado.dart';
 import 'solicitud_detalle_pantalla.dart';
 
-/// El inicio del piloto (pestaña «Mapa»): el mapa de solicitudes abiertas a
+/// El inicio del operador (pestaña «Mapa»): el mapa de solicitudes abiertas a
 /// pantalla completa, a sangre por detrás de la barra de estado, con un pin
 /// de precio por solicitud. Como en Apple Maps, encima flotan controles
 /// chicos y translúcidos (44 visibles, con el área de toque de guantes
@@ -51,12 +51,12 @@ import 'solicitud_detalle_pantalla.dart';
 /// las pastillas de lo urgente o que vence hoy, el contador de la campana y
 /// esa acción principal.
 ///
-/// El mercado es en línea: es una competencia entre pilotos y sin red no hay
+/// El mercado es en línea: es una competencia entre operadores y sin red no hay
 /// nada que ver ni que ofertar (ADR 0016).
 class MapaSolicitudesPantalla extends StatelessWidget {
   const MapaSolicitudesPantalla({this.reloj, this.alVerPerfil, super.key});
 
-  /// Abre el perfil del piloto (toque en el avatar del saludo); sin él, el
+  /// Abre el perfil del operador (toque en el avatar del saludo); sin él, el
   /// avatar es solo decorativo.
   final VoidCallback? alVerPerfil;
 
@@ -101,7 +101,7 @@ class _MapaSolicitudesVistaState extends State<MapaSolicitudesVista> {
   final _consulta = TextEditingController();
   bool _soloHoy = false;
 
-  /// Dónde está el piloto, solo si lo pidió con «Usar mi ubicación». Vive en
+  /// Dónde está el operador, solo si lo pidió con «Usar mi ubicación». Vive en
   /// memoria de la pantalla: no se guarda ni se envía.
   LatLng? _miUbicacion;
   bool _buscandoUbicacion = false;
@@ -287,7 +287,7 @@ class _MapaConListaState extends State<_MapaConLista> {
     final paleta = context.paleta;
     final cubit = context.read<MapaSolicitudesCubit>();
     final estado = widget.estado;
-    final lado = ladoTactilPiloto(context);
+    final lado = ladoTactilOperador(context);
     final listo = estado.estado == EstadoMapa.listo;
     final elegida = [
       for (final s in widget.visibles)
@@ -295,9 +295,9 @@ class _MapaConListaState extends State<_MapaConLista> {
     ].firstOrNull;
     return MapaConHojaCampo(
       controlador: _hoja,
-      titulo: l10n.pilotoMercadoAbiertas(widget.visibles.length),
+      titulo: l10n.operadorMercadoAbiertas(widget.visibles.length),
       // Como Apple Maps: controles chicos y translúcidos (el área de toque
-      // sigue siendo la del piloto) y tres alturas de hoja, la mínima con el
+      // sigue siendo la del operador) y tres alturas de hoja, la mínima con el
       // mapa casi entero a la vista.
       compacto: true,
       ladoControles: lado,
@@ -370,7 +370,7 @@ class _MapaConListaState extends State<_MapaConLista> {
         ],
         if (listo && widget.visibles.isNotEmpty && elegida == null) ...[
           Text(
-            l10n.pilotoMercadoTocaPin,
+            l10n.operadorMercadoTocaPin,
             key: const ValueKey('mercado-toca-pin'),
             style: TipografiaCampo.ayuda.copyWith(
               color: paleta.textoSecundario,
@@ -443,7 +443,7 @@ class _Saludo extends StatefulWidget {
             TipografiaCampo.etiquetaCampo.height! +
         escala.scale(TipografiaCampo.tituloPagina.fontSize!) *
             TipografiaCampo.tituloPagina.height!;
-    return math.max(dosLineas + EspaciadoCampo.xs, ladoTactilPiloto(context));
+    return math.max(dosLineas + EspaciadoCampo.xs, ladoTactilOperador(context));
   }
 
   @override
@@ -490,7 +490,7 @@ class _SaludoState extends State<_Saludo> {
           iniciales: nombre.isEmpty ? '?' : nombre[0].toUpperCase(),
           etiqueta: l10n.inicioPerfil,
           alTocar: widget.alVerPerfil,
-          ladoTocable: ladoTactilPiloto(context),
+          ladoTocable: ladoTactilOperador(context),
         ),
         accion: const CampanaMercado(),
       ),
@@ -515,10 +515,10 @@ class _AccionElegida extends StatelessWidget {
     return BotonPrincipalMarketplace(
       key: const ValueKey('mercado-accion-elegida'),
       texto: ofertable
-          ? l10n.pilotoMercadoVerYOfertar
-          : l10n.pilotoMercadoVerSolicitud,
+          ? l10n.operadorMercadoVerYOfertar
+          : l10n.operadorMercadoVerSolicitud,
       tono: ofertable ? TonoBotonCampo.accion : TonoBotonCampo.marca,
-      alto: ladoTactilPiloto(context),
+      alto: ladoTactilOperador(context),
       onPressed: alAbrir,
     );
   }
@@ -550,7 +550,7 @@ class _Cuerpo extends StatelessWidget {
     switch (estado.estado) {
       case EstadoMapa.cargando:
         return Semantics(
-          label: l10n.pilotoMercadoCargando,
+          label: l10n.operadorMercadoCargando,
           liveRegion: true,
           excludeSemantics: true,
           child: const Column(
@@ -588,14 +588,14 @@ class _Cuerpo extends StatelessWidget {
             // un ícono suelto.
             return TarjetaFotoProgresoCampo(
               key: const ValueKey('mercado-vacio'),
-              foto: ImagenesCampo.pilotoCargandoDron,
+              foto: ImagenesCampo.operadorCargandoDron,
               titulo: l10n.proveedorNegociacionHaySolicitudesAbiertasAhora,
               descripcion: l10n.proveedorNegociacionActivaLosAvisosPerfil,
             );
           }
           return EstadoVacioMarketplace(
             icono: Icons.filter_alt_off_outlined,
-            ilustracion: IlustracionCampo.vacioMapaPiloto,
+            ilustracion: IlustracionCampo.vacioMapaOperador,
             titulo: l10n.proveedorNegociacionNingunaSolicitudConEstos,
             detalle: l10n.proveedorNegociacionQuitaAlgunFiltroPrueba,
           );
@@ -668,7 +668,7 @@ class _ResumenZonas extends StatelessWidget {
 }
 
 /// La búsqueda en un campo compacto con borde de 1 px y radio chico. Se ve de
-/// 44 dp (56 en el modo campo) y se toca en todo el alto táctil del piloto.
+/// 44 dp (56 en el modo campo) y se toca en todo el alto táctil del operador.
 class _Busqueda extends StatefulWidget {
   const _Busqueda({required this.controlador, required this.alCambiar});
 
@@ -695,7 +695,7 @@ class _BusquedaState extends State<_Busqueda> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final paleta = context.paleta;
-    final lado = ladoTactilPiloto(context);
+    final lado = ladoTactilOperador(context);
     final alto = paleta.esCampo ? math.min(lado, 56.0) : _Busqueda.altoVisible;
     // Con texto grande la caja crece con su línea de texto, como antes.
     final linea = TextPainter(
@@ -804,9 +804,9 @@ class _FranjaFiltros extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final cerca = filtros.orden == OrdenMapa.distancia;
     final grandes = filtros.hectareasMin == _cincuenta;
-    final alto = ladoTactilPiloto(context);
+    final alto = ladoTactilOperador(context);
     // La fila crece con el texto ampliado en vez de cortar las etiquetas;
-    // el chip se ve chico, pero su área de toque es la del piloto.
+    // el chip se ve chico, pero su área de toque es la del operador.
     final altoFila = math.max(
       alto,
       MediaQuery.textScalerOf(
@@ -895,7 +895,7 @@ class _FiltroChip extends StatelessWidget {
             alToque();
           },
           child: ConstrainedBox(
-            constraints: BoxConstraints(minHeight: ladoTactilPiloto(context)),
+            constraints: BoxConstraints(minHeight: ladoTactilOperador(context)),
             child: Center(
               child: DecoratedBox(
                 decoration: ShapeDecoration(

@@ -1,6 +1,6 @@
 // Simetría de las páginas del Perfil, la Cuenta y la Configuración en los
 // dos flavors: todas usan la plantilla `PaginaPerfilCampo` (cabecera verde
-// también en el piloto, ADR 0029), su texto sale de la escala
+// también en el operador, ADR 0029), su texto sale de la escala
 // `EscalaPaginaCampo` (nada de `textTheme` suelto ni tamaños propios),
 // ninguna pinta ámbar (salvo la vista previa de Apariencia, que enseña el
 // 60/30/10) y su botón principal es verde de marca. Las pruebas de fuente vigilan el código; las de
@@ -8,14 +8,14 @@
 
 import 'dart:io';
 
-import 'package:agrocom_field/l10n/app_localizations.dart';
-import 'package:agrocom_field/nucleo/flavor.dart';
-import 'package:agrocom_field/nucleo/ui/componentes/componentes_campo.dart';
-import 'package:agrocom_field/nucleo/ui/colores_campo.dart';
-import 'package:agrocom_field/nucleo/ui/contraste_wcag.dart';
-import 'package:agrocom_field/nucleo/ui/paleta_campo.dart';
-import 'package:agrocom_field/nucleo/ui/tema_campo.dart';
-import 'package:agrocom_field/nucleo/ui/tipografia_campo.dart';
+import 'package:agroya/l10n/app_localizations.dart';
+import 'package:agroya/nucleo/flavor.dart';
+import 'package:agroya/nucleo/ui/componentes/componentes_campo.dart';
+import 'package:agroya/nucleo/ui/colores_campo.dart';
+import 'package:agroya/nucleo/ui/contraste_wcag.dart';
+import 'package:agroya/nucleo/ui/paleta_campo.dart';
+import 'package:agroya/nucleo/ui/tema_campo.dart';
+import 'package:agroya/nucleo/ui/tipografia_campo.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -31,7 +31,7 @@ const _paginas = [
   'lib/cliente/contactos/presentation/contactos_pantalla.dart',
   'lib/nucleo/ui/ajustes/apariencia_pantalla.dart',
   'lib/nucleo/notificaciones/presentation/canales_pantalla.dart',
-  // Las del perfil del piloto.
+  // Las del perfil del operador.
   'lib/nucleo/marketplace/proveedor/cuenta/presentation/disponibilidad_pantalla.dart',
   'lib/nucleo/marketplace/proveedor/cuenta/presentation/documentos_pantalla.dart',
   'lib/nucleo/marketplace/proveedor/cuenta/presentation/estado_cuenta_pantalla.dart',
@@ -134,13 +134,13 @@ void main() {
       expect(find.text('Datos personales'), findsOneWidget);
     });
 
-    testWidgets('en el piloto: la misma cabecera verde, sin AppBar', (
+    testWidgets('en el operador: la misma cabecera verde, sin AppBar', (
       tester,
     ) async {
       await tester.pumpWidget(
         _app(
           const PaginaPerfilCampo(titulo: 'Apariencia', cuerpo: SizedBox()),
-          flavor: Flavor.piloto,
+          flavor: Flavor.operador,
         ),
       );
       expect(find.byType(AppBar), findsNothing);
@@ -157,7 +157,7 @@ void main() {
         await tester.pumpWidget(
           _app(
             PaginaPerfilCampo(titulo: titulo, cuerpo: const SizedBox()),
-            flavor: Flavor.piloto,
+            flavor: Flavor.operador,
           ),
         );
         return MediaQuery.textScalerOf(
@@ -267,9 +267,9 @@ void main() {
           ModoVisualCampo.claro,
           flavor: Flavor.cliente,
         ),
-        'claro piloto': PaletaCampo.deModo(
+        'claro operador': PaletaCampo.deModo(
           ModoVisualCampo.claro,
-          flavor: Flavor.piloto,
+          flavor: Flavor.operador,
         ),
       };
       for (final MapEntry(key: nombre, value: paleta) in casos.entries) {
@@ -291,10 +291,10 @@ void main() {
       );
     });
 
-    test('la cabecera del piloto es AAA y su botón verde de marca es AAA en '
+    test('la cabecera del operador es AAA y su botón verde de marca es AAA en '
         'el oscuro y AA en el claro (verde del cliente)', () {
       for (final modo in ModoVisualCampo.values) {
-        final paleta = PaletaCampo.deModo(modo, flavor: Flavor.piloto);
+        final paleta = PaletaCampo.deModo(modo, flavor: Flavor.operador);
         expect(
           ContrasteWcag.ratio(paleta.sobreCabecera, paleta.cabecera),
           greaterThanOrEqualTo(ContrasteWcag.aaaTexto),
@@ -347,7 +347,7 @@ void main() {
       );
     });
 
-    testWidgets('en el piloto el tono principal también es de marca', (
+    testWidgets('en el operador el tono principal también es de marca', (
       tester,
     ) async {
       late TonoBotonCampo tono;
@@ -359,7 +359,7 @@ void main() {
               return const SizedBox();
             },
           ),
-          flavor: Flavor.piloto,
+          flavor: Flavor.operador,
         ),
       );
       expect(tono, TonoBotonCampo.marca);

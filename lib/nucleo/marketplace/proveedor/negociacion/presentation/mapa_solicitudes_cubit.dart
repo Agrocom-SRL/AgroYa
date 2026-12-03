@@ -59,7 +59,7 @@ class MapaSolicitudesEstado {
 
 /// El mapa de solicitudes abiertas: lectura en línea con filtros por zona,
 /// hectáreas y precio. Al cargar, avisa con una notificación local si hay
-/// solicitudes nuevas que encajan con las preferencias del piloto.
+/// solicitudes nuevas que encajan con las preferencias del operador.
 class MapaSolicitudesCubit extends Cubit<MapaSolicitudesEstado> {
   MapaSolicitudesCubit(
     this._mercado, {
@@ -71,7 +71,7 @@ class MapaSolicitudesCubit extends Cubit<MapaSolicitudesEstado> {
   final MercadoRepositorio _mercado;
   final AvisadorSolicitudesNuevas? _avisador;
 
-  /// Posición del piloto para ordenar por distancia, si la compartió.
+  /// Posición del operador para ordenar por distancia, si la compartió.
   final ({double lat, double lon})? ubicacion;
   String? _cursor;
 

@@ -32,7 +32,7 @@ class AccionMenuCampo {
 /// Menú de acciones en el encabezado (⋯) — agrupa lo secundario de una
 /// pantalla en vez de sumar botones sueltos junto al título (principio de
 /// "sin sobrecarga" del sistema visual). Cada ítem es un objetivo táctil de
-/// 48 px (56 en el piloto) con ícono y texto, nunca solo uno de los dos.
+/// 48 px (56 en el operador) con ícono y texto, nunca solo uno de los dos.
 class MenuAccionesCampo extends StatelessWidget {
   const MenuAccionesCampo({
     required this.acciones,

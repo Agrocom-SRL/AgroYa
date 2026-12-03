@@ -3,24 +3,24 @@
 
 import 'dart:async';
 
-import 'package:agrocom_field/cliente/acceso/data/acceso_demo.dart';
-import 'package:agrocom_field/cliente/acceso/domain/acceso_repositorio.dart';
-import 'package:agrocom_field/cliente/calificar/data/calificacion_demo.dart';
-import 'package:agrocom_field/cliente/cuenta/data/cuenta_demo.dart';
-import 'package:agrocom_field/cliente/demo/almacen_demo_cliente.dart';
-import 'package:agrocom_field/cliente/di/dependencias_cliente.dart';
-import 'package:agrocom_field/cliente/inicio/data/inicio_cliente_demo.dart';
-import 'package:agrocom_field/cliente/inicio/domain/inicio_cliente_repositorio.dart';
-import 'package:agrocom_field/cliente/problema/data/problema_demo.dart';
-import 'package:agrocom_field/cliente/chat/data/chat_demo.dart';
-import 'package:agrocom_field/cliente/ofertas/data/ofertas_demo.dart';
-import 'package:agrocom_field/cliente/solicitudes/data/solicitudes_demo.dart';
-import 'package:agrocom_field/cliente/solicitar/data/solicitud_demo.dart';
-import 'package:agrocom_field/nucleo/marketplace/foto_perfil/foto_perfil_repositorio.dart';
-import 'package:agrocom_field/nucleo/marketplace/terrenos/fotos_terreno_repositorio.dart';
-import 'package:agrocom_field/nucleo/notificaciones/push/dispositivos_push_repositorio.dart';
-import 'package:agrocom_field/nucleo/notificaciones/push/token_push_store.dart';
-import 'package:agrocom_field/nucleo/marketplace/demo/datos_demo.dart';
+import 'package:agroya/cliente/acceso/data/acceso_demo.dart';
+import 'package:agroya/cliente/acceso/domain/acceso_repositorio.dart';
+import 'package:agroya/cliente/calificar/data/calificacion_demo.dart';
+import 'package:agroya/cliente/cuenta/data/cuenta_demo.dart';
+import 'package:agroya/cliente/demo/almacen_demo_cliente.dart';
+import 'package:agroya/cliente/di/dependencias_cliente.dart';
+import 'package:agroya/cliente/inicio/data/inicio_cliente_demo.dart';
+import 'package:agroya/cliente/inicio/domain/inicio_cliente_repositorio.dart';
+import 'package:agroya/cliente/problema/data/problema_demo.dart';
+import 'package:agroya/cliente/chat/data/chat_demo.dart';
+import 'package:agroya/cliente/ofertas/data/ofertas_demo.dart';
+import 'package:agroya/cliente/solicitudes/data/solicitudes_demo.dart';
+import 'package:agroya/cliente/solicitar/data/solicitud_demo.dart';
+import 'package:agroya/nucleo/marketplace/foto_perfil/foto_perfil_repositorio.dart';
+import 'package:agroya/nucleo/marketplace/terrenos/fotos_terreno_repositorio.dart';
+import 'package:agroya/nucleo/notificaciones/push/dispositivos_push_repositorio.dart';
+import 'package:agroya/nucleo/notificaciones/push/token_push_store.dart';
+import 'package:agroya/nucleo/marketplace/demo/datos_demo.dart';
 import '../nucleo/marketplace/dobles_foto.dart';
 
 /// Reloj fijo: las fechas de los datos demo no cambian entre corridas.

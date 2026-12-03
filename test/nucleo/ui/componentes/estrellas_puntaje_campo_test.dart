@@ -1,7 +1,7 @@
-import 'package:agrocom_field/nucleo/ui/colores_campo.dart';
-import 'package:agrocom_field/nucleo/ui/componentes/estrellas_puntaje_campo.dart';
-import 'package:agrocom_field/nucleo/ui/paleta_campo.dart';
-import 'package:agrocom_field/nucleo/ui/tema_campo.dart';
+import 'package:agroya/nucleo/ui/colores_campo.dart';
+import 'package:agroya/nucleo/ui/componentes/estrellas_puntaje_campo.dart';
+import 'package:agroya/nucleo/ui/paleta_campo.dart';
+import 'package:agroya/nucleo/ui/tema_campo.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -44,7 +44,7 @@ void main() {
     final llena = tester.widget<Icon>(_estrellas('llena').first);
     final vacia = tester.widget<Icon>(_estrellas('vacia'));
     expect(llena.icon, Icons.star_rounded);
-    expect(llena.color, ColoresCampo.estrellaPiloto);
+    expect(llena.color, ColoresCampo.estrellaOperador);
     // Ícono sobre la tarjeta blanca: al menos 3:1 (WCAG 1.4.11).
     final l = llena.color!.computeLuminance();
     expect((1.05) / (l + 0.05), greaterThanOrEqualTo(3));

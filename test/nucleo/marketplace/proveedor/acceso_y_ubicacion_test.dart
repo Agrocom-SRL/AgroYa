@@ -1,19 +1,19 @@
-import 'package:agrocom_field/l10n/app_localizations_es.dart';
+import 'package:agroya/l10n/app_localizations_es.dart';
 // Acceso y alta del proveedor y compresión de fotos.
 
 import 'dart:async';
 import 'dart:typed_data';
 
-import 'package:agrocom_field/nucleo/api/marketplace_http.dart';
-import 'package:agrocom_field/nucleo/camara/selector_imagen.dart';
-import 'package:agrocom_field/nucleo/evidencias/compresor_adaptativo.dart';
-import 'package:agrocom_field/nucleo/evidencias/compresor_evidencia.dart';
-import 'package:agrocom_field/nucleo/marketplace/dominio/dominio.dart';
-import 'package:agrocom_field/nucleo/marketplace/proveedor/acceso/data/acceso_proveedor_red.dart';
-import 'package:agrocom_field/nucleo/marketplace/proveedor/acceso/domain/acceso_proveedor.dart';
-import 'package:agrocom_field/nucleo/marketplace/proveedor/acceso/presentation/acceso_cubit.dart';
-import 'package:agrocom_field/nucleo/marketplace/proveedor/acceso/presentation/registro_cubit.dart';
-import 'package:agrocom_field/nucleo/legal/domain/legal.dart';
+import 'package:agroya/nucleo/api/marketplace_http.dart';
+import 'package:agroya/nucleo/camara/selector_imagen.dart';
+import 'package:agroya/nucleo/evidencias/compresor_adaptativo.dart';
+import 'package:agroya/nucleo/evidencias/compresor_evidencia.dart';
+import 'package:agroya/nucleo/marketplace/dominio/dominio.dart';
+import 'package:agroya/nucleo/marketplace/proveedor/acceso/data/acceso_proveedor_red.dart';
+import 'package:agroya/nucleo/marketplace/proveedor/acceso/domain/acceso_proveedor.dart';
+import 'package:agroya/nucleo/marketplace/proveedor/acceso/presentation/acceso_cubit.dart';
+import 'package:agroya/nucleo/marketplace/proveedor/acceso/presentation/registro_cubit.dart';
+import 'package:agroya/nucleo/legal/domain/legal.dart';
 import 'package:decimal/decimal.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -131,7 +131,7 @@ void main() {
       tokenStore: e.tokens,
       dispositivoStore: DispositivoFijo(),
       rolesPreferidos: roles,
-      nombreDispositivo: 'Agrocom Piloto',
+      nombreDispositivo: 'Agrocom Operador',
     );
 
     Map<String, dynamic> token(String rol) => {
@@ -142,7 +142,7 @@ void main() {
 
     setUp(() {
       e = EntornoRed(token: null);
-      acceso = crear(['proveedor', 'piloto']);
+      acceso = crear(['proveedor', 'operador']);
     });
 
     test(
@@ -163,11 +163,11 @@ void main() {
         final cuerpo =
             e.servidor.de('POST', '/api/auth/token').single.cuerpo! as Map;
         expect(cuerpo['username'], 'carlos.mamani');
-        expect(cuerpo['nombre_dispositivo'], 'Agrocom Piloto');
+        expect(cuerpo['nombre_dispositivo'], 'Agrocom Operador');
       },
     );
 
-    test('con dos roles elige primero proveedor y luego piloto', () async {
+    test('con dos roles elige primero proveedor y luego operador', () async {
       e.servidor.responder(
         'POST',
         '/api/auth/token',
@@ -177,7 +177,7 @@ void main() {
             {
               'message': 'Debes indicar con qué rol opera.',
               'roles': [
-                {'id': 1, 'name': 'piloto'},
+                {'id': 1, 'name': 'operador'},
                 {'id': 7, 'name': 'proveedor'},
               ],
             },
@@ -190,12 +190,12 @@ void main() {
       expect((enviados.last.cuerpo! as Map)['role_id'], 7);
     });
 
-    test('el auxiliar no entra con una cuenta de piloto', () async {
+    test('el auxiliar no entra con una cuenta de operador', () async {
       e.servidor.responder(
         'POST',
         '/api/auth/token',
         codigo: 201,
-        cuerpo: token('piloto'),
+        cuerpo: token('operador'),
       );
       e.servidor.responder('DELETE', '/api/auth/token', codigo: 204);
       await expectLater(
@@ -243,7 +243,7 @@ void main() {
         api: e.api,
         tokenStore: e.tokens,
         dispositivoStore: DispositivoFijo(),
-        rolesPreferidos: const ['piloto'],
+        rolesPreferidos: const ['operador'],
         nombreDispositivo: 'x',
       );
       await a.cerrarSesion();
@@ -344,7 +344,7 @@ void main() {
         ..sesion = const SesionProveedor(
           nombre: 'Rodrigo',
           usuario: 'rodrigo',
-          rol: 'piloto',
+          rol: 'operador',
         );
       final cubit = AccesoCubit(acceso, AppLocalizationsEs());
       await cubit.iniciar();
@@ -371,7 +371,7 @@ void main() {
         ..sesion = const SesionProveedor(
           nombre: 'R',
           usuario: 'r',
-          rol: 'piloto',
+          rol: 'operador',
         );
       final cubit = AccesoCubit(
         acceso,

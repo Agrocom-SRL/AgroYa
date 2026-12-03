@@ -13,7 +13,7 @@ import '../../../ui/formato_marketplace.dart';
 import '../../../../ubicacion/domain/servicio_ubicacion.dart';
 import 'distancia_cubit.dart';
 
-/// «A 12,4 km del lote»: la distancia del piloto al lote para decidir su
+/// «A 12,4 km del lote»: la distancia del operador al lote para decidir su
 /// precio. Se calcula en el teléfono cuando la persona la pide; el permiso de
 /// ubicación aparece en ese momento, con su explicación. Nada se guarda ni se
 /// envía.

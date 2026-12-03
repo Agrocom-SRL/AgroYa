@@ -10,18 +10,18 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:agrocom_field/nucleo/auth/cuenta/data/cuenta_seguridad_demo.dart';
-import 'package:agrocom_field/nucleo/auth/cuenta/domain/cuenta_seguridad.dart';
-import 'package:agrocom_field/nucleo/cuenta/data/contrasena_demo.dart';
-import 'package:agrocom_field/nucleo/cuenta/datos/data/datos_personales_demo.dart';
-import 'package:agrocom_field/nucleo/cuenta/datos/domain/datos_personales.dart';
-import 'package:agrocom_field/nucleo/cuenta/datos/domain/datos_personales_repositorio.dart';
-import 'package:agrocom_field/nucleo/cuenta/datos/presentation/datos_personales_pantalla.dart';
-import 'package:agrocom_field/nucleo/cuenta/domain/contrasena_repositorio.dart';
-import 'package:agrocom_field/nucleo/cuenta/datos/presentation/solicitar_cambio_pantalla.dart';
-import 'package:agrocom_field/nucleo/ui/paleta_campo.dart';
-import 'package:agrocom_field/nucleo/flavor.dart';
-import 'package:agrocom_field/nucleo/ui/tema_visual/tema_visual_cubit.dart';
+import 'package:agroya/nucleo/auth/cuenta/data/cuenta_seguridad_demo.dart';
+import 'package:agroya/nucleo/auth/cuenta/domain/cuenta_seguridad.dart';
+import 'package:agroya/nucleo/cuenta/data/contrasena_demo.dart';
+import 'package:agroya/nucleo/cuenta/datos/data/datos_personales_demo.dart';
+import 'package:agroya/nucleo/cuenta/datos/domain/datos_personales.dart';
+import 'package:agroya/nucleo/cuenta/datos/domain/datos_personales_repositorio.dart';
+import 'package:agroya/nucleo/cuenta/datos/presentation/datos_personales_pantalla.dart';
+import 'package:agroya/nucleo/cuenta/domain/contrasena_repositorio.dart';
+import 'package:agroya/nucleo/cuenta/datos/presentation/solicitar_cambio_pantalla.dart';
+import 'package:agroya/nucleo/ui/paleta_campo.dart';
+import 'package:agroya/nucleo/flavor.dart';
+import 'package:agroya/nucleo/ui/tema_visual/tema_visual_cubit.dart';
 
 import '../ui_negociacion_cliente/ayudas.dart';
 

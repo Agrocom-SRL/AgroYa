@@ -25,7 +25,7 @@ class OfertarEstado {
   bool get enviando => estado == FaseOferta.enviando;
 }
 
-/// Envía la primera oferta del piloto sobre una solicitud. La clave de
+/// Envía la primera oferta del operador sobre una solicitud. La clave de
 /// idempotencia (`uuid_cliente`) nace aquí y se conserva entre reintentos
 /// hasta que el servidor responde: si la respuesta se pierde, reenviar no
 /// crea una segunda oferta (ADR 0016).

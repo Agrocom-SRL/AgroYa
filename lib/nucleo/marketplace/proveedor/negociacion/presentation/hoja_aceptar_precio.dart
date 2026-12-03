@@ -73,7 +73,7 @@ class _HojaAceptarState extends State<_HojaAceptar> {
           const SizedBox(height: EspaciadoCampo.l),
           BotonPrimarioCampo(
             key: const ValueKey('hoja-aceptar-enviar'),
-            texto: l10n.pilotoDetalleEnviarOferta,
+            texto: l10n.operadorDetalleEnviarOferta,
             anchoCompleto: true,
             onPressed: () => Navigator.of(context).pop(_nota.text),
           ),

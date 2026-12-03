@@ -1,6 +1,6 @@
 // Coherencia de los tres cuadros «Año | Mes | Día» al cambiar año o mes.
 
-import 'package:agrocom_field/nucleo/ui/componentes/fecha_en_cuadros.dart';
+import 'package:agroya/nucleo/ui/componentes/fecha_en_cuadros.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

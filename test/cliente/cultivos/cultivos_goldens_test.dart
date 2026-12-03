@@ -9,7 +9,7 @@
 import 'dart:async';
 import 'dart:io' show Platform;
 
-import 'package:agrocom_field/cliente/cultivos/presentation/cultivos_pantalla.dart';
+import 'package:agroya/cliente/cultivos/presentation/cultivos_pantalla.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

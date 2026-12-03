@@ -13,9 +13,9 @@ import '../domain/acceso_proveedor.dart';
 /// correo), `GET /api/auth/sesion`, `POST /api/proveedores/registro` y
 /// `DELETE /api/auth/token`.
 ///
-/// Un usuario con varios roles (un independiente es `piloto` y `proveedor`)
-/// entra con el primero de [rolesPreferidos] que tenga: el flavor `piloto`
-/// prefiere `proveedor` (que además administra sus drones) y cae a `piloto`;
+/// Un usuario con varios roles (un independiente es `operador` y `proveedor`)
+/// entra con el primero de [rolesPreferidos] que tenga: el flavor `operador`
+/// prefiere `proveedor` (que además administra sus drones) y cae a `operador`;
 /// el flavor `auxiliar` solo entra como `auxiliar`. El token vive solo en
 /// almacenamiento seguro.
 class AccesoProveedorRed implements AccesoProveedorRepositorio {
@@ -44,7 +44,7 @@ class AccesoProveedorRed implements AccesoProveedorRepositorio {
   final String nombreDispositivo;
 
   static const _cuentaAjena =
-      'Esta cuenta no es de esta app. Usa la app de DronAgro que le corresponde.';
+      'Esta cuenta no es de esta app. Usa la app de AgroYa que le corresponde.';
 
   @override
   Future<SesionProveedor?> sesionActual() async {
@@ -159,7 +159,7 @@ class AccesoProveedorRed implements AccesoProveedorRepositorio {
           'password': contrasena,
           'uuid_dispositivo': uuid,
           'nombre_dispositivo': nombreDispositivo,
-          'app': 'piloto',
+          'app': 'operador',
           'role_id': ?rolId,
         },
       );

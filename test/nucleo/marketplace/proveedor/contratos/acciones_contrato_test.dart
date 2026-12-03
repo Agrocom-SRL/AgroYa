@@ -1,15 +1,15 @@
 // Rescindir el contrato y calificar al cliente: la llamada en línea, el
 // cubit con sus errores y la demo.
 
-import 'package:agrocom_field/l10n/app_localizations_es.dart';
-import 'package:agrocom_field/nucleo/api/marketplace_http.dart';
-import 'package:agrocom_field/nucleo/marketplace/dominio/falla.dart';
-import 'package:agrocom_field/nucleo/marketplace/proveedor/contratos/data/acciones_contrato_demo.dart';
-import 'package:agrocom_field/nucleo/marketplace/proveedor/contratos/data/acciones_contrato_red.dart';
-import 'package:agrocom_field/nucleo/marketplace/proveedor/contratos/data/contratos_demo.dart';
-import 'package:agrocom_field/nucleo/marketplace/proveedor/contratos/domain/acciones_contrato.dart';
-import 'package:agrocom_field/nucleo/marketplace/proveedor/contratos/domain/contrato.dart';
-import 'package:agrocom_field/nucleo/marketplace/proveedor/contratos/presentation/acciones_contrato_cubit.dart';
+import 'package:agroya/l10n/app_localizations_es.dart';
+import 'package:agroya/nucleo/api/marketplace_http.dart';
+import 'package:agroya/nucleo/marketplace/dominio/falla.dart';
+import 'package:agroya/nucleo/marketplace/proveedor/contratos/data/acciones_contrato_demo.dart';
+import 'package:agroya/nucleo/marketplace/proveedor/contratos/data/acciones_contrato_red.dart';
+import 'package:agroya/nucleo/marketplace/proveedor/contratos/data/contratos_demo.dart';
+import 'package:agroya/nucleo/marketplace/proveedor/contratos/domain/acciones_contrato.dart';
+import 'package:agroya/nucleo/marketplace/proveedor/contratos/domain/contrato.dart';
+import 'package:agroya/nucleo/marketplace/proveedor/contratos/presentation/acciones_contrato_cubit.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../cliente/red/dobles_red.dart';

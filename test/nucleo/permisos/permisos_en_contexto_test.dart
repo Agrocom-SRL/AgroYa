@@ -3,10 +3,10 @@
 
 import 'dart:io';
 
-import 'package:agrocom_field/l10n/app_localizations.dart';
-import 'package:agrocom_field/nucleo/permisos/domain/permiso.dart';
-import 'package:agrocom_field/nucleo/permisos/presentation/hoja_permiso.dart';
-import 'package:agrocom_field/nucleo/ui/tema_campo.dart';
+import 'package:agroya/l10n/app_localizations.dart';
+import 'package:agroya/nucleo/permisos/domain/permiso.dart';
+import 'package:agroya/nucleo/permisos/presentation/hoja_permiso.dart';
+import 'package:agroya/nucleo/ui/tema_campo.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -105,7 +105,7 @@ void main() {
     // permisos ni los plugins que muestran el aviso del sistema.
     const arranque = [
       'lib/main_cliente.dart',
-      'lib/main_piloto.dart',
+      'lib/main_operador.dart',
       'lib/cliente/app_cliente.dart',
       'lib/cliente/acceso/presentation/puerta_acceso_cliente.dart',
       'lib/cliente/acceso/presentation/arranque_cubit.dart',

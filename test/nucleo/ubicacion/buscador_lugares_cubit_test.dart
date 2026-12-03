@@ -1,9 +1,9 @@
 import 'dart:async';
 
-import 'package:agrocom_field/nucleo/marketplace/dominio/geo.dart';
-import 'package:agrocom_field/nucleo/ubicacion/domain/buscador_lugares.dart';
-import 'package:agrocom_field/nucleo/ubicacion/domain/lugar.dart';
-import 'package:agrocom_field/nucleo/ubicacion/presentation/buscador_lugares_cubit.dart';
+import 'package:agroya/nucleo/marketplace/dominio/geo.dart';
+import 'package:agroya/nucleo/ubicacion/domain/buscador_lugares.dart';
+import 'package:agroya/nucleo/ubicacion/domain/lugar.dart';
+import 'package:agroya/nucleo/ubicacion/presentation/buscador_lugares_cubit.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 const _sanMatias = Lugar(

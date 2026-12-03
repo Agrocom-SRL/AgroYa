@@ -29,26 +29,26 @@ List<CapacidadApp> capacidadesDeRol(RolApp rol, AppLocalizations l10n) {
   Widget Function(Color) datos(IconData icono) =>
       (color) => Icon(icono, size: TamanoIconoCampo.estandar, color: color);
   return switch (rol) {
-    RolApp.piloto => [
+    RolApp.operador => [
       CapacidadApp(
         icono: datos(Icons.map_outlined),
-        texto: l10n.capacidadesPilotoMapa,
+        texto: l10n.capacidadesOperadorMapa,
       ),
       CapacidadApp(
         icono: catalogo(IconoAgrocomId.dronT30),
-        texto: l10n.capacidadesPilotoOfertar,
+        texto: l10n.capacidadesOperadorOfertar,
       ),
       CapacidadApp(
         icono: datos(Icons.chat_bubble_outline_rounded),
-        texto: l10n.capacidadesPilotoSinSenal,
+        texto: l10n.capacidadesOperadorSinSenal,
       ),
       CapacidadApp(
         icono: datos(Icons.handshake_outlined),
-        texto: l10n.capacidadesPilotoRegistro,
+        texto: l10n.capacidadesOperadorRegistro,
       ),
       CapacidadApp(
         icono: datos(Icons.star_outline_rounded),
-        texto: l10n.capacidadesPilotoCalificaciones,
+        texto: l10n.capacidadesOperadorCalificaciones,
       ),
     ],
     RolApp.cliente => [
@@ -76,7 +76,7 @@ List<CapacidadApp> capacidadesDeRol(RolApp rol, AppLocalizations l10n) {
   };
 }
 
-/// «Qué puedes hacer como piloto / cliente»: de tres a cinco renglones con
+/// «Qué puedes hacer como operador / cliente»: de tres a cinco renglones con
 /// ícono y una frase. Una misma lista parametrizada por [rol] para las dos
 /// portadas, de modo que se vea de un vistazo qué hace cada app.
 ///
@@ -99,7 +99,7 @@ class ListaDeCapacidades extends StatelessWidget {
     final colorTexto = sobreFoto ? SobreFotoCampo.texto : paleta.texto;
     final colorIcono = sobreFoto ? SobreFotoCampo.texto : paleta.acentoTexto;
     final titulo = switch (rol) {
-      RolApp.piloto => l10n.capacidadesTituloPiloto,
+      RolApp.operador => l10n.capacidadesTituloOperador,
       RolApp.cliente => l10n.capacidadesTituloCliente,
     };
     return Column(

@@ -1,16 +1,16 @@
 # agrocom-field
 
-App móvil de Agrocom, marketplace de fumigación con drones donde el precio se negocia, al estilo de las apps de transporte por viaje: el cliente publica su lote con un precio por hectárea, los pilotos lo ven en un mapa y **aceptan o contraofertan** (hasta 5 rondas), el cliente elige, el piloto ejecuta con fotos de avance y ambos se califican. Los drones son los «vehículos». La app no cobra: el pago es directo entre las partes.
+App móvil de Agrocom, marketplace de fumigación con drones donde el precio se negocia, al estilo de las apps de transporte por viaje: el cliente publica su lote con un precio por hectárea, los operadores lo ven en un mapa y **aceptan o contraofertan** (hasta 5 rondas), el cliente elige, el operador ejecuta con fotos de avance y ambos se califican. Los drones son los «vehículos». La app no cobra: el pago es directo entre las partes.
 
-Flutter, una sola base de código con dos flavors: `cliente` (publica, compara ofertas, sigue y califica; online-first), `piloto` (mapa de solicitudes, negociación y ejecución en el lote, offline-first). Hermano de [`agrocom-api`](https://github.com/agrocom-developer/agrocom-api) (motor del marketplace y panel admin, Laravel), que publica el contrato de API.
+Flutter, una sola base de código con dos flavors: `cliente` (publica, compara ofertas, sigue y califica; online-first), `operador` (mapa de solicitudes, negociación y ejecución en el lote, offline-first). Hermano de [`agrocom-api`](https://github.com/agrocom-developer/agrocom-api) (motor del marketplace y panel admin, Laravel), que publica el contrato de API.
 
 ## Cómo funciona
 
 1. **Publicar.** El cliente marca su propiedad y sus lotes en el mapa y fija las hectáreas y su precio por hectárea (Bs/ha).
-2. **Ofertar.** El piloto ve las solicitudes abiertas, revisa el lote y acepta el precio o contraoferta con el dron que usará.
+2. **Ofertar.** El operador ve las solicitudes abiertas, revisa el lote y acepta el precio o contraoferta con el dron que usará.
 3. **Negociar y elegir.** El cliente compara las ofertas y conversa ronda por ronda; al aceptar una, la solicitud queda adjudicada.
-4. **Ejecutar.** El piloto marca el inicio, sube fotos y avance (sin red si hace falta) y cierra con las hectáreas ejecutadas.
-5. **Cerrar.** El precio final es hectáreas ejecutadas por precio acordado; el cliente califica y el piloto califica al cliente en privado.
+4. **Ejecutar.** El operador marca el inicio, sube fotos y avance (sin red si hace falta) y cierra con las hectáreas ejecutadas.
+5. **Cerrar.** El precio final es hectáreas ejecutadas por precio acordado; el cliente califica y el operador califica al cliente en privado.
 
 ## Para orientarte
 
@@ -28,7 +28,7 @@ Flutter 3.41 / Dart 3.11, BLoC feature-first (ADR 0009), persistencia local con 
 
 - Flutter 3.41+ / Dart 3.11+ (`flutter --version`)
 - Android SDK con platform 29+ (el RC del dron corre Android 10)
-- Un emulador Android 10+ para `piloto`, uno más nuevo para `cliente`; el simulador de iOS sirve para revisar la UI de `cliente`
+- Un emulador Android 10+ para `operador`, uno más nuevo para `cliente`; el simulador de iOS sirve para revisar la UI de `cliente`
 
 ## Configuración de entorno
 
@@ -43,7 +43,7 @@ En el simulador de iOS la API local se alcanza por `http://localhost:8000`; en e
 ## Correr cada flavor
 
 ```
-flutter run --flavor piloto   -t lib/main_piloto.dart   --dart-define-from-file=config/env.local.json
+flutter run --flavor operador   -t lib/main_operador.dart   --dart-define-from-file=config/env.local.json
 flutter run --flavor cliente  -t lib/main_cliente.dart  --dart-define-from-file=config/env.local.json
 ```
 
@@ -53,12 +53,12 @@ Con `config/env.demo.json` cada flavor corre completo con datos ficticios de la 
 
 ```
 flutter run --flavor cliente  -t lib/main_cliente.dart  --dart-define-from-file=config/env.demo.json
-flutter run --flavor piloto   -t lib/main_piloto.dart   --dart-define-from-file=config/env.demo.json
+flutter run --flavor operador   -t lib/main_operador.dart   --dart-define-from-file=config/env.demo.json
 ```
 
-`SESION_DEMO` (en `env.demo.json`) hace que el cliente arranque ya dentro de la app; con `"SESION_DEMO": "false"` arranca como recién instalado (presentación y acceso; cualquier usuario con una contraseña de 8 caracteres o más entra). El piloto no tiene acceso en la demo.
+`SESION_DEMO` (en `env.demo.json`) hace que el cliente arranque ya dentro de la app; con `"SESION_DEMO": "false"` arranca como recién instalado (presentación y acceso; cualquier usuario con una contraseña de 8 caracteres o más entra). El operador no tiene acceso en la demo.
 
-En iOS, el esquema de Xcode lleva el nombre del flavor (`piloto`, `cliente`): `flutter run --flavor cliente -d <simulador>`.
+En iOS, el esquema de Xcode lleva el nombre del flavor (`operador`, `cliente`): `flutter run --flavor cliente -d <simulador>`.
 
 ## Comandos de desarrollo
 

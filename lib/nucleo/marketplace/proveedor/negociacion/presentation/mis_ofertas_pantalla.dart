@@ -145,7 +145,7 @@ class _MisOfertasVistaState extends State<MisOfertasVista> {
                               key: ValueKey('ofertas-filtro-${p.name}'),
                               etiqueta: etiqueta,
                               cifra: cifra,
-                              alto: ladoTactilPiloto(context),
+                              alto: ladoTactilOperador(context),
                               seleccionado: _pestana == p,
                               onTap: () => setState(() => _pestana = p),
                             ),
@@ -287,7 +287,7 @@ class _Vacio extends StatelessWidget {
 }
 
 /// Foto decorativa de una negociación: la oferta no trae el cultivo (el
-/// piloto no conoce al cliente hasta adjudicar), así que se elige una de las
+/// operador no conoce al cliente hasta adjudicar), así que se elige una de las
 /// fotos del servicio por solicitud, estable entre cargas.
 String fotoDeNegociacion(int solicitudId) =>
     _fotosNegociacion[solicitudId % _fotosNegociacion.length];
@@ -352,7 +352,7 @@ class TarjetaNegociacion extends StatelessWidget {
     ].join(' · ');
     final hayCifras = cliente != null || mia != null;
     // Si te toca responder, el vencimiento es una alerta: va en el tono
-    // ámbar de texto (AAA en el piloto) y en negrita, con su ícono.
+    // ámbar de texto (AAA en el operador) y en negrita, con su ícono.
     final colorVence = n.esMiTurno ? paleta.alerta : paleta.textoSecundario;
     return TarjetaFotoEstadoCampo(
       foto: fotoDeNegociacion(o.solicitudId),

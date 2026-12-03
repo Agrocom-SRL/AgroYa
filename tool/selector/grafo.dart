@@ -2,7 +2,7 @@
 
 import 'dart:io';
 
-const String _paquete = 'agrocom_field';
+const String _paquete = 'agroya';
 
 final RegExp _directiva = RegExp(
   r'^\s*(import|export|part)\s+([^;]*);',

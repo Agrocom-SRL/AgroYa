@@ -4,10 +4,10 @@ Dos pruebas de `integration_test/` recorren el marketplace de punta a punta en u
 
 | Prueba | Recorrido |
 |---|---|
-| `integration_test/recorrido_cliente_test.dart` | acceso, publicar solicitud (lote, aplicación, cuándo, precio), ofertas de dos proveedores, contraofertar, elegir piloto, contrato en ejecución, chat, trabajo terminado, calificar |
-| `integration_test/recorrido_piloto_test.dart` | acceso, mapa de solicitudes abiertas, detalle, contraoferta, oferta aceptada, contratos, contrato adjudicado, perfil |
+| `integration_test/recorrido_cliente_test.dart` | acceso, publicar solicitud (lote, aplicación, cuándo, precio), ofertas de dos proveedores, contraofertar, elegir operador, contrato en ejecución, chat, trabajo terminado, calificar |
+| `integration_test/recorrido_operador_test.dart` | acceso, mapa de solicitudes abiertas, detalle, contraoferta, oferta aceptada, contratos, contrato adjudicado, perfil |
 
-Cada prueba es una sola app. La otra mitad del marketplace (los pilotos que ofertan y ejecutan, o el cliente que publica y elige) actúa por la API con las cuentas demo desde `integration_test/contraparte_api.dart`. En el piloto, la cámara se reemplaza por una foto de `assets/imagenes/`, porque el simulador no tiene cámara (`componerProveedor(selectorFoto:)`).
+Cada prueba es una sola app. La otra mitad del marketplace (los operadores que ofertan y ejecutan, o el cliente que publica y elige) actúa por la API con las cuentas demo desde `integration_test/contraparte_api.dart`. En el operador, la cámara se reemplaza por una foto de `assets/imagenes/`, porque el simulador no tiene cámara (`componerProveedor(selectorFoto:)`).
 
 **No corren en `bin/verify` ni en CI.** `flutter test` solo recorre `test/`, y estas pruebas necesitan la API local y un simulador. No se agregan a ningún workflow.
 
@@ -21,10 +21,10 @@ Cada prueba es una sola app. La otra mitad del marketplace (los pilotos que ofer
 
 ```bash
 tool/recorrido_visual.sh cliente <id-simulador> [carpeta]
-tool/recorrido_visual.sh piloto  <id-simulador> [carpeta]
+tool/recorrido_visual.sh operador  <id-simulador> [carpeta]
 ```
 
-El script corre `flutter drive` con el flavor correspondiente y, por cada pedido de captura de la prueba, toma la imagen con `xcrun simctl io <id> screenshot`. Las PNG quedan en `carpeta` (por defecto `~/Desktop/agrocom-demo`) con nombres ordenados: `cliente_01_acceso.png`, `piloto_01_acceso.png`, etc. Un paso que falla se imprime como `PASO FALLIDO` y la prueba termina en rojo, pero las capturas de los demás pasos se conservan.
+El script corre `flutter drive` con el flavor correspondiente y, por cada pedido de captura de la prueba, toma la imagen con `xcrun simctl io <id> screenshot`. Las PNG quedan en `carpeta` (por defecto `~/Desktop/agrocom-demo`) con nombres ordenados: `cliente_01_acceso.png`, `operador_01_acceso.png`, etc. Un paso que falla se imprime como `PASO FALLIDO` y la prueba termina en rojo, pero las capturas de los demás pasos se conservan.
 
 Para guardarlas en el repositorio se comprimen a JPEG (`sips -s format jpeg -s formatOptions 78 --resampleWidth 560`) en `docs/diseno/capturas/recorrido/`.
 
@@ -34,8 +34,8 @@ Las mismas dos pruebas se corren en un iPad (simulador `qa-ipad`) en claro y en 
 
 ## Cuándo correrlo
 
-Antes de abrir el PR de un cambio que toque un flujo del cliente o del piloto, y después de cambiar el contrato con la API. Complementa a las pruebas golden: estas validan cada pantalla aislada; el recorrido valida que el flujo real funciona con datos reales.
+Antes de abrir el PR de un cambio que toque un flujo del cliente o del operador, y después de cambiar el contrato con la API. Complementa a las pruebas golden: estas validan cada pantalla aislada; el recorrido valida que el flujo real funciona con datos reales.
 
 ## Capturas con datos ficticios
 
-Para los dos flavors, sin API, `tool/capturar_pantallas.sh <cliente|piloto> <simulador> <dispositivo> <claro|oscuro|campo>` corre `integration_test/<flavor>_capturas_test.dart` en modo demo y deja JPEG (560 px, calidad 78) en `docs/diseno/capturas/<flavor>/<dispositivo>/`. Cubre una pantalla por destino de navegación: cliente (acceso, inicio, solicitar, solicitudes, cuenta) y piloto (mapa, ofertas, servicio, drones, perfil). Los flujos completos con datos reales los cubre el recorrido de arriba.
+Para los dos flavors, sin API, `tool/capturar_pantallas.sh <cliente|operador> <simulador> <dispositivo> <claro|oscuro|campo>` corre `integration_test/<flavor>_capturas_test.dart` en modo demo y deja JPEG (560 px, calidad 78) en `docs/diseno/capturas/<flavor>/<dispositivo>/`. Cubre una pantalla por destino de navegación: cliente (acceso, inicio, solicitar, solicitudes, cuenta) y operador (mapa, ofertas, servicio, drones, perfil). Los flujos completos con datos reales los cubre el recorrido de arriba.

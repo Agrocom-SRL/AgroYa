@@ -1,10 +1,10 @@
-import 'package:agrocom_field/l10n/app_localizations.dart';
+import 'package:agroya/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:agrocom_field/nucleo/ui/componentes/chat_campo.dart';
-import 'package:agrocom_field/nucleo/ui/paleta_campo.dart';
-import 'package:agrocom_field/nucleo/ui/tema_campo.dart';
+import 'package:agroya/nucleo/ui/componentes/chat_campo.dart';
+import 'package:agroya/nucleo/ui/paleta_campo.dart';
+import 'package:agroya/nucleo/ui/tema_campo.dart';
 
 Future<void> _montar(
   WidgetTester tester,
@@ -38,7 +38,7 @@ void main() {
         propio: false,
         hora: '10:32',
         pie: 'Así queda el punto de carga.',
-        etiquetaSemantica: 'Piloto, 10:32: foto',
+        etiquetaSemantica: 'Operador, 10:32: foto',
       ),
     );
     final burbuja = find.descendant(

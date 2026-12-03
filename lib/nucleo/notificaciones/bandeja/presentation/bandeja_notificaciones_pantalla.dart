@@ -13,7 +13,7 @@ import '../domain/bandeja_repositorio.dart';
 import '../domain/notificacion.dart';
 import 'bandeja_cubit.dart';
 
-/// Bandeja de notificaciones: los mensajes entre cliente y piloto y los
+/// Bandeja de notificaciones: los mensajes entre cliente y operador y los
 /// avisos del sistema, los más recientes primero y agrupados por día. Lee
 /// [BandejaRepositorio] del contexto. Abrir un aviso lo marca como leído.
 class BandejaNotificacionesPantalla extends StatelessWidget {
@@ -84,10 +84,10 @@ class _Vista extends StatelessWidget {
   }
 }
 
-/// Lado táctil de los controles: 48 en el cliente, 56 en el piloto (con
+/// Lado táctil de los controles: 48 en el cliente, 56 en el operador (con
 /// guantes).
 double _ladoTactil(BuildContext context) =>
-    context.temaCampo.flavor == Flavor.piloto
+    context.temaCampo.flavor == Flavor.operador
     ? ObjetivoTactilCampo.guantes
     : ObjetivoTactilCampo.minimo;
 

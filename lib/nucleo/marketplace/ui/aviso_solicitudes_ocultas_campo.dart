@@ -5,9 +5,9 @@ import '../../ui/paleta_campo.dart';
 import '../../ui/tipografia_campo.dart';
 import '../../ui/tokens_campo.dart';
 
-/// Organismo «solicitudes que todavía no puedes ver»: lo que ve el piloto
+/// Organismo «solicitudes que todavía no puedes ver»: lo que ve el operador
 /// sin aprobar en lugar del mapa. Una tarjeta en el color de cabecera
-/// (green-900 en el cliente, el verde de marca del piloto) con un candado,
+/// (green-900 en el cliente, el verde de marca del operador) con un candado,
 /// la cifra en mono y la frase «Hay N solicitudes abiertas que no puedes
 /// ver hasta que te aprueben»; opcionalmente el [departamento] por el que se
 /// filtró y una [accion] (p. ej. elegir el departamento).
@@ -82,7 +82,7 @@ class AvisoSolicitudesOcultasCampo extends StatelessWidget {
                 if (departamento != null) ...[
                   const SizedBox(height: EspaciadoCampo.s),
                   Text(
-                    l10n.pilotoMercadoOcultasEn(departamento!),
+                    l10n.operadorMercadoOcultasEn(departamento!),
                     style: TipografiaCampo.etiquetaCampo.copyWith(
                       color: paleta.sobreCabeceraSecundario,
                     ),
@@ -90,14 +90,14 @@ class AvisoSolicitudesOcultasCampo extends StatelessWidget {
                 ],
                 const SizedBox(height: EspaciadoCampo.s),
                 Text(
-                  l10n.pilotoMercadoOcultas(cantidad),
+                  l10n.operadorMercadoOcultas(cantidad),
                   style: TipografiaCampo.tituloSeccion.copyWith(
                     color: paleta.sobreCabecera,
                   ),
                 ),
                 const SizedBox(height: EspaciadoCampo.xs),
                 Text(
-                  l10n.pilotoMercadoOcultasDetalle,
+                  l10n.operadorMercadoOcultasDetalle,
                   style: TipografiaCampo.ayuda.copyWith(
                     color: paleta.sobreCabeceraSecundario,
                   ),

@@ -3,17 +3,17 @@
 // restringida por eliminación, cuenta regresiva del ingreso y renovación de la
 // sesión al desbloquear con la biometría.
 
-import 'package:agrocom_field/cliente/acceso/data/acceso_demo.dart';
-import 'package:agrocom_field/cliente/acceso/data/acceso_red.dart';
-import 'package:agrocom_field/cliente/acceso/domain/acceso_repositorio.dart';
-import 'package:agrocom_field/cliente/acceso/presentation/arranque_cubit.dart';
-import 'package:agrocom_field/cliente/acceso/presentation/login_cliente_cubit.dart';
-import 'package:agrocom_field/cliente/demo/almacen_demo_cliente.dart';
-import 'package:agrocom_field/l10n/app_localizations_es.dart';
-import 'package:agrocom_field/nucleo/auth/biometria.dart';
-import 'package:agrocom_field/nucleo/auth/bloqueo_biometrico.dart';
-import 'package:agrocom_field/nucleo/auth/bloqueo_biometrico_store.dart';
-import 'package:agrocom_field/nucleo/legal/domain/legal.dart';
+import 'package:agroya/cliente/acceso/data/acceso_demo.dart';
+import 'package:agroya/cliente/acceso/data/acceso_red.dart';
+import 'package:agroya/cliente/acceso/domain/acceso_repositorio.dart';
+import 'package:agroya/cliente/acceso/presentation/arranque_cubit.dart';
+import 'package:agroya/cliente/acceso/presentation/login_cliente_cubit.dart';
+import 'package:agroya/cliente/demo/almacen_demo_cliente.dart';
+import 'package:agroya/l10n/app_localizations_es.dart';
+import 'package:agroya/nucleo/auth/biometria.dart';
+import 'package:agroya/nucleo/auth/bloqueo_biometrico.dart';
+import 'package:agroya/nucleo/auth/bloqueo_biometrico_store.dart';
+import 'package:agroya/nucleo/legal/domain/legal.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../red/dobles_red.dart';
@@ -106,7 +106,7 @@ void main() {
         cuerpo: {
           'message':
               'Esta cuenta es de proveedor: ingresa en la app Agrocom '
-              'Piloto.',
+              'Operador.',
           'codigo': 'tipo_de_cuenta_incorrecto',
           'tipo_cuenta': 'proveedor',
         },
@@ -117,7 +117,7 @@ void main() {
           isA<AccesoExcepcion>().having(
             (e) => e.porCampo[CampoAcceso.usuario],
             'mensaje',
-            contains('app Agrocom Piloto'),
+            contains('app Agrocom Operador'),
           ),
         ),
       );
