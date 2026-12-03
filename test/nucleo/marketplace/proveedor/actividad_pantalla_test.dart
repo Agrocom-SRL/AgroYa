@@ -1,4 +1,4 @@
-// «Hectáreas y zonas» del operador: el gráfico de hectáreas por mes usa las
+// «Hectáreas» del operador: el gráfico de hectáreas por mes usa las
 // barras bajas del catálogo (`BarrasMesCampo`, las de «Mis solicitudes»),
 // con el valor sobre cada mes y sin la librería de gráficos.
 
@@ -20,7 +20,7 @@ void main() {
           supportedLocales: AppLocalizations.supportedLocales,
           locale: const Locale('es'),
           theme: AgrocomThemeCampo.construir(modo: ModoVisualCampo.claro),
-          home: ActividadPantalla(meses: meses, zonas: const ['Santa Cruz']),
+          home: ActividadPantalla(meses: meses),
         ),
       );
 
@@ -34,7 +34,6 @@ void main() {
     expect(find.byType(BarrasMesCampo), findsOneWidget);
     expect(find.text('85,5'), findsOneWidget);
     expect(find.text('120'), findsOneWidget);
-    expect(find.text('Santa Cruz'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

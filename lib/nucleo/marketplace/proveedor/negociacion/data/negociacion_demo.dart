@@ -138,7 +138,7 @@ class AlmacenNegociacionDemo {
 
   static Lote _lote(
     int id,
-    String zona,
+    String ubicacion,
     String cultivo,
     String ha,
     GeoPunto c,
@@ -147,7 +147,7 @@ class AlmacenNegociacionDemo {
     return Lote(
       id: 'demo-terreno-$id',
       nombre: 'Lote ${String.fromCharCode(64 + id)}',
-      zona: zona,
+      ubicacion: ubicacion,
       cultivo: cultivo,
       hectareas: Decimal.parse(ha),
       // Las solicitudes impares traen fotos del terreno; las pares no, para
@@ -164,8 +164,7 @@ class AlmacenNegociacionDemo {
 
   static SolicitudAbierta _solicitud(
     int id, {
-    required String zona,
-    required int zonaId,
+    required String ubicacion,
     required Macrorregion macro,
     required String cultivo,
     required String ha,
@@ -183,8 +182,7 @@ class AlmacenNegociacionDemo {
     hectareas: Decimal.parse(ha),
     precioHaPropuesto: Decimal.parse(precio),
     ofertasVigentes: ofertas,
-    zona: zona,
-    zonaId: zonaId,
+    lugar: ubicacion,
     macrorregion: macro,
     cultivo: cultivo,
     tipoAplicacion: 'herbicida',
@@ -195,7 +193,7 @@ class AlmacenNegociacionDemo {
     productoIndicado: 'Glifosato 480 SL, 2 L/ha',
     aportaProducto: 'cliente',
     observaciones: observaciones,
-    terreno: _lote(id, zona, cultivo, ha, centro),
+    terreno: _lote(id, ubicacion, cultivo, ha, centro),
     accesoDificil: accesoDificil,
     referenciasAcceso: 'Camino vecinal a 3 km de la ruta principal.',
   );
@@ -203,8 +201,7 @@ class AlmacenNegociacionDemo {
   static List<SolicitudAbierta> _sembrar(DateTime ahora) => [
     _solicitud(
       1,
-      zona: 'Warnes',
-      zonaId: 2,
+      ubicacion: 'Warnes · Warnes, Santa Cruz',
       macro: Macrorregion.norteIntegrado,
       cultivo: 'Soya',
       ha: '40',
@@ -217,8 +214,7 @@ class AlmacenNegociacionDemo {
     ),
     _solicitud(
       2,
-      zona: 'Montero',
-      zonaId: 3,
+      ubicacion: 'Montero · Obispo Santistevan, Santa Cruz',
       macro: Macrorregion.norteIntegrado,
       cultivo: 'Maíz',
       ha: '90',
@@ -230,8 +226,7 @@ class AlmacenNegociacionDemo {
     ),
     _solicitud(
       3,
-      zona: 'Vallegrande',
-      zonaId: 11,
+      ubicacion: 'Vallegrande · Vallegrande, Santa Cruz',
       macro: Macrorregion.valles,
       cultivo: 'Maní',
       ha: '60',
@@ -243,8 +238,7 @@ class AlmacenNegociacionDemo {
     ),
     _solicitud(
       4,
-      zona: 'Santa Cruz de la Sierra',
-      zonaId: 1,
+      ubicacion: 'Santa Cruz de la Sierra · Andrés Ibáñez, Santa Cruz',
       macro: Macrorregion.cercado,
       cultivo: 'Soya',
       ha: '100',
@@ -256,8 +250,7 @@ class AlmacenNegociacionDemo {
     ),
     _solicitud(
       5,
-      zona: 'San Ignacio de Velasco',
-      zonaId: 10,
+      ubicacion: 'San Ignacio de Velasco · José Miguel de Velasco, Santa Cruz',
       macro: Macrorregion.chiquitania,
       cultivo: 'Soya',
       ha: '250',
@@ -269,8 +262,7 @@ class AlmacenNegociacionDemo {
     ),
     _solicitud(
       6,
-      zona: 'San José de Chiquitos',
-      zonaId: 9,
+      ubicacion: 'San José de Chiquitos · Chiquitos, Santa Cruz',
       macro: Macrorregion.chiquitania,
       cultivo: 'Sorgo',
       ha: '180',
@@ -283,7 +275,6 @@ class AlmacenNegociacionDemo {
 
 bool _coincide(SolicitudAbierta s, FiltrosMapa f) {
   if (f.macrorregion != null && s.macrorregion != f.macrorregion) return false;
-  if (f.zonaId != null && s.zonaId != f.zonaId) return false;
   if (f.hectareasMin != null && s.hectareas < f.hectareasMin!) return false;
   if (f.hectareasMax != null && s.hectareas > f.hectareasMax!) return false;
   if (f.precioHaMin != null && s.precioHaPropuesto < f.precioHaMin!) {
@@ -337,34 +328,6 @@ class MercadoDemo implements MercadoRepositorio {
   });
 
   @override
-  Future<List<ResumenZona>> resumenZonas(FiltrosMapa filtros) => _conRed(
-    _a,
-    () async {
-      final porZona = <int, List<SolicitudAbierta>>{};
-      for (final s in _a.solicitudes) {
-        if (_coincide(s, filtros) && s.zonaId != null) {
-          porZona.putIfAbsent(s.zonaId!, () => []).add(s);
-        }
-      }
-      return [
-        for (final e in porZona.entries)
-          ResumenZona(
-            zonaId: e.key,
-            zona: e.value.first.zona ?? 'Sin zona',
-            macrorregion: e.value.first.macrorregion,
-            solicitudes: e.value.length,
-            hectareas: e.value.fold(Decimal.zero, (a, s) => a + s.hectareas),
-            precioHaPromedio:
-                (e.value.fold(Decimal.zero, (a, s) => a + s.precioHaPropuesto) /
-                        Decimal.fromInt(e.value.length))
-                    .toDecimal(scaleOnInfinitePrecision: 2),
-            centro: e.value.first.centro,
-          ),
-      ];
-    },
-  );
-
-  @override
   Future<SolicitudAbierta> detalle(int solicitudId) => _conRed(_a, () async {
     for (final s in _a.solicitudes) {
       if (s.id == solicitudId) return s;
@@ -414,13 +377,14 @@ class NegociacionDemo implements NegociacionRepositorio {
 
   final AlmacenNegociacionDemo _a;
 
-  /// Como el servidor, completa la zona de la solicitud de cada oferta.
-  OfertaNegociada _conZona(OfertaNegociada o) {
-    final zona = _a.solicitudes
+  /// Como el servidor, completa el departamento de la solicitud de cada
+  /// oferta.
+  OfertaNegociada _conUbicacion(OfertaNegociada o) {
+    final ubicacion = _a.solicitudes
         .where((s) => s.id == o.solicitudId)
-        .map((s) => s.zona)
+        .map((s) => s.lugar?.split(', ').last)
         .firstOrNull;
-    return zona == null
+    return ubicacion == null
         ? o
         : OfertaNegociada(
             id: o.id,
@@ -439,7 +403,7 @@ class NegociacionDemo implements NegociacionRepositorio {
             distanciaKm: o.distanciaKm,
             creadaEn: o.creadaEn,
             respondidaEn: o.respondidaEn,
-            zona: zona,
+            lugar: ubicacion,
             lote: o.lote,
           );
   }
@@ -464,7 +428,7 @@ class NegociacionDemo implements NegociacionRepositorio {
       distanciaKm: o.distanciaKm,
       creadaEn: o.creadaEn,
       respondidaEn: _a.reloj(),
-      zona: o.zona,
+      lugar: o.lugar,
       lote: o.lote,
     );
     _a.reemplazarOferta(nueva);
@@ -483,7 +447,7 @@ class NegociacionDemo implements NegociacionRepositorio {
 
   @override
   Future<List<OfertaNegociada>> misOfertas() =>
-      _conRed(_a, () async => [for (final o in _a.ofertas) _conZona(o)]);
+      _conRed(_a, () async => [for (final o in _a.ofertas) _conUbicacion(o)]);
 
   @override
   Future<OfertaNegociada> contraofertar(

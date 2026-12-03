@@ -19,7 +19,7 @@ class ResumenNegociacion {
 
   int get solicitudId => filas.last.solicitudId;
   OfertaNegociada get ultima => filas.last;
-  String? get zona => filas.map((o) => o.zona).whereType<String>().lastOrNull;
+  String? get lugar => filas.map((o) => o.lugar).whereType<String>().lastOrNull;
 
   /// Lo último que pidió el cliente y lo último que ofreció el operador.
   OfertaNegociada? get ultimaDelCliente =>

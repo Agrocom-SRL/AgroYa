@@ -56,7 +56,6 @@ class _PerfilEnRevision extends PerfilDemo {
     tipo: TipoProveedor.independiente,
     calificacion: 0,
     serviciosCompletados: 0,
-    zonas: _base.zonas,
     aprobacion: EstadoAprobacion.pendiente,
     documentos: const [
       DocumentoProveedor(nombre: 'Selfie', estado: EstadoDocumento.enRevision),
@@ -192,44 +191,42 @@ void main() {
       // Lo que ya no vive en el perfil.
       expect(find.byKey(const Key('perfil-documentos-accion')), findsNothing);
       expect(find.text('Hectáreas por mes'), findsNothing);
-      expect(find.text('Zonas de cobertura'), findsNothing);
       expect(find.text('11.847'), findsOneWidget);
       expect(find.text('Mi equipo'), findsNothing);
     });
 
-    testWidgets(
-      'Calificaciones, Documentos y Hectáreas y zonas abren su página',
-      (tester) async {
-        await montar(tester, PerfilPantalla(reloj: () => ahora));
+    testWidgets('Calificaciones, Documentos y Hectáreas abren su página', (
+      tester,
+    ) async {
+      await montar(tester, PerfilPantalla(reloj: () => ahora));
 
-        await irA(tester, find.byKey(const Key('perfil-calificaciones')));
-        await tester.tap(find.byKey(const Key('perfil-calificaciones')));
-        await tester.pumpAndSettle();
-        expect(find.text('128 calificaciones'), findsOneWidget);
-        expect(find.bySemanticsLabel('5 estrellas: 108'), findsOneWidget);
-        Navigator.of(tester.element(find.byType(Scaffold).last)).pop();
-        await tester.pumpAndSettle();
+      await irA(tester, find.byKey(const Key('perfil-calificaciones')));
+      await tester.tap(find.byKey(const Key('perfil-calificaciones')));
+      await tester.pumpAndSettle();
+      expect(find.text('128 calificaciones'), findsOneWidget);
+      expect(find.bySemanticsLabel('5 estrellas: 108'), findsOneWidget);
+      Navigator.of(tester.element(find.byType(Scaffold).last)).pop();
+      await tester.pumpAndSettle();
 
-        await irA(tester, find.byKey(const Key('perfil-documentos')));
-        await tester.tap(find.byKey(const Key('perfil-documentos')));
-        await tester.pumpAndSettle();
-        // Solo selfie y cédula (anverso y reverso), sin aviso de alerta.
-        expect(find.text('Selfie'), findsOneWidget);
-        expect(find.text('Cédula de identidad, anverso'), findsOneWidget);
-        expect(find.text('Cédula de identidad, reverso'), findsOneWidget);
-        expect(find.text('Licencia de conducir'), findsNothing);
-        expect(find.byKey(const Key('perfil-documentos-accion')), findsNothing);
-        Navigator.of(tester.element(find.byType(Scaffold).last)).pop();
-        await tester.pumpAndSettle();
+      await irA(tester, find.byKey(const Key('perfil-documentos')));
+      await tester.tap(find.byKey(const Key('perfil-documentos')));
+      await tester.pumpAndSettle();
+      // Solo selfie y cédula (anverso y reverso), sin aviso de alerta.
+      expect(find.text('Selfie'), findsOneWidget);
+      expect(find.text('Cédula de identidad, anverso'), findsOneWidget);
+      expect(find.text('Cédula de identidad, reverso'), findsOneWidget);
+      expect(find.text('Licencia de conducir'), findsNothing);
+      expect(find.byKey(const Key('perfil-documentos-accion')), findsNothing);
+      Navigator.of(tester.element(find.byType(Scaffold).last)).pop();
+      await tester.pumpAndSettle();
 
-        // Hectáreas y zonas es una fila de «Mi trabajo», no del menú ⋮.
-        await irA(tester, find.byKey(const Key('perfil-actividad')));
-        await tester.tap(find.byKey(const Key('perfil-actividad')));
-        await tester.pumpAndSettle();
-        expect(find.text('Hectáreas por mes'), findsOneWidget);
-        expect(find.text('Zonas de cobertura'), findsOneWidget);
-      },
-    );
+      // Hectáreas es una fila de «Mi trabajo», no del menú ⋮.
+      await irA(tester, find.byKey(const Key('perfil-actividad')));
+      await tester.tap(find.byKey(const Key('perfil-actividad')));
+      await tester.pumpAndSettle();
+      expect(find.text('Hectáreas por mes'), findsOneWidget);
+      expect(find.text('Zonas de cobertura'), findsNothing);
+    });
 
     testWidgets('un perfil en revisión explica que todavía no opera', (
       tester,

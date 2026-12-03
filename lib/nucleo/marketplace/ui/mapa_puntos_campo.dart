@@ -69,7 +69,7 @@ class MapaPuntosCampo extends StatefulWidget {
     28,
   );
 
-  /// Centro de la zona agrícola de Santa Cruz, para un mapa sin puntos.
+  /// Centro del área agrícola de Santa Cruz, para un mapa sin puntos.
   static const GeoPunto centroPorDefecto = GeoPunto(-17.2, -62.65);
 
   @override

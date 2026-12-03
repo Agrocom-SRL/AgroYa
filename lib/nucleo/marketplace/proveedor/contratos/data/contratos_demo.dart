@@ -68,7 +68,7 @@ class ContratosDemo implements ContratosRepositorio {
   static final _terreno = Lote(
     id: 'demo-terreno',
     nombre: 'Lote Norte',
-    zona: 'Warnes',
+    ubicacion: 'Warnes, Santa Cruz',
     cultivo: 'Soya',
     hectareas: Decimal.parse('80'),
     poligono: const [

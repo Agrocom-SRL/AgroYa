@@ -100,7 +100,7 @@ class _VistaState extends State<_Vista> {
                 // el oscuro de campo), con solo el título en la banda.
                 CabeceraVerdeCampo(
                   titulo:
-                      widget.solicitud.zona ??
+                      widget.solicitud.lugar ??
                       l10n.proveedorNegociacionSolicitud,
                   alVolver: () => Navigator.of(context).maybePop(),
                   etiquetaVolver: l10n.proveedorNegociacionVolver,
@@ -168,7 +168,7 @@ class _Contenido extends StatelessWidget {
     );
     final insignias = insigniasDeSolicitud(context, s, ahora: ahora);
     final cultivo = cultivoVisible(s.cultivo);
-    final lugar = [?s.zona, ?s.macrorregion?.etiqueta].join(' · ');
+    final lugar = [?s.lugar, ?s.macrorregion?.etiqueta].join(' · ');
     final cuerpo = <Widget>[
       if (insignias.isNotEmpty) ...[
         Wrap(

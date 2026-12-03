@@ -16,9 +16,6 @@ abstract interface class MercadoRepositorio {
     double? lon,
   });
 
-  /// Una fila por zona con solicitudes, hectáreas y precio medio.
-  Future<List<ResumenZona>> resumenZonas(FiltrosMapa filtros);
-
   /// El detalle previo a ofertar: lotes, estado del terreno, cultivo y
   /// observaciones.
   Future<SolicitudAbierta> detalle(int solicitudId);

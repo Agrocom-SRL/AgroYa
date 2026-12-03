@@ -236,7 +236,6 @@ class Proveedor {
     required this.tipo,
     required this.calificacion,
     required this.serviciosCompletados,
-    required this.zonas,
     this.drones = const [],
     this.documentos = const [],
     this.resenas = const [],
@@ -253,7 +252,6 @@ class Proveedor {
   /// Promedio de 1 a 5 (no es dinero ni superficie).
   final double calificacion;
   final int serviciosCompletados;
-  final List<String> zonas;
   final List<Dron> drones;
   final List<DocumentoProveedor> documentos;
   final List<Resena> resenas;

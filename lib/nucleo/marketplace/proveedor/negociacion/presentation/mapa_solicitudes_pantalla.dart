@@ -27,7 +27,6 @@ import '../../perfil/domain/perfil_repositorio.dart';
 import '../di/dependencias_negociacion.dart';
 import '../domain/negociacion.dart';
 import '../domain/negociacion_repositorios.dart';
-import 'cifras_negociacion.dart';
 import 'mapa_solicitudes.dart';
 import 'mapa_solicitudes_cubit.dart';
 import 'piezas_mercado.dart';
@@ -146,7 +145,7 @@ class _MapaSolicitudesVistaState extends State<MapaSolicitudesVista> {
         if ((!_soloHoy || venceHoy(s, ahora)) &&
             (q.isEmpty ||
                 [
-                  s.zona,
+                  s.lugar,
                   s.cultivo,
                   s.macrorregion?.etiqueta,
                 ].any((t) => t != null && t.toLowerCase().contains(q))))
@@ -525,7 +524,7 @@ class _AccionElegida extends StatelessWidget {
 }
 
 /// Las tarjetas y los estados (carga, vacío, error y sin red) con su
-/// salida y, al final, dónde hay trabajo por zona.
+/// salida.
 class _Cuerpo extends StatelessWidget {
   const _Cuerpo({
     required this.estado,
@@ -625,45 +624,9 @@ class _Cuerpo extends StatelessWidget {
                 onPressed: estado.cargandoMas ? null : cubit.cargarMas,
               ),
             ],
-            if (estado.zonas.isNotEmpty) ...[
-              const SizedBox(height: EspaciadoCampo.xl),
-              _ResumenZonas(zonas: estado.zonas),
-            ],
           ],
         );
     }
-  }
-}
-
-/// Dónde hay trabajo: cuántas solicitudes y hectáreas por macrorregión.
-class _ResumenZonas extends StatelessWidget {
-  const _ResumenZonas({required this.zonas});
-
-  final List<ResumenZona> zonas;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final porMacro = <Macrorregion?, List<ResumenZona>>{};
-    for (final z in zonas) {
-      porMacro.putIfAbsent(z.macrorregion, () => []).add(z);
-    }
-    return TarjetaResumenCampo(
-      key: const ValueKey('mercado-zonas'),
-      titulo: l10n.proveedorNegociacionDondeHayTrabajo,
-      filas: [
-        for (final e in porMacro.entries)
-          FilaResumenCampo(
-            etiqueta: e.key?.etiqueta ?? l10n.proveedorNegociacionOtrasZonas,
-            valor: l10n.proveedorNegociacionHa(
-              e.value.fold(0, (a, z) => a + z.solicitudes),
-              CifrasNegociacion.ha(
-                e.value.fold(Decimal.zero, (a, z) => a + z.hectareas),
-              ),
-            ),
-          ),
-      ],
-    );
   }
 }
 
@@ -745,7 +708,7 @@ class _BusquedaState extends State<_Busqueda> {
                 Expanded(
                   child: Semantics(
                     textField: true,
-                    label: l10n.proveedorNegociacionBuscarZonaLote,
+                    label: l10n.proveedorNegociacionBuscarUbicacion,
                     child: TextField(
                       key: const ValueKey('mercado-buscar'),
                       controller: widget.controlador,
@@ -765,7 +728,7 @@ class _BusquedaState extends State<_Busqueda> {
                         contentPadding: const EdgeInsets.symmetric(
                           vertical: EspaciadoCampo.s,
                         ),
-                        hintText: l10n.proveedorNegociacionBuscarZonaLote,
+                        hintText: l10n.proveedorNegociacionBuscarUbicacion,
                         hintStyle: TipografiaCampo.cuerpo.copyWith(
                           color: paleta.textoSecundario,
                         ),

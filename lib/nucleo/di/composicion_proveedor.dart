@@ -12,6 +12,7 @@ import '../entorno/api_base_url.dart';
 import '../entorno/info_entorno.dart';
 import '../flavor.dart';
 import '../legal/data/legal_red.dart';
+import '../ubicacion/data/ubicaciones_red.dart';
 import '../marketplace/proveedor/acceso/data/acceso_proveedor_red.dart';
 import '../marketplace/proveedor/di/dependencias_proveedor.dart';
 import '../marketplace/proveedor/negociacion/di/dependencias_negociacion.dart';
@@ -55,9 +56,11 @@ Future<ComposicionProveedor> componerProveedor(Flavor flavor) async {
     version: '${paquete.version}+${paquete.buildNumber}',
   );
 
+  final ubicaciones = UbicacionesRed(http);
   final negociacion = DependenciasNegociacion.red(
     http,
     notificador: NotificadorLocalPlugin(),
+    ubicaciones: ubicaciones,
   );
 
   // Un token vencido o revocado (`401`) devuelve al ingreso.
@@ -73,6 +76,7 @@ Future<ComposicionProveedor> componerProveedor(Flavor flavor) async {
     negociacion: negociacion,
     seguridad: seguridad,
     legal: LegalRed(api),
+    ubicaciones: ubicaciones,
   );
 
   return ComposicionProveedor(

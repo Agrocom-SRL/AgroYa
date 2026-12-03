@@ -123,7 +123,7 @@ class _Encabezado extends StatelessWidget {
       subtitulo: s == null
           ? null
           : [
-              s.zona ?? l10n.proveedorNegociacionSolicitud,
+              s.lugar ?? l10n.proveedorNegociacionSolicitud,
               FormatoMarketplace.hectareas(s.hectareas),
             ].join(' · '),
       alVolver: () => Navigator.of(context).maybePop(),

@@ -124,7 +124,7 @@ class AvisosCubit extends Cubit<AvisosEstado> {
 /// «Notificaciones» del operador: de qué quiere enterarse. Página del perfil
 /// (`PaginaPerfilCampo`) con grupos de filas del catálogo: cada fila con su
 /// casilla, título, detalle y el interruptor; los filtros de las solicitudes
-/// nuevas (zonas y hectáreas mínimas) en una tarjeta bajo su fila. Cada
+/// nuevas (regiones y hectáreas mínimas) en una tarjeta bajo su fila. Cada
 /// cambio se guarda al momento.
 class AvisosPantalla extends StatelessWidget {
   const AvisosPantalla({super.key});
@@ -287,7 +287,7 @@ class _Cargando extends StatelessWidget {
   );
 }
 
-/// Zonas y hectáreas mínimas de las solicitudes nuevas que le llegan.
+/// Regiones y hectáreas mínimas de las solicitudes nuevas que le llegan.
 class _Filtros extends StatelessWidget {
   const _Filtros({required this.preferencias});
 
@@ -311,12 +311,12 @@ class _Filtros extends StatelessWidget {
           ),
           const SizedBox(height: EspaciadoCampo.m),
           Text(
-            l10n.proveedorNegociacionZonas,
+            l10n.proveedorNegociacionRegiones,
             style: EscalaPaginaCampo.tituloFila(context),
           ),
           Text(
             p.macrorregiones.isEmpty
-                ? l10n.proveedorNegociacionTodasLasZonas
+                ? l10n.proveedorNegociacionTodasLasRegiones
                 : p.macrorregiones.map((m) => m.etiqueta).join(', '),
             style: EscalaPaginaCampo.secundario(context),
           ),
@@ -328,7 +328,7 @@ class _Filtros extends StatelessWidget {
             children: [
               for (final m in Macrorregion.values)
                 ChipCompactoCampo(
-                  key: ValueKey('avisos-zona-${m.name}'),
+                  key: ValueKey('avisos-region-${m.name}'),
                   etiqueta: m.etiqueta,
                   seleccionado: p.macrorregiones.contains(m),
                   alTocar: () {
