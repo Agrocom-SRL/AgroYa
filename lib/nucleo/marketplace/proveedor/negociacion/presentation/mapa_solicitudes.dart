@@ -1,7 +1,12 @@
+import 'dart:io' show Platform;
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 
+import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
+import 'package:google_maps_flutter/google_maps_flutter.dart' as gm;
 import 'package:latlong2/latlong.dart';
 
 import '../../../../../l10n/app_localizations.dart';
@@ -14,6 +19,8 @@ import '../../../ui/ambito_mapa_campo.dart';
 import '../../../ui/formato_marketplace.dart';
 import '../../../ui/mapa_lote.dart';
 import '../domain/negociacion.dart';
+
+part 'mapa_solicitudes_google.dart';
 
 /// Centro de Santa Cruz de la Sierra, para cuando todavía no hay solicitudes.
 const _centroSantaCruz = LatLng(-17.7833, -63.1821);
@@ -40,6 +47,10 @@ bool pideAtencion(SolicitudAbierta s, DateTime ahora) =>
 /// escrito en mono y, si vence hoy, la palabra «hoy»; si es urgente, el
 /// signo de admiración. Sobre las teselas va el velo `map-dim` para que se
 /// lean. El pin elegido crece y lleva un anillo grueso en el color del texto.
+///
+/// Con teselas y en Android o iOS se dibuja sobre Google Maps
+/// ([_MapaSolicitudesGoogle]); sin teselas (sin red de mapas y en las
+/// pruebas, donde una vista de plataforma no se dibuja), con `flutter_map`.
 class MapaSolicitudes extends StatelessWidget {
   const MapaSolicitudes({
     required this.solicitudes,
@@ -73,6 +84,10 @@ class MapaSolicitudes extends StatelessWidget {
   /// memoria de la pantalla: no se guarda ni se envía.
   final LatLng? miUbicacion;
 
+  /// ¿Las teselas salen de Google Maps? Falso fuera de Android e iOS y bajo
+  /// `flutter test`; una prueba puede cambiarlo.
+  static bool conGoogle = _googleDisponible();
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -83,6 +98,21 @@ class MapaSolicitudes extends StatelessWidget {
       for (final s in solicitudes)
         if (s.ubicacion != null) s,
     ];
+    if (teselas && conGoogle) {
+      return Semantics(
+        label: l10n.proveedorNegociacionMapaSemantica(ubicadas.length),
+        child: ClipRect(
+          child: _MapaSolicitudesGoogle(
+            solicitudes: ubicadas,
+            seleccionada: seleccionada,
+            ahora: hoy,
+            relleno: relleno,
+            miUbicacion: miUbicacion,
+            alSeleccionar: alSeleccionar,
+          ),
+        ),
+      );
+    }
     final puntos = [
       for (final s in ubicadas)
         LatLng(s.ubicacion!.latitud, s.ubicacion!.longitud),
