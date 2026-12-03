@@ -154,7 +154,19 @@ abstract final class MapeoSolicitud {
       if (limpieza != null) 'limpieza': MapeoCatalogo.limpieza(limpieza),
       if (distanciaKm != null)
         'distancia_hacienda_km': MapeoCatalogo.distancia(distanciaKm),
+      // Dónde queda: códigos del catálogo y texto libre. Municipio y
+      // comunidad viajan siempre (vacíos como `null`) para que al corregir
+      // un terreno se pueda borrarlos.
+      'departamento_codigo': ?lote.lugar.departamentoCodigo,
+      'provincia_codigo': ?lote.lugar.provinciaCodigo,
+      'municipio': _vacioANulo(lote.lugar.municipio),
+      'comunidad': _vacioANulo(lote.lugar.comunidad),
     };
+  }
+
+  static String? _vacioANulo(String? texto) {
+    final t = texto?.trim();
+    return t == null || t.isEmpty ? null : t;
   }
 
   static Lote lote(
@@ -182,6 +194,12 @@ abstract final class MapeoSolicitud {
       hectareas: hectareas,
       poligono: poligono,
       fotos: FotoTerreno.lista(terreno['fotos']),
+      lugar: UbicacionTerreno(
+        departamentoCodigo: _texto(terreno['departamento_codigo']),
+        provinciaCodigo: _texto(terreno['provincia_codigo']),
+        municipio: _texto(terreno['municipio']),
+        comunidad: _texto(terreno['comunidad']),
+      ),
     );
   }
 
