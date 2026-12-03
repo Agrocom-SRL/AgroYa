@@ -7,9 +7,12 @@
 //
 // Solo corren en macOS: el render de texto difiere en Linux (CI).
 
+import 'dart:async';
 import 'dart:io' show Platform;
 
+import 'package:agroya/cliente/propiedades/domain/propiedad.dart';
 import 'package:agroya/cliente/solicitar/domain/solicitud_repositorio.dart';
+import 'package:agroya/nucleo/ubicacion/domain/catalogo_ubicaciones.dart';
 import 'package:agroya/cliente/solicitar/presentation/nueva_propiedad_pantalla.dart';
 import 'package:agroya/l10n/app_localizations.dart';
 import 'package:agroya/nucleo/flavor.dart';
@@ -30,15 +33,18 @@ Future<void> _abrir(
   double escala = 1,
   ModoVisualCampo modo = ModoVisualCampo.claro,
   bool datos = false,
+  PropiedadesControladas? repositorio,
+  Propiedad? editar,
 }) async {
   prepararPantallaPropiedades(tester, tamano: tamano, escala: escala);
   // El mapa del paso 1 llega a sangre bajo la barra de estado.
   tester.view.padding = const FakeViewPadding(top: 48);
-  final repo = PropiedadesControladas();
+  final repo = repositorio ?? PropiedadesControladas();
   await tester.pumpWidget(
     MultiRepositoryProvider(
       providers: [
         RepositoryProvider<SolicitudRepositorio>.value(value: repo.solicitudes),
+        RepositoryProvider<PropiedadesRepositorio>.value(value: repo),
       ],
       child: MaterialApp(
         localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -46,7 +52,7 @@ Future<void> _abrir(
         locale: const Locale('es'),
         debugShowCheckedModeBanner: false,
         theme: AgrocomThemeCampo.construir(modo: modo, flavor: Flavor.cliente),
-        home: const NuevaPropiedadPantalla(),
+        home: NuevaPropiedadPantalla(editar: editar),
       ),
     ),
   );
@@ -63,6 +69,16 @@ Finder _campo(String clave) => find.descendant(
   of: find.byKey(ValueKey(clave)),
   matching: find.byType(TextField),
 );
+
+/// Lleva el formulario hasta el bloque de la ubicación (departamento,
+/// provincia, municipio y comunidad).
+Future<void> _aUbicacion(
+  WidgetTester tester, {
+  String clave = 'propiedad-departamento',
+}) async {
+  await llevarAPropiedades(tester, find.byKey(ValueKey(clave)));
+  await asentarPropiedades(tester);
+}
 
 Future<void> _comparar(String nombre) => expectLater(
   find.byType(MaterialApp),
@@ -149,5 +165,93 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('propiedad-cultivo')));
     await asentarPropiedades(tester);
     await _comparar('nueva_propiedad_paso2_cultivos_claro_360');
+  });
+
+  // La ubicación (departamento y provincia obligatorios; municipio y
+  // comunidad libres), en claro y oscuro, teléfono pequeño y grande.
+  for (final (nombre, tamano, escala, modo) in variantes) {
+    testWidgets('paso 2, ubicación elegida, $nombre', skip: saltar, (
+      tester,
+    ) async {
+      await _abrir(
+        tester,
+        tamano: tamano,
+        escala: escala,
+        modo: modo,
+        datos: true,
+      );
+      await elegirUbicacionPropiedad(tester);
+      await llevarAPropiedades(
+        tester,
+        find.byKey(const ValueKey('propiedad-municipio')),
+      );
+      await tester.enterText(_campo('propiedad-municipio'), 'Cuatro Cañadas');
+      await llevarAPropiedades(
+        tester,
+        find.byKey(const ValueKey('propiedad-comunidad')),
+      );
+      await tester.enterText(_campo('propiedad-comunidad'), 'Los Álamos');
+      FocusManager.instance.primaryFocus?.unfocus();
+      await _aUbicacion(tester);
+      await _comparar('nueva_propiedad_ubicacion_$nombre');
+    });
+  }
+
+  testWidgets('paso 2, ubicación sin elegir y marcada', skip: saltar, (
+    tester,
+  ) async {
+    await _abrir(tester, datos: true);
+    await tester.enterText(_campo('propiedad-nombre'), 'El Palmar');
+    await tester.enterText(_campo('propiedad-hectareas'), '420');
+    await tester.tap(find.byKey(const ValueKey('propiedad-cultivo')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Soya').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('propiedad-guardar')));
+    await asentarPropiedades(tester);
+    await _aUbicacion(tester);
+    await _comparar('nueva_propiedad_ubicacion_faltante_claro_360');
+  });
+
+  testWidgets('paso 2, ubicación cargando', skip: saltar, (tester) async {
+    final repo = PropiedadesControladas()
+      ..catalogoPendiente = Completer<CatalogoUbicaciones>();
+    await _abrir(tester, datos: true, repositorio: repo);
+    await _aUbicacion(tester, clave: 'propiedad-ubicacion-cargando');
+    // El indicador gira sin parar: un solo cuadro.
+    await tester.pump(const Duration(milliseconds: 100));
+    await _comparar('nueva_propiedad_ubicacion_cargando_claro_360');
+  });
+
+  for (final (nombre, modo) in [
+    ('claro_360', ModoVisualCampo.claro),
+    ('oscuro_360', ModoVisualCampo.oscuro),
+  ]) {
+    testWidgets(
+      'paso 2, catálogo sin red con «Reintentar», $nombre',
+      skip: saltar,
+      (tester) async {
+        final repo = PropiedadesControladas()
+          ..catalogo = CatalogoUbicaciones.vacio;
+        await _abrir(tester, datos: true, repositorio: repo, modo: modo);
+        await llevarAPropiedades(
+          tester,
+          find.byKey(const ValueKey('propiedad-ubicacion-error')),
+        );
+        await asentarPropiedades(tester);
+        await _comparar('nueva_propiedad_ubicacion_error_$nombre');
+      },
+    );
+  }
+
+  testWidgets('editar propiedad con su ubicación precargada', skip: saltar, (
+    tester,
+  ) async {
+    final repo = PropiedadesControladas();
+    final p = await repo.propiedad('lote-soya-norte');
+    await _abrir(tester, datos: true, repositorio: repo, editar: p);
+    await precargarFotos(tester);
+    await _aUbicacion(tester);
+    await _comparar('editar_propiedad_ubicacion_claro_360');
   });
 }
