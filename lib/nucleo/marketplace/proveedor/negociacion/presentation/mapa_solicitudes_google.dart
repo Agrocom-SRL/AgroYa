@@ -496,6 +496,8 @@ String _estiloMapa(PaletaCampo paleta) {
   const oculto = '{"visibility":"off"}';
   final oscuro = paleta.brillo == Brightness.dark;
   final fondo = hex(ConfiguracionMapa.fondo(paleta));
+  final luzRutas = oscuro ? -10 : 20;
+  final agua = hex(oscuro ? paleta.fondo : paleta.superficie2);
   final reglas = [
     regla(null, null, '{"saturation":-80}'),
     regla(null, 'geometry', '{"color":"$fondo"}'),
@@ -507,13 +509,9 @@ String _estiloMapa(PaletaCampo paleta) {
       'road',
       'geometry',
       '{"color":"${hex(paleta.superficie)}"},'
-          '{"lightness":${oscuro ? -10 : 20}}',
+          '{"lightness":$luzRutas}',
     ),
-    regla(
-      'water',
-      'geometry',
-      '{"color":"${hex(oscuro ? paleta.fondo : paleta.superficie2)}"}',
-    ),
+    regla('water', 'geometry', '{"color":"$agua"}'),
     regla(
       'administrative',
       'geometry.stroke',
