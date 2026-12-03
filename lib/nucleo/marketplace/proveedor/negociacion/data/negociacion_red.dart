@@ -46,8 +46,7 @@ class MercadoRed implements MercadoRepositorio {
   /// `/api/solicitudes-abiertas/resumen-zonas` y pedirlo daba 404, que el mapa
   /// tomaba como una falla de toda la carga. Sin zonas no hay resumen.
   @override
-  Future<List<ResumenZona>> resumenZonas(FiltrosMapa filtros) async =>
-      const [];
+  Future<List<ResumenZona>> resumenZonas(FiltrosMapa filtros) async => const [];
 
   @override
   Future<SolicitudAbierta> detalle(int solicitudId) async {
