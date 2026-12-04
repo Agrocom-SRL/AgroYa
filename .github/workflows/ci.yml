@@ -87,8 +87,8 @@ jobs:
           set +e
           RAMA="${BASE_REF:-develop}"
           git fetch --no-tags origin "$RAMA" 2>/dev/null
-          dart tool/tests_afectados.dart --base "origin/$RAMA" --formato github > "$RUNNER_TEMP/sel.txt"
-          if [ $? -ne 0 ] || ! grep -q '^modo=' "$RUNNER_TEMP/sel.txt"; then
+          if ! dart tool/tests_afectados.dart --base "origin/$RAMA" --formato github > "$RUNNER_TEMP/sel.txt" \
+            || ! grep -q '^modo=' "$RUNNER_TEMP/sel.txt"; then
             # El selector falla hacia MÁS pruebas, nunca hacia menos.
             printf 'modo=todo\ntests=\ndart_cambiados=\nandroid=true\nmotivo=el selector falló\n' > "$RUNNER_TEMP/sel.txt"
           fi
@@ -113,7 +113,7 @@ jobs:
             modo=completo; motivo="evento $EVENTO"
           elif [ "$BASE_REF" = "master" ]; then
             modo=completo; motivo="PR a master (release)"
-          elif echo ",$ETIQUETAS," | grep -q ",full-ci,"; then
+          elif [[ ",$ETIQUETAS," == *",full-ci,"* ]]; then
             modo=completo; motivo="etiqueta full-ci"
           elif [ "$SEL_MODO" != "afectado" ]; then
             modo=completo; motivo="el selector pide la suite completa: $SEL_MOTIVO"

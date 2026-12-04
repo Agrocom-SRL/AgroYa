@@ -41,12 +41,12 @@ for archivo in $workflows $acciones; do
         case "$ref" in
             ./*) continue ;;
             docker://*)
-                printf '%s' "$ref" | grep -qE '@sha256:[0-9a-f]{64}$' \
+                grep -qE '@sha256:[0-9a-f]{64}$' <<< "$ref" \
                     || error "$archivo,line=$num" "imagen sin digest: $ref" ;;
             *)
-                if ! printf '%s' "$ref" | grep -qE '^[^@[:space:]]+@[0-9a-f]{40}$'; then
+                if ! grep -qE '^[^@[:space:]]+@[0-9a-f]{40}$' <<< "$ref"; then
                     error "$archivo,line=$num" "acción referenciada por etiqueta o rama, no por hash: $ref"
-                elif ! printf '%s' "$texto" | grep -qE '#[[:space:]]*v?[0-9]'; then
+                elif ! grep -qE '#[[:space:]]*v?[0-9]' <<< "$texto"; then
                     error "$archivo,line=$num" "falta la versión en un comentario: $ref"
                 fi ;;
         esac
@@ -62,15 +62,15 @@ for archivo in $workflows; do
         || error "$archivo" "sin bloque 'permissions:' a nivel de workflow"
 
     # 3. Sin pull_request_target (ni como clave ni en una lista de eventos).
-    printf '%s\n' "$sin_comentarios" | grep -qE '(^|[^a-z_])pull_request_target([^a-z_]|$)' \
+    grep -qE '(^|[^a-z_])pull_request_target([^a-z_]|$)' <<< "$sin_comentarios" \
         && error "$archivo" "usa pull_request_target"
 
     # 4. Sin runner propio.
-    printf '%s\n' "$sin_comentarios" | grep -qE '(^|[^a-z_-])self-hosted([^a-z_-]|$)' \
+    grep -qE '(^|[^a-z_-])self-hosted([^a-z_-]|$)' <<< "$sin_comentarios" \
         && error "$archivo" "usa un runner self-hosted"
 
     # 5. Identidad OIDC solo donde se firma.
-    if printf '%s\n' "$sin_comentarios" | grep -qE 'id-token:[[:space:]]*write'; then
+    if grep -qE 'id-token:[[:space:]]*write' <<< "$sin_comentarios"; then
         case " $FIRMA_PERMITIDA " in
             *" $nombre "*) ;;
             *) error "$archivo" "pide id-token: write fuera de los workflows de firma ($FIRMA_PERMITIDA)" ;;

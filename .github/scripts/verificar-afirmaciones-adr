@@ -62,7 +62,8 @@ done < "$LISTA"
 # shellcheck disable=SC2086 # se separa a propósito por espacios
 for adr in $(printf '%s\n' $adrs_pendientes | sort -u); do
     adr_archivo=$(find docs/decisiones -maxdepth 1 -name "$adr-*.md" | head -n 1)
-    grep -m 1 -iE '\*\*Estado:?\*\*' "$adr_archivo" | grep -q 'Parcial' \
+    estado_adr=$(grep -m 1 -iE '\*\*Estado:?\*\*' "$adr_archivo")
+    grep -q 'Parcial' <<< "$estado_adr" \
         || error "$adr" "tiene afirmaciones pendientes y su línea de estado no dice «Parcial» ($adr_archivo)"
 done
 
