@@ -1,16 +1,16 @@
-# agrocom-field
+# AgroYa
 
-App móvil de Agrocom, marketplace de fumigación con drones donde el precio se negocia, al estilo de las apps de transporte por viaje: el cliente publica su lote con un precio por hectárea, los operadores lo ven en un mapa y **aceptan o contraofertan** (hasta 5 rondas), el cliente elige, el operador ejecuta con fotos de avance y ambos se califican. Los drones son los «vehículos». La app no cobra: el pago es directo entre las partes.
+App móvil AgroYa de Agrocom, marketplace de fumigación con drones donde el precio se negocia: el cliente publica su solicitud con un precio por hectárea, los operadores la ven en un mapa y **aceptan o contraofertan**, el cliente elige y ambos se califican. Los drones son los «vehículos». La app no cobra: el pago es directo entre las partes.
 
-Flutter, una sola base de código con dos flavors: `cliente` (publica, compara ofertas, sigue y califica; online-first), `operador` (mapa de solicitudes, negociación y ejecución en el lote, offline-first). Hermano de [`agrocom-api`](https://github.com/agrocom-developer/agrocom-api) (motor del marketplace y panel admin, Laravel), que publica el contrato de API.
+Flutter, una sola base de código con dos flavors, las dos en línea (ADR 0030): `cliente` (publica, compara ofertas, sigue el contrato y califica) y `operador` (mapa de solicitudes, negociación y contratos). Repositorio [`Agrocom-SRL/AgroYa`](https://github.com/Agrocom-SRL/AgroYa); hermano de [`Agrocom-SRL/agroya-web`](https://github.com/Agrocom-SRL/agroya-web) (motor del marketplace y panel admin, Laravel), que publica el contrato de API.
 
 ## Cómo funciona
 
-1. **Publicar.** El cliente marca su propiedad y sus lotes en el mapa y fija las hectáreas y su precio por hectárea (Bs/ha).
+1. **Publicar.** El cliente marca su propiedad, fija las hectáreas y su precio por hectárea (Bs/ha).
 2. **Ofertar.** El operador ve las solicitudes abiertas, revisa el lote y acepta el precio o contraoferta con el dron que usará.
-3. **Negociar y elegir.** El cliente compara las ofertas y conversa ronda por ronda; al aceptar una, la solicitud queda adjudicada.
-4. **Ejecutar.** El operador marca el inicio, sube fotos y avance (sin red si hace falta) y cierra con las hectáreas ejecutadas.
-5. **Cerrar.** El precio final es hectáreas ejecutadas por precio acordado; el cliente califica y el operador califica al cliente en privado.
+3. **Negociar y elegir.** El cliente compara las ofertas y responde ronda por ronda; al aceptar una, la solicitud queda adjudicada.
+4. **Contrato.** Las partes ven el contacto, el monto acordado y el chat; lo que pasa en el lote lo acuerdan en persona. Cualquiera puede rescindir con motivo, y quien rescinde recibe una penalización.
+5. **Cerrar.** El cliente marca «Trabajo terminado»; el monto a pagar fuera de la app es hectáreas solicitadas por precio acordado, y cada parte califica a la otra.
 
 ## Para orientarte
 
