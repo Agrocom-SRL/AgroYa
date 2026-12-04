@@ -12,23 +12,32 @@ No abras un issue público. Usa el reporte privado de GitHub:
 
 - Descripción e impacto.
 - Pasos para reproducir (flavor, versión, dispositivo).
-- Si afecta datos de campo o la sesión, indícalo.
+- Si afecta datos personales o la sesión, indícalo.
 
 Se responde en un plazo de 5 días hábiles y se informa la fecha estimada de
 corrección.
 
 ## Alcance
 
-La app móvil Agrocom (flavors cliente y operador): almacenamiento
-local, sesión, sincronización, evidencias y configuración de compilación.
-La API y el panel web se reportan en `agrocom-api`.
+La app móvil AgroYa (flavors cliente y operador): almacenamiento local,
+sesión, verificación de identidad, permisos y configuración de compilación.
+La API y el panel web se reportan en `agroya-web` (`agrocom-api`).
 
 ## Controles vigentes
 
-- Sin secretos en el repositorio: la firma de release se inyecta por secrets
-  (`docs/seguridad/firma-release.md`).
-- Tráfico en claro prohibido en release; `http` solo en debug.
+El detalle, con la evidencia de cada uno y lo que falta, está en
+[`docs/seguridad/auditoria-devsecops.md`](docs/seguridad/auditoria-devsecops.md).
+
+- Sin secretos en el repositorio: la firma de release y las claves de
+  Google Maps vienen de archivos locales fuera de git o de variables de
+  entorno (`docs/seguridad/firma-release.md`,
+  `docs/seguridad/claves-google-maps.md`). gitleaks bloquea cada PR.
+- Tráfico en claro prohibido en profile y release (Android
+  `network_security_config`, iOS ATS); `http` solo en debug.
+- Token y sesión solo en almacenamiento seguro (Keychain/Keystore).
 - Sin copias de respaldo del almacenamiento de la app.
-- CI con permisos mínimos, acciones fijadas por SHA, análisis de
-  vulnerabilidades en dependencias y Dependabot.
-- Rutas sensibles protegidas por CODEOWNERS (`docs/seguridad/rulesets.md`).
+- CI con permisos mínimos, acciones fijadas por hash, herramientas con
+  checksum, OSV-Scanner bloqueante sobre `pubspec.lock` y Dependabot
+  (ADR 0031).
+- Rutas críticas con fusión manual y CODEOWNERS
+  (`.github/rutas-criticas.txt`, `docs/seguridad/rulesets.md`).
