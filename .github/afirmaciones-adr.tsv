@@ -1,0 +1,16 @@
+# Afirmaciones comprobables de los ADR aceptados que tocan el pipeline o la seguridad
+# (ADR 0031, brecha 7). Las verifica .github/scripts/verificar-afirmaciones-adr en el
+# job `coherencia-adr` de .github/workflows/seguridad.yml.
+#
+# Columnas separadas por TAB: adr  estado  tipo  archivo  patrón  qué afirma
+#   estado: vigente   la afirmación tiene que cumplirse (si no, la CI falla);
+#           pendiente el ADR la afirma pero todavía no se cumple: su línea «Estado» tiene que
+#                     decir «Parcial»; cuando empiece a cumplirse, la CI falla para que se
+#                     pase a vigente y se quite «Parcial».
+#   tipo:   existe | no-existe (archivo; patrón «-») · contiene | no-contiene (patrón ERE en el archivo) ·
+#           coincide (archivos separados por «|»: el texto que el patrón extrae es el mismo en todos).
+
+0004	vigente	contiene	.gitignore	^config/\*\.json$	los config/env.*.json reales no se versionan
+0004	vigente	existe	config/env.produccion.json.example	-	ejemplo del entorno de producción
+0004	vigente	contiene	config/env.produccion.json.example	"API_BASE_URL": "https://	producción solo por HTTPS
+0004	vigente	contiene	config/env.staging.json.example	"API_BASE_URL": "https://	staging solo por HTTPS

@@ -1,0 +1,110 @@
+#!/usr/bin/env bash
+# Verifica la cadena y los permisos del pipeline (ADR 0031, brechas 2 y 6).
+# Lo corre el job `pipeline` de .github/workflows/seguridad.yml; se puede correr a
+# mano desde la raíz del repo. Sale con 1 y una línea `::error::` por cada
+# incumplimiento.
+#
+#   1. Toda acción externa se referencia por el hash de 40 caracteres de un commit,
+#      con la versión en un comentario (`@<sha> # vX.Y.Z`); una imagen `docker://`,
+#      por digest.
+#   2. Cada workflow declara `permissions:` a nivel de workflow.
+#   3. Ningún workflow usa `pull_request_target`.
+#   4. Ningún workflow corre en un runner propio (`self-hosted`).
+#   5. `id-token: write` (firma keyless) aparece solo en los workflows de
+#      FIRMA_PERMITIDA.
+#   6. Todo workflow que descarga un binario de una release lo verifica con
+#      `sha256sum --check`.
+#   7. Cada ruta de .github/rutas-criticas.txt está en .github/CODEOWNERS, y al revés.
+#
+# Compatible con el bash 3.2 de macOS: sin mapfile ni arreglos asociativos.
+set -uo pipefail
+
+cd "$(dirname "$0")/../.." || exit 1
+
+# Workflows que pueden pedir un token OIDC para firmar artefactos.
+FIRMA_PERMITIDA="apk-interno.yml release.yml"
+
+error() {
+    echo "::error file=$1::$2"
+}
+
+revisar() {
+workflows=$(ls .github/workflows/*.yml)
+acciones=$(find .github/actions \( -name 'action.yml' -o -name 'action.yaml' \) 2>/dev/null)
+
+# 1. Acciones fijadas por hash.
+for archivo in $workflows $acciones; do
+    grep -nE '^[[:space:]]*(-[[:space:]]+)?uses:[[:space:]]' "$archivo" | while IFS= read -r linea; do
+        num=${linea%%:*}
+        texto=${linea#*:}
+        ref=$(printf '%s' "$texto" | sed -E 's/^[[:space:]]*(-[[:space:]]+)?uses:[[:space:]]*//; s/[[:space:]]+#.*$//; s/^["'\'']//; s/["'\'']$//')
+        case "$ref" in
+            ./*) continue ;;
+            docker://*)
+                printf '%s' "$ref" | grep -qE '@sha256:[0-9a-f]{64}$' \
+                    || error "$archivo,line=$num" "imagen sin digest: $ref" ;;
+            *)
+                if ! printf '%s' "$ref" | grep -qE '^[^@[:space:]]+@[0-9a-f]{40}$'; then
+                    error "$archivo,line=$num" "acción referenciada por etiqueta o rama, no por hash: $ref"
+                elif ! printf '%s' "$texto" | grep -qE '#[[:space:]]*v?[0-9]'; then
+                    error "$archivo,line=$num" "falta la versión en un comentario: $ref"
+                fi ;;
+        esac
+    done
+done
+
+for archivo in $workflows; do
+    nombre=$(basename "$archivo")
+    sin_comentarios=$(grep -vE '^[[:space:]]*#' "$archivo")
+
+    # 2. Permisos declarados a nivel de workflow.
+    grep -qE '^permissions:' "$archivo" \
+        || error "$archivo" "sin bloque 'permissions:' a nivel de workflow"
+
+    # 3. Sin pull_request_target (ni como clave ni en una lista de eventos).
+    printf '%s\n' "$sin_comentarios" | grep -qE '(^|[^a-z_])pull_request_target([^a-z_]|$)' \
+        && error "$archivo" "usa pull_request_target"
+
+    # 4. Sin runner propio.
+    printf '%s\n' "$sin_comentarios" | grep -qE '(^|[^a-z_-])self-hosted([^a-z_-]|$)' \
+        && error "$archivo" "usa un runner self-hosted"
+
+    # 5. Identidad OIDC solo donde se firma.
+    if printf '%s\n' "$sin_comentarios" | grep -qE 'id-token:[[:space:]]*write'; then
+        case " $FIRMA_PERMITIDA " in
+            *" $nombre "*) ;;
+            *) error "$archivo" "pide id-token: write fuera de los workflows de firma ($FIRMA_PERMITIDA)" ;;
+        esac
+    fi
+
+    # 6. Descargas verificadas: al menos un sha256sum --check por cada descarga.
+    descargas=$(printf '%s\n' "$sin_comentarios" | grep -cE 'releases/download/')
+    verificaciones=$(printf '%s\n' "$sin_comentarios" | grep -cE 'sha256sum --check')
+    if [ "$descargas" -gt "$verificaciones" ]; then
+        error "$archivo" "$descargas descarga(s) de releases y solo $verificaciones verificación(es) sha256sum --check"
+    fi
+done
+
+# 7. Rutas críticas cubiertas por CODEOWNERS.
+grep -vE '^[[:space:]]*(#|$)' .github/rutas-criticas.txt | while IFS= read -r ruta; do
+    patron=$(printf '%s' "$ruta" | sed 's/[.*]/\\&/g')
+    grep -qE "^/${patron}[[:space:]]" .github/CODEOWNERS \
+        || error .github/CODEOWNERS "falta la ruta crítica /$ruta"
+done
+# Y al revés: con la revisión de code owners activa, una ruta de CODEOWNERS que no
+# está en la lista pediría aprobación sin que auto-merge.yml lo sepa.
+grep -vE '^[[:space:]]*(#|$)' .github/CODEOWNERS | awk '{print $1}' | while IFS= read -r ruta; do
+    grep -qxF "${ruta#/}" .github/rutas-criticas.txt \
+        || error .github/CODEOWNERS "$ruta no está en .github/rutas-criticas.txt"
+done
+return 0
+}
+
+salida=$(revisar)
+[ -n "$salida" ] && printf '%s\n' "$salida"
+fallos=$(printf '%s' "$salida" | grep -c '^::error' || true)
+if [ "$fallos" -gt 0 ]; then
+    echo "verificar-pipeline: $fallos incumplimiento(s)."
+    exit 1
+fi
+echo "verificar-pipeline: cadena fijada, permisos declarados y rutas críticas cubiertas."
