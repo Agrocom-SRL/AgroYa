@@ -101,5 +101,5 @@ dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
     // local_auth (desbloqueo con huella o rostro, ADR 0026): el aviso del sistema
     // exige un tema AppCompat, y sus recursos deben estar en la app.
-    implementation("androidx.appcompat:appcompat:1.7.0")
+    implementation("androidx.appcompat:appcompat:1.8.0")
 }
