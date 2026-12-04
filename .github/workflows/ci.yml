@@ -37,6 +37,8 @@ env:
 #   - PR a develop: formato/análisis de lo tocado + pruebas afectadas + humo.
 #   - PR a master (release), workflow_dispatch, etiqueta full-ci y schedule:
 #     suite completa en shards, sin filtros.
+#   - Siempre: seguridad.yml (gitleaks, OSV-Scanner, cadena del pipeline y
+#     coherencia de los ADR), bloqueante (ADR 0031).
 #   - `flutter-tests` es el check requerido por auto-merge.yml. Agrega el
 #     resultado de todo lo demás y nunca queda en `skipped` si algo debía
 #     correr.
@@ -52,7 +54,7 @@ jobs:
       dart_cambiados: ${{ steps.sel.outputs.dart_cambiados }}
       android: ${{ steps.sel.outputs.android }}
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           persist-credentials: false
           # Historia completa: el selector calcula el merge-base con la base.
@@ -70,7 +72,7 @@ jobs:
       # El selector es un script de Dart: se usa el SDK que trae Flutter.
       - name: Setup Flutter
         if: steps.check.outputs.exists == 'true'
-        uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
+        uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
         with:
           flutter-version: ${{ env.FLUTTER_VERSION }}
           channel: stable
@@ -85,8 +87,8 @@ jobs:
           set +e
           RAMA="${BASE_REF:-develop}"
           git fetch --no-tags origin "$RAMA" 2>/dev/null
-          dart tool/tests_afectados.dart --base "origin/$RAMA" --formato github > "$RUNNER_TEMP/sel.txt"
-          if [ $? -ne 0 ] || ! grep -q '^modo=' "$RUNNER_TEMP/sel.txt"; then
+          if ! dart tool/tests_afectados.dart --base "origin/$RAMA" --formato github > "$RUNNER_TEMP/sel.txt" \
+            || ! grep -q '^modo=' "$RUNNER_TEMP/sel.txt"; then
             # El selector falla hacia MÁS pruebas, nunca hacia menos.
             printf 'modo=todo\ntests=\ndart_cambiados=\nandroid=true\nmotivo=el selector falló\n' > "$RUNNER_TEMP/sel.txt"
           fi
@@ -111,7 +113,7 @@ jobs:
             modo=completo; motivo="evento $EVENTO"
           elif [ "$BASE_REF" = "master" ]; then
             modo=completo; motivo="PR a master (release)"
-          elif echo ",$ETIQUETAS," | grep -q ",full-ci,"; then
+          elif [[ ",$ETIQUETAS," == *",full-ci,"* ]]; then
             modo=completo; motivo="etiqueta full-ci"
           elif [ "$SEL_MODO" != "afectado" ]; then
             modo=completo; motivo="el selector pide la suite completa: $SEL_MOTIVO"
@@ -134,13 +136,13 @@ jobs:
     if: needs.detectar.outputs.modo != 'ninguno'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           persist-credentials: false
           ref: ${{ github.event_name == 'schedule' && 'develop' || '' }}
 
       - name: Setup Flutter
-        uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
+        uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
         with:
           flutter-version: ${{ env.FLUTTER_VERSION }}
           channel: stable
@@ -190,12 +192,12 @@ jobs:
     if: needs.detectar.outputs.modo == 'afectados'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           persist-credentials: false
 
       - name: Setup Flutter
-        uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
+        uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
         with:
           flutter-version: ${{ env.FLUTTER_VERSION }}
           channel: stable
@@ -238,13 +240,13 @@ jobs:
       matrix:
         shard: [1, 2, 3]
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           persist-credentials: false
           ref: ${{ github.event_name == 'schedule' && 'develop' || '' }}
 
       - name: Setup Flutter
-        uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
+        uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
         with:
           flutter-version: ${{ env.FLUTTER_VERSION }}
           channel: stable
@@ -277,12 +279,28 @@ jobs:
             --presupuesto "$PRESUPUESTO_COMPLETO_SEG" \
             --salida "$GITHUB_STEP_SUMMARY"
 
+  # Controles de seguridad (ADR 0031): secretos (gitleaks), dependencias con
+  # severidad alta o crítica (OSV-Scanner), cadena fijada del pipeline y
+  # coherencia de los ADR. Viven en seguridad.yml, que también corre solo cada
+  # lunes; desde aquí entran al agregador `flutter-tests`, así que un fallo
+  # detiene la integración. Corren en todo PR, sin depender del selector.
+  # `issues: write` lo pide el job de aviso del escaneo semanal, que desde aquí
+  # no corre; un workflow llamado no puede pedir más permisos que su llamador.
+  seguridad:
+    name: seguridad
+    uses: ./.github/workflows/seguridad.yml
+    permissions:
+      contents: read
+      issues: write
+    with:
+      nocturna: ${{ github.event_name == 'schedule' }}
+
   # Check requerido por auto-merge.yml. Agrega el resultado de todo lo
   # anterior: falla si cualquier parte falla o si una parte que debía correr
   # no corrió (nunca queda en `skipped` cuando debió ejecutarse).
   flutter-tests:
     name: flutter-tests
-    needs: [detectar, flutter-estatico, flutter-tests-afectados, flutter-tests-completo]
+    needs: [detectar, flutter-estatico, flutter-tests-afectados, flutter-tests-completo, seguridad]
     if: always()
     runs-on: ubuntu-latest
     steps:
@@ -293,10 +311,16 @@ jobs:
           R_ESTATICO: ${{ needs.flutter-estatico.result }}
           R_AFECTADOS: ${{ needs.flutter-tests-afectados.result }}
           R_COMPLETO: ${{ needs.flutter-tests-completo.result }}
+          R_SEGURIDAD: ${{ needs.seguridad.result }}
         run: |
-          echo "modo=$MODO detectar=$R_DETECTAR estatico=$R_ESTATICO afectados=$R_AFECTADOS completo=$R_COMPLETO"
+          echo "modo=$MODO detectar=$R_DETECTAR estatico=$R_ESTATICO afectados=$R_AFECTADOS completo=$R_COMPLETO seguridad=$R_SEGURIDAD"
           if [ "$R_DETECTAR" != "success" ]; then
             echo "detectar no terminó en success ($R_DETECTAR)"
+            exit 1
+          fi
+          # Seguridad bloquea en todos los modos, también sin proyecto Flutter.
+          if [ "$R_SEGURIDAD" != "success" ]; then
+            echo "seguridad no terminó en success ($R_SEGURIDAD)"
             exit 1
           fi
           case "$MODO" in
@@ -363,18 +387,18 @@ jobs:
       matrix:
         flavor: [operador, cliente]
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           persist-credentials: false
 
       - name: Setup Java
-        uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
+        uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4.9.1
         with:
           distribution: temurin
           java-version: "17"
 
       - name: Setup Flutter
-        uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
+        uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
         with:
           flutter-version: ${{ env.FLUTTER_VERSION }}
           channel: stable
@@ -407,12 +431,12 @@ jobs:
       matrix:
         flavor: [operador, cliente]
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           persist-credentials: false
 
       - name: Setup Flutter
-        uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
+        uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
         with:
           flutter-version: ${{ env.FLUTTER_VERSION }}
           channel: stable
@@ -429,22 +453,3 @@ jobs:
 
       - name: Compilar para el simulador de iOS
         run: flutter build ios --simulator --debug --flavor ${{ matrix.flavor }} -t lib/main_${{ matrix.flavor }}.dart
-
-  # Vulnerabilidades conocidas en las dependencias (pubspec.lock) según OSV.
-  # Informativo: no es un check requerido del auto-merge. Solo corre si
-  # cambian las dependencias o en modo completo.
-  analisis-dependencias:
-    name: analisis-dependencias
-    needs: detectar
-    if: needs.detectar.outputs.modo == 'completo' || needs.detectar.outputs.android == 'true'
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
-        with:
-          persist-credentials: false
-
-      - name: OSV-Scanner sobre pubspec.lock
-        uses: google/osv-scanner-action/osv-scanner-action@32d3cd482bdadfb38b186c0ad1b031902d55d932 # v2.7.1
-        with:
-          scan-args: |-
-            --lockfile=pubspec.lock

@@ -14,9 +14,9 @@ Leé primero:
 
 Responsabilidades:
 1. Mantener `ci.yml` funcionando: el job `flutter-tests` se activa solo cuando existe `pubspec.yaml` (`detect-flutter`) — no lo condiciones a mano ni lo dupliques.
-2. Mantener `auto-merge.yml` coherente con el gate acordado: **CI en verde, sin exigir aprobación humana**, mismo criterio que `agrocom-api`. Si agregás un check nuevo a `ci.yml`, sumalo también al array `REQUIRED` de `auto-merge.yml`, o quedará ignorado.
+2. Mantener `auto-merge.yml` coherente con el gate acordado: **CI en verde, sin aprobación humana, salvo en las rutas críticas** de `.github/rutas-criticas.txt`, que requieren fusión manual del dueño (ADR 0031). Un check nuevo que deba bloquear entra al agregador `flutter-tests` de `ci.yml` (como `seguridad`), no a un array aparte. Toda acción nueva va por hash con la versión en comentario y toda herramienta descargada con `sha256sum --check` (lo comprueba `.github/scripts/verificar-pipeline`).
 3. **Flavors de build**: `flutter build apk --flavor cliente|operador` (y el build de iOS del flavor `cliente`), con sus `main_cliente.dart`/`main_operador.dart` (ADR 0005). Cada release nueva versiona todos los artefactos juntos, no por separado — comparten el mismo commit y el mismo `pubspec.yaml`.
-4. **Versionado**: SemVer + `versionCode` Android (`1.4.0+17`), tag sobre `master` cuando corresponda publicar una versión candidata (ADR 0006). El `versionCode` sube siempre, nunca se reutiliza entre releases.
+4. **Versionado** (ADR 0007): `pubspec.yaml` lleva `X.Y.Z+N`; el workflow `Version` la sube por un PR `chore/version-X.Y.Z` a `develop` y el workflow `Etiquetar` crea el tag anotado `vX.Y.Z` sobre `master` tras el PR de release. El `versionCode` sube siempre, nunca se reutiliza. Ningún workflow empuja a `master` ni a `develop`.
 5. **`GET /api/version`** (expuesto por `agrocom-api`) es la fuente de verdad de versión mínima/autorizada — la app consulta por polling al abrir, no hay push. No inventes un mecanismo de actualización paralelo.
 6. Distribución: el flavor `cliente` se publica en las tiendas (Play Store y App Store); `operador` salen por canal interno (link directo o pista interna). No asumas credenciales de tienda sin confirmarlas. Las capturas de pantalla para las fichas de tienda las produce `qa-visual`.
 

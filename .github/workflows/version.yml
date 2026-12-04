@@ -1,7 +1,14 @@
 name: Version
 
-# Workflow manual: el dueño decide explícitamente cuándo una versión candidata
-# se versionea. No es automático en cada merge a master — ver ADR 0007.
+# Sube la versión por PR (ADR 0007). Manual: el dueño decide cuándo.
+#
+# Lee pubspec.yaml de develop, corre bin/bump-version.sh con el tipo elegido,
+# empuja SOLO la rama nueva `chore/version-X.Y.Z` y abre un PR a develop. Nunca
+# empuja a master ni a develop. La versión llega a master con el PR de release
+# develop→master, y el tag `vX.Y.Z` lo crea después etiquetar.yml.
+#
+# GitHub no dispara workflows por un PR que abre GITHUB_TOKEN: para que corran
+# ci.yml y auto-merge, el dueño cierra y reabre el PR (docs/seguridad/rulesets.md).
 on:
   workflow_dispatch:
     inputs:
@@ -16,66 +23,72 @@ on:
           - patch
 
 permissions:
-  contents: write
+  contents: read
+
+concurrency:
+  group: version
+  cancel-in-progress: false
 
 jobs:
   version:
-    name: Bump version and create tag
-    runs-on: ubuntu-latest
+    name: Subir versión por PR
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      # Empujar la rama chore/version-X.Y.Z (no develop ni master).
+      contents: write
+      # Abrir el PR.
+      pull-requests: write
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      # Con credenciales: este job empuja su propia rama. No ejecuta código de
+      # ningún PR: parte de develop.
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
-          # Necesita todo el historial para calcular versionCode correctamente
-          fetch-depth: 0
-          ref: master
+          ref: develop
 
-      - name: Configurar git
-        run: |
-          git config user.email "actions@github.com"
-          git config user.name "GitHub Actions"
-
-      - name: Leer pubspec.yaml
-        id: current
-        run: |
-          VERSION=$(grep "^version:" pubspec.yaml | sed 's/version: //')
-          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
-          echo "Versión actual: $VERSION"
-
-      - name: Ejecutar bump-version.sh
+      - name: Subir la versión
         id: bump
+        env:
+          BUMP_TYPE: ${{ inputs.bump-type }}
         run: |
-          chmod +x ./bin/bump-version.sh
-          NEW_VERSION=$(./bin/bump-version.sh "${{ github.event.inputs.bump-type }}")
-          echo "new_version=$NEW_VERSION" >> "$GITHUB_OUTPUT"
-          echo "Versión nueva: $NEW_VERSION"
+          set -euo pipefail
+          ANTERIOR=$(grep -E '^version:' pubspec.yaml | head -n 1 | sed -E 's/^version:[[:space:]]*//')
+          NUEVA=$(bash bin/bump-version.sh "$BUMP_TYPE")
+          SEMVER=${NUEVA%%+*}
+          {
+            echo "anterior=$ANTERIOR"
+            echo "nueva=$NUEVA"
+            echo "rama=chore/version-$SEMVER"
+          } >> "$GITHUB_OUTPUT"
+          git diff --stat
 
-      - name: Verificar cambios en pubspec.yaml
+      - name: Empujar la rama y abrir el PR a develop
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          ANTERIOR: ${{ steps.bump.outputs.anterior }}
+          NUEVA: ${{ steps.bump.outputs.nueva }}
+          RAMA: ${{ steps.bump.outputs.rama }}
+          BUMP_TYPE: ${{ inputs.bump-type }}
         run: |
-          git status
-          git diff pubspec.yaml
-
-      - name: Crear commit
-        run: |
+          set -euo pipefail
+          if git ls-remote --exit-code --heads origin "$RAMA" >/dev/null; then
+            echo "::error::la rama $RAMA ya existe: cierra o fusiona su PR antes de subir otra vez"
+            exit 1
+          fi
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git config user.name "github-actions[bot]"
+          git switch -c "$RAMA"
           git add pubspec.yaml
-          git commit -m "Agrega versión ${{ steps.bump.outputs.new_version }}"
-
-      - name: Crear tag
-        run: |
-          git tag "${{ steps.bump.outputs.new_version }}"
-          git show "${{ steps.bump.outputs.new_version }}"
-
-      - name: Pushear commit y tag
-        run: |
-          git push origin master
-          git push origin "${{ steps.bump.outputs.new_version }}"
-
-      - name: Resumen
-        run: |
-          echo "## Versionado completado"
-          echo ""
-          echo "- Versión anterior: ${{ steps.current.outputs.version }}"
-          echo "- Versión nueva: ${{ steps.bump.outputs.new_version }}"
-          echo "- Tipo de bump: ${{ github.event.inputs.bump-type }}"
-          echo "- Tag creado: ${{ steps.bump.outputs.new_version }}"
-          echo ""
-          echo "Commit: $GITHUB_REPOSITORY@master"
+          git commit -m "Sube la versión a $NUEVA"
+          git push origin "refs/heads/$RAMA"
+          URL=$(gh pr create --repo "$REPO" --base develop --head "$RAMA" \
+            --title "Sube la versión a $NUEVA" \
+            --body "Versión $ANTERIOR → $NUEVA ($BUMP_TYPE), generada por version.yml (ADR 0007). Solo cambia pubspec.yaml. Ciérralo y reábrelo para que corran ci.yml y auto-merge. Después del release a master, etiquetar.yml crea el tag v${NUEVA%%+*}.")
+          {
+            echo "## Versión $ANTERIOR → $NUEVA"
+            echo
+            echo "PR: $URL"
+            echo
+            echo "Ciérralo y reábrelo para que corran ci.yml y auto-merge (un PR abierto por GITHUB_TOKEN no dispara workflows)."
+          } >> "$GITHUB_STEP_SUMMARY"

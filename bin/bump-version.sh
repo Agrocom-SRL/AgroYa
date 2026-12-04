@@ -1,83 +1,67 @@
-#!/bin/bash
-# bin/bump-version.sh — Script para incrementar versión SemVer + versionCode
-# Uso: ./bin/bump-version.sh {major|minor|patch}
+#!/usr/bin/env bash
+# bin/bump-version.sh — sube la versión SemVer y el versionCode de pubspec.yaml.
 #
-# Modifica pubspec.yaml (versión + versionCode)
-# Retorna: "vX.Y.Z+N" si éxito, sale con exit 1 si error
+# Uso: bin/bump-version.sh {major|minor|patch}
+#
+# Lee `version: X.Y.Z+N` del pubspec.yaml del directorio actual, calcula la
+# versión nueva según el tipo y la escribe con N+1 (el versionCode de Android
+# siempre crece y nunca se reutiliza). Imprime la versión nueva como
+# `X.Y.Z+N`, sin prefijo: el tag `vX.Y.Z` lo crea .github/workflows/etiquetar.yml
+# sobre master (ADR 0007). Sale con 1 y un mensaje en stderr si algo falla.
+#
+# Portable: corre igual con el sed/awk de macOS y de Linux (CI).
 
 set -euo pipefail
 
 BUMP_TYPE="${1:-patch}"
+PUBSPEC_YAML="pubspec.yaml"
 
-# Valida input
 case "$BUMP_TYPE" in
   major|minor|patch) ;;
   *)
-    echo "Error: bump-type debe ser major, minor o patch (recibido: $BUMP_TYPE)" >&2
+    echo "Error: el tipo debe ser major, minor o patch (recibido: $BUMP_TYPE)" >&2
     exit 1
     ;;
 esac
 
-# Lee pubspec.yaml
-PUBSPEC_YAML="pubspec.yaml"
 if [[ ! -f "$PUBSPEC_YAML" ]]; then
   echo "Error: no se encontró $PUBSPEC_YAML" >&2
   exit 1
 fi
 
-# Parsea versión actual (formato: version: X.Y.Z+N)
-CURRENT_VERSION=$(grep "^version:" "$PUBSPEC_YAML" | sed 's/version: //')
-CURRENT_SEMVER=$(echo "$CURRENT_VERSION" | cut -d'+' -f1)
-CURRENT_VERSIONCODE=$(echo "$CURRENT_VERSION" | cut -d'+' -f2)
-
-if [[ -z "$CURRENT_SEMVER" || -z "$CURRENT_VERSIONCODE" ]]; then
-  echo "Error: no se pudo parsear versión de $PUBSPEC_YAML (actual: $CURRENT_VERSION)" >&2
+CURRENT_VERSION=$(grep -E '^version:' "$PUBSPEC_YAML" | head -n 1 | sed -E 's/^version:[[:space:]]*//; s/[[:space:]]*$//')
+if [[ ! "$CURRENT_VERSION" =~ ^([0-9]+)\.([0-9]+)\.([0-9]+)\+([0-9]+)$ ]]; then
+  echo "Error: la versión de $PUBSPEC_YAML no tiene la forma X.Y.Z+N (actual: '$CURRENT_VERSION')" >&2
   exit 1
 fi
+MAJOR=${BASH_REMATCH[1]}
+MINOR=${BASH_REMATCH[2]}
+PATCH=${BASH_REMATCH[3]}
+CURRENT_VERSIONCODE=${BASH_REMATCH[4]}
 
-# Separa major.minor.patch
-MAJOR=$(echo "$CURRENT_SEMVER" | cut -d'.' -f1)
-MINOR=$(echo "$CURRENT_SEMVER" | cut -d'.' -f2)
-PATCH=$(echo "$CURRENT_SEMVER" | cut -d'.' -f3)
-
-# Calcula nueva versión
 case "$BUMP_TYPE" in
-  major)
-    MAJOR=$((MAJOR + 1))
-    MINOR=0
-    PATCH=0
-    ;;
-  minor)
-    MINOR=$((MINOR + 1))
-    PATCH=0
-    ;;
-  patch)
-    PATCH=$((PATCH + 1))
-    ;;
+  major) MAJOR=$((MAJOR + 1)); MINOR=0; PATCH=0 ;;
+  minor) MINOR=$((MINOR + 1)); PATCH=0 ;;
+  patch) PATCH=$((PATCH + 1)) ;;
 esac
 
-NEW_SEMVER="$MAJOR.$MINOR.$PATCH"
 NEW_VERSIONCODE=$((CURRENT_VERSIONCODE + 1))
-NEW_VERSION="$NEW_SEMVER+$NEW_VERSIONCODE"
+NEW_VERSION="$MAJOR.$MINOR.$PATCH+$NEW_VERSIONCODE"
 
-# Valida que versionCode no se reutilice (sanity check)
-if [[ $NEW_VERSIONCODE -le $CURRENT_VERSIONCODE ]]; then
-  echo "Error: versionCode no puede permanecer igual o disminuir (era $CURRENT_VERSIONCODE, nuevo: $NEW_VERSIONCODE)" >&2
-  exit 1
-fi
+# Reemplaza solo la primera línea `version:` y escribe por archivo temporal
+# (sed -i difiere entre macOS y Linux).
+TMP=$(mktemp "${TMPDIR:-/tmp}/pubspec.XXXXXX")
+trap 'rm -f "$TMP"' EXIT
+awk -v nueva="$NEW_VERSION" '
+  !hecho && /^version:/ { print "version: " nueva; hecho = 1; next }
+  { print }
+' "$PUBSPEC_YAML" > "$TMP"
+cat "$TMP" > "$PUBSPEC_YAML"
 
-# Actualiza pubspec.yaml
-sed -i "" "s/^version: .*/version: $NEW_VERSION/" "$PUBSPEC_YAML"
-
-# Verifica cambio
-UPDATED_VERSION=$(grep "^version:" "$PUBSPEC_YAML" | sed 's/version: //')
+UPDATED_VERSION=$(grep -E '^version:' "$PUBSPEC_YAML" | head -n 1 | sed -E 's/^version:[[:space:]]*//; s/[[:space:]]*$//')
 if [[ "$UPDATED_VERSION" != "$NEW_VERSION" ]]; then
-  echo "Error: sed no actualizó pubspec.yaml correctamente" >&2
-  echo "  esperado: $NEW_VERSION" >&2
-  echo "  actual: $UPDATED_VERSION" >&2
+  echo "Error: no se pudo escribir la versión en $PUBSPEC_YAML (esperada $NEW_VERSION, quedó $UPDATED_VERSION)" >&2
   exit 1
 fi
 
-# Retorna la versión nueva
-echo "v$NEW_VERSION"
-exit 0
+echo "$NEW_VERSION"

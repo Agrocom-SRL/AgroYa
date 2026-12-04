@@ -1,0 +1,29 @@
+# Afirmaciones comprobables de los ADR aceptados que tocan el pipeline o la seguridad
+# (ADR 0031, brecha 7). Las verifica .github/scripts/verificar-afirmaciones-adr en el
+# job `coherencia-adr` de .github/workflows/seguridad.yml.
+#
+# Columnas separadas por TAB: adr  estado  tipo  archivo  patrón  qué afirma
+#   estado: vigente   la afirmación tiene que cumplirse (si no, la CI falla);
+#           pendiente el ADR la afirma pero todavía no se cumple: su línea «Estado» tiene que
+#                     decir «Parcial»; cuando empiece a cumplirse, la CI falla para que se
+#                     pase a vigente y se quite «Parcial».
+#   tipo:   existe | no-existe (archivo; patrón «-») · contiene | no-contiene (patrón ERE en el archivo) ·
+#           coincide (archivos separados por «|»: el texto que el patrón extrae es el mismo en todos).
+
+0004	vigente	contiene	.gitignore	^config/\*\.json$	los config/env.*.json reales no se versionan
+0004	vigente	existe	config/env.produccion.json.example	-	ejemplo del entorno de producción
+0004	vigente	contiene	config/env.produccion.json.example	"API_BASE_URL": "https://	producción solo por HTTPS
+0004	vigente	contiene	config/env.staging.json.example	"API_BASE_URL": "https://	staging solo por HTTPS
+0007	vigente	contiene	.github/workflows/version.yml	gh pr create --repo "\$REPO" --base develop	la versión sube por PR a develop
+0007	vigente	no-contiene	.github/workflows/version.yml	git push origin (master|develop)	version.yml no empuja a master ni a develop
+0007	vigente	contiene	.github/workflows/etiquetar.yml	git tag -a "\$TAG"	tag anotado
+0007	vigente	contiene	.github/workflows/etiquetar.yml	TAG="v\$SEMVER"	el tag es vX.Y.Z sin versionCode
+0007	vigente	contiene	.github/workflows/etiquetar.yml	base\.ref == "master"	solo se etiqueta un commit que llegó a master por PR
+0007	vigente	existe	test/tool/bump_version_test.dart	-	prueba de humo de bump-version.sh
+0031	vigente	contiene	.github/workflows/ci.yml	uses: \./\.github/workflows/seguridad\.yml	seguridad corre en cada PR
+0031	vigente	contiene	.github/workflows/ci.yml	needs: \[detectar, flutter-estatico, flutter-tests-afectados, flutter-tests-completo, seguridad\]	seguridad entra al check requerido
+0031	vigente	contiene	.github/workflows/seguridad.yml	gitleaks git --config \.gitleaks\.toml	gitleaks bloqueante
+0031	vigente	contiene	.github/workflows/seguridad.yml	osv-scanner scan --lockfile=pubspec\.lock	audit de dependencias bloqueante
+0031	vigente	contiene	.github/workflows/auto-merge.yml	requiere-fusion-manual	rutas críticas sin fusión automática
+0031	vigente	existe	.github/rutas-criticas.txt	-	lista de rutas críticas
+0031	vigente	no-contiene	.github/workflows/auto-merge.yml	actions/checkout	el auto-merge no hace checkout

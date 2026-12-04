@@ -92,7 +92,9 @@ Poner la etiqueta `full-ci` al PR dispara de nuevo el CI en modo completo.
 
 ## Otros jobs
 
-`build-android` y `analisis-dependencias` (informativos, no requeridos) corren en modo completo o cuando el diff toca `android/`, `assets/`, `pubspec*` o los `lib/main_*.dart` y `flavor.dart`.
+`build-android` y `build-ios` (informativos, no requeridos) corren en modo completo o cuando el diff toca `android/`, `assets/`, `pubspec*` o los `lib/main_*.dart` y `flavor.dart`.
+
+`seguridad` (llama a `.github/workflows/seguridad.yml`: gitleaks, OSV-Scanner sobre `pubspec.lock`, cadena del pipeline y coherencia de los ADR) corre en todo PR, sin depender del selector, y entra al agregador `flutter-tests`: si falla, el PR no se integra (ADR 0031).
 
 ## Mantenimiento
 

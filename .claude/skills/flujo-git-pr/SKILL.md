@@ -9,7 +9,7 @@ GitFlow simplificado (ADR 0006 de `agrocom-api`, vigente "en ambos repositorios"
 
 ## Ramas
 
-- **`master`**: estable. Cada merge puede recibir un tag SemVer + `versionCode` Android (`1.4.0+17`) cuando corresponde publicar una versión candidata — nunca commits directos.
+- **`master`**: estable. Cada merge puede recibir un tag `vX.Y.Z` (la versión de `pubspec.yaml` es `X.Y.Z+N`, con `N` el `versionCode` de Android) cuando corresponde publicar una versión candidata — nunca commits directos.
 - **`develop`**: integración. Toda `feature/*` entra acá por PR.
 - **`feature/<nombre-corto>`**: una por feature o tarea técnica. Nace de `develop`, muere mergeada a `develop`.
 - **`fix/<nombre-corto>`**: corrección puntual. Nace de `master`, vuelve a `master` y se reincorpora a `develop`.
@@ -36,14 +36,19 @@ documenta la visión del proyecto y el alcance sin ejecución
 
 ## El merge está automatizado
 
-`.github/workflows/auto-merge.yml` mergea el PR con squash en cuanto el check `flutter-tests` queda verde — sin gesto manual. Mismo mecanismo que `agrocom-api`: no usa el auto-merge nativo de GitHub (no disponible en repos privados del plan Free), espera los check-runs por SHA con la API REST y mergea con `gh pr merge --squash`.
+`.github/workflows/auto-merge.yml` mergea el PR con squash en cuanto el check `flutter-tests` queda verde — sin gesto manual. Mismo mecanismo que `agrocom-api`: no usa el auto-merge nativo de GitHub, espera los check-runs por SHA con la API REST y mergea con `gh pr merge --squash`.
 
 Consecuencias prácticas:
 
 - Abrir un PR equivale a decidir que ese código entra a `develop`. Si no está listo, no se abre el PR todavía.
-- El gate real es `ci.yml` → `flutter-tests` (`dart format`, `flutter analyze`, `flutter test`). Ese job se saltea (no falla) mientras no exista `pubspec.yaml` — el auto-merge trata un check `skipped` como aprobado, así que el flujo funciona igual antes de que el proyecto Flutter esté inicializado.
+- El gate real es `ci.yml` → `flutter-tests`: agrega formato, análisis, pruebas afectadas (o la suite completa) y `seguridad` (gitleaks, OSV-Scanner sobre `pubspec.lock`, cadena del pipeline y coherencia de los ADR). Si cualquier parte falla, no se integra (ADR 0031).
+- **Rutas críticas: fusión manual.** Si el PR toca algo de `.github/rutas-criticas.txt` (`.github/`, `bin/`, `android/`, configuración de iOS, `config/`, entorno, almacenamiento del token, `docs/seguridad/`…), el auto-merge lo etiqueta `requiere-fusion-manual` y no lo fusiona: lo fusiona el dueño. Conviene separar esos cambios en su propio PR para no frenar el resto.
 - **Un PR en draft NO se integra.** Al marcarlo "Ready for review" corre el auto-merge normalmente.
-- No hay branch protection formal en GitHub (requiere permisos de admin). El auto-merge funciona igual sin ella.
+- La protección de ramas la activa el dueño en GitHub (`docs/seguridad/rulesets.md`).
+
+## Versión y tag
+
+La versión se sube con el workflow `Version` (abre un PR `chore/version-X.Y.Z` a `develop`) y el tag `vX.Y.Z` lo crea el workflow `Etiquetar` sobre `master`, después del PR de release (ADR 0007). Nadie empuja a `master` ni a `develop`.
 
 ## Antes de pushear
 
