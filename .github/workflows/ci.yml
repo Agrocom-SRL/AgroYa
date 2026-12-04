@@ -396,6 +396,9 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
+          # Caché de Gradle: evita bajar todo de Maven Central en cada job
+          # (varios PRs a la vez daban 429 Too Many Requests).
+          cache: gradle
 
       - name: Setup Flutter
         uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0

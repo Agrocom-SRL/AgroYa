@@ -8,12 +8,25 @@ updates:
     open-pull-requests-limit: 5
     commit-message:
       prefix: "Actualiza"
+    ignore:
+      # freezed 4 pide un analyzer incompatible con el `test` que fija el SDK
+      # de Flutter; se reabre cuando el SDK lo admita.
+      - dependency-name: freezed
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: gradle
     directory: /android
     target-branch: develop
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
+    groups:
+      # AGP, Kotlin y el wrapper de Gradle dependen entre sí (AGP 9 exige
+      # Gradle 9.6+): se suben juntos en un solo PR.
+      toolchain-android:
+        patterns:
+          - "com.android.application"
+          - "org.jetbrains.kotlin*"
+          - "gradle-wrapper"
     commit-message:
       prefix: "Actualiza"
   - package-ecosystem: github-actions
