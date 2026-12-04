@@ -1,4 +1,5 @@
 import java.util.Properties
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
     id("com.android.application")
@@ -14,17 +15,20 @@ val clavesLocales = Properties().apply {
 
 android {
     namespace = "com.agrocom.agroya"
-    compileSdk = flutter.compileSdkVersion
+    // permission_handler_android exige compilar contra la API 37 (con AGP 9 el
+    // chequeo de metadatos AAR lo hace cumplir). targetSdk no cambia.
+    compileSdk = 37
     ndkVersion = flutter.ndkVersion
+
+    // AGP 9 apaga resValue por defecto; los flavors lo usan para app_name.
+    buildFeatures {
+        resValues = true
+    }
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
         isCoreLibraryDesugaringEnabled = true
-    }
-
-    kotlinOptions {
-        jvmTarget = JavaVersion.VERSION_17.toString()
     }
 
     defaultConfig {
@@ -92,14 +96,20 @@ android {
     }
 }
 
+kotlin {
+    compilerOptions {
+        jvmTarget.set(JvmTarget.JVM_17)
+    }
+}
+
 flutter {
     source = "../.."
 }
 
 dependencies {
     // flutter_local_notifications (HU-62, avisos locales) exige desugaring habilitado.
-    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
     // local_auth (desbloqueo con huella o rostro, ADR 0026): el aviso del sistema
     // exige un tema AppCompat, y sus recursos deben estar en la app.
-    implementation("androidx.appcompat:appcompat:1.7.0")
+    implementation("androidx.appcompat:appcompat:1.8.0")
 }
