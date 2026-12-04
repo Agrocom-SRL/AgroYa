@@ -1,0 +1,12 @@
+# Configuración de gitleaks (job `secretos` de .github/workflows/seguridad.yml, ADR 0031).
+# Parte de las reglas por defecto, que ya detectan claves de Google (AIza...),
+# llaves privadas, tokens de GitHub y contraseñas en URLs. Hoy no exceptúa nada:
+# el historial completo pasa limpio.
+#
+# Si una prueba necesita un valor ficticio que parece secreto, se exceptúa ese valor
+# exacto (regexTarget = "secret") y solo bajo test/, nunca un archivo entero:
+# una clave real con otro valor en el mismo archivo se sigue detectando.
+# Agregar una excepción es un cambio en una ruta crítica (fusión manual).
+
+[extend]
+useDefault = true

@@ -1,0 +1,323 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import '../../../../../l10n/app_localizations.dart';
+import '../../../../ui/componentes/componentes_campo.dart';
+import '../../../../ui/tokens_campo.dart';
+import '../../../dominio/dominio.dart' show EstadoAprobacion;
+import '../../../ui/marketplace_ui.dart';
+import '../domain/cuenta_proveedor.dart';
+import 'documentos_pantalla.dart';
+import 'estado_cuenta_cubit.dart';
+import 'textos_cuenta.dart';
+
+/// Deja pasar al contenido (el mapa de solicitudes) solo a un proveedor
+/// aprobado. Mientras no, muestra [EstadoCuentaPantalla]: la app queda en solo
+/// lectura (CLAUDE.md, «Alta de proveedores»). Relee el estado al volver de
+/// segundo plano; el servidor decide.
+class PuertaAprobacion extends StatelessWidget {
+  const PuertaAprobacion({required this.child, super.key});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocProvider(
+      create: (_) =>
+          EstadoCuentaCubit(context.read<CuentaProveedorRepositorio>())
+            ..cargar(),
+      child: _Observador(child: child),
+    );
+  }
+}
+
+class _Observador extends StatefulWidget {
+  const _Observador({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_Observador> createState() => _ObservadorState();
+}
+
+class _ObservadorState extends State<_Observador> with WidgetsBindingObserver {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState estado) {
+    if (estado == AppLifecycleState.resumed) {
+      context.read<EstadoCuentaCubit>().actualizar();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return BlocBuilder<EstadoCuentaCubit, EstadoCuentaEstado>(
+      builder: (context, estado) => switch (estado) {
+        // Carga y error ya con la forma de la página: la cabecera verde y
+        // la tarjeta del estado, sin un indicador suelto.
+        EstadoCuentaCargando() => PaginaPerfilCampo(
+          titulo: l10n.cuentaEstadoTitulo,
+          conVolver: false,
+          cuerpo: ListView(
+            key: const Key('cuenta-cargando'),
+            padding: PaginaPerfilCampo.relleno,
+            physics: const NeverScrollableScrollPhysics(),
+            children: const [
+              EsqueletoColumnaCampo(
+                separacion: PaginaPerfilCampo.separacion,
+                hijos: [
+                  EsqueletoTarjetaDocumento(),
+                  EsqueletoGrupoFilasCampo(filas: 3),
+                ],
+              ),
+            ],
+          ),
+        ),
+        EstadoCuentaError(:final mensaje, :final sinRed) => PaginaPerfilCampo(
+          titulo: l10n.cuentaEstadoTitulo,
+          conVolver: false,
+          cuerpo: EstadoErrorMarketplace(
+            titulo: l10n.cuentaErrorCarga,
+            detalle: sinRed
+                ? l10n.cuentaSinRed
+                : (mensaje ?? l10n.cuentaErrorDetalle),
+            sinConexion: sinRed,
+            onReintentar: context.read<EstadoCuentaCubit>().cargar,
+          ),
+        ),
+        EstadoCuentaListo(:final cuenta) when cuenta.puedeVerMapa =>
+          widget.child,
+        EstadoCuentaListo() => const EstadoCuentaPantalla(),
+      },
+    );
+  }
+}
+
+/// Estado de la cuenta del proveedor no aprobado («Termina tu registro»,
+/// «En revisión», rechazada o suspendida) y qué falta, como página del
+/// perfil sin volver ([PaginaPerfilCampo]): es la raíz de la pestaña Mapa
+/// mientras el servidor no aprueba la cuenta.
+///
+/// - Tarjeta de estado: pastilla con ícono y texto (no solo color), título
+///   y qué significa y, mientras la cuenta está pendiente, el paso a paso
+///   (registro, documentos, revisión) con el paso en curso; el motivo, si lo
+///   hay, en un aviso de alerta.
+/// - «Qué falta»: un grupo de filas con la casilla de cada documento
+///   pendiente.
+/// - «Actualizar» (secundario verde) relee el estado; también al tirar
+///   hacia abajo.
+/// - Al pie, una acción principal verde: subir lo que falta o, tras un
+///   rechazo, reenviar. Acciones de 56 (72 en el oscuro de campo).
+class EstadoCuentaPantalla extends StatelessWidget {
+  const EstadoCuentaPantalla({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final estado = context.watch<EstadoCuentaCubit>().state;
+    if (estado is! EstadoCuentaListo) return const SizedBox.shrink();
+    final cuenta = estado.cuenta;
+    final faltanDocumentos =
+        cuenta.aprobacion == EstadoAprobacion.pendiente &&
+        cuenta.siguientePaso == SiguientePasoProveedor.subirDocumentos;
+    final (
+      titulo,
+      detalle,
+      icono,
+      tono,
+      pastilla,
+    ) = switch (cuenta.aprobacion) {
+      EstadoAprobacion.pendiente when faltanDocumentos => (
+        l10n.cuentaTerminaRegistroTitulo,
+        l10n.cuentaTerminaRegistroDetalle,
+        Icons.upload_file_rounded,
+        TonoEstado.neutro,
+        l10n.cuentaEstadoFaltanDocumentos,
+      ),
+      EstadoAprobacion.rechazado => (
+        l10n.cuentaRechazadaTitulo,
+        l10n.cuentaRechazadaDetalle,
+        Icons.cancel_outlined,
+        TonoEstado.error,
+        l10n.perfilEstadoRechazado,
+      ),
+      EstadoAprobacion.suspendido => (
+        l10n.cuentaSuspendidaTitulo,
+        l10n.cuentaSuspendidaDetalle,
+        Icons.pause_circle_outline_rounded,
+        TonoEstado.alerta,
+        l10n.perfilEstadoSuspendido,
+      ),
+      _ => (
+        l10n.cuentaEnRevisionTitulo,
+        l10n.cuentaEnRevisionDetalle,
+        Icons.hourglass_top_rounded,
+        TonoEstado.info,
+        l10n.perfilEstadoEnRevision,
+      ),
+    };
+    final cubit = context.read<EstadoCuentaCubit>();
+    final lado = ladoTactilDocumentos(context);
+    // El paso a paso solo mientras la cuenta espera: el servidor dice si
+    // faltan documentos (paso 2) o si ya está en revisión (paso 3).
+    final pasoActual = cuenta.aprobacion != EstadoAprobacion.pendiente
+        ? null
+        : cuenta.debeSubirDocumentos
+        ? 1
+        : 2;
+    final ampliado = MediaQuery.textScalerOf(context).scale(10) > 13;
+    final Widget? boton = cuenta.debeCorregir
+        ? BotonPrimarioCampo(
+            key: const Key('cuenta-reenviar'),
+            texto: l10n.cuentaReenviar,
+            tono: PaginaPerfilCampo.tonoPrincipal(context),
+            anchoCompleto: true,
+            enviando: estado.reenviando,
+            textoEnviando: l10n.envioReenviando,
+            onPressed: () => cubit.reenviar(mensajeSinRed: l10n.cuentaSinRed),
+          )
+        : cuenta.debeSubirDocumentos
+        ? BotonPrimarioCampo(
+            key: const Key('cuenta-subir-documentos'),
+            texto: l10n.cuentaSubirDocumentos,
+            tono: PaginaPerfilCampo.tonoPrincipal(context),
+            icono: Icons.photo_camera_outlined,
+            anchoCompleto: true,
+            onPressed: () =>
+                abrirDocumentos(context, alVolver: cubit.actualizar),
+          )
+        : null;
+    final pie = boton == null
+        ? null
+        : ConstrainedBox(
+            constraints: BoxConstraints(minHeight: lado),
+            child: boton,
+          );
+    return PaginaPerfilCampo(
+      titulo: l10n.cuentaEstadoTitulo,
+      conVolver: false,
+      pie: pie,
+      cuerpo: RefreshIndicator(
+        onRefresh: cubit.actualizar,
+        child: ListView(
+          padding: PaginaPerfilCampo.relleno,
+          children: [
+            TarjetaPaginaCampo(
+              key: const Key('cuenta-estado'),
+              child: Semantics(
+                liveRegion: true,
+                container: true,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    ChipEstadoMarketplace(
+                      etiqueta: pastilla,
+                      tono: tono,
+                      icono: icono,
+                    ),
+                    const SizedBox(height: EspaciadoCampo.m),
+                    TituloSeccionPaginaCampo(titulo: titulo, detalle: detalle),
+                    if (pasoActual != null) ...[
+                      const SizedBox(height: EspaciadoCampo.l),
+                      IndicadorPasosCampo(
+                        key: const Key('cuenta-pasos'),
+                        pasos: [
+                          l10n.cuentaPasoRegistro,
+                          l10n.cuentaPasoDocumentos,
+                          l10n.cuentaPasoRevision,
+                        ],
+                        actual: pasoActual,
+                        soloBarras: ampliado,
+                      ),
+                      if (ampliado) ...[
+                        const SizedBox(height: EspaciadoCampo.s),
+                        ExcludeSemantics(
+                          child: Text(
+                            l10n.componentesPasoDe(
+                              pasoActual + 1,
+                              3,
+                              pasoActual == 1
+                                  ? l10n.cuentaPasoDocumentos
+                                  : l10n.cuentaPasoRevision,
+                            ),
+                            style: EscalaPaginaCampo.secundario(context),
+                          ),
+                        ),
+                      ],
+                    ],
+                  ],
+                ),
+              ),
+            ),
+            if (cuenta.motivo != null &&
+                cuenta.aprobacion != EstadoAprobacion.pendiente) ...[
+              const SizedBox(height: EspaciadoCampo.m),
+              AvisoMarketplace(
+                mensaje: l10n.cuentaMotivo(cuenta.motivo!),
+                tono: TonoAviso.alerta,
+              ),
+            ],
+            if (estado.aviso != null) ...[
+              const SizedBox(height: EspaciadoCampo.m),
+              Semantics(
+                liveRegion: true,
+                child: AvisoMarketplace(
+                  mensaje: estado.aviso!,
+                  tono: TonoAviso.error,
+                ),
+              ),
+            ],
+            const SizedBox(height: PaginaPerfilCampo.separacion),
+            GrupoFilasCampo(
+              key: const Key('cuenta-que-falta'),
+              titulo: l10n.cuentaQueFalta,
+              filas: [
+                if (cuenta.documentosFaltantes.isEmpty)
+                  FilaAjusteCampo(
+                    icono: Icons.task_alt_rounded,
+                    titulo: l10n.cuentaNadaFalta,
+                  )
+                else
+                  for (final tipo in cuenta.documentosFaltantes)
+                    FilaAjusteCampo(
+                      icono: tipo.icono,
+                      titulo: tipo.etiqueta(l10n),
+                      detalle: l10n.documentosEtapaFaltante,
+                    ),
+              ],
+            ),
+            const SizedBox(height: PaginaPerfilCampo.separacion),
+            Semantics(
+              label: estado.actualizando
+                  ? l10n.cuentaActualizandoSemantica
+                  : null,
+              child: ConstrainedBox(
+                constraints: BoxConstraints(minHeight: lado),
+                child: BotonSecundarioCampo(
+                  key: const Key('cuenta-actualizar'),
+                  texto: l10n.cuentaActualizar,
+                  icono: Icons.refresh_rounded,
+                  anchoCompleto: true,
+                  enAcento: true,
+                  onPressed: estado.actualizando ? null : cubit.actualizar,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

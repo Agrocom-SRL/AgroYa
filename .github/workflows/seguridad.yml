@@ -1,0 +1,198 @@
+name: Seguridad
+
+# Controles de seguridad del pipeline (ADR 0031). Tres formas de correr:
+#
+#   - Desde ci.yml (workflow_call) en cada PR y en la corrida nocturna: sus jobs
+#     entran al agregador `flutter-tests`, el único check requerido, así que un
+#     fallo detiene la integración.
+#   - Cada lunes (schedule) sobre la rama por defecto: detecta avisos nuevos sobre
+#     dependencias que no cambiaron y secretos en todo el historial.
+#   - A mano (workflow_dispatch).
+#
+# Todos los jobs bloquean: secretos (gitleaks), dependencias con severidad alta o
+# crítica (OSV-Scanner sobre pubspec.lock), cadena del pipeline fijada (hash,
+# permisos, checksums, CODEOWNERS, actionlint) y coherencia de los ADR.
+on:
+  workflow_call:
+    inputs:
+      # Booleano y no una referencia libre: ninguna entrada elige qué código se
+      # revisa. La corrida nocturna revisa develop.
+      nocturna:
+        description: Revisar develop en lugar de la referencia del evento
+        type: boolean
+        default: false
+  schedule:
+    # Lunes 06:23 UTC (02:23 en Bolivia).
+    - cron: '23 6 * * 1'
+  workflow_dispatch: {}
+
+# Solo lectura por defecto. Cada job pide lo suyo.
+permissions:
+  contents: read
+
+jobs:
+  secretos:
+    name: secretos
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      # Versión exacta y SHA-256 del binario oficial; se verifica antes de ejecutarlo.
+      GITLEAKS_VERSION: '8.30.1'
+      GITLEAKS_SHA256: '551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb'
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          # Historial completo: gitleaks revisa commits, no solo el árbol.
+          fetch-depth: 0
+          persist-credentials: false
+          ref: ${{ inputs.nocturna && 'develop' || '' }}
+
+      # El binario y no gitleaks-action: en una organización esa acción exige licencia.
+      - name: Instalar gitleaks (versión y checksum fijados)
+        run: |
+          set -euo pipefail
+          dir="$RUNNER_TEMP/gitleaks"
+          mkdir -p "$dir"
+          curl -fsSL -o "$dir/gitleaks.tar.gz" \
+            "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          echo "${GITLEAKS_SHA256}  $dir/gitleaks.tar.gz" | sha256sum --check --strict
+          tar -xzf "$dir/gitleaks.tar.gz" -C "$dir" gitleaks
+          echo "$dir" >> "$GITHUB_PATH"
+
+      - name: Escanear los commits del PR
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: gitleaks git --config .gitleaks.toml --redact --no-banner --exit-code 1 --log-opts "${BASE_SHA}..${HEAD_SHA}" .
+
+      - name: Escanear todo el historial
+        if: github.event_name != 'pull_request'
+        run: gitleaks git --config .gitleaks.toml --redact --no-banner --exit-code 1 .
+
+  dependencias:
+    name: dependencias
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      OSV_SCANNER_VERSION: '2.7.1'
+      OSV_SCANNER_SHA256: 'fb7dab19a8bd9bbe5c3189f09d4b7ee1820c9553a23bac202648a56efd2f6ee8'
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+          ref: ${{ inputs.nocturna && 'develop' || '' }}
+
+      - name: Instalar OSV-Scanner (versión y checksum fijados)
+        run: |
+          set -euo pipefail
+          dir="$RUNNER_TEMP/osv"
+          mkdir -p "$dir"
+          curl -fsSL -o "$dir/osv-scanner" \
+            "https://github.com/google/osv-scanner/releases/download/v${OSV_SCANNER_VERSION}/osv-scanner_linux_amd64"
+          echo "${OSV_SCANNER_SHA256}  $dir/osv-scanner" | sha256sum --check --strict
+          chmod +x "$dir/osv-scanner"
+          echo "$dir" >> "$GITHUB_PATH"
+
+      # Lee pubspec.lock sin instalar nada. Bloquea con severidad alta o crítica
+      # (CVSS >= 7.0). Un aviso sin severidad asignada (recién publicado) sale como
+      # advertencia y se revisa a mano: bloquearlo detendría todos los PR por un dato
+      # que todavía no existe. Las de severidad menor se imprimen en el log.
+      - name: Dependencias de pubspec.lock (bloqueante desde severidad alta)
+        run: |
+          set -uo pipefail
+          osv-scanner scan --lockfile=pubspec.lock --format json > "$RUNNER_TEMP/osv.json"
+          rc=$?
+          if [ "$rc" -ne 0 ] && [ "$rc" -ne 1 ]; then
+            echo "::error::osv-scanner terminó con código $rc"
+            exit 1
+          fi
+          jq -e 'has("results")' "$RUNNER_TEMP/osv.json" >/dev/null \
+            || { echo "::error::osv-scanner no produjo un resultado válido"; exit 1; }
+          jq -r '.results[]?.packages[]? | .package.name as $n | .package.version as $v
+                 | .groups[]? | "\(.max_severity // "")\t\($n) \($v)\t\(.ids | join(","))"' \
+            "$RUNNER_TEMP/osv.json" | tee "$RUNNER_TEMP/osv.tsv"
+          ALTAS=$(awk -F'\t' '$1 != "" && $1 + 0 >= 7.0' "$RUNNER_TEMP/osv.tsv" | wc -l)
+          SIN=$(awk -F'\t' '$1 == ""' "$RUNNER_TEMP/osv.tsv" | wc -l)
+          TOTAL=$(wc -l < "$RUNNER_TEMP/osv.tsv")
+          [ "$SIN" -eq 0 ] || echo "::warning::$SIN aviso(s) sin severidad asignada: revisar y actualizar"
+          if [ "$ALTAS" -gt 0 ]; then
+            echo "::error::$ALTAS aviso(s) de severidad alta o crítica en pubspec.lock"
+            exit 1
+          fi
+          echo "Avisos: $TOTAL en total, ninguno de severidad alta o crítica."
+
+  pipeline:
+    name: pipeline
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      ACTIONLINT_VERSION: '1.7.12'
+      ACTIONLINT_SHA256: '8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8'
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+          ref: ${{ inputs.nocturna && 'develop' || '' }}
+
+      # Acciones por hash, permisos declarados, sin pull_request_target, ningún
+      # runner propio, descargas con checksum y rutas críticas cubiertas por CODEOWNERS.
+      - name: Cadena y permisos de los workflows
+        run: .github/scripts/verificar-pipeline
+
+      - name: Instalar actionlint (versión y checksum fijados)
+        run: |
+          set -euo pipefail
+          dir="$RUNNER_TEMP/actionlint"
+          mkdir -p "$dir"
+          curl -fsSL -o "$dir/actionlint.tar.gz" \
+            "https://github.com/rhysd/actionlint/releases/download/v${ACTIONLINT_VERSION}/actionlint_${ACTIONLINT_VERSION}_linux_amd64.tar.gz"
+          echo "${ACTIONLINT_SHA256}  $dir/actionlint.tar.gz" | sha256sum --check --strict
+          tar -xzf "$dir/actionlint.tar.gz" -C "$dir" actionlint
+          echo "$dir" >> "$GITHUB_PATH"
+
+      # shellcheck viene en la imagen ubuntu-24.04; actionlint lo usa sobre cada `run:`.
+      - name: actionlint
+        run: actionlint -color
+
+  coherencia-adr:
+    name: coherencia-adr
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+          ref: ${{ inputs.nocturna && 'develop' || '' }}
+
+      # Cada ADR aceptado que toca el pipeline o la seguridad afirma cosas
+      # comprobables (.github/afirmaciones-adr.tsv). Falla si una afirmación vigente
+      # no se cumple o si un ADR con afirmaciones pendientes no está marcado «Parcial».
+      - name: Afirmaciones de los ADR
+        run: .github/scripts/verificar-afirmaciones-adr
+
+  # Solo en el escaneo semanal propio: un fallo abre (o actualiza) un issue para
+  # que no quede perdido entre las corridas programadas. Llamado desde la
+  # corrida nocturna de ci.yml (`nocturna`), el aviso lo da issue-nocturno.
+  aviso-semanal:
+    name: aviso-semanal
+    needs: [secretos, dependencias, pipeline, coherencia-adr]
+    if: always() && github.event_name == 'schedule' && !inputs.nocturna && contains(needs.*.result, 'failure')
+    runs-on: ubuntu-24.04
+    permissions:
+      issues: write
+    steps:
+      - name: Abrir o actualizar el issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          gh label create seguridad-semanal --repo "$REPO" --color B60205 --description "Falla del escaneo semanal de seguridad" 2>/dev/null || true
+          CUERPO="El escaneo semanal de seguridad falló: $RUN_URL"
+          EXISTENTE=$(gh issue list --repo "$REPO" --label seguridad-semanal --state open --json number --jq '.[0].number // empty')
+          if [ -n "$EXISTENTE" ]; then
+            gh issue comment "$EXISTENTE" --repo "$REPO" --body "$CUERPO"
+          else
+            gh issue create --repo "$REPO" --title "Seguridad: el escaneo semanal falló" --label seguridad-semanal --body "$CUERPO"
+          fi

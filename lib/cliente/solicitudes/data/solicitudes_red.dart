@@ -1,0 +1,79 @@
+import 'package:decimal/decimal.dart';
+
+import '../../../nucleo/marketplace/precio/justificacion_precio.dart';
+import '../../red/cliente_http.dart';
+import '../../red/fuente_solicitudes.dart';
+import '../domain/resumen_solicitudes.dart';
+import '../domain/solicitud.dart';
+import '../domain/solicitudes_repositorio.dart';
+
+/// Solicitudes del cliente contra la API (`/api/solicitudes`).
+class SolicitudesRed implements SolicitudesRepositorio {
+  SolicitudesRed(this._http, this._fuente);
+
+  final ClienteHttp _http;
+  final FuenteSolicitudes _fuente;
+
+  @override
+  Stream<List<Solicitud>> observar() => _fuente.observar();
+
+  @override
+  Future<PaginaSolicitudes> pagina({Object? desde}) =>
+      _fuente.pagina((desde as int?) ?? 1);
+
+  @override
+  Stream<void> get alCambiar => _fuente.alCambiar;
+
+  @override
+  Future<Solicitud?> porId(String id) => _fuente.detalle(id);
+
+  @override
+  Future<void> refrescar() => _fuente.invalidar();
+
+  @override
+  Future<void> cambiarPrecio(
+    String id,
+    Decimal precioHa, {
+    String? justificacion,
+  }) async {
+    final nota = JustificacionPrecio.normalizar(justificacion);
+    await _http.enviar(
+      '/api/solicitudes/$id/precio',
+      datos: {
+        'precio_ha_propuesto': '$precioHa',
+        'justificacion_precio': ?nota,
+      },
+    );
+    await _fuente.invalidar();
+  }
+
+  @override
+  Future<void> cancelar(String id, String motivo) async {
+    await _http.enviar(
+      '/api/solicitudes/$id/cancelar',
+      datos: {'motivo': motivo.trim()},
+    );
+    await _fuente.invalidar();
+  }
+
+  @override
+  Future<void> renovar(String id) async {
+    await _http.enviar('/api/solicitudes/$id/renovar');
+    await _fuente.invalidar();
+  }
+
+  @override
+  Future<void> finalizar(String id) async {
+    await _http.enviar('/api/solicitudes/$id/finalizar');
+    await _fuente.invalidar();
+  }
+
+  @override
+  Future<void> rescindir(String id, String motivo) async {
+    await _http.enviar(
+      '/api/solicitudes/$id/rescindir',
+      datos: {'motivo': motivo.trim()},
+    );
+    await _fuente.invalidar();
+  }
+}

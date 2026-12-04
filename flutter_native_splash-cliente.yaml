@@ -1,0 +1,10 @@
+# Splash nativo del flavor cliente (flutter_native_splash).
+# Fondo #FF6A00 y simbolo blanco. Las rutas son relativas a la raiz del repo.
+flutter_native_splash:
+  color: "#FF6A00"
+  image: assets/splash/splash-cliente.png
+  android_12:
+    color: "#FF6A00"
+    image: assets/splash/splash-cliente-android12.png
+  ios: true
+  fullscreen: false

@@ -1,0 +1,8 @@
+analyzer:
+  exclude:
+    - build/**
+    # El código generado de `drift` (sin tablas) trae un campo sin uso.
+    - lib/nucleo/db/database.g.dart
+    - android/**
+    - ios/**
+include: package:flutter_lints/flutter.yaml

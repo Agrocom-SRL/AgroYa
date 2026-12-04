@@ -1,0 +1,48 @@
+import '../domain/legal.dart';
+
+/// Versiones legales del modo demo (ADR 0010) y de las pruebas: sin red,
+/// con la versión `2026-3` y direcciones de ejemplo.
+class LegalDemo implements LegalRepositorio {
+  LegalDemo({this.latencia = Duration.zero, VersionesLegales? vigentes})
+    : _vigentes = vigentes ?? vigentesDemo;
+
+  /// Las vigentes de la demo.
+  static const vigentesDemo = VersionesLegales(
+    terminos: DocumentoLegal(
+      version: '2026-3',
+      vigenteDesde: '2026-11-30',
+      url: 'https://drones.agrocom.com.bo/terminos',
+    ),
+    privacidad: DocumentoLegal(
+      version: '2026-3',
+      vigenteDesde: '2026-11-30',
+      url: 'https://drones.agrocom.com.bo/privacidad',
+    ),
+    edadMinima: 18,
+  );
+
+  /// Las que la demo devuelve con un `422 version_legal_desactualizada`
+  /// simulado: los términos subieron a `2026-4`.
+  static const vigentesNuevasDemo = VersionesLegales(
+    terminos: DocumentoLegal(
+      version: '2026-4',
+      vigenteDesde: '2026-12-01',
+      url: 'https://drones.agrocom.com.bo/terminos',
+    ),
+    privacidad: DocumentoLegal(
+      version: '2026-3',
+      vigenteDesde: '2026-11-30',
+      url: 'https://drones.agrocom.com.bo/privacidad',
+    ),
+    edadMinima: 18,
+  );
+
+  final Duration latencia;
+  final VersionesLegales _vigentes;
+
+  @override
+  Future<VersionesLegales> vigentes() async {
+    if (latencia > Duration.zero) await Future<void>.delayed(latencia);
+    return _vigentes;
+  }
+}

@@ -1,0 +1,79 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Sincronización con la API (outbox, evidencias). El manifest de debug/profile
+         también la declara para las herramientas de desarrollo; sin esta línea
+         la build release no tendría red. El tráfico en claro está prohibido en
+         release por res/xml/network_security_config.xml. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- Cámara para las fotos de perfil, terreno, avance y documentos. Es
+         permiso de tiempo de ejecución: se pide con el motivo explicado justo
+         antes de abrir la cámara (lib/nucleo/permisos). Declarado, el intent
+         de captura exige que esté concedido. La galería usa el selector de
+         fotos del sistema y no necesita permiso de almacenamiento. -->
+    <uses-permission android:name="android.permission.CAMERA"/>
+    <!-- Sin esto, declarar CAMERA excluye de Play Store a los dispositivos sin
+         cámara o sin autoenfoque. La app funciona sin ellas (elige de galería). -->
+    <uses-feature android:name="android.hardware.camera" android:required="false"/>
+    <uses-feature android:name="android.hardware.camera.autofocus" android:required="false"/>
+    <!-- Los permisos propios de cada flavor viven en src/cliente y src/operador
+         (docs/seguridad/permisos.md): aquí solo va lo que comparten. El
+         manifest de cada flavor se fusiona sobre este. -->
+    <application
+        android:label="@string/app_name"
+        android:name="${applicationName}"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:allowBackup="false"
+        android:fullBackupContent="false"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:networkSecurityConfig="@xml/network_security_config"
+        android:usesCleartextTraffic="false">
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:launchMode="singleTop"
+            android:taskAffinity=""
+            android:theme="@style/LaunchTheme"
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode"
+            android:hardwareAccelerated="true"
+            android:windowSoftInputMode="adjustResize">
+            <!-- Specifies an Android theme to apply to this Activity as soon as
+                 the Android process has started. This theme is visible to the user
+                 while the Flutter UI initializes. After that, this theme continues
+                 to determine the Window background behind the Flutter UI. -->
+            <meta-data
+              android:name="io.flutter.embedding.android.NormalTheme"
+              android:resource="@style/NormalTheme"
+              />
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity>
+        <!-- Clave de Google Maps: la inyecta build.gradle.kts desde
+             local.properties (MAPS_API_KEY, fuera de git). Vacía, el mapa
+             queda gris pero la app funciona. -->
+        <meta-data
+            android:name="com.google.android.geo.API_KEY"
+            android:value="${mapsApiKey}"/>
+        <!-- Don't delete the meta-data below.
+             This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
+        <meta-data
+            android:name="flutterEmbedding"
+            android:value="2" />
+    </application>
+    <!-- Required to query activities that can process text, see:
+         https://developer.android.com/training/package-visibility and
+         https://developer.android.com/reference/android/content/Intent#ACTION_PROCESS_TEXT.
+
+         In particular, this is used by the Flutter engine in io.flutter.plugin.text.ProcessTextPlugin. -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.PROCESS_TEXT"/>
+            <data android:mimeType="text/plain"/>
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW"/>
+            <data android:scheme="https"/>
+        </intent>
+    </queries>
+</manifest>

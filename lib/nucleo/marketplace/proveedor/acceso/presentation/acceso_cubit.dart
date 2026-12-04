@@ -1,0 +1,252 @@
+import 'dart:async';
+
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import '../../../../../l10n/app_localizations.dart';
+import '../../../../auth/bloqueo_biometrico.dart';
+import '../../../../auth/cuenta/domain/cuenta_seguridad.dart';
+import '../../../../auth/cuenta/presentation/textos_cuenta_seguridad.dart';
+import '../domain/acceso_proveedor.dart';
+
+sealed class AccesoEstado {
+  const AccesoEstado();
+}
+
+/// Revisando si hay una sesión guardada.
+final class AccesoVerificando extends AccesoEstado {
+  const AccesoVerificando();
+}
+
+/// Nadie dentro: se muestra el ingreso. [mensaje] explica el último fallo.
+final class AccesoSinSesion extends AccesoEstado {
+  const AccesoSinSesion({
+    this.mensaje,
+    this.enviando = false,
+    this.sesionVencida = false,
+    this.esperaSegundos = 0,
+    this.sinConexion = false,
+  });
+
+  final String? mensaje;
+  final bool enviando;
+  final bool sesionVencida;
+
+  /// El último intento falló por falta de red: el ingreso lo muestra como
+  /// aviso de señal (no como error) y conserva lo escrito.
+  final bool sinConexion;
+
+  /// Segundos que faltan para poder reintentar tras un `429`.
+  final int esperaSegundos;
+
+  bool get enEspera => esperaSegundos > 0;
+}
+
+/// Hay sesión guardada y el bloqueo biométrico está activo: no se lee el token
+/// hasta reconocer a la persona (ADR 0026).
+final class AccesoBloqueado extends AccesoEstado {
+  const AccesoBloqueado({this.desbloqueando = false});
+
+  final bool desbloqueando;
+}
+
+/// La cuenta está en los 7 días de gracia de su eliminación: la sesión solo
+/// permite conservarla o cerrar sesión.
+final class AccesoEnEliminacion extends AccesoEstado {
+  const AccesoEnEliminacion(this.sesion);
+
+  final SesionProveedor sesion;
+}
+
+final class AccesoDentro extends AccesoEstado {
+  const AccesoDentro(this.sesion);
+
+  final SesionProveedor sesion;
+}
+
+/// La puerta de la app real: decide entre el ingreso y la superficie del
+/// proveedor según haya o no una sesión válida.
+class AccesoCubit extends Cubit<AccesoEstado> {
+  AccesoCubit(
+    this._acceso,
+    this._l10n, {
+    Stream<void>? sesionExpirada,
+    BloqueoBiometrico? bloqueo,
+    RenovadorSesion? renovarSesion,
+    this.pasoEspera = const Duration(seconds: 1),
+    this.esperaPorDefecto = const Duration(seconds: 60),
+  }) : _bloqueo = bloqueo,
+       _renovarSesion = renovarSesion,
+       super(const AccesoVerificando()) {
+    _sub = sesionExpirada?.listen((_) {
+      if (state is AccesoDentro) {
+        _bloqueo?.olvidar();
+        emit(
+          AccesoSinSesion(
+            sesionVencida: true,
+            mensaje: _l10n.proveedorAccesoSesionVencioEntraNuevo,
+          ),
+        );
+      }
+    });
+  }
+
+  final AppLocalizations _l10n;
+  final AccesoProveedorRepositorio _acceso;
+  final BloqueoBiometrico? _bloqueo;
+
+  /// `POST /api/auth/renovar` cuando al token le quedan pocos días; se pide
+  /// solo tras reconocer a la persona con la biometría.
+  final RenovadorSesion? _renovarSesion;
+
+  /// Cada cuánto baja un segundo la espera de un `429` (las pruebas lo acortan).
+  final Duration pasoEspera;
+  final Duration esperaPorDefecto;
+  StreamSubscription<void>? _sub;
+  Timer? _reloj;
+
+  Future<void> iniciar() async {
+    final bloqueo = _bloqueo;
+    if (bloqueo != null && await bloqueo.activo()) {
+      emit(const AccesoBloqueado());
+      await desbloquear();
+      return;
+    }
+    await _leerSesion();
+  }
+
+  /// Pide huella o rostro y, solo si coinciden, lee la sesión guardada. Si
+  /// cancela, queda bloqueado y puede reintentar; si ya no hay biometría en el
+  /// teléfono, pasa al ingreso con contraseña.
+  Future<void> desbloquear() async {
+    final bloqueo = _bloqueo;
+    if (bloqueo == null) return _leerSesion();
+    emit(const AccesoBloqueado(desbloqueando: true));
+    final resultado = await bloqueo.desbloquear(
+      motivo: _l10n.biometriaMotivoDesbloqueo,
+    );
+    if (isClosed) return;
+    switch (resultado) {
+      case ResultadoDesbloqueo.noAplica:
+        await _leerSesion();
+      case ResultadoDesbloqueo.desbloqueado:
+        // La biometría nunca llega al servidor: reutiliza el token guardado
+        // y, si le quedan pocos días, lo renueva. Una falla no impide entrar.
+        try {
+          await _renovarSesion?.call();
+        } on Object {
+          // La sesión sigue con el token guardado.
+        }
+        if (isClosed) return;
+        await _leerSesion();
+      case ResultadoDesbloqueo.cancelado:
+        emit(const AccesoBloqueado());
+      case ResultadoDesbloqueo.usarContrasena:
+        await usarContrasena(mensaje: _l10n.biometriaUsaContrasena);
+    }
+  }
+
+  /// Sale del bloqueo por el ingreso normal: cierra la sesión guardada (revoca
+  /// el dispositivo si hay red) y pide usuario y contraseña.
+  Future<void> usarContrasena({String? mensaje}) async {
+    await salir();
+    if (!isClosed && mensaje != null) emit(AccesoSinSesion(mensaje: mensaje));
+  }
+
+  Future<void> _leerSesion() async {
+    try {
+      final sesion = await _acceso.sesionActual();
+      if (isClosed) return;
+      emit(
+        sesion == null
+            ? const AccesoSinSesion()
+            : sesion.enEliminacion
+            ? AccesoEnEliminacion(sesion)
+            : AccesoDentro(sesion),
+      );
+    } on Object {
+      // Sin red al abrir: hay un token guardado, pero no se puede validar.
+      // Se muestra el ingreso; lo pendiente de subir sigue guardado.
+      if (!isClosed) emit(const AccesoSinSesion());
+    }
+  }
+
+  Future<void> ingresar(String usuario, String contrasena) async {
+    emit(const AccesoSinSesion(enviando: true));
+    try {
+      final sesion = await _acceso.iniciarSesion(
+        usuario: usuario,
+        contrasena: contrasena,
+      );
+      emit(
+        sesion.enEliminacion
+            ? AccesoEnEliminacion(sesion)
+            : AccesoDentro(sesion),
+      );
+    } on AccesoProveedorExcepcion catch (e) {
+      if (e.motivo == MotivoFalloAcceso.demasiadosIntentos) {
+        _esperar(e.esperaSegundos ?? esperaPorDefecto.inSeconds);
+        return;
+      }
+      emit(
+        AccesoSinSesion(
+          mensaje: _mensaje(e),
+          sinConexion: e.motivo == MotivoFalloAcceso.sinConexion,
+        ),
+      );
+    }
+  }
+
+  void _esperar(int segundos) {
+    _reloj?.cancel();
+    AccesoSinSesion conEspera(int resto) => AccesoSinSesion(
+      esperaSegundos: resto,
+      mensaje: _l10n.cuentaDemasiadosIntentosEn(
+        TextosCuentaSeguridad.espera(resto),
+      ),
+    );
+    emit(conEspera(segundos));
+    _reloj = Timer.periodic(pasoEspera, (t) {
+      final actual = state;
+      if (isClosed || actual is! AccesoSinSesion) return t.cancel();
+      final resto = actual.esperaSegundos - 1;
+      if (resto <= 0) {
+        t.cancel();
+        emit(const AccesoSinSesion());
+      } else {
+        emit(conEspera(resto));
+      }
+    });
+  }
+
+  /// «Conservar mi cuenta» funcionó: se vuelve a leer la sesión, ya sin
+  /// restricción.
+  Future<void> cuentaConservada() => _leerSesion();
+
+  /// Después del alta, la sesión ya quedó iniciada.
+  Future<void> alRegistrarse() => iniciar();
+
+  Future<void> salir() async {
+    await _bloqueo?.olvidar();
+    await _acceso.cerrarSesion();
+    if (!isClosed) emit(const AccesoSinSesion());
+  }
+
+  String _mensaje(AccesoProveedorExcepcion e) => switch (e.motivo) {
+    MotivoFalloAcceso.credencialesInvalidas =>
+      _l10n.proveedorAccesoUsuarioContrasenaIncorrectosRevisa,
+    MotivoFalloAcceso.sinConexion =>
+      _l10n.proveedorAccesoSinConexionNecesitasSenal,
+    MotivoFalloAcceso.cuentaAjena =>
+      e.mensaje ?? _l10n.proveedorAccesoEstaCuentaEstaApp,
+    MotivoFalloAcceso.demasiadosIntentos =>
+      e.mensaje ?? _l10n.cuentaDemasiadosIntentosBreve,
+    _ => e.mensaje ?? _l10n.proveedorAccesoPudimosEntrarIntentaNuevo,
+  };
+
+  @override
+  Future<void> close() {
+    _reloj?.cancel();
+    _sub?.cancel();
+    return super.close();
+  }
+}

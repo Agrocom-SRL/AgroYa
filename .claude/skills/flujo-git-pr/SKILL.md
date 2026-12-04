@@ -1,0 +1,55 @@
+---
+name: flujo-git-pr
+description: Cómo se integra el trabajo en agrocom-field — ramas GitFlow simplificado (misma política que agrocom-api), convención de mensajes de commit en español, PR contra develop y el auto-merge que mergea solo cuando CI está en verde. Usar antes de crear una rama, commitear o abrir un PR.
+---
+
+# Flujo de integración — agrocom-field
+
+GitFlow simplificado (ADR 0006 de `agrocom-api`, vigente "en ambos repositorios" — no es una decisión propia de este repo, es la misma política).
+
+## Ramas
+
+- **`master`**: estable. Cada merge puede recibir un tag `vX.Y.Z` (la versión de `pubspec.yaml` es `X.Y.Z+N`, con `N` el `versionCode` de Android) cuando corresponde publicar una versión candidata — nunca commits directos.
+- **`develop`**: integración. Toda `feature/*` entra acá por PR.
+- **`feature/<nombre-corto>`**: una por feature o tarea técnica. Nace de `develop`, muere mergeada a `develop`.
+- **`fix/<nombre-corto>`**: corrección puntual. Nace de `master`, vuelve a `master` y se reincorpora a `develop`.
+
+**Nombres de rama de 2–3 palabras**, de la función: `feature/rescindir-contrato`, `feature/nota-precio`, `fix/monto-acordado`. Nunca de la actividad ni de un número de tarea.
+
+## Un PR = una feature completa, con varios commits adentro
+
+La unidad de entrega es la feature o tarea técnica completa, no el commit y no el pedazo que entró en una sesión. Mientras se trabaje sobre el mismo objetivo se agregan commits a la misma rama y al mismo PR — nunca un PR por commit. Un PR nuevo se abre cuando cambia el objetivo.
+
+Vale abrir el PR a mitad de camino, **en borrador**: el auto-merge se saltea los borradores, así que no se integra hasta marcarlo *Ready for review*.
+
+## Mensajes de commit
+
+En español, imperativo, sin punto final:
+
+```
+agrega la rescisión con motivo y penalización
+corrige cálculo de hectárea acumulada en relevo de operador
+documenta la visión del proyecto y el alcance sin ejecución
+```
+
+**Sin trailer `Co-Authored-By`** — `.claude/settings.json` declara `"includeCoAuthoredBy": false`, mismo mecanismo que `agrocom-api`. Vale también para los subagentes: ninguno commitea por su cuenta sin permiso explícito.
+
+## El merge está automatizado
+
+`.github/workflows/auto-merge.yml` mergea el PR con squash en cuanto el check `flutter-tests` queda verde — sin gesto manual. Mismo mecanismo que `agrocom-api`: no usa el auto-merge nativo de GitHub, espera los check-runs por SHA con la API REST y mergea con `gh pr merge --squash`.
+
+Consecuencias prácticas:
+
+- Abrir un PR equivale a decidir que ese código entra a `develop`. Si no está listo, no se abre el PR todavía.
+- El gate real es `ci.yml` → `flutter-tests`: agrega formato, análisis, pruebas afectadas (o la suite completa) y `seguridad` (gitleaks, OSV-Scanner sobre `pubspec.lock`, cadena del pipeline y coherencia de los ADR). Si cualquier parte falla, no se integra (ADR 0031).
+- **Rutas críticas: fusión manual.** Si el PR toca algo de `.github/rutas-criticas.txt` (`.github/`, `bin/`, `android/`, configuración de iOS, `config/`, entorno, almacenamiento del token, `docs/seguridad/`…), el auto-merge lo etiqueta `requiere-fusion-manual` y no lo fusiona: lo fusiona el dueño. Conviene separar esos cambios en su propio PR para no frenar el resto.
+- **Un PR en draft NO se integra.** Al marcarlo "Ready for review" corre el auto-merge normalmente.
+- La protección de ramas la activa el dueño en GitHub (`docs/seguridad/rulesets.md`).
+
+## Versión y tag
+
+La versión se sube con el workflow `Version` (abre un PR `chore/version-X.Y.Z` a `develop`) y el tag `vX.Y.Z` lo crea el workflow `Etiquetar` sobre `master`, después del PR de release (ADR 0007). Nadie empuja a `master` ni a `develop`.
+
+## Antes de pushear
+
+Ver el skill [verificacion] de este repo.

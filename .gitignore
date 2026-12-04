@@ -7,6 +7,25 @@
 .buildlog/
 .history
 
+# pubspec.lock SÍ se versiona: es una app (no un package), y builds
+# reproducibles entre CI y los dos flavors dependen de fijar versiones.
+!pubspec.lock
+
+# IDE
+.idea/
+.vscode/
+
+# Código generado (drift, freezed, json_serializable) — build_runner en CI lo regenera
+**/*.g.dart
+**/*.freezed.dart
+**/*.drift.dart
+
+# Configuración de entorno real — el .example se versiona
+config/*.json
+!config/*.json.example
+# El perfil demo no lleva secretos: datos ficticios y sin servidor.
+!config/env.demo.json
+
 
 
 # Flutter repo-specific
@@ -25,7 +44,9 @@
 /dev/integration_tests/**/xcuserdata
 /dev/integration_tests/**/Pods
 /packages/flutter/coverage/
-version
+# `version` (sin más) venía de acá arrastrado del .gitignore del propio SDK
+# de Flutter — ignoraba por error cualquier archivo/carpeta llamado
+# "version" en este repo, incluida `lib/nucleo/version/` (HU-20).
 analysis_benchmark.json
 
 # packages file containing multi-root paths
@@ -53,6 +74,8 @@ unlinked_spec.ds
 **/android/gradlew
 **/android/gradlew.bat
 **/android/local.properties
+# Claves de Google Maps para iOS (MAPS_API_KEY_IOS); ver docs/seguridad/claves-google-maps.md
+ios/Flutter/Secretos.xcconfig
 **/android/**/GeneratedPluginRegistrant.java
 **/android/key.properties
 *.jks
@@ -107,6 +130,11 @@ unlinked_spec.ds
 # Coverage
 coverage/
 
+# bin/ciclo: bitácora local del turno desatendido (TE-18) — se audita en el
+# disco, nunca en git; un id de tarea no se reutiliza aunque su prompt se
+# borre del árbol, así que perder este directorio no pierde historial real.
+/runs/
+
 # Symbols
 app.*.symbols
 
@@ -117,3 +145,45 @@ app.*.symbols
 !**/ios/**/default.perspectivev3
 !/packages/flutter_tools/test/data/dart_dependencies_test/**/.packages
 !/dev/ci/**/Gemfile.lock
+# --- Basura local que no es del proyecto (14/9/2026) ---
+
+# macOS / Finder
+.DS_Store
+._*
+.AppleDouble
+.LSOverride
+.Spotlight-V100
+.Trashes
+
+# Windows
+Thumbs.db
+Desktop.ini
+
+# Editores: módulos de IntelliJ/Android Studio (se regeneran al abrir el
+# proyecto; .idea/ y .vscode/ ya están arriba), workspaces de VS Code y
+# archivos temporales de vim/emacs
+*.iml
+*.code-workspace
+*.swo
+*~
+
+# Claude Code: la configuración local de permisos de cada máquina. La
+# compartida (.claude/settings.json, agentes, hooks, skills) SÍ se versiona.
+.claude/settings.local.json
+.claude/*.local.json
+
+# git: restos de merges/rebases con conflicto
+*.orig
+*.rej
+
+# Flutter/Dart: versión local del SDK (fvm), volcados de memoria y caché
+# nativa del NDK
+.fvm/
+*.hprof
+.cxx/
+
+# Diferencias que flutter test escribe cuando falla un golden
+**/failures/
+
+# Capturas de pantalla generadas por tool/capturar_pantallas.sh y el recorrido visual: no se versionan
+docs/diseno/capturas/

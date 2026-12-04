@@ -1,0 +1,387 @@
+import 'package:agroya/cliente/propiedades/domain/propiedad.dart';
+import 'package:agroya/cliente/solicitar/domain/solicitud_repositorio.dart';
+import 'package:agroya/cliente/solicitar/presentation/nueva_propiedad_pantalla.dart';
+import 'package:agroya/nucleo/marketplace/dominio/dominio.dart';
+import 'package:agroya/nucleo/ui/componentes/fila_seleccionable_campo.dart';
+import 'package:agroya/nucleo/ui/componentes/miniatura_cultivo_campo.dart';
+import 'package:decimal/decimal.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'ayudas_propiedades.dart';
+
+Finder _texto(String clave) => find.descendant(
+  of: find.byKey(ValueKey(clave)),
+  matching: find.byType(TextField),
+);
+
+/// Abre la página desde un botón para poder leer lo que devuelve.
+Future<List<PropiedadNueva?>> _abrir(
+  WidgetTester tester, {
+  PropiedadesControladas? repo,
+  bool guardando = false,
+}) async {
+  prepararPantallaPropiedades(tester, tamano: const Size(412, 915));
+  final r = repo ?? PropiedadesControladas();
+  final devueltas = <PropiedadNueva?>[];
+  await tester.pumpWidget(
+    envolverPropiedades(
+      repositorio: r,
+      child: Builder(
+        builder: (context) => TextButton(
+          onPressed: () async => devueltas.add(
+            await Navigator.of(context).push<PropiedadNueva>(
+              MaterialPageRoute(
+                builder: (_) => NuevaPropiedadPantalla(
+                  alGuardar: guardando ? r.guardar : null,
+                ),
+              ),
+            ),
+          ),
+          child: const Text('abrir'),
+        ),
+      ),
+    ),
+  );
+  await tester.tap(find.text('abrir'));
+  await tester.pumpAndSettle();
+  return devueltas;
+}
+
+Future<void> _aDatos(WidgetTester tester) async {
+  await tester.tap(find.byKey(const ValueKey('nueva-propiedad-usar-punto')));
+  await tester.pumpAndSettle();
+}
+
+Future<void> _completar(WidgetTester tester) async {
+  await tester.enterText(_texto('propiedad-nombre'), 'El Palmar');
+  await tester.enterText(_texto('propiedad-hectareas'), '420');
+  await tester.tap(find.byKey(const ValueKey('propiedad-cultivo')));
+  await tester.pumpAndSettle();
+  await tester.tap(find.text('Soya').last);
+  await tester.pumpAndSettle();
+  await elegirUbicacionPropiedad(tester);
+}
+
+void main() {
+  testWidgets('paso 1: mapa completo con buscador, pin, zoom y la acción', (
+    tester,
+  ) async {
+    await _abrir(tester);
+    expect(find.text('Paso 1 de 2'), findsOneWidget);
+    expect(find.text('Ubica tu propiedad'), findsOneWidget);
+    expect(find.byKey(const ValueKey('mapa-punto-central-pin')), findsOne);
+    expect(find.text('-17.2000, -62.6500'), findsOneWidget);
+    expect(
+      find.text(
+        'Mueve el mapa hasta dejar el punto sobre la entrada del campo.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('Municipio o localidad'), findsOneWidget);
+    expect(find.text('Usar mi ubicación'), findsNothing);
+    expect(find.byTooltip('Ver el mapa en pantalla completa'), findsNothing);
+    expect(find.text('Usar este punto'), findsOneWidget);
+    // El mapa llega hasta arriba (bajo la barra de estado) y a los lados.
+    final mapa = tester.getRect(
+      find.byKey(const ValueKey('nueva-propiedad-mapa')),
+    );
+    expect(mapa.top, 0);
+    expect(mapa.width, 412);
+    // Todavía no hay formulario.
+    expect(find.byKey(const ValueKey('propiedad-nombre')), findsNothing);
+  });
+
+  testWidgets('mover el mapa cambia las coordenadas', (tester) async {
+    await _abrir(tester);
+    await tester.drag(
+      find.byKey(const ValueKey('nueva-propiedad-mapa')),
+      const Offset(-120, 80),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('-17.2000, -62.6500'), findsNothing);
+  });
+
+  testWidgets('paso 2 lleva la coordenada elegida y los campos', (
+    tester,
+  ) async {
+    await _abrir(tester);
+    await tester.drag(
+      find.byKey(const ValueKey('nueva-propiedad-mapa')),
+      const Offset(-120, 80),
+    );
+    await tester.pumpAndSettle();
+    final elegido = tester
+        .widget<Text>(
+          find.descendant(
+            of: find.byKey(const ValueKey('nueva-propiedad-coordenadas')),
+            matching: find.byType(Text),
+          ),
+        )
+        .data!;
+    await _aDatos(tester);
+    expect(find.text('Paso 2 de 2'), findsOneWidget);
+    expect(find.text('Datos de la propiedad'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('nueva-propiedad-coordenadas-datos')),
+        matching: find.text(elegido),
+      ),
+      findsOneWidget,
+    );
+    expect(find.byKey(const ValueKey('nueva-propiedad-miniatura')), findsOne);
+    expect(find.text('Cambiar ubicación'), findsOneWidget);
+    expect(find.text('Departamento'), findsOneWidget);
+    expect(find.text('Guardar propiedad'), findsOneWidget);
+    // El buscador y «Usar este punto» del paso 1 ya no están a la vista.
+    expect(find.text('Usar este punto'), findsNothing);
+  });
+
+  testWidgets('cambiar ubicación vuelve al mapa y conserva lo escrito', (
+    tester,
+  ) async {
+    await _abrir(tester);
+    await _aDatos(tester);
+    await _completar(tester);
+    final cambiar = find.byKey(
+      const ValueKey('nueva-propiedad-cambiar-ubicacion'),
+    );
+    await tester.drag(find.byType(ListView), const Offset(0, 2000));
+    await tester.pumpAndSettle();
+    await tester.tap(cambiar);
+    await tester.pumpAndSettle();
+    expect(find.text('Paso 1 de 2'), findsOneWidget);
+    expect(find.byKey(const ValueKey('propiedad-nombre')), findsNothing);
+    await tester.drag(
+      find.byKey(const ValueKey('nueva-propiedad-mapa')),
+      const Offset(-100, 50),
+    );
+    await tester.pumpAndSettle();
+    await _aDatos(tester);
+    await tester.drag(find.byType(ListView), const Offset(0, 2000));
+    await tester.pumpAndSettle();
+    expect(
+      tester
+          .widget<EditableText>(
+            find.descendant(
+              of: find.byKey(const ValueKey('propiedad-nombre')),
+              matching: find.byType(EditableText),
+            ),
+          )
+          .controller
+          .text,
+      'El Palmar',
+    );
+    expect(find.text('Soya'), findsWidgets);
+    expect(find.text('-17.2000, -62.6500'), findsNothing);
+  });
+
+  testWidgets('volver en el paso 2 regresa al 1; en el 1 sale', (tester) async {
+    final devueltas = await _abrir(tester);
+    await _aDatos(tester);
+    await tester.tap(
+      find.byKey(const ValueKey('nueva-propiedad-volver-datos')),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Paso 1 de 2'), findsOneWidget);
+    expect(devueltas, isEmpty);
+    await tester.tap(find.byKey(const ValueKey('nueva-propiedad-volver')));
+    await tester.pumpAndSettle();
+    expect(devueltas.single, isNull);
+  });
+
+  testWidgets('salir del paso 1 con datos escritos pregunta antes', (
+    tester,
+  ) async {
+    final devueltas = await _abrir(tester);
+    await _aDatos(tester);
+    await tester.enterText(_texto('propiedad-nombre'), 'El Palmar');
+    await tester.tap(
+      find.byKey(const ValueKey('nueva-propiedad-volver-datos')),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('nueva-propiedad-volver')));
+    await tester.pumpAndSettle();
+    expect(find.text('¿Salir sin guardar?'), findsOneWidget);
+    await tester.tap(find.text('Seguir aquí'));
+    await tester.pumpAndSettle();
+    expect(devueltas, isEmpty);
+    expect(find.text('Paso 1 de 2'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('nueva-propiedad-volver')));
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.byKey(const ValueKey('nueva-propiedad-confirmar-salir')),
+    );
+    await tester.pumpAndSettle();
+    expect(devueltas.single, isNull);
+  });
+
+  testWidgets('guardar con lo que falta lo marca en cada campo', (
+    tester,
+  ) async {
+    final devueltas = await _abrir(tester);
+    await _aDatos(tester);
+    expect(find.text('Escribe el nombre de la propiedad.'), findsNothing);
+    await tester.tap(find.byKey(const ValueKey('propiedad-guardar')));
+    await tester.pumpAndSettle();
+    expect(find.text('Escribe el nombre de la propiedad.'), findsOneWidget);
+    expect(find.text('Escribe las hectáreas.'), findsOneWidget);
+    expect(find.text('Elige el cultivo.'), findsOneWidget);
+    expect(devueltas, isEmpty);
+    // Completar un campo quita su marca.
+    await tester.enterText(_texto('propiedad-nombre'), 'El Palmar');
+    await tester.pump();
+    expect(find.text('Escribe el nombre de la propiedad.'), findsNothing);
+  });
+
+  testWidgets('guardar con datos válidos llama al repositorio con la '
+      'coordenada', (tester) async {
+    final repo = PropiedadesControladas();
+    final devueltas = await _abrir(tester, repo: repo, guardando: true);
+    await tester.drag(
+      find.byKey(const ValueKey('nueva-propiedad-mapa')),
+      const Offset(-120, 80),
+    );
+    await tester.pumpAndSettle();
+    await _aDatos(tester);
+    await _completar(tester);
+    await tester.tap(find.byKey(const ValueKey('propiedad-guardar')));
+    await tester.pumpAndSettle();
+    final guardada = repo.guardadas.single;
+    expect(guardada.lote.nombre, 'El Palmar');
+    expect(guardada.lote.poligono.single.latitud, isNot(-17.2));
+    expect(devueltas.single!.lote.poligono, guardada.lote.poligono);
+  });
+
+  testWidgets('hectáreas que no son número muestran el error en línea', (
+    tester,
+  ) async {
+    await _abrir(tester);
+    await _aDatos(tester);
+    await tester.enterText(_texto('propiedad-hectareas'), '0');
+    await tester.pump();
+    expect(
+      find.text('Escribe un número mayor que 0, por ejemplo 120 o 85,5.'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('sin guardar en el servidor, devuelve lo declarado', (
+    tester,
+  ) async {
+    final devueltas = await _abrir(tester);
+    await _aDatos(tester);
+    await _completar(tester);
+    await tester.tap(
+      find.byKey(const ValueKey('opcion-TipoTerreno.muchosObstaculos')),
+    );
+    await tester.pump();
+    await tester.enterText(_texto('propiedad-distancia'), '12');
+    // Bajo el buscador y el mapa, «Cómo se llega» queda más abajo.
+    await tester.dragUntilVisible(
+      _texto('propiedad-accesos'),
+      find.byType(ListView),
+      const Offset(0, -100),
+    );
+    await tester.enterText(_texto('propiedad-accesos'), 'Tranca norte');
+    await tester.pump();
+    await tester.ensureVisible(find.byKey(const ValueKey('propiedad-guardar')));
+    await tester.tap(find.byKey(const ValueKey('propiedad-guardar')));
+    await tester.pumpAndSettle();
+
+    final r = devueltas.single!;
+    expect(r.lote.nombre, 'El Palmar');
+    expect(r.lote.hectareas, Decimal.fromInt(420));
+    expect(r.lote.cultivo, 'Soya');
+    expect(r.lote.poligono, [const GeoPunto(-17.2, -62.65)]);
+    expect(r.tipoTerreno, TipoTerreno.muchosObstaculos);
+    expect(r.distanciaKm, Decimal.fromInt(12));
+    expect(r.accesos, 'Tranca norte');
+    expect(r.lote.lugar.departamentoCodigo, '07');
+    expect(r.lote.lugar.provinciaCodigo, '0711');
+    expect(r.lote.ubicacion, 'Ñuflo de Chávez, Santa Cruz');
+  });
+
+  testWidgets('sin red avisa y no cierra', (tester) async {
+    final repo = PropiedadesControladas()..falloGuardar = const SinConexion();
+    final devueltas = await _abrir(tester, repo: repo, guardando: true);
+    await _aDatos(tester);
+    await _completar(tester);
+    await tester.tap(find.byKey(const ValueKey('propiedad-guardar')));
+    await tester.pumpAndSettle();
+    expect(devueltas, isEmpty);
+    expect(find.byKey(const ValueKey('nueva-propiedad-aviso')), findsOne);
+    expect(find.textContaining('No hay conexión'), findsOneWidget);
+  });
+
+  testWidgets('el error del servidor va en su campo', (tester) async {
+    final repo = PropiedadesControladas()
+      ..falloGuardar = const PropiedadRechazada(
+        porCampo: {CampoPropiedad.nombre: 'Ya tienes una propiedad así.'},
+      );
+    await _abrir(tester, repo: repo, guardando: true);
+    await _aDatos(tester);
+    await _completar(tester);
+    await tester.tap(find.byKey(const ValueKey('propiedad-guardar')));
+    await tester.pumpAndSettle();
+    await tester.drag(find.byType(ListView), const Offset(0, 3000));
+    await tester.pumpAndSettle();
+    expect(find.text('Ya tienes una propiedad así.'), findsOneWidget);
+  });
+
+  testWidgets('el buscador de lugares centra el mapa en San Matías', (
+    tester,
+  ) async {
+    await _abrir(tester);
+    final campo = find.descendant(
+      of: find.byKey(const ValueKey('nueva-propiedad-buscador')),
+      matching: find.byType(TextField),
+    );
+    expect(find.text('Municipio o localidad'), findsOneWidget);
+    await tester.runAsync(() async {
+      await tester.enterText(campo, 'san mat');
+      await Future<void>.delayed(const Duration(milliseconds: 200));
+    });
+    await tester.pumpAndSettle();
+    final fila = find.text('Localidad · Ángel Sandoval · Santa Cruz');
+    expect(fila, findsOneWidget);
+    await tester.tap(fila);
+    await tester.pumpAndSettle();
+    expect(find.text('-16.3597, -58.4004'), findsOneWidget);
+  });
+
+  testWidgets('el mapa tiene acercar y alejar de 48', (tester) async {
+    await _abrir(tester);
+    expect(find.byTooltip('Acercar el mapa'), findsOneWidget);
+    expect(find.byTooltip('Alejar el mapa'), findsOneWidget);
+    expect(
+      tester.getSize(find.byKey(const ValueKey('mapa-acercar'))),
+      const Size(48, 48),
+    );
+  });
+
+  testWidgets('cada cultivo lleva su miniatura, en la hoja y en el campo', (
+    tester,
+  ) async {
+    await _abrir(tester);
+    await _aDatos(tester);
+    await tester.tap(find.byKey(const ValueKey('propiedad-cultivo')));
+    await tester.pumpAndSettle();
+    expect(find.byType(FilaSeleccionableCampo), findsNWidgets(7));
+    expect(find.byType(MiniaturaCultivoCampo), findsNWidgets(7));
+    // Sin foto propia (Girasol, Sorgo, Arroz, Caña) va el ícono.
+    expect(
+      find.byKey(const ValueKey('miniatura-cultivo-icono')),
+      findsNWidgets(4),
+    );
+    await tester.tap(find.text('Soya').last);
+    await tester.pumpAndSettle();
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('propiedad-cultivo')),
+        matching: find.byType(MiniaturaCultivoCampo),
+      ),
+      findsOneWidget,
+    );
+  });
+}

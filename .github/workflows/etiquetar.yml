@@ -1,0 +1,96 @@
+name: Etiquetar
+
+# Crea el tag anotado `vX.Y.Z` de una versión publicada (ADR 0007). Manual.
+#
+# Lee la versión de pubspec.yaml en la punta de master y solo empuja el tag. Falla si:
+#   - la versión escrita a mano no coincide con la de pubspec.yaml (confirmación);
+#   - pubspec.yaml no tiene la forma X.Y.Z+N;
+#   - el tag ya existe, o la versión no es mayor que la del último tag vX.Y.Z;
+#   - la punta de master no llegó por un PR fusionado a master (el release develop→master).
+# Nunca empuja commits.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Versión a etiquetar, X.Y.Z (debe coincidir con pubspec.yaml en master)'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: etiquetar
+  cancel-in-progress: false
+
+jobs:
+  etiquetar:
+    name: Etiquetar master
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      # Empujar el tag.
+      contents: write
+      # Consultar el PR que llevó el commit a master.
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          ref: master
+          fetch-depth: 0
+
+      - name: Comprobar versión, tag y origen del commit
+        id: comprobar
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PEDIDA: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          SHA=$(git rev-parse HEAD)
+          VERSION=$(grep -E '^version:' pubspec.yaml | head -n 1 | sed -E 's/^version:[[:space:]]*//; s/[[:space:]]*$//')
+          if [[ ! "$VERSION" =~ ^([0-9]+\.[0-9]+\.[0-9]+)\+([0-9]+)$ ]]; then
+            echo "::error::pubspec.yaml en master no tiene la forma X.Y.Z+N: '$VERSION'"
+            exit 1
+          fi
+          SEMVER=${BASH_REMATCH[1]}
+          CODIGO=${BASH_REMATCH[2]}
+          if [ "$PEDIDA" != "$SEMVER" ]; then
+            echo "::error::pediste $PEDIDA y pubspec.yaml en master dice $SEMVER"
+            exit 1
+          fi
+          TAG="v$SEMVER"
+          git fetch --tags --force origin
+          if git rev-parse -q --verify "refs/tags/$TAG" >/dev/null; then
+            echo "::error::el tag $TAG ya existe"
+            exit 1
+          fi
+          ULTIMO=$(git tag --list 'v[0-9]*.[0-9]*.[0-9]*' | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -n 1 || true)
+          if [ -n "$ULTIMO" ] && [ "$(printf '%s\n%s\n' "$ULTIMO" "$TAG" | sort -V | tail -n 1)" != "$TAG" ]; then
+            echo "::error::$TAG no es mayor que el último tag $ULTIMO"
+            exit 1
+          fi
+          FUSIONADOS=$(gh api "repos/$REPO/commits/$SHA/pulls" \
+            --jq '[.[] | select(.merged_at != null and .base.ref == "master")] | length')
+          if [ "$FUSIONADOS" -lt 1 ]; then
+            echo "::error::la punta de master ($SHA) no llegó por un PR fusionado a master"
+            exit 1
+          fi
+          {
+            echo "tag=$TAG"
+            echo "codigo=$CODIGO"
+            echo "sha=$SHA"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Crear y empujar el tag anotado
+        env:
+          TAG: ${{ steps.comprobar.outputs.tag }}
+          CODIGO: ${{ steps.comprobar.outputs.codigo }}
+          SHA: ${{ steps.comprobar.outputs.sha }}
+        run: |
+          set -euo pipefail
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git config user.name "github-actions[bot]"
+          git tag -a "$TAG" -m "AgroYa $TAG (versionCode $CODIGO)" "$SHA"
+          git push origin "refs/tags/$TAG"
+          echo "Tag $TAG creado sobre $SHA (versionCode $CODIGO)." >> "$GITHUB_STEP_SUMMARY"
