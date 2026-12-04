@@ -56,4 +56,4 @@ No hay ubicación permanente ni micrófono. El permiso de notificaciones de iOS 
 
 ## Lo que no se declara, y por qué
 
-`SYSTEM_ALERT_WINDOW`, `RECEIVE_BOOT_COMPLETED`, `FOREGROUND_SERVICE`, `ACCESS_BACKGROUND_LOCATION` y `CAMERA` quedan fuera: ningún flujo los usa y Google Play los revisa a mano. Detalle y condiciones para reabrirlos en el ADR 0026.
+`SYSTEM_ALERT_WINDOW`, `RECEIVE_BOOT_COMPLETED`, `FOREGROUND_SERVICE`, `ACCESS_BACKGROUND_LOCATION`, `READ_MEDIA_*` y `READ_EXTERNAL_STORAGE` quedan fuera: ningún flujo los usa y Google Play los revisa a mano. `CAMERA` sí se declara (tabla de arriba). Detalle y condiciones para reabrirlos en el ADR 0026.
