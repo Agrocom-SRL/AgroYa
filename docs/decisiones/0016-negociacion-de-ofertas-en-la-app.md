@@ -31,7 +31,7 @@ La app no replica reglas de la negociación: ni el máximo de rondas, ni las vig
 
 - El operador ve lotes y fotos del terreno antes de ofertar; no ve nombre, teléfono ni dirección del cliente hasta la adjudicación. No ve las ofertas de otros operadores, solo cuántas hay.
 - El cliente ve nombre, foto y calificación del operador, y marca, modelo y fotos aprobadas del dron en cada oferta; el teléfono, tras adjudicar.
-- Al adjudicar, el cliente ve «Contrato en ejecución» y el operador lo ve en sus contratos en línea (`GET /api/proveedores/mi/servicios`), con los lotes, el precio acordado y el contacto de la contraparte.
+- Al adjudicar, el cliente ve «Trabajo en marcha» y el operador lo ve en sus contratos en línea (`GET /api/proveedores/mi/servicios`), con los lotes, el precio acordado y el contacto de la contraparte.
 
 ### Dinero y hectáreas
 

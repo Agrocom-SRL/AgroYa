@@ -8,12 +8,9 @@ enum EstadoSolicitud {
   borrador('Borrador', 'Todavía no está publicada.'),
   abierta('Buscando operador', 'Los operadores ya pueden ver tu solicitud.'),
   conOfertas('Buscando operador', 'Ya tienes ofertas para comparar.'),
-  adjudicada(
-    'Contrato adjudicado',
-    'Acuerda en persona cómo trabajar el lote.',
-  ),
+  adjudicada('Trabajo adjudicado', 'Acuerda en persona cómo trabajar el lote.'),
   enEjecucion(
-    'Contrato en ejecución',
+    'Trabajo en marcha',
     'Coordina con tu operador por el chat. Márcalo terminado al final.',
   ),
   finalizada(
@@ -322,7 +319,7 @@ List<HitoSolicitud> lineaDeTiempo(Solicitud s) {
     HitoSolicitud(
       clave: 'adjudicada',
       estado: de(2),
-      titulo: 'Contrato adjudicado',
+      titulo: 'Trabajo adjudicado',
       detalle:
           '$proveedor ya tiene tu contacto. Acuerda en persona cómo '
           'trabajar el lote.',
@@ -331,7 +328,7 @@ List<HitoSolicitud> lineaDeTiempo(Solicitud s) {
     HitoSolicitud(
       clave: 'ejecucion',
       estado: de(3),
-      titulo: 'Contrato en ejecución',
+      titulo: 'Trabajo en marcha',
       detalle:
           'Coordina con el operador por el chat. Márcalo terminado al final.',
       momento: s.momentoDe(EstadoSolicitud.enEjecucion),

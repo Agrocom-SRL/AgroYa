@@ -369,7 +369,7 @@ void main() {
       tester,
     ) async {
       await abrir(tester, '4102');
-      expect(find.text('Ver contrato y chat'), findsOneWidget);
+      expect(find.text('Ver trabajo y chat'), findsOneWidget);
       expect(find.text('Marcelo Roca Vaca'), findsOneWidget);
       await tester.tap(find.byKey(const ValueKey('ver-seguimiento')));
       await asentar(tester, veces: 10);
@@ -1029,7 +1029,7 @@ void main() {
       tester,
     ) async {
       await abrir(tester, '4102');
-      expect(find.text('Contrato en ejecución'), findsWidgets);
+      expect(find.text('Trabajo en marcha'), findsWidgets);
       expect(find.text('Marcelo Roca Vaca'), findsOneWidget);
       expect(find.byKey(const ValueKey('operador-contacto')), findsOneWidget);
       expect(find.byKey(const ValueKey('operador-dron')), findsOneWidget);
@@ -1047,13 +1047,13 @@ void main() {
       expect(find.byKey(const ValueKey('foto-f1')), findsNothing);
     });
 
-    testWidgets('adjudicada antes de la fecha es «Contrato adjudicado»', (
+    testWidgets('adjudicada antes de la fecha es «Trabajo adjudicado»', (
       tester,
     ) async {
       final almacen = almacenDePrueba();
       almacen.adjudicar(almacen.ofertaPorId('of-4101-a')!);
       await abrir(tester, '4101', existente: almacen);
-      expect(find.text('Contrato adjudicado'), findsOneWidget);
+      expect(find.text('Trabajo adjudicado'), findsOneWidget);
       expect(find.byKey(const ValueKey('trabajo-terminado')), findsOneWidget);
     });
 
@@ -1079,7 +1079,7 @@ void main() {
       expect(almacen.porId('4102')!.estado, EstadoSolicitud.enEjecucion);
     });
 
-    testWidgets('«Rescindir contrato» pide un motivo de al menos 10 letras', (
+    testWidgets('«Rescindir trabajo» pide un motivo de al menos 10 letras', (
       tester,
     ) async {
       final almacen = await abrir(tester, '4102');
@@ -1158,7 +1158,7 @@ void main() {
       almacen.sinRed = false;
       await tester.tap(find.text('Reintentar ahora'));
       await asentar(tester);
-      expect(find.text('Contrato en ejecución'), findsWidgets);
+      expect(find.text('Trabajo en marcha'), findsWidgets);
     });
   });
 
@@ -1184,7 +1184,7 @@ void main() {
       await asentar(tester);
       expect(
         find.textContaining(
-          'El operador rescindió este contrato: Se dañó el dron y no hay repuesto',
+          'El operador rescindió este trabajo: Se dañó el dron y no hay repuesto',
         ),
         findsOneWidget,
       );

@@ -87,7 +87,7 @@ void main() {
         'POST',
         '/api/solicitudes/16/rescindir',
         codigo: 403,
-        cuerpo: {'message': 'Este contrato no es tuyo.'},
+        cuerpo: {'message': 'Este trabajo no es tuyo.'},
       );
       await expectLater(
         repo.rescindir(16, motivo: 'Motivo suficiente'),

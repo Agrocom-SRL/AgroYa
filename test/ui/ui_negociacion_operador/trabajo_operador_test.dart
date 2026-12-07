@@ -232,7 +232,7 @@ void main() {
       'cada servicio es una tarjeta con foto, estado, precio y monto',
       (tester) async {
         await montarEn(tester, const ContratosPantalla());
-        expect(find.text('2 contratos en ejecución'), findsOneWidget);
+        expect(find.text('2 trabajos en marcha'), findsOneWidget);
         final tarjetas = tester
             .widgetList<TarjetaFotoEstadoCampo>(
               find.byType(TarjetaFotoEstadoCampo),
@@ -257,13 +257,13 @@ void main() {
       await esperar(tester);
       final enCurso = find.byType(TarjetaFotoEstadoCampo).evaluate().length;
       expect(enCurso, lessThanOrEqualTo(todas));
-      expect(find.text('Contrato finalizado'), findsNothing);
+      expect(find.text('Trabajo finalizado'), findsNothing);
       await tester.tap(
         find.byKey(const ValueKey('servicios-filtro-terminados')),
       );
       await esperar(tester);
-      expect(find.text('Contrato en ejecución'), findsNothing);
-      expect(find.text('Contrato finalizado'), findsOneWidget);
+      expect(find.text('Trabajo en marcha'), findsNothing);
+      expect(find.text('Trabajo finalizado'), findsOneWidget);
     });
 
     testWidgets('los filtros miden 56 de alto para usarse con guantes', (
@@ -311,7 +311,7 @@ void main() {
     });
   });
 
-  group('Contrato', () {
+  group('Trabajo', () {
     Future<void> abrir(WidgetTester tester, int id) => montarEn(
       tester,
       ContratoPantalla(

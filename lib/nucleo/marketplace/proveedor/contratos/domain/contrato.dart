@@ -6,10 +6,10 @@ import '../../../dominio/dominio.dart';
 /// el lote: para el proveedor un contrato está en curso hasta que termina o
 /// una de las partes lo rescinde.
 enum EstadoContrato {
-  enCurso('Contrato en ejecución', 'Acordado con el cliente'),
-  enReclamo('Contrato en reclamo', 'Soporte de Agrocom lo está revisando'),
-  finalizado('Contrato finalizado', 'Ya puedes calificar al cliente'),
-  rescindido('Contrato rescindido', 'El contrato terminó antes de tiempo');
+  enCurso('Trabajo en marcha', 'Acordado con el cliente'),
+  enReclamo('Trabajo en reclamo', 'Soporte de Agrocom lo está revisando'),
+  finalizado('Trabajo finalizado', 'Ya puedes calificar al cliente'),
+  rescindido('Trabajo rescindido', 'El trabajo terminó antes de tiempo');
 
   const EstadoContrato(this.etiqueta, this.apoyo);
   final String etiqueta;

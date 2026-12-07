@@ -135,7 +135,7 @@ class SolicitudesDemo implements SolicitudesRepositorio {
     if (s.estado != EstadoSolicitud.adjudicada &&
         s.estado != EstadoSolicitud.enEjecucion) {
       throw const OperacionRechazada(
-        'Este contrato ya no se puede marcar como terminado.',
+        'Este trabajo ya no se puede marcar como terminado.',
         codigo: 409,
         motivo: 'estado_no_permite_finalizar',
       );
@@ -157,7 +157,7 @@ class SolicitudesDemo implements SolicitudesRepositorio {
     if (s.estado != EstadoSolicitud.adjudicada &&
         s.estado != EstadoSolicitud.enEjecucion) {
       throw const OperacionRechazada(
-        'Este contrato ya no se puede rescindir.',
+        'Este trabajo ya no se puede rescindir.',
         codigo: 409,
         motivo: 'estado_no_permite_rescindir',
       );
