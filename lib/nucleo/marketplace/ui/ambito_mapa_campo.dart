@@ -29,6 +29,14 @@ abstract interface class MapaControladoCampo {
   /// a cientos de kilómetros).
   void irA(GeoPunto punto, double zoom);
 
+  /// Deja a la vista todos los [puntos] dentro de [relleno], sin acercar
+  /// más de [zoomMaximo] (recentrar un mapa a pantalla completa).
+  void encuadrar(
+    List<GeoPunto> puntos, {
+    EdgeInsets relleno = const EdgeInsets.all(40),
+    double zoomMaximo = 16.5,
+  });
+
   /// Conecta un mapa que no es `FlutterMap` (Google Maps): mientras está
   /// conectado, acercar, alejar e [irA] lo mueven a él y no a [controlador].
   void vincularMotor(MotorMapaCampo motor);
@@ -45,6 +53,15 @@ abstract interface class MotorMapaCampo {
 
   /// Cambia el zoom sin mover el centro.
   void zoomA(double zoom, {required bool animado});
+
+  /// Deja a la vista todos los [puntos] dentro de [relleno], sin acercar
+  /// más de [zoomMaximo].
+  Future<void> encuadrar(
+    List<GeoPunto> puntos, {
+    required EdgeInsets relleno,
+    required double zoomMaximo,
+    bool animado = false,
+  });
 
   /// Lo llama el ámbito al conectarlo: el motor avisa así cada zoom nuevo.
   set alCambiarZoom(ValueChanged<double>? aviso);
@@ -67,7 +84,8 @@ class AmbitoMapaCampo extends StatefulWidget {
   /// Todo Bolivia a la vista en un teléfono.
   static const double zoomMinimo = 5;
 
-  /// Lo más cerca que llegan las teselas de OpenStreetMap con detalle.
+  /// Lo más cerca que se acerca un mapa: más allá, el lote ya no gana
+  /// detalle.
   static const double zoomMaximo = 18;
 
   /// El ámbito más cercano, o nulo si el mapa no está dentro de uno.
@@ -199,6 +217,29 @@ class _AmbitoMapaCampoState extends State<AmbitoMapaCampo>
     _animacion.stop();
     _zoomAnimado = null;
     controlador.move(LatLng(punto.latitud, punto.longitud), limitado);
+  }
+
+  @override
+  void encuadrar(
+    List<GeoPunto> puntos, {
+    EdgeInsets relleno = const EdgeInsets.all(40),
+    double zoomMaximo = 16.5,
+  }) {
+    if (puntos.isEmpty) return;
+    if (_motor case final motor?) {
+      motor.encuadrar(puntos, relleno: relleno, zoomMaximo: zoomMaximo);
+      return;
+    }
+    if (_camara == null) return;
+    _animacion.stop();
+    _zoomAnimado = null;
+    controlador.fitCamera(
+      CameraFit.coordinates(
+        coordinates: [for (final p in puntos) LatLng(p.latitud, p.longitud)],
+        padding: relleno,
+        maxZoom: zoomMaximo,
+      ),
+    );
   }
 
   @override

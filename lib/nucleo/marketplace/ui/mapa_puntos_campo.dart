@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
+import 'package:google_maps_flutter/google_maps_flutter.dart' as gm;
 import 'package:latlong2/latlong.dart';
 
 import '../../../l10n/app_localizations.dart';
@@ -7,7 +8,10 @@ import '../../ui/paleta_campo.dart';
 import '../../ui/tokens_campo.dart';
 import '../dominio/dominio.dart';
 import 'ambito_mapa_campo.dart';
-import 'mapa_lote.dart';
+import 'configuracion_mapa.dart';
+import 'mapa_google_campo.dart';
+
+part 'mapa_puntos_campo_google.dart';
 
 LatLng _ll(GeoPunto p) => LatLng(p.latitud, p.longitud);
 
@@ -27,9 +31,12 @@ class PuntoMapaCampo {
   final String etiqueta;
 }
 
-/// Mapa con un pin por lugar, encuadrado para que se vean todos. Teselas de
-/// OpenStreetMap como `MapaLote` (sin teselas en pruebas y sin red: queda el
-/// fondo con los pines).
+/// Mapa con un pin por lugar, encuadrado para que se vean todos. Sobre
+/// Google Maps como `MapaLote`; sin Google Maps, con `flutter_map` como
+/// respaldo (sin teselas en pruebas y sin red: queda el fondo con los
+/// pines). Sobre Google Maps los pines no se anuncian uno por uno: la lista
+/// que acompaña al mapa (la hoja de `MapaConHojaCampo`) dice lo mismo y
+/// elige lo mismo.
 ///
 /// Con [alTocar] cada pin es un botón de 48; el [seleccionado] va más grande
 /// en el acento y la cámara lo centra cuando cambia. Con [interactivo] en
@@ -170,6 +177,21 @@ class _MapaPuntosCampoState extends State<MapaPuntosCampo> {
         (puntos.isEmpty
             ? MapaPuntosCampo.centroPorDefecto
             : puntos.first.punto);
+    if (ConfiguracionMapa.usaGoogle()) {
+      return Semantics(
+        container: true,
+        label: widget.etiqueta,
+        child: ClipRect(
+          child: _MapaPuntosGoogle(
+            puntos: puntos,
+            seleccionado: widget.seleccionado,
+            alTocar: widget.alTocar,
+            interactivo: widget.interactivo,
+            relleno: widget.relleno,
+          ),
+        ),
+      );
+    }
     return Semantics(
       container: true,
       label: widget.etiqueta,

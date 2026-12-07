@@ -1,16 +1,5 @@
 part of 'mapa_solicitudes.dart';
 
-/// ¿Se puede montar Google Maps? Solo en Android e iOS y fuera de
-/// `flutter test`, donde una vista de plataforma no se dibuja.
-bool _googleDisponible() {
-  if (kIsWeb) return false;
-  if (defaultTargetPlatform != TargetPlatform.android &&
-      defaultTargetPlatform != TargetPlatform.iOS) {
-    return false;
-  }
-  return !Platform.environment.containsKey('FLUTTER_TEST');
-}
-
 const double _zoomInicial = 6.2;
 const double _zoomEncuadreMaximo = 11;
 
@@ -213,55 +202,41 @@ class _MapaSolicitudesGoogleState extends State<_MapaSolicitudesGoogle>
   }
 
   /// Encuadra todos los puntos dentro del relleno, sin acercar más de 11.
-  /// La cuenta se hace aquí (no con `newLatLngBounds`, que solo admite un
-  /// margen igual en los cuatro lados): el encuadre respeta la hoja y los
-  /// controles de arriba, y el centro se corrige porque la cámara centra en
-  /// la zona de [_rellenoMapa].
+  /// El encuadre respeta la hoja y los controles de arriba
+  /// ([_rellenoEncuadre]) y la zona donde centra la cámara ([_rellenoMapa]).
   Future<void> _encuadrar() async {
-    final mapa = _mapa;
     final s = widget.solicitudes;
-    if (mapa == null || s.length < 2 || !mounted || _tamano.isEmpty) return;
-    var sur = 90.0, norte = -90.0, oeste = 180.0, este = -180.0;
-    for (final x in s) {
-      final p = x.ubicacion!;
-      sur = math.min(sur, p.latitud);
-      norte = math.max(norte, p.latitud);
-      oeste = math.min(oeste, p.longitud);
-      este = math.max(este, p.longitud);
-    }
-    final zona = _rellenoEncuadre;
-    final ancho = math.max(1.0, _tamano.width - zona.horizontal);
-    final alto = math.max(1.0, _tamano.height - zona.vertical);
-    // A zoom 0 el mundo mide 256 puntos.
-    final so = _proyectar(sur, oeste, 256);
-    final ne = _proyectar(norte, este, 256);
-    final dx = math.max((ne.dx - so.dx).abs(), 1e-9);
-    final dy = math.max((so.dy - ne.dy).abs(), 1e-9);
-    final zoom = (math.log(math.min(ancho / dx, alto / dy)) / math.ln2).clamp(
-      AmbitoMapaCampo.zoomMinimo,
-      _zoomEncuadreMaximo,
+    if (s.length < 2 || !mounted) return;
+    await encuadrar(
+      [for (final x in s) x.ubicacion!],
+      relleno: _rellenoEncuadre,
+      zoomMaximo: _zoomEncuadreMaximo,
     );
-    final escala = 256 * math.pow(2, zoom).toDouble();
-    final centroPuntos = Offset.lerp(
-      _proyectar(sur, oeste, escala),
-      _proyectar(norte, este, escala),
-      0.5,
-    )!;
-    // Centro de la zona de encuadre menos centro de la zona de la cámara.
-    final camara = _rellenoMapa;
-    final desfase = Offset(
-      (zona.left - zona.right - camara.left + camara.right) / 2,
-      (zona.top - zona.bottom - camara.top + camara.bottom) / 2,
+  }
+
+  @override
+  Future<void> encuadrar(
+    List<GeoPunto> puntos, {
+    required EdgeInsets relleno,
+    required double zoomMaximo,
+    bool animado = false,
+  }) async {
+    final mapa = _mapa;
+    final camara = camaraParaEncuadrar(
+      puntos: puntos,
+      tamano: _tamano,
+      relleno: relleno,
+      zoomMaximo: zoomMaximo,
+      rellenoCamara: _rellenoMapa,
     );
+    if (mapa == null || camara == null) return;
+    final cambio = gm.CameraUpdate.newLatLngZoom(camara.centro, camara.zoom);
     try {
-      await mapa.moveCamera(
-        gm.CameraUpdate.newLatLngZoom(
-          _desproyectar(centroPuntos - desfase, escala),
-          zoom,
-        ),
-      );
+      animado
+          ? await mapa.animateCamera(cambio)
+          : await mapa.moveCamera(cambio);
     } on Object {
-      // El mapa todavía no está listo: se queda en el centro inicial.
+      // El mapa todavía no está listo: se queda donde estaba.
     }
   }
 
@@ -277,7 +252,11 @@ class _MapaSolicitudesGoogleState extends State<_MapaSolicitudesGoogle>
 
   /// El mapa de bits de [pin]; si todavía no está, lo pinta y vuelve a
   /// construir al terminar.
-  gm.BitmapDescriptor? _bitmap(_Dibujo pin, double dpr, {String? marcador}) {
+  gm.BitmapDescriptor? _bitmap(
+    DibujoMapaGoogle pin,
+    double dpr, {
+    String? marcador,
+  }) {
     final clave = '${pin.clave}|$dpr';
     final hecho = _bitmaps[clave];
     if (marcador != null) {
@@ -289,7 +268,7 @@ class _MapaSolicitudesGoogleState extends State<_MapaSolicitudesGoogle>
     return hecho;
   }
 
-  void _pintarLuego(_Dibujo pin, String clave, double dpr) {
+  void _pintarLuego(DibujoMapaGoogle pin, String clave, double dpr) {
     if (_pintando.contains(clave)) return;
     _pintando.add(clave);
     pin.pintar(dpr).then((b) {
@@ -299,7 +278,7 @@ class _MapaSolicitudesGoogleState extends State<_MapaSolicitudesGoogle>
   }
 
   /// Pinta [pin] si todavía no está, sin reconstruir.
-  Future<void> _asegurar(_Dibujo pin, double dpr) async {
+  Future<void> _asegurar(DibujoMapaGoogle pin, double dpr) async {
     final clave = '${pin.clave}|$dpr';
     if (_bitmaps.containsKey(clave)) return;
     _bitmaps[clave] = await pin.pintar(dpr);
@@ -313,7 +292,7 @@ class _MapaSolicitudesGoogleState extends State<_MapaSolicitudesGoogle>
       final u = s.ubicacion!;
       // Mismo acomodo que la capa de `flutter_map`: la pastilla que tapa a
       // otra ya colocada baja un paso hasta quedar libre.
-      final base = _proyectar(u.latitud, u.longitud, escala);
+      final base = proyectarMercator(u.latitud, u.longitud, escala);
       var desplazado = base;
       Rect caja() => Rect.fromCenter(
         center: desplazado,
@@ -339,7 +318,7 @@ class _MapaSolicitudesGoogleState extends State<_MapaSolicitudesGoogle>
           markerId: gm.MarkerId('pin-${s.id}'),
           position: intentos == 0
               ? gm.LatLng(u.latitud, u.longitud)
-              : _desproyectar(desplazado, escala),
+              : desproyectarMercator(desplazado, escala),
           icon: icono,
           anchor: const Offset(0.5, 0.5),
           zIndexInt: activo ? 3 : 2,
@@ -435,7 +414,7 @@ class _MapaSolicitudesGoogleState extends State<_MapaSolicitudesGoogle>
         onMapCreated: _alCrear,
         onCameraMove: _alMoverCamara,
         onCameraIdle: _alDetenerCamara,
-        style: _estiloMapa(paleta),
+        style: estiloMapaGoogle(paleta),
         padding: _rellenoMapa,
         minMaxZoomPreference: const gm.MinMaxZoomPreference(
           AmbitoMapaCampo.zoomMinimo,
@@ -461,106 +440,10 @@ class _MapaSolicitudesGoogleState extends State<_MapaSolicitudesGoogle>
   }
 }
 
-/// Proyección Web Mercator a píxeles lógicos del mundo con [escala]
-/// (256·2^zoom): la misma que usa Google Maps para ubicar los pines.
-Offset _proyectar(double latitud, double longitud, double escala) {
-  final seno = math.sin(latitud * math.pi / 180).clamp(-0.9999, 0.9999);
-  return Offset(
-    (longitud + 180) / 360 * escala,
-    (0.5 - math.log((1 + seno) / (1 - seno)) / (4 * math.pi)) * escala,
-  );
-}
-
-gm.LatLng _desproyectar(Offset punto, double escala) {
-  final n = math.pi - 2 * math.pi * punto.dy / escala;
-  return gm.LatLng(
-    180 / math.pi * math.atan(0.5 * (math.exp(n) - math.exp(-n))),
-    punto.dx / escala * 360 - 180,
-  );
-}
-
-/// Estilo del mapa según la paleta. El mapa es el 60 % neutro (regla
-/// 60-30-10): desaturado, sin lugares de interés, transporte, rutas
-/// rotuladas ni escudos, y sin nombres de localidades (el estilo JSON de
-/// Google no distingue una ciudad grande de un pueblo, y los nombres se
-/// montaban sobre el saludo). Quedan los límites y nombres de departamentos
-/// y países, apagados. Los colores salen de la paleta en claro y en oscuro;
-/// lo que domina son los pines de precio.
-String _estiloMapa(PaletaCampo paleta) {
-  String hex(Color c) =>
-      '#${(c.toARGB32() & 0xFFFFFF).toRadixString(16).padLeft(6, '0')}';
-  String regla(String? tipo, String? elemento, String estilo) =>
-      '{${tipo == null ? '' : '"featureType":"$tipo",'}'
-      '${elemento == null ? '' : '"elementType":"$elemento",'}'
-      '"stylers":[$estilo]}';
-  const oculto = '{"visibility":"off"}';
-  final oscuro = paleta.brillo == Brightness.dark;
-  final fondo = hex(ConfiguracionMapa.fondo(paleta));
-  final luzRutas = oscuro ? -10 : 20;
-  final agua = hex(oscuro ? paleta.fondo : paleta.superficie2);
-  final reglas = [
-    regla(null, null, '{"saturation":-80}'),
-    regla(null, 'geometry', '{"color":"$fondo"}'),
-    regla(null, 'labels', oculto),
-    regla('poi', null, oculto),
-    regla('transit', null, oculto),
-    regla('road', 'labels', oculto),
-    regla(
-      'road',
-      'geometry',
-      '{"color":"${hex(paleta.superficie)}"},'
-          '{"lightness":$luzRutas}',
-    ),
-    regla('water', 'geometry', '{"color":"$agua"}'),
-    regla(
-      'administrative',
-      'geometry.stroke',
-      '{"color":"${hex(paleta.borde)}"}',
-    ),
-    regla('administrative.country', 'labels', '{"visibility":"on"}'),
-    regla('administrative.province', 'labels', '{"visibility":"on"}'),
-    regla(
-      'administrative',
-      'labels.text.fill',
-      '{"color":"${hex(paleta.textoSecundario)}"}',
-    ),
-    regla('administrative', 'labels.text.stroke', '{"color":"$fondo"}'),
-  ];
-  return '[${reglas.join(',')}]';
-}
-
-/// Algo que se pinta como mapa de bits de un marcador.
-abstract class _Dibujo {
-  /// Identifica el dibujo para no pintarlo dos veces.
-  String get clave;
-
-  Future<gm.BitmapDescriptor> pintar(double dpr);
-
-  static Future<gm.BitmapDescriptor> aBitmap(
-    Size tamano,
-    double dpr,
-    void Function(Canvas canvas) dibujar,
-  ) async {
-    final grabadora = ui.PictureRecorder();
-    final canvas = Canvas(grabadora)..scale(dpr);
-    dibujar(canvas);
-    final imagen = await grabadora.endRecording().toImage(
-      (tamano.width * dpr).ceil(),
-      (tamano.height * dpr).ceil(),
-    );
-    final datos = await imagen.toByteData(format: ui.ImageByteFormat.png);
-    imagen.dispose();
-    return gm.BitmapDescriptor.bytes(
-      datos!.buffer.asUint8List(),
-      imagePixelRatio: dpr,
-    );
-  }
-}
-
 /// La pastilla de precio, igual que `_Marcador`: verde o ámbar, cifra mono
 /// de 13, ícono de urgente o de negociación propia, «· hoy» si vence hoy; la
 /// elegida 1,15 veces más grande y con anillo grueso del color del texto.
-class _Pin implements _Dibujo {
+class _Pin implements DibujoMapaGoogle {
   const _Pin({
     required this.texto,
     required this.icono,
@@ -656,7 +539,7 @@ class _Pin implements _Dibujo {
       caja.height * escala + 2 * _margen,
     );
     final anchoBorde = activo ? 2.5 : 1.5;
-    return _Dibujo.aBitmap(total, dpr, (canvas) {
+    return DibujoMapaGoogle.aBitmap(total, dpr, (canvas) {
       canvas
         ..translate(total.width / 2, total.height / 2)
         ..scale(escala)
@@ -692,7 +575,7 @@ class _Pin implements _Dibujo {
 
 /// El punto de «mi ubicación»: el mismo círculo de radio 9 en `rellenoInfo`
 /// con anillo de la superficie.
-class _PuntoUbicacion implements _Dibujo {
+class _PuntoUbicacion implements DibujoMapaGoogle {
   const _PuntoUbicacion(this.paleta);
 
   final PaletaCampo paleta;
@@ -707,7 +590,7 @@ class _PuntoUbicacion implements _Dibujo {
   @override
   Future<gm.BitmapDescriptor> pintar(double dpr) {
     const lado = 2 * (_radio + _anillo);
-    return _Dibujo.aBitmap(const Size.square(lado), dpr, (canvas) {
+    return DibujoMapaGoogle.aBitmap(const Size.square(lado), dpr, (canvas) {
       const centro = Offset(lado / 2, lado / 2);
       canvas
         ..drawCircle(centro, _radio, Paint()..color = paleta.rellenoInfo)

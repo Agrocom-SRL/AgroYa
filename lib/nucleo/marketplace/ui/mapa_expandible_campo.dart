@@ -1,6 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_map/flutter_map.dart';
-import 'package:latlong2/latlong.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../ui/paleta_campo.dart';
@@ -19,11 +17,11 @@ import 'mapa_lote.dart';
 /// miniatura, sin decorar. Un botón visible de 48 arriba a la derecha
 /// («Ver el mapa en pantalla completa») dice que el mapa se agranda.
 ///
-/// No usa `Hero` sobre el mapa interactivo: `FlutterMap` adjunta su propio
-/// `MapController` al montarse, y el vuelo de un `Hero` puede montar el
-/// mismo subárbol dos veces a la vez (una para medirlo, otra para la
-/// posición final) — con un `MapController` de por medio eso termina en un
-/// `setState` durante el build de la otra instancia. Una miniatura no
+/// No usa `Hero` sobre el mapa interactivo: el vuelo de un `Hero` puede
+/// montar el mismo subárbol dos veces a la vez (una para medirlo, otra para
+/// la posición final), y un mapa (una vista de plataforma de Google Maps o
+/// el `MapController` del respaldo `flutter_map`) no admite dos instancias
+/// a la vez. Una miniatura no
 /// interactiva más una transición con intención evita el riesgo sin perder
 /// la sensación de "la miniatura se agranda".
 ///
@@ -136,17 +134,8 @@ class _MapaPantallaCompletaCampo extends StatelessWidget {
   final GeoPunto? posicionDron;
   final List<GeoPunto> trazado;
 
-  void _recentrar(MapController controlador) {
-    final puntos = [for (final l in lotes) ...l.poligono, ?posicionDron];
-    if (puntos.isEmpty) return;
-    controlador.fitCamera(
-      CameraFit.coordinates(
-        coordinates: [for (final p in puntos) LatLng(p.latitud, p.longitud)],
-        padding: const EdgeInsets.all(40),
-        maxZoom: 16.5,
-      ),
-    );
-  }
+  void _recentrar(MapaControladoCampo mapa) =>
+      mapa.encuadrar([for (final l in lotes) ...l.poligono, ?posicionDron]);
 
   @override
   Widget build(BuildContext context) {
@@ -185,9 +174,8 @@ class _MapaPantallaCompletaCampo extends StatelessWidget {
                           ControlMapaCampo(
                             icono: Icons.my_location_rounded,
                             tooltip: l10n.mapaExpandibleRecentrar,
-                            onPressed: () => _recentrar(
-                              AmbitoMapaCampo.de(context)!.controlador,
-                            ),
+                            onPressed: () =>
+                                _recentrar(AmbitoMapaCampo.de(context)!),
                           ),
                         ],
                       ),

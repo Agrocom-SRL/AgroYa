@@ -1,17 +1,24 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
+import 'package:google_maps_flutter/google_maps_flutter.dart' as gm;
 import 'package:latlong2/latlong.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../ui/paleta_campo.dart';
 import '../dominio/dominio.dart';
 import 'ambito_mapa_campo.dart';
-import 'mapa_lote.dart';
+import 'configuracion_mapa.dart';
+import 'mapa_google_campo.dart';
+
+part 'mapa_punto_central_campo_google.dart';
 
 /// Mapa para ubicar un lugar con un punto: el pin queda fijo en el centro y
 /// la persona mueve el mapa debajo hasta dejarlo donde quiere (la entrada
 /// del campo). Cada movimiento informa el centro nuevo por [alMover]; el pin
 /// no se arrastra, así el gesto es el mismo que para mirar el mapa.
+///
+/// Se dibuja sobre Google Maps; sin Google Maps (sin clave, fuera de
+/// Android e iOS, en pruebas), con `flutter_map` como respaldo.
 ///
 /// No pide la ubicación del dispositivo ni guarda posiciones: abre en
 /// [inicial] y solo informa lo que la persona eligió.
@@ -69,41 +76,50 @@ class _MapaPuntoCentralCampoState extends State<MapaPuntoCentralCampo> {
       child: Stack(
         fit: StackFit.expand,
         children: [
-          ClipRect(
-            child: FlutterMap(
-              mapController: _controlador,
-              options: MapOptions(
-                backgroundColor: ConfiguracionMapa.fondo(paleta),
-                minZoom: AmbitoMapaCampo.zoomMinimo,
-                maxZoom: AmbitoMapaCampo.zoomMaximo,
-                initialCenter: LatLng(
-                  widget.inicial.latitud,
-                  widget.inicial.longitud,
-                ),
-                initialZoom: widget.zoomInicial,
-                interactionOptions: const InteractionOptions(
-                  flags: InteractiveFlag.all & ~InteractiveFlag.rotate,
-                ),
-                onPositionChanged: (camara, _) => widget.alMover(
-                  GeoPunto(camara.center.latitude, camara.center.longitude),
-                ),
+          if (ConfiguracionMapa.usaGoogle())
+            ClipRect(
+              child: _MapaPuntoCentralGoogle(
+                inicial: widget.inicial,
+                zoomInicial: widget.zoomInicial,
+                alMover: widget.alMover,
               ),
-              children: [
-                if (teselas)
-                  TileLayer(
-                    urlTemplate: ConfiguracionMapa.urlTeselas,
-                    userAgentPackageName: ConfiguracionMapa.agenteUsuario,
+            )
+          else
+            ClipRect(
+              child: FlutterMap(
+                mapController: _controlador,
+                options: MapOptions(
+                  backgroundColor: ConfiguracionMapa.fondo(paleta),
+                  minZoom: AmbitoMapaCampo.zoomMinimo,
+                  maxZoom: AmbitoMapaCampo.zoomMaximo,
+                  initialCenter: LatLng(
+                    widget.inicial.latitud,
+                    widget.inicial.longitud,
                   ),
-                if (teselas)
-                  MediaQuery.withNoTextScaling(
-                    child: SimpleAttributionWidget(
-                      source: Text(l10n.uiOpenstreetmap),
-                      backgroundColor: paleta.superficie,
+                  initialZoom: widget.zoomInicial,
+                  interactionOptions: const InteractionOptions(
+                    flags: InteractiveFlag.all & ~InteractiveFlag.rotate,
+                  ),
+                  onPositionChanged: (camara, _) => widget.alMover(
+                    GeoPunto(camara.center.latitude, camara.center.longitude),
+                  ),
+                ),
+                children: [
+                  if (teselas)
+                    TileLayer(
+                      urlTemplate: ConfiguracionMapa.urlTeselas,
+                      userAgentPackageName: ConfiguracionMapa.agenteUsuario,
                     ),
-                  ),
-              ],
+                  if (teselas)
+                    MediaQuery.withNoTextScaling(
+                      child: SimpleAttributionWidget(
+                        source: Text(l10n.uiOpenstreetmap),
+                        backgroundColor: paleta.superficie,
+                      ),
+                    ),
+                ],
+              ),
             ),
-          ),
           // La punta del pin queda sobre el centro del mapa.
           IgnorePointer(
             child: Center(

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
+import 'package:google_maps_flutter/google_maps_flutter.dart' as gm;
 import 'package:latlong2/latlong.dart';
 
 import '../../../l10n/app_localizations.dart';
@@ -7,34 +8,21 @@ import '../../ui/colores_campo.dart';
 import '../../ui/paleta_campo.dart';
 import '../dominio/dominio.dart';
 import 'ambito_mapa_campo.dart';
+import 'configuracion_mapa.dart';
+import 'mapa_google_campo.dart';
+
+export 'configuracion_mapa.dart';
+
+part 'mapa_lote_google.dart';
 
 LatLng _ll(GeoPunto p) => LatLng(p.latitud, p.longitud);
 
-/// Interruptor global de las teselas de red. Los tests y las capturas lo
-/// apagan para no depender de la red.
-abstract final class ConfiguracionMapa {
-  static bool teselas = true;
-
-  static const urlTeselas = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
-  static const agenteUsuario = 'com.agrocom.agroya';
-
-  /// Velo `map-dim` que va sobre las teselas, según el modo de la paleta.
-  static Color velo(PaletaCampo paleta) => paleta.esCampo
-      ? ColoresCampo.veloMapaCampo
-      : paleta.brillo == Brightness.dark
-      ? ColoresCampo.veloMapaOscuro
-      : ColoresCampo.veloMapaClaro;
-
-  /// Color del mapa sin teselas (sin red o mientras cargan).
-  static Color fondo(PaletaCampo paleta) => paleta.brillo == Brightness.dark
-      ? ColoresCampo.mapaVacioOscuro
-      : ColoresCampo.mapaVacioClaro;
-}
-
 /// Mapa con el contorno de uno o más lotes, la estela del dron y su posición.
-/// Teselas abiertas de OpenStreetMap (ADR 0009 de decisiones de UI: sin clave
-/// de proveedor). Con [conTeselas] en falso solo dibuja los polígonos sobre el
-/// fondo, que es lo que ve un lote sin señal y lo que usan los tests.
+/// Se dibuja sobre Google Maps ([_MapaLoteGoogle]); sin Google Maps (sin
+/// clave, fuera de Android e iOS), con `flutter_map` y teselas de
+/// OpenStreetMap como respaldo. Con [conTeselas] en falso solo dibuja los
+/// polígonos sobre el fondo, que es lo que ve un lote sin señal y lo que usan
+/// los tests.
 class MapaLote extends StatelessWidget {
   const MapaLote({
     required this.lotes,
@@ -62,10 +50,11 @@ class MapaLote extends StatelessWidget {
   final ValueChanged<Lote>? alSeleccionar;
   final EdgeInsets relleno;
 
-  /// Para controlar el mapa desde fuera (zoom, recentrado). Sin él toma el
-  /// de su `AmbitoMapaCampo` (los controles de `MapaExpandibleCampo` a
-  /// pantalla completa) y, fuera de uno, `FlutterMap` crea el suyo y solo
-  /// responde a los gestos propios.
+  /// Para controlar el mapa de respaldo desde fuera (zoom, recentrado). Sin
+  /// él toma el de su `AmbitoMapaCampo` (los controles de
+  /// `MapaExpandibleCampo` a pantalla completa) y, fuera de uno,
+  /// `FlutterMap` crea el suyo y solo responde a los gestos propios. Sobre
+  /// Google Maps, el ámbito mueve el mapa conectándolo como motor.
   final MapController? controlador;
 
   @override
@@ -79,10 +68,30 @@ class MapaLote extends StatelessWidget {
       ?posicionDron,
     ];
     final fondo = ConfiguracionMapa.fondo(paleta);
+    final etiqueta = seleccionado != null
+        ? l10n.uiMapaDelLote(seleccionado!.nombre, seleccionado!.ubicacion)
+        : l10n.uiMapaLotes;
+    if (ConfiguracionMapa.usaGoogle(conTeselas)) {
+      return Semantics(
+        label: posicionDron == null
+            ? etiqueta
+            : '$etiqueta. ${l10n.uiPosicionDelDron}',
+        child: ClipRect(
+          child: _MapaLoteGoogle(
+            lotes: lotes,
+            seleccionado: seleccionado,
+            posicionDron: posicionDron,
+            trazado: trazado,
+            interactivo: interactivo,
+            alSeleccionar: alSeleccionar,
+            relleno: relleno,
+            puntos: puntos,
+          ),
+        ),
+      );
+    }
     return Semantics(
-      label: seleccionado != null
-          ? l10n.uiMapaDelLote(seleccionado!.nombre, seleccionado!.ubicacion)
-          : l10n.uiMapaLotes,
+      label: etiqueta,
       child: ClipRect(
         child: FlutterMap(
           mapController:
