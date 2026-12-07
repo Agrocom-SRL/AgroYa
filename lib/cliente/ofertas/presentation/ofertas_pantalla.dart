@@ -729,7 +729,10 @@ class _Detalle extends StatelessWidget {
           HistorialRondasCampo(
             key: ValueKey('historial-${o.id}'),
             rondas: [
-              for (final r in [...o.ronda, o])
+              // El `historial` del servidor ya trae la oferta actual; el
+              // demo no. Se agrega solo si falta, para no repetir la ronda
+              // (y su key) en la lista.
+              for (final r in [...o.ronda.where((r) => r.id != o.id), o])
                 RondaHistorialCampo(
                   numero: r.numero,
                   autor: r.autor == AutorOferta.cliente

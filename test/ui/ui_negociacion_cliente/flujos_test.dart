@@ -836,6 +836,47 @@ void main() {
       );
     });
 
+    testWidgets(
+      'el historial del servidor que ya trae la oferta actual no repite la ronda',
+      (tester) async {
+        final almacen = almacenDePrueba();
+        final previa = almacen.contraofertar(
+          almacen.ofertaPorId('of-4101-b')!,
+          AutorOferta.cliente,
+          Decimal.parse('100'),
+        );
+        // Como la arma `mapeo_solicitud.dart`: el `historial` del comparador
+        // incluye la oferta vigente.
+        OfertaRecibida conRonda(List<OfertaRecibida> ronda) => OfertaRecibida(
+          id: 'of-servidor',
+          solicitudId: previa.solicitudId,
+          numero: 3,
+          autor: AutorOferta.proveedor,
+          precioHa: Decimal.parse('104'),
+          montoEstimado: previa.montoEstimado,
+          estado: EstadoOferta.vigente,
+          proveedor: previa.proveedor,
+          ronda: ronda,
+        );
+        final actual = conRonda([...previa.ronda, previa, conRonda(const [])]);
+        almacen
+          ..rechazarOferta(previa)
+          ..agregarOferta(actual);
+        await abrirOfertas(tester, almacen: almacen);
+        await tester.tap(find.byKey(const ValueKey('ver-oferta-of-servidor')));
+        await asentar(tester);
+        expect(tester.takeException(), isNull);
+        final historial = find.byKey(const ValueKey('historial-of-servidor'));
+        expect(
+          find.descendant(
+            of: historial,
+            matching: find.byKey(const ValueKey('historial-ronda-3')),
+          ),
+          findsOneWidget,
+        );
+      },
+    );
+
     testWidgets('una oferta retirada mientras decidía se explica', (
       tester,
     ) async {
