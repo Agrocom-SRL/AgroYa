@@ -8,6 +8,7 @@ import '../../ui/paleta_campo.dart';
 import '../../ui/tokens_campo.dart';
 import '../dominio/dominio.dart';
 import 'ambito_mapa_campo.dart';
+import 'boton_mi_ubicacion_campo.dart';
 import 'configuracion_mapa.dart';
 import 'mapa_google_campo.dart';
 
@@ -226,6 +227,7 @@ class _MapaPuntosCampoState extends State<MapaPuntosCampo> {
                 urlTemplate: ConfiguracionMapa.urlTeselas,
                 userAgentPackageName: ConfiguracionMapa.agenteUsuario,
               ),
+            const CapaMiUbicacionCampo(),
             MarkerLayer(
               markers: [
                 for (final p in puntos)

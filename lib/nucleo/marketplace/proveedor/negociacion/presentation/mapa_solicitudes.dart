@@ -15,6 +15,7 @@ import '../../../../ui/tipografia_campo.dart';
 import '../../../../ui/tokens_campo.dart';
 import '../../../dominio/dominio.dart';
 import '../../../ui/ambito_mapa_campo.dart';
+import '../../../ui/boton_mi_ubicacion_campo.dart';
 import '../../../ui/formato_marketplace.dart';
 import '../../../ui/mapa_google_campo.dart';
 import '../../../ui/mapa_lote.dart';
@@ -165,18 +166,8 @@ class MapaSolicitudes extends StatelessWidget {
                   _lote(s, paleta, pideAtencion(s, hoy), s.id == seleccionada),
               ],
             ),
-            if (miUbicacion != null)
-              CircleLayer(
-                circles: [
-                  CircleMarker(
-                    point: miUbicacion!,
-                    radius: 9,
-                    color: paleta.rellenoInfo,
-                    borderColor: paleta.superficie,
-                    borderStrokeWidth: 3,
-                  ),
-                ],
-              ),
+            if (miUbicacion case final yo?)
+              CapaMiUbicacionCampo(punto: GeoPunto(yo.latitude, yo.longitude)),
             _CapaMarcadores(
               solicitudes: ubicadas,
               seleccionada: seleccionada,

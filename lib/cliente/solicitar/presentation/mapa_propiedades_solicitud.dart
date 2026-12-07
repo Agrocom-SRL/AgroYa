@@ -36,7 +36,8 @@ Future<void> abrirMapaDePropiedades(BuildContext context) {
 /// un pin por propiedad guardada y la lista con foto en la hoja de dos
 /// alturas (media y completa). Tocar un pin la resalta, lleva la hoja a
 /// media altura y desplaza la lista hasta su fila; tocar una fila la elige
-/// en el paso ([SolicitarCubit.elegirLote]) y vuelve. El resaltado del pin
+/// en el paso ([SolicitarCubit.elegirLote]) y vuelve. «Usar mi ubicación»
+/// solo centra el mapa en el teléfono. El resaltado del pin
 /// es solo de esta vista: la elección vive en el cubit.
 class MapaPropiedadesSolicitud extends StatefulWidget {
   const MapaPropiedadesSolicitud({
@@ -92,6 +93,8 @@ class _MapaPropiedadesSolicitudState extends State<MapaPropiedadesSolicitud> {
       controlador: _hoja,
       titulo: l10n.solicitarQueLoteFumigamos,
       alCerrar: widget.alCerrar,
+      // Centrar en el teléfono ayuda a ubicar el campo; solo mueve el mapa.
+      conMiUbicacion: true,
       mapa: MapaPuntosCampo(
         key: const ValueKey('publicar-mapa-completo-mapa'),
         puntos: [

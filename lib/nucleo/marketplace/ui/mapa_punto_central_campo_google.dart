@@ -22,6 +22,12 @@ class _MapaPuntoCentralGoogle extends StatefulWidget {
 
 class _MapaPuntoCentralGoogleState extends State<_MapaPuntoCentralGoogle>
     with MotorGoogleCampo<_MapaPuntoCentralGoogle> {
+  final _bitmaps = CacheBitmapsGoogle();
+
+  void _repintar() {
+    if (mounted) setState(() {});
+  }
+
   @override
   void initState() {
     super.initState();
@@ -37,15 +43,28 @@ class _MapaPuntoCentralGoogleState extends State<_MapaPuntoCentralGoogle>
 
   @override
   Widget build(BuildContext context) {
-    return mapaGoogleCampo(
-      paleta: context.paleta,
-      inicial: gm.CameraPosition(
-        target: aLatLngGoogle(widget.inicial),
-        zoom: widget.zoomInicial,
-      ),
-      interactivo: true,
-      alCrear: alCrearGoogle,
-      alMoverCamara: _alMover,
-    );
+    final paleta = context.paleta;
+    final dpr = MediaQuery.devicePixelRatioOf(context);
+    // Con el punto «estás aquí», si se pidió con «Usar mi ubicación».
+    return conMiUbicacionGoogle(context, (yo) {
+      final punto = marcadorMiUbicacionGoogle(
+        punto: yo,
+        paleta: paleta,
+        dpr: dpr,
+        bitmaps: _bitmaps,
+        alPintar: _repintar,
+      );
+      return mapaGoogleCampo(
+        paleta: paleta,
+        inicial: gm.CameraPosition(
+          target: aLatLngGoogle(widget.inicial),
+          zoom: widget.zoomInicial,
+        ),
+        interactivo: true,
+        alCrear: alCrearGoogle,
+        alMoverCamara: _alMover,
+        marcadores: {?punto},
+      );
+    });
   }
 }

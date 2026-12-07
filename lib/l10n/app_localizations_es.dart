@@ -6389,7 +6389,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get permisosUbicacionMotivo =>
-      'Para centrar el mapa en donde estás y mostrarte las solicitudes cercanas. Solo se usa mientras miras el mapa y no se guarda.';
+      'Para centrar el mapa donde estás. Tu ubicación se usa solo en este teléfono mientras miras el mapa: no se envía ni se guarda. Si eliges la ubicación aproximada, el mapa se centra igual, con menos precisión.';
 
   @override
   String get permisosNotificacionesTitulo => 'Recibir notificaciones';
@@ -6434,7 +6434,24 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get permisosUbicacionNoDisponible =>
-      'No pudimos leer tu ubicación. Revisa que la ubicación del teléfono esté activa.';
+      'No pudimos leer tu ubicación. Prueba de nuevo en un lugar abierto o mueve el mapa con el dedo.';
+
+  @override
+  String get permisosMiUbicacionBuscando => 'Buscando tu ubicación';
+
+  @override
+  String get permisosMiUbicacionCentrado => 'Mapa centrado en tu ubicación';
+
+  @override
+  String get permisosUbicacionApagadaTitulo =>
+      'La ubicación del teléfono está apagada';
+
+  @override
+  String get permisosUbicacionApagadaDetalle =>
+      'Actívala en los ajustes para centrar el mapa donde estás. Sin ella el mapa sigue funcionando: puedes moverlo con el dedo.';
+
+  @override
+  String get permisosUbicacionApagadaActivar => 'Activar ubicación';
 
   @override
   String get perfilCli2EstadHectareas => 'hectáreas';

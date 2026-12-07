@@ -19,6 +19,15 @@ abstract interface class MapaControladoCampo {
   /// Zoom actual; nulo hasta que el mapa informa su primera cámara.
   ValueListenable<double?> get zoom;
 
+  /// Dónde está el dispositivo, si la persona lo pidió con «Usar mi
+  /// ubicación» (`BotonMiUbicacionCampo`); los mapas del ámbito la dibujan
+  /// como un punto. Vive solo en memoria mientras el mapa está abierto: no
+  /// se guarda ni se envía.
+  ValueListenable<GeoPunto?> get miUbicacion;
+
+  /// Fija [miUbicacion] (para que el mapa la dibuje).
+  void mostrarMiUbicacion(GeoPunto punto);
+
   /// Un nivel más cerca, sin pasar de [AmbitoMapaCampo.zoomMaximo].
   void acercar();
 
@@ -105,6 +114,12 @@ class _AmbitoMapaCampoState extends State<AmbitoMapaCampo>
   @override
   final ValueNotifier<double?> zoom = ValueNotifier(null);
 
+  @override
+  final ValueNotifier<GeoPunto?> miUbicacion = ValueNotifier(null);
+
+  @override
+  void mostrarMiUbicacion(GeoPunto punto) => miUbicacion.value = punto;
+
   late final AnimationController _animacion = AnimationController(
     vsync: this,
     duration: MovimientoCampo.rapida,
@@ -141,6 +156,7 @@ class _AmbitoMapaCampoState extends State<AmbitoMapaCampo>
     _eventos.cancel();
     _animacion.dispose();
     zoom.dispose();
+    miUbicacion.dispose();
     controlador.dispose();
     super.dispose();
   }

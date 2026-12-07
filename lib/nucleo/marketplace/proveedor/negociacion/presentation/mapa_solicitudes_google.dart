@@ -330,7 +330,7 @@ class _MapaSolicitudesGoogleState extends State<_MapaSolicitudesGoogle>
     final yo = widget.miUbicacion;
     if (yo != null) {
       final punto = _bitmap(
-        _PuntoUbicacion(paleta),
+        PuntoMiUbicacionGoogle(paleta),
         dpr,
         marcador: 'mi-ubicacion',
       );
@@ -569,39 +569,6 @@ class _Pin implements DibujoMapaGoogle {
         x += glifo.width + EspaciadoCampo.xs;
       }
       texto.paint(canvas, Offset(x, (caja.height - texto.height) / 2));
-    });
-  }
-}
-
-/// El punto de «mi ubicación»: el mismo círculo de radio 9 en `rellenoInfo`
-/// con anillo de la superficie.
-class _PuntoUbicacion implements DibujoMapaGoogle {
-  const _PuntoUbicacion(this.paleta);
-
-  final PaletaCampo paleta;
-
-  static const double _radio = 9;
-  static const double _anillo = 3;
-
-  @override
-  String get clave =>
-      'yo|${paleta.rellenoInfo.toARGB32()}|${paleta.superficie.toARGB32()}';
-
-  @override
-  Future<gm.BitmapDescriptor> pintar(double dpr) {
-    const lado = 2 * (_radio + _anillo);
-    return DibujoMapaGoogle.aBitmap(const Size.square(lado), dpr, (canvas) {
-      const centro = Offset(lado / 2, lado / 2);
-      canvas
-        ..drawCircle(centro, _radio, Paint()..color = paleta.rellenoInfo)
-        ..drawCircle(
-          centro,
-          _radio,
-          Paint()
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = _anillo
-            ..color = paleta.superficie,
-        );
     });
   }
 }

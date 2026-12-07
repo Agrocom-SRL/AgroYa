@@ -4,10 +4,10 @@
          plugin lo pide (ver NotificadorLocalPlugin.pedirPermiso). -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <!-- Ubicación del operador para centrar el mapa y calcular la distancia al
-         lote: se pide solo cuando una función la necesita, con el motivo
-         explicado antes del permiso. Sin servicio en segundo plano ni
-         permiso de ubicación permanente. El cliente no la declara (ver
-         src/cliente). -->
+         lote en el teléfono: se pide solo cuando una función la necesita,
+         con el motivo explicado antes del permiso. Sin servicio en segundo
+         plano ni permiso de ubicación permanente. El cliente declara las
+         mismas dos para «Usar mi ubicación» (ver src/cliente). -->
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
     <!-- HU-68: linterna de emergencia (torch_light). No se declara

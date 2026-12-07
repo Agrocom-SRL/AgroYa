@@ -25,7 +25,8 @@ import 'propiedades_cubit.dart';
 /// propiedades», cuántas son y cuántas hectáreas suman, y una tarjeta por
 /// propiedad (foto, hectáreas y cultivo, estado del terreno). Los controles
 /// flotantes, chicos y translúcidos, respetan el área segura; uno abre el
-/// mapa a pantalla completa. Sin botones de zoom: se pellizca (con lector de
+/// mapa a pantalla completa y, abajo a la derecha sobre la hoja, «Usar mi
+/// ubicación» centra el mapa en el teléfono (solo en el dispositivo). Sin botones de zoom: se pellizca (con lector de
 /// pantalla aparecen en la misma cápsula).
 /// La acción principal, anclada al pie, es «Agregar propiedad». La carga,
 /// el vacío y el fallo viven en la hoja, con el mapa siempre detrás.
@@ -207,6 +208,8 @@ class _MapaConListaState extends State<_MapaConLista> {
       // entero), media pantalla y página completa.
       compacto: true,
       ampliable: true,
+      // Centrar en el teléfono ayuda a ubicar el campo; solo mueve el mapa.
+      conMiUbicacion: true,
       pie: widget.pie,
       mapa: MapaPuntosCampo(
         key: const ValueKey('propiedades-mapa'),

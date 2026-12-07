@@ -7,6 +7,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../ui/paleta_campo.dart';
 import '../dominio/dominio.dart';
 import 'ambito_mapa_campo.dart';
+import 'boton_mi_ubicacion_campo.dart';
 import 'configuracion_mapa.dart';
 import 'mapa_google_campo.dart';
 
@@ -21,7 +22,10 @@ part 'mapa_punto_central_campo_google.dart';
 /// Android e iOS, en pruebas), con `flutter_map` como respaldo.
 ///
 /// No pide la ubicación del dispositivo ni guarda posiciones: abre en
-/// [inicial] y solo informa lo que la persona eligió.
+/// [inicial] y solo informa lo que la persona eligió. Si en su
+/// `AmbitoMapaCampo` se tocó «Usar mi ubicación», dibuja el punto «estás
+/// aquí» y el centrado mueve el pin hasta ahí; el punto queda marcado solo
+/// cuando la persona lo confirma en su pantalla.
 class MapaPuntoCentralCampo extends StatefulWidget {
   const MapaPuntoCentralCampo({
     required this.inicial,
@@ -110,6 +114,7 @@ class _MapaPuntoCentralCampoState extends State<MapaPuntoCentralCampo> {
                       urlTemplate: ConfiguracionMapa.urlTeselas,
                       userAgentPackageName: ConfiguracionMapa.agenteUsuario,
                     ),
+                  const CapaMiUbicacionCampo(),
                   if (teselas)
                     MediaQuery.withNoTextScaling(
                       child: SimpleAttributionWidget(

@@ -302,6 +302,77 @@ class CirculoIconoGoogle implements DibujoMapaGoogle {
   }
 }
 
+/// El punto «estás aquí» de «Usar mi ubicación»: círculo de 9 en
+/// `rellenoInfo` con anillo de 3 en `superficie` (el mismo de
+/// `CapaMiUbicacionCampo` en `flutter_map`).
+class PuntoMiUbicacionGoogle implements DibujoMapaGoogle {
+  const PuntoMiUbicacionGoogle(this.paleta);
+
+  final PaletaCampo paleta;
+
+  static const double radio = 9;
+  static const double anillo = 3;
+
+  @override
+  String get clave =>
+      'yo|${paleta.rellenoInfo.toARGB32()}|${paleta.superficie.toARGB32()}';
+
+  @override
+  Future<gm.BitmapDescriptor> pintar(double dpr) {
+    const lado = 2 * (radio + anillo);
+    return DibujoMapaGoogle.aBitmap(const Size.square(lado), dpr, (canvas) {
+      const centro = Offset(lado / 2, lado / 2);
+      canvas
+        ..drawCircle(centro, radio, Paint()..color = paleta.rellenoInfo)
+        ..drawCircle(
+          centro,
+          radio,
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = anillo
+            ..color = paleta.superficie,
+        );
+    });
+  }
+}
+
+/// El marcador de [punto] con [PuntoMiUbicacionGoogle], o nulo si no hay
+/// punto o su mapa de bits todavía se está pintando (entonces [alPintar]
+/// vuelve a construir el mapa).
+gm.Marker? marcadorMiUbicacionGoogle({
+  required GeoPunto? punto,
+  required PaletaCampo paleta,
+  required double dpr,
+  required CacheBitmapsGoogle bitmaps,
+  required VoidCallback alPintar,
+}) {
+  if (punto == null) return null;
+  final icono = bitmaps.de(PuntoMiUbicacionGoogle(paleta), dpr, alPintar);
+  if (icono == null) return null;
+  return gm.Marker(
+    markerId: const gm.MarkerId('mi-ubicacion'),
+    position: aLatLngGoogle(punto),
+    icon: icono,
+    anchor: const Offset(0.5, 0.5),
+    zIndexInt: 0,
+  );
+}
+
+/// Construye [mapa] con el punto «estás aquí» del `AmbitoMapaCampo` que lo
+/// contiene (nulo fuera de uno o si no se pidió), y lo vuelve a construir
+/// cuando cambia.
+Widget conMiUbicacionGoogle(
+  BuildContext context,
+  Widget Function(GeoPunto? yo) mapa,
+) {
+  final ambito = AmbitoMapaCampo.de(context);
+  if (ambito == null) return mapa(null);
+  return ValueListenableBuilder<GeoPunto?>(
+    valueListenable: ambito.miUbicacion,
+    builder: (context, yo, _) => mapa(yo),
+  );
+}
+
 /// Mapas de bits ya pintados de un mapa. [de] devuelve el de un dibujo o,
 /// si todavía no está, lo pinta y llama a `alPintar` al terminar (el mapa se
 /// vuelve a construir con él).

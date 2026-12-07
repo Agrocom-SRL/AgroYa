@@ -10346,7 +10346,7 @@ abstract class AppLocalizations {
   /// No description provided for @permisosUbicacionMotivo.
   ///
   /// In es, this message translates to:
-  /// **'Para centrar el mapa en donde estás y mostrarte las solicitudes cercanas. Solo se usa mientras miras el mapa y no se guarda.'**
+  /// **'Para centrar el mapa donde estás. Tu ubicación se usa solo en este teléfono mientras miras el mapa: no se envía ni se guarda. Si eliges la ubicación aproximada, el mapa se centra igual, con menos precisión.'**
   String get permisosUbicacionMotivo;
 
   /// No description provided for @permisosNotificacionesTitulo.
@@ -10424,8 +10424,38 @@ abstract class AppLocalizations {
   /// No description provided for @permisosUbicacionNoDisponible.
   ///
   /// In es, this message translates to:
-  /// **'No pudimos leer tu ubicación. Revisa que la ubicación del teléfono esté activa.'**
+  /// **'No pudimos leer tu ubicación. Prueba de nuevo en un lugar abierto o mueve el mapa con el dedo.'**
   String get permisosUbicacionNoDisponible;
+
+  /// No description provided for @permisosMiUbicacionBuscando.
+  ///
+  /// In es, this message translates to:
+  /// **'Buscando tu ubicación'**
+  String get permisosMiUbicacionBuscando;
+
+  /// No description provided for @permisosMiUbicacionCentrado.
+  ///
+  /// In es, this message translates to:
+  /// **'Mapa centrado en tu ubicación'**
+  String get permisosMiUbicacionCentrado;
+
+  /// No description provided for @permisosUbicacionApagadaTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'La ubicación del teléfono está apagada'**
+  String get permisosUbicacionApagadaTitulo;
+
+  /// No description provided for @permisosUbicacionApagadaDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Actívala en los ajustes para centrar el mapa donde estás. Sin ella el mapa sigue funcionando: puedes moverlo con el dedo.'**
+  String get permisosUbicacionApagadaDetalle;
+
+  /// No description provided for @permisosUbicacionApagadaActivar.
+  ///
+  /// In es, this message translates to:
+  /// **'Activar ubicación'**
+  String get permisosUbicacionApagadaActivar;
 
   /// No description provided for @perfilCli2EstadHectareas.
   ///

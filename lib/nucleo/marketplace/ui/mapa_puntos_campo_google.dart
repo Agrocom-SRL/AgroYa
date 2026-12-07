@@ -85,7 +85,7 @@ class _MapaPuntosGoogleState extends State<_MapaPuntosGoogle>
     if (widget.puntos.length > 1 && _elegido == null) await _encuadrar();
   }
 
-  Set<gm.Marker> _marcadores(PaletaCampo paleta, double dpr) {
+  Set<gm.Marker> _marcadores(PaletaCampo paleta, double dpr, GeoPunto? yo) {
     final alTocar = widget.alTocar;
     final marcadores = <gm.Marker>{};
     for (final p in widget.puntos) {
@@ -114,6 +114,14 @@ class _MapaPuntosGoogleState extends State<_MapaPuntosGoogle>
         ),
       );
     }
+    final punto = marcadorMiUbicacionGoogle(
+      punto: yo,
+      paleta: paleta,
+      dpr: dpr,
+      bitmaps: _bitmaps,
+      alPintar: _repintar,
+    );
+    if (punto != null) marcadores.add(punto);
     return marcadores;
   }
 
@@ -128,16 +136,20 @@ class _MapaPuntosGoogleState extends State<_MapaPuntosGoogle>
             ? MapaPuntosCampo.centroPorDefecto
             : puntos.first.punto);
     return conTamanoGoogle(
-      () => mapaGoogleCampo(
-        paleta: paleta,
-        inicial: gm.CameraPosition(
-          target: aLatLngGoogle(centro),
-          zoom: puntos.isEmpty ? 9 : _zoomMaximo,
+      // Con el punto «estás aquí», si se pidió con «Usar mi ubicación».
+      () => conMiUbicacionGoogle(
+        context,
+        (yo) => mapaGoogleCampo(
+          paleta: paleta,
+          inicial: gm.CameraPosition(
+            target: aLatLngGoogle(centro),
+            zoom: puntos.isEmpty ? 9 : _zoomMaximo,
+          ),
+          interactivo: widget.interactivo,
+          alCrear: _alCrear,
+          alMoverCamara: alMoverCamaraGoogle,
+          marcadores: _marcadores(paleta, dpr, yo),
         ),
-        interactivo: widget.interactivo,
-        alCrear: _alCrear,
-        alMoverCamara: alMoverCamaraGoogle,
-        marcadores: _marcadores(paleta, dpr),
       ),
     );
   }

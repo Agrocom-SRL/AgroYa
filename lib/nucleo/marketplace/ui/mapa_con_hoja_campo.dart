@@ -9,7 +9,9 @@ import '../../ui/paleta_campo.dart';
 import '../../ui/tipografia_campo.dart';
 import '../../ui/tokens_campo.dart';
 import '../../ui/transiciones_campo.dart';
+import '../dominio/geo.dart';
 import 'ambito_mapa_campo.dart';
+import 'boton_mi_ubicacion_campo.dart';
 import 'mapa_expandible_campo.dart';
 
 /// Alturas de la hoja de [MapaConHojaCampo].
@@ -99,6 +101,11 @@ class ControladorMapaConHojaCampo extends ChangeNotifier {
 /// misma cápsula, con la navegación accesible del sistema (lector de
 /// pantalla o acceso con interruptores), que no puede pellizcar. La hoja es
 /// translúcida, con el mapa desenfocado detrás, y su título sube a 20/800.
+///
+/// Con [conMiUbicacion] pone el botón flotante «Usar mi ubicación»
+/// (`BotonMiUbicacionCampo`, del lado de [ladoControles]) abajo a la
+/// derecha del mapa, apoyado sobre la hoja y alineado con los controles de
+/// arriba: sube y baja con ella y se oculta cuando la hoja tapa el mapa.
 class MapaConHojaCampo extends StatefulWidget {
   const MapaConHojaCampo({
     required this.mapa,
@@ -118,6 +125,9 @@ class MapaConHojaCampo extends StatefulWidget {
     this.compacto = false,
     this.grupo = const [],
     this.ampliable = false,
+    this.conMiUbicacion = false,
+    this.zoomMiUbicacion = 15,
+    this.alUbicar,
     super.key,
   });
 
@@ -169,6 +179,16 @@ class MapaConHojaCampo extends StatefulWidget {
   /// al reducir, la devuelve a la altura que tenía. Si la hoja se sube con
   /// el dedo, el mapa deja de estar ampliado.
   final bool ampliable;
+
+  /// Con el botón flotante «Usar mi ubicación» abajo a la derecha del mapa.
+  final bool conMiUbicacion;
+
+  /// Zoom al centrar en la ubicación del dispositivo.
+  final double zoomMiUbicacion;
+
+  /// La posición leída con «Usar mi ubicación», ya centrada (solo en el
+  /// dispositivo).
+  final ValueChanged<GeoPunto>? alUbicar;
 
   /// Fracción del alto en media pantalla.
   static const double fraccionMedia = 0.5;
@@ -408,6 +428,45 @@ class _MapaConHojaCampoState extends State<MapaConHojaCampo> {
                       ),
                       child: _controles(context),
                     ),
+                  ),
+                ),
+              if (widget.conMiUbicacion)
+                ValueListenableBuilder<double>(
+                  valueListenable: _tamano,
+                  builder: (context, t, boton) {
+                    // Sobre la hoja hasta media pantalla; más arriba la hoja
+                    // tapa el mapa y el botón se aparta (sin toque ni lector).
+                    final tapado = t > _media + 0.02;
+                    return Positioned(
+                      // El borde visible, a 16 del borde como los de arriba.
+                      right:
+                          EspaciadoCampo.l -
+                          (widget.ladoControles -
+                                  BotonMiUbicacionCampo.visibleDe(
+                                    widget.ladoControles,
+                                  )) /
+                              2,
+                      bottom: alto * math.min(t, _media) + EspaciadoCampo.m,
+                      child: IgnorePointer(
+                        ignoring: tapado,
+                        child: ExcludeSemantics(
+                          excluding: tapado,
+                          child: AnimatedOpacity(
+                            opacity: tapado ? 0 : 1,
+                            duration: MovimientoCampo.duracion(
+                              context,
+                              MovimientoCampo.rapida,
+                            ),
+                            child: boton,
+                          ),
+                        ),
+                      ),
+                    );
+                  },
+                  child: BotonMiUbicacionCampo(
+                    lado: widget.ladoControles,
+                    zoom: widget.zoomMiUbicacion,
+                    alUbicar: widget.alUbicar,
                   ),
                 ),
               DraggableScrollableSheet(

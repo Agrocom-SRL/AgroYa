@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../nucleo/marketplace/dominio/dominio.dart';
 import '../../../nucleo/marketplace/ui/ambito_mapa_campo.dart';
+import '../../../nucleo/marketplace/ui/boton_mi_ubicacion_campo.dart';
 import '../../../nucleo/marketplace/ui/campo_formulario_marketplace.dart';
 import '../../../nucleo/marketplace/ui/mapa_expandible_campo.dart';
 import '../../../nucleo/marketplace/ui/mapa_punto_central_campo.dart';
@@ -675,8 +676,8 @@ class _Coordenadas extends StatelessWidget {
   }
 }
 
-/// Paso 1: el mapa a pantalla completa con volver y el buscador arriba, el
-/// zoom y las coordenadas sobre él, y el panel inferior con «Usar este
+/// Paso 1: el mapa a pantalla completa con volver y el buscador arriba,
+/// «Usar mi ubicación», el zoom y las coordenadas sobre él, y el panel inferior con «Usar este
 /// punto».
 class _PasoUbicar extends StatelessWidget {
   const _PasoUbicar({
@@ -720,10 +721,20 @@ class _PasoUbicar extends StatelessWidget {
                     ),
                   ),
                 ),
+                // «Usar mi ubicación» sobre el zoom: centrar en el teléfono
+                // lleva el pin hasta ahí; el punto se marca solo al tocar
+                // «Usar este punto».
                 const Positioned(
                   right: EspaciadoCampo.s,
                   bottom: EspaciadoCampo.s,
-                  child: ControlesZoomMapaCampo(sombra: true),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      BotonMiUbicacionCampo(),
+                      SizedBox(height: EspaciadoCampo.s),
+                      ControlesZoomMapaCampo(sombra: true),
+                    ],
+                  ),
                 ),
                 Positioned(
                   left: 0,
