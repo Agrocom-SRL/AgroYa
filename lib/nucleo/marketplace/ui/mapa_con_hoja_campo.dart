@@ -11,7 +11,9 @@ import '../../ui/tokens_campo.dart';
 import '../../ui/transiciones_campo.dart';
 import '../dominio/geo.dart';
 import 'ambito_mapa_campo.dart';
+import 'boton_circular_mapa_campo.dart';
 import 'boton_mi_ubicacion_campo.dart';
+import 'capa_mapa_campo.dart';
 import 'mapa_expandible_campo.dart';
 
 /// Alturas de la hoja de [MapaConHojaCampo].
@@ -106,6 +108,7 @@ class ControladorMapaConHojaCampo extends ChangeNotifier {
 /// (`BotonMiUbicacionCampo`, del lado de [ladoControles]) abajo a la
 /// derecha del mapa, apoyado sobre la hoja y alineado con los controles de
 /// arriba: sube y baja con ella y se oculta cuando la hoja tapa el mapa.
+/// Encima va «Cambiar capa» ([conCapas], solo sobre Google Maps).
 class MapaConHojaCampo extends StatefulWidget {
   const MapaConHojaCampo({
     required this.mapa,
@@ -126,6 +129,7 @@ class MapaConHojaCampo extends StatefulWidget {
     this.grupo = const [],
     this.ampliable = false,
     this.conMiUbicacion = false,
+    this.conCapas = true,
     this.zoomMiUbicacion = 15,
     this.alUbicar,
     super.key,
@@ -182,6 +186,11 @@ class MapaConHojaCampo extends StatefulWidget {
 
   /// Con el botón flotante «Usar mi ubicación» abajo a la derecha del mapa.
   final bool conMiUbicacion;
+
+  /// Con el botón flotante «Cambiar capa» («Mapa» / «Híbrido»,
+  /// `BotonCapaMapaCampo`) abajo a la derecha, sobre «Usar mi ubicación».
+  /// Solo aparece sobre Google Maps.
+  final bool conCapas;
 
   /// Zoom al centrar en la ubicación del dispositivo.
   final double zoomMiUbicacion;
@@ -430,7 +439,7 @@ class _MapaConHojaCampoState extends State<MapaConHojaCampo> {
                     ),
                   ),
                 ),
-              if (widget.conMiUbicacion)
+              if (widget.conMiUbicacion || widget.conCapas)
                 ValueListenableBuilder<double>(
                   valueListenable: _tamano,
                   builder: (context, t, boton) {
@@ -442,7 +451,7 @@ class _MapaConHojaCampoState extends State<MapaConHojaCampo> {
                       right:
                           EspaciadoCampo.l -
                           (widget.ladoControles -
-                                  BotonMiUbicacionCampo.visibleDe(
+                                  BotonCircularMapaCampo.visibleDe(
                                     widget.ladoControles,
                                   )) /
                               2,
@@ -463,10 +472,20 @@ class _MapaConHojaCampoState extends State<MapaConHojaCampo> {
                       ),
                     );
                   },
-                  child: BotonMiUbicacionCampo(
-                    lado: widget.ladoControles,
-                    zoom: widget.zoomMiUbicacion,
-                    alUbicar: widget.alUbicar,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (widget.conCapas)
+                        BotonCapaMapaCampo(lado: widget.ladoControles),
+                      if (widget.conCapas && widget.conMiUbicacion)
+                        const SizedBox(height: EspaciadoCampo.s),
+                      if (widget.conMiUbicacion)
+                        BotonMiUbicacionCampo(
+                          lado: widget.ladoControles,
+                          zoom: widget.zoomMiUbicacion,
+                          alUbicar: widget.alUbicar,
+                        ),
+                    ],
                   ),
                 ),
               DraggableScrollableSheet(

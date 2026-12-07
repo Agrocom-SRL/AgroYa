@@ -6,6 +6,7 @@ import '../../ui/tokens_campo.dart';
 import '../../ui/transiciones_campo.dart';
 import '../dominio/dominio.dart';
 import 'ambito_mapa_campo.dart';
+import 'capa_mapa_campo.dart';
 import 'mapa_lote.dart';
 
 /// Mapa con expansión a pantalla completa, reutilizable por `cliente` y
@@ -169,6 +170,9 @@ class _MapaPantallaCompletaCampo extends StatelessWidget {
                       ),
                       Column(
                         children: [
+                          const BotonCapaMapaCampo(),
+                          if (ConfiguracionMapa.usaGoogle())
+                            const SizedBox(height: EspaciadoCampo.s),
                           const ControlesZoomMapaCampo(),
                           const SizedBox(height: EspaciadoCampo.s),
                           ControlMapaCampo(

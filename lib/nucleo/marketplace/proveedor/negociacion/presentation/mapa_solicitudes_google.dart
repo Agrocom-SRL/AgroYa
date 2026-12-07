@@ -401,40 +401,44 @@ class _MapaSolicitudesGoogleState extends State<_MapaSolicitudesGoogle>
   }
 
   Widget _mapaGoogle(PaletaCampo paleta, double dpr) {
+    CapaMapaPreferida.cargar();
     return ColoredBox(
       color: ConfiguracionMapa.fondo(paleta),
-      child: gm.GoogleMap(
-        initialCameraPosition: gm.CameraPosition(
-          target: gm.LatLng(
-            _centroSantaCruz.latitude,
-            _centroSantaCruz.longitude,
+      child: ValueListenableBuilder<CapaMapaCampo>(
+        valueListenable: CapaMapaPreferida.actual,
+        builder: (context, capa, _) => gm.GoogleMap(
+          mapType: capa.tipoGoogle,
+          initialCameraPosition: gm.CameraPosition(
+            target: gm.LatLng(
+              _centroSantaCruz.latitude,
+              _centroSantaCruz.longitude,
+            ),
+            zoom: _zoomInicial,
           ),
-          zoom: _zoomInicial,
+          onMapCreated: _alCrear,
+          onCameraMove: _alMoverCamara,
+          onCameraIdle: _alDetenerCamara,
+          padding: _rellenoMapa,
+          minMaxZoomPreference: const gm.MinMaxZoomPreference(
+            AmbitoMapaCampo.zoomMinimo,
+            AmbitoMapaCampo.zoomMaximo,
+          ),
+          rotateGesturesEnabled: false,
+          tiltGesturesEnabled: false,
+          zoomControlsEnabled: false,
+          myLocationEnabled: false,
+          myLocationButtonEnabled: false,
+          mapToolbarEnabled: false,
+          compassEnabled: false,
+          indoorViewEnabled: false,
+          buildingsEnabled: false,
+          trafficEnabled: false,
+          gestureRecognizers: {
+            Factory<OneSequenceGestureRecognizer>(EagerGestureRecognizer.new),
+          },
+          polygons: _lotes(paleta),
+          markers: _marcadores(paleta, dpr),
         ),
-        onMapCreated: _alCrear,
-        onCameraMove: _alMoverCamara,
-        onCameraIdle: _alDetenerCamara,
-        style: estiloMapaGoogle(paleta),
-        padding: _rellenoMapa,
-        minMaxZoomPreference: const gm.MinMaxZoomPreference(
-          AmbitoMapaCampo.zoomMinimo,
-          AmbitoMapaCampo.zoomMaximo,
-        ),
-        rotateGesturesEnabled: false,
-        tiltGesturesEnabled: false,
-        zoomControlsEnabled: false,
-        myLocationEnabled: false,
-        myLocationButtonEnabled: false,
-        mapToolbarEnabled: false,
-        compassEnabled: false,
-        indoorViewEnabled: false,
-        buildingsEnabled: false,
-        trafficEnabled: false,
-        gestureRecognizers: {
-          Factory<OneSequenceGestureRecognizer>(EagerGestureRecognizer.new),
-        },
-        polygons: _lotes(paleta),
-        markers: _marcadores(paleta, dpr),
       ),
     );
   }

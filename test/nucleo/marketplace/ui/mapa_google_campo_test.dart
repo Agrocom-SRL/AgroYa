@@ -1,10 +1,7 @@
-import 'dart:convert';
-
 import 'package:agroya/nucleo/marketplace/dominio/geo.dart';
 import 'package:agroya/nucleo/marketplace/ui/ambito_mapa_campo.dart';
 import 'package:agroya/nucleo/marketplace/ui/configuracion_mapa.dart';
 import 'package:agroya/nucleo/marketplace/ui/mapa_google_campo.dart';
-import 'package:agroya/nucleo/ui/paleta_campo.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -115,32 +112,6 @@ void main() {
     );
     expect(p.latitude, closeTo(-17.78, 1e-9));
     expect(p.longitude, closeTo(-63.18, 1e-9));
-  });
-
-  group('estiloMapaGoogle', () {
-    final paletas = [PaletaCampo.claroCliente, PaletaCampo.oscuro];
-
-    test('es JSON válido en claro y oscuro, con y sin detalle', () {
-      for (final paleta in paletas) {
-        for (final detalle in [true, false]) {
-          final reglas =
-              jsonDecode(estiloMapaGoogle(paleta, detalle: detalle)) as List;
-          expect(reglas, isNotEmpty);
-        }
-      }
-    });
-
-    test('con detalle quedan los nombres; sin detalle se apagan', () {
-      final paleta = PaletaCampo.claroCliente;
-      bool apagaNombres(String estilo) => (jsonDecode(estilo) as List).any(
-        (r) =>
-            (r as Map)['featureType'] == null &&
-            r['elementType'] == 'labels' &&
-            jsonEncode(r['stylers']).contains('off'),
-      );
-      expect(apagaNombres(estiloMapaGoogle(paleta)), isTrue);
-      expect(apagaNombres(estiloMapaGoogle(paleta, detalle: true)), isFalse);
-    });
   });
 
   group('pines', () {

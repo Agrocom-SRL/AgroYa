@@ -6437,6 +6437,22 @@ class AppLocalizationsEs extends AppLocalizations {
       'No pudimos leer tu ubicación. Prueba de nuevo en un lugar abierto o mueve el mapa con el dedo.';
 
   @override
+  String get mapaCapaMapa => 'Mapa';
+
+  @override
+  String get mapaCapaHibrido => 'Híbrido';
+
+  @override
+  String mapaCapaCambiarA(String capa) {
+    return 'Cambiar a $capa';
+  }
+
+  @override
+  String mapaCapaActual(String capa) {
+    return 'Capa actual: $capa';
+  }
+
+  @override
   String get permisosMiUbicacionBuscando => 'Buscando tu ubicación';
 
   @override

@@ -10427,6 +10427,30 @@ abstract class AppLocalizations {
   /// **'No pudimos leer tu ubicación. Prueba de nuevo en un lugar abierto o mueve el mapa con el dedo.'**
   String get permisosUbicacionNoDisponible;
 
+  /// No description provided for @mapaCapaMapa.
+  ///
+  /// In es, this message translates to:
+  /// **'Mapa'**
+  String get mapaCapaMapa;
+
+  /// No description provided for @mapaCapaHibrido.
+  ///
+  /// In es, this message translates to:
+  /// **'Híbrido'**
+  String get mapaCapaHibrido;
+
+  /// No description provided for @mapaCapaCambiarA.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambiar a {capa}'**
+  String mapaCapaCambiarA(String capa);
+
+  /// No description provided for @mapaCapaActual.
+  ///
+  /// In es, this message translates to:
+  /// **'Capa actual: {capa}'**
+  String mapaCapaActual(String capa);
+
   /// No description provided for @permisosMiUbicacionBuscando.
   ///
   /// In es, this message translates to:

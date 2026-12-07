@@ -9,6 +9,7 @@ import 'package:google_maps_flutter/google_maps_flutter.dart' as gm;
 import '../../ui/paleta_campo.dart';
 import '../dominio/geo.dart';
 import 'ambito_mapa_campo.dart';
+import 'capa_mapa_campo.dart';
 import 'configuracion_mapa.dart';
 
 /// Piezas comunes de los mapas sobre Google Maps: la cámara, el estilo
@@ -89,60 +90,6 @@ gm.LatLng desproyectarMercator(Offset punto, double escala) {
     centro: desproyectarMercator(centroPuntos - desfase, escala),
     zoom: zoom,
   );
-}
-
-/// Estilo del mapa según la paleta. El mapa es el 60 % neutro (regla
-/// 60-30-10): desaturado, sin lugares de interés ni transporte, con los
-/// colores de la paleta en claro y en oscuro; lo que domina es lo que va
-/// encima (lotes, pines).
-///
-/// Sin [detalle] (el mapa de solicitudes del operador) tampoco lleva rutas
-/// rotuladas ni nombres de localidades: quedan los límites y nombres de
-/// departamentos y países, apagados. Con [detalle] (ubicar un campo, ver un
-/// lote) quedan los nombres de localidades y rutas, que orientan.
-String estiloMapaGoogle(PaletaCampo paleta, {bool detalle = false}) {
-  String hex(Color c) =>
-      '#${(c.toARGB32() & 0xFFFFFF).toRadixString(16).padLeft(6, '0')}';
-  String regla(String? tipo, String? elemento, String estilo) =>
-      '{${tipo == null ? '' : '"featureType":"$tipo",'}'
-      '${elemento == null ? '' : '"elementType":"$elemento",'}'
-      '"stylers":[$estilo]}';
-  const oculto = '{"visibility":"off"}';
-  final oscuro = paleta.brillo == Brightness.dark;
-  final fondo = hex(ConfiguracionMapa.fondo(paleta));
-  final luzRutas = oscuro ? -10 : 20;
-  final agua = hex(oscuro ? paleta.fondo : paleta.superficie2);
-  final reglas = [
-    regla(null, null, '{"saturation":-80}'),
-    regla(null, 'geometry', '{"color":"$fondo"}'),
-    if (!detalle) regla(null, 'labels', oculto),
-    regla('poi', null, oculto),
-    regla('transit', null, oculto),
-    if (!detalle) regla('road', 'labels', oculto),
-    regla(
-      'road',
-      'geometry',
-      '{"color":"${hex(paleta.superficie)}"},'
-          '{"lightness":$luzRutas}',
-    ),
-    regla('water', 'geometry', '{"color":"$agua"}'),
-    regla(
-      'administrative',
-      'geometry.stroke',
-      '{"color":"${hex(paleta.borde)}"}',
-    ),
-    if (!detalle) ...[
-      regla('administrative.country', 'labels', '{"visibility":"on"}'),
-      regla('administrative.province', 'labels', '{"visibility":"on"}'),
-    ],
-    regla(
-      null,
-      'labels.text.fill',
-      '{"color":"${hex(paleta.textoSecundario)}"}',
-    ),
-    regla(null, 'labels.text.stroke', '{"color":"$fondo"}'),
-  ];
-  return '[${reglas.join(',')}]';
 }
 
 /// Algo que se pinta como mapa de bits de un marcador (Google Maps no
@@ -398,8 +345,9 @@ class CacheBitmapsGoogle {
   }
 }
 
-/// Un `GoogleMap` con los ajustes comunes de la app: estilo de la paleta,
-/// zoom entre los límites de [AmbitoMapaCampo], sin rotar ni inclinar, sin
+/// Un `GoogleMap` con los ajustes comunes de la app: el estilo estándar de
+/// Google en la capa elegida con «Cambiar capa» ([CapaMapaPreferida]: «Mapa»
+/// o «Híbrido»), zoom entre los límites de [AmbitoMapaCampo], sin rotar ni inclinar, sin
 /// controles ni capas propias de Google (los controles son los de la app) y
 /// sin «mi ubicación» de Google: la posición del dispositivo, si se pidió,
 /// la dibuja cada mapa y nunca sale del dispositivo. Sin [interactivo] el
@@ -408,7 +356,6 @@ Widget mapaGoogleCampo({
   required PaletaCampo paleta,
   required gm.CameraPosition inicial,
   required bool interactivo,
-  bool detalle = true,
   EdgeInsets relleno = EdgeInsets.zero,
   gm.MapCreatedCallback? alCrear,
   gm.CameraPositionCallback? alMoverCamara,
@@ -418,40 +365,48 @@ Widget mapaGoogleCampo({
   Set<gm.Polygon> poligonos = const {},
   Set<gm.Polyline> lineas = const {},
 }) {
+  CapaMapaPreferida.cargar();
   return ColoredBox(
     color: ConfiguracionMapa.fondo(paleta),
-    child: gm.GoogleMap(
-      initialCameraPosition: inicial,
-      onMapCreated: alCrear,
-      onCameraMove: alMoverCamara,
-      onCameraIdle: alDetenerCamara,
-      onTap: alTocar,
-      style: estiloMapaGoogle(paleta, detalle: detalle),
-      padding: relleno,
-      minMaxZoomPreference: const gm.MinMaxZoomPreference(
-        AmbitoMapaCampo.zoomMinimo,
-        AmbitoMapaCampo.zoomMaximo,
+    child: ValueListenableBuilder<CapaMapaCampo>(
+      valueListenable: CapaMapaPreferida.actual,
+      builder: (context, capa, _) => gm.GoogleMap(
+        initialCameraPosition: inicial,
+        mapType: capa.tipoGoogle,
+        onMapCreated: alCrear,
+        onCameraMove: alMoverCamara,
+        onCameraIdle: alDetenerCamara,
+        onTap: alTocar,
+        padding: relleno,
+        minMaxZoomPreference: const gm.MinMaxZoomPreference(
+          AmbitoMapaCampo.zoomMinimo,
+          AmbitoMapaCampo.zoomMaximo,
+        ),
+        rotateGesturesEnabled: false,
+        tiltGesturesEnabled: false,
+        scrollGesturesEnabled: interactivo,
+        zoomGesturesEnabled: interactivo,
+        zoomControlsEnabled: false,
+        myLocationEnabled: false,
+        myLocationButtonEnabled: false,
+        mapToolbarEnabled: false,
+        compassEnabled: false,
+        indoorViewEnabled: false,
+        buildingsEnabled: false,
+        trafficEnabled: false,
+        // Interactivo, el mapa se queda con los gestos que empiezan sobre él
+        // (como `flutter_map`); si no, pasan a la lista que lo contiene.
+        gestureRecognizers: interactivo
+            ? {
+                Factory<OneSequenceGestureRecognizer>(
+                  EagerGestureRecognizer.new,
+                ),
+              }
+            : const {},
+        markers: marcadores,
+        polygons: poligonos,
+        polylines: lineas,
       ),
-      rotateGesturesEnabled: false,
-      tiltGesturesEnabled: false,
-      scrollGesturesEnabled: interactivo,
-      zoomGesturesEnabled: interactivo,
-      zoomControlsEnabled: false,
-      myLocationEnabled: false,
-      myLocationButtonEnabled: false,
-      mapToolbarEnabled: false,
-      compassEnabled: false,
-      indoorViewEnabled: false,
-      buildingsEnabled: false,
-      trafficEnabled: false,
-      // Interactivo, el mapa se queda con los gestos que empiezan sobre él
-      // (como `flutter_map`); si no, pasan a la lista que lo contiene.
-      gestureRecognizers: interactivo
-          ? {Factory<OneSequenceGestureRecognizer>(EagerGestureRecognizer.new)}
-          : const {},
-      markers: marcadores,
-      polygons: poligonos,
-      polylines: lineas,
     ),
   );
 }
