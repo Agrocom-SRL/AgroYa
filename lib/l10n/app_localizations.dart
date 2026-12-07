@@ -2087,7 +2087,7 @@ abstract class AppLocalizations {
   /// No description provided for @inicioVerContrato.
   ///
   /// In es, this message translates to:
-  /// **'Ver contrato'**
+  /// **'Ver trabajo'**
   String get inicioVerContrato;
 
   /// No description provided for @inicioCalificar.
@@ -3110,7 +3110,7 @@ abstract class AppLocalizations {
   /// No description provided for @solicitudesVerSeguimientoChat.
   ///
   /// In es, this message translates to:
-  /// **'Ver contrato y chat'**
+  /// **'Ver trabajo y chat'**
   String get solicitudesVerSeguimientoChat;
 
   /// No description provided for @solicitudesCalificarOperador.
@@ -6041,7 +6041,7 @@ abstract class AppLocalizations {
   /// No description provided for @contratosErrorTitulo.
   ///
   /// In es, this message translates to:
-  /// **'No pudimos leer tus contratos'**
+  /// **'No pudimos leer tus trabajos'**
   String get contratosErrorTitulo;
 
   /// No description provided for @contratosErrorDetalle.
@@ -6053,7 +6053,7 @@ abstract class AppLocalizations {
   /// No description provided for @contratosErrorSinRed.
   ///
   /// In es, this message translates to:
-  /// **'Necesitamos señal para ver tus contratos. Conéctate y vuelve a intentarlo.'**
+  /// **'Necesitamos señal para ver tus trabajos. Conéctate y vuelve a intentarlo.'**
   String get contratosErrorSinRed;
 
   /// No description provided for @contratosActualizacionFallo.
@@ -6155,7 +6155,7 @@ abstract class AppLocalizations {
   /// No description provided for @contratoRescindidoEstado.
   ///
   /// In es, this message translates to:
-  /// **'Contrato rescindido'**
+  /// **'Trabajo rescindido'**
   String get contratoRescindidoEstado;
 
   /// No description provided for @contratoElAcuerdo.
@@ -6179,7 +6179,7 @@ abstract class AppLocalizations {
   /// No description provided for @contratoAcuerdoEnPersona.
   ///
   /// In es, this message translates to:
-  /// **'Cómo y cuándo se trabaja el lote lo acuerdas en persona con el cliente. Agrocom registra el contrato, no acompaña el trabajo.'**
+  /// **'Cómo y cuándo se trabaja el lote lo acuerdas en persona con el cliente. Agrocom registra lo acordado, no acompaña el trabajo.'**
   String get contratoAcuerdoEnPersona;
 
   /// No description provided for @contratoPasarEnTrabajo.
@@ -6197,13 +6197,13 @@ abstract class AppLocalizations {
   /// No description provided for @contratoRescindir.
   ///
   /// In es, this message translates to:
-  /// **'Rescindir contrato'**
+  /// **'Rescindir trabajo'**
   String get contratoRescindir;
 
   /// No description provided for @contratoRescindirTitulo.
   ///
   /// In es, this message translates to:
-  /// **'¿Rescindir el contrato?'**
+  /// **'¿Rescindir el trabajo?'**
   String get contratoRescindirTitulo;
 
   /// No description provided for @contratoRescindirAviso.
@@ -6239,7 +6239,7 @@ abstract class AppLocalizations {
   /// No description provided for @contratoRescindidoAviso.
   ///
   /// In es, this message translates to:
-  /// **'Rescindiste el contrato. Ya puedes calificar al cliente.'**
+  /// **'Rescindiste el trabajo. Ya puedes calificar al cliente.'**
   String get contratoRescindidoAviso;
 
   /// No description provided for @contratoSinRed.
@@ -6257,7 +6257,7 @@ abstract class AppLocalizations {
   /// No description provided for @contratoNoPermiteRescindir.
   ///
   /// In es, this message translates to:
-  /// **'Este contrato ya no se puede rescindir. Vuelve a la lista de servicios y actualiza.'**
+  /// **'Este trabajo ya no se puede rescindir. Vuelve a la lista de servicios y actualiza.'**
   String get contratoNoPermiteRescindir;
 
   /// No description provided for @contratoCalificarCliente.
@@ -6311,7 +6311,7 @@ abstract class AppLocalizations {
   /// No description provided for @contratoServiciosEnEjecucion.
   ///
   /// In es, this message translates to:
-  /// **'{cantidad, plural, =1{1 contrato en ejecución} other{{cantidad} contratos en ejecución}}'**
+  /// **'{cantidad, plural, =1{1 trabajo en marcha} other{{cantidad} trabajos en marcha}}'**
   String contratoServiciosEnEjecucion(int cantidad);
 
   /// No description provided for @proveedorAccesoPudimosAchicarEsaFoto.
@@ -7738,13 +7738,13 @@ abstract class AppLocalizations {
   /// No description provided for @capacidadesOperadorSinSenal.
   ///
   /// In es, this message translates to:
-  /// **'Habla con el cliente por el chat y consulta los datos de tu contrato.'**
+  /// **'Habla con el cliente por el chat y consulta los datos de tu trabajo.'**
   String get capacidadesOperadorSinSenal;
 
   /// No description provided for @capacidadesOperadorRegistro.
   ///
   /// In es, this message translates to:
-  /// **'Pasa a «En trabajo» a mano y rescinde el contrato si hace falta.'**
+  /// **'Pasa a «En trabajo» a mano y rescinde el trabajo si hace falta.'**
   String get capacidadesOperadorRegistro;
 
   /// No description provided for @capacidadesOperadorCalificaciones.
@@ -7786,7 +7786,7 @@ abstract class AppLocalizations {
   /// No description provided for @capacidadesClienteSeguir.
   ///
   /// In es, this message translates to:
-  /// **'Habla con el operador por el chat y consulta tu contrato.'**
+  /// **'Habla con el operador por el chat y sigue tu trabajo.'**
   String get capacidadesClienteSeguir;
 
   /// No description provided for @capacidadesClienteCalificar.
@@ -9098,7 +9098,7 @@ abstract class AppLocalizations {
   /// No description provided for @avisosCanalOfertasDetalle.
   ///
   /// In es, this message translates to:
-  /// **'Precios que recibes, respuestas, adjudicaciones y el cierre del contrato'**
+  /// **'Precios que recibes, respuestas, adjudicaciones y el cierre del trabajo'**
   String get avisosCanalOfertasDetalle;
 
   /// No description provided for @avisosCanalMensajes.
@@ -10820,7 +10820,7 @@ abstract class AppLocalizations {
   /// No description provided for @serviciosFiltroVacioEnCursoDetalle.
   ///
   /// In es, this message translates to:
-  /// **'Cuando el cliente te elija, el contrato aparece aquí con sus datos.'**
+  /// **'Cuando el cliente te elija, el trabajo aparece aquí con sus datos.'**
   String get serviciosFiltroVacioEnCursoDetalle;
 
   /// No description provided for @serviciosFiltroVacioTerminados.
@@ -10832,19 +10832,19 @@ abstract class AppLocalizations {
   /// No description provided for @serviciosFiltroVacioTerminadosDetalle.
   ///
   /// In es, this message translates to:
-  /// **'Cuando un contrato termina o se rescinde, queda aquí.'**
+  /// **'Cuando un trabajo termina o se rescinde, queda aquí.'**
   String get serviciosFiltroVacioTerminadosDetalle;
 
   /// No description provided for @seguimientoContratoEnEjecucion.
   ///
   /// In es, this message translates to:
-  /// **'Contrato en ejecución'**
+  /// **'Trabajo en marcha'**
   String get seguimientoContratoEnEjecucion;
 
   /// No description provided for @seguimientoContratoAdjudicado.
   ///
   /// In es, this message translates to:
-  /// **'Contrato adjudicado'**
+  /// **'Trabajo adjudicado'**
   String get seguimientoContratoAdjudicado;
 
   /// No description provided for @seguimientoTrabajoTerminado.
@@ -10856,7 +10856,7 @@ abstract class AppLocalizations {
   /// No description provided for @seguimientoContratoRescindido.
   ///
   /// In es, this message translates to:
-  /// **'Contrato rescindido'**
+  /// **'Trabajo rescindido'**
   String get seguimientoContratoRescindido;
 
   /// No description provided for @seguimientoPeriodoAcordado.
@@ -10934,7 +10934,7 @@ abstract class AppLocalizations {
   /// No description provided for @seguimientoAccionRescindir.
   ///
   /// In es, this message translates to:
-  /// **'Rescindir contrato'**
+  /// **'Rescindir trabajo'**
   String get seguimientoAccionRescindir;
 
   /// No description provided for @seguimientoConfirmarTerminadoTitulo.
@@ -10958,7 +10958,7 @@ abstract class AppLocalizations {
   /// No description provided for @seguimientoRescindirTitulo.
   ///
   /// In es, this message translates to:
-  /// **'Rescindir contrato'**
+  /// **'Rescindir trabajo'**
   String get seguimientoRescindirTitulo;
 
   /// No description provided for @seguimientoRescindirAviso.
@@ -11006,13 +11006,13 @@ abstract class AppLocalizations {
   /// No description provided for @seguimientoRescindidoPorTi.
   ///
   /// In es, this message translates to:
-  /// **'Rescindiste este contrato: {motivo}'**
+  /// **'Rescindiste este trabajo: {motivo}'**
   String seguimientoRescindidoPorTi(String motivo);
 
   /// No description provided for @seguimientoRescindidoPorOperador.
   ///
   /// In es, this message translates to:
-  /// **'El operador rescindió este contrato: {motivo}'**
+  /// **'El operador rescindió este trabajo: {motivo}'**
   String seguimientoRescindidoPorOperador(String motivo);
 
   /// No description provided for @seguimientoAccionSinConexion.
@@ -11024,7 +11024,7 @@ abstract class AppLocalizations {
   /// No description provided for @seguimientoAccionNoPermitida.
   ///
   /// In es, this message translates to:
-  /// **'Este contrato ya no admite esta acción. Mira su estado actualizado.'**
+  /// **'Este trabajo ya no admite esta acción. Mira su estado actualizado.'**
   String get seguimientoAccionNoPermitida;
 
   /// No description provided for @seguimientoAccionFallo.
@@ -11036,13 +11036,13 @@ abstract class AppLocalizations {
   /// No description provided for @seguimientoContrato.
   ///
   /// In es, this message translates to:
-  /// **'Contrato'**
+  /// **'Trabajo'**
   String get seguimientoContrato;
 
   /// No description provided for @seguimientoContrato2.
   ///
   /// In es, this message translates to:
-  /// **'el contrato'**
+  /// **'el trabajo'**
   String get seguimientoContrato2;
 
   /// No description provided for @seguimientoCalificacionHito.

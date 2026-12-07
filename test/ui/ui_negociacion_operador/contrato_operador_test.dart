@@ -1,5 +1,5 @@
 // El contrato adjudicado del operador: sin rastro de ejecución,
-// con «Pasar a En trabajo», «Rescindir contrato» y «Calificar al cliente»
+// con «Pasar a En trabajo», «Rescindir trabajo» y «Calificar al cliente»
 // (llamadas en línea, con sus estados de error y sin red), y la oferta
 // rápida con su nota «¿Por qué este precio?».
 
@@ -77,12 +77,12 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  group('Contrato en ejecución', () {
+  group('Trabajo en marcha', () {
     testWidgets('no deja ningún rastro de avance ni de ejecución', (
       tester,
     ) async {
       await abrir(tester, 10);
-      expect(find.text('Contrato en ejecución'), findsOneWidget);
+      expect(find.text('Trabajo en marcha'), findsOneWidget);
       expect(find.byType(LinearProgressIndicator), findsNothing);
       for (final texto in [
         'Marcar en ejecución',
@@ -126,7 +126,7 @@ void main() {
     });
   });
 
-  group('Rescindir contrato', () {
+  group('Rescindir trabajo', () {
     testWidgets('el diálogo avisa que baja la calificación y exige motivo', (
       tester,
     ) async {
@@ -168,7 +168,7 @@ void main() {
       ]);
       expect(find.byKey(const ValueKey('motivo-rescision')), findsNothing);
       await alInicio(tester);
-      expect(find.text('Contrato rescindido'), findsOneWidget);
+      expect(find.text('Trabajo rescindido'), findsOneWidget);
       expect(find.byKey(const ValueKey('rescindir-contrato')), findsNothing);
       expect(find.byKey(const ValueKey('pasar-en-trabajo')), findsNothing);
       expect(find.byKey(const ValueKey('calificar-cliente')), findsOneWidget);
@@ -197,7 +197,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(contrato.rescindidos, hasLength(1));
       await alInicio(tester);
-      expect(find.text('Contrato rescindido'), findsOneWidget);
+      expect(find.text('Trabajo rescindido'), findsOneWidget);
     });
 
     testWidgets('sin red lo dice y no se pierde el motivo', (tester) async {
@@ -212,7 +212,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.textContaining('No hay conexión'), findsOneWidget);
       expect(find.text('Motivo suficientemente largo'), findsOneWidget);
-      expect(find.text('Contrato rescindido'), findsNothing);
+      expect(find.text('Trabajo rescindido'), findsNothing);
     });
 
     testWidgets('«Volver» cierra sin rescindir', (tester) async {
@@ -236,7 +236,7 @@ void main() {
       tester,
     ) async {
       await abrir(tester, 8);
-      expect(find.text('Contrato finalizado'), findsOneWidget);
+      expect(find.text('Trabajo finalizado'), findsOneWidget);
       expect(find.byKey(const ValueKey('calificar-cliente')), findsOneWidget);
       expect(find.byKey(const ValueKey('rescindir-contrato')), findsNothing);
       expect(find.byKey(const ValueKey('pasar-en-trabajo')), findsNothing);

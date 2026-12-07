@@ -76,7 +76,7 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
       // Los servicios adjudicados se presentan como contratos, sin avance.
-      expect(find.text('Contrato en ejecución'), findsWidgets);
+      expect(find.text('Trabajo en marcha'), findsWidgets);
 
       await tester.tap(find.text('Perfil').last);
       await tester.pump();

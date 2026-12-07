@@ -1205,7 +1205,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get inicioCompararOfertas => 'Comparar ofertas';
 
   @override
-  String get inicioVerContrato => 'Ver contrato';
+  String get inicioVerContrato => 'Ver trabajo';
 
   @override
   String get inicioCalificar => 'Calificar';
@@ -1830,7 +1830,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get solicitudesVerLasOfertas => 'Ver las ofertas';
 
   @override
-  String get solicitudesVerSeguimientoChat => 'Ver contrato y chat';
+  String get solicitudesVerSeguimientoChat => 'Ver trabajo y chat';
 
   @override
   String get solicitudesCalificarOperador => 'Calificar al operador';
@@ -3700,7 +3700,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get proveedorEjecucionServicio => 'Servicio';
 
   @override
-  String get contratosErrorTitulo => 'No pudimos leer tus contratos';
+  String get contratosErrorTitulo => 'No pudimos leer tus trabajos';
 
   @override
   String get contratosErrorDetalle =>
@@ -3708,7 +3708,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get contratosErrorSinRed =>
-      'Necesitamos señal para ver tus contratos. Conéctate y vuelve a intentarlo.';
+      'Necesitamos señal para ver tus trabajos. Conéctate y vuelve a intentarlo.';
 
   @override
   String get contratosActualizacionFallo =>
@@ -3766,7 +3766,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get proveedorEjecucionObservaciones => 'Observaciones';
 
   @override
-  String get contratoRescindidoEstado => 'Contrato rescindido';
+  String get contratoRescindidoEstado => 'Trabajo rescindido';
 
   @override
   String get contratoElAcuerdo => 'Lo acordado';
@@ -3779,7 +3779,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get contratoAcuerdoEnPersona =>
-      'Cómo y cuándo se trabaja el lote lo acuerdas en persona con el cliente. Agrocom registra el contrato, no acompaña el trabajo.';
+      'Cómo y cuándo se trabaja el lote lo acuerdas en persona con el cliente. Agrocom registra lo acordado, no acompaña el trabajo.';
 
   @override
   String get contratoPasarEnTrabajo => 'Pasar a «En trabajo»';
@@ -3789,10 +3789,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'Estás en «En trabajo»: no recibes notificaciones de nuevas solicitudes hasta que vuelvas a «Disponible».';
 
   @override
-  String get contratoRescindir => 'Rescindir contrato';
+  String get contratoRescindir => 'Rescindir trabajo';
 
   @override
-  String get contratoRescindirTitulo => '¿Rescindir el contrato?';
+  String get contratoRescindirTitulo => '¿Rescindir el trabajo?';
 
   @override
   String get contratoRescindirAviso =>
@@ -3816,7 +3816,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get contratoRescindidoAviso =>
-      'Rescindiste el contrato. Ya puedes calificar al cliente.';
+      'Rescindiste el trabajo. Ya puedes calificar al cliente.';
 
   @override
   String get contratoSinRed =>
@@ -3828,7 +3828,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get contratoNoPermiteRescindir =>
-      'Este contrato ya no se puede rescindir. Vuelve a la lista de servicios y actualiza.';
+      'Este trabajo ya no se puede rescindir. Vuelve a la lista de servicios y actualiza.';
 
   @override
   String get contratoCalificarCliente => 'Calificar al cliente';
@@ -3860,8 +3860,8 @@ class AppLocalizationsEs extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       cantidad,
       locale: localeName,
-      other: '$cantidad contratos en ejecución',
-      one: '1 contrato en ejecución',
+      other: '$cantidad trabajos en marcha',
+      one: '1 trabajo en marcha',
     );
     return '$_temp0';
   }
@@ -4771,11 +4771,11 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get capacidadesOperadorSinSenal =>
-      'Habla con el cliente por el chat y consulta los datos de tu contrato.';
+      'Habla con el cliente por el chat y consulta los datos de tu trabajo.';
 
   @override
   String get capacidadesOperadorRegistro =>
-      'Pasa a «En trabajo» a mano y rescinde el contrato si hace falta.';
+      'Pasa a «En trabajo» a mano y rescinde el trabajo si hace falta.';
 
   @override
   String get capacidadesOperadorCalificaciones =>
@@ -4801,7 +4801,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get capacidadesClienteSeguir =>
-      'Habla con el operador por el chat y consulta tu contrato.';
+      'Habla con el operador por el chat y sigue tu trabajo.';
 
   @override
   String get capacidadesClienteCalificar => 'Califica al operador al terminar.';
@@ -5631,7 +5631,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get avisosCanalOfertasDetalle =>
-      'Precios que recibes, respuestas, adjudicaciones y el cierre del contrato';
+      'Precios que recibes, respuestas, adjudicaciones y el cierre del trabajo';
 
   @override
   String get avisosCanalMensajes => 'Mensajes';
@@ -6664,7 +6664,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get serviciosFiltroVacioEnCursoDetalle =>
-      'Cuando el cliente te elija, el contrato aparece aquí con sus datos.';
+      'Cuando el cliente te elija, el trabajo aparece aquí con sus datos.';
 
   @override
   String get serviciosFiltroVacioTerminados =>
@@ -6672,19 +6672,19 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get serviciosFiltroVacioTerminadosDetalle =>
-      'Cuando un contrato termina o se rescinde, queda aquí.';
+      'Cuando un trabajo termina o se rescinde, queda aquí.';
 
   @override
-  String get seguimientoContratoEnEjecucion => 'Contrato en ejecución';
+  String get seguimientoContratoEnEjecucion => 'Trabajo en marcha';
 
   @override
-  String get seguimientoContratoAdjudicado => 'Contrato adjudicado';
+  String get seguimientoContratoAdjudicado => 'Trabajo adjudicado';
 
   @override
   String get seguimientoTrabajoTerminado => 'Trabajo terminado';
 
   @override
-  String get seguimientoContratoRescindido => 'Contrato rescindido';
+  String get seguimientoContratoRescindido => 'Trabajo rescindido';
 
   @override
   String seguimientoPeriodoAcordado(String desde, String hasta) {
@@ -6731,7 +6731,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get seguimientoAccionTerminado => 'Trabajo terminado';
 
   @override
-  String get seguimientoAccionRescindir => 'Rescindir contrato';
+  String get seguimientoAccionRescindir => 'Rescindir trabajo';
 
   @override
   String get seguimientoConfirmarTerminadoTitulo => '¿El trabajo ya terminó?';
@@ -6744,7 +6744,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get seguimientoConfirmarTerminadoSi => 'Sí, terminó';
 
   @override
-  String get seguimientoRescindirTitulo => 'Rescindir contrato';
+  String get seguimientoRescindirTitulo => 'Rescindir trabajo';
 
   @override
   String get seguimientoRescindirAviso =>
@@ -6773,12 +6773,12 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String seguimientoRescindidoPorTi(String motivo) {
-    return 'Rescindiste este contrato: $motivo';
+    return 'Rescindiste este trabajo: $motivo';
   }
 
   @override
   String seguimientoRescindidoPorOperador(String motivo) {
-    return 'El operador rescindió este contrato: $motivo';
+    return 'El operador rescindió este trabajo: $motivo';
   }
 
   @override
@@ -6787,17 +6787,17 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get seguimientoAccionNoPermitida =>
-      'Este contrato ya no admite esta acción. Mira su estado actualizado.';
+      'Este trabajo ya no admite esta acción. Mira su estado actualizado.';
 
   @override
   String get seguimientoAccionFallo =>
       'No pudimos completar la acción. Vuelve a intentarlo en un momento.';
 
   @override
-  String get seguimientoContrato => 'Contrato';
+  String get seguimientoContrato => 'Trabajo';
 
   @override
-  String get seguimientoContrato2 => 'el contrato';
+  String get seguimientoContrato2 => 'el trabajo';
 
   @override
   String get seguimientoCalificacionHito => 'Calificación';

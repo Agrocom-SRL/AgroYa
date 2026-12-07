@@ -170,7 +170,7 @@ class _CondicionesCampoVitrinaState extends State<CondicionesCampoVitrina> {
                     const NotaTecnicaCampo(
                       texto:
                           'Ráfagas (km/h) y dirección del viento no están en '
-                          'el contrato: ráfagas es un pedido del 13/9/2026 '
+                          'la API: ráfagas es un pedido del 13/9/2026 '
                           'pendiente del lado agrocom-api, no se captura.',
                     ),
                   ],

@@ -258,12 +258,12 @@ void main() {
         expect(
           find.descendant(
             of: destacada,
-            matching: find.text('Contrato en ejecución'),
+            matching: find.text('Trabajo en marcha'),
           ),
           findsOneWidget,
         );
         expect(
-          find.descendant(of: destacada, matching: find.text('Ver contrato')),
+          find.descendant(of: destacada, matching: find.text('Ver trabajo')),
           findsOneWidget,
         );
         expect(find.byKey(const Key('inicio-solicitar')), findsOneWidget);
@@ -477,13 +477,13 @@ void main() {
       expect(find.byType(CalificacionesPantalla), findsOneWidget);
     });
 
-    testWidgets('«Ver contrato» abre el contrato de la solicitud', (
+    testWidgets('«Ver trabajo» abre el trabajo de la solicitud', (
       tester,
     ) async {
       prepararTelefono(tester);
       await _abrir(tester, InicioControlado.fijo(_resumenDemo()));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Ver contrato'));
+      await tester.tap(find.text('Ver trabajo'));
       await tester.pump();
       await tester.pump(const Duration(seconds: 1));
       expect(find.byType(SeguimientoPantalla), findsOneWidget);

@@ -26,7 +26,7 @@ class AccionesContratoDemo implements AccionesContratoRepositorio {
     if (sinRed) throw const SinConexion();
     if (rescindidos.containsKey(solicitudId)) {
       throw const OperacionRechazada(
-        'Este contrato ya no se puede rescindir.',
+        'Este trabajo ya no se puede rescindir.',
         codigo: 409,
         motivo: 'estado_no_permite_rescindir',
       );

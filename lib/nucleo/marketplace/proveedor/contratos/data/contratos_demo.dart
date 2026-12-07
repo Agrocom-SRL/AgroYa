@@ -96,7 +96,7 @@ class ContratosDemo implements ContratosRepositorio {
     if (latencia > Duration.zero) await Future<void>.delayed(latencia);
     if (sinRed) throw const SinConexion();
     if (conError) {
-      throw const OperacionRechazada('No pudimos leer tus contratos.');
+      throw const OperacionRechazada('No pudimos leer tus trabajos.');
     }
     return List.unmodifiable(_contratos);
   }

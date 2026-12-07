@@ -369,7 +369,7 @@ void main() {
       tester,
     ) async {
       await abrir(tester, '4102');
-      expect(find.text('Ver contrato y chat'), findsOneWidget);
+      expect(find.text('Ver trabajo y chat'), findsOneWidget);
       expect(find.text('Marcelo Roca Vaca'), findsOneWidget);
       await tester.tap(find.byKey(const ValueKey('ver-seguimiento')));
       await asentar(tester, veces: 10);
@@ -836,6 +836,47 @@ void main() {
       );
     });
 
+    testWidgets(
+      'el historial del servidor que ya trae la oferta actual no repite la ronda',
+      (tester) async {
+        final almacen = almacenDePrueba();
+        final previa = almacen.contraofertar(
+          almacen.ofertaPorId('of-4101-b')!,
+          AutorOferta.cliente,
+          Decimal.parse('100'),
+        );
+        // Como la arma `mapeo_solicitud.dart`: el `historial` del comparador
+        // incluye la oferta vigente.
+        OfertaRecibida conRonda(List<OfertaRecibida> ronda) => OfertaRecibida(
+          id: 'of-servidor',
+          solicitudId: previa.solicitudId,
+          numero: 3,
+          autor: AutorOferta.proveedor,
+          precioHa: Decimal.parse('104'),
+          montoEstimado: previa.montoEstimado,
+          estado: EstadoOferta.vigente,
+          proveedor: previa.proveedor,
+          ronda: ronda,
+        );
+        final actual = conRonda([...previa.ronda, previa, conRonda(const [])]);
+        almacen
+          ..rechazarOferta(previa)
+          ..agregarOferta(actual);
+        await abrirOfertas(tester, almacen: almacen);
+        await tester.tap(find.byKey(const ValueKey('ver-oferta-of-servidor')));
+        await asentar(tester);
+        expect(tester.takeException(), isNull);
+        final historial = find.byKey(const ValueKey('historial-of-servidor'));
+        expect(
+          find.descendant(
+            of: historial,
+            matching: find.byKey(const ValueKey('historial-ronda-3')),
+          ),
+          findsOneWidget,
+        );
+      },
+    );
+
     testWidgets('una oferta retirada mientras decidía se explica', (
       tester,
     ) async {
@@ -988,7 +1029,7 @@ void main() {
       tester,
     ) async {
       await abrir(tester, '4102');
-      expect(find.text('Contrato en ejecución'), findsWidgets);
+      expect(find.text('Trabajo en marcha'), findsWidgets);
       expect(find.text('Marcelo Roca Vaca'), findsOneWidget);
       expect(find.byKey(const ValueKey('operador-contacto')), findsOneWidget);
       expect(find.byKey(const ValueKey('operador-dron')), findsOneWidget);
@@ -1006,13 +1047,13 @@ void main() {
       expect(find.byKey(const ValueKey('foto-f1')), findsNothing);
     });
 
-    testWidgets('adjudicada antes de la fecha es «Contrato adjudicado»', (
+    testWidgets('adjudicada antes de la fecha es «Trabajo adjudicado»', (
       tester,
     ) async {
       final almacen = almacenDePrueba();
       almacen.adjudicar(almacen.ofertaPorId('of-4101-a')!);
       await abrir(tester, '4101', existente: almacen);
-      expect(find.text('Contrato adjudicado'), findsOneWidget);
+      expect(find.text('Trabajo adjudicado'), findsOneWidget);
       expect(find.byKey(const ValueKey('trabajo-terminado')), findsOneWidget);
     });
 
@@ -1038,7 +1079,7 @@ void main() {
       expect(almacen.porId('4102')!.estado, EstadoSolicitud.enEjecucion);
     });
 
-    testWidgets('«Rescindir contrato» pide un motivo de al menos 10 letras', (
+    testWidgets('«Rescindir trabajo» pide un motivo de al menos 10 letras', (
       tester,
     ) async {
       final almacen = await abrir(tester, '4102');
@@ -1117,7 +1158,7 @@ void main() {
       almacen.sinRed = false;
       await tester.tap(find.text('Reintentar ahora'));
       await asentar(tester);
-      expect(find.text('Contrato en ejecución'), findsWidgets);
+      expect(find.text('Trabajo en marcha'), findsWidgets);
     });
   });
 
@@ -1143,7 +1184,7 @@ void main() {
       await asentar(tester);
       expect(
         find.textContaining(
-          'El operador rescindió este contrato: Se dañó el dron y no hay repuesto',
+          'El operador rescindió este trabajo: Se dañó el dron y no hay repuesto',
         ),
         findsOneWidget,
       );

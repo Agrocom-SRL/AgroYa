@@ -19,7 +19,7 @@ Clasificación: **A** = existe y se re-estiliza · **B** = existe con otra estru
 | 07 | Publicar lote | `cliente/solicitar/presentation/solicitar_pantalla.dart`, `pasos_solicitud.dart`, `mapa_solicitud.dart` | B | Flujo por pasos propio (ADR 0014); falta miniatura del mapa con stepper de precio y total estimado |
 | 08 | Detalle de la solicitud | `cliente/solicitudes/presentation/solicitud_detalle_pantalla.dart` | A | Mapa a sangre con hoja inferior |
 | 09 | Comparar ofertas | `cliente/ofertas/presentation/ofertas_pantalla.dart` | B | Existe la lista; faltan el ticket de pedido y los post-its |
-| 10 | Contrato en ejecución | `cliente/seguimiento/presentation/seguimiento_pantalla.dart` | A | Operador, contacto, dron, monto acordado, periodo, «Trabajo terminado» y «Rescindir contrato» (ADR 0030) |
+| 10 | Contrato en ejecución | `cliente/seguimiento/presentation/seguimiento_pantalla.dart` | A | Operador, contacto, dron, monto acordado, periodo, «Trabajo terminado» y «Rescindir trabajo» (ADR 0030) |
 | 11 | Chat | `cliente/seguimiento/presentation/chat_pantalla.dart` (operador: `proveedor/negociacion/presentation/chat_pantalla.dart`) | A | Burbuja con foto y evento de sistema |
 | 12 | Monto a pagar | `cliente/comun/presentation/hoja_precio.dart` | B | Hoy es una hoja; el diseño es pantalla con ticket del monto acordado |
 | 13 | Calificar | `cliente/calificar/presentation/hoja_calificar.dart` | B | Hoy es una hoja; el diseño es pantalla con avatar y chips de atributos |

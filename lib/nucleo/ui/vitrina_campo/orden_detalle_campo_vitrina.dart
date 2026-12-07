@@ -75,7 +75,7 @@ class OrdenDetalleCampoVitrina extends StatelessWidget {
                         ),
                         const SizedBox(height: 6),
                         Text(
-                          'Contrato 118 · emitida 2026-09-10 · vigente',
+                          'Trabajo 118 · emitido 2026-09-10 · vigente',
                           style: TipografiaCampo.cuerpoSecundario,
                         ),
                         const SizedBox(height: 16),

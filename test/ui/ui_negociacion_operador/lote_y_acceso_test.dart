@@ -78,7 +78,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 50));
   }
 
-  group('Contratos del equipo', () {
+  group('Trabajos del equipo', () {
     for (final (tamano, escala) in matriz) {
       testWidgets('la lista se lee completa en ${sufijo(tamano, escala)}', (
         tester,
@@ -107,8 +107,8 @@ void main() {
         dependencias: entorno.dependencias,
       );
       await esperar(tester);
-      expect(find.text('Contrato en ejecución'), findsNWidgets(2));
-      expect(find.text('Contrato finalizado'), findsOneWidget);
+      expect(find.text('Trabajo en marcha'), findsNWidgets(2));
+      expect(find.text('Trabajo finalizado'), findsOneWidget);
       expect(find.textContaining('51,2', findRichText: true), findsNothing);
       expect(find.textContaining('%', findRichText: true), findsNothing);
     });
@@ -125,14 +125,14 @@ void main() {
         dependencias: sinRed.dependencias,
       );
       await esperar(tester);
-      expect(find.text('No pudimos leer tus contratos'), findsOneWidget);
+      expect(find.text('No pudimos leer tus trabajos'), findsOneWidget);
       expect(find.textContaining('Necesitamos señal'), findsOneWidget);
-      expect(find.text('Contrato en ejecución'), findsNothing);
+      expect(find.text('Trabajo en marcha'), findsNothing);
       sinRed.contratosDemo.sinRed = false;
       await tester.tap(find.text('Reintentar ahora'));
       await esperar(tester);
-      expect(find.text('No pudimos leer tus contratos'), findsNothing);
-      expect(find.text('Contrato en ejecución'), findsNWidgets(2));
+      expect(find.text('No pudimos leer tus trabajos'), findsNothing);
+      expect(find.text('Trabajo en marcha'), findsNWidgets(2));
     });
 
     testWidgets('un error del servidor lo dice y deja reintentar', (
@@ -147,7 +147,7 @@ void main() {
         dependencias: conError.dependencias,
       );
       await esperar(tester);
-      expect(find.text('No pudimos leer tus contratos'), findsOneWidget);
+      expect(find.text('No pudimos leer tus trabajos'), findsOneWidget);
       expect(find.textContaining('Algo falló'), findsOneWidget);
       expect(find.text('Reintentar ahora'), findsOneWidget);
     });
@@ -169,7 +169,7 @@ void main() {
         find.byKey(const ValueKey('servicios-actualizacion-fallo')),
         findsOneWidget,
       );
-      expect(find.text('Contrato en ejecución'), findsNWidgets(2));
+      expect(find.text('Trabajo en marcha'), findsNWidgets(2));
     });
 
     testWidgets('sin servicios, el vacío explica cuándo aparecerán', (
@@ -194,7 +194,7 @@ void main() {
     });
   });
 
-  group('Contrato', () {
+  group('Trabajo', () {
     Future<void> abrir(
       WidgetTester tester,
       int id, {
