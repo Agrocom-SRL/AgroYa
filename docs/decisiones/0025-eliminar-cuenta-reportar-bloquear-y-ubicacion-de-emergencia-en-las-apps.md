@@ -35,7 +35,7 @@ Las dos tiendas exigen a toda app con cuentas: eliminar la cuenta desde la app, 
 
 ### 4. Mapa
 
-19. El mapa usa hoy teselas públicas de OpenStreetMap, que no son una base para una app publicada. Cuál es la alternativa es una **decisión del dueño** (tres opciones en `tiendas-y-privacidad.md`, 1.12); la app mantiene la atribución y el `User-Agent`, y una clave de proveedor, si la hay, entra por `--dart-define-from-file`.
+19. Todos los mapas de las dos apps usan Google Maps (`google_maps_flutter`), con una clave por plataforma que vive fuera de git (`docs/seguridad/claves-google-maps.md`); Google Maps se declara como tercero en las fichas de las tiendas. `flutter_map` con teselas de OpenStreetMap queda solo como respaldo cuando el build no trae clave, con su atribución y su `User-Agent`.
 
 ## Alternativas descartadas
 

@@ -83,7 +83,7 @@ Reglas:
 - El texto sobre un acento va en `on*` a opacidad completa. No apagues el texto con alpha.
 - `text2` claro vale `#5F6C65` (el handoff traía `#68756D`, 4,4:1 sobre `bg`): AA sobre `bg`, `surface` y `surface2`.
 - Los tonos vivos de error, info y ámbar son rellenos; como texto se usa la variante `on*Container` (`error`, `info`, `alerta` de la paleta).
-- En mapas: verde = lote abierto o sano, ámbar = requiere atención o vence hoy. Aplica siempre el overlay `map-dim` para que se lean los pines.
+- En mapas: verde = lote abierto o sano, ámbar = requiere atención o vence hoy. Todos los mapas son de Google Maps con un estilo derivado de la paleta (desaturado, sin lugares de interés ni transporte; el mapa de solicitudes del operador además sin nombres de localidades ni rutas), que hace de `map-dim` para que se lean los pines. Sobre el respaldo `flutter_map` (sin clave de Google Maps) se aplica el overlay `map-dim`.
 
 ### Nombres en el código
 
@@ -183,7 +183,7 @@ Escala del cliente (sin color: lo pone la paleta): `saludo` 24/800, `tituloPagin
 - Fotos decorativas del cliente (`ImagenesCampo`): `dronMontana` en la tarjeta destacada del inicio y en la confirmación de una solicitud publicada y una foto por cultivo (`ImagenesCampo.deCultivo`) en «Mis campos», en las tarjetas de Propiedades y en la propiedad de cada paso de «Publicar solicitud» y de su confirmación. Los productos no llevan foto: van con ícono. Procedencia en `assets/imagenes/FUENTES.md`.
 - **Saludo con avatar** (`SaludoConAvatarCampo`, igual en las dos apps): `[avatar] [«Buenas tardes» / «Hola, Hugo»] … [campana]`. La franja va en el texto principal de la paleta y el nombre en `acentoTexto` (el verde de marca; en oscuro y modo campo su variante clara `acentoHoja`, que sobre el fondo y el velo del mapa pasa 4,5:1; la prueba del componente lo comprueba), los dos con la sombra o el halo de `SaludoSobreMapaCampo.sombras`. El avatar (`AvatarCuenta`) mide 48 con área táctil de 48 (cliente) o 56 (operador); toca el perfil y se anuncia «Tu perfil», y sin navegación es decorativo. Es siempre un avatar de avataaars (`AvataaarsCuenta`), nunca la foto de perfil, fijo por cuenta y de hombre (cabello corto o gorro: `ShortHair*`, `Hat`, `WinterHat2`, `NoHair`; barba `Blank`, `BeardLight`, `BeardMedium` o `MoustacheFancy`; nunca `LongHair*` ni hijab): sus rasgos salen de un hash (FNV-1a) del id de la cuenta, la URL de `avataaars.io` lleva solo esos rasgos, nunca un dato personal, y jamás la selfie ni el documento de la verificación. Se descarga con `flutter_svg` mientras las iniciales de `AvatarFoto` quedan debajo (carga, sin red o error); las pruebas inyectan la fuente con `FuenteAvatarAmbito`.
 - Avatares de la demo: `avatarDemo(nombre)` (`lib/nucleo/marketplace/demo/avatar_demo.dart`) arma una URL de unavatar.io con un identificador inventado y un respaldo ilustrado de DiceBear; solo en datos demo, nunca en código de red. Sin foto, `AvatarFoto` muestra las iniciales en green-100/green-900.
-- Los mapas usan el SDK del proyecto; la captura satelital del handoff es solo de demo.
+- Los mapas usan Google Maps (`mapa_google_campo.dart`: estilo, pines como mapas de bits pintados con los tokens, encuadre y zoom del `AmbitoMapaCampo`); `flutter_map` es solo el respaldo sin clave. La captura satelital del handoff es solo de demo.
 
 ## 9. Evitar
 - Aspecto de app de jardinería o infantil, exceso de amarillo, fondos verdes completos.

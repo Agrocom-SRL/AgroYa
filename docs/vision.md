@@ -86,7 +86,7 @@ Lo que Google Play y la App Store exigen sobre privacidad, eliminación de cuent
 - **Reportar y bloquear en el chat.** Reportar un mensaje, la conversación o una foto abre un reclamo de conducta que soporte atiende leyendo solo lo reportado; bloquear cierra el chat y la negociación y oculta las solicitudes del otro, sin romper un servicio adjudicado.
 - Textos de propósito de cámara, fotos, ubicación y notificaciones por flavor, con una explicación previa dentro de la app, y permisos de Android por flavor (el cliente no usa ubicación); el detalle está en [seguridad/permisos.md](seguridad/permisos.md).
 - Enlaces a los términos y la privacidad en el registro y en los ajustes, contacto de soporte visible y declaración de mayoría de edad (18 años).
-- Manifiesto de privacidad de iOS, teselas del mapa y push, que son terceros que hay que declarar. Sign in with Apple no aplica.
+- Manifiesto de privacidad de iOS, Google Maps y push, que son terceros que hay que declarar. Sign in with Apple no aplica.
 - Declaraciones de Data safety y App Privacy para cada app.
 - Antes de enviar: dominio, HTTPS y las páginas públicas `/terminos`, `/privacidad` y `/eliminar-cuenta`, trabajo de infraestructura del dueño con su lista de verificación en «Antes de publicar en las tiendas».
 
@@ -124,4 +124,4 @@ Lo que Google Play y la App Store exigen sobre privacidad, eliminación de cuent
 | El cliente y el proveedor se registran solos, se verifican (selfie con cámara y documento) y el admin aprueba cada cuenta | Se entra y se ve la app sin frenar el alta, pero no se negocia con terrenos, dinero y drones ajenos sin saber que la persona existe |
 | Una cuenta por app y una persona con a lo sumo una cuenta de cada tipo | Son dos apps; evita cuentas repetidas de la misma persona y que la persona se contrate a sí misma sin verlo |
 | El auxiliar no es usuario de la app (ADR 0021) | No hay trabajo propio que justifique una app ni un selector de rol |
-| El mapa usa `flutter_map` con teselas abiertas de OpenStreetMap solo mientras dura la beta; para publicar, el dueño decide el proveedor de teselas (ADR 0025, punto 17) | Evita gestionar una clave de mapas en la primera versión; las teselas públicas no son base para una app publicada |
+| Todos los mapas de las dos apps usan Google Maps; `flutter_map` con teselas de OpenStreetMap es solo el respaldo cuando el build no trae clave (ADR 0019, ADR 0025 punto 19) | Cartografía mantenida y apta para publicar; la clave vive fuera de git y, sin ella, los mapas siguen funcionando |
