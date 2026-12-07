@@ -98,6 +98,19 @@ void main() {
     expect(_icono(Icons.my_location_rounded), findsOneWidget);
   });
 
+  testWidgets('el lector lee el botón con su estado en un solo nodo', (
+    tester,
+  ) async {
+    final semantica = tester.ensureSemantics();
+    await _montar(tester);
+    await _tocar(tester);
+    final datos = tester.getSemantics(find.byKey(_boton)).getSemanticsData();
+    expect(datos.tooltip, 'Usar mi ubicación');
+    expect(datos.value, 'Mapa centrado en tu ubicación');
+    expect(datos.flagsCollection.isButton, isTrue);
+    semantica.dispose();
+  });
+
   testWidgets('sin preguntar: explica el motivo antes del aviso del sistema '
       'y, al continuar, centra', (tester) async {
     final p = await _montar(tester, inicial: EstadoPermiso.denegado);

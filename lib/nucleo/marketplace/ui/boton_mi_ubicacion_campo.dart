@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
@@ -13,6 +11,7 @@ import '../../ui/paleta_campo.dart';
 import '../../ui/tokens_campo.dart';
 import '../dominio/geo.dart';
 import 'ambito_mapa_campo.dart';
+import 'boton_circular_mapa_campo.dart';
 import 'mapa_google_campo.dart';
 
 /// Cómo está «Usar mi ubicación».
@@ -31,11 +30,8 @@ enum _EstadoMiUbicacion {
 }
 
 /// Botón flotante «Usar mi ubicación» (como el de Google Maps, con los
-/// tokens de AgroYa): un círculo de 48 en el cliente y 56 en el operador
-/// ([visibleDe]; en el modo campo responde en 72 alrededor) en
-/// `superficieElevada`, con el borde de tarjeta y la sombra de
-/// `ElevacionCampo` nivel 2, y la mira (`my_location`) en el color del
-/// texto. Va abajo a la derecha del mapa, alineado con los demás controles.
+/// tokens de AgroYa, `BotonCircularMapaCampo`) con la mira (`my_location`)
+/// en el color del texto. Va abajo a la derecha del mapa, alineado con los demás controles.
 ///
 /// Al tocarlo pide el permiso en ese momento (`asegurarPermiso`: primero el
 /// motivo, después el aviso del sistema; denegado para siempre lleva a los
@@ -59,11 +55,6 @@ class BotonMiUbicacionCampo extends StatefulWidget {
 
   /// Lado del área de toque: 48 en el cliente, 56 o 72 en el operador.
   final double lado;
-
-  /// Lado visible del círculo para un área de toque de [lado]: hasta 56
-  /// (guantes); más allá crece solo el área invisible alrededor.
-  static double visibleDe(double lado) =>
-      math.min(lado, ObjetivoTactilCampo.guantes);
 
   /// Zoom al centrar.
   final double zoom;
@@ -162,50 +153,20 @@ class _BotonMiUbicacionCampoState extends State<BotonMiUbicacionCampo> {
         color: paleta.textoSecundario,
       ),
     };
-    return Semantics(
-      liveRegion: true,
-      value: switch (_estado) {
+    return BotonCircularMapaCampo(
+      anunciarCambios: true,
+      valor: switch (_estado) {
         _EstadoMiUbicacion.buscando => l10n.permisosMiUbicacionBuscando,
         _EstadoMiUbicacion.ubicado => l10n.permisosMiUbicacionCentrado,
         _ => null,
       },
-      child: SizedBox.square(
-        dimension: widget.lado,
-        child: Stack(
-          alignment: Alignment.center,
-          children: [
-            SizedBox.square(
-              dimension: BotonMiUbicacionCampo.visibleDe(widget.lado),
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  color: paleta.superficieElevada,
-                  shape: BoxShape.circle,
-                  border: Border.all(color: paleta.bordeTarjeta),
-                  boxShadow: ElevacionCampo.sombras(paleta, 2),
-                ),
-              ),
-            ),
-            IconButton(
-              key: const ValueKey('mapa-mi-ubicacion'),
-              tooltip: l10n.permisosMiUbicacion,
-              iconSize: ControlFlotanteCampo.icono,
-              style: IconButton.styleFrom(
-                fixedSize: Size.square(widget.lado),
-                minimumSize: Size.square(widget.lado),
-                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                padding: EdgeInsets.zero,
-              ),
-              onPressed: buscando ? null : _usar,
-              icon: AnimatedSwitcher(
-                duration: MovimientoCampo.duracion(
-                  context,
-                  MovimientoCampo.rapida,
-                ),
-                child: KeyedSubtree(key: ValueKey(_estado), child: icono),
-              ),
-            ),
-          ],
-        ),
+      clave: const ValueKey('mapa-mi-ubicacion'),
+      lado: widget.lado,
+      tooltip: l10n.permisosMiUbicacion,
+      onPressed: buscando ? null : _usar,
+      icono: AnimatedSwitcher(
+        duration: MovimientoCampo.duracion(context, MovimientoCampo.rapida),
+        child: KeyedSubtree(key: ValueKey(_estado), child: icono),
       ),
     );
   }
