@@ -84,7 +84,7 @@ Lo que Google Play y la App Store exigen sobre privacidad, eliminación de cuent
 
 - **«Eliminar mi cuenta»** dentro de cada app (Perfil, Privacidad y datos): contraseña y código al correo de respaldo, 7 días para arrepentirse, anonimización de los datos personales en el servidor y una página web para quien no puede entrar. Se conservan, declarados, la selfie y el documento 90 días (12 meses con antecedentes), un registro mínimo antifraude y los servicios y calificaciones sin datos identificables.
 - **Reportar y bloquear en el chat.** Reportar un mensaje, la conversación o una foto abre un reclamo de conducta que soporte atiende leyendo solo lo reportado; bloquear cierra el chat y la negociación y oculta las solicitudes del otro, sin romper un servicio adjudicado.
-- Textos de propósito de cámara, fotos, ubicación y notificaciones por flavor, con una explicación previa dentro de la app, y permisos de Android por flavor (el cliente no usa ubicación); el detalle está en [seguridad/permisos.md](seguridad/permisos.md).
+- Textos de propósito de cámara, fotos, ubicación y notificaciones por flavor, con una explicación previa dentro de la app, y permisos de Android por flavor (los dos piden la ubicación solo mientras se usa, para «Usar mi ubicación»); el detalle está en [seguridad/permisos.md](seguridad/permisos.md).
 - Enlaces a los términos y la privacidad en el registro y en los ajustes, contacto de soporte visible y declaración de mayoría de edad (18 años).
 - Manifiesto de privacidad de iOS, Google Maps y push, que son terceros que hay que declarar. Sign in with Apple no aplica.
 - Declaraciones de Data safety y App Privacy para cada app.
