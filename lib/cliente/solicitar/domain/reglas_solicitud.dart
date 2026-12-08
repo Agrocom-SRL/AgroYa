@@ -110,6 +110,11 @@ abstract final class ReglasSolicitud {
     return null;
   }
 
+  /// Precio por hectárea con el que arranca el formulario (Bs 100); el
+  /// cliente lo ajusta. Es solo un punto de partida: no lo valida ni lo
+  /// envía por sí mismo.
+  static final Decimal precioInicialPorHectarea = Decimal.fromInt(100);
+
   /// Interpreta lo que el cliente escribió como precio por hectárea («120»
   /// o «118,50»). Nunca pasa por `double`.
   static Decimal? parsearPrecio(String texto) => parsearHectareas(texto);
