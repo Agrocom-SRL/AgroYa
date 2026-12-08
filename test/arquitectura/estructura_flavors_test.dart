@@ -25,9 +25,14 @@ const _funciones = <String, Set<String>>{
     'solicitar',
     'solicitudes',
   },
-  // Las features del operador viven hoy en nucleo/marketplace/proveedor/
-  // (ver _pendientesDeMover); al moverlas se declaran aquí.
-  'operador': <String>{},
+  'operador': {
+    'acceso',
+    'contratos',
+    'cuenta',
+    'dron',
+    'negociacion',
+    'perfil',
+  },
 };
 
 /// Excepciones actuales, con su motivo. Se vacían al reorganizar.
@@ -38,10 +43,11 @@ const _excepciones = <String, Set<String>>{
   'operador': <String>{},
 };
 
-/// Archivos sueltos permitidos en la raíz del flavor.
+/// Archivos sueltos permitidos en la raíz del flavor (la raíz de la app vive
+/// en `app/`).
 const _archivosRaiz = <String, Set<String>>{
-  'cliente': {'app_cliente.dart'},
-  'operador': {'app_operador_demo.dart'},
+  'cliente': {'README.md'},
+  'operador': {'README.md'},
 };
 
 String _nombre(FileSystemEntity e) =>
