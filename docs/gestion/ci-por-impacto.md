@@ -108,7 +108,7 @@ Poner la etiqueta `full-ci` al PR dispara de nuevo el CI en modo completo.
 
 ## Otros jobs
 
-`build-android` y `build-ios` (informativos, no requeridos) corren en modo completo o cuando el diff toca `android/`, `assets/`, `pubspec*` o los `lib/main_*.dart` y `flavor.dart`.
+`build-android` y `build-ios` (un job por flavor, informativos, no requeridos) **no corren** en PR, push ni en el nocturno: el proyecto está en desarrollo y el dueño decidió no gastar minutos de CI en compilar la app (decisión del 2026-12-08). Los jobs siguen definidos en `ci.yml` con una condición `if:` y solo se habilitan a mano: *Actions > CI > Run workflow* con `builds` en `true` (por defecto `false`); aun así respetan el modo del selector (completo o diff que toca `android/`, `assets/`, `pubspec*`, `lib/main_*.dart` o `flavor.dart`). Para volver a activarlos en PR y nocturno, se quita del `if:` la condición `github.event_name == 'workflow_dispatch' && inputs.builds == true`. El agregador `flutter-tests` no depende de ellos, así que saltarlos no afecta la integración ni el auto-merge.
 
 `seguridad` (llama a `.github/workflows/seguridad.yml`: gitleaks, OSV-Scanner sobre `pubspec.lock`, cadena del pipeline y coherencia de los ADR) corre en todo PR, sin depender del selector, y entra al agregador `flutter-tests`: si falla, el PR no se integra (ADR 0031).
 
