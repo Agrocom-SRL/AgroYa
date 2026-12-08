@@ -48,6 +48,14 @@ class SeguimientoEstado {
 
 const _igual = Object();
 
+/// Terminado y con la calificación del cliente pendiente. Lo dice el
+/// servidor (`calificable`); la app no calcula el plazo.
+bool debePedirCalificacion(Solicitud? s) =>
+    s != null &&
+    s.estado == EstadoSolicitud.finalizada &&
+    s.calificable &&
+    s.puntajeDelCliente == null;
+
 /// El contrato de un servicio adjudicado: la solicitud con su operador y su
 /// precio acordado, más las acciones en línea «Trabajo terminado» y
 /// «Rescindir contrato». La pantalla lo vuelve a leer cuando el bus de cambios
@@ -62,6 +70,10 @@ class SeguimientoCubit extends Cubit<SeguimientoEstado> {
   final SolicitudesRepositorio _solicitudes;
   final String solicitudId;
   var _leyendo = false;
+
+  /// La calificación ya se ofreció (sola o a mano) en esta sesión de
+  /// pantalla: no vuelve a abrirse con cada recarga.
+  bool calificacionOfrecida = false;
 
   Future<void> cargar() async {
     if (state.solicitud == null) {

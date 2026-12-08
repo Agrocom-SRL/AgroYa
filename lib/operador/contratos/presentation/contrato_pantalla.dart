@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -38,6 +40,47 @@ class ContratoPantalla extends StatefulWidget {
 
 class _ContratoPantallaState extends State<ContratoPantalla> {
   late Contrato _contrato = widget.contrato;
+  late final AccionesContratoCubit _acciones = AccionesContratoCubit(
+    widget.contrato.id,
+  );
+
+  /// La calificación se ofrece sola una vez por sesión de pantalla.
+  bool _calificacionOfrecida = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _ofrecerCalificar());
+  }
+
+  @override
+  void dispose() {
+    unawaited(_acciones.close());
+    super.dispose();
+  }
+
+  /// Si el trabajo ya terminó y el servidor deja calificar al cliente, abre
+  /// la calificación (una sola vez, solo si esta es la ruta visible: no
+  /// encima de un diálogo ni de otra pantalla). «Atrás» deja en el trabajo.
+  void _ofrecerCalificar() {
+    if (!mounted || _calificacionOfrecida) return;
+    if (_contrato.estado != EstadoContrato.finalizado ||
+        !_contrato.puedeCalificarCliente) {
+      return;
+    }
+    if (ModalRoute.of(context)?.isCurrent != true) return;
+    _calificacionOfrecida = true;
+    unawaited(
+      Navigator.of(context).push<void>(
+        MaterialPageRoute<void>(
+          builder: (_) => CalificarClientePantalla(
+            solicitudId: _acciones.solicitudId,
+            alCalificar: _acciones.calificacionRegistrada,
+          ),
+        ),
+      ),
+    );
+  }
 
   /// El cliente pudo marcar «Trabajo terminado» o rescindir: se vuelve a leer
   /// el trabajo para habilitar «Calificar al cliente». Si falla, se queda
@@ -47,7 +90,10 @@ class _ContratoPantallaState extends State<ContratoPantalla> {
     if (repositorio == null) return;
     try {
       final nuevo = await repositorio.trabajoPorSolicitud(_contrato.id);
-      if (nuevo != null && mounted) setState(() => _contrato = nuevo);
+      if (nuevo != null && mounted) {
+        setState(() => _contrato = nuevo);
+        _ofrecerCalificar();
+      }
     } on FallaMarketplace {
       // Se conserva la última lectura.
     }
@@ -61,9 +107,7 @@ class _ContratoPantallaState extends State<ContratoPantalla> {
       alRecargar: (_) => _recargar(),
       child: MultiBlocProvider(
         providers: [
-          BlocProvider(
-            create: (context) => AccionesContratoCubit(_contrato.id),
-          ),
+          BlocProvider.value(value: _acciones),
           BlocProvider(
             create: (context) => DisponibilidadCubit(
               context.read<CuentaProveedorRepositorio>(),
