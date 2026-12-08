@@ -5,6 +5,7 @@
 import 'dart:io' show Platform;
 
 import 'package:agroya/l10n/app_localizations.dart';
+import 'package:agroya/nucleo/marketplace/dominio/dominio.dart';
 import 'package:agroya/nucleo/ui/componentes/componentes_campo.dart';
 import 'package:agroya/nucleo/ui/paleta_campo.dart';
 import 'package:agroya/nucleo/ui/tema_campo.dart';
@@ -21,7 +22,13 @@ final bool _conGoldens = Platform.isMacOS;
 const _chico = Size(360, 640);
 const _grande = Size(412, 915);
 
-SolicitudAbierta _solicitud(int id, {bool urgente = true}) => SolicitudAbierta(
+SolicitudAbierta _solicitud(
+  int id, {
+  bool urgente = true,
+  bool conFoto = false,
+  bool otroDepartamento = false,
+  int? dias,
+}) => SolicitudAbierta(
   id: id,
   hectareas: Decimal.parse('120'),
   precioHaPropuesto: Decimal.parse('85'),
@@ -29,6 +36,20 @@ SolicitudAbierta _solicitud(int id, {bool urgente = true}) => SolicitudAbierta(
   lugar: 'Ñuflo de Chávez, Santa Cruz',
   cultivo: 'Soya',
   urgente: urgente,
+  tipoAplicacion: 'Fungicida',
+  enOtroDepartamento: otroDepartamento,
+  diasParaLaFecha: dias,
+  terreno: conFoto
+      ? Lote(
+          id: 't',
+          nombre: 'Lote',
+          ubicacion: 'Santa Cruz',
+          cultivo: 'Soya',
+          hectareas: Decimal.parse('120'),
+          poligono: const [],
+          fotos: const [FotoTerreno(id: 1, url: 'https://ejemplo.test/f.jpg')],
+        )
+      : null,
   ventanaDesde: DateTime(2026, 12, 15),
   ventanaHasta: DateTime(2026, 12, 20),
 );
@@ -53,6 +74,7 @@ void main() {
     required ModoVisualCampo modo,
     Size tamano = _grande,
     double escala = 1.0,
+    bool esperar = true,
     ValueChanged<RespuestaAlarma>? alResponder,
   }) async {
     tester.view.physicalSize = tamano * 2;
@@ -81,7 +103,17 @@ void main() {
         ),
       ),
     );
-    await tester.pumpAndSettle();
+    if (esperar) {
+      await tester.runAsync(
+        () => precacheImage(
+          const AssetImage('assets/imagenes/cultivo_soya.jpg'),
+          tester.element(find.byType(AlarmaPantalla)),
+        ),
+      );
+      await tester.pumpAndSettle();
+    } else {
+      await tester.pump();
+    }
   }
 
   Future<void> golden(WidgetTester tester, String nombre) async {
@@ -92,34 +124,64 @@ void main() {
     );
   }
 
-  final modos = {
-    'claro': ModoVisualCampo.claro,
-    'oscuro': ModoVisualCampo.oscuro,
-  };
   final tamanos = {'360x640': _chico, '412x915': _grande};
 
-  for (final modo in modos.entries) {
-    for (final tamano in tamanos.entries) {
-      testWidgets('una solicitud urgente, ${modo.key} a ${tamano.key}', (
-        tester,
-      ) async {
+  for (final tamano in tamanos.entries) {
+    for (final escala in [1.0, 2.0]) {
+      final x = escala == 1 ? 'x1' : 'x2';
+      testWidgets('alerta urgente, ${tamano.key} $x', (tester) async {
         await montar(
           tester,
-          AlertaSolicitudes([_solicitud(1)]),
-          modo: modo.value,
+          AlertaSolicitudes([_solicitud(1, dias: 2, otroDepartamento: true)]),
+          modo: ModoVisualCampo.oscuro,
           tamano: tamano.value,
+          escala: escala,
         );
+        expect(tester.takeException(), isNull);
         expect(find.text('Nueva solicitud'), findsOneWidget);
-        expect(find.text('Urgente'), findsOneWidget);
-        expect(find.text('120 ha'), findsOneWidget);
-        expect(find.text('Soya'), findsOneWidget);
+        expect(find.text('Urgente · faltan 2 días'), findsOneWidget);
+        expect(find.textContaining('120'), findsWidgets);
+        expect(find.text('Soya · Fungicida'), findsOneWidget);
         expect(find.text('Ñuflo de Chávez, Santa Cruz'), findsOneWidget);
+        expect(find.text('En otro departamento'), findsOneWidget);
         expect(find.text('Ver solicitud'), findsOneWidget);
         expect(find.text('Ahora no'), findsOneWidget);
-        await golden(tester, 'alarma_${modo.key}_${tamano.key}_x2');
+        await golden(tester, 'alarma_urgente_${tamano.key}_$x');
+      });
+
+      testWidgets('alerta sin urgencia, ${tamano.key} $x', (tester) async {
+        await montar(
+          tester,
+          AlertaSolicitudes([_solicitud(1, urgente: false)]),
+          modo: ModoVisualCampo.oscuro,
+          tamano: tamano.value,
+          escala: escala,
+        );
+        expect(tester.takeException(), isNull);
+        expect(find.byKey(const ValueKey('alarma-urgente')), findsNothing);
+        expect(find.text('En otro departamento'), findsNothing);
+        await golden(tester, 'alarma_${tamano.key}_$x');
       });
     }
   }
+
+  testWidgets('con foto del terreno la pide a la red; sin foto, el cultivo', (
+    tester,
+  ) async {
+    await montar(
+      tester,
+      AlertaSolicitudes([_solicitud(1, conFoto: true)]),
+      modo: ModoVisualCampo.oscuro,
+      esperar: false,
+    );
+    expect(find.byKey(const ValueKey('alarma-foto-terreno')), findsOneWidget);
+    await montar(
+      tester,
+      AlertaSolicitudes([_solicitud(1)]),
+      modo: ModoVisualCampo.oscuro,
+    );
+    expect(find.byKey(const ValueKey('alarma-foto-terreno')), findsNothing);
+  });
 
   testWidgets('varias solicitudes dicen cuántas y llevan a la lista', (
     tester,
@@ -127,19 +189,19 @@ void main() {
     await montar(
       tester,
       AlertaSolicitudes([_solicitud(1), _solicitud(2, urgente: false)]),
-      modo: ModoVisualCampo.claro,
+      modo: ModoVisualCampo.oscuro,
       tamano: _chico,
     );
     expect(find.text('2 solicitudes nuevas'), findsOneWidget);
     expect(find.text('Ver solicitudes'), findsOneWidget);
-    await golden(tester, 'alarma_varias_claro_360x640_x2');
+    await golden(tester, 'alarma_varias_360x640_x2');
   });
 
   testWidgets('sin la urgencia del servidor no hay insignia', (tester) async {
     await montar(
       tester,
       AlertaSolicitudes([_solicitud(1, urgente: false)]),
-      modo: ModoVisualCampo.claro,
+      modo: ModoVisualCampo.oscuro,
     );
     expect(find.text('Urgente'), findsNothing);
   });
@@ -157,7 +219,7 @@ void main() {
       greaterThanOrEqualTo(56),
     );
     expect(
-      tester.getSize(find.byType(BotonSecundarioCampo)).height,
+      tester.getSize(find.widgetWithText(TextButton, 'Ahora no')).height,
       greaterThanOrEqualTo(56),
     );
     await tester.tap(find.text('Ver solicitud'));
@@ -171,7 +233,7 @@ void main() {
     await montar(
       tester,
       AlertaSolicitudes([_solicitud(1)]),
-      modo: ModoVisualCampo.claro,
+      modo: ModoVisualCampo.oscuro,
       tamano: _chico,
       escala: 2,
     );
@@ -186,7 +248,7 @@ void main() {
     await montar(
       tester,
       AlertaSolicitudes([_solicitud(1)]),
-      modo: ModoVisualCampo.claro,
+      modo: ModoVisualCampo.oscuro,
     );
     expect(
       find.bySemanticsLabel('Alarma de solicitudes nuevas'),

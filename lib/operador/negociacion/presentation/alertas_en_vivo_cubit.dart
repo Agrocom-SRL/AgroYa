@@ -10,6 +10,7 @@ import 'package:agroya/nucleo/notificaciones/domain/presentador_avisos.dart';
 import 'package:agroya/nucleo/notificaciones/notificador_local.dart';
 import 'package:agroya/operador/cuenta/domain/cuenta_proveedor.dart';
 import 'package:agroya/operador/negociacion/domain/avisador_solicitudes.dart';
+import 'package:agroya/operador/negociacion/domain/sonido_alerta.dart';
 import 'package:agroya/operador/negociacion/domain/negociacion.dart';
 import 'package:agroya/operador/negociacion/domain/negociacion_repositorios.dart';
 import 'package:agroya/nucleo/notificaciones/domain/bus_de_cambios.dart';
@@ -63,6 +64,7 @@ class AlertasEnVivoCubit extends Cubit<AlertasEstado> {
     PresentadorAvisos? presentador,
     NotificadorLocal? notificador,
     ControlNotificaciones? control,
+    SonidoAlerta sonido = const SonidoAlertaSilencioso(),
   }) : _cuenta = cuenta,
        _preferencias = preferencias,
        _mercado = mercado,
@@ -76,6 +78,7 @@ class AlertasEnVivoCubit extends Cubit<AlertasEstado> {
              ),
        _notificador = notificador,
        _control = control,
+       _sonido = sonido,
        super(const AlertasEstado());
 
   final CuentaProveedorRepositorio _cuenta;
@@ -85,6 +88,7 @@ class AlertasEnVivoCubit extends Cubit<AlertasEstado> {
   final RevisorAvisos? _avisos;
   final NotificadorLocal? _notificador;
   final ControlNotificaciones? _control;
+  final SonidoAlerta _sonido;
 
   static const idNotificacionSolicitudes = 7001;
 
@@ -161,6 +165,8 @@ class AlertasEnVivoCubit extends Cubit<AlertasEstado> {
       return;
     }
     emit(AlertasEstado(cola: [...cola, AlertaSolicitudes(nuevas)]));
+    // Una vez por alerta: solo llega acá con avisos activos y disponible.
+    await _sonido.sonar();
     await _notificarSolicitudes(nuevas);
   }
 
