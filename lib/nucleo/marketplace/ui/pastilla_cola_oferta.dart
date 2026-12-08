@@ -1,21 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../../../l10n/app_localizations.dart';
+import '../dominio/estado_cola_oferta.dart';
 import 'chip_estado_marketplace.dart';
 
-/// Dónde está la oferta del operador en la bandeja del cliente, tal como lo
-/// dice el servidor. Nunca hay posición en la cola ni datos de otros
-/// operadores: solo uno de estos tres estados.
-enum EstadoColaOferta {
-  /// Espera fuera de la bandeja del cliente.
-  enCola,
-
-  /// Está en la bandeja y el cliente la abrió.
-  laEstaViendo,
-
-  /// El cliente conversa con el operador sobre ella.
-  enConversacion,
-}
+export '../dominio/estado_cola_oferta.dart';
 
 /// Átomo «estado de la oferta en la cola»: una pastilla con ícono y texto
 /// («Tu oferta está en cola», «El cliente la está viendo», «En

@@ -28,22 +28,34 @@ abstract class SelectorImagen {
   Future<Uint8List?> tomarSelfie();
 }
 
+/// Elige foto con `image_picker`. [elegir] se inyecta solo en pruebas.
 class SelectorImagenImagePicker implements SelectorImagen {
+  SelectorImagenImagePicker({
+    Future<XFile?> Function(ImageSource fuente, CameraDevice camara)? elegir,
+  }) : _elegir =
+           elegir ??
+           ((fuente, camara) => ImagePicker().pickImage(
+             source: fuente,
+             preferredCameraDevice: camara,
+           ));
+
+  final Future<XFile?> Function(ImageSource fuente, CameraDevice camara)
+  _elegir;
+
   Future<Uint8List?> _de(
     ImageSource fuente, {
     CameraDevice camara = CameraDevice.rear,
   }) async {
     try {
-      final archivo = await ImagePicker().pickImage(
-        source: fuente,
-        preferredCameraDevice: camara,
-      );
+      final archivo = await _elegir(fuente, camara);
       if (archivo == null) return null;
-      final bytes = await archivo.readAsBytes();
-      // La captura de la cámara es una copia temporal: ya está en memoria,
-      // no debe quedar en el caché del teléfono.
-      if (fuente == ImageSource.camera) await _borrar(archivo.path);
-      return bytes;
+      try {
+        return await archivo.readAsBytes();
+      } finally {
+        // La captura de la cámara es una copia temporal: ya está en memoria
+        // (o no se pudo leer), no debe quedar en el caché del teléfono.
+        if (fuente == ImageSource.camera) await _borrar(archivo.path);
+      }
     } on PlatformException catch (e) {
       if (e.code == 'camera_access_denied') throw const PermisoCamaraDenegado();
       if (e.code == 'no_available_camera') throw const CamaraNoDisponible();

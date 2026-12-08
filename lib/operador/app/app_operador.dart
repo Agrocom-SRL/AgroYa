@@ -11,6 +11,7 @@ import 'package:agroya/nucleo/conectividad/presentation/con_banner_de_red.dart';
 import 'package:agroya/nucleo/notificaciones/domain/aviso.dart';
 import 'package:agroya/nucleo/notificaciones/notificador_local.dart';
 import 'package:agroya/nucleo/notificaciones/presentation/escucha_toques_notificacion.dart';
+import 'package:agroya/nucleo/notificaciones/presentation/proveedor_puente_en_vivo.dart';
 import 'package:agroya/nucleo/notificaciones/push/registro_push.dart';
 import 'package:agroya/operador/cuenta/domain/cuenta_proveedor.dart';
 import 'package:agroya/operador/negociacion/di/dependencias_negociacion.dart';
@@ -80,7 +81,8 @@ class _AppOperadorDemoState extends State<AppOperadorDemo> {
         themeMode: tema.modo,
         // Los repositorios van por encima del `Navigator`: las rutas que se
         // apilan (detalle, seguimiento) los heredan.
-        builder: (context, child) => dependencias.proveer(child: child!),
+        builder: (context, child) =>
+            ProveedorPuenteEnVivo(child: dependencias.proveer(child: child!)),
         home: _shell(),
       ),
     );
@@ -120,8 +122,11 @@ class _ShellOperadorState extends State<ShellOperador> {
   late final ConectividadServicio _conectividad =
       widget.conectividad ?? ConectividadFalsa();
 
-  /// Lo que une las pantallas abiertas con el revisor en primer plano.
-  final _puente = PuenteEnVivo();
+  /// Lo que une las pantallas abiertas con el revisor en primer plano. Lo
+  /// provee la app por encima del `Navigator` (las pantallas apiladas lo
+  /// necesitan); sin él (pruebas), el shell lleva uno propio.
+  PuenteEnVivo? _propio;
+  late final PuenteEnVivo _puente;
   late final EnrutadorOperador _enrutador = EnrutadorOperador(
     contexto: () => context,
     irAPestana: (i) {
@@ -136,6 +141,7 @@ class _ShellOperadorState extends State<ShellOperador> {
   @override
   void initState() {
     super.initState();
+    _puente = context.read<PuenteEnVivo?>() ?? (_propio = PuenteEnVivo());
     final negociacion = context.read<DependenciasNegociacion?>();
     final notificador = negociacion?.notificador;
     _control = notificador is ControlNotificaciones
@@ -165,7 +171,7 @@ class _ShellOperadorState extends State<ShellOperador> {
   @override
   void dispose() {
     unawaited(_alertas?.close());
-    _puente.cerrar();
+    _propio?.cerrar();
     super.dispose();
   }
 

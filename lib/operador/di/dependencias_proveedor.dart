@@ -134,7 +134,7 @@ class DependenciasProveedor {
     push: DispositivosPushRed(http, TokenPushStoreSeguro()),
     // Sin las claves de Firebase en el entorno la fuente es nula: no hay
     // push y los avisos se siguen viendo dentro de la app.
-    fuentePush: FuenteTokenPushFirebase.segun(ConfigFirebase.entorno),
+    fuentePush: FuenteTokenPushFirebase.segun(ConfigFirebase.operador),
     cuenta: CuentaProveedorRed(http),
     permisos: GestorPermisosPlataforma(),
     seguridad: seguridad,

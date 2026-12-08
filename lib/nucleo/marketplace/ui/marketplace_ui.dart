@@ -2,6 +2,7 @@
 library;
 
 export 'aviso_marketplace.dart';
+export 'boton_preguntar_precio.dart';
 export 'avatar_aleatorio.dart';
 export 'avatar_foto.dart';
 export 'avatar_proveedor.dart';
@@ -16,3 +17,4 @@ export 'insignia_estado_servicio.dart';
 export 'mapa_lote.dart';
 export 'superficie_marketplace.dart';
 export 'tarjeta_documento_marketplace.dart';
+export 'vista_previa_foto.dart';
