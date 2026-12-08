@@ -139,7 +139,6 @@ abstract final class MapeoSolicitud {
     required String uuidCliente,
     required Lote lote,
     TipoTerreno? limpieza,
-    Decimal? distanciaKm,
     String? accesos,
   }) {
     final referencias = accesos?.trim();
@@ -152,8 +151,6 @@ abstract final class MapeoSolicitud {
       if (referencias != null && referencias.isNotEmpty)
         'referencias_acceso': referencias,
       if (limpieza != null) 'limpieza': MapeoCatalogo.limpieza(limpieza),
-      if (distanciaKm != null)
-        'distancia_hacienda_km': MapeoCatalogo.distancia(distanciaKm),
       // Dónde queda: códigos del catálogo y texto libre. Municipio y
       // comunidad viajan siempre (vacíos como `null`) para que al corregir
       // un terreno se pueda borrarlos.
@@ -380,7 +377,6 @@ abstract final class MapeoSolicitud {
       aceptaPropuesta: j['tipo'] == 'acepta_propuesta',
       nota: j['nota'] as String?,
       justificacionPrecio: j['justificacion_precio'] as String?,
-      distanciaKm: decimalOpcional(j['distancia_km']),
       venceEn: fecha(j['vence_en']),
       creadaEn: fecha(j['creada_en']),
       ronda: historial,

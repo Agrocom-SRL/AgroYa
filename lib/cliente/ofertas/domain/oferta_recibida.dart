@@ -119,7 +119,6 @@ class OfertaRecibida {
     this.aceptaPropuesta = false,
     this.nota,
     this.justificacionPrecio,
-    this.distanciaKm,
     this.venceEn,
     this.creadaEn,
     this.ronda = const [],
@@ -148,7 +147,6 @@ class OfertaRecibida {
   /// Por qué su autor propone ese precio (hasta 500 caracteres); lo escribe
   /// solo el autor y no se edita.
   final String? justificacionPrecio;
-  final Decimal? distanciaKm;
   final DateTime? venceEn;
   final DateTime? creadaEn;
 

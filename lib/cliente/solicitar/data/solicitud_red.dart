@@ -22,8 +22,7 @@ import '../domain/solicitud_repositorio.dart';
 /// el historial.
 ///
 /// Lo que el cliente declara viaja en sus campos propios: `tipo_insumo`,
-/// `productos` (códigos del catálogo), `numero_aplicaciones`, `limpieza`,
-/// `distancia_hacienda_km` y, si es urgente, `fecha_limite` y
+/// `productos` (códigos del catálogo), `numero_aplicaciones`, `limpieza` y, si es urgente, `fecha_limite` y
 /// `motivo_urgencia`. `observaciones` lleva solo lo que el cliente escribió.
 class SolicitudRed implements SolicitudRepositorio {
   SolicitudRed(this._http, this._fuente, {Uuid? uuid})
@@ -133,7 +132,7 @@ class SolicitudRed implements SolicitudRepositorio {
         '${s.claveIdempotencia}|${s.lote.id}|${s.hectareas}|${s.producto}|'
         '${s.cultivo}|${MapeoSolicitud.diaApi(desde)}|${s.precioHa}|'
         '${s.observaciones}|${s.contactoId}|${s.tipoTerreno.name}|'
-        '${s.distanciaKm}|${s.tipoProducto.name}|${s.aplicaciones}|'
+        '${s.tipoProducto.name}|${s.aplicaciones}|'
         '${s.urgente}|${s.fechaLimite}|${s.motivoUrgencia?.name}';
     final terrenoId = await _terrenoDe(s);
     final productos = _catalogo.separar(s.producto, s.tipoProducto);
@@ -173,8 +172,6 @@ class SolicitudRed implements SolicitudRepositorio {
         if (motivo != null)
           'motivo_urgencia': MapeoCatalogo.motivoUrgencia(motivo),
         'limpieza': MapeoCatalogo.limpieza(s.tipoTerreno),
-        if (s.distanciaKm != null)
-          'distancia_hacienda_km': MapeoCatalogo.distancia(s.distanciaKm!),
         if (observaciones != null && observaciones.isNotEmpty)
           'observaciones': observaciones,
         'contacto_id': ?s.contactoId,
@@ -193,7 +190,7 @@ class SolicitudRed implements SolicitudRepositorio {
   }
 
   /// El terreno de la solicitud: el guardado, o uno nuevo que se crea con el
-  /// punto marcado, su limpieza y su distancia (`POST /api/terrenos`). Su
+  /// punto marcado, su limpieza (`POST /api/terrenos`). Su
   /// `uuid_cliente` se deriva de la clave de idempotencia y del id local del
   /// lote: un reintento devuelve el mismo terreno y no crea otro.
   Future<int> _terrenoDe(NuevaSolicitud s) async {
@@ -211,7 +208,6 @@ class SolicitudRed implements SolicitudRepositorio {
         ),
         lote: lote,
         limpieza: s.tipoTerreno,
-        distanciaKm: s.distanciaKm,
         accesos: s.accesos,
       ),
     );

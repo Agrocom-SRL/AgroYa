@@ -40,7 +40,6 @@ Propiedad _propiedad({List<FotoTerreno> fotos = _fotos}) => Propiedad(
     fotos: fotos,
   ),
   terreno: TipoTerreno.algunosObstaculos,
-  distanciaKm: Decimal.parse('12.5'),
   accesos: 'Tranca azul, segundo camino a la derecha',
 );
 
@@ -105,7 +104,6 @@ void main() {
         ('hectareas', '120 ha'),
         ('cultivo', 'Soya'),
         ('terreno', 'Algunos obstáculos'),
-        ('distancia', '12,5 km'),
         ('accesos', 'Tranca azul, segundo camino a la derecha'),
         ('ubicacion', 'Cuatro Cañadas'),
       ]) {
@@ -152,10 +150,6 @@ void main() {
       await _abrir(tester, _repo(propiedad: sin));
       expect(
         find.byKey(const ValueKey('propiedad-dato-cultivo')),
-        findsNothing,
-      );
-      expect(
-        find.byKey(const ValueKey('propiedad-dato-distancia')),
         findsNothing,
       );
       expect(

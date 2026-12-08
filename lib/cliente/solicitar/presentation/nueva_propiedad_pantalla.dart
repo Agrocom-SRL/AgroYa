@@ -33,7 +33,7 @@ import '../domain/solicitud_repositorio.dart';
 /// Paso 2, «Datos de la propiedad»: una miniatura no interactiva del punto
 /// con «Cambiar ubicación» (vuelve al paso 1 sin perder lo escrito) y el
 /// nombre, las hectáreas, el cultivo (con su foto o su ícono), los
-/// obstáculos, la distancia desde la hacienda y cómo se llega. «Guardar
+/// obstáculos y cómo se llega. «Guardar
 /// propiedad» marca en su campo lo que falta.
 ///
 /// Volver en el paso 2 regresa al paso 1; en el paso 1 sale, preguntando si
@@ -106,7 +106,6 @@ class _VistaState extends State<_Vista> with SingleTickerProviderStateMixin {
 
   final _nombre = TextEditingController();
   final _hectareas = TextEditingController();
-  final _distancia = TextEditingController();
   final _accesos = TextEditingController();
   final _municipio = TextEditingController();
   final _comunidad = TextEditingController();
@@ -131,7 +130,6 @@ class _VistaState extends State<_Vista> with SingleTickerProviderStateMixin {
       final e = _base;
       _nombre.text = e.nombre;
       _hectareas.text = e.hectareas;
-      _distancia.text = e.distancia;
       _accesos.text = e.accesos;
       _municipio.text = e.municipio;
       _comunidad.text = e.comunidad;
@@ -147,7 +145,6 @@ class _VistaState extends State<_Vista> with SingleTickerProviderStateMixin {
     _lista.dispose();
     _nombre.dispose();
     _hectareas.dispose();
-    _distancia.dispose();
     _accesos.dispose();
     _municipio.dispose();
     _comunidad.dispose();
@@ -173,7 +170,6 @@ class _VistaState extends State<_Vista> with SingleTickerProviderStateMixin {
       e.hectareas != _base.hectareas ||
       e.cultivo != _base.cultivo ||
       e.terreno != _base.terreno ||
-      e.distancia != _base.distancia ||
       e.accesos != _base.accesos ||
       e.departamentoCodigo != _base.departamentoCodigo ||
       e.provinciaCodigo != _base.provinciaCodigo ||
@@ -185,7 +181,6 @@ class _VistaState extends State<_Vista> with SingleTickerProviderStateMixin {
       e.nombre.trim().isNotEmpty ||
       e.hectareas.trim().isNotEmpty ||
       e.cultivo != null ||
-      e.distancia.trim().isNotEmpty ||
       e.accesos.trim().isNotEmpty ||
       e.departamentoCodigo != null ||
       e.municipio.trim().isNotEmpty ||
@@ -241,8 +236,7 @@ class _VistaState extends State<_Vista> with SingleTickerProviderStateMixin {
       final faltaSoloUbicacion =
           estado.nombre.trim().isNotEmpty &&
           estado.hectareasValidas != null &&
-          !estado.faltaCultivo &&
-          !estado.distanciaInvalida;
+          !estado.faltaCultivo;
       final ubicacion = _claveUbicacion.currentContext;
       if (faltaSoloUbicacion && ubicacion != null) {
         Scrollable.ensureVisible(
@@ -497,23 +491,6 @@ class _VistaState extends State<_Vista> with SingleTickerProviderStateMixin {
       ..._ubicacion(context, estado, cubit),
       const SizedBox(height: EspaciadoCampo.l),
       _Terreno(elegido: estado.terreno, alElegir: cubit.elegirTerreno),
-      const SizedBox(height: EspaciadoCampo.l),
-      CampoFormularioMarketplace(
-        key: const ValueKey('propiedad-distancia'),
-        etiqueta: l10n.nuevaPropiedadDistancia,
-        opcional: true,
-        controller: _distancia,
-        cifra: true,
-        marcador: '0',
-        sufijo: l10n.nuevaPropiedadKm,
-        keyboardType: const TextInputType.numberWithOptions(decimal: true),
-        textInputAction: TextInputAction.next,
-        inputFormatters: numero,
-        onChanged: cubit.cambiarDistancia,
-        errorServidor: estado.distanciaInvalida
-            ? l10n.nuevaPropiedadDistanciaInvalida
-            : null,
-      ),
       const SizedBox(height: EspaciadoCampo.l),
       CampoFormularioMarketplace(
         key: const ValueKey('propiedad-accesos'),

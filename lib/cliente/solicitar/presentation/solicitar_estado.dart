@@ -51,7 +51,6 @@ class SolicitarEstado {
     this.loteGuardado,
     this.loteNuevo,
     this.tipoTerreno = TipoTerreno.limpio,
-    this.distanciaTexto = '',
     this.hectareasTexto = '',
     this.cultivo,
     this.productosElegidos = const [],
@@ -102,9 +101,6 @@ class SolicitarEstado {
   final Lote? loteNuevo;
 
   final TipoTerreno tipoTerreno;
-
-  /// Distancia en km desde la hacienda hasta el terreno, tal cual se escribió.
-  final String distanciaTexto;
 
   /// Lo que hay escrito en el campo de hectáreas, tal cual.
   final String hectareasTexto;
@@ -210,19 +206,6 @@ class SolicitarEstado {
     ModoLote.nueva => loteNuevo?.hectareas,
   };
 
-  /// Distancia desde la hacienda en km; `null` si está vacía o no sirve (es
-  /// un dato opcional).
-  Decimal? get distanciaKm {
-    final limpio = distanciaTexto.trim().replaceAll(',', '.');
-    if (limpio.isEmpty) return null;
-    final valor = Decimal.tryParse(limpio);
-    return valor == null || valor < Decimal.zero ? null : valor;
-  }
-
-  /// Lo escrito en la distancia no es un número válido.
-  bool get errorDistancia =>
-      distanciaTexto.trim().isNotEmpty && distanciaKm == null;
-
   ErrorHectareas? get errorHectareas {
     final base = ReglasSolicitud.errorDeHectareas(hectareasTexto);
     if (base != null) return base;
@@ -268,10 +251,7 @@ class SolicitarEstado {
   bool get puedeAvanzar => switch (paso) {
     PasoSolicitud.lote => lote != null,
     PasoSolicitud.aplicacion =>
-      hectareas != null &&
-          cultivo != null &&
-          producto != null &&
-          !errorDistancia,
+      hectareas != null && cultivo != null && producto != null,
     PasoSolicitud.cuando => fecha != null && (!urgente || _fechaLimiteValida),
     PasoSolicitud.precio => precio != null && !enviando && !bloqueadaPorCuenta,
   };
@@ -289,7 +269,6 @@ class SolicitarEstado {
     Object? loteGuardado = _sinCambio,
     Object? loteNuevo = _sinCambio,
     TipoTerreno? tipoTerreno,
-    String? distanciaTexto,
     String? hectareasTexto,
     Object? cultivo = _sinCambio,
     List<String>? productosElegidos,
@@ -332,7 +311,6 @@ class SolicitarEstado {
         ? this.loteNuevo
         : loteNuevo as Lote?,
     tipoTerreno: tipoTerreno ?? this.tipoTerreno,
-    distanciaTexto: distanciaTexto ?? this.distanciaTexto,
     hectareasTexto: hectareasTexto ?? this.hectareasTexto,
     cultivo: identical(cultivo, _sinCambio) ? this.cultivo : cultivo as String?,
     productosElegidos: productosElegidos ?? this.productosElegidos,

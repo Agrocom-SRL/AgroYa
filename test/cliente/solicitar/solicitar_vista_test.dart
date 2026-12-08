@@ -479,14 +479,12 @@ void main() {
     await tocarEnPagina(
       find.byKey(const ValueKey('opcion-TipoTerreno.muchosObstaculos')),
     );
-    await tester.enterText(campo('propiedad-distancia'), '12');
     await tester.pumpAndSettle();
     await tocarEnPagina(find.byKey(const ValueKey('propiedad-guardar')));
 
     expect(cubit.state.modoLote, ModoLote.nueva);
     expect(cubit.state.lote!.nombre, 'Lote Norte');
     expect(cubit.state.tipoTerreno, TipoTerreno.muchosObstaculos);
-    expect(cubit.state.distanciaKm, Decimal.fromInt(12));
     // La nueva va primero: se vuelve arriba de la lista para verla.
     await tester.scrollUntilVisible(
       find.text('Lote Norte'),
@@ -555,12 +553,6 @@ void main() {
         find.byKey(const ValueKey('opcion-TipoTerreno.muchosObstaculos')),
       );
       expect(cubit.state.tipoTerreno, TipoTerreno.muchosObstaculos);
-      await tester.enterText(
-        find.byKey(const ValueKey('solicitar-distancia')),
-        '12',
-      );
-      await tester.pumpAndSettle();
-      expect(cubit.state.distanciaKm, Decimal.fromInt(12));
     },
   );
 

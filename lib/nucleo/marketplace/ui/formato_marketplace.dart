@@ -53,9 +53,6 @@ abstract final class FormatoMarketplace {
     return '${numero(valor, decimales: entero ? 0 : 1)} L';
   }
 
-  static String kilometros(Decimal valor) =>
-      '${numero(valor, decimales: 1)} km';
-
   static const _meses = [
     'ene',
     'feb',

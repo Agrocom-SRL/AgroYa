@@ -52,7 +52,6 @@ class CultivosDemo implements CultivosRepositorio {
       PropiedadNueva(
         lote: nuevo.lote,
         tipoTerreno: propiedad.terreno ?? TipoTerreno.limpio,
-        distanciaKm: propiedad.distanciaKm,
         accesos: propiedad.accesos,
       ),
     );

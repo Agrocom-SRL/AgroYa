@@ -19,7 +19,6 @@ PropiedadNueva _nueva({String? accesos, String? clave}) => PropiedadNueva(
     poligono: const [GeoPunto(-17.231412, -62.887101)],
   ),
   tipoTerreno: TipoTerreno.muchosObstaculos,
-  distanciaKm: Decimal.fromInt(12),
   accesos: accesos,
   claveIdempotencia: clave,
 );
@@ -31,8 +30,6 @@ void main() {
       expect(ReglasPropiedad.decimal('120.25'), Decimal.parse('120.25'));
       expect(ReglasPropiedad.decimal('12a'), isNull);
       expect(ReglasPropiedad.hectareas('0'), isNull);
-      expect(ReglasPropiedad.distancia('').valida, isTrue);
-      expect(ReglasPropiedad.distancia('x').valida, isFalse);
     });
   });
 
@@ -64,7 +61,7 @@ void main() {
       repo = PropiedadesRed(red.api, red.http, red.fuente);
     });
 
-    test('lee el punto, la limpieza y la distancia del terreno', () async {
+    test('lee el punto, la limpieza del terreno', () async {
       red.servidor.responder(
         'GET',
         '/api/terrenos',
@@ -87,7 +84,6 @@ void main() {
       expect(p.ubicacion, const GeoPunto(-17.231412, -62.887101));
       expect(p.accesos, 'Tranca norte');
       expect(p.terreno, TipoTerreno.algunosObstaculos);
-      expect(p.distanciaKm, Decimal.parse('12.5'));
     });
 
     test('un terreno viejo trae el punto en las referencias y se lee de '
@@ -110,11 +106,10 @@ void main() {
       expect(p.ubicacion, const GeoPunto(-17.231412, -62.887101));
       expect(p.accesos, 'Tranca norte');
       expect(p.terreno, isNull, reason: 'el terreno no lo tiene');
-      expect(p.distanciaKm, isNull);
       expect(p.hectareas, Decimal.parse('80'));
     });
 
-    test('guarda con el punto, la limpieza, la distancia y su uuid', () async {
+    test('guarda con el punto, la limpieza y su uuid', () async {
       red.servidor.responder(
         'POST',
         '/api/terrenos',
@@ -151,11 +146,9 @@ void main() {
       });
       expect(cuerpo['referencias_acceso'], 'Tranca norte');
       expect(cuerpo['limpieza'], 'muchos_obstaculos');
-      expect(cuerpo['distancia_hacienda_km'], '12');
       expect(p.id, '44');
       expect(p.ubicacion, const GeoPunto(-17.231412, -62.887101));
       expect(p.terreno, TipoTerreno.muchosObstaculos);
-      expect(p.distanciaKm, Decimal.parse('12'));
     });
 
     test(

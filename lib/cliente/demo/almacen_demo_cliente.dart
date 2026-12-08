@@ -167,7 +167,6 @@ class AlmacenDemoCliente {
         aceptaPropuesta: o.aceptaPropuesta,
         nota: o.nota,
         justificacionPrecio: o.justificacionPrecio,
-        distanciaKm: o.distanciaKm,
         venceEn: o.venceEn,
         creadaEn: o.creadaEn,
         ronda: o.ronda,
@@ -276,7 +275,6 @@ class AlmacenDemoCliente {
       esDefinitiva: numero >= 5,
       nota: nota,
       justificacionPrecio: justificacionPrecio,
-      distanciaKm: anterior.distanciaKm,
       venceEn: ahora.add(const Duration(hours: 24)),
       creadaEn: ahora,
       ronda: [...anterior.ronda, anterior],
@@ -349,7 +347,6 @@ class AlmacenDemoCliente {
           estado: EstadoOferta.vigente,
           aceptaPropuesta: true,
           proveedor: ofertante('prov-rodrigo', drones.first),
-          distanciaKm: _d('18.4'),
           venceEn: ahora.add(const Duration(hours: 24)),
           creadaEn: ahora,
         ),
@@ -368,7 +365,6 @@ class AlmacenDemoCliente {
           estado: EstadoOferta.vigente,
           nota: 'Tengo el dron libre esa semana.',
           proveedor: ofertante('prov-daniela', drones[1 % drones.length]),
-          distanciaKm: _d('41.0'),
           venceEn: ahora.add(const Duration(hours: 24)),
           creadaEn: ahora,
         ),
@@ -491,8 +487,7 @@ class AlmacenDemoCliente {
       String n,
       String proveedor,
       Dron dron,
-      String precio,
-      String km, {
+      String precio, {
       AutorOferta autor = AutorOferta.proveedor,
       bool acepta = false,
       int numero = 1,
@@ -510,23 +505,21 @@ class AlmacenDemoCliente {
       nota: nota,
       justificacionPrecio: justificacion,
       proveedor: ofertante(proveedor, dron),
-      distanciaKm: _d(km),
       venceEn: ahora.add(const Duration(hours: 22)),
       creadaEn: hace(const Duration(hours: 17)),
     );
     _ofertas[abierta.id] = [
-      oferta('4101-a', 'prov-rodrigo', drones[0], '110', '18.4', acepta: true),
+      oferta('4101-a', 'prov-rodrigo', drones[0], '110', acepta: true),
       oferta(
         '4101-b',
         'prov-marcelo',
         drones[1 % drones.length],
         '104',
-        '32.7',
         nota: 'Puedo ir el jueves en la mañana.',
         justificacion:
             'Incluye el traslado del dron y dos pasadas sobre el lote.',
       ),
-      oferta('4101-c', 'prov-daniela', drones[2 % drones.length], '121', '9.8'),
+      oferta('4101-c', 'prov-daniela', drones[2 % drones.length], '121'),
     ];
 
     // 2. En ejecución, con su chat.

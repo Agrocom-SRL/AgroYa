@@ -243,7 +243,6 @@ Map<String, dynamic> ofertaJson({
   'es_definitiva': definitiva,
   'nota': nota,
   'oferta_anterior_id': null,
-  'distancia_km': '22.52',
   'vence_en': venceEn,
   'respondida_en': null,
   'creada_en': '2026-11-24T06:00:00+00:00',
