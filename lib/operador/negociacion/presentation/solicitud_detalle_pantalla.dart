@@ -575,7 +575,7 @@ class _FilaDato extends StatelessWidget {
 }
 
 /// Lo que pide el cliente: superficie, cultivo, aplicación, producto y fechas.
-/// La urgencia y la distancia no se repiten aquí: ya van arriba y abajo.
+/// La urgencia no se repite aquí: ya va arriba.
 class _QuePide extends StatelessWidget {
   const _QuePide({required this.solicitud});
 
