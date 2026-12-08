@@ -30,7 +30,7 @@ El precio no es una tarifa: los operadores aceptan ese precio o contraofertan. L
 
 ### Lote, mapa y superficie
 
-- El terreno es un lote guardado o un contorno dibujado en el mapa (`flutter_map`, teselas abiertas). Un contorno dibujado se guarda primero como terreno nuevo con su polígono, su superficie y sus accesos, y la solicitud lo usa.
+- El terreno es un lote guardado o un contorno dibujado en el mapa (Google Maps, ADR 0032). Un contorno dibujado se guarda primero como terreno nuevo con su polígono, su superficie y sus accesos, y la solicitud lo usa.
 - El área del contorno se calcula en el dispositivo con `areaMetrosCuadrados` (proyección plana local y fórmula de Gauss, en `double` porque las coordenadas lo son) y se convierte a `Decimal` con un decimal en un único punto, `hectareasDePoligono`. Desde ahí la superficie es una magnitud de negocio y no vuelve a `double` (ADR 0002). El cliente puede corregirla a mano; cambiar de terreno vuelve a proponer la calculada.
 - El mapa no usa doble toque para acercar: ese gesto retrasa 250 ms cada toque simple, y aquí un toque elige un lote o marca una esquina. El zoom es por pellizco.
 - Un contorno que se cruza a sí mismo no se rechaza en el dispositivo; el servidor valida la geometría.

@@ -71,4 +71,4 @@ Objetivo: llevar cada superficie a una calidad visual premium, sin sobrecarga, c
 
 ## Decisiones revisables
 
-Las decisiones por defecto del marketplace (negociación por rondas con red, calificación en registro propio, alta con aprobación de admin, sin cobro en la primera versión, sin contratos ni campañas) están en [../vision.md](../vision.md); las de arquitectura, en el [ADR 0009](../decisiones/0009-arquitectura-tres-superficies-moviles.md).
+Las decisiones por defecto del marketplace (negociación por rondas con red, calificación en registro propio, alta con aprobación de admin, sin cobro en la primera versión, sin contratos ni campañas) están en [../vision.md](../vision.md); las de arquitectura, en el [ADR 0009](../decisiones/0009-arquitectura-de-las-apps-moviles.md).

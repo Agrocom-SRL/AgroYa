@@ -39,7 +39,7 @@ Precio por hectárea, montos y hectáreas son `Decimal` (ADR 0002) en el dominio
 
 ### Mapa
 
-`flutter_map` con teselas abiertas (ya en uso). El operador ve pines por solicitud, con filtro por departamento; no hay zonas ni distancia (ADR 0023). El cliente dibuja sus lotes y ve los de sus solicitudes.
+Google Maps (ADR 0032). El operador ve pines por solicitud, con filtro por departamento; no hay zonas ni distancia al lote (ADR 0023 y 0033). El cliente dibuja sus lotes y ve los de sus solicitudes.
 
 ### Notificaciones
 

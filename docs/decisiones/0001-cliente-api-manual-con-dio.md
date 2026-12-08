@@ -16,7 +16,7 @@ Cliente HTTP escrito a mano sobre el paquete `dio`, viviendo en `lib/nucleo/api/
 - Interceptor de autenticación: agrega `Authorization: Bearer {token}` (token por dispositivo, Sanctum — ver `docs/vision.md`, sección "Identidad").
 - Mapeo de errores a una excepción sellada `ApiExcepcion`, con variantes `ApiExcepcionRed`, `ApiExcepcionServidor` y `ApiExcepcionDesconocida`.
 
-Los modelos de payload (DTOs) se modelan con `freezed` + `json_serializable`. Esto no agrega una herramienta nueva al proyecto: `drift_dev` (esquema de la base local) ya exige `build_runner`, así que `freezed`/`json_serializable` reutilizan la misma toolchain de generación de código.
+Los modelos de payload (DTOs) se mapean a mano a las entidades del dominio, en archivos `mapeo_*.dart` junto a la implementación de red de cada función. No se usa `freezed` ni `json_serializable` (se retiran del proyecto, ADR 0033): los mapeos son cortos, se leen de punta a punta y no agregan generación de código ni `build_runner`.
 
 Este cliente es **infraestructura pura de `nucleo/`**: ningún bloc ni nada en `presentation/` lo llama directo. Solo lo usan los repositorios (`nucleo/catalogo/`, `nucleo/marketplace/` y los de cada flavor), con la misma regla de dependencia de ADR 0005. `ApiExcepcionRed` (sin conectividad) llega a la pantalla como el estado «sin conexión» con una salida clara; no se encola nada (ADR 0030).
 

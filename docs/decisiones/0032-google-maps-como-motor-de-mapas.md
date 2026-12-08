@@ -10,10 +10,10 @@ El ADR 0019 eligió `flutter_map` porque no pedía llave de API ni facturación.
 
 1. Los mapas de `cliente` y `operador` se dibujan con `google_maps_flutter` (`lib/nucleo/marketplace/ui/mapa_google_campo.dart`), con las capas «Mapa» e «Híbrido» y el botón «Usar mi ubicación» (la posición se usa solo en el dispositivo, ADR 0025).
 2. Las claves son secretos: no entran al repo, a un prompt ni a logs. Se inyectan en el build y se restringen por plataforma e identificador de app (`docs/seguridad/claves-google-maps.md`).
-3. `flutter_map` con `latlong2` queda solo como respaldo cuando el build no trae clave y bajo `flutter test`, que no puede mostrar una vista de plataforma. No se agregan pantallas nuevas sobre `flutter_map`.
+3. Google Maps es el único motor: no hay respaldo con `flutter_map`. Sin clave en el build no hay mapa: la pantalla lo dice con una salida clara. `flutter_map` y `latlong2` se retiran del proyecto (ADR 0033); las pruebas sustituyen el mapa por un doble, porque `flutter test` no puede mostrar una vista de plataforma.
 
 ## Consecuencias
 
 - Las teselas dejan de depender de un servidor público sin garantías; el costo es una clave por plataforma y la facturación de Google Cloud.
 - Las frases de otros ADR que dicen «`flutter_map` con teselas abiertas» describen la decisión de beta y se leen con este ADR por encima.
-- Cuando el respaldo deje de hacer falta, `flutter_map` y `latlong2` se retiran del proyecto.
+- Retirar `flutter_map` y `latlong2` es parte del plan por etapas del ADR 0033; mientras el código del respaldo siga en el árbol, no se le agregan pantallas.
