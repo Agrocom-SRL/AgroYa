@@ -21,7 +21,6 @@ Los skills que los agentes cargan: `marketplace-politicas`, `diseno-movil-flutte
 | `arquitectura-flutter` | Encaje de código entre `nucleo/` y `features/`, ADR propio de este repo |
 | `logica-offline` | Lógica de dominio y repositorios en línea (nombre histórico; propuesto renombrar a `logica-dominio`) |
 | `modelo-datos-flutter` | Modelos y DTOs del contrato y fixtures |
-| `migracion-esquema` | Sin propósito vigente; propuesto eliminar |
 | `ui-movil-premium` | Sistema de diseño y excelencia visual en Android, iOS e iPad |
 | `orquestador-flutter` | Decide qué agentes delegar y en qué orden |
 | `validador-flutter` | Revisa el trabajo contra `CLAUDE.md` y ADR 0005 antes de cerrar |

@@ -4,7 +4,7 @@ Guía de diseño viva del proyecto. Cualquier cambio de UI la consulta antes y l
 
 ## 1. Producto
 - AgroYa (titular: Agrocom) es un marketplace de fumigación con drones por negociación, con dos apps: cliente y operador. Cada una se rotula a primera vista con el distintivo «Cliente» o «Operador» junto al nombre (`EncabezadoDeMarca`, `DistintivoRol`) y lista lo que su rol puede hacer (`ListaDeCapacidades`).
-- Flujo: publicar lote → ofertas → hasta 5 rondas → elegir operador → contrato en ejecución (el trabajo en el lote queda entre las partes) → trabajo terminado o rescisión → calificación o reclamo. Monto acordado = hectáreas solicitadas × precio acordado.
+- Flujo: publicar lote → ofertas → hasta 5 rondas → elegir operador → trabajo en marcha (el trabajo en el lote queda entre las partes) → trabajo terminado o rescisión → calificación o reclamo. Monto acordado = hectáreas solicitadas × precio acordado.
 - Sin cobro dentro de la app: el pago es directo entre cliente y operador. Todos los textos van en español (Bolivia, moneda Bs) y neutro; la redacción sigue [`docs/diseno/guia-de-textos.md`](docs/diseno/guia-de-textos.md).
 - Contexto de uso: a pleno sol y con una mano; las dos apps son en línea y, sin red, dicen «Sin señal» con una salida clara.
 
