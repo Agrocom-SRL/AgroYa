@@ -6,7 +6,6 @@ import 'package:agroya/nucleo/auth/cuenta/data/cuenta_seguridad_demo.dart';
 import 'package:agroya/nucleo/auth/cuenta/domain/cuenta_seguridad.dart';
 import 'package:agroya/nucleo/auth/cuenta/presentation/cambiar_contrasena_pantalla.dart'
     as seguridad;
-import 'package:agroya/nucleo/auth/cuenta/presentation/recuperar_acceso_pantalla.dart';
 import 'package:agroya/nucleo/cuenta/data/contrasena_demo.dart';
 import 'package:agroya/nucleo/cuenta/datos/data/datos_personales_demo.dart';
 import 'package:agroya/nucleo/cuenta/datos/domain/datos_personales.dart';
@@ -107,17 +106,5 @@ void main() {
       await tester.pump(const Duration(milliseconds: 50));
     }
     _todosLimpiosConIcono(tester, cantidad: 2);
-  });
-
-  testWidgets('Recuperar acceso conserva la caja', (tester) async {
-    await _montar(
-      tester,
-      const RecuperarAccesoPantalla(app: AppCuenta.proveedor),
-    );
-    final campos = _campos(tester);
-    expect(campos, isNotEmpty);
-    for (final c in campos) {
-      expect(c.estilo, EstiloCampo.caja, reason: c.etiqueta);
-    }
   });
 }

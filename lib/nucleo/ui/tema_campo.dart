@@ -265,6 +265,7 @@ abstract final class AgrocomThemeCampo {
       materialTapTargetSize: MaterialTapTargetSize.padded,
       fontFamily: 'Manrope',
       textTheme: _textTheme(paleta),
+      inputDecorationTheme: _decoracionCampo(paleta, flavor),
       cardTheme: CardThemeData(
         color: paleta.superficie,
         elevation: 0,
@@ -367,6 +368,37 @@ abstract final class AgrocomThemeCampo {
   /// texto y check en `sobreAcentoContenedor` (AAA en los dos temas). El
   /// check queda verde: lo pinta el chip y no admite la marca ámbar. Una
   /// pantalla que pasa sus propios colores (la bandeja) los conserva.
+  /// Aspecto único de todo campo de texto: sin caja ni relleno, etiqueta
+  /// flotante y línea inferior (el mismo de `CampoFormularioMarketplace`),
+  /// para que ningún `TextField` suelto vuelva a verse con caja.
+  static InputDecorationTheme _decoracionCampo(
+    PaletaCampo paleta,
+    Flavor flavor,
+  ) {
+    UnderlineInputBorder linea(Color color, double ancho) =>
+        UnderlineInputBorder(
+          borderSide: BorderSide(color: color, width: ancho),
+        );
+    final foco = flavor == Flavor.cliente ? 1.5 : 2.0;
+    return InputDecorationTheme(
+      filled: false,
+      isDense: false,
+      contentPadding: const EdgeInsets.symmetric(vertical: EspaciadoCampo.s),
+      border: linea(paleta.bordeFuerte, 1),
+      enabledBorder: linea(paleta.bordeFuerte, 1),
+      disabledBorder: linea(paleta.borde, 1),
+      focusedBorder: linea(paleta.acentoTexto, foco),
+      errorBorder: linea(paleta.error, 1.5),
+      focusedErrorBorder: linea(paleta.error, 2),
+      labelStyle: TextStyle(color: paleta.textoSecundario),
+      floatingLabelStyle: TextStyle(color: paleta.acentoTexto),
+      hintStyle: TextStyle(color: paleta.textoSecundario),
+      errorStyle: TextStyle(color: paleta.error, fontWeight: FontWeight.w600),
+      errorMaxLines: 3,
+      helperMaxLines: 3,
+    );
+  }
+
   static ChipThemeData chipTema(PaletaCampo paleta, {required Flavor flavor}) {
     // Relleno vertical que lleva la etiqueta de una línea (14 × 1,3) a la
     // caja del flavor; el chip suma además el grosor del borde arriba y

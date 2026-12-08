@@ -7,25 +7,19 @@ import '../../ui/paleta_campo.dart';
 import '../../ui/tema_campo.dart';
 import '../../ui/tokens_campo.dart';
 
-/// Estilo visual de [CampoFormularioMarketplace].
+/// Estilo visual de [CampoFormularioMarketplace]. Hay uno solo, el vigente:
+/// sin caja ni relleno, etiqueta flotante sobre el valor y una línea inferior.
 enum EstiloCampo {
-  /// Caja con borde: ingreso, registro, recuperación y verificación.
-  caja,
-
-  /// Sin caja: ícono a la izquierda, etiqueta flotante sobre el valor y solo
-  /// una línea inferior. Es el de las páginas que editan datos del perfil.
+  /// Ícono opcional a la izquierda, etiqueta flotante y línea inferior.
   limpio,
 }
 
-/// Molécula «campo»: etiqueta visible arriba (14/700, con «(opcional)» en el
-/// tono secundario si [opcional]), caja de superficie con borde de la paleta
-/// activa, foco en el acento (grosor de `TemaCampo.bordeFocoCampo`: 1,5 en el
-/// cliente) y error en línea. A diferencia de `CampoTextoCampo` (modo
-/// campo fijo), lee `PaletaCampo` y funciona en claro y oscuro.
-///
-/// Con [estilo] `limpio` el campo no lleva caja: [icono] (decorativo) a la
-/// izquierda, la etiqueta flotante sobre el valor y una línea inferior que
-/// empieza donde empieza el texto (acento en foco, `error` con error).
+/// Molécula «campo» (el único campo de texto de las dos apps): sin caja ni
+/// relleno. [icono] (decorativo) a la izquierda, la etiqueta (siempre visible,
+/// flotante sobre el valor; con «(opcional)» si [opcional]) y una línea
+/// inferior que empieza donde empieza el texto: acento en foco, `error` con
+/// error (el texto dice qué hacer), más tenue si está deshabilitado. Lee
+/// `PaletaCampo`, así que funciona en claro y oscuro.
 ///
 /// Con [obscureText] agrega el control para ver u ocultar lo escrito.
 /// [errorServidor] muestra un error que no viene del validador local (por
@@ -52,16 +46,20 @@ class CampoFormularioMarketplace extends StatefulWidget {
     this.sufijo,
     this.marcador,
     this.cifra = false,
-    this.estilo = EstiloCampo.caja,
+    this.estilo = EstiloCampo.limpio,
     this.icono,
+    this.maxLength,
     super.key,
   });
 
-  /// Caja (por defecto) o línea inferior sin caja.
+  /// Único estilo vigente (`limpio`).
   final EstiloCampo estilo;
 
-  /// Ícono que describe el campo; solo lo usa el estilo `limpio`.
+  /// Ícono decorativo que describe el campo.
   final IconData? icono;
+
+  /// Largo máximo; con él el campo muestra el contador («12/500»).
+  final int? maxLength;
 
   /// Marca la etiqueta con «(opcional)».
   final bool opcional;
@@ -93,10 +91,6 @@ class CampoFormularioMarketplace extends StatefulWidget {
   final int? maxLines;
   final ValueChanged<String>? onChanged;
   final ValueChanged<String>? onFieldSubmitted;
-
-  /// Radio del campo cuando el tema no trae `TemaCampo` (sistema visual,
-  /// §4).
-  static const double radio = 14;
 
   @override
   State<CampoFormularioMarketplace> createState() =>
@@ -217,6 +211,7 @@ class _CampoFormularioMarketplaceState
             obscureText: _oculto,
             minLines: widget.obscureText ? 1 : widget.minLines,
             maxLines: widget.obscureText ? 1 : widget.maxLines,
+            maxLength: widget.maxLength,
             enableSuggestions: !widget.obscureText,
             autocorrect: false,
             onChanged: widget.onChanged,
@@ -226,6 +221,7 @@ class _CampoFormularioMarketplaceState
             decoration: InputDecoration(
               constraints: BoxConstraints(minHeight: alto + EspaciadoCampo.s),
               label: Text(etiqueta, maxLines: 2),
+              alignLabelWithHint: (widget.maxLines ?? 1) > 1,
               labelStyle: estiloEtiqueta,
               floatingLabelStyle: estiloEtiqueta,
               hintText: widget.marcador,
@@ -283,133 +279,5 @@ class _CampoFormularioMarketplaceState
   }
 
   @override
-  Widget build(BuildContext context) {
-    if (widget.estilo == EstiloCampo.limpio) return _construirLimpio(context);
-    final l10n = AppLocalizations.of(context);
-    final paleta = context.paleta;
-    final texto = Theme.of(context).textTheme;
-
-    final tema = context.temaCampo;
-    final foco = _colorFoco(paleta, tema);
-    // Una cifra va en mono (16/500), como el resto de cifras de negocio.
-    final valor = widget.cifra
-        ? texto.bodyLarge?.copyWith(
-            fontFamily: tema.familiaMonoespaciada,
-            fontWeight: FontWeight.w500,
-          )
-        : texto.bodyLarge;
-    OutlineInputBorder borde(Color color, [double ancho = 1]) =>
-        OutlineInputBorder(
-          borderRadius: BorderRadius.circular(tema.radioCampoFormulario),
-          borderSide: BorderSide(color: color, width: ancho),
-        );
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        ExcludeSemantics(
-          child: Text.rich(
-            TextSpan(
-              text: widget.etiqueta,
-              children: [
-                if (widget.opcional)
-                  TextSpan(
-                    text: ' ${l10n.uiOpcional}',
-                    style: TextStyle(
-                      color: paleta.textoSecundario,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-              ],
-            ),
-            style: texto.bodyMedium?.copyWith(
-              color: paleta.texto,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-        ),
-        const SizedBox(height: EspaciadoCampo.s),
-        Semantics(
-          label: widget.opcional
-              ? '${widget.etiqueta} ${l10n.uiOpcional}'
-              : widget.etiqueta,
-          child: TextFormField(
-            controller: widget.controller,
-            validator: widget.validator,
-            enabled: widget.enabled,
-            keyboardType: widget.keyboardType,
-            textInputAction: widget.textInputAction,
-            textCapitalization: widget.textCapitalization,
-            autofillHints: widget.autofillHints,
-            inputFormatters: widget.inputFormatters,
-            obscureText: _oculto,
-            minLines: widget.obscureText ? 1 : widget.minLines,
-            maxLines: widget.obscureText ? 1 : widget.maxLines,
-            enableSuggestions: !widget.obscureText,
-            autocorrect: false,
-            onChanged: widget.onChanged,
-            onFieldSubmitted: widget.onFieldSubmitted,
-            cursorColor: foco,
-            style: valor?.copyWith(color: paleta.texto),
-            decoration: InputDecoration(
-              hintText: widget.marcador,
-              hintStyle: texto.bodyLarge?.copyWith(
-                color: paleta.textoSecundario,
-              ),
-              // La unidad se ve siempre, también con el campo vacío.
-              suffixIconConstraints: widget.sufijo == null
-                  ? null
-                  : const BoxConstraints(),
-              filled: true,
-              fillColor: paleta.superficie,
-              contentPadding: const EdgeInsets.symmetric(
-                horizontal: EspaciadoCampo.l,
-                vertical: EspaciadoCampo.l,
-              ),
-              border: borde(paleta.bordeFuerte),
-              enabledBorder: borde(paleta.bordeFuerte),
-              disabledBorder: borde(paleta.borde),
-              focusedBorder: borde(foco, tema.bordeFocoCampo),
-              errorBorder: borde(paleta.error, 1.5),
-              focusedErrorBorder: borde(paleta.error, 2),
-              errorText: widget.errorServidor,
-              errorMaxLines: 3,
-              errorStyle: texto.bodyMedium?.copyWith(
-                color: paleta.error,
-                fontWeight: FontWeight.w600,
-              ),
-              helperText: widget.ayuda,
-              helperMaxLines: 3,
-              helperStyle: texto.bodyMedium?.copyWith(
-                color: paleta.textoSecundario,
-              ),
-              suffixIcon: widget.obscureText
-                  ? IconButton(
-                      tooltip: _oculto
-                          ? l10n.uiMostrarContrasena
-                          : l10n.uiOcultarContrasena,
-                      onPressed: () => setState(() => _oculto = !_oculto),
-                      icon: Icon(
-                        _oculto
-                            ? Icons.visibility_outlined
-                            : Icons.visibility_off_outlined,
-                        color: paleta.textoSecundario,
-                      ),
-                    )
-                  : widget.sufijo == null
-                  ? null
-                  : Padding(
-                      padding: const EdgeInsets.only(right: EspaciadoCampo.l),
-                      child: Text(
-                        widget.sufijo!,
-                        style: valor?.copyWith(color: paleta.textoSecundario),
-                      ),
-                    ),
-            ),
-          ),
-        ),
-      ],
-    );
-  }
+  Widget build(BuildContext context) => _construirLimpio(context);
 }
