@@ -2,6 +2,7 @@
 // la ofrece y abre la pantalla del reclamo con los motivos del cliente.
 
 import 'package:agroya/l10n/app_localizations.dart';
+import 'package:agroya/cliente/calificar/presentation/calificar_pantalla.dart';
 import 'package:agroya/cliente/seguimiento/presentation/seguimiento_pantalla.dart';
 import 'package:agroya/nucleo/flavor.dart';
 import 'package:agroya/nucleo/reclamos/data/reclamos_demo.dart';
@@ -40,6 +41,12 @@ void main() {
       ),
     );
     await asentar(tester);
+    // Un trabajo terminado por calificar abre solo la calificación: se vuelve
+    // al trabajo.
+    if (find.byType(CalificarPantalla).evaluate().isNotEmpty) {
+      Navigator.of(tester.element(find.byType(CalificarPantalla))).pop();
+      await asentar(tester, veces: 8);
+    }
   }
 
   testWidgets('un trabajo terminado ofrece «Hacer un reclamo»', (tester) async {

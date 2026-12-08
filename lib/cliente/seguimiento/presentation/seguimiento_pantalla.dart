@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -50,36 +52,65 @@ class SeguimientoPantalla extends StatelessWidget {
         builder: (context) => SuscripcionASolicitud(
           solicitudId: int.tryParse(solicitudId) ?? 0,
           alRecargar: (_) => context.read<SeguimientoCubit>().actualizar(),
-          child: BlocConsumer<SeguimientoCubit, SeguimientoEstado>(
-            // Si la solicitud volvió a negociación (la relanzaron), la
-            // pantalla que corresponde es el comparador.
-            listenWhen: (a, b) =>
-                a.solicitud != null &&
-                b.solicitud != null &&
-                pantallaDeSolicitud(b.solicitud!) ==
-                    PantallaDestino.comparador &&
-                pantallaDeSolicitud(a.solicitud!) != PantallaDestino.comparador,
-            listener: (context, estado) =>
-                Navigator.of(context).pushReplacement(
-                  MaterialPageRoute<void>(
-                    builder: (_) => OfertasPantalla(solicitudId: solicitudId),
-                  ),
+          child: MultiBlocListener(
+            listeners: [
+              // Si la solicitud volvió a negociación (la relanzaron), la
+              // pantalla que corresponde es el comparador.
+              BlocListener<SeguimientoCubit, SeguimientoEstado>(
+                listenWhen: (a, b) =>
+                    a.solicitud != null &&
+                    b.solicitud != null &&
+                    pantallaDeSolicitud(b.solicitud!) ==
+                        PantallaDestino.comparador &&
+                    pantallaDeSolicitud(a.solicitud!) !=
+                        PantallaDestino.comparador,
+                listener: (context, estado) =>
+                    Navigator.of(context).pushReplacement(
+                      MaterialPageRoute<void>(
+                        builder: (_) =>
+                            OfertasPantalla(solicitudId: solicitudId),
+                      ),
+                    ),
+              ),
+              // Terminado y por calificar (lo dice el servidor): abre la
+              // calificación, una sola vez y solo si esta es la ruta visible.
+              BlocListener<SeguimientoCubit, SeguimientoEstado>(
+                listenWhen: (a, b) =>
+                    debePedirCalificacion(b.solicitud) &&
+                    !debePedirCalificacion(a.solicitud),
+                listener: (context, estado) {
+                  final cubit = context.read<SeguimientoCubit>();
+                  if (cubit.calificacionOfrecida ||
+                      ModalRoute.of(context)?.isCurrent != true) {
+                    return;
+                  }
+                  cubit.calificacionOfrecida = true;
+                  unawaited(
+                    abrirCalificar(
+                      context,
+                      estado.solicitud!,
+                    ).then((_) => cubit.actualizar()),
+                  );
+                },
+              ),
+            ],
+            child: BlocBuilder<SeguimientoCubit, SeguimientoEstado>(
+              builder: (context, estado) => Scaffold(
+                body: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    CabeceraPaginaCliente(
+                      titulo:
+                          estado.solicitud?.lote.nombre ??
+                          l10n.seguimientoContrato,
+                      pastillas: [
+                        if (estado.solicitud != null)
+                          _pastilla(l10n, estado.solicitud!, ahora),
+                      ],
+                    ),
+                    Expanded(child: _cuerpo(context, l10n, estado, ahora)),
+                  ],
                 ),
-            builder: (context, estado) => Scaffold(
-              body: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  CabeceraPaginaCliente(
-                    titulo:
-                        estado.solicitud?.lote.nombre ??
-                        l10n.seguimientoContrato,
-                    pastillas: [
-                      if (estado.solicitud != null)
-                        _pastilla(l10n, estado.solicitud!, ahora),
-                    ],
-                  ),
-                  Expanded(child: _cuerpo(context, l10n, estado, ahora)),
-                ],
               ),
             ),
           ),
@@ -161,6 +192,8 @@ class _Contenido extends StatelessWidget {
   Future<void> _terminar(BuildContext context, Solicitud s) async {
     final cubit = context.read<SeguimientoCubit>();
     if (!await confirmarTrabajoTerminado(context)) return;
+    // La calificación se abre desde aquí: que la recarga no la repita.
+    cubit.calificacionOfrecida = true;
     if (await cubit.finalizar() && context.mounted) {
       await _calificar(context, cubit.state.solicitud ?? s);
     }
@@ -178,6 +211,7 @@ class _Contenido extends StatelessWidget {
 
   Future<void> _calificar(BuildContext context, Solicitud s) async {
     final cubit = context.read<SeguimientoCubit>();
+    cubit.calificacionOfrecida = true;
     if (await abrirCalificar(context, s)) await cubit.actualizar();
   }
 
