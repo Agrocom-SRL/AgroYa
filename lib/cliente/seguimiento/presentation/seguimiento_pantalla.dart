@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../../nucleo/marketplace/ui/marketplace_ui.dart';
+import '../../../nucleo/notificaciones/presentation/suscripcion_a_solicitud.dart';
 import '../../../nucleo/trabajo/presentation/hoja_rescision.dart';
 import '../../../nucleo/reclamos/domain/reclamo.dart';
 import '../../../nucleo/reclamos/presentation/reclamo_pantalla.dart';
@@ -15,6 +16,8 @@ import '../../comun/presentation/cabecera_pagina_cliente.dart';
 import '../../comun/presentation/estado_falla.dart';
 import '../../comun/presentation/fila_dato.dart';
 import '../../comun/presentation/linea_tiempo_solicitud.dart';
+import '../../ofertas/presentation/ofertas_pantalla.dart';
+import '../../solicitudes/domain/destino_cliente.dart';
 import '../../solicitudes/domain/solicitud.dart';
 import '../../solicitudes/domain/solicitudes_repositorio.dart';
 import '../../chat/presentation/chat_pantalla.dart';
@@ -26,21 +29,13 @@ import 'seguimiento_cubit.dart';
 /// «Trabajo terminado» al final, o rescinde con un motivo. Agrocom no sigue
 /// la ejecución en el lote: lo operativo se acuerda en persona.
 class SeguimientoPantalla extends StatelessWidget {
-  const SeguimientoPantalla({
-    required this.solicitudId,
-    this.reloj,
-    this.intervalo = const Duration(seconds: 15),
-    super.key,
-  });
+  const SeguimientoPantalla({required this.solicitudId, this.reloj, super.key});
 
   final String solicitudId;
 
   /// Reloj para decidir si el contrato ya está en ejecución; en pruebas, uno
   /// fijo.
   final DateTime Function()? reloj;
-
-  /// Cada cuánto se vuelve a leer; `null` lo apaga.
-  final Duration? intervalo;
 
   @override
   Widget build(BuildContext context) {
@@ -50,23 +45,43 @@ class SeguimientoPantalla extends StatelessWidget {
       create: (context) => SeguimientoCubit(
         solicitudes: context.read<SolicitudesRepositorio>(),
         solicitudId: solicitudId,
-        intervalo: intervalo,
       )..cargar(),
-      child: BlocBuilder<SeguimientoCubit, SeguimientoEstado>(
-        builder: (context, estado) => Scaffold(
-          body: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              CabeceraPaginaCliente(
-                titulo:
-                    estado.solicitud?.lote.nombre ?? l10n.seguimientoContrato,
-                pastillas: [
-                  if (estado.solicitud != null)
-                    _pastilla(l10n, estado.solicitud!, ahora),
+      child: Builder(
+        builder: (context) => SuscripcionASolicitud(
+          solicitudId: int.tryParse(solicitudId) ?? 0,
+          alRecargar: (_) => context.read<SeguimientoCubit>().actualizar(),
+          child: BlocConsumer<SeguimientoCubit, SeguimientoEstado>(
+            // Si la solicitud volvió a negociación (la relanzaron), la
+            // pantalla que corresponde es el comparador.
+            listenWhen: (a, b) =>
+                a.solicitud != null &&
+                b.solicitud != null &&
+                pantallaDeSolicitud(b.solicitud!) ==
+                    PantallaDestino.comparador &&
+                pantallaDeSolicitud(a.solicitud!) != PantallaDestino.comparador,
+            listener: (context, estado) =>
+                Navigator.of(context).pushReplacement(
+                  MaterialPageRoute<void>(
+                    builder: (_) => OfertasPantalla(solicitudId: solicitudId),
+                  ),
+                ),
+            builder: (context, estado) => Scaffold(
+              body: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  CabeceraPaginaCliente(
+                    titulo:
+                        estado.solicitud?.lote.nombre ??
+                        l10n.seguimientoContrato,
+                    pastillas: [
+                      if (estado.solicitud != null)
+                        _pastilla(l10n, estado.solicitud!, ahora),
+                    ],
+                  ),
+                  Expanded(child: _cuerpo(context, l10n, estado, ahora)),
                 ],
               ),
-              Expanded(child: _cuerpo(context, l10n, estado, ahora)),
-            ],
+            ),
           ),
         ),
       ),

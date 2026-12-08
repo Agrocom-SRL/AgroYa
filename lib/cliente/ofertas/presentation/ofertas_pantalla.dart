@@ -6,9 +6,12 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../../nucleo/marketplace/dominio/proveedor.dart' show TipoProveedor;
+
 import 'package:agroya/nucleo/marketplace/terrenos/presentation/visor_fotos_terreno.dart';
+
 import '../../../nucleo/marketplace/ui/marketplace_ui.dart';
 import '../../../nucleo/notificaciones/presentation/marca_pantalla_abierta.dart';
+import '../../../nucleo/notificaciones/presentation/suscripcion_a_solicitud.dart';
 import '../../../nucleo/ui/componentes/componentes_campo.dart';
 import '../../../nucleo/ui/paleta_campo.dart';
 import '../../../nucleo/ui/tipografia_campo.dart';
@@ -41,20 +44,12 @@ import 'textos_orden.dart';
 /// Antes de adjudicar no muestra nombre, teléfono ni foto del operador: cada
 /// uno es «Operador A», «Operador B»… ([AliasOperadores]).
 class OfertasPantalla extends StatelessWidget {
-  const OfertasPantalla({
-    required this.solicitudId,
-    this.reloj,
-    this.intervalo = const Duration(seconds: 20),
-    super.key,
-  });
+  const OfertasPantalla({required this.solicitudId, this.reloj, super.key});
 
   final String solicitudId;
 
   /// Reloj para el tiempo que le queda a cada oferta; en pruebas, uno fijo.
   final DateTime Function()? reloj;
-
-  /// Cada cuánto se vuelve a leer; `null` lo apaga.
-  final Duration? intervalo;
 
   @override
   Widget build(BuildContext context) {
@@ -63,15 +58,19 @@ class OfertasPantalla extends StatelessWidget {
         ofertas: context.read<OfertasRepositorio>(),
         solicitudes: context.read<SolicitudesRepositorio>(),
         solicitudId: solicitudId,
-        intervalo: intervalo,
       )..cargar(),
       // Con la pantalla abierta, un aviso de esta solicitud (oferta nueva o
       // contraoferta) la vuelve a leer en vez de sonar de nuevo.
-      child: MarcaPantallaAbierta(
-        solicitudId: int.tryParse(solicitudId) ?? 0,
-        pantalla: PantallaDeSolicitud.negociacion,
-        alRefrescar: (c) => unawaited(c.read<OfertasCubit>().actualizar()),
-        child: _Vista(reloj: reloj ?? DateTime.now),
+      child: Builder(
+        builder: (context) => MarcaPantallaAbierta(
+          solicitudId: int.tryParse(solicitudId) ?? 0,
+          pantalla: PantallaDeSolicitud.negociacion,
+          child: SuscripcionASolicitud(
+            solicitudId: int.tryParse(solicitudId) ?? 0,
+            alRecargar: (_) => context.read<OfertasCubit>().actualizar(),
+            child: _Vista(reloj: reloj ?? DateTime.now),
+          ),
+        ),
       ),
     );
   }

@@ -17,10 +17,12 @@ import '../../comun/presentation/fila_dato.dart';
 import '../../comun/presentation/hoja_precio.dart';
 import '../../comun/presentation/insignia_estado_solicitud.dart';
 import '../../comun/presentation/linea_tiempo_solicitud.dart';
+import '../../../nucleo/notificaciones/presentation/suscripcion_a_solicitud.dart';
 import '../../ofertas/presentation/ofertas_pantalla.dart';
 import '../../problema/domain/problema_repositorio.dart';
 import '../../problema/presentation/reportar_problema_pantalla.dart';
 import '../../seguimiento/presentation/seguimiento_pantalla.dart';
+import '../domain/destino_cliente.dart';
 import '../domain/solicitud.dart';
 import '../domain/solicitudes_repositorio.dart';
 import 'solicitud_detalle_cubit.dart';
@@ -43,50 +45,72 @@ class SolicitudDetallePantalla extends StatelessWidget {
         calificaciones: context.read<CalificacionRepositorio>(),
         solicitudId: solicitudId,
       ),
-      child: BlocBuilder<SolicitudDetalleCubit, SolicitudDetalleEstado>(
-        builder: (context, estado) => Scaffold(
-          // Listo: el mapa va a sangre y el botón de volver flota encima;
-          // mientras carga, si falla o no existe, la banda de pasto con el
-          // título y la flecha de volver.
-          body: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (estado.fase != FaseDetalle.listo)
-                CabeceraPaginaCliente(titulo: l10n.solicitudesSolicitud),
-              Expanded(
-                child: AnimatedSwitcher(
-                  duration: MovimientoCampo.duracion(
-                    context,
-                    MovimientoCampo.media,
+      child: Builder(
+        builder: (context) => SuscripcionASolicitud(
+          solicitudId: int.tryParse(solicitudId) ?? 0,
+          alRecargar: (_) => context.read<SolicitudDetalleCubit>().recargar(),
+          child: BlocConsumer<SolicitudDetalleCubit, SolicitudDetalleEstado>(
+            // Si el operador adjudicó mientras se miraba, lo que sigue es el
+            // trabajo en marcha.
+            listenWhen: (a, b) =>
+                a.solicitud != null &&
+                b.solicitud != null &&
+                pantallaDeSolicitud(a.solicitud!) !=
+                    PantallaDestino.seguimiento &&
+                pantallaDeSolicitud(b.solicitud!) ==
+                    PantallaDestino.seguimiento,
+            listener: (context, estado) =>
+                Navigator.of(context).pushReplacement(
+                  MaterialPageRoute<void>(
+                    builder: (_) =>
+                        SeguimientoPantalla(solicitudId: estado.solicitud!.id),
                   ),
-                  switchInCurve: MovimientoCampo.entrada,
-                  child: switch (estado.fase) {
-                    FaseDetalle.cargando => const _Cargando(
-                      key: ValueKey('carga'),
-                    ),
-                    FaseDetalle.error => EstadoFalla(
-                      key: const ValueKey('error'),
-                      sinConexion: estado.sinConexion,
-                      queNoCargo: l10n.solicitudesSolicitud2,
-                      alReintentar: context
-                          .read<SolicitudDetalleCubit>()
-                          .reintentar,
-                    ),
-                    FaseDetalle.noEncontrado => EstadoVacioMarketplace(
-                      key: ValueKey('no-encontrado'),
-                      icono: Icons.search_off_rounded,
-                      ilustracion: IlustracionCampo.noEncontrado,
-                      titulo: l10n.solicitudesEncontramosEstaSolicitud,
-                      detalle: l10n.solicitudesVuelveSolicitudesAbrelaNuevo,
-                    ),
-                    FaseDetalle.listo => _Contenido(
-                      key: const ValueKey('contenido'),
-                      estado: estado,
-                    ),
-                  },
                 ),
+            builder: (context, estado) => Scaffold(
+              // Listo: el mapa va a sangre y el botón de volver flota encima;
+              // mientras carga, si falla o no existe, la banda de pasto con el
+              // título y la flecha de volver.
+              body: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (estado.fase != FaseDetalle.listo)
+                    CabeceraPaginaCliente(titulo: l10n.solicitudesSolicitud),
+                  Expanded(
+                    child: AnimatedSwitcher(
+                      duration: MovimientoCampo.duracion(
+                        context,
+                        MovimientoCampo.media,
+                      ),
+                      switchInCurve: MovimientoCampo.entrada,
+                      child: switch (estado.fase) {
+                        FaseDetalle.cargando => const _Cargando(
+                          key: ValueKey('carga'),
+                        ),
+                        FaseDetalle.error => EstadoFalla(
+                          key: const ValueKey('error'),
+                          sinConexion: estado.sinConexion,
+                          queNoCargo: l10n.solicitudesSolicitud2,
+                          alReintentar: context
+                              .read<SolicitudDetalleCubit>()
+                              .reintentar,
+                        ),
+                        FaseDetalle.noEncontrado => EstadoVacioMarketplace(
+                          key: ValueKey('no-encontrado'),
+                          icono: Icons.search_off_rounded,
+                          ilustracion: IlustracionCampo.noEncontrado,
+                          titulo: l10n.solicitudesEncontramosEstaSolicitud,
+                          detalle: l10n.solicitudesVuelveSolicitudesAbrelaNuevo,
+                        ),
+                        FaseDetalle.listo => _Contenido(
+                          key: const ValueKey('contenido'),
+                          estado: estado,
+                        ),
+                      },
+                    ),
+                  ),
+                ],
               ),
-            ],
+            ),
           ),
         ),
       ),

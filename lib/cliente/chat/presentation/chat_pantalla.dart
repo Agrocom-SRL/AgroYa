@@ -7,6 +7,7 @@ import '../../../nucleo/marketplace/dominio/dominio.dart'
 import '../../../nucleo/marketplace/foto_preparador.dart';
 import '../../../nucleo/marketplace/ui/marketplace_ui.dart';
 import '../../../nucleo/notificaciones/presentation/marca_pantalla_abierta.dart';
+import '../../../nucleo/notificaciones/presentation/suscripcion_a_solicitud.dart';
 import '../../../nucleo/permisos/permiso_app.dart';
 import '../../../nucleo/permisos/presentation/asegurar_permiso.dart';
 import '../../../nucleo/ui/componentes/componentes_campo.dart';
@@ -22,13 +23,12 @@ import '../domain/chat.dart';
 import '../domain/chat_repositorio.dart';
 import 'chat_cubit.dart';
 
-/// Chat de texto con el operador adjudicado. Los mensajes llegan por sondeo
-/// corto mientras la pantalla está abierta; el cliente escribe en línea y, si
+/// Chat de texto con el operador adjudicado. Los mensajes llegan por el bus de
+/// cambios mientras la pantalla está abierta; el cliente escribe en línea y, si
 /// el envío falla, el texto queda en el campo para reintentar.
 class ChatPantalla extends StatefulWidget {
   const ChatPantalla({
     required this.solicitudId,
-    this.intervalo = const Duration(seconds: 5),
     this.titulo,
     this.textoInicial,
     super.key,
@@ -45,7 +45,6 @@ class ChatPantalla extends StatefulWidget {
   final String? textoInicial;
 
   /// Cada cuánto se leen los mensajes nuevos; `null` lo apaga.
-  final Duration? intervalo;
 
   @override
   State<ChatPantalla> createState() => _ChatPantallaState();
@@ -79,7 +78,6 @@ class _ChatPantallaState extends State<ChatPantalla> {
       create: (context) => ChatCubit(
         repositorio: context.read<ChatRepositorio>(),
         solicitudId: widget.solicitudId,
-        intervalo: widget.intervalo,
       )..cargar(),
       child: _MarcaChat(
         solicitudId: widget.solicitudId,
@@ -140,7 +138,12 @@ class _MarcaChat extends StatelessWidget {
     return MarcaPantallaAbierta(
       solicitudId: id,
       pantalla: PantallaDeSolicitud.chat,
-      child: child,
+      child: SuscripcionASolicitud(
+        solicitudId: id,
+        conMensajes: true,
+        alRecargar: (_) => context.read<ChatCubit>().actualizar(),
+        child: child,
+      ),
     );
   }
 }
