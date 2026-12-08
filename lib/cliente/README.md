@@ -12,8 +12,9 @@ Una carpeta por función; cada una con `presentation/`, `domain/` y `data/` (ADR
 - `solicitar/`: publicar una solicitud con precio por hectárea, fotos del terreno y mapa.
 - `solicitudes/`: lista y estado de las solicitudes.
 - `ofertas/`: comparador de ofertas, contraoferta y perfil del proveedor; las fotos del dron de cada oferta van en `TiraFotosCampo` (miniaturas con visor).
-- `seguimiento/`: «Trabajo en marcha», rescindir y «Trabajo terminado».
+- `seguimiento/`: «Trabajo en marcha», rescindir y «Trabajo terminado»; desde un trabajo terminado abre el reclamo.
 - `calificar/`: calificar al proveedor tras terminar o rescindir.
+- Reclamos (abrir, estado, conversación y retirar): viven en `lib/nucleo/reclamos/` porque los usan las dos apps; `di/dependencias_cliente.dart` registra `ReclamosRepositorio`. No es el ticket de soporte (`lib/nucleo/soporte/`).
 - `chat/`: conversación con el operador.
 - `contactos/`: contacto del operador tras la adjudicación.
 - `problema/`: reportar un problema o a la otra parte.

@@ -26,6 +26,9 @@ import '../../nucleo/notificaciones/domain/presentador_avisos.dart';
 import '../../nucleo/notificaciones/notificador_local.dart';
 import '../../nucleo/notificaciones/push/dispositivos_push_repositorio.dart';
 import '../../nucleo/permisos/data/gestor_permisos_plataforma.dart';
+import '../../nucleo/reclamos/data/reclamos_demo.dart';
+import '../../nucleo/reclamos/data/reclamos_red.dart';
+import '../../nucleo/reclamos/domain/reclamo.dart';
 import '../../nucleo/soporte/data/soporte_demo.dart';
 import '../../nucleo/soporte/data/soporte_red.dart';
 import '../../nucleo/soporte/domain/soporte.dart';
@@ -116,6 +119,7 @@ class DependenciasCliente {
     this.datosPersonales,
     this.bandeja,
     this.soporte,
+    this.reclamos,
     this.notaAcceso,
     this.sesionExpirada,
     this.bloqueo,
@@ -199,6 +203,7 @@ class DependenciasCliente {
       contrasena: ContrasenaDemo(),
       bandeja: BandejaDemo(),
       soporte: SoporteDemo(),
+      reclamos: ReclamosDemo(),
       datosPersonales: DatosPersonalesDemo(
         const DatosPersonales(
           nombre: DatosDemo.clienteNombre,
@@ -286,6 +291,7 @@ class DependenciasCliente {
       contrasena: ContrasenaRed(marketplace),
       bandeja: BandejaRed(marketplace),
       soporte: SoporteRed(marketplace),
+      reclamos: ReclamosRed(marketplace),
       datosPersonales: const DatosPersonalesRed(),
       notaAcceso: notaAcceso,
       sesionExpirada: expiracion.stream,
@@ -350,6 +356,9 @@ class DependenciasCliente {
   /// ofrece el grupo «Ayuda».
   final SoporteRepositorio? soporte;
 
+  /// El reclamo de un trabajo terminado (desde su seguimiento).
+  final ReclamosRepositorio? reclamos;
+
   /// Edición única de datos personales y solicitud de cambio; sin él (o con
   /// `disponible` falso) Ajustes no ofrece la fila.
   final DatosPersonalesRepositorio? datosPersonales;
@@ -412,6 +421,8 @@ class DependenciasCliente {
         RepositoryProvider<BandejaRepositorio>.value(value: bandeja!),
       if (soporte != null)
         RepositoryProvider<SoporteRepositorio>.value(value: soporte!),
+      if (reclamos != null)
+        RepositoryProvider<ReclamosRepositorio>.value(value: reclamos!),
       if (datosPersonales != null)
         RepositoryProvider<DatosPersonalesRepositorio>.value(
           value: datosPersonales!,
