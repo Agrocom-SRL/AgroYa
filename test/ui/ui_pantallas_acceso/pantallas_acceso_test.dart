@@ -1,5 +1,5 @@
 import 'package:agroya/l10n/app_localizations_es.dart';
-// Pantallas 01 a 05 del plan 02 (portadas, elegir rol, datos personales y
+// Pantallas 01 a 05 del plan 02 (portadas, datos personales y
 // equipo): comportamiento y goldens en claro y oscuro (cliente) y en modo
 // campo (operador), a ancho de teléfono chico y grande, con la fuente real.
 //
@@ -23,7 +23,6 @@ import 'package:agroya/nucleo/auth/cuenta/presentation/recuperar_acceso_pantalla
 import 'package:agroya/nucleo/camara/selector_imagen.dart';
 import 'package:agroya/nucleo/legal/data/legal_demo.dart';
 import 'package:agroya/nucleo/legal/domain/legal.dart';
-import 'package:agroya/nucleo/marketplace/acceso/presentation/elegir_rol_pantalla.dart';
 import 'package:agroya/operador/acceso/domain/acceso_proveedor.dart';
 import 'package:agroya/operador/acceso/presentation/acceso_cubit.dart';
 import 'package:agroya/operador/acceso/presentation/acceso_pantallas.dart';
@@ -351,42 +350,6 @@ void main() {
     });
   });
 
-  group('03 elegir rol · comportamiento', () {
-    testWidgets('ofrece solo Cliente y Operador y cambia el botón', (
-      tester,
-    ) async {
-      RolElegido? elegido;
-      await _montar(
-        tester,
-        ElegirRolPantalla(
-          alContinuar: (r) => elegido = r,
-          alTenerCuenta: () {},
-        ),
-      );
-      expect(find.text('Auxiliar'), findsNothing);
-      expect(find.text('Cliente'), findsOneWidget);
-      expect(find.text('Operador'), findsOneWidget);
-      expect(find.text('Continuar como cliente'), findsOneWidget);
-      await tester.tap(find.byKey(const Key('rol-operador')));
-      await tester.pump(const Duration(milliseconds: 50));
-      expect(find.text('Continuar como operador'), findsOneWidget);
-      await tester.tap(find.byKey(const Key('rol-continuar')));
-      expect(elegido, RolElegido.operador);
-    });
-
-    testWidgets('el botón anuncia Enviando… mientras carga', (tester) async {
-      await _montar(
-        tester,
-        ElegirRolPantalla(
-          alContinuar: (_) {},
-          alTenerCuenta: () {},
-          cargando: true,
-        ),
-      );
-      expect(find.bySemanticsLabel('Enviando…'), findsOneWidget);
-    });
-  });
-
   group('goldens', () {
     for (final tamano in [_chico, _grande]) {
       final t = _tam(tamano);
@@ -402,22 +365,6 @@ void main() {
         await _golden(tester, 'portada_3_claro_$t');
         expect(tester.takeException(), isNull);
       });
-
-      for (final (modo, nombre) in [
-        (ModoVisualCampo.claro, 'claro'),
-        (ModoVisualCampo.oscuro, 'campo'),
-      ]) {
-        testWidgets('elegir rol, $nombre $t', (tester) async {
-          await _montar(
-            tester,
-            ElegirRolPantalla(alContinuar: (_) {}, alTenerCuenta: () {}),
-            modo: modo,
-            tamano: tamano,
-          );
-          await _golden(tester, 'rol_${nombre}_$t');
-          expect(tester.takeException(), isNull);
-        });
-      }
 
       testWidgets('registro del operador: datos y equipo, campo $t', (
         tester,

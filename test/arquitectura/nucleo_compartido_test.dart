@@ -31,32 +31,15 @@ const _pendientesDeMover = <String>[
 /// Archivos de `nucleo/` que ninguna app alcanza (código muerto). Se ajusta
 /// cuando entre la limpieza de código muerto.
 const _sinUso = <String>[
-  'nucleo/auth/login_service.dart',
   'nucleo/auth/persona_operativa_store.dart',
-  'nucleo/auth/resultado_login.dart',
   'nucleo/auth/rol_activo.dart',
   'nucleo/auth/rol_activo_store.dart',
-  'nucleo/marketplace/acceso/presentation/elegir_rol_pantalla.dart',
   'nucleo/marketplace/ui/aviso_solicitudes_ocultas_campo.dart',
   'nucleo/marketplace/ui/pastilla_cola_oferta.dart',
   'nucleo/preferencias/preferencias_store.dart',
   'nucleo/tipos/decimal_json_converter.dart',
-  'nucleo/ui/componentes/foto_decorativa_campo.dart',
   'nucleo/ui/contraste_wcag.dart',
   'nucleo/ui/tema_visual/selector_tema_visual.dart',
-  'nucleo/ui/vitrina_campo/cola_sync_campo_vitrina.dart',
-  'nucleo/ui/vitrina_campo/condiciones_campo_vitrina.dart',
-  'nucleo/ui/vitrina_campo/crear_aplicacion_campo_vitrina.dart',
-  'nucleo/ui/vitrina_campo/iconos_campo_vitrina.dart',
-  'nucleo/ui/vitrina_campo/inicio_decision_campo_vitrina.dart',
-  'nucleo/ui/vitrina_campo/inicio_operador_campo_vitrina.dart',
-  'nucleo/ui/vitrina_campo/login_dispositivo_campo_vitrina.dart',
-  'nucleo/ui/vitrina_campo/negociacion_campo_vitrina.dart',
-  'nucleo/ui/vitrina_campo/onboarding_campo_vitrina.dart',
-  'nucleo/ui/vitrina_campo/orden_detalle_campo_vitrina.dart',
-  'nucleo/ui/vitrina_campo/reporte_equipos_campo_vitrina.dart',
-  'nucleo/ui/vitrina_campo/sistema_visual_campo_vitrina.dart',
-  'nucleo/ui/vitrina_campo/vitrina_campo_pantalla.dart',
 ];
 
 void main() {

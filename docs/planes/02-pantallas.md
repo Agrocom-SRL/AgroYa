@@ -12,7 +12,7 @@ Clasificación: **A** = existe y se re-estiliza · **B** = existe con otra estru
 |---|---|---|---|---|
 | 01 | Portadas | `cliente/acceso/presentation/onboarding_pantalla.dart` | B | Hoy son pasos con una foto, botón «Continuar» y sin autoavance. El diseño pide carrusel de 3 slides con collage, autoavance de 3,5 s, pausa al interactuar, puntos tocables, «Comenzar» y «Ya tengo cuenta» |
 | 02 | Login por celular | `cliente/acceso/presentation/login_cliente_pantalla.dart`, `lienzo_acceso.dart`; operador: `operador/acceso/presentation/acceso_pantallas.dart` (`IngresoProveedorPantalla`) | B | Hoy ingresa con usuario y contraseña. El diseño es celular +591 y código de 6 casillas, más «Continuar con Google». El contrato no ofrece código por SMS ni Google: la lógica se conserva y solo cambia la presentación |
-| 03 | Elegir rol | no existe | C | El selector de rol se retiró (ADR 0021): el flavor fija el rol. Queda solo la pantalla de presentación con Cliente y Operador, sin navegación que la aloje hasta que el dueño decida |
+| 03 | Elegir rol | no existe | C | El selector de rol se retiró (ADR 0021): el flavor fija el rol, y la pantalla se borró del código |
 | 04 | Datos personales | cliente: `cliente/acceso/presentation/registro_cliente_pantalla.dart`; operador: `operador/acceso/presentation/registro_proveedor_pantalla.dart` (paso «Tus datos») | B | El diseño es «paso 1 de 3» con foto de perfil, cédula, celular verificado, zona base y licencia en una sola pantalla; hoy son cuatro pasos y el cliente tiene un formulario plano |
 | 05 | Equipo (dron) | operador: `registro_proveedor_pantalla.dart` (paso «Tu dron»), `proveedor/dron/presentation/drones_pantalla.dart` | B | Falta la tarjeta con foto, chip de revisión y el botón punteado «Agregar otro dron». Sin auxiliares (ADR 0021) |
 | 06 | Inicio del cliente | `cliente/inicio/presentation/inicio_cliente_pantalla.dart` | A | Tarjeta de solicitud activa con cifras, FAB «Publicar lote» |
@@ -51,7 +51,7 @@ Cada pantalla de las fases 1 a 5 migra sus medidas a `EspaciadoCampo`, `RadioCam
 
 | Fase | Pantallas | Notas |
 |---|---|---|
-| 1 · Acceso y registro | 01 portadas, 02 login por celular, 03 elegir rol, 04 datos personales, 05 equipo (dron) | Con el retiro del auxiliar (plan 03), «Elige tu rol» queda en Cliente y Operador; «tu equipo» pierde la lista de auxiliares |
+| 1 · Acceso y registro | 01 portadas, 02 login por celular, 03 (retirada), 04 datos personales, 05 equipo (dron) | Con el retiro del auxiliar (plan 03), «Elige tu rol» se retiró; «tu equipo» pierde la lista de auxiliares |
 | 2 · Cliente | 06 inicio, 07 publicar lote, 08 detalle de solicitud, 09 comparar ofertas (ticket y post-its), 10 trabajo en marcha, 11 chat, 12 monto a pagar, 13 calificar | Máximo 5 rondas; el monto es ha solicitadas × precio acordado |
 | 3 · Operador | 14 mapa de solicitudes, 15 negociación, 16 mis ofertas, 16b servicios | Aceptar, negociar y rescindir requieren red |
 | 4 · Perfiles | 17 cliente, 18 proveedor (ajustes), 19 perfil público | Selector de tema Claro, Oscuro y Campo AAA |

@@ -12,7 +12,7 @@
 | 2 | Resolver el pendiente conocido: `text2` `#68756D` sobre `bg` `#F3F5F1` queda en 4,3:1; oscurecer o limitarlo a superficies blancas | AA medido en cada par de texto sobre fondo |
 | 3 | Tipografía: Manrope y JetBrains Mono con la escala del handoff (display 56, h1 28, cuerpo 15, overline 11) | Cifras (ha, Bs/ha, totales, rondas) siempre en mono |
 | 4 | Radios, sombra y áreas táctiles como tokens (píldora 28, tarjeta 24, hoja 32; táctil 48, y 72 en campo) | Un test falla si una pantalla declara medidas propias |
-| 5 | Componentes nuevos: burbuja de negociación, ticket de pedido, post-it, collage de fotos, banner sin señal, stepper ±1, hoja inferior | Goldens claro y oscuro por componente, en la vitrina |
+| 5 | Componentes nuevos: burbuja de negociación, ticket de pedido, post-it, collage de fotos, banner sin señal, stepper ±1, hoja inferior | Goldens claro y oscuro por componente |
 | 6 | `DESIGN.md` en la raíz, adaptado a los nombres reales; `CLAUDE.md` remite a él | Una línea en `CLAUDE.md`; `DESIGN.md` actualizado en cada cambio de token |
 | 7 | Iconos: una sola familia (Material Symbols Rounded, peso 500) | Sin glifos provisionales |
 

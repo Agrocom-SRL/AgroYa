@@ -8,7 +8,7 @@ Recortes de `EsqueletoCampo` con la silueta exacta del componente que van a reem
 
 ```dart
 // Tarjeta de oferta entrante mientras se decide si ya hay datos.
-if (cargando) const EsqueletoTarjetaOfertaCampo() else OfertaServicioCampo(...);
+if (cargando) const EsqueletoTarjetaOfertaCampo() else const TarjetaOfertaCampo(...);
 
 // Fila de una lista (perfil de proveedor, drones del proveedor).
 ListView.separated(
@@ -52,20 +52,6 @@ BlocBuilder<OfertasBloc, OfertasEstado>(
 Estados cubiertos de una sola vez: carga inicial (tres `EsqueletoFilaListaCampo`), vacío, error inicial con reintentar, sin red, página siguiente (esqueleto al pie), error de página (reintentar sin perder lo ya cargado) y fin real ("no hay más resultados"). `esqueletoFila` acepta cualquiera de las variantes de la sección 1 si la fila no es un `ItemListaCampo` genérico.
 
 ## 3. Gestor de acciones
-
-### `BotonEnvioCampo` (`boton_envio_campo.dart`)
-
-Botón primario con el ciclo de un envío al servidor: `inactivo → enviando → éxito | error`. Nunca dos toques disparan el mismo envío (se bloquea en `enviando`/`éxito`); en `error` vuelve a un botón de contorno para reintentar, con háptica (`confirmacion`/`alerta`) en cada transición.
-
-```dart
-BlocBuilder<AceptarOfertaCubit, EstadoEnvioCampo>(
-  builder: (context, estado) => BotonEnvioCampo(
-    texto: 'Aceptar oferta',
-    estado: estado,
-    onPressed: () => context.read<AceptarOfertaCubit>().enviar(),
-  ),
-);
-```
 
 ### `MenuAccionesCampo` (`menu_acciones_campo.dart`)
 
@@ -194,7 +180,7 @@ IconoAgrocom(
 const IconoAgrocom(IconoAgrocomId.hectarea, semanticLabel: '42,5 hectáreas');
 ```
 
-Catálogo completo: `dronT10` … `dronT50`, `pulverizadorTanque`, `lote`, `cultivo`, `bateria`, `mandoRc`, `hectarea`, `checkEquipo`, `operador` (distintivo de la app del operador). Vitrina en la pestaña **Íconos** de `VitrinaCampoPantalla`. Un ícono nuevo se agrega en `assets/iconos/`, se registra en `IconoAgrocomId` y se documenta aquí.
+Catálogo completo: `dronT10` … `dronT50`, `pulverizadorTanque`, `lote`, `cultivo`, `bateria`, `mandoRc`, `hectarea`, `checkEquipo`, `operador` (distintivo de la app del operador). Un ícono nuevo se agrega en `assets/iconos/`, se registra en `IconoAgrocomId` y se documenta aquí.
 
 ## 8. Plantilla de notificación — `TarjetaNotificacionCampo` (`tarjeta_notificacion_campo.dart`)
 
@@ -278,7 +264,6 @@ Las piezas que arman las pantallas del cliente (handoff «AgroYa Cliente»). Son
 | `AvanceHectareasCampo` | `componentes/cifras_tarjeta_campo.dart` | `hecho` («52», mono 17/700), `deTotal` («de 85,5 ha», mono 13 secundario), `porcentaje` («61», en el acento con el «%» pegado: `CifraCampo(unidadPegada: true)`), `fraccion` (solo dibuja), `etiquetaSemantica`. La barra (`BarraProgresoCampo`) debajo; con el texto desde 1,3 el porcentaje baja bajo las hectáreas. Se anuncia como un bloque. |
 | `BarrasMesCampo` (+ `BarraMesCampo`) | `componentes/barras_mes_campo.dart` | `meses` (`BarraMesCampo(etiqueta, valor Decimal, texto)`), `etiquetaSemantica`, `sobreCabecera`, `altoBarra` (40). Gráfico bajo sin librería: el valor de cada mes en mono 12/700 sobre su barra de 18 de ancho y el mes en 12/600 debajo; un mes en cero es una raya de base sin cifra. El mes actual va destacado: ámbar sobre la cabecera (5,8:1 contra green-900), green-900 sobre una superficie; los demás en el verde secundario de la cabecera o en el acento. Con el texto muy ampliado los rótulos se achican para caber; el dato completo lo da la semántica. La proporción sale del `Decimal` y solo se pasa a `double` para dibujar. «Mis solicitudes» y «Hectáreas y zonas» del operador. |
 | `ResumenHectareasCampo` | `componentes/resumen_hectareas_campo.dart` | `etiqueta` (12/600), `cifra` y `unidad` (mono 26/700 con «ha» en 12), `detalle` (13/500), `grafico` (opcional, a la derecha). Para el pie de `CabeceraVerdeCampo`, en sus colores. Con el texto desde 1,3 o menos de 280 de ancho, el gráfico baja bajo la cifra. «Mis solicitudes» (con `BarrasMesCampo`) y «Servicio» del operador (sin gráfico). |
-| `FotoDecorativaCampo` | `componentes/foto_decorativa_campo.dart` | `foto`, `alto` (160). Foto a todo el ancho con radio 26 que acompaña un estado vacío o encabeza una página con algo del trabajo real; no se anuncia. Los vacíos de «Mis ofertas» (mando RC) y de la pestaña Servicio (operador cargando el dron) del operador. |
 | `TarjetaMiniaturaFotoCampo` | `componentes/tarjeta_miniatura_foto_campo.dart` | `foto`, `titulo` 14/700 (sin corte: con texto grande la tarjeta crece en alto), `dato` mono 12, `onTap` (sin él, informativa; con él se encoge al presionarla). Foto de 72 con radio 12 dentro de una tarjeta de radio 18. `anchoEnCarrusel` (136) es su ancho en el carrusel «Mis campos». |
 | `CabeceraVerdeCampo` | `componentes/cabecera_verde_campo.dart` | `titulo`, `subtitulo` mono 13, `dato` a la derecha (solo: mono 13; con `etiquetaDato` encima: mono 16/700) y `datoSemantico` para el lector, `alVolver` (con él, flecha de 48 y título 20/800; sin él, raíz de pestaña con título 24/800) y `etiquetaVolver`, `pie` (un segmentado), `bajoBarraEstado` (por defecto; suma el margen del sistema e íconos claros), `ladoVolver` (48 por defecto; el operador pasa 56 por los guantes). Banda en `paleta.cabecera` con radio 32 solo abajo; desde 1,3× de texto el dato baja bajo el título. `conPasto` (falso por defecto): la banda lleva la textura de pasto de la cabecera del perfil (`FondoPastoCampo`) bajo un velo de `paleta.cabecera` que va de 0,36 arriba (`opacidadVeloPastoArriba`) a 0,45 abajo (`opacidadVeloPastoAbajo`), con las mismas esquinas y medidas; es la cabecera de las páginas de información (la activa `PaginaPerfilCampo`). En el oscuro (las dos apps) el pasto también se ve, bajo un velo más denso de 0,80 arriba (`opacidadVeloPastoOscuroArriba`) a 0,85 abajo (`opacidadVeloPastoOscuroAbajo`): el mínimo que deja el título blanco en 7:1 o más sobre la brizna más viva (7,09:1). Propiedades (1d), Comparar ofertas (1i) y, en el operador, con pasto: Mis ofertas, Servicio, el servicio en el lote, la preparación del equipo, el chat con el cliente (el lote en una pastilla `TonoEstado.sobreFoto` en `pie`) y el error sin red del detalle de la solicitud. |
 | `TarjetaFotoFilaCampo` | `componentes/tarjeta_foto_fila_campo.dart` | `foto` (asset o URL), `titulo` 17/800, `dato` mono 13, `nota` + `notaIcono` + `notaTono` (`TonoNotaCampo.marca` o `.aviso`, en el texto de advertencia), `onTap` (pone el chevron), `seleccionada` (fondo `acentoContenedor`, borde de 1,5 en el acento y check en lugar del chevron; se anuncia seleccionada). Radio 18, relleno 8, foto de 84 con radio 14. |
