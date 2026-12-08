@@ -67,7 +67,12 @@ class _AyudaSoportePantallaState extends State<AyudaSoportePantalla> {
   static Uri? _paginaDeSoporte(VersionesLegales? vigentes) {
     final base = Uri.tryParse(vigentes?.terminos.url ?? '');
     if (base == null || !base.hasScheme || base.host.isEmpty) return null;
-    return base.replace(path: '/soporte', query: '', fragment: '');
+    return Uri(
+      scheme: base.scheme,
+      host: base.host,
+      port: base.hasPort ? base.port : null,
+      path: '/soporte',
+    );
   }
 
   Future<void> _copiar(String valor) async {

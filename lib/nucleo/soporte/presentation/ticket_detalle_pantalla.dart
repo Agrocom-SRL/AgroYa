@@ -288,6 +288,7 @@ class _Conversacion extends StatelessWidget {
           Form(
             key: clave,
             child: CampoFormularioMarketplace(
+              key: const Key('soporte-respuesta'),
               estilo: EstiloCampo.limpio,
               icono: Icons.reply_rounded,
               etiqueta: t.soporteResponderCampo,

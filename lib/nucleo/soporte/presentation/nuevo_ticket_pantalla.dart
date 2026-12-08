@@ -153,24 +153,16 @@ class _VistaState extends State<_Vista> {
                 style: TipografiaCampo.ayuda.copyWith(color: paleta.error),
               ),
             ],
-            AnimatedSize(
-              duration: MovimientoCampo.duracion(
-                context,
-                MovimientoCampo.rapida,
+            if (estado.categoria == CategoriaTicket.reclamo) ...[
+              const SizedBox(height: EspaciadoCampo.m),
+              AvisoMarketplace(
+                key: const Key('soporte-nota-reclamo'),
+                mensaje: t.soporteNotaReclamo,
               ),
-              alignment: Alignment.topCenter,
-              child: estado.categoria == CategoriaTicket.reclamo
-                  ? Padding(
-                      padding: const EdgeInsets.only(top: EspaciadoCampo.m),
-                      child: AvisoMarketplace(
-                        key: const Key('soporte-nota-reclamo'),
-                        mensaje: t.soporteNotaReclamo,
-                      ),
-                    )
-                  : const SizedBox(width: double.infinity),
-            ),
+            ],
             const SizedBox(height: EspaciadoCampo.l),
             CampoFormularioMarketplace(
+              key: const Key('soporte-asunto'),
               estilo: EstiloCampo.limpio,
               icono: Icons.short_text_rounded,
               etiqueta: t.soporteAsunto,
@@ -188,6 +180,7 @@ class _VistaState extends State<_Vista> {
             ),
             const SizedBox(height: EspaciadoCampo.l),
             CampoFormularioMarketplace(
+              key: const Key('soporte-detalle'),
               estilo: EstiloCampo.limpio,
               icono: Icons.chat_bubble_outline_rounded,
               etiqueta: t.soporteDetalle,
