@@ -8,12 +8,18 @@
 // Regla de diseño: ante la duda, MÁS pruebas. Todo archivo que no se sabe
 // clasificar devuelve la suite completa.
 
-/// Pruebas que corren siempre, afecte o no el diff: contrato de API, reglas
-/// de arquitectura/importación y el propio selector.
+/// Pruebas que corren siempre, afecte o no el diff: reglas de
+/// arquitectura/importación, el propio selector y la redacción de los textos
+/// (lee `lib/l10n/app_es.arb` del disco, sin importarlo: el grafo de imports
+/// no la alcanza, y un texto prohibido deja roto `develop`).
 const List<String> pruebasHumo = [
   'test/arquitectura/importaciones_test.dart',
   'test/tool/selector_test.dart',
+  'test/nucleo/l10n/redaccion_neutra_test.dart',
 ];
+
+/// Carpeta de las pruebas que leen los `.arb` del disco (no los importan).
+const String carpetaPruebasL10n = 'test/nucleo/l10n/';
 
 /// Prefijos de ruta que, al cambiar, obligan a correr toda la suite.
 const List<String> prefijosCorreTodo = [
@@ -217,6 +223,9 @@ Seleccion seleccionar({
     // Textos de l10n: el impacto lo lleva el código generado, que se
     // versiona. Un .arb sin su código regenerado es un diff inconsistente.
     if (ruta.startsWith('lib/l10n/') && ruta.endsWith('.arb')) {
+      // Las pruebas de textos leen el .arb del disco: el grafo de imports no
+      // las alcanza, así que entran por regla.
+      pruebas.addAll(existentes.where((e) => e.startsWith(carpetaPruebasL10n)));
       if (cambios.contains('lib/l10n/app_localizations.dart')) {
         notas.add('$ruta: el impacto va por lib/l10n/app_localizations*.dart');
         continue;

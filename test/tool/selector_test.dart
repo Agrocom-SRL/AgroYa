@@ -266,6 +266,25 @@ void main() {
       expect(r.notas.single, contains('app_es.arb'));
     });
 
+    test('un .arb corre las pruebas de textos, que lo leen del disco', () {
+      const otra = 'test/nucleo/l10n/sin_textos_en_duro_test.dart';
+      final r = seleccionar(
+        cambiados: [
+          'lib/l10n/app_es.arb',
+          'lib/l10n/app_localizations.dart',
+          'lib/l10n/app_localizations_es.dart',
+        ],
+        grafo: grafoGoldens,
+        existentes: {...existentesG, otra},
+        fuentes: fuentes,
+      );
+      expect(r.todo, isFalse);
+      expect(
+        r.pruebas,
+        containsAll([otra, 'test/nucleo/l10n/redaccion_neutra_test.dart']),
+      );
+    });
+
     test('un .arb sin regenerar el código corre todo', () {
       final r = sel(['lib/l10n/app_es.arb']);
       expect(r.todo, isTrue);
@@ -466,7 +485,9 @@ import 'stub.dart'
         r.pruebas,
         isNot(contains('test/cliente/shell_cliente_test.dart')),
       );
-      expect(r.pruebas.length, lessThan(15));
+      // Tope 16 y no 15: el humo sumó la prueba de redacción de los textos
+      // (de 2 a 3 pruebas), que no depende del perfil.
+      expect(r.pruebas.length, lessThan(16));
     });
 
     test('todas las pruebas de humo existen', () {
@@ -488,6 +509,13 @@ import 'stub.dart'
         contains('test/operador/contratos/contratos_red_test.dart'),
       );
       expect(r.pruebas, containsAll(pruebasHumo));
+    });
+
+    test('la redacción de los textos está en el humo', () {
+      expect(
+        pruebasHumo,
+        contains('test/nucleo/l10n/redaccion_neutra_test.dart'),
+      );
     });
   });
 }
