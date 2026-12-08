@@ -20,7 +20,7 @@ Más simple que el de `agroya-web`: sin Docker, sin base de datos de servicio �
 |---|---|
 | Formato | `dart format --output=none --set-exit-if-changed .` |
 | Análisis estático | `flutter analyze` |
-| Codegen limpio | `dart run build_runner build --delete-conflicting-outputs` (si `pubspec.yaml` usa `build_runner`, mismo criterio que ya tiene `ci.yml`) |
+| Codegen limpio | `dart run build_runner build --delete-conflicting-outputs` (solo si `pubspec.yaml` usa `build_runner`; hoy no lo usa, y `ci.yml` y `bin/verify` lo omiten) |
 | Tests | `flutter test` |
 
 Por defecto `bin/verify` verifica solo lo afectado por el diff contra `origin/develop`; `bin/verify --todo` corre las etapas de arriba sobre todo el repo (ver `docs/gestion/ci-por-impacto.md`). Detenerse en la primera falla, exit code honesto — misma cascada que corre `flutter-tests` en `.github/workflows/ci.yml`, así que un verde local predice el verde de CI. A diferencia de `agroya-web`, no hay etapa de build de assets ni de regresión visual todavía (ver "Lo que falta" más abajo).
@@ -35,7 +35,7 @@ Por defecto `bin/verify` verifica solo lo afectado por el diff contra `origin/de
 
 Adaptación directa de `.claude/hooks/guardarrail-bash.sh` y `guardarrail-archivos.sh` de `agroya-web`, con las diferencias propias de este repo:
 
-- **`guardarrail-bash.sh`**: misma lista negra base (push a `master`/`develop`, `--force`, `reset --hard`, `clean -fdx`, `branch -D`, `filter-branch`, `rm -rf` fuera del scratchpad) **más** lo específico de Flutter/Android: ningún comando que toque `*.jks`/`key.properties` con contenido real, ninguna migración de `drift` que haga `DROP TABLE`/`DELETE FROM` sin filtro sobre una tabla ya usada en producción (una vez que existan tablas de negocio — hoy solo hay `ColaSync`).
+- **`guardarrail-bash.sh`**: misma lista negra base (push a `master`/`develop`, `--force`, `reset --hard`, `clean -fdx`, `branch -D`, `filter-branch`, `rm -rf` fuera del scratchpad) **más** lo específico de Flutter/Android: ningún comando que toque `*.jks`/`key.properties` con contenido real, ningún `DROP TABLE`/`DELETE FROM` sin filtro sobre datos del usuario (no hay base local desde que se retiró `drift`).
 - **`guardarrail-archivos.sh`**: con `AGROCOM_TURNO_NOCHE=1` se congelan `test/` (no `tests/` — es la convención de Dart, ojo con el nombre real de la carpeta), `docs/decisiones/`, `.claude/`, `.github/`, salvo `descongela=` explícito por tarea. `CLAUDE.md` nunca se abre con ninguna zona.
 - **Prueba propia**: `.claude/hooks/prueba-guardarrail.sh`, mismo criterio de `agroya-web` — un guardarraíl sin su propio test es un guardarraíl que puede fallar en silencio (ya pasó una vez del lado backend: un `echo` en cualquier línea del comando desactivaba todas las reglas).
 

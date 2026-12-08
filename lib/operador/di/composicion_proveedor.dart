@@ -7,7 +7,6 @@ import 'package:agroya/nucleo/api/marketplace_http.dart';
 import 'package:agroya/nucleo/auth/dispositivo_store.dart';
 import 'package:agroya/nucleo/auth/token_store.dart';
 import 'package:agroya/nucleo/camara/selector_imagen.dart';
-import 'package:agroya/nucleo/db/database.dart';
 import 'package:agroya/nucleo/entorno/api_base_url.dart';
 import 'package:agroya/nucleo/entorno/info_entorno.dart';
 import 'package:agroya/nucleo/flavor.dart';
@@ -15,6 +14,7 @@ import 'package:agroya/nucleo/legal/data/legal_red.dart';
 import 'package:agroya/nucleo/ubicacion/data/ubicaciones_red.dart';
 import 'package:agroya/operador/acceso/data/acceso_proveedor_red.dart';
 import 'package:agroya/operador/di/dependencias_proveedor.dart';
+import 'package:agroya/operador/di/retiro_base_local.dart';
 import 'package:agroya/operador/negociacion/di/dependencias_negociacion.dart';
 import 'package:agroya/nucleo/auth/biometria.dart';
 import 'package:agroya/nucleo/auth/bloqueo_biometrico.dart';
@@ -41,14 +41,13 @@ class ComposicionProveedor {
 /// las notificaciones locales. Todo es en línea: no hay outbox ni sincronización
 /// del lote.
 ///
-/// La base `drift` ya no guarda nada. Se abre una vez, solo para que su
-/// migración (v16) elimine las tablas viejas de los teléfonos que las tienen,
-/// y se cierra.
+/// No hay base local: al arrancar se borra, una sola vez, el archivo SQLite
+/// que dejaron versiones anteriores.
 Future<ComposicionProveedor> componerProveedor(Flavor flavor) async {
   final tokenStore = TokenStoreSeguro();
   final api = ApiClient(baseUrl: apiBaseUrl, tokenStore: tokenStore);
   final http = MarketplaceHttp(api);
-  _migrarBaseLocal();
+  unawaited(retirarBaseLocalVieja());
   final paquete = await PackageInfo.fromPlatform();
   final info = InfoEntorno(
     flavor: flavor,
@@ -100,18 +99,5 @@ Future<ComposicionProveedor> componerProveedor(Flavor flavor) async {
       nota: 'Servidor ${info.hostApi} · v${info.version}',
     ),
     selectorImagen: SelectorImagenImagePicker(),
-  );
-}
-
-/// Abre la base local para que corra la migración que elimina las tablas del
-/// lote y la cierra enseguida. Un fallo no debe impedir abrir la app.
-void _migrarBaseLocal() {
-  final db = AppDatabase();
-  unawaited(
-    db
-        .customSelect('SELECT 1')
-        .get()
-        .then<void>((_) {}, onError: (Object _) {})
-        .whenComplete(db.close),
   );
 }

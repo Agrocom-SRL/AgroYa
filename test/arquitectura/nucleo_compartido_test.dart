@@ -13,10 +13,9 @@ import 'grafo_importaciones.dart';
 
 /// Archivos de `nucleo/` que solo usa una app (deuda conocida, ADR 0033).
 /// El operador y lo exclusivo del cliente ya se movieron a sus carpetas; lo
-/// que queda es la base local (se retira con `drift`), y ubicación y permisos,
+/// que queda es ubicación y permisos,
 /// que las dos apps deben usar (el cliente aún no los cablea).
 const _pendientesDeMover = <String>[
-  'nucleo/db/database.dart',
   'nucleo/marketplace/ui/aparicion_marketplace.dart',
   // La revisión en primer plano y el refresco de pantallas abiertas nacen en
   // el operador y los usa el cliente en el PR que sigue.
@@ -43,7 +42,6 @@ const _sinUso = <String>[
   'nucleo/marketplace/ui/aviso_solicitudes_ocultas_campo.dart',
   'nucleo/marketplace/ui/pastilla_cola_oferta.dart',
   'nucleo/preferencias/preferencias_store.dart',
-  'nucleo/tipos/decimal_json_converter.dart',
   'nucleo/ui/contraste_wcag.dart',
   'nucleo/ui/tema_visual/selector_tema_visual.dart',
 ];
