@@ -43,10 +43,9 @@ const List<String> archivosCorreTodo = [
 /// cableado). Un cambio más abajo se prueba con las pruebas de su función.
 bool esRaizDeApp(String ruta) =>
     (ruta.startsWith('lib/main_') && ruta.endsWith('.dart')) ||
-    ruta == 'lib/cliente/app_cliente.dart' ||
-    ruta == 'lib/operador/app_operador_demo.dart' ||
-    ruta ==
-        'lib/nucleo/marketplace/proveedor/acceso/presentation/app_proveedor.dart';
+    ruta == 'lib/cliente/app/app_cliente.dart' ||
+    ruta == 'lib/operador/app/app_operador.dart' ||
+    ruta == 'lib/operador/acceso/presentation/app_proveedor.dart';
 
 /// Rutas que no pueden afectar a ninguna prueba (documentación y metadatos).
 const List<String> prefijosIgnorables = ['docs/', 'prompts/', '.claude/'];

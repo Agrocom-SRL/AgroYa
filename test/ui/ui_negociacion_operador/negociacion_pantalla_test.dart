@@ -4,8 +4,8 @@
 // principal (aceptar con su precio, contraofertar si lo cambias), «Sin
 // señal» cuando falla, y todos sus estados.
 
-import 'package:agroya/nucleo/marketplace/proveedor/negociacion/domain/negociacion.dart';
-import 'package:agroya/nucleo/marketplace/proveedor/negociacion/presentation/negociacion_pantalla.dart';
+import 'package:agroya/operador/negociacion/domain/negociacion.dart';
+import 'package:agroya/operador/negociacion/presentation/negociacion_pantalla.dart';
 import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

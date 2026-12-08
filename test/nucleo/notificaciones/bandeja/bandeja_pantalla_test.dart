@@ -3,7 +3,7 @@ import 'package:agroya/l10n/app_localizations.dart';
 import 'package:agroya/nucleo/notificaciones/bandeja/data/bandeja_demo.dart';
 import 'package:agroya/nucleo/notificaciones/bandeja/domain/bandeja_repositorio.dart';
 import 'package:agroya/nucleo/notificaciones/bandeja/domain/notificacion.dart';
-import 'package:agroya/nucleo/notificaciones/bandeja/presentation/bandeja_notificaciones_pantalla.dart';
+import 'package:agroya/cliente/inicio/presentation/bandeja_notificaciones_pantalla.dart';
 import 'package:agroya/nucleo/ui/componentes/componentes_campo.dart';
 import 'package:agroya/nucleo/ui/paleta_campo.dart';
 import 'package:agroya/nucleo/ui/tema_campo.dart';

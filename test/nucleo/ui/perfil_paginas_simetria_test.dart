@@ -32,12 +32,12 @@ const _paginas = [
   'lib/nucleo/ui/ajustes/apariencia_pantalla.dart',
   'lib/nucleo/notificaciones/presentation/canales_pantalla.dart',
   // Las del perfil del operador.
-  'lib/nucleo/marketplace/proveedor/cuenta/presentation/disponibilidad_pantalla.dart',
-  'lib/nucleo/marketplace/proveedor/cuenta/presentation/documentos_pantalla.dart',
-  'lib/nucleo/marketplace/proveedor/cuenta/presentation/estado_cuenta_pantalla.dart',
-  'lib/nucleo/marketplace/proveedor/dron/presentation/drones_pantalla.dart',
-  'lib/nucleo/marketplace/proveedor/perfil/presentation/actividad_pantalla.dart',
-  'lib/nucleo/marketplace/proveedor/perfil/presentation/documentos_pantalla.dart',
+  'lib/operador/cuenta/presentation/disponibilidad_pantalla.dart',
+  'lib/operador/cuenta/presentation/documentos_pantalla.dart',
+  'lib/operador/cuenta/presentation/estado_cuenta_pantalla.dart',
+  'lib/operador/dron/presentation/drones_pantalla.dart',
+  'lib/operador/perfil/presentation/actividad_pantalla.dart',
+  'lib/operador/perfil/presentation/documentos_pantalla.dart',
 ];
 
 /// Piezas que esas páginas usan por dentro (hojas y vistas compartidas).

@@ -3,7 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../../nucleo/marketplace/ui/mapa_con_hoja_campo.dart';
-import '../../../nucleo/marketplace/ui/mapa_puntos_campo.dart';
+import 'package:agroya/cliente/propiedades/presentation/mapa_puntos_campo.dart';
 import '../../../nucleo/ui/componentes/componentes_campo.dart';
 import '../../../nucleo/ui/paleta_campo.dart';
 import '../../../nucleo/ui/tipografia_campo.dart';

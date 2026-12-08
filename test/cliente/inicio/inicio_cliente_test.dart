@@ -2,7 +2,7 @@
 
 import 'dart:async';
 
-import 'package:agroya/cliente/app_cliente.dart';
+import 'package:agroya/cliente/app/app_cliente.dart';
 import 'package:agroya/cliente/cuenta/domain/cuenta_repositorio.dart';
 import 'package:agroya/cliente/cuenta/presentation/cuenta_pantalla.dart';
 import 'package:agroya/cliente/cultivos/presentation/cultivos_pantalla.dart';

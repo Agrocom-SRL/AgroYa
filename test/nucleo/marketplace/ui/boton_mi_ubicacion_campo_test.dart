@@ -2,7 +2,7 @@ import 'package:agroya/l10n/app_localizations.dart';
 import 'package:agroya/nucleo/marketplace/dominio/geo.dart';
 import 'package:agroya/nucleo/marketplace/ui/ambito_mapa_campo.dart';
 import 'package:agroya/nucleo/marketplace/ui/boton_mi_ubicacion_campo.dart';
-import 'package:agroya/nucleo/marketplace/ui/mapa_puntos_campo.dart';
+import 'package:agroya/cliente/propiedades/presentation/mapa_puntos_campo.dart';
 import 'package:agroya/nucleo/permisos/permiso_app.dart';
 import 'package:agroya/nucleo/permisos/permisos_servicio.dart';
 import 'package:agroya/nucleo/permisos/ubicacion_puntual.dart';

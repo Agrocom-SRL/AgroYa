@@ -2,10 +2,10 @@
 // modos visuales (claro, oscuro y campo AAA), a ancho de teléfono pequeño
 // (360) y grande (412), con la fuente real. Los goldens solo corren en macOS.
 
-import 'package:agroya/nucleo/marketplace/proveedor/negociacion/presentation/mapa_solicitudes_pantalla.dart';
-import 'package:agroya/nucleo/marketplace/proveedor/negociacion/presentation/mis_ofertas_pantalla.dart';
-import 'package:agroya/nucleo/marketplace/proveedor/negociacion/presentation/negociacion_pantalla.dart';
-import 'package:agroya/nucleo/marketplace/proveedor/negociacion/presentation/solicitud_detalle_pantalla.dart';
+import 'package:agroya/operador/negociacion/presentation/mapa_solicitudes_pantalla.dart';
+import 'package:agroya/operador/negociacion/presentation/mis_ofertas_pantalla.dart';
+import 'package:agroya/operador/negociacion/presentation/negociacion_pantalla.dart';
+import 'package:agroya/operador/negociacion/presentation/solicitud_detalle_pantalla.dart';
 import 'package:agroya/nucleo/marketplace/ui/mapa_lote.dart';
 import 'package:agroya/nucleo/ui/paleta_campo.dart';
 import 'package:agroya/nucleo/ui/tema_campo.dart';

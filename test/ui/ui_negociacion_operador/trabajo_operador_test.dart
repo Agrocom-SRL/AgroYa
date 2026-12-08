@@ -4,12 +4,12 @@
 // `mapa_y_ofertas_test.dart`) a 360 y 412, y al 200 % a 360.
 
 import 'package:agroya/l10n/app_localizations.dart';
-import 'package:agroya/nucleo/marketplace/proveedor/contratos/data/contratos_demo.dart';
-import 'package:agroya/nucleo/marketplace/proveedor/contratos/presentation/contrato_pantalla.dart';
-import 'package:agroya/nucleo/marketplace/proveedor/contratos/presentation/contratos_pantalla.dart';
-import 'package:agroya/nucleo/marketplace/proveedor/negociacion/presentation/avisos_pantalla.dart';
-import 'package:agroya/nucleo/marketplace/proveedor/negociacion/presentation/chat_pantalla.dart';
-import 'package:agroya/nucleo/marketplace/proveedor/negociacion/presentation/mis_ofertas_pantalla.dart';
+import 'package:agroya/operador/contratos/data/contratos_demo.dart';
+import 'package:agroya/operador/contratos/presentation/contrato_pantalla.dart';
+import 'package:agroya/operador/contratos/presentation/contratos_pantalla.dart';
+import 'package:agroya/operador/negociacion/presentation/avisos_pantalla.dart';
+import 'package:agroya/operador/negociacion/presentation/chat_pantalla.dart';
+import 'package:agroya/operador/negociacion/presentation/mis_ofertas_pantalla.dart';
 import 'package:agroya/nucleo/marketplace/ui/chip_estado_marketplace.dart';
 import 'package:agroya/nucleo/marketplace/ui/mapa_expandible_campo.dart';
 import 'package:agroya/nucleo/marketplace/ui/mapa_lote.dart';
@@ -21,11 +21,11 @@ import 'package:agroya/nucleo/ui/componentes/ilustracion_campo.dart';
 import 'package:agroya/nucleo/ui/componentes/tarjeta_foto_estado_campo.dart';
 import 'package:agroya/nucleo/ui/paleta_campo.dart';
 import 'package:agroya/nucleo/ui/tema_campo.dart';
-import 'package:agroya/nucleo/marketplace/proveedor/negociacion/presentation/solicitud_detalle_pantalla.dart';
+import 'package:agroya/operador/negociacion/presentation/solicitud_detalle_pantalla.dart';
 import 'package:agroya/nucleo/notificaciones/data/bandeja_red.dart';
 import 'package:agroya/nucleo/notificaciones/domain/aviso.dart';
-import 'package:agroya/nucleo/notificaciones/presentation/bandeja_cubit.dart';
-import 'package:agroya/nucleo/notificaciones/presentation/bandeja_pantalla.dart';
+import 'package:agroya/operador/negociacion/presentation/bandeja_cubit.dart';
+import 'package:agroya/operador/negociacion/presentation/bandeja_pantalla.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';

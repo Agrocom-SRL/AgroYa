@@ -27,7 +27,7 @@ Un cambio en un archivo de prueba corre esa prueba. Un cambio solo en documentac
 
 ### Raíces de app: el cierre se corta ahí
 
-`app_cliente.dart`, `app_operador_demo.dart`, `app_proveedor.dart` y los `lib/main_*.dart` (`esRaizDeApp` en `tool/selector/selector.dart`) montan toda la aplicación, así que casi cualquier widget llega a ellos. Sin corte, un cambio en el mapa corría también el shell, el flujo de acceso, los goldens de ingreso y las guías de accesibilidad, que solo montan la app.
+`app_cliente.dart`, `app_operador.dart`, `app_proveedor.dart` y los `lib/main_*.dart` (`esRaizDeApp` en `tool/selector/selector.dart`) montan toda la aplicación, así que casi cualquier widget llega a ellos. Sin corte, un cambio en el mapa corría también el shell, el flujo de acceso, los goldens de ingreso y las guías de accesibilidad, que solo montan la app.
 
 La regla: el cierre inverso alcanza la raíz pero solo sigue hacia las pruebas que la importan si el archivo cambiado es la propia raíz o ella lo importa directamente (cambió su cableado: una pantalla que monta, el router, el DI). Un widget a dos o más saltos corre las pruebas de su función (las que lo importan directa o transitivamente sin pasar por la raíz) y no las de app completa. Las pruebas de app completa corren en el PR a `master`, con `full-ci` y de noche.
 

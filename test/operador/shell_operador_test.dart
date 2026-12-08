@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:agroya/nucleo/marketplace/proveedor/demo/almacen_demo_proveedor.dart';
-import 'package:agroya/nucleo/marketplace/proveedor/di/dependencias_proveedor.dart';
-import 'package:agroya/nucleo/marketplace/proveedor/negociacion/data/negociacion_demo.dart';
-import 'package:agroya/nucleo/marketplace/proveedor/negociacion/di/dependencias_negociacion.dart';
-import 'package:agroya/nucleo/marketplace/proveedor/negociacion/presentation/mapa_solicitudes.dart';
+import 'package:agroya/operador/demo/almacen_demo_proveedor.dart';
+import 'package:agroya/operador/di/dependencias_proveedor.dart';
+import 'package:agroya/operador/negociacion/data/negociacion_demo.dart';
+import 'package:agroya/operador/negociacion/di/dependencias_negociacion.dart';
+import 'package:agroya/operador/negociacion/presentation/mapa_solicitudes.dart';
 import 'package:agroya/nucleo/ui/componentes/menu_acciones_campo.dart';
 import 'package:agroya/nucleo/ui/componentes/navegacion_adaptativa_campo.dart';
-import 'package:agroya/operador/app_operador_demo.dart';
+import 'package:agroya/operador/app/app_operador.dart';
 import 'package:agroya/operador/di/dependencias_operador.dart';
 
 import '../nucleo/marketplace/ayudas_prueba.dart';

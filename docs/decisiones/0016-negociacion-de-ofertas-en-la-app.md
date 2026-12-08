@@ -57,6 +57,6 @@ Pide datos de la persona (nombres, apellidos, documento, teléfono, foto de perf
 
 ## Consecuencias
 
-- Los repositorios de red del flavor `cliente` y de la superficie del proveedor (`nucleo/marketplace/proveedor/`) consumen los recursos de negociación; los contratos del operador salen de `GET /api/proveedores/mi/servicios`.
+- Los repositorios de red del flavor `cliente` y de la superficie del proveedor (`lib/operador/`) consumen los recursos de negociación; los contratos del operador salen de `GET /api/proveedores/mi/servicios`.
 - Las pantallas y los ADR 0012, 0013 y 0014 se reescriben junto con cada pantalla que se reemplaza; hasta entonces describen la interfaz que existe.
 - La excepción de red es revisable: si la operación demostrara que hace falta ofertar sin señal, se diseña con una reserva en el servidor y no con una cola local.

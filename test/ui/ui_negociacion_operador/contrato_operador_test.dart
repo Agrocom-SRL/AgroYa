@@ -4,9 +4,9 @@
 // rápida con su nota «¿Por qué este precio?».
 
 import 'package:agroya/nucleo/marketplace/dominio/falla.dart';
-import 'package:agroya/nucleo/marketplace/proveedor/contratos/domain/acciones_contrato.dart';
-import 'package:agroya/nucleo/marketplace/proveedor/contratos/presentation/contrato_pantalla.dart';
-import 'package:agroya/nucleo/marketplace/proveedor/negociacion/presentation/solicitud_detalle_pantalla.dart';
+import 'package:agroya/operador/contratos/domain/acciones_contrato.dart';
+import 'package:agroya/operador/contratos/presentation/contrato_pantalla.dart';
+import 'package:agroya/operador/negociacion/presentation/solicitud_detalle_pantalla.dart';
 import 'package:agroya/nucleo/ui/componentes/boton_primario_campo.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

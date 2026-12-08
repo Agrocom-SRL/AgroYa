@@ -2,8 +2,8 @@ import 'package:flutter/widgets.dart';
 
 import '../../nucleo/conectividad/data/conectividad_falsa.dart';
 import '../../nucleo/conectividad/domain/conectividad_servicio.dart';
-import '../../nucleo/marketplace/proveedor/demo/almacen_demo_proveedor.dart';
-import '../../nucleo/marketplace/proveedor/di/dependencias_proveedor.dart';
+import 'package:agroya/operador/demo/almacen_demo_proveedor.dart';
+import 'package:agroya/operador/di/dependencias_proveedor.dart';
 
 /// Repositorios del flavor operador: los del proveedor (mapa de solicitudes,
 /// ofertas, contratos, drones y perfil). La implementación demo (`MODO_DEMO`,

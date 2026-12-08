@@ -2,9 +2,9 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 
-import '../../../entorno/api_base_url.dart';
-import '../../../ui/paleta_campo.dart';
-import '../../../ui/componentes/imagen_red_campo.dart';
+import 'package:agroya/nucleo/entorno/api_base_url.dart';
+import 'package:agroya/nucleo/ui/paleta_campo.dart';
+import 'package:agroya/nucleo/ui/componentes/imagen_red_campo.dart';
 
 /// La imagen de una foto de terreno: la elegida en este celular o la del
 /// servidor por URL; mientras carga, un fondo tenue, y si no carga, un

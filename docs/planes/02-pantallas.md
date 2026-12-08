@@ -4,16 +4,16 @@
 
 ## Auditoría de las 21 pantallas
 
-El handoff exige auditar antes de editar. Rutas relativas a `lib/`. El flavor `auxiliar` ya no existe (ADR 0021), así que queda fuera de la tabla. «Operador» vive en `nucleo/marketplace/proveedor/` porque el flavor `operador` comparte esa superficie (ADR 0012).
+El handoff exige auditar antes de editar. Rutas relativas a `lib/`. El flavor `auxiliar` ya no existe (ADR 0021), así que queda fuera de la tabla. «Operador» vive en `operador/` (ADR 0033).
 
 Clasificación: **A** = existe y se re-estiliza · **B** = existe con otra estructura · **C** = no existe.
 
 | # | Pantalla | Archivo actual | Clase | Qué falta frente al diseño |
 |---|---|---|---|---|
 | 01 | Portadas | `cliente/acceso/presentation/onboarding_pantalla.dart` | B | Hoy son pasos con una foto, botón «Continuar» y sin autoavance. El diseño pide carrusel de 3 slides con collage, autoavance de 3,5 s, pausa al interactuar, puntos tocables, «Comenzar» y «Ya tengo cuenta» |
-| 02 | Login por celular | `cliente/acceso/presentation/login_cliente_pantalla.dart`, `lienzo_acceso.dart`; operador: `proveedor/acceso/presentation/acceso_pantallas.dart` (`IngresoProveedorPantalla`) | B | Hoy ingresa con usuario y contraseña. El diseño es celular +591 y código de 6 casillas, más «Continuar con Google». El contrato no ofrece código por SMS ni Google: la lógica se conserva y solo cambia la presentación |
+| 02 | Login por celular | `cliente/acceso/presentation/login_cliente_pantalla.dart`, `lienzo_acceso.dart`; operador: `operador/acceso/presentation/acceso_pantallas.dart` (`IngresoProveedorPantalla`) | B | Hoy ingresa con usuario y contraseña. El diseño es celular +591 y código de 6 casillas, más «Continuar con Google». El contrato no ofrece código por SMS ni Google: la lógica se conserva y solo cambia la presentación |
 | 03 | Elegir rol | no existe | C | El selector de rol se retiró (ADR 0021): el flavor fija el rol. Queda solo la pantalla de presentación con Cliente y Operador, sin navegación que la aloje hasta que el dueño decida |
-| 04 | Datos personales | cliente: `cliente/acceso/presentation/registro_cliente_pantalla.dart`; operador: `proveedor/acceso/presentation/registro_proveedor_pantalla.dart` (paso «Tus datos») | B | El diseño es «paso 1 de 3» con foto de perfil, cédula, celular verificado, zona base y licencia en una sola pantalla; hoy son cuatro pasos y el cliente tiene un formulario plano |
+| 04 | Datos personales | cliente: `cliente/acceso/presentation/registro_cliente_pantalla.dart`; operador: `operador/acceso/presentation/registro_proveedor_pantalla.dart` (paso «Tus datos») | B | El diseño es «paso 1 de 3» con foto de perfil, cédula, celular verificado, zona base y licencia en una sola pantalla; hoy son cuatro pasos y el cliente tiene un formulario plano |
 | 05 | Equipo (dron) | operador: `registro_proveedor_pantalla.dart` (paso «Tu dron»), `proveedor/dron/presentation/drones_pantalla.dart` | B | Falta la tarjeta con foto, chip de revisión y el botón punteado «Agregar otro dron». Sin auxiliares (ADR 0021) |
 | 06 | Inicio del cliente | `cliente/inicio/presentation/inicio_cliente_pantalla.dart` | A | Tarjeta de solicitud activa con cifras, FAB «Publicar lote» |
 | 07 | Publicar lote | `cliente/solicitar/presentation/solicitar_pantalla.dart`, `pasos_solicitud.dart`, `mapa_solicitud.dart` | B | Flujo por pasos propio (ADR 0014); falta miniatura del mapa con stepper de precio y total estimado |

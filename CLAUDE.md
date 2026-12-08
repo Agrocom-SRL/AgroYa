@@ -27,7 +27,7 @@ Este repo es la app móvil de Agrocom: **Flutter, una sola base de código con d
 
 ## Reglas de importación y arquitectura
 
-- **Estructura por app (ADR 0033, que sustituye al 0012).** `lib/cliente/<función>/` y `lib/operador/<función>/`, cada función con `presentation/`, `domain/` y `data/` (BLoC, ADR 0009); cada app tiene su `app/`, su `di/` con raíz de composición propia y un `README.md` corto que lista sus funciones. La estructura es el destino y se alcanza por etapas: lo exclusivo del operador que aún está en `lib/nucleo/marketplace/proveedor/` se muda a `lib/operador/`.
+- **Estructura por app (ADR 0033, que sustituye al 0012).** `lib/cliente/<función>/` y `lib/operador/<función>/`, cada función con `presentation/`, `domain/` y `data/` (BLoC, ADR 0009); cada app tiene su `app/`, su `di/` con raíz de composición propia y un `README.md` corto que lista sus funciones. La estructura es el destino y se alcanza por etapas: la superficie del operador y lo exclusivo del cliente ya viven en sus carpetas; falta lo que lista el ADR 0033 en «Qué falta mover».
 - `cliente/` y `operador/` no se importan entre sí; solo importan de `nucleo/`. `lib/nucleo/` contiene solo lo que usan las dos apps (lo vigila `test/arquitectura/`); lo que usa una sola vive en su app.
 - **Interfaz por niveles.** `lib/nucleo/ui/` se ordena en `tokens/`, `atomos/`, `moleculas/` y `organismos/`; las pantallas viven en cada app. Un solo componente por función: no hay dos catálogos (`*Campo` y `*Marketplace`).
 - **Contratos por interfaz.** Cada función declara sus interfaces en `domain/` y `data/` las implementa (red y demo). La UI las recibe con `RepositoryProvider`; no hay `get_it` ni contenedores gordos leídos desde widgets, y producción nunca cae a demo por defecto.

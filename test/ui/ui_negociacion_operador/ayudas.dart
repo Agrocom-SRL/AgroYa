@@ -5,13 +5,13 @@
 import 'dart:io' show Platform;
 
 import 'package:agroya/nucleo/marketplace/demo/datos_demo.dart';
-import 'package:agroya/nucleo/marketplace/proveedor/demo/almacen_demo_proveedor.dart';
-import 'package:agroya/nucleo/marketplace/proveedor/di/dependencias_proveedor.dart';
-import 'package:agroya/nucleo/marketplace/proveedor/contratos/data/contratos_demo.dart';
-import 'package:agroya/nucleo/marketplace/proveedor/contratos/di/dependencias_contratos.dart';
-import 'package:agroya/nucleo/marketplace/proveedor/contratos/domain/acciones_contrato.dart';
-import 'package:agroya/nucleo/marketplace/proveedor/negociacion/data/negociacion_demo.dart';
-import 'package:agroya/nucleo/marketplace/proveedor/negociacion/di/dependencias_negociacion.dart';
+import 'package:agroya/operador/demo/almacen_demo_proveedor.dart';
+import 'package:agroya/operador/di/dependencias_proveedor.dart';
+import 'package:agroya/operador/contratos/data/contratos_demo.dart';
+import 'package:agroya/operador/contratos/di/dependencias_contratos.dart';
+import 'package:agroya/operador/contratos/domain/acciones_contrato.dart';
+import 'package:agroya/operador/negociacion/data/negociacion_demo.dart';
+import 'package:agroya/operador/negociacion/di/dependencias_negociacion.dart';
 import 'package:agroya/nucleo/marketplace/ui/mapa_lote.dart';
 import 'package:agroya/nucleo/ubicacion/data/servicio_ubicacion_demo.dart';
 import 'package:agroya/nucleo/ui/tema_campo.dart';

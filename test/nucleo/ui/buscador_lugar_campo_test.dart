@@ -3,7 +3,7 @@ import 'package:agroya/nucleo/flavor.dart';
 import 'package:agroya/nucleo/marketplace/dominio/geo.dart';
 import 'package:agroya/nucleo/marketplace/ui/ambito_mapa_campo.dart';
 import 'package:agroya/nucleo/marketplace/ui/mapa_lote.dart';
-import 'package:agroya/nucleo/marketplace/ui/mapa_punto_central_campo.dart';
+import 'package:agroya/cliente/propiedades/presentation/mapa_punto_central_campo.dart';
 import 'package:agroya/nucleo/ui/componentes/buscador_lugar_campo.dart';
 import 'package:agroya/nucleo/ui/paleta_campo.dart';
 import 'package:agroya/nucleo/ui/tema_campo.dart';
