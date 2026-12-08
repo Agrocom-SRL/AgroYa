@@ -60,6 +60,15 @@ class BurbujaTextoChatCampo extends StatelessWidget {
   Widget _burbujaAjena(BuildContext context, Color color) =>
       _burbuja(context, color, propia: false);
 
+  /// La cola no admite borde: en oscuro `superficie` casi se funde con el
+  /// fondo, así que la burbuja ajena usa `bordeTarjeta` (texto AAA encima).
+  Color _fondoAjeno(BuildContext context) {
+    final paleta = context.paleta;
+    return Theme.of(context).brightness == Brightness.dark
+        ? paleta.bordeTarjeta
+        : paleta.superficie;
+  }
+
   /// `BubbleSpecialOne` dibuja la cola en la esquina de arriba, del lado de
   /// quien habla: propio a la derecha en `acento`, ajeno a la izquierda en
   /// `superficie`.
@@ -68,7 +77,7 @@ class BurbujaTextoChatCampo extends StatelessWidget {
     return BubbleSpecialOne(
       text: texto,
       isSender: propia,
-      color: propia ? paleta.acento : paleta.superficie,
+      color: propia ? paleta.acento : _fondoAjeno(context),
       tail: true,
       timestamp: pendiente
           ? AppLocalizations.of(context).componentesEnviando

@@ -104,12 +104,6 @@ void main() {
           'SuperficieMarketplace': const SuperficieMarketplace(
             child: Text('x'),
           ),
-          'BurbujaTextoChatCampo ajena': const BurbujaTextoChatCampo(
-            texto: 'Hola',
-            propio: false,
-            hora: '10:32',
-            etiquetaSemantica: 'Hola',
-          ),
         };
         casos.forEach((nombre, widget) {
           testWidgets('$nombre lleva borde de 1 px', (t) async {

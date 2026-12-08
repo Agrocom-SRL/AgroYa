@@ -95,6 +95,9 @@ class ChatCubit extends Cubit<ChatEstado> {
     try {
       final proveedor = await resolver();
       if (proveedor == null || isClosed || _enVivo != null) return;
+      // El canal lleva el proveedor ADJUDICADO; `/api/proveedores/mi` devuelve
+      // el proveedor de la cuenta (el titular, o la empresa si es operador),
+      // el mismo que el servidor autoriza: coincide siempre.
       _conversacion = proveedor;
       _enVivo = puente.mensajesNuevos.listen(_alMensajeEnVivo);
       await puente.seguirConversacion(solicitudId, proveedor);
@@ -120,10 +123,20 @@ class ChatCubit extends Cubit<ChatEstado> {
       creadoEn: base.creadoEn,
       leido: base.leido,
     );
-    if (state.mensajes.any((m) => m.id == mensaje.id)) return;
+    final uuid = json['uuid_cliente'];
+    // El eco de mi propio envío (mismo `uuid_cliente`) reemplaza a la burbuja
+    // «Enviando…»: no se muestran las dos.
+    final esEco = uuid is String && uuid.isNotEmpty && uuid == _claveEnVuelo;
+    if (state.mensajes.any(
+      (m) => m.id == mensaje.id || (esEco && m.uuidCliente == uuid),
+    )) {
+      return;
+    }
     final todos = [...state.mensajes, mensaje]
       ..sort((a, b) => a.creadoEn.compareTo(b.creadoEn));
-    emit(state.copiarCon(mensajes: todos));
+    emit(
+      state.copiarCon(mensajes: todos, pendiente: esEco ? () => null : null),
+    );
     if (!mensaje.propio) {
       unawaited(
         _repositorio
