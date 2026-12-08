@@ -1,7 +1,7 @@
 // Vista previa del modo campo (ADR 0008): smoke test de que las pantallas
 // mock se montan con los widgets reales del catálogo, que el selector
 // superior (desplazable, nueve pestañas) las alterna, y que las ajustadas al
-// contrato de `agroya-web` muestran sus campos reales. No prueba datos —
+// contrato de `agrocom-api` muestran sus campos reales. No prueba datos —
 // no los hay: son constantes, igual que el mockup de origen.
 
 import 'package:agroya/l10n/app_localizations.dart';

@@ -7,7 +7,7 @@ import '../tipografia_campo.dart';
 
 /// 08 · Detalle de orden / lote offline (HU-04) — ajustada al contrato real
 /// de `OrdenCatalogo` (`GET /api/sync/catalogo`, `docs/api/openapi.yaml`
-/// de `agroya-web`): `lotes[]` con `hectareas_solicitadas` por lote
+/// de `agrocom-api`): `lotes[]` con `hectareas_solicitadas` por lote
 /// (HU-92), `litros_ha` O `kilos_por_vuelo` según el insumo (HU-79), los
 /// límites climáticos y los parámetros de vuelo acordados. Todo leído de
 /// `drift` en la pantalla real; acá datos mock. El CTA es el real de HU-05:

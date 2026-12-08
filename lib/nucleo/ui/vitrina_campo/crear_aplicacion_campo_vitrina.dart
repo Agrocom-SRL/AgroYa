@@ -8,7 +8,7 @@ enum _TipoInsumoVitrina { liquido, solido }
 
 /// 04 · Crear aplicación = abrir trabajo (HU-05) sobre una orden del
 /// catálogo, ajustada al contrato real (`docs/api/openapi.yaml` de
-/// `agroya-web`): la orden trae `litros_ha` (líquido) O `kilos_por_vuelo`
+/// `agrocom-api`): la orden trae `litros_ha` (líquido) O `kilos_por_vuelo`
 /// (sólido), nunca los dos (HU-79, tarea 110), y `lotes[]` con las
 /// hectáreas solicitadas por lote (HU-92); el trabajo declara `orden_id`,
 /// `lote_id`, `nro_aplicacion` y `hectareas_declaradas`.

@@ -8,7 +8,7 @@ import '../tipografia_campo.dart';
 /// 02 · Login del dispositivo — vinculación por token, distinta del login
 /// real (`LoginVista`: usuario/contraseña, ver `features/auth/`). Mock de
 /// UI puro sobre `ImagenesCampo.dronSobreAgua`: el flujo de vinculación
-/// por código no existe todavía en `agroya-web` (ver ADR 0008, "no una
+/// por código no existe todavía en `agrocom-api` (ver ADR 0008, "no una
 /// especificación de datos").
 class LoginDispositivoCampoVitrina extends StatelessWidget {
   const LoginDispositivoCampoVitrina({super.key});
