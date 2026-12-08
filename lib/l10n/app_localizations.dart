@@ -7003,18 +7003,6 @@ abstract class AppLocalizations {
   /// **'Cambiar foto'**
   String get documentosAccionCedulaCambiar;
 
-  /// No description provided for @documentosOrigenCamara.
-  ///
-  /// In es, this message translates to:
-  /// **'Tomar una foto'**
-  String get documentosOrigenCamara;
-
-  /// No description provided for @documentosOrigenGaleria.
-  ///
-  /// In es, this message translates to:
-  /// **'Elegir de la galería'**
-  String get documentosOrigenGaleria;
-
   /// No description provided for @documentosVistaPreviaTitulo.
   ///
   /// In es, this message translates to:

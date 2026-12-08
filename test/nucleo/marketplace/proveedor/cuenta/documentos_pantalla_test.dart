@@ -222,17 +222,17 @@ void main() {
     expect(selector.galeria, 0);
   });
 
-  testWidgets('la cédula ofrece cámara o galería y pasa por la vista previa', (
-    tester,
-  ) async {
+  testWidgets('la cédula va directo a la cámara, sin galería, y pasa por la '
+      'vista previa', (tester) async {
     final repo = _cuenta();
     final selector = SelectorImagenFalso();
     await _montar(tester, repo, selector: selector);
     await _tocar(tester, find.byKey(_anverso));
-    expect(find.text('Tomar una foto'), findsOneWidget);
-    expect(find.text('Elegir de la galería'), findsOneWidget);
-    await _tocar(tester, find.byKey(const Key('documento-origen-galeria')));
-    expect(selector.galeria, 1);
+    expect(find.byKey(const Key('documento-origen-galeria')), findsNothing);
+    expect(find.text('Elegir de la galería'), findsNothing);
+    expect(find.text('Revisa tu foto'), findsOneWidget);
+    expect(selector.galeria, 0);
+    expect(selector.llamadas, 1);
     await _tocar(tester, find.byKey(const Key('documento-usar-foto')));
     expect(repo.subidos.single.tipo, TipoDocumentoProveedor.cedulaAnverso);
   });

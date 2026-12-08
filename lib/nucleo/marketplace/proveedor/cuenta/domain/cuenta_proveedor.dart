@@ -14,8 +14,11 @@ enum TipoDocumentoProveedor {
 
   final String codigo;
 
-  /// La selfie solo sale de la cámara frontal: nunca de la galería.
-  bool get soloCamara => this == selfie;
+  /// Toda foto de verificación sale de la cámara: nunca de la galería.
+  bool get soloCamara => true;
+
+  /// La selfie usa la cámara frontal; la cédula, la trasera.
+  bool get esSelfie => this == selfie;
 
   static TipoDocumentoProveedor? deCodigo(String? codigo) {
     for (final t in values) {

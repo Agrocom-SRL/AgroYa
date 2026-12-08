@@ -3,7 +3,6 @@ import 'package:agroya/nucleo/api/marketplace_http.dart';
 import 'package:agroya/nucleo/marketplace/dominio/dominio.dart'
     show EstadoAprobacion;
 import 'package:agroya/nucleo/marketplace/dominio/falla.dart';
-import 'package:agroya/nucleo/marketplace/foto_preparador.dart' show OrigenFoto;
 import 'package:agroya/nucleo/marketplace/proveedor/cuenta/data/cuenta_proveedor_demo.dart';
 import 'package:agroya/nucleo/marketplace/proveedor/cuenta/data/cuenta_proveedor_red.dart';
 import 'package:agroya/nucleo/marketplace/proveedor/cuenta/domain/cuenta_proveedor.dart';
@@ -297,8 +296,6 @@ void main() {
     test('la selfie sale de la cámara frontal, nunca de la galería', () async {
       final foto = await cubit.tomar(
         TipoDocumentoProveedor.selfie,
-        // Aunque se pida galería, la selfie ignora el origen.
-        origen: OrigenFoto.galeria,
         alDenegar: () => fail('no debía negarse'),
       );
       expect(foto, isNotNull);
@@ -306,16 +303,19 @@ void main() {
       expect(selector.galeria, 0);
     });
 
-    test('la cédula puede salir de la cámara o de la galería', () async {
-      await cubit.tomar(
-        TipoDocumentoProveedor.cedulaReverso,
-        origen: OrigenFoto.galeria,
-        alDenegar: () {},
-      );
-      expect(selector.galeria, 1);
+    test('la cédula sale de la cámara trasera, nunca de la galería', () async {
       await cubit.tomar(TipoDocumentoProveedor.cedulaReverso, alDenegar: () {});
+      expect(selector.galeria, 0);
       expect(selector.selfies, 0);
-      expect(selector.llamadas, 2);
+      expect(selector.llamadas, 1);
+    });
+
+    test('toda foto de verificación es solo cámara', () {
+      for (final t in TipoDocumentoProveedor.values) {
+        expect(t.soloCamara, isTrue);
+      }
+      expect(TipoDocumentoProveedor.selfie.esSelfie, isTrue);
+      expect(TipoDocumentoProveedor.cedulaAnverso.esSelfie, isFalse);
     });
 
     test('tomar abre la cámara y envía; queda en revisión', () async {
