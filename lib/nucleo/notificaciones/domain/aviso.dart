@@ -111,6 +111,17 @@ class Bandeja {
     );
   }
 
+  /// Marca como leídos los avisos cargados (solo los de [canal], si se da) y
+  /// toma [sinLeer] como el contador, que es el que dice el servidor.
+  Bandeja conTodasLeidas({CanalAviso? canal, required int sinLeer}) => Bandeja(
+    avisos: [
+      for (final a in avisos)
+        !a.leida && (canal == null || a.canal == canal) ? a.comoLeida() : a,
+    ],
+    noLeidas: sinLeer,
+    siguiente: siguiente,
+  );
+
   static Bandeja deJson(Map<String, dynamic> json) {
     final datos = json['data'];
     final avisos = <Aviso>[
@@ -135,4 +146,18 @@ abstract interface class BandejaRepositorio {
   Future<Bandeja> leer({Object? desde});
 
   Future<void> marcarLeida(int id);
+
+  /// Marca como leídos, en una sola llamada, todos los avisos sin leer de la
+  /// cuenta (o solo los de [canal]). Idempotente. Si el servidor aún no tiene
+  /// la ruta lanza `OperacionRechazada` con código 404 o 405.
+  Future<MarcadoDeAvisos> marcarTodasLeidas({CanalAviso? canal});
+}
+
+/// Respuesta de «marcar todas»: cuántos se marcaron y el contador que queda
+/// en el servidor.
+class MarcadoDeAvisos {
+  const MarcadoDeAvisos({required this.marcadas, required this.sinLeer});
+
+  final int marcadas;
+  final int sinLeer;
 }

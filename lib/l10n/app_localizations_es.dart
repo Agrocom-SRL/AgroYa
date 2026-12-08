@@ -5615,6 +5615,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get avisosTodos => 'Todos';
 
   @override
+  String get avisosMarcarFallo =>
+      'No pudimos marcar las notificaciones como leídas. Vuelve a intentarlo.';
+
+  @override
   String get avisosTitulo => 'Mis notificaciones';
 
   @override

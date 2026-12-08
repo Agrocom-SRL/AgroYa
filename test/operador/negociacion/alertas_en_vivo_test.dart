@@ -107,6 +107,9 @@ class _Bandeja implements BandejaRepositorio {
 
   @override
   Future<void> marcarLeida(int id) async {}
+  @override
+  Future<MarcadoDeAvisos> marcarTodasLeidas({CanalAviso? canal}) async =>
+      const MarcadoDeAvisos(marcadas: 0, sinLeer: 0);
 }
 
 class _Notificador implements NotificadorLocal, ControlNotificaciones {

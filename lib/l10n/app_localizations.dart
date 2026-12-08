@@ -9065,6 +9065,12 @@ abstract class AppLocalizations {
   /// **'Todos'**
   String get avisosTodos;
 
+  /// No description provided for @avisosMarcarFallo.
+  ///
+  /// In es, this message translates to:
+  /// **'No pudimos marcar las notificaciones como leídas. Vuelve a intentarlo.'**
+  String get avisosMarcarFallo;
+
   /// No description provided for @avisosTitulo.
   ///
   /// In es, this message translates to:
