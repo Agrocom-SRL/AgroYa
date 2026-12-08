@@ -4,15 +4,15 @@
 
 import 'dart:math' as math;
 
-import 'package:agroya/nucleo/marketplace/proveedor/negociacion/domain/negociacion.dart';
-import 'package:agroya/nucleo/marketplace/proveedor/negociacion/domain/negociacion_repositorios.dart';
-import 'package:agroya/nucleo/marketplace/proveedor/negociacion/presentation/avisos_pantalla.dart';
-import 'package:agroya/nucleo/marketplace/proveedor/negociacion/presentation/chat_pantalla.dart';
-import 'package:agroya/nucleo/marketplace/proveedor/negociacion/presentation/piezas_mercado.dart';
-import 'package:agroya/nucleo/marketplace/proveedor/negociacion/presentation/mapa_solicitudes.dart';
-import 'package:agroya/nucleo/marketplace/proveedor/negociacion/presentation/mapa_solicitudes_pantalla.dart';
-import 'package:agroya/nucleo/marketplace/proveedor/negociacion/presentation/mis_ofertas_pantalla.dart';
-import 'package:agroya/nucleo/marketplace/proveedor/negociacion/presentation/solicitud_detalle_pantalla.dart';
+import 'package:agroya/operador/negociacion/domain/negociacion.dart';
+import 'package:agroya/operador/negociacion/domain/negociacion_repositorios.dart';
+import 'package:agroya/operador/negociacion/presentation/avisos_pantalla.dart';
+import 'package:agroya/operador/negociacion/presentation/chat_pantalla.dart';
+import 'package:agroya/operador/negociacion/presentation/piezas_mercado.dart';
+import 'package:agroya/operador/negociacion/presentation/mapa_solicitudes.dart';
+import 'package:agroya/operador/negociacion/presentation/mapa_solicitudes_pantalla.dart';
+import 'package:agroya/operador/negociacion/presentation/mis_ofertas_pantalla.dart';
+import 'package:agroya/operador/negociacion/presentation/solicitud_detalle_pantalla.dart';
 import 'package:agroya/nucleo/ui/componentes/cabecera_verde_campo.dart';
 import 'package:agroya/nucleo/ui/componentes/chip_compacto_campo.dart';
 import 'package:agroya/nucleo/ui/componentes/cifra_campo.dart';

@@ -479,9 +479,7 @@ import 'stub.dart'
 
     test('un cambio en el repositorio de contratos selecciona sus pruebas', () {
       final r = seleccionar(
-        cambiados: [
-          'lib/nucleo/marketplace/proveedor/contratos/data/contratos_red.dart',
-        ],
+        cambiados: ['lib/operador/contratos/data/contratos_red.dart'],
         grafo: real,
         existentes: enDisco,
         fuentes: fuentesReales,
@@ -489,9 +487,7 @@ import 'stub.dart'
       expect(r.todo, isFalse);
       expect(
         r.pruebas,
-        contains(
-          'test/nucleo/marketplace/proveedor/contratos/contratos_red_test.dart',
-        ),
+        contains('test/operador/contratos/contratos_red_test.dart'),
       );
       expect(r.pruebas, containsAll(pruebasHumo));
     });

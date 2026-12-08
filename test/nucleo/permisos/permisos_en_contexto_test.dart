@@ -109,9 +109,9 @@ void main() {
       'lib/cliente/app_cliente.dart',
       'lib/cliente/acceso/presentation/puerta_acceso_cliente.dart',
       'lib/cliente/acceso/presentation/arranque_cubit.dart',
-      'lib/nucleo/di/composicion_proveedor.dart',
-      'lib/nucleo/marketplace/proveedor/acceso/presentation/app_proveedor.dart',
-      'lib/nucleo/marketplace/proveedor/acceso/presentation/acceso_cubit.dart',
+      'lib/operador/di/composicion_proveedor.dart',
+      'lib/operador/acceso/presentation/app_proveedor.dart',
+      'lib/operador/acceso/presentation/acceso_cubit.dart',
     ];
     const prohibidos = [
       'pedirPermiso',

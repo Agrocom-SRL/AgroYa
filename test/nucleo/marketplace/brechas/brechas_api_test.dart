@@ -7,7 +7,7 @@ import 'dart:io';
 
 import 'package:agroya/cliente/red/mapeo_solicitud.dart';
 import 'package:agroya/nucleo/api/marketplace_http.dart';
-import 'package:agroya/nucleo/marketplace/proveedor/negociacion/data/mapeo_negociacion.dart';
+import 'package:agroya/operador/negociacion/data/mapeo_negociacion.dart';
 import 'package:agroya/nucleo/marketplace/dominio/dominio.dart';
 import 'package:agroya/nucleo/marketplace/foto_perfil/foto_perfil_repositorio.dart';
 import 'package:agroya/nucleo/marketplace/terrenos/fotos_terreno_repositorio.dart';

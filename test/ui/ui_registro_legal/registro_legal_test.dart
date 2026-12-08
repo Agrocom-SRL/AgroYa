@@ -22,10 +22,10 @@ import 'package:agroya/nucleo/legal/data/legal_demo.dart';
 import 'package:agroya/nucleo/legal/domain/legal.dart';
 import 'package:agroya/nucleo/legal/presentation/bloque_legal_registro.dart'
     show abridorDeEnlaces;
-import 'package:agroya/nucleo/marketplace/proveedor/acceso/domain/acceso_proveedor.dart'
+import 'package:agroya/operador/acceso/domain/acceso_proveedor.dart'
     as proveedor;
-import 'package:agroya/nucleo/marketplace/proveedor/acceso/presentation/registro_cubit.dart';
-import 'package:agroya/nucleo/marketplace/proveedor/acceso/presentation/registro_proveedor_pantalla.dart';
+import 'package:agroya/operador/acceso/presentation/registro_cubit.dart';
+import 'package:agroya/operador/acceso/presentation/registro_proveedor_pantalla.dart';
 import 'package:agroya/nucleo/ui/paleta_campo.dart';
 import 'package:agroya/nucleo/ui/tema_campo.dart';
 import 'package:flutter/material.dart';

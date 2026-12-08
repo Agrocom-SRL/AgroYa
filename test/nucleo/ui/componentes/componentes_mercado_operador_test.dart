@@ -6,8 +6,8 @@
 import 'package:agroya/l10n/app_localizations.dart';
 import 'package:agroya/nucleo/flavor.dart';
 import 'package:agroya/nucleo/marketplace/dominio/dominio.dart';
-import 'package:agroya/nucleo/marketplace/proveedor/negociacion/domain/negociacion.dart';
-import 'package:agroya/nucleo/marketplace/proveedor/negociacion/presentation/mapa_solicitudes.dart';
+import 'package:agroya/operador/negociacion/domain/negociacion.dart';
+import 'package:agroya/operador/negociacion/presentation/mapa_solicitudes.dart';
 import 'package:agroya/nucleo/marketplace/ui/aviso_solicitudes_ocultas_campo.dart';
 import 'package:agroya/nucleo/marketplace/ui/mapa_con_hoja_campo.dart';
 import 'package:agroya/nucleo/marketplace/ui/mapa_expandible_campo.dart';

@@ -6,10 +6,10 @@
 import 'package:agroya/cliente/app_cliente.dart';
 import 'package:agroya/cliente/demo/almacen_demo_cliente.dart';
 import 'package:agroya/cliente/di/dependencias_cliente.dart';
-import 'package:agroya/nucleo/marketplace/proveedor/demo/almacen_demo_proveedor.dart';
-import 'package:agroya/nucleo/marketplace/proveedor/di/dependencias_proveedor.dart';
-import 'package:agroya/nucleo/marketplace/proveedor/negociacion/data/negociacion_demo.dart';
-import 'package:agroya/nucleo/marketplace/proveedor/negociacion/di/dependencias_negociacion.dart';
+import 'package:agroya/operador/demo/almacen_demo_proveedor.dart';
+import 'package:agroya/operador/di/dependencias_proveedor.dart';
+import 'package:agroya/operador/negociacion/data/negociacion_demo.dart';
+import 'package:agroya/operador/negociacion/di/dependencias_negociacion.dart';
 import 'package:agroya/nucleo/ui/ajustes/menu_configuracion_campo.dart';
 import 'package:agroya/nucleo/ui/componentes/componentes_campo.dart';
 import 'package:agroya/nucleo/ui/tema_visual/tema_visual_cubit.dart';

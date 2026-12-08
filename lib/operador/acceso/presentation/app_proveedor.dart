@@ -1,0 +1,85 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import 'package:agroya/l10n/app_localizations.dart';
+import 'package:agroya/l10n/app_localizations_es.dart';
+import 'package:agroya/nucleo/camara/selector_imagen.dart';
+import 'package:agroya/nucleo/ui/paleta_campo.dart';
+import 'package:agroya/nucleo/ui/tema_visual/tema_visual_app.dart';
+import 'package:agroya/operador/di/dependencias_proveedor.dart';
+import 'package:agroya/operador/acceso/domain/acceso_proveedor.dart';
+import 'package:agroya/operador/acceso/presentation/acceso_cubit.dart';
+import 'package:agroya/operador/acceso/presentation/acceso_pantallas.dart';
+
+/// La app real de `operador`: la puerta de acceso y, con
+/// sesión, la superficie que arma [construirShell]. Los repositorios van por
+/// encima del `Navigator` para que las rutas apiladas los hereden.
+class AppProveedor extends StatelessWidget {
+  const AppProveedor({
+    required this.proveedor,
+    required this.acceso,
+    required this.selectorImagen,
+    required this.construirShell,
+    this.permiteRegistro = true,
+    super.key,
+  });
+
+  final DependenciasProveedor proveedor;
+  final DependenciasAccesoProveedor acceso;
+  final SelectorImagen selectorImagen;
+  final bool permiteRegistro;
+
+  /// Arma la navegación del flavor; recibe cómo cerrar la sesión.
+  final Widget Function(BuildContext, VoidCallback alSalir) construirShell;
+
+  @override
+  Widget build(BuildContext context) {
+    return MultiRepositoryProvider(
+      providers: [
+        RepositoryProvider<AccesoProveedorRepositorio>.value(
+          value: acceso.acceso,
+        ),
+        RepositoryProvider<RegistroDronesRepositorio>.value(
+          value: acceso.registroDrones,
+        ),
+        RepositoryProvider<SelectorImagen>.value(value: selectorImagen),
+      ],
+      child: BlocProvider(
+        create: (_) => AccesoCubit(
+          acceso.acceso,
+          // Este `context` queda por encima del `MaterialApp`, que es quien
+          // instala las localizaciones; la app va fija en español.
+          AppLocalizationsEs(),
+          sesionExpirada: acceso.sesionExpirada,
+          bloqueo: acceso.bloqueo,
+          renovarSesion: acceso.renovarSesion,
+        )..iniciar(),
+        child: TemaVisualApp(
+          predeterminado: ModoVisualCampo.claro,
+          construir: (context, tema) => MaterialApp(
+            title: 'AgroYa Operador',
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            locale: const Locale('es'),
+            debugShowCheckedModeBanner: false,
+            theme: tema.claro,
+            darkTheme: tema.oscuro,
+            themeMode: tema.modo,
+            builder: (context, child) => proveedor.proveer(child: child!),
+            home: Builder(
+              builder: (context) => PuertaAcceso(
+                conPortada: true,
+                permiteRegistro: permiteRegistro,
+                nota: acceso.nota,
+                construir: (context, sesion) => construirShell(
+                  context,
+                  () => context.read<AccesoCubit>().salir(),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
