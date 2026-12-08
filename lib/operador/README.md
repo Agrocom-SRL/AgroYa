@@ -1,0 +1,13 @@
+# AgroYa Operador
+
+Una carpeta por función; cada una con `presentation/`, `domain/` y `data/` (ADR 0009 y 0033). Lo que usan las dos apps vive en `lib/nucleo/`; esta carpeta no importa de `cliente/`.
+
+- `app/`: raíz de la app (`ShellOperador` y su navegación).
+- `di/`: composición de dependencias del operador (`composicion_proveedor.dart`).
+- `demo/`: datos de demostración (`MODO_DEMO`).
+- `acceso/`: portada, ingreso y registro del proveedor.
+- `negociacion/`: mapa de solicitudes abiertas, ofertar y contraofertar, chat, avisos y detalle del lote.
+- `contratos/`: trabajos adjudicados, contacto del cliente y rescindir.
+- `cuenta/`: estado de la cuenta, disponibilidad y documentos.
+- `dron/`: alta y gestión de los drones.
+- `perfil/`: perfil del proveedor, calificaciones y actividad.

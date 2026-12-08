@@ -7,7 +7,7 @@ import 'package:agroya/nucleo/marketplace/foto_preparador.dart';
 import 'package:agroya/cliente/solicitar/domain/fotos_terreno_repositorio.dart';
 import 'package:agroya/cliente/solicitar/presentation/fotos_terreno_cubit.dart';
 import 'package:agroya/cliente/solicitar/presentation/galeria_fotos_terreno.dart';
-import 'package:agroya/cliente/solicitar/presentation/visor_fotos_terreno.dart';
+import 'package:agroya/nucleo/marketplace/terrenos/presentation/visor_fotos_terreno.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';

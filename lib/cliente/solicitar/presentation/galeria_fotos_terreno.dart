@@ -10,7 +10,7 @@ import 'package:agroya/cliente/solicitar/domain/fotos_terreno_repositorio.dart';
 import 'package:agroya/cliente/solicitar/presentation/casilla_agregar_foto.dart';
 import 'package:agroya/cliente/solicitar/presentation/fotos_terreno_cubit.dart';
 import 'package:agroya/cliente/solicitar/presentation/miniatura_foto_terreno.dart';
-import 'package:agroya/cliente/solicitar/presentation/visor_fotos_terreno.dart';
+import 'package:agroya/nucleo/marketplace/terrenos/presentation/visor_fotos_terreno.dart';
 import 'package:agroya/nucleo/permisos/permiso_app.dart';
 import 'package:agroya/nucleo/permisos/presentation/asegurar_permiso.dart';
 

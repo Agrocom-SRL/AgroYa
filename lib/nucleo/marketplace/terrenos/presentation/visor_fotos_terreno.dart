@@ -8,7 +8,7 @@ import 'package:agroya/nucleo/ui/componentes/visor_fotos_campo.dart';
 import 'package:agroya/nucleo/ui/paleta_campo.dart';
 import 'package:agroya/nucleo/ui/tokens_campo.dart';
 import 'package:agroya/nucleo/marketplace/dominio/dominio.dart';
-import 'package:agroya/cliente/solicitar/presentation/imagen_terreno.dart';
+import 'package:agroya/nucleo/marketplace/terrenos/presentation/imagen_terreno.dart';
 
 /// Una foto para mostrar: la elegida en el celular o la del servidor.
 typedef ImagenParaVer = ({Uint8List? bytes, String? url});
