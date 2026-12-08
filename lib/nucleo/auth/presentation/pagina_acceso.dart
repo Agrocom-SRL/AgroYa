@@ -39,7 +39,8 @@ class PaginaAcceso extends StatelessWidget {
 
   final bool desplazable;
 
-  /// Ancho máximo del formulario.
+  /// Ancho máximo del formulario; en tableta la página se centra con él y no
+  /// se estira a todo el ancho.
   static const double anchoFormulario = 440;
 
   @override
@@ -94,24 +95,12 @@ class PaginaAcceso extends StatelessWidget {
         child: Align(
           alignment: Alignment.topCenter,
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: anchoFormulario + 80),
+            constraints: BoxConstraints(maxWidth: anchoFormulario + 2 * margen),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 if (desplazable || !tecladoAbierto) marca,
-                Expanded(
-                  child: desplazable
-                      ? Align(
-                          alignment: Alignment.topCenter,
-                          child: ConstrainedBox(
-                            constraints: const BoxConstraints(
-                              maxWidth: anchoFormulario + 80,
-                            ),
-                            child: cuerpo,
-                          ),
-                        )
-                      : cuerpo,
-                ),
+                Expanded(child: cuerpo),
                 ?accion,
               ],
             ),
