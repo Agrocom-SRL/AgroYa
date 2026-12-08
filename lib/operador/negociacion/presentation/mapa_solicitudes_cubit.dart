@@ -69,6 +69,25 @@ class MapaSolicitudesCubit extends Cubit<MapaSolicitudesEstado> {
     await _consultar(state.filtros, avisar: true);
   }
 
+  /// Recarga en silencio ante un cambio del bus: conserva lo que se ve y, si
+  /// falla, no cambia nada.
+  Future<void> refrescar() async {
+    if (state.estado != EstadoMapa.listo) return;
+    try {
+      final pagina = await _mercado.solicitudes(state.filtros);
+      if (isClosed) return;
+      _cursor = pagina.siguienteCursor;
+      emit(
+        state.copiarCon(
+          solicitudes: pagina.solicitudes,
+          hayMas: _cursor != null,
+        ),
+      );
+    } on FallaMarketplace {
+      // Se conserva lo que ya se ve.
+    }
+  }
+
   Future<void> aplicarFiltros(FiltrosMapa filtros) async {
     emit(
       state.copiarCon(

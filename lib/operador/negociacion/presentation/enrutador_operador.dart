@@ -160,6 +160,9 @@ class EnrutadorOperador {
     if (!context.mounted) return;
     final contratos = context.read<ContratosRepositorio?>();
     final mensajes = ScaffoldMessenger.maybeOf(context);
+    final noDisponible = AppLocalizations.of(
+      context,
+    ).proveedorNegociacionYaNoDisponible;
     Contrato? trabajo;
     try {
       trabajo = await contratos?.trabajoPorSolicitud(solicitudId);
@@ -167,9 +170,7 @@ class EnrutadorOperador {
       trabajo = null;
     }
     if (trabajo == null) {
-      mensajes?.showSnackBar(
-        const SnackBar(content: Text('Esta solicitud ya no está disponible.')),
-      );
+      mensajes?.showSnackBar(SnackBar(content: Text(noDisponible)));
       return;
     }
     await _empujar(ContratoPantalla(contrato: trabajo));

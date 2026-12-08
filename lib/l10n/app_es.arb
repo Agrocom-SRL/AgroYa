@@ -1114,6 +1114,8 @@
   "@proveedorNegociacionVenceLas": {"placeholders": {"venceEn": {"type": "String"}, "venceEn2": {"type": "String"}}},
   "proveedorNegociacionOfertarNecesitaRedPrecio": "ofertar necesita red. Tu precio se conserva y no se envió nada.",
   "proveedorNegociacionVolver": "Volver",
+  "proveedorNegociacionYaNoDisponible": "Esta solicitud ya no está disponible",
+  "proveedorNegociacionYaNoDisponibleDetalle": "El cliente la cerró o se la dieron a otro operador. Puedes ver otras solicitudes en el mapa.",
   "proveedorNegociacionNegociacionConCliente": "Negociación con el cliente",
   "proveedorNegociacionRonda": "Ronda {ronda} de {total}",
   "@proveedorNegociacionRonda": {"placeholders": {"ronda": {"type": "int"}, "total": {"type": "int"}}},

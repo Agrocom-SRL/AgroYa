@@ -5735,6 +5735,18 @@ abstract class AppLocalizations {
   /// **'Volver'**
   String get proveedorNegociacionVolver;
 
+  /// No description provided for @proveedorNegociacionYaNoDisponible.
+  ///
+  /// In es, this message translates to:
+  /// **'Esta solicitud ya no está disponible'**
+  String get proveedorNegociacionYaNoDisponible;
+
+  /// No description provided for @proveedorNegociacionYaNoDisponibleDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'El cliente la cerró o se la dieron a otro operador. Puedes ver otras solicitudes en el mapa.'**
+  String get proveedorNegociacionYaNoDisponibleDetalle;
+
   /// No description provided for @proveedorNegociacionNegociacionConCliente.
   ///
   /// In es, this message translates to:

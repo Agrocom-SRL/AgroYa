@@ -24,6 +24,7 @@ import 'package:agroya/operador/negociacion/domain/negociacion.dart';
 import 'package:agroya/operador/negociacion/domain/negociacion_repositorios.dart';
 import 'package:agroya/operador/negociacion/presentation/chat_pantalla.dart';
 import 'package:agroya/operador/negociacion/presentation/cifras_negociacion.dart';
+import 'package:agroya/operador/negociacion/presentation/estado_ya_no_disponible.dart';
 import 'package:agroya/operador/negociacion/presentation/negociacion_cubit.dart';
 import 'package:agroya/operador/negociacion/presentation/piezas_mercado.dart';
 
@@ -233,16 +234,7 @@ class _Cuerpo extends StatelessWidget {
       case FaseNegociacion.trabajo:
         return const SizedBox.shrink();
       case FaseNegociacion.yaNoDisponible:
-        return EstadoVacioMarketplace(
-          key: const ValueKey('negociacion-ya-no-disponible'),
-          icono: Icons.event_busy_rounded,
-          titulo: 'Esta solicitud ya no está disponible',
-          detalle:
-              'El cliente la cerró o se la dieron a otro operador. '
-              'Puedes ver otras solicitudes en el mapa.',
-          etiquetaAccion: 'Volver',
-          alAccion: () => Navigator.of(context).maybePop(),
-        );
+        return const EstadoYaNoDisponible();
       case FaseNegociacion.error:
         return EstadoErrorMarketplace(
           titulo: l10n.proveedorNegociacionPudimosAbrirNegociacion,
