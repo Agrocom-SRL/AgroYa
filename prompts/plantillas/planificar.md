@@ -83,13 +83,6 @@ Detener el ciclo (ver más abajo) es la salida cuando ya no hay de dónde sacar
 trabajo: porque ninguna de las pendientes califica, o porque no queda ninguna
 pendiente.
 
-Las tareas de la lista "qué no delegar sin revisión línea por línea" de
-`CLAUDE.md` — **la verificación de identidad, la rescisión y la penalización,
-el almacenamiento de tokens y la eliminación de cuenta** — **sí se toman**, pero se marcan `critica=si`: su PR se
-integra igual, pero queda anotado en `runs/revision-pendiente.txt` para que el
-usuario lo revise línea por línea sobre `develop`. No las saltees por críticas
-ni las degrades para que dejen de serlo.
-
 ## Si la próxima tarea ya tiene prompt
 
 Puede pasar: alguien la escribió a mano por adelantado. Si

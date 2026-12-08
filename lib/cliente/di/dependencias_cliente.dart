@@ -27,7 +27,11 @@ import '../../nucleo/notificaciones/data/bandeja_red.dart' as avisos_red;
 import '../../nucleo/notificaciones/domain/avisos_de_la_cuenta.dart';
 import '../../nucleo/notificaciones/domain/presentador_avisos.dart';
 import '../../nucleo/notificaciones/notificador_local.dart';
+import '../../nucleo/entorno/config_firebase.dart';
+import '../../nucleo/notificaciones/domain/fuente_token_push.dart';
 import '../../nucleo/notificaciones/push/dispositivos_push_repositorio.dart';
+import '../../nucleo/notificaciones/push/fuente_token_push_firebase.dart';
+import '../../nucleo/notificaciones/push/registro_push.dart';
 import '../../nucleo/permisos/data/gestor_permisos_plataforma.dart';
 import '../../nucleo/reclamos/data/reclamos_demo.dart';
 import '../../nucleo/reclamos/data/reclamos_red.dart';
@@ -136,6 +140,7 @@ class DependenciasCliente {
     CuentaSeguridadRepositorio? seguridad,
     GestorPermisos? permisos,
     LegalRepositorio? legal,
+    RegistroPush? registroPush,
     VerificacionRepositorio? verificacion,
   }) : propiedades =
            propiedades ?? PropiedadesDemo(solicitud, latencia: Duration.zero),
@@ -144,6 +149,12 @@ class DependenciasCliente {
        seguridad = seguridad ?? CuentaSeguridadDemo(),
        permisos = permisos ?? GestorPermisosEnMemoria(),
        legal = legal ?? LegalDemo(),
+       registroPush =
+           registroPush ??
+           RegistroPush(
+             fuente: const FuenteTokenPushNula(),
+             dispositivos: push,
+           ),
        verificacion = verificacion ?? VerificacionDemo();
 
   /// Repositorios en memoria con datos ficticios (`MODO_DEMO`, ADR 0010).
@@ -250,6 +261,12 @@ class DependenciasCliente {
     final solicitud = SolicitudRed(http, fuente);
     final propiedadesRed = PropiedadesRed(api, http, fuente);
     final push = DispositivosPushRed(marketplace, TokenPushStoreSeguro());
+    // Sin las claves de Firebase en el entorno no hay push: la fuente es
+    // nula y los avisos se siguen viendo dentro de la app.
+    final registroPush = RegistroPush(
+      fuente: FuenteTokenPushFirebase.segun(ConfigFirebase.cliente),
+      dispositivos: push,
+    );
     final notificador = NotificadorLocalPlugin();
     final expiracion = StreamController<void>.broadcast();
     void olvidar() {
@@ -278,7 +295,7 @@ class DependenciasCliente {
         dispositivoStore: dispositivoStore,
         onboarding: onboarding ?? OnboardingStoreLocal(),
         alCerrarSesion: olvidar,
-        retirarPush: push.retirar,
+        retirarPush: registroPush.alCerrarSesion,
       ),
       inicio: InicioClienteRed(fuente, http, cuenta, solicitud: solicitud),
       fotoPerfil: FotoPerfilRed(marketplace),
@@ -288,6 +305,7 @@ class DependenciasCliente {
         CompresorEvidenciaAdaptativo(),
       ),
       push: push,
+      registroPush: registroPush,
       avisos: AvisosDeLaCuenta(
         control: notificador,
         bandeja: avisos_red.BandejaRed(
@@ -353,6 +371,10 @@ class DependenciasCliente {
   /// Token de push del aparato; se retira al cerrar sesión.
   final DispositivosPushRepositorio push;
 
+  /// Registra el token de push al entrar y lo retira al salir. Sin
+  /// configuración de Firebase (demo, pruebas) no hace nada.
+  final RegistroPush registroPush;
+
   /// La bandeja «Mis notificaciones» y su presentación local; sin él, la app
   /// no muestra la campana.
   final AvisosDeLaCuenta? avisos;
@@ -417,6 +439,7 @@ class DependenciasCliente {
   /// Expone los repositorios al árbol de widgets.
   Widget proveer({required Widget child}) => MultiRepositoryProvider(
     providers: [
+      RepositoryProvider<RegistroPush>.value(value: registroPush),
       RepositoryProvider<SolicitudesRepositorio>.value(value: solicitudes),
       RepositoryProvider<SolicitudRepositorio>.value(value: solicitud),
       RepositoryProvider<PropiedadesRepositorio>.value(value: propiedades),

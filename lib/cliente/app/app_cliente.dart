@@ -21,6 +21,7 @@ import 'package:agroya/nucleo/notificaciones/domain/revisor_avisos.dart';
 import 'package:agroya/nucleo/notificaciones/presentation/proveedor_puente_en_vivo.dart';
 import 'package:agroya/nucleo/notificaciones/domain/destino_aviso.dart';
 import 'package:agroya/nucleo/notificaciones/presentation/escucha_toques_notificacion.dart';
+import 'package:agroya/nucleo/notificaciones/push/registro_push.dart';
 import 'package:agroya/nucleo/soporte/domain/soporte.dart';
 import 'package:agroya/nucleo/soporte/presentation/ticket_detalle_pantalla.dart';
 import 'package:agroya/nucleo/ui/paleta_campo.dart';
@@ -135,6 +136,9 @@ class _ShellClienteState extends State<ShellCliente> {
   @override
   void initState() {
     super.initState();
+    // Esta navegación solo existe con sesión: acá se registra el token de
+    // push. No bloquea ni falla la entrada.
+    unawaited(context.read<RegistroPush?>()?.alIniciarSesion());
     final avisos = context.read<AvisosDeLaCuenta?>();
     final presentador = avisos?.presentador;
     final puente = context.read<PuenteEnVivo?>();

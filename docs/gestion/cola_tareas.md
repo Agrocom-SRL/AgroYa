@@ -32,8 +32,6 @@ El orden respeta dependencias: primero el flavor, después el sistema visual, lu
 
 La columna *Estado* refleja `develop`: los dos flavors corren contra la API y también en modo demo con repositorios en memoria (ADR 0010). Lo que falta está en cada fila.
 
-Las tareas marcadas **crítica** (negociación con red, rescisión y penalización) se integran como cualquier otra y quedan anotadas en `runs/revision-pendiente.txt` para la revisión línea por línea del dueño sobre `develop`; nunca se retienen en borrador.
-
 Las tareas 33 a 40 dependen del contrato publicado por `agroya-web`. Si un endpoint no existe todavía, la tarea queda `BLOQUEADA` con un PR en borrador que lista la diferencia exacta, y la cola sigue con la siguiente.
 
 ## Fuera del ciclo automático
