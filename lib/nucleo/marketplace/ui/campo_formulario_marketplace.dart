@@ -8,7 +8,7 @@ import '../../ui/tema_campo.dart';
 import '../../ui/tokens_campo.dart';
 
 /// Estilo visual de [CampoFormularioMarketplace]. Hay uno solo, el vigente:
-/// sin caja ni relleno, etiqueta flotante sobre el valor y una línea inferior.
+/// sin caja ni relleno, etiqueta fija sobre el valor y una línea inferior.
 enum EstiloCampo {
   /// Ícono opcional a la izquierda, etiqueta flotante y línea inferior.
   limpio,
@@ -46,6 +46,7 @@ class CampoFormularioMarketplace extends StatefulWidget {
     this.sufijo,
     this.marcador,
     this.cifra = false,
+    this.cifraDestacada = false,
     this.estilo = EstiloCampo.limpio,
     this.icono,
     this.maxLength,
@@ -72,6 +73,10 @@ class CampoFormularioMarketplace extends StatefulWidget {
 
   /// El valor es una cifra: se escribe en mono (hectáreas, kilómetros).
   final bool cifra;
+
+  /// Cifra protagonista (hectáreas, precio): mono con el tamaño y el peso de
+  /// un título de sección. Implica [cifra].
+  final bool cifraDestacada;
 
   final String etiqueta;
   final TextEditingController? controller;
@@ -161,12 +166,19 @@ class _CampoFormularioMarketplaceState
     final colorIcono = hayError
         ? paleta.error
         : (_enfocado ? _colorTextoFoco(paleta, tema) : paleta.textoSecundario);
-    final valor = widget.cifra
+    final valor = widget.cifraDestacada
+        ? texto.titleLarge?.copyWith(fontFamily: tema.familiaMonoespaciada)
+        : widget.cifra
         ? texto.bodyLarge?.copyWith(
             fontFamily: tema.familiaMonoespaciada,
             fontWeight: FontWeight.w500,
           )
         : texto.bodyLarge;
+    // Con el texto muy ampliado el sufijo no cabe junto al valor: baja a su
+    // propia línea, bajo el valor.
+    final sufijoAbajo =
+        widget.sufijo != null &&
+        MediaQuery.textScalerOf(context).scale(16) > 24;
     UnderlineInputBorder linea(Color color, double ancho) =>
         UnderlineInputBorder(
           borderSide: BorderSide(color: color, width: ancho),
@@ -174,22 +186,21 @@ class _CampoFormularioMarketplaceState
     final etiqueta = widget.opcional
         ? '${widget.etiqueta} ${l10n.uiOpcional}'
         : widget.etiqueta;
-    final estiloEtiqueta = WidgetStateTextStyle.resolveWith((estados) {
-      final color = estados.contains(WidgetState.error)
-          ? paleta.error
-          : (estados.contains(WidgetState.focused)
-                ? _colorTextoFoco(paleta, tema)
-                : paleta.textoSecundario);
-      return (texto.bodyLarge ?? const TextStyle()).copyWith(color: color);
-    });
-    return Row(
+    final colorEtiqueta = hayError
+        ? paleta.error
+        : (_enfocado ? _colorTextoFoco(paleta, tema) : paleta.textoSecundario);
+    final sangria = widget.icono == null ? 0.0 : alto - EspaciadoCampo.s;
+    final estiloSufijo = (valor ?? const TextStyle()).copyWith(
+      color: paleta.textoSecundario,
+    );
+    final campo = Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (widget.icono != null) ...[
           ExcludeSemantics(
             child: SizedBox(
               width: alto - EspaciadoCampo.s,
-              height: alto + EspaciadoCampo.s,
+              height: alto,
               child: Align(
                 alignment: Alignment.centerLeft,
                 child: Icon(widget.icono, color: colorIcono),
@@ -198,82 +209,100 @@ class _CampoFormularioMarketplaceState
           ),
         ],
         Expanded(
-          child: TextFormField(
-            controller: widget.controller,
-            focusNode: _foco,
-            validator: _validar,
-            enabled: widget.enabled,
-            keyboardType: widget.keyboardType,
-            textInputAction: widget.textInputAction,
-            textCapitalization: widget.textCapitalization,
-            autofillHints: widget.autofillHints,
-            inputFormatters: widget.inputFormatters,
-            obscureText: _oculto,
-            minLines: widget.obscureText ? 1 : widget.minLines,
-            maxLines: widget.obscureText ? 1 : widget.maxLines,
-            maxLength: widget.maxLength,
-            enableSuggestions: !widget.obscureText,
-            autocorrect: false,
-            onChanged: widget.onChanged,
-            onFieldSubmitted: widget.onFieldSubmitted,
-            cursorColor: foco,
-            style: valor?.copyWith(color: paleta.texto),
-            decoration: InputDecoration(
-              constraints: BoxConstraints(minHeight: alto + EspaciadoCampo.s),
-              label: Text(etiqueta, maxLines: 2),
-              alignLabelWithHint: (widget.maxLines ?? 1) > 1,
-              labelStyle: estiloEtiqueta,
-              floatingLabelStyle: estiloEtiqueta,
-              hintText: widget.marcador,
-              hintStyle: texto.bodyLarge?.copyWith(
-                color: paleta.textoSecundario,
+          child: Semantics(
+            label: etiqueta,
+            child: TextFormField(
+              controller: widget.controller,
+              focusNode: _foco,
+              validator: _validar,
+              enabled: widget.enabled,
+              keyboardType: widget.keyboardType,
+              textInputAction: widget.textInputAction,
+              textCapitalization: widget.textCapitalization,
+              autofillHints: widget.autofillHints,
+              inputFormatters: widget.inputFormatters,
+              obscureText: _oculto,
+              minLines: widget.obscureText ? 1 : widget.minLines,
+              maxLines: widget.obscureText ? 1 : widget.maxLines,
+              maxLength: widget.maxLength,
+              enableSuggestions: !widget.obscureText,
+              autocorrect: false,
+              onChanged: widget.onChanged,
+              onFieldSubmitted: widget.onFieldSubmitted,
+              cursorColor: foco,
+              style: valor?.copyWith(color: paleta.texto),
+              decoration: InputDecoration(
+                constraints: BoxConstraints(minHeight: alto),
+                hintText: widget.marcador,
+                hintStyle: texto.bodyLarge?.copyWith(
+                  color: paleta.textoSecundario,
+                ),
+                filled: false,
+                contentPadding: const EdgeInsets.symmetric(
+                  vertical: EspaciadoCampo.s,
+                ),
+                border: linea(paleta.bordeFuerte, 1),
+                enabledBorder: linea(paleta.bordeFuerte, 1),
+                disabledBorder: linea(paleta.borde, 1),
+                focusedBorder: linea(foco, tema.bordeFocoCampo),
+                errorBorder: linea(paleta.error, 1.5),
+                focusedErrorBorder: linea(paleta.error, 2),
+                errorText: widget.errorServidor,
+                errorMaxLines: 3,
+                errorStyle: texto.bodyMedium?.copyWith(
+                  color: paleta.error,
+                  fontWeight: FontWeight.w600,
+                ),
+                helperText: widget.ayuda,
+                helperMaxLines: 3,
+                helperStyle: texto.bodyMedium?.copyWith(
+                  color: paleta.textoSecundario,
+                ),
+                suffix: widget.sufijo == null || sufijoAbajo
+                    ? null
+                    : Text(widget.sufijo!, style: estiloSufijo),
+                suffixIcon: widget.obscureText
+                    ? IconButton(
+                        tooltip: _oculto
+                            ? l10n.uiMostrarContrasena
+                            : l10n.uiOcultarContrasena,
+                        onPressed: () => setState(() => _oculto = !_oculto),
+                        icon: Icon(
+                          _oculto
+                              ? Icons.visibility_outlined
+                              : Icons.visibility_off_outlined,
+                          color: paleta.textoSecundario,
+                        ),
+                      )
+                    : null,
               ),
-              filled: false,
-              contentPadding: const EdgeInsets.symmetric(
-                vertical: EspaciadoCampo.s,
-              ),
-              border: linea(paleta.bordeFuerte, 1),
-              enabledBorder: linea(paleta.bordeFuerte, 1),
-              disabledBorder: linea(paleta.borde, 1),
-              focusedBorder: linea(foco, tema.bordeFocoCampo),
-              errorBorder: linea(paleta.error, 1.5),
-              focusedErrorBorder: linea(paleta.error, 2),
-              errorText: widget.errorServidor,
-              errorMaxLines: 3,
-              errorStyle: texto.bodyMedium?.copyWith(
-                color: paleta.error,
-                fontWeight: FontWeight.w600,
-              ),
-              helperText: widget.ayuda,
-              helperMaxLines: 3,
-              helperStyle: texto.bodyMedium?.copyWith(
-                color: paleta.textoSecundario,
-              ),
-              suffixIconConstraints: widget.sufijo == null
-                  ? null
-                  : const BoxConstraints(),
-              suffixIcon: widget.obscureText
-                  ? IconButton(
-                      tooltip: _oculto
-                          ? l10n.uiMostrarContrasena
-                          : l10n.uiOcultarContrasena,
-                      onPressed: () => setState(() => _oculto = !_oculto),
-                      icon: Icon(
-                        _oculto
-                            ? Icons.visibility_outlined
-                            : Icons.visibility_off_outlined,
-                        color: paleta.textoSecundario,
-                      ),
-                    )
-                  : widget.sufijo == null
-                  ? null
-                  : Text(
-                      widget.sufijo!,
-                      style: valor?.copyWith(color: paleta.textoSecundario),
-                    ),
             ),
           ),
         ),
+      ],
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Padding(
+          padding: EdgeInsets.only(left: sangria),
+          child: ExcludeSemantics(
+            child: Text(
+              etiqueta,
+              style: texto.bodyMedium?.copyWith(
+                color: colorEtiqueta,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+        ),
+        campo,
+        if (sufijoAbajo)
+          Padding(
+            padding: EdgeInsets.only(left: sangria),
+            child: Text(widget.sufijo!, style: estiloSufijo),
+          ),
       ],
     );
   }

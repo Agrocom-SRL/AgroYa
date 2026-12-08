@@ -481,7 +481,7 @@ class _CampoHectareas extends StatelessWidget {
         FilteringTextInputFormatter.allow(RegExp('[0-9.,]')),
         LengthLimitingTextInputFormatter(8),
       ],
-      cifra: true,
+      cifraDestacada: true,
       marcador: '0',
       sufijo: tope == null
           ? l10n.solicitarHa
