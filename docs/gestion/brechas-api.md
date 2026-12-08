@@ -37,7 +37,7 @@ La capa de datos ya cubre estas rutas (ADR 0020); falta la pantalla que las use.
 | `POST` y `DELETE /api/terrenos/{id}/fotos` | Galería de fotos del terreno al crearlo o editarlo (cliente); verlas en el detalle de la solicitud abierta (operador). |
 | `GET` y `POST /api/solicitudes/{id}/pago-confirmado` | «Ya recibí el pago» del proveedor titular en el servicio finalizado; el cliente ve el pago confirmado en el contrato. |
 | `POST /api/dispositivos` y `DELETE /api/dispositivos/{token}` | Sin pantalla: se llaman al iniciar y cerrar sesión cuando exista un proveedor de push que entregue el token. |
-| `contacto` de `GET /api/legal/vigentes` (correo, teléfono y WhatsApp de soporte) | El registro usa de esa respuesta solo las versiones, las páginas y la edad mínima (`nucleo/legal`); el contacto iría en la ayuda del menú ⋮ y en Privacidad y datos. |
+| `/api/soporte/tickets` y sus rutas (ADR 0057) | Hecho en `nucleo/soporte`: «Ayuda y soporte» con `contacto` de `GET /api/legal/vigentes` y los tickets. La entrada del Perfil del operador y el registro de `SoporteRepositorio` en su raíz de composición quedan por cablear tras la mudanza de `lib/operador/`. |
 
 ## Operador: datos que llegan del catálogo y no se guardan
 

@@ -22,6 +22,7 @@ Cada app admite un solo tipo de cuenta; el login lo declara y no hay selector de
 - **Trabajo en marcha**: operador, contacto, dron, monto acordado y periodo tras la adjudicación; chat; **rescindir** con motivo; **«Trabajo terminado»**.
 - **Calificar** al operador al cerrar el trabajo.
 - Chat con reportar y bloquear, reportar un problema y, en Cuenta, datos personales, contraseña y eliminar la cuenta.
+- **Ayuda y soporte** (Perfil, grupo «Ayuda»): canales de contacto copiables, página web de soporte y **tickets** (escribir a soporte con capturas, ver la conversación, responder, cerrar y reabrir); la respuesta llega a la campana y abre el ticket.
 
 ### AgroYa Operador
 
