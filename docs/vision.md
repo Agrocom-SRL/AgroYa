@@ -13,7 +13,7 @@ AgroYa (producto de Agrocom) es un **marketplace de servicio de fumigación con 
 
 ### Negociación
 
-El cliente propone un precio por hectárea. El operador, antes de ofertar, revisa el estado de la propiedad y de los lotes (lotes dibujados, cultivo, accesos, observaciones y fotos), y acepta el precio o contraoferta con el dron que usará. El cliente recibe varias ofertas, las compara por precio, calificación y dron (el orden recomendado pone primero a los proveedores propios de Agrocom y luego a los mejor calificados, y el cliente lo cambia), y acepta una, contraoferta o rechaza. La distancia no se calcula: se acuerda en la negociación. En cada negociación hay una sola oferta vigente y hay un máximo de ofertas; aceptar la oferta vigente de la contraparte adjudica la solicitud y cierra las demás. Todo lo decide y valida el servidor; la app muestra y envía.
+El cliente propone un precio por hectárea. El operador, antes de ofertar, revisa el estado de la propiedad (ubicación marcada, hectáreas, cultivo, accesos, observaciones y fotos), y acepta el precio o contraoferta con el dron que usará. El cliente recibe varias ofertas, las compara por precio, calificación y dron (el orden recomendado pone primero a los proveedores propios de Agrocom y luego a los mejor calificados, y el cliente lo cambia), y acepta una, contraoferta o rechaza. La distancia no se calcula: se acuerda en la negociación. En cada negociación hay una sola oferta vigente y hay un máximo de ofertas; aceptar la oferta vigente de la contraparte adjudica la solicitud y cierra las demás. Todo lo decide y valida el servidor; la app muestra y envía.
 
 ## Las dos superficies móviles
 
@@ -124,4 +124,4 @@ Lo que Google Play y la App Store exigen sobre privacidad, eliminación de cuent
 | El cliente y el proveedor se registran solos, se verifican (selfie con cámara y documento) y el admin aprueba cada cuenta | Se entra y se ve la app sin frenar el alta, pero no se negocia con terrenos, dinero y drones ajenos sin saber que la persona existe |
 | Una cuenta por app y una persona con a lo sumo una cuenta de cada tipo | Son dos apps; evita cuentas repetidas de la misma persona y que la persona se contrate a sí misma sin verlo |
 | El auxiliar no es usuario de la app (ADR 0021) | No hay trabajo propio que justifique una app ni un selector de rol |
-| Todos los mapas de las dos apps usan Google Maps; `flutter_map` con teselas de OpenStreetMap es solo el respaldo cuando el build no trae clave (ADR 0019, ADR 0025 punto 19) | Cartografía mantenida y apta para publicar; la clave vive fuera de git y, sin ella, los mapas siguen funcionando |
+| Todos los mapas de las dos apps usan Google Maps y solo llevan el marcador de la propiedad, sin lotes ni polígonos; sin clave en el build se muestra la tarjeta «Mapa no disponible» (ADR 0032, ADR 0033) | Cartografía mantenida y apta para publicar; la clave vive fuera de git; dibujar lotes confunde y el cliente solo marca dónde está la propiedad |

@@ -4,6 +4,8 @@
 // rápida con su nota «¿Por qué este precio?».
 
 import 'package:agroya/nucleo/marketplace/dominio/falla.dart';
+import 'package:agroya/nucleo/reclamos/presentation/reclamo_pantalla.dart';
+import 'package:agroya/operador/calificar_cliente/data/calificar_cliente_demo.dart';
 import 'package:agroya/operador/contratos/domain/acciones_contrato.dart';
 import 'package:agroya/operador/contratos/presentation/contrato_pantalla.dart';
 import 'package:agroya/operador/negociacion/presentation/solicitud_detalle_pantalla.dart';
@@ -16,23 +18,11 @@ import 'ayudas.dart';
 class _ContratoFalso implements AccionesContratoRepositorio {
   Object? falla;
   final rescindidos = <(int, String)>[];
-  final calificados = <(int, int, Set<EtiquetaCliente>, String?)>[];
 
   @override
   Future<void> rescindir(int solicitudId, {required String motivo}) async {
     if (falla != null) throw falla!;
     rescindidos.add((solicitudId, motivo));
-  }
-
-  @override
-  Future<void> calificarCliente(
-    int solicitudId, {
-    required int estrellas,
-    Set<EtiquetaCliente> etiquetas = const {},
-    String? comentario,
-  }) async {
-    if (falla != null) throw falla!;
-    calificados.add((solicitudId, estrellas, etiquetas, comentario));
   }
 }
 
@@ -226,10 +216,20 @@ void main() {
   });
 
   group('Calificar al cliente', () {
-    Future<void> abrirHoja(WidgetTester tester) async {
+    CalificarClienteDemo demo() =>
+        entorno.dependencias.contratos.calificarCliente as CalificarClienteDemo;
+
+    Future<void> abrirPantalla(WidgetTester tester) async {
       await abrir(tester, 8);
       await tester.tap(find.byKey(const ValueKey('calificar-cliente')));
-      await tester.pumpAndSettle();
+      await tester.pumpAndSettle(const Duration(milliseconds: 500));
+    }
+
+    Future<void> enviar(WidgetTester tester) async {
+      final boton = find.byKey(const ValueKey('enviar-calificacion-cliente'));
+      await tester.ensureVisible(boton);
+      await tester.tap(boton);
+      await tester.pumpAndSettle(const Duration(milliseconds: 500));
     }
 
     testWidgets('un contrato finalizado ofrece calificar y no rescindir', (
@@ -250,10 +250,22 @@ void main() {
       expect(find.byKey(const ValueKey('calificar-cliente')), findsNothing);
     });
 
+    testWidgets('las etiquetas y el plazo vienen del servidor', (tester) async {
+      await abrirPantalla(tester);
+      for (final codigo in CalificarClienteDemo.catalogo) {
+        expect(
+          find.byKey(ValueKey('etiqueta-cliente-$codigo')),
+          findsOneWidget,
+          reason: codigo,
+        );
+      }
+      expect(find.textContaining('Tienes hasta el'), findsOneWidget);
+    });
+
     testWidgets('enviar queda apagado hasta elegir una estrella', (
       tester,
     ) async {
-      await abrirHoja(tester);
+      await abrirPantalla(tester);
       final enviar = find.byKey(const ValueKey('enviar-calificacion-cliente'));
       expect(tester.widget<BotonPrimarioCampo>(enviar).onPressed, isNull);
       await tester.tap(find.bySemanticsLabel('3 estrellas'));
@@ -264,7 +276,7 @@ void main() {
     testWidgets('con estrellas, etiquetas y comentario califica', (
       tester,
     ) async {
-      await abrirHoja(tester);
+      await abrirPantalla(tester);
       await tester.tap(find.bySemanticsLabel('4 estrellas'));
       await tester.pump();
       await tester.tap(
@@ -274,41 +286,58 @@ void main() {
         find.byKey(const ValueKey('comentario-cliente')),
         'Todo claro',
       );
-      await tester.tap(
-        find.byKey(const ValueKey('enviar-calificacion-cliente')),
-      );
-      await tester.pumpAndSettle();
-      expect(contrato.calificados, hasLength(1));
-      final (id, estrellas, etiquetas, comentario) =
-          contrato.calificados.single;
-      expect(id, 8);
-      expect(estrellas, 4);
-      expect(etiquetas, {EtiquetaCliente.puntualidad});
-      expect(comentario, 'Todo claro');
+      await enviar(tester);
+      final dada = demo().dadas[8]!;
+      expect(dada.estrellas, 4);
+      expect(dada.etiquetas, ['puntualidad']);
+      expect(dada.comentario, 'Todo claro');
       expect(
         find.text('Gracias. Tu calificación quedó registrada.'),
         findsOneWidget,
       );
+      // Al volver, el contrato ya no ofrece calificar.
+      Navigator.of(tester.element(find.byType(Scaffold).last)).pop();
+      await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('calificar-cliente')), findsNothing);
     });
 
     testWidgets('sin red avisa y deja reintentar', (tester) async {
-      contrato.falla = const SinConexion();
-      await abrirHoja(tester);
+      await abrirPantalla(tester);
+      demo().sinRed = true;
       await tester.tap(find.bySemanticsLabel('5 estrellas'));
       await tester.pump();
-      await tester.tap(
-        find.byKey(const ValueKey('enviar-calificacion-cliente')),
-      );
-      await tester.pumpAndSettle();
+      await enviar(tester);
       expect(find.byKey(const ValueKey('error-calificacion')), findsOneWidget);
-      expect(find.textContaining('No hay conexión'), findsOneWidget);
-      contrato.falla = null;
-      await tester.tap(
-        find.byKey(const ValueKey('enviar-calificacion-cliente')),
+      expect(find.textContaining('Sin conexión'), findsOneWidget);
+      demo().sinRed = false;
+      await enviar(tester);
+      expect(demo().dadas, hasLength(1));
+    });
+  });
+
+  group('Reclamo desde el trabajo', () {
+    testWidgets('un trabajo terminado ofrece reclamar con los motivos del '
+        'proveedor', (tester) async {
+      await abrir(tester, 8);
+      final entrada = find.byKey(const ValueKey('reclamo-entrada'));
+      await irA(tester, entrada);
+      expect(find.text('Hacer un reclamo'), findsOneWidget);
+      await tester.tap(entrada);
+      await tester.pumpAndSettle(const Duration(milliseconds: 500));
+      expect(find.byType(ReclamoPantalla), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey('reclamo-motivo-cobro_pendiente')),
+        findsOneWidget,
       );
-      await tester.pumpAndSettle();
-      expect(contrato.calificados, hasLength(1));
+      expect(
+        find.byKey(const ValueKey('reclamo-motivo-mala_aplicacion')),
+        findsNothing,
+      );
+    });
+
+    testWidgets('un trabajo en marcha no ofrece reclamar', (tester) async {
+      await abrir(tester, 10);
+      expect(find.byKey(const ValueKey('reclamo-entrada')), findsNothing);
     });
   });
 

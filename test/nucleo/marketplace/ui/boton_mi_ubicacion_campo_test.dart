@@ -9,7 +9,6 @@ import 'package:agroya/nucleo/permisos/ubicacion_puntual.dart';
 import 'package:agroya/nucleo/ui/paleta_campo.dart';
 import 'package:agroya/nucleo/ui/tema_campo.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 const _boton = ValueKey('mapa-mi-ubicacion');
@@ -85,7 +84,7 @@ void main() {
       'explicar', (tester) async {
     final p = await _montar(tester);
     expect(_icono(Icons.my_location_rounded), findsOneWidget);
-    expect(find.byType(CircleLayer), findsNothing);
+    expect(p.ambito!.miUbicacion.value, isNull);
 
     await _tocar(tester);
 
@@ -94,7 +93,6 @@ void main() {
     expect(p.ubicacion.lecturas, 1);
     expect(p.ambito!.miUbicacion.value, const GeoPunto(-17.78, -63.18));
     expect(p.ubicados, [const GeoPunto(-17.78, -63.18)]);
-    expect(find.byType(CircleLayer), findsOneWidget);
     expect(_icono(Icons.my_location_rounded), findsOneWidget);
   });
 

@@ -22,7 +22,7 @@ import 'package:agroya/nucleo/soporte/presentation/ticket_detalle_pantalla.dart'
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'soporte_pantallas_test.dart'
+import 'ayudas_soporte.dart'
     show
         abrirSoporte,
         ahoraSoporte,

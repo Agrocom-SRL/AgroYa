@@ -6,7 +6,6 @@ import 'package:agroya/operador/negociacion/presentation/mapa_solicitudes_pantal
 import 'package:agroya/operador/negociacion/presentation/mis_ofertas_pantalla.dart';
 import 'package:agroya/operador/negociacion/presentation/negociacion_pantalla.dart';
 import 'package:agroya/operador/negociacion/presentation/solicitud_detalle_pantalla.dart';
-import 'package:agroya/nucleo/marketplace/ui/mapa_lote.dart';
 import 'package:agroya/nucleo/ui/paleta_campo.dart';
 import 'package:agroya/nucleo/ui/tema_campo.dart';
 import 'package:flutter/material.dart';
@@ -29,7 +28,6 @@ void main() {
     Size tamano, {
     bool aSangre = false,
   }) async {
-    ConfiguracionMapa.teselas = false;
     if (aSangre) {
       // Una barra de estado de 24: el inicio pinta el mapa por detrás.
       tester.view.padding = const FakeViewPadding(top: 48);
@@ -40,7 +38,6 @@ void main() {
     addTearDown(() {
       tester.view.resetPhysicalSize();
       tester.view.resetDevicePixelRatio();
-      ConfiguracionMapa.teselas = true;
     });
     await tester.pumpWidget(
       MaterialApp(

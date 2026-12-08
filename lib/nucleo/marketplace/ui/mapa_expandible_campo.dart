@@ -20,20 +20,18 @@ import 'mapa_lote.dart';
 ///
 /// No usa `Hero` sobre el mapa interactivo: el vuelo de un `Hero` puede
 /// montar el mismo subárbol dos veces a la vez (una para medirlo, otra para
-/// la posición final), y un mapa (una vista de plataforma de Google Maps o
-/// el `MapController` del respaldo `flutter_map`) no admite dos instancias
-/// a la vez. Una miniatura no
+/// la posición final), y una vista de plataforma de Google Maps no admite dos
+/// instancias a la vez. Una miniatura no
 /// interactiva más una transición con intención evita el riesgo sin perder
 /// la sensación de "la miniatura se agranda".
 ///
-/// No guarda ninguna posición: solo pinta lo que ya recibió en [posicionDron]
-/// y [lotes] (invariante de privacidad de ubicación de `CLAUDE.md`).
+/// Solo lleva el marcador de cada propiedad de [lotes], nunca su contorno. No
+/// guarda ninguna posición: solo pinta lo que ya recibió (invariante de
+/// privacidad de ubicación de `CLAUDE.md`).
 class MapaExpandibleCampo extends StatelessWidget {
   const MapaExpandibleCampo({
     required this.lotes,
     this.seleccionado,
-    this.posicionDron,
-    this.trazado = const [],
     this.altoMiniatura = 180,
     this.radio = RadioCampo.media,
     super.key,
@@ -41,8 +39,6 @@ class MapaExpandibleCampo extends StatelessWidget {
 
   final List<Lote> lotes;
   final Lote? seleccionado;
-  final GeoPunto? posicionDron;
-  final List<GeoPunto> trazado;
   final double altoMiniatura;
   final double radio;
 
@@ -53,16 +49,10 @@ class MapaExpandibleCampo extends StatelessWidget {
     BuildContext context, {
     required List<Lote> lotes,
     Lote? seleccionado,
-    GeoPunto? posicionDron,
-    List<GeoPunto> trazado = const [],
   }) => Navigator.of(context).push(
     TransicionesCampo.modal<void>(
-      (context) => _MapaPantallaCompletaCampo(
-        lotes: lotes,
-        seleccionado: seleccionado,
-        posicionDron: posicionDron,
-        trazado: trazado,
-      ),
+      (context) =>
+          _MapaPantallaCompletaCampo(lotes: lotes, seleccionado: seleccionado),
     ),
   );
 
@@ -73,8 +63,6 @@ class MapaExpandibleCampo extends StatelessWidget {
       context,
       lotes: lotes,
       seleccionado: seleccionado,
-      posicionDron: posicionDron,
-      trazado: trazado,
     );
     return ClipRRect(
       borderRadius: BorderRadius.circular(radio),
@@ -87,8 +75,6 @@ class MapaExpandibleCampo extends StatelessWidget {
               child: MapaLote(
                 lotes: lotes,
                 seleccionado: seleccionado,
-                posicionDron: posicionDron,
-                trazado: trazado,
                 interactivo: false,
               ),
             ),
@@ -126,17 +112,13 @@ class _MapaPantallaCompletaCampo extends StatelessWidget {
   const _MapaPantallaCompletaCampo({
     required this.lotes,
     required this.seleccionado,
-    required this.posicionDron,
-    required this.trazado,
   });
 
   final List<Lote> lotes;
   final Lote? seleccionado;
-  final GeoPunto? posicionDron;
-  final List<GeoPunto> trazado;
 
   void _recentrar(MapaControladoCampo mapa) =>
-      mapa.encuadrar([for (final l in lotes) ...l.poligono, ?posicionDron]);
+      mapa.encuadrar([for (final l in lotes) l.centro], zoomMaximo: 15);
 
   @override
   Widget build(BuildContext context) {
@@ -149,12 +131,7 @@ class _MapaPantallaCompletaCampo extends StatelessWidget {
           builder: (context) => Stack(
             children: [
               Positioned.fill(
-                child: MapaLote(
-                  lotes: lotes,
-                  seleccionado: seleccionado,
-                  posicionDron: posicionDron,
-                  trazado: trazado,
-                ),
+                child: MapaLote(lotes: lotes, seleccionado: seleccionado),
               ),
               SafeArea(
                 child: Padding(

@@ -1,6 +1,6 @@
 # Claves de Google Maps
 
-Todos los mapas de las dos apps usan Google Maps (`google_maps_flutter`): el mapa de solicitudes del operador, los lotes (`MapaLote`), las propiedades (`MapaPuntosCampo`), ubicar un campo (`MapaPuntoCentralCampo`) y el mapa de «Publicar solicitud» (`MapaSolicitud`). `flutter_map` con teselas de OpenStreetMap es solo el respaldo cuando el build no trae clave. Las claves de Google Maps son secretos: no entran al repo, a un prompt, a logs ni a capturas.
+Todos los mapas de las dos apps usan Google Maps (`google_maps_flutter`): el mapa de solicitudes del operador, los lotes (`MapaLote`), las propiedades (`MapaPuntosCampo`), ubicar un campo (`MapaPuntoCentralCampo`) y el mapa de «Publicar solicitud» (`MapaSolicitud`). Sin clave en el build no hay mapa: se muestra la tarjeta «Mapa no disponible» (`MapaNoDisponibleCampo`), sin mapa de respaldo. Los mapas llevan solo el marcador de la propiedad, sin lotes ni polígonos. Las claves de Google Maps son secretos: no entran al repo, a un prompt, a logs ni a capturas.
 
 ## Sin clave
 
@@ -18,7 +18,7 @@ Los `.xcconfig` de cada flavor y modo (`Debug-*`, `Profile-*`, `Release-*`, `Deb
 1. En `android/local.properties` (fuera de git) agrega la línea `MAPS_API_KEY=` con la clave. También se acepta la variable de entorno `MAPS_API_KEY` (CI).
 2. `android/app/build.gradle.kts` la pasa al manifiesto como `manifestPlaceholders["mapsApiKey"]`, y `AndroidManifest.xml` la declara en `com.google.android.geo.API_KEY`.
 
-Si falta, el placeholder queda vacío: el build no falla y los mapas usan el respaldo.
+Si falta, el placeholder queda vacío: el build no falla y los mapas muestran «Mapa no disponible».
 
 ## Restricciones de la clave
 
@@ -26,4 +26,4 @@ En la consola de Google Cloud, cada clave se restringe a su plataforma y a los i
 
 ## En pruebas
 
-`flutter test` no puede mostrar una vista de plataforma: con `ConfiguracionMapa.conGoogle` en falso (lo es por defecto bajo `flutter test`) todos los mapas se dibujan con `flutter_map`, y con `ConfiguracionMapa.teselas` apagado, sin teselas, con los mismos lotes y pines.
+`flutter test` no puede mostrar una vista de plataforma: con `ConfiguracionMapa.conGoogle` en falso (lo es por defecto bajo `flutter test`) todos los mapas muestran la tarjeta «Mapa no disponible». Las pruebas de pantalla que tocan un pin o marcan un punto llaman al `alSeleccionar`, `alTocar` o `alMarcar` del mapa, el mismo camino que toma el toque sobre Google Maps.
