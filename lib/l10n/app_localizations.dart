@@ -13051,13 +13051,13 @@ abstract class AppLocalizations {
   /// No description provided for @misDatosErrorSinConexion.
   ///
   /// In es, this message translates to:
-  /// **'Sin conexión. Revisa tu señal e inténtalo de nuevo.'**
+  /// **'Sin conexión. Revisa tu señal y vuelve a intentarlo.'**
   String get misDatosErrorSinConexion;
 
   /// No description provided for @misDatosErrorDetalle.
   ///
   /// In es, this message translates to:
-  /// **'Inténtalo de nuevo en unos segundos.'**
+  /// **'Vuelve a intentarlo en unos segundos.'**
   String get misDatosErrorDetalle;
 
   /// No description provided for @misDatosEliminacionTitulo.
@@ -13089,6 +13089,30 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Editar el perfil todavía no está disponible para tu cuenta. Si un dato está mal, escríbenos desde Ayuda y soporte.'**
   String get misDatosSinEdicion;
+
+  /// No description provided for @misDatosFilaTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Mis datos'**
+  String get misDatosFilaTitulo;
+
+  /// No description provided for @misDatosFilaDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Lo que tu cuenta tiene registrado'**
+  String get misDatosFilaDetalle;
+
+  /// No description provided for @datoSinRegistrar.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin registrar'**
+  String get datoSinRegistrar;
+
+  /// No description provided for @datoNoEditable.
+  ///
+  /// In es, this message translates to:
+  /// **'No editable'**
+  String get datoNoEditable;
 }
 
 class _AppLocalizationsDelegate
