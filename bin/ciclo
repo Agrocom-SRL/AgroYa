@@ -12,7 +12,7 @@
 #   bin/ciclo --vueltas 2      # tope de tareas en esta corrida (por defecto, hasta que se detenga)
 #   bin/ciclo --reconciliar    # corrige los runs/*.estado que git desmiente (--simular para ver nomás)
 #
-# Espejo exacto, en mecánica, del `bin/ciclo` de `agrocom-api` (mismo dueño,
+# Espejo exacto, en mecánica, del `bin/ciclo` de `agroya-web` (mismo dueño,
 # misma filosofía de fondo, ver `docs/gestion/automatizacion_desarrollo.md`
 # de este repo para el porqué de un proceso aparte) — corre una cola que se
 # extiende sola: cuando una tarea queda integrada, una sesión de
@@ -63,7 +63,7 @@ INTENTOS_ARREGLO=2   # vueltas de corrección tras un veredicto RECHAZADO o un C
 
 # Tope de espera de CI. Este repo no tiene todavía una serie de corridas
 # propia para calibrarlo (es la primera vez que corre el ciclo), así que
-# arranca con el mismo orden de magnitud medido en `agrocom-api` — tres veces
+# arranca con el mismo orden de magnitud medido en `agroya-web` — tres veces
 # un CI lento, no diez: un tope demasiado generoso no es holgura, es ceguera
 # ante un PR que quedó en conflicto y nunca va a tener CI. Ajustable sin
 # tocar el script vía `AGROCOM_ESPERA_CI` en cuanto haya corridas reales de
@@ -104,7 +104,7 @@ PLANIFICACION=('prompts/[0-9][0-9]-*.md' 'docs/gestion/cola_tareas.md')
 # El trabajo que decide algo —implementar, verificar, corregir hallazgos,
 # elegir la próxima tarea— va en el modelo mediano; el repetitivo —leer un log
 # de CI en rojo, reproducirlo con bin/verify y arreglar lo que rompió— va en
-# el más chico. Mismo criterio que usa `agrocom-api`.
+# el más chico. Mismo criterio que usa `agroya-web`.
 #
 # Fable no se usa en ninguna fase: decisión del usuario.
 #
@@ -117,7 +117,7 @@ MODELO_LIVIANO=${AGROCOM_MODELO_LIVIANO:-haiku}
 # Sin `Monitor` ni `ScheduleWakeup`, y a propósito: una sesión headless que
 # pasa mucho tiempo sin llamar a una herramienta se cierra sola, y "dejo un
 # Monitor y espero la notificación" no cuenta como actividad para eso — ya
-# pasó en `agrocom-api` (ver el `bin/ciclo` de ese repo). Lo que sí funciona es
+# pasó en `agroya-web` (ver el `bin/ciclo` de ese repo). Lo que sí funciona es
 # esperar con llamadas Bash sucesivas de menos de 10 minutos cada una.
 HERRAMIENTAS_IMPL="Read Edit Write Glob Grep Bash"
 HERRAMIENTAS_PROHIBIDAS="Monitor ScheduleWakeup"
@@ -125,7 +125,7 @@ HERRAMIENTAS_PROHIBIDAS="Monitor ScheduleWakeup"
 # Se le agrega al final del texto de toda sesión que corre `bin/verify`. NN se
 # reemplaza por el id de la tarea (ver `pie_verify`).
 #
-# A diferencia de `agrocom-api` (Playwright ~20 min en Windows), `bin/verify`
+# A diferencia de `agroya-web` (Playwright ~20 min en Windows), `bin/verify`
 # de este repo hoy solo corre `pub get` + codegen + formato + análisis + tests
 # de Flutter — no hay etapa que se acerque al tope de 10 min de una llamada
 # Bash. Se deja la receta igual, como red de seguridad para cuando el proyecto
@@ -471,7 +471,7 @@ preparar_rama() {
 #          4 no pudo ni arrancar (working tree sucio ajeno, develop inalcanzable)
 #
 # Una HU del plan de sprints no entra en una sesión, y partirla en tareas para
-# que entre es lo que llenaba el historial de PRs de un commit en `agrocom-api`
+# que entre es lo que llenaba el historial de PRs de un commit en `agroya-web`
 # antes de este mecanismo. Así que la fase encadena sesiones sobre la MISMA
 # rama: cada una lee lo que dejó la anterior, suma sus commits, y declara
 # `PARCIAL` mientras la historia siga abierta. El PR se abre recién al `OK`.
@@ -743,7 +743,7 @@ fase_pr() {
         # cerrarse: media historia no se mergea sola, y el ciclo retoma esa rama
         # en la vuelta siguiente, así que no traba la cola.
         #
-        # Una tarea crítica ya NO va en borrador — en `agrocom-api` un PR crítico
+        # Una tarea crítica ya NO va en borrador — en `agroya-web` un PR crítico
         # en borrador bloqueó doce HU seguidas hasta que el ciclo se quedó sin
         # trabajo (el planificador no tenía de dónde partir mientras esa rama
         # siguiera sin mergear). La revisión línea por línea de CLAUDE.md sigue

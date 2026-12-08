@@ -1,6 +1,6 @@
 # Permisos por flavor
 
-Google Play y la App Store penalizan los permisos declarados y no usados y exigen un texto de propósito claro por cada permiso sensible. Cada flavor declara solo lo que ejecuta. La fuente de verdad de lo que exigen las tiendas es `docs/politicas/tiendas-y-privacidad.md` de `agrocom-api` (sección 1.7).
+Google Play y la App Store penalizan los permisos declarados y no usados y exigen un texto de propósito claro por cada permiso sensible. Cada flavor declara solo lo que ejecuta. La fuente de verdad de lo que exigen las tiendas es `docs/politicas/tiendas-y-privacidad.md` de `agroya-web` (sección 1.7).
 
 ## Android
 

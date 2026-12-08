@@ -6,7 +6,7 @@
 # es la única capa que sigue de pie cuando no hay nadie mirando la
 # pantalla. Lista negra explícita: lo que no está acá, pasa.
 #
-# Mismo mecanismo que `.claude/hooks/guardarrail-bash.sh` de `agrocom-api`
+# Mismo mecanismo que `.claude/hooks/guardarrail-bash.sh` de `agroya-web`
 # (ver ese archivo para el detalle de cada decisión de diseño) — acá solo lo
 # específico de este repo: sin Docker/Postgres/artisan, con Android/`drift`.
 #
