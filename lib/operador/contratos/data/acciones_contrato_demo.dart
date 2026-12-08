@@ -1,7 +1,7 @@
 import 'package:agroya/nucleo/marketplace/dominio/dominio.dart';
 import 'package:agroya/operador/contratos/domain/acciones_contrato.dart';
 
-/// Rescindir y calificar al cliente en memoria para el modo demo (ADR 0010).
+/// Rescindir en memoria para el modo demo (ADR 0010).
 /// Responde como el servidor: un contrato ya rescindido da `409`.
 class AccionesContratoDemo implements AccionesContratoRepositorio {
   AccionesContratoDemo({
@@ -18,7 +18,6 @@ class AccionesContratoDemo implements AccionesContratoRepositorio {
   bool sinRed = false;
 
   final rescindidos = <int, String>{};
-  final calificados = <int, int>{};
 
   @override
   Future<void> rescindir(int solicitudId, {required String motivo}) async {
@@ -33,17 +32,5 @@ class AccionesContratoDemo implements AccionesContratoRepositorio {
     }
     rescindidos[solicitudId] = motivo.trim();
     alRescindir?.call(solicitudId);
-  }
-
-  @override
-  Future<void> calificarCliente(
-    int solicitudId, {
-    required int estrellas,
-    Set<EtiquetaCliente> etiquetas = const {},
-    String? comentario,
-  }) async {
-    await Future<void>.delayed(latencia);
-    if (sinRed) throw const SinConexion();
-    calificados.putIfAbsent(solicitudId, () => estrellas);
   }
 }

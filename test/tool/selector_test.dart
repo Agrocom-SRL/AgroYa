@@ -266,6 +266,25 @@ void main() {
       expect(r.notas.single, contains('app_es.arb'));
     });
 
+    test('un .arb corre las pruebas de textos, que lo leen del disco', () {
+      const otra = 'test/nucleo/l10n/sin_textos_en_duro_test.dart';
+      final r = seleccionar(
+        cambiados: [
+          'lib/l10n/app_es.arb',
+          'lib/l10n/app_localizations.dart',
+          'lib/l10n/app_localizations_es.dart',
+        ],
+        grafo: grafoGoldens,
+        existentes: {...existentesG, otra},
+        fuentes: fuentes,
+      );
+      expect(r.todo, isFalse);
+      expect(
+        r.pruebas,
+        containsAll([otra, 'test/nucleo/l10n/redaccion_neutra_test.dart']),
+      );
+    });
+
     test('un .arb sin regenerar el código corre todo', () {
       final r = sel(['lib/l10n/app_es.arb']);
       expect(r.todo, isTrue);
@@ -452,7 +471,9 @@ import 'stub.dart'
         isNot(contains('test/cliente/acceso/flujo_acceso_test.dart')),
       );
       expect(r.pruebas.any((p) => p.contains('perfil')), isFalse);
-      expect(r.pruebas.length, lessThan(15));
+      // El tope descuenta el humo (era 15 con un humo de 2 pruebas): lo que
+      // se acota es lo que arrastra el mapa, no las que corren siempre.
+      expect(r.pruebas.length, lessThan(13 + pruebasHumo.length));
     });
 
     test('el perfil no corre las pruebas del mapa', () {
@@ -466,7 +487,9 @@ import 'stub.dart'
         r.pruebas,
         isNot(contains('test/cliente/shell_cliente_test.dart')),
       );
-      expect(r.pruebas.length, lessThan(15));
+      // El tope descuenta el humo (era 15 con un humo de 2 pruebas): lo que
+      // se acota es lo que arrastra el perfil, no las que corren siempre.
+      expect(r.pruebas.length, lessThan(13 + pruebasHumo.length));
     });
 
     test('todas las pruebas de humo existen', () {
@@ -488,6 +511,22 @@ import 'stub.dart'
         contains('test/operador/contratos/contratos_red_test.dart'),
       );
       expect(r.pruebas, containsAll(pruebasHumo));
+    });
+
+    test('todas las pruebas de test/arquitectura/ están en el humo', () {
+      final deArquitectura = Directory('${raiz.path}/test/arquitectura')
+          .listSync()
+          .whereType<File>()
+          .map((f) => f.path.substring(raiz.path.length + 1))
+          .where((p) => p.endsWith('_test.dart'));
+      expect(pruebasHumo, containsAll(deArquitectura));
+    });
+
+    test('la redacción de los textos está en el humo', () {
+      expect(
+        pruebasHumo,
+        contains('test/nucleo/l10n/redaccion_neutra_test.dart'),
+      );
     });
   });
 }

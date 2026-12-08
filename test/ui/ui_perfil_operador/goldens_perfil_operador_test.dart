@@ -23,7 +23,6 @@ import 'package:agroya/operador/dron/presentation/drones_pantalla.dart';
 import 'package:agroya/operador/perfil/presentation/documentos_pantalla.dart'
     as demo;
 import 'package:agroya/operador/perfil/presentation/perfil_pantalla.dart';
-import 'package:agroya/nucleo/marketplace/ui/mapa_lote.dart';
 import 'package:agroya/nucleo/ui/paleta_campo.dart';
 import 'package:agroya/nucleo/ui/tema_campo.dart';
 import 'package:flutter/material.dart';
@@ -130,13 +129,11 @@ Future<void> _montar(
   required Size tamano,
   required double escala,
 }) async {
-  ConfiguracionMapa.teselas = false;
   tester.view.physicalSize = tamano * 2;
   tester.view.devicePixelRatio = 2;
   addTearDown(() {
     tester.view.resetPhysicalSize();
     tester.view.resetDevicePixelRatio();
-    ConfiguracionMapa.teselas = true;
   });
   final deps = DependenciasProveedor.demo(
     AlmacenDemoProveedor(datos: DatosDemo(reloj: _ahora)),

@@ -4,7 +4,7 @@ import 'package:agroya/l10n/app_localizations.dart';
 import 'package:agroya/nucleo/marketplace/dominio/dominio.dart';
 import 'package:agroya/operador/contratos/domain/acciones_contrato.dart';
 
-/// Una acción en línea del contrato (rescindir o calificar): en curso, con
+/// Una acción en línea del contrato (rescindir o la calificación registrada): en curso, con
 /// su error si falló, y `hecha` cuando el servidor la confirmó.
 class AccionContrato {
   const AccionContrato({
@@ -40,8 +40,8 @@ class AccionesContratoEstado {
   bool get calificado => calificacion.hecha;
 }
 
-/// Rescindir el contrato y calificar al cliente: llamadas en línea, sin
-/// outbox. Cada fallo se traduce a un mensaje que dice qué hacer.
+/// Rescindir el contrato (llamada en línea, sin outbox) y saber si ya se
+/// calificó al cliente. Cada fallo se traduce a un mensaje que dice qué hacer.
 class AccionesContratoCubit extends Cubit<AccionesContratoEstado> {
   AccionesContratoCubit(this._repositorio, this.solicitudId, this._l10n)
     : super(const AccionesContratoEstado());
@@ -54,13 +54,6 @@ class AccionesContratoCubit extends Cubit<AccionesContratoEstado> {
   void reiniciarRescision() {
     if (!state.rescision.enviando && !state.rescision.hecha) {
       emit(AccionesContratoEstado(calificacion: state.calificacion));
-    }
-  }
-
-  /// Limpia el error de la calificación al abrir de nuevo la hoja.
-  void reiniciarCalificacion() {
-    if (!state.calificacion.enviando && !state.calificacion.hecha) {
-      emit(AccionesContratoEstado(rescision: state.rescision));
     }
   }
 
@@ -84,31 +77,14 @@ class AccionesContratoCubit extends Cubit<AccionesContratoEstado> {
     );
   }
 
-  Future<void> calificar({
-    required int estrellas,
-    Set<EtiquetaCliente> etiquetas = const {},
-    String? comentario,
-  }) async {
-    if (state.calificacion.enviando || state.calificado) return;
+  /// El servidor confirmó la calificación al cliente (la hace su propia
+  /// pantalla): el contrato deja de ofrecerla.
+  void calificacionRegistrada() {
+    if (state.calificado) return;
     emit(
       AccionesContratoEstado(
         rescision: state.rescision,
-        calificacion: const AccionContrato(enviando: true),
-      ),
-    );
-    final resultado = await _ejecutar(
-      () => _repositorio.calificarCliente(
-        solicitudId,
-        estrellas: estrellas,
-        etiquetas: etiquetas,
-        comentario: comentario,
-      ),
-    );
-    if (isClosed) return;
-    emit(
-      AccionesContratoEstado(
-        rescision: state.rescision,
-        calificacion: resultado,
+        calificacion: const AccionContrato(hecha: true),
       ),
     );
   }

@@ -2,7 +2,6 @@ import 'package:agroya/l10n/app_localizations.dart';
 import 'package:agroya/nucleo/flavor.dart';
 import 'package:agroya/nucleo/marketplace/dominio/geo.dart';
 import 'package:agroya/nucleo/marketplace/ui/ambito_mapa_campo.dart';
-import 'package:agroya/nucleo/marketplace/ui/mapa_lote.dart';
 import 'package:agroya/cliente/propiedades/presentation/mapa_punto_central_campo.dart';
 import 'package:agroya/nucleo/ui/componentes/buscador_lugar_campo.dart';
 import 'package:agroya/nucleo/ui/paleta_campo.dart';
@@ -250,19 +249,16 @@ void main() {
     testWidgets('«san mat» propone San Matías y al elegirlo centra el mapa', (
       tester,
     ) async {
-      ConfiguracionMapa.teselas = false;
-      addTearDown(() => ConfiguracionMapa.teselas = true);
-      final movidos = <GeoPunto>[];
+      final motor = _MotorFalso();
       await tester.pumpWidget(
         _app(
           AmbitoMapaCampo(
             child: Column(
               children: [
                 BuscadorLugaresMapaCampo(buscador: _BuscadorFijo()),
-                Expanded(
+                const Expanded(
                   child: MapaPuntoCentralCampo(
-                    inicial: const GeoPunto(-17.2, -62.65),
-                    alMover: movidos.add,
+                    inicial: GeoPunto(-17.2, -62.65),
                     etiqueta: 'Mapa',
                   ),
                 ),
@@ -271,6 +267,9 @@ void main() {
           ),
         ),
       );
+      AmbitoMapaCampo.de(
+        tester.element(find.byType(MapaPuntoCentralCampo)),
+      )!.vincularMotor(motor);
       await tester.pumpAndSettle();
       await tester.enterText(_campo, 'San Mat');
       await tester.pumpAndSettle();
@@ -281,11 +280,9 @@ void main() {
       );
       await tester.tap(find.text('San Matías'));
       await tester.pumpAndSettle();
-      expect(movidos.last.latitud, closeTo(-16.3597, 1e-6));
-      expect(movidos.last.longitud, closeTo(-58.4004, 1e-6));
-      final zoom = AmbitoMapaCampo.de(
-        tester.element(find.byType(MapaPuntoCentralCampo)),
-      )!.controlador.camera.zoom;
+      final (centro, zoom) = motor.movimientos.last;
+      expect(centro.latitud, closeTo(-16.3597, 1e-6));
+      expect(centro.longitud, closeTo(-58.4004, 1e-6));
       expect(zoom, BuscadorLugaresMapaCampo.zoomDe(TipoLugar.localidad));
       expect(_lista, findsNothing);
       expect(tester.widget<TextField>(_campo).controller!.text, 'San Matías');
@@ -302,4 +299,27 @@ void main() {
       expect(find.text('Sin resultados para «zzz»'), findsOneWidget);
     });
   });
+}
+
+/// Un mapa de mentira conectado al ámbito: anota a dónde lo llevan.
+class _MotorFalso implements MotorMapaCampo {
+  final movimientos = <(GeoPunto, double)>[];
+
+  @override
+  set alCambiarZoom(ValueChanged<double>? aviso) {}
+
+  @override
+  void moverA(GeoPunto centro, double zoom, {required bool animado}) =>
+      movimientos.add((centro, zoom));
+
+  @override
+  void zoomA(double zoom, {required bool animado}) {}
+
+  @override
+  Future<void> encuadrar(
+    List<GeoPunto> puntos, {
+    required EdgeInsets relleno,
+    required double zoomMaximo,
+    bool animado = false,
+  }) async {}
 }

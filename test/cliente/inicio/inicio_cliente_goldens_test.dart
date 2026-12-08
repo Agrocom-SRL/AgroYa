@@ -13,7 +13,6 @@ import 'dart:io' show Platform;
 import 'package:agroya/cliente/app/app_cliente.dart';
 import 'package:agroya/cliente/cuenta/domain/cuenta_repositorio.dart';
 import 'package:agroya/cliente/inicio/domain/inicio_cliente_repositorio.dart';
-import 'package:agroya/nucleo/marketplace/ui/mapa_lote.dart';
 import 'package:agroya/nucleo/ui/imagenes_campo.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -43,7 +42,6 @@ Future<void> _abrir(
   Size tamano = _chico,
   double escala = 1,
 }) async {
-  ConfiguracionMapa.teselas = false;
   tester.view.physicalSize = tamano * 2;
   tester.view.devicePixelRatio = 2;
   final plataforma = tester.platformDispatcher;
@@ -54,7 +52,6 @@ Future<void> _abrir(
   addTearDown(() {
     tester.view.reset();
     plataforma.clearAllTestValues();
-    ConfiguracionMapa.teselas = true;
   });
   await tester.pumpWidget(
     AppCliente(dependencias: dependenciasDePrueba(inicio: inicio)),

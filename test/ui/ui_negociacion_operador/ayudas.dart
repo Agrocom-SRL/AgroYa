@@ -12,7 +12,6 @@ import 'package:agroya/operador/contratos/di/dependencias_contratos.dart';
 import 'package:agroya/operador/contratos/domain/acciones_contrato.dart';
 import 'package:agroya/operador/negociacion/data/negociacion_demo.dart';
 import 'package:agroya/operador/negociacion/di/dependencias_negociacion.dart';
-import 'package:agroya/nucleo/marketplace/ui/mapa_lote.dart';
 import 'package:agroya/nucleo/ui/tema_campo.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -88,13 +87,11 @@ Future<void> montar(
   bool envolverEnScaffold = true,
   List<Widget Function(Widget)> envoltorios = const [],
 }) async {
-  ConfiguracionMapa.teselas = false;
   tester.view.physicalSize = tamano * 2;
   tester.view.devicePixelRatio = 2;
   addTearDown(() {
     tester.view.resetPhysicalSize();
     tester.view.resetDevicePixelRatio();
-    ConfiguracionMapa.teselas = true;
   });
   Widget home = envolverEnScaffold
       ? Scaffold(body: SafeArea(child: pantalla))

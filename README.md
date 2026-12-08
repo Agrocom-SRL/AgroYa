@@ -21,6 +21,7 @@ Cada app admite un solo tipo de cuenta; el login lo declara y no hay selector de
 - **Ofertas**: comparador de operadores con orden y filtros; aceptar, contraofertar o rechazar; perfil del operador y sus calificaciones.
 - **Trabajo en marcha**: operador, contacto, dron, monto acordado y periodo tras la adjudicación; chat; **rescindir** con motivo; **«Trabajo terminado»**.
 - **Calificar** al operador al cerrar el trabajo.
+- **Reclamo** de un trabajo terminado: motivo y detalle, dentro del plazo que dice el servidor; ver su estado, la conversación y la decisión de soporte, escribir y retirarlo. No es un ticket de soporte.
 - **Verificación de identidad** (Perfil · Mi cuenta, o desde el aviso de cuenta sin aprobar y el aviso de foto rechazada): selfie tomada con la cámara en el momento y documento de identidad (carnet, licencia o pasaporte) también con la cámara; estado y siguiente paso tal como los informa el servidor, rechazo con motivo y «verificada por la oficina». Nada se guarda en el teléfono.
 - Chat con reportar y bloquear, reportar un problema y, en Cuenta, datos personales, contraseña y eliminar la cuenta.
 - **Ayuda y soporte** (Perfil, grupo «Ayuda»): canales de contacto copiables, página web de soporte y **tickets** (escribir a soporte con capturas, ver la conversación, responder, cerrar y reabrir); la respuesta llega a la campana y abre el ticket.
@@ -34,6 +35,8 @@ Cada app admite un solo tipo de cuenta; el login lo declara y no hay selector de
 - **Alarma de solicitudes nuevas y avisos en vivo**: con la app al frente se revisa cada 30 s (sin push); si el operador está «Disponible» y tiene los avisos activados, una solicitud nueva abre una alarma de pantalla completa con «Ver solicitud» y «Ahora no», vibración y el sonido del canal «Solicitudes nuevas». Las contraofertas, aceptaciones, rechazos y adjudicaciones del cliente salen como aviso en vivo y los mensajes como notificación. Tocar una notificación abre su pantalla (la solicitud, la negociación, el chat o el ticket de soporte) con la app abierta, en segundo plano o cerrada.
 - **Preguntar por este precio**: en una oferta o contraoferta cuya negociación el servidor marca «En conversación», un botón secundario abre el chat de la solicitud con el precio por hectárea (y su nota «¿Por qué este precio?») escrito como borrador editable, en las dos apps. Sin esa señal del servidor no aparece; la app no replica cupos ni cola.
 - **Servicios**: los trabajos adjudicados con el contacto del cliente y el chat; **rescindir** con motivo.
+- **Calificar al cliente** al terminar o rescindir: estrellas, las etiquetas que entrega el servidor y comentario opcional, dentro del plazo del servidor; luego ve «Ya calificaste».
+- **Reclamo** de un trabajo terminado (cobro pendiente, acceso negado o calificación abusiva): abrirlo, ver su estado y la respuesta, escribir y retirarlo.
 - Calificaciones y actividad en el perfil, y eliminar la cuenta.
 - **Ayuda y soporte** (Perfil, grupo «Ayuda»): los mismos tickets y canales de contacto que el cliente.
 

@@ -8,6 +8,9 @@ import 'package:agroya/nucleo/auth/cuenta/data/cuenta_seguridad_demo.dart';
 import 'package:agroya/nucleo/auth/cuenta/domain/cuenta_seguridad.dart';
 import 'package:agroya/nucleo/legal/data/legal_demo.dart';
 import 'package:agroya/nucleo/legal/domain/legal.dart';
+import 'package:agroya/nucleo/reclamos/data/reclamos_demo.dart';
+import 'package:agroya/nucleo/reclamos/data/reclamos_red.dart';
+import 'package:agroya/nucleo/reclamos/domain/reclamo.dart';
 import 'package:agroya/nucleo/soporte/data/soporte_demo.dart';
 import 'package:agroya/nucleo/soporte/data/soporte_red.dart';
 import 'package:agroya/nucleo/soporte/domain/soporte.dart';
@@ -68,6 +71,7 @@ class DependenciasProveedor {
     this.datosPersonales,
     this.bandeja,
     this.soporte,
+    this.reclamos,
   }) : cuenta = cuenta ?? CuentaProveedorDemo(),
        permisos = permisos ?? GestorPermisosEnMemoria(),
        seguridad = seguridad ?? CuentaSeguridadDemo(),
@@ -92,6 +96,7 @@ class DependenciasProveedor {
     contrasena: ContrasenaDemo(),
     bandeja: BandejaDemo(),
     soporte: SoporteDemo(app: 'operador'),
+    reclamos: ReclamosDemo(lado: LadoReclamo.proveedor),
     datosPersonales: DatosPersonalesDemo(
       const DatosPersonales(
         nombre: 'Mamani Agroservicios',
@@ -127,6 +132,7 @@ class DependenciasProveedor {
     contrasena: ContrasenaRed(http),
     bandeja: BandejaRed(http),
     soporte: SoporteRed(http),
+    reclamos: ReclamosRed(http),
     preparadorFoto: PreparadorFoto(
       SelectorImagenImagePicker(),
       CompresorEvidenciaAdaptativo(),
@@ -159,6 +165,9 @@ class DependenciasProveedor {
   /// «Ayuda y soporte» y los tickets (ADR 0057); sin él, el Perfil no
   /// ofrece el grupo «Ayuda».
   final SoporteRepositorio? soporte;
+
+  /// El reclamo de un trabajo terminado (desde el contrato).
+  final ReclamosRepositorio? reclamos;
 
   /// Edición única de datos personales y solicitud de cambio; sin él (o con
   /// `disponible` falso) Ajustes no ofrece la fila.
@@ -207,6 +216,8 @@ class DependenciasProveedor {
       RepositoryProvider<BandejaRepositorio>.value(value: bandeja!),
     if (soporte != null)
       RepositoryProvider<SoporteRepositorio>.value(value: soporte!),
+    if (reclamos != null)
+      RepositoryProvider<ReclamosRepositorio>.value(value: reclamos!),
     if (datosPersonales != null)
       RepositoryProvider<DatosPersonalesRepositorio>.value(
         value: datosPersonales!,

@@ -1,6 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_map/flutter_map.dart';
-import 'package:latlong2/latlong.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../permisos/permiso_app.dart';
@@ -12,7 +10,6 @@ import '../../ui/tokens_campo.dart';
 import '../dominio/geo.dart';
 import 'ambito_mapa_campo.dart';
 import 'boton_circular_mapa_campo.dart';
-import 'mapa_google_campo.dart';
 
 /// Cómo está «Usar mi ubicación».
 enum _EstadoMiUbicacion {
@@ -168,43 +165,6 @@ class _BotonMiUbicacionCampoState extends State<BotonMiUbicacionCampo> {
         duration: MovimientoCampo.duracion(context, MovimientoCampo.rapida),
         child: KeyedSubtree(key: ValueKey(_estado), child: icono),
       ),
-    );
-  }
-}
-
-/// Capa de `flutter_map` con el punto «estás aquí» (el mismo de
-/// [PuntoMiUbicacionGoogle]): el [punto] dado o, si no hay, el que dejó
-/// «Usar mi ubicación» en el [AmbitoMapaCampo]. Sin punto no pinta nada.
-class CapaMiUbicacionCampo extends StatelessWidget {
-  const CapaMiUbicacionCampo({this.punto, super.key});
-
-  final GeoPunto? punto;
-
-  @override
-  Widget build(BuildContext context) {
-    final fijo = punto;
-    if (fijo != null) return _capa(context, fijo);
-    final ambito = AmbitoMapaCampo.de(context);
-    if (ambito == null) return const SizedBox.shrink();
-    return ValueListenableBuilder<GeoPunto?>(
-      valueListenable: ambito.miUbicacion,
-      builder: (context, yo, _) =>
-          yo == null ? const SizedBox.shrink() : _capa(context, yo),
-    );
-  }
-
-  Widget _capa(BuildContext context, GeoPunto p) {
-    final paleta = context.paleta;
-    return CircleLayer(
-      circles: [
-        CircleMarker(
-          point: LatLng(p.latitud, p.longitud),
-          radius: PuntoMiUbicacionGoogle.radio,
-          color: paleta.rellenoInfo,
-          borderColor: paleta.superficie,
-          borderStrokeWidth: PuntoMiUbicacionGoogle.anillo,
-        ),
-      ],
     );
   }
 }

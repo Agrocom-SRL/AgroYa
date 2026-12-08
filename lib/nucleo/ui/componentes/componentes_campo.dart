@@ -25,6 +25,7 @@ export 'cabecera_perfil_campo.dart';
 export 'sliver_cabecera_perfil_campo.dart';
 export 'cabecera_verde_campo.dart';
 export 'calificacion_campo.dart';
+export 'etiqueta_elegible_campo.dart';
 export 'campo_selector_campo.dart';
 export 'campo_texto_campo.dart';
 export 'chat_campo.dart';
