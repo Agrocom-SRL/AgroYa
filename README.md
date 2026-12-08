@@ -1,64 +1,106 @@
 # AgroYa
 
-App móvil AgroYa de Agrocom, marketplace de fumigación con drones donde el precio se negocia: el cliente publica su solicitud con un precio por hectárea, los operadores la ven en un mapa y **aceptan o contraofertan**, el cliente elige y ambos se califican. Los drones son los «vehículos». La app no cobra: el pago es directo entre las partes.
+AgroYa es el marketplace de fumigación con drones de Agrocom, donde el precio se negocia: el cliente publica una solicitud con un precio por hectárea, los operadores la ven en un mapa y **aceptan o contraofertan**, el cliente elige y ambos se califican. Los drones son los «vehículos». La app **conecta y registra el acuerdo y el resultado**; no cobra (el pago es directo entre las partes) y lo que ocurre en el lote lo acuerdan las partes en persona.
 
-Flutter, una sola base de código con dos flavors, las dos en línea (ADR 0030): `cliente` (publica, compara ofertas, sigue el contrato y califica) y `operador` (mapa de solicitudes, negociación y contratos). Repositorio [`Agrocom-SRL/AgroYa`](https://github.com/Agrocom-SRL/AgroYa); hermano de [`Agrocom-SRL/agroya-web`](https://github.com/Agrocom-SRL/agroya-web) (motor del marketplace y panel admin, Laravel), que publica el contrato de API.
+Este repositorio es la app móvil: **Flutter, una sola base de código con dos flavors**, ambas en línea (ADR 0030, sin outbox ni registros del lote en el dispositivo). Es el hermano de `agrocom-api` (motor del marketplace y panel admin, Laravel), que publica el contrato de API (`docs/api/openapi.yaml`) que esta app consume.
+
+## Las dos apps
+
+Cada app admite un solo tipo de cuenta; el login lo declara y no hay selector de rol (ADR 0021 y 0024).
+
+| Flavor | Nombre | Para quién |
+|---|---|---|
+| `cliente` | AgroYa | El dueño del campo o su encargado |
+| `operador` | AgroYa Operador | El proveedor: operador de Agrocom, independiente o dueño de dron |
+
+### AgroYa (cliente)
+
+- Registro, ingreso y recuperación de acceso; la cuenta opera en el mercado cuando un admin la aprueba.
+- **Propiedades** con mapa de Google Maps y «Usar mi ubicación» para centrar el mapa (la posición no sale del dispositivo), cultivos y contactos de referencia.
+- **Publicar una solicitud**: propiedad, hectáreas, tipo de aplicación, fecha, precio por hectárea y, si corresponde, urgencia.
+- **Ofertas**: comparador de operadores con orden y filtros; aceptar, contraofertar o rechazar; perfil del operador y sus calificaciones.
+- **Trabajo en marcha**: operador, contacto, dron, monto acordado y periodo tras la adjudicación; chat; **rescindir** con motivo; **«Trabajo terminado»**.
+- **Calificar** al operador al cerrar el trabajo.
+- Chat con reportar y bloquear, reportar un problema y, en Cuenta, datos personales, contraseña y eliminar la cuenta.
+
+### AgroYa Operador
+
+- Registro e ingreso; **verificación y documentos** (selfie tomada con la cámara y documento de identidad) y datos del dron.
+- **Mapa de solicitudes abiertas** con filtros; detalle del lote y de la propiedad antes de ofertar.
+- **Ofertar y negociar**: aceptar el precio o contraofertar con su dron y la nota «¿Por qué este precio?»; «Mis ofertas» con su estado en la cola.
+- **Mis drones**, disponibilidad («Disponible», «Ocupado» o «En trabajo») y avisos configurables (campana y lista dentro de la app).
+- **Servicios**: los trabajos adjudicados con el contacto del cliente y el chat; **rescindir** con motivo.
+- Calificaciones y actividad en el perfil, y eliminar la cuenta.
+
+Pendiente por decidir, no vigente (`CLAUDE.md`): reserva automática del periodo, alarmas «hoy comienza tu labor» y exigir un mínimo de fotos.
 
 ## Cómo funciona
 
-1. **Publicar.** El cliente marca su propiedad, fija las hectáreas y su precio por hectárea (Bs/ha).
+1. **Publicar.** El cliente elige su propiedad, fija las hectáreas y su precio por hectárea (Bs/ha).
 2. **Ofertar.** El operador ve las solicitudes abiertas, revisa el lote y acepta el precio o contraoferta con el dron que usará.
 3. **Negociar y elegir.** El cliente compara las ofertas y responde ronda por ronda; al aceptar una, la solicitud queda adjudicada.
-4. **Contrato.** Las partes ven el contacto, el monto acordado y el chat; lo que pasa en el lote lo acuerdan en persona. Cualquiera puede rescindir con motivo, y quien rescinde recibe una penalización.
+4. **Trabajo en marcha.** Las partes ven el contacto, el monto acordado y el chat. Cualquiera puede rescindir con motivo, y quien rescinde recibe una penalización.
 5. **Cerrar.** El cliente marca «Trabajo terminado»; el monto a pagar fuera de la app es hectáreas solicitadas por precio acordado, y cada parte califica a la otra.
+
+El servidor decide las reglas (rondas, vigencias, cupo, montos, penalización); la app muestra lo que entrega y envía la respuesta.
 
 ## Para orientarte
 
-- [`CLAUDE.md`](CLAUDE.md): reglas de marketplace, invariantes del lote, UI, seguridad y entrega.
+- [`CLAUDE.md`](CLAUDE.md): reglas de marketplace, invariantes de datos, UI, seguridad y entrega.
+- [`DESIGN.md`](DESIGN.md) y [`docs/diseno/`](docs/diseno/): guía de diseño, especificación de pantallas, tokens y prototipo.
 - [`docs/vision.md`](docs/vision.md): panorama completo del producto.
-- [`docs/planes/`](docs/planes/): planes de trabajo (identidad visual, pantallas, retiro del auxiliar, panel admin, imágenes, backend).
-- [`DESIGN.md`](DESIGN.md) y [`docs/diseno/`](docs/diseno/): guía de diseño, especificación de pantallas, tokens, capturas de referencia y prototipo.
-- [`docs/decisiones/`](docs/decisiones/): decisiones técnicas propias de este repo.
+- [`docs/decisiones/`](docs/decisiones/): decisiones técnicas (ADR), p. ej. [0030](docs/decisiones/0030-la-app-conecta-y-acuerda-la-ejecucion-queda-entre-las-partes.md) (todo en línea), [0031](docs/decisiones/0031-controles-devsecops-en-la-ci-y-rutas-criticas.md) (CI y rutas críticas) y [0032](docs/decisiones/0032-google-maps-como-motor-de-mapas.md) (Google Maps).
+- [`docs/seguridad/`](docs/seguridad/): permisos, claves de Google Maps, firma de release y reglas de ramas.
+- [`docs/gestion/`](docs/gestion/) y [`docs/planes/`](docs/planes/): cola de tareas, CI por impacto y planes de trabajo.
 
-## Stack
+## Estructura
 
-Flutter 3.41 / Dart 3.11, BLoC feature-first (ADR 0009), persistencia local con `drift`, cliente HTTP con `dio`, tipo decimal exacto con `decimal` (dinero/hectáreas nunca en `double`), Material 3 con la identidad Industrial AgTech (plan 01). Detalle de cada elección en `docs/decisiones/`.
+```
+lib/
+  main_cliente.dart, main_operador.dart   puntos de entrada de cada flavor
+  cliente/    solo la app AgroYa
+  operador/   solo la app AgroYa Operador
+  nucleo/     lo que comparten (marketplace, auth, api, ui, ubicación, notificaciones…)
+  l10n/       textos visibles en español
+```
+
+BLoC feature-first en `presentation/`, `domain/` y `data/` (ADR 0009). `cliente/` y `operador/` no se importan entre sí: lo común vive en `nucleo/`. Cliente HTTP con `dio` (ADR 0001), dinero y hectáreas con el tipo decimal exacto de `decimal` y nunca `double` (ADR 0002), Material 3 con la identidad Industrial AgTech y mapas con Google Maps (`google_maps_flutter`, ADR 0032).
 
 ## Requisitos
 
 - Flutter 3.41+ / Dart 3.11+ (`flutter --version`)
-- Android SDK con platform 29+ (el RC del dron corre Android 10)
-- Un emulador Android 10+ para `operador`, uno más nuevo para `cliente`; el simulador de iOS sirve para revisar la UI de `cliente`
+- Android SDK con platform 29+ (Android 10 o superior)
+- Un emulador o dispositivo Android, o el simulador de iOS para revisar la interfaz
 
 ## Configuración de entorno
 
-La URL base de la API se pasa por build, nunca hardcodeada (ver `docs/decisiones/0004-configuracion-entorno-dart-define-from-file.md`). Copiar el `.example` correspondiente y ajustar `API_BASE_URL` — el archivo real no se commitea:
+La URL base de la API se pasa por build, nunca hardcodeada (ADR 0004). Copia el `.example` del entorno que necesites y ajusta `API_BASE_URL`; el archivo real no se commitea:
 
 ```
 cp config/env.local.json.example config/env.local.json
 ```
 
-En el simulador de iOS la API local se alcanza por `http://localhost:8000`; en el emulador de Android, por `http://10.0.2.2:8000`. Los builds Debug de iOS traen la excepción ATS para http a la red local (la agrega la fase «Excepción ATS local» del proyecto de Xcode); Profile y Release no.
+Hay ejemplos para `local`, `staging` y `produccion`. En el simulador de iOS la API local se alcanza por `http://localhost:8000`; en el emulador de Android, por `http://10.0.2.2:8000`. Las claves de Google Maps son secretos fuera del repositorio: ver [`docs/seguridad/claves-google-maps.md`](docs/seguridad/claves-google-maps.md).
 
 ## Correr cada flavor
 
 ```
-flutter run --flavor operador   -t lib/main_operador.dart   --dart-define-from-file=config/env.local.json
 flutter run --flavor cliente  -t lib/main_cliente.dart  --dart-define-from-file=config/env.local.json
+flutter run --flavor operador -t lib/main_operador.dart --dart-define-from-file=config/env.local.json
 ```
+
+Cambia `env.local.json` por `env.staging.json` o `env.produccion.json` según el entorno. En iOS el esquema de Xcode lleva el nombre del flavor: `flutter run --flavor cliente -d <simulador>`.
 
 ### Perfil demo (sin servidor)
 
-Con `config/env.demo.json` cada flavor corre completo con datos ficticios de la zona agrícola de Santa Cruz, sin red y sin base local (ADR 0010). Sirve para ver y probar la interfaz en un emulador, un simulador de iOS o un iPad:
+Con `config/env.demo.json` cada flavor corre con datos ficticios y sin red (ADR 0010):
 
 ```
 flutter run --flavor cliente  -t lib/main_cliente.dart  --dart-define-from-file=config/env.demo.json
-flutter run --flavor operador   -t lib/main_operador.dart   --dart-define-from-file=config/env.demo.json
+flutter run --flavor operador -t lib/main_operador.dart --dart-define-from-file=config/env.demo.json
 ```
 
-`SESION_DEMO` (en `env.demo.json`) hace que el cliente arranque ya dentro de la app; con `"SESION_DEMO": "false"` arranca como recién instalado (presentación y acceso; cualquier usuario con una contraseña de 8 caracteres o más entra). El operador no tiene acceso en la demo.
-
-En iOS, el esquema de Xcode lleva el nombre del flavor (`operador`, `cliente`): `flutter run --flavor cliente -d <simulador>`.
+`SESION_DEMO` hace que la app arranque ya dentro; con `"SESION_DEMO": "false"` el cliente arranca como recién instalado.
 
 ## Comandos de desarrollo
 
@@ -69,4 +111,4 @@ bin/verify          # solo lo afectado por el diff contra origin/develop
 bin/verify --todo   # formato, análisis y suite completa
 ```
 
-Ver el skill `verificacion` de este repo para el detalle de qué corre `ci.yml`.
+Los cambios entran por PR contra `develop` (skill `flujo-git-pr`). El detalle de qué corre la CI está en el skill `verificacion` y en [`docs/gestion/ci-por-impacto.md`](docs/gestion/ci-por-impacto.md).
