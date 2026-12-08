@@ -1742,18 +1742,6 @@ abstract class AppLocalizations {
   /// **'Solicitud {numero}, {estado}'**
   String componentesPedido(String numero, String estado);
 
-  /// No description provided for @uiPosicionDelDron.
-  ///
-  /// In es, this message translates to:
-  /// **'Posición del dron'**
-  String get uiPosicionDelDron;
-
-  /// No description provided for @uiOpenstreetmap.
-  ///
-  /// In es, this message translates to:
-  /// **'OpenStreetMap'**
-  String get uiOpenstreetmap;
-
   /// No description provided for @componentesRondaSemantica.
   ///
   /// In es, this message translates to:
@@ -10306,6 +10294,18 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'No pudimos leer tu ubicación. Vuelve a intentarlo en un lugar abierto o mueve el mapa con el dedo.'**
   String get permisosUbicacionNoDisponible;
+
+  /// No description provided for @mapaNoDisponibleTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Mapa no disponible'**
+  String get mapaNoDisponibleTitulo;
+
+  /// No description provided for @mapaNoDisponibleDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'No pudimos mostrar el mapa en este dispositivo. Lo demás sigue funcionando.'**
+  String get mapaNoDisponibleDetalle;
 
   /// No description provided for @mapaCapaMapa.
   ///
