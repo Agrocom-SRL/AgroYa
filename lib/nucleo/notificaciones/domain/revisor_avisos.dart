@@ -2,7 +2,6 @@ import 'aviso.dart';
 import 'bus_de_cambios.dart';
 import 'canal_aviso.dart';
 import 'presentador_avisos.dart';
-import 'bus_de_cambios.dart';
 
 /// Revisa en primer plano los avisos de la cuenta que el servidor ya generó
 /// (`GET /api/notificaciones`) y decide cuáles destacar dentro de la app. Lo

@@ -140,7 +140,7 @@ void main() {
           preferencias: PreferenciasCanalesMemoria(),
           presentados: AvisosPresentadosMemoria(),
         ),
-        puente: puente,
+        bus: puente,
       ),
       ofertas: ofertas,
     );
@@ -163,7 +163,7 @@ void main() {
             preferencias: PreferenciasCanalesMemoria(),
             presentados: AvisosPresentadosMemoria(),
           ),
-          puente: puente,
+          bus: puente,
         ),
         ofertas: ofertas,
       );
