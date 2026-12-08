@@ -9308,7 +9308,7 @@ abstract class AppLocalizations {
   /// No description provided for @alarmaNoSePudoAbrir.
   ///
   /// In es, this message translates to:
-  /// **'No pudimos abrir la solicitud. Revisa tu conexión e inténtalo de nuevo.'**
+  /// **'No pudimos abrir la solicitud. Revisa tu conexión y vuelve a intentarlo.'**
   String get alarmaNoSePudoAbrir;
 
   /// No description provided for @alertaVer.
@@ -9320,13 +9320,13 @@ abstract class AppLocalizations {
   /// No description provided for @alertaCerrar.
   ///
   /// In es, this message translates to:
-  /// **'Cerrar aviso'**
+  /// **'Cerrar notificación'**
   String get alertaCerrar;
 
   /// No description provided for @alertaSemantica.
   ///
   /// In es, this message translates to:
-  /// **'Aviso nuevo de tu negociación'**
+  /// **'Notificación nueva de tu negociación'**
   String get alertaSemantica;
 
   /// No description provided for @mapaExpandir.
@@ -12099,6 +12099,168 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Captura {numero}'**
   String soporteCapturaDescripcion(int numero);
+
+  /// No description provided for @verificacionTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Verificación de identidad'**
+  String get verificacionTitulo;
+
+  /// No description provided for @verificacionFilaDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Selfie y documento de identidad'**
+  String get verificacionFilaDetalle;
+
+  /// No description provided for @verificacionBoton.
+  ///
+  /// In es, this message translates to:
+  /// **'Verificar mi identidad'**
+  String get verificacionBoton;
+
+  /// No description provided for @verificacionIntro.
+  ///
+  /// In es, this message translates to:
+  /// **'Necesitamos tu selfie y una foto de tu documento de identidad. Se envían por conexión segura y no se guardan en tu teléfono.'**
+  String get verificacionIntro;
+
+  /// No description provided for @verificacionPasoSubirTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Falta verificar tu identidad'**
+  String get verificacionPasoSubirTitulo;
+
+  /// No description provided for @verificacionPasoRevisionTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Estamos revisando tus fotos'**
+  String get verificacionPasoRevisionTitulo;
+
+  /// No description provided for @verificacionPasoRevisionDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Un administrador revisa tu selfie y tu documento. Te avisamos cuando termine.'**
+  String get verificacionPasoRevisionDetalle;
+
+  /// No description provided for @verificacionPasoCorregirTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Corrige lo que observamos'**
+  String get verificacionPasoCorregirTitulo;
+
+  /// No description provided for @verificacionPasoCorregirDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Toma de nuevo lo que se rechazó. Cuando lo completes, tu cuenta vuelve a revisión.'**
+  String get verificacionPasoCorregirDetalle;
+
+  /// No description provided for @verificacionPasoListoTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu identidad está verificada'**
+  String get verificacionPasoListoTitulo;
+
+  /// No description provided for @verificacionPasoListoDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu cuenta está aprobada. No tienes nada más que hacer aquí.'**
+  String get verificacionPasoListoDetalle;
+
+  /// No description provided for @verificacionPasoSuspendidoTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu cuenta está suspendida'**
+  String get verificacionPasoSuspendidoTitulo;
+
+  /// No description provided for @verificacionPasoSuspendidoDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Por ahora no puedes subir fotos. Escríbenos desde Ayuda y soporte para saber cómo seguir.'**
+  String get verificacionPasoSuspendidoDetalle;
+
+  /// No description provided for @verificacionPasoBajaTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu cuenta fue dada de baja'**
+  String get verificacionPasoBajaTitulo;
+
+  /// No description provided for @verificacionPasoBajaDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Ya no se pueden subir fotos a esta cuenta.'**
+  String get verificacionPasoBajaDetalle;
+
+  /// No description provided for @verificacionOficinaAviso.
+  ///
+  /// In es, this message translates to:
+  /// **'La oficina comprobó tu identidad en persona. Aun así, completa tu selfie y tu documento para dejar tu cuenta al día.'**
+  String get verificacionOficinaAviso;
+
+  /// No description provided for @verificacionTipoSelfie.
+  ///
+  /// In es, this message translates to:
+  /// **'Selfie'**
+  String get verificacionTipoSelfie;
+
+  /// No description provided for @verificacionDescripcionSelfie.
+  ///
+  /// In es, this message translates to:
+  /// **'Tómala ahora con la cámara frontal, con buena luz y sin lentes oscuros. No se puede elegir de la galería ni usar tu foto de perfil.'**
+  String get verificacionDescripcionSelfie;
+
+  /// No description provided for @verificacionTipoDocumento.
+  ///
+  /// In es, this message translates to:
+  /// **'Documento de identidad'**
+  String get verificacionTipoDocumento;
+
+  /// No description provided for @verificacionDescripcionDocumento.
+  ///
+  /// In es, this message translates to:
+  /// **'Carnet, licencia de conducir o pasaporte. Una foto con la cámara, legible y sin reflejos.'**
+  String get verificacionDescripcionDocumento;
+
+  /// No description provided for @verificacionAccionSelfie.
+  ///
+  /// In es, this message translates to:
+  /// **'Tomar selfie'**
+  String get verificacionAccionSelfie;
+
+  /// No description provided for @verificacionAccionSelfieRepetir.
+  ///
+  /// In es, this message translates to:
+  /// **'Volver a tomar la selfie'**
+  String get verificacionAccionSelfieRepetir;
+
+  /// No description provided for @verificacionAccionDocumento.
+  ///
+  /// In es, this message translates to:
+  /// **'Fotografiar documento'**
+  String get verificacionAccionDocumento;
+
+  /// No description provided for @verificacionAccionDocumentoRepetir.
+  ///
+  /// In es, this message translates to:
+  /// **'Volver a fotografiar'**
+  String get verificacionAccionDocumentoRepetir;
+
+  /// No description provided for @verificacionErrorCarga.
+  ///
+  /// In es, this message translates to:
+  /// **'No pudimos abrir tu verificación'**
+  String get verificacionErrorCarga;
+
+  /// No description provided for @verificacionEnvioSinRed.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin conexión: la foto no se envió ni se guardó. Tómala de nuevo cuando tengas señal.'**
+  String get verificacionEnvioSinRed;
+
+  /// No description provided for @verificacionEnvioError.
+  ///
+  /// In es, this message translates to:
+  /// **'No pudimos enviar la foto. Tómala de nuevo.'**
+  String get verificacionEnvioError;
 
   /// No description provided for @preguntarPrecio.
   ///
