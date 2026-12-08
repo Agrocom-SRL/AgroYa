@@ -59,16 +59,15 @@ class _Cuerpo extends StatelessWidget {
     final cubit = context.read<BandejaCubit>();
     return BlocConsumer<BandejaCubit, BandejaEstado>(
       listenWhen: (a, b) =>
-          b.falloMarcar != null && a.falloMarcar != b.falloMarcar,
+          (a.marcando && !b.marcando) ||
+          (b.falloMarcar != null && a.falloMarcar != b.falloMarcar),
       listener: (context, estado) {
         // Con o sin fallo, la campana se entera de lo que quedó leído.
         context.read<BusDeCambios?>()?.avisarBandeja();
+        final fallo = estado.falloMarcar;
+        if (fallo == null) return;
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              estado.falloMarcar!.texto(l10n, l10n.paginaFalloAvisos),
-            ),
-          ),
+          SnackBar(content: Text(fallo.texto(l10n, l10n.avisosMarcarFallo))),
         );
       },
       builder: (context, estado) {

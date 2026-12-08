@@ -1,9 +1,10 @@
 import '../../paginacion/cursor_api.dart';
 import '../../paginacion/pagina_demo.dart';
 import '../domain/aviso.dart';
+import '../domain/canal_aviso.dart';
 
 /// Los avisos propios contra la API (`GET /api/notificaciones` y
-/// `POST /api/notificaciones/{id}/leida`). Recibe las dos llamadas como
+/// `POST /api/notificaciones/{id}/leida` y `POST /api/notificaciones/leidas`). Recibe las dos llamadas como
 /// funciones para servir a los dos flavors, cada uno con su puerta HTTP.
 class BandejaRed implements BandejaRepositorio {
   BandejaRed({
@@ -12,7 +13,8 @@ class BandejaRed implements BandejaRepositorio {
       Map<String, dynamic> query,
     )
     obtener,
-    required Future<Map<String, dynamic>> Function(String ruta) enviar,
+    required Future<Map<String, dynamic>> Function(String ruta, {Object? datos})
+    enviar,
   }) : _obtener = obtener,
        _enviar = enviar;
 
@@ -21,7 +23,8 @@ class BandejaRed implements BandejaRepositorio {
     Map<String, dynamic> query,
   )
   _obtener;
-  final Future<Map<String, dynamic>> Function(String ruta) _enviar;
+  final Future<Map<String, dynamic>> Function(String ruta, {Object? datos})
+  _enviar;
 
   @override
   Future<Bandeja> leer({Object? desde}) async => Bandeja.deJson(
@@ -31,6 +34,18 @@ class BandejaRed implements BandejaRepositorio {
   @override
   Future<void> marcarLeida(int id) async {
     await _enviar('/api/notificaciones/$id/leida');
+  }
+
+  @override
+  Future<MarcadoDeAvisos> marcarTodasLeidas({CanalAviso? canal}) async {
+    final r = await _enviar(
+      '/api/notificaciones/leidas',
+      datos: canal == null ? null : {'canal': canal.codigo},
+    );
+    return MarcadoDeAvisos(
+      marcadas: (r['marcadas'] as num?)?.toInt() ?? 0,
+      sinLeer: (r['sin_leer'] as num?)?.toInt() ?? 0,
+    );
   }
 }
 
@@ -56,5 +71,21 @@ class BandejaDemo implements BandejaRepositorio {
   Future<void> marcarLeida(int id) async {
     final i = _avisos.indexWhere((a) => a.id == id);
     if (i >= 0) _avisos[i] = _avisos[i].comoLeida();
+  }
+
+  @override
+  Future<MarcadoDeAvisos> marcarTodasLeidas({CanalAviso? canal}) async {
+    var marcadas = 0;
+    for (var i = 0; i < _avisos.length; i++) {
+      final a = _avisos[i];
+      if (!a.leida && (canal == null || a.canal == canal)) {
+        _avisos[i] = a.comoLeida();
+        marcadas++;
+      }
+    }
+    return MarcadoDeAvisos(
+      marcadas: marcadas,
+      sinLeer: _avisos.where((a) => !a.leida).length,
+    );
   }
 }

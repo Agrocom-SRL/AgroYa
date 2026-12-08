@@ -1754,6 +1754,7 @@
   "avisosCanalCuenta": "Cuenta y notificaciones",
   "avisosCanalCuentaDetalle": "Aprobación, documentos, calificaciones y notificaciones del sistema",
   "avisosTodos": "Todos",
+  "avisosMarcarFallo": "No pudimos marcar las notificaciones como leídas. Vuelve a intentarlo.",
   "avisosTitulo": "Mis notificaciones",
   "avisosCampana": "Notificaciones",
   "avisosCampanaConPendientes": "Notificaciones, {cantidad} sin leer",

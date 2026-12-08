@@ -112,7 +112,7 @@ void main() {
           rutas.add('GET $ruta');
           return {'data': <Object>[], 'no_leidas': 0};
         },
-        enviar: (ruta) async {
+        enviar: (ruta, {datos}) async {
           rutas.add('POST $ruta');
           return <String, dynamic>{};
         },
@@ -123,6 +123,27 @@ void main() {
         'GET /api/notificaciones',
         'POST /api/notificaciones/71/leida',
       ]);
+    });
+  });
+
+  group('BandejaRed.marcarTodasLeidas', () {
+    test('una sola llamada, con canal si se da, y lee el contador', () async {
+      final llamadas = <String>[];
+      final red = BandejaRed(
+        obtener: (ruta, query) async => <String, dynamic>{},
+        enviar: (ruta, {datos}) async {
+          llamadas.add('POST $ruta $datos');
+          return {'marcadas': 3, 'sin_leer': 1};
+        },
+      );
+      final todos = await red.marcarTodasLeidas();
+      final canal = await red.marcarTodasLeidas(canal: CanalAviso.mensajes);
+      expect(llamadas, [
+        'POST /api/notificaciones/leidas null',
+        'POST /api/notificaciones/leidas {canal: mensajes}',
+      ]);
+      expect(todos.marcadas, 3);
+      expect(canal.sinLeer, 1);
     });
   });
 
