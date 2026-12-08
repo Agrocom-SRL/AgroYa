@@ -16,9 +16,9 @@ import 'package:agroya/cliente/ofertas/presentation/ofertas_pantalla.dart';
 import 'package:agroya/cliente/seguimiento/presentation/seguimiento_pantalla.dart';
 import 'package:agroya/nucleo/notificaciones/domain/aviso.dart';
 import 'package:agroya/nucleo/notificaciones/domain/avisos_de_la_cuenta.dart';
-import 'package:agroya/nucleo/notificaciones/domain/puente_en_vivo.dart';
+import 'package:agroya/nucleo/notificaciones/domain/bus_de_cambios.dart';
 import 'package:agroya/nucleo/notificaciones/domain/revisor_avisos.dart';
-import 'package:agroya/nucleo/notificaciones/presentation/proveedor_puente_en_vivo.dart';
+import 'package:agroya/nucleo/notificaciones/presentation/proveedor_bus_de_cambios.dart';
 import 'package:agroya/nucleo/notificaciones/domain/destino_aviso.dart';
 import 'package:agroya/nucleo/notificaciones/presentation/escucha_toques_notificacion.dart';
 import 'package:agroya/nucleo/notificaciones/push/registro_push.dart';
@@ -74,7 +74,7 @@ class AppCliente extends StatelessWidget {
         // Los repositorios van por encima del `Navigator`: las rutas que se
         // apilan (detalle, seguimiento) los heredan.
         builder: (context, child) =>
-            ProveedorPuenteEnVivo(child: dependencias.proveer(child: child!)),
+            ProveedorBusDeCambios(child: dependencias.proveer(child: child!)),
         // La puerta decide entre splash, presentación, acceso y navegación.
         home: PuertaAccesoCliente(
           notaAcceso: dependencias.notaAcceso,
@@ -141,7 +141,7 @@ class _ShellClienteState extends State<ShellCliente> {
     unawaited(context.read<RegistroPush?>()?.alIniciarSesion());
     final avisos = context.read<AvisosDeLaCuenta?>();
     final presentador = avisos?.presentador;
-    final puente = context.read<PuenteEnVivo?>();
+    final puente = context.read<BusDeCambios?>();
     if (avisos == null || presentador == null || puente == null) return;
     // Llegaron avisos nuevos: la campana del inicio relee su insignia.
     _bandejaCambio = puente.bandejaCambio.listen(
@@ -151,7 +151,7 @@ class _ShellClienteState extends State<ShellCliente> {
       revisor: RevisorAvisos(
         bandeja: avisos.bandeja,
         presentador: presentador,
-        puente: puente,
+        bus: puente,
       ),
       ofertas: context.read<OfertasRepositorio>(),
     );

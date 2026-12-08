@@ -12,6 +12,7 @@ class Aviso {
     required this.recursoId,
     required this.leida,
     required this.creadaEn,
+    this.estado,
   });
 
   final int id;
@@ -24,6 +25,9 @@ class Aviso {
   final bool leida;
   final DateTime creadaEn;
 
+  /// Estado nuevo de la solicitud, si el servidor lo manda en el aviso.
+  final String? estado;
+
   CanalAviso get canal => CanalAviso.deTipo(tipo);
 
   Aviso comoLeida() => Aviso(
@@ -34,6 +38,7 @@ class Aviso {
     recursoId: recursoId,
     leida: true,
     creadaEn: creadaEn,
+    estado: estado,
   );
 
   /// Lee un aviso del JSON del servidor; `null` si le falta lo esencial.
@@ -50,6 +55,7 @@ class Aviso {
       recursoId: (json['recurso_id'] as num?)?.toInt() ?? 0,
       leida: json['leida'] == true,
       creadaEn: creada,
+      estado: json['estado'] is String ? json['estado'] as String : null,
     );
   }
 }

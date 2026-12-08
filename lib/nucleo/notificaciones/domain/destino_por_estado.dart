@@ -1,11 +1,6 @@
 /// A dónde lleva el estado de una solicitud. Es abstracto: cada app resuelve
 /// la ruta concreta (en el cliente, la negociación es el comparador).
-enum DestinoDeSolicitud {
-  negociacion,
-  trabajo,
-  trabajoParaCalificar,
-  detalle,
-}
+enum DestinoDeSolicitud { negociacion, trabajo, trabajoParaCalificar, detalle }
 
 /// Mapea el estado que entrega el servidor al destino. No replica reglas: un
 /// estado desconocido o ausente lleva al detalle.

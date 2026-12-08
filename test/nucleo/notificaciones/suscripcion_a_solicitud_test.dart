@@ -34,11 +34,7 @@ void main() {
   testWidgets('varias fuentes juntas recargan una sola vez', (tester) async {
     await tester.pumpWidget(app());
     bus.publicarCambio(5, fuente: FuenteDeCambio.consulta);
-    bus.publicarCambio(
-      5,
-      fuente: FuenteDeCambio.socket,
-      estado: 'adjudicada',
-    );
+    bus.publicarCambio(5, fuente: FuenteDeCambio.socket, estado: 'adjudicada');
     bus.publicarPrimerPlano();
     await tester.pump(const Duration(milliseconds: 100));
     expect(recargas, isEmpty);

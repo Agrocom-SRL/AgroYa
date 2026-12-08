@@ -21,7 +21,7 @@ import 'package:agroya/nucleo/notificaciones/domain/aviso.dart';
 import 'package:agroya/nucleo/notificaciones/domain/canal_aviso.dart';
 import 'package:agroya/nucleo/notificaciones/domain/preferencias_canales.dart';
 import 'package:agroya/nucleo/notificaciones/domain/presentador_avisos.dart';
-import 'package:agroya/nucleo/notificaciones/domain/puente_en_vivo.dart';
+import 'package:agroya/nucleo/notificaciones/domain/bus_de_cambios.dart';
 import 'package:agroya/nucleo/notificaciones/domain/revisor_avisos.dart';
 import 'package:agroya/nucleo/notificaciones/notificador_local.dart';
 import 'package:agroya/nucleo/ui/paleta_campo.dart';
@@ -124,14 +124,14 @@ void main() {
   late _Bandeja bandeja;
   late _Ofertas ofertas;
   late _Notificador notificador;
-  late PuenteEnVivo puente;
+  late BusDeCambios puente;
   late AlertasClienteCubit cubit;
 
   setUp(() async {
     bandeja = _Bandeja();
     ofertas = _Ofertas();
     notificador = _Notificador();
-    puente = PuenteEnVivo();
+    puente = BusDeCambios();
     cubit = AlertasClienteCubit(
       revisor: RevisorAvisos(
         bandeja: bandeja,
@@ -245,7 +245,7 @@ void main() {
         revisor: RevisorAvisos(
           bandeja: bandeja,
           presentador: presentador,
-          puente: puente,
+          bus: puente,
         ),
         ofertas: ofertas,
       );
@@ -304,7 +304,9 @@ void main() {
     test('con las ofertas de esa solicitud abiertas se refresca', () async {
       puente.negociacionAbierta.value = 40;
       final refrescos = <int>[];
-      final sub = puente.refrescos.listen(refrescos.add);
+      final sub = puente.cambios
+          .map((c) => c.solicitudId)
+          .listen(refrescos.add);
       bandeja.avisos = [_aviso(6, 'oferta_recibida')];
       await cubit.revisar();
       await pumpEventQueue();

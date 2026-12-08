@@ -9,7 +9,7 @@ import 'package:agroya/l10n/app_localizations_es.dart';
 import 'package:agroya/nucleo/marketplace/dominio/estado_cola_oferta.dart';
 import 'package:agroya/nucleo/marketplace/dominio/falla.dart';
 import 'package:agroya/nucleo/marketplace/ui/boton_preguntar_precio.dart';
-import 'package:agroya/nucleo/notificaciones/domain/puente_en_vivo.dart';
+import 'package:agroya/nucleo/notificaciones/domain/bus_de_cambios.dart';
 import 'package:agroya/operador/negociacion/data/mapeo_negociacion.dart';
 import 'package:agroya/operador/negociacion/data/negociacion_demo.dart';
 import 'package:agroya/operador/negociacion/domain/negociacion.dart';
@@ -102,7 +102,7 @@ void main() {
     Future<void> abrir(
       WidgetTester tester,
       EstadoColaOferta? cola, {
-      PuenteEnVivo? puente,
+      BusDeCambios? puente,
       Size tamano = telefonoGrande,
     }) async {
       final fila = entorno.almacenNegociacion.solicitudes.firstWhere(
@@ -116,7 +116,7 @@ void main() {
         envolverEnScaffold: false,
         envoltorios: [
           if (puente != null)
-            (home) => RepositoryProvider<PuenteEnVivo>.value(
+            (home) => RepositoryProvider<BusDeCambios>.value(
               value: puente,
               child: home,
             ),
@@ -186,7 +186,7 @@ void main() {
     testWidgets('un aviso de esta solicitud relee sin volver a la carga', (
       tester,
     ) async {
-      final puente = PuenteEnVivo();
+      final puente = BusDeCambios();
       addTearDown(puente.cerrar);
       final fila = entorno.almacenNegociacion.solicitudes.firstWhere(
         (s) => s.id == 4,
@@ -197,7 +197,7 @@ void main() {
         dependencias: entorno.dependencias,
         envolverEnScaffold: false,
         envoltorios: [
-          (home) => RepositoryProvider<PuenteEnVivo>.value(
+          (home) => RepositoryProvider<BusDeCambios>.value(
             value: puente,
             child: home,
           ),
@@ -210,7 +210,7 @@ void main() {
         findsOneWidget,
       );
 
-      puente.refrescar(4);
+      puente.publicarCambio(4, fuente: FuenteDeCambio.consulta);
       await tester.pump();
       // Sin parpadeo: la lista sigue en pantalla mientras relee.
       expect(
