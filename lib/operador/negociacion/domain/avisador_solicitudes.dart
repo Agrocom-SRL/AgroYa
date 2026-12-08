@@ -1,5 +1,6 @@
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:agroya/nucleo/notificaciones/domain/canal_aviso.dart';
 import 'package:agroya/nucleo/notificaciones/notificador_local.dart';
 import 'package:agroya/nucleo/marketplace/ui/formato_marketplace.dart';
 import 'package:agroya/operador/negociacion/domain/negociacion.dart';
@@ -24,11 +25,13 @@ class SolicitudesVistasMemoria implements SolicitudesVistasStore {
 }
 
 class SolicitudesVistasLocal implements SolicitudesVistasStore {
-  SolicitudesVistasLocal([Future<SharedPreferences>? preferencias])
-    : _preferencias = preferencias ?? SharedPreferences.getInstance();
+  SolicitudesVistasLocal([
+    Future<SharedPreferences>? preferencias,
+    this._clave = 'operador_solicitudes_vistas',
+  ]) : _preferencias = preferencias ?? SharedPreferences.getInstance();
 
   final Future<SharedPreferences> _preferencias;
-  static const _clave = 'operador_solicitudes_vistas';
+  final String _clave;
 
   @override
   Future<Set<int>?> leer() async {
@@ -86,6 +89,8 @@ class AvisadorSolicitudesNuevas {
       final s = nuevas.first;
       await _notificador.mostrar(
         id: _idNotificacion,
+        canal: CanalAviso.nuevasSolicitudes,
+        carga: 'solicitud:${s.id}',
         titulo: 'Nueva solicitud en ${s.lugar ?? 'tu departamento'}',
         cuerpo:
             '${FormatoMarketplace.hectareas(s.hectareas)} · '
@@ -99,6 +104,8 @@ class AvisadorSolicitudesNuevas {
       );
       await _notificador.mostrar(
         id: _idNotificacion,
+        canal: CanalAviso.nuevasSolicitudes,
+        carga: 'solicitudes:0',
         titulo: '${nuevas.length} solicitudes nuevas',
         cuerpo:
             '${FormatoMarketplace.hectareas(hectareas)} en total. '

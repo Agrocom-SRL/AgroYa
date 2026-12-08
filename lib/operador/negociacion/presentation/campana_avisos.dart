@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -5,7 +7,9 @@ import 'package:agroya/l10n/app_localizations.dart';
 import 'package:agroya/nucleo/notificaciones/domain/aviso.dart';
 import 'package:agroya/nucleo/notificaciones/domain/avisos_de_la_cuenta.dart';
 import 'package:agroya/nucleo/notificaciones/domain/presentador_avisos.dart';
+import 'package:agroya/operador/negociacion/domain/puente_en_vivo.dart';
 import 'package:agroya/operador/negociacion/presentation/bandeja_cubit.dart';
+import 'package:agroya/operador/negociacion/presentation/enrutador_operador.dart';
 import 'package:agroya/operador/negociacion/presentation/bandeja_pantalla.dart';
 
 /// La campana del encabezado: muestra cuántos avisos hay sin leer y abre
@@ -42,14 +46,22 @@ class _Campana extends StatefulWidget {
 }
 
 class _CampanaState extends State<_Campana> with WidgetsBindingObserver {
+  StreamSubscription<void>? _cambios;
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    // El revisor en primer plano avisa cuando llegan avisos: se relee la
+    // insignia sin esperar a volver de segundo plano.
+    _cambios = context.read<PuenteEnVivo?>()?.bandejaCambio.listen((_) {
+      if (mounted) unawaited(context.read<BandejaCubit>().cargar());
+    });
   }
 
   @override
   void dispose() {
+    unawaited(_cambios?.cancel());
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
@@ -63,11 +75,14 @@ class _CampanaState extends State<_Campana> with WidgetsBindingObserver {
 
   Future<void> _abrir(BuildContext context) async {
     final cubit = context.read<BandejaCubit>();
+    // Sin un destino propio, el aviso abre su pantalla como la notificación.
+    final alAbrir =
+        widget.alAbrir ?? context.read<EnrutadorOperador?>()?.abrirAviso;
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => BlocProvider.value(
           value: cubit,
-          child: BandejaPantalla(alAbrir: widget.alAbrir),
+          child: BandejaPantalla(alAbrir: alAbrir),
         ),
       ),
     );

@@ -5614,7 +5614,7 @@ class AppLocalizationsEs extends AppLocalizations {
       'Es su mismo precio. Cámbialo para contraofertar.';
 
   @override
-  String get avisosCanalNuevasSolicitudes => 'Nuevas solicitudes';
+  String get avisosCanalNuevasSolicitudes => 'Solicitudes nuevas';
 
   @override
   String get avisosCanalNuevasSolicitudesDetalle =>
@@ -5731,6 +5731,75 @@ class AppLocalizationsEs extends AppLocalizations {
   String avisosVariosNuevos(int cantidad) {
     return '$cantidad notificaciones nuevas';
   }
+
+  @override
+  String get alarmaSemantica => 'Alarma de solicitudes nuevas';
+
+  @override
+  String get alarmaTituloUna => 'Nueva solicitud';
+
+  @override
+  String alarmaTituloVarias(int cantidad) {
+    return '$cantidad solicitudes nuevas';
+  }
+
+  @override
+  String get alarmaTituloAdjudicada => 'Trabajo adjudicado';
+
+  @override
+  String get alarmaSubtituloVarias => 'Revisa la lista y ofrece tu precio';
+
+  @override
+  String get alarmaVerSolicitud => 'Ver solicitud';
+
+  @override
+  String get alarmaVerSolicitudes => 'Ver solicitudes';
+
+  @override
+  String get alarmaVerTrabajo => 'Ver trabajo';
+
+  @override
+  String get alarmaAhoraNo => 'Ahora no';
+
+  @override
+  String alarmaPrecioPorHa(String precio) {
+    return '$precio por ha';
+  }
+
+  @override
+  String alarmaVentana(String desde, String hasta) {
+    return 'Del $desde al $hasta';
+  }
+
+  @override
+  String alarmaNotificacionUna(String lugar) {
+    return 'Nueva solicitud en $lugar';
+  }
+
+  @override
+  String get alarmaLugarPorDefecto => 'tu departamento';
+
+  @override
+  String alarmaNotificacionCuerpoUna(String hectareas, String precio) {
+    return '$hectareas · $precio por ha. Ábrela y ofrece tu precio.';
+  }
+
+  @override
+  String get alarmaNotificacionCuerpoVarias =>
+      'Abre la app y ofrece tu precio.';
+
+  @override
+  String get alarmaNoSePudoAbrir =>
+      'No pudimos abrir la solicitud. Revisa tu conexión e inténtalo de nuevo.';
+
+  @override
+  String get alertaVer => 'Ver';
+
+  @override
+  String get alertaCerrar => 'Cerrar aviso';
+
+  @override
+  String get alertaSemantica => 'Aviso nuevo de tu negociación';
 
   @override
   String get mapaExpandir => 'Ver el mapa en pantalla completa';
