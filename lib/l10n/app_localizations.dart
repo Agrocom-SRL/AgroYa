@@ -11021,6 +11021,54 @@ abstract class AppLocalizations {
   /// **'Fotos del dron'**
   String get galeriaFotosDron;
 
+  /// No description provided for @galeriaTiraSemantica.
+  ///
+  /// In es, this message translates to:
+  /// **'Fotos, {total}. Desliza para ver más'**
+  String galeriaTiraSemantica(int total);
+
+  /// No description provided for @galeriaVerTodas.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver las {total} fotos'**
+  String galeriaVerTodas(int total);
+
+  /// No description provided for @galeriaTotalFotos.
+  ///
+  /// In es, this message translates to:
+  /// **'{total} fotos'**
+  String galeriaTotalFotos(int total);
+
+  /// No description provided for @galeriaSinFotos.
+  ///
+  /// In es, this message translates to:
+  /// **'Todavía no hay fotos para mostrar.'**
+  String get galeriaSinFotos;
+
+  /// No description provided for @galeriaCargando.
+  ///
+  /// In es, this message translates to:
+  /// **'Cargando las fotos'**
+  String get galeriaCargando;
+
+  /// No description provided for @galeriaError.
+  ///
+  /// In es, this message translates to:
+  /// **'No pudimos cargar las fotos. Vuelve a intentarlo.'**
+  String get galeriaError;
+
+  /// No description provided for @galeriaSinRed.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin conexión. Conéctate para ver las fotos.'**
+  String get galeriaSinRed;
+
+  /// No description provided for @galeriaReintentar.
+  ///
+  /// In es, this message translates to:
+  /// **'Reintentar'**
+  String get galeriaReintentar;
+
   /// No description provided for @propiedadDetalleSinFotos.
   ///
   /// In es, this message translates to:

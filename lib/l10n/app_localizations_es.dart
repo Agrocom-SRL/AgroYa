@@ -6789,6 +6789,37 @@ class AppLocalizationsEs extends AppLocalizations {
   String get galeriaFotosDron => 'Fotos del dron';
 
   @override
+  String galeriaTiraSemantica(int total) {
+    return 'Fotos, $total. Desliza para ver más';
+  }
+
+  @override
+  String galeriaVerTodas(int total) {
+    return 'Ver las $total fotos';
+  }
+
+  @override
+  String galeriaTotalFotos(int total) {
+    return '$total fotos';
+  }
+
+  @override
+  String get galeriaSinFotos => 'Todavía no hay fotos para mostrar.';
+
+  @override
+  String get galeriaCargando => 'Cargando las fotos';
+
+  @override
+  String get galeriaError =>
+      'No pudimos cargar las fotos. Vuelve a intentarlo.';
+
+  @override
+  String get galeriaSinRed => 'Sin conexión. Conéctate para ver las fotos.';
+
+  @override
+  String get galeriaReintentar => 'Reintentar';
+
+  @override
   String get propiedadDetalleSinFotos =>
       'Esta propiedad todavía no tiene fotos. Los operadores las ven antes de ofertar.';
 

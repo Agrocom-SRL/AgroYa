@@ -35,6 +35,7 @@ List<FotoGaleriaCampo> fotosDeTerreno(
   for (final (i, f) in fotos.indexed)
     FotoGaleriaCampo(
       imagen: (ajuste) => ImagenTerreno(url: f.url, fit: ajuste),
+      miniatura: (ajuste) => ImagenTerreno(url: f.urlParaLista, fit: ajuste),
       descripcion: _etiquetaFoto(l10n, i, fotos.length, f.descripcion),
     ),
 ];
