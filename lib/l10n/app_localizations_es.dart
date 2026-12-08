@@ -411,16 +411,6 @@ class AppLocalizationsEs extends AppLocalizations {
       'Árboles, postes o cables que el operador debe esquivar.';
 
   @override
-  String get nuevaPropiedadDistancia => 'Distancia desde la hacienda';
-
-  @override
-  String get nuevaPropiedadKm => 'km';
-
-  @override
-  String get nuevaPropiedadDistanciaInvalida =>
-      'Escribe un número, por ejemplo 12 o 7,5.';
-
-  @override
   String get nuevaPropiedadComoLlegar => 'Cómo se llega';
 
   @override
@@ -966,9 +956,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get componentesPago => 'PAGO';
-
-  @override
-  String get componentesDistancia => 'DISTANCIA';
 
   @override
   String get componentesSinConexionParaResponder =>
@@ -1604,11 +1591,6 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String ofertasLote(String distanciaKm) {
-    return 'A $distanciaKm de tu lote';
-  }
-
-  @override
   String ofertasCanceloSusServicios(int porcentaje) {
     return 'Canceló $porcentaje % de sus servicios';
   }
@@ -1745,20 +1727,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get solicitarTerrenoMuchos => 'Muchos';
-
-  @override
-  String get solicitarDistanciaHacienda => 'Distancia desde la hacienda';
-
-  @override
-  String get solicitarDistanciaAyuda =>
-      'Opcional. Ayuda al operador a calcular su traslado.';
-
-  @override
-  String get solicitarDistanciaError =>
-      'Escribe un número, por ejemplo 12 o 7,5.';
-
-  @override
-  String get solicitarKm => 'km';
 
   @override
   String get solicitarTipoProducto => 'Tipo de producto';
