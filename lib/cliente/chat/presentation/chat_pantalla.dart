@@ -6,6 +6,7 @@ import '../../../nucleo/marketplace/dominio/dominio.dart'
     show OperacionRechazada;
 import '../../../nucleo/marketplace/foto_preparador.dart';
 import '../../../nucleo/marketplace/ui/marketplace_ui.dart';
+import '../../../nucleo/notificaciones/presentation/marca_pantalla_abierta.dart';
 import '../../../nucleo/permisos/permiso_app.dart';
 import '../../../nucleo/permisos/presentation/asegurar_permiso.dart';
 import '../../../nucleo/ui/componentes/componentes_campo.dart';
@@ -28,10 +29,20 @@ class ChatPantalla extends StatefulWidget {
   const ChatPantalla({
     required this.solicitudId,
     this.intervalo = const Duration(seconds: 5),
+    this.titulo,
+    this.textoInicial,
     super.key,
   });
 
   final String solicitudId;
+
+  /// Título fijo de la cabecera. Antes de adjudicar es el alias del operador
+  /// («Operador A»): su nombre no se muestra hasta que el cliente elige.
+  final String? titulo;
+
+  /// Texto ya escrito en el campo al abrir, editable: la oferta citada al
+  /// preguntar por un precio. No se envía solo.
+  final String? textoInicial;
 
   /// Cada cuánto se leen los mensajes nuevos; `null` lo apaga.
   final Duration? intervalo;
@@ -70,13 +81,16 @@ class _ChatPantallaState extends State<ChatPantalla> {
         solicitudId: widget.solicitudId,
         intervalo: widget.intervalo,
       )..cargar(),
-      child: Scaffold(
-        body: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            _Cabecera(solicitud: _solicitud),
-            const Expanded(child: _Cuerpo()),
-          ],
+      child: _MarcaChat(
+        solicitudId: widget.solicitudId,
+        child: Scaffold(
+          body: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _Cabecera(solicitud: _solicitud, titulo: widget.titulo),
+              Expanded(child: _Cuerpo(textoInicial: widget.textoInicial)),
+            ],
+          ),
         ),
       ),
     );
@@ -87,15 +101,16 @@ class _ChatPantallaState extends State<ChatPantalla> {
 /// una pastilla blanca. Con el teclado abierto la pastilla se oculta: la
 /// conversación necesita el alto.
 class _Cabecera extends StatelessWidget {
-  const _Cabecera({required this.solicitud});
+  const _Cabecera({required this.solicitud, this.titulo});
 
   final Solicitud? solicitud;
+  final String? titulo;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final s = solicitud;
-    final nombre = s?.nombreProveedor;
+    final nombre = titulo ?? s?.nombreProveedor;
     final teclado = MediaQuery.viewInsetsOf(context).bottom > 0;
     return CabeceraPaginaCliente(
       titulo: nombre ?? l10n.chatTitulo,
@@ -110,15 +125,37 @@ class _Cabecera extends StatelessWidget {
   }
 }
 
+/// Registra este chat como abierto: el revisor en primer plano no suena por
+/// un mensaje de la solicitud que ya se está leyendo.
+class _MarcaChat extends StatelessWidget {
+  const _MarcaChat({required this.solicitudId, required this.child});
+
+  final String solicitudId;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final id = int.tryParse(solicitudId);
+    if (id == null) return child;
+    return MarcaPantallaAbierta(
+      solicitudId: id,
+      pantalla: PantallaDeSolicitud.chat,
+      child: child,
+    );
+  }
+}
+
 class _Cuerpo extends StatefulWidget {
-  const _Cuerpo();
+  const _Cuerpo({this.textoInicial});
+
+  final String? textoInicial;
 
   @override
   State<_Cuerpo> createState() => _CuerpoState();
 }
 
 class _CuerpoState extends State<_Cuerpo> {
-  final _campo = TextEditingController();
+  late final _campo = TextEditingController(text: widget.textoInicial);
   final _scroll = ScrollController();
 
   @override

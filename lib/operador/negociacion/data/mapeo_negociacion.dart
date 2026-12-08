@@ -2,6 +2,7 @@ import 'package:decimal/decimal.dart';
 
 import 'package:agroya/nucleo/ubicacion/domain/catalogo_ubicaciones.dart';
 import 'package:agroya/nucleo/marketplace/dominio/dominio.dart';
+import 'package:agroya/nucleo/marketplace/dominio/estado_cola_oferta.dart';
 import 'package:agroya/operador/negociacion/domain/negociacion.dart';
 
 /// Traducción del JSON de la API (`SolicitudAbierta`, `Oferta`, `Mensaje`,
@@ -83,7 +84,8 @@ abstract final class MapeoNegociacion {
       tipoAplicacion: j['tipo_aplicacion'] as String?,
       ventanaDesde: fecha(j['ventana_desde']),
       ventanaHasta: fecha(j['ventana_hasta']),
-      miNegociacion: MiNegociacion.deCodigo(j['mi_negociacion'] as String?),
+      miNegociacion: MiNegociacion.deCodigo(_estadoNegociacion(j)),
+      estadoCola: EstadoColaOferta.deCodigo(_estadoNegociacion(j)),
       venceEn: fecha(j['vence_en']),
       productoIndicado: j['producto_indicado'] as String?,
       aportaProducto: j['aporta_producto'] as String?,
@@ -99,6 +101,14 @@ abstract final class MapeoNegociacion {
           : null,
       justificacionPrecio: j['justificacion_precio'] as String?,
     );
+  }
+
+  /// `mi_negociacion` llega como el código del estado o como un objeto con
+  /// su `estado`; en los dos casos es solo el estado de mi propia oferta.
+  static String? _estadoNegociacion(Map<String, dynamic> j) {
+    final n = j['mi_negociacion'];
+    if (n is Map) return n['estado'] as String?;
+    return n is String ? n : null;
   }
 
   /// Texto no vacío, o `null`.
