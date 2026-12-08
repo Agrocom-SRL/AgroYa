@@ -9,6 +9,10 @@ enum EstadoCuentaCliente {
 
   bool get aprobada => this == aprobado;
 
+  /// El aviso de la cuenta ofrece ir a la verificación de identidad (una
+  /// cuenta suspendida no puede subir fotos).
+  bool get puedeVerificar => this == pendiente || this == rechazado;
+
   /// Sin dato, aprobada: si no lo está, el servidor lo dirá al publicar.
   static EstadoCuentaCliente desdeApi(Object? valor) => switch (valor) {
     'pendiente' => pendiente,
