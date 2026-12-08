@@ -6,6 +6,7 @@ import 'textos_canal.dart';
 import '../remotas/notificaciones_remotas.dart';
 import 'aviso.dart';
 import 'canal_aviso.dart';
+import 'destino_aviso.dart';
 import 'preferencias_canales.dart';
 
 /// Los avisos que ya se presentaron como notificación, para no repetirlos.
@@ -105,7 +106,12 @@ class PresentadorAvisos {
         titulo: a.canal.nombre(textos),
         cuerpo: a.titulo,
         canal: a.canal,
-        carga: '${a.recursoTipo}:${a.recursoId}',
+        carga: DestinoAviso(
+          a.recursoTipo,
+          a.recursoId,
+          tipoDeAviso: a.tipo,
+          estado: a.estado,
+        ).carga,
       );
     }
     return nuevos;

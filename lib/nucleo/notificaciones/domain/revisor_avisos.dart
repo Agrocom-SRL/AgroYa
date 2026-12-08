@@ -1,6 +1,7 @@
 import 'aviso.dart';
 import 'bus_de_cambios.dart';
 import 'canal_aviso.dart';
+import 'destino_por_estado.dart';
 import 'presentador_avisos.dart';
 
 /// Revisa en primer plano los avisos de la cuenta que el servidor ya generó
@@ -45,7 +46,8 @@ class RevisorAvisos {
           return true;
         }
         if (a.canal == CanalAviso.ofertas &&
-            _bus.negociacionAbierta.value == solicitud) {
+            _bus.negociacionAbierta.value == solicitud &&
+            suprimeConNegociacionAbierta(a)) {
           return true;
         }
         return false;
@@ -72,4 +74,28 @@ class RevisorAvisos {
       );
     }
   }
+}
+
+/// Avisos que cambian el destino de la solicitud: aunque la negociación esté
+/// abierta, la pantalla no basta y conviene la alarma.
+const _tiposQueCambianDestino = {
+  'solicitud_adjudicada',
+  'solicitud_asignada',
+  'solicitud_finalizada',
+  'solicitud_rescindida',
+  'solicitud_cancelada',
+  'oferta_no_adjudicada',
+};
+
+/// Si un aviso del canal de ofertas se suprime porque su negociación ya está
+/// abierta. Ofertas y contraofertas sí (la pantalla ya las muestra); lo que
+/// cambia el destino de la solicitud no. Si el aviso trae `estado`, manda:
+/// se suprime solo cuando el estado sigue en la negociación.
+bool suprimeConNegociacionAbierta(Aviso aviso) {
+  if (_tiposQueCambianDestino.contains(aviso.tipo)) return false;
+  final estado = aviso.estado;
+  if (estado != null) {
+    return destinoPorEstado(estado) == DestinoDeSolicitud.negociacion;
+  }
+  return true;
 }
