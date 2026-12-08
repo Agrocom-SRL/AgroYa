@@ -1,14 +1,24 @@
 <manifest
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
-    <!-- El cliente no usa ubicación, linterna ni avisos locales: no declara
-         ACCESS_*_LOCATION ni la característica de flash (están solo en
-         src/operador). Los plugins `flutter_local_notifications` y `geolocator`
-         viven en el pubspec compartido y sus manifests aportan más de lo que
-         el cliente usa; se quita aquí para no declarar lo que no ejecuta:
-         POST_NOTIFICATIONS, VIBRATE y el servicio de ubicación en primer plano.
-         Cuando el cliente reciba avisos (push), se quitan estas líneas y se
-         agrega su texto de propósito (docs/seguridad/permisos.md). -->
+    <!-- Ubicación del cliente solo para «Usar mi ubicación»: centrar el mapa
+         (Propiedades, «¿Dónde fumigamos?», agregar o editar propiedad). Se
+         pide al tocar el botón, con el motivo explicado antes del permiso, y
+         solo mientras se usa la app: la posición no sale del teléfono. Se
+         declaran las dos para que en Android 12+ la persona elija precisa o
+         aproximada (con la aproximada el mapa se centra igual). Sin
+         ACCESS_BACKGROUND_LOCATION ni servicio en primer plano
+         (docs/seguridad/permisos.md). -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
+    <!-- El cliente no usa linterna ni avisos locales: no declara la
+         característica de flash (está solo en src/operador). Los plugins
+         `flutter_local_notifications` y `geolocator` viven en el pubspec
+         compartido y sus manifests aportan más de lo que el cliente usa; se
+         quita aquí para no declarar lo que no ejecuta: POST_NOTIFICATIONS,
+         VIBRATE y el servicio de ubicación en primer plano. Cuando el
+         cliente reciba avisos (push), se quitan esas líneas y se agrega su
+         texto de propósito (docs/seguridad/permisos.md). -->
     <uses-permission
         android:name="android.permission.POST_NOTIFICATIONS"
         tools:node="remove"/>

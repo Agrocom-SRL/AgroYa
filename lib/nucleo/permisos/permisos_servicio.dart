@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:geolocator/geolocator.dart';
 import 'package:permission_handler/permission_handler.dart';
 
 import 'permiso_app.dart';
@@ -44,12 +45,38 @@ class PermisosServicioReal implements PermisosServicio {
     PermissionStatus.restricted => EstadoPermiso.restringido,
   };
 
+  /// La ubicación aproximada también sirve (centrar el mapa). En Android
+  /// 12+ la persona puede conceder solo la aproximada; entonces
+  /// `permission_handler` informa «denegado» (mira la precisa) y la app
+  /// volvería a preguntar en cada toque. `geolocator` la cuenta como
+  /// concedida mientras se usa: si él dice que sí, está concedida.
+  static EstadoPermiso conAproximada(
+    EstadoPermiso estado, {
+    required bool aproximadaConcedida,
+  }) =>
+      !estado.permite && aproximadaConcedida ? EstadoPermiso.concedido : estado;
+
+  Future<bool> _aproximadaConcedida() async {
+    try {
+      final p = await Geolocator.checkPermission();
+      return p == LocationPermission.whileInUse ||
+          p == LocationPermission.always;
+    } on Object {
+      return false;
+    }
+  }
+
   @override
   Future<EstadoPermiso> estado(PermisoApp permiso) async {
     final p = _de(permiso);
     if (p == null) return EstadoPermiso.noRequerido;
     try {
-      return traducir(await p.status);
+      final estado = traducir(await p.status);
+      if (permiso != PermisoApp.ubicacion || estado.permite) return estado;
+      return conAproximada(
+        estado,
+        aproximadaConcedida: await _aproximadaConcedida(),
+      );
     } on Object {
       return EstadoPermiso.concedido;
     }
@@ -60,7 +87,14 @@ class PermisosServicioReal implements PermisosServicio {
     final p = _de(permiso);
     if (p == null) return EstadoPermiso.noRequerido;
     try {
-      return traducir(await p.request());
+      final estado = traducir(await p.request());
+      if (permiso != PermisoApp.ubicacion || estado.permite) return estado;
+      // Android 12+: si eligió «Aproximada», `permission_handler` puede
+      // informar «denegado»; geolocator sí la cuenta como concedida.
+      return conAproximada(
+        estado,
+        aproximadaConcedida: await _aproximadaConcedida(),
+      );
     } on Object {
       return EstadoPermiso.concedido;
     }

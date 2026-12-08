@@ -7,9 +7,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:latlong2/latlong.dart';
 
 import '../../../../../l10n/app_localizations.dart';
-import '../../../../permisos/permiso_app.dart';
-import '../../../../permisos/presentation/asegurar_permiso.dart';
-import '../../../../permisos/ubicacion_puntual.dart';
 import '../../../../ui/componentes/componentes_campo.dart';
 import '../../../../ui/imagenes_campo.dart';
 import '../../../../ui/paleta_campo.dart';
@@ -17,7 +14,6 @@ import '../../../../ui/saludo_por_hora.dart';
 import '../../../../ui/tipografia_campo.dart';
 import '../../../../ui/tokens_campo.dart';
 import '../../../dominio/dominio.dart';
-import '../../../ui/ambito_mapa_campo.dart';
 import '../../../ui/boton_principal_marketplace.dart';
 import '../../../ui/mapa_con_hoja_campo.dart';
 import '../../../ui/marketplace_ui.dart';
@@ -37,8 +33,9 @@ import 'solicitud_detalle_pantalla.dart';
 /// de precio por solicitud. Como en Apple Maps, encima flotan controles
 /// chicos y translúcidos (44 visibles, con el área de toque de guantes
 /// alrededor): bajo la barra de estado, la pastilla de disponibilidad y la
-/// campana; a la derecha, una cápsula con «Ver el mapa en pantalla
-/// completa» y «Usar mi ubicación». No hay botones de zoom: se pellizca
+/// campana; a la derecha, «Ver el mapa en pantalla completa» y, abajo a la
+/// derecha sobre la hoja, el botón flotante «Usar mi ubicación». No hay
+/// botones de zoom: se pellizca
 /// (con lector de pantalla aparecen en la cápsula). Las solicitudes se leen
 /// en la hoja translúcida de tres alturas (mínima, media y completa), con la
 /// búsqueda en una cápsula rellena y los filtros como chips arriba de las
@@ -103,7 +100,6 @@ class _MapaSolicitudesVistaState extends State<MapaSolicitudesVista> {
   /// Dónde está el operador, solo si lo pidió con «Usar mi ubicación». Vive en
   /// memoria de la pantalla: no se guarda ni se envía.
   LatLng? _miUbicacion;
-  bool _buscandoUbicacion = false;
 
   DateTime get _ahora => (widget.reloj ?? DateTime.now)();
 
@@ -111,29 +107,6 @@ class _MapaSolicitudesVistaState extends State<MapaSolicitudesVista> {
   void dispose() {
     _consulta.dispose();
     super.dispose();
-  }
-
-  /// «Usar mi ubicación»: el permiso se pide aquí, al tocar el botón, con el
-  /// motivo explicado antes. El mapa funciona igual sin él.
-  Future<void> _centrarEnMiUbicacion(MapaControladoCampo? mapa) async {
-    if (_buscandoUbicacion) return;
-    final t = AppLocalizations.of(context);
-    final mensajes = ScaffoldMessenger.of(context);
-    if (!await asegurarPermiso(context, PermisoApp.ubicacion)) return;
-    setState(() => _buscandoUbicacion = true);
-    final punto = await UbicacionPuntual.instancia.obtener();
-    if (!mounted) return;
-    setState(() {
-      _buscandoUbicacion = false;
-      if (punto != null) _miUbicacion = LatLng(punto.latitud, punto.longitud);
-    });
-    if (punto == null) {
-      mensajes.showSnackBar(
-        SnackBar(content: Text(t.permisosUbicacionNoDisponible)),
-      );
-      return;
-    }
-    mapa?.irA(GeoPunto(punto.latitud, punto.longitud), 11);
   }
 
   /// Lo que se ve: lo cargado, acotado por la búsqueda y por «Vence hoy».
@@ -218,8 +191,9 @@ class _MapaSolicitudesVistaState extends State<MapaSolicitudesVista> {
                         alVerPerfil: widget.alVerPerfil,
                       ),
                       miUbicacion: _miUbicacion,
-                      buscandoUbicacion: _buscandoUbicacion,
-                      alCentrar: _centrarEnMiUbicacion,
+                      alUbicar: (p) => setState(
+                        () => _miUbicacion = LatLng(p.latitud, p.longitud),
+                      ),
                       alAbrir: _abrirDetalle,
                     ),
                   ),
@@ -242,8 +216,7 @@ class _MapaConLista extends StatefulWidget {
     required this.visibles,
     required this.ahora,
     required this.miUbicacion,
-    required this.buscandoUbicacion,
-    required this.alCentrar,
+    required this.alUbicar,
     required this.alAbrir,
     this.filtros,
     this.saludo,
@@ -254,8 +227,7 @@ class _MapaConLista extends StatefulWidget {
   final List<SolicitudAbierta> visibles;
   final DateTime ahora;
   final LatLng? miUbicacion;
-  final bool buscandoUbicacion;
-  final ValueChanged<MapaControladoCampo?> alCentrar;
+  final ValueChanged<GeoPunto> alUbicar;
   final ValueChanged<SolicitudAbierta> alAbrir;
 
   /// Búsqueda y filtros arriba de las tarjetas.
@@ -318,20 +290,14 @@ class _MapaConListaState extends State<_MapaConLista> {
           ),
         ],
       ),
-      // Debajo, a la derecha, una sola cápsula: «Ampliar mapa» (baja la hoja
-      // a su mínimo) y «Usar mi ubicación». Sin zoom: se pellizca (con lector de pantalla, el zoom
-      // aparece en la misma cápsula).
+      // Debajo, a la derecha, «Ampliar mapa» (baja la hoja a su mínimo).
+      // Sin zoom: se pellizca (con lector de pantalla, el zoom aparece en la
+      // misma cápsula). Abajo a la derecha, sobre la hoja, «Usar mi
+      // ubicación».
       ampliable: true,
-      grupo: [
-        AccionMapaCampo(
-          clave: const ValueKey('mapa-mi-ubicacion'),
-          icono: widget.buscandoUbicacion
-              ? Icons.more_horiz_rounded
-              : Icons.near_me_outlined,
-          tooltip: l10n.permisosMiUbicacion,
-          onPressed: () => widget.alCentrar(_hoja.mapa),
-        ),
-      ],
+      conMiUbicacion: true,
+      zoomMiUbicacion: 11,
+      alUbicar: widget.alUbicar,
       mapa: _ConVeloSuperior(
         alto: widget.saludo == null
             ? 0

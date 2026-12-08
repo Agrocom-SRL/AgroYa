@@ -11,10 +11,12 @@ import 'package:agroya/nucleo/marketplace/ui/mapa_lote.dart';
 import 'package:agroya/nucleo/marketplace/ui/mapa_punto_central_campo.dart';
 import 'package:agroya/nucleo/marketplace/ui/mapa_puntos_campo.dart';
 import 'package:agroya/nucleo/ui/componentes/componentes_campo.dart';
+import 'package:agroya/nucleo/ui/colores_campo.dart';
 import 'package:agroya/nucleo/ui/imagenes_campo.dart';
 import 'package:agroya/nucleo/ui/paleta_campo.dart';
 import 'package:agroya/nucleo/ui/tema_campo.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 Widget _app(Widget hijo) => MaterialApp(
@@ -281,10 +283,60 @@ void main() {
   });
 
   group('MapaPuntoCentralCampo', () {
-    testWidgets('el pin queda en el centro y mover el mapa informa', (
+    testWidgets('tocar marca el punto, el marcador usa el naranja de marca', (
       tester,
     ) async {
+      final marcados = <GeoPunto>[];
       final movidos = <GeoPunto>[];
+      GeoPunto? marcado;
+      await tester.pumpWidget(
+        _app(
+          StatefulBuilder(
+            builder: (context, setState) => SizedBox(
+              height: 200,
+              child: MapaPuntoCentralCampo(
+                inicial: const GeoPunto(-17.2, -62.65),
+                etiqueta: 'Mapa para ubicar la propiedad',
+                alMover: movidos.add,
+                marcado: marcado,
+                alMarcar: (p) => setState(() {
+                  marcados.add(p);
+                  marcado = p;
+                }),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      const pin = ValueKey('mapa-punto-central-pin');
+      expect(find.byKey(pin), findsNothing);
+      await tester.tap(find.byType(MapaPuntoCentralCampo));
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.pumpAndSettle();
+      expect(marcados, hasLength(1));
+      expect(marcados.single.latitud, closeTo(-17.2, 0.05));
+      expect(
+        tester.widget<Icon>(find.byKey(pin)).color,
+        ColoresCampo.naranjaMarca,
+      );
+      expect(ColoresCampo.naranjaMarca, const Color(0xFFFF6A00));
+      // Tocar otro lugar lo mueve.
+      await tester.tapAt(
+        tester.getTopLeft(find.byType(MapaPuntoCentralCampo)) +
+            const Offset(40, 40),
+      );
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.pumpAndSettle();
+      expect(marcados, hasLength(2));
+      expect(marcados.last, isNot(marcados.first));
+      expect(find.byKey(pin), findsOneWidget);
+    });
+
+    testWidgets('con el lector de pantalla, «Marcar el centro del mapa» marca '
+        'el centro tras mover el mapa', (tester) async {
+      final semantica = tester.ensureSemantics();
+      final marcados = <GeoPunto>[];
       await tester.pumpWidget(
         _app(
           SizedBox(
@@ -292,25 +344,61 @@ void main() {
             child: MapaPuntoCentralCampo(
               inicial: const GeoPunto(-17.2, -62.65),
               etiqueta: 'Mapa para ubicar la propiedad',
-              alMover: movidos.add,
+              alMarcar: marcados.add,
             ),
           ),
         ),
       );
       await tester.pumpAndSettle();
-      final mapa = tester.getRect(find.byType(MapaPuntoCentralCampo));
-      final pin = tester.getRect(
-        find.byKey(const ValueKey('mapa-punto-central-pin')),
-      );
-      expect(pin.bottomCenter.dx, closeTo(mapa.center.dx, 0.5));
-      expect(pin.bottom, closeTo(mapa.center.dy, 0.5));
       await tester.drag(
         find.byType(MapaPuntoCentralCampo),
         const Offset(-80, 40),
       );
       await tester.pumpAndSettle();
-      expect(movidos, isNotEmpty);
-      expect(movidos.last, isNot(const GeoPunto(-17.2, -62.65)));
+      final nodo = tester.getSemantics(
+        find.bySemanticsLabel('Mapa para ubicar la propiedad'),
+      );
+      final acciones = nodo.getSemanticsData().customSemanticsActionIds!;
+      final accion = acciones
+          .map(CustomSemanticsAction.getAction)
+          .firstWhere((a) => a!.label == 'Marcar el centro del mapa')!;
+      tester.semantics.performAction(
+        find.semantics.byLabel('Mapa para ubicar la propiedad'),
+        SemanticsAction.customAction,
+        args: CustomSemanticsAction.getIdentifier(accion),
+      );
+      await tester.pump();
+      expect(marcados, hasLength(1));
+      expect(marcados.single, isNot(const GeoPunto(-17.2, -62.65)));
+      semantica.dispose();
+    });
+
+    testWidgets('sin alMarcar es solo una vista: no hay acción de marcar', (
+      tester,
+    ) async {
+      final semantica = tester.ensureSemantics();
+      await tester.pumpWidget(
+        _app(
+          const SizedBox(
+            height: 200,
+            child: MapaPuntoCentralCampo(
+              inicial: GeoPunto(-17.2, -62.65),
+              etiqueta: 'Punto elegido',
+              marcado: GeoPunto(-17.2, -62.65),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('mapa-punto-central-pin')), findsOne);
+      expect(
+        tester
+            .getSemantics(find.bySemanticsLabel('Punto elegido'))
+            .getSemanticsData()
+            .customSemanticsActionIds,
+        anyOf(isNull, isEmpty),
+      );
+      semantica.dispose();
     });
   });
 }

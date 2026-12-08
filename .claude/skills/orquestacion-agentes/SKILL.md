@@ -7,7 +7,7 @@ description: Cómo el hilo principal orquesta el trabajo en agrocom-field con ag
 
 ## Roles
 
-- **Hilo principal (Opus) = orquestador.** Diagnostica lo justo, escribe briefs, decide modelo y orden, revisa diffs, integra resultados y reporta. **No escribe código, pruebas ni goldens.**
+- **Hilo principal (Opus) = orquestador.** Diagnostica lo justo, escribe briefs, decide modelo y orden, revisa diffs, integra resultados y reporta. **No escribe código, pruebas ni goldens.** Reparte el trabajo, resuelve conflictos, commitea lo que dejan los agentes en la carpeta principal y abre esos PR.
 - **Todo el trabajo lo hacen agentes en segundo plano** (`run_in_background`), con los roles de `docs/gestion/agentes-por-funcionalidad.md`: desarrollador → probador → corrector (solo si hay fallos). Cuando corresponda se usan los especializados de `.claude/agents/` (`negociacion-ofertas`, `confianza-seguridad`, `qa-visual`, `distribucion-flutter`…; ver `.claude/agents/README.md`).
 
 ## Modelo por complejidad
@@ -30,14 +30,29 @@ description: Cómo el hilo principal orquesta el trabajo en agrocom-field con ag
   - Si las funciones comparten pruebas o `nucleo/` central, un solo probador las corre juntas, una vez.
 - `flutter run` en el teléfono no toma turno de `bin/probar`.
 
+## Cada agente en worktree termina con su PR
+
+Al acabar su cambio, el agente en worktree hace push de su rama y abre el PR con `gh pr create` contra `develop`. El brief lo dice siempre y el agente reporta la URL.
+
+## Integración local
+
+- El orquestador mantiene en la carpeta principal (`/Users/miguel/Applications/Flutter/AgroYa`) la rama `integracion/local` = `origin/develop` + todos los PR abiertos fusionados (`git merge --no-edit origin/<rama>`, tras `git fetch`). Sirve para detectar conflictos entre ramas antes de `develop` y para que el dueño pruebe todo junto en el teléfono (`flutter run` desde esa carpeta).
+- `integracion/local` nunca se empuja ni se abre como PR.
+- Un conflicto se corrige en la rama de su PR (que deje de tocar lo que otra rama borra o cambia, o se rebasa), no en `integracion/local`; después se rehace la integración.
+- Cuando un PR se fusiona, `integracion/local` se recrea desde `origin/develop` con los PR que siguen abiertos.
+
+## Cambios en la API
+
+Si una función necesita cambios en la API `agroya-web` (clon `/Applications/MAMP/htdocs/agroya-web`), el orquestador encarga el cambio: el agente trabaja en un worktree de ese repo (`git worktree add ../agroya-web-<tema> -b feature/<tema> origin/develop`), sigue el `CLAUDE.md` y el flujo de ese repo, y abre su PR allí. La app consume el contrato cuando ese PR se fusiona.
+
 ## Ciclo por función
 
 1. **Brief** (objetivo, archivos, criterio de aceptación ejecutable, rama, modelo).
-2. **Desarrollador** → código, pruebas propias, formato y análisis limpios; entrega rama, archivos y pruebas.
+2. **Desarrollador** → código, pruebas propias, formato y análisis limpios; actualiza `README.md` y el README por app (ADR 0033) si la función es nueva o se retira; entrega rama, archivos y pruebas.
 3. **Probador** → corre solo esa lista; informa verde o fallos exactos.
 4. **Corrector** solo con fallos; el probador repite lo que falló.
 5. **Orquestador revisa el diff** (línea por línea en lo crítico).
-6. **Commit** en español, imperativo, sin punto final y sin `Co-Authored-By`; **PR contra `develop`**.
+6. **Commit** en español, imperativo, sin punto final y sin `Co-Authored-By`; **PR contra `develop`**, abierto por el agente si trabajó en worktree y por el orquestador si quedó en la carpeta principal.
 7. `auto-merge` integra con squash al quedar `flutter-tests` en verde, para cualquier rama `feature/*`, `fix/*` o `bugfix/*`. Si el PR toca una ruta de `.github/rutas-criticas.txt`, lo fusiona el dueño. Ver `flujo-git-pr` y `verificacion`.
 
 ## Plantilla de brief
@@ -50,7 +65,7 @@ Objetivo: <qué debe poder hacer el usuario, en una frase>
 Archivos a tocar: <rutas>   No tocar: <rutas>
 Lee antes: CLAUDE.md, DESIGN.md (si hay UI), <ADR o plan>
 Criterio de aceptación: <comando o prueba que lo evalúa>
-Entrega: rama, commits, lista de archivos tocados y lista de pruebas propias. No abrir el PR.
+Entrega: rama, commits, lista de archivos tocados, lista de pruebas propias y README actualizado si aplica. Si trabaja en worktree: push y `gh pr create` contra `develop`, y reporta la URL. Sin worktree no abre el PR.
 ```
 
 ## Reporte final al usuario

@@ -21,7 +21,7 @@ corrección.
 
 La app móvil AgroYa (flavors cliente y operador): almacenamiento local,
 sesión, verificación de identidad, permisos y configuración de compilación.
-La API y el panel web se reportan en `agroya-web` (`agrocom-api`).
+La API y el panel web se reportan en `agroya-web`.
 
 ## Controles vigentes
 

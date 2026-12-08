@@ -32,6 +32,7 @@ enum CargaUbicaciones { cargando, lista, error }
 class NuevaPropiedadEstado {
   const NuevaPropiedadEstado({
     required this.ubicacion,
+    this.puntoMarcado = false,
     this.nombre = '',
     this.hectareas = '',
     this.cultivo,
@@ -51,8 +52,12 @@ class NuevaPropiedadEstado {
     this.resultado,
   });
 
-  /// El punto bajo el pin central del mapa.
+  /// El punto que la persona marcó tocando el mapa. Mientras [puntoMarcado]
+  /// sea falso, [ubicacion] es solo dónde abre el mapa, no una elección.
   final GeoPunto ubicacion;
+
+  /// La persona ya marcó el punto (o la propiedad que se corrige ya lo tiene).
+  final bool puntoMarcado;
   final String nombre;
   final String hectareas;
   final String? cultivo;
@@ -108,6 +113,7 @@ class NuevaPropiedadEstado {
 
   NuevaPropiedadEstado copiar({
     GeoPunto? ubicacion,
+    bool? puntoMarcado,
     String? nombre,
     String? hectareas,
     String? cultivo,
@@ -127,6 +133,7 @@ class NuevaPropiedadEstado {
     PropiedadNueva? resultado,
   }) => NuevaPropiedadEstado(
     ubicacion: ubicacion ?? this.ubicacion,
+    puntoMarcado: puntoMarcado ?? this.puntoMarcado,
     nombre: nombre ?? this.nombre,
     hectareas: hectareas ?? this.hectareas,
     cultivo: cultivo ?? this.cultivo,
@@ -186,6 +193,7 @@ class NuevaPropiedadCubit extends Cubit<NuevaPropiedadEstado> {
   /// El formulario con los datos de [p], tal como se escriben.
   static NuevaPropiedadEstado estadoDe(Propiedad p) => NuevaPropiedadEstado(
     ubicacion: p.ubicacion,
+    puntoMarcado: true,
     nombre: p.nombre,
     hectareas: '${p.hectareas}',
     cultivo: p.cultivo.isEmpty ? null : p.cultivo,
@@ -245,7 +253,11 @@ class NuevaPropiedadCubit extends Cubit<NuevaPropiedadEstado> {
   Map<CampoPropiedad, String> _sin(CampoPropiedad campo) =>
       Map.of(state.errores)..remove(campo);
 
-  void moverMapa(GeoPunto punto) => emit(state.copiar(ubicacion: punto));
+  /// La persona tocó el mapa (o marcó su centro con el lector de pantalla):
+  /// ese punto es la ubicación de la propiedad. La ubicación del dispositivo
+  /// nunca llega por aquí: solo centra el mapa.
+  void marcarPunto(GeoPunto punto) =>
+      emit(state.copiar(ubicacion: punto, puntoMarcado: true));
 
   void cambiarNombre(String v) =>
       emit(state.copiar(nombre: v, errores: _sin(CampoPropiedad.nombre)));

@@ -19,6 +19,15 @@ abstract interface class MapaControladoCampo {
   /// Zoom actual; nulo hasta que el mapa informa su primera cámara.
   ValueListenable<double?> get zoom;
 
+  /// Dónde está el dispositivo, si la persona lo pidió con «Usar mi
+  /// ubicación» (`BotonMiUbicacionCampo`); los mapas del ámbito la dibujan
+  /// como un punto. Vive solo en memoria mientras el mapa está abierto: no
+  /// se guarda ni se envía.
+  ValueListenable<GeoPunto?> get miUbicacion;
+
+  /// Fija [miUbicacion] (para que el mapa la dibuje).
+  void mostrarMiUbicacion(GeoPunto punto);
+
   /// Un nivel más cerca, sin pasar de [AmbitoMapaCampo.zoomMaximo].
   void acercar();
 
@@ -28,6 +37,14 @@ abstract interface class MapaControladoCampo {
   /// Centra el mapa en [punto] con [zoom] (un salto: el destino puede estar
   /// a cientos de kilómetros).
   void irA(GeoPunto punto, double zoom);
+
+  /// Deja a la vista todos los [puntos] dentro de [relleno], sin acercar
+  /// más de [zoomMaximo] (recentrar un mapa a pantalla completa).
+  void encuadrar(
+    List<GeoPunto> puntos, {
+    EdgeInsets relleno = const EdgeInsets.all(40),
+    double zoomMaximo = 16.5,
+  });
 
   /// Conecta un mapa que no es `FlutterMap` (Google Maps): mientras está
   /// conectado, acercar, alejar e [irA] lo mueven a él y no a [controlador].
@@ -45,6 +62,15 @@ abstract interface class MotorMapaCampo {
 
   /// Cambia el zoom sin mover el centro.
   void zoomA(double zoom, {required bool animado});
+
+  /// Deja a la vista todos los [puntos] dentro de [relleno], sin acercar
+  /// más de [zoomMaximo].
+  Future<void> encuadrar(
+    List<GeoPunto> puntos, {
+    required EdgeInsets relleno,
+    required double zoomMaximo,
+    bool animado = false,
+  });
 
   /// Lo llama el ámbito al conectarlo: el motor avisa así cada zoom nuevo.
   set alCambiarZoom(ValueChanged<double>? aviso);
@@ -67,7 +93,8 @@ class AmbitoMapaCampo extends StatefulWidget {
   /// Todo Bolivia a la vista en un teléfono.
   static const double zoomMinimo = 5;
 
-  /// Lo más cerca que llegan las teselas de OpenStreetMap con detalle.
+  /// Lo más cerca que se acerca un mapa: más allá, el lote ya no gana
+  /// detalle.
   static const double zoomMaximo = 18;
 
   /// El ámbito más cercano, o nulo si el mapa no está dentro de uno.
@@ -86,6 +113,12 @@ class _AmbitoMapaCampoState extends State<AmbitoMapaCampo>
 
   @override
   final ValueNotifier<double?> zoom = ValueNotifier(null);
+
+  @override
+  final ValueNotifier<GeoPunto?> miUbicacion = ValueNotifier(null);
+
+  @override
+  void mostrarMiUbicacion(GeoPunto punto) => miUbicacion.value = punto;
 
   late final AnimationController _animacion = AnimationController(
     vsync: this,
@@ -123,6 +156,7 @@ class _AmbitoMapaCampoState extends State<AmbitoMapaCampo>
     _eventos.cancel();
     _animacion.dispose();
     zoom.dispose();
+    miUbicacion.dispose();
     controlador.dispose();
     super.dispose();
   }
@@ -199,6 +233,29 @@ class _AmbitoMapaCampoState extends State<AmbitoMapaCampo>
     _animacion.stop();
     _zoomAnimado = null;
     controlador.move(LatLng(punto.latitud, punto.longitud), limitado);
+  }
+
+  @override
+  void encuadrar(
+    List<GeoPunto> puntos, {
+    EdgeInsets relleno = const EdgeInsets.all(40),
+    double zoomMaximo = 16.5,
+  }) {
+    if (puntos.isEmpty) return;
+    if (_motor case final motor?) {
+      motor.encuadrar(puntos, relleno: relleno, zoomMaximo: zoomMaximo);
+      return;
+    }
+    if (_camara == null) return;
+    _animacion.stop();
+    _zoomAnimado = null;
+    controlador.fitCamera(
+      CameraFit.coordinates(
+        coordinates: [for (final p in puntos) LatLng(p.latitud, p.longitud)],
+        padding: relleno,
+        maxZoom: zoomMaximo,
+      ),
+    );
   }
 
   @override

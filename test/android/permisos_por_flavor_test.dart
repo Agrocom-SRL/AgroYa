@@ -3,8 +3,10 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Permisos por flavor (docs/seguridad/permisos.md). Google Play penaliza los
-/// permisos declarados y no usados: el cliente no usa ubicación, linterna ni
-/// avisos locales, y esos permisos viven solo en `src/operador`. Lee los
+/// permisos declarados y no usados: el cliente no usa linterna ni avisos
+/// locales, y esos permisos viven solo en `src/operador`. La ubicación
+/// mientras se usa la declaran los dos flavors («Usar mi ubicación»), nunca
+/// en segundo plano. Lee los
 /// manifiestos fuente (el fusionado depende de los plugins y de un build).
 void main() {
   String leer(String ruta) => File(ruta).readAsStringSync();
@@ -55,15 +57,21 @@ void main() {
     expect(principal, isNot(contains('android.hardware.camera.flash')));
   });
 
-  test('el cliente no declara ubicación en ningún manifest fuente', () {
-    for (final permiso in ubicacion) {
-      expect(principal, isNot(contains(permiso)));
-      expect(declarados(cliente), isNot(contains(permiso)));
-    }
-  });
+  test(
+    'el cliente declara ubicación solo mientras se usa, en su source set',
+    () {
+      for (final permiso in ubicacion) {
+        expect(principal, isNot(contains(permiso)));
+      }
+      expect(declarados(cliente), {
+        'android.permission.ACCESS_COARSE_LOCATION',
+        'android.permission.ACCESS_FINE_LOCATION',
+      });
+    },
+  );
 
   test('el cliente no declara linterna ni avisos locales', () {
-    expect(declarados(cliente), isEmpty);
+    expect(declarados(cliente).difference(ubicacion), isEmpty);
     expect(cliente, isNot(contains('android.hardware.camera.flash')));
     expect(
       quitados(cliente),
@@ -154,15 +162,14 @@ void main() {
       expect(valores, ['remote-notification']);
     });
 
-    test(
-      'el texto de ubicación declara también el uso puntual del auxilio',
-      () {
-        expect(
-          valor('NSLocationWhenInUseUsageDescription'),
-          contains('auxilio'),
-        );
-      },
-    );
+    test('el texto de ubicación sirve a las dos apps y dice que la '
+        'posición no sale del teléfono', () {
+      final texto = valor('NSLocationWhenInUseUsageDescription')!;
+      expect(texto, isNot(startsWith('AgroYa Operador')));
+      expect(texto, contains('Usar mi ubicación'));
+      expect(texto, contains('solo en este teléfono'));
+      expect(texto, isNot(contains('auxilio')));
+    });
 
     test(
       'el manifiesto de privacidad existe, no rastrea y está en el proyecto',

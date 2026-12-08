@@ -5,6 +5,7 @@ import '../../../../ui/paleta_campo.dart';
 import '../../../../ui/tokens_campo.dart';
 import '../../../dominio/dominio.dart';
 import '../../../ui/ambito_mapa_campo.dart';
+import '../../../ui/capa_mapa_campo.dart';
 import '../../../ui/mapa_expandible_campo.dart';
 import '../../../ui/mapa_lote.dart';
 import '../../../../ubicacion/domain/servicio_ubicacion.dart';
@@ -96,6 +97,9 @@ class MapaLoteCompletoPantalla extends StatelessWidget {
                           const Spacer(),
                           Column(
                             children: [
+                              BotonCapaMapaCampo(lado: lado),
+                              if (ConfiguracionMapa.usaGoogle())
+                                const SizedBox(height: EspaciadoCampo.s),
                               ControlesZoomMapaCampo(lado: lado),
                               const SizedBox(height: EspaciadoCampo.s),
                               Builder(

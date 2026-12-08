@@ -6,7 +6,7 @@
 # es la única capa que sigue de pie cuando no hay nadie mirando la
 # pantalla. Lista negra explícita: lo que no está acá, pasa.
 #
-# Mismo mecanismo que `.claude/hooks/guardarrail-bash.sh` de `agrocom-api`
+# Mismo mecanismo que `.claude/hooks/guardarrail-bash.sh` de `agroya-web`
 # (ver ese archivo para el detalle de cada decisión de diseño) — acá solo lo
 # específico de este repo: sin Docker/Postgres/artisan, con Android/`drift`.
 #
@@ -100,9 +100,9 @@ if coincide '\bgit[[:space:]]+push\b'; then
     coincide '(--force([[:space:]]|$)|[[:space:]]-f([[:space:]]|$))' && ! coincide '--force-with-lease' &&
         decidir deny 'git push --force reescribe historia ya publicada en GitHub. Si de verdad hace falta, lo hace el usuario a mano.'
     coincide '\bpush\b[^;&|]*\b(master|develop)\b' &&
-        decidir deny 'Push directo a master/develop. GitFlow simplificado: todo entra por PR desde una rama feature/*.'
+        decidir deny 'Push directo a master/develop. GitFlow simplificado: todo entra por PR desde una rama feature/*, fix/* o bugfix/*.'
     { [ "$rama" = "master" ] || [ "$rama" = "develop" ]; } &&
-        decidir deny "Estás parado en $rama y este push iría directo a la rama base. Creá una rama feature/* primero."
+        decidir deny "Estás parado en $rama y este push iría directo a la rama base. Creá una rama feature/*, fix/* o bugfix/* primero."
 fi
 
 # AGROCOM_SESION_HEADLESS la pone bin/ciclo (ver sesion() en ese script) en
@@ -135,7 +135,7 @@ if coincide '\bgit[[:space:]]+commit\b'; then
     [ "$rama" = "master" ] &&
         decidir deny 'Commit directo sobre master. master solo recibe merges de develop por PR.'
     [ "$rama" = "develop" ] &&
-        decidir ask 'Estás en develop. La convención del repo es commitear en una rama feature/* y entrar por PR. ¿Confirmás el commit directo?'
+        decidir ask 'Estás en develop. La convención del repo es commitear en una rama feature/*, fix/* o bugfix/* y entrar por PR. ¿Confirmás el commit directo?'
 fi
 
 # --- Base de datos local (drift) --------------------------------------
