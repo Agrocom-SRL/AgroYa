@@ -178,6 +178,7 @@ class DependenciasCliente {
     Duration? latencia,
     SelectorImagen? selectorImagen,
     PreparadorFoto? preparadorFoto,
+    PuenteSocket Function(BusDeCambios bus)? crearPuenteSocket,
   }) {
     almacen ??= AlmacenDemoCliente(respuestasAutomaticas: primerUso);
     final solicitud = latencia == null
@@ -190,6 +191,7 @@ class DependenciasCliente {
         ? PropiedadesDemo(solicitud, almacen: almacen)
         : PropiedadesDemo(solicitud, almacen: almacen, latencia: latencia);
     return DependenciasCliente(
+      crearPuenteSocket: crearPuenteSocket,
       // Sin latencia (la app demo) el operador adjudicado lleva un avatar de
       // relleno en el contrato y el chat; nunca antes de adjudicar.
       solicitudes: solicitudesDemo,

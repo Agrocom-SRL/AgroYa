@@ -134,6 +134,7 @@ class _ShellClienteState extends State<ShellCliente> {
   /// revisa avisos al frente; la demo y las pruebas no.
   AlertasClienteCubit? _alertas;
   StreamSubscription<void>? _bandejaCambio;
+  PuenteSocket? _socket;
 
   @override
   void initState() {
@@ -142,7 +143,8 @@ class _ShellClienteState extends State<ShellCliente> {
     // push. No bloquea ni falla la entrada.
     unawaited(context.read<RegistroPush?>()?.alIniciarSesion());
     // Canal en vivo (si hay configuración): avisa cambios por el bus.
-    unawaited(context.read<PuenteSocket?>()?.iniciar());
+    _socket = context.read<PuenteSocket?>();
+    unawaited(_socket?.iniciar());
     final avisos = context.read<AvisosDeLaCuenta?>();
     final presentador = avisos?.presentador;
     final puente = context.read<BusDeCambios?>();
@@ -163,6 +165,7 @@ class _ShellClienteState extends State<ShellCliente> {
 
   @override
   void dispose() {
+    unawaited(_socket?.detener());
     unawaited(_bandejaCambio?.cancel());
     unawaited(_alertas?.close());
     _inicio.close();

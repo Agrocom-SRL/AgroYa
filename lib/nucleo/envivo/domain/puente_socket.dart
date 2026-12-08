@@ -86,8 +86,9 @@ class PuenteSocket {
 
   /// Cierre de sesión o de cuenta: desuscribe y cierra.
   Future<void> detener() async {
-    await _eventos?.cancel();
-    await _estados?.cancel();
+    // Sin esperar: la cancelación de un stream broadcast puede no completar.
+    unawaited(_eventos?.cancel());
+    unawaited(_estados?.cancel());
     _eventos = null;
     _estados = null;
     final c = _canalUsuario;

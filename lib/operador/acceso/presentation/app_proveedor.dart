@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:agroya/l10n/app_localizations.dart';
 import 'package:agroya/l10n/app_localizations_es.dart';
 import 'package:agroya/nucleo/camara/selector_imagen.dart';
+import 'package:agroya/nucleo/notificaciones/presentation/proveedor_bus_de_cambios.dart';
 import 'package:agroya/nucleo/ui/paleta_campo.dart';
 import 'package:agroya/nucleo/ui/tema_visual/tema_visual_app.dart';
 import 'package:agroya/operador/di/dependencias_proveedor.dart';
@@ -65,7 +66,10 @@ class AppProveedor extends StatelessWidget {
             theme: tema.claro,
             darkTheme: tema.oscuro,
             themeMode: tema.modo,
-            builder: (context, child) => proveedor.proveer(child: child!),
+            builder: (context, child) => ProveedorBusDeCambios(
+              crearPuente: proveedor.crearPuenteSocket,
+              child: proveedor.proveer(child: child!),
+            ),
             home: Builder(
               builder: (context) => PuertaAcceso(
                 conPortada: true,

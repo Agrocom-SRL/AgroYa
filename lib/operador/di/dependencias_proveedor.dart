@@ -2,6 +2,8 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:agroya/nucleo/camara/selector_imagen.dart';
+import 'package:agroya/nucleo/envivo/domain/puente_socket.dart';
+import 'package:agroya/nucleo/notificaciones/domain/bus_de_cambios.dart';
 import 'package:agroya/nucleo/evidencias/compresor_adaptativo.dart';
 import 'package:agroya/nucleo/auth/bloqueo_biometrico.dart';
 import 'package:agroya/nucleo/auth/cuenta/data/cuenta_seguridad_demo.dart';
@@ -72,6 +74,7 @@ class DependenciasProveedor {
     this.bandeja,
     this.soporte,
     this.reclamos,
+    this.crearPuenteSocket,
   }) : cuenta = cuenta ?? CuentaProveedorDemo(),
        permisos = permisos ?? GestorPermisosEnMemoria(),
        seguridad = seguridad ?? CuentaSeguridadDemo(),
@@ -122,6 +125,7 @@ class DependenciasProveedor {
     required LegalRepositorio legal,
     CuentaSeguridadRepositorio? seguridad,
     UbicacionesRed? ubicaciones,
+    PuenteSocket Function(BusDeCambios bus)? crearPuenteSocket,
   }) => DependenciasProveedor(
     negociacion: negociacion,
     contratos: DependenciasContratos.red(http, ubicaciones: ubicaciones),
@@ -145,6 +149,7 @@ class DependenciasProveedor {
     permisos: GestorPermisosPlataforma(),
     seguridad: seguridad,
     legal: legal,
+    crearPuenteSocket: crearPuenteSocket,
   );
 
   final DependenciasNegociacion negociacion;
@@ -182,6 +187,10 @@ class DependenciasProveedor {
   /// Registra el token de push al entrar y lo retira al salir. Sin
   /// configuración de Firebase (demo, pruebas) no hace nada.
   final RegistroPush registroPush;
+
+  /// Canal en vivo de la sesión; solo la app real lo arma (sin él, demo y
+  /// pruebas siguen con la consulta periódica).
+  final PuenteSocket Function(BusDeCambios bus)? crearPuenteSocket;
 
   /// Estado de aprobación, documentos y disponibilidad (ADR 0024).
   final CuentaProveedorRepositorio cuenta;
