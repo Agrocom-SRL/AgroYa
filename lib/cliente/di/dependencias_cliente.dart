@@ -80,6 +80,9 @@ import '../red/fuente_solicitudes.dart';
 import '../chat/data/chat_demo.dart';
 import '../chat/data/chat_red.dart';
 import '../chat/domain/chat_repositorio.dart';
+import '../verificacion/data/verificacion_demo.dart';
+import '../verificacion/data/verificacion_red.dart';
+import '../verificacion/domain/verificacion_repositorio.dart';
 import '../solicitar/data/solicitud_demo.dart';
 import '../solicitar/data/solicitud_red.dart';
 import '../solicitar/domain/solicitud_repositorio.dart';
@@ -129,13 +132,15 @@ class DependenciasCliente {
     CuentaSeguridadRepositorio? seguridad,
     GestorPermisos? permisos,
     LegalRepositorio? legal,
+    VerificacionRepositorio? verificacion,
   }) : propiedades =
            propiedades ?? PropiedadesDemo(solicitud, latencia: Duration.zero),
        _cultivos = cultivos,
        conectividad = conectividad ?? ConectividadFalsa(),
        seguridad = seguridad ?? CuentaSeguridadDemo(),
        permisos = permisos ?? GestorPermisosEnMemoria(),
-       legal = legal ?? LegalDemo();
+       legal = legal ?? LegalDemo(),
+       verificacion = verificacion ?? VerificacionDemo();
 
   /// Repositorios en memoria con datos ficticios (`MODO_DEMO`, ADR 0010).
   ///
@@ -306,6 +311,7 @@ class DependenciasCliente {
       seguridad: CuentaSeguridadRed(api: api, tokenStore: tokenStore),
       permisos: GestorPermisosPlataforma(),
       legal: LegalRed(api),
+      verificacion: VerificacionRed(marketplace),
     );
   }
 
@@ -379,6 +385,10 @@ class DependenciasCliente {
   /// (`GET /api/legal/vigentes`); en demo y pruebas, las de [LegalDemo].
   final LegalRepositorio legal;
 
+  /// Verificación de identidad (selfie y documento): `GET /api/verificacion`
+  /// y sus dos `PUT`; en demo y pruebas, en memoria.
+  final VerificacionRepositorio verificacion;
+
   /// Desbloqueo con huella o rostro (ADR 0026). Solo en la app real: la demo
   /// no guarda sesión.
   final BloqueoBiometrico? bloqueo;
@@ -413,6 +423,7 @@ class DependenciasCliente {
       RepositoryProvider<CuentaSeguridadRepositorio>.value(value: seguridad),
       RepositoryProvider<GestorPermisos>.value(value: permisos),
       RepositoryProvider<LegalRepositorio>.value(value: legal),
+      RepositoryProvider<VerificacionRepositorio>.value(value: verificacion),
       RepositoryProvider<FotosTerrenoRepositorio>.value(value: fotosTerreno),
       RepositoryProvider<PreparadorFoto>.value(value: preparadorFoto),
       if (avisos != null)
