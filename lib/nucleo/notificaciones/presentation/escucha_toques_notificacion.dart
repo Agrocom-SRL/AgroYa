@@ -2,18 +2,28 @@ import 'dart:async';
 
 import 'package:flutter/widgets.dart';
 
+import '../domain/bus_de_cambios.dart';
 import '../domain/destino_aviso.dart';
+import '../domain/fuente_de_push.dart';
+import '../domain/manejador_de_push.dart';
 import '../notificador_local.dart';
 
 /// Atiende el toque de una notificación del sistema: con la app abierta, en
 /// segundo plano o lanzada desde la notificación. Va dentro de la navegación
 /// (ya con sesión), así el destino se abre sobre la pantalla en que está la
 /// persona. Sin [control] (demo y pruebas) no hace nada.
+///
+/// Con [fuentePush] y [bus] también atiende los push: con la app abierta
+/// publican el cambio en el bus y, al tocarlos (en segundo plano o con la app
+/// lanzada desde el push, una sola vez), abren el mismo destino que el aviso
+/// local.
 class EscuchaToquesNotificacion extends StatefulWidget {
   const EscuchaToquesNotificacion({
     required this.control,
     required this.alTocar,
     required this.child,
+    this.fuentePush,
+    this.bus,
     super.key,
   });
 
@@ -22,6 +32,8 @@ class EscuchaToquesNotificacion extends StatefulWidget {
   /// Abre el destino; se llama con la navegación ya montada.
   final void Function(DestinoAviso destino) alTocar;
   final Widget child;
+  final FuenteDePush? fuentePush;
+  final BusDeCambios? bus;
 
   @override
   State<EscuchaToquesNotificacion> createState() =>
@@ -30,10 +42,19 @@ class EscuchaToquesNotificacion extends StatefulWidget {
 
 class _EscuchaToquesNotificacionState extends State<EscuchaToquesNotificacion> {
   StreamSubscription<String>? _suscripcion;
+  StreamSubscription<DestinoAviso>? _suscripcionPush;
+  ManejadorDePush? _manejador;
 
   @override
   void initState() {
     super.initState();
+    final fuente = widget.fuentePush;
+    final bus = widget.bus;
+    if (fuente != null && bus != null) {
+      final manejador = _manejador = ManejadorDePush(fuente: fuente, bus: bus);
+      _suscripcionPush = manejador.toques.listen(_abrir);
+      unawaited(manejador.iniciar());
+    }
     final control = widget.control;
     if (control == null) return;
     _suscripcion = control.toques.listen(_atender);
@@ -51,7 +72,10 @@ class _EscuchaToquesNotificacionState extends State<EscuchaToquesNotificacion> {
   }
 
   void _atender(String carga) {
-    final destino = DestinoAviso.deCarga(carga);
+    _abrir(DestinoAviso.deCarga(carga));
+  }
+
+  void _abrir(DestinoAviso? destino) {
     if (destino == null || !mounted) return;
     widget.alTocar(destino);
   }
@@ -59,6 +83,8 @@ class _EscuchaToquesNotificacionState extends State<EscuchaToquesNotificacion> {
   @override
   void dispose() {
     unawaited(_suscripcion?.cancel());
+    unawaited(_suscripcionPush?.cancel());
+    unawaited(_manejador?.detener());
     super.dispose();
   }
 

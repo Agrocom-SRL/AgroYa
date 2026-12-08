@@ -10,7 +10,10 @@ import 'package:agroya/nucleo/ubicacion/data/ubicaciones_red.dart';
 import 'package:agroya/nucleo/notificaciones/data/almacenes_locales.dart';
 import 'package:agroya/nucleo/notificaciones/data/bandeja_red.dart';
 import 'package:agroya/nucleo/notificaciones/domain/aviso.dart';
+import 'package:agroya/nucleo/entorno/config_firebase.dart';
+import 'package:agroya/nucleo/notificaciones/domain/fuente_de_push.dart';
 import 'package:agroya/nucleo/notificaciones/domain/presentador_avisos.dart';
+import 'package:agroya/nucleo/notificaciones/push/fuente_de_push_firebase.dart';
 import 'package:agroya/nucleo/notificaciones/notificador_local.dart';
 import 'package:agroya/nucleo/permisos/data/gestor_permisos_plataforma.dart';
 import 'package:agroya/nucleo/permisos/domain/permiso.dart';
@@ -28,6 +31,7 @@ class DependenciasNegociacion {
     this.avisador,
     this.notificador,
     this.permisos,
+    this.fuentePush,
   });
 
   /// Datos ficticios en memoria (`MODO_DEMO`, ADR 0010).
@@ -72,6 +76,8 @@ class DependenciasNegociacion {
         presentados: AvisosPresentadosLocal(),
       ),
       avisador: avisador,
+      // Sin las claves de Firebase en el entorno la fuente es nula.
+      fuentePush: FuenteDePushFirebase.segun(ConfigFirebase.operador),
     );
   }
 
@@ -96,6 +102,9 @@ class DependenciasNegociacion {
   /// Pide los permisos con su explicación previa (ADR 0026). Sin él (demo y
   /// pruebas), el aviso del sistema sale directo por [notificador].
   final GestorPermisos? permisos;
+
+  /// Los push del servidor; sin ella (demo y pruebas) no hay push.
+  final FuenteDePush? fuentePush;
 
   List<RepositoryProvider<Object>> get proveedores => [
     RepositoryProvider<DependenciasNegociacion>.value(value: this),

@@ -274,8 +274,11 @@ class _ShellClienteState extends State<ShellCliente> {
       ),
     );
     final alertas = _alertas;
+    final avisosCuenta = context.read<AvisosDeLaCuenta?>();
     return EscuchaToquesNotificacion(
-      control: context.read<AvisosDeLaCuenta?>()?.control,
+      control: avisosCuenta?.control,
+      fuentePush: avisosCuenta?.fuentePush,
+      bus: context.read<BusDeCambios?>(),
       alTocar: _abrirDestino,
       child: alertas == null
           ? navegacion

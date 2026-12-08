@@ -1,8 +1,8 @@
-import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 
 import '../../entorno/config_firebase.dart';
 import '../domain/fuente_token_push.dart';
+import 'inicio_firebase.dart';
 
 /// Token de push desde Firebase Messaging. Firebase se inicia al primer uso
 /// con las opciones de [ConfigFirebase], sin archivo nativo.
@@ -16,24 +16,10 @@ class FuenteTokenPushFirebase implements FuenteTokenPush {
       : const FuenteTokenPushNula();
 
   final ConfigFirebase _config;
-  Future<FirebaseApp>? _inicio;
+  late final InicioFirebase _inicio = InicioFirebase.de(_config);
 
   Future<FirebaseMessaging> _mensajeria() async {
-    final inicio = _inicio ??= Firebase.initializeApp(
-      options: FirebaseOptions(
-        apiKey: _config.apiKey,
-        appId: _config.appId,
-        messagingSenderId: _config.messagingSenderId,
-        projectId: _config.projectId,
-      ),
-    );
-    try {
-      await inicio;
-    } on Object {
-      // Un inicio fallido no queda guardado: el próximo uso reintenta.
-      _inicio = null;
-      rethrow;
-    }
+    await _inicio.asegurar();
     return FirebaseMessaging.instance;
   }
 
