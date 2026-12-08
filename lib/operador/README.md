@@ -11,3 +11,4 @@ Una carpeta por función; cada una con `presentation/`, `domain/` y `data/` (ADR
 - `cuenta/`: estado de la cuenta, disponibilidad y documentos.
 - `dron/`: alta y gestión de los drones.
 - `perfil/`: perfil del proveedor, calificaciones y actividad.
+- Ayuda y soporte (tickets y canales de contacto): vive en `lib/nucleo/soporte/` porque lo usan las dos apps; el perfil muestra el grupo «Ayuda» y `di/dependencias_proveedor.dart` registra `SoporteRepositorio`.

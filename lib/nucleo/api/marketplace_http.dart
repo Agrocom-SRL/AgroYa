@@ -66,6 +66,34 @@ class MarketplaceHttp {
     return _mapa(r.data);
   });
 
+  /// Sube varios archivos (multipart) bajo el mismo campo, como
+  /// `capturas[]` de un ticket de soporte, con sus campos de texto.
+  Future<Map<String, dynamic>> subirVarios(
+    String ruta, {
+    required Map<String, Object?> campos,
+    required String campoArchivos,
+    required List<List<int>> archivos,
+    String extension = 'jpg',
+  }) => proteger(() async {
+    final formulario = FormData();
+    for (final e in campos.entries) {
+      if (e.value != null) formulario.fields.add(MapEntry(e.key, '${e.value}'));
+    }
+    for (var i = 0; i < archivos.length; i++) {
+      formulario.files.add(
+        MapEntry(
+          campoArchivos,
+          MultipartFile.fromBytes(
+            archivos[i],
+            filename: 'captura-$i.$extension',
+          ),
+        ),
+      );
+    }
+    final r = await _api.post(ruta, data: formulario);
+    return _mapa(r.data);
+  });
+
   /// Ejecuta [llamada] y convierte cualquier [ApiExcepcion] en la falla de
   /// dominio equivalente. Las fallas de dominio ya traducidas pasan intactas.
   static Future<T> proteger<T>(Future<T> Function() llamada) async {

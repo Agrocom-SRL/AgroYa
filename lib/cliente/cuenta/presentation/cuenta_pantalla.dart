@@ -207,6 +207,10 @@ class _CuentaPantallaState extends State<CuentaPantalla> {
                         ],
                       ),
                       if (widget.alCerrarSesion != null) ...[
+                        if (GrupoAyudaPerfil.disponible(context)) ...[
+                          const SizedBox(height: EspaciadoCampo.xl),
+                          const GrupoAyudaPerfil(),
+                        ],
                         const SizedBox(height: EspaciadoCampo.xl),
                         GrupoPrivacidadPerfil(alCerrarSesion: _salir),
                         const SizedBox(height: EspaciadoCampo.xl),

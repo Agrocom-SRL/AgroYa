@@ -19,6 +19,11 @@ class LegalDemo implements LegalRepositorio {
       url: 'https://drones.agrocom.com.bo/privacidad',
     ),
     edadMinima: 18,
+    contacto: ContactoSoporte(
+      correo: 'soporte@agrocom.com.bo',
+      telefono: '+591 2 2400000',
+      whatsapp: '+591 70000000',
+    ),
   );
 
   /// Las que la demo devuelve con un `422 version_legal_desactualizada`

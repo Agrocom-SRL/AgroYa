@@ -8,6 +8,9 @@ import 'package:agroya/nucleo/auth/cuenta/data/cuenta_seguridad_demo.dart';
 import 'package:agroya/nucleo/auth/cuenta/domain/cuenta_seguridad.dart';
 import 'package:agroya/nucleo/legal/data/legal_demo.dart';
 import 'package:agroya/nucleo/legal/domain/legal.dart';
+import 'package:agroya/nucleo/soporte/data/soporte_demo.dart';
+import 'package:agroya/nucleo/soporte/data/soporte_red.dart';
+import 'package:agroya/nucleo/soporte/domain/soporte.dart';
 import 'package:agroya/nucleo/notificaciones/push/dispositivos_push_repositorio.dart';
 import 'package:agroya/nucleo/permisos/data/gestor_permisos_plataforma.dart';
 import 'package:agroya/nucleo/permisos/domain/permiso.dart';
@@ -63,6 +66,7 @@ class DependenciasProveedor {
     this.contrasena,
     this.datosPersonales,
     this.bandeja,
+    this.soporte,
   }) : ubicacion = ubicacion ?? ServicioUbicacionDemo(),
        cuenta = cuenta ?? CuentaProveedorDemo(),
        permisos = permisos ?? GestorPermisosEnMemoria(),
@@ -85,6 +89,7 @@ class DependenciasProveedor {
     fotoPerfil: FotoPerfilDemo(),
     contrasena: ContrasenaDemo(),
     bandeja: BandejaDemo(),
+    soporte: SoporteDemo(app: 'operador'),
     datosPersonales: DatosPersonalesDemo(
       const DatosPersonales(
         nombre: 'Mamani Agroservicios',
@@ -120,6 +125,7 @@ class DependenciasProveedor {
     datosPersonales: const DatosPersonalesRed(),
     contrasena: ContrasenaRed(http),
     bandeja: BandejaRed(http),
+    soporte: SoporteRed(http),
     preparadorFoto: PreparadorFoto(
       SelectorImagenImagePicker(),
       CompresorEvidenciaAdaptativo(),
@@ -147,6 +153,10 @@ class DependenciasProveedor {
 
   /// Notificaciones recibidas (mensajes y avisos del sistema).
   final BandejaRepositorio? bandeja;
+
+  /// «Ayuda y soporte» y los tickets (ADR 0057); sin él, el Perfil no
+  /// ofrece el grupo «Ayuda».
+  final SoporteRepositorio? soporte;
 
   /// Edición única de datos personales y solicitud de cambio; sin él (o con
   /// `disponible` falso) Ajustes no ofrece la fila.
@@ -189,6 +199,8 @@ class DependenciasProveedor {
       RepositoryProvider<ContrasenaRepositorio>.value(value: contrasena!),
     if (bandeja != null)
       RepositoryProvider<BandejaRepositorio>.value(value: bandeja!),
+    if (soporte != null)
+      RepositoryProvider<SoporteRepositorio>.value(value: soporte!),
     if (datosPersonales != null)
       RepositoryProvider<DatosPersonalesRepositorio>.value(
         value: datosPersonales!,

@@ -4,6 +4,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:agroya/l10n/app_localizations.dart';
 import 'package:agroya/nucleo/flavor.dart';
 import 'package:agroya/nucleo/marketplace/ui/marketplace_ui.dart';
+import 'package:agroya/nucleo/soporte/domain/soporte.dart';
+import 'package:agroya/nucleo/soporte/presentation/ticket_detalle_pantalla.dart';
 import 'package:agroya/nucleo/ui/componentes/componentes_campo.dart';
 import 'package:agroya/nucleo/ui/paleta_campo.dart';
 import 'package:agroya/nucleo/ui/tema_campo.dart';
@@ -180,7 +182,10 @@ class _Lista extends StatelessWidget {
                                 _Fila(
                                   aviso: grupo.avisos[i],
                                   ahora: ahora,
-                                  alToque: () => cubit.abrir(grupo.avisos[i]),
+                                  alToque: () {
+                                    cubit.abrir(grupo.avisos[i]);
+                                    _abrirDestino(context, grupo.avisos[i]);
+                                  },
                                 ),
                               ],
                             ],
@@ -202,6 +207,19 @@ class _Lista extends StatelessWidget {
                 ),
         ),
       ],
+    );
+  }
+
+  /// El aviso `ticket_respondido` (`recurso_tipo` `ticket`) abre la
+  /// conversación del ticket; el resto solo se marca como leído.
+  static void _abrirDestino(BuildContext context, Notificacion aviso) {
+    final destino = aviso.destino;
+    if (destino == null || destino.tipo != 'ticket') return;
+    if (context.read<SoporteRepositorio?>() == null) return;
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => TicketDetallePantalla(ticketId: destino.id),
+      ),
     );
   }
 

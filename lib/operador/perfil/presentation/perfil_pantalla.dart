@@ -311,6 +311,10 @@ class _Contenido extends StatelessWidget {
                     ],
                   ),
                   if (alSalir != null) ...[
+                    if (GrupoAyudaPerfil.disponible(context)) ...[
+                      const SizedBox(height: EspaciadoCampo.xl),
+                      const GrupoAyudaPerfil(),
+                    ],
                     const SizedBox(height: EspaciadoCampo.xl),
                     GrupoPrivacidadPerfil(
                       alCerrarSesion: () => _salir(context),

@@ -11524,6 +11524,593 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Escribe un año de cuatro cifras.'**
   String get proveedorDronPonerNumeroValido;
+
+  /// No description provided for @soporteTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Ayuda y soporte'**
+  String get soporteTitulo;
+
+  /// No description provided for @soporteGrupoAyuda.
+  ///
+  /// In es, this message translates to:
+  /// **'Ayuda'**
+  String get soporteGrupoAyuda;
+
+  /// No description provided for @soporteFilaDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Escríbenos o revisa tus tickets'**
+  String get soporteFilaDetalle;
+
+  /// No description provided for @soporteIntro.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Necesitas ayuda? Cuéntanos qué pasa y te respondemos desde esta misma app.'**
+  String get soporteIntro;
+
+  /// No description provided for @soporteEscribir.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribir a soporte'**
+  String get soporteEscribir;
+
+  /// No description provided for @soporteMisTickets.
+  ///
+  /// In es, this message translates to:
+  /// **'Mis tickets'**
+  String get soporteMisTickets;
+
+  /// No description provided for @soporteMisTicketsDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Tus consultas y las respuestas de soporte'**
+  String get soporteMisTicketsDetalle;
+
+  /// No description provided for @soporteOtrosCanales.
+  ///
+  /// In es, this message translates to:
+  /// **'Otros canales'**
+  String get soporteOtrosCanales;
+
+  /// No description provided for @soporteCanalCorreo.
+  ///
+  /// In es, this message translates to:
+  /// **'Correo'**
+  String get soporteCanalCorreo;
+
+  /// No description provided for @soporteCanalTelefono.
+  ///
+  /// In es, this message translates to:
+  /// **'Teléfono'**
+  String get soporteCanalTelefono;
+
+  /// No description provided for @soporteCanalWhatsapp.
+  ///
+  /// In es, this message translates to:
+  /// **'WhatsApp'**
+  String get soporteCanalWhatsapp;
+
+  /// No description provided for @soporteCopiarCanal.
+  ///
+  /// In es, this message translates to:
+  /// **'Copiar {canal}: {valor}'**
+  String soporteCopiarCanal(String canal, String valor);
+
+  /// No description provided for @soporteCopiado.
+  ///
+  /// In es, this message translates to:
+  /// **'Copiado: {valor}'**
+  String soporteCopiado(String valor);
+
+  /// No description provided for @soporteSitioWeb.
+  ///
+  /// In es, this message translates to:
+  /// **'Página de soporte'**
+  String get soporteSitioWeb;
+
+  /// No description provided for @soporteSitioWebDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Preguntas frecuentes y más ayuda en la web'**
+  String get soporteSitioWebDetalle;
+
+  /// No description provided for @soporteSitioNoAbre.
+  ///
+  /// In es, this message translates to:
+  /// **'No pudimos abrir la página. Copiamos la dirección para que la abras tú.'**
+  String get soporteSitioNoAbre;
+
+  /// No description provided for @soporteSinCanales.
+  ///
+  /// In es, this message translates to:
+  /// **'Por ahora, la forma de contactarnos es escribir a soporte desde la app.'**
+  String get soporteSinCanales;
+
+  /// No description provided for @soporteCanalesSinRed.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin conexión: no pudimos leer los canales de contacto.'**
+  String get soporteCanalesSinRed;
+
+  /// No description provided for @soporteCanalesError.
+  ///
+  /// In es, this message translates to:
+  /// **'No pudimos leer los canales de contacto.'**
+  String get soporteCanalesError;
+
+  /// No description provided for @soporteReintentar.
+  ///
+  /// In es, this message translates to:
+  /// **'Reintentar'**
+  String get soporteReintentar;
+
+  /// No description provided for @soporteNuncaPedimos.
+  ///
+  /// In es, this message translates to:
+  /// **'Soporte nunca te pedirá tu contraseña ni códigos de verificación.'**
+  String get soporteNuncaPedimos;
+
+  /// No description provided for @soporteNuevoTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribir a soporte'**
+  String get soporteNuevoTitulo;
+
+  /// No description provided for @soporteCategoria.
+  ///
+  /// In es, this message translates to:
+  /// **'¿De qué se trata?'**
+  String get soporteCategoria;
+
+  /// No description provided for @soporteCatReclamo.
+  ///
+  /// In es, this message translates to:
+  /// **'Reclamo'**
+  String get soporteCatReclamo;
+
+  /// No description provided for @soporteCatQueja.
+  ///
+  /// In es, this message translates to:
+  /// **'Queja'**
+  String get soporteCatQueja;
+
+  /// No description provided for @soporteCatSugerencia.
+  ///
+  /// In es, this message translates to:
+  /// **'Sugerencia'**
+  String get soporteCatSugerencia;
+
+  /// No description provided for @soporteCatConsulta.
+  ///
+  /// In es, this message translates to:
+  /// **'Consulta'**
+  String get soporteCatConsulta;
+
+  /// No description provided for @soporteCatProblemaTecnico.
+  ///
+  /// In es, this message translates to:
+  /// **'Problema técnico'**
+  String get soporteCatProblemaTecnico;
+
+  /// No description provided for @soporteNotaReclamo.
+  ///
+  /// In es, this message translates to:
+  /// **'Esto es un reclamo a AgroYa. Si es sobre un trabajo concreto, usa «Reportar un problema» dentro de ese trabajo.'**
+  String get soporteNotaReclamo;
+
+  /// No description provided for @soporteCategoriaFalta.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige de qué se trata.'**
+  String get soporteCategoriaFalta;
+
+  /// No description provided for @soporteAsunto.
+  ///
+  /// In es, this message translates to:
+  /// **'Asunto'**
+  String get soporteAsunto;
+
+  /// No description provided for @soporteAsuntoAyuda.
+  ///
+  /// In es, this message translates to:
+  /// **'En pocas palabras, hasta 120 caracteres'**
+  String get soporteAsuntoAyuda;
+
+  /// No description provided for @soporteAsuntoVacio.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe el asunto.'**
+  String get soporteAsuntoVacio;
+
+  /// No description provided for @soporteAsuntoLargo.
+  ///
+  /// In es, this message translates to:
+  /// **'El asunto admite hasta 120 caracteres.'**
+  String get soporteAsuntoLargo;
+
+  /// No description provided for @soporteDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Cuéntanos qué pasó'**
+  String get soporteDetalle;
+
+  /// No description provided for @soporteDetalleAyuda.
+  ///
+  /// In es, this message translates to:
+  /// **'Entre 10 y 2000 caracteres'**
+  String get soporteDetalleAyuda;
+
+  /// No description provided for @soporteDetalleCorto.
+  ///
+  /// In es, this message translates to:
+  /// **'Cuéntanos un poco más: mínimo 10 caracteres.'**
+  String get soporteDetalleCorto;
+
+  /// No description provided for @soporteDetalleLargo.
+  ///
+  /// In es, this message translates to:
+  /// **'El detalle admite hasta 2000 caracteres.'**
+  String get soporteDetalleLargo;
+
+  /// No description provided for @soporteCapturas.
+  ///
+  /// In es, this message translates to:
+  /// **'Capturas (opcional)'**
+  String get soporteCapturas;
+
+  /// No description provided for @soporteCapturasAyuda.
+  ///
+  /// In es, this message translates to:
+  /// **'Hasta {maximo} imágenes. Sirven para mostrarnos lo que ves.'**
+  String soporteCapturasAyuda(int maximo);
+
+  /// No description provided for @soporteAgregarCaptura.
+  ///
+  /// In es, this message translates to:
+  /// **'Agregar captura'**
+  String get soporteAgregarCaptura;
+
+  /// No description provided for @soporteCapturaCamara.
+  ///
+  /// In es, this message translates to:
+  /// **'Tomar una foto'**
+  String get soporteCapturaCamara;
+
+  /// No description provided for @soporteCapturaGaleria.
+  ///
+  /// In es, this message translates to:
+  /// **'Elegir de la galería'**
+  String get soporteCapturaGaleria;
+
+  /// No description provided for @soporteCapturaNumero.
+  ///
+  /// In es, this message translates to:
+  /// **'Captura {numero}'**
+  String soporteCapturaNumero(int numero);
+
+  /// No description provided for @soporteQuitarCaptura.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar la captura {numero}'**
+  String soporteQuitarCaptura(int numero);
+
+  /// No description provided for @soporteFalloMuyPesada.
+  ///
+  /// In es, this message translates to:
+  /// **'La imagen es muy pesada, incluso comprimida. Prueba con otra.'**
+  String get soporteFalloMuyPesada;
+
+  /// No description provided for @soporteFalloSinPermiso.
+  ///
+  /// In es, this message translates to:
+  /// **'AgroYa no puede usar la cámara. Actívala en los ajustes del teléfono o elige una imagen de la galería.'**
+  String get soporteFalloSinPermiso;
+
+  /// No description provided for @soporteFalloSinCamara.
+  ///
+  /// In es, this message translates to:
+  /// **'Este teléfono no tiene cámara. Elige una imagen de la galería.'**
+  String get soporteFalloSinCamara;
+
+  /// No description provided for @soporteFalloLlenas.
+  ///
+  /// In es, this message translates to:
+  /// **'Ya agregaste el máximo de {maximo} capturas.'**
+  String soporteFalloLlenas(int maximo);
+
+  /// No description provided for @soporteFalloOtro.
+  ///
+  /// In es, this message translates to:
+  /// **'No pudimos agregar la imagen. Prueba con otra.'**
+  String get soporteFalloOtro;
+
+  /// No description provided for @soporteEnviar.
+  ///
+  /// In es, this message translates to:
+  /// **'Enviar a soporte'**
+  String get soporteEnviar;
+
+  /// No description provided for @soporteErrorSinRed.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin conexión. Conéctate y vuelve a enviarlo: no guardamos nada hasta entonces.'**
+  String get soporteErrorSinRed;
+
+  /// No description provided for @soporteErrorGeneral.
+  ///
+  /// In es, this message translates to:
+  /// **'No pudimos completar la acción. Vuelve a intentarlo en un momento.'**
+  String get soporteErrorGeneral;
+
+  /// No description provided for @soporteErrorLimite.
+  ///
+  /// In es, this message translates to:
+  /// **'Tienes muchos tickets sin cerrar o enviaste varios seguidos. Cierra alguno o espera un rato.'**
+  String get soporteErrorLimite;
+
+  /// No description provided for @soporteEnviadoTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Mensaje enviado'**
+  String get soporteEnviadoTitulo;
+
+  /// No description provided for @soporteEnviadoDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Soporte lo revisará. Cuando responda, te avisaremos en la campana y verás la respuesta en tu ticket.'**
+  String get soporteEnviadoDetalle;
+
+  /// No description provided for @soporteVerTicket.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver mi ticket'**
+  String get soporteVerTicket;
+
+  /// No description provided for @soporteListo.
+  ///
+  /// In es, this message translates to:
+  /// **'Listo'**
+  String get soporteListo;
+
+  /// No description provided for @soporteListaTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Mis tickets'**
+  String get soporteListaTitulo;
+
+  /// No description provided for @soporteFiltroTodos.
+  ///
+  /// In es, this message translates to:
+  /// **'Todos'**
+  String get soporteFiltroTodos;
+
+  /// No description provided for @soporteEstadoAbierto.
+  ///
+  /// In es, this message translates to:
+  /// **'Abierto'**
+  String get soporteEstadoAbierto;
+
+  /// No description provided for @soporteEstadoEnAtencion.
+  ///
+  /// In es, this message translates to:
+  /// **'En atención'**
+  String get soporteEstadoEnAtencion;
+
+  /// No description provided for @soporteEstadoRespondido.
+  ///
+  /// In es, this message translates to:
+  /// **'Respondido'**
+  String get soporteEstadoRespondido;
+
+  /// No description provided for @soporteEstadoCerrado.
+  ///
+  /// In es, this message translates to:
+  /// **'Cerrado'**
+  String get soporteEstadoCerrado;
+
+  /// No description provided for @soporteListaVacioTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Aún no escribiste a soporte'**
+  String get soporteListaVacioTitulo;
+
+  /// No description provided for @soporteListaVacioDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Cuando lo hagas, tu ticket y su respuesta aparecerán aquí.'**
+  String get soporteListaVacioDetalle;
+
+  /// No description provided for @soporteListaVacioFiltroTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'No hay tickets con este estado'**
+  String get soporteListaVacioFiltroTitulo;
+
+  /// No description provided for @soporteListaVacioFiltroDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Prueba con otro estado o mira todos.'**
+  String get soporteListaVacioFiltroDetalle;
+
+  /// No description provided for @soporteListaError.
+  ///
+  /// In es, this message translates to:
+  /// **'No pudimos cargar tus tickets. Vuelve a intentarlo.'**
+  String get soporteListaError;
+
+  /// No description provided for @soporteListaErrorPagina.
+  ///
+  /// In es, this message translates to:
+  /// **'No pudimos cargar más tickets.'**
+  String get soporteListaErrorPagina;
+
+  /// No description provided for @soporteTicketNumero.
+  ///
+  /// In es, this message translates to:
+  /// **'Ticket n.º {id}'**
+  String soporteTicketNumero(int id);
+
+  /// No description provided for @soporteTicketSemantica.
+  ///
+  /// In es, this message translates to:
+  /// **'{asunto}. {categoria}. {estado}. {cuando}'**
+  String soporteTicketSemantica(
+    String asunto,
+    String categoria,
+    String estado,
+    String cuando,
+  );
+
+  /// No description provided for @soporteDetalleTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu ticket'**
+  String get soporteDetalleTitulo;
+
+  /// No description provided for @soporteDetalleError.
+  ///
+  /// In es, this message translates to:
+  /// **'No pudimos abrir el ticket. Vuelve a intentarlo.'**
+  String get soporteDetalleError;
+
+  /// No description provided for @soporteAutorTu.
+  ///
+  /// In es, this message translates to:
+  /// **'Tú'**
+  String get soporteAutorTu;
+
+  /// No description provided for @soporteAutorSoporte.
+  ///
+  /// In es, this message translates to:
+  /// **'Soporte de AgroYa'**
+  String get soporteAutorSoporte;
+
+  /// No description provided for @soporteMensajeSemantica.
+  ///
+  /// In es, this message translates to:
+  /// **'{autor}, {cuando}: {texto}'**
+  String soporteMensajeSemantica(String autor, String cuando, String texto);
+
+  /// No description provided for @soporteMetaApp.
+  ///
+  /// In es, this message translates to:
+  /// **'Escrito desde la app {app}, versión {version}'**
+  String soporteMetaApp(String app, String version);
+
+  /// No description provided for @soporteMetaAppSinVersion.
+  ///
+  /// In es, this message translates to:
+  /// **'Escrito desde la app {app}'**
+  String soporteMetaAppSinVersion(String app);
+
+  /// No description provided for @soporteAppCliente.
+  ///
+  /// In es, this message translates to:
+  /// **'cliente'**
+  String get soporteAppCliente;
+
+  /// No description provided for @soporteAppOperador.
+  ///
+  /// In es, this message translates to:
+  /// **'operador'**
+  String get soporteAppOperador;
+
+  /// No description provided for @soporteAvisoRespondido.
+  ///
+  /// In es, this message translates to:
+  /// **'Soporte respondió. Escribe aquí si necesitas algo más.'**
+  String get soporteAvisoRespondido;
+
+  /// No description provided for @soporteResponderCampo.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe tu respuesta'**
+  String get soporteResponderCampo;
+
+  /// No description provided for @soporteResponderEnviar.
+  ///
+  /// In es, this message translates to:
+  /// **'Enviar respuesta'**
+  String get soporteResponderEnviar;
+
+  /// No description provided for @soporteResponderVacio.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe algo para responder.'**
+  String get soporteResponderVacio;
+
+  /// No description provided for @soporteCerrarAccion.
+  ///
+  /// In es, this message translates to:
+  /// **'Marcar como resuelto'**
+  String get soporteCerrarAccion;
+
+  /// No description provided for @soporteCerrarTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Cerrar el ticket?'**
+  String get soporteCerrarTitulo;
+
+  /// No description provided for @soporteCerrarAviso.
+  ///
+  /// In es, this message translates to:
+  /// **'Lo das por resuelto. Podrás reabrirlo por un tiempo si el problema sigue.'**
+  String get soporteCerrarAviso;
+
+  /// No description provided for @soporteCerrarConfirmar.
+  ///
+  /// In es, this message translates to:
+  /// **'Cerrar ticket'**
+  String get soporteCerrarConfirmar;
+
+  /// No description provided for @soporteCancelar.
+  ///
+  /// In es, this message translates to:
+  /// **'Cancelar'**
+  String get soporteCancelar;
+
+  /// No description provided for @soporteReabrir.
+  ///
+  /// In es, this message translates to:
+  /// **'Reabrir ticket'**
+  String get soporteReabrir;
+
+  /// No description provided for @soporteCerradoEl.
+  ///
+  /// In es, this message translates to:
+  /// **'Cerrado el {fecha}.'**
+  String soporteCerradoEl(String fecha);
+
+  /// No description provided for @soporteReabribleHasta.
+  ///
+  /// In es, this message translates to:
+  /// **'Puedes reabrirlo hasta el {fecha}.'**
+  String soporteReabribleHasta(String fecha);
+
+  /// No description provided for @soporteYaNoReabrible.
+  ///
+  /// In es, this message translates to:
+  /// **'Pasó el plazo para reabrirlo. Si el problema sigue, escribe un ticket nuevo.'**
+  String get soporteYaNoReabrible;
+
+  /// No description provided for @soporteVerCaptura.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver la captura {numero}'**
+  String soporteVerCaptura(int numero);
+
+  /// No description provided for @soporteCapturaNoCarga.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo cargar la captura'**
+  String get soporteCapturaNoCarga;
+
+  /// No description provided for @soporteCapturaDescripcion.
+  ///
+  /// In es, this message translates to:
+  /// **'Captura {numero}'**
+  String soporteCapturaDescripcion(int numero);
 }
 
 class _AppLocalizationsDelegate

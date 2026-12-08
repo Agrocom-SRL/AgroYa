@@ -10,6 +10,8 @@ import '../../auth/cuenta/presentation/eliminar_cuenta_pantalla.dart';
 import '../../auth/cuenta/presentation/textos_cuenta_seguridad.dart';
 import '../../auth/cuenta/presentation/verificar_telefono_hoja.dart';
 import '../../ui/componentes/fila_accion_campo.dart';
+import '../../soporte/domain/soporte.dart';
+import '../../soporte/presentation/ayuda_soporte_pantalla.dart';
 import '../../ui/paleta_campo.dart';
 import '../datos/domain/datos_personales_repositorio.dart';
 import '../datos/presentation/datos_personales_pantalla.dart';
@@ -124,6 +126,38 @@ class _FilaTelefono extends StatelessWidget {
                 },
         ),
       },
+    );
+  }
+}
+
+/// «Ayuda»: «Ayuda y soporte» (canales de contacto y tickets). Sin
+/// [SoporteRepositorio] en el árbol, la app no lo compuso y no se muestra.
+class GrupoAyudaPerfil extends StatelessWidget {
+  const GrupoAyudaPerfil({super.key});
+
+  /// `true` si el árbol tiene el repositorio de soporte.
+  static bool disponible(BuildContext context) =>
+      context.read<SoporteRepositorio?>() != null;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!disponible(context)) return const SizedBox.shrink();
+    final t = AppLocalizations.of(context);
+    return GrupoFilasCampo(
+      titulo: t.soporteGrupoAyuda,
+      filas: [
+        FilaAjusteCampo(
+          clave: const Key('perfil-ayuda-soporte'),
+          icono: Icons.support_agent_rounded,
+          titulo: t.soporteTitulo,
+          detalle: t.soporteFilaDetalle,
+          alToque: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (_) => const AyudaSoportePantalla(),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

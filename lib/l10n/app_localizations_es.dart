@@ -7073,4 +7073,354 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get proveedorDronPonerNumeroValido =>
       'Escribe un año de cuatro cifras.';
+
+  @override
+  String get soporteTitulo => 'Ayuda y soporte';
+
+  @override
+  String get soporteGrupoAyuda => 'Ayuda';
+
+  @override
+  String get soporteFilaDetalle => 'Escríbenos o revisa tus tickets';
+
+  @override
+  String get soporteIntro =>
+      '¿Necesitas ayuda? Cuéntanos qué pasa y te respondemos desde esta misma app.';
+
+  @override
+  String get soporteEscribir => 'Escribir a soporte';
+
+  @override
+  String get soporteMisTickets => 'Mis tickets';
+
+  @override
+  String get soporteMisTicketsDetalle =>
+      'Tus consultas y las respuestas de soporte';
+
+  @override
+  String get soporteOtrosCanales => 'Otros canales';
+
+  @override
+  String get soporteCanalCorreo => 'Correo';
+
+  @override
+  String get soporteCanalTelefono => 'Teléfono';
+
+  @override
+  String get soporteCanalWhatsapp => 'WhatsApp';
+
+  @override
+  String soporteCopiarCanal(String canal, String valor) {
+    return 'Copiar $canal: $valor';
+  }
+
+  @override
+  String soporteCopiado(String valor) {
+    return 'Copiado: $valor';
+  }
+
+  @override
+  String get soporteSitioWeb => 'Página de soporte';
+
+  @override
+  String get soporteSitioWebDetalle =>
+      'Preguntas frecuentes y más ayuda en la web';
+
+  @override
+  String get soporteSitioNoAbre =>
+      'No pudimos abrir la página. Copiamos la dirección para que la abras tú.';
+
+  @override
+  String get soporteSinCanales =>
+      'Por ahora, la forma de contactarnos es escribir a soporte desde la app.';
+
+  @override
+  String get soporteCanalesSinRed =>
+      'Sin conexión: no pudimos leer los canales de contacto.';
+
+  @override
+  String get soporteCanalesError => 'No pudimos leer los canales de contacto.';
+
+  @override
+  String get soporteReintentar => 'Reintentar';
+
+  @override
+  String get soporteNuncaPedimos =>
+      'Soporte nunca te pedirá tu contraseña ni códigos de verificación.';
+
+  @override
+  String get soporteNuevoTitulo => 'Escribir a soporte';
+
+  @override
+  String get soporteCategoria => '¿De qué se trata?';
+
+  @override
+  String get soporteCatReclamo => 'Reclamo';
+
+  @override
+  String get soporteCatQueja => 'Queja';
+
+  @override
+  String get soporteCatSugerencia => 'Sugerencia';
+
+  @override
+  String get soporteCatConsulta => 'Consulta';
+
+  @override
+  String get soporteCatProblemaTecnico => 'Problema técnico';
+
+  @override
+  String get soporteNotaReclamo =>
+      'Esto es un reclamo a AgroYa. Si es sobre un trabajo concreto, usa «Reportar un problema» dentro de ese trabajo.';
+
+  @override
+  String get soporteCategoriaFalta => 'Elige de qué se trata.';
+
+  @override
+  String get soporteAsunto => 'Asunto';
+
+  @override
+  String get soporteAsuntoAyuda => 'En pocas palabras, hasta 120 caracteres';
+
+  @override
+  String get soporteAsuntoVacio => 'Escribe el asunto.';
+
+  @override
+  String get soporteAsuntoLargo => 'El asunto admite hasta 120 caracteres.';
+
+  @override
+  String get soporteDetalle => 'Cuéntanos qué pasó';
+
+  @override
+  String get soporteDetalleAyuda => 'Entre 10 y 2000 caracteres';
+
+  @override
+  String get soporteDetalleCorto =>
+      'Cuéntanos un poco más: mínimo 10 caracteres.';
+
+  @override
+  String get soporteDetalleLargo => 'El detalle admite hasta 2000 caracteres.';
+
+  @override
+  String get soporteCapturas => 'Capturas (opcional)';
+
+  @override
+  String soporteCapturasAyuda(int maximo) {
+    return 'Hasta $maximo imágenes. Sirven para mostrarnos lo que ves.';
+  }
+
+  @override
+  String get soporteAgregarCaptura => 'Agregar captura';
+
+  @override
+  String get soporteCapturaCamara => 'Tomar una foto';
+
+  @override
+  String get soporteCapturaGaleria => 'Elegir de la galería';
+
+  @override
+  String soporteCapturaNumero(int numero) {
+    return 'Captura $numero';
+  }
+
+  @override
+  String soporteQuitarCaptura(int numero) {
+    return 'Quitar la captura $numero';
+  }
+
+  @override
+  String get soporteFalloMuyPesada =>
+      'La imagen es muy pesada, incluso comprimida. Prueba con otra.';
+
+  @override
+  String get soporteFalloSinPermiso =>
+      'AgroYa no puede usar la cámara. Actívala en los ajustes del teléfono o elige una imagen de la galería.';
+
+  @override
+  String get soporteFalloSinCamara =>
+      'Este teléfono no tiene cámara. Elige una imagen de la galería.';
+
+  @override
+  String soporteFalloLlenas(int maximo) {
+    return 'Ya agregaste el máximo de $maximo capturas.';
+  }
+
+  @override
+  String get soporteFalloOtro =>
+      'No pudimos agregar la imagen. Prueba con otra.';
+
+  @override
+  String get soporteEnviar => 'Enviar a soporte';
+
+  @override
+  String get soporteErrorSinRed =>
+      'Sin conexión. Conéctate y vuelve a enviarlo: no guardamos nada hasta entonces.';
+
+  @override
+  String get soporteErrorGeneral =>
+      'No pudimos completar la acción. Vuelve a intentarlo en un momento.';
+
+  @override
+  String get soporteErrorLimite =>
+      'Tienes muchos tickets sin cerrar o enviaste varios seguidos. Cierra alguno o espera un rato.';
+
+  @override
+  String get soporteEnviadoTitulo => 'Mensaje enviado';
+
+  @override
+  String get soporteEnviadoDetalle =>
+      'Soporte lo revisará. Cuando responda, te avisaremos en la campana y verás la respuesta en tu ticket.';
+
+  @override
+  String get soporteVerTicket => 'Ver mi ticket';
+
+  @override
+  String get soporteListo => 'Listo';
+
+  @override
+  String get soporteListaTitulo => 'Mis tickets';
+
+  @override
+  String get soporteFiltroTodos => 'Todos';
+
+  @override
+  String get soporteEstadoAbierto => 'Abierto';
+
+  @override
+  String get soporteEstadoEnAtencion => 'En atención';
+
+  @override
+  String get soporteEstadoRespondido => 'Respondido';
+
+  @override
+  String get soporteEstadoCerrado => 'Cerrado';
+
+  @override
+  String get soporteListaVacioTitulo => 'Aún no escribiste a soporte';
+
+  @override
+  String get soporteListaVacioDetalle =>
+      'Cuando lo hagas, tu ticket y su respuesta aparecerán aquí.';
+
+  @override
+  String get soporteListaVacioFiltroTitulo => 'No hay tickets con este estado';
+
+  @override
+  String get soporteListaVacioFiltroDetalle =>
+      'Prueba con otro estado o mira todos.';
+
+  @override
+  String get soporteListaError =>
+      'No pudimos cargar tus tickets. Vuelve a intentarlo.';
+
+  @override
+  String get soporteListaErrorPagina => 'No pudimos cargar más tickets.';
+
+  @override
+  String soporteTicketNumero(int id) {
+    return 'Ticket n.º $id';
+  }
+
+  @override
+  String soporteTicketSemantica(
+    String asunto,
+    String categoria,
+    String estado,
+    String cuando,
+  ) {
+    return '$asunto. $categoria. $estado. $cuando';
+  }
+
+  @override
+  String get soporteDetalleTitulo => 'Tu ticket';
+
+  @override
+  String get soporteDetalleError =>
+      'No pudimos abrir el ticket. Vuelve a intentarlo.';
+
+  @override
+  String get soporteAutorTu => 'Tú';
+
+  @override
+  String get soporteAutorSoporte => 'Soporte de AgroYa';
+
+  @override
+  String soporteMensajeSemantica(String autor, String cuando, String texto) {
+    return '$autor, $cuando: $texto';
+  }
+
+  @override
+  String soporteMetaApp(String app, String version) {
+    return 'Escrito desde la app $app, versión $version';
+  }
+
+  @override
+  String soporteMetaAppSinVersion(String app) {
+    return 'Escrito desde la app $app';
+  }
+
+  @override
+  String get soporteAppCliente => 'cliente';
+
+  @override
+  String get soporteAppOperador => 'operador';
+
+  @override
+  String get soporteAvisoRespondido =>
+      'Soporte respondió. Escribe aquí si necesitas algo más.';
+
+  @override
+  String get soporteResponderCampo => 'Escribe tu respuesta';
+
+  @override
+  String get soporteResponderEnviar => 'Enviar respuesta';
+
+  @override
+  String get soporteResponderVacio => 'Escribe algo para responder.';
+
+  @override
+  String get soporteCerrarAccion => 'Marcar como resuelto';
+
+  @override
+  String get soporteCerrarTitulo => '¿Cerrar el ticket?';
+
+  @override
+  String get soporteCerrarAviso =>
+      'Lo das por resuelto. Podrás reabrirlo por un tiempo si el problema sigue.';
+
+  @override
+  String get soporteCerrarConfirmar => 'Cerrar ticket';
+
+  @override
+  String get soporteCancelar => 'Cancelar';
+
+  @override
+  String get soporteReabrir => 'Reabrir ticket';
+
+  @override
+  String soporteCerradoEl(String fecha) {
+    return 'Cerrado el $fecha.';
+  }
+
+  @override
+  String soporteReabribleHasta(String fecha) {
+    return 'Puedes reabrirlo hasta el $fecha.';
+  }
+
+  @override
+  String get soporteYaNoReabrible =>
+      'Pasó el plazo para reabrirlo. Si el problema sigue, escribe un ticket nuevo.';
+
+  @override
+  String soporteVerCaptura(int numero) {
+    return 'Ver la captura $numero';
+  }
+
+  @override
+  String get soporteCapturaNoCarga => 'No se pudo cargar la captura';
+
+  @override
+  String soporteCapturaDescripcion(int numero) {
+    return 'Captura $numero';
+  }
 }
