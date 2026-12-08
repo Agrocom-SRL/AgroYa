@@ -339,7 +339,6 @@ void main() {
       ofertas: OfertasDemo(almacen, latencia: Duration.zero),
       solicitudes: SolicitudesDemo(almacen, latencia: Duration.zero),
       solicitudId: id,
-      intervalo: null,
     );
 
     test('carga las ofertas vigentes en el orden recomendado', () async {
@@ -519,7 +518,6 @@ void main() {
           ofertas: OfertasDemo(automatico, latencia: Duration.zero),
           solicitudes: SolicitudesDemo(automatico, latencia: Duration.zero),
           solicitudId: '4101',
-          intervalo: null,
         );
         await cubit.cargar();
         final oferta = cubit.state.ofertas.firstWhere(
@@ -543,7 +541,6 @@ void main() {
     SeguimientoCubit crear(String id) => SeguimientoCubit(
       solicitudes: SolicitudesDemo(almacen, latencia: Duration.zero),
       solicitudId: id,
-      intervalo: null,
     );
 
     test('en ejecución carga el contrato con su precio acordado', () async {
@@ -642,7 +639,6 @@ void main() {
     ChatCubit crear({String id = '4102'}) => ChatCubit(
       repositorio: ChatDemo(almacen, latencia: Duration.zero),
       solicitudId: id,
-      intervalo: null,
     );
 
     test('carga los mensajes en orden y distingue los propios', () async {
