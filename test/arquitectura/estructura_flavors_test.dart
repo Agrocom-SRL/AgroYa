@@ -17,6 +17,7 @@ const _funciones = <String, Set<String>>{
     'contactos',
     'cuenta',
     'cultivos',
+    'en_vivo',
     'inicio',
     'ofertas',
     'problema',
@@ -24,6 +25,7 @@ const _funciones = <String, Set<String>>{
     'seguimiento',
     'solicitar',
     'solicitudes',
+    'verificacion',
   },
   'operador': {
     'acceso',
