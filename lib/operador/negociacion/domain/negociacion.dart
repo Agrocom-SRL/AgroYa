@@ -1,6 +1,7 @@
 import 'package:decimal/decimal.dart';
 
 import 'package:agroya/nucleo/marketplace/dominio/dominio.dart';
+import 'package:agroya/nucleo/marketplace/dominio/estado_cola_oferta.dart';
 
 /// Macrorregiones de Santa Cruz que el mercado distingue para decidir a
 /// dónde ir (los valles frente a la Chiquitania).
@@ -47,6 +48,9 @@ enum MiNegociacion {
   static MiNegociacion deCodigo(String? codigo) => switch (codigo) {
     'vigente' => vigente,
     'cerrada' || 'rechazada' || 'aceptada' => cerrada,
+    // Una negociación activa (en cola, en la bandeja o en conversación) es
+    // una oferta mía vigente: no se abre otra.
+    'en_cola' || 'en_bandeja' || 'en_conversacion' => vigente,
     _ => ninguna,
   };
 }
@@ -68,6 +72,7 @@ class SolicitudAbierta {
     this.ventanaDesde,
     this.ventanaHasta,
     this.miNegociacion = MiNegociacion.ninguna,
+    this.estadoCola,
     this.venceEn,
     this.productoIndicado,
     this.aportaProducto,
@@ -99,6 +104,11 @@ class SolicitudAbierta {
   /// Cuántas ofertas vigentes tiene; no se ven las de otros operadores.
   final int ofertasVigentes;
   final MiNegociacion miNegociacion;
+
+  /// Dónde está mi oferta según el servidor («en cola», «el cliente la está
+  /// viendo», «en conversación»); `null` si no lo informó. Nunca trae
+  /// posición ni datos de otras negociaciones.
+  final EstadoColaOferta? estadoCola;
   final DateTime? venceEn;
   final String? productoIndicado;
 

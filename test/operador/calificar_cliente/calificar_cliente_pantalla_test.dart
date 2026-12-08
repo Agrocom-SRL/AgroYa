@@ -57,7 +57,7 @@ void main() {
       expect(_clave('etiqueta-cliente-$c'), findsOneWidget, reason: c);
     }
     expect(find.text('Orden en el lote'), findsOneWidget);
-    expect(find.text('Claridad del pedido'), findsOneWidget);
+    expect(find.text('Claridad de la solicitud'), findsOneWidget);
   });
 
   testWidgets('una etiqueta nueva del servidor se muestra legible', (

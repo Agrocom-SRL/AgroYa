@@ -2341,7 +2341,7 @@
   "calificarEtiquetaCuidadoEntorno": "Cuidado del entorno",
   "calificarEtiquetaOrdenLote": "Orden en el lote",
   "calificarEtiquetaAccesoLote": "Acceso al lote",
-  "calificarEtiquetaClaridadPedido": "Claridad del pedido",
+  "calificarEtiquetaClaridadPedido": "Claridad de la solicitud",
   "reclamoTitulo": "Reclamo",
   "reclamoEntradaNuevo": "Hacer un reclamo",
   "reclamoEntradaVer": "Ver mi reclamo",
@@ -2405,5 +2405,15 @@
   "reclamoErrorSinRed": "Sin conexión. No se envió nada; vuelve a intentarlo cuando tengas señal.",
   "reclamoErrorGeneral": "No pudimos completar la acción. Vuelve a intentarlo en un momento.",
   "reclamoCargaError": "No pudimos cargar el reclamo. Vuelve a intentarlo.",
-  "reclamoCargaSinRed": "Sin conexión. Conéctate para ver o hacer un reclamo."
+  "reclamoCargaSinRed": "Sin conexión. Conéctate para ver o hacer un reclamo.",
+  "preguntarPrecio": "Preguntar por este precio",
+  "preguntarPrecioSemantica": "Abrir el chat para preguntar por este precio",
+  "citaOfertaPrecio": "Sobre el precio de {precio} por hectárea:",
+  "@citaOfertaPrecio": {"placeholders": {"precio": {"type": "String"}}},
+  "citaOfertaMotivo": "«{motivo}»",
+  "@citaOfertaMotivo": {"placeholders": {"motivo": {"type": "String"}}},
+  "clienteAlarmaSemantica": "Alarma: un operador aceptó tu solicitud",
+  "clienteAlarmaSubtitulo": "Revisa la oferta y decide si la aceptas.",
+  "clienteAlarmaVerOferta": "Ver oferta",
+  "clienteAlarmaAhoraNo": "Ahora no"
 }

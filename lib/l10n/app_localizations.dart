@@ -12187,7 +12187,7 @@ abstract class AppLocalizations {
   /// No description provided for @calificarEtiquetaClaridadPedido.
   ///
   /// In es, this message translates to:
-  /// **'Claridad del pedido'**
+  /// **'Claridad de la solicitud'**
   String get calificarEtiquetaClaridadPedido;
 
   /// No description provided for @reclamoTitulo.
@@ -12543,6 +12543,54 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Sin conexión. Conéctate para ver o hacer un reclamo.'**
   String get reclamoCargaSinRed;
+
+  /// No description provided for @preguntarPrecio.
+  ///
+  /// In es, this message translates to:
+  /// **'Preguntar por este precio'**
+  String get preguntarPrecio;
+
+  /// No description provided for @preguntarPrecioSemantica.
+  ///
+  /// In es, this message translates to:
+  /// **'Abrir el chat para preguntar por este precio'**
+  String get preguntarPrecioSemantica;
+
+  /// No description provided for @citaOfertaPrecio.
+  ///
+  /// In es, this message translates to:
+  /// **'Sobre el precio de {precio} por hectárea:'**
+  String citaOfertaPrecio(String precio);
+
+  /// No description provided for @citaOfertaMotivo.
+  ///
+  /// In es, this message translates to:
+  /// **'«{motivo}»'**
+  String citaOfertaMotivo(String motivo);
+
+  /// No description provided for @clienteAlarmaSemantica.
+  ///
+  /// In es, this message translates to:
+  /// **'Alarma: un operador aceptó tu solicitud'**
+  String get clienteAlarmaSemantica;
+
+  /// No description provided for @clienteAlarmaSubtitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Revisa la oferta y decide si la aceptas.'**
+  String get clienteAlarmaSubtitulo;
+
+  /// No description provided for @clienteAlarmaVerOferta.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver oferta'**
+  String get clienteAlarmaVerOferta;
+
+  /// No description provided for @clienteAlarmaAhoraNo.
+  ///
+  /// In es, this message translates to:
+  /// **'Ahora no'**
+  String get clienteAlarmaAhoraNo;
 }
 
 class _AppLocalizationsDelegate

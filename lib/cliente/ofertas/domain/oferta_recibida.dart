@@ -117,6 +117,7 @@ class OfertaRecibida {
     required this.proveedor,
     this.esDefinitiva = false,
     this.aceptaPropuesta = false,
+    this.puedeConversar = false,
     this.nota,
     this.justificacionPrecio,
     this.venceEn,
@@ -142,6 +143,11 @@ class OfertaRecibida {
 
   /// El operador acepta exactamente el precio que propuso el cliente.
   final bool aceptaPropuesta;
+
+  /// El servidor dice que esta negociación está «En conversación»: el cliente
+  /// puede preguntar por el precio en el chat. Solo viene del servidor
+  /// (`negociacion.estado`); la app no deduce cupo ni cola.
+  final bool puedeConversar;
   final String? nota;
 
   /// Por qué su autor propone ese precio (hasta 500 caracteres); lo escribe
