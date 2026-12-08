@@ -38,7 +38,6 @@ const _sinUso = <String>[
   'nucleo/marketplace/ui/pastilla_cola_oferta.dart',
   'nucleo/preferencias/preferencias_store.dart',
   'nucleo/tipos/decimal_json_converter.dart',
-  'nucleo/ui/componentes/foto_decorativa_campo.dart',
   'nucleo/ui/contraste_wcag.dart',
   'nucleo/ui/tema_visual/selector_tema_visual.dart',
 ];
