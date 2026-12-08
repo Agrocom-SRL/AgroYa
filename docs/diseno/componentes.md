@@ -215,7 +215,7 @@ TarjetaNotificacionCampo(
 final nombreCanal = CanalNotificacionCampo.ofertas.nombre(AppLocalizations.of(context));
 ```
 
-Canales: `ofertas`, `servicio`, `sincronizacion`, `sistema`. `EstiloCanalNotificacionCampo.de(canal)` da el ícono y el color semántico (`PaletaCampo`) de cada uno, para que la bandeja dentro de la app y el canal nativo se vean igual.
+Canales: `nuevas_solicitudes`, `ofertas`, `mensajes`, `cuenta`. `EstiloCanalNotificacionCampo.de(canal)` da el ícono y el color semántico (`PaletaCampo`) de cada uno, para que la bandeja dentro de la app y el canal nativo se vean igual.
 
 ## 9. Identidad por app — `EncabezadoDeMarca`, `DistintivoRol`, `ListaDeCapacidades`
 

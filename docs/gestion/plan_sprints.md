@@ -29,7 +29,7 @@ Objetivo: que las dos poblaciones entren a la app y que el proveedor tenga sus s
 
 | Id | Tipo | Qué | Criterio de aceptación | Tarea |
 |---|---|---|---|---|
-| HU-M01 | HU | Registro e inicio de sesión de cliente y de proveedor; cuenta en revisión hasta la aprobación del admin | Tests: registro, `422` por campo, `409` con selector de rol, cuenta pendiente, cierre de sesión que borra el token | T33 |
+| HU-M01 | HU | Registro e inicio de sesión de cliente y de proveedor; cuenta en revisión hasta la aprobación del admin | Tests: registro, `422` por campo, `409` «Ya tienes una cuenta» si el teléfono ya tiene cuenta de ese tipo, cuenta pendiente, cierre de sesión que borra el token | T33 |
 | HU-M02 | HU | Servicios adjudicados del operador con lista y detalle sin red (crítica) | Pull idempotente con fixture real del catálogo; la migración conserva los datos | T34 |
 | HU-M03 | HU | Dron como vehículo: alta con fotos, edición, baja lógica, ciclos de batería, elección al ofertar | Tests de dron; la oferta lleva el dron elegido | T35 |
 | HU-M04 | HU | Perfil del proveedor y documentos (compresión a menos de 300 KB, estado por documento) | Tests de subida, rechazo con motivo y limpieza al cerrar sesión | T36 |

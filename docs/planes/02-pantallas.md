@@ -19,7 +19,7 @@ Clasificación: **A** = existe y se re-estiliza · **B** = existe con otra estru
 | 07 | Publicar lote | `cliente/solicitar/presentation/solicitar_pantalla.dart`, `pasos_solicitud.dart`, `mapa_solicitud.dart` | B | Flujo por pasos propio (ADR 0014); falta miniatura del mapa con stepper de precio y total estimado |
 | 08 | Detalle de la solicitud | `cliente/solicitudes/presentation/solicitud_detalle_pantalla.dart` | A | Mapa a sangre con hoja inferior |
 | 09 | Comparar ofertas | `cliente/ofertas/presentation/ofertas_pantalla.dart` | B | Existe la lista; faltan el ticket de pedido y los post-its |
-| 10 | Contrato en ejecución | `cliente/seguimiento/presentation/seguimiento_pantalla.dart` | A | Operador, contacto, dron, monto acordado, periodo, «Trabajo terminado» y «Rescindir trabajo» (ADR 0030) |
+| 10 | Trabajo en marcha | `cliente/seguimiento/presentation/seguimiento_pantalla.dart` | A | Operador, contacto, dron, monto acordado, periodo, «Trabajo terminado» y «Rescindir trabajo» (ADR 0030) |
 | 11 | Chat | `cliente/seguimiento/presentation/chat_pantalla.dart` (operador: `proveedor/negociacion/presentation/chat_pantalla.dart`) | A | Burbuja con foto y evento de sistema |
 | 12 | Monto a pagar | `cliente/comun/presentation/hoja_precio.dart` | B | Hoy es una hoja; el diseño es pantalla con ticket del monto acordado |
 | 13 | Calificar | `cliente/calificar/presentation/hoja_calificar.dart` | B | Hoy es una hoja; el diseño es pantalla con avatar y chips de atributos |
@@ -52,8 +52,8 @@ Cada pantalla de las fases 1 a 5 migra sus medidas a `EspaciadoCampo`, `RadioCam
 | Fase | Pantallas | Notas |
 |---|---|---|
 | 1 · Acceso y registro | 01 portadas, 02 login por celular, 03 elegir rol, 04 datos personales, 05 equipo (dron) | Con el retiro del auxiliar (plan 03), «Elige tu rol» queda en Cliente y Operador; «tu equipo» pierde la lista de auxiliares |
-| 2 · Cliente | 06 inicio, 07 publicar lote, 08 detalle de solicitud, 09 comparar ofertas (ticket y post-its), 10 contrato en ejecución, 11 chat, 12 monto a pagar, 13 calificar | Máximo 5 rondas; el monto es ha solicitadas × precio acordado |
-| 3 · Operador | 14 mapa de solicitudes, 15 negociación, 16 mis ofertas, 16b contratos | Aceptar, negociar y rescindir requieren red |
+| 2 · Cliente | 06 inicio, 07 publicar lote, 08 detalle de solicitud, 09 comparar ofertas (ticket y post-its), 10 trabajo en marcha, 11 chat, 12 monto a pagar, 13 calificar | Máximo 5 rondas; el monto es ha solicitadas × precio acordado |
+| 3 · Operador | 14 mapa de solicitudes, 15 negociación, 16 mis ofertas, 16b servicios | Aceptar, negociar y rescindir requieren red |
 | 4 · Perfiles | 17 cliente, 18 proveedor (ajustes), 19 perfil público | Selector de tema Claro, Oscuro y Campo AAA |
 | 5 · Estados | 20 vacío, 21 error de envío | El mismo patrón en todas las listas y envíos |
 
@@ -69,7 +69,7 @@ Cada pantalla de las fases 1 a 5 migra sus medidas a `EspaciadoCampo`, `RadioCam
 
 ## Pantallas que faltan por diseñar
 
-Revisión y publicación (paso 3), dibujo del polígono, detalle de la oferta antes de aceptar, rescindir contrato (cliente y operador), reclamo, notificaciones, historial de servicios, verificación del proveedor (en revisión o rechazado), permisos de ubicación y cámara. La pantalla «App del auxiliar» del handoff se descarta (plan 03).
+Revisión y publicación (paso 3), dibujo del polígono, detalle de la oferta antes de aceptar, rescindir trabajo (cliente y operador), reclamo, notificaciones, historial de servicios, verificación del proveedor (en revisión o rechazado), permisos de ubicación y cámara. La pantalla «App del auxiliar» del handoff se descarta (plan 03).
 
 ## Criterio común
 
