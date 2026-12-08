@@ -1,26 +1,26 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../l10n/app_localizations.dart';
-import '../../marketplace/ui/aparicion_marketplace.dart';
-import '../../marketplace/ui/estado_error_marketplace.dart';
-import '../../marketplace/ui/estado_vacio_marketplace.dart';
-import '../../ui/componentes/ilustracion_campo.dart';
-import '../../marketplace/ui/formato_marketplace.dart';
-import '../../ui/componentes/carga_al_final_campo.dart';
-import '../../ui/componentes/chip_compacto_campo.dart';
-import '../../ui/componentes/esqueleto_formas_campo.dart';
-import '../../ui/componentes/icono_burbuja_campo.dart';
-import '../../ui/componentes/pagina_perfil_campo.dart';
-import '../../ui/componentes/presionable_campo.dart';
-import '../../ui/paleta_campo.dart';
-import '../../ui/tema_campo.dart';
-import '../../ui/tipografia_campo.dart';
-import '../../ui/tokens_campo.dart';
-import '../domain/aviso.dart';
-import '../domain/canal_aviso.dart';
-import '../domain/textos_canal.dart';
-import 'bandeja_cubit.dart';
+import 'package:agroya/l10n/app_localizations.dart';
+import 'package:agroya/nucleo/marketplace/ui/aparicion_marketplace.dart';
+import 'package:agroya/nucleo/marketplace/ui/estado_error_marketplace.dart';
+import 'package:agroya/nucleo/marketplace/ui/estado_vacio_marketplace.dart';
+import 'package:agroya/nucleo/ui/componentes/ilustracion_campo.dart';
+import 'package:agroya/nucleo/marketplace/ui/formato_marketplace.dart';
+import 'package:agroya/nucleo/ui/componentes/carga_al_final_campo.dart';
+import 'package:agroya/nucleo/ui/componentes/chip_compacto_campo.dart';
+import 'package:agroya/nucleo/ui/componentes/esqueleto_formas_campo.dart';
+import 'package:agroya/nucleo/ui/componentes/icono_burbuja_campo.dart';
+import 'package:agroya/nucleo/ui/componentes/pagina_perfil_campo.dart';
+import 'package:agroya/nucleo/ui/componentes/presionable_campo.dart';
+import 'package:agroya/nucleo/ui/paleta_campo.dart';
+import 'package:agroya/nucleo/ui/tema_campo.dart';
+import 'package:agroya/nucleo/ui/tipografia_campo.dart';
+import 'package:agroya/nucleo/ui/tokens_campo.dart';
+import 'package:agroya/nucleo/notificaciones/domain/aviso.dart';
+import 'package:agroya/nucleo/notificaciones/domain/canal_aviso.dart';
+import 'package:agroya/nucleo/notificaciones/domain/textos_canal.dart';
+import 'package:agroya/operador/negociacion/presentation/bandeja_cubit.dart';
 
 /// «Mis notificaciones»: los avisos de la cuenta, los no leídos primero, con
 /// un grupo por canal. Página del operador con la cabecera de pasto

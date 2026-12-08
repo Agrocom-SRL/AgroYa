@@ -1,10 +1,10 @@
 import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
 
-import '../../../../l10n/app_localizations.dart';
-import '../../../ui/paleta_campo.dart';
-import '../../../ui/tokens_campo.dart';
-import '../../ui/formato_marketplace.dart';
+import 'package:agroya/l10n/app_localizations.dart';
+import 'package:agroya/nucleo/ui/paleta_campo.dart';
+import 'package:agroya/nucleo/ui/tokens_campo.dart';
+import 'package:agroya/nucleo/marketplace/ui/formato_marketplace.dart';
 
 /// El total estimado de solo lectura: hectáreas por precio por hectárea. Se
 /// recalcula mientras se escribe el precio y nunca se envía al servidor, que

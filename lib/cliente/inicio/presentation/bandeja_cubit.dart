@@ -2,10 +2,10 @@ import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../marketplace/dominio/falla.dart';
-import '../../../paginacion/fallo_pagina.dart';
-import '../domain/bandeja_repositorio.dart';
-import '../domain/notificacion.dart';
+import 'package:agroya/nucleo/marketplace/dominio/falla.dart';
+import 'package:agroya/nucleo/paginacion/fallo_pagina.dart';
+import 'package:agroya/nucleo/notificaciones/bandeja/domain/bandeja_repositorio.dart';
+import 'package:agroya/nucleo/notificaciones/bandeja/domain/notificacion.dart';
 
 /// Qué avisos se muestran.
 enum FiltroBandeja { todas, mensajes, sistema }

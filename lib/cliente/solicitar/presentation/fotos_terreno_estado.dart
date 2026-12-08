@@ -1,6 +1,6 @@
 import 'dart:typed_data';
 
-import '../fotos_terreno_repositorio.dart';
+import 'package:agroya/cliente/solicitar/domain/fotos_terreno_repositorio.dart';
 
 /// Dónde está una foto del terreno.
 enum SituacionFoto {

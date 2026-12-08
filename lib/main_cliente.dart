@@ -7,7 +7,7 @@ import 'cliente/di/dependencias_cliente.dart';
 import 'nucleo/api/api_client.dart';
 import 'nucleo/auth/dispositivo_store.dart';
 import 'nucleo/auth/token_store.dart';
-import 'nucleo/di/service_locator_cliente.dart';
+import 'package:agroya/cliente/di/service_locator_cliente.dart';
 import 'nucleo/entorno/api_base_url.dart';
 import 'nucleo/entorno/info_entorno.dart';
 import 'nucleo/entorno/modo_demo.dart';

@@ -1,17 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../../l10n/app_localizations.dart';
-import '../../../flavor.dart';
-import '../../../marketplace/ui/marketplace_ui.dart';
-import '../../../ui/componentes/componentes_campo.dart';
-import '../../../ui/paleta_campo.dart';
-import '../../../ui/tema_campo.dart';
-import '../../../ui/tipografia_campo.dart';
-import '../../../ui/tokens_campo.dart';
-import '../domain/bandeja_repositorio.dart';
-import '../domain/notificacion.dart';
-import 'bandeja_cubit.dart';
+import 'package:agroya/l10n/app_localizations.dart';
+import 'package:agroya/nucleo/flavor.dart';
+import 'package:agroya/nucleo/marketplace/ui/marketplace_ui.dart';
+import 'package:agroya/nucleo/ui/componentes/componentes_campo.dart';
+import 'package:agroya/nucleo/ui/paleta_campo.dart';
+import 'package:agroya/nucleo/ui/tema_campo.dart';
+import 'package:agroya/nucleo/ui/tipografia_campo.dart';
+import 'package:agroya/nucleo/ui/tokens_campo.dart';
+import 'package:agroya/nucleo/notificaciones/bandeja/domain/bandeja_repositorio.dart';
+import 'package:agroya/nucleo/notificaciones/bandeja/domain/notificacion.dart';
+import 'package:agroya/cliente/inicio/presentation/bandeja_cubit.dart';
 
 /// Bandeja de notificaciones: los mensajes entre cliente y operador y los
 /// avisos del sistema, los más recientes primero y agrupados por día. Lee

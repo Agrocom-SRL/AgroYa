@@ -5,7 +5,7 @@ import 'package:flutter/services.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../nucleo/marketplace/precio/justificacion_precio.dart';
 import '../../../nucleo/marketplace/precio/presentation/campo_justificacion_precio.dart';
-import '../../../nucleo/marketplace/precio/presentation/total_solo_lectura.dart';
+import 'package:agroya/cliente/comun/presentation/total_solo_lectura.dart';
 import '../../../nucleo/marketplace/ui/marketplace_ui.dart';
 import '../../../nucleo/ui/paleta_campo.dart';
 import '../../../nucleo/ui/tokens_campo.dart';

@@ -2,11 +2,11 @@ import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../marketplace/dominio/falla.dart';
-import '../../paginacion/fallo_pagina.dart';
-import '../domain/aviso.dart';
-import '../domain/canal_aviso.dart';
-import '../domain/presentador_avisos.dart';
+import 'package:agroya/nucleo/marketplace/dominio/falla.dart';
+import 'package:agroya/nucleo/paginacion/fallo_pagina.dart';
+import 'package:agroya/nucleo/notificaciones/domain/aviso.dart';
+import 'package:agroya/nucleo/notificaciones/domain/canal_aviso.dart';
+import 'package:agroya/nucleo/notificaciones/domain/presentador_avisos.dart';
 
 enum FaseBandeja { cargando, lista, error }
 

@@ -4,16 +4,16 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart' as gm;
 import 'package:latlong2/latlong.dart';
 
-import '../../../l10n/app_localizations.dart';
-import '../../ui/colores_campo.dart';
-import '../../ui/paleta_campo.dart';
-import '../dominio/dominio.dart';
-import 'ambito_mapa_campo.dart';
-import 'boton_mi_ubicacion_campo.dart';
-import 'configuracion_mapa.dart';
-import 'mapa_google_campo.dart';
+import 'package:agroya/l10n/app_localizations.dart';
+import 'package:agroya/nucleo/ui/colores_campo.dart';
+import 'package:agroya/nucleo/ui/paleta_campo.dart';
+import 'package:agroya/nucleo/marketplace/dominio/dominio.dart';
+import 'package:agroya/nucleo/marketplace/ui/ambito_mapa_campo.dart';
+import 'package:agroya/nucleo/marketplace/ui/boton_mi_ubicacion_campo.dart';
+import 'package:agroya/nucleo/marketplace/ui/configuracion_mapa.dart';
+import 'package:agroya/nucleo/marketplace/ui/mapa_google_campo.dart';
 
-part 'mapa_punto_central_campo_google.dart';
+part 'package:agroya/cliente/propiedades/presentation/mapa_punto_central_campo_google.dart';
 
 /// Mapa para ubicar un lugar con un punto: la persona toca el mapa y ahí
 /// queda el marcador naranja de marca (`ColoresCampo.naranjaMarca`); tocar

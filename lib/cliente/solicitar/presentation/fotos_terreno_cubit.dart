@@ -1,12 +1,12 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../../l10n/app_localizations.dart';
-import '../../dominio/dominio.dart';
-import '../../foto_preparador.dart';
-import '../fotos_terreno_repositorio.dart';
-import 'fotos_terreno_estado.dart';
+import 'package:agroya/l10n/app_localizations.dart';
+import 'package:agroya/nucleo/marketplace/dominio/dominio.dart';
+import 'package:agroya/nucleo/marketplace/foto_preparador.dart';
+import 'package:agroya/cliente/solicitar/domain/fotos_terreno_repositorio.dart';
+import 'package:agroya/cliente/solicitar/presentation/fotos_terreno_estado.dart';
 
-export 'fotos_terreno_estado.dart';
+export 'package:agroya/cliente/solicitar/presentation/fotos_terreno_estado.dart';
 
 /// Galería de hasta 8 fotos del terreno (ADR 0020), compartida por el
 /// alta y la edición del lote del cliente.

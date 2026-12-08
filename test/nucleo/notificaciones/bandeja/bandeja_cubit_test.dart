@@ -3,7 +3,7 @@ import 'package:agroya/nucleo/marketplace/dominio/falla.dart';
 import 'package:agroya/nucleo/notificaciones/bandeja/data/bandeja_demo.dart';
 import 'package:agroya/nucleo/notificaciones/bandeja/domain/bandeja_repositorio.dart';
 import 'package:agroya/nucleo/notificaciones/bandeja/domain/notificacion.dart';
-import 'package:agroya/nucleo/notificaciones/bandeja/presentation/bandeja_cubit.dart';
+import 'package:agroya/cliente/inicio/presentation/bandeja_cubit.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 class _Falla implements BandejaRepositorio {

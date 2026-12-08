@@ -10,7 +10,7 @@ import 'package:agroya/nucleo/ui/tokens_campo.dart';
 import 'package:agroya/nucleo/marketplace/dominio/dominio.dart'
     show FotoTerreno;
 import 'package:agroya/nucleo/marketplace/precio/presentation/campo_justificacion_precio.dart';
-import 'package:agroya/nucleo/marketplace/terrenos/presentation/visor_fotos_terreno.dart';
+import 'package:agroya/cliente/solicitar/presentation/visor_fotos_terreno.dart';
 import 'package:agroya/nucleo/marketplace/ui/boton_principal_marketplace.dart';
 import 'package:agroya/nucleo/marketplace/ui/marketplace_ui.dart';
 import 'package:agroya/operador/negociacion/domain/negociacion.dart';

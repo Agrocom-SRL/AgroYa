@@ -1,6 +1,6 @@
-import '../../api/marketplace_http.dart';
-import '../dominio/dominio.dart';
-import '../foto_limite.dart';
+import 'package:agroya/nucleo/api/marketplace_http.dart';
+import 'package:agroya/nucleo/marketplace/dominio/dominio.dart';
+import 'package:agroya/nucleo/marketplace/foto_limite.dart';
 
 /// Las fotos que el cliente sube de su terreno para que el operador vea el
 /// estado antes de ofertar. Solo el cliente dueño escribe.

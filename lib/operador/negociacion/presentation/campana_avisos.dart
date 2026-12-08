@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../l10n/app_localizations.dart';
-import '../domain/aviso.dart';
-import '../domain/avisos_de_la_cuenta.dart';
-import '../domain/presentador_avisos.dart';
-import 'bandeja_cubit.dart';
-import 'bandeja_pantalla.dart';
+import 'package:agroya/l10n/app_localizations.dart';
+import 'package:agroya/nucleo/notificaciones/domain/aviso.dart';
+import 'package:agroya/nucleo/notificaciones/domain/avisos_de_la_cuenta.dart';
+import 'package:agroya/nucleo/notificaciones/domain/presentador_avisos.dart';
+import 'package:agroya/operador/negociacion/presentation/bandeja_cubit.dart';
+import 'package:agroya/operador/negociacion/presentation/bandeja_pantalla.dart';
 
 /// La campana del encabezado: muestra cuántos avisos hay sin leer y abre
 /// «Mis notificaciones». Lee la bandeja al montarse y cada vez que la app

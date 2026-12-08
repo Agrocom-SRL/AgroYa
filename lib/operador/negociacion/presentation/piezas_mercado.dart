@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:agroya/l10n/app_localizations.dart';
-import 'package:agroya/nucleo/notificaciones/presentation/campana_avisos.dart';
+import 'package:agroya/operador/negociacion/presentation/campana_avisos.dart';
 import 'package:agroya/nucleo/ui/componentes/controles_mapa_campo.dart';
 import 'package:agroya/nucleo/ui/componentes/esqueleto_formas_campo.dart';
 import 'package:agroya/nucleo/ui/componentes/tarjeta_foto_fila_campo.dart';

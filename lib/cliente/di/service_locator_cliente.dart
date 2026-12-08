@@ -1,9 +1,9 @@
 import 'package:get_it/get_it.dart';
 
-import '../api/api_client.dart';
-import '../auth/token_store.dart';
-import '../entorno/api_base_url.dart';
-import '../flavor.dart';
+import 'package:agroya/nucleo/api/api_client.dart';
+import 'package:agroya/nucleo/auth/token_store.dart';
+import 'package:agroya/nucleo/entorno/api_base_url.dart';
+import 'package:agroya/nucleo/flavor.dart';
 
 /// Inyección mínima del flavor cliente: solo lo que necesita sin base local
 /// (API y sesión). No registra `AppDatabase`: el cliente es
