@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:uuid/uuid.dart';
 
+import '../../../nucleo/envivo/domain/puente_socket.dart';
 import '../../../nucleo/marketplace/dominio/dominio.dart';
 import '../domain/chat.dart';
 import '../domain/chat_repositorio.dart';
@@ -90,14 +91,81 @@ class ChatCubit extends Cubit<ChatEstado> {
     required ChatRepositorio repositorio,
     required this.solicitudId,
     Uuid? uuid,
+    PuenteSocket? puente,
+    Future<int?> Function()? proveedorId,
   }) : _repositorio = repositorio,
+       _puente = puente,
+       _proveedorId = proveedorId,
        _uuid = uuid ?? const Uuid(),
        super(const ChatEstado(fase: FaseChat.cargando));
 
   final ChatRepositorio _repositorio;
   final String solicitudId;
   final Uuid _uuid;
+  final PuenteSocket? _puente;
+  final Future<int?> Function()? _proveedorId;
+  StreamSubscription<Map<String, dynamic>>? _enVivo;
+  int? _conversacion;
   var _leyendo = false;
+
+  /// Se suscribe a la conversación por el socket (`mensaje.nuevo`). Sin
+  /// puente, sin proveedor adjudicado o sin socket no hace nada: sigue el
+  /// refresco por el bus de cambios.
+  Future<void> seguirEnVivo() async {
+    final puente = _puente;
+    final resolver = _proveedorId;
+    final solicitud = int.tryParse(solicitudId);
+    if (puente == null || resolver == null || solicitud == null) return;
+    try {
+      final proveedor = await resolver();
+      if (proveedor == null || isClosed || _enVivo != null) return;
+      _conversacion = proveedor;
+      _enVivo = puente.mensajesNuevos.listen(
+        (e) => _alMensajeEnVivo(solicitud, e),
+      );
+      await puente.seguirConversacion(solicitud, proveedor);
+    } on Object {
+      // Sin socket: queda el refresco por el bus.
+    }
+  }
+
+  void _alMensajeEnVivo(int solicitud, Map<String, dynamic> evento) {
+    if (isClosed || evento['solicitud_id'] != solicitud) return;
+    final crudo = evento['mensaje'];
+    if (crudo is! Map) return;
+    final json = Map<String, dynamic>.from(crudo);
+    final base = _repositorio.mensajeDeEvento(json);
+    if (base == null) return;
+    // `propio` llega siempre en falso: es mío si lo escribió el cliente.
+    final mensaje = MensajeChat(
+      id: base.id,
+      texto: base.texto,
+      creadoEn: base.creadoEn,
+      propio: json['autor_rol'] == 'cliente',
+      claveCliente: base.claveCliente,
+      tipo: base.tipo,
+      evento: base.evento,
+      ruta: base.ruta,
+    );
+    if (state.mensajes.any((m) => m.id == mensaje.id)) return;
+    final todos = [...state.mensajes, mensaje]
+      ..sort((a, b) => a.creadoEn.compareTo(b.creadoEn));
+    emit(state.copiarCon(mensajes: todos));
+    if (!mensaje.propio) {
+      unawaited(_marcarLeidos(mensaje.id));
+    }
+  }
+
+  @override
+  Future<void> close() async {
+    await _enVivo?.cancel();
+    final p = _conversacion;
+    final solicitud = int.tryParse(solicitudId);
+    if (p != null && solicitud != null) {
+      await _puente?.dejarConversacion(solicitud, p);
+    }
+    return super.close();
+  }
 
   /// Clave del mensaje que se está enviando: un reintento tras perder la
   /// respuesta crea un solo mensaje.

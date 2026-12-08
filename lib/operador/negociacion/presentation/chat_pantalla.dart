@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import 'package:agroya/nucleo/envivo/domain/puente_socket.dart';
 import 'package:agroya/nucleo/notificaciones/presentation/marca_pantalla_abierta.dart';
+import 'package:agroya/operador/cuenta/domain/cuenta_proveedor.dart';
 import 'package:agroya/nucleo/notificaciones/presentation/suscripcion_a_solicitud.dart';
 import 'package:agroya/l10n/app_localizations.dart';
 import 'package:agroya/nucleo/ui/componentes/cabecera_verde_campo.dart';
@@ -48,9 +50,20 @@ class ChatPantalla extends StatelessWidget {
     final paleta = context.paleta;
     final puedeVolver = Navigator.of(context).canPop();
     return BlocProvider(
-      create: (context) =>
-          ChatCubit(context.read<MensajesRepositorio>(), solicitudId, l10n)
-            ..iniciar(),
+      create: (context) {
+        final cuenta = context.read<CuentaProveedorRepositorio?>();
+        return ChatCubit(
+            context.read<MensajesRepositorio>(),
+            solicitudId,
+            l10n,
+            puente: context.read<PuenteSocket?>(),
+            proveedorId: cuenta == null
+                ? null
+                : () async => (await cuenta.estado()).proveedorId,
+          )
+          ..iniciar()
+          ..seguirEnVivo();
+      },
       child: MarcaPantallaAbierta(
         solicitudId: solicitudId,
         pantalla: PantallaDeSolicitud.chat,

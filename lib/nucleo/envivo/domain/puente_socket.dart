@@ -54,6 +54,34 @@ class PuenteSocket {
   Future<void> dejarSolicitud(int id) =>
       _canal.desuscribir('private-solicitud.$id');
 
+  final _mensajes = StreamController<Map<String, dynamic>>.broadcast();
+
+  /// Mensajes nuevos (`mensaje.nuevo`) de las conversaciones que se siguen:
+  /// el JSON crudo `{solicitud_id, mensaje}`. Cada app lo mapea con su
+  /// propio mapeo; `propio` llega siempre en `false` (se deduce por
+  /// `autor_rol`).
+  Stream<Map<String, dynamic>> get mensajesNuevos => _mensajes.stream;
+
+  /// Conversación de una solicitud adjudicada
+  /// (`private-conversacion.{solicitud}.{proveedor}`). No falla.
+  Future<void> seguirConversacion(int solicitudId, int proveedorId) async {
+    try {
+      await _canal.suscribir('private-conversacion.$solicitudId.$proveedorId');
+    } on Object {
+      // Sin socket queda el refresco por el bus.
+    }
+  }
+
+  Future<void> dejarConversacion(int solicitudId, int proveedorId) async {
+    try {
+      await _canal.desuscribir(
+        'private-conversacion.$solicitudId.$proveedorId',
+      );
+    } on Object {
+      // Nada que deshacer.
+    }
+  }
+
   /// La app volvió a primer plano: si el socket quedó caído, reconecta.
   Future<void> alVolverAPrimerPlano() async {
     if (_eventos == null) return;
@@ -68,6 +96,10 @@ class PuenteSocket {
   }
 
   void _alEvento(EventoEnVivo e) {
+    if (e.evento == 'mensaje.nuevo') {
+      if (e.datos['mensaje'] is Map) _mensajes.add(e.datos);
+      return;
+    }
     if (e.evento != 'solicitud.cambio') return;
     final id = e.datos['solicitud_id'];
     if (id is! int) return;

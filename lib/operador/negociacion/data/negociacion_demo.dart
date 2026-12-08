@@ -490,6 +490,9 @@ class NegociacionDemo implements NegociacionRepositorio {
 class MensajesDemo implements MensajesRepositorio {
   MensajesDemo(this._a);
 
+  @override
+  MensajeChat? mensajeDeEvento(Map<String, dynamic> json) => null;
+
   final AlmacenNegociacionDemo _a;
 
   @override

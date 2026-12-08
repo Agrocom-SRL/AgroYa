@@ -16,7 +16,7 @@ Una carpeta por función; cada una con `presentation/`, `domain/` y `data/` (ADR
 - `seguimiento/`: «Trabajo en marcha», rescindir y «Trabajo terminado»; desde un trabajo terminado abre el reclamo.
 - `calificar/`: calificar al proveedor tras terminar o rescindir; al pasar el trabajo a terminado (por aviso o con la pantalla abierta) y si el servidor deja calificar, el seguimiento la abre sola una vez.
 - Reclamos (abrir, estado, conversación y retirar): viven en `lib/nucleo/reclamos/` porque los usan las dos apps; `di/dependencias_cliente.dart` registra `ReclamosRepositorio`. No es el ticket de soporte (`lib/nucleo/soporte/`).
-- `chat/`: conversación con el operador.
+- `chat/`: conversación con el operador; los mensajes nuevos llegan en vivo por el socket (`mensaje.nuevo`, `PuenteSocket.seguirConversacion`) y, sin socket, por el bus de cambios.
 - `contactos/`: contacto del operador tras la adjudicación.
 - `problema/`: reportar un problema o a la otra parte.
 - `cuenta/`: perfil y datos de la cuenta.

@@ -36,6 +36,9 @@ class ChatRed implements ChatRepositorio {
     );
   }
 
+  @override
+  MensajeChat? mensajeDeEvento(Map<String, dynamic> json) => _mensaje(json);
+
   MensajeChat? _mensaje(Map<String, dynamic> m) {
     final creado = MapeoSolicitud.fecha(m['creado_en']);
     if (creado == null) return null;

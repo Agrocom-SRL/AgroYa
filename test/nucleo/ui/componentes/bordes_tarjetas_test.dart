@@ -8,7 +8,6 @@ import 'package:agroya/l10n/app_localizations.dart';
 import 'package:agroya/nucleo/flavor.dart';
 import 'package:agroya/nucleo/marketplace/ui/superficie_marketplace.dart';
 import 'package:agroya/nucleo/ui/componentes/acceso_rapido_campo.dart';
-import 'package:agroya/nucleo/ui/componentes/chat_campo.dart';
 import 'package:agroya/nucleo/ui/componentes/tarjeta_foto_estado_campo.dart';
 import 'package:agroya/nucleo/ui/componentes/tarjeta_miniatura_foto_campo.dart';
 import 'package:agroya/nucleo/ui/contraste_wcag.dart';
@@ -103,12 +102,6 @@ void main() {
           ),
           'SuperficieMarketplace': const SuperficieMarketplace(
             child: Text('x'),
-          ),
-          'BurbujaTextoChatCampo ajena': const BurbujaTextoChatCampo(
-            texto: 'Hola',
-            propio: false,
-            hora: '10:32',
-            etiquetaSemantica: 'Hola',
           ),
         };
         casos.forEach((nombre, widget) {

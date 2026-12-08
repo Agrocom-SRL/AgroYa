@@ -25,7 +25,9 @@ import '../../nucleo/legal/data/legal_red.dart';
 import '../../nucleo/legal/domain/legal.dart';
 import '../../nucleo/marketplace/foto_perfil/foto_perfil_repositorio.dart';
 import '../../nucleo/marketplace/foto_preparador.dart';
+
 import 'package:agroya/cliente/solicitar/domain/fotos_terreno_repositorio.dart';
+
 import '../../nucleo/notificaciones/data/almacenes_locales.dart';
 import '../../nucleo/notificaciones/data/bandeja_red.dart' as avisos_red;
 import '../../nucleo/notificaciones/domain/avisos_de_la_cuenta.dart';
@@ -34,6 +36,7 @@ import '../../nucleo/notificaciones/notificador_local.dart';
 import '../../nucleo/entorno/config_firebase.dart';
 import '../../nucleo/notificaciones/domain/fuente_token_push.dart';
 import '../../nucleo/notificaciones/push/dispositivos_push_repositorio.dart';
+import '../../nucleo/notificaciones/push/fuente_de_push_firebase.dart';
 import '../../nucleo/notificaciones/push/fuente_token_push_firebase.dart';
 import '../../nucleo/notificaciones/push/registro_push.dart';
 import '../../nucleo/permisos/data/gestor_permisos_plataforma.dart';
@@ -52,7 +55,9 @@ import '../../nucleo/cuenta/datos/data/datos_personales_demo.dart';
 import '../../nucleo/cuenta/datos/data/datos_personales_red.dart';
 import '../../nucleo/cuenta/datos/domain/datos_personales.dart';
 import '../../nucleo/cuenta/datos/domain/datos_personales_repositorio.dart';
+
 import 'package:agroya/cliente/demo/avatar_demo.dart';
+
 import '../../nucleo/marketplace/demo/datos_demo.dart';
 import '../calificar/data/calificacion_demo.dart';
 import '../calificar/data/calificacion_red.dart';
@@ -316,6 +321,7 @@ class DependenciasCliente {
       registroPush: registroPush,
       avisos: AvisosDeLaCuenta(
         control: notificador,
+        fuentePush: FuenteDePushFirebase.segun(ConfigFirebase.cliente),
         bandeja: avisos_red.BandejaRed(
           obtener: (ruta, query) => http.obtener(ruta, query: query),
           enviar: (ruta) => http.enviar(ruta),

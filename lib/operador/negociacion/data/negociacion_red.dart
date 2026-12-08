@@ -171,6 +171,15 @@ class MensajesRed implements MensajesRepositorio {
   final MarketplaceHttp _http;
 
   @override
+  MensajeChat? mensajeDeEvento(Map<String, dynamic> json) {
+    try {
+      return MapeoNegociacion.mensaje(json);
+    } on Object {
+      return null;
+    }
+  }
+
+  @override
   Future<PaginaMensajes> leer(
     int solicitudId, {
     int? despues,
