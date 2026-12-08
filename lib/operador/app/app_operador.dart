@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../l10n/app_localizations.dart';
-import '../nucleo/auth/bloqueo_biometrico.dart';
-import '../nucleo/conectividad/data/conectividad_falsa.dart';
-import '../nucleo/conectividad/domain/conectividad_servicio.dart';
-import '../nucleo/conectividad/presentation/con_banner_de_red.dart';
+import 'package:agroya/l10n/app_localizations.dart';
+import 'package:agroya/nucleo/auth/bloqueo_biometrico.dart';
+import 'package:agroya/nucleo/conectividad/data/conectividad_falsa.dart';
+import 'package:agroya/nucleo/conectividad/domain/conectividad_servicio.dart';
+import 'package:agroya/nucleo/conectividad/presentation/con_banner_de_red.dart';
 import 'package:agroya/operador/acceso/presentation/acceso_cubit.dart';
 import 'package:agroya/operador/cuenta/presentation/estado_cuenta_pantalla.dart';
 import 'package:agroya/operador/dron/presentation/drones_pantalla.dart';
@@ -13,10 +13,10 @@ import 'package:agroya/operador/contratos/presentation/contratos_pantalla.dart';
 import 'package:agroya/operador/negociacion/presentation/mapa_solicitudes_pantalla.dart';
 import 'package:agroya/operador/negociacion/presentation/mis_ofertas_pantalla.dart';
 import 'package:agroya/operador/perfil/presentation/perfil_pantalla.dart';
-import '../nucleo/ui/componentes/componentes_campo.dart';
-import '../nucleo/ui/paleta_campo.dart';
-import '../nucleo/ui/tema_visual/tema_visual_app.dart';
-import 'di/dependencias_operador.dart';
+import 'package:agroya/nucleo/ui/componentes/componentes_campo.dart';
+import 'package:agroya/nucleo/ui/paleta_campo.dart';
+import 'package:agroya/nucleo/ui/tema_visual/tema_visual_app.dart';
+import 'package:agroya/operador/di/dependencias_operador.dart';
 
 /// Superficie del marketplace del flavor operador con datos ficticios
 /// (`MODO_DEMO`, ADR 0010). Tema modo campo (alto contraste, objetivos de

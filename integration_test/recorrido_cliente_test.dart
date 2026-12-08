@@ -8,7 +8,7 @@
 //
 //   tool/recorrido_visual.sh cliente <simulador>
 import 'package:agroya/cliente/acceso/data/acceso_red.dart';
-import 'package:agroya/cliente/app_cliente.dart';
+import 'package:agroya/cliente/app/app_cliente.dart';
 import 'package:agroya/cliente/di/dependencias_cliente.dart';
 import 'package:agroya/nucleo/api/api_client.dart';
 import 'package:agroya/nucleo/auth/dispositivo_store.dart';

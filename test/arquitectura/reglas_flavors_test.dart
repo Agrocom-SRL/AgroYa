@@ -17,7 +17,7 @@ void main() {
     multiLine: true,
   );
 
-  /// Ruta relativa a `lib/` ('cliente/app_cliente.dart') de lo que importa
+  /// Ruta relativa a `lib/` ('cliente/app/app_cliente.dart') de lo que importa
   /// [archivo]; ignora paquetes ajenos y `dart:`.
   List<String> importsDe(File archivo) {
     final resultado = <String>[];

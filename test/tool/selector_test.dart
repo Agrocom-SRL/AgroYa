@@ -324,14 +324,14 @@ void main() {
       'lib/nucleo/ui/perfil.dart': <String>{},
       'lib/cliente/a/pantalla_a.dart': {'lib/nucleo/ui/mapa.dart'},
       'lib/cliente/b/pantalla_b.dart': {'lib/nucleo/ui/perfil.dart'},
-      'lib/cliente/app_cliente.dart': {
+      'lib/cliente/app/app_cliente.dart': {
         'lib/cliente/a/pantalla_a.dart',
         'lib/cliente/b/pantalla_b.dart',
         'lib/nucleo/ui/perfil.dart',
       },
       'test/cliente/a/pantalla_a_test.dart': {'lib/cliente/a/pantalla_a.dart'},
       'test/cliente/b/pantalla_b_test.dart': {'lib/cliente/b/pantalla_b.dart'},
-      'test/cliente/shell_test.dart': {'lib/cliente/app_cliente.dart'},
+      'test/cliente/shell_test.dart': {'lib/cliente/app/app_cliente.dart'},
     };
     final ex = <String>{...g.keys, ...pruebasHumo};
     Seleccion de(String ruta) => seleccionar(
@@ -367,7 +367,7 @@ void main() {
     });
 
     test('un cambio en la propia raíz corre las pruebas de app', () {
-      final r = de('lib/cliente/app_cliente.dart');
+      final r = de('lib/cliente/app/app_cliente.dart');
       expect(r.pruebas, contains('test/cliente/shell_test.dart'));
       expect(r.pruebas, isNot(contains('test/cliente/a/pantalla_a_test.dart')));
     });

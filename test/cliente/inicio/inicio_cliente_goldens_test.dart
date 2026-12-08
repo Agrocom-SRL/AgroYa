@@ -10,7 +10,7 @@
 
 import 'dart:io' show Platform;
 
-import 'package:agroya/cliente/app_cliente.dart';
+import 'package:agroya/cliente/app/app_cliente.dart';
 import 'package:agroya/cliente/cuenta/domain/cuenta_repositorio.dart';
 import 'package:agroya/cliente/inicio/domain/inicio_cliente_repositorio.dart';
 import 'package:agroya/nucleo/marketplace/ui/mapa_lote.dart';

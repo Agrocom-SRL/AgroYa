@@ -11,7 +11,7 @@
 import 'dart:io' show Platform;
 
 import 'package:agroya/cliente/acceso/data/acceso_demo.dart';
-import 'package:agroya/cliente/app_cliente.dart';
+import 'package:agroya/cliente/app/app_cliente.dart';
 import 'package:agroya/cliente/di/dependencias_cliente.dart';
 import 'package:agroya/cliente/inicio/domain/inicio_cliente_repositorio.dart';
 import 'package:agroya/nucleo/marketplace/ui/mapa_lote.dart';

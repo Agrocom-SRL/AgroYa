@@ -1,5 +1,5 @@
 import 'package:agroya/nucleo/marketplace/ui/mapa_lote.dart';
-import 'package:agroya/operador/app_operador_demo.dart';
+import 'package:agroya/operador/app/app_operador.dart';
 import 'package:agroya/operador/di/dependencias_operador.dart';
 import 'package:flutter_test/flutter_test.dart';
 

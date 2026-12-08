@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
-import 'cliente/app_cliente.dart';
+import 'package:agroya/cliente/app/app_cliente.dart';
 import 'cliente/di/dependencias_cliente.dart';
 import 'nucleo/api/api_client.dart';
 import 'nucleo/auth/dispositivo_store.dart';

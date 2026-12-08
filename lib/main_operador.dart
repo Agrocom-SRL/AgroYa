@@ -6,7 +6,7 @@ import 'nucleo/entorno/modo_demo.dart';
 import 'nucleo/flavor.dart';
 import 'nucleo/marketplace/ui/configuracion_mapa.dart';
 import 'package:agroya/operador/acceso/presentation/app_proveedor.dart';
-import 'operador/app_operador_demo.dart';
+import 'package:agroya/operador/app/app_operador.dart';
 import 'operador/di/dependencias_operador.dart';
 
 /// Entrypoint del flavor `operador`.

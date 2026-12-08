@@ -4,7 +4,7 @@
 //   flutter test integration_test/cliente_conectado_test.dart -d <simulador> \
 //     --flavor cliente --dart-define-from-file=config/env.local.json
 import 'package:agroya/cliente/acceso/data/acceso_red.dart';
-import 'package:agroya/cliente/app_cliente.dart';
+import 'package:agroya/cliente/app/app_cliente.dart';
 import 'package:agroya/cliente/di/dependencias_cliente.dart';
 import 'package:agroya/nucleo/api/api_client.dart';
 import 'package:agroya/nucleo/auth/dispositivo_store.dart';
