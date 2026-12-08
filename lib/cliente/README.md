@@ -18,5 +18,6 @@ Una carpeta por función; cada una con `presentation/`, `domain/` y `data/` (ADR
 - `contactos/`: contacto del operador tras la adjudicación.
 - `problema/`: reportar un problema o a la otra parte.
 - `cuenta/`: perfil y datos de la cuenta.
+- `verificacion/`: verificación de identidad (selfie y documento con la cámara, estado y siguiente paso del servidor); reutiliza la captura, los permisos y la vista previa de `nucleo/`.
 - `comun/`: piezas de interfaz compartidas entre funciones del cliente.
 - `red/`: cliente HTTP del cliente y mapeos del contrato de API.
