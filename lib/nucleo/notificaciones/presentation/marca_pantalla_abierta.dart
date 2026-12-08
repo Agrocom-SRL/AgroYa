@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import 'package:agroya/operador/negociacion/domain/puente_en_vivo.dart';
+import 'package:agroya/nucleo/notificaciones/domain/puente_en_vivo.dart';
 
 /// Qué pantalla de una solicitud se registra en el [PuenteEnVivo].
 enum PantallaDeSolicitud { chat, negociacion }
