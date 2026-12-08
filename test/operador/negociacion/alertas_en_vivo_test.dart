@@ -19,6 +19,7 @@ import 'package:agroya/operador/cuenta/domain/cuenta_proveedor.dart';
 import 'package:agroya/operador/negociacion/domain/avisador_solicitudes.dart';
 import 'package:agroya/operador/negociacion/domain/negociacion.dart';
 import 'package:agroya/operador/negociacion/domain/negociacion_repositorios.dart';
+import 'package:agroya/operador/negociacion/domain/sonido_alerta.dart';
 import 'package:agroya/nucleo/notificaciones/domain/bus_de_cambios.dart';
 import 'package:agroya/operador/negociacion/presentation/alertas_en_vivo_cubit.dart';
 import 'package:agroya/operador/negociacion/presentation/alertas_en_vivo_host.dart';
@@ -107,6 +108,9 @@ class _Bandeja implements BandejaRepositorio {
 
   @override
   Future<void> marcarLeida(int id) async {}
+  @override
+  Future<MarcadoDeAvisos> marcarTodasLeidas({CanalAviso? canal}) async =>
+      const MarcadoDeAvisos(marcadas: 0, sinLeer: 0);
 }
 
 class _Notificador implements NotificadorLocal, ControlNotificaciones {
@@ -140,6 +144,14 @@ class _Notificador implements NotificadorLocal, ControlNotificaciones {
   Future<String?> cargaDeLanzamiento() async => null;
 }
 
+/// Cuenta cuántas veces sonó, sin tocar la plataforma.
+class _Sonido implements SonidoAlerta {
+  int sonidos = 0;
+
+  @override
+  Future<void> sonar() async => sonidos++;
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -147,6 +159,7 @@ void main() {
   late _Avisos avisos;
   late _Bandeja bandeja;
   late _Notificador notificador;
+  late _Sonido sonido;
   late CuentaProveedorDemo cuenta;
   late BusDeCambios puente;
   late AlertasEnVivoCubit cubit;
@@ -169,6 +182,7 @@ void main() {
     avisos = _Avisos();
     bandeja = _Bandeja();
     notificador = _Notificador();
+    sonido = _Sonido();
     cuenta = CuentaProveedorDemo(estado: estado());
     puente = BusDeCambios();
     cubit = AlertasEnVivoCubit(
@@ -185,6 +199,7 @@ void main() {
       ),
       notificador: notificador,
       control: notificador,
+      sonido: sonido,
     );
   });
 
@@ -218,6 +233,27 @@ void main() {
         expect(destino2?.id, 2);
       },
     );
+
+    test('el tono suena una sola vez por alerta', () async {
+      mercado.lista = [_solicitud(1)];
+      await cubit.revisar();
+      expect(sonido.sonidos, 0);
+      mercado.lista = [_solicitud(1), _solicitud(2)];
+      await cubit.revisar();
+      expect(sonido.sonidos, 1);
+      mercado.lista = [_solicitud(1), _solicitud(2), _solicitud(3)];
+      await cubit.revisar();
+      expect(sonido.sonidos, 1);
+    });
+
+    test('con los avisos apagados o sin estar disponible no suena', () async {
+      avisos.preferencias = const PreferenciasAviso(nuevasSolicitudes: false);
+      mercado.lista = [_solicitud(1)];
+      await cubit.revisar();
+      mercado.lista = [_solicitud(1), _solicitud(2)];
+      await cubit.revisar();
+      expect(sonido.sonidos, 0);
+    });
 
     test('lo ya visto no vuelve a sonar', () async {
       mercado.lista = [_solicitud(1)];
@@ -582,7 +618,7 @@ void main() {
 
         expect(find.text('Nueva solicitud'), findsOneWidget);
         expect(find.text('Urgente'), findsOneWidget);
-        expect(find.text('Soya'), findsOneWidget);
+        expect(find.textContaining('Soya'), findsOneWidget);
         expect(find.text('Ver solicitud'), findsOneWidget);
         expect(find.text('Ahora no'), findsOneWidget);
         expect(

@@ -6,6 +6,8 @@ import 'package:agroya/nucleo/marketplace/dominio/falla.dart';
 import 'package:agroya/nucleo/notificaciones/bandeja/presentation/bandeja_avisos_pantalla.dart';
 import 'package:agroya/nucleo/notificaciones/data/bandeja_red.dart';
 import 'package:agroya/nucleo/notificaciones/domain/aviso.dart';
+import 'package:agroya/nucleo/notificaciones/domain/canal_aviso.dart';
+import 'package:agroya/nucleo/paginacion/fallo_pagina.dart';
 import 'package:agroya/nucleo/notificaciones/presentation/bandeja_cubit.dart';
 import 'package:agroya/nucleo/ui/paleta_campo.dart';
 import 'package:agroya/nucleo/ui/tema_campo.dart';
@@ -45,6 +47,28 @@ class _Repo extends BandejaDemo {
 
   Object? fallaAlMarcar;
   final marcadas = <int>[];
+
+  /// Cuántas veces se llamó a la llamada única y con qué canal.
+  final llamadasUnicas = <CanalAviso?>[];
+
+  /// Si es verdadero, la llamada única responde 404 (servidor sin la ruta).
+  bool sinRutaUnica = false;
+
+  /// Contador que dice el servidor; si es nulo se calcula.
+  int? sinLeerDelServidor;
+
+  @override
+  Future<MarcadoDeAvisos> marcarTodasLeidas({CanalAviso? canal}) async {
+    llamadasUnicas.add(canal);
+    final f = fallaAlMarcar;
+    if (f != null) throw f;
+    if (sinRutaUnica) throw const OperacionRechazada('No', codigo: 404);
+    final r = await super.marcarTodasLeidas(canal: canal);
+    return MarcadoDeAvisos(
+      marcadas: r.marcadas,
+      sinLeer: sinLeerDelServidor ?? r.sinLeer,
+    );
+  }
 
   @override
   Future<void> marcarLeida(int id) async {
@@ -116,11 +140,47 @@ List<String> _secuencia(WidgetTester t) {
 
 void main() {
   group('BandejaCubit.marcarTodasLeidas', () {
-    test('éxito: confirma con el servidor y deja todo leído', () async {
-      final repo = _Repo(_avisos);
+    test(
+      'una sola llamada: deja todo leído y toma el contador del servidor',
+      () async {
+        final repo = _Repo(_avisos)..sinLeerDelServidor = 2;
+        final cubit = BandejaCubit(repo);
+        await cubit.cargar();
+        await cubit.marcarTodasLeidas();
+        expect(repo.llamadasUnicas, [null]);
+        expect(repo.marcadas, isEmpty);
+        expect(cubit.state.visibles.every((a) => a.leida), isTrue);
+        expect(cubit.state.noLeidas, 2);
+        expect(cubit.state.marcando, isFalse);
+        expect(cubit.state.falloMarcar, isNull);
+        await cubit.close();
+      },
+    );
+
+    test(
+      'con un grupo elegido manda su canal y solo marca ese grupo',
+      () async {
+        final repo = _Repo(_avisos);
+        final cubit = BandejaCubit(repo);
+        await cubit.cargar();
+        cubit.elegirCanal(CanalAviso.mensajes);
+        await cubit.marcarTodasLeidas();
+        expect(repo.llamadasUnicas, [CanalAviso.mensajes]);
+        expect(cubit.state.bandeja.noLeidasDelCanal(CanalAviso.mensajes), 0);
+        expect(
+          cubit.state.bandeja.noLeidasDelCanal(CanalAviso.nuevasSolicitudes),
+          1,
+        );
+        await cubit.close();
+      },
+    );
+
+    test('servidor sin la ruta (404): cae al marcado uno por uno', () async {
+      final repo = _Repo(_avisos)..sinRutaUnica = true;
       final cubit = BandejaCubit(repo);
       await cubit.cargar();
       await cubit.marcarTodasLeidas();
+      expect(repo.llamadasUnicas, [null]);
       expect(repo.marcadas, [1, 2, 4]);
       expect(cubit.state.noLeidas, 0);
       expect(cubit.state.marcando, isFalse);
@@ -134,9 +194,10 @@ void main() {
       await cubit.cargar();
       repo.fallaAlMarcar = const SinConexion();
       await cubit.marcarTodasLeidas();
+      expect(repo.marcadas, isEmpty);
       expect(cubit.state.noLeidas, 3);
       expect(cubit.state.marcando, isFalse);
-      expect(cubit.state.falloMarcar, isNotNull);
+      expect(cubit.state.falloMarcar, FalloPagina.sinConexion);
       await cubit.close();
     });
 
@@ -165,7 +226,7 @@ void main() {
       expect(find.text('Marcar todas como leídas'), findsOneWidget);
       await tester.tap(marcar);
       await tester.pumpAndSettle();
-      expect(repo.marcadas, [1, 2, 4]);
+      expect(repo.llamadasUnicas, [null]);
       expect(marcar, findsNothing);
     });
 
