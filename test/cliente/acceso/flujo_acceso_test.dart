@@ -4,6 +4,7 @@
 import 'package:agroya/cliente/acceso/data/acceso_demo.dart';
 import 'package:agroya/cliente/acceso/presentation/splash_pantalla.dart';
 import 'package:agroya/cliente/app/app_cliente.dart';
+import 'package:agroya/nucleo/auth/presentation/pagina_acceso.dart';
 import 'package:agroya/nucleo/ui/componentes/componentes_campo.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -270,18 +271,29 @@ void main() {
     expect(find.text('Ingresa a tu cuenta'), findsOneWidget);
   });
 
-  testWidgets('en iPad horizontal el ingreso suma el panel de marca', (
-    tester,
-  ) async {
-    prepararIpad(tester);
-    await _abrir(tester);
-    await _saltarPresentacion(tester);
-    expect(
-      find.text('Fumigación con drones cuando la necesites'),
-      findsOneWidget,
-    );
-    expect(find.text('Ingresa a tu cuenta'), findsOneWidget);
-  });
+  testWidgets(
+    'en iPad horizontal el formulario de ingreso no supera el ancho máximo y '
+    'sigue mostrando la marca',
+    (tester) async {
+      prepararIpad(tester);
+      await _abrir(tester);
+      await _saltarPresentacion(tester);
+      expect(find.text('Ingresa a tu cuenta'), findsOneWidget);
+      expect(find.byType(EncabezadoDeMarca), findsOneWidget);
+      final ancho = tester
+          .getSize(find.byKey(const Key('login-ingresar')))
+          .width;
+      expect(ancho, lessThanOrEqualTo(PaginaAcceso.anchoFormulario));
+      final centro = tester.getCenter(find.byKey(const Key('login-ingresar')));
+      expect(
+        centro.dx,
+        closeTo(
+          tester.view.physicalSize.width / tester.view.devicePixelRatio / 2,
+          1,
+        ),
+      );
+    },
+  );
 
   testWidgets('los controles del acceso miden al menos 48 px', (tester) async {
     prepararTelefono(tester);

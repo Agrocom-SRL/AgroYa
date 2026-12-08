@@ -6,6 +6,7 @@ import 'package:agroya/nucleo/auth/cuenta/domain/cuenta_seguridad.dart';
 import 'package:agroya/nucleo/auth/cuenta/presentation/cuenta_en_eliminacion_pantalla.dart';
 import 'package:agroya/nucleo/auth/cuenta/presentation/recuperar_acceso_pantalla.dart';
 import 'package:agroya/nucleo/auth/presentation/bloqueo_biometrico_widgets.dart';
+import 'package:agroya/nucleo/ui/componentes/barra_acciones_campo.dart';
 import 'package:agroya/nucleo/ui/paleta_campo.dart';
 import 'package:agroya/nucleo/ui/tokens_campo.dart';
 import 'package:agroya/nucleo/marketplace/ui/boton_principal_marketplace.dart';
@@ -161,6 +162,16 @@ class _IngresoProveedorPantallaState extends State<IngresoProveedorPantalla> {
       foregroundColor: paleta.acentoTexto,
     );
     return LienzoAccesoOperador(
+      accion: BarraAccionesCampo(
+        principal: BotonPrincipalMarketplace(
+          key: const Key('ingreso-entrar'),
+          texto: l10n.proveedorAccesoEntrar,
+          alto: ObjetivoTactilCampo.guantes,
+          enviando: e.enviando,
+          textoEnviando: l10n.envioIngresando,
+          onPressed: e.enEspera ? null : _entrar,
+        ),
+      ),
       child: Form(
         key: _clave,
         autovalidateMode: _intentado
@@ -236,15 +247,6 @@ class _IngresoProveedorPantallaState extends State<IngresoProveedorPantalla> {
                     : null,
               ),
               const SizedBox(height: EspaciadoCampo.xl),
-              BotonPrincipalMarketplace(
-                key: const Key('ingreso-entrar'),
-                texto: l10n.proveedorAccesoEntrar,
-                alto: ObjetivoTactilCampo.guantes,
-                enviando: e.enviando,
-                textoEnviando: l10n.envioIngresando,
-                onPressed: e.enEspera ? null : _entrar,
-              ),
-              const SizedBox(height: EspaciadoCampo.xs),
               Center(
                 child: TextButton(
                   key: const Key('ingreso-recuperar'),

@@ -29,6 +29,10 @@ import 'package:agroya/operador/acceso/presentation/acceso_pantallas.dart';
 import 'package:agroya/operador/acceso/presentation/portada_operador_pantalla.dart';
 import 'package:agroya/operador/acceso/presentation/registro_cubit.dart';
 import 'package:agroya/operador/acceso/presentation/registro_proveedor_pantalla.dart';
+import 'package:agroya/nucleo/auth/presentation/pagina_acceso.dart';
+import 'package:agroya/nucleo/marketplace/ui/campo_formulario_marketplace.dart';
+import 'package:agroya/nucleo/ui/componentes/barra_acciones_campo.dart';
+import 'package:agroya/nucleo/ui/componentes/encabezado_de_marca.dart';
 import 'package:agroya/nucleo/ui/imagenes_campo.dart';
 import 'package:agroya/nucleo/ui/paleta_campo.dart';
 import 'package:agroya/nucleo/ui/tema_campo.dart';
@@ -555,14 +559,6 @@ void main() {
   _accesoConFotoDeFondo();
 }
 
-/// La foto de fondo de [ruta] en pantalla (con o sin `cacheWidth`).
-Finder _foto(String ruta) => find.byWidgetPredicate((w) {
-  if (w is! Image) return false;
-  var proveedor = w.image;
-  if (proveedor is ResizeImage) proveedor = proveedor.imageProvider;
-  return proveedor is AssetImage && proveedor.assetName == ruta;
-});
-
 Widget _loginCliente() => RepositoryProvider<AccesoRepositorio>.value(
   value: AccesoDemo(almacenFijo(), latencia: Duration.zero),
   child: LoginClientePantalla(alEntrar: (_) {}, alCrearCuenta: () {}),
@@ -590,55 +586,82 @@ Widget _yaRegistrada(AppCuenta app) => CuentaYaRegistradaPantalla(
   alRecuperarAcceso: () {},
 );
 
+/// Claves de los widgets de estructura, en el orden en que aparecen.
+List<String> _estructura(WidgetTester tester) {
+  final tipos = <String, Finder>{
+    'pagina': find.byType(PaginaAcceso),
+    'marca': find.byType(EncabezadoDeMarca),
+    'campo': find.byType(CampoFormularioMarketplace),
+    'accion': find.byType(BarraAccionesCampo),
+  };
+  return [
+    for (final e in tipos.entries)
+      for (var i = 0; i < e.value.evaluate().length; i++) e.key,
+  ];
+}
+
 void _accesoConFotoDeFondo() {
-  group('acceso con foto de fondo', () {
-    final pantallas = <String, (Widget Function(), String)>{
-      'ingreso del cliente': (_loginCliente, ImagenesCampo.perfilCliente),
-      'registro del cliente': (_registroCliente, ImagenesCampo.perfilCliente),
-      'ingreso del operador': (_puertaOperador, ImagenesCampo.portadaOperador),
-      'registro del operador': (_registro, ImagenesCampo.portadaOperador),
+  group('acceso como página completa', () {
+    final pantallas = <String, (Widget Function(), RolApp)>{
+      'ingreso del cliente': (_loginCliente, RolApp.cliente),
+      'registro del cliente': (_registroCliente, RolApp.cliente),
+      'ingreso del operador': (_puertaOperador, RolApp.operador),
+      'registro del operador': (_registro, RolApp.operador),
       'recuperar acceso del cliente': (
         () => _recuperar(AppCuenta.cliente),
-        ImagenesCampo.perfilCliente,
+        RolApp.cliente,
       ),
       'recuperar acceso del operador': (
         () => _recuperar(AppCuenta.proveedor),
-        ImagenesCampo.portadaOperador,
+        RolApp.operador,
       ),
       'cuenta ya registrada del cliente': (
         () => _yaRegistrada(AppCuenta.cliente),
-        ImagenesCampo.perfilCliente,
+        RolApp.cliente,
       ),
       'cuenta ya registrada del operador': (
         () => _yaRegistrada(AppCuenta.proveedor),
-        ImagenesCampo.portadaOperador,
+        RolApp.operador,
       ),
     };
 
-    for (final MapEntry(key: nombre, value: (construir, foto))
+    for (final MapEntry(key: nombre, value: (construir, rol))
         in pantallas.entries) {
       for (final modo in ModoVisualCampo.values) {
-        testWidgets('$nombre lleva su foto de fondo, ${modo.name}', (
-          tester,
-        ) async {
+        testWidgets('$nombre es una página con la marca de su rol, '
+            '${modo.name}', (tester) async {
           await _montar(tester, construir(), modo: modo, tamano: _chico);
-          expect(_foto(foto), findsOneWidget);
+          expect(find.byType(PaginaAcceso), findsOneWidget);
+          final marca = tester.widget<EncabezadoDeMarca>(
+            find.byType(EncabezadoDeMarca),
+          );
+          expect(marca.rol, rol);
           expect(tester.takeException(), isNull);
         });
       }
     }
 
-    testWidgets('la foto no se mueve ni se deforma con el teclado abierto', (
-      tester,
-    ) async {
+    testWidgets('el ingreso es simétrico en las dos apps', (tester) async {
       await _montar(tester, _loginCliente(), tamano: _chico);
-      final antes = tester.getRect(_foto(ImagenesCampo.perfilCliente));
+      final cliente = _estructura(tester);
+      await _montar(tester, _puertaOperador(), tamano: _chico);
+      expect(_estructura(tester), cliente);
+    });
+
+    testWidgets('la recuperación es simétrica en las dos apps', (tester) async {
+      await _montar(tester, _recuperar(AppCuenta.cliente), tamano: _chico);
+      final cliente = _estructura(tester);
+      await _montar(tester, _recuperar(AppCuenta.proveedor), tamano: _chico);
+      expect(_estructura(tester), cliente);
+    });
+
+    testWidgets('el botón del ingreso queda visible con el teclado cerrado y '
+        'sobre el teclado al abrirlo', (tester) async {
+      await _montar(tester, _loginCliente(), tamano: _chico);
+      final cerrado = tester.getRect(find.byKey(const Key('login-ingresar')));
+      expect(cerrado.bottom, lessThanOrEqualTo(_chico.height));
       tester.view.viewInsets = const FakeViewPadding(bottom: 300 * 2);
       addTearDown(tester.view.resetViewInsets);
-      await tester.pump();
-      expect(tester.getRect(_foto(ImagenesCampo.perfilCliente)), antes);
-      // El formulario sigue a la vista, por encima del teclado.
-      await tester.ensureVisible(find.byKey(const Key('login-ingresar')));
       await tester.pump();
       final boton = tester.getRect(find.byKey(const Key('login-ingresar')));
       expect(boton.bottom, lessThanOrEqualTo(_chico.height - 300 + 1));
@@ -649,11 +672,9 @@ void _accesoConFotoDeFondo() {
       tester,
     ) async {
       await _montar(tester, _registro(), tamano: _chico);
-      final antes = tester.getRect(_foto(ImagenesCampo.portadaOperador));
       tester.view.viewInsets = const FakeViewPadding(bottom: 300 * 2);
       addTearDown(tester.view.resetViewInsets);
       await tester.pump();
-      expect(tester.getRect(_foto(ImagenesCampo.portadaOperador)), antes);
       expect(find.byKey(const Key('registro-operador-lista')), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
