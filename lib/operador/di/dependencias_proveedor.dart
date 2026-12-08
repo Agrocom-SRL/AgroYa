@@ -27,9 +27,6 @@ import 'package:agroya/nucleo/notificaciones/push/registro_push.dart';
 import 'package:agroya/nucleo/permisos/data/gestor_permisos_plataforma.dart';
 import 'package:agroya/nucleo/permisos/domain/permiso.dart';
 import 'package:agroya/nucleo/notificaciones/push/token_push_store.dart';
-import 'package:agroya/nucleo/notificaciones/bandeja/data/bandeja_demo.dart';
-import 'package:agroya/nucleo/notificaciones/bandeja/data/bandeja_red.dart';
-import 'package:agroya/nucleo/notificaciones/bandeja/domain/bandeja_repositorio.dart';
 import 'package:agroya/nucleo/cuenta/data/contrasena_demo.dart';
 import 'package:agroya/nucleo/cuenta/data/contrasena_red.dart';
 import 'package:agroya/nucleo/cuenta/domain/contrasena_repositorio.dart';
@@ -75,7 +72,6 @@ class DependenciasProveedor {
     this.contrasena,
     this.datosPersonales,
     this.misDatos,
-    this.bandeja,
     this.soporte,
     this.reclamos,
     this.crearPuenteSocket,
@@ -101,7 +97,6 @@ class DependenciasProveedor {
     perfil: PerfilDemo(almacen),
     fotoPerfil: FotoPerfilDemo(),
     contrasena: ContrasenaDemo(),
-    bandeja: BandejaDemo(),
     soporte: SoporteDemo(app: 'operador'),
     reclamos: ReclamosDemo(lado: LadoReclamo.proveedor),
     misDatos: MisDatosProveedorDemo(),
@@ -140,7 +135,6 @@ class DependenciasProveedor {
     misDatos: MisDatosProveedorRed(http),
     datosPersonales: const DatosPersonalesRed(),
     contrasena: ContrasenaRed(http),
-    bandeja: BandejaRed(http),
     soporte: SoporteRed(http),
     reclamos: ReclamosRed(http),
     preparadorFoto: PreparadorFoto(
@@ -169,9 +163,6 @@ class DependenciasProveedor {
 
   /// Cambio de contraseña con código; sin él Ajustes no ofrece la fila.
   final ContrasenaRepositorio? contrasena;
-
-  /// Notificaciones recibidas (mensajes y avisos del sistema).
-  final BandejaRepositorio? bandeja;
 
   /// «Ayuda y soporte» y los tickets (ADR 0057); sin él, el Perfil no
   /// ofrece el grupo «Ayuda».
@@ -231,8 +222,6 @@ class DependenciasProveedor {
     RepositoryProvider<LegalRepositorio>.value(value: legal),
     if (contrasena != null)
       RepositoryProvider<ContrasenaRepositorio>.value(value: contrasena!),
-    if (bandeja != null)
-      RepositoryProvider<BandejaRepositorio>.value(value: bandeja!),
     if (soporte != null)
       RepositoryProvider<SoporteRepositorio>.value(value: soporte!),
     if (reclamos != null)

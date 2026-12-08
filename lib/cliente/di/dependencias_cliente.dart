@@ -66,9 +66,6 @@ import '../calificar/data/calificacion_demo.dart';
 import '../calificar/data/calificacion_red.dart';
 import '../calificar/domain/calificacion_repositorio.dart';
 import '../comun/presentation/foto_remota.dart';
-import '../../nucleo/notificaciones/bandeja/data/bandeja_demo.dart';
-import '../../nucleo/notificaciones/bandeja/data/bandeja_red.dart';
-import '../../nucleo/notificaciones/bandeja/domain/bandeja_repositorio.dart';
 import '../../nucleo/cuenta/data/contrasena_demo.dart';
 import '../../nucleo/cuenta/data/contrasena_red.dart';
 import '../../nucleo/cuenta/domain/contrasena_repositorio.dart';
@@ -140,7 +137,6 @@ class DependenciasCliente {
     this.contrasena,
     this.datosPersonales,
     this.misDatos,
-    this.bandeja,
     this.soporte,
     this.trabajo,
     this.reclamos,
@@ -238,7 +234,6 @@ class DependenciasCliente {
       push: DispositivosPushDemo(TokenPushEnMemoria()),
       contactos: ContactosDemo(),
       contrasena: ContrasenaDemo(),
-      bandeja: BandejaDemo(),
       soporte: SoporteDemo(),
       trabajo: TrabajoDemo(
         alRescindir: (id, motivo) => solicitudesDemo.rescindir('$id', motivo),
@@ -339,7 +334,6 @@ class DependenciasCliente {
       ),
       contactos: ContactosRed(http),
       contrasena: ContrasenaRed(marketplace),
-      bandeja: BandejaRed(marketplace),
       soporte: SoporteRed(marketplace),
       trabajo: TrabajoRed(marketplace),
       reclamos: ReclamosRed(marketplace),
@@ -409,9 +403,6 @@ class DependenciasCliente {
 
   /// Cambio de contraseña con código; sin él Ajustes no ofrece la fila.
   final ContrasenaRepositorio? contrasena;
-
-  /// Notificaciones recibidas (mensajes y avisos del sistema).
-  final BandejaRepositorio? bandeja;
 
   /// «Ayuda y soporte» y los tickets (ADR 0057); sin él, el Perfil no
   /// ofrece el grupo «Ayuda».
@@ -492,8 +483,6 @@ class DependenciasCliente {
         RepositoryProvider<ContactosRepositorio>.value(value: contactos!),
       if (contrasena != null)
         RepositoryProvider<ContrasenaRepositorio>.value(value: contrasena!),
-      if (bandeja != null)
-        RepositoryProvider<BandejaRepositorio>.value(value: bandeja!),
       if (soporte != null)
         RepositoryProvider<SoporteRepositorio>.value(value: soporte!),
       if (trabajo != null)
