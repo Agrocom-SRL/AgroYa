@@ -7042,11 +7042,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get soporteCanalWhatsapp => 'WhatsApp';
 
   @override
-  String soporteCopiarCanal(String canal, String valor) {
-    return 'Copiar $canal: $valor';
-  }
-
-  @override
   String soporteCopiado(String valor) {
     return 'Copiado: $valor';
   }

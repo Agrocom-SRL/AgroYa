@@ -11477,12 +11477,6 @@ abstract class AppLocalizations {
   /// **'WhatsApp'**
   String get soporteCanalWhatsapp;
 
-  /// No description provided for @soporteCopiarCanal.
-  ///
-  /// In es, this message translates to:
-  /// **'Copiar {canal}: {valor}'**
-  String soporteCopiarCanal(String canal, String valor);
-
   /// No description provided for @soporteCopiado.
   ///
   /// In es, this message translates to:
