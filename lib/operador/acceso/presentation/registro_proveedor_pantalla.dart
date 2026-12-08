@@ -15,7 +15,6 @@ import 'package:agroya/nucleo/legal/presentation/legal_cubit.dart';
 import 'package:agroya/nucleo/ui/componentes/barra_acciones_campo.dart';
 import 'package:agroya/nucleo/ui/componentes/boton_secundario_campo.dart';
 import 'package:agroya/nucleo/ui/componentes/capa_enviando_campo.dart';
-import 'package:agroya/nucleo/ui/componentes/encabezado_de_marca.dart';
 import 'package:agroya/operador/acceso/presentation/lienzo_acceso_operador.dart';
 import 'package:agroya/nucleo/ui/componentes/indicador_pasos_campo.dart';
 import 'package:agroya/nucleo/ui/paleta_campo.dart';
@@ -541,11 +540,6 @@ class _RegistroProveedorPantallaState extends State<RegistroProveedorPantalla> {
             },
             child: LienzoAccesoOperador(
               desplazable: false,
-              encabezado: const EncabezadoDeMarca(
-                rol: RolApp.operador,
-                compacto: true,
-                sobreFoto: true,
-              ),
               child: SafeArea(
                 top: false,
                 bottom: false,

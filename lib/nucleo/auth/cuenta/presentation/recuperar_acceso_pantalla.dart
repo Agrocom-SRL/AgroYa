@@ -4,13 +4,13 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../marketplace/ui/boton_principal_marketplace.dart';
 import '../../../marketplace/ui/campo_formulario_marketplace.dart';
-import '../../../ui/componentes/fondo_acceso_campo.dart';
+import '../../presentation/pagina_acceso.dart';
 import '../../../ui/paleta_campo.dart';
 import '../../../ui/tokens_campo.dart';
 import '../domain/cuenta_seguridad.dart';
 import 'flujo_codigo_cubit.dart';
 import 'flujo_codigo_vista.dart';
-import 'imagen_acceso_cuenta.dart';
+import 'rol_acceso_cuenta.dart';
 
 /// «Recuperar acceso»: la persona que olvidó su usuario o su contraseña da su
 /// usuario, teléfono o correo, elige por dónde recibir el código, lo escribe y
@@ -80,10 +80,9 @@ class _RecuperarAccesoPantallaState extends State<RecuperarAccesoPantalla> {
     final l10n = AppLocalizations.of(context);
     return BlocProvider.value(
       value: _flujo,
-      child: FondoAccesoCampo(
-        imagen: widget.app.imagenAcceso,
-        alineacion: widget.app.alineacionImagenAcceso,
-        encabezado: BarraSobreFotoAcceso(titulo: l10n.cuentaRecuperarTitulo),
+      child: PaginaAcceso(
+        rol: widget.app.rol,
+        conVolver: true,
         child: BlocBuilder<FlujoCodigoCubit, FlujoCodigoEstado>(
           builder: (context, estado) => Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,

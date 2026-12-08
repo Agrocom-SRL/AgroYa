@@ -2,11 +2,11 @@ import 'package:flutter/material.dart';
 
 import '../../../../l10n/app_localizations.dart';
 import '../../../marketplace/ui/boton_principal_marketplace.dart';
-import '../../../ui/componentes/fondo_acceso_campo.dart';
+import '../../presentation/pagina_acceso.dart';
 import '../../../ui/paleta_campo.dart';
 import '../../../ui/tokens_campo.dart';
 import '../domain/cuenta_seguridad.dart';
-import 'imagen_acceso_cuenta.dart';
+import 'rol_acceso_cuenta.dart';
 
 /// `409 cuenta_ya_registrada`: el teléfono o el documento ya tienen cuenta.
 /// No crea nada ni dice cuál de los dos datos chocó; explica y ofrece entrar
@@ -34,10 +34,9 @@ class CuentaYaRegistradaPantalla extends StatelessWidget {
     final paleta = context.paleta;
     final l10n = AppLocalizations.of(context);
     final deOtraApp = tipoCuenta != null && tipoCuenta != app.codigo;
-    return FondoAccesoCampo(
-      imagen: app.imagenAcceso,
-      alineacion: app.alineacionImagenAcceso,
-      encabezado: const BarraSobreFotoAcceso(),
+    return PaginaAcceso(
+      rol: app.rol,
+      conVolver: true,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
