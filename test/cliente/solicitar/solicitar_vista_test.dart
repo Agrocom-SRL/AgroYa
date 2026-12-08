@@ -128,7 +128,12 @@ void main() {
     );
     expect(
       tester
-          .widget<TextField>(find.byKey(const ValueKey('solicitar-hectareas')))
+          .widget<TextField>(
+            find.descendant(
+              of: find.byKey(const ValueKey('solicitar-hectareas')),
+              matching: find.byType(TextField),
+            ),
+          )
           .controller!
           .text,
       '85,5',
@@ -689,7 +694,12 @@ void main() {
     expect(find.text('2 de 4'), findsOneWidget);
     expect(
       tester
-          .widget<TextField>(find.byKey(const ValueKey('solicitar-hectareas')))
+          .widget<TextField>(
+            find.descendant(
+              of: find.byKey(const ValueKey('solicitar-hectareas')),
+              matching: find.byType(TextField),
+            ),
+          )
           .controller!
           .text,
       '85,5',

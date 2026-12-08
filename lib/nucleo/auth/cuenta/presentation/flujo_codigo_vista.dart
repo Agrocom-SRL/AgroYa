@@ -200,7 +200,7 @@ class FlujoCodigoVista extends StatefulWidget {
     this.envioCondicional = false,
     this.tonoConfirmar = TonoBotonCampo.accion,
     this.confirmarDestructivo = false,
-    this.estiloCampo = EstiloCampo.caja,
+    this.estiloCampo = EstiloCampo.limpio,
     super.key,
   });
 
@@ -208,8 +208,7 @@ class FlujoCodigoVista extends StatefulWidget {
   /// de error ([BotonDestructivoCuenta]) en vez de [tonoConfirmar].
   final bool confirmarDestructivo;
 
-  /// Estilo de los campos: caja en recuperación y verificación, limpio en la
-  /// página de cuenta del perfil.
+  /// Estilo de los campos (hoy solo existe el limpio).
   final EstiloCampo estiloCampo;
 
   /// Tono del botón de confirmar: verde de marca en una página del perfil

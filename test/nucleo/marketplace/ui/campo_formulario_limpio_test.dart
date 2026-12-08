@@ -51,6 +51,9 @@ PaletaCampo _paleta(WidgetTester tester) =>
 Color? _colorIcono(WidgetTester tester) =>
     tester.widget<Icon>(find.byIcon(Icons.person_outline_rounded)).color;
 
+Color? _colorEtiqueta(WidgetTester tester) =>
+    tester.widget<Text>(find.text('Nombre completo')).style?.color;
+
 Widget _limpio({
   String? Function(String?)? validator,
   GlobalKey<FormState>? clave,
@@ -68,6 +71,7 @@ Widget _limpio({
 }
 
 void main() {
+  pruebasEscala();
   testWidgets('el estilo limpio no lleva caja: solo línea inferior', (
     tester,
   ) async {
@@ -80,7 +84,7 @@ void main() {
     expect(find.text('Nombre completo'), findsOneWidget);
   });
 
-  testWidgets('por defecto el campo conserva la caja con borde', (
+  testWidgets('por defecto el campo es limpio: sin caja ni relleno', (
     tester,
   ) async {
     await _montar(
@@ -88,8 +92,8 @@ void main() {
       const CampoFormularioMarketplace(etiqueta: 'Usuario'),
     );
     final d = _decoracion(tester);
-    expect(d.filled, isTrue);
-    expect(d.enabledBorder, isA<OutlineInputBorder>());
+    expect(d.filled, isFalse);
+    expect(d.enabledBorder, isA<UnderlineInputBorder>());
   });
 
   testWidgets('sin foco: línea en bordeFuerte e ícono en textoSecundario', (
@@ -122,8 +126,7 @@ void main() {
       greaterThan(d.enabledBorder!.borderSide.width),
     );
     expect(_colorIcono(tester), paleta.acentoTexto);
-    final etiqueta = d.floatingLabelStyle! as WidgetStateTextStyle;
-    expect(etiqueta.resolve({WidgetState.focused}).color, paleta.acentoTexto);
+    expect(_colorEtiqueta(tester), paleta.acentoTexto);
   });
 
   testWidgets('con error: línea, etiqueta e ícono en error', (tester) async {
@@ -139,8 +142,7 @@ void main() {
     final d = _decoracion(tester);
     expect(d.errorBorder!.borderSide.color, paleta.error);
     expect(_colorIcono(tester), paleta.error);
-    final estilo = d.labelStyle! as WidgetStateTextStyle;
-    expect(estilo.resolve({WidgetState.error}).color, paleta.error);
+    expect(_colorEtiqueta(tester), paleta.error);
   });
 
   testWidgets('el ícono es decorativo y la etiqueta nombra al campo', (
@@ -245,5 +247,29 @@ void main() {
         });
       }
     }
+  });
+}
+
+void _sinSolape(WidgetTester tester) {
+  final etiqueta = tester.getRect(find.text('Hectáreas a fumigar'));
+  final valor = tester.getRect(find.byType(EditableText));
+  expect(etiqueta.bottom, lessThanOrEqualTo(valor.top));
+}
+
+void pruebasEscala() {
+  testWidgets('al 200 % la etiqueta larga queda encima del valor', (
+    tester,
+  ) async {
+    await _montar(
+      tester,
+      const CampoFormularioMarketplace(
+        etiqueta: 'Hectáreas a fumigar',
+        cifraDestacada: true,
+        sufijo: 'de 85,5 ha',
+      ),
+      escala: 2,
+    );
+    expect(tester.takeException(), isNull);
+    _sinSolape(tester);
   });
 }

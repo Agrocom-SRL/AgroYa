@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../nucleo/marketplace/dominio/dominio.dart';
 import '../../../nucleo/marketplace/ui/marketplace_ui.dart';
+import '../../../nucleo/marketplace/ui/campo_formulario_marketplace.dart';
 import '../../../nucleo/ui/componentes/componentes_campo.dart';
 import '../../../nucleo/ui/paleta_campo.dart';
 import '../../../nucleo/ui/tipografia_campo.dart';
@@ -332,25 +333,16 @@ class _OpcionalesState extends State<_Opcionales> {
           ],
         ),
         const SizedBox(height: EspaciadoCampo.l),
-        TextField(
+        CampoFormularioMarketplace(
           key: const ValueKey('comentario-calificacion'),
           controller: _comentario,
+          etiqueta: l10n.calificarComentarioOpcional,
           enabled: !widget.bloqueado,
           minLines: 3,
           maxLines: 4,
           maxLength: CalificarCubit.largoMaximoComentario,
           textCapitalization: TextCapitalization.sentences,
           onChanged: cubit.cambiarComentario,
-          decoration: InputDecoration(
-            hintText: l10n.calificarComentarioOpcional,
-            alignLabelWithHint: true,
-            filled: true,
-            fillColor: paleta.superficie,
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(RadioCampo.campo),
-              borderSide: BorderSide(color: paleta.bordeFuerte),
-            ),
-          ),
         ),
       ],
     );

@@ -5,6 +5,7 @@ import 'package:uuid/uuid.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../nucleo/marketplace/dominio/dominio.dart';
 import '../../../nucleo/marketplace/ui/marketplace_ui.dart';
+import '../../../nucleo/marketplace/ui/campo_formulario_marketplace.dart';
 import '../../../nucleo/ui/paleta_campo.dart';
 import '../../../nucleo/ui/tipografia_campo.dart';
 import '../../../nucleo/ui/tokens_campo.dart';
@@ -166,36 +167,16 @@ class _Formulario extends StatelessWidget {
               ),
             ),
             const SizedBox(height: EspaciadoCampo.l),
-            TextField(
+            CampoFormularioMarketplace(
               key: const ValueKey('detalle-problema'),
+              etiqueta: l10n.problemaDetalleEtiqueta,
+              ayuda: l10n.problemaDetalleAyuda,
               enabled: !bloqueado,
               minLines: 3,
               maxLines: 6,
               maxLength: ReportarProblemaCubit.largoMaximoDetalle,
               textCapitalization: TextCapitalization.sentences,
               onChanged: cubit.cambiarDetalle,
-              decoration: InputDecoration(
-                labelText: l10n.problemaDetalleEtiqueta,
-                helperText: l10n.problemaDetalleAyuda,
-                helperMaxLines: 3,
-                alignLabelWithHint: true,
-                // El campo del cliente: superficie blanca, borde de control
-                // y foco en el acento (como el comentario de Calificar).
-                filled: true,
-                fillColor: paleta.superficie,
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(RadioCampo.campo),
-                  borderSide: BorderSide(color: paleta.bordeFuerte),
-                ),
-                focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(RadioCampo.campo),
-                  borderSide: BorderSide(color: paleta.acento, width: 1.5),
-                ),
-                disabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(RadioCampo.campo),
-                  borderSide: BorderSide(color: paleta.borde),
-                ),
-              ),
             ),
             const SizedBox(height: EspaciadoCampo.m),
             if (estado.fase == FaseReporte.error)
