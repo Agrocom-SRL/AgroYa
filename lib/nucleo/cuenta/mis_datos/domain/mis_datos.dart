@@ -43,6 +43,52 @@ abstract final class TextosMisDatos {
       'Se cambia con «Cambiar teléfono» en Mi cuenta, con un código a tu '
       'correo de respaldo.';
 
+  static const grupoIdentidad = 'Identidad';
+  static const grupoContacto = 'Contacto';
+  static const grupoCuenta = 'Cuenta';
+  static const grupoCliente = 'Cliente';
+  static const grupoOperador = 'Operador';
+  static const nombre = 'Nombre';
+  static const nombres = 'Nombres';
+  static const apellidos = 'Apellidos';
+  static const telefono = 'Teléfono';
+  static const correoRespaldo = 'Correo de respaldo';
+  static const usuario = 'Usuario';
+  static const estado = 'Estado';
+  static const motivo = 'Motivo';
+  static const verificada = 'Verificada';
+  static const verificadaPorLaOficina = 'Verificada por la oficina';
+  static const teFalta = 'Te falta';
+  static const registradaEl = 'Registrada el';
+  static const aprobadaEl = 'Aprobada el';
+  static const tipo = 'Tipo';
+  static const empresa = 'Empresa';
+  static const empresaTipo = 'Empresa';
+  static const personaTipo = 'Persona';
+  static const documentoFiscal = 'Documento fiscal';
+  static const rol = 'Rol';
+  static const rolTitular = 'Titular';
+  static const rolOperador = 'Operador de empresa';
+  static const tipoProveedor = 'Tipo de proveedor';
+  static const proveedorPropio = 'Operador de Agrocom';
+  static const proveedorIndependiente = 'Operador independiente';
+  static const proveedorTercero = 'Empresa o dueño de drones';
+
+  /// Etiqueta de la fila del documento según su tipo.
+  static String tipoDocumento(Object? tipo) => switch (tipo) {
+    'ci' => 'Cédula de identidad',
+    'pasaporte' => 'Pasaporte',
+    'licencia_conducir' => 'Licencia de conducir',
+    _ => 'Documento de identidad',
+  };
+
+  /// Un documento que falta (`documentos_faltantes`) en palabras de la persona.
+  static String documentoFaltante(Object? clave) => switch (clave) {
+    'selfie' => 'selfie',
+    'documento_identidad' => 'documento de identidad',
+    _ => '$clave'.replaceAll('_', ' '),
+  };
+
   /// Estado de aprobación (`estado` del servidor) en palabras de la persona.
   static String estadoCuenta(Object? estado) => switch (estado) {
     'aprobado' => 'Aprobada: ya puedes operar',

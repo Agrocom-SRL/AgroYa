@@ -196,8 +196,8 @@ class _Contenido extends StatelessWidget {
         FilaAjusteCampo(
           clave: const Key('perfil-mis-datos'),
           icono: Icons.person_outline_rounded,
-          titulo: 'Mis datos',
-          detalle: 'Lo que tu cuenta tiene registrado',
+          titulo: AppLocalizations.of(context).misDatosFilaTitulo,
+          detalle: AppLocalizations.of(context).misDatosFilaDetalle,
           alToque: () => Navigator.of(context).push(
             MaterialPageRoute<void>(
               builder: (_) => const MisDatosProveedorPantalla(),
