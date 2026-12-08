@@ -321,7 +321,6 @@ void main() {
       find.byKey(const ValueKey('opcion-TipoTerreno.muchosObstaculos')),
     );
     await tester.pump();
-    await tester.enterText(_texto('propiedad-distancia'), '12');
     // Bajo el buscador y el mapa, «Cómo se llega» queda más abajo.
     await tester.dragUntilVisible(
       _texto('propiedad-accesos'),
@@ -342,7 +341,6 @@ void main() {
     expect(r.lote.poligono.single.latitud, closeTo(-17.2, 0.01));
     expect(r.lote.poligono.single.longitud, closeTo(-62.65, 0.01));
     expect(r.tipoTerreno, TipoTerreno.muchosObstaculos);
-    expect(r.distanciaKm, Decimal.fromInt(12));
     expect(r.accesos, 'Tranca norte');
     expect(r.lote.lugar.departamentoCodigo, '07');
     expect(r.lote.lugar.provinciaCodigo, '0711');

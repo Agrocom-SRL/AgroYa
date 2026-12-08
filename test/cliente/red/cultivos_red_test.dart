@@ -44,7 +44,6 @@ void main() {
       poligono: const [GeoPunto(-17.33, -63.18)],
     ),
     terreno: TipoTerreno.algunosObstaculos,
-    distanciaKm: Decimal.parse('12.5'),
     accesos: 'Por el camino viejo',
   );
 

@@ -232,8 +232,8 @@ class PasoPropiedad extends StatelessWidget {
 /// La propiedad elegida (con su foto), las hectáreas a fumigar, el cultivo
 /// si la propiedad no lo trae, el número de aplicaciones (1 a 3), la
 /// presentación del producto (líquido o sólido) y, según ella, los productos
-/// a marcar. Una propiedad guardada pide además el estado del terreno y la
-/// distancia (una nueva ya los declaró al agregarla).
+/// a marcar. Una propiedad guardada pide además el estado del terreno
+/// (una nueva ya los declaró al agregarla).
 class PasoAplicacion extends StatefulWidget {
   const PasoAplicacion({required this.estado, super.key});
 
@@ -259,14 +259,10 @@ class _PasoAplicacionState extends State<PasoAplicacion> {
   late final _hectareas = TextEditingController(
     text: widget.estado.hectareasTexto,
   );
-  late final _distancia = TextEditingController(
-    text: widget.estado.distanciaTexto,
-  );
 
   @override
   void dispose() {
     _hectareas.dispose();
-    _distancia.dispose();
     super.dispose();
   }
 
@@ -401,26 +397,6 @@ class _PasoAplicacionState extends State<PasoAplicacion> {
               if (t != e.tipoTerreno) HapticaCampo.seleccion();
               cubit.elegirTipoTerreno(t);
             },
-          ),
-          _entreBloques,
-          CampoFormularioMarketplace(
-            key: const ValueKey('solicitar-distancia'),
-            etiqueta: l10n.solicitarDistanciaHacienda,
-            opcional: true,
-            controller: _distancia,
-            onChanged: cubit.cambiarDistancia,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            textInputAction: TextInputAction.done,
-            inputFormatters: [
-              FilteringTextInputFormatter.allow(RegExp('[0-9.,]')),
-              LengthLimitingTextInputFormatter(6),
-            ],
-            ayuda: e.errorDistancia
-                ? null
-                : '${l10n.solicitarKm} · ${l10n.solicitarDistanciaAyuda}',
-            errorServidor: e.errorDistancia
-                ? l10n.solicitarDistanciaError
-                : null,
           ),
         ],
       ],

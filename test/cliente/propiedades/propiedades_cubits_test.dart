@@ -136,17 +136,13 @@ void main() {
       expect(c.state.completa, isTrue);
     });
 
-    test('hectáreas y distancia: solo se lee el número', () {
+    test('hectáreas: solo se lee el número', () {
       final c = _formulario();
       addTearDown(c.close);
       c.cambiarHectareas('0');
       expect(c.state.hectareasInvalidas, isTrue);
       c.cambiarHectareas('85,5');
       expect(c.state.hectareasValidas, Decimal.parse('85.5'));
-      c.cambiarDistancia('7,');
-      expect(c.state.distanciaInvalida, isTrue);
-      c.cambiarDistancia('7,5');
-      expect(c.state.distanciaInvalida, isFalse);
     });
 
     test('sin guardar, arma la propiedad con el punto del mapa', () async {
@@ -157,7 +153,6 @@ void main() {
       c
         ..marcarPunto(const GeoPunto(-17.3, -62.7))
         ..elegirTerreno(TipoTerreno.muchosObstaculos)
-        ..cambiarDistancia('12')
         ..cambiarAccesos('  Tranca norte ');
       await c.enviar();
       final r = c.state.resultado!;
@@ -166,7 +161,6 @@ void main() {
       expect(r.lote.cultivo, 'Soya');
       expect(r.lote.poligono, [const GeoPunto(-17.3, -62.7)]);
       expect(r.tipoTerreno, TipoTerreno.muchosObstaculos);
-      expect(r.distanciaKm, Decimal.fromInt(12));
       expect(r.accesos, 'Tranca norte');
     });
 

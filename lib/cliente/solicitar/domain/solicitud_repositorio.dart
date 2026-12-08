@@ -46,20 +46,18 @@ abstract final class CatalogoProductos {
 enum MotivoUrgencia { plaga, siembra, cosecha, clima, otro }
 
 /// Lo que el cliente declara al agregar una propiedad: la ubicación marcada
-/// con un punto (dentro de [lote]), sus hectáreas, el estado del terreno, la
-/// distancia desde la hacienda y cómo se llega. No hay contorno dibujado.
+/// con un punto (dentro de [lote]), sus hectáreas, el estado del terreno y
+/// cómo se llega. No hay contorno dibujado.
 class PropiedadNueva {
   const PropiedadNueva({
     required this.lote,
     this.tipoTerreno = TipoTerreno.limpio,
-    this.distanciaKm,
     this.accesos,
     this.claveIdempotencia,
   });
 
   final Lote lote;
   final TipoTerreno tipoTerreno;
-  final Decimal? distanciaKm;
   final String? accesos;
 
   /// UUID que nace en el dispositivo al abrir «Agregar propiedad» y se
@@ -111,7 +109,6 @@ class NuevaSolicitud {
     this.contactoId,
     this.justificacionPrecio,
     this.tipoTerreno = TipoTerreno.limpio,
-    this.distanciaKm,
     this.tipoProducto = TipoProducto.liquido,
     this.aplicaciones = 1,
     this.urgente = false,
@@ -145,9 +142,6 @@ class NuevaSolicitud {
 
   /// Obstáculos del terreno: ninguno, algunos o muchos.
   final TipoTerreno tipoTerreno;
-
-  /// Distancia en km desde la hacienda hasta el terreno (opcional).
-  final Decimal? distanciaKm;
 
   /// Si el producto que se aplica es líquido o sólido.
   final TipoProducto tipoProducto;

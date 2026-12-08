@@ -37,7 +37,6 @@ class NuevaPropiedadEstado {
     this.hectareas = '',
     this.cultivo,
     this.terreno = TipoTerreno.limpio,
-    this.distancia = '',
     this.accesos = '',
     this.departamentoCodigo,
     this.provinciaCodigo,
@@ -62,7 +61,6 @@ class NuevaPropiedadEstado {
   final String hectareas;
   final String? cultivo;
   final TipoTerreno terreno;
-  final String distancia;
   final String accesos;
 
   /// Departamento y provincia elegidos del catálogo (códigos del INE).
@@ -94,8 +92,6 @@ class NuevaPropiedadEstado {
   bool get hectareasInvalidas =>
       hectareas.trim().isNotEmpty && hectareasValidas == null;
 
-  bool get distanciaInvalida => !ReglasPropiedad.distancia(distancia).valida;
-
   /// El cultivo se pide cuando hay de dónde elegirlo.
   bool get faltaCultivo => cultivos.isNotEmpty && cultivo == null;
 
@@ -108,8 +104,7 @@ class NuevaPropiedadEstado {
       !faltaDepartamento &&
       !faltaProvincia &&
       hectareasValidas != null &&
-      !faltaCultivo &&
-      !distanciaInvalida;
+      !faltaCultivo;
 
   NuevaPropiedadEstado copiar({
     GeoPunto? ubicacion,
@@ -118,7 +113,6 @@ class NuevaPropiedadEstado {
     String? hectareas,
     String? cultivo,
     TipoTerreno? terreno,
-    String? distancia,
     String? accesos,
     String? Function()? departamentoCodigo,
     String? Function()? provinciaCodigo,
@@ -138,7 +132,6 @@ class NuevaPropiedadEstado {
     hectareas: hectareas ?? this.hectareas,
     cultivo: cultivo ?? this.cultivo,
     terreno: terreno ?? this.terreno,
-    distancia: distancia ?? this.distancia,
     accesos: accesos ?? this.accesos,
     departamentoCodigo: departamentoCodigo == null
         ? this.departamentoCodigo
@@ -198,7 +191,6 @@ class NuevaPropiedadCubit extends Cubit<NuevaPropiedadEstado> {
     hectareas: '${p.hectareas}',
     cultivo: p.cultivo.isEmpty ? null : p.cultivo,
     terreno: p.terreno ?? TipoTerreno.limpio,
-    distancia: p.distanciaKm == null ? '' : '${p.distanciaKm}',
     accesos: p.accesos ?? '',
     departamentoCodigo: p.lote.lugar.departamentoCodigo,
     provinciaCodigo: p.lote.lugar.provinciaCodigo,
@@ -297,8 +289,6 @@ class NuevaPropiedadCubit extends Cubit<NuevaPropiedadEstado> {
 
   void elegirTerreno(TipoTerreno v) => emit(state.copiar(terreno: v));
 
-  void cambiarDistancia(String v) => emit(state.copiar(distancia: v));
-
   void cambiarAccesos(String v) =>
       emit(state.copiar(accesos: v, errores: _sin(CampoPropiedad.accesos)));
 
@@ -331,7 +321,6 @@ class NuevaPropiedadCubit extends Cubit<NuevaPropiedadEstado> {
         poligono: [s.ubicacion],
       ),
       tipoTerreno: s.terreno,
-      distanciaKm: ReglasPropiedad.distancia(s.distancia).km,
       accesos: accesos.isEmpty ? null : accesos,
       claveIdempotencia: claveIdempotencia,
     );
@@ -356,7 +345,6 @@ class NuevaPropiedadCubit extends Cubit<NuevaPropiedadEstado> {
           resultado: PropiedadNueva(
             lote: guardada.lote,
             tipoTerreno: nueva.tipoTerreno,
-            distanciaKm: nueva.distanciaKm,
             accesos: nueva.accesos,
           ),
         ),

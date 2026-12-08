@@ -19,11 +19,4 @@ abstract final class ReglasPropiedad {
     final valor = decimal(texto);
     return valor == null || valor <= Decimal.zero ? null : valor;
   }
-
-  /// Distancia opcional: vacía es válida (`null`); escrita, un número.
-  static ({bool valida, Decimal? km}) distancia(String texto) {
-    if (texto.trim().isEmpty) return (valida: true, km: null);
-    final valor = decimal(texto);
-    return (valida: valor != null, km: valor);
-  }
 }

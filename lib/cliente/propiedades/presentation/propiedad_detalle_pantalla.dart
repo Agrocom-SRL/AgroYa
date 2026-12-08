@@ -204,14 +204,6 @@ class _Cuerpo extends StatelessWidget {
             TipoTerreno.muchosObstaculos => l10n.propiedadesTerrenoMuchos,
           },
         ),
-      if (p.distanciaKm != null)
-        _DatoPropiedad(
-          clave: 'distancia',
-          icono: Icons.route_outlined,
-          etiqueta: l10n.nuevaPropiedadDistancia,
-          valor: FormatoMarketplace.kilometros(p.distanciaKm!),
-          cifra: true,
-        ),
       if (p.accesos != null)
         _DatoPropiedad(
           clave: 'accesos',

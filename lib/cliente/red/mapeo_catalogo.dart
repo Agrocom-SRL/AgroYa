@@ -83,8 +83,7 @@ class CatalogoProductosApi {
 }
 
 /// Traducción entre los catálogos del dominio del cliente y los códigos del
-/// contrato (`limpieza`, `tipo_insumo`, `motivo_urgencia`) y la distancia
-/// como cadena decimal. Funciones puras: se prueban sin red.
+/// contrato (`limpieza`, `tipo_insumo`, `motivo_urgencia`). Funciones puras: se prueban sin red.
 abstract final class MapeoCatalogo {
   static String limpieza(TipoTerreno t) => switch (t) {
     TipoTerreno.limpio => 'limpio',
@@ -112,11 +111,4 @@ abstract final class MapeoCatalogo {
 
   /// Los códigos de `motivo_urgencia` son los nombres del enum.
   static String motivoUrgencia(MotivoUrgencia m) => m.name;
-
-  /// `distancia_hacienda_km` como cadena decimal con hasta dos decimales
-  /// (lo que acepta el contrato), sin pasar por `double` (ADR 0002).
-  static String distancia(Decimal km) {
-    final redondeada = km.scale > 2 ? km.round(scale: 2) : km;
-    return redondeada.toString();
-  }
 }

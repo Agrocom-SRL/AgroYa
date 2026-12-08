@@ -165,7 +165,6 @@ void main() {
       expect(o.precioHa, Decimal.parse('118.5'));
       expect(o.estado, EstadoOferta.vigente);
       expect(o.nota, 'Mejor precio');
-      expect(o.distanciaKm, Decimal.parse('22.52'));
       expect(o.proveedor.nombre, 'Mamani Agroservicios');
       expect(o.proveedor.calificacion, 4.5);
       expect(o.proveedor.calificaciones, 8);

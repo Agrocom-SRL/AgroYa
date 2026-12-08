@@ -8,7 +8,7 @@ import '../domain/propiedad.dart';
 
 /// Propiedades en memoria (`MODO_DEMO` y pruebas). Lee los lotes de [_lotes]
 /// (los de la demo) y les agrega lo que `Terreno` trae en la API: la
-/// limpieza del terreno, la distancia y cómo se llega. Lo que se guarda vive
+/// limpieza del terreno y cómo se llega. Lo que se guarda vive
 /// mientras la app está abierta; con [almacen] entra además a los lotes de la
 /// demo, así la propiedad nueva aparece al publicar una solicitud. Como
 /// `POST /api/terrenos`, guardar dos veces con la misma clave de
@@ -113,7 +113,6 @@ class PropiedadesDemo implements PropiedadesRepositorio {
           declarado?.tipoTerreno ??
           _terrenosDemo[lote.id] ??
           TipoTerreno.limpio,
-      distanciaKm: declarado?.distanciaKm,
       accesos: declarado?.accesos,
     );
   }

@@ -60,7 +60,6 @@ Propiedad _propiedad({bool conFotos = true}) => Propiedad(
         : const [],
   ),
   terreno: TipoTerreno.algunosObstaculos,
-  distanciaKm: Decimal.parse('12.5'),
   accesos: 'Tranca azul, segundo camino a la derecha',
 );
 

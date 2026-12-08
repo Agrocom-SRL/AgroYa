@@ -644,11 +644,6 @@ class _Detalle extends StatelessWidget {
             FormatoMarketplace.numero(p.capacidadLitros!, decimales: 0),
           ),
         ),
-      if (o.distanciaKm != null)
-        (
-          Icons.place_outlined,
-          l10n.ofertasLote(FormatoMarketplace.kilometros(o.distanciaKm!)),
-        ),
       if (p.tasaCancelacion > 0)
         (
           Icons.event_busy_outlined,
