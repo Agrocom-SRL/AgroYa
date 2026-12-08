@@ -3,7 +3,7 @@
 # Guardarraíl de escritura de archivos (hook PreToolUse sobre Write|Edit).
 #
 # Mismo mecanismo que `.claude/hooks/guardarrail-archivos.sh` de
-# `agrocom-api` (ver ese archivo para el detalle de cada decisión), con dos
+# `agroya-web` (ver ese archivo para el detalle de cada decisión), con dos
 # capas adicionales:
 #
 #   1. Siempre: el .env real es intocable, y el contenido de una migración de
@@ -11,7 +11,7 @@
 #   2. Solo con AGROCOM_TURNO_NOCHE=1: se congelan los archivos que definen
 #      QUÉ es correcto en este repo (tests, ADRs, agentes/hooks, CI). El
 #      congelamiento es por zona (AGROCOM_DESCONGELA), no todo o nada — ver
-#      el archivo espejo de `agrocom-api` para el porqué. CLAUDE.md no se
+#      el archivo espejo de `agroya-web` para el porqué. CLAUDE.md no se
 #      descongela nunca: las invariantes son del usuario, no del turno.
 #
 set -uo pipefail
