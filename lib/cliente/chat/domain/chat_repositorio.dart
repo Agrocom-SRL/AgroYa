@@ -6,6 +6,11 @@ import 'chat.dart';
 /// (ADR 0017): el cliente consulta con sondeo corto y escribe en línea; sin
 /// red lanza `SinConexion`.
 abstract interface class ChatRepositorio {
+  /// Convierte el mensaje que llega por el socket (`mensaje.nuevo`) en un
+  /// [MensajeChat]; `null` si no se puede leer. El `propio` del socket no
+  /// sirve: lo corrige el chat con el autor.
+  MensajeChat? mensajeDeEvento(Map<String, dynamic> json);
+
   /// Mensajes posteriores a [despues] (todos si es `null`), en orden. Con
   /// [antes] (`0` parte del final) los más viejos que ese id: el historial al
   /// subir el chat.
