@@ -10,12 +10,4 @@
          mismas dos para «Usar mi ubicación» (ver src/cliente). -->
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
-    <!-- HU-68: linterna de emergencia (torch_light). No se declara
-         android.permission.CAMERA: el plugin controla el flash con
-         CameraManager.setTorchMode, que Android no exige pedir en runtime
-         (no abre la cámara) — ver runs/09.md. `required="false"` para no
-         excluir del Play Store los dispositivos sin flash. -->
-    <uses-feature
-        android:name="android.hardware.camera.flash"
-        android:required="false"/>
 </manifest>

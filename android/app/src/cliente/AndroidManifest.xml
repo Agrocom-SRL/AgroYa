@@ -11,8 +11,7 @@
          (docs/seguridad/permisos.md). -->
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
-    <!-- El cliente no usa linterna ni avisos locales: no declara la
-         característica de flash (está solo en src/operador). Los plugins
+    <!-- El cliente no usa avisos locales. Los plugins
          `flutter_local_notifications` y `geolocator` viven en el pubspec
          compartido y sus manifests aportan más de lo que el cliente usa; se
          quita aquí para no declarar lo que no ejecuta: POST_NOTIFICATIONS,

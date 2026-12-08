@@ -22,9 +22,9 @@ Datos de pub.dev al 23/11/2026 (versión, publicación, puntos pub, licencia); c
 | Necesidad | Candidata | Datos | Decisión |
 |---|---|---|---|
 | Animación | `flutter_animate` 4.5.2 | Publicada 25/11/2024, 150/160, BSD-3, Flutter Favorite | **Descartada.** Sin publicación en casi dos años; las animaciones implícitas del SDK y `MovimientoCampo` cubren todos los casos del sistema. |
-| Animación | `lottie` 3.8.2 | Publicada 02/11/2026, 160/160, MIT, exige Flutter >= 3.47 | **Retirada** (ADR 0033). Se aprobó para animaciones de estado vacío o éxito, pero nunca hubo un asset ni un import; se vuelve a evaluar cuando exista el primer asset. |
+| Animación | `lottie` 3.8.2 | Publicada 02/11/2026, 160/160, MIT, exige Flutter >= 3.47 | **Se mantiene** (decisión del dueño). Es para animaciones de estado vacío o éxito; aún no hay un asset ni un import. |
 | Animación | `rive` 0.14.11 | Publicada 03/08/2026, 140/160, MIT | **Descartada.** Runtime nativo más pesado y API aún en 0.x; Lottie cubre el caso con menos riesgo. |
-| Gráficos | `fl_chart` 1.3.1 | Publicada 09/11/2026, 150/160, MIT | **Retirada** (ADR 0033). Nunca se usó: `BarrasMesCampo` es propio y alcanza para las barras por mes. |
+| Gráficos | `fl_chart` 1.3.1 | Publicada 09/11/2026, 150/160, MIT | **Se mantiene** (decisión del dueño), para las estadísticas que vendrán. Hoy `BarrasMesCampo` es propio y alcanza para las barras por mes. |
 | Mapas | `flutter_map` 8.3.2 | Publicada 27/08/2026, 150/160, BSD-3, solo Dart | **Sustituida por Google Maps** (ADR 0032) y **retirada** del proyecto con `latlong2` (ADR 0033). Se eligió en la beta por no pedir llave de API; las teselas públicas de OpenStreetMap no sirven para una app publicada. |
 | Mapas | `google_maps_flutter` 2.19.0 | Publicada 14/10/2026, 140/160, BSD-3 | **Elegida** (ADR 0032): único motor de mapas de las dos apps. Exige una llave por plataforma y facturación por uso; sin llave no hay mapa. |
 | Mapas | `mapbox_maps_flutter` 3.35.2 | Publicada 20/11/2026, 160/160 | **Descartada por ahora.** SDK nativo pesado, cuenta y token por uso, 386 likes (adopción baja). Es la alternativa si Google Maps no alcanza. |
@@ -48,7 +48,7 @@ Una librería entra cuando existe la pantalla que la usa, con su versión fijada
 
 ## Consecuencias
 
-- Peso: dos dependencias de interfaz (`google_maps_flutter`, `skeletonizer`); el resto del sistema es código propio. `flutter_map` con `latlong2`, `fl_chart` y `lottie` se retiran del `pubspec` (ADR 0033).
+- Peso: dos dependencias de interfaz (`google_maps_flutter`, `skeletonizer`); el resto del sistema es código propio. `flutter_map` con `latlong2` se retiran del `pubspec` (ADR 0033).
 - Los golden tests se generan y comparan en macOS y se omiten en Linux (el render de texto difiere); la compuerta de CI sigue cubriendo los tests de comportamiento y de contraste.
 - Los widgets del catálogo `*Campo` anteriores leen `ColoresCampo` (modo campo); los componentes nuevos leen `PaletaCampo` y funcionan en los tres modos. La migración del resto del catálogo a `PaletaCampo` es incremental, pantalla por pantalla.
 - El proyecto `ios/` define un esquema Xcode por flavor (`cliente` y `operador`), con identificador de paquete `com.agrocom.agroya.<flavor>` y soporte de iPad.

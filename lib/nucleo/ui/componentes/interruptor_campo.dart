@@ -6,8 +6,7 @@ import 'tarjeta_campo.dart';
 
 /// Fila con título, estado en mono y un interruptor a la derecha, dentro de
 /// una `TarjetaCampo` — el reemplazo del `SwitchListTile` de Material en las
-/// pantallas del modo campo (ADR 0008), p. ej. la linterna del modo
-/// emergencia (HU-68). Igual que el `SwitchListTile`, toda la fila es
+/// pantallas del modo campo (ADR 0008). Igual que el `SwitchListTile`, toda la fila es
 /// tocable y alterna el valor; con [onChanged] en `null` queda deshabilitada
 /// y atenuada.
 ///

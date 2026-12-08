@@ -12,11 +12,10 @@ Los permisos propios de cada flavor viven en su source set; el manifest común (
 | `CAMERA` (+ `uses-feature camera` y `camera.autofocus` con `required=false`) | sí | sí | Fotos de perfil, terreno, documentos y chat. Permiso de ejecución: se pide con el motivo explicado justo antes de abrir la cámara (`lib/nucleo/permisos`). Declarado, el intent de captura exige que esté concedido; sin cámara el dispositivo sigue instalando y elige de galería |
 | `ACCESS_FINE_LOCATION` y `ACCESS_COARSE_LOCATION` | sí | sí | «Usar mi ubicación» centra el mapa (operador: mapa de solicitudes; cliente: Propiedades, «¿Dónde fumigamos?» y agregar o editar propiedad); la posición se usa en el dispositivo y no se envía ni se guarda. Se declaran las dos para que en Android 12+ la persona elija precisa o aproximada. No hay ubicación en segundo plano ni servicio en primer plano |
 | `POST_NOTIFICATIONS` | no | sí | El operador recibe avisos locales de solicitudes nuevas. El cliente no tiene avisos hoy |
-| `uses-feature camera.flash` (`required=false`) | no | sí | Linterna de emergencia del operador (`torch_light`); no excluye dispositivos sin flash |
 | `USE_BIOMETRIC` | sí | sí | Desbloquear con huella o rostro el token ya guardado (opcional, ADR 0026); lo aporta `local_auth` |
 | `ACCESS_NETWORK_STATE`, `VIBRATE` | `ACCESS_NETWORK_STATE` | ambos | Los aportan `connectivity_plus` y `flutter_local_notifications`; son permisos normales, sin aviso al usuario. El cliente quita `VIBRATE` |
 
-Los dos flavors declaran `CAMERA` en el manifest común y la piden en ejecución antes de abrir la cámara; la linterna usa `CameraManager.setTorchMode`, que no la exige. Ninguno declara almacenamiento amplio ni `READ_MEDIA_*` ni `READ_EXTERNAL_STORAGE`: la galería usa el selector de fotos del sistema (Photo Picker en Android 13+ y `ACTION_GET_CONTENT` en versiones anteriores, PHPicker en iOS), que solo entrega lo que la persona elige y no pide permiso en ninguna versión.
+Los dos flavors declaran `CAMERA` en el manifest común y la piden en ejecución antes de abrir la cámara. Ninguno declara almacenamiento amplio ni `READ_MEDIA_*` ni `READ_EXTERNAL_STORAGE`: la galería usa el selector de fotos del sistema (Photo Picker en Android 13+ y `ACTION_GET_CONTENT` en versiones anteriores, PHPicker en iOS), que solo entrega lo que la persona elige y no pide permiso en ninguna versión.
 
 ### Cuándo se pide cada permiso (`lib/nucleo/permisos`)
 
@@ -37,7 +36,7 @@ Los plugins `flutter_local_notifications` y `geolocator` están en el `pubspec.y
 
 Para ver el manifest fusionado de un flavor: `bin/probar flutter build apk --debug --flavor <flavor> -t lib/main_<flavor>.dart` y leer `build/app/intermediates/merged_manifests/<flavor>Debug/`.
 
-`test/android/permisos_por_flavor_test.dart` falla si el cliente declara algo más que la ubicación mientras se usa (o si reaparecen `POST_NOTIFICATIONS`, la linterna o el servicio de ubicación), si alguien declara ubicación en segundo plano, o si el operador pierde los suyos.
+`test/android/permisos_por_flavor_test.dart` falla si el cliente declara algo más que la ubicación mientras se usa (o si reaparecen `POST_NOTIFICATIONS` o el servicio de ubicación), si alguien declara ubicación en segundo plano, o si el operador pierde los suyos.
 
 ## iOS
 
