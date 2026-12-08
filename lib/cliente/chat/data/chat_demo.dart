@@ -18,6 +18,9 @@ class ChatDemo implements ChatRepositorio {
   final Duration latencia;
 
   @override
+  MensajeChat? mensajeDeEvento(Map<String, dynamic> json) => null;
+
+  @override
   Future<PaginaMensajes> mensajes(
     String solicitudId, {
     String? despues,

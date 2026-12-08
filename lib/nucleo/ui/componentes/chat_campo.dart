@@ -6,13 +6,11 @@ import '../paleta_campo.dart';
 import '../tipografia_campo.dart';
 import '../tokens_campo.dart';
 
-/// Burbuja de texto del chat, sobre `BubbleNormal` de `chat_bubbles` (MIT)
-/// estilada con la paleta: lo propio a la derecha en `acento` y lo de la otra
-/// parte a la izquierda en `superficie`. Se lee en los tres modos visuales.
-///
-/// El paquete no dibuja bordes: la burbuja ajena se arma aquí con el borde de
-/// 1 px de la paleta (como la de foto), igual en las dos apps. [hora] va en
-/// mono dentro de la burbuja.
+/// Burbuja de texto del chat, sobre `BubbleSpecialOne` de `chat_bubbles` (MIT)
+/// estilada con la paleta y con la cola mirando hacia arriba: lo propio a la
+/// derecha en `acento` y lo de la otra parte a la izquierda en `superficie`.
+/// Un solo componente para el chat de las dos apps. [hora] va dentro de la
+/// burbuja.
 class BurbujaTextoChatCampo extends StatelessWidget {
   const BurbujaTextoChatCampo({
     required this.texto,
@@ -56,70 +54,37 @@ class BurbujaTextoChatCampo extends StatelessWidget {
     );
   }
 
-  Widget _burbujaPropia(BuildContext context, Color color) {
+  Widget _burbujaPropia(BuildContext context, Color color) =>
+      _burbuja(context, color, propia: true);
+
+  Widget _burbujaAjena(BuildContext context, Color color) =>
+      _burbuja(context, color, propia: false);
+
+  /// La cola no admite borde: en oscuro `superficie` casi se funde con el
+  /// fondo, así que la burbuja ajena usa `bordeTarjeta` (texto AAA encima).
+  Color _fondoAjeno(BuildContext context) {
     final paleta = context.paleta;
-    return BubbleNormal(
+    return Theme.of(context).brightness == Brightness.dark
+        ? paleta.bordeTarjeta
+        : paleta.superficie;
+  }
+
+  /// `BubbleSpecialOne` dibuja la cola en la esquina de arriba, del lado de
+  /// quien habla: propio a la derecha en `acento`, ajeno a la izquierda en
+  /// `superficie`.
+  Widget _burbuja(BuildContext context, Color color, {required bool propia}) {
+    final paleta = context.paleta;
+    return BubbleSpecialOne(
       text: texto,
-      isSender: true,
-      color: paleta.acento,
+      isSender: propia,
+      color: propia ? paleta.acento : _fondoAjeno(context),
       tail: true,
-      bubbleRadius: RadioCampo.cuadro,
       timestamp: pendiente
           ? AppLocalizations.of(context).componentesEnviando
           : hora,
       textStyle: TipografiaCampo.cuerpo.copyWith(color: color),
-      padding: EdgeInsets.zero,
       constraints: BoxConstraints(
         maxWidth: MediaQuery.sizeOf(context).width * 0.8,
-      ),
-    );
-  }
-
-  Widget _burbujaAjena(BuildContext context, Color color) {
-    final paleta = context.paleta;
-    return Align(
-      alignment: Alignment.centerLeft,
-      child: Container(
-        margin: const EdgeInsets.symmetric(
-          horizontal: EspaciadoCampo.m,
-          vertical: EspaciadoCampo.xs,
-        ),
-        constraints: BoxConstraints(
-          maxWidth: MediaQuery.sizeOf(context).width * 0.8,
-        ),
-        padding: const EdgeInsets.symmetric(
-          horizontal: EspaciadoCampo.m,
-          vertical: EspaciadoCampo.s,
-        ),
-        decoration: BoxDecoration(
-          color: paleta.superficie,
-          border: Border.all(color: paleta.bordeTarjeta),
-          borderRadius: const BorderRadius.only(
-            topLeft: Radius.circular(RadioCampo.cuadro),
-            topRight: Radius.circular(RadioCampo.cuadro),
-            bottomRight: Radius.circular(RadioCampo.cuadro),
-            bottomLeft: Radius.circular(RadioCampo.xs),
-          ),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.end,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Align(
-              alignment: Alignment.centerLeft,
-              child: Text(
-                texto,
-                style: TipografiaCampo.cuerpo.copyWith(color: color),
-              ),
-            ),
-            Text(
-              hora,
-              style: TipografiaCampo.cifraSecundaria.copyWith(
-                color: paleta.textoSecundario,
-              ),
-            ),
-          ],
-        ),
       ),
     );
   }

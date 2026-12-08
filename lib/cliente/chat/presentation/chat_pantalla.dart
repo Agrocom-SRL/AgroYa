@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../l10n/app_localizations.dart';
+import '../../../nucleo/envivo/domain/puente_socket.dart';
 import '../../../nucleo/marketplace/dominio/dominio.dart'
     show OperacionRechazada;
 import '../../../nucleo/marketplace/foto_preparador.dart';
@@ -61,24 +62,39 @@ class _ChatPantallaState extends State<ChatPantalla> {
     _cargarSolicitud();
   }
 
-  Future<void> _cargarSolicitud() async {
+  late final Future<Solicitud?> _futura = _traerSolicitud();
+
+  Future<Solicitud?> _traerSolicitud() async {
     try {
-      final s = await context.read<SolicitudesRepositorio>().porId(
+      return await context.read<SolicitudesRepositorio>().porId(
         widget.solicitudId,
       );
-      if (mounted) setState(() => _solicitud = s);
     } on Object {
-      // La cabecera genérica basta.
+      return null;
     }
   }
+
+  Future<void> _cargarSolicitud() async {
+    final s = await _futura;
+    if (mounted && s != null) setState(() => _solicitud = s);
+  }
+
+  /// El proveedor adjudicado, para suscribirse a su conversación.
+  Future<int?> _proveedorAdjudicado() async =>
+      int.tryParse((await _futura)?.proveedorId ?? '');
 
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (context) => ChatCubit(
-        repositorio: context.read<ChatRepositorio>(),
-        solicitudId: widget.solicitudId,
-      )..cargar(),
+      create: (context) =>
+          ChatCubit(
+              repositorio: context.read<ChatRepositorio>(),
+              solicitudId: widget.solicitudId,
+              puente: context.read<PuenteSocket?>(),
+              proveedorId: _proveedorAdjudicado,
+            )
+            ..cargar()
+            ..seguirEnVivo(),
       child: _MarcaChat(
         solicitudId: widget.solicitudId,
         child: Scaffold(
