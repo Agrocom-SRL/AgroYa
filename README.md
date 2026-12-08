@@ -58,9 +58,9 @@ El servidor decide las reglas (rondas, vigencias, cupo, montos, penalización); 
 ```
 lib/
   main_cliente.dart, main_operador.dart   puntos de entrada de cada flavor
-  cliente/    solo la app AgroYa
-  operador/   solo la app AgroYa Operador
-  nucleo/     lo que comparten (marketplace, auth, api, ui, ubicación, notificaciones…)
+  cliente/    solo la app AgroYa: app/, di/, demo/ y una carpeta por función (README.md)
+  operador/   solo la app AgroYa Operador: app/, di/, demo/ y una carpeta por función (README.md)
+  nucleo/     lo que usan las dos apps (marketplace, auth, api, ui, ubicación, notificaciones…)
   l10n/       textos visibles en español
 ```
 

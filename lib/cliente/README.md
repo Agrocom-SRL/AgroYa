@@ -1,0 +1,22 @@
+# AgroYa (cliente)
+
+Una carpeta por función; cada una con `presentation/`, `domain/` y `data/` (ADR 0009 y 0033). Lo que usan las dos apps vive en `lib/nucleo/`; esta carpeta no importa de `operador/`.
+
+- `app/`: raíz de la app (`AppCliente`) y su navegación.
+- `di/`: composición de dependencias del cliente.
+- `demo/`: datos de demostración (`MODO_DEMO`).
+- `acceso/`: portada, ingreso, registro y puerta de entrada según el estado de la cuenta.
+- `inicio/`: inicio del cliente y bandeja de avisos.
+- `propiedades/`: propiedades del cliente, con lotes dibujados en el mapa.
+- `cultivos/`: cultivos y grupos de cultivo.
+- `solicitar/`: publicar una solicitud con precio por hectárea, fotos del terreno y mapa.
+- `solicitudes/`: lista y estado de las solicitudes.
+- `ofertas/`: comparador de ofertas, contraoferta y perfil del proveedor.
+- `seguimiento/`: «Trabajo en marcha», rescindir y «Trabajo terminado».
+- `calificar/`: calificar al proveedor tras terminar o rescindir.
+- `chat/`: conversación con el operador.
+- `contactos/`: contacto del operador tras la adjudicación.
+- `problema/`: reportar un problema o a la otra parte.
+- `cuenta/`: perfil y datos de la cuenta.
+- `comun/`: piezas de interfaz compartidas entre funciones del cliente.
+- `red/`: cliente HTTP del cliente y mapeos del contrato de API.

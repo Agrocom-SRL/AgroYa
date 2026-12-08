@@ -10,7 +10,7 @@ El operador decide dónde ofertar mirando un mapa y negocia el precio por hectá
 
 ### Negociación: llamadas directas
 
-`lib/nucleo/marketplace/proveedor/negociacion/` (con `domain/`, `data/` y `presentation/`) concentra el mapa de solicitudes abiertas, el detalle previo a ofertar, la primera oferta, mis ofertas, el chat y los avisos.
+`lib/operador/negociacion/` (con `domain/`, `data/` y `presentation/`) concentra el mapa de solicitudes abiertas, el detalle previo a ofertar, la primera oferta, mis ofertas, el chat y los avisos.
 
 - **Mapa.** Google Maps (ADR 0032) con un marcador por solicitud (lleva el precio por hectárea escrito) y filtros por departamento, hectáreas, precio, fecha y cultivo, y orden por más reciente, precio, hectáreas o fecha deseada. No hay zonas, resumen por zona ni distancia, y la consulta no envía la posición del operador (ADR 0023).
 - **Oferta.** Aceptar el precio propuesto o contraofertar el propio, con la nota opcional «¿Por qué este precio?». La clave `uuid_cliente` nace en el dispositivo al primer intento y se conserva si la respuesta se pierde: reenviar devuelve la misma oferta. Una respuesta del servidor cierra el intento y el siguiente nace con otra clave.

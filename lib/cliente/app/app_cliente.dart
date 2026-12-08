@@ -23,7 +23,8 @@ import 'package:agroya/cliente/solicitar/presentation/solicitar_pantalla.dart';
 import 'package:agroya/cliente/solicitudes/domain/solicitud.dart';
 import 'package:agroya/cliente/solicitudes/presentation/historial_pantalla.dart';
 import 'package:agroya/cliente/solicitudes/presentation/solicitud_detalle_pantalla.dart';
-import 'package:agroya/cliente/cuenta/domain/cuenta_repositorio.dart' show EstadoCuentaCliente;
+import 'package:agroya/cliente/cuenta/domain/cuenta_repositorio.dart'
+    show EstadoCuentaCliente;
 import 'package:agroya/cliente/cuenta/presentation/cuenta_pantalla.dart';
 import 'package:agroya/nucleo/marketplace/dominio/dominio.dart' show Lote;
 import 'package:agroya/cliente/propiedades/presentation/propiedad_detalle_pantalla.dart';

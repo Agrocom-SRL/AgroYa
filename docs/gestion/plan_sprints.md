@@ -40,7 +40,7 @@ Objetivo: que un cliente publique su solicitud con un precio por hectárea, los 
 
 | Id | Tipo | Qué | Criterio de aceptación | Tarea |
 |---|---|---|---|---|
-| HU-M05 | HU | Negociación del operador: mapa de solicitudes, oferta, contraoferta, aceptación y chat con red (crítica) | Tests de oferta no vigente, solicitud ya adjudicada, sin red e idempotencia por `uuid_cliente`; sin `cola_sync` en `lib/nucleo/marketplace/proveedor/negociacion` | T37 |
+| HU-M05 | HU | Negociación del operador: mapa de solicitudes, oferta, contraoferta, aceptación y chat con red (crítica) | Tests de oferta no vigente, solicitud ya adjudicada, sin red e idempotencia por `uuid_cliente`; sin `cola_sync` en `lib/operador/negociacion` | T37 |
 | HU-M06 | HU | Solicitar servicio: lote en el mapa, hectáreas decimales, producto, fecha y precio por hectárea, con clave de idempotencia | Tests de polígono a hectáreas, doble envío y sin red; reglas de importación | T38 |
 | HU-M07 | HU | Retirada (ADR 0030): el seguimiento con avance, fotos y ubicación del operador no es parte de la app; lo reemplaza el contrato en ejecución (T48) | Sin criterio: no se reimplementa | T39 |
 | HU-M08 | HU | Calificar: el cliente califica al proveedor; el proveedor ve la calificación y califica al cliente en un registro propio | Tests de calificación única y moderación | T40 |
