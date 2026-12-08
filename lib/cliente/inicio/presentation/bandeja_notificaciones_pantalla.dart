@@ -14,6 +14,8 @@ import 'package:agroya/nucleo/ui/tokens_campo.dart';
 import 'package:agroya/nucleo/notificaciones/bandeja/domain/bandeja_repositorio.dart';
 import 'package:agroya/nucleo/notificaciones/bandeja/domain/notificacion.dart';
 import 'package:agroya/cliente/inicio/presentation/bandeja_cubit.dart';
+import 'package:agroya/cliente/verificacion/presentation/boton_verificar_identidad.dart';
+import 'package:agroya/cliente/verificacion/presentation/verificacion_pantalla.dart';
 
 /// Bandeja de notificaciones: los mensajes entre cliente y operador y los
 /// avisos del sistema, los más recientes primero y agrupados por día. Lee
@@ -211,9 +213,17 @@ class _Lista extends StatelessWidget {
   }
 
   /// El aviso `ticket_respondido` (`recurso_tipo` `ticket`) abre la
-  /// conversación del ticket; el resto solo se marca como leído.
+  /// conversación del ticket; `verificacion_rechazada` (`recurso_tipo`
+  /// `documento`) abre la verificación de identidad para volver a tomar la
+  /// foto; el resto solo se marca como leído.
   static void _abrirDestino(BuildContext context, Notificacion aviso) {
     final destino = aviso.destino;
+    if (destino != null &&
+        destino.tipo == 'documento' &&
+        BotonVerificarIdentidad.disponible(context)) {
+      abrirVerificacion(context);
+      return;
+    }
     if (destino == null || destino.tipo != 'ticket') return;
     if (context.read<SoporteRepositorio?>() == null) return;
     Navigator.of(context).push(
