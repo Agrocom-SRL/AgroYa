@@ -26,18 +26,11 @@ class MercadoRed implements MercadoRepositorio {
   Future<PaginaSolicitudes> solicitudes(
     FiltrosMapa filtros, {
     String? cursor,
-    double? lat,
-    double? lon,
   }) async {
     final ubicaciones = await _ubicaciones.cargar();
     final cuerpo = await _http.obtener(
       '/api/solicitudes-abiertas',
-      query: MapeoNegociacion.consulta(
-        filtros,
-        cursor: cursor,
-        lat: lat,
-        lon: lon,
-      ),
+      query: MapeoNegociacion.consulta(filtros, cursor: cursor),
     );
     return PaginaSolicitudes(
       solicitudes: [

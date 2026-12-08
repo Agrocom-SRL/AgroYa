@@ -3128,9 +3128,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get proveedorNegociacionBuscarUbicacion => 'Buscar lugar o cultivo';
 
   @override
-  String get proveedorNegociacionCerca => 'Cerca de mí';
-
-  @override
   String get proveedorNegociacion50Ha => '+50 ha';
 
   @override
@@ -4160,7 +4157,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get permisosUbicacionSin =>
-      'Sin la ubicación no verás la distancia a cada lote ni podrás avisar dónde estás en un auxilio.';
+      'Sin la ubicación no podrás centrar el mapa donde estás.';
 
   @override
   String get permisosNotificacionesQuienVe =>
@@ -5736,68 +5733,6 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get distanciaVer => 'Ver distancia';
-
-  @override
-  String get distanciaPregunta => '¿Qué tan lejos está el lote?';
-
-  @override
-  String get distanciaAyuda =>
-      'Se calcula en tu teléfono con tu posición actual';
-
-  @override
-  String get distanciaCalculando => 'Calculando la distancia';
-
-  @override
-  String distanciaResultado(String km) {
-    return 'A $km del lote';
-  }
-
-  @override
-  String get distanciaResultadoAyuda =>
-      'En línea recta desde donde estás ahora';
-
-  @override
-  String get distanciaActualizar => 'Actualizar';
-
-  @override
-  String get distanciaSinPermiso =>
-      'Sin el permiso de ubicación no podemos calcular la distancia.';
-
-  @override
-  String get distanciaDenegadoSiempre =>
-      'Activa la ubicación de la app en los ajustes del teléfono para ver la distancia.';
-
-  @override
-  String get distanciaServicioApagado =>
-      'El GPS de tu teléfono está apagado. Enciéndelo para ver la distancia.';
-
-  @override
-  String get distanciaSinPosicion =>
-      'No pudimos ubicarte. Sal a un lugar abierto y vuelve a intentarlo.';
-
-  @override
-  String get distanciaSinLote =>
-      'Esta solicitud no tiene un punto en el mapa para medir la distancia.';
-
-  @override
-  String get distanciaHojaTitulo => 'Calcular la distancia al lote';
-
-  @override
-  String get distanciaHojaMotivo =>
-      'Usamos tu posición una sola vez, en tu teléfono, para decirte cuántos kilómetros hay hasta el lote. Te ayuda a decidir tu precio.';
-
-  @override
-  String get distanciaHojaPrivacidad =>
-      'No se envía a nadie ni se guarda: se descarta apenas ves el resultado.';
-
-  @override
-  String get distanciaHojaContinuar => 'Continuar';
-
-  @override
-  String get distanciaHojaAhoraNo => 'Ahora no';
-
-  @override
   String get mapaExpandir => 'Ver el mapa en pantalla completa';
 
   @override
@@ -5899,9 +5834,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get operadorDetalleCultivo => 'Cultivo';
-
-  @override
-  String get operadorDetalleDistancia => 'Distancia';
 
   @override
   String get operadorDetalleSuperficie => 'Superficie';
@@ -7108,11 +7040,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get soporteCanalWhatsapp => 'WhatsApp';
-
-  @override
-  String soporteCopiarCanal(String canal, String valor) {
-    return 'Copiar $canal: $valor';
-  }
 
   @override
   String soporteCopiado(String valor) {

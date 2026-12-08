@@ -55,18 +55,13 @@ class MapaSolicitudesEstado {
 /// hectáreas y precio. Al cargar, avisa con una notificación local si hay
 /// solicitudes nuevas que encajan con las preferencias del operador.
 class MapaSolicitudesCubit extends Cubit<MapaSolicitudesEstado> {
-  MapaSolicitudesCubit(
-    this._mercado, {
-    AvisadorSolicitudesNuevas? avisador,
-    this.ubicacion,
-  }) : _avisador = avisador,
-       super(const MapaSolicitudesEstado());
+  MapaSolicitudesCubit(this._mercado, {AvisadorSolicitudesNuevas? avisador})
+    : _avisador = avisador,
+      super(const MapaSolicitudesEstado());
 
   final MercadoRepositorio _mercado;
   final AvisadorSolicitudesNuevas? _avisador;
 
-  /// Posición del operador para ordenar por distancia, si la compartió.
-  final ({double lat, double lon})? ubicacion;
   String? _cursor;
 
   Future<void> cargar() async {
@@ -92,12 +87,7 @@ class MapaSolicitudesCubit extends Cubit<MapaSolicitudesEstado> {
     if (cursor == null || state.cargandoMas) return;
     emit(state.copiarCon(cargandoMas: true));
     try {
-      final pagina = await _mercado.solicitudes(
-        state.filtros,
-        cursor: cursor,
-        lat: ubicacion?.lat,
-        lon: ubicacion?.lon,
-      );
+      final pagina = await _mercado.solicitudes(state.filtros, cursor: cursor);
       _cursor = pagina.siguienteCursor;
       emit(
         state.copiarCon(
@@ -113,11 +103,7 @@ class MapaSolicitudesCubit extends Cubit<MapaSolicitudesEstado> {
 
   Future<void> _consultar(FiltrosMapa filtros, {bool avisar = false}) async {
     try {
-      final pagina = await _mercado.solicitudes(
-        filtros,
-        lat: ubicacion?.lat,
-        lon: ubicacion?.lon,
-      );
+      final pagina = await _mercado.solicitudes(filtros);
       if (isClosed) return;
       _cursor = pagina.siguienteCursor;
       emit(

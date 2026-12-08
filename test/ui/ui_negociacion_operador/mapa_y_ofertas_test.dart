@@ -380,7 +380,6 @@ void main() {
     ) async {
       await abrir(tester);
       expect(find.textContaining('Bs 121/ha'), findsWidgets);
-      expect(chip('Cerca de mí'), findsOneWidget);
       expect(chip('+50 ha'), findsOneWidget);
       expect(chip('Vence hoy'), findsOneWidget);
       expect(chip('Valles'), findsOneWidget);

@@ -97,11 +97,7 @@ class TarjetaSolicitudAbierta extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final s = solicitud;
     final cultivo = cultivoVisible(s.cultivo);
-    final lugar = [
-      ?s.lugar,
-      ?s.macrorregion?.etiqueta,
-      if (s.distanciaKm != null) FormatoMarketplace.kilometros(s.distanciaKm!),
-    ].join(' · ');
+    final lugar = [?s.lugar, ?s.macrorregion?.etiqueta].join(' · ');
     final insignias = insigniasDeSolicitud(context, s, ahora: ahora);
     final hoy = venceHoy(s, ahora);
     return TarjetaFotoFilaCampo(

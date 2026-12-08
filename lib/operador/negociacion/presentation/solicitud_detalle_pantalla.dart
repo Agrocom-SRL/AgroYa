@@ -11,11 +11,9 @@ import 'package:agroya/nucleo/marketplace/dominio/dominio.dart';
 import 'package:agroya/nucleo/marketplace/terrenos/presentation/visor_fotos_terreno.dart';
 import 'package:agroya/nucleo/marketplace/ui/mapa_expandible_campo.dart';
 import 'package:agroya/nucleo/marketplace/ui/marketplace_ui.dart';
-import 'package:agroya/nucleo/ubicacion/domain/servicio_ubicacion.dart';
 import 'package:agroya/operador/negociacion/domain/negociacion.dart';
 import 'package:agroya/operador/negociacion/domain/negociacion_repositorios.dart';
 import 'package:agroya/operador/negociacion/presentation/cifras_negociacion.dart';
-import 'package:agroya/operador/negociacion/presentation/distancia_al_lote_vista.dart';
 import 'package:agroya/operador/negociacion/presentation/hoja_aceptar_precio.dart';
 import 'package:agroya/operador/negociacion/presentation/mapa_lote_completo_pantalla.dart';
 import 'package:agroya/operador/negociacion/presentation/negociacion_pantalla.dart';
@@ -26,7 +24,7 @@ import 'package:agroya/operador/negociacion/presentation/piezas_mercado.dart';
 /// la foto del cultivo) a sangre con la hoja que sube encima y, en el orden en
 /// que se decide el precio, la urgencia, el título y el lugar; el precio del
 /// cliente con su total; lo que pide y el terreno en filas con ícono
-/// separadas por líneas finas; la distancia como fila discreta y el estado de
+/// separadas por líneas finas; el estado de
 /// las ofertas.
 ///
 /// Abajo, anclada, solo las dos acciones: «Ofertar» (la principal, ámbar,
@@ -155,7 +153,6 @@ class _Contenido extends StatelessWidget {
     context,
     lote: solicitud.terreno!,
     centro: solicitud.ubicacion,
-    servicioUbicacion: context.read<ServicioUbicacion>(),
   );
 
   @override
@@ -219,12 +216,6 @@ class _Contenido extends StatelessWidget {
       else
         VisorFotosTerreno(fotos: s.terreno?.fotos ?? const []),
       const SizedBox(height: EspaciadoCampo.l),
-      Divider(height: 1, color: paleta.borde),
-      DistanciaAlLoteVista(
-        compacta: true,
-        lote: s.ubicacion,
-        servicio: context.read<ServicioUbicacion>(),
-      ),
       Divider(height: 1, color: paleta.borde),
       const SizedBox(height: EspaciadoCampo.m),
       _EstadoOfertas(solicitud: s),
@@ -584,7 +575,7 @@ class _FilaDato extends StatelessWidget {
 }
 
 /// Lo que pide el cliente: superficie, cultivo, aplicación, producto y fechas.
-/// La urgencia y la distancia no se repiten aquí: ya van arriba y abajo.
+/// La urgencia no se repite aquí: ya va arriba.
 class _QuePide extends StatelessWidget {
   const _QuePide({required this.solicitud});
 
