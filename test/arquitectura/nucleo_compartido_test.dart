@@ -22,11 +22,8 @@ const _pendientesDeMover = <String>[
   'nucleo/permisos/presentation/textos_permiso.dart',
   'nucleo/ubicacion/data/buscador_lugares_asset.dart',
   'nucleo/ubicacion/data/licencia_lugares.dart',
-  'nucleo/ubicacion/data/servicio_ubicacion_demo.dart',
-  'nucleo/ubicacion/data/servicio_ubicacion_geolocator.dart',
   'nucleo/ubicacion/domain/buscador_lugares.dart',
   'nucleo/ubicacion/domain/lugar.dart',
-  'nucleo/ubicacion/domain/servicio_ubicacion.dart',
   'nucleo/ubicacion/presentation/buscador_lugares_cubit.dart',
   'nucleo/ubicacion/presentation/buscador_lugares_mapa_campo.dart',
 ];
