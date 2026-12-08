@@ -10,7 +10,6 @@ import 'package:agroya/cliente/ofertas/presentation/ofertas_pantalla.dart';
 import 'package:agroya/cliente/chat/presentation/chat_pantalla.dart';
 import 'package:agroya/cliente/seguimiento/presentation/seguimiento_pantalla.dart';
 import 'package:agroya/cliente/solicitudes/presentation/solicitud_detalle_pantalla.dart';
-import 'package:agroya/nucleo/marketplace/ui/mapa_lote.dart';
 import 'package:agroya/operador/app/app_operador.dart';
 import 'package:agroya/operador/di/dependencias_operador.dart';
 import 'package:flutter/material.dart';
@@ -26,14 +25,12 @@ Future<void> _auditar(WidgetTester tester) async {
 }
 
 Future<void> _preparar(WidgetTester tester, Size tamano, double escala) async {
-  ConfiguracionMapa.teselas = false;
   tester.view.physicalSize = tamano;
   tester.view.devicePixelRatio = 1;
   tester.platformDispatcher.textScaleFactorTestValue = escala;
   addTearDown(() {
     tester.view.reset();
     tester.platformDispatcher.clearAllTestValues();
-    ConfiguracionMapa.teselas = true;
   });
 }
 

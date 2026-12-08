@@ -49,9 +49,7 @@ void main() {
     expect(CapaMapaPreferida.actual.value, CapaMapaCampo.hibrido);
   });
 
-  testWidgets('sin Google Maps (respaldo flutter_map) no se muestra', (
-    tester,
-  ) async {
+  testWidgets('sin Google Maps no se muestra', (tester) async {
     await _montar(tester, forzar: false);
     expect(find.byKey(_boton), findsNothing);
   });

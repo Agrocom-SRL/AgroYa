@@ -7,7 +7,7 @@ Una carpeta por función; cada una con `presentation/`, `domain/` y `data/` (ADR
 - `demo/`: datos de demostración (`MODO_DEMO`).
 - `acceso/`: portada, ingreso, registro y puerta de entrada según el estado de la cuenta.
 - `inicio/`: inicio del cliente y bandeja de avisos.
-- `propiedades/`: propiedades del cliente, con lotes dibujados en el mapa.
+- `propiedades/`: propiedades del cliente, cada una un marcador en el mapa (sin contornos).
 - `cultivos/`: cultivos y grupos de cultivo.
 - `solicitar/`: publicar una solicitud con precio por hectárea, fotos del terreno y mapa.
 - `solicitudes/`: lista y estado de las solicitudes.

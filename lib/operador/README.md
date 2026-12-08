@@ -6,7 +6,7 @@ Una carpeta por función; cada una con `presentation/`, `domain/` y `data/` (ADR
 - `di/`: composición de dependencias del operador (`composicion_proveedor.dart`).
 - `demo/`: datos de demostración (`MODO_DEMO`).
 - `acceso/`: portada, ingreso y registro del proveedor.
-- `negociacion/`: mapa de solicitudes abiertas, ofertar y contraofertar, chat, avisos y detalle del lote; «Ver las N fotos» del detalle abre `FotosSolicitudPantalla` (`PaginaFotosCampo` con las miniaturas del terreno y el visor).
+- `negociacion/`: mapa de solicitudes abiertas (solo el marcador de la propiedad), ofertar y contraofertar, chat, avisos y detalle de la solicitud; «Ver las N fotos» del detalle abre `FotosSolicitudPantalla` (`PaginaFotosCampo` con las miniaturas del terreno y el visor).
 - `contratos/`: trabajos adjudicados, contacto del cliente y rescindir.
 - `cuenta/`: estado de la cuenta, disponibilidad y documentos.
 - `dron/`: alta y gestión de los drones.

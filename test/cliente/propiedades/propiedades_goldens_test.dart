@@ -70,7 +70,7 @@ void main() {
       tester,
     ) async {
       await _propiedades(tester, tamano: tamano, escala: escala);
-      await tester.tap(find.byKey(const ValueKey('pin-lote-trigo')));
+      await tocarPinPropiedad(tester, 'lote-trigo');
       await asentarPropiedades(tester);
       await _comparar('propiedades_mapa_elegida_$nombre');
     });

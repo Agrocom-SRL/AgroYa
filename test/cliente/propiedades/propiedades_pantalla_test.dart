@@ -87,7 +87,7 @@ void main() {
   ) async {
     await _abrir(tester);
     expect(_seleccionada(tester, 'lote-trigo'), isFalse);
-    await tester.tap(find.byKey(const ValueKey('pin-lote-trigo')));
+    await tocarPinPropiedad(tester, 'lote-trigo');
     await asentarPropiedades(tester);
     expect(_seleccionada(tester, 'lote-trigo'), isTrue);
     expect(find.text('Toca un pin para ver la propiedad.'), findsNothing);

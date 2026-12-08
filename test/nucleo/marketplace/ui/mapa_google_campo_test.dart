@@ -139,45 +139,29 @@ void main() {
       expect(a.clave, isNot(b.clave));
     });
 
-    testWidgets('el pin y el círculo se pintan como mapa de bits', (
-      tester,
-    ) async {
+    testWidgets('el pin se pinta como mapa de bits', (tester) async {
       await tester.runAsync(() async {
         await const PinLugarGoogle(
           color: Colors.green,
           sombra: Colors.black,
           lado: 40,
         ).pintar(2);
-        await const CirculoIconoGoogle(
-          icono: Icons.flight_rounded,
-          relleno: Colors.green,
-          tinta: Colors.white,
-          sombra: Colors.black,
-        ).pintar(2);
       });
     });
   });
 
   group('ConfiguracionMapa', () {
-    tearDown(() {
-      ConfiguracionMapa.conGoogle = false;
-      ConfiguracionMapa.teselas = true;
-    });
+    tearDown(() => ConfiguracionMapa.conGoogle = false);
 
     test('bajo flutter test no hay Google Maps', () {
       expect(googleMapsDisponible(), isFalse);
     });
 
-    test('usa Google solo con teselas y con Google disponible', () {
+    test('usa Google solo si está disponible', () {
       ConfiguracionMapa.conGoogle = true;
-      ConfiguracionMapa.teselas = true;
       expect(ConfiguracionMapa.usaGoogle(), isTrue);
-      expect(ConfiguracionMapa.usaGoogle(false), isFalse);
-      ConfiguracionMapa.teselas = false;
-      expect(ConfiguracionMapa.usaGoogle(), isFalse);
-      expect(ConfiguracionMapa.usaGoogle(true), isTrue);
       ConfiguracionMapa.conGoogle = false;
-      expect(ConfiguracionMapa.usaGoogle(true), isFalse);
+      expect(ConfiguracionMapa.usaGoogle(), isFalse);
     });
 
     Future<void> responder(Object? Function() respuesta) async {
@@ -192,12 +176,15 @@ void main() {
       );
     }
 
-    test('sin clave en el build, los mapas usan el respaldo', () async {
-      ConfiguracionMapa.conGoogle = true;
-      await responder(() => false);
-      await ConfiguracionMapa.detectarClaveGoogle();
-      expect(ConfiguracionMapa.conGoogle, isFalse);
-    });
+    test(
+      'sin clave en el build, los mapas muestran «Mapa no disponible»',
+      () async {
+        ConfiguracionMapa.conGoogle = true;
+        await responder(() => false);
+        await ConfiguracionMapa.detectarClaveGoogle();
+        expect(ConfiguracionMapa.conGoogle, isFalse);
+      },
+    );
 
     test('con clave, sigue con Google Maps', () async {
       ConfiguracionMapa.conGoogle = true;

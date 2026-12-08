@@ -6,12 +6,11 @@ const double _zoomEncuadreMaximo = 11;
 /// Mapas de bits intermedios al crecer o encoger el pin elegido.
 const int _pasosAnimacion = 4;
 
-/// El mapa de solicitudes sobre Google Maps: los mismos lotes, pines de
-/// precio y punto de «mi ubicación» que la versión con `flutter_map`. Los
+/// El mapa de solicitudes sobre Google Maps: un pin de precio por solicitud
+/// (sin contornos de lotes) y el punto de «mi ubicación». Los
 /// pines son mapas de bits pintados con los tokens de la paleta (Google Maps
 /// no dibuja widgets como marcadores) y se reacomodan sin solapes cuando la
-/// cámara se detiene en otro zoom. En el tema oscuro, el mapa usa un estilo
-/// derivado de la paleta en lugar del velo `map-dim`.
+/// cámara se detiene en otro zoom.
 ///
 /// Se conecta al `AmbitoMapaCampo` que lo contiene como [MotorMapaCampo]:
 /// «Usar mi ubicación» y el zoom accesible mueven este mapa. La ubicación del
@@ -36,7 +35,7 @@ class _MapaSolicitudesGoogle extends StatefulWidget {
   /// Cuánto del borde inferior del mapa tapa la hoja (su esquina redondeada
   /// pasa por encima): el logo de Google y el encuadre quedan por encima.
   final double tapadoAbajo;
-  final LatLng? miUbicacion;
+  final GeoPunto? miUbicacion;
   final ValueChanged<SolicitudAbierta> alSeleccionar;
 
   @override
@@ -101,7 +100,7 @@ class _MapaSolicitudesGoogleState extends State<_MapaSolicitudesGoogle>
   @override
   void didUpdateWidget(_MapaSolicitudesGoogle anterior) {
     super.didUpdateWidget(anterior);
-    // Como el encuadre de la versión con `flutter_map`: solo cuando se pasa a
+    // Solo cuando se pasa a
     // tener dos o más puntos; filtrar no mueve la vista de quien mira.
     if (anterior.solicitudes.length < 2 && widget.solicitudes.length >= 2) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _encuadrar());
@@ -125,7 +124,7 @@ class _MapaSolicitudesGoogleState extends State<_MapaSolicitudesGoogle>
     _animacion?.cancel();
     _escalas.clear();
     if (MovimientoCampo.reducido(context)) return;
-    const grande = _Marcador._escalaActivo;
+    const grande = _escalaActivoPin;
     double escala(int paso, {required bool crece}) {
       final t = paso / _pasosAnimacion;
       return crece ? 1 + (grande - 1) * t : grande - (grande - 1) * t;
@@ -168,13 +167,17 @@ class _MapaSolicitudesGoogleState extends State<_MapaSolicitudesGoogle>
     });
   }
 
-  _Pin _pinDe(SolicitudAbierta s, PaletaCampo paleta, double? escala) {
+  PinSolicitudGoogle _pinDe(
+    SolicitudAbierta s,
+    PaletaCampo paleta,
+    double? escala,
+  ) {
     final activo = s.id == widget.seleccionada;
-    return _Pin.de(
+    return PinSolicitudGoogle.de(
       s,
       paleta: paleta,
       activo: activo,
-      escala: escala ?? (activo ? _Marcador._escalaActivo : 1),
+      escala: escala ?? (activo ? _escalaActivoPin : 1),
       hoy: venceHoy(s, widget.ahora),
       atencion: pideAtencion(s, widget.ahora),
     );
@@ -290,7 +293,7 @@ class _MapaSolicitudesGoogleState extends State<_MapaSolicitudesGoogle>
     final colocados = <Rect>[];
     for (final s in widget.solicitudes) {
       final u = s.ubicacion!;
-      // Mismo acomodo que la capa de `flutter_map`: la pastilla que tapa a
+      // La pastilla que tapa a
       // otra ya colocada baja un paso hasta quedar libre.
       final base = proyectarMercator(u.latitud, u.longitud, escala);
       var desplazado = base;
@@ -338,7 +341,7 @@ class _MapaSolicitudesGoogleState extends State<_MapaSolicitudesGoogle>
         marcadores.add(
           gm.Marker(
             markerId: const gm.MarkerId('mi-ubicacion'),
-            position: gm.LatLng(yo.latitude, yo.longitude),
+            position: aLatLngGoogle(yo),
             icon: punto,
             anchor: const Offset(0.5, 0.5),
             zIndexInt: 1,
@@ -347,45 +350,6 @@ class _MapaSolicitudesGoogleState extends State<_MapaSolicitudesGoogle>
       }
     }
     return marcadores;
-  }
-
-  Set<gm.Polygon> _lotes(PaletaCampo paleta) => {
-    for (final s in widget.solicitudes)
-      _lote(
-        s,
-        paleta,
-        pideAtencion(s, widget.ahora),
-        s.id == widget.seleccionada,
-      ),
-  };
-
-  gm.Polygon _lote(
-    SolicitudAbierta s,
-    PaletaCampo paleta,
-    bool atencion,
-    bool activa,
-  ) {
-    final color = atencion ? paleta.ambar : paleta.acento;
-    final puntos = s.terreno != null && s.terreno!.poligono.length >= 3
-        ? [
-            for (final p in s.terreno!.poligono)
-              gm.LatLng(p.latitud, p.longitud),
-          ]
-        : [
-            for (final p in MapaSolicitudes._huella(
-              s.ubicacion!,
-              s.hectareas.toDouble(),
-            ))
-              gm.LatLng(p.latitude, p.longitude),
-          ];
-    return gm.Polygon(
-      polygonId: gm.PolygonId('lote-${s.id}'),
-      points: puntos,
-      fillColor: color.withValues(alpha: activa ? 0.38 : 0.22),
-      strokeColor: color,
-      strokeWidth: activa ? 4 : 2,
-      zIndex: activa ? 1 : 0,
-    );
   }
 
   @override
@@ -409,10 +373,7 @@ class _MapaSolicitudesGoogleState extends State<_MapaSolicitudesGoogle>
         builder: (context, capa, _) => gm.GoogleMap(
           mapType: capa.tipoGoogle,
           initialCameraPosition: gm.CameraPosition(
-            target: gm.LatLng(
-              _centroSantaCruz.latitude,
-              _centroSantaCruz.longitude,
-            ),
+            target: aLatLngGoogle(_centroSantaCruz),
             zoom: _zoomInicial,
           ),
           onMapCreated: _alCrear,
@@ -436,7 +397,6 @@ class _MapaSolicitudesGoogleState extends State<_MapaSolicitudesGoogle>
           gestureRecognizers: {
             Factory<OneSequenceGestureRecognizer>(EagerGestureRecognizer.new),
           },
-          polygons: _lotes(paleta),
           markers: _marcadores(paleta, dpr),
         ),
       ),
@@ -444,11 +404,11 @@ class _MapaSolicitudesGoogleState extends State<_MapaSolicitudesGoogle>
   }
 }
 
-/// La pastilla de precio, igual que `_Marcador`: verde o ámbar, cifra mono
+/// La pastilla de precio: verde o ámbar, cifra mono
 /// de 13, ícono de urgente o de negociación propia, «· hoy» si vence hoy; la
 /// elegida 1,15 veces más grande y con anillo grueso del color del texto.
-class _Pin implements DibujoMapaGoogle {
-  const _Pin({
+class PinSolicitudGoogle implements DibujoMapaGoogle {
+  const PinSolicitudGoogle({
     required this.texto,
     required this.icono,
     required this.fondo,
@@ -458,7 +418,7 @@ class _Pin implements DibujoMapaGoogle {
     required this.escala,
   });
 
-  factory _Pin.de(
+  factory PinSolicitudGoogle.de(
     SolicitudAbierta s, {
     required PaletaCampo paleta,
     required bool activo,
@@ -467,7 +427,7 @@ class _Pin implements DibujoMapaGoogle {
     required bool atencion,
   }) {
     final propia = s.miNegociacion == MiNegociacion.vigente;
-    return _Pin(
+    return PinSolicitudGoogle(
       texto:
           '${FormatoMarketplace.bs(s.precioHaPropuesto)}${hoy ? ' · hoy' : ''}',
       icono: s.urgente
@@ -490,7 +450,7 @@ class _Pin implements DibujoMapaGoogle {
   final Color borde;
   final bool activo;
 
-  /// 1 en reposo, [_Marcador._escalaActivo] el elegido; intermedia mientras
+  /// 1 en reposo, [_escalaActivoPin] el elegido; intermedia mientras
   /// cambia.
   final double escala;
 
