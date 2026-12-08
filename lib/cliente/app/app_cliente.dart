@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:agroya/nucleo/envivo/domain/puente_socket.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:agroya/l10n/app_localizations.dart';
@@ -72,8 +73,10 @@ class AppCliente extends StatelessWidget {
         themeMode: tema.modo,
         // Los repositorios van por encima del `Navigator`: las rutas que se
         // apilan (detalle, seguimiento) los heredan.
-        builder: (context, child) =>
-            ProveedorBusDeCambios(child: dependencias.proveer(child: child!)),
+        builder: (context, child) => ProveedorBusDeCambios(
+          crearPuente: dependencias.crearPuenteSocket,
+          child: dependencias.proveer(child: child!),
+        ),
         // La puerta decide entre splash, presentación, acceso y navegación.
         home: PuertaAccesoCliente(
           notaAcceso: dependencias.notaAcceso,
@@ -138,6 +141,8 @@ class _ShellClienteState extends State<ShellCliente> {
     // Esta navegación solo existe con sesión: acá se registra el token de
     // push. No bloquea ni falla la entrada.
     unawaited(context.read<RegistroPush?>()?.alIniciarSesion());
+    // Canal en vivo (si hay configuración): avisa cambios por el bus.
+    unawaited(context.read<PuenteSocket?>()?.iniciar());
     final avisos = context.read<AvisosDeLaCuenta?>();
     final presentador = avisos?.presentador;
     final puente = context.read<BusDeCambios?>();
