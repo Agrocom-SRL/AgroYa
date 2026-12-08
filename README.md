@@ -1,8 +1,29 @@
 # AgroYa
 
-AgroYa es el marketplace de fumigación con drones de Agrocom, donde el precio se negocia: el cliente publica una solicitud con un precio por hectárea, los operadores la ven en un mapa y **aceptan o contraofertan**, el cliente elige y ambos se califican. Los drones son los «vehículos». La app **conecta y registra el acuerdo y el resultado**; no cobra (el pago es directo entre las partes) y lo que ocurre en el lote lo acuerdan las partes en persona.
+AgroYa es un marketplace de fumigación con drones donde el precio se negocia. Este repositorio contiene las apps móviles; el motor del marketplace y la administración viven en el repositorio hermano `AgroYa-web`.
 
-Este repositorio es la app móvil: **Flutter, una sola base de código con dos flavors**, ambas en línea (ADR 0030, sin outbox ni registros del lote en el dispositivo). Es el hermano de `agroya-web` (motor del marketplace y panel admin, Laravel), que publica el contrato de API (`docs/api/openapi.yaml`) que esta app consume.
+## Qué es AgroYa
+
+Un cliente que necesita fumigar un cultivo publica una solicitud con un precio por hectárea. Los proveedores la ven en un mapa y aceptan el precio o contraofertan con su dron; el cliente elige, y al terminar cada parte califica a la otra. Los drones son los «vehículos».
+
+Quiénes participan:
+
+- **Cliente**: el dueño del campo o su encargado.
+- **Proveedor**: operador propio de Agrocom, operador independiente o dueño de dron.
+- **Administración y soporte**: aprueban cuentas, moderan y atienden reclamos desde la web de administración.
+
+Qué hace la plataforma: conecta a las partes, registra el acuerdo del precio y el resultado, y gestiona cuentas, verificación de identidad, chat, calificaciones, rescisión y reclamos. Qué no hace: no cobra ni calcula comisión (el pago es directo entre las partes y la app solo muestra el monto acordado) y no registra lo que ocurre en el lote, que las partes acuerdan en persona. Las dos apps son en línea: toda acción de mercado necesita red, sin outbox ni registros del lote en el dispositivo (ADR 0030).
+
+Agrocom SRL es la empresa titular del producto. «AgroYa» es el nombre visible de la app.
+
+## Los dos repositorios
+
+| Repositorio | Qué contiene |
+|---|---|
+| [`AgroYa`](https://github.com/Agrocom-SRL/AgroYa) (este) | Las apps móviles en Flutter: una sola base de código con dos flavors, `cliente` y `operador`. |
+| [`AgroYa-web`](https://github.com/Agrocom-SRL/AgroYa-web) | La API REST en Laravel, que es el motor del marketplace (solicitudes, negociación, adjudicación, calificaciones, avisos), la web de administración y el contrato de API `docs/api/openapi.yaml`, que se genera allá. |
+
+Las apps consumen ese contrato y nunca lo editan. El servidor decide las reglas (rondas, vigencias, cupo, montos, penalización); la app muestra lo que entrega y envía la respuesta.
 
 ## Las dos apps
 
@@ -13,7 +34,7 @@ Cada app admite un solo tipo de cuenta; el login lo declara y no hay selector de
 | `cliente` | AgroYa | El dueño del campo o su encargado |
 | `operador` | AgroYa Operador | El proveedor: operador de Agrocom, independiente o dueño de dron |
 
-### AgroYa (cliente)
+### Funciones de AgroYa (cliente)
 
 - Registro, ingreso y recuperación de acceso; la cuenta opera en el mercado cuando un admin la aprueba.
 - **Propiedades** con mapa de Google Maps y «Usar mi ubicación» para centrar el mapa (la posición no sale del dispositivo), cultivos y contactos de referencia.
@@ -26,7 +47,7 @@ Cada app admite un solo tipo de cuenta; el login lo declara y no hay selector de
 - Chat con reportar y bloquear, reportar un problema y, en Cuenta, datos personales, contraseña y eliminar la cuenta.
 - **Ayuda y soporte** (Perfil, grupo «Ayuda»): canales de contacto copiables, página web de soporte y **tickets** (escribir a soporte con capturas, ver la conversación, responder, cerrar y reabrir); la respuesta llega a la campana y abre el ticket.
 
-### AgroYa Operador
+### Funciones de AgroYa Operador
 
 - Registro e ingreso; **verificación y documentos** (selfie tomada con la cámara y documento de identidad) y datos del dron.
 - **Mapa de solicitudes abiertas** con filtros; detalle del lote y de la propiedad antes de ofertar, con las fotos del terreno en mosaico y, con más de una, «Ver las N fotos»: todas en cuadrícula de miniaturas y a pantalla completa con deslizamiento.
@@ -61,7 +82,7 @@ El servidor decide las reglas (rondas, vigencias, cupo, montos, penalización); 
 - [`docs/seguridad/`](docs/seguridad/): permisos, claves de Google Maps, firma de release y reglas de ramas.
 - [`docs/gestion/`](docs/gestion/) y [`docs/planes/`](docs/planes/): cola de tareas, CI por impacto y planes de trabajo.
 
-## Estructura
+## Arquitectura
 
 ```
 lib/
@@ -72,7 +93,7 @@ lib/
   l10n/       textos visibles en español
 ```
 
-BLoC feature-first en `presentation/`, `domain/` y `data/` (ADR 0009). `cliente/` y `operador/` no se importan entre sí: lo común vive en `nucleo/`. Cliente HTTP con `dio` (ADR 0001), dinero y hectáreas con el tipo decimal exacto de `decimal` y nunca `double` (ADR 0002), Material 3 con la identidad Industrial AgTech y mapas con Google Maps (`google_maps_flutter`, ADR 0032).
+BLoC feature-first en `presentation/`, `domain/` y `data/` (ADR 0009). `cliente/` y `operador/` no se importan entre sí: lo común vive en `nucleo/`. Cliente HTTP con `dio` (ADR 0001), dinero y hectáreas con el tipo decimal exacto de `decimal` y nunca `double` (ADR 0002), Material 3 con la identidad Industrial AgTech y mapas con Google Maps (`google_maps_flutter`, ADR 0032). Las pantallas se refrescan solas con el bus de cambios (`BusDeCambios`, en `nucleo/notificaciones/`), sin sondeo en cada pantalla.
 
 ## Requisitos
 
@@ -123,7 +144,7 @@ flutter run --flavor operador -t lib/main_operador.dart --dart-define-from-file=
 
 `SESION_DEMO` hace que la app arranque ya dentro; con `"SESION_DEMO": "false"` el cliente arranca como recién instalado.
 
-## Comandos de desarrollo
+## Verificación y entrega
 
 ```
 flutter pub get
@@ -132,3 +153,9 @@ bin/verify --todo   # formato, análisis y suite completa
 ```
 
 Los cambios entran por PR contra `develop` (skill `flujo-git-pr`). El detalle de qué corre la CI está en el skill `verificacion` y en [`docs/gestion/ci-por-impacto.md`](docs/gestion/ci-por-impacto.md).
+
+## Créditos
+
+Desarrollado por [Miguel Angel Escobar Lazcano](https://github.com/Angello-27) · [M.escobar_27@outlook.com](mailto:M.escobar_27@outlook.com)
+
+Titular del producto: Agrocom SRL.
