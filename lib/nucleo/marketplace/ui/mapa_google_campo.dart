@@ -368,47 +368,88 @@ Widget mapaGoogleCampo({
   CapaMapaPreferida.cargar();
   return ColoredBox(
     color: ConfiguracionMapa.fondo(paleta),
-    child: ValueListenableBuilder<CapaMapaCampo>(
-      valueListenable: CapaMapaPreferida.actual,
-      builder: (context, capa, _) => gm.GoogleMap(
-        initialCameraPosition: inicial,
-        mapType: capa.tipoGoogle,
-        onMapCreated: alCrear,
-        onCameraMove: alMoverCamara,
-        onCameraIdle: alDetenerCamara,
-        onTap: alTocar,
-        padding: relleno,
-        minMaxZoomPreference: const gm.MinMaxZoomPreference(
-          AmbitoMapaCampo.zoomMinimo,
-          AmbitoMapaCampo.zoomMaximo,
+    child: RellenoSistemaMapaCampo(
+      builder: (context, sistema) => ValueListenableBuilder<CapaMapaCampo>(
+        valueListenable: CapaMapaPreferida.actual,
+        builder: (context, capa, _) => gm.GoogleMap(
+          initialCameraPosition: inicial,
+          mapType: capa.tipoGoogle,
+          onMapCreated: alCrear,
+          onCameraMove: alMoverCamara,
+          onCameraIdle: alDetenerCamara,
+          onTap: alTocar,
+          // El logo y los avisos legales de Google, sobre la barra del
+          // sistema si el mapa llega al borde de abajo.
+          padding: relleno + sistema,
+          minMaxZoomPreference: const gm.MinMaxZoomPreference(
+            AmbitoMapaCampo.zoomMinimo,
+            AmbitoMapaCampo.zoomMaximo,
+          ),
+          rotateGesturesEnabled: false,
+          tiltGesturesEnabled: false,
+          scrollGesturesEnabled: interactivo,
+          zoomGesturesEnabled: interactivo,
+          zoomControlsEnabled: false,
+          myLocationEnabled: false,
+          myLocationButtonEnabled: false,
+          mapToolbarEnabled: false,
+          compassEnabled: false,
+          indoorViewEnabled: false,
+          buildingsEnabled: false,
+          trafficEnabled: false,
+          // Interactivo, el mapa se queda con los gestos que empiezan sobre él
+          // (como `flutter_map`); si no, pasan a la lista que lo contiene.
+          gestureRecognizers: interactivo
+              ? {
+                  Factory<OneSequenceGestureRecognizer>(
+                    EagerGestureRecognizer.new,
+                  ),
+                }
+              : const {},
+          markers: marcadores,
+          polygons: poligonos,
+          polylines: lineas,
         ),
-        rotateGesturesEnabled: false,
-        tiltGesturesEnabled: false,
-        scrollGesturesEnabled: interactivo,
-        zoomGesturesEnabled: interactivo,
-        zoomControlsEnabled: false,
-        myLocationEnabled: false,
-        myLocationButtonEnabled: false,
-        mapToolbarEnabled: false,
-        compassEnabled: false,
-        indoorViewEnabled: false,
-        buildingsEnabled: false,
-        trafficEnabled: false,
-        // Interactivo, el mapa se queda con los gestos que empiezan sobre él
-        // (como `flutter_map`); si no, pasan a la lista que lo contiene.
-        gestureRecognizers: interactivo
-            ? {
-                Factory<OneSequenceGestureRecognizer>(
-                  EagerGestureRecognizer.new,
-                ),
-              }
-            : const {},
-        markers: marcadores,
-        polygons: poligonos,
-        polylines: lineas,
       ),
     ),
   );
+}
+
+/// Cuánto del borde inferior de un mapa queda bajo la barra del sistema (los
+/// tres botones de Android, la barra de gestos o el indicador de inicio de
+/// iOS, `MediaQuery.viewPaddingOf(context).bottom`). Lo mide tras cada
+/// layout: un mapa que no llega al borde de la pantalla (sobre una hoja, en
+/// una tarjeta) recibe cero. Con eso el mapa corre su logo y sus avisos
+/// legales hacia arriba.
+class RellenoSistemaMapaCampo extends StatefulWidget {
+  const RellenoSistemaMapaCampo({required this.builder, super.key});
+
+  final Widget Function(BuildContext context, EdgeInsets sistema) builder;
+
+  @override
+  State<RellenoSistemaMapaCampo> createState() =>
+      _RellenoSistemaMapaCampoState();
+}
+
+class _RellenoSistemaMapaCampoState extends State<RellenoSistemaMapaCampo> {
+  double _tapado = 0;
+
+  void _medir() {
+    if (!mounted) return;
+    final caja = context.findRenderObject();
+    if (caja is! RenderBox || !caja.hasSize) return;
+    final vista = MediaQuery.sizeOf(context);
+    final barra = MediaQuery.viewPaddingOf(context).bottom;
+    final abajo = caja.localToGlobal(Offset(0, caja.size.height)).dy;
+    final tapado = (abajo - (vista.height - barra)).clamp(0.0, barra);
+    if ((tapado - _tapado).abs() > 0.5) setState(() => _tapado = tapado);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    WidgetsBinding.instance.addPostFrameCallback((_) => _medir());
+    return widget.builder(context, EdgeInsets.only(bottom: _tapado));
+  }
 }
 
 /// Un mapa de Google conectado al `AmbitoMapaCampo` que lo contiene, como

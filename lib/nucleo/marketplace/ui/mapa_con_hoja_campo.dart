@@ -374,13 +374,25 @@ class _MapaConHojaCampoState extends State<MapaConHojaCampo> {
     PosicionHojaCampo.completa => PosicionHojaCampo.media,
   };
 
-  /// Alto del asa y del encabezado, para la altura mínima.
+  /// Lo que tapa la barra del sistema abajo (los tres botones de Android,
+  /// la barra de gestos o el indicador de inicio de iOS) cuando la hoja llega
+  /// al borde de la pantalla. Con [MapaConHojaCampo.pie] es cero: el pie ya
+  /// deja ese espacio con su `SafeArea`.
+  double _insetInferior(BuildContext context) =>
+      widget.pie == null ? MediaQuery.viewPaddingOf(context).bottom : 0;
+
+  /// Alto del asa y del encabezado, para la altura mínima; sin pie, más el
+  /// inset del sistema, así el título nunca queda bajo la barra.
   double _altoEncabezado(BuildContext context) {
     final fila = math.max(
       widget.ladoControles,
       MediaQuery.textScalerOf(context).scale(17) * 1.4,
     );
-    return EspaciadoCampo.m * 2 + _altoAsa + fila + EspaciadoCampo.s;
+    return EspaciadoCampo.m * 2 +
+        _altoAsa +
+        fila +
+        EspaciadoCampo.s +
+        _insetInferior(context);
   }
 
   @override
@@ -554,7 +566,7 @@ class _MapaConHojaCampoState extends State<MapaConHojaCampo> {
                           EspaciadoCampo.margenCliente,
                           EspaciadoCampo.xl +
                               (widget.pie == null
-                                  ? MediaQuery.paddingOf(context).bottom
+                                  ? MediaQuery.viewPaddingOf(context).bottom
                                   : 0),
                         ),
                         sliver: SliverToBoxAdapter(
