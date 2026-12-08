@@ -1,46 +1,52 @@
-// Reglas de importación de la arquitectura (ADR 0005, invariante 7 de
-// CLAUDE.md). Es parte del humo mínimo del CI: corre en todo PR.
+// Reglas de importación de la arquitectura (ADR 0009 de este repo, reglas 2
+// y 5). Es parte del humo mínimo del CI: corre en todo PR.
 //
-// - `nucleo/` no importa de `features/` (salvo la raíz de composición
-//   `nucleo/di/`).
-
-import 'dart:io';
+// - `cliente/` y `operador/` no se importan entre sí.
+// - `nucleo/` no importa de ningún flavor.
+// - `main_cliente.dart` no importa del operador ni `main_operador.dart` del
+//   cliente.
 
 import 'package:flutter_test/flutter_test.dart';
 
-final RegExp _import = RegExp(
-  r'''^\s*(?:import|export)\s+['"]([^'"]+)['"]''',
-  multiLine: true,
-);
-
-/// Pares (archivo, uri) de cada import/export bajo [carpeta].
-List<(String, String)> _imports(String carpeta) {
-  final dir = Directory(carpeta);
-  if (!dir.existsSync()) return const [];
-  final salida = <(String, String)>[];
-  for (final e in dir.listSync(recursive: true)) {
-    if (e is! File || !e.path.endsWith('.dart')) continue;
-    for (final m in _import.allMatches(e.readAsStringSync())) {
-      salida.add((e.path, m.group(1)!));
-    }
-  }
-  return salida;
-}
+import 'grafo_importaciones.dart';
 
 void main() {
-  test('nucleo/ no importa de features/', () {
-    // `nucleo/di/` es la raíz de composición: es el único lugar de `nucleo/`
-    // que conoce los repositorios de las features para registrarlos.
-    final malos = _imports('lib/nucleo')
-        .where((p) => !p.$1.replaceAll('\\', '/').startsWith('lib/nucleo/di/'))
-        .where((p) => p.$2.contains('/features/') || p.$2.contains('features/'))
-        .where(
-          (p) =>
-              p.$2.startsWith('package:agroya/features/') ||
-              p.$2.startsWith('../features/') ||
-              p.$2.contains('../../features/'),
-        )
-        .toList();
-    expect(malos, isEmpty, reason: 'nucleo/ depende de features/: $malos');
+  final grafo = cargarGrafo();
+
+  /// Pares `origen -> destino` donde el origen cumple [desde] y el destino
+  /// cumple [hacia].
+  List<String> cruces(
+    bool Function(String) desde,
+    bool Function(String) hacia,
+  ) => [
+    for (final e in grafo.entries)
+      if (desde(e.key))
+        for (final d in e.value)
+          if (hacia(d)) '${e.key} -> $d',
+  ]..sort();
+
+  bool enCliente(String r) => r.startsWith('cliente/');
+  bool enOperador(String r) => r.startsWith('operador/');
+  bool enNucleo(String r) => r.startsWith('nucleo/');
+  bool enFlavor(String r) => enCliente(r) || enOperador(r);
+
+  test('lib/cliente no importa de lib/operador', () {
+    expect(cruces(enCliente, enOperador), isEmpty);
+  });
+
+  test('lib/operador no importa de lib/cliente', () {
+    expect(cruces(enOperador, enCliente), isEmpty);
+  });
+
+  test('lib/nucleo no importa de ningún flavor', () {
+    expect(cruces(enNucleo, enFlavor), isEmpty);
+  });
+
+  test('main_cliente.dart no importa del operador', () {
+    expect(cruces((r) => r == 'main_cliente.dart', enOperador), isEmpty);
+  });
+
+  test('main_operador.dart no importa del cliente', () {
+    expect(cruces((r) => r == 'main_operador.dart', enCliente), isEmpty);
   });
 }
