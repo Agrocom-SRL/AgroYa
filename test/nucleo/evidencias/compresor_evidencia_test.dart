@@ -1,7 +1,6 @@
 // `CompresorEvidenciaFlutterImageCompress` mockeando el `MethodChannel` real
 // del plugin `flutter_image_compress` (canal `flutter_image_compress`) —
 // sin dispositivo ni emulador, mismo criterio que
-// `test/nucleo/linterna/linterna_controlador_test.dart` y
 // `test/nucleo/notificaciones/notificador_local_plugin_test.dart`. No
 // depende de compresión real de imagen: valida que se invoque el canal con
 // los parámetros correctos y que el resultado del canal se devuelva tal

@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Permisos por flavor (docs/seguridad/permisos.md). Google Play penaliza los
-/// permisos declarados y no usados: el cliente no usa linterna ni avisos
+/// permisos declarados y no usados: el cliente no usa avisos
 /// locales, y esos permisos viven solo en `src/operador`. La ubicación
 /// mientras se usa la declaran los dos flavors («Usar mi ubicación»), nunca
 /// en segundo plano. Lee los
@@ -70,9 +70,8 @@ void main() {
     },
   );
 
-  test('el cliente no declara linterna ni avisos locales', () {
+  test('el cliente no declara avisos locales', () {
     expect(declarados(cliente).difference(ubicacion), isEmpty);
-    expect(cliente, isNot(contains('android.hardware.camera.flash')));
     expect(
       quitados(cliente),
       containsAll({
@@ -83,7 +82,7 @@ void main() {
     );
   });
 
-  test('el operador declara ubicación, avisos y linterna opcional', () {
+  test('el operador declara ubicación y avisos', () {
     expect(
       declarados(operador),
       containsAll({
@@ -96,8 +95,7 @@ void main() {
       declarados(operador),
       isNot(contains('android.permission.ACCESS_BACKGROUND_LOCATION')),
     );
-    expect(operador, contains('android.hardware.camera.flash'));
-    expect(operador, contains('android:required="false"'));
+    expect(operador, isNot(contains('android.hardware.camera.flash')));
   });
 
   test(
