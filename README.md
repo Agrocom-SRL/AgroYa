@@ -21,6 +21,7 @@ Cada app admite un solo tipo de cuenta; el login lo declara y no hay selector de
 - **Ofertas**: comparador de operadores con orden y filtros; aceptar, contraofertar o rechazar; perfil del operador y sus calificaciones.
 - **Trabajo en marcha**: operador, contacto, dron, monto acordado y periodo tras la adjudicación; chat; **rescindir** con motivo; **«Trabajo terminado»**.
 - **Calificar** al operador al cerrar el trabajo.
+- **Verificación de identidad** (Perfil · Mi cuenta, o desde el aviso de cuenta sin aprobar y el aviso de foto rechazada): selfie tomada con la cámara en el momento y documento de identidad (carnet, licencia o pasaporte) también con la cámara; estado y siguiente paso tal como los informa el servidor, rechazo con motivo y «verificada por la oficina». Nada se guarda en el teléfono.
 - Chat con reportar y bloquear, reportar un problema y, en Cuenta, datos personales, contraseña y eliminar la cuenta.
 - **Ayuda y soporte** (Perfil, grupo «Ayuda»): canales de contacto copiables, página web de soporte y **tickets** (escribir a soporte con capturas, ver la conversación, responder, cerrar y reabrir); la respuesta llega a la campana y abre el ticket.
 
