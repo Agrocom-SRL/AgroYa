@@ -1,19 +1,23 @@
 part of 'mapa_punto_central_campo.dart';
 
-/// El mapa de [MapaPuntoCentralCampo] sobre Google Maps: abre en [inicial] y
-/// cada movimiento de la cámara informa el centro nuevo. El pin fijo va
-/// encima, como en la versión con `flutter_map`. Se conecta al
-/// `AmbitoMapaCampo` que lo contiene (zoom y buscador de lugares).
+/// El mapa de [MapaPuntoCentralCampo] sobre Google Maps: abre en [inicial],
+/// cada movimiento de la cámara informa el centro nuevo, tocar el mapa
+/// marca el punto y el marcador naranja de marca se dibuja en [marcado]. Se
+/// conecta al `AmbitoMapaCampo` que lo contiene (zoom y buscador de lugares).
 class _MapaPuntoCentralGoogle extends StatefulWidget {
   const _MapaPuntoCentralGoogle({
     required this.inicial,
     required this.zoomInicial,
     required this.alMover,
+    required this.marcado,
+    required this.alMarcar,
   });
 
   final GeoPunto inicial;
   final double zoomInicial;
   final ValueChanged<GeoPunto> alMover;
+  final GeoPunto? marcado;
+  final ValueChanged<GeoPunto>? alMarcar;
 
   @override
   State<_MapaPuntoCentralGoogle> createState() =>
@@ -41,6 +45,29 @@ class _MapaPuntoCentralGoogleState extends State<_MapaPuntoCentralGoogle>
     );
   }
 
+  void _alTocar(gm.LatLng p) =>
+      widget.alMarcar?.call(GeoPunto(p.latitude, p.longitude));
+
+  /// El marcador naranja de marca, con la punta sobre el punto marcado.
+  gm.Marker? _marcador(PaletaCampo paleta, double dpr) {
+    final punto = widget.marcado;
+    if (punto == null) return null;
+    final pin = PinLugarGoogle(
+      color: ColoresCampo.naranjaMarca,
+      sombra: paleta.texto.withValues(alpha: 0.3),
+      lado: MapaPuntoCentralCampo.altoPin,
+    );
+    final icono = _bitmaps.de(pin, dpr, _repintar);
+    if (icono == null) return null;
+    return gm.Marker(
+      markerId: const gm.MarkerId('punto-marcado'),
+      position: aLatLngGoogle(punto),
+      icon: icono,
+      anchor: pin.ancla,
+      zIndexInt: 2,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final paleta = context.paleta;
@@ -63,7 +90,8 @@ class _MapaPuntoCentralGoogleState extends State<_MapaPuntoCentralGoogle>
         interactivo: true,
         alCrear: alCrearGoogle,
         alMoverCamara: _alMover,
-        marcadores: {?punto},
+        alTocar: widget.alMarcar == null ? null : _alTocar,
+        marcadores: {?punto, ?_marcador(paleta, dpr)},
       );
     });
   }

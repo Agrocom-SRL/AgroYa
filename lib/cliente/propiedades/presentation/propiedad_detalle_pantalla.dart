@@ -249,8 +249,8 @@ class _Cuerpo extends StatelessWidget {
                         child: MapaPuntoCentralCampo(
                           key: const ValueKey('propiedad-detalle-mapa'),
                           inicial: p.ubicacion,
+                          marcado: p.ubicacion,
                           zoomInicial: 15,
-                          alMover: (_) {},
                           etiqueta: l10n.propiedadDetalleMapa,
                         ),
                       ),

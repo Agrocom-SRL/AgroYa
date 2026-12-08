@@ -301,11 +301,14 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get nuevaPropiedadAyudaMapa =>
-      'Mueve el mapa hasta dejar el punto sobre la entrada del campo.';
+      'Toca el mapa sobre la entrada del campo para marcar tu propiedad. Puedes tocar otro lugar para moverla.';
+
+  @override
+  String get mapaMarcarCentro => 'Marcar el centro del mapa';
 
   @override
   String get nuevaPropiedadMapaAccesible =>
-      'Mapa para ubicar la propiedad: muévelo hasta dejar el punto central sobre la entrada del campo.';
+      'Mapa para ubicar la propiedad: toca la entrada del campo para marcarla. Con el lector de pantalla, mueve el mapa hasta dejar su centro en la entrada y usa la acción «Marcar el centro del mapa».';
 
   @override
   String nuevaPropiedadCoordenadasAccesible(String coordenadas) {

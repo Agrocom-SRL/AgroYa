@@ -589,13 +589,19 @@ abstract class AppLocalizations {
   /// No description provided for @nuevaPropiedadAyudaMapa.
   ///
   /// In es, this message translates to:
-  /// **'Mueve el mapa hasta dejar el punto sobre la entrada del campo.'**
+  /// **'Toca el mapa sobre la entrada del campo para marcar tu propiedad. Puedes tocar otro lugar para moverla.'**
   String get nuevaPropiedadAyudaMapa;
+
+  /// No description provided for @mapaMarcarCentro.
+  ///
+  /// In es, this message translates to:
+  /// **'Marcar el centro del mapa'**
+  String get mapaMarcarCentro;
 
   /// No description provided for @nuevaPropiedadMapaAccesible.
   ///
   /// In es, this message translates to:
-  /// **'Mapa para ubicar la propiedad: muévelo hasta dejar el punto central sobre la entrada del campo.'**
+  /// **'Mapa para ubicar la propiedad: toca la entrada del campo para marcarla. Con el lector de pantalla, mueve el mapa hasta dejar su centro en la entrada y usa la acción «Marcar el centro del mapa».'**
   String get nuevaPropiedadMapaAccesible;
 
   /// No description provided for @nuevaPropiedadCoordenadasAccesible.

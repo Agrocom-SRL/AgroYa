@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart' as gm;
 import 'package:latlong2/latlong.dart';
 
 import '../../../l10n/app_localizations.dart';
+import '../../ui/colores_campo.dart';
 import '../../ui/paleta_campo.dart';
 import '../dominio/dominio.dart';
 import 'ambito_mapa_campo.dart';
@@ -13,10 +15,16 @@ import 'mapa_google_campo.dart';
 
 part 'mapa_punto_central_campo_google.dart';
 
-/// Mapa para ubicar un lugar con un punto: el pin queda fijo en el centro y
-/// la persona mueve el mapa debajo hasta dejarlo donde quiere (la entrada
-/// del campo). Cada movimiento informa el centro nuevo por [alMover]; el pin
-/// no se arrastra, así el gesto es el mismo que para mirar el mapa.
+/// Mapa para ubicar un lugar con un punto: la persona toca el mapa y ahí
+/// queda el marcador naranja de marca (`ColoresCampo.naranjaMarca`); tocar
+/// otro lugar lo mueve. Cada toque informa el punto por [alMarcar] y el
+/// marcador se dibuja en [marcado] (sin él, no hay marcador); con [alMarcar]
+/// nulo el mapa solo muestra el punto (miniatura).
+///
+/// Con el lector de pantalla, que no puede tocar un lugar exacto, el mapa
+/// ofrece la acción «Marcar el centro del mapa»: la persona mueve el mapa
+/// hasta dejar el centro donde quiere y lo marca. [alMover] informa el
+/// centro de la cámara en cada movimiento (el buscador y el zoom lo mueven).
 ///
 /// Se dibuja sobre Google Maps; sin Google Maps (sin clave, fuera de
 /// Android e iOS, en pruebas), con `flutter_map` como respaldo.
@@ -24,25 +32,36 @@ part 'mapa_punto_central_campo_google.dart';
 /// No pide la ubicación del dispositivo ni guarda posiciones: abre en
 /// [inicial] y solo informa lo que la persona eligió. Si en su
 /// `AmbitoMapaCampo` se tocó «Usar mi ubicación», dibuja el punto «estás
-/// aquí» y el centrado mueve el pin hasta ahí; el punto queda marcado solo
-/// cuando la persona lo confirma en su pantalla.
+/// aquí» y centra el mapa ahí, pero nunca marca el punto por ella: lo marca
+/// la persona al tocar.
 class MapaPuntoCentralCampo extends StatefulWidget {
   const MapaPuntoCentralCampo({
     required this.inicial,
-    required this.alMover,
     required this.etiqueta,
+    this.alMover,
+    this.marcado,
+    this.alMarcar,
     this.zoomInicial = 12,
     super.key,
   });
 
+  /// Dónde abre el mapa.
   final GeoPunto inicial;
-  final ValueChanged<GeoPunto> alMover;
+
+  /// El centro de la cámara tras cada movimiento.
+  final ValueChanged<GeoPunto>? alMover;
+
+  /// El punto elegido, donde va el marcador; `null` si aún no hay.
+  final GeoPunto? marcado;
+
+  /// La persona marcó un punto: tocó el mapa o marcó su centro.
+  final ValueChanged<GeoPunto>? alMarcar;
 
   /// Descripción del mapa para el lector de pantalla.
   final String etiqueta;
   final double zoomInicial;
 
-  /// Alto del pin central.
+  /// Alto del marcador.
   static const double altoPin = 44;
 
   @override
@@ -54,6 +73,9 @@ class _MapaPuntoCentralCampoState extends State<MapaPuntoCentralCampo> {
   /// buscador mueven este mapa) o, fuera de uno, uno propio.
   MapController? _propio;
   late MapController _controlador;
+
+  /// El centro de la cámara, para «Marcar el centro del mapa».
+  late GeoPunto _centro = widget.inicial;
 
   @override
   void didChangeDependencies() {
@@ -69,14 +91,26 @@ class _MapaPuntoCentralCampoState extends State<MapaPuntoCentralCampo> {
     super.dispose();
   }
 
+  void _alMover(GeoPunto centro) {
+    _centro = centro;
+    widget.alMover?.call(centro);
+  }
+
   @override
   Widget build(BuildContext context) {
     final paleta = context.paleta;
     final l10n = AppLocalizations.of(context);
     final teselas = ConfiguracionMapa.teselas;
+    final marcado = widget.marcado;
+    final alMarcar = widget.alMarcar;
     return Semantics(
       container: true,
       label: widget.etiqueta,
+      customSemanticsActions: {
+        if (alMarcar != null)
+          CustomSemanticsAction(label: l10n.mapaMarcarCentro): () =>
+              alMarcar(_centro),
+      },
       child: Stack(
         fit: StackFit.expand,
         children: [
@@ -85,7 +119,9 @@ class _MapaPuntoCentralCampoState extends State<MapaPuntoCentralCampo> {
               child: _MapaPuntoCentralGoogle(
                 inicial: widget.inicial,
                 zoomInicial: widget.zoomInicial,
-                alMover: widget.alMover,
+                alMover: _alMover,
+                marcado: marcado,
+                alMarcar: alMarcar,
               ),
             )
           else
@@ -104,7 +140,10 @@ class _MapaPuntoCentralCampoState extends State<MapaPuntoCentralCampo> {
                   interactionOptions: const InteractionOptions(
                     flags: InteractiveFlag.all & ~InteractiveFlag.rotate,
                   ),
-                  onPositionChanged: (camara, _) => widget.alMover(
+                  onTap: alMarcar == null
+                      ? null
+                      : (_, p) => alMarcar(GeoPunto(p.latitude, p.longitude)),
+                  onPositionChanged: (camara, _) => _alMover(
                     GeoPunto(camara.center.latitude, camara.center.longitude),
                   ),
                 ),
@@ -115,6 +154,30 @@ class _MapaPuntoCentralCampoState extends State<MapaPuntoCentralCampo> {
                       userAgentPackageName: ConfiguracionMapa.agenteUsuario,
                     ),
                   const CapaMiUbicacionCampo(),
+                  if (marcado != null)
+                    MarkerLayer(
+                      markers: [
+                        Marker(
+                          point: LatLng(marcado.latitud, marcado.longitud),
+                          width: MapaPuntoCentralCampo.altoPin,
+                          height: MapaPuntoCentralCampo.altoPin,
+                          alignment: Alignment.topCenter,
+                          child: Icon(
+                            Icons.location_on_rounded,
+                            key: const ValueKey('mapa-punto-central-pin'),
+                            size: MapaPuntoCentralCampo.altoPin,
+                            color: ColoresCampo.naranjaMarca,
+                            shadows: [
+                              Shadow(
+                                color: paleta.texto.withValues(alpha: 0.3),
+                                blurRadius: 6,
+                                offset: const Offset(0, 2),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
                   if (teselas)
                     MediaQuery.withNoTextScaling(
                       child: SimpleAttributionWidget(
@@ -125,27 +188,6 @@ class _MapaPuntoCentralCampoState extends State<MapaPuntoCentralCampo> {
                 ],
               ),
             ),
-          // La punta del pin queda sobre el centro del mapa.
-          IgnorePointer(
-            child: Center(
-              child: Transform.translate(
-                offset: const Offset(0, -MapaPuntoCentralCampo.altoPin / 2),
-                child: Icon(
-                  Icons.location_on_rounded,
-                  key: const ValueKey('mapa-punto-central-pin'),
-                  size: MapaPuntoCentralCampo.altoPin,
-                  color: paleta.cabecera,
-                  shadows: [
-                    Shadow(
-                      color: paleta.texto.withValues(alpha: 0.3),
-                      blurRadius: 6,
-                      offset: const Offset(0, 2),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
         ],
       ),
     );

@@ -155,7 +155,7 @@ void main() {
       await c.cargarCultivos();
       _completar(c);
       c
-        ..moverMapa(const GeoPunto(-17.3, -62.7))
+        ..marcarPunto(const GeoPunto(-17.3, -62.7))
         ..elegirTerreno(TipoTerreno.muchosObstaculos)
         ..cambiarDistancia('12')
         ..cambiarAccesos('  Tranca norte ');
