@@ -20,6 +20,8 @@ import '../../solicitar/domain/solicitud_repositorio.dart';
 import '../../verificacion/presentation/boton_verificar_identidad.dart';
 import '../../verificacion/presentation/verificacion_pantalla.dart';
 import '../domain/cuenta_repositorio.dart';
+import '../domain/mis_datos_repositorio.dart';
+import 'mis_datos_pantalla.dart';
 
 /// Perfil del cliente (pestaña Perfil): lo propio de la persona y su cuenta,
 /// cada opción en un solo sitio.
@@ -120,6 +122,14 @@ class _CuentaPantallaState extends State<CuentaPantalla> {
           context,
         ).push(MaterialPageRoute<void>(builder: (_) => pantalla));
         final miCuenta = [
+          if (context.read<MisDatosClienteRepositorio?>() != null)
+            FilaAjusteCampo(
+              clave: const Key('perfil-mis-datos'),
+              icono: Icons.person_outline_rounded,
+              titulo: 'Mis datos',
+              detalle: 'Lo que tu cuenta tiene registrado',
+              alToque: () => abrir(const MisDatosClientePantalla()),
+            ),
           if (BotonVerificarIdentidad.disponible(context))
             FilaAjusteCampo(
               clave: const Key('perfil-verificacion'),
