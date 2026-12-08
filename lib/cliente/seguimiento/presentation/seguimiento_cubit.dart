@@ -50,23 +50,17 @@ const _igual = Object();
 
 /// El contrato de un servicio adjudicado: la solicitud con su operador y su
 /// precio acordado, más las acciones en línea «Trabajo terminado» y
-/// «Rescindir contrato». Vuelve a leer cada [intervalo] mientras la pantalla
-/// está abierta; sin red conserva lo último que llegó.
+/// «Rescindir contrato». La pantalla lo vuelve a leer cuando el bus de cambios
+/// avisa; sin red conserva lo último que llegó.
 class SeguimientoCubit extends Cubit<SeguimientoEstado> {
   SeguimientoCubit({
     required SolicitudesRepositorio solicitudes,
     required this.solicitudId,
-    Duration? intervalo = const Duration(seconds: 15),
   }) : _solicitudes = solicitudes,
-       super(const SeguimientoEstado(fase: FaseSeguimiento.cargando)) {
-    if (intervalo != null) {
-      _temporizador = Timer.periodic(intervalo, (_) => unawaited(_leer()));
-    }
-  }
+       super(const SeguimientoEstado(fase: FaseSeguimiento.cargando));
 
   final SolicitudesRepositorio _solicitudes;
   final String solicitudId;
-  Timer? _temporizador;
   var _leyendo = false;
 
   Future<void> cargar() async {
@@ -151,11 +145,5 @@ class SeguimientoCubit extends Cubit<SeguimientoEstado> {
 
   void _fallar(FalloContrato fallo) {
     if (!isClosed) emit(state.copiarCon(enCurso: false, fallo: fallo));
-  }
-
-  @override
-  Future<void> close() {
-    _temporizador?.cancel();
-    return super.close();
   }
 }

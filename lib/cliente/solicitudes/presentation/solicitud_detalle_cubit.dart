@@ -128,6 +128,16 @@ class SolicitudDetalleCubit extends Cubit<SolicitudDetalleEstado> {
     }
   }
 
+  /// Vuelve a leer la solicitud del servidor (el bus de cambios avisó); la
+  /// lista llega por el flujo de [observar].
+  Future<void> recargar() async {
+    try {
+      await _solicitudes.refrescar();
+    } on Object catch (e) {
+      _alFallar(e);
+    }
+  }
+
   void _alFallar(Object error) {
     if (isClosed) return;
     emit(

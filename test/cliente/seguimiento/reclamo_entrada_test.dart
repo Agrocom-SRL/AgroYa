@@ -36,11 +36,7 @@ void main() {
             child: child!,
           ),
         ),
-        home: SeguimientoPantalla(
-          solicitudId: id,
-          reloj: () => ahoraDePrueba,
-          intervalo: null,
-        ),
+        home: SeguimientoPantalla(solicitudId: id, reloj: () => ahoraDePrueba),
       ),
     );
     await asentar(tester);

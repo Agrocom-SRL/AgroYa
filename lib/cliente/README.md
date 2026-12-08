@@ -10,7 +10,7 @@ Una carpeta por función; cada una con `presentation/`, `domain/` y `data/` (ADR
 - `propiedades/`: propiedades del cliente, cada una un marcador en el mapa (sin contornos).
 - `cultivos/`: cultivos y grupos de cultivo.
 - `solicitar/`: publicar una solicitud con precio por hectárea, fotos del terreno y mapa.
-- `solicitudes/`: lista y estado de las solicitudes.
+- `solicitudes/`: lista y estado de las solicitudes; `destino_cliente.dart` mapea el estado del servidor a la pantalla (comparador, seguimiento o detalle) y `abrir_solicitud.dart` abre la que corresponde. Las pantallas de una solicitud se recargan con el bus de cambios (sin sondeo).
 - `ofertas/`: comparador de ofertas, contraoferta, perfil del proveedor (las fotos del dron van en `TiraFotosCampo`, miniaturas con visor) y «Preguntar por este precio» (abre el chat con la oferta citada si el servidor dice «En conversación»).
 - `en_vivo/`: con la app al frente revisa los avisos cada 30 s (`RevisorEnPrimerPlano` y `RevisorAvisos` de `nucleo/`): alarma de pantalla completa si un operador acepta, banner con «Ver» para una oferta o contraoferta, y refresco del comparador abierto por `BusDeCambios` y `MarcaPantallaAbierta`.
 - `seguimiento/`: «Trabajo en marcha», rescindir y «Trabajo terminado»; desde un trabajo terminado abre el reclamo.

@@ -12,8 +12,6 @@ import 'package:agroya/nucleo/flavor.dart';
 import 'package:agroya/cliente/en_vivo/presentation/alertas_cliente_cubit.dart';
 import 'package:agroya/cliente/en_vivo/presentation/alertas_cliente_host.dart';
 import 'package:agroya/cliente/ofertas/domain/ofertas_repositorio.dart';
-import 'package:agroya/cliente/ofertas/presentation/ofertas_pantalla.dart';
-import 'package:agroya/cliente/seguimiento/presentation/seguimiento_pantalla.dart';
 import 'package:agroya/nucleo/notificaciones/domain/aviso.dart';
 import 'package:agroya/nucleo/notificaciones/domain/avisos_de_la_cuenta.dart';
 import 'package:agroya/nucleo/notificaciones/domain/bus_de_cambios.dart';
@@ -36,6 +34,7 @@ import 'package:agroya/cliente/inicio/presentation/inicio_cliente_cubit.dart';
 import 'package:agroya/cliente/inicio/presentation/inicio_cliente_pantalla.dart';
 import 'package:agroya/cliente/solicitar/presentation/solicitar_pantalla.dart';
 import 'package:agroya/cliente/solicitudes/domain/solicitud.dart';
+import 'package:agroya/cliente/solicitudes/presentation/abrir_solicitud.dart';
 import 'package:agroya/cliente/solicitudes/presentation/historial_pantalla.dart';
 import 'package:agroya/cliente/solicitudes/presentation/solicitud_detalle_pantalla.dart';
 import 'package:agroya/cliente/cuenta/domain/cuenta_repositorio.dart'
@@ -280,27 +279,28 @@ class _ShellClienteState extends State<ShellCliente> {
     );
   }
 
-  /// Abre lo que dice el aviso en vivo: el trabajo si ya se adjudicó; si no,
-  /// las ofertas de la solicitud.
+  /// Abre lo que dice el estado de la solicitud del aviso en vivo (no su
+  /// tipo): negociación, trabajo o detalle; un mensaje nuevo, el chat.
   void _abrirAviso(Aviso aviso) {
-    final id = '${aviso.recursoId}';
-    final Widget pantalla = aviso.tipo == 'solicitud_adjudicada'
-        ? SeguimientoPantalla(solicitudId: id)
-        : OfertasPantalla(solicitudId: id);
     unawaited(
-      Navigator.of(
+      abrirSolicitudPorEstado(
         context,
-      ).push(MaterialPageRoute<void>(builder: (_) => pantalla)),
+        aviso.recursoId,
+        estado: aviso.estado,
+        mensaje: aviso.tipo == 'mensaje_nuevo',
+      ),
     );
   }
 
-  /// Abre lo que dice la notificación tocada: la solicitud (también para sus
-  /// ofertas y mensajes, que se ven ahí) o el ticket de soporte.
+  /// Abre lo que dice la notificación tocada: la solicitud según su estado
+  /// (también para sus ofertas y mensajes) o el ticket de soporte.
   void _abrirDestino(DestinoAviso destino) {
     final Widget pantalla;
     switch (destino.tipo) {
       case 'solicitud' || 'oferta':
-        pantalla = SolicitudDetallePantalla(solicitudId: '${destino.id}');
+        // Por el estado que tiene hoy la solicitud, no por el aviso.
+        unawaited(abrirSolicitudPorEstado(context, destino.id));
+        return;
       case 'ticket':
         if (context.read<SoporteRepositorio?>() == null) return;
         pantalla = TicketDetallePantalla(ticketId: destino.id);

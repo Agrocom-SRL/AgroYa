@@ -87,7 +87,6 @@ Widget _ofertas({BusDeCambios? puente}) {
   final pantalla = OfertasPantalla(
     solicitudId: '4101',
     reloj: () => ahoraDePrueba,
-    intervalo: null,
   );
   return puente == null
       ? pantalla

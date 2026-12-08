@@ -44,11 +44,7 @@ void main() {
     'cargarAnteriores antepone los más viejos y termina sin cursor',
     () async {
       final repo = _Historial();
-      final cubit = ChatCubit(
-        repositorio: repo,
-        solicitudId: '5',
-        intervalo: null,
-      );
+      final cubit = ChatCubit(repositorio: repo, solicitudId: '5');
       await cubit.cargar();
       expect(cubit.state.mensajes.map((m) => m.id), ['5', '6']);
       expect(cubit.state.cursorAntes, '5');
