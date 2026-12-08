@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:agroya/cliente/comun/presentation/fila_dato.dart';
+import 'package:agroya/cliente/ofertas/presentation/ofertas_pantalla.dart';
 import 'package:agroya/cliente/solicitudes/domain/solicitud.dart';
 import 'package:agroya/cliente/solicitudes/presentation/solicitud_detalle_pantalla.dart';
 import 'package:agroya/nucleo/flavor.dart';
@@ -46,6 +47,41 @@ void main() {
     final alto = tester.view.physicalSize.height;
     final ultimo = tester.getBottomLeft(find.byType(FilaDato).last).dy;
     expect(ultimo, lessThanOrEqualTo(alto - 48));
+  });
+
+  testWidgets('cliente: la lista de ofertas termina sobre la barra de '
+      'navegación', (tester) async {
+    await montar(
+      tester,
+      flavor: Flavor.cliente,
+      pantalla: OfertasPantalla(
+        solicitudId: '4101',
+        reloj: () => ahoraDePrueba,
+      ),
+      dependencias: dependenciasDePrueba(almacenDePrueba()),
+    );
+    tester.view.padding = const FakeViewPadding(top: 32, bottom: 48);
+    tester.view.viewPadding = const FakeViewPadding(top: 32, bottom: 48);
+    addTearDown(tester.view.resetPadding);
+    addTearDown(tester.view.resetViewPadding);
+    await asentar(tester, veces: 10);
+
+    final lista = tester.state<ScrollableState>(
+      find.descendant(
+        of: find.byType(ListView).first,
+        matching: find.byType(Scrollable),
+      ),
+    );
+    lista.position.jumpTo(lista.position.maxScrollExtent);
+    await tester.pumpAndSettle();
+
+    final alto = tester.view.physicalSize.height;
+    final caja = tester.getRect(find.byType(ListView).first);
+    expect(caja.bottom, closeTo(alto, 1));
+    final padding =
+        tester.widget<ListView>(find.byType(ListView).first).padding!
+            as EdgeInsets;
+    expect(padding.bottom, greaterThanOrEqualTo(48));
   });
 
   for (final flavor in Flavor.values) {
