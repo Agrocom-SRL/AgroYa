@@ -22,6 +22,7 @@ import 'package:agroya/nucleo/marketplace/ui/marketplace_ui.dart';
 import 'package:agroya/nucleo/ui/componentes/componentes_campo.dart';
 import 'package:agroya/nucleo/ui/saludo_por_hora.dart';
 import 'package:bloc_test/bloc_test.dart';
+import 'package:agroya/cliente/verificacion/presentation/verificacion_pantalla.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:agroya/nucleo/ui/paleta_campo.dart';
@@ -592,7 +593,7 @@ void main() {
       expect(find.byKey(const Key('inicio-aviso-cuenta-perfil')), findsNothing);
     });
 
-    testWidgets('con la cuenta rechazada, el aviso lleva al perfil', (
+    testWidgets('con la cuenta rechazada, el aviso lleva a la verificación', (
       tester,
     ) async {
       prepararTelefono(tester);
@@ -607,9 +608,9 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.textContaining('no fue aprobada'), findsOneWidget);
-      await tester.tap(find.byKey(const Key('inicio-aviso-cuenta-perfil')));
+      await tester.tap(find.byKey(const Key('verificar-identidad')));
       await tester.pumpAndSettle();
-      expect(find.byType(CuentaPantalla), findsOneWidget);
+      expect(find.byType(VerificacionPantalla), findsOneWidget);
     });
 
     testWidgets('sin conexión explica y permite reintentar', (tester) async {

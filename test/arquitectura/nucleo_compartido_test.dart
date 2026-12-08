@@ -23,8 +23,6 @@ const _pendientesDeMover = <String>[
   'nucleo/notificaciones/domain/revisor_avisos.dart',
   'nucleo/notificaciones/presentation/marca_pantalla_abierta.dart',
   'nucleo/notificaciones/presentation/revisor_en_primer_plano.dart',
-  'nucleo/permisos/presentation/hoja_permiso.dart',
-  'nucleo/permisos/presentation/textos_permiso.dart',
   'nucleo/ubicacion/data/buscador_lugares_asset.dart',
   'nucleo/ubicacion/data/licencia_lugares.dart',
   'nucleo/ubicacion/domain/buscador_lugares.dart',
