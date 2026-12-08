@@ -4,6 +4,7 @@
 // rápida con su nota «¿Por qué este precio?».
 
 import 'package:agroya/nucleo/reclamos/presentation/reclamo_pantalla.dart';
+import 'package:agroya/operador/calificar_cliente/presentation/calificar_cliente_pantalla.dart';
 import 'package:agroya/operador/calificar_cliente/data/calificar_cliente_demo.dart';
 import 'package:agroya/operador/contratos/presentation/contrato_pantalla.dart';
 import 'package:agroya/operador/negociacion/presentation/solicitud_detalle_pantalla.dart';
@@ -38,6 +39,12 @@ void main() {
       envolverEnScaffold: false,
     );
     await esperar(tester);
+    // Terminado y por calificar: la calificación se abre sola; se vuelve al
+    // trabajo.
+    if (find.byType(CalificarClientePantalla).evaluate().isNotEmpty) {
+      Navigator.of(tester.element(find.byType(CalificarClientePantalla))).pop();
+      await tester.pumpAndSettle(const Duration(milliseconds: 500));
+    }
   }
 
   Future<void> alInicio(WidgetTester tester) async {

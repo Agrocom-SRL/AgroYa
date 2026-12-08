@@ -21,7 +21,7 @@ void main() {
       expect(pantallaPorEstado('en_ejecucion'), PantallaDestino.seguimiento);
     });
 
-    test('terminada o calificada lleva al seguimiento para calificar', () {
+    test('terminada o calificada lleva al seguimiento', () {
       expect(pantallaPorEstado('finalizada'), PantallaDestino.seguimiento);
       expect(pantallaPorEstado('calificada'), PantallaDestino.seguimiento);
     });

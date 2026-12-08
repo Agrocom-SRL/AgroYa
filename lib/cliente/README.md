@@ -14,7 +14,7 @@ Una carpeta por función; cada una con `presentation/`, `domain/` y `data/` (ADR
 - `ofertas/`: comparador de ofertas, contraoferta, perfil del proveedor (las fotos del dron van en `TiraFotosCampo`, miniaturas con visor) y «Preguntar por este precio» (abre el chat con la oferta citada si el servidor dice «En conversación»).
 - `en_vivo/`: con la app al frente revisa los avisos cada 30 s (`RevisorEnPrimerPlano` y `RevisorAvisos` de `nucleo/`): alarma de pantalla completa si un operador acepta, banner con «Ver» para una oferta o contraoferta, y refresco del comparador abierto por `BusDeCambios` y `MarcaPantallaAbierta`.
 - `seguimiento/`: «Trabajo en marcha», rescindir y «Trabajo terminado»; desde un trabajo terminado abre el reclamo.
-- `calificar/`: calificar al proveedor tras terminar o rescindir.
+- `calificar/`: calificar al proveedor tras terminar o rescindir; al pasar el trabajo a terminado (por aviso o con la pantalla abierta) y si el servidor deja calificar, el seguimiento la abre sola una vez.
 - Reclamos (abrir, estado, conversación y retirar): viven en `lib/nucleo/reclamos/` porque los usan las dos apps; `di/dependencias_cliente.dart` registra `ReclamosRepositorio`. No es el ticket de soporte (`lib/nucleo/soporte/`).
 - `chat/`: conversación con el operador.
 - `contactos/`: contacto del operador tras la adjudicación.

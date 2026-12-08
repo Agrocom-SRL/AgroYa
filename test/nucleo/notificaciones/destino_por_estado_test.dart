@@ -10,7 +10,7 @@ void main() {
     'adjudicada': DestinoDeSolicitud.trabajo,
     'en_ejecucion': DestinoDeSolicitud.trabajo,
     'finalizada': DestinoDeSolicitud.trabajoParaCalificar,
-    'calificada': DestinoDeSolicitud.trabajoParaCalificar,
+    'calificada': DestinoDeSolicitud.trabajo,
     'cancelada': DestinoDeSolicitud.detalle,
     'rescindida': DestinoDeSolicitud.detalle,
     'disputada': DestinoDeSolicitud.detalle,

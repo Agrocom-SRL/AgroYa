@@ -1130,6 +1130,11 @@ void main() {
       tester,
     ) async {
       await abrir(tester, '4103');
+      // Terminado y por calificar: la calificación se abre sola; «atrás»
+      // deja en el trabajo terminado.
+      expect(find.byType(CalificarPantalla), findsOneWidget);
+      Navigator.of(tester.element(find.byType(CalificarPantalla))).pop();
+      await asentar(tester, veces: 8);
       expect(find.byKey(const ValueKey('trabajo-terminado')), findsNothing);
       expect(find.byKey(const ValueKey('rescindir-contrato')), findsNothing);
       expect(find.byKey(const ValueKey('calificar-operador')), findsOneWidget);
