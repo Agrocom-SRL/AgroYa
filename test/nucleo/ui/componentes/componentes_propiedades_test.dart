@@ -14,6 +14,7 @@ import 'package:agroya/nucleo/ui/componentes/componentes_campo.dart';
 import 'package:agroya/nucleo/ui/imagenes_campo.dart';
 import 'package:agroya/nucleo/ui/paleta_campo.dart';
 import 'package:agroya/nucleo/ui/tema_campo.dart';
+import 'package:agroya/nucleo/ui/tokens_campo.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -169,7 +170,7 @@ void main() {
       expect(find.text('Elige un cultivo.'), findsOneWidget);
       expect(
         tester.getSize(find.byType(InkWell)).height,
-        greaterThanOrEqualTo(CampoSelectorCampo.altoMinimo),
+        greaterThanOrEqualTo(ObjetivoTactilCampo.minimo),
       );
       await tester.tap(find.text('Elige'));
       expect(abierto, isTrue);
