@@ -44,6 +44,7 @@ class SolicitarCubit extends Cubit<SolicitarEstado> {
          SolicitarEstado(
            claveIdempotencia: claveIdempotencia ?? const Uuid().v4(),
            estadoCuenta: estadoCuenta,
+           precioTexto: ReglasSolicitud.precioInicialPorHectarea.toString(),
          ),
        );
 

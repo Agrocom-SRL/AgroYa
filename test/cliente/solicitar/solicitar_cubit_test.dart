@@ -210,7 +210,15 @@ void main() {
   test('el precio por hectárea es decimal exacto y calcula el total', () async {
     await completarHastaPrecio(cubit);
     expect(cubit.state.paso, PasoSolicitud.precio);
-    expect(cubit.state.puedeAvanzar, isFalse, reason: 'falta el precio');
+    // Arranca en Bs 100 por hectárea y el cliente lo ajusta.
+    expect(ReglasSolicitud.precioInicialPorHectarea, Decimal.fromInt(100));
+    expect(cubit.state.precioTexto, '100');
+    expect(cubit.state.precio, Decimal.fromInt(100));
+    expect(cubit.state.puedeAvanzar, isTrue);
+    expect(cubit.state.errorPrecio, isNull);
+
+    cubit.cambiarPrecio('');
+    expect(cubit.state.puedeAvanzar, isFalse, reason: 'sin precio no avanza');
     expect(cubit.state.errorPrecio, isNull, reason: 'no se regaña antes');
 
     cubit.cambiarPrecio('118,40');
