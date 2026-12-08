@@ -158,7 +158,7 @@ class TarjetaSolicitud extends StatelessWidget {
     TonoEstado.exito,
     Icons.star_rounded,
   ),
-  EstadoSolicitud.disputada => (
+  EstadoSolicitud.enReclamo => (
     s.estado.etiqueta,
     TonoEstado.error,
     Icons.gavel_rounded,

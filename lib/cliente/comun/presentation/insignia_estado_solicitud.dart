@@ -32,7 +32,7 @@ class InsigniaEstadoSolicitud extends StatelessWidget {
       EstadoSolicitud.enEjecucion => (paleta.acentoTexto, Icons.flight_rounded),
       EstadoSolicitud.finalizada => (paleta.exito, Icons.task_alt_rounded),
       EstadoSolicitud.calificada => (paleta.exito, Icons.star_rounded),
-      EstadoSolicitud.disputada => (paleta.error, Icons.gavel_rounded),
+      EstadoSolicitud.enReclamo => (paleta.error, Icons.gavel_rounded),
       EstadoSolicitud.expirada => (
         paleta.textoSecundario,
         Icons.hourglass_disabled_rounded,
