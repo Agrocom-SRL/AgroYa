@@ -13,7 +13,7 @@ intervención humana. Está registrado en `.mcp.json` como `agrocom-control`.
 - Solo lectura, salvo `registrar_decision`.
 - Ninguna herramienta hace `push`, `fetch`, `merge` ni `checkout`, y ninguna lee
   `.env`, keystores, `key.properties` ni tokens: los únicos archivos que abre son
-  `docs/gestion/cola_tareas.md`, `prompts/`, `lib/nucleo/db/database.dart`,
+  `docs/gestion/cola_tareas.md`, `prompts/`,
   `database/migrations/` de la API y el registro de decisiones.
 - Los procesos se lanzan con `execFile` (argv fijo, sin shell).
 

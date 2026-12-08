@@ -108,7 +108,6 @@ flutter run --flavor operador -t lib/main_operador.dart --dart-define-from-file=
 
 ```
 flutter pub get
-dart run build_runner build --delete-conflicting-outputs
 bin/verify          # solo lo afectado por el diff contra origin/develop
 bin/verify --todo   # formato, análisis y suite completa
 ```

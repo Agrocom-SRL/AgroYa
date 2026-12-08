@@ -93,9 +93,8 @@ import '../solicitudes/domain/solicitudes_repositorio.dart';
 /// Repositorios del flavor cliente. La interfaz de cada feature es lo único
 /// que ven las pantallas; este contenedor decide qué implementación se usa.
 ///
-/// El flavor cliente es online-first: no usa `drift` ni outbox,
-/// y por eso este archivo no importa `nucleo/db` (ADR 0009,
-/// regla 5; lo vigila `test/arquitectura/importaciones_test.dart`).
+/// El flavor cliente es online-first: no hay base local ni outbox
+/// (ADR 0030 y 0033).
 class DependenciasCliente {
   DependenciasCliente({
     required this.solicitudes,
