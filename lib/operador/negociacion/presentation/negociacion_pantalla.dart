@@ -18,6 +18,7 @@ import 'package:agroya/nucleo/marketplace/ui/boton_principal_marketplace.dart';
 import 'package:agroya/nucleo/marketplace/ui/marketplace_ui.dart';
 import 'package:agroya/operador/negociacion/domain/negociacion.dart';
 import 'package:agroya/operador/negociacion/domain/negociacion_repositorios.dart';
+import 'package:agroya/operador/negociacion/presentation/chat_pantalla.dart';
 import 'package:agroya/operador/negociacion/presentation/cifras_negociacion.dart';
 import 'package:agroya/operador/negociacion/presentation/negociacion_cubit.dart';
 import 'package:agroya/operador/negociacion/presentation/piezas_mercado.dart';
@@ -62,7 +63,7 @@ class NegociacionPantalla extends StatelessWidget {
       child: MarcaPantallaAbierta(
         solicitudId: solicitudId,
         pantalla: PantallaDeSolicitud.negociacion,
-        alRefrescar: (c) => unawaited(c.read<NegociacionCubit>().cargar()),
+        alRefrescar: (c) => unawaited(c.read<NegociacionCubit>().refrescar()),
         child: const _Vista(),
       ),
     );
@@ -151,6 +152,26 @@ class _Cuerpo extends StatelessWidget {
   final NegociacionEstado estado;
   final TextEditingController justificacion;
 
+  /// Abre el chat de esta solicitud con el precio del cliente citado en el
+  /// campo, listo para editar.
+  void _preguntar(BuildContext context, RondaVista ronda) {
+    final l10n = AppLocalizations.of(context);
+    unawaited(
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => ChatPantalla(
+            solicitudId: estado.solicitud!.id,
+            textoInicial: CitaDeOferta.texto(
+              l10n,
+              precioHa: ronda.precioHa,
+              justificacion: ronda.justificacion,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -215,6 +236,15 @@ class _Cuerpo extends StatelessWidget {
                         FormatoMarketplace.hectareas(estado.hectareas!),
                       ),
               ),
+              // Solo si el servidor dice que hay conversación: la app no
+              // decide el cupo ni la cola.
+              if (estado.solicitud?.estadoCola?.permiteConversar ?? false) ...[
+                const SizedBox(height: EspaciadoCampo.m),
+                BotonPreguntarPrecio(
+                  key: const ValueKey('negociacion-preguntar-precio'),
+                  onPressed: () => _preguntar(context, delCliente!),
+                ),
+              ],
               const SizedBox(height: EspaciadoCampo.xl),
             ],
             _Rondas(estado: estado),

@@ -25,6 +25,7 @@ class ChatPantalla extends StatelessWidget {
     required this.solicitudId,
     this.titulo,
     this.subtitulo,
+    this.textoInicial,
     super.key,
   });
 
@@ -35,6 +36,10 @@ class ChatPantalla extends StatelessWidget {
 
   /// Línea bajo el título (el lote del servicio), si se conoce.
   final String? subtitulo;
+
+  /// Texto que ya está escrito en el campo al abrir, editable: la oferta
+  /// citada al preguntar por un precio. No se envía solo.
+  final String? textoInicial;
 
   @override
   Widget build(BuildContext context) {
@@ -79,7 +84,7 @@ class ChatPantalla extends StatelessWidget {
                         ),
                       ),
               ),
-              const Expanded(child: ChatVista()),
+              Expanded(child: ChatVista(textoInicial: textoInicial)),
             ],
           ),
         ),
@@ -89,14 +94,16 @@ class ChatPantalla extends StatelessWidget {
 }
 
 class ChatVista extends StatefulWidget {
-  const ChatVista({super.key});
+  const ChatVista({this.textoInicial, super.key});
+
+  final String? textoInicial;
 
   @override
   State<ChatVista> createState() => _ChatVistaState();
 }
 
 class _ChatVistaState extends State<ChatVista> {
-  final _texto = TextEditingController();
+  late final _texto = TextEditingController(text: widget.textoInicial);
 
   @override
   void dispose() {
