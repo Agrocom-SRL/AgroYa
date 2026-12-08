@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:decimal/decimal.dart';
 
 import '../../nucleo/marketplace/dominio/dominio.dart';
+import '../../nucleo/marketplace/dominio/estado_cola_oferta.dart';
 import '../../nucleo/ubicacion/domain/catalogo_ubicaciones.dart';
 import '../ofertas/domain/comparador_ofertas.dart';
 import '../ofertas/domain/oferta_recibida.dart';
@@ -375,6 +376,12 @@ abstract final class MapeoSolicitud {
       estado: EstadoOferta.desdeApi(j['estado'] as String?),
       esDefinitiva: j['es_definitiva'] == true,
       aceptaPropuesta: j['tipo'] == 'acepta_propuesta',
+      puedeConversar:
+          j['negociacion'] is Map &&
+          (EstadoColaOferta.deCodigo(
+                (j['negociacion'] as Map)['estado'] as String?,
+              )?.permiteConversar ??
+              false),
       nota: j['nota'] as String?,
       justificacionPrecio: j['justificacion_precio'] as String?,
       venceEn: fecha(j['vence_en']),

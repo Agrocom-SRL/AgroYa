@@ -1,0 +1,17 @@
+import 'verificacion.dart';
+
+/// Verificación de identidad del cliente (selfie y documento). Todo es en
+/// línea: sin red no se encola nada.
+abstract interface class VerificacionRepositorio {
+  /// `GET /api/verificacion`.
+  Future<VerificacionIdentidad> ver();
+
+  /// `PUT /api/verificacion/selfie`. Con [CapturaVerificacion.capturadaEn]
+  /// del instante de la captura; el servidor rechaza una de hace más de
+  /// 10 minutos. Devuelve la verificación actualizada.
+  Future<VerificacionIdentidad> subirSelfie(CapturaVerificacion captura);
+
+  /// `PUT /api/verificacion/documento`. Devuelve la verificación
+  /// actualizada.
+  Future<VerificacionIdentidad> subirDocumento(CapturaVerificacion captura);
+}

@@ -171,11 +171,29 @@ class NegociacionCubit extends Cubit<NegociacionEstado> {
   final Uuid _uuid;
   String? _clave;
 
-  Future<void> cargar() async {
-    emit(state.copiarCon(fase: FaseNegociacion.cargando, mensaje: () => null));
+  /// El operador movió el selector: ya no se sigue el precio del cliente.
+  bool _editado = false;
+
+  /// Vuelve a leer la negociación sin parpadeo cuando llega un aviso de esta
+  /// solicitud (el cliente cambió el precio, contraofertó o abrió la
+  /// conversación): relee la solicitud y las ofertas, conserva el precio que
+  /// el operador está escribiendo y, si falla, deja la pantalla como estaba.
+  Future<void> refrescar() async {
+    if (isClosed || state.enviando || state.fase != FaseNegociacion.lista) {
+      return;
+    }
+    await cargar(enSilencio: true);
+  }
+
+  Future<void> cargar({bool enSilencio = false}) async {
+    if (!enSilencio) {
+      emit(
+        state.copiarCon(fase: FaseNegociacion.cargando, mensaje: () => null),
+      );
+    }
     try {
       final resultados = await Future.wait([
-        state.solicitud != null
+        state.solicitud != null && !enSilencio
             ? Future.value(state.solicitud!)
             : _mercado.detalle(solicitudId),
         _negociacion.misOfertas(),
@@ -217,15 +235,19 @@ class NegociacionCubit extends Cubit<NegociacionEstado> {
           ofertaMia: () => mias.where((o) => o.esperaAlCliente).lastOrNull,
           // El stepper arranca en el precio del cliente, redondeado al
           // boliviano: de ahí se sube o se baja de a uno.
-          precio: state.precio > 0
+          // Si el operador ya lo movió se respeta; si no, sigue el precio
+          // vigente del cliente, que puede haber cambiado mientras tanto.
+          precio: state.precio > 0 && _editado
               ? state.precio
               : referencia.round().toBigInt().toInt(),
         ),
       );
     } on SinConexion {
-      if (!isClosed) emit(state.copiarCon(fase: FaseNegociacion.sinRed));
+      if (!isClosed && !enSilencio) {
+        emit(state.copiarCon(fase: FaseNegociacion.sinRed));
+      }
     } on OperacionRechazada catch (e) {
-      if (!isClosed) {
+      if (!isClosed && !enSilencio) {
         emit(
           state.copiarCon(
             fase: FaseNegociacion.error,
@@ -250,6 +272,7 @@ class NegociacionCubit extends Cubit<NegociacionEstado> {
 
   void cambiarPrecio(int precio) {
     if (precio < 1 || state.enviando) return;
+    _editado = true;
     emit(state.copiarCon(precio: precio, mensaje: () => null, sinRed: false));
   }
 

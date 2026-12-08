@@ -5752,16 +5752,16 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get alarmaNoSePudoAbrir =>
-      'No pudimos abrir la solicitud. Revisa tu conexión e inténtalo de nuevo.';
+      'No pudimos abrir la solicitud. Revisa tu conexión y vuelve a intentarlo.';
 
   @override
   String get alertaVer => 'Ver';
 
   @override
-  String get alertaCerrar => 'Cerrar aviso';
+  String get alertaCerrar => 'Cerrar notificación';
 
   @override
-  String get alertaSemantica => 'Aviso nuevo de tu negociación';
+  String get alertaSemantica => 'Notificación nueva de tu negociación';
 
   @override
   String get mapaExpandir => 'Ver el mapa en pantalla completa';
@@ -7419,4 +7419,127 @@ class AppLocalizationsEs extends AppLocalizations {
   String soporteCapturaDescripcion(int numero) {
     return 'Captura $numero';
   }
+
+  @override
+  String get verificacionTitulo => 'Verificación de identidad';
+
+  @override
+  String get verificacionFilaDetalle => 'Selfie y documento de identidad';
+
+  @override
+  String get verificacionBoton => 'Verificar mi identidad';
+
+  @override
+  String get verificacionIntro =>
+      'Necesitamos tu selfie y una foto de tu documento de identidad. Se envían por conexión segura y no se guardan en tu teléfono.';
+
+  @override
+  String get verificacionPasoSubirTitulo => 'Falta verificar tu identidad';
+
+  @override
+  String get verificacionPasoRevisionTitulo => 'Estamos revisando tus fotos';
+
+  @override
+  String get verificacionPasoRevisionDetalle =>
+      'Un administrador revisa tu selfie y tu documento. Te avisamos cuando termine.';
+
+  @override
+  String get verificacionPasoCorregirTitulo => 'Corrige lo que observamos';
+
+  @override
+  String get verificacionPasoCorregirDetalle =>
+      'Toma de nuevo lo que se rechazó. Cuando lo completes, tu cuenta vuelve a revisión.';
+
+  @override
+  String get verificacionPasoListoTitulo => 'Tu identidad está verificada';
+
+  @override
+  String get verificacionPasoListoDetalle =>
+      'Tu cuenta está aprobada. No tienes nada más que hacer aquí.';
+
+  @override
+  String get verificacionPasoSuspendidoTitulo => 'Tu cuenta está suspendida';
+
+  @override
+  String get verificacionPasoSuspendidoDetalle =>
+      'Por ahora no puedes subir fotos. Escríbenos desde Ayuda y soporte para saber cómo seguir.';
+
+  @override
+  String get verificacionPasoBajaTitulo => 'Tu cuenta fue dada de baja';
+
+  @override
+  String get verificacionPasoBajaDetalle =>
+      'Ya no se pueden subir fotos a esta cuenta.';
+
+  @override
+  String get verificacionOficinaAviso =>
+      'La oficina comprobó tu identidad en persona. Aun así, completa tu selfie y tu documento para dejar tu cuenta al día.';
+
+  @override
+  String get verificacionTipoSelfie => 'Selfie';
+
+  @override
+  String get verificacionDescripcionSelfie =>
+      'Tómala ahora con la cámara frontal, con buena luz y sin lentes oscuros. No se puede elegir de la galería ni usar tu foto de perfil.';
+
+  @override
+  String get verificacionTipoDocumento => 'Documento de identidad';
+
+  @override
+  String get verificacionDescripcionDocumento =>
+      'Carnet, licencia de conducir o pasaporte. Una foto con la cámara, legible y sin reflejos.';
+
+  @override
+  String get verificacionAccionSelfie => 'Tomar selfie';
+
+  @override
+  String get verificacionAccionSelfieRepetir => 'Volver a tomar la selfie';
+
+  @override
+  String get verificacionAccionDocumento => 'Fotografiar documento';
+
+  @override
+  String get verificacionAccionDocumentoRepetir => 'Volver a fotografiar';
+
+  @override
+  String get verificacionErrorCarga => 'No pudimos abrir tu verificación';
+
+  @override
+  String get verificacionEnvioSinRed =>
+      'Sin conexión: la foto no se envió ni se guardó. Tómala de nuevo cuando tengas señal.';
+
+  @override
+  String get verificacionEnvioError =>
+      'No pudimos enviar la foto. Tómala de nuevo.';
+
+  @override
+  String get preguntarPrecio => 'Preguntar por este precio';
+
+  @override
+  String get preguntarPrecioSemantica =>
+      'Abrir el chat para preguntar por este precio';
+
+  @override
+  String citaOfertaPrecio(String precio) {
+    return 'Sobre el precio de $precio por hectárea:';
+  }
+
+  @override
+  String citaOfertaMotivo(String motivo) {
+    return '«$motivo»';
+  }
+
+  @override
+  String get clienteAlarmaSemantica =>
+      'Alarma: un operador aceptó tu solicitud';
+
+  @override
+  String get clienteAlarmaSubtitulo =>
+      'Revisa la oferta y decide si la aceptas.';
+
+  @override
+  String get clienteAlarmaVerOferta => 'Ver oferta';
+
+  @override
+  String get clienteAlarmaAhoraNo => 'Ahora no';
 }

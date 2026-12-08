@@ -1,5 +1,3 @@
-import 'dart:typed_data';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -59,72 +57,6 @@ class DocumentosPantalla extends StatelessWidget {
   }
 }
 
-/// La foto recién tomada, antes de enviarla: `true` para usarla, `false`
-/// para repetirla y `null` si se cierra la hoja. Solo vive en memoria.
-Future<bool?> _vistaPrevia(
-  BuildContext context,
-  TipoDocumentoProveedor tipo,
-  Uint8List bytes,
-) {
-  final l10n = AppLocalizations.of(context);
-  final paleta = context.paleta;
-  return mostrarHojaInferiorCampo<bool>(
-    context: context,
-    builder: (ctx) => Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Text(
-          l10n.documentosVistaPreviaTitulo,
-          style: EscalaPaginaCampo.tituloSeccion(ctx),
-        ),
-        const SizedBox(height: EspaciadoCampo.m),
-        Flexible(
-          child: Semantics(
-            image: true,
-            label: l10n.documentosVistaPreviaSemantica(tipo.etiqueta(l10n)),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(RadioCampo.cuadro),
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  border: Border.all(color: paleta.borde),
-                  borderRadius: BorderRadius.circular(RadioCampo.cuadro),
-                ),
-                child: Image.memory(
-                  bytes,
-                  key: const Key('documento-vista-previa'),
-                  height: 280,
-                  fit: BoxFit.contain,
-                  gaplessPlayback: true,
-                  excludeFromSemantics: true,
-                ),
-              ),
-            ),
-          ),
-        ),
-        const SizedBox(height: EspaciadoCampo.l),
-        BotonPrimarioCampo(
-          key: const Key('documento-usar-foto'),
-          texto: l10n.documentosUsarFoto,
-          tono: PaginaPerfilCampo.tonoPrincipal(context),
-          anchoCompleto: true,
-          onPressed: () => Navigator.of(ctx).pop(true),
-        ),
-        const SizedBox(height: EspaciadoCampo.s),
-        TextButton(
-          key: const Key('documento-repetir'),
-          style: TextButton.styleFrom(
-            foregroundColor: paleta.acentoTexto,
-            minimumSize: Size.fromHeight(ladoTactilDocumentos(ctx)),
-          ),
-          onPressed: () => Navigator.of(ctx).pop(false),
-          child: Text(l10n.documentosRepetir),
-        ),
-      ],
-    ),
-  );
-}
-
 /// Pide el permiso de cámara explicando el motivo (ninguna foto cae a la
 /// galería), toma la foto, la muestra para confirmarla
 /// y la envía con la capa de progreso. La foto vive solo en memoria (la
@@ -164,7 +96,11 @@ Future<void> _capturar(BuildContext context, ItemDocumento item) async {
       return;
     }
     if (foto == null) return;
-    final usar = await _vistaPrevia(context, tipo, foto.bytes);
+    final usar = await mostrarVistaPreviaFoto(
+      context,
+      bytes: foto.bytes,
+      descripcion: tipo.etiqueta(AppLocalizations.of(context)),
+    );
     if (usar == null || !context.mounted) return;
     if (usar) break;
   }

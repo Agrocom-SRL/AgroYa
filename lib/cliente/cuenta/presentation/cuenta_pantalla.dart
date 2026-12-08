@@ -17,6 +17,8 @@ import '../../contactos/domain/contacto.dart';
 import '../../contactos/domain/contactos_repositorio.dart';
 import '../../contactos/presentation/contactos_pantalla.dart';
 import '../../solicitar/domain/solicitud_repositorio.dart';
+import '../../verificacion/presentation/boton_verificar_identidad.dart';
+import '../../verificacion/presentation/verificacion_pantalla.dart';
 import '../domain/cuenta_repositorio.dart';
 
 /// Perfil del cliente (pestaña Perfil): lo propio de la persona y su cuenta,
@@ -117,7 +119,17 @@ class _CuentaPantallaState extends State<CuentaPantalla> {
         void abrir(Widget pantalla) => Navigator.of(
           context,
         ).push(MaterialPageRoute<void>(builder: (_) => pantalla));
-        final miCuenta = SeccionesCuentaPerfil.filasMiCuenta(context);
+        final miCuenta = [
+          if (BotonVerificarIdentidad.disponible(context))
+            FilaAjusteCampo(
+              clave: const Key('perfil-verificacion'),
+              icono: Icons.verified_user_outlined,
+              titulo: t.verificacionTitulo,
+              detalle: t.verificacionFilaDetalle,
+              alToque: () => abrirVerificacion(context),
+            ),
+          ...SeccionesCuentaPerfil.filasMiCuenta(context),
+        ];
         return FotoPerfilProveedor(
           child: CustomScrollView(
             slivers: [

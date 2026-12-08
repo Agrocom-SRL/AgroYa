@@ -11,12 +11,14 @@ Una carpeta por función; cada una con `presentation/`, `domain/` y `data/` (ADR
 - `cultivos/`: cultivos y grupos de cultivo.
 - `solicitar/`: publicar una solicitud con precio por hectárea, fotos del terreno y mapa.
 - `solicitudes/`: lista y estado de las solicitudes.
-- `ofertas/`: comparador de ofertas, contraoferta y perfil del proveedor; las fotos del dron de cada oferta van en `TiraFotosCampo` (miniaturas con visor).
+- `ofertas/`: comparador de ofertas, contraoferta, perfil del proveedor (las fotos del dron van en `TiraFotosCampo`, miniaturas con visor) y «Preguntar por este precio» (abre el chat con la oferta citada si el servidor dice «En conversación»).
+- `en_vivo/`: con la app al frente revisa los avisos cada 30 s (`RevisorEnPrimerPlano` y `RevisorAvisos` de `nucleo/`): alarma de pantalla completa si un operador acepta, banner con «Ver» para una oferta o contraoferta, y refresco del comparador abierto por `PuenteEnVivo` y `MarcaPantallaAbierta`.
 - `seguimiento/`: «Trabajo en marcha», rescindir y «Trabajo terminado».
 - `calificar/`: calificar al proveedor tras terminar o rescindir.
 - `chat/`: conversación con el operador.
 - `contactos/`: contacto del operador tras la adjudicación.
 - `problema/`: reportar un problema o a la otra parte.
 - `cuenta/`: perfil y datos de la cuenta.
+- `verificacion/`: verificación de identidad (selfie y documento con la cámara, estado y siguiente paso del servidor); reutiliza la captura, los permisos y la vista previa de `nucleo/`.
 - `comun/`: piezas de interfaz compartidas entre funciones del cliente.
 - `red/`: cliente HTTP del cliente y mapeos del contrato de API.

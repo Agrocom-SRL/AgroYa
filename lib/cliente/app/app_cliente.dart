@@ -9,7 +9,16 @@ import 'package:agroya/nucleo/conectividad/data/conectividad_falsa.dart';
 import 'package:agroya/nucleo/conectividad/domain/conectividad_servicio.dart';
 import 'package:agroya/nucleo/conectividad/presentation/con_banner_de_red.dart';
 import 'package:agroya/nucleo/flavor.dart';
+import 'package:agroya/cliente/en_vivo/presentation/alertas_cliente_cubit.dart';
+import 'package:agroya/cliente/en_vivo/presentation/alertas_cliente_host.dart';
+import 'package:agroya/cliente/ofertas/domain/ofertas_repositorio.dart';
+import 'package:agroya/cliente/ofertas/presentation/ofertas_pantalla.dart';
+import 'package:agroya/cliente/seguimiento/presentation/seguimiento_pantalla.dart';
+import 'package:agroya/nucleo/notificaciones/domain/aviso.dart';
 import 'package:agroya/nucleo/notificaciones/domain/avisos_de_la_cuenta.dart';
+import 'package:agroya/nucleo/notificaciones/domain/puente_en_vivo.dart';
+import 'package:agroya/nucleo/notificaciones/domain/revisor_avisos.dart';
+import 'package:agroya/nucleo/notificaciones/presentation/proveedor_puente_en_vivo.dart';
 import 'package:agroya/nucleo/notificaciones/domain/destino_aviso.dart';
 import 'package:agroya/nucleo/notificaciones/presentation/escucha_toques_notificacion.dart';
 import 'package:agroya/nucleo/soporte/domain/soporte.dart';
@@ -63,7 +72,8 @@ class AppCliente extends StatelessWidget {
         themeMode: tema.modo,
         // Los repositorios van por encima del `Navigator`: las rutas que se
         // apilan (detalle, seguimiento) los heredan.
-        builder: (context, child) => dependencias.proveer(child: child!),
+        builder: (context, child) =>
+            ProveedorPuenteEnVivo(child: dependencias.proveer(child: child!)),
         // La puerta decide entre splash, presentación, acceso y navegación.
         home: PuertaAccesoCliente(
           notaAcceso: dependencias.notaAcceso,
@@ -117,8 +127,36 @@ class _ShellClienteState extends State<ShellCliente> {
     context.read<InicioClienteRepositorio>(),
   )..cargar();
 
+  /// Solo la app real (con presentador de avisos y el puente de la sesión)
+  /// revisa avisos al frente; la demo y las pruebas no.
+  AlertasClienteCubit? _alertas;
+  StreamSubscription<void>? _bandejaCambio;
+
+  @override
+  void initState() {
+    super.initState();
+    final avisos = context.read<AvisosDeLaCuenta?>();
+    final presentador = avisos?.presentador;
+    final puente = context.read<PuenteEnVivo?>();
+    if (avisos == null || presentador == null || puente == null) return;
+    // Llegaron avisos nuevos: la campana del inicio relee su insignia.
+    _bandejaCambio = puente.bandejaCambio.listen(
+      (_) => unawaited(_inicio.actualizar()),
+    );
+    _alertas = AlertasClienteCubit(
+      revisor: RevisorAvisos(
+        bandeja: avisos.bandeja,
+        presentador: presentador,
+        puente: puente,
+      ),
+      ofertas: context.read<OfertasRepositorio>(),
+    );
+  }
+
   @override
   void dispose() {
+    unawaited(_bandejaCambio?.cancel());
+    unawaited(_alertas?.close());
     _inicio.close();
     super.dispose();
   }
@@ -224,10 +262,31 @@ class _ShellClienteState extends State<ShellCliente> {
         },
       ),
     );
+    final alertas = _alertas;
     return EscuchaToquesNotificacion(
       control: context.read<AvisosDeLaCuenta?>()?.control,
       alTocar: _abrirDestino,
-      child: navegacion,
+      child: alertas == null
+          ? navegacion
+          : AlertasClienteHost(
+              cubit: alertas,
+              alVerAviso: _abrirAviso,
+              child: navegacion,
+            ),
+    );
+  }
+
+  /// Abre lo que dice el aviso en vivo: el trabajo si ya se adjudicó; si no,
+  /// las ofertas de la solicitud.
+  void _abrirAviso(Aviso aviso) {
+    final id = '${aviso.recursoId}';
+    final Widget pantalla = aviso.tipo == 'solicitud_adjudicada'
+        ? SeguimientoPantalla(solicitudId: id)
+        : OfertasPantalla(solicitudId: id);
+    unawaited(
+      Navigator.of(
+        context,
+      ).push(MaterialPageRoute<void>(builder: (_) => pantalla)),
     );
   }
 
