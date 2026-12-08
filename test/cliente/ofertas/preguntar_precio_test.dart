@@ -321,7 +321,8 @@ void main() {
         expect(repo.lecturas, antes);
 
         puente.publicarCambio(4101, fuente: FuenteDeCambio.consulta);
-        await asentar(tester, veces: 2);
+        // Pasa el antirrebote de 300 ms de la suscripción.
+        await asentar(tester, veces: 5);
         expect(repo.lecturas, antes + 1);
 
         // Al salir de la pantalla ya no está marcada como abierta.
