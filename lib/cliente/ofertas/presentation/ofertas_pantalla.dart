@@ -14,6 +14,7 @@ import '../../comun/presentation/cabecera_pagina_cliente.dart';
 import '../../comun/presentation/estado_falla.dart';
 import '../../comun/presentation/foto_remota.dart';
 import '../../cuenta/domain/cuenta_repositorio.dart';
+import '../../verificacion/presentation/boton_verificar_identidad.dart';
 import '../../seguimiento/presentation/seguimiento_pantalla.dart';
 import '../../solicitudes/domain/solicitud.dart';
 import '../../solicitudes/domain/solicitudes_repositorio.dart';
@@ -345,11 +346,18 @@ class _ListaState extends State<_Lista> {
             children: [
               if (avisoCuenta != null && !cerradaLaSolicitud)
                 separado(
-                  AvisoMarketplace(
-                    key: const ValueKey('ofertas-aviso-cuenta'),
-                    tono: TonoAviso.alerta,
-                    icono: Icons.verified_user_outlined,
-                    mensaje: avisoCuenta,
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      AvisoMarketplace(
+                        key: const ValueKey('ofertas-aviso-cuenta'),
+                        tono: TonoAviso.alerta,
+                        icono: Icons.verified_user_outlined,
+                        mensaje: avisoCuenta,
+                      ),
+                      if (widget.cuenta.puedeVerificar)
+                        const BotonVerificarIdentidad(),
+                    ],
                   ),
                 ),
               if (estado.sinConexion)

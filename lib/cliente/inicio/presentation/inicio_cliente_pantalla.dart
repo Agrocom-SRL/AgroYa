@@ -20,6 +20,7 @@ import '../../cultivos/presentation/cultivos_pantalla.dart';
 import '../../seguimiento/presentation/seguimiento_pantalla.dart';
 import '../../solicitudes/domain/solicitud.dart';
 import '../../solicitudes/presentation/solicitud_detalle_pantalla.dart';
+import '../../verificacion/presentation/boton_verificar_identidad.dart';
 import '../domain/inicio_cliente_repositorio.dart';
 import '../domain/reglas_inicio_cliente.dart';
 import 'inicio_cliente_cubit.dart';
@@ -206,7 +207,12 @@ class _Pie extends StatelessWidget {
                   tono: TonoAviso.alerta,
                   icono: Icons.verified_user_outlined,
                 ),
-                if (cuenta == EstadoCuentaCliente.rechazado &&
+                // La verificación de identidad es la salida de una cuenta sin
+                // aprobar; sin ella (pruebas, demos mínimas) queda el perfil.
+                if (cuenta.puedeVerificar &&
+                    BotonVerificarIdentidad.disponible(context))
+                  const BotonVerificarIdentidad()
+                else if (cuenta == EstadoCuentaCliente.rechazado &&
                     alVerPerfil != null)
                   Align(
                     alignment: AlignmentDirectional.centerStart,

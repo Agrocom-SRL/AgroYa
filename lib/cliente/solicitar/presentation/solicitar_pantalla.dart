@@ -21,6 +21,7 @@ import '../../contactos/domain/contactos_repositorio.dart';
 import '../../cuenta/domain/cuenta_repositorio.dart' show EstadoCuentaCliente;
 import '../../propiedades/domain/propiedad.dart';
 import '../../solicitudes/domain/solicitud.dart';
+import '../../verificacion/presentation/boton_verificar_identidad.dart';
 import '../domain/solicitud_repositorio.dart';
 import 'confirmacion_publicada.dart';
 import 'mapa_propiedades_solicitud.dart';
@@ -706,6 +707,9 @@ class _BarraAccion extends StatelessWidget {
               tono: TonoAviso.alerta,
               icono: Icons.verified_user_outlined,
             ),
+            if (estado.estadoCuenta.puedeVerificar ||
+                estado.falloEnvio == FalloEnvio.cuentaNoAprobada)
+              const BotonVerificarIdentidad(),
             const SizedBox(height: EspaciadoCampo.m),
           ],
           BotonPrimarioCampo(
