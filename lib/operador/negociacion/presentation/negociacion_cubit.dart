@@ -5,6 +5,7 @@ import 'package:uuid/uuid.dart';
 import 'package:agroya/l10n/app_localizations.dart';
 import 'package:agroya/nucleo/marketplace/dominio/dominio.dart';
 import 'package:agroya/nucleo/marketplace/precio/justificacion_precio.dart';
+import 'package:agroya/operador/contratos/domain/contrato.dart';
 import 'package:agroya/operador/negociacion/domain/negociacion.dart';
 import 'package:agroya/operador/negociacion/domain/negociacion_repositorios.dart';
 
@@ -35,7 +36,10 @@ class RondaVista {
   final bool publicado;
 }
 
-enum FaseNegociacion { cargando, lista, sinRed, error }
+/// `trabajo`: la solicitud ya se adjudicó y es un trabajo del proveedor (la
+/// pantalla navega a él). `yaNoDisponible`: ya no está en el mercado ni entre
+/// sus trabajos.
+enum FaseNegociacion { cargando, lista, sinRed, error, trabajo, yaNoDisponible }
 
 class NegociacionEstado {
   const NegociacionEstado({
@@ -50,6 +54,7 @@ class NegociacionEstado {
     this.enviado,
     this.mensaje,
     this.sinRed = false,
+    this.trabajo,
   });
 
   final FaseNegociacion fase;
@@ -76,6 +81,9 @@ class NegociacionEstado {
 
   /// El último intento falló por falta de red: el precio se conserva.
   final bool sinRed;
+
+  /// El trabajo al que pasó la solicitud, cuando [fase] es `trabajo`.
+  final Contrato? trabajo;
 
   /// Lo último que dijo el cliente: el precio que se acepta.
   Decimal? get precioDelCliente {
@@ -133,6 +141,7 @@ class NegociacionEstado {
     String? Function()? enviado,
     String? Function()? mensaje,
     bool? sinRed,
+    Contrato? trabajo,
   }) => NegociacionEstado(
     fase: fase ?? this.fase,
     solicitud: solicitud ?? this.solicitud,
@@ -145,6 +154,7 @@ class NegociacionEstado {
     enviado: enviado != null ? enviado() : this.enviado,
     mensaje: mensaje != null ? mensaje() : this.mensaje,
     sinRed: sinRed ?? this.sinRed,
+    trabajo: trabajo ?? this.trabajo,
   );
 }
 
@@ -159,15 +169,18 @@ class NegociacionCubit extends Cubit<NegociacionEstado> {
     this._negociacion,
     this._l10n, {
     required this.solicitudId,
+    ContratosRepositorio? contratos,
     SolicitudAbierta? solicitud,
     Uuid? uuid,
-  }) : _uuid = uuid ?? const Uuid(),
+  }) : _contratos = contratos,
+       _uuid = uuid ?? const Uuid(),
        super(NegociacionEstado(solicitud: solicitud));
 
   final AppLocalizations _l10n;
   final MercadoRepositorio _mercado;
   final NegociacionRepositorio _negociacion;
   final int solicitudId;
+  final ContratosRepositorio? _contratos;
   final Uuid _uuid;
   String? _clave;
 
@@ -247,7 +260,12 @@ class NegociacionCubit extends Cubit<NegociacionEstado> {
         emit(state.copiarCon(fase: FaseNegociacion.sinRed));
       }
     } on OperacionRechazada catch (e) {
-      if (!isClosed && !enSilencio) {
+      if (isClosed) return;
+      if (e.codigo == 404) {
+        await _resolverAusente();
+        return;
+      }
+      if (!enSilencio) {
         emit(
           state.copiarCon(
             fase: FaseNegociacion.error,
@@ -256,6 +274,24 @@ class NegociacionCubit extends Cubit<NegociacionEstado> {
         );
       }
     }
+  }
+
+  /// El mercado ya no tiene la solicitud (404): si se adjudicó, es un trabajo
+  /// del proveedor y la pantalla navega a él; si no, ya no está disponible.
+  /// Nunca se traga: siempre termina en uno de los dos estados.
+  Future<void> _resolverAusente() async {
+    Contrato? trabajo;
+    try {
+      trabajo = await _contratos?.trabajoPorSolicitud(solicitudId);
+    } on FallaMarketplace {
+      trabajo = null;
+    }
+    if (isClosed) return;
+    emit(
+      trabajo != null
+          ? state.copiarCon(fase: FaseNegociacion.trabajo, trabajo: trabajo)
+          : state.copiarCon(fase: FaseNegociacion.yaNoDisponible),
+    );
   }
 
   /// La fila del mapa no trae el terreno: se pide el detalle para tener las

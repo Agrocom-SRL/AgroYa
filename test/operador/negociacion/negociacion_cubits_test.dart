@@ -319,7 +319,6 @@ void main() {
         MensajesDemo(_almacen()),
         10,
         AppLocalizationsEs(),
-        intervalo: const Duration(hours: 1),
       );
       await cubit.iniciar();
       expect(cubit.state.cargando, isFalse);
@@ -328,12 +327,21 @@ void main() {
       await cubit.close();
     });
 
+    test('refrescar trae los mensajes nuevos sin temporizador', () async {
+      final almacen = _almacen();
+      final cubit = ChatCubit(MensajesDemo(almacen), 10, AppLocalizationsEs());
+      await cubit.iniciar();
+      final antes = cubit.state.mensajes.length;
+      await cubit.refrescar();
+      expect(cubit.state.mensajes, hasLength(antes));
+      await cubit.close();
+    });
+
     test('enviar agrega el mensaje y vacía lo escrito', () async {
       final cubit = ChatCubit(
         MensajesDemo(_almacen()),
         10,
         AppLocalizationsEs(),
-        intervalo: const Duration(hours: 1),
       );
       await cubit.iniciar();
       expect(await cubit.enviar('  Llego a las 7  '), isTrue);
@@ -346,7 +354,6 @@ void main() {
         MensajesDemo(_almacen()),
         10,
         AppLocalizationsEs(),
-        intervalo: const Duration(hours: 1),
       );
       await cubit.iniciar();
       expect(await cubit.enviar('   '), isFalse);
@@ -360,7 +367,6 @@ void main() {
         10,
         AppLocalizationsEs(),
         uuid: _Contador(),
-        intervalo: const Duration(hours: 1),
       );
       await cubit.iniciar();
       almacen.enLinea = false;

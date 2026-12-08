@@ -111,4 +111,36 @@ void main() {
       }
     });
   });
+
+  group('paraEstado', () {
+    test('mapea el estado del servidor a la pantalla', () {
+      expect(
+        EnrutadorOperador.paraEstado('con_ofertas'),
+        PantallaDestino.negociacion,
+      );
+      for (final e in [
+        'adjudicada',
+        'en_ejecucion',
+        'finalizada',
+        'cancelada',
+      ]) {
+        expect(EnrutadorOperador.paraEstado(e), PantallaDestino.trabajo);
+      }
+      expect(
+        EnrutadorOperador.paraEstado('rescindida'),
+        PantallaDestino.trabajo,
+      );
+    });
+
+    test('un mensaje abre el chat y sin estado se prueba la solicitud', () {
+      expect(
+        EnrutadorOperador.paraEstado('adjudicada', esMensaje: true),
+        PantallaDestino.chat,
+      );
+      expect(
+        EnrutadorOperador.paraEstado(null),
+        PantallaDestino.detalleSolicitud,
+      );
+    });
+  });
 }

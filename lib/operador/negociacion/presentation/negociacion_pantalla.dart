@@ -1,10 +1,14 @@
 import 'package:decimal/decimal.dart';
+
 import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:agroya/nucleo/notificaciones/presentation/marca_pantalla_abierta.dart';
+import 'package:agroya/nucleo/notificaciones/presentation/suscripcion_a_solicitud.dart';
+import 'package:agroya/operador/contratos/domain/contrato.dart';
+import 'package:agroya/operador/contratos/presentation/contrato_pantalla.dart';
 import 'package:agroya/l10n/app_localizations.dart';
 import 'package:agroya/nucleo/ui/componentes/componentes_campo.dart';
 import 'package:agroya/nucleo/ui/paleta_campo.dart';
@@ -58,13 +62,19 @@ class NegociacionPantalla extends StatelessWidget {
         context.read<NegociacionRepositorio>(),
         l10n,
         solicitudId: solicitudId,
+        contratos: context.read<ContratosRepositorio?>(),
         solicitud: solicitud,
       )..cargar(),
       child: MarcaPantallaAbierta(
         solicitudId: solicitudId,
         pantalla: PantallaDeSolicitud.negociacion,
-        alRefrescar: (c) => unawaited(c.read<NegociacionCubit>().refrescar()),
-        child: const _Vista(),
+        child: Builder(
+          builder: (context) => SuscripcionASolicitud(
+            solicitudId: solicitudId,
+            alRecargar: (_) => context.read<NegociacionCubit>().refrescar(),
+            child: const _Vista(),
+          ),
+        ),
       ),
     );
   }
@@ -91,8 +101,24 @@ class _VistaState extends State<_Vista> {
     final l10n = AppLocalizations.of(context);
     final paleta = context.paleta;
     return BlocConsumer<NegociacionCubit, NegociacionEstado>(
-      listenWhen: (a, b) => a.enviado != b.enviado && b.enviado != null,
-      listener: (context, estado) => HapticaCampo.confirmacion(),
+      listenWhen: (a, b) =>
+          (a.enviado != b.enviado && b.enviado != null) ||
+          (a.fase != b.fase && b.fase == FaseNegociacion.trabajo),
+      listener: (context, estado) {
+        final trabajo = estado.trabajo;
+        if (estado.fase == FaseNegociacion.trabajo && trabajo != null) {
+          // Ya se adjudicó: la negociación no existe; se pasa al trabajo.
+          unawaited(
+            Navigator.of(context).pushReplacement(
+              MaterialPageRoute<void>(
+                builder: (_) => ContratoPantalla(contrato: trabajo),
+              ),
+            ),
+          );
+          return;
+        }
+        HapticaCampo.confirmacion();
+      },
       builder: (context, estado) {
         return Scaffold(
           backgroundColor: paleta.fondo,
@@ -203,6 +229,19 @@ class _Cuerpo extends StatelessWidget {
           titulo: l10n.proveedorNegociacionSinConexion,
           detalle: l10n.proveedorNegociacionNegociarEntreDosPersonas,
           onReintentar: cubit.cargar,
+        );
+      case FaseNegociacion.trabajo:
+        return const SizedBox.shrink();
+      case FaseNegociacion.yaNoDisponible:
+        return EstadoVacioMarketplace(
+          key: const ValueKey('negociacion-ya-no-disponible'),
+          icono: Icons.event_busy_rounded,
+          titulo: 'Esta solicitud ya no está disponible',
+          detalle:
+              'El cliente la cerró o se la dieron a otro operador. '
+              'Puedes ver otras solicitudes en el mapa.',
+          etiquetaAccion: 'Volver',
+          alAccion: () => Navigator.of(context).maybePop(),
         );
       case FaseNegociacion.error:
         return EstadoErrorMarketplace(

@@ -6,8 +6,11 @@ import 'package:agroya/nucleo/marketplace/dominio/falla.dart';
 import 'package:agroya/nucleo/notificaciones/domain/aviso.dart';
 import 'package:agroya/nucleo/notificaciones/domain/canal_aviso.dart';
 import 'package:agroya/nucleo/notificaciones/domain/destino_aviso.dart';
+import 'package:agroya/nucleo/notificaciones/domain/destino_por_estado.dart';
 import 'package:agroya/nucleo/soporte/domain/soporte.dart';
 import 'package:agroya/nucleo/soporte/presentation/ticket_detalle_pantalla.dart';
+import 'package:agroya/operador/contratos/domain/contrato.dart';
+import 'package:agroya/operador/contratos/presentation/contrato_pantalla.dart';
 import 'package:agroya/operador/negociacion/domain/negociacion.dart';
 import 'package:agroya/operador/negociacion/domain/negociacion_repositorios.dart';
 import 'package:agroya/operador/negociacion/presentation/chat_pantalla.dart';
@@ -21,6 +24,10 @@ enum PantallaDestino {
   chat,
   pestanaOfertas,
   pestanaMapa,
+
+  /// El trabajo adjudicado del proveedor (en marcha, terminado para
+  /// calificar, rescindido o cancelado).
+  trabajo,
   ticket,
   ninguna,
 }
@@ -60,6 +67,22 @@ class EnrutadorOperador {
     return paraCarga(DestinoAviso(aviso.recursoTipo, aviso.recursoId));
   }
 
+  /// Qué abre un aviso de una solicitud según el estado que entrega el
+  /// servidor (`estado`): mapea, no decide. Un mensaje abre el chat; la
+  /// negociación, mientras la solicitud sigue en el mercado; el trabajo
+  /// (también para calificar, rescindido o cancelado) una vez adjudicada.
+  /// Sin estado conocido se intenta la solicitud abierta ([PantallaDestino.detalleSolicitud]).
+  static PantallaDestino paraEstado(String? estado, {bool esMensaje = false}) {
+    if (esMensaje) return PantallaDestino.chat;
+    if (estado == null) return PantallaDestino.detalleSolicitud;
+    return switch (destinoPorEstado(estado)) {
+      DestinoDeSolicitud.negociacion => PantallaDestino.negociacion,
+      DestinoDeSolicitud.trabajo ||
+      DestinoDeSolicitud.trabajoParaCalificar ||
+      DestinoDeSolicitud.detalle => PantallaDestino.trabajo,
+    };
+  }
+
   /// Una solicitud nueva va al detalle; si el operador ya negocia (lo dice
   /// el servidor en `mi_negociacion`), a su negociación.
   static PantallaDestino paraSolicitud(SolicitudAbierta solicitud) =>
@@ -86,7 +109,15 @@ class EnrutadorOperador {
   /// Abre el destino de un aviso de la bandeja o de una alerta: la
   /// conversación para los mensajes, la negociación para las ofertas.
   Future<void> abrirAviso(Aviso aviso) async {
-    switch (paraAviso(aviso)) {
+    final porEstado =
+        aviso.recursoTipo == 'solicitud' &&
+            aviso.canal != CanalAviso.mensajes &&
+            aviso.estado != null
+        ? paraEstado(aviso.estado)
+        : null;
+    switch (porEstado ?? paraAviso(aviso)) {
+      case PantallaDestino.trabajo:
+        await abrirTrabajo(aviso.recursoId);
       case PantallaDestino.chat:
         await _empujar(ChatPantalla(solicitudId: aviso.recursoId));
       case PantallaDestino.negociacion:
@@ -107,11 +138,41 @@ class EnrutadorOperador {
     final SolicitudAbierta solicitud;
     try {
       solicitud = await mercado.detalle(id);
+    } on OperacionRechazada catch (e) {
+      // 404: ya no está abierta (se adjudicó, rescindió o canceló).
+      if (e.codigo == 404) {
+        await abrirTrabajo(id);
+        return;
+      }
+      mensajes?.showSnackBar(SnackBar(content: Text(texto)));
+      return;
     } on FallaMarketplace {
       mensajes?.showSnackBar(SnackBar(content: Text(texto)));
       return;
     }
     await abrirSolicitud(solicitud);
+  }
+
+  /// El trabajo del proveedor para esa solicitud; si no es suyo, avisa que ya
+  /// no está disponible.
+  Future<void> abrirTrabajo(int solicitudId) async {
+    final context = contexto();
+    if (!context.mounted) return;
+    final contratos = context.read<ContratosRepositorio?>();
+    final mensajes = ScaffoldMessenger.maybeOf(context);
+    Contrato? trabajo;
+    try {
+      trabajo = await contratos?.trabajoPorSolicitud(solicitudId);
+    } on FallaMarketplace {
+      trabajo = null;
+    }
+    if (trabajo == null) {
+      mensajes?.showSnackBar(
+        const SnackBar(content: Text('Esta solicitud ya no está disponible.')),
+      );
+      return;
+    }
+    await _empujar(ContratoPantalla(contrato: trabajo));
   }
 
   Future<void> abrirSolicitud(SolicitudAbierta solicitud) => _empujar(

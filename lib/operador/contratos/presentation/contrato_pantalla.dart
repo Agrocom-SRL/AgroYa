@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:agroya/l10n/app_localizations.dart';
+import 'package:agroya/nucleo/marketplace/dominio/falla.dart';
+import 'package:agroya/nucleo/notificaciones/presentation/suscripcion_a_solicitud.dart';
 import 'package:agroya/nucleo/trabajo/presentation/hoja_rescision.dart';
 import 'package:agroya/nucleo/ui/componentes/componentes_campo.dart';
 import 'package:agroya/nucleo/ui/paleta_campo.dart';
@@ -25,26 +27,53 @@ import 'package:agroya/operador/contratos/presentation/contratos_pantalla.dart';
 /// contacto del cliente y el chat, y deja pasar a «En trabajo», rescindir el
 /// contrato y, al final, calificar al cliente. Rescindir y calificar son
 /// llamadas en línea con confirmación del servidor.
-class ContratoPantalla extends StatelessWidget {
+class ContratoPantalla extends StatefulWidget {
   const ContratoPantalla({required this.contrato, super.key});
 
   final Contrato contrato;
 
   @override
+  State<ContratoPantalla> createState() => _ContratoPantallaState();
+}
+
+class _ContratoPantallaState extends State<ContratoPantalla> {
+  late Contrato _contrato = widget.contrato;
+
+  /// El cliente pudo marcar «Trabajo terminado» o rescindir: se vuelve a leer
+  /// el trabajo para habilitar «Calificar al cliente». Si falla, se queda
+  /// lo que se ve.
+  Future<void> _recargar() async {
+    final repositorio = context.read<ContratosRepositorio?>();
+    if (repositorio == null) return;
+    try {
+      final nuevo = await repositorio.trabajoPorSolicitud(_contrato.id);
+      if (nuevo != null && mounted) setState(() => _contrato = nuevo);
+    } on FallaMarketplace {
+      // Se conserva la última lectura.
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return MultiBlocProvider(
-      providers: [
-        BlocProvider(create: (context) => AccionesContratoCubit(contrato.id)),
-        BlocProvider(
-          create: (context) => DisponibilidadCubit(
-            context.read<CuentaProveedorRepositorio>(),
-            null,
-            l10n,
-          )..cargar(),
-        ),
-      ],
-      child: ContratoVista(contrato: contrato),
+    return SuscripcionASolicitud(
+      solicitudId: _contrato.id,
+      alRecargar: (_) => _recargar(),
+      child: MultiBlocProvider(
+        providers: [
+          BlocProvider(
+            create: (context) => AccionesContratoCubit(_contrato.id),
+          ),
+          BlocProvider(
+            create: (context) => DisponibilidadCubit(
+              context.read<CuentaProveedorRepositorio>(),
+              null,
+              l10n,
+            )..cargar(),
+          ),
+        ],
+        child: ContratoVista(contrato: _contrato),
+      ),
     );
   }
 }
