@@ -126,8 +126,8 @@ class _CuentaPantallaState extends State<CuentaPantalla> {
             FilaAjusteCampo(
               clave: const Key('perfil-mis-datos'),
               icono: Icons.person_outline_rounded,
-              titulo: 'Mis datos',
-              detalle: 'Lo que tu cuenta tiene registrado',
+              titulo: AppLocalizations.of(context).misDatosFilaTitulo,
+              detalle: AppLocalizations.of(context).misDatosFilaDetalle,
               alToque: () => abrir(const MisDatosClientePantalla()),
             ),
           if (BotonVerificarIdentidad.disponible(context))

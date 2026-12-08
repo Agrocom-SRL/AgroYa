@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../l10n/app_localizations.dart';
 import '../paleta_campo.dart';
 import '../tokens_campo.dart';
 
@@ -24,13 +25,14 @@ class FilaDatoBloqueadoCampo extends StatelessWidget {
   Widget build(BuildContext context) {
     final texto = Theme.of(context).textTheme;
     final paleta = context.paleta;
+    final t = AppLocalizations.of(context);
     final vacio = (valor ?? '').trim().isEmpty;
     return Semantics(
       container: true,
       label: [
         etiqueta,
-        vacio ? 'Sin registrar' : valor!,
-        if (bloqueado) 'No editable',
+        vacio ? t.datoSinRegistrar : valor!,
+        if (bloqueado) t.datoNoEditable,
         ?nota,
       ].join(', '),
       child: ExcludeSemantics(
@@ -51,7 +53,7 @@ class FilaDatoBloqueadoCampo extends StatelessWidget {
                 children: [
                   Expanded(
                     child: Text(
-                      vacio ? 'Sin registrar' : valor!,
+                      vacio ? t.datoSinRegistrar : valor!,
                       style: texto.bodyLarge?.copyWith(
                         fontWeight: FontWeight.w700,
                         color: vacio ? paleta.textoSecundario : paleta.texto,

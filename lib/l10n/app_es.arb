@@ -2494,5 +2494,19 @@
   "clienteAlarmaSemantica": "Alarma: un operador aceptó tu solicitud",
   "clienteAlarmaSubtitulo": "Revisa la oferta y decide si la aceptas.",
   "clienteAlarmaVerOferta": "Ver oferta",
-  "clienteAlarmaAhoraNo": "Ahora no"
+  "clienteAlarmaAhoraNo": "Ahora no",
+  "misDatosTitulo": "Mis datos",
+  "misDatosVolver": "Volver",
+  "misDatosErrorTitulo": "No pudimos cargar tus datos",
+  "misDatosErrorSinConexion": "Sin conexión. Revisa tu señal y vuelve a intentarlo.",
+  "misDatosErrorDetalle": "Vuelve a intentarlo en unos segundos.",
+  "misDatosEliminacionTitulo": "Tu cuenta está en proceso de eliminación",
+  "misDatosEliminacionDetalle": "Por eso no mostramos tus datos. Si fue un error, escríbenos desde Ayuda y soporte antes de que se cumplan los 7 días.",
+  "misDatosEliminacionSalida": "Volver",
+  "misDatosEditarPerfil": "Editar perfil",
+  "misDatosSinEdicion": "Editar el perfil todavía no está disponible para tu cuenta. Si un dato está mal, escríbenos desde Ayuda y soporte.",
+  "misDatosFilaTitulo": "Mis datos",
+  "misDatosFilaDetalle": "Lo que tu cuenta tiene registrado",
+  "datoSinRegistrar": "Sin registrar",
+  "datoNoEditable": "No editable"
 }
