@@ -11,7 +11,11 @@ import 'package:agroya/nucleo/legal/domain/legal.dart';
 import 'package:agroya/nucleo/soporte/data/soporte_demo.dart';
 import 'package:agroya/nucleo/soporte/data/soporte_red.dart';
 import 'package:agroya/nucleo/soporte/domain/soporte.dart';
+import 'package:agroya/nucleo/entorno/config_firebase.dart';
+import 'package:agroya/nucleo/notificaciones/domain/fuente_token_push.dart';
 import 'package:agroya/nucleo/notificaciones/push/dispositivos_push_repositorio.dart';
+import 'package:agroya/nucleo/notificaciones/push/fuente_token_push_firebase.dart';
+import 'package:agroya/nucleo/notificaciones/push/registro_push.dart';
 import 'package:agroya/nucleo/permisos/data/gestor_permisos_plataforma.dart';
 import 'package:agroya/nucleo/permisos/domain/permiso.dart';
 import 'package:agroya/nucleo/notificaciones/push/token_push_store.dart';
@@ -59,6 +63,7 @@ class DependenciasProveedor {
     GestorPermisos? permisos,
     CuentaSeguridadRepositorio? seguridad,
     LegalRepositorio? legal,
+    FuenteTokenPush? fuentePush,
     this.contrasena,
     this.datosPersonales,
     this.bandeja,
@@ -66,7 +71,11 @@ class DependenciasProveedor {
   }) : cuenta = cuenta ?? CuentaProveedorDemo(),
        permisos = permisos ?? GestorPermisosEnMemoria(),
        seguridad = seguridad ?? CuentaSeguridadDemo(),
-       legal = legal ?? LegalDemo();
+       legal = legal ?? LegalDemo(),
+       registroPush = RegistroPush(
+         fuente: fuentePush ?? const FuenteTokenPushNula(),
+         dispositivos: push,
+       );
 
   factory DependenciasProveedor.demo(
     AlmacenDemoProveedor almacen, {
@@ -123,6 +132,9 @@ class DependenciasProveedor {
       CompresorEvidenciaAdaptativo(),
     ),
     push: DispositivosPushRed(http, TokenPushStoreSeguro()),
+    // Sin las claves de Firebase en el entorno la fuente es nula: no hay
+    // push y los avisos se siguen viendo dentro de la app.
+    fuentePush: FuenteTokenPushFirebase.segun(ConfigFirebase.entorno),
     cuenta: CuentaProveedorRed(http),
     permisos: GestorPermisosPlataforma(),
     seguridad: seguridad,
@@ -158,6 +170,10 @@ class DependenciasProveedor {
   /// Token de push del aparato; se retira al cerrar sesión.
   final DispositivosPushRepositorio push;
 
+  /// Registra el token de push al entrar y lo retira al salir. Sin
+  /// configuración de Firebase (demo, pruebas) no hace nada.
+  final RegistroPush registroPush;
+
   /// Estado de aprobación, documentos y disponibilidad (ADR 0024).
   final CuentaProveedorRepositorio cuenta;
 
@@ -176,6 +192,7 @@ class DependenciasProveedor {
   List<RepositoryProvider<Object>> get proveedores => [
     ...negociacion.proveedores,
     ...contratos.proveedores,
+    RepositoryProvider<RegistroPush>.value(value: registroPush),
     RepositoryProvider<DronesRepositorio>.value(value: drones),
     RepositoryProvider<PerfilRepositorio>.value(value: perfil),
     RepositoryProvider<FotoPerfilRepositorio>.value(value: fotoPerfil),
