@@ -1415,7 +1415,7 @@ void main() {
         expect(find.text('Recibimos tu reporte'), findsOneWidget);
         expect(find.text('Caso C-2041 · Cobertura incompleta'), findsOneWidget);
         expect(almacen.problemas['4103']!.detalle, contains('borde norte'));
-        expect(almacen.porId('4103')!.estado, EstadoSolicitud.disputada);
+        expect(almacen.porId('4103')!.estado, EstadoSolicitud.enReclamo);
 
         await tester.tap(find.text('Volver al servicio'));
         await asentar(tester);
