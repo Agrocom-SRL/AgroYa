@@ -23,6 +23,29 @@ class _Vacia implements BandejaRepositorio {
   Future<void> marcarTodasLeidas() async {}
 }
 
+/// Una bandeja con un solo aviso sin recurso: tocarlo solo lo marca leído y
+/// no navega (los avisos con solicitud abren su pantalla, que prueba
+/// `destino_cliente_test.dart`).
+class _SinDestino extends _Vacia {
+  final _avisos = [
+    Notificacion(
+      id: 1,
+      origen: const OrigenSistema(),
+      titulo: 'Aviso general',
+      fecha: DateTime(2026, 12, 8, 9),
+    ),
+  ];
+
+  @override
+  Future<PaginaDe<Notificacion>> listar({Object? desde}) async =>
+      PaginaDe.unica(_avisos);
+
+  @override
+  Future<void> marcarLeida(int id) async {
+    _avisos[0] = _avisos[0].comoLeida();
+  }
+}
+
 Future<void> _abrir(WidgetTester tester, BandejaRepositorio repo) async {
   tester.view.physicalSize = const Size(412, 915);
   tester.view.devicePixelRatio = 1;
@@ -59,7 +82,7 @@ void main() {
   });
 
   testWidgets('abrir un aviso le quita el punto de no leído', (tester) async {
-    await _abrir(tester, BandejaDemo(latencia: Duration.zero));
+    await _abrir(tester, _SinDestino());
     await tester.tap(find.byKey(const Key('bandeja-aviso-1')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('bandeja-punto-1')), findsNothing);

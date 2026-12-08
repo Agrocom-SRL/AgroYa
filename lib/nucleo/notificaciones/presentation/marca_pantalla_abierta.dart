@@ -3,9 +3,9 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import 'package:agroya/nucleo/notificaciones/domain/puente_en_vivo.dart';
+import 'package:agroya/nucleo/notificaciones/domain/bus_de_cambios.dart';
 
-/// Qué pantalla de una solicitud se registra en el [PuenteEnVivo].
+/// Qué pantalla de una solicitud se registra en el [BusDeCambios].
 enum PantallaDeSolicitud { chat, negociacion }
 
 /// Registra que esta pantalla está abierta para una solicitud: el revisor en
@@ -33,8 +33,8 @@ class MarcaPantallaAbierta extends StatefulWidget {
 }
 
 class _MarcaPantallaAbiertaState extends State<MarcaPantallaAbierta> {
-  PuenteEnVivo? _puente;
-  StreamSubscription<int>? _refrescos;
+  BusDeCambios? _puente;
+  StreamSubscription<CambioDeSolicitud>? _refrescos;
 
   ValueNotifier<int?>? get _campo => switch (widget.pantalla) {
     PantallaDeSolicitud.chat => _puente?.chatAbierto,
@@ -44,10 +44,11 @@ class _MarcaPantallaAbiertaState extends State<MarcaPantallaAbierta> {
   @override
   void initState() {
     super.initState();
-    _puente = context.read<PuenteEnVivo?>();
+    _puente = context.read<BusDeCambios?>();
     _campo?.value = widget.solicitudId;
-    _refrescos = _puente?.refrescos.listen((id) {
-      if (id == widget.solicitudId && mounted) {
+    _refrescos = _puente?.cambiosDe(widget.solicitudId).listen((c) {
+      final esChat = widget.pantalla == PantallaDeSolicitud.chat;
+      if (c.esMensaje == esChat && mounted) {
         widget.alRefrescar?.call(context);
       }
     });

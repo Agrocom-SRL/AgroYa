@@ -18,10 +18,11 @@ import 'package:agroya/l10n/app_localizations.dart';
 import 'package:agroya/nucleo/flavor.dart';
 import 'package:agroya/nucleo/marketplace/dominio/falla.dart';
 import 'package:agroya/nucleo/notificaciones/domain/aviso.dart';
+import 'package:agroya/nucleo/notificaciones/domain/destino_aviso.dart';
 import 'package:agroya/nucleo/notificaciones/domain/canal_aviso.dart';
 import 'package:agroya/nucleo/notificaciones/domain/preferencias_canales.dart';
 import 'package:agroya/nucleo/notificaciones/domain/presentador_avisos.dart';
-import 'package:agroya/nucleo/notificaciones/domain/puente_en_vivo.dart';
+import 'package:agroya/nucleo/notificaciones/domain/bus_de_cambios.dart';
 import 'package:agroya/nucleo/notificaciones/domain/revisor_avisos.dart';
 import 'package:agroya/nucleo/notificaciones/notificador_local.dart';
 import 'package:agroya/nucleo/ui/paleta_campo.dart';
@@ -124,14 +125,14 @@ void main() {
   late _Bandeja bandeja;
   late _Ofertas ofertas;
   late _Notificador notificador;
-  late PuenteEnVivo puente;
+  late BusDeCambios puente;
   late AlertasClienteCubit cubit;
 
   setUp(() async {
     bandeja = _Bandeja();
     ofertas = _Ofertas();
     notificador = _Notificador();
-    puente = PuenteEnVivo();
+    puente = BusDeCambios();
     cubit = AlertasClienteCubit(
       revisor: RevisorAvisos(
         bandeja: bandeja,
@@ -140,7 +141,7 @@ void main() {
           preferencias: PreferenciasCanalesMemoria(),
           presentados: AvisosPresentadosMemoria(),
         ),
-        puente: puente,
+        bus: puente,
       ),
       ofertas: ofertas,
     );
@@ -163,7 +164,7 @@ void main() {
             preferencias: PreferenciasCanalesMemoria(),
             presentados: AvisosPresentadosMemoria(),
           ),
-          puente: puente,
+          bus: puente,
         ),
         ofertas: ofertas,
       );
@@ -182,7 +183,9 @@ void main() {
       expect(alerta.pantallaCompleta, isFalse);
       final n = notificador.mostradas.single;
       expect(n.canal, CanalAviso.ofertas);
-      expect(n.carga, 'solicitud:40');
+      final destino40 = DestinoAviso.deCarga(n.carga);
+      expect(destino40?.tipo, 'solicitud');
+      expect(destino40?.id, 40);
     });
 
     test('un operador que acepta la solicitud abre la alarma', () async {
@@ -245,7 +248,7 @@ void main() {
         revisor: RevisorAvisos(
           bandeja: bandeja,
           presentador: presentador,
-          puente: puente,
+          bus: puente,
         ),
         ofertas: ofertas,
       );
@@ -298,13 +301,19 @@ void main() {
         _aviso(4, 'mensaje_nuevo', recursoId: 41),
       ];
       await cubit.revisar();
-      expect(notificador.mostradas.single.carga, 'solicitud:41');
+      final destino41 = DestinoAviso.deCarga(
+        notificador.mostradas.single.carga,
+      );
+      expect(destino41?.tipo, 'solicitud');
+      expect(destino41?.id, 41);
     });
 
     test('con las ofertas de esa solicitud abiertas se refresca', () async {
       puente.negociacionAbierta.value = 40;
       final refrescos = <int>[];
-      final sub = puente.refrescos.listen(refrescos.add);
+      final sub = puente.cambios
+          .map((c) => c.solicitudId)
+          .listen(refrescos.add);
       bandeja.avisos = [_aviso(6, 'oferta_recibida')];
       await cubit.revisar();
       await pumpEventQueue();

@@ -26,6 +26,15 @@ void main() {
       expect(CanalAviso.deTipo('mensaje_nuevo'), CanalAviso.mensajes);
       expect(CanalAviso.deTipo('solicitud_finalizada'), CanalAviso.ofertas);
       expect(CanalAviso.deTipo('solicitud_rescindida'), CanalAviso.ofertas);
+      for (final t in [
+        'oferta_rechazada',
+        'oferta_retirada_por_autor',
+        'oferta_no_adjudicada',
+        'solicitud_cancelada',
+        'oferta_vencida',
+      ]) {
+        expect(CanalAviso.deTipo(t), CanalAviso.ofertas, reason: t);
+      }
       expect(CanalAviso.deTipo('avance_registrado'), CanalAviso.cuenta);
       expect(CanalAviso.deTipo('sujeto_aprobado'), CanalAviso.cuenta);
     });

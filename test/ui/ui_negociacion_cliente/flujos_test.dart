@@ -170,11 +170,8 @@ void main() {
     body: SafeArea(child: HistorialPantalla(reloj: () => ahoraDePrueba)),
   );
 
-  Widget ofertas(String id) => OfertasPantalla(
-    solicitudId: id,
-    reloj: () => ahoraDePrueba,
-    intervalo: null,
-  );
+  Widget ofertas(String id) =>
+      OfertasPantalla(solicitudId: id, reloj: () => ahoraDePrueba);
 
   Future<void> bajarHasta(WidgetTester tester, Finder objetivo) async {
     await tester.dragUntilVisible(
@@ -1016,7 +1013,6 @@ void main() {
         pantalla: SeguimientoPantalla(
           solicitudId: id,
           reloj: () => ahoraDePrueba,
-          intervalo: null,
         ),
         dependencias: dependenciasDePrueba(almacen),
       );
@@ -1197,7 +1193,7 @@ void main() {
       await montar(
         tester,
         flavor: Flavor.cliente,
-        pantalla: ChatPantalla(solicitudId: id, intervalo: null),
+        pantalla: ChatPantalla(solicitudId: id),
         dependencias: dependenciasDePrueba(almacen),
       );
       await asentar(tester);
@@ -1267,7 +1263,7 @@ void main() {
       await montar(
         tester,
         flavor: Flavor.cliente,
-        pantalla: ChatPantalla(solicitudId: '4101', intervalo: null),
+        pantalla: ChatPantalla(solicitudId: '4101'),
         dependencias: dependenciasDePrueba(almacen),
       );
       await asentar(tester);
@@ -1284,7 +1280,7 @@ void main() {
       await montar(
         tester,
         flavor: Flavor.cliente,
-        pantalla: ChatPantalla(solicitudId: '4101', intervalo: null),
+        pantalla: ChatPantalla(solicitudId: '4101'),
         dependencias: dependenciasDePrueba(almacen, chat: _ChatSinMensajes()),
       );
       await asentar(tester);

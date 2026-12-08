@@ -36,6 +36,18 @@ void main() {
       );
     });
 
+    test('la carga con tipo y estado sigue abriendo la solicitud', () {
+      final destino = DestinoAviso.deCarga(
+        'solicitud:7?t=mensaje_nuevo&e=en_ejecucion',
+      );
+      expect(destino?.esMensaje, isTrue);
+      expect(destino?.estado, 'en_ejecucion');
+      expect(
+        EnrutadorOperador.paraCarga(destino!),
+        PantallaDestino.detalleSolicitud,
+      );
+    });
+
     test('ticket abre el detalle del ticket de soporte', () {
       expect(
         EnrutadorOperador.paraCarga(const DestinoAviso('ticket', 5)),
@@ -109,6 +121,38 @@ void main() {
           PantallaDestino.negociacion,
         );
       }
+    });
+  });
+
+  group('paraEstado', () {
+    test('mapea el estado del servidor a la pantalla', () {
+      expect(
+        EnrutadorOperador.paraEstado('con_ofertas'),
+        PantallaDestino.negociacion,
+      );
+      for (final e in [
+        'adjudicada',
+        'en_ejecucion',
+        'finalizada',
+        'cancelada',
+      ]) {
+        expect(EnrutadorOperador.paraEstado(e), PantallaDestino.trabajo);
+      }
+      expect(
+        EnrutadorOperador.paraEstado('rescindida'),
+        PantallaDestino.trabajo,
+      );
+    });
+
+    test('un mensaje abre el chat y sin estado se prueba la solicitud', () {
+      expect(
+        EnrutadorOperador.paraEstado('adjudicada', esMensaje: true),
+        PantallaDestino.chat,
+      );
+      expect(
+        EnrutadorOperador.paraEstado(null),
+        PantallaDestino.detalleSolicitud,
+      );
     });
   });
 }

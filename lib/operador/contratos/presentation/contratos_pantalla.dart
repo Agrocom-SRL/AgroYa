@@ -11,6 +11,7 @@ import 'package:agroya/nucleo/ui/paleta_campo.dart';
 import 'package:agroya/nucleo/ui/tokens_campo.dart';
 import 'package:agroya/nucleo/ui/transiciones_campo.dart';
 import 'package:agroya/nucleo/marketplace/ui/marketplace_ui.dart';
+import 'package:agroya/operador/negociacion/presentation/refresco_por_bus.dart';
 import 'package:agroya/operador/contratos/di/dependencias_contratos.dart';
 import 'package:agroya/operador/contratos/domain/contrato.dart';
 import 'package:agroya/operador/contratos/presentation/contrato_pantalla.dart';
@@ -31,7 +32,12 @@ class ContratosPantalla extends StatelessWidget {
       create: (context) =>
           ContratosCubit(context.read<DependenciasContratos>().contratos)
             ..cargar(),
-      child: ContratosVista(alIrAlMapa: alIrAlMapa),
+      child: Builder(
+        builder: (context) => RefrescoPorBus(
+          alRefrescar: context.read<ContratosCubit>().actualizar,
+          child: ContratosVista(alIrAlMapa: alIrAlMapa),
+        ),
+      ),
     );
   }
 }

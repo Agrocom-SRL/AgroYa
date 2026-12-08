@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:agroya/nucleo/notificaciones/presentation/marca_pantalla_abierta.dart';
+import 'package:agroya/nucleo/notificaciones/presentation/suscripcion_a_solicitud.dart';
 import 'package:agroya/l10n/app_localizations.dart';
 import 'package:agroya/nucleo/ui/componentes/cabecera_verde_campo.dart';
 import 'package:agroya/nucleo/ui/componentes/carga_al_final_campo.dart';
@@ -53,39 +54,46 @@ class ChatPantalla extends StatelessWidget {
       child: MarcaPantallaAbierta(
         solicitudId: solicitudId,
         pantalla: PantallaDeSolicitud.chat,
-        child: Scaffold(
-          backgroundColor: paleta.fondo,
-          body: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              // La cabecera de pasto de las páginas del operador (sólida en el
-              // oscuro de campo): en la banda solo el título y, debajo, el lote
-              // en una pastilla blanca, que se lee sobre el pasto.
-              CabeceraVerdeCampo(
-                titulo: titulo ?? l10n.proveedorNegociacionChatConCliente,
-                alVolver: puedeVolver
-                    ? () => Navigator.of(context).maybePop()
-                    : null,
-                etiquetaVolver: l10n.proveedorNegociacionVolver,
-                ladoVolver: paleta.esCampo
-                    ? ObjetivoTactilCampo.campo
-                    : ObjetivoTactilCampo.guantes,
-                conPasto: true,
-                pie: subtitulo == null
-                    ? null
-                    : Align(
-                        alignment: AlignmentDirectional.centerStart,
-                        child: ChipEstadoMarketplace(
-                          key: const ValueKey('chat-lote'),
-                          etiqueta: subtitulo!,
-                          etiquetaSemantica: subtitulo,
-                          tono: TonoEstado.sobreFoto,
-                          icono: Icons.landscape_outlined,
-                        ),
-                      ),
+        child: Builder(
+          builder: (context) => SuscripcionASolicitud(
+            solicitudId: solicitudId,
+            conMensajes: true,
+            alRecargar: (_) => context.read<ChatCubit>().refrescar(),
+            child: Scaffold(
+              backgroundColor: paleta.fondo,
+              body: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  // La cabecera de pasto de las páginas del operador (sólida en el
+                  // oscuro de campo): en la banda solo el título y, debajo, el lote
+                  // en una pastilla blanca, que se lee sobre el pasto.
+                  CabeceraVerdeCampo(
+                    titulo: titulo ?? l10n.proveedorNegociacionChatConCliente,
+                    alVolver: puedeVolver
+                        ? () => Navigator.of(context).maybePop()
+                        : null,
+                    etiquetaVolver: l10n.proveedorNegociacionVolver,
+                    ladoVolver: paleta.esCampo
+                        ? ObjetivoTactilCampo.campo
+                        : ObjetivoTactilCampo.guantes,
+                    conPasto: true,
+                    pie: subtitulo == null
+                        ? null
+                        : Align(
+                            alignment: AlignmentDirectional.centerStart,
+                            child: ChipEstadoMarketplace(
+                              key: const ValueKey('chat-lote'),
+                              etiqueta: subtitulo!,
+                              etiquetaSemantica: subtitulo,
+                              tono: TonoEstado.sobreFoto,
+                              icono: Icons.landscape_outlined,
+                            ),
+                          ),
+                  ),
+                  Expanded(child: ChatVista(textoInicial: textoInicial)),
+                ],
               ),
-              Expanded(child: ChatVista(textoInicial: textoInicial)),
-            ],
+            ),
           ),
         ),
       ),

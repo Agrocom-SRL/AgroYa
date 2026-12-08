@@ -653,9 +653,8 @@ void main() {
         Notificacion(
           id: 51,
           origen: const OrigenSistema(),
-          titulo: 'Tu solicitud recibió una oferta',
+          titulo: 'Aviso sin recurso',
           fecha: ahoraSoporte,
-          destino: const DestinoNotificacion('solicitud', 42),
         ),
       ]);
       await abrirSoporte(

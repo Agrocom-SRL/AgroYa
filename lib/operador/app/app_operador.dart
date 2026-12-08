@@ -11,13 +11,13 @@ import 'package:agroya/nucleo/conectividad/presentation/con_banner_de_red.dart';
 import 'package:agroya/nucleo/notificaciones/domain/aviso.dart';
 import 'package:agroya/nucleo/notificaciones/notificador_local.dart';
 import 'package:agroya/nucleo/notificaciones/presentation/escucha_toques_notificacion.dart';
-import 'package:agroya/nucleo/notificaciones/presentation/proveedor_puente_en_vivo.dart';
+import 'package:agroya/nucleo/notificaciones/presentation/proveedor_bus_de_cambios.dart';
 import 'package:agroya/nucleo/notificaciones/push/registro_push.dart';
 import 'package:agroya/operador/cuenta/domain/cuenta_proveedor.dart';
 import 'package:agroya/operador/negociacion/di/dependencias_negociacion.dart';
 import 'package:agroya/operador/negociacion/domain/avisador_solicitudes.dart';
 import 'package:agroya/operador/negociacion/domain/negociacion_repositorios.dart';
-import 'package:agroya/nucleo/notificaciones/domain/puente_en_vivo.dart';
+import 'package:agroya/nucleo/notificaciones/domain/bus_de_cambios.dart';
 import 'package:agroya/operador/negociacion/presentation/alertas_en_vivo_cubit.dart';
 import 'package:agroya/operador/negociacion/presentation/alertas_en_vivo_host.dart';
 import 'package:agroya/operador/negociacion/presentation/enrutador_operador.dart';
@@ -82,7 +82,7 @@ class _AppOperadorDemoState extends State<AppOperadorDemo> {
         // Los repositorios van por encima del `Navigator`: las rutas que se
         // apilan (detalle, seguimiento) los heredan.
         builder: (context, child) =>
-            ProveedorPuenteEnVivo(child: dependencias.proveer(child: child!)),
+            ProveedorBusDeCambios(child: dependencias.proveer(child: child!)),
         home: _shell(),
       ),
     );
@@ -125,8 +125,8 @@ class _ShellOperadorState extends State<ShellOperador> {
   /// Lo que une las pantallas abiertas con el revisor en primer plano. Lo
   /// provee la app por encima del `Navigator` (las pantallas apiladas lo
   /// necesitan); sin él (pruebas), el shell lleva uno propio.
-  PuenteEnVivo? _propio;
-  late final PuenteEnVivo _puente;
+  BusDeCambios? _propio;
+  late final BusDeCambios _puente;
   late final EnrutadorOperador _enrutador = EnrutadorOperador(
     contexto: () => context,
     irAPestana: (i) {
@@ -141,7 +141,7 @@ class _ShellOperadorState extends State<ShellOperador> {
   @override
   void initState() {
     super.initState();
-    _puente = context.read<PuenteEnVivo?>() ?? (_propio = PuenteEnVivo());
+    _puente = context.read<BusDeCambios?>() ?? (_propio = BusDeCambios());
     final negociacion = context.read<DependenciasNegociacion?>();
     final notificador = negociacion?.notificador;
     _control = notificador is ControlNotificaciones
@@ -252,7 +252,7 @@ class _ShellOperadorState extends State<ShellOperador> {
       ),
     );
     final alertas = _alertas;
-    return RepositoryProvider<PuenteEnVivo>.value(
+    return RepositoryProvider<BusDeCambios>.value(
       value: _puente,
       child: RepositoryProvider<EnrutadorOperador>.value(
         value: _enrutador,

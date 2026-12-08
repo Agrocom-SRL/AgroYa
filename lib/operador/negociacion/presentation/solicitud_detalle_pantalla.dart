@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -11,9 +13,13 @@ import 'package:agroya/nucleo/marketplace/dominio/dominio.dart';
 import 'package:agroya/nucleo/marketplace/terrenos/presentation/visor_fotos_terreno.dart';
 import 'package:agroya/nucleo/marketplace/ui/mapa_expandible_campo.dart';
 import 'package:agroya/nucleo/marketplace/ui/marketplace_ui.dart';
+import 'package:agroya/nucleo/notificaciones/presentation/suscripcion_a_solicitud.dart';
+import 'package:agroya/operador/contratos/domain/contrato.dart';
+import 'package:agroya/operador/contratos/presentation/contrato_pantalla.dart';
 import 'package:agroya/operador/negociacion/domain/negociacion.dart';
 import 'package:agroya/operador/negociacion/domain/negociacion_repositorios.dart';
 import 'package:agroya/operador/negociacion/presentation/cifras_negociacion.dart';
+import 'package:agroya/operador/negociacion/presentation/estado_ya_no_disponible.dart';
 import 'package:agroya/operador/negociacion/presentation/fotos_solicitud_pantalla.dart';
 import 'package:agroya/operador/negociacion/presentation/hoja_aceptar_precio.dart';
 import 'package:agroya/operador/negociacion/presentation/mapa_lote_completo_pantalla.dart';
@@ -71,8 +77,49 @@ class _Vista extends StatefulWidget {
 class _VistaState extends State<_Vista> {
   late Future<SolicitudAbierta> _detalle = _pedir();
 
+  /// La solicitud ya no está abierta (404 al recargar por el bus).
+  bool _ausente = false;
+
   Future<SolicitudAbierta> _pedir() =>
       context.read<MercadoRepositorio>().detalle(widget.solicitud.id);
+
+  /// Recarga en silencio ante un cambio: si el mercado ya no la tiene, pasa
+  /// al trabajo del proveedor o dice que ya no está disponible.
+  Future<void> _recargar() async {
+    final id = widget.solicitud.id;
+    final mercado = context.read<MercadoRepositorio>();
+    final contratos = context.read<ContratosRepositorio?>();
+    try {
+      final nuevo = await mercado.detalle(id);
+      if (!mounted) return;
+      setState(() {
+        _detalle = Future.value(nuevo);
+      });
+    } on OperacionRechazada catch (e) {
+      if (e.codigo != 404) return;
+      Contrato? trabajo;
+      try {
+        trabajo = await contratos?.trabajoPorSolicitud(id);
+      } on FallaMarketplace {
+        trabajo = null;
+      }
+      if (!mounted) return;
+      if (trabajo == null) {
+        setState(() => _ausente = true);
+        return;
+      }
+      final destino = trabajo;
+      unawaited(
+        Navigator.of(context).pushReplacement(
+          MaterialPageRoute<void>(
+            builder: (_) => ContratoPantalla(contrato: destino),
+          ),
+        ),
+      );
+    } on FallaMarketplace {
+      // Se conserva lo que ya se ve.
+    }
+  }
 
   void _reintentar() {
     final nuevo = _pedir();
@@ -85,52 +132,62 @@ class _VistaState extends State<_Vista> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final paleta = context.paleta;
-    return Scaffold(
-      backgroundColor: paleta.fondo,
-      body: FutureBuilder<SolicitudAbierta>(
-        future: _detalle,
-        builder: (context, snapshot) {
-          if (snapshot.hasError) {
-            final sinRed = snapshot.error is SinConexion;
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                // La cabecera de pasto de las páginas del operador (sólida en
-                // el oscuro de campo), con solo el título en la banda.
-                CabeceraVerdeCampo(
-                  titulo:
-                      widget.solicitud.lugar ??
-                      l10n.proveedorNegociacionSolicitud,
-                  alVolver: () => Navigator.of(context).maybePop(),
-                  etiquetaVolver: l10n.proveedorNegociacionVolver,
-                  ladoVolver: ladoTactilOperador(context),
-                  conPasto: true,
-                ),
-                Expanded(
-                  child: EstadoErrorMarketplace(
-                    sinConexion: sinRed,
-                    titulo: sinRed
-                        ? l10n.proveedorNegociacionSinConexion
-                        : l10n.proveedorNegociacionPudimosAbrirSolicitud,
-                    detalle: sinRed
-                        ? l10n.proveedorNegociacionParaVerDetalleOfertar
-                        : snapshot.error is OperacionRechazada
-                        ? (snapshot.error! as OperacionRechazada).mensaje
-                        : l10n.proveedorNegociacionIntentaNuevoMomento,
-                    onReintentar: _reintentar,
+    if (_ausente) {
+      return Scaffold(
+        backgroundColor: paleta.fondo,
+        body: const SafeArea(child: EstadoYaNoDisponible()),
+      );
+    }
+    return SuscripcionASolicitud(
+      solicitudId: widget.solicitud.id,
+      alRecargar: (_) => _recargar(),
+      child: Scaffold(
+        backgroundColor: paleta.fondo,
+        body: FutureBuilder<SolicitudAbierta>(
+          future: _detalle,
+          builder: (context, snapshot) {
+            if (snapshot.hasError) {
+              final sinRed = snapshot.error is SinConexion;
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  // La cabecera de pasto de las páginas del operador (sólida en
+                  // el oscuro de campo), con solo el título en la banda.
+                  CabeceraVerdeCampo(
+                    titulo:
+                        widget.solicitud.lugar ??
+                        l10n.proveedorNegociacionSolicitud,
+                    alVolver: () => Navigator.of(context).maybePop(),
+                    etiquetaVolver: l10n.proveedorNegociacionVolver,
+                    ladoVolver: ladoTactilOperador(context),
+                    conPasto: true,
                   ),
-                ),
-              ],
+                  Expanded(
+                    child: EstadoErrorMarketplace(
+                      sinConexion: sinRed,
+                      titulo: sinRed
+                          ? l10n.proveedorNegociacionSinConexion
+                          : l10n.proveedorNegociacionPudimosAbrirSolicitud,
+                      detalle: sinRed
+                          ? l10n.proveedorNegociacionParaVerDetalleOfertar
+                          : snapshot.error is OperacionRechazada
+                          ? (snapshot.error! as OperacionRechazada).mensaje
+                          : l10n.proveedorNegociacionIntentaNuevoMomento,
+                      onReintentar: _reintentar,
+                    ),
+                  ),
+                ],
+              );
+            }
+            final s = snapshot.data;
+            // Mientras llega el detalle se muestra la fila del mapa.
+            return _Contenido(
+              solicitud: s ?? widget.solicitud,
+              cargandoDetalle: s == null,
+              ahora: widget.reloj(),
             );
-          }
-          final s = snapshot.data;
-          // Mientras llega el detalle se muestra la fila del mapa.
-          return _Contenido(
-            solicitud: s ?? widget.solicitud,
-            cargandoDetalle: s == null,
-            ahora: widget.reloj(),
-          );
-        },
+          },
+        ),
       ),
     );
   }

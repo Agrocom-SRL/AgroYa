@@ -19,7 +19,7 @@ import 'package:agroya/cliente/red/mapeo_solicitud.dart';
 import 'package:agroya/l10n/app_localizations_es.dart';
 import 'package:agroya/nucleo/flavor.dart';
 import 'package:agroya/nucleo/marketplace/ui/boton_preguntar_precio.dart';
-import 'package:agroya/nucleo/notificaciones/domain/puente_en_vivo.dart';
+import 'package:agroya/nucleo/notificaciones/domain/bus_de_cambios.dart';
 import 'package:agroya/nucleo/ui/paleta_campo.dart';
 
 import '../../ui/ui_negociacion_cliente/ayudas.dart';
@@ -83,15 +83,14 @@ class _OfertasConversando implements OfertasRepositorio {
   Future<void> rechazar(String ofertaId) => _demo.rechazar(ofertaId);
 }
 
-Widget _ofertas({PuenteEnVivo? puente}) {
+Widget _ofertas({BusDeCambios? puente}) {
   final pantalla = OfertasPantalla(
     solicitudId: '4101',
     reloj: () => ahoraDePrueba,
-    intervalo: null,
   );
   return puente == null
       ? pantalla
-      : RepositoryProvider<PuenteEnVivo>.value(value: puente, child: pantalla);
+      : RepositoryProvider<BusDeCambios>.value(value: puente, child: pantalla);
 }
 
 void main() {
@@ -162,7 +161,7 @@ void main() {
     Future<void> abrir(
       WidgetTester tester,
       Set<String> conversando, {
-      PuenteEnVivo? puente,
+      BusDeCambios? puente,
     }) async {
       almacen = almacenDePrueba();
       repo = _OfertasConversando(
@@ -298,7 +297,7 @@ void main() {
     testWidgets(
       'un aviso de esta solicitud vuelve a leer las ofertas, y de otra no',
       (tester) async {
-        final puente = PuenteEnVivo();
+        final puente = BusDeCambios();
         addTearDown(puente.cerrar);
         final almacen = almacenDePrueba();
         final repo = _OfertasConversando(
@@ -317,12 +316,13 @@ void main() {
         expect(puente.negociacionAbierta.value, 4101);
         final antes = repo.lecturas;
 
-        puente.refrescar(999);
+        puente.publicarCambio(999, fuente: FuenteDeCambio.consulta);
         await asentar(tester, veces: 2);
         expect(repo.lecturas, antes);
 
-        puente.refrescar(4101);
-        await asentar(tester, veces: 2);
+        puente.publicarCambio(4101, fuente: FuenteDeCambio.consulta);
+        // Pasa el antirrebote de 300 ms de la suscripción.
+        await asentar(tester, veces: 5);
         expect(repo.lecturas, antes + 1);
 
         // Al salir de la pantalla ya no está marcada como abierta.

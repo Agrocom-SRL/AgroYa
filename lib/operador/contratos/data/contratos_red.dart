@@ -26,4 +26,8 @@ class ContratosRed implements ContratosRepositorio {
             MapeoContrato.contrato(Map<String, dynamic>.from(s), ubicaciones),
     ];
   }
+
+  @override
+  Future<Contrato?> trabajoPorSolicitud(int solicitudId) async =>
+      (await listar()).where((c) => c.id == solicitudId).firstOrNull;
 }

@@ -7,7 +7,7 @@ import 'package:agroya/l10n/app_localizations.dart';
 import 'package:agroya/nucleo/notificaciones/domain/aviso.dart';
 import 'package:agroya/nucleo/notificaciones/domain/avisos_de_la_cuenta.dart';
 import 'package:agroya/nucleo/notificaciones/domain/presentador_avisos.dart';
-import 'package:agroya/nucleo/notificaciones/domain/puente_en_vivo.dart';
+import 'package:agroya/nucleo/notificaciones/domain/bus_de_cambios.dart';
 import 'package:agroya/operador/negociacion/presentation/bandeja_cubit.dart';
 import 'package:agroya/operador/negociacion/presentation/enrutador_operador.dart';
 import 'package:agroya/operador/negociacion/presentation/bandeja_pantalla.dart';
@@ -54,7 +54,7 @@ class _CampanaState extends State<_Campana> with WidgetsBindingObserver {
     WidgetsBinding.instance.addObserver(this);
     // El revisor en primer plano avisa cuando llegan avisos: se relee la
     // insignia sin esperar a volver de segundo plano.
-    _cambios = context.read<PuenteEnVivo?>()?.bandejaCambio.listen((_) {
+    _cambios = context.read<BusDeCambios?>()?.bandejaCambio.listen((_) {
       if (mounted) unawaited(context.read<BandejaCubit>().cargar());
     });
   }

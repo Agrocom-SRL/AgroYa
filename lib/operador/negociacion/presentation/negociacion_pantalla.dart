@@ -1,10 +1,14 @@
 import 'package:decimal/decimal.dart';
+
 import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:agroya/nucleo/notificaciones/presentation/marca_pantalla_abierta.dart';
+import 'package:agroya/nucleo/notificaciones/presentation/suscripcion_a_solicitud.dart';
+import 'package:agroya/operador/contratos/domain/contrato.dart';
+import 'package:agroya/operador/contratos/presentation/contrato_pantalla.dart';
 import 'package:agroya/l10n/app_localizations.dart';
 import 'package:agroya/nucleo/ui/componentes/componentes_campo.dart';
 import 'package:agroya/nucleo/ui/paleta_campo.dart';
@@ -20,6 +24,7 @@ import 'package:agroya/operador/negociacion/domain/negociacion.dart';
 import 'package:agroya/operador/negociacion/domain/negociacion_repositorios.dart';
 import 'package:agroya/operador/negociacion/presentation/chat_pantalla.dart';
 import 'package:agroya/operador/negociacion/presentation/cifras_negociacion.dart';
+import 'package:agroya/operador/negociacion/presentation/estado_ya_no_disponible.dart';
 import 'package:agroya/operador/negociacion/presentation/negociacion_cubit.dart';
 import 'package:agroya/operador/negociacion/presentation/piezas_mercado.dart';
 
@@ -58,13 +63,19 @@ class NegociacionPantalla extends StatelessWidget {
         context.read<NegociacionRepositorio>(),
         l10n,
         solicitudId: solicitudId,
+        contratos: context.read<ContratosRepositorio?>(),
         solicitud: solicitud,
       )..cargar(),
       child: MarcaPantallaAbierta(
         solicitudId: solicitudId,
         pantalla: PantallaDeSolicitud.negociacion,
-        alRefrescar: (c) => unawaited(c.read<NegociacionCubit>().refrescar()),
-        child: const _Vista(),
+        child: Builder(
+          builder: (context) => SuscripcionASolicitud(
+            solicitudId: solicitudId,
+            alRecargar: (_) => context.read<NegociacionCubit>().refrescar(),
+            child: const _Vista(),
+          ),
+        ),
       ),
     );
   }
@@ -91,8 +102,24 @@ class _VistaState extends State<_Vista> {
     final l10n = AppLocalizations.of(context);
     final paleta = context.paleta;
     return BlocConsumer<NegociacionCubit, NegociacionEstado>(
-      listenWhen: (a, b) => a.enviado != b.enviado && b.enviado != null,
-      listener: (context, estado) => HapticaCampo.confirmacion(),
+      listenWhen: (a, b) =>
+          (a.enviado != b.enviado && b.enviado != null) ||
+          (a.fase != b.fase && b.fase == FaseNegociacion.trabajo),
+      listener: (context, estado) {
+        final trabajo = estado.trabajo;
+        if (estado.fase == FaseNegociacion.trabajo && trabajo != null) {
+          // Ya se adjudicó: la negociación no existe; se pasa al trabajo.
+          unawaited(
+            Navigator.of(context).pushReplacement(
+              MaterialPageRoute<void>(
+                builder: (_) => ContratoPantalla(contrato: trabajo),
+              ),
+            ),
+          );
+          return;
+        }
+        HapticaCampo.confirmacion();
+      },
       builder: (context, estado) {
         return Scaffold(
           backgroundColor: paleta.fondo,
@@ -204,6 +231,10 @@ class _Cuerpo extends StatelessWidget {
           detalle: l10n.proveedorNegociacionNegociarEntreDosPersonas,
           onReintentar: cubit.cargar,
         );
+      case FaseNegociacion.trabajo:
+        return const SizedBox.shrink();
+      case FaseNegociacion.yaNoDisponible:
+        return const EstadoYaNoDisponible();
       case FaseNegociacion.error:
         return EstadoErrorMarketplace(
           titulo: l10n.proveedorNegociacionPudimosAbrirNegociacion,

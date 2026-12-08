@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -14,6 +16,7 @@ import 'package:agroya/nucleo/ui/tokens_campo.dart';
 import 'package:agroya/nucleo/notificaciones/bandeja/domain/bandeja_repositorio.dart';
 import 'package:agroya/nucleo/notificaciones/bandeja/domain/notificacion.dart';
 import 'package:agroya/cliente/inicio/presentation/bandeja_cubit.dart';
+import 'package:agroya/cliente/solicitudes/presentation/abrir_solicitud.dart';
 import 'package:agroya/cliente/verificacion/presentation/boton_verificar_identidad.dart';
 import 'package:agroya/cliente/verificacion/presentation/verificacion_pantalla.dart';
 
@@ -215,13 +218,23 @@ class _Lista extends StatelessWidget {
   /// El aviso `ticket_respondido` (`recurso_tipo` `ticket`) abre la
   /// conversación del ticket; `verificacion_rechazada` (`recurso_tipo`
   /// `documento`) abre la verificación de identidad para volver a tomar la
-  /// foto; el resto solo se marca como leído.
+  /// foto; las solicitudes abren por su estado; el resto solo se marca como
+  /// leído.
   static void _abrirDestino(BuildContext context, Notificacion aviso) {
     final destino = aviso.destino;
     if (destino != null &&
         destino.tipo == 'documento' &&
         BotonVerificarIdentidad.disponible(context)) {
       abrirVerificacion(context);
+      return;
+    }
+    // Una solicitud (o su oferta) abre lo que dice su estado hoy; un mensaje
+    // de una persona abre el chat de esa solicitud.
+    if (destino != null &&
+        (destino.tipo == 'solicitud' || destino.tipo == 'oferta')) {
+      unawaited(
+        abrirSolicitudPorEstado(context, destino.id, mensaje: aviso.esMensaje),
+      );
       return;
     }
     if (destino == null || destino.tipo != 'ticket') return;

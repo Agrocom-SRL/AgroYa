@@ -17,6 +17,7 @@ import 'package:agroya/operador/negociacion/presentation/cifras_negociacion.dart
 import 'package:agroya/operador/negociacion/presentation/mis_ofertas_cubit.dart';
 import 'package:agroya/operador/negociacion/presentation/negociacion_pantalla.dart';
 import 'package:agroya/operador/negociacion/presentation/piezas_mercado.dart';
+import 'package:agroya/operador/negociacion/presentation/refresco_por_bus.dart';
 
 /// La pestaña «Ofertas» (pantalla 16): una tarjeta por negociación con lo
 /// último que pidió el cliente y lo último que ofreciste. La que espera tu
@@ -35,7 +36,12 @@ class MisOfertasPantalla extends StatelessWidget {
       create: (context) =>
           MisOfertasCubit(context.read<NegociacionRepositorio>(), l10n)
             ..cargar(),
-      child: MisOfertasVista(alIrAlMapa: alIrAlMapa),
+      child: Builder(
+        builder: (context) => RefrescoPorBus(
+          alRefrescar: context.read<MisOfertasCubit>().cargar,
+          child: MisOfertasVista(alIrAlMapa: alIrAlMapa),
+        ),
+      ),
     );
   }
 }

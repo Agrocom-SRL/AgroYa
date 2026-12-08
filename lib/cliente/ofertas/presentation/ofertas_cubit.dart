@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../../nucleo/marketplace/dominio/dominio.dart';
+import '../../solicitudes/domain/destino_cliente.dart';
 import '../../solicitudes/domain/solicitud.dart';
 import '../../solicitudes/domain/solicitudes_repositorio.dart';
 import '../domain/comparador_ofertas.dart';
@@ -116,30 +117,23 @@ const _igual = Object();
 /// contraofertar, rechazar). El servidor decide si cada acción procede; ante
 /// un `409` el cubit recarga y lo explica (ADR 0016).
 ///
-/// Con [intervalo] vuelve a leer las ofertas cada tanto mientras la pantalla
-/// está abierta: llegan ofertas nuevas sin que el cliente tenga que tirar de
-/// la pantalla.
+/// La pantalla lo recarga cuando el bus de cambios avisa: llegan ofertas
+/// nuevas sin que el cliente tenga que tirar de la pantalla.
 class OfertasCubit extends Cubit<OfertasEstado> {
   OfertasCubit({
     required OfertasRepositorio ofertas,
     required SolicitudesRepositorio solicitudes,
     required this.solicitudId,
-    Duration? intervalo = const Duration(seconds: 20),
     Uuid? uuid,
   }) : _ofertas = ofertas,
        _solicitudes = solicitudes,
        _uuid = uuid ?? const Uuid(),
-       super(const OfertasEstado(fase: FaseOfertas.cargando)) {
-    if (intervalo != null) {
-      _temporizador = Timer.periodic(intervalo, (_) => unawaited(_leer()));
-    }
-  }
+       super(const OfertasEstado(fase: FaseOfertas.cargando));
 
   final OfertasRepositorio _ofertas;
   final SolicitudesRepositorio _solicitudes;
   final String solicitudId;
   final Uuid _uuid;
-  Timer? _temporizador;
 
   /// Una clave por contraoferta que se está escribiendo: un reintento tras
   /// perder la respuesta crea una sola oferta (ADR 0016).
@@ -194,6 +188,11 @@ class OfertasCubit extends Cubit<OfertasEstado> {
           sinConexion: false,
           aviso: llegoNueva ? AvisoOfertas.nuevaOferta : state.aviso,
           mensajeAviso: llegoNueva ? null : state.mensajeAviso,
+          // Si el servidor ya la adjudicó (la aceptó el operador), la
+          // pantalla lleva al seguimiento sin esperar una acción local.
+          adjudicada:
+              state.adjudicada ||
+              pantallaDeSolicitud(solicitud) == PantallaDestino.seguimiento,
         ),
       );
     } on Object catch (e) {
@@ -317,11 +316,5 @@ class OfertasCubit extends Cubit<OfertasEstado> {
         ),
       );
     }
-  }
-
-  @override
-  Future<void> close() {
-    _temporizador?.cancel();
-    return super.close();
   }
 }

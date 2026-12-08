@@ -141,4 +141,10 @@ class Contrato {
 abstract interface class ContratosRepositorio {
   /// Del más reciente al más antiguo, tal como los ordena el servidor.
   Future<List<Contrato>> listar();
+
+  /// El trabajo de la solicitud [solicitudId], o `null` si no es del
+  /// proveedor. Hoy se resuelve sobre la lista; cuando la API publique
+  /// `GET /api/proveedores/mi/servicios/{id}` se cambia solo la
+  /// implementación de red.
+  Future<Contrato?> trabajoPorSolicitud(int solicitudId);
 }

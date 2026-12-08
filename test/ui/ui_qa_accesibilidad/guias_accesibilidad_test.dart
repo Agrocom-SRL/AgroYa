@@ -94,21 +94,15 @@ void main() {
   // Las pantallas que se abren desde la lista: comparar ofertas, el detalle,
   // el seguimiento y el chat, con las mismas guías.
   final pantallas = <String, Widget Function()>{
-    'ofertas': () => OfertasPantalla(
-      solicitudId: '4101',
-      reloj: () => ahoraDePrueba,
-      intervalo: null,
-    ),
+    'ofertas': () =>
+        OfertasPantalla(solicitudId: '4101', reloj: () => ahoraDePrueba),
     'detalle con ofertas': () =>
         const SolicitudDetallePantalla(solicitudId: '4101'),
     'detalle finalizada': () =>
         const SolicitudDetallePantalla(solicitudId: '4103'),
-    'seguimiento': () => SeguimientoPantalla(
-      solicitudId: '4102',
-      reloj: () => ahoraDePrueba,
-      intervalo: null,
-    ),
-    'chat': () => ChatPantalla(solicitudId: '4102', intervalo: null),
+    'seguimiento': () =>
+        SeguimientoPantalla(solicitudId: '4102', reloj: () => ahoraDePrueba),
+    'chat': () => ChatPantalla(solicitudId: '4102'),
   };
   for (final MapEntry(key: nombre, value: pantalla) in pantallas.entries) {
     for (final v in Variante.matriz) {

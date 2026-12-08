@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:agroya/nucleo/notificaciones/domain/aviso.dart';
 import 'package:agroya/nucleo/notificaciones/domain/canal_aviso.dart';
+import 'package:agroya/nucleo/notificaciones/domain/destino_aviso.dart';
 import 'package:agroya/nucleo/notificaciones/domain/preferencias_canales.dart';
 import 'package:agroya/nucleo/notificaciones/domain/presentador_avisos.dart';
 import 'package:agroya/nucleo/notificaciones/notificador_local.dart';
@@ -93,6 +94,36 @@ void main() {
     expect(notificador.mostradas, isEmpty);
   });
 
+  test('la carga lleva el tipo y el estado del aviso', () async {
+    final p = crear();
+    await p.presentar(_bandeja([_aviso(1, 'mensaje_nuevo')]));
+    await p.presentar(
+      _bandeja([
+        _aviso(1, 'mensaje_nuevo'),
+        Aviso(
+          id: 5,
+          tipo: 'solicitud_adjudicada',
+          titulo: 'Adjudicada',
+          recursoTipo: 'solicitud',
+          recursoId: 7,
+          leida: false,
+          creadaEn: DateTime(2026, 11, 27, 9),
+          estado: 'adjudicada',
+        ),
+      ]),
+    );
+    final carga = notificador.mostradas.single.carga;
+    expect(
+      DestinoAviso.deCarga(carga),
+      const DestinoAviso(
+        'solicitud',
+        7,
+        tipoDeAviso: 'solicitud_adjudicada',
+        estado: 'adjudicada',
+      ),
+    );
+  });
+
   test('presenta lo nuevo sin leer, en su canal y con su carga', () async {
     final p = crear();
     await p.presentar(_bandeja([_aviso(1, 'mensaje_nuevo')]));
@@ -108,7 +139,10 @@ void main() {
     expect(m.id, 2);
     expect(m.canal, CanalAviso.ofertas);
     expect(m.cuerpo, 'Texto 2');
-    expect(m.carga, 'solicitud:42');
+    expect(m.carga, 'solicitud:42?t=oferta_recibida');
+    final destino = DestinoAviso.deCarga(m.carga)!;
+    expect(destino.tipoDeAviso, 'oferta_recibida');
+    expect(destino.esMensaje, isFalse);
   });
 
   test('no repite un aviso ya presentado', () async {

@@ -12,7 +12,7 @@ import 'package:agroya/operador/cuenta/domain/cuenta_proveedor.dart';
 import 'package:agroya/operador/negociacion/domain/avisador_solicitudes.dart';
 import 'package:agroya/operador/negociacion/domain/negociacion.dart';
 import 'package:agroya/operador/negociacion/domain/negociacion_repositorios.dart';
-import 'package:agroya/nucleo/notificaciones/domain/puente_en_vivo.dart';
+import 'package:agroya/nucleo/notificaciones/domain/bus_de_cambios.dart';
 import 'package:agroya/nucleo/notificaciones/domain/revisor_avisos.dart';
 
 /// Algo que el operador debe ver ya, con la app al frente.
@@ -59,7 +59,7 @@ class AlertasEnVivoCubit extends Cubit<AlertasEstado> {
     required MercadoRepositorio mercado,
     required BandejaRepositorio bandeja,
     required SolicitudesVistasStore vistas,
-    required PuenteEnVivo puente,
+    required BusDeCambios puente,
     PresentadorAvisos? presentador,
     NotificadorLocal? notificador,
     ControlNotificaciones? control,
@@ -72,7 +72,7 @@ class AlertasEnVivoCubit extends Cubit<AlertasEstado> {
            : RevisorAvisos(
                bandeja: bandeja,
                presentador: presentador,
-               puente: puente,
+               bus: puente,
              ),
        _notificador = notificador,
        _control = control,

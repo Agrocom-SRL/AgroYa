@@ -83,26 +83,20 @@ const _igual = Object();
 
 /// Chat entre el cliente y el operador adjudicado. Texto solamente: las fotos
 /// viajan como evidencia de avance. El cliente escribe en línea; la lectura
-/// es por cursor con sondeo corto mientras el chat está abierto
-/// (cada [intervalo]; ADR 0017).
+/// es por cursor; la pantalla vuelve a leer cuando el bus de cambios avisa de
+/// un mensaje nuevo o la app vuelve a primer plano.
 class ChatCubit extends Cubit<ChatEstado> {
   ChatCubit({
     required ChatRepositorio repositorio,
     required this.solicitudId,
-    Duration? intervalo = const Duration(seconds: 5),
     Uuid? uuid,
   }) : _repositorio = repositorio,
        _uuid = uuid ?? const Uuid(),
-       super(const ChatEstado(fase: FaseChat.cargando)) {
-    if (intervalo != null) {
-      _temporizador = Timer.periodic(intervalo, (_) => unawaited(_leer()));
-    }
-  }
+       super(const ChatEstado(fase: FaseChat.cargando));
 
   final ChatRepositorio _repositorio;
   final String solicitudId;
   final Uuid _uuid;
-  Timer? _temporizador;
   var _leyendo = false;
 
   /// Clave del mensaje que se está enviando: un reintento tras perder la
@@ -119,7 +113,7 @@ class ChatCubit extends Cubit<ChatEstado> {
     await _leer();
   }
 
-  /// Vuelve a leer los mensajes nuevos (el sondeo y deslizar para actualizar).
+  /// Vuelve a leer los mensajes nuevos (el bus de cambios y deslizar para actualizar).
   Future<void> actualizar() => _leer();
 
   Future<void> _leer() async {
@@ -324,11 +318,5 @@ class ChatCubit extends Cubit<ChatEstado> {
       }
     }
     return false;
-  }
-
-  @override
-  Future<void> close() {
-    _temporizador?.cancel();
-    return super.close();
   }
 }
