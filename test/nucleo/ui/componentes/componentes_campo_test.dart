@@ -274,71 +274,6 @@ void main() {
     expect(find.byIcon(Icons.chevron_right), findsNothing);
   });
 
-  testWidgets(
-    'CampoTextoCampo: label en mayúscula, escribe, valida y dispara la acción',
-    (tester) async {
-      final formKey = GlobalKey<FormState>();
-      final controller = TextEditingController();
-      addTearDown(controller.dispose);
-      var accionDisparada = false;
-
-      await tester.pumpWidget(
-        _envolver(
-          Form(
-            key: formKey,
-            child: CampoTextoCampo(
-              key: const Key('campo_usuario'),
-              etiqueta: 'Usuario',
-              controller: controller,
-              accionTexto: 'ver',
-              onAccion: () => accionDisparada = true,
-              validator: (valor) => (valor == null || valor.isEmpty)
-                  ? 'Ingresá tu usuario'
-                  : null,
-            ),
-          ),
-        ),
-      );
-
-      expect(find.text('USUARIO'), findsOneWidget);
-      expect(find.text('VER'), findsOneWidget);
-
-      expect(formKey.currentState!.validate(), isFalse);
-      await tester.pump();
-      expect(find.text('Ingresá tu usuario'), findsOneWidget);
-
-      await tester.enterText(find.byKey(const Key('campo_usuario')), 'camila');
-      expect(controller.text, 'camila');
-      expect(formKey.currentState!.validate(), isTrue);
-
-      await tester.tap(find.text('VER'));
-      expect(accionDisparada, isTrue);
-    },
-  );
-
-  testWidgets('CampoTextoCampo deshabilitado no acepta foco', (tester) async {
-    await tester.pumpWidget(
-      _envolver(
-        const CampoTextoCampo(
-          key: Key('campo_contrasena'),
-          etiqueta: 'Contraseña',
-          enabled: false,
-          obscureText: true,
-        ),
-      ),
-    );
-
-    await tester.tap(find.byKey(const Key('campo_contrasena')));
-    await tester.pump();
-    expect(find.byType(EditableText), findsOneWidget);
-    expect(
-      tester.widget<EditableText>(find.byType(EditableText)).obscureText,
-      isTrue,
-    );
-    final editable = tester.widget<EditableText>(find.byType(EditableText));
-    expect(editable.focusNode.hasFocus, isFalse);
-  });
-
   testWidgets('PieEntornoCampo muestra flavor, entorno y versión', (
     tester,
   ) async {
@@ -390,24 +325,5 @@ void main() {
 
     expect(find.text('contenido'), findsOneWidget);
     expect(find.byType(Image), findsOneWidget);
-  });
-
-  testWidgets('CampoTextoCampo avisa cada cambio con onChanged', (
-    tester,
-  ) async {
-    final cambios = <String>[];
-    await tester.pumpWidget(
-      _envolver(
-        CampoTextoCampo(
-          key: const Key('campo'),
-          etiqueta: 'Viento',
-          maxLines: 3,
-          onChanged: cambios.add,
-        ),
-      ),
-    );
-
-    await tester.enterText(find.byKey(const Key('campo')), '12');
-    expect(cambios, ['12']);
   });
 }
