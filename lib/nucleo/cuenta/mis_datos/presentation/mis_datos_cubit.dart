@@ -3,7 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../marketplace/dominio/falla.dart';
 import '../domain/mis_datos.dart';
 
-enum FaseMisDatos { cargando, listo, error }
+enum FaseMisDatos { cargando, listo, error, enEliminacion }
 
 class EstadoMisDatos {
   const EstadoMisDatos({
@@ -32,6 +32,10 @@ class MisDatosCubit extends Cubit<EstadoMisDatos> {
       emit(EstadoMisDatos(fase: FaseMisDatos.listo, datos: datos));
     } on Object catch (e) {
       if (isClosed) return;
+      if (e is OperacionRechazada && e.motivo == 'cuenta_en_eliminacion') {
+        emit(const EstadoMisDatos(fase: FaseMisDatos.enEliminacion));
+        return;
+      }
       emit(
         EstadoMisDatos(fase: FaseMisDatos.error, sinConexion: e is SinConexion),
       );

@@ -12,7 +12,6 @@ import 'package:agroya/l10n/app_localizations.dart';
 import 'package:agroya/nucleo/cuenta/datos/data/datos_personales_red.dart';
 import 'package:agroya/nucleo/cuenta/datos/domain/datos_personales_repositorio.dart';
 import 'package:agroya/nucleo/cuenta/mis_datos/domain/mis_datos.dart';
-import 'package:agroya/nucleo/marketplace/demo/datos_demo.dart';
 import 'package:agroya/nucleo/marketplace/dominio/falla.dart';
 import 'package:agroya/nucleo/ui/paleta_campo.dart';
 import 'package:agroya/nucleo/ui/tema_campo.dart';
@@ -118,9 +117,14 @@ void main() {
         const MisDatosClientePantalla(),
         modo: ModoVisualCampo.claro,
         repos: _repos(MisDatosClienteDemo()),
+        tamano: const Size(412, 2400),
       );
       expect(find.text('Mis datos'), findsOneWidget);
-      expect(find.text(DatosDemo.clienteNombre), findsOneWidget);
+      expect(find.text('Hugo'), findsOneWidget);
+      expect(find.text('Antelo Vaca'), findsOneWidget);
+      expect(find.text('Cédula de identidad'), findsOneWidget);
+      expect(find.text('hugo.antelo@example.com'), findsOneWidget);
+      expect(find.text('15 de septiembre de 2026'), findsOneWidget);
       expect(find.text('+591 7712 3456'), findsOneWidget);
       expect(find.text('Aprobada: ya puedes operar'), findsOneWidget);
       expect(find.byIcon(Icons.lock_outline_rounded), findsWidgets);
@@ -138,6 +142,31 @@ void main() {
       );
       expect(find.textContaining('En revisión'), findsOneWidget);
       expect(find.text('Sin registrar'), findsWidgets);
+    });
+
+    testWidgets('cuenta en eliminación: estado propio con salida', (t) async {
+      await _montar(
+        t,
+        const MisDatosClientePantalla(),
+        modo: ModoVisualCampo.claro,
+        repos: _repos(
+          _ClienteFalso(
+            () => Future.error(
+              const OperacionRechazada(
+                'x',
+                codigo: 403,
+                motivo: 'cuenta_en_eliminacion',
+              ),
+            ),
+          ),
+        ),
+      );
+      expect(
+        find.text('Tu cuenta está en proceso de eliminación'),
+        findsOneWidget,
+      );
+      expect(find.byKey(const Key('mis-datos-eliminacion-salir')), findsOne);
+      expect(find.text('No pudimos cargar tus datos'), findsNothing);
     });
 
     testWidgets('error con reintento y sin red', (t) async {
@@ -170,11 +199,14 @@ void main() {
         const MisDatosProveedorPantalla(),
         modo: ModoVisualCampo.oscuro,
         repos: _repos(MisDatosProveedorDemo()),
+        tamano: const Size(412, 2400),
       );
+      expect(find.text('Rodrigo'), findsOneWidget);
       expect(find.text('Mamani Agroservicios'), findsWidgets);
       expect(find.text('Operador independiente'), findsOneWidget);
       expect(find.text('4587123 SC'), findsOneWidget);
-      expect(find.text('02/10/2026'), findsOneWidget);
+      expect(find.text('2 de octubre de 2026'), findsOneWidget);
+      expect(find.text('Titular'), findsOneWidget);
     });
 
     testWidgets('cuenta sin aprobar: la página abre igual', (t) async {

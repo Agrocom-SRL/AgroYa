@@ -7984,4 +7984,50 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get clienteAlarmaAhoraNo => 'Ahora no';
+
+  @override
+  String get misDatosTitulo => 'Mis datos';
+
+  @override
+  String get misDatosVolver => 'Volver';
+
+  @override
+  String get misDatosErrorTitulo => 'No pudimos cargar tus datos';
+
+  @override
+  String get misDatosErrorSinConexion =>
+      'Sin conexión. Revisa tu señal y vuelve a intentarlo.';
+
+  @override
+  String get misDatosErrorDetalle => 'Vuelve a intentarlo en unos segundos.';
+
+  @override
+  String get misDatosEliminacionTitulo =>
+      'Tu cuenta está en proceso de eliminación';
+
+  @override
+  String get misDatosEliminacionDetalle =>
+      'Por eso no mostramos tus datos. Si fue un error, escríbenos desde Ayuda y soporte antes de que se cumplan los 7 días.';
+
+  @override
+  String get misDatosEliminacionSalida => 'Volver';
+
+  @override
+  String get misDatosEditarPerfil => 'Editar perfil';
+
+  @override
+  String get misDatosSinEdicion =>
+      'Editar el perfil todavía no está disponible para tu cuenta. Si un dato está mal, escríbenos desde Ayuda y soporte.';
+
+  @override
+  String get misDatosFilaTitulo => 'Mis datos';
+
+  @override
+  String get misDatosFilaDetalle => 'Lo que tu cuenta tiene registrado';
+
+  @override
+  String get datoSinRegistrar => 'Sin registrar';
+
+  @override
+  String get datoNoEditable => 'No editable';
 }
