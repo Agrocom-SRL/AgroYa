@@ -19,6 +19,8 @@ class BandejaEstado {
     this.refrescando = false,
     this.cargandoMas = false,
     this.errorPagina,
+    this.marcando = false,
+    this.falloMarcar,
   });
 
   final FaseBandeja fase;
@@ -37,6 +39,12 @@ class BandejaEstado {
   /// Mensaje si falló la página que seguía (lo cargado se conserva).
   final FalloPagina? errorPagina;
 
+  /// Marcando todas como leídas contra el servidor.
+  final bool marcando;
+
+  /// Falló «Marcar todas como leídas» (se muestra una vez y se limpia).
+  final FalloPagina? falloMarcar;
+
   bool get hayMas => bandeja.hayMas;
 
   List<Aviso> get visibles => bandeja.delCanal(canal);
@@ -50,6 +58,8 @@ class BandejaEstado {
     bool? refrescando,
     bool? cargandoMas,
     FalloPagina? Function()? errorPagina,
+    bool? marcando,
+    FalloPagina? Function()? falloMarcar,
   }) => BandejaEstado(
     fase: fase ?? this.fase,
     bandeja: bandeja ?? this.bandeja,
@@ -58,6 +68,8 @@ class BandejaEstado {
     refrescando: refrescando ?? this.refrescando,
     cargandoMas: cargandoMas ?? this.cargandoMas,
     errorPagina: errorPagina != null ? errorPagina() : this.errorPagina,
+    marcando: marcando ?? this.marcando,
+    falloMarcar: falloMarcar != null ? falloMarcar() : this.falloMarcar,
   );
 }
 
@@ -178,5 +190,40 @@ class BandejaCubit extends Cubit<BandejaEstado> {
     } on FallaMarketplace {
       // No se interrumpe a la persona: lo confirmará la próxima lectura.
     }
+  }
+
+  /// «Marcar todas como leídas»: el contrato solo tiene marcar una, así que
+  /// se confirma con el servidor aviso por aviso (los cargados y sin leer) y
+  /// cada uno se ve leído al confirmarse. Si una falla se detiene, deja el
+  /// resto sin leer y avisa con [BandejaEstado.falloMarcar]; no se encola.
+  Future<void> marcarTodasLeidas() async {
+    if (state.fase != FaseBandeja.lista ||
+        state.marcando ||
+        state.noLeidas == 0) {
+      return;
+    }
+    emit(state.copiarCon(marcando: true, falloMarcar: () => null));
+    for (final aviso in [
+      for (final a in state.bandeja.avisos)
+        if (!a.leida) a,
+    ]) {
+      try {
+        await _repositorio.marcarLeida(aviso.id);
+      } on FallaMarketplace catch (e) {
+        if (isClosed) return;
+        emit(
+          state.copiarCon(
+            marcando: false,
+            falloMarcar: () => e is SinConexion
+                ? FalloPagina.sinConexion
+                : FalloPagina.general,
+          ),
+        );
+        return;
+      }
+      if (isClosed) return;
+      emit(state.copiarCon(bandeja: state.bandeja.conLeida(aviso.id)));
+    }
+    if (!isClosed) emit(state.copiarCon(marcando: false));
   }
 }

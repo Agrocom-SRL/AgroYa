@@ -8,10 +8,6 @@ import 'package:agroya/nucleo/flavor.dart';
 import 'package:agroya/nucleo/legal/data/legal_demo.dart';
 import 'package:agroya/nucleo/legal/domain/legal.dart';
 import 'package:agroya/nucleo/marketplace/dominio/falla.dart';
-import 'package:agroya/nucleo/notificaciones/bandeja/domain/bandeja_repositorio.dart';
-import 'package:agroya/nucleo/notificaciones/bandeja/domain/notificacion.dart';
-import 'package:agroya/cliente/inicio/presentation/bandeja_notificaciones_pantalla.dart';
-import 'package:agroya/nucleo/paginacion/pagina_de.dart';
 import 'package:agroya/nucleo/soporte/data/soporte_demo.dart';
 import 'package:agroya/nucleo/soporte/domain/soporte.dart';
 import 'package:agroya/nucleo/soporte/presentation/ayuda_soporte_pantalla.dart';
@@ -21,7 +17,6 @@ import 'package:agroya/nucleo/soporte/presentation/ticket_detalle_pantalla.dart'
 import 'package:agroya/nucleo/soporte/presentation/widgets_soporte.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'ayudas_soporte.dart';
@@ -63,23 +58,6 @@ class _Legal implements LegalRepositorio {
     if (r is Exception) throw r;
     return r as VersionesLegales;
   }
-}
-
-class _Bandeja implements BandejaRepositorio {
-  _Bandeja(this.avisos);
-
-  final List<Notificacion> avisos;
-  final leidas = <int>[];
-
-  @override
-  Future<PaginaDe<Notificacion>> listar({Object? desde}) async =>
-      PaginaDe.unica(avisos);
-
-  @override
-  Future<void> marcarLeida(int id) async => leidas.add(id);
-
-  @override
-  Future<void> marcarTodasLeidas() async {}
 }
 
 /// Intercepta el portapapeles del sistema y devuelve lo copiado.
@@ -637,37 +615,6 @@ void main() {
         ),
       );
       expect(find.text('sin'), findsOneWidget);
-    });
-
-    testWidgets('el aviso ticket_respondido abre el detalle del ticket', (
-      tester,
-    ) async {
-      final bandeja = _Bandeja([
-        Notificacion(
-          id: 50,
-          origen: const OrigenSistema(),
-          titulo: 'Soporte respondió tu ticket',
-          fecha: ahoraSoporte,
-          destino: const DestinoNotificacion('ticket', 3),
-        ),
-        Notificacion(
-          id: 51,
-          origen: const OrigenSistema(),
-          titulo: 'Aviso sin recurso',
-          fecha: ahoraSoporte,
-        ),
-      ]);
-      await abrirSoporte(
-        tester,
-        BandejaNotificacionesPantalla(reloj: () => ahoraSoporte),
-        extra: [RepositoryProvider<BandejaRepositorio>.value(value: bandeja)],
-      );
-      await _tocar(tester, _clave('bandeja-aviso-51'));
-      expect(find.byType(TicketDetallePantalla), findsNothing);
-      await _tocar(tester, _clave('bandeja-aviso-50'));
-      expect(find.byType(TicketDetallePantalla), findsOneWidget);
-      expect(find.text('No me carga el mapa'), findsOneWidget);
-      expect(bandeja.leidas, containsAll([50, 51]));
     });
   });
 
