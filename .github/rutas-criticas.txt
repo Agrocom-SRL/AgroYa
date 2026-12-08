@@ -45,9 +45,6 @@ lib/nucleo/notificaciones/push/token_push_store.dart
 lib/nucleo/api/api_client.dart
 lib/nucleo/api/interceptores/
 
-# Base local
-lib/nucleo/db/
-
 # Política y documentación de seguridad
 SECURITY.md
 docs/seguridad/

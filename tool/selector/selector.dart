@@ -18,7 +18,6 @@ const List<String> pruebasHumo = [
 /// Prefijos de ruta que, al cambiar, obligan a correr toda la suite.
 const List<String> prefijosCorreTodo = [
   'config/',
-  'lib/nucleo/db/',
   '.github/',
   'bin/',
   'tool/',

@@ -13,10 +13,9 @@ import 'grafo_importaciones.dart';
 
 /// Archivos de `nucleo/` que solo usa una app (deuda conocida, ADR 0033).
 /// El operador y lo exclusivo del cliente ya se movieron a sus carpetas; lo
-/// que queda es la base local (se retira con `drift`), y ubicación y permisos,
+/// que queda es ubicación y permisos,
 /// que las dos apps deben usar (el cliente aún no los cablea).
 const _pendientesDeMover = <String>[
-  'nucleo/db/database.dart',
   'nucleo/marketplace/ui/aparicion_marketplace.dart',
   'nucleo/permisos/presentation/hoja_permiso.dart',
   'nucleo/permisos/presentation/textos_permiso.dart',
