@@ -4,8 +4,8 @@ import 'package:agroya/nucleo/notificaciones/data/bandeja_red.dart';
 import 'package:agroya/nucleo/notificaciones/domain/aviso.dart';
 import 'package:agroya/nucleo/notificaciones/domain/canal_aviso.dart';
 import 'package:agroya/nucleo/notificaciones/domain/preferencias_canales.dart';
-import 'package:agroya/operador/negociacion/presentation/bandeja_cubit.dart';
-import 'package:agroya/operador/negociacion/presentation/bandeja_pantalla.dart';
+import 'package:agroya/nucleo/notificaciones/bandeja/presentation/bandeja_avisos_pantalla.dart';
+import 'package:agroya/nucleo/notificaciones/presentation/bandeja_cubit.dart';
 import 'package:agroya/operador/negociacion/presentation/campana_avisos.dart';
 import 'package:agroya/nucleo/notificaciones/presentation/canales_pantalla.dart';
 import 'package:agroya/nucleo/ui/componentes/cabecera_verde_campo.dart';
@@ -86,7 +86,10 @@ Widget _bandeja(BandejaRepositorio repo, {void Function(Aviso)? alAbrir}) =>
     _app(
       BlocProvider(
         create: (_) => BandejaCubit(repo)..cargar(),
-        child: BandejaPantalla(alAbrir: alAbrir, reloj: () => DateTime.now()),
+        child: BandejaAvisosPantalla(
+          alAbrir: alAbrir,
+          reloj: () => DateTime.now(),
+        ),
       ),
     );
 
@@ -165,9 +168,8 @@ void main() {
       find.descendant(of: grupo, matching: find.byType(ContadorCampo)),
     );
     expect(contador.tono, TonoContador.aviso);
-    // Solo el aviso sin leer lo dice (además del punto ámbar y la negrita).
-    expect(find.bySemanticsLabel(RegExp(r'Sin leer$')), findsOneWidget);
-    expect(find.bySemanticsLabel(RegExp(r'Leída$')), findsOneWidget);
+    // Solo el aviso sin leer lo dice, al inicio («Sin leer. <título>...»).
+    expect(find.bySemanticsLabel(RegExp(r'^Sin leer\. ')), findsOneWidget);
   });
 
   testWidgets('un grupo filtra por canal', (tester) async {
@@ -263,7 +265,7 @@ void main() {
       _app(
         BlocProvider.value(
           value: cubit..cargar(),
-          child: BandejaPantalla(reloj: () => DateTime.now()),
+          child: BandejaAvisosPantalla(reloj: () => DateTime.now()),
         ),
       ),
     );

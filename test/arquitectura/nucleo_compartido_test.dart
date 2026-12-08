@@ -16,7 +16,6 @@ import 'grafo_importaciones.dart';
 /// que queda es ubicación y permisos,
 /// que las dos apps deben usar (el cliente aún no los cablea).
 const _pendientesDeMover = <String>[
-  'nucleo/marketplace/ui/aparicion_marketplace.dart',
   'nucleo/ubicacion/data/buscador_lugares_asset.dart',
   'nucleo/ubicacion/data/licencia_lugares.dart',
   'nucleo/ubicacion/domain/buscador_lugares.dart',

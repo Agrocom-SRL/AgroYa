@@ -8,9 +8,9 @@ import 'package:agroya/nucleo/notificaciones/domain/aviso.dart';
 import 'package:agroya/nucleo/notificaciones/domain/avisos_de_la_cuenta.dart';
 import 'package:agroya/nucleo/notificaciones/domain/presentador_avisos.dart';
 import 'package:agroya/nucleo/notificaciones/domain/bus_de_cambios.dart';
-import 'package:agroya/operador/negociacion/presentation/bandeja_cubit.dart';
+import 'package:agroya/nucleo/notificaciones/bandeja/presentation/bandeja_avisos_pantalla.dart';
+import 'package:agroya/nucleo/notificaciones/presentation/bandeja_cubit.dart';
 import 'package:agroya/operador/negociacion/presentation/enrutador_operador.dart';
-import 'package:agroya/operador/negociacion/presentation/bandeja_pantalla.dart';
 
 /// La campana del encabezado: muestra cuántos avisos hay sin leer y abre
 /// «Mis notificaciones». Lee la bandeja al montarse y cada vez que la app
@@ -82,7 +82,7 @@ class _CampanaState extends State<_Campana> with WidgetsBindingObserver {
       MaterialPageRoute<void>(
         builder: (_) => BlocProvider.value(
           value: cubit,
-          child: BandejaPantalla(alAbrir: alAbrir),
+          child: BandejaAvisosPantalla(alAbrir: alAbrir),
         ),
       ),
     );

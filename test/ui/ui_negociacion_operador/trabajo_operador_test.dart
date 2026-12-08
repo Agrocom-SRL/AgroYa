@@ -23,8 +23,8 @@ import 'package:agroya/nucleo/ui/tema_campo.dart';
 import 'package:agroya/operador/negociacion/presentation/solicitud_detalle_pantalla.dart';
 import 'package:agroya/nucleo/notificaciones/data/bandeja_red.dart';
 import 'package:agroya/nucleo/notificaciones/domain/aviso.dart';
-import 'package:agroya/operador/negociacion/presentation/bandeja_cubit.dart';
-import 'package:agroya/operador/negociacion/presentation/bandeja_pantalla.dart';
+import 'package:agroya/nucleo/notificaciones/bandeja/presentation/bandeja_avisos_pantalla.dart';
+import 'package:agroya/nucleo/notificaciones/presentation/bandeja_cubit.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -122,7 +122,7 @@ void main() {
             ),
           ]),
         )..cargar(),
-        child: BandejaPantalla(reloj: relojFijo),
+        child: BandejaAvisosPantalla(reloj: relojFijo),
       ),
       false,
     ),
