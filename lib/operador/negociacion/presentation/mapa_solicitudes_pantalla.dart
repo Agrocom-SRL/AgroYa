@@ -22,6 +22,7 @@ import 'package:agroya/operador/perfil/domain/perfil_repositorio.dart';
 import 'package:agroya/operador/negociacion/di/dependencias_negociacion.dart';
 import 'package:agroya/operador/negociacion/domain/negociacion.dart';
 import 'package:agroya/operador/negociacion/domain/negociacion_repositorios.dart';
+import 'package:agroya/operador/negociacion/presentation/refresco_por_bus.dart';
 import 'package:agroya/operador/negociacion/presentation/mapa_solicitudes.dart';
 import 'package:agroya/operador/negociacion/presentation/mapa_solicitudes_cubit.dart';
 import 'package:agroya/operador/negociacion/presentation/piezas_mercado.dart';
@@ -77,7 +78,12 @@ class MapaSolicitudesPantalla extends StatelessWidget {
           )..cargar(),
         ),
       ],
-      child: MapaSolicitudesVista(reloj: reloj, alVerPerfil: alVerPerfil),
+      child: Builder(
+        builder: (context) => RefrescoPorBus(
+          alRefrescar: context.read<MapaSolicitudesCubit>().refrescar,
+          child: MapaSolicitudesVista(reloj: reloj, alVerPerfil: alVerPerfil),
+        ),
+      ),
     );
   }
 }

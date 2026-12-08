@@ -64,25 +64,18 @@ class ChatEstado {
 }
 
 /// Chat con el cliente de una solicitud adjudicada. Mensajes de texto; se
-/// actualiza cada pocos segundos mientras la pantalla está abierta (sin
-/// servicio en segundo plano). El texto pendiente conserva su
+/// actualiza cuando el bus de cambios avisa de un mensaje nuevo o la app
+/// vuelve a primer plano (sin sondeo ni servicio en segundo plano). El texto pendiente conserva su
 /// `uuid_cliente` entre reintentos: reenviar no duplica el mensaje.
 class ChatCubit extends Cubit<ChatEstado> {
-  ChatCubit(
-    this._repositorio,
-    this.solicitudId,
-    this._l10n, {
-    Uuid? uuid,
-    this.intervalo = const Duration(seconds: 8),
-  }) : _uuid = uuid ?? const Uuid(),
-       super(const ChatEstado());
+  ChatCubit(this._repositorio, this.solicitudId, this._l10n, {Uuid? uuid})
+    : _uuid = uuid ?? const Uuid(),
+      super(const ChatEstado());
 
   final AppLocalizations _l10n;
   final MensajesRepositorio _repositorio;
   final int solicitudId;
   final Uuid _uuid;
-  final Duration intervalo;
-  Timer? _reloj;
   String? _claveEnVuelo;
   String? _textoEnVuelo;
 
@@ -90,11 +83,10 @@ class ChatCubit extends Cubit<ChatEstado> {
   /// sondeo deja de tocar el cursor del principio.
   bool _cargoViejos = false;
 
-  Future<void> iniciar() async {
-    await _actualizar();
-    _reloj?.cancel();
-    _reloj = Timer.periodic(intervalo, (_) => _actualizar());
-  }
+  Future<void> iniciar() => _actualizar();
+
+  /// Vuelve a leer los últimos mensajes cuando el bus avisa de uno nuevo.
+  Future<void> refrescar() => _actualizar();
 
   Future<void> _actualizar() async {
     try {
@@ -216,11 +208,5 @@ class ChatCubit extends Cubit<ChatEstado> {
       }
       return false;
     }
-  }
-
-  @override
-  Future<void> close() {
-    _reloj?.cancel();
-    return super.close();
   }
 }

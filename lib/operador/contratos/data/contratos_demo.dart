@@ -109,4 +109,8 @@ class ContratosDemo implements ContratosRepositorio {
         if (c.id == id) c.copiarCon(estado: EstadoContrato.rescindido) else c,
     ];
   }
+
+  @override
+  Future<Contrato?> trabajoPorSolicitud(int solicitudId) async =>
+      (await listar()).where((c) => c.id == solicitudId).firstOrNull;
 }

@@ -3505,6 +3505,14 @@ class AppLocalizationsEs extends AppLocalizations {
   String get proveedorNegociacionVolver => 'Volver';
 
   @override
+  String get proveedorNegociacionYaNoDisponible =>
+      'Esta solicitud ya no está disponible';
+
+  @override
+  String get proveedorNegociacionYaNoDisponibleDetalle =>
+      'El cliente la cerró o se la dieron a otro operador. Puedes ver otras solicitudes en el mapa.';
+
+  @override
   String get proveedorNegociacionNegociacionConCliente =>
       'Negociación con el cliente';
 
