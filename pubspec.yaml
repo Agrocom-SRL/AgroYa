@@ -22,7 +22,6 @@ dependencies:
   flutter_bloc: ^9.1.1
   flutter_image_compress: ^2.5.1
   flutter_local_notifications: ^22.3.0
-  flutter_map: ^8.3.2
   flutter_secure_storage: ^11.1.0
   # Íconos dedicados del dominio en SVG (ADR 0028): mantenido por el equipo
   # de Flutter (`flutter/packages`), BSD-3, soporta Android/iOS/iPad y no
@@ -33,7 +32,6 @@ dependencies:
   image_picker: ^1.2.1
   intl: ^0.20.3
   local_auth: ^3.0.0
-  latlong2: ^0.9.1
   lottie: ^3.8.2
   package_info_plus: ^10.2.1
   # Carpeta de documentos, solo para borrar el sqlite viejo (flutter/packages, BSD-3).

@@ -976,12 +976,6 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get uiPosicionDelDron => 'Posición del dron';
-
-  @override
-  String get uiOpenstreetmap => 'OpenStreetMap';
-
-  @override
   String componentesRondaSemantica(
     Object ronda,
     Object totalRondas,
@@ -6401,6 +6395,13 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get permisosUbicacionNoDisponible =>
       'No pudimos leer tu ubicación. Vuelve a intentarlo en un lugar abierto o mueve el mapa con el dedo.';
+
+  @override
+  String get mapaNoDisponibleTitulo => 'Mapa no disponible';
+
+  @override
+  String get mapaNoDisponibleDetalle =>
+      'No pudimos mostrar el mapa en este dispositivo. Lo demás sigue funcionando.';
 
   @override
   String get mapaCapaMapa => 'Mapa';

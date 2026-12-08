@@ -12,7 +12,6 @@ import 'package:agroya/operador/negociacion/presentation/chat_pantalla.dart';
 import 'package:agroya/operador/negociacion/presentation/mis_ofertas_pantalla.dart';
 import 'package:agroya/nucleo/marketplace/ui/chip_estado_marketplace.dart';
 import 'package:agroya/nucleo/marketplace/ui/mapa_expandible_campo.dart';
-import 'package:agroya/nucleo/marketplace/ui/mapa_lote.dart';
 import 'package:agroya/nucleo/ui/componentes/boton_primario_campo.dart';
 import 'package:agroya/nucleo/ui/componentes/boton_secundario_campo.dart';
 import 'package:agroya/nucleo/ui/componentes/cabecera_verde_campo.dart';
@@ -64,13 +63,11 @@ void main() {
     bool conScaffold = true,
     EntornoNegociacion? con,
   }) async {
-    ConfiguracionMapa.teselas = false;
     tester.view.physicalSize = tamano * 2;
     tester.view.devicePixelRatio = 2;
     addTearDown(() {
       tester.view.resetPhysicalSize();
       tester.view.resetDevicePixelRatio();
-      ConfiguracionMapa.teselas = true;
     });
     await tester.pumpWidget(
       MaterialApp(

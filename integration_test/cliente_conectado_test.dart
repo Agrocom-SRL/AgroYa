@@ -10,7 +10,6 @@ import 'package:agroya/nucleo/api/api_client.dart';
 import 'package:agroya/nucleo/auth/dispositivo_store.dart';
 import 'package:agroya/nucleo/auth/token_store.dart';
 import 'package:agroya/nucleo/entorno/api_base_url.dart';
-import 'package:agroya/nucleo/marketplace/ui/mapa_lote.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -32,7 +31,6 @@ class _Memoria implements TokenStore, OnboardingStore {
 
 void main() {
   binding;
-  ConfiguracionMapa.teselas = false;
   testWidgets('cliente conectado: ingreso, inicio y servicios reales', (
     t,
   ) async {

@@ -16,4 +16,4 @@ El ADR 0019 eligió `flutter_map` porque no pedía llave de API ni facturación.
 
 - Las teselas dejan de depender de un servidor público sin garantías; el costo es una clave por plataforma y la facturación de Google Cloud.
 - Las frases de otros ADR que dicen «`flutter_map` con teselas abiertas» describen la decisión de beta y se leen con este ADR por encima.
-- Retirar `flutter_map` y `latlong2` es parte del plan por etapas del ADR 0033; mientras el código del respaldo siga en el árbol, no se le agregan pantallas.
+- `flutter_map` y `latlong2` ya se retiraron del código y del `pubspec`. Sin clave, o bajo `flutter test`, cada mapa es la tarjeta «Mapa no disponible» (`MapaNoDisponibleCampo`). Ningún mapa dibuja lotes ni polígonos: solo el marcador de la propiedad que pone el cliente.

@@ -123,8 +123,7 @@ abstract class DibujoMapaGoogle {
   }
 }
 
-/// Pin de un lugar (el ícono `location_on` de los mapas de `flutter_map`):
-/// la punta queda sobre el punto con [ancla], con la sombra suave del texto.
+/// Pin de un lugar (el ícono `location_on`): la punta queda sobre el punto con [ancla], con la sombra suave del texto.
 class PinLugarGoogle implements DibujoMapaGoogle {
   const PinLugarGoogle({
     required this.color,
@@ -179,79 +178,8 @@ class PinLugarGoogle implements DibujoMapaGoogle {
   }
 }
 
-/// Círculo con un ícono al centro (la posición del dron en `MapaLote`):
-/// relleno, anillo y sombra como su versión con widgets.
-class CirculoIconoGoogle implements DibujoMapaGoogle {
-  const CirculoIconoGoogle({
-    required this.icono,
-    required this.relleno,
-    required this.tinta,
-    required this.sombra,
-    this.diametro = 44,
-    this.tamanoIcono = 24,
-    this.anillo = 2,
-  });
-
-  final IconData icono;
-  final Color relleno;
-  final Color tinta;
-  final Color sombra;
-  final double diametro;
-  final double tamanoIcono;
-  final double anillo;
-
-  static const double _margen = 8;
-
-  @override
-  String get clave =>
-      'circulo|${icono.codePoint}|${relleno.toARGB32()}|${tinta.toARGB32()}|'
-      '${sombra.toARGB32()}|$diametro|$tamanoIcono|$anillo';
-
-  @override
-  Future<gm.BitmapDescriptor> pintar(double dpr) {
-    final glifo = TextPainter(
-      text: TextSpan(
-        text: String.fromCharCode(icono.codePoint),
-        style: TextStyle(
-          fontFamily: icono.fontFamily,
-          package: icono.fontPackage,
-          fontSize: tamanoIcono,
-          height: 1,
-          color: tinta,
-        ),
-      ),
-      textDirection: TextDirection.ltr,
-      textScaler: TextScaler.noScaling,
-    )..layout();
-    final lado = diametro + 2 * _margen;
-    return DibujoMapaGoogle.aBitmap(Size.square(lado), dpr, (canvas) {
-      final centro = Offset(lado / 2, lado / 2);
-      final radio = diametro / 2;
-      canvas
-        ..drawCircle(
-          centro,
-          radio,
-          Paint()
-            ..color = sombra
-            ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4),
-        )
-        ..drawCircle(centro, radio, Paint()..color = relleno)
-        ..drawCircle(
-          centro,
-          radio - anillo / 2,
-          Paint()
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = anillo
-            ..color = tinta,
-        );
-      glifo.paint(canvas, centro - Offset(glifo.width / 2, glifo.height / 2));
-    });
-  }
-}
-
 /// El punto «estás aquí» de «Usar mi ubicación»: círculo de 9 en
-/// `rellenoInfo` con anillo de 3 en `superficie` (el mismo de
-/// `CapaMiUbicacionCampo` en `flutter_map`).
+/// `rellenoInfo` con anillo de 3 en `superficie`.
 class PuntoMiUbicacionGoogle implements DibujoMapaGoogle {
   const PuntoMiUbicacionGoogle(this.paleta);
 
@@ -362,8 +290,6 @@ Widget mapaGoogleCampo({
   VoidCallback? alDetenerCamara,
   gm.ArgumentCallback<gm.LatLng>? alTocar,
   Set<gm.Marker> marcadores = const {},
-  Set<gm.Polygon> poligonos = const {},
-  Set<gm.Polyline> lineas = const {},
 }) {
   CapaMapaPreferida.cargar();
   return ColoredBox(
@@ -397,8 +323,8 @@ Widget mapaGoogleCampo({
           indoorViewEnabled: false,
           buildingsEnabled: false,
           trafficEnabled: false,
-          // Interactivo, el mapa se queda con los gestos que empiezan sobre él
-          // (como `flutter_map`); si no, pasan a la lista que lo contiene.
+          // Interactivo, el mapa se queda con los gestos que empiezan sobre él;
+          // si no, pasan a la lista que lo contiene.
           gestureRecognizers: interactivo
               ? {
                   Factory<OneSequenceGestureRecognizer>(
@@ -407,8 +333,6 @@ Widget mapaGoogleCampo({
                 }
               : const {},
           markers: marcadores,
-          polygons: poligonos,
-          polylines: lineas,
         ),
       ),
     ),

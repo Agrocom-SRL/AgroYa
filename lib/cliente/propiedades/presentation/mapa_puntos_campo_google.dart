@@ -26,7 +26,7 @@ class _MapaPuntosGoogleState extends State<_MapaPuntosGoogle>
     with MotorGoogleCampo<_MapaPuntosGoogle> {
   final _bitmaps = CacheBitmapsGoogle();
 
-  static const _zoomMaximo = _MapaPuntosCampoState._zoomMaximo;
+  static const _zoomMaximo = MapaPuntosCampo._zoomMaximo;
 
   @override
   void initState() {

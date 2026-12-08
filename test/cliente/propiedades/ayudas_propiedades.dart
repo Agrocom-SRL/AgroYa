@@ -14,7 +14,9 @@ import 'package:agroya/cliente/solicitar/domain/solicitud_repositorio.dart';
 import 'package:agroya/l10n/app_localizations.dart';
 import 'package:agroya/nucleo/flavor.dart';
 import 'package:agroya/nucleo/marketplace/demo/datos_demo.dart';
-import 'package:agroya/nucleo/marketplace/ui/mapa_lote.dart';
+import 'package:agroya/cliente/propiedades/presentation/mapa_punto_central_campo.dart';
+import 'package:agroya/cliente/propiedades/presentation/mapa_puntos_campo.dart';
+import 'package:agroya/nucleo/marketplace/dominio/geo.dart';
 import 'package:agroya/nucleo/ui/imagenes_campo.dart';
 import 'package:agroya/nucleo/ui/paleta_campo.dart';
 import 'package:agroya/nucleo/ui/tema_campo.dart';
@@ -143,13 +145,12 @@ Future<void> cargarFuentesPropiedades() async {
 }
 
 /// Fija el tamaño lógico de la pantalla, el texto y el movimiento reducido,
-/// y apaga las teselas del mapa.
+/// (el mapa muestra su tarjeta «Mapa no disponible»).
 void prepararPantallaPropiedades(
   WidgetTester tester, {
   Size tamano = const Size(360, 780),
   double escala = 1,
 }) {
-  ConfiguracionMapa.teselas = false;
   tester.view.physicalSize = tamano * 2;
   tester.view.devicePixelRatio = 2;
   final plataforma = tester.platformDispatcher;
@@ -160,7 +161,6 @@ void prepararPantallaPropiedades(
   addTearDown(() {
     tester.view.reset();
     plataforma.clearAllTestValues();
-    ConfiguracionMapa.teselas = true;
   });
 }
 
@@ -229,11 +229,27 @@ Future<void> llevarAPropiedades(WidgetTester tester, Finder objetivo) async {
   await tester.pump();
 }
 
-/// Marca el punto tocando el centro del mapa de «Agregar propiedad»
-/// (paso 1); sin marcarlo, «Usar este punto» sigue desactivado.
-Future<void> marcarPuntoPropiedad(WidgetTester tester) async {
-  await tester.tap(find.byKey(const ValueKey('nueva-propiedad-mapa')));
-  // El mapa espera un instante por si el toque era un doble toque (zoom).
+/// Marca un punto en el mapa de «Agregar propiedad» (paso 1) como lo haría un
+/// toque. Bajo `flutter test` el mapa es la tarjeta «Mapa no disponible» y no
+/// recibe toques: se llama a su `alMarcar`, el mismo camino que toma el toque
+/// sobre Google Maps. Sin marcarlo, «Usar este punto» sigue desactivado.
+Future<void> marcarPuntoPropiedad(
+  WidgetTester tester, {
+  GeoPunto punto = const GeoPunto(-17.2, -62.65),
+}) async {
+  final mapa = tester.widget<MapaPuntoCentralCampo>(
+    find.byKey(const ValueKey('nueva-propiedad-mapa')),
+  );
+  mapa.alMarcar!(punto);
+  await tester.pump(const Duration(milliseconds: 400));
+}
+
+/// Toca el pin de la propiedad [id] en el mapa de Propiedades. Bajo
+/// `flutter test` el mapa es la tarjeta «Mapa no disponible»: se llama a su
+/// `alTocar`, el mismo camino que toma el toque sobre un pin de Google Maps.
+Future<void> tocarPinPropiedad(WidgetTester tester, String id) async {
+  final mapa = tester.widget<MapaPuntosCampo>(find.byType(MapaPuntosCampo));
+  mapa.alTocar!(mapa.puntos.firstWhere((p) => p.id == id));
   await tester.pump(const Duration(milliseconds: 400));
 }
 
