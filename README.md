@@ -88,7 +88,7 @@ La URL base de la API se pasa por build, nunca hardcodeada (ADR 0004). Copia el 
 cp config/env.local.json.example config/env.local.json
 ```
 
-Hay ejemplos para `local`, `staging` y `produccion`. En el simulador de iOS la API local se alcanza por `http://localhost:8000`; en el emulador de Android, por `http://10.0.2.2:8000`. Las claves de Google Maps son secretos fuera del repositorio: ver [`docs/seguridad/claves-google-maps.md`](docs/seguridad/claves-google-maps.md).
+Hay ejemplos para `local`, `staging` y `produccion`. En el simulador de iOS la API local se alcanza por `http://localhost:8000`; en el emulador de Android, por `http://10.0.2.2:8000`. El push (Firebase Messaging) se activa con `FIREBASE_API_KEY`, `FIREBASE_MESSAGING_SENDER_ID` y `FIREBASE_PROJECT_ID`, comunes a las dos apps, más `FIREBASE_APP_ID_CLIENTE` y `FIREBASE_APP_ID_OPERADOR` (cada app toma el suyo del mismo archivo); si a una app le falta alguno de sus valores no hay push y los avisos se ven dentro de la app. Las claves de Google Maps son secretos fuera del repositorio: ver [`docs/seguridad/claves-google-maps.md`](docs/seguridad/claves-google-maps.md).
 
 ## Correr cada flavor
 
