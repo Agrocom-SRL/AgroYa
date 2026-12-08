@@ -4,6 +4,8 @@ import 'package:package_info_plus/package_info_plus.dart';
 
 import 'package:agroya/nucleo/api/api_client.dart';
 import 'package:agroya/nucleo/api/marketplace_http.dart';
+import 'package:agroya/nucleo/envivo/data/fabrica_puente_socket.dart'
+    show armarPuenteSocket;
 import 'package:agroya/nucleo/auth/dispositivo_store.dart';
 import 'package:agroya/nucleo/auth/token_store.dart';
 import 'package:agroya/nucleo/camara/selector_imagen.dart';
@@ -76,6 +78,7 @@ Future<ComposicionProveedor> componerProveedor(Flavor flavor) async {
     seguridad: seguridad,
     legal: LegalRed(api),
     ubicaciones: ubicaciones,
+    crearPuenteSocket: (bus) => armarPuenteSocket(api: api, bus: bus),
   );
 
   return ComposicionProveedor(

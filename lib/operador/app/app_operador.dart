@@ -17,6 +17,7 @@ import 'package:agroya/operador/cuenta/domain/cuenta_proveedor.dart';
 import 'package:agroya/operador/negociacion/di/dependencias_negociacion.dart';
 import 'package:agroya/operador/negociacion/domain/avisador_solicitudes.dart';
 import 'package:agroya/operador/negociacion/domain/negociacion_repositorios.dart';
+import 'package:agroya/nucleo/envivo/domain/puente_socket.dart';
 import 'package:agroya/nucleo/notificaciones/domain/bus_de_cambios.dart';
 import 'package:agroya/operador/negociacion/presentation/alertas_en_vivo_cubit.dart';
 import 'package:agroya/operador/negociacion/presentation/alertas_en_vivo_host.dart';
@@ -137,6 +138,7 @@ class _ShellOperadorState extends State<ShellOperador> {
   /// Solo la app real con cuenta revisa solicitudes y avisos al frente.
   AlertasEnVivoCubit? _alertas;
   ControlNotificaciones? _control;
+  PuenteSocket? _socket;
 
   @override
   void initState() {
@@ -147,6 +149,9 @@ class _ShellOperadorState extends State<ShellOperador> {
     _control = notificador is ControlNotificaciones
         ? notificador as ControlNotificaciones
         : null;
+    // Canal en vivo (si hay configuración): avisa cambios por el bus.
+    _socket = context.read<PuenteSocket?>();
+    unawaited(_socket?.iniciar());
     if (!widget.conCuenta) return;
     // Con sesión se registra el token de push. No bloquea ni falla la
     // entrada.
@@ -170,6 +175,7 @@ class _ShellOperadorState extends State<ShellOperador> {
 
   @override
   void dispose() {
+    unawaited(_socket?.detener());
     unawaited(_alertas?.close());
     _propio?.cerrar();
     super.dispose();

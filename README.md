@@ -111,6 +111,19 @@ cp config/env.local.json.example config/env.local.json
 
 Hay ejemplos para `local`, `staging` y `produccion`. En el simulador de iOS la API local se alcanza por `http://localhost:8000`; en el emulador de Android, por `http://10.0.2.2:8000`. El push (Firebase Messaging) se activa con `FIREBASE_API_KEY`, `FIREBASE_MESSAGING_SENDER_ID` y `FIREBASE_PROJECT_ID`, comunes a las dos apps, más `FIREBASE_APP_ID_CLIENTE` y `FIREBASE_APP_ID_OPERADOR` (cada app toma el suyo del mismo archivo); si a una app le falta alguno de sus valores no hay push y los avisos se ven dentro de la app. Las claves de Google Maps son secretos fuera del repositorio: ver [`docs/seguridad/claves-google-maps.md`](docs/seguridad/claves-google-maps.md).
 
+### Canal en vivo (WebSocket)
+
+Las dos apps abren, con sesión, un canal WebSocket contra Reverb (`private-usuario.{id}`): cada `solicitud.cambio` se publica en el `BusDeCambios` y las pantallas releen por la API. Se configura con `REVERB_APP_KEY`, `REVERB_HOST`, `REVERB_PORT` y `REVERB_SCHEME` (`ws` o `wss`). Sin `REVERB_APP_KEY` el canal queda apagado y la app sigue con su consulta de avisos de siempre. Con el socket conectado esa consulta se espacia de 30 s a 120 s (nunca se apaga) y vuelve a 30 s si el socket cae. Ejemplo para `config/env.local-ios.json` (el archivo vive fuera de git):
+
+```json
+{
+  "REVERB_APP_KEY": "<clave de la app Reverb>",
+  "REVERB_HOST": "localhost",
+  "REVERB_PORT": "8080",
+  "REVERB_SCHEME": "ws"
+}
+```
+
 ## Correr cada flavor
 
 ```

@@ -4,6 +4,10 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../nucleo/api/api_client.dart';
+import '../../nucleo/envivo/data/fabrica_puente_socket.dart'
+    show armarPuenteSocket;
+import '../../nucleo/envivo/domain/puente_socket.dart';
+import '../../nucleo/notificaciones/domain/bus_de_cambios.dart';
 import '../../nucleo/conectividad/data/conectividad_falsa.dart';
 import '../../nucleo/conectividad/data/conectividad_real.dart';
 import '../../nucleo/conectividad/domain/conectividad_servicio.dart';
@@ -142,6 +146,7 @@ class DependenciasCliente {
     LegalRepositorio? legal,
     RegistroPush? registroPush,
     VerificacionRepositorio? verificacion,
+    this.crearPuenteSocket,
   }) : propiedades =
            propiedades ?? PropiedadesDemo(solicitud, latencia: Duration.zero),
        _cultivos = cultivos,
@@ -173,6 +178,7 @@ class DependenciasCliente {
     Duration? latencia,
     SelectorImagen? selectorImagen,
     PreparadorFoto? preparadorFoto,
+    PuenteSocket Function(BusDeCambios bus)? crearPuenteSocket,
   }) {
     almacen ??= AlmacenDemoCliente(respuestasAutomaticas: primerUso);
     final solicitud = latencia == null
@@ -185,6 +191,7 @@ class DependenciasCliente {
         ? PropiedadesDemo(solicitud, almacen: almacen)
         : PropiedadesDemo(solicitud, almacen: almacen, latencia: latencia);
     return DependenciasCliente(
+      crearPuenteSocket: crearPuenteSocket,
       // Sin latencia (la app demo) el operador adjudicado lleva un avatar de
       // relleno en el contrato y el chat; nunca antes de adjudicar.
       solicitudes: solicitudesDemo,
@@ -280,6 +287,7 @@ class DependenciasCliente {
       expiracion.add(null);
     };
     return DependenciasCliente(
+      crearPuenteSocket: (bus) => armarPuenteSocket(api: api, bus: bus),
       solicitudes: SolicitudesRed(http, fuente),
       solicitud: solicitud,
       propiedades: propiedadesRed,
@@ -374,6 +382,10 @@ class DependenciasCliente {
   /// Registra el token de push al entrar y lo retira al salir. Sin
   /// configuración de Firebase (demo, pruebas) no hace nada.
   final RegistroPush registroPush;
+
+  /// Canal en vivo de la sesión; solo la app real lo arma (sin él, demo y
+  /// pruebas siguen con la consulta periódica).
+  final PuenteSocket Function(BusDeCambios bus)? crearPuenteSocket;
 
   /// La bandeja «Mis notificaciones» y su presentación local; sin él, la app
   /// no muestra la campana.
