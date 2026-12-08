@@ -13,7 +13,12 @@
 /// (lee `lib/l10n/app_es.arb` del disco, sin importarlo: el grafo de imports
 /// no la alcanza, y un texto prohibido deja roto `develop`).
 const List<String> pruebasHumo = [
+  // Todas las de test/arquitectura/: recorren lib/ en disco (carpetas e
+  // imports) sin importarlo, así que el grafo de imports no las alcanza.
+  'test/arquitectura/estructura_flavors_test.dart',
   'test/arquitectura/importaciones_test.dart',
+  'test/arquitectura/nucleo_compartido_test.dart',
+  'test/arquitectura/reglas_flavors_test.dart',
   'test/tool/selector_test.dart',
   'test/nucleo/l10n/redaccion_neutra_test.dart',
 ];

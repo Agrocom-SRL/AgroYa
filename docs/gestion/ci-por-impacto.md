@@ -31,7 +31,7 @@ Un cambio en un archivo de prueba corre esa prueba. Un cambio solo en documentac
 
 La regla: el cierre inverso alcanza la raíz pero solo sigue hacia las pruebas que la importan si el archivo cambiado es la propia raíz o ella lo importa directamente (cambió su cableado: una pantalla que monta, el router, el DI). Un widget a dos o más saltos corre las pruebas de su función (las que lo importan directa o transitivamente sin pasar por la raíz) y no las de app completa. Las pruebas de app completa corren en el PR a `master`, con `full-ci` y de noche.
 
-Medición (pruebas seleccionadas, incluido el humo de 2 de entonces; hoy el humo es de 3): `mapa_con_hoja_campo.dart` 19 -> 12; `secciones_cuenta_perfil.dart` 18 -> 11.
+Medición (pruebas seleccionadas, incluido el humo de 2 de entonces; hoy el humo es de 6): `mapa_con_hoja_campo.dart` 19 -> 12; `secciones_cuenta_perfil.dart` 18 -> 11.
 
 ### Goldens, imágenes y textos de l10n
 
@@ -47,8 +47,13 @@ Un cambio de UI trae así solo su prueba y sus goldens. Quien actualiza goldens 
 ### Humo mínimo (corre siempre)
 
 - `test/arquitectura/importaciones_test.dart`: reglas de importación (`nucleo/` no depende de `features/` y `cliente/` no se mezcla con `operador/`).
+- `test/arquitectura/estructura_flavors_test.dart`: carpetas de función declaradas en `lib/cliente/` y `lib/operador/`.
+- `test/arquitectura/nucleo_compartido_test.dart`: `lib/nucleo/` contiene solo lo que usan las dos apps.
+- `test/arquitectura/reglas_flavors_test.dart`: reglas de importación entre flavors.
 - `test/tool/selector_test.dart`: el propio selector.
 - `test/nucleo/l10n/redaccion_neutra_test.dart`: la redacción de `lib/l10n/app_es.arb`. Lee el `.arb` del disco sin importarlo, así que el grafo de imports no la alcanza; corre siempre para que un texto prohibido no entre en verde (menos de 1 s de prueba, unos 25 s con la compilación).
+
+Todo `*_test.dart` de `test/arquitectura/` va en el humo (lo vigila `test/tool/selector_test.dart`): esas pruebas recorren `lib/` en disco sin importarlo y el grafo de imports no las alcanza.
 
 La lista está en `pruebasHumo` de `tool/selector/selector.dart`. Si falta alguna de esas pruebas en disco, el selector devuelve la suite completa.
 

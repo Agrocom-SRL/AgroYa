@@ -471,7 +471,9 @@ import 'stub.dart'
         isNot(contains('test/cliente/acceso/flujo_acceso_test.dart')),
       );
       expect(r.pruebas.any((p) => p.contains('perfil')), isFalse);
-      expect(r.pruebas.length, lessThan(15));
+      // El tope descuenta el humo (era 15 con un humo de 2 pruebas): lo que
+      // se acota es lo que arrastra el mapa, no las que corren siempre.
+      expect(r.pruebas.length, lessThan(13 + pruebasHumo.length));
     });
 
     test('el perfil no corre las pruebas del mapa', () {
@@ -485,9 +487,9 @@ import 'stub.dart'
         r.pruebas,
         isNot(contains('test/cliente/shell_cliente_test.dart')),
       );
-      // Tope 16 y no 15: el humo sumó la prueba de redacción de los textos
-      // (de 2 a 3 pruebas), que no depende del perfil.
-      expect(r.pruebas.length, lessThan(16));
+      // El tope descuenta el humo (era 15 con un humo de 2 pruebas): lo que
+      // se acota es lo que arrastra el perfil, no las que corren siempre.
+      expect(r.pruebas.length, lessThan(13 + pruebasHumo.length));
     });
 
     test('todas las pruebas de humo existen', () {
@@ -509,6 +511,15 @@ import 'stub.dart'
         contains('test/operador/contratos/contratos_red_test.dart'),
       );
       expect(r.pruebas, containsAll(pruebasHumo));
+    });
+
+    test('todas las pruebas de test/arquitectura/ están en el humo', () {
+      final deArquitectura = Directory('${raiz.path}/test/arquitectura')
+          .listSync()
+          .whereType<File>()
+          .map((f) => f.path.substring(raiz.path.length + 1))
+          .where((p) => p.endsWith('_test.dart'));
+      expect(pruebasHumo, containsAll(deArquitectura));
     });
 
     test('la redacción de los textos está en el humo', () {
