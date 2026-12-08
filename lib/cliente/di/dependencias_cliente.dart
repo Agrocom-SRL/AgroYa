@@ -26,6 +26,9 @@ import '../../nucleo/notificaciones/domain/presentador_avisos.dart';
 import '../../nucleo/notificaciones/notificador_local.dart';
 import '../../nucleo/notificaciones/push/dispositivos_push_repositorio.dart';
 import '../../nucleo/permisos/data/gestor_permisos_plataforma.dart';
+import '../../nucleo/soporte/data/soporte_demo.dart';
+import '../../nucleo/soporte/data/soporte_red.dart';
+import '../../nucleo/soporte/domain/soporte.dart';
 import '../../nucleo/permisos/domain/permiso.dart';
 import '../../nucleo/notificaciones/push/token_push_store.dart';
 import '../acceso/data/acceso_demo.dart';
@@ -113,6 +116,7 @@ class DependenciasCliente {
     this.contrasena,
     this.datosPersonales,
     this.bandeja,
+    this.soporte,
     this.notaAcceso,
     this.sesionExpirada,
     this.bloqueo,
@@ -195,6 +199,7 @@ class DependenciasCliente {
       contactos: ContactosDemo(),
       contrasena: ContrasenaDemo(),
       bandeja: BandejaDemo(),
+      soporte: SoporteDemo(),
       datosPersonales: DatosPersonalesDemo(
         const DatosPersonales(
           nombre: DatosDemo.clienteNombre,
@@ -279,6 +284,7 @@ class DependenciasCliente {
       contactos: ContactosRed(http),
       contrasena: ContrasenaRed(marketplace),
       bandeja: BandejaRed(marketplace),
+      soporte: SoporteRed(marketplace),
       datosPersonales: const DatosPersonalesRed(),
       notaAcceso: notaAcceso,
       sesionExpirada: expiracion.stream,
@@ -338,6 +344,10 @@ class DependenciasCliente {
 
   /// Notificaciones recibidas (mensajes y avisos del sistema).
   final BandejaRepositorio? bandeja;
+
+  /// «Ayuda y soporte» y los tickets (ADR 0057); sin él, el Perfil no
+  /// ofrece el grupo «Ayuda».
+  final SoporteRepositorio? soporte;
 
   /// Edición única de datos personales y solicitud de cambio; sin él (o con
   /// `disponible` falso) Ajustes no ofrece la fila.
@@ -399,6 +409,8 @@ class DependenciasCliente {
         RepositoryProvider<ContrasenaRepositorio>.value(value: contrasena!),
       if (bandeja != null)
         RepositoryProvider<BandejaRepositorio>.value(value: bandeja!),
+      if (soporte != null)
+        RepositoryProvider<SoporteRepositorio>.value(value: soporte!),
       if (datosPersonales != null)
         RepositoryProvider<DatosPersonalesRepositorio>.value(
           value: datosPersonales!,

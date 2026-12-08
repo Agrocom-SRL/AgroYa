@@ -19,6 +19,21 @@ abstract final class MapeoLegal {
       terminos: terminos,
       privacidad: privacidad,
       edadMinima: edad is int ? edad : 18,
+      contacto: _contacto(cuerpo['contacto']),
+    );
+  }
+
+  static ContactoSoporte _contacto(Object? valor) {
+    if (valor is! Map) return const ContactoSoporte();
+    String? canal(String clave) {
+      final v = valor[clave];
+      return v is String && v.trim().isNotEmpty ? v.trim() : null;
+    }
+
+    return ContactoSoporte(
+      correo: canal('correo'),
+      telefono: canal('telefono'),
+      whatsapp: canal('whatsapp'),
     );
   }
 
