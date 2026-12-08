@@ -165,6 +165,7 @@ class AlmacenDemoCliente {
         proveedor: o.proveedor,
         esDefinitiva: o.esDefinitiva,
         aceptaPropuesta: o.aceptaPropuesta,
+        puedeConversar: o.puedeConversar,
         nota: o.nota,
         justificacionPrecio: o.justificacionPrecio,
         venceEn: o.venceEn,
