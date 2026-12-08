@@ -64,6 +64,17 @@ class AccionesContratoCubit extends Cubit<AccionesContratoEstado> {
     }
   }
 
+  /// La hoja de «Rescindir trabajo» ya rescindió en el servidor.
+  void rescisionConfirmada() {
+    if (state.rescindido) return;
+    emit(
+      AccionesContratoEstado(
+        rescision: const AccionContrato(hecha: true),
+        calificacion: state.calificacion,
+      ),
+    );
+  }
+
   Future<void> rescindir(String motivo) async {
     if (state.rescision.enviando || state.rescindido) return;
     emit(

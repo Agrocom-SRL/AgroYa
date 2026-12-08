@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../../nucleo/marketplace/ui/marketplace_ui.dart';
+import '../../../nucleo/trabajo/presentation/hoja_rescision.dart';
 import '../../../nucleo/ui/componentes/componentes_campo.dart';
 import '../../../nucleo/ui/paleta_campo.dart';
 import '../../../nucleo/ui/tipografia_campo.dart';
@@ -150,9 +151,10 @@ class _Contenido extends StatelessWidget {
 
   Future<void> _rescindir(BuildContext context, Solicitud s) async {
     final cubit = context.read<SeguimientoCubit>();
-    final motivo = await pedirMotivoRescision(context);
-    if (motivo == null) return;
-    if (await cubit.rescindir(motivo) && context.mounted) {
+    if (await mostrarRescision(context, solicitudId: int.parse(s.id)) &&
+        context.mounted) {
+      await cubit.actualizar();
+      if (!context.mounted) return;
       await _calificar(context, cubit.state.solicitud ?? s);
     }
   }

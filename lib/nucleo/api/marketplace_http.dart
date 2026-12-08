@@ -107,6 +107,9 @@ class MarketplaceHttp {
         codigo: e.codigo,
         motivo: codigoDeConflicto(e.cuerpo),
         errores: erroresPorCampo(e.cuerpo),
+        detalle: e.cuerpo is Map
+            ? Map<String, dynamic>.from(e.cuerpo as Map)
+            : null,
       );
     } on ApiExcepcionDesconocida {
       throw const OperacionRechazada(_mensajeGenerico);

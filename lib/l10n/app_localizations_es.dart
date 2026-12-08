@@ -7418,4 +7418,179 @@ class AppLocalizationsEs extends AppLocalizations {
   String soporteCapturaDescripcion(int numero) {
     return 'Captura $numero';
   }
+
+  @override
+  String get trabajoCausaFuerzaMayor => 'Por fuerza mayor';
+
+  @override
+  String get trabajoCausaIncumplimiento => 'Porque la otra parte incumplió';
+
+  @override
+  String get trabajoCausaPropia => 'Por una razón propia';
+
+  @override
+  String get trabajoConsecuenciaCambio =>
+      'La consecuencia cambió mientras mirabas. Revisa la nueva y confirma otra vez.';
+
+  @override
+  String trabajoConsecuenciaEvidencia(int horas) {
+    String _temp0 = intl.Intl.pluralLogic(
+      horas,
+      locale: localeName,
+      other: 'Tienes $horas horas para subir evidencia.',
+      one: 'Tienes 1 hora para subir evidencia.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trabajoConsecuenciaNivel(String actual, String resultante) {
+    return 'Nivel de tu cuenta: de $actual a $resultante.';
+  }
+
+  @override
+  String trabajoConsecuenciaPeso(int peso) {
+    String _temp0 = intl.Intl.pluralLogic(
+      peso,
+      locale: localeName,
+      other: 'Suma $peso calificaciones de 1 estrella a tu promedio.',
+      one: 'Suma 1 calificación de 1 estrella a tu promedio.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trabajoConsecuenciaPromedio(String actual, String resultante) {
+    return 'Tu promedio pasaría de $actual a $resultante.';
+  }
+
+  @override
+  String get trabajoConsecuenciaProvisional =>
+      'Es provisional: cuenta en tu promedio, pero no suma puntos hasta que un administrador la revise.';
+
+  @override
+  String trabajoConsecuenciaPuntos(int puntos, int actual, int resultante) {
+    String _temp0 = intl.Intl.pluralLogic(
+      puntos,
+      locale: localeName,
+      other:
+          'Suma $puntos puntos de reincidencia: tus puntos en 90 días pasarían de $actual a $resultante.',
+      one:
+          'Suma 1 punto de reincidencia: tus puntos en 90 días pasarían de $actual a $resultante.',
+      zero: 'No suma puntos de reincidencia.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get trabajoConsecuenciaSinPenalizacion =>
+      'Rescindir ahora no te penaliza: no suma calificaciones ni puntos.';
+
+  @override
+  String get trabajoConsecuenciaSuspension =>
+      'Con estos puntos el sistema propondría suspender tu cuenta. Lo confirma un administrador; no es automático.';
+
+  @override
+  String get trabajoConsecuenciaTitulo => 'Qué pasará, según el servidor';
+
+  @override
+  String get trabajoEnviando => 'Confirmando…';
+
+  @override
+  String get trabajoFalloGenerico =>
+      'No pudimos completar la acción. Vuelve a intentarlo en un momento.';
+
+  @override
+  String get trabajoFalloRescisionEstado =>
+      'Este trabajo ya no se puede rescindir. Mira su estado actual.';
+
+  @override
+  String get trabajoFalloSinRed =>
+      'Sin conexión. No se registró nada: conéctate y vuelve a intentarlo.';
+
+  @override
+  String get trabajoFalloUsarRescindir =>
+      'Este trabajo ya está adjudicado: ya no se cancela ni se retira. La única salida es rescindirlo.';
+
+  @override
+  String get trabajoListo => 'Listo';
+
+  @override
+  String get trabajoMotivoCorto => 'Escribe al menos 10 caracteres.';
+
+  @override
+  String get trabajoNivelAviso => 'aviso';
+
+  @override
+  String get trabajoNivelNinguno => 'sin avisos';
+
+  @override
+  String get trabajoNivelPrioridadBaja => 'prioridad baja';
+
+  @override
+  String get trabajoNivelRevision => 'revisión';
+
+  @override
+  String get trabajoNivelSuspensionPropuesta => 'suspensión propuesta';
+
+  @override
+  String get trabajoReintentar => 'Reintentar';
+
+  @override
+  String get trabajoRescindida => 'Trabajo rescindido.';
+
+  @override
+  String get trabajoRescindidaApoyo => 'La otra parte podrá calificarte.';
+
+  @override
+  String get trabajoRescindirCargando => 'Calculando qué pasaría al rescindir…';
+
+  @override
+  String get trabajoRescindirCausa => '¿Por qué rescindes?';
+
+  @override
+  String get trabajoRescindirConfirmar => 'Rescindir trabajo';
+
+  @override
+  String get trabajoRescindirConfirmarDeNuevo =>
+      'Confirmar con la consecuencia nueva';
+
+  @override
+  String get trabajoRescindirErrorDetalle =>
+      'Sin eso no se puede rescindir. Vuelve a intentarlo.';
+
+  @override
+  String get trabajoRescindirErrorTitulo => 'No pudimos ver qué pasaría';
+
+  @override
+  String get trabajoRescindirMotivo => 'Motivo';
+
+  @override
+  String get trabajoRescindirMotivoAyuda =>
+      'Cuéntale a la otra parte por qué rescindes (10 a 500 caracteres).';
+
+  @override
+  String get trabajoRescindirSinRedDetalle =>
+      'Conéctate a internet y vuelve a intentarlo. No se registró nada.';
+
+  @override
+  String get trabajoRescindirTitulo => 'Rescindir trabajo';
+
+  @override
+  String get trabajoTramoAnticipada => 'Tramo: anticipada';
+
+  @override
+  String get trabajoTramoCercana => 'Tramo: cercana al inicio';
+
+  @override
+  String get trabajoTramoGracia => 'Tramo: gracia';
+
+  @override
+  String get trabajoTramoIniciada => 'Tramo: con el trabajo iniciado';
+
+  @override
+  String get trabajoTramoSinTramo => 'Sin tramo';
+
+  @override
+  String get trabajoVolver => 'Volver';
 }
