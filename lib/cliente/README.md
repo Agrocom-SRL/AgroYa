@@ -19,7 +19,7 @@ Una carpeta por función; cada una con `presentation/`, `domain/` y `data/` (ADR
 - `chat/`: conversación con el operador; los mensajes nuevos llegan en vivo por el socket (`mensaje.nuevo`, `PuenteSocket.seguirConversacion`) y, sin socket, por el bus de cambios.
 - `contactos/`: contacto del operador tras la adjudicación.
 - `problema/`: reportar un problema o a la otra parte.
-- `cuenta/`: perfil y datos de la cuenta.
+- `cuenta/`: perfil y datos de la cuenta; «Mis datos» (`mis_datos_pantalla.dart`) muestra en solo lectura lo que el servidor entrega (`/api/auth/sesion` y `/api/clientes/mi`), siempre abre aunque la cuenta no esté aprobada y ofrece «Editar perfil» solo si el servidor lo permite.
 - `verificacion/`: verificación de identidad (selfie y documento con la cámara, estado y siguiente paso del servidor); reutiliza la captura, los permisos y la vista previa de `nucleo/`.
 - `comun/`: piezas de interfaz compartidas entre funciones del cliente.
 - `red/`: cliente HTTP del cliente y mapeos del contrato de API.

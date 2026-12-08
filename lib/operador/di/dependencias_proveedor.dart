@@ -1,3 +1,6 @@
+import '../cuenta/data/mis_datos_demo.dart';
+import '../cuenta/data/mis_datos_red.dart';
+import '../cuenta/domain/mis_datos_repositorio.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -71,6 +74,7 @@ class DependenciasProveedor {
     FuenteTokenPush? fuentePush,
     this.contrasena,
     this.datosPersonales,
+    this.misDatos,
     this.bandeja,
     this.soporte,
     this.reclamos,
@@ -100,6 +104,7 @@ class DependenciasProveedor {
     bandeja: BandejaDemo(),
     soporte: SoporteDemo(app: 'operador'),
     reclamos: ReclamosDemo(lado: LadoReclamo.proveedor),
+    misDatos: MisDatosProveedorDemo(),
     datosPersonales: DatosPersonalesDemo(
       const DatosPersonales(
         nombre: 'Mamani Agroservicios',
@@ -132,6 +137,7 @@ class DependenciasProveedor {
     drones: DronesRed(http),
     perfil: PerfilRed(http),
     fotoPerfil: FotoPerfilRed(http),
+    misDatos: MisDatosProveedorRed(http),
     datosPersonales: const DatosPersonalesRed(),
     contrasena: ContrasenaRed(http),
     bandeja: BandejaRed(http),
@@ -177,6 +183,10 @@ class DependenciasProveedor {
   /// Edición única de datos personales y solicitud de cambio; sin él (o con
   /// `disponible` falso) Ajustes no ofrece la fila.
   final DatosPersonalesRepositorio? datosPersonales;
+
+  /// «Mis datos»: los datos propios en solo lectura; sin él, el Perfil no
+  /// ofrece la fila.
+  final MisDatosProveedorRepositorio? misDatos;
 
   /// Elige y comprime las fotos que se suben (perfil).
   final PreparadorFoto preparadorFoto;
@@ -227,6 +237,8 @@ class DependenciasProveedor {
       RepositoryProvider<SoporteRepositorio>.value(value: soporte!),
     if (reclamos != null)
       RepositoryProvider<ReclamosRepositorio>.value(value: reclamos!),
+    if (misDatos != null)
+      RepositoryProvider<MisDatosProveedorRepositorio>.value(value: misDatos!),
     if (datosPersonales != null)
       RepositoryProvider<DatosPersonalesRepositorio>.value(
         value: datosPersonales!,
