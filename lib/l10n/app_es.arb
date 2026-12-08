@@ -2373,5 +2373,15 @@
   "trabajoTramoGracia": "Tramo: gracia",
   "trabajoTramoIniciada": "Tramo: con el trabajo iniciado",
   "trabajoTramoSinTramo": "Sin tramo",
-  "trabajoVolver": "Volver"
+  "trabajoVolver": "Volver",
+  "preguntarPrecio": "Preguntar por este precio",
+  "preguntarPrecioSemantica": "Abrir el chat para preguntar por este precio",
+  "citaOfertaPrecio": "Sobre el precio de {precio} por hectárea:",
+  "@citaOfertaPrecio": {"placeholders": {"precio": {"type": "String"}}},
+  "citaOfertaMotivo": "«{motivo}»",
+  "@citaOfertaMotivo": {"placeholders": {"motivo": {"type": "String"}}},
+  "clienteAlarmaSemantica": "Alarma: un operador aceptó tu solicitud",
+  "clienteAlarmaSubtitulo": "Revisa la oferta y decide si la aceptas.",
+  "clienteAlarmaVerOferta": "Ver oferta",
+  "clienteAlarmaAhoraNo": "Ahora no"
 }
