@@ -1,4 +1,4 @@
-// El paso legal del registro en las dos apps (agrocom-api #414): correo de
+// El paso legal del registro en las dos apps (agroya-web #414): correo de
 // respaldo, «Soy mayor de 18 años» y «Acepto los Términos y la Política de
 // privacidad» obligatorias, la carga de las versiones vigentes con su error y
 // su falta de red, el `422 version_legal_desactualizada` y la hoja de cada

@@ -62,7 +62,7 @@ bin/ciclo-servicio --estado       # si está cargado y cómo salió
 bin/ciclo-servicio --desinstalar
 ```
 
-Copia el script a `~/.local/bin/agrocom-ciclo-field` para no depender de la rama en que esté el árbol. Respeta `runs/DETENER` y no arranca un segundo ciclo sobre el mismo árbol. Es un proceso separado del de `agrocom-api` (`com.agrocom.ciclo`).
+Copia el script a `~/.local/bin/agrocom-ciclo-field` para no depender de la rama en que esté el árbol. Respeta `runs/DETENER` y no arranca un segundo ciclo sobre el mismo árbol. Es un proceso separado del de `agroya-web` (`com.agrocom.ciclo`).
 
 ## Hooks de turno noche
 

@@ -62,7 +62,7 @@ Una tarea entra en el ciclo automático solo si cumple estas tres condiciones:
 
 - **Su criterio de aceptación es un comando con exit code.** Si el criterio es
   "se ve bien" o "el usuario decide", no califica.
-- **Es de este repo** (`agrocom-field`). Lo de `agrocom-api` (backend Laravel,
+- **Es de este repo** (`agrocom-field`). Lo de `agroya-web` (backend Laravel,
   panel web) es otro repo y este ciclo no lo toca.
 - **No depende de una decisión que no está tomada.** Si depende, la tarea es
   escribir la pregunta, no adivinar la respuesta.

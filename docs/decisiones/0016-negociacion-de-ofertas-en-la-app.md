@@ -1,6 +1,6 @@
 # ADR 0016 — Negociación de ofertas en las apps
 
-**Estado:** Aceptada (decisión revisable), actualizada por los ADR 0023 y 0030 · **Serie:** ADR propios de `agrocom-field` · Contrato: `docs/especificacion/negociacion-contrato.md` de `agrocom-api` (ADR 0030, 0038, 0041, 0042 y 0045 de ese repo).
+**Estado:** Aceptada (decisión revisable), actualizada por los ADR 0023 y 0030 · **Serie:** ADR propios de `agrocom-field` · Contrato: `docs/especificacion/negociacion-contrato.md` de `agroya-web` (ADR 0030, 0038, 0041, 0042 y 0045 de ese repo).
 
 ## Contexto
 

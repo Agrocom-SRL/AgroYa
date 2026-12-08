@@ -12,14 +12,14 @@ Cargá `verificacion`, `flujo-git-pr`.
 4. Envío con clave de idempotencia generada al crear la solicitud; un doble toque o un reintento no crea dos servicios. Sin red: el formulario conserva lo escrito y lo dice. No hay outbox.
 5. Al enviar, pantalla de confirmación con el estado «Buscando proveedor» y acceso al seguimiento.
 6. La ubicación del dispositivo solo se usa para centrar el mapa, con permiso pedido en contexto.
-7. Contrato: `docs/api/openapi.yaml` de `agrocom-api` en `develop` (`/Applications/MAMP/htdocs/agrocom-api`, solo lectura). Si un endpoint que esta tarea necesita todavía no está publicado, abrí un PR en borrador con la diferencia exacta, marcá `runs/38.estado` como `BLOQUEADA` y detenete; no inventes el contrato.
+7. Contrato: `docs/api/openapi.yaml` de `agroya-web` en `develop` (`/Applications/MAMP/htdocs/agroya-web`, solo lectura). Si un endpoint que esta tarea necesita todavía no está publicado, abrí un PR en borrador con la diferencia exacta, marcá `runs/38.estado` como `BLOQUEADA` y detenete; no inventes el contrato.
 
 ## Qué NO hacer
 
 - No agregues cobro ni selección de proveedor por el cliente: el motor asigna.
 - No importes `nucleo/sync` ni `nucleo/db` desde `lib/cliente/`.
 - Calidad de UI: seguí la política de `CLAUDE.md`. Tokens de `nucleo/ui`, una acción principal por pantalla, estados de carga, vacío, error, sin red y éxito, textos en español con acentos, golden tests en teléfono pequeño y grande.
-- No toques `agrocom-api` ni edites `docs/api/openapi.yaml`.
+- No toques `agroya-web` ni edites `docs/api/openapi.yaml`.
 - No agregues una dependencia sin motivo escrito en el PR.
 - No leas ni imprimas credenciales, tokens, keystores ni `key.properties`.
 - Los flavors `cliente/`, `operador/` y `auxiliar/` no se importan entre sí; lo compartido va a `nucleo/`.

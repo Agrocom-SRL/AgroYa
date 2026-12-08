@@ -17,7 +17,7 @@ Cargá `verificacion`, `flujo-git-pr`.
 
 - No implementes pantallas de negocio del cliente: son las tareas siguientes.
 - No cambies el `applicationId` de `operador` ni de `auxiliar`: ya están distribuidos.
-- No toques `agrocom-api` ni edites `docs/api/openapi.yaml`.
+- No toques `agroya-web` ni edites `docs/api/openapi.yaml`.
 - No agregues una dependencia sin motivo escrito en el PR.
 - No leas ni imprimas credenciales, tokens, keystores ni `key.properties`.
 - Los flavors `cliente/`, `operador/` y `auxiliar/` no se importan entre sí; lo compartido va a `nucleo/`.

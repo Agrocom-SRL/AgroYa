@@ -4,7 +4,7 @@
 
 ## Contexto
 
-El bootstrap técnico de este repo necesita un tema visual antes de la primera pantalla real, base visual del flavor `cliente` y de los componentes compartidos (`nucleo/ui/`, ya previsto en el árbol de carpetas de ADR 0005 de `agrocom-api`). El logo de Agrocom (`/Applications/MAMP/htdocs/agrocom-api/public/logo.png`) tiene un triángulo en degradado verde y un ícono de señal/wifi en naranja bajo el triángulo, con el texto "AGRO" en verde y "COM" en naranja. Material 3 ofrece `ColorScheme.fromSeed` para derivar un esquema completo y armónico a partir de un solo color semilla, pero derivar todo desde un único verde pierde el naranja real de la marca. Además, la app corre a campo abierto, con el usuario usando guantes y bajo sol directo, en el RC del dron (gama media/baja, Android 10) — condiciones que exceden lo que un tema Material 3 por defecto asume.
+El bootstrap técnico de este repo necesita un tema visual antes de la primera pantalla real, base visual del flavor `cliente` y de los componentes compartidos (`nucleo/ui/`, ya previsto en el árbol de carpetas de ADR 0005 de `agroya-web`). El logo de Agrocom (`/Applications/MAMP/htdocs/agroya-web/public/logo.png`) tiene un triángulo en degradado verde y un ícono de señal/wifi en naranja bajo el triángulo, con el texto "AGRO" en verde y "COM" en naranja. Material 3 ofrece `ColorScheme.fromSeed` para derivar un esquema completo y armónico a partir de un solo color semilla, pero derivar todo desde un único verde pierde el naranja real de la marca. Además, la app corre a campo abierto, con el usuario usando guantes y bajo sol directo, en el RC del dron (gama media/baja, Android 10) — condiciones que exceden lo que un tema Material 3 por defecto asume.
 
 ## Decisión
 

@@ -1,7 +1,7 @@
 /// Seguridad de la cuenta que comparten los dos flavors: recuperar el acceso,
 /// cambiar la contraseña, verificar el teléfono, renovar la sesión y eliminar
 /// la cuenta. Todo es en línea y lo decide el servidor (ADR 0046 y 0047 de
-/// `agrocom-api`); la app muestra, envía y explica.
+/// `agroya-web`); la app muestra, envía y explica.
 library;
 
 /// Por dónde llega el código de 6 dígitos.

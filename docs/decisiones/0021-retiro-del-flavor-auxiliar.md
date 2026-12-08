@@ -12,7 +12,7 @@ El flavor `auxiliar` nació para el ayudante del operador en el lote: registraba
 2. **Se retira el selector de rol** (ADR 0005). El flavor fija la superficie y no se pregunta nada. (Cómo valida el login el tipo de cuenta: ADR 0024.)
 3. **El auxiliar deja de ser un usuario de la app.** El operador no registra auxiliares en la app ni los ve en su equipo; las pantallas de «Elige tu rol» y «Tu equipo» del diseño quedan en Cliente y Operador, y en dron.
 4. **Lo que solo el auxiliar escribía no se guarda localmente.** La app es en línea (ADR 0030).
-5. **El contrato de `agrocom-api` no cambia aquí.** El rol `auxiliar` puede seguir existiendo en el servidor; retirarlo allá es una decisión del repo de la API. La app deja de ofrecerlo y debe tolerar que el servidor lo devuelva.
+5. **El contrato de `agroya-web` no cambia aquí.** El rol `auxiliar` puede seguir existiendo en el servidor; retirarlo allá es una decisión del repo de la API. La app deja de ofrecerlo y debe tolerar que el servidor lo devuelva.
 
 ## Alternativas descartadas
 

@@ -9,7 +9,7 @@ Implementás las reglas de dominio y los repositorios de `agrocom-field`. Las do
 
 Leé primero:
 - `CLAUDE.md` y `docs/vision.md` de este repo, y el ADR 0030.
-- `docs/especificacion/negociacion-contrato.md` y `docs/api/openapi.yaml` en `agrocom-api` (ruta local `/Applications/MAMP/htdocs/agrocom-api`).
+- `docs/especificacion/negociacion-contrato.md` y `docs/api/openapi.yaml` en `agroya-web` (ruta local `/Applications/MAMP/htdocs/agroya-web`).
 - El skill `contrato-api` antes de depender de un endpoint.
 
 Reglas de trabajo:

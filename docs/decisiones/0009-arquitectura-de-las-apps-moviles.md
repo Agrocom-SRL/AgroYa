@@ -4,7 +4,7 @@
 
 ## Contexto
 
-Agrocom es un marketplace de servicio de fumigación con drones. La app móvil atiende a dos tipos de persona: el cliente que solicita el servicio y el operador que lo ofrece. Ambos negocian, acuerdan y califican con red; lo que ocurre en el lote lo acuerdan las partes en persona (ADR 0030). Una sola base de código con dos flavors evita duplicar infraestructura (cliente HTTP, tema, autenticación) y mantiene un contrato único con `agrocom-api`.
+Agrocom es un marketplace de servicio de fumigación con drones. La app móvil atiende a dos tipos de persona: el cliente que solicita el servicio y el operador que lo ofrece. Ambos negocian, acuerdan y califican con red; lo que ocurre en el lote lo acuerdan las partes en persona (ADR 0030). Una sola base de código con dos flavors evita duplicar infraestructura (cliente HTTP, tema, autenticación) y mantiene un contrato único con `agroya-web`.
 
 ## Decisión
 
@@ -52,7 +52,7 @@ La solicitud la escribe el cliente; cada oferta, su autor (cliente o proveedor);
 
 ## Consecuencias
 
-- Un cambio de contrato de `agrocom-api` se absorbe en `nucleo/api` y en los repositorios de la app afectada.
+- Un cambio de contrato de `agroya-web` se absorbe en `nucleo/api` y en los repositorios de la app afectada.
 - Las dos apps se pueden publicar y probar sin dispositivo de campo.
 - La separación obliga a promover a `nucleo/` lo que de verdad usan las dos (tema, autenticación, mapa, tipos decimales) en vez de copiarlo, y a mantener fuera de `nucleo/` lo que usa una sola.
 - Que toda acción de mercado requiera red es una decisión revisable: si la operación demostrara que hace falta ofertar sin señal, se rediseña con reserva temporal en el servidor y no con una cola local.

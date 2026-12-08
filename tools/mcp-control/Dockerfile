@@ -6,7 +6,7 @@
 # Ejecutar montando los repos; el servidor habla MCP por stdio (-i, sin -t):
 #   docker run -i --rm \
 #     -v "$PWD":/repos/field \
-#     -v /Applications/MAMP/htdocs/agrocom-api:/repos/api \
+#     -v /Applications/MAMP/htdocs/agroya-web:/repos/api \
 #     agrocom-mcp-control
 FROM node:22-alpine
 

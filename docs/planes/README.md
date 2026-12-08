@@ -13,7 +13,7 @@ Los planes ordenan el trabajo que sigue sobre el sistema de negociación: el cli
 
 ## Orden recomendado
 
-1. **06 (bloques A y B)** corre en paralelo: solo toca `agrocom-api`.
+1. **06 (bloques A y B)** corre en paralelo: solo toca `agroya-web`.
 2. **01** primero en la app: sin tokens nuevos, las pantallas se hacen dos veces.
 3. **03** antes de **02** para no construir pantallas del auxiliar que luego se borran.
 4. **02**, por fases (acceso, cliente, operador, perfiles, estados).

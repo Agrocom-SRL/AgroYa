@@ -6,7 +6,7 @@ import '../tipografia_campo.dart';
 
 /// 07 · Reporte de equipos (HU-80) — ajustada al contrato real
 /// (`RegistroSync.tipo = evidencia_equipo`, `docs/api/openapi.yaml` de
-/// `agrocom-api`): `horas_vuelo_dron` declaradas (no calculadas) y tres
+/// `agroya-web`): `horas_vuelo_dron` declaradas (no calculadas) y tres
 /// fotos OBLIGATORIAS, cada una subida antes por `POST /api/evidencias` con
 /// su tipo (`foto_control`, `foto_ciclo_bateria_balanceo`,
 /// `foto_dron_limpio`) y referenciada por `uuid_cliente`; falta cualquiera y

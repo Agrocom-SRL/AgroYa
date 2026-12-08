@@ -13,7 +13,7 @@ export const RAIZ_FIELD = process.env.AGROCOM_FIELD_DIR
   : path.resolve(aqui, '..', '..', '..');
 
 export const RAIZ_API = path.resolve(
-  process.env.AGROCOM_API_DIR || '/Applications/MAMP/htdocs/agrocom-api',
+  process.env.AGROCOM_API_DIR || '/Applications/MAMP/htdocs/agroya-web',
 );
 
 export function repos() {

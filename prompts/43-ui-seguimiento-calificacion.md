@@ -18,7 +18,7 @@ Cargá `verificacion`, `flujo-git-pr`; `impeccable`, `design-taste-frontend` y `
 - No cambies `Key`s ni el criterio de los tests de comportamiento existentes: si una migración visual obliga a reescribirlos, cambió algo más que el aspecto.
 - Sin colores, radios ni espacios sueltos: solo tokens de `nucleo/ui`.
 - Sin datos de muestra en pantallas reales.
-- No toques `agrocom-api` ni edites `docs/api/openapi.yaml`.
+- No toques `agroya-web` ni edites `docs/api/openapi.yaml`.
 - No agregues una dependencia sin motivo escrito en el PR.
 - No leas ni imprimas credenciales, tokens, keystores ni `key.properties`.
 - Los flavors `cliente/`, `operador/` y `auxiliar/` no se importan entre sí; lo compartido va a `nucleo/`.

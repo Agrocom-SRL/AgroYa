@@ -1,11 +1,11 @@
 ---
 name: flujo-git-pr
-description: Cómo se integra el trabajo en agrocom-field — ramas GitFlow simplificado (misma política que agrocom-api), convención de mensajes de commit en español, PR contra develop y el auto-merge que mergea solo cuando CI está en verde. Usar antes de crear una rama, commitear o abrir un PR.
+description: Cómo se integra el trabajo en agrocom-field — ramas GitFlow simplificado (misma política que agroya-web), convención de mensajes de commit en español, PR contra develop y el auto-merge que mergea solo cuando CI está en verde. Usar antes de crear una rama, commitear o abrir un PR.
 ---
 
 # Flujo de integración — agrocom-field
 
-GitFlow simplificado (ADR 0006 de `agrocom-api`, vigente "en ambos repositorios" — no es una decisión propia de este repo, es la misma política).
+GitFlow simplificado (ADR 0006 de `agroya-web`, vigente "en ambos repositorios" — no es una decisión propia de este repo, es la misma política).
 
 ## Ramas
 
@@ -32,11 +32,11 @@ corrige cálculo de hectárea acumulada en relevo de operador
 documenta la visión del proyecto y el alcance sin ejecución
 ```
 
-**Sin trailer `Co-Authored-By`** — `.claude/settings.json` declara `"includeCoAuthoredBy": false`, mismo mecanismo que `agrocom-api`. Vale también para los subagentes: ninguno commitea por su cuenta sin permiso explícito.
+**Sin trailer `Co-Authored-By`** — `.claude/settings.json` declara `"includeCoAuthoredBy": false`, mismo mecanismo que `agroya-web`. Vale también para los subagentes: ninguno commitea por su cuenta sin permiso explícito.
 
 ## El merge está automatizado
 
-`.github/workflows/auto-merge.yml` mergea el PR con squash en cuanto el check `flutter-tests` queda verde — sin gesto manual. Mismo mecanismo que `agrocom-api`: no usa el auto-merge nativo de GitHub, espera los check-runs por SHA con la API REST y mergea con `gh pr merge --squash`.
+`.github/workflows/auto-merge.yml` mergea el PR con squash en cuanto el check `flutter-tests` queda verde — sin gesto manual. Mismo mecanismo que `agroya-web`: no usa el auto-merge nativo de GitHub, espera los check-runs por SHA con la API REST y mergea con `gh pr merge --squash`.
 
 Consecuencias prácticas:
 

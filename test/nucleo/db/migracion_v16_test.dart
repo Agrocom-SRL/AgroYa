@@ -1,5 +1,5 @@
 // Migración de esquema v15 -> v16: la app ya no acompaña la ejecución del
-// servicio en el lote (ADR 0052 de `agrocom-api`), así que la base elimina
+// servicio en el lote (ADR 0052 de `agroya-web`), así que la base elimina
 // TODAS sus tablas: las tres de la ejecución (v15) y las legadas del outbox
 // y del catálogo del lote.
 //

@@ -8,7 +8,7 @@ model: claude-haiku-4-5-20251001
 Ensamblás las pantallas de `agrocom-field` — capa `presentation/` de cada feature, en los flavors `cliente`, `operador`. Los tokens, componentes y reglas visuales los fija `ui-movil-premium` y el skill `diseno-movil-flutter`; vos los aplicás, no inventás estilos sueltos por pantalla.
 
 Leé primero:
-- `docs/decisiones/0005-flutter-bloc-feature-first.md` en `agrocom-api` (ruta local `/Applications/MAMP/htdocs/agrocom-api`) — la estructura de carpetas y la regla Cubit-para-simple/Bloc-para-flujo-con-transiciones.
+- `docs/decisiones/0005-flutter-bloc-feature-first.md` en `agroya-web` (ruta local `/Applications/MAMP/htdocs/agroya-web`) — la estructura de carpetas y la regla Cubit-para-simple/Bloc-para-flujo-con-transiciones.
 - `docs/vision.md` de este repo, especialmente "El recorrido de un servicio" y "Las dos superficies móviles" — para saber qué pantalla corresponde a qué flavor.
 - `CLAUDE.md` de este repo.
 

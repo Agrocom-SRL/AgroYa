@@ -4,7 +4,7 @@
 
 ## Contexto
 
-El flavor `cliente` necesita un recorrido de entrada completo (arranque, presentación, ingreso, registro) y un inicio que resuma lo que le importa a quien publica solicitudes. El contrato de autenticación del cliente lo publica `agrocom-api`; la interfaz se construye contra interfaces de repositorio y repositorios demo (ADR 0010), de modo que el repositorio de red reemplace al demo sin tocar pantallas.
+El flavor `cliente` necesita un recorrido de entrada completo (arranque, presentación, ingreso, registro) y un inicio que resuma lo que le importa a quien publica solicitudes. El contrato de autenticación del cliente lo publica `agroya-web`; la interfaz se construye contra interfaces de repositorio y repositorios demo (ADR 0010), de modo que el repositorio de red reemplace al demo sin tocar pantallas.
 
 ## Decisión
 

@@ -1,7 +1,7 @@
 # Servidor MCP de control
 
 `tools/mcp-control/` es un servidor MCP local (transporte stdio) que permite a un
-agente consultar y gobernar el avance entre `agrocom-field` y `agrocom-api` sin
+agente consultar y gobernar el avance entre `agrocom-field` y `agroya-web` sin
 intervención humana. Está registrado en `.mcp.json` como `agrocom-control`.
 
 ## Diseño
@@ -41,7 +41,7 @@ node src/servidor.mjs         # servidor stdio
 ```
 
 Variables de entorno: `AGROCOM_FIELD_DIR` (por defecto, el repo que contiene el
-servidor) y `AGROCOM_API_DIR` (por defecto `/Applications/MAMP/htdocs/agrocom-api`).
+servidor) y `AGROCOM_API_DIR` (por defecto `/Applications/MAMP/htdocs/agroya-web`).
 
 ### Con Docker
 
@@ -49,7 +49,7 @@ servidor) y `AGROCOM_API_DIR` (por defecto `/Applications/MAMP/htdocs/agrocom-ap
 docker build -f tools/mcp-control/Dockerfile -t agrocom-mcp-control .
 docker run -i --rm \
   -v "$PWD":/repos/field \
-  -v /Applications/MAMP/htdocs/agrocom-api:/repos/api \
+  -v /Applications/MAMP/htdocs/agroya-web:/repos/api \
   agrocom-mcp-control
 ```
 

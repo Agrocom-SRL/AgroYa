@@ -1,6 +1,6 @@
 // Versiones legales del registro: el mapeo de `GET /api/legal/vigentes` y
 // del `422 version_legal_desactualizada` contra los ejemplos de
-// `agrocom-api` (`docs/api/ejemplos/`, copiados en `test/fixtures/api_cliente/`),
+// `agroya-web` (`docs/api/ejemplos/`, copiados en `test/fixtures/api_cliente/`),
 // el repositorio de red, el de la demo, el cubit y la aceptación que viaja en
 // el registro.
 

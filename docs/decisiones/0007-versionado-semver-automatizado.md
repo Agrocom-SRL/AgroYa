@@ -4,7 +4,7 @@
 
 ## Contexto
 
-`agrocom-field` sigue GitFlow simplificado (ADR 0006 de `agrocom-api`, "en ambos repositorios"):
+`agrocom-field` sigue GitFlow simplificado (ADR 0006 de `agroya-web`, "en ambos repositorios"):
 
 - **`master`**: rama estable. Cada merge a `master` puede recibir un tag SemVer cuando corresponde publicar una versión candidata.
 - **`develop`**: rama de integración.
@@ -37,5 +37,5 @@ La versión vive en `pubspec.yaml` como `version: X.Y.Z+N`: `X.Y.Z` es SemVer y 
 
 ## Referencias
 
-- ADR 0006 (`agrocom-api`): GitFlow simplificado.
+- ADR 0006 (`agroya-web`): GitFlow simplificado.
 - ADR 0031: controles DevSecOps y rutas críticas.

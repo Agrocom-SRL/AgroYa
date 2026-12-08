@@ -1,6 +1,6 @@
 # Plan 06 · Backend pendiente
 
-Trabajo de `agrocom-api` que la app espera. Los bloques A y B corren en paralelo; C va después.
+Trabajo de `agroya-web` que la app espera. Los bloques A y B corren en paralelo; C va después.
 
 | Bloque | Qué | Estado |
 |---|---|---|

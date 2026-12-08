@@ -17,7 +17,7 @@ import '../domain/calificacion_repositorio.dart';
 /// - Lo que el cliente recibe: `GET /api/clientes/mi/calificaciones`, el
 ///   resumen (promedio, total y cuántas hay de cada puntaje) y las reseñas
 ///   que le dejaron los operadores, con el nombre visible del autor, su
-///   comentario y su fecha (`resenas`, ADR 0051 de `agrocom-api`). Se
+///   comentario y su fecha (`resenas`, ADR 0051 de `agroya-web`). Se
 ///   mapean como las calificaciones que recibe el operador
 ///   ([MapeoCalificacion]).
 class CalificacionRed implements CalificacionRepositorio {

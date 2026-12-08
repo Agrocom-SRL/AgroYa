@@ -20,7 +20,7 @@ import 'sistema_visual_campo_vitrina.dart';
 /// mockup de referencia del dueño (las nueve de la ronda 1 menos la mezcla,
 /// fuera por pedido del dueño, más la variante 1b de inicio) con los widgets
 /// reales del catálogo (`lib/nucleo/ui/componentes/`) y con los campos del
-/// contrato real de `agrocom-api` donde el mockup se apartaba de él, para
+/// contrato real de `agroya-web` donde el mockup se apartaba de él, para
 /// verlas corriendo en un dispositivo real antes de decidir qué pantalla
 /// migra de verdad a este modo.
 ///

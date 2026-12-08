@@ -9,7 +9,7 @@ enum _EscenarioCondiciones { dentroDeRango, fueraDeRango }
 
 /// 06 · Condiciones al abrir sesión (HU-06) — la pantalla "Clima" del mockup
 /// ajustada al contrato real (`RegistroSync.tipo = condiciones`, ver
-/// `docs/api/openapi.yaml` de `agrocom-api`): `viento_kmh`, `temperatura_c`
+/// `docs/api/openapi.yaml` de `agroya-web`): `viento_kmh`, `temperatura_c`
 /// y `humedad_pct` en `momento: inicio_sesion`; si alguna medición cae fuera
 /// de rango (viento > 17 km/h, temperatura > 30 °C, humedad > 90 %),
 /// `observacion_agronomo` y `firma_observacion` pasan a ser obligatorias —
