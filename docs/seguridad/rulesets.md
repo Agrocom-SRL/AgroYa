@@ -14,7 +14,7 @@ Estos ajustes requieren permiso de administrador del repositorio, que la automat
    - **Restrict deletions**.
    - **Block force pushes**.
    - **Require a pull request before merging**, con **Required approvals** en `0` y **Require review from Code Owners** marcado. Un PR que no toca rutas de `.github/CODEOWNERS` se integra solo; uno que toca alguna (son exactamente las de `.github/rutas-criticas.txt`, ADR 0031) necesita al dueño.
-   - **Require status checks to pass**: **Add checks** > `flutter-tests`. Los controles de seguridad (`seguridad / secretos`, `dependencias`, `pipeline`, `coherencia-adr`) no se marcan aparte: entran al agregador `flutter-tests`. `build-android` y `build-ios` son informativos y no se marcan.
+   - **Require status checks to pass**: **Add checks** > `flutter-tests`. Los controles de seguridad (`seguridad / secretos`, `dependencias`, `pipeline`, `coherencia-adr`) no se marcan aparte: entran al agregador `flutter-tests`. `build-android` y `build-ios` son informativos, solo corren a mano y no se marcan.
 6. **Create**.
 
 Efecto: nadie puede borrar `develop`/`master`, reescribir su historia, empujarles commits directos ni integrar un PR con `flutter-tests` en rojo. Un PR que toca rutas críticas no se integra sin el dueño aunque alguien modifique `auto-merge.yml` en ese mismo PR.

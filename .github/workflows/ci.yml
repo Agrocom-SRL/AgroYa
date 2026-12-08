@@ -5,7 +5,8 @@ name: CI
 #     los cambios llegan únicamente por PR, que ya pasó por este flujo.
 #     `labeled` permite que la etiqueta `full-ci` dispare la suite completa.
 #   - schedule: red de seguridad nocturna (suite completa sobre develop).
-#   - workflow_dispatch: suite completa a demanda.
+#   - workflow_dispatch: suite completa a demanda; con `builds` en true
+#     habilita también los builds de Android e iOS (nunca corren solos).
 on:
   pull_request:
     branches: [develop, master]
@@ -13,6 +14,11 @@ on:
   schedule:
     - cron: "0 7 * * *"
   workflow_dispatch:
+    inputs:
+      builds:
+        description: "Habilitar los builds de app (Android e iOS). Por defecto no corren."
+        type: boolean
+        default: false
 
 # Mínimo privilegio por defecto; cada job que necesite más lo declara aparte.
 permissions:
@@ -379,7 +385,8 @@ jobs:
   build-android:
     name: build-android (${{ matrix.flavor }})
     needs: detectar
-    if: needs.detectar.outputs.modo == 'completo' || needs.detectar.outputs.android == 'true'
+    # Solo a mano: workflow_dispatch con builds=true (ver docs/gestion/ci-por-impacto.md).
+    if: github.event_name == 'workflow_dispatch' && inputs.builds == true && (needs.detectar.outputs.modo == 'completo' || needs.detectar.outputs.android == 'true')
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
@@ -426,7 +433,8 @@ jobs:
   build-ios:
     name: build-ios (${{ matrix.flavor }})
     needs: detectar
-    if: needs.detectar.outputs.modo == 'completo' || needs.detectar.outputs.android == 'true'
+    # Solo a mano: workflow_dispatch con builds=true (ver docs/gestion/ci-por-impacto.md).
+    if: github.event_name == 'workflow_dispatch' && inputs.builds == true && (needs.detectar.outputs.modo == 'completo' || needs.detectar.outputs.android == 'true')
     runs-on: macos-latest
     timeout-minutes: 45
     strategy:
