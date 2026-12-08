@@ -64,7 +64,14 @@ class EnrutadorOperador {
     if (esSolicitud && aviso.canal == CanalAviso.ofertas) {
       return PantallaDestino.negociacion;
     }
-    return paraCarga(DestinoAviso(aviso.recursoTipo, aviso.recursoId));
+    return paraCarga(
+      DestinoAviso(
+        aviso.recursoTipo,
+        aviso.recursoId,
+        tipoDeAviso: aviso.tipo,
+        estado: aviso.estado,
+      ),
+    );
   }
 
   /// Qué abre un aviso de una solicitud según el estado que entrega el
@@ -94,7 +101,20 @@ class EnrutadorOperador {
   Future<void> abrir(DestinoAviso destino) async {
     switch (paraCarga(destino)) {
       case PantallaDestino.detalleSolicitud:
-        await abrirSolicitudPorId(destino.id);
+        if (destino.esMensaje) {
+          await _empujar(ChatPantalla(solicitudId: destino.id));
+        } else if (destino.estado != null) {
+          switch (paraEstado(destino.estado)) {
+            case PantallaDestino.negociacion:
+              await _empujar(NegociacionPantalla(solicitudId: destino.id));
+            case PantallaDestino.trabajo:
+              await abrirTrabajo(destino.id);
+            case _:
+              await abrirSolicitudPorId(destino.id);
+          }
+        } else {
+          await abrirSolicitudPorId(destino.id);
+        }
       case PantallaDestino.ticket:
         await _abrirTicket(destino.id);
       case PantallaDestino.pestanaOfertas:
@@ -123,7 +143,14 @@ class EnrutadorOperador {
       case PantallaDestino.negociacion:
         await _empujar(NegociacionPantalla(solicitudId: aviso.recursoId));
       case _:
-        await abrir(DestinoAviso(aviso.recursoTipo, aviso.recursoId));
+        await abrir(
+          DestinoAviso(
+            aviso.recursoTipo,
+            aviso.recursoId,
+            tipoDeAviso: aviso.tipo,
+            estado: aviso.estado,
+          ),
+        );
     }
   }
 

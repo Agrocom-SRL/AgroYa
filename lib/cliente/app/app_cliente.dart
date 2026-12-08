@@ -299,7 +299,14 @@ class _ShellClienteState extends State<ShellCliente> {
     switch (destino.tipo) {
       case 'solicitud' || 'oferta':
         // Por el estado que tiene hoy la solicitud, no por el aviso.
-        unawaited(abrirSolicitudPorEstado(context, destino.id));
+        unawaited(
+          abrirSolicitudPorEstado(
+            context,
+            destino.id,
+            estado: destino.estado,
+            mensaje: destino.esMensaje,
+          ),
+        );
         return;
       case 'ticket':
         if (context.read<SoporteRepositorio?>() == null) return;

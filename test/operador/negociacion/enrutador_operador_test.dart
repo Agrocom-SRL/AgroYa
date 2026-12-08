@@ -36,6 +36,18 @@ void main() {
       );
     });
 
+    test('la carga con tipo y estado sigue abriendo la solicitud', () {
+      final destino = DestinoAviso.deCarga(
+        'solicitud:7?t=mensaje_nuevo&e=en_ejecucion',
+      );
+      expect(destino?.esMensaje, isTrue);
+      expect(destino?.estado, 'en_ejecucion');
+      expect(
+        EnrutadorOperador.paraCarga(destino!),
+        PantallaDestino.detalleSolicitud,
+      );
+    });
+
     test('ticket abre el detalle del ticket de soporte', () {
       expect(
         EnrutadorOperador.paraCarga(const DestinoAviso('ticket', 5)),

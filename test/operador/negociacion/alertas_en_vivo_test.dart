@@ -9,6 +9,7 @@ import 'package:agroya/nucleo/marketplace/dominio/dominio.dart'
     show EstadoAprobacion;
 import 'package:agroya/nucleo/marketplace/dominio/falla.dart';
 import 'package:agroya/nucleo/notificaciones/domain/aviso.dart';
+import 'package:agroya/nucleo/notificaciones/domain/destino_aviso.dart';
 import 'package:agroya/nucleo/notificaciones/domain/canal_aviso.dart';
 import 'package:agroya/nucleo/notificaciones/domain/preferencias_canales.dart';
 import 'package:agroya/nucleo/notificaciones/domain/presentador_avisos.dart';
@@ -212,7 +213,9 @@ void main() {
         expect(alerta.solicitudes.single.id, 2);
         final n = notificador.mostradas.single;
         expect(n.canal, CanalAviso.nuevasSolicitudes);
-        expect(n.carga, 'solicitud:2');
+        final destino2 = DestinoAviso.deCarga(n.carga);
+        expect(destino2?.tipo, 'solicitud');
+        expect(destino2?.id, 2);
       },
     );
 
@@ -371,7 +374,9 @@ void main() {
         expect(alerta.pantallaCompleta, isFalse);
         final n = notificador.mostradas.single;
         expect(n.canal, CanalAviso.ofertas);
-        expect(n.carga, 'solicitud:40');
+        final destino40 = DestinoAviso.deCarga(n.carga);
+        expect(destino40?.tipo, 'solicitud');
+        expect(destino40?.id, 40);
       },
     );
 
@@ -444,7 +449,11 @@ void main() {
         _aviso(4, 'mensaje_nuevo', recursoId: 41),
       ];
       await cubit.revisar();
-      expect(notificador.mostradas.single.carga, 'solicitud:41');
+      final destino41 = DestinoAviso.deCarga(
+        notificador.mostradas.single.carga,
+      );
+      expect(destino41?.tipo, 'solicitud');
+      expect(destino41?.id, 41);
     });
 
     test('con esa negociación abierta se refresca en vez de avisar', () async {

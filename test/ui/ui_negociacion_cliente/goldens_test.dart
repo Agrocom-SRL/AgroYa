@@ -110,19 +110,13 @@ Widget _historial() => Scaffold(
   body: SafeArea(child: HistorialPantalla(reloj: () => ahoraDePrueba)),
 );
 
-Widget _ofertas(String id) => OfertasPantalla(
-  solicitudId: id,
-  reloj: () => ahoraDePrueba,
-  intervalo: null,
-);
+Widget _ofertas(String id) =>
+    OfertasPantalla(solicitudId: id, reloj: () => ahoraDePrueba);
 
-Widget _seguimiento(String id) => SeguimientoPantalla(
-  solicitudId: id,
-  reloj: () => ahoraDePrueba,
-  intervalo: null,
-);
+Widget _seguimiento(String id) =>
+    SeguimientoPantalla(solicitudId: id, reloj: () => ahoraDePrueba);
 
-Widget _chat(String id) => ChatPantalla(solicitudId: id, intervalo: null);
+Widget _chat(String id) => ChatPantalla(solicitudId: id);
 
 /// Una solicitud abierta, recién publicada y sin ofertas.
 Future<Solicitud> _abierta(AlmacenDemoCliente almacen) =>
