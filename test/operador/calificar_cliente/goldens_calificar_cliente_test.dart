@@ -11,7 +11,7 @@ import 'package:agroya/operador/calificar_cliente/domain/calificacion_cliente.da
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import '../../nucleo/soporte/soporte_pantallas_test.dart'
+import '../../nucleo/soporte/ayudas_soporte.dart'
     show asentarSoporte, cargarFuentesSoporte, saltarGoldenSoporte;
 import 'calificar_cliente_pantalla_test.dart' show abrirCalificar, demoDePrueba;
 

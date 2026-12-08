@@ -13,7 +13,7 @@ import 'package:agroya/nucleo/reclamos/domain/reclamo.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import '../soporte/soporte_pantallas_test.dart'
+import '../soporte/ayudas_soporte.dart'
     show asentarSoporte, cargarFuentesSoporte, saltarGoldenSoporte;
 import 'reclamo_pantalla_test.dart'
     show abrirReclamo, demoDePrueba, reclamoConHilo;
