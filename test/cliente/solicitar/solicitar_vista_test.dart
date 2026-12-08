@@ -840,11 +840,7 @@ void main() {
       if (i == 2) cubit.elegirFechaLimite(DateTime(2026, 11, 28));
       unawaited(cubit.avanzar());
       await tester.pumpAndSettle();
-      // Con una cifra escrita el campo del precio se reduce y mide 43 dp en
-      // 360 (pendiente aparte): su objetivo de 48 se revisa en los demás pasos.
-      if (i < 2) {
-        await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
-      }
+      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
       await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
     }
     semantica.dispose();
