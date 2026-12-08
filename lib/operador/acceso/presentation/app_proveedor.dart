@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:agroya/nucleo/ui/componentes/barras_sistema_campo.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:agroya/l10n/app_localizations.dart';
@@ -66,9 +67,11 @@ class AppProveedor extends StatelessWidget {
             theme: tema.claro,
             darkTheme: tema.oscuro,
             themeMode: tema.modo,
-            builder: (context, child) => ProveedorBusDeCambios(
-              crearPuente: proveedor.crearPuenteSocket,
-              child: proveedor.proveer(child: child!),
+            builder: (context, child) => BarrasSistemaCampo(
+              child: ProveedorBusDeCambios(
+                crearPuente: proveedor.crearPuenteSocket,
+                child: proveedor.proveer(child: child!),
+              ),
             ),
             home: Builder(
               builder: (context) => PuertaAcceso(

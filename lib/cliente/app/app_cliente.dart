@@ -73,9 +73,11 @@ class AppCliente extends StatelessWidget {
         themeMode: tema.modo,
         // Los repositorios van por encima del `Navigator`: las rutas que se
         // apilan (detalle, seguimiento) los heredan.
-        builder: (context, child) => ProveedorBusDeCambios(
-          crearPuente: dependencias.crearPuenteSocket,
-          child: dependencias.proveer(child: child!),
+        builder: (context, child) => BarrasSistemaCampo(
+          child: ProveedorBusDeCambios(
+            crearPuente: dependencias.crearPuenteSocket,
+            child: dependencias.proveer(child: child!),
+          ),
         ),
         // La puerta decide entre splash, presentación, acceso y navegación.
         home: PuertaAccesoCliente(

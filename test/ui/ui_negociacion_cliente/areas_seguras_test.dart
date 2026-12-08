@@ -1,0 +1,80 @@
+// Las barras del sistema de Android no tapan el detalle de la solicitud ni
+// los estilos de barra cambian entre temas.
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:agroya/cliente/comun/presentation/fila_dato.dart';
+import 'package:agroya/cliente/solicitudes/domain/solicitud.dart';
+import 'package:agroya/cliente/solicitudes/presentation/solicitud_detalle_pantalla.dart';
+import 'package:agroya/nucleo/flavor.dart';
+import 'package:agroya/nucleo/ui/componentes/barras_sistema_campo.dart';
+import 'package:agroya/nucleo/ui/paleta_campo.dart';
+import 'package:agroya/nucleo/ui/tema_campo.dart';
+
+import 'ayudas.dart';
+
+void main() {
+  testWidgets('cliente: el último bloque sube sobre la barra de navegación y '
+      'el fondo cubre la barra de estado al desplazar', (tester) async {
+    final almacen = almacenDePrueba();
+    almacen.reemplazar(
+      almacen.porId('4102')!.copiarCon(estado: EstadoSolicitud.cancelada),
+    );
+    await montar(
+      tester,
+      flavor: Flavor.cliente,
+      pantalla: const SolicitudDetallePantalla(solicitudId: '4102'),
+      dependencias: dependenciasDePrueba(almacen),
+    );
+    tester.view.padding = const FakeViewPadding(top: 32, bottom: 48);
+    tester.view.viewPadding = const FakeViewPadding(top: 32, bottom: 48);
+    addTearDown(tester.view.resetPadding);
+    addTearDown(tester.view.resetViewPadding);
+    await asentar(tester);
+
+    const scrim = ValueKey('scrim-barra-estado');
+    expect(find.byKey(scrim), findsNothing);
+
+    await tester.drag(find.byType(ListView).first, const Offset(0, -5000));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(scrim), findsOneWidget);
+    expect(tester.getSize(find.byKey(scrim)).height, 32);
+
+    final alto = tester.view.physicalSize.height;
+    final ultimo = tester.getBottomLeft(find.byType(FilaDato).last).dy;
+    expect(ultimo, lessThanOrEqualTo(alto - 48));
+  });
+
+  for (final flavor in Flavor.values) {
+    testWidgets('$flavor: barras transparentes con iconos de contraste', (
+      tester,
+    ) async {
+      for (final modo in ModoVisualCampo.values) {
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: AgrocomThemeCampo.construir(modo: modo, flavor: flavor),
+            home: const BarrasSistemaCampo(child: SizedBox()),
+          ),
+        );
+        await tester.pumpAndSettle();
+        final region = tester.widget<AnnotatedRegion<SystemUiOverlayStyle>>(
+          find.descendant(
+            of: find.byType(BarrasSistemaCampo),
+            matching: find.byType(AnnotatedRegion<SystemUiOverlayStyle>),
+          ),
+        );
+        final iconos = modo == ModoVisualCampo.oscuro
+            ? Brightness.light
+            : Brightness.dark;
+        expect(region.value.statusBarColor, Colors.transparent);
+        expect(region.value.systemNavigationBarColor, Colors.transparent);
+        expect(region.value.statusBarIconBrightness, iconos);
+        expect(region.value.systemNavigationBarIconBrightness, iconos);
+        expect(region.value.systemNavigationBarContrastEnforced, isFalse);
+      }
+    });
+  }
+}

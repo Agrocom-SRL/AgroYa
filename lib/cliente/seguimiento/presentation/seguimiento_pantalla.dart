@@ -319,7 +319,8 @@ class _Contenido extends StatelessWidget {
                     margen,
                     EspaciadoCampo.l,
                     margen,
-                    EspaciadoCampo.xl,
+                    EspaciadoCampo.xl +
+                        (puedeActuar ? 0 : context.insetInferior),
                   ),
                   children: [
                     if (estado.sinConexion) ...[

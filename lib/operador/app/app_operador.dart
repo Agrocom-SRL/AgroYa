@@ -82,8 +82,11 @@ class _AppOperadorDemoState extends State<AppOperadorDemo> {
         themeMode: tema.modo,
         // Los repositorios van por encima del `Navigator`: las rutas que se
         // apilan (detalle, seguimiento) los heredan.
-        builder: (context, child) =>
-            ProveedorBusDeCambios(child: dependencias.proveer(child: child!)),
+        builder: (context, child) => BarrasSistemaCampo(
+          child: ProveedorBusDeCambios(
+            child: dependencias.proveer(child: child!),
+          ),
+        ),
         home: _shell(),
       ),
     );
