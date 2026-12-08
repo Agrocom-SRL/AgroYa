@@ -31,7 +31,7 @@ Un cambio en un archivo de prueba corre esa prueba. Un cambio solo en documentac
 
 La regla: el cierre inverso alcanza la raíz pero solo sigue hacia las pruebas que la importan si el archivo cambiado es la propia raíz o ella lo importa directamente (cambió su cableado: una pantalla que monta, el router, el DI). Un widget a dos o más saltos corre las pruebas de su función (las que lo importan directa o transitivamente sin pasar por la raíz) y no las de app completa. Las pruebas de app completa corren en el PR a `master`, con `full-ci` y de noche.
 
-Medición (pruebas seleccionadas, incluido el humo de 2): `mapa_con_hoja_campo.dart` 19 -> 12; `secciones_cuenta_perfil.dart` 18 -> 11.
+Medición (pruebas seleccionadas, incluido el humo de 2 de entonces; hoy el humo es de 6): `mapa_con_hoja_campo.dart` 19 -> 12; `secciones_cuenta_perfil.dart` 18 -> 11.
 
 ### Goldens, imágenes y textos de l10n
 
@@ -40,15 +40,20 @@ Estos archivos no son `.dart`, pero tienen dueño conocido, así que no caen a l
 - **Golden** (`.png` bajo `test/**/goldens/`). Corren las pruebas que lo referencian: las que nombran el archivo literalmente y las que llaman a `matchesGoldenFile('<carpeta>/...')` sobre su carpeta (la ruta se resuelve contra la carpeta del `.dart`, como hace `flutter test`, incluido `../goldens/`). Si la llamada está en un helper (`ayudas.dart`), entran las pruebas que importan ese helper. Los nombres de golden suelen armarse con interpolación, por eso la unidad es la carpeta y no el archivo. Un golden que ninguna prueba referencia se ignora y el selector lo anota por stderr (`selector: nota: ...`). Un `.png` bajo `test/` fuera de `goldens/` sigue sin clasificar y corre todo.
 - **Imágenes de `docs/`**: ignoradas por el prefijo `docs/`; ninguna prueba las lee como entrada.
 - **Fotos e íconos de `assets/imagenes/`, `assets/marca/` y `assets/splash/`** (`.png`, `.jpg`, `.jpeg`, `.webp`): corren las pruebas del código `.dart` que nombra el archivo (y de todo lo que lo importa). Si nada lo nombra, se ignora con nota. Las fuentes (`assets/fonts/`) y cualquier otro tipo bajo `assets/` corren todo, porque cambian el render de todos los goldens.
-- **Textos de l10n** (`lib/l10n/*.arb`): el impacto lo llevan `app_localizations*.dart`, que se versionan. Si el diff trae el `.arb` junto con `lib/l10n/app_localizations.dart`, el `.arb` se ignora y la selección sale de los `.dart` generados. Un `.arb` sin su código regenerado corre todo (el diff está incompleto: falta `flutter gen-l10n`).
+- **Textos de l10n** (`lib/l10n/*.arb`): el impacto lo llevan `app_localizations*.dart`, que se versionan. Si el diff trae el `.arb` junto con `lib/l10n/app_localizations.dart`, el `.arb` se ignora y la selección sale de los `.dart` generados. Un `.arb` sin su código regenerado corre todo (el diff está incompleto: falta `flutter gen-l10n`). Todo cambio en un `.arb` suma además las pruebas de `test/nucleo/l10n/`, que leen el `.arb` del disco.
 
 Un cambio de UI trae así solo su prueba y sus goldens. Quien actualiza goldens ejecuta únicamente las pruebas listadas, nunca una carpeta entera ni la suite.
 
 ### Humo mínimo (corre siempre)
 
-- `test/nucleo/catalogo/catalogo_contrato_test.dart`: contrato de API contra el fixture.
 - `test/arquitectura/importaciones_test.dart`: reglas de importación (`nucleo/` no depende de `features/` y `cliente/` no se mezcla con `operador/`).
+- `test/arquitectura/estructura_flavors_test.dart`: carpetas de función declaradas en `lib/cliente/` y `lib/operador/`.
+- `test/arquitectura/nucleo_compartido_test.dart`: `lib/nucleo/` contiene solo lo que usan las dos apps.
+- `test/arquitectura/reglas_flavors_test.dart`: reglas de importación entre flavors.
 - `test/tool/selector_test.dart`: el propio selector.
+- `test/nucleo/l10n/redaccion_neutra_test.dart`: la redacción de `lib/l10n/app_es.arb`. Lee el `.arb` del disco sin importarlo, así que el grafo de imports no la alcanza; corre siempre para que un texto prohibido no entre en verde (menos de 1 s de prueba, unos 25 s con la compilación).
+
+Todo `*_test.dart` de `test/arquitectura/` va en el humo (lo vigila `test/tool/selector_test.dart`): esas pruebas recorren `lib/` en disco sin importarlo y el grafo de imports no las alcanza.
 
 La lista está en `pruebasHumo` de `tool/selector/selector.dart`. Si falta alguna de esas pruebas en disco, el selector devuelve la suite completa.
 
