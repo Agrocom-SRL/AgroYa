@@ -161,15 +161,15 @@ class DocumentosCubit extends Cubit<DocumentosEstado> {
   /// Toma la foto y la devuelve ya comprimida, o `null` si la persona
   /// cancela, el sistema negó la cámara ([alDenegar]) o la foto no baja del
   /// tope de 300 KB (queda un aviso). La selfie sale siempre de la cámara
-  /// frontal, sin importar [origen]; la cédula, de la cámara o la galería.
+  /// frontal y la cédula de la cámara trasera: nunca de la galería, sin importar
+  /// el origen.
   Future<DocumentoPorSubir?> tomar(
     TipoDocumentoProveedor tipo, {
     required void Function() alDenegar,
-    OrigenFoto origen = OrigenFoto.camara,
   }) async {
     try {
       final bytes = await _preparador.preparar(
-        tipo.soloCamara ? OrigenFoto.selfie : origen,
+        tipo.esSelfie ? OrigenFoto.selfie : OrigenFoto.camara,
       );
       if (bytes == null) return null;
       _publicar(aviso: () => null);
@@ -178,7 +178,7 @@ class DocumentosCubit extends Cubit<DocumentosEstado> {
       alDenegar();
       return null;
     } on CamaraNoDisponible {
-      // Sin cámara (un simulador): se avisa; la selfie no cae a la galería.
+      // Sin cámara (un simulador): se avisa; ninguna foto cae a la galería.
       _publicar(aviso: () => _l10n.documentosCamaraNoDisponible);
       return null;
     } on FotoMuyPesada {

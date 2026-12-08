@@ -6,8 +6,8 @@ import '../../../../ui/tokens_campo.dart';
 import '../../../dominio/dominio.dart';
 import '../../../ui/marketplace_ui.dart';
 
-/// Los documentos del proveedor (cédula de identidad y licencia de conducir)
-/// con su estado y vigencia. Sale del perfil: allí solo queda el enlace. Página del
+/// Los documentos del proveedor (la cédula de identidad) con su estado y
+/// vigencia. Sale del perfil: allí solo queda el enlace. Página del
 /// perfil ([PaginaPerfilCampo]) con una [TarjetaDocumentoMarketplace] por
 /// documento; es de solo lectura (la demo), así que no lleva pie.
 class DocumentosPantalla extends StatelessWidget {

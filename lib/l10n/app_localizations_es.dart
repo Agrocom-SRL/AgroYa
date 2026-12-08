@@ -4328,12 +4328,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get documentosAccionCedulaCambiar => 'Cambiar foto';
 
   @override
-  String get documentosOrigenCamara => 'Tomar una foto';
-
-  @override
-  String get documentosOrigenGaleria => 'Elegir de la galería';
-
-  @override
   String get documentosVistaPreviaTitulo => 'Revisa tu foto';
 
   @override

@@ -37,7 +37,7 @@
 	<key>NSCameraUsageDescription</key>
 	<string>AgroYa usa la cámara para tomarte una selfie y fotografiar tu documento, y para tomar fotos del terreno o enviarlas por el chat. Solo las ve quien tiene que verificarlas o quien participa del servicio.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>AgroYa accede solo a las fotos que eliges para tu perfil, el logo de tu empresa, tus documentos y el terreno. No lee el resto de tu galería.</string>
+	<string>AgroYa accede solo a las fotos que eliges para tu perfil, el logo de tu empresa y las fotos del terreno y del dron. No lee el resto de tu galería.</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>UIApplicationSceneManifest</key>

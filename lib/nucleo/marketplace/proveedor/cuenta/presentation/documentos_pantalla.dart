@@ -36,8 +36,8 @@ Future<void> abrirDocumentos(
 /// - Una [TarjetaDocumentoMarketplace] por documento, siempre en el orden
 ///   selfie, anverso, reverso: casilla del tipo, pastilla del estado (ícono y
 ///   texto), el motivo del rechazo y su propia acción.
-/// - La selfie solo sale de la cámara frontal, sin galería; la cédula, de la
-///   cámara o de la galería. Toda foto pasa por una vista previa («Repetir» /
+/// - Toda foto sale de la cámara, sin galería: la selfie, de la frontal; la
+///   cédula, de la trasera. Toda foto pasa por una vista previa («Repetir» /
 ///   «Usar foto») y se envía con la capa de progreso.
 ///
 /// Las fotos no se muestran después ni se guardan: solo su estado. La
@@ -57,39 +57,6 @@ class DocumentosPantalla extends StatelessWidget {
       child: const _Pagina(),
     );
   }
-}
-
-/// Con la cédula se elige cámara o galería; la selfie no pregunta.
-Future<OrigenFoto?> _elegirOrigen(
-  BuildContext context,
-  TipoDocumentoProveedor tipo,
-) async {
-  if (tipo.soloCamara) return OrigenFoto.selfie;
-  final l10n = AppLocalizations.of(context);
-  return mostrarHojaInferiorCampo<OrigenFoto>(
-    context: context,
-    // El fondo de la hoja tapa la tinta del toque: va su propio Material.
-    builder: (ctx) => Material(
-      type: MaterialType.transparency,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          ListTile(
-            key: const Key('documento-origen-camara'),
-            leading: const Icon(Icons.photo_camera_outlined),
-            title: Text(l10n.documentosOrigenCamara),
-            onTap: () => Navigator.of(ctx).pop(OrigenFoto.camara),
-          ),
-          ListTile(
-            key: const Key('documento-origen-galeria'),
-            leading: const Icon(Icons.photo_library_outlined),
-            title: Text(l10n.documentosOrigenGaleria),
-            onTap: () => Navigator.of(ctx).pop(OrigenFoto.galeria),
-          ),
-        ],
-      ),
-    ),
-  );
 }
 
 /// La foto recién tomada, antes de enviarla: `true` para usarla, `false`
@@ -158,8 +125,8 @@ Future<bool?> _vistaPrevia(
   );
 }
 
-/// Elige el origen, pide el permiso de cámara explicando el motivo (la
-/// selfie nunca cae a la galería), toma la foto, la muestra para confirmarla
+/// Pide el permiso de cámara explicando el motivo (ninguna foto cae a la
+/// galería), toma la foto, la muestra para confirmarla
 /// y la envía con la capa de progreso. La foto vive solo en memoria (la
 /// maneja [DocumentosCubit]).
 Future<void> _capturar(BuildContext context, ItemDocumento item) async {
@@ -167,26 +134,20 @@ Future<void> _capturar(BuildContext context, ItemDocumento item) async {
   final gestor = context.read<GestorPermisos>();
   final tipo = item.tipo;
 
-  final origen = await _elegirOrigen(context, tipo);
-  if (origen == null || !context.mounted) return;
-
   // Primero se explica para qué; solo entonces sale el aviso del sistema.
-  if (origen != OrigenFoto.galeria) {
-    final permiso = await pedirPermisoConExplicacion(
-      context,
-      gestor,
-      PermisoApp.camara,
-      soloCamara: tipo.soloCamara,
-    );
-    if (permiso != ResultadoPermiso.concedido || !context.mounted) return;
-  }
+  final permiso = await pedirPermisoConExplicacion(
+    context,
+    gestor,
+    PermisoApp.camara,
+    soloCamara: tipo.esSelfie,
+  );
+  if (permiso != ResultadoPermiso.concedido || !context.mounted) return;
 
   DocumentoPorSubir? foto;
   while (true) {
     var denegada = false;
     foto = await cubit.tomar(
       tipo,
-      origen: origen,
       alDenegar: () {
         gestor.registrarDenegadoParaSiempre(PermisoApp.camara);
         denegada = true;
@@ -198,7 +159,7 @@ Future<void> _capturar(BuildContext context, ItemDocumento item) async {
         context,
         gestor,
         PermisoApp.camara,
-        soloCamara: tipo.soloCamara,
+        soloCamara: tipo.esSelfie,
       );
       return;
     }
@@ -433,11 +394,11 @@ class _TarjetaDocumento extends StatelessWidget {
             anchoCompleto: true,
             enAcento: true,
             onPressed: () => _capturar(context, item),
-            icono: item.tipo.soloCamara
+            icono: item.tipo.esSelfie
                 ? Icons.photo_camera_front_outlined
                 : Icons.add_a_photo_outlined,
             texto: switch ((
-              item.tipo.soloCamara,
+              item.tipo.esSelfie,
               item.etapa == EtapaDocumento.faltante,
             )) {
               (true, true) => l10n.documentosAccionSelfie,

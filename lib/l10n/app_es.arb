@@ -1358,8 +1358,6 @@
   "documentosAccionSelfieRepetir": "Volver a tomar la selfie",
   "documentosAccionCedula": "Agregar foto",
   "documentosAccionCedulaCambiar": "Cambiar foto",
-  "documentosOrigenCamara": "Tomar una foto",
-  "documentosOrigenGaleria": "Elegir de la galería",
   "documentosVistaPreviaTitulo": "Revisa tu foto",
   "documentosVistaPreviaSemantica": "Vista previa de la foto: {documento}",
   "@documentosVistaPreviaSemantica": {"placeholders": {"documento": {"type": "String"}}},
