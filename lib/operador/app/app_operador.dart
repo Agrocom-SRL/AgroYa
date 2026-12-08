@@ -267,6 +267,8 @@ class _ShellOperadorState extends State<ShellOperador> {
         value: _enrutador,
         child: EscuchaToquesNotificacion(
           control: _control,
+          fuentePush: context.read<DependenciasNegociacion?>()?.fuentePush,
+          bus: _puente,
           alTocar: (d) => unawaited(_enrutador.abrir(d)),
           child: alertas == null
               ? navegacion

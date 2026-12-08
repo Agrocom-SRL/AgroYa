@@ -20,7 +20,7 @@ Una carpeta por función; cada una con `presentation/`, `domain/` y `data/` (ADR
 
 No hay sondeo en las pantallas: se refrescan por `BusDeCambios`.
 
-- La negociación, el trabajo, el chat y el detalle para ofertar se suscriben a su solicitud con `SuscripcionASolicitud` (`nucleo/notificaciones/presentation/`) y recargan en silencio.
+- La negociación, el trabajo, el chat y el detalle para ofertar se suscriben a su solicitud con `SuscripcionASolicitud` (`nucleo/notificaciones/presentation/`) y recargan en silencio. Los mensajes del chat llegan además en vivo por el socket (`mensaje.nuevo`) cuando está conectado.
 - Mis ofertas, Mis trabajos y las solicitudes abiertas recargan en silencio ante cualquier cambio del bus y al volver a primer plano, con un antirrebote corto (`RefrescoPorBus`, `negociacion/presentation/`).
 - Si al recargar el mercado responde 404 (la solicitud ya no está abierta), la pantalla pasa al trabajo del proveedor o dice «Esta solicitud ya no está disponible» (`EstadoYaNoDisponible`); nunca se traga el error.
 - El enrutador (`enrutador_operador.dart`) abre cada aviso por el estado que dice el servidor (`destino_por_estado`).

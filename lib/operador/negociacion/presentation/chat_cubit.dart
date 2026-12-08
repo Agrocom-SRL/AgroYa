@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:uuid/uuid.dart';
 
 import 'package:agroya/l10n/app_localizations.dart';
+import 'package:agroya/nucleo/envivo/domain/puente_socket.dart';
 import 'package:agroya/nucleo/marketplace/dominio/dominio.dart';
 import 'package:agroya/operador/negociacion/domain/negociacion.dart';
 import 'package:agroya/operador/negociacion/domain/negociacion_repositorios.dart';
@@ -68,9 +69,90 @@ class ChatEstado {
 /// vuelve a primer plano (sin sondeo ni servicio en segundo plano). El texto pendiente conserva su
 /// `uuid_cliente` entre reintentos: reenviar no duplica el mensaje.
 class ChatCubit extends Cubit<ChatEstado> {
-  ChatCubit(this._repositorio, this.solicitudId, this._l10n, {Uuid? uuid})
-    : _uuid = uuid ?? const Uuid(),
-      super(const ChatEstado());
+  ChatCubit(
+    this._repositorio,
+    this.solicitudId,
+    this._l10n, {
+    Uuid? uuid,
+    PuenteSocket? puente,
+    Future<int?> Function()? proveedorId,
+  }) : _uuid = uuid ?? const Uuid(),
+       _puente = puente,
+       _proveedorId = proveedorId,
+       super(const ChatEstado());
+
+  final PuenteSocket? _puente;
+  final Future<int?> Function()? _proveedorId;
+  StreamSubscription<Map<String, dynamic>>? _enVivo;
+  int? _conversacion;
+
+  /// Se suscribe a la conversación por el socket (`mensaje.nuevo`). Sin
+  /// puente o sin proveedor no hace nada: sigue el refresco por el bus.
+  Future<void> seguirEnVivo() async {
+    final puente = _puente;
+    final resolver = _proveedorId;
+    if (puente == null || resolver == null) return;
+    try {
+      final proveedor = await resolver();
+      if (proveedor == null || isClosed || _enVivo != null) return;
+      // El canal lleva el proveedor ADJUDICADO; `/api/proveedores/mi` devuelve
+      // el proveedor de la cuenta (el titular, o la empresa si es operador),
+      // el mismo que el servidor autoriza: coincide siempre.
+      _conversacion = proveedor;
+      _enVivo = puente.mensajesNuevos.listen(_alMensajeEnVivo);
+      await puente.seguirConversacion(solicitudId, proveedor);
+    } on Object {
+      // Sin socket: queda el refresco por el bus.
+    }
+  }
+
+  void _alMensajeEnVivo(Map<String, dynamic> evento) {
+    if (isClosed || evento['solicitud_id'] != solicitudId) return;
+    final crudo = evento['mensaje'];
+    if (crudo is! Map) return;
+    final json = Map<String, dynamic>.from(crudo);
+    final base = _repositorio.mensajeDeEvento(json);
+    if (base == null) return;
+    // `propio` llega siempre en falso: es mío si lo escribió el proveedor.
+    final mensaje = MensajeChat(
+      id: base.id,
+      uuidCliente: base.uuidCliente,
+      solicitudId: base.solicitudId,
+      propio: json['autor_rol'] == 'proveedor',
+      texto: base.texto,
+      creadoEn: base.creadoEn,
+      leido: base.leido,
+    );
+    final uuid = json['uuid_cliente'];
+    // El eco de mi propio envío (mismo `uuid_cliente`) reemplaza a la burbuja
+    // «Enviando…»: no se muestran las dos.
+    final esEco = uuid is String && uuid.isNotEmpty && uuid == _claveEnVuelo;
+    if (state.mensajes.any(
+      (m) => m.id == mensaje.id || (esEco && m.uuidCliente == uuid),
+    )) {
+      return;
+    }
+    final todos = [...state.mensajes, mensaje]
+      ..sort((a, b) => a.creadoEn.compareTo(b.creadoEn));
+    emit(
+      state.copiarCon(mensajes: todos, pendiente: esEco ? () => null : null),
+    );
+    if (!mensaje.propio) {
+      unawaited(
+        _repositorio
+            .marcarLeidos(solicitudId, hasta: mensaje.id)
+            .catchError((Object _) {}),
+      );
+    }
+  }
+
+  @override
+  Future<void> close() async {
+    await _enVivo?.cancel();
+    final p = _conversacion;
+    if (p != null) await _puente?.dejarConversacion(solicitudId, p);
+    return super.close();
+  }
 
   final AppLocalizations _l10n;
   final MensajesRepositorio _repositorio;

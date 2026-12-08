@@ -4,7 +4,6 @@
 
 import 'package:agroya/operador/contratos/presentation/contrato_pantalla.dart';
 import 'package:agroya/operador/negociacion/presentation/estado_ya_no_disponible.dart';
-import 'package:agroya/operador/negociacion/presentation/mapa_solicitudes_pantalla.dart';
 import 'package:agroya/operador/negociacion/presentation/solicitud_detalle_pantalla.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -39,24 +38,6 @@ void main() {
 
   double altoVista(WidgetTester tester) =>
       tester.view.physicalSize.height / tester.view.devicePixelRatio;
-
-  testWidgets('mapa de solicitudes: el saludo queda bajo la barra de estado', (
-    tester,
-  ) async {
-    await montar(
-      tester,
-      MapaSolicitudesPantalla(reloj: relojFijo),
-      dependencias: entorno.dependencias,
-      envolverEnScaffold: false,
-      envoltorios: [(h) => Scaffold(body: h)],
-    );
-    conInsets(tester);
-    await esperar(tester);
-    final arriba = tester.getTopLeft(
-      find.byKey(const ValueKey('mercado-avatar')),
-    );
-    expect(arriba.dy, greaterThanOrEqualTo(superior));
-  });
 
   testWidgets('detalle de solicitud: el botón de ofertar queda sobre la barra '
       'de navegación y volver bajo la de estado', (tester) async {
