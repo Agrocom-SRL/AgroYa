@@ -1,5 +1,5 @@
 // Piezas del catálogo que suma la FASE 2 del rediseño del operador:
-// `TarjetaFotoEstadoCampo`, `FotoDecorativaCampo`, el `enAcento` de
+// `TarjetaFotoEstadoCampo`, el `enAcento` de
 // `BotonSecundarioCampo` y el `ladoVolver` de `CabeceraVerdeCampo`.
 
 import 'package:agroya/l10n/app_localizations.dart';
