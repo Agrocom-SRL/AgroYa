@@ -14,7 +14,7 @@ void main() {
   //   test/features/a/a_test.dart  -> lib/features/a/a_bloc.dart -> lib/nucleo/util.dart
   //   test/features/b/b_test.dart  -> lib/features/b/b_bloc.dart -> lib/nucleo/util.dart
   //   test/nucleo/otro/otro_test.dart -> lib/nucleo/otro.dart
-  //   lib/nucleo/db/database.dart  <-> lib/nucleo/db/database.g.dart (part)
+  //   lib/nucleo/mapa.dart  <-> lib/nucleo/mapa_google.dart (part)
   final grafo = <String, Set<String>>{
     'test/features/a/a_test.dart': {'lib/features/a/a_bloc.dart'},
     'lib/features/a/a_bloc.dart': {'lib/nucleo/util.dart'},
@@ -23,8 +23,8 @@ void main() {
     'test/nucleo/otro/otro_test.dart': {'lib/nucleo/otro.dart'},
     'lib/nucleo/otro.dart': <String>{},
     'lib/nucleo/util.dart': <String>{},
-    'lib/nucleo/db/database.dart': {'lib/nucleo/db/database.g.dart'},
-    'lib/nucleo/db/database.g.dart': {'lib/nucleo/db/database.dart'},
+    'lib/nucleo/mapa.dart': {'lib/nucleo/mapa_google.dart'},
+    'lib/nucleo/mapa_google.dart': {'lib/nucleo/mapa.dart'},
   };
   final existentes = <String>{...grafo.keys, ...pruebasHumo};
 
@@ -142,20 +142,20 @@ void main() {
     });
 
     test(
-      'un cambio en el .g.dart (part) arrastra al host y a sus dependientes',
+      'un cambio en el archivo `part` arrastra al host y a sus dependientes',
       () {
         final g = <String, Set<String>>{
           ...grafo,
-          'test/nucleo/otro/db_uso_test.dart': {'lib/nucleo/db/database.dart'},
+          'test/nucleo/otro/mapa_uso_test.dart': {'lib/nucleo/mapa.dart'},
         };
         final r = seleccionar(
-          cambiados: ['lib/nucleo/db/database.g.dart'],
+          cambiados: ['lib/nucleo/mapa_google.dart'],
           grafo: g,
-          existentes: {...existentes, 'test/nucleo/otro/db_uso_test.dart'},
+          existentes: {...existentes, 'test/nucleo/otro/mapa_uso_test.dart'},
           fuentes: const {},
         );
-        // lib/nucleo/db/ es zona crítica: corre todo.
-        expect(r.todo, isTrue);
+        expect(r.todo, isFalse);
+        expect(r.pruebas, contains('test/nucleo/otro/mapa_uso_test.dart'));
       },
     );
   });
@@ -279,8 +279,6 @@ void main() {
       'pubspec.yaml': 'dependencias',
       'analysis_options.yaml': 'lints',
       'config/algo.json': 'config/',
-      'lib/nucleo/db/database.dart': 'esquema',
-      'lib/nucleo/db/tablas/orden.dart': 'esquema',
       '.github/workflows/ci.yml': 'CI',
       'bin/verify': 'scripts',
       'tool/tests_afectados.dart': 'selector',

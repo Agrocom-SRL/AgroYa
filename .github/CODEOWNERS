@@ -27,6 +27,5 @@
 /lib/nucleo/notificaciones/push/token_push_store.dart @agrocom-developer
 /lib/nucleo/api/api_client.dart                   @agrocom-developer
 /lib/nucleo/api/interceptores/                    @agrocom-developer
-/lib/nucleo/db/                                   @agrocom-developer
 /SECURITY.md                                      @agrocom-developer
 /docs/seguridad/                                  @agrocom-developer
