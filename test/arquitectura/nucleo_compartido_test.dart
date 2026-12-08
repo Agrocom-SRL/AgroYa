@@ -31,9 +31,7 @@ const _pendientesDeMover = <String>[
 /// Archivos de `nucleo/` que ninguna app alcanza (código muerto). Se ajusta
 /// cuando entre la limpieza de código muerto.
 const _sinUso = <String>[
-  'nucleo/auth/login_service.dart',
   'nucleo/auth/persona_operativa_store.dart',
-  'nucleo/auth/resultado_login.dart',
   'nucleo/auth/rol_activo.dart',
   'nucleo/auth/rol_activo_store.dart',
   'nucleo/marketplace/ui/aviso_solicitudes_ocultas_campo.dart',
