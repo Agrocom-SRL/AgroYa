@@ -22,7 +22,7 @@ Map<String, Set<String>> cargarGrafo([String carpetaLib = 'lib']) {
   final archivos = lib
       .listSync(recursive: true)
       .whereType<File>()
-      .where((f) => f.path.endsWith('.dart'))
+      .where((f) => f.path.endsWith('.dart') && !_esGenerado(f.path))
       .toList();
   final existentes = {for (final f in archivos) rel(f.path)};
   final grafo = <String, Set<String>>{};
@@ -57,3 +57,8 @@ Set<String> alcanzables(Map<String, Set<String>> grafo, String raiz) {
   }
   return vistos;
 }
+
+/// Los archivos de build_runner solo existen tras generar código (en CI sí,
+/// en una copia limpia no) y son `part of` de su fuente: no cuentan.
+bool _esGenerado(String ruta) =>
+    ruta.endsWith('.g.dart') || ruta.endsWith('.freezed.dart');
