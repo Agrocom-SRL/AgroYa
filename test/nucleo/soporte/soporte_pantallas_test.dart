@@ -15,7 +15,7 @@ import 'package:agroya/nucleo/marketplace/dominio/falla.dart';
 import 'package:agroya/nucleo/marketplace/foto_preparador.dart';
 import 'package:agroya/nucleo/notificaciones/bandeja/domain/bandeja_repositorio.dart';
 import 'package:agroya/nucleo/notificaciones/bandeja/domain/notificacion.dart';
-import 'package:agroya/nucleo/notificaciones/bandeja/presentation/bandeja_notificaciones_pantalla.dart';
+import 'package:agroya/cliente/inicio/presentation/bandeja_notificaciones_pantalla.dart';
 import 'package:agroya/nucleo/paginacion/pagina_de.dart';
 import 'package:agroya/nucleo/soporte/data/soporte_demo.dart';
 import 'package:agroya/nucleo/soporte/domain/soporte.dart';

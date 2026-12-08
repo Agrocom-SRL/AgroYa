@@ -32,6 +32,7 @@ Cada app admite un solo tipo de cuenta; el login lo declara y no hay selector de
 - **Mis drones**, disponibilidad («Disponible», «Ocupado» o «En trabajo») y avisos configurables (campana y lista dentro de la app).
 - **Servicios**: los trabajos adjudicados con el contacto del cliente y el chat; **rescindir** con motivo.
 - Calificaciones y actividad en el perfil, y eliminar la cuenta.
+- **Ayuda y soporte** (Perfil, grupo «Ayuda»): los mismos tickets y canales de contacto que el cliente.
 
 Pendiente por decidir, no vigente (`CLAUDE.md`): reserva automática del periodo, alarmas «hoy comienza tu labor» y exigir un mínimo de fotos.
 
