@@ -238,7 +238,8 @@ void main() {
 
   group('goldens', () {
     for (final (nombre, tamano) in [
-      // Pendiente: el golden a 360x640 no encuentra la tarjeta al desplazar.
+      // Ancho de teléfono chico con el alto suficiente para ver la tarjeta.
+      ('360x800', Size(360, 800)),
       ('412x915', Variante.amplio),
     ]) {
       testWidgets(
@@ -275,11 +276,16 @@ void main() {
             await tester.scrollUntilVisible(ver, 200, scrollable: lista);
           }
           await tester.ensureVisible(ver);
+          // Baja un poco la lista para que la cabecera no tape el botón.
+          await tester.drag(lista, const Offset(0, 150));
+          await asentar(tester);
           await tester.tap(ver);
           await asentar(tester);
-          if (preguntar.evaluate().isEmpty) {
-            await tester.scrollUntilVisible(preguntar, 200, scrollable: lista);
+          for (var i = 0; i < 8 && preguntar.evaluate().isEmpty; i++) {
+            await tester.drag(lista, const Offset(0, -200));
+            await asentar(tester);
           }
+          expect(preguntar, findsOneWidget);
           await tester.ensureVisible(preguntar);
           await asentar(tester, veces: 2);
           await esperarGolden(tester, 'preguntar_precio_claro_$nombre.png');
