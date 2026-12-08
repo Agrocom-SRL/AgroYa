@@ -18,16 +18,11 @@ enum EtiquetaCliente {
   final String etiqueta;
 }
 
-/// Lo que el proveedor hace sobre un contrato ya adjudicado: rescindirlo y
-/// calificar al cliente. Son trámites en línea con confirmación del servidor,
+/// Lo que el proveedor hace sobre un contrato ya adjudicado: calificar al
+/// cliente (rescindir va por `TrabajoRepositorio`). Son trámites en línea con confirmación del servidor,
 /// sin outbox (ADR 0016 y 0025): sin red lanzan `SinConexion` y no se guarda
 /// nada en el teléfono.
 abstract interface class AccionesContratoRepositorio {
-  /// `POST /api/solicitudes/{id}/rescindir`. La solicitud pasa a `cancelada`
-  /// con quién la rescindió y el motivo. Un `409 estado_no_permite_rescindir`
-  /// llega como `OperacionRechazada` con ese `motivo`.
-  Future<void> rescindir(int solicitudId, {required String motivo});
-
   /// `POST /api/solicitudes/{id}/calificar-cliente`. Se guarda una sola vez
   /// por servicio: repetir la llamada no la cambia.
   Future<void> calificarCliente(

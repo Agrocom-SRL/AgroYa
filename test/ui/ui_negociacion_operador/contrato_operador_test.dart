@@ -15,14 +15,7 @@ import 'ayudas.dart';
 
 class _ContratoFalso implements AccionesContratoRepositorio {
   Object? falla;
-  final rescindidos = <(int, String)>[];
   final calificados = <(int, int, Set<EtiquetaCliente>, String?)>[];
-
-  @override
-  Future<void> rescindir(int solicitudId, {required String motivo}) async {
-    if (falla != null) throw falla!;
-    rescindidos.add((solicitudId, motivo));
-  }
 
   @override
   Future<void> calificarCliente(

@@ -50,13 +50,6 @@ class AccionesContratoCubit extends Cubit<AccionesContratoEstado> {
   final int solicitudId;
   final AppLocalizations _l10n;
 
-  /// Limpia el error de la rescisión al abrir de nuevo el diálogo.
-  void reiniciarRescision() {
-    if (!state.rescision.enviando && !state.rescision.hecha) {
-      emit(AccionesContratoEstado(calificacion: state.calificacion));
-    }
-  }
-
   /// Limpia el error de la calificación al abrir de nuevo la hoja.
   void reiniciarCalificacion() {
     if (!state.calificacion.enviando && !state.calificacion.hecha) {
@@ -70,26 +63,6 @@ class AccionesContratoCubit extends Cubit<AccionesContratoEstado> {
     emit(
       AccionesContratoEstado(
         rescision: const AccionContrato(hecha: true),
-        calificacion: state.calificacion,
-      ),
-    );
-  }
-
-  Future<void> rescindir(String motivo) async {
-    if (state.rescision.enviando || state.rescindido) return;
-    emit(
-      AccionesContratoEstado(
-        rescision: const AccionContrato(enviando: true),
-        calificacion: state.calificacion,
-      ),
-    );
-    final resultado = await _ejecutar(
-      () => _repositorio.rescindir(solicitudId, motivo: motivo),
-    );
-    if (isClosed) return;
-    emit(
-      AccionesContratoEstado(
-        rescision: resultado,
         calificacion: state.calificacion,
       ),
     );
