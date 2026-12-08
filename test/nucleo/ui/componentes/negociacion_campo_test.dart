@@ -1,17 +1,9 @@
-// Componentes de negociación de la identidad Industrial AgTech: comportamiento
-// y goldens de la vitrina en claro, oscuro y campo, a ancho de teléfono
-// pequeño (360) y grande (412).
-//
-// Los goldens se regeneran con `flutter test --update-goldens` y solo corren
-// en macOS (el render de texto difiere en Linux).
-
-import 'dart:io' show Platform;
+// Componentes de negociación de la identidad Industrial AgTech: comportamiento.
 
 import 'package:agroya/l10n/app_localizations.dart';
 import 'package:agroya/nucleo/ui/componentes/componentes_campo.dart';
 import 'package:agroya/nucleo/ui/paleta_campo.dart';
 import 'package:agroya/nucleo/ui/tema_campo.dart';
-import 'package:agroya/nucleo/ui/vitrina_campo/negociacion_campo_vitrina.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -170,42 +162,4 @@ void main() {
     expect(find.text('Contenido de la hoja'), findsOneWidget);
     expect(find.byType(HojaInferiorCampo), findsOneWidget);
   });
-
-  final saltar = !Platform.isMacOS;
-  for (final modo in ModoVisualCampo.values) {
-    for (final ancho in [360.0, 412.0]) {
-      testWidgets(
-        'golden de la vitrina de negociación, ${modo.name} $ancho',
-        skip: saltar,
-        (tester) async {
-          tester.view.physicalSize = Size(ancho, 2450) * 2;
-          tester.view.devicePixelRatio = 2;
-          addTearDown(tester.view.reset);
-          await tester.pumpWidget(
-            MaterialApp(
-              localizationsDelegates: AppLocalizations.localizationsDelegates,
-              supportedLocales: AppLocalizations.supportedLocales,
-              debugShowCheckedModeBanner: false,
-              theme: AgrocomThemeCampo.construir(modo: modo),
-              home: MediaQuery(
-                data: const MediaQueryData(disableAnimations: true),
-                child: Scaffold(body: NegociacionCampoVitrina(modo: modo)),
-              ),
-            ),
-          );
-          // Deja decodificar las fotos de assets (corren fuera del reloj falso).
-          await tester.runAsync(
-            () => Future<void>.delayed(const Duration(milliseconds: 300)),
-          );
-          await tester.pump();
-          await expectLater(
-            find.byType(MaterialApp),
-            matchesGoldenFile(
-              '../goldens/negociacion_${modo.name}_${ancho.toInt()}.png',
-            ),
-          );
-        },
-      );
-    }
-  }
 }

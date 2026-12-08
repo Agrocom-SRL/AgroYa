@@ -194,7 +194,7 @@ IconoAgrocom(
 const IconoAgrocom(IconoAgrocomId.hectarea, semanticLabel: '42,5 hectáreas');
 ```
 
-Catálogo completo: `dronT10` … `dronT50`, `pulverizadorTanque`, `lote`, `cultivo`, `bateria`, `mandoRc`, `hectarea`, `checkEquipo`, `operador` (distintivo de la app del operador). Vitrina en la pestaña **Íconos** de `VitrinaCampoPantalla`. Un ícono nuevo se agrega en `assets/iconos/`, se registra en `IconoAgrocomId` y se documenta aquí.
+Catálogo completo: `dronT10` … `dronT50`, `pulverizadorTanque`, `lote`, `cultivo`, `bateria`, `mandoRc`, `hectarea`, `checkEquipo`, `operador` (distintivo de la app del operador). Un ícono nuevo se agrega en `assets/iconos/`, se registra en `IconoAgrocomId` y se documenta aquí.
 
 ## 8. Plantilla de notificación — `TarjetaNotificacionCampo` (`tarjeta_notificacion_campo.dart`)
 

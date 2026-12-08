@@ -192,7 +192,6 @@ Escala del cliente (sin color: lo pone la paleta): `saludo` 24/800, `tituloPagin
 
 ## 10. Mantenimiento
 - Las cifras de negocio se escriben con `CifraCampo` o los estilos `cifra*`.
-- La vitrina (pestaña **Negociar** de `VitrinaCampoPantalla`, `negociacion_campo_vitrina.dart`) muestra los componentes nuevos; sus goldens están en `test/nucleo/ui/goldens/negociacion_*.png`.
 - Cada componente nuevo se agrega aquí con su nombre en código.
 - Si cambia un token, se actualizan `tokens.json`, `PaletaCampo` (o el archivo de `nucleo/ui` que lo lleve), el test de contraste y esta guía en el mismo cambio.
 - Registro de decisiones:
