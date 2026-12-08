@@ -12,7 +12,8 @@ import 'package:agroya/operador/cuenta/domain/cuenta_proveedor.dart';
 import 'package:agroya/operador/negociacion/domain/avisador_solicitudes.dart';
 import 'package:agroya/operador/negociacion/domain/negociacion.dart';
 import 'package:agroya/operador/negociacion/domain/negociacion_repositorios.dart';
-import 'package:agroya/operador/negociacion/domain/puente_en_vivo.dart';
+import 'package:agroya/nucleo/notificaciones/domain/puente_en_vivo.dart';
+import 'package:agroya/nucleo/notificaciones/domain/revisor_avisos.dart';
 
 /// Algo que el operador debe ver ya, con la app al frente.
 sealed class AlertaVivo {
@@ -65,10 +66,14 @@ class AlertasEnVivoCubit extends Cubit<AlertasEstado> {
   }) : _cuenta = cuenta,
        _preferencias = preferencias,
        _mercado = mercado,
-       _bandeja = bandeja,
        _vistas = vistas,
-       _puente = puente,
-       _presentador = presentador,
+       _avisos = presentador == null
+           ? null
+           : RevisorAvisos(
+               bandeja: bandeja,
+               presentador: presentador,
+               puente: puente,
+             ),
        _notificador = notificador,
        _control = control,
        super(const AlertasEstado());
@@ -76,10 +81,8 @@ class AlertasEnVivoCubit extends Cubit<AlertasEstado> {
   final CuentaProveedorRepositorio _cuenta;
   final AvisosRepositorio _preferencias;
   final MercadoRepositorio _mercado;
-  final BandejaRepositorio _bandeja;
   final SolicitudesVistasStore _vistas;
-  final PuenteEnVivo _puente;
-  final PresentadorAvisos? _presentador;
+  final RevisorAvisos? _avisos;
   final NotificadorLocal? _notificador;
   final ControlNotificaciones? _control;
 
@@ -109,32 +112,12 @@ class AlertasEnVivoCubit extends Cubit<AlertasEstado> {
   }
 
   Future<void> _revisarAvisos() async {
-    final presentador = _presentador;
-    if (presentador == null) return;
-    final bandeja = await _bandeja.leer();
-    final refrescar = <int>{};
-    final nuevos = await presentador.presentarNuevos(
-      bandeja,
-      omitir: (a) {
-        final solicitud = a.recursoTipo == 'solicitud' ? a.recursoId : null;
-        if (solicitud == null) return false;
-        if (a.canal == CanalAviso.mensajes &&
-            _puente.chatAbierto.value == solicitud) {
-          return true;
-        }
-        if (a.canal == CanalAviso.ofertas &&
-            _puente.negociacionAbierta.value == solicitud) {
-          refrescar.add(solicitud);
-          return true;
-        }
-        return false;
-      },
-    );
-    refrescar.forEach(_puente.refrescar);
-    if (nuevos.isNotEmpty) _puente.avisarBandeja();
+    final revisor = _avisos;
+    if (revisor == null) return;
+    final nuevos = await revisor.revisar();
     final alertas = [
       for (final a in nuevos)
-        if (a.canal == CanalAviso.ofertas && !_yEnCola(a.id)) AlertaAviso(a),
+        if (!_yEnCola(a.id)) AlertaAviso(a),
     ];
     if (alertas.isNotEmpty && !isClosed) {
       emit(AlertasEstado(cola: [...state.cola, ...alertas]));

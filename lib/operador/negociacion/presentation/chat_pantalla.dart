@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import 'package:agroya/operador/negociacion/presentation/marca_pantalla_abierta.dart';
+import 'package:agroya/nucleo/notificaciones/presentation/marca_pantalla_abierta.dart';
 import 'package:agroya/l10n/app_localizations.dart';
 import 'package:agroya/nucleo/ui/componentes/cabecera_verde_campo.dart';
 import 'package:agroya/nucleo/ui/componentes/carga_al_final_campo.dart';

@@ -30,6 +30,7 @@ Cada app admite un solo tipo de cuenta; el login lo declara y no hay selector de
 - **Mapa de solicitudes abiertas** con filtros; detalle del lote y de la propiedad antes de ofertar, con las fotos del terreno en mosaico y, con más de una, «Ver las N fotos»: todas en cuadrícula de miniaturas y a pantalla completa con deslizamiento.
 - **Ofertar y negociar**: aceptar el precio o contraofertar con su dron y la nota «¿Por qué este precio?»; «Mis ofertas» con su estado en la cola.
 - **Mis drones**, disponibilidad («Disponible», «Ocupado» o «En trabajo») y avisos configurables (campana y lista dentro de la app).
+- **Alarma de solicitudes nuevas y avisos en vivo**: con la app al frente se revisa cada 30 s (sin push); si el operador está «Disponible» y tiene los avisos activados, una solicitud nueva abre una alarma de pantalla completa con «Ver solicitud» y «Ahora no», vibración y el sonido del canal «Solicitudes nuevas». Las contraofertas, aceptaciones, rechazos y adjudicaciones del cliente salen como aviso en vivo y los mensajes como notificación. Tocar una notificación abre su pantalla (la solicitud, la negociación, el chat o el ticket de soporte) con la app abierta, en segundo plano o cerrada.
 - **Servicios**: los trabajos adjudicados con el contacto del cliente y el chat; **rescindir** con motivo.
 - Calificaciones y actividad en el perfil, y eliminar la cuenta.
 - **Ayuda y soporte** (Perfil, grupo «Ayuda»): los mismos tickets y canales de contacto que el cliente.

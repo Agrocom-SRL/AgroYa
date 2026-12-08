@@ -14,6 +14,17 @@ import 'package:agroya/operador/negociacion/presentation/chat_pantalla.dart';
 import 'package:agroya/operador/negociacion/presentation/negociacion_pantalla.dart';
 import 'package:agroya/operador/negociacion/presentation/solicitud_detalle_pantalla.dart';
 
+/// A qué pantalla lleva un destino. Es la decisión pura del enrutador.
+enum PantallaDestino {
+  detalleSolicitud,
+  negociacion,
+  chat,
+  pestanaOfertas,
+  pestanaMapa,
+  ticket,
+  ninguna,
+}
+
 /// Decide qué pantalla abre cada notificación, aviso de la bandeja o alarma
 /// del operador. Los destinos salen de lo que trae el servidor
 /// (`recurso_tipo` y `recurso_id`); la app no interpreta estados.
@@ -26,18 +37,48 @@ class EnrutadorOperador {
   final BuildContext Function() contexto;
   final void Function(int pestana) irAPestana;
 
+  /// Qué abre la carga de una notificación del sistema. `solicitud` se
+  /// resuelve al leer la solicitud ([paraSolicitud]).
+  static PantallaDestino paraCarga(DestinoAviso destino) =>
+      switch (destino.tipo) {
+        'solicitud' => PantallaDestino.detalleSolicitud,
+        'ticket' => PantallaDestino.ticket,
+        'oferta' => PantallaDestino.pestanaOfertas,
+        'solicitudes' => PantallaDestino.pestanaMapa,
+        _ => PantallaDestino.ninguna,
+      };
+
+  /// Qué abre un aviso de la bandeja o de una alerta.
+  static PantallaDestino paraAviso(Aviso aviso) {
+    final esSolicitud = aviso.recursoTipo == 'solicitud';
+    if (esSolicitud && aviso.canal == CanalAviso.mensajes) {
+      return PantallaDestino.chat;
+    }
+    if (esSolicitud && aviso.canal == CanalAviso.ofertas) {
+      return PantallaDestino.negociacion;
+    }
+    return paraCarga(DestinoAviso(aviso.recursoTipo, aviso.recursoId));
+  }
+
+  /// Una solicitud nueva va al detalle; si el operador ya negocia (lo dice
+  /// el servidor en `mi_negociacion`), a su negociación.
+  static PantallaDestino paraSolicitud(SolicitudAbierta solicitud) =>
+      solicitud.miNegociacion == MiNegociacion.ninguna
+      ? PantallaDestino.detalleSolicitud
+      : PantallaDestino.negociacion;
+
   /// Abre el destino de la carga de una notificación del sistema.
   Future<void> abrir(DestinoAviso destino) async {
-    switch (destino.tipo) {
-      case 'solicitud':
+    switch (paraCarga(destino)) {
+      case PantallaDestino.detalleSolicitud:
         await abrirSolicitudPorId(destino.id);
-      case 'ticket':
+      case PantallaDestino.ticket:
         await _abrirTicket(destino.id);
-      case 'oferta':
+      case PantallaDestino.pestanaOfertas:
         irAPestana(1);
-      case 'solicitudes':
+      case PantallaDestino.pestanaMapa:
         irAPestana(0);
-      default:
+      case _:
         break;
     }
   }
@@ -45,13 +86,13 @@ class EnrutadorOperador {
   /// Abre el destino de un aviso de la bandeja o de una alerta: la
   /// conversación para los mensajes, la negociación para las ofertas.
   Future<void> abrirAviso(Aviso aviso) async {
-    final esSolicitud = aviso.recursoTipo == 'solicitud';
-    if (esSolicitud && aviso.canal == CanalAviso.mensajes) {
-      await _empujar(ChatPantalla(solicitudId: aviso.recursoId));
-    } else if (esSolicitud && aviso.canal == CanalAviso.ofertas) {
-      await _empujar(NegociacionPantalla(solicitudId: aviso.recursoId));
-    } else {
-      await abrir(DestinoAviso(aviso.recursoTipo, aviso.recursoId));
+    switch (paraAviso(aviso)) {
+      case PantallaDestino.chat:
+        await _empujar(ChatPantalla(solicitudId: aviso.recursoId));
+      case PantallaDestino.negociacion:
+        await _empujar(NegociacionPantalla(solicitudId: aviso.recursoId));
+      case _:
+        await abrir(DestinoAviso(aviso.recursoTipo, aviso.recursoId));
     }
   }
 
@@ -74,7 +115,7 @@ class EnrutadorOperador {
   }
 
   Future<void> abrirSolicitud(SolicitudAbierta solicitud) => _empujar(
-    solicitud.miNegociacion == MiNegociacion.ninguna
+    paraSolicitud(solicitud) == PantallaDestino.detalleSolicitud
         ? SolicitudDetallePantalla(solicitud: solicitud)
         : NegociacionPantalla(solicitudId: solicitud.id, solicitud: solicitud),
   );

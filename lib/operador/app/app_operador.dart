@@ -15,7 +15,7 @@ import 'package:agroya/operador/cuenta/domain/cuenta_proveedor.dart';
 import 'package:agroya/operador/negociacion/di/dependencias_negociacion.dart';
 import 'package:agroya/operador/negociacion/domain/avisador_solicitudes.dart';
 import 'package:agroya/operador/negociacion/domain/negociacion_repositorios.dart';
-import 'package:agroya/operador/negociacion/domain/puente_en_vivo.dart';
+import 'package:agroya/nucleo/notificaciones/domain/puente_en_vivo.dart';
 import 'package:agroya/operador/negociacion/presentation/alertas_en_vivo_cubit.dart';
 import 'package:agroya/operador/negociacion/presentation/alertas_en_vivo_host.dart';
 import 'package:agroya/operador/negociacion/presentation/enrutador_operador.dart';

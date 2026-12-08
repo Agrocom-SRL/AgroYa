@@ -7,6 +7,7 @@ Una carpeta por función; cada una con `presentation/`, `domain/` y `data/` (ADR
 - `demo/`: datos de demostración (`MODO_DEMO`).
 - `acceso/`: portada, ingreso y registro del proveedor.
 - `negociacion/`: mapa de solicitudes abiertas, ofertar y contraofertar, chat, avisos y detalle del lote; «Ver las N fotos» del detalle abre `FotosSolicitudPantalla` (`PaginaFotosCampo` con las miniaturas del terreno y el visor).
+  - Alarma y avisos en vivo (`alertas_en_vivo_cubit.dart`, `alertas_en_vivo_host.dart`, `alarma_pantalla.dart`): con la app al frente revisa cada 30 s las solicitudes nuevas (si está «Disponible» y con los avisos activados) y los avisos de la negociación; `PuenteEnVivo` (`domain/`) sabe qué chat o negociación está abierta para no sonar y refrescar. `enrutador_operador.dart` decide qué pantalla abre cada notificación, aviso o alarma (`solicitud`, `oferta`, `ticket`, `solicitudes`); la escucha del toque es compartida en `nucleo/notificaciones/presentation/escucha_toques_notificacion.dart`.
 - `contratos/`: trabajos adjudicados, contacto del cliente y rescindir.
 - `cuenta/`: estado de la cuenta, disponibilidad y documentos.
 - `dron/`: alta y gestión de los drones.

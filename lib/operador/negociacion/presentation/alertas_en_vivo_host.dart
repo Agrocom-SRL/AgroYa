@@ -6,6 +6,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:agroya/l10n/app_localizations.dart';
 import 'package:agroya/nucleo/notificaciones/domain/aviso.dart';
+import 'package:agroya/nucleo/notificaciones/presentation/revisor_en_primer_plano.dart';
 import 'package:agroya/nucleo/ui/componentes/componentes_campo.dart';
 import 'package:agroya/nucleo/ui/paleta_campo.dart';
 import 'package:agroya/nucleo/ui/tipografia_campo.dart';
@@ -54,48 +55,13 @@ class AlertasEnVivoHost extends StatefulWidget {
   State<AlertasEnVivoHost> createState() => _AlertasEnVivoHostState();
 }
 
-class _AlertasEnVivoHostState extends State<AlertasEnVivoHost>
-    with WidgetsBindingObserver {
-  Timer? _temporizador;
+class _AlertasEnVivoHostState extends State<AlertasEnVivoHost> {
   Timer? _cierreBanner;
   bool _rutaAbierta = false;
   AlertaAviso? _bannerProgramado;
 
   @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addObserver(this);
-    final estado = WidgetsBinding.instance.lifecycleState;
-    if (estado == null || estado == AppLifecycleState.resumed) _iniciar();
-  }
-
-  @override
-  void didChangeAppLifecycleState(AppLifecycleState estado) {
-    if (estado == AppLifecycleState.resumed) {
-      _iniciar();
-    } else {
-      _detener();
-    }
-  }
-
-  void _iniciar() {
-    _temporizador?.cancel();
-    unawaited(widget.cubit.revisar());
-    _temporizador = Timer.periodic(
-      widget.periodo,
-      (_) => unawaited(widget.cubit.revisar()),
-    );
-  }
-
-  void _detener() {
-    _temporizador?.cancel();
-    _temporizador = null;
-  }
-
-  @override
   void dispose() {
-    WidgetsBinding.instance.removeObserver(this);
-    _detener();
     _cierreBanner?.cancel();
     super.dispose();
   }
@@ -169,34 +135,38 @@ class _AlertasEnVivoHostState extends State<AlertasEnVivoHost>
 
   @override
   Widget build(BuildContext context) {
-    return BlocListener<AlertasEnVivoCubit, AlertasEstado>(
-      bloc: widget.cubit,
-      listener: (_, estado) => _alCambiar(estado),
-      child: Stack(
-        children: [
-          widget.child,
-          BlocBuilder<AlertasEnVivoCubit, AlertasEstado>(
-            bloc: widget.cubit,
-            builder: (context, estado) {
-              final actual = estado.actual;
-              if (actual is! AlertaAviso || actual.pantallaCompleta) {
-                return const SizedBox.shrink();
-              }
-              return Positioned(
-                top: 0,
-                left: 0,
-                right: 0,
-                child: SafeArea(
-                  child: _BannerAviso(
-                    aviso: actual.aviso,
-                    alVer: () => _verBanner(actual),
-                    alCerrar: widget.cubit.descartar,
+    return RevisorEnPrimerPlano(
+      periodo: widget.periodo,
+      alRevisar: widget.cubit.revisar,
+      child: BlocListener<AlertasEnVivoCubit, AlertasEstado>(
+        bloc: widget.cubit,
+        listener: (_, estado) => _alCambiar(estado),
+        child: Stack(
+          children: [
+            widget.child,
+            BlocBuilder<AlertasEnVivoCubit, AlertasEstado>(
+              bloc: widget.cubit,
+              builder: (context, estado) {
+                final actual = estado.actual;
+                if (actual is! AlertaAviso || actual.pantallaCompleta) {
+                  return const SizedBox.shrink();
+                }
+                return Positioned(
+                  top: 0,
+                  left: 0,
+                  right: 0,
+                  child: SafeArea(
+                    child: _BannerAviso(
+                      aviso: actual.aviso,
+                      alVer: () => _verBanner(actual),
+                      alCerrar: widget.cubit.descartar,
+                    ),
                   ),
-                ),
-              );
-            },
-          ),
-        ],
+                );
+              },
+            ),
+          ],
+        ),
       ),
     );
   }
