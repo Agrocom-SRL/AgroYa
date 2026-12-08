@@ -25,6 +25,7 @@ import 'package:agroya/cliente/solicitudes/domain/solicitudes_repositorio.dart';
 import 'package:agroya/cliente/solicitar/data/solicitud_demo.dart';
 import 'package:agroya/l10n/app_localizations.dart';
 import 'package:agroya/nucleo/flavor.dart';
+import 'package:agroya/nucleo/trabajo/data/trabajo_demo.dart';
 import 'package:agroya/nucleo/marketplace/foto_perfil/foto_perfil_repositorio.dart';
 import 'package:agroya/cliente/solicitar/domain/fotos_terreno_repositorio.dart';
 import 'package:agroya/nucleo/notificaciones/push/dispositivos_push_repositorio.dart';
@@ -66,27 +67,34 @@ DependenciasCliente dependenciasDePrueba(
   ChatRepositorio? chat,
   ContactosRepositorio? contactos,
   CuentaRepositorio? cuenta,
-}) => DependenciasCliente(
-  solicitudes: solicitudes ?? SolicitudesDemo(almacen, latencia: Duration.zero),
-  solicitud: SolicitudDemo(almacen, latencia: Duration.zero),
-  ofertas: ofertas ?? OfertasDemo(almacen, latencia: Duration.zero),
-  chat: chat ?? ChatDemo(almacen, latencia: Duration.zero),
-  calificacion: CalificacionDemo(almacen, latencia: Duration.zero),
-  problema: ProblemaDemo(almacen, latencia: Duration.zero),
-  cuenta: cuenta ?? CuentaDemo(almacen),
-  acceso: AccesoDemo(
-    almacen,
-    latencia: Duration.zero,
-    onboardingVisto: true,
-    sesionIniciada: true,
-  ),
-  inicio: InicioClienteDemo(almacen, latencia: Duration.zero),
-  fotoPerfil: FotoPerfilDemo(),
-  fotosTerreno: FotosTerrenoDemo(),
-  preparadorFoto: preparadorDePrueba(),
-  push: DispositivosPushDemo(TokenPushEnMemoria()),
-  contactos: contactos ?? ContactosDemo(),
-);
+}) {
+  final lista =
+      solicitudes ?? SolicitudesDemo(almacen, latencia: Duration.zero);
+  return DependenciasCliente(
+    solicitudes: lista,
+    solicitud: SolicitudDemo(almacen, latencia: Duration.zero),
+    ofertas: ofertas ?? OfertasDemo(almacen, latencia: Duration.zero),
+    chat: chat ?? ChatDemo(almacen, latencia: Duration.zero),
+    calificacion: CalificacionDemo(almacen, latencia: Duration.zero),
+    problema: ProblemaDemo(almacen, latencia: Duration.zero),
+    cuenta: cuenta ?? CuentaDemo(almacen),
+    acceso: AccesoDemo(
+      almacen,
+      latencia: Duration.zero,
+      onboardingVisto: true,
+      sesionIniciada: true,
+    ),
+    inicio: InicioClienteDemo(almacen, latencia: Duration.zero),
+    fotoPerfil: FotoPerfilDemo(),
+    fotosTerreno: FotosTerrenoDemo(),
+    preparadorFoto: preparadorDePrueba(),
+    push: DispositivosPushDemo(TokenPushEnMemoria()),
+    contactos: contactos ?? ContactosDemo(),
+    trabajo: TrabajoDemo(
+      alRescindir: (id, motivo) => lista.rescindir('$id', motivo),
+    ),
+  );
+}
 
 /// Variante visual de una captura: modo, tamaño lógico y escala de texto.
 class Variante {

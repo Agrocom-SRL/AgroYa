@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:agroya/l10n/app_localizations.dart';
+import 'package:agroya/nucleo/trabajo/presentation/hoja_rescision.dart';
 import 'package:agroya/nucleo/ui/componentes/componentes_campo.dart';
 import 'package:agroya/nucleo/ui/paleta_campo.dart';
 import 'package:agroya/nucleo/ui/tipografia_campo.dart';
@@ -15,8 +16,6 @@ import 'package:agroya/operador/calificar_cliente/presentation/calificar_cliente
 import 'package:agroya/operador/cuenta/domain/cuenta_proveedor.dart';
 import 'package:agroya/operador/cuenta/presentation/disponibilidad_cubit.dart';
 import 'package:agroya/operador/negociacion/presentation/chat_pantalla.dart';
-import 'package:agroya/operador/contratos/di/dependencias_contratos.dart';
-import 'package:agroya/operador/contratos/domain/acciones_contrato.dart';
 import 'package:agroya/operador/contratos/domain/contrato.dart';
 import 'package:agroya/operador/contratos/presentation/acciones_contrato_cubit.dart';
 import 'package:agroya/operador/contratos/presentation/contratos_pantalla.dart';
@@ -33,14 +32,10 @@ class ContratoPantalla extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final deps = context.read<DependenciasContratos>();
     final l10n = AppLocalizations.of(context);
     return MultiBlocProvider(
       providers: [
-        BlocProvider(
-          create: (context) =>
-              AccionesContratoCubit(deps.acciones, contrato.id, l10n),
-        ),
+        BlocProvider(create: (context) => AccionesContratoCubit(contrato.id)),
         BlocProvider(
           create: (context) => DisponibilidadCubit(
             context.read<CuentaProveedorRepositorio>(),
@@ -279,14 +274,12 @@ Widget? _accionPrincipal(
   );
 }
 
+/// «Rescindir trabajo»: la hoja pide al servidor la consecuencia y la muestra
+/// antes de confirmar; si se rescindió, el contrato lo refleja.
 Future<void> _rescindir(BuildContext context) async {
-  final cubit = context.read<AccionesContratoCubit>()..reiniciarRescision();
-  await showDialog<bool>(
-    context: context,
-    barrierDismissible: false,
-    builder: (_) =>
-        BlocProvider.value(value: cubit, child: const _DialogoRescindir()),
-  );
+  final cubit = context.read<AccionesContratoCubit>();
+  final hecha = await mostrarRescision(context, solicitudId: cubit.solicitudId);
+  if (hecha) cubit.rescisionConfirmada();
 }
 
 Future<void> _calificar(BuildContext context) async {
@@ -299,137 +292,6 @@ Future<void> _calificar(BuildContext context) async {
       ),
     ),
   );
-}
-
-/// «Rescindir contrato»: el motivo es obligatorio (10 a 500 caracteres) y el
-/// aviso dice qué cuesta. Es una llamada en línea: mientras espera, bloquea
-/// los botones; si falla, lo dice aquí mismo y deja reintentar.
-class _DialogoRescindir extends StatefulWidget {
-  const _DialogoRescindir();
-
-  @override
-  State<_DialogoRescindir> createState() => _DialogoRescindirState();
-}
-
-class _DialogoRescindirState extends State<_DialogoRescindir> {
-  final _clave = GlobalKey<FormState>();
-  final _motivo = TextEditingController();
-
-  @override
-  void dispose() {
-    _motivo.dispose();
-    super.dispose();
-  }
-
-  String? _validar(String? texto) {
-    final largo = (texto ?? '').trim().length;
-    if (largo < largoMinimoMotivoRescision) {
-      return AppLocalizations.of(
-        context,
-      ).contratoMotivoCorto(largoMinimoMotivoRescision);
-    }
-    return null;
-  }
-
-  void _confirmar() {
-    if (!(_clave.currentState?.validate() ?? false)) return;
-    context.read<AccionesContratoCubit>().rescindir(_motivo.text.trim());
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final paleta = context.paleta;
-    // El par tonal del error: fondo y texto con contraste medido.
-    final (:fondo, texto: sobreFondo) = paleta.contenedorDe(paleta.error);
-    return BlocConsumer<AccionesContratoCubit, AccionesContratoEstado>(
-      listenWhen: (a, b) => !a.rescindido && b.rescindido,
-      listener: (context, estado) => Navigator.of(context).pop(true),
-      builder: (context, estado) {
-        final accion = estado.rescision;
-        return AlertDialog(
-          title: Text(l10n.contratoRescindirTitulo),
-          content: SingleChildScrollView(
-            child: Form(
-              key: _clave,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  AvisoMarketplace(
-                    key: const ValueKey('aviso-rescindir'),
-                    mensaje: l10n.contratoRescindirAviso,
-                    tono: TonoAviso.alerta,
-                  ),
-                  const SizedBox(height: EspaciadoCampo.m),
-                  TextFormField(
-                    key: const ValueKey('motivo-rescision'),
-                    controller: _motivo,
-                    enabled: !accion.enviando,
-                    autofocus: true,
-                    minLines: 3,
-                    maxLines: 5,
-                    maxLength: largoMaximoMotivoRescision,
-                    textCapitalization: TextCapitalization.sentences,
-                    validator: _validar,
-                    autovalidateMode: AutovalidateMode.onUserInteraction,
-                    decoration: InputDecoration(
-                      labelText: l10n.contratoMotivo,
-                      helperText: l10n.contratoMotivoAyuda(
-                        largoMinimoMotivoRescision,
-                        largoMaximoMotivoRescision,
-                      ),
-                      helperMaxLines: 2,
-                    ),
-                  ),
-                  if (accion.fallo) ...[
-                    const SizedBox(height: EspaciadoCampo.m),
-                    Semantics(
-                      liveRegion: true,
-                      child: AvisoMarketplace(
-                        key: const ValueKey('error-rescision'),
-                        mensaje: accion.mensaje!,
-                        tono: TonoAviso.error,
-                        icono: accion.sinRed ? Icons.wifi_off_rounded : null,
-                      ),
-                    ),
-                  ],
-                ],
-              ),
-            ),
-          ),
-          actions: [
-            TextButton(
-              key: const ValueKey('volver-rescision'),
-              onPressed: accion.enviando
-                  ? null
-                  : () => Navigator.of(context).pop(false),
-              child: Text(l10n.contratoVolver),
-            ),
-            FilledButton(
-              key: const ValueKey('confirmar-rescision'),
-              style: FilledButton.styleFrom(
-                backgroundColor: fondo,
-                foregroundColor: sobreFondo,
-                minimumSize: const Size(64, ObjetivoTactilCampo.guantes),
-              ),
-              onPressed: accion.enviando ? null : _confirmar,
-              child: accion.enviando
-                  ? Semantics(
-                      label: l10n.contratoRescindir,
-                      liveRegion: true,
-                      child: const SizedBox.square(
-                        dimension: 20,
-                        child: CircularProgressIndicator(strokeWidth: 2.5),
-                      ),
-                    )
-                  : Text(l10n.contratoRescindir),
-            ),
-          ],
-        );
-      },
-    );
-  }
 }
 
 /// «Hacer un reclamo» (o «Ver mi reclamo» si el trabajo está en reclamo):

@@ -1085,9 +1085,7 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('rescindir-contrato')));
       await asentar(tester);
       expect(
-        find.text(
-          'Rescindir baja tu calificación. El operador podrá calificarte.',
-        ),
+        find.byKey(const ValueKey('tarjeta-consecuencia')),
         findsOneWidget,
       );
       FilledButton boton() => tester.widget<FilledButton>(
@@ -1107,6 +1105,8 @@ void main() {
       await tester.pump();
       expect(boton().onPressed, isNotNull);
       await tester.tap(find.byKey(const ValueKey('confirmar-rescindir')));
+      await asentar(tester, veces: 10);
+      await tester.tap(find.byKey(const ValueKey('cerrar-rescision')));
       await asentar(tester, veces: 10);
       final s = almacen.porId('4102')!;
       expect(s.estado, EstadoSolicitud.cancelada);

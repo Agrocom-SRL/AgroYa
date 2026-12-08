@@ -12100,6 +12100,270 @@ abstract class AppLocalizations {
   /// **'Captura {numero}'**
   String soporteCapturaDescripcion(int numero);
 
+  /// No description provided for @trabajoCausaFuerzaMayor.
+  ///
+  /// In es, this message translates to:
+  /// **'Por fuerza mayor'**
+  String get trabajoCausaFuerzaMayor;
+
+  /// No description provided for @trabajoCausaIncumplimiento.
+  ///
+  /// In es, this message translates to:
+  /// **'Porque la otra parte incumplió'**
+  String get trabajoCausaIncumplimiento;
+
+  /// No description provided for @trabajoCausaPropia.
+  ///
+  /// In es, this message translates to:
+  /// **'Por una razón propia'**
+  String get trabajoCausaPropia;
+
+  /// No description provided for @trabajoConsecuenciaCambio.
+  ///
+  /// In es, this message translates to:
+  /// **'La consecuencia cambió mientras mirabas. Revisa la nueva y confirma otra vez.'**
+  String get trabajoConsecuenciaCambio;
+
+  /// No description provided for @trabajoConsecuenciaEvidencia.
+  ///
+  /// In es, this message translates to:
+  /// **'{horas, plural, =1{Tienes 1 hora para subir evidencia.} other{Tienes {horas} horas para subir evidencia.}}'**
+  String trabajoConsecuenciaEvidencia(int horas);
+
+  /// No description provided for @trabajoConsecuenciaNivel.
+  ///
+  /// In es, this message translates to:
+  /// **'Nivel de tu cuenta: de {actual} a {resultante}.'**
+  String trabajoConsecuenciaNivel(String actual, String resultante);
+
+  /// No description provided for @trabajoConsecuenciaPeso.
+  ///
+  /// In es, this message translates to:
+  /// **'{peso, plural, =1{Suma 1 calificación de 1 estrella a tu promedio.} other{Suma {peso} calificaciones de 1 estrella a tu promedio.}}'**
+  String trabajoConsecuenciaPeso(int peso);
+
+  /// No description provided for @trabajoConsecuenciaPromedio.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu promedio pasaría de {actual} a {resultante}.'**
+  String trabajoConsecuenciaPromedio(String actual, String resultante);
+
+  /// No description provided for @trabajoConsecuenciaProvisional.
+  ///
+  /// In es, this message translates to:
+  /// **'Es provisional: cuenta en tu promedio, pero no suma puntos hasta que un administrador la revise.'**
+  String get trabajoConsecuenciaProvisional;
+
+  /// No description provided for @trabajoConsecuenciaPuntos.
+  ///
+  /// In es, this message translates to:
+  /// **'{puntos, plural, =0{No suma puntos de reincidencia.} =1{Suma 1 punto de reincidencia: tus puntos en 90 días pasarían de {actual} a {resultante}.} other{Suma {puntos} puntos de reincidencia: tus puntos en 90 días pasarían de {actual} a {resultante}.}}'**
+  String trabajoConsecuenciaPuntos(int puntos, int actual, int resultante);
+
+  /// No description provided for @trabajoConsecuenciaSinPenalizacion.
+  ///
+  /// In es, this message translates to:
+  /// **'Rescindir ahora no te penaliza: no suma calificaciones ni puntos.'**
+  String get trabajoConsecuenciaSinPenalizacion;
+
+  /// No description provided for @trabajoConsecuenciaSuspension.
+  ///
+  /// In es, this message translates to:
+  /// **'Con estos puntos el sistema propondría suspender tu cuenta. Lo confirma un administrador; no es automático.'**
+  String get trabajoConsecuenciaSuspension;
+
+  /// No description provided for @trabajoConsecuenciaTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Qué pasará, según el servidor'**
+  String get trabajoConsecuenciaTitulo;
+
+  /// No description provided for @trabajoEnviando.
+  ///
+  /// In es, this message translates to:
+  /// **'Confirmando…'**
+  String get trabajoEnviando;
+
+  /// No description provided for @trabajoFalloGenerico.
+  ///
+  /// In es, this message translates to:
+  /// **'No pudimos completar la acción. Vuelve a intentarlo en un momento.'**
+  String get trabajoFalloGenerico;
+
+  /// No description provided for @trabajoFalloRescisionEstado.
+  ///
+  /// In es, this message translates to:
+  /// **'Este trabajo ya no se puede rescindir. Mira su estado actual.'**
+  String get trabajoFalloRescisionEstado;
+
+  /// No description provided for @trabajoFalloSinRed.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin conexión. No se registró nada: conéctate y vuelve a intentarlo.'**
+  String get trabajoFalloSinRed;
+
+  /// No description provided for @trabajoFalloUsarRescindir.
+  ///
+  /// In es, this message translates to:
+  /// **'Este trabajo ya está adjudicado: ya no se cancela ni se retira. La única salida es rescindirlo.'**
+  String get trabajoFalloUsarRescindir;
+
+  /// No description provided for @trabajoListo.
+  ///
+  /// In es, this message translates to:
+  /// **'Listo'**
+  String get trabajoListo;
+
+  /// No description provided for @trabajoMotivoCorto.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe al menos 10 caracteres.'**
+  String get trabajoMotivoCorto;
+
+  /// No description provided for @trabajoNivelAviso.
+  ///
+  /// In es, this message translates to:
+  /// **'advertencia'**
+  String get trabajoNivelAviso;
+
+  /// No description provided for @trabajoNivelNinguno.
+  ///
+  /// In es, this message translates to:
+  /// **'sin sanciones'**
+  String get trabajoNivelNinguno;
+
+  /// No description provided for @trabajoNivelPrioridadBaja.
+  ///
+  /// In es, this message translates to:
+  /// **'prioridad baja'**
+  String get trabajoNivelPrioridadBaja;
+
+  /// No description provided for @trabajoNivelRevision.
+  ///
+  /// In es, this message translates to:
+  /// **'revisión'**
+  String get trabajoNivelRevision;
+
+  /// No description provided for @trabajoNivelSuspensionPropuesta.
+  ///
+  /// In es, this message translates to:
+  /// **'suspensión propuesta'**
+  String get trabajoNivelSuspensionPropuesta;
+
+  /// No description provided for @trabajoReintentar.
+  ///
+  /// In es, this message translates to:
+  /// **'Reintentar'**
+  String get trabajoReintentar;
+
+  /// No description provided for @trabajoRescindida.
+  ///
+  /// In es, this message translates to:
+  /// **'Trabajo rescindido.'**
+  String get trabajoRescindida;
+
+  /// No description provided for @trabajoRescindidaApoyo.
+  ///
+  /// In es, this message translates to:
+  /// **'La otra parte podrá calificarte.'**
+  String get trabajoRescindidaApoyo;
+
+  /// No description provided for @trabajoRescindirCargando.
+  ///
+  /// In es, this message translates to:
+  /// **'Calculando qué pasaría al rescindir…'**
+  String get trabajoRescindirCargando;
+
+  /// No description provided for @trabajoRescindirCausa.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Por qué rescindes?'**
+  String get trabajoRescindirCausa;
+
+  /// No description provided for @trabajoRescindirConfirmar.
+  ///
+  /// In es, this message translates to:
+  /// **'Rescindir trabajo'**
+  String get trabajoRescindirConfirmar;
+
+  /// No description provided for @trabajoRescindirConfirmarDeNuevo.
+  ///
+  /// In es, this message translates to:
+  /// **'Confirmar con la consecuencia nueva'**
+  String get trabajoRescindirConfirmarDeNuevo;
+
+  /// No description provided for @trabajoRescindirErrorDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin eso no se puede rescindir. Vuelve a intentarlo.'**
+  String get trabajoRescindirErrorDetalle;
+
+  /// No description provided for @trabajoRescindirErrorTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'No pudimos ver qué pasaría'**
+  String get trabajoRescindirErrorTitulo;
+
+  /// No description provided for @trabajoRescindirMotivo.
+  ///
+  /// In es, this message translates to:
+  /// **'Motivo'**
+  String get trabajoRescindirMotivo;
+
+  /// No description provided for @trabajoRescindirMotivoAyuda.
+  ///
+  /// In es, this message translates to:
+  /// **'Cuéntale a la otra parte por qué rescindes (10 a 500 caracteres).'**
+  String get trabajoRescindirMotivoAyuda;
+
+  /// No description provided for @trabajoRescindirSinRedDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Conéctate a internet y vuelve a intentarlo. No se registró nada.'**
+  String get trabajoRescindirSinRedDetalle;
+
+  /// No description provided for @trabajoRescindirTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Rescindir trabajo'**
+  String get trabajoRescindirTitulo;
+
+  /// No description provided for @trabajoTramoAnticipada.
+  ///
+  /// In es, this message translates to:
+  /// **'Tramo: anticipada'**
+  String get trabajoTramoAnticipada;
+
+  /// No description provided for @trabajoTramoCercana.
+  ///
+  /// In es, this message translates to:
+  /// **'Tramo: cercana al inicio'**
+  String get trabajoTramoCercana;
+
+  /// No description provided for @trabajoTramoGracia.
+  ///
+  /// In es, this message translates to:
+  /// **'Tramo: gracia'**
+  String get trabajoTramoGracia;
+
+  /// No description provided for @trabajoTramoIniciada.
+  ///
+  /// In es, this message translates to:
+  /// **'Tramo: con el trabajo iniciado'**
+  String get trabajoTramoIniciada;
+
+  /// No description provided for @trabajoTramoSinTramo.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin tramo'**
+  String get trabajoTramoSinTramo;
+
+  /// No description provided for @trabajoVolver.
+  ///
+  /// In es, this message translates to:
+  /// **'Volver'**
+  String get trabajoVolver;
+
   /// No description provided for @calificarClienteTituloNombre.
   ///
   /// In es, this message translates to:

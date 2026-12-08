@@ -3,10 +3,8 @@
 // (llamadas en línea, con sus estados de error y sin red), y la oferta
 // rápida con su nota «¿Por qué este precio?».
 
-import 'package:agroya/nucleo/marketplace/dominio/falla.dart';
 import 'package:agroya/nucleo/reclamos/presentation/reclamo_pantalla.dart';
 import 'package:agroya/operador/calificar_cliente/data/calificar_cliente_demo.dart';
-import 'package:agroya/operador/contratos/domain/acciones_contrato.dart';
 import 'package:agroya/operador/contratos/presentation/contrato_pantalla.dart';
 import 'package:agroya/operador/negociacion/presentation/solicitud_detalle_pantalla.dart';
 import 'package:agroya/nucleo/ui/componentes/boton_primario_campo.dart';
@@ -15,25 +13,12 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'ayudas.dart';
 
-class _ContratoFalso implements AccionesContratoRepositorio {
-  Object? falla;
-  final rescindidos = <(int, String)>[];
-
-  @override
-  Future<void> rescindir(int solicitudId, {required String motivo}) async {
-    if (falla != null) throw falla!;
-    rescindidos.add((solicitudId, motivo));
-  }
-}
-
 void main() {
   setUpAll(cargarFuentes);
 
-  late _ContratoFalso contrato;
   late EntornoNegociacion entorno;
   setUp(() {
-    contrato = _ContratoFalso();
-    entorno = EntornoNegociacion(contrato: contrato);
+    entorno = EntornoNegociacion();
   });
 
   Future<void> esperar(WidgetTester tester) async {
@@ -116,102 +101,43 @@ void main() {
     });
   });
 
+  // El motivo, la consecuencia, el error, el sin red y el conflicto de la hoja
+  // los cubren las pruebas de `test/nucleo/trabajo/`; aquí solo se prueba que
+  // el contrato la abre y refleja el resultado.
   group('Rescindir trabajo', () {
-    testWidgets('el diálogo avisa que baja la calificación y exige motivo', (
+    testWidgets('abre la hoja con la consecuencia y ofrece calificar', (
       tester,
     ) async {
       await abrir(tester, 10);
       await abrirDialogo(tester);
       expect(
-        find.text(
-          'Rescindir baja tu calificación. El cliente podrá calificarte.',
-        ),
+        find.byKey(const ValueKey('tarjeta-consecuencia')),
         findsOneWidget,
       );
-      // Sin motivo, o con uno corto, no llama al servidor.
-      await tester.tap(find.byKey(const ValueKey('confirmar-rescision')));
-      await tester.pumpAndSettle();
-      expect(find.text('Escribe al menos 10 caracteres.'), findsOneWidget);
-      await tester.enterText(
-        find.byKey(const ValueKey('motivo-rescision')),
-        'muy corto',
-      );
-      await tester.tap(find.byKey(const ValueKey('confirmar-rescision')));
-      await tester.pumpAndSettle();
-      expect(contrato.rescindidos, isEmpty);
-      expect(find.text('Escribe al menos 10 caracteres.'), findsOneWidget);
-    });
-
-    testWidgets('con motivo válido rescinde y ofrece calificar al cliente', (
-      tester,
-    ) async {
-      await abrir(tester, 10);
-      await abrirDialogo(tester);
       await tester.enterText(
         find.byKey(const ValueKey('motivo-rescision')),
         '  El cliente no habilitó el acceso al lote.  ',
       );
-      await tester.tap(find.byKey(const ValueKey('confirmar-rescision')));
+      await tester.pump();
+      final confirmar = find.byKey(const ValueKey('confirmar-rescindir'));
+      await tester.ensureVisible(confirmar);
+      await tester.tap(confirmar);
       await tester.pumpAndSettle();
-      expect(contrato.rescindidos, [
-        (10, 'El cliente no habilitó el acceso al lote.'),
-      ]);
-      expect(find.byKey(const ValueKey('motivo-rescision')), findsNothing);
+      await tester.tap(find.byKey(const ValueKey('cerrar-rescision')));
+      await tester.pumpAndSettle();
       await alInicio(tester);
       expect(find.text('Trabajo rescindido'), findsOneWidget);
       expect(find.byKey(const ValueKey('rescindir-contrato')), findsNothing);
-      expect(find.byKey(const ValueKey('pasar-en-trabajo')), findsNothing);
       expect(find.byKey(const ValueKey('calificar-cliente')), findsOneWidget);
     });
 
-    testWidgets('un 409 muestra el mensaje y deja reintentar', (tester) async {
-      contrato.falla = const OperacionRechazada(
-        'Esto cambió mientras lo mirabas.',
-        codigo: 409,
-        motivo: 'estado_no_permite_rescindir',
-      );
+    testWidgets('«Volver» cierra la hoja sin rescindir', (tester) async {
       await abrir(tester, 10);
       await abrirDialogo(tester);
-      await tester.enterText(
-        find.byKey(const ValueKey('motivo-rescision')),
-        'Motivo suficientemente largo',
-      );
-      await tester.tap(find.byKey(const ValueKey('confirmar-rescision')));
-      await tester.pumpAndSettle();
-      expect(find.byKey(const ValueKey('error-rescision')), findsOneWidget);
-      expect(find.textContaining('ya no se puede rescindir'), findsOneWidget);
-      // El diálogo sigue abierto y el motivo escrito se conserva.
-      expect(find.text('Motivo suficientemente largo'), findsOneWidget);
-      contrato.falla = null;
-      await tester.tap(find.byKey(const ValueKey('confirmar-rescision')));
-      await tester.pumpAndSettle();
-      expect(contrato.rescindidos, hasLength(1));
-      await alInicio(tester);
-      expect(find.text('Trabajo rescindido'), findsOneWidget);
-    });
-
-    testWidgets('sin red lo dice y no se pierde el motivo', (tester) async {
-      contrato.falla = const SinConexion();
-      await abrir(tester, 10);
-      await abrirDialogo(tester);
-      await tester.enterText(
-        find.byKey(const ValueKey('motivo-rescision')),
-        'Motivo suficientemente largo',
-      );
-      await tester.tap(find.byKey(const ValueKey('confirmar-rescision')));
-      await tester.pumpAndSettle();
-      expect(find.textContaining('No hay conexión'), findsOneWidget);
-      expect(find.text('Motivo suficientemente largo'), findsOneWidget);
-      expect(find.text('Trabajo rescindido'), findsNothing);
-    });
-
-    testWidgets('«Volver» cierra sin rescindir', (tester) async {
-      await abrir(tester, 10);
-      await abrirDialogo(tester);
-      await tester.tap(find.byKey(const ValueKey('volver-rescision')));
+      await tester.tap(find.byKey(const ValueKey('volver-rescindir')));
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('motivo-rescision')), findsNothing);
-      expect(contrato.rescindidos, isEmpty);
+      expect(find.byKey(const ValueKey('rescindir-contrato')), findsOneWidget);
     });
   });
 

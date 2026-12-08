@@ -9,6 +9,9 @@ import '../../nucleo/conectividad/data/conectividad_real.dart';
 import '../../nucleo/conectividad/domain/conectividad_servicio.dart';
 import '../../nucleo/auth/dispositivo_store.dart';
 import '../../nucleo/api/marketplace_http.dart';
+import '../../nucleo/trabajo/data/trabajo_demo.dart';
+import '../../nucleo/trabajo/data/trabajo_red.dart';
+import '../../nucleo/trabajo/domain/trabajo.dart';
 import '../../nucleo/ubicacion/data/ubicaciones_red.dart';
 import '../../nucleo/auth/token_store.dart';
 import '../../nucleo/camara/selector_imagen.dart';
@@ -126,6 +129,7 @@ class DependenciasCliente {
     this.datosPersonales,
     this.bandeja,
     this.soporte,
+    this.trabajo,
     this.reclamos,
     this.notaAcceso,
     this.sesionExpirada,
@@ -174,15 +178,16 @@ class DependenciasCliente {
     final solicitud = latencia == null
         ? SolicitudDemo(almacen)
         : SolicitudDemo(almacen, latencia: latencia);
+    final solicitudesDemo = latencia == null
+        ? SolicitudesDemo(almacen, fotoOperador: avatarDemo)
+        : SolicitudesDemo(almacen, latencia: latencia);
     final propiedadesDemo = latencia == null
         ? PropiedadesDemo(solicitud, almacen: almacen)
         : PropiedadesDemo(solicitud, almacen: almacen, latencia: latencia);
     return DependenciasCliente(
       // Sin latencia (la app demo) el operador adjudicado lleva un avatar de
       // relleno en el contrato y el chat; nunca antes de adjudicar.
-      solicitudes: latencia == null
-          ? SolicitudesDemo(almacen, fotoOperador: avatarDemo)
-          : SolicitudesDemo(almacen, latencia: latencia),
+      solicitudes: solicitudesDemo,
       solicitud: solicitud,
       propiedades: propiedadesDemo,
       ofertas: latencia == null
@@ -219,6 +224,9 @@ class DependenciasCliente {
       contrasena: ContrasenaDemo(),
       bandeja: BandejaDemo(),
       soporte: SoporteDemo(),
+      trabajo: TrabajoDemo(
+        alRescindir: (id, motivo) => solicitudesDemo.rescindir('$id', motivo),
+      ),
       reclamos: ReclamosDemo(),
       datosPersonales: DatosPersonalesDemo(
         const DatosPersonales(
@@ -314,6 +322,7 @@ class DependenciasCliente {
       contrasena: ContrasenaRed(marketplace),
       bandeja: BandejaRed(marketplace),
       soporte: SoporteRed(marketplace),
+      trabajo: TrabajoRed(marketplace),
       reclamos: ReclamosRed(marketplace),
       datosPersonales: const DatosPersonalesRed(),
       notaAcceso: notaAcceso,
@@ -383,6 +392,10 @@ class DependenciasCliente {
   /// «Ayuda y soporte» y los tickets (ADR 0057); sin él, el Perfil no
   /// ofrece el grupo «Ayuda».
   final SoporteRepositorio? soporte;
+
+  /// «Rescindir trabajo» con la vista previa de la consecuencia (ADR 0058);
+  /// sin él, la pantalla de seguimiento no ofrece rescindir.
+  final TrabajoRepositorio? trabajo;
 
   /// El reclamo de un trabajo terminado (desde su seguimiento).
   final ReclamosRepositorio? reclamos;
@@ -455,6 +468,8 @@ class DependenciasCliente {
         RepositoryProvider<BandejaRepositorio>.value(value: bandeja!),
       if (soporte != null)
         RepositoryProvider<SoporteRepositorio>.value(value: soporte!),
+      if (trabajo != null)
+        RepositoryProvider<TrabajoRepositorio>.value(value: trabajo!),
       if (reclamos != null)
         RepositoryProvider<ReclamosRepositorio>.value(value: reclamos!),
       if (datosPersonales != null)
