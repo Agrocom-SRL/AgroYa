@@ -10,9 +10,9 @@ GitFlow simplificado (ADR 0006 de `agrocom-api`, vigente "en ambos repositorios"
 ## Ramas
 
 - **`master`**: estable. Cada merge puede recibir un tag `vX.Y.Z` (la versión de `pubspec.yaml` es `X.Y.Z+N`, con `N` el `versionCode` de Android) cuando corresponde publicar una versión candidata — nunca commits directos.
-- **`develop`**: integración. Toda `feature/*` entra acá por PR.
+- **`develop`**: integración. Toda `feature/*`, `fix/*` y `bugfix/*` entra acá por PR.
 - **`feature/<nombre-corto>`**: una por feature o tarea técnica. Nace de `develop`, muere mergeada a `develop`.
-- **`fix/<nombre-corto>`**: corrección puntual. Nace de `master`, vuelve a `master` y se reincorpora a `develop`.
+- **`fix/<nombre-corto>`** y **`bugfix/<nombre-corto>`**: corrección puntual. Nacen de `develop`, entran por PR contra `develop` y se auto-fusionan igual que una `feature/*`: `auto-merge.yml` no filtra por nombre de rama.
 
 **Nombres de rama de 2–3 palabras**, de la función: `feature/rescindir-contrato`, `feature/nota-precio`, `fix/monto-acordado`. Nunca de la actividad ni de un número de tarea.
 
