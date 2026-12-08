@@ -83,6 +83,8 @@ class SolicitudAbierta {
     this.referenciasAcceso,
     this.colindantesSensibles,
     this.justificacionPrecio,
+    this.enOtroDepartamento = false,
+    this.diasParaLaFecha,
   });
 
   final int id;
@@ -126,6 +128,15 @@ class SolicitudAbierta {
   /// Por qué el cliente propone ese precio (opcional, hasta 500 caracteres);
   /// solo viene en el detalle.
   final String? justificacionPrecio;
+
+  /// La solicitud es de un departamento que el operador no declaró y el
+  /// cliente la amplió. El contrato de la lista aún no lo entrega.
+  final bool enOtroDepartamento;
+
+  /// Días que faltan para la fecha límite de una solicitud urgente, tal como
+  /// los calcula el servidor; la app no los calcula. Aún no llega en el
+  /// contrato.
+  final int? diasParaLaFecha;
 
   /// Monto estimado al precio propuesto: hectáreas por precio.
   Decimal get montoPropuesto => hectareas * precioHaPropuesto;

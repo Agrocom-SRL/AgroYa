@@ -9269,6 +9269,48 @@ abstract class AppLocalizations {
   /// **'Ahora no'**
   String get alarmaAhoraNo;
 
+  /// No description provided for @alarmaEtiquetaHectareas.
+  ///
+  /// In es, this message translates to:
+  /// **'Hectáreas'**
+  String get alarmaEtiquetaHectareas;
+
+  /// No description provided for @alarmaEtiquetaPrecio.
+  ///
+  /// In es, this message translates to:
+  /// **'Precio propuesto'**
+  String get alarmaEtiquetaPrecio;
+
+  /// No description provided for @alarmaEtiquetaFecha.
+  ///
+  /// In es, this message translates to:
+  /// **'Fecha deseada'**
+  String get alarmaEtiquetaFecha;
+
+  /// No description provided for @alarmaUrgenteDias.
+  ///
+  /// In es, this message translates to:
+  /// **'Urgente · faltan {dias} días'**
+  String alarmaUrgenteDias(int dias);
+
+  /// No description provided for @alarmaUrgenteUnDia.
+  ///
+  /// In es, this message translates to:
+  /// **'Urgente · falta 1 día'**
+  String get alarmaUrgenteUnDia;
+
+  /// No description provided for @alarmaFotoSemantica.
+  ///
+  /// In es, this message translates to:
+  /// **'Foto del terreno'**
+  String get alarmaFotoSemantica;
+
+  /// No description provided for @alarmaImagenCultivoSemantica.
+  ///
+  /// In es, this message translates to:
+  /// **'Imagen de referencia del cultivo'**
+  String get alarmaImagenCultivoSemantica;
+
   /// No description provided for @alarmaPrecioPorHa.
   ///
   /// In es, this message translates to:

@@ -5732,6 +5732,29 @@ class AppLocalizationsEs extends AppLocalizations {
   String get alarmaAhoraNo => 'Ahora no';
 
   @override
+  String get alarmaEtiquetaHectareas => 'Hectáreas';
+
+  @override
+  String get alarmaEtiquetaPrecio => 'Precio propuesto';
+
+  @override
+  String get alarmaEtiquetaFecha => 'Fecha deseada';
+
+  @override
+  String alarmaUrgenteDias(int dias) {
+    return 'Urgente · faltan $dias días';
+  }
+
+  @override
+  String get alarmaUrgenteUnDia => 'Urgente · falta 1 día';
+
+  @override
+  String get alarmaFotoSemantica => 'Foto del terreno';
+
+  @override
+  String get alarmaImagenCultivoSemantica => 'Imagen de referencia del cultivo';
+
+  @override
   String alarmaPrecioPorHa(String precio) {
     return '$precio por ha';
   }

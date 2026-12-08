@@ -13,6 +13,7 @@ import 'package:agroya/nucleo/notificaciones/notificador_local.dart';
 import 'package:agroya/nucleo/notificaciones/presentation/escucha_toques_notificacion.dart';
 import 'package:agroya/nucleo/notificaciones/presentation/proveedor_bus_de_cambios.dart';
 import 'package:agroya/nucleo/notificaciones/push/registro_push.dart';
+import 'package:agroya/operador/negociacion/data/sonido_alerta_sistema.dart';
 import 'package:agroya/operador/cuenta/domain/cuenta_proveedor.dart';
 import 'package:agroya/operador/negociacion/di/dependencias_negociacion.dart';
 import 'package:agroya/operador/negociacion/domain/avisador_solicitudes.dart';
@@ -173,6 +174,7 @@ class _ShellOperadorState extends State<ShellOperador> {
       presentador: negociacion?.presentador,
       notificador: notificador,
       control: _control,
+      sonido: const SonidoAlertaSistema(),
     );
   }
 
