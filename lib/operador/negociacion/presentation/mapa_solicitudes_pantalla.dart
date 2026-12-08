@@ -4,7 +4,6 @@ import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:latlong2/latlong.dart';
 
 import 'package:agroya/l10n/app_localizations.dart';
 import 'package:agroya/nucleo/ui/componentes/componentes_campo.dart';
@@ -99,7 +98,7 @@ class _MapaSolicitudesVistaState extends State<MapaSolicitudesVista> {
 
   /// Dónde está el operador, solo si lo pidió con «Usar mi ubicación». Vive en
   /// memoria de la pantalla: no se guarda ni se envía.
-  LatLng? _miUbicacion;
+  GeoPunto? _miUbicacion;
 
   DateTime get _ahora => (widget.reloj ?? DateTime.now)();
 
@@ -191,9 +190,7 @@ class _MapaSolicitudesVistaState extends State<MapaSolicitudesVista> {
                         alVerPerfil: widget.alVerPerfil,
                       ),
                       miUbicacion: _miUbicacion,
-                      alUbicar: (p) => setState(
-                        () => _miUbicacion = LatLng(p.latitud, p.longitud),
-                      ),
+                      alUbicar: (p) => setState(() => _miUbicacion = p),
                       alAbrir: _abrirDetalle,
                     ),
                   ),
@@ -226,7 +223,7 @@ class _MapaConLista extends StatefulWidget {
   final MapaSolicitudesEstado estado;
   final List<SolicitudAbierta> visibles;
   final DateTime ahora;
-  final LatLng? miUbicacion;
+  final GeoPunto? miUbicacion;
   final ValueChanged<GeoPunto> alUbicar;
   final ValueChanged<SolicitudAbierta> alAbrir;
 

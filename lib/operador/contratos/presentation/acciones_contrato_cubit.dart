@@ -1,27 +1,10 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import 'package:agroya/l10n/app_localizations.dart';
-import 'package:agroya/nucleo/marketplace/dominio/dominio.dart';
-import 'package:agroya/operador/contratos/domain/acciones_contrato.dart';
-
-/// Una acción en línea del contrato (rescindir o calificar): en curso, con
-/// su error si falló, y `hecha` cuando el servidor la confirmó.
+/// Una acción en línea del contrato: `hecha` cuando el servidor la confirmó.
 class AccionContrato {
-  const AccionContrato({
-    this.enviando = false,
-    this.hecha = false,
-    this.mensaje,
-    this.sinRed = false,
-  });
+  const AccionContrato({this.hecha = false});
 
-  final bool enviando;
   final bool hecha;
-
-  /// Qué salió mal, en español y con la salida clara.
-  final String? mensaje;
-  final bool sinRed;
-
-  bool get fallo => mensaje != null;
 }
 
 class AccionesContratoEstado {
@@ -40,22 +23,14 @@ class AccionesContratoEstado {
   bool get calificado => calificacion.hecha;
 }
 
-/// Rescindir el contrato y calificar al cliente: llamadas en línea, sin
-/// outbox. Cada fallo se traduce a un mensaje que dice qué hacer.
+/// Recuerda en la pantalla del contrato que la hoja de «Rescindir trabajo» o
+/// la pantalla de calificar ya terminaron con el servidor, para que el
+/// contrato deje de ofrecerlas. Las llamadas las hacen esas pantallas.
 class AccionesContratoCubit extends Cubit<AccionesContratoEstado> {
-  AccionesContratoCubit(this._repositorio, this.solicitudId, this._l10n)
+  AccionesContratoCubit(this.solicitudId)
     : super(const AccionesContratoEstado());
 
-  final AccionesContratoRepositorio _repositorio;
   final int solicitudId;
-  final AppLocalizations _l10n;
-
-  /// Limpia el error de la calificación al abrir de nuevo la hoja.
-  void reiniciarCalificacion() {
-    if (!state.calificacion.enviando && !state.calificacion.hecha) {
-      emit(AccionesContratoEstado(rescision: state.rescision));
-    }
-  }
 
   /// La hoja de «Rescindir trabajo» ya rescindió en el servidor.
   void rescisionConfirmada() {
@@ -68,48 +43,15 @@ class AccionesContratoCubit extends Cubit<AccionesContratoEstado> {
     );
   }
 
-  Future<void> calificar({
-    required int estrellas,
-    Set<EtiquetaCliente> etiquetas = const {},
-    String? comentario,
-  }) async {
-    if (state.calificacion.enviando || state.calificado) return;
+  /// El servidor confirmó la calificación al cliente (la hace su propia
+  /// pantalla): el contrato deja de ofrecerla.
+  void calificacionRegistrada() {
+    if (state.calificado) return;
     emit(
       AccionesContratoEstado(
         rescision: state.rescision,
-        calificacion: const AccionContrato(enviando: true),
-      ),
-    );
-    final resultado = await _ejecutar(
-      () => _repositorio.calificarCliente(
-        solicitudId,
-        estrellas: estrellas,
-        etiquetas: etiquetas,
-        comentario: comentario,
-      ),
-    );
-    if (isClosed) return;
-    emit(
-      AccionesContratoEstado(
-        rescision: state.rescision,
-        calificacion: resultado,
+        calificacion: const AccionContrato(hecha: true),
       ),
     );
   }
-
-  Future<AccionContrato> _ejecutar(Future<void> Function() accion) async {
-    try {
-      await accion();
-      return const AccionContrato(hecha: true);
-    } on SinConexion {
-      return AccionContrato(mensaje: _l10n.contratoSinRed, sinRed: true);
-    } on OperacionRechazada catch (e) {
-      return AccionContrato(mensaje: _mensaje(e));
-    }
-  }
-
-  String _mensaje(OperacionRechazada e) => switch (e.motivo) {
-    'estado_no_permite_rescindir' => _l10n.contratoNoPermiteRescindir,
-    _ => e.mensaje.isEmpty ? _l10n.contratoErrorGenerico : e.mensaje,
-  };
 }

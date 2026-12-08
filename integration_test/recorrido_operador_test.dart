@@ -11,7 +11,6 @@
 import 'package:agroya/operador/di/composicion_proveedor.dart';
 import 'package:agroya/nucleo/flavor.dart';
 import 'package:agroya/operador/acceso/presentation/app_proveedor.dart';
-import 'package:agroya/nucleo/marketplace/ui/mapa_lote.dart';
 import 'package:agroya/operador/app/app_operador.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -20,7 +19,6 @@ import 'contraparte_api.dart';
 
 void main() {
   binding;
-  ConfiguracionMapa.teselas = false;
   testWidgets('operador conectado: del mapa al contrato terminado', (t) async {
     final marca = 120 + DateTime.now().millisecondsSinceEpoch % 40;
     final cliente = await Contraparte.ingresar('agro.sanrafael');

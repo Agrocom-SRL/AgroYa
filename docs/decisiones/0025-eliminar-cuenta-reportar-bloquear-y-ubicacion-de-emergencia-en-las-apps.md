@@ -35,7 +35,7 @@ Las dos tiendas exigen a toda app con cuentas: eliminar la cuenta desde la app, 
 
 ### 4. Mapa
 
-19. Todos los mapas de las dos apps usan Google Maps (`google_maps_flutter`), con una clave por plataforma que vive fuera de git (`docs/seguridad/claves-google-maps.md`); Google Maps se declara como tercero en las fichas de las tiendas. `flutter_map` con teselas de OpenStreetMap queda solo como respaldo cuando el build no trae clave, con su atribución y su `User-Agent`.
+19. Todos los mapas de las dos apps usan Google Maps (`google_maps_flutter`), con una clave por plataforma que vive fuera de git (`docs/seguridad/claves-google-maps.md`); Google Maps se declara como tercero en las fichas de las tiendas. Sin clave en el build, el mapa es la tarjeta «Mapa no disponible» (ADR 0032): no hay respaldo con teselas de OpenStreetMap.
 
 ## Alternativas descartadas
 

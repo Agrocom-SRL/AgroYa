@@ -4,6 +4,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../nucleo/marketplace/ui/marketplace_ui.dart';
 import '../../../nucleo/trabajo/presentation/hoja_rescision.dart';
+import '../../../nucleo/reclamos/domain/reclamo.dart';
+import '../../../nucleo/reclamos/presentation/reclamo_pantalla.dart';
 import '../../../nucleo/ui/componentes/componentes_campo.dart';
 import '../../../nucleo/ui/paleta_campo.dart';
 import '../../../nucleo/ui/tipografia_campo.dart';
@@ -162,6 +164,21 @@ class _Contenido extends StatelessWidget {
   Future<void> _calificar(BuildContext context, Solicitud s) async {
     final cubit = context.read<SeguimientoCubit>();
     if (await abrirCalificar(context, s)) await cubit.actualizar();
+  }
+
+  /// Abre el reclamo del trabajo (o su estado, si ya lo hay) y, al volver,
+  /// lee de nuevo la solicitud: el reclamo pudo cambiar su estado.
+  Future<void> _reclamar(BuildContext context, Solicitud s) async {
+    final cubit = context.read<SeguimientoCubit>();
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        builder: (_) => ReclamoPantalla(
+          solicitudId: int.parse(s.id),
+          lado: LadoReclamo.cliente,
+        ),
+      ),
+    );
+    await cubit.actualizar();
   }
 
   /// Los pasos del contrato: operador confirmado, contrato en ejecución,
@@ -377,6 +394,27 @@ class _Contenido extends StatelessWidget {
                         onPressed: () => _calificar(context, s),
                       ),
                     ],
+                    if (s.estado.terminada && int.tryParse(s.id) != null)
+                      Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: TextButton.icon(
+                          key: const ValueKey('reclamo-entrada'),
+                          onPressed: () => _reclamar(context, s),
+                          icon: const Icon(Icons.flag_outlined),
+                          label: Text(
+                            s.estado == EstadoSolicitud.enReclamo
+                                ? l10n.reclamoEntradaVer
+                                : l10n.reclamoEntradaNuevo,
+                          ),
+                          style: TextButton.styleFrom(
+                            foregroundColor: paleta.acentoTexto,
+                            minimumSize: const Size.fromHeight(
+                              ObjetivoTactilCampo.minimo,
+                            ),
+                            textStyle: TipografiaCampo.etiquetaCampo,
+                          ),
+                        ),
+                      ),
                     const SizedBox(height: EspaciadoCampo.xl),
                     LineaTiempoSolicitud(hitos: _hitos(l10n, s, ahora)),
                   ],

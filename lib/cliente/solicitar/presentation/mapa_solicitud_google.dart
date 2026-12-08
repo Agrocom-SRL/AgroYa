@@ -32,7 +32,7 @@ class _MapaSolicitudGoogle extends StatefulWidget {
   final ValueChanged<Lote>? alSeleccionar;
   final ValueChanged<GeoPunto>? alMarcar;
 
-  static const double _zoomEncuadre = 16.5;
+  static const double _zoomEncuadre = 15;
 
   @override
   State<_MapaSolicitudGoogle> createState() => _MapaSolicitudGoogleState();

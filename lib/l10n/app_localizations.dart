@@ -1718,18 +1718,6 @@ abstract class AppLocalizations {
   /// **'Solicitud {numero}, {estado}'**
   String componentesPedido(String numero, String estado);
 
-  /// No description provided for @uiPosicionDelDron.
-  ///
-  /// In es, this message translates to:
-  /// **'Posición del dron'**
-  String get uiPosicionDelDron;
-
-  /// No description provided for @uiOpenstreetmap.
-  ///
-  /// In es, this message translates to:
-  /// **'OpenStreetMap'**
-  String get uiOpenstreetmap;
-
   /// No description provided for @componentesRondaSemantica.
   ///
   /// In es, this message translates to:
@@ -10367,6 +10355,18 @@ abstract class AppLocalizations {
   /// **'No pudimos leer tu ubicación. Vuelve a intentarlo en un lugar abierto o mueve el mapa con el dedo.'**
   String get permisosUbicacionNoDisponible;
 
+  /// No description provided for @mapaNoDisponibleTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Mapa no disponible'**
+  String get mapaNoDisponibleTitulo;
+
+  /// No description provided for @mapaNoDisponibleDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'No pudimos mostrar el mapa en este dispositivo. Lo demás sigue funcionando.'**
+  String get mapaNoDisponibleDetalle;
+
   /// No description provided for @mapaCapaMapa.
   ///
   /// In es, this message translates to:
@@ -12363,6 +12363,450 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Volver'**
   String get trabajoVolver;
+
+  /// No description provided for @calificarClienteTituloNombre.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Cómo fue trabajar con {nombre}?'**
+  String calificarClienteTituloNombre(String nombre);
+
+  /// No description provided for @calificarClientePlazo.
+  ///
+  /// In es, this message translates to:
+  /// **'Tienes hasta el {fecha} para calificar.'**
+  String calificarClientePlazo(String fecha);
+
+  /// No description provided for @calificarClienteYaCalificaste.
+  ///
+  /// In es, this message translates to:
+  /// **'Ya calificaste a este cliente. Tu calificación no se puede cambiar.'**
+  String get calificarClienteYaCalificaste;
+
+  /// No description provided for @calificarClienteAunNo.
+  ///
+  /// In es, this message translates to:
+  /// **'Podrás calificar al cliente cuando el trabajo termine.'**
+  String get calificarClienteAunNo;
+
+  /// No description provided for @calificarClientePlazoVencido.
+  ///
+  /// In es, this message translates to:
+  /// **'El plazo para calificar a este cliente terminó el {fecha}.'**
+  String calificarClientePlazoVencido(String fecha);
+
+  /// No description provided for @calificarClienteSinRed.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin conexión. Tu calificación no se envió; vuelve a intentarlo cuando tengas señal.'**
+  String get calificarClienteSinRed;
+
+  /// No description provided for @calificarClienteCargaSinRed.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin conexión. Conéctate para calificar al cliente.'**
+  String get calificarClienteCargaSinRed;
+
+  /// No description provided for @calificarClienteCargaError.
+  ///
+  /// In es, this message translates to:
+  /// **'No pudimos cargar la calificación. Vuelve a intentarlo.'**
+  String get calificarClienteCargaError;
+
+  /// No description provided for @calificarEtiquetaPuntualidad.
+  ///
+  /// In es, this message translates to:
+  /// **'Puntualidad'**
+  String get calificarEtiquetaPuntualidad;
+
+  /// No description provided for @calificarEtiquetaCoberturaPareja.
+  ///
+  /// In es, this message translates to:
+  /// **'Cobertura pareja'**
+  String get calificarEtiquetaCoberturaPareja;
+
+  /// No description provided for @calificarEtiquetaComunicacion.
+  ///
+  /// In es, this message translates to:
+  /// **'Comunicación'**
+  String get calificarEtiquetaComunicacion;
+
+  /// No description provided for @calificarEtiquetaCuidadoEntorno.
+  ///
+  /// In es, this message translates to:
+  /// **'Cuidado del entorno'**
+  String get calificarEtiquetaCuidadoEntorno;
+
+  /// No description provided for @calificarEtiquetaOrdenLote.
+  ///
+  /// In es, this message translates to:
+  /// **'Orden en el lote'**
+  String get calificarEtiquetaOrdenLote;
+
+  /// No description provided for @calificarEtiquetaAccesoLote.
+  ///
+  /// In es, this message translates to:
+  /// **'Acceso al lote'**
+  String get calificarEtiquetaAccesoLote;
+
+  /// No description provided for @calificarEtiquetaClaridadPedido.
+  ///
+  /// In es, this message translates to:
+  /// **'Claridad de la solicitud'**
+  String get calificarEtiquetaClaridadPedido;
+
+  /// No description provided for @reclamoTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Reclamo'**
+  String get reclamoTitulo;
+
+  /// No description provided for @reclamoEntradaNuevo.
+  ///
+  /// In es, this message translates to:
+  /// **'Hacer un reclamo'**
+  String get reclamoEntradaNuevo;
+
+  /// No description provided for @reclamoEntradaVer.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver mi reclamo'**
+  String get reclamoEntradaVer;
+
+  /// No description provided for @reclamoIntro.
+  ///
+  /// In es, this message translates to:
+  /// **'Si el trabajo no salió como acordaron, cuéntanos qué pasó. Un administrador de AgroYa lo revisa y la otra parte puede responder.'**
+  String get reclamoIntro;
+
+  /// No description provided for @reclamoNoEsSoporte.
+  ///
+  /// In es, this message translates to:
+  /// **'Este reclamo es sobre este trabajo. Si tu duda es sobre la app, escribe a soporte desde el Perfil.'**
+  String get reclamoNoEsSoporte;
+
+  /// No description provided for @reclamoPlazo.
+  ///
+  /// In es, this message translates to:
+  /// **'Se puede reclamar solo durante un plazo después de que el trabajo termina. Si ya pasó, te lo diremos al enviar.'**
+  String get reclamoPlazo;
+
+  /// No description provided for @reclamoMotivoPregunta.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Qué pasó?'**
+  String get reclamoMotivoPregunta;
+
+  /// No description provided for @reclamoDetalleCampo.
+  ///
+  /// In es, this message translates to:
+  /// **'Cuéntanos qué pasó'**
+  String get reclamoDetalleCampo;
+
+  /// No description provided for @reclamoDetalleVacio.
+  ///
+  /// In es, this message translates to:
+  /// **'Cuéntanos qué pasó para poder revisarlo.'**
+  String get reclamoDetalleVacio;
+
+  /// No description provided for @reclamoElegirMotivo.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige qué pasó.'**
+  String get reclamoElegirMotivo;
+
+  /// No description provided for @reclamoEnviar.
+  ///
+  /// In es, this message translates to:
+  /// **'Enviar reclamo'**
+  String get reclamoEnviar;
+
+  /// No description provided for @reclamoEnviando.
+  ///
+  /// In es, this message translates to:
+  /// **'Enviando reclamo…'**
+  String get reclamoEnviando;
+
+  /// No description provided for @reclamoMotivoCoberturaIncompleta.
+  ///
+  /// In es, this message translates to:
+  /// **'Cobertura incompleta'**
+  String get reclamoMotivoCoberturaIncompleta;
+
+  /// No description provided for @reclamoMotivoMalaAplicacion.
+  ///
+  /// In es, this message translates to:
+  /// **'Mala aplicación'**
+  String get reclamoMotivoMalaAplicacion;
+
+  /// No description provided for @reclamoMotivoDanoACultivosOTerceros.
+  ///
+  /// In es, this message translates to:
+  /// **'Daño a cultivos o a terceros'**
+  String get reclamoMotivoDanoACultivosOTerceros;
+
+  /// No description provided for @reclamoMotivoProductoDistinto.
+  ///
+  /// In es, this message translates to:
+  /// **'Producto distinto al pactado'**
+  String get reclamoMotivoProductoDistinto;
+
+  /// No description provided for @reclamoMotivoEquipoAusente.
+  ///
+  /// In es, this message translates to:
+  /// **'Equipo ausente'**
+  String get reclamoMotivoEquipoAusente;
+
+  /// No description provided for @reclamoMotivoEvidenciaFaltante.
+  ///
+  /// In es, this message translates to:
+  /// **'Falta evidencia'**
+  String get reclamoMotivoEvidenciaFaltante;
+
+  /// No description provided for @reclamoMotivoCobroIndebido.
+  ///
+  /// In es, this message translates to:
+  /// **'Cobro indebido'**
+  String get reclamoMotivoCobroIndebido;
+
+  /// No description provided for @reclamoMotivoTratoInadecuado.
+  ///
+  /// In es, this message translates to:
+  /// **'Trato inadecuado'**
+  String get reclamoMotivoTratoInadecuado;
+
+  /// No description provided for @reclamoMotivoCobroPendiente.
+  ///
+  /// In es, this message translates to:
+  /// **'Cobro pendiente'**
+  String get reclamoMotivoCobroPendiente;
+
+  /// No description provided for @reclamoMotivoAccesoNegado.
+  ///
+  /// In es, this message translates to:
+  /// **'Acceso negado al lote'**
+  String get reclamoMotivoAccesoNegado;
+
+  /// No description provided for @reclamoMotivoCalificacionAbusiva.
+  ///
+  /// In es, this message translates to:
+  /// **'Calificación abusiva'**
+  String get reclamoMotivoCalificacionAbusiva;
+
+  /// No description provided for @reclamoMotivoDesconocido.
+  ///
+  /// In es, this message translates to:
+  /// **'Reclamo'**
+  String get reclamoMotivoDesconocido;
+
+  /// No description provided for @reclamoEstadoAbierta.
+  ///
+  /// In es, this message translates to:
+  /// **'Abierto'**
+  String get reclamoEstadoAbierta;
+
+  /// No description provided for @reclamoEstadoEnRevision.
+  ///
+  /// In es, this message translates to:
+  /// **'En revisión'**
+  String get reclamoEstadoEnRevision;
+
+  /// No description provided for @reclamoEstadoResuelta.
+  ///
+  /// In es, this message translates to:
+  /// **'Resuelto'**
+  String get reclamoEstadoResuelta;
+
+  /// No description provided for @reclamoEstadoRetirada.
+  ///
+  /// In es, this message translates to:
+  /// **'Retirado'**
+  String get reclamoEstadoRetirada;
+
+  /// No description provided for @reclamoEnviado.
+  ///
+  /// In es, this message translates to:
+  /// **'Recibimos tu reclamo. La otra parte puede responder y un administrador lo revisa.'**
+  String get reclamoEnviado;
+
+  /// No description provided for @reclamoRespondeAntes.
+  ///
+  /// In es, this message translates to:
+  /// **'La otra parte responde antes del {fecha}.'**
+  String reclamoRespondeAntes(String fecha);
+
+  /// No description provided for @reclamoAbiertoHace.
+  ///
+  /// In es, this message translates to:
+  /// **'Abierto el {fecha}'**
+  String reclamoAbiertoHace(String fecha);
+
+  /// No description provided for @reclamoMontoEnReclamo.
+  ///
+  /// In es, this message translates to:
+  /// **'Monto en reclamo: {monto}'**
+  String reclamoMontoEnReclamo(String monto);
+
+  /// No description provided for @reclamoAutorTu.
+  ///
+  /// In es, this message translates to:
+  /// **'Tú'**
+  String get reclamoAutorTu;
+
+  /// No description provided for @reclamoAutorSoporte.
+  ///
+  /// In es, this message translates to:
+  /// **'Soporte de AgroYa'**
+  String get reclamoAutorSoporte;
+
+  /// No description provided for @reclamoAutorOtraParte.
+  ///
+  /// In es, this message translates to:
+  /// **'La otra parte'**
+  String get reclamoAutorOtraParte;
+
+  /// No description provided for @reclamoTipoInformacion.
+  ///
+  /// In es, this message translates to:
+  /// **'Soporte pide información'**
+  String get reclamoTipoInformacion;
+
+  /// No description provided for @reclamoTipoApelacion.
+  ///
+  /// In es, this message translates to:
+  /// **'Apelación'**
+  String get reclamoTipoApelacion;
+
+  /// No description provided for @reclamoMensajeSemantica.
+  ///
+  /// In es, this message translates to:
+  /// **'{autor}, {cuando}: {texto}'**
+  String reclamoMensajeSemantica(String autor, String cuando, String texto);
+
+  /// No description provided for @reclamoEscribirCampo.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe tu mensaje'**
+  String get reclamoEscribirCampo;
+
+  /// No description provided for @reclamoEscribirEnviar.
+  ///
+  /// In es, this message translates to:
+  /// **'Enviar mensaje'**
+  String get reclamoEscribirEnviar;
+
+  /// No description provided for @reclamoEscribirVacio.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe algo para enviar.'**
+  String get reclamoEscribirVacio;
+
+  /// No description provided for @reclamoRetirar.
+  ///
+  /// In es, this message translates to:
+  /// **'Retirar reclamo'**
+  String get reclamoRetirar;
+
+  /// No description provided for @reclamoRetirarTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Retirar el reclamo?'**
+  String get reclamoRetirarTitulo;
+
+  /// No description provided for @reclamoRetirarAviso.
+  ///
+  /// In es, this message translates to:
+  /// **'El reclamo se cierra sin que un administrador lo resuelva.'**
+  String get reclamoRetirarAviso;
+
+  /// No description provided for @reclamoRetirarConfirmar.
+  ///
+  /// In es, this message translates to:
+  /// **'Retirar reclamo'**
+  String get reclamoRetirarConfirmar;
+
+  /// No description provided for @reclamoCancelar.
+  ///
+  /// In es, this message translates to:
+  /// **'Cancelar'**
+  String get reclamoCancelar;
+
+  /// No description provided for @reclamoCerrado.
+  ///
+  /// In es, this message translates to:
+  /// **'Este reclamo ya no admite mensajes.'**
+  String get reclamoCerrado;
+
+  /// No description provided for @reclamoResolucionTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Decisión de soporte'**
+  String get reclamoResolucionTitulo;
+
+  /// No description provided for @reclamoResultadoAFavorCliente.
+  ///
+  /// In es, this message translates to:
+  /// **'A favor del cliente'**
+  String get reclamoResultadoAFavorCliente;
+
+  /// No description provided for @reclamoResultadoAFavorProveedor.
+  ///
+  /// In es, this message translates to:
+  /// **'A favor del proveedor'**
+  String get reclamoResultadoAFavorProveedor;
+
+  /// No description provided for @reclamoResultadoParcial.
+  ///
+  /// In es, this message translates to:
+  /// **'Resuelto en parte'**
+  String get reclamoResultadoParcial;
+
+  /// No description provided for @reclamoResultadoSinLugar.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin lugar: no cambia nada'**
+  String get reclamoResultadoSinLugar;
+
+  /// No description provided for @reclamoReembolso.
+  ///
+  /// In es, this message translates to:
+  /// **'Reembolso: {monto}'**
+  String reclamoReembolso(String monto);
+
+  /// No description provided for @reclamoLiquidaFuera.
+  ///
+  /// In es, this message translates to:
+  /// **'El reembolso se liquida entre las partes, fuera de la app.'**
+  String get reclamoLiquidaFuera;
+
+  /// No description provided for @reclamoSeguro.
+  ///
+  /// In es, this message translates to:
+  /// **'El daño se deriva al seguro del proveedor. AgroYa facilita el expediente.'**
+  String get reclamoSeguro;
+
+  /// No description provided for @reclamoErrorSinRed.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin conexión. No se envió nada; vuelve a intentarlo cuando tengas señal.'**
+  String get reclamoErrorSinRed;
+
+  /// No description provided for @reclamoErrorGeneral.
+  ///
+  /// In es, this message translates to:
+  /// **'No pudimos completar la acción. Vuelve a intentarlo en un momento.'**
+  String get reclamoErrorGeneral;
+
+  /// No description provided for @reclamoCargaError.
+  ///
+  /// In es, this message translates to:
+  /// **'No pudimos cargar el reclamo. Vuelve a intentarlo.'**
+  String get reclamoCargaError;
+
+  /// No description provided for @reclamoCargaSinRed.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin conexión. Conéctate para ver o hacer un reclamo.'**
+  String get reclamoCargaSinRed;
 
   /// No description provided for @verificacionTitulo.
   ///

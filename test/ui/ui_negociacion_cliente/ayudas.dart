@@ -32,7 +32,6 @@ import 'package:agroya/nucleo/notificaciones/push/dispositivos_push_repositorio.
 import 'package:agroya/nucleo/notificaciones/push/token_push_store.dart';
 import 'package:agroya/nucleo/marketplace/demo/datos_demo.dart';
 import '../../nucleo/marketplace/dobles_foto.dart';
-import 'package:agroya/nucleo/marketplace/ui/mapa_lote.dart';
 import 'package:agroya/nucleo/ui/paleta_campo.dart';
 import 'package:agroya/nucleo/ui/tema_campo.dart';
 
@@ -136,7 +135,6 @@ Future<void> montar(
   bool reducirMovimiento = false,
   Flavor flavor = Flavor.operador,
 }) async {
-  ConfiguracionMapa.teselas = false;
   tester.view.physicalSize = variante.tamano;
   tester.view.devicePixelRatio = 1;
   tester.platformDispatcher.textScaleFactorTestValue = variante.escalaTexto;
@@ -147,7 +145,6 @@ Future<void> montar(
   addTearDown(() {
     tester.view.reset();
     tester.platformDispatcher.clearAllTestValues();
-    ConfiguracionMapa.teselas = true;
   });
   await tester.pumpWidget(
     MaterialApp(

@@ -1,31 +1,63 @@
 import 'package:agroya/l10n/app_localizations.dart';
 import 'package:agroya/nucleo/marketplace/dominio/geo.dart';
 import 'package:agroya/nucleo/marketplace/ui/ambito_mapa_campo.dart';
-import 'package:agroya/nucleo/marketplace/ui/mapa_lote.dart';
-import 'package:agroya/cliente/propiedades/presentation/mapa_punto_central_campo.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 final _acercar = find.byKey(const ValueKey('mapa-acercar'));
 final _alejar = find.byKey(const ValueKey('mapa-alejar'));
 
-/// El mapa con el pin central y los controles de zoom, en un ámbito.
-Future<List<GeoPunto>> _montar(
+/// Un mapa de mentira: guarda su zoom y avisa cada cambio, como el de
+/// Google Maps conectado al ámbito.
+class _MotorFalso implements MotorMapaCampo {
+  _MotorFalso(this.zoom);
+
+  double zoom;
+  bool? ultimoAnimado;
+  final movimientos = <(GeoPunto, double)>[];
+  ValueChanged<double>? _aviso;
+
+  @override
+  set alCambiarZoom(ValueChanged<double>? aviso) {
+    _aviso = aviso;
+    aviso?.call(zoom);
+  }
+
+  @override
+  void moverA(GeoPunto centro, double zoom, {required bool animado}) {
+    movimientos.add((centro, zoom));
+    this.zoom = zoom;
+    _aviso?.call(zoom);
+  }
+
+  @override
+  void zoomA(double zoom, {required bool animado}) {
+    ultimoAnimado = animado;
+    this.zoom = zoom;
+    _aviso?.call(zoom);
+  }
+
+  @override
+  Future<void> encuadrar(
+    List<GeoPunto> puntos, {
+    required EdgeInsets relleno,
+    required double zoomMaximo,
+    bool animado = false,
+  }) async {}
+}
+
+/// El ámbito con los controles de zoom y un mapa de mentira conectado.
+Future<_MotorFalso> _montar(
   WidgetTester tester, {
   bool reducido = true,
   double zoomInicial = 12,
 }) async {
-  ConfiguracionMapa.teselas = false;
   if (reducido) {
     tester.platformDispatcher.accessibilityFeaturesTestValue =
         const FakeAccessibilityFeatures(disableAnimations: true);
   }
-  addTearDown(() {
-    tester.platformDispatcher.clearAllTestValues();
-    ConfiguracionMapa.teselas = true;
-  });
-  final movidos = <GeoPunto>[];
+  addTearDown(tester.platformDispatcher.clearAllTestValues);
+  final motor = _MotorFalso(zoomInicial);
   await tester.pumpWidget(
     MaterialApp(
       localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -33,32 +65,21 @@ Future<List<GeoPunto>> _montar(
       locale: const Locale('es'),
       home: Scaffold(
         body: AmbitoMapaCampo(
-          child: Stack(
+          child: const Stack(
             children: [
-              MapaPuntoCentralCampo(
-                inicial: const GeoPunto(-17.2, -62.65),
-                alMover: movidos.add,
-                etiqueta: 'Mapa',
-                zoomInicial: zoomInicial,
-              ),
-              const Positioned(
-                right: 8,
-                top: 8,
-                child: ControlesZoomMapaCampo(),
-              ),
+              Positioned(right: 8, top: 8, child: ControlesZoomMapaCampo()),
             ],
           ),
         ),
       ),
     ),
   );
-  await tester.pumpAndSettle();
-  return movidos;
+  AmbitoMapaCampo.de(
+    tester.element(find.byType(ControlesZoomMapaCampo)),
+  )!.vincularMotor(motor);
+  await tester.pump();
+  return motor;
 }
-
-MapCamera _camara(WidgetTester tester) => AmbitoMapaCampo.de(
-  tester.element(find.byType(ControlesZoomMapaCampo)),
-)!.controlador.camera;
 
 bool _habilitado(WidgetTester tester, Finder boton) =>
     tester
@@ -85,26 +106,26 @@ void main() {
   });
 
   testWidgets('acercar y alejar cambian el zoom de a un nivel', (tester) async {
-    final movidos = await _montar(tester);
+    final motor = await _montar(tester);
     await tester.tap(_acercar);
     await tester.pump();
-    expect(_camara(tester).zoom, 13);
+    expect(motor.zoom, 13);
     await tester.tap(_alejar);
     await tester.pump();
     await tester.tap(_alejar);
     await tester.pump();
-    expect(_camara(tester).zoom, 11);
-    // El centro no cambia: el punto elegido sigue bajo el pin.
-    expect(movidos.last.latitud, closeTo(-17.2, 1e-6));
-    expect(movidos.last.longitud, closeTo(-62.65, 1e-6));
+    expect(motor.zoom, 11);
   });
 
   testWidgets('en el zoom máximo y mínimo el botón se apaga', (tester) async {
-    await _montar(tester, zoomInicial: AmbitoMapaCampo.zoomMaximo - 1);
+    final motor = await _montar(
+      tester,
+      zoomInicial: AmbitoMapaCampo.zoomMaximo - 1,
+    );
     expect(_habilitado(tester, _acercar), isTrue);
     await tester.tap(_acercar);
     await tester.pump();
-    expect(_camara(tester).zoom, AmbitoMapaCampo.zoomMaximo);
+    expect(motor.zoom, AmbitoMapaCampo.zoomMaximo);
     expect(_habilitado(tester, _acercar), isFalse);
     expect(_habilitado(tester, _alejar), isTrue);
     expect(
@@ -117,40 +138,54 @@ void main() {
       await tester.tap(_alejar);
       await tester.pump();
     }
-    expect(_camara(tester).zoom, AmbitoMapaCampo.zoomMinimo);
+    expect(motor.zoom, AmbitoMapaCampo.zoomMinimo);
     expect(_habilitado(tester, _alejar), isFalse);
   });
 
-  testWidgets('sin «reducir movimiento» el zoom se anima', (tester) async {
-    await _montar(tester, reducido: false);
+  testWidgets('el zoom se anima salvo con «reducir movimiento»', (
+    tester,
+  ) async {
+    final animado = await _montar(tester, reducido: false);
     await tester.tap(_acercar);
     await tester.pump();
-    await tester.pump(const Duration(milliseconds: 60));
-    final aMitad = _camara(tester).zoom;
-    expect(aMitad, greaterThan(12));
-    expect(aMitad, lessThan(13));
-    await tester.pumpAndSettle();
-    expect(_camara(tester).zoom, 13);
+    expect(animado.ultimoAnimado, isTrue);
   });
 
   testWidgets('con «reducir movimiento» el zoom es un salto', (tester) async {
-    await _montar(tester);
+    final motor = await _montar(tester);
     await tester.tap(_acercar);
     await tester.pump();
-    expect(_camara(tester).zoom, 13);
+    expect(motor.ultimoAnimado, isFalse);
   });
 
   testWidgets('irA centra el mapa en el punto con el zoom pedido', (
     tester,
   ) async {
-    final movidos = await _montar(tester);
+    final motor = await _montar(tester);
     AmbitoMapaCampo.de(
       tester.element(find.byType(ControlesZoomMapaCampo)),
     )!.irA(const GeoPunto(-16.3597, -58.4004), 13);
     await tester.pump();
-    expect(_camara(tester).zoom, 13);
-    expect(movidos.last.latitud, closeTo(-16.3597, 1e-6));
-    expect(movidos.last.longitud, closeTo(-58.4004, 1e-6));
+    expect(motor.movimientos.single, (const GeoPunto(-16.3597, -58.4004), 13));
+    expect(motor.zoom, 13);
+  });
+
+  testWidgets('sin mapa conectado los botones no hacen nada ni fallan', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        locale: const Locale('es'),
+        home: Scaffold(
+          body: AmbitoMapaCampo(child: const ControlesZoomMapaCampo()),
+        ),
+      ),
+    );
+    await tester.tap(_acercar);
+    await tester.pump();
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('fuera de un ámbito los controles no pintan nada', (
