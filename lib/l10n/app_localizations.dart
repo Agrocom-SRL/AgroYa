@@ -13029,6 +13029,66 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Ahora no'**
   String get clienteAlarmaAhoraNo;
+
+  /// No description provided for @misDatosTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Mis datos'**
+  String get misDatosTitulo;
+
+  /// No description provided for @misDatosVolver.
+  ///
+  /// In es, this message translates to:
+  /// **'Volver'**
+  String get misDatosVolver;
+
+  /// No description provided for @misDatosErrorTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'No pudimos cargar tus datos'**
+  String get misDatosErrorTitulo;
+
+  /// No description provided for @misDatosErrorSinConexion.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin conexión. Revisa tu señal e inténtalo de nuevo.'**
+  String get misDatosErrorSinConexion;
+
+  /// No description provided for @misDatosErrorDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Inténtalo de nuevo en unos segundos.'**
+  String get misDatosErrorDetalle;
+
+  /// No description provided for @misDatosEliminacionTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu cuenta está en proceso de eliminación'**
+  String get misDatosEliminacionTitulo;
+
+  /// No description provided for @misDatosEliminacionDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Por eso no mostramos tus datos. Si fue un error, escríbenos desde Ayuda y soporte antes de que se cumplan los 7 días.'**
+  String get misDatosEliminacionDetalle;
+
+  /// No description provided for @misDatosEliminacionSalida.
+  ///
+  /// In es, this message translates to:
+  /// **'Volver'**
+  String get misDatosEliminacionSalida;
+
+  /// No description provided for @misDatosEditarPerfil.
+  ///
+  /// In es, this message translates to:
+  /// **'Editar perfil'**
+  String get misDatosEditarPerfil;
+
+  /// No description provided for @misDatosSinEdicion.
+  ///
+  /// In es, this message translates to:
+  /// **'Editar el perfil todavía no está disponible para tu cuenta. Si un dato está mal, escríbenos desde Ayuda y soporte.'**
+  String get misDatosSinEdicion;
 }
 
 class _AppLocalizationsDelegate

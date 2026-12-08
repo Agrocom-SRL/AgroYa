@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../l10n/app_localizations.dart';
 import '../../../marketplace/ui/marketplace_ui.dart';
 import '../../../ui/componentes/componentes_campo.dart';
 import '../../../ui/paleta_campo.dart';
@@ -33,24 +34,30 @@ class _Vista extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final edicion = context.read<DatosPersonalesRepositorio?>();
+    final l10n = AppLocalizations.of(context);
     return BlocBuilder<MisDatosCubit, EstadoMisDatos>(
       builder: (context, estado) {
         final datos = estado.datos;
         return PaginaPerfilCampo(
-          titulo: 'Mis datos',
-          etiquetaVolver: 'Volver',
+          titulo: l10n.misDatosTitulo,
+          etiquetaVolver: l10n.misDatosVolver,
           cuerpo: switch (estado.fase) {
             FaseMisDatos.cargando => const Padding(
               padding: PaginaPerfilCampo.relleno,
               child: EsqueletoGrupoFilasCampo(filas: 4),
             ),
             FaseMisDatos.error => EstadoErrorMarketplace(
-              titulo: 'No pudimos cargar tus datos',
+              titulo: l10n.misDatosErrorTitulo,
               detalle: estado.sinConexion
-                  ? 'Sin conexión. Revisa tu señal e inténtalo de nuevo.'
-                  : 'Inténtalo de nuevo en unos segundos.',
+                  ? l10n.misDatosErrorSinConexion
+                  : l10n.misDatosErrorDetalle,
               sinConexion: estado.sinConexion,
               onReintentar: context.read<MisDatosCubit>().cargar,
+            ),
+            FaseMisDatos.enEliminacion => _EnEliminacion(
+              titulo: l10n.misDatosEliminacionTitulo,
+              detalle: l10n.misDatosEliminacionDetalle,
+              salida: l10n.misDatosEliminacionSalida,
             ),
             FaseMisDatos.listo => ListView(
               key: const Key('mis-datos-lista'),
@@ -109,7 +116,7 @@ class _Edicion extends StatelessWidget {
       return BotonPrimarioCampo(
         key: const Key('mis-datos-editar'),
         tono: PaginaPerfilCampo.tonoPrincipal(context),
-        texto: 'Editar perfil',
+        texto: AppLocalizations.of(context).misDatosEditarPerfil,
         onPressed: () => Navigator.of(context).push(
           MaterialPageRoute<void>(
             builder: (_) => const DatosPersonalesPantalla(),
@@ -129,8 +136,7 @@ class _Edicion extends StatelessWidget {
         const SizedBox(width: EspaciadoCampo.s),
         Expanded(
           child: Text(
-            'Editar el perfil todavía no está disponible para tu cuenta. '
-            'Si un dato está mal, escríbenos desde Ayuda y soporte.',
+            AppLocalizations.of(context).misDatosSinEdicion,
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
               color: context.paleta.textoSecundario,
             ),
@@ -139,4 +145,43 @@ class _Edicion extends StatelessWidget {
       ],
     );
   }
+}
+
+/// La cuenta pidió su eliminación: no se muestran datos y hay una salida.
+class _EnEliminacion extends StatelessWidget {
+  const _EnEliminacion({
+    required this.titulo,
+    required this.detalle,
+    required this.salida,
+  });
+
+  final String titulo;
+  final String detalle;
+  final String salida;
+
+  @override
+  Widget build(BuildContext context) => ListView(
+    key: const Key('mis-datos-en-eliminacion'),
+    padding: PaginaPerfilCampo.relleno,
+    children: [
+      Semantics(
+        header: true,
+        child: Text(titulo, style: Theme.of(context).textTheme.titleMedium),
+      ),
+      const SizedBox(height: EspaciadoCampo.s),
+      Text(
+        detalle,
+        style: Theme.of(
+          context,
+        ).textTheme.bodyMedium?.copyWith(color: context.paleta.textoSecundario),
+      ),
+      const SizedBox(height: PaginaPerfilCampo.separacion),
+      BotonPrimarioCampo(
+        key: const Key('mis-datos-eliminacion-salir'),
+        tono: PaginaPerfilCampo.tonoPrincipal(context),
+        texto: salida,
+        onPressed: () => Navigator.of(context).maybePop(),
+      ),
+    ],
+  );
 }
