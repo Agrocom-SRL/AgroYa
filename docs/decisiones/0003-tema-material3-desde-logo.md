@@ -24,4 +24,4 @@ Se definen un tema claro y uno oscuro en `lib/nucleo/ui/tema.dart` y `lib/nucleo
 ## Consecuencias
 
 - Los valores exactos de contraste de los pares `on*`/`*Container` del naranja son un punto de partida razonable, **no verificados todavía** con una herramienta de contraste WCAG — pendiente a confirmar (idealmente AA, ideal AAA dado el uso a sol directo) antes de la primera pantalla real de producción. Queda como tarea abierta para `flutter-ui` o `estandares-flutter`.
-- El flavor `cliente` usa este tema claro; `operador` y `auxiliar` usan el modo campo de ADR 0008, con los mismos tokens de espacio y radio. Diferenciar visualmente otro caso es una decisión que actualiza estos ADR, no un `.copyWith` dentro de una pantalla.
+- El flavor `cliente` usa este tema claro; `operador` usa el modo campo de ADR 0008 (el flavor `auxiliar` se retiró, ADR 0021), con los mismos tokens de espacio y radio. Diferenciar visualmente otro caso es una decisión que actualiza estos ADR, no un `.copyWith` dentro de una pantalla.
