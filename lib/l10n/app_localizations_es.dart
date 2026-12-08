@@ -6437,7 +6437,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get permisosUbicacionNoDisponible =>
-      'No pudimos leer tu ubicación. Prueba de nuevo en un lugar abierto o mueve el mapa con el dedo.';
+      'No pudimos leer tu ubicación. Vuelve a intentarlo en un lugar abierto o mueve el mapa con el dedo.';
 
   @override
   String get mapaCapaMapa => 'Mapa';

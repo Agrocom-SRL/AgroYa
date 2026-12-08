@@ -10430,7 +10430,7 @@ abstract class AppLocalizations {
   /// No description provided for @permisosUbicacionNoDisponible.
   ///
   /// In es, this message translates to:
-  /// **'No pudimos leer tu ubicación. Prueba de nuevo en un lugar abierto o mueve el mapa con el dedo.'**
+  /// **'No pudimos leer tu ubicación. Vuelve a intentarlo en un lugar abierto o mueve el mapa con el dedo.'**
   String get permisosUbicacionNoDisponible;
 
   /// No description provided for @mapaCapaMapa.

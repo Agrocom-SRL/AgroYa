@@ -2002,7 +2002,7 @@
   "permisosAbrirAjustes": "Abrir ajustes",
   "permisosEntendido": "Entendido",
   "permisosMiUbicacion": "Usar mi ubicación",
-  "permisosUbicacionNoDisponible": "No pudimos leer tu ubicación. Prueba de nuevo en un lugar abierto o mueve el mapa con el dedo.",
+  "permisosUbicacionNoDisponible": "No pudimos leer tu ubicación. Vuelve a intentarlo en un lugar abierto o mueve el mapa con el dedo.",
   "mapaCapaMapa": "Mapa",
   "mapaCapaHibrido": "Híbrido",
   "mapaCapaCambiarA": "Cambiar a {capa}",
