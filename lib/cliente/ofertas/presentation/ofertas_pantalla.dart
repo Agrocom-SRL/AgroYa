@@ -706,15 +706,19 @@ class _Detalle extends StatelessWidget {
           const SizedBox(height: EspaciadoCampo.m),
           Text(l10n.galeriaFotosDron, style: estiloEtiqueta),
           const SizedBox(height: EspaciadoCampo.s),
-          GaleriaFotosCampo(
+          TiraFotosCampo(
             key: ValueKey('fotos-dron-${o.id}'),
             claveBase: 'foto-dron-${o.id}',
-            aspecto: 1.6,
             fotos: [
               for (final (i, f) in p.fotosDron.indexed)
                 FotoGaleriaCampo(
                   imagen: (ajuste) =>
                       FotoRemota(ruta: f.ruta, ajuste: ajuste, conMarco: false),
+                  miniatura: (ajuste) => FotoRemota(
+                    ruta: f.rutaParaLista,
+                    ajuste: ajuste,
+                    conMarco: false,
+                  ),
                   descripcion:
                       '${l10n.galeriaFotoNumero(i + 1, p.fotosDron.length)}: '
                       '${l10n.ofertasFotoDelDron(p.dron)}',

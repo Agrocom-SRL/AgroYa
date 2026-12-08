@@ -14,6 +14,7 @@ import 'package:agroya/nucleo/marketplace/ui/marketplace_ui.dart';
 import 'package:agroya/operador/negociacion/domain/negociacion.dart';
 import 'package:agroya/operador/negociacion/domain/negociacion_repositorios.dart';
 import 'package:agroya/operador/negociacion/presentation/cifras_negociacion.dart';
+import 'package:agroya/operador/negociacion/presentation/fotos_solicitud_pantalla.dart';
 import 'package:agroya/operador/negociacion/presentation/hoja_aceptar_precio.dart';
 import 'package:agroya/operador/negociacion/presentation/mapa_lote_completo_pantalla.dart';
 import 'package:agroya/operador/negociacion/presentation/negociacion_pantalla.dart';
@@ -215,6 +216,15 @@ class _Contenido extends StatelessWidget {
         const EsqueletoCampo(alto: 120, radio: RadioCampo.media)
       else
         VisorFotosTerreno(fotos: s.terreno?.fotos ?? const []),
+      if (!cargandoDetalle && (s.terreno?.fotos.length ?? 0) > 1) ...[
+        const SizedBox(height: EspaciadoCampo.s),
+        BotonSecundarioCampo(
+          key: const ValueKey('ver-todas-las-fotos'),
+          texto: l10n.galeriaVerTodas(s.terreno!.fotos.length),
+          anchoCompleto: true,
+          onPressed: () => FotosSolicitudPantalla.abrir(context, s.id),
+        ),
+      ],
       const SizedBox(height: EspaciadoCampo.l),
       Divider(height: 1, color: paleta.borde),
       const SizedBox(height: EspaciadoCampo.m),

@@ -341,7 +341,14 @@ abstract final class MapeoSolicitud {
         final url = f['url'] ?? f['archivo'];
         if (url is! String) continue;
         fotos.add(
-          FotoDron(id: '${f['id']}', ruta: url, tipo: f['tipo'] as String?),
+          FotoDron(
+            id: '${f['id']}',
+            ruta: url,
+            tipo: f['tipo'] as String?,
+            rutaMiniatura: f['url_miniatura'] is String
+                ? f['url_miniatura'] as String
+                : null,
+          ),
         );
       }
     }
