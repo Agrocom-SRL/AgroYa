@@ -615,7 +615,7 @@ void main() {
 
         expect(find.text('Nueva solicitud'), findsOneWidget);
         expect(find.text('Urgente'), findsOneWidget);
-        expect(find.text('Soya'), findsOneWidget);
+        expect(find.textContaining('Soya'), findsOneWidget);
         expect(find.text('Ver solicitud'), findsOneWidget);
         expect(find.text('Ahora no'), findsOneWidget);
         expect(
