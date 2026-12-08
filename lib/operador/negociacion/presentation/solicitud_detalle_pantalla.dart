@@ -13,6 +13,7 @@ import 'package:agroya/nucleo/marketplace/dominio/dominio.dart';
 import 'package:agroya/nucleo/marketplace/terrenos/presentation/visor_fotos_terreno.dart';
 import 'package:agroya/nucleo/marketplace/ui/mapa_expandible_campo.dart';
 import 'package:agroya/nucleo/marketplace/ui/marketplace_ui.dart';
+import 'package:agroya/nucleo/ubicacion/domain/catalogo_ubicaciones.dart';
 import 'package:agroya/nucleo/notificaciones/presentation/suscripcion_a_solicitud.dart';
 import 'package:agroya/operador/contratos/domain/contrato.dart';
 import 'package:agroya/operador/contratos/presentation/contrato_pantalla.dart';
@@ -207,11 +208,30 @@ class _Contenido extends StatelessWidget {
   final bool cargandoDetalle;
   final DateTime ahora;
 
-  void _verMapa(BuildContext context) => MapaLoteCompletoPantalla.abrir(
-    context,
-    lote: solicitud.terreno!,
-    centro: solicitud.ubicacion,
-  );
+  /// El lote que dibuja el mapa: el terreno del detalle o, mientras no llega
+  /// (o si no trae contorno), un punto con el centro que entrega la lista, de
+  /// modo que el marcador de la propiedad se vea antes de ofertar.
+  Lote? get _lote {
+    final terreno = solicitud.terreno;
+    if (terreno != null) return terreno;
+    final centro = solicitud.centro;
+    if (centro == null) return null;
+    return Lote(
+      id: 'punto-${solicitud.id}',
+      nombre: solicitud.lugar ?? '',
+      ubicacion: solicitud.lugar ?? CatalogoUbicaciones.sinIndicar,
+      cultivo: solicitud.cultivo ?? '',
+      hectareas: solicitud.hectareas,
+      poligono: [centro],
+    );
+  }
+
+  void _verMapa(BuildContext context, Lote lote) =>
+      MapaLoteCompletoPantalla.abrir(
+        context,
+        lote: lote,
+        centro: solicitud.ubicacion,
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -308,12 +328,9 @@ class _Contenido extends StatelessWidget {
       ),
     ];
 
-    final heroe = s.terreno != null
-        ? MapaLote(
-            lotes: [s.terreno!],
-            seleccionado: s.terreno,
-            interactivo: false,
-          )
+    final lote = _lote;
+    final heroe = lote != null
+        ? MapaLote(lotes: [lote], seleccionado: lote, interactivo: false)
         : ExcludeSemantics(
             child: ImagenRedCampo(
               referencia: ImagenesCampo.deCultivo(s.cultivo ?? ''),
@@ -385,12 +402,12 @@ class _Contenido extends StatelessWidget {
                                 lado: ObjetivoTactilCampo.guantes,
                               ),
                               const Spacer(),
-                              if (s.terreno != null)
+                              if (lote != null)
                                 ControlMapaCampo(
                                   key: const ValueKey('mapa-expandir'),
                                   icono: Icons.open_in_full_rounded,
                                   tooltip: l10n.mapaExpandir,
-                                  onPressed: () => _verMapa(context),
+                                  onPressed: () => _verMapa(context, lote),
                                   lado: ObjetivoTactilCampo.guantes,
                                 ),
                             ],
