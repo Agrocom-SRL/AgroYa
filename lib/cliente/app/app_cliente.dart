@@ -9,6 +9,11 @@ import 'package:agroya/nucleo/conectividad/data/conectividad_falsa.dart';
 import 'package:agroya/nucleo/conectividad/domain/conectividad_servicio.dart';
 import 'package:agroya/nucleo/conectividad/presentation/con_banner_de_red.dart';
 import 'package:agroya/nucleo/flavor.dart';
+import 'package:agroya/nucleo/notificaciones/domain/avisos_de_la_cuenta.dart';
+import 'package:agroya/nucleo/notificaciones/domain/destino_aviso.dart';
+import 'package:agroya/nucleo/notificaciones/presentation/escucha_toques_notificacion.dart';
+import 'package:agroya/nucleo/soporte/domain/soporte.dart';
+import 'package:agroya/nucleo/soporte/presentation/ticket_detalle_pantalla.dart';
 import 'package:agroya/nucleo/ui/paleta_campo.dart';
 import 'package:agroya/nucleo/ui/componentes/componentes_campo.dart';
 import 'package:agroya/nucleo/ui/tema_visual/tema_visual_app.dart';
@@ -164,7 +169,7 @@ class _ShellClienteState extends State<ShellCliente> {
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
-    return NavegacionAdaptativaCampo(
+    final navegacion = NavegacionAdaptativaCampo(
       destinos: [
         DestinoCampo(
           icono: Icons.home_outlined,
@@ -218,6 +223,31 @@ class _ShellClienteState extends State<ShellCliente> {
           ),
         },
       ),
+    );
+    return EscuchaToquesNotificacion(
+      control: context.read<AvisosDeLaCuenta?>()?.control,
+      alTocar: _abrirDestino,
+      child: navegacion,
+    );
+  }
+
+  /// Abre lo que dice la notificación tocada: la solicitud (también para sus
+  /// ofertas y mensajes, que se ven ahí) o el ticket de soporte.
+  void _abrirDestino(DestinoAviso destino) {
+    final Widget pantalla;
+    switch (destino.tipo) {
+      case 'solicitud' || 'oferta':
+        pantalla = SolicitudDetallePantalla(solicitudId: '${destino.id}');
+      case 'ticket':
+        if (context.read<SoporteRepositorio?>() == null) return;
+        pantalla = TicketDetallePantalla(ticketId: destino.id);
+      default:
+        return;
+    }
+    unawaited(
+      Navigator.of(
+        context,
+      ).push(MaterialPageRoute<void>(builder: (_) => pantalla)),
     );
   }
 }

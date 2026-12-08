@@ -111,7 +111,6 @@ class _OfertasConFoto implements OfertasRepositorio {
       aceptaPropuesta: o.aceptaPropuesta,
       nota: o.nota,
       justificacionPrecio: o.justificacionPrecio,
-      distanciaKm: o.distanciaKm,
       venceEn: o.venceEn,
       creadaEn: o.creadaEn,
       ronda: o.ronda,

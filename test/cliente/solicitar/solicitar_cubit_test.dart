@@ -73,7 +73,6 @@ void main() {
       poligono: [contornoDePrueba.first],
     ),
     tipoTerreno: TipoTerreno.muchosObstaculos,
-    distanciaKm: Decimal.parse('7.5'),
     accesos: 'Portón azul',
   );
 
@@ -86,7 +85,6 @@ void main() {
     expect(cubit.state.lote!.poligono, [contornoDePrueba.first]);
     expect(cubit.state.hectareas, Decimal.fromInt(120));
     expect(cubit.state.tipoTerreno, TipoTerreno.muchosObstaculos);
-    expect(cubit.state.distanciaKm, Decimal.parse('7.5'));
     expect(cubit.state.accesos, 'Portón azul');
     expect(cubit.state.puedeAvanzar, isTrue);
   });
@@ -126,7 +124,7 @@ void main() {
     expect(cubit.state.productosElegidos, ['Fertilizante']);
   });
 
-  test('tipo de terreno, distancia, tipo de producto y aplicaciones', () async {
+  test('tipo de terreno, tipo de producto y aplicaciones', () async {
     await cubit.cargar();
     expect(cubit.state.tipoTerreno, TipoTerreno.limpio);
     expect(cubit.state.tipoProducto, TipoProducto.liquido);
@@ -135,20 +133,12 @@ void main() {
     cubit
       ..elegirTipoTerreno(TipoTerreno.muchosObstaculos)
       ..elegirTipoProducto(TipoProducto.solido)
-      ..cambiarAplicaciones(3)
-      ..cambiarDistancia('7,5');
-    expect(cubit.state.distanciaKm, Decimal.parse('7.5'));
-    expect(cubit.state.errorDistancia, isFalse);
+      ..cambiarAplicaciones(3);
 
     cubit.cambiarAplicaciones(99);
     expect(cubit.state.aplicaciones, 3, reason: 'el tope es 3');
     cubit.cambiarAplicaciones(0);
     expect(cubit.state.aplicaciones, 1, reason: 'el mínimo es 1');
-
-    cubit.cambiarDistancia('lejos');
-    expect(cubit.state.errorDistancia, isTrue);
-    cubit.cambiarDistancia('');
-    expect(cubit.state.errorDistancia, isFalse, reason: 'es opcional');
   });
 
   test(
@@ -563,7 +553,6 @@ void main() {
     expect(enviada.tipoTerreno, TipoTerreno.muchosObstaculos);
     expect(enviada.tipoProducto, TipoProducto.solido);
     expect(enviada.aplicaciones, 2);
-    expect(enviada.distanciaKm, Decimal.parse('7.5'));
   });
 
   group('contacto de una empresa', () {

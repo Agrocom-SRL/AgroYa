@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -6,6 +8,17 @@ import 'package:agroya/nucleo/auth/bloqueo_biometrico.dart';
 import 'package:agroya/nucleo/conectividad/data/conectividad_falsa.dart';
 import 'package:agroya/nucleo/conectividad/domain/conectividad_servicio.dart';
 import 'package:agroya/nucleo/conectividad/presentation/con_banner_de_red.dart';
+import 'package:agroya/nucleo/notificaciones/domain/aviso.dart';
+import 'package:agroya/nucleo/notificaciones/notificador_local.dart';
+import 'package:agroya/nucleo/notificaciones/presentation/escucha_toques_notificacion.dart';
+import 'package:agroya/operador/cuenta/domain/cuenta_proveedor.dart';
+import 'package:agroya/operador/negociacion/di/dependencias_negociacion.dart';
+import 'package:agroya/operador/negociacion/domain/avisador_solicitudes.dart';
+import 'package:agroya/operador/negociacion/domain/negociacion_repositorios.dart';
+import 'package:agroya/nucleo/notificaciones/domain/puente_en_vivo.dart';
+import 'package:agroya/operador/negociacion/presentation/alertas_en_vivo_cubit.dart';
+import 'package:agroya/operador/negociacion/presentation/alertas_en_vivo_host.dart';
+import 'package:agroya/operador/negociacion/presentation/enrutador_operador.dart';
 import 'package:agroya/operador/acceso/presentation/acceso_cubit.dart';
 import 'package:agroya/operador/cuenta/presentation/estado_cuenta_pantalla.dart';
 import 'package:agroya/operador/dron/presentation/drones_pantalla.dart';
@@ -106,6 +119,52 @@ class _ShellOperadorState extends State<ShellOperador> {
   late final ConectividadServicio _conectividad =
       widget.conectividad ?? ConectividadFalsa();
 
+  /// Lo que une las pantallas abiertas con el revisor en primer plano.
+  final _puente = PuenteEnVivo();
+  late final EnrutadorOperador _enrutador = EnrutadorOperador(
+    contexto: () => context,
+    irAPestana: (i) {
+      if (mounted) setState(() => _indice = i);
+    },
+  );
+
+  /// Solo la app real con cuenta revisa solicitudes y avisos al frente.
+  AlertasEnVivoCubit? _alertas;
+  ControlNotificaciones? _control;
+
+  @override
+  void initState() {
+    super.initState();
+    final negociacion = context.read<DependenciasNegociacion?>();
+    final notificador = negociacion?.notificador;
+    _control = notificador is ControlNotificaciones
+        ? notificador as ControlNotificaciones
+        : null;
+    if (!widget.conCuenta) return;
+    final bandeja = context.read<BandejaRepositorio>();
+    _alertas = AlertasEnVivoCubit(
+      cuenta: context.read<CuentaProveedorRepositorio>(),
+      preferencias: context.read<AvisosRepositorio>(),
+      mercado: context.read<MercadoRepositorio>(),
+      bandeja: bandeja,
+      vistas: SolicitudesVistasLocal(
+        null,
+        'operador_alarma_solicitudes_vistas',
+      ),
+      puente: _puente,
+      presentador: negociacion?.presentador,
+      notificador: notificador,
+      control: _control,
+    );
+  }
+
+  @override
+  void dispose() {
+    unawaited(_alertas?.close());
+    _puente.cerrar();
+    super.dispose();
+  }
+
   void _verDrones() {
     // «Mis drones» es una página del perfil: trae su propia cabecera.
     // El operador de un proveedor ve los drones de su equipo en solo lectura:
@@ -135,7 +194,7 @@ class _ShellOperadorState extends State<ShellOperador> {
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
-    return NavegacionAdaptativaCampo(
+    final navegacion = NavegacionAdaptativaCampo(
       destinos: [
         DestinoCampo(
           icono: Icons.map_outlined,
@@ -180,6 +239,27 @@ class _ShellOperadorState extends State<ShellOperador> {
             conCuenta: widget.conCuenta,
           ),
         },
+      ),
+    );
+    final alertas = _alertas;
+    return RepositoryProvider<PuenteEnVivo>.value(
+      value: _puente,
+      child: RepositoryProvider<EnrutadorOperador>.value(
+        value: _enrutador,
+        child: EscuchaToquesNotificacion(
+          control: _control,
+          alTocar: (d) => unawaited(_enrutador.abrir(d)),
+          child: alertas == null
+              ? navegacion
+              : AlertasEnVivoHost(
+                  cubit: alertas,
+                  alVerSolicitud: (s) =>
+                      unawaited(_enrutador.abrirSolicitud(s)),
+                  alVerLista: () => setState(() => _indice = 0),
+                  alVerAviso: (Aviso a) => unawaited(_enrutador.abrirAviso(a)),
+                  child: navegacion,
+                ),
+        ),
       ),
     );
   }

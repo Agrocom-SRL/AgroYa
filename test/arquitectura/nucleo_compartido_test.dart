@@ -18,6 +18,12 @@ import 'grafo_importaciones.dart';
 const _pendientesDeMover = <String>[
   'nucleo/db/database.dart',
   'nucleo/marketplace/ui/aparicion_marketplace.dart',
+  // La revisión en primer plano y el refresco de pantallas abiertas nacen en
+  // el operador y los usa el cliente en el PR que sigue.
+  'nucleo/notificaciones/domain/puente_en_vivo.dart',
+  'nucleo/notificaciones/domain/revisor_avisos.dart',
+  'nucleo/notificaciones/presentation/marca_pantalla_abierta.dart',
+  'nucleo/notificaciones/presentation/revisor_en_primer_plano.dart',
   'nucleo/permisos/presentation/hoja_permiso.dart',
   'nucleo/permisos/presentation/textos_permiso.dart',
   'nucleo/ubicacion/data/buscador_lugares_asset.dart',

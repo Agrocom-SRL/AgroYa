@@ -411,16 +411,6 @@ class AppLocalizationsEs extends AppLocalizations {
       'Árboles, postes o cables que el operador debe esquivar.';
 
   @override
-  String get nuevaPropiedadDistancia => 'Distancia desde la hacienda';
-
-  @override
-  String get nuevaPropiedadKm => 'km';
-
-  @override
-  String get nuevaPropiedadDistanciaInvalida =>
-      'Escribe un número, por ejemplo 12 o 7,5.';
-
-  @override
   String get nuevaPropiedadComoLlegar => 'Cómo se llega';
 
   @override
@@ -966,9 +956,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get componentesPago => 'PAGO';
-
-  @override
-  String get componentesDistancia => 'DISTANCIA';
 
   @override
   String get componentesSinConexionParaResponder =>
@@ -1598,11 +1585,6 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String ofertasLote(String distanciaKm) {
-    return 'A $distanciaKm de tu lote';
-  }
-
-  @override
   String ofertasCanceloSusServicios(int porcentaje) {
     return 'Canceló $porcentaje % de sus servicios';
   }
@@ -1739,20 +1721,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get solicitarTerrenoMuchos => 'Muchos';
-
-  @override
-  String get solicitarDistanciaHacienda => 'Distancia desde la hacienda';
-
-  @override
-  String get solicitarDistanciaAyuda =>
-      'Opcional. Ayuda al operador a calcular su traslado.';
-
-  @override
-  String get solicitarDistanciaError =>
-      'Escribe un número, por ejemplo 12 o 7,5.';
-
-  @override
-  String get solicitarKm => 'km';
 
   @override
   String get solicitarTipoProducto => 'Tipo de producto';
@@ -5608,7 +5576,7 @@ class AppLocalizationsEs extends AppLocalizations {
       'Es su mismo precio. Cámbialo para contraofertar.';
 
   @override
-  String get avisosCanalNuevasSolicitudes => 'Nuevas solicitudes';
+  String get avisosCanalNuevasSolicitudes => 'Solicitudes nuevas';
 
   @override
   String get avisosCanalNuevasSolicitudesDetalle =>
@@ -5725,6 +5693,75 @@ class AppLocalizationsEs extends AppLocalizations {
   String avisosVariosNuevos(int cantidad) {
     return '$cantidad notificaciones nuevas';
   }
+
+  @override
+  String get alarmaSemantica => 'Alarma de solicitudes nuevas';
+
+  @override
+  String get alarmaTituloUna => 'Nueva solicitud';
+
+  @override
+  String alarmaTituloVarias(int cantidad) {
+    return '$cantidad solicitudes nuevas';
+  }
+
+  @override
+  String get alarmaTituloAdjudicada => 'Trabajo adjudicado';
+
+  @override
+  String get alarmaSubtituloVarias => 'Revisa la lista y ofrece tu precio';
+
+  @override
+  String get alarmaVerSolicitud => 'Ver solicitud';
+
+  @override
+  String get alarmaVerSolicitudes => 'Ver solicitudes';
+
+  @override
+  String get alarmaVerTrabajo => 'Ver trabajo';
+
+  @override
+  String get alarmaAhoraNo => 'Ahora no';
+
+  @override
+  String alarmaPrecioPorHa(String precio) {
+    return '$precio por ha';
+  }
+
+  @override
+  String alarmaVentana(String desde, String hasta) {
+    return 'Del $desde al $hasta';
+  }
+
+  @override
+  String alarmaNotificacionUna(String lugar) {
+    return 'Nueva solicitud en $lugar';
+  }
+
+  @override
+  String get alarmaLugarPorDefecto => 'tu departamento';
+
+  @override
+  String alarmaNotificacionCuerpoUna(String hectareas, String precio) {
+    return '$hectareas · $precio por ha. Ábrela y ofrece tu precio.';
+  }
+
+  @override
+  String get alarmaNotificacionCuerpoVarias =>
+      'Abre la app y ofrece tu precio.';
+
+  @override
+  String get alarmaNoSePudoAbrir =>
+      'No pudimos abrir la solicitud. Revisa tu conexión e inténtalo de nuevo.';
+
+  @override
+  String get alertaVer => 'Ver';
+
+  @override
+  String get alertaCerrar => 'Cerrar aviso';
+
+  @override
+  String get alertaSemantica => 'Aviso nuevo de tu negociación';
 
   @override
   String get mapaExpandir => 'Ver el mapa en pantalla completa';

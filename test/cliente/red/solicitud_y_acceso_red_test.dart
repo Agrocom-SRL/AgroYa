@@ -351,7 +351,6 @@ void main() {
             claveIdempotencia: 'k2',
             accesos: 'Portón azul',
             tipoTerreno: TipoTerreno.algunosObstaculos,
-            distanciaKm: Decimal.parse('12.345'),
           ),
         );
         final terreno =
@@ -363,13 +362,13 @@ void main() {
           'coordinates': [-62.0, -17.0],
         });
         expect(terreno['limpieza'], 'algunos_obstaculos');
-        expect(terreno['distancia_hacienda_km'], '12.35');
+        expect(terreno.containsKey('distancia_hacienda_km'), isFalse);
         expect(terreno['uuid_cliente'], isA<String>());
         final solicitud =
             red.servidor.de('POST', '/api/solicitudes').single.cuerpo! as Map;
         expect(solicitud['terreno_id'], 77);
         expect(solicitud['limpieza'], 'algunos_obstaculos');
-        expect(solicitud['distancia_hacienda_km'], '12.35');
+        expect(solicitud.containsKey('distancia_hacienda_km'), isFalse);
         expect(solicitud.containsKey('observaciones'), isFalse);
         // Otra publicación con el mismo contorno no crea otro terreno.
         await repo.publicar(

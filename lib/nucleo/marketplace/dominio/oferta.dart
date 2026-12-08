@@ -10,7 +10,6 @@ class Oferta {
     required this.lote,
     required this.producto,
     required this.pago,
-    required this.distanciaKm,
     required this.ventana,
     required this.recibidaEn,
     required this.fechaServicio,
@@ -23,7 +22,6 @@ class Oferta {
 
   /// Lo que gana el proveedor, en bolivianos, decimal exacto.
   final Decimal pago;
-  final Decimal distanciaKm;
 
   /// Tiempo total que el proveedor tiene para responder.
   final Duration ventana;

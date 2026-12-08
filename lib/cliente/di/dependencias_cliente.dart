@@ -233,6 +233,7 @@ class DependenciasCliente {
     final solicitud = SolicitudRed(http, fuente);
     final propiedadesRed = PropiedadesRed(api, http, fuente);
     final push = DispositivosPushRed(marketplace, TokenPushStoreSeguro());
+    final notificador = NotificadorLocalPlugin();
     final expiracion = StreamController<void>.broadcast();
     void olvidar() {
       fuente.olvidar();
@@ -271,12 +272,13 @@ class DependenciasCliente {
       ),
       push: push,
       avisos: AvisosDeLaCuenta(
+        control: notificador,
         bandeja: avisos_red.BandejaRed(
           obtener: (ruta, query) => http.obtener(ruta, query: query),
           enviar: (ruta) => http.enviar(ruta),
         ),
         presentador: PresentadorAvisos(
-          notificador: NotificadorLocalPlugin(),
+          notificador: notificador,
           preferencias: PreferenciasCanalesLocal(),
           presentados: AvisosPresentadosLocal(),
         ),

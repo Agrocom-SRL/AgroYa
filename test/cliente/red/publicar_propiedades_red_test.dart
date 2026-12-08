@@ -1,5 +1,5 @@
 // Publicar solicitud y agregar propiedad con los campos propios del
-// contrato (terreno con `Point`, limpieza, distancia y `uuid_cliente`;
+// contrato (terreno con `Point`, limpieza y `uuid_cliente`;
 // solicitud con tipo de insumo, productos, aplicaciones y urgencia;
 // catálogo de productos; resumen de calificaciones del cliente), contra los
 // ejemplos de `agroya-web` (`docs/api/ejemplos/`, rama
@@ -55,7 +55,6 @@ PropiedadNueva _laCanada({String? clave}) => PropiedadNueva(
     ),
   ),
   tipoTerreno: TipoTerreno.algunosObstaculos,
-  distanciaKm: Decimal.parse('12.5'),
   claveIdempotencia: clave,
 );
 
@@ -80,14 +79,6 @@ void main() {
         for (final m in catalogo['motivos'] as List) (m as Map)['codigo'],
       ];
       expect(MotivoUrgencia.values.map(MapeoCatalogo.motivoUrgencia), motivos);
-    });
-
-    test('la distancia viaja como cadena decimal con hasta dos '
-        'decimales', () {
-      expect(MapeoCatalogo.distancia(Decimal.parse('12.5')), '12.5');
-      expect(MapeoCatalogo.distancia(Decimal.parse('12.345')), '12.35');
-      expect(MapeoCatalogo.distancia(Decimal.parse('8')), '8');
-      expect(MapeoCatalogo.distancia(Decimal.parse('0')), '0');
     });
 
     test('el catálogo empaquetado es el mismo que publica el servidor', () {
@@ -135,7 +126,6 @@ void main() {
         uuidCliente: esperado['uuid_cliente'] as String,
         lote: _laCanada().lote,
         limpieza: TipoTerreno.algunosObstaculos,
-        distanciaKm: Decimal.parse('12.5'),
       );
       for (final campo in [
         'uuid_cliente',
@@ -143,7 +133,6 @@ void main() {
         'cultivo',
         'geometria',
         'limpieza',
-        'distancia_hacienda_km',
         'departamento_codigo',
         'provincia_codigo',
       ]) {
@@ -189,7 +178,6 @@ void main() {
       expect(repetida.id, creada.id);
       expect(creada.id, '10');
       expect(creada.terreno, TipoTerreno.algunosObstaculos);
-      expect(creada.distanciaKm, Decimal.parse('12.50'));
       expect(creada.ubicacion, const GeoPunto(-17.3312, -63.1821));
       final enviados = red.servidor.de('POST', '/api/terrenos').toList();
       expect(enviados, hasLength(2));
@@ -349,7 +337,6 @@ void main() {
       claveIdempotencia: clave,
       observaciones: 'Entrar por el portón sur.',
       tipoTerreno: TipoTerreno.limpio,
-      distanciaKm: Decimal.parse('8.5'),
       aplicaciones: 2,
       contactoId: 2,
       urgente: urgente,
@@ -419,7 +406,6 @@ void main() {
         'ventana_desde',
         'urgente',
         'limpieza',
-        'distancia_hacienda_km',
         'observaciones',
       ]) {
         expect(cuerpo[campo], esperado[campo], reason: campo);
