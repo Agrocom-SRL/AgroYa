@@ -47,7 +47,7 @@ Cada cuenta administra sus preferencias (nuevas solicitudes con sus filtros de d
 
 ### Registro del proveedor
 
-Pide datos de la persona (nombres, apellidos, documento, teléfono, foto de perfil), licencia, datos del dron (marca, modelo, año, serie, capacidad) y sus fotos obligatorias, comprimidas a menos de 300 KB. Mientras el proveedor no está aprobado, la app muestra su estado y no muestra el mapa ni permite ofertar.
+Pide datos de la persona (nombres, apellidos, documento, teléfono, foto de perfil), datos del dron (marca, modelo, año, serie, capacidad) y sus fotos obligatorias, comprimidas a menos de 300 KB. Mientras el proveedor no está aprobado, la app muestra su estado y no muestra el mapa ni permite ofertar.
 
 ## Alternativas descartadas
 

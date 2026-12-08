@@ -28,7 +28,7 @@ La disponibilidad («Disponible», «Ocupado» o «En trabajo») la cambia a man
 
 Inicio de sesión por usuario y contraseña (`POST /api/auth/token`, nunca correo). El login no lleva rol: declara la app `operador` y solo entran cuentas de proveedor; una cuenta de cliente recibe `tipo_de_cuenta_incorrecto` (ADR 0024). El token vive solo en almacenamiento seguro y un `401` devuelve al ingreso.
 
-El alta del operador independiente tiene cuatro pasos: datos de la persona, licencia, dron y fotos del dron (frontal, lateral y placa de serie, desde la cámara o la galería). Cada foto se comprime a menos de 300 KB con una escalera de calidad y lado; si ninguna pasada alcanza, no se sube. El envío hace cuenta → sesión → dron → fotos y, si falla a medias, reintentar retoma desde el paso que faltó sin crear nada dos veces. Termina en «en revisión»: sin aprobación de un administrador no se ve el mapa. El alta incluye además la verificación de identidad de la persona (selfie con cámara y documento, ADR 0024).
+El alta del operador independiente tiene tres pasos: datos de la persona, dron y fotos del dron (frontal, lateral y placa de serie, desde la cámara o la galería). Cada foto se comprime a menos de 300 KB con una escalera de calidad y lado; si ninguna pasada alcanza, no se sube. El envío hace cuenta → sesión → dron → fotos y, si falla a medias, reintentar retoma desde el paso que faltó sin crear nada dos veces. Termina en «en revisión»: sin aprobación de un administrador no se ve el mapa. El alta incluye además la verificación de identidad de la persona (selfie con cámara y documento, ADR 0024).
 
 ## Consecuencias
 
