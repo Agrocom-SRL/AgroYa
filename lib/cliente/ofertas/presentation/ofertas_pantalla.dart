@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -6,10 +8,12 @@ import '../../../l10n/app_localizations.dart';
 import '../../../nucleo/marketplace/dominio/proveedor.dart' show TipoProveedor;
 import 'package:agroya/nucleo/marketplace/terrenos/presentation/visor_fotos_terreno.dart';
 import '../../../nucleo/marketplace/ui/marketplace_ui.dart';
+import '../../../nucleo/notificaciones/presentation/marca_pantalla_abierta.dart';
 import '../../../nucleo/ui/componentes/componentes_campo.dart';
 import '../../../nucleo/ui/paleta_campo.dart';
 import '../../../nucleo/ui/tipografia_campo.dart';
 import '../../../nucleo/ui/tokens_campo.dart';
+import '../../chat/presentation/chat_pantalla.dart';
 import '../../comun/presentation/cabecera_pagina_cliente.dart';
 import '../../comun/presentation/estado_falla.dart';
 import '../../comun/presentation/foto_remota.dart';
@@ -61,7 +65,14 @@ class OfertasPantalla extends StatelessWidget {
         solicitudId: solicitudId,
         intervalo: intervalo,
       )..cargar(),
-      child: _Vista(reloj: reloj ?? DateTime.now),
+      // Con la pantalla abierta, un aviso de esta solicitud (oferta nueva o
+      // contraoferta) la vuelve a leer en vez de sonar de nuevo.
+      child: MarcaPantallaAbierta(
+        solicitudId: int.tryParse(solicitudId) ?? 0,
+        pantalla: PantallaDeSolicitud.negociacion,
+        alRefrescar: (c) => unawaited(c.read<OfertasCubit>().actualizar()),
+        child: _Vista(reloj: reloj ?? DateTime.now),
+      ),
     );
   }
 }
@@ -267,6 +278,28 @@ class _ListaState extends State<_Lista> {
     }
   }
 
+  /// Abre el chat de esta solicitud con la oferta citada en el campo (precio
+  /// por hectárea y «¿Por qué este precio?», si la hay), listo para editar.
+  /// El operador se muestra con su alias: aún no está adjudicado.
+  void _preguntar(OfertaRecibida o, Solicitud s) {
+    final l10n = AppLocalizations.of(context);
+    unawaited(
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => ChatPantalla(
+            solicitudId: s.id,
+            titulo: _nombre(o),
+            textoInicial: CitaDeOferta.texto(
+              l10n,
+              precioHa: o.precioHa,
+              justificacion: o.justificacionPrecio,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   Future<void> _ordenar(OrdenOfertas actual) async {
     final l10n = AppLocalizations.of(context);
     final cubit = context.read<OfertasCubit>();
@@ -418,6 +451,10 @@ class _ListaState extends State<_Lista> {
                         HapticaCampo.seleccion();
                         setState(() => _desplegado = o.proveedor.id);
                       },
+                      // Solo si el servidor dice «En conversación».
+                      alPreguntar: o.puedeConversar
+                          ? () => _preguntar(o, s)
+                          : null,
                       acciones: _Acciones(
                         oferta: o,
                         nombre: _nombre(o),
@@ -491,6 +528,7 @@ class _Tarjeta extends StatelessWidget {
     required this.expandida,
     required this.alExpandir,
     required this.acciones,
+    this.alPreguntar,
     super.key,
   });
 
@@ -502,6 +540,9 @@ class _Tarjeta extends StatelessWidget {
   final bool expandida;
   final VoidCallback alExpandir;
   final Widget acciones;
+
+  /// «Preguntar por este precio»; nulo si el servidor no permite conversar.
+  final VoidCallback? alPreguntar;
 
   @override
   Widget build(BuildContext context) {
@@ -575,6 +616,13 @@ class _Tarjeta extends StatelessWidget {
             nombre: nombre,
           ),
           const SizedBox(height: EspaciadoCampo.l),
+          if (alPreguntar != null) ...[
+            BotonPreguntarPrecio(
+              key: ValueKey('preguntar-precio-${o.id}'),
+              onPressed: alPreguntar,
+            ),
+            const SizedBox(height: EspaciadoCampo.s),
+          ],
           acciones,
         ],
       ),

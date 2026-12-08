@@ -2,6 +2,7 @@
 library;
 
 export 'aviso_marketplace.dart';
+export 'boton_preguntar_precio.dart';
 export 'avatar_aleatorio.dart';
 export 'avatar_foto.dart';
 export 'avatar_proveedor.dart';

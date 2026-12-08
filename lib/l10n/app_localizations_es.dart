@@ -7510,4 +7510,35 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get verificacionEnvioError =>
       'No pudimos enviar la foto. Tómala de nuevo.';
+
+  @override
+  String get preguntarPrecio => 'Preguntar por este precio';
+
+  @override
+  String get preguntarPrecioSemantica =>
+      'Abrir el chat para preguntar por este precio';
+
+  @override
+  String citaOfertaPrecio(String precio) {
+    return 'Sobre el precio de $precio por hectárea:';
+  }
+
+  @override
+  String citaOfertaMotivo(String motivo) {
+    return '«$motivo»';
+  }
+
+  @override
+  String get clienteAlarmaSemantica =>
+      'Alarma: un operador aceptó tu solicitud';
+
+  @override
+  String get clienteAlarmaSubtitulo =>
+      'Revisa la oferta y decide si la aceptas.';
+
+  @override
+  String get clienteAlarmaVerOferta => 'Ver oferta';
+
+  @override
+  String get clienteAlarmaAhoraNo => 'Ahora no';
 }
