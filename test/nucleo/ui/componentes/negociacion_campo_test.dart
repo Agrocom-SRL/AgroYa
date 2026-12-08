@@ -33,68 +33,6 @@ void main() {
     await _cargarFuente('MaterialIcons', 'fonts/MaterialIcons-Regular.otf');
   });
 
-  group('StepperCampo', () {
-    testWidgets('suma y resta de uno en uno y respeta los límites', (
-      tester,
-    ) async {
-      var valor = 1;
-      await tester.pumpWidget(
-        StatefulBuilder(
-          builder: (context, setState) => _envolver(
-            StepperCampo(
-              valor: valor,
-              minimo: 1,
-              maximo: 2,
-              etiqueta: 'Ronda',
-              onCambio: (v) => setState(() => valor = v),
-            ),
-          ),
-        ),
-      );
-      await tester.tap(find.byIcon(Icons.remove_rounded));
-      expect(valor, 1);
-      await tester.tap(find.byIcon(Icons.add_rounded));
-      await tester.pump();
-      expect(valor, 2);
-      await tester.tap(find.byIcon(Icons.add_rounded));
-      expect(valor, 2);
-    });
-
-    testWidgets('los botones miden 56, y 72 en campo', (tester) async {
-      await tester.pumpWidget(
-        _envolver(StepperCampo(valor: 2, etiqueta: 'Ronda', onCambio: (_) {})),
-      );
-      final boton = find.ancestor(
-        of: find.byIcon(Icons.add_rounded),
-        matching: find.byType(SizedBox),
-      );
-      expect(tester.getSize(boton.first).height, 56);
-      await tester.pumpWidget(
-        _envolver(
-          StepperCampo(
-            valor: 2,
-            etiqueta: 'Ronda',
-            alturaCampo: true,
-            onCambio: (_) {},
-          ),
-        ),
-      );
-      expect(
-        tester
-            .getSize(
-              find
-                  .ancestor(
-                    of: find.byIcon(Icons.add_rounded),
-                    matching: find.byType(SizedBox),
-                  )
-                  .first,
-            )
-            .height,
-        72,
-      );
-    });
-  });
-
   testWidgets('la burbuja anuncia ronda, autor, precio y turno', (
     tester,
   ) async {
@@ -125,20 +63,6 @@ void main() {
       _envolver(const BannerSinSenalCampo(mensaje: 'se guarda en cola.')),
     );
     expect(find.text('Sin señal · se guarda en cola.'), findsOneWidget);
-  });
-
-  testWidgets('el post-it elegido muestra la insignia', (tester) async {
-    await tester.pumpWidget(
-      _envolver(
-        const PostItOfertaCampo(
-          operador: 'Rubén M.',
-          precioPorHectarea: '85',
-          total: '7.650',
-          elegido: true,
-        ),
-      ),
-    );
-    expect(find.text('ELEGIDO'), findsOneWidget);
   });
 
   testWidgets('la hoja inferior se abre y muestra su contenido', (

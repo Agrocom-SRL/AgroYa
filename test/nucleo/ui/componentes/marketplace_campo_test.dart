@@ -35,23 +35,6 @@ Widget _envolver(Widget child, {ModoVisualCampo modo = ModoVisualCampo.claro}) {
   );
 }
 
-OfertaServicioCampo _oferta({
-  Duration restante = const Duration(seconds: 47),
-  VoidCallback? onAceptar,
-  VoidCallback? onRechazar,
-}) {
-  return OfertaServicioCampo(
-    titulo: 'Soja · 42 ha',
-    detalle: 'Lote 14, a 12 km de tu base',
-    distancia: '12 km',
-    monto: 'Bs 3.150',
-    restante: restante,
-    total: const Duration(seconds: 90),
-    onAceptar: onAceptar ?? () {},
-    onRechazar: onRechazar ?? () {},
-  );
-}
-
 Future<void> _cargarFuente(String familia, String ruta) async {
   final cargador = FontLoader(familia)..addFont(rootBundle.load(ruta));
   await cargador.load();
@@ -66,79 +49,6 @@ void main() {
     await _cargarFuente('Manrope', 'assets/fonts/Manrope.ttf');
     await _cargarFuente('JetBrains Mono', 'assets/fonts/JetBrainsMono.ttf');
     await _cargarFuente('MaterialIcons', 'fonts/MaterialIcons-Regular.otf');
-  });
-
-  group('OfertaServicioCampo', () {
-    testWidgets('muestra pago, tiempo y dispara aceptar y rechazar', (
-      tester,
-    ) async {
-      var aceptada = false;
-      var rechazada = false;
-      await tester.pumpWidget(
-        _envolver(
-          SingleChildScrollView(
-            child: _oferta(
-              onAceptar: () => aceptada = true,
-              onRechazar: () => rechazada = true,
-            ),
-          ),
-        ),
-      );
-      expect(find.text('Bs 3.150'), findsOneWidget);
-      expect(find.text('00:47'), findsOneWidget);
-
-      await tester.tap(find.text('Aceptar servicio'));
-      await tester.tap(find.text('Rechazar'));
-      expect(aceptada, isTrue);
-      expect(rechazada, isTrue);
-    });
-
-    testWidgets('anuncia la oferta completa a los lectores de pantalla', (
-      tester,
-    ) async {
-      await tester.pumpWidget(
-        _envolver(SingleChildScrollView(child: _oferta())),
-      );
-      expect(
-        find.bySemanticsLabel(RegExp('Oferta de servicio: Soja · 42 ha')),
-        findsOneWidget,
-      );
-    });
-
-    testWidgets('el botón de aceptar mide al menos 56 px (guantes)', (
-      tester,
-    ) async {
-      await tester.pumpWidget(
-        _envolver(SingleChildScrollView(child: _oferta())),
-      );
-      final tamano = tester.getSize(
-        find.widgetWithText(FilledButton, 'Aceptar servicio'),
-      );
-      expect(tamano.height, greaterThanOrEqualTo(56));
-    });
-
-    testWidgets('golden claro', skip: _saltarGolden != null, (tester) async {
-      await tester.pumpWidget(
-        _envolver(SingleChildScrollView(child: _oferta())),
-      );
-      await expectLater(
-        find.byType(OfertaServicioCampo),
-        matchesGoldenFile('../goldens/oferta_servicio_claro.png'),
-      );
-    });
-
-    testWidgets('golden campo', skip: _saltarGolden != null, (tester) async {
-      await tester.pumpWidget(
-        _envolver(
-          SingleChildScrollView(child: _oferta()),
-          modo: ModoVisualCampo.oscuro,
-        ),
-      );
-      await expectLater(
-        find.byType(OfertaServicioCampo),
-        matchesGoldenFile('../goldens/oferta_servicio_campo.png'),
-      );
-    });
   });
 
   group('CalificacionCampo', () {

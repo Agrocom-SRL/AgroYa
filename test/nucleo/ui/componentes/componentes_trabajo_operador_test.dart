@@ -5,7 +5,6 @@
 import 'package:agroya/l10n/app_localizations.dart';
 import 'package:agroya/nucleo/ui/componentes/boton_secundario_campo.dart';
 import 'package:agroya/nucleo/ui/componentes/cabecera_verde_campo.dart';
-import 'package:agroya/nucleo/ui/componentes/foto_decorativa_campo.dart';
 import 'package:agroya/nucleo/ui/componentes/tarjeta_foto_estado_campo.dart';
 import 'package:agroya/nucleo/ui/imagenes_campo.dart';
 import 'package:agroya/nucleo/ui/paleta_campo.dart';
@@ -114,25 +113,6 @@ void main() {
         ),
       );
       expect(tester.takeException(), isNull);
-    });
-  });
-
-  group('FotoDecorativaCampo', () {
-    testWidgets('no se anuncia y respeta su alto', (tester) async {
-      final manejador = tester.ensureSemantics();
-      await montar(
-        tester,
-        const FotoDecorativaCampo(foto: ImagenesCampo.mandoRc, alto: 120),
-      );
-      expect(tester.getSize(find.byType(FotoDecorativaCampo)).height, 120);
-      expect(
-        find.descendant(
-          of: find.byType(FotoDecorativaCampo),
-          matching: find.byType(ExcludeSemantics),
-        ),
-        findsWidgets,
-      );
-      manejador.dispose();
     });
   });
 

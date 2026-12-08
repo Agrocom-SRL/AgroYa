@@ -137,7 +137,6 @@ Catálogo `*Campo` en `lib/nucleo/ui/componentes/` (un solo import: `componentes
 
 | Componente | Función |
 |---|---|
-| `OfertaServicioCampo` | Oferta entrante: cuenta regresiva en anillo, título, mapa del lote opcional, pago, aceptar y rechazar, con los estados «enviando» y «sin conexión». Recibe `restante` y `total` desde el bloc; el monto llega ya formateado (nunca `double`). |
 | `ChipEstadoMarketplace` | Estado en una píldora (aprobación, documento, dron): ícono, texto y tono semántico. En `lib/nucleo/marketplace/ui/`. |
 | `EstadoErrorMarketplace` | Error de carga con botón de reintento. En `lib/nucleo/marketplace/ui/`. |
 | `CalificacionCampo` | Estrellas de 1 a 5; interactiva para el cliente, de solo lectura para el proveedor. Objetivo táctil de 48 px y etiqueta accesible por estrella. |
@@ -146,16 +145,11 @@ Catálogo `*Campo` en `lib/nucleo/ui/componentes/` (un solo import: `componentes
 | `BarraAccionesCampo` | Acciones ancladas al borde inferior de una pantalla del lote: principal abajo, secundaria encima, nota de apoyo opcional. Respeta el área segura. |
 | `GrupoStatsCampo` | Fila de `StatChipCampo` que se apila cuando el ancho no alcanza para el texto escalado. |
 | `BurbujaNegociacionCampo` | Una ronda de la negociación: cliente a la izquierda, operador a la derecha, «R# · QUIÉN», Bs/ha, total y barra de rondas con el turno en ámbar. |
-| `TicketPedidoCampo` | Ticket con cabecera grafito (número y estado en ámbar), filas clave/valor (`FilaTicketCampo`), separador punteado y total. |
-| `PostItOfertaCampo` | Oferta de un operador como post-it dibujado en código: esquina doblada, giro de 1° (sin giro con movimiento reducido) e insignia «ELEGIDO». |
-| `CollageFotosCampo` | Foto grande, foto y bloque ámbar con un dato, con la hora en mono sobre cada foto. |
 | `BannerSinSenalCampo` | Franja ámbar superior «Sin señal · …» con ícono. |
-| `StepperCampo` | Entero ±1 con la cifra en mono y botones de 56 px (72 px en campo). |
 | `HojaInferiorCampo` | Hoja inferior de radio 32 con manija de 36×4; `mostrarHojaInferiorCampo` la abre como modal. El contenido va en un scroll acotado al 90 % del alto: con el texto al 200 % se desplaza, nunca desborda. |
 | `CifraCampo` | Cifra de negocio en mono con su unidad. |
 | `ListaPaginadaCampo<T>` | Lista con paginación por páginas y `pull-to-refresh`, lista para un bloc: esqueleto de carga inicial, esqueleto al pie al pedir la página siguiente, fin real, error (inicial y de página) con reintentar, vacío y sin red. |
 | `EsqueletoTarjetaOfertaCampo`, `EsqueletoFilaListaCampo`, `EsqueletoPerfilCampo`, `EsqueletoMapaCampo` | Variantes de `EsqueletoCampo` recortadas a la forma real del componente que van a reemplazar. |
-| `BotonEnvioCampo` | Botón con el ciclo de un envío al servidor: inactivo → enviando → éxito (tilde, con háptica de confirmación) o error (contorno rojo con "reintentar", con háptica de alerta). |
 | `MenuAccionesCampo` | Menú de acciones (⋯) para el encabezado — agrupa lo secundario de una pantalla en vez de sumar botones sueltos. |
 | `ChipNotaCampo` | Aviso jerarquizado (información, éxito, advertencia, error, solo lectura), en variante chip compacta o banner de ancho completo con acción; cada tipo lleva su propio ícono, nunca solo color. |
 | `mostrarSelectorOpcionesCampo` | Abre una hoja inferior con una lista de opciones de elección única (con la tilde en la elegida) en vez de un diálogo con radios. |
