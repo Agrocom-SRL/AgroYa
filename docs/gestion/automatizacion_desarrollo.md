@@ -27,7 +27,7 @@ Por defecto `bin/verify` verifica solo lo afectado por el diff contra `origin/de
 
 ### 2. El merge: `auto-merge.yml`
 
-`auto-merge.yml` mergea con squash en cuanto `flutter-tests` queda verde, mismo mecanismo que `agroya-web` (espera de check-runs por SHA, sin depender del auto-merge nativo de GitHub). Excepción: si el PR toca una ruta de `.github/rutas-criticas.txt` (workflows, `bin/`, build nativo y firma, entorno, almacenamiento del token, seguridad), lo etiqueta `requiere-fusion-manual` y no lo fusiona: lo fusiona el dueño (ADR 0031).
+`auto-merge.yml` mergea con squash en cuanto `flutter-tests` queda verde, mismo mecanismo que `agroya-web` (espera de check-runs por SHA, sin depender del auto-merge nativo de GitHub). No hay excepciones por ruta: ningún PR en verde espera a una persona (enmienda del ADR 0031).
 
 **La misma trampa del squash aplica acá**: una rama que sigue viva después de que su PR se mergeó ya no es ancestro de `develop`, y un PR nuevo desde esa rama nace en conflicto sin disparar ningún check — "sin checks" hay que tratarlo como señal de fallo, no como pendiente. `bin/ciclo` de este repo necesita la misma doble compuerta que ya tiene el de `agroya-web` (rebase antes de abrir PR; corte a los 3 min si no hay checks).
 

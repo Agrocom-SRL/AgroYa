@@ -52,7 +52,7 @@ Si una función necesita cambios en la API `agroya-web` (clon `/Applications/MAM
 4. **Corrector** solo con fallos; el probador repite lo que falló.
 5. **Orquestador revisa el diff**.
 6. **Commit** en español, imperativo, sin punto final y sin `Co-Authored-By`; **PR contra `develop`**, abierto por el agente si trabajó en worktree y por el orquestador si quedó en la carpeta principal.
-7. `auto-merge` integra con squash al quedar `flutter-tests` en verde, para cualquier rama `feature/*`, `fix/*` o `bugfix/*`. Si el PR toca una ruta de `.github/rutas-criticas.txt`, lo fusiona el dueño. Ver `flujo-git-pr` y `verificacion`.
+7. `auto-merge` integra con squash al quedar `flutter-tests` en verde, para cualquier rama `feature/*`, `fix/*` o `bugfix/*`. No hay rutas que esperen al dueño. Ver `flujo-git-pr` y `verificacion`.
 
 ## Plantilla de brief
 
@@ -71,5 +71,5 @@ Entrega: rama, commits, lista de archivos tocados, lista de pruebas propias y RE
 
 - Qué se hizo, por función, y en qué rama.
 - Pruebas propias corridas y su resultado (nunca «toda la suite»).
-- PR (URL) y estado del CI o del auto-merge; rutas críticas que esperan al dueño.
+- PR (URL) y estado del CI o del auto-merge.
 - Pendientes, riesgos y decisiones que le tocan a él.

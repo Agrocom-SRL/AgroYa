@@ -136,7 +136,7 @@ jobs:
           ref: ${{ inputs.nocturna && 'develop' || '' }}
 
       # Acciones por hash, permisos declarados, sin pull_request_target, ningún
-      # runner propio, descargas con checksum y rutas críticas cubiertas por CODEOWNERS.
+      # runner propio, descargas con checksum.
       - name: Cadena y permisos de los workflows
         run: .github/scripts/verificar-pipeline
 
