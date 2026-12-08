@@ -206,7 +206,7 @@ abortar_si_detenido() {
 
 # --- Metadatos del prompt --------------------------------------------
 # Cada prompt declara en su primera línea cómo debe tratarse la tarea:
-#   <!-- ciclo: critica=no turno-noche=1 rama=feature/sync-idempotente -->
+#   <!-- ciclo: critica=no turno-noche=1 rama=feature/sync-idempotente (o fix/*, bugfix/*) -->
 meta() {
     local archivo="$1" clave="$2" defecto="$3" valor
     valor=$(grep -m1 -oE "<!--[[:space:]]*ciclo:.*-->" "$archivo" 2>/dev/null |
@@ -707,7 +707,7 @@ fase_pr() {
     rama=$(git rev-parse --abbrev-ref HEAD)
 
     if [ "$rama" = "develop" ] || [ "$rama" = "master" ]; then
-        malo "La tarea $id no dejó una rama feature/* con el trabajo"
+        malo "La tarea $id no dejó una rama (feature/*, fix/* o bugfix/*) con el trabajo"
         return 1
     fi
 
