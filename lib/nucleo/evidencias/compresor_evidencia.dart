@@ -4,8 +4,7 @@ import 'package:flutter_image_compress/flutter_image_compress.dart';
 
 /// Comprime una imagen ya capturada a <300 KB (invariante 8 de CLAUDE.md),
 /// antes de que `EvidenciaRepository` la persista y encole. Abstracta para
-/// poder fakear en tests que no necesiten compresión real, mismo patrón que
-/// `nucleo/linterna/linterna_controlador.dart`.
+/// poder fakear en tests que no necesiten compresión real.
 abstract class CompresorEvidencia {
   Future<Uint8List> comprimir(Uint8List bytesOriginales);
 }
