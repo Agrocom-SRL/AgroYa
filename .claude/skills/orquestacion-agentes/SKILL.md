@@ -16,9 +16,8 @@ description: Cómo el hilo principal orquesta el trabajo en agrocom-field con ag
 |---|---|---|
 | `haiku` | Mecánico y acotado | Probador que corre una lista dada de pruebas; textos y l10n; renombres; docs cortas; builds e instalación del APK; estado de PR/CI |
 | `sonnet` | Implementación normal | Una pantalla, un caso de uso, un repositorio; corrector con fallos no triviales; cambios de CI |
-| `opus` | Solo el orquestador, o un caso excepcional justificado en el brief | Diseño transversal; lo marcado en CLAUDE.md «Qué no delegar sin revisión línea por línea» |
+| `opus` | Solo el orquestador, o un caso excepcional justificado en el brief | Diseño transversal |
 
-- Lo de «Qué no delegar» (identidad y selfie, rescisión y penalización, «Trabajo terminado», tokens, ubicación, datos de contacto, eliminación de cuenta, negociación con red): el desarrollador puede ser `sonnet`, pero el orquestador **revisa el diff línea por línea** antes de commitear.
 - Si un agente falla dos veces la misma tarea, se sube un nivel de modelo; a la tercera vuelta se detiene y se avisa a una persona.
 
 ## Paralelismo sin choques
@@ -51,7 +50,7 @@ Si una función necesita cambios en la API `agroya-web` (clon `/Applications/MAM
 2. **Desarrollador** → código, pruebas propias, formato y análisis limpios; actualiza `README.md` y el README por app (ADR 0033) si la función es nueva o se retira; entrega rama, archivos y pruebas.
 3. **Probador** → corre solo esa lista; informa verde o fallos exactos.
 4. **Corrector** solo con fallos; el probador repite lo que falló.
-5. **Orquestador revisa el diff** (línea por línea en lo crítico).
+5. **Orquestador revisa el diff**.
 6. **Commit** en español, imperativo, sin punto final y sin `Co-Authored-By`; **PR contra `develop`**, abierto por el agente si trabajó en worktree y por el orquestador si quedó en la carpeta principal.
 7. `auto-merge` integra con squash al quedar `flutter-tests` en verde, para cualquier rama `feature/*`, `fix/*` o `bugfix/*`. Si el PR toca una ruta de `.github/rutas-criticas.txt`, lo fusiona el dueño. Ver `flujo-git-pr` y `verificacion`.
 

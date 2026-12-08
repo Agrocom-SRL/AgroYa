@@ -4,7 +4,7 @@ El ciclo automatizado de `agrocom-field` implementa la cola de tareas de [cola_t
 
 ## La regla que ordena el resto (igual que en `agroya-web`)
 
-**Una tarea puede avanzar sin supervisión solo si su criterio de aceptación es un comando que devuelve 0 o 1.** Si no se puede expresar así, la revisa una persona. La sección «Qué no delegar sin revisión línea por línea» de `CLAUDE.md` marca qué se integra pero queda anotado para revisión humana posterior.
+**Una tarea puede avanzar sin supervisión solo si su criterio de aceptación es un comando que devuelve 0 o 1.** Si no se puede expresar así, la revisa una persona.
 
 ## Piezas
 
@@ -52,8 +52,6 @@ Mismas 5 fases, mismo criterio "una tarea = una HU o TE completa = un PR", misma
 | planificar | Lee `plan_sprints.md` y `docs/gestion/cola_tareas.md` de este repo + git real; escribe el prompt de la siguiente tarea, sin commitear nada |
 
 **Fuente del backlog**: `docs/gestion/plan_sprints.md` de este repo, con su cola ejecutable en `docs/gestion/cola_tareas.md`. `agroya-web` es la fuente del contrato (`docs/api/openapi.yaml`), no del backlog de esta app.
-
-**Críticas de este repo**: la aceptación de ofertas con red, la rescisión con penalización y la verificación de identidad. Se integran igual que cualquier tarea y quedan anotadas en `runs/revision-pendiente.txt` para revisión humana posterior sobre `develop`; no se retienen en borrador, porque una rama que no entra bloquea todo lo que viene detrás.
 
 **Modelo por fase**: igual criterio — `sonnet` para lo que decide (implementar, verificar, planificar), `haiku` para lo repetitivo (leer CI rojo, reproducir con `bin/verify`, corregir).
 

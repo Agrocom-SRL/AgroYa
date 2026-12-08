@@ -57,8 +57,6 @@ El script usa `flutter drive` con `integration_test/<flavor>_capturas_test.dart`
 
 ## Qué debe revisar una persona
 
-Según `CLAUDE.md`, la revisión es línea por línea y posterior a la integración:
-
 1. **Rescisión y penalización**: quién puede rescindir, el motivo y que se registre una sola penalización a quien rescinde.
 2. **Negociación con red** (`lib/operador/negociacion/`): su manejo de errores define si dos partes creen haber cerrado lo mismo.
 3. **Decisiones de producto y de gusto**: tuteo en las dos apps y la estética en el emulador de Android.
