@@ -14,9 +14,6 @@ import 'package:agroya/nucleo/soporte/domain/soporte.dart';
 import 'package:agroya/nucleo/notificaciones/push/dispositivos_push_repositorio.dart';
 import 'package:agroya/nucleo/permisos/data/gestor_permisos_plataforma.dart';
 import 'package:agroya/nucleo/permisos/domain/permiso.dart';
-import 'package:agroya/nucleo/ubicacion/data/servicio_ubicacion_demo.dart';
-import 'package:agroya/nucleo/ubicacion/data/servicio_ubicacion_geolocator.dart';
-import 'package:agroya/nucleo/ubicacion/domain/servicio_ubicacion.dart';
 import 'package:agroya/nucleo/notificaciones/push/token_push_store.dart';
 import 'package:agroya/nucleo/notificaciones/bandeja/data/bandeja_demo.dart';
 import 'package:agroya/nucleo/notificaciones/bandeja/data/bandeja_red.dart';
@@ -58,7 +55,6 @@ class DependenciasProveedor {
     required this.fotoPerfil,
     required this.preparadorFoto,
     required this.push,
-    ServicioUbicacion? ubicacion,
     CuentaProveedorRepositorio? cuenta,
     GestorPermisos? permisos,
     CuentaSeguridadRepositorio? seguridad,
@@ -67,8 +63,7 @@ class DependenciasProveedor {
     this.datosPersonales,
     this.bandeja,
     this.soporte,
-  }) : ubicacion = ubicacion ?? ServicioUbicacionDemo(),
-       cuenta = cuenta ?? CuentaProveedorDemo(),
+  }) : cuenta = cuenta ?? CuentaProveedorDemo(),
        permisos = permisos ?? GestorPermisosEnMemoria(),
        seguridad = seguridad ?? CuentaSeguridadDemo(),
        legal = legal ?? LegalDemo();
@@ -77,13 +72,11 @@ class DependenciasProveedor {
     AlmacenDemoProveedor almacen, {
     DependenciasNegociacion? negociacion,
     DependenciasContratos? contratos,
-    ServicioUbicacion? ubicacion,
     SelectorImagen? selectorImagen,
     PreparadorFoto? preparadorFoto,
   }) => DependenciasProveedor(
     negociacion: negociacion ?? DependenciasNegociacion.demo(),
     contratos: contratos ?? DependenciasContratos.demo(),
-    ubicacion: ubicacion,
     drones: DronesDemo(almacen),
     perfil: PerfilDemo(almacen),
     fotoPerfil: FotoPerfilDemo(),
@@ -118,7 +111,6 @@ class DependenciasProveedor {
   }) => DependenciasProveedor(
     negociacion: negociacion,
     contratos: DependenciasContratos.red(http, ubicaciones: ubicaciones),
-    ubicacion: ServicioUbicacionGeolocator(),
     drones: DronesRed(http),
     perfil: PerfilRed(http),
     fotoPerfil: FotoPerfilRed(http),
@@ -140,8 +132,6 @@ class DependenciasProveedor {
   final DependenciasNegociacion negociacion;
   final DependenciasContratos contratos;
 
-  /// Ubicación puntual del dispositivo, solo para la distancia al lote.
-  final ServicioUbicacion ubicacion;
   final DronesRepositorio drones;
   final PerfilRepositorio perfil;
 
@@ -186,7 +176,6 @@ class DependenciasProveedor {
   List<RepositoryProvider<Object>> get proveedores => [
     ...negociacion.proveedores,
     ...contratos.proveedores,
-    RepositoryProvider<ServicioUbicacion>.value(value: ubicacion),
     RepositoryProvider<DronesRepositorio>.value(value: drones),
     RepositoryProvider<PerfilRepositorio>.value(value: perfil),
     RepositoryProvider<FotoPerfilRepositorio>.value(value: fotoPerfil),

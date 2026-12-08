@@ -8,33 +8,23 @@ import 'package:agroya/nucleo/marketplace/ui/ambito_mapa_campo.dart';
 import 'package:agroya/nucleo/marketplace/ui/capa_mapa_campo.dart';
 import 'package:agroya/nucleo/marketplace/ui/mapa_expandible_campo.dart';
 import 'package:agroya/nucleo/marketplace/ui/mapa_lote.dart';
-import 'package:agroya/nucleo/ubicacion/domain/servicio_ubicacion.dart';
-import 'package:agroya/operador/negociacion/presentation/distancia_al_lote_vista.dart';
 import 'package:agroya/operador/negociacion/presentation/piezas_mercado.dart';
 
 /// El mapa del lote a pantalla completa, con los controles del mapa del
 /// cliente al lado táctil del operador: «Cerrar el mapa» arriba a la
-/// izquierda, acercar, alejar y centrar en el lote a la derecha, y la
-/// distancia al lote en una franja inferior.
+/// izquierda, acercar, alejar y centrar en el lote a la derecha.
 class MapaLoteCompletoPantalla extends StatelessWidget {
-  const MapaLoteCompletoPantalla({
-    required this.lote,
-    required this.servicioUbicacion,
-    this.centro,
-    super.key,
-  });
+  const MapaLoteCompletoPantalla({required this.lote, this.centro, super.key});
 
   final Lote lote;
 
-  /// Punto al que se mide la distancia; por defecto, el centro del lote.
+  /// Punto al que centra el botón; por defecto, el centro del lote.
   final GeoPunto? centro;
-  final ServicioUbicacion servicioUbicacion;
 
   /// Abre el mapa en pantalla completa con una transición corta.
   static Future<void> abrir(
     BuildContext context, {
     required Lote lote,
-    required ServicioUbicacion servicioUbicacion,
     GeoPunto? centro,
   }) => Navigator.of(context).push(
     PageRouteBuilder<void>(
@@ -46,11 +36,8 @@ class MapaLoteCompletoPantalla extends StatelessWidget {
         context,
         MovimientoCampo.rapida,
       ),
-      pageBuilder: (_, _, _) => MapaLoteCompletoPantalla(
-        lote: lote,
-        centro: centro,
-        servicioUbicacion: servicioUbicacion,
-      ),
+      pageBuilder: (_, _, _) =>
+          MapaLoteCompletoPantalla(lote: lote, centro: centro),
       transitionsBuilder: (_, animacion, _, hijo) => FadeTransition(
         opacity: CurvedAnimation(
           parent: animacion,
@@ -120,22 +107,6 @@ class MapaLoteCompletoPantalla extends StatelessWidget {
                     ),
                   ),
                 ],
-              ),
-            ),
-            DecoratedBox(
-              decoration: BoxDecoration(
-                color: paleta.superficie,
-                border: Border(top: BorderSide(color: paleta.borde)),
-              ),
-              child: SafeArea(
-                top: false,
-                child: Padding(
-                  padding: const EdgeInsets.all(EspaciadoCampo.l),
-                  child: DistanciaAlLoteVista(
-                    lote: centro ?? lote.centro,
-                    servicio: servicioUbicacion,
-                  ),
-                ),
               ),
             ),
           ],

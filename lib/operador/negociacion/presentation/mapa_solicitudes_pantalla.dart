@@ -733,7 +733,6 @@ class _FranjaFiltros extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final cerca = filtros.orden == OrdenMapa.distancia;
     final grandes = filtros.hectareasMin == _cincuenta;
     final alto = ladoTactilOperador(context);
     // La fila crece con el texto ampliado en vez de cortar las etiquetas;
@@ -752,15 +751,6 @@ class _FranjaFiltros extends StatelessWidget {
         key: const ValueKey('mercado-filtros'),
         scrollDirection: Axis.horizontal,
         children: [
-          _FiltroChip(
-            etiqueta: l10n.proveedorNegociacionCerca,
-            activo: cerca,
-            alToque: () => alCambiarFiltros(
-              filtros.copiarCon(
-                orden: cerca ? OrdenMapa.reciente : OrdenMapa.distancia,
-              ),
-            ),
-          ),
           _FiltroChip(
             etiqueta: l10n.proveedorNegociacion50Ha,
             activo: grandes,

@@ -84,7 +84,6 @@ abstract final class MapeoNegociacion {
       ventanaDesde: fecha(j['ventana_desde']),
       ventanaHasta: fecha(j['ventana_hasta']),
       miNegociacion: MiNegociacion.deCodigo(j['mi_negociacion'] as String?),
-      distanciaKm: decimalOpcional(j['distancia_km']),
       venceEn: fecha(j['vence_en']),
       productoIndicado: j['producto_indicado'] as String?,
       aportaProducto: j['aporta_producto'] as String?,
@@ -140,7 +139,6 @@ abstract final class MapeoNegociacion {
     venceEn: fecha(j['vence_en']) ?? DateTime.fromMillisecondsSinceEpoch(0),
     nota: j['nota'] as String?,
     justificacionPrecio: j['justificacion_precio'] as String?,
-    distanciaKm: decimalOpcional(j['distancia_km']),
     creadaEn: fecha(j['creada_en']),
     respondidaEn: fecha(j['respondida_en']),
     lugar: ubicaciones.nombreDepartamento(_texto(j['departamento_codigo'])),
@@ -199,12 +197,7 @@ abstract final class MapeoNegociacion {
   };
 
   /// Parámetros de consulta del mapa a partir de los filtros.
-  static Map<String, dynamic> consulta(
-    FiltrosMapa f, {
-    String? cursor,
-    double? lat,
-    double? lon,
-  }) => {
+  static Map<String, dynamic> consulta(FiltrosMapa f, {String? cursor}) => {
     if (f.macrorregion != null) 'macrorregion': f.macrorregion!.codigo,
     if (f.hectareasMin != null) 'hectareas_min': f.hectareasMin.toString(),
     if (f.hectareasMax != null) 'hectareas_max': f.hectareasMax.toString(),
@@ -213,7 +206,5 @@ abstract final class MapeoNegociacion {
     if (f.cultivo != null && f.cultivo!.isNotEmpty) 'cultivo': f.cultivo,
     'orden': f.orden.codigo,
     'cursor': ?cursor,
-    'lat': ?lat,
-    'lon': ?lon,
   };
 }

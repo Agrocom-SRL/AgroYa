@@ -35,7 +35,6 @@ class AlmacenNegociacionDemo {
         nota: 'Tengo otra oferta más baja. ¿Te acercas a este precio?',
         justificacionPrecio:
             'El lote es parejo y el acceso es bueno; por eso propongo este precio.',
-        distanciaKm: Decimal.parse('3.3'),
         creadaEn: ahora.subtract(const Duration(hours: 2)),
       ),
       OfertaNegociada(
@@ -50,7 +49,6 @@ class AlmacenNegociacionDemo {
         estado: EstadoOferta.vigente,
         esDefinitiva: false,
         venceEn: ahora.add(const Duration(hours: 40)),
-        distanciaKm: Decimal.parse('96.1'),
         creadaEn: ahora.subtract(const Duration(hours: 5)),
       ),
       OfertaNegociada(
@@ -307,8 +305,6 @@ class MercadoDemo implements MercadoRepositorio {
   Future<PaginaSolicitudes> solicitudes(
     FiltrosMapa filtros, {
     String? cursor,
-    double? lat,
-    double? lon,
   }) => _conRed(_a, () async {
     final lista = [
       for (final s in _a.solicitudes)
@@ -321,7 +317,7 @@ class MercadoDemo implements MercadoRepositorio {
         );
       case OrdenMapa.hectareas:
         lista.sort((x, y) => y.hectareas.compareTo(x.hectareas));
-      case OrdenMapa.reciente || OrdenMapa.distancia:
+      case OrdenMapa.reciente:
         break;
     }
     return PaginaSolicitudes(solicitudes: lista);
@@ -400,7 +396,6 @@ class NegociacionDemo implements NegociacionRepositorio {
             venceEn: o.venceEn,
             nota: o.nota,
             justificacionPrecio: o.justificacionPrecio,
-            distanciaKm: o.distanciaKm,
             creadaEn: o.creadaEn,
             respondidaEn: o.respondidaEn,
             lugar: ubicacion,
@@ -425,7 +420,6 @@ class NegociacionDemo implements NegociacionRepositorio {
       venceEn: o.venceEn,
       nota: o.nota,
       justificacionPrecio: o.justificacionPrecio,
-      distanciaKm: o.distanciaKm,
       creadaEn: o.creadaEn,
       respondidaEn: _a.reloj(),
       lugar: o.lugar,

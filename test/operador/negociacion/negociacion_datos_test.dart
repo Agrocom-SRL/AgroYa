@@ -38,7 +38,6 @@ Map<String, dynamic> _abierta({
   'ventana_hasta': '2026-12-09',
   'ofertas_vigentes': 1,
   'mi_negociacion': null,
-  'distancia_km': null,
   'vence_en': '2026-12-01T04:03:45+00:00',
   'terreno': ?terreno,
 };
@@ -211,15 +210,11 @@ void main() {
           hectareasMin: Decimal.parse('50'),
           orden: OrdenMapa.precioHa,
         ),
-        lat: -17.8,
-        lon: -63.1,
       );
       expect(q, {
         'macrorregion': 'valles',
         'hectareas_min': '50',
         'orden': 'precio_ha',
-        'lat': -17.8,
-        'lon': -63.1,
       });
     });
 

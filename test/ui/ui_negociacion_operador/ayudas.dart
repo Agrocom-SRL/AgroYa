@@ -13,7 +13,6 @@ import 'package:agroya/operador/contratos/domain/acciones_contrato.dart';
 import 'package:agroya/operador/negociacion/data/negociacion_demo.dart';
 import 'package:agroya/operador/negociacion/di/dependencias_negociacion.dart';
 import 'package:agroya/nucleo/marketplace/ui/mapa_lote.dart';
-import 'package:agroya/nucleo/ubicacion/data/servicio_ubicacion_demo.dart';
 import 'package:agroya/nucleo/ui/tema_campo.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -57,19 +56,16 @@ Future<void> cargarFuentes() async {
 class EntornoNegociacion {
   EntornoNegociacion({
     ContratosDemo? contratos,
-    ServicioUbicacionDemo? gps,
     AccionesContratoRepositorio? contrato,
   }) : almacenNegociacion = AlmacenNegociacionDemo(
          reloj: relojFijo,
          latencia: Duration.zero,
        ),
-       contratosDemo = contratos ?? ContratosDemo(reloj: relojFijo),
-       ubicacionDemo = gps ?? ServicioUbicacionDemo() {
+       contratosDemo = contratos ?? ContratosDemo(reloj: relojFijo) {
     final almacen = AlmacenDemoProveedor(datos: DatosDemo(reloj: relojFijo));
     dependencias = DependenciasProveedor.demo(
       almacen,
       negociacion: DependenciasNegociacion.demo(almacen: almacenNegociacion),
-      ubicacion: ubicacionDemo,
       contratos: DependenciasContratos.demo(
         contratos: contratosDemo,
         acciones: contrato,
@@ -79,7 +75,6 @@ class EntornoNegociacion {
 
   final AlmacenNegociacionDemo almacenNegociacion;
   final ContratosDemo contratosDemo;
-  final ServicioUbicacionDemo ubicacionDemo;
   late final DependenciasProveedor dependencias;
 }
 

@@ -68,7 +68,6 @@ class SolicitudAbierta {
     this.ventanaDesde,
     this.ventanaHasta,
     this.miNegociacion = MiNegociacion.ninguna,
-    this.distanciaKm,
     this.venceEn,
     this.productoIndicado,
     this.aportaProducto,
@@ -100,7 +99,6 @@ class SolicitudAbierta {
   /// Cuántas ofertas vigentes tiene; no se ven las de otros operadores.
   final int ofertasVigentes;
   final MiNegociacion miNegociacion;
-  final Decimal? distanciaKm;
   final DateTime? venceEn;
   final String? productoIndicado;
 
@@ -131,7 +129,6 @@ class SolicitudAbierta {
 /// Orden de las solicitudes del mapa.
 enum OrdenMapa {
   reciente('reciente', 'Más recientes'),
-  distancia('distancia', 'Más cercanas'),
   precioHa('precio_ha', 'Mejor precio'),
   hectareas('hectareas', 'Más hectáreas');
 
@@ -247,7 +244,6 @@ class OfertaNegociada {
     required this.venceEn,
     this.nota,
     this.justificacionPrecio,
-    this.distanciaKm,
     this.creadaEn,
     this.respondidaEn,
     this.lugar,
@@ -273,7 +269,6 @@ class OfertaNegociada {
 
   /// Por qué su autor propone ese precio; lo escribe solo el autor.
   final String? justificacionPrecio;
-  final Decimal? distanciaKm;
   final DateTime? creadaEn;
   final DateTime? respondidaEn;
 
