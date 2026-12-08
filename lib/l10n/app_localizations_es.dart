@@ -7519,10 +7519,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get trabajoMotivoCorto => 'Escribe al menos 10 caracteres.';
 
   @override
-  String get trabajoNivelAviso => 'aviso';
+  String get trabajoNivelAviso => 'advertencia';
 
   @override
-  String get trabajoNivelNinguno => 'sin avisos';
+  String get trabajoNivelNinguno => 'sin sanciones';
 
   @override
   String get trabajoNivelPrioridadBaja => 'prioridad baja';

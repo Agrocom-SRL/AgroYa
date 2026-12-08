@@ -12223,13 +12223,13 @@ abstract class AppLocalizations {
   /// No description provided for @trabajoNivelAviso.
   ///
   /// In es, this message translates to:
-  /// **'aviso'**
+  /// **'advertencia'**
   String get trabajoNivelAviso;
 
   /// No description provided for @trabajoNivelNinguno.
   ///
   /// In es, this message translates to:
-  /// **'sin avisos'**
+  /// **'sin sanciones'**
   String get trabajoNivelNinguno;
 
   /// No description provided for @trabajoNivelPrioridadBaja.
