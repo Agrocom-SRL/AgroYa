@@ -7,7 +7,7 @@ import 'cifra_campo.dart';
 
 /// Una foto del collage con la hora a la que se tomó (en mono, sobre la
 /// foto). [imagen] es cualquier widget que llene su caja (foto remota, de
-/// archivo o de la vitrina).
+/// archivo).
 class FotoCollageCampo {
   const FotoCollageCampo({
     required this.imagen,

@@ -16,7 +16,7 @@ abstract final class TamanoIconoCampo {
   /// Encabezado de tarjeta, selector de modelo de dron.
   static const double grande = 32;
 
-  /// Vitrina, estado vacío, elección de modelo a pantalla completa.
+  /// Estado vacío, elección de modelo a pantalla completa.
   static const double destacado = 48;
 }
 

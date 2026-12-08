@@ -41,19 +41,6 @@ const _sinUso = <String>[
   'nucleo/ui/componentes/foto_decorativa_campo.dart',
   'nucleo/ui/contraste_wcag.dart',
   'nucleo/ui/tema_visual/selector_tema_visual.dart',
-  'nucleo/ui/vitrina_campo/cola_sync_campo_vitrina.dart',
-  'nucleo/ui/vitrina_campo/condiciones_campo_vitrina.dart',
-  'nucleo/ui/vitrina_campo/crear_aplicacion_campo_vitrina.dart',
-  'nucleo/ui/vitrina_campo/iconos_campo_vitrina.dart',
-  'nucleo/ui/vitrina_campo/inicio_decision_campo_vitrina.dart',
-  'nucleo/ui/vitrina_campo/inicio_operador_campo_vitrina.dart',
-  'nucleo/ui/vitrina_campo/login_dispositivo_campo_vitrina.dart',
-  'nucleo/ui/vitrina_campo/negociacion_campo_vitrina.dart',
-  'nucleo/ui/vitrina_campo/onboarding_campo_vitrina.dart',
-  'nucleo/ui/vitrina_campo/orden_detalle_campo_vitrina.dart',
-  'nucleo/ui/vitrina_campo/reporte_equipos_campo_vitrina.dart',
-  'nucleo/ui/vitrina_campo/sistema_visual_campo_vitrina.dart',
-  'nucleo/ui/vitrina_campo/vitrina_campo_pantalla.dart',
 ];
 
 void main() {
