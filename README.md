@@ -115,6 +115,8 @@ Hay ejemplos para `local`, `staging` y `produccion`. En el simulador de iOS la A
 
 Las dos apps abren, con sesión, un canal WebSocket contra Reverb (`private-usuario.{id}`): cada `solicitud.cambio` se publica en el `BusDeCambios` y las pantallas releen por la API. Se configura con `REVERB_APP_KEY`, `REVERB_HOST`, `REVERB_PORT` y `REVERB_SCHEME` (`ws` o `wss`). Sin `REVERB_APP_KEY` el canal queda apagado y la app sigue con su consulta de avisos de siempre. Con el socket conectado esa consulta se espacia de 30 s a 120 s (nunca se apaga) y vuelve a 30 s si el socket cae. Ejemplo para `config/env.local-ios.json` (el archivo vive fuera de git):
 
+Con Firebase configurado, el push con la app abierta publica el mismo cambio en el bus (sin repetir lo que ya llegó por el socket ni mostrar un segundo banner) y, al tocarlo con la app en segundo plano o cerrada, abre el destino por estado de la solicitud (calificar, trabajo, negociación o chat), igual que el aviso local. Sin Firebase queda apagado.
+
 ```json
 {
   "REVERB_APP_KEY": "<clave de la app Reverb>",
