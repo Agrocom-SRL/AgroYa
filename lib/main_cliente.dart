@@ -1,13 +1,17 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:get_it/get_it.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
 import 'package:agroya/cliente/app/app_cliente.dart';
+
 import 'cliente/di/dependencias_cliente.dart';
 import 'nucleo/api/api_client.dart';
 import 'nucleo/auth/dispositivo_store.dart';
 import 'nucleo/auth/token_store.dart';
+
 import 'package:agroya/cliente/di/service_locator_cliente.dart';
+
 import 'nucleo/entorno/api_base_url.dart';
 import 'nucleo/entorno/info_entorno.dart';
 import 'nucleo/entorno/modo_demo.dart';
@@ -23,6 +27,8 @@ import 'nucleo/ubicacion/data/licencia_lugares.dart';
 /// `env.staging.json`, `env.produccion.json`; ADR 0004).
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // Borde a borde: las pantallas respetan los insets de las barras.
+  await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
   // Sin clave de Google Maps en el build, los mapas usan el respaldo.
   await ConfiguracionMapa.detectarClaveGoogle();
   // Atribución del índice del buscador de lugares (CC BY 4.0).

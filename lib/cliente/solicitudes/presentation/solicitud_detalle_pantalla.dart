@@ -524,110 +524,120 @@ class _Contenido extends StatelessWidget {
     ];
 
     final barra = _barra(context, s, margen);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Expanded(
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 720),
-              child: ListView(
-                padding: const EdgeInsets.only(bottom: EspaciadoCampo.xxl),
-                children: [
-                  Stack(
-                    children: [
-                      SizedBox(
-                        height: _altoMapa,
-                        child: MapaLote(
-                          lotes: [s.lote],
-                          seleccionado: s.lote,
-                          interactivo: false,
-                        ),
-                      ),
-                      // Todo el mapa visible lo abre a pantalla completa;
-                      // para el lector de pantalla basta el botón de arriba.
-                      Positioned(
-                        left: 0,
-                        top: 0,
-                        right: 0,
-                        height: _altoMapa - RadioCampo.hoja,
-                        child: ExcludeSemantics(
-                          child: Material(
-                            type: MaterialType.transparency,
-                            child: InkWell(
-                              key: const ValueKey('detalle-mapa-tocar'),
-                              onTap: () => _verMapa(context, s),
-                            ),
-                          ),
-                        ),
-                      ),
-                      // La hoja sube sobre el mapa con las esquinas altas
-                      // redondeadas.
-                      Padding(
-                        padding: const EdgeInsets.only(
-                          top: _altoMapa - RadioCampo.hoja,
-                        ),
-                        child: DecoratedBox(
-                          decoration: BoxDecoration(
-                            color: paleta.fondo,
-                            borderRadius: const BorderRadius.vertical(
-                              top: Radius.circular(RadioCampo.hoja),
-                            ),
-                          ),
-                          child: Padding(
-                            padding: EdgeInsets.fromLTRB(
-                              margen,
-                              EspaciadoCampo.xl,
-                              margen,
-                              0,
-                            ),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: cuerpo,
-                            ),
-                          ),
-                        ),
-                      ),
-                      SafeArea(
-                        child: Padding(
-                          padding: const EdgeInsets.all(EspaciadoCampo.l),
-                          child: Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              IconButton.filled(
-                                tooltip: l10n.solicitudesVolver,
-                                style: IconButton.styleFrom(
-                                  backgroundColor: paleta.superficie,
-                                  foregroundColor: paleta.texto,
-                                  minimumSize: const Size.square(
-                                    ObjetivoTactilCampo.guantes -
-                                        EspaciadoCampo.s,
-                                  ),
-                                ),
-                                onPressed: () =>
-                                    Navigator.of(context).maybePop(),
-                                icon: const Icon(Icons.arrow_back_rounded),
-                              ),
-                              const Spacer(),
-                              ControlMapaCampo(
-                                key: const ValueKey('detalle-mapa-completo'),
-                                icono: Icons.open_in_full_rounded,
-                                tooltip: l10n.mapaExpandibleAbrir,
-                                onPressed: () => _verMapa(context, s),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ],
+    return ScrimBarraEstadoCampo(
+      umbral:
+          _altoMapa - RadioCampo.hoja - MediaQuery.viewPaddingOf(context).top,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Expanded(
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 720),
+                child: ListView(
+                  // Sin botón fijo abajo, el último bloque sube por encima de la
+                  // barra de navegación del sistema.
+                  padding: EdgeInsets.only(
+                    bottom:
+                        EspaciadoCampo.xxl +
+                        (barra == null ? context.insetInferior : 0),
                   ),
-                ],
+                  children: [
+                    Stack(
+                      children: [
+                        SizedBox(
+                          height: _altoMapa,
+                          child: MapaLote(
+                            lotes: [s.lote],
+                            seleccionado: s.lote,
+                            interactivo: false,
+                          ),
+                        ),
+                        // Todo el mapa visible lo abre a pantalla completa;
+                        // para el lector de pantalla basta el botón de arriba.
+                        Positioned(
+                          left: 0,
+                          top: 0,
+                          right: 0,
+                          height: _altoMapa - RadioCampo.hoja,
+                          child: ExcludeSemantics(
+                            child: Material(
+                              type: MaterialType.transparency,
+                              child: InkWell(
+                                key: const ValueKey('detalle-mapa-tocar'),
+                                onTap: () => _verMapa(context, s),
+                              ),
+                            ),
+                          ),
+                        ),
+                        // La hoja sube sobre el mapa con las esquinas altas
+                        // redondeadas.
+                        Padding(
+                          padding: const EdgeInsets.only(
+                            top: _altoMapa - RadioCampo.hoja,
+                          ),
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              color: paleta.fondo,
+                              borderRadius: const BorderRadius.vertical(
+                                top: Radius.circular(RadioCampo.hoja),
+                              ),
+                            ),
+                            child: Padding(
+                              padding: EdgeInsets.fromLTRB(
+                                margen,
+                                EspaciadoCampo.xl,
+                                margen,
+                                0,
+                              ),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: cuerpo,
+                              ),
+                            ),
+                          ),
+                        ),
+                        SafeArea(
+                          child: Padding(
+                            padding: const EdgeInsets.all(EspaciadoCampo.l),
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                IconButton.filled(
+                                  tooltip: l10n.solicitudesVolver,
+                                  style: IconButton.styleFrom(
+                                    backgroundColor: paleta.superficie,
+                                    foregroundColor: paleta.texto,
+                                    minimumSize: const Size.square(
+                                      ObjetivoTactilCampo.guantes -
+                                          EspaciadoCampo.s,
+                                    ),
+                                  ),
+                                  onPressed: () =>
+                                      Navigator.of(context).maybePop(),
+                                  icon: const Icon(Icons.arrow_back_rounded),
+                                ),
+                                const Spacer(),
+                                ControlMapaCampo(
+                                  key: const ValueKey('detalle-mapa-completo'),
+                                  icono: Icons.open_in_full_rounded,
+                                  tooltip: l10n.mapaExpandibleAbrir,
+                                  onPressed: () => _verMapa(context, s),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
-        ),
-        ?barra,
-      ],
+          ?barra,
+        ],
+      ),
     );
   }
 }

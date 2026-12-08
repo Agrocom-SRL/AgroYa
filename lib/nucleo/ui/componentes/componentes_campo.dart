@@ -7,6 +7,7 @@ library;
 export 'acceso_rapido_campo.dart';
 export 'banner_alerta_campo.dart';
 export 'banner_sin_senal_campo.dart';
+export 'barras_sistema_campo.dart';
 export 'barra_acciones_campo.dart';
 export 'barra_inferior_campo.dart';
 export 'barra_progreso_campo.dart';

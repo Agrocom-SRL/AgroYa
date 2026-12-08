@@ -1,12 +1,17 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import 'nucleo/conectividad/data/conectividad_real.dart';
+
 import 'package:agroya/operador/di/composicion_proveedor.dart';
+
 import 'nucleo/entorno/modo_demo.dart';
 import 'nucleo/flavor.dart';
 import 'nucleo/marketplace/ui/configuracion_mapa.dart';
+
 import 'package:agroya/operador/acceso/presentation/app_proveedor.dart';
 import 'package:agroya/operador/app/app_operador.dart';
+
 import 'operador/di/dependencias_operador.dart';
 
 /// Entrypoint del flavor `operador`.
@@ -19,6 +24,8 @@ import 'operador/di/dependencias_operador.dart';
 /// que ocurre en el lote, la base local `drift` (ADR 0016).
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // Borde a borde: las pantallas respetan los insets de las barras.
+  await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
   // Sin clave de Google Maps en el build, los mapas usan el respaldo.
   await ConfiguracionMapa.detectarClaveGoogle();
 
