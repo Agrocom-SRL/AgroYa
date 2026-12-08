@@ -5758,16 +5758,16 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get alarmaNoSePudoAbrir =>
-      'No pudimos abrir la solicitud. Revisa tu conexión e inténtalo de nuevo.';
+      'No pudimos abrir la solicitud. Revisa tu conexión y vuelve a intentarlo.';
 
   @override
   String get alertaVer => 'Ver';
 
   @override
-  String get alertaCerrar => 'Cerrar aviso';
+  String get alertaCerrar => 'Cerrar notificación';
 
   @override
-  String get alertaSemantica => 'Aviso nuevo de tu negociación';
+  String get alertaSemantica => 'Notificación nueva de tu negociación';
 
   @override
   String get mapaExpandir => 'Ver el mapa en pantalla completa';
