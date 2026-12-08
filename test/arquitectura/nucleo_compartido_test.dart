@@ -33,6 +33,8 @@ const _sinUso = <String>[
   'nucleo/auth/rol_activo_store.dart',
   'nucleo/marketplace/ui/aviso_solicitudes_ocultas_campo.dart',
   'nucleo/marketplace/ui/pastilla_cola_oferta.dart',
+  'nucleo/notificaciones/domain/destino_por_estado.dart',
+  'nucleo/notificaciones/presentation/suscripcion_a_solicitud.dart',
   'nucleo/preferencias/preferencias_store.dart',
   'nucleo/ui/contraste_wcag.dart',
   'nucleo/ui/tema_visual/selector_tema_visual.dart',
