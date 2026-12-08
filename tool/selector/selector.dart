@@ -33,6 +33,21 @@ const List<String> archivosCorreTodo = [
   'analysis_options.yaml',
 ];
 
+/// Raíces de app: archivos que montan toda la aplicación y por eso importan,
+/// directa o transitivamente, casi todas las pantallas (`app_cliente.dart`,
+/// los `main_*.dart`). Si el cierre inverso los atravesara, un cambio en un
+/// widget suelto arrastraría todas las pruebas que montan la app entera
+/// (shell, flujo de acceso, goldens de ingreso). Por eso el cierre llega
+/// hasta ellos pero solo sigue hacia las pruebas que los importan cuando el
+/// archivo cambiado es la propia raíz o la importa directamente (cambió su
+/// cableado). Un cambio más abajo se prueba con las pruebas de su función.
+bool esRaizDeApp(String ruta) =>
+    (ruta.startsWith('lib/main_') && ruta.endsWith('.dart')) ||
+    ruta == 'lib/cliente/app_cliente.dart' ||
+    ruta == 'lib/operador/app_operador_demo.dart' ||
+    ruta ==
+        'lib/nucleo/marketplace/proveedor/acceso/presentation/app_proveedor.dart';
+
 /// Rutas que no pueden afectar a ninguna prueba (documentación y metadatos).
 const List<String> prefijosIgnorables = ['docs/', 'prompts/', '.claude/'];
 const List<String> archivosIgnorables = [
@@ -247,15 +262,24 @@ Seleccion seleccionar({
   }
 
   // Cierre inverso: todo archivo que, directa o transitivamente, importa
-  // alguno de los cambiados.
-  final visitados = <String>{...semillas};
+  // alguno de los cambiados. Una raíz de app (esRaizDeApp) solo se expande
+  // si está a un salto de una semilla (la importa directamente); más lejos,
+  // el cierre la alcanza pero no sigue hacia las pruebas que montan la app.
+  final profundidad = <String, int>{for (final s in semillas) s: 0};
   final pendientes = <String>[...semillas];
-  while (pendientes.isNotEmpty) {
-    final actual = pendientes.removeLast();
+  var cabeza = 0;
+  while (cabeza < pendientes.length) {
+    final actual = pendientes[cabeza++];
+    final nivel = profundidad[actual]!;
+    if (nivel >= 2 && esRaizDeApp(actual)) continue;
     for (final dependiente in inverso[actual] ?? const <String>{}) {
-      if (visitados.add(dependiente)) pendientes.add(dependiente);
+      if (!profundidad.containsKey(dependiente)) {
+        profundidad[dependiente] = nivel + 1;
+        pendientes.add(dependiente);
+      }
     }
   }
+  final visitados = profundidad.keys;
   for (final ruta in visitados) {
     if (esPrueba(ruta) && existentes.contains(ruta)) pruebas.add(ruta);
   }

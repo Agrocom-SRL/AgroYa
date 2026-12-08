@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 #
-# Ejecuta UN comando pesado de Flutter a la vez en toda la máquina.
+# Ejecuta comandos pesados de Flutter con turnos en toda la máquina (por
+# defecto, UNO a la vez).
 #
 # Varios agentes y personas comparten el mismo equipo: dos `flutter test`,
 # `build_runner` o `flutter analyze` en paralelo se pisan y tardan más que
@@ -12,37 +13,77 @@
 #   bin/probar bin/tests-afectados --listar     # barato: no necesita turno
 #
 # Las consultas baratas (`--listar`, `dart format`, `git`) no necesitan turno.
-# Variables: PROBAR_ESPERA_MAX (segundos, por defecto 1800), PROBAR_DIR.
+#
+# Turnos en paralelo: PROBAR_TURNOS=N (por defecto 1) permite N comandos a la
+# vez, con candados `turno-1` a `turno-N`. Con 1 el comportamiento es el de
+# siempre: uno a la vez en toda la máquina. Subirlo solo es seguro si los
+# probadores corren listas de pruebas disjuntas (rutas de archivo distintas,
+# sin goldens ni `build_runner` en común) y la máquina aguanta la carga.
+#
+# Variables: PROBAR_ESPERA_MAX (segundos, por defecto 1800), PROBAR_DIR,
+# PROBAR_TURNOS (por defecto 1).
 #
 set -uo pipefail
 
 if [ $# -eq 0 ]; then
-    sed -n '2,16p' "$0"
+    sed -n '2,24p' "$0"
     exit 64
 fi
 
 DIR="${PROBAR_DIR:-${TMPDIR:-/tmp}/agrocom-probar}"
-CANDADO="$DIR/turno"
 ESPERA_MAX="${PROBAR_ESPERA_MAX:-1800}"
+TURNOS="${PROBAR_TURNOS:-1}"
+case "$TURNOS" in
+    ''|*[!0-9]*|0)
+        echo "bin/probar: PROBAR_TURNOS debe ser un entero >= 1 (vale '$TURNOS')" >&2
+        exit 64
+        ;;
+esac
 mkdir -p "$DIR"
 
 # Un candado es un directorio (mkdir es atómico). Guarda el PID de quien lo
 # tiene: si ese proceso ya no existe, el candado es huérfano y se rompe.
+# Con un solo turno el candado se llama `turno` (como siempre); con varios,
+# `turno-1` a `turno-N`.
+nombre_candado() {
+    if [ "$TURNOS" -eq 1 ]; then
+        echo "$DIR/turno"
+    else
+        echo "$DIR/turno-$1"
+    fi
+}
+
 huerfano() {
     local pid
-    pid="$(cat "$CANDADO/pid" 2>/dev/null || true)"
+    pid="$(cat "$1/pid" 2>/dev/null || true)"
     [ -z "$pid" ] || ! kill -0 "$pid" 2>/dev/null
+}
+
+CANDADO=""
+tomar_turno() {
+    local i c
+    for i in $(seq 1 "$TURNOS"); do
+        c="$(nombre_candado "$i")"
+        if mkdir "$c" 2>/dev/null; then
+            CANDADO="$c"
+            return 0
+        fi
+        if huerfano "$c"; then
+            rm -rf "$c"
+            if mkdir "$c" 2>/dev/null; then
+                CANDADO="$c"
+                return 0
+            fi
+        fi
+    done
+    return 1
 }
 
 esperado=0
 avisado=0
-until mkdir "$CANDADO" 2>/dev/null; do
-    if huerfano; then
-        rm -rf "$CANDADO"
-        continue
-    fi
+until tomar_turno; do
     if [ "$avisado" -eq 0 ]; then
-        echo "bin/probar: esperando turno (lo tiene: $(cat "$CANDADO/cmd" 2>/dev/null || echo desconocido))" >&2
+        echo "bin/probar: esperando turno ($TURNOS en uso; uno lo tiene: $(cat "$(nombre_candado 1)/cmd" 2>/dev/null || echo desconocido))" >&2
         avisado=1
     fi
     if [ "$esperado" -ge "$ESPERA_MAX" ]; then
