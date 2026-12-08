@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -136,7 +138,12 @@ class _HojaFiltrosOfertasState extends State<HojaFiltrosOfertas> {
     final texto = Theme.of(context).textTheme;
     final rangoMal = _intentado && !_rangoValido;
     return Padding(
-      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+      padding: EdgeInsets.only(
+        bottom: math.max(
+          MediaQuery.viewInsetsOf(context).bottom,
+          context.insetInferior,
+        ),
+      ),
       child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(
           EspaciadoCampo.xl,
