@@ -1,3 +1,4 @@
+import '../notificador_local.dart';
 import 'aviso.dart';
 import 'presentador_avisos.dart';
 
@@ -5,8 +6,16 @@ import 'presentador_avisos.dart';
 /// y, si hay, quien los presenta como notificación del sistema. Se provee una
 /// vez en el árbol y la campana del encabezado lo lee.
 class AvisosDeLaCuenta {
-  const AvisosDeLaCuenta({required this.bandeja, this.presentador});
+  const AvisosDeLaCuenta({
+    required this.bandeja,
+    this.presentador,
+    this.control,
+  });
 
   final BandejaRepositorio bandeja;
   final PresentadorAvisos? presentador;
+
+  /// Atiende el toque de una notificación; sin él (demo y pruebas), tocarla
+  /// no hace nada.
+  final ControlNotificaciones? control;
 }

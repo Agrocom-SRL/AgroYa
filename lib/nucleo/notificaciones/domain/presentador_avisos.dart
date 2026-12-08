@@ -60,12 +60,23 @@ class PresentadorAvisos {
 
   /// Presenta los avisos no leídos que todavía no se mostraron. Devuelve
   /// cuántos presentó.
-  Future<int> presentar(Bandeja bandeja) async {
+  Future<int> presentar(Bandeja bandeja) async =>
+      (await presentarNuevos(bandeja)).length;
+
+  /// Como [presentar], pero devuelve los avisos nuevos que presentó para que
+  /// la app decida si además los destaca dentro de la pantalla. Un aviso que
+  /// [omitir] acepta se da por presentado sin mostrarse ni devolverse (por
+  /// ejemplo, el mensaje de un chat que ya está abierto). Lo ya presentado
+  /// no se repite, venga de la campana o del revisor en primer plano.
+  Future<List<Aviso>> presentarNuevos(
+    Bandeja bandeja, {
+    bool Function(Aviso aviso)? omitir,
+  }) async {
     final anteriores = await _presentados.leer();
     final actuales = {for (final a in bandeja.avisos) a.id};
     final guardados = {...?anteriores, ...actuales};
     await _presentados.guardar(_recortar(guardados));
-    if (anteriores == null) return 0;
+    if (anteriores == null) return const [];
 
     final prefs = await _preferencias.leer();
     final ahora = _reloj();
@@ -73,10 +84,11 @@ class PresentadorAvisos {
       for (final a in bandeja.avisos)
         if (!a.leida &&
             !anteriores.contains(a.id) &&
-            prefs.permite(a.canal, ahora))
+            prefs.permite(a.canal, ahora) &&
+            !(omitir?.call(a) ?? false))
           a,
     ];
-    if (nuevos.isEmpty) return 0;
+    if (nuevos.isEmpty) return const [];
     final textos = AppLocalizationsEs();
     if (nuevos.length > maximoPorRevision) {
       await _notificador.mostrar(
@@ -85,7 +97,7 @@ class PresentadorAvisos {
         cuerpo: textos.avisosVariosNuevos(nuevos.length),
         canal: CanalAviso.cuenta,
       );
-      return nuevos.length;
+      return nuevos;
     }
     for (final a in nuevos) {
       await _notificador.mostrar(
@@ -96,7 +108,7 @@ class PresentadorAvisos {
         carga: '${a.recursoTipo}:${a.recursoId}',
       );
     }
-    return nuevos.length;
+    return nuevos;
   }
 
   /// Presenta un aviso que llegó por push con la app abierta.

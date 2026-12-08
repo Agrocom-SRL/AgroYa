@@ -9014,7 +9014,7 @@ abstract class AppLocalizations {
   /// No description provided for @avisosCanalNuevasSolicitudes.
   ///
   /// In es, this message translates to:
-  /// **'Nuevas solicitudes'**
+  /// **'Solicitudes nuevas'**
   String get avisosCanalNuevasSolicitudes;
 
   /// No description provided for @avisosCanalNuevasSolicitudesDetalle.
@@ -9214,6 +9214,120 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'{cantidad} notificaciones nuevas'**
   String avisosVariosNuevos(int cantidad);
+
+  /// No description provided for @alarmaSemantica.
+  ///
+  /// In es, this message translates to:
+  /// **'Alarma de solicitudes nuevas'**
+  String get alarmaSemantica;
+
+  /// No description provided for @alarmaTituloUna.
+  ///
+  /// In es, this message translates to:
+  /// **'Nueva solicitud'**
+  String get alarmaTituloUna;
+
+  /// No description provided for @alarmaTituloVarias.
+  ///
+  /// In es, this message translates to:
+  /// **'{cantidad} solicitudes nuevas'**
+  String alarmaTituloVarias(int cantidad);
+
+  /// No description provided for @alarmaTituloAdjudicada.
+  ///
+  /// In es, this message translates to:
+  /// **'Trabajo adjudicado'**
+  String get alarmaTituloAdjudicada;
+
+  /// No description provided for @alarmaSubtituloVarias.
+  ///
+  /// In es, this message translates to:
+  /// **'Revisa la lista y ofrece tu precio'**
+  String get alarmaSubtituloVarias;
+
+  /// No description provided for @alarmaVerSolicitud.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver solicitud'**
+  String get alarmaVerSolicitud;
+
+  /// No description provided for @alarmaVerSolicitudes.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver solicitudes'**
+  String get alarmaVerSolicitudes;
+
+  /// No description provided for @alarmaVerTrabajo.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver trabajo'**
+  String get alarmaVerTrabajo;
+
+  /// No description provided for @alarmaAhoraNo.
+  ///
+  /// In es, this message translates to:
+  /// **'Ahora no'**
+  String get alarmaAhoraNo;
+
+  /// No description provided for @alarmaPrecioPorHa.
+  ///
+  /// In es, this message translates to:
+  /// **'{precio} por ha'**
+  String alarmaPrecioPorHa(String precio);
+
+  /// No description provided for @alarmaVentana.
+  ///
+  /// In es, this message translates to:
+  /// **'Del {desde} al {hasta}'**
+  String alarmaVentana(String desde, String hasta);
+
+  /// No description provided for @alarmaNotificacionUna.
+  ///
+  /// In es, this message translates to:
+  /// **'Nueva solicitud en {lugar}'**
+  String alarmaNotificacionUna(String lugar);
+
+  /// No description provided for @alarmaLugarPorDefecto.
+  ///
+  /// In es, this message translates to:
+  /// **'tu departamento'**
+  String get alarmaLugarPorDefecto;
+
+  /// No description provided for @alarmaNotificacionCuerpoUna.
+  ///
+  /// In es, this message translates to:
+  /// **'{hectareas} · {precio} por ha. Ábrela y ofrece tu precio.'**
+  String alarmaNotificacionCuerpoUna(String hectareas, String precio);
+
+  /// No description provided for @alarmaNotificacionCuerpoVarias.
+  ///
+  /// In es, this message translates to:
+  /// **'Abre la app y ofrece tu precio.'**
+  String get alarmaNotificacionCuerpoVarias;
+
+  /// No description provided for @alarmaNoSePudoAbrir.
+  ///
+  /// In es, this message translates to:
+  /// **'No pudimos abrir la solicitud. Revisa tu conexión e inténtalo de nuevo.'**
+  String get alarmaNoSePudoAbrir;
+
+  /// No description provided for @alertaVer.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver'**
+  String get alertaVer;
+
+  /// No description provided for @alertaCerrar.
+  ///
+  /// In es, this message translates to:
+  /// **'Cerrar aviso'**
+  String get alertaCerrar;
+
+  /// No description provided for @alertaSemantica.
+  ///
+  /// In es, this message translates to:
+  /// **'Aviso nuevo de tu negociación'**
+  String get alertaSemantica;
 
   /// No description provided for @mapaExpandir.
   ///
