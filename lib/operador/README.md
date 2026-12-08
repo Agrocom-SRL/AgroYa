@@ -8,8 +8,10 @@ Una carpeta por función; cada una con `presentation/`, `domain/` y `data/` (ADR
 - `acceso/`: portada, ingreso y registro del proveedor.
 - `negociacion/`: mapa de solicitudes abiertas, ofertar y contraofertar, chat, avisos y detalle del lote; «Ver las N fotos» del detalle abre `FotosSolicitudPantalla` (`PaginaFotosCampo` con las miniaturas del terreno y el visor).
   - Alarma y avisos en vivo (`alertas_en_vivo_cubit.dart`, `alertas_en_vivo_host.dart`, `alarma_pantalla.dart`): con la app al frente revisa cada 30 s las solicitudes nuevas (si está «Disponible» y con los avisos activados) y los avisos de la negociación; `PuenteEnVivo` (`domain/`) sabe qué chat o negociación está abierta para no sonar y refrescar. `enrutador_operador.dart` decide qué pantalla abre cada notificación, aviso o alarma (`solicitud`, `oferta`, `ticket`, `solicitudes`); la escucha del toque es compartida en `nucleo/notificaciones/presentation/escucha_toques_notificacion.dart`. El `PuenteEnVivo` lo provee `ProveedorPuenteEnVivo` (`nucleo/notificaciones/presentation/`) por encima del `Navigator`, para que lo vean las pantallas apiladas; la negociación abierta se refresca sin parpadeo (`NegociacionCubit.refrescar`) y, si el servidor dice «En conversación», ofrece «Preguntar por este precio» (`BotonPreguntarPrecio` de `nucleo/marketplace/ui/`).
-- `contratos/`: trabajos adjudicados, contacto del cliente y rescindir.
+- `contratos/`: trabajos adjudicados, contacto del cliente y rescindir; desde un trabajo terminado abre el reclamo y la calificación al cliente.
+- `calificar_cliente/`: calificar al cliente (estrellas, etiquetas del catálogo del servidor, comentario y el plazo del servidor) y «Ya calificaste».
 - `cuenta/`: estado de la cuenta, disponibilidad y documentos.
 - `dron/`: alta y gestión de los drones.
 - `perfil/`: perfil del proveedor, calificaciones y actividad.
 - Ayuda y soporte (tickets y canales de contacto): vive en `lib/nucleo/soporte/` porque lo usan las dos apps; el perfil muestra el grupo «Ayuda» y `di/dependencias_proveedor.dart` registra `SoporteRepositorio`.
+- Reclamos (abrir, estado, conversación y retirar): viven en `lib/nucleo/reclamos/` porque los usan las dos apps; `di/dependencias_proveedor.dart` registra `ReclamosRepositorio`. No es el ticket de soporte.

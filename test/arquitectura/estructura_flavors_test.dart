@@ -29,6 +29,7 @@ const _funciones = <String, Set<String>>{
   },
   'operador': {
     'acceso',
+    'calificar_cliente',
     'contratos',
     'cuenta',
     'dron',

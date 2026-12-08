@@ -9,6 +9,9 @@ import 'package:agroya/nucleo/ui/tokens_campo.dart';
 import 'package:agroya/nucleo/ui/transiciones_campo.dart';
 import 'package:agroya/nucleo/marketplace/ui/mapa_expandible_campo.dart';
 import 'package:agroya/nucleo/marketplace/ui/marketplace_ui.dart';
+import 'package:agroya/nucleo/reclamos/domain/reclamo.dart';
+import 'package:agroya/nucleo/reclamos/presentation/reclamo_pantalla.dart';
+import 'package:agroya/operador/calificar_cliente/presentation/calificar_cliente_pantalla.dart';
 import 'package:agroya/operador/cuenta/domain/cuenta_proveedor.dart';
 import 'package:agroya/operador/cuenta/presentation/disponibilidad_cubit.dart';
 import 'package:agroya/operador/negociacion/presentation/chat_pantalla.dart';
@@ -152,6 +155,12 @@ class _Contenido extends StatelessWidget {
         _Contacto(servicio: s, conChat: !cerrado),
         const SizedBox(height: EspaciadoCampo.l),
         _Datos(servicio: s),
+        if (!rescindido &&
+            (s.estado == EstadoContrato.finalizado ||
+                s.estado == EstadoContrato.enReclamo)) ...[
+          const SizedBox(height: EspaciadoCampo.m),
+          _EntradaReclamo(servicio: s),
+        ],
         if (!cerrado) ...[
           const SizedBox(height: EspaciadoCampo.l),
           Text(
@@ -281,13 +290,14 @@ Future<void> _rescindir(BuildContext context) async {
 }
 
 Future<void> _calificar(BuildContext context) async {
-  final cubit = context.read<AccionesContratoCubit>()..reiniciarCalificacion();
-  await showModalBottomSheet<bool>(
-    context: context,
-    isScrollControlled: true,
-    showDragHandle: true,
-    builder: (_) =>
-        BlocProvider.value(value: cubit, child: const _HojaCalificar()),
+  final cubit = context.read<AccionesContratoCubit>();
+  await Navigator.of(context).push<void>(
+    MaterialPageRoute<void>(
+      builder: (_) => CalificarClientePantalla(
+        solicitudId: cubit.solicitudId,
+        alCalificar: cubit.calificacionRegistrada,
+      ),
+    ),
   );
 }
 
@@ -422,165 +432,41 @@ class _DialogoRescindirState extends State<_DialogoRescindir> {
   }
 }
 
-/// «Calificar al cliente»: estrellas, etiquetas y comentario opcionales. Es
-/// una llamada en línea con sus estados de envío, error y sin red.
-class _HojaCalificar extends StatefulWidget {
-  const _HojaCalificar();
+/// «Hacer un reclamo» (o «Ver mi reclamo» si el trabajo está en reclamo):
+/// abre el reclamo del trabajo. El plazo y los motivos válidos los decide el
+/// servidor; esto no es un ticket de soporte.
+class _EntradaReclamo extends StatelessWidget {
+  const _EntradaReclamo({required this.servicio});
 
-  @override
-  State<_HojaCalificar> createState() => _HojaCalificarState();
-}
-
-class _HojaCalificarState extends State<_HojaCalificar> {
-  final _comentario = TextEditingController();
-  final _etiquetas = <EtiquetaCliente>{};
-  int _estrellas = 0;
-
-  @override
-  void dispose() {
-    _comentario.dispose();
-    super.dispose();
-  }
-
-  void _enviar() {
-    if (_estrellas == 0) return;
-    context.read<AccionesContratoCubit>().calificar(
-      estrellas: _estrellas,
-      etiquetas: Set.of(_etiquetas),
-      comentario: _comentario.text,
-    );
-  }
+  final Contrato servicio;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final paleta = context.paleta;
-    final palabras = [
-      l10n.calificarTocaEstrella,
-      l10n.calificarMalo,
-      l10n.calificarRegular,
-      l10n.calificarBueno,
-      l10n.calificarMuyBueno,
-      l10n.calificarExcelente,
-    ];
-    return BlocConsumer<AccionesContratoCubit, AccionesContratoEstado>(
-      listenWhen: (a, b) => !a.calificado && b.calificado,
-      listener: (context, estado) {
-        HapticaCampo.confirmacion();
-        Navigator.of(context).pop(true);
-      },
-      builder: (context, estado) {
-        final accion = estado.calificacion;
-        final enviando = accion.enviando;
-        return SafeArea(
-          child: SingleChildScrollView(
-            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-            padding: EdgeInsets.fromLTRB(
-              EspaciadoCampo.l,
-              0,
-              EspaciadoCampo.l,
-              EspaciadoCampo.l + MediaQuery.viewInsetsOf(context).bottom,
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Semantics(
-                  header: true,
-                  child: Text(
-                    l10n.contratoCalificarTitulo,
-                    style: EscalaPaginaCampo.tituloEstado(context),
-                    textAlign: TextAlign.center,
-                  ),
-                ),
-                const SizedBox(height: EspaciadoCampo.l),
-                Center(
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: CalificacionCampo(
-                      valor: _estrellas,
-                      tamano: 44,
-                      onCambio: enviando
-                          ? null
-                          : (v) => setState(() => _estrellas = v),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: EspaciadoCampo.s),
-                Text(
-                  palabras[_estrellas],
-                  style: TipografiaCampo.tituloSeccion.copyWith(
-                    color: _estrellas == 0
-                        ? paleta.textoSecundario
-                        : paleta.texto,
-                  ),
-                  textAlign: TextAlign.center,
-                ),
-                const SizedBox(height: EspaciadoCampo.l),
-                Text(
-                  l10n.contratoCalificarEtiquetas,
-                  style: EscalaPaginaCampo.rotuloGrupo(context),
-                ),
-                const SizedBox(height: EspaciadoCampo.s),
-                Wrap(
-                  spacing: EspaciadoCampo.s,
-                  children: [
-                    for (final e in EtiquetaCliente.values)
-                      FilterChip(
-                        key: ValueKey('etiqueta-cliente-${e.name}'),
-                        label: Text(e.etiqueta),
-                        selected: _etiquetas.contains(e),
-                        onSelected: enviando
-                            ? null
-                            : (marcada) => setState(() {
-                                marcada
-                                    ? _etiquetas.add(e)
-                                    : _etiquetas.remove(e);
-                              }),
-                      ),
-                  ],
-                ),
-                const SizedBox(height: EspaciadoCampo.m),
-                TextField(
-                  key: const ValueKey('comentario-cliente'),
-                  controller: _comentario,
-                  enabled: !enviando,
-                  minLines: 2,
-                  maxLines: 4,
-                  maxLength: 500,
-                  textCapitalization: TextCapitalization.sentences,
-                  decoration: InputDecoration(
-                    labelText: l10n.contratoCalificarComentario,
-                  ),
-                ),
-                if (accion.fallo) ...[
-                  const SizedBox(height: EspaciadoCampo.s),
-                  Semantics(
-                    liveRegion: true,
-                    child: AvisoMarketplace(
-                      key: const ValueKey('error-calificacion'),
-                      mensaje: accion.mensaje!,
-                      tono: TonoAviso.error,
-                      icono: accion.sinRed ? Icons.wifi_off_rounded : null,
-                    ),
-                  ),
-                ],
-                const SizedBox(height: EspaciadoCampo.l),
-                BotonPrimarioCampo(
-                  key: const ValueKey('enviar-calificacion-cliente'),
-                  texto: accion.fallo
-                      ? l10n.contratoCalificarReintentar
-                      : l10n.contratoCalificarEnviar,
-                  enviando: enviando,
-                  textoEnviando: l10n.envioCalificando,
-                  anchoCompleto: true,
-                  onPressed: _estrellas == 0 ? null : _enviar,
-                ),
-              ],
+    final enReclamo = servicio.estado == EstadoContrato.enReclamo;
+    return Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: TextButton.icon(
+        key: const ValueKey('reclamo-entrada'),
+        onPressed: () => Navigator.of(context).push<void>(
+          MaterialPageRoute<void>(
+            builder: (_) => ReclamoPantalla(
+              solicitudId: servicio.id,
+              lado: LadoReclamo.proveedor,
             ),
           ),
-        );
-      },
+        ),
+        icon: const Icon(Icons.flag_outlined),
+        label: Text(
+          enReclamo ? l10n.reclamoEntradaVer : l10n.reclamoEntradaNuevo,
+        ),
+        style: TextButton.styleFrom(
+          foregroundColor: paleta.acentoTexto,
+          minimumSize: const Size.fromHeight(ObjetivoTactilCampo.guantes),
+          textStyle: TipografiaCampo.etiquetaCampo,
+        ),
+      ),
     );
   }
 }
