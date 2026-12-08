@@ -11,7 +11,7 @@ name: Seguridad
 #
 # Todos los jobs bloquean: secretos (gitleaks), dependencias con severidad alta o
 # crítica (OSV-Scanner sobre pubspec.lock), cadena del pipeline fijada (hash,
-# permisos, checksums, CODEOWNERS, actionlint) y coherencia de los ADR.
+# permisos, checksums, actionlint) y coherencia de los ADR.
 on:
   workflow_call:
     inputs:
