@@ -62,8 +62,6 @@ Correcto = primary, Advertencia = amber.
   - Operador: primary, radio 22 22 6 22, a la derecha.
   - Contenido: Bs/ha en mono 22/700 y total en mono 12.
   - Barra de progreso de 5 segmentos: hechos en primary, turno actual en amber, pendientes en surface2.
-- **Ticket de pedido:** cabecera grafito con "PEDIDO #AG-0412" en mono 12 y estado en ámbar. Filas clave/valor. Separador punteado de 2 px.
-- **Post-it:** gradiente de 172° de paper a paper2, texto onPaper. Esquina inferior derecha recortada 22 px con un triángulo fold. Sombra `drop-shadow(0 6px 7px rgba(0,0,0,.2))`. Rotación de entre −1.2° y 0.8°. La oferta elegida lleva un badge "ELEGIDO" en primary.
 - **Mosaico de fotos (collage):** grid de 2fr / 1fr con 2 filas y gap 4, radio 18. Una foto grande ocupa las dos filas. A la derecha va una foto y un bloque ámbar con un número mono y una etiqueta. Las fotos llevan la hora en una etiqueta mono sobre grafito al 78 %.
 - **Banner sin señal:** fondo ámbar, punto, texto 14/800 y "AUTO" en mono.
 
