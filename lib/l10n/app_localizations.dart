@@ -9308,7 +9308,7 @@ abstract class AppLocalizations {
   /// No description provided for @alarmaNoSePudoAbrir.
   ///
   /// In es, this message translates to:
-  /// **'No pudimos abrir la solicitud. Revisa tu conexión e inténtalo de nuevo.'**
+  /// **'No pudimos abrir la solicitud. Revisa tu conexión y vuelve a intentarlo.'**
   String get alarmaNoSePudoAbrir;
 
   /// No description provided for @alertaVer.
@@ -9320,13 +9320,13 @@ abstract class AppLocalizations {
   /// No description provided for @alertaCerrar.
   ///
   /// In es, this message translates to:
-  /// **'Cerrar aviso'**
+  /// **'Cerrar notificación'**
   String get alertaCerrar;
 
   /// No description provided for @alertaSemantica.
   ///
   /// In es, this message translates to:
-  /// **'Aviso nuevo de tu negociación'**
+  /// **'Notificación nueva de tu negociación'**
   String get alertaSemantica;
 
   /// No description provided for @mapaExpandir.
