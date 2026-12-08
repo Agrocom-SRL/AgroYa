@@ -424,7 +424,7 @@ class _VistaState extends State<_Vista> with SingleTickerProviderStateMixin {
       key: const ValueKey('propiedad-hectareas'),
       etiqueta: l10n.nuevaPropiedadHectareas,
       controller: _hectareas,
-      cifra: true,
+      cifraDestacada: true,
       sufijo: l10n.nuevaPropiedadHa,
       keyboardType: const TextInputType.numberWithOptions(decimal: true),
       textInputAction: TextInputAction.next,
