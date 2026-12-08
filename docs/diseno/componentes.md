@@ -328,6 +328,10 @@ Imagen nueva: `ImagenesCampo.operadorCargandoDron` (`assets/imagenes/operador_ca
 
 `BurbujaTextoChatCampo`, `BurbujaFotoChatCampo` y `EventoSistemaChatCampo` (`componentes/chat_campo.dart`, sobre el paquete `chat_bubbles`) las usa el chat del cliente y, desde la FASE 6, el chat del operador (`proveedor/negociacion/presentation/chat_pantalla.dart`): un operador solo manda texto, así que su pantalla usa `BurbujaTextoChatCampo` (con el mismo separador de día en mono y el mismo redactor que el cliente: campo en píldora y envío circular de 56) y deja `BurbujaFotoChatCampo`/`EventoSistemaChatCampo` para cuando el chat del operador sume fotos o eventos del sistema. `BotonSecundarioCampo` del operador también converge con el OutlinedButton suelto que algunas pantallas de `proveedor/negociacion` y `proveedor/ejecucion` dibujaban a mano con el tema por omisión.
 
+### Fotos: mosaico, tira y página (`galeria_fotos_campo.dart`, `tira_fotos_campo.dart`, `pagina_fotos_campo.dart`)
+
+Tres vistas de las mismas `FotoGaleriaCampo` y un solo visor (`VisorFotosCampo`: pantalla completa, pellizcar, deslizar, «N de M», cerrar con ✕ o arrastrando; «reducir movimiento» lo abre sin transición). `GaleriaFotosCampo` es el mosaico de la ficha; `TiraFotosCampo` es una fila de miniaturas cuadradas de 88 (mínimo 56) con desplazamiento horizontal (el cliente la usa para las fotos del dron de cada oferta); `PaginaFotosCampo` es la página «todas las fotos»: cuadrícula de miniaturas (tres por fila a 360), cabecera con volver del tamaño táctil de cada app (56 en el operador) y los estados carga con esqueleto, vacío, error y sin red con «Reintentar» (`EstadoPaginaFotosCampo`). La tira y la página pintan `FotoGaleriaCampo.miniatura` (el `url_miniatura` de la API; sin él, el original) y solo el visor pide el original. Las imágenes de red usan la caché de imágenes de la app, y la foto no se guarda en ningún otro sitio.
+
 ## Dependencia nueva
 
 `flutter_svg: ^2.5.1` — solo la usa `lib/nucleo/ui/componentes/icono_agrocom.dart`. Motivo y alternativas descartadas en `docs/decisiones/0028-iconos-dedicados-en-svg.md`.

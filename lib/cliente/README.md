@@ -11,7 +11,7 @@ Una carpeta por función; cada una con `presentation/`, `domain/` y `data/` (ADR
 - `cultivos/`: cultivos y grupos de cultivo.
 - `solicitar/`: publicar una solicitud con precio por hectárea, fotos del terreno y mapa.
 - `solicitudes/`: lista y estado de las solicitudes.
-- `ofertas/`: comparador de ofertas, contraoferta y perfil del proveedor.
+- `ofertas/`: comparador de ofertas, contraoferta y perfil del proveedor; las fotos del dron de cada oferta van en `TiraFotosCampo` (miniaturas con visor).
 - `seguimiento/`: «Trabajo en marcha», rescindir y «Trabajo terminado».
 - `calificar/`: calificar al proveedor tras terminar o rescindir.
 - `chat/`: conversación con el operador.

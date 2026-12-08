@@ -27,7 +27,7 @@ Cada app admite un solo tipo de cuenta; el login lo declara y no hay selector de
 ### AgroYa Operador
 
 - Registro e ingreso; **verificación y documentos** (selfie tomada con la cámara y documento de identidad) y datos del dron.
-- **Mapa de solicitudes abiertas** con filtros; detalle del lote y de la propiedad antes de ofertar.
+- **Mapa de solicitudes abiertas** con filtros; detalle del lote y de la propiedad antes de ofertar, con las fotos del terreno en mosaico y, con más de una, «Ver las N fotos»: todas en cuadrícula de miniaturas y a pantalla completa con deslizamiento.
 - **Ofertar y negociar**: aceptar el precio o contraofertar con su dron y la nota «¿Por qué este precio?»; «Mis ofertas» con su estado en la cola.
 - **Mis drones**, disponibilidad («Disponible», «Ocupado» o «En trabajo») y avisos configurables (campana y lista dentro de la app).
 - **Servicios**: los trabajos adjudicados con el contacto del cliente y el chat; **rescindir** con motivo.
