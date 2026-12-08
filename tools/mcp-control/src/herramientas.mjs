@@ -249,7 +249,7 @@ export async function registrarDecision({ titulo, decision, motivo = '', repo_ru
 export const HERRAMIENTAS = [
   {
     name: 'estado_repos',
-    description: 'Rama actual, árbol sucio y adelanto/atraso respecto a origin de agrocom-field y agrocom-api. Solo lectura, sin fetch.',
+    description: 'Rama actual, árbol sucio y adelanto/atraso respecto a origin de agrocom-field y agroya-web. Solo lectura, sin fetch.',
     inputSchema: { type: 'object', properties: { repo: esquemaRepo } },
     run: estadoRepos,
   },

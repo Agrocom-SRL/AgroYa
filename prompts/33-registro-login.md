@@ -12,13 +12,13 @@ Cargá `verificacion`, `flujo-git-pr`.
 4. El token vive solo en `TokenStoreSeguro`. Ningún dato personal ni token en logs.
 5. Los errores de validación del servidor (`422`) se muestran junto al campo; sin red, el formulario conserva lo escrito.
 6. El selector de rol del flavor `auxiliar` (ADR 0005) sigue funcionando con el `409` y el `role_id`.
-7. Contrato: `docs/api/openapi.yaml` de `agrocom-api` en `develop` (`/Applications/MAMP/htdocs/agrocom-api`, solo lectura). Si un endpoint que esta tarea necesita todavía no está publicado, abrí un PR en borrador con la diferencia exacta, marcá `runs/33.estado` como `BLOQUEADA` y detenete; no inventes el contrato.
+7. Contrato: `docs/api/openapi.yaml` de `agroya-web` en `develop` (`/Applications/MAMP/htdocs/agroya-web`, solo lectura). Si un endpoint que esta tarea necesita todavía no está publicado, abrí un PR en borrador con la diferencia exacta, marcá `runs/33.estado` como `BLOQUEADA` y detenete; no inventes el contrato.
 
 ## Qué NO hacer
 
 - No implementes la recuperación de contraseña si el contrato no la publica.
 - No guardes la contraseña en el dispositivo.
-- No toques `agrocom-api` ni edites `docs/api/openapi.yaml`.
+- No toques `agroya-web` ni edites `docs/api/openapi.yaml`.
 - No agregues una dependencia sin motivo escrito en el PR.
 - No leas ni imprimas credenciales, tokens, keystores ni `key.properties`.
 - Los flavors `cliente/`, `operador/` y `auxiliar/` no se importan entre sí; lo compartido va a `nucleo/`.

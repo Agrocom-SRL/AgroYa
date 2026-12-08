@@ -1,5 +1,5 @@
 // Contactos de referencia y chat con adjuntos contra los ejemplos reales
-// del contrato de `agrocom-api` (`docs/api/ejemplos/`, copiados en
+// del contrato de `agroya-web` (`docs/api/ejemplos/`, copiados en
 // `test/fixtures/api_cliente/`).
 
 import 'dart:convert';

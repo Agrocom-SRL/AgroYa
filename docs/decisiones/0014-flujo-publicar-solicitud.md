@@ -4,7 +4,7 @@
 
 ## Contexto
 
-Publicar una solicitud es la acción principal del cliente del marketplace (`agrocom-api`, `docs/especificacion/marketplace.md` y `negociacion-contrato.md`; ADR 0016 de este repo). El flujo necesita un terreno con geometría, una superficie en decimal exacto, los datos que un operador necesita para decidir si oferta y el precio por hectárea que propone el cliente. Al publicar, la solicitud queda abierta y visible para los operadores. El flavor cliente es online-first: no tiene outbox.
+Publicar una solicitud es la acción principal del cliente del marketplace (`agroya-web`, `docs/especificacion/marketplace.md` y `negociacion-contrato.md`; ADR 0016 de este repo). El flujo necesita un terreno con geometría, una superficie en decimal exacto, los datos que un operador necesita para decidir si oferta y el precio por hectárea que propone el cliente. Al publicar, la solicitud queda abierta y visible para los operadores. El flavor cliente es online-first: no tiene outbox.
 
 ## Decisión
 

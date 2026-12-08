@@ -38,7 +38,7 @@ El script usa `flutter drive` con `integration_test/<flavor>_capturas_test.dart`
 
 ## Qué publica la API
 
-`agrocom-api` publica el contrato de la negociación (`docs/especificacion/negociacion-contrato.md`): solicitudes, mapa de abiertas, ofertas por rondas, adjudicación, contrato, rescisión con penalización, cierre por el cliente, mensajes, calificaciones, reclamos y métricas. `GET /api/proveedores/mi/servicios` entrega los contratos del operador.
+`agroya-web` publica el contrato de la negociación (`docs/especificacion/negociacion-contrato.md`): solicitudes, mapa de abiertas, ofertas por rondas, adjudicación, contrato, rescisión con penalización, cierre por el cliente, mensajes, calificaciones, reclamos y métricas. `GET /api/proveedores/mi/servicios` entrega los contratos del operador.
 
 ## Qué falta
 

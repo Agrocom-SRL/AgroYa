@@ -2,7 +2,7 @@
 // contrato (terreno con `Point`, limpieza, distancia y `uuid_cliente`;
 // solicitud con tipo de insumo, productos, aplicaciones y urgencia;
 // catálogo de productos; resumen de calificaciones del cliente), contra los
-// ejemplos de `agrocom-api` (`docs/api/ejemplos/`, rama
+// ejemplos de `agroya-web` (`docs/api/ejemplos/`, rama
 // `feature/cliente-publicar-propiedades`), copiados en
 // `test/fixtures/api_cliente/`.
 

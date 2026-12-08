@@ -1,6 +1,6 @@
 # ADR 0023 — Las apps en el mercado sin zonas: filtros, avisos por oleadas, bandeja con cupo y solicitud «En acuerdo»
 
-**Estado:** Aceptada (decisión revisable) · **Serie:** ADR propios de `agrocom-field` · Contrato: ADR 0045 de `agrocom-api` y `docs/especificacion/negociacion-contrato.md` de ese repo · **Revisado el 26/11/2026 y dos veces el 27/11/2026** con las decisiones del dueño (ver «Revisión (26/11/2026)» y las dos «Revisión (27/11/2026)»; la primera del 27 cambia la etapa de negociación por la bandeja con cupo, la cola y «En acuerdo», y la segunda agrega las solicitudes urgentes) · **Sucede a:** ADR 0016 (mapa, notificaciones y comparador), ADR 0018 (mapa y avisos del operador) y ADR 0020 (precio de referencia).
+**Estado:** Aceptada (decisión revisable) · **Serie:** ADR propios de `agrocom-field` · Contrato: ADR 0045 de `agroya-web` y `docs/especificacion/negociacion-contrato.md` de ese repo · **Revisado el 26/11/2026 y dos veces el 27/11/2026** con las decisiones del dueño (ver «Revisión (26/11/2026)» y las dos «Revisión (27/11/2026)»; la primera del 27 cambia la etapa de negociación por la bandeja con cupo, la cola y «En acuerdo», y la segunda agrega las solicitudes urgentes) · **Sucede a:** ADR 0016 (mapa, notificaciones y comparador), ADR 0018 (mapa y avisos del operador) y ADR 0020 (precio de referencia).
 
 ## Contexto
 
@@ -100,7 +100,7 @@ La negociación y todo lo posterior a la adjudicación requieren red (ADR 0016 y
 
 ## Revisión (26/11/2026) — decisiones del dueño sobre el mercado por oleadas
 
-Fuente: revisión del ADR 0045 de `agrocom-api`. Cambia respecto de la primera versión de este ADR:
+Fuente: revisión del ADR 0045 de `agroya-web`. Cambia respecto de la primera versión de este ADR:
 
 1. **Etapa de negociación.** Antes se mostraba cuando el cliente respondía a una oferta; luego empezó con la primera oferta de un operador. **Sustituido el 27/11/2026** por la bandeja con cupo (ver abajo).
 2. **Solicitud que no caduca.** Antes la pantalla avisaba el vencimiento; ahora la solicitud queda «Esperando operador» si nadie acepta, y el cliente la relanza a mano o por su horario (mínimo 2 días por semana, un relanzamiento por día como máximo) o la cancela. Sale el concepto de renovar.
@@ -110,7 +110,7 @@ Fuente: revisión del ADR 0045 de `agrocom-api`. Cambia respecto de la primera v
 
 ## Revisión (27/11/2026) — alcance por departamento
 
-Fuente: «Revisión (27/11/2026) — alcance por departamento» y punto L del ADR 0045 de `agrocom-api`, que explican los motivos. Palabras del dueño, resumidas: el mercado es como publicar un producto en Marketplace, la solicitud sigue vigente hasta que la «compren»; no hay zonas y el único filtro geográfico es el departamento; si ningún operador disponible le convence, el cliente puede permitir que su solicitud se ofrezca también en otros departamentos, y el operador no necesita estar allí. Manda sobre lo anterior de este ADR, en particular sobre «Avisos y campana» (ya no hay «departamentos que no acepta») y sobre cualquier frase que diga que el operador ve todo sin restricción geográfica. Cambia respecto de las versiones anteriores:
+Fuente: «Revisión (27/11/2026) — alcance por departamento» y punto L del ADR 0045 de `agroya-web`, que explican los motivos. Palabras del dueño, resumidas: el mercado es como publicar un producto en Marketplace, la solicitud sigue vigente hasta que la «compren»; no hay zonas y el único filtro geográfico es el departamento; si ningún operador disponible le convence, el cliente puede permitir que su solicitud se ofrezca también en otros departamentos, y el operador no necesita estar allí. Manda sobre lo anterior de este ADR, en particular sobre «Avisos y campana» (ya no hay «departamentos que no acepta») y sobre cualquier frase que diga que el operador ve todo sin restricción geográfica. Cambia respecto de las versiones anteriores:
 
 1. **Alcance base.** Una solicitud llega solo a los proveedores que trabajan en su departamento. El proveedor declara «Departamentos donde trabaja» (selección múltiple, al menos uno) en el registro y en su perfil; reemplaza al filtro «departamentos que no acepta». En una empresa los define el encargado.
 2. **Ampliación del cliente.** «Buscar también en otros departamentos», al publicar o después, reversible hasta que haya acuerdo. Solo el cliente la activa: ni la urgencia ni un administrador lo hacen, y la súper ola no abre sola a otros departamentos.
@@ -126,7 +126,7 @@ Alternativas descartadas: **que la app compare departamentos para marcar «En ot
 
 ## Revisión (27/11/2026) — negociación asíncrona: bandeja, cupo, cola y «En acuerdo»
 
-Fuente: «Revisión (27/11/2026)» del ADR 0045 de `agrocom-api`, que explica los motivos. Cambia respecto de las versiones anteriores de este ADR:
+Fuente: «Revisión (27/11/2026)» del ADR 0045 de `agroya-web`, que explica los motivos. Cambia respecto de las versiones anteriores de este ADR:
 
 1. **Sin etapa de negociación que oculte la solicitud.** Ofertar ya no esconde la solicitud a los demás operadores ni detiene los avisos. La app deja de mostrar «En negociación» y «Sin buscar más operadores»; el mapa del operador no deja de mostrar una solicitud porque otro haya ofertado.
 2. **Negociación asíncrona.** La app no supone respuestas inmediatas: cada aceptación llega a la bandeja del cliente cuando el servidor la libera. El cliente suma la bandeja («Tienes N aceptaciones nuevas»); el operador suma el estado de su oferta («Tu oferta está en cola», «El cliente la está viendo», «En conversación»).
@@ -134,11 +134,11 @@ Fuente: «Revisión (27/11/2026)» del ADR 0045 de `agrocom-api`, que explica lo
 4. **«En acuerdo».** El cliente marca la solicitud firme (la llamó «tomada»; ese término no se usa) y ya no se avisa a más operadores; puede volver a buscar. Reemplaza a «Sin buscar más operadores».
 5. **Esperando operador confirmado y aviso de «sin respuesta».** Solo al cliente se le avisa cuánto lleva sin respuesta, con las opciones de modificarla o retirarla.
 6. **Empresa.** Ofrece el encargado, con delegación por operador apagada por defecto. Resuelve la pregunta abierta del ADR 0024 (punto 15), ya actualizado en su «Revisión (27/11/2026)».
-7. **Bloquear (alineación con el ADR 0025, 27/11/2026).** Cuando una parte bloquea a la otra, el mapa del operador deja de mostrar las solicitudes del cliente que lo bloqueó, los avisos de esas solicitudes no llegan y la negociación en curso se cierra como un rechazo, con el aviso neutro de siempre; el cliente solo ve su bandeja ya sin esa aceptación. La app no calcula nada de eso: lee lo que entrega el servidor (ADR 0047 de `agrocom-api`, criterio `sin_bloqueo`).
+7. **Bloquear (alineación con el ADR 0025, 27/11/2026).** Cuando una parte bloquea a la otra, el mapa del operador deja de mostrar las solicitudes del cliente que lo bloqueó, los avisos de esas solicitudes no llegan y la negociación en curso se cierra como un rechazo, con el aviso neutro de siempre; el cliente solo ve su bandeja ya sin esa aceptación. La app no calcula nada de eso: lee lo que entrega el servidor (ADR 0047 de `agroya-web`, criterio `sin_bloqueo`).
 
 ## Revisión (27/11/2026) — solicitudes urgentes
 
-Fuente: «Revisión (27/11/2026) — solicitudes urgentes» del ADR 0045 de `agrocom-api`, que explica los motivos. Cambia respecto de las versiones anteriores de este ADR:
+Fuente: «Revisión (27/11/2026) — solicitudes urgentes» del ADR 0045 de `agroya-web`, que explica los motivos. Cambia respecto de las versiones anteriores de este ADR:
 
 1. **La urgencia la declara el cliente.** Interruptor «Es urgente» con fecha límite obligatoria (dura, distinta de la fecha deseada) y motivo opcional (plaga, siembra, cosecha, clima, otro). La app solo sugiere marcarla cuando la fecha está a menos de 2 días; ya no la deriva sola.
 2. **Para el operador cambia todo.** Insignia «Urgente · faltan N días», urgentes primero en su lista y mapa, filtro «solo urgentes», avisos más frecuentes y de mayor prioridad, y el ajuste «Recibir solicitudes urgentes», que el servidor nunca relaja.

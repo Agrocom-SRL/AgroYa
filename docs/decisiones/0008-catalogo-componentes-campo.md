@@ -66,7 +66,7 @@ Un archivo por widget, cada uno sobre `TemaCampo`/`ColoresCampo`:
 
 - **Iconografía**: `Icons.*` de Material, nunca glifos Unicode crudos; llevan semántica y accesibilidad.
 - **Radios y espacios**: constantes nombradas en `TemaCampo` (pill 999, tarjeta grande 24 a 26, tarjeta chica 14 a 20, badge 7 a 9).
-- **Datos**: la pantalla muestra solo lo que existe en el contrato de `agrocom-api`; ningún dato de muestra llega a una pantalla real.
+- **Datos**: la pantalla muestra solo lo que existe en el contrato de `agroya-web`; ningún dato de muestra llega a una pantalla real.
 - **Estados**: cada pantalla define carga, vacío, error, sin red y éxito con los átomos del catálogo.
 - **Pruebas**: cada átomo y cada pantalla tienen golden tests; una vista previa de componentes (`lib/nucleo/ui/vitrina_campo/`) solo es alcanzable en `kDebugMode`.
 

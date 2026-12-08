@@ -2,7 +2,7 @@
 
 Plan de la app móvil del marketplace de fumigación con drones: dos flavors (`cliente`, `operador`) sobre un solo código. Describe qué se construye, en qué orden y con qué criterio de aceptación. La cola ejecutable, con un prompt y un comando de aceptación por tarea, está en [cola_tareas.md](cola_tareas.md); el panorama del producto, en [../vision.md](../vision.md); las reglas, en `CLAUDE.md`.
 
-**Convención.** **HU** es una historia de usuario; **TE** es una tarea técnica habilitante; **UI** es una tarea de calidad visual de una pantalla. Cada fila lleva el número de tarea de la cola (`T30` a `T48`). El contrato de API lo publica `agrocom-api`; una tarea que depende de un endpoint no publicado queda bloqueada hasta que exista.
+**Convención.** **HU** es una historia de usuario; **TE** es una tarea técnica habilitante; **UI** es una tarea de calidad visual de una pantalla. Cada fila lleva el número de tarea de la cola (`T30` a `T48`). El contrato de API lo publica `agroya-web`; una tarea que depende de un endpoint no publicado queda bloqueada hasta que exista.
 
 ## Infraestructura ya disponible
 

@@ -1,12 +1,12 @@
 # ADR 0001 — Cliente API manual sobre `dio`
 
-**Estado:** Aceptada · **Serie:** ADR propios de `agrocom-field` — numeración independiente de la serie de ADR de `agrocom-api` (que llega hasta 0018 a la fecha); acá arranca en 0001 porque es la primera decisión técnica de este repo que no está cubierta por ningún ADR de `agrocom-api`.
+**Estado:** Aceptada · **Serie:** ADR propios de `agrocom-field` — numeración independiente de la serie de ADR de `agroya-web` (que llega hasta 0018 a la fecha); acá arranca en 0001 porque es la primera decisión técnica de este repo que no está cubierta por ningún ADR de `agroya-web`.
 
 ## Contexto
 
-`agrocom-field` arranca su bootstrap técnico (ADR 0005 de `agrocom-api`: BLoC feature-first, `nucleo/` vs `features/`) y necesita, desde el primer commit de código, una forma de consumir el contrato de API que publica `agrocom-api` (`docs/api/openapi.yaml`, generado code-first por ADR 0014 de ese repo — "el código es la fuente de verdad y genera el YAML; el YAML versionado es el contrato que consume la app"). Ese contrato está activamente en movimiento: TE-05 (`POST /api/sync` idempotente) es, a la fecha, la tarea crítica en curso del lado servidor, y es justamente el endpoint del que depende el protocolo de sync (especificación §2.1).
+`agrocom-field` arranca su bootstrap técnico (ADR 0005 de `agroya-web`: BLoC feature-first, `nucleo/` vs `features/`) y necesita, desde el primer commit de código, una forma de consumir el contrato de API que publica `agroya-web` (`docs/api/openapi.yaml`, generado code-first por ADR 0014 de ese repo — "el código es la fuente de verdad y genera el YAML; el YAML versionado es el contrato que consume la app"). Ese contrato está activamente en movimiento: TE-05 (`POST /api/sync` idempotente) es, a la fecha, la tarea crítica en curso del lado servidor, y es justamente el endpoint del que depende el protocolo de sync (especificación §2.1).
 
-ADR 0005 fija la arquitectura de carpetas y la regla de dependencia (los blocs leen del repositorio, nunca de la API directo) pero no decide con qué herramienta concreta se habla con la API ni dónde vive exactamente esa pieza dentro de `nucleo/`. Tampoco lo decide ningún otro ADR de `agrocom-api`, porque el cliente HTTP es una pieza exclusiva del lado app.
+ADR 0005 fija la arquitectura de carpetas y la regla de dependencia (los blocs leen del repositorio, nunca de la API directo) pero no decide con qué herramienta concreta se habla con la API ni dónde vive exactamente esa pieza dentro de `nucleo/`. Tampoco lo decide ningún otro ADR de `agroya-web`, porque el cliente HTTP es una pieza exclusiva del lado app.
 
 ## Decisión
 

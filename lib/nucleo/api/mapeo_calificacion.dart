@@ -4,7 +4,7 @@ import '../marketplace/dominio/dominio.dart';
 /// lee las suyas de `GET /api/calificaciones/recibidas` (esquema
 /// `Calificacion`) y el cliente sus reseñas de `GET
 /// /api/clientes/mi/calificaciones` (esquema `ResenaDelCliente`, ADR 0051
-/// de `agrocom-api`), con los mismos nombres de campo: `solicitud_id`,
+/// de `agroya-web`), con los mismos nombres de campo: `solicitud_id`,
 /// `estrellas`, `comentario` y `creada_en`. La reseña del cliente trae
 /// además `autor.nombre`; si falta, se usa [autorPorDefecto].
 abstract final class MapeoCalificacion {

@@ -1,6 +1,6 @@
 # Visión del producto — `agrocom-field`
 
-Este documento orienta a quien empieza a trabajar en este repo. Describe el producto, las dos superficies móviles y lo que cada una hace. Las reglas de trabajo están en `CLAUDE.md`; las decisiones de arquitectura, en `docs/decisiones/`; el contrato de API, en `docs/api/openapi.yaml` de `agrocom-api` (ruta local: `/Applications/MAMP/htdocs/agrocom-api`), con los estados, reglas y recursos de la negociación en `docs/especificacion/negociacion-contrato.md` de ese repo. Si este documento y el contrato no coinciden, manda el contrato.
+Este documento orienta a quien empieza a trabajar en este repo. Describe el producto, las dos superficies móviles y lo que cada una hace. Las reglas de trabajo están en `CLAUDE.md`; las decisiones de arquitectura, en `docs/decisiones/`; el contrato de API, en `docs/api/openapi.yaml` de `agroya-web` (ruta local: `/Applications/MAMP/htdocs/agroya-web`), con los estados, reglas y recursos de la negociación en `docs/especificacion/negociacion-contrato.md` de ese repo. Si este documento y el contrato no coinciden, manda el contrato.
 
 ## Qué es AgroYa
 
@@ -24,7 +24,7 @@ Un solo código Flutter, dos flavors (ADR 0009, ADR 0021):
 | `cliente` | Dueño del campo o encargado | Registrarse y verificarse, marcar propiedad y lotes en el mapa, publicar una solicitud con su precio por hectárea, comparar y elegir ofertas, ver el contrato, chatear, rescindir, marcar «Trabajo terminado», calificar | En línea |
 | `operador` | Operador o proveedor (control remoto del dron o celular) | Registrarse y verificarse con sus datos y los de su dron con fotos, ver el mapa de solicitudes abiertas, ofertar, ajustar sus avisos y su disponibilidad, ver sus contratos con el contacto y el chat, rescindir, calificar | En línea |
 
-Las superficies web (panel admin y motor del marketplace) viven en `agrocom-api`: verificación y aprobación de clientes y proveedores, aprobación de drones con sus fotos, moderación de calificaciones, reclamos y métricas.
+Las superficies web (panel admin y motor del marketplace) viven en `agroya-web`: verificación y aprobación de clientes y proveedores, aprobación de drones con sus fotos, moderación de calificaciones, reclamos y métricas.
 
 ### Todo es en línea
 
@@ -40,7 +40,7 @@ Las superficies web (panel admin y motor del marketplace) viven en `agrocom-api`
 4. **Elección.** El cliente conversa con hasta 3 operadores a la vez, compara las ofertas y negocia ronda por ronda hasta que una parte acepta la oferta de la otra. Las demás aceptaciones esperan en una cola que el cliente no ve y pasan a su bandeja, por prioridad, cuando rechaza o cierra una conversación. Cuando la conversación llega a un punto sólido, el cliente marca la solicitud «En acuerdo» y ya no se avisa a más operadores. Si nadie acepta, queda «Esperando operador» (al cliente solo se le avisa cuánto lleva sin respuesta): no se desactiva ni vence, y el cliente la relanza a mano o por el horario que eligió (mínimo 2 días por semana, a lo más uno por día) o la cancela. Un dron que no cumple lo pedido puede ofertar y se le marca al cliente. La solicitud queda `adjudicada` con su precio acordado; se abren los datos de contacto y el chat.
 5. **Contrato en ejecución.** Las partes acuerdan en persona cómo trabajan; la app no registra el avance. El cliente ve «Trabajo en marcha»: operador, contacto, dron, precio por hectárea y monto acordado (hectáreas solicitadas por precio), periodo y chat. El operador ve sus contratos con el contacto del cliente y el chat, y cambia a mano su disponibilidad a «En trabajo» para no recibir avisos. Cualquiera de las dos partes puede **rescindir** (`adjudicada` o `en_ejecucion`) con un motivo obligatorio de 10 a 500 caracteres; a quien rescinde se le registra una penalización que cuenta como 1 estrella en su promedio, y la solicitud pasa a `cancelada`. Después de adjudicar, la única salida es rescindir.
 6. **Trabajo terminado.** El cliente marca «Trabajo terminado» y la solicitud pasa a `finalizada`. El monto final es el monto acordado, y ambos lo ven como el monto a pagar fuera de la app.
-7. **Calificación.** Tras terminar o rescindir, cada parte califica a la otra durante 7 días. El cliente califica al proveedor en un registro propio y la solicitud pasa a `calificada`; el proveedor lo ve y un admin lo modera. El proveedor califica al cliente en otro registro, que el cliente ve como reseña con el nombre visible del autor (ADR 0051 de `agrocom-api`). Cualquiera puede abrir un reclamo dentro de su plazo.
+7. **Calificación.** Tras terminar o rescindir, cada parte califica a la otra durante 7 días. El cliente califica al proveedor en un registro propio y la solicitud pasa a `calificada`; el proveedor lo ve y un admin lo modera. El proveedor califica al cliente en otro registro, que el cliente ve como reseña con el nombre visible del autor (ADR 0051 de `agroya-web`). Cualquiera puede abrir un reclamo dentro de su plazo.
 
 Una solicitud sin adjudicar no vence sola: sigue hasta que se adjudica o el cliente la cancela. Cancelar antes de adjudicar no tiene consecuencia; después de adjudicar solo se puede rescindir, con penalización en la calificación y sin penalidad en dinero.
 
@@ -67,7 +67,7 @@ Una solicitud sin adjudicar no vence sola: sigue hasta que se adjudica o el clie
 
 ## Contrato de API
 
-El contrato completo está en `docs/api/openapi.yaml` de `agrocom-api`, generado code-first; nunca se edita desde este repo. Los grupos funcionales que la app consume:
+El contrato completo está en `docs/api/openapi.yaml` de `agroya-web`, generado code-first; nunca se edita desde este repo. Los grupos funcionales que la app consume:
 
 | Grupo | Quién lo usa | Conectividad |
 |---|---|---|
@@ -80,7 +80,7 @@ El contrato completo está en `docs/api/openapi.yaml` de `agrocom-api`, generado
 
 ## Publicación en las tiendas y privacidad
 
-Lo que Google Play y la App Store exigen sobre privacidad, eliminación de cuenta, permisos, contenido de usuarios, edad y cuentas para los revisores, el mapa de datos que las apps recogen y el panorama de protección de datos en Latinoamérica están en `docs/politicas/tiendas-y-privacidad.md` de `agrocom-api` (`/Applications/MAMP/htdocs/agrocom-api`), que es la fuente de verdad, con la decisión en el ADR 0047 de ese repo y el de las apps en el ADR 0025 de este. No es asesoría legal. El dueño decidió ajustarse a lo que las tiendas exigen. Lo que toca a las apps:
+Lo que Google Play y la App Store exigen sobre privacidad, eliminación de cuenta, permisos, contenido de usuarios, edad y cuentas para los revisores, el mapa de datos que las apps recogen y el panorama de protección de datos en Latinoamérica están en `docs/politicas/tiendas-y-privacidad.md` de `agroya-web` (`/Applications/MAMP/htdocs/agroya-web`), que es la fuente de verdad, con la decisión en el ADR 0047 de ese repo y el de las apps en el ADR 0025 de este. No es asesoría legal. El dueño decidió ajustarse a lo que las tiendas exigen. Lo que toca a las apps:
 
 - **«Eliminar mi cuenta»** dentro de cada app (Perfil, Privacidad y datos): contraseña y código al correo de respaldo, 7 días para arrepentirse, anonimización de los datos personales en el servidor y una página web para quien no puede entrar. Se conservan, declarados, la selfie y el documento 90 días (12 meses con antecedentes), un registro mínimo antifraude y los servicios y calificaciones sin datos identificables.
 - **Reportar y bloquear en el chat.** Reportar un mensaje, la conversación o una foto abre un reclamo de conducta que soporte atiende leyendo solo lo reportado; bloquear cierra el chat y la negociación y oculta las solicitudes del otro, sin romper un servicio adjudicado.
@@ -99,13 +99,13 @@ Lo que Google Play y la App Store exigen sobre privacidad, eliminación de cuent
 - No registra ni dirige la operación en el lote: inicio, avance, fotos de avance, cierre con hectáreas, sesión de vuelo, mezcla y condiciones las acuerdan las partes en persona; Agrocom no es responsable del avance ni de la ejecución.
 - No muestra la ubicación del operador ni su ruta.
 
-**Modelo de negocio, sin decidir.** Cómo lucra Agrocom (una suscripción de acceso a la plataforma, un periodo de gratuidad previo y qué permiten las tiendas) está en exploración en el ADR 0048 de `agrocom-api` (`docs/decisiones/0048-modelo-de-negocio-suscripcion-y-periodo-de-gratuidad.md`). Mientras no se decida, las apps no muestran precios, enlaces de pago ni compras; lo que no se cobra en la app es el servicio, y una suscripción de acceso sería otra cosa.
+**Modelo de negocio, sin decidir.** Cómo lucra Agrocom (una suscripción de acceso a la plataforma, un periodo de gratuidad previo y qué permiten las tiendas) está en exploración en el ADR 0048 de `agroya-web` (`docs/decisiones/0048-modelo-de-negocio-suscripcion-y-periodo-de-gratuidad.md`). Mientras no se decida, las apps no muestran precios, enlaces de pago ni compras; lo que no se cobra en la app es el servicio, y una suscripción de acceso sería otra cosa.
 
 ## Decisiones por defecto, revisables
 
 | Decisión | Motivo |
 |---|---|
-| El panel web admin vive dentro de `agrocom-api` | Un solo despliegue y un solo modelo de datos |
+| El panel web admin vive dentro de `agroya-web` | Un solo despliegue y un solo modelo de datos |
 | Toda acción de mercado requiere red | La adjudicación, la rescisión y el cierre son acuerdos entre dos partes que el servidor resuelve; no hay trabajo de campo que registrar |
 | La app conecta, acuerda y registra el resultado; la ejecución queda entre las partes | Agrocom no es responsable del avance; menos trabajo para el operador; ADR 0030 |
 | Rescindir con motivo y penalización de 1 estrella a quien rescinde; después de adjudicar no hay cancelar | No hay un camino sin costo para romper un acuerdo; ADR 0030 |

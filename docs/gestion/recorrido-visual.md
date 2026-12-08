@@ -13,7 +13,7 @@ Cada prueba es una sola app. La otra mitad del marketplace (los operadores que o
 
 ## Requisitos
 
-- La API de `agrocom-api` corriendo con los datos demo (contraseña `0000`; cuentas `agro.sanrafael`, `rodrigo.suarez`, `carlos.mamani`). Cada corrida crea solicitudes nuevas en esa base.
+- La API de `agroya-web` corriendo con los datos demo (contraseña `0000`; cuentas `agro.sanrafael`, `rodrigo.suarez`, `carlos.mamani`). Cada corrida crea solicitudes nuevas en esa base.
 - `config/env.local.json` con `API_BASE_URL` apuntando a la API desde el simulador (`http://localhost:8000`). El archivo es local y no entra a git; `config/env.local.json.example` es la plantilla. El texto plano solo se permite en debug.
 - Un simulador de iOS encendido y el código generado (`dart run build_runner build --delete-conflicting-outputs`).
 

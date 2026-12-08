@@ -2,7 +2,7 @@
 
 AgroYa es el marketplace de fumigación con drones de Agrocom, donde el precio se negocia: el cliente publica una solicitud con un precio por hectárea, los operadores la ven en un mapa y **aceptan o contraofertan**, el cliente elige y ambos se califican. Los drones son los «vehículos». La app **conecta y registra el acuerdo y el resultado**; no cobra (el pago es directo entre las partes) y lo que ocurre en el lote lo acuerdan las partes en persona.
 
-Este repositorio es la app móvil: **Flutter, una sola base de código con dos flavors**, ambas en línea (ADR 0030, sin outbox ni registros del lote en el dispositivo). Es el hermano de `agrocom-api` (motor del marketplace y panel admin, Laravel), que publica el contrato de API (`docs/api/openapi.yaml`) que esta app consume.
+Este repositorio es la app móvil: **Flutter, una sola base de código con dos flavors**, ambas en línea (ADR 0030, sin outbox ni registros del lote en el dispositivo). Es el hermano de `agroya-web` (motor del marketplace y panel admin, Laravel), que publica el contrato de API (`docs/api/openapi.yaml`) que esta app consume.
 
 ## Las dos apps
 

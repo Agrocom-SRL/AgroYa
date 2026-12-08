@@ -14,7 +14,7 @@ título ya armado, `recurso_tipo` y `recurso_id`, sin cuerpo ni remitente.
 - **Demo (`BandejaDemo`):** además trae mensajes de persona a persona para
   ver el diseño completo.
 
-## Lo que falta en `agrocom-api`
+## Lo que falta en `agroya-web`
 
 1. Un campo `cuerpo` (texto corto) en cada aviso, para el segundo renglón.
 2. Un `origen` por aviso: `sistema` o `persona` con `nombre` del remitente,

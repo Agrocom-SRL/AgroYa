@@ -5,7 +5,7 @@ description: Resumen operativo de las políticas del marketplace de fumigación 
 
 # Políticas del marketplace — referencia operativa
 
-Agrocom es un marketplace de servicio de fumigación con drones donde el precio se negocia. El cliente publica una solicitud con un precio por hectárea; los operadores la ven en un mapa y aceptan o contraofertan; el cliente elige. Los drones son los "vehículos". Agrocom es el nexo y el registro del acuerdo y del resultado, y además un proveedor propio que compite como cualquier otro. Agrocom no es responsable del avance ni de la ejecución: lo operativo en el lote lo acuerdan en persona las partes (ADR 0030). Cada regla de abajo es una decisión revisable: si cambia, se cambia aquí y en la especificación de `agrocom-api` (`docs/especificacion/`, ruta local `/Applications/MAMP/htdocs/agrocom-api`; la lista exacta de estados, reglas y recursos está en `negociacion-contrato.md`), no en el código solamente.
+Agrocom es un marketplace de servicio de fumigación con drones donde el precio se negocia. El cliente publica una solicitud con un precio por hectárea; los operadores la ven en un mapa y aceptan o contraofertan; el cliente elige. Los drones son los "vehículos". Agrocom es el nexo y el registro del acuerdo y del resultado, y además un proveedor propio que compite como cualquier otro. Agrocom no es responsable del avance ni de la ejecución: lo operativo en el lote lo acuerdan en persona las partes (ADR 0030). Cada regla de abajo es una decisión revisable: si cambia, se cambia aquí y en la especificación de `agroya-web` (`docs/especificacion/`, ruta local `/Applications/MAMP/htdocs/agroya-web`; la lista exacta de estados, reglas y recursos está en `negociacion-contrato.md`), no en el código solamente.
 
 ## Roles
 
@@ -14,7 +14,7 @@ Agrocom es un marketplace de servicio de fumigación con drones donde el precio 
 | Cliente | Publica la solicitud con su precio, compara y elige ofertas, ve el contrato en ejecución y el chat, marca «Trabajo terminado» o rescinde, califica; debe estar aprobado | Flavor `cliente` (en línea) |
 | Proveedor | Ve el mapa de solicitudes abiertas, ofrece, ve sus contratos con el contacto del cliente, chatea, rescinde, ajusta sus avisos de nuevas solicitudes (filtros) y su disponibilidad (a mano) | Flavor `operador` (en línea) |
 | Proveedor independiente / dueño de drones / operador propio de Agrocom | Se registra con datos de la persona y del dron con fotos; opera tras aprobación; compite en igualdad | Flavor `operador` |
-| Admin / personal de oficina | Personal de Agrocom: verifica y aprueba clientes y proveedores y drones con sus fotos, modera calificaciones, resuelve reclamos | Panel web de `agrocom-api` |
+| Admin / personal de oficina | Personal de Agrocom: verifica y aprueba clientes y proveedores y drones con sus fotos, modera calificaciones, resuelve reclamos | Panel web de `agroya-web` |
 
 Cada app admite un solo tipo de cuenta, con su propio usuario, verificación y aprobación; una persona tiene a lo sumo una cuenta de cada tipo y el teléfono es único por tipo de cuenta, con un correo de respaldo para recuperar el acceso desde la app con un código (ADR 0024). Quien ya es cliente y se registra como proveedor sube de nuevo todo: no se reutiliza verificación.
 
@@ -72,4 +72,4 @@ Contratos, campañas, inventario, mantenimiento, planilla ni contabilidad intern
 
 ## Quién decide qué
 
-Regla nueva de producto: `producto-marketplace`. Negociación de ofertas: `negociacion-ofertas`. Verificación, abuso y privacidad: `confianza-seguridad`. Una regla que cambia el backend se pide a `agrocom-api` (`docs/gestion/peticiones_agrocom_api/`).
+Regla nueva de producto: `producto-marketplace`. Negociación de ofertas: `negociacion-ofertas`. Verificación, abuso y privacidad: `confianza-seguridad`. Una regla que cambia el backend se pide a `agroya-web` (`docs/gestion/peticiones_agrocom_api/`).

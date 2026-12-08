@@ -18,7 +18,7 @@ Cargá `verificacion`, `flujo-git-pr`; `impeccable` y `design-taste-frontend` co
 
 - No migres pantallas reales: son las tareas de UI por pantalla.
 - No cambies los tokens de color del modo campo fijados en ADR 0008.
-- No toques `agrocom-api` ni edites `docs/api/openapi.yaml`.
+- No toques `agroya-web` ni edites `docs/api/openapi.yaml`.
 - No agregues una dependencia sin motivo escrito en el PR.
 - No leas ni imprimas credenciales, tokens, keystores ni `key.properties`.
 - Los flavors `cliente/`, `operador/` y `auxiliar/` no se importan entre sí; lo compartido va a `nucleo/`.

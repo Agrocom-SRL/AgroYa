@@ -10,13 +10,13 @@ Cargá `verificacion`, `flujo-git-pr`.
 2. Los ciclos de batería se conservan dentro del dron (contador y fecha del último registro); el resto del mantenimiento no se modela.
 3. Con red: lectura y escritura contra la API. El dron que ofrece el operador va en su oferta y se muestra en el contrato.
 4. Un proveedor ve solo sus drones; un dron de Agrocom se ve como asignado, sin editar.
-5. Contrato: `docs/api/openapi.yaml` de `agrocom-api` en `develop` (`/Applications/MAMP/htdocs/agrocom-api`, solo lectura). Si un endpoint que esta tarea necesita todavía no está publicado, abrí un PR en borrador con la diferencia exacta, marcá `runs/35.estado` como `BLOQUEADA` y detenete; no inventes el contrato.
+5. Contrato: `docs/api/openapi.yaml` de `agroya-web` en `develop` (`/Applications/MAMP/htdocs/agroya-web`, solo lectura). Si un endpoint que esta tarea necesita todavía no está publicado, abrí un PR en borrador con la diferencia exacta, marcá `runs/35.estado` como `BLOQUEADA` y detenete; no inventes el contrato.
 
 ## Qué NO hacer
 
 - No agregues mantenimiento, inventario ni repuestos.
 - La capacidad de tanque no usa `double`.
-- No toques `agrocom-api` ni edites `docs/api/openapi.yaml`.
+- No toques `agroya-web` ni edites `docs/api/openapi.yaml`.
 - No agregues una dependencia sin motivo escrito en el PR.
 - No leas ni imprimas credenciales, tokens, keystores ni `key.properties`.
 - Los flavors `cliente/`, `operador/` y `auxiliar/` no se importan entre sí; lo compartido va a `nucleo/`.

@@ -4,7 +4,7 @@ import 'package:drift_flutter/drift_flutter.dart';
 part 'database.g.dart';
 
 /// Base local SQLite. Ya no guarda nada: la app no acompaña la ejecución del
-/// servicio en el lote (ADR 0052 de `agrocom-api`), así que no hay outbox,
+/// servicio en el lote (ADR 0052 de `agroya-web`), así que no hay outbox,
 /// catálogo espejo ni registros capturados sin señal, y todo se lee y se
 /// escribe en línea.
 ///

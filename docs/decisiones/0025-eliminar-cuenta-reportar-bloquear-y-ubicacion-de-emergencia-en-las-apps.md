@@ -1,6 +1,6 @@
 # ADR 0025 — Eliminar mi cuenta, reportar y bloquear, y textos de permisos en las apps
 
-**Estado:** Aceptada, revisable (pendiente de revisión legal) · **Serie:** ADR propios de `agrocom-field` · **Fecha:** 2026-11-27 · **Decide:** el dueño: «si son restricción de las tiendas, nos tenemos que ajustar a ellas» · Se apoya en el ADR 0047 de `agrocom-api` (decisión y motivos), en `docs/politicas/tiendas-y-privacidad.md` de ese repo (requisitos de Google Play y App Store, fuente de verdad) y en `docs/politicas/eliminacion_de_cuenta.md`. **Complementa** los ADR 0018 (operador), 0024 (cuenta por app y verificación), y se ajusta al ADR 0030 (alcance sin ejecución).
+**Estado:** Aceptada, revisable (pendiente de revisión legal) · **Serie:** ADR propios de `agrocom-field` · **Fecha:** 2026-11-27 · **Decide:** el dueño: «si son restricción de las tiendas, nos tenemos que ajustar a ellas» · Se apoya en el ADR 0047 de `agroya-web` (decisión y motivos), en `docs/politicas/tiendas-y-privacidad.md` de ese repo (requisitos de Google Play y App Store, fuente de verdad) y en `docs/politicas/eliminacion_de_cuenta.md`. **Complementa** los ADR 0018 (operador), 0024 (cuenta por app y verificación), y se ajusta al ADR 0030 (alcance sin ejecución).
 
 ## Contexto
 
@@ -15,7 +15,7 @@ Las dos tiendas exigen a toda app con cuentas: eliminar la cuenta desde la app, 
 3. **Antes de pedirla no hay nada que sincronizar.** La app no guarda registros del lote, así que la eliminación no espera subidas; el servidor dice si hay impedimentos (punto 2).
 4. **Al pedirla** el servidor revoca las sesiones: la app cierra la sesión y **borra todo lo local** (almacenamiento seguro y preferencias, con el mismo mecanismo del cierre de sesión), y vuelve al inicio. Si la persona vuelve a entrar durante la gracia, el login funciona pero la respuesta del login no lo dice, así que la app lo detecta con `GET /api/cuenta/eliminacion` (una de las rutas que esa sesión puede usar; estado `solicitada` o `pospuesta` y fecha de ejecución) y muestra solo una pantalla: «Tu cuenta está en proceso de eliminación. Se eliminará el DD/MM», con «Conservar mi cuenta» (`POST /api/cuenta/eliminacion/cancelar`) y «Cerrar sesión»; todo lo demás responde `403 cuenta_en_eliminacion` y la app no lo intenta. Cancelar no restaura las solicitudes abiertas ni las ofertas retiradas, y la pantalla lo dice.
 5. **Estados** (los cinco, con textos en español y una salida): carga, bloqueada (motivos), sin red («Para eliminar tu cuenta necesitas conexión»), error con reintento (y `429` «Espera unos minutos antes de pedir otro código») y éxito. El código vencido o equivocado lo decide el servidor; la app no cuenta intentos. **El código no se guarda** (ADR 0024 punto 7).
-6. **La web `/eliminar-cuenta`** es de `agrocom-api`; la app la enlaza desde la misma pantalla («¿No puedes entrar? Pídelo en la web») y desde la ficha de la tienda.
+6. **La web `/eliminar-cuenta`** es de `agroya-web`; la app la enlaza desde la misma pantalla («¿No puedes entrar? Pídelo en la web») y desde la ficha de la tienda.
 
 ### 2. Reportar y bloquear
 
@@ -47,5 +47,5 @@ Las dos tiendas exigen a toda app con cuentas: eliminar la cuenta desde la app, 
 
 - Hay pantallas nuevas: Privacidad y datos, Eliminar mi cuenta (cuatro pasos y el aviso de cuenta en proceso), Reportar (mensaje, conversación y foto), confirmación de bloqueo, Cuentas bloqueadas, las pantallas previas de permisos; con los cinco estados y goldens en claro y oscuro, a ancho de teléfono pequeño y grande. El diseño va antes de implementarlas (`DESIGN.md`) y están listadas en `docs/diseno/especificacion-pantallas.md`.
 - Cambian las reglas de `CLAUDE.md`: la excepción documentada de negociar con red incluye los trámites de cuenta (registro, verificación, recuperación, eliminación, reportar y bloquear); la regla de ubicación se limita al uso en el dispositivo; y la eliminación y los permisos entran a la lista de «qué no delegar».
-- Dependen de endpoints que `agrocom-api` publica en `docs/api/openapi.yaml`; los que no estén se anotan en `docs/gestion/brechas-api.md`.
+- Dependen de endpoints que `agroya-web` publica en `docs/api/openapi.yaml`; los que no estén se anotan en `docs/gestion/brechas-api.md`.
 - **Revisable:** los textos y la declaración de edad. **Pendiente de asesoría legal:** los plazos de retención y el texto de la pantalla de eliminación (`tiendas-y-privacidad.md`, sección 3).

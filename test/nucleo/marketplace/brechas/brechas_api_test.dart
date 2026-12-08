@@ -1,7 +1,7 @@
-// Pruebas de las rutas que la API sumó (PR #334 de `agrocom-api`): token
+// Pruebas de las rutas que la API sumó (PR #334 de `agroya-web`): token
 // push, foto de perfil, fotos de terreno y precio de
 // referencia. Los cuerpos de ejemplo reproducen los de `docs/api/openapi.yaml`
-// de `agrocom-api` (develop).
+// de `agroya-web` (develop).
 
 import 'dart:io';
 

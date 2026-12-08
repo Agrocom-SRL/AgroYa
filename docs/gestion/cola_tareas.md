@@ -34,7 +34,7 @@ La columna *Estado* refleja `develop`: los dos flavors corren contra la API y ta
 
 Las tareas marcadas **crítica** (negociación con red, rescisión y penalización) se integran como cualquier otra y quedan anotadas en `runs/revision-pendiente.txt` para la revisión línea por línea del dueño sobre `develop`; nunca se retienen en borrador.
 
-Las tareas 33 a 40 dependen del contrato publicado por `agrocom-api`. Si un endpoint no existe todavía, la tarea queda `BLOQUEADA` con un PR en borrador que lista la diferencia exacta, y la cola sigue con la siguiente.
+Las tareas 33 a 40 dependen del contrato publicado por `agroya-web`. Si un endpoint no existe todavía, la tarea queda `BLOQUEADA` con un PR en borrador que lista la diferencia exacta, y la cola sigue con la siguiente.
 
 ## Fuera del ciclo automático
 
@@ -54,5 +54,5 @@ Material para que el dueño decida; no trabajo que el ciclo se autoasigna. Se ag
 
 | Origen | Hallazgo | Severidad | Dónde tocar |
 |---|---|---|---|
-| Diseño de la tarea 37 | El chat consulta cada 8 segundos mientras la pantalla está abierta; un canal en vivo (push) depende de lo que publique `agrocom-api` | Media | `lib/nucleo/marketplace/proveedor/negociacion/presentation/chat_cubit.dart` y el contrato |
+| Diseño de la tarea 37 | El chat consulta cada 8 segundos mientras la pantalla está abierta; un canal en vivo (push) depende de lo que publique `agroya-web` | Media | `lib/nucleo/marketplace/proveedor/negociacion/presentation/chat_cubit.dart` y el contrato |
 | Diseño de la tarea 38 | Las teselas abiertas del mapa tienen límites de uso para producción | Media | `nucleo/mapa`; evaluar un proveedor de teselas propio |

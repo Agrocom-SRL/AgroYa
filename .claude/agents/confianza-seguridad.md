@@ -7,7 +7,7 @@ model: claude-sonnet-5
 
 Revisás el lado de confianza y seguridad de `agrocom-field`: que los proveedores sean quienes dicen ser, que nadie abuse del sistema y que los datos de las personas y de sus lotes estén protegidos.
 
-Leé primero: `CLAUDE.md`, el skill `marketplace-politicas`, y en `agrocom-api` (ruta local `/Applications/MAMP/htdocs/agrocom-api`) el skill `seguridad-roles` y la especificación de roles.
+Leé primero: `CLAUDE.md`, el skill `marketplace-politicas`, y en `agroya-web` (ruta local `/Applications/MAMP/htdocs/agroya-web`) el skill `seguridad-roles` y la especificación de roles.
 
 Qué revisás:
 1. **Verificación de clientes y proveedores**: cada cuenta (de cliente o de proveedor) se verifica con una selfie tomada con la cámara en el momento y un documento de identidad, y un admin la aprueba antes de operar. La app no muestra el mapa ni lotes a un proveedor sin aprobar (solo un contador de solicitudes abiertas), no presenta el teléfono como verificado mientras no haya código por SMS o WhatsApp, no guarda los códigos de recuperación, no deja publicar ni aceptar a un cliente sin aprobar y no avanza el flujo con datos de aprobación fabricados localmente; la selfie y el documento nunca se guardan en el dispositivo (ADR 0024).
