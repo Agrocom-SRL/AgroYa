@@ -87,7 +87,14 @@ class PermisosServicioReal implements PermisosServicio {
     final p = _de(permiso);
     if (p == null) return EstadoPermiso.noRequerido;
     try {
-      return traducir(await p.request());
+      final estado = traducir(await p.request());
+      if (permiso != PermisoApp.ubicacion || estado.permite) return estado;
+      // Android 12+: si eligió «Aproximada», `permission_handler` puede
+      // informar «denegado»; geolocator sí la cuenta como concedida.
+      return conAproximada(
+        estado,
+        aproximadaConcedida: await _aproximadaConcedida(),
+      );
     } on Object {
       return EstadoPermiso.concedido;
     }
