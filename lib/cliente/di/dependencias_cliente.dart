@@ -1,3 +1,6 @@
+import '../cuenta/data/mis_datos_demo.dart';
+import '../cuenta/data/mis_datos_red.dart';
+import '../cuenta/domain/mis_datos_repositorio.dart';
 import 'dart:async';
 
 import 'package:flutter/widgets.dart';
@@ -136,6 +139,7 @@ class DependenciasCliente {
     this.contactos,
     this.contrasena,
     this.datosPersonales,
+    this.misDatos,
     this.bandeja,
     this.soporte,
     this.trabajo,
@@ -240,6 +244,7 @@ class DependenciasCliente {
         alRescindir: (id, motivo) => solicitudesDemo.rescindir('$id', motivo),
       ),
       reclamos: ReclamosDemo(),
+      misDatos: MisDatosClienteDemo(),
       datosPersonales: DatosPersonalesDemo(
         const DatosPersonales(
           nombre: DatosDemo.clienteNombre,
@@ -338,6 +343,7 @@ class DependenciasCliente {
       soporte: SoporteRed(marketplace),
       trabajo: TrabajoRed(marketplace),
       reclamos: ReclamosRed(marketplace),
+      misDatos: MisDatosClienteRed(http),
       datosPersonales: const DatosPersonalesRed(),
       notaAcceso: notaAcceso,
       sesionExpirada: expiracion.stream,
@@ -422,6 +428,10 @@ class DependenciasCliente {
   /// `disponible` falso) Ajustes no ofrece la fila.
   final DatosPersonalesRepositorio? datosPersonales;
 
+  /// «Mis datos»: los datos propios en solo lectura; sin él, el Perfil no
+  /// ofrece la fila.
+  final MisDatosClienteRepositorio? misDatos;
+
   /// Seguridad de la cuenta: recuperar el acceso, contraseña, teléfono y
   /// eliminar la cuenta (códigos por WhatsApp, SMS o correo).
   final CuentaSeguridadRepositorio seguridad;
@@ -490,6 +500,8 @@ class DependenciasCliente {
         RepositoryProvider<TrabajoRepositorio>.value(value: trabajo!),
       if (reclamos != null)
         RepositoryProvider<ReclamosRepositorio>.value(value: reclamos!),
+      if (misDatos != null)
+        RepositoryProvider<MisDatosClienteRepositorio>.value(value: misDatos!),
       if (datosPersonales != null)
         RepositoryProvider<DatosPersonalesRepositorio>.value(
           value: datosPersonales!,

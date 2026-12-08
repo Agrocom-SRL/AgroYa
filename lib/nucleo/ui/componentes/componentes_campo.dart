@@ -47,6 +47,7 @@ export 'estrella_campo.dart';
 export 'estrellas_perfil_campo.dart';
 export 'estrellas_puntaje_campo.dart';
 export 'fila_accion_campo.dart';
+export 'fila_dato_bloqueado_campo.dart';
 export 'fila_seleccionable_campo.dart';
 export 'filtro_chip_campo.dart';
 export 'fondo_acceso_campo.dart';

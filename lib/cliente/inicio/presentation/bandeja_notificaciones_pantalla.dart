@@ -163,11 +163,11 @@ class _Lista extends StatelessWidget {
                   conError: estado.errorPagina != null,
                   alCargarMas: cubit.cargarMas,
                   child: ListView(
-                    padding: const EdgeInsets.fromLTRB(
+                    padding: EdgeInsets.fromLTRB(
                       EspaciadoCampo.l,
                       EspaciadoCampo.s,
                       EspaciadoCampo.l,
-                      EspaciadoCampo.xl,
+                      EspaciadoCampo.xl + context.insetInferior,
                     ),
                     children: EntradaCampo.escalonar([
                       for (final grupo in _grupos(visibles, ahora, t)) ...[

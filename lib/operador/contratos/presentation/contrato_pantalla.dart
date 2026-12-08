@@ -173,8 +173,22 @@ class _Contenido extends StatelessWidget {
     final etiqueta = rescindido
         ? l10n.contratoRescindidoEstado
         : s.estado.etiqueta;
+    final principal = _accionPrincipal(
+      context,
+      cerrado: cerrado,
+      puedeCalificar: puedeCalificar,
+      disponibilidad: disponibilidad,
+      contrato: contrato,
+    );
     final lista = ListView(
-      padding: const EdgeInsets.all(EspaciadoCampo.l),
+      // Sin acción anclada, el último elemento no queda bajo la barra del
+      // sistema; con ella, el área segura ya la cubre el pie.
+      padding: EdgeInsets.fromLTRB(
+        EspaciadoCampo.l,
+        EspaciadoCampo.l,
+        EspaciadoCampo.l,
+        EspaciadoCampo.l + (principal == null ? context.insetInferior : 0),
+      ),
       children: [
         Text(
           hectareasYCultivo(s),
@@ -280,13 +294,6 @@ class _Contenido extends StatelessWidget {
           ),
         ],
       ],
-    );
-    final principal = _accionPrincipal(
-      context,
-      cerrado: cerrado,
-      puedeCalificar: puedeCalificar,
-      disponibilidad: disponibilidad,
-      contrato: contrato,
     );
     if (principal == null) return lista;
     return Column(

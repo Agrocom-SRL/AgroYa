@@ -373,7 +373,7 @@ class _ListaState extends State<_Lista> {
               margen,
               EspaciadoCampo.l,
               margen,
-              EspaciadoCampo.xl,
+              EspaciadoCampo.xl + context.insetInferior,
             ),
             children: [
               if (avisoCuenta != null && !cerradaLaSolicitud)

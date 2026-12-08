@@ -473,7 +473,9 @@ import 'stub.dart'
       expect(r.pruebas.any((p) => p.contains('perfil')), isFalse);
       // El tope descuenta el humo (era 15 con un humo de 2 pruebas): lo que
       // se acota es lo que arrastra el mapa, no las que corren siempre.
-      expect(r.pruebas.length, lessThan(13 + pruebasHumo.length));
+      // 14: suma areas_seguras_mapa_test.dart, prueba legítima del mapa de
+      // solicitudes del operador (las demás áreas seguras viven aparte).
+      expect(r.pruebas.length, lessThan(14 + pruebasHumo.length));
     });
 
     test('el perfil no corre las pruebas del mapa', () {
