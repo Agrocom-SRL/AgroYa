@@ -7418,4 +7418,259 @@ class AppLocalizationsEs extends AppLocalizations {
   String soporteCapturaDescripcion(int numero) {
     return 'Captura $numero';
   }
+
+  @override
+  String calificarClienteTituloNombre(String nombre) {
+    return '¿Cómo fue trabajar con $nombre?';
+  }
+
+  @override
+  String calificarClientePlazo(String fecha) {
+    return 'Tienes hasta el $fecha para calificar.';
+  }
+
+  @override
+  String get calificarClienteYaCalificaste =>
+      'Ya calificaste a este cliente. Tu calificación no se puede cambiar.';
+
+  @override
+  String get calificarClienteAunNo =>
+      'Podrás calificar al cliente cuando el trabajo termine.';
+
+  @override
+  String calificarClientePlazoVencido(String fecha) {
+    return 'El plazo para calificar a este cliente terminó el $fecha.';
+  }
+
+  @override
+  String get calificarClienteSinRed =>
+      'Sin conexión. Tu calificación no se envió; vuelve a intentarlo cuando tengas señal.';
+
+  @override
+  String get calificarClienteCargaSinRed =>
+      'Sin conexión. Conéctate para calificar al cliente.';
+
+  @override
+  String get calificarClienteCargaError =>
+      'No pudimos cargar la calificación. Vuelve a intentarlo.';
+
+  @override
+  String get calificarEtiquetaPuntualidad => 'Puntualidad';
+
+  @override
+  String get calificarEtiquetaCoberturaPareja => 'Cobertura pareja';
+
+  @override
+  String get calificarEtiquetaComunicacion => 'Comunicación';
+
+  @override
+  String get calificarEtiquetaCuidadoEntorno => 'Cuidado del entorno';
+
+  @override
+  String get calificarEtiquetaOrdenLote => 'Orden en el lote';
+
+  @override
+  String get calificarEtiquetaAccesoLote => 'Acceso al lote';
+
+  @override
+  String get calificarEtiquetaClaridadPedido => 'Claridad del pedido';
+
+  @override
+  String get reclamoTitulo => 'Reclamo';
+
+  @override
+  String get reclamoEntradaNuevo => 'Hacer un reclamo';
+
+  @override
+  String get reclamoEntradaVer => 'Ver mi reclamo';
+
+  @override
+  String get reclamoIntro =>
+      'Si el trabajo no salió como acordaron, cuéntanos qué pasó. Un administrador de AgroYa lo revisa y la otra parte puede responder.';
+
+  @override
+  String get reclamoNoEsSoporte =>
+      'Este reclamo es sobre este trabajo. Si tu duda es sobre la app, escribe a soporte desde el Perfil.';
+
+  @override
+  String get reclamoPlazo =>
+      'Se puede reclamar solo durante un plazo después de que el trabajo termina. Si ya pasó, te lo diremos al enviar.';
+
+  @override
+  String get reclamoMotivoPregunta => '¿Qué pasó?';
+
+  @override
+  String get reclamoDetalleCampo => 'Cuéntanos qué pasó';
+
+  @override
+  String get reclamoDetalleVacio => 'Cuéntanos qué pasó para poder revisarlo.';
+
+  @override
+  String get reclamoElegirMotivo => 'Elige qué pasó.';
+
+  @override
+  String get reclamoEnviar => 'Enviar reclamo';
+
+  @override
+  String get reclamoEnviando => 'Enviando reclamo…';
+
+  @override
+  String get reclamoMotivoCoberturaIncompleta => 'Cobertura incompleta';
+
+  @override
+  String get reclamoMotivoMalaAplicacion => 'Mala aplicación';
+
+  @override
+  String get reclamoMotivoDanoACultivosOTerceros =>
+      'Daño a cultivos o a terceros';
+
+  @override
+  String get reclamoMotivoProductoDistinto => 'Producto distinto al pactado';
+
+  @override
+  String get reclamoMotivoEquipoAusente => 'Equipo ausente';
+
+  @override
+  String get reclamoMotivoEvidenciaFaltante => 'Falta evidencia';
+
+  @override
+  String get reclamoMotivoCobroIndebido => 'Cobro indebido';
+
+  @override
+  String get reclamoMotivoTratoInadecuado => 'Trato inadecuado';
+
+  @override
+  String get reclamoMotivoCobroPendiente => 'Cobro pendiente';
+
+  @override
+  String get reclamoMotivoAccesoNegado => 'Acceso negado al lote';
+
+  @override
+  String get reclamoMotivoCalificacionAbusiva => 'Calificación abusiva';
+
+  @override
+  String get reclamoMotivoDesconocido => 'Reclamo';
+
+  @override
+  String get reclamoEstadoAbierta => 'Abierto';
+
+  @override
+  String get reclamoEstadoEnRevision => 'En revisión';
+
+  @override
+  String get reclamoEstadoResuelta => 'Resuelto';
+
+  @override
+  String get reclamoEstadoRetirada => 'Retirado';
+
+  @override
+  String get reclamoEnviado =>
+      'Recibimos tu reclamo. La otra parte puede responder y un administrador lo revisa.';
+
+  @override
+  String reclamoRespondeAntes(String fecha) {
+    return 'La otra parte responde antes del $fecha.';
+  }
+
+  @override
+  String reclamoAbiertoHace(String fecha) {
+    return 'Abierto el $fecha';
+  }
+
+  @override
+  String reclamoMontoEnReclamo(String monto) {
+    return 'Monto en reclamo: $monto';
+  }
+
+  @override
+  String get reclamoAutorTu => 'Tú';
+
+  @override
+  String get reclamoAutorSoporte => 'Soporte de AgroYa';
+
+  @override
+  String get reclamoAutorOtraParte => 'La otra parte';
+
+  @override
+  String get reclamoTipoInformacion => 'Soporte pide información';
+
+  @override
+  String get reclamoTipoApelacion => 'Apelación';
+
+  @override
+  String reclamoMensajeSemantica(String autor, String cuando, String texto) {
+    return '$autor, $cuando: $texto';
+  }
+
+  @override
+  String get reclamoEscribirCampo => 'Escribe tu mensaje';
+
+  @override
+  String get reclamoEscribirEnviar => 'Enviar mensaje';
+
+  @override
+  String get reclamoEscribirVacio => 'Escribe algo para enviar.';
+
+  @override
+  String get reclamoRetirar => 'Retirar reclamo';
+
+  @override
+  String get reclamoRetirarTitulo => '¿Retirar el reclamo?';
+
+  @override
+  String get reclamoRetirarAviso =>
+      'El reclamo se cierra sin que un administrador lo resuelva.';
+
+  @override
+  String get reclamoRetirarConfirmar => 'Retirar reclamo';
+
+  @override
+  String get reclamoCancelar => 'Cancelar';
+
+  @override
+  String get reclamoCerrado => 'Este reclamo ya no admite mensajes.';
+
+  @override
+  String get reclamoResolucionTitulo => 'Decisión de soporte';
+
+  @override
+  String get reclamoResultadoAFavorCliente => 'A favor del cliente';
+
+  @override
+  String get reclamoResultadoAFavorProveedor => 'A favor del proveedor';
+
+  @override
+  String get reclamoResultadoParcial => 'Resuelto en parte';
+
+  @override
+  String get reclamoResultadoSinLugar => 'Sin lugar: no cambia nada';
+
+  @override
+  String reclamoReembolso(String monto) {
+    return 'Reembolso: $monto';
+  }
+
+  @override
+  String get reclamoLiquidaFuera =>
+      'El reembolso se liquida entre las partes, fuera de la app.';
+
+  @override
+  String get reclamoSeguro =>
+      'El daño se deriva al seguro del proveedor. AgroYa facilita el expediente.';
+
+  @override
+  String get reclamoErrorSinRed =>
+      'Sin conexión. No se envió nada; vuelve a intentarlo cuando tengas señal.';
+
+  @override
+  String get reclamoErrorGeneral =>
+      'No pudimos completar la acción. Vuelve a intentarlo en un momento.';
+
+  @override
+  String get reclamoCargaError =>
+      'No pudimos cargar el reclamo. Vuelve a intentarlo.';
+
+  @override
+  String get reclamoCargaSinRed =>
+      'Sin conexión. Conéctate para ver o hacer un reclamo.';
 }
