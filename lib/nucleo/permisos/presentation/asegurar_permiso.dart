@@ -38,6 +38,38 @@ Future<bool> asegurarPermiso(
   return false;
 }
 
+/// La ubicación está permitida pero el teléfono la tiene apagada: explica
+/// qué pasa y ofrece abrir los ajustes de ubicación ([abrirAjustes]). El
+/// mapa sigue funcionando sin ella.
+Future<void> avisarUbicacionApagada(
+  BuildContext context, {
+  required Future<void> Function() abrirAjustes,
+}) {
+  final t = AppLocalizations.of(context);
+  return _hoja<void>(
+    context,
+    clave: const Key('ubicacion-apagada'),
+    icono: Icons.location_disabled_rounded,
+    titulo: t.permisosUbicacionApagadaTitulo,
+    detalle: t.permisosUbicacionApagadaDetalle,
+    acciones: (hoja) => [
+      BotonPrimarioCampo(
+        key: const Key('ubicacion-apagada-activar'),
+        texto: t.permisosUbicacionApagadaActivar,
+        onPressed: () {
+          Navigator.pop(hoja);
+          abrirAjustes();
+        },
+      ),
+      TextButton(
+        key: const Key('ubicacion-apagada-ahora-no'),
+        onPressed: () => Navigator.pop(hoja),
+        child: Text(t.permisosAhoraNo),
+      ),
+    ],
+  );
+}
+
 IconData _icono(PermisoApp p) => switch (p) {
   PermisoApp.camara || PermisoApp.fotos => Icons.photo_camera_rounded,
   PermisoApp.ubicacion => Icons.my_location_rounded,

@@ -70,6 +70,7 @@ Future<void> _abrir(
   );
   await tester.tap(find.text('abrir'));
   await tester.pumpAndSettle();
+  await marcarPuntoPropiedad(tester);
   await tester.tap(find.byKey(const ValueKey('nueva-propiedad-usar-punto')));
   await tester.pumpAndSettle();
 }
@@ -365,6 +366,7 @@ void main() {
         ),
       );
       await tester.pump();
+      await marcarPuntoPropiedad(tester);
       await tester.tap(
         find.byKey(const ValueKey('nueva-propiedad-usar-punto')),
       );

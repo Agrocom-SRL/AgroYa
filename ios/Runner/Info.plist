@@ -27,7 +27,7 @@
 	<key>GMSApiKey</key>
 	<string>$(MAPS_API_KEY_IOS)</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>AgroYa Operador usa tu ubicación para centrar el mapa de solicitudes donde estás y mostrarte a qué distancia queda cada lote, solo mientras usas la app. También la usa una sola vez, si pulsas el botón de auxilio o reportas una incidencia, para avisar a soporte dónde estás.</string>
+	<string>AgroYa usa tu ubicación solo mientras usas la app, cuando tocas «Usar mi ubicación», para centrar el mapa donde estás (y, en la app del operador, ver a qué distancia queda cada lote). Tu ubicación se usa solo en este teléfono: no se envía ni se guarda.</string>
 	<key>NSFaceIDUsageDescription</key>
 	<string>AgroYa usa Face ID para desbloquear tu sesión en este teléfono si lo activas. La huella o el rostro no salen del teléfono: AgroYa nunca los recibe.</string>
 	<key>UIBackgroundModes</key>

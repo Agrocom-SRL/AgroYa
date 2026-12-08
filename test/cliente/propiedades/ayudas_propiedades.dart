@@ -229,6 +229,14 @@ Future<void> llevarAPropiedades(WidgetTester tester, Finder objetivo) async {
   await tester.pump();
 }
 
+/// Marca el punto tocando el centro del mapa de «Agregar propiedad»
+/// (paso 1); sin marcarlo, «Usar este punto» sigue desactivado.
+Future<void> marcarPuntoPropiedad(WidgetTester tester) async {
+  await tester.tap(find.byKey(const ValueKey('nueva-propiedad-mapa')));
+  // El mapa espera un instante por si el toque era un doble toque (zoom).
+  await tester.pump(const Duration(milliseconds: 400));
+}
+
 /// Elige Santa Cruz y Ñuflo de Chávez en los selectores de ubicación del
 /// formulario de propiedad (los desplaza a la vista antes de tocarlos).
 Future<void> elegirUbicacionPropiedad(
