@@ -5,6 +5,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../nucleo/marketplace/dominio/dominio.dart';
 import '../../../nucleo/marketplace/ui/ambito_mapa_campo.dart';
+import '../../../nucleo/marketplace/ui/boton_mi_ubicacion_campo.dart';
+import '../../../nucleo/marketplace/ui/capa_mapa_campo.dart';
 import '../../../nucleo/marketplace/ui/campo_formulario_marketplace.dart';
 import '../../../nucleo/marketplace/ui/mapa_expandible_campo.dart';
 import '../../../nucleo/marketplace/ui/mapa_punto_central_campo.dart';
@@ -562,6 +564,7 @@ class _VistaState extends State<_Vista> with SingleTickerProviderStateMixin {
                         opacity: ReverseAnimation(_paso),
                         child: _PasoUbicar(
                           ubicacion: estado.ubicacion,
+                          marcado: estado.puntoMarcado,
                           alVolver: _atras,
                           editando: widget.editando,
                           alUsar: () => _ir(aDatos: true),
@@ -675,18 +678,23 @@ class _Coordenadas extends StatelessWidget {
   }
 }
 
-/// Paso 1: el mapa a pantalla completa con volver y el buscador arriba, el
-/// zoom y las coordenadas sobre él, y el panel inferior con «Usar este
-/// punto».
+/// Paso 1: el mapa a pantalla completa con volver y el buscador arriba,
+/// «Usar mi ubicación», el zoom y las coordenadas sobre él, y el panel
+/// inferior con «Usar este punto», que se activa al marcar el punto tocando
+/// el mapa.
 class _PasoUbicar extends StatelessWidget {
   const _PasoUbicar({
     required this.ubicacion,
+    required this.marcado,
     required this.alVolver,
     required this.alUsar,
     required this.editando,
   });
 
   final GeoPunto ubicacion;
+
+  /// La persona ya marcó el punto en el mapa.
+  final bool marcado;
   final bool editando;
   final VoidCallback alVolver;
   final VoidCallback alUsar;
@@ -707,23 +715,36 @@ class _PasoUbicar extends StatelessWidget {
                 MapaPuntoCentralCampo(
                   key: const ValueKey('nueva-propiedad-mapa'),
                   inicial: cubit.state.ubicacion,
-                  alMover: cubit.moverMapa,
+                  marcado: marcado ? ubicacion : null,
+                  alMarcar: cubit.marcarPunto,
                   etiqueta: l10n.nuevaPropiedadMapaAccesible,
                 ),
-                Positioned(
-                  left: EspaciadoCampo.m,
-                  bottom: EspaciadoCampo.m,
-                  child: IgnorePointer(
-                    child: _Coordenadas(
-                      ubicacion: ubicacion,
-                      clave: const ValueKey('nueva-propiedad-coordenadas'),
+                if (marcado)
+                  Positioned(
+                    left: EspaciadoCampo.m,
+                    bottom: EspaciadoCampo.m,
+                    child: IgnorePointer(
+                      child: _Coordenadas(
+                        ubicacion: ubicacion,
+                        clave: const ValueKey('nueva-propiedad-coordenadas'),
+                      ),
                     ),
                   ),
-                ),
+                // «Usar mi ubicación» sobre el zoom: centra el mapa en el
+                // teléfono; el punto lo marca la persona tocando el mapa.
                 const Positioned(
                   right: EspaciadoCampo.s,
                   bottom: EspaciadoCampo.s,
-                  child: ControlesZoomMapaCampo(sombra: true),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      BotonCapaMapaCampo(),
+                      SizedBox(height: EspaciadoCampo.s),
+                      BotonMiUbicacionCampo(),
+                      SizedBox(height: EspaciadoCampo.s),
+                      ControlesZoomMapaCampo(sombra: true),
+                    ],
+                  ),
                 ),
                 Positioned(
                   left: 0,
@@ -801,7 +822,7 @@ class _PasoUbicar extends StatelessWidget {
                           : l10n.nuevaPropiedadUsarPunto,
                       iconoDespues: Icons.arrow_forward_rounded,
                       anchoCompleto: true,
-                      onPressed: alUsar,
+                      onPressed: marcado ? alUsar : null,
                     ),
                   ],
                 ),
@@ -1000,8 +1021,8 @@ class _Miniatura extends StatelessWidget {
                       child: MapaPuntoCentralCampo(
                         key: const ValueKey('nueva-propiedad-miniatura'),
                         inicial: ubicacion,
+                        marcado: ubicacion,
                         zoomInicial: 15,
-                        alMover: (_) {},
                         etiqueta: l10n.nuevaPropiedadMiniaturaAccesible,
                       ),
                     ),

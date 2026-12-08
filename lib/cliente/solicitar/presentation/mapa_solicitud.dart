@@ -1,12 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
+import 'package:google_maps_flutter/google_maps_flutter.dart' as gm;
 import 'package:latlong2/latlong.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../../nucleo/marketplace/dominio/dominio.dart';
+import '../../../nucleo/marketplace/ui/mapa_google_campo.dart';
 import '../../../nucleo/marketplace/ui/marketplace_ui.dart';
 import '../../../nucleo/ui/paleta_campo.dart';
 import '../../../nucleo/ui/tokens_campo.dart';
+
+part 'mapa_solicitud_google.dart';
 
 LatLng _ll(GeoPunto p) => LatLng(p.latitud, p.longitud);
 GeoPunto _geo(LatLng p) => GeoPunto(p.latitude, p.longitude);
@@ -18,6 +22,10 @@ const _centroPorDefecto = LatLng(-17.2, -62.65);
 /// Mapa del paso «Terreno»: muestra las propiedades guardadas como pines para
 /// elegir una con un toque, y deja marcar con un punto la ubicación de una
 /// propiedad nueva. El punto se puede volver a tocar para moverlo.
+///
+/// Se dibuja sobre Google Maps ([_MapaSolicitudGoogle]); sin Google Maps
+/// (sin clave, fuera de Android e iOS, en pruebas), con `flutter_map` como
+/// respaldo.
 class MapaSolicitud extends StatefulWidget {
   const MapaSolicitud({
     required this.lotes,
@@ -73,6 +81,8 @@ class _MapaSolicitudState extends State<MapaSolicitud>
   @override
   void didUpdateWidget(MapaSolicitud anterior) {
     super.didUpdateWidget(anterior);
+    // Sobre Google Maps el encuadre lo hace su propio estado.
+    if (ConfiguracionMapa.usaGoogle()) return;
     final cambioLote = widget.seleccionado?.id != anterior.seleccionado?.id;
     if (cambioLote && !widget.marcando) {
       final puntos = _puntosDeEncuadre();
@@ -164,77 +174,92 @@ class _MapaSolicitudState extends State<MapaSolicitud>
       child: Stack(
         fit: StackFit.expand,
         children: [
-          ClipRect(
-            child: FlutterMap(
-              mapController: _controlador,
-              options: MapOptions(
-                backgroundColor: ConfiguracionMapa.fondo(paleta),
-                initialCenter: widget.ubicacion != null
-                    ? _ll(widget.ubicacion!)
-                    : _centroPorDefecto,
-                initialZoom: widget.ubicacion != null ? 14 : 9,
-                initialCameraFit:
-                    widget.ubicacion == null && puntosIniciales.length > 1
-                    ? _ajuste(puntosIniciales)
-                    : null,
-                interactionOptions: InteractionOptions(
-                  flags: widget.editable ? gestos : InteractiveFlag.none,
-                ),
-                onTap: widget.editable ? (_, punto) => _alTocar(punto) : null,
+          if (ConfiguracionMapa.usaGoogle())
+            ClipRect(
+              child: _MapaSolicitudGoogle(
+                lotes: widget.lotes,
+                elegido: elegido,
+                ubicacion: widget.ubicacion,
+                marcando: marcando,
+                editable: widget.editable,
+                puntosDeEncuadre: puntosIniciales,
+                relleno: _relleno,
+                alSeleccionar: widget.alSeleccionar,
+                alMarcar: widget.alMarcar,
               ),
-              children: [
-                if (teselas)
-                  TileLayer(
-                    urlTemplate: ConfiguracionMapa.urlTeselas,
-                    userAgentPackageName: ConfiguracionMapa.agenteUsuario,
+            )
+          else
+            ClipRect(
+              child: FlutterMap(
+                mapController: _controlador,
+                options: MapOptions(
+                  backgroundColor: ConfiguracionMapa.fondo(paleta),
+                  initialCenter: widget.ubicacion != null
+                      ? _ll(widget.ubicacion!)
+                      : _centroPorDefecto,
+                  initialZoom: widget.ubicacion != null ? 14 : 9,
+                  initialCameraFit:
+                      widget.ubicacion == null && puntosIniciales.length > 1
+                      ? _ajuste(puntosIniciales)
+                      : null,
+                  interactionOptions: InteractionOptions(
+                    flags: widget.editable ? gestos : InteractiveFlag.none,
                   ),
-                MarkerLayer(
-                  markers: [
-                    for (final l in widget.lotes)
-                      Marker(
-                        key: ValueKey('pin-lote-${l.id}'),
-                        point: _ll(l.centro),
-                        width: ObjetivoTactilCampo.guantes,
-                        height: ObjetivoTactilCampo.guantes,
-                        alignment: Alignment.topCenter,
-                        child: _Pin(
-                          activo: l.id == elegido?.id,
-                          apagado: marcando,
-                          etiqueta: l.nombre,
-                          alToque: marcando
-                              ? null
-                              : () {
-                                  HapticaCampo.seleccion();
-                                  widget.alSeleccionar?.call(l);
-                                },
-                        ),
-                      ),
-                    if (widget.ubicacion != null)
-                      Marker(
-                        key: const ValueKey('pin-nuevo'),
-                        point: _ll(widget.ubicacion!),
-                        width: ObjetivoTactilCampo.guantes,
-                        height: ObjetivoTactilCampo.guantes,
-                        alignment: Alignment.topCenter,
-                        child: _Pin(
-                          activo: true,
-                          etiqueta: l10n.solicitarUbicacionMarcada,
-                        ),
-                      ),
-                  ],
+                  onTap: widget.editable ? (_, punto) => _alTocar(punto) : null,
                 ),
-                if (teselas)
-                  // La atribución legal no escala con el texto del sistema:
-                  // a 200 % su fila se salía del mapa.
-                  MediaQuery.withNoTextScaling(
-                    child: SimpleAttributionWidget(
-                      source: const Text('OpenStreetMap'),
-                      backgroundColor: paleta.superficie,
+                children: [
+                  if (teselas)
+                    TileLayer(
+                      urlTemplate: ConfiguracionMapa.urlTeselas,
+                      userAgentPackageName: ConfiguracionMapa.agenteUsuario,
                     ),
+                  MarkerLayer(
+                    markers: [
+                      for (final l in widget.lotes)
+                        Marker(
+                          key: ValueKey('pin-lote-${l.id}'),
+                          point: _ll(l.centro),
+                          width: ObjetivoTactilCampo.guantes,
+                          height: ObjetivoTactilCampo.guantes,
+                          alignment: Alignment.topCenter,
+                          child: _Pin(
+                            activo: l.id == elegido?.id,
+                            apagado: marcando,
+                            etiqueta: l.nombre,
+                            alToque: marcando
+                                ? null
+                                : () {
+                                    HapticaCampo.seleccion();
+                                    widget.alSeleccionar?.call(l);
+                                  },
+                          ),
+                        ),
+                      if (widget.ubicacion != null)
+                        Marker(
+                          key: const ValueKey('pin-nuevo'),
+                          point: _ll(widget.ubicacion!),
+                          width: ObjetivoTactilCampo.guantes,
+                          height: ObjetivoTactilCampo.guantes,
+                          alignment: Alignment.topCenter,
+                          child: _Pin(
+                            activo: true,
+                            etiqueta: l10n.solicitarUbicacionMarcada,
+                          ),
+                        ),
+                    ],
                   ),
-              ],
+                  if (teselas)
+                    // La atribución legal no escala con el texto del sistema:
+                    // a 200 % su fila se salía del mapa.
+                    MediaQuery.withNoTextScaling(
+                      child: SimpleAttributionWidget(
+                        source: const Text('OpenStreetMap'),
+                        backgroundColor: paleta.superficie,
+                      ),
+                    ),
+                ],
+              ),
             ),
-          ),
           if (widget.superficie != null)
             Positioned(
               top: EspaciadoCampo.m,

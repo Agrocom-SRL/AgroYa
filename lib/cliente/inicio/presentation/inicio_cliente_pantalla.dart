@@ -457,7 +457,7 @@ class _TarjetaDestacada extends StatelessWidget {
     EstadoSolicitud.abierta => Icons.travel_explore_rounded,
     EstadoSolicitud.adjudicada => Icons.how_to_reg_rounded,
     EstadoSolicitud.finalizada => Icons.task_alt_rounded,
-    EstadoSolicitud.disputada => Icons.gavel_rounded,
+    EstadoSolicitud.enReclamo => Icons.gavel_rounded,
     _ => Icons.info_outline_rounded,
   };
 }

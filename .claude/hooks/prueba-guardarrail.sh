@@ -4,7 +4,7 @@
 #
 #   .claude/hooks/prueba-guardarrail.sh
 #
-# Existe porque en agrocom-api el guardarraíl de bash falló en silencio una
+# Existe porque en agroya-web el guardarraíl de bash falló en silencio una
 # vez y nadie se enteró: la excepción de "esto es solo una búsqueda" se
 # evaluaba sobre el comando entero, así que un `echo` en cualquier línea
 # desactivaba TODAS las reglas de abajo. Un guardarraíl que se puede apagar

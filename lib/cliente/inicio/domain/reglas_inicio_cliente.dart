@@ -24,7 +24,7 @@ abstract final class ReglasInicioCliente {
     EstadoSolicitud.enEjecucion => 1,
     EstadoSolicitud.adjudicada => 2,
     EstadoSolicitud.finalizada => 3,
-    EstadoSolicitud.disputada => 4,
+    EstadoSolicitud.enReclamo => 4,
     _ => 5,
   };
 

@@ -11,13 +11,6 @@ Future<void> testExecutable(FutureOr<void> Function() pruebas) async {
   PermisosServicio.instancia = PermisosServicioFalso(
     inicial: EstadoPermiso.concedido,
   );
-  UbicacionPuntual.instancia = const _SinUbicacion();
+  UbicacionPuntual.instancia = UbicacionPuntualFalsa();
   await pruebas();
-}
-
-class _SinUbicacion implements UbicacionPuntual {
-  const _SinUbicacion();
-
-  @override
-  Future<({double latitud, double longitud})?> obtener() async => null;
 }

@@ -15,7 +15,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import '../propiedades/ayudas_propiedades.dart' show elegirUbicacionPropiedad;
+import '../propiedades/ayudas_propiedades.dart'
+    show elegirUbicacionPropiedad, marcarPuntoPropiedad;
 import 'ayudas_solicitar.dart';
 
 const _telefono = Size(390, 844);
@@ -331,6 +332,7 @@ void main() {
     await tester.tap(find.text('Completar ubicación'));
     await tester.pumpAndSettle();
     expect(find.byType(NuevaPropiedadPantalla), findsOneWidget);
+    await marcarPuntoPropiedad(tester);
     await tester.tap(find.byKey(const ValueKey('nueva-propiedad-usar-punto')));
     await tester.pumpAndSettle();
     expect(find.text('Editar propiedad'), findsOneWidget);
@@ -440,8 +442,10 @@ void main() {
       tester,
       find.byKey(const ValueKey('solicitar-agregar-propiedad')),
     );
-    // Agregar propiedad (1e), paso 1: el mapa con el pin fijo en el centro.
+    // Agregar propiedad (1e), paso 1: el mapa sin marcador hasta tocarlo.
     expect(find.text('Ubica tu propiedad'), findsOneWidget);
+    expect(find.byKey(const ValueKey('mapa-punto-central-pin')), findsNothing);
+    await marcarPuntoPropiedad(tester);
     expect(
       find.byKey(const ValueKey('mapa-punto-central-pin')),
       findsOneWidget,

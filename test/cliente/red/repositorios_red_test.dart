@@ -376,9 +376,9 @@ void main() {
             'data': [
               {
                 'id': 51,
-                'tipo': 'disputa_resuelta',
+                'tipo': 'reclamo_resuelto',
                 'titulo': 'El reclamo del servicio #8 se cerró.',
-                'recurso_tipo': 'disputa',
+                'recurso_tipo': 'reclamo',
                 'recurso_id': 2,
                 'leida': false,
                 'creada_en': '2026-11-24T12:18:30+00:00',
@@ -617,13 +617,13 @@ void main() {
   });
 
   group('ProblemaRed', () {
-    final disputa = {
+    final reclamo = {
       'id': 9,
       'solicitud_id': 7,
       'abierta_por': 'cliente',
       'motivo': 'cobertura_incompleta',
       'detalle': 'Faltan franjas',
-      'monto_en_disputa': '7200.00',
+      'monto_en_reclamo': '7200.00',
       'estado': 'en_revision',
       'ronda': 1,
       'creada_en': '2026-11-24T12:18:29+00:00',
@@ -633,9 +633,9 @@ void main() {
       final red = _entornoConServicios();
       red.servidor.responder(
         'POST',
-        '/api/solicitudes/7/disputas',
+        '/api/solicitudes/7/reclamos',
         codigo: 201,
-        cuerpo: {'disputa': disputa},
+        cuerpo: {'reclamo': reclamo},
       );
       final caso = await ProblemaRed(red.http, red.fuente).reportar(
         const ReporteProblema(
@@ -646,28 +646,49 @@ void main() {
         ),
       );
       final cuerpo =
-          red.servidor.de('POST', '/api/solicitudes/7/disputas').single.cuerpo!
+          red.servidor.de('POST', '/api/solicitudes/7/reclamos').single.cuerpo!
               as Map;
       expect(cuerpo['motivo'], 'dano_a_cultivos_o_terceros');
       expect(cuerpo['detalle'], 'Faltan franjas');
-      expect(caso.numeroCaso, 'D-9');
+      expect(caso.numeroCaso, 'C-9');
       expect(caso.estado, EstadoProblema.enRevision);
       expect(caso.motivo, MotivoProblema.coberturaIncompleta);
     });
+
+    test(
+      'delServicio lee la clave reclamo y mapea retirada a resuelto',
+      () async {
+        final red = _entornoConServicios();
+        red.servidor.responder(
+          'GET',
+          '/api/solicitudes/7/reclamo',
+          cuerpo: {
+            'reclamo': {...reclamo, 'estado': 'retirada'},
+          },
+        );
+        final caso = await ProblemaRed(red.http, red.fuente).delServicio('7');
+        expect(caso!.numeroCaso, 'C-9');
+        expect(caso.estado, EstadoProblema.resuelto);
+        expect(
+          red.servidor.de('GET', '/api/solicitudes/7/reclamo'),
+          hasLength(1),
+        );
+      },
+    );
 
     test('si ya había un reclamo (409) devuelve ese', () async {
       final red = _entornoConServicios();
       red.servidor
         ..responder(
           'POST',
-          '/api/solicitudes/7/disputas',
+          '/api/solicitudes/7/reclamos',
           codigo: 409,
           cuerpo: {},
         )
         ..responder(
           'GET',
-          '/api/solicitudes/7/disputa',
-          cuerpo: {'disputa': disputa},
+          '/api/solicitudes/7/reclamo',
+          cuerpo: {'reclamo': reclamo},
         );
       final caso = await ProblemaRed(red.http, red.fuente).reportar(
         const ReporteProblema(
@@ -677,7 +698,7 @@ void main() {
           claveIdempotencia: 'k',
         ),
       );
-      expect(caso.numeroCaso, 'D-9');
+      expect(caso.numeroCaso, 'C-9');
     });
 
     test('delServicio devuelve null sin reclamo y un 422 se explica', () async {
@@ -686,7 +707,7 @@ void main() {
       expect(await repo.delServicio('7'), isNull);
       red.servidor.responder(
         'POST',
-        '/api/solicitudes/7/disputas',
+        '/api/solicitudes/7/reclamos',
         codigo: 422,
         cuerpo: {'message': 'El plazo para abrir el reclamo venció.'},
       );

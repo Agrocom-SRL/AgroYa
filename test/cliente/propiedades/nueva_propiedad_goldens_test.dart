@@ -61,6 +61,7 @@ Future<void> _abrir(
 }
 
 Future<void> _aDatos(WidgetTester tester) async {
+  await marcarPuntoPropiedad(tester);
   await tester.tap(find.byKey(const ValueKey('nueva-propiedad-usar-punto')));
   await asentarPropiedades(tester);
 }

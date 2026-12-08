@@ -221,7 +221,7 @@ void main() {
       expect(cubit.state.fase, FaseReporte.enviado);
       expect(cubit.state.caso!.numeroCaso, 'C-2041');
       expect(cubit.state.caso!.detalle, 'Faltó el borde norte del lote.');
-      expect(almacen.porId('4103')!.estado, EstadoSolicitud.disputada);
+      expect(almacen.porId('4103')!.estado, EstadoSolicitud.enReclamo);
     });
 
     test(

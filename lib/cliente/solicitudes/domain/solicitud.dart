@@ -18,7 +18,7 @@ enum EstadoSolicitud {
     'Marcaste el trabajo como terminado. Califica al operador.',
   ),
   calificada('Calificada', 'Gracias por calificar el servicio.'),
-  disputada('En reclamo', 'Soporte está revisando el caso.'),
+  enReclamo('En reclamo', 'Soporte está revisando el caso.'),
   expirada('Expirada', 'Nadie la tomó a tiempo. Puedes volver a abrirla.'),
   cancelada('Cancelada', 'La solicitud se canceló.');
 
@@ -37,19 +37,19 @@ enum EstadoSolicitud {
     adjudicada ||
     enEjecucion ||
     finalizada ||
-    disputada => true,
+    enReclamo => true,
     calificada || expirada || cancelada => false,
   };
 
   /// Ya hay operador elegido: aparecen el chat y el seguimiento.
   bool get conOperador => switch (this) {
-    adjudicada || enEjecucion || finalizada || calificada || disputada => true,
+    adjudicada || enEjecucion || finalizada || calificada || enReclamo => true,
     _ => false,
   };
 
   /// El servicio terminó y se muestra el precio final.
   bool get terminada =>
-      this == finalizada || this == calificada || this == disputada;
+      this == finalizada || this == calificada || this == enReclamo;
 
   static EstadoSolicitud desdeApi(String? valor) => switch (valor) {
     'borrador' => borrador,
@@ -59,7 +59,7 @@ enum EstadoSolicitud {
     'en_ejecucion' => enEjecucion,
     'finalizada' => finalizada,
     'calificada' => calificada,
-    'disputada' => disputada,
+    'en_reclamo' => enReclamo,
     'expirada' => expirada,
     'cancelada' => cancelada,
     _ => abierta,
@@ -285,7 +285,7 @@ List<HitoSolicitud> lineaDeTiempo(Solicitud s) {
     EstadoSolicitud.abierta || EstadoSolicitud.conOfertas => (1, 1),
     EstadoSolicitud.adjudicada => (2, 2),
     EstadoSolicitud.enEjecucion => (3, 3),
-    EstadoSolicitud.finalizada || EstadoSolicitud.disputada => (4, 4),
+    EstadoSolicitud.finalizada || EstadoSolicitud.enReclamo => (4, 4),
     EstadoSolicitud.calificada => (-1, 6),
     EstadoSolicitud.cancelada || EstadoSolicitud.expirada => (
       -1,

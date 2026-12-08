@@ -35,7 +35,7 @@ void main() {
         EstadoSolicitud.desdeApi('calificada'),
         EstadoSolicitud.calificada,
       );
-      expect(EstadoSolicitud.desdeApi('disputada'), EstadoSolicitud.disputada);
+      expect(EstadoSolicitud.desdeApi('en_reclamo'), EstadoSolicitud.enReclamo);
       expect(EstadoSolicitud.desdeApi('expirada'), EstadoSolicitud.expirada);
       expect(EstadoSolicitud.desdeApi('cancelada'), EstadoSolicitud.cancelada);
     });

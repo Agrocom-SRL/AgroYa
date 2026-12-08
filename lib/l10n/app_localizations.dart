@@ -589,13 +589,19 @@ abstract class AppLocalizations {
   /// No description provided for @nuevaPropiedadAyudaMapa.
   ///
   /// In es, this message translates to:
-  /// **'Mueve el mapa hasta dejar el punto sobre la entrada del campo.'**
+  /// **'Toca el mapa sobre la entrada del campo para marcar tu propiedad. Puedes tocar otro lugar para moverla.'**
   String get nuevaPropiedadAyudaMapa;
+
+  /// No description provided for @mapaMarcarCentro.
+  ///
+  /// In es, this message translates to:
+  /// **'Marcar el centro del mapa'**
+  String get mapaMarcarCentro;
 
   /// No description provided for @nuevaPropiedadMapaAccesible.
   ///
   /// In es, this message translates to:
-  /// **'Mapa para ubicar la propiedad: muévelo hasta dejar el punto central sobre la entrada del campo.'**
+  /// **'Mapa para ubicar la propiedad: toca la entrada del campo para marcarla. Con el lector de pantalla, mueve el mapa hasta dejar su centro en la entrada y usa la acción «Marcar el centro del mapa».'**
   String get nuevaPropiedadMapaAccesible;
 
   /// No description provided for @nuevaPropiedadCoordenadasAccesible.
@@ -10334,7 +10340,7 @@ abstract class AppLocalizations {
   /// No description provided for @permisosUbicacionMotivo.
   ///
   /// In es, this message translates to:
-  /// **'Para centrar el mapa en donde estás y mostrarte las solicitudes cercanas. Solo se usa mientras miras el mapa y no se guarda.'**
+  /// **'Para centrar el mapa donde estás. Tu ubicación se usa solo en este teléfono mientras miras el mapa: no se envía ni se guarda. Si eliges la ubicación aproximada, el mapa se centra igual, con menos precisión.'**
   String get permisosUbicacionMotivo;
 
   /// No description provided for @permisosNotificacionesTitulo.
@@ -10412,8 +10418,62 @@ abstract class AppLocalizations {
   /// No description provided for @permisosUbicacionNoDisponible.
   ///
   /// In es, this message translates to:
-  /// **'No pudimos leer tu ubicación. Revisa que la ubicación del teléfono esté activa.'**
+  /// **'No pudimos leer tu ubicación. Vuelve a intentarlo en un lugar abierto o mueve el mapa con el dedo.'**
   String get permisosUbicacionNoDisponible;
+
+  /// No description provided for @mapaCapaMapa.
+  ///
+  /// In es, this message translates to:
+  /// **'Mapa'**
+  String get mapaCapaMapa;
+
+  /// No description provided for @mapaCapaHibrido.
+  ///
+  /// In es, this message translates to:
+  /// **'Híbrido'**
+  String get mapaCapaHibrido;
+
+  /// No description provided for @mapaCapaCambiarA.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambiar a {capa}'**
+  String mapaCapaCambiarA(String capa);
+
+  /// No description provided for @mapaCapaActual.
+  ///
+  /// In es, this message translates to:
+  /// **'Capa actual: {capa}'**
+  String mapaCapaActual(String capa);
+
+  /// No description provided for @permisosMiUbicacionBuscando.
+  ///
+  /// In es, this message translates to:
+  /// **'Buscando tu ubicación'**
+  String get permisosMiUbicacionBuscando;
+
+  /// No description provided for @permisosMiUbicacionCentrado.
+  ///
+  /// In es, this message translates to:
+  /// **'Mapa centrado en tu ubicación'**
+  String get permisosMiUbicacionCentrado;
+
+  /// No description provided for @permisosUbicacionApagadaTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'La ubicación del teléfono está apagada'**
+  String get permisosUbicacionApagadaTitulo;
+
+  /// No description provided for @permisosUbicacionApagadaDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Actívala en los ajustes para centrar el mapa donde estás. Sin ella el mapa sigue funcionando: puedes moverlo con el dedo.'**
+  String get permisosUbicacionApagadaDetalle;
+
+  /// No description provided for @permisosUbicacionApagadaActivar.
+  ///
+  /// In es, this message translates to:
+  /// **'Activar ubicación'**
+  String get permisosUbicacionApagadaActivar;
 
   /// No description provided for @perfilCli2EstadHectareas.
   ///

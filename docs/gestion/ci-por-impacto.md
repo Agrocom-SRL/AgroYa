@@ -20,10 +20,18 @@ El check requerido por `auto-merge.yml` sigue siendo `flutter-tests`. Es un job 
 
 1. Calcula los archivos cambiados contra el merge-base con la base (`origin/develop` por defecto): commits de la rama, árbol de trabajo y archivos sin seguimiento.
 2. Construye el grafo de imports de `lib/` y `test/` (`package:agroya/...`, relativos, `export`, imports condicionales y `part`/`part of` en ambos sentidos).
-3. Calcula el cierre de imports inverso de los archivos cambiados y se queda con los `*_test.dart` alcanzados.
+3. Calcula el cierre de imports inverso de los archivos cambiados y se queda con los `*_test.dart` alcanzados, con un corte en las raíces de app (ver abajo).
 4. Suma siempre el humo mínimo.
 
 Un cambio en un archivo de prueba corre esa prueba. Un cambio solo en documentación (`docs/`, `prompts/`, `.claude/`, `*.md`) deja únicamente el humo. Un cambio en `android/` suma `test/android/`.
+
+### Raíces de app: el cierre se corta ahí
+
+`app_cliente.dart`, `app_operador_demo.dart`, `app_proveedor.dart` y los `lib/main_*.dart` (`esRaizDeApp` en `tool/selector/selector.dart`) montan toda la aplicación, así que casi cualquier widget llega a ellos. Sin corte, un cambio en el mapa corría también el shell, el flujo de acceso, los goldens de ingreso y las guías de accesibilidad, que solo montan la app.
+
+La regla: el cierre inverso alcanza la raíz pero solo sigue hacia las pruebas que la importan si el archivo cambiado es la propia raíz o ella lo importa directamente (cambió su cableado: una pantalla que monta, el router, el DI). Un widget a dos o más saltos corre las pruebas de su función (las que lo importan directa o transitivamente sin pasar por la raíz) y no las de app completa. Las pruebas de app completa corren en el PR a `master`, con `full-ci` y de noche.
+
+Medición (pruebas seleccionadas, incluido el humo de 2): `mapa_con_hoja_campo.dart` 19 -> 12; `secciones_cuenta_perfil.dart` 18 -> 11.
 
 ### Goldens, imágenes y textos de l10n
 
@@ -70,6 +78,14 @@ bin/tests-afectados --solo-dart
 
 Antes de correr pruebas se lista la selección con `bin/verify --listar`. Si cae a TODO o pasa de unos 30 archivos, se acota por ruta en vez de correr la carpeta entera. `bin/tests-afectados` explica su decisión por stderr (`selector: ...`, más una línea `nota` por cada archivo ignorado).
 
+## Turnos de prueba
+
+`bin/probar` da un turno a la vez en toda la máquina. `PROBAR_TURNOS=N` (por defecto 1, sin cambios) permite N comandos a la vez con candados `turno-1` a `turno-N`. Solo es seguro si los probadores corren listas disjuntas (rutas de archivo distintas, sin goldens ni `build_runner` en común) y la máquina aguanta la carga. Una prueba espera turno hasta `PROBAR_ESPERA_MAX` segundos (1800 por defecto).
+
+## Ramas
+
+El CI y el auto-merge no filtran por nombre de rama: aceptan `feature/*`, `fix/*` y `bugfix/*` por igual (lo único que cuenta es la base, `develop` o `master`). `bin/ciclo` abre PR desde cualquier rama que no sea `develop` ni `master`.
+
 ## Medición y presupuesto
 
 Cada job de pruebas publica en el resumen del job, con `tool/resumen_pruebas.dart` a partir del reporter JSON de `flutter test`:
@@ -92,7 +108,7 @@ Poner la etiqueta `full-ci` al PR dispara de nuevo el CI en modo completo.
 
 ## Otros jobs
 
-`build-android` y `build-ios` (informativos, no requeridos) corren en modo completo o cuando el diff toca `android/`, `assets/`, `pubspec*` o los `lib/main_*.dart` y `flavor.dart`.
+`build-android` y `build-ios` (un job por flavor, informativos, no requeridos) **no corren** en PR, push ni en el nocturno: el proyecto está en desarrollo y el dueño decidió no gastar minutos de CI en compilar la app (decisión del 2026-12-08). Los jobs siguen definidos en `ci.yml` con una condición `if:` y solo se habilitan a mano: *Actions > CI > Run workflow* con `builds` en `true` (por defecto `false`); aun así respetan el modo del selector (completo o diff que toca `android/`, `assets/`, `pubspec*`, `lib/main_*.dart` o `flavor.dart`). Para volver a activarlos en PR y nocturno, se quita del `if:` la condición `github.event_name == 'workflow_dispatch' && inputs.builds == true`. El agregador `flutter-tests` no depende de ellos, así que saltarlos no afecta la integración ni el auto-merge.
 
 `seguridad` (llama a `.github/workflows/seguridad.yml`: gitleaks, OSV-Scanner sobre `pubspec.lock`, cadena del pipeline y coherencia de los ADR) corre en todo PR, sin depender del selector, y entra al agregador `flutter-tests`: si falla, el PR no se integra (ADR 0031).
 

@@ -28,14 +28,14 @@ Las dos tiendas exigen a toda app con cuentas: eliminar la cuenta desde la app, 
 
 11. **Cámara** (los dos): «Agrocom usa la cámara para tomarte una selfie y fotografiar tu documento, y para tomar fotos del terreno. Solo las ve quien tiene que verificarlas o quien participa del servicio.» Se pide justo antes del paso de la selfie, con una pantalla que explica para qué sirve y que no se usa para nada más.
 12. **Fotos** (los dos): «Agrocom accede solo a las fotos que eliges para tu perfil, el logo de tu empresa, tus documentos y el terreno. No lee el resto de tu galería.» Se prefiere el selector del sistema.
-13. **Ubicación (solo `operador`):** «AgroYa Operador usa tu ubicación solo mientras la app está abierta y solo si pulsas «Usar mi ubicación», para centrar el mapa donde estás. No la enviamos a nadie ni la guardamos.» «Mientras se usa»; sin ubicación en segundo plano ni servicio en primer plano; la app funciona igual sin ella. **El flavor `cliente` no declara ningún permiso de ubicación en Android** (`android/app/src/cliente/AndroidManifest.xml`) y nunca la pide; en iOS el `Info.plist` común conserva el texto (ver `docs/seguridad/permisos.md`).
+13. **Ubicación (los dos flavors):** «AgroYa usa tu ubicación solo mientras usas la app, cuando tocas «Usar mi ubicación», para centrar el mapa donde estás. Tu ubicación se usa solo en este teléfono: no se envía ni se guarda.» «Mientras se usa»; sin ubicación en segundo plano ni servicio en primer plano; la app funciona igual sin ella. El cliente la declara en `android/app/src/cliente/AndroidManifest.xml` para centrar sus mapas (Propiedades, «¿Dónde fumigamos?», agregar o editar propiedad); el operador, para el mapa de solicitudes (ver `docs/seguridad/permisos.md`).
 14. **Notificaciones** (hoy solo `operador`; el cliente las suma cuando tenga avisos): se piden en contexto, con una pantalla previa («Te avisamos cuando haya ofertas, mensajes o una solicitud nueva») y la app no las exige para usarse.
 15. **Enlaces y edad.** Términos y privacidad como enlaces en el registro y en Perfil, con las direcciones de `GET /api/legal/vigentes`; el registro agrega la declaración «Soy mayor de 18 años» junto a la casilla de aceptación (las apps son para adultos).
 16. **Sign in with Apple no aplica:** las apps usan solo su propio sistema de cuentas (Apple 4.8). Si se agrega un inicio de sesión de terceros, hay que revisarlo.
 
 ### 4. Mapa
 
-19. El mapa usa hoy teselas públicas de OpenStreetMap, que no son una base para una app publicada. Cuál es la alternativa es una **decisión del dueño** (tres opciones en `tiendas-y-privacidad.md`, 1.12); la app mantiene la atribución y el `User-Agent`, y una clave de proveedor, si la hay, entra por `--dart-define-from-file`.
+19. Todos los mapas de las dos apps usan Google Maps (`google_maps_flutter`), con una clave por plataforma que vive fuera de git (`docs/seguridad/claves-google-maps.md`); Google Maps se declara como tercero en las fichas de las tiendas. `flutter_map` con teselas de OpenStreetMap queda solo como respaldo cuando el build no trae clave, con su atribución y su `User-Agent`.
 
 ## Alternativas descartadas
 

@@ -34,7 +34,7 @@ class ProblemaDemo implements ProblemaRepositorio {
     _almacen.problemas[reporte.servicioId] = caso;
     final s = _almacen.porId(reporte.servicioId);
     if (s != null) {
-      _almacen.reemplazar(s.copiarCon(estado: EstadoSolicitud.disputada));
+      _almacen.reemplazar(s.copiarCon(estado: EstadoSolicitud.enReclamo));
     }
     return caso;
   }
