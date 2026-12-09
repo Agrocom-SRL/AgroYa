@@ -91,6 +91,26 @@ void main() {
           observaciones: 'Hay una línea eléctrica al sur',
         );
 
+    test(
+      'catálogo de cultivos caído: el error se propaga, sin lista fija',
+      () async {
+        // Sin el endpoint (404) la lectura falla: nunca cultivos inventados.
+        await expectLater(repo.cultivosSugeridos(), throwsA(isA<Object>()));
+        red.servidor.sinRed = true;
+        await expectLater(repo.cultivosSugeridos(), throwsA(isA<Object>()));
+      },
+    );
+
+    test('catálogo de cultivos vacío: lista vacía', () async {
+      red.servidor.sinRed = false;
+      red.servidor.responder(
+        'GET',
+        '/api/catalogos/cultivos',
+        cuerpo: {'cultivos': []},
+      );
+      expect(await repo.cultivosSugeridos(), isEmpty);
+    });
+
     test('lee los terrenos del cliente como lotes con su ubicación', () {
       expect(lote.id, '1');
       expect(lote.ubicacion, 'Cuatro Cañadas · Ñuflo de Chávez, Santa Cruz');

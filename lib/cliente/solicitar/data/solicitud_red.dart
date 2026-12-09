@@ -77,18 +77,12 @@ class SolicitudRed implements SolicitudRepositorio {
   }
 
   /// Los cultivos y pastos de `GET /api/catalogos/cultivos`, con su
-  /// categoría. Si el servidor no responde o no tiene catálogo, valen las
-  /// sugerencias fijas, para no teclear.
+  /// categoría. Si el servidor falla el error se propaga (la pantalla ofrece
+  /// «Reintentar»); si el catálogo viene vacío, la lista es vacía.
   @override
   Future<List<CultivoSugerido>> cultivosSugeridos() async {
-    try {
-      final r = await _http.obtener('/api/catalogos/cultivos');
-      final leidos = MapeoCultivos.sugeridos(r['cultivos']);
-      if (leidos.isNotEmpty) return leidos;
-    } on FallaMarketplace {
-      // Queda el respaldo fijo.
-    }
-    return cultivosSugeridosDemo;
+    final r = await _http.obtener('/api/catalogos/cultivos');
+    return MapeoCultivos.sugeridos(r['cultivos']);
   }
 
   @override
