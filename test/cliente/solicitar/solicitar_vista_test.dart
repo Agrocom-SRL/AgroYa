@@ -119,13 +119,9 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('2 de 4'), findsOneWidget);
-    expect(
-      find.descendant(
-        of: find.byType(IndicadorPasosCampo),
-        matching: find.byIcon(Icons.check_rounded),
-      ),
-      findsOneWidget,
-    );
+    // La marca visual solo va si cabe en la línea; el avance lo dice siempre
+    // la semántica del paso hecho.
+    expect(find.bySemanticsLabel('Propiedad, completado'), findsOneWidget);
     expect(
       tester
           .widget<TextField>(
