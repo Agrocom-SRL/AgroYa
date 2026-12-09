@@ -144,6 +144,7 @@ class SolicitudesDemo implements SolicitudesRepositorio {
       s.copiarCon(
         estado: EstadoSolicitud.finalizada,
         montoFinal: s.montoAcordado ?? s.totalEstimado,
+        calificacion: const CalificacionDeSolicitud(puedeCalificar: true),
       ),
     );
   }
@@ -168,6 +169,7 @@ class SolicitudesDemo implements SolicitudesRepositorio {
         rescindidaPor: RescindidaPor.cliente,
         motivoRescision: motivo.trim(),
         rescindidaEn: _almacen.ahora,
+        calificacion: const CalificacionDeSolicitud(puedeCalificar: true),
       ),
     );
   }

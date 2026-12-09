@@ -37,6 +37,7 @@ class CalificacionDemo implements CalificacionRepositorio {
       servicio.copiarCon(
         puntajeDelCliente: puntaje,
         estado: EstadoSolicitud.calificada,
+        calificacion: const CalificacionDeSolicitud(yaCalifico: true),
       ),
     );
   }

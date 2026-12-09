@@ -313,6 +313,18 @@ abstract final class MapeoSolicitud {
       rescindidaPor: RescindidaPor.desdeApi(j['rescindida_por'] as String?),
       motivoRescision: _texto(j['motivo_rescision']),
       rescindidaEn: fecha(j['rescindida_en']),
+      calificacion: calificacion(j['calificacion']),
+    );
+  }
+
+  /// El bloque `calificacion` del servidor. Ausente o mal formado: no se
+  /// ofrece calificar (la app no lo deduce del estado).
+  static CalificacionDeSolicitud calificacion(Object? bloque) {
+    if (bloque is! Map) return CalificacionDeSolicitud.ninguna;
+    return CalificacionDeSolicitud(
+      puedeCalificar: bloque['puede_calificar'] == true,
+      venceEn: fecha(bloque['vence_en']),
+      yaCalifico: bloque['ya_califico'] == true,
     );
   }
 

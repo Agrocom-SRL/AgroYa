@@ -218,7 +218,7 @@ class _Contenido extends StatelessWidget {
           onPressed: () => _seguir(context, s),
         );
       case EstadoSolicitud.finalizada || EstadoSolicitud.cancelada:
-        if (s.calificable &&
+        if (s.calificacion.puedeCalificar &&
             s.puntajeDelCliente == null &&
             estado.problema == null) {
           return BotonPrimarioCampo(

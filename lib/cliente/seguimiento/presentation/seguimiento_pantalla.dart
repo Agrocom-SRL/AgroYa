@@ -399,7 +399,8 @@ class _Contenido extends StatelessWidget {
                         ),
                       ),
                     ],
-                    if (s.calificable && s.puntajeDelCliente == null) ...[
+                    if (s.calificacion.puedeCalificar &&
+                        s.puntajeDelCliente == null) ...[
                       const SizedBox(height: EspaciadoCampo.m),
                       BotonPrimarioCampo(
                         key: const ValueKey('calificar-operador'),

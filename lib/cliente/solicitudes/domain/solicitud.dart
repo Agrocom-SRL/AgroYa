@@ -92,6 +92,24 @@ class CambioEstado {
 /// Solicitud de fumigación del cliente: su propiedad, lo que quiere aplicar y
 /// el precio por hectárea que propone. Importes y hectáreas son [Decimal]
 /// (ADR 0002).
+/// Si el cliente todavía puede calificar el trabajo, como lo dice el servidor
+/// (`calificacion` de `GET /api/solicitudes`). La app no cuenta el plazo ni lo
+/// deduce del estado: sin el bloque (servidor viejo) no se ofrece calificar.
+class CalificacionDeSolicitud {
+  const CalificacionDeSolicitud({
+    this.puedeCalificar = false,
+    this.venceEn,
+    this.yaCalifico = false,
+  });
+
+  /// Sin el bloque del servidor: no se ofrece calificar.
+  static const ninguna = CalificacionDeSolicitud();
+
+  final bool puedeCalificar;
+  final DateTime? venceEn;
+  final bool yaCalifico;
+}
+
 class Solicitud {
   const Solicitud({
     required this.id,
@@ -124,6 +142,7 @@ class Solicitud {
     this.rescindidaPor,
     this.motivoRescision,
     this.rescindidaEn,
+    this.calificacion = CalificacionDeSolicitud.ninguna,
   });
 
   final String id;
@@ -189,9 +208,8 @@ class Solicitud {
   bool get rescindida =>
       estado == EstadoSolicitud.cancelada && rescindidaPor != null;
 
-  /// Se puede calificar al operador: el servicio terminó o el contrato se
-  /// rescindió.
-  bool get calificable => estado == EstadoSolicitud.finalizada || rescindida;
+  /// El estado de la calificación según el servidor.
+  final CalificacionDeSolicitud calificacion;
 
   /// Lo acordado: hectáreas solicitadas por el precio acordado. Nulo mientras
   /// no hay precio acordado.
@@ -222,6 +240,7 @@ class Solicitud {
     RescindidaPor? rescindidaPor,
     String? motivoRescision,
     DateTime? rescindidaEn,
+    CalificacionDeSolicitud? calificacion,
   }) => Solicitud(
     id: id,
     lote: lote,
@@ -253,6 +272,7 @@ class Solicitud {
     rescindidaPor: rescindidaPor ?? this.rescindidaPor,
     motivoRescision: motivoRescision ?? this.motivoRescision,
     rescindidaEn: rescindidaEn ?? this.rescindidaEn,
+    calificacion: calificacion ?? this.calificacion,
   );
 }
 

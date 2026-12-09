@@ -508,7 +508,7 @@ void main() {
       expect(s.rescindidaPor, RescindidaPor.cliente);
       expect(s.motivoRescision, 'No llegó el día acordado');
       expect(s.rescindida, isTrue);
-      expect(s.calificable, isTrue);
+      expect(s.calificacion.puedeCalificar, isTrue);
       await cubit.close();
     });
 

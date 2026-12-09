@@ -21,10 +21,19 @@ import '../domain/solicitud.dart';
 ///
 /// El chevron dice que la tarjeta se abre; se encoge al presionarla.
 class TarjetaSolicitud extends StatelessWidget {
-  const TarjetaSolicitud({required this.solicitud, this.onTap, super.key});
+  const TarjetaSolicitud({
+    required this.solicitud,
+    this.onTap,
+    this.onCalificar,
+    super.key,
+  });
 
   final Solicitud solicitud;
   final VoidCallback? onTap;
+
+  /// «Calificar» como acción principal de la tarjeta. Solo se ofrece cuando
+  /// el servidor dice que se puede calificar (`calificacion`).
+  final VoidCallback? onCalificar;
 
   @override
   Widget build(BuildContext context) {
@@ -39,6 +48,11 @@ class TarjetaSolicitud extends StatelessWidget {
         s.nombreProveedor != null && (s.estado.conOperador || s.rescindida);
     final calificada =
         s.estado == EstadoSolicitud.calificada && s.puntajeDelCliente != null;
+
+    final ofreceCalificar =
+        onCalificar != null &&
+        s.calificacion.puedeCalificar &&
+        !s.calificacion.yaCalifico;
 
     final Widget cifras = GrupoStatsCampo(
       children: [
@@ -84,7 +98,22 @@ class TarjetaSolicitud extends StatelessWidget {
         tono: tono,
         icono: icono,
       ),
-      pie: calificada
+      pie: ofreceCalificar
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                cifras,
+                const SizedBox(height: EspaciadoCampo.m),
+                BotonPrimarioCampo(
+                  key: const ValueKey('tarjeta-calificar'),
+                  texto: l10n.inicioCalificar,
+                  anchoCompleto: true,
+                  onPressed: onCalificar,
+                ),
+              ],
+            )
+          : calificada
           ? Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,

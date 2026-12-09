@@ -730,6 +730,12 @@ class AlmacenDemoCliente {
     for (var i = 0; i < _solicitudes.length; i++) {
       _solicitudes[i] = _solicitudes[i].copiarCon(
         ofertasVigentes: _vigentes(_solicitudes[i].id),
+        // Como lo diría el servidor: terminada y sin calificar, se puede.
+        calificacion:
+            _solicitudes[i].estado == EstadoSolicitud.finalizada &&
+                _solicitudes[i].puntajeDelCliente == null
+            ? const CalificacionDeSolicitud(puedeCalificar: true)
+            : null,
       );
     }
   }
