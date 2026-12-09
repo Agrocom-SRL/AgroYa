@@ -205,8 +205,8 @@ void main() {
       Navigator.of(tester.element(find.byType(Scaffold).last)).pop();
       await tester.pumpAndSettle();
 
-      await irA(tester, find.byKey(const Key('perfil-documentos')));
-      await tester.tap(find.byKey(const Key('perfil-documentos')));
+      await irA(tester, find.byKey(const Key('perfil-verificacion')));
+      await tester.tap(find.byKey(const Key('perfil-verificacion')));
       await tester.pumpAndSettle();
       // Solo selfie y cédula (anverso y reverso), sin aviso de alerta.
       expect(find.text('Selfie'), findsOneWidget);
