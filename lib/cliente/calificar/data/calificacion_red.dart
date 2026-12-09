@@ -1,6 +1,7 @@
 import 'package:uuid/uuid.dart';
 
 import '../../../nucleo/api/mapeo_calificacion.dart';
+import '../../../nucleo/calificar/domain/calificacion.dart';
 import '../../../nucleo/marketplace/dominio/dominio.dart';
 import '../../red/cliente_http.dart';
 import '../../red/fuente_solicitudes.dart';
@@ -65,6 +66,40 @@ class CalificacionRed implements CalificacionRepositorio {
     );
     _fuente.registrarPuntaje(servicioId, puntaje);
     await _fuente.invalidar();
+  }
+
+  @override
+  Future<EstadoCalificacion> estado(String servicioId) async {
+    final r = await _http.obtener(
+      '/api/solicitudes/$servicioId/calificaciones',
+    );
+    Map<dynamic, dynamic>? proveedor;
+    final sujetos = r['sujetos'];
+    if (sujetos is List) {
+      for (final s in sujetos) {
+        if (s is Map && s['tipo'] == 'proveedor') proveedor = s;
+      }
+    }
+    final c = proveedor?['calificacion'];
+    final etiquetas = r['etiquetas'];
+    return EstadoCalificacion(
+      puedeCalificar: r['puede_calificar'] == true,
+      venceEn: MapeoSolicitud.fecha(r['vence_en']),
+      plazoDias: (r['plazo_dias'] as num?)?.toInt() ?? 7,
+      etiquetas: [if (etiquetas is List) ...etiquetas.whereType<String>()],
+      nombre: proveedor?['nombre'] as String?,
+      calificacion: c is Map
+          ? CalificacionDada(
+              estrellas: (c['estrellas'] as num?)?.toInt() ?? 0,
+              etiquetas: [
+                if (c['etiquetas'] is List)
+                  ...(c['etiquetas'] as List).whereType<String>(),
+              ],
+              comentario: c['comentario'] as String?,
+              creadaEn: MapeoSolicitud.fecha(c['creada_en']),
+            )
+          : null,
+    );
   }
 
   @override

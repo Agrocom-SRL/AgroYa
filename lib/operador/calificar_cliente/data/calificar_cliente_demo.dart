@@ -40,7 +40,7 @@ class CalificarClienteDemo implements CalificarClienteRepositorio {
       plazoDias: 7,
       venceEn: _reloj().add(Duration(days: plazoVencido ? -1 : 7)),
       etiquetas: catalogo,
-      nombreCliente: 'Marcelo Vaca',
+      nombre: 'Marcelo Vaca',
       calificacion: dada,
     );
   }

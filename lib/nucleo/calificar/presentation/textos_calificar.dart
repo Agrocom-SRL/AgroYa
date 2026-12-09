@@ -2,7 +2,7 @@ import 'package:agroya/l10n/app_localizations.dart';
 import 'package:agroya/nucleo/marketplace/dominio/falla.dart';
 
 /// Los textos de la calificación al cliente, en un solo lugar.
-abstract final class TextosCalificarCliente {
+abstract final class TextosCalificar {
   /// La palabra de 0 («Toca una estrella») a 5 («Excelente»).
   static String palabra(AppLocalizations t, int estrellas) =>
       switch (estrellas) {

@@ -1,8 +1,10 @@
+import '../../../nucleo/calificar/domain/calificacion.dart';
 import '../../../nucleo/marketplace/dominio/dominio.dart';
 import '../../../nucleo/paginacion/pagina_demo.dart';
 import '../../demo/almacen_demo_cliente.dart';
 import '../../solicitudes/domain/solicitud.dart';
 import '../domain/calificacion_repositorio.dart';
+import '../domain/fuente_proveedor.dart';
 
 class CalificacionDemo implements CalificacionRepositorio {
   CalificacionDemo(
@@ -36,6 +38,36 @@ class CalificacionDemo implements CalificacionRepositorio {
         puntajeDelCliente: puntaje,
         estado: EstadoSolicitud.calificada,
       ),
+    );
+  }
+
+  @override
+  Future<EstadoCalificacion> estado(String servicioId) async {
+    _almacen.exigirRed();
+    final servicio = _almacen.porId(servicioId);
+    final dada = await emitida(servicioId);
+    return EstadoCalificacion(
+      puedeCalificar: dada == null,
+      venceEn: _almacen.datos.ahora.add(const Duration(days: 7)),
+      plazoDias: 7,
+      etiquetas: const [
+        'puntualidad',
+        'cobertura_pareja',
+        'comunicacion',
+        'cuidado_entorno',
+        'orden_lote',
+      ],
+      nombre: servicio?.nombreProveedor,
+      calificacion: dada == null
+          ? null
+          : CalificacionDada(
+              estrellas: dada.puntaje,
+              etiquetas: [
+                for (final e in dada.etiquetas) FuenteProveedor.codigo(e),
+              ],
+              comentario: dada.comentario,
+              creadaEn: dada.fecha,
+            ),
     );
   }
 

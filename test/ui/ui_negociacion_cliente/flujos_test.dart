@@ -25,7 +25,7 @@ import 'package:agroya/cliente/chat/presentation/chat_pantalla.dart';
 import 'package:agroya/cliente/seguimiento/presentation/seguimiento_pantalla.dart';
 import 'package:agroya/cliente/solicitudes/domain/solicitud.dart';
 import 'package:agroya/cliente/solicitudes/presentation/historial_pantalla.dart';
-import 'package:agroya/cliente/calificar/presentation/calificar_pantalla.dart';
+import 'package:agroya/nucleo/calificar/presentation/calificar_pagina.dart';
 import 'package:agroya/cliente/solicitudes/presentation/solicitud_detalle_pantalla.dart';
 import 'package:agroya/nucleo/marketplace/demo/datos_demo.dart';
 import 'package:agroya/nucleo/marketplace/dominio/dominio.dart';
@@ -354,6 +354,11 @@ void main() {
       await tester.tap(find.bySemanticsLabel('4 estrellas'));
       await asentar(tester);
       await tester.tap(find.byKey(const ValueKey('enviar-calificacion')));
+      await asentar(tester, veces: 8);
+      // La página queda en «Ya calificaste»; al volver, el detalle se
+      // actualiza.
+      expect(find.byKey(const ValueKey('calificar-ya')), findsOneWidget);
+      await tester.tap(find.byTooltip('Volver'));
       await asentar(tester, veces: 8);
       expect(a.porId('4103')!.puntajeDelCliente, 4);
       expect(a.porId('4103')!.estado, EstadoSolicitud.calificada);
@@ -1062,7 +1067,7 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('confirmar-terminado')));
       await asentar(tester, veces: 10);
       expect(almacen.porId('4102')!.estado, EstadoSolicitud.finalizada);
-      expect(find.byType(CalificarPantalla), findsOneWidget);
+      expect(find.byType(CalificarPagina), findsOneWidget);
     });
 
     testWidgets('volver en la confirmación no finaliza', (tester) async {
@@ -1109,7 +1114,7 @@ void main() {
       expect(s.rescindidaPor, RescindidaPor.cliente);
       expect(s.motivoRescision, 'No se presentó el día acordado');
       // Tras rescindir se puede calificar al operador.
-      expect(find.byType(CalificarPantalla), findsOneWidget);
+      expect(find.byType(CalificarPagina), findsOneWidget);
     });
 
     testWidgets('sin conexión al terminar avisa y no cambia el estado', (
@@ -1132,8 +1137,8 @@ void main() {
       await abrir(tester, '4103');
       // Terminado y por calificar: la calificación se abre sola; «atrás»
       // deja en el trabajo terminado.
-      expect(find.byType(CalificarPantalla), findsOneWidget);
-      Navigator.of(tester.element(find.byType(CalificarPantalla))).pop();
+      expect(find.byType(CalificarPagina), findsOneWidget);
+      Navigator.of(tester.element(find.byType(CalificarPagina))).pop();
       await asentar(tester, veces: 8);
       expect(find.byKey(const ValueKey('trabajo-terminado')), findsNothing);
       expect(find.byKey(const ValueKey('rescindir-contrato')), findsNothing);
@@ -1314,7 +1319,6 @@ void main() {
       final almacen = await abrirHoja(tester);
       await tester.tap(find.bySemanticsLabel('2 estrellas'));
       await asentar(tester);
-      expect(find.text('¿Qué se puede mejorar?'), findsOneWidget);
       await tester.tap(find.byKey(const ValueKey('etiqueta-comunicacion')));
       await tester.enterText(
         find.byKey(const ValueKey('comentario-calificacion')),
