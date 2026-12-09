@@ -54,7 +54,7 @@ Los goldens se generan y comparan **solo en macOS** (ADR 0019): las pruebas los 
 bin/probar flutter test --update-goldens $(bin/tests-goldens $(bin/tests-afectados))
 ```
 
-Un golden rojo en la Mac con el Flutter fijado (`FLUTTER_VERSION` de `ci.yml`) es un cambio real de la interfaz, no una diferencia de plataforma: las fuentes (Manrope, JetBrains Mono, MaterialIcons) se cargan desde `assets/` en cada prueba y el render en macOS es el mismo de una máquina a otra. Se mira `_isolatedDiff.png`, se confirma que el cambio es el esperado y se regenera en el mismo PR que cambió la pantalla.
+Un golden rojo en la Mac con el Flutter fijado (`.fvmrc`) es un cambio real de la interfaz, no una diferencia de plataforma: las fuentes (Manrope, JetBrains Mono, MaterialIcons) se cargan desde `assets/` en cada prueba y el render en macOS es el mismo de una máquina a otra. Se mira `_isolatedDiff.png`, se confirma que el cambio es el esperado y se regenera en el mismo PR que cambió la pantalla.
 
 ### Humo mínimo (corre siempre)
 

@@ -1,6 +1,6 @@
 ---
 name: corrector
-description: Corrige únicamente los fallos que reportó el probador en una funcionalidad de `agrocom-field`, sin ampliar el alcance. Solo se invoca cuando el probador reportó fallos.
+description: Corrige únicamente los fallos que reportó el probador en una funcionalidad de `AgroYa`, sin ampliar el alcance. Solo se invoca cuando el probador reportó fallos.
 tools: Read, Write, Edit, Bash, Grep, Glob
 ---
 

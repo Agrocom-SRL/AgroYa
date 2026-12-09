@@ -1,6 +1,6 @@
 ---
 name: desarrollador
-description: Escribe el código y las pruebas de UNA funcionalidad de `agrocom-field` y deja formato, análisis y lint limpios; entrega la lista de archivos y de pruebas propias. No corre pruebas ajenas ni abre el PR; el probador va después.
+description: Escribe el código y las pruebas de UNA funcionalidad de `AgroYa` y deja formato, análisis y lint limpios; entrega la lista de archivos y de pruebas propias. No corre pruebas ajenas ni abre el PR; el probador va después.
 tools: Read, Write, Edit, Bash, Grep, Glob, Skill
 ---
 

@@ -1,6 +1,6 @@
 # ADR 0020 — Pago confirmado, fotos y token push
 
-**Estado:** Retirada en lo que toca a «pago confirmado»: la sustituye el ADR 0030 (sin cobro en la app; el monto acordado se paga fuera de ella) y el ADR 0033. Siguen vigentes las fotos de perfil y de terreno y el token push · **Serie:** ADR propios de `agrocom-field` · Contrato: `docs/api/openapi.yaml` de `agroya-web` (`/api/solicitudes/{id}/pago-confirmado`, `/api/perfil/foto`, `/api/terrenos/{id}/fotos`, `/api/dispositivos`).
+**Estado:** Retirada en lo que toca a «pago confirmado»: la sustituye el ADR 0030 (sin cobro en la app; el monto acordado se paga fuera de ella) y el ADR 0033. Siguen vigentes las fotos de perfil y de terreno y el token push · **Serie:** ADR propios de `AgroYa` · Contrato: `docs/api/openapi.yaml` de `agroya-web` (`/api/solicitudes/{id}/pago-confirmado`, `/api/perfil/foto`, `/api/terrenos/{id}/fotos`, `/api/dispositivos`).
 
 ## Contexto
 

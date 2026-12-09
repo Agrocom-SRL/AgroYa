@@ -1,6 +1,6 @@
 # ADR 0023 — Las apps en el mercado sin zonas: filtros, avisos por oleadas, bandeja con cupo y solicitud «En acuerdo»
 
-**Estado:** Aceptada (decisión revisable) · **Serie:** ADR propios de `agrocom-field` · Contrato: ADR 0045 de `agroya-web` y `docs/especificacion/negociacion-contrato.md` de ese repo · **Revisado el 26/11/2026 y dos veces el 27/11/2026** con las decisiones del dueño (ver «Revisión (26/11/2026)» y las dos «Revisión (27/11/2026)»; la primera del 27 cambia la etapa de negociación por la bandeja con cupo, la cola y «En acuerdo», y la segunda agrega las solicitudes urgentes) · **Sucede a:** ADR 0016 (mapa, notificaciones y comparador), ADR 0018 (mapa y avisos del operador) y ADR 0020 (precio de referencia).
+**Estado:** Aceptada (decisión revisable) · **Serie:** ADR propios de `AgroYa` · Contrato: ADR 0045 de `agroya-web` y `docs/especificacion/negociacion-contrato.md` de ese repo · **Revisado el 26/11/2026 y dos veces el 27/11/2026** con las decisiones del dueño (ver «Revisión (26/11/2026)» y las dos «Revisión (27/11/2026)»; la primera del 27 cambia la etapa de negociación por la bandeja con cupo, la cola y «En acuerdo», y la segunda agrega las solicitudes urgentes) · **Sucede a:** ADR 0016 (mapa, notificaciones y comparador), ADR 0018 (mapa y avisos del operador) y ADR 0020 (precio de referencia).
 
 ## Contexto
 

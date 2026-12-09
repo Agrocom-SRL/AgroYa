@@ -1,6 +1,6 @@
 # ADR 0024 — Una cuenta por app, login con tipo de cuenta y verificación de identidad desde la app
 
-**Estado:** Aceptada, revisable (con las decisiones del dueño del 2026-11-26 sobre teléfono, recuperación, verificación y operadores de empresa) · **Serie:** ADR propios de `agrocom-field` · **Desarrolla:** ADR 0021, punto 2 (el flavor fija la superficie), y **reemplaza** el acceso por roles del ADR 0018 (sección «Acceso y registro») y el selector de rol del ADR 0005. Se apoya en el ADR 0046 de `agroya-web`, que define los tipos de cuenta, la persona única y la verificación. Revisado el 27/11/2026 (ver «Revisión (27/11/2026)»: retención de la selfie y el documento, eliminación de cuenta y quién ofrece en una empresa; ADR 0025 y ADR 0047 de `agroya-web`).
+**Estado:** Aceptada, revisable (con las decisiones del dueño del 2026-11-26 sobre teléfono, recuperación, verificación y operadores de empresa) · **Serie:** ADR propios de `AgroYa` · **Desarrolla:** ADR 0021, punto 2 (el flavor fija la superficie), y **reemplaza** el acceso por roles del ADR 0018 (sección «Acceso y registro») y el selector de rol del ADR 0005. Se apoya en el ADR 0046 de `agroya-web`, que define los tipos de cuenta, la persona única y la verificación. Revisado el 27/11/2026 (ver «Revisión (27/11/2026)»: retención de la selfie y el documento, eliminación de cuenta y quién ofrece en una empresa; ADR 0025 y ADR 0047 de `agroya-web`).
 
 ## Contexto
 

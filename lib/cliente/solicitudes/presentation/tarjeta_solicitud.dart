@@ -79,14 +79,8 @@ class TarjetaSolicitud extends StatelessWidget {
       titulo: s.lote.nombre,
       detalles: [
         DetalleIconoCampo(icono: Icons.place_outlined, texto: s.lote.ubicacion),
-        DetalleIconoCampo(
-          iconoAgrocom: IconoAgrocomId.cultivo,
-          texto: s.cultivo,
-        ),
-        DetalleIconoCampo(
-          iconoAgrocom: IconoAgrocomId.hectarea,
-          texto: hectareas,
-        ),
+        DetalleIconoCampo(icono: Icons.grass_rounded, texto: s.cultivo),
+        DetalleIconoCampo(icono: Icons.crop_square_rounded, texto: hectareas),
         if (conOperador)
           DetalleIconoCampo(
             icono: Icons.flight_takeoff_rounded,

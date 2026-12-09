@@ -1,0 +1,692 @@
+name: Release
+
+# Compila, firma y sube las dos apps (cliente y operador) a las pistas de prueba
+# de las tiendas: la pista `internal` de Google Play y TestFlight (ADR 0034).
+# La promoción a producción es otro workflow (promover-produccion.yml), con otra
+# aprobación; este nunca publica en producción.
+#
+# Solo a mano y solo sobre un tag vX.Y.Z (lo crea etiquetar.yml sobre master):
+#   - el primer paso de cada job rechaza cualquier ref que no sea refs/tags/v*;
+#   - después del checkout, validar-version-tag exige que el tag coincida con
+#     pubspec.yaml;
+#   - `preparar` exige que el commit del tag haya llegado por un PR a master con
+#     `flutter-tests` en verde (suite completa);
+#   - los jobs que firman o suben usan el environment `tiendas` (revisor
+#     obligatorio, solo tags v*), el único lugar donde viven los secrets.
+#
+# Lo que sale del workflow: los binarios firmados van SOLO a las tiendas (el
+# repositorio es público: nunca se suben como artifact ni al GitHub Release).
+# Como artifact quedan los SHA256SUMS, el SBOM y los símbolos de Dart (3 días).
+# El GitHub Release del tag lleva solo los SHA256SUMS y el SBOM. La procedencia
+# (SLSA nivel 2) es una attestation de Sigstore por cada AAB e IPA.
+on:
+  workflow_dispatch:
+    inputs:
+      plataforma:
+        description: Tienda de destino
+        type: choice
+        options: [ambas, android, ios]
+        default: ambas
+      flavor:
+        description: App a publicar
+        type: choice
+        options: [ambos, cliente, operador]
+        default: ambos
+      destino:
+        description: "prueba: sube a internal de Play y a TestFlight. compilar: firma y atesta sin subir"
+        type: choice
+        options: [prueba, compilar]
+        default: prueba
+
+permissions:
+  contents: read
+
+# Un release a la vez por tag; nunca se cancela una subida a medias.
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  FASTLANE_OPT_OUT_USAGE: "YES"
+  FASTLANE_SKIP_UPDATE_CHECK: "1"
+  FASTLANE_HIDE_CHANGELOG: "1"
+  FASTLANE_SKIP_DOCS: "1"
+  # Mismo Xcode que en el equipo del dueño; el runner macos-26 lo trae instalado.
+  XCODE_APP: /Applications/Xcode_26.5.app
+
+jobs:
+  # Sin environment ni secrets: decide qué se construye y comprueba que el
+  # commit del tag pasó la suite completa.
+  preparar:
+    name: preparar
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      checks: read
+      pull-requests: read
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      codigo: ${{ steps.version.outputs.codigo }}
+      tag: ${{ steps.version.outputs.tag }}
+      flavors: ${{ steps.matriz.outputs.flavors }}
+      android: ${{ steps.matriz.outputs.android }}
+      ios: ${{ steps.matriz.outputs.ios }}
+    steps:
+      - name: Guarda de ref (solo tags v*)
+        env:
+          REF: ${{ github.ref }}
+        run: |
+          case "$REF" in
+            refs/tags/v*) echo "ref aceptada: $REF" ;;
+            *) echo "::error::este workflow solo corre sobre un tag v*; ref: $REF"; exit 1 ;;
+          esac
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # El commit del tag y sus padres: se compara el segundo padre con la
+          # cabecera del PR que pasó la CI.
+          fetch-depth: 2
+
+      - name: Versión del tag contra pubspec.yaml
+        id: version
+        run: .github/scripts/validar-version-tag
+
+      # Opción elegida (ADR 0034): exigir `flutter-tests` en verde en vez de
+      # repetir `flutter analyze`. El PR develop -> master corre la suite
+      # completa en shards; repetirla acá costaría minutos y no agregaría nada,
+      # y un analyze solo cubriría una parte. Se exige además que el commit del
+      # tag sea el merge de ese PR, para que lo probado sea lo que se compila.
+      - name: El commit del tag pasó flutter-tests
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          PR=$(gh api "repos/$REPO/commits/$SHA/pulls" \
+            --jq '[.[] | select(.merged_at != null and .base.ref == "master")] | sort_by(.merged_at) | last')
+          if [ -z "$PR" ] || [ "$PR" = "null" ]; then
+            echo "::error::el commit $SHA no llegó a master por un PR fusionado"
+            exit 1
+          fi
+          CABECERA=$(jq -r '.head.sha' <<< "$PR")
+          NUMERO=$(jq -r '.number' <<< "$PR")
+          SEGUNDO_PADRE=$(git rev-parse -q --verify "$SHA^2" || true)
+          if [ "$SEGUNDO_PADRE" != "$CABECERA" ]; then
+            echo "::error::el commit del tag no es el merge del PR #$NUMERO (segundo padre '$SEGUNDO_PADRE', cabecera $CABECERA)"
+            exit 1
+          fi
+          CONCLUSION=$(gh api "repos/$REPO/commits/$CABECERA/check-runs?check_name=flutter-tests" \
+            --jq '[.check_runs[] | select(.status == "completed")] | sort_by(.completed_at) | last | .conclusion // "ninguna"')
+          if [ "$CONCLUSION" != "success" ]; then
+            echo "::error::flutter-tests en la cabecera del PR #$NUMERO ($CABECERA): $CONCLUSION"
+            exit 1
+          fi
+          echo "PR #$NUMERO, cabecera $CABECERA: flutter-tests en verde." >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Matriz
+        id: matriz
+        env:
+          PLATAFORMA: ${{ inputs.plataforma }}
+          FLAVOR: ${{ inputs.flavor }}
+        run: |
+          set -euo pipefail
+          case "$FLAVOR" in
+            ambos) echo 'flavors=["cliente","operador"]' >> "$GITHUB_OUTPUT" ;;
+            cliente|operador) echo "flavors=[\"$FLAVOR\"]" >> "$GITHUB_OUTPUT" ;;
+            *) echo "::error::flavor desconocido: $FLAVOR"; exit 1 ;;
+          esac
+          case "$PLATAFORMA" in
+            ambas) A=true; I=true ;;
+            android) A=true; I=false ;;
+            ios) A=false; I=true ;;
+            *) echo "::error::plataforma desconocida: $PLATAFORMA"; exit 1 ;;
+          esac
+          echo "android=$A" >> "$GITHUB_OUTPUT"
+          echo "ios=$I" >> "$GITHUB_OUTPUT"
+
+  # SBOM de las dependencias del árbol del tag (pubspec.lock, Gemfile.lock,
+  # Gradle). Sin secrets.
+  sbom:
+    name: sbom
+    needs: preparar
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      SYFT_VERSION: '1.57.2'
+      SYFT_SHA256: 'ad92bd3ec1b94a3df01d4d0aec199afa9c42b72e86da436ff5f837914d32706b'
+    steps:
+      - name: Guarda de ref (solo tags v*)
+        env:
+          REF: ${{ github.ref }}
+        run: |
+          case "$REF" in
+            refs/tags/v*) echo "ref aceptada: $REF" ;;
+            *) echo "::error::este workflow solo corre sobre un tag v*; ref: $REF"; exit 1 ;;
+          esac
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Versión del tag contra pubspec.yaml
+        run: .github/scripts/validar-version-tag
+
+      - name: Instalar Syft (versión y checksum fijados)
+        run: |
+          set -euo pipefail
+          dir="$RUNNER_TEMP/syft"
+          mkdir -p "$dir"
+          curl -fsSL -o "$dir/syft.tar.gz" \
+            "https://github.com/anchore/syft/releases/download/v${SYFT_VERSION}/syft_${SYFT_VERSION}_linux_amd64.tar.gz"
+          echo "${SYFT_SHA256}  $dir/syft.tar.gz" | sha256sum --check --strict
+          tar -xzf "$dir/syft.tar.gz" -C "$dir" syft
+          echo "$dir" >> "$GITHUB_PATH"
+
+      - name: SBOM CycloneDX
+        env:
+          TAG: ${{ needs.preparar.outputs.tag }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/sbom"
+          SYFT_CHECK_FOR_APP_UPDATE=false syft scan dir:. \
+            --exclude './.git/**' \
+            --source-name agroya --source-version "$TAG" \
+            -o "cyclonedx-json=$RUNNER_TEMP/sbom/agroya-$TAG.cdx.json"
+          jq -e '.components | length > 0' "$RUNNER_TEMP/sbom/agroya-$TAG.cdx.json" >/dev/null
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sbom
+          path: ${{ runner.temp }}/sbom/
+          retention-days: 30
+          if-no-files-found: error
+
+  android:
+    name: android (${{ matrix.flavor }})
+    needs: preparar
+    if: needs.preparar.outputs.android == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    environment: tiendas
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    strategy:
+      fail-fast: false
+      matrix:
+        flavor: ${{ fromJSON(needs.preparar.outputs.flavors) }}
+    steps:
+      - name: Guarda de ref (solo tags v*)
+        env:
+          REF: ${{ github.ref }}
+        run: |
+          case "$REF" in
+            refs/tags/v*) echo "ref aceptada: $REF" ;;
+            *) echo "::error::este workflow solo corre sobre un tag v*; ref: $REF"; exit 1 ;;
+          esac
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Versión del tag contra pubspec.yaml
+        run: .github/scripts/validar-version-tag
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          flutter-version-file: .fvmrc
+          channel: stable
+          cache: false
+
+      # ruby/setup-ruby y no el Ruby del runner: el lockfile fija la versión de
+      # Ruby y la imagen trae otra (y otra distinta en macOS). La acción no
+      # recibe credenciales; instala el Ruby de .ruby-version y `bundle install`
+      # en modo deployment (Gemfile.lock congelado).
+      - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
+        with:
+          bundler-cache: true
+
+      - name: Configuración de producción
+        env:
+          API_BASE_URL: ${{ secrets.API_BASE_URL }}
+          FIREBASE_API_KEY_ANDROID: ${{ secrets.FIREBASE_API_KEY_ANDROID }}
+          FIREBASE_APP_ID_CLIENTE_ANDROID: ${{ secrets.FIREBASE_APP_ID_CLIENTE_ANDROID }}
+          FIREBASE_APP_ID_OPERADOR_ANDROID: ${{ secrets.FIREBASE_APP_ID_OPERADOR_ANDROID }}
+          FIREBASE_MESSAGING_SENDER_ID: ${{ secrets.FIREBASE_MESSAGING_SENDER_ID }}
+          FIREBASE_PROJECT_ID: ${{ secrets.FIREBASE_PROJECT_ID }}
+          REVERB_APP_KEY: ${{ secrets.REVERB_APP_KEY }}
+          REVERB_HOST: ${{ secrets.REVERB_HOST }}
+          REVERB_PORT: ${{ secrets.REVERB_PORT }}
+          REVERB_SCHEME: ${{ secrets.REVERB_SCHEME }}
+        run: .github/scripts/generar-config-produccion android "$RUNNER_TEMP/env.produccion.json"
+
+      # Clave de subida (Play App Signing): la misma para los dos flavors. El
+      # archivo vive en $RUNNER_TEMP con permisos 600; las contraseñas entran a
+      # Gradle solo por las variables AGROCOM_* del paso de build.
+      - name: Keystore de subida
+        env:
+          KEYSTORE_BASE64: ${{ secrets.AGROCOM_KEYSTORE_BASE64 }}
+        run: |
+          set -euo pipefail
+          [ -n "$KEYSTORE_BASE64" ] || { echo "::error::falta AGROCOM_KEYSTORE_BASE64"; exit 1; }
+          umask 077
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/subida.jks"
+          chmod 600 "$RUNNER_TEMP/subida.jks"
+          echo "AGROCOM_KEYSTORE_FILE=$RUNNER_TEMP/subida.jks" >> "$GITHUB_ENV"
+
+      # R8 (minify + shrinkResources) ya lo activa el plugin de Flutter en
+      # release; el build nunca lo desactiva (ADR 0034).
+      - name: Compilar AAB firmado (ofuscado)
+        id: build
+        env:
+          FLAVOR: ${{ matrix.flavor }}
+          AGROCOM_KEYSTORE_PASSWORD: ${{ secrets.AGROCOM_KEYSTORE_PASSWORD }}
+          # El alias no es secreto (la protección es el keystore y sus
+          # contraseñas). Como secret, GitHub enmascararía la palabra en todos
+          # los logs: va como variable del environment.
+          AGROCOM_KEY_ALIAS: ${{ vars.AGROCOM_KEY_ALIAS }}
+          AGROCOM_KEY_PASSWORD: ${{ secrets.AGROCOM_KEY_PASSWORD }}
+          MAPS_API_KEY: ${{ secrets.MAPS_API_KEY }}
+        run: |
+          set -euo pipefail
+          [ -n "$AGROCOM_KEY_ALIAS" ] || { echo "::error::falta la variable AGROCOM_KEY_ALIAS del environment tiendas"; exit 1; }
+          flutter build appbundle --release \
+            --flavor "$FLAVOR" -t "lib/main_$FLAVOR.dart" \
+            --obfuscate --split-debug-info="$RUNNER_TEMP/simbolos/android-$FLAVOR" \
+            --dart-define-from-file="$RUNNER_TEMP/env.produccion.json"
+          AAB="build/app/outputs/bundle/${FLAVOR}Release/app-$FLAVOR-release.aab"
+          [ -f "$AAB" ] || { echo "::error::no se generó $AAB"; exit 1; }
+          # Sin firma, Gradle deja el AAB sin firmar (nunca con la clave debug):
+          # se exige un certificado.
+          CERT=$(keytool -printcert -jarfile "$AAB" 2>&1 || true)
+          grep -q 'SHA256:' <<< "$CERT" || { echo "::error::el AAB no está firmado"; exit 1; }
+          echo "aab=$AAB" >> "$GITHUB_OUTPUT"
+
+      - name: SHA256SUMS
+        env:
+          AAB: ${{ steps.build.outputs.aab }}
+          FLAVOR: ${{ matrix.flavor }}
+          TAG: ${{ needs.preparar.outputs.tag }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/sumas"
+          SUMA=$(sha256sum "$AAB" | cut -d' ' -f1)
+          echo "$SUMA  agroya-$FLAVOR-$TAG.aab" > "$RUNNER_TEMP/sumas/SHA256SUMS-android-$FLAVOR.txt"
+          cat "$RUNNER_TEMP/sumas/SHA256SUMS-android-$FLAVOR.txt" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Procedencia (SLSA, Sigstore)
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: ${{ steps.build.outputs.aab }}
+
+      - name: Subir a la pista internal de Google Play
+        if: inputs.destino == 'prueba'
+        env:
+          FLAVOR: ${{ matrix.flavor }}
+          AAB: ${{ steps.build.outputs.aab }}
+          PLAY_JSON_BASE64: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON_BASE64 }}
+        run: |
+          set -euo pipefail
+          [ -n "$PLAY_JSON_BASE64" ] || { echo "::error::falta PLAY_SERVICE_ACCOUNT_JSON_BASE64"; exit 1; }
+          umask 077
+          export PLAY_JSON_KEY_PATH="$RUNNER_TEMP/play.json"
+          printf '%s' "$PLAY_JSON_BASE64" | base64 --decode > "$PLAY_JSON_KEY_PATH"
+          chmod 600 "$PLAY_JSON_KEY_PATH"
+          bundle exec fastlane android subir_interna flavor:"$FLAVOR" aab:"$PWD/$AAB"
+
+      # Contienen nombres de clases y funciones de Dart: sirven para leer un
+      # stack trace ofuscado. Sin Crashlytics, se guardan 3 días como artifact
+      # (el código fuente ya es público) y el dueño los archiva si los necesita.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: simbolos-android-${{ matrix.flavor }}
+          path: ${{ runner.temp }}/simbolos/
+          retention-days: 3
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sumas-android-${{ matrix.flavor }}
+          path: ${{ runner.temp }}/sumas/
+          retention-days: 30
+          if-no-files-found: error
+
+      - name: Limpiar credenciales
+        if: always()
+        run: |
+          rm -f "$RUNNER_TEMP/subida.jks" "$RUNNER_TEMP/play.json" "$RUNNER_TEMP/env.produccion.json"
+          rm -rf build/app/outputs
+
+  ios:
+    name: ios (${{ matrix.flavor }})
+    needs: preparar
+    if: needs.preparar.outputs.ios == 'true'
+    runs-on: macos-26
+    timeout-minutes: 90
+    environment: tiendas
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    strategy:
+      fail-fast: false
+      matrix:
+        flavor: ${{ fromJSON(needs.preparar.outputs.flavors) }}
+    steps:
+      - name: Guarda de ref (solo tags v*)
+        env:
+          REF: ${{ github.ref }}
+        run: |
+          case "$REF" in
+            refs/tags/v*) echo "ref aceptada: $REF" ;;
+            *) echo "::error::este workflow solo corre sobre un tag v*; ref: $REF"; exit 1 ;;
+          esac
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Versión del tag contra pubspec.yaml
+        run: .github/scripts/validar-version-tag
+
+      - name: Seleccionar Xcode
+        run: |
+          sudo xcode-select --switch "$XCODE_APP/Contents/Developer"
+          xcodebuild -version
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          flutter-version-file: .fvmrc
+          channel: stable
+          cache: false
+
+      - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
+        with:
+          bundler-cache: true
+
+      - name: Configuración de producción
+        env:
+          API_BASE_URL: ${{ secrets.API_BASE_URL }}
+          FIREBASE_API_KEY_IOS: ${{ secrets.FIREBASE_API_KEY_IOS }}
+          FIREBASE_APP_ID_CLIENTE_IOS: ${{ secrets.FIREBASE_APP_ID_CLIENTE_IOS }}
+          FIREBASE_APP_ID_OPERADOR_IOS: ${{ secrets.FIREBASE_APP_ID_OPERADOR_IOS }}
+          FIREBASE_MESSAGING_SENDER_ID: ${{ secrets.FIREBASE_MESSAGING_SENDER_ID }}
+          FIREBASE_PROJECT_ID: ${{ secrets.FIREBASE_PROJECT_ID }}
+          REVERB_APP_KEY: ${{ secrets.REVERB_APP_KEY }}
+          REVERB_HOST: ${{ secrets.REVERB_HOST }}
+          REVERB_PORT: ${{ secrets.REVERB_PORT }}
+          REVERB_SCHEME: ${{ secrets.REVERB_SCHEME }}
+        run: .github/scripts/generar-config-produccion ios "$RUNNER_TEMP/env.produccion.json"
+
+      # Llavero temporal con contraseña aleatoria. El .p12 se importa con acceso
+      # solo para codesign (-T, nunca -A) y se borra apenas entra al llavero.
+      - name: Llavero temporal con el certificado Apple Distribution
+        env:
+          P12_BASE64: ${{ secrets.IOS_DIST_CERT_P12_BASE64 }}
+          P12_PASSWORD: ${{ secrets.IOS_DIST_CERT_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          set -euo pipefail
+          [ -n "$P12_BASE64" ] || { echo "::error::falta IOS_DIST_CERT_P12_BASE64"; exit 1; }
+          umask 077
+          KC="$RUNNER_TEMP/firma.keychain-db"
+          KC_PASS=$(openssl rand -base64 32)
+          echo "::add-mask::$KC_PASS"
+          security create-keychain -p "$KC_PASS" "$KC"
+          security set-keychain-settings -lut 5400 "$KC"
+          security unlock-keychain -p "$KC_PASS" "$KC"
+          printf '%s' "$P12_BASE64" | base64 --decode > "$RUNNER_TEMP/distribucion.p12"
+          chmod 600 "$RUNNER_TEMP/distribucion.p12"
+          security import "$RUNNER_TEMP/distribucion.p12" -k "$KC" -f pkcs12 \
+            -P "$P12_PASSWORD" -T /usr/bin/codesign
+          rm -f "$RUNNER_TEMP/distribucion.p12"
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$KC_PASS" "$KC" >/dev/null
+          LLAVEROS=()
+          while IFS= read -r linea; do
+            linea=${linea//\"/}
+            LLAVEROS+=("${linea#"${linea%%[![:space:]]*}"}")
+          done < <(security list-keychains -d user)
+          security list-keychains -d user -s "$KC" "${LLAVEROS[@]}"
+          IDENTIDADES=$(security find-identity -v -p codesigning "$KC")
+          grep -q "Apple Distribution: .*($APPLE_TEAM_ID)" <<< "$IDENTIDADES" \
+            || { echo "::error::el .p12 no tiene una identidad Apple Distribution del equipo"; exit 1; }
+          echo "KEYCHAIN_PATH=$KC" >> "$GITHUB_ENV"
+
+      # Perfil App Store del flavor: se comprueba equipo, bundle id, que no sea
+      # de desarrollo ni ad hoc y que traiga push de producción.
+      - name: Perfil de aprovisionamiento App Store
+        env:
+          FLAVOR: ${{ matrix.flavor }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          PERFIL_CLIENTE: ${{ secrets.IOS_PROFILE_CLIENTE_BASE64 }}
+          PERFIL_OPERADOR: ${{ secrets.IOS_PROFILE_OPERADOR_BASE64 }}
+        run: |
+          set -euo pipefail
+          case "$FLAVOR" in
+            cliente) B64=$PERFIL_CLIENTE ;;
+            operador) B64=$PERFIL_OPERADOR ;;
+            *) echo "::error::flavor desconocido: $FLAVOR"; exit 1 ;;
+          esac
+          [ -n "$B64" ] || { echo "::error::falta el perfil del flavor $FLAVOR"; exit 1; }
+          BUNDLE="com.agrocom.agroya.$FLAVOR"
+          umask 077
+          PERFIL="$RUNNER_TEMP/perfil.mobileprovision"
+          printf '%s' "$B64" | base64 --decode > "$PERFIL"
+          security cms -D -i "$PERFIL" > "$RUNNER_TEMP/perfil.plist"
+          leer() { /usr/libexec/PlistBuddy -c "Print :$1" "$RUNNER_TEMP/perfil.plist" 2>/dev/null || true; }
+          UUID=$(leer UUID)
+          [ "$(leer TeamIdentifier:0)" = "$APPLE_TEAM_ID" ] || { echo "::error::el perfil es de otro equipo"; exit 1; }
+          [ "$(leer Entitlements:application-identifier)" = "$APPLE_TEAM_ID.$BUNDLE" ] \
+            || { echo "::error::el perfil no es de $BUNDLE"; exit 1; }
+          [ "$(leer Entitlements:get-task-allow)" = "false" ] || { echo "::error::el perfil es de desarrollo"; exit 1; }
+          [ -z "$(leer ProvisionedDevices)" ] || { echo "::error::el perfil es ad hoc, no App Store"; exit 1; }
+          [ "$(leer Entitlements:aps-environment)" = "production" ] \
+            || { echo "::error::el perfil no incluye Push Notifications (aps-environment production)"; exit 1; }
+          for dir in "$HOME/Library/MobileDevice/Provisioning Profiles" \
+                     "$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles"; do
+            mkdir -p "$dir"
+            cp "$PERFIL" "$dir/$UUID.mobileprovision"
+          done
+          rm -f "$PERFIL" "$RUNNER_TEMP/perfil.plist"
+          echo "PERFIL_UUID=$UUID" >> "$GITHUB_ENV"
+          echo "APP_BUNDLE_ID=$BUNDLE" >> "$GITHUB_ENV"
+
+      # Firma manual solo en el runner: Secretos.xcconfig (ignorado por git) lo
+      # incluyen únicamente las configuraciones del target Runner, así que los
+      # Pods no reciben perfil. No se toca el project.pbxproj.
+      - name: Secretos.xcconfig y ExportOptions.plist
+        env:
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          MAPS_API_KEY_IOS: ${{ secrets.MAPS_API_KEY_IOS }}
+        run: |
+          set -euo pipefail
+          umask 077
+          {
+            echo "MAPS_API_KEY_IOS=$MAPS_API_KEY_IOS"
+            echo "DEVELOPMENT_TEAM=$APPLE_TEAM_ID"
+            echo "CODE_SIGN_STYLE=Manual"
+            echo "CODE_SIGN_IDENTITY=Apple Distribution"
+            echo "CODE_SIGN_IDENTITY[sdk=iphoneos*]=Apple Distribution"
+            echo "PROVISIONING_PROFILE_SPECIFIER=$PERFIL_UUID"
+          } > ios/Flutter/Secretos.xcconfig
+          cat > "$RUNNER_TEMP/ExportOptions.plist" <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>export</string>
+            <key>signingStyle</key><string>manual</string>
+            <key>teamID</key><string>$APPLE_TEAM_ID</string>
+            <key>signingCertificate</key><string>Apple Distribution</string>
+            <key>provisioningProfiles</key>
+            <dict><key>$APP_BUNDLE_ID</key><string>$PERFIL_UUID</string></dict>
+            <key>uploadSymbols</key><true/>
+            <key>manageAppVersionAndBuildNumber</key><false/>
+          </dict>
+          </plist>
+          PLIST
+          plutil -lint "$RUNNER_TEMP/ExportOptions.plist"
+
+      - name: Compilar IPA firmado (ofuscado)
+        id: build
+        env:
+          FLAVOR: ${{ matrix.flavor }}
+        run: |
+          set -euo pipefail
+          flutter build ipa --release \
+            --flavor "$FLAVOR" -t "lib/main_$FLAVOR.dart" \
+            --obfuscate --split-debug-info="$RUNNER_TEMP/simbolos/ios-$FLAVOR" \
+            --dart-define-from-file="$RUNNER_TEMP/env.produccion.json" \
+            --export-options-plist="$RUNNER_TEMP/ExportOptions.plist"
+          IPAS=$(find build/ios/ipa -maxdepth 1 -name '*.ipa')
+          [ "$(printf '%s\n' "$IPAS" | grep -c .)" -eq 1 ] || { echo "::error::se esperaba un IPA: $IPAS"; exit 1; }
+          # Firma y entitlements del binario: firma válida y push de producción.
+          rm -rf "$RUNNER_TEMP/ipa"
+          unzip -q "$IPAS" -d "$RUNNER_TEMP/ipa"
+          APP=$(find "$RUNNER_TEMP/ipa/Payload" -maxdepth 1 -name '*.app' | head -n 1)
+          codesign --verify --strict --deep "$APP"
+          codesign -d --entitlements - --xml "$APP" > "$RUNNER_TEMP/entitlements.plist" 2>/dev/null
+          APS=$(plutil -extract aps-environment raw -o - "$RUNNER_TEMP/entitlements.plist" 2>/dev/null || true)
+          [ "$APS" = "production" ] \
+            || { echo "::error::el IPA no lleva aps-environment=production"; exit 1; }
+          rm -rf "$RUNNER_TEMP/ipa"
+          echo "ipa=$IPAS" >> "$GITHUB_OUTPUT"
+
+      - name: SHA256SUMS
+        env:
+          IPA: ${{ steps.build.outputs.ipa }}
+          FLAVOR: ${{ matrix.flavor }}
+          TAG: ${{ needs.preparar.outputs.tag }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/sumas"
+          SUMA=$(shasum -a 256 "$IPA" | cut -d' ' -f1)
+          echo "$SUMA  agroya-$FLAVOR-$TAG.ipa" > "$RUNNER_TEMP/sumas/SHA256SUMS-ios-$FLAVOR.txt"
+          cat "$RUNNER_TEMP/sumas/SHA256SUMS-ios-$FLAVOR.txt" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Procedencia (SLSA, Sigstore)
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: ${{ steps.build.outputs.ipa }}
+
+      - name: Subir a TestFlight
+        if: inputs.destino == 'prueba'
+        env:
+          FLAVOR: ${{ matrix.flavor }}
+          IPA: ${{ steps.build.outputs.ipa }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8_BASE64: ${{ secrets.ASC_KEY_P8_BASE64 }}
+        run: |
+          set -euo pipefail
+          [ -n "$ASC_KEY_P8_BASE64" ] || { echo "::error::falta ASC_KEY_P8_BASE64"; exit 1; }
+          umask 077
+          export ASC_KEY_PATH="$RUNNER_TEMP/asc.p8"
+          printf '%s' "$ASC_KEY_P8_BASE64" | base64 --decode > "$ASC_KEY_PATH"
+          chmod 600 "$ASC_KEY_PATH"
+          bundle exec fastlane ios subir_testflight flavor:"$FLAVOR" ipa:"$PWD/$IPA"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: simbolos-ios-${{ matrix.flavor }}
+          path: ${{ runner.temp }}/simbolos/
+          retention-days: 3
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sumas-ios-${{ matrix.flavor }}
+          path: ${{ runner.temp }}/sumas/
+          retention-days: 30
+          if-no-files-found: error
+
+      - name: Limpiar llavero, perfiles y claves
+        if: always()
+        run: |
+          if [ -n "${KEYCHAIN_PATH:-}" ]; then security delete-keychain "$KEYCHAIN_PATH" || true; fi
+          if [ -n "${PERFIL_UUID:-}" ]; then
+            rm -f "$HOME/Library/MobileDevice/Provisioning Profiles/$PERFIL_UUID.mobileprovision" \
+                  "$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles/$PERFIL_UUID.mobileprovision"
+          fi
+          rm -f "$RUNNER_TEMP/asc.p8" "$RUNNER_TEMP/distribucion.p12" "$RUNNER_TEMP/perfil.mobileprovision" \
+                "$RUNNER_TEMP/perfil.plist" "$RUNNER_TEMP/ExportOptions.plist" "$RUNNER_TEMP/entitlements.plist" "$RUNNER_TEMP/env.produccion.json" \
+                ios/Flutter/Secretos.xcconfig
+          rm -rf "$HOME/.appstoreconnect" "$HOME/private_keys" "$RUNNER_TEMP/ipa" build/ios
+
+  # GitHub Release del tag con SOLO los SHA256SUMS y el SBOM: los binarios
+  # firmados nunca se publican acá (repositorio público). Sin environment ni
+  # secrets; el token escribe solo releases.
+  github-release:
+    name: github-release
+    needs: [preparar, sbom, android, ios]
+    if: always() && needs.preparar.result == 'success' && needs.sbom.result == 'success' && !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - name: Guarda de ref (solo tags v*)
+        env:
+          REF: ${{ github.ref }}
+        run: |
+          case "$REF" in
+            refs/tags/v*) echo "ref aceptada: $REF" ;;
+            *) echo "::error::este workflow solo corre sobre un tag v*; ref: $REF"; exit 1 ;;
+          esac
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: sumas-*
+          path: ${{ runner.temp }}/publicar
+          merge-multiple: true
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: sbom
+          path: ${{ runner.temp }}/publicar
+
+      # El release nace en borrador y recibe los archivos de cada corrida; se
+      # publica cuando la corrida cubrió las dos tiendas y las dos apps. Con
+      # «release immutability» activo, un release publicado ya no cambia.
+      - name: Crear o completar el GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          TAG: ${{ needs.preparar.outputs.tag }}
+          CODIGO: ${{ needs.preparar.outputs.codigo }}
+          COMPLETO: ${{ inputs.plataforma == 'ambas' && inputs.flavor == 'ambos' && inputs.destino == 'prueba' }}
+        run: |
+          set -euo pipefail
+          DIR="$RUNNER_TEMP/publicar"
+          BINARIOS=$(find "$DIR" -type f \( -name '*.aab' -o -name '*.ipa' -o -name '*.apk' \))
+          if [ -n "$BINARIOS" ]; then
+            echo "::error::hay un binario entre los archivos a publicar"; exit 1
+          fi
+          mapfile -t ARCHIVOS < <(find "$DIR" -type f \( -name 'SHA256SUMS-*.txt' -o -name '*.cdx.json' \) | sort)
+          [ "${#ARCHIVOS[@]}" -gt 0 ] || { echo "::error::no hay archivos para el release"; exit 1; }
+          if BORRADOR=$(gh release view "$TAG" --repo "$REPO" --json isDraft --jq .isDraft 2>/dev/null); then
+            if [ "$BORRADOR" != "true" ]; then
+              echo "::warning::el release $TAG ya está publicado (inmutable): no se le agregan archivos"
+              exit 0
+            fi
+          else
+            gh release create "$TAG" --repo "$REPO" --verify-tag --draft \
+              --title "AgroYa $TAG" \
+              --notes "AgroYa $TAG (versionCode $CODIGO). Los binarios se distribuyen solo por Google Play y App Store. Este release lleva las sumas SHA-256 y el SBOM; la procedencia se verifica con \`gh attestation verify\` (docs/seguridad/configurar-tiendas.md)."
+          fi
+          gh release upload "$TAG" --repo "$REPO" --clobber "${ARCHIVOS[@]}"
+          if [ "$COMPLETO" = "true" ]; then
+            gh release edit "$TAG" --repo "$REPO" --draft=false
+          fi

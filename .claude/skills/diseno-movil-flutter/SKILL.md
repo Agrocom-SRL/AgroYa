@@ -3,7 +3,7 @@ name: diseno-movil-flutter
 description: Principios, paleta, tipografía, movimiento, componentes y checklist de pantalla excelente para las apps Flutter de AgroYa (Android, iOS, iPad), con diseño limpio y sin sobrecarga visual. Usar antes de crear o rediseñar cualquier pantalla o componente, y al revisar una.
 ---
 
-# Diseño móvil en Flutter — agrocom-field
+# Diseño móvil en Flutter — AgroYa
 
 Meta: una pantalla se entiende en dos segundos, se maneja con una mano, y se ve cuidada sin esfuerzo. Menos elementos, mejor elegidos.
 

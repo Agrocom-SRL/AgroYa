@@ -1,6 +1,8 @@
 # ADR 0026 — Permisos, explicación previa, biometría local y base de lanzamiento a las tiendas
 
-**Estado:** Aceptada (decisión revisable) · **Serie:** ADR propios de `agrocom-field` · Se apoya en el ADR 0024 (cuenta por app, verificación y solo lectura hasta la aprobación), el ADR 0025 (privacidad y permisos) y `docs/seguridad/permisos.md`.
+**Estado:** Aceptada (decisión revisable) · **Serie:** ADR propios de `AgroYa` · Se apoya en el ADR 0024 (cuenta por app, verificación y solo lectura hasta la aprobación), el ADR 0025 (privacidad y permisos) y `docs/seguridad/permisos.md`.
+
+**Reemplazada en parte** por el ADR 0035: el punto 5 ya no describe el sistema. `firebase_messaging` existe (push con Firebase Cloud Messaging, configurado por `--dart-define-from-file`, sin archivos nativos) y los identificadores de paquete ya cambiaron a `com.agrocom.agroya.cliente` y `com.agrocom.agroya.operador`. Los demás puntos siguen vigentes.
 
 ## Contexto
 

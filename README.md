@@ -53,7 +53,7 @@ Cada app admite un solo tipo de cuenta; el login lo declara y no hay selector de
 - **Mapa de solicitudes abiertas** con filtros; detalle del lote y de la propiedad antes de ofertar, con las fotos del terreno en mosaico y, con más de una, «Ver las N fotos»: todas en cuadrícula de miniaturas y a pantalla completa con deslizamiento.
 - **Ofertar y negociar**: aceptar el precio o contraofertar con su dron y la nota «¿Por qué este precio?»; «Mis ofertas» con su estado en la cola.
 - **Mis drones**, disponibilidad («Disponible», «Ocupado» o «En trabajo») y avisos configurables (campana y lista dentro de la app).
-- **Alarma de solicitudes nuevas y avisos en vivo**: con la app al frente se revisa cada 30 s (sin push); si el operador está «Disponible» y tiene los avisos activados, una solicitud nueva abre una alarma de pantalla completa con «Ver solicitud» y «Ahora no», vibración y el sonido del canal «Solicitudes nuevas». Las contraofertas, aceptaciones, rechazos y adjudicaciones del cliente salen como aviso en vivo y los mensajes como notificación. Tocar una notificación abre su pantalla (la solicitud, la negociación, el chat o el ticket de soporte) con la app abierta, en segundo plano o cerrada.
+- **Alarma de solicitudes nuevas y avisos en vivo**: con la app al frente llegan por el canal en vivo y se revisa cada 30 s, y con la app en segundo plano o cerrada, por push (ADR 0035); si el operador está «Disponible» y tiene los avisos activados, una solicitud nueva abre una alarma de pantalla completa con «Ver solicitud» y «Ahora no», vibración y el sonido del canal «Solicitudes nuevas». Las contraofertas, aceptaciones, rechazos y adjudicaciones del cliente salen como aviso en vivo y los mensajes como notificación. Tocar una notificación abre su pantalla (la solicitud, la negociación, el chat o el ticket de soporte) con la app abierta, en segundo plano o cerrada.
 - **Preguntar por este precio**: en una oferta o contraoferta cuya negociación el servidor marca «En conversación», un botón secundario abre el chat de la solicitud con el precio por hectárea (y su nota «¿Por qué este precio?») escrito como borrador editable, en las dos apps. Sin esa señal del servidor no aparece; la app no replica cupos ni cola.
 - **Servicios**: los trabajos adjudicados con el contacto del cliente y el chat; **rescindir** con motivo.
 - **Calificar al cliente** al terminar o rescindir: estrellas, las etiquetas que entrega el servidor y comentario opcional, dentro del plazo del servidor; luego ve «Ya calificaste».
@@ -76,11 +76,11 @@ El servidor decide las reglas (rondas, vigencias, cupo, montos, penalización); 
 ## Para orientarte
 
 - [`CLAUDE.md`](CLAUDE.md): reglas de marketplace, invariantes de datos, UI, seguridad y entrega.
-- [`DESIGN.md`](DESIGN.md) y [`docs/diseno/`](docs/diseno/): guía de diseño, especificación de pantallas, tokens y prototipo.
+- [`DESIGN.md`](DESIGN.md) y [`docs/diseno/`](docs/diseno/): guía de diseño, sistema visual, componentes, especificación de pantallas, tokens y capturas de referencia del handoff.
 - [`docs/vision.md`](docs/vision.md): panorama completo del producto.
 - [`docs/decisiones/`](docs/decisiones/): decisiones técnicas (ADR), p. ej. [0030](docs/decisiones/0030-la-app-conecta-y-acuerda-la-ejecucion-queda-entre-las-partes.md) (todo en línea), [0031](docs/decisiones/0031-controles-devsecops-en-la-ci-y-rutas-criticas.md) (controles de la CI) y [0032](docs/decisiones/0032-google-maps-como-motor-de-mapas.md) (Google Maps).
 - [`docs/seguridad/`](docs/seguridad/): permisos, claves de Google Maps, firma de release y reglas de ramas.
-- [`docs/gestion/`](docs/gestion/) y [`docs/planes/`](docs/planes/): cola de tareas, CI por impacto y planes de trabajo.
+- [`docs/gestion/`](docs/gestion/): cola de tareas, CI por impacto, informe de avance y brechas de la API.
 
 ## Arquitectura
 

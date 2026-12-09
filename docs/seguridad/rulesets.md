@@ -1,6 +1,6 @@
 # Reglas de rama, tags y ajustes de GitHub (pasos en la web)
 
-Estos ajustes requieren permiso de administrador del repositorio, que la automatización no tiene. El dueño los activa una vez en `https://github.com/Agrocom-SRL/AgroYa`. Sin el ruleset del punto 1, nada en el servidor impide un push directo ni un PR con la CI en rojo.
+Estos ajustes requieren permiso de administrador del repositorio, que la automatización no tiene. El dueño los activa una vez en `https://github.com/Agrocom-SRL/AgroYa`. Los environments, el ruleset de tags, las acciones permitidas y secret scanning también los aplica `bin/configurar-entornos-release` (ADR 0034). Sin el ruleset del punto 1, nada en el servidor impide un push directo ni un PR con la CI en rojo.
 
 No hay `.github/CODEOWNERS` ni revisión obligatoria de code owners: todo PR con `flutter-tests` en verde se fusiona solo (enmienda del ADR 0031). Si el repositorio es privado y la organización está en el plan Free, los rulesets no se aplican: hace falta el plan Team o un repositorio público.
 
@@ -43,23 +43,18 @@ No marques **Restrict creations**: bloquearía a `etiquetar.yml`, que no es admi
 - **Fork pull request workflows from outside collaborators**: `Require approval for all outside collaborators`.
 - **Workflow permissions**: `Read repository contents and packages permissions`. Cada workflow declara además sus permisos y cada job pide lo suyo.
 - Marca **Allow GitHub Actions to create and approve pull requests**: `version.yml` abre el PR de versión con `GITHUB_TOKEN`. Ningún workflow aprueba PR.
-- **Actions permissions**: `Allow ... select actions` con `actions/*` y `subosito/flutter-action` permitidos, y **Require actions to be pinned to a full-length commit SHA** marcado. Las herramientas (gitleaks, OSV-Scanner, actionlint) no son acciones: se descargan con checksum fijado.
+- **Actions permissions**: `Allow ... select actions` con las acciones de GitHub (`actions/*`, `github/codeql-action`), `subosito/flutter-action` y `ruby/setup-ruby` permitidos, y **Require actions to be pinned to a full-length commit SHA** marcado. Las herramientas (gitleaks, OSV-Scanner, actionlint, Syft) no son acciones: se descargan con checksum fijado.
 - **Runners**: vacío. Ningún workflow usa runners propios y `verificar-pipeline` falla si alguno lo pide.
 
 Un PR que abre `GITHUB_TOKEN` (el de `version.yml`) no dispara `ci.yml` ni `auto-merge.yml`: el dueño lo cierra y lo reabre.
 
-## 5. Secretos de build en un environment
+## 5. Environments de publicación
 
-La clave de Google Maps de release y la firma de Android no viven en el repositorio (`docs/seguridad/claves-google-maps.md`, `docs/seguridad/firma-release.md`). Cuando un workflow las use:
-
-1. **Settings** > **Environments** > **New environment** > `release`.
-2. **Deployment branches and tags**: `Selected branches and tags` > agrega el patrón de tag `v*` (y `master` si el workflow corre por `workflow_dispatch` desde ahí).
-3. **Required reviewers**: el dueño.
-4. **Environment secrets**: `MAPS_API_KEY` (Android), los de firma de `firma-release.md` y, para iOS, la clave `MAPS_API_KEY_IOS`. Nunca como secretos del repositorio: así un workflow de PR no puede leerlos.
+Los secretos de firma y publicación viven solo en los environments `tiendas` (release a las pistas de prueba) y `tiendas-produccion` (promoción en Play), con revisor obligatorio y despliegue solo desde tags `v*`. Es la aprobación del **release**, no la del merge: los PR siguen fusionándose solos (ADR 0031). El revisor es el responsable, que también lanza el workflow: la autoaprobación está permitida a propósito porque el equipo es de una persona (ADR 0034). Los crea `bin/configurar-entornos-release`; pasos, lista de secrets y rotación en [`configurar-tiendas.md`](configurar-tiendas.md). Nunca como secretos del repositorio: así un workflow de PR no puede leerlos.
 
 ## 6. Escaneo y alertas
 
-**Settings** > **Advanced Security** (o **Code security**): activa **Dependabot alerts**, **Dependabot security updates**, **Secret scanning** y **Push protection**. Activa **Private vulnerability reporting** para que funcione el reporte descrito en `SECURITY.md`.
+**Settings** > **Advanced Security** (o **Code security**): activa **Dependabot alerts**, **Dependabot security updates**, **Secret scanning**, **Push protection** y **Code scanning** (lo alimenta `codeql.yml`; informativo hasta el 2026-12-23 y después bloqueante para severidad alta, ADR 0034). Activa **Private vulnerability reporting** para que funcione el reporte descrito en `SECURITY.md`.
 
 En la consola de Google Cloud, cada clave de Google Maps queda restringida a su plataforma, a los identificadores `com.agrocom.agroya.cliente` y `com.agrocom.agroya.operador` (con la huella SHA-1 del certificado de firma en Android) y solo a «Maps SDK for Android» o «Maps SDK for iOS».
 
@@ -69,3 +64,4 @@ En la consola de Google Cloud, cada clave de Google Maps queda restringida a su 
 - Un PR con `flutter-tests` en rojo no se integra.
 - Un PR que toca `.github/` con `flutter-tests` en verde se fusiona solo.
 - Mover o borrar un tag `v*` es rechazado.
+- `release.yml` lanzado desde una rama falla en su primer paso; lanzado desde un tag `v*` espera la aprobación del environment `tiendas`.

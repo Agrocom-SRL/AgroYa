@@ -166,21 +166,21 @@ Una pantalla que ya pinta su propio mapa (a sangre bajo una hoja, como el detall
 
 La miniatura lleva arriba a la derecha un botón visible de 48 («Ver el mapa en pantalla completa», `ControlMapaCampo` con `Icons.open_in_full_rounded`); toda la miniatura también la abre, pero el lector de pantalla anuncia solo el botón. `ControlMapaCampo` (`icono`, `tooltip`, `onPressed`) es el botón redondo de 48 de cualquier control sobre un mapa (el borde de 1 se pinta sin restar del objetivo táctil, que mide 48 entero): cerrar, acercar, alejar, recentrar, abrir a pantalla completa; sin `onPressed` queda apagado (ícono tenue, anunciado como deshabilitado). El zoom de la página grande es `ControlesZoomMapaCampo` dentro de un `AmbitoMapaCampo` (§10). Para un mapa que va acompañado de una lista o un formulario, `MapaConHojaCampo` (§10).
 
-## 7. Íconos dedicados — `IconoAgrocom` (`icono_agrocom.dart`, ADR 0028)
+## 7. Íconos del dominio (Material)
 
-Misma API que `Icon`: `color`, tamaño (`TamanoIconoCampo.chico|estandar|grande|destacado`) y `semanticLabel`. El SVG se retiñe entero con `ColorFilter` (`BlendMode.srcIn`), así que nunca hace falta declarar un segundo color dentro del archivo.
+No hay íconos propios: cada concepto del dominio usa siempre el mismo ícono de Material redondeado, dron `Icons.flight_rounded`, cultivo `Icons.grass_rounded` y superficie en hectáreas `Icons.crop_square_rounded`. El tamaño sale de `TamanoIconoCampo.chico|estandar|grande|destacado` (`tokens_campo.dart`) y el color, de `PaletaCampo`.
 
 ```dart
-IconoAgrocom(
-  IconoAgrocomId.deModeloDron(dron.modelo), // "DJI Agras T30" → dronT30
-  tamano: TamanoIconoCampo.grande,
+Icon(
+  Icons.flight_rounded,
+  size: TamanoIconoCampo.grande,
   color: context.paleta.texto,
 );
 
-const IconoAgrocom(IconoAgrocomId.hectarea, semanticLabel: '42,5 hectáreas');
+const DetalleIconoCampo(icono: Icons.crop_square_rounded, texto: '42,5 ha');
 ```
 
-Catálogo completo: `dronT10` … `dronT50`, `pulverizadorTanque`, `lote`, `cultivo`, `bateria`, `mandoRc`, `hectarea`, `checkEquipo`, `operador` (distintivo de la app del operador). Un ícono nuevo se agrega en `assets/iconos/`, se registra en `IconoAgrocomId` y se documenta aquí.
+Junto a un texto que ya lo dice (un detalle de tarjeta, una capacidad de la app) el ícono es decorativo y no lleva `semanticLabel`; solo, sin texto, lleva `tooltip` o `semanticLabel` (`sistema-visual.md` §6).
 
 ## 8. Plantilla de notificación — `TarjetaNotificacionCampo` (`tarjeta_notificacion_campo.dart`)
 
@@ -334,7 +334,7 @@ Tres vistas de las mismas `FotoGaleriaCampo` y un solo visor (`VisorFotosCampo`:
 
 ## Dependencia nueva
 
-`flutter_svg: ^2.5.1` — solo la usa `lib/nucleo/ui/componentes/icono_agrocom.dart`. Motivo y alternativas descartadas en `docs/decisiones/0028-iconos-dedicados-en-svg.md`.
+`flutter_svg: ^2.5.1` — la usan `lib/nucleo/ui/componentes/ilustracion_campo.dart` (ilustraciones de `assets/ilustraciones/`) y `lib/nucleo/marketplace/ui/avatar_aleatorio.dart` (avatares de avataaars). Ya no pinta íconos (ADR 0028, retirada).
 
 `date_picker_plus: ^8.0.0` — solo la usa `lib/nucleo/ui/componentes/selector_fecha_tres_cuadros_campo.dart` para los calendarios de año, mes y día de las hojas de fecha. Motivo: un calendario tematizable por celda, con locale `es` vía `intl` y la semana configurable desde el lunes, en lugar de una rejilla propia. MIT, requiere Flutter 3.47; sus dependencias (`intl`, `material_ui`) ya estaban en el lock.
 

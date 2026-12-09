@@ -1,6 +1,6 @@
 # ADR 0004 — Configuración de entorno con `--dart-define-from-file`
 
-**Estado:** Aceptada · **Serie:** ADR propios de `agrocom-field` (ver nota de numeración en ADR 0001).
+**Estado:** Aceptada · **Serie:** ADR propios de `AgroYa` (ver nota de numeración en ADR 0001).
 
 ## Contexto
 

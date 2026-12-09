@@ -1,10 +1,10 @@
 # ADR 0007 — Versionado: SemVer + `versionCode` Android por PR y tag desde `master`
 
-**Estado:** Aceptada · **Serie:** ADR propios de `agrocom-field` · Revisada el 2026-12-04 junto con el ADR 0031.
+**Estado:** Aceptada · **Serie:** ADR propios de `AgroYa` · Revisada el 2026-12-04 junto con el ADR 0031.
 
 ## Contexto
 
-`agrocom-field` sigue GitFlow simplificado (ADR 0006 de `agroya-web`, "en ambos repositorios"):
+`AgroYa` sigue GitFlow simplificado (ADR 0006 de `agroya-web`, "en ambos repositorios"):
 
 - **`master`**: rama estable. Cada merge a `master` puede recibir un tag SemVer cuando corresponde publicar una versión candidata.
 - **`develop`**: rama de integración.

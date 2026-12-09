@@ -1,6 +1,6 @@
 # ADR 0014 — Flujo «Publicar solicitud» del flavor cliente
 
-**Estado:** Aceptada (decisión revisable) · **Serie:** ADR propios de `agrocom-field`.
+**Estado:** Aceptada (decisión revisable) · **Serie:** ADR propios de `AgroYa`.
 
 ## Contexto
 

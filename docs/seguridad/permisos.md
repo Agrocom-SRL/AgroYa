@@ -64,7 +64,7 @@ Para ver el manifest fusionado de un flavor sin compilar la app: generar el wrap
 | `NSPhotoLibraryUsageDescription` | ambos | Fotos que la persona elige (perfil, logo, documentos, terreno); no se lee el resto de la galería |
 | `NSLocationWhenInUseUsageDescription` | ambos | La ubicación se usa solo mientras la app está abierta y solo si toca «Usar mi ubicación», para centrar el mapa; se usa solo en el teléfono, no se envía ni se guarda (ADR 0025, punto 13) |
 | `NSFaceIDUsageDescription` | ambos | Desbloquear la sesión en este teléfono si la persona lo activa; la biometría no sale del teléfono (ADR 0026) |
-| `UIBackgroundModes` = `remote-notification` | ambos | Push remoto de Firebase Messaging en las dos apps; necesita el entitlement `aps-environment` del build firmado (ADR 0026, enmienda) |
+| `UIBackgroundModes` = `remote-notification` | ambos | Push remoto de Firebase Messaging en las dos apps; el entitlement `aps-environment=production` (`ios/Runner/Runner.entitlements`) se enlaza en `Release-cliente` y `Release-operador` (ADR 0026, enmienda, y ADR 0034) |
 
 `ios/Runner/PrivacyInfo.xcprivacy` es el manifiesto de privacidad de la app: sin rastreo, datos recogidos y APIs de motivo requerido. Está incluido en la fase de recursos del target `Runner`.
 

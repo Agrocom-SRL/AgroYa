@@ -14,6 +14,14 @@
 #      FIRMA_PERMITIDA.
 #   6. Todo workflow que descarga un binario de una release lo verifica con
 #      `sha256sum --check`.
+#   7. La versión de Flutter sale solo de .fvmrc (`flutter-version-file`); ningún
+#      workflow la fija aparte (ADR 0034: lo que se prueba es lo que se compila).
+#   8. Los workflows de TIENDAS (ADR 0034):
+#      a. se disparan solo con workflow_dispatch;
+#      b. el primer paso de cada job es la guarda de ref (`refs/tags/v*`);
+#      c. todo checkout lleva `persist-credentials: false`;
+#      d. nunca suben un AAB, IPA o APK como artifact ni al GitHub Release, y
+#         todo upload-artifact declara `retention-days`.
 ##
 # Compatible con el bash 3.2 de macOS: sin mapfile ni arreglos asociativos.
 set -uo pipefail
@@ -23,8 +31,51 @@ cd "$(dirname "$0")/../.." || exit 1
 # Workflows que pueden pedir un token OIDC para firmar artefactos.
 FIRMA_PERMITIDA="apk-interno.yml release.yml"
 
+# Workflows que firman o publican en las tiendas.
+TIENDAS="release.yml promover-produccion.yml"
+GUARDA='- name: Guarda de ref (solo tags v*)'
+
 error() {
     echo "::error file=$1::$2"
+}
+
+revisar_tiendas() {
+    local archivo=$1 texto=$2 eventos pasos guardas checkouts sin_persistir
+    # a. Solo workflow_dispatch: ninguna otra clave de evento bajo `on:`.
+    eventos=$(awk '/^on:/ { dentro = 1; next } dentro && /^[^[:space:]]/ { dentro = 0 }
+        dentro && /^  [a-z_]+:/ { sub(/:.*/, ""); sub(/^  /, ""); print }' <<< "$texto")
+    [ "$eventos" = "workflow_dispatch" ] \
+        || error "$archivo" "un workflow de tiendas se dispara solo con workflow_dispatch (eventos: $(tr '\n' ' ' <<< "$eventos"))"
+
+    # b. El primer paso de cada job es la guarda de ref.
+    pasos=$(grep -cE '^    steps:[[:space:]]*$' <<< "$texto")
+    guardas=$(awk -v guarda="$GUARDA" '/^    steps:[[:space:]]*$/ { espera = 1; next }
+        espera && NF { if (index($0, guarda) > 0) n++; espera = 0 } END { print n + 0 }' <<< "$texto")
+    [ "$pasos" -gt 0 ] && [ "$pasos" -eq "$guardas" ] \
+        || error "$archivo" "$guardas de $pasos job(s) empiezan con la guarda de ref («${GUARDA}»)"
+    grep -qF 'refs/tags/v*) echo' <<< "$texto" \
+        || error "$archivo" "la guarda de ref no acepta solo refs/tags/v*"
+
+    # c. Checkouts sin credenciales persistidas.
+    checkouts=$(grep -cE 'uses:[[:space:]]*actions/checkout@' <<< "$texto")
+    sin_persistir=$(grep -cE 'persist-credentials:[[:space:]]*false' <<< "$texto")
+    [ "$checkouts" -le "$sin_persistir" ] \
+        || error "$archivo" "$checkouts checkout(s) y solo $sin_persistir con persist-credentials: false"
+
+    # d. Ningún binario firmado sale del runner salvo a las tiendas.
+    awk '/uses:[[:space:]]*actions\/upload-artifact@/ { if (paso && !ret) print "sin-retencion"; paso = 1; ret = 0; next }
+        paso && /^      - / { if (!ret) print "sin-retencion"; paso = 0 }
+        paso && /retention-days:/ { ret = 1 }
+        paso && /path:/ && /(\.aab|\.ipa|\.apk|build\/app|build\/ios|outputs)/ { print "binario" }
+        END { if (paso && !ret) print "sin-retencion" }' <<< "$texto" | sort -u | while IFS= read -r falla; do
+        case "$falla" in
+            binario) error "$archivo" "upload-artifact de un AAB, IPA o APK: los binarios firmados van solo a las tiendas" ;;
+            sin-retencion) error "$archivo" "upload-artifact sin retention-days" ;;
+        esac
+    done
+    grep -qE 'gh release (upload|create).*\.(aab|ipa|apk)' <<< "$texto" \
+        && error "$archivo" "gh release sube un binario: el GitHub Release lleva solo sumas y SBOM"
+    return 0
 }
 
 revisar() {
@@ -75,6 +126,15 @@ for archivo in $workflows; do
             *) error "$archivo" "pide id-token: write fuera de los workflows de firma ($FIRMA_PERMITIDA)" ;;
         esac
     fi
+
+    # 7. Flutter solo desde .fvmrc.
+    grep -qE '^[[:space:]]*flutter-version:' <<< "$sin_comentarios" \
+        && error "$archivo" "fija la versión de Flutter; usa flutter-version-file: .fvmrc"
+
+    # 8. Workflows de las tiendas.
+    case " $TIENDAS " in
+        *" $nombre "*) revisar_tiendas "$archivo" "$sin_comentarios" ;;
+    esac
 
     # 6. Descargas verificadas: al menos un sha256sum --check por cada descarga.
     descargas=$(printf '%s\n' "$sin_comentarios" | grep -cE 'releases/download/')

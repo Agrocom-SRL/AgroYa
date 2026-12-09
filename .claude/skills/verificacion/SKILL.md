@@ -1,9 +1,9 @@
 ---
 name: verificacion
-description: La compuerta de calidad de agrocom-field — bin/verify (solo lo afectado por defecto, --todo para todo), qué corre en CI (dart format, flutter analyze, flutter test por impacto), qué significa que cada etapa falle, y qué NO se toca para hacerla pasar. Usar antes de dar por cerrado cualquier cambio de código, y siempre antes de commitear.
+description: La compuerta de calidad de AgroYa — bin/verify (solo lo afectado por defecto, --todo para todo), qué corre en CI (dart format, flutter analyze, flutter test por impacto), qué significa que cada etapa falle, y qué NO se toca para hacerla pasar. Usar antes de dar por cerrado cualquier cambio de código, y siempre antes de commitear.
 ---
 
-# Verificación — la compuerta de agrocom-field
+# Verificación — la compuerta de AgroYa
 
 Un cambio está terminado cuando las etapas de `bin/verify` pasan (formato, análisis y pruebas afectadas) y el check `flutter-tests` de `.github/workflows/ci.yml` queda en verde. No cuando "se ve bien", no cuando el test que escribiste pasa: cuando la cascada pasa.
 

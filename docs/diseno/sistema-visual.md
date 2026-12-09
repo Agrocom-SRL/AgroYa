@@ -2,7 +2,7 @@
 
 AgroYa (titular: Agrocom) es un marketplace de fumigación con drones: el cliente solicita un servicio, los proveedores (operadores y dueños de drones) ofertan y acuerdan el trabajo con el cliente. La interfaz móvil es la fortaleza del producto y se publica en Android, iOS y iPad con dos flavors: `cliente` (online-first) y `operador` (también en línea).
 
-Este documento fija el lenguaje visual común. El código vive en `lib/nucleo/ui/`. Las decisiones de librerías están en `docs/decisiones/0009-sistema-visual-y-librerias-ui.md`.
+Este documento fija el lenguaje visual común. El código vive en `lib/nucleo/ui/`. Las decisiones de librerías están en `docs/decisiones/0019-sistema-visual-y-librerias-ui.md`.
 
 ## 1. Principios
 
@@ -104,7 +104,7 @@ Una sola sombra sutil (`ElevacionCampo`): en claro `0 1 2 / 6 %` más `0 4 14 / 
 
 Material Icons redondeados (`Icons.*_rounded` y `_outlined` para el estado inactivo) como base, 24 px por defecto, 28 px en barras de calificación. El estado activo cambia de contorno a relleno. Un ícono solo, sin texto, lleva `tooltip` o `Semantics.label`. El isotipo de la marca se usa únicamente como marca (launcher, encabezado de sesión).
 
-**Íconos dedicados del dominio** (ADR 0028): lo que Material no cubre — la flota de drones Agras (T10 a T50), el tanque de pulverizado, el lote, el cultivo, la batería, el mando RC, la hectárea, el check de equipo y el operador (persona con mando y dron, distintivo de la app del operador) — son SVG propios en `assets/iconos/`, con el mismo trazo (2 px, cuadrícula 24×24) y pintados con `IconoAgrocom`, misma API que `Icon` (`semanticLabel`, `color` de `PaletaCampo`, tamaño de `TamanoIconoCampo`). Son siluetas genéricas por categoría, nunca una copia del isotipo real de un fabricante.
+**Conceptos del dominio.** No hay íconos propios en SVG (ADR 0028, retirada): cada concepto usa siempre el mismo ícono de Material — dron `Icons.flight_rounded`, cultivo `Icons.grass_rounded` y superficie en hectáreas `Icons.crop_square_rounded` —, con el tamaño de `TamanoIconoCampo` (`chico` 18, `estandar` 24, `grande` 32, `destacado` 48; en `tokens_campo.dart`) y el color de `PaletaCampo`. Un ícono junto a un texto que ya lo describe no lleva etiqueta semántica.
 
 ## 7. Motion
 
@@ -154,7 +154,6 @@ Catálogo `*Campo` en `lib/nucleo/ui/componentes/` (un solo import: `componentes
 | `ChipNotaCampo` | Aviso jerarquizado (información, éxito, advertencia, error, solo lectura), en variante chip compacta o banner de ancho completo con acción; cada tipo lleva su propio ícono, nunca solo color. |
 | `mostrarSelectorOpcionesCampo` | Abre una hoja inferior con una lista de opciones de elección única (con la tilde en la elegida) en vez de un diálogo con radios. |
 | `TarjetaNotificacionCampo` | Notificación de la bandeja dentro de la app: ícono del canal, título, cuerpo (dos líneas), cuándo llegó y punto de "no leída"; comparte estilo con el canal nativo vía `CanalNotificacionCampo`. |
-| `IconoAgrocom` | Ícono dedicado del dominio (ver §6); misma API que `Icon`. |
 | `MapaExpandibleCampo` (`lib/nucleo/marketplace/ui/`) | Miniatura de `MapaLote` que al tocarla apila una página con el mapa completo, controles de zoom/recentrado de 48 px y cierre; transición con `TransicionesCampo.modal`. |
 | Botones, tarjetas, badges, campos, listas, banners | Catálogo base (ADR 0008), modo campo. |
 
