@@ -127,4 +127,32 @@ void main() {
       },
     );
   }
+
+  testWidgets('el campo es una píldora en reposo y no un subrayado', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_app(Flavor.cliente, campo));
+    final deco = tester
+        .widget<TextField>(find.byKey(const ValueKey('chat-campo')))
+        .decoration!;
+    expect(deco.enabledBorder, isA<OutlineInputBorder>());
+    expect(deco.focusedBorder, isA<OutlineInputBorder>());
+    expect(
+      tester.getSize(find.byKey(const ValueKey('chat-campo'))).height,
+      greaterThanOrEqualTo(48),
+    );
+  });
+
+  testWidgets('crece con varias líneas a x2 sin desbordar', (tester) async {
+    tester.view.physicalSize = const Size(360, 640);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(_app(Flavor.operador, campo, escala: 2));
+    final reposo = tester.getSize(find.byKey(const ValueKey('chat-campo')));
+    campo.text = 'uno\ndos\ntres\ncuatro\ncinco\nseis';
+    await tester.pump();
+    final lleno = tester.getSize(find.byKey(const ValueKey('chat-campo')));
+    expect(lleno.height, greaterThan(reposo.height));
+    expect(tester.takeException(), isNull);
+  });
 }

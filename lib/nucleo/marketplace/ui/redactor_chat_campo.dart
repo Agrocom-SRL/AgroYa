@@ -49,9 +49,16 @@ class RedactorChatCampo extends StatelessWidget {
         ),
       );
     }
-    const objetivo = BoxConstraints(
-      minWidth: ObjetivoTactilCampo.guantes,
-      minHeight: ObjetivoTactilCampo.guantes,
+    // 48 en el cliente, 56 en el modo campo del operador.
+    final alto = paleta.esCampo
+        ? ObjetivoTactilCampo.guantes
+        : ObjetivoTactilCampo.minimo;
+    final objetivo = BoxConstraints(minWidth: alto, minHeight: alto);
+    // El tema trae bordes de subrayado por estado (`enabledBorder`, ...) que
+    // pesan más que `border`: la píldora los fija todos.
+    OutlineInputBorder pildora(Color color, double ancho) => OutlineInputBorder(
+      borderRadius: BorderRadius.circular(RadioCampo.capsula),
+      borderSide: BorderSide(color: color, width: ancho),
     );
     return SafeArea(
       child: Container(
@@ -62,7 +69,7 @@ class RedactorChatCampo extends StatelessWidget {
           EspaciadoCampo.s,
         ),
         decoration: BoxDecoration(
-          color: paleta.fondo,
+          color: paleta.superficie,
           border: Border(top: BorderSide(color: paleta.borde)),
         ),
         child: Column(
@@ -103,13 +110,18 @@ class RedactorChatCampo extends StatelessWidget {
                     textCapitalization: TextCapitalization.sentences,
                     decoration: InputDecoration(
                       hintText: l10n.chatEscribe,
+                      hintMaxLines: 1,
                       counterText: '',
                       filled: true,
-                      fillColor: paleta.superficie,
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(RadioCampo.capsula),
-                        borderSide: BorderSide(color: paleta.bordeFuerte),
+                      fillColor: paleta.fondo,
+                      isDense: true,
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: EspaciadoCampo.l,
+                        vertical: EspaciadoCampo.m,
                       ),
+                      border: pildora(paleta.bordeFuerte, 1),
+                      enabledBorder: pildora(paleta.bordeFuerte, 1),
+                      focusedBorder: pildora(paleta.acentoTexto, 2),
                     ),
                   ),
                 ),
