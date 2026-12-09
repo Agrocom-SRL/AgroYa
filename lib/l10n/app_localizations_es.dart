@@ -1100,6 +1100,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get accesoCrearCuenta => 'Crear cuenta';
 
   @override
+  String get accesoNoTienesCuenta => '¿No tienes cuenta?';
+
+  @override
   String get accesoComenzar => 'Comenzar';
 
   @override

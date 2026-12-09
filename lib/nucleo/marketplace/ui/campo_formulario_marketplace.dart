@@ -12,6 +12,10 @@ import '../../ui/tokens_campo.dart';
 enum EstiloCampo {
   /// Ícono opcional a la izquierda, etiqueta flotante y línea inferior.
   limpio,
+
+  /// Rótulo pequeño encima y caja de contorno completo (1 px, radio medio),
+  /// con ícono inicial dentro. Es el de las páginas de acceso con ondas.
+  contorno,
 }
 
 /// Molécula «campo» (el único campo de texto de las dos apps): sin caja ni
@@ -307,6 +311,118 @@ class _CampoFormularioMarketplaceState
     );
   }
 
+  Widget _construirContorno(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final paleta = context.paleta;
+    final texto = Theme.of(context).textTheme;
+    final tema = context.temaCampo;
+    final alto = tema.flavor == Flavor.cliente
+        ? ObjetivoTactilCampo.minimo
+        : ObjetivoTactilCampo.guantes;
+    final hayError = _errorLocal || widget.errorServidor != null;
+    final foco = _colorFoco(paleta, tema);
+    final colorIcono = hayError
+        ? paleta.error
+        : (_enfocado ? _colorTextoFoco(paleta, tema) : paleta.textoSecundario);
+    OutlineInputBorder caja(Color color, double ancho) => OutlineInputBorder(
+      borderRadius: BorderRadius.circular(RadioCampo.media),
+      borderSide: BorderSide(color: color, width: ancho),
+    );
+    final etiqueta = widget.opcional
+        ? '${widget.etiqueta} ${l10n.uiOpcional}'
+        : widget.etiqueta;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        ExcludeSemantics(
+          child: Text(
+            etiqueta,
+            style: texto.bodyMedium?.copyWith(
+              color: hayError ? paleta.error : paleta.texto,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ),
+        const SizedBox(height: EspaciadoCampo.s),
+        Semantics(
+          label: etiqueta,
+          child: TextFormField(
+            controller: widget.controller,
+            focusNode: _foco,
+            validator: _validar,
+            enabled: widget.enabled,
+            keyboardType: widget.keyboardType,
+            textInputAction: widget.textInputAction,
+            textCapitalization: widget.textCapitalization,
+            autofillHints: widget.autofillHints,
+            inputFormatters: widget.inputFormatters,
+            obscureText: _oculto,
+            maxLines: widget.obscureText ? 1 : widget.maxLines,
+            enableSuggestions: !widget.obscureText,
+            autocorrect: false,
+            onChanged: widget.onChanged,
+            onFieldSubmitted: widget.onFieldSubmitted,
+            cursorColor: foco,
+            style: texto.bodyLarge?.copyWith(color: paleta.texto),
+            decoration: InputDecoration(
+              constraints: BoxConstraints(minHeight: alto),
+              hintText: widget.marcador,
+              hintStyle: texto.bodyLarge?.copyWith(
+                color: paleta.textoSecundario,
+              ),
+              filled: false,
+              isDense: true,
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: EspaciadoCampo.l,
+                vertical: EspaciadoCampo.m,
+              ),
+              prefixIcon: widget.icono == null
+                  ? null
+                  : ExcludeSemantics(
+                      child: Icon(widget.icono, color: colorIcono),
+                    ),
+              border: caja(paleta.bordeFuerte, 1),
+              enabledBorder: caja(paleta.bordeFuerte, 1),
+              disabledBorder: caja(paleta.borde, 1),
+              focusedBorder: caja(foco, tema.bordeFocoCampo),
+              errorBorder: caja(paleta.error, 1.5),
+              focusedErrorBorder: caja(paleta.error, 2),
+              errorText: widget.errorServidor,
+              errorMaxLines: 3,
+              errorStyle: texto.bodyMedium?.copyWith(
+                color: paleta.error,
+                fontWeight: FontWeight.w600,
+              ),
+              helperText: widget.ayuda,
+              helperMaxLines: 3,
+              helperStyle: texto.bodyMedium?.copyWith(
+                color: paleta.textoSecundario,
+              ),
+              suffixIcon: widget.obscureText
+                  ? IconButton(
+                      tooltip: _oculto
+                          ? l10n.uiMostrarContrasena
+                          : l10n.uiOcultarContrasena,
+                      onPressed: () => setState(() => _oculto = !_oculto),
+                      icon: Icon(
+                        _oculto
+                            ? Icons.visibility_outlined
+                            : Icons.visibility_off_outlined,
+                        color: paleta.textoSecundario,
+                      ),
+                    )
+                  : null,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
   @override
-  Widget build(BuildContext context) => _construirLimpio(context);
+  Widget build(BuildContext context) => switch (widget.estilo) {
+    EstiloCampo.limpio => _construirLimpio(context),
+    EstiloCampo.contorno => _construirContorno(context),
+  };
 }

@@ -31,6 +31,7 @@ import 'package:agroya/operador/acceso/presentation/registro_cubit.dart';
 import 'package:agroya/operador/acceso/presentation/registro_proveedor_pantalla.dart';
 import 'package:agroya/nucleo/auth/presentation/pagina_acceso.dart';
 import 'package:agroya/nucleo/marketplace/ui/campo_formulario_marketplace.dart';
+import 'package:agroya/nucleo/ui/componentes/armazon_ondas_campo.dart';
 import 'package:agroya/nucleo/ui/componentes/barra_acciones_campo.dart';
 import 'package:agroya/nucleo/ui/componentes/encabezado_de_marca.dart';
 import 'package:agroya/nucleo/ui/imagenes_campo.dart';
@@ -637,7 +638,11 @@ void _accesoConFotoDeFondo() {
         testWidgets('$nombre es una página con la marca de su rol, '
             '${modo.name}', (tester) async {
           await _montar(tester, construir(), modo: modo, tamano: _chico);
-          expect(find.byType(PaginaAcceso), findsOneWidget);
+          expect(
+            find.byType(PaginaAcceso).evaluate().length +
+                find.byType(ArmazonOndasCampo).evaluate().length,
+            1,
+          );
           final marca = tester.widget<EncabezadoDeMarca>(
             find.byType(EncabezadoDeMarca),
           );
@@ -652,6 +657,73 @@ void _accesoConFotoDeFondo() {
       final cliente = _estructura(tester);
       await _montar(tester, _puertaOperador(), tamano: _chico);
       expect(_estructura(tester), cliente);
+    });
+
+    testWidgets('el ingreso usa los mismos tamaños de fuente en las dos apps', (
+      tester,
+    ) async {
+      Future<List<double?>> medidas(Widget pantalla) async {
+        await _montar(tester, pantalla, tamano: _chico);
+        double? tam(Finder f) => tester.widget<Text>(f.first).style?.fontSize;
+        final campos = find.byType(CampoFormularioMarketplace);
+        return [
+          tam(find.text('Ingresa a tu cuenta')),
+          tam(
+            find.descendant(
+              of: campos.first,
+              matching: find.text(
+                tester
+                    .widget<CampoFormularioMarketplace>(campos.first)
+                    .etiqueta,
+              ),
+            ),
+          ),
+          tester
+              .widget<EditableText>(
+                find.descendant(
+                  of: campos.first,
+                  matching: find.byType(EditableText),
+                ),
+              )
+              .style
+              .fontSize,
+          DefaultTextStyle.of(
+            tester.element(find.text('Regístrate')),
+          ).style.fontSize,
+        ];
+      }
+
+      final cliente = await medidas(_loginCliente());
+      final operador = await medidas(_puertaOperador());
+      expect(operador, cliente);
+      expect(cliente.whereType<double>().length, 4);
+    });
+
+    testWidgets('el armazón de ondas: el formulario es alcanzable con el '
+        'teclado abierto y con el texto al 200 %', (tester) async {
+      for (final pantalla in [_loginCliente, _puertaOperador]) {
+        await _montar(tester, pantalla(), tamano: _chico, escala: 2);
+        expect(tester.takeException(), isNull);
+        tester.view.viewInsets = const FakeViewPadding(bottom: 300 * 2);
+        addTearDown(tester.view.resetViewInsets);
+        await tester.pump();
+        expect(tester.takeException(), isNull);
+        final contrasena = find.byType(CampoFormularioMarketplace).last;
+        await tester.ensureVisible(contrasena);
+        await tester.pump();
+        expect(
+          tester.getRect(contrasena).bottom,
+          lessThanOrEqualTo(_chico.height - 300 + 1),
+        );
+        tester.view.resetViewInsets();
+      }
+    });
+
+    testWidgets('el ingreso no ofrece redes sociales', (tester) async {
+      await _montar(tester, _loginCliente(), tamano: _chico);
+      for (final red in ['Google', 'Facebook', 'Apple']) {
+        expect(find.textContaining(red), findsNothing);
+      }
     });
 
     testWidgets('la recuperación es simétrica en las dos apps', (tester) async {

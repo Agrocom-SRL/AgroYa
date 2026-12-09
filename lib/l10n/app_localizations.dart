@@ -1892,6 +1892,12 @@ abstract class AppLocalizations {
   /// **'Crear cuenta'**
   String get accesoCrearCuenta;
 
+  /// No description provided for @accesoNoTienesCuenta.
+  ///
+  /// In es, this message translates to:
+  /// **'¿No tienes cuenta?'**
+  String get accesoNoTienesCuenta;
+
   /// No description provided for @accesoComenzar.
   ///
   /// In es, this message translates to:

@@ -281,10 +281,10 @@ void main() {
       expect(find.text('Ingresa a tu cuenta'), findsOneWidget);
       expect(find.byType(EncabezadoDeMarca), findsOneWidget);
       final ancho = tester
-          .getSize(find.byKey(const Key('login-ingresar')))
+          .getSize(find.byKey(const Key('login-usuario')))
           .width;
       expect(ancho, lessThanOrEqualTo(PaginaAcceso.anchoFormulario));
-      final centro = tester.getCenter(find.byKey(const Key('login-ingresar')));
+      final centro = tester.getCenter(find.byKey(const Key('login-usuario')));
       expect(
         centro.dx,
         closeTo(
@@ -292,6 +292,9 @@ void main() {
           1,
         ),
       );
+      // La acción vive en la onda inferior, dentro del mismo ancho máximo.
+      final boton = tester.getRect(find.byKey(const Key('login-ingresar')));
+      expect(boton.right, lessThanOrEqualTo(centro.dx + ancho / 2 + 1));
     },
   );
 
