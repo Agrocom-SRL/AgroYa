@@ -120,7 +120,7 @@ class BurbujaNegociacionCampo extends StatelessWidget {
                       children: [
                         Text(
                           'R$ronda · $autorEtiqueta',
-                          style: TipografiaCampo.etiquetaMono.copyWith(
+                          style: TipografiaCampo.rotulo.copyWith(
                             color: textoApoyo,
                           ),
                         ),

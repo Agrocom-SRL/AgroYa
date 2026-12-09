@@ -231,44 +231,71 @@ abstract final class TipografiaCampo {
     color: ColoresCampo.textoPrincipal,
   );
 
-  // --- Dato técnico (JetBrains Mono) ---
+  // --- Metadatos (Manrope, cifras tabulares) ---
+  //
+  // Líneas con palabras y números mezclados (fechas, periodos, teléfonos,
+  // ubicaciones, subtítulos, motivos, «N de M») van en Manrope: el mono es
+  // solo para la cifra que es el dato protagonista. Las cifras tabulares
+  // evitan que los números bailen.
 
-  /// Label en mayúscula sobre un valor ("USUARIO", "HECTÁREAS"). Quien lo
+  static const List<FontFeature> _tabulares = [FontFeature.tabularFigures()];
+
+  /// Metadato en una línea de tarjeta o cabecera, 13/500.
+  static const TextStyle metadato = TextStyle(
+    fontFamily: _humano,
+    fontWeight: FontWeight.w500,
+    fontSize: 13,
+    fontFeatures: _tabulares,
+  );
+
+  /// Metadato con peso, 17/700 (teléfono, hectáreas · cultivo, valor de fila).
+  static const TextStyle metadatoFuerte = TextStyle(
+    fontFamily: _humano,
+    fontWeight: FontWeight.w700,
+    fontSize: 17,
+    fontFeatures: _tabulares,
+  );
+
+  /// Rótulo en mayúscula sobre un valor («USUARIO», «TUS DATOS»). Quien lo
   /// usa aplica `toUpperCase()` — el estilo no transforma el texto.
-  static final TextStyle etiquetaMono = TextStyle(
-    fontFamily: _mono,
+  static final TextStyle rotulo = TextStyle(
+    fontFamily: _humano,
     fontSize: 11,
     fontWeight: FontWeight.w700,
     letterSpacing: 0.88,
+    fontFeatures: _tabulares,
     color: ColoresCampo.textoPrincipal.withValues(
       alpha: OpacidadesCampo.secundaria,
     ),
   );
 
   /// Dato corto junto a un título (timestamp, subtítulo de encabezado).
-  static final TextStyle datoMono = TextStyle(
-    fontFamily: _mono,
+  static final TextStyle dato = TextStyle(
+    fontFamily: _humano,
     fontSize: 12,
+    fontFeatures: _tabulares,
     color: ColoresCampo.textoPrincipal.withValues(
       alpha: OpacidadesCampo.secundaria,
     ),
   );
 
-  /// Dato mono que pide atención (enlace "3 productos →", acción "VER") —
-  /// mismo cuerpo que [datoMono] en semibold; el color verde es el default,
-  /// un uso de alerta lo cambia con `copyWith`.
-  static const TextStyle datoMonoDestacado = TextStyle(
-    fontFamily: _mono,
+  /// Dato que pide atención (enlace «3 productos →», acción «VER») — mismo
+  /// cuerpo que [dato] en semibold; el color verde es el default, un uso de
+  /// alerta lo cambia con `copyWith`.
+  static const TextStyle datoDestacado = TextStyle(
+    fontFamily: _humano,
     fontSize: 12,
     fontWeight: FontWeight.w600,
+    fontFeatures: _tabulares,
     color: ColoresCampo.acentoHoja,
   );
 
-  /// Nota de varias líneas en mono, atenuada (estado de sync, aclaración).
-  static final TextStyle notaMono = TextStyle(
-    fontFamily: _mono,
+  /// Nota de varias líneas, atenuada (estado de sync, aclaración).
+  static final TextStyle nota = TextStyle(
+    fontFamily: _humano,
     fontSize: 12,
     height: 1.6,
+    fontFeatures: _tabulares,
     color: ColoresCampo.textoPrincipal.withValues(
       alpha: OpacidadesCampo.secundaria,
     ),

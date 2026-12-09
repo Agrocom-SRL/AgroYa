@@ -120,7 +120,7 @@ class TarjetaOfertaCampo extends StatelessWidget {
             child: Text(
               letra,
               textScaler: escala,
-              style: TipografiaCampo.cifraDato.copyWith(
+              style: TipografiaCampo.metadatoFuerte.copyWith(
                 color: paleta.sobreAcentoContenedor,
               ),
             ),

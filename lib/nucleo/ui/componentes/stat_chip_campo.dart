@@ -35,7 +35,7 @@ class StatChipCampo extends StatelessWidget {
           Text(
             etiqueta.toUpperCase(),
             style: TextStyle(
-              fontFamily: 'JetBrains Mono',
+              fontFamily: 'Manrope',
               fontSize: 10,
               letterSpacing: 1.2,
               color: ColoresCampo.textoPrincipal.withValues(alpha: 0.5),
@@ -69,7 +69,7 @@ class StatChipCampo extends StatelessWidget {
             Text(
               notaAlerta!,
               style: const TextStyle(
-                fontFamily: 'JetBrains Mono',
+                fontFamily: 'Manrope',
                 fontSize: 11,
                 fontWeight: FontWeight.w500,
                 color: ColoresCampo.acentoAmbar,

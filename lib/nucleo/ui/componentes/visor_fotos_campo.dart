@@ -159,7 +159,7 @@ class _VisorFotosCampoState extends State<VisorFotosCampo> {
                           l10n.galeriaContador(_actual + 1, total),
                           key: const ValueKey('visor-fotos-contador'),
                           textAlign: TextAlign.center,
-                          style: TipografiaCampo.datoMono.copyWith(
+                          style: TipografiaCampo.dato.copyWith(
                             color: paleta.sobreGrafito,
                             fontWeight: FontWeight.w700,
                           ),

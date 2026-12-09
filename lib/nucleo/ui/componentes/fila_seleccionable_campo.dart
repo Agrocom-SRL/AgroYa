@@ -70,7 +70,7 @@ class FilaSeleccionableCampo extends StatelessWidget {
             maxLines: alLado ? 1 : 3,
             overflow: TextOverflow.ellipsis,
             textAlign: alLado ? TextAlign.end : TextAlign.start,
-            style: TipografiaCampo.cifraSecundaria.copyWith(
+            style: TipografiaCampo.metadato.copyWith(
               color: paleta.textoSecundario,
             ),
           );

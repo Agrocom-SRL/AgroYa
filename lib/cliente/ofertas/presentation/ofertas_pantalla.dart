@@ -1205,7 +1205,7 @@ class _FilaCerrada extends StatelessWidget {
                       FormatoMarketplace.bs(oferta.precioHa),
                       oferta.numero,
                     ),
-                    style: TipografiaCampo.cifraSecundaria.copyWith(
+                    style: TipografiaCampo.metadato.copyWith(
                       color: paleta.textoSecundario,
                     ),
                   ),

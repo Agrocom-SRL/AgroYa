@@ -301,9 +301,7 @@ class _Lista extends StatelessWidget {
           child: Text(
             l10n.propiedadesResumen(propiedades.length, hectareas),
             key: const ValueKey('propiedades-resumen'),
-            style: TipografiaCampo.datoMono.copyWith(
-              color: paleta.textoSecundario,
-            ),
+            style: TipografiaCampo.dato.copyWith(color: paleta.textoSecundario),
           ),
         ),
         const SizedBox(height: EspaciadoCampo.m),

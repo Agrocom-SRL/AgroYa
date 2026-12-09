@@ -253,7 +253,7 @@ class _Resumen extends StatelessWidget {
                   Text(
                     l10n.cuentaMotivo(motivo),
                     key: const Key('verificacion-motivo-cuenta'),
-                    style: TipografiaCampo.cifraSecundaria.copyWith(
+                    style: TipografiaCampo.metadato.copyWith(
                       color: context.paleta.error,
                     ),
                   ),

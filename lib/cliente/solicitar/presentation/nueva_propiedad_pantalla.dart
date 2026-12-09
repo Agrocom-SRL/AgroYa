@@ -627,9 +627,7 @@ class _Coordenadas extends StatelessWidget {
           maxScaleFactor: 1.2,
           child: Text(
             coordenadas,
-            style: TipografiaCampo.datoMono.copyWith(
-              color: paleta.textoSecundario,
-            ),
+            style: TipografiaCampo.dato.copyWith(color: paleta.textoSecundario),
           ),
         ),
       ),

@@ -210,9 +210,7 @@ class _Version extends StatelessWidget {
               ? t.acercaVersionSinBuild(info.version)
               : t.acercaVersion(info.version, info.buildNumber),
           key: const Key('acerca-version'),
-          style: TipografiaCampo.cifraSecundaria.copyWith(
-            color: context.paleta.texto,
-          ),
+          style: TipografiaCampo.metadato.copyWith(color: context.paleta.texto),
         );
       },
     );

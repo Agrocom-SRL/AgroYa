@@ -27,7 +27,7 @@ class PieEntornoCampo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final base = TipografiaCampo.datoMonoDestacado.copyWith(
+    final base = TipografiaCampo.datoDestacado.copyWith(
       fontSize: 11,
       color: ColoresCampo.textoPrincipal.withValues(alpha: 0.45),
     );

@@ -258,7 +258,7 @@ class _Resumen extends StatelessWidget {
                 Text(
                   l10n.documentosResumenAvance(enviados, total),
                   key: const Key('documentos-avance'),
-                  style: TipografiaCampo.cifraSecundaria.copyWith(
+                  style: TipografiaCampo.metadato.copyWith(
                     color: paleta.textoSecundario,
                   ),
                 ),

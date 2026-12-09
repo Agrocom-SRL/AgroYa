@@ -283,7 +283,7 @@ class _TarjetaPublicada extends StatelessWidget {
                         const SizedBox(height: EspaciadoCampo.xs),
                         Text(
                           detalle,
-                          style: TipografiaCampo.cifraSecundaria.copyWith(
+                          style: TipografiaCampo.metadato.copyWith(
                             color: paleta.textoSecundario,
                           ),
                         ),

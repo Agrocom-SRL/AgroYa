@@ -115,7 +115,7 @@ class TarjetaFotoFilaCampo extends StatelessWidget {
                         const SizedBox(height: EspaciadoCampo.xs),
                         Text(
                           dato!,
-                          style: TipografiaCampo.cifraSecundaria.copyWith(
+                          style: TipografiaCampo.metadato.copyWith(
                             color: paleta.textoSecundario,
                           ),
                         ),

@@ -102,7 +102,7 @@ Los tokens viven en `lib/nucleo/ui/`; una pantalla lee `context.paleta` y nunca 
 Archivos: `paleta_campo.dart` (roles por modo y flavor, `PaletaCampo`), `colores_campo.dart` (colores base, del cliente y del modo campo), `tipografia_campo.dart` (`TipografiaCampo`), `tokens_campo.dart` (`EspaciadoCampo`, `RadioCampo`, `ObjetivoTactilCampo`, `ElevacionCampo`, `MovimientoCampo`), `tema_campo.dart` (`AgrocomThemeCampo.construir(modo:, flavor:)` y `TemaCampo`, con las medidas de componentes de cada flavor: `TemaCampo()` para el operador y `TemaCampo.cliente`). Cada app pasa su flavor a `TemaVisualApp`.
 
 ## 4. Tipografía
-- **Manrope** para la UI y **JetBrains Mono** para las cifras, empaquetadas en `assets/fonts/`. Los estilos se llaman `tituloPantalla` (H1), `valorDestacado` (H2), `tituloBloque`, `tituloSeccion`, `cuerpo`, `cuerpoSecundario`, `etiqueta`, `etiquetaMono` (overline), `cifraDisplay`, `cifraGrande`, `cifraMedia` y `cifraUnidad` en `TipografiaCampo`.
+- **Manrope** para la UI y **JetBrains Mono** para las cifras, empaquetadas en `assets/fonts/`. Los estilos se llaman `tituloPantalla` (H1), `valorDestacado` (H2), `tituloBloque`, `tituloSeccion`, `cuerpo`, `cuerpoSecundario`, `etiqueta`, `rotulo` (overline), `metadato`, `metadatoFuerte`, `dato`, `nota`, `cifraDisplay`, `cifraGrande`, `cifraMedia` y `cifraUnidad` en `TipografiaCampo`.
 
 | Estilo | Tamaño / peso | Extra |
 |---|---|---|
@@ -113,10 +113,12 @@ Archivos: `paleta_campo.dart` (roles por modo y flavor, `PaletaCampo`), `colores
 | Cuerpo | 15/500 | interlineado 1.5 |
 | Cuerpo chico | 14 | |
 | Etiqueta | 12/700 | |
-| Overline | Mono 11/700 | +0.08em, mayúsculas |
+| Overline (`rotulo`) | 11/700 | +0.08em, mayúsculas |
 | Número en tarjeta | Mono 20–26/700 | unidad en 12–14 |
 
-Escala del cliente (sin color: lo pone la paleta): `saludo` 24/800, `tituloPagina` 20/800, `tituloSeccion` 17/800 (título de tarjeta), `botonPrincipal` 17/800, `etiquetaCampo` 14/700, `ayuda` 13/500, `minimo` 12/600, `cifraHeroe` mono 36/700, `cifraDato` mono 17/700, `cifraSecundaria` mono 13/500 y `cifraContador` mono 12/700.
+Escala del cliente (sin color: lo pone la paleta): `saludo` 24/800, `tituloPagina` 20/800, `tituloSeccion` 17/800 (título de tarjeta), `botonPrincipal` 17/800, `etiquetaCampo` 14/700, `ayuda` 13/500, `minimo` 12/600, `cifraHeroe` mono 36/700, `cifraDato` mono 17/700, `cifraSecundaria` mono 13/500 y `cifraContador` mono 12/700 (solo para cifras sueltas, dentro de `CifraCampo` o de un contador), más `metadato` 13/500 y `metadatoFuerte` 17/700 en Manrope con cifras tabulares para las líneas con palabras y números mezclados.
+
+**Regla del mono:** JetBrains Mono es solo para una cifra que es el dato protagonista (montos, precios, contadores grandes, con su unidad pegada). Todo lo demás va en Manrope aunque lleve números: metadatos como «85,5 ha · Maíz», fechas, periodos, teléfonos, ubicaciones, subtítulos de cabecera, motivos, «N de M», rótulos y fechas de grupo del chat. Esos estilos (`metadato`, `metadatoFuerte`, `rotulo`, `dato`, `datoDestacado`, `nota`) llevan `FontFeature.tabularFigures()` para que los números no bailen. En «Trabajo en marcha» el valor de cada fila va en Manrope seminegrita y solo «Monto acordado» conserva la cifra en mono.
 
 - Formato numérico: separador de miles con punto (Bs 7.680) y decimal con coma (★ 4,9).
 

@@ -357,7 +357,7 @@ class _FilaDato extends StatelessWidget {
                   Text(
                     dato.valor,
                     style: dato.cifra
-                        ? TipografiaCampo.cifraDato.copyWith(
+                        ? TipografiaCampo.metadatoFuerte.copyWith(
                             color: paleta.texto,
                           )
                         : TipografiaCampo.cuerpo.copyWith(

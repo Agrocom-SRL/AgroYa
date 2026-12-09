@@ -468,7 +468,7 @@ class _HojaDocumentoState extends State<_HojaDocumento> {
             desde == null
                 ? l10n.registroLegalVersionSinFecha(doc.version)
                 : l10n.registroLegalVersion(doc.version, _fecha(desde)),
-            style: TipografiaCampo.cifraSecundaria.copyWith(
+            style: TipografiaCampo.metadato.copyWith(
               color: paleta.textoSecundario,
             ),
           ),
@@ -489,9 +489,7 @@ class _HojaDocumentoState extends State<_HojaDocumento> {
               child: SelectableText(
                 doc.url,
                 key: const Key('registro-legal-url'),
-                style: TipografiaCampo.cifraSecundaria.copyWith(
-                  color: paleta.texto,
-                ),
+                style: TipografiaCampo.metadato.copyWith(color: paleta.texto),
               ),
             ),
           ),

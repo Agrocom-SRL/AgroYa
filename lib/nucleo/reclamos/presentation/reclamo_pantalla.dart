@@ -524,7 +524,7 @@ class _Resolucion extends StatelessWidget {
                 FormatoMarketplace.bs(resolucion.montoReembolso),
               ),
               key: const Key('reclamo-reembolso'),
-              style: TipografiaCampo.datoMono.copyWith(color: paleta.texto),
+              style: TipografiaCampo.dato.copyWith(color: paleta.texto),
             ),
           ],
           if (resolucion.motivo.trim().isNotEmpty) ...[

@@ -173,10 +173,10 @@ class CabeceraVerdeCampo extends StatelessWidget {
               Text(
                 dato!,
                 style: etiquetaDato == null
-                    ? TipografiaCampo.cifraSecundaria.copyWith(
+                    ? TipografiaCampo.metadato.copyWith(
                         color: paleta.sobreCabeceraSecundario,
                       )
-                    : TipografiaCampo.cifraDato.copyWith(
+                    : TipografiaCampo.metadatoFuerte.copyWith(
                         color: paleta.sobreCabecera,
                       ),
               ),
@@ -212,7 +212,7 @@ class CabeceraVerdeCampo extends StatelessWidget {
             subtitulo!,
             maxLines: compacta ? 1 : null,
             overflow: compacta ? TextOverflow.ellipsis : null,
-            style: TipografiaCampo.cifraSecundaria.copyWith(
+            style: TipografiaCampo.metadato.copyWith(
               color: paleta.sobreCabeceraSecundario,
             ),
           ),

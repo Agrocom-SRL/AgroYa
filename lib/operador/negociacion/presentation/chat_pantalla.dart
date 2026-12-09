@@ -281,7 +281,7 @@ class _SeparadorDia extends StatelessWidget {
       child: Center(
         child: Text(
           texto,
-          style: TipografiaCampo.etiquetaMono.copyWith(
+          style: TipografiaCampo.rotulo.copyWith(
             color: context.paleta.textoSecundario,
           ),
         ),
