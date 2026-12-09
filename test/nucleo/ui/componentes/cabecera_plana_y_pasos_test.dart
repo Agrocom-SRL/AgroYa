@@ -1,6 +1,7 @@
 import 'package:agroya/l10n/app_localizations.dart';
 import 'package:agroya/nucleo/flavor.dart';
 import 'package:agroya/nucleo/ui/componentes/componentes_campo.dart';
+import 'package:agroya/nucleo/ui/paleta_campo.dart';
 import 'package:agroya/nucleo/ui/tema_campo.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -81,11 +82,14 @@ void main() {
         ancho: 400,
       ),
     );
-    Color? color() => tester
-        .widget<AnimatedContainer>(
-          find.byKey(const ValueKey('separador-cabecera-plana')),
-        )
-        .color;
+    Color? color() =>
+        (tester
+                    .widget<AnimatedContainer>(
+                      find.byKey(const ValueKey('separador-cabecera-plana')),
+                    )
+                    .decoration!
+                as BoxDecoration)
+            .color;
     expect(color()!.a, 0);
     await tester.drag(find.byType(ListView), const Offset(0, -200));
     await tester.pumpAndSettle();
