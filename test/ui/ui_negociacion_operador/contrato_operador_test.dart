@@ -212,9 +212,7 @@ void main() {
       await abrirPantalla(tester);
       await tester.tap(find.bySemanticsLabel('4 estrellas'));
       await tester.pump();
-      await tester.tap(
-        find.byKey(const ValueKey('etiqueta-puntualidad')),
-      );
+      await tester.tap(find.byKey(const ValueKey('etiqueta-puntualidad')));
       await tester.enterText(
         find.byKey(const ValueKey('comentario-calificacion')),
         'Todo claro',
