@@ -61,6 +61,31 @@ void main() {
       expect(recibidos[1].esMensaje, isTrue);
     });
 
+    test('evento avisos.retirados llega al bus y avisa a la bandeja', () async {
+      final retirados = <int>[];
+      var bandejas = 0;
+      bus.avisosRetirados.listen(retirados.add);
+      bus.bandejaCambio.listen((_) => bandejas++);
+      await puente.iniciar();
+      canal.emitir(
+        const EventoEnVivo(
+          canal: 'private-usuario.7',
+          evento: 'avisos.retirados',
+          datos: {'solicitud_id': 42, 'ocurrido_en': '2026-12-08T15:04:05Z'},
+        ),
+      );
+      canal.emitir(
+        const EventoEnVivo(
+          canal: 'private-usuario.7',
+          evento: 'avisos.retirados',
+          datos: {'ocurrido_en': 'x'},
+        ),
+      );
+      await Future<void>.delayed(Duration.zero);
+      expect(retirados, [42]);
+      expect(bandejas, 1);
+    });
+
     test(
       'si el id falló al iniciar, se reintenta al volver a primer plano',
       () async {
