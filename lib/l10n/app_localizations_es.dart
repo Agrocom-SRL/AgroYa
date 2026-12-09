@@ -378,12 +378,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get nuevaPropiedadMunicipioEjemplo => 'Cuatro Cañadas';
 
   @override
-  String get nuevaPropiedadComunidad => 'Comunidad';
-
-  @override
-  String get nuevaPropiedadComunidadEjemplo => 'Los Álamos';
-
-  @override
   String get nuevaPropiedadUbicacionCargando =>
       'Cargando departamentos y provincias…';
 

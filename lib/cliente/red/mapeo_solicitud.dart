@@ -152,13 +152,12 @@ abstract final class MapeoSolicitud {
       if (referencias != null && referencias.isNotEmpty)
         'referencias_acceso': referencias,
       if (limpieza != null) 'limpieza': MapeoCatalogo.limpieza(limpieza),
-      // Dónde queda: códigos del catálogo y texto libre. Municipio y
-      // comunidad viajan siempre (vacíos como `null`) para que al corregir
-      // un terreno se pueda borrarlos.
+      // Dónde queda: códigos del catálogo y texto libre. El municipio
+      // viaja siempre (vacío como `null`) para que al corregir un terreno
+      // se pueda borrarlo.
       'departamento_codigo': ?lote.lugar.departamentoCodigo,
       'provincia_codigo': ?lote.lugar.provinciaCodigo,
       'municipio': _vacioANulo(lote.lugar.municipio),
-      'comunidad': _vacioANulo(lote.lugar.comunidad),
     };
   }
 
@@ -196,7 +195,6 @@ abstract final class MapeoSolicitud {
         departamentoCodigo: _texto(terreno['departamento_codigo']),
         provinciaCodigo: _texto(terreno['provincia_codigo']),
         municipio: _texto(terreno['municipio']),
-        comunidad: _texto(terreno['comunidad']),
       ),
     );
   }

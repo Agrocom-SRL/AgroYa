@@ -1,5 +1,5 @@
 // Ubicación de la propiedad: departamento y provincia obligatorios, municipio
-// y comunidad libres. Cubit, pantalla (nueva y edición), catálogo caído y
+// libre. Cubit, pantalla (nueva y edición), catálogo caído y
 // rechazo `422`.
 
 import 'dart:async';
@@ -143,14 +143,12 @@ void main() {
       c
         ..elegirDepartamento('07')
         ..elegirProvincia('0711')
-        ..cambiarMunicipio(' Cuatro Cañadas ')
-        ..cambiarComunidad('');
+        ..cambiarMunicipio(' Cuatro Cañadas ');
       await c.enviar();
       final lugar = enviada!.lote.lugar;
       expect(lugar.departamentoCodigo, '07');
       expect(lugar.provinciaCodigo, '0711');
       expect(lugar.municipio, 'Cuatro Cañadas');
-      expect(lugar.comunidad, isNull);
       expect(
         enviada!.lote.ubicacion,
         'Cuatro Cañadas · Ñuflo de Chávez, Santa Cruz',
@@ -169,7 +167,6 @@ void main() {
           departamentoCodigo: '07',
           provinciaCodigo: '0702',
           municipio: 'Warnes',
-          comunidad: 'Los Álamos',
         ),
       );
       final c = _formulario(editar: Propiedad(lote: lote));
@@ -177,7 +174,6 @@ void main() {
       expect(c.state.departamentoCodigo, '07');
       expect(c.state.provinciaCodigo, '0702');
       expect(c.state.municipio, 'Warnes');
-      expect(c.state.comunidad, 'Los Álamos');
       expect(c.state.completa, isTrue);
     });
 
@@ -298,7 +294,7 @@ void main() {
       expect(find.text('Elige'), findsWidgets);
     });
 
-    testWidgets('guarda con departamento, provincia, municipio y comunidad', (
+    testWidgets('guarda con departamento, provincia y municipio', (
       tester,
     ) async {
       final repo = PropiedadesControladas();
@@ -312,7 +308,6 @@ void main() {
       await elegirUbicacionPropiedad(tester);
       await tester.ensureVisible(_texto('propiedad-municipio'));
       await tester.enterText(_texto('propiedad-municipio'), 'Cuatro Cañadas');
-      await tester.enterText(_texto('propiedad-comunidad'), 'Los Álamos');
       await tester.ensureVisible(
         find.byKey(const ValueKey('propiedad-guardar')),
       );
@@ -322,7 +317,6 @@ void main() {
       expect(lugar.departamentoCodigo, '07');
       expect(lugar.provinciaCodigo, '0711');
       expect(lugar.municipio, 'Cuatro Cañadas');
-      expect(lugar.comunidad, 'Los Álamos');
     });
 
     testWidgets('al editar muestra la ubicación que trae el terreno', (

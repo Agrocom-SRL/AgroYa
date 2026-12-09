@@ -124,8 +124,6 @@
   "nuevaPropiedadFaltaProvincia": "Elige la provincia.",
   "nuevaPropiedadMunicipio": "Municipio",
   "nuevaPropiedadMunicipioEjemplo": "Cuatro Cañadas",
-  "nuevaPropiedadComunidad": "Comunidad",
-  "nuevaPropiedadComunidadEjemplo": "Los Álamos",
   "nuevaPropiedadUbicacionCargando": "Cargando departamentos y provincias…",
   "nuevaPropiedadUbicacionError": "No pudimos cargar los departamentos y provincias. Revisa tu conexión y vuelve a intentarlo: sin la ubicación no se puede guardar la propiedad.",
   "nuevaPropiedadUbicacionReintentar": "Reintentar",

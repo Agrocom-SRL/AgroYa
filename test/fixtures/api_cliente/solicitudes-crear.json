@@ -71,7 +71,6 @@
                 "departamento_codigo": null,
                 "provincia_codigo": null,
                 "municipio": null,
-                "comunidad": null,
                 "contacto": {
                     "id": 2,
                     "nombre": "Mario Suárez Rojas",
@@ -93,8 +92,7 @@
                     "distancia_hacienda_km": null,
                     "departamento_codigo": "07",
                     "provincia_codigo": "0702",
-                    "municipio": "Warnes",
-                    "comunidad": "Los Álamos"
+                    "municipio": "Warnes"
                 },
                 "historial": [
                     {

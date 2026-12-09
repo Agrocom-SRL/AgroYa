@@ -108,7 +108,6 @@ class _VistaState extends State<_Vista> with SingleTickerProviderStateMixin {
   final _hectareas = TextEditingController();
   final _accesos = TextEditingController();
   final _municipio = TextEditingController();
-  final _comunidad = TextEditingController();
   final _lista = ScrollController();
 
   /// 0 = paso 1 (mapa), 1 = paso 2 (datos): conduce el cambio de página.
@@ -132,7 +131,6 @@ class _VistaState extends State<_Vista> with SingleTickerProviderStateMixin {
       _hectareas.text = e.hectareas;
       _accesos.text = e.accesos;
       _municipio.text = e.municipio;
-      _comunidad.text = e.comunidad;
     }
   }
 
@@ -147,7 +145,6 @@ class _VistaState extends State<_Vista> with SingleTickerProviderStateMixin {
     _hectareas.dispose();
     _accesos.dispose();
     _municipio.dispose();
-    _comunidad.dispose();
     super.dispose();
   }
 
@@ -174,7 +171,6 @@ class _VistaState extends State<_Vista> with SingleTickerProviderStateMixin {
       e.departamentoCodigo != _base.departamentoCodigo ||
       e.provinciaCodigo != _base.provinciaCodigo ||
       e.municipio != _base.municipio ||
-      e.comunidad != _base.comunidad ||
       e.ubicacion != _base.ubicacion;
 
   bool _hayDatos(NuevaPropiedadEstado e) =>
@@ -183,8 +179,7 @@ class _VistaState extends State<_Vista> with SingleTickerProviderStateMixin {
       e.cultivo != null ||
       e.accesos.trim().isNotEmpty ||
       e.departamentoCodigo != null ||
-      e.municipio.trim().isNotEmpty ||
-      e.comunidad.trim().isNotEmpty;
+      e.municipio.trim().isNotEmpty;
 
   /// Volver: del paso 2 al 1; del paso 1, salir (confirmando si ya hay algo
   /// escrito).
@@ -315,7 +310,7 @@ class _VistaState extends State<_Vista> with SingleTickerProviderStateMixin {
     if (elegido != null) cubit.elegirProvincia(elegido);
   }
 
-  /// Departamento y provincia (obligatorios) con municipio y comunidad
+  /// Departamento y provincia (obligatorios) con municipio
   /// (texto libre): dónde queda la propiedad. Mientras el catálogo carga o
   /// si falla, en su lugar va el estado con su salida.
   List<Widget> _ubicacion(
@@ -387,19 +382,6 @@ class _VistaState extends State<_Vista> with SingleTickerProviderStateMixin {
         inputFormatters: [LengthLimitingTextInputFormatter(100)],
         onChanged: cubit.cambiarMunicipio,
         errorServidor: estado.errores[CampoPropiedad.municipio],
-      ),
-      const SizedBox(height: EspaciadoCampo.l),
-      CampoFormularioMarketplace(
-        key: const ValueKey('propiedad-comunidad'),
-        etiqueta: l10n.nuevaPropiedadComunidad,
-        opcional: true,
-        controller: _comunidad,
-        marcador: l10n.nuevaPropiedadComunidadEjemplo,
-        textCapitalization: TextCapitalization.words,
-        textInputAction: TextInputAction.next,
-        inputFormatters: [LengthLimitingTextInputFormatter(100)],
-        onChanged: cubit.cambiarComunidad,
-        errorServidor: estado.errores[CampoPropiedad.comunidad],
       ),
     ];
   }

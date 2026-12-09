@@ -138,10 +138,10 @@ void main() {
       ]) {
         expect(cuerpo[campo], esperado[campo], reason: campo);
       }
-      // Municipio y comunidad viajan siempre: vacíos, como `null`.
+      // El municipio viaja siempre (vacío, como `null`); no hay comunidad.
       expect(cuerpo.containsKey('municipio'), isTrue);
       expect(cuerpo['municipio'], isNull);
-      expect(cuerpo['comunidad'], isNull);
+      expect(cuerpo.containsKey('comunidad'), isFalse);
       expect(
         Decimal.parse(cuerpo['hectareas'] as String),
         Decimal.parse(esperado['hectareas'] as String),
@@ -208,12 +208,11 @@ void main() {
           departamentoCodigo: '07',
           provinciaCodigo: '0702',
           municipio: ' Warnes ',
-          comunidad: 'Los Álamos',
         ),
       ),
     );
 
-    test('crear y editar envían códigos, municipio y comunidad', () async {
+    test('crear y editar envían códigos y municipio, sin comunidad', () async {
       red.servidor
         ..responder(
           'POST',
@@ -236,36 +235,38 @@ void main() {
         expect(c['departamento_codigo'], '07');
         expect(c['provincia_codigo'], '0702');
         expect(c['municipio'], 'Warnes');
-        expect(c['comunidad'], 'Los Álamos');
+        expect(c.containsKey('comunidad'), isFalse);
       }
     });
 
-    test('lee la ubicación del terreno con sus nombres del catálogo', () async {
-      red.servidor
-        ..responder(
-          'GET',
-          '/api/terrenos/10',
-          cuerpo: {
-            'terreno': {
-              ...(_respuesta('terrenos-crear-punto')['terreno'] as Map)
-                  .cast<String, dynamic>(),
-              'municipio': 'Warnes',
-              'comunidad': 'Los Álamos',
+    test(
+      'lee la ubicación del terreno con sus nombres del catálogo e ignora la comunidad de un servidor viejo',
+      () async {
+        red.servidor
+          ..responder(
+            'GET',
+            '/api/terrenos/10',
+            cuerpo: {
+              'terreno': {
+                ...(_respuesta('terrenos-crear-punto')['terreno'] as Map)
+                    .cast<String, dynamic>(),
+                'municipio': 'Warnes',
+                'comunidad': 'Los Álamos',
+              },
             },
-          },
-        )
-        ..responder(
-          'GET',
-          '/api/catalogos/ubicaciones',
-          cuerpo: ubicacionesJson,
-        );
-      final p = await repo.propiedad('10');
-      expect(p.lote.lugar.departamentoCodigo, '07');
-      expect(p.lote.lugar.provinciaCodigo, '0702');
-      expect(p.lote.lugar.municipio, 'Warnes');
-      expect(p.lote.lugar.comunidad, 'Los Álamos');
-      expect(p.lote.ubicacion, 'Warnes · Warnes, Santa Cruz');
-    });
+          )
+          ..responder(
+            'GET',
+            '/api/catalogos/ubicaciones',
+            cuerpo: ubicacionesJson,
+          );
+        final p = await repo.propiedad('10');
+        expect(p.lote.lugar.departamentoCodigo, '07');
+        expect(p.lote.lugar.provinciaCodigo, '0702');
+        expect(p.lote.lugar.municipio, 'Warnes');
+        expect(p.lote.ubicacion, 'Warnes · Warnes, Santa Cruz');
+      },
+    );
 
     test('el 422 de departamento y provincia va por campo', () async {
       red.servidor.responder(

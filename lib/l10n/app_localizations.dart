@@ -730,18 +730,6 @@ abstract class AppLocalizations {
   /// **'Cuatro Cañadas'**
   String get nuevaPropiedadMunicipioEjemplo;
 
-  /// No description provided for @nuevaPropiedadComunidad.
-  ///
-  /// In es, this message translates to:
-  /// **'Comunidad'**
-  String get nuevaPropiedadComunidad;
-
-  /// No description provided for @nuevaPropiedadComunidadEjemplo.
-  ///
-  /// In es, this message translates to:
-  /// **'Los Álamos'**
-  String get nuevaPropiedadComunidadEjemplo;
-
   /// No description provided for @nuevaPropiedadUbicacionCargando.
   ///
   /// In es, this message translates to:
