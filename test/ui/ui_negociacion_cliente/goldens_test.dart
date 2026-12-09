@@ -510,13 +510,12 @@ void main() {
     });
 
     unica('seguimiento_terminado', (tester, v) async {
-      await abrir(
-        tester,
-        almacenDePrueba(),
-        _seguimiento('4103'),
-        v,
-        conFotos: true,
+      // Ya calificado: si no, la calificación reemplaza al trabajo.
+      final almacen = almacenDePrueba();
+      almacen.reemplazar(
+        almacen.porId('4103')!.copiarCon(puntajeDelCliente: 4),
       );
+      await abrir(tester, almacen, _seguimiento('4103'), v, conFotos: true);
     });
 
     unica('seguimiento_rescindido_por_el_operador', (tester, v) async {

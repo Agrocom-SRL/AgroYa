@@ -3807,6 +3807,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get contratoCalificarEnviar => 'Enviar calificación';
 
   @override
+  String get contratoCalificarVerTrabajo => 'Ver el trabajo';
+
+  @override
   String get contratoCalificarReintentar => 'Reintentar';
 
   @override

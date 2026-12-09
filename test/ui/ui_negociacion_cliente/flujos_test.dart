@@ -1131,18 +1131,28 @@ void main() {
       expect(almacen.porId('4102')!.estado, EstadoSolicitud.enEjecucion);
     });
 
-    testWidgets('terminada: sin acciones y con «Calificar al operador»', (
+    testWidgets('terminada y por calificar: la calificación reemplaza al '
+        'trabajo', (tester) async {
+      await abrir(tester, '4103');
+      expect(find.byType(CalificarPagina), findsOneWidget);
+      expect(
+        find.byType(SeguimientoPantalla, skipOffstage: false),
+        findsNothing,
+      );
+    });
+
+    testWidgets('terminada y ya calificada: sin acciones ni «Calificar»', (
       tester,
     ) async {
-      await abrir(tester, '4103');
-      // Terminado y por calificar: la calificación se abre sola; «atrás»
-      // deja en el trabajo terminado.
-      expect(find.byType(CalificarPagina), findsOneWidget);
-      Navigator.of(tester.element(find.byType(CalificarPagina))).pop();
-      await asentar(tester, veces: 8);
+      final almacen = almacenDePrueba();
+      almacen.reemplazar(
+        almacen.porId('4103')!.copiarCon(puntajeDelCliente: 4),
+      );
+      await abrir(tester, '4103', existente: almacen);
+      expect(find.byType(CalificarPagina), findsNothing);
       expect(find.byKey(const ValueKey('trabajo-terminado')), findsNothing);
       expect(find.byKey(const ValueKey('rescindir-contrato')), findsNothing);
-      expect(find.byKey(const ValueKey('calificar-operador')), findsOneWidget);
+      expect(find.byKey(const ValueKey('calificar-operador')), findsNothing);
       expect(
         find.byKey(const ValueKey('seguimiento-precio-final')),
         findsNothing,

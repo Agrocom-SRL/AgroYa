@@ -12,11 +12,13 @@ class CalificarClientePantalla extends StatelessWidget {
   const CalificarClientePantalla({
     required this.solicitudId,
     this.alCalificar,
+    this.alVerTrabajo,
     super.key,
   });
 
   final int solicitudId;
   final VoidCallback? alCalificar;
+  final VoidCallback? alVerTrabajo;
 
   @override
   Widget build(BuildContext context) => CalificarPagina(
@@ -26,6 +28,7 @@ class CalificarClientePantalla extends StatelessWidget {
     ),
     titulo: AppLocalizations.of(context).contratoCalificarCliente,
     alCalificar: alCalificar,
+    alVerTrabajo: alVerTrabajo,
   );
 }
 

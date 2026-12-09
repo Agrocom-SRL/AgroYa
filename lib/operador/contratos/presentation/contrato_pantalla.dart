@@ -31,9 +31,17 @@ import 'package:agroya/operador/contratos/presentation/contratos_pantalla.dart';
 /// contrato y, al final, calificar al cliente. Rescindir y calificar son
 /// llamadas en línea con confirmación del servidor.
 class ContratoPantalla extends StatefulWidget {
-  const ContratoPantalla({required this.contrato, super.key});
+  const ContratoPantalla({
+    required this.contrato,
+    this.calificacionOfrecida = false,
+    super.key,
+  });
 
   final Contrato contrato;
+
+  /// La calificación ya se ofreció y la persona eligió ver el trabajo: no
+  /// vuelve a abrirse sola.
+  final bool calificacionOfrecida;
 
   @override
   State<ContratoPantalla> createState() => _ContratoPantallaState();
@@ -46,7 +54,7 @@ class _ContratoPantallaState extends State<ContratoPantalla> {
   );
 
   /// La calificación se ofrece sola una vez por sesión de pantalla.
-  bool _calificacionOfrecida = false;
+  late bool _calificacionOfrecida = widget.calificacionOfrecida;
 
   @override
   void initState() {
@@ -62,7 +70,8 @@ class _ContratoPantallaState extends State<ContratoPantalla> {
 
   /// Si el trabajo ya terminó y el servidor deja calificar al cliente, abre
   /// la calificación (una sola vez, solo si esta es la ruta visible: no
-  /// encima de un diálogo ni de otra pantalla). «Atrás» deja en el trabajo.
+  /// encima de un diálogo ni de otra pantalla). La calificación reemplaza al
+  /// trabajo (no se apilan); «atrás» vuelve a la lista.
   void _ofrecerCalificar() {
     if (!mounted || _calificacionOfrecida) return;
     if (_contrato.estado != EstadoContrato.finalizado ||
@@ -71,12 +80,21 @@ class _ContratoPantallaState extends State<ContratoPantalla> {
     }
     if (ModalRoute.of(context)?.isCurrent != true) return;
     _calificacionOfrecida = true;
+    final trabajo = _contrato;
     unawaited(
-      Navigator.of(context).push<void>(
+      Navigator.of(context).pushReplacement<void, void>(
         MaterialPageRoute<void>(
-          builder: (_) => CalificarClientePantalla(
+          builder: (contextoPagina) => CalificarClientePantalla(
             solicitudId: _acciones.solicitudId,
-            alCalificar: _acciones.calificacionRegistrada,
+            // La salida al trabajo (monto y reclamo) sin calificar todavía.
+            alVerTrabajo: () => Navigator.of(contextoPagina).pushReplacement(
+              MaterialPageRoute<void>(
+                builder: (_) => ContratoPantalla(
+                  contrato: trabajo,
+                  calificacionOfrecida: true,
+                ),
+              ),
+            ),
           ),
         ),
       ),

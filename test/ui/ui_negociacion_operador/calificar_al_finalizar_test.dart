@@ -1,5 +1,5 @@
 // Cuando el trabajo que el operador tiene abierto pasa a finalizado y el
-// servidor deja calificar al cliente, la app abre sola la calificación, una
+// servidor deja calificar al cliente, la calificación reemplaza al trabajo, una
 // sola vez; si no puede calificar, solo actualiza la pantalla.
 
 import 'package:agroya/nucleo/notificaciones/domain/bus_de_cambios.dart';
@@ -58,29 +58,31 @@ void main() {
     return repo;
   }
 
-  Future<void> cambio(WidgetTester tester) async {
-    bus.publicarCambio(10, fuente: FuenteDeCambio.consulta);
+  Future<void> cambio(
+    WidgetTester tester, {
+    FuenteDeCambio fuente = FuenteDeCambio.consulta,
+  }) async {
+    bus.publicarCambio(10, fuente: fuente);
     await tester.pump(const Duration(seconds: 1));
     await tester.pump(const Duration(milliseconds: 400));
   }
 
-  testWidgets('pasa a finalizado y se puede calificar: abre la calificación '
-      'una sola vez', (tester) async {
+  testWidgets('mirando el trabajo que pasa a finalizado: la calificación lo '
+      'reemplaza, una sola vez aunque el cambio llegue por socket y por push', (
+    tester,
+  ) async {
     final repo = await abrir(tester, puedeCalificar: true);
     expect(find.byType(CalificarClientePantalla), findsNothing);
 
     repo.terminado = true;
+    await cambio(tester, fuente: FuenteDeCambio.socket);
+    await cambio(tester, fuente: FuenteDeCambio.push);
+    expect(find.byType(CalificarClientePantalla), findsOneWidget);
+    // No se apilan: el trabajo ya no está debajo.
+    expect(find.byType(ContratoPantalla, skipOffstage: false), findsNothing);
+
     await cambio(tester);
     expect(find.byType(CalificarClientePantalla), findsOneWidget);
-
-    // «Atrás» deja en el trabajo y otra recarga no la vuelve a abrir.
-    Navigator.of(tester.element(find.byType(CalificarClientePantalla))).pop();
-    await tester.pump(const Duration(seconds: 1));
-    await tester.pump(const Duration(seconds: 1));
-    expect(find.byType(CalificarClientePantalla), findsNothing);
-    expect(find.byType(ContratoPantalla), findsOneWidget);
-    await cambio(tester);
-    expect(find.byType(CalificarClientePantalla), findsNothing);
   });
 
   testWidgets('pasa a finalizado sin poder calificar: solo se actualiza', (
@@ -91,5 +93,27 @@ void main() {
     await cambio(tester);
     expect(find.byType(CalificarClientePantalla), findsNothing);
     expect(find.text('Trabajo finalizado'), findsOneWidget);
+  });
+
+  testWidgets('sin calificar, «Ver el trabajo» lleva al trabajo terminado con '
+      'el reclamo y no vuelve a abrir la calificación', (tester) async {
+    final repo = await abrir(tester, puedeCalificar: true);
+    repo.terminado = true;
+    await cambio(tester);
+    expect(find.byType(CalificarClientePantalla), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('calificar-ver-trabajo')));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.byType(CalificarClientePantalla), findsNothing);
+    expect(find.byType(ContratoPantalla), findsOneWidget);
+    expect(find.text('Trabajo finalizado'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.byKey(const ValueKey('reclamo-entrada')),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.byKey(const ValueKey('reclamo-entrada')), findsOneWidget);
   });
 }

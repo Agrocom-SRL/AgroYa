@@ -6218,6 +6218,12 @@ abstract class AppLocalizations {
   /// **'Enviar calificación'**
   String get contratoCalificarEnviar;
 
+  /// No description provided for @contratoCalificarVerTrabajo.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver el trabajo'**
+  String get contratoCalificarVerTrabajo;
+
   /// No description provided for @contratoCalificarReintentar.
   ///
   /// In es, this message translates to:
