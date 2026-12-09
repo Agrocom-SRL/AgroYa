@@ -9347,6 +9347,30 @@ abstract class AppLocalizations {
   /// **'No pudimos abrir la solicitud. Revisa tu conexión y vuelve a intentarlo.'**
   String get alarmaNoSePudoAbrir;
 
+  /// No description provided for @avisoCalificarTerminado.
+  ///
+  /// In es, this message translates to:
+  /// **'Trabajo terminado'**
+  String get avisoCalificarTerminado;
+
+  /// No description provided for @avisoCalificarRescindido.
+  ///
+  /// In es, this message translates to:
+  /// **'Trabajo rescindido'**
+  String get avisoCalificarRescindido;
+
+  /// No description provided for @avisoCalificarAccion.
+  ///
+  /// In es, this message translates to:
+  /// **'Calificar'**
+  String get avisoCalificarAccion;
+
+  /// No description provided for @avisoCalificarSemantica.
+  ///
+  /// In es, this message translates to:
+  /// **'Trabajo por calificar'**
+  String get avisoCalificarSemantica;
+
   /// No description provided for @alertaVer.
   ///
   /// In es, this message translates to:

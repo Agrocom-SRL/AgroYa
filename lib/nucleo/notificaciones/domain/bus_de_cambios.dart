@@ -44,6 +44,27 @@ class BusDeCambios {
   /// parte refresca la pantalla en vez de avisar.
   final negociacionAbierta = ValueNotifier<int?>(null);
 
+  final _trabajosAbiertos = <int, int>{};
+
+  /// Marca que una pantalla del trabajo de [solicitudId] (el seguimiento o su
+  /// calificación) está en pantalla. Se cuenta por pantalla: al reemplazar una
+  /// por otra el trabajo sigue marcado.
+  void abrirTrabajo(int solicitudId) =>
+      _trabajosAbiertos.update(solicitudId, (n) => n + 1, ifAbsent: () => 1);
+
+  void cerrarTrabajo(int solicitudId) {
+    final n = (_trabajosAbiertos[solicitudId] ?? 1) - 1;
+    if (n <= 0) {
+      _trabajosAbiertos.remove(solicitudId);
+    } else {
+      _trabajosAbiertos[solicitudId] = n;
+    }
+  }
+
+  /// Si el trabajo de [solicitudId] se está mirando (o su calificación).
+  bool trabajoAbierto(int solicitudId) =>
+      (_trabajosAbiertos[solicitudId] ?? 0) > 0;
+
   final _cambios = StreamController<CambioDeSolicitud>.broadcast();
   final _primerPlano = StreamController<void>.broadcast();
   final _bandeja = StreamController<void>.broadcast();

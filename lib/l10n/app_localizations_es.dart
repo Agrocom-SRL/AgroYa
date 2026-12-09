@@ -5783,6 +5783,18 @@ class AppLocalizationsEs extends AppLocalizations {
       'No pudimos abrir la solicitud. Revisa tu conexión y vuelve a intentarlo.';
 
   @override
+  String get avisoCalificarTerminado => 'Trabajo terminado';
+
+  @override
+  String get avisoCalificarRescindido => 'Trabajo rescindido';
+
+  @override
+  String get avisoCalificarAccion => 'Calificar';
+
+  @override
+  String get avisoCalificarSemantica => 'Trabajo por calificar';
+
+  @override
   String get alertaVer => 'Ver';
 
   @override

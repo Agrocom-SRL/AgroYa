@@ -13,9 +13,12 @@ import 'package:agroya/nucleo/flavor.dart';
 import 'package:agroya/cliente/en_vivo/presentation/alertas_cliente_cubit.dart';
 import 'package:agroya/cliente/en_vivo/presentation/alertas_cliente_host.dart';
 import 'package:agroya/cliente/ofertas/domain/ofertas_repositorio.dart';
+import 'package:agroya/cliente/calificar/presentation/calificar_pantalla.dart';
+import 'package:agroya/cliente/solicitudes/domain/solicitudes_repositorio.dart';
 import 'package:agroya/nucleo/notificaciones/domain/aviso.dart';
 import 'package:agroya/nucleo/notificaciones/domain/avisos_de_la_cuenta.dart';
 import 'package:agroya/nucleo/notificaciones/domain/bus_de_cambios.dart';
+import 'package:agroya/nucleo/notificaciones/domain/por_calificar.dart';
 import 'package:agroya/nucleo/notificaciones/domain/revisor_avisos.dart';
 import 'package:agroya/nucleo/notificaciones/presentation/proveedor_bus_de_cambios.dart';
 import 'package:agroya/nucleo/notificaciones/domain/destino_aviso.dart';
@@ -162,6 +165,8 @@ class _ShellClienteState extends State<ShellCliente> {
         bus: puente,
       ),
       ofertas: context.read<OfertasRepositorio>(),
+      solicitudes: context.read<SolicitudesRepositorio>(),
+      bus: puente,
     );
   }
 
@@ -287,9 +292,15 @@ class _ShellClienteState extends State<ShellCliente> {
           : AlertasClienteHost(
               cubit: alertas,
               alVerAviso: _abrirAviso,
+              alCalificar: _calificarTrabajo,
               child: navegacion,
             ),
     );
+  }
+
+  /// «Calificar» del aviso: la página de calificar de ese trabajo.
+  void _calificarTrabajo(PorCalificar aviso) {
+    unawaited(abrirCalificarPorId(context, '${aviso.solicitudId}'));
   }
 
   /// Abre lo que dice el estado de la solicitud del aviso en vivo (no su

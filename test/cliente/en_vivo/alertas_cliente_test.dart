@@ -14,6 +14,7 @@ import 'package:agroya/cliente/en_vivo/presentation/alertas_cliente_host.dart';
 import 'package:agroya/cliente/ofertas/domain/comparador_ofertas.dart';
 import 'package:agroya/cliente/ofertas/domain/oferta_recibida.dart';
 import 'package:agroya/cliente/ofertas/domain/ofertas_repositorio.dart';
+import 'package:agroya/cliente/solicitudes/domain/solicitudes_repositorio.dart';
 import 'package:agroya/l10n/app_localizations.dart';
 import 'package:agroya/nucleo/flavor.dart';
 import 'package:agroya/nucleo/marketplace/dominio/falla.dart';
@@ -106,6 +107,11 @@ class _Ofertas implements OfertasRepositorio {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
+class _Solicitudes implements SolicitudesRepositorio {
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
 class _Notificador implements NotificadorLocal {
   final mostradas = <({int id, CanalAviso canal, String? carga})>[];
 
@@ -147,6 +153,8 @@ void main() {
         bus: puente,
       ),
       ofertas: ofertas,
+      solicitudes: _Solicitudes(),
+      bus: puente,
     );
     // La primera revisión solo registra lo que ya había.
     await cubit.revisar();
@@ -170,6 +178,8 @@ void main() {
           bus: puente,
         ),
         ofertas: ofertas,
+        solicitudes: _Solicitudes(),
+        bus: puente,
       );
       await c.revisar();
       expect(c.state.actual, isNull);
@@ -254,6 +264,8 @@ void main() {
           bus: puente,
         ),
         ofertas: ofertas,
+        solicitudes: _Solicitudes(),
+        bus: puente,
       );
       await c.revisar();
       bandeja.avisos = [_aviso(5, 'oferta_recibida')];
@@ -372,6 +384,7 @@ void main() {
           body: AlertasClienteHost(
             cubit: cubit,
             alVerAviso: vistos.add,
+            alCalificar: (_) {},
             child: const Center(child: Text('inicio')),
           ),
         ),

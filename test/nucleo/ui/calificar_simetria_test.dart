@@ -36,4 +36,37 @@ void main() {
     expect(fuente, contains('CampoFormularioMarketplace('));
     expect(fuente, contains('EstadoErrorMarketplace('));
   });
+
+  test('«Calificar» en tarjetas y aviso existe en las dos apps', () {
+    // La tarjeta de cada app y el aviso (una sola pieza común montada por
+    // cada host de alertas) llevan las mismas claves.
+    const tarjetas = [
+      'lib/cliente/solicitudes/presentation/tarjeta_solicitud.dart',
+      'lib/operador/contratos/presentation/contratos_pantalla.dart',
+    ];
+    for (final ruta in tarjetas) {
+      expect(
+        File(ruta).readAsStringSync(),
+        contains("'tarjeta-calificar'"),
+        reason: ruta,
+      );
+    }
+    expect(
+      File(
+        'lib/nucleo/notificaciones/presentation/aviso_calificar_host.dart',
+      ).readAsStringSync(),
+      contains("'aviso-calificar'"),
+    );
+    const hosts = [
+      'lib/cliente/en_vivo/presentation/alertas_cliente_host.dart',
+      'lib/operador/negociacion/presentation/alertas_en_vivo_host.dart',
+    ];
+    for (final ruta in hosts) {
+      expect(
+        File(ruta).readAsStringSync(),
+        contains('AvisoCalificarHost('),
+        reason: ruta,
+      );
+    }
+  });
 }

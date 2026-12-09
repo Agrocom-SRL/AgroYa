@@ -6,6 +6,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:agroya/l10n/app_localizations.dart';
 import 'package:agroya/nucleo/notificaciones/domain/aviso.dart';
+import 'package:agroya/nucleo/notificaciones/domain/por_calificar.dart';
+import 'package:agroya/nucleo/notificaciones/presentation/aviso_calificar_host.dart';
 import 'package:agroya/nucleo/notificaciones/presentation/revisor_en_primer_plano.dart';
 import 'package:agroya/nucleo/ui/componentes/componentes_campo.dart';
 import 'package:agroya/nucleo/ui/paleta_campo.dart';
@@ -29,6 +31,7 @@ class AlertasEnVivoHost extends StatefulWidget {
     required this.alVerSolicitud,
     required this.alVerLista,
     required this.alVerAviso,
+    required this.alCalificar,
     required this.child,
     this.periodo = const Duration(seconds: 30),
     this.duracionBanner = const Duration(seconds: 10),
@@ -45,6 +48,9 @@ class AlertasEnVivoHost extends StatefulWidget {
 
   /// Abre la negociación o el trabajo del aviso.
   final void Function(Aviso aviso) alVerAviso;
+
+  /// Abre la calificación del trabajo del aviso «Calificar».
+  final void Function(PorCalificar aviso) alCalificar;
 
   final Widget child;
 
@@ -128,6 +134,11 @@ class _AlertasEnVivoHostState extends State<AlertasEnVivoHost> {
     }
   }
 
+  void _calificar(PorCalificar aviso) {
+    widget.cubit.descartarPorCalificar();
+    widget.alCalificar(aviso);
+  }
+
   void _verBanner(AlertaAviso alerta) {
     widget.cubit.descartar();
     widget.alVerAviso(alerta.aviso);
@@ -141,33 +152,47 @@ class _AlertasEnVivoHostState extends State<AlertasEnVivoHost> {
       child: BlocListener<AlertasEnVivoCubit, AlertasEstado>(
         bloc: widget.cubit,
         listener: (_, estado) => _alCambiar(estado),
-        child: Stack(
-          children: [
-            widget.child,
-            BlocBuilder<AlertasEnVivoCubit, AlertasEstado>(
-              bloc: widget.cubit,
-              builder: (context, estado) {
-                final actual = estado.actual;
-                if (actual is! AlertaAviso || actual.pantallaCompleta) {
-                  return const SizedBox.shrink();
-                }
-                return Positioned(
-                  top: 0,
-                  left: 0,
-                  right: 0,
-                  child: SafeArea(
-                    child: _BannerAviso(
-                      aviso: actual.aviso,
-                      alVer: () => _verBanner(actual),
-                      alCerrar: widget.cubit.descartar,
-                    ),
-                  ),
-                );
-              },
-            ),
-          ],
+        child: BlocSelector<AlertasEnVivoCubit, AlertasEstado, PorCalificar?>(
+          bloc: widget.cubit,
+          selector: (estado) => estado.porCalificar,
+          builder: (context, porCalificar) => AvisoCalificarHost(
+            aviso: porCalificar,
+            duracion: widget.duracionBanner,
+            alCalificar: _calificar,
+            alCerrar: widget.cubit.descartarPorCalificar,
+            child: _alertas(),
+          ),
         ),
       ),
+    );
+  }
+
+  Widget _alertas() {
+    return Stack(
+      children: [
+        widget.child,
+        BlocBuilder<AlertasEnVivoCubit, AlertasEstado>(
+          bloc: widget.cubit,
+          builder: (context, estado) {
+            final actual = estado.actual;
+            if (actual is! AlertaAviso || actual.pantallaCompleta) {
+              return const SizedBox.shrink();
+            }
+            return Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              child: SafeArea(
+                child: _BannerAviso(
+                  aviso: actual.aviso,
+                  alVer: () => _verBanner(actual),
+                  alCerrar: widget.cubit.descartar,
+                ),
+              ),
+            );
+          },
+        ),
+      ],
     );
   }
 }

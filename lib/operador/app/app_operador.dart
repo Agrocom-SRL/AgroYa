@@ -26,6 +26,9 @@ import 'package:agroya/operador/negociacion/presentation/enrutador_operador.dart
 import 'package:agroya/operador/acceso/presentation/acceso_cubit.dart';
 import 'package:agroya/operador/cuenta/presentation/estado_cuenta_pantalla.dart';
 import 'package:agroya/operador/dron/presentation/drones_pantalla.dart';
+import 'package:agroya/nucleo/notificaciones/domain/por_calificar.dart';
+import 'package:agroya/operador/calificar_cliente/presentation/calificar_cliente_pantalla.dart';
+import 'package:agroya/operador/contratos/domain/contrato.dart';
 import 'package:agroya/operador/contratos/presentation/contratos_pantalla.dart';
 import 'package:agroya/operador/negociacion/presentation/mapa_solicitudes_pantalla.dart';
 import 'package:agroya/operador/negociacion/presentation/mis_ofertas_pantalla.dart';
@@ -171,6 +174,7 @@ class _ShellOperadorState extends State<ShellOperador> {
         'operador_alarma_solicitudes_vistas',
       ),
       puente: _puente,
+      contratos: context.read<ContratosRepositorio?>(),
       presentador: negociacion?.presentador,
       notificador: notificador,
       control: _control,
@@ -184,6 +188,18 @@ class _ShellOperadorState extends State<ShellOperador> {
     unawaited(_alertas?.close());
     _propio?.cerrar();
     super.dispose();
+  }
+
+  /// «Calificar» del aviso: la página de calificar al cliente de ese trabajo.
+  void _calificarTrabajo(PorCalificar aviso) {
+    unawaited(
+      Navigator.of(context).push<void>(
+        MaterialPageRoute<void>(
+          builder: (_) =>
+              CalificarClientePantalla(solicitudId: aviso.solicitudId),
+        ),
+      ),
+    );
   }
 
   void _verDrones() {
@@ -280,6 +296,7 @@ class _ShellOperadorState extends State<ShellOperador> {
                       unawaited(_enrutador.abrirSolicitud(s)),
                   alVerLista: () => setState(() => _indice = 0),
                   alVerAviso: (Aviso a) => unawaited(_enrutador.abrirAviso(a)),
+                  alCalificar: _calificarTrabajo,
                   child: navegacion,
                 ),
         ),

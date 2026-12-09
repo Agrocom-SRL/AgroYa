@@ -22,6 +22,7 @@ import 'package:agroya/operador/cuenta/domain/cuenta_proveedor.dart';
 import 'package:agroya/operador/cuenta/presentation/disponibilidad_cubit.dart';
 import 'package:agroya/operador/negociacion/presentation/chat_pantalla.dart';
 import 'package:agroya/operador/contratos/domain/contrato.dart';
+import 'package:agroya/nucleo/notificaciones/presentation/marca_pantalla_abierta.dart';
 import 'package:agroya/operador/contratos/presentation/acciones_contrato_cubit.dart';
 import 'package:agroya/operador/contratos/presentation/contratos_pantalla.dart';
 
@@ -121,21 +122,25 @@ class _ContratoPantallaState extends State<ContratoPantalla> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return SuscripcionASolicitud(
+    return MarcaPantallaAbierta(
       solicitudId: _contrato.id,
-      alRecargar: (_) => _recargar(),
-      child: MultiBlocProvider(
-        providers: [
-          BlocProvider.value(value: _acciones),
-          BlocProvider(
-            create: (context) => DisponibilidadCubit(
-              context.read<CuentaProveedorRepositorio>(),
-              null,
-              l10n,
-            )..cargar(),
-          ),
-        ],
-        child: ContratoVista(contrato: _contrato),
+      pantalla: PantallaDeSolicitud.trabajo,
+      child: SuscripcionASolicitud(
+        solicitudId: _contrato.id,
+        alRecargar: (_) => _recargar(),
+        child: MultiBlocProvider(
+          providers: [
+            BlocProvider.value(value: _acciones),
+            BlocProvider(
+              create: (context) => DisponibilidadCubit(
+                context.read<CuentaProveedorRepositorio>(),
+                null,
+                l10n,
+              )..cargar(),
+            ),
+          ],
+          child: ContratoVista(contrato: _contrato),
+        ),
       ),
     );
   }

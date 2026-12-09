@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../../nucleo/marketplace/ui/marketplace_ui.dart';
+import '../../../nucleo/notificaciones/presentation/marca_pantalla_abierta.dart';
 import '../../../nucleo/notificaciones/presentation/suscripcion_a_solicitud.dart';
 import '../../../nucleo/trabajo/presentation/hoja_rescision.dart';
 import '../../../nucleo/trabajo/presentation/secciones_trabajo.dart';
@@ -61,65 +62,69 @@ class SeguimientoPantalla extends StatelessWidget {
             ..calificacionOfrecida = calificacionOfrecida
             ..cargar(),
       child: Builder(
-        builder: (context) => SuscripcionASolicitud(
+        builder: (context) => MarcaPantallaAbierta(
           solicitudId: int.tryParse(solicitudId) ?? 0,
-          alRecargar: (_) => context.read<SeguimientoCubit>().actualizar(),
-          child: MultiBlocListener(
-            listeners: [
-              // Si la solicitud volvió a negociación (la relanzaron), la
-              // pantalla que corresponde es el comparador.
-              BlocListener<SeguimientoCubit, SeguimientoEstado>(
-                listenWhen: (a, b) =>
-                    a.solicitud != null &&
-                    b.solicitud != null &&
-                    pantallaDeSolicitud(b.solicitud!) ==
-                        PantallaDestino.comparador &&
-                    pantallaDeSolicitud(a.solicitud!) !=
-                        PantallaDestino.comparador,
-                listener: (context, estado) =>
-                    Navigator.of(context).pushReplacement(
-                      MaterialPageRoute<void>(
-                        builder: (_) =>
-                            OfertasPantalla(solicitudId: solicitudId),
+          pantalla: PantallaDeSolicitud.trabajo,
+          child: SuscripcionASolicitud(
+            solicitudId: int.tryParse(solicitudId) ?? 0,
+            alRecargar: (_) => context.read<SeguimientoCubit>().actualizar(),
+            child: MultiBlocListener(
+              listeners: [
+                // Si la solicitud volvió a negociación (la relanzaron), la
+                // pantalla que corresponde es el comparador.
+                BlocListener<SeguimientoCubit, SeguimientoEstado>(
+                  listenWhen: (a, b) =>
+                      a.solicitud != null &&
+                      b.solicitud != null &&
+                      pantallaDeSolicitud(b.solicitud!) ==
+                          PantallaDestino.comparador &&
+                      pantallaDeSolicitud(a.solicitud!) !=
+                          PantallaDestino.comparador,
+                  listener: (context, estado) =>
+                      Navigator.of(context).pushReplacement(
+                        MaterialPageRoute<void>(
+                          builder: (_) =>
+                              OfertasPantalla(solicitudId: solicitudId),
+                        ),
                       ),
-                    ),
-              ),
-              // Terminado y por calificar (lo dice el servidor): abre la
-              // calificación, una sola vez y solo si esta es la ruta visible.
-              BlocListener<SeguimientoCubit, SeguimientoEstado>(
-                listenWhen: (a, b) =>
-                    debePedirCalificacion(b.solicitud) &&
-                    !debePedirCalificacion(a.solicitud),
-                listener: (context, estado) {
-                  final cubit = context.read<SeguimientoCubit>();
-                  if (cubit.calificacionOfrecida ||
-                      ModalRoute.of(context)?.isCurrent != true) {
-                    return;
-                  }
-                  cubit.calificacionOfrecida = true;
-                  // Reemplaza al trabajo: no quedan dos pantallas apiladas.
-                  unawaited(
-                    abrirCalificar(
-                      context,
-                      estado.solicitud!,
-                      reemplazar: true,
-                    ),
-                  );
-                },
-              ),
-            ],
-            child: BlocBuilder<SeguimientoCubit, SeguimientoEstado>(
-              builder: (context, estado) => Scaffold(
-                body: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    CabeceraPaginaCliente(
-                      titulo:
-                          estado.solicitud?.lote.nombre ??
-                          l10n.seguimientoContrato,
-                    ),
-                    Expanded(child: _cuerpo(context, l10n, estado, ahora)),
-                  ],
+                ),
+                // Terminado y por calificar (lo dice el servidor): abre la
+                // calificación, una sola vez y solo si esta es la ruta visible.
+                BlocListener<SeguimientoCubit, SeguimientoEstado>(
+                  listenWhen: (a, b) =>
+                      debePedirCalificacion(b.solicitud) &&
+                      !debePedirCalificacion(a.solicitud),
+                  listener: (context, estado) {
+                    final cubit = context.read<SeguimientoCubit>();
+                    if (cubit.calificacionOfrecida ||
+                        ModalRoute.of(context)?.isCurrent != true) {
+                      return;
+                    }
+                    cubit.calificacionOfrecida = true;
+                    // Reemplaza al trabajo: no quedan dos pantallas apiladas.
+                    unawaited(
+                      abrirCalificar(
+                        context,
+                        estado.solicitud!,
+                        reemplazar: true,
+                      ),
+                    );
+                  },
+                ),
+              ],
+              child: BlocBuilder<SeguimientoCubit, SeguimientoEstado>(
+                builder: (context, estado) => Scaffold(
+                  body: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      CabeceraPaginaCliente(
+                        titulo:
+                            estado.solicitud?.lote.nombre ??
+                            l10n.seguimientoContrato,
+                      ),
+                      Expanded(child: _cuerpo(context, l10n, estado, ahora)),
+                    ],
+                  ),
                 ),
               ),
             ),
