@@ -61,6 +61,28 @@ void main() {
       expect(recibidos[1].esMensaje, isTrue);
     });
 
+    test(
+      'si el id falló al iniciar, se reintenta al volver a primer plano',
+      () async {
+        var llamadas = 0;
+        final p = PuenteSocket(
+          canal: canal,
+          bus: bus,
+          idDeUsuario: () async {
+            llamadas++;
+            if (llamadas == 1) throw Exception('sin red');
+            return 7;
+          },
+        );
+        await p.iniciar();
+        expect(canal.canalesSuscritos, isEmpty);
+        expect(canal.estado, EstadoCanal.apagado);
+        await p.alVolverAPrimerPlano();
+        expect(canal.canalesSuscritos, {'private-usuario.7'});
+        expect(canal.estado, EstadoCanal.conectado);
+      },
+    );
+
     test('reconexión publica la relectura', () async {
       var relecturas = 0;
       bus.alVolverAPrimerPlano.listen((_) => relecturas++);
@@ -152,6 +174,34 @@ void main() {
       await Future<void>.delayed(Duration.zero);
       expect(c.enviados.last, TramaPusher.pong());
       expect(eventos.single.datos['solicitud_id'], 3);
+      await canal.cerrar();
+    });
+
+    test('pusher:error 4009 y cierre del servidor reconectan', () async {
+      final conexiones = <_Conexion>[];
+      final canal = CanalEnVivoPusher(
+        uri: Uri.parse('ws://localhost:8080/app/k'),
+        origen: 'http://localhost',
+        autorizar: (s, ch) async => 'a',
+        espera: (_) => const Duration(milliseconds: 5),
+        conector: (u, h) async {
+          final c = _Conexion();
+          conexiones.add(c);
+          return c;
+        },
+      );
+      await canal.conectar();
+      conexiones.first.entrada.add(
+        jsonEncode({
+          'event': 'pusher:error',
+          'data': jsonEncode({'code': 4009, 'message': 'x'}),
+        }),
+      );
+      await Future<void>.delayed(Duration.zero);
+      expect(canal.estado, EstadoCanal.conectando);
+      unawaited(conexiones.first.entrada.close());
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+      expect(conexiones.length, 2);
       await canal.cerrar();
     });
 
