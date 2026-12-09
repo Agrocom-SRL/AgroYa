@@ -25,3 +25,13 @@ Google Play y la App Store revisan los permisos declarados, el texto de propósi
 - La lista de documentos del proveedor usa la explicación previa de la cámara; los avisos de nuevas solicitudes, la de notificaciones.
 - **Límites declarados del bloqueo biométrico.** Se pide solo al abrir la app en frío (antes de leer el token); no vuelve a bloquear al volver de segundo plano, porque eso interrumpiría lo que la persona tiene abierto, como un formulario a medias. Es un candado de la app sobre el token guardado, no un token protegido por el hardware; endurecerlo (clave con control de acceso biométrico del Keychain/Keystore) se evalúa aparte.
 - **Solo lectura hasta la aprobación (ADR 0024, punto 4).** `PuertaAprobacion` reemplaza el mapa por «En revisión» y lo que falta mientras `GET /api/proveedores/mi` no diga `aprobado`; se relee al volver de segundo plano. El contador de solicitudes abiertas aún no existe en el contrato.
+
+## Enmienda 2026-12-09: notificaciones en las dos apps y sin servicio de ubicación
+
+**Decisión del dueño:** las dos apps, `cliente` y `operador`, muestran notificaciones push en producción. El punto 5 queda superado: `firebase_messaging` ya registra el token (`nucleo/notificaciones/push`) y el servidor manda el push con su `channel_id`.
+
+- **Cliente.** Declara `POST_NOTIFICATIONS` (y conserva `VIBRATE`); ya no los quita con `tools:node="remove"`. El permiso se ofrece una sola vez por teléfono, con su motivo propio, después de publicar la primera solicitud (`lib/cliente/solicitar/presentation/ofrecer_notificaciones.dart`); nunca al abrir la app. El operador lo sigue pidiendo al activar «Solicitudes nuevas».
+- **Canales.** `NotificadorLocalPlugin` crea los canales de Android de cada app al iniciar (el cliente sin `nuevas_solicitudes`), no al primer aviso: así el push con la app en segundo plano cae en su canal y no en el genérico de Firebase. Con esto se cumple «el canal de Android de importancia alta» que el punto 5 dejaba pendiente.
+- **Ubicación (punto 4).** Ninguna app usa ubicación en segundo plano ni un stream con notificación en primer plano: las dos quitan el `GeolocatorLocationService` de `geolocator` con `tools:node="remove"`, y el fusionado no declara `FOREGROUND_SERVICE` ni `FOREGROUND_SERVICE_LOCATION`.
+
+Detalle en `docs/seguridad/permisos.md`.

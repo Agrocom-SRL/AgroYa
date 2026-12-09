@@ -11,9 +11,10 @@ Los permisos propios de cada flavor viven en su source set; el manifest común (
 | `INTERNET` | sí | sí | Negociar, rescindir, calificar, chatear y subir fotos; el tráfico en claro está prohibido en release |
 | `CAMERA` (+ `uses-feature camera` y `camera.autofocus` con `required=false`) | sí | sí | Fotos de perfil, terreno, documentos y chat. Permiso de ejecución: se pide con el motivo explicado justo antes de abrir la cámara (`lib/nucleo/permisos`). Declarado, el intent de captura exige que esté concedido; sin cámara el dispositivo sigue instalando y elige de galería |
 | `ACCESS_FINE_LOCATION` y `ACCESS_COARSE_LOCATION` | sí | sí | «Usar mi ubicación» centra el mapa (operador: mapa de solicitudes; cliente: Propiedades, «¿Dónde fumigamos?» y agregar o editar propiedad); la posición se usa en el dispositivo y no se envía ni se guarda. Se declaran las dos para que en Android 12+ la persona elija precisa o aproximada. No hay ubicación en segundo plano ni servicio en primer plano |
-| `POST_NOTIFICATIONS` | no | sí | El operador recibe avisos locales de solicitudes nuevas. El cliente no tiene avisos hoy |
+| `POST_NOTIFICATIONS` | sí | sí | Notificaciones del sistema: los push del servidor (Firebase Messaging) y los avisos de la bandeja que la app presenta en sus canales. El operador recibe solicitudes nuevas, ofertas, el trabajo y mensajes; el cliente, ofertas y contraofertas, el trabajo y mensajes. Qué se notifica lo decide el servidor |
 | `USE_BIOMETRIC` | sí | sí | Desbloquear con huella o rostro el token ya guardado (opcional, ADR 0026); lo aporta `local_auth` |
-| `ACCESS_NETWORK_STATE`, `VIBRATE` | `ACCESS_NETWORK_STATE` | ambos | Los aportan `connectivity_plus` y `flutter_local_notifications`; son permisos normales, sin aviso al usuario. El cliente quita `VIBRATE` |
+| `ACCESS_NETWORK_STATE`, `VIBRATE` | sí | sí | Los aportan `connectivity_plus` y `flutter_local_notifications` (los canales de ofertas y mensajes vibran); son permisos normales, sin aviso al usuario |
+| `WAKE_LOCK`, `com.google.android.c2dm.permission.RECEIVE` | sí | sí | Los aporta `firebase_messaging` para recibir el push; son permisos normales, sin aviso al usuario |
 
 Los dos flavors declaran `CAMERA` en el manifest común y la piden en ejecución antes de abrir la cámara. Ninguno declara almacenamiento amplio ni `READ_MEDIA_*` ni `READ_EXTERNAL_STORAGE`: la galería usa el selector de fotos del sistema (Photo Picker en Android 13+ y `ACTION_GET_CONTENT` en versiones anteriores, PHPicker en iOS), que solo entrega lo que la persona elige y no pide permiso en ninguna versión.
 
@@ -28,15 +29,30 @@ Nunca al arrancar. `asegurarPermiso` explica el motivo, luego muestra el aviso d
 | Cámara | todas las versiones (`CAMERA`) | `NSCameraUsageDescription` | Al tomar foto: perfil, terreno, registro del proveedor, chat |
 | Galería | no requerido (selector del sistema) | no requerido (PHPicker) | — |
 | Ubicación | `ACCESS_COARSE/FINE_LOCATION` en los dos flavors, desde Android 10 (minSdk 29) en adelante; en Android 12+ la persona elige aproximada o precisa y con la aproximada el mapa se centra igual | `NSLocationWhenInUseUsageDescription` (también la precisión reducida de iOS 14+) | Al tocar el botón flotante «Usar mi ubicación» (`BotonMiUbicacionCampo`) en los mapas de las dos apps. El mapa funciona sin ella |
-| Notificaciones | `POST_NOTIFICATIONS` (Android 13+, solo `operador`) | aviso del sistema | Al activar «Nuevas solicitudes» en avisos |
+| Notificaciones | `POST_NOTIFICATIONS` (Android 13+, los dos flavors) | aviso del sistema (lo pide `flutter_local_notifications`, que también autoriza el push) | Operador: al activar «Solicitudes nuevas» en Notificaciones. Cliente: después de publicar su primera solicitud, una sola vez por teléfono (`ofrecerNotificacionesTrasPublicar`), con su propio motivo; si dice «Ahora no» o lo niega no se insiste, y puede activarlas en los ajustes del teléfono |
 
 En el simulador de iOS no hay cámara, así que el aviso de cámara no aparece; en el emulador de Android aparece con el emulador de cámara activo.
 
-Los plugins `flutter_local_notifications` y `geolocator` están en el `pubspec.yaml` compartido, y sus manifests agregan `POST_NOTIFICATIONS`, `VIBRATE` y el servicio de ubicación en primer plano a los dos flavors. `android/app/src/cliente/AndroidManifest.xml` los quita con `tools:node="remove"` (la ubicación mientras se usa sí la declara). Cuando el cliente reciba avisos, se retira la línea de `POST_NOTIFICATIONS` y se agrega su explicación previa.
+### Canales de notificación
 
-Para ver el manifest fusionado de un flavor: `bin/probar flutter build apk --debug --flavor <flavor> -t lib/main_<flavor>.dart` y leer `build/app/intermediates/merged_manifests/<flavor>Debug/`.
+Cada canal de aviso (`CanalAviso`: `nuevas_solicitudes`, solo operador; `ofertas`, `mensajes` y `cuenta`) es un canal de Android con su importancia (alta para ofertas, mensajes y solicitudes nuevas; normal para cuenta) y una categoría de iOS. `NotificadorLocalPlugin` los crea al iniciar la app con sesión, antes del primer push: el servidor manda el `channel_id` en el push y, con la app en segundo plano, Android lo muestra en ese canal solo si ya existe. Con la app abierta el push no muestra banner propio: actualiza la bandeja y la app presenta el aviso una sola vez en su canal.
 
-`test/android/permisos_por_flavor_test.dart` falla si el cliente declara algo más que la ubicación mientras se usa (o si reaparecen `POST_NOTIFICATIONS` o el servicio de ubicación), si alguien declara ubicación en segundo plano, o si el operador pierde los suyos.
+### Lo que aportan los plugins y se quita
+
+`geolocator` declara un servicio de ubicación en primer plano (`GeolocatorLocationService`, `foregroundServiceType="location"`) para seguir la posición con la app cerrada. Ninguna app lo usa: las dos leen una posición puntual (`getCurrentPosition`) al tocar «Usar mi ubicación», sin stream ni `foregroundNotificationConfig`. Por eso los manifests de `cliente` y `operador` lo quitan con `tools:node="remove"`, y el fusionado no declara `FOREGROUND_SERVICE` ni `FOREGROUND_SERVICE_LOCATION`. Tampoco hay `USE_FULL_SCREEN_INTENT`, `SCHEDULE_EXACT_ALARM` ni `USE_EXACT_ALARM`: las alarmas de las dos apps (`alarma_pantalla.dart` del operador, `alarma_oferta_pantalla.dart` del cliente) son pantallas dentro de la app abierta, no notificaciones programadas ni de pantalla completa.
+
+### Permisos fusionados (release)
+
+| Flavor | Permisos |
+| --- | --- |
+| `cliente` | `INTERNET`, `CAMERA`, `ACCESS_COARSE_LOCATION`, `ACCESS_FINE_LOCATION`, `POST_NOTIFICATIONS`, `USE_BIOMETRIC`, `USE_FINGERPRINT`, `ACCESS_NETWORK_STATE`, `WAKE_LOCK`, `VIBRATE`, `com.google.android.c2dm.permission.RECEIVE` y el `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` propio de AndroidX |
+| `operador` | Los mismos |
+
+`USE_FINGERPRINT` lo aporta `local_auth` junto con `USE_BIOMETRIC`.
+
+Para ver el manifest fusionado de un flavor sin compilar la app: generar el wrapper de Gradle una vez (`bin/probar flutter build apk --config-only --flavor cliente -t lib/main_cliente.dart`), correr `cd android && ../bin/probar ./gradlew :app:process<Flavor>ReleaseMainManifest` y leer `build/app/intermediates/merged_manifest/<flavor>Release/process<Flavor>ReleaseMainManifest/AndroidManifest.xml`.
+
+`test/android/permisos_por_flavor_test.dart` falla si el cliente declara algo más que la ubicación mientras se usa y `POST_NOTIFICATIONS`, si vuelve a quitar las notificaciones, si alguna app deja de quitar el servicio de ubicación en primer plano o declara `FOREGROUND_SERVICE*`, si alguien declara ubicación en segundo plano, o si el operador pierde los suyos.
 
 ## iOS
 
@@ -48,12 +64,12 @@ Para ver el manifest fusionado de un flavor: `bin/probar flutter build apk --deb
 | `NSPhotoLibraryUsageDescription` | ambos | Fotos que la persona elige (perfil, logo, documentos, terreno); no se lee el resto de la galería |
 | `NSLocationWhenInUseUsageDescription` | ambos | La ubicación se usa solo mientras la app está abierta y solo si toca «Usar mi ubicación», para centrar el mapa; se usa solo en el teléfono, no se envía ni se guarda (ADR 0025, punto 13) |
 | `NSFaceIDUsageDescription` | ambos | Desbloquear la sesión en este teléfono si la persona lo activa; la biometría no sale del teléfono (ADR 0026) |
-| `UIBackgroundModes` = `remote-notification` | ambos | Reservado para el push remoto; no hace nada hasta que exista el entitlement `aps-environment` (ADR 0026, punto 5) |
+| `UIBackgroundModes` = `remote-notification` | ambos | Push remoto de Firebase Messaging en las dos apps; necesita el entitlement `aps-environment` del build firmado (ADR 0026, enmienda) |
 
 `ios/Runner/PrivacyInfo.xcprivacy` es el manifiesto de privacidad de la app: sin rastreo, datos recogidos y APIs de motivo requerido. Está incluido en la fase de recursos del target `Runner`.
 
-No hay ubicación permanente ni micrófono. El permiso de notificaciones de iOS no lleva clave en el plist: lo pide el plugin en ejecución. Cada permiso se pide en contexto, con el motivo explicado antes del aviso del sistema (`nucleo/permisos`, ADR 0024 y 0026).
+No hay ubicación permanente ni micrófono. El permiso de notificaciones de iOS no lleva clave en el plist: lo pide `flutter_local_notifications` en ejecución, en el mismo momento que en Android (operador al activar «Solicitudes nuevas»; cliente tras publicar su primera solicitud), y esa autorización sirve también para el push. Cada permiso se pide en contexto, con el motivo explicado antes del aviso del sistema (`nucleo/permisos`, ADR 0024 y 0026).
 
 ## Lo que no se declara, y por qué
 
-`SYSTEM_ALERT_WINDOW`, `RECEIVE_BOOT_COMPLETED`, `FOREGROUND_SERVICE`, `ACCESS_BACKGROUND_LOCATION`, `READ_MEDIA_*` y `READ_EXTERNAL_STORAGE` quedan fuera: ningún flujo los usa y Google Play los revisa a mano. `CAMERA` sí se declara (tabla de arriba). Detalle y condiciones para reabrirlos en el ADR 0026.
+`SYSTEM_ALERT_WINDOW`, `RECEIVE_BOOT_COMPLETED`, `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_LOCATION`, `USE_FULL_SCREEN_INTENT`, `SCHEDULE_EXACT_ALARM`, `USE_EXACT_ALARM`, `ACCESS_BACKGROUND_LOCATION`, `READ_MEDIA_*` y `READ_EXTERNAL_STORAGE` quedan fuera: ningún flujo los usa y Google Play los revisa a mano. `CAMERA` sí se declara (tabla de arriba). Detalle y condiciones para reabrirlos en el ADR 0026.
