@@ -580,6 +580,12 @@ Widget _recuperar(AppCuenta app) =>
       child: RecuperarAccesoPantalla(app: app),
     );
 
+Widget _recuperarCon(AppCuenta app, CuentaSeguridadDemo repo) =>
+    RepositoryProvider<CuentaSeguridadRepositorio>.value(
+      value: repo,
+      child: RecuperarAccesoPantalla(app: app),
+    );
+
 Widget _yaRegistrada(AppCuenta app) => CuentaYaRegistradaPantalla(
   app: app,
   alIniciarSesion: () {},
@@ -655,6 +661,50 @@ void _accesoConFotoDeFondo() {
       expect(_estructura(tester), cliente);
     });
 
+    testWidgets('la marca de recuperación y de «Ya tienes una cuenta» queda al '
+        'mismo margen que en el ingreso, con la flecha en su propia fila', (
+      tester,
+    ) async {
+      await _montar(tester, _loginCliente(), tamano: _chico);
+      final margen = tester.getTopLeft(find.byType(EncabezadoDeMarca)).dx;
+      for (final pantalla in [
+        _recuperar(AppCuenta.cliente),
+        _recuperar(AppCuenta.proveedor),
+        _yaRegistrada(AppCuenta.cliente),
+        _yaRegistrada(AppCuenta.proveedor),
+      ]) {
+        await _montar(tester, pantalla, tamano: _chico);
+        final marca = tester.getRect(find.byType(EncabezadoDeMarca));
+        final flecha = tester.getRect(find.byKey(const Key('acceso-volver')));
+        expect(marca.left, margen);
+        expect(flecha.bottom, lessThanOrEqualTo(marca.top));
+        expect(flecha.width, greaterThanOrEqualTo(48));
+      }
+    });
+
+    testWidgets('el registro del cliente tiene una sola flecha de volver', (
+      tester,
+    ) async {
+      await _montar(tester, _registroCliente(), tamano: _chico);
+      expect(find.byKey(const Key('acceso-volver')), findsOneWidget);
+      expect(find.byIcon(Icons.arrow_back_rounded), findsOneWidget);
+    });
+
+    testWidgets('con el texto al 200 % el registro del operador compacta la '
+        'marca y deja más alto al contenido', (tester) async {
+      await _montar(tester, _registro(), tamano: _chico);
+      final normal = tester.getSize(find.byType(EncabezadoDeMarca)).height;
+      expect(find.text('AgroYa'), findsOneWidget);
+      await _montar(tester, _registro(), tamano: _chico, escala: 2);
+      expect(find.text('AgroYa'), findsNothing);
+      expect(find.text('Operador'), findsOneWidget);
+      expect(
+        tester.getSize(find.byType(EncabezadoDeMarca)).height,
+        lessThan(normal),
+      );
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('el botón del ingreso queda visible con el teclado cerrado y '
         'sobre el teclado al abrirlo', (tester) async {
       await _montar(tester, _loginCliente(), tamano: _chico);
@@ -695,6 +745,39 @@ void _accesoConFotoDeFondo() {
       });
     }
 
+    final estadosDeMetodos = <String, CuentaSeguridadDemo Function()>{
+      'un_metodo': () =>
+          CuentaSeguridadDemo(metodosDeRecuperacionDemo: [CanalCodigo.correo]),
+      'sin_metodos': () =>
+          CuentaSeguridadDemo(metodosDeRecuperacionDemo: const []),
+      'error': () =>
+          CuentaSeguridadDemo(fallaMetodos: const CuentaSinConexion()),
+    };
+    for (final MapEntry(key: estado, value: repo) in estadosDeMetodos.entries) {
+      testWidgets('golden recuperar acceso, $estado, cliente, claro', (
+        tester,
+      ) async {
+        await _montar(
+          tester,
+          _recuperarCon(AppCuenta.cliente, repo()),
+          tamano: _chico,
+        );
+        await _golden(tester, 'recuperar_${estado}_cliente_claro_360x640');
+      });
+
+      testWidgets('golden recuperar acceso, $estado, operador, oscuro', (
+        tester,
+      ) async {
+        await _montar(
+          tester,
+          _recuperarCon(AppCuenta.proveedor, repo()),
+          modo: ModoVisualCampo.oscuro,
+          tamano: _chico,
+        );
+        await _golden(tester, 'recuperar_${estado}_operador_oscuro_360x640');
+      });
+    }
+
     for (final tamano in [_chico, _grande]) {
       final t = _tam(tamano);
       for (final (modo, nombre) in [
@@ -711,6 +794,25 @@ void _accesoConFotoDeFondo() {
         ) async {
           await _montar(tester, _registroCliente(), modo: modo, tamano: tamano);
           await _golden(tester, 'registro_cliente_${nombre}_$t');
+        });
+
+        testWidgets('golden «Ya tienes una cuenta», $nombre $t', (
+          tester,
+        ) async {
+          await _montar(
+            tester,
+            _yaRegistrada(AppCuenta.cliente),
+            modo: modo,
+            tamano: tamano,
+          );
+          await _golden(tester, 'ya_registrada_cliente_${nombre}_$t');
+          await _montar(
+            tester,
+            _yaRegistrada(AppCuenta.proveedor),
+            modo: modo,
+            tamano: tamano,
+          );
+          await _golden(tester, 'ya_registrada_operador_${nombre}_$t');
         });
 
         testWidgets('golden recuperar acceso, cliente y operador, $nombre $t', (
