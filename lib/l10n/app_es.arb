@@ -2124,6 +2124,8 @@
   "@seguimientoRescindidoPorTi": {"placeholders": {"motivo": {"type": "String"}}},
   "seguimientoRescindidoPorOperador": "El operador rescindió este trabajo: {motivo}",
   "@seguimientoRescindidoPorOperador": {"placeholders": {"motivo": {"type": "String"}}},
+  "trabajoRescindidoPorCliente": "El cliente rescindió este trabajo: {motivo}",
+  "@trabajoRescindidoPorCliente": {"placeholders": {"motivo": {"type": "String"}}},
   "seguimientoAccionSinConexion": "Sin conexión. No se registró el cambio; vuelve a intentarlo cuando tengas red.",
   "seguimientoAccionNoPermitida": "Este trabajo ya no admite esta acción. Mira su estado actualizado.",
   "seguimientoAccionFallo": "No pudimos completar la acción. Vuelve a intentarlo en un momento.",

@@ -149,8 +149,8 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byKey(const ValueKey('trabajo-terminado')), findsOneWidget);
-      expect(find.byKey(const ValueKey('operador-contacto')), findsOneWidget);
-      expect(find.byKey(const ValueKey('abrir-chat')), findsOneWidget);
+      expect(find.byKey(const ValueKey('trabajo-contacto')), findsOneWidget);
+      expect(find.byKey(const ValueKey('trabajo-chat')), findsOneWidget);
     },
   );
 
