@@ -1,6 +1,6 @@
 # ADR 0035 — Push con Firebase Cloud Messaging y canal en vivo por Reverb
 
-**Estado:** Aceptada, revisable · **Serie:** ADR propios de `agrocom-field` · **Fecha:** 2026-12-09 · **Reemplaza en parte:** ADR 0026, punto 5 (el push remoto ya existe) · **Completa:** ADR 0020 (registro del token push) · La distribución a las tiendas, con sus credenciales y su configuración de producción, es del ADR 0034.
+**Estado:** Aceptada, revisable · **Serie:** ADR propios de `AgroYa` · **Fecha:** 2026-12-09 · **Reemplaza en parte:** ADR 0026, punto 5 (el push remoto ya existe) · **Completa:** ADR 0020 (registro del token push) · La distribución a las tiendas, con sus credenciales y su configuración de producción, es del ADR 0034.
 
 ## Contexto
 

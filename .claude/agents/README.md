@@ -1,4 +1,4 @@
-# Agentes especializados de `agrocom-field`
+# Agentes especializados de `AgroYa`
 
 Quince subagentes de la app del marketplace de fumigación con drones: dos flavors (`cliente` y `operador`, los dos en línea; ADR 0030) sobre una sola base de código. Mismo criterio que `agroya-web` (ver `.claude/agents/README.md` de ese repo).
 

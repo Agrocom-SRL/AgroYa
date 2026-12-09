@@ -1,6 +1,6 @@
 # ADR 0013 — Solicitudes, ofertas, contrato, calificación y reclamo en el flavor cliente
 
-**Estado:** Aceptada (decisión revisable) · **Serie:** ADR propios de `agrocom-field` · Contrato: `docs/especificacion/negociacion-contrato.md` de `agroya-web` y ADR 0016 y 0030 de este repo.
+**Estado:** Aceptada (decisión revisable) · **Serie:** ADR propios de `AgroYa` · Contrato: `docs/especificacion/negociacion-contrato.md` de `agroya-web` y ADR 0016 y 0030 de este repo.
 
 ## Contexto
 

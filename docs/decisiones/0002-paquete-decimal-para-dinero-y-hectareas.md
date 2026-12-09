@@ -1,6 +1,6 @@
 # ADR 0002 — Paquete `decimal` para dinero y hectáreas
 
-**Estado:** Aceptada · **Serie:** ADR propios de `agrocom-field` (ver nota de numeración en ADR 0001).
+**Estado:** Aceptada · **Serie:** ADR propios de `AgroYa` (ver nota de numeración en ADR 0001).
 
 ## Contexto
 

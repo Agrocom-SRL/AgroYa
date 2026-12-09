@@ -1,4 +1,4 @@
-# Plan de sprints de `agrocom-field`
+# Plan de sprints de `AgroYa`
 
 Plan de la app móvil del marketplace de fumigación con drones: dos flavors (`cliente`, `operador`) sobre un solo código. Describe qué se construye, en qué orden y con qué criterio de aceptación. La cola ejecutable, con un prompt y un comando de aceptación por tarea, está en [cola_tareas.md](cola_tareas.md); el panorama del producto, en [../vision.md](../vision.md); las reglas, en `CLAUDE.md`.
 

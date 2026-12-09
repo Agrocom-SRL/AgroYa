@@ -1,4 +1,4 @@
-# CLAUDE.md — reglas de `agrocom-field`
+# CLAUDE.md — reglas de `AgroYa`
 
 Este repo es la app móvil de Agrocom: **Flutter, una sola base de código con dos flavors** — `cliente` y `operador`. Agrocom es un marketplace de servicio de fumigación con drones donde el precio se negocia: el cliente publica una solicitud con un precio por hectárea, los proveedores (operadores propios de Agrocom, operadores independientes y dueños de drones) aceptan o contraofertan, el cliente elige, y los drones son los «vehículos». Agrocom es el nexo y el registro del estado y del resultado; lo operativo en el lote lo acuerdan en persona las partes. Es el hermano de `agroya-web` (motor del marketplace y web admin, Laravel) — mismo dueño, mismos agentes de IA como implementadores principales.
 

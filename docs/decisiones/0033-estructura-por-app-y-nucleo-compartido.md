@@ -1,6 +1,6 @@
 # ADR 0033 — Estructura por app y núcleo compartido
 
-**Estado:** Aceptada, revisable; se alcanza por etapas (ver «Qué falta mover») · **Serie:** ADR propios de `agrocom-field` · **Fecha:** 2026-12-08 · **Decide:** el dueño · **Sustituye a:** ADR 0012 · **Reescribe:** ADR 0009 y 0010.
+**Estado:** Aceptada, revisable; se alcanza por etapas (ver «Qué falta mover») · **Serie:** ADR propios de `AgroYa` · **Fecha:** 2026-12-08 · **Decide:** el dueño · **Sustituye a:** ADR 0012 · **Reescribe:** ADR 0009 y 0010.
 
 ## Contexto
 

@@ -1,6 +1,6 @@
 # ADR 0025 — Eliminar mi cuenta, reportar y bloquear, y textos de permisos en las apps
 
-**Estado:** Aceptada, revisable (pendiente de revisión legal) · **Serie:** ADR propios de `agrocom-field` · **Fecha:** 2026-11-27 · **Decide:** el dueño: «si son restricción de las tiendas, nos tenemos que ajustar a ellas» · Se apoya en el ADR 0047 de `agroya-web` (decisión y motivos), en `docs/politicas/tiendas-y-privacidad.md` de ese repo (requisitos de Google Play y App Store, fuente de verdad) y en `docs/politicas/eliminacion_de_cuenta.md`. **Complementa** los ADR 0018 (operador), 0024 (cuenta por app y verificación), y se ajusta al ADR 0030 (alcance sin ejecución).
+**Estado:** Aceptada, revisable (pendiente de revisión legal) · **Serie:** ADR propios de `AgroYa` · **Fecha:** 2026-11-27 · **Decide:** el dueño: «si son restricción de las tiendas, nos tenemos que ajustar a ellas» · Se apoya en el ADR 0047 de `agroya-web` (decisión y motivos), en `docs/politicas/tiendas-y-privacidad.md` de ese repo (requisitos de Google Play y App Store, fuente de verdad) y en `docs/politicas/eliminacion_de_cuenta.md`. **Complementa** los ADR 0018 (operador), 0024 (cuenta por app y verificación), y se ajusta al ADR 0030 (alcance sin ejecución).
 
 ## Contexto
 

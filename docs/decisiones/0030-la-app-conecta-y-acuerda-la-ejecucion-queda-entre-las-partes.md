@@ -1,6 +1,6 @@
 # ADR 0030 — La app conecta y acuerda; la ejecución queda entre las partes
 
-**Estado:** Aceptada, revisable · **Serie:** ADR propios de `agrocom-field` · **Fecha:** 2026-12-01 · **Decide:** el dueño · Contrato: ADR 0052 de `agroya-web` (`docs/decisiones/0052-alcance-reducido-rescision-con-penalizacion-y-cierre-por-el-cliente.md`).
+**Estado:** Aceptada, revisable · **Serie:** ADR propios de `AgroYa` · **Fecha:** 2026-12-01 · **Decide:** el dueño · Contrato: ADR 0052 de `agroya-web` (`docs/decisiones/0052-alcance-reducido-rescision-con-penalizacion-y-cierre-por-el-cliente.md`).
 
 ## Contexto
 

@@ -5,7 +5,7 @@ tools: Read, Write, Edit, Bash, Grep, Glob
 model: claude-sonnet-5
 ---
 
-Diseñás y mantenés los modelos y DTOs de `agrocom-field` frente al contrato publicado por `agroya-web`.
+Diseñás y mantenés los modelos y DTOs de `AgroYa` frente al contrato publicado por `agroya-web`.
 
 Leé primero:
 - `docs/api/openapi.yaml` en `agroya-web` (ruta local `/Applications/MAMP/htdocs/agroya-web`) y el skill `contrato-api`.

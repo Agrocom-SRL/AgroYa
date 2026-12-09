@@ -1,6 +1,6 @@
 # ADR 0031 — Controles DevSecOps en la CI
 
-**Estado:** Aceptada · **Serie:** ADR propios de `agrocom-field` · **Fecha:** 2026-12-04 · **Decide:** el dueño · Referencia: ADR 0056 de `agroya-web` (mismas brechas, mismo mecanismo) y la auditoría `docs/seguridad/auditoria-devsecops.md`.
+**Estado:** Aceptada · **Serie:** ADR propios de `AgroYa` · **Fecha:** 2026-12-04 · **Decide:** el dueño · Referencia: ADR 0056 de `agroya-web` (mismas brechas, mismo mecanismo) y la auditoría `docs/seguridad/auditoria-devsecops.md`.
 
 ## Contexto
 

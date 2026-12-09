@@ -1,6 +1,6 @@
 # Informe de avance de la app móvil
 
-Estado de `agrocom-field` sobre `develop`: qué hay construido en cada flavor, qué falta, qué riesgos hay y qué debe revisar una persona. El estado fila por fila de las tareas está en [cola_tareas.md](cola_tareas.md); el alcance, en [plan_sprints.md](plan_sprints.md); las decisiones, en `docs/decisiones/`.
+Estado de `AgroYa` sobre `develop`: qué hay construido en cada flavor, qué falta, qué riesgos hay y qué debe revisar una persona. El estado fila por fila de las tareas está en [cola_tareas.md](cola_tareas.md); el alcance, en [plan_sprints.md](plan_sprints.md); las decisiones, en `docs/decisiones/`.
 
 ## Resumen
 

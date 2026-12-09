@@ -1,6 +1,6 @@
 # ADR 0003 — Tema Material 3 a partir del logo de Agrocom
 
-**Estado:** Reemplazada por los ADR 0019 (sistema visual del marketplace) y 0029 (el operador adopta el lenguaje visual del cliente); lo que sigue describe la decisión original · **Serie:** ADR propios de `agrocom-field` (ver nota de numeración en ADR 0001).
+**Estado:** Reemplazada por los ADR 0019 (sistema visual del marketplace) y 0029 (el operador adopta el lenguaje visual del cliente); lo que sigue describe la decisión original · **Serie:** ADR propios de `AgroYa` (ver nota de numeración en ADR 0001).
 
 ## Contexto
 

@@ -1,6 +1,6 @@
 ---
 name: contrato-api
-description: Cómo se publica el contrato de API (openapi.yaml, generado en agroya-web) y cómo lo consume agrocom-field — cliente manual sobre dio, DTOs, manejo de errores y qué hacer cuando el contrato cambia. Usar antes de agregar, cambiar o depender de un endpoint.
+description: Cómo se publica el contrato de API (openapi.yaml, generado en agroya-web) y cómo lo consume AgroYa — cliente manual sobre dio, DTOs, manejo de errores y qué hacer cuando el contrato cambia. Usar antes de agregar, cambiar o depender de un endpoint.
 ---
 
 # Contrato de API — del servidor a la app

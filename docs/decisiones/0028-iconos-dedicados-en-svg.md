@@ -1,6 +1,6 @@
 # ADR 0028 — Íconos dedicados del dominio en SVG con `flutter_svg`
 
-**Estado:** Retirada el 2026-12-09 (decisión del dueño; ver «Retiro») · **Serie:** ADR propios de `agrocom-field` (ver nota de numeración en ADR 0001).
+**Estado:** Retirada el 2026-12-09 (decisión del dueño; ver «Retiro») · **Serie:** ADR propios de `AgroYa` (ver nota de numeración en ADR 0001).
 
 ## Contexto
 

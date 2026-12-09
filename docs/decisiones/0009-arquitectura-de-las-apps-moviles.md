@@ -1,6 +1,6 @@
 # ADR 0009 — Arquitectura de las apps móviles
 
-**Estado:** Aceptada; actualizada por los ADR 0021 (dos flavors), 0030 (todo en línea) y 0033 (estructura por app y núcleo compartido) · **Serie:** ADR propios de `agrocom-field` (ver nota de numeración en ADR 0001).
+**Estado:** Aceptada; actualizada por los ADR 0021 (dos flavors), 0030 (todo en línea) y 0033 (estructura por app y núcleo compartido) · **Serie:** ADR propios de `AgroYa` (ver nota de numeración en ADR 0001).
 
 ## Contexto
 

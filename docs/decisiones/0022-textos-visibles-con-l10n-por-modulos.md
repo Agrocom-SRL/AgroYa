@@ -1,6 +1,6 @@
 # ADR 0022 — Textos visibles con `gen-l10n`, migrados por módulos
 
-**Estado:** Aceptada · **Serie:** ADR propios de `agrocom-field`.
+**Estado:** Aceptada · **Serie:** ADR propios de `AgroYa`.
 
 ## Contexto
 

@@ -1,6 +1,6 @@
 # Automatización del desarrollo
 
-El ciclo automatizado de `agrocom-field` implementa la cola de tareas de [cola_tareas.md](cola_tareas.md) con agentes en segundo plano, sobre este working tree, sin tocar `agroya-web`. Es un proceso aparte del de `agroya-web` porque los dos repos tienen GitFlow, CI y ritmo de cambio independientes, y no comparten bien una cola ni un working tree.
+El ciclo automatizado de `AgroYa` implementa la cola de tareas de [cola_tareas.md](cola_tareas.md) con agentes en segundo plano, sobre este working tree, sin tocar `agroya-web`. Es un proceso aparte del de `agroya-web` porque los dos repos tienen GitFlow, CI y ritmo de cambio independientes, y no comparten bien una cola ni un working tree.
 
 ## La regla que ordena el resto (igual que en `agroya-web`)
 

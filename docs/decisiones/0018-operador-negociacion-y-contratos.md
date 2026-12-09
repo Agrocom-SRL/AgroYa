@@ -1,6 +1,6 @@
 # ADR 0018 — El operador: negociación y contratos en línea
 
-**Estado:** Aceptada (decisión revisable), actualizada por los ADR 0023 y 0030 · **Serie:** ADR propios de `agrocom-field` · Desarrolla el ADR 0016 para el flavor `operador`.
+**Estado:** Aceptada (decisión revisable), actualizada por los ADR 0023 y 0030 · **Serie:** ADR propios de `AgroYa` · Desarrolla el ADR 0016 para el flavor `operador`.
 
 ## Contexto
 
