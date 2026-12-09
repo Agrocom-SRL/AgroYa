@@ -1,0 +1,35 @@
+AgroYa conecta a productores agrícolas de Bolivia con operadores de drones que ofrecen el servicio de fumigación. Tú publicas lo que necesitas y propones un precio por hectárea; los operadores aceptan tu precio o te hacen una contraoferta, y tú eliges con quién trabajar.
+
+Esta es la app para quien contrata el servicio: el dueño del campo o su encargado. Si ofreces el servicio con tu dron, descarga AgroYa Operador.
+
+QUÉ PUEDES HACER
+
+• Registrar tus propiedades marcando su ubicación en el mapa.
+• Publicar una solicitud de fumigación con las hectáreas, el cultivo, las fechas, los accesos, observaciones y fotos del terreno.
+• Proponer tu precio por hectárea y marcar la solicitud como urgente cuando lo necesites.
+• Recibir las ofertas de los operadores y compararlas por precio, calificación y datos del dron.
+• Aceptar, rechazar o hacer una contraoferta, por rondas, hasta llegar a un acuerdo.
+• Conversar por chat con el operador para preguntar por su precio y coordinar el trabajo.
+• Ver el trabajo en marcha: operador, contacto, dron, precio por hectárea y monto acordado.
+• Marcar el trabajo como terminado o rescindirlo con un motivo.
+• Calificar al operador y abrir un reclamo si algo salió mal.
+
+CÓMO FUNCIONA
+
+1. Crea tu cuenta con tu teléfono y un correo de respaldo.
+2. Verifica tu identidad con una selfie y tu documento. Un administrador de Agrocom revisa y aprueba tu cuenta antes de que puedas publicar.
+3. Publica tu solicitud y espera las ofertas.
+4. Elige la oferta que más te convenga y coordina el trabajo con el operador.
+
+ANTES DE DESCARGAR
+
+• AgroYa no procesa pagos. Al terminar, la app muestra el monto acordado (hectáreas por precio acordado) y el pago se hace fuera de la app, entre las partes.
+• Agrocom conecta a las partes y registra el acuerdo y el resultado. Lo que ocurre en el lote lo acuerdan en persona el cliente y el operador.
+• Necesitas conexión a internet para usar la app.
+• La app es para mayores de 18 años.
+• Los datos de contacto se comparten con la otra parte solo después de adjudicar el trabajo.
+• Puedes reportar o bloquear a la otra parte desde el chat, y eliminar tu cuenta desde Perfil, Privacidad y datos.
+
+AgroYa es un servicio de Agrocom, Santa Cruz de la Sierra, Bolivia.
+Soporte: https://drones.agrocom.com.bo/soporte
+Privacidad: https://drones.agrocom.com.bo/privacidad
