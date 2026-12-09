@@ -34,7 +34,7 @@ class PaginaAcceso extends StatelessWidget {
   /// Acción principal fija abajo (un `BarraAccionesCampo`).
   final Widget? accion;
 
-  /// Muestra la flecha para volver junto a la marca.
+  /// Muestra la flecha para volver, en su propia fila sobre la marca.
   final bool conVolver;
 
   final bool desplazable;
@@ -49,29 +49,39 @@ class PaginaAcceso extends StatelessWidget {
     final media = MediaQuery.of(context);
     final margen = EspaciadoCampo.margenLateral(media.size.width);
     final tecladoAbierto = media.viewInsets.bottom > 0;
+    // Con el texto muy ampliado, el registro por pasos (que ya gasta alto en
+    // su barra y su formulario) deja la marca en su mínima expresión.
+    final ampliado = !desplazable && media.textScaler.scale(10) > 13;
     final marca = _Entrada(
       indice: 0,
       child: Padding(
         padding: EdgeInsets.fromLTRB(
           margen,
-          EspaciadoCampo.m,
+          conVolver ? 0 : EspaciadoCampo.m,
           margen,
           EspaciadoCampo.s,
         ),
-        child: Row(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             if (conVolver)
-              IconButton(
-                key: const Key('acceso-volver'),
-                tooltip: MaterialLocalizations.of(context).backButtonTooltip,
-                constraints: const BoxConstraints.tightFor(
-                  width: ObjetivoTactilCampo.guantes,
-                  height: ObjetivoTactilCampo.guantes,
+              // Su propia fila: la marca queda al mismo margen que en el
+              // ingreso. La flecha sobresale para alinear su trazo con el
+              // texto sin perder el objetivo táctil.
+              Transform.translate(
+                offset: const Offset(-EspaciadoCampo.m, 0),
+                child: IconButton(
+                  key: const Key('acceso-volver'),
+                  tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+                  constraints: const BoxConstraints.tightFor(
+                    width: ObjetivoTactilCampo.guantes,
+                    height: ObjetivoTactilCampo.guantes,
+                  ),
+                  onPressed: () => Navigator.of(context).maybePop(),
+                  icon: const Icon(Icons.arrow_back_rounded),
                 ),
-                onPressed: () => Navigator.of(context).maybePop(),
-                icon: const Icon(Icons.arrow_back_rounded),
               ),
-            Expanded(child: EncabezadoDeMarca(rol: rol, compacto: true)),
+            EncabezadoDeMarca(rol: rol, compacto: true, reducido: ampliado),
           ],
         ),
       ),

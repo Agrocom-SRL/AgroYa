@@ -10,6 +10,7 @@ import '../../../ui/tokens_campo.dart';
 import '../domain/cuenta_seguridad.dart';
 import 'flujo_codigo_cubit.dart';
 import 'flujo_codigo_vista.dart';
+import 'metodos_recuperacion_cubit.dart';
 import 'rol_acceso_cuenta.dart';
 
 /// «Recuperar acceso»: la persona que olvidó su usuario o su contraseña da su
@@ -39,6 +40,7 @@ class _RecuperarAccesoPantallaState extends State<RecuperarAccesoPantalla> {
     text: widget.identificadorInicial,
   );
   late final FlujoCodigoCubit _flujo;
+  late final MetodosRecuperacionCubit _metodos;
 
   /// El identificador con el que se pidió el código: el que se confirma.
   String _enviado = '';
@@ -47,6 +49,7 @@ class _RecuperarAccesoPantallaState extends State<RecuperarAccesoPantalla> {
   void initState() {
     super.initState();
     final repositorio = context.read<CuentaSeguridadRepositorio>();
+    _metodos = MetodosRecuperacionCubit(repositorio)..cargar();
     _flujo = FlujoCodigoCubit(
       pedir: (canal) async {
         _enviado = _identificador.text.trim();
@@ -70,6 +73,7 @@ class _RecuperarAccesoPantallaState extends State<RecuperarAccesoPantalla> {
   void dispose() {
     _identificador.dispose();
     _flujo.close();
+    _metodos.close();
     super.dispose();
   }
 
@@ -78,8 +82,11 @@ class _RecuperarAccesoPantallaState extends State<RecuperarAccesoPantalla> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return BlocProvider.value(
-      value: _flujo,
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider.value(value: _flujo),
+        BlocProvider.value(value: _metodos),
+      ],
       child: PaginaAcceso(
         rol: widget.app.rol,
         conVolver: true,
@@ -96,6 +103,7 @@ class _RecuperarAccesoPantallaState extends State<RecuperarAccesoPantalla> {
                   textoConfirmar: l10n.cuentaCambiarContrasena,
                   pideContrasenaNueva: true,
                   envioCondicional: true,
+                  conMetodosDelServidor: true,
                   validarAntesDeEnviar: _validar,
                   antesDelSelector: Form(
                     key: _formulario,

@@ -1131,9 +1131,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get accesoReintentar => 'Reintentar';
 
   @override
-  String get accesoVolverIngreso => 'Volver al ingreso';
-
-  @override
   String get accesoCreaCuenta => 'Crea tu cuenta';
 
   @override
@@ -5015,6 +5012,13 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get cuentaOlvideContrasena => 'Olvidé mi contraseña';
+
+  @override
+  String get cuentaMetodosVacio =>
+      'Por ahora no podemos enviarte un código. Escríbenos desde Ayuda y soporte y te ayudamos a recuperar tu acceso.';
+
+  @override
+  String get cuentaMetodosReintentar => 'Vuelve a intentarlo';
 
   @override
   String get cuentaRecuperarTitulo => 'Recuperar acceso';

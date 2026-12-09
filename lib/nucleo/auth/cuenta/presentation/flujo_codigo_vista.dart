@@ -16,6 +16,8 @@ import '../../../ui/tokens_campo.dart';
 import '../domain/cuenta_seguridad.dart';
 import 'eliminar_cuenta_pantalla.dart' show BotonDestructivoCuenta;
 import 'flujo_codigo_cubit.dart';
+import 'metodos_recuperacion_cubit.dart';
+import 'metodos_recuperacion_vista.dart';
 import 'textos_cuenta_seguridad.dart';
 
 IconData iconoDeCanal(CanalCodigo c) => switch (c) {
@@ -66,10 +68,14 @@ class SelectorCanalCodigo extends StatelessWidget {
     this.caidos = const {},
     this.enviandoCanal,
     this.bloqueado = false,
+    this.destacarUnico = false,
     super.key,
   });
 
   final List<CanalCodigo> canales;
+
+  /// Con una sola opción, se dibuja destacada: un toque para continuar.
+  final bool destacarUnico;
   final Set<CanalCodigo> caidos;
   final CanalCodigo? enviandoCanal;
 
@@ -91,6 +97,7 @@ class SelectorCanalCodigo extends StatelessWidget {
               caido: caidos.contains(canal),
               enviando: enviandoCanal == canal,
               deshabilitado: bloqueado,
+              destacado: destacarUnico && canales.length == 1,
               alToque: () => alElegir(canal),
             ),
           ),
@@ -106,8 +113,11 @@ class _OpcionCanal extends StatelessWidget {
     required this.enviando,
     required this.deshabilitado,
     required this.alToque,
+    this.destacado = false,
     super.key,
   });
+
+  final bool destacado;
 
   final CanalCodigo canal;
   final bool caido;
@@ -138,7 +148,9 @@ class _OpcionCanal extends StatelessWidget {
               },
         // Con borde también en el cliente: la opción vive tanto en una
         // página (sobre el fondo) como en una hoja (sobre blanco).
-        borde: BorderSide(color: paleta.bordeTarjeta),
+        borde: destacado
+            ? BorderSide(color: paleta.acento, width: 2)
+            : BorderSide(color: paleta.bordeTarjeta),
         child: Container(
           constraints: const BoxConstraints(
             minHeight: ObjetivoTactilCampo.guantes,
@@ -201,8 +213,13 @@ class FlujoCodigoVista extends StatefulWidget {
     this.tonoConfirmar = TonoBotonCampo.accion,
     this.confirmarDestructivo = false,
     this.estiloCampo = EstiloCampo.limpio,
+    this.conMetodosDelServidor = false,
     super.key,
   });
+
+  /// Los canales los dice el servidor ([MetodosRecuperacionCubit] en el
+  /// árbol): solo se dibujan los que llegan.
+  final bool conMetodosDelServidor;
 
   /// Confirmar es irreversible (eliminar la cuenta): el botón va en el tono
   /// de error ([BotonDestructivoCuenta]) en vez de [tonoConfirmar].
@@ -299,21 +316,18 @@ class _FlujoCodigoVistaState extends State<FlujoCodigoVista> {
           AvisoFallaCuenta(
             falla: estado.falla!,
             // El canal caído ya no está entre los disponibles.
-            alternativas: cubit.disponibles,
+            alternativas: widget.conMetodosDelServidor
+                ? _disponiblesDelServidor(context, estado)
+                : cubit.disponibles,
           ),
           const SizedBox(height: EspaciadoCampo.l),
         ],
-        SelectorCanalCodigo(
-          canales: cubit.canales,
-          caidos: estado.canalesCaidos,
-          enviandoCanal: estado.enviando ? estado.canal : null,
-          bloqueado: estado.enviando || enEspera,
-          alElegir: (canal) {
-            if (widget.validarAntesDeEnviar?.call() ?? true) {
-              cubit.enviar(canal);
-            }
-          },
-        ),
+        if (widget.conMetodosDelServidor)
+          MetodosRecuperacionVista(
+            selector: (canales) => _selector(cubit, estado, canales, enEspera),
+          )
+        else
+          _selector(cubit, estado, cubit.canales, enEspera),
         if (enEspera)
           Padding(
             padding: const EdgeInsets.only(top: EspaciadoCampo.s),
@@ -329,6 +343,32 @@ class _FlujoCodigoVistaState extends State<FlujoCodigoVista> {
       ],
     );
   }
+
+  List<CanalCodigo> _disponiblesDelServidor(
+    BuildContext context,
+    FlujoCodigoEstado estado,
+  ) => [
+    for (final c in context.read<MetodosRecuperacionCubit>().state.metodos)
+      if (!estado.canalesCaidos.contains(c)) c,
+  ];
+
+  Widget _selector(
+    FlujoCodigoCubit cubit,
+    FlujoCodigoEstado estado,
+    List<CanalCodigo> canales,
+    bool enEspera,
+  ) => SelectorCanalCodigo(
+    canales: canales,
+    caidos: estado.canalesCaidos,
+    enviandoCanal: estado.enviando ? estado.canal : null,
+    bloqueado: estado.enviando || enEspera,
+    destacarUnico: widget.conMetodosDelServidor,
+    alElegir: (canal) {
+      if (widget.validarAntesDeEnviar?.call() ?? true) {
+        cubit.enviar(canal);
+      }
+    },
+  );
 
   Widget _escribir(
     BuildContext context,

@@ -236,6 +236,12 @@ abstract final class ReglasContrasena {
 /// Operaciones de seguridad de la cuenta. Las pantallas solo conocen esta
 /// interfaz. Todas lanzan una [CuentaFalla].
 abstract interface class CuentaSeguridadRepositorio {
+  /// `GET /api/auth/recuperar/metodos` (sin sesión): los canales por los que
+  /// el servidor puede enviar hoy un código de recuperación, en el orden en
+  /// que se ofrecen. Puede ser una lista vacía. Un servidor sin la ruta (404)
+  /// ofrece solo el correo. Lanza una [CuentaFalla] si no se pudo leer.
+  Future<List<CanalCodigo>> metodosDeRecuperacion();
+
   /// `POST /api/auth/recuperar`: el servidor responde siempre igual, exista o
   /// no la cuenta. [identificador] es usuario, teléfono o correo.
   Future<void> pedirRecuperacion({

@@ -22,6 +22,36 @@ class CuentaSeguridadRed implements CuentaSeguridadRepositorio {
   final DateTime Function() _ahora;
 
   @override
+  Future<List<CanalCodigo>> metodosDeRecuperacion() async {
+    try {
+      final r = await _api.get('/api/auth/recuperar/metodos');
+      final datos = r.data;
+      return metodosDe(datos is Map ? datos['metodos'] : null);
+    } on ApiExcepcionServidor catch (e) {
+      // Un servidor desplegado sin la ruta solo sabe enviar por correo.
+      if (e.codigo == 404) return const [CanalCodigo.correo];
+      throw traducirFalla(e);
+    } on ApiExcepcionRed {
+      throw const CuentaSinConexion();
+    } on ApiExcepcionDesconocida {
+      throw const CuentaErrorDesconocido();
+    }
+  }
+
+  /// Canales conocidos de la respuesta, en el orden del servidor y sin
+  /// repetir; un valor que esta versión no conoce se ignora.
+  static List<CanalCodigo> metodosDe(Object? json) {
+    final canales = <CanalCodigo>[];
+    if (json is List) {
+      for (final m in json) {
+        final canal = CanalCodigo.deCodigo(m);
+        if (canal != null && !canales.contains(canal)) canales.add(canal);
+      }
+    }
+    return canales;
+  }
+
+  @override
   Future<void> pedirRecuperacion({
     required String identificador,
     required AppCuenta app,
