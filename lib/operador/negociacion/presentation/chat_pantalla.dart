@@ -6,7 +6,7 @@ import 'package:agroya/nucleo/notificaciones/presentation/marca_pantalla_abierta
 import 'package:agroya/operador/cuenta/domain/cuenta_proveedor.dart';
 import 'package:agroya/nucleo/notificaciones/presentation/suscripcion_a_solicitud.dart';
 import 'package:agroya/l10n/app_localizations.dart';
-import 'package:agroya/nucleo/ui/componentes/cabecera_verde_campo.dart';
+import 'package:agroya/nucleo/ui/componentes/cabecera_chat_campo.dart';
 import 'package:agroya/nucleo/ui/componentes/carga_al_final_campo.dart';
 import 'package:agroya/nucleo/ui/componentes/chat_campo.dart';
 import 'package:agroya/nucleo/ui/componentes/esqueleto_formas_campo.dart';
@@ -77,11 +77,9 @@ class ChatPantalla extends StatelessWidget {
               body: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  // La cabecera de pasto de las páginas del operador (sólida en el
-                  // oscuro de campo): en la banda solo el título y, debajo, el lote
-                  // en una pastilla blanca, que se lee sobre el pasto.
-                  CabeceraVerdeCampo(
+                  CabeceraChatCampo(
                     titulo: titulo ?? l10n.proveedorNegociacionChatConCliente,
+                    detalle: subtitulo,
                     alVolver: puedeVolver
                         ? () => Navigator.of(context).maybePop()
                         : null,
@@ -89,19 +87,6 @@ class ChatPantalla extends StatelessWidget {
                     ladoVolver: paleta.esCampo
                         ? ObjetivoTactilCampo.campo
                         : ObjetivoTactilCampo.guantes,
-                    conPasto: true,
-                    pie: subtitulo == null
-                        ? null
-                        : Align(
-                            alignment: AlignmentDirectional.centerStart,
-                            child: ChipEstadoMarketplace(
-                              key: const ValueKey('chat-lote'),
-                              etiqueta: subtitulo!,
-                              etiquetaSemantica: subtitulo,
-                              tono: TonoEstado.sobreFoto,
-                              icono: Icons.landscape_outlined,
-                            ),
-                          ),
                   ),
                   Expanded(child: ChatVista(textoInicial: textoInicial)),
                 ],

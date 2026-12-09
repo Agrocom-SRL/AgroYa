@@ -47,6 +47,7 @@ class CabeceraVerdeCampo extends StatelessWidget {
     this.ladoVolver = ObjetivoTactilCampo.minimo,
     this.bajoBarraEstado = true,
     this.conPasto = false,
+    this.compacta = false,
     super.key,
   });
 
@@ -88,6 +89,10 @@ class CabeceraVerdeCampo extends StatelessWidget {
 
   /// Pinta la textura de pasto bajo el velo (páginas de información).
   final bool conPasto;
+
+  /// Título y subtítulo en una línea cada uno, con elipsis: la banda del
+  /// chat, que no debe comerse el alto de la conversación.
+  final bool compacta;
 
   /// Velo de la cabecera sobre el pasto, arriba de la banda. Es el mínimo
   /// que deja el título blanco en 4,5:1 o más sobre el verde más vivo del
@@ -195,6 +200,8 @@ class CabeceraVerdeCampo extends StatelessWidget {
           header: true,
           child: Text(
             titulo,
+            maxLines: compacta ? 1 : null,
+            overflow: compacta ? TextOverflow.ellipsis : null,
             style:
                 (pagina ? TipografiaCampo.tituloPagina : TipografiaCampo.saludo)
                     .copyWith(color: paleta.sobreCabecera),
@@ -203,6 +210,8 @@ class CabeceraVerdeCampo extends StatelessWidget {
         if (subtitulo != null)
           Text(
             subtitulo!,
+            maxLines: compacta ? 1 : null,
+            overflow: compacta ? TextOverflow.ellipsis : null,
             style: TipografiaCampo.cifraSecundaria.copyWith(
               color: paleta.sobreCabeceraSecundario,
             ),
