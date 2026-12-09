@@ -286,7 +286,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Escribe el nombre de la propiedad.'), findsOneWidget);
     expect(find.text('Escribe las hectáreas.'), findsOneWidget);
-    expect(find.text('Elige el cultivo.'), findsOneWidget);
+    expect(find.text('Elige el cultivo, pasto o potrero.'), findsOneWidget);
     expect(devueltas, isEmpty);
     // Completar un campo quita su marca.
     await tester.enterText(_texto('propiedad-nombre'), 'El Palmar');
