@@ -120,21 +120,29 @@ class _Cabecera extends StatelessWidget {
   final Solicitud? solicitud;
   final String? titulo;
 
+  /// Escala de texto máxima de la banda del chat.
+  static const double escalaMaximaCabecera = 1.4;
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final s = solicitud;
     final nombre = titulo ?? s?.nombreProveedor;
     final teclado = MediaQuery.viewInsetsOf(context).bottom > 0;
-    return CabeceraPaginaCliente(
-      titulo: nombre ?? l10n.chatTitulo,
-      pastillas: [
-        if (s != null && !teclado)
-          PastillaCabecera(
-            l10n.chatCabecera(s.lote.nombre, s.estado.etiqueta.toLowerCase()),
-            icono: Icons.landscape_outlined,
-          ),
-      ],
+    // Con el texto al 200 % la banda se comía la mitad de la pantalla: su
+    // escala se limita para que la conversación conserve el alto.
+    return MediaQuery.withClampedTextScaling(
+      maxScaleFactor: escalaMaximaCabecera,
+      child: CabeceraPaginaCliente(
+        titulo: nombre ?? l10n.chatTitulo,
+        pastillas: [
+          if (s != null && !teclado)
+            PastillaCabecera(
+              l10n.chatCabecera(s.lote.nombre, s.estado.etiqueta.toLowerCase()),
+              icono: Icons.landscape_outlined,
+            ),
+        ],
+      ),
     );
   }
 }

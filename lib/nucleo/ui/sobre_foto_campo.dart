@@ -52,4 +52,21 @@ abstract final class SobreFotoCampo {
   /// Fundido entre la foto libre y un velo AAA: de transparente a
   /// [opacidadMinimaAaa]. Ningún texto va encima del fundido.
   static const List<Color> fundidoAaa = [Color(0x00050A06), _veloAaa];
+
+  /// Fondo casi negro de la alerta de nueva solicitud del operador.
+  static const Color fondoAlerta = Color(0xFF050A06);
+
+  /// Velo de la alerta sobre la foto: transparente arriba, 75 % a media
+  /// altura y 90 % al pie (con `stops` 0,2 / 0,55 / 1).
+  static const List<Color> veloAlerta = [
+    Color(0x00050A06),
+    Color(0xBF050A06),
+    Color(0xE6050A06),
+  ];
+
+  /// Fundido bajo las acciones de la alerta: de transparente a 95 %.
+  static const List<Color> fundidoAlerta = [
+    Color(0x00050A06),
+    Color(0xF2050A06),
+  ];
 }

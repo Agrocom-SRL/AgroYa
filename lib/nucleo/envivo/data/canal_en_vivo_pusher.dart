@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:web_socket_channel/io.dart';
 
 import '../domain/canal_en_vivo.dart';
@@ -96,8 +97,17 @@ class CanalEnVivoPusher implements CanalEnVivo {
   @override
   Stream<EventoEnVivo> get eventos => _eventos.stream;
 
+  /// Diagnóstico solo en debug: estado y motivo, nunca tokens, ids de
+  /// usuario ni cargas (de los canales solo se dice el tipo).
+  static void _registrar(String texto) {
+    if (kDebugMode) debugPrint('[envivo] $texto');
+  }
+
+  static String _tipoDeCanal(String canal) => canal.split('.').first;
+
   void _poner(EstadoCanal e) {
     if (_estado == e) return;
+    _registrar('estado ${_estado.name} -> ${e.name}');
     _estado = e;
     if (!_estados.isClosed) _estados.add(e);
   }
@@ -122,7 +132,8 @@ class CanalEnVivoPusher implements CanalEnVivo {
         onError: (Object _) => _alCaer(),
         onDone: _alCaer,
       );
-    } on Object {
+    } on Object catch (e) {
+      _registrar('no se pudo abrir el socket (${e.runtimeType})');
       _alCaer();
     } finally {
       _abriendo = false;
@@ -144,7 +155,14 @@ class CanalEnVivoPusher implements CanalEnVivo {
       case 'pusher:ping':
         _conexion?.enviar(TramaPusher.pong());
       case 'pusher:error':
-        break; // Sin registrar la carga; el cierre dispara la reconexión.
+        // Reverb acepta el handshake y luego avisa con un código (4009 =
+        // origen no permitido). Solo se registra el código, no la carga; el
+        // cierre del servidor dispara la reconexión.
+        _registrar('pusher:error código ${t.datos?['code']}');
+      case 'pusher_internal:subscription_succeeded':
+        _registrar('suscrito a ${_tipoDeCanal(t.canal ?? '?')}');
+      case 'pusher:subscription_error':
+        _registrar('suscripción rechazada en ${_tipoDeCanal(t.canal ?? '?')}');
       default:
         if (t.evento.startsWith('pusher')) return;
         final canal = t.canal;
@@ -169,9 +187,11 @@ class CanalEnVivoPusher implements CanalEnVivo {
       _conexion!.enviar(TramaPusher.suscribir(canal, auth));
     } on AutorizacionDenegada {
       // 401/403: no se reintenta en bucle; el canal se descarta.
+      _registrar('autorización denegada para ${_tipoDeCanal(canal)}');
       _deseados.remove(canal);
-    } on Object {
+    } on Object catch (e) {
       // Fallo de red al firmar: se reintenta al reconectar.
+      _registrar('fallo al firmar ${_tipoDeCanal(canal)} (${e.runtimeType})');
     }
   }
 

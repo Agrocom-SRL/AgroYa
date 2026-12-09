@@ -36,14 +36,26 @@ class PuenteSocket {
     if (!_canal.habilitado || _eventos != null) return;
     _eventos = _canal.eventos.listen(_alEvento);
     _estados = _canal.estados.listen(_alEstado);
+    await _preparar();
+  }
+
+  /// Obtiene el canal de la cuenta, lo suscribe y conecta. Sin id o sin red
+  /// no hace nada (queda la consulta periódica) y se reintenta al volver a
+  /// primer plano.
+  Future<void> _preparar() async {
     try {
       final id = await _idDeUsuario();
-      if (id == null || _eventos == null) return;
+      if (id == null || _eventos == null) {
+        if (kDebugMode) debugPrint('[envivo] sin id de usuario; sin socket');
+        return;
+      }
       _canalUsuario = 'private-usuario.$id';
       await _canal.suscribir(_canalUsuario!);
       await _canal.conectar();
-    } on Object {
-      // Sin id o sin red: queda la consulta periódica.
+    } on Object catch (e) {
+      if (kDebugMode) {
+        debugPrint('[envivo] no se pudo preparar el canal (${e.runtimeType})');
+      }
     }
   }
 
@@ -85,6 +97,10 @@ class PuenteSocket {
   /// La app volvió a primer plano: si el socket quedó caído, reconecta.
   Future<void> alVolverAPrimerPlano() async {
     if (_eventos == null) return;
+    if (_canalUsuario == null) {
+      await _preparar();
+      return;
+    }
     if (_canal.estado == EstadoCanal.caido) await _canal.conectar();
   }
 
