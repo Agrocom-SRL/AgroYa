@@ -6,11 +6,11 @@
 # `esperarGolden(tester, ...)` de los `ayudas.dart`).
 #
 # Los goldens se generan y comparan solo en macOS (ADR 0019); la CI los
-# valida en el job `goldens-macos` con esta lista.
+# valida y los regenera en el job `goldens-macos` con esta lista.
 #
 #   bin/tests-goldens                              # todas
 #   bin/tests-goldens $(bin/tests-afectados)       # las afectadas con goldens
-#   bin/probar flutter test --update-goldens $(bin/tests-goldens test/ruta_test.dart)
+#   bin/probar flutter test $(bin/tests-goldens $(bin/tests-afectados))
 #
 # Compatible con el bash 3.2 de macOS.
 set -uo pipefail

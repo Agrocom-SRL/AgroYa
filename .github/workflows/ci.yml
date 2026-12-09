@@ -285,16 +285,19 @@ jobs:
             --presupuesto "$PRESUPUESTO_COMPLETO_SEG" \
             --salida "$GITHUB_STEP_SUMMARY"
 
-  # Goldens (ADR 0019): se generan y comparan solo en macOS; en Linux las
-  # pruebas los saltan porque el render de texto difiere. Este job los valida
-  # en macOS: en modo afectados, las pruebas seleccionadas que comparan
-  # goldens (`bin/tests-goldens`); en completo, todas. Si falla, sube las
-  # imágenes de diferencia (`test/**/failures/`) como artefacto.
+  # Goldens (ADR 0019): se generan y comparan solo en macOS, y la referencia
+  # es este runner (macOS arm64, imagen fijada): otra Mac difiere en unos
+  # pocos píxeles, por eso localmente se comparan con tolerancia
+  # (test/flutter_test_config.dart) y aquí, exactos (CI=true). En Linux las
+  # pruebas los saltan. En modo afectados corre las pruebas seleccionadas que
+  # comparan goldens (`bin/tests-goldens`); en completo, todas. Si falla, sube
+  # las diferencias (`goldens-diferencias`) y los goldens regenerados en este
+  # runner (`goldens-nuevos`), que se revisan y se commitean en el PR.
   goldens-macos:
     name: goldens-macos
     needs: detectar
     if: needs.detectar.outputs.modo == 'afectados' || needs.detectar.outputs.modo == 'completo'
-    runs-on: macos-latest
+    runs-on: macos-26
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -344,6 +347,32 @@ jobs:
         with:
           name: goldens-diferencias
           path: test/**/failures/
+          if-no-files-found: ignore
+
+      # Regenera en este mismo runner los goldens de las pruebas elegidas y
+      # sube solo los que cambiaron, con su ruta (`test/...`), para bajarlos
+      # con `gh run download <run> -n goldens-nuevos`.
+      - name: Regenerar los goldens en este runner
+        if: failure() && steps.elegir.outputs.pruebas != ''
+        env:
+          PRUEBAS: ${{ steps.elegir.outputs.pruebas }}
+        run: |
+          # shellcheck disable=SC2086
+          flutter test --update-goldens $PRUEBAS || true
+          mkdir -p build/goldens-nuevos
+          git ls-files -m -o --exclude-standard -- 'test/**/goldens/*.png' \
+            | while IFS= read -r archivo; do
+                mkdir -p "build/goldens-nuevos/$(dirname "$archivo")"
+                cp "$archivo" "build/goldens-nuevos/$archivo"
+              done
+          echo "Goldens regenerados: $(find build/goldens-nuevos -name '*.png' | wc -l)"
+
+      - name: Subir los goldens regenerados
+        if: failure() && steps.elegir.outputs.pruebas != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: goldens-nuevos
+          path: build/goldens-nuevos/
           if-no-files-found: ignore
 
   # Controles de seguridad (ADR 0031): secretos (gitleaks), dependencias con
