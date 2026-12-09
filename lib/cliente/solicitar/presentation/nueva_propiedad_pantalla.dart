@@ -7,7 +7,6 @@ import '../../../nucleo/marketplace/dominio/dominio.dart';
 import '../../../nucleo/marketplace/ui/ambito_mapa_campo.dart';
 import '../../../nucleo/marketplace/ui/boton_mi_ubicacion_campo.dart';
 import '../../../nucleo/marketplace/ui/capa_mapa_campo.dart';
-import '../../../nucleo/marketplace/ui/configuracion_mapa.dart';
 import '../../../nucleo/marketplace/ui/campo_formulario_marketplace.dart';
 import '../../../nucleo/marketplace/ui/mapa_expandible_campo.dart';
 import 'package:agroya/cliente/propiedades/presentation/mapa_punto_central_campo.dart';
