@@ -8,7 +8,6 @@ import '../../ui/componentes/armazon_ondas_campo.dart';
 import '../../ui/componentes/contenido_envio_campo.dart';
 import '../../ui/componentes/encabezado_de_marca.dart';
 import '../../ui/paleta_campo.dart';
-import '../../ui/sobre_foto_campo.dart';
 import '../../ui/tema_campo.dart';
 import '../../ui/tokens_campo.dart';
 
@@ -63,7 +62,6 @@ class PaginaIngreso extends StatelessWidget {
     this.errorUsuario,
     this.errorContrasena,
     this.alEscribir,
-    this.nota,
     super.key,
   });
 
@@ -100,7 +98,6 @@ class PaginaIngreso extends StatelessWidget {
   final String? errorUsuario;
   final String? errorContrasena;
   final ValueChanged<String>? alEscribir;
-  final String? nota;
 
   @override
   Widget build(BuildContext context) {
@@ -116,7 +113,7 @@ class PaginaIngreso extends StatelessWidget {
         rol: rol,
         compacto: true,
         reducido: ampliado,
-        sobreNaranja: true,
+        sobreFoto: true,
       ),
       cuerpo: Form(
         key: formulario,
@@ -232,10 +229,6 @@ class PaginaIngreso extends StatelessWidget {
                     ],
                   ),
                 ),
-              if (nota != null) ...[
-                const SizedBox(height: EspaciadoCampo.l),
-                AvisoMarketplace(mensaje: nota!),
-              ],
             ],
           ),
         ),
@@ -251,7 +244,7 @@ class PaginaIngreso extends StatelessWidget {
                   Text(
                     l10n.accesoNoTienesCuenta,
                     style: texto.bodyMedium?.copyWith(
-                      color: ArmazonOndasCampo.tinta,
+                      color: paleta.sobreCabecera,
                     ),
                   ),
                   TextButton(
@@ -261,7 +254,7 @@ class PaginaIngreso extends StatelessWidget {
                       minimumSize: Size(ObjetivoTactilCampo.minimo, alto),
                       padding: EdgeInsets.zero,
                       alignment: Alignment.centerLeft,
-                      foregroundColor: ArmazonOndasCampo.tinta,
+                      foregroundColor: paleta.sobreCabecera,
                       textStyle: texto.bodyLarge?.copyWith(
                         fontWeight: FontWeight.w800,
                         decoration: TextDecoration.underline,
@@ -286,14 +279,14 @@ class PaginaIngreso extends StatelessWidget {
                 onPressed: enEspera ? null : alIngresar,
                 style: FilledButton.styleFrom(
                   minimumSize: Size(ampliado ? double.infinity : 144, alto),
-                  backgroundColor: SobreFotoCampo.texto,
-                  foregroundColor: ArmazonOndasCampo.tinta,
+                  backgroundColor: paleta.ambar,
+                  foregroundColor: paleta.sobreAmbar,
                   disabledBackgroundColor: enviando
-                      ? SobreFotoCampo.texto
-                      : SobreFotoCampo.texto.withValues(alpha: 0.6),
-                  disabledForegroundColor: enviando
-                      ? ArmazonOndasCampo.tinta
-                      : ArmazonOndasCampo.tinta.withValues(alpha: 0.7),
+                      ? paleta.ambar
+                      : paleta.ambar.withValues(alpha: 0.5),
+                  disabledForegroundColor: paleta.sobreAmbar.withValues(
+                    alpha: enviando ? 1 : 0.7,
+                  ),
                   textStyle: texto.labelLarge?.copyWith(
                     fontWeight: FontWeight.w800,
                   ),
@@ -301,7 +294,7 @@ class PaginaIngreso extends StatelessWidget {
                 child: ContenidoEnvioCampo(
                   enviando: enviando,
                   textoEnviando: l10n.envioIngresando,
-                  color: ArmazonOndasCampo.tinta,
+                  color: paleta.sobreAmbar,
                   child: Text(textoIngresar, textAlign: TextAlign.center),
                 ),
               ),

@@ -1,7 +1,5 @@
 import 'dart:async';
 
-import 'package:package_info_plus/package_info_plus.dart';
-
 import 'package:agroya/nucleo/api/api_client.dart';
 import 'package:agroya/nucleo/api/marketplace_http.dart';
 import 'package:agroya/nucleo/envivo/data/fabrica_puente_socket.dart'
@@ -10,7 +8,6 @@ import 'package:agroya/nucleo/auth/dispositivo_store.dart';
 import 'package:agroya/nucleo/auth/token_store.dart';
 import 'package:agroya/nucleo/camara/selector_imagen.dart';
 import 'package:agroya/nucleo/entorno/api_base_url.dart';
-import 'package:agroya/nucleo/entorno/info_entorno.dart';
 import 'package:agroya/nucleo/flavor.dart';
 import 'package:agroya/nucleo/legal/data/legal_red.dart';
 import 'package:agroya/nucleo/ubicacion/data/ubicaciones_red.dart';
@@ -50,12 +47,6 @@ Future<ComposicionProveedor> componerProveedor(Flavor flavor) async {
   final api = ApiClient(baseUrl: apiBaseUrl, tokenStore: tokenStore);
   final http = MarketplaceHttp(api);
   unawaited(retirarBaseLocalVieja());
-  final paquete = await PackageInfo.fromPlatform();
-  final info = InfoEntorno(
-    flavor: flavor,
-    hostApi: InfoEntorno.hostDe(apiBaseUrl),
-    version: '${paquete.version}+${paquete.buildNumber}',
-  );
 
   final ubicaciones = UbicacionesRed(http);
   final negociacion = DependenciasNegociacion.red(
@@ -99,7 +90,6 @@ Future<ComposicionProveedor> componerProveedor(Flavor flavor) async {
         BiometriaLocalAuth(),
         BloqueoBiometricoStoreSeguro(),
       ),
-      nota: 'Servidor ${info.hostApi} · v${info.version}',
     ),
     selectorImagen: SelectorImagenImagePicker(),
   );

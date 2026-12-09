@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../../../l10n/app_localizations.dart';
-import '../colores_campo.dart';
 import '../paleta_campo.dart';
 import '../sobre_foto_campo.dart';
 import '../tokens_campo.dart';
@@ -41,31 +40,17 @@ enum RolApp {
 /// Con [sobreFoto] usa texto blanco sobre un fondo oscuro translúcido, para
 /// ir encima de las portadas con foto.
 class DistintivoRol extends StatelessWidget {
-  const DistintivoRol({
-    required this.rol,
-    this.sobreFoto = false,
-    this.sobreNaranja = false,
-    super.key,
-  });
+  const DistintivoRol({required this.rol, this.sobreFoto = false, super.key});
 
   final RolApp rol;
   final bool sobreFoto;
-
-  /// Va sobre el naranja de marca: relleno de tinta oscura y texto blanco.
-  final bool sobreNaranja;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final paleta = context.paleta;
-    final fondo = sobreNaranja
-        ? ColoresCampo.grafitoCliente
-        : sobreFoto
-        ? SobreFotoCampo.fondoDistintivo
-        : paleta.acento;
-    final contenido = sobreNaranja || sobreFoto
-        ? SobreFotoCampo.texto
-        : paleta.sobreAcento;
+    final fondo = sobreFoto ? SobreFotoCampo.fondoDistintivo : paleta.acento;
+    final contenido = sobreFoto ? SobreFotoCampo.texto : paleta.sobreAcento;
     return DecoratedBox(
       decoration: BoxDecoration(
         color: fondo,
@@ -120,14 +105,8 @@ class EncabezadoDeMarca extends StatelessWidget {
     this.sobreFoto = false,
     this.conLogo = false,
     this.reducido = false,
-    this.sobreNaranja = false,
     super.key,
   });
-
-  /// Va sobre el naranja de marca (las ondas del acceso): nombre en tinta
-  /// oscura (5,4:1 sobre el naranja), símbolo sobre una pastilla clara y
-  /// distintivo oscuro.
-  final bool sobreNaranja;
 
   /// Solo el símbolo y el distintivo, sin el nombre: para cuando falta alto
   /// (texto ampliado al 200 %).
@@ -146,30 +125,7 @@ class EncabezadoDeMarca extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final paleta = context.paleta;
     final texto = Theme.of(context).textTheme;
-    final colorTexto = sobreNaranja
-        ? ColoresCampo.grafitoCliente
-        : sobreFoto
-        ? SobreFotoCampo.texto
-        : paleta.texto;
-    Widget simbolo(double alto) {
-      final logo = SimboloAgroYa(
-        key: const Key('marca-logo'),
-        alto: alto,
-        sobreOscuro: sobreFoto,
-      );
-      if (!sobreNaranja) return logo;
-      return DecoratedBox(
-        decoration: BoxDecoration(
-          color: SobreFotoCampo.texto,
-          borderRadius: BorderRadius.circular(RadioCampo.chip),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.all(EspaciadoCampo.xs),
-          child: logo,
-        ),
-      );
-    }
-
+    final colorTexto = sobreFoto ? SobreFotoCampo.texto : paleta.texto;
     if (reducido) {
       return Semantics(
         container: true,
@@ -178,14 +134,14 @@ class EncabezadoDeMarca extends StatelessWidget {
         excludeSemantics: true,
         child: Row(
           children: [
-            simbolo(ObjetivoTactilCampo.minimo / 1.5),
+            SimboloAgroYa(
+              key: const Key('marca-logo'),
+              alto: ObjetivoTactilCampo.minimo / 1.5,
+              sobreOscuro: sobreFoto,
+            ),
             const SizedBox(width: EspaciadoCampo.s),
             Flexible(
-              child: DistintivoRol(
-                rol: rol,
-                sobreFoto: sobreFoto,
-                sobreNaranja: sobreNaranja,
-              ),
+              child: DistintivoRol(rol: rol, sobreFoto: sobreFoto),
             ),
           ],
         ),
@@ -202,7 +158,11 @@ class EncabezadoDeMarca extends StatelessWidget {
       child: Row(
         children: [
           // El mismo símbolo en las dos apps; el rol lo dice el distintivo.
-          simbolo(conLogo ? ladoLogo : medida),
+          SimboloAgroYa(
+            key: const Key('marca-logo'),
+            alto: conLogo ? ladoLogo : medida,
+            sobreOscuro: sobreFoto,
+          ),
           const SizedBox(width: EspaciadoCampo.m),
           Flexible(
             child: Column(
@@ -226,11 +186,7 @@ class EncabezadoDeMarca extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: EspaciadoCampo.xs),
-                DistintivoRol(
-                  rol: rol,
-                  sobreFoto: sobreFoto,
-                  sobreNaranja: sobreNaranja,
-                ),
+                DistintivoRol(rol: rol, sobreFoto: sobreFoto),
               ],
             ),
           ),

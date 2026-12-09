@@ -58,6 +58,8 @@ const _fotos = [
   ImagenesCampo.equipoDron,
   ImagenesCampo.portadaOperador,
   ImagenesCampo.portadaOperadorAncha,
+  ImagenesCampo.simbolo,
+  ImagenesCampo.simboloOscuro,
 ];
 
 class _AccesoFalso implements AccesoProveedorRepositorio {

@@ -131,7 +131,6 @@ class _FormularioState extends State<_Formulario> {
           errorUsuario: estado.porCampo[CampoAcceso.usuario],
           errorContrasena: estado.porCampo[CampoAcceso.contrasena],
           alEscribir: (_) => cubit.limpiarFallo(),
-          nota: widget.nota,
         );
       },
     );

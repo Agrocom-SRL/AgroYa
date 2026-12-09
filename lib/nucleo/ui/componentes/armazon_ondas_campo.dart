@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../colores_campo.dart';
 import '../paleta_campo.dart';
 import '../sobre_foto_campo.dart';
 import '../tokens_campo.dart';
@@ -40,15 +39,9 @@ class ArmazonOndasCampo extends StatelessWidget {
   /// Alto de la onda inferior sin el área segura.
   static const double altoInferior = 96;
 
-  /// Naranja pleno de la marca.
-  static const Color naranja = ColoresCampo.naranjaMarca;
-
-  /// Tinta sobre el naranja: la que pasa 4,5:1 (el blanco no llega).
-  static const Color tinta = ColoresCampo.grafitoCliente;
-
-  /// Naranja aclarado de la onda delantera (~35 % hacia blanco).
-  static Color get naranjaClaro =>
-      Color.lerp(naranja, SobreFotoCampo.texto, 0.35)!;
+  /// Verde aclarado de la onda delantera (~35 % hacia blanco).
+  static Color verdeClaro(PaletaCampo paleta) =>
+      Color.lerp(paleta.cabecera, SobreFotoCampo.texto, 0.35)!;
 
   @override
   Widget build(BuildContext context) {
@@ -61,7 +54,7 @@ class ArmazonOndasCampo extends StatelessWidget {
     final alto = media.size.height;
     final fraccion = alto <= 640 ? 0.18 : 0.26;
     final altoOndas = franja
-        ? ObjetivoTactilCampo.minimo + EspaciadoCampo.xl
+        ? ObjetivoTactilCampo.minimo + EspaciadoCampo.xxl
         : (alto * fraccion).clamp(0.0, altoMaximoSuperior);
     final contenido = BoxConstraints(maxWidth: anchoContenido + 2 * margen);
     return Scaffold(
@@ -70,7 +63,7 @@ class ArmazonOndasCampo extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           CustomPaint(
-            painter: _OndasSuperiores(naranja, naranjaClaro),
+            painter: _OndasSuperiores(paleta.cabecera, verdeClaro(paleta)),
             child: Padding(
               padding: EdgeInsets.only(top: media.padding.top),
               child: SizedBox(
@@ -117,7 +110,7 @@ class ArmazonOndasCampo extends StatelessWidget {
           ),
           if (pie != null)
             CustomPaint(
-              painter: _OndaInferior(naranja, plana: teclado),
+              painter: _OndaInferior(paleta.cabecera, plana: teclado),
               child: ConstrainedBox(
                 constraints: BoxConstraints(
                   minHeight: teclado ? 0 : altoInferior + media.padding.bottom,
@@ -155,21 +148,22 @@ class _OndasSuperiores extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final w = size.width;
     final h = size.height;
-    final trasera = Path()
+    // La onda clara asoma bajo la oscura; todo el texto cae sobre la oscura.
+    final clara = Path()
       ..lineTo(w, 0)
       ..lineTo(w, h * 0.80)
-      ..cubicTo(w * 0.78, h * 1.02, w * 0.56, h * 0.62, w * 0.32, h * 0.86)
-      ..cubicTo(w * 0.18, h * 1.0, w * 0.06, h * 0.92, 0, h * 0.84)
+      ..cubicTo(w * 0.78, h * 1.04, w * 0.56, h * 0.70, w * 0.32, h * 0.94)
+      ..cubicTo(w * 0.18, h * 1.04, w * 0.06, h * 0.98, 0, h * 0.92)
       ..close();
-    final delantera = Path()
+    final oscura = Path()
       ..lineTo(w, 0)
-      ..lineTo(w, h * 0.38)
-      ..cubicTo(w * 0.80, h * 0.78, w * 0.52, h * 0.30, w * 0.28, h * 0.56)
-      ..cubicTo(w * 0.14, h * 0.72, w * 0.05, h * 0.66, 0, h * 0.58)
+      ..lineTo(w, h * 0.58)
+      ..cubicTo(w * 0.80, h * 0.82, w * 0.55, h * 0.52, w * 0.32, h * 0.74)
+      ..cubicTo(w * 0.18, h * 0.86, w * 0.06, h * 0.82, 0, h * 0.78)
       ..close();
     canvas
-      ..drawPath(trasera, Paint()..color = pleno)
-      ..drawPath(delantera, Paint()..color = claro);
+      ..drawPath(clara, Paint()..color = claro)
+      ..drawPath(oscura, Paint()..color = pleno);
   }
 
   @override

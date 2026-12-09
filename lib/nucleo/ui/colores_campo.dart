@@ -17,9 +17,8 @@ abstract final class ColoresCampo {
   static const Color verdeHierba = Color(0xFF1A6420);
 
   /// Naranja de marca (#FF6A00): el marcador que la persona coloca en el
-  /// mapa para ubicar su propiedad y las ondas de las páginas de acceso
-  /// (`ArmazonOndasCampo`). No es color de botones ni de texto: sobre él el
-  /// texto va en tinta oscura (5,4:1).
+  /// mapa para ubicar su propiedad. Solo para ese marcador, no para botones
+  /// ni texto.
   static const Color naranjaMarca = Color(0xFFFF6A00);
 
   // --- Tema claro del cliente (handoff «AgroYa Cliente») ---

@@ -181,7 +181,6 @@ class _IngresoProveedorPantallaState extends State<IngresoProveedorPantalla> {
           ? TonoAviso.alerta
           : TonoAviso.error,
       iconoMensaje: e.sinConexion ? Icons.wifi_off_rounded : null,
-      nota: widget.nota,
     );
   }
 }
