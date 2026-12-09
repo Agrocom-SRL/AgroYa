@@ -2,10 +2,12 @@ import '../../../nucleo/api/api_client.dart';
 import '../../../nucleo/marketplace/dominio/dominio.dart';
 import '../../propiedades/domain/propiedad.dart';
 import '../../red/cliente_http.dart';
+import '../domain/cultivo_sugerido.dart';
 import '../domain/cultivos_repositorio.dart';
+import 'mapeo_cultivos.dart';
 
 /// Cultivos contra la API: lee las propiedades de `GET /api/terrenos`, las
-/// sugerencias de `GET /api/catalogos/cultivos` (`{cultivos: [{id, nombre}]}`)
+/// sugerencias de `GET /api/catalogos/cultivos` (`{cultivos: [{id, nombre, categoria}]}`)
 /// y cambia el cultivo con `PUT /api/terrenos/{id}` (`cultivo`, máximo 80, o
 /// `null` para quitarlo). El `PUT` solo lleva lo obligatorio (`nombre` y
 /// `hectareas`) más el cultivo: la API actualiza únicamente los campos que
@@ -30,18 +32,10 @@ class CultivosRed implements CultivosRepositorio {
   }
 
   @override
-  Future<List<String>> sugerencias() async {
+  Future<List<CultivoSugerido>> sugerencias() async {
     try {
       final r = await _http.obtener('/api/catalogos/cultivos');
-      final lista = r['cultivos'];
-      if (lista is! List) return const [];
-      final vistos = <String>{};
-      return [
-        for (final c in lista)
-          if (c is Map && c['nombre'] is String)
-            if (cultivoLimpio(c['nombre'] as String) case final n?)
-              if (vistos.add(n.toLowerCase())) n,
-      ];
+      return MapeoCultivos.sugeridos(r['cultivos']);
     } on FallaMarketplace {
       // Sin catálogo (404) o sin respuesta: solo texto libre.
       return const [];

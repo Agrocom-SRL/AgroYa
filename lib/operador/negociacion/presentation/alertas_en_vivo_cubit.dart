@@ -92,6 +92,7 @@ class AlertasEnVivoCubit extends Cubit<AlertasEstado> {
        _bus = puente,
        super(const AlertasEstado()) {
     _cambios = _bus.cambios.listen((c) => unawaited(_alCambiar(c)));
+    _retirados = _bus.avisosRetirados.listen(_descartarDeSolicitud);
   }
 
   final CuentaProveedorRepositorio _cuenta;
@@ -107,6 +108,7 @@ class AlertasEnVivoCubit extends Cubit<AlertasEstado> {
   final ContratosRepositorio? _contratos;
   final BusDeCambios _bus;
   StreamSubscription<CambioDeSolicitud>? _cambios;
+  StreamSubscription<int>? _retirados;
 
   /// Trabajos ya avisados en esta sesión: uno por trabajo, llegue el cambio
   /// por socket, push o consulta.
@@ -188,7 +190,45 @@ class AlertasEnVivoCubit extends Cubit<AlertasEstado> {
   @override
   Future<void> close() {
     unawaited(_cambios?.cancel());
+    unawaited(_retirados?.cancel());
     return super.close();
+  }
+
+  /// Quita de la cola lo que ya no está disponible: [solicitudId] sale de la
+  /// alarma de solicitudes (y la alarma, si se queda vacía) y del banner de
+  /// «Nueva solicitud». Las demás alertas no se tocan.
+  void _descartarDeSolicitud(int solicitudId) =>
+      _podarCola((id) => id == solicitudId);
+
+  /// Deja en la cola solo lo que [sobra] no marca. Si cambia la alerta actual
+  /// y hay una alarma en pantalla, esta se cierra sola (ver el host).
+  void _podarCola(bool Function(int solicitudId) sobra) {
+    if (isClosed) return;
+    var cambio = false;
+    final cola = <AlertaVivo>[];
+    for (final a in state.cola) {
+      switch (a) {
+        case AlertaSolicitudes(solicitudes: final lista):
+          final quedan = [
+            for (final s in lista)
+              if (!sobra(s.id)) s,
+          ];
+          if (quedan.length != lista.length) cambio = true;
+          if (quedan.isNotEmpty) cola.add(AlertaSolicitudes(quedan));
+        case AlertaAviso(aviso: final av)
+            when av.tipo == 'nueva_solicitud_abierta' &&
+                av.recursoTipo == 'solicitud' &&
+                sobra(av.recursoId):
+          cambio = true;
+        case AlertaAviso():
+          cola.add(a);
+      }
+    }
+    if (!cambio) return;
+    emit(AlertasEstado(cola: cola, porCalificar: state.porCalificar));
+    if (!cola.any((c) => c is AlertaSolicitudes)) {
+      unawaited(_control?.cancelar(idNotificacionSolicitudes));
+    }
   }
 
   Future<void> _revisarAvisos() async {
@@ -216,6 +256,8 @@ class AlertasEnVivoCubit extends Cubit<AlertasEstado> {
     final preferencias = await _preferencias.leer();
     final pagina = await _mercado.solicitudes(const FiltrosMapa());
     final actuales = {for (final s in pagina.solicitudes) s.id};
+    // Lo que el servidor ya no devuelve no puede seguir en una alarma.
+    _podarCola((id) => !actuales.contains(id));
     final anteriores = await _vistas.leer();
     await _vistas.guardar(actuales);
     if (anteriores == null || !preferencias.nuevasSolicitudes) return;

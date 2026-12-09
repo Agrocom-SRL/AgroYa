@@ -1144,6 +1144,42 @@ abstract class AppLocalizations {
   /// **'El operador elegido verá a quién llamar.'**
   String get contactosEmpresaPublicarAyuda;
 
+  /// No description provided for @registroClienteTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Registro de cliente'**
+  String get registroClienteTitulo;
+
+  /// No description provided for @registroClientePasoDatos.
+  ///
+  /// In es, this message translates to:
+  /// **'Tus datos'**
+  String get registroClientePasoDatos;
+
+  /// No description provided for @registroClientePasoEmpresa.
+  ///
+  /// In es, this message translates to:
+  /// **'Empresa'**
+  String get registroClientePasoEmpresa;
+
+  /// No description provided for @registroClienteApoyoDatos.
+  ///
+  /// In es, this message translates to:
+  /// **'Cómo te llamas y con qué ingresarás. Toma menos de un minuto.'**
+  String get registroClienteApoyoDatos;
+
+  /// No description provided for @registroClienteApoyoEmpresa.
+  ///
+  /// In es, this message translates to:
+  /// **'Si publicas a nombre de una empresa, agrégala. Si no, déjalo así y crea tu cuenta.'**
+  String get registroClienteApoyoEmpresa;
+
+  /// No description provided for @registroClienteContinuar.
+  ///
+  /// In es, this message translates to:
+  /// **'Continuar'**
+  String get registroClienteContinuar;
+
   /// No description provided for @registroEmpresaInterruptor.
   ///
   /// In es, this message translates to:
@@ -2239,6 +2275,18 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Sugerencias'**
   String get cultivosSugerencias;
+
+  /// No description provided for @cultivosSeccionCultivos.
+  ///
+  /// In es, this message translates to:
+  /// **'Cultivos'**
+  String get cultivosSeccionCultivos;
+
+  /// No description provided for @cultivosSeccionPasturas.
+  ///
+  /// In es, this message translates to:
+  /// **'Pastos y potreros'**
+  String get cultivosSeccionPasturas;
 
   /// No description provided for @cultivosGuardar.
   ///
@@ -4853,13 +4901,13 @@ abstract class AppLocalizations {
   /// No description provided for @proveedorAccesoDronVehiculoRevisamosAntes.
   ///
   /// In es, this message translates to:
-  /// **'Tu dron es tu vehículo: lo revisamos antes de aprobarlo.'**
+  /// **'Opcional: puedes agregar tu dron ahora o después. Lo revisamos antes de aprobarlo.'**
   String get proveedorAccesoDronVehiculoRevisamosAntes;
 
   /// No description provided for @proveedorAccesoFrontalLateralPlacaSerie.
   ///
   /// In es, this message translates to:
-  /// **'Frontal, lateral y placa de serie.'**
+  /// **'Opcional: frontal, lateral y placa de serie.'**
   String get proveedorAccesoFrontalLateralPlacaSerie;
 
   /// No description provided for @proveedorAccesoEligeFecha.
@@ -13215,6 +13263,24 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'No editable'**
   String get datoNoEditable;
+
+  /// No description provided for @registroOperadorAgregarDespues.
+  ///
+  /// In es, this message translates to:
+  /// **'Agregar después'**
+  String get registroOperadorAgregarDespues;
+
+  /// No description provided for @registroOperadorGuardarDron.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar dron'**
+  String get registroOperadorGuardarDron;
+
+  /// No description provided for @registroOperadorGuardarFotos.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar fotos'**
+  String get registroOperadorGuardarFotos;
 }
 
 class _AppLocalizationsDelegate

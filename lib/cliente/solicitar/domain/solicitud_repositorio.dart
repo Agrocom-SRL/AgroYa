@@ -1,6 +1,7 @@
 import 'package:decimal/decimal.dart';
 
 import '../../../nucleo/marketplace/dominio/dominio.dart';
+import '../../cultivos/domain/cultivo_sugerido.dart';
 import '../../solicitudes/domain/solicitud.dart';
 
 /// Cuántos obstáculos tiene el terreno a fumigar (árboles, postes, líneas
@@ -174,7 +175,7 @@ abstract interface class SolicitudRepositorio {
   Future<Map<TipoProducto, List<String>>> productosSugeridos();
 
   /// Cultivos habituales, para elegir sin teclear.
-  Future<List<String>> cultivosSugeridos();
+  Future<List<CultivoSugerido>> cultivosSugeridos();
 
   /// Crea la solicitud y la abre a los operadores. Lanza [SolicitudSinConexion]
   /// si no hay red.

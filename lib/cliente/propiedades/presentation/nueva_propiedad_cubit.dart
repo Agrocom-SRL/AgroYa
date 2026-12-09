@@ -4,6 +4,7 @@ import 'package:uuid/uuid.dart';
 
 import '../../../nucleo/marketplace/dominio/dominio.dart';
 import '../../../nucleo/ubicacion/domain/catalogo_ubicaciones.dart';
+import '../../cultivos/domain/cultivo_sugerido.dart';
 import '../../solicitar/domain/solicitud_repositorio.dart';
 import '../domain/propiedad.dart';
 import '../domain/reglas_propiedad.dart';
@@ -74,7 +75,7 @@ class NuevaPropiedadEstado {
   final CargaUbicaciones cargaUbicaciones;
 
   /// Cultivos para elegir sin teclear.
-  final List<String> cultivos;
+  final List<CultivoSugerido> cultivos;
   final bool enviando;
 
   /// Errores por campo que devolvió el servidor.
@@ -117,7 +118,7 @@ class NuevaPropiedadEstado {
     String? municipio,
     CatalogoUbicaciones? catalogo,
     CargaUbicaciones? cargaUbicaciones,
-    List<String>? cultivos,
+    List<CultivoSugerido>? cultivos,
     bool? enviando,
     Map<CampoPropiedad, String>? errores,
     AvisoNuevaPropiedad? Function()? aviso,
@@ -158,7 +159,7 @@ class NuevaPropiedadEstado {
 /// conserva su id.
 class NuevaPropiedadCubit extends Cubit<NuevaPropiedadEstado> {
   NuevaPropiedadCubit({
-    required Future<List<String>> Function() cultivos,
+    required Future<List<CultivoSugerido>> Function() cultivos,
     Future<CatalogoUbicaciones> Function()? ubicaciones,
     required GeoPunto inicial,
     required this.ubicacionMarcada,
@@ -197,7 +198,7 @@ class NuevaPropiedadCubit extends Cubit<NuevaPropiedadEstado> {
   /// reintento tras perder la respuesta no crea otra propiedad.
   final String claveIdempotencia;
 
-  final Future<List<String>> Function() _cultivos;
+  final Future<List<CultivoSugerido>> Function() _cultivos;
   final Future<CatalogoUbicaciones> Function() _ubicaciones;
   final Future<Propiedad> Function(PropiedadNueva nueva)? guardar;
   final DateTime Function() _reloj;

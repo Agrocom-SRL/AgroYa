@@ -17,6 +17,8 @@ import '../../../nucleo/ui/componentes/componentes_campo.dart';
 import '../../../nucleo/ui/paleta_campo.dart';
 import '../../../nucleo/ui/tipografia_campo.dart';
 import '../../../nucleo/ui/tokens_campo.dart';
+import '../../cultivos/domain/cultivo_sugerido.dart';
+import '../../cultivos/presentation/texto_de_categoria.dart';
 import '../../propiedades/domain/propiedad.dart';
 import '../../propiedades/presentation/nueva_propiedad_cubit.dart';
 import '../domain/solicitud_repositorio.dart';
@@ -77,7 +79,7 @@ class NuevaPropiedadPantalla extends StatelessWidget {
           NuevaPropiedadCubit(
               cultivos:
                   solicitudes?.cultivosSugeridos ??
-                  () async => const <String>[],
+                  () async => const <CultivoSugerido>[],
               ubicaciones: propiedades?.catalogoUbicaciones,
               inicial: MapaPuntosCampo.centroPorDefecto,
               ubicacionMarcada: l10n.nuevaPropiedadUbicacionMarcada,
@@ -260,20 +262,25 @@ class _VistaState extends State<_Vista> with SingleTickerProviderStateMixin {
   Future<void> _elegirCultivo(NuevaPropiedadEstado estado) async {
     final cubit = context.read<NuevaPropiedadCubit>();
     final l10n = AppLocalizations.of(context);
+    final grupos = agruparPorCategoria(estado.cultivos);
     final elegido = await mostrarSelectorOpcionesCampo<String>(
       context: context,
       titulo: l10n.nuevaPropiedadCultivoPregunta,
       seleccionado: estado.cultivo,
       opciones: [
-        for (final c in estado.cultivos)
-          OpcionHojaCampo(
-            valor: c,
-            texto: c,
-            miniatura: MiniaturaCultivoCampo(
-              cultivo: c,
-              lado: FilaSeleccionableCampo.ladoFoto,
+        for (final (categoria, cultivos) in grupos)
+          for (final c in cultivos)
+            OpcionHojaCampo(
+              valor: c.nombre,
+              texto: c.nombre,
+              seccion: grupos.length > 1
+                  ? textoDeCategoria(l10n, categoria)
+                  : null,
+              miniatura: MiniaturaCultivoCampo(
+                cultivo: c.nombre,
+                lado: FilaSeleccionableCampo.ladoFoto,
+              ),
             ),
-          ),
       ],
     );
     if (elegido != null) cubit.elegirCultivo(elegido);

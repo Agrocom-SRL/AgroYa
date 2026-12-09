@@ -206,6 +206,12 @@
   "contactosEmpresaPublicar": "Persona de contacto",
   "contactosEmpresaPublicarAyuda": "El operador elegido verá a quién llamar.",
 
+  "registroClienteTitulo": "Registro de cliente",
+  "registroClientePasoDatos": "Tus datos",
+  "registroClientePasoEmpresa": "Empresa",
+  "registroClienteApoyoDatos": "Cómo te llamas y con qué ingresarás. Toma menos de un minuto.",
+  "registroClienteApoyoEmpresa": "Si publicas a nombre de una empresa, agrégala. Si no, déjalo así y crea tu cuenta.",
+  "registroClienteContinuar": "Continuar",
   "registroEmpresaInterruptor": "Asociar a una empresa",
   "registroEmpresaAyuda": "Si publicas lotes a nombre de una empresa, agrégala. Tú quedas como su contacto principal.",
   "registroEmpresaRazon": "Razón social",
@@ -419,6 +425,8 @@
   "cultivosMarcadorCultivo": "Ej. Soya",
   "cultivosAyudaCultivo": "Elige uno de la lista o escribe el tuyo.",
   "cultivosSugerencias": "Sugerencias",
+  "cultivosSeccionCultivos": "Cultivos",
+  "cultivosSeccionPasturas": "Pastos y potreros",
   "cultivosGuardar": "Guardar cultivo",
   "cultivosGuardando": "Guardando…",
   "cultivosQuitar": "Quitar cultivo",
@@ -947,8 +955,8 @@
   "proveedorAccesoEquipo": "Tu equipo",
   "proveedorAccesoFotosDelDron": "Fotos del dron",
   "proveedorAccesoAsiIdentificamosContactanLos": "Así te identificamos y te contactan los clientes.",
-  "proveedorAccesoDronVehiculoRevisamosAntes": "Tu dron es tu vehículo: lo revisamos antes de aprobarlo.",
-  "proveedorAccesoFrontalLateralPlacaSerie": "Frontal, lateral y placa de serie.",
+  "proveedorAccesoDronVehiculoRevisamosAntes": "Opcional: puedes agregar tu dron ahora o después. Lo revisamos antes de aprobarlo.",
+  "proveedorAccesoFrontalLateralPlacaSerie": "Opcional: frontal, lateral y placa de serie.",
   "proveedorAccesoEligeFecha": "Elige la fecha",
   "proveedorAccesoEligeUnaFecha": "Elige una fecha.",
   "proveedorAccesoCarnetIdentidad": "Carnet de identidad",
@@ -2530,5 +2538,8 @@
   "misDatosFilaTitulo": "Mis datos",
   "misDatosFilaDetalle": "Lo que tu cuenta tiene registrado",
   "datoSinRegistrar": "Sin registrar",
-  "datoNoEditable": "No editable"
+  "datoNoEditable": "No editable",
+  "registroOperadorAgregarDespues": "Agregar después",
+  "registroOperadorGuardarDron": "Guardar dron",
+  "registroOperadorGuardarFotos": "Guardar fotos"
 }

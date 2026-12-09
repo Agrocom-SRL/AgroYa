@@ -203,12 +203,21 @@ Future<void> _escribir(WidgetTester tester, String etiqueta, String v) async {
   await tester.enterText(campo, v);
 }
 
-Future<void> _llenarCliente(WidgetTester tester) async {
+/// Llena el paso «Tus datos» y, salvo [continuar] falso, pasa al paso
+/// «Empresa», donde están el bloque legal y «Crear cuenta».
+Future<void> _llenarCliente(
+  WidgetTester tester, {
+  bool continuar = true,
+}) async {
   await _escribir(tester, 'Nombre completo', 'Juana Rojas Paz');
   await _escribir(tester, 'Teléfono', '+591 69912345');
   await _escribir(tester, 'Usuario', 'juana.rojas');
   await _escribir(tester, 'Contraseña', 'abcd');
   await _escribir(tester, 'Correo de respaldo', 'juana.rojas@correo.bo');
+  if (continuar) {
+    await _tocar(tester, find.byKey(const Key('registro-continuar')));
+    await tester.pump(const Duration(milliseconds: 300));
+  }
 }
 
 bool _marcada(WidgetTester tester, String clave) => tester
@@ -272,7 +281,7 @@ void main() {
       expect(datos.aceptacion.privacidadVersion, '2026-3');
     });
 
-    testWidgets('un correo sin formato se marca junto al campo', (
+    testWidgets('«atrás» vuelve al paso 1 conservando lo escrito', (
       tester,
     ) async {
       final acceso = _AccesoCliente();
@@ -282,14 +291,34 @@ void main() {
         flavor: Flavor.cliente,
       );
       await _llenarCliente(tester);
+      expect(find.text('1 de 2'), findsNothing);
+      expect(find.text('2 de 2'), findsOneWidget);
+      await _tocar(tester, find.byKey(const Key('registro-cliente-atras')));
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(find.text('1 de 2'), findsOneWidget);
+      expect(find.text('Juana Rojas Paz'), findsOneWidget);
+      expect(find.text('juana.rojas@correo.bo'), findsOneWidget);
+      expect(acceso.enviados, isEmpty);
+    });
+
+    testWidgets('un correo sin formato se marca junto al campo', (
+      tester,
+    ) async {
+      final acceso = _AccesoCliente();
+      await _montar(
+        tester,
+        _registroCliente(acceso, LegalDemo()),
+        flavor: Flavor.cliente,
+      );
+      await _llenarCliente(tester, continuar: false);
       await _escribir(tester, 'Correo de respaldo', 'juana.rojas');
-      await _tocar(tester, find.byKey(const Key('registro-mayor-de-edad')));
-      await _tocar(tester, find.byKey(const Key('registro-acepta-legal')));
-      await _tocar(tester, find.byKey(const Key('registro-crear')));
+      await _tocar(tester, find.byKey(const Key('registro-continuar')));
+      // «Continuar» con un campo inválido no avanza y marca el campo.
       expect(
         find.text('Revisa el correo. Ejemplo: ana.roca@correo.bo'),
         findsOneWidget,
       );
+      expect(find.byKey(const Key('registro-crear')), findsNothing);
       expect(acceso.enviados, isEmpty);
     });
 
@@ -354,11 +383,14 @@ void main() {
       await _tocar(tester, find.byKey(const Key('registro-acepta-legal')));
       await _tocar(tester, find.byKey(const Key('registro-crear')));
       await tester.pump(const Duration(milliseconds: 100));
+      // El error del correo devuelve al paso 1 y se muestra en su campo.
+      expect(find.text('Ese correo ya tiene una cuenta.'), findsOneWidget);
+      expect(find.byKey(const Key('registro-crear')), findsNothing);
+      await _tocar(tester, find.byKey(const Key('registro-continuar')));
       expect(
         find.text('Para usar la app debes ser mayor de 18 años.'),
         findsOneWidget,
       );
-      expect(find.text('Ese correo ya tiene una cuenta.'), findsOneWidget);
     });
 
     testWidgets('sin red no se puede registrar y «Reintentar» carga', (
@@ -371,9 +403,9 @@ void main() {
         _registroCliente(acceso, legal),
         flavor: Flavor.cliente,
       );
+      await _llenarCliente(tester);
       expect(find.text(_sinRed), findsOneWidget);
       expect(find.byKey(const Key('registro-acepta-legal')), findsNothing);
-      await _llenarCliente(tester);
       await _tocar(tester, find.byKey(const Key('registro-crear')));
       expect(acceso.enviados, isEmpty);
       await tester.ensureVisible(find.text(_sinRed));
@@ -396,6 +428,7 @@ void main() {
         ),
         flavor: Flavor.cliente,
       );
+      await _llenarCliente(tester);
       expect(
         find.text(
           'No pudimos cargar los términos y la política de privacidad. '
@@ -433,6 +466,7 @@ void main() {
         _registroCliente(_AccesoCliente(), LegalDemo()),
         flavor: Flavor.cliente,
       );
+      await _llenarCliente(tester);
       await _tocar(tester, find.byKey(const Key('registro-leer-privacidad')));
       await tester.pump(const Duration(milliseconds: 400));
       expect(find.text('Política de privacidad'), findsOneWidget);
@@ -459,6 +493,7 @@ void main() {
         _registroCliente(_AccesoCliente(), LegalDemo()),
         flavor: Flavor.cliente,
       );
+      await _llenarCliente(tester);
       for (final clave in ['registro-mayor-de-edad', 'registro-acepta-legal']) {
         final alto = tester
             .getSize(
@@ -517,7 +552,7 @@ void main() {
           ),
         );
 
-    Future<void> hastaLasFotos(WidgetTester tester) async {
+    Future<void> hastaElFinalDeDatos(WidgetTester tester) async {
       Future<void> fecha(String etiqueta) async {
         final campo = find
             .ancestor(of: find.text(etiqueta), matching: find.byType(InkWell))
@@ -537,11 +572,6 @@ void main() {
         await tester.pump(const Duration(milliseconds: 300));
       }
 
-      Future<void> continuar() async {
-        await _tocar(tester, find.text('Continuar'));
-        await tester.pump(const Duration(milliseconds: 100));
-      }
-
       await _escribir(tester, 'Nombres', 'Mario');
       await _escribir(tester, 'Apellidos', 'Vaca Suárez');
       await _escribir(tester, 'Carnet de identidad', '9954321 SC');
@@ -550,19 +580,6 @@ void main() {
       await _escribir(tester, 'Usuario', 'mario.vaca');
       await _escribir(tester, 'Contraseña', 'abcd');
       await _escribir(tester, 'Correo de respaldo', 'mario.vaca@correo.bo');
-      await continuar();
-      expect(find.text('2 de 3'), findsOneWidget);
-      await _escribir(tester, 'Marca', 'DJI');
-      await _escribir(tester, 'Modelo', 'Agras T40');
-      await _escribir(tester, 'Número de serie', 'SN1');
-      await _escribir(tester, 'Capacidad del tanque (litros)', '40');
-      await _escribir(tester, 'Ancho de pasada (metros)', '11');
-      await continuar();
-      expect(find.text('3 de 3'), findsOneWidget);
-      for (var i = 0; i < 3; i++) {
-        await _tocar(tester, find.text('Galería').at(i));
-        await tester.pump(const Duration(milliseconds: 100));
-      }
     }
 
     testWidgets('el correo de respaldo es obligatorio en el primer paso', (
@@ -573,18 +590,22 @@ void main() {
         registro(_AccesoOperador()),
         flavor: Flavor.operador,
       );
-      await _tocar(tester, find.text('Continuar'));
+      await _tocar(tester, find.text('Crear cuenta'));
       expect(find.text('Escribe un correo de respaldo.'), findsOneWidget);
       expect(find.text('1 de 3'), findsOneWidget);
     });
 
-    testWidgets('el registro ya no pide licencia: son tres pasos y no se '
-        'envía', (tester) async {
+    testWidgets('en el paso 1 se ven las dos casillas y sin marcarlas no se '
+        'registra; no pide licencia', (tester) async {
       final acceso = _AccesoOperador();
       await _montar(tester, registro(acceso), flavor: Flavor.operador);
-      await hastaLasFotos(tester);
+      await hastaElFinalDeDatos(tester);
       expect(find.textContaining('licencia'), findsNothing);
       expect(find.text('Tu licencia'), findsNothing);
+      expect(find.byKey(const Key('registro-mayor-de-edad')), findsOneWidget);
+      expect(find.byKey(const Key('registro-acepta-legal')), findsOneWidget);
+      await _tocar(tester, find.text('Crear cuenta'));
+      expect(acceso.enviados, isEmpty);
       await _tocar(tester, find.byKey(const Key('registro-mayor-de-edad')));
       await _tocar(tester, find.byKey(const Key('registro-acepta-legal')));
       await _tocar(tester, find.text('Crear cuenta'));
@@ -596,7 +617,7 @@ void main() {
       (ModoVisualCampo.claro, 'claro'),
       (ModoVisualCampo.oscuro, 'oscuro'),
     ]) {
-      testWidgets('el último paso pide las dos casillas antes de crear la '
+      testWidgets('el primer paso pide las dos casillas antes de crear la '
           'cuenta, $nombre', (tester) async {
         final acceso = _AccesoOperador();
         await _montar(
@@ -605,7 +626,7 @@ void main() {
           flavor: Flavor.operador,
           modo: modo,
         );
-        await hastaLasFotos(tester);
+        await hastaElFinalDeDatos(tester);
         final crear = find.text('Crear cuenta');
         await _tocar(tester, crear);
         expect(find.text(_faltaMayor), findsOneWidget);

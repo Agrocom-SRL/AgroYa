@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 
 import '../../../nucleo/marketplace/dominio/dominio.dart';
 import '../../../nucleo/ui/componentes/fecha_en_cuadros.dart';
+import '../../cultivos/domain/cultivo_sugerido.dart';
 import '../../contactos/domain/contacto.dart';
 import '../../cuenta/domain/cuenta_repositorio.dart' show EstadoCuentaCliente;
 import '../../solicitudes/domain/solicitud.dart';
@@ -82,7 +83,7 @@ class SolicitarEstado {
 
   /// Los productos que se pueden marcar, por presentación.
   final Map<TipoProducto, List<String>> catalogoProductos;
-  final List<String> cultivos;
+  final List<CultivoSugerido> cultivos;
 
   /// Fechas que se pueden elegir, de mañana a la anticipación máxima.
   final List<DateTime> fechas;
@@ -260,7 +261,7 @@ class SolicitarEstado {
     CargaSolicitud? carga,
     List<Lote>? lotes,
     Map<TipoProducto, List<String>>? catalogoProductos,
-    List<String>? cultivos,
+    List<CultivoSugerido>? cultivos,
     List<DateTime>? fechas,
     List<DateTime>? fechasLimite,
     PasoSolicitud? paso,

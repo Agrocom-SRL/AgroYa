@@ -312,7 +312,7 @@ void main() {
     });
   });
 
-  group('04 registro del cliente · asociar a una empresa', () {
+  group('04 registro del cliente · asistente por pasos', () {
     Widget registro() => MultiRepositoryProvider(
       providers: [
         RepositoryProvider<AccesoRepositorio>.value(
@@ -323,10 +323,30 @@ void main() {
       child: RegistroClientePantalla(alEntrar: (_) {}, alVolver: () {}),
     );
 
+    Future<void> llenarYContinuar(WidgetTester tester) async {
+      for (final par in {
+        'registro-nombre': 'Ana Roca',
+        'registro-telefono': '77123456',
+        'registro-usuario': 'ana.finca',
+        'registro-contrasena': 'segura123',
+        'registro-correo': 'ana.roca@correo.bo',
+      }.entries) {
+        await tester.enterText(find.byKey(Key(par.key)), par.value);
+      }
+      await tester.pump(const Duration(milliseconds: 200));
+      await tester.ensureVisible(find.byKey(const Key('registro-continuar')));
+      await tester.tap(find.byKey(const Key('registro-continuar')));
+      await tester.pump(const Duration(milliseconds: 400));
+    }
+
     testWidgets(
-      '«Asociar a una empresa» pide razón social, NIT y cargo; sin él no',
+      '«Asociar a una empresa» (paso 2) pide razón social, NIT y cargo; sin '
+      'él no',
       (tester) async {
         await _montar(tester, registro());
+        // El paso 1 no trae los datos de empresa.
+        expect(find.byKey(const Key('registro-empresa')), findsNothing);
+        await llenarYContinuar(tester);
         expect(find.byKey(const Key('registro-razon-social')), findsNothing);
         // No hay selector excluyente ni aviso de «contáctanos».
         expect(find.byKey(const Key('registro-tipo')), findsNothing);
@@ -345,15 +365,21 @@ void main() {
       },
     );
 
-    testWidgets('Empresa: golden claro', (tester) async {
-      for (final modo in [ModoVisualCampo.claro]) {
-        await _montar(tester, registro(), modo: modo, tamano: _chico);
-        await tester.ensureVisible(find.byKey(const Key('registro-empresa')));
+    for (final tamano in [_chico, _grande]) {
+      final t = _tam(tamano);
+      testWidgets('golden paso 2 «Empresa», claro $t', (tester) async {
+        await _montar(tester, registro(), tamano: tamano);
+        await llenarYContinuar(tester);
         await tester.tap(find.byKey(const Key('registro-empresa')));
-        await tester.pump(const Duration(milliseconds: 50));
-        await _golden(tester, 'registro_cliente_empresa_${modo.name}_360x640');
+        await tester.pumpAndSettle();
+        await _golden(tester, 'registro_cliente_paso2_claro_$t');
         expect(tester.takeException(), isNull);
-      }
+      });
+    }
+
+    testWidgets('el paso 1 se lee con el texto al 200 % a 360', (tester) async {
+      await _montar(tester, registro(), tamano: _chico, escala: 2);
+      expect(tester.takeException(), isNull);
     });
   });
 
@@ -401,72 +427,21 @@ void main() {
       testWidgets('registro del operador: equipo (paso 2), $nombre', (
         tester,
       ) async {
-        await _montar(tester, _registro(), modo: modo);
-        Future<void> escribir(String etiqueta, String valor) async {
-          await tester.pump(const Duration(milliseconds: 300));
-          // La lista es perezosa y la hoja deja menos alto: se baja hasta
-          // construir el campo.
-          await tester.scrollUntilVisible(
-            find.bySemanticsLabel(etiqueta),
-            120,
-            scrollable: find
-                .descendant(
-                  of: find.byKey(const Key('registro-operador-lista')),
-                  matching: find.byType(Scrollable),
-                )
-                .first,
-          );
-          await tester.enterText(find.bySemanticsLabel(etiqueta), valor);
-        }
-
-        Future<void> fecha(String etiqueta) async {
-          // El campo va bajo `IgnorePointer`: abre el calendario la fila.
-          final campo = find
-              .ancestor(of: find.text(etiqueta), matching: find.byType(InkWell))
-              .first;
-          await tester.pump(const Duration(milliseconds: 200));
-          await tester.ensureVisible(campo);
-          tester.widget<InkWell>(campo).onTap!();
-          await tester.pump(const Duration(milliseconds: 300));
-          final dialogo = find.byType(DatePickerDialog);
-          expect(dialogo, findsOneWidget);
-          await tester.tap(
-            find
-                .descendant(of: dialogo, matching: find.byType(TextButton))
-                .last,
-          );
-          await tester.pump(const Duration(milliseconds: 300));
-        }
-
-        Future<void> continuar() async {
-          final boton = find.text('Continuar');
-          await tester.ensureVisible(boton);
-          await tester.tap(boton);
-          await tester.pump(const Duration(milliseconds: 100));
-        }
-
-        await escribir('Nombres', 'Rodrigo');
-        await escribir('Apellidos', 'Suárez Roca');
-        await escribir('Carnet de identidad', '7654321');
-        await fecha('Fecha de nacimiento');
-        await escribir('Teléfono', '71234567');
-        await escribir('Usuario', 'rodrigo.suarez');
-        await escribir('Contraseña', 'segura1234');
-        await escribir('Correo de respaldo', 'rodrigo.suarez@correo.bo');
-        await continuar();
+        final cubit = _RegistroEnPaso(PasoRegistro.dron);
+        await _montar(
+          tester,
+          RepositoryProvider<LegalRepositorio>.value(
+            value: LegalDemo(),
+            child: BlocProvider<RegistroCubit>.value(
+              value: cubit,
+              child: RegistroProveedorPantalla(alTerminar: () {}),
+            ),
+          ),
+          modo: modo,
+        );
         expect(find.text('2 de 3'), findsOneWidget);
-        tester
-            .state<ScrollableState>(
-              find
-                  .descendant(
-                    of: find.byKey(const Key('registro-operador-lista')),
-                    matching: find.byType(Scrollable),
-                  )
-                  .first,
-            )
-            .position
-            .jumpTo(0);
-        await tester.pump();
+        expect(find.text('Guardar dron'), findsOneWidget);
+        expect(find.text('Agregar después'), findsOneWidget);
         expect(find.text('Tu equipo'), findsOneWidget);
         await _golden(tester, 'registro_equipo_${nombre}_412x915');
         expect(tester.takeException(), isNull);
@@ -756,12 +731,11 @@ void _accesoConFotoDeFondo() {
       }
     });
 
-    testWidgets('el registro del cliente tiene una sola flecha de volver', (
-      tester,
-    ) async {
+    testWidgets('el paso 1 del registro del cliente no trae flecha de volver '
+        'y se cierra con la ✕', (tester) async {
       await _montar(tester, _registroCliente(), tamano: _chico);
-      expect(find.byKey(const Key('acceso-volver')), findsOneWidget);
-      expect(find.byIcon(Icons.arrow_back_rounded), findsOneWidget);
+      expect(find.byKey(const Key('registro-cliente-cerrar')), findsOneWidget);
+      expect(find.byIcon(Icons.arrow_back_rounded), findsNothing);
     });
 
     testWidgets('con el texto al 200 % el registro del operador compacta la '
@@ -910,6 +884,19 @@ void _accesoConFotoDeFondo() {
       }
     }
   });
+}
+
+/// Un registro con la cuenta creada, parado en [paso].
+class _RegistroEnPaso extends RegistroCubit {
+  _RegistroEnPaso(PasoRegistro paso)
+    : super(
+        acceso: _AccesoFalso(),
+        drones: _DronesFalso(),
+        selector: _Imagenes(),
+        l10n: AppLocalizationsEs(),
+      ) {
+    emit(RegistroEstado(paso: paso));
+  }
 }
 
 /// Un registro que ya terminó: muestra «Tu registro está en revisión».

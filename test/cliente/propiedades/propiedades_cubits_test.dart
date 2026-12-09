@@ -1,3 +1,4 @@
+import 'package:agroya/cliente/cultivos/domain/cultivo_sugerido.dart';
 import 'package:agroya/cliente/propiedades/domain/propiedad.dart';
 import 'package:agroya/cliente/propiedades/presentation/nueva_propiedad_cubit.dart';
 import 'package:agroya/cliente/propiedades/presentation/propiedades_cubit.dart';
@@ -12,7 +13,10 @@ const _inicio = GeoPunto(-17.2, -62.65);
 
 NuevaPropiedadCubit _formulario({
   Future<Propiedad> Function(PropiedadNueva)? guardar,
-  List<String> cultivos = const ['Soya', 'Maíz'],
+  List<CultivoSugerido> cultivos = const [
+    CultivoSugerido('Soya'),
+    CultivoSugerido('Maíz'),
+  ],
 }) => NuevaPropiedadCubit(
   cultivos: () async => cultivos,
   inicial: _inicio,
@@ -110,7 +114,7 @@ void main() {
       final c = _formulario();
       addTearDown(c.close);
       await c.cargarCultivos();
-      expect(c.state.cultivos, ['Soya', 'Maíz']);
+      expect(c.state.cultivos.map((c) => c.nombre), ['Soya', 'Maíz']);
       expect(c.state.completa, isFalse);
       c
         ..cambiarNombre('El Palmar')

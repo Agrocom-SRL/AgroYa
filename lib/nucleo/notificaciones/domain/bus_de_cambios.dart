@@ -68,6 +68,7 @@ class BusDeCambios {
   final _cambios = StreamController<CambioDeSolicitud>.broadcast();
   final _primerPlano = StreamController<void>.broadcast();
   final _bandeja = StreamController<void>.broadcast();
+  final _avisosRetirados = StreamController<int>.broadcast();
 
   /// Todos los cambios, de cualquier solicitud.
   Stream<CambioDeSolicitud> get cambios => _cambios.stream;
@@ -105,6 +106,17 @@ class BusDeCambios {
         ),
       );
 
+  /// El servidor retiró de la bandeja los avisos de «nueva solicitud» de una
+  /// solicitud que ya no está disponible (`avisos.retirados`). Es silencioso:
+  /// no hay aviso nuevo. Quien lo escucha descarta sus alertas en cola de esa
+  /// solicitud, y la campana y la bandeja vuelven a leer por la API.
+  Stream<int> get avisosRetirados => _avisosRetirados.stream;
+
+  void publicarAvisosRetirados(int solicitudId) {
+    if (!_avisosRetirados.isClosed) _avisosRetirados.add(solicitudId);
+    avisarBandeja();
+  }
+
   void publicarPrimerPlano() {
     if (!_primerPlano.isClosed) _primerPlano.add(null);
   }
@@ -123,5 +135,6 @@ class BusDeCambios {
     unawaited(_cambios.close());
     unawaited(_primerPlano.close());
     unawaited(_bandeja.close());
+    unawaited(_avisosRetirados.close());
   }
 }

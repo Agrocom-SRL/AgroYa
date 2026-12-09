@@ -10,6 +10,7 @@ class LienzoAcceso extends StatelessWidget {
     required this.child,
     this.accion,
     this.conVolver = false,
+    this.desplazable = true,
     super.key,
   });
 
@@ -19,6 +20,10 @@ class LienzoAcceso extends StatelessWidget {
   /// Flecha para volver en la barra superior (el registro).
   final bool conVolver;
 
+  /// Sin él, el [child] trae su propio desplazamiento (el registro, con barra
+  /// fija).
+  final bool desplazable;
+
   /// Ancho máximo del formulario.
   static const double anchoFormulario = PaginaAcceso.anchoFormulario;
 
@@ -27,6 +32,7 @@ class LienzoAcceso extends StatelessWidget {
     rol: RolApp.cliente,
     accion: accion,
     conVolver: conVolver,
+    desplazable: desplazable,
     child: child,
   );
 }

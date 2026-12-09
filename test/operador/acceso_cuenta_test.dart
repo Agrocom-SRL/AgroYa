@@ -18,7 +18,6 @@ import 'package:agroya/operador/acceso/presentation/registro_cubit.dart';
 import 'package:agroya/operador/cuenta/data/cuenta_proveedor_red.dart';
 import 'package:agroya/operador/cuenta/domain/cuenta_proveedor.dart';
 import 'package:agroya/nucleo/legal/domain/legal.dart';
-import 'package:decimal/decimal.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../cliente/red/dobles_red.dart';
@@ -313,16 +312,7 @@ void main() {
           compresor: _Compresor(),
           l10n: AppLocalizationsEs(),
         );
-        await c.enviar(
-          _persona,
-          DatosDron(
-            marca: 'DJI',
-            modelo: 'T40',
-            numeroSerie: 'S',
-            capacidadTanqueL: Decimal.parse('40'),
-            anchoPasadaM: Decimal.parse('11'),
-          ),
-        );
+        await c.crearCuenta(_persona);
         expect(c.state.cuentaExistente, isTrue);
         expect(c.state.tipoCuentaExistente, 'proveedor');
         expect(c.state.mensaje, isNull);

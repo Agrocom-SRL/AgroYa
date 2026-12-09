@@ -82,7 +82,7 @@ void main() {
 
       await tester.tap(find.byKey(const Key('onboarding-continuar')));
       await tester.pumpAndSettle();
-      expect(find.text('Crea tu cuenta'), findsOneWidget);
+      expect(find.text('Registro de cliente'), findsOneWidget);
     },
   );
 
@@ -166,10 +166,10 @@ void main() {
 
     await tester.tap(find.byKey(const Key('login-crear-cuenta')));
     await tester.pumpAndSettle();
-    expect(find.text('Crea tu cuenta'), findsOneWidget);
+    expect(find.text('Registro de cliente'), findsOneWidget);
 
     // Volver regresa al ingreso sin apilar rutas.
-    await tester.tap(find.byKey(const Key('acceso-volver')));
+    await tester.tap(find.byKey(const Key('registro-cliente-cerrar')));
     await tester.pumpAndSettle();
     expect(find.text('Ingresa a tu cuenta'), findsOneWidget);
     await tester.tap(find.byKey(const Key('login-crear-cuenta')));
@@ -185,13 +185,29 @@ void main() {
       AccesoDemo.usuarioOcupado,
     );
     await tester.enterText(find.bySemanticsLabel('Contraseña'), 'abc');
+    final continuar = find.byKey(const Key('registro-continuar'));
+    await tester.ensureVisible(continuar);
+    await tester.tap(continuar);
+    await tester.pumpAndSettle();
+    // «Continuar» con campos inválidos no avanza y los marca.
+    expect(find.text('Usa al menos 4 caracteres'), findsOneWidget);
+    expect(find.text('Escribe un correo de respaldo.'), findsOneWidget);
+    expect(find.byKey(const Key('registro-crear')), findsNothing);
+
+    await tester.enterText(find.bySemanticsLabel('Contraseña'), 'segura123');
+    await tester.enterText(
+      find.bySemanticsLabel('Correo de respaldo'),
+      'ana.roca@correo.bo',
+    );
+    await tester.ensureVisible(continuar);
+    await tester.tap(continuar);
+    await tester.pumpAndSettle();
+
+    // Sin las dos casillas no se envía nada.
     final crear = find.byKey(const Key('registro-crear'));
     await tester.ensureVisible(crear);
     await tester.tap(crear);
     await tester.pumpAndSettle();
-    expect(find.text('Usa al menos 4 caracteres'), findsOneWidget);
-    // Sin el correo de respaldo ni las dos casillas no se envía nada.
-    expect(find.text('Escribe un correo de respaldo.'), findsOneWidget);
     expect(
       find.text('Para usar AgroYa debes ser mayor de 18 años.'),
       findsOneWidget,
@@ -204,11 +220,6 @@ void main() {
       findsOneWidget,
     );
 
-    await tester.enterText(find.bySemanticsLabel('Contraseña'), 'segura123');
-    await tester.enterText(
-      find.bySemanticsLabel('Correo de respaldo'),
-      'ana.roca@correo.bo',
-    );
     for (final casilla in ['registro-mayor-de-edad', 'registro-acepta-legal']) {
       await tester.ensureVisible(find.byKey(Key(casilla)));
       await tester.tap(find.byKey(Key(casilla)));
@@ -217,12 +228,16 @@ void main() {
     await tester.ensureVisible(crear);
     await tester.tap(crear);
     await tester.pumpAndSettle();
+    // El error del usuario devuelve al paso 1, junto a su campo.
     expect(find.text('Ese usuario ya existe. Elige otro'), findsOneWidget);
     expect(find.text('Ana Roca'), findsOneWidget);
 
     await tester.enterText(find.bySemanticsLabel('Usuario'), 'ana.finca');
     await tester.pumpAndSettle();
     expect(find.text('Ese usuario ya existe. Elige otro'), findsNothing);
+    await tester.ensureVisible(continuar);
+    await tester.tap(continuar);
+    await tester.pumpAndSettle();
     await tester.ensureVisible(crear);
     await tester.tap(crear);
     await tester.pumpAndSettle();
