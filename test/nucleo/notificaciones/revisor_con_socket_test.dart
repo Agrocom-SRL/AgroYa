@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -83,5 +85,38 @@ void main() {
     await tester.pump();
     expect(canal.conexiones, 2);
     expect(puente.conectado.value, isTrue);
+  });
+
+  testWidgets('un cambio del socket revisa enseguida, repasa a los 3 s y '
+      'la campana relee tras cada revisión', (tester) async {
+    await montar(tester);
+    expect(revisiones, 1);
+    var campana = 0;
+    final sub = bus.bandejaCambio.listen((_) => campana++);
+
+    bus.publicarCambio(
+      5,
+      fuente: FuenteDeCambio.socket,
+      tipoDeAviso: 'oferta_recibida',
+    );
+    bus.publicarCambio(5, fuente: FuenteDeCambio.socket);
+    await tester.pump(const Duration(milliseconds: 300));
+    // Dos cambios seguidos, una sola revisión.
+    expect(revisiones, 2);
+    expect(campana, 1);
+
+    await tester.pump(const Duration(seconds: 3));
+    expect(revisiones, 3);
+    expect(campana, 2);
+    unawaited(sub.cancel());
+  });
+
+  testWidgets('los cambios de la propia consulta no vuelven a revisar', (
+    tester,
+  ) async {
+    await montar(tester);
+    bus.publicarCambio(5, fuente: FuenteDeCambio.consulta);
+    await tester.pump(const Duration(seconds: 5));
+    expect(revisiones, 1);
   });
 }
