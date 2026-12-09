@@ -714,7 +714,7 @@ void _accesoConFotoDeFondo() {
         'mismo margen que en el ingreso, con la flecha en su propia fila', (
       tester,
     ) async {
-      await _montar(tester, _loginCliente(), tamano: _chico);
+      await _montar(tester, _recuperar(AppCuenta.cliente), tamano: _chico);
       final margen = tester.getTopLeft(find.byType(EncabezadoDeMarca)).dx;
       for (final pantalla in [
         _recuperar(AppCuenta.cliente),

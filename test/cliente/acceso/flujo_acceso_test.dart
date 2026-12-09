@@ -99,7 +99,8 @@ void main() {
     prepararTelefono(tester);
     await _abrir(tester, nota: 'Nota de entorno');
     await _saltarPresentacion(tester);
-    expect(find.text('Nota de entorno'), findsOneWidget);
+    // El ingreso no muestra notas de entorno (servidor ni versión).
+    expect(find.text('Nota de entorno'), findsNothing);
 
     await tester.tap(find.byKey(const Key('login-ingresar')));
     await tester.pumpAndSettle();
