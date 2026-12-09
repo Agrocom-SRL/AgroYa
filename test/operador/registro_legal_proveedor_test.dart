@@ -218,15 +218,15 @@ void main() {
         drones: _Drones(),
         selector: _Imagenes(),
       );
-      await cubit.enviar(_personaDelEjemplo(), _dron);
+      await cubit.crearCuenta(_personaDelEjemplo());
       expect(cubit.state.paso, PasoRegistro.cuenta);
       expect(cubit.state.enviando, isFalse);
       expect(cubit.state.mensaje, isNull);
       expect(cubit.state.vigentesNuevas, LegalDemo.vigentesNuevasDemo);
 
-      await cubit.enviar(_personaDelEjemplo(terminos: '2026-4'), _dron);
+      await cubit.crearCuenta(_personaDelEjemplo(terminos: '2026-4'));
       expect(cubit.state.vigentesNuevas, isNull);
-      expect(cubit.state.terminado, isTrue);
+      expect(cubit.state.paso, PasoRegistro.dron);
       expect(acceso.enviados.last.aceptacion.terminosVersion, '2026-4');
       await cubit.close();
     });

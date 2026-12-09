@@ -2968,11 +2968,11 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get proveedorAccesoDronVehiculoRevisamosAntes =>
-      'Tu dron es tu vehículo: lo revisamos antes de aprobarlo.';
+      'Opcional: puedes agregar tu dron ahora o después. Lo revisamos antes de aprobarlo.';
 
   @override
   String get proveedorAccesoFrontalLateralPlacaSerie =>
-      'Frontal, lateral y placa de serie.';
+      'Opcional: frontal, lateral y placa de serie.';
 
   @override
   String get proveedorAccesoEligeFecha => 'Elige la fecha';
@@ -8093,4 +8093,13 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get datoNoEditable => 'No editable';
+
+  @override
+  String get registroOperadorAgregarDespues => 'Agregar después';
+
+  @override
+  String get registroOperadorGuardarDron => 'Guardar dron';
+
+  @override
+  String get registroOperadorGuardarFotos => 'Guardar fotos';
 }

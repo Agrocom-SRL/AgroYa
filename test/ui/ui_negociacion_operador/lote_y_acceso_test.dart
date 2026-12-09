@@ -379,8 +379,8 @@ void main() {
       tester,
     ) async {
       await abrirRegistro(tester);
-      // «Continuar» va anclado al pie, siempre a la vista.
-      await tester.tap(find.text('Continuar'));
+      // «Crear cuenta» va anclado al pie, siempre a la vista.
+      await tester.tap(find.text('Crear cuenta'));
       await tester.pump();
       // El campo marca su estado de error un cuadro después de validar.
       await tester.pump(const Duration(milliseconds: 300));

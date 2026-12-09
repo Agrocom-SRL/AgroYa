@@ -948,8 +948,8 @@
   "proveedorAccesoEquipo": "Tu equipo",
   "proveedorAccesoFotosDelDron": "Fotos del dron",
   "proveedorAccesoAsiIdentificamosContactanLos": "Así te identificamos y te contactan los clientes.",
-  "proveedorAccesoDronVehiculoRevisamosAntes": "Tu dron es tu vehículo: lo revisamos antes de aprobarlo.",
-  "proveedorAccesoFrontalLateralPlacaSerie": "Frontal, lateral y placa de serie.",
+  "proveedorAccesoDronVehiculoRevisamosAntes": "Opcional: puedes agregar tu dron ahora o después. Lo revisamos antes de aprobarlo.",
+  "proveedorAccesoFrontalLateralPlacaSerie": "Opcional: frontal, lateral y placa de serie.",
   "proveedorAccesoEligeFecha": "Elige la fecha",
   "proveedorAccesoEligeUnaFecha": "Elige una fecha.",
   "proveedorAccesoCarnetIdentidad": "Carnet de identidad",
@@ -2531,5 +2531,8 @@
   "misDatosFilaTitulo": "Mis datos",
   "misDatosFilaDetalle": "Lo que tu cuenta tiene registrado",
   "datoSinRegistrar": "Sin registrar",
-  "datoNoEditable": "No editable"
+  "datoNoEditable": "No editable",
+  "registroOperadorAgregarDespues": "Agregar después",
+  "registroOperadorGuardarDron": "Guardar dron",
+  "registroOperadorGuardarFotos": "Guardar fotos"
 }
