@@ -112,7 +112,9 @@ class _AlertasEnVivoHostState extends State<AlertasEnVivoHost> {
       ),
     );
     final alerta = widget.cubit.state.actual;
-    widget.cubit.descartar();
+    // Sin respuesta la alarma se cerró sola (ya no hay qué mostrar): lo que
+    // siga en la cola no se descarta.
+    if (respuesta != null) widget.cubit.descartar();
     _rutaAbierta = false;
     if (!mounted) return;
     if (respuesta == RespuestaAlarma.ver) _ver(alerta);
@@ -231,10 +233,19 @@ class _RutaAlarmaState extends State<_RutaAlarma> {
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<AlertasEnVivoCubit, AlertasEstado>(
+    return BlocConsumer<AlertasEnVivoCubit, AlertasEstado>(
+      listenWhen: (a, b) => b.actual == null,
+      listener: (context, estado) {
+        final ruta = ModalRoute.of(context);
+        if (ruta != null && ruta.isActive) Navigator.of(context).pop();
+      },
       builder: (context, estado) {
         final alerta = estado.actual;
-        if (alerta == null) return const SizedBox.shrink();
+        if (alerta == null) {
+          // La solicitud dejó de estar disponible con la alarma en pantalla:
+          // se cierra sola (ver el BlocListener de arriba).
+          return const SizedBox.shrink();
+        }
         return PopScope(
           canPop: false,
           onPopInvokedWithResult: (volvio, _) {

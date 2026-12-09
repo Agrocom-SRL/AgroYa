@@ -7,7 +7,9 @@ import 'canal_en_vivo.dart';
 
 /// Une el [CanalEnVivo] con el [BusDeCambios]: al iniciar sesión se conecta y
 /// escucha `private-usuario.{id}`; cada `solicitud.cambio` se publica en el
-/// bus (las pantallas releen por la API) y, al reconectar tras una caída,
+/// bus (las pantallas releen por la API), cada `avisos.retirados` (el servidor
+/// quitó los avisos de una solicitud que ya no está disponible) se publica
+/// aparte para que la bandeja y las alertas en cola se pongan al día y, al reconectar tras una caída,
 /// avisa que se relea todo porque los eventos perdidos no se reponen.
 ///
 /// Nunca falla: sin configuración o sin red no hace nada.
@@ -114,6 +116,11 @@ class PuenteSocket {
   void _alEvento(EventoEnVivo e) {
     if (e.evento == 'mensaje.nuevo') {
       if (e.datos['mensaje'] is Map) _mensajes.add(e.datos);
+      return;
+    }
+    if (e.evento == 'avisos.retirados') {
+      final id = e.datos['solicitud_id'];
+      if (id is int) _bus.publicarAvisosRetirados(id);
       return;
     }
     if (e.evento != 'solicitud.cambio') return;

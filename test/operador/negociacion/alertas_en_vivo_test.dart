@@ -295,6 +295,56 @@ void main() {
       ]);
     });
 
+    test(
+      'avisos retirados: se quita la solicitud de la alarma y no las demás',
+      () async {
+        mercado.lista = [_solicitud(1)];
+        await cubit.revisar();
+        mercado.lista = [_solicitud(1), _solicitud(2), _solicitud(3)];
+        await cubit.revisar();
+
+        puente.publicarAvisosRetirados(2);
+        await Future<void>.delayed(Duration.zero);
+        final alerta = cubit.state.actual as AlertaSolicitudes;
+        expect(alerta.solicitudes.map((s) => s.id), [3]);
+        expect(notificador.canceladas, isEmpty);
+
+        puente.publicarAvisosRetirados(3);
+        await Future<void>.delayed(Duration.zero);
+        expect(cubit.state.actual, isNull);
+        expect(notificador.canceladas, [
+          AlertasEnVivoCubit.idNotificacionSolicitudes,
+        ]);
+      },
+    );
+
+    test('avisos retirados de otra solicitud no tocan la cola', () async {
+      mercado.lista = [_solicitud(1)];
+      await cubit.revisar();
+      mercado.lista = [_solicitud(1), _solicitud(2)];
+      await cubit.revisar();
+      puente.publicarAvisosRetirados(99);
+      await Future<void>.delayed(Duration.zero);
+      expect(
+        (cubit.state.actual as AlertaSolicitudes).solicitudes.single.id,
+        2,
+      );
+    });
+
+    test(
+      'al releer, lo que el servidor ya no devuelve sale de la cola',
+      () async {
+        mercado.lista = [_solicitud(1)];
+        await cubit.revisar();
+        mercado.lista = [_solicitud(1), _solicitud(2), _solicitud(3)];
+        await cubit.revisar();
+        mercado.lista = [_solicitud(1), _solicitud(3)];
+        await cubit.revisar();
+        final alerta = cubit.state.actual as AlertaSolicitudes;
+        expect(alerta.solicitudes.map((s) => s.id), [3]);
+      },
+    );
+
     test('ocupado, en trabajo o con la empresa ocupada no suena', () async {
       for (final (propia, empresa) in [
         (Disponibilidad.ocupado, Disponibilidad.disponible),
