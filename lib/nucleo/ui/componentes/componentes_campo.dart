@@ -24,6 +24,7 @@ export 'contenido_envio_campo.dart';
 export 'burbuja_negociacion_campo.dart';
 export 'cabecera_perfil_campo.dart';
 export 'sliver_cabecera_perfil_campo.dart';
+export 'armazon_cabecera_plana_campo.dart';
 export 'cabecera_verde_campo.dart';
 export 'calificacion_campo.dart';
 export 'etiqueta_elegible_campo.dart';

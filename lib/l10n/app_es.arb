@@ -670,6 +670,8 @@
   "@inicioRecienteCalificada": {"placeholders": {"nombre": {"type": "String"}, "detalle": {"type": "String"}, "puntaje": {"type": "int"}}},
   "componentesPasoDe": "Paso {indice} de {total}: {etiqueta}",
   "@componentesPasoDe": {"placeholders": {"indice": {"type": "int"}, "total": {"type": "int"}, "etiqueta": {"type": "String"}}},
+  "componentesPasoCompletado": "{etiqueta}, completado",
+  "@componentesPasoCompletado": {"placeholders": {"etiqueta": {"type": "String"}}},
   "uiOpcional": "(opcional)",
   "comunFoto": "Foto",
   "comunEscribePrecioParaVer": "Escribe un precio para ver el total.",

@@ -841,64 +841,67 @@ class _PasoDatos extends StatelessWidget {
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(
-                      EspaciadoCampo.xs,
-                      EspaciadoCampo.s,
-                      EspaciadoCampo.m,
-                      EspaciadoCampo.xs,
-                    ),
-                    child: Row(
-                      children: [
-                        IconButton(
-                          key: const ValueKey('nueva-propiedad-volver-datos'),
-                          tooltip: MaterialLocalizations.of(
-                            context,
-                          ).backButtonTooltip,
-                          icon: const Icon(Icons.arrow_back_rounded),
-                          onPressed: alVolver,
-                        ),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              const _IndicadorPaso(2),
-                              Semantics(
-                                header: true,
-                                child: Text(
-                                  editando
-                                      ? l10n.nuevaPropiedadEditarTitulo
-                                      : l10n.nuevaPropiedadDatosTitulo,
-                                  style: TipografiaCampo.tituloPagina.copyWith(
-                                    color: paleta.texto,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
                   Expanded(
-                    child: ListView(
-                      controller: lista,
-                      padding: EdgeInsets.fromLTRB(
-                        lado,
-                        EspaciadoCampo.s,
-                        lado,
-                        EspaciadoCampo.l,
-                      ),
-                      keyboardDismissBehavior:
-                          ScrollViewKeyboardDismissBehavior.onDrag,
-                      children: [
-                        _Miniatura(
-                          ubicacion: estado.ubicacion,
-                          alCambiar: alCambiarUbicacion,
+                    child: ArmazonCabeceraPlanaCampo(
+                      cabecera: Padding(
+                        padding: const EdgeInsets.fromLTRB(
+                          EspaciadoCampo.xs,
+                          EspaciadoCampo.s,
+                          EspaciadoCampo.m,
+                          EspaciadoCampo.xs,
                         ),
-                        const SizedBox(height: EspaciadoCampo.l),
-                        ...campos(c.maxWidth),
-                      ],
+                        child: Row(
+                          children: [
+                            IconButton(
+                              key: const ValueKey(
+                                'nueva-propiedad-volver-datos',
+                              ),
+                              tooltip: MaterialLocalizations.of(
+                                context,
+                              ).backButtonTooltip,
+                              icon: const Icon(Icons.arrow_back_rounded),
+                              onPressed: alVolver,
+                            ),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  const _IndicadorPaso(2),
+                                  Semantics(
+                                    header: true,
+                                    child: Text(
+                                      editando
+                                          ? l10n.nuevaPropiedadEditarTitulo
+                                          : l10n.nuevaPropiedadDatosTitulo,
+                                      style: TipografiaCampo.tituloPagina
+                                          .copyWith(color: paleta.texto),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      cuerpo: ListView(
+                        controller: lista,
+                        padding: EdgeInsets.fromLTRB(
+                          lado,
+                          EspaciadoCampo.s,
+                          lado,
+                          EspaciadoCampo.l,
+                        ),
+                        keyboardDismissBehavior:
+                            ScrollViewKeyboardDismissBehavior.onDrag,
+                        children: [
+                          _Miniatura(
+                            ubicacion: estado.ubicacion,
+                            alCambiar: alCambiarUbicacion,
+                          ),
+                          const SizedBox(height: EspaciadoCampo.l),
+                          ...campos(c.maxWidth),
+                        ],
+                      ),
                     ),
                   ),
                   Padding(

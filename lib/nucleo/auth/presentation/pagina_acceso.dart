@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../ui/componentes/armazon_cabecera_plana_campo.dart';
 import '../../ui/componentes/encabezado_de_marca.dart';
 import '../../ui/paleta_campo.dart';
 import '../../ui/tokens_campo.dart';
@@ -109,8 +110,14 @@ class PaginaAcceso extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                if (desplazable || !tecladoAbierto) marca,
-                Expanded(child: cuerpo),
+                Expanded(
+                  child: (desplazable || !tecladoAbierto)
+                      ? ArmazonCabeceraPlanaCampo(
+                          cabecera: marca,
+                          cuerpo: cuerpo,
+                        )
+                      : cuerpo,
+                ),
                 ?accion,
               ],
             ),

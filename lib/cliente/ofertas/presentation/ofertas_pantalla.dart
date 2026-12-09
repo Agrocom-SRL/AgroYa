@@ -162,26 +162,28 @@ class _VistaState extends State<_Vista> {
                 ],
               ),
               Expanded(
-                child: switch (estado.fase) {
-                  FaseOfertas.cargando => const _Cargando(),
-                  FaseOfertas.error => EstadoFalla(
-                    sinConexion: estado.sinConexion,
-                    queNoCargo: l10n.ofertasLasOfertas,
-                    alReintentar: cubit.cargar,
-                  ),
-                  FaseOfertas.noEncontrada => EstadoVacioMarketplace(
-                    icono: Icons.search_off_rounded,
-                    ilustracion: IlustracionCampo.noEncontrado,
-                    titulo: l10n.ofertasEncontramosEstaSolicitud,
-                    detalle: l10n.ofertasVuelveSolicitudesAbrelaNuevo,
-                  ),
-                  FaseOfertas.lista => _Lista(
-                    estado: estado,
-                    reloj: widget.reloj,
-                    alias: _alias,
-                    cuenta: _cuenta,
-                  ),
-                },
+                child: VeloSuperiorDesplazableCampo(
+                  child: switch (estado.fase) {
+                    FaseOfertas.cargando => const _Cargando(),
+                    FaseOfertas.error => EstadoFalla(
+                      sinConexion: estado.sinConexion,
+                      queNoCargo: l10n.ofertasLasOfertas,
+                      alReintentar: cubit.cargar,
+                    ),
+                    FaseOfertas.noEncontrada => EstadoVacioMarketplace(
+                      icono: Icons.search_off_rounded,
+                      ilustracion: IlustracionCampo.noEncontrado,
+                      titulo: l10n.ofertasEncontramosEstaSolicitud,
+                      detalle: l10n.ofertasVuelveSolicitudesAbrelaNuevo,
+                    ),
+                    FaseOfertas.lista => _Lista(
+                      estado: estado,
+                      reloj: widget.reloj,
+                      alias: _alias,
+                      cuenta: _cuenta,
+                    ),
+                  },
+                ),
               ),
             ],
           ),
