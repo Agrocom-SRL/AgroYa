@@ -15,7 +15,6 @@ import 'package:agroya/nucleo/legal/domain/legal.dart';
 import 'package:agroya/operador/acceso/data/acceso_proveedor_red.dart';
 import 'package:agroya/operador/acceso/domain/acceso_proveedor.dart';
 import 'package:agroya/operador/acceso/presentation/registro_cubit.dart';
-import 'package:decimal/decimal.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../cliente/red/dobles_red.dart';
@@ -105,14 +104,6 @@ class _Imagenes implements SelectorImagen {
   @override
   Future<Uint8List?> tomarSelfie() async => null;
 }
-
-final _dron = DatosDron(
-  marca: 'DJI',
-  modelo: 'Agras T40',
-  numeroSerie: 'SN1',
-  capacidadTanqueL: Decimal.parse('40'),
-  anchoPasadaM: Decimal.parse('11'),
-);
 
 void main() {
   group('AccesoProveedorRed.registrar', () {
