@@ -210,6 +210,7 @@ class _FormularioState extends State<_Formulario> {
           ),
         );
         return LienzoAcceso(
+          conVolver: true,
           accion: BarraAccionesCampo(
             principal: BotonPrincipalMarketplace(
               key: const Key('registro-crear'),
@@ -230,19 +231,6 @@ class _FormularioState extends State<_Formulario> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  // El botón sobresale del margen para que la flecha quede
-                  // alineada con el texto y conserve su objetivo de 48 px.
-                  Transform.translate(
-                    offset: const Offset(-EspaciadoCampo.m, 0),
-                    child: IconButton(
-                      key: const Key('registro-volver'),
-                      tooltip: l10n.accesoVolverIngreso,
-                      onPressed: estado.enviando ? null : widget.alVolver,
-                      icon: const Icon(Icons.arrow_back_rounded),
-                      color: paleta.texto,
-                    ),
-                  ),
-                  const SizedBox(height: EspaciadoCampo.s),
                   Text(l10n.accesoCreaCuenta, style: texto.headlineMedium),
                   const SizedBox(height: EspaciadoCampo.s),
                   Text(

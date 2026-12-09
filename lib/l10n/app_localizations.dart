@@ -1952,12 +1952,6 @@ abstract class AppLocalizations {
   /// **'Reintentar'**
   String get accesoReintentar;
 
-  /// No description provided for @accesoVolverIngreso.
-  ///
-  /// In es, this message translates to:
-  /// **'Volver al ingreso'**
-  String get accesoVolverIngreso;
-
   /// No description provided for @accesoCreaCuenta.
   ///
   /// In es, this message translates to:
@@ -8124,6 +8118,18 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Olvidé mi contraseña'**
   String get cuentaOlvideContrasena;
+
+  /// No description provided for @cuentaMetodosVacio.
+  ///
+  /// In es, this message translates to:
+  /// **'Por ahora no podemos enviarte un código. Escríbenos desde Ayuda y soporte y te ayudamos a recuperar tu acceso.'**
+  String get cuentaMetodosVacio;
+
+  /// No description provided for @cuentaMetodosReintentar.
+  ///
+  /// In es, this message translates to:
+  /// **'Vuelve a intentarlo'**
+  String get cuentaMetodosReintentar;
 
   /// No description provided for @cuentaRecuperarTitulo.
   ///

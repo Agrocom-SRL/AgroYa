@@ -169,7 +169,7 @@ void main() {
     expect(find.text('Crea tu cuenta'), findsOneWidget);
 
     // Volver regresa al ingreso sin apilar rutas.
-    await tester.tap(find.byKey(const Key('registro-volver')));
+    await tester.tap(find.byKey(const Key('acceso-volver')));
     await tester.pumpAndSettle();
     expect(find.text('Ingresa a tu cuenta'), findsOneWidget);
     await tester.tap(find.byKey(const Key('login-crear-cuenta')));
