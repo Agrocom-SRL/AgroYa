@@ -11,6 +11,7 @@ import 'package:agroya/nucleo/ui/tipografia_campo.dart';
 import 'package:agroya/nucleo/ui/tokens_campo.dart';
 import 'package:agroya/operador/negociacion/domain/negociacion.dart';
 import 'package:agroya/operador/negociacion/presentation/alertas_en_vivo_cubit.dart';
+import 'package:agroya/operador/negociacion/presentation/piezas_mercado.dart';
 
 /// Qué eligió el operador en la alarma.
 enum RespuestaAlarma { ver, ahoraNo }
@@ -28,8 +29,13 @@ class AlarmaPantalla extends StatelessWidget {
   const AlarmaPantalla({
     required this.alerta,
     required this.alResponder,
+    this.proveedorDeFoto,
     super.key,
   });
+
+  /// Solo para pruebas: cómo se pide la foto de portada.
+  @visibleForTesting
+  final ImageProvider Function(String url)? proveedorDeFoto;
 
   final AlertaVivo alerta;
   final ValueChanged<RespuestaAlarma> alResponder;
@@ -38,6 +44,19 @@ class AlarmaPantalla extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final paleta = context.paleta;
+    // Con texto grande (más de 130 %) el espacio no alcanza para todo: abajo
+    // queda fija solo la acción principal y «Ahora no» pasa al final de la
+    // zona que se desplaza; el título y la insignia se limitan a 150 %.
+    final grande = MediaQuery.textScalerOf(context).scale(100) > 130;
+    final ahoraNo = TextButton(
+      style: TextButton.styleFrom(
+        foregroundColor: SobreFotoCampo.texto,
+        minimumSize: const Size.fromHeight(ObjetivoTactilCampo.guantes),
+        textStyle: TipografiaCampo.botonPrincipal,
+      ),
+      onPressed: () => alResponder(RespuestaAlarma.ahoraNo),
+      child: Text(l10n.alarmaAhoraNo),
+    );
     final (titulo, cuerpo, principal) = switch (alerta) {
       AlertaSolicitudes(solicitudes: final s) when s.length == 1 => (
         l10n.alarmaTituloUna,
@@ -79,7 +98,10 @@ class AlarmaPantalla extends StatelessWidget {
           child: Stack(
             fit: StackFit.expand,
             children: [
-              _ImagenSolicitud(solicitud: solicitud),
+              _ImagenSolicitud(
+                solicitud: solicitud,
+                proveedorDeFoto: proveedorDeFoto,
+              ),
               const DecoratedBox(
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
@@ -111,47 +133,41 @@ class AlarmaPantalla extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       Expanded(
-                        child: LayoutBuilder(
-                          builder: (context, caja) => SingleChildScrollView(
-                            padding: const EdgeInsets.fromLTRB(
-                              EspaciadoCampo.xl,
-                              EspaciadoCampo.xl,
-                              EspaciadoCampo.xl,
-                              EspaciadoCampo.l,
-                            ),
-                            child: ConstrainedBox(
-                              constraints: BoxConstraints(
-                                minHeight:
-                                    caja.maxHeight - EspaciadoCampo.xl * 2,
-                              ),
-                              child: Column(
-                                mainAxisAlignment: MainAxisAlignment.end,
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  if (urgente) ...[
-                                    _Insignia(
-                                      solicitud: solicitud,
-                                      color: paleta.ambar,
-                                      sobre: paleta.sobreAmbar,
-                                    ),
-                                    const SizedBox(height: EspaciadoCampo.m),
-                                  ],
-                                  Semantics(
-                                    header: true,
-                                    liveRegion: true,
-                                    child: Text(
-                                      titulo,
-                                      style: TipografiaCampo.tituloPantalla
-                                          .copyWith(
-                                            color: SobreFotoCampo.texto,
-                                          ),
-                                    ),
+                        child: _ZonaDatos(
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.end,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              if (urgente) ...[
+                                MediaQuery.withClampedTextScaling(
+                                  maxScaleFactor: 1.5,
+                                  child: _Insignia(
+                                    solicitud: solicitud,
+                                    color: paleta.ambar,
+                                    sobre: paleta.sobreAmbar,
                                   ),
-                                  const SizedBox(height: EspaciadoCampo.l),
-                                  cuerpo,
-                                ],
+                                ),
+                                const SizedBox(height: EspaciadoCampo.m),
+                              ],
+                              Semantics(
+                                header: true,
+                                liveRegion: true,
+                                child: MediaQuery.withClampedTextScaling(
+                                  maxScaleFactor: 1.5,
+                                  child: Text(
+                                    titulo,
+                                    style: TipografiaCampo.tituloPantalla
+                                        .copyWith(color: SobreFotoCampo.texto),
+                                  ),
+                                ),
                               ),
-                            ),
+                              const SizedBox(height: EspaciadoCampo.l),
+                              cuerpo,
+                              if (grande) ...[
+                                const SizedBox(height: EspaciadoCampo.l),
+                                ahoraNo,
+                              ],
+                            ],
                           ),
                         ),
                       ),
@@ -170,19 +186,10 @@ class AlarmaPantalla extends StatelessWidget {
                               anchoCompleto: true,
                               onPressed: () => alResponder(RespuestaAlarma.ver),
                             ),
-                            const SizedBox(height: EspaciadoCampo.s),
-                            TextButton(
-                              style: TextButton.styleFrom(
-                                foregroundColor: SobreFotoCampo.texto,
-                                minimumSize: const Size.fromHeight(
-                                  ObjetivoTactilCampo.guantes,
-                                ),
-                                textStyle: TipografiaCampo.botonPrincipal,
-                              ),
-                              onPressed: () =>
-                                  alResponder(RespuestaAlarma.ahoraNo),
-                              child: Text(l10n.alarmaAhoraNo),
-                            ),
+                            if (!grande) ...[
+                              const SizedBox(height: EspaciadoCampo.s),
+                              ahoraNo,
+                            ],
                           ],
                         ),
                       ),
@@ -218,12 +225,14 @@ class _Entrada extends StatelessWidget {
   );
 }
 
-/// La imagen a sangre: la primera foto del terreno (URL firmada, sin token) y,
-/// si no hay o no carga, la imagen del cultivo, que es solo decoración.
+/// La imagen a sangre: la foto de portada que entrega el servidor (URL
+/// firmada, temporal, solo en memoria) y, mientras tarda, si falla o si no hay,
+/// la imagen del cultivo, que es solo decoración. Nunca se queda en negro.
 class _ImagenSolicitud extends StatelessWidget {
-  const _ImagenSolicitud({required this.solicitud});
+  const _ImagenSolicitud({required this.solicitud, this.proveedorDeFoto});
 
   final SolicitudAbierta? solicitud;
+  final ImageProvider Function(String url)? proveedorDeFoto;
 
   @override
   Widget build(BuildContext context) {
@@ -233,10 +242,8 @@ class _ImagenSolicitud extends StatelessWidget {
       fit: BoxFit.cover,
       excludeFromSemantics: true,
     );
-    final fotos = solicitud?.terreno?.fotos ?? const [];
-    final url = fotos.isEmpty
-        ? null
-        : (fotos.first.urlMedia ?? fotos.first.url);
+    final url = solicitud?.fotoPortadaUrl;
+    const sinFoto = SizedBox.shrink();
     return Semantics(
       image: true,
       label: url == null
@@ -245,11 +252,20 @@ class _ImagenSolicitud extends StatelessWidget {
       child: ExcludeSemantics(
         child: url == null
             ? cultivo
-            : Image.network(
-                url,
-                key: const ValueKey('alarma-foto-terreno'),
-                fit: BoxFit.cover,
-                errorBuilder: (_, _, _) => cultivo,
+            : Stack(
+                fit: StackFit.expand,
+                children: [
+                  cultivo,
+                  Image(
+                    key: const ValueKey('alarma-foto-terreno'),
+                    image: proveedorDeFoto?.call(url) ?? NetworkImage(url),
+                    fit: BoxFit.cover,
+                    gaplessPlayback: true,
+                    frameBuilder: (_, hijo, cuadro, _) =>
+                        cuadro == null ? sinFoto : hijo,
+                    errorBuilder: (_, _, _) => sinFoto,
+                  ),
+                ],
               ),
       ),
     );
@@ -270,12 +286,7 @@ class _Insignia extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final dias = solicitud?.diasParaLaFecha;
-    final texto = dias == null
-        ? l10n.operadorMercadoUrgente
-        : dias == 1
-        ? l10n.alarmaUrgenteUnDia
-        : l10n.alarmaUrgenteDias(dias);
+    final texto = textoUrgente(l10n, solicitud?.diasRestantes);
     return Container(
       key: const ValueKey('alarma-urgente'),
       padding: const EdgeInsets.symmetric(
@@ -331,10 +342,13 @@ class _DetalleSolicitud extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (queEs.isNotEmpty)
-          Text(
-            queEs,
-            style: TipografiaCampo.tituloPagina.copyWith(
-              color: SobreFotoCampo.textoSecundario,
+          MediaQuery.withClampedTextScaling(
+            maxScaleFactor: 1.5,
+            child: Text(
+              queEs,
+              style: TipografiaCampo.tituloPagina.copyWith(
+                color: SobreFotoCampo.textoSecundario,
+              ),
             ),
           ),
         const SizedBox(height: EspaciadoCampo.m),
@@ -356,40 +370,29 @@ class _DetalleSolicitud extends StatelessWidget {
               _Cifra(etiqueta: l10n.alarmaEtiquetaFecha, valor: cuando),
           ],
         ),
-        if (s.lugar != null || s.enOtroDepartamento) ...[
+        if (s.lugar != null) ...[
           const SizedBox(height: EspaciadoCampo.l),
-          if (s.lugar != null)
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const ExcludeSemantics(
-                  child: Icon(
-                    Icons.place_rounded,
-                    color: SobreFotoCampo.texto,
-                    size: 28,
-                  ),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const ExcludeSemantics(
+                child: Icon(
+                  Icons.place_rounded,
+                  color: SobreFotoCampo.texto,
+                  size: 28,
                 ),
-                const SizedBox(width: EspaciadoCampo.s),
-                Expanded(
-                  child: Text(
-                    s.lugar!,
-                    style: TipografiaCampo.tituloPagina.copyWith(
-                      color: SobreFotoCampo.texto,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          if (s.enOtroDepartamento) ...[
-            const SizedBox(height: EspaciadoCampo.s),
-            Text(
-              l10n.operadorMercadoOtroDepartamento,
-              key: const ValueKey('alarma-otro-departamento'),
-              style: TipografiaCampo.etiqueta.copyWith(
-                color: SobreFotoCampo.textoSecundario,
               ),
-            ),
-          ],
+              const SizedBox(width: EspaciadoCampo.s),
+              Expanded(
+                child: Text(
+                  s.lugar!,
+                  style: TipografiaCampo.tituloPagina.copyWith(
+                    color: SobreFotoCampo.texto,
+                  ),
+                ),
+              ),
+            ],
+          ),
         ],
       ],
     );
@@ -435,6 +438,99 @@ class _ResumenVarias extends StatelessWidget {
     AppLocalizations.of(context).alarmaSubtituloVarias,
     style: TipografiaCampo.tituloPagina.copyWith(
       color: SobreFotoCampo.textoSecundario,
+    ),
+  );
+}
+
+/// La zona de datos: llena el espacio sobre los botones, pega el contenido
+/// abajo si cabe y se desplaza si no (texto grande). Mientras haya más por
+/// ver, un degradado sobre los botones lo indica para que nada parezca
+/// cortado ni tapado.
+class _ZonaDatos extends StatefulWidget {
+  const _ZonaDatos({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_ZonaDatos> createState() => _ZonaDatosState();
+}
+
+class _ZonaDatosState extends State<_ZonaDatos> {
+  final _hayMas = ValueNotifier<bool>(false);
+
+  @override
+  void dispose() {
+    _hayMas.dispose();
+    super.dispose();
+  }
+
+  bool _alMedir(ScrollMetrics m) {
+    final hay = m.extentAfter > 1;
+    if (hay != _hayMas.value) {
+      // Se avisa tras el cuadro: la medida llega durante el diseño.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _hayMas.value = hay;
+      });
+    }
+    return false;
+  }
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, caja) => Stack(
+      children: [
+        NotificationListener<ScrollMetricsNotification>(
+          onNotification: (n) => _alMedir(n.metrics),
+          child: NotificationListener<ScrollNotification>(
+            onNotification: (n) => _alMedir(n.metrics),
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(
+                EspaciadoCampo.xl,
+                EspaciadoCampo.xl,
+                EspaciadoCampo.xl,
+                EspaciadoCampo.l,
+              ),
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  minHeight:
+                      caja.maxHeight - EspaciadoCampo.xl - EspaciadoCampo.l,
+                ),
+                child: widget.child,
+              ),
+            ),
+          ),
+        ),
+        Positioned(
+          left: 0,
+          right: 0,
+          bottom: 0,
+          child: IgnorePointer(
+            child: ValueListenableBuilder<bool>(
+              valueListenable: _hayMas,
+              builder: (context, hayMas, _) => AnimatedOpacity(
+                duration: MovimientoCampo.duracion(
+                  context,
+                  MovimientoCampo.media,
+                ),
+                opacity: hayMas ? 1 : 0,
+                child: const SizedBox(
+                  key: ValueKey('alarma-hay-mas'),
+                  height: 48,
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [Color(0x00050A06), Color(0xF2050A06)],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
     ),
   );
 }
