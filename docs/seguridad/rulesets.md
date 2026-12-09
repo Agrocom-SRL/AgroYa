@@ -2,7 +2,7 @@
 
 Estos ajustes requieren permiso de administrador del repositorio, que la automatización no tiene. El dueño los activa una vez en `https://github.com/Agrocom-SRL/AgroYa`. Sin el ruleset del punto 1, nada en el servidor impide un push directo ni un PR con la CI en rojo.
 
-No hay `.github/CODEOWNERS` ni revisión obligatoria de code owners: todo PR con `flutter-tests` en verde se fusiona solo (enmienda del ADR 0031). Si el repositorio es privado y la organización está en el plan Free, los rulesets no se aplican: hace falta el plan Team o un repositorio público.
+Las rutas críticas (ADR 0034) no se fusionan solas: `auto-merge.yml` comenta que requieren fusión manual y `.github/CODEOWNERS` las asigna al responsable. El resto de los PR con `flutter-tests` en verde se fusiona solo. El repositorio es público, así que los rulesets, los environments con revisores y CodeQL funcionan en el plan Free de la organización. Los environments, el ruleset de tags, las acciones permitidas y secret scanning los aplica `bin/configurar-entornos-release` (`configurar-tiendas.md` § 6).
 
 ## 1. Ruleset para `develop` y `master`
 
@@ -13,15 +13,15 @@ No hay `.github/CODEOWNERS` ni revisión obligatoria de code owners: todo PR con
 5. En **Branch rules** marca:
    - **Restrict deletions**.
    - **Block force pushes**.
-   - **Require a pull request before merging**, con **Required approvals** en `0` y **Require review from Code Owners** desmarcado (no hay CODEOWNERS): ningún PR espera a una persona.
+   - **Require a pull request before merging**, con **Required approvals** en `0` y **Require review from Code Owners** marcado: un PR que toca una ruta de `.github/CODEOWNERS` necesita al responsable. Como nadie aprueba su propio PR, el responsable lo fusiona con el bypass de administrador («For pull requests only») después de revisar el diff; el auto-merge, que usa `GITHUB_TOKEN`, no puede.
    - **Require status checks to pass**: **Add checks** > `flutter-tests`. Los controles de seguridad (`seguridad / secretos`, `dependencias`, `pipeline`, `coherencia-adr`) no se marcan aparte: entran al agregador `flutter-tests`. `build-android` y `build-ios` son informativos, solo corren a mano y no se marcan.
 6. **Create**.
 
-Efecto: nadie puede borrar `develop`/`master`, reescribir su historia, empujarles commits directos ni integrar un PR con `flutter-tests` en rojo. Riesgo aceptado: un PR que modifica `.github/` o `bin/` se integra solo con la CI en verde (ADR 0031).
+Efecto: nadie puede borrar `develop`/`master`, reescribir su historia, empujarles commits directos ni integrar un PR con `flutter-tests` en rojo, y un PR de rutas críticas solo lo integra el responsable, aunque alguien cambie `auto-merge.yml` en el mismo PR.
 
-## 2. Sin fusión manual
+## 2. Fusión manual de las rutas críticas
 
-Ningún PR se retiene por ruta: `auto-merge.yml` fusiona con squash hacia `develop` cuando `flutter-tests` queda en verde. Un cambio sensible lo describe su cuerpo del PR.
+`auto-merge.yml` fusiona con squash hacia `develop` cuando `flutter-tests` queda en verde, salvo si el PR toca `.github/`, `bin/`, `android/`, `ios/`, `fastlane/`, `Gemfile*`, `config/`, `lib/nucleo/entorno/`, `.fvmrc`, `.ruby-version` o `.gitleaks.toml`: entonces comenta «Requiere fusión manual del responsable» y termina sin error. El responsable revisa el diff y fusiona (squash hacia `develop`). La lista está en `RUTAS_CRITICAS` de `auto-merge.yml` y en `.github/CODEOWNERS`; si cambia, cambian las dos.
 
 ## 3. Tags de versión
 
@@ -43,23 +43,18 @@ No marques **Restrict creations**: bloquearía a `etiquetar.yml`, que no es admi
 - **Fork pull request workflows from outside collaborators**: `Require approval for all outside collaborators`.
 - **Workflow permissions**: `Read repository contents and packages permissions`. Cada workflow declara además sus permisos y cada job pide lo suyo.
 - Marca **Allow GitHub Actions to create and approve pull requests**: `version.yml` abre el PR de versión con `GITHUB_TOKEN`. Ningún workflow aprueba PR.
-- **Actions permissions**: `Allow ... select actions` con `actions/*` y `subosito/flutter-action` permitidos, y **Require actions to be pinned to a full-length commit SHA** marcado. Las herramientas (gitleaks, OSV-Scanner, actionlint) no son acciones: se descargan con checksum fijado.
+- **Actions permissions**: `Allow ... select actions` con las acciones de GitHub (`actions/*`, `github/codeql-action`), `subosito/flutter-action` y `ruby/setup-ruby` permitidos, y **Require actions to be pinned to a full-length commit SHA** marcado. Las herramientas (gitleaks, OSV-Scanner, actionlint, Syft) no son acciones: se descargan con checksum fijado.
 - **Runners**: vacío. Ningún workflow usa runners propios y `verificar-pipeline` falla si alguno lo pide.
 
 Un PR que abre `GITHUB_TOKEN` (el de `version.yml`) no dispara `ci.yml` ni `auto-merge.yml`: el dueño lo cierra y lo reabre.
 
-## 5. Secretos de build en un environment
+## 5. Environments de publicación
 
-La clave de Google Maps de release y la firma de Android no viven en el repositorio (`docs/seguridad/claves-google-maps.md`, `docs/seguridad/firma-release.md`). Cuando un workflow las use:
-
-1. **Settings** > **Environments** > **New environment** > `release`.
-2. **Deployment branches and tags**: `Selected branches and tags` > agrega el patrón de tag `v*` (y `master` si el workflow corre por `workflow_dispatch` desde ahí).
-3. **Required reviewers**: el dueño.
-4. **Environment secrets**: `MAPS_API_KEY` (Android), los de firma de `firma-release.md` y, para iOS, la clave `MAPS_API_KEY_IOS`. Nunca como secretos del repositorio: así un workflow de PR no puede leerlos.
+Los secretos de firma y publicación viven solo en los environments `tiendas` (release a las pistas de prueba) y `tiendas-produccion` (promoción en Play), con revisor obligatorio y despliegue solo desde tags `v*`. El revisor es el responsable, que también lanza el workflow: la autoaprobación está permitida a propósito porque el equipo es de una persona, y la aprobación es la segunda mirada humana sobre el código que escriben los agentes (ADR 0034). Pasos, lista exacta de secrets y rotación: [`configurar-tiendas.md`](configurar-tiendas.md). Nunca como secretos del repositorio: así un workflow de PR no puede leerlos.
 
 ## 6. Escaneo y alertas
 
-**Settings** > **Advanced Security** (o **Code security**): activa **Dependabot alerts**, **Dependabot security updates**, **Secret scanning** y **Push protection**. Activa **Private vulnerability reporting** para que funcione el reporte descrito en `SECURITY.md`.
+**Settings** > **Advanced Security** (o **Code security**): activa **Dependabot alerts**, **Dependabot security updates**, **Secret scanning**, **Push protection** y **Code scanning** (lo alimenta `codeql.yml`; informativo hasta el 2026-12-23 y después bloqueante para severidad alta con una regla *Require code scanning results* en el ruleset de ramas, ADR 0034). Activa **Private vulnerability reporting** para que funcione el reporte descrito en `SECURITY.md`.
 
 En la consola de Google Cloud, cada clave de Google Maps queda restringida a su plataforma, a los identificadores `com.agrocom.agroya.cliente` y `com.agrocom.agroya.operador` (con la huella SHA-1 del certificado de firma en Android) y solo a «Maps SDK for Android» o «Maps SDK for iOS».
 
@@ -67,5 +62,7 @@ En la consola de Google Cloud, cada clave de Google Maps queda restringida a su 
 
 - `git push --force origin develop` es rechazado; un push directo a `develop` también.
 - Un PR con `flutter-tests` en rojo no se integra.
-- Un PR que toca `.github/` con `flutter-tests` en verde se fusiona solo.
+- Un PR que toca `.github/` con `flutter-tests` en verde no se fusiona solo: recibe el comentario de fusión manual.
+- Un PR que no toca rutas críticas, en verde, se fusiona solo.
+- `release.yml` lanzado desde una rama falla en su primer paso; lanzado desde un tag `v*` espera la aprobación de `tiendas`.
 - Mover o borrar un tag `v*` es rechazado.

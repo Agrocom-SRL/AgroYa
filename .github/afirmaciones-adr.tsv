@@ -25,3 +25,27 @@
 0031	vigente	contiene	.github/workflows/seguridad.yml	gitleaks git --config \.gitleaks\.toml	gitleaks bloqueante
 0031	vigente	contiene	.github/workflows/seguridad.yml	osv-scanner scan --lockfile=pubspec\.lock	audit de dependencias bloqueante
 0031	vigente	no-contiene	.github/workflows/auto-merge.yml	actions/checkout	el auto-merge no hace checkout
+0034	vigente	existe	.github/workflows/release.yml	-	existe el workflow de release a las tiendas
+0034	vigente	existe	.github/workflows/promover-produccion.yml	-	la promoción a producción es un workflow aparte
+0034	vigente	contiene	.github/workflows/release.yml	^  workflow_dispatch:	el release corre solo a mano
+0034	vigente	contiene	.github/workflows/release.yml	refs/tags/v\*\) echo "ref aceptada	guarda de ref: solo tags v*
+0034	vigente	contiene	.github/workflows/release.yml	run: \.github/scripts/validar-version-tag	la versión del tag coincide con pubspec.yaml
+0034	vigente	contiene	.github/workflows/release.yml	check-runs\?check_name=flutter-tests	el commit del tag pasó flutter-tests
+0034	vigente	contiene	.github/workflows/release.yml	environment: tiendas$	firma y subida en el environment tiendas
+0034	vigente	contiene	.github/workflows/promover-produccion.yml	environment: tiendas-produccion	la promoción usa otra aprobación
+0034	vigente	no-contiene	.github/workflows/release.yml	^ +path:.*\.(aab|ipa|apk)	sin upload-artifact de AAB, IPA ni APK
+0034	vigente	contiene	.github/workflows/release.yml	actions/attest-build-provenance@	procedencia SLSA con Sigstore
+0034	vigente	contiene	.github/workflows/release.yml	--obfuscate --split-debug-info	build ofuscado con símbolos aparte
+0034	vigente	no-contiene	.github/workflows/release.yml	--no-shrink	R8 activo en release
+0034	vigente	contiene	.github/workflows/release.yml	-P "\$P12_PASSWORD" -T /usr/bin/codesign$	el .p12 se importa solo para codesign
+0034	vigente	no-contiene	.github/workflows/release.yml	security import .* -A( |$)	nunca acceso para todas las apps
+0034	vigente	contiene	fastlane/Fastfile	track_promote_release_status: "inProgress"	la promoción a producción es escalonada
+0034	vigente	existe	Gemfile.lock	-	fastlane con versiones fijadas
+0034	vigente	existe	.github/CODEOWNERS	-	CODEOWNERS de las rutas críticas
+0034	vigente	contiene	.github/workflows/auto-merge.yml	RUTAS_CRITICAS=\(	el auto-merge no fusiona rutas críticas
+0034	vigente	contiene	.github/workflows/ci.yml	flutter-version-file: \.fvmrc	la versión de Flutter sale de .fvmrc
+0034	vigente	contiene	.github/workflows/release.yml	flutter-version-file: \.fvmrc	el release usa el mismo Flutter que la CI
+0034	vigente	contiene	.github/dependabot.yml	package-ecosystem: bundler	Dependabot actualiza fastlane
+0034	vigente	existe	.github/workflows/codeql.yml	-	CodeQL corre sobre actions y java-kotlin
+0034	vigente	contiene	.gitignore	^\*\.p8$	las claves de App Store Connect no se versionan
+0034	vigente	existe	docs/seguridad/configurar-tiendas.md	-	guía de configuración de las tiendas
