@@ -5,8 +5,13 @@ name: Auto-merge
 # docs/seguridad/rulesets.md). En su lugar, este workflow espera a que el
 # check requerido termine y mergea directamente por `gh pr merge`.
 #
-# Sin excepciones por ruta (enmienda del ADR 0031, 2026-12-08): todo PR con
-# `flutter-tests` en verde se fusiona solo, toque lo que toque.
+# Rutas críticas (ADR 0034, que enmienda el 0031): un PR que toca el pipeline,
+# los scripts, el build nativo, la publicación o la configuración de entorno NO
+# se fusiona solo; el workflow comenta en el PR que requiere fusión manual del
+# responsable y termina sin error. El resto conserva el auto-merge con
+# `flutter-tests` en verde. La lista vive en RUTAS_CRITICAS (abajo) y en
+# .github/CODEOWNERS; el ruleset (docs/seguridad/rulesets.md) lo hace cumplir
+# del lado del servidor con «Require review from Code Owners».
 #
 # Mismo mecanismo que el auto-merge de agroya-web (ADR 0006 de ese repo).
 
@@ -54,8 +59,52 @@ jobs:
           SHA: ${{ github.event.pull_request.head.sha }}
           HEAD_REF: ${{ github.event.pull_request.head.ref }}
           BASE_REF: ${{ github.event.pull_request.base.ref }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
         run: |
           set -o pipefail
+
+          # Rutas críticas (ADR 0034). Prefijos; `Gemfile` cubre Gemfile y
+          # Gemfile.lock. Misma lista que .github/CODEOWNERS.
+          RUTAS_CRITICAS=(
+            ".github/" "bin/" "android/" "ios/" "fastlane/" "Gemfile"
+            "config/" "lib/nucleo/entorno/" ".fvmrc" ".ruby-version" ".gitleaks.toml"
+          )
+          if ! ARCHIVOS=$(gh api --paginate "repos/$REPO/pulls/$PR_NUMBER/files" \
+                --jq '.[] | .filename, (.previous_filename // empty)'); then
+            echo "No se pudo leer la lista de archivos del PR: no se fusiona."
+            exit 1
+          fi
+          CRITICOS=()
+          while IFS= read -r archivo; do
+            [ -n "$archivo" ] || continue
+            for ruta in "${RUTAS_CRITICAS[@]}"; do
+              if [[ "$archivo" == "$ruta"* ]]; then
+                CRITICOS+=("$archivo")
+                break
+              fi
+            done
+          done <<< "$ARCHIVOS"
+          if [ "${#CRITICOS[@]}" -gt 0 ]; then
+            echo "El PR toca rutas críticas: requiere fusión manual del responsable."
+            printf '  %s\n' "${CRITICOS[@]}"
+            MARCA="<!-- auto-merge:rutas-criticas -->"
+            YA=$(gh api --paginate "repos/$REPO/issues/$PR_NUMBER/comments" \
+                  --jq "[.[] | select(.body | contains(\"$MARCA\"))] | length" | awk '{ s += $1 } END { print s + 0 }')
+            if [ "$YA" -eq 0 ]; then
+              {
+                echo "$MARCA"
+                echo "**Requiere fusión manual del responsable.** Este PR toca rutas críticas (ADR 0034), así que el auto-merge no lo integra aunque \`flutter-tests\` quede en verde:"
+                echo
+                # shellcheck disable=SC2016 # las comillas invertidas son Markdown
+                printf -- '- `%s`\n' "${CRITICOS[@]:0:30}"
+                [ "${#CRITICOS[@]}" -gt 30 ] && echo "- … y $(( ${#CRITICOS[@]} - 30 )) más"
+                echo
+                echo "Revisa el diff y fusiona a mano cuando el CI esté en verde."
+              } > "$RUNNER_TEMP/comentario.md"
+              gh pr comment "$PR_URL" --body-file "$RUNNER_TEMP/comentario.md"
+            fi
+            exit 0
+          fi
           # Solo este — nunca "todos los checks del PR", porque este
           # mismo job también es un check y esperarse a sí mismo colgaría
           # el workflow para siempre.

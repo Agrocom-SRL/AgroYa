@@ -1,0 +1,24 @@
+# Responsables de las rutas críticas (ADR 0034, que enmienda el ADR 0031).
+#
+# Un PR que toca estas rutas no se fusiona solo: auto-merge.yml comenta que
+# requiere fusión manual (misma lista en RUTAS_CRITICAS) y el ruleset de
+# develop/master, con «Require review from Code Owners», lo exige del lado del
+# servidor. El responsable fusiona con el bypass de administrador después de
+# revisar el diff (docs/seguridad/rulesets.md).
+#
+# PENDIENTE: reemplazar @REEMPLAZAR-handle-responsable por el usuario de GitHub
+# del responsable (o por un equipo @Agrocom-SRL/<equipo>). Mientras siga el
+# marcador, GitHub marca este archivo con error y no asigna revisores.
+
+/.github/                @REEMPLAZAR-handle-responsable
+/bin/                    @REEMPLAZAR-handle-responsable
+/android/                @REEMPLAZAR-handle-responsable
+/ios/                    @REEMPLAZAR-handle-responsable
+/fastlane/               @REEMPLAZAR-handle-responsable
+/Gemfile                 @REEMPLAZAR-handle-responsable
+/Gemfile.lock            @REEMPLAZAR-handle-responsable
+/.ruby-version           @REEMPLAZAR-handle-responsable
+/.fvmrc                  @REEMPLAZAR-handle-responsable
+/.gitleaks.toml          @REEMPLAZAR-handle-responsable
+/config/                 @REEMPLAZAR-handle-responsable
+/lib/nucleo/entorno/     @REEMPLAZAR-handle-responsable
