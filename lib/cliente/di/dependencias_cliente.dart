@@ -36,6 +36,9 @@ import '../../nucleo/notificaciones/data/bandeja_red.dart' as avisos_red;
 import '../../nucleo/notificaciones/domain/avisos_de_la_cuenta.dart';
 import '../../nucleo/notificaciones/domain/presentador_avisos.dart';
 import '../../nucleo/notificaciones/notificador_local.dart';
+import '../../nucleo/notificaciones/domain/canal_aviso.dart';
+import '../solicitar/data/pregunta_notificaciones_local.dart';
+import '../solicitar/domain/pregunta_notificaciones.dart';
 import '../../nucleo/entorno/config_firebase.dart';
 import '../../nucleo/notificaciones/domain/fuente_token_push.dart';
 import '../../nucleo/notificaciones/push/dispositivos_push_repositorio.dart';
@@ -152,6 +155,7 @@ class DependenciasCliente {
     RegistroPush? registroPush,
     VerificacionRepositorio? verificacion,
     this.crearPuenteSocket,
+    this.preguntaNotificaciones,
   }) : propiedades =
            propiedades ?? PropiedadesDemo(solicitud, latencia: Duration.zero),
        _cultivos = cultivos,
@@ -279,7 +283,10 @@ class DependenciasCliente {
       fuente: FuenteTokenPushFirebase.segun(ConfigFirebase.cliente),
       dispositivos: push,
     );
-    final notificador = NotificadorLocalPlugin();
+    // El cliente no recibe solicitudes nuevas: no tiene ese canal.
+    final notificador = NotificadorLocalPlugin(
+      canales: CanalAviso.values.where((c) => !c.soloProveedor),
+    );
     final expiracion = StreamController<void>.broadcast();
     void olvidar() {
       fuente.olvidar();
@@ -350,6 +357,7 @@ class DependenciasCliente {
       permisos: GestorPermisosPlataforma(),
       legal: LegalRed(api),
       verificacion: VerificacionRed(marketplace),
+      preguntaNotificaciones: PreguntaNotificacionesLocal(),
     );
   }
 
@@ -431,6 +439,10 @@ class DependenciasCliente {
   /// pide al tomar una foto, nunca al abrir la app.
   final GestorPermisos permisos;
 
+  /// Si ya se ofreció activar las notificaciones tras publicar. Solo en la
+  /// app real: sin él (demo y pruebas) no se ofrece.
+  final PreguntaNotificacionesStore? preguntaNotificaciones;
+
   /// Versiones legales vigentes que el registro muestra y acepta
   /// (`GET /api/legal/vigentes`); en demo y pruebas, las de [LegalDemo].
   final LegalRepositorio legal;
@@ -479,6 +491,10 @@ class DependenciasCliente {
       RepositoryProvider<PreparadorFoto>.value(value: preparadorFoto),
       if (avisos != null)
         RepositoryProvider<AvisosDeLaCuenta>.value(value: avisos!),
+      if (preguntaNotificaciones != null)
+        RepositoryProvider<PreguntaNotificacionesStore>.value(
+          value: preguntaNotificaciones!,
+        ),
       if (contactos != null)
         RepositoryProvider<ContactosRepositorio>.value(value: contactos!),
       if (contrasena != null)

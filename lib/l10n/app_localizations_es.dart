@@ -4152,7 +4152,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get permisosUbicacionQuienVe =>
-      'No se guarda ni se comparte con el cliente. Solo en un auxilio la ve soporte de Agrocom.';
+      'Nadie más la ve: no sale de este teléfono ni se envía a Agrocom ni a la otra parte.';
 
   @override
   String get permisosUbicacionSin =>
@@ -6429,6 +6429,10 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get permisosNotificacionesMotivo =>
       'Te avisamos cuando hay una solicitud nueva, cuando el cliente responde tu oferta o cuando te escribe.';
+
+  @override
+  String get permisosNotificacionesMotivoCliente =>
+      'Te avisamos cuando un operador acepta tu solicitud o te hace una oferta, cuando avanza tu trabajo o cuando te escriben.';
 
   @override
   String get permisosContinuar => 'Continuar';

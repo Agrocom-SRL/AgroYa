@@ -27,6 +27,7 @@ import 'confirmacion_publicada.dart';
 import 'mapa_propiedades_solicitud.dart';
 import 'mapa_solicitud.dart';
 import 'nueva_propiedad_pantalla.dart';
+import 'ofrecer_notificaciones.dart';
 import 'pasos_solicitud.dart';
 import 'solicitar_cubit.dart';
 import 'solicitar_estado.dart';
@@ -172,6 +173,9 @@ class _VistaSolicitar extends StatelessWidget {
         if (estado.modoLote == ModoLote.nueva && fotos.pendientes > 0) {
           await fotos.subirPendientes(estado.solicitud!.lote.terrenoId);
         }
+        // Con la solicitud publicada llegan las ofertas: es el momento de
+        // ofrecer las notificaciones del sistema (una sola vez).
+        if (context.mounted) await ofrecerNotificacionesTrasPublicar(context);
       },
       builder: (context, estado) {
         final publicada = estado.solicitud;
