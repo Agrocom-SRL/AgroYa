@@ -10,6 +10,8 @@
 #   3. Actions: solo acciones de GitHub más las de la lista, fijadas por SHA
 #      completo (`sha_pinning_required`).
 #   4. Secret scanning y push protection.
+#   5. Variable AGROCOM_KEY_ALIAS (alias de la clave de subida, `upload`) en
+#      `tiendas`: no es secreta y como secret se enmascararía en los logs.
 #
 # No crea secrets: se cargan a mano en cada environment (la lista está en la
 # guía). No toca el ruleset de ramas (paso manual de docs/seguridad/rulesets.md).
@@ -18,7 +20,8 @@
 #   bin/configurar-entornos-release <usuario-revisor>            # muestra el plan
 #   bin/configurar-entornos-release <usuario-revisor> --aplicar  # lo aplica
 #
-# Variables opcionales: REPO (por defecto Agrocom-SRL/AgroYa).
+# Variables opcionales: REPO (por defecto Agrocom-SRL/AgroYa), AGROCOM_KEY_ALIAS
+# (por defecto upload).
 # Idempotente: correrlo dos veces deja el mismo estado. Bash 3.2.
 set -euo pipefail
 
@@ -30,7 +33,7 @@ ENTORNOS="tiendas tiendas-produccion"
 ACCIONES_PERMITIDAS='["subosito/flutter-action@*","ruby/setup-ruby@*"]'
 
 if [ -z "$REVISOR" ] || { [ -n "$APLICAR" ] && [ "$APLICAR" != "--aplicar" ]; }; then
-    sed -n '2,24p' "$0" | sed 's/^# \{0,1\}//'
+    sed -n '2,27p' "$0" | sed 's/^# \{0,1\}//'
     exit 2
 fi
 
@@ -82,6 +85,15 @@ for entorno in $ENTORNOS; do
         api POST "repos/$REPO/environments/$entorno/deployment-branch-policies" '{"name":"v*","type":"tag"}'
     fi
 done
+
+paso "Variable AGROCOM_KEY_ALIAS en tiendas"
+# El alias no es secreto; como secret, GitHub enmascararía «upload» en los logs.
+ALIAS=${AGROCOM_KEY_ALIAS:-upload}
+if [ "$APLICAR" = "--aplicar" ] && gh api "repos/$REPO/environments/tiendas/variables/AGROCOM_KEY_ALIAS" >/dev/null 2>&1; then
+    api PATCH "repos/$REPO/environments/tiendas/variables/AGROCOM_KEY_ALIAS" "$(jq -n --arg v "$ALIAS" '{name: "AGROCOM_KEY_ALIAS", value: $v}')"
+else
+    api POST "repos/$REPO/environments/tiendas/variables" "$(jq -n --arg v "$ALIAS" '{name: "AGROCOM_KEY_ALIAS", value: $v}')"
+fi
 
 paso "Ruleset de tags v*"
 CUERPO_TAGS=$(jq -n '{

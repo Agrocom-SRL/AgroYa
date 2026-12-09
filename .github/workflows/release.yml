@@ -291,11 +291,15 @@ jobs:
         env:
           FLAVOR: ${{ matrix.flavor }}
           AGROCOM_KEYSTORE_PASSWORD: ${{ secrets.AGROCOM_KEYSTORE_PASSWORD }}
-          AGROCOM_KEY_ALIAS: ${{ secrets.AGROCOM_KEY_ALIAS }}
+          # El alias no es secreto (la protección es el keystore y sus
+          # contraseñas). Como secret, GitHub enmascararía la palabra en todos
+          # los logs: va como variable del environment.
+          AGROCOM_KEY_ALIAS: ${{ vars.AGROCOM_KEY_ALIAS }}
           AGROCOM_KEY_PASSWORD: ${{ secrets.AGROCOM_KEY_PASSWORD }}
           MAPS_API_KEY: ${{ secrets.MAPS_API_KEY }}
         run: |
           set -euo pipefail
+          [ -n "$AGROCOM_KEY_ALIAS" ] || { echo "::error::falta la variable AGROCOM_KEY_ALIAS del environment tiendas"; exit 1; }
           flutter build appbundle --release \
             --flavor "$FLAVOR" -t "lib/main_$FLAVOR.dart" \
             --obfuscate --split-debug-info="$RUNNER_TEMP/simbolos/android-$FLAVOR" \

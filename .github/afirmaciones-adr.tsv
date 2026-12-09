@@ -49,3 +49,5 @@
 0034	vigente	existe	.github/workflows/codeql.yml	-	CodeQL corre sobre actions y java-kotlin
 0034	vigente	contiene	.gitignore	^\*\.p8$	las claves de App Store Connect no se versionan
 0034	vigente	existe	docs/seguridad/configurar-tiendas.md	-	guía de configuración de las tiendas
+0034	vigente	contiene	.github/workflows/release.yml	AGROCOM_KEY_ALIAS: \$\{\{ vars\.AGROCOM_KEY_ALIAS \}\}	el alias de la clave es variable, no secret
+0034	vigente	no-contiene	.github/workflows/release.yml	secrets\.AGROCOM_KEY_ALIAS	el alias no se enmascara en los logs

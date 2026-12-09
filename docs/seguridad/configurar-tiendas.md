@@ -12,17 +12,20 @@ Reglas para todo lo que sigue:
 
 Las dos apps usan la **misma clave de subida**; Google guarda la clave de firma de cada app (Play App Signing).
 
-1. Genera la clave de subida fuera del repositorio:
+1. **La clave ya existe**: es la clave de subida de Agrocom, alias `upload`, la misma que usa Qr-access. Hoy está **solo** en `/Users/miguel/Documents/agrocom-upload.jks`. El alias no cambia.
+2. **Respaldo cifrado fuera de la Mac (pendiente y urgente).** Guarda una copia del `.jks` en un gestor de contraseñas (como archivo adjunto) o cifrada en un almacenamiento externo, por ejemplo:
 
    ```bash
-   keytool -genkeypair -v -keystore agroya-subida.jks -storetype PKCS12 \
-     -keyalg RSA -keysize 4096 -validity 9125 -alias agroya-subida
+   age -p -o agrocom-upload.jks.age /Users/miguel/Documents/agrocom-upload.jks
+   # o bien
+   gpg --symmetric --cipher-algo AES256 /Users/miguel/Documents/agrocom-upload.jks
    ```
 
-   Usa contraseñas largas y aleatorias. Con PKCS12 la contraseña de la clave es la misma que la del almacén.
-2. Respaldo cifrado: guarda `agroya-subida.jks`, el alias y la contraseña en el gestor de contraseñas. Perder la clave de subida no pierde la app (Play permite reemplazarla), pero detiene los releases hasta que Google la cambie.
-3. En **Play Console** crea las dos apps (`AgroYa` y `AgroYa Operador`) con los paquetes `com.agrocom.agroya.cliente` y `com.agrocom.agroya.operador`. Play App Signing viene activo en las apps nuevas: al subir el primer AAB (punto 9) Google registra la clave de subida.
-4. Huella para Google Maps y Firebase: `keytool -list -v -keystore agroya-subida.jks -alias agroya-subida` da la SHA-1 de la clave de subida; la de la **clave de firma de la app** está en Play Console → *Test and release → App integrity*. Agrega las dos a la restricción de la clave de Maps de Android (`docs/seguridad/claves-google-maps.md`) y a las apps Android de Firebase.
+   La contraseña del almacén y la de la clave van en el gestor de contraseñas, nunca junto al archivo cifrado.
+3. **Si se pierde la clave**, no se pierden las apps: con Play App Signing, la clave de firma la guarda Google y la de subida se resetea por el soporte de Play Console (*App integrity → Request upload key reset*). El reset lleva días y mientras tanto no se pueden subir versiones.
+4. **Una clave para tres apps.** `cliente`, `operador` y Qr-access comparten esta clave de subida. Con Play App Signing es válido: cada app tiene su propia clave de firma en Google, y la de subida solo autentica al que sube. La consecuencia es que **rotarla (o perderla) afecta a las tres apps**: el reset se pide en cada una, y los secrets se actualizan en los dos repositorios.
+5. En **Play Console** crea las dos apps (`AgroYa` y `AgroYa Operador`) con los paquetes `com.agrocom.agroya.cliente` y `com.agrocom.agroya.operador`. Play App Signing viene activo en las apps nuevas: al subir el primer AAB (punto 7) Google registra la clave de subida.
+6. Huella para Google Maps y Firebase: `keytool -list -v -keystore /Users/miguel/Documents/agrocom-upload.jks -alias upload` da la SHA-1 de la clave de subida; la de la **clave de firma de cada app** está en Play Console → *Test and release → App integrity*. Agrega las dos a la restricción de la clave de Maps de Android (`docs/seguridad/claves-google-maps.md`) y a las apps Android de Firebase.
 
 ## 2. Play: cuentas de servicio con permisos mínimos
 
@@ -63,10 +66,9 @@ Dos cuentas de servicio, una por environment:
 
 | Secret | Contenido |
 |---|---|
-| `AGROCOM_KEYSTORE_BASE64` | `agroya-subida.jks` en base64 |
+| `AGROCOM_KEYSTORE_BASE64` | `agrocom-upload.jks` en base64 |
 | `AGROCOM_KEYSTORE_PASSWORD` | Contraseña del almacén |
-| `AGROCOM_KEY_ALIAS` | `agroya-subida` |
-| `AGROCOM_KEY_PASSWORD` | Contraseña de la clave (con PKCS12, la misma del almacén) |
+| `AGROCOM_KEY_PASSWORD` | Contraseña de la clave |
 | `PLAY_SERVICE_ACCOUNT_JSON_BASE64` | JSON de `agroya-play-pruebas` en base64 |
 | `MAPS_API_KEY` | Clave de Google Maps para Android |
 | `MAPS_API_KEY_IOS` | Clave de Google Maps para iOS |
@@ -91,6 +93,14 @@ Dos cuentas de servicio, una por environment:
 | `ASC_KEY_ID` | Key ID de la API key de App Store Connect |
 | `ASC_ISSUER_ID` | Issuer ID |
 | `ASC_KEY_P8_BASE64` | `.p8` de la API key en base64 |
+
+Variable del environment `tiendas` (**Variables**, no *Secrets*; la crea `bin/configurar-entornos-release`):
+
+| Variable | Valor |
+|---|---|
+| `AGROCOM_KEY_ALIAS` | `upload` |
+
+El alias no es secreto: la protección es el keystore y sus contraseñas. Si fuera un secret, GitHub enmascararía la palabra «upload» en todos los logs (mismo problema que en Qr-access).
 
 ### `tiendas-produccion`
 
@@ -167,7 +177,7 @@ Cada **6 meses** o ante cualquier sospecha (un secret impreso en un log, un equi
 | Cuentas de servicio de Play | En Google Cloud, *Keys → Add key* en la cuenta, carga el JSON nuevo en su environment, corre un release de prueba y **borra la clave vieja** |
 | API key de App Store Connect | Crea otra con rol App Manager, carga `ASC_KEY_ID`, `ASC_ISSUER_ID` y `ASC_KEY_P8_BASE64`, prueba y **revoca** la vieja |
 | Certificado Apple Distribution | Crea uno nuevo, regenera los dos perfiles con él, carga `IOS_DIST_CERT_*` e `IOS_PROFILE_*` y revoca el anterior. Los perfiles vencen al año: renuévalos antes |
-| Clave de subida de Android | Solo ante sospecha: Play Console → *App integrity → Request upload key reset*, con la clave nueva; cuando Google la acepte, carga los `AGROCOM_*` |
+| Clave de subida de Android | Solo ante sospecha o pérdida: Play Console → *App integrity → Request upload key reset*, con la clave nueva, **en las tres apps que la comparten** (`cliente`, `operador` y Qr-access); cuando Google la acepte (lleva días), actualiza `AGROCOM_KEYSTORE_*` y `AGROCOM_KEY_PASSWORD` aquí y los secrets equivalentes en Qr-access, y la variable del alias si cambia |
 | Claves de Maps y de Firebase | Crea la nueva con las mismas restricciones, cárgala, publica y borra la vieja cuando la versión anterior deje de usarse |
 | Contraseña del llavero de iOS | No hace falta: el workflow la genera al azar en cada corrida |
 

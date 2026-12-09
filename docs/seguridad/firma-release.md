@@ -10,18 +10,18 @@ Los builds de tienda se firman solo en `.github/workflows/release.yml`, con secr
 | --- | --- |
 | `AGROCOM_KEYSTORE_FILE` | Ruta al keystore de subida |
 | `AGROCOM_KEYSTORE_PASSWORD` | Contraseña del almacén |
-| `AGROCOM_KEY_ALIAS` | Alias de la clave |
+| `AGROCOM_KEY_ALIAS` | Alias de la clave (`upload`) |
 | `AGROCOM_KEY_PASSWORD` | Contraseña de la clave |
 
 Si falta alguno, el build release queda sin firmar; nunca se firma con la clave debug.
 
-Las dos apps usan la **misma clave de subida**; Google guarda la clave de firma de cada app (Play App Signing).
+Las dos apps usan la **misma clave de subida** (alias `upload`), que comparten también con Qr-access; Google guarda la clave de firma de cada app (Play App Signing). Rotarla o perderla afecta a las tres apps ([`configurar-tiendas.md`](configurar-tiendas.md#1-android-clave-de-subida-y-play-app-signing)).
 
 En el workflow (job `android`):
 
 1. La primera comprobación del job rechaza cualquier ref que no sea un tag `v*`, y `validar-version-tag` exige que el tag coincida con `pubspec.yaml`. Recién después se lee un secret.
 2. `AGROCOM_KEYSTORE_BASE64` se decodifica a `$RUNNER_TEMP/subida.jks` con permisos 600; su ruta va a `AGROCOM_KEYSTORE_FILE`.
-3. Las contraseñas y el alias entran a Gradle solo como variables de entorno del paso de build. No se escribe `key.properties`.
+3. Las contraseñas (secrets) y el alias (variable del environment `vars.AGROCOM_KEY_ALIAS`, no secret: como secret, GitHub enmascararía «upload» en todos los logs) entran a Gradle solo como variables de entorno del paso de build. No se escribe `key.properties`.
 4. `flutter build appbundle --release --obfuscate --split-debug-info=...`; el workflow exige que el AAB tenga certificado.
 5. Un paso `if: always()` borra el keystore, la cuenta de servicio y la configuración.
 
