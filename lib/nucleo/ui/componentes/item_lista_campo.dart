@@ -51,7 +51,7 @@ class ItemListaCampo extends StatelessWidget {
                   ? Icon(icono, color: colorIcono, size: 18)
                   : Text(
                       iniciales!,
-                      style: TipografiaCampo.datoMonoDestacado.copyWith(
+                      style: TipografiaCampo.datoDestacado.copyWith(
                         fontWeight: FontWeight.w700,
                         color: colorIcono,
                       ),
@@ -71,7 +71,7 @@ class ItemListaCampo extends StatelessWidget {
                 if (subtitulo != null)
                   Padding(
                     padding: const EdgeInsets.only(top: 2),
-                    child: Text(subtitulo!, style: TipografiaCampo.datoMono),
+                    child: Text(subtitulo!, style: TipografiaCampo.dato),
                   ),
               ],
             ),

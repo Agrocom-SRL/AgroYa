@@ -175,7 +175,7 @@ class BurbujaFotoChatCampo extends StatelessWidget {
                             ),
                             child: Text(
                               hora,
-                              style: TipografiaCampo.datoMono.copyWith(
+                              style: TipografiaCampo.dato.copyWith(
                                 color: paleta.sobreGrafito,
                               ),
                             ),

@@ -127,9 +127,8 @@ class TarjetaFotoProgresoCampo extends StatelessWidget {
                                     cifra!,
                                     maxLines: 1,
                                     softWrap: false,
-                                    style: TipografiaCampo.cifraDato.copyWith(
-                                      color: paleta.texto,
-                                    ),
+                                    style: TipografiaCampo.metadatoFuerte
+                                        .copyWith(color: paleta.texto),
                                   ),
                                 ],
                               ],
@@ -173,10 +172,9 @@ class TarjetaFotoProgresoCampo extends StatelessWidget {
                                   if (detalle != null)
                                     Text(
                                       detalle!,
-                                      style: TipografiaCampo.cifraSecundaria
-                                          .copyWith(
-                                            color: paleta.textoSecundario,
-                                          ),
+                                      style: TipografiaCampo.metadato.copyWith(
+                                        color: paleta.textoSecundario,
+                                      ),
                                     ),
                                   if (accion != null)
                                     TextButton(

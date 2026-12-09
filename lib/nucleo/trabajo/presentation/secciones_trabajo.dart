@@ -114,7 +114,9 @@ class TarjetaOtraParteTrabajo extends StatelessWidget {
               Text(
                 telefono!,
                 key: const ValueKey('trabajo-contacto'),
-                style: TipografiaCampo.cifraDato.copyWith(color: paleta.texto),
+                style: TipografiaCampo.metadatoFuerte.copyWith(
+                  color: paleta.texto,
+                ),
               ),
             ],
           ],
@@ -215,7 +217,7 @@ class TarjetaAcordadoTrabajo extends StatelessWidget {
                   const SizedBox(height: EspaciadoCampo.xs / 2),
                   Text(
                     filas[i].$2,
-                    style: TipografiaCampo.cifraDato.copyWith(
+                    style: TipografiaCampo.metadatoFuerte.copyWith(
                       color: paleta.texto,
                     ),
                   ),

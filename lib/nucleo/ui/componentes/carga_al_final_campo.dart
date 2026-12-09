@@ -90,7 +90,7 @@ class PieDePaginaCampo extends StatelessWidget {
             Text(
               error!,
               textAlign: TextAlign.center,
-              style: TipografiaCampo.datoMono.copyWith(color: paleta.error),
+              style: TipografiaCampo.dato.copyWith(color: paleta.error),
             ),
             const SizedBox(height: EspaciadoCampo.s),
             BotonSecundarioCampo(

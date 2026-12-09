@@ -468,7 +468,7 @@ abstract final class AgrocomThemeCampo {
       bodyLarge: con(TipografiaCampo.cuerpo.copyWith(fontSize: 16)),
       bodyMedium: con(TipografiaCampo.cuerpoSecundario, secundario: true),
       labelLarge: con(TipografiaCampo.tituloTarjeta.copyWith(fontSize: 16)),
-      labelSmall: con(TipografiaCampo.etiquetaMono, secundario: true),
+      labelSmall: con(TipografiaCampo.rotulo, secundario: true),
     );
   }
 }

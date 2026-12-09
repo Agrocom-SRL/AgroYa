@@ -160,7 +160,7 @@ class PerfilProveedorPantalla extends StatelessWidget {
                         t.perfilPublicoTotal(
                           FormatoMarketplace.bs(oferta.montoEstimado),
                         ),
-                        style: TipografiaCampo.cifraSecundaria.copyWith(
+                        style: TipografiaCampo.metadato.copyWith(
                           color: paleta.textoSecundario,
                         ),
                       ),

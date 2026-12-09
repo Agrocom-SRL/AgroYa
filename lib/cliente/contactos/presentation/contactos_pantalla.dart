@@ -180,7 +180,7 @@ class _Lista extends StatelessWidget {
                             const SizedBox(height: EspaciadoCampo.xs),
                             Text(
                               c.telefono,
-                              style: TipografiaCampo.datoMono.copyWith(
+                              style: TipografiaCampo.dato.copyWith(
                                 color: paleta.texto,
                               ),
                             ),

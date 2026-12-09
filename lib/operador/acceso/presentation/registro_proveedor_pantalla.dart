@@ -712,9 +712,7 @@ class _Cabecera extends StatelessWidget {
     final pasoDe = ExcludeSemantics(
       child: Text(
         ampliado ? '$cuenta · ${etiquetas[paso]}' : cuenta,
-        style: TipografiaCampo.cifraSecundaria.copyWith(
-          color: paleta.textoSecundario,
-        ),
+        style: TipografiaCampo.metadato.copyWith(color: paleta.textoSecundario),
       ),
     );
     final margenTexto = EdgeInsets.symmetric(horizontal: margen);

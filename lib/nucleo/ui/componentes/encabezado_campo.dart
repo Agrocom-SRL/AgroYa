@@ -53,7 +53,7 @@ class EncabezadoCampo extends StatelessWidget implements PreferredSizeWidget {
                 if (subtitulo != null)
                   Text(
                     subtitulo!,
-                    style: TipografiaCampo.datoMono,
+                    style: TipografiaCampo.dato,
                     overflow: TextOverflow.ellipsis,
                   ),
               ],

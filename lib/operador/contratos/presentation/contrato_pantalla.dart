@@ -245,7 +245,7 @@ class _Contenido extends StatelessWidget {
         Text(
           hectareasYCultivo(s),
           key: const ValueKey('servicio-hectareas-cultivo'),
-          style: TipografiaCampo.cifraDato.copyWith(color: paleta.texto),
+          style: TipografiaCampo.metadatoFuerte.copyWith(color: paleta.texto),
         ),
         if (s.terreno != null) ...[
           const SizedBox(height: EspaciadoCampo.s),
@@ -538,7 +538,7 @@ class _Datos extends StatelessWidget {
                   Text(
                     filas[i].$2,
                     style: filas[i].$3
-                        ? TipografiaCampo.cifraDato.copyWith(
+                        ? TipografiaCampo.metadatoFuerte.copyWith(
                             color: paleta.texto,
                           )
                         : EscalaPaginaCampo.tituloFila(context),

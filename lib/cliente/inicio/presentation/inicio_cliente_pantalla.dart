@@ -521,7 +521,7 @@ class _MisCampos extends StatelessWidget {
                     resumen.propiedades,
                     FormatoMarketplace.hectareas(total),
                   ),
-                  style: TipografiaCampo.cifraSecundaria.copyWith(
+                  style: TipografiaCampo.metadato.copyWith(
                     color: paleta.textoSecundario,
                   ),
                 ),

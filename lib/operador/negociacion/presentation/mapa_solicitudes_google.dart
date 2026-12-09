@@ -467,7 +467,7 @@ class PinSolicitudGoogle implements DibujoMapaGoogle {
     final texto = TextPainter(
       text: TextSpan(
         text: this.texto,
-        style: TipografiaCampo.cifraSecundaria.copyWith(
+        style: TipografiaCampo.metadato.copyWith(
           fontWeight: FontWeight.w700,
           color: tinta,
         ),

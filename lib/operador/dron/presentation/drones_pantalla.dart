@@ -322,8 +322,9 @@ class TarjetaDron extends StatelessWidget {
                                   text: l10n.proveedorDronDe(
                                     dron.cicloMaximoBateria,
                                   ),
-                                  style: TipografiaCampo.cifraSecundaria
-                                      .copyWith(color: paleta.textoSecundario),
+                                  style: TipografiaCampo.metadato.copyWith(
+                                    color: paleta.textoSecundario,
+                                  ),
                                 ),
                               ],
                             ),

@@ -536,7 +536,7 @@ class _Encabezado extends StatelessWidget {
       child: Text(
         ampliado ? '$cuenta · ${estado.paso.etiquetaL10n(l10n)}' : cuenta,
         key: const ValueKey('solicitar-paso-de'),
-        style: TipografiaCampo.cifraSecundaria.copyWith(
+        style: TipografiaCampo.metadato.copyWith(
           color: paleta.sobreCabecera,
           fontWeight: FontWeight.w700,
         ),
