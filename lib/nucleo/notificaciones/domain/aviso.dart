@@ -1,5 +1,53 @@
+import 'package:decimal/decimal.dart';
+
 import '../../paginacion/cursor_api.dart';
 import 'canal_aviso.dart';
+
+/// Datos estructurados de un aviso (`datos` en `GET /api/notificaciones`).
+/// Todas las claves son opcionales; los avisos viejos no los traen.
+class DatosAviso {
+  const DatosAviso({
+    this.precioPorHectarea,
+    this.hectareas,
+    this.proveedor,
+    this.cultivo,
+  });
+
+  final Decimal? precioPorHectarea;
+  final Decimal? hectareas;
+  final String? proveedor;
+  final String? cultivo;
+
+  bool get vacio =>
+      precioPorHectarea == null &&
+      hectareas == null &&
+      proveedor == null &&
+      cultivo == null;
+
+  /// Lee `datos` con tolerancia: `null`, claves ausentes o valores mal
+  /// formados dan campos nulos, nunca una excepción.
+  static DatosAviso? deJson(Object? json) {
+    if (json is! Map) return null;
+    final datos = DatosAviso(
+      precioPorHectarea: _decimal(json['precio_por_hectarea']),
+      hectareas: _decimal(json['hectareas']),
+      proveedor: _texto(json['proveedor']),
+      cultivo: _texto(json['cultivo']),
+    );
+    return datos.vacio ? null : datos;
+  }
+
+  static Decimal? _decimal(Object? v) {
+    if (v is! String) return null;
+    return Decimal.tryParse(v.trim());
+  }
+
+  static String? _texto(Object? v) {
+    if (v is! String) return null;
+    final t = v.trim();
+    return t.isEmpty ? null : t;
+  }
+}
 
 /// Un aviso de la cuenta, tal como lo entrega `GET /api/notificaciones`. El
 /// texto llega ya armado en español.
@@ -13,6 +61,7 @@ class Aviso {
     required this.leida,
     required this.creadaEn,
     this.estado,
+    this.datos,
   });
 
   final int id;
@@ -28,6 +77,9 @@ class Aviso {
   /// Estado nuevo de la solicitud, si el servidor lo manda en el aviso.
   final String? estado;
 
+  /// Cifras y nombres estructurados; `null` en avisos viejos.
+  final DatosAviso? datos;
+
   CanalAviso get canal => CanalAviso.deTipo(tipo);
 
   Aviso comoLeida() => Aviso(
@@ -39,6 +91,7 @@ class Aviso {
     leida: true,
     creadaEn: creadaEn,
     estado: estado,
+    datos: datos,
   );
 
   /// Lee un aviso del JSON del servidor; `null` si le falta lo esencial.
@@ -56,6 +109,7 @@ class Aviso {
       leida: json['leida'] == true,
       creadaEn: creada,
       estado: json['estado'] is String ? json['estado'] as String : null,
+      datos: DatosAviso.deJson(json['datos']),
     );
   }
 }

@@ -227,12 +227,22 @@ class BannerOfertaCliente extends StatelessWidget {
         : oferta.numero > 1
         ? l10n.clienteAvisoContraoferta
         : l10n.clienteAvisoNuevaOferta;
-    final detalle = oferta == null
-        ? null
-        : l10n.clienteAvisoDetalle(
-            oferta.proveedor.nombre,
-            FormatoMarketplace.bs(oferta.precioHa),
-          );
+    final datos = alerta.aviso.datos;
+    final String? detalle;
+    if (oferta != null) {
+      detalle = l10n.clienteAvisoDetalle(
+        oferta.proveedor.nombre,
+        FormatoMarketplace.bs(oferta.precioHa),
+      );
+    } else if (datos?.proveedor != null && datos?.precioPorHectarea != null) {
+      // Sin la oferta leída, los datos del aviso dan el mismo detalle.
+      detalle = l10n.clienteAvisoDetalle(
+        datos!.proveedor!,
+        FormatoMarketplace.bs(datos.precioPorHectarea!),
+      );
+    } else {
+      detalle = null;
+    }
     // Con el texto muy grande los botones bajan a su propia fila: así el
     // proveedor y el precio no se cortan.
     final grande = MediaQuery.textScalerOf(context).scale(1) > 1.3;
