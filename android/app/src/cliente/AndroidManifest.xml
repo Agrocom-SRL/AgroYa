@@ -1,6 +1,15 @@
 <manifest
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
+    <!-- Notificaciones del sistema: los push del servidor (ofertas,
+         contraofertas, el trabajo y los mensajes del chat) y los avisos de
+         la bandeja que la app presenta en sus canales (lib/nucleo/
+         notificaciones). Es permiso de tiempo de ejecución en Android 13+:
+         se pide con su explicación después de publicar la primera solicitud
+         (lib/cliente/solicitar), nunca al abrir la app. VIBRATE lo aporta
+         `flutter_local_notifications` para los canales que vibran
+         (docs/seguridad/permisos.md). -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <!-- Ubicación del cliente solo para «Usar mi ubicación»: centrar el mapa
          (Propiedades, «¿Dónde fumigamos?», agregar o editar propiedad). Se
          pide al tocar el botón, con el motivo explicado antes del permiso, y
@@ -11,19 +20,10 @@
          (docs/seguridad/permisos.md). -->
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
-    <!-- El cliente no usa avisos locales. Los plugins
-         `flutter_local_notifications` y `geolocator` viven en el pubspec
-         compartido y sus manifests aportan más de lo que el cliente usa; se
-         quita aquí para no declarar lo que no ejecuta: POST_NOTIFICATIONS,
-         VIBRATE y el servicio de ubicación en primer plano. Cuando el
-         cliente reciba avisos (push), se quitan esas líneas y se agrega su
-         texto de propósito (docs/seguridad/permisos.md). -->
-    <uses-permission
-        android:name="android.permission.POST_NOTIFICATIONS"
-        tools:node="remove"/>
-    <uses-permission
-        android:name="android.permission.VIBRATE"
-        tools:node="remove"/>
+    <!-- `geolocator` declara un servicio de ubicación en primer plano para
+         seguir la posición con la app cerrada. La app solo lee una posición
+         puntual al tocar «Usar mi ubicación» (getCurrentPosition), así que se
+         quita: no hay ubicación en segundo plano. -->
     <application>
         <service
             android:name="com.baseflow.geolocator.GeolocatorLocationService"

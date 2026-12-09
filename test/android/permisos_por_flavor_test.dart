@@ -3,10 +3,10 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Permisos por flavor (docs/seguridad/permisos.md). Google Play penaliza los
-/// permisos declarados y no usados: el cliente no usa avisos
-/// locales, y esos permisos viven solo en `src/operador`. La ubicación
-/// mientras se usa la declaran los dos flavors («Usar mi ubicación»), nunca
-/// en segundo plano. Lee los
+/// permisos declarados y no usados. Las dos apps muestran notificaciones del
+/// sistema (push y avisos de la bandeja) y declaran la ubicación mientras se
+/// usa («Usar mi ubicación»), nunca en segundo plano: las dos quitan el
+/// servicio de ubicación en primer plano de `geolocator`. Lee los
 /// manifiestos fuente (el fusionado depende de los plugins y de un build).
 void main() {
   String leer(String ruta) => File(ruta).readAsStringSync();
@@ -63,23 +63,37 @@ void main() {
       for (final permiso in ubicacion) {
         expect(principal, isNot(contains(permiso)));
       }
-      expect(declarados(cliente), {
+      expect(declarados(cliente).intersection(ubicacion), {
         'android.permission.ACCESS_COARSE_LOCATION',
         'android.permission.ACCESS_FINE_LOCATION',
       });
     },
   );
 
-  test('el cliente no declara avisos locales', () {
-    expect(declarados(cliente).difference(ubicacion), isEmpty);
+  test('el cliente declara notificaciones y nada más propio', () {
+    expect(declarados(cliente).difference(ubicacion), {
+      'android.permission.POST_NOTIFICATIONS',
+    });
+    // Las notificaciones vibran: VIBRATE (de flutter_local_notifications) no
+    // se quita.
     expect(
       quitados(cliente),
-      containsAll({
-        'android.permission.POST_NOTIFICATIONS',
-        'android.permission.VIBRATE',
-        'com.baseflow.geolocator.GeolocatorLocationService',
-      }),
+      isNot(contains('android.permission.POST_NOTIFICATIONS')),
     );
+    expect(quitados(cliente), isNot(contains('android.permission.VIBRATE')));
+  });
+
+  test('ninguna app declara el servicio de ubicación en primer plano', () {
+    for (final manifest in [cliente, operador]) {
+      expect(
+        quitados(manifest),
+        contains('com.baseflow.geolocator.GeolocatorLocationService'),
+      );
+      expect(
+        declarados(manifest),
+        isNot(contains(startsWith('android.permission.FOREGROUND_SERVICE'))),
+      );
+    }
   });
 
   test('el operador declara ubicación y avisos', () {

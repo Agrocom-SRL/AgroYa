@@ -1,13 +1,29 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- HU-62: avisos locales de solicitudes nuevas (flutter_local_notifications).
-         Es permiso de tiempo de ejecución en Android 13+; la propia API del
-         plugin lo pide (ver NotificadorLocalPlugin.pedirPermiso). -->
+<manifest
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <!-- Notificaciones del sistema: los push del servidor (solicitudes
+         nuevas, ofertas, el trabajo y los mensajes del chat) y los avisos de
+         la bandeja que la app presenta en sus canales (lib/nucleo/
+         notificaciones). Es permiso de tiempo de ejecución en Android 13+:
+         se pide con su explicación al activar «Solicitudes nuevas» en
+         Notificaciones (lib/operador/negociacion), nunca al abrir la app. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
-    <!-- Ubicación del operador para centrar el mapa y calcular la distancia al
-         lote en el teléfono: se pide solo cuando una función la necesita,
-         con el motivo explicado antes del permiso. Sin servicio en segundo
-         plano ni permiso de ubicación permanente. El cliente declara las
-         mismas dos para «Usar mi ubicación» (ver src/cliente). -->
+    <!-- Ubicación del operador solo para «Usar mi ubicación»: centrar el
+         mapa de solicitudes. Se pide al tocar el botón, con el motivo
+         explicado antes del permiso, y solo mientras se usa la app: la
+         posición no sale del teléfono. Sin ACCESS_BACKGROUND_LOCATION ni
+         servicio en primer plano. El cliente declara las mismas dos (ver
+         src/cliente y docs/seguridad/permisos.md). -->
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
+    <!-- `geolocator` declara un servicio de ubicación en primer plano
+         (foregroundServiceType="location") para seguir la posición con la
+         app cerrada. La app solo lee una posición puntual (getCurrentPosition,
+         lib/nucleo/permisos/ubicacion_puntual.dart), así que se quita, igual
+         que en el cliente: no hay ubicación en segundo plano. -->
+    <application>
+        <service
+            android:name="com.baseflow.geolocator.GeolocatorLocationService"
+            tools:node="remove"/>
+    </application>
 </manifest>
