@@ -43,6 +43,8 @@ env:
 #   - PR a develop: formato/análisis de lo tocado + pruebas afectadas + humo.
 #   - PR a master (release), workflow_dispatch, etiqueta full-ci y schedule:
 #     suite completa en shards, sin filtros.
+#   - Goldens en macOS (ADR 0019), job `goldens-macos`: los afectados en un PR
+#     a develop, todos en modo completo. En Linux las pruebas los saltan.
 #   - Siempre: seguridad.yml (gitleaks, OSV-Scanner, cadena del pipeline y
 #     coherencia de los ADR), bloqueante (ADR 0031).
 #   - `flutter-tests` es el check requerido por auto-merge.yml. Agrega el
@@ -285,6 +287,67 @@ jobs:
             --presupuesto "$PRESUPUESTO_COMPLETO_SEG" \
             --salida "$GITHUB_STEP_SUMMARY"
 
+  # Goldens (ADR 0019): se generan y comparan solo en macOS; en Linux las
+  # pruebas los saltan porque el render de texto difiere. Este job los valida
+  # en macOS: en modo afectados, las pruebas seleccionadas que comparan
+  # goldens (`bin/tests-goldens`); en completo, todas. Si falla, sube las
+  # imágenes de diferencia (`test/**/failures/`) como artefacto.
+  goldens-macos:
+    name: goldens-macos
+    needs: detectar
+    if: needs.detectar.outputs.modo == 'afectados' || needs.detectar.outputs.modo == 'completo'
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          ref: ${{ github.event_name == 'schedule' && 'develop' || '' }}
+
+      - name: Elegir las pruebas con goldens
+        id: elegir
+        env:
+          MODO: ${{ needs.detectar.outputs.modo }}
+          PRUEBAS: ${{ needs.detectar.outputs.tests }}
+        run: |
+          if [ "$MODO" = "completo" ]; then
+            lista=$(bin/tests-goldens)
+          else
+            # shellcheck disable=SC2086
+            lista=$(bin/tests-goldens $PRUEBAS)
+          fi
+          lista=$(printf '%s' "$lista" | tr '\n' ' ')
+          echo "pruebas=$lista" >> "$GITHUB_OUTPUT"
+          echo "Pruebas con goldens: ${lista:-ninguna}"
+
+      - name: Setup Flutter
+        if: steps.elegir.outputs.pruebas != ''
+        uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+
+      - name: Instalar dependencias
+        if: steps.elegir.outputs.pruebas != ''
+        run: flutter pub get
+
+      - name: Comparar goldens
+        if: steps.elegir.outputs.pruebas != ''
+        env:
+          PRUEBAS: ${{ steps.elegir.outputs.pruebas }}
+        run: |
+          # shellcheck disable=SC2086
+          flutter test $PRUEBAS
+
+      - name: Subir las diferencias
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: goldens-diferencias
+          path: test/**/failures/
+          if-no-files-found: ignore
+
   # Controles de seguridad (ADR 0031): secretos (gitleaks), dependencias con
   # severidad alta o crítica (OSV-Scanner), cadena fijada del pipeline y
   # coherencia de los ADR. Viven en seguridad.yml, que también corre solo cada
@@ -306,7 +369,7 @@ jobs:
   # no corrió (nunca queda en `skipped` cuando debió ejecutarse).
   flutter-tests:
     name: flutter-tests
-    needs: [detectar, flutter-estatico, flutter-tests-afectados, flutter-tests-completo, seguridad]
+    needs: [detectar, flutter-estatico, flutter-tests-afectados, flutter-tests-completo, goldens-macos, seguridad]
     if: always()
     runs-on: ubuntu-latest
     steps:
@@ -317,9 +380,10 @@ jobs:
           R_ESTATICO: ${{ needs.flutter-estatico.result }}
           R_AFECTADOS: ${{ needs.flutter-tests-afectados.result }}
           R_COMPLETO: ${{ needs.flutter-tests-completo.result }}
+          R_GOLDENS: ${{ needs.goldens-macos.result }}
           R_SEGURIDAD: ${{ needs.seguridad.result }}
         run: |
-          echo "modo=$MODO detectar=$R_DETECTAR estatico=$R_ESTATICO afectados=$R_AFECTADOS completo=$R_COMPLETO seguridad=$R_SEGURIDAD"
+          echo "modo=$MODO detectar=$R_DETECTAR estatico=$R_ESTATICO afectados=$R_AFECTADOS completo=$R_COMPLETO goldens=$R_GOLDENS seguridad=$R_SEGURIDAD"
           if [ "$R_DETECTAR" != "success" ]; then
             echo "detectar no terminó en success ($R_DETECTAR)"
             exit 1
@@ -335,13 +399,13 @@ jobs:
               exit 0
               ;;
             afectados)
-              if [ "$R_ESTATICO" = "success" ] && [ "$R_AFECTADOS" = "success" ] && [ "$R_COMPLETO" = "skipped" ]; then
+              if [ "$R_ESTATICO" = "success" ] && [ "$R_AFECTADOS" = "success" ] && [ "$R_COMPLETO" = "skipped" ] && [ "$R_GOLDENS" = "success" ]; then
                 echo "Todo en verde."
                 exit 0
               fi
               ;;
             completo)
-              if [ "$R_ESTATICO" = "success" ] && [ "$R_COMPLETO" = "success" ] && [ "$R_AFECTADOS" = "skipped" ]; then
+              if [ "$R_ESTATICO" = "success" ] && [ "$R_COMPLETO" = "success" ] && [ "$R_AFECTADOS" = "skipped" ] && [ "$R_GOLDENS" = "success" ]; then
                 echo "Todo en verde."
                 exit 0
               fi

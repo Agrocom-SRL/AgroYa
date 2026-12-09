@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+#
+# Imprime, de las pruebas dadas, las que comparan goldens (una ruta por
+# línea). Sin argumentos, todas las del repo. Una prueba compara goldens si
+# llama a `matchesGoldenFile` o a un helper de goldens (`golden(tester, ...)`,
+# `esperarGolden(tester, ...)` de los `ayudas.dart`).
+#
+# Los goldens se generan y comparan solo en macOS (ADR 0019); la CI los
+# valida en el job `goldens-macos` con esta lista.
+#
+#   bin/tests-goldens                              # todas
+#   bin/tests-goldens $(bin/tests-afectados)       # las afectadas con goldens
+#   bin/probar flutter test --update-goldens $(bin/tests-goldens test/ruta_test.dart)
+#
+# Compatible con el bash 3.2 de macOS.
+set -uo pipefail
+cd "$(dirname "$0")/.." || exit 1
+
+PATRON='matchesGoldenFile|\b(golden|esperarGolden)\(\s*tester'
+
+if [ $# -eq 0 ]; then
+    grep -rlE --include='*_test.dart' "$PATRON" test | grep -v '^test/tool/' | sort
+    exit 0
+fi
+
+for ruta in "$@"; do
+    case "$ruta" in
+        TODO) bin/tests-goldens; exit 0 ;;
+        test/tool/*) continue ;;
+        *_test.dart) [ -f "$ruta" ] && grep -qE "$PATRON" "$ruta" && echo "$ruta" ;;
+    esac
+done
+exit 0
