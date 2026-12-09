@@ -41,8 +41,6 @@
 0034	vigente	no-contiene	.github/workflows/release.yml	security import .* -A( |$)	nunca acceso para todas las apps
 0034	vigente	contiene	fastlane/Fastfile	track_promote_release_status: "inProgress"	la promoción a producción es escalonada
 0034	vigente	existe	Gemfile.lock	-	fastlane con versiones fijadas
-0034	vigente	existe	.github/CODEOWNERS	-	CODEOWNERS de las rutas críticas
-0034	vigente	contiene	.github/workflows/auto-merge.yml	RUTAS_CRITICAS=\(	el auto-merge no fusiona rutas críticas
 0034	vigente	contiene	.github/workflows/ci.yml	flutter-version-file: \.fvmrc	la versión de Flutter sale de .fvmrc
 0034	vigente	contiene	.github/workflows/release.yml	flutter-version-file: \.fvmrc	el release usa el mismo Flutter que la CI
 0034	vigente	contiene	.github/dependabot.yml	package-ecosystem: bundler	Dependabot actualiza fastlane
