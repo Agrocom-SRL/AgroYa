@@ -84,6 +84,13 @@ Future<void> _elegirDepartamento(WidgetTester tester, String nombre) async {
   await tester.pumpAndSettle();
 }
 
+// Se toca la caja del selector y no su centro: con el rótulo largo la etiqueta
+// ocupa dos líneas y el centro del campo cae sobre ella.
+final _selectorCultivo = find.descendant(
+  of: find.byKey(const ValueKey('propiedad-cultivo')),
+  matching: find.byType(InkWell),
+);
+
 void main() {
   group('NuevaPropiedadCubit: ubicación', () {
     test('sin departamento y provincia no está completa', () async {
@@ -301,7 +308,7 @@ void main() {
       await _abrir(tester, repo);
       await tester.enterText(_texto('propiedad-nombre'), 'El Palmar');
       await tester.enterText(_texto('propiedad-hectareas'), '420');
-      await tester.tap(find.byKey(const ValueKey('propiedad-cultivo')));
+      await tester.tap(_selectorCultivo);
       await tester.pumpAndSettle();
       await tester.tap(find.text('Soya').last);
       await tester.pumpAndSettle();
@@ -419,7 +426,7 @@ void main() {
       await _abrir(tester, repo);
       await tester.enterText(_texto('propiedad-nombre'), 'El Palmar');
       await tester.enterText(_texto('propiedad-hectareas'), '420');
-      await tester.tap(find.byKey(const ValueKey('propiedad-cultivo')));
+      await tester.tap(_selectorCultivo);
       await tester.pumpAndSettle();
       await tester.tap(find.text('Soya').last);
       await tester.pumpAndSettle();

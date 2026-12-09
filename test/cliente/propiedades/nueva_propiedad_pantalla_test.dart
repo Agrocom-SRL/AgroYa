@@ -64,12 +64,19 @@ Future<void> _aDatos(
 Future<void> _completar(WidgetTester tester) async {
   await tester.enterText(_texto('propiedad-nombre'), 'El Palmar');
   await tester.enterText(_texto('propiedad-hectareas'), '420');
-  await tester.tap(find.byKey(const ValueKey('propiedad-cultivo')));
+  await tester.tap(_selectorCultivo);
   await tester.pumpAndSettle();
   await tester.tap(find.text('Soya').last);
   await tester.pumpAndSettle();
   await elegirUbicacionPropiedad(tester);
 }
+
+// Se toca la caja del selector y no su centro: con el rótulo largo la etiqueta
+// ocupa dos líneas y el centro del campo cae sobre ella.
+final _selectorCultivo = find.descendant(
+  of: find.byKey(const ValueKey('propiedad-cultivo')),
+  matching: find.byType(InkWell),
+);
 
 void main() {
   testWidgets('tocar el mapa marca el punto en el cubit y lo mueve al tocar '
@@ -424,7 +431,7 @@ void main() {
   ) async {
     await _abrir(tester);
     await _aDatos(tester);
-    await tester.tap(find.byKey(const ValueKey('propiedad-cultivo')));
+    await tester.tap(_selectorCultivo);
     await tester.pumpAndSettle();
     expect(find.byType(FilaSeleccionableCampo), findsNWidgets(7));
     expect(find.byType(MiniaturaCultivoCampo), findsNWidgets(7));
