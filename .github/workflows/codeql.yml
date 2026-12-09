@@ -61,6 +61,8 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
+          # Menos descargas de Maven Central (responde 429 a los runners).
+          cache: gradle
 
       - name: Setup Flutter
         if: matrix.lenguaje == 'java-kotlin'
