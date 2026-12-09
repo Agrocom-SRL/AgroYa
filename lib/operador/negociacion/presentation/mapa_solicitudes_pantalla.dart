@@ -14,6 +14,7 @@ import 'package:agroya/nucleo/ui/tipografia_campo.dart';
 import 'package:agroya/nucleo/ui/tokens_campo.dart';
 import 'package:agroya/nucleo/marketplace/dominio/dominio.dart';
 import 'package:agroya/nucleo/marketplace/ui/boton_principal_marketplace.dart';
+import 'package:agroya/nucleo/ui/componentes/boton_secundario_campo.dart';
 import 'package:agroya/nucleo/marketplace/ui/mapa_con_hoja_campo.dart';
 import 'package:agroya/nucleo/marketplace/ui/marketplace_ui.dart';
 import 'package:agroya/operador/cuenta/domain/cuenta_proveedor.dart';
@@ -470,7 +471,7 @@ class _SaludoState extends State<_Saludo> {
 
 /// La acción principal de la hoja con una solicitud elegida: «Ver y ofertar»
 /// en ámbar, que abre el detalle donde se oferta. Si ya ofertaste o la
-/// negociación se cerró, «Ver la solicitud» en verde de marca: el detalle
+/// negociación se cerró, «Ver la solicitud» es un botón secundario: el detalle
 /// dice el estado (lo decide el servidor) y no hay nada nuevo que ofertar.
 class _AccionElegida extends StatelessWidget {
   const _AccionElegida({required this.solicitud, required this.alAbrir});
@@ -482,11 +483,18 @@ class _AccionElegida extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final ofertable = solicitud.miNegociacion == MiNegociacion.ninguna;
+    if (!ofertable) {
+      return BotonSecundarioCampo(
+        key: const ValueKey('mercado-accion-elegida'),
+        texto: l10n.operadorMercadoVerSolicitud,
+        enAcento: true,
+        anchoCompleto: true,
+        onPressed: alAbrir,
+      );
+    }
     return BotonPrincipalMarketplace(
       key: const ValueKey('mercado-accion-elegida'),
-      texto: ofertable
-          ? l10n.operadorMercadoVerYOfertar
-          : l10n.operadorMercadoVerSolicitud,
+      texto: l10n.operadorMercadoVerYOfertar,
       alto: ladoTactilOperador(context),
       onPressed: alAbrir,
     );

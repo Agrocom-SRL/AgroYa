@@ -13,6 +13,7 @@ import 'package:agroya/operador/negociacion/presentation/mapa_solicitudes.dart';
 import 'package:agroya/operador/negociacion/presentation/mapa_solicitudes_pantalla.dart';
 import 'package:agroya/operador/negociacion/presentation/mis_ofertas_pantalla.dart';
 import 'package:agroya/operador/negociacion/presentation/solicitud_detalle_pantalla.dart';
+import 'package:agroya/nucleo/ui/componentes/boton_secundario_campo.dart';
 import 'package:agroya/nucleo/ui/componentes/cabecera_verde_campo.dart';
 import 'package:agroya/nucleo/ui/componentes/chip_compacto_campo.dart';
 import 'package:agroya/nucleo/ui/componentes/cifra_campo.dart';
@@ -427,7 +428,11 @@ void main() {
       await abrir(tester);
       await tocarPin(tester, 2);
       expect(find.text('Ver la solicitud'), findsOneWidget);
-      expect(fondoAccion(tester), paleta(tester).acento);
+      expect(tester.widget(accion), isA<BotonSecundarioCampo>());
+      expect(
+        find.descendant(of: accion, matching: find.byType(FilledButton)),
+        findsNothing,
+      );
     });
 
     testWidgets('los pines de lo que vence hoy van en ámbar y el resto en '
