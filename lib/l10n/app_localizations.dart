@@ -6706,7 +6706,7 @@ abstract class AppLocalizations {
   /// No description provided for @permisosUbicacionQuienVe.
   ///
   /// In es, this message translates to:
-  /// **'No se guarda ni se comparte con el cliente. Solo en un auxilio la ve soporte de Agrocom.'**
+  /// **'Nadie más la ve: no sale de este teléfono ni se envía a Agrocom ni a la otra parte.'**
   String get permisosUbicacionQuienVe;
 
   /// No description provided for @permisosUbicacionSin.
@@ -10414,6 +10414,12 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Te avisamos cuando hay una solicitud nueva, cuando el cliente responde tu oferta o cuando te escribe.'**
   String get permisosNotificacionesMotivo;
+
+  /// No description provided for @permisosNotificacionesMotivoCliente.
+  ///
+  /// In es, this message translates to:
+  /// **'Te avisamos cuando un operador acepta tu solicitud o te hace una oferta, cuando avanza tu trabajo o cuando te escriben.'**
+  String get permisosNotificacionesMotivoCliente;
 
   /// No description provided for @permisosContinuar.
   ///

@@ -6,6 +6,7 @@
 // plataforma porque en `flutter test` puro (sin widget pump) el registro
 // automático de plugins no corre.
 
+import 'package:agroya/nucleo/notificaciones/domain/canal_aviso.dart';
 import 'package:agroya/nucleo/notificaciones/notificador_local.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -52,6 +53,7 @@ void main() {
       expect(concedido, isTrue);
       expect(llamadas.map((l) => l.method).toList(), [
         'initialize',
+        ...List.filled(CanalAviso.values.length, 'createNotificationChannel'),
         'requestNotificationsPermission',
       ]);
     },
@@ -75,13 +77,47 @@ void main() {
 
       expect(llamadas.map((l) => l.method).toList(), [
         'initialize',
+        ...List.filled(CanalAviso.values.length, 'createNotificationChannel'),
         'show',
         'show',
       ]);
-      final primerShow = llamadas[1];
+      final primerShow = llamadas.firstWhere((l) => l.method == 'show');
       expect(primerShow.arguments['id'], 7);
       expect(primerShow.arguments['title'], 'Nueva orden sincronizada');
       expect(primerShow.arguments['body'], 'Orden #3 — lote L-01');
     },
   );
+
+  test('iniciar crea los canales de Android antes del primer push', () async {
+    final notificador = NotificadorLocalPlugin();
+
+    await notificador.iniciar();
+
+    final canales = [
+      for (final l in llamadas)
+        if (l.method == 'createNotificationChannel') (l.arguments as Map)['id'],
+    ];
+    expect(canales, [for (final c in CanalAviso.values) c.codigo]);
+    final ofertas = llamadas.firstWhere(
+      (l) =>
+          l.method == 'createNotificationChannel' &&
+          (l.arguments as Map)['id'] == 'ofertas',
+    );
+    expect((ofertas.arguments as Map)['importance'], Importance.high.value);
+  });
+
+  test('cada app crea solo sus canales', () async {
+    final notificador = NotificadorLocalPlugin(
+      canales: CanalAviso.values.where((c) => !c.soloProveedor),
+    );
+
+    await notificador.iniciar();
+
+    final canales = [
+      for (final l in llamadas)
+        if (l.method == 'createNotificationChannel') (l.arguments as Map)['id'],
+    ];
+    expect(canales, isNot(contains('nuevas_solicitudes')));
+    expect(canales, containsAll(['ofertas', 'mensajes', 'cuenta']));
+  });
 }

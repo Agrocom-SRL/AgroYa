@@ -4,10 +4,11 @@ enum PermisoApp {
   /// Selfie, documentos y fotos de avance.
   camara,
 
-  /// Última posición del operador durante un servicio y auxilio.
+  /// «Usar mi ubicación» para centrar el mapa; la posición no sale del
+  /// teléfono.
   ubicacion,
 
-  /// Avisos de solicitudes nuevas y de la negociación.
+  /// Notificaciones del sistema: push del servidor y avisos de la bandeja.
   notificaciones,
 }
 
