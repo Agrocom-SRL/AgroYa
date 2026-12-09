@@ -90,7 +90,7 @@ class AlarmaPantalla extends StatelessWidget {
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light,
       child: Scaffold(
-        backgroundColor: const Color(0xFF050A06),
+        backgroundColor: SobreFotoCampo.fondoAlerta,
         body: Semantics(
           scopesRoute: true,
           explicitChildNodes: true,
@@ -117,11 +117,7 @@ class AlarmaPantalla extends StatelessWidget {
                   gradient: LinearGradient(
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
-                    colors: [
-                      Color(0x00050A06),
-                      Color(0xBF050A06),
-                      Color(0xE6050A06),
-                    ],
+                    colors: SobreFotoCampo.veloAlerta,
                     stops: [0.2, 0.55, 1],
                   ),
                 ),
@@ -521,7 +517,7 @@ class _ZonaDatosState extends State<_ZonaDatos> {
                       gradient: LinearGradient(
                         begin: Alignment.topCenter,
                         end: Alignment.bottomCenter,
-                        colors: [Color(0x00050A06), Color(0xF2050A06)],
+                        colors: SobreFotoCampo.fundidoAlerta,
                       ),
                     ),
                   ),
