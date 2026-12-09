@@ -46,15 +46,22 @@ Un cambio de UI trae así solo su prueba y sus goldens. Quien actualiza goldens 
 
 ### Dónde se validan los goldens
 
-Los goldens se generan y comparan **solo en macOS** (ADR 0019): las pruebas los saltan fuera de macOS (`skip: !Platform.isMacOS`), así que los jobs de Linux no los ven. Los valida el job `goldens-macos` de `ci.yml`, en `macos-latest`: en un PR a `develop`, las pruebas afectadas que comparan goldens; en modo completo (release, `full-ci`, `workflow_dispatch`, nocturno), todas. Entra al check requerido `flutter-tests`. Si falla, el artefacto `goldens-diferencias` trae las imágenes `test/**/failures/` (`_masterImage`, `_testImage`, `_isolatedDiff`, `_maskedDiff`).
+Los goldens se generan y comparan **solo en macOS** (ADR 0019): las pruebas los saltan fuera de macOS (`skip: !Platform.isMacOS`), así que los jobs de Linux no los ven. **La referencia es el job `goldens-macos` de `ci.yml`** (runner `macos-26`, arm64): compara exacto, en un PR a `develop` las pruebas afectadas que comparan goldens y en modo completo (release, `full-ci`, `workflow_dispatch`, nocturno) todas. Entra al check requerido `flutter-tests`.
 
-`bin/tests-goldens [rutas]` filtra, de las pruebas dadas, las que comparan goldens (con `matchesGoldenFile` o con los helpers `golden(tester, ...)` y `esperarGolden(tester, ...)`); sin argumentos lista todas. Para regenerar en la Mac solo lo afectado:
+Fuera de la CI (`CI` distinto de `true`), `test/flutter_test_config.dart` compara con una tolerancia de 0,2 % de píxeles (`toleranciaGoldenLocal`): otra Mac, por ejemplo una Intel, difiere del runner en unos pocos píxeles de sombras y fotos escaladas (hasta 0,11 % medido), nunca en texto ni layout. Esa tolerancia no deja pasar regresiones porque la CI compara exacto.
+
+`bin/tests-goldens [rutas]` filtra, de las pruebas dadas, las que comparan goldens (con `matchesGoldenFile` o con los helpers `golden(tester, ...)` y `esperarGolden(tester, ...)`); sin argumentos lista todas.
+
+**Cómo se regeneran.** En la Mac, `--update-goldens` sirve para ver el cambio, pero el PNG que se commitea es el del runner:
+
+1. Se hace el cambio de UI y se empuja el PR. Si un golden cambió, `goldens-macos` falla y sube dos artefactos: `goldens-diferencias` (`test/**/failures/`: `_masterImage`, `_testImage`, `_isolatedDiff`, `_maskedDiff`) y `goldens-nuevos` (los PNG regenerados en el runner, con su ruta `test/...`).
+2. Se revisan las diferencias y, si son las esperadas, se bajan los goldens nuevos en la raíz del repo y se commitean:
 
 ```bash
-bin/probar flutter test --update-goldens $(bin/tests-goldens $(bin/tests-afectados))
+gh run download <run-id> -n goldens-nuevos -D .
 ```
 
-Un golden rojo en la Mac con el Flutter fijado (`.fvmrc`) es un cambio real de la interfaz, no una diferencia de plataforma: las fuentes (Manrope, JetBrains Mono, MaterialIcons) se cargan desde `assets/` en cada prueba y el render en macOS es el mismo de una máquina a otra. Se mira `_isolatedDiff.png`, se confirma que el cambio es el esperado y se regenera en el mismo PR que cambió la pantalla.
+Una diferencia en un golden es un cambio real de la interfaz, nunca de plataforma: se mira `_isolatedDiff.png` antes de aceptarla.
 
 ### Humo mínimo (corre siempre)
 
