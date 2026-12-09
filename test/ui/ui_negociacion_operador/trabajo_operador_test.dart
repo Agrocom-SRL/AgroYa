@@ -4,6 +4,7 @@
 // `mapa_y_ofertas_test.dart`) a 360 y 412, y al 200 % a 360.
 
 import 'package:agroya/l10n/app_localizations.dart';
+import 'package:agroya/operador/negociacion/domain/negociacion.dart';
 import 'package:agroya/operador/contratos/data/contratos_demo.dart';
 import 'package:agroya/operador/contratos/presentation/contrato_pantalla.dart';
 import 'package:agroya/operador/contratos/presentation/contratos_pantalla.dart';
@@ -420,6 +421,182 @@ void main() {
       );
       // El separador de día va entre los mensajes, en mono.
       expect(find.textContaining('NOV'), findsWidgets);
+    });
+
+    // Chat con una foto, un mensaje de sistema y un texto, en solicitud 77.
+    EntornoNegociacion conFotoYSistema() {
+      final e = EntornoNegociacion();
+      final base = relojFijo();
+      MensajeChat m(
+        int id,
+        TipoMensajeChat tipo,
+        String texto, {
+        bool propio = false,
+        String? ruta,
+        String? evento,
+      }) => MensajeChat(
+        id: id,
+        uuidCliente: 'u$id',
+        solicitudId: 77,
+        propio: propio,
+        texto: texto,
+        creadoEn: base.subtract(Duration(minutes: 30 - id)),
+        tipo: tipo,
+        ruta: ruta,
+        evento: evento,
+      );
+      e.almacenNegociacion
+        ..agregarMensaje(
+          m(
+            1,
+            TipoMensajeChat.sistema,
+            'El trabajo quedó adjudicado',
+            evento: 'solicitud_adjudicada',
+          ),
+        )
+        ..agregarMensaje(
+          m(2, TipoMensajeChat.texto, 'Buenos días, ¿cómo llego?'),
+        )
+        ..agregarMensaje(
+          m(
+            3,
+            TipoMensajeChat.foto,
+            'Así queda el punto de carga',
+            ruta: 'assets/imagenes/fondo_dron_pulverizando.jpg',
+          ),
+        )
+        ..agregarMensaje(
+          m(4, TipoMensajeChat.texto, 'Gracias, voy en camino', propio: true),
+        );
+      return e;
+    }
+
+    testWidgets('pinta la foto, el mensaje de sistema y los textos', (
+      tester,
+    ) async {
+      await montarEn(
+        tester,
+        const ChatPantalla(solicitudId: 77),
+        conScaffold: false,
+        con: conFotoYSistema(),
+      );
+      expect(find.text('El trabajo quedó adjudicado'), findsOneWidget);
+      expect(find.text('Así queda el punto de carga'), findsOneWidget);
+      expect(find.text('Gracias, voy en camino'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('el botón de adjuntar mide 56 dp o más', (tester) async {
+      await montarEn(
+        tester,
+        const ChatPantalla(solicitudId: 77),
+        conScaffold: false,
+      );
+      final caja = tester.getSize(find.byKey(const ValueKey('chat-adjuntar')));
+      expect(caja.width, greaterThanOrEqualTo(56));
+      expect(caja.height, greaterThanOrEqualTo(56));
+    });
+
+    testWidgets('el redactor queda sobre la barra de navegación (48)', (
+      tester,
+    ) async {
+      await montarEn(
+        tester,
+        const ChatPantalla(solicitudId: 77),
+        conScaffold: false,
+      );
+      final k = tester.view.devicePixelRatio;
+      final relleno = FakeViewPadding(top: 32 * k, bottom: 48 * k);
+      tester.view.padding = relleno;
+      tester.view.viewPadding = relleno;
+      addTearDown(tester.view.resetPadding);
+      addTearDown(tester.view.resetViewPadding);
+      await esperar(tester);
+      final alto = tester.view.physicalSize.height / k;
+      for (final clave in ['chat-enviar', 'chat-adjuntar', 'chat-campo']) {
+        final fondo = tester.getBottomLeft(find.byKey(ValueKey(clave))).dy;
+        expect(fondo, lessThanOrEqualTo(alto - 48), reason: clave);
+      }
+    });
+
+    testWidgets('error de carga: «Reintentar» vuelve a cargar el chat', (
+      tester,
+    ) async {
+      final e = EntornoNegociacion()..almacenNegociacion.enLinea = false;
+      await montarEn(
+        tester,
+        const ChatPantalla(solicitudId: 10),
+        conScaffold: false,
+        con: e,
+      );
+      expect(find.byKey(const ValueKey('estado-reintentar')), findsOneWidget);
+      expect(find.textContaining('el chat'), findsWidgets);
+      expect(find.byKey(const ValueKey('chat-enviar')), findsNothing);
+      e.almacenNegociacion.enLinea = true;
+      await tester.tap(find.byKey(const ValueKey('estado-reintentar')));
+      await esperar(tester);
+      expect(find.byKey(const ValueKey('estado-reintentar')), findsNothing);
+      expect(find.byKey(const ValueKey('chat-enviar')), findsOneWidget);
+    });
+
+    testWidgets('vacío a 200 % en 360×640 sin desbordes', (tester) async {
+      await montarEn(
+        tester,
+        const ChatPantalla(solicitudId: 999),
+        tamano: telefonoChico,
+        escala: 2.0,
+        conScaffold: false,
+      );
+      expect(find.text('Todavía no hay mensajes'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      expect(find.byKey(const ValueKey('chat-enviar')), findsOneWidget);
+    });
+
+    group('goldens del chat completo', () {
+      for (final (tamano, escala) in [
+        (telefonoChico, 1.0),
+        (telefonoChico, 2.0),
+        (telefonoGrande, 1.0),
+      ]) {
+        final suf = sufijo(tamano, escala);
+        testWidgets('con foto y sistema a $suf', (tester) async {
+          await montarEn(
+            tester,
+            const ChatPantalla(solicitudId: 77, subtitulo: 'Lote Norte'),
+            tamano: tamano,
+            escala: escala,
+            conScaffold: false,
+            con: conFotoYSistema(),
+          );
+          expect(tester.takeException(), isNull);
+          await decodificarImagenes(tester);
+          await golden(tester, 'trabajo_chat_foto_sistema_claro_$suf');
+        });
+        testWidgets('error de carga a $suf', (tester) async {
+          final e = EntornoNegociacion()..almacenNegociacion.enLinea = false;
+          await montarEn(
+            tester,
+            const ChatPantalla(solicitudId: 10),
+            tamano: tamano,
+            escala: escala,
+            conScaffold: false,
+            con: e,
+          );
+          expect(tester.takeException(), isNull);
+          await golden(tester, 'trabajo_chat_error_claro_$suf');
+        });
+        testWidgets('vacío a $suf', (tester) async {
+          await montarEn(
+            tester,
+            const ChatPantalla(solicitudId: 999),
+            tamano: tamano,
+            escala: escala,
+            conScaffold: false,
+          );
+          expect(tester.takeException(), isNull);
+          await golden(tester, 'trabajo_chat_vacio_claro_$suf');
+        });
+      }
     });
   });
 }

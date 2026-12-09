@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:uuid/uuid.dart';
@@ -21,6 +22,8 @@ class ChatEstado {
     this.cursorAntes,
     this.cargandoAntes = false,
     this.errorAntes = false,
+    this.fallaCarga = false,
+    this.fotoPendiente,
   });
 
   final bool cargando;
@@ -30,6 +33,13 @@ class ChatEstado {
   final int? cursorAntes;
   final bool cargandoAntes;
   final bool errorAntes;
+
+  /// La primera carga falló (sin red o rechazada): la pantalla ofrece
+  /// «Vuelve a intentarlo» en lugar del chat vacío.
+  final bool fallaCarga;
+
+  /// Foto que viaja al servidor: se ve como burbuja «Enviando…».
+  final Uint8List? fotoPendiente;
   final List<MensajeChat> mensajes;
   final bool soloLectura;
   final bool enviando;
@@ -50,6 +60,8 @@ class ChatEstado {
     int? Function()? cursorAntes,
     bool? cargandoAntes,
     bool? errorAntes,
+    bool? fallaCarga,
+    Uint8List? Function()? fotoPendiente,
   }) => ChatEstado(
     cargando: cargando ?? this.cargando,
     mensajes: mensajes ?? this.mensajes,
@@ -61,6 +73,8 @@ class ChatEstado {
     cursorAntes: cursorAntes != null ? cursorAntes() : this.cursorAntes,
     cargandoAntes: cargandoAntes ?? this.cargandoAntes,
     errorAntes: errorAntes ?? this.errorAntes,
+    fallaCarga: fallaCarga ?? this.fallaCarga,
+    fotoPendiente: fotoPendiente != null ? fotoPendiente() : this.fotoPendiente,
   );
 }
 
@@ -122,6 +136,9 @@ class ChatCubit extends Cubit<ChatEstado> {
       texto: base.texto,
       creadoEn: base.creadoEn,
       leido: base.leido,
+      tipo: base.tipo,
+      evento: base.evento,
+      ruta: base.ruta,
     );
     final uuid = json['uuid_cliente'];
     // El eco de mi propio envío (mismo `uuid_cliente`) reemplaza a la burbuja
@@ -135,9 +152,13 @@ class ChatCubit extends Cubit<ChatEstado> {
     final todos = [...state.mensajes, mensaje]
       ..sort((a, b) => a.creadoEn.compareTo(b.creadoEn));
     emit(
-      state.copiarCon(mensajes: todos, pendiente: esEco ? () => null : null),
+      state.copiarCon(
+        mensajes: todos,
+        pendiente: esEco && _textoEnVuelo != null ? () => null : null,
+        fotoPendiente: esEco && _bytesEnVuelo != null ? () => null : null,
+      ),
     );
-    if (!mensaje.propio) {
+    if (!mensaje.propio && mensaje.tipo != TipoMensajeChat.sistema) {
       unawaited(
         _repositorio
             .marcarLeidos(solicitudId, hasta: mensaje.id)
@@ -160,6 +181,7 @@ class ChatCubit extends Cubit<ChatEstado> {
   final Uuid _uuid;
   String? _claveEnVuelo;
   String? _textoEnVuelo;
+  Uint8List? _bytesEnVuelo;
 
   /// Ya se trajeron mensajes más viejos que la ventana de los últimos: el
   /// sondeo deja de tocar el cursor del principio.
@@ -186,13 +208,16 @@ class ChatCubit extends Cubit<ChatEstado> {
       emit(
         state.copiarCon(
           cargando: false,
+          fallaCarga: false,
           mensajes: [...viejos, ...pagina.mensajes],
           soloLectura: pagina.soloLectura,
           sinRed: false,
           cursorAntes: _cargoViejos ? null : () => pagina.cursorAntes,
         ),
       );
-      final ultimoAjeno = pagina.mensajes.where((m) => !m.propio).lastOrNull;
+      final ultimoAjeno = pagina.mensajes
+          .where((m) => !m.propio && m.tipo != TipoMensajeChat.sistema)
+          .lastOrNull;
       if (ultimoAjeno != null && !ultimoAjeno.leido) {
         unawaited(
           _repositorio
@@ -201,10 +226,18 @@ class ChatCubit extends Cubit<ChatEstado> {
         );
       }
     } on SinConexion {
-      if (!isClosed) emit(state.copiarCon(cargando: false, sinRed: true));
+      if (!isClosed) {
+        emit(state.copiarCon(cargando: false, sinRed: true, fallaCarga: true));
+      }
     } on OperacionRechazada catch (e) {
       if (!isClosed) {
-        emit(state.copiarCon(cargando: false, aviso: () => e.mensaje));
+        emit(
+          state.copiarCon(
+            cargando: false,
+            fallaCarga: true,
+            aviso: () => e.mensaje,
+          ),
+        );
       }
     }
   }
@@ -285,6 +318,75 @@ class ChatCubit extends Cubit<ChatEstado> {
             enviando: false,
             pendiente: () => null,
             aviso: () => e.mensaje,
+          ),
+        );
+      }
+      return false;
+    }
+  }
+
+  /// Envía una foto ya comprimida a menos de 300 KB. Un reintento con los
+  /// mismos bytes reutiliza el `uuid_cliente`: el servidor devuelve el mismo
+  /// mensaje y no se duplica. Devuelve `true` si quedó enviada.
+  Future<bool> enviarFoto(Uint8List bytes, {String? pie}) async {
+    if (state.enviando || state.soloLectura) return false;
+    if (!identical(_bytesEnVuelo, bytes)) {
+      _bytesEnVuelo = bytes;
+      _claveEnVuelo = _uuid.v4();
+      _textoEnVuelo = null;
+    }
+    final clave = _claveEnVuelo!;
+    emit(
+      state.copiarCon(
+        enviando: true,
+        fotoPendiente: () => bytes,
+        aviso: () => null,
+      ),
+    );
+    try {
+      final enviado = await _repositorio.enviarFoto(
+        solicitudId,
+        uuidCliente: clave,
+        bytes: bytes,
+        pie: pie,
+      );
+      _claveEnVuelo = null;
+      _bytesEnVuelo = null;
+      if (isClosed) return true;
+      final yaEsta = state.mensajes.any(
+        (m) => m.id == enviado.id || m.uuidCliente == enviado.uuidCliente,
+      );
+      emit(
+        state.copiarCon(
+          enviando: false,
+          fotoPendiente: () => null,
+          mensajes: yaEsta ? state.mensajes : [...state.mensajes, enviado],
+        ),
+      );
+      return true;
+    } on SinConexion {
+      // Se conservan bytes y clave: reintentar no duplica.
+      if (!isClosed) {
+        emit(
+          state.copiarCon(
+            enviando: false,
+            fotoPendiente: () => null,
+            aviso: () => _l10n.chatFalloFoto,
+          ),
+        );
+      }
+      return false;
+    } on OperacionRechazada catch (e) {
+      _claveEnVuelo = null;
+      _bytesEnVuelo = null;
+      if (!isClosed) {
+        emit(
+          state.copiarCon(
+            enviando: false,
+            fotoPendiente: () => null,
+            soloLectura: e.motivo == 'chat_cerrado' ? true : null,
+            aviso: () =>
+                e.motivo == 'chat_cerrado' ? _l10n.chatFalloCerrado : e.mensaje,
           ),
         );
       }

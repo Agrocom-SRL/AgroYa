@@ -1,6 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import 'package:agroya/nucleo/marketplace/dominio/dominio.dart'
+    show OperacionRechazada;
+import 'package:agroya/nucleo/marketplace/ui/elegir_foto_chat.dart';
+import 'package:agroya/nucleo/marketplace/ui/estado_falla.dart';
+import 'package:agroya/nucleo/marketplace/ui/foto_remota.dart';
+
 import 'package:agroya/nucleo/envivo/domain/puente_socket.dart';
 import 'package:agroya/nucleo/notificaciones/presentation/marca_pantalla_abierta.dart';
 import 'package:agroya/operador/cuenta/domain/cuenta_proveedor.dart';
@@ -123,6 +129,23 @@ class _ChatVistaState extends State<ChatVista> {
     if (ok && mounted) _texto.clear();
   }
 
+  /// Cámara o galería, compresión a menos de 300 KB y envío de la foto.
+  Future<void> _adjuntar() async {
+    final l10n = AppLocalizations.of(context);
+    final cubit = context.read<ChatCubit>();
+    final mensajes = ScaffoldMessenger.of(context);
+    try {
+      final bytes = await elegirFotoParaChat(context);
+      if (bytes == null) return;
+      final ok = await cubit.enviarFoto(bytes);
+      if (!ok && mounted && cubit.state.aviso == null) {
+        mensajes.showSnackBar(SnackBar(content: Text(l10n.chatFalloFoto)));
+      }
+    } on OperacionRechazada catch (e) {
+      mensajes.showSnackBar(SnackBar(content: Text(e.mensaje)));
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -130,6 +153,16 @@ class _ChatVistaState extends State<ChatVista> {
       builder: (context, estado) {
         final mensajes = estado.mensajes;
         final conPie = estado.cursorAntes != null || estado.errorAntes;
+        if (!estado.cargando && estado.fallaCarga && mensajes.isEmpty) {
+          return EstadoFalla(
+            sinConexion: estado.sinRed,
+            queNoCargo: l10n.seguimientoChat2,
+            alReintentar: context.read<ChatCubit>().iniciar,
+          );
+        }
+        final enVuelo =
+            (estado.pendiente == null ? 0 : 1) +
+            (estado.fotoPendiente == null ? 0 : 1);
         return Column(
           children: [
             if (estado.sinRed)
@@ -149,13 +182,24 @@ class _ChatVistaState extends State<ChatVista> {
             Expanded(
               child: estado.cargando
                   ? const _Cargando()
-                  : mensajes.isEmpty && estado.pendiente == null
-                  ? EstadoVacioMarketplace(
-                      icono: Icons.chat_bubble_outline_rounded,
-                      ilustracion: IlustracionCampo.vacioChat,
-                      titulo: l10n.proveedorNegociacionTodaviaHayMensajes,
-                      detalle: l10n
-                          .proveedorNegociacionEscribeleClienteParaCoordinar,
+                  : mensajes.isEmpty && enVuelo == 0
+                  ? LayoutBuilder(
+                      // Con texto grande el vacío se desplaza: nunca se
+                      // corta antes del redactor.
+                      builder: (context, caja) => SingleChildScrollView(
+                        child: ConstrainedBox(
+                          constraints: BoxConstraints(
+                            minHeight: caja.maxHeight,
+                          ),
+                          child: EstadoVacioMarketplace(
+                            icono: Icons.chat_bubble_outline_rounded,
+                            ilustracion: IlustracionCampo.vacioChat,
+                            titulo: l10n.proveedorNegociacionTodaviaHayMensajes,
+                            detalle: l10n
+                                .proveedorNegociacionEscribeleClienteParaCoordinar,
+                          ),
+                        ),
+                      ),
                     )
                   : CargaAlFinalCampo(
                       // Al revés: el «final» de la lista es el principio
@@ -169,13 +213,14 @@ class _ChatVistaState extends State<ChatVista> {
                         // redactor, sin desplazar a mano.
                         reverse: true,
                         padding: const EdgeInsets.all(EspaciadoCampo.l),
-                        itemCount:
-                            mensajes.length +
-                            (conPie ? 1 : 0) +
-                            (estado.pendiente == null ? 0 : 1),
+                        itemCount: mensajes.length + (conPie ? 1 : 0) + enVuelo,
                         separatorBuilder: (_, _) =>
                             const SizedBox(height: EspaciadoCampo.s),
                         itemBuilder: (context, i) {
+                          if (estado.fotoPendiente != null) {
+                            if (i == 0) return _FotoPendiente(estado: estado);
+                            i -= 1;
+                          }
                           if (estado.pendiente != null) {
                             if (i == 0) {
                               return BurbujaTextoChatCampo(
@@ -216,7 +261,12 @@ class _ChatVistaState extends State<ChatVista> {
                       ),
                     ),
             ),
-            _Redactor(estado: estado, campo: _texto, alEnviar: _enviar),
+            _Redactor(
+              estado: estado,
+              campo: _texto,
+              alEnviar: _enviar,
+              alAdjuntar: _adjuntar,
+            ),
           ],
         );
       },
@@ -262,14 +312,63 @@ class _Burbuja extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final propio = mensaje.propio;
     final hora = FormatoMarketplace.hora(mensaje.creadoEn);
-    return BurbujaTextoChatCampo(
-      texto: mensaje.texto,
-      propio: propio,
-      hora: hora,
-      etiquetaSemantica: l10n.chatMensajeSemantica(
-        propio ? l10n.chatAutorTu : l10n.trabajoChatAutorCliente,
-        hora,
-        mensaje.texto,
+    final autor = propio ? l10n.chatAutorTu : l10n.trabajoChatAutorCliente;
+    switch (mensaje.tipo) {
+      case TipoMensajeChat.sistema:
+        return EventoSistemaChatCampo(texto: mensaje.texto);
+      case TipoMensajeChat.foto:
+        final etiqueta = l10n.chatFotoSemantica(autor, hora, mensaje.texto);
+        final ruta = mensaje.ruta;
+        return BurbujaFotoChatCampo(
+          propio: propio,
+          hora: hora,
+          pie: mensaje.texto,
+          etiquetaSemantica: etiqueta,
+          foto: ruta == null
+              ? const SizedBox.shrink()
+              : FotoRemota(
+                  ruta: ruta,
+                  descargar: context.read<MensajesRepositorio>().archivo,
+                  ancho: BurbujaFotoChatCampo.ancho,
+                  alto: BurbujaFotoChatCampo.ancho * 0.75,
+                  etiqueta: etiqueta,
+                ),
+        );
+      case TipoMensajeChat.texto:
+        return BurbujaTextoChatCampo(
+          texto: mensaje.texto,
+          propio: propio,
+          hora: hora,
+          etiquetaSemantica: l10n.chatMensajeSemantica(
+            autor,
+            hora,
+            mensaje.texto,
+          ),
+        );
+    }
+  }
+}
+
+/// Mi foto que aún viaja al servidor, con «Enviando…» en la hora.
+class _FotoPendiente extends StatelessWidget {
+  const _FotoPendiente({required this.estado});
+
+  final ChatEstado estado;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return BurbujaFotoChatCampo(
+      key: const ValueKey('chat-foto-pendiente'),
+      propio: true,
+      hora: l10n.componentesEnviando,
+      etiquetaSemantica: '${l10n.chatAutorTu}: ${l10n.componentesEnviando}',
+      foto: Image.memory(
+        estado.fotoPendiente!,
+        width: BurbujaFotoChatCampo.ancho,
+        height: BurbujaFotoChatCampo.ancho * 0.75,
+        fit: BoxFit.cover,
+        errorBuilder: (_, _, _) => const SizedBox.shrink(),
       ),
     );
   }
@@ -282,11 +381,13 @@ class _Redactor extends StatelessWidget {
     required this.estado,
     required this.campo,
     required this.alEnviar,
+    required this.alAdjuntar,
   });
 
   final ChatEstado estado;
   final TextEditingController campo;
   final VoidCallback alEnviar;
+  final VoidCallback alAdjuntar;
 
   @override
   Widget build(BuildContext context) {
@@ -338,6 +439,16 @@ class _Redactor extends StatelessWidget {
               Row(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
+                  IconButton(
+                    key: const ValueKey('chat-adjuntar'),
+                    tooltip: l10n.chatAdjuntar,
+                    constraints: const BoxConstraints.tightFor(
+                      width: ObjetivoTactilCampo.guantes,
+                      height: ObjetivoTactilCampo.guantes,
+                    ),
+                    onPressed: estado.enviando ? null : alAdjuntar,
+                    icon: const Icon(Icons.add_a_photo_outlined),
+                  ),
                   Expanded(
                     child: TextField(
                       key: const ValueKey('chat-campo'),

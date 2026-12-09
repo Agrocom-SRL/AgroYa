@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:agroya/l10n/app_localizations.dart';
 import 'package:agroya/nucleo/envivo/domain/canal_en_vivo.dart';
@@ -35,6 +36,33 @@ class _Repo implements MensajesRepositorio {
     return _envio.future;
   }
 
+  final _envioFoto = Completer<MensajeChat>();
+  String? claveFoto;
+
+  void liberarFoto() => _envioFoto.complete(
+    MensajeChat(
+      id: 8,
+      uuidCliente: claveFoto!,
+      solicitudId: 42,
+      propio: true,
+      texto: '',
+      creadoEn: DateTime(2026, 12, 8, 14),
+      tipo: TipoMensajeChat.foto,
+      ruta: '/api/mensajes/8/archivo',
+    ),
+  );
+
+  @override
+  Future<MensajeChat> enviarFoto(
+    int solicitudId, {
+    required String uuidCliente,
+    required Uint8List bytes,
+    String? pie,
+  }) {
+    claveFoto = uuidCliente;
+    return _envioFoto.future;
+  }
+
   @override
   MensajeChat? mensajeDeEvento(Map<String, dynamic> j) => MensajeChat(
     id: j['id'] as int,
@@ -43,6 +71,13 @@ class _Repo implements MensajesRepositorio {
     propio: j['propio'] == true,
     texto: '${j['texto']}',
     creadoEn: DateTime.parse('${j['creado_en']}'),
+    tipo: switch (j['tipo']) {
+      'foto' => TipoMensajeChat.foto,
+      'sistema' => TipoMensajeChat.sistema,
+      _ => TipoMensajeChat.texto,
+    },
+    evento: j['evento'] as String?,
+    ruta: j['url'] as String?,
   );
 
   @override
@@ -163,6 +198,71 @@ void main() {
     await envio;
     expect(cubit.state.pendiente, isNull);
   });
+
+  test('un mensaje.nuevo de foto o de sistema se agrega con su tipo', () async {
+    await emitir({
+      'solicitud_id': 42,
+      'mensaje': {
+        'id': 10,
+        'uuid_cliente': null,
+        'texto': 'Así queda',
+        'propio': false,
+        'autor_rol': 'cliente',
+        'tipo': 'foto',
+        'url': '/api/mensajes/10/archivo',
+        'creado_en': '2026-12-08T11:00:00',
+      },
+    });
+    await emitir({
+      'solicitud_id': 42,
+      'mensaje': {
+        'id': 11,
+        'uuid_cliente': null,
+        'texto': 'Trabajo adjudicado',
+        'propio': false,
+        'autor_rol': 'sistema',
+        'tipo': 'sistema',
+        'evento': 'solicitud_adjudicada',
+        'creado_en': '2026-12-08T12:00:00',
+      },
+    });
+    final foto = cubit.state.mensajes.firstWhere((m) => m.id == 10);
+    expect(foto.tipo, TipoMensajeChat.foto);
+    expect(foto.ruta, '/api/mensajes/10/archivo');
+    final sis = cubit.state.mensajes.firstWhere((m) => m.id == 11);
+    expect(sis.tipo, TipoMensajeChat.sistema);
+    expect(sis.evento, 'solicitud_adjudicada');
+  });
+
+  test(
+    'el eco de mi foto (mismo uuid_cliente) no duplica la burbuja',
+    () async {
+      final envio = cubit.enviarFoto(Uint8List.fromList([1, 2, 3]));
+      await Future<void>.delayed(Duration.zero);
+      expect(cubit.state.fotoPendiente, isNotNull);
+      await emitir({
+        'solicitud_id': 42,
+        'mensaje': {
+          'id': 8,
+          'uuid_cliente': repo.claveFoto,
+          'texto': '',
+          'propio': false,
+          'autor_rol': 'proveedor',
+          'tipo': 'foto',
+          'url': '/api/mensajes/8/archivo',
+          'creado_en': '2026-12-08T14:00:00',
+        },
+      });
+      repo.liberarFoto();
+      expect(await envio, isTrue);
+      expect(cubit.state.fotoPendiente, isNull);
+      expect(cubit.state.mensajes.where((m) => m.id == 8), hasLength(1));
+      expect(
+        cubit.state.mensajes.where((m) => m.tipo == TipoMensajeChat.foto),
+        hasLength(1),
+      );
+    },
+  );
 
   test('se desuscribe al cerrar y sin puente no falla', () async {
     await cubit.close();

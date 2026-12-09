@@ -1,0 +1,126 @@
+import 'dart:typed_data';
+
+import 'package:agroya/l10n/app_localizations.dart';
+import 'package:agroya/nucleo/marketplace/dominio/dominio.dart';
+import 'package:agroya/operador/negociacion/data/mapeo_negociacion.dart';
+import 'package:agroya/operador/negociacion/domain/negociacion.dart';
+import 'package:agroya/operador/negociacion/domain/negociacion_repositorios.dart';
+import 'package:agroya/operador/negociacion/presentation/chat_cubit.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+class _Repo implements MensajesRepositorio {
+  final claves = <String>[];
+  Object? falla;
+
+  @override
+  Future<MensajeChat> enviarFoto(
+    int solicitudId, {
+    required String uuidCliente,
+    required Uint8List bytes,
+    String? pie,
+  }) async {
+    claves.add(uuidCliente);
+    if (falla != null) throw falla!;
+    return MensajeChat(
+      id: 9,
+      uuidCliente: uuidCliente,
+      solicitudId: solicitudId,
+      propio: true,
+      texto: pie ?? '',
+      creadoEn: DateTime(2026, 12, 8, 10),
+      tipo: TipoMensajeChat.foto,
+      ruta: '/api/mensajes/9/archivo',
+    );
+  }
+
+  @override
+  Future<PaginaMensajes> leer(int s, {int? despues, int? antes}) async =>
+      const PaginaMensajes(mensajes: []);
+
+  @override
+  Future<void> marcarLeidos(int s, {required int hasta}) async {}
+
+  @override
+  dynamic noSuchMethod(Invocation i) => super.noSuchMethod(i);
+}
+
+void main() {
+  late AppLocalizations l10n;
+  setUp(() async {
+    l10n = await AppLocalizations.delegate.load(const Locale('es'));
+  });
+
+  test('el mapeo distingue foto y sistema', () {
+    final base = {
+      'id': 1,
+      'uuid_cliente': 'u',
+      'solicitud_id': 5,
+      'propio': false,
+      'texto': 'x',
+      'creado_en': '2026-12-08T10:00:00Z',
+    };
+    final foto = MapeoNegociacion.mensaje({
+      ...base,
+      'tipo': 'foto',
+      'url': '/api/mensajes/1/archivo',
+    });
+    expect(foto.tipo, TipoMensajeChat.foto);
+    expect(foto.ruta, '/api/mensajes/1/archivo');
+    final sistema = MapeoNegociacion.mensaje({
+      ...base,
+      'tipo': 'sistema',
+      'evento': 'solicitud_adjudicada',
+    });
+    expect(sistema.tipo, TipoMensajeChat.sistema);
+    expect(sistema.evento, 'solicitud_adjudicada');
+  });
+
+  test('enviar una foto la agrega sin duplicar', () async {
+    final repo = _Repo();
+    final cubit = ChatCubit(repo, 5, l10n);
+    final bytes = Uint8List.fromList([1, 2, 3]);
+    expect(await cubit.enviarFoto(bytes, pie: 'lote'), isTrue);
+    expect(cubit.state.mensajes, hasLength(1));
+    expect(cubit.state.fotoPendiente, isNull);
+    expect(cubit.state.mensajes.single.tipo, TipoMensajeChat.foto);
+    await cubit.close();
+  });
+
+  test('un fallo de red conserva la clave y el reintento no duplica', () async {
+    final repo = _Repo()..falla = const SinConexion();
+    final cubit = ChatCubit(repo, 5, l10n);
+    final bytes = Uint8List.fromList([1, 2, 3]);
+    expect(await cubit.enviarFoto(bytes), isFalse);
+    expect(cubit.state.aviso, l10n.chatFalloFoto);
+    repo.falla = null;
+    expect(await cubit.enviarFoto(bytes), isTrue);
+    expect(repo.claves.toSet(), hasLength(1));
+    expect(cubit.state.mensajes, hasLength(1));
+    await cubit.close();
+  });
+
+  test('chat_cerrado deja el chat en solo lectura', () async {
+    final repo = _Repo()
+      ..falla = const OperacionRechazada(
+        'cerrado',
+        codigo: 409,
+        motivo: 'chat_cerrado',
+      );
+    final cubit = ChatCubit(repo, 5, l10n);
+    expect(await cubit.enviarFoto(Uint8List(2)), isFalse);
+    expect(cubit.state.soloLectura, isTrue);
+    expect(cubit.state.aviso, l10n.chatFalloCerrado);
+    await cubit.close();
+  });
+
+  test('evidencia_muy_grande (422) muestra el mensaje del servidor', () async {
+    final repo = _Repo()
+      ..falla = const OperacionRechazada('Foto muy pesada', codigo: 422);
+    final cubit = ChatCubit(repo, 5, l10n);
+    expect(await cubit.enviarFoto(Uint8List(2)), isFalse);
+    expect(cubit.state.aviso, 'Foto muy pesada');
+    expect(cubit.state.soloLectura, isFalse);
+    await cubit.close();
+  });
+}

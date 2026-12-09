@@ -331,6 +331,9 @@ class PaginaSolicitudes {
 }
 
 /// Mensaje del chat con el cliente (desde la adjudicación).
+/// Qué es un mensaje del chat (`tipo` del contrato).
+enum TipoMensajeChat { texto, foto, sistema }
+
 class MensajeChat {
   const MensajeChat({
     required this.id,
@@ -340,6 +343,9 @@ class MensajeChat {
     required this.texto,
     required this.creadoEn,
     this.leido = false,
+    this.tipo = TipoMensajeChat.texto,
+    this.evento,
+    this.ruta,
   });
 
   final int id;
@@ -351,6 +357,14 @@ class MensajeChat {
   final String texto;
   final DateTime creadoEn;
   final bool leido;
+  final TipoMensajeChat tipo;
+
+  /// Solo en los mensajes de sistema: qué pasó (`solicitud_adjudicada`...).
+  final String? evento;
+
+  /// Solo en fotos: la ruta autenticada del archivo (`url`); [texto] es el
+  /// pie y puede ir vacío.
+  final String? ruta;
 }
 
 class PaginaMensajes {

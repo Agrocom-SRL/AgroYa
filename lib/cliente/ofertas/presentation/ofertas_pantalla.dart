@@ -18,8 +18,9 @@ import '../../../nucleo/ui/tipografia_campo.dart';
 import '../../../nucleo/ui/tokens_campo.dart';
 import '../../chat/presentation/chat_pantalla.dart';
 import '../../comun/presentation/cabecera_pagina_cliente.dart';
-import '../../comun/presentation/estado_falla.dart';
-import '../../comun/presentation/foto_remota.dart';
+import 'package:agroya/nucleo/marketplace/ui/estado_falla.dart';
+import 'package:agroya/nucleo/marketplace/ui/foto_remota.dart';
+import '../../chat/domain/chat_repositorio.dart';
 import '../../cuenta/domain/cuenta_repositorio.dart';
 import '../../verificacion/presentation/boton_verificar_identidad.dart';
 import '../../seguimiento/presentation/seguimiento_pantalla.dart';
@@ -762,10 +763,15 @@ class _Detalle extends StatelessWidget {
             fotos: [
               for (final (i, f) in p.fotosDron.indexed)
                 FotoGaleriaCampo(
-                  imagen: (ajuste) =>
-                      FotoRemota(ruta: f.ruta, ajuste: ajuste, conMarco: false),
+                  imagen: (ajuste) => FotoRemota(
+                    ruta: f.ruta,
+                    descargar: context.read<ChatRepositorio>().archivo,
+                    ajuste: ajuste,
+                    conMarco: false,
+                  ),
                   miniatura: (ajuste) => FotoRemota(
                     ruta: f.rutaParaLista,
+                    descargar: context.read<ChatRepositorio>().archivo,
                     ajuste: ajuste,
                     conMarco: false,
                   ),

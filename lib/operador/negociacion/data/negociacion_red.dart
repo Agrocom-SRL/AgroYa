@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:agroya/nucleo/paginacion/cursor_api.dart';
 import 'package:agroya/nucleo/paginacion/pagina_de.dart';
 import 'package:decimal/decimal.dart';
@@ -214,6 +216,31 @@ class MensajesRed implements MensajesRepositorio {
       Map<String, dynamic>.from(cuerpo['mensaje'] as Map),
     );
   }
+
+  @override
+  Future<MensajeChat> enviarFoto(
+    int solicitudId, {
+    required String uuidCliente,
+    required Uint8List bytes,
+    String? pie,
+  }) async {
+    final cuerpo = await _http.subir(
+      '/api/solicitudes/$solicitudId/mensajes/fotos',
+      campos: {
+        'uuid_cliente': uuidCliente,
+        if (pie != null && pie.trim().isNotEmpty) 'texto': pie.trim(),
+      },
+      campoArchivo: 'archivo',
+      bytes: bytes,
+    );
+    return MapeoNegociacion.mensaje(
+      Map<String, dynamic>.from(cuerpo['mensaje'] as Map),
+    );
+  }
+
+  @override
+  Future<Uint8List> archivo(String ruta) async =>
+      Uint8List.fromList(await _http.descargar(ruta));
 
   @override
   Future<void> marcarLeidos(int solicitudId, {required int hasta}) async {

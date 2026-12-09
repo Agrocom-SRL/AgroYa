@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:agroya/nucleo/paginacion/pagina_de.dart';
 import 'package:agroya/nucleo/paginacion/pagina_demo.dart';
 import 'package:decimal/decimal.dart';
@@ -545,6 +547,33 @@ class MensajesDemo implements MensajesRepositorio {
     _a.agregarMensaje(m);
     return m;
   });
+
+  @override
+  Future<MensajeChat> enviarFoto(
+    int solicitudId, {
+    required String uuidCliente,
+    required Uint8List bytes,
+    String? pie,
+  }) => _conRed(_a, () async {
+    for (final m in _a.mensajesDe(solicitudId)) {
+      if (m.uuidCliente == uuidCliente) return m;
+    }
+    final m = MensajeChat(
+      id: _a.nuevoId(),
+      uuidCliente: uuidCliente,
+      solicitudId: solicitudId,
+      propio: true,
+      texto: (pie ?? '').trim(),
+      creadoEn: _a.reloj(),
+      tipo: TipoMensajeChat.foto,
+      ruta: 'assets/imagenes/fondo_dron_pulverizando.jpg',
+    );
+    _a.agregarMensaje(m);
+    return m;
+  });
+
+  @override
+  Future<Uint8List> archivo(String ruta) async => Uint8List(0);
 
   @override
   Future<void> marcarLeidos(int solicitudId, {required int hasta}) async {}

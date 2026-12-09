@@ -5,19 +5,17 @@ import '../../../l10n/app_localizations.dart';
 import '../../../nucleo/envivo/domain/puente_socket.dart';
 import '../../../nucleo/marketplace/dominio/dominio.dart'
     show OperacionRechazada;
-import '../../../nucleo/marketplace/foto_preparador.dart';
+import 'package:agroya/nucleo/marketplace/ui/elegir_foto_chat.dart';
 import '../../../nucleo/marketplace/ui/marketplace_ui.dart';
 import '../../../nucleo/notificaciones/presentation/marca_pantalla_abierta.dart';
 import '../../../nucleo/notificaciones/presentation/suscripcion_a_solicitud.dart';
-import '../../../nucleo/permisos/permiso_app.dart';
-import '../../../nucleo/permisos/presentation/asegurar_permiso.dart';
 import '../../../nucleo/ui/componentes/cabecera_chat_campo.dart';
 import '../../../nucleo/ui/componentes/componentes_campo.dart';
 import '../../../nucleo/ui/paleta_campo.dart';
 import '../../../nucleo/ui/tipografia_campo.dart';
 import '../../../nucleo/ui/tokens_campo.dart';
-import '../../comun/presentation/estado_falla.dart';
-import '../../comun/presentation/foto_remota.dart';
+import 'package:agroya/nucleo/marketplace/ui/estado_falla.dart';
+import 'package:agroya/nucleo/marketplace/ui/foto_remota.dart';
 import '../../solicitudes/domain/solicitud.dart';
 import '../../solicitudes/domain/solicitudes_repositorio.dart';
 import '../domain/chat.dart';
@@ -188,39 +186,10 @@ class _CuerpoState extends State<_Cuerpo> {
   /// Elige cámara o galería, comprime a menos de 300 KB y envía la foto.
   Future<void> _adjuntar() async {
     final t = AppLocalizations.of(context);
-    final origen = await showModalBottomSheet<OrigenFoto>(
-      context: context,
-      showDragHandle: true,
-      builder: (ctx) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ListTile(
-              key: const ValueKey('chat-foto-camara'),
-              leading: const Icon(Icons.photo_camera_outlined),
-              title: Text(t.chatFotoCamara),
-              onTap: () => Navigator.of(ctx).pop(OrigenFoto.camara),
-            ),
-            ListTile(
-              key: const ValueKey('chat-foto-galeria'),
-              leading: const Icon(Icons.photo_library_outlined),
-              title: Text(t.chatFotoGaleria),
-              onTap: () => Navigator.of(ctx).pop(OrigenFoto.galeria),
-            ),
-          ],
-        ),
-      ),
-    );
-    if (origen == null || !mounted) return;
-    if (origen == OrigenFoto.camara &&
-        !await asegurarPermiso(context, PermisoApp.camara)) {
-      return;
-    }
-    if (!mounted) return;
     final cubit = context.read<ChatCubit>();
     final mensajes = ScaffoldMessenger.of(context);
     try {
-      final bytes = await context.read<PreparadorFoto>().preparar(origen);
+      final bytes = await elegirFotoParaChat(context);
       if (bytes == null) return;
       final ok = await cubit.enviarFoto(bytes);
       if (!ok && mounted && cubit.state.fallo == null) {
@@ -467,6 +436,7 @@ class _Mensaje extends StatelessWidget {
               ? const SizedBox.shrink()
               : FotoRemota(
                   ruta: ruta,
+                  descargar: context.read<ChatRepositorio>().archivo,
                   ancho: BurbujaFotoChatCampo.ancho,
                   alto: BurbujaFotoChatCampo.ancho * 0.75,
                   etiqueta: t.chatFotoSemantica(autor, hora, mensaje.texto),

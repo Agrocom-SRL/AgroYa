@@ -8,7 +8,7 @@ import '../../../nucleo/ui/paleta_campo.dart';
 import '../../../nucleo/ui/tema_campo.dart';
 import '../../../nucleo/ui/tipografia_campo.dart';
 import '../../../nucleo/ui/tokens_campo.dart';
-import '../../comun/presentation/estado_falla.dart';
+import 'package:agroya/nucleo/marketplace/ui/estado_falla.dart';
 import '../domain/contacto.dart';
 import '../domain/contactos_repositorio.dart';
 import 'contactos_cubit.dart';

@@ -1,20 +1,20 @@
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../l10n/app_localizations.dart';
-import '../../../nucleo/ui/paleta_campo.dart';
-import '../../../nucleo/ui/tokens_campo.dart';
-import '../../chat/domain/chat_repositorio.dart';
+import '../../ui/paleta_campo.dart';
+import '../../ui/tokens_campo.dart';
 
-/// Foto de avance o del dron. Una ruta `assets/…` es un recurso empaquetado
-/// (la demo); cualquier otra se descarga con la sesión del cliente, porque
+/// Foto de avance, del dron o del chat. Una ruta `assets/…` es un recurso
+/// empaquetado (la demo); cualquier otra se descarga con [descargar] (la
+/// sesión de la cuenta), en memoria y sin caché en disco, porque
 /// las fotos del servidor no son públicas. Mientras carga muestra un fondo
 /// tenue y, si falla, un ícono: nunca rompe el layout.
 class FotoRemota extends StatelessWidget {
   const FotoRemota({
     required this.ruta,
+    required this.descargar,
     this.alto,
     this.ancho,
     this.etiqueta,
@@ -24,6 +24,9 @@ class FotoRemota extends StatelessWidget {
   });
 
   final String ruta;
+
+  /// Descarga autenticada de la foto (el repositorio de la app).
+  final Future<Uint8List> Function(String ruta) descargar;
   final double? alto;
   final double? ancho;
 
@@ -74,10 +77,7 @@ class FotoRemota extends StatelessWidget {
         Image.asset(ruta, fit: ajuste, errorBuilder: (_, _, _) => vacio),
       );
     }
-    final futuro = _cache.putIfAbsent(
-      ruta,
-      () => context.read<ChatRepositorio>().archivo(ruta),
-    );
+    final futuro = _cache.putIfAbsent(ruta, () => descargar(ruta));
     return marco(
       FutureBuilder<Uint8List>(
         future: futuro,

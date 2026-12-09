@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:agroya/nucleo/paginacion/pagina_de.dart';
 import 'package:decimal/decimal.dart';
 
@@ -56,8 +58,8 @@ abstract interface class NegociacionRepositorio {
   Future<OfertaNegociada> retirar(int ofertaId);
 }
 
-/// Chat con el cliente, abierto desde la adjudicación. Solo texto: las fotos
-/// van como evidencia.
+/// Chat con el cliente, abierto desde la adjudicación: texto, fotos y los
+/// mensajes del sistema.
 abstract interface class MensajesRepositorio {
   /// Convierte el mensaje que llega por el socket (`mensaje.nuevo`) en un
   /// [MensajeChat]; `null` si no se puede leer.
@@ -72,6 +74,19 @@ abstract interface class MensajesRepositorio {
     required String uuidCliente,
     required String texto,
   });
+
+  /// Envía una foto ya comprimida a menos de 300 KB, con pie opcional.
+  /// [uuidCliente] hace idempotente el reintento. Lanza `OperacionRechazada`
+  /// con motivo `chat_cerrado` (409) o código 422 (`evidencia_muy_grande`).
+  Future<MensajeChat> enviarFoto(
+    int solicitudId, {
+    required String uuidCliente,
+    required Uint8List bytes,
+    String? pie,
+  });
+
+  /// Descarga autenticada de una foto del chat, en memoria.
+  Future<Uint8List> archivo(String ruta);
 
   Future<void> marcarLeidos(int solicitudId, {required int hasta});
 }

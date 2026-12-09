@@ -13,6 +13,7 @@ void main() {
     'chat-enviar',
     'chat-fallo',
     'chat-solo-lectura',
+    'chat-adjuntar',
   ];
 
   test('las dos apps exponen las mismas acciones del chat', () {
@@ -20,6 +21,21 @@ void main() {
       final fuente = File(ruta).readAsStringSync();
       for (final clave in comunes) {
         expect(fuente, contains("'$clave'"), reason: '$ruta sin $clave');
+      }
+    }
+  });
+
+  test('las dos apps pintan foto, sistema y error de carga igual', () {
+    for (final ruta in [cliente, operador]) {
+      final fuente = File(ruta).readAsStringSync();
+      for (final pieza in [
+        'BurbujaFotoChatCampo(',
+        'EventoSistemaChatCampo(',
+        'EstadoFalla(',
+        'FotoRemota(',
+        'elegirFotoParaChat(',
+      ]) {
+        expect(fuente, contains(pieza), reason: '$ruta sin $pieza');
       }
     }
   });
