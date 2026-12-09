@@ -54,7 +54,7 @@ void main() {
       findsOneWidget,
     );
     for (final c in CalificarClienteDemo.catalogo) {
-      expect(_clave('etiqueta-cliente-$c'), findsOneWidget, reason: c);
+      expect(_clave('etiqueta-$c'), findsOneWidget, reason: c);
     }
     expect(find.text('Orden en el lote'), findsOneWidget);
     expect(find.text('Claridad de la solicitud'), findsOneWidget);
@@ -71,7 +71,7 @@ void main() {
     tester,
   ) async {
     await abrirCalificar(tester, demoDePrueba());
-    final enviar = _clave('enviar-calificacion-cliente');
+    final enviar = _clave('enviar-calificacion');
     expect(tester.widget<BotonPrimarioCampo>(enviar).onPressed, isNull);
     expect(find.text('Toca una estrella'), findsOneWidget);
     await tester.tap(find.bySemanticsLabel('4 estrellas'));
@@ -88,9 +88,9 @@ void main() {
     await abrirCalificar(tester, demo, alCalificar: () => avisos++);
     await tester.tap(find.bySemanticsLabel('5 estrellas'));
     await tester.pump();
-    await _tocar(tester, _clave('etiqueta-cliente-comunicacion'));
-    await tester.enterText(_clave('comentario-cliente'), 'Todo muy claro');
-    await _tocar(tester, _clave('enviar-calificacion-cliente'));
+    await _tocar(tester, _clave('etiqueta-comunicacion'));
+    await tester.enterText(_clave('comentario-calificacion'), 'Todo muy claro');
+    await _tocar(tester, _clave('enviar-calificacion'));
     final dada = demo.dadas[8]!;
     expect(dada.estrellas, 5);
     expect(dada.etiquetas, ['comunicacion']);
@@ -100,7 +100,7 @@ void main() {
       find.text('Gracias. Tu calificación quedó registrada.'),
       findsOneWidget,
     );
-    expect(_clave('enviar-calificacion-cliente'), findsNothing);
+    expect(_clave('enviar-calificacion'), findsNothing);
     expect(find.text('Todo muy claro'), findsOneWidget);
   });
 
@@ -111,15 +111,15 @@ void main() {
     await abrirCalificar(tester, demo);
     await tester.tap(find.bySemanticsLabel('3 estrellas'));
     await tester.pump();
-    await tester.enterText(_clave('comentario-cliente'), 'Llegó tarde');
+    await tester.enterText(_clave('comentario-calificacion'), 'Llegó tarde');
     demo.sinRed = true;
-    await _tocar(tester, _clave('enviar-calificacion-cliente'));
+    await _tocar(tester, _clave('enviar-calificacion'));
     expect(_clave('error-calificacion'), findsOneWidget);
     expect(find.textContaining('Sin conexión'), findsOneWidget);
     expect(find.text('Llegó tarde'), findsOneWidget);
     expect(find.text('Reintentar'), findsOneWidget);
     demo.sinRed = false;
-    await _tocar(tester, _clave('enviar-calificacion-cliente'));
+    await _tocar(tester, _clave('enviar-calificacion'));
     expect(demo.dadas[8]!.estrellas, 3);
   });
 
@@ -135,13 +135,13 @@ void main() {
     await abrirCalificar(tester, demo);
     expect(
       find.text(
-        'Ya calificaste a este cliente. Tu calificación no se puede cambiar.',
+        'Ya calificaste este trabajo. Tu calificación no se puede cambiar.',
       ),
       findsOneWidget,
     );
     expect(find.text('Buen cliente'), findsOneWidget);
     expect(find.text('Puntualidad'), findsOneWidget);
-    expect(_clave('enviar-calificacion-cliente'), findsNothing);
+    expect(_clave('enviar-calificacion'), findsNothing);
   });
 
   testWidgets('con el plazo vencido lo dice y no deja calificar', (
@@ -149,22 +149,22 @@ void main() {
   ) async {
     final demo = demoDePrueba()..plazoVencido = true;
     await abrirCalificar(tester, demo);
-    expect(_clave('calificar-cliente-no-puede'), findsOneWidget);
+    expect(_clave('calificar-no-puede'), findsOneWidget);
     expect(find.textContaining('El plazo para calificar'), findsOneWidget);
-    expect(_clave('enviar-calificacion-cliente'), findsNothing);
+    expect(_clave('enviar-calificacion'), findsNothing);
   });
 
   testWidgets('sin red al cargar ofrece reintentar', (tester) async {
     final demo = demoDePrueba()..sinRed = true;
     await abrirCalificar(tester, demo);
     expect(
-      find.text('Sin conexión. Conéctate para calificar al cliente.'),
+      find.text('Sin conexión. Conéctate para calificar.'),
       findsOneWidget,
     );
     demo.sinRed = false;
     await tester.tap(find.text('Reintentar ahora'));
     await asentarSoporte(tester);
-    expect(_clave('enviar-calificacion-cliente'), findsOneWidget);
+    expect(_clave('enviar-calificacion'), findsOneWidget);
   });
 }
 
@@ -182,7 +182,7 @@ class _ConCatalogo extends CalificarClienteDemo {
       plazoDias: base.plazoDias,
       etiquetas: codigos,
       venceEn: base.venceEn,
-      nombreCliente: base.nombreCliente,
+      nombre: base.nombre,
     );
   }
 }

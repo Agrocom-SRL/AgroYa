@@ -26,7 +26,7 @@ abstract final class MapeoCalificacionCliente {
           for (final e in json['etiquetas'] as List)
             if (e is String) e,
       ],
-      nombreCliente: nombre,
+      nombre: nombre,
       calificacion: dada,
     );
   }

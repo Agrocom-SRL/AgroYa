@@ -159,7 +159,7 @@ void main() {
     }
 
     Future<void> enviar(WidgetTester tester) async {
-      final boton = find.byKey(const ValueKey('enviar-calificacion-cliente'));
+      final boton = find.byKey(const ValueKey('enviar-calificacion'));
       await tester.ensureVisible(boton);
       await tester.tap(boton);
       await tester.pumpAndSettle(const Duration(milliseconds: 500));
@@ -187,7 +187,7 @@ void main() {
       await abrirPantalla(tester);
       for (final codigo in CalificarClienteDemo.catalogo) {
         expect(
-          find.byKey(ValueKey('etiqueta-cliente-$codigo')),
+          find.byKey(ValueKey('etiqueta-$codigo')),
           findsOneWidget,
           reason: codigo,
         );
@@ -199,7 +199,7 @@ void main() {
       tester,
     ) async {
       await abrirPantalla(tester);
-      final enviar = find.byKey(const ValueKey('enviar-calificacion-cliente'));
+      final enviar = find.byKey(const ValueKey('enviar-calificacion'));
       expect(tester.widget<BotonPrimarioCampo>(enviar).onPressed, isNull);
       await tester.tap(find.bySemanticsLabel('3 estrellas'));
       await tester.pump();
@@ -213,10 +213,10 @@ void main() {
       await tester.tap(find.bySemanticsLabel('4 estrellas'));
       await tester.pump();
       await tester.tap(
-        find.byKey(const ValueKey('etiqueta-cliente-puntualidad')),
+        find.byKey(const ValueKey('etiqueta-puntualidad')),
       );
       await tester.enterText(
-        find.byKey(const ValueKey('comentario-cliente')),
+        find.byKey(const ValueKey('comentario-calificacion')),
         'Todo claro',
       );
       await enviar(tester);

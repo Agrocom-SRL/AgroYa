@@ -1,9 +1,7 @@
-import 'package:bloc_test/bloc_test.dart';
 import 'package:decimal/decimal.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:agroya/cliente/calificar/data/calificacion_demo.dart';
-import 'package:agroya/cliente/calificar/presentation/calificar_cubit.dart';
 import 'package:agroya/cliente/demo/almacen_demo_cliente.dart';
 import 'package:agroya/cliente/ofertas/data/ofertas_demo.dart';
 import 'package:agroya/cliente/ofertas/domain/comparador_ofertas.dart';
@@ -33,77 +31,6 @@ void main() {
   });
 
   Future<void> vaciarCola() => Future<void>.delayed(Duration.zero);
-
-  group('CalificarCubit', () {
-    CalificarCubit crear() => CalificarCubit(
-      CalificacionDemo(almacen, latencia: Duration.zero),
-      '4103',
-    );
-
-    test('sin estrella no se puede enviar', () async {
-      final cubit = crear();
-      expect(cubit.state.puedeEnviar, isFalse);
-      await cubit.enviar();
-      expect(cubit.state.fase, FaseCalificar.editando);
-      expect(almacen.porId('4103')!.puntajeDelCliente, isNull);
-    });
-
-    blocTest<CalificarCubit, CalificarEstado>(
-      'dos toques alcanzan: estrella y enviar; la solicitud queda calificada',
-      build: crear,
-      act: (c) async {
-        c.elegirPuntaje(5);
-        await c.enviar();
-      },
-      expect: () => [
-        isA<CalificarEstado>().having((e) => e.puntaje, 'puntaje', 5),
-        isA<CalificarEstado>().having(
-          (e) => e.fase,
-          'fase',
-          FaseCalificar.enviando,
-        ),
-        isA<CalificarEstado>().having(
-          (e) => e.fase,
-          'fase',
-          FaseCalificar.enviada,
-        ),
-      ],
-      verify: (_) {
-        expect(almacen.porId('4103')!.puntajeDelCliente, 5);
-        expect(almacen.porId('4103')!.estado, EstadoSolicitud.calificada);
-      },
-    );
-
-    test('las etiquetas se alternan y viajan con el comentario', () async {
-      final cubit = crear()
-        ..elegirPuntaje(4)
-        ..alternarEtiqueta(EtiquetaCalificacion.puntualidad)
-        ..alternarEtiqueta(EtiquetaCalificacion.ordenEnElLote)
-        ..alternarEtiqueta(EtiquetaCalificacion.puntualidad)
-        ..cambiarComentario('  Dejaron todo limpio.  ');
-      expect(cubit.state.etiquetas, {EtiquetaCalificacion.ordenEnElLote});
-      await cubit.enviar();
-      final guardada = almacen.calificaciones['4103']!;
-      expect(guardada.etiquetas, {EtiquetaCalificacion.ordenEnElLote});
-      expect(guardada.comentario, 'Dejaron todo limpio.');
-    });
-
-    test(
-      'sin red queda en error, conserva lo elegido y permite reintentar',
-      () async {
-        almacen.sinRed = true;
-        final cubit = crear()..elegirPuntaje(3);
-        await cubit.enviar();
-        expect(cubit.state.fase, FaseCalificar.error);
-        expect(cubit.state.sinConexion, isTrue);
-        expect(cubit.state.puntaje, 3);
-        almacen.sinRed = false;
-        await cubit.enviar();
-        expect(cubit.state.fase, FaseCalificar.enviada);
-        expect(almacen.porId('4103')!.puntajeDelCliente, 3);
-      },
-    );
-  });
 
   group('HistorialCubit', () {
     test('carga, filtra y resume las hectáreas en decimal exacto', () async {

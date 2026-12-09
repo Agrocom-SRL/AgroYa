@@ -6197,7 +6197,7 @@ abstract class AppLocalizations {
   /// No description provided for @contratoCalificarTitulo.
   ///
   /// In es, this message translates to:
-  /// **'¿Cómo fue trabajar con este cliente?'**
+  /// **'¿Cómo fue el trabajo?'**
   String get contratoCalificarTitulo;
 
   /// No description provided for @contratoCalificarEtiquetas.
@@ -12415,19 +12415,19 @@ abstract class AppLocalizations {
   /// No description provided for @calificarClienteYaCalificaste.
   ///
   /// In es, this message translates to:
-  /// **'Ya calificaste a este cliente. Tu calificación no se puede cambiar.'**
+  /// **'Ya calificaste este trabajo. Tu calificación no se puede cambiar.'**
   String get calificarClienteYaCalificaste;
 
   /// No description provided for @calificarClienteAunNo.
   ///
   /// In es, this message translates to:
-  /// **'Podrás calificar al cliente cuando el trabajo termine.'**
+  /// **'Podrás calificar cuando el trabajo termine.'**
   String get calificarClienteAunNo;
 
   /// No description provided for @calificarClientePlazoVencido.
   ///
   /// In es, this message translates to:
-  /// **'El plazo para calificar a este cliente terminó el {fecha}.'**
+  /// **'El plazo para calificar terminó el {fecha}.'**
   String calificarClientePlazoVencido(String fecha);
 
   /// No description provided for @calificarClienteSinRed.
@@ -12439,7 +12439,7 @@ abstract class AppLocalizations {
   /// No description provided for @calificarClienteCargaSinRed.
   ///
   /// In es, this message translates to:
-  /// **'Sin conexión. Conéctate para calificar al cliente.'**
+  /// **'Sin conexión. Conéctate para calificar.'**
   String get calificarClienteCargaSinRed;
 
   /// No description provided for @calificarClienteCargaError.

@@ -4,7 +4,7 @@ import 'dart:async';
 // servidor deja calificar, la app abre sola la calificación, una sola vez.
 // Si ya calificó, muestra el trabajo terminado sin abrirla.
 
-import 'package:agroya/cliente/calificar/presentation/calificar_pantalla.dart';
+import 'package:agroya/nucleo/calificar/presentation/calificar_pagina.dart';
 import 'package:agroya/cliente/di/dependencias_cliente.dart';
 import 'package:agroya/cliente/seguimiento/presentation/seguimiento_pantalla.dart';
 import 'package:agroya/l10n/app_localizations.dart';
@@ -59,25 +59,25 @@ void main() {
   testWidgets('la pantalla abierta pasa a finalizada: abre la calificación '
       'una sola vez', (tester) async {
     final dependencias = await abrir(tester, '4102');
-    expect(find.byType(CalificarPantalla), findsNothing);
+    expect(find.byType(CalificarPagina), findsNothing);
 
     unawaited(dependencias.solicitudes.finalizar('4102'));
     await asentar(tester);
     await cambio(tester);
-    expect(find.byType(CalificarPantalla), findsOneWidget);
+    expect(find.byType(CalificarPagina), findsOneWidget);
 
     // «Atrás» deja en el trabajo terminado; otra recarga no la reabre.
-    Navigator.of(tester.element(find.byType(CalificarPantalla))).pop();
+    Navigator.of(tester.element(find.byType(CalificarPagina))).pop();
     await asentar(tester, veces: 8);
-    expect(find.byType(CalificarPantalla), findsNothing);
+    expect(find.byType(CalificarPagina), findsNothing);
     expect(find.byType(SeguimientoPantalla), findsOneWidget);
     await cambio(tester);
-    expect(find.byType(CalificarPantalla), findsNothing);
+    expect(find.byType(CalificarPagina), findsNothing);
   });
 
   testWidgets('tocar el aviso de un trabajo terminado y por calificar abre la '
       'calificación', (tester) async {
     await abrir(tester, '4103');
-    expect(find.byType(CalificarPantalla), findsOneWidget);
+    expect(find.byType(CalificarPagina), findsOneWidget);
   });
 }

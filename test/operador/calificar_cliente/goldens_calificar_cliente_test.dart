@@ -68,7 +68,7 @@ void main() {
       await tester.tap(find.bySemanticsLabel('4 estrellas'));
       await tester.pump();
       for (final c in ['puntualidad', 'acceso_lote']) {
-        final etiqueta = find.byKey(Key('etiqueta-cliente-$c'));
+        final etiqueta = find.byKey(Key('etiqueta-$c'));
         // Con el texto muy ampliado la lista aún no construyó la etiqueta.
         await tester.dragUntilVisible(
           etiqueta,

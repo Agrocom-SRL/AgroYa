@@ -8,8 +8,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:agroya/cliente/acceso/presentation/onboarding_pantalla.dart';
 import 'package:agroya/cliente/acceso/presentation/splash_pantalla.dart';
 import 'package:agroya/cliente/calificar/domain/calificacion_repositorio.dart';
-import 'package:agroya/cliente/calificar/presentation/calificar_cubit.dart';
-import 'package:agroya/cliente/calificar/presentation/calificar_pantalla.dart';
+import 'package:agroya/cliente/calificar/domain/fuente_proveedor.dart';
+import 'package:agroya/nucleo/calificar/presentation/calificar_pagina.dart';
 import 'package:agroya/cliente/chat/presentation/chat_pantalla.dart';
 import 'package:agroya/cliente/en_vivo/presentation/alarma_oferta_pantalla.dart';
 import 'package:agroya/cliente/en_vivo/presentation/alertas_cliente_cubit.dart';
@@ -113,10 +113,9 @@ void main() {
         flavor: Flavor.cliente,
         variante: v,
         pantalla: Builder(
-          builder: (c) => BlocProvider(
-            create: (c) =>
-                CalificarCubit(c.read<CalificacionRepositorio>(), '4102'),
-            child: CalificarPantalla(servicio: almacen.porId('4102')!),
+          builder: (c) => CalificarPagina(
+            fuente: FuenteProveedor(c.read<CalificacionRepositorio>(), '4102'),
+            titulo: 'Calificar al operador',
           ),
         ),
         dependencias: deps,

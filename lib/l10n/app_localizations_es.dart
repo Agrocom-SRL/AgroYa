@@ -3795,7 +3795,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get contratoCalificarCliente => 'Calificar al cliente';
 
   @override
-  String get contratoCalificarTitulo => '¿Cómo fue trabajar con este cliente?';
+  String get contratoCalificarTitulo => '¿Cómo fue el trabajo?';
 
   @override
   String get contratoCalificarEtiquetas => '¿Qué destacas? (opcional)';
@@ -7629,15 +7629,15 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get calificarClienteYaCalificaste =>
-      'Ya calificaste a este cliente. Tu calificación no se puede cambiar.';
+      'Ya calificaste este trabajo. Tu calificación no se puede cambiar.';
 
   @override
   String get calificarClienteAunNo =>
-      'Podrás calificar al cliente cuando el trabajo termine.';
+      'Podrás calificar cuando el trabajo termine.';
 
   @override
   String calificarClientePlazoVencido(String fecha) {
-    return 'El plazo para calificar a este cliente terminó el $fecha.';
+    return 'El plazo para calificar terminó el $fecha.';
   }
 
   @override
@@ -7646,7 +7646,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get calificarClienteCargaSinRed =>
-      'Sin conexión. Conéctate para calificar al cliente.';
+      'Sin conexión. Conéctate para calificar.';
 
   @override
   String get calificarClienteCargaError =>

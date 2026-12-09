@@ -10,7 +10,8 @@ import 'package:agroya/operador/calificar_cliente/data/calificar_cliente_demo.da
 import 'package:agroya/operador/calificar_cliente/data/calificar_cliente_red.dart';
 import 'package:agroya/operador/calificar_cliente/data/mapeo_calificacion_cliente.dart';
 import 'package:agroya/operador/calificar_cliente/domain/calificacion_cliente.dart';
-import 'package:agroya/operador/calificar_cliente/presentation/calificar_cliente_cubit.dart';
+import 'package:agroya/nucleo/calificar/domain/calificacion.dart';
+import 'package:agroya/nucleo/calificar/presentation/calificar_cubit.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../cliente/red/dobles_red.dart';
@@ -57,7 +58,7 @@ class _Falso implements CalificarClienteRepositorio {
     puedeCalificar: true,
     plazoDias: 7,
     etiquetas: ['puntualidad', 'acceso_lote'],
-    nombreCliente: 'Marcelo Vaca',
+    nombre: 'Marcelo Vaca',
   );
   Object? fallaEstado;
   Object? fallaCalificar;
@@ -93,7 +94,7 @@ void main() {
       expect(e.puedeCalificar, isTrue);
       expect(e.plazoDias, 7);
       expect(e.venceEn, isNotNull);
-      expect(e.nombreCliente, 'Marcelo Vaca');
+      expect(e.nombre, 'Marcelo Vaca');
       expect(e.etiquetas, [
         'puntualidad',
         'comunicacion',
@@ -126,7 +127,7 @@ void main() {
       });
       expect(e.venceEn, isNull);
       expect(e.puedeCalificar, isFalse);
-      expect(e.nombreCliente, isNull);
+      expect(e.nombre, isNull);
     });
 
     test('una calificación sin estrellas no es una calificación', () {
@@ -290,13 +291,13 @@ void main() {
     });
   });
 
-  group('CalificarClienteCubit', () {
+  group('CalificarCubit', () {
     late _Falso repo;
-    late CalificarClienteCubit cubit;
+    late CalificarCubit cubit;
 
     setUp(() {
       repo = _Falso();
-      cubit = CalificarClienteCubit(repo, 16);
+      cubit = CalificarCubit(_Fuente(repo, 16));
     });
     tearDown(() => cubit.close());
 
@@ -323,14 +324,16 @@ void main() {
       cubit.elegirEstrellas(3);
       expect(cubit.state.puedeEnviar, isTrue);
 
-      final vencido = CalificarClienteCubit(
-        _Falso()
-          ..estadoActual = const EstadoCalificacionCliente(
-            puedeCalificar: false,
-            plazoDias: 7,
-            etiquetas: [],
-          ),
-        16,
+      final vencido = CalificarCubit(
+        _Fuente(
+          _Falso()
+            ..estadoActual = const EstadoCalificacionCliente(
+              puedeCalificar: false,
+              plazoDias: 7,
+              etiquetas: [],
+            ),
+          16,
+        ),
       );
       addTearDown(vencido.close);
       await vencido.cargar();
@@ -403,4 +406,27 @@ void main() {
       expect(cubit.state.estado!.calificacion!.estrellas, 3);
     });
   });
+}
+
+/// El trabajo [_id] de un repositorio del operador como fuente compartida.
+class _Fuente implements FuenteCalificar {
+  _Fuente(this._repo, this._id);
+
+  final CalificarClienteRepositorio _repo;
+  final int _id;
+
+  @override
+  Future<EstadoCalificacion> estado() => _repo.estado(_id);
+
+  @override
+  Future<CalificacionDada> calificar({
+    required int estrellas,
+    Set<String> etiquetas = const {},
+    String? comentario,
+  }) => _repo.calificar(
+    _id,
+    estrellas: estrellas,
+    etiquetas: etiquetas,
+    comentario: comentario,
+  );
 }

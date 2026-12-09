@@ -1,10 +1,10 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:agroya/nucleo/marketplace/dominio/falla.dart';
-import 'package:agroya/operador/calificar_cliente/domain/calificacion_cliente.dart';
+import 'package:agroya/nucleo/calificar/domain/calificacion.dart';
 
-class CalificarClienteEstado {
-  const CalificarClienteEstado({
+class EstadoCalificarVista {
+  const EstadoCalificarVista({
     this.cargando = true,
     this.estado,
     this.falla,
@@ -19,7 +19,7 @@ class CalificarClienteEstado {
   final bool cargando;
 
   /// Lo que dice el servidor del trabajo; nulo mientras no se leyó.
-  final EstadoCalificacionCliente? estado;
+  final EstadoCalificacion? estado;
 
   /// No se pudo leer el estado.
   final FallaMarketplace? falla;
@@ -39,9 +39,9 @@ class CalificarClienteEstado {
   bool get puedeEnviar =>
       estrellas > 0 && !enviando && (estado?.puedeCalificar ?? false);
 
-  CalificarClienteEstado copiar({
+  EstadoCalificarVista copiar({
     bool? cargando,
-    EstadoCalificacionCliente? estado,
+    EstadoCalificacion? estado,
     FallaMarketplace? Function()? falla,
     int? estrellas,
     Set<String>? etiquetas,
@@ -49,7 +49,7 @@ class CalificarClienteEstado {
     bool? enviando,
     FallaMarketplace? Function()? fallaEnvio,
     bool? enviada,
-  }) => CalificarClienteEstado(
+  }) => EstadoCalificarVista(
     cargando: cargando ?? this.cargando,
     estado: estado ?? this.estado,
     falla: falla != null ? falla() : this.falla,
@@ -62,22 +62,21 @@ class CalificarClienteEstado {
   );
 }
 
-/// El proveedor califica al cliente de un trabajo: estrellas, etiquetas del
+/// Una parte califica a la otra de un trabajo (el cliente al proveedor, el
+/// proveedor al cliente): estrellas, etiquetas del
 /// catálogo que entrega el servidor y comentario opcional. Todo en línea; el
 /// plazo y si se puede calificar lo decide el servidor.
-class CalificarClienteCubit extends Cubit<CalificarClienteEstado> {
-  CalificarClienteCubit(this._repositorio, this.solicitudId)
-    : super(const CalificarClienteEstado());
+class CalificarCubit extends Cubit<EstadoCalificarVista> {
+  CalificarCubit(this._fuente) : super(const EstadoCalificarVista());
 
-  final CalificarClienteRepositorio _repositorio;
-  final int solicitudId;
+  final FuenteCalificar _fuente;
 
   static const largoMaximoComentario = 500;
 
   Future<void> cargar() async {
     emit(state.copiar(cargando: true, falla: () => null));
     try {
-      final estado = await _repositorio.estado(solicitudId);
+      final estado = await _fuente.estado();
       if (isClosed) return;
       emit(state.copiar(cargando: false, estado: estado));
     } on FallaMarketplace catch (e) {
@@ -106,11 +105,10 @@ class CalificarClienteCubit extends Cubit<CalificarClienteEstado> {
     if (!state.puedeEnviar) return;
     emit(state.copiar(enviando: true, fallaEnvio: () => null));
     try {
-      final dada = await _repositorio.calificar(
-        solicitudId,
+      final dada = await _fuente.calificar(
         estrellas: state.estrellas,
         etiquetas: state.etiquetas,
-        comentario: state.comentario,
+        comentario: state.comentario.trim(),
       );
       if (isClosed) return;
       final antes = state.estado!;
@@ -118,12 +116,12 @@ class CalificarClienteCubit extends Cubit<CalificarClienteEstado> {
         state.copiar(
           enviando: false,
           enviada: true,
-          estado: EstadoCalificacionCliente(
+          estado: EstadoCalificacion(
             puedeCalificar: false,
             plazoDias: antes.plazoDias,
             etiquetas: antes.etiquetas,
             venceEn: antes.venceEn,
-            nombreCliente: antes.nombreCliente,
+            nombre: antes.nombre,
             calificacion: dada,
           ),
         ),
