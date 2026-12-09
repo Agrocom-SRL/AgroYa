@@ -1,0 +1,79 @@
+name: CodeQL
+
+# Análisis estático de CodeQL (gratis en un repositorio público), ADR 0034:
+#   - `actions`: los workflows (inyección de expresiones, permisos, artefactos).
+#   - `java-kotlin`: el código nativo de Android. Kotlin exige compilar, así que
+#     se arma un APK debug del flavor cliente (build-mode manual).
+#   - `swift` no se analiza: exige compilar con Xcode en macOS y el código
+#     nativo de iOS es solo AppDelegate/SceneDelegate.
+#   - Dart no lo soporta CodeQL; lo cubren `flutter analyze` y las pruebas.
+#
+# Informativo durante dos semanas (hasta el 2026-12-23): no entra al agregador
+# `flutter-tests`. Después se vuelve bloqueante para severidad alta (ADR 0034,
+# «Política de bloqueo»).
+on:
+  pull_request:
+    branches: [develop, master]
+    paths:
+      - '.github/**'
+      - 'android/**'
+  schedule:
+    # Martes 06:41 UTC.
+    - cron: '41 6 * * 2'
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: codeql-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  analizar:
+    name: codeql (${{ matrix.lenguaje }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      security-events: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - lenguaje: actions
+            modo: none
+          - lenguaje: java-kotlin
+            modo: manual
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: github/codeql-action/init@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
+        with:
+          languages: ${{ matrix.lenguaje }}
+          build-mode: ${{ matrix.modo }}
+          queries: security-extended
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        if: matrix.lenguaje == 'java-kotlin'
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Setup Flutter
+        if: matrix.lenguaje == 'java-kotlin'
+        uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          flutter-version-file: .fvmrc
+          channel: stable
+          cache: true
+
+      - name: Compilar el código nativo de Android
+        if: matrix.lenguaje == 'java-kotlin'
+        run: flutter build apk --debug --flavor cliente -t lib/main_cliente.dart
+
+      - uses: github/codeql-action/analyze@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
+        with:
+          category: /language:${{ matrix.lenguaje }}
