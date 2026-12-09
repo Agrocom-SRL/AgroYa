@@ -1,7 +1,7 @@
 import 'dart:async';
 
 // Cuando el trabajo que el cliente tiene abierto pasa a «finalizada» y el
-// servidor deja calificar, la app abre sola la calificación, una sola vez.
+// servidor deja calificar, la calificación reemplaza al trabajo (no se apilan), una sola vez.
 // Si ya calificó, muestra el trabajo terminado sin abrirla.
 
 import 'package:agroya/nucleo/calificar/presentation/calificar_pagina.dart';
@@ -50,34 +50,38 @@ void main() {
     return dependencias;
   }
 
-  Future<void> cambio(WidgetTester tester) async {
-    bus.publicarCambio(4102, fuente: FuenteDeCambio.consulta);
+  Future<void> cambio(
+    WidgetTester tester, {
+    FuenteDeCambio fuente = FuenteDeCambio.consulta,
+  }) async {
+    bus.publicarCambio(4102, fuente: fuente);
     await tester.pump(const Duration(seconds: 1));
     await asentar(tester, veces: 8);
   }
 
-  testWidgets('la pantalla abierta pasa a finalizada: abre la calificación '
-      'una sola vez', (tester) async {
+  testWidgets('la pantalla abierta pasa a finalizada: la calificación la '
+      'reemplaza, una sola vez aunque llegue por socket y por push', (
+    tester,
+  ) async {
     final dependencias = await abrir(tester, '4102');
     expect(find.byType(CalificarPagina), findsNothing);
 
     unawaited(dependencias.solicitudes.finalizar('4102'));
     await asentar(tester);
+    await cambio(tester, fuente: FuenteDeCambio.socket);
+    await cambio(tester, fuente: FuenteDeCambio.push);
+    expect(find.byType(CalificarPagina), findsOneWidget);
+    // No se apilan: el trabajo ya no está debajo.
+    expect(find.byType(SeguimientoPantalla, skipOffstage: false), findsNothing);
+
     await cambio(tester);
     expect(find.byType(CalificarPagina), findsOneWidget);
-
-    // «Atrás» deja en el trabajo terminado; otra recarga no la reabre.
-    Navigator.of(tester.element(find.byType(CalificarPagina))).pop();
-    await asentar(tester, veces: 8);
-    expect(find.byType(CalificarPagina), findsNothing);
-    expect(find.byType(SeguimientoPantalla), findsOneWidget);
-    await cambio(tester);
-    expect(find.byType(CalificarPagina), findsNothing);
   });
 
   testWidgets('tocar el aviso de un trabajo terminado y por calificar abre la '
       'calificación', (tester) async {
     await abrir(tester, '4103');
     expect(find.byType(CalificarPagina), findsOneWidget);
+    expect(find.byType(SeguimientoPantalla, skipOffstage: false), findsNothing);
   });
 }

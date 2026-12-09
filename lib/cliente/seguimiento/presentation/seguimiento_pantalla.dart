@@ -85,11 +85,13 @@ class SeguimientoPantalla extends StatelessWidget {
                     return;
                   }
                   cubit.calificacionOfrecida = true;
+                  // Reemplaza al trabajo: no quedan dos pantallas apiladas.
                   unawaited(
                     abrirCalificar(
                       context,
                       estado.solicitud!,
-                    ).then((_) => cubit.actualizar()),
+                      reemplazar: true,
+                    ),
                   );
                 },
               ),
@@ -195,7 +197,11 @@ class _Contenido extends StatelessWidget {
     // La calificación se abre desde aquí: que la recarga no la repita.
     cubit.calificacionOfrecida = true;
     if (await cubit.finalizar() && context.mounted) {
-      await _calificar(context, cubit.state.solicitud ?? s);
+      await abrirCalificar(
+        context,
+        cubit.state.solicitud ?? s,
+        reemplazar: true,
+      );
     }
   }
 

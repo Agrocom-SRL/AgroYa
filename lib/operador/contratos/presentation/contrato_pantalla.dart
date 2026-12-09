@@ -61,7 +61,8 @@ class _ContratoPantallaState extends State<ContratoPantalla> {
 
   /// Si el trabajo ya terminó y el servidor deja calificar al cliente, abre
   /// la calificación (una sola vez, solo si esta es la ruta visible: no
-  /// encima de un diálogo ni de otra pantalla). «Atrás» deja en el trabajo.
+  /// encima de un diálogo ni de otra pantalla). La calificación reemplaza al
+  /// trabajo (no se apilan); «atrás» vuelve a la lista.
   void _ofrecerCalificar() {
     if (!mounted || _calificacionOfrecida) return;
     if (_contrato.estado != EstadoContrato.finalizado ||
@@ -71,12 +72,10 @@ class _ContratoPantallaState extends State<ContratoPantalla> {
     if (ModalRoute.of(context)?.isCurrent != true) return;
     _calificacionOfrecida = true;
     unawaited(
-      Navigator.of(context).push<void>(
+      Navigator.of(context).pushReplacement<void, void>(
         MaterialPageRoute<void>(
-          builder: (_) => CalificarClientePantalla(
-            solicitudId: _acciones.solicitudId,
-            alCalificar: _acciones.calificacionRegistrada,
-          ),
+          builder: (_) =>
+              CalificarClientePantalla(solicitudId: _acciones.solicitudId),
         ),
       ),
     );

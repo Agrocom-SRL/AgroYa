@@ -6,6 +6,7 @@
 import 'package:agroya/nucleo/reclamos/presentation/reclamo_pantalla.dart';
 import 'package:agroya/operador/calificar_cliente/presentation/calificar_cliente_pantalla.dart';
 import 'package:agroya/operador/calificar_cliente/data/calificar_cliente_demo.dart';
+import 'package:agroya/operador/contratos/domain/contrato.dart';
 import 'package:agroya/operador/contratos/presentation/contrato_pantalla.dart';
 import 'package:agroya/operador/negociacion/presentation/solicitud_detalle_pantalla.dart';
 import 'package:agroya/nucleo/ui/componentes/boton_primario_campo.dart';
@@ -28,10 +29,33 @@ void main() {
     }
   }
 
-  Future<void> abrir(WidgetTester tester, int id) async {
-    final elegido = (await entorno.contratosDemo.listar()).firstWhere(
+  /// Con [sinCalificar], el servidor no ofrece calificar (ya calificado o
+  /// plazo vencido): el trabajo terminado se queda en su pantalla. Si no, un
+  /// trabajo terminado y calificable abre la calificación en su lugar.
+  Future<void> abrir(
+    WidgetTester tester,
+    int id, {
+    bool sinCalificar = false,
+  }) async {
+    var elegido = (await entorno.contratosDemo.listar()).firstWhere(
       (c) => c.id == id,
     );
+    if (sinCalificar) {
+      // El mismo trabajo, pero el servidor ya no deja calificar.
+      elegido = Contrato(
+        id: elegido.id,
+        estado: elegido.estado,
+        hectareas: elegido.hectareas,
+        tipoAplicacion: elegido.tipoAplicacion,
+        cultivo: elegido.cultivo,
+        ventanaDesde: elegido.ventanaDesde,
+        ventanaHasta: elegido.ventanaHasta,
+        terreno: elegido.terreno,
+        precioHaAcordado: elegido.precioHaAcordado,
+        contactoNombre: elegido.contactoNombre,
+        contactoTelefono: elegido.contactoTelefono,
+      );
+    }
     await montar(
       tester,
       ContratoPantalla(contrato: elegido),
@@ -39,12 +63,7 @@ void main() {
       envolverEnScaffold: false,
     );
     await esperar(tester);
-    // Terminado y por calificar: la calificación se abre sola; se vuelve al
-    // trabajo.
-    if (find.byType(CalificarClientePantalla).evaluate().isNotEmpty) {
-      Navigator.of(tester.element(find.byType(CalificarClientePantalla))).pop();
-      await tester.pumpAndSettle(const Duration(milliseconds: 500));
-    }
+    await tester.pumpAndSettle(const Duration(milliseconds: 500));
   }
 
   Future<void> alInicio(WidgetTester tester) async {
@@ -153,9 +172,9 @@ void main() {
         entorno.dependencias.contratos.calificarCliente as CalificarClienteDemo;
 
     Future<void> abrirPantalla(WidgetTester tester) async {
+      // Terminado y calificable: la calificación reemplaza al trabajo.
       await abrir(tester, 8);
-      await tester.tap(find.byKey(const ValueKey('calificar-cliente')));
-      await tester.pumpAndSettle(const Duration(milliseconds: 500));
+      expect(find.byType(CalificarClientePantalla), findsOneWidget);
     }
 
     Future<void> enviar(WidgetTester tester) async {
@@ -165,12 +184,20 @@ void main() {
       await tester.pumpAndSettle(const Duration(milliseconds: 500));
     }
 
-    testWidgets('un contrato finalizado ofrece calificar y no rescindir', (
+    testWidgets('un contrato finalizado y calificable abre la calificación '
+        'en lugar del trabajo', (tester) async {
+      await abrir(tester, 8);
+      expect(find.byType(CalificarClientePantalla), findsOneWidget);
+      expect(find.byType(ContratoPantalla, skipOffstage: false), findsNothing);
+    });
+
+    testWidgets('un contrato finalizado sin calificar no ofrece rescindir', (
       tester,
     ) async {
-      await abrir(tester, 8);
+      await abrir(tester, 8, sinCalificar: true);
+      expect(find.byType(CalificarClientePantalla), findsNothing);
       expect(find.text('Trabajo finalizado'), findsOneWidget);
-      expect(find.byKey(const ValueKey('calificar-cliente')), findsOneWidget);
+      expect(find.byKey(const ValueKey('calificar-cliente')), findsNothing);
       expect(find.byKey(const ValueKey('rescindir-contrato')), findsNothing);
       expect(find.byKey(const ValueKey('pasar-en-trabajo')), findsNothing);
     });
@@ -226,10 +253,8 @@ void main() {
         find.text('Gracias. Tu calificación quedó registrada.'),
         findsOneWidget,
       );
-      // Al volver, el contrato ya no ofrece calificar.
-      Navigator.of(tester.element(find.byType(Scaffold).last)).pop();
-      await tester.pumpAndSettle();
-      expect(find.byKey(const ValueKey('calificar-cliente')), findsNothing);
+      // Ya calificado, no se puede enviar otra vez.
+      expect(find.byKey(const ValueKey('enviar-calificacion')), findsNothing);
     });
 
     testWidgets('sin red avisa y deja reintentar', (tester) async {
@@ -249,7 +274,7 @@ void main() {
   group('Reclamo desde el trabajo', () {
     testWidgets('un trabajo terminado ofrece reclamar con los motivos del '
         'proveedor', (tester) async {
-      await abrir(tester, 8);
+      await abrir(tester, 8, sinCalificar: true);
       final entrada = find.byKey(const ValueKey('reclamo-entrada'));
       await irA(tester, entrada);
       expect(find.text('Hacer un reclamo'), findsOneWidget);

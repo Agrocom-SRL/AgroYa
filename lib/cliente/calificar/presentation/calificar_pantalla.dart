@@ -10,20 +10,28 @@ import '../domain/calificacion_repositorio.dart';
 /// Abre la página para calificar al proveedor de [servicio], la misma que usa
 /// el operador para calificar al cliente. Devuelve `true` si la calificación
 /// quedó registrada (ahora o antes).
-Future<bool> abrirCalificar(BuildContext context, Solicitud servicio) async {
+///
+/// Con [reemplazar] la página sustituye a la pantalla desde la que se abre
+/// (el trabajo terminado), sin apilar dos pantallas; «atrás» vuelve a la
+/// anterior. Esa pantalla ya no existe al volver: no se le debe pedir nada.
+Future<bool> abrirCalificar(
+  BuildContext context,
+  Solicitud servicio, {
+  bool reemplazar = false,
+}) async {
   final l10n = AppLocalizations.of(context);
   final mensajero = ScaffoldMessenger.of(context);
   final repositorio = context.read<CalificacionRepositorio>();
   var registrada = false;
-  await Navigator.of(context).push<void>(
-    MaterialPageRoute<void>(
-      builder: (_) => CalificarPagina(
-        fuente: FuenteProveedor(repositorio, servicio.id),
-        titulo: l10n.seguimientoCalificarOperador,
-        alCalificar: () => registrada = true,
-      ),
+  final navegador = Navigator.of(context);
+  final ruta = MaterialPageRoute<void>(
+    builder: (_) => CalificarPagina(
+      fuente: FuenteProveedor(repositorio, servicio.id),
+      titulo: l10n.seguimientoCalificarOperador,
+      alCalificar: () => registrada = true,
     ),
   );
+  await (reemplazar ? navegador.pushReplacement(ruta) : navegador.push(ruta));
   if (registrada) {
     mensajero.showSnackBar(
       SnackBar(content: Text(l10n.calificarGraciasPorCalificarServicio)),
