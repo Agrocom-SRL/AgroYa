@@ -401,6 +401,9 @@ class NegociacionCubit extends Cubit<NegociacionEstado> {
       _clave = null;
       if (isClosed) return;
       emit(state.copiarCon(enviando: false, enviado: () => resultado));
+      // Aceptar la oferta del cliente adjudica: la pantalla pasa al trabajo
+      // sin esperar al aviso en vivo (que llega a la otra parte).
+      if (resultado == 'adjudicada' && await _irAlTrabajo()) return;
       // Con lo que respondió el servidor se redibuja la conversación.
       await _recargarRondas();
     } on SinConexion {
@@ -419,6 +422,23 @@ class NegociacionCubit extends Cubit<NegociacionEstado> {
       if (isClosed) return;
       emit(state.copiarCon(enviando: false, mensaje: () => _explicar(e)));
     }
+  }
+
+  /// Busca el trabajo recién adjudicado y, si ya existe, deja la fase en
+  /// `trabajo` (la pantalla navega una sola vez; los avisos en vivo
+  /// posteriores no recargan porque la fase ya no es `lista`). Devuelve
+  /// `false` si no lo encontró: se recarga la negociación como siempre.
+  Future<bool> _irAlTrabajo() async {
+    Contrato? trabajo;
+    try {
+      trabajo = await _contratos?.trabajoPorSolicitud(solicitudId);
+    } on FallaMarketplace {
+      trabajo = null;
+    }
+    if (isClosed) return true;
+    if (trabajo == null) return false;
+    emit(state.copiarCon(fase: FaseNegociacion.trabajo, trabajo: trabajo));
+    return true;
   }
 
   Future<void> _recargarRondas() async {
