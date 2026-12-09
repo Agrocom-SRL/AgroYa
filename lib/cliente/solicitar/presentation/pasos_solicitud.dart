@@ -14,6 +14,8 @@ import '../../../nucleo/ui/imagenes_campo.dart';
 import '../../../nucleo/ui/paleta_campo.dart';
 import '../../../nucleo/ui/tipografia_campo.dart';
 import '../../../nucleo/ui/tokens_campo.dart';
+import '../../cultivos/domain/cultivo_sugerido.dart';
+import '../../cultivos/presentation/texto_de_categoria.dart';
 import '../domain/reglas_solicitud.dart';
 import '../domain/solicitud_repositorio.dart'
     show CatalogoProductos, MotivoUrgencia, TipoProducto, TipoTerreno;
@@ -295,22 +297,42 @@ class _PasoAplicacionState extends State<PasoAplicacion> {
         if (sinCultivo) ...[
           _entreBloques,
           _Etiqueta(l10n.solicitarCultivo),
-          Wrap(
-            spacing: EspaciadoCampo.s,
-            runSpacing: EspaciadoCampo.s,
-            children: [
-              for (final c in e.cultivos)
-                OpcionSeleccionableCampo(
-                  key: ValueKey('cultivo-$c'),
-                  etiqueta: c,
-                  seleccionada: c == e.cultivo,
-                  onTap: () {
-                    HapticaCampo.seleccion();
-                    cubit.elegirCultivo(c);
-                  },
+          for (final (categoria, cultivos) in agruparPorCategoria(
+            e.cultivos,
+          )) ...[
+            if (agruparPorCategoria(e.cultivos).length > 1)
+              Padding(
+                padding: const EdgeInsets.only(
+                  top: EspaciadoCampo.s,
+                  bottom: EspaciadoCampo.s,
                 ),
-            ],
-          ),
+                child: Semantics(
+                  header: true,
+                  child: Text(
+                    textoDeCategoria(l10n, categoria),
+                    style: TipografiaCampo.etiqueta.copyWith(
+                      color: context.paleta.textoSecundario,
+                    ),
+                  ),
+                ),
+              ),
+            Wrap(
+              spacing: EspaciadoCampo.s,
+              runSpacing: EspaciadoCampo.s,
+              children: [
+                for (final c in cultivos)
+                  OpcionSeleccionableCampo(
+                    key: ValueKey('cultivo-${c.nombre}'),
+                    etiqueta: c.nombre,
+                    seleccionada: c.nombre == e.cultivo,
+                    onTap: () {
+                      HapticaCampo.seleccion();
+                      cubit.elegirCultivo(c.nombre);
+                    },
+                  ),
+              ],
+            ),
+          ],
         ],
         _entreBloques,
         _Caja(

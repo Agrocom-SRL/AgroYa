@@ -22,7 +22,10 @@ CultivosControlado _repo() => CultivosControlado(
     propiedadDe('3', 'Soya', '30', nombre: 'Rincón Norte'),
     propiedadDe('4', '', '10', nombre: 'Sin sembrar'),
   ],
-  catalogo: ['Soya', 'Sorgo', 'Sésamo', 'Trigo'],
+  catalogo: catalogoDe(
+    ['Soya', 'Sorgo', 'Sésamo', 'Trigo'],
+    pasturas: ['Pasto', 'Potrero'],
+  ),
 );
 
 Future<void> _abrir(

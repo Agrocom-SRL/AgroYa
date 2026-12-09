@@ -183,7 +183,7 @@ void main() {
 
     testWidgets('sugiere los del catálogo mientras escribe y al tocar uno '
         'lo completa', (tester) async {
-      final repo = _repo()..catalogo = ['Soya', 'Sorgo', 'Trigo'];
+      final repo = _repo()..catalogo = catalogoDe(['Soya', 'Sorgo', 'Trigo']);
       await _abrir(tester, repo);
       await tester.tap(find.byKey(const ValueKey('cultivos-agregar')));
       await asentarCultivos(tester);
@@ -349,19 +349,16 @@ void main() {
     for (final escala in [1.0, 2.0]) {
       testWidgets('lista, detalle y formularios a 360x640 al '
           '${(escala * 100).round()} %', (tester) async {
-        final repo = CultivosControlado(
-          [
-            propiedadDe(
-              '1',
-              'Soya',
-              '120',
-              nombre: 'Hacienda La Cañada del Norte, lote grande',
-            ),
-            propiedadDe('2', 'Maíz amarillo duro de invierno', '85.5'),
-            propiedadDe('3', '', '30', nombre: 'Rincón Norte'),
-          ],
-          catalogo: ['Soya', 'Sorgo', 'Sésamo', 'Caña de azúcar'],
-        );
+        final repo = CultivosControlado([
+          propiedadDe(
+            '1',
+            'Soya',
+            '120',
+            nombre: 'Hacienda La Cañada del Norte, lote grande',
+          ),
+          propiedadDe('2', 'Maíz amarillo duro de invierno', '85.5'),
+          propiedadDe('3', '', '30', nombre: 'Rincón Norte'),
+        ], catalogo: catalogoDe(['Soya', 'Sorgo', 'Sésamo', 'Caña de azúcar']));
         await _abrir(tester, repo, escala: escala);
         expect(tester.takeException(), isNull);
         await tester.tap(find.text('Soya'));

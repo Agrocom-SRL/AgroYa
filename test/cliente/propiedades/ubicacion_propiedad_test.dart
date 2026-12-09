@@ -4,6 +4,7 @@
 
 import 'dart:async';
 
+import 'package:agroya/cliente/cultivos/domain/cultivo_sugerido.dart';
 import 'package:agroya/cliente/propiedades/domain/propiedad.dart';
 import 'package:agroya/cliente/propiedades/presentation/nueva_propiedad_cubit.dart';
 import 'package:agroya/cliente/solicitar/domain/solicitud_repositorio.dart';
@@ -23,7 +24,7 @@ NuevaPropiedadCubit _formulario({
   Future<Propiedad> Function(PropiedadNueva)? guardar,
   Propiedad? editar,
 }) => NuevaPropiedadCubit(
-  cultivos: () async => const ['Soya'],
+  cultivos: () async => const [CultivoSugerido('Soya')],
   ubicaciones: ubicaciones ?? () async => CatalogoUbicaciones.demo,
   inicial: _inicio,
   ubicacionMarcada: 'Ubicación marcada',

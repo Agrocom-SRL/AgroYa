@@ -2234,6 +2234,18 @@ abstract class AppLocalizations {
   /// **'Sugerencias'**
   String get cultivosSugerencias;
 
+  /// No description provided for @cultivosSeccionCultivos.
+  ///
+  /// In es, this message translates to:
+  /// **'Cultivos'**
+  String get cultivosSeccionCultivos;
+
+  /// No description provided for @cultivosSeccionPasturas.
+  ///
+  /// In es, this message translates to:
+  /// **'Pastos y potreros'**
+  String get cultivosSeccionPasturas;
+
   /// No description provided for @cultivosGuardar.
   ///
   /// In es, this message translates to:

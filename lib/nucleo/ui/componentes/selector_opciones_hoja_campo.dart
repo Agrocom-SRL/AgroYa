@@ -18,6 +18,7 @@ class OpcionHojaCampo<T> {
     this.subtitulo,
     this.icono,
     this.miniatura,
+    this.seccion,
   });
 
   final T valor;
@@ -28,6 +29,11 @@ class OpcionHojaCampo<T> {
   /// Imagen de la opción (`MiniaturaCultivoCampo`): con ella, las opciones
   /// van en filas `FilaSeleccionableCampo` con la miniatura a la izquierda.
   final Widget? miniatura;
+
+  /// Título de la sección a la que pertenece. Se dibuja un rótulo (con
+  /// semántica de encabezado) cada vez que cambia respecto de la opción
+  /// anterior; sin él, la lista va corrida como siempre.
+  final String? seccion;
 }
 
 /// Abre una hoja inferior con una lista de opciones de elección única —
@@ -60,9 +66,25 @@ Future<T?> mostrarSelectorOpcionesCampo<T>({
             style: TipografiaCampo.tituloSeccion.copyWith(color: paleta.texto),
           ),
           const SizedBox(height: EspaciadoCampo.m),
-          for (final (i, opcion) in opciones.indexed)
-            if (conMiniatura) ...[
-              if (i > 0) const SizedBox(height: EspaciadoCampo.s),
+          for (final (i, opcion) in opciones.indexed) ...[
+            if (opcion.seccion != null &&
+                (i == 0 || opciones[i - 1].seccion != opcion.seccion)) ...[
+              if (i > 0) const SizedBox(height: EspaciadoCampo.m),
+              Semantics(
+                header: true,
+                child: Padding(
+                  padding: const EdgeInsets.only(bottom: EspaciadoCampo.s),
+                  child: Text(
+                    opcion.seccion!,
+                    style: TipografiaCampo.etiqueta.copyWith(
+                      color: paleta.textoSecundario,
+                    ),
+                  ),
+                ),
+              ),
+            ] else if (conMiniatura && i > 0)
+              const SizedBox(height: EspaciadoCampo.s),
+            if (conMiniatura)
               FilaSeleccionableCampo(
                 titulo: opcion.texto,
                 detalle: opcion.subtitulo,
@@ -70,13 +92,14 @@ Future<T?> mostrarSelectorOpcionesCampo<T>({
                 icono: opcion.icono,
                 seleccionada: opcion.valor == seleccionado,
                 onTap: () => Navigator.of(context).pop(opcion.valor),
-              ),
-            ] else
+              )
+            else
               _FilaOpcion<T>(
                 opcion: opcion,
                 elegida: opcion.valor == seleccionado,
                 onTap: () => Navigator.of(context).pop(opcion.valor),
               ),
+          ],
         ],
       );
     },

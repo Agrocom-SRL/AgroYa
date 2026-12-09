@@ -30,7 +30,7 @@ void main() {
       expect(cubit.state.carga, CargaSolicitud.lista);
       expect(cubit.state.lotes, hasLength(7));
       expect(cubit.state.productos, isNotEmpty);
-      expect(cubit.state.cultivos, contains('Soya'));
+      expect(cubit.state.cultivos.map((c) => c.nombre), contains('Soya'));
       expect(cubit.state.fechas.first, DateTime(2026, 11, 24));
       expect(cubit.state.puedeAvanzar, isFalse);
     },

@@ -6,11 +6,15 @@ import '../../../l10n/app_localizations.dart';
 import '../../../nucleo/marketplace/ui/campo_formulario_marketplace.dart';
 import '../../../nucleo/marketplace/ui/marketplace_ui.dart';
 import '../../../nucleo/ui/componentes/componentes_campo.dart';
+import '../../../nucleo/ui/paleta_campo.dart';
+import '../../../nucleo/ui/tipografia_campo.dart';
 import '../../../nucleo/ui/tokens_campo.dart';
 import '../../../nucleo/ui/transiciones_campo.dart';
 import '../../propiedades/domain/propiedad.dart';
+import '../domain/cultivo_sugerido.dart';
 import '../domain/cultivos_repositorio.dart';
 import 'cultivos_cubit.dart';
+import 'texto_de_categoria.dart';
 
 /// Abre el formulario de cultivo sobre el [CultivosCubit] de la página:
 /// con [propiedadId] cambia o quita el cultivo de esa propiedad; sin él, el
@@ -246,36 +250,65 @@ class _CultivoFormularioPantallaState extends State<CultivoFormularioPantalla> {
   }
 
   /// Los cultivos del catálogo que coinciden con lo escrito, como opciones
-  /// para tocar (autocompletar); lo escrito a mano también vale.
-  List<Widget> _sugerencias(AppLocalizations t, List<String> catalogo) {
+  /// para tocar (autocompletar); lo escrito a mano también vale. Los pastos
+  /// y potreros van después, bajo su propio rótulo.
+  List<Widget> _sugerencias(
+    AppLocalizations t,
+    List<CultivoSugerido> catalogo,
+  ) {
     final escrito = _cultivo.text.trim().toLowerCase();
     final coinciden = [
       for (final c in catalogo)
-        if (c.toLowerCase() != escrito &&
-            (escrito.isEmpty || c.toLowerCase().contains(escrito)))
+        if (c.nombre.toLowerCase() != escrito &&
+            (escrito.isEmpty || c.nombre.toLowerCase().contains(escrito)))
           c,
     ].take(8).toList();
     if (coinciden.isEmpty) return const [];
+    final grupos = agruparPorCategoria(coinciden);
+    final paleta = context.paleta;
     return [
       const SizedBox(height: EspaciadoCampo.m),
       Semantics(
         container: true,
         label: t.cultivosSugerencias,
-        child: Wrap(
+        child: Column(
           key: const ValueKey('cultivo-sugerencias'),
-          spacing: EspaciadoCampo.s,
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            for (final c in coinciden)
-              ChipCompactoCampo(
-                etiqueta: c,
-                seleccionado: false,
-                alTocar: () => setState(() {
-                  _cultivo.value = TextEditingValue(
-                    text: c,
-                    selection: TextSelection.collapsed(offset: c.length),
-                  );
-                }),
+            for (final (i, (categoria, cultivos)) in grupos.indexed) ...[
+              if (i > 0) const SizedBox(height: EspaciadoCampo.m),
+              if (grupos.length > 1)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: EspaciadoCampo.s),
+                  child: Semantics(
+                    header: true,
+                    child: Text(
+                      textoDeCategoria(t, categoria),
+                      style: TipografiaCampo.etiqueta.copyWith(
+                        color: paleta.textoSecundario,
+                      ),
+                    ),
+                  ),
+                ),
+              Wrap(
+                spacing: EspaciadoCampo.s,
+                children: [
+                  for (final c in cultivos)
+                    ChipCompactoCampo(
+                      etiqueta: c.nombre,
+                      seleccionado: false,
+                      alTocar: () => setState(() {
+                        _cultivo.value = TextEditingValue(
+                          text: c.nombre,
+                          selection: TextSelection.collapsed(
+                            offset: c.nombre.length,
+                          ),
+                        );
+                      }),
+                    ),
+                ],
               ),
+            ],
           ],
         ),
       ),

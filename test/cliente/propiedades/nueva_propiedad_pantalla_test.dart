@@ -433,12 +433,16 @@ void main() {
     await _aDatos(tester);
     await tester.tap(_selectorCultivo);
     await tester.pumpAndSettle();
-    expect(find.byType(FilaSeleccionableCampo), findsNWidgets(7));
-    expect(find.byType(MiniaturaCultivoCampo), findsNWidgets(7));
-    // Sin foto propia (Girasol, Sorgo, Arroz, Caña) va el ícono.
+    expect(find.byType(FilaSeleccionableCampo), findsNWidgets(9));
+    expect(find.byType(MiniaturaCultivoCampo), findsNWidgets(9));
+    // Dos secciones: cultivos y pastos y potreros.
+    expect(find.text('Cultivos'), findsOneWidget);
+    expect(find.text('Pastos y potreros'), findsOneWidget);
+    // Sin foto propia (Girasol, Sorgo, Arroz, Caña, Pasto, Potrero) va el
+    // ícono.
     expect(
       find.byKey(const ValueKey('miniatura-cultivo-icono')),
-      findsNWidgets(4),
+      findsNWidgets(6),
     );
     await tester.tap(find.text('Soya').last);
     await tester.pumpAndSettle();
