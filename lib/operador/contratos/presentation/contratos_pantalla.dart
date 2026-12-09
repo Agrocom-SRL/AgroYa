@@ -11,6 +11,7 @@ import 'package:agroya/nucleo/ui/paleta_campo.dart';
 import 'package:agroya/nucleo/ui/tokens_campo.dart';
 import 'package:agroya/nucleo/ui/transiciones_campo.dart';
 import 'package:agroya/nucleo/marketplace/ui/marketplace_ui.dart';
+import 'package:agroya/operador/calificar_cliente/presentation/calificar_cliente_pantalla.dart';
 import 'package:agroya/operador/negociacion/presentation/refresco_por_bus.dart';
 import 'package:agroya/operador/contratos/di/dependencias_contratos.dart';
 import 'package:agroya/operador/contratos/domain/contrato.dart';
@@ -278,7 +279,9 @@ class TarjetaContrato extends StatelessWidget {
     final (tono, icono) = estiloEstado(s.estado);
     final hectareas = FormatoMarketplace.hectareas(s.hectareas);
     final precio = s.precioHaAcordado;
-    final Widget? pie = precio == null
+    // Lo dice el servidor (`puede_calificar_cliente`): la app no cuenta el plazo.
+    final puedeCalificar = s.puedeCalificarCliente;
+    final Widget? cifras = precio == null
         ? null
         : GrupoStatsCampo(
             children: [
@@ -292,6 +295,22 @@ class TarjetaContrato extends StatelessWidget {
                 valor: FormatoMarketplace.bsNumero(precio * s.hectareas),
                 unidad: 'Bs',
                 destacado: true,
+              ),
+            ],
+          );
+    final Widget? pie = !puedeCalificar
+        ? cifras
+        : Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ?cifras,
+              if (cifras != null) const SizedBox(height: EspaciadoCampo.m),
+              BotonPrimarioCampo(
+                key: const ValueKey('tarjeta-calificar'),
+                texto: l10n.inicioCalificar,
+                anchoCompleto: true,
+                onPressed: () => _calificar(context),
               ),
             ],
           );
@@ -323,7 +342,11 @@ class TarjetaContrato extends StatelessWidget {
       onTap: () async {
         final cubit = context.read<ContratosCubit>();
         await Navigator.of(context).push(
-          TransicionesCampo.detalle<void>((_) => ContratoPantalla(contrato: s)),
+          // Tocar la tarjeta abre el trabajo sin saltar a calificar: la
+          // calificación se ofrece con su propio botón.
+          TransicionesCampo.detalle<void>(
+            (_) => ContratoPantalla(contrato: s, calificacionOfrecida: true),
+          ),
         );
         // Pudo rescindirse o calificarse desde el detalle.
         if (!cubit.isClosed) unawaited(cubit.actualizar());
@@ -335,5 +358,27 @@ class TarjetaContrato extends StatelessWidget {
         '',
       ),
     );
+  }
+
+  /// Abre la calificación del cliente; «Ver el trabajo» lleva al trabajo sin
+  /// volver a ofrecerla.
+  Future<void> _calificar(BuildContext context) async {
+    final cubit = context.read<ContratosCubit>();
+    await Navigator.of(context).push(
+      TransicionesCampo.detalle<void>(
+        (contextoPagina) => CalificarClientePantalla(
+          solicitudId: contrato.id,
+          alVerTrabajo: () => Navigator.of(contextoPagina).pushReplacement(
+            MaterialPageRoute<void>(
+              builder: (_) => ContratoPantalla(
+                contrato: contrato,
+                calificacionOfrecida: true,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    if (!cubit.isClosed) unawaited(cubit.actualizar());
   }
 }
