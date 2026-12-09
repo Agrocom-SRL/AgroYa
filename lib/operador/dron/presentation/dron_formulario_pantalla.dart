@@ -169,7 +169,6 @@ class _FormularioState extends State<_Formulario> {
             pie: BotonPrimarioCampo(
               key: const Key('dron-listo'),
               texto: l10n.proveedorDronListo,
-              tono: PaginaPerfilCampo.tonoPrincipal(context),
               onPressed: () => Navigator.of(context).pop(true),
             ),
           );
@@ -193,7 +192,6 @@ class _FormularioState extends State<_Formulario> {
             pie: BotonPrimarioCampo(
               key: const Key('dron-enviar'),
               texto: textoBoton,
-              tono: PaginaPerfilCampo.tonoPrincipal(context),
               anchoCompleto: true,
               onPressed: estado.enviando || estado.cargando
                   ? null

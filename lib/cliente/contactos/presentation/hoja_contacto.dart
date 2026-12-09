@@ -186,7 +186,6 @@ class _HojaContactoState extends State<HojaContacto> {
             BotonPrincipalMarketplace(
               key: const ValueKey('contacto-guardar'),
               texto: t.contactosGuardar,
-              tono: PaginaPerfilCampo.tonoPrincipal(context),
               enviando: _enviando,
               textoEnviando: t.envioGuardando,
               onPressed: _guardar,

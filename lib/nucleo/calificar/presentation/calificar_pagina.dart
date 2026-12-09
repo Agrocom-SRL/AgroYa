@@ -113,7 +113,6 @@ class _VistaState extends State<_Vista> {
       cuerpo = _Formulario(estado: estado, comentario: _comentario);
       final enviar = BotonPrimarioCampo(
         key: const Key('enviar-calificacion'),
-        tono: PaginaPerfilCampo.tonoPrincipal(context),
         texto: estado.fallaEnvio == null
             ? t.contratoCalificarEnviar
             : t.contratoCalificarReintentar,

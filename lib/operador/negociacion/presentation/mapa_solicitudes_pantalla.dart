@@ -487,7 +487,6 @@ class _AccionElegida extends StatelessWidget {
       texto: ofertable
           ? l10n.operadorMercadoVerYOfertar
           : l10n.operadorMercadoVerSolicitud,
-      tono: ofertable ? TonoBotonCampo.accion : TonoBotonCampo.marca,
       alto: ladoTactilOperador(context),
       onPressed: alAbrir,
     );

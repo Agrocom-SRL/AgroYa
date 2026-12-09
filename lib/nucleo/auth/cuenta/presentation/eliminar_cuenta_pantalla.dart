@@ -536,7 +536,6 @@ class _Solicitada extends StatelessWidget {
           key: const Key('eliminar-entendido'),
           texto: l10n.cuentaEntendido,
           alto: ObjetivoTactilCampo.guantes,
-          tono: PaginaPerfilCampo.tonoPrincipal(context),
           onPressed: () {
             // La sesión ya no vale: se cierra y se vuelve al ingreso.
             Navigator.of(context).popUntil((r) => r.isFirst);
@@ -571,7 +570,6 @@ class VistaCuentaConservada extends StatelessWidget {
           key: const Key('conservada-listo'),
           texto: l10n.cuentaListo,
           alto: ObjetivoTactilCampo.guantes,
-          tono: PaginaPerfilCampo.tonoPrincipal(context),
           onPressed: alListo,
         ),
       ],

@@ -629,7 +629,6 @@ class _Pie extends StatelessWidget {
                 ? l10n.proveedorNegociacionVerMisOfertas
                 : l10n.proveedorNegociacionVolver,
             alto: alto,
-            tono: TonoBotonCampo.marca,
             onPressed: () => Navigator.of(context).maybePop(),
           ),
           if (estado.esperaAlCliente && estado.ofertaMia != null) ...[

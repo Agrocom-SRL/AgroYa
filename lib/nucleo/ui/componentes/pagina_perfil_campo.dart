@@ -69,7 +69,7 @@ abstract final class EscalaPaginaCampo {
 /// cabecera (6,4:1 en el oscuro) no se usa en el operador.
 ///
 /// [pie] es la acción principal, anclada abajo en la zona del pulgar
-/// (un [BotonPrimarioCampo] con [tonoPrincipal]); sin acción principal,
+/// (un [BotonPrimarioCampo], ámbar como en toda la app); sin acción principal,
 /// no hay pie. El cuerpo se centra con un ancho máximo de lectura en
 /// tableta. Sin [conVolver] no hay flecha (una pantalla que es puerta de
 /// la app, como la cuenta en eliminación).
@@ -110,13 +110,6 @@ class PaginaPerfilCampo extends StatelessWidget {
 
   /// Ancho máximo del cuerpo en tableta.
   static const double anchoMaximo = 560;
-
-  /// Tono del botón principal de estas páginas: verde de marca en los dos
-  /// flavors (el ámbar queda para el CTA del marketplace, regla 60/30/10).
-  /// En el operador el verde es su acento AAA: blanco sobre `#155535` en el
-  /// claro (8,8:1) y negro sobre `#8EE08F` en el oscuro.
-  static TonoBotonCampo tonoPrincipal(BuildContext context) =>
-      TonoBotonCampo.marca;
 
   /// Escala de texto de la cabecera para que ninguna palabra del [titulo] se
   /// parta: con el texto muy ampliado («Disponibilidad» al 200 % en un

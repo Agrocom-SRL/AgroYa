@@ -155,7 +155,6 @@ class _CultivoFormularioPantallaState extends State<CultivoFormularioPantalla> {
                   key: const ValueKey('cultivo-guardar'),
                   texto: t.cultivosGuardar,
                   textoEnviando: t.cultivosGuardando,
-                  tono: PaginaPerfilCampo.tonoPrincipal(context),
                   anchoCompleto: true,
                   enviando: estado.enviando,
                   onPressed: propiedad != null && cambia ? _guardar : null,

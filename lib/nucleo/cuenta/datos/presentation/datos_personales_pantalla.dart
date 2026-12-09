@@ -243,7 +243,6 @@ class _FormularioState extends State<_Formulario> {
       ),
       pie: BotonPrimarioCampo(
         key: const Key('datos-guardar'),
-        tono: PaginaPerfilCampo.tonoPrincipal(context),
         texto: t.datosPersonalesGuardar,
         enviando: widget.guardando,
         textoEnviando: t.envioGuardando,
@@ -298,7 +297,6 @@ class _SoloLectura extends StatelessWidget {
       ),
       pie: BotonPrimarioCampo(
         key: const Key('datos-solicitar-cambio'),
-        tono: PaginaPerfilCampo.tonoPrincipal(context),
         texto: t.datosPersonalesSolicitar,
         onPressed: abierta
             ? null

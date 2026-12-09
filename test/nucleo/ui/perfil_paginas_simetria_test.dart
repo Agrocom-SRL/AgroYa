@@ -81,7 +81,7 @@ void main() {
       }
     });
 
-    test('ninguna pinta ámbar ni un CTA sin el tono de la plantilla', () {
+    test('ninguna pinta ámbar por su cuenta', () {
       for (final ruta in [..._paginas, ..._piezas]) {
         final codigo = File(ruta).readAsStringSync();
         // Apariencia es la excepción: su vista previa enseña el 60/30/10 y
@@ -93,14 +93,6 @@ void main() {
                 'lib/nucleo/notificaciones/presentation/canales_pantalla.dart') {
           expect(codigo.contains('paleta.ambar'), isFalse, reason: ruta);
         }
-        // Todo botón principal declara su tono (el de la plantilla).
-        final botones = RegExp(
-          r'(BotonPrimarioCampo|BotonPrincipalMarketplace)\(',
-        ).allMatches(codigo).length;
-        final tonos = RegExp(
-          r'\btono: (PaginaPerfilCampo\.tonoPrincipal|widget\.tonoConfirmar)',
-        ).allMatches(codigo).length;
-        expect(tonos, botones, reason: ruta);
       }
     });
   });
@@ -312,57 +304,28 @@ void main() {
       }
     });
 
-    testWidgets('el pie lleva la acción y el tono es de marca en el cliente', (
+    testWidgets('el pie lleva la acción principal ámbar en el cliente', (
       tester,
     ) async {
-      late TonoBotonCampo tono;
       await tester.pumpWidget(
         _app(
-          Builder(
-            builder: (context) {
-              tono = PaginaPerfilCampo.tonoPrincipal(context);
-              return PaginaPerfilCampo(
-                titulo: 'Contraseña',
-                cuerpo: const SizedBox(),
-                pie: BotonPrimarioCampo(
-                  texto: 'Guardar',
-                  tono: tono,
-                  onPressed: () {},
-                ),
-              );
-            },
+          PaginaPerfilCampo(
+            titulo: 'Contraseña',
+            cuerpo: const SizedBox(),
+            pie: BotonPrimarioCampo(texto: 'Guardar', onPressed: () {}),
           ),
         ),
       );
-      expect(tono, TonoBotonCampo.marca);
       final boton = tester.widget<FilledButton>(find.byType(FilledButton));
       final paleta = PaletaCampo.claroCliente;
       expect(
         boton.style!.backgroundColor!.resolve(<WidgetState>{}),
-        paleta.acento,
+        paleta.ambar,
       );
       expect(
         boton.style!.foregroundColor!.resolve(<WidgetState>{}),
-        paleta.sobreAcento,
+        paleta.sobreAmbar,
       );
-    });
-
-    testWidgets('en el operador el tono principal también es de marca', (
-      tester,
-    ) async {
-      late TonoBotonCampo tono;
-      await tester.pumpWidget(
-        _app(
-          Builder(
-            builder: (context) {
-              tono = PaginaPerfilCampo.tonoPrincipal(context);
-              return const SizedBox();
-            },
-          ),
-          flavor: Flavor.operador,
-        ),
-      );
-      expect(tono, TonoBotonCampo.marca);
     });
   });
 

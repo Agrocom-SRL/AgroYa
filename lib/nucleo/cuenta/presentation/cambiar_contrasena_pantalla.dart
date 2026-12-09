@@ -146,7 +146,6 @@ class _PasoCanal extends StatelessWidget {
           ],
           accion: BotonPrimarioCampo(
             key: const Key('contrasena-enviar-codigo'),
-            tono: PaginaPerfilCampo.tonoPrincipal(context),
             texto: t.contrasenaEnviarCodigo,
             enviando: estado.enviando,
             onPressed: cubit.pedirCodigo,
@@ -346,7 +345,6 @@ class _PasoCodigoState extends State<_PasoCodigo> {
             ],
             accion: BotonPrimarioCampo(
               key: const Key('contrasena-guardar'),
-              tono: PaginaPerfilCampo.tonoPrincipal(context),
               texto: t.contrasenaGuardar,
               enviando: bloqueado,
               textoEnviando: t.envioGuardando,
@@ -376,7 +374,6 @@ class _PasoListo extends StatelessWidget {
       ],
       accion: BotonPrimarioCampo(
         key: const Key('contrasena-volver'),
-        tono: PaginaPerfilCampo.tonoPrincipal(context),
         texto: t.contrasenaVolverAjustes,
         onPressed: () => Navigator.of(context).pop(),
       ),

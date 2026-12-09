@@ -92,11 +92,7 @@ void main() {
             Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                BotonPrimarioCampo(
-                  texto: 'Guardar',
-                  tono: TonoBotonCampo.marca,
-                  onPressed: () {},
-                ),
+                BotonPrimarioCampo(texto: 'Guardar', onPressed: () {}),
                 BotonSecundarioCampo(texto: 'Otro', onPressed: () {}),
               ],
             ),

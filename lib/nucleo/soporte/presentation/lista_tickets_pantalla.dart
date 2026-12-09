@@ -63,7 +63,6 @@ class _Vista extends StatelessWidget {
       etiquetaVolver: t.componentesVolver,
       pie: BotonPrimarioCampo(
         key: const Key('soporte-lista-escribir'),
-        tono: PaginaPerfilCampo.tonoPrincipal(context),
         texto: t.soporteEscribir,
         icono: Icons.edit_outlined,
         onPressed: () => _abrir(context, const NuevoTicketPantalla()),

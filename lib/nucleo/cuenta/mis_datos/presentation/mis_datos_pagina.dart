@@ -115,7 +115,6 @@ class _Edicion extends StatelessWidget {
     if (permitida) {
       return BotonPrimarioCampo(
         key: const Key('mis-datos-editar'),
-        tono: PaginaPerfilCampo.tonoPrincipal(context),
         texto: AppLocalizations.of(context).misDatosEditarPerfil,
         onPressed: () => Navigator.of(context).push(
           MaterialPageRoute<void>(
@@ -178,7 +177,6 @@ class _EnEliminacion extends StatelessWidget {
       const SizedBox(height: PaginaPerfilCampo.separacion),
       BotonPrimarioCampo(
         key: const Key('mis-datos-eliminacion-salir'),
-        tono: PaginaPerfilCampo.tonoPrincipal(context),
         texto: salida,
         onPressed: () => Navigator.of(context).maybePop(),
       ),

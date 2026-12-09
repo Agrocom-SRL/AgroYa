@@ -123,7 +123,6 @@ class _VistaState extends State<_Vista> {
       if (!ticket.cerrado) {
         pie = BotonPrimarioCampo(
           key: const Key('soporte-responder'),
-          tono: PaginaPerfilCampo.tonoPrincipal(context),
           texto: t.soporteResponderEnviar,
           enviando: estado.accion == AccionTicket.responder,
           onPressed: estado.ocupado ? null : _responder,
@@ -131,7 +130,6 @@ class _VistaState extends State<_Vista> {
       } else if (ticket.puedeReabrir(ahora)) {
         pie = BotonPrimarioCampo(
           key: const Key('soporte-reabrir'),
-          tono: PaginaPerfilCampo.tonoPrincipal(context),
           texto: t.soporteReabrir,
           icono: Icons.lock_open_rounded,
           enviando: estado.accion == AccionTicket.reabrir,
