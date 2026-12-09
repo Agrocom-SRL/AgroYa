@@ -6,15 +6,11 @@ import 'package:agroya/nucleo/auth/cuenta/domain/cuenta_seguridad.dart';
 import 'package:agroya/nucleo/auth/cuenta/presentation/cuenta_en_eliminacion_pantalla.dart';
 import 'package:agroya/nucleo/auth/cuenta/presentation/recuperar_acceso_pantalla.dart';
 import 'package:agroya/nucleo/auth/presentation/bloqueo_biometrico_widgets.dart';
-import 'package:agroya/nucleo/ui/componentes/barra_acciones_campo.dart';
-import 'package:agroya/nucleo/ui/paleta_campo.dart';
-import 'package:agroya/nucleo/ui/tokens_campo.dart';
-import 'package:agroya/nucleo/marketplace/ui/boton_principal_marketplace.dart';
-import 'package:agroya/nucleo/marketplace/ui/campo_formulario_marketplace.dart';
+import 'package:agroya/nucleo/auth/presentation/pagina_ingreso.dart';
+import 'package:agroya/nucleo/ui/componentes/encabezado_de_marca.dart';
 import 'package:agroya/nucleo/marketplace/ui/marketplace_ui.dart';
 import 'package:agroya/operador/acceso/domain/acceso_proveedor.dart';
 import 'package:agroya/operador/acceso/presentation/acceso_cubit.dart';
-import 'package:agroya/operador/acceso/presentation/lienzo_acceso_operador.dart';
 import 'package:agroya/operador/acceso/presentation/portada_operador_pantalla.dart';
 import 'package:agroya/operador/acceso/presentation/registro_proveedor_pantalla.dart';
 
@@ -150,144 +146,41 @@ class _IngresoProveedorPantallaState extends State<IngresoProveedorPantalla> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final texto = Theme.of(context).textTheme;
-    final paleta = context.paleta;
     final e = widget.estado;
     final mensaje = e.mensaje;
-    final enlace = TextButton.styleFrom(
-      minimumSize: const Size(
-        ObjetivoTactilCampo.guantes,
-        ObjetivoTactilCampo.guantes,
+    return PaginaIngreso(
+      rol: RolApp.operador,
+      claves: const ClavesIngreso(
+        usuario: Key('ingreso-usuario'),
+        contrasena: Key('ingreso-contrasena'),
+        ingresar: Key('ingreso-entrar'),
+        recuperar: Key('ingreso-recuperar'),
+        registro: Key('ingreso-registro'),
       ),
-      foregroundColor: paleta.acentoTexto,
-    );
-    return LienzoAccesoOperador(
-      accion: BarraAccionesCampo(
-        principal: BotonPrincipalMarketplace(
-          key: const Key('ingreso-entrar'),
-          texto: l10n.proveedorAccesoEntrar,
-          alto: ObjetivoTactilCampo.guantes,
-          enviando: e.enviando,
-          textoEnviando: l10n.envioIngresando,
-          onPressed: e.enEspera ? null : _entrar,
-        ),
-      ),
-      child: Form(
-        key: _clave,
-        autovalidateMode: _intentado
-            ? AutovalidateMode.onUserInteraction
-            : AutovalidateMode.disabled,
-        child: AutofillGroup(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                l10n.proveedorAccesoEntraCuenta,
-                style: texto.headlineMedium,
-              ),
-              const SizedBox(height: EspaciadoCampo.s),
-              Text(
-                l10n.proveedorAccesoConUsuarioContrasena,
-                style: texto.bodyLarge?.copyWith(color: paleta.textoSecundario),
-              ),
-              const SizedBox(height: EspaciadoCampo.xl),
-              AnimatedSwitcher(
-                duration: MovimientoCampo.duracion(
-                  context,
-                  MovimientoCampo.media,
-                ),
-                switchInCurve: MovimientoCampo.entrada,
-                switchOutCurve: MovimientoCampo.salida,
-                child: mensaje == null
-                    ? const SizedBox(width: double.infinity)
-                    : Padding(
-                        key: ValueKey(mensaje),
-                        padding: const EdgeInsets.only(
-                          bottom: EspaciadoCampo.l,
-                        ),
-                        child: Semantics(
-                          liveRegion: true,
-                          child: AvisoMarketplace(
-                            mensaje: mensaje,
-                            tono: e.sinConexion || e.sesionVencida
-                                ? TonoAviso.alerta
-                                : TonoAviso.error,
-                            icono: e.sinConexion
-                                ? Icons.wifi_off_rounded
-                                : null,
-                          ),
-                        ),
-                      ),
-              ),
-              CampoFormularioMarketplace(
-                key: const Key('ingreso-usuario'),
-                etiqueta: l10n.proveedorAccesoUsuario,
-                controller: _usuario,
-                enabled: !e.enviando,
-                autofillHints: const [AutofillHints.username],
-                textInputAction: TextInputAction.next,
-                validator: (v) => (v ?? '').trim().isEmpty
-                    ? l10n.proveedorAccesoEscribeUsuario
-                    : null,
-              ),
-              const SizedBox(height: EspaciadoCampo.l),
-              CampoFormularioMarketplace(
-                key: const Key('ingreso-contrasena'),
-                etiqueta: l10n.proveedorAccesoContrasena,
-                controller: _contrasena,
-                enabled: !e.enviando,
-                obscureText: true,
-                keyboardType: TextInputType.visiblePassword,
-                autofillHints: const [AutofillHints.password],
-                textInputAction: TextInputAction.done,
-                onFieldSubmitted: (_) => _entrar(),
-                validator: (v) => (v ?? '').isEmpty
-                    ? l10n.proveedorAccesoEscribeContrasena
-                    : null,
-              ),
-              const SizedBox(height: EspaciadoCampo.xl),
-              Center(
-                child: TextButton(
-                  key: const Key('ingreso-recuperar'),
-                  style: enlace,
-                  onPressed: e.enviando ? null : _recuperarAcceso,
-                  child: Text(l10n.cuentaOlvideContrasena),
-                ),
-              ),
-              if (widget.permiteRegistro) ...[
-                const SizedBox(height: EspaciadoCampo.s),
-                Center(
-                  child: Wrap(
-                    alignment: WrapAlignment.center,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    children: [
-                      Text(
-                        l10n.accesoPrimeraVezAgroya,
-                        style: texto.bodyMedium?.copyWith(
-                          color: paleta.textoSecundario,
-                        ),
-                      ),
-                      TextButton(
-                        key: const Key('ingreso-registro'),
-                        style: enlace,
-                        onPressed: e.enviando
-                            ? null
-                            : () => abrirRegistro(context),
-                        child: Text(l10n.proveedorAccesoRegistrate),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-              if (widget.nota != null) ...[
-                const SizedBox(height: EspaciadoCampo.l),
-                AvisoMarketplace(mensaje: widget.nota!),
-              ],
-            ],
-          ),
-        ),
-      ),
+      formulario: _clave,
+      autovalidar: _intentado,
+      usuario: _usuario,
+      contrasena: _contrasena,
+      titulo: l10n.proveedorAccesoEntraCuenta,
+      subtitulo: l10n.proveedorAccesoConUsuarioContrasena,
+      etiquetaUsuario: l10n.proveedorAccesoUsuario,
+      etiquetaContrasena: l10n.proveedorAccesoContrasena,
+      validarUsuario: (v) =>
+          (v ?? '').trim().isEmpty ? l10n.proveedorAccesoEscribeUsuario : null,
+      validarContrasena: (v) =>
+          (v ?? '').isEmpty ? l10n.proveedorAccesoEscribeContrasena : null,
+      textoIngresar: l10n.proveedorAccesoEntrar,
+      textoRegistro: l10n.proveedorAccesoRegistrate,
+      enviando: e.enviando,
+      enEspera: e.enEspera,
+      alIngresar: _entrar,
+      alRecuperar: _recuperarAcceso,
+      alRegistrar: widget.permiteRegistro ? () => abrirRegistro(context) : null,
+      mensaje: mensaje,
+      tonoMensaje: e.sinConexion || e.sesionVencida
+          ? TonoAviso.alerta
+          : TonoAviso.error,
+      iconoMensaje: e.sinConexion ? Icons.wifi_off_rounded : null,
     );
   }
 }
