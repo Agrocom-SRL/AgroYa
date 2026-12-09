@@ -367,8 +367,8 @@ void main() {
 
     testWidgets('el chat se abre desde la tarjeta del cliente', (tester) async {
       await abrir(tester, 10);
-      await irA(tester, find.byKey(const ValueKey('servicio-chat')));
-      await tester.tap(find.byKey(const ValueKey('servicio-chat')));
+      await irA(tester, find.byKey(const ValueKey('trabajo-chat')));
+      await tester.tap(find.byKey(const ValueKey('trabajo-chat')));
       await esperar(tester);
       expect(find.text('Chat con el cliente'), findsOneWidget);
     });
