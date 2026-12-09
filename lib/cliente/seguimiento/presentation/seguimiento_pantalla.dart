@@ -15,7 +15,7 @@ import '../../../nucleo/ui/tipografia_campo.dart';
 import '../../../nucleo/ui/tokens_campo.dart';
 import '../../calificar/presentation/calificar_pantalla.dart';
 import '../../comun/presentation/cabecera_pagina_cliente.dart';
-import '../../comun/presentation/estado_falla.dart';
+import 'package:agroya/nucleo/marketplace/ui/estado_falla.dart';
 import '../../comun/presentation/fila_dato.dart';
 import '../../comun/presentation/linea_tiempo_solicitud.dart';
 import '../../ofertas/presentation/ofertas_pantalla.dart';

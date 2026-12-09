@@ -12,7 +12,7 @@ import '../../../nucleo/ui/tokens_campo.dart';
 import '../../calificar/domain/calificacion_repositorio.dart';
 import '../../calificar/presentation/calificar_pantalla.dart';
 import '../../comun/presentation/cabecera_pagina_cliente.dart';
-import '../../comun/presentation/estado_falla.dart';
+import 'package:agroya/nucleo/marketplace/ui/estado_falla.dart';
 import '../../comun/presentation/fila_dato.dart';
 import '../../comun/presentation/hoja_precio.dart';
 import '../../comun/presentation/insignia_estado_solicitud.dart';

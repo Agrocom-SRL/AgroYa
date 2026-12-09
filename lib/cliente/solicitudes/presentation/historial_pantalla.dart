@@ -10,7 +10,7 @@ import '../../../nucleo/marketplace/ui/marketplace_ui.dart';
 import '../../../nucleo/ui/componentes/componentes_campo.dart';
 import '../../../nucleo/ui/tokens_campo.dart';
 import '../../../nucleo/ui/transiciones_campo.dart';
-import '../../comun/presentation/estado_falla.dart';
+import 'package:agroya/nucleo/marketplace/ui/estado_falla.dart';
 import '../domain/solicitud.dart';
 import '../domain/solicitudes_repositorio.dart';
 import 'historial_cubit.dart';

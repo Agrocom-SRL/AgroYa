@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../l10n/app_localizations.dart';
-import '../../../nucleo/marketplace/ui/estado_error_marketplace.dart';
+import 'estado_error_marketplace.dart';
 
 /// Pantalla que no pudo cargar: dice qué pasó y ofrece la salida. Distingue
 /// la falta de red (se resuelve sola al volver la señal) de un error. Es el
