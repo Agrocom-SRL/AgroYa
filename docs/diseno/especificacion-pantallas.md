@@ -7,7 +7,7 @@ Este paquete define la identidad **Industrial AgTech**: verde agrícola #347A36,
 
 ## About the Design Files
 
-Para verlos: abre `prototipo/Agrocom Direcciones.dc.html` en un navegador (necesita `support.js` y `assets/` en la misma carpeta). El selector de arriba cambia el tema de todas las pantallas.
+Para verlos: las capturas de `referencia/` (claro, oscuro y campo). El prototipo HTML del handoff ya no está en el repositorio; queda en el historial de git.
 
 ## Fidelity
 **Alta fidelidad** para colores, tipografía, radios, jerarquía y copy. Los marcos miden 360×780 con un bisel de 10 px, así que el área útil es de 340×760 dp. Los iconos son glifos provisionales (◉ ◇ ▢ ○ ←): reemplázalos por la familia de iconos del proyecto (sugerencia: Material Symbols Rounded). Las portadas (01) están aprobadas en concepto, pero todavía se pueden enriquecer.
@@ -283,15 +283,9 @@ Estas pantallas aún no están diseñadas:
 - Permisos con pantalla previa: cámara (selfie y documento, terreno), fotos, ubicación (solo operador, «Usar mi ubicación» en el mapa) y notificaciones, con los textos de ADR 0025, puntos 11 a 14.
 
 ## Assets
-- `prototipo/assets/mapa-santa-cruz.png`: captura satelital de Google Maps del centro de Santa Cruz que dio el cliente. **Solo para la demo**; en la app hay que usar un SDK de mapas.
-- `prototipo/assets/fotos/`: fotos de Unsplash bajo la Licencia Unsplash, usadas como contenido de demo.
-  - `dron1.jpg`: dron fumigando en surcos (DRONE EFT).
-  - `dron2.jpg`: boquilla de pulverización (DRONE EFT).
-  - `dron3.jpg`: dron esparciendo (DRONE EFT).
-  - `operador.jpg`: dron agrícola en tierra (DRONE EFT).
-  - `tractor.jpg`: pulverizadora aérea (Marios Gkortsilas).
-  - `campo.jpg`: vista aérea de una finca (Max Böttinger).
-  - En producción, las fotos vienen del backend.
+- El prototipo usaba una captura satelital de Google Maps del centro de Santa Cruz, solo para la demo; la app dibuja el mapa con Google Maps (ADR 0032).
+- Las fotos de demo del prototipo eran de Unsplash bajo la Licencia Unsplash; las que usa la app, con su procedencia, están en `assets/imagenes/FUENTES.md`.
+- En producción, las fotos vienen del backend.
 - Fuentes: Manrope y JetBrains Mono (Google Fonts, licencia OFL).
 
 ## Pendientes conocidos
@@ -299,6 +293,5 @@ Estas pantallas aún no están diseñadas:
 - En algunas capturas el borde izquierdo del marco se corta en las pantallas con imagen a sangre. Es un defecto del método de captura, no del diseño.
 
 ## Files
-- `prototipo/Agrocom Direcciones.dc.html` (+ `support.js`, `assets/`): prototipo de referencia con las 21 pantallas.
 - `tokens/tokens.json`, `tokens/tokens.css`, `tokens/agrocom_tokens.dart`.
 - `referencia/claro/` (23 imágenes, incluidas las 3 portadas), `referencia/oscuro/` (5) y `referencia/campo/` (3).

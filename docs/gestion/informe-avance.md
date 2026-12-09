@@ -6,8 +6,8 @@ Estado de `agrocom-field` sobre `develop`: qué hay construido en cada flavor, q
 
 - El marketplace es por negociación: el cliente publica una solicitud con un precio por hectárea, los operadores aceptan o contraofertan por rondas, el cliente elige y, una vez adjudicado, ve el contrato; el trabajo en el lote queda entre las partes (ADR 0030). La app no asigna ni calcula comisión; el monto acordado lo calcula el servidor y el pago ocurre fuera de ella.
 - **Cliente** (en línea, ADR 0013 y 0030): arranque, presentación, ingreso, registro, inicio, solicitar (lote, aplicación, cuándo y precio), ofertas recibidas con aceptar, contraofertar y rechazar, contrato en ejecución (operador, contacto, dron, monto acordado y chat), rescindir, «Trabajo terminado», calificación, reporte de un problema y cuenta.
-- **Operador** (en línea, ADR 0012, 0018 y 0030): mapa de solicitudes abiertas con filtros, oferta y contraoferta, mis ofertas, chat y avisos de solicitudes nuevas, alta del operador independiente, drones con fotos, perfil, contratos con contacto y chat, y rescindir.
-- El sistema visual es común a los tres (`docs/diseno/sistema-visual.md`): claro y oscuro en el cliente, modo campo de alto contraste en operador.
+- **Operador** (en línea, ADR 0018, 0030 y 0033): mapa de solicitudes abiertas con filtros, oferta y contraoferta, mis ofertas, chat y avisos de solicitudes nuevas, alta del operador independiente, drones con fotos, perfil, contratos con contacto y chat, y rescindir.
+- El sistema visual es común a las dos apps (`DESIGN.md`, `docs/diseno/sistema-visual.md`, ADR 0029): temas Claro y Oscuro en las dos, con el claro del operador en contraste AAA.
 - Los dos flavors corren contra la API y también en modo demo con repositorios en memoria (ADR 0010).
 
 ## Auditoría de accesibilidad
@@ -21,7 +21,7 @@ Estado de `agrocom-field` sobre `develop`: qué hay construido en cada flavor, q
 | Texto dinámico | Sin desbordes con escala 2,0. Con el tamaño máximo de accesibilidad del sistema (muy superior al 200 %) los títulos grandes parten palabras largas; conviene decidir un tope de 200 %. |
 | Rendimiento | No medido: el simulador de iOS solo corre en modo depuración. Pendiente en un dispositivo real con `flutter run --profile`. |
 | Animaciones | Los tokens de `MovimientoCampo` (100 a 320 ms) y la reducción de movimiento los cubren las pruebas; el esqueleto de carga y el indicador de sincronización son los únicos bucles. |
-| Mapa | Las teselas abiertas de OpenStreetMap rechazan las peticiones del simulador (HTTP 400): en las capturas el mapa puede verse sin teselas. |
+| Mapa | Google Maps (ADR 0032): sin clave en el build, o bajo `flutter test`, el mapa es la tarjeta «Mapa no disponible». |
 
 ## Capturas
 
@@ -46,13 +46,11 @@ El script usa `flutter drive` con `integration_test/<flavor>_capturas_test.dart`
 2. **Android**: no hay emulador ni `adb` en esta máquina; las capturas y la auditoría visual de Android quedan pendientes.
 3. **Rendimiento en dispositivo real**: fotogramas en perfil, en el control remoto del operador y en un teléfono de gama baja.
 4. **Suite `ui_pase_transversal`** de la tarea 47: goldens de estados y escalas de texto por pantalla de operador.
-5. **Canal en tiempo real del chat** (hoy consulta periódica) y proveedor de teselas propio para producción.
-6. **Modo claro y oscuro en operador**: la demo solo monta el modo campo; si el dueño quiere que sigan el sistema, es una decisión de producto.
+5. **Configuración de push y canal en vivo por entorno**: el código ya recibe push de Firebase y escucha el canal de Reverb (ADR 0035); faltan los valores de `FIREBASE_*` y `REVERB_*` de cada entorno, que no entran al repo.
 
 ## Riesgos
 
 - **Negociar exige red** y compite contra otras ofertas: el flujo con red inestable (reintento, oferta no vigente, doble toque) se resuelve con `uuid_cliente` por intento y la respuesta del servidor; conviene probarlo en campo.
-- **Teselas del mapa**: el servidor público de OpenStreetMap no es apto para producción.
 - **Dependencia de desarrollo**: `integration_test` (del SDK de Flutter) trae `flutter_driver`, `webdriver` y `sync_http` solo para desarrollo; no entran en la app.
 
 ## Qué debe revisar una persona

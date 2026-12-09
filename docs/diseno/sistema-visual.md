@@ -2,7 +2,7 @@
 
 AgroYa (titular: Agrocom) es un marketplace de fumigación con drones: el cliente solicita un servicio, los proveedores (operadores y dueños de drones) ofertan y acuerdan el trabajo con el cliente. La interfaz móvil es la fortaleza del producto y se publica en Android, iOS y iPad con dos flavors: `cliente` (online-first) y `operador` (también en línea).
 
-Este documento fija el lenguaje visual común. El código vive en `lib/nucleo/ui/`. Las decisiones de librerías están en `docs/decisiones/0009-sistema-visual-y-librerias-ui.md`.
+Este documento fija el lenguaje visual común. El código vive en `lib/nucleo/ui/`. Las decisiones de librerías están en `docs/decisiones/0019-sistema-visual-y-librerias-ui.md`.
 
 ## 1. Principios
 

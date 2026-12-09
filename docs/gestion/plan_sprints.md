@@ -19,7 +19,7 @@ Objetivo: que existan los dos flavors, que el esquema local hable el idioma del 
 
 | Id | Tipo | Qué | Criterio de aceptación | Tarea |
 |---|---|---|---|---|
-| TE-M01 | TE | Flavor `cliente`: bloque Gradle, `main_cliente.dart`, `applicationId`, label «Agrocom», CI de los tres APK | Compila el APK del flavor; el test de importaciones prohíbe que `cliente/` y `operador/` se importen entre sí | T30 |
+| TE-M01 | TE | Flavor `cliente`: bloque Gradle, `main_cliente.dart`, `applicationId`, label «AgroYa», CI de los dos APK | Compila el APK del flavor; el test de importaciones prohíbe que `cliente/` y `operador/` se importen entre sí | T30 |
 | TE-M02 | TE | Retirada (ADR 0030): la app no guarda datos de campo, así que no hay esquema local del servicio asignado | Sin criterio: no se reimplementa | T31 |
 | TE-M03 | TE | Sistema de diseño: tokens, tema claro del cliente, componentes y goldens | Los goldens de cada componente existen; un test falla si una pantalla declara colores sueltos | T32 |
 
@@ -63,10 +63,9 @@ Objetivo: llevar cada superficie a una calidad visual premium, sin sobrecarga, c
 
 | Tema | Qué falta | Quién |
 |---|---|---|
-| Notificaciones push | Cuenta de mensajería del proyecto y decisión de canal | Dueño |
 | Tiendas de aplicaciones | Firmas, fichas y política de privacidad | Dueño |
 | Cobro en la app | Decisión de negocio sobre comisión y medios de pago | Dueño |
-| Proveedor de teselas del mapa | Evaluar límites de uso para producción | Dueño |
+| Claves de Google Maps | Una clave por plataforma, restringida por app, y facturación de Google Cloud (ADR 0032) | Dueño |
 | Prueba en el control remoto del dron | Hardware en la mano | Dueño |
 
 ## Decisiones revisables
