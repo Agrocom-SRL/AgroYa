@@ -287,9 +287,7 @@ class _CuerpoState extends State<_Cuerpo> {
                   ),
                 Expanded(
                   child: estado.mensajes.isEmpty && estado.pendiente == null
-                      ? EstadoVacioMarketplace(
-                          icono: Icons.chat_bubble_outline_rounded,
-                          ilustracion: IlustracionCampo.vacioChat,
+                      ? VacioChatCampo(
                           titulo: AppLocalizations.of(context).chatVacioTitulo,
                           detalle: AppLocalizations.of(
                             context,
@@ -347,8 +345,21 @@ class _CuerpoState extends State<_Cuerpo> {
                           ),
                         ),
                 ),
-                _Redactor(
-                  estado: estado,
+                RedactorChatCampo(
+                  soloLectura: estado.soloLectura,
+                  enviando: estado.enviando,
+                  aviso: switch (estado.fallo) {
+                    null => null,
+                    FalloMensaje.sinConexion => AppLocalizations.of(
+                      context,
+                    ).chatFalloSinConexion,
+                    FalloMensaje.cerrado => AppLocalizations.of(
+                      context,
+                    ).chatFalloCerrado,
+                    FalloMensaje.desconocido => AppLocalizations.of(
+                      context,
+                    ).chatFalloDesconocido,
+                  },
                   campo: _campo,
                   alEnviar: _enviar,
                   alAdjuntar: _adjuntar,
@@ -450,136 +461,6 @@ class _Mensaje extends StatelessWidget {
           etiquetaSemantica: t.chatMensajeSemantica(autor, hora, mensaje.texto),
         );
     }
-  }
-}
-
-class _Redactor extends StatelessWidget {
-  const _Redactor({
-    required this.estado,
-    required this.campo,
-    required this.alEnviar,
-    required this.alAdjuntar,
-    required this.margen,
-  });
-
-  final ChatEstado estado;
-  final TextEditingController campo;
-  final VoidCallback alEnviar;
-  final VoidCallback alAdjuntar;
-  final double margen;
-
-  @override
-  Widget build(BuildContext context) {
-    final paleta = context.paleta;
-    if (estado.soloLectura) {
-      return SafeArea(
-        child: Padding(
-          padding: EdgeInsets.all(margen),
-          child: AvisoMarketplace(
-            key: const ValueKey('chat-solo-lectura'),
-            icono: Icons.lock_outline_rounded,
-            mensaje: AppLocalizations.of(context).chatCerradoAviso,
-          ),
-        ),
-      );
-    }
-    return SafeArea(
-      child: Container(
-        padding: EdgeInsets.fromLTRB(
-          margen,
-          EspaciadoCampo.s,
-          margen,
-          EspaciadoCampo.s,
-        ),
-        decoration: BoxDecoration(
-          color: paleta.fondo,
-          border: Border(top: BorderSide(color: paleta.borde)),
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (estado.fallo != null)
-              Padding(
-                padding: const EdgeInsets.only(bottom: EspaciadoCampo.s),
-                child: Semantics(
-                  liveRegion: true,
-                  child: Text(
-                    switch (estado.fallo!) {
-                      FalloMensaje.sinConexion => AppLocalizations.of(
-                        context,
-                      ).chatFalloSinConexion,
-                      FalloMensaje.cerrado => AppLocalizations.of(
-                        context,
-                      ).chatFalloCerrado,
-                      FalloMensaje.desconocido => AppLocalizations.of(
-                        context,
-                      ).chatFalloDesconocido,
-                    },
-                    key: const ValueKey('chat-fallo'),
-                    style: TipografiaCampo.cuerpoSecundario.copyWith(
-                      color: paleta.error,
-                    ),
-                  ),
-                ),
-              ),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                IconButton(
-                  key: const ValueKey('chat-adjuntar'),
-                  tooltip: AppLocalizations.of(context).chatAdjuntar,
-                  constraints: const BoxConstraints(
-                    minWidth: ObjetivoTactilCampo.guantes,
-                    minHeight: ObjetivoTactilCampo.guantes,
-                  ),
-                  onPressed: estado.enviando ? null : alAdjuntar,
-                  icon: const Icon(Icons.add_a_photo_outlined),
-                ),
-                Expanded(
-                  child: TextField(
-                    key: const ValueKey('chat-campo'),
-                    controller: campo,
-                    minLines: 1,
-                    maxLines: 4,
-                    maxLength: 1000,
-                    textCapitalization: TextCapitalization.sentences,
-                    decoration: InputDecoration(
-                      hintText: AppLocalizations.of(context).chatEscribe,
-                      counterText: '',
-                      filled: true,
-                      fillColor: paleta.superficie,
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(RadioCampo.capsula),
-                        borderSide: BorderSide(color: paleta.bordeFuerte),
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: EspaciadoCampo.s),
-                Semantics(
-                  button: true,
-                  label: estado.enviando
-                      ? AppLocalizations.of(context).chatEnviando
-                      : AppLocalizations.of(context).chatEnviarSemantica,
-                  excludeSemantics: true,
-                  child: IconButton.filled(
-                    key: const ValueKey('chat-enviar'),
-                    tooltip: AppLocalizations.of(context).chatEnviar,
-                    constraints: const BoxConstraints(
-                      minWidth: ObjetivoTactilCampo.guantes,
-                      minHeight: ObjetivoTactilCampo.guantes,
-                    ),
-                    onPressed: estado.enviando ? null : alEnviar,
-                    icon: const Icon(Icons.arrow_upward_rounded),
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
   }
 }
 

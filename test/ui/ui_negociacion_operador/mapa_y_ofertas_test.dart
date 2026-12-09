@@ -1026,7 +1026,8 @@ void main() {
       await decodificarImagenes(tester);
       await golden(tester, 'chat_412x915_x1');
       await tester.enterText(find.byType(TextField), 'Llego a las 7');
-      await tester.tap(find.byTooltip('Enviar mensaje'));
+      await tester.pump();
+      await tester.tap(find.byKey(const ValueKey('chat-enviar')));
       await esperar(tester);
       expect(find.text('Llego a las 7'), findsOneWidget);
       expect(

@@ -587,6 +587,7 @@ void main() {
         find.byKey(const ValueKey('chat-campo')),
         'Llego a las 7 de la mañana.',
       );
+      await tester.pump();
       almacen.sinRed = true;
       await tester.tap(find.byKey(const ValueKey('chat-enviar')));
       await asentar(tester);

@@ -16,7 +16,6 @@ import 'package:agroya/nucleo/ui/componentes/cabecera_chat_campo.dart';
 import 'package:agroya/nucleo/ui/componentes/carga_al_final_campo.dart';
 import 'package:agroya/nucleo/ui/componentes/chat_campo.dart';
 import 'package:agroya/nucleo/ui/componentes/esqueleto_formas_campo.dart';
-import 'package:agroya/nucleo/ui/componentes/ilustracion_campo.dart';
 import 'package:agroya/nucleo/ui/paleta_campo.dart';
 import 'package:agroya/nucleo/ui/tipografia_campo.dart';
 import 'package:agroya/nucleo/ui/tokens_campo.dart';
@@ -183,23 +182,10 @@ class _ChatVistaState extends State<ChatVista> {
               child: estado.cargando
                   ? const _Cargando()
                   : mensajes.isEmpty && enVuelo == 0
-                  ? LayoutBuilder(
-                      // Con texto grande el vacío se desplaza: nunca se
-                      // corta antes del redactor.
-                      builder: (context, caja) => SingleChildScrollView(
-                        child: ConstrainedBox(
-                          constraints: BoxConstraints(
-                            minHeight: caja.maxHeight,
-                          ),
-                          child: EstadoVacioMarketplace(
-                            icono: Icons.chat_bubble_outline_rounded,
-                            ilustracion: IlustracionCampo.vacioChat,
-                            titulo: l10n.proveedorNegociacionTodaviaHayMensajes,
-                            detalle: l10n
-                                .proveedorNegociacionEscribeleClienteParaCoordinar,
-                          ),
-                        ),
-                      ),
+                  ? VacioChatCampo(
+                      titulo: l10n.proveedorNegociacionTodaviaHayMensajes,
+                      detalle: l10n
+                          .proveedorNegociacionEscribeleClienteParaCoordinar,
                     )
                   : CargaAlFinalCampo(
                       // Al revés: el «final» de la lista es el principio
@@ -261,8 +247,10 @@ class _ChatVistaState extends State<ChatVista> {
                       ),
                     ),
             ),
-            _Redactor(
-              estado: estado,
+            RedactorChatCampo(
+              soloLectura: estado.soloLectura,
+              enviando: estado.enviando,
+              aviso: estado.aviso,
               campo: _texto,
               alEnviar: _enviar,
               alAdjuntar: _adjuntar,
@@ -369,124 +357,6 @@ class _FotoPendiente extends StatelessWidget {
         height: BurbujaFotoChatCampo.ancho * 0.75,
         fit: BoxFit.cover,
         errorBuilder: (_, _, _) => const SizedBox.shrink(),
-      ),
-    );
-  }
-}
-
-/// El pie del chat: el aviso de un envío que falló, y el campo en píldora
-/// con el botón de enviar; con el servicio cerrado, solo lectura.
-class _Redactor extends StatelessWidget {
-  const _Redactor({
-    required this.estado,
-    required this.campo,
-    required this.alEnviar,
-    required this.alAdjuntar,
-  });
-
-  final ChatEstado estado;
-  final TextEditingController campo;
-  final VoidCallback alEnviar;
-  final VoidCallback alAdjuntar;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final paleta = context.paleta;
-    if (estado.soloLectura) {
-      return SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(EspaciadoCampo.l),
-          child: AvisoMarketplace(
-            key: const ValueKey('chat-solo-lectura'),
-            icono: Icons.lock_outline_rounded,
-            mensaje: l10n.proveedorNegociacionServicioCerroPuedesLeer,
-          ),
-        ),
-      );
-    }
-    return SafeArea(
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: paleta.fondo,
-          border: Border(top: BorderSide(color: paleta.borde)),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(
-            EspaciadoCampo.l,
-            EspaciadoCampo.s,
-            EspaciadoCampo.l,
-            EspaciadoCampo.s,
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (estado.aviso != null)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: EspaciadoCampo.s),
-                  child: Semantics(
-                    liveRegion: true,
-                    child: Text(
-                      estado.aviso!,
-                      key: const ValueKey('chat-fallo'),
-                      style: TipografiaCampo.cuerpoSecundario.copyWith(
-                        color: paleta.error,
-                      ),
-                    ),
-                  ),
-                ),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  IconButton(
-                    key: const ValueKey('chat-adjuntar'),
-                    tooltip: l10n.chatAdjuntar,
-                    constraints: const BoxConstraints.tightFor(
-                      width: ObjetivoTactilCampo.guantes,
-                      height: ObjetivoTactilCampo.guantes,
-                    ),
-                    onPressed: estado.enviando ? null : alAdjuntar,
-                    icon: const Icon(Icons.add_a_photo_outlined),
-                  ),
-                  Expanded(
-                    child: TextField(
-                      key: const ValueKey('chat-campo'),
-                      controller: campo,
-                      minLines: 1,
-                      maxLines: 4,
-                      maxLength: 1000,
-                      textCapitalization: TextCapitalization.sentences,
-                      decoration: InputDecoration(
-                        hintText: l10n.proveedorNegociacionEscribeMensaje,
-                        counterText: '',
-                        filled: true,
-                        fillColor: paleta.superficie,
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(
-                            RadioCampo.capsula,
-                          ),
-                          borderSide: BorderSide(color: paleta.bordeFuerte),
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: EspaciadoCampo.s),
-                  IconButton.filled(
-                    key: const ValueKey('chat-enviar'),
-                    tooltip: l10n.proveedorNegociacionEnviarMensaje,
-                    constraints: const BoxConstraints.tightFor(
-                      width: ObjetivoTactilCampo.guantes,
-                      height: ObjetivoTactilCampo.guantes,
-                    ),
-                    onPressed: estado.enviando ? null : alEnviar,
-                    icon: const Icon(Icons.arrow_upward_rounded),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
       ),
     );
   }
