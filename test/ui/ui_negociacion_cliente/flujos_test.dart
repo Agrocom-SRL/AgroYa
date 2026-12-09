@@ -1231,6 +1231,7 @@ void main() {
         find.byKey(const ValueKey('chat-campo')),
         'Perfecto, nos vemos mañana.',
       );
+      await tester.pump();
       await tester.tap(find.byKey(const ValueKey('chat-enviar')));
       await asentar(tester, veces: 8);
       expect(find.text('Perfecto, nos vemos mañana.'), findsOneWidget);
@@ -1255,6 +1256,7 @@ void main() {
         find.byKey(const ValueKey('chat-campo')),
         'Llego a las 7.',
       );
+      await tester.pump();
       almacen.sinRed = true;
       await tester.tap(find.byKey(const ValueKey('chat-enviar')));
       await asentar(tester, veces: 8);
