@@ -257,7 +257,6 @@ class _VistaState extends State<_Vista> {
       ),
       pie: BotonPrimarioCampo(
         key: const Key('soporte-enviar'),
-        tono: PaginaPerfilCampo.tonoPrincipal(context),
         texto: t.soporteEnviar,
         enviando: estado.enviando,
         onPressed: _enviar,
@@ -301,7 +300,6 @@ class _Enviado extends StatelessWidget {
       ),
       pie: BotonPrimarioCampo(
         key: const Key('soporte-listo'),
-        tono: PaginaPerfilCampo.tonoPrincipal(context),
         texto: t.soporteListo,
         onPressed: () => Navigator.of(context).maybePop(),
       ),

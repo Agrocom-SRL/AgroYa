@@ -57,7 +57,6 @@ Future<bool?> mostrarVistaPreviaFoto(
         BotonPrimarioCampo(
           key: const Key('documento-usar-foto'),
           texto: l10n.documentosUsarFoto,
-          tono: PaginaPerfilCampo.tonoPrincipal(context),
           anchoCompleto: true,
           onPressed: () => Navigator.of(ctx).pop(true),
         ),

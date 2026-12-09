@@ -6,7 +6,7 @@ Este documento fija el lenguaje visual común. El código vive en `lib/nucleo/ui
 
 ## 1. Principios
 
-1. **Una acción principal por pantalla.** El botón verde ocupa el ancho completo y es el elemento de mayor peso. Todo lo demás es secundario.
+1. **Una acción principal por pantalla.** El botón principal ámbar ocupa el ancho completo y es el elemento de mayor peso. Todo lo demás es secundario.
 2. **Sin sobrecarga.** Un dato protagonista, un apoyo, una acción. Cada elemento adicional debe justificar el espacio que ocupa.
 3. **El contraste es una función, no un gusto.** Cada par de color tiene un ratio medido y un test que lo vigila.
 4. **Todo es en línea y la interfaz lo dice.** Mientras llega la respuesta se muestran esqueletos de carga; sin red, el banner «Sin señal» con una salida clara. Nada queda en cola.
@@ -162,7 +162,7 @@ Los botones principales y secundarios del tema (`FilledButton`, `OutlinedButton`
 
 ## 9. Patrones por pantalla clave
 
-**Solicitar fumigación (cliente).** Cuatro pasos, uno por pantalla: lote, aplicación, cuándo y precio. Barra de progreso de cuatro segmentos arriba y un único botón verde abajo, anclado sobre el teclado. El paso nuevo entra desde el lado hacia el que se avanza (`media`, 240 ms).
+**Solicitar fumigación (cliente).** Cuatro pasos, uno por pantalla: lote, aplicación, cuándo y precio. Barra de progreso de cuatro segmentos arriba y un único botón principal ámbar abajo, anclado sobre el teclado. El paso nuevo entra desde el lado hacia el que se avanza (`media`, 240 ms).
 
 - *Terreno.* El mapa ocupa el 40 % superior: cada propiedad guardada es un pin y un toque la elige; la superficie se lee en grande sobre el mapa. Sin doble toque para acercar: el toque responde al instante y el zoom es por pellizco. Debajo, la lista de propiedades (una sola lista, sin pestañas) y el botón flotante «Agregar propiedad», que abre el panel «Marca la ubicación»: un toque en el mapa pone el punto, se le da un nombre y la acción principal de la barra inferior pasa a «Usar esta ubicación». No se dibuja el contorno: la propiedad nueva es un punto y las hectáreas las declara el cliente en el paso siguiente.
 - *Aplicación.* Hectáreas editables (propuestas desde el lote o el contorno), cultivo, producto y dosis. Las opciones son pastillas con tilde y borde de acento cuando están elegidas.

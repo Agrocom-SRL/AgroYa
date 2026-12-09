@@ -146,7 +146,6 @@ class _Estado extends StatelessWidget {
           key: const Key('eliminacion-conservar'),
           texto: vigente ? l10n.cuentaConservarMiCuenta : l10n.cuentaContinuar,
           alto: ObjetivoTactilCampo.guantes,
-          tono: PaginaPerfilCampo.tonoPrincipal(context),
           enviando: enviando,
           onPressed: vigente ? alConservar : alContinuar,
         ),

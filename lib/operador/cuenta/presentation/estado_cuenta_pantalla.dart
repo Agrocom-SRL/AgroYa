@@ -183,7 +183,6 @@ class EstadoCuentaPantalla extends StatelessWidget {
         ? BotonPrimarioCampo(
             key: const Key('cuenta-reenviar'),
             texto: l10n.cuentaReenviar,
-            tono: PaginaPerfilCampo.tonoPrincipal(context),
             anchoCompleto: true,
             enviando: estado.reenviando,
             textoEnviando: l10n.envioReenviando,
@@ -193,7 +192,6 @@ class EstadoCuentaPantalla extends StatelessWidget {
         ? BotonPrimarioCampo(
             key: const Key('cuenta-subir-documentos'),
             texto: l10n.cuentaSubirDocumentos,
-            tono: PaginaPerfilCampo.tonoPrincipal(context),
             icono: Icons.photo_camera_outlined,
             anchoCompleto: true,
             onPressed: () =>

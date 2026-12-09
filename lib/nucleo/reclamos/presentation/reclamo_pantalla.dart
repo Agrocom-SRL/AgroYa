@@ -145,7 +145,6 @@ class _VistaState extends State<_Vista> {
       );
       pie = BotonPrimarioCampo(
         key: const Key('reclamo-enviar'),
-        tono: PaginaPerfilCampo.tonoPrincipal(context),
         texto: estado.fallaAccion == null
             ? t.reclamoEnviar
             : t.calificarReintentar,
@@ -165,7 +164,6 @@ class _VistaState extends State<_Vista> {
       if (reclamo.estado.vivo) {
         pie = BotonPrimarioCampo(
           key: const Key('reclamo-escribir'),
-          tono: PaginaPerfilCampo.tonoPrincipal(context),
           texto: t.reclamoEscribirEnviar,
           enviando: estado.accion == AccionReclamo.escribir,
           onPressed: estado.ocupado ? null : _escribir,

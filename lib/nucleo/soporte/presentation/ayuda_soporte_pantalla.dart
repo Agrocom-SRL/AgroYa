@@ -145,7 +145,6 @@ class _AyudaSoportePantallaState extends State<AyudaSoportePantalla> {
       ),
       pie: BotonPrimarioCampo(
         key: const Key('soporte-escribir'),
-        tono: PaginaPerfilCampo.tonoPrincipal(context),
         texto: t.soporteEscribir,
         icono: Icons.edit_outlined,
         onPressed: () => _abrir(const NuevoTicketPantalla()),

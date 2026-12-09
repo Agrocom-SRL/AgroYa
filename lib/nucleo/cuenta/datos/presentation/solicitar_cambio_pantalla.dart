@@ -119,7 +119,6 @@ class _SolicitarCambioPantallaState extends State<SolicitarCambioPantalla> {
       ),
       pie: BotonPrimarioCampo(
         key: const Key('solicitar-cambio-enviar'),
-        tono: PaginaPerfilCampo.tonoPrincipal(context),
         texto: t.datosPersonalesEnviar,
         enviando: _enviando,
         onPressed: _enviar,
@@ -153,7 +152,6 @@ class _Enviada extends StatelessWidget {
       ),
       pie: BotonPrimarioCampo(
         key: const Key('solicitar-cambio-listo'),
-        tono: PaginaPerfilCampo.tonoPrincipal(context),
         texto: t.datosPersonalesListo,
         onPressed: alTerminar,
       ),

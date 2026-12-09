@@ -6,7 +6,6 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../marketplace/ui/aviso_marketplace.dart';
 import '../../../marketplace/ui/boton_principal_marketplace.dart';
 import '../../../marketplace/ui/campo_formulario_marketplace.dart';
-import '../../../ui/componentes/boton_primario_campo.dart';
 import '../../../ui/componentes/icono_burbuja_campo.dart';
 import '../../../ui/componentes/pagina_perfil_campo.dart';
 import '../../../ui/componentes/presionable_campo.dart';
@@ -210,7 +209,6 @@ class FlujoCodigoVista extends StatefulWidget {
     this.antesDelSelector,
     this.validarAntesDeEnviar,
     this.envioCondicional = false,
-    this.tonoConfirmar = TonoBotonCampo.accion,
     this.confirmarDestructivo = false,
     this.estiloCampo = EstiloCampo.limpio,
     this.conMetodosDelServidor = false,
@@ -222,15 +220,11 @@ class FlujoCodigoVista extends StatefulWidget {
   final bool conMetodosDelServidor;
 
   /// Confirmar es irreversible (eliminar la cuenta): el botón va en el tono
-  /// de error ([BotonDestructivoCuenta]) en vez de [tonoConfirmar].
+  /// de error ([BotonDestructivoCuenta]) en vez del botón principal.
   final bool confirmarDestructivo;
 
   /// Estilo de los campos (hoy solo existe el limpio).
   final EstiloCampo estiloCampo;
-
-  /// Tono del botón de confirmar: verde de marca en una página del perfil
-  /// del cliente (`PaginaPerfilCampo.tonoPrincipal`), ámbar en el resto.
-  final TonoBotonCampo tonoConfirmar;
 
   final String tituloElegir;
   final String detalleElegir;
@@ -471,7 +465,6 @@ class _FlujoCodigoVistaState extends State<FlujoCodigoVista> {
               key: const Key('confirmar-codigo'),
               texto: widget.textoConfirmar,
               alto: ObjetivoTactilCampo.guantes,
-              tono: widget.tonoConfirmar,
               enviando: estado.confirmando,
               onPressed: () => _confirmar(cubit),
             ),

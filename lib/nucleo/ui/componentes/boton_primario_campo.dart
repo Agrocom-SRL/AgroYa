@@ -4,23 +4,11 @@ import '../paleta_campo.dart';
 import '../tema_campo.dart';
 import 'contenido_envio_campo.dart';
 
-/// Tono del [BotonPrimarioCampo] (y de `BotonPrincipalMarketplace`).
-enum TonoBotonCampo {
-  /// Ámbar con texto grafito: el CTA del marketplace (publicar, continuar,
-  /// aceptar una oferta), el 10 % del sistema 60/30/10.
-  accion,
-
-  /// Verde de marca (`paleta.acento`) con texto `sobreAcento`, con la misma forma que el ámbar:
-  /// la acción principal de las páginas del Perfil, la Cuenta y la
-  /// Configuración, parte del 30 % verde (ver `PaginaPerfilCampo`).
-  marca,
-}
-
 /// Átomo «botón principal»: la acción principal de la pantalla, una por
 /// pantalla, con un ícono opcional a la izquierda. Alto mínimo 56 (guantes,
-/// sol directo). Por defecto es el CTA ámbar ([TonoBotonCampo.accion], el
-/// 10 % del sistema 60/30/10) con texto grafito; con [TonoBotonCampo.marca]
-/// es verde con texto blanco y forma de píldora (páginas del perfil).
+/// sol directo). Por defecto es el CTA ámbar (el 10 % del
+/// sistema 60/30/10) con texto grafito, en todas las pantallas y los dos
+/// temas: no hay otra apariencia de acción principal.
 ///
 /// La forma y la etiqueta salen del [TemaCampo] instalado: en el `operador`,
 /// píldora y 16/700; en el `cliente`, radio 18 y 17/800 (handoff «AgroYa
@@ -40,12 +28,8 @@ class BotonPrimarioCampo extends StatelessWidget {
     this.icono,
     this.iconoDespues,
     this.anchoCompleto = false,
-    this.tono = TonoBotonCampo.accion,
     super.key,
   });
-
-  /// Ámbar del marketplace o verde de marca.
-  final TonoBotonCampo tono;
 
   final String texto;
   final VoidCallback? onPressed;
@@ -74,9 +58,8 @@ class BotonPrimarioCampo extends StatelessWidget {
     final paleta = context.paleta;
     final tema = context.temaCampo;
     final etiqueta = tema.estiloBotonPrincipal;
-    final marca = tono == TonoBotonCampo.marca;
-    final fondo = marca ? paleta.acento : paleta.ambar;
-    final sobreFondo = marca ? paleta.sobreAcento : paleta.sobreAmbar;
+    final fondo = paleta.ambar;
+    final sobreFondo = paleta.sobreAmbar;
     final boton = ConstrainedBox(
       constraints: const BoxConstraints(minHeight: altoMinimo),
       child: FilledButton(
@@ -88,7 +71,6 @@ class BotonPrimarioCampo extends StatelessWidget {
               ? fondo
               : fondo.withValues(alpha: 0.4),
           foregroundColor: sobreFondo,
-          disabledForegroundColor: marca ? sobreFondo : null,
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(tema.radioBotonPrincipal),

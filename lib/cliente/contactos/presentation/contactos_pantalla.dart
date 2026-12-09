@@ -46,7 +46,6 @@ class _Vista extends StatelessWidget {
         pie: estado is ContactosListos
             ? BotonPrimarioCampo(
                 key: const ValueKey('contacto-agregar'),
-                tono: PaginaPerfilCampo.tonoPrincipal(context),
                 texto: t.contactosAgregar,
                 icono: Icons.add_rounded,
                 onPressed: estado.ocupado ? null : () => _Lista.abrir(context),

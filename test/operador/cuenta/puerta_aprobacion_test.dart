@@ -142,10 +142,13 @@ void main() {
       find.byKey(const Key('cuenta-actualizar')),
     );
     expect(actualizar.enAcento, isTrue);
-    final subir = tester.widget<BotonPrimarioCampo>(
-      find.byKey(const Key('cuenta-subir-documentos')),
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('cuenta-subir-documentos')),
+        matching: find.byType(FilledButton),
+      ),
+      findsOneWidget,
     );
-    expect(subir.tono, TonoBotonCampo.marca);
   });
 
   testWidgets('rechazada: sin paso a paso', (tester) async {
