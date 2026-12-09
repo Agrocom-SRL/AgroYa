@@ -34,6 +34,13 @@ String? cultivoVisible(String? cultivo) {
   return c[0].toUpperCase() + c.substring(1);
 }
 
+/// «Urgente · faltan 3 días», «Urgente · último día» o «Urgente» si el
+/// servidor no informó los días (`dias_restantes`); la app no los calcula.
+String textoUrgente(AppLocalizations l10n, int? diasRestantes) =>
+    diasRestantes == null
+    ? l10n.operadorMercadoUrgente
+    : l10n.operadorMercadoUrgenteFaltan(diasRestantes);
+
 /// Las pastillas de una solicitud, en el orden en que importan: urgente,
 /// vence hoy y la negociación propia. Solo lo que manda el servidor: la app
 /// no calcula días ni vigencias (ADR 0023).
@@ -47,7 +54,7 @@ List<Widget> insigniasDeSolicitud(
     if (s.urgente)
       ChipEstadoMarketplace(
         key: const ValueKey('insignia-urgente'),
-        etiqueta: l10n.operadorMercadoUrgente,
+        etiqueta: textoUrgente(l10n, s.diasRestantes),
         tono: TonoEstado.alerta,
         icono: Icons.priority_high_rounded,
       ),
@@ -122,7 +129,7 @@ class TarjetaSolicitudAbierta extends StatelessWidget {
           hoy ? l10n.proveedorNegociacionVenceHoySufijo : '',
         ),
         ?cultivo,
-        if (s.urgente) l10n.operadorMercadoUrgente,
+        if (s.urgente) textoUrgente(l10n, s.diasRestantes),
         if (s.miNegociacion == MiNegociacion.vigente)
           l10n.proveedorNegociacionOfertaste,
         if (s.miNegociacion == MiNegociacion.cerrada)

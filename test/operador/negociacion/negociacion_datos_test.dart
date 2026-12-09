@@ -4,6 +4,7 @@
 
 import 'package:agroya/nucleo/api/marketplace_http.dart';
 import 'package:agroya/nucleo/marketplace/dominio/dominio.dart';
+import 'package:agroya/nucleo/marketplace/terrenos/presentation/imagen_terreno.dart';
 import 'package:agroya/operador/negociacion/data/mapeo_negociacion.dart';
 import 'package:agroya/operador/negociacion/data/negociacion_demo.dart';
 import 'package:agroya/operador/negociacion/data/negociacion_red.dart';
@@ -80,6 +81,52 @@ class _NotificadorFalso implements NotificadorLocal {
 
 void main() {
   group('mapeo', () {
+    test('dias_restantes llega tal cual: 3, 0 (último día) y nulo', () {
+      for (final dias in [3, 0, null]) {
+        final s = MapeoNegociacion.solicitud({
+          ..._abierta(),
+          'urgente': dias != null,
+          'dias_restantes': dias,
+        });
+        expect(s.diasRestantes, dias);
+      }
+      expect(MapeoNegociacion.solicitud(_abierta()).diasRestantes, isNull);
+    });
+
+    test('foto_portada_url relativa se completa con la base de la API', () {
+      final s = MapeoNegociacion.solicitud({
+        ..._abierta(),
+        'foto_portada_url': '/api/terrenos/fotos/5/archivo?expires=1&firma=a',
+      });
+      expect(
+        s.fotoPortadaUrl,
+        ImagenTerreno.resolver(
+          '/api/terrenos/fotos/5/archivo?expires=1&firma=a',
+        ),
+      );
+      expect(s.fotoPortadaUrl, startsWith('http'));
+      expect(
+        s.fotoPortadaUrl,
+        endsWith('/api/terrenos/fotos/5/archivo?expires=1&firma=a'),
+      );
+    });
+
+    test('una foto de portada absoluta queda igual; sin foto, nulo', () {
+      final absoluta = MapeoNegociacion.solicitud({
+        ..._abierta(),
+        'foto_portada_url': 'https://cdn.ejemplo.test/f.jpg?firma=a',
+      });
+      expect(absoluta.fotoPortadaUrl, 'https://cdn.ejemplo.test/f.jpg?firma=a');
+      expect(MapeoNegociacion.solicitud(_abierta()).fotoPortadaUrl, isNull);
+      expect(
+        MapeoNegociacion.solicitud({
+          ..._abierta(),
+          'foto_portada_url': '',
+        }).fotoPortadaUrl,
+        isNull,
+      );
+    });
+
     test(
       'una solicitud del mapa conserva hectáreas y precio como decimal exacto',
       () {

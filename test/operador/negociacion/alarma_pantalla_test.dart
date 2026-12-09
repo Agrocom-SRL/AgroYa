@@ -2,10 +2,11 @@
 // campo, a 360 x 640 y 412 x 915, con la fuente real. Los goldens solo corren
 // en macOS; el resto de las comprobaciones corre en cualquier plataforma.
 
+import 'dart:async';
+import 'dart:convert';
 import 'dart:io' show Platform;
 
 import 'package:agroya/l10n/app_localizations.dart';
-import 'package:agroya/nucleo/marketplace/dominio/dominio.dart';
 import 'package:agroya/nucleo/ui/componentes/componentes_campo.dart';
 import 'package:agroya/nucleo/ui/paleta_campo.dart';
 import 'package:agroya/nucleo/ui/tema_campo.dart';
@@ -13,6 +14,7 @@ import 'package:agroya/operador/negociacion/domain/negociacion.dart';
 import 'package:agroya/operador/negociacion/presentation/alarma_pantalla.dart';
 import 'package:agroya/operador/negociacion/presentation/alertas_en_vivo_cubit.dart';
 import 'package:decimal/decimal.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -26,7 +28,6 @@ SolicitudAbierta _solicitud(
   int id, {
   bool urgente = true,
   bool conFoto = false,
-  bool otroDepartamento = false,
   int? dias,
 }) => SolicitudAbierta(
   id: id,
@@ -37,19 +38,8 @@ SolicitudAbierta _solicitud(
   cultivo: 'Soya',
   urgente: urgente,
   tipoAplicacion: 'Fungicida',
-  enOtroDepartamento: otroDepartamento,
-  diasParaLaFecha: dias,
-  terreno: conFoto
-      ? Lote(
-          id: 't',
-          nombre: 'Lote',
-          ubicacion: 'Santa Cruz',
-          cultivo: 'Soya',
-          hectareas: Decimal.parse('120'),
-          poligono: const [],
-          fotos: const [FotoTerreno(id: 1, url: 'https://ejemplo.test/f.jpg')],
-        )
-      : null,
+  diasRestantes: dias,
+  fotoPortadaUrl: conFoto ? 'https://ejemplo.test/f.jpg' : null,
   ventanaDesde: DateTime(2026, 12, 15),
   ventanaHasta: DateTime(2026, 12, 20),
 );
@@ -76,6 +66,7 @@ void main() {
     double escala = 1.0,
     bool esperar = true,
     ValueChanged<RespuestaAlarma>? alResponder,
+    ImageProvider Function(String url)? proveedorDeFoto,
   }) async {
     tester.view.physicalSize = tamano * 2;
     tester.view.devicePixelRatio = 2;
@@ -100,6 +91,7 @@ void main() {
         home: AlarmaPantalla(
           alerta: alerta,
           alResponder: alResponder ?? (_) {},
+          proveedorDeFoto: proveedorDeFoto,
         ),
       ),
     );
@@ -132,7 +124,7 @@ void main() {
       testWidgets('alerta urgente, ${tamano.key} $x', (tester) async {
         await montar(
           tester,
-          AlertaSolicitudes([_solicitud(1, dias: 2, otroDepartamento: true)]),
+          AlertaSolicitudes([_solicitud(1, dias: 2)]),
           modo: ModoVisualCampo.oscuro,
           tamano: tamano.value,
           escala: escala,
@@ -143,7 +135,6 @@ void main() {
         expect(find.textContaining('120'), findsWidgets);
         expect(find.text('Soya · Fungicida'), findsOneWidget);
         expect(find.text('Ñuflo de Chávez, Santa Cruz'), findsOneWidget);
-        expect(find.text('En otro departamento'), findsOneWidget);
         expect(find.text('Ver solicitud'), findsOneWidget);
         expect(find.text('Ahora no'), findsOneWidget);
         await golden(tester, 'alarma_urgente_${tamano.key}_$x');
@@ -159,13 +150,12 @@ void main() {
         );
         expect(tester.takeException(), isNull);
         expect(find.byKey(const ValueKey('alarma-urgente')), findsNothing);
-        expect(find.text('En otro departamento'), findsNothing);
         await golden(tester, 'alarma_${tamano.key}_$x');
       });
     }
   }
 
-  testWidgets('con foto del terreno la pide a la red; sin foto, el cultivo', (
+  testWidgets('con foto de portada la pide; sin foto, el cultivo', (
     tester,
   ) async {
     await montar(
@@ -181,6 +171,104 @@ void main() {
       modo: ModoVisualCampo.oscuro,
     );
     expect(find.byKey(const ValueKey('alarma-foto-terreno')), findsNothing);
+  });
+
+  testWidgets('si la foto falla o tarda, se ve el cultivo y no negro', (
+    tester,
+  ) async {
+    final cultivo = find.image(
+      const AssetImage('assets/imagenes/cultivo_soya.jpg'),
+    );
+    for (final ImageProvider proveedor in [_FotoQueFalla(), _FotoQueTarda()]) {
+      await montar(
+        tester,
+        AlertaSolicitudes([_solicitud(1, conFoto: true)]),
+        modo: ModoVisualCampo.oscuro,
+        proveedorDeFoto: (_) => proveedor,
+      );
+      expect(tester.takeException(), isNull);
+      expect(cultivo, findsOneWidget);
+      expect(find.byKey(const ValueKey('alarma-foto-terreno')), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey('alarma-foto-terreno')),
+          matching: find.byType(RawImage),
+        ),
+        findsNothing,
+      );
+    }
+  });
+
+  testWidgets('la foto que carga queda sobre el cultivo', (tester) async {
+    await montar(
+      tester,
+      AlertaSolicitudes([_solicitud(1, conFoto: true)]),
+      modo: ModoVisualCampo.oscuro,
+      proveedorDeFoto: (_) => MemoryImage(_pngDeUnPixel),
+    );
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 200)),
+    );
+    await tester.pump();
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('alarma-foto-terreno')),
+        matching: find.byType(RawImage),
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('la insignia usa los días del servidor', (tester) async {
+    final casos = {
+      3: 'Urgente · faltan 3 días',
+      1: 'Urgente · falta 1 día',
+      0: 'Urgente · último día',
+      null: 'Urgente',
+    };
+    for (final caso in casos.entries) {
+      await montar(
+        tester,
+        AlertaSolicitudes([_solicitud(1, dias: caso.key)]),
+        modo: ModoVisualCampo.oscuro,
+      );
+      expect(find.text(caso.value), findsOneWidget, reason: '${caso.key}');
+    }
+  });
+
+  testWidgets('con texto grande avisa que hay más y los botones no tapan', (
+    tester,
+  ) async {
+    await montar(
+      tester,
+      AlertaSolicitudes([_solicitud(1, dias: 2)]),
+      modo: ModoVisualCampo.oscuro,
+      tamano: _chico,
+      escala: 2,
+    );
+    double opacidad() => tester
+        .widget<AnimatedOpacity>(
+          find.ancestor(
+            of: find.byKey(const ValueKey('alarma-hay-mas')),
+            matching: find.byType(AnimatedOpacity),
+          ),
+        )
+        .opacity;
+    expect(opacidad(), 1);
+    final zona = tester.getRect(find.byType(SingleChildScrollView));
+    expect(
+      zona.bottom,
+      lessThanOrEqualTo(
+        tester.getTopLeft(find.byType(BotonPrimarioCampo)).dy + 0.5,
+      ),
+    );
+    await tester.drag(
+      find.byType(SingleChildScrollView),
+      const Offset(0, -2000),
+    );
+    await tester.pumpAndSettle();
+    expect(opacidad(), 0);
+    expect(find.text('Ñuflo de Chávez, Santa Cruz'), findsOneWidget);
   });
 
   testWidgets('varias solicitudes dicen cuántas y llevan a la lista', (
@@ -257,3 +345,31 @@ void main() {
     semantica.dispose();
   });
 }
+
+class _FotoQueFalla extends ImageProvider<_FotoQueFalla> {
+  @override
+  Future<_FotoQueFalla> obtainKey(ImageConfiguration configuration) =>
+      SynchronousFuture(this);
+
+  @override
+  ImageStreamCompleter loadImage(
+    _FotoQueFalla key,
+    ImageDecoderCallback decode,
+  ) => OneFrameImageStreamCompleter(Future.error(Exception('sin red')));
+}
+
+class _FotoQueTarda extends ImageProvider<_FotoQueTarda> {
+  @override
+  Future<_FotoQueTarda> obtainKey(ImageConfiguration configuration) =>
+      SynchronousFuture(this);
+
+  @override
+  ImageStreamCompleter loadImage(
+    _FotoQueTarda key,
+    ImageDecoderCallback decode,
+  ) => OneFrameImageStreamCompleter(Completer<ImageInfo>().future);
+}
+
+final _pngDeUnPixel = base64Decode(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==',
+);
