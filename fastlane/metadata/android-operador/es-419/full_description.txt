@@ -1,0 +1,35 @@
+AgroYa Operador es la app para quienes ofrecen el servicio de fumigación con drones en Bolivia: operadores independientes, dueños de drones y empresas de servicio. Recibe las solicitudes de los productores, ofrece tu precio por hectárea y coordina el trabajo con el cliente.
+
+Si necesitas contratar una fumigación para tu campo, descarga AgroYa.
+
+QUÉ PUEDES HACER
+
+• Ver en el mapa las solicitudes abiertas de los departamentos donde trabajas, con hectáreas, cultivo, fechas, accesos, observaciones y fotos del terreno.
+• Aceptar el precio del cliente o hacer una contraoferta, con una nota opcional que explique tu precio.
+• Seguir el estado de tus ofertas y negociar por rondas hasta llegar a un acuerdo.
+• Conversar por chat con el cliente.
+• Recibir avisos de solicitudes nuevas y elegir cuáles te interesan: hectáreas mínimas, tipos de aplicación y solicitudes urgentes.
+• Indicar tu disponibilidad: Disponible, Ocupado o En trabajo.
+• Registrar tus drones con sus datos y fotos.
+• Ver tus trabajos adjudicados con el contacto del cliente, rescindir un trabajo con un motivo y calificar al cliente.
+• Si eres una empresa, el encargado ofrece y puede delegar la oferta a los operadores de su equipo.
+
+CÓMO FUNCIONA
+
+1. Crea tu cuenta con tu teléfono y un correo de respaldo.
+2. Verifica tu identidad con una selfie y tu cédula de identidad, y registra tu dron. Un administrador de Agrocom revisa y aprueba tu cuenta antes de que puedas ofertar.
+3. Declara los departamentos donde trabajas y configura tus avisos.
+4. Ofrece tu precio en las solicitudes que te interesen. El cliente elige la oferta.
+
+ANTES DE DESCARGAR
+
+• AgroYa no procesa pagos ni cobra comisiones dentro de la app. El pago del monto acordado se hace fuera de la app, entre las partes.
+• Agrocom conecta a las partes y registra el acuerdo y el resultado. Lo que ocurre en el lote lo acuerdan en persona el cliente y el operador.
+• Rescindir un trabajo adjudicado registra una penalización en tu calificación.
+• Necesitas conexión a internet para usar la app.
+• La app es para mayores de 18 años.
+• Puedes reportar o bloquear a la otra parte desde el chat, y eliminar tu cuenta desde Perfil, Privacidad y datos.
+
+AgroYa Operador es un servicio de Agrocom, Santa Cruz de la Sierra, Bolivia.
+Soporte: https://drones.agrocom.com.bo/soporte
+Privacidad: https://drones.agrocom.com.bo/privacidad
