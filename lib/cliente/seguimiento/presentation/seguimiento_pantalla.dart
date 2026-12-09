@@ -7,6 +7,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../../nucleo/marketplace/ui/marketplace_ui.dart';
 import '../../../nucleo/notificaciones/presentation/suscripcion_a_solicitud.dart';
 import '../../../nucleo/trabajo/presentation/hoja_rescision.dart';
+import '../../../nucleo/trabajo/presentation/secciones_trabajo.dart';
 import '../../../nucleo/reclamos/domain/reclamo.dart';
 import '../../../nucleo/reclamos/presentation/reclamo_pantalla.dart';
 import '../../../nucleo/ui/componentes/componentes_campo.dart';
@@ -16,7 +17,6 @@ import '../../../nucleo/ui/tokens_campo.dart';
 import '../../calificar/presentation/calificar_pantalla.dart';
 import '../../comun/presentation/cabecera_pagina_cliente.dart';
 import 'package:agroya/nucleo/marketplace/ui/estado_falla.dart';
-import '../../comun/presentation/fila_dato.dart';
 import '../../comun/presentation/linea_tiempo_solicitud.dart';
 import '../../ofertas/presentation/ofertas_pantalla.dart';
 import '../../solicitudes/domain/destino_cliente.dart';
@@ -117,10 +117,6 @@ class SeguimientoPantalla extends StatelessWidget {
                       titulo:
                           estado.solicitud?.lote.nombre ??
                           l10n.seguimientoContrato,
-                      pastillas: [
-                        if (estado.solicitud != null)
-                          _pastilla(l10n, estado.solicitud!, ahora),
-                      ],
                     ),
                     Expanded(child: _cuerpo(context, l10n, estado, ahora)),
                   ],
@@ -130,31 +126,6 @@ class SeguimientoPantalla extends StatelessWidget {
           ),
         ),
       ),
-    );
-  }
-
-  static PastillaCabecera _pastilla(
-    AppLocalizations l10n,
-    Solicitud s,
-    DateTime ahora,
-  ) {
-    if (s.rescindida) {
-      return PastillaCabecera(
-        l10n.seguimientoContratoRescindido,
-        icono: Icons.cancel_outlined,
-      );
-    }
-    if (s.estado.terminada) {
-      return PastillaCabecera(
-        l10n.seguimientoTrabajoTerminado,
-        icono: Icons.check_circle_outline_rounded,
-      );
-    }
-    return PastillaCabecera(
-      _enEjecucion(s, ahora)
-          ? l10n.seguimientoContratoEnEjecucion
-          : l10n.seguimientoContratoAdjudicado,
-      icono: Icons.handshake_outlined,
     );
   }
 
@@ -318,9 +289,25 @@ class _Contenido extends StatelessWidget {
     final fallo = _mensajeFallo(l10n);
     final montoAcordado = s.montoAcordado;
     final precioAcordado = s.precioHaAcordado;
-    final secundario = TipografiaCampo.cuerpoSecundario.copyWith(
-      color: paleta.textoSecundario,
-    );
+    final (tonoEstado, iconoEstado, etiquetaEstado) = s.rescindida
+        ? (
+            TonoEstado.error,
+            Icons.cancel_outlined,
+            l10n.seguimientoContratoRescindido,
+          )
+        : s.estado.terminada
+        ? (
+            TonoEstado.exito,
+            Icons.check_circle_outline_rounded,
+            l10n.seguimientoTrabajoTerminado,
+          )
+        : (
+            TonoEstado.info,
+            Icons.handshake_outlined,
+            SeguimientoPantalla._enEjecucion(s, ahora)
+                ? l10n.seguimientoContratoEnEjecucion
+                : l10n.seguimientoContratoAdjudicado,
+          );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -363,11 +350,14 @@ class _Contenido extends StatelessWidget {
                       ),
                       const SizedBox(height: EspaciadoCampo.l),
                     ],
+                    EstadoTrabajo(
+                      etiqueta: etiquetaEstado,
+                      tono: tonoEstado,
+                      icono: iconoEstado,
+                    ),
+                    const SizedBox(height: EspaciadoCampo.m),
                     if (s.rescindida) ...[
-                      AvisoMarketplace(
-                        key: const ValueKey('aviso-rescision'),
-                        tono: TonoAviso.alerta,
-                        icono: Icons.cancel_outlined,
+                      AvisoRescisionTrabajo(
                         mensaje: s.rescindidaPor == RescindidaPor.cliente
                             ? l10n.seguimientoRescindidoPorTi(
                                 s.motivoRescision ?? '',
@@ -378,69 +368,26 @@ class _Contenido extends StatelessWidget {
                       ),
                       const SizedBox(height: EspaciadoCampo.l),
                     ],
-                    if (s.nombreProveedor != null) ...[
-                      _TarjetaOperador(solicitud: s),
-                      const SizedBox(height: EspaciadoCampo.l),
-                    ],
-                    if (precioAcordado != null && montoAcordado != null) ...[
-                      SuperficieMarketplace(
-                        resaltada: true,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              l10n.seguimientoMontoAcordado,
-                              style: TipografiaCampo.etiqueta.copyWith(
-                                color: paleta.textoSecundario,
+                    TarjetaOtraParteTrabajo(
+                      rotulo: l10n.seguimientoOperador,
+                      nombre: s.nombreProveedor,
+                      dron: s.dronProveedor,
+                      telefono: s.telefonoProveedor,
+                      alChat: s.estado == EstadoSolicitud.cancelada
+                          ? null
+                          : () => Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                builder: (_) => ChatPantalla(solicitudId: s.id),
                               ),
                             ),
-                            const SizedBox(height: EspaciadoCampo.xs),
-                            FittedBox(
-                              fit: BoxFit.scaleDown,
-                              alignment: Alignment.centerLeft,
-                              child: CifraCampo(
-                                key: const ValueKey('monto-acordado'),
-                                valor: FormatoMarketplace.bsNumero(
-                                  montoAcordado,
-                                ),
-                                prefijo: 'Bs',
-                                estilo: TipografiaCampo.cifraGrande,
-                              ),
-                            ),
-                            const SizedBox(height: EspaciadoCampo.xs),
-                            Text(
-                              l10n.seguimientoMontoAcordadoApoyo(
-                                FormatoMarketplace.hectareas(s.hectareas),
-                                FormatoMarketplace.bs(precioAcordado),
-                              ),
-                              style: secundario,
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: EspaciadoCampo.m),
-                    ],
-                    SuperficieMarketplace(
-                      child: ListaDatos([
-                        if (precioAcordado != null)
-                          FilaDato(
-                            l10n.seguimientoPrecioAcordadoEtiqueta,
-                            l10n.seguimientoPrecioAcordadoHa(
-                              FormatoMarketplace.bs(precioAcordado),
-                            ),
-                          ),
-                        FilaDato(
-                          l10n.seguimientoHectareasSolicitadas,
-                          FormatoMarketplace.hectareas(s.hectareas),
-                        ),
-                        FilaDato(
-                          l10n.seguimientoFechas,
-                          l10n.seguimientoPeriodoAcordado(
-                            FormatoMarketplace.fechaCorta(s.ventanaDesde),
-                            FormatoMarketplace.fechaCorta(s.ventanaHasta),
-                          ),
-                        ),
-                      ]),
+                    ),
+                    const SizedBox(height: EspaciadoCampo.l),
+                    TarjetaAcordadoTrabajo(
+                      hectareas: s.hectareas,
+                      precioHa: precioAcordado,
+                      monto: montoAcordado,
+                      periodoDesde: s.ventanaDesde,
+                      periodoHasta: s.ventanaHasta,
                     ),
                     if (s.estado.terminada) ...[
                       const SizedBox(height: EspaciadoCampo.l),
@@ -521,7 +468,6 @@ class _BarraAcciones extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final paleta = context.paleta;
     return SafeArea(
       top: false,
       child: Padding(
@@ -549,94 +495,14 @@ class _BarraAcciones extends StatelessWidget {
                   onPressed: enCurso ? null : alTerminar,
                 ),
                 const SizedBox(height: EspaciadoCampo.xs),
-                TextButton(
-                  key: const ValueKey('rescindir-contrato'),
-                  style: TextButton.styleFrom(
-                    foregroundColor: paleta.error,
-                    minimumSize: const Size.fromHeight(
-                      ObjetivoTactilCampo.minimo,
-                    ),
-                  ),
+                AccionRescindirTrabajo(
+                  alto: ObjetivoTactilCampo.minimo,
                   onPressed: enCurso ? null : alRescindir,
-                  child: Text(l10n.seguimientoAccionRescindir),
                 ),
               ],
             ),
           ),
         ),
-      ),
-    );
-  }
-}
-
-/// El operador elegido con su dron y su contacto, y el acceso al chat.
-class _TarjetaOperador extends StatelessWidget {
-  const _TarjetaOperador({required this.solicitud});
-
-  final Solicitud solicitud;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final paleta = context.paleta;
-    final nombre = solicitud.nombreProveedor!;
-    final iniciales = nombre
-        .split(' ')
-        .where((p) => p.isNotEmpty)
-        .take(2)
-        .map((p) => p[0].toUpperCase())
-        .join();
-    final detalle = TipografiaCampo.cuerpoSecundario.copyWith(
-      color: paleta.textoSecundario,
-    );
-    return SuperficieMarketplace(
-      radio: RadioCampo.cuadro,
-      padding: const EdgeInsets.all(EspaciadoCampo.m),
-      child: _FilaOperador(
-        avatar: AvatarFoto(
-          iniciales: iniciales,
-          etiqueta: l10n.seguimientoFoto(nombre),
-          url: solicitud.fotoProveedorUrl,
-          tamano: ObjetivoTactilCampo.guantes - EspaciadoCampo.s,
-        ),
-        datos: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              nombre,
-              style: TipografiaCampo.tituloSeccion.copyWith(
-                color: paleta.texto,
-              ),
-            ),
-            Text(l10n.seguimientoOperador, style: detalle),
-            if (solicitud.dronProveedor != null)
-              Text(
-                '${l10n.seguimientoDron}: ${solicitud.dronProveedor}',
-                key: const ValueKey('operador-dron'),
-                style: detalle,
-              ),
-            if (solicitud.telefonoProveedor != null)
-              Text(
-                '${l10n.seguimientoContacto}: ${solicitud.telefonoProveedor}',
-                key: const ValueKey('operador-contacto'),
-                style: detalle,
-              ),
-          ],
-        ),
-        // El chat es un acceso, no la acción del marketplace: va en verde
-        // (regla 60/30/10). Cancelada, el chat ya no se ofrece.
-        boton: solicitud.estado == EstadoSolicitud.cancelada
-            ? null
-            : BotonSecundarioCampo(
-                key: const ValueKey('abrir-chat'),
-                onPressed: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder: (_) => ChatPantalla(solicitudId: solicitud.id),
-                  ),
-                ),
-                icono: Icons.chat_bubble_outline_rounded,
-                texto: l10n.seguimientoChat,
-              ),
       ),
     );
   }
@@ -651,47 +517,4 @@ class _Cargando extends StatelessWidget {
     padding: EdgeInsets.all(EspaciadoCampo.l),
     child: EsqueletoSeguimiento(),
   );
-}
-
-/// Avatar, datos y botón en una fila; en columna con el texto muy ampliado.
-class _FilaOperador extends StatelessWidget {
-  const _FilaOperador({
-    required this.avatar,
-    required this.datos,
-    required this.boton,
-  });
-
-  final Widget avatar;
-  final Widget datos;
-  final Widget? boton;
-
-  @override
-  Widget build(BuildContext context) {
-    if (MediaQuery.textScalerOf(context).scale(1) > 1.3) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            children: [
-              avatar,
-              const SizedBox(width: EspaciadoCampo.m),
-              Expanded(child: datos),
-            ],
-          ),
-          if (boton != null) ...[
-            const SizedBox(height: EspaciadoCampo.m),
-            boton!,
-          ],
-        ],
-      );
-    }
-    return Row(
-      children: [
-        avatar,
-        const SizedBox(width: EspaciadoCampo.m),
-        Expanded(child: datos),
-        if (boton != null) ...[const SizedBox(width: EspaciadoCampo.s), boton!],
-      ],
-    );
-  }
 }

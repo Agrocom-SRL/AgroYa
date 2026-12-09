@@ -1031,12 +1031,12 @@ void main() {
       await abrir(tester, '4102');
       expect(find.text('Trabajo en marcha'), findsWidgets);
       expect(find.text('Marcelo Roca Vaca'), findsOneWidget);
-      expect(find.byKey(const ValueKey('operador-contacto')), findsOneWidget);
-      expect(find.byKey(const ValueKey('operador-dron')), findsOneWidget);
+      expect(find.byKey(const ValueKey('trabajo-contacto')), findsOneWidget);
+      expect(find.byKey(const ValueKey('trabajo-dron')), findsOneWidget);
       expect(find.byKey(const ValueKey('monto-acordado')), findsOneWidget);
       expect(find.byKey(const ValueKey('trabajo-terminado')), findsOneWidget);
       expect(find.byKey(const ValueKey('rescindir-contrato')), findsOneWidget);
-      expect(find.byKey(const ValueKey('abrir-chat')), findsOneWidget);
+      expect(find.byKey(const ValueKey('trabajo-chat')), findsOneWidget);
       // Nada de la ejecución en el lote.
       expect(find.textContaining('%'), findsNothing);
       expect(find.textContaining('todavía no empezó'), findsNothing);
@@ -1161,7 +1161,7 @@ void main() {
 
     testWidgets('el chat se abre desde el contrato', (tester) async {
       await abrir(tester, '4102');
-      await tester.tap(find.byKey(const ValueKey('abrir-chat')));
+      await tester.tap(find.byKey(const ValueKey('trabajo-chat')));
       await asentar(tester, veces: 10);
       expect(find.byType(ChatPantalla), findsOneWidget);
     });

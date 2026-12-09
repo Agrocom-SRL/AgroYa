@@ -7,6 +7,7 @@ import 'package:agroya/l10n/app_localizations.dart';
 import 'package:agroya/nucleo/marketplace/dominio/falla.dart';
 import 'package:agroya/nucleo/notificaciones/presentation/suscripcion_a_solicitud.dart';
 import 'package:agroya/nucleo/trabajo/presentation/hoja_rescision.dart';
+import 'package:agroya/nucleo/trabajo/presentation/secciones_trabajo.dart';
 import 'package:agroya/nucleo/ui/componentes/componentes_campo.dart';
 import 'package:agroya/nucleo/ui/paleta_campo.dart';
 import 'package:agroya/nucleo/ui/tipografia_campo.dart';
@@ -208,28 +209,11 @@ class _Contenido extends StatelessWidget {
         EspaciadoCampo.l + (principal == null ? context.insetInferior : 0),
       ),
       children: [
-        Text(
-          hectareasYCultivo(s),
-          key: const ValueKey('servicio-hectareas-cultivo'),
-          style: TipografiaCampo.cifraDato.copyWith(color: paleta.texto),
-        ),
-        const SizedBox(height: EspaciadoCampo.s),
-        Align(
-          alignment: AlignmentDirectional.centerStart,
-          child: ChipEstadoMarketplace(
-            etiqueta: etiqueta,
-            tono: tono,
-            icono: icono,
-          ),
-        ),
-        if (rescindido) ...[
+        EstadoTrabajo(etiqueta: etiqueta, tono: tono, icono: icono),
+        if (rescindido || s.rescindidaPor != null) ...[
           const SizedBox(height: EspaciadoCampo.m),
-          Semantics(
-            liveRegion: true,
-            child: AvisoMarketplace(
-              mensaje: l10n.contratoRescindidoAviso,
-              icono: Icons.check_circle_rounded,
-            ),
+          AvisoRescisionTrabajo(
+            mensaje: _mensajeRescision(l10n, s, rescindido),
           ),
         ],
         if (contrato.calificado) ...[
@@ -242,8 +226,24 @@ class _Contenido extends StatelessWidget {
             ),
           ),
         ],
+        const SizedBox(height: EspaciadoCampo.l),
+        _Contacto(servicio: s, conChat: !cerrado),
+        const SizedBox(height: EspaciadoCampo.l),
+        TarjetaAcordadoTrabajo(
+          hectareas: s.hectareas,
+          precioHa: s.precioHaAcordado,
+          monto: s.montoAcordado,
+          periodoDesde: s.ventanaDesde,
+          periodoHasta: s.ventanaHasta,
+        ),
+        const SizedBox(height: EspaciadoCampo.l),
+        Text(
+          hectareasYCultivo(s),
+          key: const ValueKey('servicio-hectareas-cultivo'),
+          style: TipografiaCampo.cifraDato.copyWith(color: paleta.texto),
+        ),
         if (s.terreno != null) ...[
-          const SizedBox(height: EspaciadoCampo.l),
+          const SizedBox(height: EspaciadoCampo.s),
           MapaExpandibleCampo(
             lotes: [s.terreno!],
             seleccionado: s.terreno,
@@ -251,8 +251,6 @@ class _Contenido extends StatelessWidget {
             radio: RadioCampo.cuadro,
           ),
         ],
-        const SizedBox(height: EspaciadoCampo.l),
-        _Contacto(servicio: s, conChat: !cerrado),
         const SizedBox(height: EspaciadoCampo.l),
         _Datos(servicio: s),
         if (!rescindido &&
@@ -299,16 +297,9 @@ class _Contenido extends StatelessWidget {
           ],
           const SizedBox(height: EspaciadoCampo.m),
           // Acción destructiva y secundaria: en texto, nunca en el pie.
-          TextButton.icon(
-            key: const ValueKey('rescindir-contrato'),
+          AccionRescindirTrabajo(
+            alto: ObjetivoTactilCampo.guantes,
             onPressed: () => _rescindir(context),
-            icon: const Icon(Icons.gavel_rounded),
-            label: Text(l10n.contratoRescindir),
-            style: TextButton.styleFrom(
-              foregroundColor: paleta.error,
-              minimumSize: const Size.fromHeight(ObjetivoTactilCampo.guantes),
-              textStyle: TipografiaCampo.etiquetaCampo,
-            ),
           ),
         ],
       ],
@@ -336,6 +327,17 @@ class _Contenido extends StatelessWidget {
 
   /// Alto del mapa compacto.
   static const double _altoMapa = 160;
+}
+
+/// Quién rescindió y por qué, o el aviso de que se rescindió desde esta
+/// pantalla.
+String _mensajeRescision(AppLocalizations l10n, Contrato s, bool desdeAqui) {
+  final motivo = s.motivoRescision ?? '';
+  if (s.rescindidaPor == 'cliente') {
+    return l10n.trabajoRescindidoPorCliente(motivo);
+  }
+  if (s.rescindidaPor != null) return l10n.seguimientoRescindidoPorTi(motivo);
+  return l10n.contratoRescindidoAviso;
 }
 
 /// La única acción principal, anclada al pie: «Calificar al cliente» cuando
@@ -431,8 +433,8 @@ class _EntradaReclamo extends StatelessWidget {
   }
 }
 
-/// La persona de contacto del cliente (solo tras la adjudicación: el
-/// servidor no la entrega antes) y el chat, mientras el contrato siga vivo.
+/// El cliente (solo tras la adjudicación: el servidor no entrega sus datos
+/// antes) y el chat, mientras el trabajo siga vivo.
 class _Contacto extends StatelessWidget {
   const _Contacto({required this.servicio, required this.conChat});
 
@@ -444,66 +446,27 @@ class _Contacto extends StatelessWidget {
     final s = servicio;
     if (s.contactoNombre == null && !conChat) return const SizedBox.shrink();
     final l10n = AppLocalizations.of(context);
-    final paleta = context.paleta;
-    final puesto = [?s.contactoCargo, ?s.contactoEmpresa].join(' · ');
-    return TarjetaPaginaCampo(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Semantics(
-            header: true,
-            child: Text(
-              s.contactoNombre == null
-                  ? l10n.trabajoClienteTitulo
-                  : l10n.contactoOperadorTitulo,
-              style: EscalaPaginaCampo.rotuloGrupo(context),
-            ),
-          ),
-          if (s.contactoNombre != null) ...[
-            const SizedBox(height: EspaciadoCampo.s),
-            Text(
-              s.contactoNombre!,
-              style: EscalaPaginaCampo.tituloSeccion(context),
-            ),
-            if (puesto.isNotEmpty)
-              Text(
-                puesto,
-                key: const Key('contacto-cargo-empresa'),
-                style: EscalaPaginaCampo.secundario(context),
-              ),
-            if (s.contactoTelefono != null) ...[
-              const SizedBox(height: EspaciadoCampo.xs),
-              Text(
-                s.contactoTelefono!,
-                style: TipografiaCampo.cifraDato.copyWith(color: paleta.texto),
-              ),
-            ],
-          ],
-          if (conChat) ...[
-            const SizedBox(height: EspaciadoCampo.m),
-            BotonSecundarioCampo(
-              key: const ValueKey('servicio-chat'),
-              texto: l10n.trabajoEscribirAlCliente,
-              icono: Icons.chat_bubble_outline_rounded,
-              enAcento: true,
-              anchoCompleto: true,
-              onPressed: () => Navigator.of(context).push(
-                TransicionesCampo.detalle<void>(
-                  (_) => ChatPantalla(
-                    solicitudId: s.id,
-                    subtitulo: s.terreno?.nombre,
-                  ),
+    return TarjetaOtraParteTrabajo(
+      rotulo: l10n.trabajoClienteTitulo,
+      nombre: s.contactoNombre,
+      detalle: [?s.contactoCargo, ?s.contactoEmpresa].join(' · '),
+      telefono: s.contactoTelefono,
+      textoChat: l10n.trabajoEscribirAlCliente,
+      alChat: conChat
+          ? () => Navigator.of(context).push(
+              TransicionesCampo.detalle<void>(
+                (_) => ChatPantalla(
+                  solicitudId: s.id,
+                  subtitulo: s.terreno?.nombre,
                 ),
               ),
-            ),
-          ],
-        ],
-      ),
+            )
+          : null,
     );
   }
 }
 
-/// Lo acordado (precio, monto y periodo) y lo que hay que saber del terreno, en filas «rótulo / dato».
+/// Lo que hay que saber del terreno, en filas «rótulo / dato».
 class _Datos extends StatelessWidget {
   const _Datos({required this.servicio});
 
@@ -516,29 +479,6 @@ class _Datos extends StatelessWidget {
     final paleta = context.paleta;
     // (rótulo, valor, ¿es cifra?): el precio y la fecha van en mono.
     final filas = <(String, String, bool)>[
-      if (s.precioHaAcordado != null)
-        (
-          l10n.proveedorEjecucionPrecioAcordado,
-          l10n.proveedorEjecucionPor(
-            FormatoMarketplace.bs(s.precioHaAcordado!),
-          ),
-          true,
-        ),
-      if (s.montoAcordado != null)
-        (
-          l10n.contratoMontoAcordado,
-          FormatoMarketplace.bs(s.montoAcordado!),
-          true,
-        ),
-      if (s.ventanaDesde != null && s.ventanaHasta != null)
-        (
-          l10n.contratoPeriodo,
-          l10n.proveedorEjecucionAl(
-            FormatoMarketplace.fechaCorta(s.ventanaDesde!),
-            FormatoMarketplace.fechaCorta(s.ventanaHasta!),
-          ),
-          true,
-        ),
       if (s.producto != null && s.producto!.isNotEmpty)
         (l10n.proveedorEjecucionProducto, s.producto!, false),
       if (s.aportaProducto != null)

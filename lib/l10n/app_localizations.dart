@@ -11051,6 +11051,12 @@ abstract class AppLocalizations {
   /// **'El operador rescindió este trabajo: {motivo}'**
   String seguimientoRescindidoPorOperador(String motivo);
 
+  /// No description provided for @trabajoRescindidoPorCliente.
+  ///
+  /// In es, this message translates to:
+  /// **'El cliente rescindió este trabajo: {motivo}'**
+  String trabajoRescindidoPorCliente(String motivo);
+
   /// No description provided for @seguimientoAccionSinConexion.
   ///
   /// In es, this message translates to:

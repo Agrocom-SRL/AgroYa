@@ -6807,6 +6807,11 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String trabajoRescindidoPorCliente(String motivo) {
+    return 'El cliente rescindió este trabajo: $motivo';
+  }
+
+  @override
   String get seguimientoAccionSinConexion =>
       'Sin conexión. No se registró el cambio; vuelve a intentarlo cuando tengas red.';
 
