@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:agroya/cliente/en_vivo/presentation/alertas_cliente_cubit.dart';
 import 'package:agroya/l10n/app_localizations.dart';
+import 'package:agroya/nucleo/marketplace/ui/formato_marketplace.dart';
 import 'package:agroya/nucleo/ui/componentes/componentes_campo.dart';
 import 'package:agroya/nucleo/ui/paleta_campo.dart';
 import 'package:agroya/nucleo/ui/tipografia_campo.dart';
@@ -29,6 +30,12 @@ class AlarmaOfertaPantalla extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final paleta = context.paleta;
+    final oferta = alerta.oferta;
+    final titulo = oferta == null
+        ? alerta.aviso.titulo
+        : oferta.aceptaPropuesta
+        ? l10n.clienteAlarmaTituloAcepta(oferta.proveedor.nombre)
+        : l10n.clienteAlarmaTituloOferta(oferta.proveedor.nombre);
     return Scaffold(
       backgroundColor: paleta.fondo,
       body: SafeArea(
@@ -42,45 +49,65 @@ class AlarmaOfertaPantalla extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Expanded(
-                  child: SingleChildScrollView(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const SizedBox(height: EspaciadoCampo.xl),
-                        ExcludeSemantics(
-                          child: Container(
-                            width: 72,
-                            height: 72,
-                            decoration: BoxDecoration(
-                              color: paleta.acento,
-                              shape: BoxShape.circle,
+                  child: LayoutBuilder(
+                    builder: (context, caja) => SingleChildScrollView(
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(minHeight: caja.maxHeight),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children: [
+                            ExcludeSemantics(
+                              child: Container(
+                                width: 72,
+                                height: 72,
+                                decoration: BoxDecoration(
+                                  color: paleta.acento,
+                                  shape: BoxShape.circle,
+                                ),
+                                child: Icon(
+                                  Icons.handshake_rounded,
+                                  size: 36,
+                                  color: paleta.sobreAcento,
+                                ),
+                              ),
                             ),
-                            child: Icon(
-                              Icons.handshake_rounded,
-                              size: 36,
-                              color: paleta.sobreAcento,
+                            const SizedBox(height: EspaciadoCampo.xl),
+                            Semantics(
+                              header: true,
+                              liveRegion: true,
+                              child: Text(
+                                titulo,
+                                textAlign: TextAlign.center,
+                                style: TipografiaCampo.tituloSeccion.copyWith(
+                                  color: paleta.texto,
+                                ),
+                              ),
                             ),
-                          ),
-                        ),
-                        const SizedBox(height: EspaciadoCampo.xl),
-                        Semantics(
-                          header: true,
-                          liveRegion: true,
-                          child: Text(
-                            alerta.aviso.titulo,
-                            style: TipografiaCampo.tituloPantalla.copyWith(
-                              color: paleta.texto,
+                            if (oferta != null) ...[
+                              const SizedBox(height: EspaciadoCampo.l),
+                              CifraCampo(
+                                key: const ValueKey('alarma-precio'),
+                                prefijo: 'Bs',
+                                valor: FormatoMarketplace.bsNumero(
+                                  oferta.precioHa,
+                                ),
+                                unidad: l10n.ofertasPorHa,
+                                unidadPegada: true,
+                                estilo: TipografiaCampo.cifraHeroe,
+                              ),
+                            ],
+                            const SizedBox(height: EspaciadoCampo.l),
+                            Text(
+                              l10n.clienteAlarmaSubtitulo,
+                              textAlign: TextAlign.center,
+                              style: TipografiaCampo.tituloPagina.copyWith(
+                                color: paleta.textoSecundario,
+                              ),
                             ),
-                          ),
+                          ],
                         ),
-                        const SizedBox(height: EspaciadoCampo.m),
-                        Text(
-                          l10n.clienteAlarmaSubtitulo,
-                          style: TipografiaCampo.tituloPagina.copyWith(
-                            color: paleta.textoSecundario,
-                          ),
-                        ),
-                      ],
+                      ),
                     ),
                   ),
                 ),
