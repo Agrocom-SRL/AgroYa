@@ -1,4 +1,4 @@
-# Visión del producto — `agrocom-field`
+# Visión del producto — `AgroYa`
 
 Este documento orienta a quien empieza a trabajar en este repo. Describe el producto, las dos superficies móviles y lo que cada una hace. Las reglas de trabajo están en `CLAUDE.md`; las decisiones de arquitectura, en `docs/decisiones/`; el contrato de API, en `docs/api/openapi.yaml` de `agroya-web` (ruta local: `/Applications/MAMP/htdocs/agroya-web`), con los estados, reglas y recursos de la negociación en `docs/especificacion/negociacion-contrato.md` de ese repo. Si este documento y el contrato no coinciden, manda el contrato.
 

@@ -1,6 +1,6 @@
 # ADR 0033 — Estructura por app y núcleo compartido
 
-**Estado:** Aceptada, revisable; se alcanza por etapas (ver «Qué falta mover») · **Serie:** ADR propios de `agrocom-field` · **Fecha:** 2026-12-08 · **Decide:** el dueño · **Sustituye a:** ADR 0012 · **Reescribe:** ADR 0009 y 0010.
+**Estado:** Aceptada, revisable; se alcanza por etapas (ver «Qué falta mover») · **Serie:** ADR propios de `AgroYa` · **Fecha:** 2026-12-08 · **Decide:** el dueño · **Sustituye a:** ADR 0012 · **Reescribe:** ADR 0009 y 0010.
 
 ## Contexto
 
@@ -15,11 +15,11 @@ El ADR 0012 puso toda la superficie del proveedor en `lib/nucleo/marketplace/pro
 5. **La app cliente tiene su propia pantalla de verificación de identidad** (selfie y documento), que reutiliza lo compartido desde `nucleo/` (cámara, envío, borrado de la copia temporal; ADR 0024). La pantalla de cada app es suya; la captura y el envío no se duplican.
 6. **Sin distancia al lote.** El operador no ve distancia al lote. La ubicación del teléfono solo centra el mapa y no sale del dispositivo (ADR 0023 y 0025).
 7. **Se retiran `drift` y la base local** (la migración v16 incluida), `flutter_map` y `latlong2`, `freezed` y `json_serializable`. Google Maps es el único motor de mapas (ADR 0032): sin clave de Google el mapa no se muestra y la pantalla lo dice. Los DTO se mapean a mano (`mapeo_*.dart`, ADR 0001).
-8. **Fuera de vigencia.** ADR 0012 queda sustituido por este. ADR 0020 queda sustituido por el ADR 0030 (no hay cobro ni «pago confirmado» en la app). ADR 0005 queda retirado (lo reemplazan los ADR 0021 y 0024).
+8. **Fuera de vigencia.** ADR 0012 queda sustituido por este. Este ADR sustituye a 0020 en lo que toca a pago confirmado, junto con el ADR 0030 (no hay cobro ni «pago confirmado» en la app); las fotos y el token push del 0020 siguen vigentes. ADR 0005 queda retirado (lo reemplazan los ADR 0021 y 0024).
 
 ## Qué falta mover
 
-La estructura es el destino, no el estado actual. Ya se movieron la superficie del operador (`lib/operador/`, con su raíz de composición `di/composicion_proveedor.dart`) y lo exclusivo del cliente (`lib/cliente/`); `service_locator_cliente.dart` (`get_it`) sigue en uso; `drift` y `nucleo/db/` ya se retiraron (el arranque del operador borra una vez el sqlite viejo), y `flutter_map` y `latlong2` también (sin Google Maps el mapa es la tarjeta «Mapa no disponible»); `nucleo/ui/` aún tiene `componentes/` plano, con los dos catálogos; `cliente/seguimiento/` y `cliente/comun/` no tienen las tres capas; `cliente/red/` agrupa los `mapeo_*` que pertenecen a la `data/` de cada función; hay duplicados (cambiar contraseña, bandeja de avisos, documentos del proveedor, dos chats) y código muerto del flavor retirado (`login_service`, selector de rol, `vitrina_campo`). Cada movimiento es un PR propio, con su prueba, y todos se fusionan solos con la CI en verde (ADR 0031). Mientras tanto, las partes aún no movidas se leen con este ADR por encima.
+La estructura es el destino, no el estado actual. Ya se movieron la superficie del operador (`lib/operador/`, con su raíz de composición `di/composicion_proveedor.dart`) y lo exclusivo del cliente (`lib/cliente/`); `service_locator_cliente.dart` (`get_it`) sigue en uso; `drift` y `nucleo/db/` ya se retiraron (el arranque del operador borra una vez el sqlite viejo), y `flutter_map` y `latlong2` también (sin Google Maps el mapa es la tarjeta «Mapa no disponible»); `nucleo/ui/` aún tiene `componentes/` plano, con los dos catálogos; `cliente/seguimiento/` y `cliente/comun/` no tienen las tres capas; `cliente/red/` agrupa los `mapeo_*` que pertenecen a la `data/` de cada función; hay duplicados (cambiar contraseña, bandeja de avisos, documentos del proveedor, dos chats). Cada movimiento es un PR propio, con su prueba, y todos se fusionan solos con la CI en verde (ADR 0031). Mientras tanto, las partes aún no movidas se leen con este ADR por encima.
 
 ## Alternativas descartadas
 

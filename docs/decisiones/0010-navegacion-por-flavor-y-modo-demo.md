@@ -1,6 +1,6 @@
 # ADR 0010 — Navegación por flavor, capa de datos por interfaces y modo demo
 
-**Estado:** Aceptada (decisión revisable); reescrita según el ADR 0033 · **Serie:** ADR propios de `agrocom-field`.
+**Estado:** Aceptada (decisión revisable); reescrita según el ADR 0033 · **Serie:** ADR propios de `AgroYa`.
 
 ## Contexto
 

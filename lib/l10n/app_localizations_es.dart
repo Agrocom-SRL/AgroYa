@@ -4653,42 +4653,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get buscadorLugarLocalidad => 'Localidad';
 
   @override
-  String get iconoDronT10 => 'Dron Agras T10';
-
-  @override
-  String get iconoDronT20 => 'Dron Agras T20';
-
-  @override
-  String get iconoDronT25 => 'Dron Agras T25';
-
-  @override
-  String get iconoDronT30 => 'Dron Agras T30';
-
-  @override
-  String get iconoDronT40 => 'Dron Agras T40';
-
-  @override
-  String get iconoDronT50 => 'Dron Agras T50';
-
-  @override
-  String get iconoPulverizadorTanque => 'Tanque de pulverizado';
-
-  @override
-  String get iconoCultivo => 'Cultivo';
-
-  @override
-  String get iconoBateria => 'Batería';
-
-  @override
-  String get iconoMandoRc => 'Mando de radiocontrol';
-
-  @override
-  String get iconoHectarea => 'Hectárea';
-
-  @override
-  String get iconoCheckEquipo => 'Equipo aprobado';
-
-  @override
   String get marcaNombre => 'AgroYa';
 
   @override

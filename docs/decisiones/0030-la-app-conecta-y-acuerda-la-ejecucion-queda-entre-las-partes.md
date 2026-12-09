@@ -1,6 +1,6 @@
 # ADR 0030 — La app conecta y acuerda; la ejecución queda entre las partes
 
-**Estado:** Aceptada, revisable · **Serie:** ADR propios de `agrocom-field` · **Fecha:** 2026-12-01 · **Decide:** el dueño · Contrato: ADR 0052 de `agroya-web` (`docs/decisiones/0052-alcance-reducido-rescision-con-penalizacion-y-cierre-por-el-cliente.md`).
+**Estado:** Aceptada, revisable · **Serie:** ADR propios de `AgroYa` · **Fecha:** 2026-12-01 · **Decide:** el dueño · Contrato: ADR 0052 de `agroya-web` (`docs/decisiones/0052-alcance-reducido-rescision-con-penalizacion-y-cierre-por-el-cliente.md`).
 
 ## Contexto
 
@@ -31,4 +31,4 @@ La app conecta al cliente que quiere un servicio con el operador que lo ofrece, 
 
 - Se elimina el ADR 0017 (seguimiento del servicio) y se reescriben las secciones de ejecución, ubicación y sincronización de los ADR 0009, 0012, 0013, 0016, 0018, 0020, 0025 y 0026.
 - Las invariantes físicas del flavor `operador` (lectura desde `drift`, `uuid_cliente`, outbox, orden por `secuencia`, evidencias en cola, replay) dejan de aplicar; queda la regla de dinero y hectáreas con `Decimal` (ADR 0002).
-- El código que ya existe (`nucleo/sync`, `nucleo/db`, `nucleo/ubicacion`, `nucleo/evidencias` y la ejecución del operador) se retira en tareas de código aparte; este ADR describe el sistema al que se llega.
+- `nucleo/sync`, `nucleo/db` y la ejecución del operador ya se retiraron. `nucleo/ubicacion` y `nucleo/evidencias` siguen existiendo con otro uso: el primero es el catálogo de departamentos y provincias y el buscador de lugares del mapa; el segundo, la compresión de las fotos antes de subirlas. Ninguno guarda datos del lote en el dispositivo.

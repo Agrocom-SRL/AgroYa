@@ -1,6 +1,6 @@
 # Cola de tareas automatizables
 
-Este es el backlog que `bin/ciclo` consume solo (ver [automatizacion_desarrollo.md](automatizacion_desarrollo.md)). Cada fila tiene un prompt en `prompts/NN-*.md` y un **criterio de aceptación ejecutable por comando**: es lo único que puede avanzar sin que nadie mire la pantalla. El alcance de negocio de cada tarea está en [plan_sprints.md](plan_sprints.md).
+Este es el backlog que `bin/ciclo` consume solo (ver [automatizacion_desarrollo.md](automatizacion_desarrollo.md)). Cada fila tiene un **criterio de aceptación ejecutable por comando**; la planificación de `bin/ciclo` escribe el prompt de la tarea que sigue en `prompts/NN-*.md` a partir de `prompts/plantillas/`, y el prompt de una tarea cerrada se borra (queda en git): es lo único que puede avanzar sin que nadie mire la pantalla. El alcance de negocio de cada tarea está en [plan_sprints.md](plan_sprints.md).
 
 La cola en ejecución es `runs/cola.txt` (ids, uno por línea, en orden). `runs/` no se versiona; es la bitácora local de lo que ya corrió, así que un id no se reutiliza aunque su prompt se borre. Esta tabla es su versión legible. La numeración de la cola del marketplace arranca en `30`.
 
@@ -44,7 +44,6 @@ Una fila entra a la cola solo si su criterio de aceptación es un comando. Lo si
 | Revisión visual final de cada pantalla en el emulador de Android y el simulador de iOS | El criterio es de gusto del dueño; los goldens detectan regresiones, no deciden estética. Las capturas se toman al revisar (`tool/capturar_pantallas.sh`) y no se guardan en el repositorio |
 | Distribución a tiendas (firmas, fichas, políticas de privacidad) | Requiere credenciales y decisiones del dueño que los agentes no leen |
 | Cobro dentro de la app y modelo de comisión | La primera versión no cobra en la app; la decisión vive en el negocio |
-| Notificaciones push (FCM) | Requiere la cuenta del proyecto y una decisión del dueño; mientras tanto, polling y notificaciones locales |
 
 ## Deuda técnica detectada
 
@@ -52,5 +51,5 @@ Material para que el dueño decida; no trabajo que el ciclo se autoasigna. Se ag
 
 | Origen | Hallazgo | Severidad | Dónde tocar |
 |---|---|---|---|
-| Diseño de la tarea 37 | El chat consulta cada 8 segundos mientras la pantalla está abierta; un canal en vivo (push) depende de lo que publique `agroya-web` | Media | `lib/operador/negociacion/presentation/chat_cubit.dart` y el contrato |
-| Diseño de la tarea 38 | Las teselas abiertas del mapa tienen límites de uso para producción | Media | `nucleo/mapa`; evaluar un proveedor de teselas propio |
+| Plan de pantallas del handoff | Quedan medidas literales (`fontSize`, `EdgeInsets`, `SizedBox`, `size`) fuera de `nucleo/ui` que ningún test vigila; `tokens_sin_sueltos_test.dart` solo cubre colores y radios. Las más cargadas: `ofertas_pantalla.dart` (6) y `solicitud_detalle_pantalla.dart` del operador (4) | Baja | Migrar a `EspaciadoCampo`, `RadioCampo`, `ObjetivoTactilCampo` y `TipografiaCampo` al tocar cada pantalla; extender el test a medidas |
+| Plan de pantallas del handoff | El ingreso del diseño es celular +591 con código de 6 casillas; hoy se entra con usuario y contraseña porque el contrato no envía código por SMS ni WhatsApp (falta el proveedor) | Media | `cliente/acceso` y `operador/acceso`, cuando `agroya-web` publique el código por SMS |

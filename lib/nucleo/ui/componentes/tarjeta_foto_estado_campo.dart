@@ -3,21 +3,17 @@ import 'package:flutter/material.dart';
 import '../paleta_campo.dart';
 import '../tipografia_campo.dart';
 import '../tokens_campo.dart';
-import 'icono_agrocom.dart';
 import 'imagen_red_campo.dart';
 import 'presionable_campo.dart';
 
 /// Un dato con ícono bajo el título de [TarjetaFotoEstadoCampo] («📍 Cuatro
-/// Cañadas», «🌱 Soya»): un ícono de Material ([icono]) o uno del dominio
-/// ([iconoAgrocom]), a 16, y el texto en 13/500 secundario.
+/// Cañadas», «🌱 Soya»): un ícono de Material ([icono]) a 16 y el texto en
+/// 13/500 secundario.
 class DetalleIconoCampo {
-  const DetalleIconoCampo({required this.texto, this.icono, this.iconoAgrocom})
-    // Lleva un ícono de Material o uno del dominio.
-    : assert(icono != null || iconoAgrocom != null);
+  const DetalleIconoCampo({required this.texto, required this.icono});
 
   final String texto;
-  final IconData? icono;
-  final IconoAgrocomId? iconoAgrocom;
+  final IconData icono;
 }
 
 /// Molécula «tarjeta con foto y estado»: la fila con foto del catálogo
@@ -202,14 +198,7 @@ class _Detalle extends StatelessWidget {
             alignment: PlaceholderAlignment.middle,
             child: Padding(
               padding: const EdgeInsets.only(right: EspaciadoCampo.xs),
-              child: detalle.icono != null
-                  ? Icon(detalle.icono, size: lado, color: color)
-                  : IconoAgrocom(
-                      detalle.iconoAgrocom!,
-                      tamano: lado,
-                      color: color,
-                      excluirSemantica: true,
-                    ),
+              child: Icon(detalle.icono, size: lado, color: color),
             ),
           ),
           TextSpan(text: detalle.texto, style: estilo),

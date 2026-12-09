@@ -1,6 +1,6 @@
 # ADR 0032 — Google Maps como motor de mapas de las dos apps
 
-**Estado:** Aceptada · **Serie:** ADR propios de `agrocom-field` · **Fecha:** 2026-12-08 · **Decide:** el dueño · **Sucede a:** la elección de `flutter_map` con teselas de OpenStreetMap del ADR 0019 (fila «Mapas») y su aviso del ADR 0025, punto 19 (las teselas públicas no sirven para una app publicada).
+**Estado:** Aceptada · **Serie:** ADR propios de `AgroYa` · **Fecha:** 2026-12-08 · **Decide:** el dueño · **Sucede a:** la elección de `flutter_map` con teselas de OpenStreetMap del ADR 0019 (fila «Mapas») y su aviso del ADR 0025, punto 19 (las teselas públicas no sirven para una app publicada).
 
 ## Contexto
 

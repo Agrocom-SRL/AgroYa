@@ -72,4 +72,4 @@ Contratos, campañas, inventario, mantenimiento, planilla ni contabilidad intern
 
 ## Quién decide qué
 
-Regla nueva de producto: `producto-marketplace`. Negociación de ofertas: `negociacion-ofertas`. Verificación, abuso y privacidad: `confianza-seguridad`. Una regla que cambia el backend se pide a `agroya-web` (`docs/gestion/peticiones_agrocom_api/`).
+Regla nueva de producto: `producto-marketplace`. Negociación de ofertas: `negociacion-ofertas`. Verificación, abuso y privacidad: `confianza-seguridad`. Una regla que cambia el backend se pide a `agroya-web` con `docs/gestion/solicitud-api-<tema>.md` y se anota en `docs/gestion/brechas-api.md`.

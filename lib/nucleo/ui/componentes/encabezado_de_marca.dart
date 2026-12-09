@@ -4,7 +4,6 @@ import '../../../l10n/app_localizations.dart';
 import '../paleta_campo.dart';
 import '../sobre_foto_campo.dart';
 import '../tokens_campo.dart';
-import 'icono_agrocom.dart';
 import 'logo_agroya.dart';
 
 /// Para quién es la app que se está viendo. El flavor lo fija y no hay

@@ -11,7 +11,6 @@ import 'package:agroya/nucleo/ui/componentes/barras_mes_campo.dart';
 import 'package:agroya/nucleo/ui/componentes/cifra_campo.dart';
 import 'package:agroya/nucleo/ui/componentes/cifras_tarjeta_campo.dart';
 import 'package:agroya/nucleo/ui/componentes/filtro_chip_campo.dart';
-import 'package:agroya/nucleo/ui/componentes/icono_agrocom.dart';
 import 'package:agroya/nucleo/ui/componentes/resumen_hectareas_campo.dart';
 import 'package:agroya/nucleo/ui/componentes/tarjeta_foto_estado_campo.dart';
 import 'package:agroya/nucleo/ui/imagenes_campo.dart';
@@ -388,16 +387,13 @@ void main() {
               icono: Icons.place_outlined,
               texto: 'Cuatro Cañadas',
             ),
-            DetalleIconoCampo(
-              iconoAgrocom: IconoAgrocomId.cultivo,
-              texto: 'Soya',
-            ),
+            DetalleIconoCampo(icono: Icons.grass_rounded, texto: 'Soya'),
           ],
           onTap: () {},
         ),
       );
       expect(find.byIcon(Icons.place_outlined), findsOneWidget);
-      expect(find.byType(IconoAgrocom), findsOneWidget);
+      expect(find.byIcon(Icons.grass_rounded), findsOneWidget);
       expect(
         tester.getSemantics(find.byType(TarjetaFotoEstadoCampo)),
         matchesSemantics(

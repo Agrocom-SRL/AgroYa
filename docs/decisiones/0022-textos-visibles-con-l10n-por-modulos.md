@@ -1,6 +1,6 @@
 # ADR 0022 — Textos visibles con `gen-l10n`, migrados por módulos
 
-**Estado:** Aceptada · **Serie:** ADR propios de `agrocom-field`.
+**Estado:** Aceptada · **Serie:** ADR propios de `AgroYa`.
 
 ## Contexto
 
@@ -32,7 +32,7 @@ Reglas que salieron de la migración:
 
 - Los cubits que construyen un aviso propio reciben `AppLocalizations` por constructor (se obtiene en el `build` que los crea, no dentro de `create:`). Los mensajes que llegan del servidor dentro de `OperacionRechazada` se muestran tal cual.
 - Los enums y fallos de dominio traducen en una extensión de `presentation/` con `switch` exhaustivo (`TextosOrdenOfertas`, `TextosErrorHectareas`, `TextosRolElegido`).
-- Quedan fuera, por decisión: las capas `data/` y `domain/` (respuestas simuladas, etiquetas de enums y reglas de validación que migran con su módulo cuando el último lector pase a la extensión), `demo/` (datos de demostración), el catálogo de diseño `vitrina_campo/` y `FormatoMarketplace` (unidades y fechas relativas es-BO sin contexto; pasa a `intl` con la segunda lengua).
+- Quedan fuera, por decisión: las capas `data/` y `domain/` (respuestas simuladas, etiquetas de enums y reglas de validación que migran con su módulo cuando el último lector pase a la extensión), `demo/` (datos de demostración) y `FormatoMarketplace` (unidades y fechas relativas es-BO sin contexto; pasa a `intl` con la segunda lengua).
 
 ## Consecuencias
 

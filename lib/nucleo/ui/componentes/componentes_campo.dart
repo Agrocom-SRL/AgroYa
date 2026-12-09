@@ -58,7 +58,6 @@ export 'grupo_opciones_campo.dart';
 export 'grupo_stats_campo.dart';
 export 'historial_rondas_campo.dart';
 export 'hoja_inferior_campo.dart';
-export 'icono_agrocom.dart';
 export 'icono_burbuja_campo.dart';
 export 'ilustracion_campo.dart';
 export 'imagen_red_campo.dart';

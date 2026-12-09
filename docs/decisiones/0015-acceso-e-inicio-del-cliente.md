@@ -1,6 +1,6 @@
 # ADR 0015 — Acceso e inicio del flavor cliente
 
-**Estado:** Aceptada (decisión revisable) · **Serie:** ADR propios de `agrocom-field`.
+**Estado:** Aceptada (decisión revisable) · **Serie:** ADR propios de `AgroYa`.
 
 ## Contexto
 

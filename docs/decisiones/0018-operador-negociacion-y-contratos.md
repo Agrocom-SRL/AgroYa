@@ -1,6 +1,6 @@
 # ADR 0018 — El operador: negociación y contratos en línea
 
-**Estado:** Aceptada (decisión revisable), actualizada por los ADR 0023 y 0030 · **Serie:** ADR propios de `agrocom-field` · Desarrolla el ADR 0016 para el flavor `operador`.
+**Estado:** Aceptada (decisión revisable), actualizada por los ADR 0023 y 0030 · **Serie:** ADR propios de `AgroYa` · Desarrolla el ADR 0016 para el flavor `operador`.
 
 ## Contexto
 
@@ -15,7 +15,7 @@ El operador decide dónde ofertar mirando un mapa y negocia el precio por hectá
 - **Mapa.** Google Maps (ADR 0032) con un marcador por solicitud (lleva el precio por hectárea escrito) y filtros por departamento, hectáreas, precio, fecha y cultivo, y orden por más reciente, precio, hectáreas o fecha deseada. No hay zonas, resumen por zona ni distancia, y la consulta no envía la posición del operador (ADR 0023).
 - **Oferta.** Aceptar el precio propuesto o contraofertar el propio, con la nota opcional «¿Por qué este precio?». La clave `uuid_cliente` nace en el dispositivo al primer intento y se conserva si la respuesta se pierde: reenviar devuelve la misma oferta. Una respuesta del servidor cierra el intento y el siguiente nace con otra clave.
 - **Mis ofertas.** Ordenadas por quién tiene el turno. La app habilita solo lo que cada oferta permite (`autor`, `estado`, `es_definitiva`) y traduce `oferta_no_vigente`, `solicitud_ya_adjudicada` y `equipo_no_disponible` a un texto que dice qué pasó; después recarga.
-- **Chat.** Texto de hasta 1000 caracteres con `uuid_cliente` por mensaje. Se actualiza cada 8 segundos mientras la pantalla está abierta, sin servicio en segundo plano.
+- **Chat.** Texto de hasta 1000 caracteres con `uuid_cliente` por mensaje. Se actualiza sin consulta periódica propia: los mensajes nuevos llegan por el canal en vivo (`mensaje.nuevo` en `private-conversacion.{solicitud}.{proveedor}`) y, sin socket, por el aviso de `BusDeCambios`, que hace releer la conversación (enmienda del 2026-12-09, ADR 0035). Sin servicio en segundo plano.
 - **Avisos.** El interruptor de nuevas solicitudes, sus filtros (departamentos que no acepta, hectáreas mínimas y tipos de aplicación que no quiere) y la disponibilidad se guardan en el servidor, que decide por oleadas a quién avisar. La app no arma avisos locales: los de nuevas solicitudes llegan por la lista de notificaciones y el push. El permiso de notificaciones se pide al activar el interruptor.
 
 ### Contratos: en línea

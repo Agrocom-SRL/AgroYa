@@ -1,6 +1,6 @@
 ---
 name: orquestacion-agentes
-description: Cómo el hilo principal orquesta el trabajo en agrocom-field con agentes en segundo plano — roles, modelo por complejidad (haiku, sonnet, opus), paralelismo sin choques, ciclo por función, plantilla de brief y reporte final. Usar cuando el usuario pida una función nueva, un arreglo o varios cambios a la vez.
+description: Cómo el hilo principal orquesta el trabajo en AgroYa con agentes en segundo plano — roles, modelo por complejidad (haiku, sonnet, opus), paralelismo sin choques, ciclo por función, plantilla de brief y reporte final. Usar cuando el usuario pida una función nueva, un arreglo o varios cambios a la vez.
 ---
 
 # Orquestación de agentes

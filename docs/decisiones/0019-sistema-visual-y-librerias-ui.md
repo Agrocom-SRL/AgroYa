@@ -1,6 +1,6 @@
 # ADR 0019 — Sistema visual del marketplace y librerías de interfaz
 
-**Estado:** Aceptada (decisión revisable); las filas «Mapas» y «Gráficos» y la tabla de uso se corrigen según los ADR 0032 (Google Maps) y 0033 · **Serie:** ADR propios de `agrocom-field`.
+**Estado:** Aceptada (decisión revisable); las filas «Mapas» y «Gráficos» y la tabla de uso se corrigen según los ADR 0032 (Google Maps) y 0033 · **Serie:** ADR propios de `AgroYa`.
 
 ## Contexto
 
