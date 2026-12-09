@@ -630,6 +630,26 @@ class AppLocalizationsEs extends AppLocalizations {
       'El operador elegido verá a quién llamar.';
 
   @override
+  String get registroClienteTitulo => 'Registro de cliente';
+
+  @override
+  String get registroClientePasoDatos => 'Tus datos';
+
+  @override
+  String get registroClientePasoEmpresa => 'Empresa';
+
+  @override
+  String get registroClienteApoyoDatos =>
+      'Cómo te llamas y con qué ingresarás. Toma menos de un minuto.';
+
+  @override
+  String get registroClienteApoyoEmpresa =>
+      'Si publicas a nombre de una empresa, agrégala. Si no, déjalo así y crea tu cuenta.';
+
+  @override
+  String get registroClienteContinuar => 'Continuar';
+
+  @override
   String get registroEmpresaInterruptor => 'Asociar a una empresa';
 
   @override

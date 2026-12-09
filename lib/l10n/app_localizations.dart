@@ -1144,6 +1144,42 @@ abstract class AppLocalizations {
   /// **'El operador elegido verá a quién llamar.'**
   String get contactosEmpresaPublicarAyuda;
 
+  /// No description provided for @registroClienteTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Registro de cliente'**
+  String get registroClienteTitulo;
+
+  /// No description provided for @registroClientePasoDatos.
+  ///
+  /// In es, this message translates to:
+  /// **'Tus datos'**
+  String get registroClientePasoDatos;
+
+  /// No description provided for @registroClientePasoEmpresa.
+  ///
+  /// In es, this message translates to:
+  /// **'Empresa'**
+  String get registroClientePasoEmpresa;
+
+  /// No description provided for @registroClienteApoyoDatos.
+  ///
+  /// In es, this message translates to:
+  /// **'Cómo te llamas y con qué ingresarás. Toma menos de un minuto.'**
+  String get registroClienteApoyoDatos;
+
+  /// No description provided for @registroClienteApoyoEmpresa.
+  ///
+  /// In es, this message translates to:
+  /// **'Si publicas a nombre de una empresa, agrégala. Si no, déjalo así y crea tu cuenta.'**
+  String get registroClienteApoyoEmpresa;
+
+  /// No description provided for @registroClienteContinuar.
+  ///
+  /// In es, this message translates to:
+  /// **'Continuar'**
+  String get registroClienteContinuar;
+
   /// No description provided for @registroEmpresaInterruptor.
   ///
   /// In es, this message translates to:

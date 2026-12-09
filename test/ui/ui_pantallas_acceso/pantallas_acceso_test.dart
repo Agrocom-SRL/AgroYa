@@ -309,7 +309,7 @@ void main() {
     });
   });
 
-  group('04 registro del cliente · asociar a una empresa', () {
+  group('04 registro del cliente · asistente por pasos', () {
     Widget registro() => MultiRepositoryProvider(
       providers: [
         RepositoryProvider<AccesoRepositorio>.value(
@@ -320,10 +320,30 @@ void main() {
       child: RegistroClientePantalla(alEntrar: (_) {}, alVolver: () {}),
     );
 
+    Future<void> llenarYContinuar(WidgetTester tester) async {
+      for (final par in {
+        'registro-nombre': 'Ana Roca',
+        'registro-telefono': '77123456',
+        'registro-usuario': 'ana.finca',
+        'registro-contrasena': 'segura123',
+        'registro-correo': 'ana.roca@correo.bo',
+      }.entries) {
+        await tester.enterText(find.byKey(Key(par.key)), par.value);
+      }
+      await tester.pump(const Duration(milliseconds: 200));
+      await tester.ensureVisible(find.byKey(const Key('registro-continuar')));
+      await tester.tap(find.byKey(const Key('registro-continuar')));
+      await tester.pump(const Duration(milliseconds: 400));
+    }
+
     testWidgets(
-      '«Asociar a una empresa» pide razón social, NIT y cargo; sin él no',
+      '«Asociar a una empresa» (paso 2) pide razón social, NIT y cargo; sin '
+      'él no',
       (tester) async {
         await _montar(tester, registro());
+        // El paso 1 no trae los datos de empresa.
+        expect(find.byKey(const Key('registro-empresa')), findsNothing);
+        await llenarYContinuar(tester);
         expect(find.byKey(const Key('registro-razon-social')), findsNothing);
         // No hay selector excluyente ni aviso de «contáctanos».
         expect(find.byKey(const Key('registro-tipo')), findsNothing);
@@ -342,15 +362,21 @@ void main() {
       },
     );
 
-    testWidgets('Empresa: golden claro', (tester) async {
-      for (final modo in [ModoVisualCampo.claro]) {
-        await _montar(tester, registro(), modo: modo, tamano: _chico);
-        await tester.ensureVisible(find.byKey(const Key('registro-empresa')));
+    for (final tamano in [_chico, _grande]) {
+      final t = _tam(tamano);
+      testWidgets('golden paso 2 «Empresa», claro $t', (tester) async {
+        await _montar(tester, registro(), tamano: tamano);
+        await llenarYContinuar(tester);
         await tester.tap(find.byKey(const Key('registro-empresa')));
-        await tester.pump(const Duration(milliseconds: 50));
-        await _golden(tester, 'registro_cliente_empresa_${modo.name}_360x640');
+        await tester.pumpAndSettle();
+        await _golden(tester, 'registro_cliente_paso2_claro_$t');
         expect(tester.takeException(), isNull);
-      }
+      });
+    }
+
+    testWidgets('el paso 1 se lee con el texto al 200 % a 360', (tester) async {
+      await _montar(tester, registro(), tamano: _chico, escala: 2);
+      expect(tester.takeException(), isNull);
     });
   });
 
@@ -631,12 +657,11 @@ void _accesoConFotoDeFondo() {
       }
     });
 
-    testWidgets('el registro del cliente tiene una sola flecha de volver', (
-      tester,
-    ) async {
+    testWidgets('el paso 1 del registro del cliente no trae flecha de volver '
+        'y se cierra con la ✕', (tester) async {
       await _montar(tester, _registroCliente(), tamano: _chico);
-      expect(find.byKey(const Key('acceso-volver')), findsOneWidget);
-      expect(find.byIcon(Icons.arrow_back_rounded), findsOneWidget);
+      expect(find.byKey(const Key('registro-cliente-cerrar')), findsOneWidget);
+      expect(find.byIcon(Icons.arrow_back_rounded), findsNothing);
     });
 
     testWidgets('con el texto al 200 % el registro del operador compacta la '
