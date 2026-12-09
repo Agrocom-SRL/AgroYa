@@ -31,6 +31,8 @@ class AlarmaOfertaPantalla extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final paleta = context.paleta;
     final oferta = alerta.oferta;
+    final datos = alerta.aviso.datos;
+    final precio = oferta?.precioHa ?? datos?.precioPorHectarea;
     final titulo = oferta == null
         ? alerta.aviso.titulo
         : oferta.aceptaPropuesta
@@ -84,17 +86,26 @@ class AlarmaOfertaPantalla extends StatelessWidget {
                                 ),
                               ),
                             ),
-                            if (oferta != null) ...[
+                            if (precio != null) ...[
                               const SizedBox(height: EspaciadoCampo.l),
                               CifraCampo(
                                 key: const ValueKey('alarma-precio'),
                                 prefijo: 'Bs',
-                                valor: FormatoMarketplace.bsNumero(
-                                  oferta.precioHa,
-                                ),
+                                valor: FormatoMarketplace.bsNumero(precio),
                                 unidad: l10n.ofertasPorHa,
                                 unidadPegada: true,
                                 estilo: TipografiaCampo.cifraHeroe,
+                              ),
+                            ],
+                            if (datos?.cultivo != null) ...[
+                              const SizedBox(height: EspaciadoCampo.s),
+                              Text(
+                                datos!.cultivo!,
+                                key: const ValueKey('alarma-cultivo'),
+                                textAlign: TextAlign.center,
+                                style: TipografiaCampo.ayuda.copyWith(
+                                  color: paleta.textoSecundario,
+                                ),
                               ),
                             ],
                             const SizedBox(height: EspaciadoCampo.l),
