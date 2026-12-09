@@ -44,5 +44,6 @@ En CI el mismo criterio decide el modo: PR a `develop` corre lo afectado; PR a `
 ## Qué NO cubre todavía esta cascada
 
 - Las pantallas nuevas llevan goldens y revisión de `qa-visual`; la cascada por sí sola no juzga el diseño.
+- Los goldens solo se comparan en macOS (ADR 0019): en la Mac, `bin/verify` los corre; en la CI los valida el job `goldens-macos`. Un cambio de UI regenera en el mismo PR todos los goldens que alcanza: `bin/probar flutter test --update-goldens $(bin/tests-goldens $(bin/tests-afectados))`.
 - No hay tests de integración contra un backend real — `flutter test` corre con mocks/fakes del repositorio, no contra `agroya-web` levantado.
 - No hay verificación automática de que los modelos y DTOs sigan espejando el contrato del servidor cuando este cambie — lo cubre la prueba de contrato contra los fixtures, y es responsabilidad de quien toca `modelo-datos-flutter` mantener los fixtures al día.

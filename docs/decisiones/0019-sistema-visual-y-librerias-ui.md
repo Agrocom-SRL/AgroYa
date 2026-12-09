@@ -1,6 +1,6 @@
 # ADR 0019 — Sistema visual del marketplace y librerías de interfaz
 
-**Estado:** Aceptada (decisión revisable); las filas «Mapas» y «Gráficos» y la tabla de uso se corrigen según los ADR 0032 (Google Maps) y 0033 · **Serie:** ADR propios de `agrocom-field`.
+**Estado:** Aceptada (decisión revisable); las filas «Mapas» y «Gráficos» y la tabla de uso se corrigen según los ADR 0032 (Google Maps) y 0033; los goldens se validan en macOS en la CI (enmienda de diciembre de 2026) · **Serie:** ADR propios de `agrocom-field`.
 
 ## Contexto
 
@@ -49,6 +49,6 @@ Una librería entra cuando existe la pantalla que la usa, con su versión fijada
 ## Consecuencias
 
 - Peso: dos dependencias de interfaz (`google_maps_flutter`, `skeletonizer`); el resto del sistema es código propio. `flutter_map` con `latlong2` se retiran del `pubspec` (ADR 0033).
-- Los golden tests se generan y comparan en macOS y se omiten en Linux (el render de texto difiere); la compuerta de CI sigue cubriendo los tests de comportamiento y de contraste.
+- Los golden tests se generan y comparan en macOS y se omiten en Linux (el render de texto difiere). La CI los valida en macOS con el job `goldens-macos` de `ci.yml` (los afectados en un PR a `develop`, todos en modo completo), que entra al check requerido `flutter-tests`; los jobs de Linux siguen cubriendo los tests de comportamiento y de contraste. Sin esa validación los goldens quedaban desactualizados en `develop` sin que nadie lo notara (cambios de UI que no regeneraban todos los goldens que alcanzaban), y la Mac de quien desarrollaba daba rojos que no eran de su cambio. Una diferencia en un golden es un cambio real de la interfaz, no de plataforma: se regenera en macOS con `flutter test --update-goldens` sobre las pruebas de `bin/tests-goldens` y se revisa la imagen.
 - Los widgets del catálogo `*Campo` anteriores leen `ColoresCampo` (modo campo); los componentes nuevos leen `PaletaCampo` y funcionan en los tres modos. La migración del resto del catálogo a `PaletaCampo` es incremental, pantalla por pantalla.
 - El proyecto `ios/` define un esquema Xcode por flavor (`cliente` y `operador`), con identificador de paquete `com.agrocom.agroya.<flavor>` y soporte de iPad.

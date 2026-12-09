@@ -44,6 +44,18 @@ Estos archivos no son `.dart`, pero tienen dueño conocido, así que no caen a l
 
 Un cambio de UI trae así solo su prueba y sus goldens. Quien actualiza goldens ejecuta únicamente las pruebas listadas, nunca una carpeta entera ni la suite.
 
+### Dónde se validan los goldens
+
+Los goldens se generan y comparan **solo en macOS** (ADR 0019): las pruebas los saltan fuera de macOS (`skip: !Platform.isMacOS`), así que los jobs de Linux no los ven. Los valida el job `goldens-macos` de `ci.yml`, en `macos-latest`: en un PR a `develop`, las pruebas afectadas que comparan goldens; en modo completo (release, `full-ci`, `workflow_dispatch`, nocturno), todas. Entra al check requerido `flutter-tests`. Si falla, el artefacto `goldens-diferencias` trae las imágenes `test/**/failures/` (`_masterImage`, `_testImage`, `_isolatedDiff`, `_maskedDiff`).
+
+`bin/tests-goldens [rutas]` filtra, de las pruebas dadas, las que comparan goldens (con `matchesGoldenFile` o con los helpers `golden(tester, ...)` y `esperarGolden(tester, ...)`); sin argumentos lista todas. Para regenerar en la Mac solo lo afectado:
+
+```bash
+bin/probar flutter test --update-goldens $(bin/tests-goldens $(bin/tests-afectados))
+```
+
+Un golden rojo en la Mac con el Flutter fijado (`FLUTTER_VERSION` de `ci.yml`) es un cambio real de la interfaz, no una diferencia de plataforma: las fuentes (Manrope, JetBrains Mono, MaterialIcons) se cargan desde `assets/` en cada prueba y el render en macOS es el mismo de una máquina a otra. Se mira `_isolatedDiff.png`, se confirma que el cambio es el esperado y se regenera en el mismo PR que cambió la pantalla.
+
 ### Humo mínimo (corre siempre)
 
 - `test/arquitectura/importaciones_test.dart`: reglas de importación (`nucleo/` no depende de `features/` y `cliente/` no se mezcla con `operador/`).
