@@ -1,0 +1,98 @@
+#!/usr/bin/env bash
+# Genera el archivo de --dart-define-from-file del build de producción a partir
+# de variables de entorno (los secrets del environment `tiendas`, ADR 0034) y
+# falla si la configuración no es apta para publicar.
+#
+#   generar-config-produccion <android|ios> <archivo-de-salida>
+#
+# Variables que lee (todas obligatorias):
+#   API_BASE_URL                      tiene que empezar con https://
+#   FIREBASE_API_KEY_<PLAT>           <PLAT> = ANDROID o IOS: Firebase da una
+#   FIREBASE_APP_ID_CLIENTE_<PLAT>    clave y un appId distintos por plataforma
+#   FIREBASE_APP_ID_OPERADOR_<PLAT>
+#   FIREBASE_MESSAGING_SENDER_ID
+#   FIREBASE_PROJECT_ID
+#   REVERB_APP_KEY, REVERB_HOST
+#   REVERB_PORT                       entero
+#   REVERB_SCHEME                     tiene que ser wss
+# MODO_DEMO y SESION_DEMO no se escriben nunca; si vienen definidas en el
+# entorno con un valor verdadero, falla.
+#
+# El archivo queda con permisos 600. Nunca imprime los valores. Bash 3.2.
+set -euo pipefail
+
+if [ "$#" -ne 2 ]; then
+    echo "uso: $0 <android|ios> <archivo-de-salida>" >&2
+    exit 2
+fi
+case "$1" in
+    android) PLAT=ANDROID ;;
+    ios) PLAT=IOS ;;
+    *) echo "::error::plataforma desconocida: $1" >&2; exit 2 ;;
+esac
+SALIDA=$2
+
+fallos=0
+falla() { echo "::error::config de producción: $1" >&2; fallos=$((fallos + 1)); }
+
+valor() { printf "%s" "${!1:-}"; }
+
+for nombre in API_BASE_URL FIREBASE_API_KEY_$PLAT FIREBASE_APP_ID_CLIENTE_$PLAT \
+    FIREBASE_APP_ID_OPERADOR_$PLAT FIREBASE_MESSAGING_SENDER_ID FIREBASE_PROJECT_ID \
+    REVERB_APP_KEY REVERB_HOST REVERB_PORT REVERB_SCHEME; do
+    [ -n "$(valor "$nombre")" ] || falla "falta $nombre"
+done
+
+case "${API_BASE_URL:-}" in
+    https://?*) ;;
+    *) falla "API_BASE_URL no empieza con https://" ;;
+esac
+[ "${REVERB_SCHEME:-}" = "wss" ] || falla "REVERB_SCHEME tiene que ser wss"
+case "${REVERB_PORT:-}" in
+    ''|*[!0-9]*) falla "REVERB_PORT no es un entero" ;;
+esac
+for demo in MODO_DEMO SESION_DEMO; do
+    case "$(valor "$demo" | tr '[:upper:]' '[:lower:]')" in
+        ''|false|0) ;;
+        *) falla "$demo está activo: un build de producción nunca corre en modo demo" ;;
+    esac
+done
+
+if [ "$fallos" -gt 0 ]; then
+    echo "generar-config-produccion: $fallos problema(s); no se genera el archivo." >&2
+    exit 1
+fi
+
+umask 077
+jq -n \
+    --arg api "$API_BASE_URL" \
+    --arg fkey "$(valor "FIREBASE_API_KEY_$PLAT")" \
+    --arg fcli "$(valor "FIREBASE_APP_ID_CLIENTE_$PLAT")" \
+    --arg fope "$(valor "FIREBASE_APP_ID_OPERADOR_$PLAT")" \
+    --arg fsender "$FIREBASE_MESSAGING_SENDER_ID" \
+    --arg fproj "$FIREBASE_PROJECT_ID" \
+    --arg rkey "$REVERB_APP_KEY" \
+    --arg rhost "$REVERB_HOST" \
+    --arg rport "$REVERB_PORT" \
+    --arg rscheme "$REVERB_SCHEME" \
+    '{
+      API_BASE_URL: $api,
+      FIREBASE_API_KEY: $fkey,
+      FIREBASE_APP_ID_CLIENTE: $fcli,
+      FIREBASE_APP_ID_OPERADOR: $fope,
+      FIREBASE_MESSAGING_SENDER_ID: $fsender,
+      FIREBASE_PROJECT_ID: $fproj,
+      REVERB_APP_KEY: $rkey,
+      REVERB_HOST: $rhost,
+      REVERB_PORT: $rport,
+      REVERB_SCHEME: $rscheme
+    }' > "$SALIDA"
+chmod 600 "$SALIDA"
+
+# Segunda mirada sobre el archivo escrito: lo que se compila es lo que se validó.
+jq -e '(.API_BASE_URL | startswith("https://"))
+       and ((.MODO_DEMO // false) | tostring | ascii_downcase) != "true"
+       and ([.[] | select(. == "")] | length == 0)' "$SALIDA" >/dev/null \
+    || { echo "::error::config de producción: el archivo generado no pasó la verificación" >&2; rm -f "$SALIDA"; exit 1; }
+
+echo "generar-config-produccion: $SALIDA listo para $1 (valores ocultos)."
