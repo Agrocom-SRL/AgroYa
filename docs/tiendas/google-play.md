@@ -23,7 +23,7 @@ La vez anterior se publicó **AccesoQR** (repo `Agrocom-SRL/Qr-access`, guía `d
 dice cómo quedó la cuenta de Play de Agrocom:
 
 - **Ya existe una cuenta de desarrollador de Play** con AccesoQR adentro. Las apps de AgroYa se crean en esa misma
-  cuenta (mismo titular, misma ficha de desarrollador). Ver el paso 1 para saber de qué tipo es.
+  cuenta (mismo titular, misma ficha de desarrollador). Es una cuenta **personal** (paso 1).
 - **Se creó un proyecto de Google Cloud** (el ejemplo de la guía era `agrocom-acceso-publicacion`) con la
   *Google Play Android Developer API* habilitada y una cuenta de servicio (`publicador-play`) invitada en Play Console
   con permisos **solo sobre AccesoQR**. Para AgroYa se recomienda **una cuenta de servicio nueva** en ese mismo proyecto
@@ -33,22 +33,17 @@ dice cómo quedó la cuenta de Play de Agrocom:
 - La firma usó Play App Signing con una clave de subida propia de AccesoQR. AgroYa usa **su propia** clave de subida
   (`docs/seguridad/firma-release.md`), la misma para sus dos apps (paso 8).
 
-## 1. Antes de empezar: el tipo de cuenta
+## 1. Antes de empezar: la cuenta es personal
 
-**Cómo verificarlo.** Play Console → ⚙ **Configuración** (o el menú de la cuenta) → **Detalles de la cuenta de
-desarrollador** (*Developer account → Account details*). El tipo («Personal» u «Organización») aparece en esa página y
-en la verificación de identidad; una cuenta de organización tiene un número **D-U-N-S** y el nombre legal de la empresa.
-La ruta exacta del menú está **a confirmar**: si no aparece, la pista es si al crear la cuenta se pidió un D-U-N-S.
-
-**Por qué importa.** Las cuentas **personales creadas después del 13 de noviembre de 2023** deben hacer una **prueba
-cerrada con al menos 12 testers inscritos durante 14 días seguidos** antes de poder pedir acceso a producción
+La cuenta de Play Console de Agrocom es **personal** (confirmado por el dueño). Las cuentas personales creadas después del
+13 de noviembre de 2023 deben hacer una **prueba cerrada con al menos 12 testers inscritos durante 14 días seguidos**
+antes de poder pedir acceso a producción
 ([Requisitos de prueba para cuentas personales nuevas](https://support.google.com/googleplay/android-developer/answer/14151465),
-consultado el 2026-12-09). La página oficial **no menciona** las cuentas de organización: fuentes secundarias dicen que
-están exentas, pero en la ayuda de Google es **a confirmar**. Si AccesoQR llegó a producción sin esa prueba, la cuenta
-ya tiene el acceso a producción o no lo necesitaba; si hubo que juntar 12 testers, hay que repetirlo **por cada app
-nueva** (a confirmar si el requisito es por app o por cuenta: la página habla de «tu app»).
+consultado el 2026-12-09). Para AgroYa se cumple **por cada app**: AgroYa y AgroYa Operador hacen su propia prueba
+cerrada y piden su propio acceso a producción. El plan con calendario está en el paso 6.
 
-Abrir la cuenta como organización pide un D-U-N-S y puede tardar hasta 30 días (ver `tiendas-y-privacidad.md` §1.1).
+Consecuencia práctica: entre la primera prueba interna y producción pasan **al menos 14 días más la revisión de Google, por app**, y las dos pruebas
+cerradas pueden correr a la vez.
 
 ## 2. Crear cada app
 
@@ -88,8 +83,10 @@ enlaza en el registro.
 > **no sale del dispositivo** (`lib/nucleo/permisos/ubicacion_puntual.dart`) y no hay auxilio. Tampoco nombra a
 > **Google (Firebase Cloud Messaging)** como proveedor de los avisos push. Google exige que la política coincida con lo
 > declarado en Seguridad de los datos. Además, la sección «Contacto y datos del titular» sale **sin correo ni teléfono**:
-> faltan `LEGAL_CONTACTO_CORREO`, `LEGAL_CONTACTO_TELEFONO` y `LEGAL_CONTACTO_WHATSAPP` en el `.env` de producción. Se
-> corrige en `agroya-web` (nueva versión de la política) **antes** de enviar a revisión.
+> faltan `LEGAL_CONTACTO_CORREO` (debe ser `developeragrocom@gmail.com`), `LEGAL_CONTACTO_TELEFONO` y
+> `LEGAL_CONTACTO_WHATSAPP` en el `.env` de producción. La corrección está en un **PR en borrador de `agroya-web`**
+> (nueva versión de la política). **Sigue siendo bloqueante hasta que esa versión esté publicada** en
+> `https://drones.agrocom.com.bo/privacidad`: no se envía ninguna de las dos apps a revisión antes.
 
 ### 3.2 Acceso a la app (credenciales para el revisor)
 
@@ -119,14 +116,14 @@ citado en `tiendas-y-privacidad.md` §1.10).
    > (new accounts stay "pending" until Agrocom verifies the person's selfie and ID). There are no payments in the app.
    > The account has a property and an open spraying request. Account deletion: Profile > Privacy and data > Delete my
    > account (please create a new account to test it, so the review account is kept). Report and block: inside any chat.
-   > Support: https://drones.agrocom.com.bo/soporte
+   > Support: https://drones.agrocom.com.bo/soporte · developeragrocom@gmail.com
 
    **Operador:**
    > AgroYa Operador is the app for drone operators. Sign in with the username and password below; no verification code
    > is required. The account is an approved independent provider with an approved drone, so it can see open requests on
    > the map and make offers. There are no payments in the app. Account deletion: Profile > Privacy and data > Delete my
    > account (please use a new account to test it). Report and block: inside any chat.
-   > Support: https://drones.agrocom.com.bo/soporte
+   > Support: https://drones.agrocom.com.bo/soporte · developeragrocom@gmail.com
 
 ### 3.3 Anuncios
 
@@ -135,7 +132,7 @@ de los dos flavors (`build/app/intermediates/merged_manifests/<flavor>Debug/`) n
 
 ### 3.4 Clasificación del contenido (cuestionario IARC)
 
-Correo de contacto para IARC: el de soporte de Agrocom. Categoría: **«Todos los demás tipos de apps»** (no es juego, ni
+Correo de contacto para IARC: `developeragrocom@gmail.com`. Categoría: **«Todos los demás tipos de apps»** (no es juego, ni
 red social, ni app de referencia). Respuestas sugeridas, iguales para las dos apps:
 
 | Pregunta | Respuesta | Motivo |
@@ -236,7 +233,7 @@ conserva (selfie y documento 90 días o 12 meses, registro antifraude, servicios
 | Actividad en la app → Otro contenido generado por el usuario | Sí: solicitudes, ofertas, calificaciones | No | No | Funcionalidad |
 | Actividad en la app → Interacciones con la app | Sí, por el SDK de Google Maps (paneo y zoom) | No | No | Analíticas (las usa Google para su servicio) |
 | Información y rendimiento de la app → Registros de fallos, Diagnóstico | Sí, por el SDK de Google Maps (solo fallos del SDK y metadatos) | No | No | Analíticas |
-| Dispositivo u otros IDs | Sí: `uuid_dispositivo`, token FCM, ID de instalación de Firebase, identificador seudónimo de Maps | No | No | Funcionalidad, Gestión de la cuenta, Prevención de fraude y seguridad |
+| Dispositivo u otros IDs | Sí: `uuid_dispositivo`, **token FCM de los avisos push**, ID de instalación de Firebase, identificador seudónimo de Maps | No | No | Funcionalidad (avisos push), Gestión de la cuenta, Prevención de fraude y seguridad |
 | Información financiera, Salud, Contactos, Calendario, Audio, Archivos, Historial web, Apps instaladas | No | | | |
 
 #### Tabla de la app operador (`com.agrocom.agroya.operador`)
@@ -266,8 +263,12 @@ Notas sobre las tablas:
   para sí («mantener y mejorar los servicios de Google»). Declararlo como **recogido** es lo prudente; si debe marcarse
   también como **compartido** queda **a confirmar** (la IP que recibe Google puede contar como «ubicación aproximada
   inferida por IP», también **a confirmar**). En la duda, declarar de más no tiene sanción; declarar de menos sí.
-- **Avisos push:** el cliente registra su token FCM aunque hoy su manifest quita `POST_NOTIFICATIONS` (ver §3.10); el
-  token se recoge igual y se declara.
+- **Avisos push en las dos apps:** el cliente y el operador reciben notificaciones push por Firebase Cloud Messaging.
+  Las dos registran el token FCM en `POST /api/dispositivos` (`lib/nucleo/notificaciones/push/`), y se declara en
+  «Dispositivo u otros IDs». El contenido de la notificación (aviso de oferta, mensaje o solicitud) lo arma el servidor
+  con datos que ya se declararon; FCM actúa como proveedor de servicios, no como tercero con quien se comparte. Los
+  avisos no son publicidad: el propósito es «Funcionalidad de la app», no «Comunicaciones del desarrollador» ni
+  «Publicidad o marketing».
 - **Retención:** ninguna pregunta de Play pide plazos, pero la política debe decirlos y ya están en
   `eliminacion_de_cuenta.md`.
 
@@ -281,7 +282,7 @@ conviene repetirlo con el AAB de release antes de enviar):
 | `INTERNET`, `ACCESS_NETWORK_STATE`, `WAKE_LOCK`, `VIBRATE` (solo operador), `c2dm.RECEIVE`, `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` | sí | sí | app, `connectivity_plus`, Firebase, `flutter_local_notifications` | No: permisos normales |
 | `CAMERA` | sí | sí | `main` | No hay formulario. Se pide en contexto con el motivo explicado |
 | `ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION` | sí | sí | `cliente` / `operador` | **No**, porque es solo **en primer plano**. El formulario y el video de ubicación son para `ACCESS_BACKGROUND_LOCATION`, que no se declara ([Permisos de ubicación](https://support.google.com/googleplay/android-developer/answer/9799150)) |
-| `POST_NOTIFICATIONS` | **no** (se quita) | sí | `operador` | No hay formulario. Es permiso de ejecución desde Android 13 |
+| `POST_NOTIFICATIONS` | **sí** (lo habilita un PR aparte; hoy se quita) | sí | `cliente` / `operador` | No hay formulario. Es permiso de ejecución desde Android 13 |
 | `USE_BIOMETRIC`, `USE_FINGERPRINT` | sí | sí | `local_auth` | No |
 | `ACCESS_BACKGROUND_LOCATION` | no | no | | Formulario y video. **No aplica** |
 | `FOREGROUND_SERVICE_*` | no | no | | Formulario con descripción, impacto y video si existiera ([Tipos de servicio en primer plano](https://support.google.com/googleplay/android-developer/answer/13392821)). Ver la observación de abajo |
@@ -299,6 +300,8 @@ conviene repetirlo con el AAB de release antes de enviar):
   la ubicación aproximada funciona igual.»
 - **Notificaciones (operador):** «Te avisamos cuando hay una solicitud nueva que coincide con tus avisos, una oferta o un
   mensaje. Puedes desactivarlas cuando quieras.»
+- **Notificaciones (cliente):** «Te avisamos cuando un operador acepta tu precio o te hace una oferta, cuando recibes un
+  mensaje y cuando cambia el estado de tu trabajo. Puedes desactivarlas cuando quieras; la app funciona igual.»
 
 > **Observación (posible bloqueo, a confirmar): servicio de ubicación en primer plano en el operador.** El manifest
 > fusionado del **operador** incluye `com.baseflow.geolocator.GeolocatorLocationService` con
@@ -309,10 +312,11 @@ conviene repetirlo con el AAB de release antes de enviar):
 > línea que tiene `android/app/src/cliente/AndroidManifest.xml`) en un PR aparte, no declararlo. `docs/seguridad/permisos.md`
 > dice que no hay servicio en primer plano, así que el manifest está desalineado con el documento.
 
-> **Observación: avisos push del cliente.** `lib/cliente/di/dependencias_cliente.dart` registra el token FCM, pero
-> `android/app/src/cliente/AndroidManifest.xml` quita `POST_NOTIFICATIONS`: en Android 13+ las notificaciones push del
-> cliente no se mostrarían. No bloquea Play, pero `docs/seguridad/permisos.md` dice «El cliente no tiene avisos hoy». Se
-> decide y se corrige en un PR aparte.
+> **Avisos push del cliente (decidido: sí).** El cliente tendrá notificaciones push. Hoy
+> `android/app/src/cliente/AndroidManifest.xml` quita `POST_NOTIFICATIONS` con `tools:node="remove"`; un PR aparte lo
+> habilita, con la explicación previa al permiso y la actualización de `docs/seguridad/permisos.md`. **El AAB del
+> cliente que se envíe a revisión debe incluir ese cambio**: si no, en Android 13+ los avisos no se muestran y la
+> declaración queda desalineada con el manifest.
 
 ### 3.11 Requisito de nivel de API
 
@@ -346,7 +350,7 @@ sin superlativos, sin «contrato» (decisión legal: se dice «trabajo») y sin 
 
 **Datos de contacto** (obligatorio el correo):
 
-- Correo: el de soporte de Agrocom (por ejemplo `soporte@agrocom.com.bo`, **a confirmar** que exista y se lea).
+- Correo: **`developeragrocom@gmail.com`** (correo público de contacto de Agrocom, el mismo en las dos apps).
 - Teléfono: opcional; el mismo que se configure en `LEGAL_CONTACTO_TELEFONO`.
 - Sitio web: `https://drones.agrocom.com.bo/soporte`.
 
@@ -436,21 +440,67 @@ Play Console → **Producción** (y cada pista de prueba) → **Países o region
 lanzamiento, porque el catálogo de ubicaciones, los departamentos y el soporte son de Bolivia.
 **Pregunta para el usuario:** ¿solo Bolivia, o también países vecinos donde operen clientes (Paraguay, Perú)?
 
-## 6. Pistas: interna → cerrada → producción
+## 6. Pistas: interna → cerrada (12 testers, 14 días) → producción
 
 | Pista | Para qué | Quién |
 |---|---|---|
 | **Prueba interna** | Primer AAB de cada app; probar la build firmada por Play y que la clave de Maps funcione con el SHA-1 de Play | Hasta 100 personas, por lista de correos. Disponible en minutos |
-| **Prueba cerrada** | Beta con clientes y operadores reales. **Obligatoria con 12 testers durante 14 días** si la cuenta es personal creada después del 13/11/2023 (paso 1) | Lista de correos o Grupo de Google |
-| **Producción** | Lanzamiento, con **rollout escalonado**: por ejemplo 10 % → 50 % → 100 %, mirando fallos y reseñas en cada salto | Todos en los países elegidos |
+| **Prueba cerrada** | **Obligatoria** (cuenta personal, paso 1): al menos 12 testers inscritos 14 días seguidos, por app. Sirve además de beta con clientes y operadores reales | Grupo de Google o lista de correos |
+| **Producción** | Se habilita solo después de que Google aprueba la solicitud de acceso. Lanzamiento con **rollout escalonado**: por ejemplo 10 % → 50 % → 100 %, mirando fallos y reseñas en cada salto | Todos en los países elegidos |
 
-Detalles de la prueba cerrada para cuentas personales: los 12 testers deben estar **inscritos** (aceptar la invitación
-desde el enlace de inscripción) y **seguir inscritos 14 días seguidos**; quien se da de baja y vuelve empieza de cero. La
-prueba interna **no** cuenta. Después se pide acceso a producción desde el Panel, con un cuestionario sobre la prueba. Lo
-que mide Google es inscripción continua; si además exige uso activo es **a confirmar**.
+### 6.1 Prueba cerrada y acceso a producción (paso obligatorio, por app)
 
-Para un marketplace de dos lados, la prueba cerrada se arma con **los dos grupos**: clientes en la pista cerrada de
-AgroYa y operadores en la de AgroYa Operador (cada app cuenta por separado).
+Requisitos ([Requisitos de prueba para cuentas personales nuevas](https://support.google.com/googleplay/android-developer/answer/14151465),
+consultado el 2026-12-09):
+
+- Al pedir producción tiene que haber **al menos 12 testers inscritos**, y cada uno **inscrito sin interrupción durante
+  los 14 días anteriores**. Quien se da de baja antes no cuenta; si se da de baja y vuelve, sus 14 días empiezan de nuevo.
+- La **prueba interna no cuenta**: solo la pista cerrada.
+- Se cumple **por app**: AgroYa y AgroYa Operador tienen cada una su prueba cerrada, sus 12 testers y su solicitud.
+  Un mismo tester puede estar en las dos, pero conviene que use cada app con una cuenta de su tipo.
+
+**Reclutar a los testers.** Lo más simple es un **Grupo de Google** por app (por ejemplo `agroya-testers` y
+`agroya-operador-testers`): en la pista cerrada se agrega el grupo y quien entra al grupo queda habilitado, sin volver a
+tocar Play Console. La alternativa es una **lista de correos** (Testers → Crear lista de correos), con las cuentas de
+Google de cada persona. Candidatos: productores y encargados de campo que ya trabajan con Agrocom para el cliente;
+operadores propios, independientes y dueños de drones para el operador; personal de Agrocom en las dos. **Invitar a 15 o
+más**, no 12 justos: si uno se da de baja en el día 10, la cuenta vuelve a empezar.
+
+Cada tester debe: (1) estar en el grupo o en la lista con la cuenta de Google de su teléfono; (2) abrir el **enlace de
+inscripción** de la pista cerrada (Play Console → Prueba cerrada → Testers → «Copiar enlace») y tocar «Convertirse en
+tester»; (3) instalar la app desde Play con ese mismo usuario; (4) **no darse de baja en 14 días**. Se le explica por
+escrito que la prueba dura dos semanas y que, aunque deje de usar la app, no debe salir del programa. Necesita una cuenta
+de AgroYa aprobada para ver algo útil: las crea la oficina (o se registran y se aprueban en el día).
+
+**Solicitar acceso a producción.** Pasados los 14 días con 12 o más inscritos: Play Console → la app → **Panel** →
+**Solicitar acceso a producción** (*Apply for production*). El cuestionario tiene tres partes:
+
+1. **Sobre la prueba cerrada:** qué tan fácil fue reclutar testers, cómo usaron la app (si probaron todas las funciones y
+   si el uso se parece al de producción) y qué comentarios hubo y cómo se juntaron.
+2. **Sobre la app:** público objetivo, para qué sirve y un rango estimado de instalaciones del primer año (no cambia la
+   visibilidad).
+3. **Preparación para producción:** qué se cambió por la prueba y cómo se decidió que estaba lista.
+
+Si se descarta o se sale de una página sin «Siguiente», se pierde lo escrito: conviene redactarlo antes. Google responde
+por correo, **normalmente en 7 días o menos**; si pide más prueba, la pista cerrada sigue abierta. Para tener qué
+responder: anotar durante la prueba los comentarios de los testers (un formulario o un grupo de WhatsApp), los
+cambios hechos y las versiones subidas.
+
+**Calendario sugerido** (las dos apps en paralelo; «día 0» es el día en que la prueba interna queda aprobada):
+
+| Día | Qué |
+|---|---|
+| Antes del día 0 | Formar los grupos de Google y confirmar a 15 o más testers por app; crear sus cuentas de AgroYa |
+| 0 | Prueba interna lista (paso 7). **Ese mismo día** se crea la prueba cerrada, con el mismo AAB, los países y el grupo de testers, y se envía a revisión |
+| 1 a 3 | Google revisa la pista cerrada (plazo aproximado: la primera revisión de una app puede tardar más). Se manda el enlace de inscripción a todos |
+| 3 | Fecha objetivo: 12 o más inscritos. Desde el último que completa los 12, corren los 14 días |
+| 3 a 17 | Prueba. Versiones nuevas en la misma pista cerrada si hacen falta (subir una versión no da de baja a los testers). Revisar cada pocos días que nadie se haya dado de baja |
+| 17 | Solicitar acceso a producción con el cuestionario |
+| 17 a 24 | Revisión de Google (normalmente 7 días o menos) |
+| ≈ 24 | Producción con rollout escalonado |
+
+Para un marketplace de dos lados, conviene que las dos pruebas cerradas coincidan: los clientes publican y los
+operadores ofertan sobre las mismas solicitudes.
 
 El rollout lo automatiza `fastlane` (lanes `subir_interna`, `promover_produccion` y `ampliar_produccion`, que prepara el
 PR de `feature/release-tiendas`); la primera vez se puede hacer a mano desde Play Console.
@@ -557,9 +607,9 @@ versionan con los nombres de `images/README.md`.
 
 ### AgroYa (`com.agrocom.agroya.cliente`)
 
-- [ ] Tipo de cuenta verificado (paso 1); si es personal, plan de 12 testers × 14 días
+- [ ] Grupo de Google (o lista) con 15 o más testers de cliente confirmados (paso 6.1)
 - [ ] App creada: es-419, app, gratis, declaraciones aceptadas
-- [ ] Política de privacidad actualizada en `agroya-web` (sin auxilio, sin ubicación del operador, Google Maps y FCM nombrados, contacto completo) y URL cargada
+- [ ] Política de privacidad corregida **publicada** desde el PR de `agroya-web` (sin auxilio, sin ubicación del operador, Google Maps y FCM nombrados, contacto `developeragrocom@gmail.com`) y URL cargada
 - [ ] Cuenta de revisión de cliente creada con `agroya:cuentas-demo`, probada en el AAB, instrucciones en inglés cargadas
 - [ ] Anuncios: No
 - [ ] Clasificación de contenido enviada
@@ -567,19 +617,23 @@ versionan con los nombres de `images/README.md`.
 - [ ] Noticias, salud, gubernamental: No
 - [ ] Funciones financieras: ninguna
 - [ ] ID de publicidad: No
-- [ ] Seguridad de los datos con la tabla del cliente; enlace `/eliminar-cuenta`
-- [ ] Ficha: nombre, descripciones, categoría, contacto
+- [ ] AAB del cliente con `POST_NOTIFICATIONS` habilitado (PR aparte) y avisos push probados en Android 13+
+- [ ] Seguridad de los datos con la tabla del cliente (incluye token FCM); enlace `/eliminar-cuenta`
+- [ ] Ficha: nombre, descripciones, categoría, contacto `developeragrocom@gmail.com`
 - [ ] Ícono 512, gráfico 1024 × 500, 4 o más capturas 9:16
 - [ ] Países: decidido
 - [ ] Primer AAB subido a mano a prueba interna; Play App Signing aceptado
 - [ ] SHA-1 de firma de Play y de subida en la clave de Maps; mapa probado desde la instalación de Play
 - [ ] Cuenta de servicio con permisos solo sobre esta app y la del operador
-- [ ] Prueba cerrada (si aplica) → producción con rollout escalonado
+- [ ] Prueba cerrada creada el día en que pasa la interna; 12 o más inscritos 14 días seguidos
+- [ ] Acceso a producción solicitado con el cuestionario y aprobado
+- [ ] Producción con rollout escalonado
 
 ### AgroYa Operador (`com.agrocom.agroya.operador`)
 
+- [ ] Grupo de Google (o lista) con 15 o más testers de operador confirmados (paso 6.1)
 - [ ] App creada: es-419, app, gratis, declaraciones aceptadas
-- [ ] Política de privacidad (la misma URL, ya actualizada)
+- [ ] Política de privacidad (la misma URL, ya publicada la corrección)
 - [ ] Cuenta de revisión de proveedor creada, con dron aprobado; instrucciones en inglés cargadas
 - [ ] Anuncios: No
 - [ ] Clasificación de contenido enviada
@@ -589,40 +643,42 @@ versionan con los nombres de `images/README.md`.
 - [ ] ID de publicidad: No
 - [ ] Seguridad de los datos con la tabla del operador (sin ubicación; con documento y fecha de nacimiento)
 - [ ] Servicio de ubicación en primer plano de `geolocator` resuelto (quitado del manifest o declarado) si Play lo pide
-- [ ] Ficha: nombre, descripciones, categoría, contacto
+- [ ] Ficha: nombre, descripciones, categoría, contacto `developeragrocom@gmail.com`
 - [ ] Ícono 512, gráfico 1024 × 500, 4 o más capturas 9:16
 - [ ] Países: decidido
 - [ ] Primer AAB subido a mano a prueba interna; Play App Signing aceptado
 - [ ] SHA-1 de firma de Play y de subida en la clave de Maps; mapa de solicitudes probado desde la instalación de Play
-- [ ] Prueba cerrada (si aplica) → producción con rollout escalonado
+- [ ] Prueba cerrada creada el día en que pasa la interna; 12 o más inscritos 14 días seguidos
+- [ ] Acceso a producción solicitado con el cuestionario y aprobado
+- [ ] Producción con rollout escalonado
 
 ## 12. Pendientes y decisiones del usuario
 
 **Bloqueantes antes de enviar a revisión:**
 
-1. **Política de privacidad desalineada** (§3.1): reescribir en `agroya-web` (`lang/es/legal.php`) lo de ubicación
-   del operador, auxilio y OpenStreetMap; nombrar a Google Maps y Firebase Cloud Messaging; subir la versión legal.
-2. **Contacto vacío en producción** (§3.1): configurar `LEGAL_CONTACTO_CORREO`, `LEGAL_CONTACTO_TELEFONO` y
-   `LEGAL_CONTACTO_WHATSAPP`. Play exige un correo de contacto en la ficha y la política debe tener contacto.
-3. **Tipo de cuenta** (§1): verificarlo. Si es personal, la prueba cerrada de 12 testers × 14 días retrasa producción al
-   menos dos semanas por app.
+1. **Política de privacidad desalineada** (§3.1): la corrige un PR en borrador de `agroya-web` (`lang/es/legal.php`:
+   quitar la ubicación del operador, el auxilio y OpenStreetMap; nombrar a Google Maps y Firebase Cloud Messaging;
+   subir la versión legal). **Bloqueante hasta que la nueva versión esté publicada en producción.**
+2. **Contacto vacío en producción** (§3.1): configurar `LEGAL_CONTACTO_CORREO=developeragrocom@gmail.com`, y
+   `LEGAL_CONTACTO_TELEFONO` y `LEGAL_CONTACTO_WHATSAPP` si se publican.
+3. **Prueba cerrada obligatoria** (§1 y §6.1): la cuenta es personal. Cada app necesita 12 o más testers inscritos 14
+   días seguidos y la aprobación del acceso a producción: unas 3 a 4 semanas desde la prueba interna.
 4. **Cuentas de revisión** (§3.2): correr `agroya:cuentas-demo` en producción y guardar las contraseñas.
+5. **Push del cliente** (§3.10): el AAB del cliente debe incluir el PR que habilita `POST_NOTIFICATIONS`, alineado con
+   lo declarado en Seguridad de los datos.
 
 **A resolver en otro PR (pueden bloquear al subir el AAB):**
 
-5. **Servicio en primer plano de `geolocator` en el operador** (§3.10): quitarlo con `tools:node="remove"` como en el
+6. **Servicio en primer plano de `geolocator` en el operador** (§3.10): quitarlo con `tools:node="remove"` como en el
    cliente.
-6. **Push del cliente sin `POST_NOTIFICATIONS`** (§3.10): decidir si el cliente recibe avisos push; si sí, quitar el
-   `tools:node="remove"` y agregar la explicación previa; si no, no registrar el token FCM en el cliente.
 7. Texto de permiso de ubicación desactualizado: `permisosUbicacionQuienVe` en `lib/l10n/app_es.arb` dice «Solo en un
    auxilio la ve soporte de Agrocom», y no hay auxilio.
 
 **Preguntas para el usuario:**
 
 - ¿Países: solo Bolivia?
-- ¿La cuenta de Play de Agrocom es personal u organización? ¿AccesoQR tuvo que hacer la prueba de 12 testers?
+- ¿Quiénes son los 15 o más testers de cada app, y quién los coordina durante los 14 días?
 - ¿El CI promueve a producción (permiso de producción para la cuenta de servicio) o la promoción es siempre a mano?
 - ¿Nombre de la ficha del cliente solo «AgroYa», o con descriptor («AgroYa: fumigación con drones», 29 caracteres)?
-- ¿Correo de soporte definitivo para la ficha y la política?
 - ¿Quién diseña el gráfico de funciones? ¿Se versionan las imágenes en `fastlane/metadata/.../images/`?
 - ¿Capturas de tableta? (Recomendación: no para el lanzamiento.)
