@@ -2,6 +2,8 @@
 
 **Estado:** Aceptada (decisión revisable) · **Serie:** ADR propios de `agrocom-field` · Se apoya en el ADR 0024 (cuenta por app, verificación y solo lectura hasta la aprobación), el ADR 0025 (privacidad y permisos) y `docs/seguridad/permisos.md`.
 
+**Reemplazada en parte** por el ADR 0035: el punto 5 ya no describe el sistema. `firebase_messaging` existe (push con Firebase Cloud Messaging, configurado por `--dart-define-from-file`, sin archivos nativos) y los identificadores de paquete ya cambiaron a `com.agrocom.agroya.cliente` y `com.agrocom.agroya.operador`. Los demás puntos siguen vigentes.
+
 ## Contexto
 
 Google Play y la App Store revisan los permisos declarados, el texto de propósito de cada uno y que el motivo se explique a la persona antes del aviso del sistema. Las dos apps ya declaran lo mínimo (`docs/seguridad/permisos.md`); faltaban la explicación previa dentro de la app, el manifiesto de privacidad de Apple, el texto de Face ID y una decisión escrita sobre la superposición de pantalla, el arranque en segundo plano y las notificaciones remotas.

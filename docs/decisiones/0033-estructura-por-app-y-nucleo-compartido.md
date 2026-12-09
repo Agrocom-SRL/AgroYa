@@ -15,7 +15,7 @@ El ADR 0012 puso toda la superficie del proveedor en `lib/nucleo/marketplace/pro
 5. **La app cliente tiene su propia pantalla de verificación de identidad** (selfie y documento), que reutiliza lo compartido desde `nucleo/` (cámara, envío, borrado de la copia temporal; ADR 0024). La pantalla de cada app es suya; la captura y el envío no se duplican.
 6. **Sin distancia al lote.** El operador no ve distancia al lote. La ubicación del teléfono solo centra el mapa y no sale del dispositivo (ADR 0023 y 0025).
 7. **Se retiran `drift` y la base local** (la migración v16 incluida), `flutter_map` y `latlong2`, `freezed` y `json_serializable`. Google Maps es el único motor de mapas (ADR 0032): sin clave de Google el mapa no se muestra y la pantalla lo dice. Los DTO se mapean a mano (`mapeo_*.dart`, ADR 0001).
-8. **Fuera de vigencia.** ADR 0012 queda sustituido por este. ADR 0020 queda sustituido por el ADR 0030 (no hay cobro ni «pago confirmado» en la app). ADR 0005 queda retirado (lo reemplazan los ADR 0021 y 0024).
+8. **Fuera de vigencia.** ADR 0012 queda sustituido por este. Este ADR sustituye a 0020 en lo que toca a pago confirmado, junto con el ADR 0030 (no hay cobro ni «pago confirmado» en la app); las fotos y el token push del 0020 siguen vigentes. ADR 0005 queda retirado (lo reemplazan los ADR 0021 y 0024).
 
 ## Qué falta mover
 

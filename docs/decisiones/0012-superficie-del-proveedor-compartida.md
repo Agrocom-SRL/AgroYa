@@ -1,6 +1,6 @@
 # ADR 0012 — La superficie del proveedor es compartida en `nucleo/`
 
-**Estado:** Sustituida por el ADR 0033 (la superficie del proveedor es del flavor `operador` y vive en `lib/operador/`, no en `nucleo/`); lo que sigue describe el estado previo, mientras la mudanza no termine · **Serie:** ADR propios de `agrocom-field`.
+**Estado:** Reemplazada por el ADR 0033 (la superficie del proveedor es del flavor `operador` y vive en `lib/operador/`, no en `nucleo/`) · **Serie:** ADR propios de `agrocom-field`.
 
 ## Contexto
 

@@ -10,7 +10,7 @@ La regla de dinero y hectáreas de `CLAUDE.md` de este repo prohíbe `double`/`f
 
 Paquete `decimal` de pub.dev para todo valor que en el contrato de API viaja como string decimal: litros de caldo, hectáreas, y dinero si algún día llega a mostrarse en esta app (hoy no es responsabilidad de esta app — ver "Qué NO hace esta app" en `docs/vision.md`).
 
-Los mapeos a mano de los DTO del cliente de API (ADR 0001 de este repo) leen y escriben el decimal como string con las funciones de `lib/nucleo/tipos/`. La app no tiene base local (ADR 0030 y 0033), así que no hay columnas que guardar.
+Los mapeos a mano de los DTO del cliente de API (ADR 0001 de este repo) leen el decimal con `Decimal.tryParse` y lo escriben como string, dentro de cada `mapeo_*.dart` (por ejemplo `MapeoSolicitud.decimal` en `lib/cliente/red/mapeo_solicitud.dart`). La app no tiene base local (ADR 0030 y 0033), así que no hay columnas que guardar.
 
 ## Alternativas descartadas
 
