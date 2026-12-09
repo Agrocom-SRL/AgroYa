@@ -19,12 +19,21 @@ import 'package:agroya/nucleo/notificaciones/domain/bus_de_cambios.dart';
 /// socket si estaba caído, y mientras está conectado espacia la consulta a
 /// [periodoConSocket] (nunca la apaga); al caerse vuelve a [periodo] de
 /// inmediato.
+///
+/// Un cambio que llega por el socket o el push (no los que publica la propia
+/// consulta, que se repetirían en bucle) pide una revisión enseguida, sin
+/// esperar al temporizador, y otra [repasoTrasCambio] después: el servidor
+/// avisa del cambio antes de dejar escrito el aviso de la bandeja. Tras cada
+/// una la campana relee su insignia. Varios cambios seguidos se juntan en una
+/// sola revisión ([antirrebote]).
 class RevisorEnPrimerPlano extends StatefulWidget {
   const RevisorEnPrimerPlano({
     required this.alRevisar,
     required this.child,
     this.periodo = const Duration(seconds: 30),
     this.periodoConSocket = const Duration(seconds: 120),
+    this.antirrebote = const Duration(milliseconds: 300),
+    this.repasoTrasCambio = const Duration(seconds: 3),
     super.key,
   });
 
@@ -33,6 +42,12 @@ class RevisorEnPrimerPlano extends StatefulWidget {
 
   /// Ritmo de la consulta mientras el socket está conectado.
   final Duration periodoConSocket;
+
+  /// Cuánto se espera a juntar cambios seguidos antes de revisar.
+  final Duration antirrebote;
+
+  /// Segunda revisión tras un cambio en vivo, para el aviso que tarda.
+  final Duration repasoTrasCambio;
   final Widget child;
 
   @override
@@ -42,6 +57,9 @@ class RevisorEnPrimerPlano extends StatefulWidget {
 class _RevisorEnPrimerPlanoState extends State<RevisorEnPrimerPlano>
     with WidgetsBindingObserver {
   Timer? _temporizador;
+  Timer? _espera;
+  Timer? _repaso;
+  StreamSubscription<CambioDeSolicitud>? _cambios;
   BusDeCambios? _bus;
   PuenteSocket? _socket;
   var _activo = false;
@@ -56,6 +74,7 @@ class _RevisorEnPrimerPlanoState extends State<RevisorEnPrimerPlano>
     _bus = context.read<BusDeCambios?>();
     _socket = context.read<PuenteSocket?>();
     _socket?.conectado.addListener(_alCambiarSocket);
+    _cambios = _bus?.cambios.listen(_alCambio);
     WidgetsBinding.instance.addObserver(this);
     final estado = WidgetsBinding.instance.lifecycleState;
     if (estado == null || estado == AppLifecycleState.resumed) _iniciar();
@@ -86,6 +105,28 @@ class _RevisorEnPrimerPlanoState extends State<RevisorEnPrimerPlano>
     );
   }
 
+  void _alCambio(CambioDeSolicitud c) {
+    final enVivo =
+        c.fuente == FuenteDeCambio.socket || c.fuente == FuenteDeCambio.push;
+    if (!enVivo || !_activo) return;
+    _espera?.cancel();
+    _espera = Timer(widget.antirrebote, () {
+      _espera = null;
+      unawaited(_revisarYAvisar());
+    });
+    _repaso?.cancel();
+    _repaso = Timer(widget.repasoTrasCambio, () {
+      _repaso = null;
+      unawaited(_revisarYAvisar());
+    });
+  }
+
+  Future<void> _revisarYAvisar() async {
+    if (!_activo) return;
+    await _revisar();
+    if (_activo && mounted) _bus?.avisarBandeja();
+  }
+
   void _alCambiarSocket() {
     if (_activo) _armar();
   }
@@ -100,6 +141,8 @@ class _RevisorEnPrimerPlanoState extends State<RevisorEnPrimerPlano>
 
   void _detener() {
     _activo = false;
+    _espera?.cancel();
+    _repaso?.cancel();
     _temporizador?.cancel();
     _temporizador = null;
   }
@@ -108,6 +151,7 @@ class _RevisorEnPrimerPlanoState extends State<RevisorEnPrimerPlano>
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _socket?.conectado.removeListener(_alCambiarSocket);
+    unawaited(_cambios?.cancel());
     _detener();
     super.dispose();
   }
