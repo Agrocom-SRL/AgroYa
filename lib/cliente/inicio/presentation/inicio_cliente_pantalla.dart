@@ -15,6 +15,7 @@ import '../../../nucleo/ui/tema_campo.dart';
 import '../../../nucleo/ui/tipografia_campo.dart';
 import '../../../nucleo/ui/tokens_campo.dart';
 import '../../calificar/domain/calificacion_repositorio.dart';
+import '../../calificar/presentation/calificar_pantalla.dart';
 import '../../cuenta/domain/cuenta_repositorio.dart';
 import '../../cultivos/presentation/cultivos_pantalla.dart';
 import '../../seguimiento/presentation/seguimiento_pantalla.dart';
@@ -764,9 +765,15 @@ class _FilaReciente extends StatelessWidget {
       excludeSemantics: true,
       child: PresionableCampo(
         key: ValueKey('inicio-reciente-${s.id}'),
+        // Tocar la fila abre el trabajo terminado sin saltar a calificar.
         onTap: () => Navigator.of(context).push(
           MaterialPageRoute<void>(
-            builder: (_) => SolicitudDetallePantalla(solicitudId: s.id),
+            builder: (_) => s.calificacion.puedeCalificar
+                ? SeguimientoPantalla(
+                    solicitudId: s.id,
+                    calificacionOfrecida: true,
+                  )
+                : SolicitudDetallePantalla(solicitudId: s.id),
           ),
         ),
         borde: context.bordeTarjetaCompacta,
@@ -781,50 +788,72 @@ class _FilaReciente extends StatelessWidget {
               EspaciadoCampo.m,
               EspaciadoCampo.m,
             ),
-            child: Row(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            nombre,
+                            style: TipografiaCampo.tituloTarjeta.copyWith(
+                              color: paleta.texto,
+                            ),
+                          ),
+                          Text(
+                            detalle,
+                            style: TipografiaCampo.cifraSecundaria.copyWith(
+                              color: paleta.textoSecundario,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    if (puntaje != null) ...[
+                      const SizedBox(width: EspaciadoCampo.s),
+                      const EstrellaCampo(tamano: 18),
+                      const SizedBox(width: EspaciadoCampo.xs),
                       Text(
-                        nombre,
-                        style: TipografiaCampo.tituloTarjeta.copyWith(
+                        '$puntaje',
+                        style: TipografiaCampo.cifraSecundaria.copyWith(
+                          fontWeight: FontWeight.w700,
                           color: paleta.texto,
                         ),
                       ),
-                      Text(
-                        detalle,
-                        style: TipografiaCampo.cifraSecundaria.copyWith(
-                          color: paleta.textoSecundario,
-                        ),
-                      ),
                     ],
-                  ),
-                ),
-                if (puntaje != null) ...[
-                  const SizedBox(width: EspaciadoCampo.s),
-                  const EstrellaCampo(tamano: 18),
-                  const SizedBox(width: EspaciadoCampo.xs),
-                  Text(
-                    '$puntaje',
-                    style: TipografiaCampo.cifraSecundaria.copyWith(
-                      fontWeight: FontWeight.w700,
-                      color: paleta.texto,
+                    const SizedBox(width: EspaciadoCampo.xs),
+                    Icon(
+                      Icons.chevron_right_rounded,
+                      color: paleta.textoSecundario,
                     ),
+                  ],
+                ),
+                if (s.calificacion.puedeCalificar &&
+                    !s.calificacion.yaCalifico) ...[
+                  const SizedBox(height: EspaciadoCampo.m),
+                  BotonPrimarioCampo(
+                    key: const ValueKey('tarjeta-calificar'),
+                    texto: l10n.inicioCalificar,
+                    anchoCompleto: true,
+                    onPressed: () => _calificar(context),
                   ),
                 ],
-                const SizedBox(width: EspaciadoCampo.xs),
-                Icon(
-                  Icons.chevron_right_rounded,
-                  color: paleta.textoSecundario,
-                ),
               ],
             ),
           ),
         ),
       ),
     );
+  }
+
+  /// Abre la página de calificar y, al volver, relee el inicio.
+  Future<void> _calificar(BuildContext context) async {
+    final cubit = context.read<InicioClienteCubit>();
+    await abrirCalificar(context, solicitud);
+    if (!cubit.isClosed) unawaited(cubit.actualizar());
   }
 }
 

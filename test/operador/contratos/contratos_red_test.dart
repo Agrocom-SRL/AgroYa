@@ -151,6 +151,38 @@ void main() {
     },
   );
 
+  test(
+    'calificacion.puede_calificar manda; sin bloque, el campo obsoleto',
+    () async {
+      e.servidor.responder(
+        'GET',
+        '/api/proveedores/mi/servicios',
+        cuerpo: {
+          'servicios': [
+            _item(1, estado: 'finalizada')
+              ..['calificacion'] = {
+                'puede_calificar': true,
+                'vence_en': '2026-12-15T12:00:00+00:00',
+                'ya_califico': false,
+              },
+            _item(2, estado: 'finalizada')
+              ..['puede_calificar_cliente'] = true
+              ..['calificacion'] = {
+                'puede_calificar': false,
+                'vence_en': null,
+                'ya_califico': true,
+              },
+            _item(3, estado: 'finalizada')..['puede_calificar_cliente'] = true,
+          ],
+        },
+      );
+      final lista = await repo.listar();
+      expect(lista[0].puedeCalificarCliente, isTrue);
+      expect(lista[1].puedeCalificarCliente, isFalse);
+      expect(lista[2].puedeCalificarCliente, isTrue);
+    },
+  );
+
   test('sin terreno ni contacto no falla', () async {
     e.servidor.responder(
       'GET',

@@ -14,6 +14,8 @@ import 'package:agroya/nucleo/marketplace/ui/estado_falla.dart';
 import '../domain/solicitud.dart';
 import '../domain/solicitudes_repositorio.dart';
 import 'historial_cubit.dart';
+import '../../calificar/presentation/calificar_pantalla.dart';
+import '../../seguimiento/presentation/seguimiento_pantalla.dart';
 import 'solicitud_detalle_pantalla.dart';
 import 'tarjeta_solicitud.dart';
 
@@ -262,11 +264,24 @@ class _Lista extends StatelessWidget {
           constructorItem: (context, s, _) => TarjetaSolicitud(
             key: ValueKey('solicitud-${s.id}'),
             solicitud: s,
+            // Tocar la tarjeta abre el trabajo sin saltar a calificar: la
+            // calificación se ofrece con su propio botón.
             onTap: () => Navigator.of(context).push(
               TransicionesCampo.detalle<void>(
-                (_) => SolicitudDetallePantalla(solicitudId: s.id),
+                (_) => s.calificacion.puedeCalificar
+                    ? SeguimientoPantalla(
+                        solicitudId: s.id,
+                        calificacionOfrecida: true,
+                      )
+                    : SolicitudDetallePantalla(solicitudId: s.id),
               ),
             ),
+            onCalificar: s.calificacion.puedeCalificar
+                ? () async {
+                    await abrirCalificar(context, s);
+                    unawaited(cubit.refrescar());
+                  }
+                : null,
           ),
         );
       },

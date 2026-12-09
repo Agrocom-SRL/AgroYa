@@ -49,11 +49,11 @@ class SeguimientoEstado {
 const _igual = Object();
 
 /// Terminado y con la calificación del cliente pendiente. Lo dice el
-/// servidor (`calificable`); la app no calcula el plazo.
+/// servidor (`calificacion`); la app no calcula el plazo.
 bool debePedirCalificacion(Solicitud? s) =>
     s != null &&
     s.estado == EstadoSolicitud.finalizada &&
-    s.calificable &&
+    s.calificacion.puedeCalificar &&
     s.puntajeDelCliente == null;
 
 /// El contrato de un servicio adjudicado: la solicitud con su operador y su

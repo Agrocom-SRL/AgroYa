@@ -60,8 +60,18 @@ abstract final class MapeoContrato {
       rescindidaPor: rescindidaPor,
       motivoRescision: _texto(j['motivo_rescision']),
       rescindidaEn: MapeoNegociacion.fecha(j['rescindida_en']),
-      puedeCalificarCliente: j['puede_calificar_cliente'] == true,
+      puedeCalificarCliente: _puedeCalificar(j),
     );
+  }
+
+  /// Lo dice el servidor: `calificacion.puede_calificar` y, si el bloque
+  /// falta (servidor viejo), el campo obsoleto `puede_calificar_cliente`.
+  static bool _puedeCalificar(Map<String, dynamic> j) {
+    final bloque = j['calificacion'];
+    if (bloque is Map && bloque['puede_calificar'] is bool) {
+      return bloque['puede_calificar'] == true;
+    }
+    return j['puede_calificar_cliente'] == true;
   }
 
   static Lote? _terreno(

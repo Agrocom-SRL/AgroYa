@@ -526,6 +526,7 @@ void main() {
           estado: EstadoSolicitud.cancelada,
           rescindidaPor: RescindidaPor.proveedor,
           motivoRescision: 'Se dañó el dron y no hay repuesto esta semana.',
+          calificacion: const CalificacionDeSolicitud(puedeCalificar: true),
         ),
       );
       await abrir(tester, almacen, _seguimiento('4102'), v);

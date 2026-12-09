@@ -1188,6 +1188,7 @@ void main() {
           estado: EstadoSolicitud.cancelada,
           rescindidaPor: RescindidaPor.proveedor,
           motivoRescision: 'Se dañó el dron y no hay repuesto',
+          calificacion: const CalificacionDeSolicitud(puedeCalificar: true),
         ),
       );
       await montar(
