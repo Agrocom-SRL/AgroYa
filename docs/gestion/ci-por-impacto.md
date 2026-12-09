@@ -48,7 +48,7 @@ Un cambio de UI trae así solo su prueba y sus goldens. Quien actualiza goldens 
 
 Los goldens se generan y comparan **solo en macOS** (ADR 0019): las pruebas los saltan fuera de macOS (`skip: !Platform.isMacOS`), así que los jobs de Linux no los ven. **La referencia es el job `goldens-macos` de `ci.yml`** (runner `macos-26`, arm64): compara exacto, en un PR a `develop` las pruebas afectadas que comparan goldens y en modo completo (release, `full-ci`, `workflow_dispatch`, nocturno) todas. Entra al check requerido `flutter-tests`.
 
-Fuera de la CI (`CI` distinto de `true`), `test/flutter_test_config.dart` compara con una tolerancia de 0,2 % de píxeles (`toleranciaGoldenLocal`): otra Mac, por ejemplo una Intel, difiere del runner en unos pocos píxeles de sombras y fotos escaladas (hasta 0,11 % medido), nunca en texto ni layout. Esa tolerancia no deja pasar regresiones porque la CI compara exacto.
+Fuera de la CI (`CI` distinto de `true`), `test/flutter_test_config.dart` compara con tolerancia: cuenta como distinto solo el píxel que cambia más de 8 niveles en algún canal (`umbralCanalGoldenLocal`) y tolera hasta el 0,3 % de esos píxeles (`toleranciaGoldenLocal`). Otra Mac, por ejemplo una Intel, difiere del runner en los desenfoques sobre fotos (un nivel de color en hasta el 4,3 % de los píxeles) y en algunas sombras (hasta el 0,27 % de los píxeles), nunca en texto ni layout. Un cambio más chico que la tolerancia puede pasar en la Mac, pero no llega a `develop`, porque la CI compara exacto.
 
 `bin/tests-goldens [rutas]` filtra, de las pruebas dadas, las que comparan goldens (con `matchesGoldenFile` o con los helpers `golden(tester, ...)` y `esperarGolden(tester, ...)`); sin argumentos lista todas.
 
