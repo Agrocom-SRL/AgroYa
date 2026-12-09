@@ -9293,18 +9293,6 @@ abstract class AppLocalizations {
   /// **'Fecha deseada'**
   String get alarmaEtiquetaFecha;
 
-  /// No description provided for @alarmaUrgenteDias.
-  ///
-  /// In es, this message translates to:
-  /// **'Urgente · faltan {dias} días'**
-  String alarmaUrgenteDias(int dias);
-
-  /// No description provided for @alarmaUrgenteUnDia.
-  ///
-  /// In es, this message translates to:
-  /// **'Urgente · falta 1 día'**
-  String get alarmaUrgenteUnDia;
-
   /// No description provided for @alarmaFotoSemantica.
   ///
   /// In es, this message translates to:
@@ -9446,14 +9434,8 @@ abstract class AppLocalizations {
   /// No description provided for @operadorMercadoUrgenteFaltan.
   ///
   /// In es, this message translates to:
-  /// **'{dias, plural, =0{Urgente · vence hoy} =1{Urgente · falta 1 día} other{Urgente · faltan {dias} días}}'**
+  /// **'{dias, plural, =0{Urgente · último día} =1{Urgente · falta 1 día} other{Urgente · faltan {dias} días}}'**
   String operadorMercadoUrgenteFaltan(int dias);
-
-  /// No description provided for @operadorMercadoOtroDepartamento.
-  ///
-  /// In es, this message translates to:
-  /// **'En otro departamento'**
-  String get operadorMercadoOtroDepartamento;
 
   /// No description provided for @operadorMercadoCargando.
   ///

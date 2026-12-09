@@ -83,8 +83,8 @@ class SolicitudAbierta {
     this.referenciasAcceso,
     this.colindantesSensibles,
     this.justificacionPrecio,
-    this.enOtroDepartamento = false,
-    this.diasParaLaFecha,
+    this.diasRestantes,
+    this.fotoPortadaUrl,
   });
 
   final int id;
@@ -129,14 +129,15 @@ class SolicitudAbierta {
   /// solo viene en el detalle.
   final String? justificacionPrecio;
 
-  /// La solicitud es de un departamento que el operador no declaró y el
-  /// cliente la amplió. El contrato de la lista aún no lo entrega.
-  final bool enOtroDepartamento;
-
   /// Días que faltan para la fecha límite de una solicitud urgente, tal como
-  /// los calcula el servidor; la app no los calcula. Aún no llega en el
-  /// contrato.
-  final int? diasParaLaFecha;
+  /// los entrega el servidor (`dias_restantes`); 0 es el último día. `null` si
+  /// no es urgente o la fecha ya pasó. La app no los calcula.
+  final int? diasRestantes;
+
+  /// La primera foto del terreno (`foto_portada_url`) como URL absoluta
+  /// firmada y temporal; `null` si la solicitud no tiene fotos. Solo se pide
+  /// por HTTPS y no se guarda en disco.
+  final String? fotoPortadaUrl;
 
   /// Monto estimado al precio propuesto: hectáreas por precio.
   Decimal get montoPropuesto => hectareas * precioHaPropuesto;

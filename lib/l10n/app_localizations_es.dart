@@ -5745,14 +5745,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get alarmaEtiquetaFecha => 'Fecha deseada';
 
   @override
-  String alarmaUrgenteDias(int dias) {
-    return 'Urgente · faltan $dias días';
-  }
-
-  @override
-  String get alarmaUrgenteUnDia => 'Urgente · falta 1 día';
-
-  @override
   String get alarmaFotoSemantica => 'Foto del terreno';
 
   @override
@@ -5853,13 +5845,10 @@ class AppLocalizationsEs extends AppLocalizations {
       locale: localeName,
       other: 'Urgente · faltan $dias días',
       one: 'Urgente · falta 1 día',
-      zero: 'Urgente · vence hoy',
+      zero: 'Urgente · último día',
     );
     return '$_temp0';
   }
-
-  @override
-  String get operadorMercadoOtroDepartamento => 'En otro departamento';
 
   @override
   String get operadorMercadoCargando => 'Cargando las solicitudes abiertas…';

@@ -192,6 +192,7 @@ class AlmacenNegociacionDemo {
     aportaProducto: 'cliente',
     observaciones: observaciones,
     terreno: _lote(id, ubicacion, cultivo, ha, centro),
+    fotoPortadaUrl: id.isOdd ? fotosDemoDeTerreno.first.url : null,
     accesoDificil: accesoDificil,
     referenciasAcceso: 'Camino vecinal a 3 km de la ruta principal.',
   );

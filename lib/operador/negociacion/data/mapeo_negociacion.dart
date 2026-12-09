@@ -3,6 +3,7 @@ import 'package:decimal/decimal.dart';
 import 'package:agroya/nucleo/ubicacion/domain/catalogo_ubicaciones.dart';
 import 'package:agroya/nucleo/marketplace/dominio/dominio.dart';
 import 'package:agroya/nucleo/marketplace/dominio/estado_cola_oferta.dart';
+import 'package:agroya/nucleo/marketplace/terrenos/presentation/imagen_terreno.dart';
 import 'package:agroya/operador/negociacion/domain/negociacion.dart';
 
 /// Traducción del JSON de la API (`SolicitudAbierta`, `Oferta`, `Mensaje`,
@@ -100,6 +101,11 @@ abstract final class MapeoNegociacion {
           ? terreno['colindantes_sensibles'] as String?
           : null,
       justificacionPrecio: j['justificacion_precio'] as String?,
+      diasRestantes: (j['dias_restantes'] as num?)?.toInt(),
+      fotoPortadaUrl: switch (_texto(j['foto_portada_url'])) {
+        final url? => ImagenTerreno.resolver(url),
+        null => null,
+      },
     );
   }
 
