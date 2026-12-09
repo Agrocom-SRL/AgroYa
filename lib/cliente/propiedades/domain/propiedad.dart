@@ -52,7 +52,6 @@ enum CampoPropiedad {
   departamento,
   provincia,
   municipio,
-  comunidad,
 }
 
 /// El servidor rechazó la propiedad: [porCampo] trae el motivo de cada campo

@@ -41,7 +41,6 @@ class NuevaPropiedadEstado {
     this.departamentoCodigo,
     this.provinciaCodigo,
     this.municipio = '',
-    this.comunidad = '',
     this.catalogo = CatalogoUbicaciones.vacio,
     this.cargaUbicaciones = CargaUbicaciones.cargando,
     this.cultivos = const [],
@@ -67,9 +66,8 @@ class NuevaPropiedadEstado {
   final String? departamentoCodigo;
   final String? provinciaCodigo;
 
-  /// Municipio y comunidad, texto libre opcional.
+  /// Municipio, texto libre opcional.
   final String municipio;
-  final String comunidad;
 
   /// Departamentos y provincias para elegir, y cómo va su lectura.
   final CatalogoUbicaciones catalogo;
@@ -117,7 +115,6 @@ class NuevaPropiedadEstado {
     String? Function()? departamentoCodigo,
     String? Function()? provinciaCodigo,
     String? municipio,
-    String? comunidad,
     CatalogoUbicaciones? catalogo,
     CargaUbicaciones? cargaUbicaciones,
     List<String>? cultivos,
@@ -140,7 +137,6 @@ class NuevaPropiedadEstado {
         ? this.provinciaCodigo
         : provinciaCodigo(),
     municipio: municipio ?? this.municipio,
-    comunidad: comunidad ?? this.comunidad,
     catalogo: catalogo ?? this.catalogo,
     cargaUbicaciones: cargaUbicaciones ?? this.cargaUbicaciones,
     cultivos: cultivos ?? this.cultivos,
@@ -195,7 +191,6 @@ class NuevaPropiedadCubit extends Cubit<NuevaPropiedadEstado> {
     departamentoCodigo: p.lote.lugar.departamentoCodigo,
     provinciaCodigo: p.lote.lugar.provinciaCodigo,
     municipio: p.lote.lugar.municipio ?? '',
-    comunidad: p.lote.lugar.comunidad ?? '',
   );
 
   /// Nace al abrir el formulario y viaja en cada intento de guardar: un
@@ -284,9 +279,6 @@ class NuevaPropiedadCubit extends Cubit<NuevaPropiedadEstado> {
   void cambiarMunicipio(String v) =>
       emit(state.copiar(municipio: v, errores: _sin(CampoPropiedad.municipio)));
 
-  void cambiarComunidad(String v) =>
-      emit(state.copiar(comunidad: v, errores: _sin(CampoPropiedad.comunidad)));
-
   void elegirTerreno(TipoTerreno v) => emit(state.copiar(terreno: v));
 
   void cambiarAccesos(String v) =>
@@ -301,7 +293,6 @@ class NuevaPropiedadCubit extends Cubit<NuevaPropiedadEstado> {
       departamentoCodigo: s.departamentoCodigo,
       provinciaCodigo: s.provinciaCodigo,
       municipio: s.municipio.trim().isEmpty ? null : s.municipio.trim(),
-      comunidad: s.comunidad.trim().isEmpty ? null : s.comunidad.trim(),
     );
     return PropiedadNueva(
       lote: Lote(

@@ -8,7 +8,7 @@ enum TipoLugar {
   /// Municipio (su punto es el centro aproximado del municipio).
   municipio,
 
-  /// Localidad poblada: ciudad, pueblo o comunidad.
+  /// Localidad poblada: ciudad o pueblo.
   localidad,
 }
 
