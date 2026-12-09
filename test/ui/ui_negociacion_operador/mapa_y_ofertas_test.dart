@@ -1035,24 +1035,26 @@ void main() {
       );
     });
 
-    testWidgets('cabecera de pasto con el lote en una pastilla y sin AppBar', (
-      tester,
-    ) async {
-      await montar(
-        tester,
-        const ChatPantalla(solicitudId: 10, subtitulo: 'Lote Norte'),
-        dependencias: entorno.dependencias,
-        envolverEnScaffold: false,
-      );
-      await esperar(tester);
-      expect(find.byType(AppBar), findsNothing);
-      final cabecera = tester.widget<CabeceraVerdeCampo>(
-        find.byType(CabeceraVerdeCampo),
-      );
-      expect(cabecera.conPasto, isTrue);
-      expect(cabecera.subtitulo, isNull);
-      expect(find.byKey(const ValueKey('chat-lote')), findsOneWidget);
-    });
+    testWidgets(
+      'cabecera compacta de pasto con el lote en la segunda línea y sin AppBar',
+      (tester) async {
+        await montar(
+          tester,
+          const ChatPantalla(solicitudId: 10, subtitulo: 'Lote Norte'),
+          dependencias: entorno.dependencias,
+          envolverEnScaffold: false,
+        );
+        await esperar(tester);
+        expect(find.byType(AppBar), findsNothing);
+        final cabecera = tester.widget<CabeceraVerdeCampo>(
+          find.byType(CabeceraVerdeCampo),
+        );
+        expect(cabecera.conPasto, isTrue);
+        expect(cabecera.compacta, isTrue);
+        expect(cabecera.subtitulo, 'Lote Norte');
+        expect(find.byKey(const ValueKey('chat-cabecera')), findsOneWidget);
+      },
+    );
 
     testWidgets('sin mensajes, el vacío orienta', (tester) async {
       await montar(

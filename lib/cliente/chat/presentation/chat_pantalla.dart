@@ -11,11 +11,11 @@ import '../../../nucleo/notificaciones/presentation/marca_pantalla_abierta.dart'
 import '../../../nucleo/notificaciones/presentation/suscripcion_a_solicitud.dart';
 import '../../../nucleo/permisos/permiso_app.dart';
 import '../../../nucleo/permisos/presentation/asegurar_permiso.dart';
+import '../../../nucleo/ui/componentes/cabecera_chat_campo.dart';
 import '../../../nucleo/ui/componentes/componentes_campo.dart';
 import '../../../nucleo/ui/paleta_campo.dart';
 import '../../../nucleo/ui/tipografia_campo.dart';
 import '../../../nucleo/ui/tokens_campo.dart';
-import '../../comun/presentation/cabecera_pagina_cliente.dart';
 import '../../comun/presentation/estado_falla.dart';
 import '../../comun/presentation/foto_remota.dart';
 import '../../solicitudes/domain/solicitud.dart';
@@ -111,38 +111,23 @@ class _ChatPantallaState extends State<ChatPantalla> {
   }
 }
 
-/// La banda de pasto con el nombre del operador y, debajo, «lote · estado» en
-/// una pastilla blanca. Con el teclado abierto la pastilla se oculta: la
-/// conversación necesita el alto.
+/// La cabecera compartida del chat: el nombre del operador y, debajo, «lote ·
+/// estado» en una línea.
 class _Cabecera extends StatelessWidget {
   const _Cabecera({required this.solicitud, this.titulo});
 
   final Solicitud? solicitud;
   final String? titulo;
 
-  /// Escala de texto máxima de la banda del chat.
-  static const double escalaMaximaCabecera = 1.4;
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final s = solicitud;
-    final nombre = titulo ?? s?.nombreProveedor;
-    final teclado = MediaQuery.viewInsetsOf(context).bottom > 0;
-    // Con el texto al 200 % la banda se comía la mitad de la pantalla: su
-    // escala se limita para que la conversación conserve el alto.
-    return MediaQuery.withClampedTextScaling(
-      maxScaleFactor: escalaMaximaCabecera,
-      child: CabeceraPaginaCliente(
-        titulo: nombre ?? l10n.chatTitulo,
-        pastillas: [
-          if (s != null && !teclado)
-            PastillaCabecera(
-              l10n.chatCabecera(s.lote.nombre, s.estado.etiqueta.toLowerCase()),
-              icono: Icons.landscape_outlined,
-            ),
-        ],
-      ),
+    return CabeceraChatCampo(
+      titulo: titulo ?? s?.nombreProveedor ?? l10n.chatTitulo,
+      detalle: s == null
+          ? null
+          : l10n.chatCabecera(s.lote.nombre, s.estado.etiqueta.toLowerCase()),
     );
   }
 }
