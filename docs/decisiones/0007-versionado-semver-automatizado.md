@@ -38,4 +38,4 @@ La versión vive en `pubspec.yaml` como `version: X.Y.Z+N`: `X.Y.Z` es SemVer y 
 ## Referencias
 
 - ADR 0006 (`agroya-web`): GitFlow simplificado.
-- ADR 0031: controles DevSecOps y rutas críticas.
+- ADR 0031: controles DevSecOps en la CI.

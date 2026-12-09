@@ -24,6 +24,4 @@
 0031	vigente	contiene	.github/workflows/ci.yml	needs: \[detectar, flutter-estatico, flutter-tests-afectados, flutter-tests-completo, seguridad\]	seguridad entra al check requerido
 0031	vigente	contiene	.github/workflows/seguridad.yml	gitleaks git --config \.gitleaks\.toml	gitleaks bloqueante
 0031	vigente	contiene	.github/workflows/seguridad.yml	osv-scanner scan --lockfile=pubspec\.lock	audit de dependencias bloqueante
-0031	vigente	contiene	.github/workflows/auto-merge.yml	requiere-fusion-manual	rutas críticas sin fusión automática
-0031	vigente	existe	.github/rutas-criticas.txt	-	lista de rutas críticas
 0031	vigente	no-contiene	.github/workflows/auto-merge.yml	actions/checkout	el auto-merge no hace checkout

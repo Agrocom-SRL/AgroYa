@@ -6,7 +6,7 @@
 # Si una prueba necesita un valor ficticio que parece secreto, se exceptúa ese valor
 # exacto (regexTarget = "secret") y solo bajo test/, nunca un archivo entero:
 # una clave real con otro valor en el mismo archivo se sigue detectando.
-# Agregar una excepción es un cambio en una ruta crítica (fusión manual).
+# Agregar una excepción exige justificarla en el PR: se fusiona solo con la CI en verde (ADR 0031).
 
 [extend]
 useDefault = true

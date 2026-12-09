@@ -78,7 +78,7 @@ El servidor decide las reglas (rondas, vigencias, cupo, montos, penalización); 
 - [`CLAUDE.md`](CLAUDE.md): reglas de marketplace, invariantes de datos, UI, seguridad y entrega.
 - [`DESIGN.md`](DESIGN.md) y [`docs/diseno/`](docs/diseno/): guía de diseño, especificación de pantallas, tokens y prototipo.
 - [`docs/vision.md`](docs/vision.md): panorama completo del producto.
-- [`docs/decisiones/`](docs/decisiones/): decisiones técnicas (ADR), p. ej. [0030](docs/decisiones/0030-la-app-conecta-y-acuerda-la-ejecucion-queda-entre-las-partes.md) (todo en línea), [0031](docs/decisiones/0031-controles-devsecops-en-la-ci-y-rutas-criticas.md) (CI y rutas críticas) y [0032](docs/decisiones/0032-google-maps-como-motor-de-mapas.md) (Google Maps).
+- [`docs/decisiones/`](docs/decisiones/): decisiones técnicas (ADR), p. ej. [0030](docs/decisiones/0030-la-app-conecta-y-acuerda-la-ejecucion-queda-entre-las-partes.md) (todo en línea), [0031](docs/decisiones/0031-controles-devsecops-en-la-ci-y-rutas-criticas.md) (controles de la CI) y [0032](docs/decisiones/0032-google-maps-como-motor-de-mapas.md) (Google Maps).
 - [`docs/seguridad/`](docs/seguridad/): permisos, claves de Google Maps, firma de release y reglas de ramas.
 - [`docs/gestion/`](docs/gestion/) y [`docs/planes/`](docs/planes/): cola de tareas, CI por impacto y planes de trabajo.
 
