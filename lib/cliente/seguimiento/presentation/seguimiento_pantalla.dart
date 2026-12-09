@@ -31,7 +31,12 @@ import 'seguimiento_cubit.dart';
 /// «Trabajo terminado» al final, o rescinde con un motivo. Agrocom no sigue
 /// la ejecución en el lote: lo operativo se acuerda en persona.
 class SeguimientoPantalla extends StatelessWidget {
-  const SeguimientoPantalla({required this.solicitudId, this.reloj, super.key});
+  const SeguimientoPantalla({
+    required this.solicitudId,
+    this.reloj,
+    this.calificacionOfrecida = false,
+    super.key,
+  });
 
   final String solicitudId;
 
@@ -39,15 +44,22 @@ class SeguimientoPantalla extends StatelessWidget {
   /// fijo.
   final DateTime Function()? reloj;
 
+  /// La calificación ya se ofreció y la persona eligió ver el trabajo: no
+  /// vuelve a saltar sola.
+  final bool calificacionOfrecida;
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final ahora = (reloj ?? DateTime.now)();
     return BlocProvider(
-      create: (context) => SeguimientoCubit(
-        solicitudes: context.read<SolicitudesRepositorio>(),
-        solicitudId: solicitudId,
-      )..cargar(),
+      create: (context) =>
+          SeguimientoCubit(
+              solicitudes: context.read<SolicitudesRepositorio>(),
+              solicitudId: solicitudId,
+            )
+            ..calificacionOfrecida = calificacionOfrecida
+            ..cargar(),
       child: Builder(
         builder: (context) => SuscripcionASolicitud(
           solicitudId: int.tryParse(solicitudId) ?? 0,

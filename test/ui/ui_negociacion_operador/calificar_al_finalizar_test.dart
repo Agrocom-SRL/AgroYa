@@ -8,6 +8,7 @@ import 'package:agroya/operador/contratos/data/contratos_demo.dart';
 import 'package:agroya/operador/contratos/domain/contrato.dart';
 import 'package:agroya/operador/contratos/presentation/contrato_pantalla.dart';
 import 'package:decimal/decimal.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -92,5 +93,27 @@ void main() {
     await cambio(tester);
     expect(find.byType(CalificarClientePantalla), findsNothing);
     expect(find.text('Trabajo finalizado'), findsOneWidget);
+  });
+
+  testWidgets('sin calificar, «Ver el trabajo» lleva al trabajo terminado con '
+      'el reclamo y no vuelve a abrir la calificación', (tester) async {
+    final repo = await abrir(tester, puedeCalificar: true);
+    repo.terminado = true;
+    await cambio(tester);
+    expect(find.byType(CalificarClientePantalla), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('calificar-ver-trabajo')));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.byType(CalificarClientePantalla), findsNothing);
+    expect(find.byType(ContratoPantalla), findsOneWidget);
+    expect(find.text('Trabajo finalizado'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.byKey(const ValueKey('reclamo-entrada')),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.byKey(const ValueKey('reclamo-entrada')), findsOneWidget);
   });
 }

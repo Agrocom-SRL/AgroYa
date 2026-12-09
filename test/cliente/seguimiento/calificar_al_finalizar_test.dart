@@ -84,4 +84,17 @@ void main() {
     expect(find.byType(CalificarPagina), findsOneWidget);
     expect(find.byType(SeguimientoPantalla, skipOffstage: false), findsNothing);
   });
+
+  testWidgets('sin calificar, «Ver el trabajo» lleva al trabajo terminado con '
+      'el reclamo y no vuelve a saltar la calificación', (tester) async {
+    await abrir(tester, '4103');
+    expect(find.byType(CalificarPagina), findsOneWidget);
+    await tester.tap(find.byKey(const Key('calificar-ver-trabajo')));
+    await asentar(tester, veces: 8);
+    expect(find.byType(CalificarPagina), findsNothing);
+    expect(find.byType(SeguimientoPantalla), findsOneWidget);
+    final entrada = find.byKey(const ValueKey('reclamo-entrada'));
+    await tester.ensureVisible(entrada);
+    expect(entrada, findsOneWidget);
+  });
 }

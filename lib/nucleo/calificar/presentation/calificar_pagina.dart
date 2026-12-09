@@ -8,6 +8,7 @@ import 'package:agroya/nucleo/marketplace/ui/campo_formulario_marketplace.dart';
 import 'package:agroya/nucleo/marketplace/ui/estado_error_marketplace.dart';
 import 'package:agroya/nucleo/marketplace/ui/formato_marketplace.dart';
 import 'package:agroya/nucleo/ui/componentes/boton_primario_campo.dart';
+import 'package:agroya/nucleo/ui/componentes/boton_secundario_campo.dart';
 import 'package:agroya/nucleo/ui/componentes/calificacion_campo.dart';
 import 'package:agroya/nucleo/ui/componentes/esqueleto_campo.dart';
 import 'package:agroya/nucleo/ui/componentes/esqueleto_formas_campo.dart';
@@ -29,11 +30,16 @@ import 'package:agroya/nucleo/calificar/presentation/textos_calificar.dart';
 ///
 /// [alCalificar] avisa una vez que el trabajo quedó calificado (por esta
 /// pantalla o antes), para que el trabajo deje de ofrecer «Calificar».
+///
+/// [alVerTrabajo], si existe, ofrece «Ver el trabajo» mientras falta calificar:
+/// cuando la calificación reemplazó al trabajo terminado, es la salida hacia
+/// el monto y el reclamo sin calificar todavía.
 class CalificarPagina extends StatelessWidget {
   const CalificarPagina({
     required this.fuente,
     required this.titulo,
     this.alCalificar,
+    this.alVerTrabajo,
     super.key,
   });
 
@@ -43,6 +49,7 @@ class CalificarPagina extends StatelessWidget {
   /// Título de la cabecera («Calificar al cliente», «Calificar al operador»).
   final String titulo;
   final VoidCallback? alCalificar;
+  final VoidCallback? alVerTrabajo;
 
   @override
   Widget build(BuildContext context) => BlocProvider(
@@ -55,15 +62,16 @@ class CalificarPagina extends StatelessWidget {
         HapticaCampo.confirmacion();
         alCalificar?.call();
       },
-      child: _Vista(titulo: titulo),
+      child: _Vista(titulo: titulo, alVerTrabajo: alVerTrabajo),
     ),
   );
 }
 
 class _Vista extends StatefulWidget {
-  const _Vista({required this.titulo});
+  const _Vista({required this.titulo, this.alVerTrabajo});
 
   final String titulo;
+  final VoidCallback? alVerTrabajo;
 
   @override
   State<_Vista> createState() => _VistaState();
@@ -103,7 +111,7 @@ class _VistaState extends State<_Vista> {
       cuerpo = _NoSePuede(estado: servidor);
     } else {
       cuerpo = _Formulario(estado: estado, comentario: _comentario);
-      pie = BotonPrimarioCampo(
+      final enviar = BotonPrimarioCampo(
         key: const Key('enviar-calificacion'),
         tono: PaginaPerfilCampo.tonoPrincipal(context),
         texto: estado.fallaEnvio == null
@@ -113,6 +121,23 @@ class _VistaState extends State<_Vista> {
         enviando: estado.enviando,
         onPressed: estado.puedeEnviar ? cubit.enviar : null,
       );
+      final verTrabajo = widget.alVerTrabajo;
+      pie = verTrabajo == null
+          ? enviar
+          : Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                enviar,
+                const SizedBox(height: EspaciadoCampo.s),
+                BotonSecundarioCampo(
+                  key: const Key('calificar-ver-trabajo'),
+                  texto: t.contratoCalificarVerTrabajo,
+                  anchoCompleto: true,
+                  onPressed: estado.enviando ? null : verTrabajo,
+                ),
+              ],
+            );
     }
     return PaginaPerfilCampo(
       titulo: widget.titulo,

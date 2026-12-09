@@ -41,10 +41,10 @@ void main() {
       ),
     );
     await asentar(tester);
-    // Un trabajo terminado por calificar abre solo la calificación: se vuelve
-    // al trabajo.
+    // Un trabajo terminado por calificar abre la calificación en su lugar: la
+    // salida al trabajo es «Ver el trabajo».
     if (find.byType(CalificarPagina).evaluate().isNotEmpty) {
-      Navigator.of(tester.element(find.byType(CalificarPagina))).pop();
+      await tester.tap(find.byKey(const Key('calificar-ver-trabajo')));
       await asentar(tester, veces: 8);
     }
   }

@@ -5,6 +5,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../../nucleo/calificar/presentation/calificar_pagina.dart';
 import '../../solicitudes/domain/solicitud.dart';
 import '../domain/fuente_proveedor.dart';
+import '../../seguimiento/presentation/seguimiento_pantalla.dart';
 import '../domain/calificacion_repositorio.dart';
 
 /// Abre la página para calificar al proveedor de [servicio], la misma que usa
@@ -25,10 +26,22 @@ Future<bool> abrirCalificar(
   var registrada = false;
   final navegador = Navigator.of(context);
   final ruta = MaterialPageRoute<void>(
-    builder: (_) => CalificarPagina(
+    builder: (contextoPagina) => CalificarPagina(
       fuente: FuenteProveedor(repositorio, servicio.id),
       titulo: l10n.seguimientoCalificarOperador,
       alCalificar: () => registrada = true,
+      // Si reemplazó al trabajo, la salida a verlo (monto y reclamo) sin
+      // que vuelva a saltar la calificación.
+      alVerTrabajo: reemplazar
+          ? () => Navigator.of(contextoPagina).pushReplacement(
+              MaterialPageRoute<void>(
+                builder: (_) => SeguimientoPantalla(
+                  solicitudId: servicio.id,
+                  calificacionOfrecida: true,
+                ),
+              ),
+            )
+          : null,
     ),
   );
   await (reemplazar ? navegador.pushReplacement(ruta) : navegador.push(ruta));
