@@ -1131,9 +1131,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get accesoReintentar => 'Reintentar';
 
   @override
-  String get accesoVolverIngreso => 'Volver al ingreso';
-
-  @override
   String get accesoCreaCuenta => 'Crea tu cuenta';
 
   @override
@@ -5017,6 +5014,13 @@ class AppLocalizationsEs extends AppLocalizations {
   String get cuentaOlvideContrasena => 'Olvidé mi contraseña';
 
   @override
+  String get cuentaMetodosVacio =>
+      'Por ahora no podemos enviarte un código. Escríbenos desde Ayuda y soporte y te ayudamos a recuperar tu acceso.';
+
+  @override
+  String get cuentaMetodosReintentar => 'Vuelve a intentarlo';
+
+  @override
   String get cuentaRecuperarTitulo => 'Recuperar acceso';
 
   @override
@@ -5745,14 +5749,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get alarmaEtiquetaFecha => 'Fecha deseada';
 
   @override
-  String alarmaUrgenteDias(int dias) {
-    return 'Urgente · faltan $dias días';
-  }
-
-  @override
-  String get alarmaUrgenteUnDia => 'Urgente · falta 1 día';
-
-  @override
   String get alarmaFotoSemantica => 'Foto del terreno';
 
   @override
@@ -5853,13 +5849,10 @@ class AppLocalizationsEs extends AppLocalizations {
       locale: localeName,
       other: 'Urgente · faltan $dias días',
       one: 'Urgente · falta 1 día',
-      zero: 'Urgente · vence hoy',
+      zero: 'Urgente · último día',
     );
     return '$_temp0';
   }
-
-  @override
-  String get operadorMercadoOtroDepartamento => 'En otro departamento';
 
   @override
   String get operadorMercadoCargando => 'Cargando las solicitudes abiertas…';
