@@ -184,7 +184,7 @@ void main() {
           find.bySemanticsLabel('Nombre completo'),
           'Ana Roca Vaca',
         );
-        await tester.enterText(find.bySemanticsLabel('Teléfono'), '771');
+        await tester.enterText(find.bySemanticsLabel('Teléfono'), '77123456');
         await tester.enterText(
           find.bySemanticsLabel('Usuario'),
           AccesoDemo.usuarioOcupado,
@@ -197,10 +197,12 @@ void main() {
           find.bySemanticsLabel('Correo de respaldo'),
           'ana.roca@correo.bo',
         );
+        // El registro es un asistente: primero los datos y al final el
+        // bloque legal con «Crear cuenta». El error del servidor regresa al
+        // paso del campo.
+        await _tocar(tester, find.byKey(const Key('registro-continuar')));
         await _tocar(tester, find.byKey(const Key('registro-mayor-de-edad')));
         await _tocar(tester, find.byKey(const Key('registro-acepta-legal')));
-        await _tocar(tester, find.byKey(const Key('registro-crear')));
-        await tester.enterText(find.bySemanticsLabel('Teléfono'), '77123456');
         await _tocar(tester, find.byKey(const Key('registro-crear')));
         await _comparar(tester, 'registro_error_campo_$modo');
       });

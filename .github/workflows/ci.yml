@@ -41,6 +41,8 @@ env:
 #   - PR a develop: formato/análisis de lo tocado + pruebas afectadas + humo.
 #   - PR a master (release), workflow_dispatch, etiqueta full-ci y schedule:
 #     suite completa en shards, sin filtros.
+#   - Goldens en macOS (ADR 0019), job `goldens-macos`: los afectados en un PR
+#     a develop, todos en modo completo. En Linux las pruebas los saltan.
 #   - Siempre: seguridad.yml (gitleaks, OSV-Scanner, cadena del pipeline y
 #     coherencia de los ADR), bloqueante (ADR 0031).
 #   - `flutter-tests` es el check requerido por auto-merge.yml. Agrega el
@@ -283,6 +285,96 @@ jobs:
             --presupuesto "$PRESUPUESTO_COMPLETO_SEG" \
             --salida "$GITHUB_STEP_SUMMARY"
 
+  # Goldens (ADR 0019): se generan y comparan solo en macOS, y la referencia
+  # es este runner (macOS arm64, imagen fijada): otra Mac difiere en unos
+  # pocos píxeles, por eso localmente se comparan con tolerancia
+  # (test/flutter_test_config.dart) y aquí, exactos (CI=true). En Linux las
+  # pruebas los saltan. En modo afectados corre las pruebas seleccionadas que
+  # comparan goldens (`bin/tests-goldens`); en completo, todas. Si falla, sube
+  # las diferencias (`goldens-diferencias`) y los goldens regenerados en este
+  # runner (`goldens-nuevos`), que se revisan y se commitean en el PR.
+  goldens-macos:
+    name: goldens-macos
+    needs: detectar
+    if: needs.detectar.outputs.modo == 'afectados' || needs.detectar.outputs.modo == 'completo'
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          ref: ${{ github.event_name == 'schedule' && 'develop' || '' }}
+
+      - name: Elegir las pruebas con goldens
+        id: elegir
+        env:
+          MODO: ${{ needs.detectar.outputs.modo }}
+          PRUEBAS: ${{ needs.detectar.outputs.tests }}
+        run: |
+          if [ "$MODO" = "completo" ]; then
+            lista=$(bin/tests-goldens)
+          else
+            # shellcheck disable=SC2086
+            lista=$(bin/tests-goldens $PRUEBAS)
+          fi
+          lista=$(printf '%s' "$lista" | tr '\n' ' ')
+          echo "pruebas=$lista" >> "$GITHUB_OUTPUT"
+          echo "Pruebas con goldens: ${lista:-ninguna}"
+
+      - name: Setup Flutter
+        if: steps.elegir.outputs.pruebas != ''
+        uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          flutter-version-file: .fvmrc
+          channel: stable
+          cache: true
+
+      - name: Instalar dependencias
+        if: steps.elegir.outputs.pruebas != ''
+        run: flutter pub get
+
+      - name: Comparar goldens
+        if: steps.elegir.outputs.pruebas != ''
+        env:
+          PRUEBAS: ${{ steps.elegir.outputs.pruebas }}
+        run: |
+          # shellcheck disable=SC2086
+          flutter test $PRUEBAS
+
+      - name: Subir las diferencias
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: goldens-diferencias
+          path: test/**/failures/
+          if-no-files-found: ignore
+
+      # Regenera en este mismo runner los goldens de las pruebas elegidas y
+      # sube solo los que cambiaron, con su ruta (`test/...`), para bajarlos
+      # con `gh run download <run> -n goldens-nuevos`.
+      - name: Regenerar los goldens en este runner
+        if: failure() && steps.elegir.outputs.pruebas != ''
+        env:
+          PRUEBAS: ${{ steps.elegir.outputs.pruebas }}
+        run: |
+          # shellcheck disable=SC2086
+          flutter test --update-goldens $PRUEBAS || true
+          mkdir -p build/goldens-nuevos
+          git ls-files -m -o --exclude-standard -- 'test/**/goldens/*.png' \
+            | while IFS= read -r archivo; do
+                mkdir -p "build/goldens-nuevos/$(dirname "$archivo")"
+                cp "$archivo" "build/goldens-nuevos/$archivo"
+              done
+          echo "Goldens regenerados: $(find build/goldens-nuevos -name '*.png' | wc -l)"
+
+      - name: Subir los goldens regenerados
+        if: failure() && steps.elegir.outputs.pruebas != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: goldens-nuevos
+          path: build/goldens-nuevos/
+          if-no-files-found: ignore
+
   # Controles de seguridad (ADR 0031): secretos (gitleaks), dependencias con
   # severidad alta o crítica (OSV-Scanner), cadena fijada del pipeline y
   # coherencia de los ADR. Viven en seguridad.yml, que también corre solo cada
@@ -304,7 +396,7 @@ jobs:
   # no corrió (nunca queda en `skipped` cuando debió ejecutarse).
   flutter-tests:
     name: flutter-tests
-    needs: [detectar, flutter-estatico, flutter-tests-afectados, flutter-tests-completo, seguridad]
+    needs: [detectar, flutter-estatico, flutter-tests-afectados, flutter-tests-completo, goldens-macos, seguridad]
     if: always()
     runs-on: ubuntu-latest
     steps:
@@ -315,9 +407,10 @@ jobs:
           R_ESTATICO: ${{ needs.flutter-estatico.result }}
           R_AFECTADOS: ${{ needs.flutter-tests-afectados.result }}
           R_COMPLETO: ${{ needs.flutter-tests-completo.result }}
+          R_GOLDENS: ${{ needs.goldens-macos.result }}
           R_SEGURIDAD: ${{ needs.seguridad.result }}
         run: |
-          echo "modo=$MODO detectar=$R_DETECTAR estatico=$R_ESTATICO afectados=$R_AFECTADOS completo=$R_COMPLETO seguridad=$R_SEGURIDAD"
+          echo "modo=$MODO detectar=$R_DETECTAR estatico=$R_ESTATICO afectados=$R_AFECTADOS completo=$R_COMPLETO goldens=$R_GOLDENS seguridad=$R_SEGURIDAD"
           if [ "$R_DETECTAR" != "success" ]; then
             echo "detectar no terminó en success ($R_DETECTAR)"
             exit 1
@@ -333,13 +426,13 @@ jobs:
               exit 0
               ;;
             afectados)
-              if [ "$R_ESTATICO" = "success" ] && [ "$R_AFECTADOS" = "success" ] && [ "$R_COMPLETO" = "skipped" ]; then
+              if [ "$R_ESTATICO" = "success" ] && [ "$R_AFECTADOS" = "success" ] && [ "$R_COMPLETO" = "skipped" ] && [ "$R_GOLDENS" = "success" ]; then
                 echo "Todo en verde."
                 exit 0
               fi
               ;;
             completo)
-              if [ "$R_ESTATICO" = "success" ] && [ "$R_COMPLETO" = "success" ] && [ "$R_AFECTADOS" = "skipped" ]; then
+              if [ "$R_ESTATICO" = "success" ] && [ "$R_COMPLETO" = "success" ] && [ "$R_AFECTADOS" = "skipped" ] && [ "$R_GOLDENS" = "success" ]; then
                 echo "Todo en verde."
                 exit 0
               fi

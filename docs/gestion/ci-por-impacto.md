@@ -44,6 +44,25 @@ Estos archivos no son `.dart`, pero tienen dueño conocido, así que no caen a l
 
 Un cambio de UI trae así solo su prueba y sus goldens. Quien actualiza goldens ejecuta únicamente las pruebas listadas, nunca una carpeta entera ni la suite.
 
+### Dónde se validan los goldens
+
+Los goldens se generan y comparan **solo en macOS** (ADR 0019): las pruebas los saltan fuera de macOS (`skip: !Platform.isMacOS`), así que los jobs de Linux no los ven. **La referencia es el job `goldens-macos` de `ci.yml`** (runner `macos-26`, arm64): compara exacto, en un PR a `develop` las pruebas afectadas que comparan goldens y en modo completo (release, `full-ci`, `workflow_dispatch`, nocturno) todas. Entra al check requerido `flutter-tests`.
+
+Fuera de la CI (`CI` distinto de `true`), `test/flutter_test_config.dart` compara con tolerancia: cuenta como distinto solo el píxel que cambia más de 8 niveles en algún canal (`umbralCanalGoldenLocal`) y tolera hasta el 0,3 % de esos píxeles (`toleranciaGoldenLocal`). Otra Mac, por ejemplo una Intel, difiere del runner en los desenfoques sobre fotos (un nivel de color en hasta el 4,3 % de los píxeles) y en algunas sombras (hasta el 0,27 % de los píxeles), nunca en texto ni layout. Un cambio más chico que la tolerancia puede pasar en la Mac, pero no llega a `develop`, porque la CI compara exacto.
+
+`bin/tests-goldens [rutas]` filtra, de las pruebas dadas, las que comparan goldens (con `matchesGoldenFile` o con los helpers `golden(tester, ...)` y `esperarGolden(tester, ...)`); sin argumentos lista todas.
+
+**Cómo se regeneran.** En la Mac, `--update-goldens` sirve para ver el cambio, pero el PNG que se commitea es el del runner:
+
+1. Se hace el cambio de UI y se empuja el PR. Si un golden cambió, `goldens-macos` falla y sube dos artefactos: `goldens-diferencias` (`test/**/failures/`: `_masterImage`, `_testImage`, `_isolatedDiff`, `_maskedDiff`) y `goldens-nuevos` (los PNG regenerados en el runner, con su ruta `test/...`).
+2. Se revisan las diferencias y, si son las esperadas, se bajan los goldens nuevos en la raíz del repo y se commitean:
+
+```bash
+gh run download <run-id> -n goldens-nuevos -D .
+```
+
+Una diferencia en un golden es un cambio real de la interfaz, nunca de plataforma: se mira `_isolatedDiff.png` antes de aceptarla.
+
 ### Humo mínimo (corre siempre)
 
 - `test/arquitectura/importaciones_test.dart`: reglas de importación (`nucleo/` no depende de `features/` y `cliente/` no se mezcla con `operador/`).

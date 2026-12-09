@@ -1,6 +1,6 @@
 # ADR 0019 — Sistema visual del marketplace y librerías de interfaz
 
-**Estado:** Aceptada (decisión revisable); las filas «Mapas» y «Gráficos» y la tabla de uso se corrigen según los ADR 0032 (Google Maps) y 0033 · **Serie:** ADR propios de `AgroYa`.
+**Estado:** Aceptada (decisión revisable); las filas «Mapas» y «Gráficos» y la tabla de uso se corrigen según los ADR 0032 (Google Maps) y 0033; los goldens se validan en macOS en la CI (enmienda de diciembre de 2026) · **Serie:** ADR propios de `AgroYa`.
 
 ## Contexto
 
@@ -49,6 +49,6 @@ Una librería entra cuando existe la pantalla que la usa, con su versión fijada
 ## Consecuencias
 
 - Peso: dos dependencias de interfaz (`google_maps_flutter`, `skeletonizer`); el resto del sistema es código propio. `flutter_map` con `latlong2` se retiran del `pubspec` (ADR 0033).
-- Los golden tests se generan y comparan en macOS y se omiten en Linux (el render de texto difiere); la compuerta de CI sigue cubriendo los tests de comportamiento y de contraste.
+- Los golden tests se generan y comparan en macOS y se omiten en Linux (el render de texto difiere). **La referencia es un solo runner: el job `goldens-macos` de `ci.yml` (`macos-26`, arm64)**, que los compara exactos (los afectados en un PR a `develop`, todos en modo completo) y entra al check requerido `flutter-tests`; los jobs de Linux siguen cubriendo los tests de comportamiento y de contraste. Los goldens se regeneran en ese runner: cuando el job falla, sube el artefacto `goldens-nuevos`, que se revisa y se commitea en el PR. Otra Mac (por ejemplo, una Intel) renderiza igual el texto y el layout, pero rasteriza distinto los desenfoques sobre fotos (un nivel de color en hasta el 4,3 % de los píxeles) y algunas sombras (hasta el 0,27 % de los píxeles con más de 8 niveles). Por eso, fuera de la CI, `test/flutter_test_config.dart` cuenta como distinto solo el píxel que cambia más de 8 niveles en algún canal y tolera hasta el 0,3 % de esos píxeles. Un cambio más chico puede pasar en la Mac, pero no llega a `develop`, porque la CI compara exacto. Antes de esta enmienda la CI no validaba los goldens: quedaban desactualizados en `develop` sin que nadie lo notara, y la Mac de quien desarrollaba daba rojos ajenos a su cambio.
 - Los widgets del catálogo `*Campo` anteriores leen `ColoresCampo` (modo campo); los componentes nuevos leen `PaletaCampo` y funcionan en los tres modos. La migración del resto del catálogo a `PaletaCampo` es incremental, pantalla por pantalla.
 - El proyecto `ios/` define un esquema Xcode por flavor (`cliente` y `operador`), con identificador de paquete `com.agrocom.agroya.<flavor>` y soporte de iPad.
