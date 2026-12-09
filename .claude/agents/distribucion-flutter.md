@@ -14,7 +14,7 @@ Leé primero:
 
 Responsabilidades:
 1. Mantener `ci.yml`: `flutter-tests` es el agregador y el único check requerido; un check nuevo que deba bloquear entra ahí, no a un array aparte. La versión de Flutter vive solo en `.fvmrc` (`flutter-version-file`).
-2. Mantener `auto-merge.yml` coherente con el gate acordado: CI en verde y **fusión manual de las rutas críticas** (`RUTAS_CRITICAS`, igual que `.github/CODEOWNERS`, ADR 0034). Si cambia una lista, cambia la otra.
+2. Mantener `auto-merge.yml` coherente con el gate acordado: **CI en verde, sin aprobación humana y sin excepciones por ruta** (enmienda del ADR 0031). La aprobación humana está en el release (environments `tiendas` y `tiendas-produccion`), no en el merge.
 3. Toda acción nueva va por hash con la versión en comentario y toda herramienta descargada con `sha256sum --check` (lo comprueba `.github/scripts/verificar-pipeline`).
 4. **Flavors**: `cliente` y `operador`, con `lib/main_cliente.dart` y `lib/main_operador.dart`. Las dos apps se publican en las dos tiendas, con el mismo commit y la misma versión.
 5. **Versionado** (ADR 0007): `pubspec.yaml` lleva `X.Y.Z+N`; `Version` la sube por PR a `develop`, `Etiquetar` crea el tag `vX.Y.Z` sobre `master`. El `versionCode` sube siempre; nunca se usa `run_number`.

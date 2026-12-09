@@ -124,6 +124,5 @@ api PATCH "repos/$REPO" '{"security_and_analysis":{"secret_scanning":{"status":"
 paso "Pendiente a mano"
 cat <<'EOF'
    - Cargar los secrets de cada environment (docs/seguridad/configurar-tiendas.md, «Secrets»).
-   - Ruleset de develop/master con «Require review from Code Owners» (docs/seguridad/rulesets.md).
-   - Reemplazar el marcador de .github/CODEOWNERS por el usuario responsable.
+   - Settings > General > Releases: «Enable release immutability».
 EOF

@@ -144,15 +144,13 @@ bin/configurar-entornos-release <tu-usuario-de-github> --aplicar  # aplicar
 Crea o actualiza:
 
 1. **Environments `tiendas` y `tiendas-produccion`**: revisor obligatorio (tu usuario), **Prevent self-review** desmarcado y **Deployment branches and tags** en *Selected* con solo el patrón de tag `v*`.
-   - La autoaprobación está permitida a propósito: el equipo es de una persona. La aprobación es la segunda mirada humana sobre el código que escriben los agentes, antes de que una credencial se use.
+   - La autoaprobación está permitida a propósito: el equipo es de una persona. La aprobación es la segunda mirada humana sobre el código que escriben los agentes, antes de que una credencial se use. Es la aprobación del release, no la del merge: los PR siguen fusionándose solos con `flutter-tests` en verde (ADR 0031, vigente).
 2. **Ruleset `tags-de-version`** sobre `refs/tags/v*`: *Restrict updates*, *Restrict deletions*, *Block force pushes*; bypass *Repository admin*. No restringe la creación, para que `etiquetar.yml` pueda crear el tag.
 3. **Actions**: solo acciones de GitHub más `subosito/flutter-action` y `ruby/setup-ruby`, con **Require actions to be pinned to a full-length commit SHA** (`sha_pinning_required`).
 4. **Secret scanning** y **Push protection**.
 
 Lo que el script no hace (pasos en la web):
 
-- **Ruleset de `develop`/`master`** (`docs/seguridad/rulesets.md` § 1): marca **Require review from Code Owners**. Con el bypass de *Repository admin* («For pull requests only»), fusionas tú los PR de rutas críticas; el auto-merge, que no es admin, no puede.
-- **`.github/CODEOWNERS`**: reemplaza `@REEMPLAZAR-handle-responsable` por tu usuario.
 - **Settings → General → Releases**: marca **Enable release immutability**.
 
 ## 7. Primer upload manual a Play (apps nuevas)
