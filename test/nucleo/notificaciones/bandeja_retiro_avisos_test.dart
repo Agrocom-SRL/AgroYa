@@ -19,9 +19,11 @@ Aviso _aviso(int id, String tipo, int solicitud) => Aviso(
 
 class _Repo implements BandejaRepositorio {
   List<Aviso> avisos = [];
+  int noLeidas = 0;
 
   @override
-  Future<Bandeja> leer({Object? desde}) async => Bandeja(avisos: [...avisos]);
+  Future<Bandeja> leer({Object? desde}) async =>
+      Bandeja(avisos: [...avisos], noLeidas: noLeidas);
 
   @override
   Future<void> marcarLeida(int id) async {}
@@ -34,6 +36,7 @@ class _Repo implements BandejaRepositorio {
 void main() {
   test('al releer, el aviso retirado sale y baja el contador', () async {
     final repo = _Repo()
+      ..noLeidas = 2
       ..avisos = [
         _aviso(1, 'nueva_solicitud_abierta', 42),
         _aviso(2, 'oferta_recibida', 42),
@@ -44,7 +47,9 @@ void main() {
     expect(cubit.state.visibles, hasLength(2));
     expect(cubit.state.noLeidas, 2);
 
-    repo.avisos = [_aviso(2, 'oferta_recibida', 42)];
+    repo
+      ..noLeidas = 1
+      ..avisos = [_aviso(2, 'oferta_recibida', 42)];
     await cubit.cargar();
     expect(cubit.state.visibles.map((a) => a.id), [2]);
     expect(cubit.state.noLeidas, 1);

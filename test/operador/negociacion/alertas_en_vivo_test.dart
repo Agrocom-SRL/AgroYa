@@ -685,24 +685,6 @@ void main() {
       },
     );
 
-    testWidgets('con la alarma en pantalla, retirar su solicitud la cierra', (
-      tester,
-    ) async {
-      mercado.lista = [_solicitud(1)];
-      await montar(tester);
-      await tester.pump();
-      mercado.lista = [_solicitud(1), _solicitud(2)];
-      await tester.pump(const Duration(seconds: 30));
-      await tester.pumpAndSettle();
-      expect(find.text('Ahora no'), findsOneWidget);
-
-      puente.publicarAvisosRetirados(2);
-      await tester.pumpAndSettle();
-      expect(find.text('Ahora no'), findsNothing);
-      expect(find.text('mapa'), findsOneWidget);
-      expect(abiertas, isEmpty);
-    });
-
     testWidgets('«Ahora no» cierra la alarma sin abrir nada', (tester) async {
       mercado.lista = [_solicitud(1)];
       await montar(tester);

@@ -233,18 +233,17 @@ class _RutaAlarmaState extends State<_RutaAlarma> {
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<AlertasEnVivoCubit, AlertasEstado>(
+    return BlocConsumer<AlertasEnVivoCubit, AlertasEstado>(
+      listenWhen: (a, b) => b.actual == null,
+      listener: (context, estado) {
+        final ruta = ModalRoute.of(context);
+        if (ruta != null && ruta.isActive) Navigator.of(context).pop();
+      },
       builder: (context, estado) {
         final alerta = estado.actual;
         if (alerta == null) {
           // La solicitud dejó de estar disponible con la alarma en pantalla:
-          // se cierra sola, sin dejar un «Ver» que lleve a un callejón.
-          final ruta = ModalRoute.of(context);
-          WidgetsBinding.instance.addPostFrameCallback((_) {
-            if (context.mounted && ruta != null && ruta.isActive) {
-              Navigator.of(context).pop();
-            }
-          });
+          // se cierra sola (ver el BlocListener de arriba).
           return const SizedBox.shrink();
         }
         return PopScope(
