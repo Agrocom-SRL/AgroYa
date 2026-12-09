@@ -7,6 +7,7 @@ import '../../../nucleo/marketplace/dominio/dominio.dart';
 import '../../../nucleo/marketplace/ui/ambito_mapa_campo.dart';
 import '../../../nucleo/marketplace/ui/boton_mi_ubicacion_campo.dart';
 import '../../../nucleo/marketplace/ui/capa_mapa_campo.dart';
+import '../../../nucleo/marketplace/ui/configuracion_mapa.dart';
 import '../../../nucleo/marketplace/ui/campo_formulario_marketplace.dart';
 import '../../../nucleo/marketplace/ui/mapa_expandible_campo.dart';
 import 'package:agroya/cliente/propiedades/presentation/mapa_punto_central_campo.dart';
@@ -980,6 +981,8 @@ class _Miniatura extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final conMapa = ConfiguracionMapa.usaGoogle();
+    const coordenadasClave = ValueKey('nueva-propiedad-coordenadas-datos');
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -1004,21 +1007,29 @@ class _Miniatura extends StatelessWidget {
                       ),
                     ),
                   ),
-                  Positioned(
-                    left: EspaciadoCampo.s,
-                    bottom: EspaciadoCampo.s,
-                    child: _Coordenadas(
-                      ubicacion: ubicacion,
-                      clave: const ValueKey(
-                        'nueva-propiedad-coordenadas-datos',
+                  if (conMapa)
+                    Positioned(
+                      left: EspaciadoCampo.s,
+                      bottom: EspaciadoCampo.s,
+                      child: _Coordenadas(
+                        ubicacion: ubicacion,
+                        clave: coordenadasClave,
                       ),
                     ),
-                  ),
                 ],
               ),
             ),
           ),
         ),
+        // Sin mapa, la tarjeta «Mapa no disponible» ocupa todo el alto: las
+        // coordenadas van debajo, no encima del texto.
+        if (!conMapa) ...[
+          const SizedBox(height: EspaciadoCampo.s),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: _Coordenadas(ubicacion: ubicacion, clave: coordenadasClave),
+          ),
+        ],
         const SizedBox(height: EspaciadoCampo.s),
         Align(
           alignment: Alignment.centerLeft,
