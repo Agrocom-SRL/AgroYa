@@ -425,13 +425,39 @@ void main() {
       },
     );
 
-    test('cuenta, sesión, dron y fotos en ese orden', () async {
+    test('solo con los datos personales: crea la cuenta y llega al paso '
+        'opcional del dron', () async {
+      final a = _AccesoFalso();
+      final d = _DronesFalso();
+      final c = crear(a, d);
+      await c.crearCuenta(_persona);
+      expect(a.llamadas, ['registrar', 'sesion']);
+      expect(d.llamadas, isEmpty);
+      expect(c.state.paso, PasoRegistro.dron);
+      expect(c.state.terminado, isFalse);
+      await c.close();
+    });
+
+    test('«Agregar después» termina sin llamar al alta de dron', () async {
+      final a = _AccesoFalso();
+      final d = _DronesFalso();
+      final c = crear(a, d);
+      await c.crearCuenta(_persona);
+      c.omitir();
+      expect(c.state.terminado, isTrue);
+      expect(d.llamadas, isEmpty);
+      await c.close();
+    });
+
+    test('dron y fotos opcionales, en ese orden', () async {
       final a = _AccesoFalso();
       final d = _DronesFalso();
       final c = crear(a, d);
       await conTresFotos(c);
-      await c.enviar(_persona, _dron);
-      expect(a.llamadas, ['registrar', 'sesion']);
+      await c.crearCuenta(_persona);
+      await c.guardarDron(_dron);
+      expect(c.state.paso, PasoRegistro.fotos);
+      await c.guardarFotos();
       expect(d.llamadas, [
         'dron',
         'foto:frontal',
@@ -449,11 +475,13 @@ void main() {
         final d = _DronesFalso()..fallaAlSubir = const SinConexion();
         final c = crear(a, d);
         await conTresFotos(c);
-        await c.enviar(_persona, _dron);
+        await c.crearCuenta(_persona);
+        await c.guardarDron(_dron);
+        await c.guardarFotos();
         expect(c.state.terminado, isFalse);
         expect(c.state.mensaje, contains('Sin conexión'));
         expect(c.state.paso, PasoRegistro.fotos);
-        await c.enviar(_persona, _dron);
+        await c.guardarFotos();
         expect(a.llamadas, ['registrar', 'sesion']);
         expect(d.llamadas.where((x) => x == 'dron'), hasLength(1));
         expect(d.llamadas.where((x) => x.startsWith('foto')), hasLength(3));
@@ -472,8 +500,7 @@ void main() {
             porCampo: {'username': 'Ese usuario ya existe.'},
           );
         final c = crear(a, _DronesFalso());
-        await conTresFotos(c);
-        await c.enviar(_persona, _dron);
+        await c.crearCuenta(_persona);
         expect(c.state.erroresPorCampo['username'], 'Ese usuario ya existe.');
         expect(c.state.paso, PasoRegistro.cuenta);
         await c.close();

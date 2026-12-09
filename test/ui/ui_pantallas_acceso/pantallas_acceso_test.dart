@@ -398,72 +398,21 @@ void main() {
       testWidgets('registro del operador: equipo (paso 2), $nombre', (
         tester,
       ) async {
-        await _montar(tester, _registro(), modo: modo);
-        Future<void> escribir(String etiqueta, String valor) async {
-          await tester.pump(const Duration(milliseconds: 300));
-          // La lista es perezosa y la hoja deja menos alto: se baja hasta
-          // construir el campo.
-          await tester.scrollUntilVisible(
-            find.bySemanticsLabel(etiqueta),
-            120,
-            scrollable: find
-                .descendant(
-                  of: find.byKey(const Key('registro-operador-lista')),
-                  matching: find.byType(Scrollable),
-                )
-                .first,
-          );
-          await tester.enterText(find.bySemanticsLabel(etiqueta), valor);
-        }
-
-        Future<void> fecha(String etiqueta) async {
-          // El campo va bajo `IgnorePointer`: abre el calendario la fila.
-          final campo = find
-              .ancestor(of: find.text(etiqueta), matching: find.byType(InkWell))
-              .first;
-          await tester.pump(const Duration(milliseconds: 200));
-          await tester.ensureVisible(campo);
-          tester.widget<InkWell>(campo).onTap!();
-          await tester.pump(const Duration(milliseconds: 300));
-          final dialogo = find.byType(DatePickerDialog);
-          expect(dialogo, findsOneWidget);
-          await tester.tap(
-            find
-                .descendant(of: dialogo, matching: find.byType(TextButton))
-                .last,
-          );
-          await tester.pump(const Duration(milliseconds: 300));
-        }
-
-        Future<void> continuar() async {
-          final boton = find.text('Continuar');
-          await tester.ensureVisible(boton);
-          await tester.tap(boton);
-          await tester.pump(const Duration(milliseconds: 100));
-        }
-
-        await escribir('Nombres', 'Rodrigo');
-        await escribir('Apellidos', 'Suárez Roca');
-        await escribir('Carnet de identidad', '7654321');
-        await fecha('Fecha de nacimiento');
-        await escribir('Teléfono', '71234567');
-        await escribir('Usuario', 'rodrigo.suarez');
-        await escribir('Contraseña', 'segura1234');
-        await escribir('Correo de respaldo', 'rodrigo.suarez@correo.bo');
-        await continuar();
+        final cubit = _RegistroEnPaso(PasoRegistro.dron);
+        await _montar(
+          tester,
+          RepositoryProvider<LegalRepositorio>.value(
+            value: LegalDemo(),
+            child: BlocProvider<RegistroCubit>.value(
+              value: cubit,
+              child: RegistroProveedorPantalla(alTerminar: () {}),
+            ),
+          ),
+          modo: modo,
+        );
         expect(find.text('2 de 3'), findsOneWidget);
-        tester
-            .state<ScrollableState>(
-              find
-                  .descendant(
-                    of: find.byKey(const Key('registro-operador-lista')),
-                    matching: find.byType(Scrollable),
-                  )
-                  .first,
-            )
-            .position
-            .jumpTo(0);
-        await tester.pump();
+        expect(find.text('Guardar dron'), findsOneWidget);
+        expect(find.text('Agregar después'), findsOneWidget);
         expect(find.text('Tu equipo'), findsOneWidget);
         await _golden(tester, 'registro_equipo_${nombre}_412x915');
         expect(tester.takeException(), isNull);
@@ -836,6 +785,19 @@ void _accesoConFotoDeFondo() {
       }
     }
   });
+}
+
+/// Un registro con la cuenta creada, parado en [paso].
+class _RegistroEnPaso extends RegistroCubit {
+  _RegistroEnPaso(PasoRegistro paso)
+    : super(
+        acceso: _AccesoFalso(),
+        drones: _DronesFalso(),
+        selector: _Imagenes(),
+        l10n: AppLocalizationsEs(),
+      ) {
+    emit(RegistroEstado(paso: paso));
+  }
 }
 
 /// Un registro que ya terminó: muestra «Tu registro está en revisión».

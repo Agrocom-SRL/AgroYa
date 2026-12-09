@@ -97,7 +97,6 @@ class _RegistroProveedorPantallaState extends State<RegistroProveedorPantalla> {
     l10n.proveedorRegistroPasoFotos,
   ];
   final _claves = List.generate(2, (_) => GlobalKey<FormState>());
-  int _paso = 0;
   int _pasoMostrado = 0;
   final _lista = ScrollController();
 
@@ -183,31 +182,39 @@ class _RegistroProveedorPantallaState extends State<RegistroProveedorPantalla> {
       '${f.day.toString().padLeft(2, '0')}/'
       '${f.month.toString().padLeft(2, '0')}/${f.year}';
 
-  void _siguiente() {
-    if (_paso < 2 && !(_claves[_paso].currentState?.validate() ?? false)) {
-      return;
+  /// El paso que se muestra sale del estado del cubit: los datos mientras la
+  /// cuenta no existe; el dron y las fotos (opcionales) después.
+  static int _pasoDe(RegistroEstado e) => switch (e.paso) {
+    PasoRegistro.cuenta || PasoRegistro.sesion => 0,
+    PasoRegistro.dron => 1,
+    _ => 2,
+  };
+
+  void _siguiente(RegistroEstado estado) {
+    final paso = _pasoDe(estado);
+    if (paso == 0) {
+      if (!(_claves[0].currentState?.validate() ?? false) ||
+          _fechaNacimiento == null) {
+        setState(() => _intentoCrear = true);
+        return;
+      }
+      // Crear la cuenta exige las dos casillas y las versiones vigentes; si
+      // la cuenta ya se creó y se reintenta el inicio de sesión, ya no.
+      if (estado.paso == PasoRegistro.cuenta &&
+          (_legal.state.vigentes == null || !_mayorDeEdad || !_aceptaLegal)) {
+        setState(() => _intentoCrear = true);
+        return;
+      }
+      _crearCuenta();
+    } else if (paso == 1) {
+      if (!(_claves[1].currentState?.validate() ?? false)) return;
+      context.read<RegistroCubit>().guardarDron(_dron());
+    } else {
+      context.read<RegistroCubit>().guardarFotos();
     }
-    if (_paso == 0 && _fechaNacimiento == null) {
-      setState(() {});
-      return;
-    }
-    if (_paso < 2) {
-      setState(() => _paso++);
-      return;
-    }
-    // Crear la cuenta exige las dos casillas y las versiones vigentes; si
-    // la cuenta ya se creó y se reintenta un paso posterior, ya no.
-    final creaCuenta =
-        context.read<RegistroCubit>().state.paso == PasoRegistro.cuenta;
-    if (creaCuenta &&
-        (_legal.state.vigentes == null || !_mayorDeEdad || !_aceptaLegal)) {
-      setState(() => _intentoCrear = true);
-      return;
-    }
-    _enviar();
   }
 
-  void _enviar() {
+  void _crearCuenta() {
     final persona = DatosPersona(
       nombres: _nombres.text,
       apellidos: _apellidos.text,
@@ -222,18 +229,19 @@ class _RegistroProveedorPantallaState extends State<RegistroProveedorPantalla> {
         privacidadVersion: _legal.state.vigentes?.privacidad.version ?? '',
       ),
     );
-    final dron = DatosDron(
-      marca: _marca.text,
-      modelo: _modelo.text,
-      numeroSerie: _serie.text,
-      anio: int.tryParse(_anio.text.trim()),
-      capacidadTanqueL: Decimal.parse(
-        _capacidad.text.trim().replaceAll(',', '.'),
-      ),
-      anchoPasadaM: Decimal.parse(_pasada.text.trim().replaceAll(',', '.')),
-    );
-    context.read<RegistroCubit>().enviar(persona, dron);
+    context.read<RegistroCubit>().crearCuenta(persona);
   }
+
+  DatosDron _dron() => DatosDron(
+    marca: _marca.text,
+    modelo: _modelo.text,
+    numeroSerie: _serie.text,
+    anio: int.tryParse(_anio.text.trim()),
+    capacidadTanqueL: Decimal.parse(
+      _capacidad.text.trim().replaceAll(',', '.'),
+    ),
+    anchoPasadaM: Decimal.parse(_pasada.text.trim().replaceAll(',', '.')),
+  );
 
   Widget _campo(
     String etiqueta,
@@ -245,10 +253,12 @@ class _RegistroProveedorPantallaState extends State<RegistroProveedorPantalla> {
     TextCapitalization mayusculas = TextCapitalization.words,
     String? ayuda,
     List<TextInputFormatter>? formatos,
+    IconData? icono,
   }) => Padding(
     padding: const EdgeInsets.only(bottom: EspaciadoCampo.m),
     child: CampoFormularioMarketplace(
       etiqueta: etiqueta,
+      icono: icono,
       controller: c,
       validator: validator ?? _obligatorio,
       keyboardType: teclado,
@@ -267,6 +277,7 @@ class _RegistroProveedorPantallaState extends State<RegistroProveedorPantalla> {
     DateTime? valor,
     Future<void> Function() elegir, {
     bool obligatoria = true,
+    IconData? icono,
   }) => Padding(
     padding: const EdgeInsets.only(bottom: EspaciadoCampo.m),
     child: Semantics(
@@ -281,6 +292,7 @@ class _RegistroProveedorPantallaState extends State<RegistroProveedorPantalla> {
         child: IgnorePointer(
           child: CampoFormularioMarketplace(
             etiqueta: etiqueta,
+            icono: icono,
             controller: c,
             validator: (_) => obligatoria && valor == null
                 ? l10n.proveedorAccesoEligeUnaFecha
@@ -291,38 +303,24 @@ class _RegistroProveedorPantallaState extends State<RegistroProveedorPantalla> {
     ),
   );
 
-  /// El primer paso con un campo que el servidor rechazó.
-  int _pasoDeErrores(Map<String, String> errores) {
-    const persona = {
-      'nombres',
-      'apellidos',
-      'documento_identidad',
-      'fecha_nacimiento',
-      'telefono',
-      'username',
-      'password',
-      'nombre',
-      'email',
-    };
-    const legal = {
-      'mayor_de_edad',
-      'acepta_terminos_version',
-      'acepta_privacidad_version',
-    };
-    if (errores.keys.any(persona.contains)) return 0;
-    if (errores.keys.any(legal.contains)) return 2;
-    return 1;
-  }
-
   Widget _pasoPersona(Map<String, String> errores) => Form(
     key: _claves[0],
     child: Column(
       children: [
-        _campo(l10n.proveedorAccesoNombres, _nombres),
-        _campo(l10n.proveedorAccesoApellidos, _apellidos),
+        _campo(
+          l10n.proveedorAccesoNombres,
+          _nombres,
+          icono: Icons.person_outline_rounded,
+        ),
+        _campo(
+          l10n.proveedorAccesoApellidos,
+          _apellidos,
+          icono: Icons.person_outline_rounded,
+        ),
         _campo(
           l10n.proveedorAccesoCarnetIdentidad,
           _documento,
+          icono: Icons.badge_outlined,
           teclado: TextInputType.text,
           errorServidor: errores['documento_identidad'],
           mayusculas: TextCapitalization.characters,
@@ -344,16 +342,19 @@ class _RegistroProveedorPantallaState extends State<RegistroProveedorPantalla> {
               });
             }
           },
+          icono: Icons.calendar_today_outlined,
         ),
         _campo(
           l10n.proveedorAccesoTelefono,
           _telefono,
+          icono: Icons.phone_outlined,
           teclado: TextInputType.phone,
           errorServidor: errores['telefono'],
         ),
         _campo(
           l10n.proveedorAccesoUsuario,
           _usuario,
+          icono: Icons.alternate_email_rounded,
           errorServidor: errores['username'],
           mayusculas: TextCapitalization.none,
           ayuda: l10n.proveedorAccesoConEsteUsuarioEntras,
@@ -361,6 +362,7 @@ class _RegistroProveedorPantallaState extends State<RegistroProveedorPantalla> {
         _campo(
           l10n.proveedorAccesoContrasena,
           _contrasena,
+          icono: Icons.lock_outline_rounded,
           oculto: true,
           errorServidor: errores['password'],
           mayusculas: TextCapitalization.none,
@@ -370,6 +372,7 @@ class _RegistroProveedorPantallaState extends State<RegistroProveedorPantalla> {
         _campo(
           l10n.registroCorreoEtiqueta,
           _correo,
+          icono: Icons.mail_outline_rounded,
           teclado: TextInputType.emailAddress,
           errorServidor: errores['email'],
           mayusculas: TextCapitalization.none,
@@ -422,29 +425,41 @@ class _RegistroProveedorPantallaState extends State<RegistroProveedorPantalla> {
             ),
           ),
         ),
-        _campo(l10n.proveedorAccesoMarca, _marca),
-        _campo(l10n.proveedorAccesoModelo, _modelo),
+        _campo(
+          l10n.proveedorAccesoMarca,
+          _marca,
+          icono: Icons.precision_manufacturing_outlined,
+        ),
+        _campo(
+          l10n.proveedorAccesoModelo,
+          _modelo,
+          icono: Icons.category_outlined,
+        ),
         _campo(
           l10n.proveedorAccesoNumeroSerie,
           _serie,
+          icono: Icons.pin_outlined,
           errorServidor: errores['numero_serie'],
           mayusculas: TextCapitalization.characters,
         ),
         _campo(
           l10n.proveedorAccesoAnoOpcional,
           _anio,
+          icono: Icons.event_outlined,
           teclado: TextInputType.number,
           validator: (_) => null,
         ),
         _campo(
           l10n.proveedorAccesoCapacidadDelTanqueLitros,
           _capacidad,
+          icono: Icons.water_drop_outlined,
           validator: _decimal,
           teclado: const TextInputType.numberWithOptions(decimal: true),
         ),
         _campo(
           l10n.proveedorAccesoAnchoPasadaMetros,
           _pasada,
+          icono: Icons.straighten_outlined,
           validator: _decimal,
           teclado: const TextInputType.numberWithOptions(decimal: true),
         ),
@@ -487,10 +502,7 @@ class _RegistroProveedorPantallaState extends State<RegistroProveedorPantalla> {
               b.vigentesNuevas != null && b.vigentesNuevas != a.vigentesNuevas,
           listener: (context, e) {
             _legal.cambiaron(e.vigentesNuevas!);
-            setState(() {
-              _aceptaLegal = false;
-              _paso = 2;
-            });
+            setState(() => _aceptaLegal = false);
           },
         ),
       ],
@@ -502,27 +514,22 @@ class _RegistroProveedorPantallaState extends State<RegistroProveedorPantalla> {
     final l10n = AppLocalizations.of(context);
     final texto = Theme.of(context).textTheme;
     return BlocConsumer<RegistroCubit, RegistroEstado>(
-      // Un error por campo devuelve al paso donde está el campo.
-      listenWhen: (a, b) =>
-          b.erroresPorCampo.isNotEmpty &&
-          a.erroresPorCampo != b.erroresPorCampo,
-      listener: (context, e) =>
-          setState(() => _paso = _pasoDeErrores(e.erroresPorCampo)),
+      listener: (context, e) {},
       builder: (context, estado) {
+        final paso = _pasoDe(estado);
+        final cuentaCreada = paso > 0;
         final errores = estado.erroresPorCampo;
         final paleta = context.paleta;
-        final margen = EspaciadoCampo.margenLateral(
-          MediaQuery.sizeOf(context).width,
-        );
-        if (_pasoMostrado != _paso) {
+        const margen = EspaciadoCampo.xl;
+        if (_pasoMostrado != paso) {
           // Cada paso empieza arriba: la lista no arrastra el desplazamiento
           // del paso anterior.
-          _pasoMostrado = _paso;
+          _pasoMostrado = paso;
           WidgetsBinding.instance.addPostFrameCallback((_) {
             if (_lista.hasClients) _lista.jumpTo(0);
           });
         }
-        final faltanFotos = _paso == 2 && !estado.fotosObligatoriasListas;
+        final faltanFotos = paso == 2 && !estado.fotosObligatoriasListas;
         if (estado.terminado) {
           return Scaffold(body: _Listo(alTerminar: widget.alTerminar));
         }
@@ -531,13 +538,8 @@ class _RegistroProveedorPantallaState extends State<RegistroProveedorPantalla> {
           enviando: estado.enviando,
           mensaje: l10n.envioCreandoCuenta,
           child: PopScope(
-            // El gesto de volver retrocede un paso; en el primero cierra.
-            canPop: _paso == 0 && !estado.enviando,
-            onPopInvokedWithResult: (salio, _) {
-              if (!salio && _paso > 0 && !estado.enviando) {
-                setState(() => _paso--);
-              }
-            },
+            // Con la cuenta creada ya no se vuelve a los datos.
+            canPop: !cuentaCreada && !estado.enviando,
             child: LienzoAccesoOperador(
               desplazable: false,
               child: SafeArea(
@@ -548,10 +550,10 @@ class _RegistroProveedorPantallaState extends State<RegistroProveedorPantalla> {
                   children: [
                     const SizedBox(height: EspaciadoCampo.m),
                     _Cabecera(
-                      paso: _paso,
+                      paso: paso,
                       etiquetas: _etiquetasPasos,
                       enviando: estado.enviando,
-                      alRetroceder: () => setState(() => _paso--),
+                      cuentaCreada: cuentaCreada,
                       alCerrar: () => Navigator.of(context).pop(),
                     ),
                     Expanded(
@@ -569,19 +571,19 @@ class _RegistroProveedorPantallaState extends State<RegistroProveedorPantalla> {
                             liveRegion: true,
                             header: true,
                             label: l10n.proveedorAccesoPaso(
-                              _paso + 1,
+                              paso + 1,
                               _titulos(context).length,
-                              _titulos(context)[_paso],
+                              _titulos(context)[paso],
                             ),
                             excludeSemantics: true,
                             child: Text(
-                              _titulos(context)[_paso],
+                              _titulos(context)[paso],
                               style: texto.headlineMedium,
                             ),
                           ),
                           const SizedBox(height: EspaciadoCampo.s),
                           Text(
-                            _apoyos(context)[_paso],
+                            _apoyos(context)[paso],
                             style: texto.bodyLarge?.copyWith(
                               color: paleta.textoSecundario,
                             ),
@@ -610,17 +612,27 @@ class _RegistroProveedorPantallaState extends State<RegistroProveedorPantalla> {
                                     ),
                                   ),
                           ),
-                          switch (_paso) {
+                          switch (paso) {
                             0 => _pasoPersona(errores),
                             1 => _pasoDron(errores),
                             _ => _PasoFotos(estado: estado),
                           },
-                          if (_paso == 2 && estado.paso == PasoRegistro.cuenta)
+                          if (paso == 0 && estado.paso == PasoRegistro.cuenta)
                             _bloqueLegal(estado),
                         ],
                       ),
                     ),
                     BarraAccionesCampo(
+                      margenHorizontal: margen,
+                      secundaria: cuentaCreada
+                          ? BotonSecundarioCampo(
+                              key: const Key('registro-operador-despues'),
+                              texto: l10n.registroOperadorAgregarDespues,
+                              onPressed: estado.enviando
+                                  ? null
+                                  : context.read<RegistroCubit>().omitir,
+                            )
+                          : null,
                       nota: faltanFotos
                           ? Text(
                               l10n.proveedorAccesoFaltanLasFotosObligatorias,
@@ -631,15 +643,19 @@ class _RegistroProveedorPantallaState extends State<RegistroProveedorPantalla> {
                           : null,
                       principal: BotonPrincipalMarketplace(
                         key: const Key('registro-operador-continuar'),
-                        texto: _paso < 2
-                            ? l10n.proveedorAccesoContinuar
-                            : estado.paso == PasoRegistro.cuenta
-                            ? l10n.proveedorAccesoCrearCuenta
-                            : l10n.proveedorAccesoReintentar,
+                        texto: switch (paso) {
+                          0 when estado.paso == PasoRegistro.sesion =>
+                            l10n.proveedorAccesoReintentar,
+                          0 => l10n.proveedorAccesoCrearCuenta,
+                          1 => l10n.registroOperadorGuardarDron,
+                          _ => l10n.registroOperadorGuardarFotos,
+                        },
                         alto: ObjetivoTactilCampo.guantes,
                         enviando: estado.enviando,
                         textoEnviando: l10n.envioCreandoCuenta,
-                        onPressed: faltanFotos ? null : _siguiente,
+                        onPressed: faltanFotos
+                            ? null
+                            : () => _siguiente(estado),
                       ),
                     ),
                   ],
@@ -663,37 +679,26 @@ class _Cabecera extends StatelessWidget {
     required this.paso,
     required this.etiquetas,
     required this.enviando,
-    required this.alRetroceder,
+    required this.cuentaCreada,
     required this.alCerrar,
   });
 
   final int paso;
   final List<String> etiquetas;
   final bool enviando;
-  final VoidCallback alRetroceder;
+  final bool cuentaCreada;
   final VoidCallback alCerrar;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final paleta = context.paleta;
-    final margen = EspaciadoCampo.margenLateral(
-      MediaQuery.sizeOf(context).width,
-    );
+    const margen = EspaciadoCampo.xl;
     final ampliado = MediaQuery.textScalerOf(context).scale(10) > 13;
     const tamano = BoxConstraints.tightFor(
       width: ObjetivoTactilCampo.guantes,
       height: ObjetivoTactilCampo.guantes,
     );
-    final atras = paso == 0
-        ? null
-        : IconButton(
-            key: const Key('registro-operador-atras'),
-            tooltip: l10n.proveedorAccesoPasoAnterior,
-            constraints: tamano,
-            onPressed: enviando ? null : alRetroceder,
-            icon: const Icon(Icons.arrow_back_rounded),
-          );
     final cerrar = IconButton(
       key: const Key('registro-operador-cerrar'),
       tooltip: l10n.proveedorRegistroCerrar,
@@ -701,6 +706,7 @@ class _Cabecera extends StatelessWidget {
       onPressed: enviando ? null : alCerrar,
       icon: const Icon(Icons.close_rounded),
     );
+    final sinCerrar = SizedBox(width: margen - EspaciadoCampo.xs);
     final titulo = Semantics(
       header: true,
       child: Text(
@@ -725,7 +731,7 @@ class _Cabecera extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: EspaciadoCampo.xs),
             child: Row(
               children: [
-                atras ?? SizedBox(width: margen - EspaciadoCampo.xs),
+                SizedBox(width: margen - EspaciadoCampo.xs),
                 if (ampliado)
                   Expanded(child: pasoDe)
                 else ...[
@@ -733,7 +739,7 @@ class _Cabecera extends StatelessWidget {
                   const SizedBox(width: EspaciadoCampo.s),
                   pasoDe,
                 ],
-                cerrar,
+                if (cuentaCreada) sinCerrar else cerrar,
               ],
             ),
           ),

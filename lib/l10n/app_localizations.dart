@@ -4859,13 +4859,13 @@ abstract class AppLocalizations {
   /// No description provided for @proveedorAccesoDronVehiculoRevisamosAntes.
   ///
   /// In es, this message translates to:
-  /// **'Tu dron es tu vehículo: lo revisamos antes de aprobarlo.'**
+  /// **'Opcional: puedes agregar tu dron ahora o después. Lo revisamos antes de aprobarlo.'**
   String get proveedorAccesoDronVehiculoRevisamosAntes;
 
   /// No description provided for @proveedorAccesoFrontalLateralPlacaSerie.
   ///
   /// In es, this message translates to:
-  /// **'Frontal, lateral y placa de serie.'**
+  /// **'Opcional: frontal, lateral y placa de serie.'**
   String get proveedorAccesoFrontalLateralPlacaSerie;
 
   /// No description provided for @proveedorAccesoEligeFecha.
@@ -13221,6 +13221,24 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'No editable'**
   String get datoNoEditable;
+
+  /// No description provided for @registroOperadorAgregarDespues.
+  ///
+  /// In es, this message translates to:
+  /// **'Agregar después'**
+  String get registroOperadorAgregarDespues;
+
+  /// No description provided for @registroOperadorGuardarDron.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar dron'**
+  String get registroOperadorGuardarDron;
+
+  /// No description provided for @registroOperadorGuardarFotos.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar fotos'**
+  String get registroOperadorGuardarFotos;
 }
 
 class _AppLocalizationsDelegate

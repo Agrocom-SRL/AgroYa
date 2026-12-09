@@ -12,6 +12,7 @@ class BarraAccionesCampo extends StatelessWidget {
     required this.principal,
     this.secundaria,
     this.nota,
+    this.margenHorizontal,
     super.key,
   });
 
@@ -26,12 +27,15 @@ class BarraAccionesCampo extends StatelessWidget {
   /// bloqueo).
   final Widget? nota;
 
+  /// Margen lateral propio; por defecto, el de pantalla del ancho actual.
+  final double? margenHorizontal;
+
   @override
   Widget build(BuildContext context) {
     final paleta = context.paleta;
-    final margen = EspaciadoCampo.margenLateral(
-      MediaQuery.sizeOf(context).width,
-    );
+    final margen =
+        margenHorizontal ??
+        EspaciadoCampo.margenLateral(MediaQuery.sizeOf(context).width);
     return DecoratedBox(
       decoration: BoxDecoration(
         color: paleta.fondo,

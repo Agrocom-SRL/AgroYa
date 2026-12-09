@@ -141,7 +141,51 @@ class RegistroCubit extends Cubit<RegistroEstado> {
     emit(state.copiarCon(fotos: fotos));
   }
 
-  Future<void> enviar(DatosPersona persona, DatosDron dron) async {
+  /// Crea la cuenta con solo los datos personales e inicia la sesión; deja el
+  /// registro en el paso opcional del dron. Si la sesión falla tras crear la
+  /// cuenta, reintentar retoma desde ahí.
+  Future<void> crearCuenta(DatosPersona persona) => _ejecutar(() async {
+    if (state.paso == PasoRegistro.cuenta) {
+      await _acceso.registrar(persona);
+      emit(state.copiarCon(paso: PasoRegistro.sesion));
+    }
+    if (state.paso == PasoRegistro.sesion) {
+      await _acceso.iniciarSesion(
+        usuario: persona.usuario,
+        contrasena: persona.contrasena,
+      );
+      emit(state.copiarCon(paso: PasoRegistro.dron));
+    }
+  });
+
+  /// Paso opcional: registra el dron y pasa al de las fotos.
+  Future<void> guardarDron(DatosDron dron) => _ejecutar(() async {
+    if (state.paso != PasoRegistro.dron) return;
+    _dronId = await _drones.registrarDron(dron);
+    emit(state.copiarCon(paso: PasoRegistro.fotos));
+  });
+
+  /// Paso opcional: sube las fotos del dron y termina.
+  Future<void> guardarFotos() => _ejecutar(() async {
+    if (state.paso != PasoRegistro.fotos) return;
+    for (final e in state.fotos.entries) {
+      if (_subidas.contains(e.key)) continue;
+      await _drones.subirFoto(_dronId!, FotoDronLista(e.key, e.value));
+      _subidas.add(e.key);
+    }
+    emit(state.copiarCon(paso: PasoRegistro.listo));
+  });
+
+  /// «Agregar después»: salta lo que falta del dron y las fotos. No llama al
+  /// servidor; la cuenta ya existe y el estado de cuenta dice qué falta.
+  void omitir() {
+    if (state.enviando) return;
+    if (state.paso == PasoRegistro.dron || state.paso == PasoRegistro.fotos) {
+      emit(state.copiarCon(paso: PasoRegistro.listo, mensaje: () => null));
+    }
+  }
+
+  Future<void> _ejecutar(Future<void> Function() accion) async {
     if (state.enviando || state.terminado) return;
     emit(
       state.copiarCon(
@@ -153,29 +197,7 @@ class RegistroCubit extends Cubit<RegistroEstado> {
       ),
     );
     try {
-      if (state.paso == PasoRegistro.cuenta) {
-        await _acceso.registrar(persona);
-        emit(state.copiarCon(paso: PasoRegistro.sesion));
-      }
-      if (state.paso == PasoRegistro.sesion) {
-        await _acceso.iniciarSesion(
-          usuario: persona.usuario,
-          contrasena: persona.contrasena,
-        );
-        emit(state.copiarCon(paso: PasoRegistro.dron));
-      }
-      if (state.paso == PasoRegistro.dron) {
-        _dronId = await _drones.registrarDron(dron);
-        emit(state.copiarCon(paso: PasoRegistro.fotos));
-      }
-      if (state.paso == PasoRegistro.fotos) {
-        for (final e in state.fotos.entries) {
-          if (_subidas.contains(e.key)) continue;
-          await _drones.subirFoto(_dronId!, FotoDronLista(e.key, e.value));
-          _subidas.add(e.key);
-        }
-        emit(state.copiarCon(paso: PasoRegistro.listo));
-      }
+      await accion();
       emit(state.copiarCon(enviando: false));
     } on AccesoProveedorExcepcion catch (e) {
       emit(
