@@ -7,7 +7,6 @@ import '../../../nucleo/auth/cuenta/domain/cuenta_seguridad.dart';
 import '../../../nucleo/auth/cuenta/presentation/cuenta_ya_registrada_pantalla.dart';
 import '../../../nucleo/auth/cuenta/presentation/recuperar_acceso_pantalla.dart';
 import '../../../nucleo/auth/cuenta/presentation/verificar_telefono_hoja.dart';
-import '../../../nucleo/auth/presentation/pagina_acceso.dart';
 import '../../../nucleo/legal/domain/legal.dart';
 import '../../../nucleo/legal/presentation/bloque_legal_registro.dart';
 import '../../../nucleo/legal/presentation/legal_cubit.dart';
@@ -22,6 +21,7 @@ import '../../../nucleo/ui/tokens_campo.dart';
 import '../domain/acceso_repositorio.dart';
 import '../domain/reglas_acceso.dart';
 import 'formulario_acceso_estado.dart';
+import 'lienzo_acceso.dart';
 import 'registro_cliente_cubit.dart';
 
 /// Registro del cliente como asistente de dos pasos: «Tus datos» (quién eres
@@ -442,113 +442,106 @@ class _FormularioState extends State<_Formulario> {
               widget.alVolver();
             }
           },
-          child: Scaffold(
-            backgroundColor: paleta.fondo,
-            body: SafeArea(
+          child: LienzoAcceso(
+            desplazable: false,
+            child: SafeArea(
+              top: false,
               bottom: false,
-              child: Align(
-                alignment: Alignment.topCenter,
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(
-                    maxWidth: PaginaAcceso.anchoFormulario + 2 * margen,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  _Cabecera(
+                    paso: _paso,
+                    etiquetas: etiquetas,
+                    enviando: estado.enviando,
+                    alRetroceder: _retroceder,
+                    alCerrar: widget.alVolver,
                   ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      _Cabecera(
-                        paso: _paso,
-                        etiquetas: etiquetas,
-                        enviando: estado.enviando,
-                        alRetroceder: _retroceder,
-                        alCerrar: widget.alVolver,
+                  Expanded(
+                    child: ListView(
+                      key: const Key('registro-cliente-lista'),
+                      controller: _lista,
+                      keyboardDismissBehavior:
+                          ScrollViewKeyboardDismissBehavior.onDrag,
+                      padding: const EdgeInsets.fromLTRB(
+                        margen,
+                        EspaciadoCampo.xl,
+                        margen,
+                        EspaciadoCampo.xl,
                       ),
-                      Expanded(
-                        child: ListView(
-                          key: const Key('registro-cliente-lista'),
-                          controller: _lista,
-                          keyboardDismissBehavior:
-                              ScrollViewKeyboardDismissBehavior.onDrag,
-                          padding: const EdgeInsets.fromLTRB(
-                            margen,
-                            EspaciadoCampo.xl,
-                            margen,
-                            EspaciadoCampo.xl,
+                      children: [
+                        Semantics(
+                          liveRegion: true,
+                          header: true,
+                          label: t.proveedorAccesoPaso(
+                            _paso + 1,
+                            _totalPasos,
+                            etiquetas[_paso],
                           ),
-                          children: [
-                            Semantics(
-                              liveRegion: true,
-                              header: true,
-                              label: t.proveedorAccesoPaso(
-                                _paso + 1,
-                                _totalPasos,
-                                etiquetas[_paso],
-                              ),
-                              excludeSemantics: true,
-                              child: Text(
-                                etiquetas[_paso],
-                                style: texto.headlineMedium,
-                              ),
-                            ),
-                            const SizedBox(height: EspaciadoCampo.s),
-                            Text(
-                              apoyos[_paso],
-                              style: texto.bodyLarge?.copyWith(
-                                color: paleta.textoSecundario,
-                              ),
-                            ),
-                            const SizedBox(height: EspaciadoCampo.xl),
-                            AnimatedSwitcher(
-                              duration: MovimientoCampo.duracion(
-                                context,
-                                MovimientoCampo.media,
-                              ),
-                              switchInCurve: MovimientoCampo.entrada,
-                              switchOutCurve: MovimientoCampo.salida,
-                              child: mensaje == null
-                                  ? const SizedBox(width: double.infinity)
-                                  : Padding(
-                                      key: ValueKey(mensaje),
-                                      padding: const EdgeInsets.only(
-                                        bottom: EspaciadoCampo.l,
-                                      ),
-                                      child: Semantics(
-                                        liveRegion: true,
-                                        child: AvisoMarketplace(
-                                          mensaje: mensaje,
-                                          tono: estado.sinConexion
-                                              ? TonoAviso.alerta
-                                              : TonoAviso.error,
-                                          icono: estado.sinConexion
-                                              ? Icons.wifi_off_rounded
-                                              : null,
-                                        ),
-                                      ),
+                          excludeSemantics: true,
+                          child: Text(
+                            etiquetas[_paso],
+                            style: texto.headlineMedium,
+                          ),
+                        ),
+                        const SizedBox(height: EspaciadoCampo.s),
+                        Text(
+                          apoyos[_paso],
+                          style: texto.bodyLarge?.copyWith(
+                            color: paleta.textoSecundario,
+                          ),
+                        ),
+                        const SizedBox(height: EspaciadoCampo.xl),
+                        AnimatedSwitcher(
+                          duration: MovimientoCampo.duracion(
+                            context,
+                            MovimientoCampo.media,
+                          ),
+                          switchInCurve: MovimientoCampo.entrada,
+                          switchOutCurve: MovimientoCampo.salida,
+                          child: mensaje == null
+                              ? const SizedBox(width: double.infinity)
+                              : Padding(
+                                  key: ValueKey(mensaje),
+                                  padding: const EdgeInsets.only(
+                                    bottom: EspaciadoCampo.l,
+                                  ),
+                                  child: Semantics(
+                                    liveRegion: true,
+                                    child: AvisoMarketplace(
+                                      mensaje: mensaje,
+                                      tono: estado.sinConexion
+                                          ? TonoAviso.alerta
+                                          : TonoAviso.error,
+                                      icono: estado.sinConexion
+                                          ? Icons.wifi_off_rounded
+                                          : null,
                                     ),
-                            ),
-                            if (_paso == 0)
-                              _pasoDatos(estado)
-                            else
-                              _pasoEmpresa(estado),
-                          ],
+                                  ),
+                                ),
                         ),
-                      ),
-                      BarraAccionesCampo(
-                        principal: BotonPrincipalMarketplace(
-                          key: ultimo
-                              ? const Key('registro-crear')
-                              : const Key('registro-continuar'),
-                          texto: ultimo
-                              ? t.accesoCrearCuenta
-                              : t.registroClienteContinuar,
-                          alto: ObjetivoTactilCampo.guantes,
-                          enviando: estado.enviando,
-                          textoEnviando: t.envioCreandoCuenta,
-                          onPressed: ultimo ? _enviar : _continuar,
-                        ),
-                      ),
-                    ],
+                        if (_paso == 0)
+                          _pasoDatos(estado)
+                        else
+                          _pasoEmpresa(estado),
+                      ],
+                    ),
                   ),
-                ),
+                  BarraAccionesCampo(
+                    principal: BotonPrincipalMarketplace(
+                      key: ultimo
+                          ? const Key('registro-crear')
+                          : const Key('registro-continuar'),
+                      texto: ultimo
+                          ? t.accesoCrearCuenta
+                          : t.registroClienteContinuar,
+                      alto: ObjetivoTactilCampo.guantes,
+                      enviando: estado.enviando,
+                      textoEnviando: t.envioCreandoCuenta,
+                      onPressed: ultimo ? _enviar : _continuar,
+                    ),
+                  ),
+                ],
               ),
             ),
           ),

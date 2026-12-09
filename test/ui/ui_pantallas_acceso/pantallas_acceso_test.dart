@@ -585,6 +585,7 @@ void _accesoConFotoDeFondo() {
   group('acceso como página completa', () {
     final pantallas = <String, (Widget Function(), RolApp)>{
       'ingreso del cliente': (_loginCliente, RolApp.cliente),
+      'registro del cliente': (_registroCliente, RolApp.cliente),
       'ingreso del operador': (_puertaOperador, RolApp.operador),
       'registro del operador': (_registro, RolApp.operador),
       'recuperar acceso del cliente': (
