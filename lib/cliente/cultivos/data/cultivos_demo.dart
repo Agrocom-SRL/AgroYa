@@ -1,5 +1,6 @@
 import '../../propiedades/domain/propiedad.dart';
 import '../../solicitar/domain/solicitud_repositorio.dart';
+import '../domain/cultivo_sugerido.dart';
 import '../domain/cultivos_repositorio.dart';
 
 /// Cultivos en memoria (`MODO_DEMO` y pruebas): las propiedades son las de
@@ -11,15 +12,7 @@ class CultivosDemo implements CultivosRepositorio {
   final PropiedadesRepositorio _propiedades;
   final Duration latencia;
 
-  static const _sugeridos = [
-    'Soya',
-    'Maíz',
-    'Girasol',
-    'Trigo',
-    'Sorgo',
-    'Arroz',
-    'Caña de azúcar',
-  ];
+  static const _sugeridos = cultivosSugeridosDemo;
 
   Future<void> _esperar() async {
     if (latencia > Duration.zero) await Future<void>.delayed(latencia);
@@ -38,7 +31,7 @@ class CultivosDemo implements CultivosRepositorio {
   }
 
   @override
-  Future<List<String>> sugerencias() async {
+  Future<List<CultivoSugerido>> sugerencias() async {
     await _esperar();
     return _sugeridos;
   }

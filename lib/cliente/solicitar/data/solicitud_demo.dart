@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import '../../../nucleo/marketplace/dominio/dominio.dart';
+import '../../cultivos/domain/cultivo_sugerido.dart';
 import '../../demo/almacen_demo_cliente.dart';
 import '../../solicitudes/domain/solicitud.dart';
 import '../domain/solicitud_repositorio.dart';
@@ -35,15 +36,8 @@ class SolicitudDemo implements SolicitudRepositorio {
       CatalogoProductos.porTipo;
 
   @override
-  Future<List<String>> cultivosSugeridos() async => const [
-    'Soya',
-    'Maíz',
-    'Girasol',
-    'Trigo',
-    'Sorgo',
-    'Arroz',
-    'Caña de azúcar',
-  ];
+  Future<List<CultivoSugerido>> cultivosSugeridos() async =>
+      cultivosSugeridosDemo;
 
   @override
   Future<Solicitud> publicar(NuevaSolicitud s) async {
