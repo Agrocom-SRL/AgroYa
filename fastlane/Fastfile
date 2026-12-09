@@ -1,0 +1,122 @@
+# Publicación de AgroYa en Google Play y App Store (ADR 0034).
+#
+# Lo llaman .github/workflows/release.yml (subida a prueba: pista `internal`
+# de Play y TestFlight) y .github/workflows/promover-produccion.yml (Play:
+# internal -> production con rollout escalonado). Las credenciales llegan por
+# variables de entorno que apuntan a archivos temporales del runner; ningún
+# valor secreto se escribe en este archivo ni en el repositorio.
+#
+# Uso local (solo para revisar las lanes, sin credenciales):
+#   bundle exec fastlane lanes
+
+opt_out_usage
+skip_docs
+
+PAQUETES = {
+  "cliente" => "com.agrocom.agroya.cliente",
+  "operador" => "com.agrocom.agroya.operador"
+}.freeze
+
+def obligatorio(nombre)
+  valor = ENV[nombre].to_s
+  UI.user_error!("Falta la variable #{nombre}") if valor.empty?
+  valor
+end
+
+def paquete(flavor)
+  PAQUETES.fetch(flavor.to_s) { UI.user_error!("Flavor desconocido: '#{flavor}'") }
+end
+
+def archivo_existente(ruta, que)
+  UI.user_error!("No existe #{que}: #{ruta}") unless ruta && File.file?(ruta)
+  ruta
+end
+
+# Fracción del rollout escalonado. Solo al ampliar un release que ya está en
+# producción se admite 1.0: la primera publicación nunca sale al 100 %.
+def fraccion(texto, admite_total:)
+  valor = Float(texto.to_s)
+  limite_ok = admite_total ? valor <= 1.0 : valor < 1.0
+  unless valor > 0 && limite_ok
+    UI.user_error!("Fracción fuera de rango (#{admite_total ? '0 < f <= 1' : '0 < f < 1'}): #{texto}")
+  end
+  valor
+rescue ArgumentError
+  UI.user_error!("Fracción inválida: '#{texto}'")
+end
+
+def codigo_de_version(texto)
+  Integer(texto.to_s, 10)
+rescue ArgumentError
+  UI.user_error!("versionCode inválido: '#{texto}'")
+end
+
+SIN_FICHA = {
+  skip_upload_apk: true,
+  skip_upload_metadata: true,
+  skip_upload_changelogs: true,
+  skip_upload_images: true,
+  skip_upload_screenshots: true
+}.freeze
+
+platform :android do
+  desc "Sube un AAB firmado a la pista internal de Google Play"
+  lane :subir_interna do |opciones|
+    upload_to_play_store(
+      package_name: paquete(opciones[:flavor]),
+      json_key: archivo_existente(obligatorio("PLAY_JSON_KEY_PATH"), "la clave de la cuenta de servicio"),
+      aab: archivo_existente(opciones[:aab], "el AAB"),
+      track: "internal",
+      release_status: "completed",
+      **SIN_FICHA
+    )
+  end
+
+  desc "Promueve un versionCode de internal a production con rollout escalonado"
+  lane :promover_produccion do |opciones|
+    upload_to_play_store(
+      package_name: paquete(opciones[:flavor]),
+      json_key: archivo_existente(obligatorio("PLAY_JSON_KEY_PATH"), "la clave de la cuenta de servicio"),
+      version_code: codigo_de_version(opciones[:version_code]),
+      track: "internal",
+      track_promote_to: "production",
+      track_promote_release_status: "inProgress",
+      rollout: fraccion(opciones[:fraccion], admite_total: false).to_s,
+      skip_upload_aab: true,
+      **SIN_FICHA
+    )
+  end
+
+  desc "Cambia la fracción del rollout de un release que ya está en production"
+  lane :ampliar_produccion do |opciones|
+    upload_to_play_store(
+      package_name: paquete(opciones[:flavor]),
+      json_key: archivo_existente(obligatorio("PLAY_JSON_KEY_PATH"), "la clave de la cuenta de servicio"),
+      version_code: codigo_de_version(opciones[:version_code]),
+      track: "production",
+      rollout: fraccion(opciones[:fraccion], admite_total: true).to_s,
+      skip_upload_aab: true,
+      **SIN_FICHA
+    )
+  end
+end
+
+platform :ios do
+  desc "Sube un IPA firmado a TestFlight (solo pruebas internas)"
+  lane :subir_testflight do |opciones|
+    clave = app_store_connect_api_key(
+      key_id: obligatorio("ASC_KEY_ID"),
+      issuer_id: obligatorio("ASC_ISSUER_ID"),
+      key_filepath: archivo_existente(obligatorio("ASC_KEY_PATH"), "la clave .p8"),
+      in_house: false
+    )
+    upload_to_testflight(
+      api_key: clave,
+      ipa: archivo_existente(opciones[:ipa], "el IPA"),
+      app_identifier: paquete(opciones[:flavor]),
+      skip_waiting_for_build_processing: true,
+      skip_submission: true,
+      distribute_external: false
+    )
+  end
+end

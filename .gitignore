@@ -10,6 +10,8 @@
 # pubspec.lock SÍ se versiona: es una app (no un package), y builds
 # reproducibles entre CI y los dos flavors dependen de fijar versiones.
 !pubspec.lock
+# Gemfile.lock también: fija fastlane y sus dependencias transitivas (ADR 0034).
+!Gemfile.lock
 
 # IDE
 .idea/
@@ -181,9 +183,30 @@ Desktop.ini
 .fvm/
 *.hprof
 .cxx/
+# Kotlin 2: caché de sesiones del compilador
+.kotlin/
 
 # Diferencias que flutter test escribe cuando falla un golden
 **/failures/
 
 # Capturas de pantalla generadas por tool/capturar_pantallas.sh y el recorrido visual: no se versionan
 docs/diseno/capturas/
+
+# Publicación en las tiendas (ADR 0034): credenciales y archivos que el
+# workflow de release genera en el runner. Nunca entran al repo.
+*.p8
+*.p12
+*.mobileprovision
+*.provisionprofile
+*.cer
+*.keystore
+**/service-account*.json
+config/env.produccion.json
+ExportOptions*.plist
+fastlane/report.xml
+fastlane/README.md
+fastlane/Preview.html
+fastlane/screenshots/
+fastlane/test_output/
+.bundle/
+vendor/bundle/

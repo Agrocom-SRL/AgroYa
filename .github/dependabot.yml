@@ -36,3 +36,16 @@ updates:
       interval: weekly
     commit-message:
       prefix: "Actualiza"
+  # fastlane y sus dependencias (Gemfile.lock), ADR 0034.
+  - package-ecosystem: bundler
+    directory: /
+    target-branch: develop
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 3
+    groups:
+      fastlane:
+        patterns:
+          - "*"
+    commit-message:
+      prefix: "Actualiza"
