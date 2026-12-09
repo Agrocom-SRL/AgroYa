@@ -418,6 +418,8 @@
   "cultivosMarcadorCultivo": "Ej. Soya",
   "cultivosAyudaCultivo": "Elige uno de la lista o escribe el tuyo.",
   "cultivosSugerencias": "Sugerencias",
+  "cultivosSeccionCultivos": "Cultivos",
+  "cultivosSeccionPasturas": "Pastos y potreros",
   "cultivosGuardar": "Guardar cultivo",
   "cultivosGuardando": "Guardando…",
   "cultivosQuitar": "Quitar cultivo",

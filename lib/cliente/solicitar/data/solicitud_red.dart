@@ -5,6 +5,8 @@ import 'dart:async';
 import 'package:uuid/uuid.dart';
 
 import '../../../nucleo/marketplace/dominio/dominio.dart';
+import '../../cultivos/domain/cultivo_sugerido.dart';
+import '../../cultivos/data/mapeo_cultivos.dart';
 import '../../red/cliente_http.dart';
 import '../../red/fuente_solicitudes.dart';
 import '../../red/mapeo_catalogo.dart';
@@ -40,16 +42,6 @@ class SolicitudRed implements SolicitudRepositorio {
   /// él, el empaquetado.
   CatalogoProductosApi _catalogo = CatalogoProductosApi.empaquetado;
 
-  static const _cultivos = [
-    'Soya',
-    'Maíz',
-    'Girasol',
-    'Trigo',
-    'Sorgo',
-    'Arroz',
-    'Caña de azúcar',
-  ];
-
   /// Cuántos días después de la fecha deseada se sigue aceptando el trabajo.
   static const _diasDeVentana = 3;
 
@@ -84,11 +76,14 @@ class SolicitudRed implements SolicitudRepositorio {
     return _catalogo.nombres;
   }
 
-  // El servidor no tiene un catálogo de cultivos: son sugerencias fijas para
-  // no teclear (ver `docs/gestion/brechas-api.md`).
-
+  /// Los cultivos y pastos de `GET /api/catalogos/cultivos`, con su
+  /// categoría. Si el servidor falla el error se propaga (la pantalla ofrece
+  /// «Reintentar»); si el catálogo viene vacío, la lista es vacía.
   @override
-  Future<List<String>> cultivosSugeridos() async => _cultivos;
+  Future<List<CultivoSugerido>> cultivosSugeridos() async {
+    final r = await _http.obtener('/api/catalogos/cultivos');
+    return MapeoCultivos.sugeridos(r['cultivos']);
+  }
 
   @override
   Future<Solicitud> publicar(NuevaSolicitud s) async {

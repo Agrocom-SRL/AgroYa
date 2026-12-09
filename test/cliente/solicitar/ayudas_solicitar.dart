@@ -1,3 +1,4 @@
+import 'package:agroya/cliente/cultivos/domain/cultivo_sugerido.dart';
 import 'package:agroya/cliente/demo/almacen_demo_cliente.dart';
 import 'package:agroya/cliente/propiedades/data/propiedades_demo.dart';
 import 'package:agroya/cliente/propiedades/domain/propiedad.dart';
@@ -61,7 +62,7 @@ class RepositorioEspia implements SolicitudRepositorio {
       demo.productosSugeridos();
 
   @override
-  Future<List<String>> cultivosSugeridos() => demo.cultivosSugeridos();
+  Future<List<CultivoSugerido>> cultivosSugeridos() => demo.cultivosSugeridos();
 
   @override
   Future<Solicitud> publicar(NuevaSolicitud solicitud) {

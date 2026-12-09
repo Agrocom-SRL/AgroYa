@@ -3,6 +3,7 @@
 
 import 'dart:async';
 
+import 'package:agroya/cliente/cultivos/domain/cultivo_sugerido.dart';
 import 'package:agroya/cliente/cultivos/domain/cultivos_repositorio.dart';
 import 'package:agroya/cliente/propiedades/domain/propiedad.dart';
 import 'package:agroya/l10n/app_localizations.dart';
@@ -32,10 +33,13 @@ Propiedad propiedadDe(String id, String cultivo, String ha, {String? nombre}) =>
 /// Repositorio en memoria: guarda de verdad lo que se asigna y deja fijar
 /// fallos y esperas.
 class CultivosControlado implements CultivosRepositorio {
-  CultivosControlado(this.lista, {this.catalogo = const ['Soya', 'Maíz']});
+  CultivosControlado(
+    this.lista, {
+    this.catalogo = const [CultivoSugerido('Soya'), CultivoSugerido('Maíz')],
+  });
 
   List<Propiedad> lista;
-  List<String> catalogo;
+  List<CultivoSugerido> catalogo;
 
   /// Con valor, leer las propiedades falla con este error.
   Object? falloCarga;
@@ -61,7 +65,7 @@ class CultivosControlado implements CultivosRepositorio {
   }
 
   @override
-  Future<List<String>> sugerencias() async => catalogo;
+  Future<List<CultivoSugerido>> sugerencias() async => catalogo;
 
   @override
   Future<Propiedad> asignar(Propiedad propiedad, String? cultivo) async {
@@ -106,6 +110,16 @@ void prepararPantallaCultivos(
     plataforma.clearAllTestValues();
   });
 }
+
+/// Catálogo de prueba: los [cultivos] y, tras ellos, las [pasturas].
+List<CultivoSugerido> catalogoDe(
+  List<String> cultivos, {
+  List<String> pasturas = const [],
+}) => [
+  for (final c in cultivos) CultivoSugerido(c),
+  for (final c in pasturas)
+    CultivoSugerido(c, categoria: CategoriaDeCultivo.pastura),
+];
 
 Widget envolverCultivos(CultivosRepositorio repo, Widget home) =>
     RepositoryProvider<CultivosRepositorio>.value(

@@ -24,7 +24,7 @@ void main() {
     await cubit.cargar();
     final s = cubit.state as CultivosListos;
     expect(s.propiedades, hasLength(2));
-    expect(s.sugerencias, ['Soya', 'Maíz']);
+    expect(s.sugerencias.map((c) => c.nombre), ['Soya', 'Maíz']);
     expect(s.grupos.single.nombres, ['Lote 1']);
     await cubit.close();
   });

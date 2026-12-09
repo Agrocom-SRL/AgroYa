@@ -2,6 +2,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../nucleo/marketplace/dominio/dominio.dart';
 import '../../propiedades/domain/propiedad.dart';
+import '../domain/cultivo_sugerido.dart';
 import '../domain/cultivos_repositorio.dart';
 import '../domain/grupo_cultivo.dart';
 
@@ -40,7 +41,7 @@ final class CultivosListos extends CultivosEstado {
   final List<Propiedad> propiedades;
 
   /// Cultivos del catálogo para autocompletar (puede estar vacía).
-  final List<String> sugerencias;
+  final List<CultivoSugerido> sugerencias;
 
   /// Hay un cambio en camino al servidor.
   final bool enviando;
@@ -93,7 +94,7 @@ class CultivosCubit extends Cubit<CultivosEstado> {
     try {
       final propiedades = _repositorio.propiedades();
       final sugerencias = _repositorio.sugerencias().catchError(
-        (Object _) => <String>[],
+        (Object _) => <CultivoSugerido>[],
       );
       final lista = await propiedades;
       final sugeridas = await sugerencias;

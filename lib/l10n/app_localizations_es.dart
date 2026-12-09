@@ -1296,6 +1296,12 @@ class AppLocalizationsEs extends AppLocalizations {
   String get cultivosSugerencias => 'Sugerencias';
 
   @override
+  String get cultivosSeccionCultivos => 'Cultivos';
+
+  @override
+  String get cultivosSeccionPasturas => 'Pastos y potreros';
+
+  @override
   String get cultivosGuardar => 'Guardar cultivo';
 
   @override
