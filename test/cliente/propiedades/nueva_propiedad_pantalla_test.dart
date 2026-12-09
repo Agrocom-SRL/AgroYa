@@ -180,6 +180,21 @@ void main() {
       findsOneWidget,
     );
     expect(find.byKey(const ValueKey('nueva-propiedad-miniatura')), findsOne);
+    // Sin mapa, las coordenadas van debajo de la tarjeta, no sobre su texto.
+    expect(
+      tester
+          .getTopLeft(
+            find.byKey(const ValueKey('nueva-propiedad-coordenadas-datos')),
+          )
+          .dy,
+      greaterThanOrEqualTo(
+        tester
+            .getBottomLeft(
+              find.byKey(const ValueKey('nueva-propiedad-miniatura')),
+            )
+            .dy,
+      ),
+    );
     expect(find.text('Cambiar ubicación'), findsOneWidget);
     expect(find.text('Departamento'), findsOneWidget);
     expect(find.text('Guardar propiedad'), findsOneWidget);

@@ -980,6 +980,8 @@ class _Miniatura extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final conMapa = ConfiguracionMapa.usaGoogle();
+    const coordenadasClave = ValueKey('nueva-propiedad-coordenadas-datos');
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -1004,21 +1006,29 @@ class _Miniatura extends StatelessWidget {
                       ),
                     ),
                   ),
-                  Positioned(
-                    left: EspaciadoCampo.s,
-                    bottom: EspaciadoCampo.s,
-                    child: _Coordenadas(
-                      ubicacion: ubicacion,
-                      clave: const ValueKey(
-                        'nueva-propiedad-coordenadas-datos',
+                  if (conMapa)
+                    Positioned(
+                      left: EspaciadoCampo.s,
+                      bottom: EspaciadoCampo.s,
+                      child: _Coordenadas(
+                        ubicacion: ubicacion,
+                        clave: coordenadasClave,
                       ),
                     ),
-                  ),
                 ],
               ),
             ),
           ),
         ),
+        // Sin mapa, la tarjeta «Mapa no disponible» ocupa todo el alto: las
+        // coordenadas van debajo, no encima del texto.
+        if (!conMapa) ...[
+          const SizedBox(height: EspaciadoCampo.s),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: _Coordenadas(ubicacion: ubicacion, clave: coordenadasClave),
+          ),
+        ],
         const SizedBox(height: EspaciadoCampo.s),
         Align(
           alignment: Alignment.centerLeft,
