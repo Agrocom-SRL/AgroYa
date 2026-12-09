@@ -74,6 +74,11 @@ void main() {
 
   Future<void> esperar(WidgetTester tester) async {
     await tester.pump();
+    // Las imágenes de assets (el logo) se decodifican fuera del reloj falso:
+    // sin esta espera el primer golden del archivo sale sin logo.
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 200)),
+    );
     await tester.pump(const Duration(milliseconds: 50));
     await tester.pump(const Duration(milliseconds: 50));
   }
