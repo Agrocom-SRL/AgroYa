@@ -51,12 +51,22 @@ abstract interface class ControlNotificaciones {
 /// canal de Android (que el sistema deja silenciar por separado) y su
 /// categoría de iOS. Funciona igual con Firebase apagado: las notificaciones
 /// salen de la bandeja del servidor y no de un push.
+///
+/// Los canales de Android de [canales] se crean al iniciar, no al primer
+/// aviso: el push que llega con la app en segundo plano trae su `channel_id`
+/// y el sistema lo muestra en ese canal solo si ya existe (si no, cae en el
+/// canal genérico de Firebase). Cada app pasa los suyos: el cliente no tiene
+/// el de solicitudes nuevas.
 class NotificadorLocalPlugin
     implements NotificadorLocal, ControlNotificaciones {
-  NotificadorLocalPlugin([FlutterLocalNotificationsPlugin? plugin])
-    : _plugin = plugin ?? FlutterLocalNotificationsPlugin();
+  NotificadorLocalPlugin({
+    FlutterLocalNotificationsPlugin? plugin,
+    Iterable<CanalAviso> canales = CanalAviso.values,
+  }) : _plugin = plugin ?? FlutterLocalNotificationsPlugin(),
+       _canales = List.unmodifiable(canales);
 
   final FlutterLocalNotificationsPlugin _plugin;
+  final List<CanalAviso> _canales;
 
   bool _inicializado = false;
   bool _lanzamientoEntregado = false;
@@ -109,7 +119,35 @@ class NotificadorLocalPlugin
         if (carga != null && carga.isNotEmpty) _toques.add(carga);
       },
     );
+    final android = _plugin
+        .resolvePlatformSpecificImplementation<
+          AndroidFlutterLocalNotificationsPlugin
+        >();
+    if (android == null) return;
+    final textos = AppLocalizationsEs();
+    for (final canal in _canales) {
+      // Crear un canal que ya existe solo actualiza su nombre y descripción:
+      // la importancia y el sonido que eligió la persona se respetan.
+      await android.createNotificationChannel(_canalAndroid(canal, textos));
+    }
   }
+
+  static Importance _importancia(CanalAviso canal) => switch (canal.nivel) {
+    NivelAviso.alto => Importance.high,
+    NivelAviso.medio => Importance.defaultImportance,
+  };
+
+  static AndroidNotificationChannel _canalAndroid(
+    CanalAviso canal,
+    AppLocalizationsEs textos,
+  ) => AndroidNotificationChannel(
+    canal.codigo,
+    canal.nombre(textos),
+    description: canal.descripcion(textos),
+    importance: _importancia(canal),
+    playSound: true,
+    enableVibration: canal.nivel == NivelAviso.alto,
+  );
 
   @override
   Future<bool> pedirPermiso() async {
@@ -137,10 +175,7 @@ class NotificadorLocalPlugin
         canal.codigo,
         canal.nombre(textos),
         channelDescription: canal.descripcion(textos),
-        importance: switch (canal.nivel) {
-          NivelAviso.alto => Importance.high,
-          NivelAviso.medio => Importance.defaultImportance,
-        },
+        importance: _importancia(canal),
         priority: switch (canal.nivel) {
           NivelAviso.alto => Priority.high,
           NivelAviso.medio => Priority.defaultPriority,
