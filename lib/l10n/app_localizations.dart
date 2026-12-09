@@ -3489,6 +3489,12 @@ abstract class AppLocalizations {
   /// **'Paso {indice} de {total}: {etiqueta}'**
   String componentesPasoDe(int indice, int total, String etiqueta);
 
+  /// No description provided for @componentesPasoCompletado.
+  ///
+  /// In es, this message translates to:
+  /// **'{etiqueta}, completado'**
+  String componentesPasoCompletado(String etiqueta);
+
   /// No description provided for @uiOpcional.
   ///
   /// In es, this message translates to:

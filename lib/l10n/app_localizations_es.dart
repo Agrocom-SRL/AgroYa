@@ -2070,6 +2070,11 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String componentesPasoCompletado(String etiqueta) {
+    return '$etiqueta, completado';
+  }
+
+  @override
   String get uiOpcional => '(opcional)';
 
   @override
