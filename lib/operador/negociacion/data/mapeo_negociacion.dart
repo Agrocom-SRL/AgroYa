@@ -169,6 +169,13 @@ abstract final class MapeoNegociacion {
     texto: '${j['texto']}',
     creadoEn: fecha(j['creado_en']) ?? DateTime.now(),
     leido: j['leido_en'] != null,
+    tipo: switch (j['tipo']) {
+      'foto' => TipoMensajeChat.foto,
+      'sistema' => TipoMensajeChat.sistema,
+      _ => TipoMensajeChat.texto,
+    },
+    evento: j['evento'] as String?,
+    ruta: j['url'] as String?,
   );
 
   static PreferenciasAviso preferencias(Map<String, dynamic> j) {
