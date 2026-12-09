@@ -5,12 +5,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:agroya/cliente/chat/presentation/chat_pantalla.dart';
 import 'package:agroya/cliente/comun/presentation/fila_dato.dart';
 import 'package:agroya/cliente/ofertas/presentation/ofertas_pantalla.dart';
 import 'package:agroya/cliente/solicitudes/domain/solicitud.dart';
 import 'package:agroya/cliente/solicitudes/presentation/solicitud_detalle_pantalla.dart';
 import 'package:agroya/nucleo/flavor.dart';
 import 'package:agroya/nucleo/ui/componentes/barras_sistema_campo.dart';
+import 'package:agroya/nucleo/ui/componentes/cabecera_verde_campo.dart';
 import 'package:agroya/nucleo/ui/paleta_campo.dart';
 import 'package:agroya/nucleo/ui/tema_campo.dart';
 
@@ -82,6 +84,50 @@ void main() {
         tester.widget<ListView>(find.byType(ListView).first).padding!
             as EdgeInsets;
     expect(padding.bottom, greaterThanOrEqualTo(48));
+  });
+
+  testWidgets('cliente: el chat con texto al 200 % deja el primer mensaje '
+      'bajo el encabezado y el campo sobre la barra de navegación', (
+    tester,
+  ) async {
+    await montar(
+      tester,
+      flavor: Flavor.cliente,
+      pantalla: const ChatPantalla(solicitudId: '4102'),
+      dependencias: dependenciasDePrueba(almacenDePrueba()),
+      variante: Variante.matriz[1],
+    );
+    tester.view.padding = const FakeViewPadding(top: 32, bottom: 48);
+    tester.view.viewPadding = const FakeViewPadding(top: 32, bottom: 48);
+    addTearDown(tester.view.resetPadding);
+    addTearDown(tester.view.resetViewPadding);
+    await asentar(tester, veces: 10);
+
+    final alto = tester.view.physicalSize.height;
+    final banda = tester.getRect(find.byType(CabeceraVerdeCampo));
+    expect(banda.top, 0);
+    // El título queda bajo la barra de estado.
+    expect(
+      tester.getTopLeft(find.text('Marcelo Roca Vaca')).dy,
+      greaterThanOrEqualTo(32),
+    );
+    // Con el texto limitado la banda no pasa de la mitad de la pantalla.
+    expect(banda.bottom, lessThan(alto / 2));
+    // El primer mensaje empieza por debajo del borde inferior de la banda.
+    final lista = tester.state<ScrollableState>(
+      find.descendant(
+        of: find.byType(ListView).first,
+        matching: find.byType(Scrollable),
+      ),
+    );
+    lista.position.jumpTo(0);
+    await tester.pumpAndSettle();
+    final primero = find.textContaining('Empezamos por el lado oeste');
+    expect(primero, findsOneWidget);
+    expect(tester.getTopLeft(primero).dy, greaterThanOrEqualTo(banda.bottom));
+    // El campo de escritura termina sobre la barra de navegación.
+    final campo = tester.getRect(find.byType(TextField));
+    expect(campo.bottom, lessThanOrEqualTo(alto - 48));
   });
 
   for (final flavor in Flavor.values) {
