@@ -325,13 +325,10 @@ class TarjetaContrato extends StatelessWidget {
           ),
         if (s.cultivo != null)
           DetalleIconoCampo(
-            iconoAgrocom: IconoAgrocomId.cultivo,
+            icono: Icons.grass_rounded,
             texto: _cultivoVisible(s.cultivo!),
           ),
-        DetalleIconoCampo(
-          iconoAgrocom: IconoAgrocomId.hectarea,
-          texto: hectareas,
-        ),
+        DetalleIconoCampo(icono: Icons.crop_square_rounded, texto: hectareas),
       ],
       estado: ChipEstadoMarketplace(
         etiqueta: s.estado.etiqueta,

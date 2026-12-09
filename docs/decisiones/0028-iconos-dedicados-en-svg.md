@@ -1,6 +1,6 @@
 # ADR 0028 — Íconos dedicados del dominio en SVG con `flutter_svg`
 
-**Estado:** Aceptada · **Serie:** ADR propios de `agrocom-field` (ver nota de numeración en ADR 0001).
+**Estado:** Retirada el 2026-12-09 (decisión del dueño; ver «Retiro») · **Serie:** ADR propios de `agrocom-field` (ver nota de numeración en ADR 0001).
 
 ## Contexto
 
@@ -32,3 +32,13 @@ Los SVG se dibujan a mano en este repo, en una cuadrícula simple de líneas y a
 - `assets/iconos/` se declara en `pubspec.yaml` junto a `assets/imagenes/`; un ícono nuevo se agrega ahí y se registra en `IconoAgrocomId` (ver `docs/diseno/componentes.md`).
 - `flutter_svg` resuelve el SVG a su representación interna (`vector_graphics`) en tiempo de build; no hay descarga ni parseo de red en tiempo de ejecución, compatible con el uso sin señal del flavor `operador`.
 - Si el catálogo de íconos dedicados crece mucho (varias decenas), conviene revisar si conviene precompilar con el flag `--no-vector_graphics` desactivado o activar la compilación offline del paquete; no es necesario con el tamaño actual.
+
+## Retiro (2026-12-09)
+
+El dueño decidió borrar todos los SVG de `assets/iconos/`. Solo tres se usaban (cultivo, hectárea y el dron T30) y las demás pantallas ya pintaban esos mismos conceptos con Material, así que la app tenía dos íconos para cada uno. Desde el retiro:
+
+- Cada concepto del dominio usa siempre el mismo ícono de Material redondeado: dron `Icons.flight_rounded`, cultivo `Icons.grass_rounded` y superficie en hectáreas `Icons.crop_square_rounded` (DESIGN.md §8, `docs/diseno/sistema-visual.md` §6). Material no tiene un glifo de dron en la versión de Flutter del repo; el avión es el que ya usaban las insignias de «en ejecución» y los perfiles.
+- `IconoAgrocom` e `IconoAgrocomId` se borraron; `TamanoIconoCampo` vive en `lib/nucleo/ui/tokens_campo.dart`. `assets/iconos/` ya no se declara en `pubspec.yaml` y las claves `icono*` salieron del ARB.
+- `flutter_svg` se queda: lo usan `ilustracion_campo.dart` y `avatar_aleatorio.dart`, no los íconos.
+
+Lo que sigue arriba describe la decisión retirada.
