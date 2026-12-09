@@ -8,6 +8,7 @@ import 'package:agroya/cliente/en_vivo/presentation/alarma_oferta_pantalla.dart'
 import 'package:agroya/cliente/en_vivo/presentation/alertas_cliente_cubit.dart';
 import 'package:agroya/l10n/app_localizations.dart';
 import 'package:agroya/nucleo/notificaciones/domain/aviso.dart';
+import 'package:agroya/nucleo/marketplace/ui/formato_marketplace.dart';
 import 'package:agroya/nucleo/notificaciones/presentation/revisor_en_primer_plano.dart';
 import 'package:agroya/nucleo/ui/componentes/componentes_campo.dart';
 import 'package:agroya/nucleo/ui/paleta_campo.dart';
@@ -131,8 +132,8 @@ class _AlertasClienteHostState extends State<AlertasClienteHost> {
                   left: 0,
                   right: 0,
                   child: SafeArea(
-                    child: _BannerOferta(
-                      aviso: actual.aviso,
+                    child: BannerOfertaCliente(
+                      alerta: actual,
                       alVer: () => _verBanner(actual),
                       alCerrar: widget.cubit.descartar,
                     ),
@@ -202,15 +203,17 @@ class _RutaAlarmaState extends State<_RutaAlarma> {
   }
 }
 
-/// Aviso destacado de la negociación: el texto es el que trae el servidor.
-class _BannerOferta extends StatelessWidget {
-  const _BannerOferta({
-    required this.aviso,
+/// Aviso destacado de la negociación: título corto y, si se pudo leer la
+/// oferta, el proveedor y su precio con formato; si no, el texto del servidor.
+class BannerOfertaCliente extends StatelessWidget {
+  const BannerOfertaCliente({
+    required this.alerta,
     required this.alVer,
     required this.alCerrar,
+    super.key,
   });
 
-  final Aviso aviso;
+  final AlertaCliente alerta;
   final VoidCallback alVer;
   final VoidCallback alCerrar;
 
@@ -218,6 +221,57 @@ class _BannerOferta extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final paleta = context.paleta;
+    final oferta = alerta.oferta;
+    final titulo = oferta == null
+        ? alerta.aviso.titulo
+        : oferta.numero > 1
+        ? l10n.clienteAvisoContraoferta
+        : l10n.clienteAvisoNuevaOferta;
+    final detalle = oferta == null
+        ? null
+        : l10n.clienteAvisoDetalle(
+            oferta.proveedor.nombre,
+            FormatoMarketplace.bs(oferta.precioHa),
+          );
+    // Con el texto muy grande los botones bajan a su propia fila: así el
+    // proveedor y el precio no se cortan.
+    final grande = MediaQuery.textScalerOf(context).scale(1) > 1.3;
+    final icono = Icon(Icons.handshake_rounded, color: paleta.acentoTexto);
+    final textos = Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          titulo,
+          maxLines: oferta == null || grande ? 3 : 1,
+          overflow: TextOverflow.ellipsis,
+          style: TipografiaCampo.tituloPagina.copyWith(color: paleta.texto),
+        ),
+        if (detalle != null)
+          Text(
+            detalle,
+            maxLines: grande ? 4 : 2,
+            overflow: TextOverflow.ellipsis,
+            style: TipografiaCampo.ayuda.copyWith(
+              color: paleta.textoSecundario,
+            ),
+          ),
+      ],
+    );
+    final verBoton = BotonSecundarioCampo(
+      key: const ValueKey('banner-ver'),
+      texto: l10n.alertaVer,
+      onPressed: alVer,
+    );
+    final cerrarBoton = IconButton(
+      tooltip: l10n.alertaCerrar,
+      constraints: const BoxConstraints.tightFor(
+        width: ObjetivoTactilCampo.minimo,
+        height: ObjetivoTactilCampo.minimo,
+      ),
+      onPressed: alCerrar,
+      icon: Icon(Icons.close_rounded, color: paleta.texto),
+    );
     return Padding(
       padding: const EdgeInsets.all(EspaciadoCampo.m),
       child: Semantics(
@@ -229,37 +283,35 @@ class _BannerOferta extends StatelessWidget {
           borderRadius: BorderRadius.circular(RadioCampo.cuadro),
           child: Padding(
             padding: const EdgeInsets.all(EspaciadoCampo.m),
-            child: Row(
-              children: [
-                Icon(Icons.handshake_rounded, color: paleta.acentoTexto),
-                const SizedBox(width: EspaciadoCampo.m),
-                Expanded(
-                  child: Text(
-                    aviso.titulo,
-                    maxLines: 3,
-                    overflow: TextOverflow.ellipsis,
-                    style: TipografiaCampo.tituloPagina.copyWith(
-                      color: paleta.texto,
-                    ),
+            child: grande
+                ? Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          icono,
+                          const SizedBox(width: EspaciadoCampo.m),
+                          Expanded(child: textos),
+                        ],
+                      ),
+                      const SizedBox(height: EspaciadoCampo.s),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.end,
+                        children: [verBoton, cerrarBoton],
+                      ),
+                    ],
+                  )
+                : Row(
+                    children: [
+                      icono,
+                      const SizedBox(width: EspaciadoCampo.m),
+                      Expanded(child: textos),
+                      const SizedBox(width: EspaciadoCampo.s),
+                      verBoton,
+                      cerrarBoton,
+                    ],
                   ),
-                ),
-                const SizedBox(width: EspaciadoCampo.s),
-                BotonSecundarioCampo(
-                  key: const ValueKey('banner-ver'),
-                  texto: l10n.alertaVer,
-                  onPressed: alVer,
-                ),
-                IconButton(
-                  tooltip: l10n.alertaCerrar,
-                  constraints: const BoxConstraints.tightFor(
-                    width: ObjetivoTactilCampo.minimo,
-                    height: ObjetivoTactilCampo.minimo,
-                  ),
-                  onPressed: alCerrar,
-                  icon: Icon(Icons.close_rounded, color: paleta.texto),
-                ),
-              ],
-            ),
           ),
         ),
       ),
