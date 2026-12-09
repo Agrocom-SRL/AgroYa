@@ -640,7 +640,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get registroClienteApoyoDatos =>
-      'Cómo te llamas y con qué vas a entrar. Toma menos de un minuto.';
+      'Cómo te llamas y con qué ingresarás. Toma menos de un minuto.';
 
   @override
   String get registroClienteApoyoEmpresa =>

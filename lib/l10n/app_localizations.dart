@@ -1165,7 +1165,7 @@ abstract class AppLocalizations {
   /// No description provided for @registroClienteApoyoDatos.
   ///
   /// In es, this message translates to:
-  /// **'Cómo te llamas y con qué vas a entrar. Toma menos de un minuto.'**
+  /// **'Cómo te llamas y con qué ingresarás. Toma menos de un minuto.'**
   String get registroClienteApoyoDatos;
 
   /// No description provided for @registroClienteApoyoEmpresa.

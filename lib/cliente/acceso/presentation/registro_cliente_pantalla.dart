@@ -528,6 +528,7 @@ class _FormularioState extends State<_Formulario> {
                     ),
                   ),
                   BarraAccionesCampo(
+                    margenHorizontal: EspaciadoCampo.xl,
                     principal: BotonPrincipalMarketplace(
                       key: ultimo
                           ? const Key('registro-crear')
