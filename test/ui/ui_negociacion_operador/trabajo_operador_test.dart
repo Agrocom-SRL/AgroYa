@@ -4,7 +4,6 @@
 // `mapa_y_ofertas_test.dart`) a 360 y 412, y al 200 % a 360.
 
 import 'package:agroya/l10n/app_localizations.dart';
-import 'package:agroya/nucleo/marketplace/dominio/dominio.dart';
 import 'package:agroya/operador/negociacion/domain/negociacion.dart';
 import 'package:agroya/operador/contratos/data/contratos_demo.dart';
 import 'package:agroya/operador/contratos/presentation/contrato_pantalla.dart';
