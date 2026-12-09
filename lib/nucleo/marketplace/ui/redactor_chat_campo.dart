@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../../../l10n/app_localizations.dart';
+import '../../flavor.dart';
 import '../../ui/paleta_campo.dart';
+import '../../ui/tema_campo.dart';
 import '../../ui/tipografia_campo.dart';
 import '../../ui/tokens_campo.dart';
 import 'aviso_marketplace.dart';
@@ -50,7 +52,7 @@ class RedactorChatCampo extends StatelessWidget {
       );
     }
     // 48 en el cliente, 56 en el modo campo del operador.
-    final alto = paleta.esCampo
+    final alto = context.temaCampo.flavor == Flavor.operador
         ? ObjetivoTactilCampo.guantes
         : ObjetivoTactilCampo.minimo;
     final objetivo = BoxConstraints(minWidth: alto, minHeight: alto);
