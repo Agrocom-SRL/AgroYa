@@ -232,11 +232,11 @@ void main() {
     ) async {
       await abrir(tester, 10);
       await tester.scrollUntilVisible(
-        find.text('Persona de contacto'),
+        find.byKey(const ValueKey('trabajo-detalle-parte')),
         200,
         scrollable: find.byType(Scrollable).first,
       );
-      expect(find.text('Persona de contacto'), findsOneWidget);
+      expect(find.text('Cliente'), findsOneWidget);
       expect(find.text('Rosario Antelo Vaca'), findsOneWidget);
       expect(
         find.text('Gerente · Agropecuaria San Rafael SRL'),
