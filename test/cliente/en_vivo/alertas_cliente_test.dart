@@ -448,7 +448,7 @@ void main() {
         bandeja.avisos = [_aviso(2, 'oferta_recibida')];
         await avanzar(tester, const Duration(seconds: 30));
 
-        expect(find.text('Aviso 2'), findsOneWidget);
+        expect(find.text('Operador aceptó tu precio'), findsOneWidget);
         expect(find.text('Ver oferta'), findsOneWidget);
         expect(find.text('Ahora no'), findsOneWidget);
         expect(

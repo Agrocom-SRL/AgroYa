@@ -13054,6 +13054,36 @@ abstract class AppLocalizations {
   /// **'Ahora no'**
   String get clienteAlarmaAhoraNo;
 
+  /// No description provided for @clienteAlarmaTituloAcepta.
+  ///
+  /// In es, this message translates to:
+  /// **'{proveedor} aceptó tu precio'**
+  String clienteAlarmaTituloAcepta(String proveedor);
+
+  /// No description provided for @clienteAlarmaTituloOferta.
+  ///
+  /// In es, this message translates to:
+  /// **'{proveedor} te ofrece un precio'**
+  String clienteAlarmaTituloOferta(String proveedor);
+
+  /// No description provided for @clienteAvisoNuevaOferta.
+  ///
+  /// In es, this message translates to:
+  /// **'Nueva oferta'**
+  String get clienteAvisoNuevaOferta;
+
+  /// No description provided for @clienteAvisoContraoferta.
+  ///
+  /// In es, this message translates to:
+  /// **'Contraoferta'**
+  String get clienteAvisoContraoferta;
+
+  /// No description provided for @clienteAvisoDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'{proveedor} ofrece {precio}/ha'**
+  String clienteAvisoDetalle(String proveedor, String precio);
+
   /// No description provided for @misDatosTitulo.
   ///
   /// In es, this message translates to:

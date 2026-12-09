@@ -9,9 +9,18 @@ import 'package:agroya/nucleo/notificaciones/domain/revisor_avisos.dart';
 /// Algo que el cliente debe ver ya, con la app al frente: un aviso de la
 /// negociación que el servidor ya armó (el texto y el destino son suyos).
 class AlertaCliente {
-  const AlertaCliente(this.aviso, {required this.pantallaCompleta});
+  const AlertaCliente(
+    this.aviso, {
+    required this.pantallaCompleta,
+    this.oferta,
+  });
 
   final Aviso aviso;
+
+  /// La oferta que originó el aviso, leída del servidor (la misma consulta
+  /// que decide la alarma): de ella salen el proveedor y el precio con
+  /// formato. Sin ella se muestra el texto del aviso tal cual.
+  final OfertaRecibida? oferta;
 
   /// Un operador aceptó la solicitud (o la adjudicación quedó hecha): la
   /// pantalla de alarma. El resto (oferta nueva, contraoferta) es un banner.
@@ -64,7 +73,7 @@ class AlertasClienteCubit extends Cubit<AlertasClienteEstado> {
       final alertas = <AlertaCliente>[];
       for (final a in nuevos) {
         if (_yEnCola(a.id)) continue;
-        alertas.add(AlertaCliente(a, pantallaCompleta: await _pideAlarma(a)));
+        alertas.add(await _armar(a));
       }
       if (alertas.isNotEmpty && !isClosed) {
         emit(AlertasClienteEstado(cola: [...state.cola, ...alertas]));
@@ -78,24 +87,33 @@ class AlertasClienteCubit extends Cubit<AlertasClienteEstado> {
 
   bool _yEnCola(int avisoId) => state.cola.any((c) => c.aviso.id == avisoId);
 
-  Future<bool> _pideAlarma(Aviso aviso) async {
-    if (aviso.tipo == 'solicitud_adjudicada') return true;
+  Future<AlertaCliente> _armar(Aviso aviso) async {
+    if (aviso.tipo == 'solicitud_adjudicada') {
+      return AlertaCliente(aviso, pantallaCompleta: true);
+    }
     if (aviso.tipo != 'oferta_recibida' || aviso.recursoTipo != 'solicitud') {
-      return false;
+      return AlertaCliente(aviso, pantallaCompleta: false);
     }
     try {
       final ofertas = await _ofertas.deLaSolicitud('${aviso.recursoId}');
-      return ofertas.any((o) => _esAceptacionDe(o, aviso));
+      final delAviso = ofertas.where((o) => _esDelAviso(o, aviso)).toList();
+      final oferta =
+          delAviso.where((o) => o.aceptaPropuesta).firstOrNull ??
+          delAviso.firstOrNull;
+      return AlertaCliente(
+        aviso,
+        pantallaCompleta: oferta?.aceptaPropuesta ?? false,
+        oferta: oferta,
+      );
     } on Object {
       // Si no se pudo leer, el aviso sale como banner: no se pierde.
-      return false;
+      return AlertaCliente(aviso, pantallaCompleta: false);
     }
   }
 
-  bool _esAceptacionDe(OfertaRecibida o, Aviso aviso) {
+  bool _esDelAviso(OfertaRecibida o, Aviso aviso) {
     final creada = o.creadaEn;
     return o.autor == AutorOferta.proveedor &&
-        o.aceptaPropuesta &&
         o.estado == EstadoOferta.vigente &&
         creada != null &&
         creada.difference(aviso.creadaEn).abs() <= margenDeAceptacion;

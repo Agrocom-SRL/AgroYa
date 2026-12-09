@@ -5,14 +5,18 @@
 
 import 'dart:io' show Platform;
 
+import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:agroya/cliente/en_vivo/presentation/alarma_oferta_pantalla.dart';
 import 'package:agroya/cliente/en_vivo/presentation/alertas_cliente_cubit.dart';
+import 'package:agroya/cliente/en_vivo/presentation/alertas_cliente_host.dart';
+import 'package:agroya/cliente/ofertas/domain/oferta_recibida.dart';
 import 'package:agroya/l10n/app_localizations.dart';
 import 'package:agroya/nucleo/flavor.dart';
+import 'package:agroya/nucleo/ui/componentes/cifra_campo.dart';
 import 'package:agroya/nucleo/notificaciones/domain/aviso.dart';
 import 'package:agroya/nucleo/ui/paleta_campo.dart';
 import 'package:agroya/nucleo/ui/tema_campo.dart';
@@ -22,17 +26,42 @@ final bool _conGoldens = Platform.isMacOS;
 const _chico = Size(360, 640);
 const _grande = Size(412, 915);
 
-AlertaCliente _alerta() => AlertaCliente(
+OfertaRecibida _oferta(String precio, {int numero = 1, bool acepta = true}) =>
+    OfertaRecibida(
+      id: '9',
+      solicitudId: '40',
+      numero: numero,
+      autor: AutorOferta.proveedor,
+      precioHa: Decimal.parse(precio),
+      montoEstimado: Decimal.parse('12000'),
+      estado: EstadoOferta.vigente,
+      aceptaPropuesta: acepta,
+      proveedor: const ProveedorOfertante(
+        id: 'p1',
+        nombre: 'Mamani Agroservicios',
+        calificacion: 4.5,
+        calificaciones: 3,
+        tasaCancelacion: 0,
+      ),
+    );
+
+AlertaCliente _alerta({
+  String precio = '100.0000',
+  bool completa = true,
+  int numero = 1,
+}) => AlertaCliente(
   Aviso(
     id: 1,
     tipo: 'oferta_recibida',
-    titulo: 'Un operador aceptó tu precio de Bs 85 por hectárea',
+    titulo:
+        '«Mamani Agroservicios» ofrece 100.0000 por hectárea en la solicitud #40.',
     recursoTipo: 'solicitud',
     recursoId: 40,
     leida: false,
     creadaEn: DateTime(2026, 12, 8, 10),
   ),
-  pantallaCompleta: true,
+  pantallaCompleta: completa,
+  oferta: _oferta(precio, numero: numero, acepta: completa),
 );
 
 void main() {
@@ -54,7 +83,10 @@ void main() {
     Size tamano = _grande,
     double escala = 1.0,
     ValueChanged<RespuestaAlarmaCliente>? alResponder,
+    AlertaCliente? alerta,
+    Widget Function(AlertaCliente)? vista,
   }) async {
+    final a = alerta ?? _alerta();
     tester.view.physicalSize = tamano * 2;
     tester.view.devicePixelRatio = 2;
     addTearDown(() {
@@ -78,10 +110,12 @@ void main() {
           ),
           child: child!,
         ),
-        home: AlarmaOfertaPantalla(
-          alerta: _alerta(),
-          alResponder: alResponder ?? (_) {},
-        ),
+        home: vista != null
+            ? vista(a)
+            : AlarmaOfertaPantalla(
+                alerta: a,
+                alResponder: alResponder ?? (_) {},
+              ),
       ),
     );
     await tester.pump(const Duration(milliseconds: 300));
@@ -93,9 +127,10 @@ void main() {
     ) async {
       await montar(tester, tamano: tamano.value);
       expect(
-        find.text('Un operador aceptó tu precio de Bs 85 por hectárea'),
+        find.text('Mamani Agroservicios aceptó tu precio'),
         findsOneWidget,
       );
+      expect(find.textContaining('#40'), findsNothing);
       expect(find.text('Ver oferta'), findsOneWidget);
       expect(find.text('Ahora no'), findsOneWidget);
       if (!_conGoldens) return;
@@ -105,6 +140,16 @@ void main() {
       );
     });
   }
+
+  testWidgets('alarma al 200 % a 360x640, claro', (tester) async {
+    await montar(tester, tamano: _chico, escala: 2);
+    expect(tester.takeException(), isNull);
+    if (!_conGoldens) return;
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('goldens/alarma_oferta_claro_360x640_texto2_x2.png'),
+    );
+  });
 
   testWidgets('con el texto al 200 % no se desborda y se puede responder', (
     tester,
@@ -145,5 +190,108 @@ void main() {
       findsOneWidget,
     );
     semantics.dispose();
+  });
+
+  testWidgets('la alarma muestra el precio sin ceros de relleno', (
+    tester,
+  ) async {
+    await montar(tester, alerta: _alerta(precio: '117.0000'));
+    final cifra = tester.widget<CifraCampo>(
+      find.byKey(const ValueKey('alarma-precio')),
+    );
+    expect(cifra.prefijo, 'Bs');
+    expect(cifra.valor, '117');
+    expect(cifra.unidad, '/ha');
+    expect(find.textContaining('0000'), findsNothing);
+
+    await montar(tester, alerta: _alerta(precio: '117.5000'));
+    final cifra2 = tester.widget<CifraCampo>(
+      find.byKey(const ValueKey('alarma-precio')),
+    );
+    expect(cifra2.valor, '117,50');
+  });
+
+  Widget banner(AlertaCliente a) => Scaffold(
+    body: Stack(
+      children: [
+        const Center(child: Text('inicio')),
+        Positioned(
+          top: 0,
+          left: 0,
+          right: 0,
+          child: SafeArea(
+            child: BannerOfertaCliente(
+              key: const ValueKey('el-banner'),
+              alerta: a,
+              alVer: () {},
+              alCerrar: () {},
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
+
+  for (final tamano in {'360x640': _chico, '412x915': _grande}.entries) {
+    for (final escala in [1.0, 2.0]) {
+      testWidgets('banner de oferta nueva, claro a ${tamano.key} x$escala', (
+        tester,
+      ) async {
+        await montar(
+          tester,
+          tamano: tamano.value,
+          escala: escala,
+          alerta: _alerta(precio: '117.0000', completa: false),
+          vista: banner,
+        );
+        expect(tester.takeException(), isNull);
+        expect(find.text('Nueva oferta'), findsOneWidget);
+        expect(
+          find.text('Mamani Agroservicios ofrece Bs 117/ha'),
+          findsOneWidget,
+        );
+        expect(find.textContaining('117.0000'), findsNothing);
+        if (!_conGoldens) return;
+        await expectLater(
+          find.byType(MaterialApp),
+          matchesGoldenFile(
+            'goldens/banner_oferta_claro_${tamano.key}_x${escala.toInt()}.png',
+          ),
+        );
+      });
+    }
+  }
+
+  testWidgets('el banner formatea 117.5000 y marca contraoferta', (
+    tester,
+  ) async {
+    await montar(
+      tester,
+      alerta: _alerta(precio: '117.5000', completa: false, numero: 2),
+      vista: banner,
+    );
+    expect(find.text('Contraoferta'), findsOneWidget);
+    expect(
+      find.text('Mamani Agroservicios ofrece Bs 117,50/ha'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('el banner respeta el área segura y el Ver mide 48', (
+    tester,
+  ) async {
+    await montar(tester, alerta: _alerta(completa: false), vista: banner);
+    tester.view.padding = const FakeViewPadding(top: 100);
+    addTearDown(tester.view.resetPadding);
+    await tester.pump();
+    final caja = tester.getTopLeft(find.byKey(const ValueKey('el-banner')));
+    expect(caja.dy, greaterThanOrEqualTo(50));
+    final ver = tester.getSize(
+      find.ancestor(
+        of: find.text('Ver'),
+        matching: find.byWidgetPredicate((w) => w is ButtonStyleButton),
+      ),
+    );
+    expect(ver.height, greaterThanOrEqualTo(48));
   });
 }

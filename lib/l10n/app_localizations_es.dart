@@ -7996,6 +7996,27 @@ class AppLocalizationsEs extends AppLocalizations {
   String get clienteAlarmaAhoraNo => 'Ahora no';
 
   @override
+  String clienteAlarmaTituloAcepta(String proveedor) {
+    return '$proveedor aceptó tu precio';
+  }
+
+  @override
+  String clienteAlarmaTituloOferta(String proveedor) {
+    return '$proveedor te ofrece un precio';
+  }
+
+  @override
+  String get clienteAvisoNuevaOferta => 'Nueva oferta';
+
+  @override
+  String get clienteAvisoContraoferta => 'Contraoferta';
+
+  @override
+  String clienteAvisoDetalle(String proveedor, String precio) {
+    return '$proveedor ofrece $precio/ha';
+  }
+
+  @override
   String get misDatosTitulo => 'Mis datos';
 
   @override
