@@ -568,6 +568,7 @@ void main() {
             alVerSolicitud: (s) => abiertas.add(s.id),
             alVerLista: () => listas++,
             alVerAviso: (_) => vistas++,
+            alCalificar: (_) {},
             child: const Center(child: Text('mapa')),
           ),
         ),

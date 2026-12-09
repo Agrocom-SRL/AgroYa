@@ -9,11 +9,10 @@ import 'package:agroya/cliente/en_vivo/presentation/alertas_cliente_cubit.dart';
 import 'package:agroya/l10n/app_localizations.dart';
 import 'package:agroya/nucleo/notificaciones/domain/aviso.dart';
 import 'package:agroya/nucleo/marketplace/ui/formato_marketplace.dart';
+import 'package:agroya/nucleo/notificaciones/domain/por_calificar.dart';
+import 'package:agroya/nucleo/notificaciones/presentation/aviso_calificar_host.dart';
+import 'package:agroya/nucleo/notificaciones/presentation/banner_aviso_campo.dart';
 import 'package:agroya/nucleo/notificaciones/presentation/revisor_en_primer_plano.dart';
-import 'package:agroya/nucleo/ui/componentes/componentes_campo.dart';
-import 'package:agroya/nucleo/ui/paleta_campo.dart';
-import 'package:agroya/nucleo/ui/tipografia_campo.dart';
-import 'package:agroya/nucleo/ui/tokens_campo.dart';
 
 /// Pone en marcha la revisión en primer plano del cliente y muestra lo que
 /// encuentra.
@@ -28,6 +27,7 @@ class AlertasClienteHost extends StatefulWidget {
   const AlertasClienteHost({
     required this.cubit,
     required this.alVerAviso,
+    required this.alCalificar,
     required this.child,
     this.periodo = const Duration(seconds: 30),
     this.duracionBanner = const Duration(seconds: 10),
@@ -38,6 +38,9 @@ class AlertasClienteHost extends StatefulWidget {
 
   /// Abre la oferta, la negociación o el trabajo del aviso.
   final void Function(Aviso aviso) alVerAviso;
+
+  /// Abre la calificación del trabajo del aviso «Calificar».
+  final void Function(PorCalificar aviso) alCalificar;
 
   final Widget child;
   final Duration periodo;
@@ -104,6 +107,11 @@ class _AlertasClienteHostState extends State<AlertasClienteHost> {
     _alCambiar(widget.cubit.state);
   }
 
+  void _calificar(PorCalificar aviso) {
+    widget.cubit.descartarPorCalificar();
+    widget.alCalificar(aviso);
+  }
+
   void _verBanner(AlertaCliente alerta) {
     widget.cubit.descartar();
     widget.alVerAviso(alerta.aviso);
@@ -117,33 +125,52 @@ class _AlertasClienteHostState extends State<AlertasClienteHost> {
       child: BlocListener<AlertasClienteCubit, AlertasClienteEstado>(
         bloc: widget.cubit,
         listener: (_, estado) => _alCambiar(estado),
-        child: Stack(
-          children: [
-            widget.child,
-            BlocBuilder<AlertasClienteCubit, AlertasClienteEstado>(
+        child:
+            BlocSelector<
+              AlertasClienteCubit,
+              AlertasClienteEstado,
+              PorCalificar?
+            >(
               bloc: widget.cubit,
-              builder: (context, estado) {
-                final actual = estado.actual;
-                if (actual == null || actual.pantallaCompleta) {
-                  return const SizedBox.shrink();
-                }
-                return Positioned(
-                  top: 0,
-                  left: 0,
-                  right: 0,
-                  child: SafeArea(
-                    child: BannerOfertaCliente(
-                      alerta: actual,
-                      alVer: () => _verBanner(actual),
-                      alCerrar: widget.cubit.descartar,
-                    ),
-                  ),
-                );
-              },
+              selector: (estado) => estado.porCalificar,
+              builder: (context, porCalificar) => AvisoCalificarHost(
+                aviso: porCalificar,
+                duracion: widget.duracionBanner,
+                alCalificar: _calificar,
+                alCerrar: widget.cubit.descartarPorCalificar,
+                child: _alertas(),
+              ),
             ),
-          ],
-        ),
       ),
+    );
+  }
+
+  Widget _alertas() {
+    return Stack(
+      children: [
+        widget.child,
+        BlocBuilder<AlertasClienteCubit, AlertasClienteEstado>(
+          bloc: widget.cubit,
+          builder: (context, estado) {
+            final actual = estado.actual;
+            if (actual == null || actual.pantallaCompleta) {
+              return const SizedBox.shrink();
+            }
+            return Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              child: SafeArea(
+                child: BannerOfertaCliente(
+                  alerta: actual,
+                  alVer: () => _verBanner(actual),
+                  alCerrar: widget.cubit.descartar,
+                ),
+              ),
+            );
+          },
+        ),
+      ],
     );
   }
 }
@@ -220,7 +247,6 @@ class BannerOfertaCliente extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final paleta = context.paleta;
     final oferta = alerta.oferta;
     final titulo = oferta == null
         ? alerta.aviso.titulo
@@ -243,88 +269,15 @@ class BannerOfertaCliente extends StatelessWidget {
     } else {
       detalle = null;
     }
-    // Con el texto muy grande los botones bajan a su propia fila: así el
-    // proveedor y el precio no se cortan.
-    final grande = MediaQuery.textScalerOf(context).scale(1) > 1.3;
-    final icono = Icon(Icons.handshake_rounded, color: paleta.acentoTexto);
-    final textos = Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          titulo,
-          maxLines: oferta == null || grande ? 3 : 1,
-          overflow: TextOverflow.ellipsis,
-          style: TipografiaCampo.tituloPagina.copyWith(color: paleta.texto),
-        ),
-        if (detalle != null)
-          Text(
-            detalle,
-            maxLines: grande ? 4 : 2,
-            overflow: TextOverflow.ellipsis,
-            style: TipografiaCampo.ayuda.copyWith(
-              color: paleta.textoSecundario,
-            ),
-          ),
-      ],
-    );
-    final verBoton = BotonSecundarioCampo(
-      key: const ValueKey('banner-ver'),
-      texto: l10n.alertaVer,
-      onPressed: alVer,
-    );
-    final cerrarBoton = IconButton(
-      tooltip: l10n.alertaCerrar,
-      constraints: const BoxConstraints.tightFor(
-        width: ObjetivoTactilCampo.minimo,
-        height: ObjetivoTactilCampo.minimo,
-      ),
-      onPressed: alCerrar,
-      icon: Icon(Icons.close_rounded, color: paleta.texto),
-    );
-    return Padding(
-      padding: const EdgeInsets.all(EspaciadoCampo.m),
-      child: Semantics(
-        liveRegion: true,
-        label: l10n.alertaSemantica,
-        child: Material(
-          color: paleta.superficieElevada,
-          elevation: 6,
-          borderRadius: BorderRadius.circular(RadioCampo.cuadro),
-          child: Padding(
-            padding: const EdgeInsets.all(EspaciadoCampo.m),
-            child: grande
-                ? Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          icono,
-                          const SizedBox(width: EspaciadoCampo.m),
-                          Expanded(child: textos),
-                        ],
-                      ),
-                      const SizedBox(height: EspaciadoCampo.s),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.end,
-                        children: [verBoton, cerrarBoton],
-                      ),
-                    ],
-                  )
-                : Row(
-                    children: [
-                      icono,
-                      const SizedBox(width: EspaciadoCampo.m),
-                      Expanded(child: textos),
-                      const SizedBox(width: EspaciadoCampo.s),
-                      verBoton,
-                      cerrarBoton,
-                    ],
-                  ),
-          ),
-        ),
-      ),
+    return BannerAvisoCampo(
+      icono: Icons.handshake_rounded,
+      titulo: titulo,
+      detalle: detalle,
+      lineasTitulo: oferta == null ? 3 : 1,
+      textoAccion: l10n.alertaVer,
+      claveAccion: const ValueKey('banner-ver'),
+      alAccion: alVer,
+      alCerrar: alCerrar,
     );
   }
 }

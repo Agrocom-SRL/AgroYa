@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:agroya/l10n/app_localizations_es.dart';
@@ -8,6 +10,8 @@ import 'package:agroya/nucleo/notificaciones/domain/canal_aviso.dart';
 import 'package:agroya/nucleo/notificaciones/domain/destino_aviso.dart';
 import 'package:agroya/nucleo/notificaciones/domain/presentador_avisos.dart';
 import 'package:agroya/nucleo/notificaciones/notificador_local.dart';
+import 'package:agroya/nucleo/notificaciones/domain/por_calificar.dart';
+import 'package:agroya/operador/contratos/domain/contrato.dart';
 import 'package:agroya/operador/cuenta/domain/cuenta_proveedor.dart';
 import 'package:agroya/operador/negociacion/domain/avisador_solicitudes.dart';
 import 'package:agroya/operador/negociacion/domain/sonido_alerta.dart';
@@ -40,9 +44,13 @@ class AlertaAviso extends AlertaVivo {
 }
 
 class AlertasEstado {
-  const AlertasEstado({this.cola = const []});
+  const AlertasEstado({this.cola = const [], this.porCalificar});
 
   final List<AlertaVivo> cola;
+
+  /// El trabajo que acaba de terminar o rescindirse y se puede calificar: va
+  /// aparte de la cola de alarmas y no suena ni vibra.
+  final PorCalificar? porCalificar;
 
   /// Una alerta a la vez: la primera de la cola.
   AlertaVivo? get actual => cola.isEmpty ? null : cola.first;
@@ -61,6 +69,7 @@ class AlertasEnVivoCubit extends Cubit<AlertasEstado> {
     required BandejaRepositorio bandeja,
     required SolicitudesVistasStore vistas,
     required BusDeCambios puente,
+    ContratosRepositorio? contratos,
     PresentadorAvisos? presentador,
     NotificadorLocal? notificador,
     ControlNotificaciones? control,
@@ -79,7 +88,11 @@ class AlertasEnVivoCubit extends Cubit<AlertasEstado> {
        _notificador = notificador,
        _control = control,
        _sonido = sonido,
-       super(const AlertasEstado());
+       _contratos = contratos,
+       _bus = puente,
+       super(const AlertasEstado()) {
+    _cambios = _bus.cambios.listen((c) => unawaited(_alCambiar(c)));
+  }
 
   final CuentaProveedorRepositorio _cuenta;
   final AvisosRepositorio _preferencias;
@@ -89,6 +102,19 @@ class AlertasEnVivoCubit extends Cubit<AlertasEstado> {
   final NotificadorLocal? _notificador;
   final ControlNotificaciones? _control;
   final SonidoAlerta _sonido;
+
+  /// Sin él (la demo) no hay trabajos que leer ni aviso de calificar.
+  final ContratosRepositorio? _contratos;
+  final BusDeCambios _bus;
+  StreamSubscription<CambioDeSolicitud>? _cambios;
+
+  /// Trabajos ya avisados en esta sesión: uno por trabajo, llegue el cambio
+  /// por socket, push o consulta.
+  final _avisados = <int>{};
+
+  /// Pasada la primera revisión la app ya arrancó: lo que ya estaba terminado
+  /// lo muestran las tarjetas, no un banner.
+  bool _arrancada = false;
 
   static const idNotificacionSolicitudes = 7001;
 
@@ -112,7 +138,57 @@ class AlertasEnVivoCubit extends Cubit<AlertasEstado> {
       // revisión lo intenta de nuevo.
     } finally {
       _revisando = false;
+      _arrancada = true;
     }
+  }
+
+  /// Un cambio de una solicitud: se relee el trabajo y, si terminó o se
+  /// rescindió y el servidor deja calificar al cliente, se avisa una sola vez.
+  Future<void> _alCambiar(CambioDeSolicitud cambio) async {
+    final id = cambio.solicitudId;
+    final contratos = _contratos;
+    if (contratos == null || !_arrancada || cambio.esMensaje || isClosed) {
+      return;
+    }
+    if (_avisados.contains(id) || _bus.trabajoAbierto(id)) return;
+    _avisados.add(id);
+    var avisado = false;
+    try {
+      final c = await contratos.trabajoPorSolicitud(id);
+      final puede =
+          c != null &&
+          (c.estado == EstadoContrato.finalizado ||
+              c.estado == EstadoContrato.rescindido) &&
+          c.puedeCalificarCliente;
+      if (puede && !isClosed && !_bus.trabajoAbierto(id)) {
+        emit(
+          AlertasEstado(
+            cola: state.cola,
+            porCalificar: PorCalificar(
+              solicitudId: id,
+              rescindido: c.estado == EstadoContrato.rescindido,
+              nombre: c.contactoNombre,
+            ),
+          ),
+        );
+        avisado = true;
+      }
+    } on Object {
+      // Sin red o con un rechazo: no se avisa; un cambio posterior reintenta.
+    }
+    if (!avisado) _avisados.remove(id);
+  }
+
+  /// Cierra el aviso de calificar.
+  void descartarPorCalificar() {
+    if (state.porCalificar == null) return;
+    emit(AlertasEstado(cola: state.cola));
+  }
+
+  @override
+  Future<void> close() {
+    unawaited(_cambios?.cancel());
+    return super.close();
   }
 
   Future<void> _revisarAvisos() async {
@@ -124,7 +200,12 @@ class AlertasEnVivoCubit extends Cubit<AlertasEstado> {
         if (!_yEnCola(a.id)) AlertaAviso(a),
     ];
     if (alertas.isNotEmpty && !isClosed) {
-      emit(AlertasEstado(cola: [...state.cola, ...alertas]));
+      emit(
+        AlertasEstado(
+          cola: [...state.cola, ...alertas],
+          porCalificar: state.porCalificar,
+        ),
+      );
     }
   }
 
@@ -161,10 +242,15 @@ class AlertasEnVivoCubit extends Cubit<AlertasEstado> {
         for (final s in nuevas)
           if (!ids.contains(s.id)) s,
       ]);
-      emit(AlertasEstado(cola: cola));
+      emit(AlertasEstado(cola: cola, porCalificar: state.porCalificar));
       return;
     }
-    emit(AlertasEstado(cola: [...cola, AlertaSolicitudes(nuevas)]));
+    emit(
+      AlertasEstado(
+        cola: [...cola, AlertaSolicitudes(nuevas)],
+        porCalificar: state.porCalificar,
+      ),
+    );
     // Una vez por alerta: solo llega acá con avisos activos y disponible.
     await _sonido.sonar();
     await _notificarSolicitudes(nuevas);
@@ -202,7 +288,12 @@ class AlertasEnVivoCubit extends Cubit<AlertasEstado> {
   void descartar() {
     final actual = state.actual;
     if (actual == null) return;
-    emit(AlertasEstado(cola: state.cola.skip(1).toList()));
+    emit(
+      AlertasEstado(
+        cola: state.cola.skip(1).toList(),
+        porCalificar: state.porCalificar,
+      ),
+    );
     if (actual is AlertaSolicitudes) {
       _control?.cancelar(idNotificacionSolicitudes);
     }

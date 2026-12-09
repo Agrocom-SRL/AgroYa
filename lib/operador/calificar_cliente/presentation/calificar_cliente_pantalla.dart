@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:agroya/l10n/app_localizations.dart';
 import 'package:agroya/nucleo/calificar/domain/calificacion.dart';
 import 'package:agroya/nucleo/calificar/presentation/calificar_pagina.dart';
+import 'package:agroya/nucleo/notificaciones/presentation/marca_pantalla_abierta.dart';
 import 'package:agroya/operador/calificar_cliente/domain/calificacion_cliente.dart';
 
 /// Calificar al cliente de un trabajo: la página compartida con la app del
@@ -21,14 +22,18 @@ class CalificarClientePantalla extends StatelessWidget {
   final VoidCallback? alVerTrabajo;
 
   @override
-  Widget build(BuildContext context) => CalificarPagina(
-    fuente: _FuenteCliente(
-      context.read<CalificarClienteRepositorio>(),
-      solicitudId,
+  Widget build(BuildContext context) => MarcaPantallaAbierta(
+    solicitudId: solicitudId,
+    pantalla: PantallaDeSolicitud.trabajo,
+    child: CalificarPagina(
+      fuente: _FuenteCliente(
+        context.read<CalificarClienteRepositorio>(),
+        solicitudId,
+      ),
+      titulo: AppLocalizations.of(context).contratoCalificarCliente,
+      alCalificar: alCalificar,
+      alVerTrabajo: alVerTrabajo,
     ),
-    titulo: AppLocalizations.of(context).contratoCalificarCliente,
-    alCalificar: alCalificar,
-    alVerTrabajo: alVerTrabajo,
   );
 }
 

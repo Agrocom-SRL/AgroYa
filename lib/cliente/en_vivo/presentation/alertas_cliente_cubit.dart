@@ -1,9 +1,14 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:agroya/cliente/ofertas/domain/oferta_recibida.dart';
 import 'package:agroya/cliente/ofertas/domain/ofertas_repositorio.dart';
+import 'package:agroya/cliente/solicitudes/domain/solicitudes_repositorio.dart';
 import 'package:agroya/nucleo/marketplace/dominio/falla.dart';
 import 'package:agroya/nucleo/notificaciones/domain/aviso.dart';
+import 'package:agroya/nucleo/notificaciones/domain/bus_de_cambios.dart';
+import 'package:agroya/nucleo/notificaciones/domain/por_calificar.dart';
 import 'package:agroya/nucleo/notificaciones/domain/revisor_avisos.dart';
 
 /// Algo que el cliente debe ver ya, con la app al frente: un aviso de la
@@ -28,9 +33,13 @@ class AlertaCliente {
 }
 
 class AlertasClienteEstado {
-  const AlertasClienteEstado({this.cola = const []});
+  const AlertasClienteEstado({this.cola = const [], this.porCalificar});
 
   final List<AlertaCliente> cola;
+
+  /// El trabajo que acaba de terminar o rescindirse y se puede calificar: va
+  /// aparte de la cola de la negociación y no suena ni vibra.
+  final PorCalificar? porCalificar;
 
   /// Una alerta a la vez: la primera de la cola.
   AlertaCliente? get actual => cola.isEmpty ? null : cola.first;
@@ -49,13 +58,30 @@ class AlertasClienteCubit extends Cubit<AlertasClienteEstado> {
   AlertasClienteCubit({
     required RevisorAvisos revisor,
     required OfertasRepositorio ofertas,
+    required SolicitudesRepositorio solicitudes,
+    required BusDeCambios bus,
     this.margenDeAceptacion = const Duration(minutes: 5),
   }) : _revisor = revisor,
        _ofertas = ofertas,
-       super(const AlertasClienteEstado());
+       _solicitudes = solicitudes,
+       _bus = bus,
+       super(const AlertasClienteEstado()) {
+    _cambios = _bus.cambios.listen((c) => unawaited(_alCambiar(c)));
+  }
 
   final RevisorAvisos _revisor;
   final OfertasRepositorio _ofertas;
+  final SolicitudesRepositorio _solicitudes;
+  final BusDeCambios _bus;
+  StreamSubscription<CambioDeSolicitud>? _cambios;
+
+  /// Trabajos ya avisados en esta sesión (o en lectura): uno por trabajo,
+  /// llegue el cambio por socket, push o consulta.
+  final _avisados = <int>{};
+
+  /// Pasada la primera revisión de avisos la app ya arrancó: lo que ocurrió
+  /// antes (trabajos ya terminados) lo muestran las tarjetas, no un banner.
+  bool _arrancada = false;
 
   /// Cuánto pueden separarse la oferta y su aviso (los dos los fecha el
   /// servidor) para considerarlos el mismo hecho.
@@ -76,13 +102,68 @@ class AlertasClienteCubit extends Cubit<AlertasClienteEstado> {
         alertas.add(await _armar(a));
       }
       if (alertas.isNotEmpty && !isClosed) {
-        emit(AlertasClienteEstado(cola: [...state.cola, ...alertas]));
+        emit(
+          AlertasClienteEstado(
+            cola: [...state.cola, ...alertas],
+            porCalificar: state.porCalificar,
+          ),
+        );
       }
     } on FallaMarketplace {
       // Sin red o con un rechazo: no se avisa ni se encola.
     } finally {
       _revisando = false;
+      _arrancada = true;
     }
+  }
+
+  /// Un cambio de una solicitud: se relee y, si terminó o se rescindió y el
+  /// servidor deja calificar, se avisa una sola vez. Sin red no se avisa.
+  Future<void> _alCambiar(CambioDeSolicitud cambio) async {
+    final id = cambio.solicitudId;
+    if (!_arrancada || cambio.esMensaje || isClosed) return;
+    if (_avisados.contains(id) || _bus.trabajoAbierto(id)) return;
+    // Se reserva antes de leer: dos cambios seguidos del mismo trabajo no
+    // abren dos lecturas ni dos avisos.
+    _avisados.add(id);
+    var avisado = false;
+    try {
+      final s = await _solicitudes.porId('$id');
+      final puede =
+          s != null &&
+          (s.estado.terminada || s.rescindida) &&
+          s.calificacion.puedeCalificar &&
+          !s.calificacion.yaCalifico;
+      if (puede && !isClosed && !_bus.trabajoAbierto(id)) {
+        emit(
+          AlertasClienteEstado(
+            cola: state.cola,
+            porCalificar: PorCalificar(
+              solicitudId: id,
+              rescindido: s.rescindida,
+              nombre: s.lote.nombre,
+            ),
+          ),
+        );
+        avisado = true;
+      }
+    } on Object {
+      // Sin red o con un rechazo: no se avisa; un cambio posterior reintenta.
+    }
+    // Solo queda marcado el trabajo que ya se avisó.
+    if (!avisado) _avisados.remove(id);
+  }
+
+  /// Cierra el aviso de calificar.
+  void descartarPorCalificar() {
+    if (state.porCalificar == null) return;
+    emit(AlertasClienteEstado(cola: state.cola));
+  }
+
+  @override
+  Future<void> close() {
+    unawaited(_cambios?.cancel());
+    return super.close();
   }
 
   bool _yEnCola(int avisoId) => state.cola.any((c) => c.aviso.id == avisoId);
@@ -122,6 +203,11 @@ class AlertasClienteCubit extends Cubit<AlertasClienteEstado> {
   /// Cierra la alerta actual («Ahora no», «Ver» o volver atrás).
   void descartar() {
     if (state.actual == null) return;
-    emit(AlertasClienteEstado(cola: state.cola.skip(1).toList()));
+    emit(
+      AlertasClienteEstado(
+        cola: state.cola.skip(1).toList(),
+        porCalificar: state.porCalificar,
+      ),
+    );
   }
 }
