@@ -279,13 +279,14 @@ conviene repetirlo con el AAB de release antes de enviar):
 
 | Permiso | Cliente | Operador | Lo aporta | ¿Formulario o video en Play? |
 |---|---|---|---|---|
-| `INTERNET`, `ACCESS_NETWORK_STATE`, `WAKE_LOCK`, `VIBRATE` (solo operador), `c2dm.RECEIVE`, `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` | sí | sí | app, `connectivity_plus`, Firebase, `flutter_local_notifications` | No: permisos normales |
+| `INTERNET`, `ACCESS_NETWORK_STATE`, `WAKE_LOCK`, `c2dm.RECEIVE`, `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` | sí | sí | app, `connectivity_plus`, Firebase | No: permisos normales |
+| `VIBRATE` | sí | sí | `flutter_local_notifications` | No: permiso normal |
 | `CAMERA` | sí | sí | `main` | No hay formulario. Se pide en contexto con el motivo explicado |
 | `ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION` | sí | sí | `cliente` / `operador` | **No**, porque es solo **en primer plano**. El formulario y el video de ubicación son para `ACCESS_BACKGROUND_LOCATION`, que no se declara ([Permisos de ubicación](https://support.google.com/googleplay/android-developer/answer/9799150)) |
-| `POST_NOTIFICATIONS` | **sí** (lo habilita un PR aparte; hoy se quita) | sí | `cliente` / `operador` | No hay formulario. Es permiso de ejecución desde Android 13 |
+| `POST_NOTIFICATIONS` | sí | sí | `cliente` / `operador` | No hay formulario. Es permiso de ejecución desde Android 13. El cliente lo pide **después de publicar su primera solicitud**; el operador, al activar los avisos |
 | `USE_BIOMETRIC`, `USE_FINGERPRINT` | sí | sí | `local_auth` | No |
 | `ACCESS_BACKGROUND_LOCATION` | no | no | | Formulario y video. **No aplica** |
-| `FOREGROUND_SERVICE_*` | no | no | | Formulario con descripción, impacto y video si existiera ([Tipos de servicio en primer plano](https://support.google.com/googleplay/android-developer/answer/13392821)). Ver la observación de abajo |
+| `FOREGROUND_SERVICE_*` y servicios con `foregroundServiceType` | no | no | | Formulario con descripción, impacto y video ([Tipos de servicio en primer plano](https://support.google.com/googleplay/android-developer/answer/13392821)). **No aplica** a ninguna de las dos apps: el PR #316 quitó del operador el servicio de `geolocator`, como ya hacía el cliente |
 | `USE_FULL_SCREEN_INTENT` | no | no | | Declaración desde Android 14. **No aplica**: la «alarma» es una pantalla dentro de la app con la app al frente |
 | `SCHEDULE_EXACT_ALARM` / `USE_EXACT_ALARM` | no | no | | Declaración. **No aplica** |
 | `READ_MEDIA_IMAGES` / `READ_MEDIA_VIDEO` / `READ_EXTERNAL_STORAGE` | no | no | | Declaración de fotos y videos. **No aplica**: se usa el selector de fotos del sistema |
@@ -303,18 +304,18 @@ conviene repetirlo con el AAB de release antes de enviar):
 - **Notificaciones (cliente):** «Te avisamos cuando un operador acepta tu precio o te hace una oferta, cuando recibes un
   mensaje y cuando cambia el estado de tu trabajo. Puedes desactivarlas cuando quieras; la app funciona igual.»
 
-> **Observación (posible bloqueo, a confirmar): servicio de ubicación en primer plano en el operador.** El manifest
-> fusionado del **operador** incluye `com.baseflow.geolocator.GeolocatorLocationService` con
-> `android:foregroundServiceType="location"` (lo aporta el plugin `geolocator`). El cliente lo quita con
-> `tools:node="remove"`; el operador no. La app no lo usa y no declara `FOREGROUND_SERVICE_LOCATION`, pero con
-> `targetSdk` 36 Play pide declarar los tipos de servicio en primer plano que aparecen en el manifest, con un **video**.
-> Si Play Console lo pide al subir el AAB, la salida correcta es **quitar el servicio también del operador** (la misma
-> línea que tiene `android/app/src/cliente/AndroidManifest.xml`) en un PR aparte, no declararlo. `docs/seguridad/permisos.md`
-> dice que no hay servicio en primer plano, así que el manifest está desalineado con el documento.
+> **Permisos finales (con el PR #316).**
+> - **Cliente:** `INTERNET`, `ACCESS_NETWORK_STATE`, `WAKE_LOCK`, `CAMERA`, `ACCESS_FINE_LOCATION`,
+>   `ACCESS_COARSE_LOCATION`, `USE_BIOMETRIC`, `USE_FINGERPRINT`, los de Firebase (`c2dm.RECEIVE`,
+>   `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`), más **`POST_NOTIFICATIONS`** y **`VIBRATE`**. El permiso de
+>   notificaciones se pide después de publicar la primera solicitud, con la explicación previa.
+> - **Operador:** los mismos.
+> - **Ninguna de las dos** declara servicio en primer plano, ubicación en segundo plano, `USE_FULL_SCREEN_INTENT` ni
+>   alarmas exactas: **no hay ninguna declaración de permisos que completar en Play Console**. Requisito: el AAB que
+>   se envíe debe incluir el PR #316. Conviene comprobarlo en el manifest fusionado del release antes de subirlo.
 
-> **Avisos push del cliente (decidido: sí).** El cliente tendrá notificaciones push. Hoy
-> `android/app/src/cliente/AndroidManifest.xml` quita `POST_NOTIFICATIONS` con `tools:node="remove"`; un PR aparte lo
-> habilita, con la explicación previa al permiso y la actualización de `docs/seguridad/permisos.md`. **El AAB del
+> **Avisos push del cliente.** El cliente recibe notificaciones push. El PR #316 habilita `POST_NOTIFICATIONS` y
+> `VIBRATE` en `android/app/src/cliente/AndroidManifest.xml` y actualiza `docs/seguridad/permisos.md`. **El AAB del
 > cliente que se envíe a revisión debe incluir ese cambio**: si no, en Android 13+ los avisos no se muestran y la
 > declaración queda desalineada con el manifest.
 
@@ -617,7 +618,7 @@ versionan con los nombres de `images/README.md`.
 - [ ] Noticias, salud, gubernamental: No
 - [ ] Funciones financieras: ninguna
 - [ ] ID de publicidad: No
-- [ ] AAB del cliente con `POST_NOTIFICATIONS` habilitado (PR aparte) y avisos push probados en Android 13+
+- [ ] AAB del cliente con el PR #316 (`POST_NOTIFICATIONS` y `VIBRATE`); permiso pedido tras la primera solicitud y avisos push probados en Android 13+
 - [ ] Seguridad de los datos con la tabla del cliente (incluye token FCM); enlace `/eliminar-cuenta`
 - [ ] Ficha: nombre, descripciones, categoría, contacto `developeragrocom@gmail.com`
 - [ ] Ícono 512, gráfico 1024 × 500, 4 o más capturas 9:16
@@ -642,7 +643,7 @@ versionan con los nombres de `images/README.md`.
 - [ ] Funciones financieras: ninguna
 - [ ] ID de publicidad: No
 - [ ] Seguridad de los datos con la tabla del operador (sin ubicación; con documento y fecha de nacimiento)
-- [ ] Servicio de ubicación en primer plano de `geolocator` resuelto (quitado del manifest o declarado) si Play lo pide
+- [ ] AAB del operador con el PR #316 (sin servicio en primer plano de `geolocator`); ninguna declaración de permisos pendiente
 - [ ] Ficha: nombre, descripciones, categoría, contacto `developeragrocom@gmail.com`
 - [ ] Ícono 512, gráfico 1024 × 500, 4 o más capturas 9:16
 - [ ] Países: decidido
@@ -664,15 +665,8 @@ versionan con los nombres de `images/README.md`.
 3. **Prueba cerrada obligatoria** (§1 y §6.1): la cuenta es personal. Cada app necesita 12 o más testers inscritos 14
    días seguidos y la aprobación del acceso a producción: unas 3 a 4 semanas desde la prueba interna.
 4. **Cuentas de revisión** (§3.2): correr `agroya:cuentas-demo` en producción y guardar las contraseñas.
-5. **Push del cliente** (§3.10): el AAB del cliente debe incluir el PR que habilita `POST_NOTIFICATIONS`, alineado con
-   lo declarado en Seguridad de los datos.
-
-**A resolver en otro PR (pueden bloquear al subir el AAB):**
-
-6. **Servicio en primer plano de `geolocator` en el operador** (§3.10): quitarlo con `tools:node="remove"` como en el
-   cliente.
-7. Texto de permiso de ubicación desactualizado: `permisosUbicacionQuienVe` en `lib/l10n/app_es.arb` dice «Solo en un
-   auxilio la ve soporte de Agrocom», y no hay auxilio.
+5. **PR #316 en los AAB** (§3.10): los AAB de las dos apps deben incluirlo (`POST_NOTIFICATIONS` y `VIBRATE` en el
+   cliente; sin servicio en primer plano en el operador), alineado con lo declarado en Seguridad de los datos.
 
 **Preguntas para el usuario:**
 
