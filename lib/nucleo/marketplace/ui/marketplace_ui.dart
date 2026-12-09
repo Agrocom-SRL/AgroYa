@@ -11,6 +11,8 @@ export 'calificaciones_pantalla.dart';
 export 'chip_estado_marketplace.dart';
 export 'estado_error_marketplace.dart';
 export 'estado_vacio_marketplace.dart';
+export 'redactor_chat_campo.dart';
+export 'vacio_chat_campo.dart';
 export 'formato_marketplace.dart';
 export 'fuente_estable.dart';
 export 'insignia_estado_servicio.dart';
