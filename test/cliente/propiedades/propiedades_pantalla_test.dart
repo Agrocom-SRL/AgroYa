@@ -44,6 +44,13 @@ bool _seleccionada(WidgetTester tester, String id) => tester
     .widget<TarjetaFotoFilaCampo>(find.byKey(ValueKey('propiedad-$id')))
     .seleccionada;
 
+// Se toca la caja del selector y no su centro: con el rótulo largo la etiqueta
+// ocupa dos líneas y el centro del campo cae sobre ella.
+final _selectorCultivo = find.descendant(
+  of: find.byKey(const ValueKey('propiedad-cultivo')),
+  matching: find.byType(InkWell),
+);
+
 void main() {
   testWidgets('mapa a sangre, sin cabecera ni conmutador, con la hoja', (
     tester,
@@ -266,7 +273,7 @@ void main() {
       ),
       '33',
     );
-    await tester.tap(find.byKey(const ValueKey('propiedad-cultivo')));
+    await tester.tap(_selectorCultivo);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Maíz').last);
     await tester.pumpAndSettle();

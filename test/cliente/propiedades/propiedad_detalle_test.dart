@@ -6,6 +6,7 @@
 import 'dart:async';
 
 import 'package:agroya/cliente/propiedades/domain/propiedad.dart';
+import 'package:agroya/l10n/app_localizations.dart';
 import 'package:agroya/cliente/propiedades/presentation/propiedad_detalle_pantalla.dart';
 import 'package:agroya/cliente/propiedades/presentation/propiedades_pantalla.dart';
 import 'package:agroya/cliente/solicitar/domain/solicitud_repositorio.dart';
@@ -170,7 +171,12 @@ void main() {
       final semantica = tester.ensureSemantics();
       await _abrir(tester, _repo());
       expect(find.bySemanticsLabel('Hectáreas: 120 ha'), findsOneWidget);
-      expect(find.bySemanticsLabel('Cultivo: Soya'), findsOneWidget);
+      expect(
+        find.bySemanticsLabel(
+          '${lookupAppLocalizations(const Locale('es')).nuevaPropiedadCultivo}: Soya',
+        ),
+        findsOneWidget,
+      );
       semantica.dispose();
     });
   });

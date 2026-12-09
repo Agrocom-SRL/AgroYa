@@ -284,7 +284,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get nuevaPropiedadFaltaHectareas => 'Escribe las hectáreas.';
 
   @override
-  String get nuevaPropiedadFaltaCultivo => 'Elige el cultivo.';
+  String get nuevaPropiedadFaltaCultivo => 'Elige el cultivo, pasto o potrero.';
 
   @override
   String get nuevaPropiedadSalirPregunta => '¿Salir sin guardar?';
@@ -335,13 +335,14 @@ class AppLocalizationsEs extends AppLocalizations {
       'Escribe un número mayor que 0, por ejemplo 120 o 85,5.';
 
   @override
-  String get nuevaPropiedadCultivo => 'Cultivo';
+  String get nuevaPropiedadCultivo => 'Cultivo, pasto o potrero';
 
   @override
   String get nuevaPropiedadCultivoElegir => 'Elige';
 
   @override
-  String get nuevaPropiedadCultivoPregunta => '¿Qué cultivo tiene?';
+  String get nuevaPropiedadCultivoPregunta =>
+      '¿Qué tiene: cultivo, pasto o potrero?';
 
   @override
   String get nuevaPropiedadDepartamento => 'Departamento';
@@ -1240,7 +1241,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get cultivosVacioDetalle =>
-      'Toca el botón + para asignarle un cultivo a una de tus propiedades.';
+      'Toca el botón + para asignarle un cultivo, pasto o potrero a una de tus propiedades.';
 
   @override
   String cultivosPropiedades(int cantidad) {
@@ -1270,7 +1271,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get cultivosSinPropiedadesDetalle =>
-      'Agrega una propiedad en la pestaña Propiedades y vuelve aquí para asignarle un cultivo.';
+      'Agrega una propiedad en la pestaña Propiedades y vuelve aquí para asignarle un cultivo, pasto o potrero.';
 
   @override
   String cultivosPropiedadSinCultivo(String hectareas) {
@@ -1283,7 +1284,7 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get cultivosEtiquetaCultivo => 'Cultivo';
+  String get cultivosEtiquetaCultivo => 'Cultivo, pasto o potrero';
 
   @override
   String get cultivosMarcadorCultivo => 'Ej. Soya';
@@ -1803,7 +1804,7 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get solicitudesCultivo => 'Cultivo';
+  String get solicitudesCultivo => 'Cultivo, pasto o potrero';
 
   @override
   String get solicitudesDesde => 'Desde';
@@ -1865,7 +1866,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get solicitarQueLoteFumigamos => '¿Dónde fumigamos?';
 
   @override
-  String get solicitarCultivo => 'Cultivo';
+  String get solicitarCultivo => 'Cultivo, pasto o potrero';
 
   @override
   String get solicitarProducto => 'Productos';
@@ -5901,7 +5902,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get operadorDetalleElTerreno => 'El terreno';
 
   @override
-  String get operadorDetalleCultivo => 'Cultivo';
+  String get operadorDetalleCultivo => 'Cultivo, pasto o potrero';
 
   @override
   String get operadorDetalleSuperficie => 'Superficie';

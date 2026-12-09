@@ -645,7 +645,7 @@ class _FilaDato extends StatelessWidget {
                   : Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        nombre,
+                        Flexible(child: nombre),
                         const SizedBox(width: EspaciadoCampo.m),
                         Expanded(child: dato),
                       ],

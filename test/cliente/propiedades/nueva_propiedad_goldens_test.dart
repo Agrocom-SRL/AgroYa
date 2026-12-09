@@ -86,6 +86,13 @@ Future<void> _comparar(String nombre) => expectLater(
   matchesGoldenFile('goldens/$nombre.png'),
 );
 
+// Se toca la caja del selector y no su centro: con el rótulo largo la etiqueta
+// ocupa dos líneas y el centro del campo cae sobre ella.
+final _selectorCultivo = find.descendant(
+  of: find.byKey(const ValueKey('propiedad-cultivo')),
+  matching: find.byType(InkWell),
+);
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUpAll(cargarFuentesPropiedades);
@@ -150,7 +157,7 @@ void main() {
     await _abrir(tester, datos: true);
     await tester.enterText(_campo('propiedad-nombre'), 'El Palmar');
     await tester.enterText(_campo('propiedad-hectareas'), '420');
-    await tester.tap(find.byKey(const ValueKey('propiedad-cultivo')));
+    await tester.tap(_selectorCultivo);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Soya').last);
     await tester.pumpAndSettle();
@@ -163,7 +170,7 @@ void main() {
   testWidgets('paso 2 eligiendo el cultivo', skip: saltar, (tester) async {
     await _abrir(tester, datos: true);
     await precargarFotos(tester);
-    await tester.tap(find.byKey(const ValueKey('propiedad-cultivo')));
+    await tester.tap(_selectorCultivo);
     await asentarPropiedades(tester);
     await _comparar('nueva_propiedad_paso2_cultivos_claro_360');
   });
@@ -199,7 +206,7 @@ void main() {
     await _abrir(tester, datos: true);
     await tester.enterText(_campo('propiedad-nombre'), 'El Palmar');
     await tester.enterText(_campo('propiedad-hectareas'), '420');
-    await tester.tap(find.byKey(const ValueKey('propiedad-cultivo')));
+    await tester.tap(_selectorCultivo);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Soya').last);
     await tester.pumpAndSettle();

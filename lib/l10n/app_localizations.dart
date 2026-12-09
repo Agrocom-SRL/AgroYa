@@ -559,7 +559,7 @@ abstract class AppLocalizations {
   /// No description provided for @nuevaPropiedadFaltaCultivo.
   ///
   /// In es, this message translates to:
-  /// **'Elige el cultivo.'**
+  /// **'Elige el cultivo, pasto o potrero.'**
   String get nuevaPropiedadFaltaCultivo;
 
   /// No description provided for @nuevaPropiedadSalirPregunta.
@@ -649,7 +649,7 @@ abstract class AppLocalizations {
   /// No description provided for @nuevaPropiedadCultivo.
   ///
   /// In es, this message translates to:
-  /// **'Cultivo'**
+  /// **'Cultivo, pasto o potrero'**
   String get nuevaPropiedadCultivo;
 
   /// No description provided for @nuevaPropiedadCultivoElegir.
@@ -661,7 +661,7 @@ abstract class AppLocalizations {
   /// No description provided for @nuevaPropiedadCultivoPregunta.
   ///
   /// In es, this message translates to:
-  /// **'¿Qué cultivo tiene?'**
+  /// **'¿Qué tiene: cultivo, pasto o potrero?'**
   String get nuevaPropiedadCultivoPregunta;
 
   /// No description provided for @nuevaPropiedadDepartamento.
@@ -2153,7 +2153,7 @@ abstract class AppLocalizations {
   /// No description provided for @cultivosVacioDetalle.
   ///
   /// In es, this message translates to:
-  /// **'Toca el botón + para asignarle un cultivo a una de tus propiedades.'**
+  /// **'Toca el botón + para asignarle un cultivo, pasto o potrero a una de tus propiedades.'**
   String get cultivosVacioDetalle;
 
   /// No description provided for @cultivosPropiedades.
@@ -2195,7 +2195,7 @@ abstract class AppLocalizations {
   /// No description provided for @cultivosSinPropiedadesDetalle.
   ///
   /// In es, this message translates to:
-  /// **'Agrega una propiedad en la pestaña Propiedades y vuelve aquí para asignarle un cultivo.'**
+  /// **'Agrega una propiedad en la pestaña Propiedades y vuelve aquí para asignarle un cultivo, pasto o potrero.'**
   String get cultivosSinPropiedadesDetalle;
 
   /// No description provided for @cultivosPropiedadSinCultivo.
@@ -2213,7 +2213,7 @@ abstract class AppLocalizations {
   /// No description provided for @cultivosEtiquetaCultivo.
   ///
   /// In es, this message translates to:
-  /// **'Cultivo'**
+  /// **'Cultivo, pasto o potrero'**
   String get cultivosEtiquetaCultivo;
 
   /// No description provided for @cultivosMarcadorCultivo.
@@ -3062,7 +3062,7 @@ abstract class AppLocalizations {
   /// No description provided for @solicitudesCultivo.
   ///
   /// In es, this message translates to:
-  /// **'Cultivo'**
+  /// **'Cultivo, pasto o potrero'**
   String get solicitudesCultivo;
 
   /// No description provided for @solicitudesDesde.
@@ -3174,7 +3174,7 @@ abstract class AppLocalizations {
   /// No description provided for @solicitarCultivo.
   ///
   /// In es, this message translates to:
-  /// **'Cultivo'**
+  /// **'Cultivo, pasto o potrero'**
   String get solicitarCultivo;
 
   /// No description provided for @solicitarProducto.
@@ -9512,7 +9512,7 @@ abstract class AppLocalizations {
   /// No description provided for @operadorDetalleCultivo.
   ///
   /// In es, this message translates to:
-  /// **'Cultivo'**
+  /// **'Cultivo, pasto o potrero'**
   String get operadorDetalleCultivo;
 
   /// No description provided for @operadorDetalleSuperficie.
