@@ -9,7 +9,7 @@ import '../../auth/cuenta/presentation/cambiar_contrasena_pantalla.dart'
 import '../../auth/cuenta/presentation/eliminar_cuenta_pantalla.dart';
 import '../../auth/cuenta/presentation/textos_cuenta_seguridad.dart';
 import '../../auth/cuenta/presentation/verificar_telefono_hoja.dart';
-import '../../ui/componentes/fila_accion_campo.dart';
+import '../../ui/componentes/componentes_campo.dart';
 import '../../soporte/domain/soporte.dart';
 import '../../soporte/presentation/ayuda_soporte_pantalla.dart';
 import '../../ui/paleta_campo.dart';
@@ -246,5 +246,112 @@ class BotonCerrarSesionPerfil extends StatelessWidget {
     // Por si quedó algo apilado sobre la navegación principal.
     Navigator.of(context).popUntil((ruta) => ruta.isFirst);
     alSalir();
+  }
+}
+
+/// El estado de la cuenta, igual para cliente y proveedor: la insignia de la
+/// cabecera del perfil. Cada app mapea el suyo a [EstadoCuentaPerfil].
+enum EstadoCuentaPerfil { aprobado, pendiente, suspendido, rechazado }
+
+class InsigniaEstadoPerfil extends StatelessWidget {
+  const InsigniaEstadoPerfil({required this.estado, super.key});
+
+  final EstadoCuentaPerfil estado;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final (icono, etiqueta) = switch (estado) {
+      EstadoCuentaPerfil.aprobado => (
+        Icons.verified_rounded,
+        t.perfilEstadoAprobado,
+      ),
+      EstadoCuentaPerfil.pendiente => (
+        Icons.hourglass_top_rounded,
+        t.perfilEstadoEnRevision,
+      ),
+      EstadoCuentaPerfil.rechazado => (
+        Icons.cancel_outlined,
+        t.perfilEstadoRechazado,
+      ),
+      EstadoCuentaPerfil.suspendido => (
+        Icons.pause_circle_outline_rounded,
+        t.perfilEstadoSuspendido,
+      ),
+    };
+    return InsigniaCabeceraCampo(
+      key: const Key('perfil-insignia-estado'),
+      intensa: estado == EstadoCuentaPerfil.aprobado,
+      icono: icono,
+      etiqueta: etiqueta,
+      etiquetaSemantica: t.uiEstado(etiqueta),
+    );
+  }
+}
+
+/// «Verificación»: la fila que lleva a subir lo que pide la aprobación
+/// (selfie y documento, o los documentos del proveedor). Mismo sitio, clave e
+/// ícono en las dos apps; el título y la pantalla son de cada una.
+class FilaVerificacionPerfil extends StatelessWidget {
+  const FilaVerificacionPerfil({
+    required this.titulo,
+    required this.detalle,
+    required this.alToque,
+    super.key,
+  });
+
+  final String titulo;
+  final String detalle;
+  final VoidCallback alToque;
+
+  @override
+  Widget build(BuildContext context) => FilaAjusteCampo(
+    clave: const Key('perfil-verificacion'),
+    icono: Icons.verified_user_outlined,
+    titulo: titulo,
+    detalle: detalle,
+    alToque: alToque,
+  );
+}
+
+/// «Calificaciones» del grupo «Actividad»: misma fila, ícono y rótulo en las
+/// dos apps; el detalle y la pantalla los pone cada una.
+class FilaCalificacionesPerfil extends StatelessWidget {
+  const FilaCalificacionesPerfil({
+    required this.detalle,
+    required this.alToque,
+    super.key,
+  });
+
+  final String detalle;
+  final VoidCallback alToque;
+
+  @override
+  Widget build(BuildContext context) => FilaAjusteCampo(
+    clave: const Key('perfil-calificaciones'),
+    icono: Icons.star_outline_rounded,
+    titulo: AppLocalizations.of(context).perfilUxCalificacionesTitulo,
+    detalle: detalle,
+    alToque: alToque,
+  );
+}
+
+/// «Mis datos»: la fila que abre la pantalla de datos de la cuenta; la
+/// pantalla es de cada app, la fila es la misma.
+class FilaMisDatosPerfil extends StatelessWidget {
+  const FilaMisDatosPerfil({required this.alToque, super.key});
+
+  final VoidCallback alToque;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    return FilaAjusteCampo(
+      clave: const Key('perfil-mis-datos'),
+      icono: Icons.person_outline_rounded,
+      titulo: t.misDatosFilaTitulo,
+      detalle: t.misDatosFilaDetalle,
+      alToque: alToque,
+    );
   }
 }

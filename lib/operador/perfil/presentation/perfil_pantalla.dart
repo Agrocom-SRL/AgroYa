@@ -193,27 +193,21 @@ class _Contenido extends StatelessWidget {
         .replaceAll('.', ',');
     final miCuenta = [
       if (context.read<MisDatosProveedorRepositorio?>() != null)
-        FilaAjusteCampo(
-          clave: const Key('perfil-mis-datos'),
-          icono: Icons.person_outline_rounded,
-          titulo: AppLocalizations.of(context).misDatosFilaTitulo,
-          detalle: AppLocalizations.of(context).misDatosFilaDetalle,
+        FilaMisDatosPerfil(
           alToque: () => Navigator.of(context).push(
             MaterialPageRoute<void>(
               builder: (_) => const MisDatosProveedorPantalla(),
             ),
           ),
         ),
-      ...SeccionesCuentaPerfil.filasMiCuenta(context),
       // Con cuenta real, la página que sube lo que falta para la
       // aprobación (en la demo, con el repositorio de demostración).
-      FilaAjusteCampo(
-        clave: const Key('perfil-documentos'),
-        icono: Icons.description_outlined,
+      FilaVerificacionPerfil(
         titulo: t.perfilVerificacionDocumentos,
         detalle: t.perfilR3DocumentosDetalle,
         alToque: () => cuenta_docs.abrirDocumentos(context),
       ),
+      ...SeccionesCuentaPerfil.filasMiCuenta(context),
     ];
     return FotoPerfilProveedor(
       urlInicial: p.fotoUrl,
@@ -246,7 +240,9 @@ class _Contenido extends StatelessWidget {
             ),
           ),
           SliverPadding(
-            padding: const EdgeInsets.all(EspaciadoCampo.l),
+            padding: EdgeInsets.all(
+              EspaciadoCampo.l,
+            ).copyWith(bottom: EspaciadoCampo.l + context.insetInferior),
             sliver: SliverList(
               delegate: SliverChildListDelegate(
                 EntradaCampo.escalonar([
@@ -301,10 +297,7 @@ class _Contenido extends StatelessWidget {
                   GrupoFilasCampo(
                     titulo: t.perfilGrupoActividad,
                     filas: [
-                      FilaAjusteCampo(
-                        clave: const Key('perfil-calificaciones'),
-                        icono: Icons.star_outline_rounded,
-                        titulo: t.perfilPilCalificaciones,
+                      FilaCalificacionesPerfil(
                         detalle: sinCalificaciones
                             ? t.perfilProveedorSinCalificaciones
                             : t.perfilPilCalificacionesDetalle(
@@ -417,33 +410,15 @@ class _InsigniaAprobacion extends StatelessWidget {
   final Proveedor proveedor;
 
   @override
-  Widget build(BuildContext context) {
-    final icono = switch (proveedor.aprobacion) {
-      EstadoAprobacion.aprobado => Icons.verified_rounded,
-      EstadoAprobacion.pendiente => Icons.hourglass_top_rounded,
-      EstadoAprobacion.suspendido => Icons.pause_circle_outline_rounded,
-      EstadoAprobacion.rechazado => Icons.cancel_outlined,
-    };
-    final l10n = AppLocalizations.of(context);
-    final etiqueta = _etiquetaAprobacion(l10n, proveedor.aprobacion);
-    return InsigniaCabeceraCampo(
-      key: const Key('perfil-insignia-aprobacion'),
-      intensa: proveedor.aprobacion.habilitado,
-      icono: icono,
-      etiqueta: etiqueta,
-      etiquetaSemantica: l10n.uiEstado(etiqueta),
-    );
-  }
+  Widget build(BuildContext context) => InsigniaEstadoPerfil(
+    estado: switch (proveedor.aprobacion) {
+      EstadoAprobacion.aprobado => EstadoCuentaPerfil.aprobado,
+      EstadoAprobacion.pendiente => EstadoCuentaPerfil.pendiente,
+      EstadoAprobacion.suspendido => EstadoCuentaPerfil.suspendido,
+      EstadoAprobacion.rechazado => EstadoCuentaPerfil.rechazado,
+    },
+  );
 }
-
-/// La misma etiqueta del estado que muestra el perfil del cliente.
-String _etiquetaAprobacion(AppLocalizations l10n, EstadoAprobacion e) =>
-    switch (e) {
-      EstadoAprobacion.aprobado => l10n.perfilEstadoAprobado,
-      EstadoAprobacion.pendiente => l10n.perfilEstadoEnRevision,
-      EstadoAprobacion.suspendido => l10n.perfilEstadoSuspendido,
-      EstadoAprobacion.rechazado => l10n.perfilEstadoRechazado,
-    };
 
 class _Metricas extends StatelessWidget {
   const _Metricas({required this.metricas});
@@ -474,3 +449,12 @@ class _Metricas extends StatelessWidget {
     );
   }
 }
+
+/// La misma etiqueta del estado que muestra el perfil del cliente.
+String _etiquetaAprobacion(AppLocalizations l10n, EstadoAprobacion e) =>
+    switch (e) {
+      EstadoAprobacion.aprobado => l10n.perfilEstadoAprobado,
+      EstadoAprobacion.pendiente => l10n.perfilEstadoEnRevision,
+      EstadoAprobacion.suspendido => l10n.perfilEstadoSuspendido,
+      EstadoAprobacion.rechazado => l10n.perfilEstadoRechazado,
+    };
