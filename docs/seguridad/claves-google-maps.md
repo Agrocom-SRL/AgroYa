@@ -24,6 +24,30 @@ Si falta, el placeholder queda vacío: el build no falla y los mapas muestran «
 
 En la consola de Google Cloud, cada clave se restringe a su plataforma y a los identificadores de la app: `com.agrocom.agroya.operador` y `com.agrocom.agroya.cliente` (bundle IDs en iOS; paquete y huella SHA-1 del certificado en Android), y solo a «Maps SDK for iOS» o «Maps SDK for Android».
 
+### Huellas de Android
+
+Huellas públicas para la **clave de Maps Android de producción** (las cuatro entradas: cada paquete con la huella de la clave de subida y con la de la clave de firma de Play, que es la que firma lo que instalan los usuarios):
+
+| Paquete | Certificado | SHA-1 |
+|---|---|---|
+| `com.agrocom.agroya.cliente` | Clave de subida (`upload`) | `42:DF:1A:1D:D7:6A:F7:C2:3F:39:B1:CE:0D:40:66:E7:79:A1:08:94` |
+| `com.agrocom.agroya.cliente` | Clave de firma de Play | Pendiente: se obtiene en Play Console › Integridad de la app › Firma de apps después del primer AAB |
+| `com.agrocom.agroya.operador` | Clave de subida (`upload`) | `42:DF:1A:1D:D7:6A:F7:C2:3F:39:B1:CE:0D:40:66:E7:79:A1:08:94` |
+| `com.agrocom.agroya.operador` | Clave de firma de Play | Pendiente: se obtiene en Play Console › Integridad de la app › Firma de apps después del primer AAB |
+
+La clave de subida es `agrocom-upload.jks`, alias `upload`, compartida por `cliente`, `operador` y Qr-access. Su SHA-256 es `56:19:50:3E:7E:21:6F:FF:B4:C1:2F:50:06:B1:43:CF:2B:CD:49:4A:89:6C:2F:4C:76:3F:AD:5E:E3:C3:D5:C6`.
+
+La clave de **desarrollo** (otra clave de Maps, nunca la de producción) admite la huella del keystore de debug (`~/.android/debug.keystore`): SHA-1 `5D:36:78:75:82:5C:2D:F9:DA:04:2A:B4:0D:62:8A:81:3F:01:8C:CE`. Esa huella nunca va en la clave de producción.
+
+Para comprobar las huellas de un keystore (pide la contraseña por la terminal; nunca la pongas en la línea de comandos):
+
+```bash
+keytool -list -v -keystore /Users/miguel/Documents/agrocom-upload.jks -alias upload
+keytool -list -v -keystore ~/.android/debug.keystore -alias androiddebugkey
+```
+
+Las huellas son públicas; las contraseñas no se documentan en ningún lado.
+
 ## En pruebas
 
 `flutter test` no puede mostrar una vista de plataforma: con `ConfiguracionMapa.conGoogle` en falso (lo es por defecto bajo `flutter test`) todos los mapas muestran la tarjeta «Mapa no disponible». Las pruebas de pantalla que tocan un pin o marcan un punto llaman al `alSeleccionar`, `alTocar` o `alMarcar` del mapa, el mismo camino que toma el toque sobre Google Maps.

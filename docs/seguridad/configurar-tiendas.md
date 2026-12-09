@@ -25,7 +25,29 @@ Las dos apps usan la **misma clave de subida**; Google guarda la clave de firma 
 3. **Si se pierde la clave**, no se pierden las apps: con Play App Signing, la clave de firma la guarda Google y la de subida se resetea por el soporte de Play Console (*App integrity → Request upload key reset*). El reset lleva días y mientras tanto no se pueden subir versiones.
 4. **Una clave para tres apps.** `cliente`, `operador` y Qr-access comparten esta clave de subida. Con Play App Signing es válido: cada app tiene su propia clave de firma en Google, y la de subida solo autentica al que sube. La consecuencia es que **rotarla (o perderla) afecta a las tres apps**: el reset se pide en cada una, y los secrets se actualizan en los dos repositorios.
 5. En **Play Console** crea las dos apps (`AgroYa` y `AgroYa Operador`) con los paquetes `com.agrocom.agroya.cliente` y `com.agrocom.agroya.operador`. Play App Signing viene activo en las apps nuevas: al subir el primer AAB (punto 7) Google registra la clave de subida.
-6. Huella para Google Maps y Firebase: `keytool -list -v -keystore /Users/miguel/Documents/agrocom-upload.jks -alias upload` da la SHA-1 de la clave de subida; la de la **clave de firma de cada app** está en Play Console → *Test and release → App integrity*. Agrega las dos a la restricción de la clave de Maps de Android (`docs/seguridad/claves-google-maps.md`) y a las apps Android de Firebase.
+6. **Huellas para Google Maps y Firebase.** Huellas públicas para la **clave de Maps Android de producción** (las cuatro entradas: cada paquete con la huella de la clave de subida y con la de la clave de firma de Play, que es la que firma lo que instalan los usuarios):
+
+   | Paquete | Certificado | SHA-1 |
+   |---|---|---|
+   | `com.agrocom.agroya.cliente` | Clave de subida (`upload`) | `42:DF:1A:1D:D7:6A:F7:C2:3F:39:B1:CE:0D:40:66:E7:79:A1:08:94` |
+   | `com.agrocom.agroya.cliente` | Clave de firma de Play | Pendiente: se obtiene en Play Console › Integridad de la app › Firma de apps después del primer AAB |
+   | `com.agrocom.agroya.operador` | Clave de subida (`upload`) | `42:DF:1A:1D:D7:6A:F7:C2:3F:39:B1:CE:0D:40:66:E7:79:A1:08:94` |
+   | `com.agrocom.agroya.operador` | Clave de firma de Play | Pendiente: se obtiene en Play Console › Integridad de la app › Firma de apps después del primer AAB |
+
+   La clave de subida es `agrocom-upload.jks`, alias `upload`, compartida por `cliente`, `operador` y Qr-access. Su SHA-256 es `56:19:50:3E:7E:21:6F:FF:B4:C1:2F:50:06:B1:43:CF:2B:CD:49:4A:89:6C:2F:4C:76:3F:AD:5E:E3:C3:D5:C6`.
+
+   La clave de **desarrollo** (otra clave de Maps, nunca la de producción) admite la huella del keystore de debug (`~/.android/debug.keystore`): SHA-1 `5D:36:78:75:82:5C:2D:F9:DA:04:2A:B4:0D:62:8A:81:3F:01:8C:CE`. Esa huella nunca va en la clave de producción.
+
+   Para comprobar las huellas de un keystore (pide la contraseña por la terminal; nunca la pongas en la línea de comandos):
+
+   ```bash
+   keytool -list -v -keystore /Users/miguel/Documents/agrocom-upload.jks -alias upload
+   keytool -list -v -keystore ~/.android/debug.keystore -alias androiddebugkey
+   ```
+
+   Las huellas son públicas; las contraseñas no se documentan en ningún lado.
+
+   Agrega estas huellas a la restricción de la clave de Maps de Android (`claves-google-maps.md`) y, la de firma de Play, a las apps Android de Firebase.
 
 ## 2. Play: cuentas de servicio con permisos mínimos
 
