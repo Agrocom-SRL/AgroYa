@@ -64,7 +64,7 @@ void main() {
     );
     await expectLater(
       selector.tomarSelfie(),
-      throwsA(isA<FileSystemException>()),
+      throwsA(isA<FotoNoProcesable>()),
     );
     expect(archivo.existsSync(), isFalse);
   });
