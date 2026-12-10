@@ -326,6 +326,12 @@ abstract final class MapeoSolicitud {
     if (bloque is! Map) return AccionesSolicitud.ninguna;
     return AccionesSolicitud(
       puedeRepublicar: bloque['puede_republicar'] == true,
+      puedeEditar: bloque['puede_editar'] == true,
+      camposEditables: {
+        if (bloque['campos_editables'] case final List l)
+          for (final c in l)
+            if (c is String) c,
+      },
     );
   }
 

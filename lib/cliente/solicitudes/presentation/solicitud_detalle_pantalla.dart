@@ -28,6 +28,7 @@ import '../domain/destino_cliente.dart';
 import 'abrir_solicitud.dart';
 import '../domain/solicitud.dart';
 import '../domain/solicitudes_repositorio.dart';
+import 'editar_solicitud_pantalla.dart';
 import 'republicar_solicitud.dart';
 import 'solicitud_detalle_cubit.dart';
 
@@ -452,6 +453,22 @@ class _Contenido extends StatelessWidget {
           s.estado.apoyo,
           style: TipografiaCampo.cuerpo.copyWith(color: paleta.textoSecundario),
         ),
+      if (s.acciones.puedeEditar) ...[
+        const SizedBox(height: EspaciadoCampo.l),
+        BotonSecundarioCampo(
+          key: const ValueKey('editar-solicitud'),
+          anchoCompleto: true,
+          texto: l10n.editarBoton,
+          icono: Icons.edit_outlined,
+          onPressed: estado.enCurso
+              ? null
+              : () async {
+                  final cubit = context.read<SolicitudDetalleCubit>();
+                  final editada = await abrirEditarSolicitud(context, s);
+                  if (editada != null) cubit.recargar();
+                },
+        ),
+      ],
       if (estado.fallo != null) ...[
         const SizedBox(height: EspaciadoCampo.l),
         Semantics(

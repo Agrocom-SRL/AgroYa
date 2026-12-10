@@ -114,13 +114,27 @@ class CalificacionDeSolicitud {
 /// (`acciones`). La app no lo deduce del estado: sin el bloque (servidor
 /// viejo) no se ofrece nada.
 class AccionesSolicitud {
-  const AccionesSolicitud({this.puedeRepublicar = false});
+  const AccionesSolicitud({
+    this.puedeRepublicar = false,
+    this.puedeEditar = false,
+    this.camposEditables = const {},
+  });
 
   /// Sin el bloque del servidor: no se ofrece ninguna acción.
   static const ninguna = AccionesSolicitud();
 
   /// Se puede volver a publicar (`POST /api/solicitudes/{id}/republicar`).
   final bool puedeRepublicar;
+
+  /// Se puede editar (`PATCH /api/solicitudes/{id}`, ADR 0065).
+  final bool puedeEditar;
+
+  /// Los campos del contrato que el servidor deja enviar al editar. La app
+  /// solo habilita lo que esta lista diga.
+  final Set<String> camposEditables;
+
+  /// El servidor deja editar [campo] (nombre del contrato).
+  bool edita(String campo) => puedeEditar && camposEditables.contains(campo);
 }
 
 class Solicitud {
@@ -257,6 +271,12 @@ class Solicitud {
   Solicitud copiarCon({
     EstadoSolicitud? estado,
     Decimal? precioHaPropuesto,
+    Decimal? hectareas,
+    String? cultivo,
+    String? producto,
+    DateTime? ventanaDesde,
+    DateTime? ventanaHasta,
+    String? observaciones,
     int? puntajeDelCliente,
     String? nombreProveedor,
     String? fotoProveedorUrl,
@@ -271,13 +291,13 @@ class Solicitud {
   }) => Solicitud(
     id: id,
     lote: lote,
-    hectareas: hectareas,
-    cultivo: cultivo,
-    producto: producto,
+    hectareas: hectareas ?? this.hectareas,
+    cultivo: cultivo ?? this.cultivo,
+    producto: producto ?? this.producto,
     tipoAplicacion: tipoAplicacion,
-    ventanaDesde: ventanaDesde,
-    ventanaHasta: ventanaHasta,
-    observaciones: observaciones,
+    ventanaDesde: ventanaDesde ?? this.ventanaDesde,
+    ventanaHasta: ventanaHasta ?? this.ventanaHasta,
+    observaciones: observaciones ?? this.observaciones,
     accesos: accesos,
     precioHaPropuesto: precioHaPropuesto ?? this.precioHaPropuesto,
     precioHaAcordado: precioHaAcordado,

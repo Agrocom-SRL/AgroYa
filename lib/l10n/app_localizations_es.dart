@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -8175,5 +8176,74 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String republicarErrorRegla(String motivo) {
     return 'No pudimos publicarla: $motivo. Corrígelo y vuelve a intentarlo; no se creará otra copia.';
+  }
+
+  @override
+  String get editarBoton => 'Editar solicitud';
+
+  @override
+  String get editarTitulo => 'Editar solicitud';
+
+  @override
+  String get editarGuardar => 'Guardar cambios';
+
+  @override
+  String get editarGuardando => 'Guardando…';
+
+  @override
+  String get editarCultivo => 'Cultivo';
+
+  @override
+  String get editarProducto => 'Producto a aplicar';
+
+  @override
+  String get editarObservaciones => 'Observaciones para los operadores';
+
+  @override
+  String get editarPrecio => 'Precio por hectárea';
+
+  @override
+  String get editarJustificacion => '¿Por qué este precio?';
+
+  @override
+  String get editarDesde => 'Desde';
+
+  @override
+  String get editarHasta => 'Hasta';
+
+  @override
+  String get editarHectareasInvalidas =>
+      'Escribe las hectáreas a fumigar, mayores que cero.';
+
+  @override
+  String get editarPrecioInvalido =>
+      'Escribe un precio por hectárea mayor que cero.';
+
+  @override
+  String get editarConfirmarTitulo => '¿Guardar los cambios?';
+
+  @override
+  String get editarConfirmarOfertas =>
+      'Los operadores que ya ofertaron verán el cambio. Si es de fondo, las ofertas recibidas se anularán y avisaremos a los operadores.';
+
+  @override
+  String get editarOfertasAnuladas =>
+      'Las ofertas recibidas se anularán y avisaremos a los operadores.';
+
+  @override
+  String get editarErrorNoPermitida =>
+      'Esta solicitud ya no se puede editar. Actualiza la pantalla para ver cómo está.';
+
+  @override
+  String get editarErrorNoEncontrada =>
+      'No encontramos esta solicitud o el terreno elegido. Puede haber cambiado.';
+
+  @override
+  String get editarErrorCuentaNoAprobada =>
+      'Tu cuenta no puede gestionar solicitudes por ahora. Revisa el estado de la verificación.';
+
+  @override
+  String editarErrorRegla(String motivo) {
+    return 'No pudimos guardar: $motivo. Corrígelo y vuelve a intentarlo.';
   }
 }

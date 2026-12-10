@@ -3,6 +3,41 @@ import 'package:decimal/decimal.dart';
 import 'resumen_solicitudes.dart';
 import 'solicitud.dart';
 
+/// Lo que el cliente cambió al editar; `null` es «no tocar». Las fechas son
+/// las de la ventana de trabajo. Solo se arma con campos que el servidor dejó
+/// editar (`acciones.campos_editables`).
+class CambiosSolicitud {
+  const CambiosSolicitud({
+    this.hectareas,
+    this.cultivo,
+    this.productoIndicado,
+    this.ventanaDesde,
+    this.ventanaHasta,
+    this.observaciones,
+    this.precioHa,
+    this.justificacionPrecio,
+  });
+
+  final Decimal? hectareas;
+  final String? cultivo;
+  final String? productoIndicado;
+  final DateTime? ventanaDesde;
+  final DateTime? ventanaHasta;
+  final String? observaciones;
+  final Decimal? precioHa;
+  final String? justificacionPrecio;
+
+  bool get vacio =>
+      hectareas == null &&
+      cultivo == null &&
+      productoIndicado == null &&
+      ventanaDesde == null &&
+      ventanaHasta == null &&
+      observaciones == null &&
+      precioHa == null &&
+      justificacionPrecio == null;
+}
+
 /// Solicitudes del cliente: las que negocia, las que se ejecutan y el
 /// historial. Online-first: el repositorio de red lee de la API y, sin
 /// conexión, muestra lo último que conoció (ADR 0009).
@@ -55,4 +90,11 @@ abstract interface class SolicitudesRepositorio {
   /// [OperacionRechazada] (`409 estado_no_permite_republicar`, `404`, `422`,
   /// `403 cuenta_no_aprobada`).
   Future<Solicitud> republicar(String id, {bool publicar = true});
+
+  /// Edita la solicitud (`PATCH /api/solicitudes/{id}`, ADR 0065 de la API):
+  /// solo viajan los campos de [cambios]. Devuelve la solicitud como quedó;
+  /// si el cambio cerró las ofertas, el servidor la deja en `abierta` y avisa
+  /// a los operadores. Falla con [OperacionRechazada] (`409
+  /// estado_no_permite_edicion`, `404`, `422`, `403`).
+  Future<Solicitud> editar(String id, CambiosSolicitud cambios);
 }

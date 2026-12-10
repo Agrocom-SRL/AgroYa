@@ -4,6 +4,7 @@ import '../../../nucleo/marketplace/dominio/dominio.dart';
 import '../../../nucleo/marketplace/precio/justificacion_precio.dart';
 import '../../red/cliente_http.dart';
 import '../../red/fuente_solicitudes.dart';
+import '../../red/mapeo_solicitud.dart';
 import '../domain/resumen_solicitudes.dart';
 import '../domain/solicitud.dart';
 import '../domain/solicitudes_repositorio.dart';
@@ -76,6 +77,34 @@ class SolicitudesRed implements SolicitudesRepositorio {
       datos: {'motivo': motivo.trim()},
     );
     await _fuente.invalidar();
+  }
+
+  @override
+  Future<Solicitud> editar(String id, CambiosSolicitud c) async {
+    final r = await _http.parchar(
+      '/api/solicitudes/$id',
+      datos: {
+        if (c.hectareas != null) 'hectareas_solicitadas': '${c.hectareas}',
+        if (c.cultivo != null) 'cultivo': c.cultivo!.trim(),
+        if (c.productoIndicado != null)
+          'producto_indicado': c.productoIndicado!.trim(),
+        if (c.ventanaDesde != null)
+          'ventana_desde': MapeoSolicitud.diaApi(c.ventanaDesde!),
+        if (c.ventanaHasta != null)
+          'ventana_hasta': MapeoSolicitud.diaApi(c.ventanaHasta!),
+        if (c.observaciones != null) 'observaciones': c.observaciones!.trim(),
+        if (c.precioHa != null) 'precio_ha_propuesto': '${c.precioHa}',
+        if (c.justificacionPrecio != null)
+          'justificacion_precio': c.justificacionPrecio!.trim(),
+      },
+    );
+    final editada = r['solicitud'];
+    if (editada is! Map) {
+      throw const OperacionRechazada('No pudimos guardar los cambios.');
+    }
+    final solicitud = await _fuente.armar(Map<String, dynamic>.from(editada));
+    await _fuente.invalidar();
+    return solicitud;
   }
 
   @override

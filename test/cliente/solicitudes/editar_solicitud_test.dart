@@ -1,0 +1,257 @@
+// Editar una solicitud (ADR 0038, ADR 0065 de la API): el botón y los campos
+// salen solo de `acciones`, el PATCH lleva solo lo cambiado y cada error tiene
+// su mensaje.
+
+import 'package:agroya/cliente/red/mapeo_solicitud.dart';
+import 'package:agroya/cliente/solicitudes/data/solicitudes_red.dart';
+import 'package:agroya/cliente/solicitudes/domain/solicitud.dart';
+import 'package:agroya/cliente/solicitudes/domain/solicitudes_repositorio.dart';
+import 'package:agroya/cliente/solicitudes/presentation/editar_solicitud_cubit.dart';
+import 'package:agroya/cliente/solicitudes/presentation/editar_solicitud_pantalla.dart';
+import 'package:agroya/l10n/app_localizations.dart';
+import 'package:agroya/nucleo/flavor.dart';
+import 'package:agroya/nucleo/marketplace/dominio/dominio.dart';
+import 'package:agroya/nucleo/ui/paleta_campo.dart';
+import 'package:agroya/nucleo/ui/tema_campo.dart';
+import 'package:decimal/decimal.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../red/dobles_red.dart';
+
+Solicitud _solicitud({
+  String estado = 'abierta',
+  bool puede = true,
+  List<String> campos = const [
+    'hectareas_solicitadas',
+    'observaciones',
+    'precio_ha_propuesto',
+  ],
+}) => MapeoSolicitud.solicitud({
+  ...solicitudJson(id: 7, estado: estado),
+  'acciones': {
+    'puede_republicar': false,
+    'puede_editar': puede,
+    'campos_editables': campos,
+  },
+});
+
+class _Repo extends Fake implements SolicitudesRepositorio {
+  _Repo(this.resultado);
+  final Future<Solicitud> Function() resultado;
+  CambiosSolicitud? recibido;
+
+  @override
+  Future<Solicitud> editar(String id, CambiosSolicitud cambios) {
+    recibido = cambios;
+    return resultado();
+  }
+}
+
+Future<_Repo> _abrir(
+  WidgetTester tester,
+  Solicitud s, {
+  Future<Solicitud> Function()? resultado,
+}) async {
+  final repo = _Repo(resultado ?? () async => s);
+  await tester.pumpWidget(
+    MaterialApp(
+      locale: const Locale('es'),
+      theme: AgrocomThemeCampo.construir(
+        modo: ModoVisualCampo.claro,
+        flavor: Flavor.cliente,
+      ),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: RepositoryProvider<SolicitudesRepositorio>.value(
+        value: repo,
+        child: EditarSolicitudPantalla(solicitud: s),
+      ),
+    ),
+  );
+  return repo;
+}
+
+void main() {
+  group('mapeo de acciones', () {
+    test('lee puede_editar y campos_editables', () {
+      final s = _solicitud();
+      expect(s.acciones.puedeEditar, isTrue);
+      expect(s.acciones.edita('observaciones'), isTrue);
+      expect(s.acciones.edita('cultivo'), isFalse);
+    });
+
+    test('sin el bloque no se edita nada', () {
+      final s = MapeoSolicitud.solicitud(solicitudJson(id: 7));
+      expect(s.acciones.puedeEditar, isFalse);
+      expect(s.acciones.edita('observaciones'), isFalse);
+    });
+  });
+
+  group('SolicitudesRed.editar', () {
+    test('PATCH solo con lo cambiado', () async {
+      final red = EntornoRed();
+      red.servidor.responder(
+        'PATCH',
+        '/api/solicitudes/7',
+        cuerpo: {'solicitud': solicitudJson(id: 7, estado: 'abierta')},
+      );
+      red.servidor.responder(
+        'GET',
+        '/api/solicitudes',
+        cuerpo: {'solicitudes': <Object>[], 'paginas': 1},
+      );
+      final s = await SolicitudesRed(red.http, red.fuente).editar(
+        '7',
+        CambiosSolicitud(
+          hectareas: Decimal.parse('60'),
+          observaciones: ' Portón azul ',
+        ),
+      );
+      expect(s.id, '7');
+      expect(red.servidor.de('PATCH', '/api/solicitudes/7').single.cuerpo, {
+        'hectareas_solicitadas': '60',
+        'observaciones': 'Portón azul',
+      });
+    });
+
+    for (final (codigo, cuerpo, esperado) in [
+      (409, {'codigo': 'estado_no_permite_edicion'}, FalloEdicion.noPermitida),
+      (404, <String, Object>{}, FalloEdicion.noEncontrada),
+      (403, <String, Object>{}, FalloEdicion.cuentaNoAprobada),
+      (422, {'message': 'Fecha vencida.'}, FalloEdicion.regla),
+    ]) {
+      test('el $codigo se traduce a $esperado', () async {
+        final red = EntornoRed();
+        red.servidor.responder(
+          'PATCH',
+          '/api/solicitudes/7',
+          codigo: codigo,
+          cuerpo: cuerpo,
+        );
+        await expectLater(
+          SolicitudesRed(
+            red.http,
+            red.fuente,
+          ).editar('7', const CambiosSolicitud(observaciones: 'x')),
+          throwsA(
+            isA<OperacionRechazada>().having(
+              (e) => falloDeEditar(e),
+              'fallo',
+              esperado,
+            ),
+          ),
+        );
+      });
+    }
+  });
+
+  group('EditarSolicitudCubit', () {
+    test('con ofertas que se cierran informa ofertasAnuladas', () async {
+      final antes = _solicitud(estado: 'con_ofertas');
+      final cubit = EditarSolicitudCubit(
+        _Repo(() async => _solicitud(estado: 'abierta')),
+        antes,
+      );
+      await cubit.guardar(const CambiosSolicitud(observaciones: 'x'));
+      expect(cubit.state.editada, isNotNull);
+      expect(cubit.state.ofertasAnuladas, isTrue);
+    });
+
+    test('un cambio menor deja las ofertas', () async {
+      final antes = _solicitud(estado: 'con_ofertas');
+      final cubit = EditarSolicitudCubit(_Repo(() async => antes), antes);
+      await cubit.guardar(const CambiosSolicitud(observaciones: 'x'));
+      expect(cubit.state.ofertasAnuladas, isFalse);
+    });
+
+    test('un rechazo queda como fallo con su mensaje', () async {
+      final cubit = EditarSolicitudCubit(
+        _Repo(() async => throw const OperacionRechazada('No.', codigo: 422)),
+        _solicitud(),
+      );
+      await cubit.guardar(const CambiosSolicitud(observaciones: 'x'));
+      expect(cubit.state.fallo, FalloEdicion.regla);
+      expect(cubit.state.mensaje, 'No.');
+    });
+
+    test('sin conexión', () async {
+      final cubit = EditarSolicitudCubit(
+        _Repo(() async => throw const SinConexion()),
+        _solicitud(),
+      );
+      await cubit.guardar(const CambiosSolicitud(observaciones: 'x'));
+      expect(cubit.state.fallo, FalloEdicion.sinConexion);
+    });
+  });
+
+  group('formulario', () {
+    testWidgets('muestra solo los campos editables', (tester) async {
+      await _abrir(tester, _solicitud());
+      expect(find.byKey(const ValueKey('editar-hectareas')), findsOneWidget);
+      expect(find.byKey(const ValueKey('editar-precio')), findsOneWidget);
+      expect(find.byKey(const ValueKey('editar-cultivo')), findsNothing);
+      expect(find.byKey(const ValueKey('editar-producto')), findsNothing);
+    });
+
+    testWidgets('sin puede_editar avisa y no ofrece campos', (tester) async {
+      await _abrir(tester, _solicitud(puede: false, campos: const []));
+      expect(find.byKey(const ValueKey('editar-sin-permiso')), findsOneWidget);
+      expect(find.byKey(const ValueKey('editar-hectareas')), findsNothing);
+    });
+
+    testWidgets('guarda solo lo cambiado', (tester) async {
+      final repo = await _abrir(tester, _solicitud());
+      await tester.enterText(
+        find.descendant(
+          of: find.byKey(const ValueKey('editar-observaciones')),
+          matching: find.byType(TextFormField),
+        ),
+        'Portón azul',
+      );
+      await tester.tap(find.byKey(const ValueKey('editar-guardar')));
+      await tester.pumpAndSettle();
+      expect(repo.recibido?.observaciones, 'Portón azul');
+      expect(repo.recibido?.hectareas, isNull);
+      expect(repo.recibido?.precioHa, isNull);
+    });
+
+    testWidgets('con ofertas pide confirmar y avisa', (tester) async {
+      final s = _solicitud(estado: 'con_ofertas');
+      final repo = await _abrir(tester, s);
+      expect(find.byKey(const ValueKey('editar-aviso-ofertas')), findsOne);
+      await tester.enterText(
+        find.descendant(
+          of: find.byKey(const ValueKey('editar-observaciones')),
+          matching: find.byType(TextFormField),
+        ),
+        'Otro',
+      );
+      await tester.tap(find.byKey(const ValueKey('editar-guardar')));
+      await tester.pumpAndSettle();
+      expect(repo.recibido, isNull);
+      await tester.tap(find.byKey(const ValueKey('confirmar-editar')));
+      await tester.pumpAndSettle();
+      expect(repo.recibido?.observaciones, 'Otro');
+    });
+
+    testWidgets('un error se dice en pantalla', (tester) async {
+      await _abrir(
+        tester,
+        _solicitud(),
+        resultado: () async => throw const OperacionRechazada('x', codigo: 409),
+      );
+      await tester.enterText(
+        find.descendant(
+          of: find.byKey(const ValueKey('editar-observaciones')),
+          matching: find.byType(TextFormField),
+        ),
+        'Otro',
+      );
+      await tester.tap(find.byKey(const ValueKey('editar-guardar')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('editar-error')), findsOneWidget);
+    });
+  });
+}
