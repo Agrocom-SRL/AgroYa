@@ -846,8 +846,9 @@ class _FranjaFiltros extends StatelessWidget {
     // el chip se ve chico, pero su área de toque es la del operador.
     final altoFila = math.max(
       alto,
-      MediaQuery.textScalerOf(context)
-                  .scale(TipografiaCampo.etiquetaCampo.fontSize!) *
+      MediaQuery.textScalerOf(
+                context,
+              ).scale(TipografiaCampo.etiquetaCampo.fontSize!) *
               1.5 +
           EspaciadoCampo.xs * 2,
     );
