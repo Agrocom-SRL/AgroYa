@@ -1,6 +1,6 @@
-import 'package:agroya/cliente/cuenta/estado/data/mapeo_estado_cuenta.dart';
-import 'package:agroya/cliente/cuenta/estado/domain/estado_cuenta.dart';
-import 'package:agroya/cliente/cuenta/estado/presentation/estado_cuenta_cubit.dart';
+import 'package:agroya/nucleo/cuenta/estado/data/mapeo_estado_cuenta.dart';
+import 'package:agroya/nucleo/cuenta/estado/domain/estado_cuenta.dart';
+import 'package:agroya/nucleo/cuenta/estado/presentation/estado_cuenta_cubit.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 class _Repo implements EstadoCuentaRepositorio {

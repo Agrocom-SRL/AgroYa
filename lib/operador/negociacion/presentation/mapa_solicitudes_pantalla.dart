@@ -16,6 +16,10 @@ import 'package:agroya/nucleo/marketplace/dominio/dominio.dart';
 import 'package:agroya/nucleo/marketplace/ui/boton_principal_marketplace.dart';
 import 'package:agroya/nucleo/marketplace/ui/mapa_con_hoja_campo.dart';
 import 'package:agroya/nucleo/marketplace/ui/marketplace_ui.dart';
+import 'package:agroya/nucleo/cuenta/estado/domain/estado_cuenta.dart';
+import 'package:agroya/nucleo/cuenta/estado/presentation/aviso_cuenta_en_espera.dart';
+import 'package:agroya/nucleo/cuenta/estado/presentation/estado_cuenta_cubit.dart';
+import 'package:agroya/operador/negociacion/presentation/mercado_en_espera.dart';
 import 'package:agroya/operador/cuenta/domain/cuenta_proveedor.dart';
 import 'package:agroya/operador/cuenta/presentation/disponibilidad_cubit.dart';
 import 'package:agroya/operador/perfil/domain/perfil_repositorio.dart';
@@ -50,7 +54,16 @@ import 'package:agroya/operador/negociacion/presentation/solicitud_detalle_panta
 /// El mercado es en línea: es una competencia entre operadores y sin red no hay
 /// nada que ver ni que ofertar (ADR 0016).
 class MapaSolicitudesPantalla extends StatelessWidget {
-  const MapaSolicitudesPantalla({this.reloj, this.alVerPerfil, super.key});
+  const MapaSolicitudesPantalla({
+    this.reloj,
+    this.alVerPerfil,
+    this.estadoCuenta,
+    super.key,
+  });
+
+  /// Lo que el servidor dice de la cuenta (en espera, documentos); nulo en
+  /// pruebas mínimas.
+  final EstadoCuentaCubit? estadoCuenta;
 
   /// Abre el perfil del operador (toque en el avatar del saludo); sin él, el
   /// avatar es solo decorativo.
@@ -81,7 +94,11 @@ class MapaSolicitudesPantalla extends StatelessWidget {
       child: Builder(
         builder: (context) => RefrescoPorBus(
           alRefrescar: context.read<MapaSolicitudesCubit>().refrescar,
-          child: MapaSolicitudesVista(reloj: reloj, alVerPerfil: alVerPerfil),
+          child: MapaSolicitudesVista(
+            reloj: reloj,
+            alVerPerfil: alVerPerfil,
+            estadoCuenta: estadoCuenta,
+          ),
         ),
       ),
     );
@@ -89,8 +106,14 @@ class MapaSolicitudesPantalla extends StatelessWidget {
 }
 
 class MapaSolicitudesVista extends StatefulWidget {
-  const MapaSolicitudesVista({this.reloj, this.alVerPerfil, super.key});
+  const MapaSolicitudesVista({
+    this.reloj,
+    this.alVerPerfil,
+    this.estadoCuenta,
+    super.key,
+  });
 
+  final EstadoCuentaCubit? estadoCuenta;
   final DateTime Function()? reloj;
   final VoidCallback? alVerPerfil;
 
@@ -168,46 +191,98 @@ class _MapaSolicitudesVistaState extends State<MapaSolicitudesVista> {
       value: paleta.brillo == Brightness.dark
           ? SystemUiOverlayStyle.light
           : SystemUiOverlayStyle.dark,
-      child: BlocBuilder<MapaSolicitudesCubit, MapaSolicitudesEstado>(
-        builder: (context, estado) {
-          final sinRed = estado.estado == EstadoMapa.sinRed;
-          return ColoredBox(
-            color: paleta.fondo,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                if (sinRed)
-                  BannerSinSenalCampo(
-                    mensaje: l10n.proveedorNegociacionLasSolicitudesLasOfertas,
-                  ),
-                Expanded(
-                  // Bajo el banner de red, la barra de estado ya está cubierta.
-                  child: MediaQuery.removePadding(
-                    context: context,
-                    removeTop: sinRed,
-                    child: _MapaConLista(
-                      key: const ValueKey('mercado-mapa'),
-                      estado: estado,
-                      visibles: _visibles(estado.solicitudes),
-                      ahora: _ahora,
-                      filtros: _filtros(estado),
-                      saludo: _Saludo(
-                        ahora: _ahora,
-                        alVerPerfil: widget.alVerPerfil,
-                      ),
-                      miUbicacion: _miUbicacion,
-                      alUbicar: (p) => setState(() => _miUbicacion = p),
-                      alAbrir: _abrirDetalle,
+      child: _ConEstadoCuenta(
+        cubit: widget.estadoCuenta,
+        builder: (context, servidor) =>
+            BlocBuilder<MapaSolicitudesCubit, MapaSolicitudesEstado>(
+              builder: (context, estado) {
+                // La cuenta en espera no ve solicitudes nuevas: el motivo y el
+                // acceso a los documentos van en lugar de la lista.
+                if (!servidor.recibeSolicitudes ||
+                    estado.estado == EstadoMapa.enEspera) {
+                  return MercadoEnEspera(
+                    estado: EstadoCuenta(
+                      enEspera: true,
+                      motivoEspera:
+                          servidor.motivoEspera ?? estado.motivoEspera,
+                      documentosFaltantes: servidor.documentosFaltantes,
+                      puedePublicar: false,
+                      recibeSolicitudes: false,
                     ),
+                    alVolver: widget.estadoCuenta?.cargar,
+                  );
+                }
+                final sinRed = estado.estado == EstadoMapa.sinRed;
+                return ColoredBox(
+                  color: paleta.fondo,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      if (servidor.faltanDocumentos)
+                        SafeArea(
+                          bottom: false,
+                          child: Padding(
+                            padding: const EdgeInsets.all(EspaciadoCampo.m),
+                            child: AvisoCuentaEnEspera(
+                              estado: servidor,
+                              paraOperador: true,
+                              accion: AccesoSubirDocumentosOperador(
+                                alVolver: widget.estadoCuenta?.cargar,
+                              ),
+                            ),
+                          ),
+                        ),
+                      if (sinRed)
+                        BannerSinSenalCampo(
+                          mensaje:
+                              l10n.proveedorNegociacionLasSolicitudesLasOfertas,
+                        ),
+                      Expanded(
+                        // Bajo el banner de red, la barra de estado ya está cubierta.
+                        child: MediaQuery.removePadding(
+                          context: context,
+                          removeTop: sinRed,
+                          child: _MapaConLista(
+                            key: const ValueKey('mercado-mapa'),
+                            estado: estado,
+                            visibles: _visibles(estado.solicitudes),
+                            ahora: _ahora,
+                            filtros: _filtros(estado),
+                            saludo: _Saludo(
+                              ahora: _ahora,
+                              alVerPerfil: widget.alVerPerfil,
+                            ),
+                            miUbicacion: _miUbicacion,
+                            alUbicar: (p) => setState(() => _miUbicacion = p),
+                            alAbrir: _abrirDetalle,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
-                ),
-              ],
+                );
+              },
             ),
-          );
-        },
       ),
     );
   }
+}
+
+/// Entrega el estado de la cuenta del servidor; sin cubit (pruebas mínimas),
+/// no bloquea nada.
+class _ConEstadoCuenta extends StatelessWidget {
+  const _ConEstadoCuenta({required this.cubit, required this.builder});
+
+  final EstadoCuentaCubit? cubit;
+  final Widget Function(BuildContext, EstadoCuenta) builder;
+
+  @override
+  Widget build(BuildContext context) => cubit == null
+      ? builder(context, EstadoCuenta.sinDato)
+      : BlocBuilder<EstadoCuentaCubit, EstadoCuenta>(
+          bloc: cubit,
+          builder: builder,
+        );
 }
 
 /// El mapa con un pin de precio por solicitud y las tarjetas en la hoja de
@@ -576,6 +651,8 @@ class _Cuerpo extends StatelessWidget {
               estado.mensaje ?? l10n.proveedorNegociacionIntentaNuevoMomento,
           onReintentar: cubit.cargar,
         );
+      case EstadoMapa.enEspera:
+        return const SizedBox.shrink();
       case EstadoMapa.listo:
         if (visibles.isEmpty) {
           final hay =
@@ -769,9 +846,8 @@ class _FranjaFiltros extends StatelessWidget {
     // el chip se ve chico, pero su área de toque es la del operador.
     final altoFila = math.max(
       alto,
-      MediaQuery.textScalerOf(
-                context,
-              ).scale(TipografiaCampo.etiquetaCampo.fontSize!) *
+      MediaQuery.textScalerOf(context)
+                  .scale(TipografiaCampo.etiquetaCampo.fontSize!) *
               1.5 +
           EspaciadoCampo.xs * 2,
     );

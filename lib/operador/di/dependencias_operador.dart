@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 
 import '../../nucleo/conectividad/data/conectividad_falsa.dart';
 import '../../nucleo/conectividad/domain/conectividad_servicio.dart';
+
 import 'package:agroya/operador/demo/almacen_demo_proveedor.dart';
 import 'package:agroya/operador/di/dependencias_proveedor.dart';
 
@@ -14,15 +15,20 @@ class DependenciasOperador {
     ConectividadServicio? conectividad,
   }) : conectividad = conectividad ?? ConectividadFalsa();
 
+  /// [usuarioDemo] `demo.espera` entra con la cuenta en espera (ADR 0040).
   /// [almacen] permite fijar los datos (y su reloj) desde una prueba.
   factory DependenciasOperador.demo({
     AlmacenDemoProveedor? almacen,
     DependenciasProveedor? proveedor,
     ConectividadServicio? conectividad,
+    String? usuarioDemo,
   }) => DependenciasOperador(
     proveedor:
         proveedor ??
-        DependenciasProveedor.demo(almacen ?? AlmacenDemoProveedor()),
+        DependenciasProveedor.demo(
+          almacen ?? AlmacenDemoProveedor(),
+          usuarioDemo: usuarioDemo,
+        ),
     conectividad: conectividad,
   );
 

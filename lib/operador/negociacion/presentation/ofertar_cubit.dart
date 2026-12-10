@@ -72,7 +72,19 @@ class OfertarCubit extends Cubit<OfertarEstado> {
     } on OperacionRechazada catch (e) {
       // Una respuesta del servidor cierra el intento: el próximo es nuevo.
       _clave = null;
-      emit(OfertarEstado(estado: FaseOferta.fallo, mensaje: e.mensaje));
+      emit(OfertarEstado(estado: FaseOferta.fallo, mensaje: _mensajeDe(e)));
     }
+  }
+
+  /// `403 cuenta_en_espera`: el motivo del administrador con el texto de la
+  /// app, no un error genérico.
+  String _mensajeDe(OperacionRechazada e) {
+    if (e.motivo != 'cuenta_en_espera') return e.mensaje;
+    final motivo = e.detalle?['motivo'];
+    final texto = motivo is String ? motivo.trim() : '';
+    return [
+      '${_l10n.cuentaEsperaTitulo}.',
+      if (texto.isNotEmpty) _l10n.cuentaEsperaMotivo(texto),
+    ].join(' ');
   }
 }

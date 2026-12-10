@@ -7,7 +7,8 @@ import 'package:agroya/operador/negociacion/domain/avisador_solicitudes.dart';
 import 'package:agroya/operador/negociacion/domain/negociacion.dart';
 import 'package:agroya/operador/negociacion/domain/negociacion_repositorios.dart';
 
-enum EstadoMapa { cargando, listo, sinRed, error }
+/// [enEspera]: el servidor respondió `403 cuenta_en_espera` (ADR 0066).
+enum EstadoMapa { cargando, listo, sinRed, error, enEspera }
 
 class MapaSolicitudesEstado {
   const MapaSolicitudesEstado({
@@ -16,6 +17,7 @@ class MapaSolicitudesEstado {
     this.solicitudes = const [],
     this.seleccionada,
     this.mensaje,
+    this.motivoEspera,
     this.hayMas = false,
     this.cargandoMas = false,
   });
@@ -27,6 +29,9 @@ class MapaSolicitudesEstado {
   /// La solicitud resaltada en el mapa y la lista.
   final int? seleccionada;
   final String? mensaje;
+
+  /// Lo que escribió el administrador en el `403 cuenta_en_espera`.
+  final String? motivoEspera;
   final bool hayMas;
   final bool cargandoMas;
 
@@ -36,6 +41,7 @@ class MapaSolicitudesEstado {
     List<SolicitudAbierta>? solicitudes,
     int? Function()? seleccionada,
     String? Function()? mensaje,
+    String? Function()? motivoEspera,
     bool? hayMas,
     bool? cargandoMas,
   }) => MapaSolicitudesEstado(
@@ -44,6 +50,7 @@ class MapaSolicitudesEstado {
     solicitudes: solicitudes ?? this.solicitudes,
     seleccionada: seleccionada != null ? seleccionada() : this.seleccionada,
     mensaje: mensaje != null ? mensaje() : this.mensaje,
+    motivoEspera: motivoEspera != null ? motivoEspera() : this.motivoEspera,
     hayMas: hayMas ?? this.hayMas,
     cargandoMas: cargandoMas ?? this.cargandoMas,
   );
@@ -136,7 +143,18 @@ class MapaSolicitudesCubit extends Cubit<MapaSolicitudesEstado> {
     } on SinConexion {
       if (!isClosed) emit(state.copiarCon(estado: EstadoMapa.sinRed));
     } on OperacionRechazada catch (e) {
-      if (!isClosed) {
+      if (isClosed) return;
+      if (e.motivo == 'cuenta_en_espera') {
+        final motivo = e.detalle?['motivo'];
+        emit(
+          state.copiarCon(
+            estado: EstadoMapa.enEspera,
+            motivoEspera: () => motivo is String && motivo.trim().isNotEmpty
+                ? motivo.trim()
+                : null,
+          ),
+        );
+      } else {
         emit(
           state.copiarCon(estado: EstadoMapa.error, mensaje: () => e.mensaje),
         );

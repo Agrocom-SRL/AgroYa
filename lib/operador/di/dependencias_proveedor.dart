@@ -1,3 +1,6 @@
+import 'package:agroya/nucleo/cuenta/estado/data/mapeo_estado_cuenta.dart';
+import 'package:agroya/nucleo/cuenta/estado/domain/estado_cuenta.dart';
+
 import '../cuenta/data/mis_datos_demo.dart';
 import '../cuenta/data/mis_datos_red.dart';
 import '../cuenta/domain/mis_datos_repositorio.dart';
@@ -76,6 +79,7 @@ class DependenciasProveedor {
     this.contrasena,
     this.datosPersonales,
     this.misDatos,
+    this.estadoCuenta,
     this.soporte,
     this.reclamos,
     this.moderacion,
@@ -95,6 +99,7 @@ class DependenciasProveedor {
     DependenciasContratos? contratos,
     SelectorImagen? selectorImagen,
     PreparadorFoto? preparadorFoto,
+    String? usuarioDemo,
   }) => DependenciasProveedor(
     negociacion: negociacion ?? DependenciasNegociacion.demo(),
     contratos: contratos ?? DependenciasContratos.demo(),
@@ -106,6 +111,7 @@ class DependenciasProveedor {
     reclamos: ReclamosDemo(lado: LadoReclamo.proveedor),
     moderacion: ModeracionDemo(),
     misDatos: MisDatosProveedorDemo(),
+    estadoCuenta: EstadoCuentaDemo(usuarioActual: () => usuarioDemo),
     datosPersonales: DatosPersonalesDemo(
       const DatosPersonales(
         nombre: 'Mamani Agroservicios',
@@ -139,6 +145,7 @@ class DependenciasProveedor {
     perfil: PerfilRed(http),
     fotoPerfil: FotoPerfilRed(http),
     misDatos: MisDatosProveedorRed(http),
+    estadoCuenta: EstadoCuentaRed(() => http.obtener('/api/cuenta/mis-datos')),
     datosPersonales: const DatosPersonalesRed(),
     contrasena: ContrasenaRed(http),
     soporte: SoporteRed(http),
@@ -186,6 +193,9 @@ class DependenciasProveedor {
   /// «Mis datos»: los datos propios en solo lectura; sin él, el Perfil no
   /// ofrece la fila.
   final MisDatosProveedorRepositorio? misDatos;
+
+  /// Estado de la cuenta que dicta el servidor (cuenta en espera, ADR 0040).
+  final EstadoCuentaRepositorio? estadoCuenta;
 
   /// Elige y comprime las fotos que se suben (perfil).
   final PreparadorFoto preparadorFoto;
@@ -236,6 +246,8 @@ class DependenciasProveedor {
       RepositoryProvider<ReclamosRepositorio>.value(value: reclamos!),
     if (moderacion != null)
       RepositoryProvider<ModeracionRepositorio>.value(value: moderacion!),
+    if (estadoCuenta != null)
+      RepositoryProvider<EstadoCuentaRepositorio>.value(value: estadoCuenta!),
     if (misDatos != null)
       RepositoryProvider<MisDatosProveedorRepositorio>.value(value: misDatos!),
     if (datosPersonales != null)

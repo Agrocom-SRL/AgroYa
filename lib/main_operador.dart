@@ -30,7 +30,13 @@ Future<void> main() async {
   await ConfiguracionMapa.detectarClaveGoogle();
 
   if (modoDemo) {
-    runApp(AppOperadorDemo(dependencias: DependenciasOperador.demo()));
+    runApp(
+      AppOperadorDemo(
+        dependencias: DependenciasOperador.demo(
+          usuarioDemo: const String.fromEnvironment('USUARIO_DEMO'),
+        ),
+      ),
+    );
     return;
   }
 
