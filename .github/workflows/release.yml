@@ -242,11 +242,10 @@ jobs:
           java-version: "17"
 
       - name: Setup Flutter
-        uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        uses: ./.github/actions/instalar-flutter
         with:
           flutter-version-file: .fvmrc
-          channel: stable
-          cache: false
+          cache: 'false'
 
       # ruby/setup-ruby y no el Ruby del runner: el lockfile fija la versión de
       # Ruby y la imagen trae otra (y otra distinta en macOS). La acción no
@@ -405,11 +404,10 @@ jobs:
           xcodebuild -version
 
       - name: Setup Flutter
-        uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        uses: ./.github/actions/instalar-flutter
         with:
           flutter-version-file: .fvmrc
-          channel: stable
-          cache: false
+          cache: 'false'
 
       - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
         with:
