@@ -1,12 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../../nucleo/auth/cuenta/domain/cuenta_seguridad.dart';
 import '../../../nucleo/auth/cuenta/presentation/cuenta_ya_registrada_pantalla.dart';
 import '../../../nucleo/auth/cuenta/presentation/recuperar_acceso_pantalla.dart';
-import '../../../nucleo/auth/cuenta/presentation/verificar_telefono_hoja.dart';
+import '../../../nucleo/auth/cuenta/presentation/verificacion_celular_registro.dart';
 import '../../../nucleo/legal/domain/legal.dart';
 import '../../../nucleo/legal/presentation/bloque_legal_registro.dart';
 import '../../../nucleo/legal/presentation/legal_cubit.dart';
@@ -14,6 +13,7 @@ import '../../../nucleo/marketplace/ui/aviso_marketplace.dart';
 import '../../../nucleo/marketplace/ui/boton_principal_marketplace.dart';
 import '../../../nucleo/marketplace/ui/campo_formulario_marketplace.dart';
 import '../../../nucleo/ui/componentes/barra_acciones_campo.dart';
+import '../../../nucleo/ui/componentes/encabezado_de_marca.dart';
 import '../../../nucleo/ui/componentes/indicador_pasos_campo.dart';
 import '../../../nucleo/ui/paleta_campo.dart';
 import '../../../nucleo/ui/tipografia_campo.dart';
@@ -82,12 +82,10 @@ class RegistroClientePantalla extends StatelessWidget {
         listeners: [
           BlocListener<RegistroClienteCubit, FormularioAccesoEstado>(
             listenWhen: (antes, ahora) => ahora.sesion != null,
-            listener: (context, estado) async {
+            listener: (context, estado) {
               HapticaCampo.confirmacion();
-              // La cuenta ya está creada y con sesión: se ofrece verificar el
-              // teléfono con un código, sin obligar («Más tarde»).
-              await ofrecerVerificarTelefono(context);
-              if (context.mounted) alEntrar(estado.sesion!);
+              // La cuenta nace con el teléfono ya verificado (ADR 0071).
+              alEntrar(estado.sesion!);
             },
           ),
           BlocListener<RegistroClienteCubit, FormularioAccesoEstado>(
@@ -119,7 +117,6 @@ class _FormularioState extends State<_Formulario> {
   final _claves = List.generate(_totalPasos, (_) => GlobalKey<FormState>());
   final _lista = ScrollController();
   final _nombre = TextEditingController();
-  final _telefono = TextEditingController();
   final _usuario = TextEditingController();
   final _contrasena = TextEditingController();
   final _razonSocial = TextEditingController();
@@ -129,6 +126,12 @@ class _FormularioState extends State<_Formulario> {
 
   int _paso = 0;
   int _pasoMostrado = 0;
+
+  /// Celular verificado por WhatsApp y su token (ADR 0071). Solo en memoria:
+  /// sin ellos el registro no pasa del primer paso, la verificación.
+  String? _telefonoVerificado;
+  String? _tokenDeVerificacion;
+  bool _verificacionVencida = false;
 
   /// «Asociar a una empresa»: el registro es siempre de una persona; con el
   /// interruptor, además crea la empresa y deja a quien se registra como su
@@ -142,7 +145,6 @@ class _FormularioState extends State<_Formulario> {
   void dispose() {
     _lista.dispose();
     _nombre.dispose();
-    _telefono.dispose();
     _usuario.dispose();
     _contrasena.dispose();
     _razonSocial.dispose();
@@ -196,7 +198,8 @@ class _FormularioState extends State<_Formulario> {
     context.read<RegistroClienteCubit>().enviar(
       DatosRegistroCliente(
         nombre: _nombre.text.trim(),
-        telefono: _telefono.text.trim(),
+        telefono: _telefonoVerificado ?? '',
+        tokenDeVerificacion: _tokenDeVerificacion,
         usuario: _usuario.text.trim(),
         contrasena: _contrasena.text,
         correo: _correo.text.trim(),
@@ -238,22 +241,7 @@ class _FormularioState extends State<_Formulario> {
               onChanged: (_) => cubit.campoEditado(CampoAcceso.nombre),
             ),
             const SizedBox(height: EspaciadoCampo.l),
-            CampoFormularioMarketplace(
-              key: const Key('registro-telefono'),
-              etiqueta: t.accesoTelefono,
-              icono: Icons.phone_outlined,
-              controller: _telefono,
-              enabled: !estado.enviando,
-              keyboardType: TextInputType.phone,
-              textInputAction: TextInputAction.next,
-              autofillHints: const [AutofillHints.telephoneNumber],
-              inputFormatters: [
-                FilteringTextInputFormatter.allow(RegExp(r'[0-9+ ]')),
-              ],
-              validator: ReglasAcceso.telefono,
-              errorServidor: estado.porCampo[CampoAcceso.telefono],
-              onChanged: (_) => cubit.campoEditado(CampoAcceso.telefono),
-            ),
+            CelularVerificadoFila(telefono: _telefonoVerificado ?? ''),
             const SizedBox(height: EspaciadoCampo.l),
             CampoFormularioMarketplace(
               key: const Key('registro-usuario'),
@@ -412,8 +400,20 @@ class _FormularioState extends State<_Formulario> {
       listenWhen: (antes, ahora) =>
           (ahora.vigentesNuevas != null &&
               ahora.vigentesNuevas != antes.vigentesNuevas) ||
-          (ahora.porCampo.isNotEmpty && ahora.porCampo != antes.porCampo),
+          (ahora.porCampo.isNotEmpty && ahora.porCampo != antes.porCampo) ||
+          (ahora.fallo == MotivoFalloAcceso.verificacionDeTelefono &&
+              antes.fallo != ahora.fallo),
       listener: (context, estado) {
+        if (estado.fallo == MotivoFalloAcceso.verificacionDeTelefono) {
+          // El token venció, se usó o no vino: se verifica el celular otra vez.
+          setState(() {
+            _tokenDeVerificacion = null;
+            _telefonoVerificado = null;
+            _verificacionVencida = true;
+            _paso = 0;
+          });
+          return;
+        }
         if (estado.vigentesNuevas != null) {
           context.read<LegalCubit>().cambiaron(estado.vigentesNuevas!);
           setState(() => _aceptaLegal = false);
@@ -423,6 +423,18 @@ class _FormularioState extends State<_Formulario> {
         }
       },
       builder: (context, estado) {
+        if (_tokenDeVerificacion == null) {
+          return VerificacionCelularRegistro(
+            rol: RolApp.cliente,
+            aviso: _verificacionVencida ? t.verifWaTokenVencido : null,
+            alCerrar: widget.alVolver,
+            alVerificado: (telefono, token) => setState(() {
+              _telefonoVerificado = telefono;
+              _tokenDeVerificacion = token;
+              _verificacionVencida = false;
+            }),
+          );
+        }
         final mensaje = estado.mensajeFallo(t);
         if (_pasoMostrado != _paso) {
           // Cada paso empieza arriba.

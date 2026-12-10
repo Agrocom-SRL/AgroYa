@@ -237,6 +237,7 @@ class AccesoProveedorRed implements AccesoProveedorRepositorio {
               ? d.documentoFiscal!.trim()
               : d.documentoIdentidad.trim(),
           'email': d.correo.trim(),
+          'token_de_verificacion': ?d.tokenDeVerificacion,
           ...d.aceptacion.aCuerpo(),
         },
       );
@@ -256,6 +257,13 @@ class AccesoProveedorRed implements AccesoProveedorRepositorio {
         // las vigentes para aceptarlas de nuevo.
         final vigentes = MapeoLegal.desactualizada(e.cuerpo);
         if (vigentes != null) throw VersionLegalDesactualizada(vigentes);
+        final codigo = e.cuerpo is Map ? (e.cuerpo as Map)['codigo'] : null;
+        if (codigo == 'token_de_verificacion_invalido' ||
+            codigo == 'verificacion_de_telefono_requerida') {
+          throw const AccesoProveedorExcepcion(
+            MotivoFalloAcceso.verificacionDeTelefono,
+          );
+        }
         throw AccesoProveedorExcepcion(
           MotivoFalloAcceso.validacion,
           mensaje: MarketplaceHttp.mensajeDeServidor(422, e.cuerpo),

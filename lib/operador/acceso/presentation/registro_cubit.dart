@@ -25,6 +25,7 @@ class RegistroEstado {
     this.cuentaExistente = false,
     this.tipoCuentaExistente,
     this.vigentesNuevas,
+    this.verificarTelefono = false,
   });
 
   /// Fotos elegidas, ya comprimidas a menos de 300 KB, por tipo.
@@ -48,6 +49,10 @@ class RegistroEstado {
   /// pantalla las muestra y pide aceptarlas de nuevo.
   final VersionesLegales? vigentesNuevas;
 
+  /// `422 token_de_verificacion_invalido` o `verificacion_de_telefono_requerida`:
+  /// la pantalla vuelve a verificar el celular (ADR 0071).
+  final bool verificarTelefono;
+
   bool get fotosObligatoriasListas => TipoFotoDron.values
       .where((t) => t.obligatoria)
       .every((t) => fotos.containsKey(t));
@@ -65,6 +70,7 @@ class RegistroEstado {
     bool? cuentaExistente,
     String? Function()? tipoCuentaExistente,
     VersionesLegales? Function()? vigentesNuevas,
+    bool? verificarTelefono,
   }) => RegistroEstado(
     fotos: fotos ?? this.fotos,
     enviando: enviando ?? this.enviando,
@@ -80,6 +86,7 @@ class RegistroEstado {
     vigentesNuevas: vigentesNuevas != null
         ? vigentesNuevas()
         : this.vigentesNuevas,
+    verificarTelefono: verificarTelefono ?? this.verificarTelefono,
   );
 }
 
@@ -194,6 +201,7 @@ class RegistroCubit extends Cubit<RegistroEstado> {
         erroresPorCampo: const {},
         cuentaExistente: false,
         vigentesNuevas: () => null,
+        verificarTelefono: false,
       ),
     );
     try {
@@ -203,7 +211,11 @@ class RegistroCubit extends Cubit<RegistroEstado> {
       emit(
         state.copiarCon(
           enviando: false,
-          mensaje: () => e.motivo == MotivoFalloAcceso.cuentaYaRegistrada
+          verificarTelefono:
+              e.motivo == MotivoFalloAcceso.verificacionDeTelefono,
+          mensaje: () =>
+              e.motivo == MotivoFalloAcceso.cuentaYaRegistrada ||
+                  e.motivo == MotivoFalloAcceso.verificacionDeTelefono
               ? null
               : _mensajeAcceso(e),
           erroresPorCampo: e.porCampo,

@@ -8,7 +8,7 @@ import '../../auth/cuenta/presentation/cambiar_contrasena_pantalla.dart'
     as seguridad;
 import '../../auth/cuenta/presentation/eliminar_cuenta_pantalla.dart';
 import '../../auth/cuenta/presentation/textos_cuenta_seguridad.dart';
-import '../../auth/cuenta/presentation/verificar_telefono_hoja.dart';
+import '../../auth/cuenta/presentation/verificar_celular_cuenta_pantalla.dart';
 import '../../ui/componentes/componentes_campo.dart';
 import '../../soporte/domain/soporte.dart';
 import '../../soporte/presentation/ayuda_soporte_pantalla.dart';
@@ -121,7 +121,7 @@ class _FilaTelefono extends StatelessWidget {
           alToque: perfil.telefonoVerificado
               ? null
               : () async {
-                  final ok = await mostrarVerificarTelefono(context);
+                  final ok = await abrirVerificarCelularCuenta(context);
                   if (ok) await cubit.cargar();
                 },
         ),

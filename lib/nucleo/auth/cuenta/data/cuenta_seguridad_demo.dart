@@ -96,6 +96,61 @@ class CuentaSeguridadDemo implements CuentaSeguridadRepositorio {
     telefonoVerificado = true;
   }
 
+  /// Consultas que faltan para que la verificación demo se dé por hecha:
+  /// simula que la persona ya envió el mensaje por WhatsApp.
+  int consultasHastaVerificar = 2;
+  int _consultas = 0;
+
+  /// Código de la última verificación demo iniciada.
+  static const codigoVerificacionDemo = '482913';
+
+  VerificacionIniciada _iniciadaDemo() {
+    _consultas = 0;
+    return VerificacionIniciada(
+      verificacionId: '00000000-0000-4000-8000-000000000071',
+      codigo: codigoVerificacionDemo,
+      texto:
+          'Verifico mi número en AgroYa. Mi código es $codigoVerificacionDemo',
+      enlaceWhatsapp:
+          'https://wa.me/59177316593?text=Verifico%20mi%20n%C3%BAmero%20en%20AgroYa.%20Mi%20c%C3%B3digo%20es%20$codigoVerificacionDemo',
+      numeroEmpresa: '+59177316593',
+      expiraEn: _ahora().add(const Duration(minutes: 10)),
+    );
+  }
+
+  ConsultaVerificacion _consultaDemo({required bool conToken}) {
+    _consultas++;
+    if (_consultas < consultasHastaVerificar) {
+      return const ConsultaVerificacion(EstadoVerificacion.pendiente);
+    }
+    return ConsultaVerificacion(
+      EstadoVerificacion.verificada,
+      token: conToken ? 'token-demo' : null,
+    );
+  }
+
+  @override
+  Future<VerificacionIniciada> iniciarVerificacionRegistro(
+    String telefono,
+  ) async => _iniciadaDemo();
+
+  @override
+  Future<ConsultaVerificacion> consultarVerificacionRegistro(String id) async =>
+      _consultaDemo(conToken: true);
+
+  @override
+  Future<VerificacionIniciada> iniciarVerificacionCuenta() async {
+    if (telefonoVerificado) throw const CuentaTelefonoYaVerificado();
+    return _iniciadaDemo();
+  }
+
+  @override
+  Future<ConsultaVerificacion> consultarVerificacionCuenta(String id) async {
+    final c = _consultaDemo(conToken: false);
+    if (c.estado == EstadoVerificacion.verificada) telefonoVerificado = true;
+    return c;
+  }
+
   @override
   Future<PerfilSeguridad> perfil() async =>
       PerfilSeguridad(telefonoVerificado: telefonoVerificado);

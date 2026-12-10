@@ -163,7 +163,7 @@ class _IngresoProveedorPantallaState extends State<IngresoProveedorPantalla> {
       contrasena: _contrasena,
       titulo: l10n.proveedorAccesoEntraCuenta,
       subtitulo: l10n.proveedorAccesoConUsuarioContrasena,
-      etiquetaUsuario: l10n.proveedorAccesoUsuario,
+      etiquetaUsuario: l10n.accesoUsuarioOCelular,
       etiquetaContrasena: l10n.proveedorAccesoContrasena,
       validarUsuario: (v) =>
           (v ?? '').trim().isEmpty ? l10n.proveedorAccesoEscribeUsuario : null,

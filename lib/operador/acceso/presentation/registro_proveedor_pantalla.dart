@@ -7,7 +7,7 @@ import 'package:agroya/l10n/app_localizations.dart';
 import 'package:agroya/nucleo/auth/cuenta/domain/cuenta_seguridad.dart';
 import 'package:agroya/nucleo/auth/cuenta/presentation/cuenta_ya_registrada_pantalla.dart';
 import 'package:agroya/nucleo/auth/cuenta/presentation/recuperar_acceso_pantalla.dart';
-import 'package:agroya/nucleo/auth/cuenta/presentation/verificar_telefono_hoja.dart';
+import 'package:agroya/nucleo/auth/cuenta/presentation/verificacion_celular_registro.dart';
 import 'package:agroya/nucleo/camara/selector_imagen.dart';
 import 'package:agroya/nucleo/legal/domain/legal.dart';
 import 'package:agroya/nucleo/legal/presentation/bloque_legal_registro.dart';
@@ -15,6 +15,7 @@ import 'package:agroya/nucleo/legal/presentation/legal_cubit.dart';
 import 'package:agroya/nucleo/ui/componentes/barra_acciones_campo.dart';
 import 'package:agroya/nucleo/ui/componentes/boton_secundario_campo.dart';
 import 'package:agroya/nucleo/ui/componentes/capa_enviando_campo.dart';
+import 'package:agroya/nucleo/ui/componentes/encabezado_de_marca.dart';
 import 'package:agroya/operador/acceso/presentation/lienzo_acceso_operador.dart';
 import 'package:agroya/nucleo/ui/componentes/indicador_pasos_campo.dart';
 import 'package:agroya/nucleo/ui/paleta_campo.dart';
@@ -104,7 +105,6 @@ class _RegistroProveedorPantallaState extends State<RegistroProveedorPantalla> {
   final _apellidos = TextEditingController();
   final _documento = TextEditingController();
   final _nacimiento = TextEditingController();
-  final _telefono = TextEditingController();
   final _usuario = TextEditingController();
   final _contrasena = TextEditingController();
   final _marca = TextEditingController();
@@ -116,6 +116,12 @@ class _RegistroProveedorPantallaState extends State<RegistroProveedorPantalla> {
   final _correo = TextEditingController();
 
   DateTime? _fechaNacimiento;
+
+  /// Celular verificado por WhatsApp y su token (ADR 0071): el registro
+  /// empieza por ahí y la cuenta no se crea sin ellos. Solo en memoria.
+  String? _telefonoVerificado;
+  String? _tokenDeVerificacion;
+  bool _verificacionVencida = false;
 
   /// Versiones legales vigentes; se piden al abrir el registro para que
   /// estén listas al llegar al último paso.
@@ -139,7 +145,6 @@ class _RegistroProveedorPantallaState extends State<RegistroProveedorPantalla> {
       _apellidos,
       _documento,
       _nacimiento,
-      _telefono,
       _usuario,
       _contrasena,
       _marca,
@@ -220,7 +225,8 @@ class _RegistroProveedorPantallaState extends State<RegistroProveedorPantalla> {
       apellidos: _apellidos.text,
       documentoIdentidad: _documento.text,
       fechaNacimiento: _fechaNacimiento!,
-      telefono: _telefono.text,
+      telefono: _telefonoVerificado ?? '',
+      tokenDeVerificacion: _tokenDeVerificacion,
       usuario: _usuario.text,
       contrasena: _contrasena.text,
       correo: _correo.text.trim(),
@@ -344,12 +350,9 @@ class _RegistroProveedorPantallaState extends State<RegistroProveedorPantalla> {
           },
           icono: Icons.calendar_today_outlined,
         ),
-        _campo(
-          l10n.proveedorAccesoTelefono,
-          _telefono,
-          icono: Icons.phone_outlined,
-          teclado: TextInputType.phone,
-          errorServidor: errores['telefono'],
+        Padding(
+          padding: const EdgeInsets.only(bottom: EspaciadoCampo.m),
+          child: CelularVerificadoFila(telefono: _telefonoVerificado ?? ''),
         ),
         _campo(
           l10n.proveedorAccesoUsuario,
@@ -490,6 +493,15 @@ class _RegistroProveedorPantallaState extends State<RegistroProveedorPantalla> {
   Widget build(BuildContext context) {
     return MultiBlocListener(
       listeners: [
+        // El token del celular venció o se usó: se verifica otra vez.
+        BlocListener<RegistroCubit, RegistroEstado>(
+          listenWhen: (a, b) => b.verificarTelefono && !a.verificarTelefono,
+          listener: (context, e) => setState(() {
+            _tokenDeVerificacion = null;
+            _telefonoVerificado = null;
+            _verificacionVencida = true;
+          }),
+        ),
         BlocListener<RegistroCubit, RegistroEstado>(
           listenWhen: (a, b) => b.cuentaExistente && !a.cuentaExistente,
           listener: (context, e) =>
@@ -516,6 +528,19 @@ class _RegistroProveedorPantallaState extends State<RegistroProveedorPantalla> {
     return BlocConsumer<RegistroCubit, RegistroEstado>(
       listener: (context, e) {},
       builder: (context, estado) {
+        if (_tokenDeVerificacion == null &&
+            estado.paso == PasoRegistro.cuenta) {
+          return VerificacionCelularRegistro(
+            rol: RolApp.operador,
+            aviso: _verificacionVencida ? l10n.verifWaTokenVencido : null,
+            alCerrar: () => Navigator.of(context).pop(),
+            alVerificado: (telefono, token) => setState(() {
+              _telefonoVerificado = telefono;
+              _tokenDeVerificacion = token;
+              _verificacionVencida = false;
+            }),
+          );
+        }
         final paso = _pasoDe(estado);
         final cuentaCreada = paso > 0;
         final errores = estado.erroresPorCampo;
@@ -910,17 +935,6 @@ class _Listo extends StatelessWidget {
 
   final VoidCallback alTerminar;
 
-  /// La sesión ya está abierta tras el alta: se ofrece verificar el teléfono
-  /// con un código (opcional; también está en Seguridad del perfil).
-  static bool _puedeVerificarTelefono(BuildContext context) {
-    try {
-      context.read<CuentaSeguridadRepositorio>();
-      return true;
-    } on ProviderNotFoundException {
-      return false;
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -986,20 +1000,6 @@ class _Listo extends StatelessWidget {
           ),
         ),
         BarraAccionesCampo(
-          secundaria: _puedeVerificarTelefono(context)
-              ? TextButton.icon(
-                  key: const Key('registro-verificar-telefono'),
-                  style: TextButton.styleFrom(
-                    minimumSize: const Size.fromHeight(
-                      ObjetivoTactilCampo.guantes,
-                    ),
-                    foregroundColor: paleta.acentoTexto,
-                  ),
-                  onPressed: () => mostrarVerificarTelefono(context),
-                  icon: const Icon(Icons.phone_android_rounded),
-                  label: Text(l10n.cuentaVerificarMiTelefono),
-                )
-              : null,
           principal: BotonPrincipalMarketplace(
             key: const Key('registro-operador-entrar-app'),
             texto: l10n.proveedorAccesoEntrarApp,
