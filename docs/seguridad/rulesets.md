@@ -43,7 +43,7 @@ El tag `vX.Y.Z` lo crea un administrador a mano. `etiquetar.yml` solo comprueba 
 - **Fork pull request workflows from outside collaborators**: `Require approval for all outside collaborators`.
 - **Workflow permissions**: `Read repository contents and packages permissions`. Cada workflow declara además sus permisos y cada job pide lo suyo.
 - Marca **Allow GitHub Actions to create and approve pull requests**: `version.yml` abre el PR de versión con `GITHUB_TOKEN`. Ningún workflow aprueba PR.
-- **Actions permissions**: `Allow ... select actions` con las acciones de GitHub (`actions/*`, `github/codeql-action`), `subosito/flutter-action` y `ruby/setup-ruby` permitidos, y **Require actions to be pinned to a full-length commit SHA** marcado. Las herramientas (gitleaks, OSV-Scanner, actionlint, Syft) no son acciones: se descargan con checksum fijado.
+- **Actions permissions**: `Allow ... select actions` con las acciones de GitHub (`actions/*`, `github/codeql-action`), y `ruby/setup-ruby` permitidos (Flutter se instala con la action local `.github/actions/instalar-flutter`), y **Require actions to be pinned to a full-length commit SHA** marcado. Las herramientas (gitleaks, OSV-Scanner, actionlint, Syft) no son acciones: se descargan con checksum fijado.
 - **Runners**: vacío. Ningún workflow usa runners propios y `verificar-pipeline` falla si alguno lo pide.
 
 Un PR que abre `GITHUB_TOKEN` (el de `version.yml`) no dispara `ci.yml` ni `auto-merge.yml`: el dueño lo cierra y lo reabre.

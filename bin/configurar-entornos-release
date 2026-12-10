@@ -33,7 +33,7 @@ REVISOR=${1:-}
 APLICAR=${2:-}
 ENTORNOS="tiendas tiendas-produccion"
 # Acciones de terceros permitidas, además de las de GitHub (actions/*, github/*).
-ACCIONES_PERMITIDAS='["subosito/flutter-action@*","ruby/setup-ruby@*"]'
+ACCIONES_PERMITIDAS='["ruby/setup-ruby@*"]'
 
 if [ -z "$REVISOR" ] || { [ -n "$APLICAR" ] && [ "$APLICAR" != "--aplicar" ]; }; then
     sed -n '2,27p' "$0" | sed 's/^# \{0,1\}//'

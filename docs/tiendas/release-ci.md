@@ -29,7 +29,7 @@ Resumen del pipeline de las dos apps (`cliente` y `operador`). La decisión est�
 | Secretos solo en environments | Ningún secret a nivel de repositorio: un workflow de PR no puede leerlos | `configurar-tiendas.md` §5; `rulesets.md:53` |
 | Cuentas de servicio de Play separadas | `agroya-play-pruebas` (solo pistas de prueba) en `tiendas`; `agroya-play-produccion` en `tiendas-produccion` | `configurar-tiendas.md` §2 |
 | Tags `v*` inmutables | Ruleset `tags-de-version`: restringe creation, update, deletion y force-push; solo los administradores pueden crear tags `v*` (GitHub no admite a GitHub Actions como excepción). Se aplica con el script (`--aplicar`, con confirmación del dueño) | `bin/configurar-entornos-release:98-113` |
-| Acciones fijadas | Solo acciones de GitHub, `subosito/flutter-action` y `ruby/setup-ruby`, con `sha_pinning_required` | `bin/configurar-entornos-release:115-119` |
+| Acciones fijadas | Solo acciones de GitHub y `ruby/setup-ruby` (Flutter se instala con la action local `.github/actions/instalar-flutter`), con `sha_pinning_required` | `bin/configurar-entornos-release:115-119` |
 | Sin binarios fuera de las tiendas | Ningún upload de AAB/IPA/APK; `retention-days` en cada artifact | `verificar-pipeline:65-73` |
 | Sin credenciales persistidas | `persist-credentials: false` en cada checkout; `contents: read` por defecto; `id-token` y `attestations` solo en `android`/`ios` | `release.yml:41-42,214-217`; `verificar-pipeline:59-63` |
 | Config de producción segura | HTTPS, `wss`, sin modo demo | `generar-config-produccion:46-59` |
