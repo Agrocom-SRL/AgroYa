@@ -55,6 +55,10 @@ Future<_Repo> _abrir(
   Future<Solicitud> Function()? resultado,
 }) async {
   final repo = _Repo(resultado ?? () async => s);
+  // El formulario es largo: una pantalla alta evita desplazar en cada prueba.
+  tester.view.physicalSize = const Size(900, 7000);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
   await tester.pumpWidget(
     MaterialApp(
       locale: const Locale('es'),
@@ -89,7 +93,69 @@ void main() {
     });
   });
 
+  group('campos de fondo', () {
+    test('la lista sale de una sola fuente', () {
+      expect(camposDeFondo, {
+        'terreno_id',
+        'hectareas_solicitadas',
+        'tipo_aplicacion',
+        'cultivo',
+        'numero_aplicaciones',
+        'tipo_insumo',
+      });
+      expect(
+        const CambiosSolicitud(
+          observaciones: 'x',
+          aportaProducto: 'cliente',
+        ).tocaFondo,
+        isFalse,
+      );
+      expect(const CambiosSolicitud(terrenoId: '3').tocaFondo, isTrue);
+    });
+  });
+
   group('SolicitudesRed.editar', () {
+    test('PATCH con los campos nuevos', () async {
+      final red = EntornoRed();
+      red.servidor.responder(
+        'PATCH',
+        '/api/solicitudes/7',
+        cuerpo: {'solicitud': solicitudJson(id: 7, estado: 'abierta')},
+      );
+      red.servidor.responder(
+        'GET',
+        '/api/solicitudes',
+        cuerpo: {'solicitudes': <Object>[], 'paginas': 1},
+      );
+      await SolicitudesRed(red.http, red.fuente).editar(
+        '7',
+        CambiosSolicitud(
+          terrenoId: '12',
+          tipoAplicacion: 'herbicida',
+          tipoInsumo: 'liquido',
+          productos: const ['herbicida'],
+          numeroAplicaciones: 2,
+          aportaProducto: 'proveedor',
+          urgente: false,
+          limpieza: 'limpio',
+          fechaLimite: DateTime(2026, 12, 20),
+          motivoUrgencia: 'plaga',
+        ),
+      );
+      expect(red.servidor.de('PATCH', '/api/solicitudes/7').single.cuerpo, {
+        'terreno_id': 12,
+        'tipo_aplicacion': 'herbicida',
+        'tipo_insumo': 'liquido',
+        'productos': ['herbicida'],
+        'numero_aplicaciones': 2,
+        'aporta_producto': 'proveedor',
+        'urgente': false,
+        'fecha_limite': '2026-12-20',
+        'motivo_urgencia': 'plaga',
+        'limpieza': 'limpio',
+      });
+    });
+
     test('PATCH solo con lo cambiado', () async {
       final red = EntornoRed();
       red.servidor.responder(
@@ -187,18 +253,109 @@ void main() {
   });
 
   group('formulario', () {
-    testWidgets('muestra solo los campos editables', (tester) async {
+    bool habilitado(WidgetTester tester, String clave) => tester
+        .widget<TextFormField>(
+          find.descendant(
+            of: find.byKey(ValueKey(clave)),
+            matching: find.byType(TextFormField),
+          ),
+        )
+        .enabled;
+
+    testWidgets('los no editables se ven deshabilitados, no ocultos', (
+      tester,
+    ) async {
       await _abrir(tester, _solicitud());
-      expect(find.byKey(const ValueKey('editar-hectareas')), findsOneWidget);
-      expect(find.byKey(const ValueKey('editar-precio')), findsOneWidget);
-      expect(find.byKey(const ValueKey('editar-cultivo')), findsNothing);
-      expect(find.byKey(const ValueKey('editar-producto')), findsNothing);
+      expect(habilitado(tester, 'editar-hectareas'), isTrue);
+      expect(habilitado(tester, 'editar-precio'), isTrue);
+      expect(find.byKey(const ValueKey('editar-cultivo')), findsOneWidget);
+      expect(habilitado(tester, 'editar-cultivo'), isFalse);
+      expect(habilitado(tester, 'editar-producto'), isFalse);
+      // Los selectores de aplicación también se ven, sin responder al toque.
+      expect(
+        find.byKey(const ValueKey('editar-aplicacion-herbicida')),
+        findsOneWidget,
+      );
+      expect(find.text('Ya no se puede cambiar'), findsWidgets);
     });
 
-    testWidgets('sin puede_editar avisa y no ofrece campos', (tester) async {
+    testWidgets('sin puede_editar avisa y todo va deshabilitado', (
+      tester,
+    ) async {
       await _abrir(tester, _solicitud(puede: false, campos: const []));
       expect(find.byKey(const ValueKey('editar-sin-permiso')), findsOneWidget);
-      expect(find.byKey(const ValueKey('editar-hectareas')), findsNothing);
+      expect(habilitado(tester, 'editar-hectareas'), isFalse);
+    });
+
+    testWidgets('cada campo nuevo viaja en los cambios', (tester) async {
+      final s = _solicitud(
+        campos: const [
+          'terreno_id',
+          'tipo_aplicacion',
+          'tipo_insumo',
+          'productos',
+          'numero_aplicaciones',
+          'aporta_producto',
+          'urgente',
+          'fecha_limite',
+          'motivo_urgencia',
+          'limpieza',
+        ],
+      );
+      final repo = await _abrir(tester, s);
+      Future<void> tocar(String clave) async {
+        final f = find.byKey(ValueKey(clave));
+        await tester.ensureVisible(f);
+        await tester.tap(f, warnIfMissed: false);
+        await tester.pumpAndSettle();
+      }
+
+      await tocar('editar-aplicacion-fungicida');
+      await tocar('opcion-TipoProducto.solido');
+      await tocar('opcion-semilla_pasto');
+      await tocar('opcion-proveedor');
+      await tocar('opcion-TipoTerreno.muchosObstaculos');
+      await tocar('editar-urgente');
+      await tocar('editar-motivo-plaga');
+      await tester.tap(find.byKey(const ValueKey('editar-guardar')));
+      await tester.pumpAndSettle();
+      // Falta la fecha límite de la urgente: no se envía.
+      expect(repo.recibido, isNull);
+      expect(
+        find.byKey(const ValueKey('editar-error-fecha-limite')),
+        findsOneWidget,
+      );
+      await tocar('editar-fecha-limite');
+      await tester.tap(find.text('ACEPTAR'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('editar-guardar')));
+      await tester.pumpAndSettle();
+      final c = repo.recibido!;
+      expect(c.tipoAplicacion, 'fungicida');
+      expect(c.tipoInsumo, 'solido');
+      expect(c.productos, contains('semilla_pasto'));
+      expect(c.aportaProducto, 'proveedor');
+      expect(c.limpieza, 'muchos_obstaculos');
+      expect(c.urgente, isTrue);
+      expect(c.motivoUrgencia, 'plaga');
+      expect(c.fechaLimite, isNotNull);
+      expect(c.tocaFondo, isTrue);
+    });
+
+    testWidgets('el número de aplicaciones sube y es de fondo', (tester) async {
+      final s = _solicitud(campos: const ['numero_aplicaciones']);
+      final repo = await _abrir(tester, s);
+      final mas = find.descendant(
+        of: find.byKey(const ValueKey('editar-aplicaciones')),
+        matching: find.byIcon(Icons.add_rounded),
+      );
+      await tester.ensureVisible(mas);
+      await tester.tap(mas);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('editar-guardar')));
+      await tester.pumpAndSettle();
+      expect(repo.recibido?.numeroAplicaciones, isNotNull);
+      expect(repo.recibido?.camposDeFondoTocados, {'numero_aplicaciones'});
     });
 
     testWidgets('guarda solo lo cambiado', (tester) async {
@@ -234,6 +391,57 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('confirmar-editar')));
       await tester.pumpAndSettle();
       expect(repo.recibido?.observaciones, 'Otro');
+    });
+
+    testWidgets('con ofertas, un cambio de fondo avisa que se anulan', (
+      tester,
+    ) async {
+      final s = _solicitud(
+        estado: 'con_ofertas',
+        campos: const ['tipo_aplicacion', 'observaciones'],
+      );
+      final repo = await _abrir(tester, s);
+      await tester.tap(
+        find.byKey(const ValueKey('editar-aplicacion-fungicida')),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('editar-guardar')));
+      await tester.pumpAndSettle();
+      expect(
+        find.text(
+          'Las ofertas recibidas se anularán y avisaremos a los operadores '
+          'para que vuelvan a ofertar.',
+        ),
+        findsOneWidget,
+      );
+      expect(repo.recibido, isNull);
+      await tester.tap(find.byKey(const ValueKey('confirmar-editar')));
+      await tester.pumpAndSettle();
+      expect(repo.recibido?.tipoAplicacion, 'fungicida');
+    });
+
+    testWidgets('con ofertas, un cambio menor no dice que se anulan', (
+      tester,
+    ) async {
+      final s = _solicitud(
+        estado: 'con_ofertas',
+        campos: const ['observaciones'],
+      );
+      await _abrir(tester, s);
+      await tester.enterText(
+        find.descendant(
+          of: find.byKey(const ValueKey('editar-observaciones')),
+          matching: find.byType(TextFormField),
+        ),
+        'Otro',
+      );
+      await tester.tap(find.byKey(const ValueKey('editar-guardar')));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('se anularán y avisaremos'), findsNothing);
+      expect(
+        find.textContaining('sus ofertas siguen vigentes'),
+        findsOneWidget,
+      );
     });
 
     testWidgets('un error se dice en pantalla', (tester) async {

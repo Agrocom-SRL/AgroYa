@@ -8223,7 +8223,54 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get editarConfirmarOfertas =>
-      'Los operadores que ya ofertaron verán el cambio. Si es de fondo, las ofertas recibidas se anularán y avisaremos a los operadores.';
+      'Esta solicitud ya tiene ofertas. Si cambias la propiedad, las hectáreas, el tipo de aplicación, el cultivo, el número de aplicaciones o el tipo de insumo, las ofertas se anularán. Cualquier otro cambio las deja vigentes.';
+
+  @override
+  String get editarConfirmarFondo =>
+      'Las ofertas recibidas se anularán y avisaremos a los operadores para que vuelvan a ofertar.';
+
+  @override
+  String get editarConfirmarMenor =>
+      'Los operadores que ya ofertaron verán el cambio y sus ofertas siguen vigentes.';
+
+  @override
+  String get editarPropiedad => 'Propiedad';
+
+  @override
+  String get editarTipoAplicacion => 'Tipo de aplicación';
+
+  @override
+  String get editarAplicacionHerbicida => 'Herbicida';
+
+  @override
+  String get editarAplicacionInsecticida => 'Insecticida';
+
+  @override
+  String get editarAplicacionFungicida => 'Fungicida';
+
+  @override
+  String get editarAplicacionFertilizanteFoliar => 'Fertilizante foliar';
+
+  @override
+  String get editarAplicacionDesecante => 'Desecante';
+
+  @override
+  String get editarAplicacionOtro => 'Otro';
+
+  @override
+  String get editarAportaProducto => 'Quién pone el producto';
+
+  @override
+  String get editarAportaCliente => 'Lo pongo yo';
+
+  @override
+  String get editarAportaProveedor => 'Lo pone el operador';
+
+  @override
+  String get editarFechaLimiteElegir => 'Elegir fecha';
+
+  @override
+  String get editarNoEditable => 'Ya no se puede cambiar';
 
   @override
   String get editarOfertasAnuladas =>

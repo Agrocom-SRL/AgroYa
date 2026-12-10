@@ -173,6 +173,14 @@ class Solicitud {
     this.acciones = AccionesSolicitud.ninguna,
     this.republicadaDeId,
     this.republicadaEnId,
+    this.tipoInsumo,
+    this.productos = const [],
+    this.numeroAplicaciones,
+    this.aportaProducto = 'cliente',
+    this.urgente = false,
+    this.fechaLimite,
+    this.motivoUrgencia,
+    this.limpieza,
   });
 
   final String id;
@@ -250,6 +258,19 @@ class Solicitud {
   /// Si ya se volvió a publicar, el id de la solicitud nueva.
   final String? republicadaEnId;
 
+  /// Lo que el cliente declaró al publicar, con los códigos del contrato
+  /// (`tipo_insumo`, `productos`, `numero_aplicaciones`, `aporta_producto`,
+  /// `urgente`, `fecha_limite`, `motivo_urgencia`, `limpieza`). El formulario
+  /// de edición los precarga.
+  final String? tipoInsumo;
+  final List<String> productos;
+  final int? numeroAplicaciones;
+  final String aportaProducto;
+  final bool urgente;
+  final DateTime? fechaLimite;
+  final String? motivoUrgencia;
+  final String? limpieza;
+
   /// Lo acordado: hectáreas solicitadas por el precio acordado. Nulo mientras
   /// no hay precio acordado.
   Decimal? get montoAcordado =>
@@ -288,13 +309,23 @@ class Solicitud {
     CalificacionDeSolicitud? calificacion,
     AccionesSolicitud? acciones,
     String? republicadaEnId,
+    Lote? lote,
+    String? tipoAplicacion,
+    String? tipoInsumo,
+    List<String>? productos,
+    int? numeroAplicaciones,
+    String? aportaProducto,
+    bool? urgente,
+    DateTime? fechaLimite,
+    String? motivoUrgencia,
+    String? limpieza,
   }) => Solicitud(
     id: id,
-    lote: lote,
+    lote: lote ?? this.lote,
     hectareas: hectareas ?? this.hectareas,
     cultivo: cultivo ?? this.cultivo,
     producto: producto ?? this.producto,
-    tipoAplicacion: tipoAplicacion,
+    tipoAplicacion: tipoAplicacion ?? this.tipoAplicacion,
     ventanaDesde: ventanaDesde ?? this.ventanaDesde,
     ventanaHasta: ventanaHasta ?? this.ventanaHasta,
     observaciones: observaciones ?? this.observaciones,
@@ -323,6 +354,14 @@ class Solicitud {
     acciones: acciones ?? this.acciones,
     republicadaDeId: republicadaDeId,
     republicadaEnId: republicadaEnId ?? this.republicadaEnId,
+    tipoInsumo: tipoInsumo ?? this.tipoInsumo,
+    productos: productos ?? this.productos,
+    numeroAplicaciones: numeroAplicaciones ?? this.numeroAplicaciones,
+    aportaProducto: aportaProducto ?? this.aportaProducto,
+    urgente: urgente ?? this.urgente,
+    fechaLimite: fechaLimite ?? this.fechaLimite,
+    motivoUrgencia: motivoUrgencia ?? this.motivoUrgencia,
+    limpieza: limpieza ?? this.limpieza,
   );
 }
 

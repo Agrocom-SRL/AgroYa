@@ -210,9 +210,9 @@ class SolicitudesDemo implements SolicitudesRepositorio {
         motivo: 'estado_no_permite_edicion',
       );
     }
-    // Como el servidor: un cambio de fondo (hectáreas, cultivo) cierra las
+    // Como el servidor: un cambio de fondo (ver `camposDeFondo`) cierra las
     // ofertas y la solicitud vuelve a «abierta».
-    final fondo = c.hectareas != null || c.cultivo != null;
+    final fondo = c.tocaFondo;
     final editada = s.copiarCon(
       hectareas: c.hectareas,
       cultivo: c.cultivo,
@@ -221,6 +221,15 @@ class SolicitudesDemo implements SolicitudesRepositorio {
       ventanaHasta: c.ventanaHasta,
       observaciones: c.observaciones,
       precioHaPropuesto: c.precioHa,
+      tipoAplicacion: c.tipoAplicacion,
+      tipoInsumo: c.tipoInsumo,
+      productos: c.productos,
+      numeroAplicaciones: c.numeroAplicaciones,
+      aportaProducto: c.aportaProducto,
+      urgente: c.urgente,
+      fechaLimite: c.fechaLimite,
+      motivoUrgencia: c.motivoUrgencia,
+      limpieza: c.limpieza,
       estado: fondo && s.estado == EstadoSolicitud.conOfertas
           ? EstadoSolicitud.abierta
           : null,

@@ -3,9 +3,25 @@ import 'package:decimal/decimal.dart';
 import 'resumen_solicitudes.dart';
 import 'solicitud.dart';
 
+/// Los campos de fondo de una solicitud (ADR 0065 de `agroya-web`, y la
+/// descripción de `campos_editables` en el contrato): cambiarlos cierra las
+/// ofertas vigentes. El contrato no los expone como dato; esta es la única
+/// copia en la app y solo sirve para avisar antes de guardar. Quien decide
+/// qué pasa con las ofertas es el servidor.
+const camposDeFondo = {
+  'terreno_id',
+  'hectareas_solicitadas',
+  'tipo_aplicacion',
+  'cultivo',
+  'numero_aplicaciones',
+  'tipo_insumo',
+};
+
 /// Lo que el cliente cambió al editar; `null` es «no tocar». Las fechas son
 /// las de la ventana de trabajo. Solo se arma con campos que el servidor dejó
-/// editar (`acciones.campos_editables`).
+/// editar (`acciones.campos_editables`). Los códigos (`tipoAplicacion`,
+/// `tipoInsumo`, `productos`, `aportaProducto`, `motivoUrgencia`, `limpieza`)
+/// son los del contrato.
 class CambiosSolicitud {
   const CambiosSolicitud({
     this.hectareas,
@@ -16,6 +32,16 @@ class CambiosSolicitud {
     this.observaciones,
     this.precioHa,
     this.justificacionPrecio,
+    this.terrenoId,
+    this.tipoAplicacion,
+    this.tipoInsumo,
+    this.productos,
+    this.numeroAplicaciones,
+    this.aportaProducto,
+    this.urgente,
+    this.fechaLimite,
+    this.motivoUrgencia,
+    this.limpieza,
   });
 
   final Decimal? hectareas;
@@ -26,6 +52,28 @@ class CambiosSolicitud {
   final String? observaciones;
   final Decimal? precioHa;
   final String? justificacionPrecio;
+  final String? terrenoId;
+  final String? tipoAplicacion;
+  final String? tipoInsumo;
+  final List<String>? productos;
+  final int? numeroAplicaciones;
+  final String? aportaProducto;
+  final bool? urgente;
+  final DateTime? fechaLimite;
+  final String? motivoUrgencia;
+  final String? limpieza;
+
+  /// Los nombres del contrato de los campos de fondo que toca este cambio.
+  Set<String> get camposDeFondoTocados => {
+    if (terrenoId != null) 'terreno_id',
+    if (hectareas != null) 'hectareas_solicitadas',
+    if (tipoAplicacion != null) 'tipo_aplicacion',
+    if (cultivo != null) 'cultivo',
+    if (numeroAplicaciones != null) 'numero_aplicaciones',
+    if (tipoInsumo != null) 'tipo_insumo',
+  };
+
+  bool get tocaFondo => camposDeFondoTocados.isNotEmpty;
 
   bool get vacio =>
       hectareas == null &&
@@ -35,7 +83,17 @@ class CambiosSolicitud {
       ventanaHasta == null &&
       observaciones == null &&
       precioHa == null &&
-      justificacionPrecio == null;
+      justificacionPrecio == null &&
+      terrenoId == null &&
+      tipoAplicacion == null &&
+      tipoInsumo == null &&
+      productos == null &&
+      numeroAplicaciones == null &&
+      aportaProducto == null &&
+      urgente == null &&
+      fechaLimite == null &&
+      motivoUrgencia == null &&
+      limpieza == null;
 }
 
 /// Solicitudes del cliente: las que negocia, las que se ejecutan y el

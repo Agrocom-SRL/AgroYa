@@ -4,13 +4,17 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../l10n/app_localizations.dart';
+import '../../../nucleo/marketplace/dominio/dominio.dart' show Lote;
 import '../../../nucleo/marketplace/ui/campo_formulario_marketplace.dart';
 import '../../../nucleo/marketplace/ui/marketplace_ui.dart';
 import '../../../nucleo/ui/componentes/componentes_campo.dart';
 import '../../../nucleo/ui/tokens_campo.dart';
 import '../../comun/presentation/cabecera_pagina_cliente.dart';
+import '../../solicitar/domain/solicitud_repositorio.dart';
+import '../../solicitar/domain/reglas_solicitud.dart';
 import '../domain/solicitud.dart';
 import '../domain/solicitudes_repositorio.dart';
+import 'editar_solicitud_campos.dart';
 import 'editar_solicitud_cubit.dart';
 
 /// El mensaje en español de un fallo al editar. [mensajeServidor] es el que
@@ -39,7 +43,10 @@ Future<Solicitud?> abrirEditarSolicitud(
   Solicitud solicitud,
 ) => Navigator.of(context).push<Solicitud>(
   MaterialPageRoute(
-    builder: (_) => EditarSolicitudPantalla(solicitud: solicitud),
+    builder: (_) => EditarSolicitudPantalla(
+      solicitud: solicitud,
+      cargarTerrenos: context.read<SolicitudRepositorio>().lotesDelCliente,
+    ),
   ),
 );
 
@@ -48,22 +55,31 @@ Future<Solicitud?> abrirEditarSolicitud(
 /// no replica la regla de estado ni la de qué cambio es «de fondo» (ADR 0038
 /// de la app, ADR 0065 de la API).
 class EditarSolicitudPantalla extends StatelessWidget {
-  const EditarSolicitudPantalla({required this.solicitud, super.key});
+  const EditarSolicitudPantalla({
+    required this.solicitud,
+    this.cargarTerrenos,
+    super.key,
+  });
 
   final Solicitud solicitud;
+
+  /// Las propiedades del cliente, para cambiar la de la solicitud. Sin ella
+  /// (o sin red) solo se ofrece la actual.
+  final Future<List<Lote>> Function()? cargarTerrenos;
 
   @override
   Widget build(BuildContext context) => BlocProvider(
     create: (context) =>
         EditarSolicitudCubit(context.read<SolicitudesRepositorio>(), solicitud),
-    child: _Formulario(solicitud: solicitud),
+    child: _Formulario(solicitud: solicitud, cargarTerrenos: cargarTerrenos),
   );
 }
 
 class _Formulario extends StatefulWidget {
-  const _Formulario({required this.solicitud});
+  const _Formulario({required this.solicitud, this.cargarTerrenos});
 
   final Solicitud solicitud;
+  final Future<List<Lote>> Function()? cargarTerrenos;
 
   @override
   State<_Formulario> createState() => _FormularioState();
@@ -78,8 +94,11 @@ class _FormularioState extends State<_Formulario> {
   late final TextEditingController _justificacion;
   late DateTime _desde;
   late DateTime _hasta;
+  late BorradorAplicacion _borrador;
+  List<Lote> _terrenos = const [];
   String? _errorHectareas;
   String? _errorPrecio;
+  String? _errorFechaLimite;
 
   Solicitud get _s => widget.solicitud;
 
@@ -94,6 +113,35 @@ class _FormularioState extends State<_Formulario> {
     _justificacion = TextEditingController();
     _desde = _s.ventanaDesde;
     _hasta = _s.ventanaHasta;
+    _borrador = BorradorAplicacion.de(_s);
+    if (_edita('terreno_id')) _cargarTerrenos();
+  }
+
+  Future<void> _cargarTerrenos() async {
+    try {
+      final lotes = await widget.cargarTerrenos?.call();
+      if (lotes != null && mounted) setState(() => _terrenos = lotes);
+    } on Object {
+      // Sin red solo se ofrece la propiedad actual.
+    }
+  }
+
+  Future<void> _elegirFechaLimite() async {
+    final hoy = DateTime.now();
+    final fecha = await showDatePicker(
+      context: context,
+      initialDate: _borrador.fechaLimite ?? hoy,
+      firstDate: hoy,
+      lastDate: hoy.add(
+        const Duration(days: ReglasSolicitud.topeFechaLimiteDias),
+      ),
+    );
+    if (fecha != null) {
+      setState(() {
+        _borrador = _borrador.copiarCon(fechaLimite: fecha);
+        _errorFechaLimite = null;
+      });
+    }
   }
 
   @override
@@ -143,6 +191,16 @@ class _FormularioState extends State<_Formulario> {
         _edita(campo) && c.text.trim() != (antes ?? '').trim()
         ? c.text.trim()
         : null;
+    final b = _borrador;
+    final urgenteCambia = _edita('urgente') && b.urgente != _s.urgente;
+    if (_edita('urgente') && b.urgente && b.fechaLimite == null) {
+      setState(() => _errorFechaLimite = l10n.publicarFechaLimite);
+      return null;
+    }
+    final productosCambian =
+        _edita('productos') &&
+        !(b.productos.length == _s.productos.toSet().length &&
+            b.productos.containsAll(_s.productos));
     final fechasCambian =
         _desde != _s.ventanaDesde || _hasta != _s.ventanaHasta;
     return CambiosSolicitud(
@@ -157,6 +215,39 @@ class _FormularioState extends State<_Formulario> {
         _s.observaciones,
       ),
       precioHa: precio,
+      terrenoId: _edita('terreno_id') && b.terrenoId != _s.lote.id
+          ? b.terrenoId
+          : null,
+      tipoAplicacion:
+          _edita('tipo_aplicacion') && b.tipoAplicacion != _s.tipoAplicacion
+          ? b.tipoAplicacion
+          : null,
+      tipoInsumo: _edita('tipo_insumo') && b.tipoInsumo != _s.tipoInsumo
+          ? b.tipoInsumo
+          : null,
+      productos: productosCambian ? b.productos.toList() : null,
+      numeroAplicaciones:
+          _edita('numero_aplicaciones') &&
+              b.aplicaciones != _s.numeroAplicaciones
+          ? b.aplicaciones
+          : null,
+      aportaProducto: _edita('aporta_producto') && b.aporta != _s.aportaProducto
+          ? b.aporta
+          : null,
+      urgente: urgenteCambia ? b.urgente : null,
+      fechaLimite:
+          _edita('fecha_limite') && b.urgente && b.fechaLimite != _s.fechaLimite
+          ? b.fechaLimite
+          : null,
+      motivoUrgencia:
+          _edita('motivo_urgencia') &&
+              b.urgente &&
+              b.motivo != _s.motivoUrgencia
+          ? b.motivo
+          : null,
+      limpieza: _edita('limpieza') && b.limpieza != _s.limpieza
+          ? b.limpieza
+          : null,
       justificacionPrecio:
           _edita('justificacion_precio') &&
               _justificacion.text.trim().isNotEmpty
@@ -173,19 +264,25 @@ class _FormularioState extends State<_Formulario> {
       Navigator.of(context).pop();
       return;
     }
-    // Con ofertas recibidas se avisa antes: el servidor decide si el cambio
-    // las anula (si es de fondo); la app no clasifica los campos.
-    if (_s.estado == EstadoSolicitud.conOfertas && !await _confirmar()) return;
+    // Con ofertas recibidas se confirma antes. Si el cambio toca un campo de
+    // fondo (`camposDeFondo`, ADR 0065) se avisa que las ofertas se anulan;
+    // el servidor es quien las cierra.
+    if (_s.estado == EstadoSolicitud.conOfertas &&
+        !await _confirmar(fondo: cambios.tocaFondo)) {
+      return;
+    }
     await cubit.guardar(cambios);
   }
 
-  Future<bool> _confirmar() async {
+  Future<bool> _confirmar({required bool fondo}) async {
     final l10n = AppLocalizations.of(context);
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(l10n.editarConfirmarTitulo),
-        content: Text(l10n.editarConfirmarOfertas),
+        content: Text(
+          fondo ? l10n.editarConfirmarFondo : l10n.editarConfirmarMenor,
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
@@ -298,37 +395,53 @@ class _FormularioState extends State<_Formulario> {
                         enabled: _edita('producto_indicado'),
                       ),
                     ),
-                    if (_edita('ventana_desde') || _edita('ventana_hasta'))
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: EspaciadoCampo.m),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: BotonSecundarioCampo(
+                              key: const ValueKey('editar-desde'),
+                              anchoCompleto: true,
+                              texto:
+                                  '${l10n.editarDesde}: ${loc.formatShortDate(_desde)}',
+                              onPressed: _edita('ventana_desde')
+                                  ? () => _elegirFecha(desde: true)
+                                  : null,
+                            ),
+                          ),
+                          const SizedBox(width: EspaciadoCampo.s),
+                          Expanded(
+                            child: BotonSecundarioCampo(
+                              key: const ValueKey('editar-hasta'),
+                              anchoCompleto: true,
+                              texto:
+                                  '${l10n.editarHasta}: ${loc.formatShortDate(_hasta)}',
+                              onPressed: _edita('ventana_hasta')
+                                  ? () => _elegirFecha(desde: false)
+                                  : null,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    CamposAplicacionEdicion(
+                      borrador: _borrador,
+                      onCambio: (b) => setState(() => _borrador = b),
+                      edita: _edita,
+                      terrenos: _terrenos,
+                      solicitud: _s,
+                      onElegirFechaLimite: _elegirFechaLimite,
+                    ),
+                    if (_errorFechaLimite != null)
                       Padding(
                         padding: const EdgeInsets.only(
                           bottom: EspaciadoCampo.m,
                         ),
-                        child: Row(
-                          children: [
-                            Expanded(
-                              child: BotonSecundarioCampo(
-                                key: const ValueKey('editar-desde'),
-                                anchoCompleto: true,
-                                texto:
-                                    '${l10n.editarDesde}: ${loc.formatShortDate(_desde)}',
-                                onPressed: _edita('ventana_desde')
-                                    ? () => _elegirFecha(desde: true)
-                                    : null,
-                              ),
-                            ),
-                            const SizedBox(width: EspaciadoCampo.s),
-                            Expanded(
-                              child: BotonSecundarioCampo(
-                                key: const ValueKey('editar-hasta'),
-                                anchoCompleto: true,
-                                texto:
-                                    '${l10n.editarHasta}: ${loc.formatShortDate(_hasta)}',
-                                onPressed: _edita('ventana_hasta')
-                                    ? () => _elegirFecha(desde: false)
-                                    : null,
-                              ),
-                            ),
-                          ],
+                        child: AvisoMarketplace(
+                          key: const ValueKey('editar-error-fecha-limite'),
+                          tono: TonoAviso.error,
+                          mensaje: _errorFechaLimite!,
                         ),
                       ),
                     _campo(
@@ -410,11 +523,10 @@ class _FormularioState extends State<_Formulario> {
     );
   }
 
-  /// Un campo del formulario: solo aparece si el servidor lo deja editar.
-  Widget _campo(String campo, Widget hijo) => _edita(campo)
-      ? Padding(
-          padding: const EdgeInsets.only(bottom: EspaciadoCampo.m),
-          child: hijo,
-        )
-      : const SizedBox.shrink();
+  /// Un campo del formulario: siempre se ve; si el servidor no lo deja editar
+  /// va deshabilitado con su valor.
+  Widget _campo(String campo, Widget hijo) => Padding(
+    padding: const EdgeInsets.only(bottom: EspaciadoCampo.m),
+    child: hijo,
+  );
 }

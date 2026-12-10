@@ -317,6 +317,20 @@ abstract final class MapeoSolicitud {
       acciones: acciones(j['acciones']),
       republicadaDeId: _id(j['republicada_de_id']),
       republicadaEnId: _id(j['republicada_en_id']),
+      tipoInsumo: _texto(j['tipo_insumo']),
+      productos: [
+        if (j['productos'] case final List l)
+          for (final c in l)
+            if (c is String) c,
+      ],
+      numeroAplicaciones: j['numero_aplicaciones'] is int
+          ? j['numero_aplicaciones'] as int
+          : null,
+      aportaProducto: _texto(j['aporta_producto']) ?? 'cliente',
+      urgente: j['urgente'] == true,
+      fechaLimite: dia(j['fecha_limite']),
+      motivoUrgencia: _texto(j['motivo_urgencia']),
+      limpieza: _texto(j['limpieza']),
     );
   }
 

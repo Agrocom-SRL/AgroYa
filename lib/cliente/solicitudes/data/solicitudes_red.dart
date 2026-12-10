@@ -96,6 +96,18 @@ class SolicitudesRed implements SolicitudesRepositorio {
         if (c.precioHa != null) 'precio_ha_propuesto': '${c.precioHa}',
         if (c.justificacionPrecio != null)
           'justificacion_precio': c.justificacionPrecio!.trim(),
+        if (c.terrenoId != null) 'terreno_id': int.parse(c.terrenoId!),
+        if (c.tipoAplicacion != null) 'tipo_aplicacion': c.tipoAplicacion,
+        if (c.tipoInsumo != null) 'tipo_insumo': c.tipoInsumo,
+        if (c.productos != null) 'productos': c.productos,
+        if (c.numeroAplicaciones != null)
+          'numero_aplicaciones': c.numeroAplicaciones,
+        if (c.aportaProducto != null) 'aporta_producto': c.aportaProducto,
+        if (c.urgente != null) 'urgente': c.urgente,
+        if (c.fechaLimite != null)
+          'fecha_limite': MapeoSolicitud.diaApi(c.fechaLimite!),
+        if (c.motivoUrgencia != null) 'motivo_urgencia': c.motivoUrgencia,
+        if (c.limpieza != null) 'limpieza': c.limpieza,
       },
     );
     final editada = r['solicitud'];

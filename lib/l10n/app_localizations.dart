@@ -13411,8 +13411,98 @@ abstract class AppLocalizations {
   /// No description provided for @editarConfirmarOfertas.
   ///
   /// In es, this message translates to:
-  /// **'Los operadores que ya ofertaron verán el cambio. Si es de fondo, las ofertas recibidas se anularán y avisaremos a los operadores.'**
+  /// **'Esta solicitud ya tiene ofertas. Si cambias la propiedad, las hectáreas, el tipo de aplicación, el cultivo, el número de aplicaciones o el tipo de insumo, las ofertas se anularán. Cualquier otro cambio las deja vigentes.'**
   String get editarConfirmarOfertas;
+
+  /// No description provided for @editarConfirmarFondo.
+  ///
+  /// In es, this message translates to:
+  /// **'Las ofertas recibidas se anularán y avisaremos a los operadores para que vuelvan a ofertar.'**
+  String get editarConfirmarFondo;
+
+  /// No description provided for @editarConfirmarMenor.
+  ///
+  /// In es, this message translates to:
+  /// **'Los operadores que ya ofertaron verán el cambio y sus ofertas siguen vigentes.'**
+  String get editarConfirmarMenor;
+
+  /// No description provided for @editarPropiedad.
+  ///
+  /// In es, this message translates to:
+  /// **'Propiedad'**
+  String get editarPropiedad;
+
+  /// No description provided for @editarTipoAplicacion.
+  ///
+  /// In es, this message translates to:
+  /// **'Tipo de aplicación'**
+  String get editarTipoAplicacion;
+
+  /// No description provided for @editarAplicacionHerbicida.
+  ///
+  /// In es, this message translates to:
+  /// **'Herbicida'**
+  String get editarAplicacionHerbicida;
+
+  /// No description provided for @editarAplicacionInsecticida.
+  ///
+  /// In es, this message translates to:
+  /// **'Insecticida'**
+  String get editarAplicacionInsecticida;
+
+  /// No description provided for @editarAplicacionFungicida.
+  ///
+  /// In es, this message translates to:
+  /// **'Fungicida'**
+  String get editarAplicacionFungicida;
+
+  /// No description provided for @editarAplicacionFertilizanteFoliar.
+  ///
+  /// In es, this message translates to:
+  /// **'Fertilizante foliar'**
+  String get editarAplicacionFertilizanteFoliar;
+
+  /// No description provided for @editarAplicacionDesecante.
+  ///
+  /// In es, this message translates to:
+  /// **'Desecante'**
+  String get editarAplicacionDesecante;
+
+  /// No description provided for @editarAplicacionOtro.
+  ///
+  /// In es, this message translates to:
+  /// **'Otro'**
+  String get editarAplicacionOtro;
+
+  /// No description provided for @editarAportaProducto.
+  ///
+  /// In es, this message translates to:
+  /// **'Quién pone el producto'**
+  String get editarAportaProducto;
+
+  /// No description provided for @editarAportaCliente.
+  ///
+  /// In es, this message translates to:
+  /// **'Lo pongo yo'**
+  String get editarAportaCliente;
+
+  /// No description provided for @editarAportaProveedor.
+  ///
+  /// In es, this message translates to:
+  /// **'Lo pone el operador'**
+  String get editarAportaProveedor;
+
+  /// No description provided for @editarFechaLimiteElegir.
+  ///
+  /// In es, this message translates to:
+  /// **'Elegir fecha'**
+  String get editarFechaLimiteElegir;
+
+  /// No description provided for @editarNoEditable.
+  ///
+  /// In es, this message translates to:
+  /// **'Ya no se puede cambiar'**
+  String get editarNoEditable;
 
   /// No description provided for @editarOfertasAnuladas.
   ///
