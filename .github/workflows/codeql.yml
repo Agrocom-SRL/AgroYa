@@ -67,6 +67,8 @@ jobs:
       - name: Setup Flutter
         if: matrix.lenguaje == 'java-kotlin'
         uses: ./.github/actions/instalar-flutter
+        with:
+          flutter-version-file: .fvmrc
 
       - name: Compilar el código nativo de Android
         if: matrix.lenguaje == 'java-kotlin'

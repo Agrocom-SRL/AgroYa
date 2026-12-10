@@ -76,9 +76,12 @@ jobs:
             echo "exists=false" >> "$GITHUB_OUTPUT"
           fi
 
+      # El selector es un script de Dart: se usa el SDK que trae Flutter.
       - name: Setup Flutter
         if: steps.check.outputs.exists == 'true'
         uses: ./.github/actions/instalar-flutter
+        with:
+          flutter-version-file: .fvmrc
 
       - name: Selector de pruebas por impacto
         id: sel
@@ -145,6 +148,8 @@ jobs:
 
       - name: Setup Flutter
         uses: ./.github/actions/instalar-flutter
+        with:
+          flutter-version-file: .fvmrc
 
       - name: Instalar dependencias
         run: flutter pub get
@@ -196,6 +201,8 @@ jobs:
 
       - name: Setup Flutter
         uses: ./.github/actions/instalar-flutter
+        with:
+          flutter-version-file: .fvmrc
 
       - name: Instalar dependencias
         run: flutter pub get
@@ -241,6 +248,8 @@ jobs:
 
       - name: Setup Flutter
         uses: ./.github/actions/instalar-flutter
+        with:
+          flutter-version-file: .fvmrc
 
       - name: Instalar dependencias
         run: flutter pub get
@@ -393,6 +402,8 @@ jobs:
 
       - name: Setup Flutter
         uses: ./.github/actions/instalar-flutter
+        with:
+          flutter-version-file: .fvmrc
 
       - name: Instalar dependencias
         run: flutter pub get
@@ -428,6 +439,8 @@ jobs:
 
       - name: Setup Flutter
         uses: ./.github/actions/instalar-flutter
+        with:
+          flutter-version-file: .fvmrc
 
       - name: Instalar dependencias
         run: flutter pub get
