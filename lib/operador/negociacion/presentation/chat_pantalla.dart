@@ -8,6 +8,9 @@ import 'package:agroya/nucleo/marketplace/ui/estado_falla.dart';
 import 'package:agroya/nucleo/marketplace/ui/foto_remota.dart';
 
 import 'package:agroya/nucleo/envivo/domain/puente_socket.dart';
+import 'package:agroya/nucleo/moderacion/domain/moderacion.dart';
+import 'package:agroya/nucleo/moderacion/presentation/acciones_moderacion.dart';
+import 'package:agroya/nucleo/moderacion/presentation/moderacion_cubit.dart';
 import 'package:agroya/nucleo/notificaciones/presentation/marca_pantalla_abierta.dart';
 import 'package:agroya/operador/cuenta/domain/cuenta_proveedor.dart';
 import 'package:agroya/nucleo/notificaciones/presentation/suscripcion_a_solicitud.dart';
@@ -54,21 +57,32 @@ class ChatPantalla extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final paleta = context.paleta;
     final puedeVolver = Navigator.of(context).canPop();
-    return BlocProvider(
-      create: (context) {
-        final cuenta = context.read<CuentaProveedorRepositorio?>();
-        return ChatCubit(
-            context.read<MensajesRepositorio>(),
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider(
+          create: (context) {
+            final cuenta = context.read<CuentaProveedorRepositorio?>();
+            return ChatCubit(
+                context.read<MensajesRepositorio>(),
+                solicitudId,
+                l10n,
+                puente: context.read<PuenteSocket?>(),
+                proveedorId: cuenta == null
+                    ? null
+                    : () async => (await cuenta.estado()).proveedorId,
+              )
+              ..iniciar()
+              ..seguirEnVivo();
+          },
+        ),
+        // Se arma al primer uso: reportar o bloquear.
+        BlocProvider(
+          create: (context) => ModeracionChatCubit(
+            context.read<ModeracionRepositorio>(),
             solicitudId,
-            l10n,
-            puente: context.read<PuenteSocket?>(),
-            proveedorId: cuenta == null
-                ? null
-                : () async => (await cuenta.estado()).proveedorId,
-          )
-          ..iniciar()
-          ..seguirEnVivo();
-      },
+          ),
+        ),
+      ],
       child: MarcaPantallaAbierta(
         solicitudId: solicitudId,
         pantalla: PantallaDeSolicitud.chat,
@@ -92,6 +106,27 @@ class ChatPantalla extends StatelessWidget {
                     ladoVolver: paleta.esCampo
                         ? ObjetivoTactilCampo.campo
                         : ObjetivoTactilCampo.guantes,
+                    acciones: [
+                      BlocBuilder<ChatCubit, ChatEstado>(
+                        buildWhen: (a, b) =>
+                            a.moderacion.puedeReportar !=
+                                b.moderacion.puedeReportar ||
+                            a.moderacion.puedeBloquear !=
+                                b.moderacion.puedeBloquear,
+                        builder: (context, estado) => MenuModeracionChat(
+                          puedeReportar: estado.moderacion.puedeReportar,
+                          puedeBloquear: estado.moderacion.puedeBloquear,
+                          alReportar: () => reportarConversacionDelChat(
+                            context,
+                            alRefrescar: context.read<ChatCubit>().refrescar,
+                          ),
+                          alBloquear: () => bloquearDesdeElChat(
+                            context,
+                            alRefrescar: context.read<ChatCubit>().refrescar,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                   Expanded(child: ChatVista(textoInicial: textoInicial)),
                 ],
@@ -249,6 +284,14 @@ class _ChatVistaState extends State<ChatVista> {
             ),
             RedactorChatCampo(
               soloLectura: estado.soloLectura,
+              cerradoPorBloqueo: estado.moderacion.cerradoPorBloqueo,
+              alDesbloquear: estado.moderacion.puedeDesbloquear
+                  ? () => desbloquearDesdeElChat(
+                      context,
+                      bloqueoId: estado.moderacion.bloqueoId!,
+                      alRefrescar: context.read<ChatCubit>().refrescar,
+                    )
+                  : null,
               enviando: estado.enviando,
               aviso: estado.aviso,
               campo: _texto,
@@ -301,36 +344,58 @@ class _Burbuja extends StatelessWidget {
     final propio = mensaje.propio;
     final hora = FormatoMarketplace.hora(mensaje.creadoEn);
     final autor = propio ? l10n.chatAutorTu : l10n.trabajoChatAutorCliente;
+    if (mensaje.oculto && mensaje.tipo != TipoMensajeChat.sistema) {
+      return MensajeOcultoChat(propio: propio);
+    }
+    final cubit = context.read<ChatCubit>();
+    Widget moderable(Widget burbuja, {bool esFoto = false}) => MensajeModerable(
+      puedeReportar: mensaje.puedeReportar && !propio,
+      reportadoPorMi: mensaje.reportadoPorMi,
+      esFoto: esFoto,
+      alReportar: () => reportarMensajeDelChat(
+        context,
+        mensajeId: mensaje.id,
+        esFoto: esFoto,
+        alReportado: () => cubit.marcarReportado(mensaje.id),
+        alRefrescar: cubit.refrescar,
+      ),
+      child: burbuja,
+    );
     switch (mensaje.tipo) {
       case TipoMensajeChat.sistema:
         return EventoSistemaChatCampo(texto: mensaje.texto);
       case TipoMensajeChat.foto:
         final etiqueta = l10n.chatFotoSemantica(autor, hora, mensaje.texto);
         final ruta = mensaje.ruta;
-        return BurbujaFotoChatCampo(
-          propio: propio,
-          hora: hora,
-          pie: mensaje.texto,
-          etiquetaSemantica: etiqueta,
-          foto: ruta == null
-              ? const SizedBox.shrink()
-              : FotoRemota(
-                  ruta: ruta,
-                  descargar: context.read<MensajesRepositorio>().archivo,
-                  ancho: BurbujaFotoChatCampo.ancho,
-                  alto: BurbujaFotoChatCampo.ancho * 0.75,
-                  etiqueta: etiqueta,
-                ),
+        return moderable(
+          esFoto: true,
+          BurbujaFotoChatCampo(
+            propio: propio,
+            hora: hora,
+            pie: mensaje.texto,
+            etiquetaSemantica: etiqueta,
+            foto: ruta == null
+                ? const SizedBox.shrink()
+                : FotoRemota(
+                    ruta: ruta,
+                    descargar: context.read<MensajesRepositorio>().archivo,
+                    ancho: BurbujaFotoChatCampo.ancho,
+                    alto: BurbujaFotoChatCampo.ancho * 0.75,
+                    etiqueta: etiqueta,
+                  ),
+          ),
         );
       case TipoMensajeChat.texto:
-        return BurbujaTextoChatCampo(
-          texto: mensaje.texto,
-          propio: propio,
-          hora: hora,
-          etiquetaSemantica: l10n.chatMensajeSemantica(
-            autor,
-            hora,
-            mensaje.texto,
+        return moderable(
+          BurbujaTextoChatCampo(
+            texto: mensaje.texto,
+            propio: propio,
+            hora: hora,
+            etiquetaSemantica: l10n.chatMensajeSemantica(
+              autor,
+              hora,
+              mensaje.texto,
+            ),
           ),
         );
     }

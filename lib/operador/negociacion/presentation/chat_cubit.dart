@@ -7,6 +7,7 @@ import 'package:uuid/uuid.dart';
 import 'package:agroya/l10n/app_localizations.dart';
 import 'package:agroya/nucleo/envivo/domain/puente_socket.dart';
 import 'package:agroya/nucleo/marketplace/dominio/dominio.dart';
+import 'package:agroya/nucleo/moderacion/domain/moderacion.dart';
 import 'package:agroya/operador/negociacion/domain/negociacion.dart';
 import 'package:agroya/operador/negociacion/domain/negociacion_repositorios.dart';
 
@@ -24,8 +25,12 @@ class ChatEstado {
     this.errorAntes = false,
     this.fallaCarga = false,
     this.fotoPendiente,
+    this.moderacion = const EstadoModeracionChat(),
   });
 
+  /// Lo que el servidor permite reportar y bloquear, y si el chat cerró por
+  /// un bloqueo.
+  final EstadoModeracionChat moderacion;
   final bool cargando;
 
   /// El `antes` de los mensajes más viejos aún por traer; `null` si ya se
@@ -62,6 +67,7 @@ class ChatEstado {
     bool? errorAntes,
     bool? fallaCarga,
     Uint8List? Function()? fotoPendiente,
+    EstadoModeracionChat? moderacion,
   }) => ChatEstado(
     cargando: cargando ?? this.cargando,
     mensajes: mensajes ?? this.mensajes,
@@ -75,6 +81,7 @@ class ChatEstado {
     errorAntes: errorAntes ?? this.errorAntes,
     fallaCarga: fallaCarga ?? this.fallaCarga,
     fotoPendiente: fotoPendiente != null ? fotoPendiente() : this.fotoPendiente,
+    moderacion: moderacion ?? this.moderacion,
   );
 }
 
@@ -128,17 +135,12 @@ class ChatCubit extends Cubit<ChatEstado> {
     final base = _repositorio.mensajeDeEvento(json);
     if (base == null) return;
     // `propio` llega siempre en falso: es mío si lo escribió el proveedor.
-    final mensaje = MensajeChat(
-      id: base.id,
-      uuidCliente: base.uuidCliente,
-      solicitudId: base.solicitudId,
-      propio: json['autor_rol'] == 'proveedor',
-      texto: base.texto,
-      creadoEn: base.creadoEn,
-      leido: base.leido,
-      tipo: base.tipo,
-      evento: base.evento,
-      ruta: base.ruta,
+    final propio = json['autor_rol'] == 'proveedor';
+    // `puede_reportar` también llega verdadero para el autor: no se reporta
+    // lo propio.
+    final mensaje = base.copiarCon(
+      propio: propio,
+      puedeReportar: base.puedeReportar && !propio,
     );
     final uuid = json['uuid_cliente'];
     // El eco de mi propio envío (mismo `uuid_cliente`) reemplaza a la burbuja
@@ -211,6 +213,7 @@ class ChatCubit extends Cubit<ChatEstado> {
           fallaCarga: false,
           mensajes: [...viejos, ...pagina.mensajes],
           soloLectura: pagina.soloLectura,
+          moderacion: pagina.moderacion,
           sinRed: false,
           cursorAntes: _cargoViejos ? null : () => pagina.cursorAntes,
         ),
@@ -241,6 +244,16 @@ class ChatCubit extends Cubit<ChatEstado> {
       }
     }
   }
+
+  /// Marca el mensaje [id] como reportado por mí (el servidor lo confirmó).
+  void marcarReportado(int id) => emit(
+    state.copiarCon(
+      mensajes: [
+        for (final m in state.mensajes)
+          if (m.id == id) m.copiarCon(reportadoPorMi: true) else m,
+      ],
+    ),
+  );
 
   /// Al llegar arriba del chat: trae los mensajes más viejos y los antepone
   /// (la lista va al revés, así que la posición de lectura no salta). Sirve
@@ -317,9 +330,13 @@ class ChatCubit extends Cubit<ChatEstado> {
           state.copiarCon(
             enviando: false,
             pendiente: () => null,
-            aviso: () => e.mensaje,
+            soloLectura: e.motivo == 'chat_cerrado' ? true : null,
+            aviso: () =>
+                e.motivo == 'chat_cerrado' ? _l10n.chatFalloCerrado : e.mensaje,
           ),
         );
+        // El servidor cambió el chat (cierre o bloqueo): se vuelve a leer.
+        if (e.motivo == 'chat_cerrado') unawaited(_actualizar());
       }
       return false;
     }
@@ -389,6 +406,7 @@ class ChatCubit extends Cubit<ChatEstado> {
                 e.motivo == 'chat_cerrado' ? _l10n.chatFalloCerrado : e.mensaje,
           ),
         );
+        if (e.motivo == 'chat_cerrado') unawaited(_actualizar());
       }
       return false;
     }

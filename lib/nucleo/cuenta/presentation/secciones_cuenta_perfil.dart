@@ -10,6 +10,8 @@ import '../../auth/cuenta/presentation/eliminar_cuenta_pantalla.dart';
 import '../../auth/cuenta/presentation/textos_cuenta_seguridad.dart';
 import '../../auth/cuenta/presentation/verificar_telefono_hoja.dart';
 import '../../ui/componentes/componentes_campo.dart';
+import '../../moderacion/domain/moderacion.dart';
+import '../../moderacion/presentation/bloqueos_pantalla.dart';
 import '../../soporte/domain/soporte.dart';
 import '../../soporte/presentation/ayuda_soporte_pantalla.dart';
 import '../../ui/paleta_campo.dart';
@@ -20,7 +22,7 @@ import 'cambiar_contrasena_pantalla.dart';
 
 /// Las piezas de cuenta que comparten los perfiles del cliente y del operador:
 /// las filas de «Mi cuenta» (datos personales, teléfono y contraseña), el
-/// grupo «Privacidad y datos» (eliminar la cuenta) y «Cerrar sesión». Cada
+/// grupo «Privacidad y datos» (usuarios bloqueados y eliminar la cuenta) y «Cerrar sesión». Cada
 /// una existe una sola vez en la app: aquí. Las que dependen de un
 /// repositorio que la app no compuso no se muestran.
 abstract final class SeccionesCuentaPerfil {
@@ -35,9 +37,9 @@ abstract final class SeccionesCuentaPerfil {
         context.read<DatosPersonalesRepositorio?>()?.disponible ?? false;
     final conContrasena = context.read<ContrasenaRepositorio?>() != null;
     final seguridadDisponible = conSeguridad(context);
-    void abrir(Widget pantalla) => Navigator.of(
-      context,
-    ).push(MaterialPageRoute<void>(builder: (_) => pantalla));
+    void abrir(Widget pantalla) =>
+        Navigator.of(context)
+            .push(MaterialPageRoute<void>(builder: (_) => pantalla));
     return [
       if (conDatos)
         FilaAjusteCampo(
@@ -162,8 +164,9 @@ class GrupoAyudaPerfil extends StatelessWidget {
   }
 }
 
-/// «Privacidad y datos»: eliminar la cuenta (ADR 0025). El servidor dice si
-/// se puede y por qué no; la app no replica sus reglas.
+/// «Privacidad y datos»: usuarios bloqueados y eliminar la cuenta (ADR 0025).
+/// El servidor dice si se puede eliminar y por qué no; la app no replica sus
+/// reglas.
 class GrupoPrivacidadPerfil extends StatelessWidget {
   const GrupoPrivacidadPerfil({required this.alCerrarSesion, super.key});
 
@@ -172,26 +175,37 @@ class GrupoPrivacidadPerfil extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (!SeccionesCuentaPerfil.conSeguridad(context)) {
-      return const SizedBox.shrink();
-    }
+    final conSeguridad = SeccionesCuentaPerfil.conSeguridad(context);
+    final conBloqueos = context.read<ModeracionRepositorio?>() != null;
+    if (!conSeguridad && !conBloqueos) return const SizedBox.shrink();
     final t = AppLocalizations.of(context);
     return GrupoFilasCampo(
       titulo: t.cuentaAjustesPrivacidad,
       filas: [
-        FilaAjusteCampo(
-          clave: const Key('perfil-eliminar-cuenta'),
-          icono: Icons.delete_outline_rounded,
-          destructiva: true,
-          titulo: t.cuentaEliminarMiCuenta,
-          detalle: t.cuentaAjustesEliminarDetalle,
-          alToque: () => Navigator.of(context).push(
-            MaterialPageRoute<void>(
-              builder: (_) =>
-                  EliminarCuentaPantalla(alCerrarSesion: alCerrarSesion),
+        if (conBloqueos)
+          FilaAjusteCampo(
+            clave: const Key('perfil-usuarios-bloqueados'),
+            icono: Icons.block_rounded,
+            titulo: t.bloqueadosTitulo,
+            detalle: t.bloqueadosDetalle,
+            alToque: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const BloqueosPantalla()),
             ),
           ),
-        ),
+        if (conSeguridad)
+          FilaAjusteCampo(
+            clave: const Key('perfil-eliminar-cuenta'),
+            icono: Icons.delete_outline_rounded,
+            destructiva: true,
+            titulo: t.cuentaEliminarMiCuenta,
+            detalle: t.cuentaAjustesEliminarDetalle,
+            alToque: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) =>
+                    EliminarCuentaPantalla(alCerrarSesion: alCerrarSesion),
+              ),
+            ),
+          ),
       ],
     );
   }

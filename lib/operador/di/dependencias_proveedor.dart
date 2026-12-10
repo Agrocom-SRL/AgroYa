@@ -1,6 +1,7 @@
 import '../cuenta/data/mis_datos_demo.dart';
 import '../cuenta/data/mis_datos_red.dart';
 import '../cuenta/domain/mis_datos_repositorio.dart';
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -13,6 +14,9 @@ import 'package:agroya/nucleo/auth/cuenta/data/cuenta_seguridad_demo.dart';
 import 'package:agroya/nucleo/auth/cuenta/domain/cuenta_seguridad.dart';
 import 'package:agroya/nucleo/legal/data/legal_demo.dart';
 import 'package:agroya/nucleo/legal/domain/legal.dart';
+import 'package:agroya/nucleo/moderacion/data/moderacion_demo.dart';
+import 'package:agroya/nucleo/moderacion/data/moderacion_red.dart';
+import 'package:agroya/nucleo/moderacion/domain/moderacion.dart';
 import 'package:agroya/nucleo/reclamos/data/reclamos_demo.dart';
 import 'package:agroya/nucleo/reclamos/data/reclamos_red.dart';
 import 'package:agroya/nucleo/reclamos/domain/reclamo.dart';
@@ -74,6 +78,7 @@ class DependenciasProveedor {
     this.misDatos,
     this.soporte,
     this.reclamos,
+    this.moderacion,
     this.crearPuenteSocket,
   }) : cuenta = cuenta ?? CuentaProveedorDemo(),
        permisos = permisos ?? GestorPermisosEnMemoria(),
@@ -99,6 +104,7 @@ class DependenciasProveedor {
     contrasena: ContrasenaDemo(),
     soporte: SoporteDemo(app: 'operador'),
     reclamos: ReclamosDemo(lado: LadoReclamo.proveedor),
+    moderacion: ModeracionDemo(),
     misDatos: MisDatosProveedorDemo(),
     datosPersonales: DatosPersonalesDemo(
       const DatosPersonales(
@@ -137,6 +143,7 @@ class DependenciasProveedor {
     contrasena: ContrasenaRed(http),
     soporte: SoporteRed(http),
     reclamos: ReclamosRed(http),
+    moderacion: ModeracionRed(http),
     preparadorFoto: PreparadorFoto(
       SelectorImagenImagePicker(),
       CompresorEvidenciaAdaptativo(),
@@ -170,6 +177,7 @@ class DependenciasProveedor {
 
   /// El reclamo de un trabajo terminado (desde el contrato).
   final ReclamosRepositorio? reclamos;
+  final ModeracionRepositorio? moderacion;
 
   /// Edición única de datos personales y solicitud de cambio; sin él (o con
   /// `disponible` falso) Ajustes no ofrece la fila.
@@ -226,6 +234,8 @@ class DependenciasProveedor {
       RepositoryProvider<SoporteRepositorio>.value(value: soporte!),
     if (reclamos != null)
       RepositoryProvider<ReclamosRepositorio>.value(value: reclamos!),
+    if (moderacion != null)
+      RepositoryProvider<ModeracionRepositorio>.value(value: moderacion!),
     if (misDatos != null)
       RepositoryProvider<MisDatosProveedorRepositorio>.value(value: misDatos!),
     if (datosPersonales != null)

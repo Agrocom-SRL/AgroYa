@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import '../../../nucleo/marketplace/dominio/dominio.dart';
+import '../../../nucleo/moderacion/domain/moderacion.dart';
 import '../../red/cliente_http.dart';
 import '../../red/mapeo_solicitud.dart';
 import '../domain/chat.dart';
@@ -33,6 +34,7 @@ class ChatRed implements ChatRepositorio {
       cursor: r['cursor'] == null ? despues : '${r['cursor']}',
       soloLectura: r['solo_lectura'] == true,
       cursorAntes: r['cursor_antes'] == null ? null : '${r['cursor_antes']}',
+      moderacion: EstadoModeracionChat.deJson(r),
     );
   }
 
@@ -55,6 +57,9 @@ class ChatRed implements ChatRepositorio {
       },
       evento: m['evento'] as String?,
       ruta: m['url'] as String?,
+      oculto: m['oculto'] == true,
+      puedeReportar: m['puede_reportar'] == true,
+      reportadoPorMi: m['reportado_por_mi'] == true,
     );
   }
 

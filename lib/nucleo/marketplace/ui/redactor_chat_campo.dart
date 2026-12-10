@@ -21,6 +21,8 @@ class RedactorChatCampo extends StatelessWidget {
     required this.alAdjuntar,
     this.soloLectura = false,
     this.aviso,
+    this.cerradoPorBloqueo = false,
+    this.alDesbloquear,
     this.margen = EspaciadoCampo.l,
     super.key,
   });
@@ -31,6 +33,13 @@ class RedactorChatCampo extends StatelessWidget {
 
   /// Texto del último envío fallido, si lo hay.
   final String? aviso;
+
+  /// El chat se cerró por un bloqueo entre las partes: dice «Este chat está
+  /// cerrado» sin decir quién lo cerró.
+  final bool cerradoPorBloqueo;
+
+  /// Con él (el bloqueo es mío) el aviso de cierre ofrece «Desbloquear».
+  final VoidCallback? alDesbloquear;
   final VoidCallback alEnviar;
   final VoidCallback alAdjuntar;
   final double margen;
@@ -43,10 +52,27 @@ class RedactorChatCampo extends StatelessWidget {
       return SafeArea(
         child: Padding(
           padding: EdgeInsets.all(margen),
-          child: AvisoMarketplace(
-            key: const ValueKey('chat-solo-lectura'),
-            icono: Icons.lock_outline_rounded,
-            mensaje: l10n.chatCerradoAviso,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              AvisoMarketplace(
+                key: const ValueKey('chat-solo-lectura'),
+                icono: Icons.lock_outline_rounded,
+                mensaje: cerradoPorBloqueo
+                    ? l10n.moderacionChatCerrado
+                    : l10n.chatCerradoAviso,
+              ),
+              if (alDesbloquear != null)
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: TextButton(
+                    key: const ValueKey('chat-desbloquear'),
+                    onPressed: alDesbloquear,
+                    child: Text(l10n.moderacionDesbloquear),
+                  ),
+                ),
+            ],
           ),
         ),
       );
