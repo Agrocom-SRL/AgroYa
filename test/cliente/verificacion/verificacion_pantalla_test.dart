@@ -14,6 +14,7 @@ import 'package:agroya/cliente/verificacion/presentation/boton_verificar_identid
 import 'package:agroya/cliente/verificacion/presentation/verificacion_cubit.dart';
 import 'package:agroya/cliente/verificacion/presentation/verificacion_pantalla.dart';
 import 'package:agroya/l10n/app_localizations.dart';
+import 'package:agroya/nucleo/documentos/versiones_archivo.dart';
 import 'package:agroya/nucleo/flavor.dart';
 import 'package:agroya/nucleo/marketplace/dominio/dominio.dart';
 import 'package:agroya/nucleo/marketplace/foto_preparador.dart';
@@ -40,6 +41,12 @@ const _sinFotos = VerificacionIdentidad(
     TipoFotoVerificacion.documentoIdentidad,
   ],
 );
+
+class _SinArchivos implements SelectorArchivos {
+  @override
+  Future<List<ArchivoPorSubir>> elegirVarios({bool varios = true}) async =>
+      const [];
+}
 
 /// Un repositorio que graba lo subido y falla cuando se le pide.
 class _Repo extends VerificacionDemo {
@@ -99,6 +106,7 @@ Future<void> _montar(
     MultiRepositoryProvider(
       providers: [
         RepositoryProvider<VerificacionRepositorio>.value(value: repo),
+        RepositoryProvider<SelectorArchivos>.value(value: _SinArchivos()),
         RepositoryProvider<PreparadorFoto>.value(
           value: preparadorDePrueba(selector),
         ),
@@ -609,6 +617,7 @@ void main() {
               RepositoryProvider<VerificacionRepositorio>.value(
                 value: VerificacionDemo(inicial: _sinFotos),
               ),
+            RepositoryProvider<SelectorArchivos>.value(value: _SinArchivos()),
             RepositoryProvider<PreparadorFoto>.value(
               value: preparadorDePrueba(),
             ),

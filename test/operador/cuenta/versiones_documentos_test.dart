@@ -57,7 +57,7 @@ class _Selector implements SelectorArchivos {
   _Selector(this.archivos);
   final List<ArchivoPorSubir> archivos;
   @override
-  Future<List<ArchivoPorSubir>> elegirVarios() async => archivos;
+  Future<List<ArchivoPorSubir>> elegirVarios({bool varios = true}) async => archivos;
 }
 
 Future<VersionesCubit> _cubit(VersionesDocumentosDemo repo) async {

@@ -14,4 +14,8 @@ abstract interface class VerificacionRepositorio {
   /// `PUT /api/verificacion/documento`. Devuelve la verificación
   /// actualizada.
   Future<VerificacionIdentidad> subirDocumento(CapturaVerificacion captura);
+
+  /// `DELETE /api/verificacion/documentos/{id}`: anula una foto que nadie
+  /// revisó. Devuelve la verificación actualizada.
+  Future<VerificacionIdentidad> anular(int versionId);
 }

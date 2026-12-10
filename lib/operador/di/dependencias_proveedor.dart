@@ -1,3 +1,4 @@
+import 'package:agroya/nucleo/documentos/selector_archivos_file_picker.dart';
 import 'package:agroya/nucleo/cuenta/estado/data/mapeo_estado_cuenta.dart';
 import 'package:agroya/nucleo/cuenta/estado/domain/estado_cuenta.dart';
 
@@ -43,7 +44,6 @@ import 'package:agroya/operador/acceso/domain/acceso_proveedor.dart';
 import 'package:agroya/operador/cuenta/data/cuenta_proveedor_demo.dart';
 import 'package:agroya/operador/cuenta/data/cuenta_proveedor_red.dart';
 import 'package:agroya/operador/cuenta/domain/cuenta_proveedor.dart';
-import 'package:agroya/operador/cuenta/data/selector_archivos_imagenes.dart';
 import 'package:agroya/operador/cuenta/data/versiones_documentos_demo.dart';
 import 'package:agroya/operador/cuenta/data/versiones_documentos_red.dart';
 import 'package:agroya/operador/cuenta/domain/versiones_documento.dart';
@@ -92,7 +92,7 @@ class DependenciasProveedor {
     this.crearPuenteSocket,
   }) : cuenta = cuenta ?? CuentaProveedorDemo(),
        versiones = versiones ?? VersionesDocumentosDemo(),
-       selectorArchivos = selectorArchivos ?? SelectorArchivosImagenes(),
+       selectorArchivos = selectorArchivos ?? SelectorArchivosSistema(),
        permisos = permisos ?? GestorPermisosEnMemoria(),
        seguridad = seguridad ?? CuentaSeguridadDemo(),
        legal = legal ?? LegalDemo(),

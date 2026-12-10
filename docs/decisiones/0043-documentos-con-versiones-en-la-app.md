@@ -13,12 +13,22 @@ La API guarda cada archivo subido como una versión de un requisito (tipo y pág
 3. **Validación local solo para dar un mensaje claro** (50 MB y formatos del contrato, leídos de `/api/medios/limites` con los valores del contrato como respaldo). El límite real lo pone el servidor; un `422` se muestra con su mensaje.
 4. **Anular.** `DELETE /api/proveedores/documentos/{id}` solo donde `puede_anular` sea verdadero. La vigente nunca se anula: se reemplaza.
 5. **Reemplazo pendiente.** Con una vigente, la pantalla muestra las dos versiones a la vez: «Vigente» y «Pendiente de verificación», con el aviso de que la vigente sigue siendo válida hasta que la oficina verifique la nueva. El estado de la cuenta no cambia.
-6. **Alcance de esta entrega.** Operador (`/api/proveedores/documentos`). El cliente (`PUT /api/verificacion/selfie|documento`, `requisitos` en `GET /api/verificacion`) queda para un paso siguiente. La selfie y las cédulas de «Mis documentos» siguen saliendo de la cámara; la pantalla de versiones elige imágenes con `image_picker` (`pickMultiImage`, sin dependencia nueva). Elegir PDF exige un selector de archivos (`file_picker`) y se decide aparte, porque toca permisos y la publicación en tiendas.
-7. **Sin progreso por bytes.** Cada archivo muestra «Subiendo…» hasta terminar; el avance en porcentaje requiere exponer `onSendProgress` en `MarketplaceHttp`.
-8. **Textos** solo en `app_es.arb`. Los archivos nunca se guardan en disco ni en logs: viven en memoria hasta subirse.
+6. **Alcance.** Operador (`/api/proveedores/documentos`) y cliente (`PUT /api/verificacion/selfie|documento`, `DELETE /api/verificacion/documentos/{id}` y `requisitos` de `GET /api/verificacion`). Lo común vive en `lib/nucleo/documentos/` (dominio de versiones, mapeo de `VersionDeDocumento`, selector de archivos y la fila de versión), porque lo usan las dos apps.
+7. **Selector de archivos: `file_picker` 13.6.1.** Elige imágenes y PDF (`FileType.custom` con las extensiones del contrato) con el selector del sistema, sin permisos propios: no se agregó nada a `AndroidManifest.xml` ni a `Info.plist`. Los bytes se leen en memoria y no se copian a disco. Reemplaza a `image_picker` en la pantalla de versiones del operador; `image_picker` sigue para la cámara y la galería de las fotos de perfil.
+8. **Cliente.** Mismo esquema, con las diferencias del contrato:
+   - La **selfie** sigue siendo solo cámara frontal y sin PDF (`capturada_en` a no más de 10 minutos). El **documento** admite además una imagen o un PDF del dispositivo («Elegir una imagen o un PDF», uno por vez, porque el `PUT` reemplaza al anterior sin revisar).
+   - La selfie y el documento son dos peticiones independientes: el fallo de una queda a la vista en su tarjeta y no frena ni borra a la otra. No hay subida múltiple por tipo: el `PUT` guarda una sola foto por requisito.
+   - `requisitos` manda: con `puede_subir` verdadero la tarjeta ofrece subir también después de la aprobación, y la nueva queda «Pendiente de verificación» mientras la vigente sigue valiendo y se ve junto a ella. «Anular» solo donde `acciones.puede_anular` es verdadero; el cubit relee lo que devuelve el servidor y un `422` muestra su mensaje.
+   - `siguiente_paso: inicio` se conserva: sigue cerrando la pantalla hacia el Inicio.
+   - Validación local de 50 MB y formatos del contrato, solo para dar un mensaje claro; el cliente usa los valores del contrato sin leer `/api/medios/limites`.
+9. **Sin progreso por bytes.** Cada archivo muestra «Subiendo…» hasta terminar; el avance en porcentaje requiere exponer `onSendProgress` en `MarketplaceHttp`.
+10. **Textos** solo en `app_es.arb`. Los archivos nunca se guardan en disco ni en logs: viven en memoria hasta subirse.
 
 ## Consecuencias
 
-- `lib/operador/cuenta/`: dominio (`versiones_documento.dart`), datos (red, demo y selector), `VersionesCubit` y `VersionesPantalla`, con acceso desde «Mis documentos».
-- `DependenciasProveedor` suma `versiones` y `selectorArchivos`.
-- Pendientes: cliente, PDF con `file_picker`, progreso en porcentaje, vista previa con `url_miniatura` firmada.
+- `lib/nucleo/documentos/`: `versiones_archivo.dart` (dominio, límites y `SelectorArchivos`), `mapeo_versiones.dart`, `selector_archivos_file_picker.dart` y `ui/fila_version.dart`.
+- `lib/operador/cuenta/`: requisitos del proveedor, datos (red y demo), `VersionesCubit` y `VersionesPantalla`, con acceso desde «Mis documentos».
+- `lib/cliente/verificacion/`: `requisitos` en el dominio, `anular` en el repositorio, `elegirArchivoDocumento` y `anular` en el cubit, y las versiones bajo cada tarjeta.
+- `DependenciasProveedor` y `DependenciasCliente` suman `selectorArchivos`.
+- Dependencia nueva: `file_picker` (^13.6.1). Se revisa su efecto en las tiendas al publicar: el selector del sistema no declara permisos.
+- Pendientes: progreso en porcentaje, vista previa con `url_miniatura` firmada y límites del cliente leídos de `/api/medios/limites`.

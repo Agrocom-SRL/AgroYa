@@ -2549,6 +2549,8 @@
   "verificacionErrorCarga": "No pudimos abrir tu verificación",
   "verificacionEnvioSinRed": "Sin conexión: la foto no se envió ni se guardó. Tómala de nuevo cuando tengas señal.",
   "verificacionEnvioError": "No pudimos enviar la foto. Tómala de nuevo.",
+  "verificacionAccionArchivo": "Elegir una imagen o un PDF",
+  "verificacionAnularError": "No pudimos anular el archivo. Vuelve a intentarlo.",
   "preguntarPrecio": "Preguntar por este precio",
   "preguntarPrecioSemantica": "Abrir el chat para preguntar por este precio",
   "citaOfertaPrecio": "Sobre el precio de {precio} por hectárea:",

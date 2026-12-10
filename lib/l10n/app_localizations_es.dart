@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -8166,6 +8165,13 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get verificacionEnvioError =>
       'No pudimos enviar la foto. Tómala de nuevo.';
+
+  @override
+  String get verificacionAccionArchivo => 'Elegir una imagen o un PDF';
+
+  @override
+  String get verificacionAnularError =>
+      'No pudimos anular el archivo. Vuelve a intentarlo.';
 
   @override
   String get preguntarPrecio => 'Preguntar por este precio';

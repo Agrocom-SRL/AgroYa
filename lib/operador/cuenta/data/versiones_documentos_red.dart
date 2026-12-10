@@ -1,4 +1,5 @@
 import 'package:agroya/nucleo/api/marketplace_http.dart';
+import 'package:agroya/nucleo/documentos/mapeo_versiones.dart';
 import 'package:agroya/operador/cuenta/domain/cuenta_proveedor.dart';
 import 'package:agroya/operador/cuenta/domain/versiones_documento.dart';
 
@@ -9,27 +10,7 @@ class VersionesDocumentosRed implements VersionesDocumentosRepositorio {
 
   final MarketplaceHttp _http;
 
-  static DateTime? _fecha(Object? v) =>
-      v is String ? DateTime.tryParse(v) : null;
-
-  static VersionDocumento? version(Object? j) {
-    if (j is! Map) return null;
-    final acciones = j['acciones'] is Map ? j['acciones'] as Map : const {};
-    return VersionDocumento(
-      id: (j['id'] as num).toInt(),
-      estado: EstadoVersion.deCodigo(j['version'] ?? j['estado']),
-      esVigente: j['es_vigente'] == true,
-      esReemplazo: j['es_reemplazo'] == true,
-      bytes: (j['bytes'] as num?)?.toInt() ?? 0,
-      tipoArchivo: TipoArchivo.deCodigo(j['tipo_archivo']),
-      puedeReemplazar: acciones['puede_reemplazar'] == true,
-      puedeAnular: acciones['puede_anular'] == true,
-      subidoEn: _fecha(j['subido_en']),
-      venceEn: _fecha(j['vence_en']),
-      motivoRechazo: j['motivo_rechazo'] as String?,
-      urlMiniatura: j['url_miniatura'] as String?,
-    );
-  }
+  static VersionDocumento? version(Object? j) => versionDocumentoDesdeJson(j);
 
   /// Un requisito de un tipo que la app no conoce se ignora.
   static List<RequisitoDocumento> requisitos(Object? datos) => [

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:agroya/l10n/app_localizations.dart';
+import 'package:agroya/nucleo/documentos/ui/fila_version.dart';
 import 'package:agroya/nucleo/marketplace/ui/marketplace_ui.dart';
 import 'package:agroya/nucleo/ui/componentes/componentes_campo.dart';
 import 'package:agroya/nucleo/ui/paleta_campo.dart';
@@ -116,24 +117,30 @@ class _TarjetaRequisito extends StatelessWidget {
           Text(tipo.etiqueta(l10n), style: TipografiaCampo.metadato),
           const SizedBox(height: EspaciadoCampo.s),
           if (principal == null)
-            _Etiqueta(
+            EtiquetaVersion(
               clave: Key('estado-${tipo.codigo}'),
               texto: l10n.versionesSinSubir,
               tono: TonoEstado.neutro,
               icono: Icons.upload_file_rounded,
             )
           else
-            _FilaVersion(
+            FilaVersionDocumento(
               clave: 'vigente-${tipo.codigo}',
               version: principal,
-              etiqueta: _etiqueta(l10n, principal, vigente: vigente != null),
+              onAnular: _anular(context, principal),
+              etiqueta: etiquetaDeVersion(
+                l10n,
+                principal,
+                vigente: vigente != null,
+              ),
             ),
           if (pendiente != null) ...[
             const SizedBox(height: EspaciadoCampo.s),
-            _FilaVersion(
+            FilaVersionDocumento(
               clave: 'pendiente-${tipo.codigo}',
               version: pendiente,
-              etiqueta: _Etiqueta(
+              onAnular: _anular(context, pendiente),
+              etiqueta: EtiquetaVersion(
                 texto: l10n.versionesPendiente,
                 tono: TonoEstado.alerta,
                 icono: Icons.hourglass_top_rounded,
@@ -146,10 +153,11 @@ class _TarjetaRequisito extends StatelessWidget {
           ],
           if (rechazado != null && pendiente == null) ...[
             const SizedBox(height: EspaciadoCampo.s),
-            _FilaVersion(
+            FilaVersionDocumento(
               clave: 'rechazado-${tipo.codigo}',
               version: rechazado,
-              etiqueta: _Etiqueta(
+              onAnular: _anular(context, rechazado),
+              etiqueta: EtiquetaVersion(
                 texto: l10n.versionesRechazado,
                 tono: TonoEstado.error,
                 icono: Icons.cancel_outlined,
@@ -174,32 +182,8 @@ class _TarjetaRequisito extends StatelessWidget {
     );
   }
 
-  static Widget _etiqueta(
-    AppLocalizations l10n,
-    VersionDocumento v, {
-    required bool vigente,
-  }) => switch (v.estado) {
-    EstadoVersion.aprobado when vigente => _Etiqueta(
-      texto: l10n.versionesVigente,
-      tono: TonoEstado.exito,
-      icono: Icons.verified_outlined,
-    ),
-    EstadoVersion.rechazado => _Etiqueta(
-      texto: l10n.versionesRechazado,
-      tono: TonoEstado.error,
-      icono: Icons.cancel_outlined,
-    ),
-    EstadoVersion.vencido => _Etiqueta(
-      texto: l10n.versionesVencido,
-      tono: TonoEstado.error,
-      icono: Icons.event_busy_outlined,
-    ),
-    _ => _Etiqueta(
-      texto: l10n.versionesSinRevisar,
-      tono: TonoEstado.alerta,
-      icono: Icons.hourglass_top_rounded,
-    ),
-  };
+  static VoidCallback? _anular(BuildContext context, VersionDocumento v) =>
+      v.puedeAnular ? () => context.read<VersionesCubit>().anular(v.id) : null;
 
   Future<void> _elegir(
     BuildContext context,
@@ -209,98 +193,6 @@ class _TarjetaRequisito extends StatelessWidget {
     final archivos = await context.read<SelectorArchivos>().elegirVarios();
     if (archivos.isEmpty) return;
     await cubit.subirArchivos(tipo, archivos);
-  }
-}
-
-class _Etiqueta extends StatelessWidget {
-  const _Etiqueta({
-    required this.texto,
-    required this.tono,
-    required this.icono,
-    this.clave,
-  });
-
-  final String texto;
-  final TonoEstado tono;
-  final IconData icono;
-  final Key? clave;
-
-  @override
-  Widget build(BuildContext context) => Align(
-    alignment: Alignment.centerLeft,
-    child: ChipEstadoMarketplace(
-      key: clave,
-      etiqueta: texto,
-      tono: tono,
-      icono: icono,
-    ),
-  );
-}
-
-/// Una versión: pastilla de estado, tipo y peso, motivo si lo hay y «Anular»
-/// cuando el servidor lo permite.
-class _FilaVersion extends StatelessWidget {
-  const _FilaVersion({
-    required this.clave,
-    required this.version,
-    required this.etiqueta,
-  });
-
-  final String clave;
-  final VersionDocumento version;
-  final Widget etiqueta;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final paleta = context.paleta;
-    final mb = (version.bytes / (1024 * 1024)).toStringAsFixed(1);
-    final tipo = version.tipoArchivo == TipoArchivo.pdf
-        ? l10n.versionesPdf
-        : l10n.versionesImagen;
-    final motivo = version.motivoRechazo;
-    return Column(
-      key: Key(clave),
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        etiqueta,
-        const SizedBox(height: EspaciadoCampo.xs),
-        Row(
-          children: [
-            Icon(
-              version.tipoArchivo == TipoArchivo.pdf
-                  ? Icons.picture_as_pdf_outlined
-                  : Icons.image_outlined,
-              size: 18,
-              color: paleta.textoSecundario,
-            ),
-            const SizedBox(width: EspaciadoCampo.xs),
-            Expanded(
-              child: Text(
-                '$tipo · ${l10n.versionesTamano(mb)}',
-                style: TipografiaCampo.metadato.copyWith(
-                  color: paleta.textoSecundario,
-                ),
-              ),
-            ),
-            if (version.puedeAnular)
-              TextButton(
-                key: Key('anular-${version.id}'),
-                onPressed: () =>
-                    context.read<VersionesCubit>().anular(version.id),
-                child: Text(l10n.versionesAnular),
-              ),
-          ],
-        ),
-        if (motivo != null)
-          Text(
-            l10n.versionesMotivo(motivo),
-            style: TipografiaCampo.metadato.copyWith(
-              color: paleta.textoSecundario,
-            ),
-          ),
-      ],
-    );
   }
 }
 

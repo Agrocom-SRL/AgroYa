@@ -1,5 +1,7 @@
 import 'dart:typed_data';
 
+import 'package:agroya/nucleo/documentos/versiones_archivo.dart';
+
 /// Estado de aprobación de la cuenta en la verificación de identidad
 /// (`GET /api/verificacion`). Lo decide el servidor; la app solo lo muestra.
 enum EstadoVerificacion { pendiente, aprobado, suspendido, rechazado, baja }
@@ -59,6 +61,30 @@ class FotoVerificacion {
   final DateTime? subidoEn;
 }
 
+/// La selfie o el documento con sus versiones (`requisitos` de
+/// `GET /api/verificacion`, ADR 0073 de la API y 0043 de la app): la vigente,
+/// el reemplazo pendiente de verificación y las acciones que permite el
+/// servidor. La app solo las muestra.
+class RequisitoVerificacion {
+  const RequisitoVerificacion({
+    required this.tipo,
+    required this.puedeSubir,
+    this.vigente,
+    this.reemplazoPendiente,
+    this.reemplazoRechazado,
+    this.versionActual,
+  });
+
+  final TipoFotoVerificacion tipo;
+  final bool puedeSubir;
+  final VersionDocumento? vigente;
+  final VersionDocumento? reemplazoPendiente;
+  final VersionDocumento? reemplazoRechazado;
+
+  /// Lo que se muestra: la vigente o, sin vigente, la sin revisar o rechazada.
+  final VersionDocumento? versionActual;
+}
+
 /// La verificación de identidad de la cuenta de cliente, tal como la informa
 /// el servidor. La app no replica reglas: muestra y envía lo que se pide.
 class VerificacionIdentidad {
@@ -69,6 +95,7 @@ class VerificacionIdentidad {
     this.documentosFaltantes = const [],
     this.verificadaPorOficina = false,
     this.fotos = const [],
+    this.requisitos = const [],
   });
 
   final EstadoVerificacion estado;
@@ -84,6 +111,17 @@ class VerificacionIdentidad {
 
   /// La más reciente primero.
   final List<FotoVerificacion> fotos;
+
+  /// La selfie y el documento con sus versiones; vacío si el servidor no los
+  /// informa.
+  final List<RequisitoVerificacion> requisitos;
+
+  RequisitoVerificacion? requisito(TipoFotoVerificacion tipo) {
+    for (final r in requisitos) {
+      if (r.tipo == tipo) return r;
+    }
+    return null;
+  }
 
   /// La foto más reciente de [tipo], si hay.
   FotoVerificacion? ultima(TipoFotoVerificacion tipo) {
@@ -107,12 +145,16 @@ class CapturaVerificacion {
     required this.tipo,
     required Uint8List bytes,
     required this.capturadaEn,
+    this.nombreArchivo = 'foto.jpg',
   }) : _bytes = bytes;
 
   final TipoFotoVerificacion tipo;
 
   /// El instante en que se tomó con la cámara (`capturada_en` de la selfie).
   final DateTime capturadaEn;
+
+  /// Con su extensión: un PDF elegido del dispositivo viaja como `.pdf`.
+  final String nombreArchivo;
 
   Uint8List _bytes;
   bool _borrada = false;

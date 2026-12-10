@@ -8,6 +8,8 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../nucleo/api/api_client.dart';
+import '../../nucleo/documentos/selector_archivos_file_picker.dart';
+import '../../nucleo/documentos/versiones_archivo.dart';
 import '../../nucleo/envivo/data/fabrica_puente_socket.dart'
     show armarPuenteSocket;
 import '../../nucleo/cuenta/estado/data/mapeo_estado_cuenta.dart';
@@ -167,6 +169,7 @@ class DependenciasCliente {
     LegalRepositorio? legal,
     RegistroPush? registroPush,
     VerificacionRepositorio? verificacion,
+    SelectorArchivos? selectorArchivos,
     this.crearPuenteSocket,
     this.preguntaNotificaciones,
   }) : propiedades =
@@ -182,7 +185,8 @@ class DependenciasCliente {
              fuente: const FuenteTokenPushNula(),
              dispositivos: push,
            ),
-       verificacion = verificacion ?? VerificacionDemo();
+       verificacion = verificacion ?? VerificacionDemo(),
+       selectorArchivos = selectorArchivos ?? SelectorArchivosSistema();
 
   /// Repositorios en memoria con datos ficticios (`MODO_DEMO`, ADR 0010).
   ///
@@ -487,6 +491,9 @@ class DependenciasCliente {
   /// y sus dos `PUT`; en demo y pruebas, en memoria.
   final VerificacionRepositorio verificacion;
 
+  /// Elige el archivo del documento de verificación (imagen o PDF).
+  final SelectorArchivos selectorArchivos;
+
   /// Desbloqueo con huella o rostro (ADR 0026). Solo en la app real: la demo
   /// no guarda sesión.
   final BloqueoBiometrico? bloqueo;
@@ -523,6 +530,7 @@ class DependenciasCliente {
       RepositoryProvider<GestorPermisos>.value(value: permisos),
       RepositoryProvider<LegalRepositorio>.value(value: legal),
       RepositoryProvider<VerificacionRepositorio>.value(value: verificacion),
+      RepositoryProvider<SelectorArchivos>.value(value: selectorArchivos),
       RepositoryProvider<FotosTerrenoRepositorio>.value(value: fotosTerreno),
       RepositoryProvider<PreparadorFoto>.value(value: preparadorFoto),
       if (avisos != null)
