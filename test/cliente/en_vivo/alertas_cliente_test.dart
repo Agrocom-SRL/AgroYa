@@ -21,6 +21,7 @@ import 'package:agroya/nucleo/marketplace/dominio/falla.dart';
 import 'package:agroya/nucleo/notificaciones/domain/aviso.dart';
 import 'package:agroya/nucleo/notificaciones/domain/destino_aviso.dart';
 import 'package:agroya/nucleo/notificaciones/domain/canal_aviso.dart';
+import 'package:agroya/nucleo/notificaciones/domain/categoria_aviso.dart';
 import 'package:agroya/nucleo/notificaciones/domain/preferencias_canales.dart';
 import 'package:agroya/nucleo/notificaciones/domain/presentador_avisos.dart';
 import 'package:agroya/nucleo/notificaciones/domain/bus_de_cambios.dart';
@@ -124,7 +125,9 @@ class _Notificador implements NotificadorLocal {
     required String titulo,
     required String cuerpo,
     CanalAviso canal = CanalAviso.cuenta,
+    CategoriaAviso? categoria,
     String? carga,
+    bool silencioso = false,
   }) async => mostradas.add((id: id, canal: canal, carga: carga));
 }
 

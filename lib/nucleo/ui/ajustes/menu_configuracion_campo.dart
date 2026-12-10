@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../auth/bloqueo_biometrico.dart';
 import '../../auth/presentation/bloqueo_biometrico_widgets.dart';
-import '../../notificaciones/presentation/canales_pantalla.dart';
+import '../../notificaciones/data/preferencias_de_avisos_red.dart';
+import '../../notificaciones/domain/preferencias_de_avisos.dart';
+import '../../notificaciones/preferencias/preferencias_avisos_pantalla.dart';
 import '../../permisos/permisos_servicio.dart';
 import '../componentes/hoja_inferior_campo.dart';
 import '../componentes/menu_acciones_campo.dart';
@@ -57,7 +60,13 @@ class MenuConfiguracionCampo extends StatelessWidget {
           clave: claves[1],
           texto: t.ajustesNotificaciones,
           icono: Icons.notifications_none_rounded,
-          onElegir: () => abrir(const CanalesPantalla()),
+          onElegir: () => abrir(
+            PreferenciasAvisosPantalla(
+              repositorio:
+                  context.read<PreferenciasDeAvisosRepositorio?>() ??
+                  PreferenciasDeAvisosDemo(),
+            ),
+          ),
         ),
         if (bloqueo case final b?)
           AccionMenuCampo(

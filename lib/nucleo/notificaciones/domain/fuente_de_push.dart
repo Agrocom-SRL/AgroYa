@@ -2,9 +2,11 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
+import 'categoria_aviso.dart';
+
 /// Un push del servidor, reducido a lo que la app necesita para actualizar la
-/// pantalla o abrir su destino. No lleva título ni cuerpo: el contenido se
-/// lee del servidor al abrir. Nunca se escribe en un log.
+/// pantalla o abrir su destino. No lleva título ni cuerpo (salvo en el modo
+/// «solo datos» de la alarma): el contenido se lee del servidor al abrir. Nunca se escribe en un log.
 @immutable
 class MensajePush {
   const MensajePush({
@@ -13,6 +15,10 @@ class MensajePush {
     required this.recursoId,
     this.avisoId,
     this.estado,
+    this.categoria = CategoriaAviso.cuenta,
+    this.alarma = false,
+    this.titulo,
+    this.cuerpo,
   });
 
   /// Tipo del aviso (`oferta_recibida`, `mensaje_nuevo`...).
@@ -28,12 +34,31 @@ class MensajePush {
   /// Estado de la solicitud, si el servidor lo manda.
   final String? estado;
 
+  /// Categoría del aviso (canal y sonido). Un push anterior al catálogo de
+  /// categorías trae solo `data.canal`: se deduce de él y del tipo.
+  final CategoriaAviso categoria;
+
+  /// `data.alarma == "1"`: nueva solicitud con carácter de alarma.
+  final bool alarma;
+
+  /// Texto del aviso cuando llega dentro de `data` (modo «solo datos» de la
+  /// alarma, `FCM_ALARMA_SOLO_DATOS`); en el modo normal lo muestra el sistema.
+  final String? titulo;
+  final String? cuerpo;
+
   bool get esMensaje => tipo == 'mensaje_nuevo';
 
   /// Lee la carga `data` de un push; `null` si no trae un destino válido.
   static MensajePush? deDatos(Map<String, dynamic> datos) {
-    final recursoTipo = datos['recurso_tipo']?.toString();
-    final recursoId = int.tryParse('${datos['recurso_id']}');
+    // `data.carga` (`recurso_tipo:recurso_id`) respalda a los dos campos.
+    final carga = datos['carga']?.toString() ?? '';
+    final corte = carga.lastIndexOf(':');
+    final recursoTipo =
+        datos['recurso_tipo']?.toString() ??
+        (corte > 0 ? carga.substring(0, corte) : null);
+    final recursoId =
+        int.tryParse('${datos['recurso_id']}') ??
+        (corte > 0 ? int.tryParse(carga.substring(corte + 1)) : null);
     if (recursoTipo == null || recursoTipo.isEmpty || recursoId == null) {
       return null;
     }
@@ -44,6 +69,10 @@ class MensajePush {
       recursoId: recursoId,
       avisoId: int.tryParse('${datos['aviso_id']}'),
       estado: (estado == null || estado.isEmpty) ? null : estado,
+      categoria: CategoriaAviso.deDatos(datos),
+      alarma: '${datos['alarma']}' == '1',
+      titulo: datos['titulo']?.toString(),
+      cuerpo: datos['cuerpo']?.toString(),
     );
   }
 }

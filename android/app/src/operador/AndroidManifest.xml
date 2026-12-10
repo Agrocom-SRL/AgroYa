@@ -8,6 +8,20 @@
          se pide con su explicación al activar «Solicitudes nuevas» en
          Notificaciones (lib/operador/negociacion), nunca al abrir la app. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+    <!-- Alarma de nueva solicitud (ADR 0036 de la app, ADR 0068 y 0072 de
+         agroya-web): la notificación de la alarma abre la solicitud sobre la
+         pantalla bloqueada. Solo el operador la recibe; el cliente no declara
+         nada de esto (docs/seguridad/permisos.md). Declaración de pantalla
+         completa en Play Console: ver ese documento.
+         - USE_FULL_SCREEN_INTENT: notificación de pantalla completa (Android
+           14+ el usuario puede retirarla; el Inicio avisa si falta).
+         - SYSTEM_ALERT_WINDOW: «Mostrar sobre otras apps», pedido por el
+           dueño; el Inicio lo pide con su motivo.
+         - REQUEST_IGNORE_BATTERY_OPTIMIZATIONS: excluir la app del ahorro de
+           batería para no perder solicitudes con la app cerrada. -->
+    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT"/>
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW"/>
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS"/>
     <!-- Ubicación del operador solo para «Usar mi ubicación»: centrar el
          mapa de solicitudes. Se pide al tocar el botón, con el motivo
          explicado antes del permiso, y solo mientras se usa la app: la
@@ -22,6 +36,13 @@
          lib/nucleo/permisos/ubicacion_puntual.dart), así que se quita, igual
          que en el cliente: no hay ubicación en segundo plano. -->
     <application>
+        <!-- La pantalla completa de la alarma enciende la pantalla y se ve
+             sobre el bloqueo, solo en el operador. -->
+        <activity
+            android:name=".MainActivity"
+            android:showWhenLocked="true"
+            android:turnScreenOn="true"
+            tools:node="merge"/>
         <service
             android:name="com.baseflow.geolocator.GeolocatorLocationService"
             tools:node="remove"/>

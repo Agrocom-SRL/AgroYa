@@ -11,6 +11,7 @@ import 'package:agroya/nucleo/marketplace/dominio/falla.dart';
 import 'package:agroya/nucleo/notificaciones/domain/aviso.dart';
 import 'package:agroya/nucleo/notificaciones/domain/destino_aviso.dart';
 import 'package:agroya/nucleo/notificaciones/domain/canal_aviso.dart';
+import 'package:agroya/nucleo/notificaciones/domain/categoria_aviso.dart';
 import 'package:agroya/nucleo/notificaciones/domain/preferencias_canales.dart';
 import 'package:agroya/nucleo/notificaciones/domain/presentador_avisos.dart';
 import 'package:agroya/nucleo/notificaciones/notificador_local.dart';
@@ -113,10 +114,31 @@ class _Bandeja implements BandejaRepositorio {
       const MarcadoDeAvisos(marcadas: 0, sinLeer: 0);
 }
 
-class _Notificador implements NotificadorLocal, ControlNotificaciones {
+class _Notificador
+    implements NotificadorLocal, ControlNotificaciones, ControlAlarma {
   final mostradas =
-      <({int id, String titulo, CanalAviso canal, String? carga})>[];
+      <
+        ({
+          int id,
+          String titulo,
+          CanalAviso canal,
+          CategoriaAviso? categoria,
+          String? carga,
+        })
+      >[];
   final canceladas = <int>[];
+  final omitidas = <({int id, String? carga})>[];
+  final _omisiones = StreamController<int>.broadcast();
+
+  @override
+  Stream<int> get omisiones => _omisiones.stream;
+
+  /// El operador toca «Omitir» en la notificación del sistema.
+  void omitirDesdeLaNotificacion(int id) => _omisiones.add(id);
+
+  @override
+  Future<void> omitir(int id, {String? carga}) async =>
+      omitidas.add((id: id, carga: carga));
 
   @override
   Future<bool> pedirPermiso() async => true;
@@ -127,9 +149,16 @@ class _Notificador implements NotificadorLocal, ControlNotificaciones {
     required String titulo,
     required String cuerpo,
     CanalAviso canal = CanalAviso.cuenta,
+    CategoriaAviso? categoria,
     String? carga,
-  }) async =>
-      mostradas.add((id: id, titulo: titulo, canal: canal, carga: carga));
+    bool silencioso = false,
+  }) async => mostradas.add((
+    id: id,
+    titulo: titulo,
+    canal: canal,
+    categoria: categoria,
+    carga: carga,
+  ));
 
   @override
   Future<void> cancelar(int id) async => canceladas.add(id);
@@ -234,17 +263,44 @@ void main() {
       },
     );
 
-    test('el tono suena una sola vez por alerta', () async {
-      mercado.lista = [_solicitud(1)];
-      await cubit.revisar();
-      expect(sonido.sonidos, 0);
-      mercado.lista = [_solicitud(1), _solicitud(2)];
-      await cubit.revisar();
-      expect(sonido.sonidos, 1);
-      mercado.lista = [_solicitud(1), _solicitud(2), _solicitud(3)];
-      await cubit.revisar();
-      expect(sonido.sonidos, 1);
-    });
+    test(
+      'con notificador el sonido es el de la alarma y no el tono corto',
+      () async {
+        mercado.lista = [_solicitud(1)];
+        await cubit.revisar();
+        mercado.lista = [_solicitud(1), _solicitud(2)];
+        await cubit.revisar();
+        mercado.lista = [_solicitud(1), _solicitud(2), _solicitud(3)];
+        await cubit.revisar();
+        expect(sonido.sonidos, 0);
+        expect(notificador.mostradas, hasLength(1));
+      },
+    );
+
+    test(
+      'sin notificador (demo) el tono suena una sola vez por alerta',
+      () async {
+        final demo = AlertasEnVivoCubit(
+          cuenta: cuenta,
+          preferencias: avisos,
+          mercado: mercado,
+          bandeja: bandeja,
+          vistas: SolicitudesVistasMemoria(),
+          puente: puente,
+          sonido: sonido,
+        );
+        addTearDown(demo.close);
+        mercado.lista = [_solicitud(1)];
+        await demo.revisar();
+        expect(sonido.sonidos, 0);
+        mercado.lista = [_solicitud(1), _solicitud(2)];
+        await demo.revisar();
+        expect(sonido.sonidos, 1);
+        mercado.lista = [_solicitud(1), _solicitud(2), _solicitud(3)];
+        await demo.revisar();
+        expect(sonido.sonidos, 1);
+      },
+    );
 
     test('con los avisos apagados o sin estar disponible no suena', () async {
       avisos.preferencias = const PreferenciasAviso(nuevasSolicitudes: false);
@@ -293,6 +349,111 @@ void main() {
       expect(notificador.canceladas, [
         AlertasEnVivoCubit.idNotificacionSolicitudes,
       ]);
+    });
+
+    group('alarma de nueva solicitud', () {
+      Future<void> conUnaAlarma([int id = 2]) async {
+        mercado.lista = [_solicitud(1)];
+        await cubit.revisar();
+        mercado.lista = [_solicitud(1), _solicitud(id)];
+        await cubit.revisar();
+      }
+
+      test(
+        'la notificación es de la categoría alarma y abre la solicitud',
+        () async {
+          await conUnaAlarma(7);
+          final n = notificador.mostradas.single;
+          expect(n.categoria, CategoriaAviso.nuevasSolicitudes);
+          expect(n.categoria!.alarma, isTrue);
+          // Tocarla lleva directo al detalle de esa solicitud.
+          final destino = DestinoAviso.deCarga(n.carga);
+          expect((destino?.tipo, destino?.id), ('solicitud', 7));
+        },
+      );
+
+      test('varias solicitudes abren la lista, no una sola', () async {
+        mercado.lista = [_solicitud(1)];
+        await cubit.revisar();
+        mercado.lista = [_solicitud(1), _solicitud(2), _solicitud(3)];
+        await cubit.revisar();
+        expect(notificador.mostradas.single.carga, 'solicitudes:0');
+      });
+
+      test(
+        '«Omitir» deja la notificación en la bandeja, muda, y cierra la alarma',
+        () async {
+          await conUnaAlarma(7);
+          cubit.omitir();
+          await Future<void>.delayed(Duration.zero);
+
+          expect(cubit.state.actual, isNull);
+          expect(notificador.omitidas, [
+            (
+              id: AlertasEnVivoCubit.idNotificacionSolicitudes,
+              carga: 'solicitud:7',
+            ),
+          ]);
+          // No se retira: sigue en la bandeja del sistema, sin sonido.
+          expect(notificador.canceladas, isEmpty);
+        },
+      );
+
+      test('«Ver» sí retira la notificación', () async {
+        await conUnaAlarma();
+        cubit.descartar();
+        expect(notificador.canceladas, [
+          AlertasEnVivoCubit.idNotificacionSolicitudes,
+        ]);
+        expect(notificador.omitidas, isEmpty);
+      });
+
+      test(
+        '«Omitir» en la notificación del sistema cierra la pantalla de alarma',
+        () async {
+          await conUnaAlarma();
+          notificador.omitirDesdeLaNotificacion(
+            AlertasEnVivoCubit.idNotificacionSolicitudes,
+          );
+          await Future<void>.delayed(Duration.zero);
+          expect(cubit.state.actual, isNull);
+          // El notificador ya cortó el sonido: no se vuelve a omitir.
+          expect(notificador.omitidas, isEmpty);
+        },
+      );
+
+      test(
+        'pasado el tope el sonido se corta y la notificación queda muda',
+        () async {
+          final corto = AlertasEnVivoCubit(
+            cuenta: cuenta,
+            preferencias: avisos,
+            mercado: mercado,
+            bandeja: bandeja,
+            vistas: SolicitudesVistasMemoria(),
+            puente: puente,
+            notificador: notificador,
+            control: notificador,
+            topeDeLaAlarma: const Duration(milliseconds: 20),
+          );
+          addTearDown(corto.close);
+          mercado.lista = [_solicitud(1)];
+          await corto.revisar();
+          mercado.lista = [_solicitud(1), _solicitud(4)];
+          await corto.revisar();
+          expect(notificador.omitidas, isEmpty);
+
+          await Future<void>.delayed(const Duration(milliseconds: 60));
+
+          expect(notificador.omitidas.single.carga, 'solicitud:4');
+          // La pantalla de alarma sigue hasta que el operador actúe.
+          expect(corto.state.actual, isA<AlertaSolicitudes>());
+        },
+      );
+
+      test('el tope por defecto es de 60 s', () {
+        expect(topeSonidoAlarma, const Duration(seconds: 60));
+      });
     });
 
     test(
@@ -671,7 +832,7 @@ void main() {
         expect(find.text('Urgente'), findsOneWidget);
         expect(find.textContaining('Soya'), findsOneWidget);
         expect(find.text('Ver solicitud'), findsOneWidget);
-        expect(find.text('Ahora no'), findsOneWidget);
+        expect(find.text('Omitir'), findsOneWidget);
         expect(
           vibraciones.where((c) => c.method == 'HapticFeedback.vibrate'),
           isNotEmpty,
@@ -685,7 +846,7 @@ void main() {
       },
     );
 
-    testWidgets('«Ahora no» cierra la alarma sin abrir nada', (tester) async {
+    testWidgets('«Omitir» cierra la alarma sin abrir nada', (tester) async {
       mercado.lista = [_solicitud(1)];
       await montar(tester);
       await tester.pump();
@@ -693,7 +854,7 @@ void main() {
       await tester.pump(const Duration(seconds: 30));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Ahora no'));
+      await tester.tap(find.text('Omitir'));
       await tester.pumpAndSettle();
       expect(abiertas, isEmpty);
       expect(find.text('Nueva solicitud'), findsNothing);

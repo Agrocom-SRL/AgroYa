@@ -2,11 +2,16 @@
 // lógica pura (`paraCarga`, `paraAviso`, `paraSolicitud`): sin widgets ni
 // temporizadores.
 
+import 'package:agroya/l10n/app_localizations.dart';
+import 'package:agroya/nucleo/marketplace/dominio/falla.dart';
 import 'package:agroya/nucleo/notificaciones/domain/aviso.dart';
 import 'package:agroya/nucleo/notificaciones/domain/destino_aviso.dart';
 import 'package:agroya/operador/negociacion/domain/negociacion.dart';
 import 'package:agroya/operador/negociacion/presentation/enrutador_operador.dart';
+import 'package:agroya/operador/negociacion/domain/negociacion_repositorios.dart';
 import 'package:decimal/decimal.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 Aviso _aviso(String tipo, {String recurso = 'solicitud', int id = 4}) => Aviso(
@@ -26,6 +31,18 @@ SolicitudAbierta _solicitud(MiNegociacion mia) => SolicitudAbierta(
   ofertasVigentes: 0,
   miNegociacion: mia,
 );
+
+/// Registra qué solicitud se pidió al abrir; responde un rechazo para no
+/// montar pantallas que no son de esta prueba.
+class _Mercado extends Fake implements MercadoRepositorio {
+  final detalles = <int>[];
+
+  @override
+  Future<SolicitudAbierta> detalle(int id) async {
+    detalles.add(id);
+    throw const OperacionRechazada('sin red', codigo: 500);
+  }
+}
 
 void main() {
   group('carga de una notificación del sistema', () {
@@ -154,5 +171,54 @@ void main() {
         PantallaDestino.detalleSolicitud,
       );
     });
+  });
+
+  group('alarma de nueva solicitud', () {
+    testWidgets(
+      'tocarla abre directo el detalle de esa solicitud, aunque traiga estado',
+      (tester) async {
+        final mercado = _Mercado();
+        late EnrutadorOperador enrutador;
+        await tester.pumpWidget(
+          RepositoryProvider<MercadoRepositorio>.value(
+            value: mercado,
+            child: MaterialApp(
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              home: Scaffold(
+                body: Builder(
+                  builder: (context) {
+                    enrutador = EnrutadorOperador(
+                      contexto: () => context,
+                      irAPestana: (_) {},
+                    );
+                    return const SizedBox();
+                  },
+                ),
+              ),
+            ),
+          ),
+        );
+
+        // El push de la alarma trae el estado `abierta`, que en otros avisos
+        // lleva a la negociación: aquí va al detalle de la solicitud.
+        await enrutador.abrir(
+          const DestinoAviso(
+            'solicitud',
+            42,
+            tipoDeAviso: 'nueva_solicitud_abierta',
+            estado: 'abierta',
+          ),
+        );
+        expect(mercado.detalles, [42]);
+
+        // Sin ser la alarma, `abierta` va a la negociación (la decisión pura
+        // de siempre) y no al detalle.
+        expect(
+          EnrutadorOperador.paraEstado('abierta'),
+          PantallaDestino.negociacion,
+        );
+      },
+    );
   });
 }

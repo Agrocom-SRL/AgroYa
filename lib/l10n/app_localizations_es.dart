@@ -5751,7 +5751,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get alarmaVerTrabajo => 'Ver trabajo';
 
   @override
-  String get alarmaAhoraNo => 'Ahora no';
+  String get alarmaOmitir => 'Omitir';
 
   @override
   String get alarmaEtiquetaHectareas => 'Hectáreas';
@@ -8133,6 +8133,181 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get registroOperadorGuardarFotos => 'Guardar fotos';
+
+  @override
+  String get avisosCategoriaNuevasSolicitudes => 'Solicitudes nuevas';
+
+  @override
+  String get avisosCategoriaNuevasSolicitudesDetalle =>
+      'Alarma cuando llega una solicitud que puedes ofertar';
+
+  @override
+  String get avisosCategoriaOfertasRecibidas => 'Ofertas recibidas';
+
+  @override
+  String get avisosCategoriaOfertasRecibidasDetalle =>
+      'Precios y contraofertas que te llegan';
+
+  @override
+  String get avisosCategoriaEstadoDeMisOfertas => 'Estado de tus ofertas';
+
+  @override
+  String get avisosCategoriaEstadoDeMisOfertasDetalle =>
+      'Cuando una oferta se rechaza, se retira, vence o no se adjudica';
+
+  @override
+  String get avisosCategoriaCambiosDeSolicitud => 'Cambios en solicitudes';
+
+  @override
+  String get avisosCategoriaCambiosDeSolicitudDetalle =>
+      'Precio o datos que cambian en una solicitud';
+
+  @override
+  String get avisosCategoriaAdjudicacion => 'Adjudicación';
+
+  @override
+  String get avisosCategoriaAdjudicacionDetalle =>
+      'Cuando se adjudica o se reasigna un trabajo';
+
+  @override
+  String get avisosCategoriaCancelaciones => 'Cancelaciones';
+
+  @override
+  String get avisosCategoriaCancelacionesDetalle =>
+      'Cuando se cancela una solicitud o se queda sin proveedor';
+
+  @override
+  String get avisosCategoriaRescisiones => 'Rescisiones';
+
+  @override
+  String get avisosCategoriaRescisionesDetalle =>
+      'Trabajos rescindidos y su penalización';
+
+  @override
+  String get avisosCategoriaMensajes => 'Mensajes';
+
+  @override
+  String get avisosCategoriaMensajesDetalle =>
+      'Chat con la otra parte del servicio';
+
+  @override
+  String get avisosCategoriaTrabajo => 'Trabajo';
+
+  @override
+  String get avisosCategoriaTrabajoDetalle =>
+      'Inicio, reprogramación, cierre y calificaciones del trabajo';
+
+  @override
+  String get avisosCategoriaCuenta => 'Cuenta';
+
+  @override
+  String get avisosCategoriaCuentaDetalle =>
+      'Aprobación, documentos y restricciones de tu cuenta';
+
+  @override
+  String get avisosCategoriaSoporte => 'Soporte';
+
+  @override
+  String get avisosCategoriaSoporteDetalle =>
+      'Respuestas a tus consultas de soporte';
+
+  @override
+  String get avisosCanalOmitidasNombre => 'Solicitudes omitidas';
+
+  @override
+  String get avisosCanalOmitidasDetalle =>
+      'Solicitudes nuevas que omitiste: quedan en la bandeja, sin sonido';
+
+  @override
+  String get avisosAlarmaOmitirAccion => 'Omitir';
+
+  @override
+  String get prefAvisosTitulo => 'Notificaciones';
+
+  @override
+  String get prefAvisosIntro =>
+      'Elige qué notificaciones suenan en tu teléfono. Si apagas una, sigue en la campana de la app.';
+
+  @override
+  String get prefAvisosGeneral => 'Recibir notificaciones';
+
+  @override
+  String get prefAvisosGeneralDetalle =>
+      'Apagado, ninguna suena, salvo las de seguridad de tu cuenta.';
+
+  @override
+  String get prefAvisosIgnoraGeneral => 'Siempre te llega, aunque las apagues';
+
+  @override
+  String get prefAvisosErrorCargar =>
+      'No pudimos cargar tus preferencias. Revisa tu conexión y vuelve a intentarlo.';
+
+  @override
+  String get prefAvisosErrorGuardar =>
+      'No pudimos guardar el cambio. Vuelve a intentarlo.';
+
+  @override
+  String get prefAvisosAjustesSistema => 'Ajustes del sistema';
+
+  @override
+  String get prefAvisosHorarios => 'Horarios de silencio de este teléfono';
+
+  @override
+  String get permisosAlarmaTitulo =>
+      'Activa las alarmas para no perder solicitudes';
+
+  @override
+  String get permisosAlarmaMotivo =>
+      'Sin esto, una solicitud nueva puede no sonar con la app cerrada o la pantalla apagada, y otro operador la tomaría antes que tú.';
+
+  @override
+  String get permisosAlarmaActivar => 'Activar';
+
+  @override
+  String permisosAlarmaPasos(int cantidad) {
+    String _temp0 = intl.Intl.pluralLogic(
+      cantidad,
+      locale: localeName,
+      other: 'Faltan $cantidad pasos más',
+      one: 'Falta 1 paso más',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get permisosAlarmaNotificaciones => 'Notificaciones';
+
+  @override
+  String get permisosAlarmaNotificacionesDetalle =>
+      'Permite que AgroYa te avise.';
+
+  @override
+  String get permisosAlarmaPantallaCompleta => 'Pantalla completa';
+
+  @override
+  String get permisosAlarmaPantallaCompletaDetalle =>
+      'Abre la solicitud sobre la pantalla bloqueada.';
+
+  @override
+  String get permisosAlarmaSobreOtrasApps => 'Mostrar sobre otras apps';
+
+  @override
+  String get permisosAlarmaSobreOtrasAppsDetalle =>
+      'Muestra la alarma aunque estés en otra app.';
+
+  @override
+  String get permisosAlarmaBateria => 'Sin ahorro de batería';
+
+  @override
+  String get permisosAlarmaBateriaDetalle =>
+      'Evita que el teléfono duerma la app y pierdas notificaciones.';
+
+  @override
+  String get permisosAlarmaCanalSilenciado => 'Sonido de solicitudes nuevas';
+
+  @override
+  String get permisosAlarmaCanalSilenciadoDetalle =>
+      'El canal está silenciado en los ajustes del teléfono.';
 
   @override
   String get republicarBoton => 'Volver a publicar';

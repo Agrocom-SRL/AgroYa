@@ -11,7 +11,10 @@ import 'package:agroya/nucleo/notificaciones/data/almacenes_locales.dart';
 import 'package:agroya/nucleo/notificaciones/data/bandeja_red.dart';
 import 'package:agroya/nucleo/notificaciones/domain/aviso.dart';
 import 'package:agroya/nucleo/entorno/config_firebase.dart';
+import 'package:agroya/nucleo/notificaciones/domain/categoria_aviso.dart';
 import 'package:agroya/nucleo/notificaciones/domain/fuente_de_push.dart';
+import 'package:agroya/nucleo/notificaciones/data/preferencias_de_avisos_red.dart';
+import 'package:agroya/nucleo/notificaciones/domain/preferencias_de_avisos.dart';
 import 'package:agroya/nucleo/notificaciones/domain/presentador_avisos.dart';
 import 'package:agroya/nucleo/notificaciones/push/fuente_de_push_firebase.dart';
 import 'package:agroya/nucleo/notificaciones/notificador_local.dart';
@@ -32,6 +35,7 @@ class DependenciasNegociacion {
     this.notificador,
     this.permisos,
     this.fuentePush,
+    this.preferenciasAvisos,
   });
 
   /// Datos ficticios en memoria (`MODO_DEMO`, ADR 0010).
@@ -74,8 +78,15 @@ class DependenciasNegociacion {
         notificador: notificador,
         preferencias: PreferenciasCanalesLocal(),
         presentados: AvisosPresentadosLocal(),
+        // La alarma de nueva solicitud (pantalla completa, sonido repetido y
+        // «Omitir») la presenta `AlertasEnVivoCubit`: aquí no se duplica.
+        categoriasDeOtroPresentador: const {CategoriaAviso.nuevasSolicitudes},
       ),
       avisador: avisador,
+      preferenciasAvisos: PreferenciasDeAvisosRed(
+        obtener: (ruta) => http.obtener(ruta),
+        guardar: (ruta, {datos}) => http.guardar(ruta, datos: datos),
+      ),
       // Sin las claves de Firebase en el entorno la fuente es nula.
       fuentePush: FuenteDePushFirebase.segun(ConfigFirebase.operador),
     );
@@ -106,6 +117,10 @@ class DependenciasNegociacion {
   /// Los push del servidor; sin ella (demo y pruebas) no hay push.
   final FuenteDePush? fuentePush;
 
+  /// Las preferencias de avisos por categoría (`/api/preferencias/avisos`);
+  /// sin ellas (demo y pruebas) Ajustes usa un doble en memoria.
+  final PreferenciasDeAvisosRepositorio? preferenciasAvisos;
+
   List<RepositoryProvider<Object>> get proveedores => [
     RepositoryProvider<DependenciasNegociacion>.value(value: this),
     RepositoryProvider<MercadoRepositorio>.value(value: mercado),
@@ -113,6 +128,10 @@ class DependenciasNegociacion {
     RepositoryProvider<MensajesRepositorio>.value(value: mensajes),
     RepositoryProvider<AvisosRepositorio>.value(value: avisos),
     RepositoryProvider<BandejaRepositorio>.value(value: bandeja),
+    if (preferenciasAvisos != null)
+      RepositoryProvider<PreferenciasDeAvisosRepositorio>.value(
+        value: preferenciasAvisos!,
+      ),
   ];
 
   Widget proveer({required Widget child}) =>
