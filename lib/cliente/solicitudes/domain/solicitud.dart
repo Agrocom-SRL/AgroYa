@@ -114,13 +114,27 @@ class CalificacionDeSolicitud {
 /// (`acciones`). La app no lo deduce del estado: sin el bloque (servidor
 /// viejo) no se ofrece nada.
 class AccionesSolicitud {
-  const AccionesSolicitud({this.puedeRepublicar = false});
+  const AccionesSolicitud({
+    this.puedeRepublicar = false,
+    this.puedeEditar = false,
+    this.camposEditables = const {},
+  });
 
   /// Sin el bloque del servidor: no se ofrece ninguna acción.
   static const ninguna = AccionesSolicitud();
 
   /// Se puede volver a publicar (`POST /api/solicitudes/{id}/republicar`).
   final bool puedeRepublicar;
+
+  /// Se puede editar (`PATCH /api/solicitudes/{id}`, ADR 0065).
+  final bool puedeEditar;
+
+  /// Los campos del contrato que el servidor deja enviar al editar. La app
+  /// solo habilita lo que esta lista diga.
+  final Set<String> camposEditables;
+
+  /// El servidor deja editar [campo] (nombre del contrato).
+  bool edita(String campo) => puedeEditar && camposEditables.contains(campo);
 }
 
 class Solicitud {
@@ -159,6 +173,14 @@ class Solicitud {
     this.acciones = AccionesSolicitud.ninguna,
     this.republicadaDeId,
     this.republicadaEnId,
+    this.tipoInsumo,
+    this.productos = const [],
+    this.numeroAplicaciones,
+    this.aportaProducto = 'cliente',
+    this.urgente = false,
+    this.fechaLimite,
+    this.motivoUrgencia,
+    this.limpieza,
   });
 
   final String id;
@@ -236,6 +258,19 @@ class Solicitud {
   /// Si ya se volvió a publicar, el id de la solicitud nueva.
   final String? republicadaEnId;
 
+  /// Lo que el cliente declaró al publicar, con los códigos del contrato
+  /// (`tipo_insumo`, `productos`, `numero_aplicaciones`, `aporta_producto`,
+  /// `urgente`, `fecha_limite`, `motivo_urgencia`, `limpieza`). El formulario
+  /// de edición los precarga.
+  final String? tipoInsumo;
+  final List<String> productos;
+  final int? numeroAplicaciones;
+  final String aportaProducto;
+  final bool urgente;
+  final DateTime? fechaLimite;
+  final String? motivoUrgencia;
+  final String? limpieza;
+
   /// Lo acordado: hectáreas solicitadas por el precio acordado. Nulo mientras
   /// no hay precio acordado.
   Decimal? get montoAcordado =>
@@ -257,6 +292,12 @@ class Solicitud {
   Solicitud copiarCon({
     EstadoSolicitud? estado,
     Decimal? precioHaPropuesto,
+    Decimal? hectareas,
+    String? cultivo,
+    String? producto,
+    DateTime? ventanaDesde,
+    DateTime? ventanaHasta,
+    String? observaciones,
     int? puntajeDelCliente,
     String? nombreProveedor,
     String? fotoProveedorUrl,
@@ -268,16 +309,26 @@ class Solicitud {
     CalificacionDeSolicitud? calificacion,
     AccionesSolicitud? acciones,
     String? republicadaEnId,
+    Lote? lote,
+    String? tipoAplicacion,
+    String? tipoInsumo,
+    List<String>? productos,
+    int? numeroAplicaciones,
+    String? aportaProducto,
+    bool? urgente,
+    DateTime? fechaLimite,
+    String? motivoUrgencia,
+    String? limpieza,
   }) => Solicitud(
     id: id,
-    lote: lote,
-    hectareas: hectareas,
-    cultivo: cultivo,
-    producto: producto,
-    tipoAplicacion: tipoAplicacion,
-    ventanaDesde: ventanaDesde,
-    ventanaHasta: ventanaHasta,
-    observaciones: observaciones,
+    lote: lote ?? this.lote,
+    hectareas: hectareas ?? this.hectareas,
+    cultivo: cultivo ?? this.cultivo,
+    producto: producto ?? this.producto,
+    tipoAplicacion: tipoAplicacion ?? this.tipoAplicacion,
+    ventanaDesde: ventanaDesde ?? this.ventanaDesde,
+    ventanaHasta: ventanaHasta ?? this.ventanaHasta,
+    observaciones: observaciones ?? this.observaciones,
     accesos: accesos,
     precioHaPropuesto: precioHaPropuesto ?? this.precioHaPropuesto,
     precioHaAcordado: precioHaAcordado,
@@ -303,6 +354,14 @@ class Solicitud {
     acciones: acciones ?? this.acciones,
     republicadaDeId: republicadaDeId,
     republicadaEnId: republicadaEnId ?? this.republicadaEnId,
+    tipoInsumo: tipoInsumo ?? this.tipoInsumo,
+    productos: productos ?? this.productos,
+    numeroAplicaciones: numeroAplicaciones ?? this.numeroAplicaciones,
+    aportaProducto: aportaProducto ?? this.aportaProducto,
+    urgente: urgente ?? this.urgente,
+    fechaLimite: fechaLimite ?? this.fechaLimite,
+    motivoUrgencia: motivoUrgencia ?? this.motivoUrgencia,
+    limpieza: limpieza ?? this.limpieza,
   );
 }
 

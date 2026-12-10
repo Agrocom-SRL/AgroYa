@@ -13876,6 +13876,216 @@ abstract class AppLocalizations {
   /// **'No pudimos publicarla: {motivo}. Corrígelo y vuelve a intentarlo; no se creará otra copia.'**
   String republicarErrorRegla(String motivo);
 
+  /// No description provided for @editarBoton.
+  ///
+  /// In es, this message translates to:
+  /// **'Editar solicitud'**
+  String get editarBoton;
+
+  /// No description provided for @editarTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Editar solicitud'**
+  String get editarTitulo;
+
+  /// No description provided for @editarGuardar.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar cambios'**
+  String get editarGuardar;
+
+  /// No description provided for @editarGuardando.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardando…'**
+  String get editarGuardando;
+
+  /// No description provided for @editarCultivo.
+  ///
+  /// In es, this message translates to:
+  /// **'Cultivo'**
+  String get editarCultivo;
+
+  /// No description provided for @editarProducto.
+  ///
+  /// In es, this message translates to:
+  /// **'Producto a aplicar'**
+  String get editarProducto;
+
+  /// No description provided for @editarObservaciones.
+  ///
+  /// In es, this message translates to:
+  /// **'Observaciones para los operadores'**
+  String get editarObservaciones;
+
+  /// No description provided for @editarPrecio.
+  ///
+  /// In es, this message translates to:
+  /// **'Precio por hectárea'**
+  String get editarPrecio;
+
+  /// No description provided for @editarJustificacion.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Por qué este precio?'**
+  String get editarJustificacion;
+
+  /// No description provided for @editarDesde.
+  ///
+  /// In es, this message translates to:
+  /// **'Desde'**
+  String get editarDesde;
+
+  /// No description provided for @editarHasta.
+  ///
+  /// In es, this message translates to:
+  /// **'Hasta'**
+  String get editarHasta;
+
+  /// No description provided for @editarHectareasInvalidas.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe las hectáreas a fumigar, mayores que cero.'**
+  String get editarHectareasInvalidas;
+
+  /// No description provided for @editarPrecioInvalido.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe un precio por hectárea mayor que cero.'**
+  String get editarPrecioInvalido;
+
+  /// No description provided for @editarConfirmarTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Guardar los cambios?'**
+  String get editarConfirmarTitulo;
+
+  /// No description provided for @editarConfirmarOfertas.
+  ///
+  /// In es, this message translates to:
+  /// **'Esta solicitud ya tiene ofertas. Si cambias la propiedad, las hectáreas, el tipo de aplicación, el cultivo, el número de aplicaciones o el tipo de insumo, las ofertas se anularán. Cualquier otro cambio las deja vigentes.'**
+  String get editarConfirmarOfertas;
+
+  /// No description provided for @editarConfirmarFondo.
+  ///
+  /// In es, this message translates to:
+  /// **'Las ofertas recibidas se anularán y avisaremos a los operadores para que vuelvan a ofertar.'**
+  String get editarConfirmarFondo;
+
+  /// No description provided for @editarConfirmarMenor.
+  ///
+  /// In es, this message translates to:
+  /// **'Los operadores que ya ofertaron verán el cambio y sus ofertas siguen vigentes.'**
+  String get editarConfirmarMenor;
+
+  /// No description provided for @editarPropiedad.
+  ///
+  /// In es, this message translates to:
+  /// **'Propiedad'**
+  String get editarPropiedad;
+
+  /// No description provided for @editarTipoAplicacion.
+  ///
+  /// In es, this message translates to:
+  /// **'Tipo de aplicación'**
+  String get editarTipoAplicacion;
+
+  /// No description provided for @editarAplicacionHerbicida.
+  ///
+  /// In es, this message translates to:
+  /// **'Herbicida'**
+  String get editarAplicacionHerbicida;
+
+  /// No description provided for @editarAplicacionInsecticida.
+  ///
+  /// In es, this message translates to:
+  /// **'Insecticida'**
+  String get editarAplicacionInsecticida;
+
+  /// No description provided for @editarAplicacionFungicida.
+  ///
+  /// In es, this message translates to:
+  /// **'Fungicida'**
+  String get editarAplicacionFungicida;
+
+  /// No description provided for @editarAplicacionFertilizanteFoliar.
+  ///
+  /// In es, this message translates to:
+  /// **'Fertilizante foliar'**
+  String get editarAplicacionFertilizanteFoliar;
+
+  /// No description provided for @editarAplicacionDesecante.
+  ///
+  /// In es, this message translates to:
+  /// **'Desecante'**
+  String get editarAplicacionDesecante;
+
+  /// No description provided for @editarAplicacionOtro.
+  ///
+  /// In es, this message translates to:
+  /// **'Otro'**
+  String get editarAplicacionOtro;
+
+  /// No description provided for @editarAportaProducto.
+  ///
+  /// In es, this message translates to:
+  /// **'Quién pone el producto'**
+  String get editarAportaProducto;
+
+  /// No description provided for @editarAportaCliente.
+  ///
+  /// In es, this message translates to:
+  /// **'Lo pongo yo'**
+  String get editarAportaCliente;
+
+  /// No description provided for @editarAportaProveedor.
+  ///
+  /// In es, this message translates to:
+  /// **'Lo pone el operador'**
+  String get editarAportaProveedor;
+
+  /// No description provided for @editarFechaLimiteElegir.
+  ///
+  /// In es, this message translates to:
+  /// **'Elegir fecha'**
+  String get editarFechaLimiteElegir;
+
+  /// No description provided for @editarNoEditable.
+  ///
+  /// In es, this message translates to:
+  /// **'Ya no se puede cambiar'**
+  String get editarNoEditable;
+
+  /// No description provided for @editarOfertasAnuladas.
+  ///
+  /// In es, this message translates to:
+  /// **'Las ofertas recibidas se anularán y avisaremos a los operadores.'**
+  String get editarOfertasAnuladas;
+
+  /// No description provided for @editarErrorNoPermitida.
+  ///
+  /// In es, this message translates to:
+  /// **'Esta solicitud ya no se puede editar. Actualiza la pantalla para ver cómo está.'**
+  String get editarErrorNoPermitida;
+
+  /// No description provided for @editarErrorNoEncontrada.
+  ///
+  /// In es, this message translates to:
+  /// **'No encontramos esta solicitud o el terreno elegido. Puede haber cambiado.'**
+  String get editarErrorNoEncontrada;
+
+  /// No description provided for @editarErrorCuentaNoAprobada.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu cuenta no puede gestionar solicitudes por ahora. Revisa el estado de la verificación.'**
+  String get editarErrorCuentaNoAprobada;
+
+  /// No description provided for @editarErrorRegla.
+  ///
+  /// In es, this message translates to:
+  /// **'No pudimos guardar: {motivo}. Corrígelo y vuelve a intentarlo.'**
+  String editarErrorRegla(String motivo);
+
   /// No description provided for @moderacionMenu.
   ///
   /// In es, this message translates to:

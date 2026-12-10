@@ -25,6 +25,20 @@ class SolicitudesDemo implements SolicitudesRepositorio {
   /// las iniciales, sin red.
   final String Function(String nombre)? fotoOperador;
 
+  static bool _editable(EstadoSolicitud e) =>
+      e == EstadoSolicitud.abierta || e == EstadoSolicitud.conOfertas;
+
+  static const _camposDemo = {
+    'hectareas_solicitadas',
+    'cultivo',
+    'producto_indicado',
+    'ventana_desde',
+    'ventana_hasta',
+    'observaciones',
+    'precio_ha_propuesto',
+    'justificacion_precio',
+  };
+
   /// Antes de adjudicar no hay foto del operador: solo se agrega a una
   /// solicitud que ya tiene operador.
   Solicitud _conFoto(Solicitud s) {
@@ -34,6 +48,9 @@ class SolicitudesDemo implements SolicitudesRepositorio {
       acciones: AccionesSolicitud(
         puedeRepublicar:
             s.estado == EstadoSolicitud.cancelada && s.republicadaEnId == null,
+        // Como el servidor: hasta antes de adjudicar.
+        puedeEditar: _editable(s.estado),
+        camposEditables: _editable(s.estado) ? _camposDemo : const {},
       ),
     );
     if (fotoOperador == null || nombre == null || !s.estado.conOperador) {
@@ -179,6 +196,47 @@ class SolicitudesDemo implements SolicitudesRepositorio {
         calificacion: const CalificacionDeSolicitud(puedeCalificar: true),
       ),
     );
+  }
+
+  @override
+  Future<Solicitud> editar(String id, CambiosSolicitud c) async {
+    await Future<void>.delayed(latencia);
+    _almacen.exigirRed();
+    final s = _almacen.porId(id);
+    if (s == null || !_editable(s.estado)) {
+      throw const OperacionRechazada(
+        'La solicitud ya no se puede editar.',
+        codigo: 409,
+        motivo: 'estado_no_permite_edicion',
+      );
+    }
+    // Como el servidor: un cambio de fondo (ver `camposDeFondo`) cierra las
+    // ofertas y la solicitud vuelve a «abierta».
+    final fondo = c.tocaFondo;
+    final editada = s.copiarCon(
+      hectareas: c.hectareas,
+      cultivo: c.cultivo,
+      producto: c.productoIndicado,
+      ventanaDesde: c.ventanaDesde,
+      ventanaHasta: c.ventanaHasta,
+      observaciones: c.observaciones,
+      precioHaPropuesto: c.precioHa,
+      tipoAplicacion: c.tipoAplicacion,
+      tipoInsumo: c.tipoInsumo,
+      productos: c.productos,
+      numeroAplicaciones: c.numeroAplicaciones,
+      aportaProducto: c.aportaProducto,
+      urgente: c.urgente,
+      fechaLimite: c.fechaLimite,
+      motivoUrgencia: c.motivoUrgencia,
+      limpieza: c.limpieza,
+      estado: fondo && s.estado == EstadoSolicitud.conOfertas
+          ? EstadoSolicitud.abierta
+          : null,
+      ofertasVigentes: fondo ? 0 : null,
+    );
+    _almacen.reemplazar(editada);
+    return _conFoto(editada);
   }
 
   @override
