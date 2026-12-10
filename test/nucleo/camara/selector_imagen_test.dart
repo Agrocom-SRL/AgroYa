@@ -62,10 +62,7 @@ void main() {
     final selector = SelectorImagenImagePicker(
       elegir: (f, c) async => _XFileQueFalla(archivo.path),
     );
-    await expectLater(
-      selector.tomarSelfie(),
-      throwsA(isA<FotoNoProcesable>()),
-    );
+    await expectLater(selector.tomarSelfie(), throwsA(isA<FotoNoProcesable>()));
     expect(archivo.existsSync(), isFalse);
   });
 
