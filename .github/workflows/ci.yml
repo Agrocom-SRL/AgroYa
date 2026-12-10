@@ -77,13 +77,26 @@ jobs:
           fi
 
       # El selector es un script de Dart: se usa el SDK que trae Flutter.
+      # flutter-action cachea con actions/cache sin fijar por SHA y la política
+      # sha_pinning_required lo rechaza: se cachea aquí, fijado.
+      - name: Cache de Flutter y pub
+        if: steps.check.outputs.exists == 'true'
+        uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
+        with:
+          path: |
+            ${{ runner.tool_cache }}/flutter
+            ~/.pub-cache
+          key: flutter-${{ runner.os }}-${{ hashFiles('.fvmrc') }}-${{ hashFiles('pubspec.lock') }}
+          restore-keys: |
+            flutter-${{ runner.os }}-${{ hashFiles('.fvmrc') }}-
+
       - name: Setup Flutter
         if: steps.check.outputs.exists == 'true'
         uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
         with:
           flutter-version-file: .fvmrc
           channel: stable
-          cache: true
+          cache: false
 
       - name: Selector de pruebas por impacto
         id: sel
@@ -148,12 +161,24 @@ jobs:
           persist-credentials: false
           ref: ${{ github.event_name == 'schedule' && 'develop' || '' }}
 
+      # flutter-action cachea con actions/cache sin fijar por SHA y la política
+      # sha_pinning_required lo rechaza: se cachea aquí, fijado.
+      - name: Cache de Flutter y pub
+        uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
+        with:
+          path: |
+            ${{ runner.tool_cache }}/flutter
+            ~/.pub-cache
+          key: flutter-${{ runner.os }}-${{ hashFiles('.fvmrc') }}-${{ hashFiles('pubspec.lock') }}
+          restore-keys: |
+            flutter-${{ runner.os }}-${{ hashFiles('.fvmrc') }}-
+
       - name: Setup Flutter
         uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
         with:
           flutter-version-file: .fvmrc
           channel: stable
-          cache: true
+          cache: false
 
       - name: Instalar dependencias
         run: flutter pub get
@@ -203,12 +228,24 @@ jobs:
         with:
           persist-credentials: false
 
+      # flutter-action cachea con actions/cache sin fijar por SHA y la política
+      # sha_pinning_required lo rechaza: se cachea aquí, fijado.
+      - name: Cache de Flutter y pub
+        uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
+        with:
+          path: |
+            ${{ runner.tool_cache }}/flutter
+            ~/.pub-cache
+          key: flutter-${{ runner.os }}-${{ hashFiles('.fvmrc') }}-${{ hashFiles('pubspec.lock') }}
+          restore-keys: |
+            flutter-${{ runner.os }}-${{ hashFiles('.fvmrc') }}-
+
       - name: Setup Flutter
         uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
         with:
           flutter-version-file: .fvmrc
           channel: stable
-          cache: true
+          cache: false
 
       - name: Instalar dependencias
         run: flutter pub get
@@ -252,12 +289,24 @@ jobs:
           persist-credentials: false
           ref: ${{ github.event_name == 'schedule' && 'develop' || '' }}
 
+      # flutter-action cachea con actions/cache sin fijar por SHA y la política
+      # sha_pinning_required lo rechaza: se cachea aquí, fijado.
+      - name: Cache de Flutter y pub
+        uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
+        with:
+          path: |
+            ${{ runner.tool_cache }}/flutter
+            ~/.pub-cache
+          key: flutter-${{ runner.os }}-${{ hashFiles('.fvmrc') }}-${{ hashFiles('pubspec.lock') }}
+          restore-keys: |
+            flutter-${{ runner.os }}-${{ hashFiles('.fvmrc') }}-
+
       - name: Setup Flutter
         uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
         with:
           flutter-version-file: .fvmrc
           channel: stable
-          cache: true
+          cache: false
 
       - name: Instalar dependencias
         run: flutter pub get
@@ -408,12 +457,24 @@ jobs:
           # (varios PRs a la vez daban 429 Too Many Requests).
           cache: gradle
 
+      # flutter-action cachea con actions/cache sin fijar por SHA y la política
+      # sha_pinning_required lo rechaza: se cachea aquí, fijado.
+      - name: Cache de Flutter y pub
+        uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
+        with:
+          path: |
+            ${{ runner.tool_cache }}/flutter
+            ~/.pub-cache
+          key: flutter-${{ runner.os }}-${{ hashFiles('.fvmrc') }}-${{ hashFiles('pubspec.lock') }}
+          restore-keys: |
+            flutter-${{ runner.os }}-${{ hashFiles('.fvmrc') }}-
+
       - name: Setup Flutter
         uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
         with:
           flutter-version-file: .fvmrc
           channel: stable
-          cache: true
+          cache: false
 
       - name: Instalar dependencias
         run: flutter pub get
@@ -447,12 +508,24 @@ jobs:
         with:
           persist-credentials: false
 
+      # flutter-action cachea con actions/cache sin fijar por SHA y la política
+      # sha_pinning_required lo rechaza: se cachea aquí, fijado.
+      - name: Cache de Flutter y pub
+        uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
+        with:
+          path: |
+            ${{ runner.tool_cache }}/flutter
+            ~/.pub-cache
+          key: flutter-${{ runner.os }}-${{ hashFiles('.fvmrc') }}-${{ hashFiles('pubspec.lock') }}
+          restore-keys: |
+            flutter-${{ runner.os }}-${{ hashFiles('.fvmrc') }}-
+
       - name: Setup Flutter
         uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
         with:
           flutter-version-file: .fvmrc
           channel: stable
-          cache: true
+          cache: false
 
       - name: Instalar dependencias
         run: flutter pub get
