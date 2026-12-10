@@ -79,11 +79,9 @@ jobs:
       # El selector es un script de Dart: se usa el SDK que trae Flutter.
       - name: Setup Flutter
         if: steps.check.outputs.exists == 'true'
-        uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        uses: ./.github/actions/instalar-flutter
         with:
           flutter-version-file: .fvmrc
-          channel: stable
-          cache: true
 
       - name: Selector de pruebas por impacto
         id: sel
@@ -149,11 +147,9 @@ jobs:
           ref: ${{ github.event_name == 'schedule' && 'develop' || '' }}
 
       - name: Setup Flutter
-        uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        uses: ./.github/actions/instalar-flutter
         with:
           flutter-version-file: .fvmrc
-          channel: stable
-          cache: true
 
       - name: Instalar dependencias
         run: flutter pub get
@@ -204,11 +200,9 @@ jobs:
           persist-credentials: false
 
       - name: Setup Flutter
-        uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        uses: ./.github/actions/instalar-flutter
         with:
           flutter-version-file: .fvmrc
-          channel: stable
-          cache: true
 
       - name: Instalar dependencias
         run: flutter pub get
@@ -253,11 +247,9 @@ jobs:
           ref: ${{ github.event_name == 'schedule' && 'develop' || '' }}
 
       - name: Setup Flutter
-        uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        uses: ./.github/actions/instalar-flutter
         with:
           flutter-version-file: .fvmrc
-          channel: stable
-          cache: true
 
       - name: Instalar dependencias
         run: flutter pub get
@@ -409,11 +401,9 @@ jobs:
           cache: gradle
 
       - name: Setup Flutter
-        uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        uses: ./.github/actions/instalar-flutter
         with:
           flutter-version-file: .fvmrc
-          channel: stable
-          cache: true
 
       - name: Instalar dependencias
         run: flutter pub get
@@ -448,11 +438,9 @@ jobs:
           persist-credentials: false
 
       - name: Setup Flutter
-        uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        uses: ./.github/actions/instalar-flutter
         with:
           flutter-version-file: .fvmrc
-          channel: stable
-          cache: true
 
       - name: Instalar dependencias
         run: flutter pub get

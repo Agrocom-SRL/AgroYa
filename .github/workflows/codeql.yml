@@ -66,11 +66,9 @@ jobs:
 
       - name: Setup Flutter
         if: matrix.lenguaje == 'java-kotlin'
-        uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        uses: ./.github/actions/instalar-flutter
         with:
           flutter-version-file: .fvmrc
-          channel: stable
-          cache: true
 
       - name: Compilar el código nativo de Android
         if: matrix.lenguaje == 'java-kotlin'
