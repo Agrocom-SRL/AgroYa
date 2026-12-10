@@ -18,6 +18,8 @@ import 'package:agroya/l10n/app_localizations_es.dart';
 import 'package:agroya/nucleo/camara/selector_imagen.dart';
 import 'package:agroya/nucleo/evidencias/compresor_evidencia.dart';
 import 'package:agroya/nucleo/flavor.dart';
+import 'package:agroya/nucleo/auth/cuenta/data/cuenta_seguridad_demo.dart';
+import 'package:agroya/nucleo/auth/cuenta/domain/cuenta_seguridad.dart';
 import 'package:agroya/nucleo/legal/data/legal_demo.dart';
 import 'package:agroya/nucleo/legal/domain/legal.dart';
 import 'package:agroya/nucleo/legal/presentation/bloque_legal_registro.dart'
@@ -32,6 +34,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import '../../nucleo/auth/cuenta/ayudas_verificacion.dart';
 
 const _chico = Size(360, 640);
 const _grande = Size(412, 915);
@@ -145,6 +149,7 @@ Future<void> _montar(
   required Flavor flavor,
   ModoVisualCampo modo = ModoVisualCampo.claro,
   Size tamano = _grande,
+  bool verificar = true,
 }) async {
   tester.view.physicalSize = tamano * 2;
   tester.view.devicePixelRatio = 2;
@@ -163,10 +168,16 @@ Future<void> _montar(
         data: MediaQuery.of(context).copyWith(disableAnimations: true),
         child: child!,
       ),
-      home: pantalla,
+      home: RepositoryProvider<CuentaSeguridadRepositorio>.value(
+        value: CuentaSeguridadDemo(),
+        child: pantalla,
+      ),
     ),
   );
   await tester.pump(const Duration(milliseconds: 50));
+  // El registro empieza por el celular (ADR 0071): se pasa ese paso con el
+  // repositorio demo para llegar a los datos.
+  if (verificar) await verificarCelularEnRegistro(tester);
 }
 
 Future<void> _golden(WidgetTester tester, String nombre) async {
@@ -210,7 +221,6 @@ Future<void> _llenarCliente(
   bool continuar = true,
 }) async {
   await _escribir(tester, 'Nombre completo', 'Juana Rojas Paz');
-  await _escribir(tester, 'Teléfono', '+591 69912345');
   await _escribir(tester, 'Usuario', 'juana.rojas');
   await _escribir(tester, 'Contraseña', 'abcd');
   await _escribir(tester, 'Correo de respaldo', 'juana.rojas@correo.bo');
@@ -576,7 +586,6 @@ void main() {
       await _escribir(tester, 'Apellidos', 'Vaca Suárez');
       await _escribir(tester, 'Carnet de identidad', '9954321 SC');
       await fecha('Fecha de nacimiento');
-      await _escribir(tester, 'Teléfono', '+591 69954321');
       await _escribir(tester, 'Usuario', 'mario.vaca');
       await _escribir(tester, 'Contraseña', 'abcd');
       await _escribir(tester, 'Correo de respaldo', 'mario.vaca@correo.bo');

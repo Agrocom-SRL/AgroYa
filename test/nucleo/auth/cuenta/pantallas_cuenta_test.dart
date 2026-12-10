@@ -290,17 +290,23 @@ void main() {
       await _montar(tester, const _MiCuentaYPrivacidad(), repo);
       await _asentar(tester);
       expect(
-        find.text('Confirma que el número es tuyo con un código.'),
+        find.text(
+          'Confirma por WhatsApp que el número es tuyo. Toma menos de un '
+          'minuto.',
+        ),
         findsOneWidget,
       );
       expect(find.byKey(const Key('perfil-contrasena')), findsOneWidget);
       expect(find.byKey(const Key('perfil-eliminar-cuenta')), findsOneWidget);
 
       await _tocar(tester, find.byKey(const Key('perfil-telefono')));
-      await _tocar(tester, find.byKey(const Key('canal-sms')));
-      await tester.enterText(_campo('campo-codigo'), '000000');
-      await _tocar(tester, find.byKey(const Key('confirmar-codigo')));
-      await _tocar(tester, find.byKey(const Key('telefono-listo')));
+      // Verificación por WhatsApp (ADR 0071): la demo da el mensaje por
+      // recibido tras dos consultas, cada 3 s.
+      expect(find.text('Verifica tu celular'), findsOneWidget);
+      for (var i = 0; i < 14; i++) {
+        await tester.pump(const Duration(milliseconds: 500));
+      }
+      await _tocar(tester, find.byKey(const Key('verificacion-listo')));
 
       expect(repo.telefonoVerificado, isTrue);
       expect(find.text('Confirmaste que el número es tuyo'), findsOneWidget);

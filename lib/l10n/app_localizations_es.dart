@@ -5337,7 +5337,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get verifWaCanalNoDisponible =>
-      'La verificación por WhatsApp no está disponible por ahora. Intenta de nuevo en un rato.';
+      'La verificación por WhatsApp no está disponible por ahora. Vuelve a intentarlo en un rato.';
 
   @override
   String get verifWaReintentar => 'Reintentar';

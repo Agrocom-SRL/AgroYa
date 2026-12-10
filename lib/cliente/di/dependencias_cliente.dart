@@ -252,7 +252,8 @@ class DependenciasCliente {
           empresa: DatosDemo.clienteEmpresa,
         ),
       ),
-      seguridad: CuentaSeguridadDemo(),
+      // La persona demo se registró con el celular ya verificado (ADR 0071).
+      seguridad: CuentaSeguridadDemo(telefonoVerificado: true),
       notaAcceso:
           'Modo demo: ingresa con cualquier usuario y una contraseña de 4 '
           'caracteres o más. Los datos son ficticios.',

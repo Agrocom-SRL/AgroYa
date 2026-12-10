@@ -17,6 +17,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../nucleo/auth/cuenta/ayudas_verificacion.dart';
 import 'ayudas.dart';
 
 class _AccesoFalso implements AccesoProveedorRepositorio {
@@ -329,7 +330,7 @@ void main() {
         await esperar(tester);
         await tester.tap(find.text('Ingresar'));
         await tester.pump();
-        expect(find.text('Escribe tu usuario.'), findsOneWidget);
+        expect(find.text('Escribe tu usuario o celular.'), findsOneWidget);
         await tester.enterText(find.byType(TextFormField).first, 'rodrigo');
         await tester.enterText(find.byType(TextFormField).last, 'mala');
         await tester.tap(find.text('Ingresar'));
@@ -361,6 +362,8 @@ void main() {
         envolverEnScaffold: false,
       );
       await esperar(tester);
+      // El registro empieza por el celular (ADR 0071).
+      await verificarCelularEnRegistro(tester);
     }
 
     for (final (tamano, escala) in matriz) {
@@ -443,8 +446,8 @@ void main() {
       await esperar(tester);
       await tester.tap(find.byKey(const Key('portada-operador-registro')));
       await tester.pumpAndSettle();
-      expect(find.text('Registro de operador'), findsOneWidget);
-      await tester.tap(find.byKey(const Key('registro-operador-cerrar')));
+      expect(find.text('¿Cuál es tu celular?'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('verificacion-cerrar')));
       await tester.pumpAndSettle();
       expect(find.text('Ingresa a tu cuenta'), findsOneWidget);
     });
@@ -476,8 +479,11 @@ void main() {
       );
       await tester.tap(find.text('abrir'));
       await tester.pumpAndSettle();
+      // El primer paso es el celular: solo la ✕, sin flecha.
+      expect(find.text('¿Cuál es tu celular?'), findsOneWidget);
+      expect(find.byKey(const Key('registro-operador-atras')), findsNothing);
+      await verificarCelularEnRegistro(tester);
       expect(find.text('Registro de operador'), findsOneWidget);
-      // En el primer paso no hay flecha: solo la ✕.
       expect(find.byKey(const Key('registro-operador-atras')), findsNothing);
       final cerrar = find.byKey(const Key('registro-operador-cerrar'));
       expect(

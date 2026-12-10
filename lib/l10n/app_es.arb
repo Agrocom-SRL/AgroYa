@@ -1666,7 +1666,7 @@
   "verifWaVencidoDetalle": "Genera otro código y envíalo por WhatsApp.",
   "verifWaGenerarOtro": "Generar otro código",
   "verifWaCambiarNumero": "Cambiar el número",
-  "verifWaCanalNoDisponible": "La verificación por WhatsApp no está disponible por ahora. Intenta de nuevo en un rato.",
+  "verifWaCanalNoDisponible": "La verificación por WhatsApp no está disponible por ahora. Vuelve a intentarlo en un rato.",
   "verifWaReintentar": "Reintentar",
   "verifWaPreparando": "Preparando tu código…",
   "verifWaTokenVencido": "La verificación de tu número venció. Verifícalo de nuevo para crear tu cuenta.",

@@ -8644,7 +8644,7 @@ abstract class AppLocalizations {
   /// No description provided for @verifWaCanalNoDisponible.
   ///
   /// In es, this message translates to:
-  /// **'La verificación por WhatsApp no está disponible por ahora. Intenta de nuevo en un rato.'**
+  /// **'La verificación por WhatsApp no está disponible por ahora. Vuelve a intentarlo en un rato.'**
   String get verifWaCanalNoDisponible;
 
   /// No description provided for @verifWaReintentar.
