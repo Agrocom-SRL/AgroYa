@@ -28,11 +28,11 @@ Ningún PR se retiene por ruta: `auto-merge.yml` fusiona con squash hacia `devel
 El tag `vX.Y.Z` lo crea `etiquetar.yml` con `GITHUB_TOKEN`, después de comprobar que la punta de `master` llegó por un PR y que la versión coincide con `pubspec.yaml` (ADR 0007).
 
 1. **Settings** > **Rules** > **Rulesets** > **New ruleset** > **New tag ruleset**. **Ruleset name**: `tags-de-version`. **Enforcement status**: `Active`.
-2. **Bypass list**: `Repository admin`.
+2. **Bypass list**: `Repository admin` y la app `GitHub Actions` (para que `etiquetar.yml` cree el tag).
 3. **Target tags** > **Include by pattern**: `v*`.
-4. Marca **Restrict updates**, **Restrict deletions** y **Block force pushes**. **Create**.
+4. Marca **Restrict creations**, **Restrict updates**, **Restrict deletions** y **Block force pushes**. **Create**.
 
-No marques **Restrict creations**: bloquearía a `etiquetar.yml`, que no es admin. Si prefieres que solo el dueño cree tags, márcalo y crea el tag a mano con `git tag -a vX.Y.Z -m "AgroYa vX.Y.Z (versionCode N)"` sobre la punta de `master`, con las mismas comprobaciones.
+*Restrict creations* deja crear tags `v*` solo a los administradores y a GitHub Actions (`etiquetar.yml`). `bin/configurar-entornos-release` lo aplica con el mismo bypass.
 
 5. **Settings** > **General** > **Releases**: marca **Enable release immutability**.
 

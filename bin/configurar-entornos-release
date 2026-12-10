@@ -5,8 +5,10 @@
 #   1. Environments `tiendas` y `tiendas-produccion`: revisor obligatorio (el
 #      responsable; la autoaprobación está permitida a propósito porque el
 #      equipo es de una persona) y despliegue solo desde tags `v*`.
-#   2. Ruleset `tags-de-version`: los tags `v*` no se mueven, no se borran ni
-#      se reescriben (bypass: administradores).
+#   2. Ruleset `tags-de-version`: los tags `v*` no se crean, no se mueven, no
+#      se borran ni se reescriben, salvo por los administradores del repo y por
+#      la integración GitHub Actions (`etiquetar.yml` crea el tag con
+#      `GITHUB_TOKEN` sobre la punta de `master`).
 #   3. Actions: solo acciones de GitHub más las de la lista, fijadas por SHA
 #      completo (`sha_pinning_required`).
 #   4. Secret scanning y push protection.
@@ -100,9 +102,12 @@ CUERPO_TAGS=$(jq -n '{
     name: "tags-de-version",
     target: "tag",
     enforcement: "active",
-    bypass_actors: [{actor_id: 5, actor_type: "RepositoryRole", bypass_mode: "always"}],
+    bypass_actors: [
+        {actor_id: 5, actor_type: "RepositoryRole", bypass_mode: "always"},
+        {actor_id: 15368, actor_type: "Integration", bypass_mode: "always"}
+    ],
     conditions: {ref_name: {include: ["refs/tags/v*"], exclude: []}},
-    rules: [{type: "update"}, {type: "deletion"}, {type: "non_fast_forward"}]
+    rules: [{type: "creation"}, {type: "update"}, {type: "deletion"}, {type: "non_fast_forward"}]
 }')
 RULESET_ID=$(gh api "repos/$REPO/rulesets?includes_parents=false" \
     --jq '.[] | select(.name == "tags-de-version") | .id' 2>/dev/null || true)
