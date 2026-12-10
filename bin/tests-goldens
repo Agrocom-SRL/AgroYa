@@ -5,18 +5,43 @@
 # llama a `matchesGoldenFile` o a un helper de goldens (`golden(tester, ...)`,
 # `esperarGolden(tester, ...)` de los `ayudas.dart`).
 #
-# Los goldens se generan y comparan solo en macOS (ADR 0019); la CI los
-# valida y los regenera en el job `goldens-macos` con esta lista.
+# Los goldens se generan y comparan solo en la Mac local (ADR 0019, enmienda
+# del 2026-12-10): GitHub no los corre. La referencia es la Mac de quien
+# cambia la UI, que los regenera con `--actualizar` y los commitea en el PR.
 #
 #   bin/tests-goldens                              # todas
 #   bin/tests-goldens $(bin/tests-afectados)       # las afectadas con goldens
 #   bin/probar flutter test $(bin/tests-goldens $(bin/tests-afectados))
+#   bin/tests-goldens --actualizar                 # regenera los de lo afectado
+#   bin/tests-goldens --actualizar RUTA...         # regenera solo esas pruebas
 #
 # Compatible con el bash 3.2 de macOS.
 set -uo pipefail
 cd "$(dirname "$0")/.." || exit 1
 
 PATRON='matchesGoldenFile|\b(golden|esperarGolden)\(\s*tester'
+
+if [ "${1:-}" = "--actualizar" ]; then
+    shift
+    if [ "$(uname)" != "Darwin" ]; then
+        echo "Los goldens se regeneran solo en macOS." >&2
+        exit 1
+    fi
+    if [ $# -eq 0 ]; then
+        SEL=$(dart tool/tests_afectados.dart --base origin/develop) || exit 1
+        # shellcheck disable=SC2086
+        set -- $SEL
+    fi
+    LISTA=$(bin/tests-goldens "$@")
+    if [ -z "$LISTA" ]; then
+        echo "Ninguna prueba afectada compara goldens."
+        exit 0
+    fi
+    echo "Regenerando goldens de:"
+    echo "$LISTA"
+    # shellcheck disable=SC2086
+    exec flutter test --update-goldens $LISTA
+fi
 
 if [ $# -eq 0 ]; then
     grep -rlE --include='*_test.dart' "$PATRON" test | grep -v '^test/tool/' | sort

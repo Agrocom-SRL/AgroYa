@@ -48,4 +48,4 @@ flutter build appbundle --release --flavor cliente -t lib/main_cliente.dart \
   --dart-define-from-file=config/env.produccion.json
 ```
 
-`*.jks`, `*.keystore`, `*.p8`, `*.p12`, `*.mobileprovision`, `*.cer`, `key.properties`, `config/env.produccion.json` y `ExportOptions*.plist` están en `.gitignore`. Si una clave se filtra, se sigue la rotación de [`configurar-tiendas.md`](configurar-tiendas.md#10-rotación-de-credenciales).
+`*.jks`, `*.keystore`, `*.p8`, `*.p12`, `*.mobileprovision`, `*.cer`, `key.properties`, `config/env.produccion.json` y `ExportOptions*.plist` están en `.gitignore`. Si una clave se filtra, se sigue la rotación de [`configurar-tiendas.md`](configurar-tiendas.md#8-rotación-de-credenciales).
