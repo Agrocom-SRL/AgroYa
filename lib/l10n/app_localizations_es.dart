@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -751,6 +750,38 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get registroLegalReintentar => 'Reintentar';
+
+  @override
+  String get reaceptacionTitulo => 'Actualizamos los términos';
+
+  @override
+  String get reaceptacionDetalle =>
+      'Para seguir usando AgroYa, lee y acepta los documentos que cambiaron.';
+
+  @override
+  String get reaceptacionCambiaron =>
+      'Los textos cambiaron mientras los leías. Revisa las versiones nuevas y acéptalas.';
+
+  @override
+  String get reaceptacionAlContinuar =>
+      'Al tocar «Aceptar y continuar» aceptas los documentos de arriba.';
+
+  @override
+  String get reaceptacionAceptar => 'Aceptar y continuar';
+
+  @override
+  String get reaceptacionAceptando => 'Guardando';
+
+  @override
+  String get reaceptacionVerificando => 'Revisando tu cuenta';
+
+  @override
+  String get reaceptacionSinConexion =>
+      'Sin conexión. Revisa tu señal y vuelve a intentarlo.';
+
+  @override
+  String get reaceptacionError =>
+      'No pudimos guardar tu aceptación. Vuelve a intentarlo.';
 
   @override
   String get registroLegalCambiaron =>

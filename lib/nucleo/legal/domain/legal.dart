@@ -118,7 +118,7 @@ class VersionLegalDesactualizada implements Exception {
   String toString() => 'VersionLegalDesactualizada';
 }
 
-enum MotivoFalloLegal { sinConexion, desconocido }
+enum MotivoFalloLegal { sinConexion, desconocido, cuentaEnEliminacion }
 
 /// No se pudieron leer las versiones vigentes.
 class LegalExcepcion implements Exception {
@@ -142,4 +142,38 @@ abstract final class ReglasCorreo {
 /// Registrarse es en línea, sin outbox: sin red, lanza [LegalExcepcion].
 abstract interface class LegalRepositorio {
   Future<VersionesLegales> vigentes();
+}
+
+/// Los documentos que la cuenta con sesión todavía no aceptó en su versión
+/// vigente (`legal_pendiente` de la sesión, ADR 0077 de la API). Solo trae
+/// los pendientes; la app no compara versiones, muestra lo que llega.
+class LegalPendiente {
+  const LegalPendiente({this.terminos, this.privacidad});
+
+  final DocumentoLegal? terminos;
+  final DocumentoLegal? privacidad;
+
+  bool get vacio => terminos == null && privacidad == null;
+
+  @override
+  bool operator ==(Object other) =>
+      other is LegalPendiente &&
+      other.terminos == terminos &&
+      other.privacidad == privacidad;
+
+  @override
+  int get hashCode => Object.hash(terminos, privacidad);
+}
+
+/// Re-aceptación de los documentos legales por una cuenta con sesión
+/// (`legal_pendiente` en `GET /api/auth/sesion` y `POST /api/cuenta/aceptaciones`).
+/// Lo implementan `LegalRed` y `LegalDemo`.
+abstract interface class ReaceptacionLegalRepositorio {
+  /// Lo pendiente de aceptar, o `null` si la cuenta está al día. Lanza
+  /// [LegalExcepcion] si no se pudo leer.
+  Future<LegalPendiente?> pendiente();
+
+  /// Acepta las versiones de [pendiente]. Lanza [VersionLegalDesactualizada]
+  /// si cambiaron mientras la persona leía y [LegalExcepcion] si falla.
+  Future<void> aceptar(LegalPendiente pendiente);
 }

@@ -10,6 +10,7 @@ import '../../../nucleo/auth/cuenta/presentation/recordatorio_verificar_celular.
 import '../../../nucleo/auth/cuenta/domain/cuenta_seguridad.dart';
 import '../../../nucleo/auth/cuenta/presentation/cuenta_en_eliminacion_pantalla.dart';
 import '../../../nucleo/auth/presentation/bloqueo_biometrico_widgets.dart';
+import '../../../nucleo/legal/presentation/compuerta_legal.dart';
 import '../../../nucleo/marketplace/ui/estado_vacio_marketplace.dart';
 import '../../../nucleo/ui/componentes/ilustracion_campo.dart';
 import '../../../nucleo/ui/tokens_campo.dart';
@@ -166,7 +167,12 @@ class _PuertaAccesoClienteState extends State<PuertaAccesoCliente> {
             ),
             EtapaArranque.dentro => (
               'dentro',
-              RecordatorioVerificarCelular(child: widget.dentro(context)),
+              CompuertaLegal(
+                alCerrarSesion: _arranque.cerrarSesion,
+                child: RecordatorioVerificarCelular(
+                  child: widget.dentro(context),
+                ),
+              ),
             ),
           };
           return AnimatedSwitcher(
