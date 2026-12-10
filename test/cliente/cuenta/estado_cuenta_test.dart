@@ -42,4 +42,15 @@ void main() {
     expect(bus, isNotNull);
     await cubit.close();
   });
+
+  test('demo.espera muestra el aviso y el resto del demo no', () async {
+    String? usuario = 'demo.espera';
+    final repo = EstadoCuentaDemo(usuarioActual: () => usuario);
+    final espera = await repo.cargar();
+    expect(espera.enEspera, isTrue);
+    expect(espera.puedePublicar, isFalse);
+    expect(espera.conAviso, isTrue);
+    usuario = 'agro.sanrafael';
+    expect((await repo.cargar()).enEspera, isFalse);
+  });
 }

@@ -11,6 +11,7 @@ import 'package:agroya/cliente/verificacion/data/verificacion_demo.dart';
 import 'package:agroya/cliente/verificacion/domain/verificacion.dart';
 import 'package:agroya/cliente/verificacion/domain/verificacion_repositorio.dart';
 import 'package:agroya/cliente/verificacion/presentation/boton_verificar_identidad.dart';
+import 'package:agroya/cliente/verificacion/presentation/verificacion_cubit.dart';
 import 'package:agroya/cliente/verificacion/presentation/verificacion_pantalla.dart';
 import 'package:agroya/l10n/app_localizations.dart';
 import 'package:agroya/nucleo/flavor.dart';
@@ -89,6 +90,7 @@ Future<void> _montar(
   SelectorImagenFalso? selector,
   Size tamano = const Size(412, 915),
   bool asentar = true,
+  bool desdeInicio = false,
 }) async {
   tester.view.physicalSize = tamano * 2;
   tester.view.devicePixelRatio = 2;
@@ -116,7 +118,23 @@ Future<void> _montar(
           modo: ModoVisualCampo.claro,
           flavor: Flavor.cliente,
         ),
-        home: const VerificacionPantalla(),
+        home: desdeInicio
+            ? Builder(
+                builder: (context) => Scaffold(
+                  body: Center(
+                    child: TextButton(
+                      key: const Key('ir-a-verificar'),
+                      onPressed: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => const VerificacionPantalla(),
+                        ),
+                      ),
+                      child: const Text('Inicio de prueba'),
+                    ),
+                  ),
+                ),
+              )
+            : const VerificacionPantalla(),
       ),
     ),
   );
@@ -158,7 +176,45 @@ VerificacionIdentidad _con({
   fotos: fotos,
 );
 
+/// Un repositorio cuyo servidor responde `inicio` al subir la última foto.
+class _RepoQueTermina extends _Repo {
+  _RepoQueTermina() : super(inicial: _sinFotos);
+
+  @override
+  Future<VerificacionIdentidad> ver() async => _sinFotos;
+
+  @override
+  Future<VerificacionIdentidad> subirSelfie(CapturaVerificacion c) async =>
+      const VerificacionIdentidad(
+        estado: EstadoVerificacion.pendiente,
+        siguientePaso: SiguientePasoVerificacion.inicio,
+      );
+}
+
 void main() {
+  testWidgets('siguiente_paso inicio del servidor sale al Inicio', (
+    tester,
+  ) async {
+    final repo = _RepoQueTermina();
+    await _montar(tester, repo, desdeInicio: true);
+    await tester.tap(find.byKey(const Key('ir-a-verificar')));
+    await tester.pumpAndSettle();
+    expect(find.byType(VerificacionPantalla), findsOneWidget);
+    final cubit = BlocProvider.of<VerificacionCubit>(
+      tester.element(find.byType(PaginaPerfilCampo)),
+    );
+    await cubit.enviar(
+      CapturaVerificacion(
+        tipo: TipoFotoVerificacion.selfie,
+        bytes: Uint8List.fromList([1]),
+        capturadaEn: DateTime(2026, 12, 10),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(VerificacionPantalla), findsNothing);
+    expect(find.byKey(const Key('ir-a-verificar')), findsOneWidget);
+  });
+
   testWidgets('sin fotos: resumen, dos tarjetas con «Falta» y sus acciones', (
     tester,
   ) async {
