@@ -24,6 +24,7 @@ class _MapaSolicitudesGoogle extends StatefulWidget {
     required this.tapadoAbajo,
     required this.miUbicacion,
     required this.alSeleccionar,
+    required this.alSeleccionarGrupo,
   });
 
   /// Solo las que tienen ubicación.
@@ -37,6 +38,7 @@ class _MapaSolicitudesGoogle extends StatefulWidget {
   final double tapadoAbajo;
   final GeoPunto? miUbicacion;
   final ValueChanged<SolicitudAbierta> alSeleccionar;
+  final ValueChanged<List<SolicitudAbierta>> alSeleccionarGrupo;
 
   @override
   State<_MapaSolicitudesGoogle> createState() => _MapaSolicitudesGoogleState();
@@ -183,6 +185,25 @@ class _MapaSolicitudesGoogleState extends State<_MapaSolicitudesGoogle>
     );
   }
 
+  /// El pin de varias solicitudes del mismo lugar: cuenta cuántas son y
+  /// pide atención si alguna la pide.
+  PinSolicitudGoogle _pinDeGrupo(
+    List<SolicitudAbierta> grupo,
+    PaletaCampo paleta,
+    bool activo,
+  ) {
+    final atencion = grupo.any((s) => pideAtencion(s, widget.ahora));
+    return PinSolicitudGoogle(
+      texto: '${grupo.length} solicitudes',
+      icono: Icons.layers_rounded,
+      fondo: atencion ? paleta.ambar : paleta.acento,
+      tinta: atencion ? paleta.sobreAmbar : paleta.sobreAcento,
+      borde: activo ? paleta.texto : paleta.superficie,
+      activo: activo,
+      escala: activo ? _escalaActivoPin : 1,
+    );
+  }
+
   @override
   void moverA(GeoPunto centro, double zoom, {required bool animado}) {
     final cambio = gm.CameraUpdate.newLatLngZoom(
@@ -291,7 +312,8 @@ class _MapaSolicitudesGoogleState extends State<_MapaSolicitudesGoogle>
     final marcadores = <gm.Marker>{};
     final escala = 256 * math.pow(2, _zoomPines).toDouble();
     final colocados = <Rect>[];
-    for (final s in widget.solicitudes) {
+    for (final grupo in agruparPorUbicacion(widget.solicitudes)) {
+      final s = grupo.first;
       final u = s.ubicacion!;
       // La pastilla que tapa a
       // otra ya colocada baja un paso hasta quedar libre.
@@ -309,16 +331,19 @@ class _MapaSolicitudesGoogleState extends State<_MapaSolicitudesGoogle>
         desplazado = base + Offset(0, intentos * _altoPastilla);
       }
       colocados.add(caja());
-      final activo = s.id == widget.seleccionada;
-      final icono = _bitmap(
-        _pinDe(s, paleta, _escalas[s.id]),
-        dpr,
-        marcador: 'pin-${s.id}',
-      );
+      final varias = grupo.length > 1;
+      final activo = grupo.any((g) => g.id == widget.seleccionada);
+      final pin = varias
+          ? _pinDeGrupo(grupo, paleta, activo)
+          : _pinDe(s, paleta, _escalas[s.id]);
+      final id = varias
+          ? 'grupo-${grupo.map((g) => g.id).join('-')}'
+          : 'pin-${s.id}';
+      final icono = _bitmap(pin, dpr, marcador: id);
       if (icono == null) continue;
       marcadores.add(
         gm.Marker(
-          markerId: gm.MarkerId('pin-${s.id}'),
+          markerId: gm.MarkerId(id),
           position: intentos == 0
               ? gm.LatLng(u.latitud, u.longitud)
               : desproyectarMercator(desplazado, escala),
@@ -326,7 +351,9 @@ class _MapaSolicitudesGoogleState extends State<_MapaSolicitudesGoogle>
           anchor: const Offset(0.5, 0.5),
           zIndexInt: activo ? 3 : 2,
           consumeTapEvents: true,
-          onTap: () => widget.alSeleccionar(s),
+          onTap: () => varias
+              ? widget.alSeleccionarGrupo(grupo)
+              : widget.alSeleccionar(s),
         ),
       );
     }

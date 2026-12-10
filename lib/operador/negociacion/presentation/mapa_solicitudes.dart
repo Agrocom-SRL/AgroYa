@@ -61,12 +61,17 @@ class MapaSolicitudes extends StatelessWidget {
     this.relleno = const EdgeInsets.all(EspaciadoCampo.xxxl),
     this.miUbicacion,
     this.tapadoAbajo = 0,
+    this.alSeleccionarGrupo,
     super.key,
   });
 
   final List<SolicitudAbierta> solicitudes;
   final int? seleccionada;
   final ValueChanged<SolicitudAbierta> alSeleccionar;
+
+  /// Al tocar un pin que agrupa varias solicitudes del mismo lugar. Sin él,
+  /// se elige la primera.
+  final ValueChanged<List<SolicitudAbierta>>? alSeleccionarGrupo;
 
   /// Reloj para decidir qué vence hoy; por defecto, la hora del dispositivo.
   final DateTime? ahora;
@@ -102,10 +107,46 @@ class MapaSolicitudes extends StatelessWidget {
           tapadoAbajo: tapadoAbajo,
           miUbicacion: miUbicacion,
           alSeleccionar: alSeleccionar,
+          alSeleccionarGrupo:
+              alSeleccionarGrupo ?? (g) => alSeleccionar(g.first),
         ),
       ),
     );
   }
+}
+
+/// Distancia bajo la cual dos solicitudes comparten pin en el mapa. Las de un
+/// mismo terreno traen el mismo centro; unos metros de diferencia (otro
+/// terreno pegado) tampoco justifican dos pastillas encimadas.
+const double metrosAgrupaPines = 30;
+
+/// Agrupa las solicitudes ubicadas que están a menos de [metros] de la
+/// primera de su grupo; conserva el orden de entrada y no descarta ninguna.
+/// Las que no tienen ubicación no entran.
+List<List<SolicitudAbierta>> agruparPorUbicacion(
+  Iterable<SolicitudAbierta> solicitudes, {
+  double metros = metrosAgrupaPines,
+}) {
+  final grupos = <List<SolicitudAbierta>>[];
+  for (final s in solicitudes) {
+    final u = s.ubicacion;
+    if (u == null) continue;
+    final grupo = grupos.where((g) {
+      final b = g.first.ubicacion!;
+      final dLat = (u.latitud - b.latitud) * 111320;
+      final dLon =
+          (u.longitud - b.longitud) *
+          111320 *
+          math.cos(b.latitud * math.pi / 180);
+      return math.sqrt(dLat * dLat + dLon * dLon) <= metros;
+    }).firstOrNull;
+    if (grupo == null) {
+      grupos.add([s]);
+    } else {
+      grupo.add(s);
+    }
+  }
+  return grupos;
 }
 
 /// Medidas de la pastilla dibujada (con holgura).
