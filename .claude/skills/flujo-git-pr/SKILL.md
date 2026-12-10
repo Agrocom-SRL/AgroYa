@@ -40,6 +40,7 @@ documenta la visión del proyecto y el alcance sin ejecución
 
 Consecuencias prácticas:
 
+- **Goldens en la Mac, no en GitHub** (ADR 0019, enmienda del 2026-12-10). Si el cambio toca UI, antes de abrir el PR corre `bin/verify` en la Mac, regenera con `bin/tests-goldens --actualizar` y commitea los PNG en el mismo PR; `flutter-tests` no los valida.
 - Abrir un PR equivale a decidir que ese código entra a `develop`. Si no está listo, no se abre el PR todavía.
 - El gate real es `ci.yml` → `flutter-tests`: agrega formato, análisis, pruebas afectadas (o la suite completa) y `seguridad` (gitleaks, OSV-Scanner sobre `pubspec.lock`, cadena del pipeline y coherencia de los ADR). Si cualquier parte falla, no se integra (ADR 0031).
 - **Espera del CI.** El sondeo de `pull_request` llega a 45 min y no falla al agotarse; el disparo `workflow_run` (CI completado) fusiona cuando `flutter-tests` del head vigente está en verde. Si un PR no se integró, no hace falta relanzar nada a mano.

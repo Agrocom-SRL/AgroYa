@@ -48,22 +48,19 @@ Un cambio de UI trae así solo su prueba y sus goldens. Quien actualiza goldens 
 
 ### Dónde se validan los goldens
 
-Los goldens se generan y comparan **solo en macOS** (ADR 0019): las pruebas los saltan fuera de macOS (`skip: !Platform.isMacOS`), así que los jobs de Linux no los ven. **La referencia es el job `goldens-macos` de `ci.yml`** (runner `macos-26`, arm64): compara exacto, en un PR a `develop` las pruebas afectadas que comparan goldens y en modo completo (release, `full-ci`, `workflow_dispatch`, nocturno) todas. Entra al check requerido `flutter-tests`.
+Los goldens se generan y comparan **solo en macOS** (ADR 0019): las pruebas los saltan fuera de macOS (`skip: !Platform.isMacOS`), así que los jobs de Linux no los ven. **Desde el 2026-12-10 GitHub no los corre**: el runner macOS dejaba los PR en espera más de una hora por falta de máquina, así que se retiró el job `goldens-macos` y el check requerido `flutter-tests` ya no depende de ellos. **La referencia es la Mac local de quien cambia la UI.**
 
-Fuera de la CI (`CI` distinto de `true`), `test/flutter_test_config.dart` compara con tolerancia: cuenta como distinto solo el píxel que cambia más de 8 niveles en algún canal (`umbralCanalGoldenLocal`) y tolera hasta el 0,3 % de esos píxeles (`toleranciaGoldenLocal`). Otra Mac, por ejemplo una Intel, difiere del runner en los desenfoques sobre fotos (un nivel de color en hasta el 4,3 % de los píxeles) y en algunas sombras (hasta el 0,27 % de los píxeles), nunca en texto ni layout. Un cambio más chico que la tolerancia puede pasar en la Mac, pero no llega a `develop`, porque la CI compara exacto.
+`bin/verify` corre en la Mac las pruebas afectadas, y con ellas los goldens afectados, con la tolerancia de `test/flutter_test_config.dart`: cuenta como distinto solo el píxel que cambia más de 8 niveles en algún canal (`umbralCanalGoldenLocal`) y se tolera hasta el 0,3 % de esos píxeles (`toleranciaGoldenLocal`). Otra Mac difiere en los desenfoques sobre fotos y algunas sombras, nunca en texto ni layout; con `CI=true` se compara exacto.
 
 `bin/tests-goldens [rutas]` filtra, de las pruebas dadas, las que comparan goldens (con `matchesGoldenFile` o con los helpers `golden(tester, ...)` y `esperarGolden(tester, ...)`); sin argumentos lista todas.
 
-**Cómo se regeneran.** En la Mac, `--update-goldens` sirve para ver el cambio, pero el PNG que se commitea es el del runner:
+**Cómo se regeneran.** Antes de abrir el PR de un cambio de UI, en la Mac:
 
-1. Se hace el cambio de UI y se empuja el PR. Si un golden cambió, `goldens-macos` falla y sube dos artefactos: `goldens-diferencias` (`test/**/failures/`: `_masterImage`, `_testImage`, `_isolatedDiff`, `_maskedDiff`) y `goldens-nuevos` (los PNG regenerados en el runner, con su ruta `test/...`).
-2. Se revisan las diferencias y, si son las esperadas, se bajan los goldens nuevos en la raíz del repo y se commitean:
+1. `bin/verify` y, si un golden falla, se mira `_isolatedDiff.png` (en `test/**/failures/`): una diferencia es un cambio real de la interfaz, nunca de plataforma.
+2. Si el cambio es el esperado, `bin/tests-goldens --actualizar` regenera los goldens de las pruebas afectadas (o `bin/tests-goldens --actualizar <rutas>` solo las dadas).
+3. Se revisan los PNG y se commitean en el mismo PR.
 
-```bash
-gh run download <run-id> -n goldens-nuevos -D .
-```
-
-Una diferencia en un golden es un cambio real de la interfaz, nunca de plataforma: se mira `_isolatedDiff.png` antes de aceptarla.
+Como GitHub no valida los goldens, la revisión del PNG nuevo es responsabilidad de quien lo commitea.
 
 ### Humo mínimo (corre siempre)
 

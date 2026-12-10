@@ -194,7 +194,7 @@ class _MapaSolicitudesGoogleState extends State<_MapaSolicitudesGoogle>
   ) {
     final atencion = grupo.any((s) => pideAtencion(s, widget.ahora));
     return PinSolicitudGoogle(
-      texto: '${grupo.length} solicitudes',
+      texto: AppLocalizations.of(context).operadorMercadoPinGrupo(grupo.length),
       icono: Icons.layers_rounded,
       fondo: atencion ? paleta.ambar : paleta.acento,
       tinta: atencion ? paleta.sobreAmbar : paleta.sobreAcento,
@@ -336,9 +336,8 @@ class _MapaSolicitudesGoogleState extends State<_MapaSolicitudesGoogle>
       final pin = varias
           ? _pinDeGrupo(grupo, paleta, activo)
           : _pinDe(s, paleta, _escalas[s.id]);
-      final id = varias
-          ? 'grupo-${grupo.map((g) => g.id).join('-')}'
-          : 'pin-${s.id}';
+      // La primera solicitud pertenece a un solo grupo: identifica el pin.
+      final id = 'pin-${s.id}';
       final icono = _bitmap(pin, dpr, marcador: id);
       if (icono == null) continue;
       marcadores.add(
