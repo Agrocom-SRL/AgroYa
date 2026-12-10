@@ -25,14 +25,14 @@ Ningún PR se retiene por ruta: `auto-merge.yml` fusiona con squash hacia `devel
 
 ## 3. Tags de versión
 
-El tag `vX.Y.Z` lo crea `etiquetar.yml` con `GITHUB_TOKEN`, después de comprobar que la punta de `master` llegó por un PR y que la versión coincide con `pubspec.yaml` (ADR 0007).
+El tag `vX.Y.Z` lo crea un administrador a mano. `etiquetar.yml` solo comprueba que la punta de `master` llegó por un PR y que la versión coincide con `pubspec.yaml`, y muestra el comando exacto en el resumen del job (ADR 0007, enmienda 2026-12-10).
 
 1. **Settings** > **Rules** > **Rulesets** > **New ruleset** > **New tag ruleset**. **Ruleset name**: `tags-de-version`. **Enforcement status**: `Active`.
-2. **Bypass list**: `Repository admin` y la app `GitHub Actions` (para que `etiquetar.yml` cree el tag).
+2. **Bypass list**: solo `Repository admin`. GitHub rechaza `GitHub Actions` como excepción (422: la integración debe pertenecer al origen del ruleset u organización dueña).
 3. **Target tags** > **Include by pattern**: `v*`.
 4. Marca **Restrict creations**, **Restrict updates**, **Restrict deletions** y **Block force pushes**. **Create**.
 
-*Restrict creations* deja crear tags `v*` solo a los administradores y a GitHub Actions (`etiquetar.yml`). `bin/configurar-entornos-release` lo aplica con el mismo bypass.
+*Restrict creations* deja crear tags `v*` solo a los administradores. `bin/configurar-entornos-release` lo aplica con el mismo bypass.
 
 5. **Settings** > **General** > **Releases**: marca **Enable release immutability**.
 

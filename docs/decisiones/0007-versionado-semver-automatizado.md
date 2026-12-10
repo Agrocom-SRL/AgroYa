@@ -39,3 +39,7 @@ La versión vive en `pubspec.yaml` como `version: X.Y.Z+N`: `X.Y.Z` es SemVer y 
 
 - ADR 0006 (`agroya-web`): GitFlow simplificado.
 - ADR 0031: controles DevSecOps en la CI.
+
+## Enmienda 2026-12-10: el tag lo crea un administrador
+
+El ruleset `tags-de-version` restringe la creación de tags `v*`. Al aplicarlo con la integración GitHub Actions como excepción, GitHub respondió `422: Actor GitHub Actions integration must be part of the ruleset source or owner organization`. Decisión del dueño: los tags `v*` los crea solo un administrador, a mano. `etiquetar.yml` conserva todas las comprobaciones (versión de `pubspec.yaml` en la punta de `master`, tag inexistente y mayor que el último, origen por PR), pero ya no crea ni empuja el tag (`contents: read`): escribe en el resumen del job el comando `git fetch origin master && git tag -a vX.Y.Z -m "AgroYa vX.Y.Z (versionCode N)" <SHA> && git push origin refs/tags/vX.Y.Z`. Esto reemplaza lo dicho en los puntos 4 y 5 sobre quién crea el tag y el permiso del job.
