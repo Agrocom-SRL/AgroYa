@@ -1,6 +1,6 @@
 # ADR 0034 — Publicación en Google Play y App Store
 
-**Estado:** Aceptada · **Serie:** ADR propios de `agrocom-field` · **Fecha:** 2026-12-09 · **Decide:** el dueño · Complementa el ADR 0031, que sigue vigente (auto-merge sin humano y sin excepciones por ruta), y el ADR 0007 (qué se hace con el tag). Referencia: auditoría `docs/seguridad/auditoria-devsecops.md` (brechas 3-4, 7c y M8) y la guía `docs/seguridad/configurar-tiendas.md`.
+**Estado:** Aceptada · **Serie:** ADR propios de `agrocom-field` · **Fecha:** 2026-12-09 · **Decide:** el dueño · Complementa el ADR 0031, que sigue vigente (auto-merge sin humano y sin excepciones por ruta), y el ADR 0007 (qué se hace con el tag). Referencia: auditoría `docs/seguridad/auditoria-devsecops.md` (brechas 3-4, 7c y M8), la guía de credenciales `docs/seguridad/configurar-tiendas.md` y el resumen del pipeline `docs/tiendas/release-ci.md`.
 
 ## Contexto
 
@@ -18,7 +18,7 @@ El repo hermano Qr-access tiene un pipeline con la misma estructura y tres falla
 2. **Dos workflows, solo a mano y solo sobre un tag.**
    - `.github/workflows/release.yml` (`workflow_dispatch`: plataforma `ambas|android|ios`, flavor `ambos|cliente|operador`, destino `prueba|compilar`) compila, firma, atesta y sube a la pista `internal` de Play y a TestFlight. Matriz por flavor.
    - `.github/workflows/promover-produccion.yml` pasa en Play el versionCode del tag de `internal` a `production` con **rollout escalonado** (`userFraction` por defecto 0.1, siempre menor que 1) o amplía la fracción de un release que ya está en producción (hasta 1). Nunca hay una publicación directa al 100 %.
-   - App Store: la promoción de TestFlight a la tienda es manual en App Store Connect, con «Phased Release» de 7 días (guía). `deliver` exigiría administrar la ficha, las capturas y el cuestionario de revisión desde el repo, que hoy viven en la consola.
+   - App Store: la promoción de TestFlight a la tienda es manual en App Store Connect, con «Phased Release» de 7 días. `deliver` exigiría administrar la ficha, las capturas y el cuestionario de revisión desde el repo, que hoy viven en la consola.
 3. **Guardas antes de cualquier secreto.** El primer paso de **cada** job rechaza una ref que no sea `refs/tags/v*`; después del checkout, `.github/scripts/validar-version-tag` exige la forma `vX.Y.Z` y que coincida con `pubspec.yaml`. El job `preparar`, sin environment, exige además que el commit del tag sea el merge de un PR a `master` cuya cabecera tenga `flutter-tests` en verde (API de checks con `GITHUB_TOKEN` de solo lectura). Se elige esto y no un `flutter analyze` en el release: el PR a `master` ya corrió la suite completa en shards, y comprobar el segundo padre del merge asegura que lo probado es lo que se compila.
 4. **Environments.** Los jobs que firman o suben usan `environment: tiendas`; la promoción, `environment: tiendas-produccion`. Los dos piden revisor y su política de despliegue admite solo tags `v*`. Todos los secrets viven en ellos, nunca a nivel de repositorio. Play usa **dos cuentas de servicio**: la de `tiendas` solo puede publicar en pistas de prueba; la de `tiendas-produccion`, en producción.
 5. **Aprobación del release, no del merge.** Los PR se siguen fusionando solos con `flutter-tests` en verde, toquen lo que toquen (ADR 0031, vigente). La aprobación humana está antes de usar los secretos de firma y publicar: los environments `tiendas` y `tiendas-produccion`. El equipo es de una persona: el revisor es el mismo usuario que lanza el workflow, y la autoaprobación está permitida a propósito (`prevent_self_review: false`). Esa aprobación es la segunda mirada humana sobre el código que escriben los agentes antes de que llegue a las tiendas.
@@ -35,7 +35,7 @@ El repo hermano Qr-access tiene un pipeline con la misma estructura y tres falla
     - El GitHub Release del tag lleva **solo** los SHA256SUMS y el SBOM. Los AAB e IPA firmados nunca se suben como artifact ni al release: van solo a las tiendas.
     - La versión de Flutter vive en `.fvmrc`; `ci.yml`, `release.yml` y `codeql.yml` la leen con `flutter-version-file`, así que lo que se prueba es lo que se construye.
 11. **Política de bloqueo de los análisis.** gitleaks bloquea desde el día uno. OSV-Scanner ya bloquea desde severidad alta (ADR 0031). CodeQL (`codeql.yml`: `actions` y `java-kotlin`; `swift` no, porque exige compilar con Xcode y el código nativo de iOS es mínimo) corre informativo dos semanas, hasta el 2026-12-23; después se vuelve bloqueante para severidad alta (regla de code scanning en el ruleset o entrada al agregador `flutter-tests`).
-12. **Rotación.** Las credenciales de tienda (cuentas de servicio de Play, API key de App Store Connect, contraseña del `.p12`) se rotan cada 6 meses o ante cualquier sospecha; el procedimiento está en la guía. La clave de subida de Android se rota solo ante sospecha, por Play Console.
+12. **Rotación.** Las credenciales de tienda (cuentas de servicio de Play, API key de App Store Connect, contraseña del `.p12`) se rotan cada 6 meses o ante cualquier sospecha; el procedimiento está en `docs/seguridad/configurar-tiendas.md`. La clave de subida de Android se rota solo ante sospecha, por Play Console.
 
 `.github/scripts/verificar-pipeline` exige en `release.yml` y `promover-produccion.yml`: solo `workflow_dispatch`, la guarda como primer paso de cada job, `persist-credentials: false` en cada checkout, ningún upload de AAB/IPA/APK y `retention-days` en cada artifact. Además, ningún workflow fija Flutter fuera de `.fvmrc`.
 
@@ -59,5 +59,5 @@ El repo hermano Qr-access tiene un pipeline con la misma estructura y tres falla
 
 ## Consecuencias
 
-- Antes del primer release el dueño crea las cuentas, los environments y los secrets (`bin/configurar-entornos-release` y la guía) y sube a mano el primer AAB de cada app en Play Console (la API no admite apps nuevas).
+- Antes del primer release el dueño crea las cuentas, los environments y los secrets (`bin/configurar-entornos-release` y la guía) y sube a mano el primer AAB de cada app en Play Console (la API de Play no admite apps nuevas).
 - Los PR de Dependabot para `bundler` se fusionan solos con `flutter-tests` en verde, como el resto (ADR 0031); un fastlane roto se detecta en el siguiente release, antes de publicar nada.
