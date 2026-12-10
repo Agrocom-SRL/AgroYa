@@ -14,6 +14,8 @@ Un cambio corre solo las pruebas de lo que toca. La suite completa corre únicam
 
 El check requerido por `auto-merge.yml` sigue siendo `flutter-tests`. Es un job agregador: depende de `detectar`, `flutter-estatico`, `flutter-tests-afectados` y `flutter-tests-completo`, y pasa solo si todo lo que debía correr en el modo elegido terminó en `success`. Si una parte esperada queda `skipped` o falla, el agregador falla.
 
+**Cuándo se dispara el auto-merge.** `auto-merge.yml` tiene dos disparadores: `pull_request` (sondea `flutter-tests` hasta 45 min y, si se agota, termina en éxito sin fusionar, con un aviso) y `workflow_run` al completarse el workflow `CI` (resuelve el PR, comprueba que `flutter-tests` del head SHA vigente concluyó en `success` y fusiona con `--match-head-commit`). Con varios PR abiertos `goldens-macos` (macos-26) queda en cola más de 10 min; antes el sondeo se agotaba en rojo y había que relanzarlo a mano (enmienda del ADR 0031, 2026-12-10).
+
 ## El selector
 
 `tool/tests_afectados.dart` (con la lógica pura en `tool/selector/`) hace lo siguiente:
