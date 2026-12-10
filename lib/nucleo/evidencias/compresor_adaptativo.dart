@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:flutter_image_compress/flutter_image_compress.dart';
 
+import '../camara/selector_imagen.dart' show FotoNoProcesable;
 import 'compresor_evidencia.dart';
 
 /// Tope de una foto subida: 300 KB (invariante 7 de CLAUDE.md).
@@ -14,7 +15,8 @@ typedef PasadaCompresion =
 /// Comprime una foto hasta que pese menos de [topeBytesEvidencia]: prueba
 /// una escalera de lado y calidad, de menos a más agresiva, y se detiene en
 /// la primera que cabe. Si ninguna cabe, lanza [FotoDemasiadoPesada] en vez
-/// de subir un archivo que el servidor rechazaría.
+/// de subir un archivo que el servidor rechazaría. Si el plugin nativo falla,
+/// lanza [FotoNoProcesable].
 class CompresorEvidenciaAdaptativo implements CompresorEvidencia {
   CompresorEvidenciaAdaptativo({PasadaCompresion? pasada})
     : _pasada = pasada ?? _conPlugin;
@@ -43,7 +45,13 @@ class CompresorEvidenciaAdaptativo implements CompresorEvidencia {
   Future<Uint8List> comprimir(Uint8List bytesOriginales) async {
     Uint8List? ultimo;
     for (final (lado, calidad) in escalera) {
-      ultimo = await _pasada(bytesOriginales, lado, calidad);
+      try {
+        ultimo = await _pasada(bytesOriginales, lado, calidad);
+      } on Object catch (e) {
+        // El plugin nativo puede fallar (formato no soportado, memoria): se
+        // dice con una excepción de dominio, no se deja escapar.
+        throw FotoNoProcesable(e);
+      }
       if (ultimo.lengthInBytes < topeBytesEvidencia) return ultimo;
     }
     throw FotoDemasiadoPesada(ultimo?.lengthInBytes ?? bytesOriginales.length);

@@ -18,6 +18,19 @@ class CamaraNoDisponible implements Exception {
   const CamaraNoDisponible();
 }
 
+/// La cámara o el sistema fallaron de un modo que la persona no puede
+/// corregir con un permiso (un `PlatformException` de otro código, un archivo
+/// ilegible o la compresión nativa que revienta). [causa] es el error original,
+/// solo para el diagnóstico.
+class FotoNoProcesable implements Exception {
+  const FotoNoProcesable(this.causa);
+
+  final Object causa;
+
+  @override
+  String toString() => 'FotoNoProcesable(${causa.runtimeType})';
+}
+
 abstract class SelectorImagen {
   /// `null` si la persona canceló.
   Future<Uint8List?> tomarFoto();
@@ -59,7 +72,9 @@ class SelectorImagenImagePicker implements SelectorImagen {
     } on PlatformException catch (e) {
       if (e.code == 'camera_access_denied') throw const PermisoCamaraDenegado();
       if (e.code == 'no_available_camera') throw const CamaraNoDisponible();
-      rethrow;
+      throw FotoNoProcesable(e);
+    } on FileSystemException catch (e) {
+      throw FotoNoProcesable(e);
     }
   }
 

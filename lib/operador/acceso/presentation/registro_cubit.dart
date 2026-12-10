@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:agroya/l10n/app_localizations.dart';
+import 'package:agroya/nucleo/camara/diagnostico_foto.dart';
 import 'package:agroya/nucleo/camara/selector_imagen.dart';
 import 'package:agroya/nucleo/evidencias/compresor_adaptativo.dart';
 import 'package:agroya/nucleo/evidencias/compresor_evidencia.dart';
@@ -113,12 +114,15 @@ class RegistroCubit extends Cubit<RegistroEstado> {
   /// Elige o toma una foto, la comprime y la deja lista para enviar.
   Future<void> elegirFoto(TipoFotoDron tipo, {required bool deGaleria}) async {
     if (state.fotoCargando != null) return;
-    final original = deGaleria
-        ? await _selector.elegirDeGaleria()
-        : await _selector.tomarFoto();
-    if (original == null) return;
     emit(state.copiarCon(fotoCargando: () => tipo, fotoError: () => null));
     try {
+      final original = deGaleria
+          ? await _selector.elegirDeGaleria()
+          : await _selector.tomarFoto();
+      if (original == null) {
+        emit(state.copiarCon(fotoCargando: () => null));
+        return;
+      }
       final comprimida = await _compresor.comprimir(original);
       emit(
         state.copiarCon(
@@ -126,11 +130,37 @@ class RegistroCubit extends Cubit<RegistroEstado> {
           fotoCargando: () => null,
         ),
       );
-    } on Object {
+    } on PermisoCamaraDenegado {
+      emit(
+        state.copiarCon(
+          fotoCargando: () => null,
+          fotoError: () => _l10n.fotoPermisoCamaraDenegado,
+        ),
+      );
+    } on CamaraNoDisponible {
+      emit(
+        state.copiarCon(
+          fotoCargando: () => null,
+          fotoError: () => _l10n.documentosCamaraNoDisponible,
+        ),
+      );
+    } on FotoDemasiadoPesada {
       emit(
         state.copiarCon(
           fotoCargando: () => null,
           fotoError: () => _l10n.proveedorAccesoPudimosAchicarEsaFoto,
+        ),
+      );
+    } on Object catch (e, pila) {
+      registrarFalloFoto(
+        'registro.elegirFoto',
+        e is FotoNoProcesable ? e.causa : e,
+        pila,
+      );
+      emit(
+        state.copiarCon(
+          fotoCargando: () => null,
+          fotoError: () => _l10n.fotoNoProcesable,
         ),
       );
     }
@@ -224,6 +254,15 @@ class RegistroCubit extends Cubit<RegistroEstado> {
       );
     } on OperacionRechazada catch (e) {
       emit(state.copiarCon(enviando: false, mensaje: () => e.mensaje));
+    } on Object catch (e, pila) {
+      // Cualquier otro fallo no deja la pantalla «enviando» para siempre.
+      registrarFalloFoto('registro.ejecutar', e, pila);
+      emit(
+        state.copiarCon(
+          enviando: false,
+          mensaje: () => _l10n.proveedorAccesoPudimosCompletarRegistroIntenta,
+        ),
+      );
     }
   }
 

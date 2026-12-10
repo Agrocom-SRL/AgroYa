@@ -1,7 +1,7 @@
 part of 'mapa_lote.dart';
 
 /// [MapaLote] sobre Google Maps: un pin por propiedad en el punto que puso el
-/// cliente (el elegido en el acento y más grande, el resto atenuado). Encuadra
+/// cliente (el elegido en rojo de ubicación y más grande, el resto atenuado). Encuadra
 /// los pines al crearse y se conecta al `AmbitoMapaCampo` que lo contiene
 /// (zoom y recentrado a pantalla completa).
 class _MapaLoteGoogle extends StatefulWidget {
@@ -54,7 +54,7 @@ class _MapaLoteGoogleState extends State<_MapaLoteGoogle>
     for (final l in widget.lotes) {
       final activo = elegido == null || l.id == elegido.id;
       final pin = PinLugarGoogle(
-        color: activo ? paleta.acentoTexto : paleta.textoSecundario,
+        color: activo ? paleta.pinUbicacion : paleta.textoSecundario,
         sombra: paleta.texto.withValues(alpha: 0.3),
         lado: activo ? 48 : 40,
       );

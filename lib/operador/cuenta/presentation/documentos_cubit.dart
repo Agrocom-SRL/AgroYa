@@ -1,6 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:agroya/l10n/app_localizations.dart';
+import 'package:agroya/nucleo/camara/diagnostico_foto.dart';
 import 'package:agroya/nucleo/camara/selector_imagen.dart';
 import 'package:agroya/nucleo/marketplace/dominio/falla.dart';
 import 'package:agroya/nucleo/marketplace/foto_preparador.dart';
@@ -184,6 +185,15 @@ class DocumentosCubit extends Cubit<DocumentosEstado> {
     } on FotoMuyPesada {
       _publicar(aviso: () => _l10n.fotoMuyPesada);
       return null;
+    } on FotoNoProcesable catch (e, pila) {
+      registrarFalloFoto('documentos.tomar', e.causa, pila);
+      _publicar(aviso: () => _l10n.fotoNoProcesable);
+      return null;
+    } on Object catch (e, pila) {
+      // Cualquier otro fallo (plugin, memoria) no se pierde en silencio.
+      registrarFalloFoto('documentos.tomar', e, pila);
+      _publicar(aviso: () => _l10n.fotoNoProcesable);
+      return null;
     }
   }
 
@@ -205,6 +215,11 @@ class DocumentosCubit extends Cubit<DocumentosEstado> {
     } on OperacionRechazada catch (e) {
       _pendientes[tipo] = documento;
       _errores[tipo] = e.mensaje;
+    } on Object catch (e, pila) {
+      // Un fallo inesperado deja la foto para reintentar, no la subida «en curso».
+      registrarFalloFoto('documentos.enviar', e, pila);
+      _pendientes[tipo] = documento;
+      _errores[tipo] = _l10n.documentosErrorEnvio;
     } finally {
       _subiendo.remove(tipo);
     }
