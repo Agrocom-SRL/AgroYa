@@ -43,7 +43,6 @@ o.DatosPersona _persona({String? token = 'tok-wa'}) => o.DatosPersona(
   nombres: 'Carlos',
   apellidos: 'Mamani',
   documentoIdentidad: '1234567',
-  fechaNacimiento: DateTime(1990, 5, 1),
   telefono: '+59170012345',
   usuario: 'carlos.m',
   contrasena: 'abcd',

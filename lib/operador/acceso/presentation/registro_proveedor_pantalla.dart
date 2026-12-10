@@ -104,7 +104,6 @@ class _RegistroProveedorPantallaState extends State<RegistroProveedorPantalla> {
   final _nombres = TextEditingController();
   final _apellidos = TextEditingController();
   final _documento = TextEditingController();
-  final _nacimiento = TextEditingController();
   final _usuario = TextEditingController();
   final _contrasena = TextEditingController();
   final _marca = TextEditingController();
@@ -114,8 +113,6 @@ class _RegistroProveedorPantallaState extends State<RegistroProveedorPantalla> {
   final _capacidad = TextEditingController();
   final _pasada = TextEditingController();
   final _correo = TextEditingController();
-
-  DateTime? _fechaNacimiento;
 
   /// Celular verificado por WhatsApp y su token (ADR 0071): el registro
   /// empieza por ahí y la cuenta no se crea sin ellos. Solo en memoria.
@@ -144,7 +141,6 @@ class _RegistroProveedorPantallaState extends State<RegistroProveedorPantalla> {
       _nombres,
       _apellidos,
       _documento,
-      _nacimiento,
       _usuario,
       _contrasena,
       _marca,
@@ -171,22 +167,6 @@ class _RegistroProveedorPantallaState extends State<RegistroProveedorPantalla> {
         : null;
   }
 
-  Future<DateTime?> _elegirFecha({
-    required DateTime inicial,
-    required DateTime primera,
-    required DateTime ultima,
-  }) => showDatePicker(
-    context: context,
-    initialDate: inicial,
-    firstDate: primera,
-    lastDate: ultima,
-    helpText: AppLocalizations.of(context).proveedorAccesoEligeFecha,
-  );
-
-  String _texto(DateTime f) =>
-      '${f.day.toString().padLeft(2, '0')}/'
-      '${f.month.toString().padLeft(2, '0')}/${f.year}';
-
   /// El paso que se muestra sale del estado del cubit: los datos mientras la
   /// cuenta no existe; el dron y las fotos (opcionales) después.
   static int _pasoDe(RegistroEstado e) => switch (e.paso) {
@@ -198,8 +178,7 @@ class _RegistroProveedorPantallaState extends State<RegistroProveedorPantalla> {
   void _siguiente(RegistroEstado estado) {
     final paso = _pasoDe(estado);
     if (paso == 0) {
-      if (!(_claves[0].currentState?.validate() ?? false) ||
-          _fechaNacimiento == null) {
+      if (!(_claves[0].currentState?.validate() ?? false)) {
         setState(() => _intentoCrear = true);
         return;
       }
@@ -224,7 +203,6 @@ class _RegistroProveedorPantallaState extends State<RegistroProveedorPantalla> {
       nombres: _nombres.text,
       apellidos: _apellidos.text,
       documentoIdentidad: _documento.text,
-      fechaNacimiento: _fechaNacimiento!,
       telefono: _telefonoVerificado ?? '',
       tokenDeVerificacion: _tokenDeVerificacion,
       usuario: _usuario.text,
@@ -277,38 +255,6 @@ class _RegistroProveedorPantallaState extends State<RegistroProveedorPantalla> {
     ),
   );
 
-  Widget _fecha(
-    String etiqueta,
-    TextEditingController c,
-    DateTime? valor,
-    Future<void> Function() elegir, {
-    bool obligatoria = true,
-    IconData? icono,
-  }) => Padding(
-    padding: const EdgeInsets.only(bottom: EspaciadoCampo.m),
-    child: Semantics(
-      button: true,
-      label: l10n.proveedorAccesoCampoFecha(
-        etiqueta,
-        valor == null ? l10n.proveedorAccesoSinElegir : _texto(valor),
-      ),
-      child: InkWell(
-        onTap: elegir,
-        borderRadius: BorderRadius.circular(RadioCampo.media),
-        child: IgnorePointer(
-          child: CampoFormularioMarketplace(
-            etiqueta: etiqueta,
-            icono: icono,
-            controller: c,
-            validator: (_) => obligatoria && valor == null
-                ? l10n.proveedorAccesoEligeUnaFecha
-                : null,
-          ),
-        ),
-      ),
-    ),
-  );
-
   Widget _pasoPersona(Map<String, String> errores) => Form(
     key: _claves[0],
     child: Column(
@@ -330,25 +276,6 @@ class _RegistroProveedorPantallaState extends State<RegistroProveedorPantalla> {
           teclado: TextInputType.text,
           errorServidor: errores['documento_identidad'],
           mayusculas: TextCapitalization.characters,
-        ),
-        _fecha(
-          l10n.proveedorAccesoFechaNacimiento,
-          _nacimiento,
-          _fechaNacimiento,
-          () async {
-            final f = await _elegirFecha(
-              inicial: DateTime(1990),
-              primera: DateTime(1940),
-              ultima: DateTime.now().subtract(const Duration(days: 365 * 18)),
-            );
-            if (f != null) {
-              setState(() {
-                _fechaNacimiento = f;
-                _nacimiento.text = _texto(f);
-              });
-            }
-          },
-          icono: Icons.calendar_today_outlined,
         ),
         Padding(
           padding: const EdgeInsets.only(bottom: EspaciadoCampo.m),

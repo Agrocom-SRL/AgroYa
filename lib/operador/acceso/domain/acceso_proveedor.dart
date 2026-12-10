@@ -90,7 +90,6 @@ class DatosPersona {
     required this.nombres,
     required this.apellidos,
     required this.documentoIdentidad,
-    required this.fechaNacimiento,
     required this.telefono,
     required this.usuario,
     required this.contrasena,
@@ -108,7 +107,6 @@ class DatosPersona {
   final String nombres;
   final String apellidos;
   final String documentoIdentidad;
-  final DateTime fechaNacimiento;
   final String telefono;
   final String usuario;
   final String contrasena;

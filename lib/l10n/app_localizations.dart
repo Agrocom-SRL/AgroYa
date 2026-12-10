@@ -4928,29 +4928,11 @@ abstract class AppLocalizations {
   /// **'Opcional: frontal, lateral y placa de serie.'**
   String get proveedorAccesoFrontalLateralPlacaSerie;
 
-  /// No description provided for @proveedorAccesoEligeFecha.
-  ///
-  /// In es, this message translates to:
-  /// **'Elige la fecha'**
-  String get proveedorAccesoEligeFecha;
-
-  /// No description provided for @proveedorAccesoEligeUnaFecha.
-  ///
-  /// In es, this message translates to:
-  /// **'Elige una fecha.'**
-  String get proveedorAccesoEligeUnaFecha;
-
   /// No description provided for @proveedorAccesoCarnetIdentidad.
   ///
   /// In es, this message translates to:
   /// **'Carnet de identidad'**
   String get proveedorAccesoCarnetIdentidad;
-
-  /// No description provided for @proveedorAccesoFechaNacimiento.
-  ///
-  /// In es, this message translates to:
-  /// **'Fecha de nacimiento'**
-  String get proveedorAccesoFechaNacimiento;
 
   /// No description provided for @proveedorAccesoTelefono.
   ///
@@ -7596,18 +7578,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Regístrate'**
   String get proveedorAccesoRegistrate;
-
-  /// No description provided for @proveedorAccesoSinElegir.
-  ///
-  /// In es, this message translates to:
-  /// **'sin elegir'**
-  String get proveedorAccesoSinElegir;
-
-  /// No description provided for @proveedorAccesoCampoFecha.
-  ///
-  /// In es, this message translates to:
-  /// **'{etiqueta}, {valor}'**
-  String proveedorAccesoCampoFecha(String etiqueta, String valor);
 
   /// No description provided for @proveedorAccesoNombres.
   ///

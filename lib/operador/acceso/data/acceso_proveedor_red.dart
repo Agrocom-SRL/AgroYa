@@ -213,10 +213,6 @@ class AccesoProveedorRed implements AccesoProveedorRepositorio {
 
   @override
   Future<void> registrar(DatosPersona d) async {
-    String fecha(DateTime f) =>
-        '${f.year.toString().padLeft(4, '0')}-'
-        '${f.month.toString().padLeft(2, '0')}-'
-        '${f.day.toString().padLeft(2, '0')}';
     try {
       await _api.post(
         '/api/proveedores/registro',
@@ -232,7 +228,6 @@ class AccesoProveedorRed implements AccesoProveedorRepositorio {
           'nombres': d.nombres.trim(),
           'apellidos': d.apellidos.trim(),
           'documento_identidad': d.documentoIdentidad.trim(),
-          'fecha_nacimiento': fecha(d.fechaNacimiento),
           'documento_fiscal': d.documentoFiscal?.trim().isNotEmpty == true
               ? d.documentoFiscal!.trim()
               : d.documentoIdentidad.trim(),

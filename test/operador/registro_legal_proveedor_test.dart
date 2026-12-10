@@ -19,11 +19,9 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../cliente/red/dobles_red.dart';
 
-Map<String, dynamic> _ejemplo(String nombre) =>
-    jsonDecode(
-          File('test/fixtures/api_cliente/$nombre.json').readAsStringSync(),
-        )
-        as Map<String, dynamic>;
+Map<String, dynamic> _ejemplo(String nombre) => jsonDecode(
+  File('test/fixtures/api_cliente/$nombre.json').readAsStringSync(),
+) as Map<String, dynamic>;
 
 Map<String, dynamic> _peticion(String nombre) => Map<String, dynamic>.from(
   (_ejemplo(nombre)['peticion'] as Map)['cuerpo'] as Map,
@@ -43,7 +41,6 @@ DatosPersona _personaDelEjemplo({String? terminos}) {
     nombres: p['nombres'] as String,
     apellidos: p['apellidos'] as String,
     documentoIdentidad: p['documento_identidad'] as String,
-    fechaNacimiento: DateTime.parse(p['fecha_nacimiento'] as String),
     telefono: p['telefono'] as String,
     usuario: p['username'] as String,
     contrasena: p['password'] as String,
@@ -147,7 +144,6 @@ void main() {
         'nombres',
         'apellidos',
         'documento_identidad',
-        'fecha_nacimiento',
         'mayor_de_edad',
         'acepta_terminos_version',
         'acepta_privacidad_version',
