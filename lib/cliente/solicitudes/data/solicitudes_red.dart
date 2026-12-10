@@ -1,5 +1,6 @@
 import 'package:decimal/decimal.dart';
 
+import '../../../nucleo/marketplace/dominio/dominio.dart';
 import '../../../nucleo/marketplace/precio/justificacion_precio.dart';
 import '../../red/cliente_http.dart';
 import '../../red/fuente_solicitudes.dart';
@@ -75,5 +76,22 @@ class SolicitudesRed implements SolicitudesRepositorio {
       datos: {'motivo': motivo.trim()},
     );
     await _fuente.invalidar();
+  }
+
+  @override
+  Future<Solicitud> republicar(String id, {bool publicar = true}) async {
+    final r = await _http.enviar(
+      '/api/solicitudes/$id/republicar',
+      datos: publicar ? null : {'publicar': false},
+    );
+    final nueva = r['solicitud'];
+    if (nueva is! Map) {
+      throw const OperacionRechazada(
+        'No pudimos volver a publicar la solicitud.',
+      );
+    }
+    final solicitud = await _fuente.armar(Map<String, dynamic>.from(nueva));
+    await _fuente.invalidar();
+    return solicitud;
   }
 }

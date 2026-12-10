@@ -110,6 +110,19 @@ class CalificacionDeSolicitud {
   final bool yaCalifico;
 }
 
+/// Lo que el servidor deja hacer al cliente con una solicitud ahora mismo
+/// (`acciones`). La app no lo deduce del estado: sin el bloque (servidor
+/// viejo) no se ofrece nada.
+class AccionesSolicitud {
+  const AccionesSolicitud({this.puedeRepublicar = false});
+
+  /// Sin el bloque del servidor: no se ofrece ninguna acción.
+  static const ninguna = AccionesSolicitud();
+
+  /// Se puede volver a publicar (`POST /api/solicitudes/{id}/republicar`).
+  final bool puedeRepublicar;
+}
+
 class Solicitud {
   const Solicitud({
     required this.id,
@@ -143,6 +156,9 @@ class Solicitud {
     this.motivoRescision,
     this.rescindidaEn,
     this.calificacion = CalificacionDeSolicitud.ninguna,
+    this.acciones = AccionesSolicitud.ninguna,
+    this.republicadaDeId,
+    this.republicadaEnId,
   });
 
   final String id;
@@ -211,6 +227,15 @@ class Solicitud {
   /// El estado de la calificación según el servidor.
   final CalificacionDeSolicitud calificacion;
 
+  /// Lo que el servidor deja hacer ahora (volver a publicar...).
+  final AccionesSolicitud acciones;
+
+  /// Si es la copia de una cancelada, el id de la cancelada.
+  final String? republicadaDeId;
+
+  /// Si ya se volvió a publicar, el id de la solicitud nueva.
+  final String? republicadaEnId;
+
   /// Lo acordado: hectáreas solicitadas por el precio acordado. Nulo mientras
   /// no hay precio acordado.
   Decimal? get montoAcordado =>
@@ -241,6 +266,8 @@ class Solicitud {
     String? motivoRescision,
     DateTime? rescindidaEn,
     CalificacionDeSolicitud? calificacion,
+    AccionesSolicitud? acciones,
+    String? republicadaEnId,
   }) => Solicitud(
     id: id,
     lote: lote,
@@ -273,6 +300,9 @@ class Solicitud {
     motivoRescision: motivoRescision ?? this.motivoRescision,
     rescindidaEn: rescindidaEn ?? this.rescindidaEn,
     calificacion: calificacion ?? this.calificacion,
+    acciones: acciones ?? this.acciones,
+    republicadaDeId: republicadaDeId,
+    republicadaEnId: republicadaEnId ?? this.republicadaEnId,
   );
 }
 
