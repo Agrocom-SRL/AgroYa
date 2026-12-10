@@ -5,6 +5,7 @@ import 'package:agroya/nucleo/paginacion/pagina_de.dart';
 import 'package:decimal/decimal.dart';
 
 import 'package:agroya/nucleo/api/marketplace_http.dart';
+import 'package:agroya/nucleo/moderacion/domain/moderacion.dart';
 import 'package:agroya/nucleo/ubicacion/data/ubicaciones_red.dart';
 import 'package:agroya/nucleo/marketplace/precio/justificacion_precio.dart';
 import 'package:agroya/operador/negociacion/domain/negociacion.dart';
@@ -199,6 +200,7 @@ class MensajesRed implements MensajesRepositorio {
       cursor: (cuerpo['cursor'] as num?)?.toInt(),
       cursorAntes: (cuerpo['cursor_antes'] as num?)?.toInt(),
       soloLectura: cuerpo['solo_lectura'] == true,
+      moderacion: EstadoModeracionChat.deJson(cuerpo),
     );
   }
 

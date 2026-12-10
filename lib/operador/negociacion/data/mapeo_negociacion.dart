@@ -176,6 +176,9 @@ abstract final class MapeoNegociacion {
     },
     evento: j['evento'] as String?,
     ruta: j['url'] as String?,
+    oculto: j['oculto'] == true,
+    puedeReportar: j['puede_reportar'] == true,
+    reportadoPorMi: j['reportado_por_mi'] == true,
   );
 
   static PreferenciasAviso preferencias(Map<String, dynamic> j) {

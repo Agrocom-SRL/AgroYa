@@ -13323,6 +13323,276 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'No pudimos publicarla: {motivo}. Corrígelo y vuelve a intentarlo; no se creará otra copia.'**
   String republicarErrorRegla(String motivo);
+
+  /// No description provided for @moderacionMenu.
+  ///
+  /// In es, this message translates to:
+  /// **'Más opciones del chat'**
+  String get moderacionMenu;
+
+  /// No description provided for @moderacionReportarConversacion.
+  ///
+  /// In es, this message translates to:
+  /// **'Reportar conversación'**
+  String get moderacionReportarConversacion;
+
+  /// No description provided for @moderacionBloquear.
+  ///
+  /// In es, this message translates to:
+  /// **'Bloquear'**
+  String get moderacionBloquear;
+
+  /// No description provided for @moderacionReportarMensaje.
+  ///
+  /// In es, this message translates to:
+  /// **'Reportar mensaje'**
+  String get moderacionReportarMensaje;
+
+  /// No description provided for @moderacionReportarMensajeFoto.
+  ///
+  /// In es, this message translates to:
+  /// **'Reportar foto'**
+  String get moderacionReportarMensajeFoto;
+
+  /// No description provided for @moderacionYaReportasteMensaje.
+  ///
+  /// In es, this message translates to:
+  /// **'Ya reportaste este mensaje'**
+  String get moderacionYaReportasteMensaje;
+
+  /// No description provided for @moderacionMensajeOculto.
+  ///
+  /// In es, this message translates to:
+  /// **'Mensaje oculto por moderación.'**
+  String get moderacionMensajeOculto;
+
+  /// No description provided for @moderacionTituloReportarMensaje.
+  ///
+  /// In es, this message translates to:
+  /// **'Reportar este mensaje'**
+  String get moderacionTituloReportarMensaje;
+
+  /// No description provided for @moderacionTituloReportarConversacion.
+  ///
+  /// In es, this message translates to:
+  /// **'Reportar esta conversación'**
+  String get moderacionTituloReportarConversacion;
+
+  /// No description provided for @moderacionIntroReporte.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige qué pasó. No le diremos a la otra persona quién reportó.'**
+  String get moderacionIntroReporte;
+
+  /// No description provided for @moderacionMotivoAcoso.
+  ///
+  /// In es, this message translates to:
+  /// **'Acoso o insultos'**
+  String get moderacionMotivoAcoso;
+
+  /// No description provided for @moderacionMotivoAmenazas.
+  ///
+  /// In es, this message translates to:
+  /// **'Amenazas'**
+  String get moderacionMotivoAmenazas;
+
+  /// No description provided for @moderacionMotivoContenidoSexualOViolento.
+  ///
+  /// In es, this message translates to:
+  /// **'Contenido sexual o violento'**
+  String get moderacionMotivoContenidoSexualOViolento;
+
+  /// No description provided for @moderacionMotivoDatosDeTerceros.
+  ///
+  /// In es, this message translates to:
+  /// **'Datos de terceros sin permiso'**
+  String get moderacionMotivoDatosDeTerceros;
+
+  /// No description provided for @moderacionMotivoEstafa.
+  ///
+  /// In es, this message translates to:
+  /// **'Estafa o solicitud de pago fuera de la app'**
+  String get moderacionMotivoEstafa;
+
+  /// No description provided for @moderacionMotivoSuplantacion.
+  ///
+  /// In es, this message translates to:
+  /// **'Se hace pasar por otra persona'**
+  String get moderacionMotivoSuplantacion;
+
+  /// No description provided for @moderacionMotivoOtro.
+  ///
+  /// In es, this message translates to:
+  /// **'Otro motivo'**
+  String get moderacionMotivoOtro;
+
+  /// No description provided for @moderacionDetalleEtiqueta.
+  ///
+  /// In es, this message translates to:
+  /// **'Detalle (opcional)'**
+  String get moderacionDetalleEtiqueta;
+
+  /// No description provided for @moderacionDetalleAyuda.
+  ///
+  /// In es, this message translates to:
+  /// **'Cuéntanos qué pasó, si quieres.'**
+  String get moderacionDetalleAyuda;
+
+  /// No description provided for @moderacionConsentimiento.
+  ///
+  /// In es, this message translates to:
+  /// **'Soporte podrá leer los mensajes reportados'**
+  String get moderacionConsentimiento;
+
+  /// No description provided for @moderacionConsentimientoDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Al reportar, aceptas que el equipo de soporte lea solo lo que reportas y los mensajes cercanos, para revisarlo.'**
+  String get moderacionConsentimientoDetalle;
+
+  /// No description provided for @moderacionEnviarReporte.
+  ///
+  /// In es, this message translates to:
+  /// **'Enviar reporte'**
+  String get moderacionEnviarReporte;
+
+  /// No description provided for @moderacionReporteEnviado.
+  ///
+  /// In es, this message translates to:
+  /// **'Reporte enviado. Soporte lo revisará.'**
+  String get moderacionReporteEnviado;
+
+  /// No description provided for @moderacionBloquearTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Bloquear a esta persona?'**
+  String get moderacionBloquearTitulo;
+
+  /// No description provided for @moderacionBloquearExplicacion.
+  ///
+  /// In es, this message translates to:
+  /// **'Se cierra este chat para los dos y dejan de verse sus solicitudes, ofertas y notificaciones. La otra parte no recibe ninguna notificación del bloqueo. Un servicio ya adjudicado sigue su curso.'**
+  String get moderacionBloquearExplicacion;
+
+  /// No description provided for @moderacionBloquearConfirmar.
+  ///
+  /// In es, this message translates to:
+  /// **'Bloquear'**
+  String get moderacionBloquearConfirmar;
+
+  /// No description provided for @moderacionBloqueado.
+  ///
+  /// In es, this message translates to:
+  /// **'Listo, bloqueaste a esta persona.'**
+  String get moderacionBloqueado;
+
+  /// No description provided for @moderacionDesbloquear.
+  ///
+  /// In es, this message translates to:
+  /// **'Desbloquear'**
+  String get moderacionDesbloquear;
+
+  /// No description provided for @moderacionDesbloqueado.
+  ///
+  /// In es, this message translates to:
+  /// **'Desbloqueaste a esta persona.'**
+  String get moderacionDesbloqueado;
+
+  /// No description provided for @moderacionChatCerrado.
+  ///
+  /// In es, this message translates to:
+  /// **'Este chat está cerrado.'**
+  String get moderacionChatCerrado;
+
+  /// No description provided for @moderacionErrorSinConexion.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin conexión. Revisa tu señal y vuelve a intentarlo.'**
+  String get moderacionErrorSinConexion;
+
+  /// No description provided for @moderacionErrorChatCerrado.
+  ///
+  /// In es, this message translates to:
+  /// **'El chat ya está cerrado. Lo actualizamos.'**
+  String get moderacionErrorChatCerrado;
+
+  /// No description provided for @moderacionErrorMensajeNoReportable.
+  ///
+  /// In es, this message translates to:
+  /// **'Este mensaje no se puede reportar.'**
+  String get moderacionErrorMensajeNoReportable;
+
+  /// No description provided for @moderacionErrorConsentimiento.
+  ///
+  /// In es, this message translates to:
+  /// **'Marca la casilla para que soporte pueda leer lo que reportas.'**
+  String get moderacionErrorConsentimiento;
+
+  /// No description provided for @moderacionErrorMotivo.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige un motivo de la lista.'**
+  String get moderacionErrorMotivo;
+
+  /// No description provided for @moderacionErrorLimite.
+  ///
+  /// In es, this message translates to:
+  /// **'Hiciste muchos intentos seguidos. Espera un momento y vuelve a intentarlo.'**
+  String get moderacionErrorLimite;
+
+  /// No description provided for @moderacionErrorNoEncontrado.
+  ///
+  /// In es, this message translates to:
+  /// **'Ya no encontramos esto. Actualiza el chat.'**
+  String get moderacionErrorNoEncontrado;
+
+  /// No description provided for @moderacionErrorOtro.
+  ///
+  /// In es, this message translates to:
+  /// **'No pudimos completarlo. Vuelve a intentarlo en un momento.'**
+  String get moderacionErrorOtro;
+
+  /// No description provided for @bloqueadosTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Usuarios bloqueados'**
+  String get bloqueadosTitulo;
+
+  /// No description provided for @bloqueadosDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Personas que bloqueaste en el chat'**
+  String get bloqueadosDetalle;
+
+  /// No description provided for @bloqueadosVacioTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'No bloqueaste a nadie'**
+  String get bloqueadosVacioTitulo;
+
+  /// No description provided for @bloqueadosVacioDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Si bloqueas a alguien desde un chat, aparece aquí y puedes desbloquearlo cuando quieras.'**
+  String get bloqueadosVacioDetalle;
+
+  /// No description provided for @bloqueadosDesde.
+  ///
+  /// In es, this message translates to:
+  /// **'Bloqueado el {fecha}'**
+  String bloqueadosDesde(String fecha);
+
+  /// No description provided for @bloqueadosDesbloquearSemantica.
+  ///
+  /// In es, this message translates to:
+  /// **'Desbloquear a {nombre}'**
+  String bloqueadosDesbloquearSemantica(String nombre);
+
+  /// No description provided for @bloqueadosQueNoCargo.
+  ///
+  /// In es, this message translates to:
+  /// **'los usuarios bloqueados'**
+  String get bloqueadosQueNoCargo;
 }
 
 class _AppLocalizationsDelegate
