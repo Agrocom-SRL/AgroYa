@@ -1,5 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../nucleo/camara/diagnostico_foto.dart';
 import '../../../nucleo/camara/selector_imagen.dart';
 import '../../../nucleo/marketplace/dominio/falla.dart';
 import '../../../nucleo/marketplace/foto_preparador.dart';
@@ -7,7 +8,7 @@ import '../domain/verificacion.dart';
 import '../domain/verificacion_repositorio.dart';
 
 /// Por qué no salió una captura (la persona canceló no es un aviso).
-enum AvisoCaptura { camaraNoDisponible, fotoMuyPesada }
+enum AvisoCaptura { camaraNoDisponible, fotoMuyPesada, fotoNoProcesable }
 
 /// Un envío que falló. [mensaje] es el del servidor (por ejemplo, la selfie
 /// de hace más de 10 minutos); sin él, la pantalla dice qué hacer.
@@ -126,6 +127,14 @@ class VerificacionCubit extends Cubit<VerificacionEstado> {
     } on FotoMuyPesada {
       _emitir(state.copiarCon(aviso: () => AvisoCaptura.fotoMuyPesada));
       return null;
+    } on FotoNoProcesable catch (e, pila) {
+      registrarFalloFoto('verificacion.tomar', e.causa, pila);
+      _emitir(state.copiarCon(aviso: () => AvisoCaptura.fotoNoProcesable));
+      return null;
+    } on Object catch (e, pila) {
+      registrarFalloFoto('verificacion.tomar', e, pila);
+      _emitir(state.copiarCon(aviso: () => AvisoCaptura.fotoNoProcesable));
+      return null;
     }
   }
 
@@ -155,10 +164,16 @@ class VerificacionCubit extends Cubit<VerificacionEstado> {
           fallo: () => FalloEnvio(tipo: tipo, mensaje: _mensaje(e)),
         ),
       );
-    } on Object {
-      // Un fallo inesperado no deja el envío «en curso» para siempre.
-      _emitir(state.copiarCon(subiendo: () => null));
-      rethrow;
+    } on Object catch (e, pila) {
+      // Un fallo inesperado no deja el envío «en curso» para siempre: la
+      // pantalla muestra «No pudimos enviar la foto» y la persona la repite.
+      registrarFalloFoto('verificacion.enviar', e, pila);
+      _emitir(
+        state.copiarCon(
+          subiendo: () => null,
+          fallo: () => FalloEnvio(tipo: tipo),
+        ),
+      );
     } finally {
       captura.borrar();
     }

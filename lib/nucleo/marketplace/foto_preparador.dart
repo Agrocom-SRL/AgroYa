@@ -54,6 +54,9 @@ class FotoMuyPesada implements Exception {
   if (error is FotoMuyPesada) {
     return (mensaje: l10n.fotoMuyPesada, sinRed: false);
   }
+  if (error is FotoNoProcesable) {
+    return (mensaje: l10n.fotoNoProcesable, sinRed: false);
+  }
   if (error is OperacionRechazada) {
     return (mensaje: error.mensaje, sinRed: false);
   }

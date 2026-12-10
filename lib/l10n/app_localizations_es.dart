@@ -2822,6 +2822,14 @@ class AppLocalizationsEs extends AppLocalizations {
       'La foto es muy pesada. Elige otra o toma una nueva.';
 
   @override
+  String get fotoNoProcesable =>
+      'No pudimos procesar la foto. Vuelve a tomarla; si sigue fallando, cierra y abre la app.';
+
+  @override
+  String get fotoPermisoCamaraDenegado =>
+      'AgroYa no tiene permiso para usar la cámara. Actívalo en los ajustes del teléfono.';
+
+  @override
   String get componentesEnviando => 'Enviando…';
 
   @override
@@ -4384,6 +4392,10 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get documentosErrorSinRed =>
       'Sin conexión. La foto sigue aquí: vuelve a intentarlo cuando tengas señal.';
+
+  @override
+  String get documentosErrorEnvio =>
+      'No pudimos enviar la foto. Vuelve a intentarlo.';
 
   @override
   String get documentosErrorCarga => 'No pudimos abrir tus documentos';

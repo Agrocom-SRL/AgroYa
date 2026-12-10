@@ -287,19 +287,36 @@ void main() {
     });
 
     test(
-      'un fallo inesperado libera el envío, borra la copia y se propaga',
+      'un fallo inesperado libera el envío, borra la copia y muestra el fallo',
       () async {
         final repo = _RepoQueFalla(alSubir: StateError('inesperado'));
         final (cubit, captura) = await preparar(
           repo,
           TipoFotoVerificacion.selfie,
         );
-        await expectLater(cubit.enviar(captura), throwsStateError);
+        await cubit.enviar(captura);
         expect(cubit.state.subiendo, isNull);
+        expect(cubit.state.fallo?.tipo, TipoFotoVerificacion.selfie);
+        expect(cubit.state.fallo?.sinRed, isFalse);
+        expect(cubit.state.fallo?.mensaje, isNull);
         expect(captura.borrada, isTrue);
         await cubit.close();
       },
     );
+
+    test('un PlatformException al tomar deja el aviso y no propaga', () async {
+      final cubit = _cubit(
+        VerificacionDemo(),
+        selector: SelectorImagenFalso()..fallaCon = StateError('nativo'),
+      );
+      final captura = await cubit.tomar(
+        TipoFotoVerificacion.selfie,
+        alDenegar: () => fail('no era un permiso'),
+      );
+      expect(captura, isNull);
+      expect(cubit.state.aviso, AvisoCaptura.fotoNoProcesable);
+      await cubit.close();
+    });
 
     test('tras un fallo, tomar de nuevo limpia el aviso del fallo', () async {
       final repo = _RepoQueFalla(alSubir: const SinConexion());
