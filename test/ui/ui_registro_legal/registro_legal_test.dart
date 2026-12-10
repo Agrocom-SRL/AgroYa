@@ -563,29 +563,9 @@ void main() {
         );
 
     Future<void> hastaElFinalDeDatos(WidgetTester tester) async {
-      Future<void> fecha(String etiqueta) async {
-        final campo = find
-            .ancestor(of: find.text(etiqueta), matching: find.byType(InkWell))
-            .first;
-        await tester.pump(const Duration(milliseconds: 200));
-        await tester.ensureVisible(campo);
-        await tester.pump(const Duration(milliseconds: 50));
-        // El campo va bajo `IgnorePointer`: abre el calendario la fila.
-        tester.widget<InkWell>(campo).onTap!();
-        await tester.pump(const Duration(milliseconds: 300));
-        final dialogo = find.byType(DatePickerDialog);
-        expect(dialogo, findsOneWidget);
-        // El último botón del calendario confirma la fecha propuesta.
-        await tester.tap(
-          find.descendant(of: dialogo, matching: find.byType(TextButton)).last,
-        );
-        await tester.pump(const Duration(milliseconds: 300));
-      }
-
       await _escribir(tester, 'Nombres', 'Mario');
       await _escribir(tester, 'Apellidos', 'Vaca Suárez');
       await _escribir(tester, 'Carnet de identidad', '9954321 SC');
-      await fecha('Fecha de nacimiento');
       await _escribir(tester, 'Usuario', 'mario.vaca');
       await _escribir(tester, 'Contraseña', 'abcd');
       await _escribir(tester, 'Correo de respaldo', 'mario.vaca@correo.bo');

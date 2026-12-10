@@ -102,7 +102,6 @@ final _persona = DatosPersona(
   nombres: 'Carlos',
   apellidos: 'Mamani',
   documentoIdentidad: '123',
-  fechaNacimiento: DateTime(1990),
   telefono: '70012345',
   usuario: 'carlos.mamani',
   contrasena: '0000abcd',
@@ -264,7 +263,8 @@ void main() {
             e.servidor.de('POST', '/api/proveedores/registro').single.cuerpo!
                 as Map;
         expect(c['tipo'], 'independiente');
-        expect(c['fecha_nacimiento'], '1990-01-01');
+        expect(c.containsKey('fecha_nacimiento'), isFalse);
+        expect(c['mayor_de_edad'], isTrue);
         expect(c.containsKey('licencia_numero'), isFalse);
         expect(c.containsKey('licencia_vence'), isFalse);
         expect(c.containsKey('categoria_habilitacion'), isFalse);

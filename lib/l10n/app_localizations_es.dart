@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -3009,16 +3010,7 @@ class AppLocalizationsEs extends AppLocalizations {
       'Opcional: frontal, lateral y placa de serie.';
 
   @override
-  String get proveedorAccesoEligeFecha => 'Elige la fecha';
-
-  @override
-  String get proveedorAccesoEligeUnaFecha => 'Elige una fecha.';
-
-  @override
   String get proveedorAccesoCarnetIdentidad => 'Carnet de identidad';
-
-  @override
-  String get proveedorAccesoFechaNacimiento => 'Fecha de nacimiento';
 
   @override
   String get proveedorAccesoTelefono => 'Teléfono';
@@ -4698,14 +4690,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get proveedorAccesoRegistrate => 'Regístrate';
-
-  @override
-  String get proveedorAccesoSinElegir => 'sin elegir';
-
-  @override
-  String proveedorAccesoCampoFecha(String etiqueta, String valor) {
-    return '$etiqueta, $valor';
-  }
 
   @override
   String get proveedorAccesoNombres => 'Nombres';

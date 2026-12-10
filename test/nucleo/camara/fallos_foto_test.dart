@@ -217,7 +217,6 @@ void main() {
             nombres: 'Carlos',
             apellidos: 'Mamani',
             documentoIdentidad: '123',
-            fechaNacimiento: DateTime(1990),
             telefono: '70012345',
             usuario: 'carlos.mamani',
             contrasena: 'abcd',
