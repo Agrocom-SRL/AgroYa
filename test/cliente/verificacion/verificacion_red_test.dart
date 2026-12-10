@@ -164,49 +164,58 @@ void main() {
       expect(p.token, 'Bearer tok');
     });
 
-    test('selfie: PUT multipart con «archivo» y «capturada_en» en ISO 8601 '
-        'con zona', () async {
-      red.servidor.responder(
-        'PUT',
-        '/api/verificacion/selfie',
-        cuerpo: _cuerpo(
-          paso: 'subir_documentos',
-          faltantes: ['documento_identidad'],
-        ),
-      );
-      final v = await repo.subirSelfie(_captura(TipoFotoVerificacion.selfie));
-      expect(v.documentosFaltantes, [TipoFotoVerificacion.documentoIdentidad]);
-      final form =
-          red.servidor.de('PUT', '/api/verificacion/selfie').single.cuerpo
-              as FormData;
-      expect(form.fields.map((e) => e.key), ['capturada_en']);
-      final capturada = form.fields.single.value;
-      expect(capturada, '2026-12-08T14:15:00.000Z');
-      expect(DateTime.parse(capturada).isUtc, isTrue);
-      expect(form.files.single.key, 'archivo');
-      expect(form.files.single.value.length, 3);
-    });
+    test(
+      'selfie: POST con _method=PUT y multipart con «archivo» y «capturada_en» en ISO 8601 '
+      'con zona',
+      () async {
+        red.servidor.responder(
+          'POST',
+          '/api/verificacion/selfie',
+          cuerpo: _cuerpo(
+            paso: 'subir_documentos',
+            faltantes: ['documento_identidad'],
+          ),
+        );
+        final v = await repo.subirSelfie(_captura(TipoFotoVerificacion.selfie));
+        expect(v.documentosFaltantes, [
+          TipoFotoVerificacion.documentoIdentidad,
+        ]);
+        final form =
+            red.servidor.de('POST', '/api/verificacion/selfie').single.cuerpo
+                as FormData;
+        expect(form.fields.map((e) => e.key), ['capturada_en', '_method']);
+        expect(form.fields.last.value, 'PUT');
+        final capturada = form.fields.first.value;
+        expect(capturada, '2026-12-08T14:15:00.000Z');
+        expect(DateTime.parse(capturada).isUtc, isTrue);
+        expect(form.files.single.key, 'archivo');
+        expect(form.files.single.value.length, 3);
+      },
+    );
 
-    test('documento: PUT multipart solo con «archivo»', () async {
-      red.servidor.responder(
-        'PUT',
-        '/api/verificacion/documento',
-        cuerpo: _cuerpo(paso: 'en_revision', faltantes: const []),
-      );
-      final v = await repo.subirDocumento(
-        _captura(TipoFotoVerificacion.documentoIdentidad),
-      );
-      expect(v.siguientePaso, SiguientePasoVerificacion.enRevision);
-      final form =
-          red.servidor.de('PUT', '/api/verificacion/documento').single.cuerpo
-              as FormData;
-      expect(form.fields, isEmpty);
-      expect(form.files.single.key, 'archivo');
-    });
+    test(
+      'documento: POST con _method=PUT y multipart solo con «archivo»',
+      () async {
+        red.servidor.responder(
+          'POST',
+          '/api/verificacion/documento',
+          cuerpo: _cuerpo(paso: 'en_revision', faltantes: const []),
+        );
+        final v = await repo.subirDocumento(
+          _captura(TipoFotoVerificacion.documentoIdentidad),
+        );
+        expect(v.siguientePaso, SiguientePasoVerificacion.enRevision);
+        final form =
+            red.servidor.de('POST', '/api/verificacion/documento').single.cuerpo
+                as FormData;
+        expect(form.fields.map((e) => '${e.key}=${e.value}'), ['_method=PUT']);
+        expect(form.files.single.key, 'archivo');
+      },
+    );
 
     test('422 por selfie vieja: el motivo de «capturada_en» llega', () async {
       red.servidor.responder(
-        'PUT',
+        'POST',
         '/api/verificacion/selfie',
         codigo: 422,
         cuerpo: {
