@@ -46,7 +46,8 @@ class MarketplaceHttp {
       proteger(() => _api.getBytes(ruta));
 
   /// Sube un archivo (multipart) con sus campos de texto. Con [reemplazar]
-  /// usa `PUT` (la foto de perfil); si no, `POST`.
+  /// la ruta es `PUT` en el contrato, pero PHP solo parsea multipart en
+  /// `POST`: se envía `POST` con `_method=PUT` (method spoofing de Laravel).
   Future<Map<String, dynamic>> subir(
     String ruta, {
     required Map<String, Object?> campos,
@@ -58,11 +59,10 @@ class MarketplaceHttp {
     final formulario = FormData.fromMap({
       for (final e in campos.entries)
         if (e.value != null) e.key: e.value,
+      if (reemplazar) '_method': 'PUT',
       campoArchivo: MultipartFile.fromBytes(bytes, filename: nombreArchivo),
     });
-    final r = reemplazar
-        ? await _api.put(ruta, data: formulario)
-        : await _api.post(ruta, data: formulario);
+    final r = await _api.post(ruta, data: formulario);
     return _mapa(r.data);
   });
 
