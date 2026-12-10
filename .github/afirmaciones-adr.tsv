@@ -16,7 +16,7 @@
 0004	vigente	contiene	config/env.staging.json.example	"API_BASE_URL": "https://	staging solo por HTTPS
 0007	vigente	contiene	.github/workflows/version.yml	gh pr create --repo "\$REPO" --base develop	la versión sube por PR a develop
 0007	vigente	no-contiene	.github/workflows/version.yml	git push origin (master|develop)	version.yml no empuja a master ni a develop
-0007	vigente	contiene	.github/workflows/etiquetar.yml	git tag -a "\$TAG"	tag anotado
+0007	vigente	contiene	.github/workflows/etiquetar.yml	git tag -a \$TAG -m	tag anotado (comando para el administrador)
 0007	vigente	contiene	.github/workflows/etiquetar.yml	TAG="v\$SEMVER"	el tag es vX.Y.Z sin versionCode
 0007	vigente	contiene	.github/workflows/etiquetar.yml	base\.ref == "master"	solo se etiqueta un commit que llegó a master por PR
 0007	vigente	existe	test/tool/bump_version_test.dart	-	prueba de humo de bump-version.sh

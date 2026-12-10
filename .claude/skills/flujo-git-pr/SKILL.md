@@ -50,7 +50,7 @@ Consecuencias prácticas:
 
 ## Versión y tag
 
-La versión se sube con el workflow `Version` (abre un PR `chore/version-X.Y.Z` a `develop`) y el tag `vX.Y.Z` lo crea el workflow `Etiquetar` sobre `master`, después del PR de release (ADR 0007). Nadie empuja a `master` ni a `develop`.
+La versión se sube con el workflow `Version` (abre un PR `chore/version-X.Y.Z` a `develop`) y el tag `vX.Y.Z` lo crea un administrador a mano sobre `master`, después del PR de release: el workflow `Etiquetar` valida y muestra el comando en el resumen (ADR 0007). Nadie empuja a `master` ni a `develop`.
 
 ## Antes de pushear
 
