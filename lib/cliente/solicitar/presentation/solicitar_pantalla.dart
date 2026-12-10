@@ -677,6 +677,7 @@ class _BarraAccion extends StatelessWidget {
 
   String? _avisoCuenta(AppLocalizations l10n) {
     if (estado.falloEnvio == FalloEnvio.cuentaNoAprobada) {
+      if (estado.cuentaEnEspera) return l10n.publicarCuentaEnEspera;
       return estado.mensajeRechazo ?? l10n.publicarCuentaNoAprobada;
     }
     return switch (estado.estadoCuenta) {

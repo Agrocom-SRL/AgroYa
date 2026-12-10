@@ -4065,6 +4065,12 @@ abstract class AppLocalizations {
   /// **'{fecha} · urgente hasta {limite}'**
   String publicarCuandoUrgente(String fecha, String limite);
 
+  /// No description provided for @publicarCuentaEnEspera.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu cuenta está en espera. Sube los documentos que faltan o consulta el motivo en el Inicio y vuelve a intentarlo.'**
+  String get publicarCuentaEnEspera;
+
   /// No description provided for @publicarCuentaNoAprobada.
   ///
   /// In es, this message translates to:

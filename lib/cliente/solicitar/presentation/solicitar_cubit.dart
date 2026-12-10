@@ -389,6 +389,7 @@ class SolicitarCubit extends Cubit<SolicitarEstado> {
           enviando: false,
           falloEnvio: FalloEnvio.cuentaNoAprobada,
           mensajeRechazo: e.mensaje,
+          cuentaEnEspera: e.enEspera,
         ),
       );
     } on OperacionRechazada catch (e) {

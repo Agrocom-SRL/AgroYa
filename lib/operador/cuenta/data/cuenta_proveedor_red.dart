@@ -91,7 +91,15 @@ class CuentaProveedorRed implements CuentaProveedorRepositorio {
       bytes: documento.bytes,
       nombreArchivo: '${documento.tipo.codigo}.jpg',
     );
-    return CuentaProveedorRed.documento(r['documento'] as Map)!;
+    final d = CuentaProveedorRed.documento(r['documento'] as Map)!;
+    return DocumentoEnviado(
+      id: d.id,
+      tipo: d.tipo,
+      estado: d.estado,
+      venceEn: d.venceEn,
+      motivoRechazo: d.motivoRechazo,
+      siguientePaso: SiguientePasoProveedor.deCodigo(r['siguiente_paso']),
+    );
   }
 
   @override

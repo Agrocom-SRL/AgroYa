@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -2421,6 +2420,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String publicarCuandoUrgente(String fecha, String limite) {
     return '$fecha · urgente hasta $limite';
   }
+
+  @override
+  String get publicarCuentaEnEspera =>
+      'Tu cuenta está en espera. Sube los documentos que faltan o consulta el motivo en el Inicio y vuelve a intentarlo.';
 
   @override
   String get publicarCuentaNoAprobada =>

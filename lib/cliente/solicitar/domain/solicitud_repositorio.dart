@@ -87,7 +87,10 @@ class SolicitudTerrenoSinUbicacion implements Exception {
 /// El servidor no deja publicar porque la cuenta todavía no está aprobada
 /// (`403 cuenta_no_aprobada`, ADR 0046). La app no lo decide: lo muestra.
 class SolicitudCuentaNoAprobada implements Exception {
-  const SolicitudCuentaNoAprobada([this.mensaje]);
+  const SolicitudCuentaNoAprobada([this.mensaje, this.enEspera = false]);
+
+  /// `403 cuenta_en_espera` (ADR 0066): la cuenta está en espera.
+  final bool enEspera;
 
   /// Lo que dijo el servidor, si lo dijo.
   final String? mensaje;

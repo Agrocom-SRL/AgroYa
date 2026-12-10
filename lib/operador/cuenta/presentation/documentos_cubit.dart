@@ -55,7 +55,11 @@ class DocumentosEstado {
     this.sinRed = false,
     this.items = const [],
     this.aviso,
+    this.terminado = false,
   });
+
+  /// El servidor dijo `inicio`: no queda nada por subir.
+  final bool terminado;
 
   final bool cargando;
   final bool error;
@@ -71,7 +75,9 @@ class DocumentosEstado {
     bool? sinRed,
     List<ItemDocumento>? items,
     String? Function()? aviso,
+    bool? terminado,
   }) => DocumentosEstado(
+    terminado: terminado ?? this.terminado,
     cargando: cargando ?? this.cargando,
     error: error ?? this.error,
     sinRed: sinRed ?? this.sinRed,
@@ -209,6 +215,9 @@ class DocumentosCubit extends Cubit<DocumentosEstado> {
       final nuevo = await _repositorio.subirDocumento(id, documento);
       _pendientes.remove(tipo);
       _enviados = [nuevo, ..._enviados];
+      if (nuevo.siguientePaso == SiguientePasoProveedor.inicio && !isClosed) {
+        emit(state.copiarCon(terminado: true));
+      }
     } on SinConexion {
       _pendientes[tipo] = documento;
       _errores[tipo] = _l10n.documentosErrorSinRed;

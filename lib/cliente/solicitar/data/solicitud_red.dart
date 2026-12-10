@@ -107,6 +107,11 @@ class SolicitudRed implements SolicitudRepositorio {
         if (e.motivo == 'cuenta_no_aprobada') {
           throw const SolicitudCuentaNoAprobada();
         }
+        // La cuenta está en espera (ADR 0066): el borrador queda y el aviso
+        // explica el motivo con el texto de la app.
+        if (e.motivo == 'cuenta_en_espera') {
+          throw const SolicitudCuentaNoAprobada(null, true);
+        }
         // Un reintento después de que la primera publicación sí llegó: el
         // servidor ya no la deja publicar, pero la solicitud existe.
         crudo = await _fuente.crudo('$id');

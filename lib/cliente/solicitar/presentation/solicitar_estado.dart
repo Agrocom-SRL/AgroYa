@@ -70,6 +70,7 @@ class SolicitarEstado {
     this.enviando = false,
     this.falloEnvio,
     this.mensajeRechazo,
+    this.cuentaEnEspera = false,
     this.solicitud,
     this.contactos = const [],
     this.contactoId,
@@ -175,6 +176,9 @@ class SolicitarEstado {
 
   /// Lo que dijo el servidor cuando rechazó la solicitud.
   final String? mensajeRechazo;
+
+  /// Con `falloEnvio` cuentaNoAprobada: el servidor dijo `cuenta_en_espera`.
+  final bool cuentaEnEspera;
 
   /// La solicitud publicada; con valor, el flujo terminó.
   final Solicitud? solicitud;
@@ -290,6 +294,7 @@ class SolicitarEstado {
     bool? enviando,
     Object? falloEnvio = _sinCambio,
     Object? mensajeRechazo = _sinCambio,
+    bool? cuentaEnEspera,
     Solicitud? solicitud,
     List<ContactoCliente>? contactos,
     Object? contactoId = _sinCambio,
@@ -348,6 +353,7 @@ class SolicitarEstado {
     mensajeRechazo: identical(mensajeRechazo, _sinCambio)
         ? this.mensajeRechazo
         : mensajeRechazo as String?,
+    cuentaEnEspera: cuentaEnEspera ?? this.cuentaEnEspera,
     solicitud: solicitud ?? this.solicitud,
     contactos: contactos ?? this.contactos,
     contactoId: identical(contactoId, _sinCambio)

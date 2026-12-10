@@ -51,6 +51,7 @@ class DocumentoEnviado {
     required this.estado,
     this.venceEn,
     this.motivoRechazo,
+    this.siguientePaso,
   });
 
   final int id;
@@ -58,6 +59,9 @@ class DocumentoEnviado {
   final EstadoDocumentoEnviado estado;
   final DateTime? venceEn;
   final String? motivoRechazo;
+
+  /// Lo que respondió la subida (`inicio`: ya no queda nada por subir).
+  final SiguientePasoProveedor? siguientePaso;
 }
 
 /// Interruptor manual de la cuenta (`ocupado` y `en_trabajo` no reciben avisos).
@@ -101,6 +105,9 @@ class EstadoDisponibilidad {
 /// crear otra cuenta.
 enum SiguientePasoProveedor {
   subirDocumentos('subir_documentos'),
+  registrarDron('registrar_dron'),
+  subirFotosDron('subir_fotos_dron'),
+  inicio('inicio'),
   enRevision('en_revision'),
   corregir('corregir'),
   suspendido('suspendido'),

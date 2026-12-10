@@ -55,12 +55,19 @@ abstract interface class EstadoCuentaRepositorio {
 
 /// Modo demo: la cuenta en espera se puede ver (usuario `demo.espera`).
 class EstadoCuentaDemo implements EstadoCuentaRepositorio {
-  const EstadoCuentaDemo({this.enEspera = false});
+  const EstadoCuentaDemo({this.enEspera = false, this.usuarioActual});
 
+  /// Siempre en espera, sea quien sea la sesión.
   final bool enEspera;
 
+  /// Usuario de la sesión demo; `demo.espera` entra con la cuenta en espera.
+  final String? Function()? usuarioActual;
+
+  static const usuarioEnEspera = 'demo.espera';
+
   @override
-  Future<EstadoCuenta> cargar() async => enEspera
+  Future<EstadoCuenta> cargar() async =>
+      (enEspera || usuarioActual?.call() == usuarioEnEspera)
       ? const EstadoCuenta(
           enEspera: true,
           motivoEspera: 'Faltan tus documentos de identidad.',

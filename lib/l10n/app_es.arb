@@ -782,6 +782,7 @@
   "@publicarAplicacionVeces": {"placeholders": {"productos": {"type": "String"}, "veces": {"type": "int"}}},
   "publicarCuandoUrgente": "{fecha} · urgente hasta {limite}",
   "@publicarCuandoUrgente": {"placeholders": {"fecha": {"type": "String"}, "limite": {"type": "String"}}},
+  "publicarCuentaEnEspera": "Tu cuenta está en espera. Sube los documentos que faltan o consulta el motivo en el Inicio y vuelve a intentarlo.",
   "publicarCuentaNoAprobada": "Tu cuenta todavía no está aprobada. Podrás publicar solicitudes cuando la aprobemos.",
   "publicarConfirmacionTitulo": "Tu solicitud está publicada",
   "publicarConfirmacionTexto": "Te avisaremos cuando lleguen ofertas de operadores. Puedes negociar con hasta 3 a la vez.",

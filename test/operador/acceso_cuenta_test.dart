@@ -345,6 +345,33 @@ void main() {
       return CuentaProveedorRed(MarketplaceHttp(e.api)).estado();
     }
 
+    test('inicio (terminal, ADR 0066) se conoce y no cae a null', () async {
+      final c = await leer({'siguiente_paso': 'inicio'});
+      expect(c.siguientePaso, SiguientePasoProveedor.inicio);
+    });
+
+    test('la subida de un documento devuelve el siguiente paso', () async {
+      final e = EntornoRed();
+      e.servidor.responder(
+        'POST',
+        '/api/proveedores/documentos',
+        codigo: 201,
+        cuerpo: {
+          'documento': {'id': 9, 'tipo': 'selfie', 'estado': 'en_revision'},
+          'siguiente_paso': 'inicio',
+          'documentos_por_subir': <String>[],
+        },
+      );
+      final d = await CuentaProveedorRed(MarketplaceHttp(e.api)).subirDocumento(
+        3,
+        DocumentoPorSubir(
+          tipo: TipoDocumentoProveedor.selfie,
+          bytes: Uint8List.fromList([1]),
+        ),
+      );
+      expect(d.siguientePaso, SiguientePasoProveedor.inicio);
+    });
+
     test('subir_documentos: se continúa subiendo lo que falta', () async {
       final c = await leer({'siguiente_paso': 'subir_documentos'});
       expect(c.siguientePaso, SiguientePasoProveedor.subirDocumentos);

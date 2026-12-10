@@ -91,7 +91,8 @@ extension TextosPasoVerificacion on SiguientePasoVerificacion {
   String titulo(AppLocalizations l10n) => switch (this) {
     SiguientePasoVerificacion.subirDocumentos =>
       l10n.verificacionPasoSubirTitulo,
-    SiguientePasoVerificacion.enRevision => l10n.verificacionPasoRevisionTitulo,
+    SiguientePasoVerificacion.enRevision ||
+    SiguientePasoVerificacion.inicio => l10n.verificacionPasoRevisionTitulo,
     SiguientePasoVerificacion.corregir => l10n.verificacionPasoCorregirTitulo,
     SiguientePasoVerificacion.listo => l10n.verificacionPasoListoTitulo,
     SiguientePasoVerificacion.suspendido =>
@@ -101,8 +102,8 @@ extension TextosPasoVerificacion on SiguientePasoVerificacion {
 
   String detalle(AppLocalizations l10n) => switch (this) {
     SiguientePasoVerificacion.subirDocumentos => l10n.verificacionIntro,
-    SiguientePasoVerificacion.enRevision =>
-      l10n.verificacionPasoRevisionDetalle,
+    SiguientePasoVerificacion.enRevision ||
+    SiguientePasoVerificacion.inicio => l10n.verificacionPasoRevisionDetalle,
     SiguientePasoVerificacion.corregir => l10n.verificacionPasoCorregirDetalle,
     SiguientePasoVerificacion.listo => l10n.verificacionPasoListoDetalle,
     SiguientePasoVerificacion.suspendido =>
@@ -112,7 +113,8 @@ extension TextosPasoVerificacion on SiguientePasoVerificacion {
 
   IconData get icono => switch (this) {
     SiguientePasoVerificacion.subirDocumentos => Icons.upload_file_rounded,
-    SiguientePasoVerificacion.enRevision => Icons.hourglass_top_rounded,
+    SiguientePasoVerificacion.enRevision ||
+    SiguientePasoVerificacion.inicio => Icons.hourglass_top_rounded,
     SiguientePasoVerificacion.corregir => Icons.edit_note_rounded,
     SiguientePasoVerificacion.listo => Icons.verified_rounded,
     SiguientePasoVerificacion.suspendido => Icons.pause_circle_outline_rounded,

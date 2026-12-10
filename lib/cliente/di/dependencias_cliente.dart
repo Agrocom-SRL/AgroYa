@@ -260,7 +260,9 @@ class DependenciasCliente {
         latencia: latencia ?? const Duration(milliseconds: 300),
       ),
       misDatos: MisDatosClienteDemo(),
-      estadoCuenta: const EstadoCuentaDemo(enEspera: false),
+      estadoCuenta: EstadoCuentaDemo(
+        usuarioActual: () => almacen?.sesion?.usuario,
+      ),
       datosPersonales: DatosPersonalesDemo(
         const DatosPersonales(
           nombre: DatosDemo.clienteNombre,

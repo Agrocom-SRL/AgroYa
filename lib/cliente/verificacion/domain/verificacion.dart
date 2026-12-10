@@ -7,6 +7,10 @@ enum EstadoVerificacion { pendiente, aprobado, suspendido, rechazado, baja }
 /// Qué sigue según el servidor (`siguiente_paso`). La app no lo deduce.
 enum SiguientePasoVerificacion {
   listo,
+
+  /// Terminal (ADR 0066, punto 8): ya no queda nada por subir y la app sigue
+  /// al Inicio sin esperar la revisión. Solo lo responde la subida de una foto.
+  inicio,
   subirDocumentos,
   enRevision,
   corregir,

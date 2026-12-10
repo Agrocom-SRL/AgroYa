@@ -138,7 +138,14 @@ class _Pagina extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return BlocBuilder<VerificacionCubit, VerificacionEstado>(
+    // `inicio` (terminal, ADR 0066): tras subir la última foto el servidor
+    // dice que no queda nada por subir y la app vuelve al Inicio.
+    return BlocConsumer<VerificacionCubit, VerificacionEstado>(
+      listenWhen: (antes, ahora) =>
+          ahora.verificacion?.siguientePaso ==
+              SiguientePasoVerificacion.inicio &&
+          antes.verificacion != ahora.verificacion,
+      listener: (context, _) => Navigator.of(context).maybePop(),
       builder: (context, estado) => PaginaPerfilCampo(
         titulo: l10n.verificacionTitulo,
         cuerpo: _Cuerpo(estado: estado),
