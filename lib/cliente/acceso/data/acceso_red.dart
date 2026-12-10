@@ -242,6 +242,7 @@ class AccesoRed implements AccesoRepositorio {
           'password': datos.contrasena,
           'telefono': datos.telefono.trim(),
           'email': datos.correo.trim(),
+          'token_de_verificacion': ?datos.tokenDeVerificacion,
           ...datos.aceptacion.aCuerpo(),
           if (datos.tipo == TipoCliente.empresa) ...{
             'razon_social': datos.razonSocial?.trim(),
@@ -280,6 +281,12 @@ class AccesoRed implements AccesoRepositorio {
         // las vigentes para aceptarlas de nuevo.
         final vigentes = MapeoLegal.desactualizada(e.cuerpo);
         if (vigentes != null) throw VersionLegalDesactualizada(vigentes);
+        // El token del celular venció, se usó o no vino: se verifica de nuevo.
+        final codigo = e.cuerpo is Map ? (e.cuerpo as Map)['codigo'] : null;
+        if (codigo == 'token_de_verificacion_invalido' ||
+            codigo == 'verificacion_de_telefono_requerida') {
+          throw const AccesoExcepcion(MotivoFalloAcceso.verificacionDeTelefono);
+        }
         throw AccesoExcepcion(
           MotivoFalloAcceso.validacion,
           porCampo: _camposDe(ClienteHttp.erroresPorCampo(e.cuerpo)),

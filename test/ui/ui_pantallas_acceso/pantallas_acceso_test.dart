@@ -45,6 +45,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:agroya/l10n/app_localizations.dart';
 
 import '../../cliente/dobles_cliente.dart';
+import '../../nucleo/auth/cuenta/ayudas_verificacion.dart';
 
 const _chico = Size(360, 640);
 const _grande = Size(412, 915);
@@ -166,6 +167,19 @@ Future<void> _golden(WidgetTester tester, String nombre) async {
   );
 }
 
+/// Monta un registro y pasa su primer paso, «Verifica tu número» (ADR 0071),
+/// con el repositorio demo, para llegar a los datos.
+Future<void> _montarRegistro(
+  WidgetTester tester,
+  Widget pantalla, {
+  ModoVisualCampo modo = ModoVisualCampo.claro,
+  Size tamano = _grande,
+  double escala = 1,
+}) async {
+  await _montar(tester, pantalla, modo: modo, tamano: tamano, escala: escala);
+  await verificarCelularEnRegistro(tester);
+}
+
 String _tam(Size t) => '${t.width.toInt()}x${t.height.toInt()}';
 
 /// La puerta de acceso del operador, sin sesión: la portada o el ingreso.
@@ -184,8 +198,13 @@ Widget _puertaOperador({bool conPortada = false}) => MultiRepositoryProvider(
   ),
 );
 
-Widget _registro() => RepositoryProvider<LegalRepositorio>.value(
-  value: LegalDemo(),
+Widget _registro() => MultiRepositoryProvider(
+  providers: [
+    RepositoryProvider<LegalRepositorio>.value(value: LegalDemo()),
+    RepositoryProvider<CuentaSeguridadRepositorio>.value(
+      value: CuentaSeguridadDemo(),
+    ),
+  ],
   child: BlocProvider(
     create: (_) => RegistroCubit(
       acceso: _AccesoFalso(),
@@ -319,6 +338,9 @@ void main() {
           value: AccesoDemo(almacenFijo(), latencia: Duration.zero),
         ),
         RepositoryProvider<LegalRepositorio>.value(value: LegalDemo()),
+        RepositoryProvider<CuentaSeguridadRepositorio>.value(
+          value: CuentaSeguridadDemo(),
+        ),
       ],
       child: RegistroClientePantalla(alEntrar: (_) {}, alVolver: () {}),
     );
@@ -326,7 +348,6 @@ void main() {
     Future<void> llenarYContinuar(WidgetTester tester) async {
       for (final par in {
         'registro-nombre': 'Ana Roca',
-        'registro-telefono': '77123456',
         'registro-usuario': 'ana.finca',
         'registro-contrasena': 'segura123',
         'registro-correo': 'ana.roca@correo.bo',
@@ -343,7 +364,7 @@ void main() {
       '«Asociar a una empresa» (paso 2) pide razón social, NIT y cargo; sin '
       'él no',
       (tester) async {
-        await _montar(tester, registro());
+        await _montarRegistro(tester, registro());
         // El paso 1 no trae los datos de empresa.
         expect(find.byKey(const Key('registro-empresa')), findsNothing);
         await llenarYContinuar(tester);
@@ -368,7 +389,7 @@ void main() {
     for (final tamano in [_chico, _grande]) {
       final t = _tam(tamano);
       testWidgets('golden paso 2 «Empresa», claro $t', (tester) async {
-        await _montar(tester, registro(), tamano: tamano);
+        await _montarRegistro(tester, registro(), tamano: tamano);
         await llenarYContinuar(tester);
         await tester.tap(find.byKey(const Key('registro-empresa')));
         await tester.pumpAndSettle();
@@ -378,7 +399,7 @@ void main() {
     }
 
     testWidgets('el paso 1 se lee con el texto al 200 % a 360', (tester) async {
-      await _montar(tester, registro(), tamano: _chico, escala: 2);
+      await _montarRegistro(tester, registro(), tamano: _chico, escala: 2);
       expect(tester.takeException(), isNull);
     });
   });
@@ -402,7 +423,7 @@ void main() {
       testWidgets('registro del operador: datos y equipo, campo $t', (
         tester,
       ) async {
-        await _montar(
+        await _montarRegistro(
           tester,
           _registro(),
           modo: ModoVisualCampo.oscuro,
@@ -414,7 +435,7 @@ void main() {
       });
 
       testWidgets('registro del operador: datos, claro $t', (tester) async {
-        await _montar(tester, _registro(), tamano: tamano);
+        await _montarRegistro(tester, _registro(), tamano: tamano);
         await _golden(tester, 'registro_datos_claro_$t');
         expect(tester.takeException(), isNull);
       });
@@ -492,7 +513,7 @@ void main() {
         testWidgets('registro del operador, paso 1, $nombre $t', (
           tester,
         ) async {
-          await _montar(
+          await _montarRegistro(
             tester,
             _registro(),
             modo: modo,
@@ -548,6 +569,9 @@ Widget _registroCliente() => MultiRepositoryProvider(
       value: AccesoDemo(almacenFijo(), latencia: Duration.zero),
     ),
     RepositoryProvider<LegalRepositorio>.value(value: LegalDemo()),
+    RepositoryProvider<CuentaSeguridadRepositorio>.value(
+      value: CuentaSeguridadDemo(),
+    ),
   ],
   child: RegistroClientePantalla(alEntrar: (_) {}, alVolver: () {}),
 );
@@ -733,17 +757,17 @@ void _accesoConFotoDeFondo() {
 
     testWidgets('el paso 1 del registro del cliente no trae flecha de volver '
         'y se cierra con la ✕', (tester) async {
-      await _montar(tester, _registroCliente(), tamano: _chico);
+      await _montarRegistro(tester, _registroCliente(), tamano: _chico);
       expect(find.byKey(const Key('registro-cliente-cerrar')), findsOneWidget);
       expect(find.byIcon(Icons.arrow_back_rounded), findsNothing);
     });
 
     testWidgets('con el texto al 200 % el registro del operador compacta la '
         'marca y deja más alto al contenido', (tester) async {
-      await _montar(tester, _registro(), tamano: _chico);
+      await _montarRegistro(tester, _registro(), tamano: _chico);
       final normal = tester.getSize(find.byType(EncabezadoDeMarca)).height;
       expect(find.text('AgroYa'), findsOneWidget);
-      await _montar(tester, _registro(), tamano: _chico, escala: 2);
+      await _montarRegistro(tester, _registro(), tamano: _chico, escala: 2);
       expect(find.text('AgroYa'), findsNothing);
       expect(find.text('Operador'), findsOneWidget);
       expect(
@@ -769,7 +793,7 @@ void _accesoConFotoDeFondo() {
     testWidgets('el registro del operador con teclado conserva el formulario', (
       tester,
     ) async {
-      await _montar(tester, _registro(), tamano: _chico);
+      await _montarRegistro(tester, _registro(), tamano: _chico);
       tester.view.viewInsets = const FakeViewPadding(bottom: 300 * 2);
       addTearDown(tester.view.resetViewInsets);
       await tester.pump();
@@ -840,7 +864,12 @@ void _accesoConFotoDeFondo() {
         testWidgets('golden registro del cliente, paso 1, $nombre $t', (
           tester,
         ) async {
-          await _montar(tester, _registroCliente(), modo: modo, tamano: tamano);
+          await _montarRegistro(
+            tester,
+            _registroCliente(),
+            modo: modo,
+            tamano: tamano,
+          );
           await _golden(tester, 'registro_cliente_${nombre}_$t');
         });
 

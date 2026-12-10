@@ -1904,6 +1904,12 @@ abstract class AppLocalizations {
   /// **'Usuario'**
   String get accesoUsuario;
 
+  /// No description provided for @accesoUsuarioOCelular.
+  ///
+  /// In es, this message translates to:
+  /// **'Usuario o celular'**
+  String get accesoUsuarioOCelular;
+
   /// No description provided for @accesoContrasena.
   ///
   /// In es, this message translates to:
@@ -4859,7 +4865,7 @@ abstract class AppLocalizations {
   /// No description provided for @proveedorAccesoEscribeUsuario.
   ///
   /// In es, this message translates to:
-  /// **'Escribe tu usuario.'**
+  /// **'Escribe tu usuario o celular.'**
   String get proveedorAccesoEscribeUsuario;
 
   /// No description provided for @proveedorAccesoContrasena.
@@ -8248,7 +8254,7 @@ abstract class AppLocalizations {
   /// No description provided for @cuentaAjustesTelefonoPendienteDetalle.
   ///
   /// In es, this message translates to:
-  /// **'Confirma que el número es tuyo con un código.'**
+  /// **'Confirma por WhatsApp que el número es tuyo. Toma menos de un minuto.'**
   String get cuentaAjustesTelefonoPendienteDetalle;
 
   /// No description provided for @cuentaAjustesPrivacidad.
@@ -8496,6 +8502,210 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Verificar mi teléfono'**
   String get cuentaVerificarMiTelefono;
+
+  /// No description provided for @verifWaTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Verifica tu número'**
+  String get verifWaTitulo;
+
+  /// No description provided for @verifWaCelularTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Cuál es tu celular?'**
+  String get verifWaCelularTitulo;
+
+  /// No description provided for @verifWaCelularApoyo.
+  ///
+  /// In es, this message translates to:
+  /// **'Lo verificamos por WhatsApp antes de crear tu cuenta. Es gratis y toma menos de un minuto.'**
+  String get verifWaCelularApoyo;
+
+  /// No description provided for @verifWaCelularEtiqueta.
+  ///
+  /// In es, this message translates to:
+  /// **'Celular'**
+  String get verifWaCelularEtiqueta;
+
+  /// No description provided for @verifWaCelularAyuda.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe los 8 dígitos. Se agrega el +591 de Bolivia.'**
+  String get verifWaCelularAyuda;
+
+  /// No description provided for @verifWaCelularVacio.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe tu número de celular'**
+  String get verifWaCelularVacio;
+
+  /// No description provided for @verifWaCelularCorto.
+  ///
+  /// In es, this message translates to:
+  /// **'El celular tiene muy pocos dígitos'**
+  String get verifWaCelularCorto;
+
+  /// No description provided for @verifWaContinuar.
+  ///
+  /// In es, this message translates to:
+  /// **'Continuar'**
+  String get verifWaContinuar;
+
+  /// No description provided for @verifWaApoyo.
+  ///
+  /// In es, this message translates to:
+  /// **'Envía este código por WhatsApp para confirmar que el número {telefono} es tuyo.'**
+  String verifWaApoyo(String telefono);
+
+  /// No description provided for @verifWaCodigoEtiqueta.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu código'**
+  String get verifWaCodigoEtiqueta;
+
+  /// No description provided for @verifWaEnviar.
+  ///
+  /// In es, this message translates to:
+  /// **'Enviar por WhatsApp'**
+  String get verifWaEnviar;
+
+  /// No description provided for @verifWaVence.
+  ///
+  /// In es, this message translates to:
+  /// **'El código vence en {tiempo}'**
+  String verifWaVence(String tiempo);
+
+  /// No description provided for @verifWaEsperando.
+  ///
+  /// In es, this message translates to:
+  /// **'Esperando tu mensaje. Al enviarlo, vuelve a esta pantalla.'**
+  String get verifWaEsperando;
+
+  /// No description provided for @verifWaSinWhatsapp.
+  ///
+  /// In es, this message translates to:
+  /// **'No pudimos abrir WhatsApp. Copia el código y envíalo al {numero}.'**
+  String verifWaSinWhatsapp(String numero);
+
+  /// No description provided for @verifWaCopiarCodigo.
+  ///
+  /// In es, this message translates to:
+  /// **'Copiar código'**
+  String get verifWaCopiarCodigo;
+
+  /// No description provided for @verifWaCopiarNumero.
+  ///
+  /// In es, this message translates to:
+  /// **'Copiar número'**
+  String get verifWaCopiarNumero;
+
+  /// No description provided for @verifWaCopiado.
+  ///
+  /// In es, this message translates to:
+  /// **'Copiado'**
+  String get verifWaCopiado;
+
+  /// No description provided for @verifWaVerificado.
+  ///
+  /// In es, this message translates to:
+  /// **'Número verificado'**
+  String get verifWaVerificado;
+
+  /// No description provided for @verifWaVerificadoDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Ya puedes completar tu registro.'**
+  String get verifWaVerificadoDetalle;
+
+  /// No description provided for @verifWaVencidoTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'El código venció'**
+  String get verifWaVencidoTitulo;
+
+  /// No description provided for @verifWaVencidoDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Genera otro código y envíalo por WhatsApp.'**
+  String get verifWaVencidoDetalle;
+
+  /// No description provided for @verifWaGenerarOtro.
+  ///
+  /// In es, this message translates to:
+  /// **'Generar otro código'**
+  String get verifWaGenerarOtro;
+
+  /// No description provided for @verifWaCambiarNumero.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambiar el número'**
+  String get verifWaCambiarNumero;
+
+  /// No description provided for @verifWaCanalNoDisponible.
+  ///
+  /// In es, this message translates to:
+  /// **'La verificación por WhatsApp no está disponible por ahora. Vuelve a intentarlo en un rato.'**
+  String get verifWaCanalNoDisponible;
+
+  /// No description provided for @verifWaReintentar.
+  ///
+  /// In es, this message translates to:
+  /// **'Reintentar'**
+  String get verifWaReintentar;
+
+  /// No description provided for @verifWaPreparando.
+  ///
+  /// In es, this message translates to:
+  /// **'Preparando tu código…'**
+  String get verifWaPreparando;
+
+  /// No description provided for @verifWaTokenVencido.
+  ///
+  /// In es, this message translates to:
+  /// **'La verificación de tu número venció. Verifícalo de nuevo para crear tu cuenta.'**
+  String get verifWaTokenVencido;
+
+  /// No description provided for @verifWaNumeroVerificado.
+  ///
+  /// In es, this message translates to:
+  /// **'Celular verificado'**
+  String get verifWaNumeroVerificado;
+
+  /// No description provided for @verifWaPorSms.
+  ///
+  /// In es, this message translates to:
+  /// **'Recibir un código por SMS'**
+  String get verifWaPorSms;
+
+  /// No description provided for @verifWaCuentaTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Verifica tu celular'**
+  String get verifWaCuentaTitulo;
+
+  /// No description provided for @verifWaCuentaApoyo.
+  ///
+  /// In es, this message translates to:
+  /// **'Envía este código por WhatsApp para confirmar el número de tu cuenta.'**
+  String get verifWaCuentaApoyo;
+
+  /// No description provided for @verifWaCuentaListo.
+  ///
+  /// In es, this message translates to:
+  /// **'Listo'**
+  String get verifWaCuentaListo;
+
+  /// No description provided for @verifWaAvisoAccion.
+  ///
+  /// In es, this message translates to:
+  /// **'Verificar'**
+  String get verifWaAvisoAccion;
+
+  /// No description provided for @verifWaRecordatorio.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu celular aún no está verificado.'**
+  String get verifWaRecordatorio;
 
   /// No description provided for @cuentaTerminaRegistroTitulo.
   ///

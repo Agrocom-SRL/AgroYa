@@ -52,7 +52,8 @@ abstract final class TextosCuentaSeguridad {
       mensaje ?? l10n.cuentaFallaDatosInvalidos,
     CuentaSesionVencida() => l10n.cuentaFallaSesionVencida,
     CuentaEnEliminacion() => l10n.cuentaFallaEnEliminacion,
-    CuentaErrorDesconocido() => l10n.cuentaFallaDesconocida,
+    CuentaErrorDesconocido() ||
+    CuentaVerificacionInexistente() => l10n.cuentaFallaDesconocida,
   };
 
   static String _canal(AppLocalizations l10n, CanalCodigo c) => canal(l10n, c);

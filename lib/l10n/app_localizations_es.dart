@@ -1108,6 +1108,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get accesoUsuario => 'Usuario';
 
   @override
+  String get accesoUsuarioOCelular => 'Usuario o celular';
+
+  @override
   String get accesoContrasena => 'Contraseña';
 
   @override
@@ -2969,7 +2972,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get proveedorAccesoUsuario => 'Usuario';
 
   @override
-  String get proveedorAccesoEscribeUsuario => 'Escribe tu usuario.';
+  String get proveedorAccesoEscribeUsuario => 'Escribe tu usuario o celular.';
 
   @override
   String get proveedorAccesoContrasena => 'Contraseña';
@@ -5095,7 +5098,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get cuentaAjustesTelefonoPendienteDetalle =>
-      'Confirma que el número es tuyo con un código.';
+      'Confirma por WhatsApp que el número es tuyo. Toma menos de un minuto.';
 
   @override
   String get cuentaAjustesPrivacidad => 'Privacidad y datos';
@@ -5251,6 +5254,121 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get cuentaVerificarMiTelefono => 'Verificar mi teléfono';
+
+  @override
+  String get verifWaTitulo => 'Verifica tu número';
+
+  @override
+  String get verifWaCelularTitulo => '¿Cuál es tu celular?';
+
+  @override
+  String get verifWaCelularApoyo =>
+      'Lo verificamos por WhatsApp antes de crear tu cuenta. Es gratis y toma menos de un minuto.';
+
+  @override
+  String get verifWaCelularEtiqueta => 'Celular';
+
+  @override
+  String get verifWaCelularAyuda =>
+      'Escribe los 8 dígitos. Se agrega el +591 de Bolivia.';
+
+  @override
+  String get verifWaCelularVacio => 'Escribe tu número de celular';
+
+  @override
+  String get verifWaCelularCorto => 'El celular tiene muy pocos dígitos';
+
+  @override
+  String get verifWaContinuar => 'Continuar';
+
+  @override
+  String verifWaApoyo(String telefono) {
+    return 'Envía este código por WhatsApp para confirmar que el número $telefono es tuyo.';
+  }
+
+  @override
+  String get verifWaCodigoEtiqueta => 'Tu código';
+
+  @override
+  String get verifWaEnviar => 'Enviar por WhatsApp';
+
+  @override
+  String verifWaVence(String tiempo) {
+    return 'El código vence en $tiempo';
+  }
+
+  @override
+  String get verifWaEsperando =>
+      'Esperando tu mensaje. Al enviarlo, vuelve a esta pantalla.';
+
+  @override
+  String verifWaSinWhatsapp(String numero) {
+    return 'No pudimos abrir WhatsApp. Copia el código y envíalo al $numero.';
+  }
+
+  @override
+  String get verifWaCopiarCodigo => 'Copiar código';
+
+  @override
+  String get verifWaCopiarNumero => 'Copiar número';
+
+  @override
+  String get verifWaCopiado => 'Copiado';
+
+  @override
+  String get verifWaVerificado => 'Número verificado';
+
+  @override
+  String get verifWaVerificadoDetalle => 'Ya puedes completar tu registro.';
+
+  @override
+  String get verifWaVencidoTitulo => 'El código venció';
+
+  @override
+  String get verifWaVencidoDetalle =>
+      'Genera otro código y envíalo por WhatsApp.';
+
+  @override
+  String get verifWaGenerarOtro => 'Generar otro código';
+
+  @override
+  String get verifWaCambiarNumero => 'Cambiar el número';
+
+  @override
+  String get verifWaCanalNoDisponible =>
+      'La verificación por WhatsApp no está disponible por ahora. Vuelve a intentarlo en un rato.';
+
+  @override
+  String get verifWaReintentar => 'Reintentar';
+
+  @override
+  String get verifWaPreparando => 'Preparando tu código…';
+
+  @override
+  String get verifWaTokenVencido =>
+      'La verificación de tu número venció. Verifícalo de nuevo para crear tu cuenta.';
+
+  @override
+  String get verifWaNumeroVerificado => 'Celular verificado';
+
+  @override
+  String get verifWaPorSms => 'Recibir un código por SMS';
+
+  @override
+  String get verifWaCuentaTitulo => 'Verifica tu celular';
+
+  @override
+  String get verifWaCuentaApoyo =>
+      'Envía este código por WhatsApp para confirmar el número de tu cuenta.';
+
+  @override
+  String get verifWaCuentaListo => 'Listo';
+
+  @override
+  String get verifWaAvisoAccion => 'Verificar';
+
+  @override
+  String get verifWaRecordatorio => 'Tu celular aún no está verificado.';
 
   @override
   String get cuentaTerminaRegistroTitulo => 'Termina tu registro';

@@ -114,7 +114,7 @@ class _FormularioState extends State<_Formulario> {
           contrasena: _contrasena,
           titulo: l10n.accesoIngresaCuenta,
           subtitulo: l10n.accesoSolicitaServicioSigueloVivo,
-          etiquetaUsuario: l10n.accesoUsuario,
+          etiquetaUsuario: l10n.accesoUsuarioOCelular,
           etiquetaContrasena: l10n.accesoContrasena,
           validarUsuario: ReglasAcceso.usuarioOTelefono,
           validarContrasena: ReglasAcceso.contrasena,

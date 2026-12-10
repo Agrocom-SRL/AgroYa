@@ -29,6 +29,9 @@ class AccesoDemo implements AccesoRepositorio {
 
   static const usuarioSinConexion = 'sinred';
   static const usuarioOcupado = 'ocupado';
+
+  /// Token de verificación del celular que el demo rechaza como vencido.
+  static const tokenVencido = 'token-vencido';
   static const usuarioYaRegistrado = 'yaregistrado';
   static const usuarioTerminosViejos = 'terminosviejos';
   static const contrasenaIncorrecta = 'incorrecta';
@@ -89,6 +92,9 @@ class AccesoDemo implements AccesoRepositorio {
         MotivoFalloAcceso.cuentaYaRegistrada,
         tipoCuenta: 'cliente',
       );
+    }
+    if (datos.tokenDeVerificacion == tokenVencido) {
+      throw const AccesoExcepcion(MotivoFalloAcceso.verificacionDeTelefono);
     }
     final nuevos = LegalDemo.vigentesNuevasDemo.terminos.version;
     if (c == usuarioTerminosViejos &&

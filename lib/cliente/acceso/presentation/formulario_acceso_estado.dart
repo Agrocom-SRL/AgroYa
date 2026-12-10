@@ -41,6 +41,7 @@ class FormularioAccesoEstado {
   String? mensajeFallo(AppLocalizations l10n) => switch (fallo) {
     null ||
     MotivoFalloAcceso.validacion ||
+    MotivoFalloAcceso.verificacionDeTelefono ||
     MotivoFalloAcceso.cuentaYaRegistrada => null,
     MotivoFalloAcceso.demasiadosIntentos =>
       esperaSegundos > 0

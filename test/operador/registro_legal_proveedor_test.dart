@@ -222,4 +222,26 @@ void main() {
       await cubit.close();
     });
   });
+
+  test('un token de verificación inválido pide verificar el celular otra vez '
+      '(ADR 0071)', () async {
+    final acceso = _AccesoQueRechaza(
+      const AccesoProveedorExcepcion(MotivoFalloAcceso.verificacionDeTelefono),
+    );
+    final cubit = RegistroCubit(
+      l10n: AppLocalizationsEs(),
+      acceso: acceso,
+      drones: _Drones(),
+      selector: _Imagenes(),
+    );
+    addTearDown(cubit.close);
+    await cubit.crearCuenta(_personaDelEjemplo());
+    expect(cubit.state.paso, PasoRegistro.cuenta);
+    expect(cubit.state.verificarTelefono, isTrue);
+    expect(cubit.state.mensaje, isNull);
+    // Al reintentar, el aviso se limpia.
+    await cubit.crearCuenta(_personaDelEjemplo());
+    expect(cubit.state.verificarTelefono, isFalse);
+    expect(cubit.state.paso, PasoRegistro.dron);
+  });
 }

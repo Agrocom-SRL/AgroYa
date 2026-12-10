@@ -6,6 +6,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../l10n/app_localizations_es.dart';
 import '../../../nucleo/auth/bloqueo_biometrico.dart';
+import '../../../nucleo/auth/cuenta/presentation/recordatorio_verificar_celular.dart';
 import '../../../nucleo/auth/cuenta/domain/cuenta_seguridad.dart';
 import '../../../nucleo/auth/cuenta/presentation/cuenta_en_eliminacion_pantalla.dart';
 import '../../../nucleo/auth/presentation/bloqueo_biometrico_widgets.dart';
@@ -163,7 +164,10 @@ class _PuertaAccesoClienteState extends State<PuertaAccesoCliente> {
                 alCerrarSesion: _arranque.cerrarSesion,
               ),
             ),
-            EtapaArranque.dentro => ('dentro', widget.dentro(context)),
+            EtapaArranque.dentro => (
+              'dentro',
+              RecordatorioVerificarCelular(child: widget.dentro(context)),
+            ),
           };
           return AnimatedSwitcher(
             duration: MovimientoCampo.duracion(context, MovimientoCampo.lenta),

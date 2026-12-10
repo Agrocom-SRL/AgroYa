@@ -9,6 +9,7 @@ import 'package:agroya/nucleo/ui/componentes/componentes_campo.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../nucleo/auth/cuenta/ayudas_verificacion.dart';
 import '../../nucleo/marketplace/ayudas_prueba.dart';
 import '../dobles_cliente.dart';
 
@@ -82,7 +83,8 @@ void main() {
 
       await tester.tap(find.byKey(const Key('onboarding-continuar')));
       await tester.pumpAndSettle();
-      expect(find.text('Registro de cliente'), findsOneWidget);
+      // El registro empieza por el celular (ADR 0071).
+      expect(find.text('¿Cuál es tu celular?'), findsOneWidget);
     },
   );
 
@@ -107,7 +109,10 @@ void main() {
     expect(find.text('Escribe tu usuario o teléfono'), findsOneWidget);
     expect(find.text('Escribe tu contraseña'), findsOneWidget);
 
-    await tester.enterText(find.bySemanticsLabel('Usuario'), 'ana finca');
+    await tester.enterText(
+      find.bySemanticsLabel('Usuario o celular'),
+      'ana finca',
+    );
     await tester.pumpAndSettle();
     // Al ingresar se acepta usuario o teléfono y decide el servidor: el
     // formato del usuario solo se exige al registrarse.
@@ -117,7 +122,10 @@ void main() {
     );
     expect(find.text('Escribe tu usuario o teléfono'), findsNothing);
 
-    await tester.enterText(find.bySemanticsLabel('Usuario'), 'ana.finca');
+    await tester.enterText(
+      find.bySemanticsLabel('Usuario o celular'),
+      'ana.finca',
+    );
     await tester.enterText(find.bySemanticsLabel('Contraseña'), 'segura123');
     await tester.tap(find.byKey(const Key('login-ingresar')));
     await tester.pumpAndSettle();
@@ -134,7 +142,10 @@ void main() {
     await _abrir(tester);
     await _saltarPresentacion(tester);
 
-    await tester.enterText(find.bySemanticsLabel('Usuario'), 'ana.finca');
+    await tester.enterText(
+      find.bySemanticsLabel('Usuario o celular'),
+      'ana.finca',
+    );
     await tester.enterText(
       find.bySemanticsLabel('Contraseña'),
       AccesoDemo.contrasenaIncorrecta,
@@ -146,7 +157,7 @@ void main() {
 
     // Al corregir, el aviso se retira.
     await tester.enterText(
-      find.bySemanticsLabel('Usuario'),
+      find.bySemanticsLabel('Usuario o celular'),
       AccesoDemo.usuarioSinConexion,
     );
     await tester.pumpAndSettle();
@@ -167,20 +178,20 @@ void main() {
 
     await tester.tap(find.byKey(const Key('login-crear-cuenta')));
     await tester.pumpAndSettle();
-    expect(find.text('Registro de cliente'), findsOneWidget);
+    expect(find.text('¿Cuál es tu celular?'), findsOneWidget);
 
     // Volver regresa al ingreso sin apilar rutas.
-    await tester.tap(find.byKey(const Key('registro-cliente-cerrar')));
+    await tester.tap(find.byKey(const Key('verificacion-cerrar')));
     await tester.pumpAndSettle();
     expect(find.text('Ingresa a tu cuenta'), findsOneWidget);
     await tester.tap(find.byKey(const Key('login-crear-cuenta')));
     await tester.pumpAndSettle();
+    await verificarCelularEnRegistro(tester);
 
     await tester.enterText(
       find.bySemanticsLabel('Nombre completo'),
       'Ana Roca',
     );
-    await tester.enterText(find.bySemanticsLabel('Teléfono'), '77123456');
     await tester.enterText(
       find.bySemanticsLabel('Usuario'),
       AccesoDemo.usuarioOcupado,
@@ -242,10 +253,7 @@ void main() {
     await tester.ensureVisible(crear);
     await tester.tap(crear);
     await tester.pumpAndSettle();
-    // Con la cuenta creada se ofrece verificar el teléfono; es opcional.
-    expect(find.text('Verifica tu teléfono'), findsOneWidget);
-    await tester.tap(find.byKey(const Key('verificar-mas-tarde')));
-    await tester.pumpAndSettle();
+    // La cuenta nace con el celular ya verificado: entra directo.
     expect(find.text('Hola, Ana'), findsOneWidget);
   });
 
@@ -335,7 +343,7 @@ void main() {
       );
     }
     expect(
-      tester.getSize(find.bySemanticsLabel('Usuario')).height,
+      tester.getSize(find.bySemanticsLabel('Usuario o celular')).height,
       greaterThanOrEqualTo(48),
     );
   });

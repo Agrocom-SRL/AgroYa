@@ -51,6 +51,10 @@ enum MotivoFalloAcceso {
 
   /// `429`: demasiados intentos; ver `AccesoProveedorExcepcion.esperaSegundos`.
   demasiadosIntentos,
+
+  /// `422 token_de_verificacion_invalido` o `verificacion_de_telefono_requerida`:
+  /// hay que verificar el celular de nuevo (ADR 0071).
+  verificacionDeTelefono,
 }
 
 class AccesoProveedorExcepcion implements Exception {
@@ -94,7 +98,12 @@ class DatosPersona {
     required this.aceptacion,
     this.razonSocial,
     this.documentoFiscal,
+    this.tokenDeVerificacion,
   });
+
+  /// `token_de_verificacion` de la verificación del celular por WhatsApp
+  /// (ADR 0071); solo vive en memoria.
+  final String? tokenDeVerificacion;
 
   final String nombres;
   final String apellidos;

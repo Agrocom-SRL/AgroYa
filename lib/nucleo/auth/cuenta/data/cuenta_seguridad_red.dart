@@ -139,6 +139,63 @@ class CuentaSeguridadRed implements CuentaSeguridadRepositorio {
   }
 
   @override
+  Future<VerificacionIniciada> iniciarVerificacionRegistro(
+    String telefono,
+  ) async => _iniciada(
+    await _llamar(
+      () => _api.post(
+        '/api/registro/telefono',
+        data: {'telefono': telefono.trim()},
+      ),
+    ),
+  );
+
+  @override
+  Future<ConsultaVerificacion> consultarVerificacionRegistro(String id) =>
+      _consultar('/api/registro/telefono/$id');
+
+  @override
+  Future<VerificacionIniciada> iniciarVerificacionCuenta() async => _iniciada(
+    await _llamar(
+      () => _api.post('/api/cuenta/telefono/verificacion/whatsapp'),
+    ),
+  );
+
+  @override
+  Future<ConsultaVerificacion> consultarVerificacionCuenta(String id) =>
+      _consultar('/api/cuenta/telefono/verificacion/whatsapp/$id');
+
+  Future<ConsultaVerificacion> _consultar(String ruta) async {
+    final Map<String, dynamic> c;
+    try {
+      c = await _llamar(() => _api.get(ruta));
+    } on CuentaVerificacionInexistente {
+      return const ConsultaVerificacion(EstadoVerificacion.vencida);
+    }
+    final token = c['token_de_verificacion'];
+    return ConsultaVerificacion(switch (c['estado']) {
+      'verificada' => EstadoVerificacion.verificada,
+      'vencida' => EstadoVerificacion.vencida,
+      _ => EstadoVerificacion.pendiente,
+    }, token: token is String && token.isNotEmpty ? token : null);
+  }
+
+  static VerificacionIniciada _iniciada(Map<String, dynamic> c) {
+    final expira = DateTime.tryParse('${c['expira_en']}');
+    if (c['verificacion_id'] == null || c['codigo'] == null || expira == null) {
+      throw const CuentaErrorDesconocido();
+    }
+    return VerificacionIniciada(
+      verificacionId: '${c['verificacion_id']}',
+      codigo: '${c['codigo']}',
+      texto: '${c['texto'] ?? ''}',
+      enlaceWhatsapp: '${c['enlace_whatsapp'] ?? ''}',
+      numeroEmpresa: '${c['numero_empresa'] ?? ''}',
+      expiraEn: expira,
+    );
+  }
+
+  @override
   Future<PerfilSeguridad> perfil() async {
     final c = await _llamar(() => _api.get('/api/auth/sesion'));
     return _perfilDe(c);
@@ -272,6 +329,8 @@ class CuentaSeguridadRed implements CuentaSeguridadRepositorio {
     switch (e.codigo) {
       case 401:
         return const CuentaSesionVencida();
+      case 404:
+        return const CuentaVerificacionInexistente();
       case 403 when codigo == 'cuenta_en_eliminacion':
         return const CuentaEnEliminacion();
       case 409 when codigo == 'telefono_ya_verificado':

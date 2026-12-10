@@ -16,6 +16,7 @@ import 'package:agroya/cliente/chat/data/chat_demo.dart';
 import 'package:agroya/cliente/ofertas/data/ofertas_demo.dart';
 import 'package:agroya/cliente/solicitudes/data/solicitudes_demo.dart';
 import 'package:agroya/cliente/solicitar/data/solicitud_demo.dart';
+import 'package:agroya/nucleo/auth/cuenta/data/cuenta_seguridad_demo.dart';
 import 'package:agroya/nucleo/marketplace/foto_perfil/foto_perfil_repositorio.dart';
 import 'package:agroya/cliente/solicitar/domain/fotos_terreno_repositorio.dart';
 import 'package:agroya/nucleo/notificaciones/push/dispositivos_push_repositorio.dart';
@@ -108,6 +109,8 @@ DependenciasCliente dependenciasDePrueba({
         ),
     inicio: inicio ?? InicioClienteDemo(almacen, latencia: Duration.zero),
     notaAcceso: notaAcceso,
+    // Celular ya verificado: sin el recordatorio de verificar que tapa la UI.
+    seguridad: CuentaSeguridadDemo(telefonoVerificado: true),
     fotoPerfil: FotoPerfilDemo(),
     fotosTerreno: FotosTerrenoDemo(),
     preparadorFoto: preparadorDePrueba(),
