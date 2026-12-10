@@ -2,6 +2,7 @@
 // fallo de uno, validación de tamaño y formato, anular, y el reemplazo
 // pendiente con la versión vigente visible.
 
+import 'dart:io' show Platform;
 import 'dart:typed_data';
 
 import 'package:agroya/l10n/app_localizations.dart';
@@ -17,6 +18,8 @@ import 'package:agroya/operador/cuenta/presentation/versiones_pantalla.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+final bool _conGoldens = Platform.isMacOS;
 
 ArchivoPorSubir _a(String nombre, [int bytes = 10]) =>
     ArchivoPorSubir(nombre: nombre, bytes: Uint8List(bytes));
@@ -218,7 +221,7 @@ void main() {
         find.byType(MaterialApp),
         matchesGoldenFile('goldens/versiones_reemplazo_pendiente.png'),
       );
-    });
+    }, skip: !_conGoldens);
 
     testWidgets('elegir varios archivos: uno falla y se reintenta con '
         '«Vuelve a intentarlo» sin tocar el resto', (tester) async {
