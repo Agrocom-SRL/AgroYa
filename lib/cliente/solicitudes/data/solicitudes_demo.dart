@@ -29,10 +29,17 @@ class SolicitudesDemo implements SolicitudesRepositorio {
   /// solicitud que ya tiene operador.
   Solicitud _conFoto(Solicitud s) {
     final nombre = s.nombreProveedor;
+    final conAcciones = s.copiarCon(
+      // Como el servidor: solo una cancelada que aún no se republicó.
+      acciones: AccionesSolicitud(
+        puedeRepublicar:
+            s.estado == EstadoSolicitud.cancelada && s.republicadaEnId == null,
+      ),
+    );
     if (fotoOperador == null || nombre == null || !s.estado.conOperador) {
-      return s;
+      return conAcciones;
     }
-    return s.copiarCon(fotoProveedorUrl: fotoOperador!(nombre));
+    return conAcciones.copiarCon(fotoProveedorUrl: fotoOperador!(nombre));
   }
 
   @override
@@ -172,5 +179,54 @@ class SolicitudesDemo implements SolicitudesRepositorio {
         calificacion: const CalificacionDeSolicitud(puedeCalificar: true),
       ),
     );
+  }
+
+  @override
+  Future<Solicitud> republicar(String id, {bool publicar = true}) async {
+    await Future<void>.delayed(latencia);
+    _almacen.exigirRed();
+    final s = _almacen.porId(id);
+    if (s == null) {
+      throw const OperacionRechazada(
+        'No encontramos lo que buscas. Puede haber cambiado.',
+        codigo: 404,
+      );
+    }
+    if (s.estado != EstadoSolicitud.cancelada) {
+      throw const OperacionRechazada(
+        'Esta solicitud no se puede volver a publicar.',
+        codigo: 409,
+        motivo: 'estado_no_permite_republicar',
+      );
+    }
+    final ahora = _almacen.ahora;
+    final estado = publicar
+        ? EstadoSolicitud.abierta
+        : EstadoSolicitud.borrador;
+    final copia = _almacen.agregarSolicitud(
+      'republicar-$id',
+      Solicitud(
+        id: _almacen.nuevoId(),
+        lote: s.lote,
+        hectareas: s.hectareas,
+        cultivo: s.cultivo,
+        producto: s.producto,
+        tipoAplicacion: s.tipoAplicacion,
+        ventanaDesde: s.ventanaDesde,
+        ventanaHasta: s.ventanaHasta,
+        observaciones: s.observaciones,
+        accesos: s.accesos,
+        precioHaPropuesto: s.precioHaPropuesto,
+        montoEstimado: s.hectareas * s.precioHaPropuesto,
+        estado: estado,
+        publicadaEn: publicar ? ahora : null,
+        venceEn: publicar ? ahora.add(const Duration(days: 7)) : null,
+        historial: [CambioEstado(estado: estado, momento: ahora)],
+        ofertasVigentes: 0,
+        republicadaDeId: id,
+      ),
+    );
+    _almacen.reemplazar(s.copiarCon(republicadaEnId: copia.id));
+    return copia;
   }
 }

@@ -23,8 +23,10 @@ import '../../problema/domain/problema_repositorio.dart';
 import '../../problema/presentation/reportar_problema_pantalla.dart';
 import '../../seguimiento/presentation/seguimiento_pantalla.dart';
 import '../domain/destino_cliente.dart';
+import 'abrir_solicitud.dart';
 import '../domain/solicitud.dart';
 import '../domain/solicitudes_repositorio.dart';
+import 'republicar_solicitud.dart';
 import 'solicitud_detalle_cubit.dart';
 
 /// Detalle de una solicitud: en qué está, qué se pidió, el operador elegido y
@@ -183,6 +185,29 @@ class _Contenido extends StatelessWidget {
     if (motivo != null) await cubit.cancelar(motivo);
   }
 
+  /// Confirma y vuelve a publicar la cancelada: el servidor crea una
+  /// solicitud nueva y la app abre esa.
+  Future<void> _republicar(BuildContext context) async {
+    final cubit = context.read<SolicitudDetalleCubit>();
+    final navegador = Navigator.of(context);
+    if (!await confirmarRepublicar(context)) return;
+    final nueva = await cubit.republicar();
+    if (nueva == null || !navegador.mounted) return;
+    await navegador.pushReplacement(
+      MaterialPageRoute<void>(
+        builder: (_) =>
+            pantallaDeSolicitudPorDestino(pantallaDeSolicitud(nueva), nueva.id),
+      ),
+    );
+  }
+
+  /// Calificar es la acción principal de una solicitud terminada o
+  /// rescindida mientras el servidor lo permita.
+  bool _ofreceCalificar(Solicitud s) =>
+      s.calificacion.puedeCalificar &&
+      s.puntajeDelCliente == null &&
+      estado.problema == null;
+
   /// El mapa del lote a pantalla completa, con zoom y recentrado.
   void _verMapa(BuildContext context, Solicitud s) =>
       MapaExpandibleCampo.abrir(context, lotes: [s.lote], seleccionado: s.lote);
@@ -218,15 +243,25 @@ class _Contenido extends StatelessWidget {
           onPressed: () => _seguir(context, s),
         );
       case EstadoSolicitud.finalizada || EstadoSolicitud.cancelada:
-        if (s.calificacion.puedeCalificar &&
-            s.puntajeDelCliente == null &&
-            estado.problema == null) {
+        if (_ofreceCalificar(s)) {
           return BotonPrimarioCampo(
             anchoCompleto: true,
             key: const ValueKey('calificar'),
             texto: l10n.solicitudesCalificarOperador,
             icono: Icons.star_rounded,
             onPressed: () => _calificar(context, s),
+          );
+        }
+        // Una cancelada que el servidor deja volver a publicar.
+        if (s.acciones.puedeRepublicar) {
+          return BotonPrimarioCampo(
+            anchoCompleto: true,
+            key: const ValueKey('republicar'),
+            texto: l10n.republicarBoton,
+            icono: Icons.refresh_rounded,
+            enviando: estado.enCurso,
+            textoEnviando: l10n.republicarPublicando,
+            onPressed: () => _republicar(context),
           );
         }
         return null;
@@ -353,6 +388,15 @@ class _Contenido extends StatelessWidget {
               ),
         style: secundario,
       ),
+      if (s.republicadaDeId != null)
+        Padding(
+          padding: const EdgeInsets.only(top: EspaciadoCampo.xs),
+          child: Text(
+            l10n.republicadaDesde(s.republicadaDeId!),
+            key: const ValueKey('republicada-desde'),
+            style: secundario,
+          ),
+        ),
       const SizedBox(height: EspaciadoCampo.l),
       GrupoStatsCampo(
         children: [
@@ -408,10 +452,11 @@ class _Contenido extends StatelessWidget {
             icono: estado.fallo == FalloAccion.sinConexion
                 ? Icons.wifi_off_rounded
                 : null,
-            mensaje: estado.fallo == FalloAccion.sinConexion
-                ? l10n.solicitudesSinConexionGuardoCambio
-                : (estado.mensajeFallo ??
-                      l10n.solicitudesPudimosCompletarOperacion),
+            mensaje: textoDeFalloAccion(
+              l10n,
+              estado.fallo!,
+              estado.mensajeFallo,
+            ),
           ),
         ),
       ],
@@ -450,6 +495,28 @@ class _Contenido extends StatelessWidget {
               : l10n.solicitudesCancelasteEstaSolicitudPuedes2(
                   s.motivoCancelacion!,
                 ),
+        ),
+      ],
+      if (s.estado == EstadoSolicitud.cancelada &&
+          s.republicadaEnId != null) ...[
+        const SizedBox(height: EspaciadoCampo.s),
+        Text(
+          l10n.republicadaEn(s.republicadaEnId!),
+          key: const ValueKey('republicada-en'),
+          style: secundario,
+        ),
+      ],
+      // Si calificar es la acción principal, volver a publicar va aparte.
+      if (s.acciones.puedeRepublicar && _ofreceCalificar(s)) ...[
+        const SizedBox(height: EspaciadoCampo.m),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: BotonSecundarioCampo(
+            key: const ValueKey('republicar-secundario'),
+            texto: l10n.republicarBoton,
+            icono: Icons.refresh_rounded,
+            onPressed: estado.enCurso ? null : () => _republicar(context),
+          ),
         ),
       ],
       if (problema != null) ...[

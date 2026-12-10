@@ -13215,6 +13215,72 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Guardar fotos'**
   String get registroOperadorGuardarFotos;
+
+  /// No description provided for @republicarBoton.
+  ///
+  /// In es, this message translates to:
+  /// **'Volver a publicar'**
+  String get republicarBoton;
+
+  /// No description provided for @republicarPublicando.
+  ///
+  /// In es, this message translates to:
+  /// **'Publicando…'**
+  String get republicarPublicando;
+
+  /// No description provided for @republicarTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Volver a publicar esta solicitud?'**
+  String get republicarTitulo;
+
+  /// No description provided for @republicarExplicacion.
+  ///
+  /// In es, this message translates to:
+  /// **'Usaremos los mismos datos: el terreno, las hectáreas, el producto y el precio. Se publica como una solicitud nueva y la cancelada queda como está. Después podrás revisarla y, mientras no se adjudique, editarla.'**
+  String get republicarExplicacion;
+
+  /// No description provided for @republicarConfirmar.
+  ///
+  /// In es, this message translates to:
+  /// **'Publicar de nuevo'**
+  String get republicarConfirmar;
+
+  /// No description provided for @republicadaDesde.
+  ///
+  /// In es, this message translates to:
+  /// **'Republicada desde la solicitud #{id}'**
+  String republicadaDesde(String id);
+
+  /// No description provided for @republicadaEn.
+  ///
+  /// In es, this message translates to:
+  /// **'Ya la volviste a publicar como la solicitud #{id}.'**
+  String republicadaEn(String id);
+
+  /// No description provided for @republicarErrorNoPermitido.
+  ///
+  /// In es, this message translates to:
+  /// **'Esta solicitud ya no se puede volver a publicar. Actualiza la pantalla para ver cómo está.'**
+  String get republicarErrorNoPermitido;
+
+  /// No description provided for @republicarErrorNoEncontrada.
+  ///
+  /// In es, this message translates to:
+  /// **'No encontramos esta solicitud. Puede haber cambiado.'**
+  String get republicarErrorNoEncontrada;
+
+  /// No description provided for @republicarErrorCuentaNoAprobada.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu cuenta todavía no está aprobada, así que no puedes publicar. Completa la verificación y vuelve a intentarlo.'**
+  String get republicarErrorCuentaNoAprobada;
+
+  /// No description provided for @republicarErrorRegla.
+  ///
+  /// In es, this message translates to:
+  /// **'No pudimos publicarla: {motivo}. Corrígelo y vuelve a intentarlo; no se creará otra copia.'**
+  String republicarErrorRegla(String motivo);
 }
 
 class _AppLocalizationsDelegate

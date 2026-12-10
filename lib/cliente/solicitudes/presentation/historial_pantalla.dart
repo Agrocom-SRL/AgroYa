@@ -16,6 +16,7 @@ import '../domain/solicitudes_repositorio.dart';
 import 'historial_cubit.dart';
 import '../../calificar/presentation/calificar_pantalla.dart';
 import '../../seguimiento/presentation/seguimiento_pantalla.dart';
+import 'republicar_solicitud.dart';
 import 'solicitud_detalle_pantalla.dart';
 import 'tarjeta_solicitud.dart';
 
@@ -276,6 +277,9 @@ class _Lista extends StatelessWidget {
                     : SolicitudDetallePantalla(solicitudId: s.id),
               ),
             ),
+            onRepublicar: s.acciones.puedeRepublicar
+                ? () => republicarDesdeLista(context, s, cubit.refrescar)
+                : null,
             onCalificar: s.calificacion.puedeCalificar
                 ? () async {
                     await abrirCalificar(context, s);

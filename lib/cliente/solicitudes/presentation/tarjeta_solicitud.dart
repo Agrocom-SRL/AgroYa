@@ -25,6 +25,7 @@ class TarjetaSolicitud extends StatelessWidget {
     required this.solicitud,
     this.onTap,
     this.onCalificar,
+    this.onRepublicar,
     super.key,
   });
 
@@ -34,6 +35,10 @@ class TarjetaSolicitud extends StatelessWidget {
   /// «Calificar» como acción principal de la tarjeta. Solo se ofrece cuando
   /// el servidor dice que se puede calificar (`calificacion`).
   final VoidCallback? onCalificar;
+
+  /// «Volver a publicar» en la tarjeta de una cancelada. Solo se ofrece
+  /// cuando el servidor lo permite (`acciones.puede_republicar`).
+  final VoidCallback? onRepublicar;
 
   @override
   Widget build(BuildContext context) {
@@ -53,6 +58,8 @@ class TarjetaSolicitud extends StatelessWidget {
         onCalificar != null &&
         s.calificacion.puedeCalificar &&
         !s.calificacion.yaCalifico;
+
+    final ofreceRepublicar = onRepublicar != null && s.acciones.puedeRepublicar;
 
     final Widget cifras = GrupoStatsCampo(
       children: [
@@ -119,6 +126,22 @@ class TarjetaSolicitud extends StatelessWidget {
                   etiqueta: l10n.solicitudesCalificasteEstrellas(
                     s.puntajeDelCliente!,
                   ),
+                ),
+              ],
+            )
+          : ofreceRepublicar
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                cifras,
+                const SizedBox(height: EspaciadoCampo.m),
+                BotonSecundarioCampo(
+                  key: const ValueKey('tarjeta-republicar'),
+                  texto: l10n.republicarBoton,
+                  icono: Icons.refresh_rounded,
+                  anchoCompleto: true,
+                  onPressed: onRepublicar,
                 ),
               ],
             )

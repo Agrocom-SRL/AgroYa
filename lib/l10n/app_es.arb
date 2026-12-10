@@ -2530,5 +2530,19 @@
   "datoNoEditable": "No editable",
   "registroOperadorAgregarDespues": "Agregar después",
   "registroOperadorGuardarDron": "Guardar dron",
-  "registroOperadorGuardarFotos": "Guardar fotos"
+  "registroOperadorGuardarFotos": "Guardar fotos",
+  "republicarBoton": "Volver a publicar",
+  "republicarPublicando": "Publicando…",
+  "republicarTitulo": "¿Volver a publicar esta solicitud?",
+  "republicarExplicacion": "Usaremos los mismos datos: el terreno, las hectáreas, el producto y el precio. Se publica como una solicitud nueva y la cancelada queda como está. Después podrás revisarla y, mientras no se adjudique, editarla.",
+  "republicarConfirmar": "Publicar de nuevo",
+  "republicadaDesde": "Republicada desde la solicitud #{id}",
+  "@republicadaDesde": {"placeholders": {"id": {"type": "String"}}},
+  "republicadaEn": "Ya la volviste a publicar como la solicitud #{id}.",
+  "@republicadaEn": {"placeholders": {"id": {"type": "String"}}},
+  "republicarErrorNoPermitido": "Esta solicitud ya no se puede volver a publicar. Actualiza la pantalla para ver cómo está.",
+  "republicarErrorNoEncontrada": "No encontramos esta solicitud. Puede haber cambiado.",
+  "republicarErrorCuentaNoAprobada": "Tu cuenta todavía no está aprobada, así que no puedes publicar. Completa la verificación y vuelve a intentarlo.",
+  "republicarErrorRegla": "No pudimos publicarla: {motivo}. Corrígelo y vuelve a intentarlo; no se creará otra copia.",
+  "@republicarErrorRegla": {"placeholders": {"motivo": {"type": "String"}}}
 }
