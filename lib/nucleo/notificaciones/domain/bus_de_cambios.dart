@@ -69,6 +69,7 @@ class BusDeCambios {
   final _primerPlano = StreamController<void>.broadcast();
   final _bandeja = StreamController<void>.broadcast();
   final _avisosRetirados = StreamController<int>.broadcast();
+  final _cuentaActualizada = StreamController<void>.broadcast();
 
   /// Todos los cambios, de cualquier solicitud.
   Stream<CambioDeSolicitud> get cambios => _cambios.stream;
@@ -112,6 +113,14 @@ class BusDeCambios {
   /// solicitud, y la campana y la bandeja vuelven a leer por la API.
   Stream<int> get avisosRetirados => _avisosRetirados.stream;
 
+  /// `cuenta.actualizada`: el estado de la cuenta cambió (aprobación, espera,
+  /// documentos). No trae datos: quien lo recibe relee `mis-datos`.
+  Stream<void> get cuentaActualizada => _cuentaActualizada.stream;
+
+  void publicarCuentaActualizada() {
+    if (!_cuentaActualizada.isClosed) _cuentaActualizada.add(null);
+  }
+
   void publicarAvisosRetirados(int solicitudId) {
     if (!_avisosRetirados.isClosed) _avisosRetirados.add(solicitudId);
     avisarBandeja();
@@ -136,5 +145,6 @@ class BusDeCambios {
     unawaited(_primerPlano.close());
     unawaited(_bandeja.close());
     unawaited(_avisosRetirados.close());
+    unawaited(_cuentaActualizada.close());
   }
 }

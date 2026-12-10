@@ -10,6 +10,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../nucleo/api/api_client.dart';
 import '../../nucleo/envivo/data/fabrica_puente_socket.dart'
     show armarPuenteSocket;
+import '../cuenta/estado/data/mapeo_estado_cuenta.dart';
+import '../cuenta/estado/domain/estado_cuenta.dart';
 import '../../nucleo/envivo/domain/puente_socket.dart';
 import '../../nucleo/notificaciones/domain/bus_de_cambios.dart';
 import '../../nucleo/conectividad/data/conectividad_falsa.dart';
@@ -149,6 +151,7 @@ class DependenciasCliente {
     this.contrasena,
     this.datosPersonales,
     this.misDatos,
+    this.estadoCuenta,
     this.soporte,
     this.trabajo,
     this.reclamos,
@@ -257,6 +260,7 @@ class DependenciasCliente {
         latencia: latencia ?? const Duration(milliseconds: 300),
       ),
       misDatos: MisDatosClienteDemo(),
+      estadoCuenta: const EstadoCuentaDemo(enEspera: false),
       datosPersonales: DatosPersonalesDemo(
         const DatosPersonales(
           nombre: DatosDemo.clienteNombre,
@@ -364,6 +368,9 @@ class DependenciasCliente {
       reclamos: ReclamosRed(marketplace),
       moderacion: ModeracionRed(marketplace),
       misDatos: MisDatosClienteRed(http),
+      estadoCuenta: EstadoCuentaRed(
+        () => http.obtener('/api/cuenta/mis-datos'),
+      ),
       datosPersonales: const DatosPersonalesRed(),
       notaAcceso: notaAcceso,
       sesionExpirada: expiracion.stream,
@@ -455,6 +462,9 @@ class DependenciasCliente {
   /// ofrece la fila.
   final MisDatosClienteRepositorio? misDatos;
 
+  /// Estado de la cuenta que dicta el servidor (cuenta en espera, ADR 0040).
+  final EstadoCuentaRepositorio? estadoCuenta;
+
   /// Seguridad de la cuenta: recuperar el acceso, contraseña, teléfono y
   /// eliminar la cuenta (códigos por WhatsApp, SMS o correo).
   final CuentaSeguridadRepositorio seguridad;
@@ -535,6 +545,8 @@ class DependenciasCliente {
         RepositoryProvider<ReclamosRepositorio>.value(value: reclamos!),
       if (moderacion != null)
         RepositoryProvider<ModeracionRepositorio>.value(value: moderacion!),
+      if (estadoCuenta != null)
+        RepositoryProvider<EstadoCuentaRepositorio>.value(value: estadoCuenta!),
       if (misDatos != null)
         RepositoryProvider<MisDatosClienteRepositorio>.value(value: misDatos!),
       if (datosPersonales != null)

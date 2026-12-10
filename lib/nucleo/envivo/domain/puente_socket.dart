@@ -118,6 +118,10 @@ class PuenteSocket {
       if (e.datos['mensaje'] is Map) _mensajes.add(e.datos);
       return;
     }
+    if (e.evento == 'cuenta.actualizada') {
+      _bus.publicarCuentaActualizada();
+      return;
+    }
     if (e.evento == 'avisos.retirados') {
       final id = e.datos['solicitud_id'];
       if (id is int) _bus.publicarAvisosRetirados(id);

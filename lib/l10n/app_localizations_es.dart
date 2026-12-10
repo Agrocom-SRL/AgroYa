@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -2053,6 +2054,40 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get inicioCuentaIrAPerfil => 'Ir a mi perfil';
+
+  @override
+  String get cuentaEsperaTitulo => 'Tu cuenta está en espera';
+
+  @override
+  String get cuentaEsperaCliente =>
+      'Puedes usar la app, pero no publicar solicitudes nuevas hasta que completes tus documentos. Tus solicitudes en curso siguen igual.';
+
+  @override
+  String get cuentaEsperaOperador =>
+      'Puedes usar la app, pero no recibes solicitudes nuevas hasta que completes tus documentos. Tus trabajos en curso siguen igual.';
+
+  @override
+  String cuentaEsperaMotivo(String motivo) {
+    return 'Motivo: $motivo';
+  }
+
+  @override
+  String cuentaDocumentosFaltan(String documentos) {
+    return 'Te falta subir: $documentos.';
+  }
+
+  @override
+  String get cuentaDocumentosSelfie => 'tu selfie';
+
+  @override
+  String get cuentaDocumentosIdentidad => 'tu documento de identidad';
+
+  @override
+  String get cuentaDocumentosSubir => 'Subir documentos';
+
+  @override
+  String get cuentaEsperaPublicarMotivo =>
+      'No puedes publicar mientras tu cuenta esté en espera. Sube tus documentos para seguir.';
 
   @override
   String get inicioCuentaSuspendida =>

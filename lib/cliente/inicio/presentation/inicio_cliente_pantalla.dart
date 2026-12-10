@@ -22,6 +22,10 @@ import '../../seguimiento/presentation/seguimiento_pantalla.dart';
 import '../../solicitudes/domain/solicitud.dart';
 import '../../solicitudes/presentation/solicitud_detalle_pantalla.dart';
 import '../../verificacion/presentation/boton_verificar_identidad.dart';
+import '../../verificacion/presentation/verificacion_pantalla.dart';
+import '../../cuenta/estado/domain/estado_cuenta.dart';
+import '../../cuenta/estado/presentation/aviso_cuenta_en_espera.dart';
+import '../../cuenta/estado/presentation/estado_cuenta_cubit.dart';
 import '../domain/inicio_cliente_repositorio.dart';
 import '../domain/reglas_inicio_cliente.dart';
 import 'inicio_cliente_cubit.dart';
@@ -45,10 +49,15 @@ class InicioClientePantalla extends StatelessWidget {
     this.alVerLotes,
     this.alVerCampo,
     this.alVerPerfil,
+    this.estadoCuenta,
     super.key,
   });
 
   final VoidCallback alSolicitar;
+
+  /// Lo que el servidor dice de la cuenta (en espera, documentos); nulo en
+  /// pruebas mínimas.
+  final EstadoCuentaCubit? estadoCuenta;
 
   /// Abre la pestaña de perfil (toque en el avatar).
   final VoidCallback? alVerPerfil;
@@ -116,11 +125,23 @@ class InicioClientePantalla extends StatelessWidget {
                 ),
               ),
             ),
-            _Pie(
-              cuenta: cuenta,
-              alSolicitar: alSolicitar,
-              alVerPerfil: alVerPerfil,
-            ),
+            if (estadoCuenta == null)
+              _Pie(
+                cuenta: cuenta,
+                alSolicitar: alSolicitar,
+                alVerPerfil: alVerPerfil,
+              )
+            else
+              BlocBuilder<EstadoCuentaCubit, EstadoCuenta>(
+                bloc: estadoCuenta,
+                builder: (context, servidor) => _Pie(
+                  cuenta: cuenta,
+                  servidor: servidor,
+                  alVolver: estadoCuenta!.cargar,
+                  alSolicitar: alSolicitar,
+                  alVerPerfil: alVerPerfil,
+                ),
+              ),
           ],
         );
       },
@@ -172,7 +193,13 @@ class _Pie extends StatelessWidget {
     required this.cuenta,
     required this.alSolicitar,
     this.alVerPerfil,
+    this.servidor = EstadoCuenta.sinDato,
+    this.alVolver,
   });
+
+  /// Lo que dicta el servidor en `permisos` (cuenta en espera, ADR 0040).
+  final EstadoCuenta servidor;
+  final VoidCallback? alVolver;
 
   final EstadoCuentaCliente cuenta;
   final VoidCallback alSolicitar;
@@ -187,6 +214,11 @@ class _Pie extends StatelessWidget {
       EstadoCuentaCliente.rechazado => l10n.inicioCuentaRechazada,
       EstadoCuentaCliente.suspendido => l10n.inicioCuentaSuspendida,
     };
+    // La cuenta aprobada pero en espera o con documentos por subir: el aviso
+    // lleva el acceso directo a subirlos. La cuenta sin aprobar ya tiene el
+    // suyo (arriba) y no se repite.
+    final avisoEspera = aviso == null && servidor.conAviso;
+    final bloqueada = !cuenta.aprobada || !servidor.puedePublicar;
     return LayoutBuilder(
       builder: (context, c) {
         final margen = _margen(c.maxWidth);
@@ -201,6 +233,25 @@ class _Pie extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              if (avisoEspera) ...[
+                AvisoCuentaEnEspera(
+                  estado: servidor,
+                  paraOperador: false,
+                  accion: servidor.faltanDocumentos
+                      ? _AccesoSubirDocumentos(alVolver: alVolver)
+                      : null,
+                ),
+                if (servidor.enEspera)
+                  Padding(
+                    padding: const EdgeInsets.only(top: EspaciadoCampo.s),
+                    child: Text(
+                      l10n.cuentaEsperaPublicarMotivo,
+                      key: const Key('inicio-publicar-bloqueado-motivo'),
+                      style: TipografiaCampo.etiquetaCampo,
+                    ),
+                  ),
+                const SizedBox(height: EspaciadoCampo.s),
+              ],
               if (aviso != null) ...[
                 AvisoMarketplace(
                   key: const ValueKey('inicio-aviso-cuenta'),
@@ -238,7 +289,7 @@ class _Pie extends StatelessWidget {
                 texto: l10n.inicioPublicarSolicitud,
                 icono: Icons.add_rounded,
                 anchoCompleto: true,
-                onPressed: cuenta.aprobada ? alSolicitar : null,
+                onPressed: bloqueada ? null : alSolicitar,
               ),
             ],
           ),
@@ -1076,6 +1127,38 @@ class _Fallo extends StatelessWidget {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// «Subir documentos»: abre la verificación de identidad del cliente y, al
+/// volver, relee el estado de la cuenta.
+class _AccesoSubirDocumentos extends StatelessWidget {
+  const _AccesoSubirDocumentos({this.alVolver});
+
+  final VoidCallback? alVolver;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!BotonVerificarIdentidad.disponible(context)) {
+      return const SizedBox.shrink();
+    }
+    final l10n = AppLocalizations.of(context);
+    return Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: TextButton(
+        key: const Key('inicio-subir-documentos'),
+        onPressed: () => abrirVerificacion(context, alVolver: alVolver),
+        style: TextButton.styleFrom(
+          foregroundColor: context.paleta.acentoTexto,
+          minimumSize: const Size(
+            ObjetivoTactilCampo.minimo,
+            ObjetivoTactilCampo.minimo,
+          ),
+          textStyle: TipografiaCampo.etiquetaCampo,
+        ),
+        child: Text(l10n.cuentaDocumentosSubir),
       ),
     );
   }

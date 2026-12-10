@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:agroya/cliente/cuenta/estado/domain/estado_cuenta.dart';
+import 'package:agroya/cliente/cuenta/estado/presentation/estado_cuenta_cubit.dart';
 import 'package:agroya/nucleo/envivo/domain/puente_socket.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -142,6 +144,10 @@ class _ShellClienteState extends State<ShellCliente> {
   StreamSubscription<void>? _bandejaCambio;
   PuenteSocket? _socket;
 
+  /// El estado de la cuenta que dicta el servidor; se relee con
+  /// `cuenta.actualizada`. Sin repositorio (pruebas mínimas) no existe.
+  EstadoCuentaCubit? _estadoCuenta;
+
   @override
   void initState() {
     super.initState();
@@ -150,6 +156,15 @@ class _ShellClienteState extends State<ShellCliente> {
     unawaited(context.read<RegistroPush?>()?.alIniciarSesion());
     // Canal en vivo (si hay configuración): avisa cambios por el bus.
     _socket = context.read<PuenteSocket?>();
+    final repoCuenta = context.read<EstadoCuentaRepositorio?>();
+    if (repoCuenta != null) {
+      final bus = context.read<BusDeCambios?>();
+      _estadoCuenta = EstadoCuentaCubit(
+        repoCuenta,
+        alActualizar: bus?.cuentaActualizada,
+        alVolverAPrimerPlano: bus?.alVolverAPrimerPlano,
+      )..cargar();
+    }
     unawaited(_socket?.iniciar());
     final avisos = context.read<AvisosDeLaCuenta?>();
     final presentador = avisos?.presentador;
@@ -173,6 +188,7 @@ class _ShellClienteState extends State<ShellCliente> {
 
   @override
   void dispose() {
+    unawaited(_estadoCuenta?.close());
     unawaited(_socket?.detener());
     unawaited(_bandejaCambio?.cancel());
     unawaited(_alertas?.close());
@@ -268,6 +284,7 @@ class _ShellClienteState extends State<ShellCliente> {
               alVerLotes: () => setState(() => _indice = 1),
               alVerCampo: _verPropiedad,
               alVerPerfil: () => setState(() => _indice = 3),
+              estadoCuenta: _estadoCuenta,
             ),
           ),
           1 => PropiedadesPantalla(

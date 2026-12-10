@@ -1,6 +1,7 @@
 // Dobles de prueba del flavor cliente: repositorios controlables y una app
 // armada con datos demo de reloj fijo, para tests de widget y goldens.
 
+import 'package:agroya/cliente/cuenta/estado/domain/estado_cuenta.dart';
 import 'dart:async';
 
 import 'package:agroya/cliente/acceso/data/acceso_demo.dart';
@@ -89,6 +90,7 @@ DependenciasCliente dependenciasDePrueba({
   AccesoRepositorio? acceso,
   InicioClienteRepositorio? inicio,
   String? notaAcceso,
+  EstadoCuentaRepositorio? estadoCuenta,
 }) {
   final almacen = almacenFijo();
   return DependenciasCliente(
@@ -109,6 +111,7 @@ DependenciasCliente dependenciasDePrueba({
         ),
     inicio: inicio ?? InicioClienteDemo(almacen, latencia: Duration.zero),
     notaAcceso: notaAcceso,
+    estadoCuenta: estadoCuenta,
     // Celular ya verificado: sin el recordatorio de verificar que tapa la UI.
     seguridad: CuentaSeguridadDemo(telefonoVerificado: true),
     fotoPerfil: FotoPerfilDemo(),
