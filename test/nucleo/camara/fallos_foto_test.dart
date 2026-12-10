@@ -22,7 +22,6 @@ import 'package:agroya/operador/cuenta/domain/cuenta_proveedor.dart';
 import 'package:agroya/operador/cuenta/presentation/documentos_cubit.dart';
 import 'package:flutter/services.dart' show PlatformException;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:image_picker/image_picker.dart';
 
 import '../marketplace/dobles_foto.dart';
 
