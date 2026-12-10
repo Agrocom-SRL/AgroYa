@@ -4,8 +4,8 @@ import UIKit
 
 @main
 @objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
-  /// ¿El build trae clave de Google Maps? Sin ella, los mapas usan el
-  /// respaldo `flutter_map` (lo pregunta `ConfiguracionMapa`).
+  /// ¿El build trae clave de Google Maps? Sin ella no se inicializa el SDK
+  /// y los mapas no se dibujan (lo pregunta `ConfiguracionMapa`).
   private var conClaveGoogle = false
 
   override func application(

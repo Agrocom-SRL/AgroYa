@@ -26,8 +26,10 @@
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
 	<key>GMSApiKey</key>
 	<string>$(MAPS_API_KEY_IOS)</string>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>AgroYa usa tu ubicación solo mientras usas la app, cuando tocas «Usar mi ubicación», para centrar el mapa donde estás (y, en la app del operador, ver a qué distancia queda cada lote). Tu ubicación se usa solo en este teléfono: no se envía ni se guarda.</string>
+	<string>AgroYa usa tu ubicación solo mientras usas la app, cuando tocas «Usar mi ubicación», para centrar el mapa donde estás. Tu ubicación se usa solo en este teléfono (puede quedar guardada aquí la última posición conocida): no se envía a AgroYa ni a otras personas, y nunca se sigue en vivo ni en segundo plano.</string>
 	<key>NSFaceIDUsageDescription</key>
 	<string>AgroYa usa Face ID para desbloquear tu sesión en este teléfono si lo activas. La huella o el rostro no salen del teléfono: AgroYa nunca los recibe.</string>
 	<key>UIBackgroundModes</key>
