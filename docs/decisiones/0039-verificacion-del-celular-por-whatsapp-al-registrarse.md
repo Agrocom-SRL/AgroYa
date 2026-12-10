@@ -4,7 +4,7 @@
 
 ## Contexto
 
-Un teléfono único no prueba que quien se registra sea su dueño. Enviar un código por SMS o por la API de WhatsApp Business cuesta por mensaje. El ADR 0071 de `agroya-web` lo resuelve al revés: la persona envía el código por WhatsApp al número de la empresa y WhatsApp autentica al remitente, sin costo por mensaje. La app solo muestra el código, abre WhatsApp y sondea; el servidor decide.
+Un teléfono único no prueba que quien se registra sea su dueño. Enviar un código por SMS o por la API de WhatsApp Business cuesta por mensaje. El ADR 0071 de `agroya-web` lo resuelve al revés: la persona envía el código por WhatsApp al número de la empresa y WhatsApp autentica al remitente. Recibir ese mensaje no tiene costo para la empresa; la respuesta de confirmación que puede enviar el servidor es un mensaje de servicio que Meta cobra por encima de 1.000 al mes desde el 1/10/2026, y es opcional (ADR 0071 de `agroya-web`, «Enmienda 2026-12-10: costos»). La app no depende de esa respuesta: solo muestra el código, abre WhatsApp y sondea; el servidor decide. Para la persona, enviar el mensaje es un WhatsApp normal.
 
 ## Decisión
 
