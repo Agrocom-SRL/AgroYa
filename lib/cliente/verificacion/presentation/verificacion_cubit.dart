@@ -1,5 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../nucleo/documentos/versiones_archivo.dart';
 import '../../../nucleo/camara/diagnostico_foto.dart';
 import '../../../nucleo/camara/selector_imagen.dart';
 import '../../../nucleo/marketplace/dominio/falla.dart';
@@ -8,7 +9,17 @@ import '../domain/verificacion.dart';
 import '../domain/verificacion_repositorio.dart';
 
 /// Por qué no salió una captura (la persona canceló no es un aviso).
-enum AvisoCaptura { camaraNoDisponible, fotoMuyPesada, fotoNoProcesable }
+enum AvisoCaptura {
+  camaraNoDisponible,
+  fotoMuyPesada,
+  fotoNoProcesable,
+
+  /// El archivo elegido del dispositivo no pasa la validación local (solo
+  /// para dar un mensaje claro; el límite real lo pone el servidor).
+  archivoMuyPesado,
+  archivoNoAdmitido,
+  archivoVacio,
+}
 
 /// Un envío que falló. [mensaje] es el del servidor (por ejemplo, la selfie
 /// de hace más de 10 minutos); sin él, la pantalla dice qué hacer.
@@ -29,6 +40,7 @@ class VerificacionEstado {
     this.subiendo,
     this.fallo,
     this.aviso,
+    this.falloAnular,
   });
 
   final bool cargando;
@@ -43,6 +55,10 @@ class VerificacionEstado {
   final FalloEnvio? fallo;
   final AvisoCaptura? aviso;
 
+  /// No se pudo anular (el servidor no dejó porque ya la revisaron, por
+  /// ejemplo, o no hubo red).
+  final FalloEnvio? falloAnular;
+
   VerificacionEstado copiarCon({
     bool? cargando,
     bool? error,
@@ -51,6 +67,7 @@ class VerificacionEstado {
     TipoFotoVerificacion? Function()? subiendo,
     FalloEnvio? Function()? fallo,
     AvisoCaptura? Function()? aviso,
+    FalloEnvio? Function()? falloAnular,
   }) => VerificacionEstado(
     cargando: cargando ?? this.cargando,
     error: error ?? this.error,
@@ -59,6 +76,7 @@ class VerificacionEstado {
     subiendo: subiendo != null ? subiendo() : this.subiendo,
     fallo: fallo != null ? fallo() : this.fallo,
     aviso: aviso != null ? aviso() : this.aviso,
+    falloAnular: falloAnular != null ? falloAnular() : this.falloAnular,
   );
 }
 
@@ -75,12 +93,76 @@ class VerificacionCubit extends Cubit<VerificacionEstado> {
     this._repositorio,
     this._preparador, {
     DateTime Function()? reloj,
+    SelectorArchivos? selectorArchivos,
+    LimitesDocumento limites = const LimitesDocumento(),
   }) : _reloj = reloj ?? DateTime.now,
+       _selector = selectorArchivos,
+       _limites = limites,
        super(const VerificacionEstado());
 
   final VerificacionRepositorio _repositorio;
   final PreparadorFoto _preparador;
   final DateTime Function() _reloj;
+  final SelectorArchivos? _selector;
+  final LimitesDocumento _limites;
+
+  /// Peso máximo en MB que se le dice a la persona.
+  int get pesoMaximoMb => _limites.pesoMaximoMb;
+
+  /// Elige UN archivo del dispositivo para el documento (imagen o PDF; la
+  /// selfie siempre sale de la cámara). Valida peso y formato solo para dar un
+  /// mensaje claro. `null` si cancela o no pasa (queda un [AvisoCaptura]).
+  Future<CapturaVerificacion?> elegirArchivoDocumento() async {
+    final selector = _selector;
+    if (selector == null) return null;
+    final elegidos = await selector.elegirVarios(varios: false);
+    if (elegidos.isEmpty) return null;
+    final archivo = elegidos.first;
+    final problema = _limites.validar(archivo);
+    if (problema != null) {
+      _emitir(
+        state.copiarCon(
+          aviso: () => switch (problema) {
+            ProblemaArchivo.muyPesado => AvisoCaptura.archivoMuyPesado,
+            ProblemaArchivo.formatoNoAdmitido => AvisoCaptura.archivoNoAdmitido,
+            ProblemaArchivo.vacio => AvisoCaptura.archivoVacio,
+          },
+        ),
+      );
+      return null;
+    }
+    _emitir(state.copiarCon(aviso: () => null, fallo: () => null));
+    return CapturaVerificacion(
+      tipo: TipoFotoVerificacion.documentoIdentidad,
+      bytes: archivo.bytes,
+      capturadaEn: _reloj(),
+      nombreArchivo: archivo.nombre,
+    );
+  }
+
+  /// Anula una versión sin revisar (`acciones.puede_anular`); el servidor
+  /// decide si todavía se puede.
+  Future<void> anular(int versionId, TipoFotoVerificacion tipo) async {
+    _emitir(state.copiarCon(falloAnular: () => null));
+    try {
+      final v = await _repositorio.anular(versionId);
+      _emitir(state.copiarCon(verificacion: v));
+    } on SinConexion {
+      _emitir(
+        state.copiarCon(
+          falloAnular: () => FalloEnvio(tipo: tipo, sinRed: true),
+        ),
+      );
+    } on OperacionRechazada catch (e) {
+      _emitir(
+        state.copiarCon(
+          falloAnular: () => FalloEnvio(tipo: tipo, mensaje: _mensaje(e)),
+        ),
+      );
+    } on FallaMarketplace {
+      _emitir(state.copiarCon(falloAnular: () => FalloEnvio(tipo: tipo)));
+    }
+  }
 
   Future<void> cargar() async {
     emit(state.copiarCon(cargando: true, error: false, sinRed: false));
@@ -142,7 +224,9 @@ class VerificacionCubit extends Cubit<VerificacionEstado> {
   /// memoria: un fallo no la deja esperando un reintento.
   Future<void> enviar(CapturaVerificacion captura) async {
     final tipo = captura.tipo;
-    _emitir(state.copiarCon(subiendo: () => tipo, fallo: () => null));
+    // El fallo de la otra foto sigue a la vista: cada una es independiente.
+    final falloAjeno = state.fallo?.tipo == tipo ? null : state.fallo;
+    _emitir(state.copiarCon(subiendo: () => tipo, fallo: () => falloAjeno));
     try {
       final v = switch (tipo) {
         TipoFotoVerificacion.selfie => await _repositorio.subirSelfie(captura),

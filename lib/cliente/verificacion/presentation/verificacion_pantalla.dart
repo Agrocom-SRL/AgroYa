@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../l10n/app_localizations.dart';
+import '../../../nucleo/documentos/ui/fila_version.dart';
+import '../../../nucleo/documentos/versiones_archivo.dart';
 import '../../../nucleo/marketplace/foto_preparador.dart';
 import '../../../nucleo/marketplace/ui/marketplace_ui.dart';
 import '../../../nucleo/permisos/domain/permiso.dart';
@@ -50,6 +52,7 @@ class VerificacionPantalla extends StatelessWidget {
       create: (context) => VerificacionCubit(
         context.read<VerificacionRepositorio>(),
         context.read<PreparadorFoto>(),
+        selectorArchivos: context.read<SelectorArchivos>(),
       )..cargar(),
       child: const _Pagina(),
     );
@@ -132,6 +135,25 @@ Future<void> _capturar(BuildContext context, TipoFotoVerificacion tipo) async {
   }
 }
 
+/// Elige un archivo del dispositivo para el documento (imagen o PDF) y lo
+/// envía. La selfie nunca pasa por aquí: sale de la cámara.
+Future<void> _elegirArchivo(BuildContext context) async {
+  final cubit = context.read<VerificacionCubit>();
+  final captura = await cubit.elegirArchivoDocumento();
+  if (captura == null || !context.mounted) {
+    captura?.borrar();
+    return;
+  }
+  await enviarConCarga(
+    context,
+    () => cubit.enviar(captura),
+    mensaje: AppLocalizations.of(context).documentosSubiendo,
+  );
+  if (cubit.state.fallo == null && cubit.state.subiendo == null) {
+    HapticaCampo.confirmacion();
+  }
+}
+
 class _Pagina extends StatelessWidget {
   const _Pagina();
 
@@ -187,6 +209,11 @@ class _Cuerpo extends StatelessWidget {
       AvisoCaptura.camaraNoDisponible => l10n.documentosCamaraNoDisponible,
       AvisoCaptura.fotoMuyPesada => l10n.fotoMuyPesada,
       AvisoCaptura.fotoNoProcesable => l10n.fotoNoProcesable,
+      AvisoCaptura.archivoMuyPesado => l10n.versionesArchivoMuyPesado(
+        context.read<VerificacionCubit>().pesoMaximoMb,
+      ),
+      AvisoCaptura.archivoNoAdmitido => l10n.versionesFormatoNoAdmitido,
+      AvisoCaptura.archivoVacio => l10n.versionesArchivoVacio,
       null => null,
     };
     // La oficina la verificó en persona: se le pide completar lo que falta.
@@ -303,12 +330,15 @@ class _TarjetaFoto extends StatelessWidget {
     };
     // El servidor no admite fotos en una cuenta suspendida o dada de baja;
     // una foto aprobada no se pisa.
+    // Si el servidor informa el requisito, `puede_subir` manda: tras la
+    // aprobación admite un reemplazo pendiente de verificación (ADR 0043).
+    final requisito = verificacion.requisito(tipo);
     final puedeCapturar =
         verificacion.admiteFotos &&
         estado.subiendo == null &&
-        etapa != EtapaFoto.aprobada &&
-        etapa != EtapaFoto.subiendo;
-    return TarjetaDocumentoMarketplace(
+        etapa != EtapaFoto.subiendo &&
+        (requisito?.puedeSubir ?? etapa != EtapaFoto.aprobada);
+    final tarjeta = TarjetaDocumentoMarketplace(
       key: Key('verificacion-${tipo.codigo}'),
       icono: tipo.icono,
       nombre: nombre,
@@ -330,10 +360,131 @@ class _TarjetaFoto extends StatelessWidget {
               texto: tipo.accion(l10n, repetir: etapa != EtapaFoto.faltante),
             ),
     );
+    final versiones = requisito == null
+        ? null
+        : _VersionesRequisito(
+            requisito: requisito,
+            falloAnular: estado.falloAnular?.tipo == tipo
+                ? estado.falloAnular
+                : null,
+          );
+    // El documento también admite un PDF o una imagen del dispositivo; la
+    // selfie, no (se toma en el momento).
+    final archivo =
+        tipo == TipoFotoVerificacion.documentoIdentidad && puedeCapturar
+        ? Padding(
+            padding: const EdgeInsets.only(top: EspaciadoCampo.xs),
+            child: BotonSecundarioCampo(
+              key: Key('verificacion-${tipo.codigo}-archivo'),
+              anchoCompleto: true,
+              onPressed: () => _elegirArchivo(context),
+              icono: Icons.upload_file_rounded,
+              texto: l10n.verificacionAccionArchivo,
+            ),
+          )
+        : null;
+    if (versiones == null && archivo == null) return tarjeta;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [tarjeta, ?archivo, ?versiones],
+    );
   }
 
   String? _motivoRechazo(AppLocalizations l10n) {
     final m = verificacion.ultima(tipo)?.motivoRechazo;
     return m == null ? null : l10n.cuentaMotivo(m);
   }
+}
+
+/// Las versiones del requisito (ADR 0043): con un reemplazo en espera, la
+/// vigente y la «pendiente de verificación» a la vez; sin reemplazo, solo lo
+/// que el servidor deja anular. «Anular» solo donde `puede_anular` es cierto.
+class _VersionesRequisito extends StatelessWidget {
+  const _VersionesRequisito({required this.requisito, this.falloAnular});
+
+  final RequisitoVerificacion requisito;
+  final FalloEnvio? falloAnular;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final tipo = requisito.tipo;
+    final vigente = requisito.vigente;
+    final pendiente = requisito.reemplazoPendiente;
+    final actual = requisito.versionActual;
+    final filas = <Widget>[];
+    if (pendiente != null) {
+      if (vigente != null) {
+        filas.add(
+          FilaVersionDocumento(
+            clave: 'vigente-${tipo.codigo}',
+            version: vigente,
+            etiqueta: EtiquetaVersion(
+              texto: l10n.versionesVigente,
+              tono: TonoEstado.exito,
+              icono: Icons.verified_outlined,
+            ),
+          ),
+        );
+      }
+      filas.add(
+        FilaVersionDocumento(
+          clave: 'pendiente-${tipo.codigo}',
+          version: pendiente,
+          onAnular: _anular(context, pendiente),
+          etiqueta: EtiquetaVersion(
+            texto: l10n.versionesPendiente,
+            tono: TonoEstado.alerta,
+            icono: Icons.hourglass_top_rounded,
+          ),
+        ),
+      );
+      if (vigente != null) {
+        filas.add(AvisoMarketplace(mensaje: l10n.versionesVigenteSigue));
+      }
+    } else if (actual != null && actual.puedeAnular) {
+      filas.add(
+        FilaVersionDocumento(
+          clave: 'actual-${tipo.codigo}',
+          version: actual,
+          onAnular: _anular(context, actual),
+          etiqueta: etiquetaDeVersion(l10n, actual, vigente: actual.esVigente),
+        ),
+      );
+    }
+    if (filas.isEmpty) return const SizedBox.shrink();
+    final fallo = falloAnular;
+    return Padding(
+      padding: const EdgeInsets.only(top: EspaciadoCampo.s),
+      child: TarjetaPaginaCampo(
+        key: Key('verificacion-versiones-${tipo.codigo}'),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (var i = 0; i < filas.length; i++) ...[
+              if (i > 0) const SizedBox(height: EspaciadoCampo.s),
+              filas[i],
+            ],
+            if (fallo != null) ...[
+              const SizedBox(height: EspaciadoCampo.s),
+              Semantics(
+                liveRegion: true,
+                child: AvisoMarketplace(
+                  mensaje: fallo.sinRed
+                      ? l10n.cuentaSinRed
+                      : (fallo.mensaje ?? l10n.verificacionAnularError),
+                  tono: TonoAviso.error,
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  VoidCallback? _anular(BuildContext context, VersionDocumento v) =>
+      v.puedeAnular
+      ? () => context.read<VerificacionCubit>().anular(v.id, requisito.tipo)
+      : null;
 }

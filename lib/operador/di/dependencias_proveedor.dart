@@ -1,3 +1,4 @@
+import 'package:agroya/nucleo/documentos/selector_archivos_file_picker.dart';
 import 'package:agroya/nucleo/cuenta/estado/data/mapeo_estado_cuenta.dart';
 import 'package:agroya/nucleo/cuenta/estado/domain/estado_cuenta.dart';
 
@@ -43,6 +44,9 @@ import 'package:agroya/operador/acceso/domain/acceso_proveedor.dart';
 import 'package:agroya/operador/cuenta/data/cuenta_proveedor_demo.dart';
 import 'package:agroya/operador/cuenta/data/cuenta_proveedor_red.dart';
 import 'package:agroya/operador/cuenta/domain/cuenta_proveedor.dart';
+import 'package:agroya/operador/cuenta/data/versiones_documentos_demo.dart';
+import 'package:agroya/operador/cuenta/data/versiones_documentos_red.dart';
+import 'package:agroya/operador/cuenta/domain/versiones_documento.dart';
 import 'package:agroya/operador/demo/almacen_demo_proveedor.dart';
 import 'package:agroya/operador/dron/data/drones_demo.dart';
 import 'package:agroya/operador/dron/data/drones_red.dart';
@@ -72,6 +76,8 @@ class DependenciasProveedor {
     required this.preparadorFoto,
     required this.push,
     CuentaProveedorRepositorio? cuenta,
+    VersionesDocumentosRepositorio? versiones,
+    SelectorArchivos? selectorArchivos,
     GestorPermisos? permisos,
     CuentaSeguridadRepositorio? seguridad,
     LegalRepositorio? legal,
@@ -85,6 +91,8 @@ class DependenciasProveedor {
     this.moderacion,
     this.crearPuenteSocket,
   }) : cuenta = cuenta ?? CuentaProveedorDemo(),
+       versiones = versiones ?? VersionesDocumentosDemo(),
+       selectorArchivos = selectorArchivos ?? SelectorArchivosSistema(),
        permisos = permisos ?? GestorPermisosEnMemoria(),
        seguridad = seguridad ?? CuentaSeguridadDemo(),
        legal = legal ?? LegalDemo(),
@@ -160,6 +168,7 @@ class DependenciasProveedor {
     // push y los avisos se siguen viendo dentro de la app.
     fuentePush: FuenteTokenPushFirebase.segun(ConfigFirebase.operador),
     cuenta: CuentaProveedorRed(http),
+    versiones: VersionesDocumentosRed(http),
     permisos: GestorPermisosPlataforma(),
     seguridad: seguridad,
     legal: legal,
@@ -214,6 +223,10 @@ class DependenciasProveedor {
   /// Estado de aprobación, documentos y disponibilidad (ADR 0024).
   final CuentaProveedorRepositorio cuenta;
 
+  /// Documentos con versiones y selector de archivos (ADR 0043).
+  final VersionesDocumentosRepositorio versiones;
+  final SelectorArchivos selectorArchivos;
+
   /// Permisos del sistema con su explicación previa (ADR 0026).
   final GestorPermisos permisos;
 
@@ -235,6 +248,8 @@ class DependenciasProveedor {
     RepositoryProvider<FotoPerfilRepositorio>.value(value: fotoPerfil),
     RepositoryProvider<PreparadorFoto>.value(value: preparadorFoto),
     RepositoryProvider<CuentaProveedorRepositorio>.value(value: cuenta),
+    RepositoryProvider<VersionesDocumentosRepositorio>.value(value: versiones),
+    RepositoryProvider<SelectorArchivos>.value(value: selectorArchivos),
     RepositoryProvider<GestorPermisos>.value(value: permisos),
     RepositoryProvider<CuentaSeguridadRepositorio>.value(value: seguridad),
     RepositoryProvider<LegalRepositorio>.value(value: legal),

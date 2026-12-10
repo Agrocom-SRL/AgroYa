@@ -13372,6 +13372,18 @@ abstract class AppLocalizations {
   /// **'No pudimos enviar la foto. Tómala de nuevo.'**
   String get verificacionEnvioError;
 
+  /// No description provided for @verificacionAccionArchivo.
+  ///
+  /// In es, this message translates to:
+  /// **'Elegir una imagen o un PDF'**
+  String get verificacionAccionArchivo;
+
+  /// No description provided for @verificacionAnularError.
+  ///
+  /// In es, this message translates to:
+  /// **'No pudimos anular el archivo. Vuelve a intentarlo.'**
+  String get verificacionAnularError;
+
   /// No description provided for @preguntarPrecio.
   ///
   /// In es, this message translates to:
@@ -14385,6 +14397,162 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'los usuarios bloqueados'**
   String get bloqueadosQueNoCargo;
+
+  /// No description provided for @versionesTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Versiones de tus documentos'**
+  String get versionesTitulo;
+
+  /// No description provided for @versionesIntro.
+  ///
+  /// In es, this message translates to:
+  /// **'Sube uno o varios archivos. Antes de la aprobación puedes cambiarlos o anularlos; después, el nuevo archivo espera la verificación de la oficina y el actual sigue valiendo.'**
+  String get versionesIntro;
+
+  /// No description provided for @versionesVigente.
+  ///
+  /// In es, this message translates to:
+  /// **'Vigente'**
+  String get versionesVigente;
+
+  /// No description provided for @versionesPendiente.
+  ///
+  /// In es, this message translates to:
+  /// **'Pendiente de verificación'**
+  String get versionesPendiente;
+
+  /// No description provided for @versionesRechazado.
+  ///
+  /// In es, this message translates to:
+  /// **'Rechazado'**
+  String get versionesRechazado;
+
+  /// No description provided for @versionesSinRevisar.
+  ///
+  /// In es, this message translates to:
+  /// **'En revisión'**
+  String get versionesSinRevisar;
+
+  /// No description provided for @versionesVencido.
+  ///
+  /// In es, this message translates to:
+  /// **'Vencido'**
+  String get versionesVencido;
+
+  /// No description provided for @versionesSinSubir.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin subir'**
+  String get versionesSinSubir;
+
+  /// No description provided for @versionesVigenteSigue.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu documento vigente sigue siendo válido hasta que la oficina verifique el nuevo.'**
+  String get versionesVigenteSigue;
+
+  /// No description provided for @versionesTamano.
+  ///
+  /// In es, this message translates to:
+  /// **'{tamano} MB'**
+  String versionesTamano(String tamano);
+
+  /// No description provided for @versionesSubir.
+  ///
+  /// In es, this message translates to:
+  /// **'Subir archivos'**
+  String get versionesSubir;
+
+  /// No description provided for @versionesReemplazar.
+  ///
+  /// In es, this message translates to:
+  /// **'Subir un reemplazo'**
+  String get versionesReemplazar;
+
+  /// No description provided for @versionesAnular.
+  ///
+  /// In es, this message translates to:
+  /// **'Anular'**
+  String get versionesAnular;
+
+  /// No description provided for @versionesAnularSemantica.
+  ///
+  /// In es, this message translates to:
+  /// **'Anular {documento}'**
+  String versionesAnularSemantica(String documento);
+
+  /// No description provided for @versionesPdf.
+  ///
+  /// In es, this message translates to:
+  /// **'Archivo PDF'**
+  String get versionesPdf;
+
+  /// No description provided for @versionesImagen.
+  ///
+  /// In es, this message translates to:
+  /// **'Imagen'**
+  String get versionesImagen;
+
+  /// No description provided for @versionesColaTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Archivos en envío'**
+  String get versionesColaTitulo;
+
+  /// No description provided for @versionesSubiendo.
+  ///
+  /// In es, this message translates to:
+  /// **'Subiendo…'**
+  String get versionesSubiendo;
+
+  /// No description provided for @versionesVuelveAIntentar.
+  ///
+  /// In es, this message translates to:
+  /// **'Vuelve a intentarlo'**
+  String get versionesVuelveAIntentar;
+
+  /// No description provided for @versionesQuitar.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar'**
+  String get versionesQuitar;
+
+  /// No description provided for @versionesArchivoMuyPesado.
+  ///
+  /// In es, this message translates to:
+  /// **'El archivo pesa más de {maximo} MB. Elige uno más liviano.'**
+  String versionesArchivoMuyPesado(int maximo);
+
+  /// No description provided for @versionesFormatoNoAdmitido.
+  ///
+  /// In es, this message translates to:
+  /// **'Ese formato no se admite. Sube una imagen o un PDF.'**
+  String get versionesFormatoNoAdmitido;
+
+  /// No description provided for @versionesArchivoVacio.
+  ///
+  /// In es, this message translates to:
+  /// **'El archivo está vacío. Elige otro.'**
+  String get versionesArchivoVacio;
+
+  /// No description provided for @versionesSemantica.
+  ///
+  /// In es, this message translates to:
+  /// **'{documento}: {estado}'**
+  String versionesSemantica(String documento, String estado);
+
+  /// No description provided for @versionesAbrir.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver versiones de tus documentos'**
+  String get versionesAbrir;
+
+  /// No description provided for @versionesMotivo.
+  ///
+  /// In es, this message translates to:
+  /// **'Motivo: {motivo}'**
+  String versionesMotivo(String motivo);
 }
 
 class _AppLocalizationsDelegate

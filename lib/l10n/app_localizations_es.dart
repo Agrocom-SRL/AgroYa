@@ -8199,6 +8199,13 @@ class AppLocalizationsEs extends AppLocalizations {
       'No pudimos enviar la foto. Tómala de nuevo.';
 
   @override
+  String get verificacionAccionArchivo => 'Elegir una imagen o un PDF';
+
+  @override
+  String get verificacionAnularError =>
+      'No pudimos anular el archivo. Vuelve a intentarlo.';
+
+  @override
   String get preguntarPrecio => 'Preguntar por este precio';
 
   @override
@@ -8793,4 +8800,95 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get bloqueadosQueNoCargo => 'los usuarios bloqueados';
+
+  @override
+  String get versionesTitulo => 'Versiones de tus documentos';
+
+  @override
+  String get versionesIntro =>
+      'Sube uno o varios archivos. Antes de la aprobación puedes cambiarlos o anularlos; después, el nuevo archivo espera la verificación de la oficina y el actual sigue valiendo.';
+
+  @override
+  String get versionesVigente => 'Vigente';
+
+  @override
+  String get versionesPendiente => 'Pendiente de verificación';
+
+  @override
+  String get versionesRechazado => 'Rechazado';
+
+  @override
+  String get versionesSinRevisar => 'En revisión';
+
+  @override
+  String get versionesVencido => 'Vencido';
+
+  @override
+  String get versionesSinSubir => 'Sin subir';
+
+  @override
+  String get versionesVigenteSigue =>
+      'Tu documento vigente sigue siendo válido hasta que la oficina verifique el nuevo.';
+
+  @override
+  String versionesTamano(String tamano) {
+    return '$tamano MB';
+  }
+
+  @override
+  String get versionesSubir => 'Subir archivos';
+
+  @override
+  String get versionesReemplazar => 'Subir un reemplazo';
+
+  @override
+  String get versionesAnular => 'Anular';
+
+  @override
+  String versionesAnularSemantica(String documento) {
+    return 'Anular $documento';
+  }
+
+  @override
+  String get versionesPdf => 'Archivo PDF';
+
+  @override
+  String get versionesImagen => 'Imagen';
+
+  @override
+  String get versionesColaTitulo => 'Archivos en envío';
+
+  @override
+  String get versionesSubiendo => 'Subiendo…';
+
+  @override
+  String get versionesVuelveAIntentar => 'Vuelve a intentarlo';
+
+  @override
+  String get versionesQuitar => 'Quitar';
+
+  @override
+  String versionesArchivoMuyPesado(int maximo) {
+    return 'El archivo pesa más de $maximo MB. Elige uno más liviano.';
+  }
+
+  @override
+  String get versionesFormatoNoAdmitido =>
+      'Ese formato no se admite. Sube una imagen o un PDF.';
+
+  @override
+  String get versionesArchivoVacio => 'El archivo está vacío. Elige otro.';
+
+  @override
+  String versionesSemantica(String documento, String estado) {
+    return '$documento: $estado';
+  }
+
+  @override
+  String get versionesAbrir => 'Ver versiones de tus documentos';
+
+  @override
+  String versionesMotivo(String motivo) {
+    return 'Motivo: $motivo';
+  }
 }

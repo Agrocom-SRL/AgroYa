@@ -38,8 +38,15 @@ class VerificacionRed implements VerificacionRepositorio {
       campos: const {},
       campoArchivo: 'archivo',
       bytes: captura.bytes,
+      nombreArchivo: captura.nombreArchivo,
       reemplazar: true,
     );
     return verificacionDesdeJson(cuerpo);
+  }
+
+  @override
+  Future<VerificacionIdentidad> anular(int versionId) async {
+    await _http.borrar('$_ruta/documentos/$versionId');
+    return ver();
   }
 }

@@ -13,6 +13,7 @@ import 'package:agroya/nucleo/marketplace/ui/marketplace_ui.dart';
 import 'package:agroya/operador/cuenta/domain/cuenta_proveedor.dart';
 import 'package:agroya/operador/cuenta/presentation/documentos_cubit.dart';
 import 'package:agroya/operador/cuenta/presentation/textos_cuenta.dart';
+import 'package:agroya/operador/cuenta/presentation/versiones_pantalla.dart';
 
 /// Abre «Mis documentos». [alVolver] corre al cerrarla (para releer el estado
 /// de la cuenta).
@@ -207,6 +208,11 @@ class _Cuerpo extends StatelessWidget {
           _TarjetaDocumento(item: item),
           const SizedBox(height: EspaciadoCampo.s),
         ],
+        TextButton(
+          key: const Key('documentos-versiones'),
+          onPressed: () => abrirVersionesDocumentos(context),
+          child: Text(l10n.versionesAbrir),
+        ),
       ],
     );
   }

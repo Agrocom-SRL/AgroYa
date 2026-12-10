@@ -1,3 +1,4 @@
+import '../../../nucleo/documentos/mapeo_versiones.dart';
 import '../../../nucleo/marketplace/dominio/dominio.dart';
 import '../domain/verificacion.dart';
 
@@ -36,6 +37,28 @@ VerificacionIdentidad verificacionDesdeJson(Map<String, dynamic> cuerpo) {
       );
     }
   }
+  final requisitos = <RequisitoVerificacion>[];
+  if (v['requisitos'] is List) {
+    for (final r in v['requisitos'] as List) {
+      if (r is! Map) continue;
+      final tipo = TipoFotoVerificacion.desdeCodigo(r['tipo']);
+      if (tipo == null) continue;
+      requisitos.add(
+        RequisitoVerificacion(
+          tipo: tipo,
+          puedeSubir: r['puede_subir'] == true,
+          vigente: versionDocumentoDesdeJson(r['vigente']),
+          reemplazoPendiente: versionDocumentoDesdeJson(
+            r['reemplazo_pendiente'],
+          ),
+          reemplazoRechazado: versionDocumentoDesdeJson(
+            r['reemplazo_rechazado'],
+          ),
+          versionActual: versionDocumentoDesdeJson(r['version_actual']),
+        ),
+      );
+    }
+  }
   return VerificacionIdentidad(
     estado: _estado(v['estado']),
     siguientePaso: _paso(v['siguiente_paso']),
@@ -43,6 +66,7 @@ VerificacionIdentidad verificacionDesdeJson(Map<String, dynamic> cuerpo) {
     documentosFaltantes: faltantes,
     verificadaPorOficina: v['verificada_por_oficina'] == true,
     fotos: fotos,
+    requisitos: requisitos,
   );
 }
 

@@ -65,4 +65,10 @@ class VerificacionDemo implements VerificacionRepositorio {
     );
     return _actual;
   }
+
+  @override
+  Future<VerificacionIdentidad> anular(int versionId) async {
+    await _espera();
+    return _actual;
+  }
 }
