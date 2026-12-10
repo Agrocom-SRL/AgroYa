@@ -298,3 +298,44 @@ class PastillaDisponibilidad extends StatelessWidget {
     );
   }
 }
+
+/// Contenido de la hoja que se abre al tocar un pin que agrupa varias
+/// solicitudes del mismo lugar: todas, con la misma tarjeta del listado.
+class ListaSolicitudesDelLugar extends StatelessWidget {
+  const ListaSolicitudesDelLugar({
+    required this.solicitudes,
+    required this.ahora,
+    required this.alElegir,
+    super.key,
+  });
+
+  final List<SolicitudAbierta> solicitudes;
+  final DateTime ahora;
+  final ValueChanged<SolicitudAbierta> alElegir;
+
+  @override
+  Widget build(BuildContext context) {
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(EspaciadoCampo.l),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            '${solicitudes.length} solicitudes en este lugar',
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+          const SizedBox(height: EspaciadoCampo.m),
+          for (final (i, s) in solicitudes.indexed) ...[
+            if (i > 0) const SizedBox(height: EspaciadoCampo.m),
+            TarjetaSolicitudAbierta(
+              solicitud: s,
+              ahora: ahora,
+              alTocar: () => alElegir(s),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}

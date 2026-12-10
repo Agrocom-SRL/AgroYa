@@ -255,6 +255,26 @@ class _MapaConListaState extends State<_MapaConLista> {
     super.dispose();
   }
 
+  /// Varias solicitudes del mismo lugar comparten pin: una hoja las lista
+  /// todas y la elegida se abre como si se hubiera tocado su pin.
+  Future<void> _elegirDeGrupo(
+    BuildContext context,
+    List<SolicitudAbierta> grupo,
+  ) async {
+    final cubit = context.read<MapaSolicitudesCubit>();
+    final s = await mostrarHojaInferiorCampo<SolicitudAbierta>(
+      context: context,
+      builder: (hoja) => ListaSolicitudesDelLugar(
+        solicitudes: grupo,
+        ahora: widget.ahora,
+        alElegir: (s) => Navigator.of(hoja).pop(s),
+      ),
+    );
+    if (s == null) return;
+    cubit.seleccionar(s.id);
+    _hoja.mostrar(_clave(s.id));
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -331,6 +351,7 @@ class _MapaConListaState extends State<_MapaConLista> {
             cubit.seleccionar(s.id);
             _hoja.mostrar(_clave(s.id));
           },
+          alSeleccionarGrupo: (grupo) => _elegirDeGrupo(context, grupo),
         ),
       ),
       hoja: [
