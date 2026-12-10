@@ -62,6 +62,7 @@ EstadoVerificacion _estado(Object? valor) => switch (valor) {
 
 SiguientePasoVerificacion _paso(Object? valor) => switch (valor) {
   'listo' => SiguientePasoVerificacion.listo,
+  'inicio' => SiguientePasoVerificacion.inicio,
   'subir_documentos' => SiguientePasoVerificacion.subirDocumentos,
   'corregir' => SiguientePasoVerificacion.corregir,
   'suspendido' => SiguientePasoVerificacion.suspendido,

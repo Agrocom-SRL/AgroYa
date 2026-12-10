@@ -1,5 +1,6 @@
 // Inicio del cliente: reglas del resumen, cubit y pantalla en sus estados.
 
+import 'package:agroya/cliente/cuenta/estado/domain/estado_cuenta.dart';
 import 'dart:async';
 
 import 'package:agroya/cliente/app/app_cliente.dart';
@@ -221,6 +222,54 @@ void main() {
       await cubit.actualizar();
       expect((cubit.state as InicioClienteListo).resumen.avisos.length, 1);
       await cubit.close();
+    });
+  });
+
+  group('cuenta en espera (ADR 0040)', () {
+    testWidgets(
+      'el aviso lleva a subir documentos y publicar queda bloqueado',
+      (tester) async {
+        prepararTelefono(tester);
+        await tester.pumpWidget(
+          AppCliente(
+            dependencias: dependenciasDePrueba(
+              estadoCuenta: const EstadoCuentaDemo(enEspera: true),
+            ),
+          ),
+        );
+        await tester.pump();
+        await tester.pump(const Duration(seconds: 2));
+        await tester.pump(const Duration(seconds: 1));
+        expect(find.byKey(const ValueKey('aviso-cuenta-en-espera')), findsOne);
+        expect(find.textContaining('Tu cuenta está en espera'), findsOneWidget);
+        expect(
+          find.byKey(const Key('inicio-publicar-bloqueado-motivo')),
+          findsOneWidget,
+        );
+        final boton = tester.widget<BotonPrimarioCampo>(
+          find.byKey(const Key('inicio-solicitar')),
+        );
+        expect(boton.onPressed, isNull);
+      },
+    );
+
+    testWidgets('sin espera ni documentos por subir no hay aviso', (
+      tester,
+    ) async {
+      prepararTelefono(tester);
+      await tester.pumpWidget(
+        AppCliente(
+          dependencias: dependenciasDePrueba(
+            estadoCuenta: const EstadoCuentaDemo(),
+          ),
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 3));
+      expect(
+        find.byKey(const ValueKey('aviso-cuenta-en-espera')),
+        findsNothing,
+      );
     });
   });
 

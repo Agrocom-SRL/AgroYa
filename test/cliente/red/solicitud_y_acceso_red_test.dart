@@ -238,6 +238,28 @@ void main() {
       expect(borrador.containsKey('observaciones'), isFalse);
     });
 
+    test('el 403 cuenta_en_espera al publicar se marca «en espera»', () async {
+      red.servidor.responder(
+        'POST',
+        '/api/solicitudes/31/publicar',
+        codigo: 403,
+        cuerpo: {
+          'message': 'Tu cuenta está en espera.',
+          'codigo': 'cuenta_en_espera',
+        },
+      );
+      await expectLater(
+        repo.publicar(nueva()),
+        throwsA(
+          isA<SolicitudCuentaNoAprobada>().having(
+            (e) => e.enEspera,
+            'enEspera',
+            isTrue,
+          ),
+        ),
+      );
+    });
+
     test('el 403 cuenta_no_aprobada al publicar se traduce', () async {
       red.servidor.responder(
         'POST',

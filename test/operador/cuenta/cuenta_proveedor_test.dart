@@ -45,7 +45,47 @@ class _AvisosFalsos implements AvisosRepositorio {
       preferencias;
 }
 
+/// Un demo cuyo servidor responde `siguiente_paso: inicio` al subir.
+class _DemoQueTermina extends CuentaProveedorDemo {
+  _DemoQueTermina({required super.estado});
+
+  @override
+  Future<DocumentoEnviado> subirDocumento(
+    int proveedorId,
+    DocumentoPorSubir documento,
+  ) async {
+    final d = await super.subirDocumento(proveedorId, documento);
+    return DocumentoEnviado(
+      id: d.id,
+      tipo: d.tipo,
+      estado: d.estado,
+      siguientePaso: SiguientePasoProveedor.inicio,
+    );
+  }
+}
+
 void main() {
+  test(
+    'DocumentosCubit: siguiente_paso inicio marca terminado (al Inicio)',
+    () async {
+      final cubit = DocumentosCubit(
+        _DemoQueTermina(estado: _pendiente),
+        preparadorDePrueba(SelectorImagenFalso()),
+        AppLocalizationsEs(),
+      );
+      await cubit.cargar();
+      expect(cubit.state.terminado, isFalse);
+      await cubit.enviar(
+        DocumentoPorSubir(
+          tipo: TipoDocumentoProveedor.selfie,
+          bytes: fotoDePrueba,
+        ),
+      );
+      expect(cubit.state.terminado, isTrue);
+      await cubit.close();
+    },
+  );
+
   group('CuentaProveedorRed', () {
     late EntornoRed e;
     late CuentaProveedorRed repo;

@@ -44,6 +44,13 @@ CapturaVerificacion _captura(
 
 void main() {
   group('mapeo de GET /api/verificacion', () {
+    test('`inicio` (terminal, ADR 0066) no cae a «en revisión»', () {
+      final v = verificacionDesdeJson(
+        _cuerpo(estado: 'pendiente', paso: 'inicio', faltantes: const []),
+      );
+      expect(v.siguientePaso, SiguientePasoVerificacion.inicio);
+    });
+
     test('cuenta pendiente que debe subir las dos fotos', () {
       final v = verificacionDesdeJson(_cuerpo());
       expect(v.estado, EstadoVerificacion.pendiente);

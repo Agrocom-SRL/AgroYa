@@ -1,6 +1,6 @@
 // Goldens del inicio del cliente (diseño 1b, fotográfico) en claro, con la
 // fuente real, a 360 y 412 de ancho y con el texto al 200 %: con datos,
-// cargando, sin solicitudes, sin conexión y con la cuenta sin aprobar.
+// cargando, sin solicitudes, sin conexión, con la cuenta sin aprobar y con la cuenta en espera.
 //
 // Se generan sobre la app real (`AppCliente`) con datos demo de reloj fijo y
 // movimiento reducido. Regenerar:
@@ -12,6 +12,7 @@ import 'dart:io' show Platform;
 
 import 'package:agroya/cliente/app/app_cliente.dart';
 import 'package:agroya/cliente/cuenta/domain/cuenta_repositorio.dart';
+import 'package:agroya/cliente/cuenta/estado/domain/estado_cuenta.dart';
 import 'package:agroya/cliente/inicio/domain/inicio_cliente_repositorio.dart';
 import 'package:agroya/nucleo/ui/imagenes_campo.dart';
 import 'package:flutter/material.dart';
@@ -39,6 +40,7 @@ Future<void> _cargarFuente(String familia, String ruta) async {
 Future<void> _abrir(
   WidgetTester tester, {
   InicioClienteRepositorio? inicio,
+  EstadoCuentaRepositorio? estadoCuenta,
   Size tamano = _chico,
   double escala = 1,
 }) async {
@@ -54,7 +56,12 @@ Future<void> _abrir(
     plataforma.clearAllTestValues();
   });
   await tester.pumpWidget(
-    AppCliente(dependencias: dependenciasDePrueba(inicio: inicio)),
+    AppCliente(
+      dependencias: dependenciasDePrueba(
+        inicio: inicio,
+        estadoCuenta: estadoCuenta,
+      ),
+    ),
   );
   await tester.runAsync(() async {
     final contexto = tester.element(find.byType(MaterialApp));
@@ -145,5 +152,10 @@ void main() {
       ),
     );
     await _comparar('inicio_no_aprobada_claro_360');
+  });
+
+  testWidgets('cuenta en espera', skip: saltar, (tester) async {
+    await _abrir(tester, estadoCuenta: const EstadoCuentaDemo(enEspera: true));
+    await _comparar('inicio_en_espera_claro_360');
   });
 }

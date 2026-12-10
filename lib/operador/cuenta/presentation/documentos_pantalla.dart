@@ -123,7 +123,10 @@ class _Pagina extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return BlocBuilder<DocumentosCubit, DocumentosEstado>(
+    // `inicio` (ADR 0066): no queda nada por subir, se vuelve al Inicio.
+    return BlocConsumer<DocumentosCubit, DocumentosEstado>(
+      listenWhen: (antes, ahora) => ahora.terminado && !antes.terminado,
+      listener: (context, _) => Navigator.of(context).maybePop(),
       builder: (context, estado) => PaginaPerfilCampo(
         titulo: l10n.documentosTitulo,
         cuerpo: _Cuerpo(estado: estado),

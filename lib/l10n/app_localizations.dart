@@ -3489,6 +3489,60 @@ abstract class AppLocalizations {
   /// **'Ir a mi perfil'**
   String get inicioCuentaIrAPerfil;
 
+  /// No description provided for @cuentaEsperaTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu cuenta está en espera'**
+  String get cuentaEsperaTitulo;
+
+  /// No description provided for @cuentaEsperaCliente.
+  ///
+  /// In es, this message translates to:
+  /// **'Puedes usar la app, pero no publicar solicitudes nuevas hasta que completes tus documentos. Tus solicitudes en curso siguen igual.'**
+  String get cuentaEsperaCliente;
+
+  /// No description provided for @cuentaEsperaOperador.
+  ///
+  /// In es, this message translates to:
+  /// **'Puedes usar la app, pero no recibes solicitudes nuevas hasta que completes tus documentos. Tus trabajos en curso siguen igual.'**
+  String get cuentaEsperaOperador;
+
+  /// No description provided for @cuentaEsperaMotivo.
+  ///
+  /// In es, this message translates to:
+  /// **'Motivo: {motivo}'**
+  String cuentaEsperaMotivo(String motivo);
+
+  /// No description provided for @cuentaDocumentosFaltan.
+  ///
+  /// In es, this message translates to:
+  /// **'Te falta subir: {documentos}.'**
+  String cuentaDocumentosFaltan(String documentos);
+
+  /// No description provided for @cuentaDocumentosSelfie.
+  ///
+  /// In es, this message translates to:
+  /// **'tu selfie'**
+  String get cuentaDocumentosSelfie;
+
+  /// No description provided for @cuentaDocumentosIdentidad.
+  ///
+  /// In es, this message translates to:
+  /// **'tu documento de identidad'**
+  String get cuentaDocumentosIdentidad;
+
+  /// No description provided for @cuentaDocumentosSubir.
+  ///
+  /// In es, this message translates to:
+  /// **'Subir documentos'**
+  String get cuentaDocumentosSubir;
+
+  /// No description provided for @cuentaEsperaPublicarMotivo.
+  ///
+  /// In es, this message translates to:
+  /// **'No puedes publicar mientras tu cuenta esté en espera. Sube tus documentos para seguir.'**
+  String get cuentaEsperaPublicarMotivo;
+
   /// No description provided for @inicioCuentaSuspendida.
   ///
   /// In es, this message translates to:
@@ -4010,6 +4064,12 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'{fecha} · urgente hasta {limite}'**
   String publicarCuandoUrgente(String fecha, String limite);
+
+  /// No description provided for @publicarCuentaEnEspera.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu cuenta está en espera. Sube los documentos que faltan o consulta el motivo en el Inicio y vuelve a intentarlo.'**
+  String get publicarCuentaEnEspera;
 
   /// No description provided for @publicarCuentaNoAprobada.
   ///
