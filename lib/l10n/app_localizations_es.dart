@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -8134,4 +8133,47 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get registroOperadorGuardarFotos => 'Guardar fotos';
+
+  @override
+  String get republicarBoton => 'Volver a publicar';
+
+  @override
+  String get republicarPublicando => 'Publicando…';
+
+  @override
+  String get republicarTitulo => '¿Volver a publicar esta solicitud?';
+
+  @override
+  String get republicarExplicacion =>
+      'Usaremos los mismos datos: el terreno, las hectáreas, el producto y el precio. Se publica como una solicitud nueva y la cancelada queda como está. Después podrás revisarla y, mientras no se adjudique, editarla.';
+
+  @override
+  String get republicarConfirmar => 'Publicar de nuevo';
+
+  @override
+  String republicadaDesde(String id) {
+    return 'Republicada desde la solicitud #$id';
+  }
+
+  @override
+  String republicadaEn(String id) {
+    return 'Ya la volviste a publicar como la solicitud #$id.';
+  }
+
+  @override
+  String get republicarErrorNoPermitido =>
+      'Esta solicitud ya no se puede volver a publicar. Actualiza la pantalla para ver cómo está.';
+
+  @override
+  String get republicarErrorNoEncontrada =>
+      'No encontramos esta solicitud. Puede haber cambiado.';
+
+  @override
+  String get republicarErrorCuentaNoAprobada =>
+      'Tu cuenta todavía no está aprobada, así que no puedes publicar. Completa la verificación y vuelve a intentarlo.';
+
+  @override
+  String republicarErrorRegla(String motivo) {
+    return 'No pudimos publicarla: $motivo. Corrígelo y vuelve a intentarlo; no se creará otra copia.';
+  }
 }

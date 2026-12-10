@@ -314,8 +314,22 @@ abstract final class MapeoSolicitud {
       motivoRescision: _texto(j['motivo_rescision']),
       rescindidaEn: fecha(j['rescindida_en']),
       calificacion: calificacion(j['calificacion']),
+      acciones: acciones(j['acciones']),
+      republicadaDeId: _id(j['republicada_de_id']),
+      republicadaEnId: _id(j['republicada_en_id']),
     );
   }
+
+  /// El bloque `acciones` del servidor. Ausente o mal formado: no se ofrece
+  /// ninguna acción (la app no la deduce del estado).
+  static AccionesSolicitud acciones(Object? bloque) {
+    if (bloque is! Map) return AccionesSolicitud.ninguna;
+    return AccionesSolicitud(
+      puedeRepublicar: bloque['puede_republicar'] == true,
+    );
+  }
+
+  static String? _id(Object? valor) => valor == null ? null : '$valor';
 
   /// El bloque `calificacion` del servidor. Ausente o mal formado: no se
   /// ofrece calificar (la app no lo deduce del estado).

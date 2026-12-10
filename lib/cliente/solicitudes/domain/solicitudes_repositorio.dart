@@ -47,4 +47,12 @@ abstract interface class SolicitudesRepositorio {
   /// Rescinde el contrato adjudicado con [motivo] (de 10 a 500 caracteres).
   /// En línea: la solicitud pasa a `cancelada` con `rescindida_por`.
   Future<void> rescindir(String id, String motivo);
+
+  /// Vuelve a publicar una solicitud cancelada o rescindida
+  /// (`POST /api/solicitudes/{id}/republicar`): el servidor crea una solicitud
+  /// NUEVA con los mismos datos y la devuelve. Con [publicar] en `false` queda
+  /// en borrador. Es idempotente: repetirla devuelve la misma copia. Falla con
+  /// [OperacionRechazada] (`409 estado_no_permite_republicar`, `404`, `422`,
+  /// `403 cuenta_no_aprobada`).
+  Future<Solicitud> republicar(String id, {bool publicar = true});
 }
