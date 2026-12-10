@@ -6,9 +6,10 @@
 #      responsable; la autoaprobación está permitida a propósito porque el
 #      equipo es de una persona) y despliegue solo desde tags `v*`.
 #   2. Ruleset `tags-de-version`: los tags `v*` no se crean, no se mueven, no
-#      se borran ni se reescriben, salvo por los administradores del repo y por
-#      la integración GitHub Actions (`etiquetar.yml` crea el tag con
-#      `GITHUB_TOKEN` sobre la punta de `master`).
+#      se borran ni se reescriben, salvo por los administradores del repo (los
+#      tags los crea un administrador a mano; `etiquetar.yml` solo valida y
+#      muestra el comando). GitHub rechaza la integración GitHub Actions como
+#      excepción (422), por eso el bypass son solo los administradores.
 #   3. Actions: solo acciones de GitHub más las de la lista, fijadas por SHA
 #      completo (`sha_pinning_required`).
 #   4. Secret scanning y push protection.
@@ -32,7 +33,7 @@ REVISOR=${1:-}
 APLICAR=${2:-}
 ENTORNOS="tiendas tiendas-produccion"
 # Acciones de terceros permitidas, además de las de GitHub (actions/*, github/*).
-ACCIONES_PERMITIDAS='["subosito/flutter-action@*","ruby/setup-ruby@*"]'
+ACCIONES_PERMITIDAS='["ruby/setup-ruby@*"]'
 
 if [ -z "$REVISOR" ] || { [ -n "$APLICAR" ] && [ "$APLICAR" != "--aplicar" ]; }; then
     sed -n '2,27p' "$0" | sed 's/^# \{0,1\}//'
@@ -103,8 +104,7 @@ CUERPO_TAGS=$(jq -n '{
     target: "tag",
     enforcement: "active",
     bypass_actors: [
-        {actor_id: 5, actor_type: "RepositoryRole", bypass_mode: "always"},
-        {actor_id: 15368, actor_type: "Integration", bypass_mode: "always"}
+        {actor_id: 5, actor_type: "RepositoryRole", bypass_mode: "always"}
     ],
     conditions: {ref_name: {include: ["refs/tags/v*"], exclude: []}},
     rules: [{type: "creation"}, {type: "update"}, {type: "deletion"}, {type: "non_fast_forward"}]

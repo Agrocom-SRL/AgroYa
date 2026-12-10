@@ -1,13 +1,16 @@
 name: Etiquetar
 
-# Crea el tag anotado `vX.Y.Z` de una versión publicada (ADR 0007). Manual.
+# Valida el tag anotado `vX.Y.Z` de una versión publicada y muestra el comando que
+# debe correr un administrador (ADR 0007, enmienda 2026-12-10). Manual.
 #
-# Lee la versión de pubspec.yaml en la punta de master y solo empuja el tag. Falla si:
+# El ruleset `tags-de-version` restringe la creación de tags `v*` a los administradores
+# y GitHub no admite la integración GitHub Actions como excepción: el workflow no crea
+# ni empuja nada. Lee la versión de pubspec.yaml en la punta de master. Falla si:
 #   - la versión escrita a mano no coincide con la de pubspec.yaml (confirmación);
 #   - pubspec.yaml no tiene la forma X.Y.Z+N;
 #   - el tag ya existe, o la versión no es mayor que la del último tag vX.Y.Z;
 #   - la punta de master no llegó por un PR fusionado a master (el release develop→master).
-# Nunca empuja commits.
+# Si todo es válido, escribe el comando en el resumen del job. No empuja nada.
 on:
   workflow_dispatch:
     inputs:
@@ -29,8 +32,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
-      # Empujar el tag.
-      contents: write
+      contents: read
       # Consultar el PR que llevó el commit a master.
       pull-requests: read
     steps:
@@ -82,15 +84,19 @@ jobs:
             echo "sha=$SHA"
           } >> "$GITHUB_OUTPUT"
 
-      - name: Crear y empujar el tag anotado
+      - name: Mostrar el comando para el administrador
         env:
           TAG: ${{ steps.comprobar.outputs.tag }}
           CODIGO: ${{ steps.comprobar.outputs.codigo }}
           SHA: ${{ steps.comprobar.outputs.sha }}
         run: |
           set -euo pipefail
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git config user.name "github-actions[bot]"
-          git tag -a "$TAG" -m "AgroYa $TAG (versionCode $CODIGO)" "$SHA"
-          git push origin "refs/tags/$TAG"
-          echo "Tag $TAG creado sobre $SHA (versionCode $CODIGO)." >> "$GITHUB_STEP_SUMMARY"
+          {
+            echo "## Tag $TAG listo para crear"
+            echo
+            echo "Las comprobaciones pasaron. Solo un administrador puede crear tags \`v*\` (ruleset \`tags-de-version\`). Corre en tu máquina:"
+            echo
+            echo '```sh'
+            echo "git fetch origin master && git tag -a $TAG -m \"AgroYa $TAG (versionCode $CODIGO)\" $SHA && git push origin refs/tags/$TAG"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"

@@ -25,14 +25,14 @@ Ningún PR se retiene por ruta: `auto-merge.yml` fusiona con squash hacia `devel
 
 ## 3. Tags de versión
 
-El tag `vX.Y.Z` lo crea `etiquetar.yml` con `GITHUB_TOKEN`, después de comprobar que la punta de `master` llegó por un PR y que la versión coincide con `pubspec.yaml` (ADR 0007).
+El tag `vX.Y.Z` lo crea un administrador a mano. `etiquetar.yml` solo comprueba que la punta de `master` llegó por un PR y que la versión coincide con `pubspec.yaml`, y muestra el comando exacto en el resumen del job (ADR 0007, enmienda 2026-12-10).
 
 1. **Settings** > **Rules** > **Rulesets** > **New ruleset** > **New tag ruleset**. **Ruleset name**: `tags-de-version`. **Enforcement status**: `Active`.
-2. **Bypass list**: `Repository admin` y la app `GitHub Actions` (para que `etiquetar.yml` cree el tag).
+2. **Bypass list**: solo `Repository admin`. GitHub rechaza `GitHub Actions` como excepción (422: la integración debe pertenecer al origen del ruleset u organización dueña).
 3. **Target tags** > **Include by pattern**: `v*`.
 4. Marca **Restrict creations**, **Restrict updates**, **Restrict deletions** y **Block force pushes**. **Create**.
 
-*Restrict creations* deja crear tags `v*` solo a los administradores y a GitHub Actions (`etiquetar.yml`). `bin/configurar-entornos-release` lo aplica con el mismo bypass.
+*Restrict creations* deja crear tags `v*` solo a los administradores. `bin/configurar-entornos-release` lo aplica con el mismo bypass.
 
 5. **Settings** > **General** > **Releases**: marca **Enable release immutability**.
 
@@ -43,7 +43,7 @@ El tag `vX.Y.Z` lo crea `etiquetar.yml` con `GITHUB_TOKEN`, después de comproba
 - **Fork pull request workflows from outside collaborators**: `Require approval for all outside collaborators`.
 - **Workflow permissions**: `Read repository contents and packages permissions`. Cada workflow declara además sus permisos y cada job pide lo suyo.
 - Marca **Allow GitHub Actions to create and approve pull requests**: `version.yml` abre el PR de versión con `GITHUB_TOKEN`. Ningún workflow aprueba PR.
-- **Actions permissions**: `Allow ... select actions` con las acciones de GitHub (`actions/*`, `github/codeql-action`), `subosito/flutter-action` y `ruby/setup-ruby` permitidos, y **Require actions to be pinned to a full-length commit SHA** marcado. Las herramientas (gitleaks, OSV-Scanner, actionlint, Syft) no son acciones: se descargan con checksum fijado.
+- **Actions permissions**: `Allow ... select actions` con las acciones de GitHub (`actions/*`, `github/codeql-action`), y `ruby/setup-ruby` permitidos (Flutter se instala con la action local `.github/actions/instalar-flutter`), y **Require actions to be pinned to a full-length commit SHA** marcado. Las herramientas (gitleaks, OSV-Scanner, actionlint, Syft) no son acciones: se descargan con checksum fijado.
 - **Runners**: vacío. Ningún workflow usa runners propios y `verificar-pipeline` falla si alguno lo pide.
 
 Un PR que abre `GITHUB_TOKEN` (el de `version.yml`) no dispara `ci.yml` ni `auto-merge.yml`: el dueño lo cierra y lo reabre.
