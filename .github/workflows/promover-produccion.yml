@@ -10,7 +10,7 @@ name: Promover a producción
 # defecto 0.1); solo `ampliar` admite 1 para completar un rollout en curso.
 #
 # App Store: la promoción de TestFlight a la tienda es manual en App Store
-# Connect (docs/seguridad/configurar-tiendas.md, «Publicar en App Store»).
+# Connect (docs/tiendas/release-ci.md).
 on:
   workflow_dispatch:
     inputs:

@@ -1,6 +1,6 @@
 # Configurar la publicación en las tiendas
 
-Guía paso a paso para el responsable. Lo que aquí se crea no puede vivir en el repositorio: cuentas, claves, environments y ajustes de GitHub. La decisión está en el [ADR 0034](../decisiones/0034-publicacion-en-tiendas.md); el pipeline, en `.github/workflows/release.yml` y `.github/workflows/promover-produccion.yml`.
+Guía paso a paso para el responsable. Lo que aquí se crea no puede vivir en el repositorio: cuentas, claves, environments y ajustes de GitHub. La decisión está en el [ADR 0034](../decisiones/0034-publicacion-en-tiendas.md); cómo compila y qué impide un release no autorizado, en [`docs/tiendas/release-ci.md`](../tiendas/release-ci.md).
 
 Reglas para todo lo que sigue:
 
@@ -24,8 +24,7 @@ Las dos apps usan la **misma clave de subida**; Google guarda la clave de firma 
    La contraseña del almacén y la de la clave van en el gestor de contraseñas, nunca junto al archivo cifrado.
 3. **Si se pierde la clave**, no se pierden las apps: con Play App Signing, la clave de firma la guarda Google y la de subida se resetea por el soporte de Play Console (*App integrity → Request upload key reset*). El reset lleva días y mientras tanto no se pueden subir versiones.
 4. **Una clave para tres apps.** `cliente`, `operador` y Qr-access comparten esta clave de subida. Con Play App Signing es válido: cada app tiene su propia clave de firma en Google, y la de subida solo autentica al que sube. La consecuencia es que **rotarla (o perderla) afecta a las tres apps**: el reset se pide en cada una, y los secrets se actualizan en los dos repositorios.
-5. En **Play Console** crea las dos apps (`AgroYa` y `AgroYa Operador`) con los paquetes `com.agrocom.agroya.cliente` y `com.agrocom.agroya.operador`. Play App Signing viene activo en las apps nuevas: al subir el primer AAB (punto 7) Google registra la clave de subida.
-6. **Huellas para Google Maps y Firebase.** Huellas públicas para la **clave de Maps Android de producción** (las cuatro entradas: cada paquete con la huella de la clave de subida y con la de la clave de firma de Play, que es la que firma lo que instalan los usuarios):
+5. **Huellas para Google Maps y Firebase.** Huellas públicas para la **clave de Maps Android de producción** (las cuatro entradas: cada paquete con la huella de la clave de subida y con la de la clave de firma de Play, que es la que firma lo que instalan los usuarios):
 
    | Paquete | Certificado | SHA-1 |
    |---|---|---|
@@ -71,8 +70,7 @@ Dos cuentas de servicio, una por environment:
 2. **App IDs.** En *Identifiers → +* crea dos *App IDs* explícitos: `com.agrocom.agroya.cliente` y `com.agrocom.agroya.operador`, con la capacidad **Push Notifications** marcada.
 3. **Clave APNs para Firebase.** *Keys → +*, marca *Apple Push Notifications service*, descarga el `.p8` y súbelo a Firebase (*Project settings → Cloud Messaging → Apple app configuration*) para las dos apps iOS. Esta clave no la usa el pipeline.
 4. **Perfiles App Store.** *Profiles → + → App Store Connect*: uno por App ID, con el certificado del punto 1. Nombres: `AgroYa cliente App Store` y `AgroYa operador App Store`. Descarga los `.mobileprovision`. El workflow comprueba que cada perfil sea del equipo, del bundle id correcto, sin dispositivos y con `aps-environment=production`.
-5. **Apps en App Store Connect.** *Apps → + → New App* para cada bundle id (nombres `AgroYa` y `AgroYa Operador`).
-6. **Team ID**: *Membership details* de la cuenta (10 caracteres).
+5. **Team ID**: *Membership details* de la cuenta (10 caracteres).
 
 `ios/Runner/Runner.entitlements` (`aps-environment=production`) se enlaza en `Release-cliente` y `Release-operador` desde `ios/Flutter/Release-*.xcconfig`; por eso el perfil tiene que incluir Push.
 
@@ -153,26 +151,7 @@ Lo que el script no hace (pasos en la web):
 
 - **Settings → General → Releases**: marca **Enable release immutability**.
 
-## 7. Primer upload manual a Play (apps nuevas)
-
-La API de Play no acepta el primer AAB de una app nueva. Para cada app, una sola vez:
-
-1. En GitHub, **Actions → Release → Run workflow**, sobre el tag, con plataforma `android`, el flavor y destino `compilar`. Compila, firma y atesta sin subir.
-2. Ese AAB no sale del runner (el repositorio es público). Compila el mismo tag en tu equipo, firmado con la clave de subida (`docs/seguridad/firma-release.md`, «Firma local»), con la configuración de producción en un archivo fuera de git.
-3. En Play Console → la app → *Test and release → Testing → Internal testing → Create new release*, sube el AAB, completa la ficha mínima que pide la consola y publica el release interno.
-4. Desde ahí, el workflow sube los siguientes con destino `prueba`. Si Play responde *Only releases with status draft may be created on draft app*, termina primero en la consola la configuración de la app.
-
-En App Store Connect no hace falta: la API key acepta el primer build.
-
-## 8. Uso del pipeline
-
-1. Sube la versión (`Version`), integra `develop` en `master` y crea el tag con `Etiquetar` (ADR 0007).
-2. **Actions → Release → Run workflow**, eligiendo el **tag** `vX.Y.Z` en *Use workflow from* (desde una rama, el primer paso falla). Aprueba el environment `tiendas`.
-3. Prueba los builds en la pista interna y en TestFlight.
-4. **Play → producción:** **Actions → Promover a producción**, sobre el mismo tag, con `promover` y la fracción (por defecto `0.1`). Aprueba `tiendas-produccion`. Para subir el porcentaje, el mismo workflow con `ampliar` (por ejemplo `0.5` y después `1`). Para detener un rollout: Play Console → *Production → Halt rollout*.
-5. **App Store → producción (manual):** en App Store Connect, en la versión nueva, elige el build de TestFlight, marca **Phased Release for Automatic Updates** (7 días), completa la información de revisión y envía a revisión. Para pausar: *Pause Phased Release*.
-
-## 9. Verificar la procedencia
+## 7. Verificar la procedencia
 
 Cada AAB e IPA lleva una attestation de procedencia (SLSA nivel 2) firmada con Sigstore por la identidad del workflow. El GitHub Release del tag lleva los `SHA256SUMS-*.txt` y el SBOM, nunca los binarios.
 
@@ -188,7 +167,7 @@ gh api repos/Agrocom-SRL/AgroYa/attestations/sha256:<hash> --jq '.attestations |
 
 La verificación pasa solo si el archivo salió de `release.yml` de este repositorio. El SBOM (`agroya-vX.Y.Z.cdx.json`) se revisa con cualquier herramienta CycloneDX (por ejemplo `osv-scanner scan --sbom`).
 
-## 10. Rotación de credenciales
+## 8. Rotación de credenciales
 
 Cada **6 meses** o ante cualquier sospecha (un secret impreso en un log, un equipo perdido, una persona que deja el proyecto). Anota la fecha de cada rotación en el gestor de contraseñas.
 
@@ -203,7 +182,7 @@ Cada **6 meses** o ante cualquier sospecha (un secret impreso en un log, un equi
 
 Ante una filtración confirmada: revoca primero (la clave en Google Cloud o en App Store Connect) y rota después; revisa en Play Console y en App Store Connect qué se publicó en ese tiempo.
 
-## 11. Mejora: Workload Identity Federation para Play
+## 9. Mejora: Workload Identity Federation para Play
 
 Hoy Play usa el JSON de una cuenta de servicio, una credencial de larga vida. La mejora es que el workflow obtenga un token de corta vida con su identidad OIDC de GitHub:
 
