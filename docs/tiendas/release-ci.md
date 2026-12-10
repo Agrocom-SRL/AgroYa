@@ -1,0 +1,58 @@
+# Release en CI: cómo se compila y qué impide uno no autorizado
+
+Resumen del pipeline de las dos apps (`cliente` y `operador`). La decisión está en el [ADR 0034](../decisiones/0034-publicacion-en-tiendas.md); cómo crear credenciales, environments y rotarlas, en [`configurar-tiendas.md`](../seguridad/configurar-tiendas.md). Las citas `archivo:línea` son sobre `develop` al 2026-12-10.
+
+## 1. Cómo se compila
+
+**`release.yml`** (`.github/workflows/release.yml`)
+
+- Disparo: solo `workflow_dispatch` (`:22-39`), con `plataforma` (`ambas|android|ios`), `flavor` (`ambos|cliente|operador`) y `destino` (`prueba` sube a `internal` de Play y a TestFlight; `compilar` firma y atesta sin subir). Se lanza a mano **sobre un tag `vX.Y.Z`** (lo crea `etiquetar.yml` sobre `master`, ADR 0007). No hay disparo por push de tag.
+- `preparar` (`:60`, sin environment ni secrets): valida el tag contra `pubspec.yaml` (`validar-version-tag`), exige que el commit del tag sea el merge de un PR a `master` cuya cabecera tenga `flutter-tests` en verde (`:101-127`) y arma la matriz por flavor (`:129-148`).
+- `sbom` (`:152`): SBOM CycloneDX con Syft 1.57.2, binario con SHA-256 verificado (`:177-198`).
+- `android` (`:207`, matriz por flavor, environment `tiendas`): arma la config de producción (`:259-271`), decodifica el keystore a `$RUNNER_TEMP` con permisos 600 (`:276-285`) y compila `flutter build appbundle --release --flavor <f> --obfuscate --split-debug-info` (`:303-306`). Falla si el AAB no tiene certificado (`:309-312`). Después SHA256SUMS, attestation (`:327`), subida a `internal` con fastlane (`:332-345`) y limpieza `if: always()` (`:364`).
+- `ios` (`:370`, matriz, environment `tiendas`): llavero temporal con el `.p12` (`:434`), perfil App Store comprobado (`:468-500`), `flutter build ipa --release --obfuscate --split-debug-info` con firma manual (`:542-556`), verificación `codesign --verify --strict --deep` y `aps-environment=production` del IPA (`:558-564`), SHA256SUMS, attestation (`:579`), subida a TestFlight (`:584-599`) y limpieza (`:615`).
+- `github-release` (`:631`): crea el GitHub Release del tag en borrador y lo publica con **solo** los `SHA256SUMS-*` y el SBOM. Los AAB e IPA firmados nunca se suben como artifact ni al release; como artifact solo quedan sumas, SBOM y símbolos de Dart (retención corta).
+- Procedencia: `actions/attest-build-provenance` (SLSA nivel 2, Sigstore, OIDC) sobre cada AAB e IPA. Cómo verificarla: [`configurar-tiendas.md`](../seguridad/configurar-tiendas.md#7-verificar-la-procedencia).
+- Ofuscación: Dart con `--obfuscate`; R8 lo activa el plugin de Flutter en release y el workflow nunca pasa `--no-shrink` (lo exige `.github/afirmaciones-adr.tsv`). No hay Crashlytics.
+- Config de producción: `.github/scripts/generar-config-produccion` escribe el `--dart-define-from-file` en `$RUNNER_TEMP` (permisos 600) desde los secrets y falla si `API_BASE_URL` no es `https://` (`:46-49`), si `REVERB_SCHEME` no es `wss` (`:50`), si falta algún campo (`:40-44`) o si `MODO_DEMO`/`SESION_DEMO` vienen activos (`:54-59`). El archivo nunca define esas claves, así que `lib/nucleo/entorno/modo_demo.dart:7` queda en `false`.
+
+**`promover-produccion.yml`**: solo Google Play y solo `workflow_dispatch` sobre un tag. `promover` pasa el `versionCode` del tag de `internal` a `production` con `userFraction` 0 < f < 1 (por defecto 0.1); `ampliar` cambia la fracción de un release ya en producción (hasta 1). Se valida en `:79-86` y en `fastlane/Fastfile:35-44`, y el lane usa `track_promote_release_status: "inProgress"`. Corre en el environment `tiendas-produccion` (`:98`). Nunca publica al 100 % de golpe. El paso de TestFlight a la tienda de Apple es manual en App Store Connect: el pipeline solo llega a TestFlight.
+
+## 2. Medidas contra un release no autorizado
+
+| Medida | Qué hace en el código | Dónde |
+|---|---|---|
+| Solo a mano | `workflow_dispatch` único; `verificar-pipeline` lo exige en CI | `release.yml:22`, `promover-produccion.yml:14`, `verificar-pipeline:44-48` |
+| Solo sobre un tag `v*` | El primer paso de **cada** job rechaza cualquier otra ref, antes de tocar secretos; luego la versión debe coincidir con `pubspec.yaml` | `release.yml:76-83,161-175,223-237`; `promover-produccion.yml:54-69,104-118` |
+| Código probado = código compilado | El commit del tag debe ser el merge (segundo padre = cabecera) de un PR a `master` con `flutter-tests` en verde | `release.yml:101-127` |
+| Aprobación humana del release | Los jobs con secretos corren en `environment: tiendas` (build y subida a pruebas) o `tiendas-produccion` (promoción), con revisor obligatorio y despliegue solo desde tags `v*` | `release.yml:213,376`; `promover-produccion.yml:98`; `bin/configurar-entornos-release:66-87` |
+| Secretos solo en environments | Ningún secret a nivel de repositorio: un workflow de PR no puede leerlos | `configurar-tiendas.md` §5; `rulesets.md:53` |
+| Cuentas de servicio de Play separadas | `agroya-play-pruebas` (solo pistas de prueba) en `tiendas`; `agroya-play-produccion` en `tiendas-produccion` | `configurar-tiendas.md` §2 |
+| Tags `v*` inmutables | Ruleset `tags-de-version`: restringe update, deletion y force-push; bypass solo admin | `bin/configurar-entornos-release:98-113` |
+| Acciones fijadas | Solo acciones de GitHub, `subosito/flutter-action` y `ruby/setup-ruby`, con `sha_pinning_required` | `bin/configurar-entornos-release:115-119` |
+| Sin binarios fuera de las tiendas | Ningún upload de AAB/IPA/APK; `retention-days` en cada artifact | `verificar-pipeline:65-73` |
+| Sin credenciales persistidas | `persist-credentials: false` en cada checkout; `contents: read` por defecto; `id-token` y `attestations` solo en `android`/`ios` | `release.yml:41-42,214-217`; `verificar-pipeline:59-63` |
+| Config de producción segura | HTTPS, `wss`, sin modo demo | `generar-config-produccion:46-59` |
+| Firma verificada | AAB con certificado obligatorio (nunca se firma con la clave debug); IPA con `codesign --strict --deep` y push de producción; perfil comprobado (equipo, bundle id, sin dispositivos, sin `get-task-allow`) | `release.yml:309-312,468-500,558-564` |
+| Producción siempre escalonada | La primera publicación nunca sale al 100 % | `promover-produccion.yml:83-86`; `Fastfile:35-44` |
+| Herramientas fijadas | fastlane 2.242.0 y Ruby 3.3.12 en `Gemfile.lock` y `.ruby-version`; ninguna acción de terceros recibe credenciales | `release.yml:255` |
+| Detección de filtraciones | gitleaks, OSV-Scanner, secret scanning y push protection | `seguridad.yml`; `bin/configurar-entornos-release:121-122` |
+
+## 3. Secretos esperados (sin valores)
+
+Environment `tiendas`: `AGROCOM_KEYSTORE_BASE64`, `AGROCOM_KEYSTORE_PASSWORD`, `AGROCOM_KEY_PASSWORD`, `PLAY_SERVICE_ACCOUNT_JSON_BASE64`, `MAPS_API_KEY`, `MAPS_API_KEY_IOS`, `API_BASE_URL`, `FIREBASE_API_KEY_ANDROID`, `FIREBASE_API_KEY_IOS`, `FIREBASE_APP_ID_{CLIENTE,OPERADOR}_{ANDROID,IOS}`, `FIREBASE_MESSAGING_SENDER_ID`, `FIREBASE_PROJECT_ID`, `REVERB_APP_KEY`, `REVERB_HOST`, `REVERB_PORT`, `REVERB_SCHEME`, `APPLE_TEAM_ID`, `IOS_DIST_CERT_P12_BASE64`, `IOS_DIST_CERT_PASSWORD`, `IOS_PROFILE_CLIENTE_BASE64`, `IOS_PROFILE_OPERADOR_BASE64`, `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8_BASE64`. Variable (no secret): `AGROCOM_KEY_ALIAS`.
+
+Environment `tiendas-produccion`: `PLAY_SERVICE_ACCOUNT_JSON_BASE64` (otra cuenta de servicio).
+
+## 4. Riesgos y huecos
+
+1. **Quién puede crear tags.** El ruleset de tags no restringe la creación (a propósito, para que `etiquetar.yml` los cree). Quien tenga permiso de escritura puede empujar un tag `v*` a cualquier commit y lanzar el workflow desde él. Lo contiene la aprobación del environment, no el tag. Mitigación posible: marcar *Restrict creations* y crear los tags a mano (`rulesets.md` §3).
+2. **Los controles de `preparar` viven en el mismo archivo que se ejecuta.** Corre el `release.yml` del tag: un tag sobre un commit con el workflow modificado puede quitar la guarda del PR y de `flutter-tests`. Solo lo frena el revisor del environment, y GitHub no le muestra el diff de lo que va a ejecutar.
+3. **El revisor es quien lanza el workflow** (`prevent_self_review: false`, ADR 0034). Con una sola persona, una cuenta de GitHub comprometida se aprueba sola. Un segundo revisor, o 2FA con llave física en la cuenta del dueño, lo cerraría.
+4. **Credenciales de larga vida.** El JSON de Play y la API key de App Store Connect son estáticos; Workload Identity Federation está descrito como mejora sin comprobar con fastlane 2.242.0 (`configurar-tiendas.md` §9).
+5. **Ajustes manuales sin garantía en el repo.** `bin/configurar-entornos-release` no toca el ruleset de ramas ni activa *release immutability* (`:124-128`); si no se aplicaron, nada en el servidor lo garantiza.
+6. **Auto-merge a `develop` sin revisión humana (ADR 0031).** Un PR que toca `.github/` se integra solo; la defensa es que lo que llega a las tiendas pasa por el PR a `master` y por la aprobación del environment.
+
+## 5. Permisos del manifest fusionado de release (2026-12-10)
+
+Tareas `:app:processClienteReleaseMainManifest` y `:app:processOperadorReleaseMainManifest` (no requieren firma). Permisos finales, iguales en los dos flavors salvo el propio de cada paquete: `ACCESS_COARSE_LOCATION`, `ACCESS_FINE_LOCATION`, `ACCESS_NETWORK_STATE`, `CAMERA`, `INTERNET`, `POST_NOTIFICATIONS`, `USE_BIOMETRIC`, `USE_FINGERPRINT`, `VIBRATE`, `WAKE_LOCK`, `com.google.android.c2dm.permission.RECEIVE` y `<paquete>.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`. No aparecen `AD_ID`, `FOREGROUND_SERVICE*`, `ACCESS_BACKGROUND_LOCATION`, `QUERY_ALL_PACKAGES` ni `READ/WRITE_EXTERNAL_STORAGE` (solo un comentario del manifest nombra los dos primeros). Las `<queries>` son acotadas (`PROCESS_TEXT`, `VIEW https`, Google Maps).

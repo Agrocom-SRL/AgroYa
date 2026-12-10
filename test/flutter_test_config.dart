@@ -15,13 +15,13 @@ const int umbralCanalGoldenLocal = 8;
 /// Fracción de píxeles distintos (según [umbralCanalGoldenLocal]) que se
 /// tolera al comparar goldens fuera de la CI: 0,3 %.
 ///
-/// Los goldens oficiales los genera y los compara exactos el job
-/// `goldens-macos` (macOS arm64, ADR 0019). Otra Mac, por ejemplo una Intel,
+/// Los goldens los genera y los compara la Mac local (ADR 0019, enmienda del
+/// 2026-12-10); GitHub no los corre. Otra Mac, por ejemplo una Intel,
 /// rasteriza distinto los desenfoques sobre fotos (un nivel de color en hasta
 /// el 4,3 % de los píxeles) y algunas sombras (hasta el 0,27 % de los píxeles
 /// con más de 8 niveles). El texto y el layout no cambian. Un cambio de UI
-/// más chico que la tolerancia (un ícono, un borde) puede pasar en la Mac,
-/// pero no llega a `develop`: la CI compara exacto.
+/// más chico que la tolerancia (un ícono, un borde) puede pasar sin avisar:
+/// con `CI=true` se compara exacto.
 const double toleranciaGoldenLocal = 0.003;
 
 /// Configuración común de las pruebas: los permisos del sistema y la

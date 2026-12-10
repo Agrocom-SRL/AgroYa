@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -2821,6 +2822,14 @@ class AppLocalizationsEs extends AppLocalizations {
       'La foto es muy pesada. Elige otra o toma una nueva.';
 
   @override
+  String get fotoNoProcesable =>
+      'No pudimos procesar la foto. Vuelve a tomarla; si sigue fallando, cierra y abre la app.';
+
+  @override
+  String get fotoPermisoCamaraDenegado =>
+      'AgroYa no tiene permiso para usar la cámara. Actívalo en los ajustes del teléfono.';
+
+  @override
   String get componentesEnviando => 'Enviando…';
 
   @override
@@ -4385,6 +4394,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'Sin conexión. La foto sigue aquí: vuelve a intentarlo cuando tengas señal.';
 
   @override
+  String get documentosErrorEnvio =>
+      'No pudimos enviar la foto. Vuelve a intentarlo.';
+
+  @override
   String get documentosErrorCarga => 'No pudimos abrir tus documentos';
 
   @override
@@ -4583,6 +4596,12 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get mapaExpandibleRecentrar => 'Centrar en el lote';
+
+  @override
+  String get mapaAbrirEnGoogleMaps => 'Abrir en Google Maps';
+
+  @override
+  String get mapaNoSePudoAbrir => 'No se pudo abrir Google Maps';
 
   @override
   String mapaHojaAsa(String titulo) {
@@ -5823,6 +5842,28 @@ class AppLocalizationsEs extends AppLocalizations {
       other: '$cantidad solicitudes abiertas',
       one: '1 solicitud abierta',
       zero: 'Sin solicitudes abiertas',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String operadorMercadoPinGrupo(int cantidad) {
+    String _temp0 = intl.Intl.pluralLogic(
+      cantidad,
+      locale: localeName,
+      other: '$cantidad solicitudes',
+      one: '1 solicitud',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String operadorMercadoHojaGrupo(int cantidad) {
+    String _temp0 = intl.Intl.pluralLogic(
+      cantidad,
+      locale: localeName,
+      other: '$cantidad solicitudes en este lugar',
+      one: '1 solicitud en este lugar',
     );
     return '$_temp0';
   }

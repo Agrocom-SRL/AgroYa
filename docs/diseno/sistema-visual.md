@@ -42,6 +42,7 @@ Ratios medidos con la fórmula WCAG 2.x de luminancia relativa (`ContrasteWcag`,
 | `error` | `#A12727` | `#FF9494` | Error como texto o ícono |
 | `info` | `#14577F` | `#8CCBF2` | Información como texto o ícono |
 | `rellenoError`, `rellenoInfo` | `#DC4545`, `#2785C7` | `#FF9494`, `#8CCBF2` | Relleno vivo (pin, botón destructivo); no es color de texto |
+| `pinUbicacion` | `#D93025` | `#FF6B5E` | Pin rojo de ubicación del mapa de la solicitud; no es estado de error ni color de texto |
 | `borde` | `#DDE4DC` | `#2E3833` | Divisor decorativo |
 | `bordeFuerte` | `#7A877D` | `#6B8272` | Borde de campos y controles (3:1) |
 | `apoyo` | `#4C8C3A` | `#8EE08F` | Íconos, marcadores y gráficos; nunca texto |

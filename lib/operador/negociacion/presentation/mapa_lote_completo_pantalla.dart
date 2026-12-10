@@ -7,6 +7,7 @@ import 'package:agroya/nucleo/marketplace/dominio/dominio.dart';
 import 'package:agroya/nucleo/marketplace/ui/ambito_mapa_campo.dart';
 import 'package:agroya/nucleo/marketplace/ui/capa_mapa_campo.dart';
 import 'package:agroya/nucleo/marketplace/ui/mapa_expandible_campo.dart';
+import 'package:agroya/nucleo/marketplace/ui/boton_abrir_en_maps_campo.dart';
 import 'package:agroya/nucleo/marketplace/ui/mapa_lote.dart';
 import 'package:agroya/operador/negociacion/presentation/piezas_mercado.dart';
 
@@ -65,6 +66,18 @@ class MapaLoteCompletoPantalla extends StatelessWidget {
                     child: Semantics(
                       label: l10n.mapaCompletoTitulo,
                       child: MapaLote(lotes: [lote], seleccionado: lote),
+                    ),
+                  ),
+                  SafeArea(
+                    child: Align(
+                      alignment: Alignment.bottomCenter,
+                      child: Padding(
+                        padding: const EdgeInsets.all(EspaciadoCampo.l),
+                        child: BotonAbrirEnMapsCampo(
+                          punto: centro ?? lote.centro,
+                          anchoCompleto: false,
+                        ),
+                      ),
                     ),
                   ),
                   SafeArea(

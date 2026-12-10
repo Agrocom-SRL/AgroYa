@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart' show ValueNotifier;
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:agroya/l10n/app_localizations.dart';
+import 'package:agroya/nucleo/camara/diagnostico_foto.dart';
 import 'package:agroya/nucleo/camara/selector_imagen.dart';
 import 'package:agroya/nucleo/marketplace/dominio/dominio.dart';
 import 'package:agroya/nucleo/marketplace/foto_preparador.dart';
@@ -161,7 +162,12 @@ class DronGestionCubit extends Cubit<DronGestionEstado> {
           avisoFoto: () => _l10n.fotoMuyPesada,
         ),
       );
-    } on Object {
+    } on Object catch (e, pila) {
+      registrarFalloFoto(
+        'dron.elegirFoto',
+        e is FotoNoProcesable ? e.causa : e,
+        pila,
+      );
       emit(
         state.copiarCon(
           fotoCargando: () => null,
