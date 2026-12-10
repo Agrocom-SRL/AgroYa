@@ -1439,6 +1439,8 @@
   "mapaExpandibleAcercar": "Acercar el mapa",
   "mapaExpandibleAlejar": "Alejar el mapa",
   "mapaExpandibleRecentrar": "Centrar en el lote",
+  "mapaAbrirEnGoogleMaps": "Abrir en Google Maps",
+  "mapaNoSePudoAbrir": "No se pudo abrir Google Maps",
   "mapaHojaAsa": "{titulo}. Arrastra para cambiar el alto",
   "@mapaHojaAsa": {"placeholders": {"titulo": {"type": "String"}}},
   "mapaHojaMinima": "Contraída",

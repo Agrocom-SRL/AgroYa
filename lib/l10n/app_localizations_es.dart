@@ -4598,6 +4598,12 @@ class AppLocalizationsEs extends AppLocalizations {
   String get mapaExpandibleRecentrar => 'Centrar en el lote';
 
   @override
+  String get mapaAbrirEnGoogleMaps => 'Abrir en Google Maps';
+
+  @override
+  String get mapaNoSePudoAbrir => 'No se pudo abrir Google Maps';
+
+  @override
   String mapaHojaAsa(String titulo) {
     return '$titulo. Arrastra para cambiar el alto';
   }

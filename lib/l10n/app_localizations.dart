@@ -7423,6 +7423,18 @@ abstract class AppLocalizations {
   /// **'Centrar en el lote'**
   String get mapaExpandibleRecentrar;
 
+  /// No description provided for @mapaAbrirEnGoogleMaps.
+  ///
+  /// In es, this message translates to:
+  /// **'Abrir en Google Maps'**
+  String get mapaAbrirEnGoogleMaps;
+
+  /// No description provided for @mapaNoSePudoAbrir.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo abrir Google Maps'**
+  String get mapaNoSePudoAbrir;
+
   /// No description provided for @mapaHojaAsa.
   ///
   /// In es, this message translates to:
