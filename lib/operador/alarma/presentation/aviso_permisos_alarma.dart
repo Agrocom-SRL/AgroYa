@@ -124,80 +124,103 @@ class _TarjetaPermisos extends StatelessWidget {
       liveRegion: true,
       label: '${l10n.permisosAlarmaTitulo}. ${l10n.permisosAlarmaMotivo}',
       // Con texto grande la tarjeta puede ser alta: se limita a una parte de
-      // la pantalla y se desplaza, para no cortar contenido ni tapar el Inicio.
+      // la pantalla; los textos se desplazan y el botón queda siempre a la vista.
       child: ConstrainedBox(
         constraints: BoxConstraints(
           maxHeight: MediaQuery.sizeOf(context).height * 0.6,
         ),
         child: ColoredBox(
           color: paleta.ambarContenedor,
-          child: SingleChildScrollView(
-            child: SafeArea(
-              bottom: false,
-              child: Padding(
-                padding: const EdgeInsets.all(EspaciadoCampo.l),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
+          child: SafeArea(
+            bottom: false,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Flexible(
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.fromLTRB(
+                      EspaciadoCampo.l,
+                      EspaciadoCampo.l,
+                      EspaciadoCampo.l,
+                      EspaciadoCampo.m,
+                    ),
+                    child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Icon(
-                          Icons.notifications_active_rounded,
-                          color: paleta.alerta,
-                        ),
-                        const SizedBox(width: EspaciadoCampo.s),
-                        Expanded(
-                          child: Text(
-                            l10n.permisosAlarmaTitulo,
-                            key: const Key('permisos-alarma-titulo'),
-                            style: TipografiaCampo.tituloTarjeta.copyWith(
-                              color: paleta.texto,
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Icon(
+                              Icons.notifications_active_rounded,
+                              color: paleta.alerta,
                             ),
+                            const SizedBox(width: EspaciadoCampo.s),
+                            Expanded(
+                              child: Text(
+                                l10n.permisosAlarmaTitulo,
+                                key: const Key('permisos-alarma-titulo'),
+                                style: TipografiaCampo.tituloTarjeta.copyWith(
+                                  color: paleta.texto,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: EspaciadoCampo.xs),
+                        Text(
+                          l10n.permisosAlarmaMotivo,
+                          style: TipografiaCampo.cuerpoSecundario.copyWith(
+                            color: paleta.textoSecundario,
+                          ),
+                        ),
+                        const SizedBox(height: EspaciadoCampo.m),
+                        Text(
+                          paso,
+                          key: const Key('permisos-alarma-paso'),
+                          style: TipografiaCampo.tituloTarjeta.copyWith(
+                            color: paleta.texto,
+                          ),
+                        ),
+                        Text(
+                          detalle,
+                          style: TipografiaCampo.cuerpoSecundario.copyWith(
+                            color: paleta.textoSecundario,
                           ),
                         ),
                       ],
                     ),
-                    const SizedBox(height: EspaciadoCampo.xs),
-                    Text(
-                      l10n.permisosAlarmaMotivo,
-                      style: TipografiaCampo.cuerpoSecundario.copyWith(
-                        color: paleta.textoSecundario,
-                      ),
-                    ),
-                    const SizedBox(height: EspaciadoCampo.m),
-                    Text(
-                      paso,
-                      key: const Key('permisos-alarma-paso'),
-                      style: TipografiaCampo.tituloTarjeta.copyWith(
-                        color: paleta.texto,
-                      ),
-                    ),
-                    Text(
-                      detalle,
-                      style: TipografiaCampo.cuerpoSecundario.copyWith(
-                        color: paleta.textoSecundario,
-                      ),
-                    ),
-                    const SizedBox(height: EspaciadoCampo.m),
-                    BotonPrimarioCampo(
-                      key: const Key('permisos-alarma-activar'),
-                      texto: l10n.permisosAlarmaActivar,
-                      onPressed: alActivar,
-                      anchoCompleto: true,
-                    ),
-                    if (restantes > 0) ...[
-                      const SizedBox(height: EspaciadoCampo.s),
-                      Text(
-                        l10n.permisosAlarmaPasos(restantes),
-                        style: TipografiaCampo.etiqueta.copyWith(
-                          color: paleta.textoSecundario,
-                        ),
-                      ),
-                    ],
-                  ],
+                  ),
                 ),
-              ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    EspaciadoCampo.l,
+                    0,
+                    EspaciadoCampo.l,
+                    EspaciadoCampo.l,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      BotonPrimarioCampo(
+                        key: const Key('permisos-alarma-activar'),
+                        texto: l10n.permisosAlarmaActivar,
+                        onPressed: alActivar,
+                        anchoCompleto: true,
+                      ),
+                      if (restantes > 0) ...[
+                        const SizedBox(height: EspaciadoCampo.s),
+                        Text(
+                          l10n.permisosAlarmaPasos(restantes),
+                          style: TipografiaCampo.etiqueta.copyWith(
+                            color: paleta.textoSecundario,
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ],
             ),
           ),
         ),
