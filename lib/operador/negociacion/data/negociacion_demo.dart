@@ -35,7 +35,8 @@ class AlmacenNegociacionDemo {
         esDefinitiva: false,
         venceEn: ahora.add(const Duration(hours: 20)),
         nota: 'Tengo otra oferta más baja. ¿Te acercas a este precio?',
-        justificacionPrecio: 'El lote es parejo y el acceso es bueno; por eso propongo este precio.',
+        justificacionPrecio:
+            'El lote es parejo y el acceso es bueno; por eso propongo este precio.',
         creadaEn: ahora.subtract(const Duration(hours: 2)),
       ),
       OfertaNegociada(

@@ -177,8 +177,14 @@ void main() {
       await cubit.cargar();
       expect(cubit.state.soloLectura, isFalse);
       expect(await cubit.enviar('hola'), isFalse);
-      await Future<void>.delayed(Duration.zero);
-      await Future<void>.delayed(Duration.zero);
+      // La relectura corre sola: se espera a que el estado la refleje.
+      for (
+        var i = 0;
+        i < 50 && !cubit.state.moderacion.cerradoPorBloqueo;
+        i++
+      ) {
+        await Future<void>.delayed(const Duration(milliseconds: 10));
+      }
       expect(cubit.state.fallo, FalloMensaje.cerrado);
       expect(cubit.state.soloLectura, isTrue);
       expect(cubit.state.moderacion.cerradoPorBloqueo, isTrue);

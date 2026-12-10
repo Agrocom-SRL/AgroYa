@@ -317,16 +317,18 @@ class _CuerpoState extends State<_Cuerpo> {
                     child: AvisoMarketplace(
                       tono: TonoAviso.alerta,
                       icono: Icons.wifi_off_rounded,
-                      mensaje: AppLocalizations.of(context)
-                          .chatSinConexionAviso,
+                      mensaje: AppLocalizations.of(
+                        context,
+                      ).chatSinConexionAviso,
                     ),
                   ),
                 Expanded(
                   child: estado.mensajes.isEmpty && estado.pendiente == null
                       ? VacioChatCampo(
                           titulo: AppLocalizations.of(context).chatVacioTitulo,
-                          detalle: AppLocalizations.of(context)
-                              .chatVacioDetalle,
+                          detalle: AppLocalizations.of(
+                            context,
+                          ).chatVacioDetalle,
                         )
                       : CargaAlFinalCampo(
                           hayMas: _yaBajo && estado.cursorAntes != null,
