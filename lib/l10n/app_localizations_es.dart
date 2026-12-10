@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -5941,6 +5942,28 @@ class AppLocalizationsEs extends AppLocalizations {
       other: '$cantidad solicitudes abiertas',
       one: '1 solicitud abierta',
       zero: 'Sin solicitudes abiertas',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String operadorMercadoPinGrupo(int cantidad) {
+    String _temp0 = intl.Intl.pluralLogic(
+      cantidad,
+      locale: localeName,
+      other: '$cantidad solicitudes',
+      one: '1 solicitud',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String operadorMercadoHojaGrupo(int cantidad) {
+    String _temp0 = intl.Intl.pluralLogic(
+      cantidad,
+      locale: localeName,
+      other: '$cantidad solicitudes en este lugar',
+      one: '1 solicitud en este lugar',
     );
     return '$_temp0';
   }
