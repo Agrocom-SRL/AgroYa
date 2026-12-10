@@ -4645,6 +4645,18 @@ abstract class AppLocalizations {
   /// **'La foto es muy pesada. Elige otra o toma una nueva.'**
   String get fotoMuyPesada;
 
+  /// No description provided for @fotoNoProcesable.
+  ///
+  /// In es, this message translates to:
+  /// **'No pudimos procesar la foto. Vuelve a tomarla; si sigue fallando, cierra y abre la app.'**
+  String get fotoNoProcesable;
+
+  /// No description provided for @fotoPermisoCamaraDenegado.
+  ///
+  /// In es, this message translates to:
+  /// **'AgroYa no tiene permiso para usar la cámara. Actívalo en los ajustes del teléfono.'**
+  String get fotoPermisoCamaraDenegado;
+
   /// No description provided for @componentesEnviando.
   ///
   /// In es, this message translates to:
@@ -7111,6 +7123,12 @@ abstract class AppLocalizations {
   /// **'Sin conexión. La foto sigue aquí: vuelve a intentarlo cuando tengas señal.'**
   String get documentosErrorSinRed;
 
+  /// No description provided for @documentosErrorEnvio.
+  ///
+  /// In es, this message translates to:
+  /// **'No pudimos enviar la foto. Vuelve a intentarlo.'**
+  String get documentosErrorEnvio;
+
   /// No description provided for @documentosErrorCarga.
   ///
   /// In es, this message translates to:
@@ -7410,6 +7428,18 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Centrar en el lote'**
   String get mapaExpandibleRecentrar;
+
+  /// No description provided for @mapaAbrirEnGoogleMaps.
+  ///
+  /// In es, this message translates to:
+  /// **'Abrir en Google Maps'**
+  String get mapaAbrirEnGoogleMaps;
+
+  /// No description provided for @mapaNoSePudoAbrir.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo abrir Google Maps'**
+  String get mapaNoSePudoAbrir;
 
   /// No description provided for @mapaHojaAsa.
   ///
@@ -9616,6 +9646,18 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'{cantidad, plural, =0{Sin solicitudes abiertas} =1{1 solicitud abierta} other{{cantidad} solicitudes abiertas}}'**
   String operadorMercadoAbiertas(int cantidad);
+
+  /// No description provided for @operadorMercadoPinGrupo.
+  ///
+  /// In es, this message translates to:
+  /// **'{cantidad, plural, =1{1 solicitud} other{{cantidad} solicitudes}}'**
+  String operadorMercadoPinGrupo(int cantidad);
+
+  /// No description provided for @operadorMercadoHojaGrupo.
+  ///
+  /// In es, this message translates to:
+  /// **'{cantidad, plural, =1{1 solicitud en este lugar} other{{cantidad} solicitudes en este lugar}}'**
+  String operadorMercadoHojaGrupo(int cantidad);
 
   /// No description provided for @operadorMercadoVerYOfertar.
   ///

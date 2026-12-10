@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../nucleo/legal/domain/legal.dart';
@@ -31,7 +32,8 @@ class RegistroClienteCubit extends Cubit<FormularioAccesoEstado> {
     } on VersionLegalDesactualizada catch (e) {
       // El aviso va en el bloque legal, junto a la casilla que se desmarca.
       emit(FormularioAccesoEstado(vigentesNuevas: e.vigentes));
-    } on Object {
+    } on Object catch (e) {
+      debugPrint('[registro] cliente.enviar: ${e.runtimeType}');
       emit(const FormularioAccesoEstado(fallo: MotivoFalloAcceso.desconocido));
     }
   }

@@ -58,6 +58,7 @@ class PaletaCampo extends ThemeExtension<PaletaCampo> {
     required this.infoContenedor,
     required this.sobreInfoContenedor,
     required this.rellenoError,
+    required this.pinUbicacion,
     required this.errorContenedor,
     required this.sobreErrorContenedor,
     required this.papel,
@@ -174,6 +175,10 @@ class PaletaCampo extends ThemeExtension<PaletaCampo> {
   /// Relleno de error (botón destructivo, pin). No es color de texto: para texto usa [error].
   final Color rellenoError;
 
+  /// Rojo del pin de ubicación de una solicitud en el mapa (el «aquí es» de
+  /// Google Maps). No es un estado de error: no se usa para texto ni avisos.
+  final Color pinUbicacion;
+
   /// Fondo tonal de error.
   final Color errorContenedor;
 
@@ -263,6 +268,7 @@ class PaletaCampo extends ThemeExtension<PaletaCampo> {
     infoContenedor: Color(0xFFE2F0FA),
     sobreInfoContenedor: Color(0xFF14577F),
     rellenoError: Color(0xFFDC4545),
+    pinUbicacion: Color(0xFFD93025),
     errorContenedor: Color(0xFFFCE6E6),
     sobreErrorContenedor: Color(0xFFA12727),
     papel: Color(0xFFFFE680),
@@ -314,6 +320,7 @@ class PaletaCampo extends ThemeExtension<PaletaCampo> {
     infoContenedor: Color(0xFFE2F0FA),
     sobreInfoContenedor: Color(0xFF14577F),
     rellenoError: Color(0xFFDC4545),
+    pinUbicacion: Color(0xFFD93025),
     errorContenedor: Color(0xFFFCE6E6),
     sobreErrorContenedor: Color(0xFFA12727),
     papel: Color(0xFFFFE680),
@@ -370,6 +377,7 @@ class PaletaCampo extends ThemeExtension<PaletaCampo> {
     infoContenedor: Color(0xFFE2F0FA),
     sobreInfoContenedor: ColoresCampo.infoOperador,
     rellenoError: Color(0xFFDC4545),
+    pinUbicacion: Color(0xFFD93025),
     errorContenedor: Color(0xFFFCE6E6),
     sobreErrorContenedor: ColoresCampo.errorOperador,
     papel: Color(0xFFFFE680),
@@ -423,6 +431,7 @@ class PaletaCampo extends ThemeExtension<PaletaCampo> {
     infoContenedor: Color(0xFF0E2A3B),
     sobreInfoContenedor: Color(0xFFC6E6FA),
     rellenoError: Color(0xFFFF9494),
+    pinUbicacion: Color(0xFFFF6B5E),
     errorContenedor: Color(0xFF3D1214),
     sobreErrorContenedor: Color(0xFFFFC9C9),
     papel: Color(0xFFFFE680),
@@ -502,6 +511,7 @@ class PaletaCampo extends ThemeExtension<PaletaCampo> {
     Color? infoContenedor,
     Color? sobreInfoContenedor,
     Color? rellenoError,
+    Color? pinUbicacion,
     Color? errorContenedor,
     Color? sobreErrorContenedor,
     Color? papel,
@@ -551,6 +561,7 @@ class PaletaCampo extends ThemeExtension<PaletaCampo> {
       infoContenedor: infoContenedor ?? this.infoContenedor,
       sobreInfoContenedor: sobreInfoContenedor ?? this.sobreInfoContenedor,
       rellenoError: rellenoError ?? this.rellenoError,
+      pinUbicacion: pinUbicacion ?? this.pinUbicacion,
       errorContenedor: errorContenedor ?? this.errorContenedor,
       sobreErrorContenedor: sobreErrorContenedor ?? this.sobreErrorContenedor,
       papel: papel ?? this.papel,
@@ -617,6 +628,7 @@ class PaletaCampo extends ThemeExtension<PaletaCampo> {
         other.sobreInfoContenedor,
       ),
       rellenoError: mezcla(rellenoError, other.rellenoError),
+      pinUbicacion: mezcla(pinUbicacion, other.pinUbicacion),
       errorContenedor: mezcla(errorContenedor, other.errorContenedor),
       sobreErrorContenedor: mezcla(
         sobreErrorContenedor,

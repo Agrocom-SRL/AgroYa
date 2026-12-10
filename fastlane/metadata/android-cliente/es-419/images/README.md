@@ -1,7 +1,7 @@
 # Recursos gráficos de «AgroYa» (`com.agrocom.agroya.cliente`)
 
 Las imágenes no se versionan todavía: se producen y se suben a mano en Play Console (o con `supply` cuando el
-lane deje de saltarse las imágenes). Cómo producirlas: `docs/tiendas/google-play.md`, sección «Recursos gráficos».
+lane deje de saltarse las imágenes).
 
 Si se versionan, `supply` las lee con estos nombres:
 

@@ -179,6 +179,7 @@ class _Cuerpo extends StatelessWidget {
     final aviso = switch (estado.aviso) {
       AvisoCaptura.camaraNoDisponible => l10n.documentosCamaraNoDisponible,
       AvisoCaptura.fotoMuyPesada => l10n.fotoMuyPesada,
+      AvisoCaptura.fotoNoProcesable => l10n.fotoNoProcesable,
       null => null,
     };
     // La oficina la verificó en persona: se le pide completar lo que falta.
