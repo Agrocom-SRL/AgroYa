@@ -2,7 +2,7 @@ import '../domain/legal.dart';
 
 /// Versiones legales del modo demo (ADR 0010) y de las pruebas: sin red,
 /// con la versión `2026-3` y direcciones de ejemplo.
-class LegalDemo implements LegalRepositorio {
+class LegalDemo implements LegalRepositorio, ReaceptacionLegalRepositorio {
   LegalDemo({this.latencia = Duration.zero, VersionesLegales? vigentes})
     : _vigentes = vigentes ?? vigentesDemo;
 
@@ -50,4 +50,11 @@ class LegalDemo implements LegalRepositorio {
     if (latencia > Duration.zero) await Future<void>.delayed(latencia);
     return _vigentes;
   }
+
+  /// La demo siempre está al día.
+  @override
+  Future<LegalPendiente?> pendiente() async => null;
+
+  @override
+  Future<void> aceptar(LegalPendiente pendiente) async {}
 }

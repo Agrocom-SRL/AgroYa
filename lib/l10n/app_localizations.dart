@@ -1348,6 +1348,60 @@ abstract class AppLocalizations {
   /// **'Reintentar'**
   String get registroLegalReintentar;
 
+  /// No description provided for @reaceptacionTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Actualizamos los términos'**
+  String get reaceptacionTitulo;
+
+  /// No description provided for @reaceptacionDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Para seguir usando AgroYa, lee y acepta los documentos que cambiaron.'**
+  String get reaceptacionDetalle;
+
+  /// No description provided for @reaceptacionCambiaron.
+  ///
+  /// In es, this message translates to:
+  /// **'Los textos cambiaron mientras los leías. Revisa las versiones nuevas y acéptalas.'**
+  String get reaceptacionCambiaron;
+
+  /// No description provided for @reaceptacionAlContinuar.
+  ///
+  /// In es, this message translates to:
+  /// **'Al tocar «Aceptar y continuar» aceptas los documentos de arriba.'**
+  String get reaceptacionAlContinuar;
+
+  /// No description provided for @reaceptacionAceptar.
+  ///
+  /// In es, this message translates to:
+  /// **'Aceptar y continuar'**
+  String get reaceptacionAceptar;
+
+  /// No description provided for @reaceptacionAceptando.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardando'**
+  String get reaceptacionAceptando;
+
+  /// No description provided for @reaceptacionVerificando.
+  ///
+  /// In es, this message translates to:
+  /// **'Revisando tu cuenta'**
+  String get reaceptacionVerificando;
+
+  /// No description provided for @reaceptacionSinConexion.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin conexión. Revisa tu señal y vuelve a intentarlo.'**
+  String get reaceptacionSinConexion;
+
+  /// No description provided for @reaceptacionError.
+  ///
+  /// In es, this message translates to:
+  /// **'No pudimos guardar tu aceptación. Vuelve a intentarlo.'**
+  String get reaceptacionError;
+
   /// No description provided for @registroLegalCambiaron.
   ///
   /// In es, this message translates to:

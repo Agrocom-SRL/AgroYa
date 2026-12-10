@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:agroya/l10n/app_localizations.dart';
 import 'package:agroya/nucleo/auth/cuenta/domain/cuenta_seguridad.dart';
 import 'package:agroya/nucleo/auth/cuenta/presentation/cuenta_en_eliminacion_pantalla.dart';
+import 'package:agroya/nucleo/legal/presentation/compuerta_legal.dart';
 import 'package:agroya/nucleo/auth/cuenta/presentation/recuperar_acceso_pantalla.dart';
 import 'package:agroya/nucleo/auth/presentation/bloqueo_biometrico_widgets.dart';
 import 'package:agroya/nucleo/auth/presentation/pagina_ingreso.dart';
@@ -82,7 +83,10 @@ class _PuertaAccesoState extends State<PuertaAcceso> {
           alConservada: context.read<AccesoCubit>().cuentaConservada,
           alCerrarSesion: context.read<AccesoCubit>().salir,
         ),
-        AccesoDentro(:final sesion) => construir(context, sesion),
+        AccesoDentro(:final sesion) => CompuertaLegal(
+          alCerrarSesion: context.read<AccesoCubit>().salir,
+          child: construir(context, sesion),
+        ),
       },
     );
   }
