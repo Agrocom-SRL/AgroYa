@@ -37,6 +37,7 @@ class SolicitudesDemo implements SolicitudesRepositorio {
     'observaciones',
     'precio_ha_propuesto',
     'justificacion_precio',
+    'terreno_id',
   };
 
   /// Antes de adjudicar no hay foto del operador: solo se agrega a una
@@ -213,7 +214,11 @@ class SolicitudesDemo implements SolicitudesRepositorio {
     // Como el servidor: un cambio de fondo (ver `camposDeFondo`) cierra las
     // ofertas y la solicitud vuelve a «abierta».
     final fondo = c.tocaFondo;
+    final terreno = c.terrenoId == null
+        ? null
+        : _almacen.datos.lotes.where((l) => l.id == c.terrenoId).firstOrNull;
     final editada = s.copiarCon(
+      lote: terreno,
       hectareas: c.hectareas,
       cultivo: c.cultivo,
       producto: c.productoIndicado,

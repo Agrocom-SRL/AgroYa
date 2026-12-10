@@ -2,7 +2,10 @@
 // salen solo de `acciones`, el PATCH lleva solo lo cambiado y cada error tiene
 // su mensaje.
 
+import 'package:agroya/cliente/demo/almacen_demo_cliente.dart';
 import 'package:agroya/cliente/red/mapeo_solicitud.dart';
+import 'package:agroya/cliente/solicitudes/data/solicitudes_demo.dart';
+import 'package:agroya/nucleo/marketplace/demo/datos_demo.dart';
 import 'package:agroya/cliente/solicitudes/data/solicitudes_red.dart';
 import 'package:agroya/cliente/solicitudes/domain/solicitud.dart';
 import 'package:agroya/cliente/solicitudes/domain/solicitudes_repositorio.dart';
@@ -78,6 +81,25 @@ Future<_Repo> _abrir(
 }
 
 void main() {
+  test('demo: se puede cambiar la propiedad de la solicitud', () async {
+    final almacen = AlmacenDemoCliente(
+      datos: DatosDemo(reloj: () => DateTime(2026, 11, 23, 9)),
+    );
+    final demo = SolicitudesDemo(almacen, latencia: Duration.zero);
+    final editable = (await demo.observar().first).firstWhere(
+      (s) => s.acciones.puedeEditar,
+    );
+    expect(editable.acciones.edita('terreno_id'), isTrue);
+    final otro = almacen.datos.lotes.firstWhere(
+      (l) => l.id != editable.lote.id,
+    );
+    final editada = await demo.editar(
+      editable.id,
+      CambiosSolicitud(terrenoId: otro.id),
+    );
+    expect(editada.lote.id, otro.id);
+  });
+
   group('mapeo de acciones', () {
     test('lee puede_editar y campos_editables', () {
       final s = _solicitud();
