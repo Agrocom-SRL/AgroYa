@@ -6,6 +6,7 @@ import '../domain/bus_de_cambios.dart';
 import '../domain/destino_aviso.dart';
 import '../domain/fuente_de_push.dart';
 import '../domain/manejador_de_push.dart';
+import '../domain/sonido_de_mensajes.dart';
 import '../notificador_local.dart';
 
 /// Atiende el toque de una notificación del sistema: con la app abierta, en
@@ -24,6 +25,7 @@ class EscuchaToquesNotificacion extends StatefulWidget {
     required this.child,
     this.fuentePush,
     this.bus,
+    this.sonido,
     super.key,
   });
 
@@ -35,6 +37,10 @@ class EscuchaToquesNotificacion extends StatefulWidget {
   final FuenteDePush? fuentePush;
   final BusDeCambios? bus;
 
+  /// Con él (y con [bus]), un mensaje de chat que llega con esa conversación
+  /// cerrada hace sonar `agroya_mensaje`; con ella abierta no suena.
+  final SonidoDeAviso? sonido;
+
   @override
   State<EscuchaToquesNotificacion> createState() =>
       _EscuchaToquesNotificacionState();
@@ -44,12 +50,17 @@ class _EscuchaToquesNotificacionState extends State<EscuchaToquesNotificacion> {
   StreamSubscription<String>? _suscripcion;
   StreamSubscription<DestinoAviso>? _suscripcionPush;
   ManejadorDePush? _manejador;
+  SonidoDeMensajes? _sonidoDeMensajes;
 
   @override
   void initState() {
     super.initState();
     final fuente = widget.fuentePush;
     final bus = widget.bus;
+    final sonido = widget.sonido;
+    if (sonido != null && bus != null) {
+      _sonidoDeMensajes = SonidoDeMensajes(bus: bus, sonido: sonido);
+    }
     if (fuente != null && bus != null) {
       final manejador = _manejador = ManejadorDePush(fuente: fuente, bus: bus);
       _suscripcionPush = manejador.toques.listen(_abrir);
@@ -85,6 +96,7 @@ class _EscuchaToquesNotificacionState extends State<EscuchaToquesNotificacion> {
     unawaited(_suscripcion?.cancel());
     unawaited(_suscripcionPush?.cancel());
     unawaited(_manejador?.detener());
+    unawaited(_sonidoDeMensajes?.cerrar());
     super.dispose();
   }
 

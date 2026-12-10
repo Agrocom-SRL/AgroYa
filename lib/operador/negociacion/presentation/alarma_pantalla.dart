@@ -14,7 +14,7 @@ import 'package:agroya/operador/negociacion/presentation/alertas_en_vivo_cubit.d
 import 'package:agroya/operador/negociacion/presentation/piezas_mercado.dart';
 
 /// Qué eligió el operador en la alarma.
-enum RespuestaAlarma { ver, ahoraNo }
+enum RespuestaAlarma { ver, omitir }
 
 /// La alerta de pantalla completa dentro de la app: imagen a sangre (la
 /// primera foto del terreno si la solicitud la trae; si no, la imagen del
@@ -54,8 +54,8 @@ class AlarmaPantalla extends StatelessWidget {
         minimumSize: const Size.fromHeight(ObjetivoTactilCampo.guantes),
         textStyle: TipografiaCampo.botonPrincipal,
       ),
-      onPressed: () => alResponder(RespuestaAlarma.ahoraNo),
-      child: Text(l10n.alarmaAhoraNo),
+      onPressed: () => alResponder(RespuestaAlarma.omitir),
+      child: Text(l10n.alarmaOmitir),
     );
     final (titulo, cuerpo, principal) = switch (alerta) {
       AlertaSolicitudes(solicitudes: final s) when s.length == 1 => (

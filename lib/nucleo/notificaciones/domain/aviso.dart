@@ -2,6 +2,7 @@ import 'package:decimal/decimal.dart';
 
 import '../../paginacion/cursor_api.dart';
 import 'canal_aviso.dart';
+import 'categoria_aviso.dart';
 
 /// Datos estructurados de un aviso (`datos` en `GET /api/notificaciones`).
 /// Todas las claves son opcionales; los avisos viejos no los traen.
@@ -81,6 +82,9 @@ class Aviso {
   final DatosAviso? datos;
 
   CanalAviso get canal => CanalAviso.deTipo(tipo);
+
+  /// Categoría de aviso (canal de Android y sonido) de este aviso.
+  CategoriaAviso get categoria => CategoriaAviso.deTipo(tipo);
 
   Aviso comoLeida() => Aviso(
     id: id,

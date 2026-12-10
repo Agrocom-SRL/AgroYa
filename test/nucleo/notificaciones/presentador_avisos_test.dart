@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:agroya/nucleo/notificaciones/domain/aviso.dart';
 import 'package:agroya/nucleo/notificaciones/domain/canal_aviso.dart';
+import 'package:agroya/nucleo/notificaciones/domain/categoria_aviso.dart';
 import 'package:agroya/nucleo/notificaciones/domain/destino_aviso.dart';
 import 'package:agroya/nucleo/notificaciones/domain/preferencias_canales.dart';
 import 'package:agroya/nucleo/notificaciones/domain/presentador_avisos.dart';
@@ -17,6 +18,8 @@ class _Notificador implements NotificadorLocal {
           String titulo,
           String cuerpo,
           CanalAviso canal,
+          CategoriaAviso? categoria,
+          bool silencioso,
           String? carga,
         })
       >[];
@@ -30,12 +33,16 @@ class _Notificador implements NotificadorLocal {
     required String titulo,
     required String cuerpo,
     CanalAviso canal = CanalAviso.cuenta,
+    CategoriaAviso? categoria,
     String? carga,
+    bool silencioso = false,
   }) async => mostradas.add((
     id: id,
     titulo: titulo,
     cuerpo: cuerpo,
     canal: canal,
+    categoria: categoria,
+    silencioso: silencioso,
     carga: carga,
   ));
 }
@@ -217,5 +224,51 @@ void main() {
     expect(notificador.mostradas.single.carga, 'solicitud:9');
     await sub.cancel();
     await remotas.controlador.close();
+  });
+
+  group('categorías', () {
+    Future<void> presentarNuevo(PresentadorAvisos p, String tipo) async {
+      await p.presentar(_bandeja([_aviso(1, 'oferta_recibida')]));
+      await p.presentar(
+        _bandeja([_aviso(1, 'oferta_recibida'), _aviso(2, tipo)]),
+      );
+    }
+
+    test('cada aviso sale en la categoría de su tipo', () async {
+      final p = crear();
+      await presentarNuevo(p, 'solicitud_rescindida');
+      final n = notificador.mostradas.single;
+      expect(n.categoria, CategoriaAviso.rescisiones);
+      expect(n.titulo, 'Rescisiones');
+      expect(n.silencioso, isFalse);
+    });
+
+    test('el chat sale mudo: suena por el bus de cambios', () async {
+      final p = crear();
+      await presentarNuevo(p, 'mensaje_nuevo');
+      final n = notificador.mostradas.single;
+      expect(n.categoria, CategoriaAviso.mensajes);
+      expect(n.silencioso, isTrue);
+    });
+
+    test('una categoría que presenta otro componente no se duplica', () async {
+      final p = PresentadorAvisos(
+        notificador: notificador,
+        preferencias: prefs,
+        presentados: presentados,
+        reloj: () => ahora,
+        categoriasDeOtroPresentador: const {CategoriaAviso.nuevasSolicitudes},
+      );
+      await presentarNuevo(p, 'nueva_solicitud_abierta');
+      expect(notificador.mostradas, isEmpty);
+      // Y no se vuelve a considerar nueva en la siguiente revisión.
+      await p.presentar(
+        _bandeja([
+          _aviso(1, 'oferta_recibida'),
+          _aviso(2, 'nueva_solicitud_abierta'),
+        ]),
+      );
+      expect(notificador.mostradas, isEmpty);
+    });
   });
 }

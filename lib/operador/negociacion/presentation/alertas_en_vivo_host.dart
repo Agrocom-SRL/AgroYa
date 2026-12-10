@@ -113,8 +113,13 @@ class _AlertasEnVivoHostState extends State<AlertasEnVivoHost> {
     );
     final alerta = widget.cubit.state.actual;
     // Sin respuesta la alarma se cerró sola (ya no hay qué mostrar): lo que
-    // siga en la cola no se descarta.
-    if (respuesta != null) widget.cubit.descartar();
+    // siga en la cola no se descarta. «Omitir» deja la notificación muda en
+    // la bandeja; «Ver» la retira.
+    if (respuesta == RespuestaAlarma.omitir) {
+      widget.cubit.omitir();
+    } else if (respuesta != null) {
+      widget.cubit.descartar();
+    }
     _rutaAbierta = false;
     if (!mounted) return;
     if (respuesta == RespuestaAlarma.ver) _ver(alerta);
@@ -249,7 +254,7 @@ class _RutaAlarmaState extends State<_RutaAlarma> {
         return PopScope(
           canPop: false,
           onPopInvokedWithResult: (volvio, _) {
-            if (!volvio) Navigator.of(context).pop(RespuestaAlarma.ahoraNo);
+            if (!volvio) Navigator.of(context).pop(RespuestaAlarma.omitir);
           },
           child: AlarmaPantalla(
             alerta: alerta,

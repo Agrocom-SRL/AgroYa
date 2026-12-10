@@ -9257,11 +9257,11 @@ abstract class AppLocalizations {
   /// **'Ver trabajo'**
   String get alarmaVerTrabajo;
 
-  /// No description provided for @alarmaAhoraNo.
+  /// No description provided for @alarmaOmitir.
   ///
   /// In es, this message translates to:
-  /// **'Ahora no'**
-  String get alarmaAhoraNo;
+  /// **'Omitir'**
+  String get alarmaOmitir;
 
   /// No description provided for @alarmaEtiquetaHectareas.
   ///
@@ -13215,6 +13215,294 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Guardar fotos'**
   String get registroOperadorGuardarFotos;
+
+  /// No description provided for @avisosCategoriaNuevasSolicitudes.
+  ///
+  /// In es, this message translates to:
+  /// **'Solicitudes nuevas'**
+  String get avisosCategoriaNuevasSolicitudes;
+
+  /// No description provided for @avisosCategoriaNuevasSolicitudesDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Alarma cuando llega una solicitud que puedes ofertar'**
+  String get avisosCategoriaNuevasSolicitudesDetalle;
+
+  /// No description provided for @avisosCategoriaOfertasRecibidas.
+  ///
+  /// In es, this message translates to:
+  /// **'Ofertas recibidas'**
+  String get avisosCategoriaOfertasRecibidas;
+
+  /// No description provided for @avisosCategoriaOfertasRecibidasDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Precios y contraofertas que te llegan'**
+  String get avisosCategoriaOfertasRecibidasDetalle;
+
+  /// No description provided for @avisosCategoriaEstadoDeMisOfertas.
+  ///
+  /// In es, this message translates to:
+  /// **'Estado de tus ofertas'**
+  String get avisosCategoriaEstadoDeMisOfertas;
+
+  /// No description provided for @avisosCategoriaEstadoDeMisOfertasDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Cuando una oferta se rechaza, se retira, vence o no se adjudica'**
+  String get avisosCategoriaEstadoDeMisOfertasDetalle;
+
+  /// No description provided for @avisosCategoriaCambiosDeSolicitud.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambios en solicitudes'**
+  String get avisosCategoriaCambiosDeSolicitud;
+
+  /// No description provided for @avisosCategoriaCambiosDeSolicitudDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Precio o datos que cambian en una solicitud'**
+  String get avisosCategoriaCambiosDeSolicitudDetalle;
+
+  /// No description provided for @avisosCategoriaAdjudicacion.
+  ///
+  /// In es, this message translates to:
+  /// **'Adjudicación'**
+  String get avisosCategoriaAdjudicacion;
+
+  /// No description provided for @avisosCategoriaAdjudicacionDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Cuando se adjudica o se reasigna un trabajo'**
+  String get avisosCategoriaAdjudicacionDetalle;
+
+  /// No description provided for @avisosCategoriaCancelaciones.
+  ///
+  /// In es, this message translates to:
+  /// **'Cancelaciones'**
+  String get avisosCategoriaCancelaciones;
+
+  /// No description provided for @avisosCategoriaCancelacionesDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Cuando se cancela una solicitud o se queda sin proveedor'**
+  String get avisosCategoriaCancelacionesDetalle;
+
+  /// No description provided for @avisosCategoriaRescisiones.
+  ///
+  /// In es, this message translates to:
+  /// **'Rescisiones'**
+  String get avisosCategoriaRescisiones;
+
+  /// No description provided for @avisosCategoriaRescisionesDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Trabajos rescindidos y su penalización'**
+  String get avisosCategoriaRescisionesDetalle;
+
+  /// No description provided for @avisosCategoriaMensajes.
+  ///
+  /// In es, this message translates to:
+  /// **'Mensajes'**
+  String get avisosCategoriaMensajes;
+
+  /// No description provided for @avisosCategoriaMensajesDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Chat con la otra parte del servicio'**
+  String get avisosCategoriaMensajesDetalle;
+
+  /// No description provided for @avisosCategoriaTrabajo.
+  ///
+  /// In es, this message translates to:
+  /// **'Trabajo'**
+  String get avisosCategoriaTrabajo;
+
+  /// No description provided for @avisosCategoriaTrabajoDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Inicio, reprogramación, cierre y calificaciones del trabajo'**
+  String get avisosCategoriaTrabajoDetalle;
+
+  /// No description provided for @avisosCategoriaCuenta.
+  ///
+  /// In es, this message translates to:
+  /// **'Cuenta'**
+  String get avisosCategoriaCuenta;
+
+  /// No description provided for @avisosCategoriaCuentaDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Aprobación, documentos y restricciones de tu cuenta'**
+  String get avisosCategoriaCuentaDetalle;
+
+  /// No description provided for @avisosCategoriaSoporte.
+  ///
+  /// In es, this message translates to:
+  /// **'Soporte'**
+  String get avisosCategoriaSoporte;
+
+  /// No description provided for @avisosCategoriaSoporteDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Respuestas a tus consultas de soporte'**
+  String get avisosCategoriaSoporteDetalle;
+
+  /// No description provided for @avisosCanalOmitidasNombre.
+  ///
+  /// In es, this message translates to:
+  /// **'Solicitudes omitidas'**
+  String get avisosCanalOmitidasNombre;
+
+  /// No description provided for @avisosCanalOmitidasDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Solicitudes nuevas que omitiste: quedan en la bandeja, sin sonido'**
+  String get avisosCanalOmitidasDetalle;
+
+  /// No description provided for @avisosAlarmaOmitirAccion.
+  ///
+  /// In es, this message translates to:
+  /// **'Omitir'**
+  String get avisosAlarmaOmitirAccion;
+
+  /// No description provided for @prefAvisosTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Preferencias de avisos'**
+  String get prefAvisosTitulo;
+
+  /// No description provided for @prefAvisosIntro.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige qué avisos suenan en tu teléfono. Si apagas uno, el aviso sigue en la campana de la app para que lo veas cuando quieras.'**
+  String get prefAvisosIntro;
+
+  /// No description provided for @prefAvisosGeneral.
+  ///
+  /// In es, this message translates to:
+  /// **'Recibir avisos'**
+  String get prefAvisosGeneral;
+
+  /// No description provided for @prefAvisosGeneralDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Apagado, ningún aviso suena, salvo los de seguridad de tu cuenta.'**
+  String get prefAvisosGeneralDetalle;
+
+  /// No description provided for @prefAvisosIgnoraGeneral.
+  ///
+  /// In es, this message translates to:
+  /// **'Siempre te llega, aunque apagues los avisos'**
+  String get prefAvisosIgnoraGeneral;
+
+  /// No description provided for @prefAvisosErrorCargar.
+  ///
+  /// In es, this message translates to:
+  /// **'No pudimos cargar tus preferencias. Revisa tu conexión e intenta de nuevo.'**
+  String get prefAvisosErrorCargar;
+
+  /// No description provided for @prefAvisosErrorGuardar.
+  ///
+  /// In es, this message translates to:
+  /// **'No pudimos guardar el cambio. Intenta de nuevo.'**
+  String get prefAvisosErrorGuardar;
+
+  /// No description provided for @prefAvisosAjustesSistema.
+  ///
+  /// In es, this message translates to:
+  /// **'Ajustes del sistema'**
+  String get prefAvisosAjustesSistema;
+
+  /// No description provided for @prefAvisosHorarios.
+  ///
+  /// In es, this message translates to:
+  /// **'Horarios de silencio de este teléfono'**
+  String get prefAvisosHorarios;
+
+  /// No description provided for @permisosAlarmaTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Activa las alarmas para no perder solicitudes'**
+  String get permisosAlarmaTitulo;
+
+  /// No description provided for @permisosAlarmaMotivo.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin esto, una solicitud nueva puede no sonar con la app cerrada o la pantalla apagada, y otro operador la tomaría antes que tú.'**
+  String get permisosAlarmaMotivo;
+
+  /// No description provided for @permisosAlarmaActivar.
+  ///
+  /// In es, this message translates to:
+  /// **'Activar'**
+  String get permisosAlarmaActivar;
+
+  /// No description provided for @permisosAlarmaPasos.
+  ///
+  /// In es, this message translates to:
+  /// **'{cantidad, plural, =1{Falta 1 paso más} other{Faltan {cantidad} pasos más}}'**
+  String permisosAlarmaPasos(int cantidad);
+
+  /// No description provided for @permisosAlarmaNotificaciones.
+  ///
+  /// In es, this message translates to:
+  /// **'Notificaciones'**
+  String get permisosAlarmaNotificaciones;
+
+  /// No description provided for @permisosAlarmaNotificacionesDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Permite que AgroYa te avise.'**
+  String get permisosAlarmaNotificacionesDetalle;
+
+  /// No description provided for @permisosAlarmaPantallaCompleta.
+  ///
+  /// In es, this message translates to:
+  /// **'Pantalla completa'**
+  String get permisosAlarmaPantallaCompleta;
+
+  /// No description provided for @permisosAlarmaPantallaCompletaDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Abre la solicitud sobre la pantalla bloqueada.'**
+  String get permisosAlarmaPantallaCompletaDetalle;
+
+  /// No description provided for @permisosAlarmaSobreOtrasApps.
+  ///
+  /// In es, this message translates to:
+  /// **'Mostrar sobre otras apps'**
+  String get permisosAlarmaSobreOtrasApps;
+
+  /// No description provided for @permisosAlarmaSobreOtrasAppsDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Muestra la alarma aunque estés en otra app.'**
+  String get permisosAlarmaSobreOtrasAppsDetalle;
+
+  /// No description provided for @permisosAlarmaBateria.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin ahorro de batería'**
+  String get permisosAlarmaBateria;
+
+  /// No description provided for @permisosAlarmaBateriaDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Evita que el teléfono duerma la app y pierdas avisos.'**
+  String get permisosAlarmaBateriaDetalle;
+
+  /// No description provided for @permisosAlarmaCanalSilenciado.
+  ///
+  /// In es, this message translates to:
+  /// **'Sonido de solicitudes nuevas'**
+  String get permisosAlarmaCanalSilenciado;
+
+  /// No description provided for @permisosAlarmaCanalSilenciadoDetalle.
+  ///
+  /// In es, this message translates to:
+  /// **'El canal está silenciado en los ajustes del teléfono.'**
+  String get permisosAlarmaCanalSilenciadoDetalle;
 }
 
 class _AppLocalizationsDelegate

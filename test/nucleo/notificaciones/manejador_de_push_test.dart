@@ -183,4 +183,36 @@ void main() {
     await tester.pumpWidget(const SizedBox());
     b.cerrar();
   });
+
+  group('alarma de nueva solicitud', () {
+    test('tocar el push de la alarma abre directo esa solicitud', () async {
+      final destinos = <DestinoAviso>[];
+      manejador.toques.listen(destinos.add);
+      final alarma = MensajePush.deDatos({
+        'tipo': 'nueva_solicitud_abierta',
+        'recurso_tipo': 'solicitud',
+        'recurso_id': '42',
+        'estado_solicitud': 'abierta',
+        'categoria': 'nuevas_solicitudes',
+        'alarma': '1',
+      })!;
+      expect(alarma.alarma, isTrue);
+
+      fuente.tocar(alarma);
+      await _bombear();
+
+      expect(destinos.single.tipo, 'solicitud');
+      expect(destinos.single.id, 42);
+      expect(destinos.single.tipoDeAviso, 'nueva_solicitud_abierta');
+    });
+
+    test('sin recurso_tipo ni recurso_id, usa data.carga', () {
+      final m = MensajePush.deDatos({
+        'tipo': 'nueva_solicitud_abierta',
+        'carga': 'solicitud:77',
+        'alarma': '1',
+      })!;
+      expect((m.recursoTipo, m.recursoId), ('solicitud', 77));
+    });
+  });
 }

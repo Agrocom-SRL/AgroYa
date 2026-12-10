@@ -112,6 +112,34 @@ void main() {
     expect(operador, isNot(contains('android.hardware.camera.flash')));
   });
 
+  test('la alarma de nueva solicitud: sus permisos son solo del operador', () {
+    const alarma = {
+      'android.permission.USE_FULL_SCREEN_INTENT',
+      'android.permission.SYSTEM_ALERT_WINDOW',
+      'android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS',
+    };
+    expect(declarados(operador), containsAll(alarma));
+    expect(declarados(cliente).intersection(alarma), isEmpty);
+    expect(declarados(principal).intersection(alarma), isEmpty);
+    // La pantalla de la alarma se ve sobre el bloqueo solo en el operador.
+    expect(operador, contains('android:showWhenLocked="true"'));
+    expect(operador, contains('android:turnScreenOn="true"'));
+    expect(cliente, isNot(contains('showWhenLocked')));
+    expect(principal, isNot(contains('showWhenLocked')));
+  });
+
+  test('los sonidos de aviso: la alarma solo en el operador', () {
+    for (final s in ['agroya_mensaje', 'agroya_oferta', 'agroya_rescision']) {
+      expect(File('android/app/src/main/res/raw/$s.wav').existsSync(), isTrue);
+    }
+    expect(
+      File(
+        'android/app/src/operador/res/raw/agroya_nueva_solicitud.wav',
+      ).existsSync(),
+      isTrue,
+    );
+  });
+
   test(
     'CAMERA solo está en el manifest común; nadie declara almacenamiento amplio',
     () {
@@ -155,6 +183,18 @@ void main() {
         expect(texto, startsWith('AgroYa'));
       });
     }
+
+    test('los avisos urgentes (time-sensitive) están en los entitlements', () {
+      final derechos = leer('ios/Runner/Runner.entitlements');
+      expect(
+        RegExp(
+          r'<key>com\.apple\.developer\.usernotifications\.time-sensitive</key>\s*<true/>',
+        ).hasMatch(derechos),
+        isTrue,
+      );
+      // No son alertas críticas: esas exigen un permiso especial de Apple.
+      expect(derechos, isNot(contains('usernotifications.critical-alerts')));
+    });
 
     test('no pide ubicación permanente ni micrófono', () {
       expect(plist, isNot(contains('NSLocationAlwaysAndWhenInUse')));

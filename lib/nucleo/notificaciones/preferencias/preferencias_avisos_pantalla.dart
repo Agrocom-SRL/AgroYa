@@ -1,0 +1,204 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import '../../../l10n/app_localizations.dart';
+import '../../marketplace/ui/estado_error_marketplace.dart';
+import '../../ui/componentes/esqueleto_formas_campo.dart';
+import '../../ui/componentes/pagina_perfil_campo.dart';
+import '../../ui/tokens_campo.dart';
+import '../domain/ajustes_de_avisos.dart';
+import '../domain/categoria_aviso.dart';
+import '../domain/preferencias_de_avisos.dart';
+import '../presentation/canales_pantalla.dart';
+import 'preferencias_avisos_cubit.dart';
+
+/// Ajustes → Notificaciones: el interruptor general y uno por categoría de
+/// aviso, tal como los entrega `GET /api/preferencias/avisos` (la app pinta
+/// lo que el servidor manda). Cada cambio se guarda al momento con `PUT`: el
+/// interruptor se mueve enseguida y vuelve a su valor si falla. Apagar un
+/// aviso solo calla el push; sigue en la campana de la app.
+///
+/// En Android cada categoría enlaza a los ajustes de su canal en el sistema
+/// (sonido e importancia). Al final, el enlace a los horarios de silencio de
+/// este teléfono.
+class PreferenciasAvisosPantalla extends StatelessWidget {
+  const PreferenciasAvisosPantalla({
+    required this.repositorio,
+    this.ajustes,
+    super.key,
+  });
+
+  final PreferenciasDeAvisosRepositorio repositorio;
+
+  /// Los ajustes del sistema; por defecto, los del teléfono.
+  final AjustesDeAvisos? ajustes;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return BlocProvider(
+      create: (_) => PreferenciasAvisosCubit(repositorio)..cargar(),
+      child: BlocListener<PreferenciasAvisosCubit, PreferenciasAvisosEstado>(
+        listenWhen: (a, b) => b.fallosAlGuardar > a.fallosAlGuardar,
+        listener: (context, _) => ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(SnackBar(content: Text(l10n.prefAvisosErrorGuardar))),
+        child: PaginaPerfilCampo(
+          titulo: l10n.prefAvisosTitulo,
+          etiquetaVolver: l10n.componentesVolver,
+          cuerpo: _Cuerpo(ajustes: ajustes ?? AjustesDeAvisos.instancia),
+        ),
+      ),
+    );
+  }
+}
+
+class _Cuerpo extends StatelessWidget {
+  const _Cuerpo({required this.ajustes});
+
+  final AjustesDeAvisos ajustes;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return BlocBuilder<PreferenciasAvisosCubit, PreferenciasAvisosEstado>(
+      builder: (context, estado) {
+        switch (estado.carga) {
+          case CargaPreferencias.cargando:
+            return const Padding(
+              padding: PaginaPerfilCampo.relleno,
+              child: EsqueletoGrupoFilasCampo(filas: 5, conTitulo: false),
+            );
+          case CargaPreferencias.error:
+            return EstadoErrorMarketplace(
+              titulo: l10n.prefAvisosErrorCargar,
+              compacto: true,
+              onReintentar: () =>
+                  context.read<PreferenciasAvisosCubit>().cargar(),
+            );
+          case CargaPreferencias.lista:
+            break;
+        }
+        final p = estado.preferencias!;
+        final cubit = context.read<PreferenciasAvisosCubit>();
+        return ListView(
+          padding: PaginaPerfilCampo.relleno,
+          children: [
+            Text(
+              l10n.prefAvisosIntro,
+              style: EscalaPaginaCampo.cuerpo(context),
+            ),
+            const SizedBox(height: PaginaPerfilCampo.separacion),
+            TarjetaPaginaCampo(
+              child: _FilaInterruptor(
+                clave: const Key('pref-general'),
+                titulo: l10n.prefAvisosGeneral,
+                detalle: l10n.prefAvisosGeneralDetalle,
+                valor: p.general,
+                alCambiar: cubit.cambiarGeneral,
+              ),
+            ),
+            const SizedBox(height: EspaciadoCampo.m),
+            for (final c in p.categorias) ...[
+              TarjetaPaginaCampo(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _FilaInterruptor(
+                      clave: Key('pref-${c.id}'),
+                      titulo: c.titulo,
+                      detalle: c.descripcion,
+                      valor: c.activo,
+                      alCambiar: (v) => cubit.cambiarCategoria(c.id, activo: v),
+                      // Apagado el general, una categoría común no suena
+                      // aunque esté encendida; una que lo ignora, sí.
+                      atenuado: !p.general && !c.ignoraGeneral,
+                    ),
+                    if (c.ignoraGeneral)
+                      Padding(
+                        padding: const EdgeInsets.only(top: EspaciadoCampo.s),
+                        child: Text(
+                          l10n.prefAvisosIgnoraGeneral,
+                          style: EscalaPaginaCampo.secundario(context),
+                        ),
+                      ),
+                    if (ajustes.esAndroid && CategoriaAviso.deId(c.id) != null)
+                      Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: TextButton(
+                          key: Key('ajustes-sistema-${c.id}'),
+                          onPressed: () => ajustes.abrirCanal(
+                            CategoriaAviso.deId(c.id)!.canalAndroid,
+                          ),
+                          child: Semantics(
+                            label:
+                                '${l10n.prefAvisosAjustesSistema}: ${c.titulo}',
+                            excludeSemantics: true,
+                            child: Text(l10n.prefAvisosAjustesSistema),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: EspaciadoCampo.m),
+            ],
+            TextButton(
+              key: const Key('pref-horarios'),
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const CanalesPantalla(),
+                ),
+              ),
+              child: Text(l10n.prefAvisosHorarios),
+            ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+class _FilaInterruptor extends StatelessWidget {
+  const _FilaInterruptor({
+    required this.clave,
+    required this.titulo,
+    required this.detalle,
+    required this.valor,
+    required this.alCambiar,
+    this.atenuado = false,
+  });
+
+  final Key clave;
+  final String titulo;
+  final String detalle;
+  final bool valor;
+  final ValueChanged<bool> alCambiar;
+  final bool atenuado;
+
+  @override
+  Widget build(BuildContext context) {
+    return Opacity(
+      opacity: atenuado ? 0.6 : 1,
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(titulo, style: EscalaPaginaCampo.tituloFila(context)),
+                if (detalle.isNotEmpty)
+                  Text(detalle, style: EscalaPaginaCampo.secundario(context)),
+              ],
+            ),
+          ),
+          Semantics(
+            label: titulo,
+            toggled: valor,
+            child: Switch(key: clave, value: valor, onChanged: alCambiar),
+          ),
+        ],
+      ),
+    );
+  }
+}

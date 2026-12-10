@@ -8,6 +8,10 @@ import 'package:agroya/nucleo/auth/bloqueo_biometrico.dart';
 import 'package:agroya/nucleo/conectividad/data/conectividad_falsa.dart';
 import 'package:agroya/nucleo/conectividad/domain/conectividad_servicio.dart';
 import 'package:agroya/nucleo/conectividad/presentation/con_banner_de_red.dart';
+import 'package:agroya/nucleo/notificaciones/data/sonido_de_aviso_audio.dart';
+import 'package:agroya/operador/alarma/data/plataforma_de_alarma_real.dart';
+import 'package:agroya/operador/alarma/domain/permisos_de_alarma.dart';
+import 'package:agroya/operador/alarma/presentation/aviso_permisos_alarma.dart';
 import 'package:agroya/nucleo/notificaciones/domain/aviso.dart';
 import 'package:agroya/nucleo/notificaciones/notificador_local.dart';
 import 'package:agroya/nucleo/notificaciones/presentation/escucha_toques_notificacion.dart';
@@ -264,7 +268,19 @@ class _ShellOperadorState extends State<ShellOperador> {
       cuerpo: ConBannerDeRed(
         servicio: _conectividad,
         child: switch (_indice) {
-          0 => widget.conCuenta ? PuertaAprobacion(child: _mapa()) : _mapa(),
+          // El aviso de permisos va dentro de la puerta: solo lo ve una cuenta
+          // aprobada, que es la que recibe solicitudes.
+          0 =>
+            widget.conCuenta
+                ? PuertaAprobacion(
+                    child: ConAvisoDePermisosAlarma(
+                      evaluador: EvaluadorDePermisosDeAlarma(
+                        PlataformaDeAlarmaReal(),
+                      ),
+                      child: _mapa(),
+                    ),
+                  )
+                : _mapa(),
           1 => MisOfertasPantalla(
             alIrAlMapa: () => setState(() => _indice = 0),
           ),
@@ -287,6 +303,7 @@ class _ShellOperadorState extends State<ShellOperador> {
           control: _control,
           fuentePush: context.read<DependenciasNegociacion?>()?.fuentePush,
           bus: _puente,
+          sonido: widget.conCuenta ? SonidoDeAvisoAudio() : null,
           alTocar: (d) => unawaited(_enrutador.abrir(d)),
           child: alertas == null
               ? navegacion

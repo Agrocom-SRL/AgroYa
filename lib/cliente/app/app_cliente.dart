@@ -15,6 +15,7 @@ import 'package:agroya/cliente/en_vivo/presentation/alertas_cliente_host.dart';
 import 'package:agroya/cliente/ofertas/domain/ofertas_repositorio.dart';
 import 'package:agroya/cliente/calificar/presentation/calificar_pantalla.dart';
 import 'package:agroya/cliente/solicitudes/domain/solicitudes_repositorio.dart';
+import 'package:agroya/nucleo/notificaciones/data/sonido_de_aviso_audio.dart';
 import 'package:agroya/nucleo/notificaciones/domain/aviso.dart';
 import 'package:agroya/nucleo/notificaciones/domain/avisos_de_la_cuenta.dart';
 import 'package:agroya/nucleo/notificaciones/domain/bus_de_cambios.dart';
@@ -286,6 +287,7 @@ class _ShellClienteState extends State<ShellCliente> {
       control: avisosCuenta?.control,
       fuentePush: avisosCuenta?.fuentePush,
       bus: context.read<BusDeCambios?>(),
+      sonido: avisosCuenta == null ? null : SonidoDeAvisoAudio(),
       alTocar: _abrirDestino,
       child: alertas == null
           ? navegacion

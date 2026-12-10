@@ -103,6 +103,10 @@ class EnrutadorOperador {
       case PantallaDestino.detalleSolicitud:
         if (destino.esMensaje) {
           await _empujar(ChatPantalla(solicitudId: destino.id));
+        } else if (destino.tipoDeAviso == 'nueva_solicitud_abierta') {
+          // La alarma de nueva solicitud abre directo el detalle de esa
+          // solicitud, aunque el push traiga su estado (`abierta`).
+          await abrirSolicitudPorId(destino.id);
         } else if (destino.estado != null) {
           switch (paraEstado(destino.estado)) {
             case PantallaDestino.negociacion:

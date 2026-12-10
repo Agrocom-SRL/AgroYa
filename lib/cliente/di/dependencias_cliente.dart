@@ -1,6 +1,7 @@
 import '../cuenta/data/mis_datos_demo.dart';
 import '../cuenta/data/mis_datos_red.dart';
 import '../cuenta/domain/mis_datos_repositorio.dart';
+
 import 'dart:async';
 
 import 'package:flutter/widgets.dart';
@@ -33,10 +34,12 @@ import 'package:agroya/cliente/solicitar/domain/fotos_terreno_repositorio.dart';
 
 import '../../nucleo/notificaciones/data/almacenes_locales.dart';
 import '../../nucleo/notificaciones/data/bandeja_red.dart' as avisos_red;
+import '../../nucleo/notificaciones/data/preferencias_de_avisos_red.dart';
 import '../../nucleo/notificaciones/domain/avisos_de_la_cuenta.dart';
+import '../../nucleo/notificaciones/domain/preferencias_de_avisos.dart';
 import '../../nucleo/notificaciones/domain/presentador_avisos.dart';
 import '../../nucleo/notificaciones/notificador_local.dart';
-import '../../nucleo/notificaciones/domain/canal_aviso.dart';
+import '../../nucleo/notificaciones/domain/categoria_aviso.dart';
 import '../solicitar/data/pregunta_notificaciones_local.dart';
 import '../solicitar/domain/pregunta_notificaciones.dart';
 import '../../nucleo/entorno/config_firebase.dart';
@@ -68,7 +71,9 @@ import '../../nucleo/marketplace/demo/datos_demo.dart';
 import '../calificar/data/calificacion_demo.dart';
 import '../calificar/data/calificacion_red.dart';
 import '../calificar/domain/calificacion_repositorio.dart';
+
 import 'package:agroya/nucleo/marketplace/ui/foto_remota.dart';
+
 import '../../nucleo/cuenta/data/contrasena_demo.dart';
 import '../../nucleo/cuenta/data/contrasena_red.dart';
 import '../../nucleo/cuenta/domain/contrasena_repositorio.dart';
@@ -136,6 +141,7 @@ class DependenciasCliente {
     required this.preparadorFoto,
     required this.push,
     this.avisos,
+    this.preferenciasAvisos,
     this.contactos,
     this.contrasena,
     this.datosPersonales,
@@ -285,7 +291,7 @@ class DependenciasCliente {
     );
     // El cliente no recibe solicitudes nuevas: no tiene ese canal.
     final notificador = NotificadorLocalPlugin(
-      canales: CanalAviso.values.where((c) => !c.soloProveedor),
+      categorias: CategoriaAviso.deApp(operador: false),
     );
     final expiracion = StreamController<void>.broadcast();
     void olvidar() {
@@ -326,6 +332,10 @@ class DependenciasCliente {
       ),
       push: push,
       registroPush: registroPush,
+      preferenciasAvisos: PreferenciasDeAvisosRed(
+        obtener: (ruta) => marketplace.obtener(ruta),
+        guardar: (ruta, {datos}) => marketplace.guardar(ruta, datos: datos),
+      ),
       avisos: AvisosDeLaCuenta(
         control: notificador,
         fuentePush: FuenteDePushFirebase.segun(ConfigFirebase.cliente),
@@ -404,6 +414,10 @@ class DependenciasCliente {
   /// La bandeja «Mis notificaciones» y su presentación local; sin él, la app
   /// no muestra la campana.
   final AvisosDeLaCuenta? avisos;
+
+  /// Las preferencias de avisos por categoría (`/api/preferencias/avisos`);
+  /// sin ellas (demo y pruebas) Ajustes usa un doble en memoria.
+  final PreferenciasDeAvisosRepositorio? preferenciasAvisos;
 
   /// Contactos de referencia del cliente empresa; sin él, el cliente no los
   /// gestiona (las pruebas que no los necesitan lo omiten).
@@ -491,6 +505,10 @@ class DependenciasCliente {
       RepositoryProvider<PreparadorFoto>.value(value: preparadorFoto),
       if (avisos != null)
         RepositoryProvider<AvisosDeLaCuenta>.value(value: avisos!),
+      if (preferenciasAvisos != null)
+        RepositoryProvider<PreferenciasDeAvisosRepositorio>.value(
+          value: preferenciasAvisos!,
+        ),
       if (preguntaNotificaciones != null)
         RepositoryProvider<PreguntaNotificacionesStore>.value(
           value: preguntaNotificaciones!,

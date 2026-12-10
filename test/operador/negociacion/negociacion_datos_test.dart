@@ -11,6 +11,7 @@ import 'package:agroya/operador/negociacion/data/negociacion_red.dart';
 import 'package:agroya/operador/negociacion/domain/avisador_solicitudes.dart';
 import 'package:agroya/operador/negociacion/domain/negociacion.dart';
 import 'package:agroya/nucleo/notificaciones/domain/canal_aviso.dart';
+import 'package:agroya/nucleo/notificaciones/domain/categoria_aviso.dart';
 import 'package:agroya/nucleo/notificaciones/notificador_local.dart';
 import 'package:agroya/nucleo/ubicacion/domain/catalogo_ubicaciones.dart';
 import 'package:decimal/decimal.dart';
@@ -75,7 +76,9 @@ class _NotificadorFalso implements NotificadorLocal {
     required String titulo,
     required String cuerpo,
     CanalAviso canal = CanalAviso.cuenta,
+    CategoriaAviso? categoria,
     String? carga,
+    bool silencioso = false,
   }) async => mostradas.add((titulo, cuerpo));
 }
 

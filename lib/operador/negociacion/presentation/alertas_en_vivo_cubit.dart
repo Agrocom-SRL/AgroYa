@@ -7,6 +7,7 @@ import 'package:agroya/nucleo/marketplace/dominio/falla.dart';
 import 'package:agroya/nucleo/marketplace/ui/formato_marketplace.dart';
 import 'package:agroya/nucleo/notificaciones/domain/aviso.dart';
 import 'package:agroya/nucleo/notificaciones/domain/canal_aviso.dart';
+import 'package:agroya/nucleo/notificaciones/domain/categoria_aviso.dart';
 import 'package:agroya/nucleo/notificaciones/domain/destino_aviso.dart';
 import 'package:agroya/nucleo/notificaciones/domain/presentador_avisos.dart';
 import 'package:agroya/nucleo/notificaciones/notificador_local.dart';
@@ -74,6 +75,7 @@ class AlertasEnVivoCubit extends Cubit<AlertasEstado> {
     NotificadorLocal? notificador,
     ControlNotificaciones? control,
     SonidoAlerta sonido = const SonidoAlertaSilencioso(),
+    this.topeDeLaAlarma = topeSonidoAlarma,
   }) : _cuenta = cuenta,
        _preferencias = preferencias,
        _mercado = mercado,
@@ -87,12 +89,14 @@ class AlertasEnVivoCubit extends Cubit<AlertasEstado> {
              ),
        _notificador = notificador,
        _control = control,
+       _alarma = control is ControlAlarma ? control as ControlAlarma : null,
        _sonido = sonido,
        _contratos = contratos,
        _bus = puente,
        super(const AlertasEstado()) {
     _cambios = _bus.cambios.listen((c) => unawaited(_alCambiar(c)));
     _retirados = _bus.avisosRetirados.listen(_descartarDeSolicitud);
+    _omitidas = _alarma?.omisiones.listen(_omitidaDesdeLaNotificacion);
   }
 
   final CuentaProveedorRepositorio _cuenta;
@@ -102,7 +106,15 @@ class AlertasEnVivoCubit extends Cubit<AlertasEstado> {
   final RevisorAvisos? _avisos;
   final NotificadorLocal? _notificador;
   final ControlNotificaciones? _control;
+  final ControlAlarma? _alarma;
   final SonidoAlerta _sonido;
+
+  /// Cuánto suena la alarma como máximo; pasado el tope la notificación
+  /// queda en la bandeja, muda, y la pantalla de alarma sigue hasta que el
+  /// operador actúe.
+  final Duration topeDeLaAlarma;
+  Timer? _tope;
+  StreamSubscription<int>? _omitidas;
 
   /// Sin él (la demo) no hay trabajos que leer ni aviso de calificar.
   final ContratosRepositorio? _contratos;
@@ -189,6 +201,8 @@ class AlertasEnVivoCubit extends Cubit<AlertasEstado> {
 
   @override
   Future<void> close() {
+    _tope?.cancel();
+    unawaited(_omitidas?.cancel());
     unawaited(_cambios?.cancel());
     unawaited(_retirados?.cancel());
     return super.close();
@@ -227,6 +241,7 @@ class AlertasEnVivoCubit extends Cubit<AlertasEstado> {
     if (!cambio) return;
     emit(AlertasEstado(cola: cola, porCalificar: state.porCalificar));
     if (!cola.any((c) => c is AlertaSolicitudes)) {
+      _tope?.cancel();
       unawaited(_control?.cancelar(idNotificacionSolicitudes));
     }
   }
@@ -293,9 +308,12 @@ class AlertasEnVivoCubit extends Cubit<AlertasEstado> {
         porCalificar: state.porCalificar,
       ),
     );
-    // Una vez por alerta: solo llega acá con avisos activos y disponible.
-    await _sonido.sonar();
+    // Una vez por alerta: solo llega acá con avisos activos y disponible. Con
+    // notificador el sonido es el de la alarma (canal con atributos de
+    // alarma, repetido hasta el tope); el tono corto queda para la demo.
+    if (_notificador == null) await _sonido.sonar();
     await _notificarSolicitudes(nuevas);
+    _armarTope(nuevas.length == 1 ? nuevas.first.id : null);
   }
 
   /// La notificación del sistema, en su canal de alta prioridad: da el sonido
@@ -319,14 +337,74 @@ class AlertasEnVivoCubit extends Cubit<AlertasEstado> {
               )
             : textos.alarmaNotificacionCuerpoVarias,
         canal: CanalAviso.nuevasSolicitudes,
-        carga: una ? DestinoAviso('solicitud', s.id).carga : 'solicitudes:0',
+        categoria: CategoriaAviso.nuevasSolicitudes,
+        carga: _carga(una ? s.id : null),
       );
     } on Object {
       // Sin permiso del sistema la alarma de la app sigue.
     }
   }
 
-  /// Cierra la alerta actual («Ahora no», «Ver» o volver atrás).
+  /// Lo que abre la notificación de la alarma al tocarla: el detalle de la
+  /// solicitud, o la lista si llegaron varias.
+  static String _carga(int? solicitudId) => solicitudId == null
+      ? 'solicitudes:0'
+      : DestinoAviso('solicitud', solicitudId).carga;
+
+  String? _cargaDeLaAlarma = 'solicitudes:0';
+
+  /// A los [topeDeLaAlarma] la notificación deja de sonar y queda en la
+  /// bandeja del sistema (el sistema también corta su propio bucle).
+  void _armarTope(int? solicitudId) {
+    _cargaDeLaAlarma = _carga(solicitudId);
+    _tope?.cancel();
+    _tope = Timer(topeDeLaAlarma, () {
+      if (isClosed || !state.cola.any((c) => c is AlertaSolicitudes)) return;
+      unawaited(_silenciarNotificacion());
+    });
+  }
+
+  Future<void> _silenciarNotificacion() async {
+    try {
+      await _alarma?.omitir(idNotificacionSolicitudes, carga: _cargaDeLaAlarma);
+    } on Object {
+      // Sin permiso o sin plugin: la alarma de la app sigue.
+    }
+  }
+
+  /// «Omitir» en la notificación: la pantalla de alarma de esas solicitudes
+  /// se cierra (el sonido ya lo cortó el notificador).
+  void _omitidaDesdeLaNotificacion(int id) {
+    if (id != idNotificacionSolicitudes || isClosed) return;
+    _tope?.cancel();
+    final cola = [
+      for (final c in state.cola)
+        if (c is! AlertaSolicitudes) c,
+    ];
+    if (cola.length == state.cola.length) return;
+    emit(AlertasEstado(cola: cola, porCalificar: state.porCalificar));
+  }
+
+  /// «Omitir» en la pantalla de alarma: detiene el sonido y deja la
+  /// notificación en la bandeja, muda; el aviso sigue en la campana.
+  void omitir() {
+    final actual = state.actual;
+    if (actual == null) return;
+    if (actual is AlertaSolicitudes) {
+      _tope?.cancel();
+      unawaited(_silenciarNotificacion());
+      emit(
+        AlertasEstado(
+          cola: state.cola.skip(1).toList(),
+          porCalificar: state.porCalificar,
+        ),
+      );
+      return;
+    }
+    descartar();
+  }
+
+  /// Cierra la alerta actual («Ver» o volver atrás): retira su notificación.
   void descartar() {
     final actual = state.actual;
     if (actual == null) return;
@@ -337,6 +415,7 @@ class AlertasEnVivoCubit extends Cubit<AlertasEstado> {
       ),
     );
     if (actual is AlertaSolicitudes) {
+      _tope?.cancel();
       _control?.cancelar(idNotificacionSolicitudes);
     }
   }

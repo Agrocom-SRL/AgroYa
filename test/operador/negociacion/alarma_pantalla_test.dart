@@ -136,7 +136,7 @@ void main() {
         expect(find.text('Soya · Fungicida'), findsOneWidget);
         expect(find.text('Ñuflo de Chávez, Santa Cruz'), findsOneWidget);
         expect(find.text('Ver solicitud'), findsOneWidget);
-        expect(find.text('Ahora no'), findsOneWidget);
+        expect(find.text('Omitir'), findsOneWidget);
         await golden(tester, 'alarma_urgente_${tamano.key}_$x');
       });
 
@@ -307,12 +307,12 @@ void main() {
       greaterThanOrEqualTo(56),
     );
     expect(
-      tester.getSize(find.widgetWithText(TextButton, 'Ahora no')).height,
+      tester.getSize(find.widgetWithText(TextButton, 'Omitir')).height,
       greaterThanOrEqualTo(56),
     );
     await tester.tap(find.text('Ver solicitud'));
-    await tester.tap(find.text('Ahora no'));
-    expect(respuestas, [RespuestaAlarma.ver, RespuestaAlarma.ahoraNo]);
+    await tester.tap(find.text('Omitir'));
+    expect(respuestas, [RespuestaAlarma.ver, RespuestaAlarma.omitir]);
   });
 
   testWidgets('con el texto al 200 % no desborda a 360 de ancho', (
