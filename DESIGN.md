@@ -97,6 +97,7 @@ Los tokens viven en `lib/nucleo/ui/`; una pantalla lee `context.paleta` y nunca 
 | graphite, onGraphite | `grafito`, `sobreGrafito` |
 | amber, amberContainer | `ambar`, `ambarContenedor` (`alerta` como texto) |
 | info, error | `rellenoInfo`, `rellenoError` como relleno; `info`, `error` como texto |
+| pin de ubicación (mapa de la solicitud) | `pinUbicacion` (`#D93025` claro, `#FF6B5E` oscuro): rojo de «aquí es» como el de Google Maps; solo para el pin de `MapaLote`, nunca para error, texto ni avisos |
 | paper, paper2, paperFold, onPaper | `papel`, `papel2`, `papelDoblez`, `sobrePapel` |
 
 Archivos: `paleta_campo.dart` (roles por modo y flavor, `PaletaCampo`), `colores_campo.dart` (colores base, del cliente y del modo campo), `tipografia_campo.dart` (`TipografiaCampo`), `tokens_campo.dart` (`EspaciadoCampo`, `RadioCampo`, `ObjetivoTactilCampo`, `ElevacionCampo`, `MovimientoCampo`), `tema_campo.dart` (`AgrocomThemeCampo.construir(modo:, flavor:)` y `TemaCampo`, con las medidas de componentes de cada flavor: `TemaCampo()` para el operador y `TemaCampo.cliente`). Cada app pasa su flavor a `TemaVisualApp`.

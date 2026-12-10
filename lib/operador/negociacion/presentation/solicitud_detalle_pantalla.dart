@@ -244,6 +244,8 @@ class _Contenido extends StatelessWidget {
     final insignias = insigniasDeSolicitud(context, s, ahora: ahora);
     final cultivo = cultivoVisible(s.cultivo);
     final lugar = [?s.lugar, ?s.macrorregion?.etiqueta].join(' · ');
+    final lote = _lote;
+    final nombrePropiedad = s.terreno?.nombre.trim() ?? '';
     final cuerpo = <Widget>[
       if (insignias.isNotEmpty) ...[
         Wrap(
@@ -252,6 +254,26 @@ class _Contenido extends StatelessWidget {
           children: insignias,
         ),
         const SizedBox(height: EspaciadoCampo.m),
+      ],
+      // El nombre de la propiedad, a la vista; mientras llega el detalle, un
+      // esqueleto (nunca un texto inventado).
+      if (cargandoDetalle) ...[
+        const EsqueletoCampo(
+          key: ValueKey('detalle-propiedad-esqueleto'),
+          ancho: 180,
+          alto: 22,
+        ),
+        const SizedBox(height: EspaciadoCampo.xs),
+      ] else if (nombrePropiedad.isNotEmpty) ...[
+        Semantics(
+          header: true,
+          child: Text(
+            nombrePropiedad,
+            key: const ValueKey('detalle-propiedad-nombre'),
+            style: TipografiaCampo.tituloPagina.copyWith(color: paleta.texto),
+          ),
+        ),
+        const SizedBox(height: EspaciadoCampo.xs),
       ],
       Semantics(
         header: true,
@@ -278,6 +300,16 @@ class _Contenido extends StatelessWidget {
               child: Text(lugar, style: EscalaPaginaCampo.secundario(context)),
             ),
           ],
+        ),
+      ],
+      if (lote != null) ...[
+        const SizedBox(height: EspaciadoCampo.m),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: BotonAbrirEnMapsCampo(
+            punto: lote.centro,
+            anchoCompleto: false,
+          ),
         ),
       ],
       const SizedBox(height: EspaciadoCampo.l),
@@ -328,7 +360,6 @@ class _Contenido extends StatelessWidget {
       ),
     ];
 
-    final lote = _lote;
     final heroe = lote != null
         ? MapaLote(lotes: [lote], seleccionado: lote, interactivo: false)
         : ExcludeSemantics(
