@@ -322,7 +322,8 @@ class ListaSolicitudesDelLugar extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            '${solicitudes.length} solicitudes en este lugar',
+            AppLocalizations.of(context)
+                .operadorMercadoHojaGrupo(solicitudes.length),
             style: Theme.of(context).textTheme.titleMedium,
           ),
           const SizedBox(height: EspaciadoCampo.m),
