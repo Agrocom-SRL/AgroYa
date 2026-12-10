@@ -197,7 +197,7 @@ class _Pie extends StatelessWidget {
     this.alVolver,
   });
 
-  /// Lo que dicta el servidor en `permisos` (cuenta en espera, ADR 0040).
+  /// Lo que dicta el servidor en `permisos` (cuenta en espera, ADR 0041).
   final EstadoCuenta servidor;
   final VoidCallback? alVolver;
 

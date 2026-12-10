@@ -1,4 +1,4 @@
-# ADR 0040 — Cuenta «en espera» en la app: entrar siempre, bloquear solo lo que el servidor dice
+# ADR 0041 — Cuenta «en espera» en la app: entrar siempre, bloquear solo lo que el servidor dice
 
 **Estado:** Aceptada, revisable · **Serie:** ADR propios de `AgroYa` · **Fecha:** 2026-12-10 · **Decide:** el dueño · **Contraparte:** ADR 0066 de `agroya-web` (cuenta «en espera», recordatorio de documentos y estado de cuenta en vivo; contrato en `docs/api/openapi.yaml`, `GET /api/cuenta/mis-datos` y el esquema `CuentaEnEspera`), con los avisos de cuenta del ADR 0072 · **Se apoya en:** ADR 0046 de la API (aprobar sin documentos), ADR 0039 (registro) y el invariante «el servidor decide»
 

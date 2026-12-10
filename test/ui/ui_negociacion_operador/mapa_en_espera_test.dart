@@ -1,4 +1,4 @@
-// Inicio del operador con la cuenta en espera (ADR 0040): en lugar de la lista
+// Inicio del operador con la cuenta en espera (ADR 0041): en lugar de la lista
 // de solicitudes nuevas, el motivo, lo que falta y el acceso a los documentos.
 // El servidor decide: `permisos.recibe_solicitudes` o `403 cuenta_en_espera`.
 

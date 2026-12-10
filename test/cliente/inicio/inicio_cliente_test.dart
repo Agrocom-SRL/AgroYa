@@ -225,7 +225,7 @@ void main() {
     });
   });
 
-  group('cuenta en espera (ADR 0040)', () {
+  group('cuenta en espera (ADR 0041)', () {
     testWidgets(
       'el aviso lleva a subir documentos y publicar queda bloqueado',
       (tester) async {

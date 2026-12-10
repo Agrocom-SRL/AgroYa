@@ -154,7 +154,7 @@ class _ShellOperadorState extends State<ShellOperador> {
   PuenteSocket? _socket;
 
   /// El estado de la cuenta que dicta el servidor; se relee con
-  /// `cuenta.actualizada` y al volver a primer plano (ADR 0040).
+  /// `cuenta.actualizada` y al volver a primer plano (ADR 0041).
   EstadoCuentaCubit? _estadoCuenta;
 
   @override

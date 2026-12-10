@@ -194,7 +194,7 @@ class DependenciasProveedor {
   /// ofrece la fila.
   final MisDatosProveedorRepositorio? misDatos;
 
-  /// Estado de la cuenta que dicta el servidor (cuenta en espera, ADR 0040).
+  /// Estado de la cuenta que dicta el servidor (cuenta en espera, ADR 0041).
   final EstadoCuentaRepositorio? estadoCuenta;
 
   /// Elige y comprime las fotos que se suben (perfil).

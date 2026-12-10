@@ -15,7 +15,7 @@ class DependenciasOperador {
     ConectividadServicio? conectividad,
   }) : conectividad = conectividad ?? ConectividadFalsa();
 
-  /// [usuarioDemo] `demo.espera` entra con la cuenta en espera (ADR 0040).
+  /// [usuarioDemo] `demo.espera` entra con la cuenta en espera (ADR 0041).
   /// [almacen] permite fijar los datos (y su reloj) desde una prueba.
   factory DependenciasOperador.demo({
     AlmacenDemoProveedor? almacen,

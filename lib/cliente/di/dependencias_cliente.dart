@@ -464,7 +464,7 @@ class DependenciasCliente {
   /// ofrece la fila.
   final MisDatosClienteRepositorio? misDatos;
 
-  /// Estado de la cuenta que dicta el servidor (cuenta en espera, ADR 0040).
+  /// Estado de la cuenta que dicta el servidor (cuenta en espera, ADR 0041).
   final EstadoCuentaRepositorio? estadoCuenta;
 
   /// Seguridad de la cuenta: recuperar el acceso, contraseña, teléfono y

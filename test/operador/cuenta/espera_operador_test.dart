@@ -1,4 +1,4 @@
-// Cuenta en espera del operador (ADR 0040): el `403 cuenta_en_espera` al
+// Cuenta en espera del operador (ADR 0041): el `403 cuenta_en_espera` al
 // ofertar muestra el motivo con el texto de la app, y el demo tiene su usuario
 // en espera sin cambiar al resto.
 
