@@ -28,7 +28,7 @@ Resumen del pipeline de las dos apps (`cliente` y `operador`). La decisión est�
 | Aprobación humana del release | Los jobs con secretos corren en `environment: tiendas` (build y subida a pruebas) o `tiendas-produccion` (promoción), con revisor obligatorio y despliegue solo desde tags `v*` | `release.yml:213,376`; `promover-produccion.yml:98`; `bin/configurar-entornos-release:66-87` |
 | Secretos solo en environments | Ningún secret a nivel de repositorio: un workflow de PR no puede leerlos | `configurar-tiendas.md` §5; `rulesets.md:53` |
 | Cuentas de servicio de Play separadas | `agroya-play-pruebas` (solo pistas de prueba) en `tiendas`; `agroya-play-produccion` en `tiendas-produccion` | `configurar-tiendas.md` §2 |
-| Tags `v*` inmutables | Ruleset `tags-de-version`: restringe update, deletion y force-push; bypass solo admin | `bin/configurar-entornos-release:98-113` |
+| Tags `v*` inmutables | Ruleset `tags-de-version`: restringe creation, update, deletion y force-push; solo los administradores y la integración GitHub Actions (`etiquetar.yml`) pueden crear tags `v*`. Se aplica con el script (`--aplicar`, con confirmación del dueño) | `bin/configurar-entornos-release:98-113` |
 | Acciones fijadas | Solo acciones de GitHub, `subosito/flutter-action` y `ruby/setup-ruby`, con `sha_pinning_required` | `bin/configurar-entornos-release:115-119` |
 | Sin binarios fuera de las tiendas | Ningún upload de AAB/IPA/APK; `retention-days` en cada artifact | `verificar-pipeline:65-73` |
 | Sin credenciales persistidas | `persist-credentials: false` en cada checkout; `contents: read` por defecto; `id-token` y `attestations` solo en `android`/`ios` | `release.yml:41-42,214-217`; `verificar-pipeline:59-63` |
@@ -46,7 +46,7 @@ Environment `tiendas-produccion`: `PLAY_SERVICE_ACCOUNT_JSON_BASE64` (otra cuent
 
 ## 4. Riesgos y huecos
 
-1. **Quién puede crear tags.** El ruleset de tags no restringe la creación (a propósito, para que `etiquetar.yml` los cree). Quien tenga permiso de escritura puede empujar un tag `v*` a cualquier commit y lanzar el workflow desde él. Lo contiene la aprobación del environment, no el tag. Mitigación posible: marcar *Restrict creations* y crear los tags a mano (`rulesets.md` §3).
+1. **Quién puede crear tags.** Mitigado: el ruleset `tags-de-version` restringe la creación; solo los administradores del repo y la integración GitHub Actions (`etiquetar.yml`, que etiqueta la punta de `master`) crean tags `v*`. El environment acepta solo tags `v*`, que solo nacen en `master`. Pendiente: el ruleset y los environments `tiendas` y `tiendas-produccion` aún deben crearse/aplicarse con `bin/configurar-entornos-release <usuario> --aplicar`, y los secrets se cargan a mano en cada environment.
 2. **Los controles de `preparar` viven en el mismo archivo que se ejecuta.** Corre el `release.yml` del tag: un tag sobre un commit con el workflow modificado puede quitar la guarda del PR y de `flutter-tests`. Solo lo frena el revisor del environment, y GitHub no le muestra el diff de lo que va a ejecutar.
 3. **El revisor es quien lanza el workflow** (`prevent_self_review: false`, ADR 0034). Con una sola persona, una cuenta de GitHub comprometida se aprueba sola. Un segundo revisor, o 2FA con llave física en la cuenta del dueño, lo cerraría.
 4. **Credenciales de larga vida.** El JSON de Play y la API key de App Store Connect son estáticos; Workload Identity Federation está descrito como mejora sin comprobar con fastlane 2.242.0 (`configurar-tiendas.md` §9).
