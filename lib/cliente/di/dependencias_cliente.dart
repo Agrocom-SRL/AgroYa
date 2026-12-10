@@ -1,6 +1,7 @@
 import '../cuenta/data/mis_datos_demo.dart';
 import '../cuenta/data/mis_datos_red.dart';
 import '../cuenta/domain/mis_datos_repositorio.dart';
+
 import 'dart:async';
 
 import 'package:flutter/widgets.dart';
@@ -46,6 +47,9 @@ import '../../nucleo/notificaciones/push/fuente_de_push_firebase.dart';
 import '../../nucleo/notificaciones/push/fuente_token_push_firebase.dart';
 import '../../nucleo/notificaciones/push/registro_push.dart';
 import '../../nucleo/permisos/data/gestor_permisos_plataforma.dart';
+import '../../nucleo/moderacion/data/moderacion_demo.dart';
+import '../../nucleo/moderacion/data/moderacion_red.dart';
+import '../../nucleo/moderacion/domain/moderacion.dart';
 import '../../nucleo/reclamos/data/reclamos_demo.dart';
 import '../../nucleo/reclamos/data/reclamos_red.dart';
 import '../../nucleo/reclamos/domain/reclamo.dart';
@@ -68,7 +72,9 @@ import '../../nucleo/marketplace/demo/datos_demo.dart';
 import '../calificar/data/calificacion_demo.dart';
 import '../calificar/data/calificacion_red.dart';
 import '../calificar/domain/calificacion_repositorio.dart';
+
 import 'package:agroya/nucleo/marketplace/ui/foto_remota.dart';
+
 import '../../nucleo/cuenta/data/contrasena_demo.dart';
 import '../../nucleo/cuenta/data/contrasena_red.dart';
 import '../../nucleo/cuenta/domain/contrasena_repositorio.dart';
@@ -143,6 +149,7 @@ class DependenciasCliente {
     this.soporte,
     this.trabajo,
     this.reclamos,
+    this.moderacion,
     this.notaAcceso,
     this.sesionExpirada,
     this.bloqueo,
@@ -243,6 +250,9 @@ class DependenciasCliente {
         alRescindir: (id, motivo) => solicitudesDemo.rescindir('$id', motivo),
       ),
       reclamos: ReclamosDemo(),
+      moderacion: ModeracionDemo(
+        latencia: latencia ?? const Duration(milliseconds: 300),
+      ),
       misDatos: MisDatosClienteDemo(),
       datosPersonales: DatosPersonalesDemo(
         const DatosPersonales(
@@ -344,6 +354,7 @@ class DependenciasCliente {
       soporte: SoporteRed(marketplace),
       trabajo: TrabajoRed(marketplace),
       reclamos: ReclamosRed(marketplace),
+      moderacion: ModeracionRed(marketplace),
       misDatos: MisDatosClienteRed(http),
       datosPersonales: const DatosPersonalesRed(),
       notaAcceso: notaAcceso,
@@ -422,6 +433,7 @@ class DependenciasCliente {
 
   /// El reclamo de un trabajo terminado (desde su seguimiento).
   final ReclamosRepositorio? reclamos;
+  final ModeracionRepositorio? moderacion;
 
   /// Edición única de datos personales y solicitud de cambio; sin él (o con
   /// `disponible` falso) Ajustes no ofrece la fila.
@@ -505,6 +517,8 @@ class DependenciasCliente {
         RepositoryProvider<TrabajoRepositorio>.value(value: trabajo!),
       if (reclamos != null)
         RepositoryProvider<ReclamosRepositorio>.value(value: reclamos!),
+      if (moderacion != null)
+        RepositoryProvider<ModeracionRepositorio>.value(value: moderacion!),
       if (misDatos != null)
         RepositoryProvider<MisDatosClienteRepositorio>.value(value: misDatos!),
       if (datosPersonales != null)

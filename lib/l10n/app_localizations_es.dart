@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -8246,4 +8245,159 @@ class AppLocalizationsEs extends AppLocalizations {
   String editarErrorRegla(String motivo) {
     return 'No pudimos guardar: $motivo. Corrígelo y vuelve a intentarlo.';
   }
+
+  @override
+  String get moderacionMenu => 'Más opciones del chat';
+
+  @override
+  String get moderacionReportarConversacion => 'Reportar conversación';
+
+  @override
+  String get moderacionBloquear => 'Bloquear';
+
+  @override
+  String get moderacionReportarMensaje => 'Reportar mensaje';
+
+  @override
+  String get moderacionReportarMensajeFoto => 'Reportar foto';
+
+  @override
+  String get moderacionYaReportasteMensaje => 'Ya reportaste este mensaje';
+
+  @override
+  String get moderacionMensajeOculto => 'Mensaje oculto por moderación.';
+
+  @override
+  String get moderacionTituloReportarMensaje => 'Reportar este mensaje';
+
+  @override
+  String get moderacionTituloReportarConversacion =>
+      'Reportar esta conversación';
+
+  @override
+  String get moderacionIntroReporte =>
+      'Elige qué pasó. No le diremos a la otra persona quién reportó.';
+
+  @override
+  String get moderacionMotivoAcoso => 'Acoso o insultos';
+
+  @override
+  String get moderacionMotivoAmenazas => 'Amenazas';
+
+  @override
+  String get moderacionMotivoContenidoSexualOViolento =>
+      'Contenido sexual o violento';
+
+  @override
+  String get moderacionMotivoDatosDeTerceros => 'Datos de terceros sin permiso';
+
+  @override
+  String get moderacionMotivoEstafa =>
+      'Estafa o solicitud de pago fuera de la app';
+
+  @override
+  String get moderacionMotivoSuplantacion => 'Se hace pasar por otra persona';
+
+  @override
+  String get moderacionMotivoOtro => 'Otro motivo';
+
+  @override
+  String get moderacionDetalleEtiqueta => 'Detalle (opcional)';
+
+  @override
+  String get moderacionDetalleAyuda => 'Cuéntanos qué pasó, si quieres.';
+
+  @override
+  String get moderacionConsentimiento =>
+      'Soporte podrá leer los mensajes reportados';
+
+  @override
+  String get moderacionConsentimientoDetalle =>
+      'Al reportar, aceptas que el equipo de soporte lea solo lo que reportas y los mensajes cercanos, para revisarlo.';
+
+  @override
+  String get moderacionEnviarReporte => 'Enviar reporte';
+
+  @override
+  String get moderacionReporteEnviado =>
+      'Reporte enviado. Soporte lo revisará.';
+
+  @override
+  String get moderacionBloquearTitulo => '¿Bloquear a esta persona?';
+
+  @override
+  String get moderacionBloquearExplicacion =>
+      'Se cierra este chat para los dos y dejan de verse sus solicitudes, ofertas y notificaciones. La otra parte no recibe ninguna notificación del bloqueo. Un servicio ya adjudicado sigue su curso.';
+
+  @override
+  String get moderacionBloquearConfirmar => 'Bloquear';
+
+  @override
+  String get moderacionBloqueado => 'Listo, bloqueaste a esta persona.';
+
+  @override
+  String get moderacionDesbloquear => 'Desbloquear';
+
+  @override
+  String get moderacionDesbloqueado => 'Desbloqueaste a esta persona.';
+
+  @override
+  String get moderacionChatCerrado => 'Este chat está cerrado.';
+
+  @override
+  String get moderacionErrorSinConexion =>
+      'Sin conexión. Revisa tu señal y vuelve a intentarlo.';
+
+  @override
+  String get moderacionErrorChatCerrado =>
+      'El chat ya está cerrado. Lo actualizamos.';
+
+  @override
+  String get moderacionErrorMensajeNoReportable =>
+      'Este mensaje no se puede reportar.';
+
+  @override
+  String get moderacionErrorConsentimiento =>
+      'Marca la casilla para que soporte pueda leer lo que reportas.';
+
+  @override
+  String get moderacionErrorMotivo => 'Elige un motivo de la lista.';
+
+  @override
+  String get moderacionErrorLimite =>
+      'Hiciste muchos intentos seguidos. Espera un momento y vuelve a intentarlo.';
+
+  @override
+  String get moderacionErrorNoEncontrado =>
+      'Ya no encontramos esto. Actualiza el chat.';
+
+  @override
+  String get moderacionErrorOtro =>
+      'No pudimos completarlo. Vuelve a intentarlo en un momento.';
+
+  @override
+  String get bloqueadosTitulo => 'Usuarios bloqueados';
+
+  @override
+  String get bloqueadosDetalle => 'Personas que bloqueaste en el chat';
+
+  @override
+  String get bloqueadosVacioTitulo => 'No bloqueaste a nadie';
+
+  @override
+  String get bloqueadosVacioDetalle =>
+      'Si bloqueas a alguien desde un chat, aparece aquí y puedes desbloquearlo cuando quieras.';
+
+  @override
+  String bloqueadosDesde(String fecha) {
+    return 'Bloqueado el $fecha';
+  }
+
+  @override
+  String bloqueadosDesbloquearSemantica(String nombre) {
+    return 'Desbloquear a $nombre';
+  }
+
+  @override
+  String get bloqueadosQueNoCargo => 'los usuarios bloqueados';
 }

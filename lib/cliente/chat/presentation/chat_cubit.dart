@@ -6,6 +6,7 @@ import 'package:uuid/uuid.dart';
 
 import '../../../nucleo/envivo/domain/puente_socket.dart';
 import '../../../nucleo/marketplace/dominio/dominio.dart';
+import '../../../nucleo/moderacion/domain/moderacion.dart';
 import '../domain/chat.dart';
 import '../domain/chat_repositorio.dart';
 
@@ -27,6 +28,7 @@ class ChatEstado {
     this.cursorAntes,
     this.cargandoAnteriores = false,
     this.errorAnteriores = false,
+    this.moderacion = const EstadoModeracionChat(),
   });
 
   final FaseChat fase;
@@ -36,6 +38,10 @@ class ChatEstado {
   final String? cursorAntes;
   final bool cargandoAnteriores;
   final bool errorAnteriores;
+
+  /// Lo que el servidor permite reportar y bloquear, y si el chat cerró por
+  /// un bloqueo.
+  final EstadoModeracionChat moderacion;
   final List<MensajeChat> mensajes;
   final String? cursor;
 
@@ -63,6 +69,7 @@ class ChatEstado {
     String? Function()? cursorAntes,
     bool? cargandoAnteriores,
     bool? errorAnteriores,
+    EstadoModeracionChat? moderacion,
   }) => ChatEstado(
     fase: fase ?? this.fase,
     mensajes: mensajes ?? this.mensajes,
@@ -77,6 +84,7 @@ class ChatEstado {
     cursorAntes: cursorAntes != null ? cursorAntes() : this.cursorAntes,
     cargandoAnteriores: cargandoAnteriores ?? this.cargandoAnteriores,
     errorAnteriores: errorAnteriores ?? this.errorAnteriores,
+    moderacion: moderacion ?? this.moderacion,
   );
 }
 
@@ -137,15 +145,12 @@ class ChatCubit extends Cubit<ChatEstado> {
     final base = _repositorio.mensajeDeEvento(json);
     if (base == null) return;
     // `propio` llega siempre en falso: es mío si lo escribió el cliente.
-    final mensaje = MensajeChat(
-      id: base.id,
-      texto: base.texto,
-      creadoEn: base.creadoEn,
-      propio: json['autor_rol'] == 'cliente',
-      claveCliente: base.claveCliente,
-      tipo: base.tipo,
-      evento: base.evento,
-      ruta: base.ruta,
+    final propio = json['autor_rol'] == 'cliente';
+    // `puede_reportar` también llega verdadero para el autor: no se reporta
+    // lo propio.
+    final mensaje = base.copiarCon(
+      propio: propio,
+      puedeReportar: base.puedeReportar && !propio,
     );
     if (state.mensajes.any((m) => m.id == mensaje.id)) return;
     final todos = [...state.mensajes, mensaje]
@@ -208,6 +213,7 @@ class ChatCubit extends Cubit<ChatEstado> {
           mensajes: [...state.mensajes, ...nuevos],
           cursor: pagina.cursor,
           soloLectura: pagina.soloLectura,
+          moderacion: pagina.moderacion,
           sinConexion: false,
           cursorAntes: primera ? () => pagina.cursorAntes : null,
         ),
@@ -228,6 +234,16 @@ class ChatCubit extends Cubit<ChatEstado> {
       _leyendo = false;
     }
   }
+
+  /// Marca el mensaje [id] como reportado por mí (el servidor lo confirmó).
+  void marcarReportado(String id) => emit(
+    state.copiarCon(
+      mensajes: [
+        for (final m in state.mensajes)
+          if (m.id == id) m.copiarCon(reportadoPorMi: true) else m,
+      ],
+    ),
+  );
 
   /// Al llegar arriba del chat: trae los mensajes más viejos y los antepone.
   /// Sirve también de «Reintentar» tras un error.
@@ -312,6 +328,9 @@ class ChatCubit extends Cubit<ChatEstado> {
             fallo: FalloMensaje.cerrado,
           ),
         );
+        // El servidor cambió el chat (cierre o bloqueo): se vuelve a leer su
+        // estado.
+        unawaited(_leer());
       }
     } on SinConexion {
       if (!isClosed) {
@@ -375,6 +394,9 @@ class ChatCubit extends Cubit<ChatEstado> {
             fallo: FalloMensaje.cerrado,
           ),
         );
+        // El servidor cambió el chat (cierre o bloqueo): se vuelve a leer su
+        // estado.
+        unawaited(_leer());
       }
     } on SinConexion {
       if (!isClosed) {
