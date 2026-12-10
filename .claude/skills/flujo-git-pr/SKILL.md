@@ -42,6 +42,7 @@ Consecuencias prácticas:
 
 - Abrir un PR equivale a decidir que ese código entra a `develop`. Si no está listo, no se abre el PR todavía.
 - El gate real es `ci.yml` → `flutter-tests`: agrega formato, análisis, pruebas afectadas (o la suite completa) y `seguridad` (gitleaks, OSV-Scanner sobre `pubspec.lock`, cadena del pipeline y coherencia de los ADR). Si cualquier parte falla, no se integra (ADR 0031).
+- **Espera del CI.** El sondeo de `pull_request` llega a 45 min y no falla al agotarse; el disparo `workflow_run` (CI completado) fusiona cuando `flutter-tests` del head vigente está en verde. Si un PR no se integró, no hace falta relanzar nada a mano.
 - **Sin fusión manual por ruta.** Todo PR con `flutter-tests` en verde se fusiona solo, incluso si toca `.github/`, `bin/`, `android/`, `ios/`, `config/` o el almacenamiento del token (enmienda del ADR 0031). Un cambio sensible se describe bien en el cuerpo del PR, porque nadie lo aprueba antes de integrarse.
 - **Un PR en draft NO se integra.** Al marcarlo "Ready for review" corre el auto-merge normalmente.
 - La protección de ramas la activa el dueño en GitHub (`docs/seguridad/rulesets.md`).

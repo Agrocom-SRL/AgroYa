@@ -2,11 +2,29 @@ name: Auto-merge
 
 # No usa el "Enable auto-merge" nativo de GitHub: esa característica depende
 # de reglas de protección de rama que exijan checks (ver
-# docs/seguridad/rulesets.md). En su lugar, este workflow espera a que el
-# check requerido termine y mergea directamente por `gh pr merge`.
+# docs/seguridad/rulesets.md). En su lugar, este workflow mergea directamente
+# por `gh pr merge` cuando el check requerido (`flutter-tests`) está en verde.
 #
 # Sin excepciones por ruta (enmienda del ADR 0031, 2026-12-08): todo PR con
 # `flutter-tests` en verde se fusiona solo, toque lo que toque.
+#
+# Dos disparadores (enmienda del ADR 0031, 2026-12-10):
+#   - pull_request: sondea `flutter-tests` hasta 45 min. Con varios PR abiertos
+#     `goldens-macos` (macos-26) queda en cola y el check tarda más que los 10
+#     min de antes; el job fallaba en rojo aunque el PR estuviera bien. Si aun
+#     así se agota la espera, termina en éxito SIN fusionar (aviso, no error):
+#     el merge lo hace el disparo siguiente.
+#   - workflow_run (CI completed): cuando termina el workflow CI de un PR, se
+#     resuelve el PR, se comprueba que `flutter-tests` del head SHA vigente
+#     concluyó en success y se fusiona. No espera nada: es el respaldo
+#     confiable cuando el sondeo ya no está vivo.
+# En ambos casos `gh pr merge --match-head-commit` rechaza la fusión si el
+# head del PR ya no es el SHA verificado (un push nuevo sin checks).
+#
+# Seguridad: sin checkout (no se trae ni ejecuta código del PR con un token que
+# escribe); workflow_run corre siempre en el contexto de la rama por defecto y
+# solo atiende PR del mismo repositorio (los de forks no traen pull_requests).
+# Los datos del evento llegan por `env:`, nunca interpolados en el script.
 #
 # Mismo mecanismo que el auto-merge de agroya-web (ADR 0006 de ese repo).
 
@@ -14,12 +32,17 @@ on:
   pull_request:
     types: [opened, reopened, synchronize, ready_for_review]
     branches: [develop, master]
+  workflow_run:
+    # Nombre exacto del workflow de ci.yml.
+    workflows: [CI]
+    types: [completed]
 
 # Un solo run vigente por PR: cada push nuevo cancela el run del SHA anterior.
 # Sin esto, un run viejo que sigue sondeando su SHA superado puede terminar
-# mergeando el PR con un head más nuevo cuyos checks aún no pasaron.
+# mergeando el PR con un head más nuevo cuyos checks aún no pasaron. Los dos
+# disparadores comparten grupo (mismo número de PR).
 concurrency:
-  group: auto-merge-pr-${{ github.event.pull_request.number }}
+  group: auto-merge-pr-${{ github.event.pull_request.number || github.event.workflow_run.pull_requests[0].number || github.run_id }}
   cancel-in-progress: true
 
 # Solo lectura por defecto; el job pide lo que necesita para fusionar y etiquetar.
@@ -30,6 +53,7 @@ jobs:
   merge-when-green:
     name: merge-when-green
     runs-on: ubuntu-latest
+    timeout-minutes: 50
     permissions:
       # gh pr merge
       contents: write
@@ -37,25 +61,62 @@ jobs:
       checks: read
       actions: read
     # Un PR en draft se abre justamente para que NO se integre solo: es el
-    # modo en que una tarea automatizada entrega trabajo para revisión. Sin
-    # esta guarda el job igual llegaba a `gh pr merge` y moría con
-    # "Pull Request is still a draft", dejando un check en rojo que no
-    # significaba nada. Al marcarlo "Ready for review" salta el evento
-    # ready_for_review y el auto-merge corre normalmente.
-    if: github.event.pull_request.draft == false
+    # modo en que una tarea automatizada entrega trabajo para revisión. Al
+    # marcarlo "Ready for review" salta el evento ready_for_review y el
+    # auto-merge corre normalmente. Para workflow_run solo cuentan los CI de
+    # PR (no el nocturno ni el manual) que terminaron en success; el draft y
+    # la base se verifican en el paso, con el estado actual del PR.
+    if: >-
+      (github.event_name == 'pull_request' && github.event.pull_request.draft == false) ||
+      (github.event_name == 'workflow_run' &&
+       github.event.workflow_run.event == 'pull_request' &&
+       github.event.workflow_run.conclusion == 'success')
     # Sin checkout: el job no necesita el código del PR, y no traerlo evita
     # ejecutar nada de la rama con un token que puede escribir.
     steps:
-      - name: Esperar checks requeridos y mergear si todos pasan
+      - name: Resolver el PR y mergear cuando flutter-tests esté en verde
         env:
           GH_TOKEN: ${{ github.token }}
-          PR_URL: ${{ github.event.pull_request.html_url }}
           REPO: ${{ github.repository }}
-          SHA: ${{ github.event.pull_request.head.sha }}
-          HEAD_REF: ${{ github.event.pull_request.head.ref }}
-          BASE_REF: ${{ github.event.pull_request.base.ref }}
+          EVENT: ${{ github.event_name }}
+          PR_NUMBER: ${{ github.event.pull_request.number || github.event.workflow_run.pull_requests[0].number }}
+          # Head SHA que se verificó: el del evento (no el del PR "ahora").
+          EVENT_SHA: ${{ github.event.pull_request.head.sha || github.event.workflow_run.head_sha }}
         run: |
           set -o pipefail
+
+          if [ -z "$PR_NUMBER" ]; then
+            echo "::notice::El CI no está asociado a un PR del repositorio (¿fork?): no se mergea."
+            exit 0
+          fi
+
+          # Estado actual del PR (no el del evento): un workflow_run puede
+          # llegar tarde, con el PR ya cerrado, en draft o con otro head.
+          if ! PR=$(gh pr view "$PR_NUMBER" --repo "$REPO" \
+            --json url,state,isDraft,baseRefName,headRefName,headRefOid,isCrossRepository); then
+            echo "::error::No se pudo leer el PR $PR_NUMBER."
+            exit 1
+          fi
+          PR_URL=$(jq -r '.url' <<< "$PR")
+          BASE_REF=$(jq -r '.baseRefName' <<< "$PR")
+          HEAD_REF=$(jq -r '.headRefName' <<< "$PR")
+          SHA=$(jq -r '.headRefOid' <<< "$PR")
+
+          if [ "$(jq -r '.state' <<< "$PR")" != "OPEN" ] \
+            || [ "$(jq -r '.isDraft' <<< "$PR")" = "true" ] \
+            || [ "$(jq -r '.isCrossRepository' <<< "$PR")" = "true" ]; then
+            echo "::notice::PR $PR_NUMBER cerrado, en draft o de un fork: no se mergea."
+            exit 0
+          fi
+          case "$BASE_REF" in
+            develop|master) ;;
+            *) echo "::notice::Base $BASE_REF fuera de develop/master: no se mergea."; exit 0 ;;
+          esac
+          if [ "$SHA" != "$EVENT_SHA" ]; then
+            echo "::notice::El head del PR ($SHA) ya no es el del evento ($EVENT_SHA): el run del head nuevo decide."
+            exit 0
+          fi
+
           # Solo este — nunca "todos los checks del PR", porque este
           # mismo job también es un check y esperarse a sí mismo colgaría
           # el workflow para siempre.
@@ -67,8 +128,15 @@ jobs:
           # integration"). check-runs por SHA evita ese campo por completo.
           REQUIRED=("flutter-tests")
 
-          for i in $(seq 1 40); do
-            if ! JSON=$(gh api "repos/$REPO/commits/$SHA/check-runs" --jq '.check_runs' 2>&1); then
+          # pull_request: sondeo de 45 min (180 x 15 s). workflow_run: el CI
+          # ya terminó, una sola comprobación.
+          MAX_TRIES=180
+          if [ "$EVENT" = "workflow_run" ]; then
+            MAX_TRIES=1
+          fi
+
+          for i in $(seq 1 "$MAX_TRIES"); do
+            if ! JSON=$(gh api "repos/$REPO/commits/$SHA/check-runs?per_page=100" --jq '.check_runs' 2>&1); then
               echo "gh api check-runs falló (intento $i), reintentando en 15s:"
               echo "$JSON"
               sleep 15
@@ -131,12 +199,19 @@ jobs:
                 MERGE_STRATEGY="--merge"
               fi
               # shellcheck disable=SC2086
-              gh pr merge $MERGE_STRATEGY $DELETE_FLAG "$PR_URL"
+              #
+              # --match-head-commit: si el PR recibió un push después de la
+              # verificación, GitHub rechaza la fusión en vez de integrar un
+              # head sin checks.
+              gh pr merge $MERGE_STRATEGY $DELETE_FLAG --match-head-commit "$SHA" "$PR_URL"
               exit 0
             fi
 
             sleep 15
           done
 
-          echo "Tiempo de espera agotado (10 minutos) sin que los checks requeridos terminaran."
-          exit 1
+          # Sin error: un check rojo aquí sería engañoso (el PR puede estar bien
+          # y solo en cola). El merge lo hará el disparo workflow_run al
+          # terminar el CI.
+          echo "::notice::Espera agotada sin que flutter-tests terminara: no se mergea aquí; lo hará el disparo por workflow_run al terminar el CI."
+          exit 0
