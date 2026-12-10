@@ -1,6 +1,6 @@
 // Inicio del cliente: reglas del resumen, cubit y pantalla en sus estados.
 
-import 'package:agroya/cliente/cuenta/estado/domain/estado_cuenta.dart';
+import 'package:agroya/nucleo/cuenta/estado/domain/estado_cuenta.dart';
 import 'dart:async';
 
 import 'package:agroya/cliente/app/app_cliente.dart';
@@ -225,7 +225,7 @@ void main() {
     });
   });
 
-  group('cuenta en espera (ADR 0040)', () {
+  group('cuenta en espera (ADR 0041)', () {
     testWidgets(
       'el aviso lleva a subir documentos y publicar queda bloqueado',
       (tester) async {

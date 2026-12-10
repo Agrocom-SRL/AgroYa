@@ -12,7 +12,7 @@ import 'dart:io' show Platform;
 
 import 'package:agroya/cliente/app/app_cliente.dart';
 import 'package:agroya/cliente/cuenta/domain/cuenta_repositorio.dart';
-import 'package:agroya/cliente/cuenta/estado/domain/estado_cuenta.dart';
+import 'package:agroya/nucleo/cuenta/estado/domain/estado_cuenta.dart';
 import 'package:agroya/cliente/inicio/domain/inicio_cliente_repositorio.dart';
 import 'package:agroya/nucleo/ui/imagenes_campo.dart';
 import 'package:flutter/material.dart';

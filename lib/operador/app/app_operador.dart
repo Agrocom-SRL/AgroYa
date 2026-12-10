@@ -17,6 +17,8 @@ import 'package:agroya/nucleo/notificaciones/notificador_local.dart';
 import 'package:agroya/nucleo/notificaciones/presentation/escucha_toques_notificacion.dart';
 import 'package:agroya/nucleo/notificaciones/presentation/proveedor_bus_de_cambios.dart';
 import 'package:agroya/nucleo/notificaciones/push/registro_push.dart';
+import 'package:agroya/nucleo/cuenta/estado/domain/estado_cuenta.dart';
+import 'package:agroya/nucleo/cuenta/estado/presentation/estado_cuenta_cubit.dart';
 import 'package:agroya/operador/negociacion/data/sonido_alerta_audio.dart';
 import 'package:agroya/operador/cuenta/domain/cuenta_proveedor.dart';
 import 'package:agroya/operador/negociacion/di/dependencias_negociacion.dart';
@@ -151,6 +153,10 @@ class _ShellOperadorState extends State<ShellOperador> {
   ControlNotificaciones? _control;
   PuenteSocket? _socket;
 
+  /// El estado de la cuenta que dicta el servidor; se relee con
+  /// `cuenta.actualizada` y al volver a primer plano (ADR 0041).
+  EstadoCuentaCubit? _estadoCuenta;
+
   @override
   void initState() {
     super.initState();
@@ -163,6 +169,14 @@ class _ShellOperadorState extends State<ShellOperador> {
     // Canal en vivo (si hay configuración): avisa cambios por el bus.
     _socket = context.read<PuenteSocket?>();
     unawaited(_socket?.iniciar());
+    final repoCuenta = context.read<EstadoCuentaRepositorio?>();
+    if (repoCuenta != null) {
+      _estadoCuenta = EstadoCuentaCubit(
+        repoCuenta,
+        alActualizar: _puente.cuentaActualizada,
+        alVolverAPrimerPlano: _puente.alVolverAPrimerPlano,
+      )..cargar();
+    }
     if (!widget.conCuenta) return;
     // Con sesión se registra el token de push. No bloquea ni falla la
     // entrada.
@@ -188,6 +202,7 @@ class _ShellOperadorState extends State<ShellOperador> {
 
   @override
   void dispose() {
+    unawaited(_estadoCuenta?.close());
     unawaited(_socket?.detener());
     unawaited(_alertas?.close());
     _propio?.cerrar();
@@ -229,8 +244,10 @@ class _ShellOperadorState extends State<ShellOperador> {
   }
 
   /// El mapa; el avatar del saludo abre la pestaña del perfil.
-  Widget _mapa() =>
-      MapaSolicitudesPantalla(alVerPerfil: () => setState(() => _indice = 3));
+  Widget _mapa() => MapaSolicitudesPantalla(
+    alVerPerfil: () => setState(() => _indice = 3),
+    estadoCuenta: _estadoCuenta,
+  );
 
   @override
   Widget build(BuildContext context) {

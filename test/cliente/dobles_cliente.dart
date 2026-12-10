@@ -1,7 +1,7 @@
 // Dobles de prueba del flavor cliente: repositorios controlables y una app
 // armada con datos demo de reloj fijo, para tests de widget y goldens.
 
-import 'package:agroya/cliente/cuenta/estado/domain/estado_cuenta.dart';
+import 'package:agroya/nucleo/cuenta/estado/domain/estado_cuenta.dart';
 import 'dart:async';
 
 import 'package:agroya/cliente/acceso/data/acceso_demo.dart';

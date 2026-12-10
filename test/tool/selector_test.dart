@@ -475,7 +475,9 @@ import 'stub.dart'
       // se acota es lo que arrastra el mapa, no las que corren siempre.
       // 14: suma areas_seguras_mapa_test.dart, prueba legítima del mapa de
       // solicitudes del operador (las demás áreas seguras viven aparte).
-      expect(r.pruebas.length, lessThan(14 + pruebasHumo.length));
+      // 15: suma mapa_en_espera_test.dart, prueba del mapa en espera del
+      // operador; sigue sin entrar ninguna prueba de app completa ni de cuenta.
+      expect(r.pruebas.length, lessThan(15 + pruebasHumo.length));
     });
 
     test('el perfil no corre las pruebas del mapa', () {

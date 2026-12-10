@@ -10,8 +10,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../nucleo/api/api_client.dart';
 import '../../nucleo/envivo/data/fabrica_puente_socket.dart'
     show armarPuenteSocket;
-import '../cuenta/estado/data/mapeo_estado_cuenta.dart';
-import '../cuenta/estado/domain/estado_cuenta.dart';
+import '../../nucleo/cuenta/estado/data/mapeo_estado_cuenta.dart';
+import '../../nucleo/cuenta/estado/domain/estado_cuenta.dart';
 import '../../nucleo/envivo/domain/puente_socket.dart';
 import '../../nucleo/notificaciones/domain/bus_de_cambios.dart';
 import '../../nucleo/conectividad/data/conectividad_falsa.dart';
@@ -464,7 +464,7 @@ class DependenciasCliente {
   /// ofrece la fila.
   final MisDatosClienteRepositorio? misDatos;
 
-  /// Estado de la cuenta que dicta el servidor (cuenta en espera, ADR 0040).
+  /// Estado de la cuenta que dicta el servidor (cuenta en espera, ADR 0041).
   final EstadoCuentaRepositorio? estadoCuenta;
 
   /// Seguridad de la cuenta: recuperar el acceso, contraseña, teléfono y
