@@ -1,5 +1,6 @@
 import 'package:permission_handler/permission_handler.dart';
 
+import 'package:agroya/nucleo/notificaciones/data/ajustes_de_avisos_nativos.dart';
 import 'package:agroya/nucleo/notificaciones/domain/ajustes_de_avisos.dart';
 import 'package:agroya/nucleo/notificaciones/domain/categoria_aviso.dart';
 import 'package:agroya/nucleo/permisos/permiso_app.dart';
@@ -12,7 +13,7 @@ import 'package:agroya/operador/alarma/domain/permisos_de_alarma.dart';
 /// (pruebas, plataforma sin el plugin) dice que todo está en orden.
 class PlataformaDeAlarmaReal implements PlataformaDeAlarma {
   PlataformaDeAlarmaReal({AjustesDeAvisos? ajustes, PermisosServicio? permisos})
-    : _ajustes = ajustes ?? AjustesDeAvisos.instancia,
+    : _ajustes = ajustes ?? const AjustesDeAvisosNativos(),
       _permisos = permisos;
 
   final AjustesDeAvisos _ajustes;

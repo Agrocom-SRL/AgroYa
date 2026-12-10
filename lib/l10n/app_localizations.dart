@@ -13411,43 +13411,43 @@ abstract class AppLocalizations {
   /// No description provided for @prefAvisosTitulo.
   ///
   /// In es, this message translates to:
-  /// **'Preferencias de avisos'**
+  /// **'Notificaciones'**
   String get prefAvisosTitulo;
 
   /// No description provided for @prefAvisosIntro.
   ///
   /// In es, this message translates to:
-  /// **'Elige qué avisos suenan en tu teléfono. Si apagas uno, el aviso sigue en la campana de la app para que lo veas cuando quieras.'**
+  /// **'Elige qué notificaciones suenan en tu teléfono. Si apagas una, sigue en la campana de la app.'**
   String get prefAvisosIntro;
 
   /// No description provided for @prefAvisosGeneral.
   ///
   /// In es, this message translates to:
-  /// **'Recibir avisos'**
+  /// **'Recibir notificaciones'**
   String get prefAvisosGeneral;
 
   /// No description provided for @prefAvisosGeneralDetalle.
   ///
   /// In es, this message translates to:
-  /// **'Apagado, ningún aviso suena, salvo los de seguridad de tu cuenta.'**
+  /// **'Apagado, ninguna suena, salvo las de seguridad de tu cuenta.'**
   String get prefAvisosGeneralDetalle;
 
   /// No description provided for @prefAvisosIgnoraGeneral.
   ///
   /// In es, this message translates to:
-  /// **'Siempre te llega, aunque apagues los avisos'**
+  /// **'Siempre te llega, aunque las apagues'**
   String get prefAvisosIgnoraGeneral;
 
   /// No description provided for @prefAvisosErrorCargar.
   ///
   /// In es, this message translates to:
-  /// **'No pudimos cargar tus preferencias. Revisa tu conexión e intenta de nuevo.'**
+  /// **'No pudimos cargar tus preferencias. Revisa tu conexión y vuelve a intentarlo.'**
   String get prefAvisosErrorCargar;
 
   /// No description provided for @prefAvisosErrorGuardar.
   ///
   /// In es, this message translates to:
-  /// **'No pudimos guardar el cambio. Intenta de nuevo.'**
+  /// **'No pudimos guardar el cambio. Vuelve a intentarlo.'**
   String get prefAvisosErrorGuardar;
 
   /// No description provided for @prefAvisosAjustesSistema.
@@ -13531,7 +13531,7 @@ abstract class AppLocalizations {
   /// No description provided for @permisosAlarmaBateriaDetalle.
   ///
   /// In es, this message translates to:
-  /// **'Evita que el teléfono duerma la app y pierdas avisos.'**
+  /// **'Evita que el teléfono duerma la app y pierdas notificaciones.'**
   String get permisosAlarmaBateriaDetalle;
 
   /// No description provided for @permisosAlarmaCanalSilenciado.

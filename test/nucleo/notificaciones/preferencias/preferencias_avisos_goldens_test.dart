@@ -127,7 +127,7 @@ void main() {
             ),
           );
           await tester.pumpAndSettle();
-          expect(find.text('Preferencias de avisos'), findsOneWidget);
+          expect(find.text('Recibir notificaciones'), findsOneWidget);
           expect(tester.takeException(), isNull);
           if (!_conGoldens) return;
           await expectLater(

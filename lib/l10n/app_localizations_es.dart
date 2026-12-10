@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -8223,30 +8222,29 @@ class AppLocalizationsEs extends AppLocalizations {
   String get avisosAlarmaOmitirAccion => 'Omitir';
 
   @override
-  String get prefAvisosTitulo => 'Preferencias de avisos';
+  String get prefAvisosTitulo => 'Notificaciones';
 
   @override
   String get prefAvisosIntro =>
-      'Elige qué avisos suenan en tu teléfono. Si apagas uno, el aviso sigue en la campana de la app para que lo veas cuando quieras.';
+      'Elige qué notificaciones suenan en tu teléfono. Si apagas una, sigue en la campana de la app.';
 
   @override
-  String get prefAvisosGeneral => 'Recibir avisos';
+  String get prefAvisosGeneral => 'Recibir notificaciones';
 
   @override
   String get prefAvisosGeneralDetalle =>
-      'Apagado, ningún aviso suena, salvo los de seguridad de tu cuenta.';
+      'Apagado, ninguna suena, salvo las de seguridad de tu cuenta.';
 
   @override
-  String get prefAvisosIgnoraGeneral =>
-      'Siempre te llega, aunque apagues los avisos';
+  String get prefAvisosIgnoraGeneral => 'Siempre te llega, aunque las apagues';
 
   @override
   String get prefAvisosErrorCargar =>
-      'No pudimos cargar tus preferencias. Revisa tu conexión e intenta de nuevo.';
+      'No pudimos cargar tus preferencias. Revisa tu conexión y vuelve a intentarlo.';
 
   @override
   String get prefAvisosErrorGuardar =>
-      'No pudimos guardar el cambio. Intenta de nuevo.';
+      'No pudimos guardar el cambio. Vuelve a intentarlo.';
 
   @override
   String get prefAvisosAjustesSistema => 'Ajustes del sistema';
@@ -8302,7 +8300,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get permisosAlarmaBateriaDetalle =>
-      'Evita que el teléfono duerma la app y pierdas avisos.';
+      'Evita que el teléfono duerma la app y pierdas notificaciones.';
 
   @override
   String get permisosAlarmaCanalSilenciado => 'Sonido de solicitudes nuevas';

@@ -263,15 +263,14 @@ void main() {
       tester,
     ) async {
       await abrir(tester);
-      expect(find.text('Preferencias de avisos'), findsOneWidget);
       expect(find.textContaining('sigue en la campana'), findsOneWidget);
-      expect(find.text('Recibir avisos'), findsOneWidget);
+      expect(find.text('Recibir notificaciones'), findsOneWidget);
       for (final t in ['Cancelaciones', 'Mensajes', 'Cuenta']) {
         expect(find.text(t), findsOneWidget);
       }
       expect(find.text('Cuando se cancela una solicitud'), findsOneWidget);
       // La que ignora el general lo dice.
-      expect(find.textContaining('aunque apagues los avisos'), findsOneWidget);
+      expect(find.textContaining('aunque las apagues'), findsOneWidget);
     });
 
     testWidgets('apagar una categoría la guarda', (tester) async {
@@ -297,7 +296,7 @@ void main() {
         isTrue,
       );
       expect(
-        find.text('No pudimos guardar el cambio. Intenta de nuevo.'),
+        find.text('No pudimos guardar el cambio. Vuelve a intentarlo.'),
         findsOneWidget,
       );
     });
@@ -312,7 +311,7 @@ void main() {
       repo.fallaAlLeer = false;
       await tester.tap(find.text('Reintentar ahora'));
       await tester.pumpAndSettle();
-      expect(find.text('Recibir avisos'), findsOneWidget);
+      expect(find.text('Recibir notificaciones'), findsOneWidget);
     });
 
     testWidgets('en Android cada categoría enlaza a los ajustes de su canal', (

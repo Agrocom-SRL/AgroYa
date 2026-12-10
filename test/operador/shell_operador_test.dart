@@ -162,7 +162,7 @@ void main() {
     for (var i = 0; i < 10; i++) {
       await tester.pump(const Duration(milliseconds: 100));
     }
-    expect(find.text('Canales de notificación'), findsOneWidget);
+    expect(find.text('Recibir notificaciones'), findsOneWidget);
   });
 
   testWidgets('la navegación tiene los cuatro destinos del operador', (

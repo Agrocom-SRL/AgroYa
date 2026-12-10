@@ -6,6 +6,7 @@ import '../../marketplace/ui/estado_error_marketplace.dart';
 import '../../ui/componentes/esqueleto_formas_campo.dart';
 import '../../ui/componentes/pagina_perfil_campo.dart';
 import '../../ui/tokens_campo.dart';
+import '../data/ajustes_de_avisos_nativos.dart';
 import '../domain/ajustes_de_avisos.dart';
 import '../domain/categoria_aviso.dart';
 import '../domain/preferencias_de_avisos.dart';
@@ -46,7 +47,7 @@ class PreferenciasAvisosPantalla extends StatelessWidget {
         child: PaginaPerfilCampo(
           titulo: l10n.prefAvisosTitulo,
           etiquetaVolver: l10n.componentesVolver,
-          cuerpo: _Cuerpo(ajustes: ajustes ?? AjustesDeAvisos.instancia),
+          cuerpo: _Cuerpo(ajustes: ajustes ?? const AjustesDeAvisosNativos()),
         ),
       ),
     );
