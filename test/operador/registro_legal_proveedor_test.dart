@@ -19,9 +19,11 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../cliente/red/dobles_red.dart';
 
-Map<String, dynamic> _ejemplo(String nombre) => jsonDecode(
-  File('test/fixtures/api_cliente/$nombre.json').readAsStringSync(),
-) as Map<String, dynamic>;
+Map<String, dynamic> _ejemplo(String nombre) =>
+    jsonDecode(
+          File('test/fixtures/api_cliente/$nombre.json').readAsStringSync(),
+        )
+        as Map<String, dynamic>;
 
 Map<String, dynamic> _peticion(String nombre) => Map<String, dynamic>.from(
   (_ejemplo(nombre)['peticion'] as Map)['cuerpo'] as Map,
