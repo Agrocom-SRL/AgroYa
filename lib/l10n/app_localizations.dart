@@ -13411,7 +13411,7 @@ abstract class AppLocalizations {
   /// No description provided for @moderacionMotivoEstafa.
   ///
   /// In es, this message translates to:
-  /// **'Estafa o pedido de pago fuera de la app'**
+  /// **'Estafa o solicitud de pago fuera de la app'**
   String get moderacionMotivoEstafa;
 
   /// No description provided for @moderacionMotivoSuplantacion.
@@ -13471,7 +13471,7 @@ abstract class AppLocalizations {
   /// No description provided for @moderacionBloquearExplicacion.
   ///
   /// In es, this message translates to:
-  /// **'Se cierra este chat para los dos y dejan de verse sus solicitudes, ofertas y avisos. No le avisaremos. Un servicio ya adjudicado sigue su curso.'**
+  /// **'Se cierra este chat para los dos y dejan de verse sus solicitudes, ofertas y notificaciones. La otra parte no recibe ninguna notificación del bloqueo. Un servicio ya adjudicado sigue su curso.'**
   String get moderacionBloquearExplicacion;
 
   /// No description provided for @moderacionBloquearConfirmar.

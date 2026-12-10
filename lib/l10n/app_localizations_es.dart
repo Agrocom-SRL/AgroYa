@@ -8224,7 +8224,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get moderacionMotivoEstafa =>
-      'Estafa o pedido de pago fuera de la app';
+      'Estafa o solicitud de pago fuera de la app';
 
   @override
   String get moderacionMotivoSuplantacion => 'Se hace pasar por otra persona';
@@ -8258,7 +8258,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get moderacionBloquearExplicacion =>
-      'Se cierra este chat para los dos y dejan de verse sus solicitudes, ofertas y avisos. No le avisaremos. Un servicio ya adjudicado sigue su curso.';
+      'Se cierra este chat para los dos y dejan de verse sus solicitudes, ofertas y notificaciones. La otra parte no recibe ninguna notificación del bloqueo. Un servicio ya adjudicado sigue su curso.';
 
   @override
   String get moderacionBloquearConfirmar => 'Bloquear';
