@@ -57,13 +57,13 @@ Dos cuentas de servicio, una por environment:
 | `agroya-play-pruebas` | `tiendas` | *View app information (read-only)*, *Release apps to testing tracks* |
 | `agroya-play-produccion` | `tiendas-produccion` | *View app information (read-only)*, *Release to production, exclude devices, and use Play App Signing* |
 
-1. En Google Cloud, en un proyecto dedicado a la publicación, habilita **Google Play Android Developer API**.
+1. En Google Cloud, en el proyecto de Firebase `agroya-b37c8` (el mismo de las apps; no se crea otro), habilita **Google Play Android Developer API**. Cualquiera con rol Propietario o Editor en ese proyecto puede crear claves para estas cuentas: revisa el IAM del proyecto y quita a quien no deba poder publicar.
 2. **IAM → Service accounts → Create**: crea las dos cuentas **sin roles de Google Cloud**.
 3. En cada cuenta, **Keys → Add key → JSON**. Descarga el archivo y guárdalo cifrado; borra la copia suelta después de cargarlo.
 4. En **Play Console → Users and permissions → Invite new users**, invita el correo de cada cuenta con **App permissions** (no *Account permissions*): agrega solo las dos apps y marca solo los permisos de la tabla.
 5. Carga cada JSON en su environment con el nombre `PLAY_SERVICE_ACCOUNT_JSON_BASE64` (mismo nombre, valores distintos).
 6. **Primera subida a mano.** La API de Play no acepta una app sin ninguna versión: el primer AAB de cada app (`cliente` y `operador`) se sube a mano en Play Console (por ejemplo, a la pista interna); desde el segundo lo sube `release.yml` ([`release-ci.md` § 6](../tiendas/release-ci.md#6-checklist-pre-release-y-trampas-conocidas-2026-12-11), trampa 4).
-7. Recomendado: una política de organización de Google Cloud que bloquee nuevas claves en otras cuentas (`iam.disableServiceAccountKeyCreation` con excepción para este proyecto).
+7. Recomendado: una política de organización de Google Cloud que bloquee nuevas claves de cuentas de servicio (`iam.disableServiceAccountKeyCreation`) fuera de `agroya-b37c8`.
 
 ## 3. Apple: certificado, App IDs y perfiles
 
