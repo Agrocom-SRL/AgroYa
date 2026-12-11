@@ -8,6 +8,24 @@ Reglas para todo lo que sigue:
 - Cada archivo de credencial tiene un respaldo **cifrado** fuera de GitHub (gestor de contraseñas o disco cifrado). GitHub no deja leer un secret después de cargarlo.
 - Los archivos binarios se cargan en base64 en una sola línea: `base64 -i archivo | tr -d '\n' | gh secret set NOMBRE --env tiendas`.
 
+### Dónde están los archivos
+
+Las credenciales viven fuera del repositorio, en dos carpetas de la Mac del responsable. Cada una tiene un `README.md` con el detalle de cada archivo. En la raíz va lo compartido entre las apps de Agrocom; en la subcarpeta `AgroYa/`, lo propio de esta app.
+
+| Carpeta | Raíz (compartido) | `AgroYa/` |
+|---|---|---|
+| `/Users/miguel/Documents/Play Store/` | `agrocom-upload.jks` (clave de subida), `testers-agrocom.csv` (correos de testers) | `google-services.json` (Firebase, apps Android), `agroya-b37c8-firebase-adminsdk-fbsvc-….json` (credencial del **servidor** para FCM: no es una cuenta de Play ni va en GitHub), `graficos/` (gráficos destacados de las fichas) |
+| `/Users/miguel/Documents/App Store/` | `Certificados.p12`, `distribution.cer`, `CertificateSigningRequest.certSigningRequest`, `AuthKey_YYCYR3VDJD.p8` (API de App Store Connect), `AuthKey_8JWG8K8LQK_APNs.p8` (APNs) | `AgroYa_cliente_App_Store.mobileprovision`, `AgroYa_operador_App_Store.mobileprovision`, `GoogleService-Info_cliente.plist`, `GoogleService-Info_operador.plist` |
+
+`App Store/AccesoQR/` tiene el perfil de la app Acceso QR, que no sirve para AgroYa. Los JSON de las cuentas de servicio de Play (§ 2) no se guardan sueltos en estas carpetas.
+
+### Estado al 2026-12-11
+
+- Environments `tiendas` y `tiendas-produccion` creados (revisor obligatorio, solo tags `v*`) y ruleset `tags-de-version` activo.
+- `tiendas`: cargados todos los secrets de § 5 **menos `PLAY_SERVICE_ACCOUNT_JSON_BASE64`**, y la variable `AGROCOM_KEY_ALIAS`.
+- `tiendas-produccion`: sin secrets todavía.
+- Falta § 2 completo: crear las dos cuentas de servicio de Play, darles permiso en Play Console y cargar su JSON en cada environment. Hasta entonces `release.yml` solo sirve con `destino=compilar` en Android (la subida a `internal` falla) y `promover-produccion.yml` no puede correr.
+
 ## 1. Android: clave de subida y Play App Signing
 
 Las dos apps usan la **misma clave de subida**; Google guarda la clave de firma de cada app (Play App Signing).
@@ -54,33 +72,45 @@ Dos cuentas de servicio, una por environment:
 
 | Cuenta | Environment | Permisos en Play Console (solo en las dos apps de AgroYa) |
 |---|---|---|
-| `agroya-play-pruebas` | `tiendas` | *View app information (read-only)*, *Release apps to testing tracks* |
-| `agroya-play-produccion` | `tiendas-produccion` | *View app information (read-only)*, *Release to production, exclude devices, and use Play App Signing* |
+| `play-subir-interna` | `tiendas` (la usa `release.yml`) | *View app information (read-only)*, *Release apps to testing tracks* |
+| `play-publicar-produccion` | `tiendas-produccion` (la usa `promover-produccion.yml`) | *View app information (read-only)*, *Release to production, exclude devices, and use Play App Signing* |
 
-1. En Google Cloud, en el proyecto de Firebase `agroya-b37c8` (el mismo de las apps; no se crea otro), habilita **Google Play Android Developer API**. Cualquiera con rol Propietario o Editor en ese proyecto puede crear claves para estas cuentas: revisa el IAM del proyecto y quita a quien no deba poder publicar.
-2. **IAM → Service accounts → Create**: crea las dos cuentas **sin roles de Google Cloud**.
+1. En Google Cloud, en el proyecto de Firebase `agroya-b37c8` (el mismo de las apps; no existe ni se crea otro), habilita **Google Play Android Developer API**. Cualquiera con rol Propietario o Editor en ese proyecto puede crear claves para estas cuentas: revisa el IAM del proyecto y quita a quien no deba poder publicar.
+2. **IAM → Service accounts → Create**: crea `play-subir-interna` y `play-publicar-produccion` **sin ningún rol en el proyecto** (se saltan los pasos opcionales de roles y de acceso de usuarios). El permiso para publicar no sale de Google Cloud: se da en Play Console (punto 4). Los correos quedan como `play-subir-interna@agroya-b37c8.iam.gserviceaccount.com` y `play-publicar-produccion@agroya-b37c8.iam.gserviceaccount.com`.
 3. En cada cuenta, **Keys → Add key → JSON**. Descarga el archivo y guárdalo cifrado; borra la copia suelta después de cargarlo.
-4. En **Play Console → Users and permissions → Invite new users**, invita el correo de cada cuenta con **App permissions** (no *Account permissions*): agrega solo las dos apps y marca solo los permisos de la tabla.
-5. Carga cada JSON en su environment con el nombre `PLAY_SERVICE_ACCOUNT_JSON_BASE64` (mismo nombre, valores distintos).
+4. En **Play Console → Users and permissions → Invite new users**, invita el correo de cada cuenta con **App permissions** (no *Account permissions*, que valen para todas las apps de la cuenta de Agrocom, Qr-access incluida): agrega solo las dos apps de AgroYa (`cliente` y `operador`) y marca solo los permisos de la tabla.
+5. Carga cada JSON en su environment con el nombre `PLAY_SERVICE_ACCOUNT_JSON_BASE64` (mismo nombre en `tiendas` y en `tiendas-produccion`, valores distintos): `base64 -i archivo.json | tr -d '\n' | gh secret set PLAY_SERVICE_ACCOUNT_JSON_BASE64 -R Agrocom-SRL/AgroYa --env tiendas` con el JSON de `play-subir-interna`, y lo mismo con `--env tiendas-produccion` y el JSON de `play-publicar-produccion`.
 6. **Primera subida a mano.** La API de Play no acepta una app sin ninguna versión: el primer AAB de cada app (`cliente` y `operador`) se sube a mano en Play Console (por ejemplo, a la pista interna); desde el segundo lo sube `release.yml` ([`release-ci.md` § 6](../tiendas/release-ci.md#6-checklist-pre-release-y-trampas-conocidas-2026-12-11), trampa 4).
 7. Recomendado: una política de organización de Google Cloud que bloquee nuevas claves de cuentas de servicio (`iam.disableServiceAccountKeyCreation`) fuera de `agroya-b37c8`.
 
 ## 3. Apple: certificado, App IDs y perfiles
 
-1. **Certificado Apple Distribution.** En **Certificates, Identifiers & Profiles → Certificates → +**, elige *Apple Distribution*, sube un CSR generado en Acceso a Llaveros y descarga el `.cer`. Ábrelo, exporta el certificado con su clave privada como `.p12` con una contraseña aleatoria y guárdalo cifrado.
+La cuenta Apple Developer es la de Carlos Ferrufino (persona física), equipo `C2G39M3K26`. El certificado, la clave APNs y la clave de API de App Store Connect son **del equipo**: las comparten AgroYa y Acceso QR, así que rotar o revocar cualquiera afecta a las dos.
+
+1. **Certificado Apple Distribution.** Ya existe y se reutiliza: *Apple Distribution: Carlos Ferrufino (C2G39M3K26)*, vence el 2027-11-10. Está con su clave privada en `/Users/miguel/Documents/App Store/Certificados.p12` (secrets `IOS_DIST_CERT_P12_BASE64` e `IOS_DIST_CERT_PASSWORD`); `distribution.cer` es la parte pública. Para crear uno nuevo (renovación): en **Certificates, Identifiers & Profiles → Certificates → +**, elige *Apple Distribution*, sube un CSR generado en Acceso a Llaveros y descarga el `.cer`; ábrelo, exporta el certificado con su clave privada como `.p12` con una contraseña aleatoria y guárdalo cifrado.
+
+   **Leer el `.p12`.** Está cifrado con RC2-40 (el formato viejo que exporta Acceso a Llaveros). El OpenSSL 3 de Homebrew (el `openssl` que queda primero en el `PATH`) lo rechaza si no se le pasa `-legacy`; el del sistema, `/usr/bin/openssl` (LibreSSL), lo lee sin más. Para ver el titular y el vencimiento (pide la contraseña por la terminal; no la pongas en la línea de comandos):
+
+   ```bash
+   /usr/bin/openssl pkcs12 -in "/Users/miguel/Documents/App Store/Certificados.p12" -nokeys \
+     | /usr/bin/openssl x509 -noout -subject -enddate -fingerprint -sha1
+   ```
+
+   El runner de macOS no usa OpenSSL para esto: importa el `.p12` al llavero con `security import`.
 2. **App IDs.** En *Identifiers → +* crea dos *App IDs* explícitos: `com.agrocom.agroya.cliente` y `com.agrocom.agroya.operador`, con la capacidad **Push Notifications** marcada.
-3. **Clave APNs para Firebase.** *Keys → +*, marca *Apple Push Notifications service*, descarga el `.p8` y súbelo a Firebase (*Project settings → Cloud Messaging → Apple app configuration*) para las dos apps iOS. Esta clave no la usa el pipeline.
-4. **Perfiles App Store.** *Profiles → + → App Store Connect*: uno por App ID, con el certificado del punto 1. Nombres: `AgroYa cliente App Store` y `AgroYa operador App Store`. Descarga los `.mobileprovision`. El workflow comprueba que cada perfil sea del equipo, del bundle id correcto, sin dispositivos y con `aps-environment=production`.
-5. **Team ID**: *Membership details* de la cuenta (10 caracteres).
+3. **Clave APNs para Firebase.** Hecho: la clave `8JWG8K8LQK` (`AuthKey_8JWG8K8LQK_APNs.p8`, *Sandbox & Production*, del equipo) está subida a Firebase `agroya-b37c8` (*Project settings → Cloud Messaging → Apple app configuration*) en las dos apps iOS, con ese Key ID y el Team ID. Esta clave no la usa el pipeline ni va en GitHub. Para crear otra: *Keys → +*, marca *Apple Push Notifications service* y descarga el `.p8` (solo se puede una vez).
+4. **Perfiles App Store.** *Profiles → + → App Store Connect*: uno por App ID, con el certificado del punto 1. Nombres: `AgroYa cliente App Store` y `AgroYa operador App Store`. Descarga los `.mobileprovision` (`App Store/AgroYa/AgroYa_cliente_App_Store.mobileprovision` y `AgroYa_operador_App_Store.mobileprovision`). Cada perfil queda atado al certificado y vence con él (2027-11-10). El workflow comprueba que cada perfil sea del equipo, del bundle id correcto, sin dispositivos y con `aps-environment=production`.
+5. **Team ID**: `C2G39M3K26` (*Membership details* de la cuenta). Va en el secret `APPLE_TEAM_ID`.
 6. **Crear las dos apps en App Store Connect** (*Apps → + → New App*, con los bundle ids del punto 2) antes del primer `release.yml`: la API no acepta builds de una app que no existe allí.
 
 `ios/Runner/Runner.entitlements` (`aps-environment=production`) se enlaza en `Release-cliente` y `Release-operador` desde `ios/Flutter/Release-*.xcconfig`; por eso el perfil tiene que incluir Push.
 
 ## 4. App Store Connect: API key con rol App Manager
 
-1. **Users and Access → Integrations → App Store Connect API → Team Keys → +**.
-2. Nombre `agroya-ci`, rol **App Manager**: es el mínimo que permite subir builds y administrar TestFlight. *Developer* no alcanza para TestFlight y *Admin* da de más.
-3. Descarga el `.p8` (solo se puede una vez) y anota el *Key ID* y el *Issuer ID*.
+No se creó una clave nueva: se usa la que ya existía en el equipo, **«GitHub CI»** (Key ID `YYCYR3VDJD`, rol **App Manager**), la misma de Acceso QR. Su `.p8` es `/Users/miguel/Documents/App Store/AuthKey_YYCYR3VDJD.p8`. App Manager es el mínimo que permite subir builds y administrar TestFlight: *Developer* no alcanza para TestFlight y *Admin* da de más.
+
+1. El *Key ID* y el *Issuer ID* se leen en **Users and Access → Integrations → App Store Connect API → Team Keys**; van en `ASC_KEY_ID` y `ASC_ISSUER_ID`, y el `.p8` en base64 en `ASC_KEY_P8_BASE64`.
+2. El `.p8` solo se puede descargar una vez. Si se pierde o hay que rotarla, se crea otra clave en esa pantalla (**+**, rol **App Manager**), se cargan los tres secrets y se revoca la anterior; como la clave es del equipo, se actualizan también los secrets de Acceso QR.
 
 ## 5. Secrets de los environments
 
@@ -88,33 +118,33 @@ Dos cuentas de servicio, una por environment:
 
 | Secret | Contenido |
 |---|---|
-| `AGROCOM_KEYSTORE_BASE64` | `agrocom-upload.jks` en base64 |
+| `AGROCOM_KEYSTORE_BASE64` | `Play Store/agrocom-upload.jks` en base64 |
 | `AGROCOM_KEYSTORE_PASSWORD` | Contraseña del almacén |
 | `AGROCOM_KEY_PASSWORD` | Contraseña de la clave |
-| `PLAY_SERVICE_ACCOUNT_JSON_BASE64` | JSON de `agroya-play-pruebas` en base64 |
+| `PLAY_SERVICE_ACCOUNT_JSON_BASE64` | JSON de la cuenta `play-subir-interna` en base64 (**pendiente de cargar**, § 2) |
 | `MAPS_API_KEY` | Clave de Google Maps para Android |
 | `MAPS_API_KEY_IOS` | Clave de Google Maps para iOS |
 | `API_BASE_URL` | `https://drones.agrocom.com.bo` (tiene que empezar con `https://`) |
-| `FIREBASE_API_KEY_ANDROID` | `current_key` de la app Android en Firebase |
-| `FIREBASE_API_KEY_IOS` | `API_KEY` de la app iOS en Firebase |
+| `FIREBASE_API_KEY_ANDROID` | `current_key` de la app Android en Firebase (`Play Store/AgroYa/google-services.json`) |
+| `FIREBASE_API_KEY_IOS` | `API_KEY` de la app iOS en Firebase (`App Store/AgroYa/GoogleService-Info_cliente.plist`) |
 | `FIREBASE_APP_ID_CLIENTE_ANDROID` | appId de Firebase de la app Android cliente |
 | `FIREBASE_APP_ID_OPERADOR_ANDROID` | appId de Firebase de la app Android operador |
-| `FIREBASE_APP_ID_CLIENTE_IOS` | appId de Firebase de la app iOS cliente |
-| `FIREBASE_APP_ID_OPERADOR_IOS` | appId de Firebase de la app iOS operador |
+| `FIREBASE_APP_ID_CLIENTE_IOS` | appId de Firebase de la app iOS cliente (`GOOGLE_APP_ID` de `GoogleService-Info_cliente.plist`) |
+| `FIREBASE_APP_ID_OPERADOR_IOS` | appId de Firebase de la app iOS operador (`GOOGLE_APP_ID` de `GoogleService-Info_operador.plist`) |
 | `FIREBASE_MESSAGING_SENDER_ID` | Remitente del proyecto de Firebase |
-| `FIREBASE_PROJECT_ID` | Id del proyecto de Firebase |
+| `FIREBASE_PROJECT_ID` | Id del proyecto de Firebase: `agroya-b37c8` |
 | `REVERB_APP_KEY` | Clave pública de la app de Reverb de producción |
 | `REVERB_HOST` | Host de Reverb de producción |
 | `REVERB_PORT` | Puerto, normalmente `443` |
 | `REVERB_SCHEME` | `wss` (otro valor hace fallar el build) |
-| `APPLE_TEAM_ID` | Team ID de Apple |
-| `IOS_DIST_CERT_P12_BASE64` | `.p12` de Apple Distribution en base64 |
+| `APPLE_TEAM_ID` | Team ID de Apple: `C2G39M3K26` |
+| `IOS_DIST_CERT_P12_BASE64` | `App Store/Certificados.p12` (Apple Distribution) en base64 |
 | `IOS_DIST_CERT_PASSWORD` | Contraseña del `.p12` |
-| `IOS_PROFILE_CLIENTE_BASE64` | Perfil App Store de `com.agrocom.agroya.cliente` en base64 |
-| `IOS_PROFILE_OPERADOR_BASE64` | Perfil App Store de `com.agrocom.agroya.operador` en base64 |
-| `ASC_KEY_ID` | Key ID de la API key de App Store Connect |
+| `IOS_PROFILE_CLIENTE_BASE64` | Perfil App Store de `com.agrocom.agroya.cliente` en base64 (`AgroYa_cliente_App_Store.mobileprovision`) |
+| `IOS_PROFILE_OPERADOR_BASE64` | Perfil App Store de `com.agrocom.agroya.operador` en base64 (`AgroYa_operador_App_Store.mobileprovision`) |
+| `ASC_KEY_ID` | Key ID de la API key de App Store Connect «GitHub CI»: `YYCYR3VDJD` |
 | `ASC_ISSUER_ID` | Issuer ID |
-| `ASC_KEY_P8_BASE64` | `.p8` de la API key en base64 |
+| `ASC_KEY_P8_BASE64` | `App Store/AuthKey_YYCYR3VDJD.p8` en base64 |
 
 Variable del environment `tiendas` (**Variables**, no *Secrets*; la crea `bin/configurar-entornos-release`):
 
@@ -128,9 +158,9 @@ El alias no es secreto: la protección es el keystore y sus contraseñas. Si fue
 
 | Secret | Contenido |
 |---|---|
-| `PLAY_SERVICE_ACCOUNT_JSON_BASE64` | JSON de `agroya-play-produccion` en base64 |
+| `PLAY_SERVICE_ACCOUNT_JSON_BASE64` | JSON de la cuenta `play-publicar-produccion` en base64 (**pendiente de cargar**, § 2) |
 
-Se cargan leyendo del archivo, nunca pegando valores en el chat: `gh secret set NOMBRE -R Agrocom-SRL/AgroYa --env tiendas < archivo` (o `--env tiendas-produccion`).
+Se cargan leyendo del archivo, nunca pegando valores en el chat: `gh secret set NOMBRE -R Agrocom-SRL/AgroYa --env tiendas < archivo` (o `--env tiendas-produccion`). Para comprobar qué hay cargado (solo nombres): `gh secret list -R Agrocom-SRL/AgroYa --env tiendas` y `gh variable list -R Agrocom-SRL/AgroYa --env tiendas`.
 
 Ningún secret se crea a nivel de repositorio. Si alguno existe en **Settings → Secrets and variables → Actions → Repository secrets**, bórralo.
 
@@ -177,9 +207,9 @@ Cada **6 meses** o ante cualquier sospecha (un secret impreso en un log, un equi
 
 | Credencial | Cómo se rota |
 |---|---|
-| Cuentas de servicio de Play | En Google Cloud, *Keys → Add key* en la cuenta, carga el JSON nuevo en su environment, corre un release de prueba y **borra la clave vieja** |
-| API key de App Store Connect | Crea otra con rol App Manager, carga `ASC_KEY_ID`, `ASC_ISSUER_ID` y `ASC_KEY_P8_BASE64`, prueba y **revoca** la vieja |
-| Certificado Apple Distribution | Crea uno nuevo, regenera los dos perfiles con él, carga `IOS_DIST_CERT_*` e `IOS_PROFILE_*` y revoca el anterior. Los perfiles vencen al año: renuévalos antes |
+| Cuentas de servicio de Play | En Google Cloud, *Keys → Add key* en la cuenta, carga el JSON nuevo en su environment, corre un release a la pista interna y **borra la clave vieja** |
+| API key de App Store Connect | Crea otra con rol App Manager, carga `ASC_KEY_ID`, `ASC_ISSUER_ID` y `ASC_KEY_P8_BASE64` aquí y en Acceso QR (la clave es del equipo), sube un build a TestFlight y **revoca** la vieja |
+| Certificado Apple Distribution | Vence el 2027-11-10. Crea uno nuevo, regenera con él los perfiles de **todas** las apps del equipo (los dos de AgroYa y el de Acceso QR), carga `IOS_DIST_CERT_*` e `IOS_PROFILE_*` en cada repositorio y revoca el anterior. Los perfiles vencen con el certificado: renuévalos antes |
 | Clave de subida de Android | Solo ante sospecha o pérdida: Play Console → *App integrity → Request upload key reset*, con la clave nueva, **en las tres apps que la comparten** (`cliente`, `operador` y Qr-access); cuando Google la acepte (lleva días), actualiza `AGROCOM_KEYSTORE_*` y `AGROCOM_KEY_PASSWORD` aquí y los secrets equivalentes en Qr-access, y la variable del alias si cambia |
 | Claves de Maps y de Firebase | Crea la nueva con las mismas restricciones, cárgala, publica y borra la vieja cuando la versión anterior deje de usarse |
 | Contraseña del llavero de iOS | No hace falta: el workflow la genera al azar en cada corrida |

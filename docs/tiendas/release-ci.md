@@ -27,7 +27,7 @@ Resumen del pipeline de las dos apps (`cliente` y `operador`). La decisión est�
 | Código probado = código compilado | El commit del tag debe ser el merge (segundo padre = cabecera) de un PR a `master` con `flutter-tests` en verde | `release.yml:101-127` |
 | Aprobación humana del release | Los jobs con secretos corren en `environment: tiendas` (build y subida a pruebas) o `tiendas-produccion` (promoción), con revisor obligatorio y despliegue solo desde tags `v*` | `release.yml:213,376`; `promover-produccion.yml:98`; `bin/configurar-entornos-release:66-87` |
 | Secretos solo en environments | Ningún secret a nivel de repositorio: un workflow de PR no puede leerlos | `configurar-tiendas.md` §5; `rulesets.md:53` |
-| Cuentas de servicio de Play separadas | `agroya-play-pruebas` (solo pistas de prueba) en `tiendas`; `agroya-play-produccion` en `tiendas-produccion` | `configurar-tiendas.md` §2 |
+| Cuentas de servicio de Play separadas | `play-subir-interna` (solo pistas de prueba) en `tiendas`; `play-publicar-produccion` en `tiendas-produccion`. Las dos del proyecto `agroya-b37c8`, sin roles en Google Cloud y con permiso en Play Console solo en las dos apps | `configurar-tiendas.md` §2 |
 | Tags `v*` inmutables | Ruleset `tags-de-version`: restringe creation, update, deletion y force-push; solo los administradores pueden crear tags `v*` (GitHub no admite a GitHub Actions como excepción). Se aplica con el script (`--aplicar`, con confirmación del dueño) | `bin/configurar-entornos-release:98-113` |
 | Acciones fijadas | Solo acciones de GitHub y `ruby/setup-ruby` (Flutter se instala con la action local `.github/actions/instalar-flutter`), con `sha_pinning_required` | `bin/configurar-entornos-release:115-119` |
 | Sin binarios fuera de las tiendas | Ningún upload de AAB/IPA/APK; `retention-days` en cada artifact | `verificar-pipeline:65-73` |
@@ -42,14 +42,16 @@ Resumen del pipeline de las dos apps (`cliente` y `operador`). La decisión est�
 
 Environment `tiendas`: `AGROCOM_KEYSTORE_BASE64`, `AGROCOM_KEYSTORE_PASSWORD`, `AGROCOM_KEY_PASSWORD`, `PLAY_SERVICE_ACCOUNT_JSON_BASE64`, `MAPS_API_KEY`, `MAPS_API_KEY_IOS`, `API_BASE_URL`, `FIREBASE_API_KEY_ANDROID`, `FIREBASE_API_KEY_IOS`, `FIREBASE_APP_ID_{CLIENTE,OPERADOR}_{ANDROID,IOS}`, `FIREBASE_MESSAGING_SENDER_ID`, `FIREBASE_PROJECT_ID`, `REVERB_APP_KEY`, `REVERB_HOST`, `REVERB_PORT`, `REVERB_SCHEME`, `APPLE_TEAM_ID`, `IOS_DIST_CERT_P12_BASE64`, `IOS_DIST_CERT_PASSWORD`, `IOS_PROFILE_CLIENTE_BASE64`, `IOS_PROFILE_OPERADOR_BASE64`, `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8_BASE64`. Variable (no secret): `AGROCOM_KEY_ALIAS`.
 
-Environment `tiendas-produccion`: `PLAY_SERVICE_ACCOUNT_JSON_BASE64` (otra cuenta de servicio).
+Environment `tiendas-produccion`: `PLAY_SERVICE_ACCOUNT_JSON_BASE64` (otra cuenta de servicio: `play-publicar-produccion`; en `tiendas` es `play-subir-interna`).
+
+Cargados al 2026-12-11: en `tiendas`, todos menos `PLAY_SERVICE_ACCOUNT_JSON_BASE64`, y la variable `AGROCOM_KEY_ALIAS`; en `tiendas-produccion`, ninguno. Faltan las dos cuentas de servicio de Play (`configurar-tiendas.md` §2).
 
 ## 4. Riesgos y huecos
 
-1. **Quién puede crear tags.** Mitigado: el ruleset `tags-de-version` restringe la creación; solo los administradores del repo crean tags `v*`, a mano; `etiquetar.yml` valida la punta de `master` y muestra el comando. El environment acepta solo tags `v*`, que solo nacen en `master`. Pendiente: el ruleset y los environments `tiendas` y `tiendas-produccion` aún deben crearse/aplicarse con `bin/configurar-entornos-release <usuario> --aplicar`, y los secrets se cargan a mano en cada environment.
+1. **Quién puede crear tags.** Mitigado: el ruleset `tags-de-version` restringe la creación; solo los administradores del repo crean tags `v*`, a mano; `etiquetar.yml` valida la punta de `master` y muestra el comando. El environment acepta solo tags `v*`, que solo nacen en `master`. El ruleset y los environments `tiendas` y `tiendas-produccion` ya están aplicados (`bin/configurar-entornos-release <usuario> --aplicar`); los secrets se cargan a mano en cada environment y falta `PLAY_SERVICE_ACCOUNT_JSON_BASE64` en los dos (§3).
 2. **Los controles de `preparar` viven en el mismo archivo que se ejecuta.** Corre el `release.yml` del tag: un tag sobre un commit con el workflow modificado puede quitar la guarda del PR y de `flutter-tests`. Solo lo frena el revisor del environment, y GitHub no le muestra el diff de lo que va a ejecutar.
 3. **El revisor es quien lanza el workflow** (`prevent_self_review: false`, ADR 0034). Con una sola persona, una cuenta de GitHub comprometida se aprueba sola. Un segundo revisor, o 2FA con llave física en la cuenta del dueño, lo cerraría.
-4. **Credenciales de larga vida.** El JSON de Play y la API key de App Store Connect son estáticos; Workload Identity Federation está descrito como mejora sin comprobar con fastlane 2.242.0 (`configurar-tiendas.md` §9).
+4. **Credenciales de larga vida.** El JSON de Play y la API key de App Store Connect son estáticos, y la API key («GitHub CI»), el certificado Apple Distribution y la clave de subida de Android se comparten con otras apps de Agrocom; Workload Identity Federation está descrito como mejora sin comprobar con fastlane 2.242.0 (`configurar-tiendas.md` §9).
 5. **Ajustes manuales sin garantía en el repo.** `bin/configurar-entornos-release` no toca el ruleset de ramas ni activa *release immutability* (`:124-128`); si no se aplicaron, nada en el servidor lo garantiza.
 6. **Auto-merge a `develop` sin revisión humana (ADR 0031).** Un PR que toca `.github/` se integra solo; la defensa es que lo que llega a las tiendas pasa por el PR a `master` y por la aprobación del environment.
 
