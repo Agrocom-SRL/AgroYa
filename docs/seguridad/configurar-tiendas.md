@@ -46,7 +46,7 @@ Las dos apps usan la **misma clave de subida**; Google guarda la clave de firma 
 
    Las huellas son públicas; las contraseñas no se documentan en ningún lado.
 
-   Agrega estas huellas a la restricción de la clave de Maps de Android (`claves-google-maps.md`) y, la de firma de Play, a las apps Android de Firebase.
+   Las huellas de la clave de subida (SHA-1 `42:DF:1A:1D:D7:6A:F7:C2:3F:39:B1:CE:0D:40:66:E7:79:A1:08:94` y el SHA-256 de arriba) van en las dos apps Android de Firebase (`cliente` y `operador`) y en la restricción de la clave de Maps de Android (`claves-google-maps.md`). Después de la primera subida a Play se agrega también, en los mismos dos lugares, el SHA-1 de la clave de firma de apps de Play.
 
 ## 2. Play: cuentas de servicio con permisos mínimos
 
