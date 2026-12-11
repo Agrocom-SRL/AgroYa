@@ -49,3 +49,4 @@
 0034	vigente	existe	docs/seguridad/configurar-tiendas.md	-	guía de configuración de las tiendas
 0034	vigente	contiene	.github/workflows/release.yml	AGROCOM_KEY_ALIAS: \$\{\{ vars\.AGROCOM_KEY_ALIAS \}\}	el alias de la clave es variable, no secret
 0034	vigente	no-contiene	.github/workflows/release.yml	secrets\.AGROCOM_KEY_ALIAS	el alias no se enmascara en los logs
+0034	vigente	contiene	.github/workflows/release.yml	options: \[interna, compilar\]	el destino del release es interna o compilar (enmienda 2026-12-11)

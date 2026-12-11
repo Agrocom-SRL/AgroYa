@@ -16,11 +16,11 @@ El repo hermano Qr-access tiene un pipeline con la misma estructura y tres falla
 
 1. **Canal.** Las dos apps, `cliente` (`com.agrocom.agroya.cliente`) y `operador` (`com.agrocom.agroya.operador`), se publican en las dos tiendas. Cada una es una ficha propia en Play Console y en App Store Connect.
 2. **Dos workflows, solo a mano y solo sobre un tag.**
-   - `.github/workflows/release.yml` (`workflow_dispatch`: plataforma `ambas|android|ios`, flavor `ambos|cliente|operador`, destino `prueba|compilar`) compila, firma, atesta y sube a la pista `internal` de Play y a TestFlight. Matriz por flavor.
+   - `.github/workflows/release.yml` (`workflow_dispatch`: plataforma `ambas|android|ios`, flavor `ambos|cliente|operador`, destino `interna|compilar`) compila, firma, atesta y sube a la pista `internal` de Play y a TestFlight. Matriz por flavor.
    - `.github/workflows/promover-produccion.yml` pasa en Play el versionCode del tag de `internal` a `production` con **rollout escalonado** (`userFraction` por defecto 0.1, siempre menor que 1) o amplía la fracción de un release que ya está en producción (hasta 1). Nunca hay una publicación directa al 100 %.
    - App Store: la promoción de TestFlight a la tienda es manual en App Store Connect, con «Phased Release» de 7 días. `deliver` exigiría administrar la ficha, las capturas y el cuestionario de revisión desde el repo, que hoy viven en la consola.
 3. **Guardas antes de cualquier secreto.** El primer paso de **cada** job rechaza una ref que no sea `refs/tags/v*`; después del checkout, `.github/scripts/validar-version-tag` exige la forma `vX.Y.Z` y que coincida con `pubspec.yaml`. El job `preparar`, sin environment, exige además que el commit del tag sea el merge de un PR a `master` cuya cabecera tenga `flutter-tests` en verde (API de checks con `GITHUB_TOKEN` de solo lectura). Se elige esto y no un `flutter analyze` en el release: el PR a `master` ya corrió la suite completa en shards, y comprobar el segundo padre del merge asegura que lo probado es lo que se compila.
-4. **Environments.** Los jobs que firman o suben usan `environment: tiendas`; la promoción, `environment: tiendas-produccion`. Los dos piden revisor y su política de despliegue admite solo tags `v*`. Todos los secrets viven en ellos, nunca a nivel de repositorio. Play usa **dos cuentas de servicio**: la de `tiendas` solo puede publicar en pistas de prueba; la de `tiendas-produccion`, en producción.
+4. **Environments.** Los jobs que firman o suben usan `environment: tiendas`; la promoción, `environment: tiendas-produccion`. Los dos piden revisor y su política de despliegue admite solo tags `v*`. Todos los secrets viven en ellos, nunca a nivel de repositorio. Play usa **dos cuentas de servicio**: la de `tiendas` solo puede publicar en pistas internas; la de `tiendas-produccion`, en producción.
 5. **Aprobación del release, no del merge.** Los PR se siguen fusionando solos con `flutter-tests` en verde, toquen lo que toquen (ADR 0031, vigente). La aprobación humana está antes de usar los secretos de firma y publicar: los environments `tiendas` y `tiendas-produccion`. El equipo es de una persona: el revisor es el mismo usuario que lanza el workflow, y la autoaprobación está permitida a propósito (`prevent_self_review: false`). Esa aprobación es la segunda mirada humana sobre el código que escriben los agentes antes de que llegue a las tiendas.
 6. **Herramienta: fastlane.** `Gemfile` y `Gemfile.lock` fijan fastlane 2.242.0 y todas sus dependencias; `.ruby-version` fija Ruby 3.3.12. `fastlane/Fastfile` usa `supply` (`upload_to_play_store`) y `pilot` (`upload_to_testflight`) con la API key de App Store Connect (rol **App Manager**). Ninguna acción de terceros recibe credenciales. Ruby se instala con `ruby/setup-ruby` fijado por SHA: el Ruby del runner cambia con la imagen y es distinto en Ubuntu y en macOS, y el lockfile necesita uno fijo; la acción no recibe secretos.
 7. **Firma.**
@@ -47,7 +47,7 @@ El repo hermano Qr-access tiene un pipeline con la misma estructura y tres falla
 | Secrets a nivel de repositorio | Solo en `tiendas` y `tiendas-produccion`, con revisor y política de tags |
 | AAB firmado como artifact | Ningún binario firmado sale del runner salvo a las tiendas; lo comprueba `verificar-pipeline` |
 | Acción de terceros con la cuenta de servicio | fastlane con versiones fijadas en `Gemfile.lock` |
-| Una cuenta de servicio con permiso de producción | Dos: pruebas y producción, en environments distintos |
+| Una cuenta de servicio con permiso de producción | Dos: pista interna y producción, en environments distintos |
 | Publicación directa en producción | Pista `internal`/TestFlight y promoción aparte con rollout escalonado |
 
 ## Alternativas descartadas
@@ -61,3 +61,9 @@ El repo hermano Qr-access tiene un pipeline con la misma estructura y tres falla
 
 - Antes del primer release el dueño crea las cuentas, los environments y los secrets (`bin/configurar-entornos-release` y la guía) y sube a mano el primer AAB de cada app en Play Console (la API de Play no admite apps nuevas).
 - Los PR de Dependabot para `bundler` se fusionan solos con `flutter-tests` en verde, como el resto (ADR 0031); un fastlane roto se detecta en el siguiente release, antes de publicar nada.
+
+## Enmienda 2026-12-11: el destino `prueba` pasa a llamarse `interna`
+
+**Decisión del dueño.** El input `destino` de `release.yml` admite ahora `interna|compilar` (antes `prueba|compilar`); el valor por defecto es `interna`. **Motivo:** el nombre anterior se confundía con las pruebas de software y no decía adónde sube el binario. `interna` nombra lo que hace: sube a la pista `internal` de Google Play y a TestFlight interno en iOS. `compilar` no cambia (firma y atesta sin subir).
+
+Es solo un renombre: no cambian los environments, las cuentas de servicio, las aprobaciones ni lo que se publica. El texto de este ADR, `docs/tiendas/release-ci.md`, `docs/seguridad/rulesets.md` y los comentarios de `release.yml`, `promover-produccion.yml` y `fastlane/Fastfile` dicen ahora «pista interna» o «pistas internas (Play `internal` y TestFlight)» donde antes decían «pistas de prueba». Quien lance el workflow con `gh workflow run` debe pasar `-f destino=interna`; el valor anterior ya no existe y GitHub lo rechaza.
