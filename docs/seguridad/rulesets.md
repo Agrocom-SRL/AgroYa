@@ -50,7 +50,7 @@ Un PR que abre `GITHUB_TOKEN` (el de `version.yml`) no dispara `ci.yml` ni `auto
 
 ## 5. Environments de publicación
 
-Los secretos de firma y publicación viven solo en los environments `tiendas` (release a las pistas de prueba) y `tiendas-produccion` (promoción en Play), con revisor obligatorio y despliegue solo desde tags `v*`. Es la aprobación del **release**, no la del merge: los PR siguen fusionándose solos (ADR 0031). El revisor es el responsable, que también lanza el workflow: la autoaprobación está permitida a propósito porque el equipo es de una persona (ADR 0034). Los crea `bin/configurar-entornos-release`; pasos, lista de secrets y rotación en [`configurar-tiendas.md`](configurar-tiendas.md). Nunca como secretos del repositorio: así un workflow de PR no puede leerlos.
+Los secretos de firma y publicación viven solo en los environments `tiendas` (release a las pistas internas: Play `internal` y TestFlight) y `tiendas-produccion` (promoción en Play), con revisor obligatorio y despliegue solo desde tags `v*`. Es la aprobación del **release**, no la del merge: los PR siguen fusionándose solos (ADR 0031). El revisor es el responsable, que también lanza el workflow: la autoaprobación está permitida a propósito porque el equipo es de una persona (ADR 0034). Los crea `bin/configurar-entornos-release`; pasos, lista de secrets y rotación en [`configurar-tiendas.md`](configurar-tiendas.md). Nunca como secretos del repositorio: así un workflow de PR no puede leerlos.
 
 ## 6. Escaneo y alertas
 

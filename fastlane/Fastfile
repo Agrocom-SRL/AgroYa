@@ -1,6 +1,6 @@
 # Publicación de AgroYa en Google Play y App Store (ADR 0034).
 #
-# Lo llaman .github/workflows/release.yml (subida a prueba: pista `internal`
+# Lo llaman .github/workflows/release.yml (subida a la pista interna: `internal`
 # de Play y TestFlight) y .github/workflows/promover-produccion.yml (Play:
 # internal -> production con rollout escalonado). Las credenciales llegan por
 # variables de entorno que apuntan a archivos temporales del runner; ningún
