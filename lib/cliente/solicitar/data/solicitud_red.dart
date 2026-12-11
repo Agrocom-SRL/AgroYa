@@ -5,6 +5,8 @@ import 'dart:async';
 import 'package:uuid/uuid.dart';
 
 import '../../../nucleo/marketplace/dominio/dominio.dart';
+import '../../cultivos/domain/cultivo_sugerido.dart';
+import '../../cultivos/data/mapeo_cultivos.dart';
 import '../../red/cliente_http.dart';
 import '../../red/fuente_solicitudes.dart';
 import '../../red/mapeo_catalogo.dart';
@@ -22,8 +24,7 @@ import '../domain/solicitud_repositorio.dart';
 /// el historial.
 ///
 /// Lo que el cliente declara viaja en sus campos propios: `tipo_insumo`,
-/// `productos` (códigos del catálogo), `numero_aplicaciones`, `limpieza`,
-/// `distancia_hacienda_km` y, si es urgente, `fecha_limite` y
+/// `productos` (códigos del catálogo), `numero_aplicaciones`, `limpieza` y, si es urgente, `fecha_limite` y
 /// `motivo_urgencia`. `observaciones` lleva solo lo que el cliente escribió.
 class SolicitudRed implements SolicitudRepositorio {
   SolicitudRed(this._http, this._fuente, {Uuid? uuid})
@@ -40,16 +41,6 @@ class SolicitudRed implements SolicitudRepositorio {
   /// Nombres y códigos de los productos: el último leído del servidor o, sin
   /// él, el empaquetado.
   CatalogoProductosApi _catalogo = CatalogoProductosApi.empaquetado;
-
-  static const _cultivos = [
-    'Soya',
-    'Maíz',
-    'Girasol',
-    'Trigo',
-    'Sorgo',
-    'Arroz',
-    'Caña de azúcar',
-  ];
 
   /// Cuántos días después de la fecha deseada se sigue aceptando el trabajo.
   static const _diasDeVentana = 3;
@@ -85,11 +76,14 @@ class SolicitudRed implements SolicitudRepositorio {
     return _catalogo.nombres;
   }
 
-  // El servidor no tiene un catálogo de cultivos: son sugerencias fijas para
-  // no teclear (ver `docs/gestion/brechas-api.md`).
-
+  /// Los cultivos y pastos de `GET /api/catalogos/cultivos`, con su
+  /// categoría. Si el servidor falla el error se propaga (la pantalla ofrece
+  /// «Reintentar»); si el catálogo viene vacío, la lista es vacía.
   @override
-  Future<List<String>> cultivosSugeridos() async => _cultivos;
+  Future<List<CultivoSugerido>> cultivosSugeridos() async {
+    final r = await _http.obtener('/api/catalogos/cultivos');
+    return MapeoCultivos.sugeridos(r['cultivos']);
+  }
 
   @override
   Future<Solicitud> publicar(NuevaSolicitud s) async {
@@ -113,6 +107,11 @@ class SolicitudRed implements SolicitudRepositorio {
         if (e.motivo == 'cuenta_no_aprobada') {
           throw const SolicitudCuentaNoAprobada();
         }
+        // La cuenta está en espera (ADR 0066): el borrador queda y el aviso
+        // explica el motivo con el texto de la app.
+        if (e.motivo == 'cuenta_en_espera') {
+          throw const SolicitudCuentaNoAprobada(null, true);
+        }
         // Un reintento después de que la primera publicación sí llegó: el
         // servidor ya no la deja publicar, pero la solicitud existe.
         crudo = await _fuente.crudo('$id');
@@ -133,7 +132,7 @@ class SolicitudRed implements SolicitudRepositorio {
         '${s.claveIdempotencia}|${s.lote.id}|${s.hectareas}|${s.producto}|'
         '${s.cultivo}|${MapeoSolicitud.diaApi(desde)}|${s.precioHa}|'
         '${s.observaciones}|${s.contactoId}|${s.tipoTerreno.name}|'
-        '${s.distanciaKm}|${s.tipoProducto.name}|${s.aplicaciones}|'
+        '${s.tipoProducto.name}|${s.aplicaciones}|'
         '${s.urgente}|${s.fechaLimite}|${s.motivoUrgencia?.name}';
     final terrenoId = await _terrenoDe(s);
     final productos = _catalogo.separar(s.producto, s.tipoProducto);
@@ -173,8 +172,6 @@ class SolicitudRed implements SolicitudRepositorio {
         if (motivo != null)
           'motivo_urgencia': MapeoCatalogo.motivoUrgencia(motivo),
         'limpieza': MapeoCatalogo.limpieza(s.tipoTerreno),
-        if (s.distanciaKm != null)
-          'distancia_hacienda_km': MapeoCatalogo.distancia(s.distanciaKm!),
         if (observaciones != null && observaciones.isNotEmpty)
           'observaciones': observaciones,
         'contacto_id': ?s.contactoId,
@@ -193,7 +190,7 @@ class SolicitudRed implements SolicitudRepositorio {
   }
 
   /// El terreno de la solicitud: el guardado, o uno nuevo que se crea con el
-  /// punto marcado, su limpieza y su distancia (`POST /api/terrenos`). Su
+  /// punto marcado, su limpieza (`POST /api/terrenos`). Su
   /// `uuid_cliente` se deriva de la clave de idempotencia y del id local del
   /// lote: un reintento devuelve el mismo terreno y no crea otro.
   Future<int> _terrenoDe(NuevaSolicitud s) async {
@@ -211,7 +208,6 @@ class SolicitudRed implements SolicitudRepositorio {
         ),
         lote: lote,
         limpieza: s.tipoTerreno,
-        distanciaKm: s.distanciaKm,
         accesos: s.accesos,
       ),
     );

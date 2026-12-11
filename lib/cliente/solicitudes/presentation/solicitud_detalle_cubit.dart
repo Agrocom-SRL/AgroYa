@@ -8,12 +8,29 @@ import '../../calificar/domain/calificacion_repositorio.dart';
 import '../../problema/domain/problema_repositorio.dart';
 import '../domain/solicitud.dart';
 import '../domain/solicitudes_repositorio.dart';
+import 'republicar_solicitud.dart';
 
 enum FaseDetalle { cargando, listo, noEncontrado, error }
 
 /// Por qué no salió una acción del detalle (cambiar precio, cancelar,
-/// renovar).
-enum FalloAccion { sinConexion, rechazada }
+/// renovar, volver a publicar).
+enum FalloAccion {
+  sinConexion,
+  rechazada,
+
+  /// Volver a publicar: la solicitud ya no está cancelada (`409`).
+  republicarNoPermitido,
+
+  /// Volver a publicar: la solicitud ya no existe o no es del cliente (`404`).
+  republicarNoEncontrada,
+
+  /// Volver a publicar: la cuenta no está aprobada o está en espera (`403`).
+  cuentaNoAprobada,
+
+  /// Volver a publicar: el servidor rechazó una regla (`422`); la copia quedó
+  /// en borrador y repetir no crea otra.
+  republicarRegla,
+}
 
 class SolicitudDetalleEstado {
   const SolicitudDetalleEstado({
@@ -128,6 +145,16 @@ class SolicitudDetalleCubit extends Cubit<SolicitudDetalleEstado> {
     }
   }
 
+  /// Vuelve a leer la solicitud del servidor (el bus de cambios avisó); la
+  /// lista llega por el flujo de [observar].
+  Future<void> recargar() async {
+    try {
+      await _solicitudes.refrescar();
+    } on Object catch (e) {
+      _alFallar(e);
+    }
+  }
+
   void _alFallar(Object error) {
     if (isClosed) return;
     emit(
@@ -190,6 +217,29 @@ class SolicitudDetalleCubit extends Cubit<SolicitudDetalleEstado> {
       _accion(() => _solicitudes.cancelar(solicitudId, motivo));
 
   Future<bool> renovar() => _accion(() => _solicitudes.renovar(solicitudId));
+
+  /// Vuelve a publicar la solicitud cancelada: el servidor crea una NUEVA y
+  /// la devuelve. `null` si no salió; [SolicitudDetalleEstado.fallo] dice por
+  /// qué.
+  Future<Solicitud?> republicar() async {
+    if (state.enCurso) return null;
+    emit(state.copiarCon(enCurso: true, fallo: null, mensajeFallo: null));
+    try {
+      final nueva = await _solicitudes.republicar(solicitudId);
+      if (!isClosed) emit(state.copiarCon(enCurso: false));
+      return nueva;
+    } on SinConexion {
+      _fallar(FalloAccion.sinConexion);
+    } on OperacionRechazada catch (e) {
+      _fallar(falloDeRepublicar(e), e.mensaje);
+    }
+    return null;
+  }
+
+  void _fallar(FalloAccion fallo, [String? mensaje]) {
+    if (isClosed) return;
+    emit(state.copiarCon(enCurso: false, fallo: fallo, mensajeFallo: mensaje));
+  }
 
   Future<bool> _accion(Future<void> Function() accion) async {
     if (state.enCurso) return false;

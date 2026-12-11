@@ -1,10 +1,10 @@
 # ADR 0007 — Versionado: SemVer + `versionCode` Android por PR y tag desde `master`
 
-**Estado:** Aceptada · **Serie:** ADR propios de `agrocom-field` · Revisada el 2026-12-04 junto con el ADR 0031.
+**Estado:** Aceptada · **Serie:** ADR propios de `AgroYa` · Revisada el 2026-12-04 junto con el ADR 0031.
 
 ## Contexto
 
-`agrocom-field` sigue GitFlow simplificado (ADR 0006 de `agrocom-api`, "en ambos repositorios"):
+`AgroYa` sigue GitFlow simplificado (ADR 0006 de `agroya-web`, "en ambos repositorios"):
 
 - **`master`**: rama estable. Cada merge a `master` puede recibir un tag SemVer cuando corresponde publicar una versión candidata.
 - **`develop`**: rama de integración.
@@ -37,5 +37,13 @@ La versión vive en `pubspec.yaml` como `version: X.Y.Z+N`: `X.Y.Z` es SemVer y 
 
 ## Referencias
 
-- ADR 0006 (`agrocom-api`): GitFlow simplificado.
-- ADR 0031: controles DevSecOps y rutas críticas.
+- ADR 0006 (`agroya-web`): GitFlow simplificado.
+- ADR 0031: controles DevSecOps en la CI.
+
+## Enmienda 2026-12-10: el tag lo crea un administrador
+
+El ruleset `tags-de-version` restringe la creación de tags `v*`. Al aplicarlo con la integración GitHub Actions como excepción, GitHub respondió `422: Actor GitHub Actions integration must be part of the ruleset source or owner organization`. Decisión del dueño: los tags `v*` los crea solo un administrador, a mano. `etiquetar.yml` conserva todas las comprobaciones (versión de `pubspec.yaml` en la punta de `master`, tag inexistente y mayor que el último, origen por PR), pero ya no crea ni empuja el tag (`contents: read`): escribe en el resumen del job el comando `git fetch origin master && git tag -a vX.Y.Z -m "AgroYa vX.Y.Z (versionCode N)" <SHA> && git push origin refs/tags/vX.Y.Z`. Esto reemplaza lo dicho en los puntos 4 y 5 sobre quién crea el tag y el permiso del job.
+
+## Enmienda 2026-12-11: la primera publicación en tiendas es la 1.0.0
+
+Decisión del dueño: la primera versión publicada en Google Play y App Store es la **1.0.0**. Las tiendas no conocen las versiones internas anteriores, así que la numeración SemVer se reinicia una sola vez: `pubspec.yaml` pasa de `2.0.1+2` a `1.0.0+3`, y un administrador borra los tags `v2.0.0` y `v2.0.1` del remoto para que `etiquetar.yml` acepte `v1.0.0` como mayor que el último tag (sin tags previos la comparación no aplica). El número de build (`versionCode` de Android, `CFBundleVersion` de iOS) es monótono y nunca se reinicia: sigue en 3 y sube en uno con cada bump, como dice el punto 2. Desde esta enmienda rige otra vez la regla de solo subir: ni la versión ni el número de build vuelven a bajar.

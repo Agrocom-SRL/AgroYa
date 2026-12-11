@@ -1,4 +1,5 @@
 import '../../propiedades/domain/propiedad.dart';
+import 'cultivo_sugerido.dart';
 
 /// Largo máximo del cultivo de una propiedad (`cultivo`, 80 en la API).
 const int cultivoLargoMaximo = 80;
@@ -16,7 +17,7 @@ abstract interface class CultivosRepositorio {
   /// Cultivos sugeridos (catálogo del panel) para autocompletar. Nunca falla:
   /// si el catálogo no existe o no responde, devuelve una lista vacía y el
   /// cliente escribe el cultivo a mano.
-  Future<List<String>> sugerencias();
+  Future<List<CultivoSugerido>> sugerencias();
 
   /// Cambia el cultivo de [propiedad] a [cultivo], o lo quita con `null`, y
   /// devuelve la propiedad ya actualizada.

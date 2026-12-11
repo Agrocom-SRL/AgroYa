@@ -24,14 +24,15 @@ import 'package:agroya/cliente/solicitudes/domain/solicitud.dart';
 import 'package:agroya/cliente/solicitudes/domain/solicitudes_repositorio.dart';
 import 'package:agroya/cliente/solicitar/data/solicitud_demo.dart';
 import 'package:agroya/l10n/app_localizations.dart';
+import 'package:agroya/nucleo/auth/cuenta/data/cuenta_seguridad_demo.dart';
 import 'package:agroya/nucleo/flavor.dart';
+import 'package:agroya/nucleo/trabajo/data/trabajo_demo.dart';
 import 'package:agroya/nucleo/marketplace/foto_perfil/foto_perfil_repositorio.dart';
-import 'package:agroya/nucleo/marketplace/terrenos/fotos_terreno_repositorio.dart';
+import 'package:agroya/cliente/solicitar/domain/fotos_terreno_repositorio.dart';
 import 'package:agroya/nucleo/notificaciones/push/dispositivos_push_repositorio.dart';
 import 'package:agroya/nucleo/notificaciones/push/token_push_store.dart';
 import 'package:agroya/nucleo/marketplace/demo/datos_demo.dart';
 import '../../nucleo/marketplace/dobles_foto.dart';
-import 'package:agroya/nucleo/marketplace/ui/mapa_lote.dart';
 import 'package:agroya/nucleo/ui/paleta_campo.dart';
 import 'package:agroya/nucleo/ui/tema_campo.dart';
 
@@ -67,27 +68,36 @@ DependenciasCliente dependenciasDePrueba(
   ChatRepositorio? chat,
   ContactosRepositorio? contactos,
   CuentaRepositorio? cuenta,
-}) => DependenciasCliente(
-  solicitudes: solicitudes ?? SolicitudesDemo(almacen, latencia: Duration.zero),
-  solicitud: SolicitudDemo(almacen, latencia: Duration.zero),
-  ofertas: ofertas ?? OfertasDemo(almacen, latencia: Duration.zero),
-  chat: chat ?? ChatDemo(almacen, latencia: Duration.zero),
-  calificacion: CalificacionDemo(almacen, latencia: Duration.zero),
-  problema: ProblemaDemo(almacen, latencia: Duration.zero),
-  cuenta: cuenta ?? CuentaDemo(almacen),
-  acceso: AccesoDemo(
-    almacen,
-    latencia: Duration.zero,
-    onboardingVisto: true,
-    sesionIniciada: true,
-  ),
-  inicio: InicioClienteDemo(almacen, latencia: Duration.zero),
-  fotoPerfil: FotoPerfilDemo(),
-  fotosTerreno: FotosTerrenoDemo(),
-  preparadorFoto: preparadorDePrueba(),
-  push: DispositivosPushDemo(TokenPushEnMemoria()),
-  contactos: contactos ?? ContactosDemo(),
-);
+}) {
+  final lista =
+      solicitudes ?? SolicitudesDemo(almacen, latencia: Duration.zero);
+  return DependenciasCliente(
+    solicitudes: lista,
+    solicitud: SolicitudDemo(almacen, latencia: Duration.zero),
+    ofertas: ofertas ?? OfertasDemo(almacen, latencia: Duration.zero),
+    chat: chat ?? ChatDemo(almacen, latencia: Duration.zero),
+    calificacion: CalificacionDemo(almacen, latencia: Duration.zero),
+    problema: ProblemaDemo(almacen, latencia: Duration.zero),
+    cuenta: cuenta ?? CuentaDemo(almacen),
+    acceso: AccesoDemo(
+      almacen,
+      latencia: Duration.zero,
+      onboardingVisto: true,
+      sesionIniciada: true,
+    ),
+    inicio: InicioClienteDemo(almacen, latencia: Duration.zero),
+    // Celular ya verificado: sin el recordatorio que tapa la pantalla.
+    seguridad: CuentaSeguridadDemo(telefonoVerificado: true),
+    fotoPerfil: FotoPerfilDemo(),
+    fotosTerreno: FotosTerrenoDemo(),
+    preparadorFoto: preparadorDePrueba(),
+    push: DispositivosPushDemo(TokenPushEnMemoria()),
+    contactos: contactos ?? ContactosDemo(),
+    trabajo: TrabajoDemo(
+      alRescindir: (id, motivo) => lista.rescindir('$id', motivo),
+    ),
+  );
+}
 
 /// Variante visual de una captura: modo, tamaño lógico y escala de texto.
 class Variante {
@@ -128,7 +138,6 @@ Future<void> montar(
   bool reducirMovimiento = false,
   Flavor flavor = Flavor.operador,
 }) async {
-  ConfiguracionMapa.teselas = false;
   tester.view.physicalSize = variante.tamano;
   tester.view.devicePixelRatio = 1;
   tester.platformDispatcher.textScaleFactorTestValue = variante.escalaTexto;
@@ -139,7 +148,6 @@ Future<void> montar(
   addTearDown(() {
     tester.view.reset();
     tester.platformDispatcher.clearAllTestValues();
-    ConfiguracionMapa.teselas = true;
   });
   await tester.pumpWidget(
     MaterialApp(

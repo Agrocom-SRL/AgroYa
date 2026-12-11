@@ -1,6 +1,6 @@
 # ADR 0016 — Negociación de ofertas en las apps
 
-**Estado:** Aceptada (decisión revisable), actualizada por los ADR 0023 y 0030 · **Serie:** ADR propios de `agrocom-field` · Contrato: `docs/especificacion/negociacion-contrato.md` de `agrocom-api` (ADR 0030, 0038, 0041, 0042 y 0045 de ese repo).
+**Estado:** Aceptada (decisión revisable), actualizada por los ADR 0023 y 0030 · **Serie:** ADR propios de `AgroYa` · Contrato: `docs/especificacion/negociacion-contrato.md` de `agroya-web` (ADR 0030, 0038, 0041, 0042 y 0045 de ese repo).
 
 ## Contexto
 
@@ -31,7 +31,7 @@ La app no replica reglas de la negociación: ni el máximo de rondas, ni las vig
 
 - El operador ve lotes y fotos del terreno antes de ofertar; no ve nombre, teléfono ni dirección del cliente hasta la adjudicación. No ve las ofertas de otros operadores, solo cuántas hay.
 - El cliente ve nombre, foto y calificación del operador, y marca, modelo y fotos aprobadas del dron en cada oferta; el teléfono, tras adjudicar.
-- Al adjudicar, el cliente ve «Contrato en ejecución» y el operador lo ve en sus contratos en línea (`GET /api/proveedores/mi/servicios`), con los lotes, el precio acordado y el contacto de la contraparte.
+- Al adjudicar, el cliente ve «Trabajo en marcha» y el operador lo ve en sus contratos en línea (`GET /api/proveedores/mi/servicios`), con los lotes, el precio acordado y el contacto de la contraparte.
 
 ### Dinero y hectáreas
 
@@ -39,7 +39,7 @@ Precio por hectárea, montos y hectáreas son `Decimal` (ADR 0002) en el dominio
 
 ### Mapa
 
-`flutter_map` con teselas abiertas (ya en uso). El operador ve pines por solicitud, con filtro por departamento; no hay zonas ni distancia (ADR 0023). El cliente dibuja sus lotes y ve los de sus solicitudes.
+Google Maps (ADR 0032). El operador ve pines por solicitud, con filtro por departamento; no hay zonas ni distancia al lote (ADR 0023 y 0033). El cliente dibuja sus lotes y ve los de sus solicitudes.
 
 ### Notificaciones
 
@@ -47,7 +47,7 @@ Cada cuenta administra sus preferencias (nuevas solicitudes con sus filtros de d
 
 ### Registro del proveedor
 
-Pide datos de la persona (nombres, apellidos, documento, teléfono, foto de perfil), licencia, datos del dron (marca, modelo, año, serie, capacidad) y sus fotos obligatorias, comprimidas a menos de 300 KB. Mientras el proveedor no está aprobado, la app muestra su estado y no muestra el mapa ni permite ofertar.
+Pide datos de la persona (nombres, apellidos, documento, teléfono, foto de perfil), datos del dron (marca, modelo, año, serie, capacidad) y sus fotos obligatorias, comprimidas a menos de 300 KB. Mientras el proveedor no está aprobado, la app muestra su estado y no muestra el mapa ni permite ofertar.
 
 ## Alternativas descartadas
 
@@ -57,6 +57,6 @@ Pide datos de la persona (nombres, apellidos, documento, teléfono, foto de perf
 
 ## Consecuencias
 
-- Los repositorios de red del flavor `cliente` y de la superficie del proveedor (`nucleo/marketplace/proveedor/`) consumen los recursos de negociación; los contratos del operador salen de `GET /api/proveedores/mi/servicios`.
+- Los repositorios de red del flavor `cliente` y de la superficie del proveedor (`lib/operador/`) consumen los recursos de negociación; los contratos del operador salen de `GET /api/proveedores/mi/servicios`.
 - Las pantallas y los ADR 0012, 0013 y 0014 se reescriben junto con cada pantalla que se reemplaza; hasta entonces describen la interfaz que existe.
 - La excepción de red es revisable: si la operación demostrara que hace falta ofertar sin señal, se diseña con una reserva en el servidor y no con una cola local.

@@ -6,7 +6,7 @@
 # se pierde ahí no es una sesión: es el turno completo, y encima en silencio,
 # porque a la mañana no queda ni un proceso al que preguntarle qué pasó.
 #
-# Espejo del `bin/ciclo-servicio` de `agrocom-api`, con etiqueta y binario
+# Espejo del `bin/ciclo-servicio` de `agroya-web`, con etiqueta y binario
 # instalado propios (`com.agrocom.ciclo-field`) — proceso, PID y plist
 # totalmente separados: un `git checkout` en un repo no pisa al otro, y un
 # reinicio del servicio de uno no toca el del otro.

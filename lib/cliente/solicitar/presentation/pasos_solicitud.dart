@@ -6,15 +6,16 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../nucleo/marketplace/dominio/dominio.dart' show Lote;
 import '../../../nucleo/marketplace/precio/justificacion_precio.dart';
-import '../../../nucleo/marketplace/terrenos/presentation/galeria_fotos_terreno.dart';
+import 'package:agroya/cliente/solicitar/presentation/galeria_fotos_terreno.dart';
 import '../../../nucleo/marketplace/ui/campo_formulario_marketplace.dart';
 import '../../../nucleo/marketplace/ui/marketplace_ui.dart';
 import '../../../nucleo/ui/componentes/componentes_campo.dart';
 import '../../../nucleo/ui/imagenes_campo.dart';
 import '../../../nucleo/ui/paleta_campo.dart';
-import '../../../nucleo/ui/tema_campo.dart';
 import '../../../nucleo/ui/tipografia_campo.dart';
 import '../../../nucleo/ui/tokens_campo.dart';
+import '../../cultivos/domain/cultivo_sugerido.dart';
+import '../../cultivos/presentation/texto_de_categoria.dart';
 import '../domain/reglas_solicitud.dart';
 import '../domain/solicitud_repositorio.dart'
     show CatalogoProductos, MotivoUrgencia, TipoProducto, TipoTerreno;
@@ -232,8 +233,8 @@ class PasoPropiedad extends StatelessWidget {
 /// La propiedad elegida (con su foto), las hectáreas a fumigar, el cultivo
 /// si la propiedad no lo trae, el número de aplicaciones (1 a 3), la
 /// presentación del producto (líquido o sólido) y, según ella, los productos
-/// a marcar. Una propiedad guardada pide además el estado del terreno y la
-/// distancia (una nueva ya los declaró al agregarla).
+/// a marcar. Una propiedad guardada pide además el estado del terreno
+/// (una nueva ya los declaró al agregarla).
 class PasoAplicacion extends StatefulWidget {
   const PasoAplicacion({required this.estado, super.key});
 
@@ -259,14 +260,10 @@ class _PasoAplicacionState extends State<PasoAplicacion> {
   late final _hectareas = TextEditingController(
     text: widget.estado.hectareasTexto,
   );
-  late final _distancia = TextEditingController(
-    text: widget.estado.distanciaTexto,
-  );
 
   @override
   void dispose() {
     _hectareas.dispose();
-    _distancia.dispose();
     super.dispose();
   }
 
@@ -288,7 +285,6 @@ class _PasoAplicacionState extends State<PasoAplicacion> {
             key: const ValueKey('aplicacion-propiedad'),
             lote: lote,
           ),
-        _Etiqueta(l10n.solicitarHectareasFumigar),
         _CampoHectareas(
           controller: _hectareas,
           tope: e.hectareasCalculadas,
@@ -301,22 +297,42 @@ class _PasoAplicacionState extends State<PasoAplicacion> {
         if (sinCultivo) ...[
           _entreBloques,
           _Etiqueta(l10n.solicitarCultivo),
-          Wrap(
-            spacing: EspaciadoCampo.s,
-            runSpacing: EspaciadoCampo.s,
-            children: [
-              for (final c in e.cultivos)
-                OpcionSeleccionableCampo(
-                  key: ValueKey('cultivo-$c'),
-                  etiqueta: c,
-                  seleccionada: c == e.cultivo,
-                  onTap: () {
-                    HapticaCampo.seleccion();
-                    cubit.elegirCultivo(c);
-                  },
+          for (final (categoria, cultivos) in agruparPorCategoria(
+            e.cultivos,
+          )) ...[
+            if (agruparPorCategoria(e.cultivos).length > 1)
+              Padding(
+                padding: const EdgeInsets.only(
+                  top: EspaciadoCampo.s,
+                  bottom: EspaciadoCampo.s,
                 ),
-            ],
-          ),
+                child: Semantics(
+                  header: true,
+                  child: Text(
+                    textoDeCategoria(l10n, categoria),
+                    style: TipografiaCampo.etiqueta.copyWith(
+                      color: context.paleta.textoSecundario,
+                    ),
+                  ),
+                ),
+              ),
+            Wrap(
+              spacing: EspaciadoCampo.s,
+              runSpacing: EspaciadoCampo.s,
+              children: [
+                for (final c in cultivos)
+                  OpcionSeleccionableCampo(
+                    key: ValueKey('cultivo-${c.nombre}'),
+                    etiqueta: c.nombre,
+                    seleccionada: c.nombre == e.cultivo,
+                    onTap: () {
+                      HapticaCampo.seleccion();
+                      cubit.elegirCultivo(c.nombre);
+                    },
+                  ),
+              ],
+            ),
+          ],
         ],
         _entreBloques,
         _Caja(
@@ -402,26 +418,6 @@ class _PasoAplicacionState extends State<PasoAplicacion> {
               cubit.elegirTipoTerreno(t);
             },
           ),
-          _entreBloques,
-          CampoFormularioMarketplace(
-            key: const ValueKey('solicitar-distancia'),
-            etiqueta: l10n.solicitarDistanciaHacienda,
-            opcional: true,
-            controller: _distancia,
-            onChanged: cubit.cambiarDistancia,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            textInputAction: TextInputAction.done,
-            inputFormatters: [
-              FilteringTextInputFormatter.allow(RegExp('[0-9.,]')),
-              LengthLimitingTextInputFormatter(6),
-            ],
-            ayuda: e.errorDistancia
-                ? null
-                : '${l10n.solicitarKm} · ${l10n.solicitarDistanciaAyuda}',
-            errorServidor: e.errorDistancia
-                ? l10n.solicitarDistanciaError
-                : null,
-          ),
         ],
       ],
     );
@@ -496,59 +492,23 @@ class _CampoHectareas extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final paleta = context.paleta;
-    final tema = context.temaCampo;
-    OutlineInputBorder borde(Color color, [double ancho = 1]) =>
-        OutlineInputBorder(
-          borderRadius: BorderRadius.circular(tema.radioCampoFormulario),
-          borderSide: BorderSide(color: color, width: ancho),
-        );
-    final estilo = TipografiaCampo.cifraMedia.copyWith(color: paleta.texto);
-    return Semantics(
-      label: l10n.solicitarHectareasFumigar,
-      child: TextField(
-        key: const ValueKey('solicitar-hectareas'),
-        controller: controller,
-        onChanged: onChanged,
-        keyboardType: const TextInputType.numberWithOptions(decimal: true),
-        textInputAction: TextInputAction.done,
-        inputFormatters: [
-          FilteringTextInputFormatter.allow(RegExp('[0-9.,]')),
-          LengthLimitingTextInputFormatter(8),
-        ],
-        style: estilo,
-        cursorColor: paleta.acentoTexto,
-        decoration: InputDecoration(
-          filled: true,
-          fillColor: paleta.superficie,
-          hintText: '0',
-          hintStyle: estilo.copyWith(color: paleta.bordeFuerte),
-          suffixText: tope == null
-              ? l10n.solicitarHa
-              : l10n.publicarHectareasDe(FormatoMarketplace.hectareas(tope!)),
-          suffixStyle: TipografiaCampo.etiquetaCampo.copyWith(
-            color: paleta.textoSecundario,
-            fontWeight: FontWeight.w500,
-          ),
-          errorText: error,
-          errorMaxLines: 4,
-          errorStyle: TipografiaCampo.ayuda.copyWith(
-            color: paleta.error,
-            fontWeight: FontWeight.w600,
-          ),
-          constraints: const BoxConstraints(
-            minHeight: ObjetivoTactilCampo.guantes,
-          ),
-          contentPadding: const EdgeInsets.symmetric(
-            horizontal: EspaciadoCampo.l,
-            vertical: EspaciadoCampo.l,
-          ),
-          enabledBorder: borde(paleta.bordeFuerte),
-          focusedBorder: borde(paleta.acentoTexto, tema.bordeFocoCampo),
-          errorBorder: borde(paleta.error, 1.5),
-          focusedErrorBorder: borde(paleta.error, 2),
-        ),
-      ),
+    return CampoFormularioMarketplace(
+      key: const ValueKey('solicitar-hectareas'),
+      controller: controller,
+      etiqueta: l10n.solicitarHectareasFumigar,
+      onChanged: onChanged,
+      keyboardType: const TextInputType.numberWithOptions(decimal: true),
+      textInputAction: TextInputAction.done,
+      inputFormatters: [
+        FilteringTextInputFormatter.allow(RegExp('[0-9.,]')),
+        LengthLimitingTextInputFormatter(8),
+      ],
+      cifraDestacada: true,
+      marcador: '0',
+      sufijo: tope == null
+          ? l10n.solicitarHa
+          : l10n.publicarHectareasDe(FormatoMarketplace.hectareas(tope!)),
+      errorServidor: error,
     );
   }
 }

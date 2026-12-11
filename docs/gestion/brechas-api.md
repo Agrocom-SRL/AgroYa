@@ -1,6 +1,6 @@
 # Brechas de la API vistas desde la app
 
-Lo que una pantalla necesita y el contrato (`agrocom-api`, `docs/api/openapi.yaml`) todavía no entrega. La app no inventa endpoints: degrada la pantalla y lo deja anotado aquí. Cada fila se elimina cuando el contrato lo cubre.
+Lo que una pantalla necesita y el contrato (`agroya-web`, `docs/api/openapi.yaml`) todavía no entrega. La app no inventa endpoints: degrada la pantalla y lo deja anotado aquí. Cada fila se elimina cuando el contrato lo cubre.
 
 ## Flavor cliente
 
@@ -37,7 +37,7 @@ La capa de datos ya cubre estas rutas (ADR 0020); falta la pantalla que las use.
 | `POST` y `DELETE /api/terrenos/{id}/fotos` | Galería de fotos del terreno al crearlo o editarlo (cliente); verlas en el detalle de la solicitud abierta (operador). |
 | `GET` y `POST /api/solicitudes/{id}/pago-confirmado` | «Ya recibí el pago» del proveedor titular en el servicio finalizado; el cliente ve el pago confirmado en el contrato. |
 | `POST /api/dispositivos` y `DELETE /api/dispositivos/{token}` | Sin pantalla: se llaman al iniciar y cerrar sesión cuando exista un proveedor de push que entregue el token. |
-| `contacto` de `GET /api/legal/vigentes` (correo, teléfono y WhatsApp de soporte) | El registro usa de esa respuesta solo las versiones, las páginas y la edad mínima (`nucleo/legal`); el contacto iría en la ayuda del menú ⋮ y en Privacidad y datos. |
+| `/api/soporte/tickets` y sus rutas (ADR 0057) | Hecho en `nucleo/soporte`: «Ayuda y soporte» con `contacto` de `GET /api/legal/vigentes` y los tickets. La entrada del Perfil del operador y el registro de `SoporteRepositorio` en su raíz de composición quedan por cablear tras la mudanza de `lib/operador/`. |
 
 ## Operador: datos que llegan del catálogo y no se guardan
 
@@ -46,11 +46,11 @@ La capa de datos ya cubre estas rutas (ADR 0020); falta la pantalla que las use.
 
 ## Chat (depende de PR de la API)
 
-La app consume `tipo`, `evento`, `url` y `bytes` de los mensajes, `POST /api/solicitudes/{id}/mensajes/fotos` y `GET /api/mensajes/{id}/archivo` (PR #354 de `agrocom-api`). Hasta que entren a `develop`, las pruebas usan los ejemplos de esos PR copiados en `test/fixtures/api_cliente/`.
+La app consume `tipo`, `evento`, `url` y `bytes` de los mensajes, `POST /api/solicitudes/{id}/mensajes/fotos` y `GET /api/mensajes/{id}/archivo` (PR #354 de `agroya-web`). Hasta que entren a `develop`, las pruebas usan los ejemplos de esos PR copiados en `test/fixtures/api_cliente/`.
 
 ## Tiendas: eliminación de cuenta, reportar y bloquear (ADR 0025)
 
-Lo que el contrato (`docs/api/openapi.yaml` de `agrocom-api`) todavía no entrega. Hasta que exista, las pantallas no se publican en las tiendas y trabajan contra los ejemplos de `docs/api/ejemplos/` o el modo demo.
+Lo que el contrato (`docs/api/openapi.yaml` de `agroya-web`) todavía no entrega. Hasta que exista, las pantallas no se publican en las tiendas y trabajan contra los ejemplos de `docs/api/ejemplos/` o el modo demo.
 
 | Falta en la API | Qué hace la app hoy |
 |---|---|
@@ -62,9 +62,9 @@ Lo que el contrato (`docs/api/openapi.yaml` de `agrocom-api`) todavía no entreg
 
 ## Publicar solicitud, propiedades y calificaciones del cliente
 
-La app envía y lee los campos propios del contrato: en `POST /api/terrenos`, `uuid_cliente` (nace al abrir «Agregar propiedad» y se reutiliza en los reintentos), `geometria` `Point`, `limpieza` y `distancia_hacienda_km` (cadena decimal, hasta dos decimales); en `POST /api/solicitudes`, `tipo_insumo`, `productos` (códigos), `numero_aplicaciones`, `limpieza`, `distancia_hacienda_km` y, si es urgente, `fecha_limite` y `motivo_urgencia`. `observaciones` lleva solo lo que escribe el cliente. Los productos se leen de `GET /api/catalogos/productos`, con el catálogo empaquetado (`CatalogoProductos`, mismos códigos) como respaldo sin red. «Mis calificaciones» lee `GET /api/clientes/mi/calificaciones`: el resumen y las reseñas que dejaron los operadores (`resenas`, ADR 0051 de `agrocom-api`), mapeadas como las que recibe el operador (`MapeoCalificacion`: `solicitud_id`, `autor.nombre`, `estrellas`, `comentario`, `creada_en`). La app lee solo la primera página (20 reseñas, las más recientes) y todavía no muestra las `etiquetas`, como tampoco las muestra el operador. Un terreno registrado antes de la geometría `Point` todavía trae su ubicación como «Ubicación: lat, lng» en `referencias_acceso`, y la app la sigue leyendo de ahí.
+La app envía y lee los campos propios del contrato: en `POST /api/terrenos`, `uuid_cliente` (nace al abrir «Agregar propiedad» y se reutiliza en los reintentos), `geometria` `Point`, `limpieza` y `distancia_hacienda_km` (cadena decimal, hasta dos decimales); en `POST /api/solicitudes`, `tipo_insumo`, `productos` (códigos), `numero_aplicaciones`, `limpieza`, `distancia_hacienda_km` y, si es urgente, `fecha_limite` y `motivo_urgencia`. `observaciones` lleva solo lo que escribe el cliente. Los productos se leen de `GET /api/catalogos/productos`, con el catálogo empaquetado (`CatalogoProductos`, mismos códigos) como respaldo sin red. «Mis calificaciones» lee `GET /api/clientes/mi/calificaciones`: el resumen y las reseñas que dejaron los operadores (`resenas`, ADR 0051 de `agroya-web`), mapeadas como las que recibe el operador (`MapeoCalificacion`: `solicitud_id`, `autor.nombre`, `estrellas`, `comentario`, `creada_en`). La app lee solo la primera página (20 reseñas, las más recientes) y todavía no muestra las `etiquetas`, como tampoco las muestra el operador. Un terreno registrado antes de la geometría `Point` todavía trae su ubicación como «Ubicación: lat, lng» en `referencias_acceso`, y la app la sigue leyendo de ahí.
 
-Esos campos están en la rama `feature/cliente-publicar-propiedades` de `agrocom-api`; hasta que entre a `develop`, las pruebas usan sus ejemplos copiados en `test/fixtures/api_cliente/`.
+Esos campos están en la rama `feature/cliente-publicar-propiedades` de `agroya-web`; hasta que entre a `develop`, las pruebas usan sus ejemplos copiados en `test/fixtures/api_cliente/`.
 
 | Falta en la API | Qué hace la app hoy |
 |---|---|

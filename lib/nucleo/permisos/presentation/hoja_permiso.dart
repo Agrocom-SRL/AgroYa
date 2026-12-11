@@ -13,19 +13,22 @@ import 'textos_permiso.dart';
 /// el motivo y quién ve lo que se captura; solo si la persona continúa, el
 /// aviso del sistema. Un permiso denegado para siempre abre la hoja con la
 /// salida a los ajustes. «Ahora no» devuelve [ResultadoPermiso.pospuesto] sin
-/// molestar al sistema.
+/// molestar al sistema. [motivo] reemplaza el motivo general cuando una app
+/// lo pide para otra cosa (las notificaciones del cliente no son las del
+/// operador).
 Future<ResultadoPermiso> pedirPermisoConExplicacion(
   BuildContext context,
   GestorPermisos gestor,
   PermisoApp permiso, {
   bool soloCamara = false,
+  String? motivo,
 }) {
   return FlujoPermiso(gestor).ejecutar(
     permiso,
     explicar: (p) async =>
         await mostrarHojaInferiorCampo<bool>(
           context: context,
-          builder: (_) => HojaExplicacionPermiso(permiso: p),
+          builder: (_) => HojaExplicacionPermiso(permiso: p, motivo: motivo),
         ) ??
         false,
     avisarDenegado: (p, {required ajustes}) async =>
@@ -61,9 +64,12 @@ Future<bool> permitirCamaraConExplicacion(BuildContext context) async {
 }
 
 class HojaExplicacionPermiso extends StatelessWidget {
-  const HojaExplicacionPermiso({required this.permiso, super.key});
+  const HojaExplicacionPermiso({required this.permiso, this.motivo, super.key});
 
   final PermisoApp permiso;
+
+  /// Motivo propio de quien pide; sin él, el general del permiso.
+  final String? motivo;
 
   @override
   Widget build(BuildContext context) {
@@ -83,7 +89,7 @@ class HojaExplicacionPermiso extends StatelessWidget {
           const SizedBox(height: EspaciadoCampo.m),
           Text(permiso.titulo(l10n), style: texto.titleLarge),
           const SizedBox(height: EspaciadoCampo.s),
-          Text(permiso.motivo(l10n), style: texto.bodyLarge),
+          Text(motivo ?? permiso.motivo(l10n), style: texto.bodyLarge),
           const SizedBox(height: EspaciadoCampo.m),
           Text(
             permiso.quienLoVe(l10n),

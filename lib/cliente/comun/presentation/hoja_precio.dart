@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -5,7 +7,7 @@ import 'package:flutter/services.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../nucleo/marketplace/precio/justificacion_precio.dart';
 import '../../../nucleo/marketplace/precio/presentation/campo_justificacion_precio.dart';
-import '../../../nucleo/marketplace/precio/presentation/total_solo_lectura.dart';
+import 'package:agroya/cliente/comun/presentation/total_solo_lectura.dart';
 import '../../../nucleo/marketplace/ui/marketplace_ui.dart';
 import '../../../nucleo/ui/paleta_campo.dart';
 import '../../../nucleo/ui/tokens_campo.dart';
@@ -99,7 +101,12 @@ class _HojaPrecioState extends State<HojaPrecio> {
         ? null
         : ReglasSolicitud.errorDePrecio(_precio.text)?.texto(l10n);
     return Padding(
-      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+      padding: EdgeInsets.only(
+        bottom: math.max(
+          MediaQuery.viewInsetsOf(context).bottom,
+          context.insetInferior,
+        ),
+      ),
       child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(
           EspaciadoCampo.xl,

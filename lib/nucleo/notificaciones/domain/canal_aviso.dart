@@ -46,6 +46,10 @@ enum CanalAviso {
     'oferta_recibida' ||
     'oferta_vencida' ||
     'oferta_retirada' ||
+    'oferta_rechazada' ||
+    'oferta_retirada_por_autor' ||
+    'oferta_no_adjudicada' ||
+    'solicitud_cancelada' ||
     'precio_cambiado' ||
     'solicitud_asignada' ||
     'solicitud_reasignada' ||

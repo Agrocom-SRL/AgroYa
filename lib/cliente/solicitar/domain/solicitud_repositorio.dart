@@ -1,6 +1,7 @@
 import 'package:decimal/decimal.dart';
 
 import '../../../nucleo/marketplace/dominio/dominio.dart';
+import '../../cultivos/domain/cultivo_sugerido.dart';
 import '../../solicitudes/domain/solicitud.dart';
 
 /// Cuántos obstáculos tiene el terreno a fumigar (árboles, postes, líneas
@@ -46,20 +47,18 @@ abstract final class CatalogoProductos {
 enum MotivoUrgencia { plaga, siembra, cosecha, clima, otro }
 
 /// Lo que el cliente declara al agregar una propiedad: la ubicación marcada
-/// con un punto (dentro de [lote]), sus hectáreas, el estado del terreno, la
-/// distancia desde la hacienda y cómo se llega. No hay contorno dibujado.
+/// con un punto (dentro de [lote]), sus hectáreas, el estado del terreno y
+/// cómo se llega. No hay contorno dibujado.
 class PropiedadNueva {
   const PropiedadNueva({
     required this.lote,
     this.tipoTerreno = TipoTerreno.limpio,
-    this.distanciaKm,
     this.accesos,
     this.claveIdempotencia,
   });
 
   final Lote lote;
   final TipoTerreno tipoTerreno;
-  final Decimal? distanciaKm;
   final String? accesos;
 
   /// UUID que nace en el dispositivo al abrir «Agregar propiedad» y se
@@ -88,7 +87,10 @@ class SolicitudTerrenoSinUbicacion implements Exception {
 /// El servidor no deja publicar porque la cuenta todavía no está aprobada
 /// (`403 cuenta_no_aprobada`, ADR 0046). La app no lo decide: lo muestra.
 class SolicitudCuentaNoAprobada implements Exception {
-  const SolicitudCuentaNoAprobada([this.mensaje]);
+  const SolicitudCuentaNoAprobada([this.mensaje, this.enEspera = false]);
+
+  /// `403 cuenta_en_espera` (ADR 0066): la cuenta está en espera.
+  final bool enEspera;
 
   /// Lo que dijo el servidor, si lo dijo.
   final String? mensaje;
@@ -111,7 +113,6 @@ class NuevaSolicitud {
     this.contactoId,
     this.justificacionPrecio,
     this.tipoTerreno = TipoTerreno.limpio,
-    this.distanciaKm,
     this.tipoProducto = TipoProducto.liquido,
     this.aplicaciones = 1,
     this.urgente = false,
@@ -146,9 +147,6 @@ class NuevaSolicitud {
   /// Obstáculos del terreno: ninguno, algunos o muchos.
   final TipoTerreno tipoTerreno;
 
-  /// Distancia en km desde la hacienda hasta el terreno (opcional).
-  final Decimal? distanciaKm;
-
   /// Si el producto que se aplica es líquido o sólido.
   final TipoProducto tipoProducto;
 
@@ -180,7 +178,7 @@ abstract interface class SolicitudRepositorio {
   Future<Map<TipoProducto, List<String>>> productosSugeridos();
 
   /// Cultivos habituales, para elegir sin teclear.
-  Future<List<String>> cultivosSugeridos();
+  Future<List<CultivoSugerido>> cultivosSugeridos();
 
   /// Crea la solicitud y la abre a los operadores. Lanza [SolicitudSinConexion]
   /// si no hay red.

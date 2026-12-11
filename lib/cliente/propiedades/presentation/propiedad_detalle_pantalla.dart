@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../l10n/app_localizations.dart';
-import '../../../nucleo/marketplace/terrenos/presentation/visor_fotos_terreno.dart';
-import '../../../nucleo/marketplace/ui/mapa_punto_central_campo.dart';
+import 'package:agroya/nucleo/marketplace/terrenos/presentation/visor_fotos_terreno.dart';
+import 'package:agroya/cliente/propiedades/presentation/mapa_punto_central_campo.dart';
 import '../../../nucleo/marketplace/ui/marketplace_ui.dart';
 import '../../../nucleo/ui/componentes/componentes_campo.dart';
 import '../../../nucleo/ui/paleta_campo.dart';
@@ -204,14 +204,6 @@ class _Cuerpo extends StatelessWidget {
             TipoTerreno.muchosObstaculos => l10n.propiedadesTerrenoMuchos,
           },
         ),
-      if (p.distanciaKm != null)
-        _DatoPropiedad(
-          clave: 'distancia',
-          icono: Icons.route_outlined,
-          etiqueta: l10n.nuevaPropiedadDistancia,
-          valor: FormatoMarketplace.kilometros(p.distanciaKm!),
-          cifra: true,
-        ),
       if (p.accesos != null)
         _DatoPropiedad(
           clave: 'accesos',
@@ -249,8 +241,8 @@ class _Cuerpo extends StatelessWidget {
                         child: MapaPuntoCentralCampo(
                           key: const ValueKey('propiedad-detalle-mapa'),
                           inicial: p.ubicacion,
+                          marcado: p.ubicacion,
                           zoomInicial: 15,
-                          alMover: (_) {},
                           etiqueta: l10n.propiedadDetalleMapa,
                         ),
                       ),
@@ -365,7 +357,7 @@ class _FilaDato extends StatelessWidget {
                   Text(
                     dato.valor,
                     style: dato.cifra
-                        ? TipografiaCampo.cifraDato.copyWith(
+                        ? TipografiaCampo.metadatoFuerte.copyWith(
                             color: paleta.texto,
                           )
                         : TipografiaCampo.cuerpo.copyWith(

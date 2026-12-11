@@ -4,7 +4,7 @@
 
 import 'package:agroya/l10n/app_localizations.dart';
 import 'package:agroya/nucleo/flavor.dart';
-import 'package:agroya/nucleo/marketplace/demo/avatar_demo.dart';
+import 'package:agroya/cliente/demo/avatar_demo.dart';
 import 'package:agroya/nucleo/marketplace/ui/marketplace_ui.dart';
 import 'package:agroya/nucleo/marketplace/ui/campo_formulario_marketplace.dart';
 import 'package:agroya/nucleo/ui/componentes/componentes_campo.dart';

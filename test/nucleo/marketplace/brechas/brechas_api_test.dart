@@ -1,19 +1,20 @@
-// Pruebas de las rutas que la API sumó (PR #334 de `agrocom-api`): token
+// Pruebas de las rutas que la API sumó (PR #334 de `agroya-web`): token
 // push, foto de perfil, fotos de terreno y precio de
 // referencia. Los cuerpos de ejemplo reproducen los de `docs/api/openapi.yaml`
-// de `agrocom-api` (develop).
+// de `agroya-web` (develop).
 
 import 'dart:io';
 
 import 'package:agroya/cliente/red/mapeo_solicitud.dart';
 import 'package:agroya/nucleo/api/marketplace_http.dart';
-import 'package:agroya/nucleo/marketplace/proveedor/negociacion/data/mapeo_negociacion.dart';
+import 'package:agroya/operador/negociacion/data/mapeo_negociacion.dart';
 import 'package:agroya/nucleo/marketplace/dominio/dominio.dart';
 import 'package:agroya/nucleo/marketplace/foto_perfil/foto_perfil_repositorio.dart';
-import 'package:agroya/nucleo/marketplace/terrenos/fotos_terreno_repositorio.dart';
+import 'package:agroya/cliente/solicitar/domain/fotos_terreno_repositorio.dart';
 import 'package:agroya/nucleo/notificaciones/push/dispositivos_push_repositorio.dart';
 import 'package:agroya/nucleo/notificaciones/push/token_push_store.dart';
 import 'package:decimal/decimal.dart';
+import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../cliente/red/dobles_red.dart';
@@ -111,15 +112,19 @@ void main() {
   });
 
   group('foto de perfil', () {
-    test('subir usa PUT /api/perfil/foto y devuelve la URL firmada', () async {
+    test('subir es POST a /api/perfil/foto con _method=PUT en el formulario '
+        'y devuelve la URL firmada', () async {
       red.servidor.responder(
-        'PUT',
+        'POST',
         '/api/perfil/foto',
         cuerpo: {'foto_url': '/api/personas/7/foto?expires=1&signature=ab'},
       );
       final url = await FotoPerfilRed(http).subir(_foto());
       expect(url, contains('/api/personas/7/foto'));
-      expect(red.servidor.de('PUT', '/api/perfil/foto'), hasLength(1));
+      final pedidos = red.servidor.de('POST', '/api/perfil/foto');
+      expect(pedidos, hasLength(1));
+      final form = pedidos.single.cuerpo as FormData;
+      expect(form.fields.map((e) => '${e.key}=${e.value}'), ['_method=PUT']);
     });
 
     test('una foto de 300 KB o más ni se envía', () async {

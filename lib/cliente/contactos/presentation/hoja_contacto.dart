@@ -1,8 +1,11 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../../nucleo/marketplace/ui/boton_principal_marketplace.dart';
 import '../../../nucleo/marketplace/ui/campo_formulario_marketplace.dart';
+import '../../../nucleo/ui/componentes/barras_sistema_campo.dart';
 import '../../../nucleo/ui/componentes/pagina_perfil_campo.dart';
 import '../../../nucleo/ui/paleta_campo.dart';
 import '../../../nucleo/ui/tokens_campo.dart';
@@ -95,7 +98,11 @@ class _HojaContactoState extends State<HojaContacto> {
         EspaciadoCampo.l,
         0,
         EspaciadoCampo.l,
-        MediaQuery.viewInsetsOf(context).bottom + EspaciadoCampo.l,
+        math.max(
+              MediaQuery.viewInsetsOf(context).bottom,
+              context.insetInferior,
+            ) +
+            EspaciadoCampo.l,
       ),
       child: SingleChildScrollView(
         child: Column(
@@ -179,7 +186,6 @@ class _HojaContactoState extends State<HojaContacto> {
             BotonPrincipalMarketplace(
               key: const ValueKey('contacto-guardar'),
               texto: t.contactosGuardar,
-              tono: PaginaPerfilCampo.tonoPrincipal(context),
               enviando: _enviando,
               textoEnviando: t.envioGuardando,
               onPressed: _guardar,

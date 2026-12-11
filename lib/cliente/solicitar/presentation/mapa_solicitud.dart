@@ -1,24 +1,24 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_map/flutter_map.dart';
-import 'package:latlong2/latlong.dart';
+import 'package:google_maps_flutter/google_maps_flutter.dart' as gm;
 
 import '../../../l10n/app_localizations.dart';
 import '../../../nucleo/marketplace/dominio/dominio.dart';
+import '../../../nucleo/marketplace/ui/mapa_google_campo.dart';
+import '../../../nucleo/marketplace/ui/mapa_no_disponible_campo.dart';
 import '../../../nucleo/marketplace/ui/marketplace_ui.dart';
 import '../../../nucleo/ui/paleta_campo.dart';
 import '../../../nucleo/ui/tokens_campo.dart';
 
-LatLng _ll(GeoPunto p) => LatLng(p.latitud, p.longitud);
-GeoPunto _geo(LatLng p) => GeoPunto(p.latitude, p.longitude);
-
-/// Centro del área agrícola de Santa Cruz: donde abre el mapa cuando el
-/// cliente todavía no tiene propiedades ni marcó ninguna ubicación.
-const _centroPorDefecto = LatLng(-17.2, -62.65);
+part 'mapa_solicitud_google.dart';
 
 /// Mapa del paso «Terreno»: muestra las propiedades guardadas como pines para
 /// elegir una con un toque, y deja marcar con un punto la ubicación de una
 /// propiedad nueva. El punto se puede volver a tocar para moverlo.
-class MapaSolicitud extends StatefulWidget {
+///
+/// Se dibuja sobre Google Maps ([_MapaSolicitudGoogle]); sin Google Maps
+/// (sin clave, fuera de Android e iOS, en pruebas) muestra la tarjeta «Mapa
+/// no disponible», con la insignia de superficie encima.
+class MapaSolicitud extends StatelessWidget {
   const MapaSolicitud({
     required this.lotes,
     this.seleccionado,
@@ -48,111 +48,22 @@ class MapaSolicitud extends StatefulWidget {
   final ValueChanged<Lote>? alSeleccionar;
   final ValueChanged<GeoPunto>? alMarcar;
 
-  @override
-  State<MapaSolicitud> createState() => _MapaSolicitudState();
-}
-
-class _MapaSolicitudState extends State<MapaSolicitud>
-    with SingleTickerProviderStateMixin {
-  final _controlador = MapController();
-  late final AnimationController _vuelo = AnimationController(
-    vsync: this,
-    duration: MovimientoCampo.lenta,
-  );
-  LatLngTween? _centro;
-  Tween<double>? _zoom;
-
+  /// Encuadre de las propiedades dentro del mapa.
   static const _relleno = EdgeInsets.fromLTRB(40, 72, 40, 40);
 
-  @override
-  void initState() {
-    super.initState();
-    _vuelo.addListener(_avanzarVuelo);
-  }
-
-  @override
-  void didUpdateWidget(MapaSolicitud anterior) {
-    super.didUpdateWidget(anterior);
-    final cambioLote = widget.seleccionado?.id != anterior.seleccionado?.id;
-    if (cambioLote && !widget.marcando) {
-      final puntos = _puntosDeEncuadre();
-      if (puntos.isNotEmpty) {
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (mounted) _encuadrar(puntos);
-        });
-      }
-    }
-  }
-
-  @override
-  void dispose() {
-    _vuelo.dispose();
-    _controlador.dispose();
-    super.dispose();
-  }
-
-  /// Lo que tiene que quedar a la vista: el lote elegido o, si no hay
-  /// ninguno, todas las propiedades del cliente.
+  /// Lo que tiene que quedar a la vista: la propiedad elegida o, si no hay
+  /// ninguna, todas las del cliente.
   List<GeoPunto> _puntosDeEncuadre() {
-    final elegido = widget.seleccionado;
-    if (elegido != null) return elegido.poligono;
-    return [for (final l in widget.lotes) ...l.poligono];
-  }
-
-  CameraFit _ajuste(List<GeoPunto> puntos) => CameraFit.coordinates(
-    coordinates: [for (final p in puntos) _ll(p)],
-    padding: _relleno,
-    maxZoom: 16.5,
-  );
-
-  /// Lleva la cámara al encuadre nuevo. El desplazamiento explica qué lote
-  /// quedó elegido; con movimiento reducido el cambio es instantáneo.
-  void _encuadrar(List<GeoPunto> puntos) {
-    final camara = _controlador.camera;
-    final destino = _ajuste(puntos).fit(camara);
-    if (MovimientoCampo.reducido(context)) {
-      _controlador.move(destino.center, destino.zoom);
-      return;
-    }
-    _centro = LatLngTween(begin: camara.center, end: destino.center);
-    _zoom = Tween(begin: camara.zoom, end: destino.zoom);
-    _vuelo.forward(from: 0);
-  }
-
-  void _avanzarVuelo() {
-    final centro = _centro;
-    final zoom = _zoom;
-    if (centro == null || zoom == null) return;
-    final t = MovimientoCampo.movimiento.transform(_vuelo.value);
-    _controlador.move(centro.transform(t), zoom.transform(t));
-  }
-
-  void _alTocar(LatLng punto) {
-    final geo = _geo(punto);
-    if (widget.marcando) {
-      HapticaCampo.seleccion();
-      widget.alMarcar?.call(geo);
-      return;
-    }
+    final elegido = seleccionado;
+    if (elegido != null) return [elegido.centro];
+    return [for (final l in lotes) l.centro];
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final paleta = context.paleta;
-    final marcando = widget.marcando;
-    final teselas = ConfiguracionMapa.teselas;
-    final puntosIniciales = _puntosDeEncuadre();
-    final elegido = marcando ? null : widget.seleccionado;
-
-    // El doble toque para acercar retrasa 250 ms cada toque simple. Aquí un
-    // toque elige un lote o marca el punto y tiene que responder al
-    // instante; para acercar queda el gesto de pellizco.
-    const gestos =
-        InteractiveFlag.all &
-        ~InteractiveFlag.rotate &
-        ~InteractiveFlag.doubleTapZoom &
-        ~InteractiveFlag.doubleTapDragZoom;
+    final elegido = marcando ? null : seleccionado;
+    final conGoogle = ConfiguracionMapa.usaGoogle();
 
     return Semantics(
       container: true,
@@ -164,85 +75,30 @@ class _MapaSolicitudState extends State<MapaSolicitud>
       child: Stack(
         fit: StackFit.expand,
         children: [
-          ClipRect(
-            child: FlutterMap(
-              mapController: _controlador,
-              options: MapOptions(
-                backgroundColor: ConfiguracionMapa.fondo(paleta),
-                initialCenter: widget.ubicacion != null
-                    ? _ll(widget.ubicacion!)
-                    : _centroPorDefecto,
-                initialZoom: widget.ubicacion != null ? 14 : 9,
-                initialCameraFit:
-                    widget.ubicacion == null && puntosIniciales.length > 1
-                    ? _ajuste(puntosIniciales)
-                    : null,
-                interactionOptions: InteractionOptions(
-                  flags: widget.editable ? gestos : InteractiveFlag.none,
-                ),
-                onTap: widget.editable ? (_, punto) => _alTocar(punto) : null,
+          if (conGoogle)
+            ClipRect(
+              child: _MapaSolicitudGoogle(
+                lotes: lotes,
+                elegido: elegido,
+                ubicacion: ubicacion,
+                marcando: marcando,
+                editable: editable,
+                puntosDeEncuadre: _puntosDeEncuadre(),
+                relleno: _relleno,
+                alSeleccionar: alSeleccionar,
+                alMarcar: alMarcar,
               ),
-              children: [
-                if (teselas)
-                  TileLayer(
-                    urlTemplate: ConfiguracionMapa.urlTeselas,
-                    userAgentPackageName: ConfiguracionMapa.agenteUsuario,
-                  ),
-                MarkerLayer(
-                  markers: [
-                    for (final l in widget.lotes)
-                      Marker(
-                        key: ValueKey('pin-lote-${l.id}'),
-                        point: _ll(l.centro),
-                        width: ObjetivoTactilCampo.guantes,
-                        height: ObjetivoTactilCampo.guantes,
-                        alignment: Alignment.topCenter,
-                        child: _Pin(
-                          activo: l.id == elegido?.id,
-                          apagado: marcando,
-                          etiqueta: l.nombre,
-                          alToque: marcando
-                              ? null
-                              : () {
-                                  HapticaCampo.seleccion();
-                                  widget.alSeleccionar?.call(l);
-                                },
-                        ),
-                      ),
-                    if (widget.ubicacion != null)
-                      Marker(
-                        key: const ValueKey('pin-nuevo'),
-                        point: _ll(widget.ubicacion!),
-                        width: ObjetivoTactilCampo.guantes,
-                        height: ObjetivoTactilCampo.guantes,
-                        alignment: Alignment.topCenter,
-                        child: _Pin(
-                          activo: true,
-                          etiqueta: l10n.solicitarUbicacionMarcada,
-                        ),
-                      ),
-                  ],
-                ),
-                if (teselas)
-                  // La atribución legal no escala con el texto del sistema:
-                  // a 200 % su fila se salía del mapa.
-                  MediaQuery.withNoTextScaling(
-                    child: SimpleAttributionWidget(
-                      source: const Text('OpenStreetMap'),
-                      backgroundColor: paleta.superficie,
-                    ),
-                  ),
-              ],
-            ),
-          ),
-          if (widget.superficie != null)
+            )
+          else
+            const MapaNoDisponibleCampo(),
+          if (superficie != null)
             Positioned(
               top: EspaciadoCampo.m,
               left: EspaciadoCampo.m,
               right: EspaciadoCampo.m,
               child: Align(
                 alignment: Alignment.topLeft,
-                child: _InsigniaSuperficie(widget.superficie!),
+                child: _InsigniaSuperficie(superficie!),
               ),
             ),
         ],
@@ -293,49 +149,6 @@ class _InsigniaSuperficie extends StatelessWidget {
               ),
             ),
           ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Pin de una propiedad: la punta queda sobre el punto. El elegido va en
-/// verde de marca; el resto, en gris.
-class _Pin extends StatelessWidget {
-  const _Pin({
-    required this.activo,
-    required this.etiqueta,
-    this.apagado = false,
-    this.alToque,
-  });
-
-  final bool activo;
-  final bool apagado;
-  final String etiqueta;
-  final VoidCallback? alToque;
-
-  @override
-  Widget build(BuildContext context) {
-    final paleta = context.paleta;
-    return Semantics(
-      label: etiqueta,
-      button: alToque != null,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: alToque,
-        child: Icon(
-          Icons.location_on_rounded,
-          size: activo ? 48 : 40,
-          color: activo
-              ? paleta.acentoTexto
-              : paleta.textoSecundario.withValues(alpha: apagado ? 0.5 : 1),
-          shadows: [
-            Shadow(
-              color: paleta.texto.withValues(alpha: 0.3),
-              blurRadius: 6,
-              offset: const Offset(0, 2),
-            ),
-          ],
         ),
       ),
     );

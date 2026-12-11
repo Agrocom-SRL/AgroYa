@@ -2,7 +2,7 @@ import '../../../marketplace/dominio/falla.dart';
 import '../domain/datos_personales.dart';
 import '../domain/datos_personales_repositorio.dart';
 
-/// Contra la API. El contrato de `agrocom-api` todavía no tiene la edición
+/// Contra la API. El contrato de `agroya-web` todavía no tiene la edición
 /// única ni la solicitud de cambio de datos (ver
 /// `docs/gestion/solicitud-api-datos-personales.md`), así que [disponible] es
 /// `false` y cualquier llamada falla con un mensaje claro. Cuando el

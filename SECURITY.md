@@ -21,7 +21,7 @@ corrección.
 
 La app móvil AgroYa (flavors cliente y operador): almacenamiento local,
 sesión, verificación de identidad, permisos y configuración de compilación.
-La API y el panel web se reportan en `agroya-web` (`agrocom-api`).
+La API y el panel web se reportan en `agroya-web`.
 
 ## Controles vigentes
 
@@ -39,5 +39,5 @@ El detalle, con la evidencia de cada uno y lo que falta, está en
 - CI con permisos mínimos, acciones fijadas por hash, herramientas con
   checksum, OSV-Scanner bloqueante sobre `pubspec.lock` y Dependabot
   (ADR 0031).
-- Rutas críticas con fusión manual y CODEOWNERS
-  (`.github/rutas-criticas.txt`, `docs/seguridad/rulesets.md`).
+- Todo PR con `flutter-tests` en verde se fusiona solo; los controles de la CI y el ruleset
+  de ramas son la barrera (ADR 0031, `docs/seguridad/rulesets.md`).

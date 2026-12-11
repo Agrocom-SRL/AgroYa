@@ -74,6 +74,13 @@ class ClienteHttp {
     return _mapa(r.data);
   });
 
+  /// Envía un `PATCH` (cambia solo los campos que llegan de un recurso propio).
+  Future<Map<String, dynamic>> parchar(String ruta, {Object? datos}) =>
+      proteger(() async {
+        final r = await _api.patch(ruta, data: datos);
+        return _mapa(r.data);
+      });
+
   /// Envía un `PUT` (corrige un recurso propio).
   Future<Map<String, dynamic>> reemplazar(String ruta, {Object? datos}) =>
       proteger(() async {

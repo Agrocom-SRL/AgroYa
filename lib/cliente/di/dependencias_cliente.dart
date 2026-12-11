@@ -1,14 +1,29 @@
+import '../cuenta/data/mis_datos_demo.dart';
+import '../cuenta/data/mis_datos_red.dart';
+import '../cuenta/domain/mis_datos_repositorio.dart';
+
 import 'dart:async';
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../nucleo/api/api_client.dart';
+import '../../nucleo/documentos/selector_archivos_file_picker.dart';
+import '../../nucleo/documentos/versiones_archivo.dart';
+import '../../nucleo/envivo/data/fabrica_puente_socket.dart'
+    show armarPuenteSocket;
+import '../../nucleo/cuenta/estado/data/mapeo_estado_cuenta.dart';
+import '../../nucleo/cuenta/estado/domain/estado_cuenta.dart';
+import '../../nucleo/envivo/domain/puente_socket.dart';
+import '../../nucleo/notificaciones/domain/bus_de_cambios.dart';
 import '../../nucleo/conectividad/data/conectividad_falsa.dart';
 import '../../nucleo/conectividad/data/conectividad_real.dart';
 import '../../nucleo/conectividad/domain/conectividad_servicio.dart';
 import '../../nucleo/auth/dispositivo_store.dart';
 import '../../nucleo/api/marketplace_http.dart';
+import '../../nucleo/trabajo/data/trabajo_demo.dart';
+import '../../nucleo/trabajo/data/trabajo_red.dart';
+import '../../nucleo/trabajo/domain/trabajo.dart';
 import '../../nucleo/ubicacion/data/ubicaciones_red.dart';
 import '../../nucleo/auth/token_store.dart';
 import '../../nucleo/camara/selector_imagen.dart';
@@ -18,14 +33,35 @@ import '../../nucleo/legal/data/legal_red.dart';
 import '../../nucleo/legal/domain/legal.dart';
 import '../../nucleo/marketplace/foto_perfil/foto_perfil_repositorio.dart';
 import '../../nucleo/marketplace/foto_preparador.dart';
-import '../../nucleo/marketplace/terrenos/fotos_terreno_repositorio.dart';
+
+import 'package:agroya/cliente/solicitar/domain/fotos_terreno_repositorio.dart';
+
 import '../../nucleo/notificaciones/data/almacenes_locales.dart';
 import '../../nucleo/notificaciones/data/bandeja_red.dart' as avisos_red;
+import '../../nucleo/notificaciones/data/preferencias_de_avisos_red.dart';
 import '../../nucleo/notificaciones/domain/avisos_de_la_cuenta.dart';
+import '../../nucleo/notificaciones/domain/preferencias_de_avisos.dart';
 import '../../nucleo/notificaciones/domain/presentador_avisos.dart';
 import '../../nucleo/notificaciones/notificador_local.dart';
+import '../../nucleo/notificaciones/domain/categoria_aviso.dart';
+import '../solicitar/data/pregunta_notificaciones_local.dart';
+import '../solicitar/domain/pregunta_notificaciones.dart';
+import '../../nucleo/entorno/config_firebase.dart';
+import '../../nucleo/notificaciones/domain/fuente_token_push.dart';
 import '../../nucleo/notificaciones/push/dispositivos_push_repositorio.dart';
+import '../../nucleo/notificaciones/push/fuente_de_push_firebase.dart';
+import '../../nucleo/notificaciones/push/fuente_token_push_firebase.dart';
+import '../../nucleo/notificaciones/push/registro_push.dart';
 import '../../nucleo/permisos/data/gestor_permisos_plataforma.dart';
+import '../../nucleo/moderacion/data/moderacion_demo.dart';
+import '../../nucleo/moderacion/data/moderacion_red.dart';
+import '../../nucleo/moderacion/domain/moderacion.dart';
+import '../../nucleo/reclamos/data/reclamos_demo.dart';
+import '../../nucleo/reclamos/data/reclamos_red.dart';
+import '../../nucleo/reclamos/domain/reclamo.dart';
+import '../../nucleo/soporte/data/soporte_demo.dart';
+import '../../nucleo/soporte/data/soporte_red.dart';
+import '../../nucleo/soporte/domain/soporte.dart';
 import '../../nucleo/permisos/domain/permiso.dart';
 import '../../nucleo/notificaciones/push/token_push_store.dart';
 import '../acceso/data/acceso_demo.dart';
@@ -35,15 +71,16 @@ import '../../nucleo/cuenta/datos/data/datos_personales_demo.dart';
 import '../../nucleo/cuenta/datos/data/datos_personales_red.dart';
 import '../../nucleo/cuenta/datos/domain/datos_personales.dart';
 import '../../nucleo/cuenta/datos/domain/datos_personales_repositorio.dart';
-import '../../nucleo/marketplace/demo/avatar_demo.dart';
+
+import 'package:agroya/cliente/demo/avatar_demo.dart';
+
 import '../../nucleo/marketplace/demo/datos_demo.dart';
 import '../calificar/data/calificacion_demo.dart';
 import '../calificar/data/calificacion_red.dart';
 import '../calificar/domain/calificacion_repositorio.dart';
-import '../comun/presentation/foto_remota.dart';
-import '../../nucleo/notificaciones/bandeja/data/bandeja_demo.dart';
-import '../../nucleo/notificaciones/bandeja/data/bandeja_red.dart';
-import '../../nucleo/notificaciones/bandeja/domain/bandeja_repositorio.dart';
+
+import 'package:agroya/nucleo/marketplace/ui/foto_remota.dart';
+
 import '../../nucleo/cuenta/data/contrasena_demo.dart';
 import '../../nucleo/cuenta/data/contrasena_red.dart';
 import '../../nucleo/cuenta/domain/contrasena_repositorio.dart';
@@ -74,6 +111,9 @@ import '../red/fuente_solicitudes.dart';
 import '../chat/data/chat_demo.dart';
 import '../chat/data/chat_red.dart';
 import '../chat/domain/chat_repositorio.dart';
+import '../verificacion/data/verificacion_demo.dart';
+import '../verificacion/data/verificacion_red.dart';
+import '../verificacion/domain/verificacion_repositorio.dart';
 import '../solicitar/data/solicitud_demo.dart';
 import '../solicitar/data/solicitud_red.dart';
 import '../solicitar/domain/solicitud_repositorio.dart';
@@ -90,9 +130,8 @@ import '../solicitudes/domain/solicitudes_repositorio.dart';
 /// Repositorios del flavor cliente. La interfaz de cada feature es lo único
 /// que ven las pantallas; este contenedor decide qué implementación se usa.
 ///
-/// El flavor cliente es online-first: no usa `drift` ni outbox,
-/// y por eso este archivo no importa `nucleo/db` (ADR 0009,
-/// regla 5; lo vigila `test/arquitectura/importaciones_test.dart`).
+/// El flavor cliente es online-first: no hay base local ni outbox
+/// (ADR 0030 y 0033).
 class DependenciasCliente {
   DependenciasCliente({
     required this.solicitudes,
@@ -109,10 +148,16 @@ class DependenciasCliente {
     required this.preparadorFoto,
     required this.push,
     this.avisos,
+    this.preferenciasAvisos,
     this.contactos,
     this.contrasena,
     this.datosPersonales,
-    this.bandeja,
+    this.misDatos,
+    this.estadoCuenta,
+    this.soporte,
+    this.trabajo,
+    this.reclamos,
+    this.moderacion,
     this.notaAcceso,
     this.sesionExpirada,
     this.bloqueo,
@@ -122,13 +167,26 @@ class DependenciasCliente {
     CuentaSeguridadRepositorio? seguridad,
     GestorPermisos? permisos,
     LegalRepositorio? legal,
+    RegistroPush? registroPush,
+    VerificacionRepositorio? verificacion,
+    SelectorArchivos? selectorArchivos,
+    this.crearPuenteSocket,
+    this.preguntaNotificaciones,
   }) : propiedades =
            propiedades ?? PropiedadesDemo(solicitud, latencia: Duration.zero),
        _cultivos = cultivos,
        conectividad = conectividad ?? ConectividadFalsa(),
        seguridad = seguridad ?? CuentaSeguridadDemo(),
        permisos = permisos ?? GestorPermisosEnMemoria(),
-       legal = legal ?? LegalDemo();
+       legal = legal ?? LegalDemo(),
+       registroPush =
+           registroPush ??
+           RegistroPush(
+             fuente: const FuenteTokenPushNula(),
+             dispositivos: push,
+           ),
+       verificacion = verificacion ?? VerificacionDemo(),
+       selectorArchivos = selectorArchivos ?? SelectorArchivosSistema();
 
   /// Repositorios en memoria con datos ficticios (`MODO_DEMO`, ADR 0010).
   ///
@@ -146,20 +204,23 @@ class DependenciasCliente {
     Duration? latencia,
     SelectorImagen? selectorImagen,
     PreparadorFoto? preparadorFoto,
+    PuenteSocket Function(BusDeCambios bus)? crearPuenteSocket,
   }) {
     almacen ??= AlmacenDemoCliente(respuestasAutomaticas: primerUso);
     final solicitud = latencia == null
         ? SolicitudDemo(almacen)
         : SolicitudDemo(almacen, latencia: latencia);
+    final solicitudesDemo = latencia == null
+        ? SolicitudesDemo(almacen, fotoOperador: avatarDemo)
+        : SolicitudesDemo(almacen, latencia: latencia);
     final propiedadesDemo = latencia == null
         ? PropiedadesDemo(solicitud, almacen: almacen)
         : PropiedadesDemo(solicitud, almacen: almacen, latencia: latencia);
     return DependenciasCliente(
+      crearPuenteSocket: crearPuenteSocket,
       // Sin latencia (la app demo) el operador adjudicado lleva un avatar de
       // relleno en el contrato y el chat; nunca antes de adjudicar.
-      solicitudes: latencia == null
-          ? SolicitudesDemo(almacen, fotoOperador: avatarDemo)
-          : SolicitudesDemo(almacen, latencia: latencia),
+      solicitudes: solicitudesDemo,
       solicitud: solicitud,
       propiedades: propiedadesDemo,
       ofertas: latencia == null
@@ -194,7 +255,18 @@ class DependenciasCliente {
       push: DispositivosPushDemo(TokenPushEnMemoria()),
       contactos: ContactosDemo(),
       contrasena: ContrasenaDemo(),
-      bandeja: BandejaDemo(),
+      soporte: SoporteDemo(),
+      trabajo: TrabajoDemo(
+        alRescindir: (id, motivo) => solicitudesDemo.rescindir('$id', motivo),
+      ),
+      reclamos: ReclamosDemo(),
+      moderacion: ModeracionDemo(
+        latencia: latencia ?? const Duration(milliseconds: 300),
+      ),
+      misDatos: MisDatosClienteDemo(),
+      estadoCuenta: EstadoCuentaDemo(
+        usuarioActual: () => almacen?.sesion?.usuario,
+      ),
       datosPersonales: DatosPersonalesDemo(
         const DatosPersonales(
           nombre: DatosDemo.clienteNombre,
@@ -203,7 +275,8 @@ class DependenciasCliente {
           empresa: DatosDemo.clienteEmpresa,
         ),
       ),
-      seguridad: CuentaSeguridadDemo(),
+      // La persona demo se registró con el celular ya verificado (ADR 0071).
+      seguridad: CuentaSeguridadDemo(telefonoVerificado: true),
       notaAcceso:
           'Modo demo: ingresa con cualquier usuario y una contraseña de 4 '
           'caracteres o más. Los datos son ficticios.',
@@ -228,6 +301,16 @@ class DependenciasCliente {
     final solicitud = SolicitudRed(http, fuente);
     final propiedadesRed = PropiedadesRed(api, http, fuente);
     final push = DispositivosPushRed(marketplace, TokenPushStoreSeguro());
+    // Sin las claves de Firebase en el entorno no hay push: la fuente es
+    // nula y los avisos se siguen viendo dentro de la app.
+    final registroPush = RegistroPush(
+      fuente: FuenteTokenPushFirebase.segun(ConfigFirebase.cliente),
+      dispositivos: push,
+    );
+    // El cliente no recibe solicitudes nuevas: no tiene ese canal.
+    final notificador = NotificadorLocalPlugin(
+      categorias: CategoriaAviso.deApp(operador: false),
+    );
     final expiracion = StreamController<void>.broadcast();
     void olvidar() {
       fuente.olvidar();
@@ -240,6 +323,7 @@ class DependenciasCliente {
       expiracion.add(null);
     };
     return DependenciasCliente(
+      crearPuenteSocket: (bus) => armarPuenteSocket(api: api, bus: bus),
       solicitudes: SolicitudesRed(http, fuente),
       solicitud: solicitud,
       propiedades: propiedadesRed,
@@ -255,7 +339,7 @@ class DependenciasCliente {
         dispositivoStore: dispositivoStore,
         onboarding: onboarding ?? OnboardingStoreLocal(),
         alCerrarSesion: olvidar,
-        retirarPush: push.retirar,
+        retirarPush: registroPush.alCerrarSesion,
       ),
       inicio: InicioClienteRed(fuente, http, cuenta, solicitud: solicitud),
       fotoPerfil: FotoPerfilRed(marketplace),
@@ -265,20 +349,34 @@ class DependenciasCliente {
         CompresorEvidenciaAdaptativo(),
       ),
       push: push,
+      registroPush: registroPush,
+      preferenciasAvisos: PreferenciasDeAvisosRed(
+        obtener: (ruta) => marketplace.obtener(ruta),
+        guardar: (ruta, {datos}) => marketplace.guardar(ruta, datos: datos),
+      ),
       avisos: AvisosDeLaCuenta(
+        control: notificador,
+        fuentePush: FuenteDePushFirebase.segun(ConfigFirebase.cliente),
         bandeja: avisos_red.BandejaRed(
           obtener: (ruta, query) => http.obtener(ruta, query: query),
-          enviar: (ruta) => http.enviar(ruta),
+          enviar: (ruta, {datos}) => http.enviar(ruta, datos: datos),
         ),
         presentador: PresentadorAvisos(
-          notificador: NotificadorLocalPlugin(),
+          notificador: notificador,
           preferencias: PreferenciasCanalesLocal(),
           presentados: AvisosPresentadosLocal(),
         ),
       ),
       contactos: ContactosRed(http),
       contrasena: ContrasenaRed(marketplace),
-      bandeja: BandejaRed(marketplace),
+      soporte: SoporteRed(marketplace),
+      trabajo: TrabajoRed(marketplace),
+      reclamos: ReclamosRed(marketplace),
+      moderacion: ModeracionRed(marketplace),
+      misDatos: MisDatosClienteRed(http),
+      estadoCuenta: EstadoCuentaRed(
+        () => http.obtener('/api/cuenta/mis-datos'),
+      ),
       datosPersonales: const DatosPersonalesRed(),
       notaAcceso: notaAcceso,
       sesionExpirada: expiracion.stream,
@@ -290,6 +388,8 @@ class DependenciasCliente {
       seguridad: CuentaSeguridadRed(api: api, tokenStore: tokenStore),
       permisos: GestorPermisosPlataforma(),
       legal: LegalRed(api),
+      verificacion: VerificacionRed(marketplace),
+      preguntaNotificaciones: PreguntaNotificacionesLocal(),
     );
   }
 
@@ -325,9 +425,21 @@ class DependenciasCliente {
   /// Token de push del aparato; se retira al cerrar sesión.
   final DispositivosPushRepositorio push;
 
+  /// Registra el token de push al entrar y lo retira al salir. Sin
+  /// configuración de Firebase (demo, pruebas) no hace nada.
+  final RegistroPush registroPush;
+
+  /// Canal en vivo de la sesión; solo la app real lo arma (sin él, demo y
+  /// pruebas siguen con la consulta periódica).
+  final PuenteSocket Function(BusDeCambios bus)? crearPuenteSocket;
+
   /// La bandeja «Mis notificaciones» y su presentación local; sin él, la app
   /// no muestra la campana.
   final AvisosDeLaCuenta? avisos;
+
+  /// Las preferencias de avisos por categoría (`/api/preferencias/avisos`);
+  /// sin ellas (demo y pruebas) Ajustes usa un doble en memoria.
+  final PreferenciasDeAvisosRepositorio? preferenciasAvisos;
 
   /// Contactos de referencia del cliente empresa; sin él, el cliente no los
   /// gestiona (las pruebas que no los necesitan lo omiten).
@@ -336,12 +448,28 @@ class DependenciasCliente {
   /// Cambio de contraseña con código; sin él Ajustes no ofrece la fila.
   final ContrasenaRepositorio? contrasena;
 
-  /// Notificaciones recibidas (mensajes y avisos del sistema).
-  final BandejaRepositorio? bandeja;
+  /// «Ayuda y soporte» y los tickets (ADR 0057); sin él, el Perfil no
+  /// ofrece el grupo «Ayuda».
+  final SoporteRepositorio? soporte;
+
+  /// «Rescindir trabajo» con la vista previa de la consecuencia (ADR 0058);
+  /// sin él, la pantalla de seguimiento no ofrece rescindir.
+  final TrabajoRepositorio? trabajo;
+
+  /// El reclamo de un trabajo terminado (desde su seguimiento).
+  final ReclamosRepositorio? reclamos;
+  final ModeracionRepositorio? moderacion;
 
   /// Edición única de datos personales y solicitud de cambio; sin él (o con
   /// `disponible` falso) Ajustes no ofrece la fila.
   final DatosPersonalesRepositorio? datosPersonales;
+
+  /// «Mis datos»: los datos propios en solo lectura; sin él, el Perfil no
+  /// ofrece la fila.
+  final MisDatosClienteRepositorio? misDatos;
+
+  /// Estado de la cuenta que dicta el servidor (cuenta en espera, ADR 0041).
+  final EstadoCuentaRepositorio? estadoCuenta;
 
   /// Seguridad de la cuenta: recuperar el acceso, contraseña, teléfono y
   /// eliminar la cuenta (códigos por WhatsApp, SMS o correo).
@@ -351,9 +479,20 @@ class DependenciasCliente {
   /// pide al tomar una foto, nunca al abrir la app.
   final GestorPermisos permisos;
 
+  /// Si ya se ofreció activar las notificaciones tras publicar. Solo en la
+  /// app real: sin él (demo y pruebas) no se ofrece.
+  final PreguntaNotificacionesStore? preguntaNotificaciones;
+
   /// Versiones legales vigentes que el registro muestra y acepta
   /// (`GET /api/legal/vigentes`); en demo y pruebas, las de [LegalDemo].
   final LegalRepositorio legal;
+
+  /// Verificación de identidad (selfie y documento): `GET /api/verificacion`
+  /// y sus dos `PUT`; en demo y pruebas, en memoria.
+  final VerificacionRepositorio verificacion;
+
+  /// Elige el archivo del documento de verificación (imagen o PDF).
+  final SelectorArchivos selectorArchivos;
 
   /// Desbloqueo con huella o rostro (ADR 0026). Solo en la app real: la demo
   /// no guarda sesión.
@@ -374,6 +513,7 @@ class DependenciasCliente {
   /// Expone los repositorios al árbol de widgets.
   Widget proveer({required Widget child}) => MultiRepositoryProvider(
     providers: [
+      RepositoryProvider<RegistroPush>.value(value: registroPush),
       RepositoryProvider<SolicitudesRepositorio>.value(value: solicitudes),
       RepositoryProvider<SolicitudRepositorio>.value(value: solicitud),
       RepositoryProvider<PropiedadesRepositorio>.value(value: propiedades),
@@ -389,16 +529,36 @@ class DependenciasCliente {
       RepositoryProvider<CuentaSeguridadRepositorio>.value(value: seguridad),
       RepositoryProvider<GestorPermisos>.value(value: permisos),
       RepositoryProvider<LegalRepositorio>.value(value: legal),
+      RepositoryProvider<VerificacionRepositorio>.value(value: verificacion),
+      RepositoryProvider<SelectorArchivos>.value(value: selectorArchivos),
       RepositoryProvider<FotosTerrenoRepositorio>.value(value: fotosTerreno),
       RepositoryProvider<PreparadorFoto>.value(value: preparadorFoto),
       if (avisos != null)
         RepositoryProvider<AvisosDeLaCuenta>.value(value: avisos!),
+      if (preferenciasAvisos != null)
+        RepositoryProvider<PreferenciasDeAvisosRepositorio>.value(
+          value: preferenciasAvisos!,
+        ),
+      if (preguntaNotificaciones != null)
+        RepositoryProvider<PreguntaNotificacionesStore>.value(
+          value: preguntaNotificaciones!,
+        ),
       if (contactos != null)
         RepositoryProvider<ContactosRepositorio>.value(value: contactos!),
       if (contrasena != null)
         RepositoryProvider<ContrasenaRepositorio>.value(value: contrasena!),
-      if (bandeja != null)
-        RepositoryProvider<BandejaRepositorio>.value(value: bandeja!),
+      if (soporte != null)
+        RepositoryProvider<SoporteRepositorio>.value(value: soporte!),
+      if (trabajo != null)
+        RepositoryProvider<TrabajoRepositorio>.value(value: trabajo!),
+      if (reclamos != null)
+        RepositoryProvider<ReclamosRepositorio>.value(value: reclamos!),
+      if (moderacion != null)
+        RepositoryProvider<ModeracionRepositorio>.value(value: moderacion!),
+      if (estadoCuenta != null)
+        RepositoryProvider<EstadoCuentaRepositorio>.value(value: estadoCuenta!),
+      if (misDatos != null)
+        RepositoryProvider<MisDatosClienteRepositorio>.value(value: misDatos!),
       if (datosPersonales != null)
         RepositoryProvider<DatosPersonalesRepositorio>.value(
           value: datosPersonales!,

@@ -5,11 +5,11 @@ tools: Read, Write, Edit, Bash, Grep, Glob
 model: claude-sonnet-5
 ---
 
-Implementás las reglas de dominio y los repositorios de `agrocom-field`. Las dos apps (`cliente` y `operador`) son online-first: no hay registros del lote, ni outbox, ni motor de sincronización; lo que ocurre en el lote lo acuerdan las partes en persona (ADR 0030).
+Implementás las reglas de dominio y los repositorios de `AgroYa`. Las dos apps (`cliente` y `operador`) son online-first: no hay registros del lote, ni outbox, ni motor de sincronización; lo que ocurre en el lote lo acuerdan las partes en persona (ADR 0030).
 
 Leé primero:
 - `CLAUDE.md` y `docs/vision.md` de este repo, y el ADR 0030.
-- `docs/especificacion/negociacion-contrato.md` y `docs/api/openapi.yaml` en `agrocom-api` (ruta local `/Applications/MAMP/htdocs/agrocom-api`).
+- `docs/especificacion/negociacion-contrato.md` y `docs/api/openapi.yaml` en `agroya-web` (ruta local `/Applications/MAMP/htdocs/agroya-web`).
 - El skill `contrato-api` antes de depender de un endpoint.
 
 Reglas de trabajo:

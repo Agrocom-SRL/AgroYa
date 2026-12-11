@@ -7,20 +7,14 @@ import '../../solicitar/domain/solicitud_repositorio.dart';
 
 /// Una propiedad del cliente: el terreno donde pide servicios, marcado con
 /// un punto (la entrada del campo), con su nombre, hectáreas y cultivo en
-/// [lote]. El estado del terreno, la distancia y cómo se llega son lo que el
-/// cliente declaró; [terreno] y [distanciaKm] son `null` cuando el terreno
-/// no los tiene (uno registrado antes de que existieran esos campos).
+/// [lote]. El estado del terreno y cómo se llega son lo que el
+/// cliente declaró; [terreno] es `null` cuando el terreno no lo tiene (uno
+/// registrado antes de que existiera ese campo).
 class Propiedad {
-  const Propiedad({
-    required this.lote,
-    this.terreno,
-    this.distanciaKm,
-    this.accesos,
-  });
+  const Propiedad({required this.lote, this.terreno, this.accesos});
 
   final Lote lote;
   final TipoTerreno? terreno;
-  final Decimal? distanciaKm;
   final String? accesos;
 
   String get id => lote.id;
@@ -44,7 +38,6 @@ class Propiedad {
       lugar: lote.lugar,
     ),
     terreno: terreno,
-    distanciaKm: distanciaKm,
     accesos: accesos,
   );
 }
@@ -59,7 +52,6 @@ enum CampoPropiedad {
   departamento,
   provincia,
   municipio,
-  comunidad,
 }
 
 /// El servidor rechazó la propiedad: [porCampo] trae el motivo de cada campo

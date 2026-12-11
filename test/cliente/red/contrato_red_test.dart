@@ -206,13 +206,20 @@ void main() {
         'rescindida_por': 'cliente',
         'motivo_rescision': 'Cambió el plan de siembra',
         'rescindida_en': '2026-11-28T10:00:00+00:00',
+        'calificacion': {
+          'puede_calificar': true,
+          'vence_en': '2026-12-05T10:00:00+00:00',
+          'ya_califico': false,
+        },
       });
       expect(s.estado, EstadoSolicitud.cancelada);
       expect(s.rescindidaPor, RescindidaPor.cliente);
       expect(s.motivoRescision, 'Cambió el plan de siembra');
       expect(s.rescindidaEn, isNotNull);
       expect(s.rescindida, isTrue);
-      expect(s.calificable, isTrue);
+      expect(s.calificacion.puedeCalificar, isTrue);
+      expect(s.calificacion.venceEn, isNotNull);
+      expect(s.calificacion.yaCalifico, isFalse);
     });
 
     test('una cancelación común no es rescisión ni se califica', () {
@@ -221,7 +228,7 @@ void main() {
       );
       expect(s.rescindidaPor, isNull);
       expect(s.rescindida, isFalse);
-      expect(s.calificable, isFalse);
+      expect(s.calificacion.puedeCalificar, isFalse);
     });
 
     test('el monto acordado es hectáreas × precio, en decimal exacto', () {
@@ -229,17 +236,24 @@ void main() {
       expect(s.montoAcordado, Decimal.parse('7440'));
     });
 
-    test('una finalizada se califica; una calificada ya no', () {
-      expect(
-        MapeoSolicitud.solicitud(
-          solicitudJson(id: 7, estado: 'finalizada'),
-        ).calificable,
-        isTrue,
+    test('la calificación sale del bloque del servidor, no del estado', () {
+      final conBloque = MapeoSolicitud.solicitud({
+        ...solicitudJson(id: 7, estado: 'finalizada'),
+        'calificacion': {
+          'puede_calificar': false,
+          'vence_en': null,
+          'ya_califico': true,
+        },
+      });
+      expect(conBloque.calificacion.puedeCalificar, isFalse);
+      expect(conBloque.calificacion.yaCalifico, isTrue);
+      expect(conBloque.calificacion.venceEn, isNull);
+      // Servidor viejo: sin bloque no se ofrece calificar, aunque termine.
+      final sinBloque = MapeoSolicitud.solicitud(
+        solicitudJson(id: 7, estado: 'finalizada'),
       );
-      expect(
-        MapeoSolicitud.solicitud(solicitudJson(id: 7)).calificable,
-        isFalse,
-      );
+      expect(sinBloque.calificacion.puedeCalificar, isFalse);
+      expect(sinBloque.calificacion.yaCalifico, isFalse);
     });
 
     test('la lista trae operador, dron, contacto y la calificación del '

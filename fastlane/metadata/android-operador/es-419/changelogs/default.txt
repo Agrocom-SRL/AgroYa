@@ -1,0 +1,1 @@
+Primera versión de AgroYa Operador en Google Play: mapa de solicitudes abiertas, ofertas y contraofertas por hectárea, avisos de solicitudes nuevas, registro de drones, chat con el cliente y trabajos adjudicados.

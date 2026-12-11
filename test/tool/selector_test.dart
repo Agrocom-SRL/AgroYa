@@ -14,7 +14,7 @@ void main() {
   //   test/features/a/a_test.dart  -> lib/features/a/a_bloc.dart -> lib/nucleo/util.dart
   //   test/features/b/b_test.dart  -> lib/features/b/b_bloc.dart -> lib/nucleo/util.dart
   //   test/nucleo/otro/otro_test.dart -> lib/nucleo/otro.dart
-  //   lib/nucleo/db/database.dart  <-> lib/nucleo/db/database.g.dart (part)
+  //   lib/nucleo/mapa.dart  <-> lib/nucleo/mapa_google.dart (part)
   final grafo = <String, Set<String>>{
     'test/features/a/a_test.dart': {'lib/features/a/a_bloc.dart'},
     'lib/features/a/a_bloc.dart': {'lib/nucleo/util.dart'},
@@ -23,8 +23,8 @@ void main() {
     'test/nucleo/otro/otro_test.dart': {'lib/nucleo/otro.dart'},
     'lib/nucleo/otro.dart': <String>{},
     'lib/nucleo/util.dart': <String>{},
-    'lib/nucleo/db/database.dart': {'lib/nucleo/db/database.g.dart'},
-    'lib/nucleo/db/database.g.dart': {'lib/nucleo/db/database.dart'},
+    'lib/nucleo/mapa.dart': {'lib/nucleo/mapa_google.dart'},
+    'lib/nucleo/mapa_google.dart': {'lib/nucleo/mapa.dart'},
   };
   final existentes = <String>{...grafo.keys, ...pruebasHumo};
 
@@ -142,20 +142,20 @@ void main() {
     });
 
     test(
-      'un cambio en el .g.dart (part) arrastra al host y a sus dependientes',
+      'un cambio en el archivo `part` arrastra al host y a sus dependientes',
       () {
         final g = <String, Set<String>>{
           ...grafo,
-          'test/nucleo/otro/db_uso_test.dart': {'lib/nucleo/db/database.dart'},
+          'test/nucleo/otro/mapa_uso_test.dart': {'lib/nucleo/mapa.dart'},
         };
         final r = seleccionar(
-          cambiados: ['lib/nucleo/db/database.g.dart'],
+          cambiados: ['lib/nucleo/mapa_google.dart'],
           grafo: g,
-          existentes: {...existentes, 'test/nucleo/otro/db_uso_test.dart'},
+          existentes: {...existentes, 'test/nucleo/otro/mapa_uso_test.dart'},
           fuentes: const {},
         );
-        // lib/nucleo/db/ es zona crítica: corre todo.
-        expect(r.todo, isTrue);
+        expect(r.todo, isFalse);
+        expect(r.pruebas, contains('test/nucleo/otro/mapa_uso_test.dart'));
       },
     );
   });
@@ -266,6 +266,25 @@ void main() {
       expect(r.notas.single, contains('app_es.arb'));
     });
 
+    test('un .arb corre las pruebas de textos, que lo leen del disco', () {
+      const otra = 'test/nucleo/l10n/sin_textos_en_duro_test.dart';
+      final r = seleccionar(
+        cambiados: [
+          'lib/l10n/app_es.arb',
+          'lib/l10n/app_localizations.dart',
+          'lib/l10n/app_localizations_es.dart',
+        ],
+        grafo: grafoGoldens,
+        existentes: {...existentesG, otra},
+        fuentes: fuentes,
+      );
+      expect(r.todo, isFalse);
+      expect(
+        r.pruebas,
+        containsAll([otra, 'test/nucleo/l10n/redaccion_neutra_test.dart']),
+      );
+    });
+
     test('un .arb sin regenerar el código corre todo', () {
       final r = sel(['lib/l10n/app_es.arb']);
       expect(r.todo, isTrue);
@@ -279,8 +298,6 @@ void main() {
       'pubspec.yaml': 'dependencias',
       'analysis_options.yaml': 'lints',
       'config/algo.json': 'config/',
-      'lib/nucleo/db/database.dart': 'esquema',
-      'lib/nucleo/db/tablas/orden.dart': 'esquema',
       '.github/workflows/ci.yml': 'CI',
       'bin/verify': 'scripts',
       'tool/tests_afectados.dart': 'selector',
@@ -313,6 +330,63 @@ void main() {
       );
       expect(r.todo, isTrue);
       expect(r.motivo, contains('humo'));
+    });
+  });
+
+  group('raíces de app', () {
+    // app_cliente monta dos pantallas; una prueba de shell monta la app y
+    // otra prueba cubre cada pantalla. El mapa es un widget de la pantalla A.
+    final g = <String, Set<String>>{
+      'lib/nucleo/ui/mapa.dart': <String>{},
+      'lib/nucleo/ui/perfil.dart': <String>{},
+      'lib/cliente/a/pantalla_a.dart': {'lib/nucleo/ui/mapa.dart'},
+      'lib/cliente/b/pantalla_b.dart': {'lib/nucleo/ui/perfil.dart'},
+      'lib/cliente/app/app_cliente.dart': {
+        'lib/cliente/a/pantalla_a.dart',
+        'lib/cliente/b/pantalla_b.dart',
+        'lib/nucleo/ui/perfil.dart',
+      },
+      'test/cliente/a/pantalla_a_test.dart': {'lib/cliente/a/pantalla_a.dart'},
+      'test/cliente/b/pantalla_b_test.dart': {'lib/cliente/b/pantalla_b.dart'},
+      'test/cliente/shell_test.dart': {'lib/cliente/app/app_cliente.dart'},
+    };
+    final ex = <String>{...g.keys, ...pruebasHumo};
+    Seleccion de(String ruta) => seleccionar(
+      cambiados: [ruta],
+      grafo: g,
+      existentes: ex,
+      fuentes: const {},
+    );
+
+    test(
+      'un widget a dos saltos de la raíz no arrastra las pruebas de app',
+      () {
+        final r = de('lib/nucleo/ui/mapa.dart');
+        expect(r.pruebas, contains('test/cliente/a/pantalla_a_test.dart'));
+        expect(r.pruebas, isNot(contains('test/cliente/shell_test.dart')));
+        expect(
+          r.pruebas,
+          isNot(contains('test/cliente/b/pantalla_b_test.dart')),
+        );
+      },
+    );
+
+    test('lo que la raíz importa directamente sí corre las pruebas de app', () {
+      final r = de('lib/cliente/a/pantalla_a.dart');
+      expect(r.pruebas, contains('test/cliente/shell_test.dart'));
+      expect(r.pruebas, contains('test/cliente/a/pantalla_a_test.dart'));
+    });
+
+    test('un salto directo a la raíz gana aunque haya otro camino largo', () {
+      final r = de('lib/nucleo/ui/perfil.dart');
+      expect(r.pruebas, contains('test/cliente/shell_test.dart'));
+      expect(r.pruebas, contains('test/cliente/b/pantalla_b_test.dart'));
+    });
+
+    test('un cambio en la propia raíz corre las pruebas de app', () {
+      final r = de('lib/cliente/app/app_cliente.dart');
+      expect(r.pruebas, contains('test/cliente/shell_test.dart'));
+      expect(r.pruebas, isNot(contains('test/cliente/a/pantalla_a_test.dart')));
     });
   });
 
@@ -367,6 +441,61 @@ import 'stub.dart'
       for (final r in enDisco) r: File('${raiz.path}/$r').readAsStringSync(),
     };
 
+    Seleccion enReal(String ruta) => seleccionar(
+      cambiados: [ruta],
+      grafo: real,
+      existentes: enDisco,
+      fuentes: fuentesReales,
+    );
+
+    test('el mapa no corre pruebas de app completa ni de cuenta', () {
+      final r = enReal('lib/nucleo/marketplace/ui/mapa_con_hoja_campo.dart');
+      expect(r.todo, isFalse);
+      expect(
+        r.pruebas,
+        containsAll([
+          'test/nucleo/ui/mapa_con_hoja_campo_test.dart',
+          'test/cliente/propiedades/propiedades_pantalla_test.dart',
+        ]),
+      );
+      expect(
+        r.pruebas,
+        isNot(contains('test/cliente/shell_cliente_test.dart')),
+      );
+      expect(
+        r.pruebas,
+        isNot(contains('test/operador/shell_operador_test.dart')),
+      );
+      expect(
+        r.pruebas,
+        isNot(contains('test/cliente/acceso/flujo_acceso_test.dart')),
+      );
+      expect(r.pruebas.any((p) => p.contains('perfil')), isFalse);
+      // El tope descuenta el humo (era 15 con un humo de 2 pruebas): lo que
+      // se acota es lo que arrastra el mapa, no las que corren siempre.
+      // 14: suma areas_seguras_mapa_test.dart, prueba legítima del mapa de
+      // solicitudes del operador (las demás áreas seguras viven aparte).
+      // 15: suma mapa_en_espera_test.dart, prueba del mapa en espera del
+      // operador; sigue sin entrar ninguna prueba de app completa ni de cuenta.
+      expect(r.pruebas.length, lessThan(15 + pruebasHumo.length));
+    });
+
+    test('el perfil no corre las pruebas del mapa', () {
+      final r = enReal(
+        'lib/nucleo/cuenta/presentation/secciones_cuenta_perfil.dart',
+      );
+      expect(r.todo, isFalse);
+      expect(r.pruebas, contains('test/nucleo/ui/perfil_ux_test.dart'));
+      expect(r.pruebas.any((p) => p.contains('mapa')), isFalse);
+      expect(
+        r.pruebas,
+        isNot(contains('test/cliente/shell_cliente_test.dart')),
+      );
+      // El tope descuenta el humo (era 15 con un humo de 2 pruebas): lo que
+      // se acota es lo que arrastra el perfil, no las que corren siempre.
+      expect(r.pruebas.length, lessThan(13 + pruebasHumo.length));
+    });
+
     test('todas las pruebas de humo existen', () {
       for (final p in pruebasHumo) {
         expect(File('${raiz.path}/$p').existsSync(), isTrue, reason: p);
@@ -375,9 +504,7 @@ import 'stub.dart'
 
     test('un cambio en el repositorio de contratos selecciona sus pruebas', () {
       final r = seleccionar(
-        cambiados: [
-          'lib/nucleo/marketplace/proveedor/contratos/data/contratos_red.dart',
-        ],
+        cambiados: ['lib/operador/contratos/data/contratos_red.dart'],
         grafo: real,
         existentes: enDisco,
         fuentes: fuentesReales,
@@ -385,11 +512,25 @@ import 'stub.dart'
       expect(r.todo, isFalse);
       expect(
         r.pruebas,
-        contains(
-          'test/nucleo/marketplace/proveedor/contratos/contratos_red_test.dart',
-        ),
+        contains('test/operador/contratos/contratos_red_test.dart'),
       );
       expect(r.pruebas, containsAll(pruebasHumo));
+    });
+
+    test('todas las pruebas de test/arquitectura/ están en el humo', () {
+      final deArquitectura = Directory('${raiz.path}/test/arquitectura')
+          .listSync()
+          .whereType<File>()
+          .map((f) => f.path.substring(raiz.path.length + 1))
+          .where((p) => p.endsWith('_test.dart'));
+      expect(pruebasHumo, containsAll(deArquitectura));
+    });
+
+    test('la redacción de los textos está en el humo', () {
+      expect(
+        pruebasHumo,
+        contains('test/nucleo/l10n/redaccion_neutra_test.dart'),
+      );
     });
   });
 }

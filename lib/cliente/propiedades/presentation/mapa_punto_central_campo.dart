@@ -1,0 +1,101 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
+import 'package:google_maps_flutter/google_maps_flutter.dart' as gm;
+
+import 'package:agroya/l10n/app_localizations.dart';
+import 'package:agroya/nucleo/ui/colores_campo.dart';
+import 'package:agroya/nucleo/ui/paleta_campo.dart';
+import 'package:agroya/nucleo/marketplace/dominio/dominio.dart';
+import 'package:agroya/nucleo/marketplace/ui/configuracion_mapa.dart';
+import 'package:agroya/nucleo/marketplace/ui/mapa_google_campo.dart';
+import 'package:agroya/nucleo/marketplace/ui/mapa_no_disponible_campo.dart';
+
+part 'package:agroya/cliente/propiedades/presentation/mapa_punto_central_campo_google.dart';
+
+/// Mapa para ubicar un lugar con un punto: la persona toca el mapa y ahí
+/// queda el marcador naranja de marca (`ColoresCampo.naranjaMarca`); tocar
+/// otro lugar lo mueve. Cada toque informa el punto por [alMarcar] y el
+/// marcador se dibuja en [marcado] (sin él, no hay marcador); con [alMarcar]
+/// nulo el mapa solo muestra el punto (miniatura).
+///
+/// Con el lector de pantalla, que no puede tocar un lugar exacto, el mapa
+/// ofrece la acción «Marcar el centro del mapa»: la persona mueve el mapa
+/// hasta dejar el centro donde quiere y lo marca. [alMover] informa el
+/// centro de la cámara en cada movimiento (el buscador y el zoom lo mueven).
+///
+/// Se dibuja sobre Google Maps; sin Google Maps (sin clave, fuera de
+/// Android e iOS, en pruebas) muestra la tarjeta «Mapa no disponible».
+///
+/// No pide la ubicación del dispositivo ni guarda posiciones: abre en
+/// [inicial] y solo informa lo que la persona eligió. Si en su
+/// `AmbitoMapaCampo` se tocó «Usar mi ubicación», dibuja el punto «estás
+/// aquí» y centra el mapa ahí, pero nunca marca el punto por ella: lo marca
+/// la persona al tocar.
+class MapaPuntoCentralCampo extends StatefulWidget {
+  const MapaPuntoCentralCampo({
+    required this.inicial,
+    required this.etiqueta,
+    this.alMover,
+    this.marcado,
+    this.alMarcar,
+    this.zoomInicial = 12,
+    super.key,
+  });
+
+  /// Dónde abre el mapa.
+  final GeoPunto inicial;
+
+  /// El centro de la cámara tras cada movimiento.
+  final ValueChanged<GeoPunto>? alMover;
+
+  /// El punto elegido, donde va el marcador; `null` si aún no hay.
+  final GeoPunto? marcado;
+
+  /// La persona marcó un punto: tocó el mapa o marcó su centro.
+  final ValueChanged<GeoPunto>? alMarcar;
+
+  /// Descripción del mapa para el lector de pantalla.
+  final String etiqueta;
+  final double zoomInicial;
+
+  /// Alto del marcador.
+  static const double altoPin = 44;
+
+  @override
+  State<MapaPuntoCentralCampo> createState() => _MapaPuntoCentralCampoState();
+}
+
+class _MapaPuntoCentralCampoState extends State<MapaPuntoCentralCampo> {
+  /// El centro de la cámara, para «Marcar el centro del mapa».
+  late GeoPunto _centro = widget.inicial;
+
+  void _alMover(GeoPunto centro) {
+    _centro = centro;
+    widget.alMover?.call(centro);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!ConfiguracionMapa.usaGoogle()) return const MapaNoDisponibleCampo();
+    final l10n = AppLocalizations.of(context);
+    final alMarcar = widget.alMarcar;
+    return Semantics(
+      container: true,
+      label: widget.etiqueta,
+      customSemanticsActions: {
+        if (alMarcar != null)
+          CustomSemanticsAction(label: l10n.mapaMarcarCentro): () =>
+              alMarcar(_centro),
+      },
+      child: ClipRect(
+        child: _MapaPuntoCentralGoogle(
+          inicial: widget.inicial,
+          zoomInicial: widget.zoomInicial,
+          alMover: _alMover,
+          marcado: widget.marcado,
+          alMarcar: alMarcar,
+        ),
+      ),
+    );
+  }
+}

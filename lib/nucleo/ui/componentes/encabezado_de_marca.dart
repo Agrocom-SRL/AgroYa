@@ -4,7 +4,6 @@ import '../../../l10n/app_localizations.dart';
 import '../paleta_campo.dart';
 import '../sobre_foto_campo.dart';
 import '../tokens_campo.dart';
-import 'icono_agrocom.dart';
 import 'logo_agroya.dart';
 
 /// Para quién es la app que se está viendo. El flavor lo fija y no hay
@@ -104,8 +103,13 @@ class EncabezadoDeMarca extends StatelessWidget {
     this.compacto = false,
     this.sobreFoto = false,
     this.conLogo = false,
+    this.reducido = false,
     super.key,
   });
+
+  /// Solo el símbolo y el distintivo, sin el nombre: para cuando falta alto
+  /// (texto ampliado al 200 %).
+  final bool reducido;
 
   final RolApp rol;
   final bool compacto;
@@ -121,6 +125,27 @@ class EncabezadoDeMarca extends StatelessWidget {
     final paleta = context.paleta;
     final texto = Theme.of(context).textTheme;
     final colorTexto = sobreFoto ? SobreFotoCampo.texto : paleta.texto;
+    if (reducido) {
+      return Semantics(
+        container: true,
+        header: true,
+        label: rol.etiquetaSemantica(l10n),
+        excludeSemantics: true,
+        child: Row(
+          children: [
+            SimboloAgroYa(
+              key: const Key('marca-logo'),
+              alto: ObjetivoTactilCampo.minimo / 1.5,
+              sobreOscuro: sobreFoto,
+            ),
+            const SizedBox(width: EspaciadoCampo.s),
+            Flexible(
+              child: DistintivoRol(rol: rol, sobreFoto: sobreFoto),
+            ),
+          ],
+        ),
+      );
+    }
     final medida = compacto
         ? ObjetivoTactilCampo.minimo
         : ObjetivoTactilCampo.campo;

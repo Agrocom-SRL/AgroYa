@@ -3,11 +3,13 @@
 
 import 'package:agroya/cliente/acceso/data/acceso_demo.dart';
 import 'package:agroya/cliente/acceso/presentation/splash_pantalla.dart';
-import 'package:agroya/cliente/app_cliente.dart';
+import 'package:agroya/cliente/app/app_cliente.dart';
+import 'package:agroya/nucleo/auth/presentation/pagina_acceso.dart';
 import 'package:agroya/nucleo/ui/componentes/componentes_campo.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../nucleo/auth/cuenta/ayudas_verificacion.dart';
 import '../../nucleo/marketplace/ayudas_prueba.dart';
 import '../dobles_cliente.dart';
 
@@ -81,7 +83,8 @@ void main() {
 
       await tester.tap(find.byKey(const Key('onboarding-continuar')));
       await tester.pumpAndSettle();
-      expect(find.text('Crea tu cuenta'), findsOneWidget);
+      // El registro empieza por el celular (ADR 0071).
+      expect(find.text('¿Cuál es tu celular?'), findsOneWidget);
     },
   );
 
@@ -98,14 +101,18 @@ void main() {
     prepararTelefono(tester);
     await _abrir(tester, nota: 'Nota de entorno');
     await _saltarPresentacion(tester);
-    expect(find.text('Nota de entorno'), findsOneWidget);
+    // El ingreso no muestra notas de entorno (servidor ni versión).
+    expect(find.text('Nota de entorno'), findsNothing);
 
     await tester.tap(find.byKey(const Key('login-ingresar')));
     await tester.pumpAndSettle();
     expect(find.text('Escribe tu usuario o teléfono'), findsOneWidget);
     expect(find.text('Escribe tu contraseña'), findsOneWidget);
 
-    await tester.enterText(find.bySemanticsLabel('Usuario'), 'ana finca');
+    await tester.enterText(
+      find.bySemanticsLabel('Usuario o celular'),
+      'ana finca',
+    );
     await tester.pumpAndSettle();
     // Al ingresar se acepta usuario o teléfono y decide el servidor: el
     // formato del usuario solo se exige al registrarse.
@@ -115,7 +122,10 @@ void main() {
     );
     expect(find.text('Escribe tu usuario o teléfono'), findsNothing);
 
-    await tester.enterText(find.bySemanticsLabel('Usuario'), 'ana.finca');
+    await tester.enterText(
+      find.bySemanticsLabel('Usuario o celular'),
+      'ana.finca',
+    );
     await tester.enterText(find.bySemanticsLabel('Contraseña'), 'segura123');
     await tester.tap(find.byKey(const Key('login-ingresar')));
     await tester.pumpAndSettle();
@@ -132,7 +142,10 @@ void main() {
     await _abrir(tester);
     await _saltarPresentacion(tester);
 
-    await tester.enterText(find.bySemanticsLabel('Usuario'), 'ana.finca');
+    await tester.enterText(
+      find.bySemanticsLabel('Usuario o celular'),
+      'ana.finca',
+    );
     await tester.enterText(
       find.bySemanticsLabel('Contraseña'),
       AccesoDemo.contrasenaIncorrecta,
@@ -144,7 +157,7 @@ void main() {
 
     // Al corregir, el aviso se retira.
     await tester.enterText(
-      find.bySemanticsLabel('Usuario'),
+      find.bySemanticsLabel('Usuario o celular'),
       AccesoDemo.usuarioSinConexion,
     );
     await tester.pumpAndSettle();
@@ -165,32 +178,48 @@ void main() {
 
     await tester.tap(find.byKey(const Key('login-crear-cuenta')));
     await tester.pumpAndSettle();
-    expect(find.text('Crea tu cuenta'), findsOneWidget);
+    expect(find.text('¿Cuál es tu celular?'), findsOneWidget);
 
     // Volver regresa al ingreso sin apilar rutas.
-    await tester.tap(find.byKey(const Key('registro-volver')));
+    await tester.tap(find.byKey(const Key('verificacion-cerrar')));
     await tester.pumpAndSettle();
     expect(find.text('Ingresa a tu cuenta'), findsOneWidget);
     await tester.tap(find.byKey(const Key('login-crear-cuenta')));
     await tester.pumpAndSettle();
+    await verificarCelularEnRegistro(tester);
 
     await tester.enterText(
       find.bySemanticsLabel('Nombre completo'),
       'Ana Roca',
     );
-    await tester.enterText(find.bySemanticsLabel('Teléfono'), '77123456');
     await tester.enterText(
       find.bySemanticsLabel('Usuario'),
       AccesoDemo.usuarioOcupado,
     );
     await tester.enterText(find.bySemanticsLabel('Contraseña'), 'abc');
+    final continuar = find.byKey(const Key('registro-continuar'));
+    await tester.ensureVisible(continuar);
+    await tester.tap(continuar);
+    await tester.pumpAndSettle();
+    // «Continuar» con campos inválidos no avanza y los marca.
+    expect(find.text('Usa al menos 4 caracteres'), findsOneWidget);
+    expect(find.text('Escribe un correo de respaldo.'), findsOneWidget);
+    expect(find.byKey(const Key('registro-crear')), findsNothing);
+
+    await tester.enterText(find.bySemanticsLabel('Contraseña'), 'segura123');
+    await tester.enterText(
+      find.bySemanticsLabel('Correo de respaldo'),
+      'ana.roca@correo.bo',
+    );
+    await tester.ensureVisible(continuar);
+    await tester.tap(continuar);
+    await tester.pumpAndSettle();
+
+    // Sin las dos casillas no se envía nada.
     final crear = find.byKey(const Key('registro-crear'));
     await tester.ensureVisible(crear);
     await tester.tap(crear);
     await tester.pumpAndSettle();
-    expect(find.text('Usa al menos 4 caracteres'), findsOneWidget);
-    // Sin el correo de respaldo ni las dos casillas no se envía nada.
-    expect(find.text('Escribe un correo de respaldo.'), findsOneWidget);
     expect(
       find.text('Para usar AgroYa debes ser mayor de 18 años.'),
       findsOneWidget,
@@ -203,11 +232,6 @@ void main() {
       findsOneWidget,
     );
 
-    await tester.enterText(find.bySemanticsLabel('Contraseña'), 'segura123');
-    await tester.enterText(
-      find.bySemanticsLabel('Correo de respaldo'),
-      'ana.roca@correo.bo',
-    );
     for (final casilla in ['registro-mayor-de-edad', 'registro-acepta-legal']) {
       await tester.ensureVisible(find.byKey(Key(casilla)));
       await tester.tap(find.byKey(Key(casilla)));
@@ -216,19 +240,20 @@ void main() {
     await tester.ensureVisible(crear);
     await tester.tap(crear);
     await tester.pumpAndSettle();
+    // El error del usuario devuelve al paso 1, junto a su campo.
     expect(find.text('Ese usuario ya existe. Elige otro'), findsOneWidget);
     expect(find.text('Ana Roca'), findsOneWidget);
 
     await tester.enterText(find.bySemanticsLabel('Usuario'), 'ana.finca');
     await tester.pumpAndSettle();
     expect(find.text('Ese usuario ya existe. Elige otro'), findsNothing);
+    await tester.ensureVisible(continuar);
+    await tester.tap(continuar);
+    await tester.pumpAndSettle();
     await tester.ensureVisible(crear);
     await tester.tap(crear);
     await tester.pumpAndSettle();
-    // Con la cuenta creada se ofrece verificar el teléfono; es opcional.
-    expect(find.text('Verifica tu teléfono'), findsOneWidget);
-    await tester.tap(find.byKey(const Key('verificar-mas-tarde')));
-    await tester.pumpAndSettle();
+    // La cuenta nace con el celular ya verificado: entra directo.
     expect(find.text('Hola, Ana'), findsOneWidget);
   });
 
@@ -270,18 +295,32 @@ void main() {
     expect(find.text('Ingresa a tu cuenta'), findsOneWidget);
   });
 
-  testWidgets('en iPad horizontal el ingreso suma el panel de marca', (
-    tester,
-  ) async {
-    prepararIpad(tester);
-    await _abrir(tester);
-    await _saltarPresentacion(tester);
-    expect(
-      find.text('Fumigación con drones cuando la necesites'),
-      findsOneWidget,
-    );
-    expect(find.text('Ingresa a tu cuenta'), findsOneWidget);
-  });
+  testWidgets(
+    'en iPad horizontal el formulario de ingreso no supera el ancho máximo y '
+    'sigue mostrando la marca',
+    (tester) async {
+      prepararIpad(tester);
+      await _abrir(tester);
+      await _saltarPresentacion(tester);
+      expect(find.text('Ingresa a tu cuenta'), findsOneWidget);
+      expect(find.byType(EncabezadoDeMarca), findsOneWidget);
+      final ancho = tester
+          .getSize(find.byKey(const Key('login-usuario')))
+          .width;
+      expect(ancho, lessThanOrEqualTo(PaginaAcceso.anchoFormulario));
+      final centro = tester.getCenter(find.byKey(const Key('login-usuario')));
+      expect(
+        centro.dx,
+        closeTo(
+          tester.view.physicalSize.width / tester.view.devicePixelRatio / 2,
+          1,
+        ),
+      );
+      // La acción vive en la onda inferior, dentro del mismo ancho máximo.
+      final boton = tester.getRect(find.byKey(const Key('login-ingresar')));
+      expect(boton.right, lessThanOrEqualTo(centro.dx + ancho / 2 + 1));
+    },
+  );
 
   testWidgets('los controles del acceso miden al menos 48 px', (tester) async {
     prepararTelefono(tester);
@@ -304,7 +343,7 @@ void main() {
       );
     }
     expect(
-      tester.getSize(find.bySemanticsLabel('Usuario')).height,
+      tester.getSize(find.bySemanticsLabel('Usuario o celular')).height,
       greaterThanOrEqualTo(48),
     );
   });

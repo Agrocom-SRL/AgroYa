@@ -1,0 +1,87 @@
+name: Instalar Flutter
+description: >
+  Instala el SDK de Flutter con la versión de .fvmrc, sin subosito/flutter-action.
+  Esa action compuesta usa actions/cache sin SHA y la política sha_pinning_required
+  rechaza el job entero aunque el paso esté desactivado.
+inputs:
+  flutter-version-file:
+    description: Archivo JSON con la clave "flutter"
+    default: .fvmrc
+  cache:
+    description: "true o false: restaurar y guardar el SDK y ~/.pub-cache"
+    default: "true"
+runs:
+  using: composite
+  steps:
+    - name: Resolver versión y rutas
+      id: ruta
+      shell: bash
+      env:
+        ARCHIVO: ${{ inputs.flutter-version-file }}
+      run: |
+        set -euo pipefail
+        version=$(jq -r '.flutter' "$ARCHIVO")
+        if [ -z "$version" ] || [ "$version" = "null" ]; then
+          echo "::error::$ARCHIVO no define la clave flutter"; exit 1
+        fi
+        echo "version=$version" >> "$GITHUB_OUTPUT"
+        echo "base=$RUNNER_TOOL_CACHE/flutter-sdk/$version" >> "$GITHUB_OUTPUT"
+        echo "pub=$HOME/.pub-cache" >> "$GITHUB_OUTPUT"
+
+    - name: Restaurar caché de Flutter y pub
+      id: cache
+      if: inputs.cache == 'true'
+      uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
+      with:
+        path: |
+          ${{ steps.ruta.outputs.base }}
+          ${{ steps.ruta.outputs.pub }}
+        key: flutter-${{ runner.os }}-${{ runner.arch }}-${{ steps.ruta.outputs.version }}-${{ hashFiles('pubspec.lock') }}
+        restore-keys: |
+          flutter-${{ runner.os }}-${{ runner.arch }}-${{ steps.ruta.outputs.version }}-
+
+    - name: Descargar el SDK de Flutter
+      shell: bash
+      env:
+        VERSION: ${{ steps.ruta.outputs.version }}
+        BASE: ${{ steps.ruta.outputs.base }}
+      run: |
+        set -euo pipefail
+        if [ ! -x "$BASE/flutter/bin/flutter" ]; then
+          rm -rf "$BASE"
+          mkdir -p "$BASE"
+          url_base="https://storage.googleapis.com/flutter_infra_release/releases/stable"
+          if [ "$RUNNER_OS" = "macOS" ]; then
+            if [ "$RUNNER_ARCH" = "ARM64" ]; then arch="macos_arm64"; else arch="macos"; fi
+            curl --fail --silent --show-error --location --retry 3 \
+              -o "$RUNNER_TEMP/flutter.zip" "$url_base/macos/flutter_${arch}_${VERSION}-stable.zip"
+            unzip -q "$RUNNER_TEMP/flutter.zip" -d "$BASE"
+            rm -f "$RUNNER_TEMP/flutter.zip"
+          else
+            curl --fail --silent --show-error --location --retry 3 \
+              -o "$RUNNER_TEMP/flutter.tar.xz" "$url_base/linux/flutter_linux_${VERSION}-stable.tar.xz"
+            tar -xJf "$RUNNER_TEMP/flutter.tar.xz" -C "$BASE"
+            rm -f "$RUNNER_TEMP/flutter.tar.xz"
+          fi
+        fi
+
+    - name: Configurar el entorno de Flutter
+      shell: bash
+      env:
+        BASE: ${{ steps.ruta.outputs.base }}
+        PUB: ${{ steps.ruta.outputs.pub }}
+      run: |
+        set -euo pipefail
+        sdk="$BASE/flutter"
+        {
+          echo "$sdk/bin"
+          echo "$sdk/bin/cache/dart-sdk/bin"
+          echo "$PUB/bin"
+        } >> "$GITHUB_PATH"
+        {
+          echo "FLUTTER_ROOT=$sdk"
+          echo "PUB_CACHE=$PUB"
+        } >> "$GITHUB_ENV"
+        mkdir -p "$PUB"
+        export PATH="$sdk/bin:$PATH"
+        flutter --version

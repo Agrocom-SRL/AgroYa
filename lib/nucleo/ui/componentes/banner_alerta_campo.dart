@@ -30,7 +30,7 @@ class BannerAlertaCampo extends StatelessWidget {
             child: Text(
               texto,
               style: const TextStyle(
-                fontFamily: 'JetBrains Mono',
+                fontFamily: 'Manrope',
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
                 color: ColoresCampo.acentoAmbarTexto,
@@ -42,7 +42,7 @@ class BannerAlertaCampo extends StatelessWidget {
             Text(
               valor!,
               style: const TextStyle(
-                fontFamily: 'JetBrains Mono',
+                fontFamily: 'Manrope',
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
                 color: ColoresCampo.acentoAmbarTexto,

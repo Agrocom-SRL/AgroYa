@@ -1,11 +1,15 @@
 import 'package:agroya/cliente/propiedades/domain/propiedad.dart';
+import 'package:agroya/cliente/propiedades/presentation/nueva_propiedad_cubit.dart';
+import 'package:agroya/cliente/propiedades/presentation/mapa_punto_central_campo.dart';
 import 'package:agroya/cliente/solicitar/domain/solicitud_repositorio.dart';
 import 'package:agroya/cliente/solicitar/presentation/nueva_propiedad_pantalla.dart';
 import 'package:agroya/nucleo/marketplace/dominio/dominio.dart';
+import 'package:agroya/nucleo/ui/componentes/boton_primario_campo.dart';
 import 'package:agroya/nucleo/ui/componentes/fila_seleccionable_campo.dart';
 import 'package:agroya/nucleo/ui/componentes/miniatura_cultivo_campo.dart';
 import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'ayudas_propiedades.dart';
@@ -48,7 +52,11 @@ Future<List<PropiedadNueva?>> _abrir(
   return devueltas;
 }
 
-Future<void> _aDatos(WidgetTester tester) async {
+Future<void> _aDatos(
+  WidgetTester tester, {
+  GeoPunto punto = const GeoPunto(-17.2, -62.65),
+}) async {
+  await marcarPuntoPropiedad(tester, punto: punto);
   await tester.tap(find.byKey(const ValueKey('nueva-propiedad-usar-punto')));
   await tester.pumpAndSettle();
 }
@@ -56,25 +64,78 @@ Future<void> _aDatos(WidgetTester tester) async {
 Future<void> _completar(WidgetTester tester) async {
   await tester.enterText(_texto('propiedad-nombre'), 'El Palmar');
   await tester.enterText(_texto('propiedad-hectareas'), '420');
-  await tester.tap(find.byKey(const ValueKey('propiedad-cultivo')));
+  await tester.tap(_selectorCultivo);
   await tester.pumpAndSettle();
   await tester.tap(find.text('Soya').last);
   await tester.pumpAndSettle();
   await elegirUbicacionPropiedad(tester);
 }
 
+// Se toca la caja del selector y no su centro: con el rótulo largo la etiqueta
+// ocupa dos líneas y el centro del campo cae sobre ella.
+final _selectorCultivo = find.descendant(
+  of: find.byKey(const ValueKey('propiedad-cultivo')),
+  matching: find.byType(InkWell),
+);
+
 void main() {
+  testWidgets('tocar el mapa marca el punto en el cubit y lo mueve al tocar '
+      'otro lugar', (tester) async {
+    await _abrir(tester);
+    final cubit = BlocProvider.of<NuevaPropiedadCubit>(
+      tester.element(find.byKey(const ValueKey('nueva-propiedad-mapa'))),
+    );
+    expect(cubit.state.puntoMarcado, isFalse);
+    final mapa = find.byKey(const ValueKey('nueva-propiedad-mapa'));
+    await marcarPuntoPropiedad(tester);
+    final primero = cubit.state.ubicacion;
+    expect(cubit.state.puntoMarcado, isTrue);
+    expect(tester.widget<MapaPuntoCentralCampo>(mapa).marcado, isNotNull);
+    expect(find.byKey(const ValueKey('nueva-propiedad-coordenadas')), findsOne);
+    expect(
+      tester
+          .widget<BotonPrimarioCampo>(
+            find.byKey(const ValueKey('nueva-propiedad-usar-punto')),
+          )
+          .onPressed,
+      isNotNull,
+    );
+    await marcarPuntoPropiedad(tester, punto: const GeoPunto(-17.5, -62.9));
+    expect(cubit.state.ubicacion, isNot(primero));
+    expect(tester.widget<MapaPuntoCentralCampo>(mapa).marcado, isNotNull);
+  });
+
   testWidgets('paso 1: mapa completo con buscador, pin, zoom y la acción', (
     tester,
   ) async {
     await _abrir(tester);
     expect(find.text('Paso 1 de 2'), findsOneWidget);
     expect(find.text('Ubica tu propiedad'), findsOneWidget);
-    expect(find.byKey(const ValueKey('mapa-punto-central-pin')), findsOne);
-    expect(find.text('-17.2000, -62.6500'), findsOneWidget);
+    // Sin tocar el mapa no hay marcador ni coordenadas, y no se avanza.
+    expect(
+      tester
+          .widget<MapaPuntoCentralCampo>(
+            find.byKey(const ValueKey('nueva-propiedad-mapa')),
+          )
+          .marcado,
+      isNull,
+    );
+    expect(
+      find.byKey(const ValueKey('nueva-propiedad-coordenadas')),
+      findsNothing,
+    );
+    expect(
+      tester
+          .widget<BotonPrimarioCampo>(
+            find.byKey(const ValueKey('nueva-propiedad-usar-punto')),
+          )
+          .onPressed,
+      isNull,
+    );
     expect(
       find.text(
-        'Mueve el mapa hasta dejar el punto sobre la entrada del campo.',
+        'Toca el mapa sobre la entrada del campo para marcar tu propiedad. '
+        'Puedes tocar otro lugar para moverla.',
       ),
       findsOneWidget,
     );
@@ -92,25 +153,21 @@ void main() {
     expect(find.byKey(const ValueKey('propiedad-nombre')), findsNothing);
   });
 
-  testWidgets('mover el mapa cambia las coordenadas', (tester) async {
+  testWidgets('marcar otro punto cambia las coordenadas', (tester) async {
     await _abrir(tester);
-    await tester.drag(
-      find.byKey(const ValueKey('nueva-propiedad-mapa')),
-      const Offset(-120, 80),
-    );
+    await marcarPuntoPropiedad(tester);
+    expect(find.text('-17.2000, -62.6500'), findsOneWidget);
+    await marcarPuntoPropiedad(tester, punto: const GeoPunto(-17.5, -62.9));
     await tester.pumpAndSettle();
     expect(find.text('-17.2000, -62.6500'), findsNothing);
+    expect(find.text('-17.5000, -62.9000'), findsOneWidget);
   });
 
   testWidgets('paso 2 lleva la coordenada elegida y los campos', (
     tester,
   ) async {
     await _abrir(tester);
-    await tester.drag(
-      find.byKey(const ValueKey('nueva-propiedad-mapa')),
-      const Offset(-120, 80),
-    );
-    await tester.pumpAndSettle();
+    await marcarPuntoPropiedad(tester);
     final elegido = tester
         .widget<Text>(
           find.descendant(
@@ -130,6 +187,21 @@ void main() {
       findsOneWidget,
     );
     expect(find.byKey(const ValueKey('nueva-propiedad-miniatura')), findsOne);
+    // Sin mapa, las coordenadas van debajo de la tarjeta, no sobre su texto.
+    expect(
+      tester
+          .getTopLeft(
+            find.byKey(const ValueKey('nueva-propiedad-coordenadas-datos')),
+          )
+          .dy,
+      greaterThanOrEqualTo(
+        tester
+            .getBottomLeft(
+              find.byKey(const ValueKey('nueva-propiedad-miniatura')),
+            )
+            .dy,
+      ),
+    );
     expect(find.text('Cambiar ubicación'), findsOneWidget);
     expect(find.text('Departamento'), findsOneWidget);
     expect(find.text('Guardar propiedad'), findsOneWidget);
@@ -152,12 +224,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Paso 1 de 2'), findsOneWidget);
     expect(find.byKey(const ValueKey('propiedad-nombre')), findsNothing);
-    await tester.drag(
-      find.byKey(const ValueKey('nueva-propiedad-mapa')),
-      const Offset(-100, 50),
-    );
-    await tester.pumpAndSettle();
-    await _aDatos(tester);
+    await _aDatos(tester, punto: const GeoPunto(-17.5, -62.9));
     await tester.drag(find.byType(ListView), const Offset(0, 2000));
     await tester.pumpAndSettle();
     expect(
@@ -226,7 +293,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Escribe el nombre de la propiedad.'), findsOneWidget);
     expect(find.text('Escribe las hectáreas.'), findsOneWidget);
-    expect(find.text('Elige el cultivo.'), findsOneWidget);
+    expect(find.text('Elige el cultivo, pasto o potrero.'), findsOneWidget);
     expect(devueltas, isEmpty);
     // Completar un campo quita su marca.
     await tester.enterText(_texto('propiedad-nombre'), 'El Palmar');
@@ -238,18 +305,13 @@ void main() {
       'coordenada', (tester) async {
     final repo = PropiedadesControladas();
     final devueltas = await _abrir(tester, repo: repo, guardando: true);
-    await tester.drag(
-      find.byKey(const ValueKey('nueva-propiedad-mapa')),
-      const Offset(-120, 80),
-    );
-    await tester.pumpAndSettle();
-    await _aDatos(tester);
+    await _aDatos(tester, punto: const GeoPunto(-17.5, -62.9));
     await _completar(tester);
     await tester.tap(find.byKey(const ValueKey('propiedad-guardar')));
     await tester.pumpAndSettle();
     final guardada = repo.guardadas.single;
     expect(guardada.lote.nombre, 'El Palmar');
-    expect(guardada.lote.poligono.single.latitud, isNot(-17.2));
+    expect(guardada.lote.poligono.single, const GeoPunto(-17.5, -62.9));
     expect(devueltas.single!.lote.poligono, guardada.lote.poligono);
   });
 
@@ -276,7 +338,6 @@ void main() {
       find.byKey(const ValueKey('opcion-TipoTerreno.muchosObstaculos')),
     );
     await tester.pump();
-    await tester.enterText(_texto('propiedad-distancia'), '12');
     // Bajo el buscador y el mapa, «Cómo se llega» queda más abajo.
     await tester.dragUntilVisible(
       _texto('propiedad-accesos'),
@@ -293,9 +354,10 @@ void main() {
     expect(r.lote.nombre, 'El Palmar');
     expect(r.lote.hectareas, Decimal.fromInt(420));
     expect(r.lote.cultivo, 'Soya');
-    expect(r.lote.poligono, [const GeoPunto(-17.2, -62.65)]);
+    // El punto es el que se tocó, en el centro del mapa.
+    expect(r.lote.poligono.single.latitud, closeTo(-17.2, 0.01));
+    expect(r.lote.poligono.single.longitud, closeTo(-62.65, 0.01));
     expect(r.tipoTerreno, TipoTerreno.muchosObstaculos);
-    expect(r.distanciaKm, Decimal.fromInt(12));
     expect(r.accesos, 'Tranca norte');
     expect(r.lote.lugar.departamentoCodigo, '07');
     expect(r.lote.lugar.provinciaCodigo, '0711');
@@ -329,7 +391,7 @@ void main() {
     expect(find.text('Ya tienes una propiedad así.'), findsOneWidget);
   });
 
-  testWidgets('el buscador de lugares centra el mapa en San Matías', (
+  testWidgets('el buscador de lugares propone San Matías y no marca el punto', (
     tester,
   ) async {
     await _abrir(tester);
@@ -347,7 +409,11 @@ void main() {
     expect(fila, findsOneWidget);
     await tester.tap(fila);
     await tester.pumpAndSettle();
-    expect(find.text('-16.3597, -58.4004'), findsOneWidget);
+    // El buscador solo centra el mapa: el punto lo marca la persona.
+    expect(
+      find.byKey(const ValueKey('nueva-propiedad-coordenadas')),
+      findsNothing,
+    );
   });
 
   testWidgets('el mapa tiene acercar y alejar de 48', (tester) async {
@@ -365,14 +431,18 @@ void main() {
   ) async {
     await _abrir(tester);
     await _aDatos(tester);
-    await tester.tap(find.byKey(const ValueKey('propiedad-cultivo')));
+    await tester.tap(_selectorCultivo);
     await tester.pumpAndSettle();
-    expect(find.byType(FilaSeleccionableCampo), findsNWidgets(7));
-    expect(find.byType(MiniaturaCultivoCampo), findsNWidgets(7));
-    // Sin foto propia (Girasol, Sorgo, Arroz, Caña) va el ícono.
+    expect(find.byType(FilaSeleccionableCampo), findsNWidgets(9));
+    expect(find.byType(MiniaturaCultivoCampo), findsNWidgets(9));
+    // Dos secciones: cultivos y pastos y potreros.
+    expect(find.text('Cultivos'), findsOneWidget);
+    expect(find.text('Pastos y potreros'), findsOneWidget);
+    // Sin foto propia (Girasol, Sorgo, Arroz, Caña, Pasto, Potrero) va el
+    // ícono.
     expect(
       find.byKey(const ValueKey('miniatura-cultivo-icono')),
-      findsNWidgets(4),
+      findsNWidgets(6),
     );
     await tester.tap(find.text('Soya').last);
     await tester.pumpAndSettle();

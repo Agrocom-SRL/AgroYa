@@ -61,6 +61,7 @@ Future<void> _abrir(
 }
 
 Future<void> _aDatos(WidgetTester tester) async {
+  await marcarPuntoPropiedad(tester);
   await tester.tap(find.byKey(const ValueKey('nueva-propiedad-usar-punto')));
   await asentarPropiedades(tester);
 }
@@ -71,7 +72,7 @@ Finder _campo(String clave) => find.descendant(
 );
 
 /// Lleva el formulario hasta el bloque de la ubicación (departamento,
-/// provincia, municipio y comunidad).
+/// provincia y municipio).
 Future<void> _aUbicacion(
   WidgetTester tester, {
   String clave = 'propiedad-departamento',
@@ -83,6 +84,13 @@ Future<void> _aUbicacion(
 Future<void> _comparar(String nombre) => expectLater(
   find.byType(MaterialApp),
   matchesGoldenFile('goldens/$nombre.png'),
+);
+
+// Se toca la caja del selector y no su centro: con el rótulo largo la etiqueta
+// ocupa dos líneas y el centro del campo cae sobre ella.
+final _selectorCultivo = find.descendant(
+  of: find.byKey(const ValueKey('propiedad-cultivo')),
+  matching: find.byType(InkWell),
 );
 
 void main() {
@@ -149,7 +157,7 @@ void main() {
     await _abrir(tester, datos: true);
     await tester.enterText(_campo('propiedad-nombre'), 'El Palmar');
     await tester.enterText(_campo('propiedad-hectareas'), '420');
-    await tester.tap(find.byKey(const ValueKey('propiedad-cultivo')));
+    await tester.tap(_selectorCultivo);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Soya').last);
     await tester.pumpAndSettle();
@@ -162,13 +170,13 @@ void main() {
   testWidgets('paso 2 eligiendo el cultivo', skip: saltar, (tester) async {
     await _abrir(tester, datos: true);
     await precargarFotos(tester);
-    await tester.tap(find.byKey(const ValueKey('propiedad-cultivo')));
+    await tester.tap(_selectorCultivo);
     await asentarPropiedades(tester);
     await _comparar('nueva_propiedad_paso2_cultivos_claro_360');
   });
 
-  // La ubicación (departamento y provincia obligatorios; municipio y
-  // comunidad libres), en claro y oscuro, teléfono pequeño y grande.
+  // La ubicación (departamento y provincia obligatorios; municipio
+  // libre), en claro y oscuro, teléfono pequeño y grande.
   for (final (nombre, tamano, escala, modo) in variantes) {
     testWidgets('paso 2, ubicación elegida, $nombre', skip: saltar, (
       tester,
@@ -186,11 +194,6 @@ void main() {
         find.byKey(const ValueKey('propiedad-municipio')),
       );
       await tester.enterText(_campo('propiedad-municipio'), 'Cuatro Cañadas');
-      await llevarAPropiedades(
-        tester,
-        find.byKey(const ValueKey('propiedad-comunidad')),
-      );
-      await tester.enterText(_campo('propiedad-comunidad'), 'Los Álamos');
       FocusManager.instance.primaryFocus?.unfocus();
       await _aUbicacion(tester);
       await _comparar('nueva_propiedad_ubicacion_$nombre');
@@ -203,7 +206,7 @@ void main() {
     await _abrir(tester, datos: true);
     await tester.enterText(_campo('propiedad-nombre'), 'El Palmar');
     await tester.enterText(_campo('propiedad-hectareas'), '420');
-    await tester.tap(find.byKey(const ValueKey('propiedad-cultivo')));
+    await tester.tap(_selectorCultivo);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Soya').last);
     await tester.pumpAndSettle();

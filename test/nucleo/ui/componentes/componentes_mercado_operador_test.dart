@@ -6,12 +6,11 @@
 import 'package:agroya/l10n/app_localizations.dart';
 import 'package:agroya/nucleo/flavor.dart';
 import 'package:agroya/nucleo/marketplace/dominio/dominio.dart';
-import 'package:agroya/nucleo/marketplace/proveedor/negociacion/domain/negociacion.dart';
-import 'package:agroya/nucleo/marketplace/proveedor/negociacion/presentation/mapa_solicitudes.dart';
+import 'package:agroya/operador/negociacion/domain/negociacion.dart';
+import 'package:agroya/operador/negociacion/presentation/mapa_solicitudes.dart';
 import 'package:agroya/nucleo/marketplace/ui/aviso_solicitudes_ocultas_campo.dart';
 import 'package:agroya/nucleo/marketplace/ui/mapa_con_hoja_campo.dart';
 import 'package:agroya/nucleo/marketplace/ui/mapa_expandible_campo.dart';
-import 'package:agroya/nucleo/marketplace/ui/mapa_lote.dart';
 import 'package:agroya/nucleo/ui/tokens_campo.dart';
 import 'package:decimal/decimal.dart';
 import 'package:agroya/nucleo/marketplace/ui/pastilla_cola_oferta.dart';
@@ -270,8 +269,6 @@ void main() {
 
   testWidgets('un pin urgente va en ámbar con su signo; uno abierto, en '
       'verde', (tester) async {
-    ConfiguracionMapa.teselas = false;
-    addTearDown(() => ConfiguracionMapa.teselas = true);
     SolicitudAbierta solicitud(int id, {bool urgente = false}) =>
         SolicitudAbierta(
           id: id,
@@ -285,32 +282,20 @@ void main() {
     final abierta = solicitud(2);
     expect(pideAtencion(urgente, DateTime(2026, 11, 24)), isTrue);
     expect(pideAtencion(abierta, DateTime(2026, 11, 24)), isFalse);
-    await tester.pumpWidget(
-      _app(
-        SizedBox(
-          height: 400,
-          child: MapaSolicitudes(
-            solicitudes: [urgente, abierta],
-            ahora: DateTime(2026, 11, 24),
-            alSeleccionar: (_) {},
-          ),
-        ),
-      ),
+    await tester.pumpWidget(_app(const SizedBox()));
+    final paleta = _paleta(tester, find.byType(SizedBox).last);
+    PinSolicitudGoogle pin(SolicitudAbierta s) => PinSolicitudGoogle.de(
+      s,
+      paleta: paleta,
+      activo: false,
+      escala: 1,
+      hoy: venceHoy(s, DateTime(2026, 11, 24)),
+      atencion: pideAtencion(s, DateTime(2026, 11, 24)),
     );
-    final paleta = _paleta(tester, find.byType(MapaSolicitudes));
-    Color? fondo(int id) =>
-        (tester.widget<DecoratedBox>(find.byKey(ValueKey('pin-$id'))).decoration
-                as BoxDecoration)
-            .color;
-    expect(fondo(1), paleta.ambar);
-    expect(fondo(2), paleta.acento);
-    expect(
-      find.descendant(
-        of: find.byKey(const ValueKey('pin-1')),
-        matching: find.byIcon(Icons.priority_high_rounded),
-      ),
-      findsOneWidget,
-    );
+    expect(pin(urgente).fondo, paleta.ambar);
+    expect(pin(abierta).fondo, paleta.acento);
+    expect(pin(urgente).icono, Icons.priority_high_rounded);
+    expect(pin(abierta).icono, isNull);
   });
 
   group('AvisoSolicitudesOcultasCampo', () {

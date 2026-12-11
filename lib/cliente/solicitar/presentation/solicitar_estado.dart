@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 
 import '../../../nucleo/marketplace/dominio/dominio.dart';
 import '../../../nucleo/ui/componentes/fecha_en_cuadros.dart';
+import '../../cultivos/domain/cultivo_sugerido.dart';
 import '../../contactos/domain/contacto.dart';
 import '../../cuenta/domain/cuenta_repositorio.dart' show EstadoCuentaCliente;
 import '../../solicitudes/domain/solicitud.dart';
@@ -51,7 +52,6 @@ class SolicitarEstado {
     this.loteGuardado,
     this.loteNuevo,
     this.tipoTerreno = TipoTerreno.limpio,
-    this.distanciaTexto = '',
     this.hectareasTexto = '',
     this.cultivo,
     this.productosElegidos = const [],
@@ -70,6 +70,7 @@ class SolicitarEstado {
     this.enviando = false,
     this.falloEnvio,
     this.mensajeRechazo,
+    this.cuentaEnEspera = false,
     this.solicitud,
     this.contactos = const [],
     this.contactoId,
@@ -83,7 +84,7 @@ class SolicitarEstado {
 
   /// Los productos que se pueden marcar, por presentación.
   final Map<TipoProducto, List<String>> catalogoProductos;
-  final List<String> cultivos;
+  final List<CultivoSugerido> cultivos;
 
   /// Fechas que se pueden elegir, de mañana a la anticipación máxima.
   final List<DateTime> fechas;
@@ -102,9 +103,6 @@ class SolicitarEstado {
   final Lote? loteNuevo;
 
   final TipoTerreno tipoTerreno;
-
-  /// Distancia en km desde la hacienda hasta el terreno, tal cual se escribió.
-  final String distanciaTexto;
 
   /// Lo que hay escrito en el campo de hectáreas, tal cual.
   final String hectareasTexto;
@@ -179,6 +177,9 @@ class SolicitarEstado {
   /// Lo que dijo el servidor cuando rechazó la solicitud.
   final String? mensajeRechazo;
 
+  /// Con `falloEnvio` cuentaNoAprobada: el servidor dijo `cuenta_en_espera`.
+  final bool cuentaEnEspera;
+
   /// La solicitud publicada; con valor, el flujo terminó.
   final Solicitud? solicitud;
 
@@ -209,19 +210,6 @@ class SolicitarEstado {
     ModoLote.guardado => loteGuardado?.hectareas,
     ModoLote.nueva => loteNuevo?.hectareas,
   };
-
-  /// Distancia desde la hacienda en km; `null` si está vacía o no sirve (es
-  /// un dato opcional).
-  Decimal? get distanciaKm {
-    final limpio = distanciaTexto.trim().replaceAll(',', '.');
-    if (limpio.isEmpty) return null;
-    final valor = Decimal.tryParse(limpio);
-    return valor == null || valor < Decimal.zero ? null : valor;
-  }
-
-  /// Lo escrito en la distancia no es un número válido.
-  bool get errorDistancia =>
-      distanciaTexto.trim().isNotEmpty && distanciaKm == null;
 
   ErrorHectareas? get errorHectareas {
     final base = ReglasSolicitud.errorDeHectareas(hectareasTexto);
@@ -268,10 +256,7 @@ class SolicitarEstado {
   bool get puedeAvanzar => switch (paso) {
     PasoSolicitud.lote => lote != null,
     PasoSolicitud.aplicacion =>
-      hectareas != null &&
-          cultivo != null &&
-          producto != null &&
-          !errorDistancia,
+      hectareas != null && cultivo != null && producto != null,
     PasoSolicitud.cuando => fecha != null && (!urgente || _fechaLimiteValida),
     PasoSolicitud.precio => precio != null && !enviando && !bloqueadaPorCuenta,
   };
@@ -280,7 +265,7 @@ class SolicitarEstado {
     CargaSolicitud? carga,
     List<Lote>? lotes,
     Map<TipoProducto, List<String>>? catalogoProductos,
-    List<String>? cultivos,
+    List<CultivoSugerido>? cultivos,
     List<DateTime>? fechas,
     List<DateTime>? fechasLimite,
     PasoSolicitud? paso,
@@ -289,7 +274,6 @@ class SolicitarEstado {
     Object? loteGuardado = _sinCambio,
     Object? loteNuevo = _sinCambio,
     TipoTerreno? tipoTerreno,
-    String? distanciaTexto,
     String? hectareasTexto,
     Object? cultivo = _sinCambio,
     List<String>? productosElegidos,
@@ -310,6 +294,7 @@ class SolicitarEstado {
     bool? enviando,
     Object? falloEnvio = _sinCambio,
     Object? mensajeRechazo = _sinCambio,
+    bool? cuentaEnEspera,
     Solicitud? solicitud,
     List<ContactoCliente>? contactos,
     Object? contactoId = _sinCambio,
@@ -332,7 +317,6 @@ class SolicitarEstado {
         ? this.loteNuevo
         : loteNuevo as Lote?,
     tipoTerreno: tipoTerreno ?? this.tipoTerreno,
-    distanciaTexto: distanciaTexto ?? this.distanciaTexto,
     hectareasTexto: hectareasTexto ?? this.hectareasTexto,
     cultivo: identical(cultivo, _sinCambio) ? this.cultivo : cultivo as String?,
     productosElegidos: productosElegidos ?? this.productosElegidos,
@@ -369,6 +353,7 @@ class SolicitarEstado {
     mensajeRechazo: identical(mensajeRechazo, _sinCambio)
         ? this.mensajeRechazo
         : mensajeRechazo as String?,
+    cuentaEnEspera: cuentaEnEspera ?? this.cuentaEnEspera,
     solicitud: solicitud ?? this.solicitud,
     contactos: contactos ?? this.contactos,
     contactoId: identical(contactoId, _sinCambio)

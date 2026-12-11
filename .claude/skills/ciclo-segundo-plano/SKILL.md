@@ -49,7 +49,6 @@ El cuerpo trae: objetivo, alcance, agentes a delegar (según `orquestador-flutte
 - `runs/NN.estado`: `OK`, `PARCIAL`, `CERRADA`, `OMITIDA`, `BLOQUEADA`, `RECHAZADA`, `AGOTADA`, `INCOMPLETA`. Los cuatro últimos necesitan una persona.
 - `runs/NN.log`, `NN-verify.log`, `NN.pr.md`, `NN.veredicto`: evidencia de cada fase.
 - `runs/ciclo.log`: bitácora; `runs/ciclo.estado`: fase actual; `runs/ciclo.pid`; `runs/DETENER`: bandera de parada.
-- `runs/revision-pendiente.txt`: tareas críticas integradas que esperan revisión humana posterior.
 `runs/` no se versiona.
 
 Una tarea trabada no frena el bucle: queda marcada, con PR en borrador si tenía trabajo, y el ciclo sigue. Se detiene por parada pedida, cola vacía, o varias tareas seguidas sin integrarse.
@@ -62,7 +61,7 @@ bin/ciclo-servicio --estado       # si está cargado y cómo salió
 bin/ciclo-servicio --desinstalar
 ```
 
-Copia el script a `~/.local/bin/agrocom-ciclo-field` para no depender de la rama en que esté el árbol. Respeta `runs/DETENER` y no arranca un segundo ciclo sobre el mismo árbol. Es un proceso separado del de `agrocom-api` (`com.agrocom.ciclo`).
+Copia el script a `~/.local/bin/agrocom-ciclo-field` para no depender de la rama en que esté el árbol. Respeta `runs/DETENER` y no arranca un segundo ciclo sobre el mismo árbol. Es un proceso separado del de `agroya-web` (`com.agrocom.ciclo`).
 
 ## Hooks de turno noche
 

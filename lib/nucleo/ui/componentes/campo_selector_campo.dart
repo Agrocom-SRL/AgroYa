@@ -1,14 +1,15 @@
 import 'package:flutter/material.dart';
 
 import '../../../l10n/app_localizations.dart';
+import '../../flavor.dart';
 import '../paleta_campo.dart';
 import '../tema_campo.dart';
 import '../tipografia_campo.dart';
 import '../tokens_campo.dart';
 
-/// Molécula «campo de selección»: la misma forma que
-/// `CampoFormularioMarketplace` (etiqueta 14/700 arriba, caja de superficie
-/// de 56 de alto mínimo, como el campo de texto, y radio del tema), pero en vez de teclado abre una
+/// Molécula «campo de selección»: el mismo aspecto que
+/// `CampoFormularioMarketplace` (etiqueta 14/600 en tono secundario arriba, sin caja ni relleno,
+/// línea inferior y 56 de alto mínimo), pero en vez de teclado abre una
 /// lista ([onTap], normalmente `mostrarSelectorOpcionesCampo`). Muestra el
 /// [valor] elegido o, si no hay, el [marcador] en el tono secundario, con el
 /// ícono de desplegar a la derecha. Con [miniatura] (p. ej.
@@ -42,16 +43,16 @@ class CampoSelectorCampo extends StatelessWidget {
   /// Imagen decorativa del [valor], a su izquierda (solo con valor).
   final Widget? miniatura;
 
-  /// Alto mínimo de la caja.
-  static const double altoMinimo = 56;
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final paleta = context.paleta;
-    final tema = context.temaCampo;
-    final forma = BorderRadius.circular(tema.radioCampoFormulario);
     final habilitado = onTap != null;
+    // La misma altura que el campo de texto de la app, para que las líneas
+    // inferiores queden alineadas cuando van lado a lado.
+    final alto = context.temaCampo.flavor == Flavor.cliente
+        ? ObjetivoTactilCampo.minimo
+        : ObjetivoTactilCampo.guantes;
     final mostrado = valor ?? marcador ?? '';
     final colorBorde = error != null
         ? paleta.error
@@ -77,13 +78,13 @@ class CampoSelectorCampo extends StatelessWidget {
                   ),
               ],
             ),
+            // Mismo estilo que la etiqueta de `CampoFormularioMarketplace`.
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-              color: paleta.texto,
-              fontWeight: FontWeight.w700,
+              color: error != null ? paleta.error : paleta.textoSecundario,
+              fontWeight: FontWeight.w600,
             ),
           ),
         ),
-        const SizedBox(height: EspaciadoCampo.s),
         Semantics(
           button: true,
           enabled: habilitado,
@@ -95,47 +96,48 @@ class CampoSelectorCampo extends StatelessWidget {
           ].join(', '),
           excludeSemantics: true,
           child: Material(
-            color: paleta.superficie,
-            shape: RoundedRectangleBorder(
-              borderRadius: forma,
-              side: BorderSide(
-                color: colorBorde,
-                width: error != null ? 1.5 : 1,
-              ),
-            ),
+            type: MaterialType.transparency,
             child: InkWell(
-              borderRadius: forma,
               onTap: onTap,
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: altoMinimo),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: EspaciadoCampo.m + 2,
-                    vertical: EspaciadoCampo.s,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  border: Border(
+                    bottom: BorderSide(
+                      color: colorBorde,
+                      width: error != null ? 1.5 : 1,
+                    ),
                   ),
-                  child: Row(
-                    children: [
-                      if (miniatura != null && valor != null) ...[
-                        miniatura!,
-                        const SizedBox(width: EspaciadoCampo.s + 2),
-                      ],
-                      Expanded(
-                        child: Text(
-                          mostrado,
-                          style: Theme.of(context).textTheme.bodyLarge
-                              ?.copyWith(
-                                color: valor == null
-                                    ? paleta.textoSecundario
-                                    : paleta.texto,
-                                fontWeight: FontWeight.w500,
-                              ),
+                ),
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(minHeight: alto),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      vertical: EspaciadoCampo.s,
+                    ),
+                    child: Row(
+                      children: [
+                        if (miniatura != null && valor != null) ...[
+                          miniatura!,
+                          const SizedBox(width: EspaciadoCampo.s + 2),
+                        ],
+                        Expanded(
+                          child: Text(
+                            mostrado,
+                            style: Theme.of(context).textTheme.bodyLarge
+                                ?.copyWith(
+                                  color: valor == null
+                                      ? paleta.textoSecundario
+                                      : paleta.texto,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                          ),
                         ),
-                      ),
-                      Icon(
-                        Icons.expand_more_rounded,
-                        color: paleta.textoSecundario,
-                      ),
-                    ],
+                        Icon(
+                          Icons.expand_more_rounded,
+                          color: paleta.textoSecundario,
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),

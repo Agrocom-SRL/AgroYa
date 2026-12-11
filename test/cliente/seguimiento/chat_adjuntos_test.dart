@@ -18,7 +18,7 @@ void main() {
     final almacen = almacenDePrueba();
     await montar(
       tester,
-      pantalla: const ChatPantalla(solicitudId: '4102', intervalo: null),
+      pantalla: const ChatPantalla(solicitudId: '4102'),
       dependencias: dependenciasDePrueba(almacen),
     );
     await asentar(tester);
@@ -56,7 +56,7 @@ void main() {
         );
       await montar(
         tester,
-        pantalla: const ChatPantalla(solicitudId: '4102', intervalo: null),
+        pantalla: const ChatPantalla(solicitudId: '4102'),
         dependencias: dependenciasDePrueba(almacen),
       );
       await asentar(tester);
@@ -84,7 +84,6 @@ void main() {
       final cubit = ChatCubit(
         repositorio: ChatDemo(almacen, latencia: Duration.zero),
         solicitudId: '4102',
-        intervalo: null,
       );
       await cubit.cargar();
       final antes = cubit.state.mensajes.length;
@@ -99,7 +98,7 @@ void main() {
   testWidgets('el redactor ofrece adjuntar una foto', (tester) async {
     await montar(
       tester,
-      pantalla: const ChatPantalla(solicitudId: '4102', intervalo: null),
+      pantalla: const ChatPantalla(solicitudId: '4102'),
       dependencias: dependenciasDePrueba(almacenDePrueba()),
     );
     await asentar(tester);

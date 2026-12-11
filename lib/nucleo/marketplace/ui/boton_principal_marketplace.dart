@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../ui/componentes/boton_primario_campo.dart';
 import '../../ui/componentes/contenido_envio_campo.dart';
 import '../../ui/paleta_campo.dart';
-import '../../ui/tema_campo.dart';
 import '../../ui/tokens_campo.dart';
 
 /// Acción principal de una pantalla del marketplace: botón ámbar del tema a
@@ -21,13 +19,8 @@ class BotonPrincipalMarketplace extends StatefulWidget {
     this.textoEnviando,
     this.icono,
     this.alto = altoMinimo,
-    this.tono = TonoBotonCampo.accion,
     super.key,
   });
-
-  /// Ámbar del tema (por defecto) o verde de marca con la misma forma, para la
-  /// acción principal de las páginas del perfil.
-  final TonoBotonCampo tono;
 
   final String texto;
   final VoidCallback? onPressed;
@@ -65,9 +58,8 @@ class _BotonPrincipalMarketplaceState extends State<BotonPrincipalMarketplace> {
     final paleta = context.paleta;
     final activo = widget.onPressed != null && !widget.enviando;
     final reducido = MovimientoCampo.reducido(context);
-    final marca = widget.tono == TonoBotonCampo.marca;
-    final fondo = marca ? paleta.acento : paleta.ambar;
-    final sobreFondo = marca ? paleta.sobreAcento : paleta.sobreAmbar;
+    final fondo = paleta.ambar;
+    final sobreFondo = paleta.sobreAmbar;
     return semanticaDeEnvio(
       context,
       enviando: widget.enviando,
@@ -88,15 +80,6 @@ class _BotonPrincipalMarketplaceState extends State<BotonPrincipalMarketplace> {
               onPressed: activo ? widget.onPressed : null,
               style: FilledButton.styleFrom(
                 minimumSize: Size(64, widget.alto),
-                backgroundColor: marca ? fondo : null,
-                foregroundColor: marca ? sobreFondo : null,
-                shape: marca
-                    ? RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(
-                          context.temaCampo.radioBotonPrincipal,
-                        ),
-                      )
-                    : null,
                 // Enviando conserva su color: un botón gris parecería
                 // deshabilitado por un error.
                 disabledBackgroundColor: widget.enviando

@@ -5,14 +5,13 @@ import 'geo.dart';
 
 /// Dónde queda un terreno, como lo declara el cliente: departamento y
 /// provincia del catálogo (códigos del INE, `GET /api/catalogos/ubicaciones`)
-/// más municipio y comunidad en texto libre. El servidor decide si alcanza
+/// más el municipio en texto libre. El servidor decide si alcanza
 /// para publicar; la app solo lo pide y lo envía.
 class UbicacionTerreno {
   const UbicacionTerreno({
     this.departamentoCodigo,
     this.provinciaCodigo,
     this.municipio,
-    this.comunidad,
   });
 
   /// Terreno sin ubicación declarada (uno registrado antes de pedirla).
@@ -21,7 +20,6 @@ class UbicacionTerreno {
   final String? departamentoCodigo;
   final String? provinciaCodigo;
   final String? municipio;
-  final String? comunidad;
 
   /// Tiene departamento y provincia.
   bool get tieneCodigos =>
@@ -32,12 +30,11 @@ class UbicacionTerreno {
       other is UbicacionTerreno &&
       other.departamentoCodigo == departamentoCodigo &&
       other.provinciaCodigo == provinciaCodigo &&
-      other.municipio == municipio &&
-      other.comunidad == comunidad;
+      other.municipio == municipio;
 
   @override
   int get hashCode =>
-      Object.hash(departamentoCodigo, provinciaCodigo, municipio, comunidad);
+      Object.hash(departamentoCodigo, provinciaCodigo, municipio);
 }
 
 /// Terreno del cliente sobre el que se solicita un servicio.
@@ -61,7 +58,7 @@ class Lote {
   /// el servidor y el catálogo entregan).
   final String ubicacion;
 
-  /// Departamento, provincia, municipio y comunidad que declaró el cliente.
+  /// Departamento, provincia, y municipio que declaró el cliente.
   final UbicacionTerreno lugar;
   final String cultivo;
 

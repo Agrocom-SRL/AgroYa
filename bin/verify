@@ -16,6 +16,8 @@
 #   bin/verify --base develop   # otra base para el diff
 #   bin/verify --listar         # imprime qué correría, sin ejecutar nada
 #
+# Los goldens se comparan aquí, en la Mac (no en GitHub): ver bin/tests-goldens.
+#
 # El orden de las etapas espeja el job de CI a propósito: si difiriera, un
 # verde local podría no predecir el verde de CI.
 #
@@ -113,6 +115,21 @@ if [ -z "$FALLO" ]; then
         etapa "Tests (flutter test, suite completa)" flutter test || true
     else
         etapa "Tests (flutter test, ${#PRUEBAS[@]} afectados + humo)" flutter test "${PRUEBAS[@]}" || true
+    fi
+fi
+
+# Goldens (ADR 0019, enmienda del 2026-12-10): GitHub no los corre; la
+# referencia es esta Mac. Las pruebas de arriba ya los compararon (con la
+# tolerancia local); aquí se dice cuáles fueron y qué hacer si hay que
+# regenerarlos. Fuera de macOS se saltan y no hay verificación de goldens.
+if [ -z "$FALLO" ]; then
+    if [ "$(uname)" != "Darwin" ]; then
+        printf '\033[33m  ! Goldens no verificados: solo se comparan en macOS.\033[0m\n'
+    else
+        if [ "$TODO" -eq 1 ]; then GOLDENS=$(bin/tests-goldens); else GOLDENS=$(bin/tests-goldens "${PRUEBAS[@]}"); fi
+        if [ -n "$GOLDENS" ]; then
+            printf '  Goldens comparados en esta Mac (%s prueba(s)); si el cambio de UI es intencional: bin/tests-goldens --actualizar y commitea los PNG.\n' "$(printf '%s\n' "$GOLDENS" | wc -l | tr -d ' ')"
+        fi
     fi
 fi
 

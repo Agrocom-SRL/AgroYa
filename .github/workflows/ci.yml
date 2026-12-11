@@ -5,7 +5,8 @@ name: CI
 #     los cambios llegan únicamente por PR, que ya pasó por este flujo.
 #     `labeled` permite que la etiqueta `full-ci` dispare la suite completa.
 #   - schedule: red de seguridad nocturna (suite completa sobre develop).
-#   - workflow_dispatch: suite completa a demanda.
+#   - workflow_dispatch: suite completa a demanda; con `builds` en true
+#     habilita también los builds de Android e iOS (nunca corren solos).
 on:
   pull_request:
     branches: [develop, master]
@@ -13,6 +14,11 @@ on:
   schedule:
     - cron: "0 7 * * *"
   workflow_dispatch:
+    inputs:
+      builds:
+        description: "Habilitar los builds de app (Android e iOS). Por defecto no corren."
+        type: boolean
+        default: false
 
 # Mínimo privilegio por defecto; cada job que necesite más lo declara aparte.
 permissions:
@@ -23,8 +29,6 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  # Versión de Flutter fijada: el mismo SDK en local, en CI y en los builds.
-  FLUTTER_VERSION: "3.47.4"
   # Presupuestos de tiempo (segundos) que avisa el resumen del job. Se pueden
   # cambiar con variables del repositorio del mismo nombre.
   PRESUPUESTO_AFECTADOS_SEG: ${{ vars.PRESUPUESTO_AFECTADOS_SEG || '600' }}
@@ -37,6 +41,9 @@ env:
 #   - PR a develop: formato/análisis de lo tocado + pruebas afectadas + humo.
 #   - PR a master (release), workflow_dispatch, etiqueta full-ci y schedule:
 #     suite completa en shards, sin filtros.
+#   - Goldens (ADR 0019, enmienda del 2026-12-10): no corren en GitHub. Se
+#     comparan y regeneran en la Mac local (`bin/verify`, `bin/tests-goldens`);
+#     en Linux las pruebas los saltan.
 #   - Siempre: seguridad.yml (gitleaks, OSV-Scanner, cadena del pipeline y
 #     coherencia de los ADR), bloqueante (ADR 0031).
 #   - `flutter-tests` es el check requerido por auto-merge.yml. Agrega el
@@ -72,11 +79,9 @@ jobs:
       # El selector es un script de Dart: se usa el SDK que trae Flutter.
       - name: Setup Flutter
         if: steps.check.outputs.exists == 'true'
-        uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        uses: ./.github/actions/instalar-flutter
         with:
-          flutter-version: ${{ env.FLUTTER_VERSION }}
-          channel: stable
-          cache: true
+          flutter-version-file: .fvmrc
 
       - name: Selector de pruebas por impacto
         id: sel
@@ -142,11 +147,9 @@ jobs:
           ref: ${{ github.event_name == 'schedule' && 'develop' || '' }}
 
       - name: Setup Flutter
-        uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        uses: ./.github/actions/instalar-flutter
         with:
-          flutter-version: ${{ env.FLUTTER_VERSION }}
-          channel: stable
-          cache: true
+          flutter-version-file: .fvmrc
 
       - name: Instalar dependencias
         run: flutter pub get
@@ -197,11 +200,9 @@ jobs:
           persist-credentials: false
 
       - name: Setup Flutter
-        uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        uses: ./.github/actions/instalar-flutter
         with:
-          flutter-version: ${{ env.FLUTTER_VERSION }}
-          channel: stable
-          cache: true
+          flutter-version-file: .fvmrc
 
       - name: Instalar dependencias
         run: flutter pub get
@@ -246,11 +247,9 @@ jobs:
           ref: ${{ github.event_name == 'schedule' && 'develop' || '' }}
 
       - name: Setup Flutter
-        uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        uses: ./.github/actions/instalar-flutter
         with:
-          flutter-version: ${{ env.FLUTTER_VERSION }}
-          channel: stable
-          cache: true
+          flutter-version-file: .fvmrc
 
       - name: Instalar dependencias
         run: flutter pub get
@@ -379,7 +378,8 @@ jobs:
   build-android:
     name: build-android (${{ matrix.flavor }})
     needs: detectar
-    if: needs.detectar.outputs.modo == 'completo' || needs.detectar.outputs.android == 'true'
+    # Solo a mano: workflow_dispatch con builds=true (ver docs/gestion/ci-por-impacto.md).
+    if: github.event_name == 'workflow_dispatch' && inputs.builds == true && (needs.detectar.outputs.modo == 'completo' || needs.detectar.outputs.android == 'true')
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
@@ -401,11 +401,9 @@ jobs:
           cache: gradle
 
       - name: Setup Flutter
-        uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        uses: ./.github/actions/instalar-flutter
         with:
-          flutter-version: ${{ env.FLUTTER_VERSION }}
-          channel: stable
-          cache: true
+          flutter-version-file: .fvmrc
 
       - name: Instalar dependencias
         run: flutter pub get
@@ -426,7 +424,8 @@ jobs:
   build-ios:
     name: build-ios (${{ matrix.flavor }})
     needs: detectar
-    if: needs.detectar.outputs.modo == 'completo' || needs.detectar.outputs.android == 'true'
+    # Solo a mano: workflow_dispatch con builds=true (ver docs/gestion/ci-por-impacto.md).
+    if: github.event_name == 'workflow_dispatch' && inputs.builds == true && (needs.detectar.outputs.modo == 'completo' || needs.detectar.outputs.android == 'true')
     runs-on: macos-latest
     timeout-minutes: 45
     strategy:
@@ -439,11 +438,9 @@ jobs:
           persist-credentials: false
 
       - name: Setup Flutter
-        uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        uses: ./.github/actions/instalar-flutter
         with:
-          flutter-version: ${{ env.FLUTTER_VERSION }}
-          channel: stable
-          cache: true
+          flutter-version-file: .fvmrc
 
       - name: Instalar dependencias
         run: flutter pub get

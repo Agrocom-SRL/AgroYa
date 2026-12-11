@@ -1,10 +1,10 @@
 # ADR 0014 — Flujo «Publicar solicitud» del flavor cliente
 
-**Estado:** Aceptada (decisión revisable) · **Serie:** ADR propios de `agrocom-field`.
+**Estado:** Aceptada (decisión revisable) · **Serie:** ADR propios de `AgroYa`.
 
 ## Contexto
 
-Publicar una solicitud es la acción principal del cliente del marketplace (`agrocom-api`, `docs/especificacion/marketplace.md` y `negociacion-contrato.md`; ADR 0016 de este repo). El flujo necesita un terreno con geometría, una superficie en decimal exacto, los datos que un operador necesita para decidir si oferta y el precio por hectárea que propone el cliente. Al publicar, la solicitud queda abierta y visible para los operadores. El flavor cliente es online-first: no tiene outbox.
+Publicar una solicitud es la acción principal del cliente del marketplace (`agroya-web`, `docs/especificacion/marketplace.md` y `negociacion-contrato.md`; ADR 0016 de este repo). El flujo necesita un terreno con geometría, una superficie en decimal exacto, los datos que un operador necesita para decidir si oferta y el precio por hectárea que propone el cliente. Al publicar, la solicitud queda abierta y visible para los operadores. El flavor cliente es online-first: no tiene outbox.
 
 ## Decisión
 
@@ -30,7 +30,7 @@ El precio no es una tarifa: los operadores aceptan ese precio o contraofertan. L
 
 ### Lote, mapa y superficie
 
-- El terreno es un lote guardado o un contorno dibujado en el mapa (`flutter_map`, teselas abiertas). Un contorno dibujado se guarda primero como terreno nuevo con su polígono, su superficie y sus accesos, y la solicitud lo usa.
+- El terreno es un lote guardado o un contorno dibujado en el mapa (Google Maps, ADR 0032). Un contorno dibujado se guarda primero como terreno nuevo con su polígono, su superficie y sus accesos, y la solicitud lo usa.
 - El área del contorno se calcula en el dispositivo con `areaMetrosCuadrados` (proyección plana local y fórmula de Gauss, en `double` porque las coordenadas lo son) y se convierte a `Decimal` con un decimal en un único punto, `hectareasDePoligono`. Desde ahí la superficie es una magnitud de negocio y no vuelve a `double` (ADR 0002). El cliente puede corregirla a mano; cambiar de terreno vuelve a proponer la calculada.
 - El mapa no usa doble toque para acercar: ese gesto retrasa 250 ms cada toque simple, y aquí un toque elige un lote o marca una esquina. El zoom es por pellizco.
 - Un contorno que se cruza a sí mismo no se rechaza en el dispositivo; el servidor valida la geometría.

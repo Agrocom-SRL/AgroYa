@@ -1,6 +1,5 @@
-import 'package:agroya/cliente/app_cliente.dart';
+import 'package:agroya/cliente/app/app_cliente.dart';
 import 'package:agroya/cliente/di/dependencias_cliente.dart';
-import 'package:agroya/nucleo/marketplace/ui/mapa_lote.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -8,7 +7,6 @@ import 'ayuda_capturas.dart';
 
 void main() {
   binding;
-  ConfiguracionMapa.teselas = false;
   testWidgets('cliente: recorrido de capturas', (t) async {
     await t.pumpWidget(
       AppCliente(dependencias: DependenciasCliente.demo(primerUso: true)),

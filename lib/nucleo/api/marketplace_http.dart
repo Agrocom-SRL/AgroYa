@@ -46,7 +46,8 @@ class MarketplaceHttp {
       proteger(() => _api.getBytes(ruta));
 
   /// Sube un archivo (multipart) con sus campos de texto. Con [reemplazar]
-  /// usa `PUT` (la foto de perfil); si no, `POST`.
+  /// la ruta es `PUT` en el contrato, pero PHP solo parsea multipart en
+  /// `POST`: se envía `POST` con `_method=PUT` (method spoofing de Laravel).
   Future<Map<String, dynamic>> subir(
     String ruta, {
     required Map<String, Object?> campos,
@@ -58,11 +59,38 @@ class MarketplaceHttp {
     final formulario = FormData.fromMap({
       for (final e in campos.entries)
         if (e.value != null) e.key: e.value,
+      if (reemplazar) '_method': 'PUT',
       campoArchivo: MultipartFile.fromBytes(bytes, filename: nombreArchivo),
     });
-    final r = reemplazar
-        ? await _api.put(ruta, data: formulario)
-        : await _api.post(ruta, data: formulario);
+    final r = await _api.post(ruta, data: formulario);
+    return _mapa(r.data);
+  });
+
+  /// Sube varios archivos (multipart) bajo el mismo campo, como
+  /// `capturas[]` de un ticket de soporte, con sus campos de texto.
+  Future<Map<String, dynamic>> subirVarios(
+    String ruta, {
+    required Map<String, Object?> campos,
+    required String campoArchivos,
+    required List<List<int>> archivos,
+    String extension = 'jpg',
+  }) => proteger(() async {
+    final formulario = FormData();
+    for (final e in campos.entries) {
+      if (e.value != null) formulario.fields.add(MapEntry(e.key, '${e.value}'));
+    }
+    for (var i = 0; i < archivos.length; i++) {
+      formulario.files.add(
+        MapEntry(
+          campoArchivos,
+          MultipartFile.fromBytes(
+            archivos[i],
+            filename: 'captura-$i.$extension',
+          ),
+        ),
+      );
+    }
+    final r = await _api.post(ruta, data: formulario);
     return _mapa(r.data);
   });
 
@@ -79,6 +107,9 @@ class MarketplaceHttp {
         codigo: e.codigo,
         motivo: codigoDeConflicto(e.cuerpo),
         errores: erroresPorCampo(e.cuerpo),
+        detalle: e.cuerpo is Map
+            ? Map<String, dynamic>.from(e.cuerpo as Map)
+            : null,
       );
     } on ApiExcepcionDesconocida {
       throw const OperacionRechazada(_mensajeGenerico);

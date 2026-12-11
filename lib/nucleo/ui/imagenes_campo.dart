@@ -83,7 +83,7 @@ abstract final class ImagenesCampo {
   }
 
   /// Agras pulverizando un cultivo verde, vertical y centrado en el dron —
-  /// portada del operador en teléfono y panel de marca del ingreso en iPad.
+  /// portada del operador.
   static const String portadaOperador =
       'assets/imagenes/portada_operador_dron_fumigando.jpg';
 

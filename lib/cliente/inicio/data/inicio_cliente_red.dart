@@ -94,13 +94,13 @@ class InicioClienteRed implements InicioClienteRepositorio {
   }
 
   static bool _esAlerta(String tipo) =>
-      tipo.contains('disputa') ||
+      tipo.contains('reclamo') ||
       tipo.contains('expirada') ||
       tipo.contains('cancelada') ||
       tipo.contains('suspendida');
 
   static String _tituloDe(String tipo) {
-    if (tipo.contains('disputa')) return 'Novedad en tu reclamo';
+    if (tipo.contains('reclamo')) return 'Novedad en tu reclamo';
     if (tipo.contains('oferta')) return 'Nueva oferta';
     if (tipo.contains('mensaje')) return 'Mensaje del operador';
     if (tipo.contains('finalizada')) return 'Servicio terminado';

@@ -1,9 +1,9 @@
 ---
 name: verificacion
-description: La compuerta de calidad de agrocom-field — bin/verify (solo lo afectado por defecto, --todo para todo), qué corre en CI (dart format, flutter analyze, flutter test por impacto), qué significa que cada etapa falle, y qué NO se toca para hacerla pasar. Usar antes de dar por cerrado cualquier cambio de código, y siempre antes de commitear.
+description: La compuerta de calidad de AgroYa — bin/verify (solo lo afectado por defecto, --todo para todo), qué corre en CI (dart format, flutter analyze, flutter test por impacto), qué significa que cada etapa falle, y qué NO se toca para hacerla pasar. Usar antes de dar por cerrado cualquier cambio de código, y siempre antes de commitear.
 ---
 
-# Verificación — la compuerta de agrocom-field
+# Verificación — la compuerta de AgroYa
 
 Un cambio está terminado cuando las etapas de `bin/verify` pasan (formato, análisis y pruebas afectadas) y el check `flutter-tests` de `.github/workflows/ci.yml` queda en verde. No cuando "se ve bien", no cuando el test que escribiste pasa: cuando la cascada pasa.
 
@@ -44,5 +44,6 @@ En CI el mismo criterio decide el modo: PR a `develop` corre lo afectado; PR a `
 ## Qué NO cubre todavía esta cascada
 
 - Las pantallas nuevas llevan goldens y revisión de `qa-visual`; la cascada por sí sola no juzga el diseño.
-- No hay tests de integración contra un backend real — `flutter test` corre con mocks/fakes del repositorio, no contra `agrocom-api` levantado.
+- Los goldens solo se comparan en macOS (ADR 0019) y, desde el 2026-12-10, **GitHub no los corre**: la referencia es la Mac local. `bin/verify` los compara con tolerancia (píxeles que cambian más de 8 niveles, hasta 0,3 %). El agente que cambia UI corre `bin/verify` en la Mac antes de abrir el PR, mira las diferencias (`failures/*_isolatedDiff.png`), regenera con `bin/tests-goldens --actualizar` y commitea los PNG en el mismo PR.
+- No hay tests de integración contra un backend real — `flutter test` corre con mocks/fakes del repositorio, no contra `agroya-web` levantado.
 - No hay verificación automática de que los modelos y DTOs sigan espejando el contrato del servidor cuando este cambie — lo cubre la prueba de contrato contra los fixtures, y es responsabilidad de quien toca `modelo-datos-flutter` mantener los fixtures al día.

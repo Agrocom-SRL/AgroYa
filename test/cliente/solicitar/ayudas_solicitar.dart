@@ -1,3 +1,4 @@
+import 'package:agroya/cliente/cultivos/domain/cultivo_sugerido.dart';
 import 'package:agroya/cliente/demo/almacen_demo_cliente.dart';
 import 'package:agroya/cliente/propiedades/data/propiedades_demo.dart';
 import 'package:agroya/cliente/propiedades/domain/propiedad.dart';
@@ -8,10 +9,9 @@ import 'package:agroya/cliente/solicitudes/domain/solicitud.dart';
 import 'package:agroya/l10n/app_localizations_es.dart';
 import 'package:agroya/nucleo/marketplace/demo/datos_demo.dart';
 import 'package:agroya/nucleo/marketplace/dominio/dominio.dart';
-import 'package:agroya/nucleo/marketplace/terrenos/fotos_terreno_repositorio.dart';
-import 'package:agroya/nucleo/marketplace/terrenos/presentation/fotos_terreno_cubit.dart';
+import 'package:agroya/cliente/solicitar/domain/fotos_terreno_repositorio.dart';
+import 'package:agroya/cliente/solicitar/presentation/fotos_terreno_cubit.dart';
 import 'package:agroya/nucleo/flavor.dart';
-import 'package:agroya/nucleo/marketplace/ui/mapa_lote.dart';
 import 'package:agroya/nucleo/ui/paleta_campo.dart';
 import 'package:agroya/nucleo/ui/tema_campo.dart';
 import 'package:flutter/material.dart';
@@ -62,7 +62,7 @@ class RepositorioEspia implements SolicitudRepositorio {
       demo.productosSugeridos();
 
   @override
-  Future<List<String>> cultivosSugeridos() => demo.cultivosSugeridos();
+  Future<List<CultivoSugerido>> cultivosSugeridos() => demo.cultivosSugeridos();
 
   @override
   Future<Solicitud> publicar(NuevaSolicitud solicitud) {
@@ -115,15 +115,13 @@ Future<void> cargarFuentes() async {
   await cargar('MaterialIcons', 'fonts/MaterialIcons-Regular.otf');
 }
 
-/// Fija el tamaño lógico de la pantalla y apaga las teselas del mapa.
+/// Fija el tamaño lógico de la pantalla.
 void prepararPantalla(WidgetTester tester, Size tamano, {double densidad = 2}) {
-  ConfiguracionMapa.teselas = false;
   tester.view.physicalSize = tamano * densidad;
   tester.view.devicePixelRatio = densidad;
   addTearDown(() {
     tester.view.resetPhysicalSize();
     tester.view.resetDevicePixelRatio();
-    ConfiguracionMapa.teselas = true;
   });
 }
 

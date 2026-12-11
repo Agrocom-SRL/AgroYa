@@ -1,49 +1,26 @@
 // El contrato adjudicado del operador: sin rastro de ejecución,
-// con «Pasar a En trabajo», «Rescindir contrato» y «Calificar al cliente»
+// con «Pasar a En trabajo», «Rescindir trabajo» y «Calificar al cliente»
 // (llamadas en línea, con sus estados de error y sin red), y la oferta
 // rápida con su nota «¿Por qué este precio?».
 
-import 'package:agroya/nucleo/marketplace/dominio/falla.dart';
-import 'package:agroya/nucleo/marketplace/proveedor/contratos/domain/acciones_contrato.dart';
-import 'package:agroya/nucleo/marketplace/proveedor/contratos/presentation/contrato_pantalla.dart';
-import 'package:agroya/nucleo/marketplace/proveedor/negociacion/presentation/solicitud_detalle_pantalla.dart';
+import 'package:agroya/nucleo/reclamos/presentation/reclamo_pantalla.dart';
+import 'package:agroya/operador/calificar_cliente/presentation/calificar_cliente_pantalla.dart';
+import 'package:agroya/operador/calificar_cliente/data/calificar_cliente_demo.dart';
+import 'package:agroya/operador/contratos/domain/contrato.dart';
+import 'package:agroya/operador/contratos/presentation/contrato_pantalla.dart';
+import 'package:agroya/operador/negociacion/presentation/solicitud_detalle_pantalla.dart';
 import 'package:agroya/nucleo/ui/componentes/boton_primario_campo.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'ayudas.dart';
 
-class _ContratoFalso implements AccionesContratoRepositorio {
-  Object? falla;
-  final rescindidos = <(int, String)>[];
-  final calificados = <(int, int, Set<EtiquetaCliente>, String?)>[];
-
-  @override
-  Future<void> rescindir(int solicitudId, {required String motivo}) async {
-    if (falla != null) throw falla!;
-    rescindidos.add((solicitudId, motivo));
-  }
-
-  @override
-  Future<void> calificarCliente(
-    int solicitudId, {
-    required int estrellas,
-    Set<EtiquetaCliente> etiquetas = const {},
-    String? comentario,
-  }) async {
-    if (falla != null) throw falla!;
-    calificados.add((solicitudId, estrellas, etiquetas, comentario));
-  }
-}
-
 void main() {
   setUpAll(cargarFuentes);
 
-  late _ContratoFalso contrato;
   late EntornoNegociacion entorno;
   setUp(() {
-    contrato = _ContratoFalso();
-    entorno = EntornoNegociacion(contrato: contrato);
+    entorno = EntornoNegociacion();
   });
 
   Future<void> esperar(WidgetTester tester) async {
@@ -52,10 +29,33 @@ void main() {
     }
   }
 
-  Future<void> abrir(WidgetTester tester, int id) async {
-    final elegido = (await entorno.contratosDemo.listar()).firstWhere(
+  /// Con [sinCalificar], el servidor no ofrece calificar (ya calificado o
+  /// plazo vencido): el trabajo terminado se queda en su pantalla. Si no, un
+  /// trabajo terminado y calificable abre la calificación en su lugar.
+  Future<void> abrir(
+    WidgetTester tester,
+    int id, {
+    bool sinCalificar = false,
+  }) async {
+    var elegido = (await entorno.contratosDemo.listar()).firstWhere(
       (c) => c.id == id,
     );
+    if (sinCalificar) {
+      // El mismo trabajo, pero el servidor ya no deja calificar.
+      elegido = Contrato(
+        id: elegido.id,
+        estado: elegido.estado,
+        hectareas: elegido.hectareas,
+        tipoAplicacion: elegido.tipoAplicacion,
+        cultivo: elegido.cultivo,
+        ventanaDesde: elegido.ventanaDesde,
+        ventanaHasta: elegido.ventanaHasta,
+        terreno: elegido.terreno,
+        precioHaAcordado: elegido.precioHaAcordado,
+        contactoNombre: elegido.contactoNombre,
+        contactoTelefono: elegido.contactoTelefono,
+      );
+    }
     await montar(
       tester,
       ContratoPantalla(contrato: elegido),
@@ -63,6 +63,7 @@ void main() {
       envolverEnScaffold: false,
     );
     await esperar(tester);
+    await tester.pumpAndSettle(const Duration(milliseconds: 500));
   }
 
   Future<void> alInicio(WidgetTester tester) async {
@@ -77,12 +78,12 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  group('Contrato en ejecución', () {
+  group('Trabajo en marcha', () {
     testWidgets('no deja ningún rastro de avance ni de ejecución', (
       tester,
     ) async {
       await abrir(tester, 10);
-      expect(find.text('Contrato en ejecución'), findsOneWidget);
+      expect(find.text('Trabajo en marcha'), findsOneWidget);
       expect(find.byType(LinearProgressIndicator), findsNothing);
       for (final texto in [
         'Marcar en ejecución',
@@ -126,118 +127,77 @@ void main() {
     });
   });
 
-  group('Rescindir contrato', () {
-    testWidgets('el diálogo avisa que baja la calificación y exige motivo', (
+  // El motivo, la consecuencia, el error, el sin red y el conflicto de la hoja
+  // los cubren las pruebas de `test/nucleo/trabajo/`; aquí solo se prueba que
+  // el contrato la abre y refleja el resultado.
+  group('Rescindir trabajo', () {
+    testWidgets('abre la hoja con la consecuencia y ofrece calificar', (
       tester,
     ) async {
       await abrir(tester, 10);
       await abrirDialogo(tester);
       expect(
-        find.text(
-          'Rescindir baja tu calificación. El cliente podrá calificarte.',
-        ),
+        find.byKey(const ValueKey('tarjeta-consecuencia')),
         findsOneWidget,
       );
-      // Sin motivo, o con uno corto, no llama al servidor.
-      await tester.tap(find.byKey(const ValueKey('confirmar-rescision')));
-      await tester.pumpAndSettle();
-      expect(find.text('Escribe al menos 10 caracteres.'), findsOneWidget);
-      await tester.enterText(
-        find.byKey(const ValueKey('motivo-rescision')),
-        'muy corto',
-      );
-      await tester.tap(find.byKey(const ValueKey('confirmar-rescision')));
-      await tester.pumpAndSettle();
-      expect(contrato.rescindidos, isEmpty);
-      expect(find.text('Escribe al menos 10 caracteres.'), findsOneWidget);
-    });
-
-    testWidgets('con motivo válido rescinde y ofrece calificar al cliente', (
-      tester,
-    ) async {
-      await abrir(tester, 10);
-      await abrirDialogo(tester);
       await tester.enterText(
         find.byKey(const ValueKey('motivo-rescision')),
         '  El cliente no habilitó el acceso al lote.  ',
       );
-      await tester.tap(find.byKey(const ValueKey('confirmar-rescision')));
+      await tester.pump();
+      final confirmar = find.byKey(const ValueKey('confirmar-rescindir'));
+      await tester.ensureVisible(confirmar);
+      await tester.tap(confirmar);
       await tester.pumpAndSettle();
-      expect(contrato.rescindidos, [
-        (10, 'El cliente no habilitó el acceso al lote.'),
-      ]);
-      expect(find.byKey(const ValueKey('motivo-rescision')), findsNothing);
+      await tester.tap(find.byKey(const ValueKey('cerrar-rescision')));
+      await tester.pumpAndSettle();
       await alInicio(tester);
-      expect(find.text('Contrato rescindido'), findsOneWidget);
+      expect(find.text('Trabajo rescindido'), findsOneWidget);
       expect(find.byKey(const ValueKey('rescindir-contrato')), findsNothing);
-      expect(find.byKey(const ValueKey('pasar-en-trabajo')), findsNothing);
       expect(find.byKey(const ValueKey('calificar-cliente')), findsOneWidget);
     });
 
-    testWidgets('un 409 muestra el mensaje y deja reintentar', (tester) async {
-      contrato.falla = const OperacionRechazada(
-        'Esto cambió mientras lo mirabas.',
-        codigo: 409,
-        motivo: 'estado_no_permite_rescindir',
-      );
+    testWidgets('«Volver» cierra la hoja sin rescindir', (tester) async {
       await abrir(tester, 10);
       await abrirDialogo(tester);
-      await tester.enterText(
-        find.byKey(const ValueKey('motivo-rescision')),
-        'Motivo suficientemente largo',
-      );
-      await tester.tap(find.byKey(const ValueKey('confirmar-rescision')));
-      await tester.pumpAndSettle();
-      expect(find.byKey(const ValueKey('error-rescision')), findsOneWidget);
-      expect(find.textContaining('ya no se puede rescindir'), findsOneWidget);
-      // El diálogo sigue abierto y el motivo escrito se conserva.
-      expect(find.text('Motivo suficientemente largo'), findsOneWidget);
-      contrato.falla = null;
-      await tester.tap(find.byKey(const ValueKey('confirmar-rescision')));
-      await tester.pumpAndSettle();
-      expect(contrato.rescindidos, hasLength(1));
-      await alInicio(tester);
-      expect(find.text('Contrato rescindido'), findsOneWidget);
-    });
-
-    testWidgets('sin red lo dice y no se pierde el motivo', (tester) async {
-      contrato.falla = const SinConexion();
-      await abrir(tester, 10);
-      await abrirDialogo(tester);
-      await tester.enterText(
-        find.byKey(const ValueKey('motivo-rescision')),
-        'Motivo suficientemente largo',
-      );
-      await tester.tap(find.byKey(const ValueKey('confirmar-rescision')));
-      await tester.pumpAndSettle();
-      expect(find.textContaining('No hay conexión'), findsOneWidget);
-      expect(find.text('Motivo suficientemente largo'), findsOneWidget);
-      expect(find.text('Contrato rescindido'), findsNothing);
-    });
-
-    testWidgets('«Volver» cierra sin rescindir', (tester) async {
-      await abrir(tester, 10);
-      await abrirDialogo(tester);
-      await tester.tap(find.byKey(const ValueKey('volver-rescision')));
+      await tester.tap(find.byKey(const ValueKey('volver-rescindir')));
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('motivo-rescision')), findsNothing);
-      expect(contrato.rescindidos, isEmpty);
+      expect(find.byKey(const ValueKey('rescindir-contrato')), findsOneWidget);
     });
   });
 
   group('Calificar al cliente', () {
-    Future<void> abrirHoja(WidgetTester tester) async {
+    CalificarClienteDemo demo() =>
+        entorno.dependencias.contratos.calificarCliente as CalificarClienteDemo;
+
+    Future<void> abrirPantalla(WidgetTester tester) async {
+      // Terminado y calificable: la calificación reemplaza al trabajo.
       await abrir(tester, 8);
-      await tester.tap(find.byKey(const ValueKey('calificar-cliente')));
-      await tester.pumpAndSettle();
+      expect(find.byType(CalificarClientePantalla), findsOneWidget);
     }
 
-    testWidgets('un contrato finalizado ofrece calificar y no rescindir', (
+    Future<void> enviar(WidgetTester tester) async {
+      final boton = find.byKey(const ValueKey('enviar-calificacion'));
+      await tester.ensureVisible(boton);
+      await tester.tap(boton);
+      await tester.pumpAndSettle(const Duration(milliseconds: 500));
+    }
+
+    testWidgets('un contrato finalizado y calificable abre la calificación '
+        'en lugar del trabajo', (tester) async {
+      await abrir(tester, 8);
+      expect(find.byType(CalificarClientePantalla), findsOneWidget);
+      expect(find.byType(ContratoPantalla, skipOffstage: false), findsNothing);
+    });
+
+    testWidgets('un contrato finalizado sin calificar no ofrece rescindir', (
       tester,
     ) async {
-      await abrir(tester, 8);
-      expect(find.text('Contrato finalizado'), findsOneWidget);
-      expect(find.byKey(const ValueKey('calificar-cliente')), findsOneWidget);
+      await abrir(tester, 8, sinCalificar: true);
+      expect(find.byType(CalificarClientePantalla), findsNothing);
+      expect(find.text('Trabajo finalizado'), findsOneWidget);
+      expect(find.byKey(const ValueKey('calificar-cliente')), findsNothing);
       expect(find.byKey(const ValueKey('rescindir-contrato')), findsNothing);
       expect(find.byKey(const ValueKey('pasar-en-trabajo')), findsNothing);
     });
@@ -250,11 +210,23 @@ void main() {
       expect(find.byKey(const ValueKey('calificar-cliente')), findsNothing);
     });
 
+    testWidgets('las etiquetas y el plazo vienen del servidor', (tester) async {
+      await abrirPantalla(tester);
+      for (final codigo in CalificarClienteDemo.catalogo) {
+        expect(
+          find.byKey(ValueKey('etiqueta-$codigo')),
+          findsOneWidget,
+          reason: codigo,
+        );
+      }
+      expect(find.textContaining('Tienes hasta el'), findsOneWidget);
+    });
+
     testWidgets('enviar queda apagado hasta elegir una estrella', (
       tester,
     ) async {
-      await abrirHoja(tester);
-      final enviar = find.byKey(const ValueKey('enviar-calificacion-cliente'));
+      await abrirPantalla(tester);
+      final enviar = find.byKey(const ValueKey('enviar-calificacion'));
       expect(tester.widget<BotonPrimarioCampo>(enviar).onPressed, isNull);
       await tester.tap(find.bySemanticsLabel('3 estrellas'));
       await tester.pump();
@@ -264,51 +236,64 @@ void main() {
     testWidgets('con estrellas, etiquetas y comentario califica', (
       tester,
     ) async {
-      await abrirHoja(tester);
+      await abrirPantalla(tester);
       await tester.tap(find.bySemanticsLabel('4 estrellas'));
       await tester.pump();
-      await tester.tap(
-        find.byKey(const ValueKey('etiqueta-cliente-puntualidad')),
-      );
+      await tester.tap(find.byKey(const ValueKey('etiqueta-puntualidad')));
       await tester.enterText(
-        find.byKey(const ValueKey('comentario-cliente')),
+        find.byKey(const ValueKey('comentario-calificacion')),
         'Todo claro',
       );
-      await tester.tap(
-        find.byKey(const ValueKey('enviar-calificacion-cliente')),
-      );
-      await tester.pumpAndSettle();
-      expect(contrato.calificados, hasLength(1));
-      final (id, estrellas, etiquetas, comentario) =
-          contrato.calificados.single;
-      expect(id, 8);
-      expect(estrellas, 4);
-      expect(etiquetas, {EtiquetaCliente.puntualidad});
-      expect(comentario, 'Todo claro');
+      await enviar(tester);
+      final dada = demo().dadas[8]!;
+      expect(dada.estrellas, 4);
+      expect(dada.etiquetas, ['puntualidad']);
+      expect(dada.comentario, 'Todo claro');
       expect(
         find.text('Gracias. Tu calificación quedó registrada.'),
         findsOneWidget,
       );
-      expect(find.byKey(const ValueKey('calificar-cliente')), findsNothing);
+      // Ya calificado, no se puede enviar otra vez.
+      expect(find.byKey(const ValueKey('enviar-calificacion')), findsNothing);
     });
 
     testWidgets('sin red avisa y deja reintentar', (tester) async {
-      contrato.falla = const SinConexion();
-      await abrirHoja(tester);
+      await abrirPantalla(tester);
+      demo().sinRed = true;
       await tester.tap(find.bySemanticsLabel('5 estrellas'));
       await tester.pump();
-      await tester.tap(
-        find.byKey(const ValueKey('enviar-calificacion-cliente')),
-      );
-      await tester.pumpAndSettle();
+      await enviar(tester);
       expect(find.byKey(const ValueKey('error-calificacion')), findsOneWidget);
-      expect(find.textContaining('No hay conexión'), findsOneWidget);
-      contrato.falla = null;
-      await tester.tap(
-        find.byKey(const ValueKey('enviar-calificacion-cliente')),
+      expect(find.textContaining('Sin conexión'), findsOneWidget);
+      demo().sinRed = false;
+      await enviar(tester);
+      expect(demo().dadas, hasLength(1));
+    });
+  });
+
+  group('Reclamo desde el trabajo', () {
+    testWidgets('un trabajo terminado ofrece reclamar con los motivos del '
+        'proveedor', (tester) async {
+      await abrir(tester, 8, sinCalificar: true);
+      final entrada = find.byKey(const ValueKey('reclamo-entrada'));
+      await irA(tester, entrada);
+      expect(find.text('Hacer un reclamo'), findsOneWidget);
+      await tester.tap(entrada);
+      await tester.pumpAndSettle(const Duration(milliseconds: 500));
+      expect(find.byType(ReclamoPantalla), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey('reclamo-motivo-cobro_pendiente')),
+        findsOneWidget,
       );
-      await tester.pumpAndSettle();
-      expect(contrato.calificados, hasLength(1));
+      expect(
+        find.byKey(const ValueKey('reclamo-motivo-mala_aplicacion')),
+        findsNothing,
+      );
+    });
+
+    testWidgets('un trabajo en marcha no ofrece reclamar', (tester) async {
+      await abrir(tester, 10);
+      expect(find.byKey(const ValueKey('reclamo-entrada')), findsNothing);
     });
   });
 

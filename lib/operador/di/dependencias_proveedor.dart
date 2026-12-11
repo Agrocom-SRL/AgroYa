@@ -1,0 +1,305 @@
+import 'package:agroya/nucleo/documentos/selector_archivos_file_picker.dart';
+import 'package:agroya/nucleo/cuenta/estado/data/mapeo_estado_cuenta.dart';
+import 'package:agroya/nucleo/cuenta/estado/domain/estado_cuenta.dart';
+
+import '../cuenta/data/mis_datos_demo.dart';
+import '../cuenta/data/mis_datos_red.dart';
+import '../cuenta/domain/mis_datos_repositorio.dart';
+
+import 'package:flutter/widgets.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import 'package:agroya/nucleo/camara/selector_imagen.dart';
+import 'package:agroya/nucleo/envivo/domain/puente_socket.dart';
+import 'package:agroya/nucleo/notificaciones/domain/bus_de_cambios.dart';
+import 'package:agroya/nucleo/evidencias/compresor_adaptativo.dart';
+import 'package:agroya/nucleo/auth/bloqueo_biometrico.dart';
+import 'package:agroya/nucleo/auth/cuenta/data/cuenta_seguridad_demo.dart';
+import 'package:agroya/nucleo/auth/cuenta/domain/cuenta_seguridad.dart';
+import 'package:agroya/nucleo/legal/data/legal_demo.dart';
+import 'package:agroya/nucleo/legal/domain/legal.dart';
+import 'package:agroya/nucleo/moderacion/data/moderacion_demo.dart';
+import 'package:agroya/nucleo/moderacion/data/moderacion_red.dart';
+import 'package:agroya/nucleo/moderacion/domain/moderacion.dart';
+import 'package:agroya/nucleo/reclamos/data/reclamos_demo.dart';
+import 'package:agroya/nucleo/reclamos/data/reclamos_red.dart';
+import 'package:agroya/nucleo/reclamos/domain/reclamo.dart';
+import 'package:agroya/nucleo/soporte/data/soporte_demo.dart';
+import 'package:agroya/nucleo/soporte/data/soporte_red.dart';
+import 'package:agroya/nucleo/soporte/domain/soporte.dart';
+import 'package:agroya/nucleo/entorno/config_firebase.dart';
+import 'package:agroya/nucleo/notificaciones/domain/fuente_token_push.dart';
+import 'package:agroya/nucleo/notificaciones/push/dispositivos_push_repositorio.dart';
+import 'package:agroya/nucleo/notificaciones/push/fuente_token_push_firebase.dart';
+import 'package:agroya/nucleo/notificaciones/push/registro_push.dart';
+import 'package:agroya/nucleo/permisos/data/gestor_permisos_plataforma.dart';
+import 'package:agroya/nucleo/permisos/domain/permiso.dart';
+import 'package:agroya/nucleo/notificaciones/push/token_push_store.dart';
+import 'package:agroya/nucleo/cuenta/data/contrasena_demo.dart';
+import 'package:agroya/nucleo/cuenta/data/contrasena_red.dart';
+import 'package:agroya/nucleo/cuenta/domain/contrasena_repositorio.dart';
+import 'package:agroya/nucleo/marketplace/foto_perfil/foto_perfil_repositorio.dart';
+import 'package:agroya/nucleo/marketplace/foto_preparador.dart';
+import 'package:agroya/operador/acceso/domain/acceso_proveedor.dart';
+import 'package:agroya/operador/cuenta/data/cuenta_proveedor_demo.dart';
+import 'package:agroya/operador/cuenta/data/cuenta_proveedor_red.dart';
+import 'package:agroya/operador/cuenta/domain/cuenta_proveedor.dart';
+import 'package:agroya/operador/cuenta/data/versiones_documentos_demo.dart';
+import 'package:agroya/operador/cuenta/data/versiones_documentos_red.dart';
+import 'package:agroya/operador/cuenta/domain/versiones_documento.dart';
+import 'package:agroya/operador/demo/almacen_demo_proveedor.dart';
+import 'package:agroya/operador/dron/data/drones_demo.dart';
+import 'package:agroya/operador/dron/data/drones_red.dart';
+import 'package:agroya/operador/dron/domain/drones_repositorio.dart';
+import 'package:agroya/operador/contratos/di/dependencias_contratos.dart';
+import 'package:agroya/operador/negociacion/di/dependencias_negociacion.dart';
+import 'package:agroya/nucleo/cuenta/datos/data/datos_personales_demo.dart';
+import 'package:agroya/nucleo/cuenta/datos/data/datos_personales_red.dart';
+import 'package:agroya/nucleo/cuenta/datos/domain/datos_personales.dart';
+import 'package:agroya/nucleo/cuenta/datos/domain/datos_personales_repositorio.dart';
+import 'package:agroya/operador/perfil/data/perfil_demo.dart';
+import 'package:agroya/operador/perfil/data/perfil_red.dart';
+import 'package:agroya/operador/perfil/domain/perfil_repositorio.dart';
+import 'package:agroya/nucleo/api/marketplace_http.dart';
+import 'package:agroya/nucleo/ubicacion/data/ubicaciones_red.dart';
+
+/// Repositorios de la superficie del proveedor: la negociación (mapa de
+/// solicitudes, mis ofertas, chat y avisos), los contratos adjudicados, el
+/// perfil y los drones. La monta el flavor `operador` (ADR 0012).
+class DependenciasProveedor {
+  DependenciasProveedor({
+    required this.negociacion,
+    required this.contratos,
+    required this.drones,
+    required this.perfil,
+    required this.fotoPerfil,
+    required this.preparadorFoto,
+    required this.push,
+    CuentaProveedorRepositorio? cuenta,
+    VersionesDocumentosRepositorio? versiones,
+    SelectorArchivos? selectorArchivos,
+    GestorPermisos? permisos,
+    CuentaSeguridadRepositorio? seguridad,
+    LegalRepositorio? legal,
+    FuenteTokenPush? fuentePush,
+    this.contrasena,
+    this.datosPersonales,
+    this.misDatos,
+    this.estadoCuenta,
+    this.soporte,
+    this.reclamos,
+    this.moderacion,
+    this.crearPuenteSocket,
+  }) : cuenta = cuenta ?? CuentaProveedorDemo(),
+       versiones = versiones ?? VersionesDocumentosDemo(),
+       selectorArchivos = selectorArchivos ?? SelectorArchivosSistema(),
+       permisos = permisos ?? GestorPermisosEnMemoria(),
+       seguridad = seguridad ?? CuentaSeguridadDemo(),
+       legal = legal ?? LegalDemo(),
+       registroPush = RegistroPush(
+         fuente: fuentePush ?? const FuenteTokenPushNula(),
+         dispositivos: push,
+       );
+
+  factory DependenciasProveedor.demo(
+    AlmacenDemoProveedor almacen, {
+    DependenciasNegociacion? negociacion,
+    DependenciasContratos? contratos,
+    SelectorImagen? selectorImagen,
+    PreparadorFoto? preparadorFoto,
+    String? usuarioDemo,
+  }) => DependenciasProveedor(
+    negociacion: negociacion ?? DependenciasNegociacion.demo(),
+    contratos: contratos ?? DependenciasContratos.demo(),
+    drones: DronesDemo(almacen),
+    perfil: PerfilDemo(almacen),
+    fotoPerfil: FotoPerfilDemo(),
+    contrasena: ContrasenaDemo(),
+    soporte: SoporteDemo(app: 'operador'),
+    reclamos: ReclamosDemo(lado: LadoReclamo.proveedor),
+    moderacion: ModeracionDemo(),
+    misDatos: MisDatosProveedorDemo(),
+    estadoCuenta: EstadoCuentaDemo(usuarioActual: () => usuarioDemo),
+    datosPersonales: DatosPersonalesDemo(
+      const DatosPersonales(
+        nombre: 'Mamani Agroservicios',
+        correo: 'contacto@mamani.example',
+        telefono: '+591 7654 3210',
+        documento: '4587123 SC',
+      ),
+    ),
+    preparadorFoto:
+        preparadorFoto ??
+        PreparadorFoto(
+          selectorImagen ?? SelectorImagenImagePicker(),
+          CompresorEvidenciaAdaptativo(),
+        ),
+    push: DispositivosPushDemo(TokenPushEnMemoria()),
+  );
+
+  /// Contra la API: contratos, perfil y drones por red; la negociación la
+  /// arma quien compone la app (necesita el notificador local).
+  factory DependenciasProveedor.red(
+    MarketplaceHttp http, {
+    required DependenciasNegociacion negociacion,
+    required LegalRepositorio legal,
+    CuentaSeguridadRepositorio? seguridad,
+    UbicacionesRed? ubicaciones,
+    PuenteSocket Function(BusDeCambios bus)? crearPuenteSocket,
+  }) => DependenciasProveedor(
+    negociacion: negociacion,
+    contratos: DependenciasContratos.red(http, ubicaciones: ubicaciones),
+    drones: DronesRed(http),
+    perfil: PerfilRed(http),
+    fotoPerfil: FotoPerfilRed(http),
+    misDatos: MisDatosProveedorRed(http),
+    estadoCuenta: EstadoCuentaRed(() => http.obtener('/api/cuenta/mis-datos')),
+    datosPersonales: const DatosPersonalesRed(),
+    contrasena: ContrasenaRed(http),
+    soporte: SoporteRed(http),
+    reclamos: ReclamosRed(http),
+    moderacion: ModeracionRed(http),
+    preparadorFoto: PreparadorFoto(
+      SelectorImagenImagePicker(),
+      CompresorEvidenciaAdaptativo(),
+    ),
+    push: DispositivosPushRed(http, TokenPushStoreSeguro()),
+    // Sin las claves de Firebase en el entorno la fuente es nula: no hay
+    // push y los avisos se siguen viendo dentro de la app.
+    fuentePush: FuenteTokenPushFirebase.segun(ConfigFirebase.operador),
+    cuenta: CuentaProveedorRed(http),
+    versiones: VersionesDocumentosRed(http),
+    permisos: GestorPermisosPlataforma(),
+    seguridad: seguridad,
+    legal: legal,
+    crearPuenteSocket: crearPuenteSocket,
+  );
+
+  final DependenciasNegociacion negociacion;
+  final DependenciasContratos contratos;
+
+  final DronesRepositorio drones;
+  final PerfilRepositorio perfil;
+
+  /// Foto de perfil de la cuenta del proveedor.
+  final FotoPerfilRepositorio fotoPerfil;
+
+  /// Cambio de contraseña con código; sin él Ajustes no ofrece la fila.
+  final ContrasenaRepositorio? contrasena;
+
+  /// «Ayuda y soporte» y los tickets (ADR 0057); sin él, el Perfil no
+  /// ofrece el grupo «Ayuda».
+  final SoporteRepositorio? soporte;
+
+  /// El reclamo de un trabajo terminado (desde el contrato).
+  final ReclamosRepositorio? reclamos;
+  final ModeracionRepositorio? moderacion;
+
+  /// Edición única de datos personales y solicitud de cambio; sin él (o con
+  /// `disponible` falso) Ajustes no ofrece la fila.
+  final DatosPersonalesRepositorio? datosPersonales;
+
+  /// «Mis datos»: los datos propios en solo lectura; sin él, el Perfil no
+  /// ofrece la fila.
+  final MisDatosProveedorRepositorio? misDatos;
+
+  /// Estado de la cuenta que dicta el servidor (cuenta en espera, ADR 0041).
+  final EstadoCuentaRepositorio? estadoCuenta;
+
+  /// Elige y comprime las fotos que se suben (perfil).
+  final PreparadorFoto preparadorFoto;
+
+  /// Token de push del aparato; se retira al cerrar sesión.
+  final DispositivosPushRepositorio push;
+
+  /// Registra el token de push al entrar y lo retira al salir. Sin
+  /// configuración de Firebase (demo, pruebas) no hace nada.
+  final RegistroPush registroPush;
+
+  /// Canal en vivo de la sesión; solo la app real lo arma (sin él, demo y
+  /// pruebas siguen con la consulta periódica).
+  final PuenteSocket Function(BusDeCambios bus)? crearPuenteSocket;
+
+  /// Estado de aprobación, documentos y disponibilidad (ADR 0024).
+  final CuentaProveedorRepositorio cuenta;
+
+  /// Documentos con versiones y selector de archivos (ADR 0043).
+  final VersionesDocumentosRepositorio versiones;
+  final SelectorArchivos selectorArchivos;
+
+  /// Permisos del sistema con su explicación previa (ADR 0026).
+  final GestorPermisos permisos;
+
+  /// Seguridad de la cuenta: recuperar el acceso, contraseña, teléfono y
+  /// eliminar la cuenta (códigos por WhatsApp, SMS o correo).
+  final CuentaSeguridadRepositorio seguridad;
+
+  /// Versiones legales vigentes que el registro muestra y acepta
+  /// (`GET /api/legal/vigentes`); en demo y pruebas, las de [LegalDemo].
+  final LegalRepositorio legal;
+
+  /// Para sumarlos al `MultiRepositoryProvider` del flavor.
+  List<RepositoryProvider<Object>> get proveedores => [
+    ...negociacion.proveedores,
+    ...contratos.proveedores,
+    RepositoryProvider<RegistroPush>.value(value: registroPush),
+    RepositoryProvider<DronesRepositorio>.value(value: drones),
+    RepositoryProvider<PerfilRepositorio>.value(value: perfil),
+    RepositoryProvider<FotoPerfilRepositorio>.value(value: fotoPerfil),
+    RepositoryProvider<PreparadorFoto>.value(value: preparadorFoto),
+    RepositoryProvider<CuentaProveedorRepositorio>.value(value: cuenta),
+    RepositoryProvider<VersionesDocumentosRepositorio>.value(value: versiones),
+    RepositoryProvider<SelectorArchivos>.value(value: selectorArchivos),
+    RepositoryProvider<GestorPermisos>.value(value: permisos),
+    RepositoryProvider<CuentaSeguridadRepositorio>.value(value: seguridad),
+    RepositoryProvider<LegalRepositorio>.value(value: legal),
+    if (contrasena != null)
+      RepositoryProvider<ContrasenaRepositorio>.value(value: contrasena!),
+    if (soporte != null)
+      RepositoryProvider<SoporteRepositorio>.value(value: soporte!),
+    if (reclamos != null)
+      RepositoryProvider<ReclamosRepositorio>.value(value: reclamos!),
+    if (moderacion != null)
+      RepositoryProvider<ModeracionRepositorio>.value(value: moderacion!),
+    if (estadoCuenta != null)
+      RepositoryProvider<EstadoCuentaRepositorio>.value(value: estadoCuenta!),
+    if (misDatos != null)
+      RepositoryProvider<MisDatosProveedorRepositorio>.value(value: misDatos!),
+    if (datosPersonales != null)
+      RepositoryProvider<DatosPersonalesRepositorio>.value(
+        value: datosPersonales!,
+      ),
+  ];
+
+  Widget proveer({required Widget child}) =>
+      MultiRepositoryProvider(providers: proveedores, child: child);
+}
+
+/// Lo que la app real necesita además de la superficie: el acceso y el alta.
+class DependenciasAccesoProveedor {
+  const DependenciasAccesoProveedor({
+    required this.acceso,
+    required this.registroDrones,
+    this.sesionExpirada,
+    this.nota,
+    this.bloqueo,
+    this.renovarSesion,
+  });
+
+  final AccesoProveedorRepositorio acceso;
+  final RegistroDronesRepositorio registroDrones;
+
+  /// Avisa cuando el servidor revocó el token (`401`).
+  final Stream<void>? sesionExpirada;
+
+  /// Host y versión al pie del ingreso.
+  final String? nota;
+
+  /// Desbloqueo con huella o rostro (ADR 0026); sin él, la app entra directo
+  /// con la sesión guardada.
+  final BloqueoBiometrico? bloqueo;
+
+  /// Renueva el token al desbloquear con la biometría si le quedan pocos
+  /// días (`POST /api/auth/renovar`).
+  final RenovadorSesion? renovarSesion;
+}

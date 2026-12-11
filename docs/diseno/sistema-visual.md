@@ -2,11 +2,11 @@
 
 AgroYa (titular: Agrocom) es un marketplace de fumigación con drones: el cliente solicita un servicio, los proveedores (operadores y dueños de drones) ofertan y acuerdan el trabajo con el cliente. La interfaz móvil es la fortaleza del producto y se publica en Android, iOS y iPad con dos flavors: `cliente` (online-first) y `operador` (también en línea).
 
-Este documento fija el lenguaje visual común. El código vive en `lib/nucleo/ui/`; la vitrina (`lib/nucleo/ui/vitrina_campo/`, pestaña **Sistema**) lo muestra corriendo. Las decisiones de librerías están en `docs/decisiones/0009-sistema-visual-y-librerias-ui.md`.
+Este documento fija el lenguaje visual común. El código vive en `lib/nucleo/ui/`. Las decisiones de librerías están en `docs/decisiones/0019-sistema-visual-y-librerias-ui.md`.
 
 ## 1. Principios
 
-1. **Una acción principal por pantalla.** El botón verde ocupa el ancho completo y es el elemento de mayor peso. Todo lo demás es secundario.
+1. **Una acción principal por pantalla.** El botón principal ámbar ocupa el ancho completo y es el elemento de mayor peso. Todo lo demás es secundario.
 2. **Sin sobrecarga.** Un dato protagonista, un apoyo, una acción. Cada elemento adicional debe justificar el espacio que ocupa.
 3. **El contraste es una función, no un gusto.** Cada par de color tiene un ratio medido y un test que lo vigila.
 4. **Todo es en línea y la interfaz lo dice.** Mientras llega la respuesta se muestran esqueletos de carga; sin red, el banner «Sin señal» con una salida clara. Nada queda en cola.
@@ -42,6 +42,7 @@ Ratios medidos con la fórmula WCAG 2.x de luminancia relativa (`ContrasteWcag`,
 | `error` | `#A12727` | `#FF9494` | Error como texto o ícono |
 | `info` | `#14577F` | `#8CCBF2` | Información como texto o ícono |
 | `rellenoError`, `rellenoInfo` | `#DC4545`, `#2785C7` | `#FF9494`, `#8CCBF2` | Relleno vivo (pin, botón destructivo); no es color de texto |
+| `pinUbicacion` | `#D93025` | `#FF6B5E` | Pin rojo de ubicación del mapa de la solicitud; no es estado de error ni color de texto |
 | `borde` | `#DDE4DC` | `#2E3833` | Divisor decorativo |
 | `bordeFuerte` | `#7A877D` | `#6B8272` | Borde de campos y controles (3:1) |
 | `apoyo` | `#4C8C3A` | `#8EE08F` | Íconos, marcadores y gráficos; nunca texto |
@@ -104,7 +105,7 @@ Una sola sombra sutil (`ElevacionCampo`): en claro `0 1 2 / 6 %` más `0 4 14 / 
 
 Material Icons redondeados (`Icons.*_rounded` y `_outlined` para el estado inactivo) como base, 24 px por defecto, 28 px en barras de calificación. El estado activo cambia de contorno a relleno. Un ícono solo, sin texto, lleva `tooltip` o `Semantics.label`. El isotipo de la marca se usa únicamente como marca (launcher, encabezado de sesión).
 
-**Íconos dedicados del dominio** (ADR 0028): lo que Material no cubre — la flota de drones Agras (T10 a T50), el tanque de pulverizado, el lote, el cultivo, la batería, el mando RC, la hectárea, el check de equipo y el operador (persona con mando y dron, distintivo de la app del operador) — son SVG propios en `assets/iconos/`, con el mismo trazo (2 px, cuadrícula 24×24) y pintados con `IconoAgrocom`, misma API que `Icon` (`semanticLabel`, `color` de `PaletaCampo`, tamaño de `TamanoIconoCampo`). Son siluetas genéricas por categoría, nunca una copia del isotipo real de un fabricante. Vitrina en la pestaña **Íconos**.
+**Conceptos del dominio.** No hay íconos propios en SVG (ADR 0028, retirada): cada concepto usa siempre el mismo ícono de Material — dron `Icons.flight_rounded`, cultivo `Icons.grass_rounded` y superficie en hectáreas `Icons.crop_square_rounded` —, con el tamaño de `TamanoIconoCampo` (`chico` 18, `estandar` 24, `grande` 32, `destacado` 48; en `tokens_campo.dart`) y el color de `PaletaCampo`. Un ícono junto a un texto que ya lo describe no lleva etiqueta semántica.
 
 ## 7. Motion
 
@@ -137,7 +138,6 @@ Catálogo `*Campo` en `lib/nucleo/ui/componentes/` (un solo import: `componentes
 
 | Componente | Función |
 |---|---|
-| `OfertaServicioCampo` | Oferta entrante: cuenta regresiva en anillo, título, mapa del lote opcional, pago, aceptar y rechazar, con los estados «enviando» y «sin conexión». Recibe `restante` y `total` desde el bloc; el monto llega ya formateado (nunca `double`). |
 | `ChipEstadoMarketplace` | Estado en una píldora (aprobación, documento, dron): ícono, texto y tono semántico. En `lib/nucleo/marketplace/ui/`. |
 | `EstadoErrorMarketplace` | Error de carga con botón de reintento. En `lib/nucleo/marketplace/ui/`. |
 | `CalificacionCampo` | Estrellas de 1 a 5; interactiva para el cliente, de solo lectura para el proveedor. Objetivo táctil de 48 px y etiqueta accesible por estrella. |
@@ -146,21 +146,15 @@ Catálogo `*Campo` en `lib/nucleo/ui/componentes/` (un solo import: `componentes
 | `BarraAccionesCampo` | Acciones ancladas al borde inferior de una pantalla del lote: principal abajo, secundaria encima, nota de apoyo opcional. Respeta el área segura. |
 | `GrupoStatsCampo` | Fila de `StatChipCampo` que se apila cuando el ancho no alcanza para el texto escalado. |
 | `BurbujaNegociacionCampo` | Una ronda de la negociación: cliente a la izquierda, operador a la derecha, «R# · QUIÉN», Bs/ha, total y barra de rondas con el turno en ámbar. |
-| `TicketPedidoCampo` | Ticket con cabecera grafito (número y estado en ámbar), filas clave/valor (`FilaTicketCampo`), separador punteado y total. |
-| `PostItOfertaCampo` | Oferta de un operador como post-it dibujado en código: esquina doblada, giro de 1° (sin giro con movimiento reducido) e insignia «ELEGIDO». |
-| `CollageFotosCampo` | Foto grande, foto y bloque ámbar con un dato, con la hora en mono sobre cada foto. |
 | `BannerSinSenalCampo` | Franja ámbar superior «Sin señal · …» con ícono. |
-| `StepperCampo` | Entero ±1 con la cifra en mono y botones de 56 px (72 px en campo). |
 | `HojaInferiorCampo` | Hoja inferior de radio 32 con manija de 36×4; `mostrarHojaInferiorCampo` la abre como modal. El contenido va en un scroll acotado al 90 % del alto: con el texto al 200 % se desplaza, nunca desborda. |
 | `CifraCampo` | Cifra de negocio en mono con su unidad. |
 | `ListaPaginadaCampo<T>` | Lista con paginación por páginas y `pull-to-refresh`, lista para un bloc: esqueleto de carga inicial, esqueleto al pie al pedir la página siguiente, fin real, error (inicial y de página) con reintentar, vacío y sin red. |
 | `EsqueletoTarjetaOfertaCampo`, `EsqueletoFilaListaCampo`, `EsqueletoPerfilCampo`, `EsqueletoMapaCampo` | Variantes de `EsqueletoCampo` recortadas a la forma real del componente que van a reemplazar. |
-| `BotonEnvioCampo` | Botón con el ciclo de un envío al servidor: inactivo → enviando → éxito (tilde, con háptica de confirmación) o error (contorno rojo con "reintentar", con háptica de alerta). |
 | `MenuAccionesCampo` | Menú de acciones (⋯) para el encabezado — agrupa lo secundario de una pantalla en vez de sumar botones sueltos. |
 | `ChipNotaCampo` | Aviso jerarquizado (información, éxito, advertencia, error, solo lectura), en variante chip compacta o banner de ancho completo con acción; cada tipo lleva su propio ícono, nunca solo color. |
 | `mostrarSelectorOpcionesCampo` | Abre una hoja inferior con una lista de opciones de elección única (con la tilde en la elegida) en vez de un diálogo con radios. |
 | `TarjetaNotificacionCampo` | Notificación de la bandeja dentro de la app: ícono del canal, título, cuerpo (dos líneas), cuándo llegó y punto de "no leída"; comparte estilo con el canal nativo vía `CanalNotificacionCampo`. |
-| `IconoAgrocom` | Ícono dedicado del dominio (ver §6); misma API que `Icon`. |
 | `MapaExpandibleCampo` (`lib/nucleo/marketplace/ui/`) | Miniatura de `MapaLote` que al tocarla apila una página con el mapa completo, controles de zoom/recentrado de 48 px y cierre; transición con `TransicionesCampo.modal`. |
 | Botones, tarjetas, badges, campos, listas, banners | Catálogo base (ADR 0008), modo campo. |
 
@@ -168,7 +162,7 @@ Los botones principales y secundarios del tema (`FilledButton`, `OutlinedButton`
 
 ## 9. Patrones por pantalla clave
 
-**Solicitar fumigación (cliente).** Cuatro pasos, uno por pantalla: lote, aplicación, cuándo y precio. Barra de progreso de cuatro segmentos arriba y un único botón verde abajo, anclado sobre el teclado. El paso nuevo entra desde el lado hacia el que se avanza (`media`, 240 ms).
+**Solicitar fumigación (cliente).** Cuatro pasos, uno por pantalla: lote, aplicación, cuándo y precio. Barra de progreso de cuatro segmentos arriba y un único botón principal ámbar abajo, anclado sobre el teclado. El paso nuevo entra desde el lado hacia el que se avanza (`media`, 240 ms).
 
 - *Terreno.* El mapa ocupa el 40 % superior: cada propiedad guardada es un pin y un toque la elige; la superficie se lee en grande sobre el mapa. Sin doble toque para acercar: el toque responde al instante y el zoom es por pellizco. Debajo, la lista de propiedades (una sola lista, sin pestañas) y el botón flotante «Agregar propiedad», que abre el panel «Marca la ubicación»: un toque en el mapa pone el punto, se le da un nombre y la acción principal de la barra inferior pasa a «Usar esta ubicación». No se dibuja el contorno: la propiedad nueva es un punto y las hectáreas las declara el cliente en el paso siguiente.
 - *Aplicación.* Hectáreas editables (propuestas desde el lote o el contorno), cultivo, producto y dosis. Las opciones son pastillas con tilde y borde de acento cuando están elegidas.
@@ -181,7 +175,7 @@ Los botones principales y secundarios del tema (`FilledButton`, `OutlinedButton`
 
 **Mapa del contrato (cliente).** Mapa del lote a pantalla completa con una hoja inferior arrastrable (peek 30 %, expandida 70 %): estado del contrato, operador, dron, monto acordado y calificación. Ninguna decoración sobre el mapa salvo controles de zoom y recentrado a 48 px.
 
-**Oferta en el mapa (proveedor).** Cada solicitud abierta es un marcador con el precio por hectárea escrito; el detalle muestra ubicación (departamento, provincia, municipio, comunidad), hectáreas, cultivo, producto, fecha y los requisitos del cliente. Jerarquía: precio propuesto como título; aceptarlo o contraofertar abajo (56 px, ancho completo). En «Mis ofertas» se ordena por quién tiene el turno. La oferta que ya no está vigente y la solicitud ya adjudicada quedan a la vista con un texto neutro, sin color de error. Ofertar y responder requieren red: si no hay señal, el botón muestra el estado y no se queda a medias.
+**Oferta en el mapa (proveedor).** Cada solicitud abierta es un marcador con el precio por hectárea escrito; el detalle muestra ubicación (departamento, provincia, municipio), hectáreas, cultivo, producto, fecha y los requisitos del cliente. Jerarquía: precio propuesto como título; aceptarlo o contraofertar abajo (56 px, ancho completo). En «Mis ofertas» se ordena por quién tiene el turno. La oferta que ya no está vigente y la solicitud ya adjudicada quedan a la vista con un texto neutro, sin color de error. Ofertar y responder requieren red: si no hay señal, el botón muestra el estado y no se queda a medias.
 
 **Línea de tiempo del servicio (cliente).** Cinco puntos en vertical: publicada, ofertas, operador elegido, trabajo terminado y calificación. Solo el punto en curso lleva su explicación; los demás quedan en una línea. El nodo hecho lleva una tilde, el actual un punto sobre el acento y el pendiente un anillo vacío: el estado no depende solo del color.
 

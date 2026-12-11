@@ -158,7 +158,7 @@ final _escenasFormulario = <String, (_Preparar, List<_Variante>)>{
     },
     _variantes,
   ),
-  'precio_vacio': (
+  'precio_inicial': (
     (c, r) => completarHastaPrecio(c, urgente: true),
     _variantes,
   ),

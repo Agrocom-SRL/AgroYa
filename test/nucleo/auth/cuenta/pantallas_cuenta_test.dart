@@ -107,7 +107,8 @@ void main() {
         find.textContaining('WhatsApp no está disponible por ahora'),
         findsOneWidget,
       );
-      expect(find.textContaining('por SMS o Correo'), findsOneWidget);
+      // Las alternativas siguen el orden que ofrece el servidor.
+      expect(find.textContaining('por Correo o SMS'), findsOneWidget);
       expect(find.byKey(const Key('campo-codigo')), findsNothing);
 
       await _tocar(tester, find.byKey(const Key('canal-correo')));
@@ -156,6 +157,102 @@ void main() {
     });
   });
 
+  group('Métodos de recuperación que ofrece el servidor', () {
+    Future<void> abrir(
+      WidgetTester tester,
+      CuentaSeguridadDemo repo, {
+      AppCuenta app = AppCuenta.cliente,
+    }) async {
+      await _montar(tester, RecuperarAccesoPantalla(app: app), repo);
+      await _asentar(tester);
+    }
+
+    testWidgets('varios: dibuja solo los que llegan, en su orden', (
+      tester,
+    ) async {
+      await abrir(
+        tester,
+        CuentaSeguridadDemo(
+          metodosDeRecuperacionDemo: [CanalCodigo.correo, CanalCodigo.sms],
+        ),
+      );
+      expect(find.byKey(const Key('canal-correo')), findsOneWidget);
+      expect(find.byKey(const Key('canal-sms')), findsOneWidget);
+      expect(find.byKey(const Key('canal-whatsapp')), findsNothing);
+      expect(find.text('No disponible por ahora'), findsNothing);
+      expect(
+        tester.getTopLeft(find.byKey(const Key('canal-correo'))).dy,
+        lessThan(tester.getTopLeft(find.byKey(const Key('canal-sms'))).dy),
+      );
+    });
+
+    testWidgets('uno solo: queda como única opción y un toque envía', (
+      tester,
+    ) async {
+      await abrir(
+        tester,
+        CuentaSeguridadDemo(metodosDeRecuperacionDemo: [CanalCodigo.correo]),
+        app: AppCuenta.proveedor,
+      );
+      expect(find.byKey(const Key('canal-correo')), findsOneWidget);
+      expect(find.byKey(const Key('canal-sms')), findsNothing);
+      expect(find.byKey(const Key('canal-whatsapp')), findsNothing);
+      await tester.enterText(_campo('recuperar-identificador'), 'rosa');
+      await _tocar(tester, find.byKey(const Key('canal-correo')));
+      expect(find.byKey(const Key('campo-codigo')), findsOneWidget);
+    });
+
+    testWidgets('vacío: explica y ofrece Ayuda y soporte', (tester) async {
+      await abrir(
+        tester,
+        CuentaSeguridadDemo(metodosDeRecuperacionDemo: const []),
+      );
+      expect(find.byKey(const Key('metodos-vacio')), findsOneWidget);
+      expect(
+        find.textContaining('Por ahora no podemos enviarte un código'),
+        findsOneWidget,
+      );
+      expect(find.byKey(const Key('canal-correo')), findsNothing);
+      expect(find.byKey(const Key('metodos-soporte')), findsOneWidget);
+      expect(find.text('Ayuda y soporte'), findsOneWidget);
+    });
+
+    testWidgets('error: avisa y reintenta hasta que llegan los métodos', (
+      tester,
+    ) async {
+      final repo = _MetodosIntermitentes();
+      await abrir(tester, repo);
+      expect(find.byKey(const Key('metodos-falla')), findsOneWidget);
+      expect(find.textContaining('Vuelve a intentarlo'), findsWidgets);
+      expect(find.byKey(const Key('canal-correo')), findsNothing);
+      repo.fallaMetodosAhora = null;
+      await _tocar(tester, find.byKey(const Key('metodos-reintentar')));
+      expect(find.byKey(const Key('metodos-falla')), findsNothing);
+      expect(find.byKey(const Key('canal-correo')), findsOneWidget);
+    });
+
+    testWidgets('sin conexión: mensaje de red con reintento', (tester) async {
+      await abrir(
+        tester,
+        CuentaSeguridadDemo(fallaMetodos: const CuentaSinConexion()),
+      );
+      expect(find.textContaining('No hay conexión'), findsOneWidget);
+      expect(find.byKey(const Key('metodos-reintentar')), findsOneWidget);
+      expect(find.byKey(const Key('canal-correo')), findsNothing);
+    });
+
+    testWidgets('la pantalla es igual en las dos apps', (tester) async {
+      final repo = CuentaSeguridadDemo(
+        metodosDeRecuperacionDemo: [CanalCodigo.correo],
+      );
+      await abrir(tester, repo);
+      final cliente = find.byType(InkResponse).evaluate().length;
+      await abrir(tester, repo, app: AppCuenta.proveedor);
+      expect(find.byType(InkResponse).evaluate().length, cliente);
+      expect(find.byKey(const Key('canal-correo')), findsOneWidget);
+    });
+  });
+
   group('Verificar teléfono y ajustes de seguridad', () {
     testWidgets('la hoja ofrece WhatsApp y SMS (no correo) y es opcional', (
       tester,
@@ -193,17 +290,23 @@ void main() {
       await _montar(tester, const _MiCuentaYPrivacidad(), repo);
       await _asentar(tester);
       expect(
-        find.text('Confirma que el número es tuyo con un código.'),
+        find.text(
+          'Confirma por WhatsApp que el número es tuyo. Toma menos de un '
+          'minuto.',
+        ),
         findsOneWidget,
       );
       expect(find.byKey(const Key('perfil-contrasena')), findsOneWidget);
       expect(find.byKey(const Key('perfil-eliminar-cuenta')), findsOneWidget);
 
       await _tocar(tester, find.byKey(const Key('perfil-telefono')));
-      await _tocar(tester, find.byKey(const Key('canal-sms')));
-      await tester.enterText(_campo('campo-codigo'), '000000');
-      await _tocar(tester, find.byKey(const Key('confirmar-codigo')));
-      await _tocar(tester, find.byKey(const Key('telefono-listo')));
+      // Verificación por WhatsApp (ADR 0071): la demo da el mensaje por
+      // recibido tras dos consultas, cada 3 s.
+      expect(find.text('Verifica tu celular'), findsOneWidget);
+      for (var i = 0; i < 14; i++) {
+        await tester.pump(const Duration(milliseconds: 500));
+      }
+      await _tocar(tester, find.byKey(const Key('verificacion-listo')));
 
       expect(repo.telefonoVerificado, isTrue);
       expect(find.text('Confirmaste que el número es tuyo'), findsOneWidget);
@@ -426,4 +529,16 @@ class _MiCuentaYPrivacidad extends StatelessWidget {
       ],
     ),
   );
+}
+
+/// Los métodos fallan hasta que [fallaMetodosAhora] se vacía.
+class _MetodosIntermitentes extends CuentaSeguridadDemo {
+  CuentaFalla? fallaMetodosAhora = const CuentaErrorDesconocido();
+
+  @override
+  Future<List<CanalCodigo>> metodosDeRecuperacion() async {
+    final falla = fallaMetodosAhora;
+    if (falla != null) throw falla;
+    return [CanalCodigo.correo];
+  }
 }

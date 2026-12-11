@@ -15,6 +15,8 @@ Cada funcionalidad pasa por tres roles, uno después del otro. Cada rol es una t
 3. Con fallos, el corrector los arregla y el probador repite **solo** lo que falló. El ciclo se repite hasta el verde o hasta tres vueltas; a la tercera se detiene y se avisa a una persona.
 4. Con verde, se abre el PR contra `develop`. Un agente aparte vigila el CI y el auto-merge: ningún rol espera el CI.
 
+El hilo principal orquesta estos roles según el skill `.claude/skills/orquestacion-agentes/SKILL.md` (modelo por complejidad, paralelismo, brief y reporte).
+
 ## Un comando pesado a la vez
 
 El equipo es uno y las pruebas de Flutter compiten por el mismo procesador. En lugar de un agente residente al que los demás le encarguen las pruebas, se usa una cola con candado, `bin/probar`:

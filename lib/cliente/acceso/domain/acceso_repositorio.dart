@@ -57,7 +57,13 @@ class DatosRegistroCliente {
     this.razonSocial,
     this.documentoFiscal,
     this.cargo,
+    this.tokenDeVerificacion,
   });
+
+  /// `token_de_verificacion` que entregó la verificación del celular por
+  /// WhatsApp (ADR 0071): el servidor saca el teléfono de él. Solo vive en
+  /// memoria.
+  final String? tokenDeVerificacion;
 
   final TipoCliente tipo;
   final String? razonSocial;
@@ -116,6 +122,10 @@ enum MotivoFalloAcceso {
 
   /// `429`: demasiados intentos; ver `AccesoExcepcion.esperaSegundos`.
   demasiadosIntentos,
+
+  /// `422 token_de_verificacion_invalido` o `verificacion_de_telefono_requerida`:
+  /// hay que verificar el celular de nuevo (ADR 0071).
+  verificacionDeTelefono,
 }
 
 class AccesoExcepcion implements Exception {

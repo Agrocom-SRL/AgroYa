@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:agroya/nucleo/marketplace/proveedor/demo/almacen_demo_proveedor.dart';
-import 'package:agroya/nucleo/marketplace/proveedor/di/dependencias_proveedor.dart';
-import 'package:agroya/nucleo/marketplace/proveedor/negociacion/data/negociacion_demo.dart';
-import 'package:agroya/nucleo/marketplace/proveedor/negociacion/di/dependencias_negociacion.dart';
-import 'package:agroya/nucleo/marketplace/proveedor/negociacion/presentation/mapa_solicitudes.dart';
+import 'package:agroya/operador/demo/almacen_demo_proveedor.dart';
+import 'package:agroya/operador/di/dependencias_proveedor.dart';
+import 'package:agroya/operador/negociacion/data/negociacion_demo.dart';
+import 'package:agroya/operador/negociacion/di/dependencias_negociacion.dart';
+import 'package:agroya/operador/negociacion/presentation/mapa_solicitudes.dart';
 import 'package:agroya/nucleo/ui/componentes/menu_acciones_campo.dart';
 import 'package:agroya/nucleo/ui/componentes/navegacion_adaptativa_campo.dart';
-import 'package:agroya/operador/app_operador_demo.dart';
+import 'package:agroya/operador/app/app_operador.dart';
 import 'package:agroya/operador/di/dependencias_operador.dart';
 
 import '../nucleo/marketplace/ayudas_prueba.dart';
@@ -76,7 +76,7 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
       // Los servicios adjudicados se presentan como contratos, sin avance.
-      expect(find.text('Contrato en ejecución'), findsWidgets);
+      expect(find.text('Trabajo en marcha'), findsWidgets);
 
       await tester.tap(find.text('Perfil').last);
       await tester.pump();
@@ -162,7 +162,7 @@ void main() {
     for (var i = 0; i < 10; i++) {
       await tester.pump(const Duration(milliseconds: 100));
     }
-    expect(find.text('Canales de notificación'), findsOneWidget);
+    expect(find.text('Recibir notificaciones'), findsOneWidget);
   });
 
   testWidgets('la navegación tiene los cuatro destinos del operador', (

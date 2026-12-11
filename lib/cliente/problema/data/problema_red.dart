@@ -5,7 +5,7 @@ import '../../red/mapeo_solicitud.dart';
 import '../domain/problema_repositorio.dart';
 
 /// Problemas que el cliente reporta, contra los reclamos de la API
-/// (`/api/solicitudes/{id}/disputas` y `/disputa`). Hay una por servicio: si
+/// (`/api/solicitudes/{id}/reclamos` y `/reclamo`). Hay una por servicio: si
 /// ya existe, abrirla de nuevo devuelve la misma.
 class ProblemaRed implements ProblemaRepositorio {
   ProblemaRed(this._http, this._fuente);
@@ -27,23 +27,23 @@ class ProblemaRed implements ProblemaRepositorio {
   @override
   Future<ProblemaReportado?> delServicio(String servicioId) async {
     final r = await _http.obtenerOpcional(
-      '/api/solicitudes/$servicioId/disputa',
+      '/api/solicitudes/$servicioId/reclamo',
     );
-    final d = r?['disputa'];
+    final d = r?['reclamo'];
     return d is Map ? _problema(Map<String, dynamic>.from(d)) : null;
   }
 
   @override
   Future<ProblemaReportado> reportar(ReporteProblema reporte) async {
     final r = await _http.enviar(
-      '/api/solicitudes/${reporte.servicioId}/disputas',
+      '/api/solicitudes/${reporte.servicioId}/reclamos',
       datos: {
         'motivo': _motivosApi[reporte.motivo],
         'detalle': reporte.detalle.trim(),
       },
       conflictoComoExito: true,
     );
-    final d = r['disputa'];
+    final d = r['reclamo'];
     final ProblemaReportado caso;
     if (d is Map) {
       caso = _problema(Map<String, dynamic>.from(d));
@@ -67,7 +67,7 @@ class ProblemaRed implements ProblemaRepositorio {
         .map((e) => e.key)
         .firstOrNull;
     return ProblemaReportado(
-      numeroCaso: 'D-${d['id']}',
+      numeroCaso: 'C-${d['id']}',
       servicioId: '${d['solicitud_id']}',
       motivo: motivo ?? MotivoProblema.coberturaIncompleta,
       detalle: '${d['detalle']}',

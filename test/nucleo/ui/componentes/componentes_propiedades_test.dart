@@ -7,13 +7,14 @@ import 'package:agroya/l10n/app_localizations.dart';
 import 'package:agroya/nucleo/flavor.dart';
 import 'package:agroya/nucleo/marketplace/dominio/dominio.dart';
 import 'package:agroya/nucleo/marketplace/ui/campo_formulario_marketplace.dart';
-import 'package:agroya/nucleo/marketplace/ui/mapa_lote.dart';
-import 'package:agroya/nucleo/marketplace/ui/mapa_punto_central_campo.dart';
-import 'package:agroya/nucleo/marketplace/ui/mapa_puntos_campo.dart';
+import 'package:agroya/nucleo/marketplace/ui/mapa_no_disponible_campo.dart';
+import 'package:agroya/cliente/propiedades/presentation/mapa_punto_central_campo.dart';
+import 'package:agroya/cliente/propiedades/presentation/mapa_puntos_campo.dart';
 import 'package:agroya/nucleo/ui/componentes/componentes_campo.dart';
 import 'package:agroya/nucleo/ui/imagenes_campo.dart';
 import 'package:agroya/nucleo/ui/paleta_campo.dart';
 import 'package:agroya/nucleo/ui/tema_campo.dart';
+import 'package:agroya/nucleo/ui/tokens_campo.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -31,9 +32,6 @@ Widget _app(Widget hijo) => MaterialApp(
 );
 
 void main() {
-  setUp(() => ConfiguracionMapa.teselas = false);
-  tearDown(() => ConfiguracionMapa.teselas = true);
-
   group('CabeceraVerdeCampo', () {
     testWidgets('banda de cabecera con radio 32 abajo, título y detalle', (
       tester,
@@ -172,7 +170,7 @@ void main() {
       expect(find.text('Elige un cultivo.'), findsOneWidget);
       expect(
         tester.getSize(find.byType(InkWell)).height,
-        greaterThanOrEqualTo(CampoSelectorCampo.altoMinimo),
+        greaterThanOrEqualTo(ObjetivoTactilCampo.minimo),
       );
       await tester.tap(find.text('Elige'));
       expect(abierto, isTrue);
@@ -215,15 +213,16 @@ void main() {
   });
 
   group('MapaPuntosCampo', () {
-    testWidgets('un pin por punto; tocar uno avisa', (tester) async {
-      PuntoMapaCampo? tocado;
+    testWidgets('sin Google Maps muestra «Mapa no disponible», sin pines', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         _app(
-          SizedBox(
+          const SizedBox(
             height: 300,
             child: MapaPuntosCampo(
               etiqueta: 'Mapa con tus 2 propiedades',
-              puntos: const [
+              puntos: [
                 PuntoMapaCampo(
                   id: 'a',
                   punto: GeoPunto(-17.18, -62.55),
@@ -235,82 +234,40 @@ void main() {
                   etiqueta: 'B',
                 ),
               ],
-              alTocar: (p) => tocado = p,
             ),
           ),
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.byKey(const ValueKey('pin-a')), findsOneWidget);
-      expect(find.byKey(const ValueKey('pin-b')), findsOneWidget);
-      await tester.tap(find.byKey(const ValueKey('pin-b')));
-      expect(tocado?.id, 'b');
-    });
-
-    testWidgets('pintado sin puntos, se encuadra cuando llegan', (
-      tester,
-    ) async {
-      Widget mapa(List<PuntoMapaCampo> puntos) => _app(
-        SizedBox(
-          height: 300,
-          child: MapaPuntosCampo(
-            key: const ValueKey('mapa'),
-            etiqueta: 'Mapa con tus propiedades',
-            puntos: puntos,
-          ),
-        ),
-      );
-      await tester.pumpWidget(mapa(const []));
-      await tester.pumpAndSettle();
-      // Un punto lejos del centro por defecto: fuera de la vista inicial.
-      await tester.pumpWidget(
-        mapa(const [
-          PuntoMapaCampo(
-            id: 'lejos',
-            punto: GeoPunto(-14.8, -64.9),
-            etiqueta: 'Lejos',
-          ),
-        ]),
-      );
-      await tester.pumpAndSettle();
-      final caja = tester.getRect(find.byKey(const ValueKey('mapa')));
-      final pin = tester.getRect(find.byKey(const ValueKey('pin-lejos')));
-      expect(caja.contains(pin.bottomCenter), isTrue);
-      expect(pin.bottomCenter.dx, closeTo(caja.center.dx, 1));
+      expect(find.byType(MapaNoDisponibleCampo), findsOneWidget);
+      expect(find.text('Mapa no disponible'), findsOneWidget);
+      expect(find.byKey(const ValueKey('pin-a')), findsNothing);
+      expect(find.byKey(const ValueKey('pin-b')), findsNothing);
     });
   });
 
   group('MapaPuntoCentralCampo', () {
-    testWidgets('el pin queda en el centro y mover el mapa informa', (
+    testWidgets('sin Google Maps muestra «Mapa no disponible», sin marcador', (
       tester,
     ) async {
-      final movidos = <GeoPunto>[];
       await tester.pumpWidget(
         _app(
-          SizedBox(
+          const SizedBox(
             height: 200,
             child: MapaPuntoCentralCampo(
-              inicial: const GeoPunto(-17.2, -62.65),
-              etiqueta: 'Mapa para ubicar la propiedad',
-              alMover: movidos.add,
+              inicial: GeoPunto(-17.2, -62.65),
+              etiqueta: 'Punto elegido',
+              marcado: GeoPunto(-17.2, -62.65),
             ),
           ),
         ),
       );
       await tester.pumpAndSettle();
-      final mapa = tester.getRect(find.byType(MapaPuntoCentralCampo));
-      final pin = tester.getRect(
+      expect(find.byType(MapaNoDisponibleCampo), findsOneWidget);
+      expect(
         find.byKey(const ValueKey('mapa-punto-central-pin')),
+        findsNothing,
       );
-      expect(pin.bottomCenter.dx, closeTo(mapa.center.dx, 0.5));
-      expect(pin.bottom, closeTo(mapa.center.dy, 0.5));
-      await tester.drag(
-        find.byType(MapaPuntoCentralCampo),
-        const Offset(-80, 40),
-      );
-      await tester.pumpAndSettle();
-      expect(movidos, isNotEmpty);
-      expect(movidos.last, isNot(const GeoPunto(-17.2, -62.65)));
     });
   });
 }

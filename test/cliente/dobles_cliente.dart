@@ -1,6 +1,7 @@
 // Dobles de prueba del flavor cliente: repositorios controlables y una app
 // armada con datos demo de reloj fijo, para tests de widget y goldens.
 
+import 'package:agroya/nucleo/cuenta/estado/domain/estado_cuenta.dart';
 import 'dart:async';
 
 import 'package:agroya/cliente/acceso/data/acceso_demo.dart';
@@ -16,8 +17,9 @@ import 'package:agroya/cliente/chat/data/chat_demo.dart';
 import 'package:agroya/cliente/ofertas/data/ofertas_demo.dart';
 import 'package:agroya/cliente/solicitudes/data/solicitudes_demo.dart';
 import 'package:agroya/cliente/solicitar/data/solicitud_demo.dart';
+import 'package:agroya/nucleo/auth/cuenta/data/cuenta_seguridad_demo.dart';
 import 'package:agroya/nucleo/marketplace/foto_perfil/foto_perfil_repositorio.dart';
-import 'package:agroya/nucleo/marketplace/terrenos/fotos_terreno_repositorio.dart';
+import 'package:agroya/cliente/solicitar/domain/fotos_terreno_repositorio.dart';
 import 'package:agroya/nucleo/notificaciones/push/dispositivos_push_repositorio.dart';
 import 'package:agroya/nucleo/notificaciones/push/token_push_store.dart';
 import 'package:agroya/nucleo/marketplace/demo/datos_demo.dart';
@@ -88,6 +90,7 @@ DependenciasCliente dependenciasDePrueba({
   AccesoRepositorio? acceso,
   InicioClienteRepositorio? inicio,
   String? notaAcceso,
+  EstadoCuentaRepositorio? estadoCuenta,
 }) {
   final almacen = almacenFijo();
   return DependenciasCliente(
@@ -108,6 +111,9 @@ DependenciasCliente dependenciasDePrueba({
         ),
     inicio: inicio ?? InicioClienteDemo(almacen, latencia: Duration.zero),
     notaAcceso: notaAcceso,
+    estadoCuenta: estadoCuenta,
+    // Celular ya verificado: sin el recordatorio de verificar que tapa la UI.
+    seguridad: CuentaSeguridadDemo(telefonoVerificado: true),
     fotoPerfil: FotoPerfilDemo(),
     fotosTerreno: FotosTerrenoDemo(),
     preparadorFoto: preparadorDePrueba(),

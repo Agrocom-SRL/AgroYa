@@ -1,5 +1,5 @@
 // La pantalla de calificaciones en el flavor cliente: muestra las reseñas
-// que dejaron los operadores (ADR 0051 de `agrocom-api`) con el mismo
+// que dejaron los operadores (ADR 0051 de `agroya-web`) con el mismo
 // componente que el operador, y orienta cuando todavía no hay ninguna.
 
 import 'package:agroya/l10n/app_localizations.dart';

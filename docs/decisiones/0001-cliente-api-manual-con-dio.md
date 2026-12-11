@@ -1,12 +1,12 @@
 # ADR 0001 — Cliente API manual sobre `dio`
 
-**Estado:** Aceptada · **Serie:** ADR propios de `agrocom-field` — numeración independiente de la serie de ADR de `agrocom-api` (que llega hasta 0018 a la fecha); acá arranca en 0001 porque es la primera decisión técnica de este repo que no está cubierta por ningún ADR de `agrocom-api`.
+**Estado:** Aceptada · **Serie:** ADR propios de `AgroYa` — numeración independiente de la serie de ADR de `agroya-web` (que llega hasta 0018 a la fecha); acá arranca en 0001 porque es la primera decisión técnica de este repo que no está cubierta por ningún ADR de `agroya-web`.
 
 ## Contexto
 
-`agrocom-field` arranca su bootstrap técnico (ADR 0005 de `agrocom-api`: BLoC feature-first, `nucleo/` vs `features/`) y necesita, desde el primer commit de código, una forma de consumir el contrato de API que publica `agrocom-api` (`docs/api/openapi.yaml`, generado code-first por ADR 0014 de ese repo — "el código es la fuente de verdad y genera el YAML; el YAML versionado es el contrato que consume la app"). Ese contrato está activamente en movimiento: TE-05 (`POST /api/sync` idempotente) es, a la fecha, la tarea crítica en curso del lado servidor, y es justamente el endpoint del que depende el protocolo de sync (especificación §2.1).
+`AgroYa` arranca su bootstrap técnico (ADR 0005 de `agroya-web`: BLoC feature-first, `nucleo/` vs `features/`) y necesita, desde el primer commit de código, una forma de consumir el contrato de API que publica `agroya-web` (`docs/api/openapi.yaml`, generado code-first por ADR 0014 de ese repo — "el código es la fuente de verdad y genera el YAML; el YAML versionado es el contrato que consume la app"). Ese contrato está activamente en movimiento: TE-05 (`POST /api/sync` idempotente) es, a la fecha, la tarea crítica en curso del lado servidor, y es justamente el endpoint del que depende el protocolo de sync (especificación §2.1).
 
-ADR 0005 fija la arquitectura de carpetas y la regla de dependencia (los blocs leen del repositorio, nunca de la API directo) pero no decide con qué herramienta concreta se habla con la API ni dónde vive exactamente esa pieza dentro de `nucleo/`. Tampoco lo decide ningún otro ADR de `agrocom-api`, porque el cliente HTTP es una pieza exclusiva del lado app.
+ADR 0005 fija la arquitectura de carpetas y la regla de dependencia (los blocs leen del repositorio, nunca de la API directo) pero no decide con qué herramienta concreta se habla con la API ni dónde vive exactamente esa pieza dentro de `nucleo/`. Tampoco lo decide ningún otro ADR de `agroya-web`, porque el cliente HTTP es una pieza exclusiva del lado app.
 
 ## Decisión
 
@@ -16,7 +16,7 @@ Cliente HTTP escrito a mano sobre el paquete `dio`, viviendo en `lib/nucleo/api/
 - Interceptor de autenticación: agrega `Authorization: Bearer {token}` (token por dispositivo, Sanctum — ver `docs/vision.md`, sección "Identidad").
 - Mapeo de errores a una excepción sellada `ApiExcepcion`, con variantes `ApiExcepcionRed`, `ApiExcepcionServidor` y `ApiExcepcionDesconocida`.
 
-Los modelos de payload (DTOs) se modelan con `freezed` + `json_serializable`. Esto no agrega una herramienta nueva al proyecto: `drift_dev` (esquema de la base local) ya exige `build_runner`, así que `freezed`/`json_serializable` reutilizan la misma toolchain de generación de código.
+Los modelos de payload (DTOs) se mapean a mano a las entidades del dominio, en archivos `mapeo_*.dart` junto a la implementación de red de cada función. No se usa `freezed` ni `json_serializable` (se retiran del proyecto, ADR 0033): los mapeos son cortos, se leen de punta a punta y no agregan generación de código ni `build_runner`.
 
 Este cliente es **infraestructura pura de `nucleo/`**: ningún bloc ni nada en `presentation/` lo llama directo. Solo lo usan los repositorios (`nucleo/catalogo/`, `nucleo/marketplace/` y los de cada flavor), con la misma regla de dependencia de ADR 0005. `ApiExcepcionRed` (sin conectividad) llega a la pantalla como el estado «sin conexión» con una salida clara; no se encola nada (ADR 0030).
 

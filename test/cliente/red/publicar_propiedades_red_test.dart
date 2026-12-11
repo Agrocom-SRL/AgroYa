@@ -1,8 +1,8 @@
 // Publicar solicitud y agregar propiedad con los campos propios del
-// contrato (terreno con `Point`, limpieza, distancia y `uuid_cliente`;
+// contrato (terreno con `Point`, limpieza y `uuid_cliente`;
 // solicitud con tipo de insumo, productos, aplicaciones y urgencia;
 // catálogo de productos; resumen de calificaciones del cliente), contra los
-// ejemplos de `agrocom-api` (`docs/api/ejemplos/`, rama
+// ejemplos de `agroya-web` (`docs/api/ejemplos/`, rama
 // `feature/cliente-publicar-propiedades`), copiados en
 // `test/fixtures/api_cliente/`.
 
@@ -55,7 +55,6 @@ PropiedadNueva _laCanada({String? clave}) => PropiedadNueva(
     ),
   ),
   tipoTerreno: TipoTerreno.algunosObstaculos,
-  distanciaKm: Decimal.parse('12.5'),
   claveIdempotencia: clave,
 );
 
@@ -80,14 +79,6 @@ void main() {
         for (final m in catalogo['motivos'] as List) (m as Map)['codigo'],
       ];
       expect(MotivoUrgencia.values.map(MapeoCatalogo.motivoUrgencia), motivos);
-    });
-
-    test('la distancia viaja como cadena decimal con hasta dos '
-        'decimales', () {
-      expect(MapeoCatalogo.distancia(Decimal.parse('12.5')), '12.5');
-      expect(MapeoCatalogo.distancia(Decimal.parse('12.345')), '12.35');
-      expect(MapeoCatalogo.distancia(Decimal.parse('8')), '8');
-      expect(MapeoCatalogo.distancia(Decimal.parse('0')), '0');
     });
 
     test('el catálogo empaquetado es el mismo que publica el servidor', () {
@@ -135,7 +126,6 @@ void main() {
         uuidCliente: esperado['uuid_cliente'] as String,
         lote: _laCanada().lote,
         limpieza: TipoTerreno.algunosObstaculos,
-        distanciaKm: Decimal.parse('12.5'),
       );
       for (final campo in [
         'uuid_cliente',
@@ -143,16 +133,15 @@ void main() {
         'cultivo',
         'geometria',
         'limpieza',
-        'distancia_hacienda_km',
         'departamento_codigo',
         'provincia_codigo',
       ]) {
         expect(cuerpo[campo], esperado[campo], reason: campo);
       }
-      // Municipio y comunidad viajan siempre: vacíos, como `null`.
+      // El municipio viaja siempre (vacío, como `null`); no hay comunidad.
       expect(cuerpo.containsKey('municipio'), isTrue);
       expect(cuerpo['municipio'], isNull);
-      expect(cuerpo['comunidad'], isNull);
+      expect(cuerpo.containsKey('comunidad'), isFalse);
       expect(
         Decimal.parse(cuerpo['hectareas'] as String),
         Decimal.parse(esperado['hectareas'] as String),
@@ -189,7 +178,6 @@ void main() {
       expect(repetida.id, creada.id);
       expect(creada.id, '10');
       expect(creada.terreno, TipoTerreno.algunosObstaculos);
-      expect(creada.distanciaKm, Decimal.parse('12.50'));
       expect(creada.ubicacion, const GeoPunto(-17.3312, -63.1821));
       final enviados = red.servidor.de('POST', '/api/terrenos').toList();
       expect(enviados, hasLength(2));
@@ -220,12 +208,11 @@ void main() {
           departamentoCodigo: '07',
           provinciaCodigo: '0702',
           municipio: ' Warnes ',
-          comunidad: 'Los Álamos',
         ),
       ),
     );
 
-    test('crear y editar envían códigos, municipio y comunidad', () async {
+    test('crear y editar envían códigos y municipio, sin comunidad', () async {
       red.servidor
         ..responder(
           'POST',
@@ -248,36 +235,38 @@ void main() {
         expect(c['departamento_codigo'], '07');
         expect(c['provincia_codigo'], '0702');
         expect(c['municipio'], 'Warnes');
-        expect(c['comunidad'], 'Los Álamos');
+        expect(c.containsKey('comunidad'), isFalse);
       }
     });
 
-    test('lee la ubicación del terreno con sus nombres del catálogo', () async {
-      red.servidor
-        ..responder(
-          'GET',
-          '/api/terrenos/10',
-          cuerpo: {
-            'terreno': {
-              ...(_respuesta('terrenos-crear-punto')['terreno'] as Map)
-                  .cast<String, dynamic>(),
-              'municipio': 'Warnes',
-              'comunidad': 'Los Álamos',
+    test(
+      'lee la ubicación del terreno con sus nombres del catálogo e ignora la comunidad de un servidor viejo',
+      () async {
+        red.servidor
+          ..responder(
+            'GET',
+            '/api/terrenos/10',
+            cuerpo: {
+              'terreno': {
+                ...(_respuesta('terrenos-crear-punto')['terreno'] as Map)
+                    .cast<String, dynamic>(),
+                'municipio': 'Warnes',
+                'comunidad': 'Los Álamos',
+              },
             },
-          },
-        )
-        ..responder(
-          'GET',
-          '/api/catalogos/ubicaciones',
-          cuerpo: ubicacionesJson,
-        );
-      final p = await repo.propiedad('10');
-      expect(p.lote.lugar.departamentoCodigo, '07');
-      expect(p.lote.lugar.provinciaCodigo, '0702');
-      expect(p.lote.lugar.municipio, 'Warnes');
-      expect(p.lote.lugar.comunidad, 'Los Álamos');
-      expect(p.lote.ubicacion, 'Warnes · Warnes, Santa Cruz');
-    });
+          )
+          ..responder(
+            'GET',
+            '/api/catalogos/ubicaciones',
+            cuerpo: ubicacionesJson,
+          );
+        final p = await repo.propiedad('10');
+        expect(p.lote.lugar.departamentoCodigo, '07');
+        expect(p.lote.lugar.provinciaCodigo, '0702');
+        expect(p.lote.lugar.municipio, 'Warnes');
+        expect(p.lote.ubicacion, 'Warnes · Warnes, Santa Cruz');
+      },
+    );
 
     test('el 422 de departamento y provincia va por campo', () async {
       red.servidor.responder(
@@ -349,7 +338,6 @@ void main() {
       claveIdempotencia: clave,
       observaciones: 'Entrar por el portón sur.',
       tipoTerreno: TipoTerreno.limpio,
-      distanciaKm: Decimal.parse('8.5'),
       aplicaciones: 2,
       contactoId: 2,
       urgente: urgente,
@@ -419,7 +407,6 @@ void main() {
         'ventana_desde',
         'urgente',
         'limpieza',
-        'distancia_hacienda_km',
         'observaciones',
       ]) {
         expect(cuerpo[campo], esperado[campo], reason: campo);

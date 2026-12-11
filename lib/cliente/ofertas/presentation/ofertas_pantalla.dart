@@ -1,19 +1,28 @@
+import 'dart:async';
+
 import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../../nucleo/marketplace/dominio/proveedor.dart' show TipoProveedor;
-import '../../../nucleo/marketplace/terrenos/presentation/visor_fotos_terreno.dart';
+
+import 'package:agroya/nucleo/marketplace/terrenos/presentation/visor_fotos_terreno.dart';
+
 import '../../../nucleo/marketplace/ui/marketplace_ui.dart';
+import '../../../nucleo/notificaciones/presentation/marca_pantalla_abierta.dart';
+import '../../../nucleo/notificaciones/presentation/suscripcion_a_solicitud.dart';
 import '../../../nucleo/ui/componentes/componentes_campo.dart';
 import '../../../nucleo/ui/paleta_campo.dart';
 import '../../../nucleo/ui/tipografia_campo.dart';
 import '../../../nucleo/ui/tokens_campo.dart';
+import '../../chat/presentation/chat_pantalla.dart';
 import '../../comun/presentation/cabecera_pagina_cliente.dart';
-import '../../comun/presentation/estado_falla.dart';
-import '../../comun/presentation/foto_remota.dart';
+import 'package:agroya/nucleo/marketplace/ui/estado_falla.dart';
+import 'package:agroya/nucleo/marketplace/ui/foto_remota.dart';
+import '../../chat/domain/chat_repositorio.dart';
 import '../../cuenta/domain/cuenta_repositorio.dart';
+import '../../verificacion/presentation/boton_verificar_identidad.dart';
 import '../../seguimiento/presentation/seguimiento_pantalla.dart';
 import '../../solicitudes/domain/solicitud.dart';
 import '../../solicitudes/domain/solicitudes_repositorio.dart';
@@ -36,20 +45,12 @@ import 'textos_orden.dart';
 /// Antes de adjudicar no muestra nombre, teléfono ni foto del operador: cada
 /// uno es «Operador A», «Operador B»… ([AliasOperadores]).
 class OfertasPantalla extends StatelessWidget {
-  const OfertasPantalla({
-    required this.solicitudId,
-    this.reloj,
-    this.intervalo = const Duration(seconds: 20),
-    super.key,
-  });
+  const OfertasPantalla({required this.solicitudId, this.reloj, super.key});
 
   final String solicitudId;
 
   /// Reloj para el tiempo que le queda a cada oferta; en pruebas, uno fijo.
   final DateTime Function()? reloj;
-
-  /// Cada cuánto se vuelve a leer; `null` lo apaga.
-  final Duration? intervalo;
 
   @override
   Widget build(BuildContext context) {
@@ -58,9 +59,20 @@ class OfertasPantalla extends StatelessWidget {
         ofertas: context.read<OfertasRepositorio>(),
         solicitudes: context.read<SolicitudesRepositorio>(),
         solicitudId: solicitudId,
-        intervalo: intervalo,
       )..cargar(),
-      child: _Vista(reloj: reloj ?? DateTime.now),
+      // Con la pantalla abierta, un aviso de esta solicitud (oferta nueva o
+      // contraoferta) la vuelve a leer en vez de sonar de nuevo.
+      child: Builder(
+        builder: (context) => MarcaPantallaAbierta(
+          solicitudId: int.tryParse(solicitudId) ?? 0,
+          pantalla: PantallaDeSolicitud.negociacion,
+          child: SuscripcionASolicitud(
+            solicitudId: int.tryParse(solicitudId) ?? 0,
+            alRecargar: (_) => context.read<OfertasCubit>().actualizar(),
+            child: _Vista(reloj: reloj ?? DateTime.now),
+          ),
+        ),
+      ),
     );
   }
 }
@@ -150,26 +162,28 @@ class _VistaState extends State<_Vista> {
                 ],
               ),
               Expanded(
-                child: switch (estado.fase) {
-                  FaseOfertas.cargando => const _Cargando(),
-                  FaseOfertas.error => EstadoFalla(
-                    sinConexion: estado.sinConexion,
-                    queNoCargo: l10n.ofertasLasOfertas,
-                    alReintentar: cubit.cargar,
-                  ),
-                  FaseOfertas.noEncontrada => EstadoVacioMarketplace(
-                    icono: Icons.search_off_rounded,
-                    ilustracion: IlustracionCampo.noEncontrado,
-                    titulo: l10n.ofertasEncontramosEstaSolicitud,
-                    detalle: l10n.ofertasVuelveSolicitudesAbrelaNuevo,
-                  ),
-                  FaseOfertas.lista => _Lista(
-                    estado: estado,
-                    reloj: widget.reloj,
-                    alias: _alias,
-                    cuenta: _cuenta,
-                  ),
-                },
+                child: VeloSuperiorDesplazableCampo(
+                  child: switch (estado.fase) {
+                    FaseOfertas.cargando => const _Cargando(),
+                    FaseOfertas.error => EstadoFalla(
+                      sinConexion: estado.sinConexion,
+                      queNoCargo: l10n.ofertasLasOfertas,
+                      alReintentar: cubit.cargar,
+                    ),
+                    FaseOfertas.noEncontrada => EstadoVacioMarketplace(
+                      icono: Icons.search_off_rounded,
+                      ilustracion: IlustracionCampo.noEncontrado,
+                      titulo: l10n.ofertasEncontramosEstaSolicitud,
+                      detalle: l10n.ofertasVuelveSolicitudesAbrelaNuevo,
+                    ),
+                    FaseOfertas.lista => _Lista(
+                      estado: estado,
+                      reloj: widget.reloj,
+                      alias: _alias,
+                      cuenta: _cuenta,
+                    ),
+                  },
+                ),
               ),
             ],
           ),
@@ -266,6 +280,28 @@ class _ListaState extends State<_Lista> {
     }
   }
 
+  /// Abre el chat de esta solicitud con la oferta citada en el campo (precio
+  /// por hectárea y «¿Por qué este precio?», si la hay), listo para editar.
+  /// El operador se muestra con su alias: aún no está adjudicado.
+  void _preguntar(OfertaRecibida o, Solicitud s) {
+    final l10n = AppLocalizations.of(context);
+    unawaited(
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => ChatPantalla(
+            solicitudId: s.id,
+            titulo: _nombre(o),
+            textoInicial: CitaDeOferta.texto(
+              l10n,
+              precioHa: o.precioHa,
+              justificacion: o.justificacionPrecio,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   Future<void> _ordenar(OrdenOfertas actual) async {
     final l10n = AppLocalizations.of(context);
     final cubit = context.read<OfertasCubit>();
@@ -340,16 +376,23 @@ class _ListaState extends State<_Lista> {
               margen,
               EspaciadoCampo.l,
               margen,
-              EspaciadoCampo.xl,
+              EspaciadoCampo.xl + context.insetInferior,
             ),
             children: [
               if (avisoCuenta != null && !cerradaLaSolicitud)
                 separado(
-                  AvisoMarketplace(
-                    key: const ValueKey('ofertas-aviso-cuenta'),
-                    tono: TonoAviso.alerta,
-                    icono: Icons.verified_user_outlined,
-                    mensaje: avisoCuenta,
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      AvisoMarketplace(
+                        key: const ValueKey('ofertas-aviso-cuenta'),
+                        tono: TonoAviso.alerta,
+                        icono: Icons.verified_user_outlined,
+                        mensaje: avisoCuenta,
+                      ),
+                      if (widget.cuenta.puedeVerificar)
+                        const BotonVerificarIdentidad(),
+                    ],
                   ),
                 ),
               if (estado.sinConexion)
@@ -410,6 +453,10 @@ class _ListaState extends State<_Lista> {
                         HapticaCampo.seleccion();
                         setState(() => _desplegado = o.proveedor.id);
                       },
+                      // Solo si el servidor dice «En conversación».
+                      alPreguntar: o.puedeConversar
+                          ? () => _preguntar(o, s)
+                          : null,
                       acciones: _Acciones(
                         oferta: o,
                         nombre: _nombre(o),
@@ -483,6 +530,7 @@ class _Tarjeta extends StatelessWidget {
     required this.expandida,
     required this.alExpandir,
     required this.acciones,
+    this.alPreguntar,
     super.key,
   });
 
@@ -494,6 +542,9 @@ class _Tarjeta extends StatelessWidget {
   final bool expandida;
   final VoidCallback alExpandir;
   final Widget acciones;
+
+  /// «Preguntar por este precio»; nulo si el servidor no permite conversar.
+  final VoidCallback? alPreguntar;
 
   @override
   Widget build(BuildContext context) {
@@ -567,6 +618,13 @@ class _Tarjeta extends StatelessWidget {
             nombre: nombre,
           ),
           const SizedBox(height: EspaciadoCampo.l),
+          if (alPreguntar != null) ...[
+            BotonPreguntarPrecio(
+              key: ValueKey('preguntar-precio-${o.id}'),
+              onPressed: alPreguntar,
+            ),
+            const SizedBox(height: EspaciadoCampo.s),
+          ],
           acciones,
         ],
       ),
@@ -644,11 +702,6 @@ class _Detalle extends StatelessWidget {
             FormatoMarketplace.numero(p.capacidadLitros!, decimales: 0),
           ),
         ),
-      if (o.distanciaKm != null)
-        (
-          Icons.place_outlined,
-          l10n.ofertasLote(FormatoMarketplace.kilometros(o.distanciaKm!)),
-        ),
       if (p.tasaCancelacion > 0)
         (
           Icons.event_busy_outlined,
@@ -706,15 +759,24 @@ class _Detalle extends StatelessWidget {
           const SizedBox(height: EspaciadoCampo.m),
           Text(l10n.galeriaFotosDron, style: estiloEtiqueta),
           const SizedBox(height: EspaciadoCampo.s),
-          GaleriaFotosCampo(
+          TiraFotosCampo(
             key: ValueKey('fotos-dron-${o.id}'),
             claveBase: 'foto-dron-${o.id}',
-            aspecto: 1.6,
             fotos: [
               for (final (i, f) in p.fotosDron.indexed)
                 FotoGaleriaCampo(
-                  imagen: (ajuste) =>
-                      FotoRemota(ruta: f.ruta, ajuste: ajuste, conMarco: false),
+                  imagen: (ajuste) => FotoRemota(
+                    ruta: f.ruta,
+                    descargar: context.read<ChatRepositorio>().archivo,
+                    ajuste: ajuste,
+                    conMarco: false,
+                  ),
+                  miniatura: (ajuste) => FotoRemota(
+                    ruta: f.rutaParaLista,
+                    descargar: context.read<ChatRepositorio>().archivo,
+                    ajuste: ajuste,
+                    conMarco: false,
+                  ),
                   descripcion:
                       '${l10n.galeriaFotoNumero(i + 1, p.fotosDron.length)}: '
                       '${l10n.ofertasFotoDelDron(p.dron)}',
@@ -729,7 +791,10 @@ class _Detalle extends StatelessWidget {
           HistorialRondasCampo(
             key: ValueKey('historial-${o.id}'),
             rondas: [
-              for (final r in [...o.ronda, o])
+              // El `historial` del servidor ya trae la oferta actual; el
+              // demo no. Se agrega solo si falta, para no repetir la ronda
+              // (y su key) en la lista.
+              for (final r in [...o.ronda.where((r) => r.id != o.id), o])
                 RondaHistorialCampo(
                   numero: r.numero,
                   autor: r.autor == AutorOferta.cliente
@@ -1142,7 +1207,7 @@ class _FilaCerrada extends StatelessWidget {
                       FormatoMarketplace.bs(oferta.precioHa),
                       oferta.numero,
                     ),
-                    style: TipografiaCampo.cifraSecundaria.copyWith(
+                    style: TipografiaCampo.metadato.copyWith(
                       color: paleta.textoSecundario,
                     ),
                   ),

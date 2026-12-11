@@ -110,19 +110,13 @@ Widget _historial() => Scaffold(
   body: SafeArea(child: HistorialPantalla(reloj: () => ahoraDePrueba)),
 );
 
-Widget _ofertas(String id) => OfertasPantalla(
-  solicitudId: id,
-  reloj: () => ahoraDePrueba,
-  intervalo: null,
-);
+Widget _ofertas(String id) =>
+    OfertasPantalla(solicitudId: id, reloj: () => ahoraDePrueba);
 
-Widget _seguimiento(String id) => SeguimientoPantalla(
-  solicitudId: id,
-  reloj: () => ahoraDePrueba,
-  intervalo: null,
-);
+Widget _seguimiento(String id) =>
+    SeguimientoPantalla(solicitudId: id, reloj: () => ahoraDePrueba);
 
-Widget _chat(String id) => ChatPantalla(solicitudId: id, intervalo: null);
+Widget _chat(String id) => ChatPantalla(solicitudId: id);
 
 /// Una solicitud abierta, recién publicada y sin ofertas.
 Future<Solicitud> _abierta(AlmacenDemoCliente almacen) =>
@@ -516,13 +510,12 @@ void main() {
     });
 
     unica('seguimiento_terminado', (tester, v) async {
-      await abrir(
-        tester,
-        almacenDePrueba(),
-        _seguimiento('4103'),
-        v,
-        conFotos: true,
+      // Ya calificado: si no, la calificación reemplaza al trabajo.
+      final almacen = almacenDePrueba();
+      almacen.reemplazar(
+        almacen.porId('4103')!.copiarCon(puntajeDelCliente: 4),
       );
+      await abrir(tester, almacen, _seguimiento('4103'), v, conFotos: true);
     });
 
     unica('seguimiento_rescindido_por_el_operador', (tester, v) async {
@@ -533,6 +526,7 @@ void main() {
           estado: EstadoSolicitud.cancelada,
           rescindidaPor: RescindidaPor.proveedor,
           motivoRescision: 'Se dañó el dron y no hay repuesto esta semana.',
+          calificacion: const CalificacionDeSolicitud(puedeCalificar: true),
         ),
       );
       await abrir(tester, almacen, _seguimiento('4102'), v);
@@ -593,6 +587,7 @@ void main() {
         find.byKey(const ValueKey('chat-campo')),
         'Llego a las 7 de la mañana.',
       );
+      await tester.pump();
       almacen.sinRed = true;
       await tester.tap(find.byKey(const ValueKey('chat-enviar')));
       await asentar(tester);

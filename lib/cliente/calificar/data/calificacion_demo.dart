@@ -1,8 +1,10 @@
+import '../../../nucleo/calificar/domain/calificacion.dart';
 import '../../../nucleo/marketplace/dominio/dominio.dart';
 import '../../../nucleo/paginacion/pagina_demo.dart';
 import '../../demo/almacen_demo_cliente.dart';
 import '../../solicitudes/domain/solicitud.dart';
 import '../domain/calificacion_repositorio.dart';
+import '../domain/fuente_proveedor.dart';
 
 class CalificacionDemo implements CalificacionRepositorio {
   CalificacionDemo(
@@ -35,7 +37,38 @@ class CalificacionDemo implements CalificacionRepositorio {
       servicio.copiarCon(
         puntajeDelCliente: puntaje,
         estado: EstadoSolicitud.calificada,
+        calificacion: const CalificacionDeSolicitud(yaCalifico: true),
       ),
+    );
+  }
+
+  @override
+  Future<EstadoCalificacion> estado(String servicioId) async {
+    _almacen.exigirRed();
+    final servicio = _almacen.porId(servicioId);
+    final dada = await emitida(servicioId);
+    return EstadoCalificacion(
+      puedeCalificar: dada == null,
+      venceEn: _almacen.datos.ahora.add(const Duration(days: 7)),
+      plazoDias: 7,
+      etiquetas: const [
+        'puntualidad',
+        'cobertura_pareja',
+        'comunicacion',
+        'cuidado_entorno',
+        'orden_lote',
+      ],
+      nombre: servicio?.nombreProveedor,
+      calificacion: dada == null
+          ? null
+          : CalificacionDada(
+              estrellas: dada.puntaje,
+              etiquetas: [
+                for (final e in dada.etiquetas) FuenteProveedor.codigo(e),
+              ],
+              comentario: dada.comentario,
+              creadaEn: dada.fecha,
+            ),
     );
   }
 
@@ -61,7 +94,7 @@ class CalificacionDemo implements CalificacionRepositorio {
   }
 
   /// Como `GET /api/clientes/mi/calificaciones`: el resumen y las reseñas
-  /// que dejaron los operadores (ADR 0051 de `agrocom-api`), las más recientes
+  /// que dejaron los operadores (ADR 0051 de `agroya-web`), las más recientes
   /// primero. Los autores son operadores y empresas ficticios de los datos demo.
   @override
   Future<ResumenCalificaciones> recibidas({int pagina = 1}) async {

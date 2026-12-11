@@ -153,7 +153,7 @@ class TarjetaNotificacionCampo extends StatelessWidget {
                     const SizedBox(height: EspaciadoCampo.xs),
                     Text(
                       cuando,
-                      style: TipografiaCampo.datoMono.copyWith(
+                      style: TipografiaCampo.dato.copyWith(
                         color: paleta.textoSecundario,
                       ),
                     ),

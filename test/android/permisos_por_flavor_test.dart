@@ -3,8 +3,10 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Permisos por flavor (docs/seguridad/permisos.md). Google Play penaliza los
-/// permisos declarados y no usados: el cliente no usa ubicación, linterna ni
-/// avisos locales, y esos permisos viven solo en `src/operador`. Lee los
+/// permisos declarados y no usados. Las dos apps muestran notificaciones del
+/// sistema (push y avisos de la bandeja) y declaran la ubicación mientras se
+/// usa («Usar mi ubicación»), nunca en segundo plano: las dos quitan el
+/// servicio de ubicación en primer plano de `geolocator`. Lee los
 /// manifiestos fuente (el fusionado depende de los plugins y de un build).
 void main() {
   String leer(String ruta) => File(ruta).readAsStringSync();
@@ -55,27 +57,46 @@ void main() {
     expect(principal, isNot(contains('android.hardware.camera.flash')));
   });
 
-  test('el cliente no declara ubicación en ningún manifest fuente', () {
-    for (final permiso in ubicacion) {
-      expect(principal, isNot(contains(permiso)));
-      expect(declarados(cliente), isNot(contains(permiso)));
+  test(
+    'el cliente declara ubicación solo mientras se usa, en su source set',
+    () {
+      for (final permiso in ubicacion) {
+        expect(principal, isNot(contains(permiso)));
+      }
+      expect(declarados(cliente).intersection(ubicacion), {
+        'android.permission.ACCESS_COARSE_LOCATION',
+        'android.permission.ACCESS_FINE_LOCATION',
+      });
+    },
+  );
+
+  test('el cliente declara notificaciones y nada más propio', () {
+    expect(declarados(cliente).difference(ubicacion), {
+      'android.permission.POST_NOTIFICATIONS',
+    });
+    // Las notificaciones vibran: VIBRATE (de flutter_local_notifications) no
+    // se quita.
+    expect(
+      quitados(cliente),
+      isNot(contains('android.permission.POST_NOTIFICATIONS')),
+    );
+    expect(quitados(cliente), isNot(contains('android.permission.VIBRATE')));
+  });
+
+  test('ninguna app declara el servicio de ubicación en primer plano', () {
+    for (final manifest in [cliente, operador]) {
+      expect(
+        quitados(manifest),
+        contains('com.baseflow.geolocator.GeolocatorLocationService'),
+      );
+      expect(
+        declarados(manifest),
+        isNot(contains(startsWith('android.permission.FOREGROUND_SERVICE'))),
+      );
     }
   });
 
-  test('el cliente no declara linterna ni avisos locales', () {
-    expect(declarados(cliente), isEmpty);
-    expect(cliente, isNot(contains('android.hardware.camera.flash')));
-    expect(
-      quitados(cliente),
-      containsAll({
-        'android.permission.POST_NOTIFICATIONS',
-        'android.permission.VIBRATE',
-        'com.baseflow.geolocator.GeolocatorLocationService',
-      }),
-    );
-  });
-
-  test('el operador declara ubicación, avisos y linterna opcional', () {
+  test('el operador declara ubicación y avisos', () {
     expect(
       declarados(operador),
       containsAll({
@@ -88,8 +109,35 @@ void main() {
       declarados(operador),
       isNot(contains('android.permission.ACCESS_BACKGROUND_LOCATION')),
     );
-    expect(operador, contains('android.hardware.camera.flash'));
-    expect(operador, contains('android:required="false"'));
+    expect(operador, isNot(contains('android.hardware.camera.flash')));
+  });
+
+  test('la alarma de nueva solicitud: sus permisos son solo del operador', () {
+    const alarma = {
+      'android.permission.USE_FULL_SCREEN_INTENT',
+      'android.permission.SYSTEM_ALERT_WINDOW',
+      'android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS',
+    };
+    expect(declarados(operador), containsAll(alarma));
+    expect(declarados(cliente).intersection(alarma), isEmpty);
+    expect(declarados(principal).intersection(alarma), isEmpty);
+    // La pantalla de la alarma se ve sobre el bloqueo solo en el operador.
+    expect(operador, contains('android:showWhenLocked="true"'));
+    expect(operador, contains('android:turnScreenOn="true"'));
+    expect(cliente, isNot(contains('showWhenLocked')));
+    expect(principal, isNot(contains('showWhenLocked')));
+  });
+
+  test('los sonidos de aviso: la alarma solo en el operador', () {
+    for (final s in ['agroya_mensaje', 'agroya_oferta', 'agroya_rescision']) {
+      expect(File('android/app/src/main/res/raw/$s.wav').existsSync(), isTrue);
+    }
+    expect(
+      File(
+        'android/app/src/operador/res/raw/agroya_nueva_solicitud.wav',
+      ).existsSync(),
+      isTrue,
+    );
   });
 
   test(
@@ -136,6 +184,18 @@ void main() {
       });
     }
 
+    test('los avisos urgentes (time-sensitive) están en los entitlements', () {
+      final derechos = leer('ios/Runner/Runner.entitlements');
+      expect(
+        RegExp(
+          r'<key>com\.apple\.developer\.usernotifications\.time-sensitive</key>\s*<true/>',
+        ).hasMatch(derechos),
+        isTrue,
+      );
+      // No son alertas críticas: esas exigen un permiso especial de Apple.
+      expect(derechos, isNot(contains('usernotifications.critical-alerts')));
+    });
+
     test('no pide ubicación permanente ni micrófono', () {
       expect(plist, isNot(contains('NSLocationAlwaysAndWhenInUse')));
       expect(plist, isNot(contains('NSLocationAlwaysUsageDescription')));
@@ -154,15 +214,14 @@ void main() {
       expect(valores, ['remote-notification']);
     });
 
-    test(
-      'el texto de ubicación declara también el uso puntual del auxilio',
-      () {
-        expect(
-          valor('NSLocationWhenInUseUsageDescription'),
-          contains('auxilio'),
-        );
-      },
-    );
+    test('el texto de ubicación sirve a las dos apps y dice que la '
+        'posición no sale del teléfono', () {
+      final texto = valor('NSLocationWhenInUseUsageDescription')!;
+      expect(texto, isNot(startsWith('AgroYa Operador')));
+      expect(texto, contains('Usar mi ubicación'));
+      expect(texto, contains('solo en este teléfono'));
+      expect(texto, isNot(contains('auxilio')));
+    });
 
     test(
       'el manifiesto de privacidad existe, no rastrea y está en el proyecto',

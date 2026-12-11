@@ -1,0 +1,133 @@
+#!/usr/bin/env bash
+# Configura en GitHub lo que el pipeline de release necesita y el repositorio no
+# puede declarar por sí mismo (ADR 0034, docs/seguridad/configurar-tiendas.md):
+#
+#   1. Environments `tiendas` y `tiendas-produccion`: revisor obligatorio (el
+#      responsable; la autoaprobación está permitida a propósito porque el
+#      equipo es de una persona) y despliegue solo desde tags `v*`.
+#   2. Ruleset `tags-de-version`: los tags `v*` no se crean, no se mueven, no
+#      se borran ni se reescriben, salvo por los administradores del repo (los
+#      tags los crea un administrador a mano; `etiquetar.yml` solo valida y
+#      muestra el comando). GitHub rechaza la integración GitHub Actions como
+#      excepción (422), por eso el bypass son solo los administradores.
+#   3. Actions: solo acciones de GitHub más las de la lista, fijadas por SHA
+#      completo (`sha_pinning_required`).
+#   4. Secret scanning y push protection.
+#   5. Variable AGROCOM_KEY_ALIAS (alias de la clave de subida, `upload`) en
+#      `tiendas`: no es secreta y como secret se enmascararía en los logs.
+#
+# No crea secrets: se cargan a mano en cada environment (la lista está en la
+# guía). No toca el ruleset de ramas (paso manual de docs/seguridad/rulesets.md).
+#
+# Uso (requiere `gh` autenticado con permiso de administrador del repo):
+#   bin/configurar-entornos-release <usuario-revisor>            # muestra el plan
+#   bin/configurar-entornos-release <usuario-revisor> --aplicar  # lo aplica
+#
+# Variables opcionales: REPO (por defecto Agrocom-SRL/AgroYa), AGROCOM_KEY_ALIAS
+# (por defecto upload).
+# Idempotente: correrlo dos veces deja el mismo estado. Bash 3.2.
+set -euo pipefail
+
+REPO=${REPO:-Agrocom-SRL/AgroYa}
+REVISOR=${1:-}
+APLICAR=${2:-}
+ENTORNOS="tiendas tiendas-produccion"
+# Acciones de terceros permitidas, además de las de GitHub (actions/*, github/*).
+ACCIONES_PERMITIDAS='["ruby/setup-ruby@*"]'
+
+if [ -z "$REVISOR" ] || { [ -n "$APLICAR" ] && [ "$APLICAR" != "--aplicar" ]; }; then
+    sed -n '2,27p' "$0" | sed 's/^# \{0,1\}//'
+    exit 2
+fi
+
+command -v gh >/dev/null || { echo "falta gh" >&2; exit 1; }
+command -v jq >/dev/null || { echo "falta jq" >&2; exit 1; }
+
+paso() { printf '\n== %s\n' "$1"; }
+
+# En modo plan imprime la llamada; con --aplicar la ejecuta.
+api() {
+    local metodo=$1 ruta=$2 cuerpo=${3:-}
+    if [ "$APLICAR" != "--aplicar" ]; then
+        printf '   gh api -X %s %s' "$metodo" "$ruta"
+        [ -n "$cuerpo" ] && printf ' <<< %s' "$(jq -c . <<< "$cuerpo")"
+        printf '\n'
+        return 0
+    fi
+    if [ -n "$cuerpo" ]; then
+        gh api -X "$metodo" "$ruta" --input - <<< "$cuerpo" >/dev/null
+    else
+        gh api -X "$metodo" "$ruta" >/dev/null
+    fi
+    echo "   ok: $metodo $ruta"
+}
+
+REVISOR_ID=$(gh api "users/$REVISOR" --jq .id) || { echo "no existe el usuario $REVISOR" >&2; exit 1; }
+[ "$APLICAR" = "--aplicar" ] || echo "Modo plan: no se cambia nada. Agrega --aplicar para ejecutarlo."
+echo "Repositorio: $REPO · revisor: $REVISOR (id $REVISOR_ID)"
+
+for entorno in $ENTORNOS; do
+    paso "Environment $entorno"
+    # prevent_self_review=false: con un equipo de una persona, el responsable
+    # aprueba su propio despliegue. La aprobación es la segunda mirada humana
+    # sobre el código que escriben los agentes (ADR 0034).
+    api PUT "repos/$REPO/environments/$entorno" "$(jq -n --argjson id "$REVISOR_ID" '{
+        wait_timer: 0,
+        prevent_self_review: false,
+        reviewers: [{type: "User", id: $id}],
+        deployment_branch_policy: {protected_branches: false, custom_branch_policies: true}
+    }')"
+    existentes=""
+    if [ "$APLICAR" = "--aplicar" ]; then
+        existentes=$(gh api "repos/$REPO/environments/$entorno/deployment-branch-policies" \
+            --jq '.branch_policies[] | "\(.type):\(.name)"' 2>/dev/null || true)
+    fi
+    if grep -qx 'tag:v\*' <<< "$existentes"; then
+        echo "   ya existe la política tag v*"
+    else
+        api POST "repos/$REPO/environments/$entorno/deployment-branch-policies" '{"name":"v*","type":"tag"}'
+    fi
+done
+
+paso "Variable AGROCOM_KEY_ALIAS en tiendas"
+# El alias no es secreto; como secret, GitHub enmascararía «upload» en los logs.
+ALIAS=${AGROCOM_KEY_ALIAS:-upload}
+if [ "$APLICAR" = "--aplicar" ] && gh api "repos/$REPO/environments/tiendas/variables/AGROCOM_KEY_ALIAS" >/dev/null 2>&1; then
+    api PATCH "repos/$REPO/environments/tiendas/variables/AGROCOM_KEY_ALIAS" "$(jq -n --arg v "$ALIAS" '{name: "AGROCOM_KEY_ALIAS", value: $v}')"
+else
+    api POST "repos/$REPO/environments/tiendas/variables" "$(jq -n --arg v "$ALIAS" '{name: "AGROCOM_KEY_ALIAS", value: $v}')"
+fi
+
+paso "Ruleset de tags v*"
+CUERPO_TAGS=$(jq -n '{
+    name: "tags-de-version",
+    target: "tag",
+    enforcement: "active",
+    bypass_actors: [
+        {actor_id: 5, actor_type: "RepositoryRole", bypass_mode: "always"}
+    ],
+    conditions: {ref_name: {include: ["refs/tags/v*"], exclude: []}},
+    rules: [{type: "creation"}, {type: "update"}, {type: "deletion"}, {type: "non_fast_forward"}]
+}')
+RULESET_ID=$(gh api "repos/$REPO/rulesets?includes_parents=false" \
+    --jq '.[] | select(.name == "tags-de-version") | .id' 2>/dev/null || true)
+if [ -n "$RULESET_ID" ]; then
+    api PUT "repos/$REPO/rulesets/$RULESET_ID" "$CUERPO_TAGS"
+else
+    api POST "repos/$REPO/rulesets" "$CUERPO_TAGS"
+fi
+
+paso "Actions: acciones permitidas y fijadas por SHA"
+api PUT "repos/$REPO/actions/permissions" '{"enabled":true,"allowed_actions":"selected","sha_pinning_required":true}'
+api PUT "repos/$REPO/actions/permissions/selected-actions" "$(jq -n --argjson p "$ACCIONES_PERMITIDAS" '{
+    github_owned_allowed: true, verified_allowed: false, patterns_allowed: $p
+}')"
+
+paso "Secret scanning y push protection"
+api PATCH "repos/$REPO" '{"security_and_analysis":{"secret_scanning":{"status":"enabled"},"secret_scanning_push_protection":{"status":"enabled"}}}'
+
+paso "Pendiente a mano"
+cat <<'EOF'
+   - Cargar los secrets de cada environment (docs/seguridad/configurar-tiendas.md, «Secrets»).
+   - Settings > General > Releases: «Enable release immutability».
+EOF

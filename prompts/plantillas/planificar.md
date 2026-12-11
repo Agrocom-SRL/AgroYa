@@ -62,7 +62,7 @@ Una tarea entra en el ciclo automático solo si cumple estas tres condiciones:
 
 - **Su criterio de aceptación es un comando con exit code.** Si el criterio es
   "se ve bien" o "el usuario decide", no califica.
-- **Es de este repo** (`agrocom-field`). Lo de `agrocom-api` (backend Laravel,
+- **Es de este repo** (`AgroYa`). Lo de `agroya-web` (backend Laravel,
   panel web) es otro repo y este ciclo no lo toca.
 - **No depende de una decisión que no está tomada.** Si depende, la tarea es
   escribir la pregunta, no adivinar la respuesta.
@@ -82,13 +82,6 @@ es la que escribís.
 Detener el ciclo (ver más abajo) es la salida cuando ya no hay de dónde sacar
 trabajo: porque ninguna de las pendientes califica, o porque no queda ninguna
 pendiente.
-
-Las tareas de la lista "qué no delegar sin revisión línea por línea" de
-`CLAUDE.md` — **la verificación de identidad, la rescisión y la penalización,
-el almacenamiento de tokens y la eliminación de cuenta** — **sí se toman**, pero se marcan `critica=si`: su PR se
-integra igual, pero queda anotado en `runs/revision-pendiente.txt` para que el
-usuario lo revise línea por línea sobre `develop`. No las saltees por críticas
-ni las degrades para que dejen de serlo.
 
 ## Si la próxima tarea ya tiene prompt
 

@@ -8,12 +8,9 @@ enum EstadoSolicitud {
   borrador('Borrador', 'Todavía no está publicada.'),
   abierta('Buscando operador', 'Los operadores ya pueden ver tu solicitud.'),
   conOfertas('Buscando operador', 'Ya tienes ofertas para comparar.'),
-  adjudicada(
-    'Contrato adjudicado',
-    'Acuerda en persona cómo trabajar el lote.',
-  ),
+  adjudicada('Trabajo adjudicado', 'Acuerda en persona cómo trabajar el lote.'),
   enEjecucion(
-    'Contrato en ejecución',
+    'Trabajo en marcha',
     'Coordina con tu operador por el chat. Márcalo terminado al final.',
   ),
   finalizada(
@@ -21,7 +18,7 @@ enum EstadoSolicitud {
     'Marcaste el trabajo como terminado. Califica al operador.',
   ),
   calificada('Calificada', 'Gracias por calificar el servicio.'),
-  disputada('En reclamo', 'Soporte está revisando el caso.'),
+  enReclamo('En reclamo', 'Soporte está revisando el caso.'),
   expirada('Expirada', 'Nadie la tomó a tiempo. Puedes volver a abrirla.'),
   cancelada('Cancelada', 'La solicitud se canceló.');
 
@@ -40,19 +37,19 @@ enum EstadoSolicitud {
     adjudicada ||
     enEjecucion ||
     finalizada ||
-    disputada => true,
+    enReclamo => true,
     calificada || expirada || cancelada => false,
   };
 
   /// Ya hay operador elegido: aparecen el chat y el seguimiento.
   bool get conOperador => switch (this) {
-    adjudicada || enEjecucion || finalizada || calificada || disputada => true,
+    adjudicada || enEjecucion || finalizada || calificada || enReclamo => true,
     _ => false,
   };
 
   /// El servicio terminó y se muestra el precio final.
   bool get terminada =>
-      this == finalizada || this == calificada || this == disputada;
+      this == finalizada || this == calificada || this == enReclamo;
 
   static EstadoSolicitud desdeApi(String? valor) => switch (valor) {
     'borrador' => borrador,
@@ -62,7 +59,7 @@ enum EstadoSolicitud {
     'en_ejecucion' => enEjecucion,
     'finalizada' => finalizada,
     'calificada' => calificada,
-    'disputada' => disputada,
+    'en_reclamo' => enReclamo,
     'expirada' => expirada,
     'cancelada' => cancelada,
     _ => abierta,
@@ -95,6 +92,51 @@ class CambioEstado {
 /// Solicitud de fumigación del cliente: su propiedad, lo que quiere aplicar y
 /// el precio por hectárea que propone. Importes y hectáreas son [Decimal]
 /// (ADR 0002).
+/// Si el cliente todavía puede calificar el trabajo, como lo dice el servidor
+/// (`calificacion` de `GET /api/solicitudes`). La app no cuenta el plazo ni lo
+/// deduce del estado: sin el bloque (servidor viejo) no se ofrece calificar.
+class CalificacionDeSolicitud {
+  const CalificacionDeSolicitud({
+    this.puedeCalificar = false,
+    this.venceEn,
+    this.yaCalifico = false,
+  });
+
+  /// Sin el bloque del servidor: no se ofrece calificar.
+  static const ninguna = CalificacionDeSolicitud();
+
+  final bool puedeCalificar;
+  final DateTime? venceEn;
+  final bool yaCalifico;
+}
+
+/// Lo que el servidor deja hacer al cliente con una solicitud ahora mismo
+/// (`acciones`). La app no lo deduce del estado: sin el bloque (servidor
+/// viejo) no se ofrece nada.
+class AccionesSolicitud {
+  const AccionesSolicitud({
+    this.puedeRepublicar = false,
+    this.puedeEditar = false,
+    this.camposEditables = const {},
+  });
+
+  /// Sin el bloque del servidor: no se ofrece ninguna acción.
+  static const ninguna = AccionesSolicitud();
+
+  /// Se puede volver a publicar (`POST /api/solicitudes/{id}/republicar`).
+  final bool puedeRepublicar;
+
+  /// Se puede editar (`PATCH /api/solicitudes/{id}`, ADR 0065).
+  final bool puedeEditar;
+
+  /// Los campos del contrato que el servidor deja enviar al editar. La app
+  /// solo habilita lo que esta lista diga.
+  final Set<String> camposEditables;
+
+  /// El servidor deja editar [campo] (nombre del contrato).
+  bool edita(String campo) => puedeEditar && camposEditables.contains(campo);
+}
+
 class Solicitud {
   const Solicitud({
     required this.id,
@@ -127,6 +169,18 @@ class Solicitud {
     this.rescindidaPor,
     this.motivoRescision,
     this.rescindidaEn,
+    this.calificacion = CalificacionDeSolicitud.ninguna,
+    this.acciones = AccionesSolicitud.ninguna,
+    this.republicadaDeId,
+    this.republicadaEnId,
+    this.tipoInsumo,
+    this.productos = const [],
+    this.numeroAplicaciones,
+    this.aportaProducto = 'cliente',
+    this.urgente = false,
+    this.fechaLimite,
+    this.motivoUrgencia,
+    this.limpieza,
   });
 
   final String id;
@@ -192,9 +246,30 @@ class Solicitud {
   bool get rescindida =>
       estado == EstadoSolicitud.cancelada && rescindidaPor != null;
 
-  /// Se puede calificar al operador: el servicio terminó o el contrato se
-  /// rescindió.
-  bool get calificable => estado == EstadoSolicitud.finalizada || rescindida;
+  /// El estado de la calificación según el servidor.
+  final CalificacionDeSolicitud calificacion;
+
+  /// Lo que el servidor deja hacer ahora (volver a publicar...).
+  final AccionesSolicitud acciones;
+
+  /// Si es la copia de una cancelada, el id de la cancelada.
+  final String? republicadaDeId;
+
+  /// Si ya se volvió a publicar, el id de la solicitud nueva.
+  final String? republicadaEnId;
+
+  /// Lo que el cliente declaró al publicar, con los códigos del contrato
+  /// (`tipo_insumo`, `productos`, `numero_aplicaciones`, `aporta_producto`,
+  /// `urgente`, `fecha_limite`, `motivo_urgencia`, `limpieza`). El formulario
+  /// de edición los precarga.
+  final String? tipoInsumo;
+  final List<String> productos;
+  final int? numeroAplicaciones;
+  final String aportaProducto;
+  final bool urgente;
+  final DateTime? fechaLimite;
+  final String? motivoUrgencia;
+  final String? limpieza;
 
   /// Lo acordado: hectáreas solicitadas por el precio acordado. Nulo mientras
   /// no hay precio acordado.
@@ -217,6 +292,12 @@ class Solicitud {
   Solicitud copiarCon({
     EstadoSolicitud? estado,
     Decimal? precioHaPropuesto,
+    Decimal? hectareas,
+    String? cultivo,
+    String? producto,
+    DateTime? ventanaDesde,
+    DateTime? ventanaHasta,
+    String? observaciones,
     int? puntajeDelCliente,
     String? nombreProveedor,
     String? fotoProveedorUrl,
@@ -225,16 +306,29 @@ class Solicitud {
     RescindidaPor? rescindidaPor,
     String? motivoRescision,
     DateTime? rescindidaEn,
+    CalificacionDeSolicitud? calificacion,
+    AccionesSolicitud? acciones,
+    String? republicadaEnId,
+    Lote? lote,
+    String? tipoAplicacion,
+    String? tipoInsumo,
+    List<String>? productos,
+    int? numeroAplicaciones,
+    String? aportaProducto,
+    bool? urgente,
+    DateTime? fechaLimite,
+    String? motivoUrgencia,
+    String? limpieza,
   }) => Solicitud(
     id: id,
-    lote: lote,
-    hectareas: hectareas,
-    cultivo: cultivo,
-    producto: producto,
-    tipoAplicacion: tipoAplicacion,
-    ventanaDesde: ventanaDesde,
-    ventanaHasta: ventanaHasta,
-    observaciones: observaciones,
+    lote: lote ?? this.lote,
+    hectareas: hectareas ?? this.hectareas,
+    cultivo: cultivo ?? this.cultivo,
+    producto: producto ?? this.producto,
+    tipoAplicacion: tipoAplicacion ?? this.tipoAplicacion,
+    ventanaDesde: ventanaDesde ?? this.ventanaDesde,
+    ventanaHasta: ventanaHasta ?? this.ventanaHasta,
+    observaciones: observaciones ?? this.observaciones,
     accesos: accesos,
     precioHaPropuesto: precioHaPropuesto ?? this.precioHaPropuesto,
     precioHaAcordado: precioHaAcordado,
@@ -256,6 +350,18 @@ class Solicitud {
     rescindidaPor: rescindidaPor ?? this.rescindidaPor,
     motivoRescision: motivoRescision ?? this.motivoRescision,
     rescindidaEn: rescindidaEn ?? this.rescindidaEn,
+    calificacion: calificacion ?? this.calificacion,
+    acciones: acciones ?? this.acciones,
+    republicadaDeId: republicadaDeId,
+    republicadaEnId: republicadaEnId ?? this.republicadaEnId,
+    tipoInsumo: tipoInsumo ?? this.tipoInsumo,
+    productos: productos ?? this.productos,
+    numeroAplicaciones: numeroAplicaciones ?? this.numeroAplicaciones,
+    aportaProducto: aportaProducto ?? this.aportaProducto,
+    urgente: urgente ?? this.urgente,
+    fechaLimite: fechaLimite ?? this.fechaLimite,
+    motivoUrgencia: motivoUrgencia ?? this.motivoUrgencia,
+    limpieza: limpieza ?? this.limpieza,
   );
 }
 
@@ -288,7 +394,7 @@ List<HitoSolicitud> lineaDeTiempo(Solicitud s) {
     EstadoSolicitud.abierta || EstadoSolicitud.conOfertas => (1, 1),
     EstadoSolicitud.adjudicada => (2, 2),
     EstadoSolicitud.enEjecucion => (3, 3),
-    EstadoSolicitud.finalizada || EstadoSolicitud.disputada => (4, 4),
+    EstadoSolicitud.finalizada || EstadoSolicitud.enReclamo => (4, 4),
     EstadoSolicitud.calificada => (-1, 6),
     EstadoSolicitud.cancelada || EstadoSolicitud.expirada => (
       -1,
@@ -322,7 +428,7 @@ List<HitoSolicitud> lineaDeTiempo(Solicitud s) {
     HitoSolicitud(
       clave: 'adjudicada',
       estado: de(2),
-      titulo: 'Contrato adjudicado',
+      titulo: 'Trabajo adjudicado',
       detalle:
           '$proveedor ya tiene tu contacto. Acuerda en persona cómo '
           'trabajar el lote.',
@@ -331,7 +437,7 @@ List<HitoSolicitud> lineaDeTiempo(Solicitud s) {
     HitoSolicitud(
       clave: 'ejecucion',
       estado: de(3),
-      titulo: 'Contrato en ejecución',
+      titulo: 'Trabajo en marcha',
       detalle:
           'Coordina con el operador por el chat. Márcalo terminado al final.',
       momento: s.momentoDe(EstadoSolicitud.enEjecucion),

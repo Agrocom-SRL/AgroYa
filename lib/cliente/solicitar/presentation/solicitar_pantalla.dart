@@ -8,8 +8,8 @@ import '../../../l10n/app_localizations.dart';
 import '../../../nucleo/marketplace/dominio/dominio.dart'
     show FallaMarketplace, Lote;
 import '../../../nucleo/marketplace/foto_preparador.dart';
-import '../../../nucleo/marketplace/terrenos/fotos_terreno_repositorio.dart';
-import '../../../nucleo/marketplace/terrenos/presentation/fotos_terreno_cubit.dart';
+import 'package:agroya/cliente/solicitar/domain/fotos_terreno_repositorio.dart';
+import 'package:agroya/cliente/solicitar/presentation/fotos_terreno_cubit.dart';
 import '../../../nucleo/marketplace/ui/mapa_expandible_campo.dart'
     show ControlMapaCampo;
 import '../../../nucleo/marketplace/ui/marketplace_ui.dart';
@@ -21,11 +21,13 @@ import '../../contactos/domain/contactos_repositorio.dart';
 import '../../cuenta/domain/cuenta_repositorio.dart' show EstadoCuentaCliente;
 import '../../propiedades/domain/propiedad.dart';
 import '../../solicitudes/domain/solicitud.dart';
+import '../../verificacion/presentation/boton_verificar_identidad.dart';
 import '../domain/solicitud_repositorio.dart';
 import 'confirmacion_publicada.dart';
 import 'mapa_propiedades_solicitud.dart';
 import 'mapa_solicitud.dart';
 import 'nueva_propiedad_pantalla.dart';
+import 'ofrecer_notificaciones.dart';
 import 'pasos_solicitud.dart';
 import 'solicitar_cubit.dart';
 import 'solicitar_estado.dart';
@@ -171,6 +173,9 @@ class _VistaSolicitar extends StatelessWidget {
         if (estado.modoLote == ModoLote.nueva && fotos.pendientes > 0) {
           await fotos.subirPendientes(estado.solicitud!.lote.terrenoId);
         }
+        // Con la solicitud publicada llegan las ofertas: es el momento de
+        // ofrecer las notificaciones del sistema (una sola vez).
+        if (context.mounted) await ofrecerNotificacionesTrasPublicar(context);
       },
       builder: (context, estado) {
         final publicada = estado.solicitud;
@@ -535,7 +540,7 @@ class _Encabezado extends StatelessWidget {
       child: Text(
         ampliado ? '$cuenta · ${estado.paso.etiquetaL10n(l10n)}' : cuenta,
         key: const ValueKey('solicitar-paso-de'),
-        style: TipografiaCampo.cifraSecundaria.copyWith(
+        style: TipografiaCampo.metadato.copyWith(
           color: paleta.sobreCabecera,
           fontWeight: FontWeight.w700,
         ),
@@ -672,6 +677,7 @@ class _BarraAccion extends StatelessWidget {
 
   String? _avisoCuenta(AppLocalizations l10n) {
     if (estado.falloEnvio == FalloEnvio.cuentaNoAprobada) {
+      if (estado.cuentaEnEspera) return l10n.publicarCuentaEnEspera;
       return estado.mensajeRechazo ?? l10n.publicarCuentaNoAprobada;
     }
     return switch (estado.estadoCuenta) {
@@ -706,6 +712,9 @@ class _BarraAccion extends StatelessWidget {
               tono: TonoAviso.alerta,
               icono: Icons.verified_user_outlined,
             ),
+            if (estado.estadoCuenta.puedeVerificar ||
+                estado.falloEnvio == FalloEnvio.cuentaNoAprobada)
+              const BotonVerificarIdentidad(),
             const SizedBox(height: EspaciadoCampo.m),
           ],
           BotonPrimarioCampo(

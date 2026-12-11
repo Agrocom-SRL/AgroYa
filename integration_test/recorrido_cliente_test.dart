@@ -8,13 +8,12 @@
 //
 //   tool/recorrido_visual.sh cliente <simulador>
 import 'package:agroya/cliente/acceso/data/acceso_red.dart';
-import 'package:agroya/cliente/app_cliente.dart';
+import 'package:agroya/cliente/app/app_cliente.dart';
 import 'package:agroya/cliente/di/dependencias_cliente.dart';
 import 'package:agroya/nucleo/api/api_client.dart';
 import 'package:agroya/nucleo/auth/dispositivo_store.dart';
 import 'package:agroya/nucleo/auth/token_store.dart';
 import 'package:agroya/nucleo/entorno/api_base_url.dart';
-import 'package:agroya/nucleo/marketplace/ui/mapa_lote.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -52,7 +51,6 @@ Future<void> abrirSolicitud(WidgetTester t, int id) async {
 
 void main() {
   binding;
-  ConfiguracionMapa.teselas = false;
   testWidgets('cliente conectado: del pedido a la calificación', (t) async {
     final marca = DateTime.now().millisecondsSinceEpoch % 100000;
     final rodrigo = await Contraparte.ingresar('rodrigo.suarez');

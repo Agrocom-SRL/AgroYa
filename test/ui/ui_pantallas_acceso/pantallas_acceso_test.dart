@@ -1,5 +1,5 @@
 import 'package:agroya/l10n/app_localizations_es.dart';
-// Pantallas 01 a 05 del plan 02 (portadas, elegir rol, datos personales y
+// Pantallas 01 a 05 del plan 02 (portadas, datos personales y
 // equipo): comportamiento y goldens en claro y oscuro (cliente) y en modo
 // campo (operador), a ancho de teléfono chico y grande, con la fuente real.
 //
@@ -23,13 +23,17 @@ import 'package:agroya/nucleo/auth/cuenta/presentation/recuperar_acceso_pantalla
 import 'package:agroya/nucleo/camara/selector_imagen.dart';
 import 'package:agroya/nucleo/legal/data/legal_demo.dart';
 import 'package:agroya/nucleo/legal/domain/legal.dart';
-import 'package:agroya/nucleo/marketplace/acceso/presentation/elegir_rol_pantalla.dart';
-import 'package:agroya/nucleo/marketplace/proveedor/acceso/domain/acceso_proveedor.dart';
-import 'package:agroya/nucleo/marketplace/proveedor/acceso/presentation/acceso_cubit.dart';
-import 'package:agroya/nucleo/marketplace/proveedor/acceso/presentation/acceso_pantallas.dart';
-import 'package:agroya/nucleo/marketplace/proveedor/acceso/presentation/portada_operador_pantalla.dart';
-import 'package:agroya/nucleo/marketplace/proveedor/acceso/presentation/registro_cubit.dart';
-import 'package:agroya/nucleo/marketplace/proveedor/acceso/presentation/registro_proveedor_pantalla.dart';
+import 'package:agroya/operador/acceso/domain/acceso_proveedor.dart';
+import 'package:agroya/operador/acceso/presentation/acceso_cubit.dart';
+import 'package:agroya/operador/acceso/presentation/acceso_pantallas.dart';
+import 'package:agroya/operador/acceso/presentation/portada_operador_pantalla.dart';
+import 'package:agroya/operador/acceso/presentation/registro_cubit.dart';
+import 'package:agroya/operador/acceso/presentation/registro_proveedor_pantalla.dart';
+import 'package:agroya/nucleo/auth/presentation/pagina_acceso.dart';
+import 'package:agroya/nucleo/marketplace/ui/campo_formulario_marketplace.dart';
+import 'package:agroya/nucleo/ui/componentes/armazon_ondas_campo.dart';
+import 'package:agroya/nucleo/ui/componentes/barra_acciones_campo.dart';
+import 'package:agroya/nucleo/ui/componentes/encabezado_de_marca.dart';
 import 'package:agroya/nucleo/ui/imagenes_campo.dart';
 import 'package:agroya/nucleo/ui/paleta_campo.dart';
 import 'package:agroya/nucleo/ui/tema_campo.dart';
@@ -41,6 +45,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:agroya/l10n/app_localizations.dart';
 
 import '../../cliente/dobles_cliente.dart';
+import '../../nucleo/auth/cuenta/ayudas_verificacion.dart';
 
 const _chico = Size(360, 640);
 const _grande = Size(412, 915);
@@ -54,6 +59,8 @@ const _fotos = [
   ImagenesCampo.equipoDron,
   ImagenesCampo.portadaOperador,
   ImagenesCampo.portadaOperadorAncha,
+  ImagenesCampo.simbolo,
+  ImagenesCampo.simboloOscuro,
 ];
 
 class _AccesoFalso implements AccesoProveedorRepositorio {
@@ -160,6 +167,19 @@ Future<void> _golden(WidgetTester tester, String nombre) async {
   );
 }
 
+/// Monta un registro y pasa su primer paso, «Verifica tu número» (ADR 0071),
+/// con el repositorio demo, para llegar a los datos.
+Future<void> _montarRegistro(
+  WidgetTester tester,
+  Widget pantalla, {
+  ModoVisualCampo modo = ModoVisualCampo.claro,
+  Size tamano = _grande,
+  double escala = 1,
+}) async {
+  await _montar(tester, pantalla, modo: modo, tamano: tamano, escala: escala);
+  await verificarCelularEnRegistro(tester);
+}
+
 String _tam(Size t) => '${t.width.toInt()}x${t.height.toInt()}';
 
 /// La puerta de acceso del operador, sin sesión: la portada o el ingreso.
@@ -178,8 +198,13 @@ Widget _puertaOperador({bool conPortada = false}) => MultiRepositoryProvider(
   ),
 );
 
-Widget _registro() => RepositoryProvider<LegalRepositorio>.value(
-  value: LegalDemo(),
+Widget _registro() => MultiRepositoryProvider(
+  providers: [
+    RepositoryProvider<LegalRepositorio>.value(value: LegalDemo()),
+    RepositoryProvider<CuentaSeguridadRepositorio>.value(
+      value: CuentaSeguridadDemo(),
+    ),
+  ],
   child: BlocProvider(
     create: (_) => RegistroCubit(
       acceso: _AccesoFalso(),
@@ -306,21 +331,43 @@ void main() {
     });
   });
 
-  group('04 registro del cliente · asociar a una empresa', () {
+  group('04 registro del cliente · asistente por pasos', () {
     Widget registro() => MultiRepositoryProvider(
       providers: [
         RepositoryProvider<AccesoRepositorio>.value(
           value: AccesoDemo(almacenFijo(), latencia: Duration.zero),
         ),
         RepositoryProvider<LegalRepositorio>.value(value: LegalDemo()),
+        RepositoryProvider<CuentaSeguridadRepositorio>.value(
+          value: CuentaSeguridadDemo(),
+        ),
       ],
       child: RegistroClientePantalla(alEntrar: (_) {}, alVolver: () {}),
     );
 
+    Future<void> llenarYContinuar(WidgetTester tester) async {
+      for (final par in {
+        'registro-nombre': 'Ana Roca',
+        'registro-usuario': 'ana.finca',
+        'registro-contrasena': 'segura123',
+        'registro-correo': 'ana.roca@correo.bo',
+      }.entries) {
+        await tester.enterText(find.byKey(Key(par.key)), par.value);
+      }
+      await tester.pump(const Duration(milliseconds: 200));
+      await tester.ensureVisible(find.byKey(const Key('registro-continuar')));
+      await tester.tap(find.byKey(const Key('registro-continuar')));
+      await tester.pump(const Duration(milliseconds: 400));
+    }
+
     testWidgets(
-      '«Asociar a una empresa» pide razón social, NIT y cargo; sin él no',
+      '«Asociar a una empresa» (paso 2) pide razón social, NIT y cargo; sin '
+      'él no',
       (tester) async {
-        await _montar(tester, registro());
+        await _montarRegistro(tester, registro());
+        // El paso 1 no trae los datos de empresa.
+        expect(find.byKey(const Key('registro-empresa')), findsNothing);
+        await llenarYContinuar(tester);
         expect(find.byKey(const Key('registro-razon-social')), findsNothing);
         // No hay selector excluyente ni aviso de «contáctanos».
         expect(find.byKey(const Key('registro-tipo')), findsNothing);
@@ -339,51 +386,21 @@ void main() {
       },
     );
 
-    testWidgets('Empresa: golden claro', (tester) async {
-      for (final modo in [ModoVisualCampo.claro]) {
-        await _montar(tester, registro(), modo: modo, tamano: _chico);
-        await tester.ensureVisible(find.byKey(const Key('registro-empresa')));
+    for (final tamano in [_chico, _grande]) {
+      final t = _tam(tamano);
+      testWidgets('golden paso 2 «Empresa», claro $t', (tester) async {
+        await _montarRegistro(tester, registro(), tamano: tamano);
+        await llenarYContinuar(tester);
         await tester.tap(find.byKey(const Key('registro-empresa')));
-        await tester.pump(const Duration(milliseconds: 50));
-        await _golden(tester, 'registro_cliente_empresa_${modo.name}_360x640');
+        await tester.pumpAndSettle();
+        await _golden(tester, 'registro_cliente_paso2_claro_$t');
         expect(tester.takeException(), isNull);
-      }
-    });
-  });
+      });
+    }
 
-  group('03 elegir rol · comportamiento', () {
-    testWidgets('ofrece solo Cliente y Operador y cambia el botón', (
-      tester,
-    ) async {
-      RolElegido? elegido;
-      await _montar(
-        tester,
-        ElegirRolPantalla(
-          alContinuar: (r) => elegido = r,
-          alTenerCuenta: () {},
-        ),
-      );
-      expect(find.text('Auxiliar'), findsNothing);
-      expect(find.text('Cliente'), findsOneWidget);
-      expect(find.text('Operador'), findsOneWidget);
-      expect(find.text('Continuar como cliente'), findsOneWidget);
-      await tester.tap(find.byKey(const Key('rol-operador')));
-      await tester.pump(const Duration(milliseconds: 50));
-      expect(find.text('Continuar como operador'), findsOneWidget);
-      await tester.tap(find.byKey(const Key('rol-continuar')));
-      expect(elegido, RolElegido.operador);
-    });
-
-    testWidgets('el botón anuncia Enviando… mientras carga', (tester) async {
-      await _montar(
-        tester,
-        ElegirRolPantalla(
-          alContinuar: (_) {},
-          alTenerCuenta: () {},
-          cargando: true,
-        ),
-      );
-      expect(find.bySemanticsLabel('Enviando…'), findsOneWidget);
+    testWidgets('el paso 1 se lee con el texto al 200 % a 360', (tester) async {
+      await _montarRegistro(tester, registro(), tamano: _chico, escala: 2);
+      expect(tester.takeException(), isNull);
     });
   });
 
@@ -403,26 +420,10 @@ void main() {
         expect(tester.takeException(), isNull);
       });
 
-      for (final (modo, nombre) in [
-        (ModoVisualCampo.claro, 'claro'),
-        (ModoVisualCampo.oscuro, 'campo'),
-      ]) {
-        testWidgets('elegir rol, $nombre $t', (tester) async {
-          await _montar(
-            tester,
-            ElegirRolPantalla(alContinuar: (_) {}, alTenerCuenta: () {}),
-            modo: modo,
-            tamano: tamano,
-          );
-          await _golden(tester, 'rol_${nombre}_$t');
-          expect(tester.takeException(), isNull);
-        });
-      }
-
       testWidgets('registro del operador: datos y equipo, campo $t', (
         tester,
       ) async {
-        await _montar(
+        await _montarRegistro(
           tester,
           _registro(),
           modo: ModoVisualCampo.oscuro,
@@ -434,7 +435,7 @@ void main() {
       });
 
       testWidgets('registro del operador: datos, claro $t', (tester) async {
-        await _montar(tester, _registro(), tamano: tamano);
+        await _montarRegistro(tester, _registro(), tamano: tamano);
         await _golden(tester, 'registro_datos_claro_$t');
         expect(tester.takeException(), isNull);
       });
@@ -447,72 +448,21 @@ void main() {
       testWidgets('registro del operador: equipo (paso 2), $nombre', (
         tester,
       ) async {
-        await _montar(tester, _registro(), modo: modo);
-        Future<void> escribir(String etiqueta, String valor) async {
-          await tester.pump(const Duration(milliseconds: 300));
-          // La lista es perezosa y la hoja deja menos alto: se baja hasta
-          // construir el campo.
-          await tester.scrollUntilVisible(
-            find.bySemanticsLabel(etiqueta),
-            120,
-            scrollable: find
-                .descendant(
-                  of: find.byKey(const Key('registro-operador-lista')),
-                  matching: find.byType(Scrollable),
-                )
-                .first,
-          );
-          await tester.enterText(find.bySemanticsLabel(etiqueta), valor);
-        }
-
-        Future<void> fecha(String etiqueta) async {
-          // El campo va bajo `IgnorePointer`: abre el calendario la fila.
-          final campo = find
-              .ancestor(of: find.text(etiqueta), matching: find.byType(InkWell))
-              .first;
-          await tester.pump(const Duration(milliseconds: 200));
-          await tester.ensureVisible(campo);
-          tester.widget<InkWell>(campo).onTap!();
-          await tester.pump(const Duration(milliseconds: 300));
-          final dialogo = find.byType(DatePickerDialog);
-          expect(dialogo, findsOneWidget);
-          await tester.tap(
-            find
-                .descendant(of: dialogo, matching: find.byType(TextButton))
-                .last,
-          );
-          await tester.pump(const Duration(milliseconds: 300));
-        }
-
-        Future<void> continuar() async {
-          final boton = find.text('Continuar');
-          await tester.ensureVisible(boton);
-          await tester.tap(boton);
-          await tester.pump(const Duration(milliseconds: 100));
-        }
-
-        await escribir('Nombres', 'Rodrigo');
-        await escribir('Apellidos', 'Suárez Roca');
-        await escribir('Carnet de identidad', '7654321');
-        await fecha('Fecha de nacimiento');
-        await escribir('Teléfono', '71234567');
-        await escribir('Usuario', 'rodrigo.suarez');
-        await escribir('Contraseña', 'segura1234');
-        await escribir('Correo de respaldo', 'rodrigo.suarez@correo.bo');
-        await continuar();
+        final cubit = _RegistroEnPaso(PasoRegistro.dron);
+        await _montar(
+          tester,
+          RepositoryProvider<LegalRepositorio>.value(
+            value: LegalDemo(),
+            child: BlocProvider<RegistroCubit>.value(
+              value: cubit,
+              child: RegistroProveedorPantalla(alTerminar: () {}),
+            ),
+          ),
+          modo: modo,
+        );
         expect(find.text('2 de 3'), findsOneWidget);
-        tester
-            .state<ScrollableState>(
-              find
-                  .descendant(
-                    of: find.byKey(const Key('registro-operador-lista')),
-                    matching: find.byType(Scrollable),
-                  )
-                  .first,
-            )
-            .position
-            .jumpTo(0);
-        await tester.pump();
+        expect(find.text('Guardar dron'), findsOneWidget);
+        expect(find.text('Agregar después'), findsOneWidget);
         expect(find.text('Tu equipo'), findsOneWidget);
         await _golden(tester, 'registro_equipo_${nombre}_412x915');
         expect(tester.takeException(), isNull);
@@ -563,7 +513,7 @@ void main() {
         testWidgets('registro del operador, paso 1, $nombre $t', (
           tester,
         ) async {
-          await _montar(
+          await _montarRegistro(
             tester,
             _registro(),
             modo: modo,
@@ -608,14 +558,6 @@ void main() {
   _accesoConFotoDeFondo();
 }
 
-/// La foto de fondo de [ruta] en pantalla (con o sin `cacheWidth`).
-Finder _foto(String ruta) => find.byWidgetPredicate((w) {
-  if (w is! Image) return false;
-  var proveedor = w.image;
-  if (proveedor is ResizeImage) proveedor = proveedor.imageProvider;
-  return proveedor is AssetImage && proveedor.assetName == ruta;
-});
-
 Widget _loginCliente() => RepositoryProvider<AccesoRepositorio>.value(
   value: AccesoDemo(almacenFijo(), latencia: Duration.zero),
   child: LoginClientePantalla(alEntrar: (_) {}, alCrearCuenta: () {}),
@@ -627,6 +569,9 @@ Widget _registroCliente() => MultiRepositoryProvider(
       value: AccesoDemo(almacenFijo(), latencia: Duration.zero),
     ),
     RepositoryProvider<LegalRepositorio>.value(value: LegalDemo()),
+    RepositoryProvider<CuentaSeguridadRepositorio>.value(
+      value: CuentaSeguridadDemo(),
+    ),
   ],
   child: RegistroClientePantalla(alEntrar: (_) {}, alVolver: () {}),
 );
@@ -637,61 +582,208 @@ Widget _recuperar(AppCuenta app) =>
       child: RecuperarAccesoPantalla(app: app),
     );
 
+Widget _recuperarCon(AppCuenta app, CuentaSeguridadDemo repo) =>
+    RepositoryProvider<CuentaSeguridadRepositorio>.value(
+      value: repo,
+      child: RecuperarAccesoPantalla(app: app),
+    );
+
 Widget _yaRegistrada(AppCuenta app) => CuentaYaRegistradaPantalla(
   app: app,
   alIniciarSesion: () {},
   alRecuperarAcceso: () {},
 );
 
+/// Claves de los widgets de estructura, en el orden en que aparecen.
+List<String> _estructura(WidgetTester tester) {
+  final tipos = <String, Finder>{
+    'pagina': find.byType(PaginaAcceso),
+    'marca': find.byType(EncabezadoDeMarca),
+    'campo': find.byType(CampoFormularioMarketplace),
+    'accion': find.byType(BarraAccionesCampo),
+  };
+  return [
+    for (final e in tipos.entries)
+      for (var i = 0; i < e.value.evaluate().length; i++) e.key,
+  ];
+}
+
 void _accesoConFotoDeFondo() {
-  group('acceso con foto de fondo', () {
-    final pantallas = <String, (Widget Function(), String)>{
-      'ingreso del cliente': (_loginCliente, ImagenesCampo.perfilCliente),
-      'registro del cliente': (_registroCliente, ImagenesCampo.perfilCliente),
-      'ingreso del operador': (_puertaOperador, ImagenesCampo.portadaOperador),
-      'registro del operador': (_registro, ImagenesCampo.portadaOperador),
+  group('acceso como página completa', () {
+    final pantallas = <String, (Widget Function(), RolApp)>{
+      'ingreso del cliente': (_loginCliente, RolApp.cliente),
+      'registro del cliente': (_registroCliente, RolApp.cliente),
+      'ingreso del operador': (_puertaOperador, RolApp.operador),
+      'registro del operador': (_registro, RolApp.operador),
       'recuperar acceso del cliente': (
         () => _recuperar(AppCuenta.cliente),
-        ImagenesCampo.perfilCliente,
+        RolApp.cliente,
       ),
       'recuperar acceso del operador': (
         () => _recuperar(AppCuenta.proveedor),
-        ImagenesCampo.portadaOperador,
+        RolApp.operador,
       ),
       'cuenta ya registrada del cliente': (
         () => _yaRegistrada(AppCuenta.cliente),
-        ImagenesCampo.perfilCliente,
+        RolApp.cliente,
       ),
       'cuenta ya registrada del operador': (
         () => _yaRegistrada(AppCuenta.proveedor),
-        ImagenesCampo.portadaOperador,
+        RolApp.operador,
       ),
     };
 
-    for (final MapEntry(key: nombre, value: (construir, foto))
+    for (final MapEntry(key: nombre, value: (construir, rol))
         in pantallas.entries) {
       for (final modo in ModoVisualCampo.values) {
-        testWidgets('$nombre lleva su foto de fondo, ${modo.name}', (
-          tester,
-        ) async {
+        testWidgets('$nombre es una página con la marca de su rol, '
+            '${modo.name}', (tester) async {
           await _montar(tester, construir(), modo: modo, tamano: _chico);
-          expect(_foto(foto), findsOneWidget);
+          expect(
+            find.byType(PaginaAcceso).evaluate().length +
+                find.byType(ArmazonOndasCampo).evaluate().length,
+            1,
+          );
+          final marca = tester.widget<EncabezadoDeMarca>(
+            find.byType(EncabezadoDeMarca),
+          );
+          expect(marca.rol, rol);
           expect(tester.takeException(), isNull);
         });
       }
     }
 
-    testWidgets('la foto no se mueve ni se deforma con el teclado abierto', (
+    testWidgets('el ingreso es simétrico en las dos apps', (tester) async {
+      await _montar(tester, _loginCliente(), tamano: _chico);
+      final cliente = _estructura(tester);
+      await _montar(tester, _puertaOperador(), tamano: _chico);
+      expect(_estructura(tester), cliente);
+    });
+
+    testWidgets('el ingreso usa los mismos tamaños de fuente en las dos apps', (
       tester,
     ) async {
+      Future<List<double?>> medidas(Widget pantalla) async {
+        await _montar(tester, pantalla, tamano: _chico);
+        double? tam(Finder f) => tester.widget<Text>(f.first).style?.fontSize;
+        final campos = find.byType(CampoFormularioMarketplace);
+        return [
+          tam(find.text('Ingresa a tu cuenta')),
+          tam(
+            find.descendant(
+              of: campos.first,
+              matching: find.text(
+                tester
+                    .widget<CampoFormularioMarketplace>(campos.first)
+                    .etiqueta,
+              ),
+            ),
+          ),
+          tester
+              .widget<EditableText>(
+                find.descendant(
+                  of: campos.first,
+                  matching: find.byType(EditableText),
+                ),
+              )
+              .style
+              .fontSize,
+          DefaultTextStyle.of(
+            tester.element(find.text('Regístrate')),
+          ).style.fontSize,
+        ];
+      }
+
+      final cliente = await medidas(_loginCliente());
+      final operador = await medidas(_puertaOperador());
+      expect(operador, cliente);
+      expect(cliente.whereType<double>().length, 4);
+    });
+
+    testWidgets('el armazón de ondas: el formulario es alcanzable con el '
+        'teclado abierto y con el texto al 200 %', (tester) async {
+      for (final pantalla in [_loginCliente, _puertaOperador]) {
+        await _montar(tester, pantalla(), tamano: _chico, escala: 2);
+        expect(tester.takeException(), isNull);
+        tester.view.viewInsets = const FakeViewPadding(bottom: 300 * 2);
+        addTearDown(tester.view.resetViewInsets);
+        await tester.pump();
+        expect(tester.takeException(), isNull);
+        final contrasena = find.byType(CampoFormularioMarketplace).last;
+        await tester.ensureVisible(contrasena);
+        await tester.pump();
+        expect(
+          tester.getRect(contrasena).bottom,
+          lessThanOrEqualTo(_chico.height - 300 + 1),
+        );
+        tester.view.resetViewInsets();
+      }
+    });
+
+    testWidgets('el ingreso no ofrece redes sociales', (tester) async {
       await _montar(tester, _loginCliente(), tamano: _chico);
-      final antes = tester.getRect(_foto(ImagenesCampo.perfilCliente));
+      for (final red in ['Google', 'Facebook', 'Apple']) {
+        expect(find.textContaining(red), findsNothing);
+      }
+    });
+
+    testWidgets('la recuperación es simétrica en las dos apps', (tester) async {
+      await _montar(tester, _recuperar(AppCuenta.cliente), tamano: _chico);
+      final cliente = _estructura(tester);
+      await _montar(tester, _recuperar(AppCuenta.proveedor), tamano: _chico);
+      expect(_estructura(tester), cliente);
+    });
+
+    testWidgets('la marca de recuperación y de «Ya tienes una cuenta» queda al '
+        'mismo margen que en el ingreso, con la flecha en su propia fila', (
+      tester,
+    ) async {
+      await _montar(tester, _recuperar(AppCuenta.cliente), tamano: _chico);
+      final margen = tester.getTopLeft(find.byType(EncabezadoDeMarca)).dx;
+      for (final pantalla in [
+        _recuperar(AppCuenta.cliente),
+        _recuperar(AppCuenta.proveedor),
+        _yaRegistrada(AppCuenta.cliente),
+        _yaRegistrada(AppCuenta.proveedor),
+      ]) {
+        await _montar(tester, pantalla, tamano: _chico);
+        final marca = tester.getRect(find.byType(EncabezadoDeMarca));
+        final flecha = tester.getRect(find.byKey(const Key('acceso-volver')));
+        expect(marca.left, margen);
+        expect(flecha.bottom, lessThanOrEqualTo(marca.top));
+        expect(flecha.width, greaterThanOrEqualTo(48));
+      }
+    });
+
+    testWidgets('el paso 1 del registro del cliente no trae flecha de volver '
+        'y se cierra con la ✕', (tester) async {
+      await _montarRegistro(tester, _registroCliente(), tamano: _chico);
+      expect(find.byKey(const Key('registro-cliente-cerrar')), findsOneWidget);
+      expect(find.byIcon(Icons.arrow_back_rounded), findsNothing);
+    });
+
+    testWidgets('con el texto al 200 % el registro del operador compacta la '
+        'marca y deja más alto al contenido', (tester) async {
+      await _montarRegistro(tester, _registro(), tamano: _chico);
+      final normal = tester.getSize(find.byType(EncabezadoDeMarca)).height;
+      expect(find.text('AgroYa'), findsOneWidget);
+      await _montarRegistro(tester, _registro(), tamano: _chico, escala: 2);
+      expect(find.text('AgroYa'), findsNothing);
+      expect(find.text('Operador'), findsOneWidget);
+      expect(
+        tester.getSize(find.byType(EncabezadoDeMarca)).height,
+        lessThan(normal),
+      );
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('el botón del ingreso queda visible con el teclado cerrado y '
+        'sobre el teclado al abrirlo', (tester) async {
+      await _montar(tester, _loginCliente(), tamano: _chico);
+      final cerrado = tester.getRect(find.byKey(const Key('login-ingresar')));
+      expect(cerrado.bottom, lessThanOrEqualTo(_chico.height));
       tester.view.viewInsets = const FakeViewPadding(bottom: 300 * 2);
       addTearDown(tester.view.resetViewInsets);
-      await tester.pump();
-      expect(tester.getRect(_foto(ImagenesCampo.perfilCliente)), antes);
-      // El formulario sigue a la vista, por encima del teclado.
-      await tester.ensureVisible(find.byKey(const Key('login-ingresar')));
       await tester.pump();
       final boton = tester.getRect(find.byKey(const Key('login-ingresar')));
       expect(boton.bottom, lessThanOrEqualTo(_chico.height - 300 + 1));
@@ -701,12 +793,10 @@ void _accesoConFotoDeFondo() {
     testWidgets('el registro del operador con teclado conserva el formulario', (
       tester,
     ) async {
-      await _montar(tester, _registro(), tamano: _chico);
-      final antes = tester.getRect(_foto(ImagenesCampo.portadaOperador));
+      await _montarRegistro(tester, _registro(), tamano: _chico);
       tester.view.viewInsets = const FakeViewPadding(bottom: 300 * 2);
       addTearDown(tester.view.resetViewInsets);
       await tester.pump();
-      expect(tester.getRect(_foto(ImagenesCampo.portadaOperador)), antes);
       expect(find.byKey(const Key('registro-operador-lista')), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
@@ -727,6 +817,39 @@ void _accesoConFotoDeFondo() {
       });
     }
 
+    final estadosDeMetodos = <String, CuentaSeguridadDemo Function()>{
+      'un_metodo': () =>
+          CuentaSeguridadDemo(metodosDeRecuperacionDemo: [CanalCodigo.correo]),
+      'sin_metodos': () =>
+          CuentaSeguridadDemo(metodosDeRecuperacionDemo: const []),
+      'error': () =>
+          CuentaSeguridadDemo(fallaMetodos: const CuentaSinConexion()),
+    };
+    for (final MapEntry(key: estado, value: repo) in estadosDeMetodos.entries) {
+      testWidgets('golden recuperar acceso, $estado, cliente, claro', (
+        tester,
+      ) async {
+        await _montar(
+          tester,
+          _recuperarCon(AppCuenta.cliente, repo()),
+          tamano: _chico,
+        );
+        await _golden(tester, 'recuperar_${estado}_cliente_claro_360x640');
+      });
+
+      testWidgets('golden recuperar acceso, $estado, operador, oscuro', (
+        tester,
+      ) async {
+        await _montar(
+          tester,
+          _recuperarCon(AppCuenta.proveedor, repo()),
+          modo: ModoVisualCampo.oscuro,
+          tamano: _chico,
+        );
+        await _golden(tester, 'recuperar_${estado}_operador_oscuro_360x640');
+      });
+    }
+
     for (final tamano in [_chico, _grande]) {
       final t = _tam(tamano);
       for (final (modo, nombre) in [
@@ -741,8 +864,32 @@ void _accesoConFotoDeFondo() {
         testWidgets('golden registro del cliente, paso 1, $nombre $t', (
           tester,
         ) async {
-          await _montar(tester, _registroCliente(), modo: modo, tamano: tamano);
+          await _montarRegistro(
+            tester,
+            _registroCliente(),
+            modo: modo,
+            tamano: tamano,
+          );
           await _golden(tester, 'registro_cliente_${nombre}_$t');
+        });
+
+        testWidgets('golden «Ya tienes una cuenta», $nombre $t', (
+          tester,
+        ) async {
+          await _montar(
+            tester,
+            _yaRegistrada(AppCuenta.cliente),
+            modo: modo,
+            tamano: tamano,
+          );
+          await _golden(tester, 'ya_registrada_cliente_${nombre}_$t');
+          await _montar(
+            tester,
+            _yaRegistrada(AppCuenta.proveedor),
+            modo: modo,
+            tamano: tamano,
+          );
+          await _golden(tester, 'ya_registrada_operador_${nombre}_$t');
         });
 
         testWidgets('golden recuperar acceso, cliente y operador, $nombre $t', (
@@ -766,6 +913,19 @@ void _accesoConFotoDeFondo() {
       }
     }
   });
+}
+
+/// Un registro con la cuenta creada, parado en [paso].
+class _RegistroEnPaso extends RegistroCubit {
+  _RegistroEnPaso(PasoRegistro paso)
+    : super(
+        acceso: _AccesoFalso(),
+        drones: _DronesFalso(),
+        selector: _Imagenes(),
+        l10n: AppLocalizationsEs(),
+      ) {
+    emit(RegistroEstado(paso: paso));
+  }
 }
 
 /// Un registro que ya terminó: muestra «Tu registro está en revisión».

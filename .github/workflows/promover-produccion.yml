@@ -1,0 +1,148 @@
+name: Promover a producción
+
+# Google Play: pasa el versionCode del tag de la pista `internal` a
+# `production` con rollout escalonado, o amplía la fracción de un release que
+# ya está en producción (ADR 0034). Otra aprobación: environment
+# `tiendas-produccion`, con su propia cuenta de servicio (permiso de publicar en
+# producción), distinta de la de `tiendas` (solo pistas de prueba).
+#
+# Nunca publica directo al 100 %: `promover` exige 0 < fracción < 1 (por
+# defecto 0.1); solo `ampliar` admite 1 para completar un rollout en curso.
+#
+# App Store: la promoción de TestFlight a la tienda es manual en App Store
+# Connect (docs/seguridad/configurar-tiendas.md, «Publicar en App Store»).
+on:
+  workflow_dispatch:
+    inputs:
+      flavor:
+        description: App a promover
+        type: choice
+        options: [ambos, cliente, operador]
+        default: ambos
+      accion:
+        description: "promover: internal -> production. ampliar: cambia la fracción en production"
+        type: choice
+        options: [promover, ampliar]
+        default: promover
+      fraccion:
+        description: "Fracción de usuarios (userFraction): 0 < f < 1 al promover; hasta 1 al ampliar"
+        type: string
+        default: "0.1"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: promover-produccion
+  cancel-in-progress: false
+
+env:
+  FASTLANE_OPT_OUT_USAGE: "YES"
+  FASTLANE_SKIP_UPDATE_CHECK: "1"
+  FASTLANE_HIDE_CHANGELOG: "1"
+  FASTLANE_SKIP_DOCS: "1"
+
+jobs:
+  preparar:
+    name: preparar
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      codigo: ${{ steps.version.outputs.codigo }}
+      flavors: ${{ steps.entradas.outputs.flavors }}
+    steps:
+      - name: Guarda de ref (solo tags v*)
+        env:
+          REF: ${{ github.ref }}
+        run: |
+          case "$REF" in
+            refs/tags/v*) echo "ref aceptada: $REF" ;;
+            *) echo "::error::este workflow solo corre sobre un tag v*; ref: $REF"; exit 1 ;;
+          esac
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Versión del tag contra pubspec.yaml
+        id: version
+        run: .github/scripts/validar-version-tag
+
+      - name: Validar entradas
+        id: entradas
+        env:
+          FLAVOR: ${{ inputs.flavor }}
+          ACCION: ${{ inputs.accion }}
+          FRACCION: ${{ inputs.fraccion }}
+        run: |
+          set -euo pipefail
+          if [[ ! "$FRACCION" =~ ^(0\.[0-9]+|1(\.0+)?)$ ]] || [ "$(awk -v f="$FRACCION" 'BEGIN { print (f > 0) }')" != 1 ]; then
+            echo "::error::fracción inválida: '$FRACCION' (decimal entre 0 y 1, con punto)"
+            exit 1
+          fi
+          if [ "$ACCION" = "promover" ] && [ "$(awk -v f="$FRACCION" 'BEGIN { print (f >= 1) }')" = 1 ]; then
+            echo "::error::la promoción a producción nunca sale al 100 %: usa una fracción menor que 1 y después «ampliar»"
+            exit 1
+          fi
+          case "$FLAVOR" in
+            ambos) echo 'flavors=["cliente","operador"]' >> "$GITHUB_OUTPUT" ;;
+            cliente|operador) echo "flavors=[\"$FLAVOR\"]" >> "$GITHUB_OUTPUT" ;;
+            *) echo "::error::flavor desconocido: $FLAVOR"; exit 1 ;;
+          esac
+
+  play:
+    name: play (${{ matrix.flavor }})
+    needs: preparar
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    environment: tiendas-produccion
+    strategy:
+      fail-fast: false
+      matrix:
+        flavor: ${{ fromJSON(needs.preparar.outputs.flavors) }}
+    steps:
+      - name: Guarda de ref (solo tags v*)
+        env:
+          REF: ${{ github.ref }}
+        run: |
+          case "$REF" in
+            refs/tags/v*) echo "ref aceptada: $REF" ;;
+            *) echo "::error::este workflow solo corre sobre un tag v*; ref: $REF"; exit 1 ;;
+          esac
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Versión del tag contra pubspec.yaml
+        run: .github/scripts/validar-version-tag
+
+      - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
+        with:
+          bundler-cache: true
+
+      - name: Promover o ampliar en Google Play
+        env:
+          FLAVOR: ${{ matrix.flavor }}
+          ACCION: ${{ inputs.accion }}
+          FRACCION: ${{ inputs.fraccion }}
+          CODIGO: ${{ needs.preparar.outputs.codigo }}
+          PLAY_JSON_BASE64: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON_BASE64 }}
+        run: |
+          set -euo pipefail
+          [ -n "$PLAY_JSON_BASE64" ] || { echo "::error::falta PLAY_SERVICE_ACCOUNT_JSON_BASE64 en tiendas-produccion"; exit 1; }
+          umask 077
+          export PLAY_JSON_KEY_PATH="$RUNNER_TEMP/play.json"
+          printf '%s' "$PLAY_JSON_BASE64" | base64 --decode > "$PLAY_JSON_KEY_PATH"
+          chmod 600 "$PLAY_JSON_KEY_PATH"
+          case "$ACCION" in
+            promover) LANE=promover_produccion ;;
+            ampliar) LANE=ampliar_produccion ;;
+            *) echo "::error::acción desconocida: $ACCION"; exit 1 ;;
+          esac
+          bundle exec fastlane android "$LANE" flavor:"$FLAVOR" version_code:"$CODIGO" fraccion:"$FRACCION"
+          echo "$FLAVOR: $ACCION versionCode $CODIGO al $FRACCION" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Limpiar credenciales
+        if: always()
+        run: rm -f "$RUNNER_TEMP/play.json"

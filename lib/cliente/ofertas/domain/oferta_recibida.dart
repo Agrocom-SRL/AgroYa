@@ -31,13 +31,23 @@ enum EstadoOferta {
 
 /// Foto aprobada del dron del operador.
 class FotoDron {
-  const FotoDron({required this.id, required this.ruta, this.tipo});
+  const FotoDron({
+    required this.id,
+    required this.ruta,
+    this.tipo,
+    this.rutaMiniatura,
+  });
 
   final String id;
 
   /// Ruta de la API o recurso empaquetado.
   final String ruta;
   final String? tipo;
+
+  /// Derivado chico para tiras y cuadrículas; sin él se pide [ruta].
+  final String? rutaMiniatura;
+
+  String get rutaParaLista => rutaMiniatura ?? ruta;
 }
 
 /// Lo que el cliente ve del operador y su dron en una oferta.
@@ -107,9 +117,9 @@ class OfertaRecibida {
     required this.proveedor,
     this.esDefinitiva = false,
     this.aceptaPropuesta = false,
+    this.puedeConversar = false,
     this.nota,
     this.justificacionPrecio,
-    this.distanciaKm,
     this.venceEn,
     this.creadaEn,
     this.ronda = const [],
@@ -133,12 +143,16 @@ class OfertaRecibida {
 
   /// El operador acepta exactamente el precio que propuso el cliente.
   final bool aceptaPropuesta;
+
+  /// El servidor dice que esta negociación está «En conversación»: el cliente
+  /// puede preguntar por el precio en el chat. Solo viene del servidor
+  /// (`negociacion.estado`); la app no deduce cupo ni cola.
+  final bool puedeConversar;
   final String? nota;
 
   /// Por qué su autor propone ese precio (hasta 500 caracteres); lo escribe
   /// solo el autor y no se edita.
   final String? justificacionPrecio;
-  final Decimal? distanciaKm;
   final DateTime? venceEn;
   final DateTime? creadaEn;
 

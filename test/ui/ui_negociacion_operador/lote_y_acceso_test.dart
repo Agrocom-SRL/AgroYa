@@ -4,19 +4,20 @@ import 'package:agroya/l10n/app_localizations_es.dart';
 import 'dart:typed_data';
 
 import 'package:agroya/nucleo/camara/selector_imagen.dart';
-import 'package:agroya/nucleo/marketplace/proveedor/acceso/domain/acceso_proveedor.dart';
-import 'package:agroya/nucleo/marketplace/proveedor/acceso/presentation/acceso_cubit.dart';
-import 'package:agroya/nucleo/marketplace/proveedor/acceso/presentation/acceso_pantallas.dart';
-import 'package:agroya/nucleo/marketplace/proveedor/acceso/presentation/registro_cubit.dart';
-import 'package:agroya/nucleo/marketplace/proveedor/acceso/presentation/registro_proveedor_pantalla.dart';
-import 'package:agroya/nucleo/marketplace/proveedor/contratos/data/contratos_demo.dart';
-import 'package:agroya/nucleo/marketplace/proveedor/contratos/presentation/contrato_pantalla.dart';
-import 'package:agroya/nucleo/marketplace/proveedor/contratos/presentation/contratos_pantalla.dart';
+import 'package:agroya/operador/acceso/domain/acceso_proveedor.dart';
+import 'package:agroya/operador/acceso/presentation/acceso_cubit.dart';
+import 'package:agroya/operador/acceso/presentation/acceso_pantallas.dart';
+import 'package:agroya/operador/acceso/presentation/registro_cubit.dart';
+import 'package:agroya/operador/acceso/presentation/registro_proveedor_pantalla.dart';
+import 'package:agroya/operador/contratos/data/contratos_demo.dart';
+import 'package:agroya/operador/contratos/presentation/contrato_pantalla.dart';
+import 'package:agroya/operador/contratos/presentation/contratos_pantalla.dart';
 import 'package:agroya/nucleo/ui/tokens_campo.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../nucleo/auth/cuenta/ayudas_verificacion.dart';
 import 'ayudas.dart';
 
 class _AccesoFalso implements AccesoProveedorRepositorio {
@@ -74,11 +75,16 @@ void main() {
 
   Future<void> esperar(WidgetTester tester) async {
     await tester.pump();
+    // Las imágenes de assets (el logo) se decodifican fuera del reloj falso:
+    // sin esta espera el primer golden del archivo sale sin logo.
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 200)),
+    );
     await tester.pump(const Duration(milliseconds: 50));
     await tester.pump(const Duration(milliseconds: 50));
   }
 
-  group('Contratos del equipo', () {
+  group('Trabajos del equipo', () {
     for (final (tamano, escala) in matriz) {
       testWidgets('la lista se lee completa en ${sufijo(tamano, escala)}', (
         tester,
@@ -107,8 +113,8 @@ void main() {
         dependencias: entorno.dependencias,
       );
       await esperar(tester);
-      expect(find.text('Contrato en ejecución'), findsNWidgets(2));
-      expect(find.text('Contrato finalizado'), findsOneWidget);
+      expect(find.text('Trabajo en marcha'), findsNWidgets(2));
+      expect(find.text('Trabajo finalizado'), findsOneWidget);
       expect(find.textContaining('51,2', findRichText: true), findsNothing);
       expect(find.textContaining('%', findRichText: true), findsNothing);
     });
@@ -125,14 +131,14 @@ void main() {
         dependencias: sinRed.dependencias,
       );
       await esperar(tester);
-      expect(find.text('No pudimos leer tus contratos'), findsOneWidget);
+      expect(find.text('No pudimos leer tus trabajos'), findsOneWidget);
       expect(find.textContaining('Necesitamos señal'), findsOneWidget);
-      expect(find.text('Contrato en ejecución'), findsNothing);
+      expect(find.text('Trabajo en marcha'), findsNothing);
       sinRed.contratosDemo.sinRed = false;
       await tester.tap(find.text('Reintentar ahora'));
       await esperar(tester);
-      expect(find.text('No pudimos leer tus contratos'), findsNothing);
-      expect(find.text('Contrato en ejecución'), findsNWidgets(2));
+      expect(find.text('No pudimos leer tus trabajos'), findsNothing);
+      expect(find.text('Trabajo en marcha'), findsNWidgets(2));
     });
 
     testWidgets('un error del servidor lo dice y deja reintentar', (
@@ -147,7 +153,7 @@ void main() {
         dependencias: conError.dependencias,
       );
       await esperar(tester);
-      expect(find.text('No pudimos leer tus contratos'), findsOneWidget);
+      expect(find.text('No pudimos leer tus trabajos'), findsOneWidget);
       expect(find.textContaining('Algo falló'), findsOneWidget);
       expect(find.text('Reintentar ahora'), findsOneWidget);
     });
@@ -169,7 +175,7 @@ void main() {
         find.byKey(const ValueKey('servicios-actualizacion-fallo')),
         findsOneWidget,
       );
-      expect(find.text('Contrato en ejecución'), findsNWidgets(2));
+      expect(find.text('Trabajo en marcha'), findsNWidgets(2));
     });
 
     testWidgets('sin servicios, el vacío explica cuándo aparecerán', (
@@ -194,7 +200,7 @@ void main() {
     });
   });
 
-  group('Contrato', () {
+  group('Trabajo', () {
     Future<void> abrir(
       WidgetTester tester,
       int id, {
@@ -232,11 +238,11 @@ void main() {
     ) async {
       await abrir(tester, 10);
       await tester.scrollUntilVisible(
-        find.text('Persona de contacto'),
+        find.byKey(const ValueKey('trabajo-detalle-parte')),
         200,
         scrollable: find.byType(Scrollable).first,
       );
-      expect(find.text('Persona de contacto'), findsOneWidget);
+      expect(find.text('Cliente'), findsOneWidget);
       expect(find.text('Rosario Antelo Vaca'), findsOneWidget);
       expect(
         find.text('Gerente · Agropecuaria San Rafael SRL'),
@@ -324,7 +330,7 @@ void main() {
         await esperar(tester);
         await tester.tap(find.text('Ingresar'));
         await tester.pump();
-        expect(find.text('Escribe tu usuario.'), findsOneWidget);
+        expect(find.text('Escribe tu usuario o celular.'), findsOneWidget);
         await tester.enterText(find.byType(TextFormField).first, 'rodrigo');
         await tester.enterText(find.byType(TextFormField).last, 'mala');
         await tester.tap(find.text('Ingresar'));
@@ -356,6 +362,8 @@ void main() {
         envolverEnScaffold: false,
       );
       await esperar(tester);
+      // El registro empieza por el celular (ADR 0071).
+      await verificarCelularEnRegistro(tester);
     }
 
     for (final (tamano, escala) in matriz) {
@@ -374,9 +382,11 @@ void main() {
       tester,
     ) async {
       await abrirRegistro(tester);
-      // «Continuar» va anclado al pie, siempre a la vista.
-      await tester.tap(find.text('Continuar'));
+      // «Crear cuenta» va anclado al pie, siempre a la vista.
+      await tester.tap(find.text('Crear cuenta'));
       await tester.pump();
+      // El campo marca su estado de error un cuadro después de validar.
+      await tester.pump(const Duration(milliseconds: 300));
       expect(find.text('Este dato es obligatorio.'), findsWidgets);
       expect(find.text('1 de 3'), findsOneWidget);
       await golden(tester, 'registro_errores_412x915_x1');
@@ -436,8 +446,8 @@ void main() {
       await esperar(tester);
       await tester.tap(find.byKey(const Key('portada-operador-registro')));
       await tester.pumpAndSettle();
-      expect(find.text('Registro de operador'), findsOneWidget);
-      await tester.tap(find.byKey(const Key('registro-operador-cerrar')));
+      expect(find.text('¿Cuál es tu celular?'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('verificacion-cerrar')));
       await tester.pumpAndSettle();
       expect(find.text('Ingresa a tu cuenta'), findsOneWidget);
     });
@@ -469,8 +479,11 @@ void main() {
       );
       await tester.tap(find.text('abrir'));
       await tester.pumpAndSettle();
+      // El primer paso es el celular: solo la ✕, sin flecha.
+      expect(find.text('¿Cuál es tu celular?'), findsOneWidget);
+      expect(find.byKey(const Key('registro-operador-atras')), findsNothing);
+      await verificarCelularEnRegistro(tester);
       expect(find.text('Registro de operador'), findsOneWidget);
-      // En el primer paso no hay flecha: solo la ✕.
       expect(find.byKey(const Key('registro-operador-atras')), findsNothing);
       final cerrar = find.byKey(const Key('registro-operador-cerrar'));
       expect(

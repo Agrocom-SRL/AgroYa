@@ -102,7 +102,7 @@ void main() {
       expect(find.textContaining('solicitudes abiertas'), findsOneWidget);
       expect(find.textContaining('precio por hectárea con tu dron'), findsOne);
       expect(find.textContaining('chat'), findsOneWidget);
-      expect(find.textContaining('rescinde el contrato'), findsOne);
+      expect(find.textContaining('rescinde el trabajo'), findsOne);
       expect(find.textContaining('calificaciones que recibes'), findsOne);
     });
 
@@ -121,7 +121,7 @@ void main() {
       expect(find.textContaining('Compara las ofertas'), findsOneWidget);
       expect(find.textContaining('contraoferta o acepta'), findsOneWidget);
       expect(
-        find.textContaining('por el chat y consulta tu contrato'),
+        find.textContaining('por el chat y sigue tu trabajo'),
         findsOneWidget,
       );
       expect(find.textContaining('Califica al operador'), findsOneWidget);

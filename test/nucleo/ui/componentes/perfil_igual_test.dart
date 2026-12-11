@@ -92,11 +92,7 @@ void main() {
             Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                BotonPrimarioCampo(
-                  texto: 'Guardar',
-                  tono: TonoBotonCampo.marca,
-                  onPressed: () {},
-                ),
+                BotonPrimarioCampo(texto: 'Guardar', onPressed: () {}),
                 BotonSecundarioCampo(texto: 'Otro', onPressed: () {}),
               ],
             ),
@@ -129,7 +125,7 @@ void main() {
         await tester.pump();
         final campo = tester.widget<TextField>(find.byType(TextField));
         expect(campo.cursorColor, paleta.focoAmbar);
-        final borde = campo.decoration!.focusedBorder! as OutlineInputBorder;
+        final borde = campo.decoration!.focusedBorder! as UnderlineInputBorder;
         expect(borde.borderSide.color, paleta.focoAmbar);
         final seleccion = DefaultSelectionStyle.of(
           tester.element(find.byType(TextField)),

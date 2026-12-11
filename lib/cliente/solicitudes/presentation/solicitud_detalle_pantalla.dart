@@ -12,17 +12,24 @@ import '../../../nucleo/ui/tokens_campo.dart';
 import '../../calificar/domain/calificacion_repositorio.dart';
 import '../../calificar/presentation/calificar_pantalla.dart';
 import '../../comun/presentation/cabecera_pagina_cliente.dart';
-import '../../comun/presentation/estado_falla.dart';
+
+import 'package:agroya/nucleo/marketplace/ui/estado_falla.dart';
+
 import '../../comun/presentation/fila_dato.dart';
 import '../../comun/presentation/hoja_precio.dart';
 import '../../comun/presentation/insignia_estado_solicitud.dart';
 import '../../comun/presentation/linea_tiempo_solicitud.dart';
+import '../../../nucleo/notificaciones/presentation/suscripcion_a_solicitud.dart';
 import '../../ofertas/presentation/ofertas_pantalla.dart';
 import '../../problema/domain/problema_repositorio.dart';
 import '../../problema/presentation/reportar_problema_pantalla.dart';
 import '../../seguimiento/presentation/seguimiento_pantalla.dart';
+import '../domain/destino_cliente.dart';
+import 'abrir_solicitud.dart';
 import '../domain/solicitud.dart';
 import '../domain/solicitudes_repositorio.dart';
+import 'editar_solicitud_pantalla.dart';
+import 'republicar_solicitud.dart';
 import 'solicitud_detalle_cubit.dart';
 
 /// Detalle de una solicitud: en qué está, qué se pidió, el operador elegido y
@@ -43,50 +50,72 @@ class SolicitudDetallePantalla extends StatelessWidget {
         calificaciones: context.read<CalificacionRepositorio>(),
         solicitudId: solicitudId,
       ),
-      child: BlocBuilder<SolicitudDetalleCubit, SolicitudDetalleEstado>(
-        builder: (context, estado) => Scaffold(
-          // Listo: el mapa va a sangre y el botón de volver flota encima;
-          // mientras carga, si falla o no existe, la banda de pasto con el
-          // título y la flecha de volver.
-          body: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (estado.fase != FaseDetalle.listo)
-                CabeceraPaginaCliente(titulo: l10n.solicitudesSolicitud),
-              Expanded(
-                child: AnimatedSwitcher(
-                  duration: MovimientoCampo.duracion(
-                    context,
-                    MovimientoCampo.media,
+      child: Builder(
+        builder: (context) => SuscripcionASolicitud(
+          solicitudId: int.tryParse(solicitudId) ?? 0,
+          alRecargar: (_) => context.read<SolicitudDetalleCubit>().recargar(),
+          child: BlocConsumer<SolicitudDetalleCubit, SolicitudDetalleEstado>(
+            // Si el operador adjudicó mientras se miraba, lo que sigue es el
+            // trabajo en marcha.
+            listenWhen: (a, b) =>
+                a.solicitud != null &&
+                b.solicitud != null &&
+                pantallaDeSolicitud(a.solicitud!) !=
+                    PantallaDestino.seguimiento &&
+                pantallaDeSolicitud(b.solicitud!) ==
+                    PantallaDestino.seguimiento,
+            listener: (context, estado) =>
+                Navigator.of(context).pushReplacement(
+                  MaterialPageRoute<void>(
+                    builder: (_) =>
+                        SeguimientoPantalla(solicitudId: estado.solicitud!.id),
                   ),
-                  switchInCurve: MovimientoCampo.entrada,
-                  child: switch (estado.fase) {
-                    FaseDetalle.cargando => const _Cargando(
-                      key: ValueKey('carga'),
-                    ),
-                    FaseDetalle.error => EstadoFalla(
-                      key: const ValueKey('error'),
-                      sinConexion: estado.sinConexion,
-                      queNoCargo: l10n.solicitudesSolicitud2,
-                      alReintentar: context
-                          .read<SolicitudDetalleCubit>()
-                          .reintentar,
-                    ),
-                    FaseDetalle.noEncontrado => EstadoVacioMarketplace(
-                      key: ValueKey('no-encontrado'),
-                      icono: Icons.search_off_rounded,
-                      ilustracion: IlustracionCampo.noEncontrado,
-                      titulo: l10n.solicitudesEncontramosEstaSolicitud,
-                      detalle: l10n.solicitudesVuelveSolicitudesAbrelaNuevo,
-                    ),
-                    FaseDetalle.listo => _Contenido(
-                      key: const ValueKey('contenido'),
-                      estado: estado,
-                    ),
-                  },
                 ),
+            builder: (context, estado) => Scaffold(
+              // Listo: el mapa va a sangre y el botón de volver flota encima;
+              // mientras carga, si falla o no existe, la banda de pasto con el
+              // título y la flecha de volver.
+              body: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (estado.fase != FaseDetalle.listo)
+                    CabeceraPaginaCliente(titulo: l10n.solicitudesSolicitud),
+                  Expanded(
+                    child: AnimatedSwitcher(
+                      duration: MovimientoCampo.duracion(
+                        context,
+                        MovimientoCampo.media,
+                      ),
+                      switchInCurve: MovimientoCampo.entrada,
+                      child: switch (estado.fase) {
+                        FaseDetalle.cargando => const _Cargando(
+                          key: ValueKey('carga'),
+                        ),
+                        FaseDetalle.error => EstadoFalla(
+                          key: const ValueKey('error'),
+                          sinConexion: estado.sinConexion,
+                          queNoCargo: l10n.solicitudesSolicitud2,
+                          alReintentar: context
+                              .read<SolicitudDetalleCubit>()
+                              .reintentar,
+                        ),
+                        FaseDetalle.noEncontrado => EstadoVacioMarketplace(
+                          key: ValueKey('no-encontrado'),
+                          icono: Icons.search_off_rounded,
+                          ilustracion: IlustracionCampo.noEncontrado,
+                          titulo: l10n.solicitudesEncontramosEstaSolicitud,
+                          detalle: l10n.solicitudesVuelveSolicitudesAbrelaNuevo,
+                        ),
+                        FaseDetalle.listo => _Contenido(
+                          key: const ValueKey('contenido'),
+                          estado: estado,
+                        ),
+                      },
+                    ),
+                  ),
+                ],
               ),
-            ],
+            ),
           ),
         ),
       ),
@@ -159,6 +188,29 @@ class _Contenido extends StatelessWidget {
     if (motivo != null) await cubit.cancelar(motivo);
   }
 
+  /// Confirma y vuelve a publicar la cancelada: el servidor crea una
+  /// solicitud nueva y la app abre esa.
+  Future<void> _republicar(BuildContext context) async {
+    final cubit = context.read<SolicitudDetalleCubit>();
+    final navegador = Navigator.of(context);
+    if (!await confirmarRepublicar(context)) return;
+    final nueva = await cubit.republicar();
+    if (nueva == null || !navegador.mounted) return;
+    await navegador.pushReplacement(
+      MaterialPageRoute<void>(
+        builder: (_) =>
+            pantallaDeSolicitudPorDestino(pantallaDeSolicitud(nueva), nueva.id),
+      ),
+    );
+  }
+
+  /// Calificar es la acción principal de una solicitud terminada o
+  /// rescindida mientras el servidor lo permita.
+  bool _ofreceCalificar(Solicitud s) =>
+      s.calificacion.puedeCalificar &&
+      s.puntajeDelCliente == null &&
+      estado.problema == null;
+
   /// El mapa del lote a pantalla completa, con zoom y recentrado.
   void _verMapa(BuildContext context, Solicitud s) =>
       MapaExpandibleCampo.abrir(context, lotes: [s.lote], seleccionado: s.lote);
@@ -194,15 +246,25 @@ class _Contenido extends StatelessWidget {
           onPressed: () => _seguir(context, s),
         );
       case EstadoSolicitud.finalizada || EstadoSolicitud.cancelada:
-        if (s.calificable &&
-            s.puntajeDelCliente == null &&
-            estado.problema == null) {
+        if (_ofreceCalificar(s)) {
           return BotonPrimarioCampo(
             anchoCompleto: true,
             key: const ValueKey('calificar'),
             texto: l10n.solicitudesCalificarOperador,
             icono: Icons.star_rounded,
             onPressed: () => _calificar(context, s),
+          );
+        }
+        // Una cancelada que el servidor deja volver a publicar.
+        if (s.acciones.puedeRepublicar) {
+          return BotonPrimarioCampo(
+            anchoCompleto: true,
+            key: const ValueKey('republicar'),
+            texto: l10n.republicarBoton,
+            icono: Icons.refresh_rounded,
+            enviando: estado.enCurso,
+            textoEnviando: l10n.republicarPublicando,
+            onPressed: () => _republicar(context),
           );
         }
         return null;
@@ -329,6 +391,23 @@ class _Contenido extends StatelessWidget {
               ),
         style: secundario,
       ),
+      if (s.republicadaDeId != null)
+        Padding(
+          padding: const EdgeInsets.only(top: EspaciadoCampo.xs),
+          child: Text(
+            l10n.republicadaDesde(s.republicadaDeId!),
+            key: const ValueKey('republicada-desde'),
+            style: secundario,
+          ),
+        ),
+      const SizedBox(height: EspaciadoCampo.m),
+      Align(
+        alignment: Alignment.centerLeft,
+        child: BotonAbrirEnMapsCampo(
+          punto: s.lote.centro,
+          anchoCompleto: false,
+        ),
+      ),
       const SizedBox(height: EspaciadoCampo.l),
       GrupoStatsCampo(
         children: [
@@ -374,6 +453,22 @@ class _Contenido extends StatelessWidget {
           s.estado.apoyo,
           style: TipografiaCampo.cuerpo.copyWith(color: paleta.textoSecundario),
         ),
+      if (s.acciones.puedeEditar) ...[
+        const SizedBox(height: EspaciadoCampo.l),
+        BotonSecundarioCampo(
+          key: const ValueKey('editar-solicitud'),
+          anchoCompleto: true,
+          texto: l10n.editarBoton,
+          icono: Icons.edit_outlined,
+          onPressed: estado.enCurso
+              ? null
+              : () async {
+                  final cubit = context.read<SolicitudDetalleCubit>();
+                  final editada = await abrirEditarSolicitud(context, s);
+                  if (editada != null) cubit.recargar();
+                },
+        ),
+      ],
       if (estado.fallo != null) ...[
         const SizedBox(height: EspaciadoCampo.l),
         Semantics(
@@ -384,10 +479,11 @@ class _Contenido extends StatelessWidget {
             icono: estado.fallo == FalloAccion.sinConexion
                 ? Icons.wifi_off_rounded
                 : null,
-            mensaje: estado.fallo == FalloAccion.sinConexion
-                ? l10n.solicitudesSinConexionGuardoCambio
-                : (estado.mensajeFallo ??
-                      l10n.solicitudesPudimosCompletarOperacion),
+            mensaje: textoDeFalloAccion(
+              l10n,
+              estado.fallo!,
+              estado.mensajeFallo,
+            ),
           ),
         ),
       ],
@@ -426,6 +522,28 @@ class _Contenido extends StatelessWidget {
               : l10n.solicitudesCancelasteEstaSolicitudPuedes2(
                   s.motivoCancelacion!,
                 ),
+        ),
+      ],
+      if (s.estado == EstadoSolicitud.cancelada &&
+          s.republicadaEnId != null) ...[
+        const SizedBox(height: EspaciadoCampo.s),
+        Text(
+          l10n.republicadaEn(s.republicadaEnId!),
+          key: const ValueKey('republicada-en'),
+          style: secundario,
+        ),
+      ],
+      // Si calificar es la acción principal, volver a publicar va aparte.
+      if (s.acciones.puedeRepublicar && _ofreceCalificar(s)) ...[
+        const SizedBox(height: EspaciadoCampo.m),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: BotonSecundarioCampo(
+            key: const ValueKey('republicar-secundario'),
+            texto: l10n.republicarBoton,
+            icono: Icons.refresh_rounded,
+            onPressed: estado.enCurso ? null : () => _republicar(context),
+          ),
         ),
       ],
       if (problema != null) ...[
@@ -500,110 +618,120 @@ class _Contenido extends StatelessWidget {
     ];
 
     final barra = _barra(context, s, margen);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Expanded(
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 720),
-              child: ListView(
-                padding: const EdgeInsets.only(bottom: EspaciadoCampo.xxl),
-                children: [
-                  Stack(
-                    children: [
-                      SizedBox(
-                        height: _altoMapa,
-                        child: MapaLote(
-                          lotes: [s.lote],
-                          seleccionado: s.lote,
-                          interactivo: false,
-                        ),
-                      ),
-                      // Todo el mapa visible lo abre a pantalla completa;
-                      // para el lector de pantalla basta el botón de arriba.
-                      Positioned(
-                        left: 0,
-                        top: 0,
-                        right: 0,
-                        height: _altoMapa - RadioCampo.hoja,
-                        child: ExcludeSemantics(
-                          child: Material(
-                            type: MaterialType.transparency,
-                            child: InkWell(
-                              key: const ValueKey('detalle-mapa-tocar'),
-                              onTap: () => _verMapa(context, s),
-                            ),
-                          ),
-                        ),
-                      ),
-                      // La hoja sube sobre el mapa con las esquinas altas
-                      // redondeadas.
-                      Padding(
-                        padding: const EdgeInsets.only(
-                          top: _altoMapa - RadioCampo.hoja,
-                        ),
-                        child: DecoratedBox(
-                          decoration: BoxDecoration(
-                            color: paleta.fondo,
-                            borderRadius: const BorderRadius.vertical(
-                              top: Radius.circular(RadioCampo.hoja),
-                            ),
-                          ),
-                          child: Padding(
-                            padding: EdgeInsets.fromLTRB(
-                              margen,
-                              EspaciadoCampo.xl,
-                              margen,
-                              0,
-                            ),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: cuerpo,
-                            ),
-                          ),
-                        ),
-                      ),
-                      SafeArea(
-                        child: Padding(
-                          padding: const EdgeInsets.all(EspaciadoCampo.l),
-                          child: Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              IconButton.filled(
-                                tooltip: l10n.solicitudesVolver,
-                                style: IconButton.styleFrom(
-                                  backgroundColor: paleta.superficie,
-                                  foregroundColor: paleta.texto,
-                                  minimumSize: const Size.square(
-                                    ObjetivoTactilCampo.guantes -
-                                        EspaciadoCampo.s,
-                                  ),
-                                ),
-                                onPressed: () =>
-                                    Navigator.of(context).maybePop(),
-                                icon: const Icon(Icons.arrow_back_rounded),
-                              ),
-                              const Spacer(),
-                              ControlMapaCampo(
-                                key: const ValueKey('detalle-mapa-completo'),
-                                icono: Icons.open_in_full_rounded,
-                                tooltip: l10n.mapaExpandibleAbrir,
-                                onPressed: () => _verMapa(context, s),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ],
+    return ScrimBarraEstadoCampo(
+      umbral:
+          _altoMapa - RadioCampo.hoja - MediaQuery.viewPaddingOf(context).top,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Expanded(
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 720),
+                child: ListView(
+                  // Sin botón fijo abajo, el último bloque sube por encima de la
+                  // barra de navegación del sistema.
+                  padding: EdgeInsets.only(
+                    bottom:
+                        EspaciadoCampo.xxl +
+                        (barra == null ? context.insetInferior : 0),
                   ),
-                ],
+                  children: [
+                    Stack(
+                      children: [
+                        SizedBox(
+                          height: _altoMapa,
+                          child: MapaLote(
+                            lotes: [s.lote],
+                            seleccionado: s.lote,
+                            interactivo: false,
+                          ),
+                        ),
+                        // Todo el mapa visible lo abre a pantalla completa;
+                        // para el lector de pantalla basta el botón de arriba.
+                        Positioned(
+                          left: 0,
+                          top: 0,
+                          right: 0,
+                          height: _altoMapa - RadioCampo.hoja,
+                          child: ExcludeSemantics(
+                            child: Material(
+                              type: MaterialType.transparency,
+                              child: InkWell(
+                                key: const ValueKey('detalle-mapa-tocar'),
+                                onTap: () => _verMapa(context, s),
+                              ),
+                            ),
+                          ),
+                        ),
+                        // La hoja sube sobre el mapa con las esquinas altas
+                        // redondeadas.
+                        Padding(
+                          padding: const EdgeInsets.only(
+                            top: _altoMapa - RadioCampo.hoja,
+                          ),
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              color: paleta.fondo,
+                              borderRadius: const BorderRadius.vertical(
+                                top: Radius.circular(RadioCampo.hoja),
+                              ),
+                            ),
+                            child: Padding(
+                              padding: EdgeInsets.fromLTRB(
+                                margen,
+                                EspaciadoCampo.xl,
+                                margen,
+                                0,
+                              ),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: cuerpo,
+                              ),
+                            ),
+                          ),
+                        ),
+                        SafeArea(
+                          child: Padding(
+                            padding: const EdgeInsets.all(EspaciadoCampo.l),
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                IconButton.filled(
+                                  tooltip: l10n.solicitudesVolver,
+                                  style: IconButton.styleFrom(
+                                    backgroundColor: paleta.superficie,
+                                    foregroundColor: paleta.texto,
+                                    minimumSize: const Size.square(
+                                      ObjetivoTactilCampo.guantes -
+                                          EspaciadoCampo.s,
+                                    ),
+                                  ),
+                                  onPressed: () =>
+                                      Navigator.of(context).maybePop(),
+                                  icon: const Icon(Icons.arrow_back_rounded),
+                                ),
+                                const Spacer(),
+                                ControlMapaCampo(
+                                  key: const ValueKey('detalle-mapa-completo'),
+                                  icono: Icons.open_in_full_rounded,
+                                  tooltip: l10n.mapaExpandibleAbrir,
+                                  onPressed: () => _verMapa(context, s),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
-        ),
-        ?barra,
-      ],
+          ?barra,
+        ],
+      ),
     );
   }
 }

@@ -1,8 +1,10 @@
 import 'package:decimal/decimal.dart';
 
+import '../../../nucleo/marketplace/dominio/dominio.dart';
 import '../../../nucleo/marketplace/precio/justificacion_precio.dart';
 import '../../red/cliente_http.dart';
 import '../../red/fuente_solicitudes.dart';
+import '../../red/mapeo_solicitud.dart';
 import '../domain/resumen_solicitudes.dart';
 import '../domain/solicitud.dart';
 import '../domain/solicitudes_repositorio.dart';
@@ -75,5 +77,62 @@ class SolicitudesRed implements SolicitudesRepositorio {
       datos: {'motivo': motivo.trim()},
     );
     await _fuente.invalidar();
+  }
+
+  @override
+  Future<Solicitud> editar(String id, CambiosSolicitud c) async {
+    final r = await _http.parchar(
+      '/api/solicitudes/$id',
+      datos: {
+        if (c.hectareas != null) 'hectareas_solicitadas': '${c.hectareas}',
+        if (c.cultivo != null) 'cultivo': c.cultivo!.trim(),
+        if (c.productoIndicado != null)
+          'producto_indicado': c.productoIndicado!.trim(),
+        if (c.ventanaDesde != null)
+          'ventana_desde': MapeoSolicitud.diaApi(c.ventanaDesde!),
+        if (c.ventanaHasta != null)
+          'ventana_hasta': MapeoSolicitud.diaApi(c.ventanaHasta!),
+        if (c.observaciones != null) 'observaciones': c.observaciones!.trim(),
+        if (c.precioHa != null) 'precio_ha_propuesto': '${c.precioHa}',
+        if (c.justificacionPrecio != null)
+          'justificacion_precio': c.justificacionPrecio!.trim(),
+        if (c.terrenoId != null) 'terreno_id': int.parse(c.terrenoId!),
+        if (c.tipoAplicacion != null) 'tipo_aplicacion': c.tipoAplicacion,
+        if (c.tipoInsumo != null) 'tipo_insumo': c.tipoInsumo,
+        if (c.productos != null) 'productos': c.productos,
+        if (c.numeroAplicaciones != null)
+          'numero_aplicaciones': c.numeroAplicaciones,
+        if (c.aportaProducto != null) 'aporta_producto': c.aportaProducto,
+        if (c.urgente != null) 'urgente': c.urgente,
+        if (c.fechaLimite != null)
+          'fecha_limite': MapeoSolicitud.diaApi(c.fechaLimite!),
+        if (c.motivoUrgencia != null) 'motivo_urgencia': c.motivoUrgencia,
+        if (c.limpieza != null) 'limpieza': c.limpieza,
+      },
+    );
+    final editada = r['solicitud'];
+    if (editada is! Map) {
+      throw const OperacionRechazada('No pudimos guardar los cambios.');
+    }
+    final solicitud = await _fuente.armar(Map<String, dynamic>.from(editada));
+    await _fuente.invalidar();
+    return solicitud;
+  }
+
+  @override
+  Future<Solicitud> republicar(String id, {bool publicar = true}) async {
+    final r = await _http.enviar(
+      '/api/solicitudes/$id/republicar',
+      datos: publicar ? null : {'publicar': false},
+    );
+    final nueva = r['solicitud'];
+    if (nueva is! Map) {
+      throw const OperacionRechazada(
+        'No pudimos volver a publicar la solicitud.',
+      );
+    }
+    final solicitud = await _fuente.armar(Map<String, dynamic>.from(nueva));
+    await _fuente.invalidar();
+    return solicitud;
   }
 }

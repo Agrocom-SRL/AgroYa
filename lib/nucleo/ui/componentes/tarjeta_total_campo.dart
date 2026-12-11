@@ -94,9 +94,7 @@ class TarjetaTotalCampo extends StatelessWidget {
               const SizedBox(height: EspaciadoCampo.xs),
               Text(
                 detalle!,
-                style: TipografiaCampo.cifraSecundaria.copyWith(
-                  color: secundario,
-                ),
+                style: TipografiaCampo.metadato.copyWith(color: secundario),
               ),
             ],
             if (nota != null) ...[

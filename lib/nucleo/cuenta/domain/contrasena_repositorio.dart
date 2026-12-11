@@ -11,7 +11,7 @@ class CodigoEnviado {
   final String destino;
 }
 
-/// Cambio de contraseña con código (ADR 0046 de `agrocom-api`). Dos pasos:
+/// Cambio de contraseña con código (ADR 0046 de `agroya-web`). Dos pasos:
 /// pedir el código por un canal y enviarlo con la contraseña nueva. El
 /// servidor no pide la contraseña actual: confirmar el código prueba la
 /// posesión del canal.

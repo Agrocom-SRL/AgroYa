@@ -278,7 +278,7 @@ class _PiePagina extends StatelessWidget {
             child: Text(
               texto,
               textAlign: TextAlign.center,
-              style: TipografiaCampo.datoMono.copyWith(color: colorTexto),
+              style: TipografiaCampo.dato.copyWith(color: colorTexto),
             ),
           ),
           ?accion,

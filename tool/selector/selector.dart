@@ -8,17 +8,27 @@
 // Regla de diseño: ante la duda, MÁS pruebas. Todo archivo que no se sabe
 // clasificar devuelve la suite completa.
 
-/// Pruebas que corren siempre, afecte o no el diff: contrato de API, reglas
-/// de arquitectura/importación y el propio selector.
+/// Pruebas que corren siempre, afecte o no el diff: reglas de
+/// arquitectura/importación, el propio selector y la redacción de los textos
+/// (lee `lib/l10n/app_es.arb` del disco, sin importarlo: el grafo de imports
+/// no la alcanza, y un texto prohibido deja roto `develop`).
 const List<String> pruebasHumo = [
+  // Todas las de test/arquitectura/: recorren lib/ en disco (carpetas e
+  // imports) sin importarlo, así que el grafo de imports no las alcanza.
+  'test/arquitectura/estructura_flavors_test.dart',
   'test/arquitectura/importaciones_test.dart',
+  'test/arquitectura/nucleo_compartido_test.dart',
+  'test/arquitectura/reglas_flavors_test.dart',
   'test/tool/selector_test.dart',
+  'test/nucleo/l10n/redaccion_neutra_test.dart',
 ];
+
+/// Carpeta de las pruebas que leen los `.arb` del disco (no los importan).
+const String carpetaPruebasL10n = 'test/nucleo/l10n/';
 
 /// Prefijos de ruta que, al cambiar, obligan a correr toda la suite.
 const List<String> prefijosCorreTodo = [
   'config/',
-  'lib/nucleo/db/',
   '.github/',
   'bin/',
   'tool/',
@@ -32,6 +42,20 @@ const List<String> archivosCorreTodo = [
   'pubspec.yaml',
   'analysis_options.yaml',
 ];
+
+/// Raíces de app: archivos que montan toda la aplicación y por eso importan,
+/// directa o transitivamente, casi todas las pantallas (`app_cliente.dart`,
+/// los `main_*.dart`). Si el cierre inverso los atravesara, un cambio en un
+/// widget suelto arrastraría todas las pruebas que montan la app entera
+/// (shell, flujo de acceso, goldens de ingreso). Por eso el cierre llega
+/// hasta ellos pero solo sigue hacia las pruebas que los importan cuando el
+/// archivo cambiado es la propia raíz o la importa directamente (cambió su
+/// cableado). Un cambio más abajo se prueba con las pruebas de su función.
+bool esRaizDeApp(String ruta) =>
+    (ruta.startsWith('lib/main_') && ruta.endsWith('.dart')) ||
+    ruta == 'lib/cliente/app/app_cliente.dart' ||
+    ruta == 'lib/operador/app/app_operador.dart' ||
+    ruta == 'lib/operador/acceso/presentation/app_proveedor.dart';
 
 /// Rutas que no pueden afectar a ninguna prueba (documentación y metadatos).
 const List<String> prefijosIgnorables = ['docs/', 'prompts/', '.claude/'];
@@ -204,6 +228,9 @@ Seleccion seleccionar({
     // Textos de l10n: el impacto lo lleva el código generado, que se
     // versiona. Un .arb sin su código regenerado es un diff inconsistente.
     if (ruta.startsWith('lib/l10n/') && ruta.endsWith('.arb')) {
+      // Las pruebas de textos leen el .arb del disco: el grafo de imports no
+      // las alcanza, así que entran por regla.
+      pruebas.addAll(existentes.where((e) => e.startsWith(carpetaPruebasL10n)));
       if (cambios.contains('lib/l10n/app_localizations.dart')) {
         notas.add('$ruta: el impacto va por lib/l10n/app_localizations*.dart');
         continue;
@@ -247,15 +274,24 @@ Seleccion seleccionar({
   }
 
   // Cierre inverso: todo archivo que, directa o transitivamente, importa
-  // alguno de los cambiados.
-  final visitados = <String>{...semillas};
+  // alguno de los cambiados. Una raíz de app (esRaizDeApp) solo se expande
+  // si está a un salto de una semilla (la importa directamente); más lejos,
+  // el cierre la alcanza pero no sigue hacia las pruebas que montan la app.
+  final profundidad = <String, int>{for (final s in semillas) s: 0};
   final pendientes = <String>[...semillas];
-  while (pendientes.isNotEmpty) {
-    final actual = pendientes.removeLast();
+  var cabeza = 0;
+  while (cabeza < pendientes.length) {
+    final actual = pendientes[cabeza++];
+    final nivel = profundidad[actual]!;
+    if (nivel >= 2 && esRaizDeApp(actual)) continue;
     for (final dependiente in inverso[actual] ?? const <String>{}) {
-      if (visitados.add(dependiente)) pendientes.add(dependiente);
+      if (!profundidad.containsKey(dependiente)) {
+        profundidad[dependiente] = nivel + 1;
+        pendientes.add(dependiente);
+      }
     }
   }
+  final visitados = profundidad.keys;
   for (final ruta in visitados) {
     if (esPrueba(ruta) && existentes.contains(ruta)) pruebas.add(ruta);
   }

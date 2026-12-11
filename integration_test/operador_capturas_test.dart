@@ -1,5 +1,4 @@
-import 'package:agroya/nucleo/marketplace/ui/mapa_lote.dart';
-import 'package:agroya/operador/app_operador_demo.dart';
+import 'package:agroya/operador/app/app_operador.dart';
 import 'package:agroya/operador/di/dependencias_operador.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -10,7 +9,6 @@ import 'ayuda_capturas.dart';
 /// continuación. Se ejecutan con `tool/capturar_pantallas.sh`.
 void main() {
   binding;
-  ConfiguracionMapa.teselas = false;
   testWidgets('operador: recorrido de capturas', (t) async {
     await t.pumpWidget(
       AppOperadorDemo(dependencias: DependenciasOperador.demo()),

@@ -91,6 +91,26 @@ void main() {
           observaciones: 'Hay una línea eléctrica al sur',
         );
 
+    test(
+      'catálogo de cultivos caído: el error se propaga, sin lista fija',
+      () async {
+        // Sin el endpoint (404) la lectura falla: nunca cultivos inventados.
+        await expectLater(repo.cultivosSugeridos(), throwsA(isA<Object>()));
+        red.servidor.sinRed = true;
+        await expectLater(repo.cultivosSugeridos(), throwsA(isA<Object>()));
+      },
+    );
+
+    test('catálogo de cultivos vacío: lista vacía', () async {
+      red.servidor.sinRed = false;
+      red.servidor.responder(
+        'GET',
+        '/api/catalogos/cultivos',
+        cuerpo: {'cultivos': []},
+      );
+      expect(await repo.cultivosSugeridos(), isEmpty);
+    });
+
     test('lee los terrenos del cliente como lotes con su ubicación', () {
       expect(lote.id, '1');
       expect(lote.ubicacion, 'Cuatro Cañadas · Ñuflo de Chávez, Santa Cruz');
@@ -216,6 +236,28 @@ void main() {
       expect(borrador['ventana_desde'], '2026-11-25');
       expect(borrador['ventana_hasta'], '2026-11-27');
       expect(borrador.containsKey('observaciones'), isFalse);
+    });
+
+    test('el 403 cuenta_en_espera al publicar se marca «en espera»', () async {
+      red.servidor.responder(
+        'POST',
+        '/api/solicitudes/31/publicar',
+        codigo: 403,
+        cuerpo: {
+          'message': 'Tu cuenta está en espera.',
+          'codigo': 'cuenta_en_espera',
+        },
+      );
+      await expectLater(
+        repo.publicar(nueva()),
+        throwsA(
+          isA<SolicitudCuentaNoAprobada>().having(
+            (e) => e.enEspera,
+            'enEspera',
+            isTrue,
+          ),
+        ),
+      );
     });
 
     test('el 403 cuenta_no_aprobada al publicar se traduce', () async {
@@ -351,7 +393,6 @@ void main() {
             claveIdempotencia: 'k2',
             accesos: 'Portón azul',
             tipoTerreno: TipoTerreno.algunosObstaculos,
-            distanciaKm: Decimal.parse('12.345'),
           ),
         );
         final terreno =
@@ -363,13 +404,13 @@ void main() {
           'coordinates': [-62.0, -17.0],
         });
         expect(terreno['limpieza'], 'algunos_obstaculos');
-        expect(terreno['distancia_hacienda_km'], '12.35');
+        expect(terreno.containsKey('distancia_hacienda_km'), isFalse);
         expect(terreno['uuid_cliente'], isA<String>());
         final solicitud =
             red.servidor.de('POST', '/api/solicitudes').single.cuerpo! as Map;
         expect(solicitud['terreno_id'], 77);
         expect(solicitud['limpieza'], 'algunos_obstaculos');
-        expect(solicitud['distancia_hacienda_km'], '12.35');
+        expect(solicitud.containsKey('distancia_hacienda_km'), isFalse);
         expect(solicitud.containsKey('observaciones'), isFalse);
         // Otra publicación con el mismo contorno no crea otro terreno.
         await repo.publicar(

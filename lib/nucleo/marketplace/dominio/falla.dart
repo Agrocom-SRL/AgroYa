@@ -20,6 +20,7 @@ final class OperacionRechazada extends FallaMarketplace {
     this.codigo,
     this.motivo,
     this.errores = const {},
+    this.detalle,
   });
 
   final String mensaje;
@@ -33,6 +34,10 @@ final class OperacionRechazada extends FallaMarketplace {
 
   /// Mensajes por campo de un `422` (`{numero_serie: «...»}`), si vienen.
   final Map<String, String> errores;
+
+  /// Cuerpo de la respuesta de error, si era un objeto JSON (p. ej. la
+  /// `consecuencia` vigente de un `409 consecuencia_cambio`).
+  final Map<String, dynamic>? detalle;
 
   @override
   String toString() => 'OperacionRechazada($mensaje)';

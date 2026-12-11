@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:agroya/cliente/app_cliente.dart';
+import 'package:agroya/cliente/app/app_cliente.dart';
 import 'package:agroya/cliente/demo/almacen_demo_cliente.dart';
 import 'package:agroya/cliente/di/dependencias_cliente.dart';
 import 'package:agroya/nucleo/ui/tema_visual/tema_visual_cubit.dart';
@@ -149,8 +149,8 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byKey(const ValueKey('trabajo-terminado')), findsOneWidget);
-      expect(find.byKey(const ValueKey('operador-contacto')), findsOneWidget);
-      expect(find.byKey(const ValueKey('abrir-chat')), findsOneWidget);
+      expect(find.byKey(const ValueKey('trabajo-contacto')), findsOneWidget);
+      expect(find.byKey(const ValueKey('trabajo-chat')), findsOneWidget);
     },
   );
 

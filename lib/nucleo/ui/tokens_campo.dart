@@ -87,6 +87,23 @@ abstract final class EsqueletoMedidasCampo {
   static const double altoAccesoRapido = 56;
 }
 
+/// Tamaños de un ícono de Material (`Icon`) — mismos nombres de escala que
+/// el resto del catálogo (`EspaciadoCampo`, `RadioCampo`); 24 es el tamaño
+/// por defecto de `Icon` en el sistema visual (sistema-visual.md §6).
+abstract final class TamanoIconoCampo {
+  /// Junto a un texto pequeño (chip, fila de lista compacta).
+  static const double chico = 18;
+
+  /// El mismo tamaño que un `Icon` de Material en el catálogo.
+  static const double estandar = 24;
+
+  /// Encabezado de tarjeta, selector de modelo de dron.
+  static const double grande = 32;
+
+  /// Estado vacío, elección de modelo a pantalla completa.
+  static const double destacado = 48;
+}
+
 /// Tamaño mínimo de un objetivo táctil: 48 en la app general (Material),
 /// 56 de alto de botón con guantes y 72 para los controles propios del modo
 /// campo (stepper, acciones del lote).

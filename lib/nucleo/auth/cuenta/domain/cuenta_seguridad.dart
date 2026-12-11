@@ -1,7 +1,7 @@
 /// Seguridad de la cuenta que comparten los dos flavors: recuperar el acceso,
 /// cambiar la contraseña, verificar el teléfono, renovar la sesión y eliminar
 /// la cuenta. Todo es en línea y lo decide el servidor (ADR 0046 y 0047 de
-/// `agrocom-api`); la app muestra, envía y explica.
+/// `agroya-web`); la app muestra, envía y explica.
 library;
 
 /// Por dónde llega el código de 6 dígitos.
@@ -58,6 +58,46 @@ class PerfilSeguridad {
   /// Cuándo caduca el token de este dispositivo; `null` si no caduca.
   final DateTime? expiraEn;
   final String? fotoUrl;
+}
+
+/// Una verificación del teléfono por WhatsApp «a la inversa» (ADR 0071): la
+/// persona envía el [codigo] por WhatsApp al [numeroEmpresa] y el servidor
+/// lo confirma por el webhook de Meta. La app solo muestra y sondea.
+class VerificacionIniciada {
+  const VerificacionIniciada({
+    required this.verificacionId,
+    required this.codigo,
+    required this.texto,
+    required this.enlaceWhatsapp,
+    required this.numeroEmpresa,
+    required this.expiraEn,
+  });
+
+  final String verificacionId;
+
+  /// Código de 6 dígitos que la persona ve y envía.
+  final String codigo;
+
+  /// Mensaje que ya va escrito en WhatsApp.
+  final String texto;
+
+  /// `https://wa.me/<numero>?text=...`.
+  final String enlaceWhatsapp;
+
+  /// Número de la empresa (E.164), por si WhatsApp no se puede abrir.
+  final String numeroEmpresa;
+  final DateTime expiraEn;
+}
+
+enum EstadoVerificacion { pendiente, verificada, vencida }
+
+/// Respuesta del sondeo. [token] llega una sola vez, en el registro y con
+/// [estado] `verificada`; la app lo guarda solo en memoria.
+class ConsultaVerificacion {
+  const ConsultaVerificacion(this.estado, {this.token});
+
+  final EstadoVerificacion estado;
+  final String? token;
 }
 
 /// Qué impide hoy eliminar la cuenta (`409 eliminacion_bloqueada`).
@@ -174,6 +214,12 @@ final class CuentaLimiteExcedido extends CuentaFalla {
   final Duration? espera;
 }
 
+/// `404` al sondear una verificación de teléfono: ya no existe (se limpian
+/// las vencidas); la app la trata como vencida.
+final class CuentaVerificacionInexistente extends CuentaFalla {
+  const CuentaVerificacionInexistente();
+}
+
 /// `409 telefono_ya_verificado`.
 final class CuentaTelefonoYaVerificado extends CuentaFalla {
   const CuentaTelefonoYaVerificado();
@@ -236,6 +282,12 @@ abstract final class ReglasContrasena {
 /// Operaciones de seguridad de la cuenta. Las pantallas solo conocen esta
 /// interfaz. Todas lanzan una [CuentaFalla].
 abstract interface class CuentaSeguridadRepositorio {
+  /// `GET /api/auth/recuperar/metodos` (sin sesión): los canales por los que
+  /// el servidor puede enviar hoy un código de recuperación, en el orden en
+  /// que se ofrecen. Puede ser una lista vacía. Un servidor sin la ruta (404)
+  /// ofrece solo el correo. Lanza una [CuentaFalla] si no se pudo leer.
+  Future<List<CanalCodigo>> metodosDeRecuperacion();
+
   /// `POST /api/auth/recuperar`: el servidor responde siempre igual, exista o
   /// no la cuenta. [identificador] es usuario, teléfono o correo.
   Future<void> pedirRecuperacion({
@@ -268,6 +320,21 @@ abstract interface class CuentaSeguridadRepositorio {
 
   /// `POST /api/cuenta/telefono/verificacion/confirmar`.
   Future<void> confirmarTelefono(String codigo);
+
+  /// `POST /api/registro/telefono` (sin sesión): empieza la verificación por
+  /// WhatsApp del celular con el que se va a registrar la persona.
+  Future<VerificacionIniciada> iniciarVerificacionRegistro(String telefono);
+
+  /// `GET /api/registro/telefono/{id}`: sondeo; con `verificada` trae el
+  /// token una sola vez.
+  Future<ConsultaVerificacion> consultarVerificacionRegistro(String id);
+
+  /// `POST /api/cuenta/telefono/verificacion/whatsapp` (con sesión): lo mismo
+  /// sobre el teléfono de la cuenta, sin token.
+  Future<VerificacionIniciada> iniciarVerificacionCuenta();
+
+  /// `GET /api/cuenta/telefono/verificacion/whatsapp/{id}`.
+  Future<ConsultaVerificacion> consultarVerificacionCuenta(String id);
 
   /// `GET /api/auth/sesion`: si el teléfono ya está verificado y cuándo
   /// caduca el token.

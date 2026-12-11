@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -121,6 +123,9 @@ class _SelectorCantidadCampoState extends State<SelectorCantidadCampo> {
     super.dispose();
   }
 
+  /// Alto mínimo del área tocable: el lado de los botones, nunca menos de 48.
+  double get _alto => math.max(widget.lado, ObjetivoTactilCampo.minimo);
+
   Decimal get _paso => widget.paso ?? Decimal.one;
 
   String _formato(Decimal v) =>
@@ -183,6 +188,7 @@ class _SelectorCantidadCampoState extends State<SelectorCantidadCampo> {
             etiqueta: widget.etiqueta,
             prefijo: widget.prefijo,
             estilo: estilo,
+            alto: _alto,
             onTexto: widget.onTexto,
           )
         : Semantics(
@@ -213,10 +219,12 @@ class _SelectorCantidadCampoState extends State<SelectorCantidadCampo> {
       children: [
         MediaQuery.withClampedTextScaling(
           maxScaleFactor: escalaCifra,
-          // Un monto largo («Bs 1.118,40») se achica antes que cortarse.
-          child: widget.editable
-              ? FittedBox(fit: BoxFit.scaleDown, child: cifra)
-              : cifra,
+          // Un monto largo («Bs 1.118,40») se achica antes que cortarse; en
+          // el campo se achica la tipografía, no el área tocable.
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: _alto),
+            child: Center(child: cifra),
+          ),
         ),
         if (widget.unidad != null)
           Text(
@@ -288,6 +296,7 @@ class _CifraEditable extends StatelessWidget {
     required this.etiqueta,
     required this.prefijo,
     required this.estilo,
+    required this.alto,
     required this.onTexto,
   });
 
@@ -296,17 +305,41 @@ class _CifraEditable extends StatelessWidget {
   final String etiqueta;
   final String? prefijo;
   final TextStyle estilo;
+
+  /// Alto mínimo del campo (el área tocable no baja de aquí).
+  final double alto;
   final ValueChanged<String>? onTexto;
 
   @override
   Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, c) => ListenableBuilder(
+        listenable: campo,
+        builder: (context, _) => _construir(context, c.maxWidth),
+      ),
+    );
+  }
+
+  /// Tipografía que cabe en [ancho]: se reduce la cifra, nunca el campo.
+  TextStyle _estiloAjustado(BuildContext context, double ancho) {
+    if (!ancho.isFinite) return estilo;
+    final base = estilo.fontSize ?? 20;
+    final letras = math.max(campo.text.length + (prefijo?.length ?? 0) + 1, 3);
+    // La cifra mono mide ~0.62 em por carácter.
+    final escala = MediaQuery.textScalerOf(context).scale(10) / 10;
+    final cabe = ancho / (letras * 0.62 * escala);
+    return estilo.copyWith(fontSize: math.max(math.min(base, cabe), 12.0));
+  }
+
+  Widget _construir(BuildContext context, double ancho) {
     final paleta = context.paleta;
+    final ajustado = _estiloAjustado(context, ancho);
     return Row(
       mainAxisSize: MainAxisSize.min,
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         if (prefijo != null)
-          ExcludeSemantics(child: Text('$prefijo ', style: estilo)),
+          ExcludeSemantics(child: Text('$prefijo ', style: ajustado)),
         Flexible(
           // Objetivo táctil de 48 aunque la cifra sea corta («8»).
           child: ConstrainedBox(
@@ -329,10 +362,11 @@ class _CifraEditable extends StatelessWidget {
                     LengthLimitingTextInputFormatter(8),
                   ],
                   textAlign: TextAlign.center,
-                  style: estilo,
+                  style: ajustado,
                   cursorColor: paleta.acentoTexto,
                   decoration: InputDecoration(
                     isDense: true,
+                    constraints: BoxConstraints(minHeight: alto),
                     filled: false,
                     border: InputBorder.none,
                     enabledBorder: InputBorder.none,
@@ -341,7 +375,7 @@ class _CifraEditable extends StatelessWidget {
                       vertical: EspaciadoCampo.xs,
                     ),
                     hintText: '0',
-                    hintStyle: estilo.copyWith(color: paleta.bordeFuerte),
+                    hintStyle: ajustado.copyWith(color: paleta.bordeFuerte),
                   ),
                 ),
               ),

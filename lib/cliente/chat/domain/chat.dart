@@ -1,3 +1,5 @@
+import '../../../nucleo/moderacion/domain/moderacion.dart';
+
 /// Qué es un mensaje del chat (`tipo` del contrato).
 enum TipoMensajeChat { texto, foto, sistema }
 
@@ -14,6 +16,9 @@ class MensajeChat {
     this.tipo = TipoMensajeChat.texto,
     this.evento,
     this.ruta,
+    this.oculto = false,
+    this.puedeReportar = false,
+    this.reportadoPorMi = false,
   });
 
   final String id;
@@ -32,6 +37,35 @@ class MensajeChat {
   /// Solo en fotos: la ruta de descarga (`/api/mensajes/{id}/archivo`) o un
   /// recurso empaquetado de la demo. En una foto, [texto] es el pie.
   final String? ruta;
+
+  /// Soporte ocultó el mensaje al resolver un reporte: se muestra atenuado y
+  /// sin foto.
+  final bool oculto;
+
+  /// El servidor dice que se puede reportar. En el evento en vivo también
+  /// llega `true` para el autor: se combina con [propio].
+  final bool puedeReportar;
+
+  /// Ya lo reporté y el reporte sigue abierto.
+  final bool reportadoPorMi;
+
+  MensajeChat copiarCon({
+    bool? propio,
+    bool? puedeReportar,
+    bool? reportadoPorMi,
+  }) => MensajeChat(
+    id: id,
+    texto: texto,
+    creadoEn: creadoEn,
+    propio: propio ?? this.propio,
+    claveCliente: claveCliente,
+    tipo: tipo,
+    evento: evento,
+    ruta: ruta,
+    oculto: oculto,
+    puedeReportar: puedeReportar ?? this.puedeReportar,
+    reportadoPorMi: reportadoPorMi ?? this.reportadoPorMi,
+  );
 }
 
 /// Mensajes con el cursor para pedir los siguientes.
@@ -41,6 +75,7 @@ class PaginaMensajes {
     this.cursor,
     this.soloLectura = false,
     this.cursorAntes,
+    this.moderacion = const EstadoModeracionChat(),
   });
 
   final List<MensajeChat> mensajes;
@@ -52,6 +87,10 @@ class PaginaMensajes {
 
   /// El plazo del chat cerró: se puede leer, no escribir.
   final bool soloLectura;
+
+  /// Reportar y bloquear: lo que el servidor permite y si el chat cerró por
+  /// un bloqueo.
+  final EstadoModeracionChat moderacion;
 }
 
 /// El chat ya no admite mensajes (cerró el plazo o la solicitud).

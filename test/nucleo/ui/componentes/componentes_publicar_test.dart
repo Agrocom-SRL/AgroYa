@@ -36,6 +36,52 @@ Widget _app(Widget hijo, {double escala = 1}) => MaterialApp(
 
 void main() {
   group('SelectorCantidadCampo', () {
+    for (final (nombre, lado) in [('cliente', 48.0), ('operador', 56.0)]) {
+      for (final editable in [true, false]) {
+        testWidgets(
+          'con cifra larga, 360 de ancho y texto x2 el objetivo táctil no baja '
+          'de $lado ($nombre, ${editable ? 'campo' : 'cifra'})',
+          (tester) async {
+            tester.view.physicalSize = const Size(360, 640) * 2;
+            tester.view.devicePixelRatio = 2;
+            addTearDown(tester.view.reset);
+            for (final texto in ['100', '1234567', '99999999']) {
+              await tester.pumpWidget(
+                _app(
+                  escala: 2,
+                  SelectorCantidadCampo(
+                    valor: Decimal.parse(texto),
+                    etiqueta: 'Precio',
+                    prefijo: 'Bs',
+                    lado: lado,
+                    expandido: true,
+                    editable: editable,
+                    textoInicial: texto,
+                    claveCampo: const ValueKey('campo'),
+                    estiloValor: const TextStyle(fontSize: 36),
+                    onCambio: (_) {},
+                  ),
+                ),
+              );
+              expect(tester.takeException(), isNull);
+              for (final k in ['selector-menos', 'selector-mas']) {
+                final r = tester.getRect(find.byKey(ValueKey(k)));
+                expect(r.height, greaterThanOrEqualTo(lado));
+                expect(r.width, greaterThanOrEqualTo(lado));
+              }
+              if (editable) {
+                final campo = tester.getRect(
+                  find.byKey(const ValueKey('campo')),
+                );
+                expect(campo.height, greaterThanOrEqualTo(lado));
+                expect(campo.width, greaterThanOrEqualTo(48));
+              }
+            }
+          },
+        );
+      }
+    }
+
     testWidgets('suma y resta de a un paso sin salir del rango', (
       tester,
     ) async {

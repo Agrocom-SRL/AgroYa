@@ -1,5 +1,54 @@
+import 'package:decimal/decimal.dart';
+
 import '../../paginacion/cursor_api.dart';
 import 'canal_aviso.dart';
+import 'categoria_aviso.dart';
+
+/// Datos estructurados de un aviso (`datos` en `GET /api/notificaciones`).
+/// Todas las claves son opcionales; los avisos viejos no los traen.
+class DatosAviso {
+  const DatosAviso({
+    this.precioPorHectarea,
+    this.hectareas,
+    this.proveedor,
+    this.cultivo,
+  });
+
+  final Decimal? precioPorHectarea;
+  final Decimal? hectareas;
+  final String? proveedor;
+  final String? cultivo;
+
+  bool get vacio =>
+      precioPorHectarea == null &&
+      hectareas == null &&
+      proveedor == null &&
+      cultivo == null;
+
+  /// Lee `datos` con tolerancia: `null`, claves ausentes o valores mal
+  /// formados dan campos nulos, nunca una excepción.
+  static DatosAviso? deJson(Object? json) {
+    if (json is! Map) return null;
+    final datos = DatosAviso(
+      precioPorHectarea: _decimal(json['precio_por_hectarea']),
+      hectareas: _decimal(json['hectareas']),
+      proveedor: _texto(json['proveedor']),
+      cultivo: _texto(json['cultivo']),
+    );
+    return datos.vacio ? null : datos;
+  }
+
+  static Decimal? _decimal(Object? v) {
+    if (v is! String) return null;
+    return Decimal.tryParse(v.trim());
+  }
+
+  static String? _texto(Object? v) {
+    if (v is! String) return null;
+    final t = v.trim();
+    return t.isEmpty ? null : t;
+  }
+}
 
 /// Un aviso de la cuenta, tal como lo entrega `GET /api/notificaciones`. El
 /// texto llega ya armado en español.
@@ -12,6 +61,8 @@ class Aviso {
     required this.recursoId,
     required this.leida,
     required this.creadaEn,
+    this.estado,
+    this.datos,
   });
 
   final int id;
@@ -24,7 +75,16 @@ class Aviso {
   final bool leida;
   final DateTime creadaEn;
 
+  /// Estado nuevo de la solicitud, si el servidor lo manda en el aviso.
+  final String? estado;
+
+  /// Cifras y nombres estructurados; `null` en avisos viejos.
+  final DatosAviso? datos;
+
   CanalAviso get canal => CanalAviso.deTipo(tipo);
+
+  /// Categoría de aviso (canal de Android y sonido) de este aviso.
+  CategoriaAviso get categoria => CategoriaAviso.deTipo(tipo);
 
   Aviso comoLeida() => Aviso(
     id: id,
@@ -34,6 +94,8 @@ class Aviso {
     recursoId: recursoId,
     leida: true,
     creadaEn: creadaEn,
+    estado: estado,
+    datos: datos,
   );
 
   /// Lee un aviso del JSON del servidor; `null` si le falta lo esencial.
@@ -50,6 +112,8 @@ class Aviso {
       recursoId: (json['recurso_id'] as num?)?.toInt() ?? 0,
       leida: json['leida'] == true,
       creadaEn: creada,
+      estado: json['estado'] is String ? json['estado'] as String : null,
+      datos: DatosAviso.deJson(json['datos']),
     );
   }
 }
@@ -105,6 +169,17 @@ class Bandeja {
     );
   }
 
+  /// Marca como leídos los avisos cargados (solo los de [canal], si se da) y
+  /// toma [sinLeer] como el contador, que es el que dice el servidor.
+  Bandeja conTodasLeidas({CanalAviso? canal, required int sinLeer}) => Bandeja(
+    avisos: [
+      for (final a in avisos)
+        !a.leida && (canal == null || a.canal == canal) ? a.comoLeida() : a,
+    ],
+    noLeidas: sinLeer,
+    siguiente: siguiente,
+  );
+
   static Bandeja deJson(Map<String, dynamic> json) {
     final datos = json['data'];
     final avisos = <Aviso>[
@@ -129,4 +204,18 @@ abstract interface class BandejaRepositorio {
   Future<Bandeja> leer({Object? desde});
 
   Future<void> marcarLeida(int id);
+
+  /// Marca como leídos, en una sola llamada, todos los avisos sin leer de la
+  /// cuenta (o solo los de [canal]). Idempotente. Si el servidor aún no tiene
+  /// la ruta lanza `OperacionRechazada` con código 404 o 405.
+  Future<MarcadoDeAvisos> marcarTodasLeidas({CanalAviso? canal});
+}
+
+/// Respuesta de «marcar todas»: cuántos se marcaron y el contador que queda
+/// en el servidor.
+class MarcadoDeAvisos {
+  const MarcadoDeAvisos({required this.marcadas, required this.sinLeer});
+
+  final int marcadas;
+  final int sinLeer;
 }

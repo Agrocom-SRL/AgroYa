@@ -1,15 +1,22 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+
+import 'package:agroya/nucleo/notificaciones/domain/bus_de_cambios.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../../nucleo/marketplace/ui/marketplace_ui.dart';
 import '../../../nucleo/ui/componentes/componentes_campo.dart';
 import '../../../nucleo/ui/tokens_campo.dart';
 import '../../../nucleo/ui/transiciones_campo.dart';
-import '../../comun/presentation/estado_falla.dart';
+import 'package:agroya/nucleo/marketplace/ui/estado_falla.dart';
 import '../domain/solicitud.dart';
 import '../domain/solicitudes_repositorio.dart';
 import 'historial_cubit.dart';
+import '../../calificar/presentation/calificar_pantalla.dart';
+import '../../seguimiento/presentation/seguimiento_pantalla.dart';
+import 'republicar_solicitud.dart';
 import 'solicitud_detalle_pantalla.dart';
 import 'tarjeta_solicitud.dart';
 
@@ -35,9 +42,49 @@ class HistorialPantalla extends StatelessWidget {
     return BlocProvider(
       create: (context) =>
           HistorialCubit(context.read<SolicitudesRepositorio>()),
-      child: _Vista(reloj: reloj, alPublicar: alPublicar),
+      child: _RecargaPorBus(
+        child: _Vista(reloj: reloj, alPublicar: alPublicar),
+      ),
     );
   }
+}
+
+/// Vuelve a leer la lista ante cualquier cambio del bus (de cualquier
+/// solicitud) y al volver la app a primer plano. Sin bus (demo y pruebas) no
+/// hace nada.
+class _RecargaPorBus extends StatefulWidget {
+  const _RecargaPorBus({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_RecargaPorBus> createState() => _RecargaPorBusState();
+}
+
+class _RecargaPorBusState extends State<_RecargaPorBus> {
+  StreamSubscription<void>? _cambios;
+  StreamSubscription<void>? _primerPlano;
+
+  @override
+  void initState() {
+    super.initState();
+    final bus = context.read<BusDeCambios?>();
+    final cubit = context.read<HistorialCubit>();
+    _cambios = bus?.cambios.listen((_) => unawaited(cubit.refrescar()));
+    _primerPlano = bus?.alVolverAPrimerPlano.listen(
+      (_) => unawaited(cubit.refrescar()),
+    );
+  }
+
+  @override
+  void dispose() {
+    unawaited(_cambios?.cancel());
+    unawaited(_primerPlano?.cancel());
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }
 
 class _Vista extends StatelessWidget {
@@ -218,11 +265,27 @@ class _Lista extends StatelessWidget {
           constructorItem: (context, s, _) => TarjetaSolicitud(
             key: ValueKey('solicitud-${s.id}'),
             solicitud: s,
+            // Tocar la tarjeta abre el trabajo sin saltar a calificar: la
+            // calificación se ofrece con su propio botón.
             onTap: () => Navigator.of(context).push(
               TransicionesCampo.detalle<void>(
-                (_) => SolicitudDetallePantalla(solicitudId: s.id),
+                (_) => s.calificacion.puedeCalificar
+                    ? SeguimientoPantalla(
+                        solicitudId: s.id,
+                        calificacionOfrecida: true,
+                      )
+                    : SolicitudDetallePantalla(solicitudId: s.id),
               ),
             ),
+            onRepublicar: s.acciones.puedeRepublicar
+                ? () => republicarDesdeLista(context, s, cubit.refrescar)
+                : null,
+            onCalificar: s.calificacion.puedeCalificar
+                ? () async {
+                    await abrirCalificar(context, s);
+                    unawaited(cubit.refrescar());
+                  }
+                : null,
           ),
         );
       },

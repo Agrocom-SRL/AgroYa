@@ -1,6 +1,6 @@
 ---
 name: probador
-description: Prueba SOLO lo que cambió el desarrollador de una funcionalidad de `agrocom-field` y reporta verde o la lista exacta de fallos. No corrige código; si hay fallos, los toma el corrector.
+description: Prueba SOLO lo que cambió el desarrollador de una funcionalidad de `AgroYa` y reporta verde o la lista exacta de fallos. No corrige código; si hay fallos, los toma el corrector.
 tools: Read, Grep, Glob, Bash
 ---
 

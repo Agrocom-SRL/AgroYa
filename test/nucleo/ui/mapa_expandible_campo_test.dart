@@ -21,8 +21,6 @@ final _lote = Lote(
 );
 
 void main() {
-  setUp(() => ConfiguracionMapa.teselas = false);
-
   testWidgets(
     'tocar la miniatura abre el mapa a pantalla completa con controles',
     (tester) async {

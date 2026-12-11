@@ -44,6 +44,7 @@ class SolicitarCubit extends Cubit<SolicitarEstado> {
          SolicitarEstado(
            claveIdempotencia: claveIdempotencia ?? const Uuid().v4(),
            estadoCuenta: estadoCuenta,
+           precioTexto: ReglasSolicitud.precioInicialPorHectarea.toString(),
          ),
        );
 
@@ -122,8 +123,7 @@ class SolicitarCubit extends Cubit<SolicitarEstado> {
   }
 
   /// Usa la propiedad que el cliente acaba de agregar en su página: queda
-  /// elegida y trae sus hectáreas, su estado de terreno, su distancia y sus
-  /// accesos.
+  /// elegida y trae sus hectáreas, su estado de terreno y sus accesos.
   void usarPropiedadNueva(PropiedadNueva p) {
     _emitirGeometria(
       state.copiarCon(
@@ -131,7 +131,6 @@ class SolicitarCubit extends Cubit<SolicitarEstado> {
         loteNuevo: p.lote,
         cultivo: p.lote.cultivo.isEmpty ? null : p.lote.cultivo,
         tipoTerreno: p.tipoTerreno,
-        distanciaTexto: p.distanciaKm == null ? '' : '${p.distanciaKm}',
         accesos: p.accesos ?? '',
       ),
     );
@@ -190,9 +189,6 @@ class SolicitarCubit extends Cubit<SolicitarEstado> {
 
   void elegirTipoTerreno(TipoTerreno tipo) =>
       emit(state.copiarCon(tipoTerreno: tipo));
-
-  void cambiarDistancia(String texto) =>
-      emit(state.copiarCon(distanciaTexto: texto));
 
   // ── Paso 3: cuándo y accesos ─────────────────────────────────────────
 
@@ -359,7 +355,6 @@ class SolicitarCubit extends Cubit<SolicitarEstado> {
           accesos: accesos.isEmpty ? null : accesos,
           observaciones: observaciones.isEmpty ? null : observaciones,
           tipoTerreno: state.tipoTerreno,
-          distanciaKm: state.distanciaKm,
           tipoProducto: state.tipoProducto,
           aplicaciones: state.aplicaciones,
           contactoId: state.contactos.isEmpty ? null : state.contactoId,
@@ -394,6 +389,7 @@ class SolicitarCubit extends Cubit<SolicitarEstado> {
           enviando: false,
           falloEnvio: FalloEnvio.cuentaNoAprobada,
           mensajeRechazo: e.mensaje,
+          cuentaEnEspera: e.enEspera,
         ),
       );
     } on OperacionRechazada catch (e) {

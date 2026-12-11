@@ -1,3 +1,5 @@
 #include? "Pods/Target Support Files/Pods-Runner/Pods-Runner.release-cliente.xcconfig"
 #include "Generated.xcconfig"
+// Push remoto en el build de tienda (ADR 0034). Sin tocar el project.pbxproj.
+CODE_SIGN_ENTITLEMENTS = Runner/Runner.entitlements
 #include? "Secretos.xcconfig"

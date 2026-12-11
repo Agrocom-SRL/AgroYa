@@ -9,11 +9,23 @@ import 'visor_fotos_campo.dart';
 /// Una foto de la galería: cómo se pinta ([imagen], que recibe el ajuste
 /// porque el mosaico la recorta y el visor la muestra entera) y lo que
 /// anuncia el lector de pantalla ([descripcion], «Foto 2 de 5 del terreno»).
+///
+/// [miniatura] pinta el derivado chico que entrega la API para la tira y la
+/// cuadrícula (`TiraFotosCampo`, `PaginaFotosCampo`); el visor siempre usa
+/// [imagen]. Sin ella, las miniaturas usan [imagen].
 class FotoGaleriaCampo {
-  const FotoGaleriaCampo({required this.imagen, required this.descripcion});
+  const FotoGaleriaCampo({
+    required this.imagen,
+    required this.descripcion,
+    this.miniatura,
+  });
 
   final Widget Function(BoxFit ajuste) imagen;
   final String descripcion;
+  final Widget Function(BoxFit ajuste)? miniatura;
+
+  /// La imagen para una miniatura.
+  Widget paraMiniatura(BoxFit ajuste) => (miniatura ?? imagen)(ajuste);
 }
 
 /// Galería de fotos en mosaico, al estilo de un collage: la primera foto

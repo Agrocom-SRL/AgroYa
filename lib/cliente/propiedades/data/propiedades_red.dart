@@ -17,14 +17,12 @@ import '../domain/propiedad.dart';
 /// `GET` y `PUT /api/terrenos/{id}`.
 ///
 /// La propiedad se registra con su punto (`geometria` `Point`), su limpieza
-/// (`limpieza`), la distancia desde la hacienda (`distancia_hacienda_km`,
-/// cadena decimal) y cómo se llega (`referencias_acceso`), con un
+/// (`limpieza`) y cómo se llega (`referencias_acceso`), con un
 /// `uuid_cliente` que hace idempotente el alta. Al leer, un terreno creado
 /// antes de la geometría `Point` todavía trae su ubicación como primera línea
 /// de `referencias_acceso` («Ubicación: lat, lng»): se recupera de ahí.
 ///
-/// Dónde queda (`departamento_codigo`, `provincia_codigo`, `municipio`,
-/// `comunidad`) viaja en el lote y el servidor lo exige para publicar.
+/// Dónde queda (`departamento_codigo`, `provincia_codigo`, `municipio`) viaja en el lote y el servidor lo exige para publicar.
 class PropiedadesRed implements PropiedadesRepositorio {
   PropiedadesRed(this._api, this._http, this._fuente, {Uuid? uuid})
     : _uuid = uuid ?? const Uuid();
@@ -92,7 +90,6 @@ class PropiedadesRed implements PropiedadesRepositorio {
         uuidCliente: uuidCliente,
         lote: p.lote,
         limpieza: p.tipoTerreno,
-        distanciaKm: p.distanciaKm,
         accesos: p.accesos,
       );
 
@@ -168,9 +165,6 @@ class PropiedadesRed implements PropiedadesRepositorio {
     return Propiedad(
       lote: lote,
       terreno: MapeoCatalogo.limpiezaDe(terreno['limpieza']),
-      distanciaKm: MapeoSolicitud.decimalOpcional(
-        terreno['distancia_hacienda_km'],
-      ),
       accesos: refs.accesos,
     );
   }
@@ -192,7 +186,6 @@ class PropiedadesRed implements PropiedadesRepositorio {
     'departamento_codigo' => CampoPropiedad.departamento,
     'provincia_codigo' => CampoPropiedad.provincia,
     'municipio' => CampoPropiedad.municipio,
-    'comunidad' => CampoPropiedad.comunidad,
     _ => null,
   };
 }

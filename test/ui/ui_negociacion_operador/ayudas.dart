@@ -5,15 +5,13 @@
 import 'dart:io' show Platform;
 
 import 'package:agroya/nucleo/marketplace/demo/datos_demo.dart';
-import 'package:agroya/nucleo/marketplace/proveedor/demo/almacen_demo_proveedor.dart';
-import 'package:agroya/nucleo/marketplace/proveedor/di/dependencias_proveedor.dart';
-import 'package:agroya/nucleo/marketplace/proveedor/contratos/data/contratos_demo.dart';
-import 'package:agroya/nucleo/marketplace/proveedor/contratos/di/dependencias_contratos.dart';
-import 'package:agroya/nucleo/marketplace/proveedor/contratos/domain/acciones_contrato.dart';
-import 'package:agroya/nucleo/marketplace/proveedor/negociacion/data/negociacion_demo.dart';
-import 'package:agroya/nucleo/marketplace/proveedor/negociacion/di/dependencias_negociacion.dart';
-import 'package:agroya/nucleo/marketplace/ui/mapa_lote.dart';
-import 'package:agroya/nucleo/ubicacion/data/servicio_ubicacion_demo.dart';
+import 'package:agroya/operador/demo/almacen_demo_proveedor.dart';
+import 'package:agroya/operador/di/dependencias_proveedor.dart';
+import 'package:agroya/operador/contratos/data/contratos_demo.dart';
+import 'package:agroya/operador/contratos/di/dependencias_contratos.dart';
+import 'package:agroya/nucleo/trabajo/domain/trabajo.dart';
+import 'package:agroya/operador/negociacion/data/negociacion_demo.dart';
+import 'package:agroya/operador/negociacion/di/dependencias_negociacion.dart';
 import 'package:agroya/nucleo/ui/tema_campo.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -55,31 +53,25 @@ Future<void> cargarFuentes() async {
 
 /// Dependencias demo con reloj fijo y sin espera simulada.
 class EntornoNegociacion {
-  EntornoNegociacion({
-    ContratosDemo? contratos,
-    ServicioUbicacionDemo? gps,
-    AccionesContratoRepositorio? contrato,
-  }) : almacenNegociacion = AlmacenNegociacionDemo(
-         reloj: relojFijo,
-         latencia: Duration.zero,
-       ),
-       contratosDemo = contratos ?? ContratosDemo(reloj: relojFijo),
-       ubicacionDemo = gps ?? ServicioUbicacionDemo() {
+  EntornoNegociacion({ContratosDemo? contratos, TrabajoRepositorio? trabajo})
+    : almacenNegociacion = AlmacenNegociacionDemo(
+        reloj: relojFijo,
+        latencia: Duration.zero,
+      ),
+      contratosDemo = contratos ?? ContratosDemo(reloj: relojFijo) {
     final almacen = AlmacenDemoProveedor(datos: DatosDemo(reloj: relojFijo));
     dependencias = DependenciasProveedor.demo(
       almacen,
       negociacion: DependenciasNegociacion.demo(almacen: almacenNegociacion),
-      ubicacion: ubicacionDemo,
       contratos: DependenciasContratos.demo(
         contratos: contratosDemo,
-        acciones: contrato,
+        trabajo: trabajo,
       ),
     );
   }
 
   final AlmacenNegociacionDemo almacenNegociacion;
   final ContratosDemo contratosDemo;
-  final ServicioUbicacionDemo ubicacionDemo;
   late final DependenciasProveedor dependencias;
 }
 
@@ -93,13 +85,11 @@ Future<void> montar(
   bool envolverEnScaffold = true,
   List<Widget Function(Widget)> envoltorios = const [],
 }) async {
-  ConfiguracionMapa.teselas = false;
   tester.view.physicalSize = tamano * 2;
   tester.view.devicePixelRatio = 2;
   addTearDown(() {
     tester.view.resetPhysicalSize();
     tester.view.resetDevicePixelRatio();
-    ConfiguracionMapa.teselas = true;
   });
   Widget home = envolverEnScaffold
       ? Scaffold(body: SafeArea(child: pantalla))

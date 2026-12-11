@@ -2,6 +2,7 @@
 // el catálogo `GET /api/catalogos/cultivos`, con y sin el endpoint.
 
 import 'package:agroya/cliente/cultivos/data/cultivos_red.dart';
+import 'package:agroya/cliente/cultivos/domain/cultivo_sugerido.dart';
 import 'package:agroya/cliente/propiedades/data/propiedades_red.dart';
 import 'package:agroya/cliente/propiedades/domain/propiedad.dart';
 import 'package:agroya/cliente/solicitar/domain/solicitud_repositorio.dart';
@@ -44,7 +45,6 @@ void main() {
       poligono: const [GeoPunto(-17.33, -63.18)],
     ),
     terreno: TipoTerreno.algunosObstaculos,
-    distanciaKm: Decimal.parse('12.5'),
     accesos: 'Por el camino viejo',
   );
 
@@ -84,7 +84,28 @@ void main() {
           ],
         },
       );
-      expect(await repo.sugerencias(), ['Soya', 'Maíz']);
+      expect((await repo.sugerencias()).map((c) => c.nombre), ['Soya', 'Maíz']);
+    });
+
+    test('lee la categoría; sin ella o desconocida es cultivo', () async {
+      red.servidor.responder(
+        'GET',
+        '/api/catalogos/cultivos',
+        cuerpo: {
+          'cultivos': [
+            {'id': 1, 'nombre': 'Soya', 'categoria': 'cultivo'},
+            {'id': 2, 'nombre': 'Maíz'},
+            {'id': 3, 'nombre': 'Girasol', 'categoria': 'otra'},
+            {'id': 13, 'nombre': 'Pasto', 'categoria': 'pastura'},
+          ],
+        },
+      );
+      expect(await repo.sugerencias(), const [
+        CultivoSugerido('Soya'),
+        CultivoSugerido('Maíz'),
+        CultivoSugerido('Girasol'),
+        CultivoSugerido('Pasto', categoria: CategoriaDeCultivo.pastura),
+      ]);
     });
 
     test('sin el endpoint (404) no hay sugerencias y no falla', () async {

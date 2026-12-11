@@ -6,6 +6,8 @@ import 'textos_canal.dart';
 import '../remotas/notificaciones_remotas.dart';
 import 'aviso.dart';
 import 'canal_aviso.dart';
+import 'categoria_aviso.dart';
+import 'destino_aviso.dart';
 import 'preferencias_canales.dart';
 
 /// Los avisos que ya se presentaron como notificación, para no repetirlos.
@@ -42,6 +44,8 @@ class PresentadorAvisos {
     required AvisosPresentadosStore presentados,
     DateTime Function()? reloj,
     this.maximoPorRevision = 3,
+    this.categoriasConSonidoPropio = const {CategoriaAviso.mensajes},
+    this.categoriasDeOtroPresentador = const {},
   }) : _notificador = notificador,
        _preferencias = preferencias,
        _presentados = presentados,
@@ -55,17 +59,37 @@ class PresentadorAvisos {
   /// Más avisos que esto en una revisión se agrupan en una sola notificación.
   final int maximoPorRevision;
 
+  /// Categorías cuyo sonido ya lo da la app con ella al frente (el chat suena
+  /// por el bus, `SonidoDeMensajes`): su notificación sale muda.
+  final Set<CategoriaAviso> categoriasConSonidoPropio;
+
+  /// Categorías que presenta otro componente con más información (la alarma
+  /// de nueva solicitud del operador): aquí se dan por presentadas sin
+  /// mostrar nada, para no duplicar la notificación ni el sonido.
+  final Set<CategoriaAviso> categoriasDeOtroPresentador;
+
   static const _tope = 200;
   static const _idResumen = 7100;
 
   /// Presenta los avisos no leídos que todavía no se mostraron. Devuelve
   /// cuántos presentó.
-  Future<int> presentar(Bandeja bandeja) async {
+  Future<int> presentar(Bandeja bandeja) async =>
+      (await presentarNuevos(bandeja)).length;
+
+  /// Como [presentar], pero devuelve los avisos nuevos que presentó para que
+  /// la app decida si además los destaca dentro de la pantalla. Un aviso que
+  /// [omitir] acepta se da por presentado sin mostrarse ni devolverse (por
+  /// ejemplo, el mensaje de un chat que ya está abierto). Lo ya presentado
+  /// no se repite, venga de la campana o del revisor en primer plano.
+  Future<List<Aviso>> presentarNuevos(
+    Bandeja bandeja, {
+    bool Function(Aviso aviso)? omitir,
+  }) async {
     final anteriores = await _presentados.leer();
     final actuales = {for (final a in bandeja.avisos) a.id};
     final guardados = {...?anteriores, ...actuales};
     await _presentados.guardar(_recortar(guardados));
-    if (anteriores == null) return 0;
+    if (anteriores == null) return const [];
 
     final prefs = await _preferencias.leer();
     final ahora = _reloj();
@@ -73,10 +97,12 @@ class PresentadorAvisos {
       for (final a in bandeja.avisos)
         if (!a.leida &&
             !anteriores.contains(a.id) &&
-            prefs.permite(a.canal, ahora))
+            prefs.permite(a.canal, ahora) &&
+            !categoriasDeOtroPresentador.contains(a.categoria) &&
+            !(omitir?.call(a) ?? false))
           a,
     ];
-    if (nuevos.isEmpty) return 0;
+    if (nuevos.isEmpty) return const [];
     final textos = AppLocalizationsEs();
     if (nuevos.length > maximoPorRevision) {
       await _notificador.mostrar(
@@ -85,22 +111,33 @@ class PresentadorAvisos {
         cuerpo: textos.avisosVariosNuevos(nuevos.length),
         canal: CanalAviso.cuenta,
       );
-      return nuevos.length;
+      return nuevos;
     }
     for (final a in nuevos) {
       await _notificador.mostrar(
         id: a.id,
-        titulo: a.canal.nombre(textos),
+        titulo: a.categoria.nombre(textos),
         cuerpo: a.titulo,
         canal: a.canal,
-        carga: '${a.recursoTipo}:${a.recursoId}',
+        categoria: a.categoria,
+        silencioso: categoriasConSonidoPropio.contains(a.categoria),
+        carga: DestinoAviso(
+          a.recursoTipo,
+          a.recursoId,
+          tipoDeAviso: a.tipo,
+          estado: a.estado,
+        ).carga,
       );
     }
-    return nuevos.length;
+    return nuevos;
   }
 
   /// Presenta un aviso que llegó por push con la app abierta.
-  Future<void> presentarRemoto(AvisoRemoto aviso, {CanalAviso? canal}) async {
+  Future<void> presentarRemoto(
+    AvisoRemoto aviso, {
+    CanalAviso? canal,
+    CategoriaAviso? categoria,
+  }) async {
     final c = canal ?? CanalAviso.cuenta;
     final prefs = await _preferencias.leer();
     if (!prefs.permite(c, _reloj())) return;
@@ -109,6 +146,9 @@ class PresentadorAvisos {
       titulo: aviso.titulo,
       cuerpo: aviso.cuerpo,
       canal: c,
+      categoria: categoria,
+      silencioso:
+          categoria != null && categoriasConSonidoPropio.contains(categoria),
       carga: aviso.solicitudId == null
           ? null
           : 'solicitud:${aviso.solicitudId}',

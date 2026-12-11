@@ -2,39 +2,55 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../l10n/app_localizations.dart';
+import '../../../nucleo/envivo/domain/puente_socket.dart';
 import '../../../nucleo/marketplace/dominio/dominio.dart'
     show OperacionRechazada;
-import '../../../nucleo/marketplace/foto_preparador.dart';
+import '../../../nucleo/moderacion/domain/moderacion.dart';
+import '../../../nucleo/moderacion/presentation/acciones_moderacion.dart';
+import '../../../nucleo/moderacion/presentation/moderacion_cubit.dart';
+
+import 'package:agroya/nucleo/marketplace/ui/elegir_foto_chat.dart';
+
 import '../../../nucleo/marketplace/ui/marketplace_ui.dart';
-import '../../../nucleo/permisos/permiso_app.dart';
-import '../../../nucleo/permisos/presentation/asegurar_permiso.dart';
+import '../../../nucleo/notificaciones/presentation/marca_pantalla_abierta.dart';
+import '../../../nucleo/notificaciones/presentation/suscripcion_a_solicitud.dart';
+import '../../../nucleo/ui/componentes/cabecera_chat_campo.dart';
 import '../../../nucleo/ui/componentes/componentes_campo.dart';
 import '../../../nucleo/ui/paleta_campo.dart';
 import '../../../nucleo/ui/tipografia_campo.dart';
 import '../../../nucleo/ui/tokens_campo.dart';
-import '../../comun/presentation/cabecera_pagina_cliente.dart';
-import '../../comun/presentation/estado_falla.dart';
-import '../../comun/presentation/foto_remota.dart';
+
+import 'package:agroya/nucleo/marketplace/ui/estado_falla.dart';
+import 'package:agroya/nucleo/marketplace/ui/foto_remota.dart';
+
 import '../../solicitudes/domain/solicitud.dart';
 import '../../solicitudes/domain/solicitudes_repositorio.dart';
 import '../domain/chat.dart';
 import '../domain/chat_repositorio.dart';
 import 'chat_cubit.dart';
 
-/// Chat de texto con el operador adjudicado. Los mensajes llegan por sondeo
-/// corto mientras la pantalla está abierta; el cliente escribe en línea y, si
+/// Chat de texto con el operador adjudicado. Los mensajes llegan por el bus de
+/// cambios mientras la pantalla está abierta; el cliente escribe en línea y, si
 /// el envío falla, el texto queda en el campo para reintentar.
 class ChatPantalla extends StatefulWidget {
   const ChatPantalla({
     required this.solicitudId,
-    this.intervalo = const Duration(seconds: 5),
+    this.titulo,
+    this.textoInicial,
     super.key,
   });
 
   final String solicitudId;
 
+  /// Título fijo de la cabecera. Antes de adjudicar es el alias del operador
+  /// («Operador A»): su nombre no se muestra hasta que el cliente elige.
+  final String? titulo;
+
+  /// Texto ya escrito en el campo al abrir, editable: la oferta citada al
+  /// preguntar por un precio. No se envía solo.
+  final String? textoInicial;
+
   /// Cada cuánto se leen los mensajes nuevos; `null` lo apaga.
-  final Duration? intervalo;
 
   @override
   State<ChatPantalla> createState() => _ChatPantallaState();
@@ -51,74 +67,142 @@ class _ChatPantallaState extends State<ChatPantalla> {
     _cargarSolicitud();
   }
 
-  Future<void> _cargarSolicitud() async {
+  late final Future<Solicitud?> _futura = _traerSolicitud();
+
+  Future<Solicitud?> _traerSolicitud() async {
     try {
-      final s = await context.read<SolicitudesRepositorio>().porId(
+      return await context.read<SolicitudesRepositorio>().porId(
         widget.solicitudId,
       );
-      if (mounted) setState(() => _solicitud = s);
     } on Object {
-      // La cabecera genérica basta.
+      return null;
     }
   }
 
+  Future<void> _cargarSolicitud() async {
+    final s = await _futura;
+    if (mounted && s != null) setState(() => _solicitud = s);
+  }
+
+  /// El proveedor adjudicado, para suscribirse a su conversación.
+  Future<int?> _proveedorAdjudicado() async =>
+      int.tryParse((await _futura)?.proveedorId ?? '');
+
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (context) => ChatCubit(
-        repositorio: context.read<ChatRepositorio>(),
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider(
+          create: (context) =>
+              ChatCubit(
+                  repositorio: context.read<ChatRepositorio>(),
+                  solicitudId: widget.solicitudId,
+                  puente: context.read<PuenteSocket?>(),
+                  proveedorId: _proveedorAdjudicado,
+                )
+                ..cargar()
+                ..seguirEnVivo(),
+        ),
+        // Se arma al primer uso: reportar o bloquear.
+        BlocProvider(
+          create: (context) => ModeracionChatCubit(
+            context.read<ModeracionRepositorio>(),
+            int.tryParse(widget.solicitudId) ?? 0,
+          ),
+        ),
+      ],
+      child: _MarcaChat(
         solicitudId: widget.solicitudId,
-        intervalo: widget.intervalo,
-      )..cargar(),
-      child: Scaffold(
-        body: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            _Cabecera(solicitud: _solicitud),
-            const Expanded(child: _Cuerpo()),
-          ],
+        child: Scaffold(
+          body: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _Cabecera(solicitud: _solicitud, titulo: widget.titulo),
+              Expanded(child: _Cuerpo(textoInicial: widget.textoInicial)),
+            ],
+          ),
         ),
       ),
     );
   }
 }
 
-/// La banda de pasto con el nombre del operador y, debajo, «lote · estado» en
-/// una pastilla blanca. Con el teclado abierto la pastilla se oculta: la
-/// conversación necesita el alto.
+/// La cabecera compartida del chat: el nombre del operador y, debajo, «lote ·
+/// estado» en una línea.
 class _Cabecera extends StatelessWidget {
-  const _Cabecera({required this.solicitud});
+  const _Cabecera({required this.solicitud, this.titulo});
 
   final Solicitud? solicitud;
+  final String? titulo;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final s = solicitud;
-    final nombre = s?.nombreProveedor;
-    final teclado = MediaQuery.viewInsetsOf(context).bottom > 0;
-    return CabeceraPaginaCliente(
-      titulo: nombre ?? l10n.chatTitulo,
-      pastillas: [
-        if (s != null && !teclado)
-          PastillaCabecera(
-            l10n.chatCabecera(s.lote.nombre, s.estado.etiqueta.toLowerCase()),
-            icono: Icons.landscape_outlined,
+    return CabeceraChatCampo(
+      acciones: [
+        BlocBuilder<ChatCubit, ChatEstado>(
+          buildWhen: (a, b) =>
+              a.moderacion.puedeReportar != b.moderacion.puedeReportar ||
+              a.moderacion.puedeBloquear != b.moderacion.puedeBloquear,
+          builder: (context, estado) => MenuModeracionChat(
+            puedeReportar: estado.moderacion.puedeReportar,
+            puedeBloquear: estado.moderacion.puedeBloquear,
+            alReportar: () => reportarConversacionDelChat(
+              context,
+              alRefrescar: context.read<ChatCubit>().actualizar,
+            ),
+            alBloquear: () => bloquearDesdeElChat(
+              context,
+              alRefrescar: context.read<ChatCubit>().actualizar,
+            ),
           ),
+        ),
       ],
+      titulo: titulo ?? s?.nombreProveedor ?? l10n.chatTitulo,
+      detalle: s == null
+          ? null
+          : l10n.chatCabecera(s.lote.nombre, s.estado.etiqueta.toLowerCase()),
+    );
+  }
+}
+
+/// Registra este chat como abierto: el revisor en primer plano no suena por
+/// un mensaje de la solicitud que ya se está leyendo.
+class _MarcaChat extends StatelessWidget {
+  const _MarcaChat({required this.solicitudId, required this.child});
+
+  final String solicitudId;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final id = int.tryParse(solicitudId);
+    if (id == null) return child;
+    return MarcaPantallaAbierta(
+      solicitudId: id,
+      pantalla: PantallaDeSolicitud.chat,
+      child: SuscripcionASolicitud(
+        solicitudId: id,
+        conMensajes: true,
+        alRecargar: (_) => context.read<ChatCubit>().actualizar(),
+        child: child,
+      ),
     );
   }
 }
 
 class _Cuerpo extends StatefulWidget {
-  const _Cuerpo();
+  const _Cuerpo({this.textoInicial});
+
+  final String? textoInicial;
 
   @override
   State<_Cuerpo> createState() => _CuerpoState();
 }
 
 class _CuerpoState extends State<_Cuerpo> {
-  final _campo = TextEditingController();
+  late final _campo = TextEditingController(text: widget.textoInicial);
   final _scroll = ScrollController();
 
   @override
@@ -139,39 +223,10 @@ class _CuerpoState extends State<_Cuerpo> {
   /// Elige cámara o galería, comprime a menos de 300 KB y envía la foto.
   Future<void> _adjuntar() async {
     final t = AppLocalizations.of(context);
-    final origen = await showModalBottomSheet<OrigenFoto>(
-      context: context,
-      showDragHandle: true,
-      builder: (ctx) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ListTile(
-              key: const ValueKey('chat-foto-camara'),
-              leading: const Icon(Icons.photo_camera_outlined),
-              title: Text(t.chatFotoCamara),
-              onTap: () => Navigator.of(ctx).pop(OrigenFoto.camara),
-            ),
-            ListTile(
-              key: const ValueKey('chat-foto-galeria'),
-              leading: const Icon(Icons.photo_library_outlined),
-              title: Text(t.chatFotoGaleria),
-              onTap: () => Navigator.of(ctx).pop(OrigenFoto.galeria),
-            ),
-          ],
-        ),
-      ),
-    );
-    if (origen == null || !mounted) return;
-    if (origen == OrigenFoto.camara &&
-        !await asegurarPermiso(context, PermisoApp.camara)) {
-      return;
-    }
-    if (!mounted) return;
     final cubit = context.read<ChatCubit>();
     final mensajes = ScaffoldMessenger.of(context);
     try {
-      final bytes = await context.read<PreparadorFoto>().preparar(origen);
+      final bytes = await elegirFotoParaChat(context);
       if (bytes == null) return;
       final ok = await cubit.enviarFoto(bytes);
       if (!ok && mounted && cubit.state.fallo == null) {
@@ -269,9 +324,7 @@ class _CuerpoState extends State<_Cuerpo> {
                   ),
                 Expanded(
                   child: estado.mensajes.isEmpty && estado.pendiente == null
-                      ? EstadoVacioMarketplace(
-                          icono: Icons.chat_bubble_outline_rounded,
-                          ilustracion: IlustracionCampo.vacioChat,
+                      ? VacioChatCampo(
                           titulo: AppLocalizations.of(context).chatVacioTitulo,
                           detalle: AppLocalizations.of(
                             context,
@@ -329,8 +382,29 @@ class _CuerpoState extends State<_Cuerpo> {
                           ),
                         ),
                 ),
-                _Redactor(
-                  estado: estado,
+                RedactorChatCampo(
+                  soloLectura: estado.soloLectura,
+                  cerradoPorBloqueo: estado.moderacion.cerradoPorBloqueo,
+                  alDesbloquear: estado.moderacion.puedeDesbloquear
+                      ? () => desbloquearDesdeElChat(
+                          context,
+                          bloqueoId: estado.moderacion.bloqueoId!,
+                          alRefrescar: cubit.actualizar,
+                        )
+                      : null,
+                  enviando: estado.enviando,
+                  aviso: switch (estado.fallo) {
+                    null => null,
+                    FalloMensaje.sinConexion => AppLocalizations.of(
+                      context,
+                    ).chatFalloSinConexion,
+                    FalloMensaje.cerrado => AppLocalizations.of(
+                      context,
+                    ).chatFalloCerrado,
+                    FalloMensaje.desconocido => AppLocalizations.of(
+                      context,
+                    ).chatFalloDesconocido,
+                  },
                   campo: _campo,
                   alEnviar: _enviar,
                   alAdjuntar: _adjuntar,
@@ -365,7 +439,7 @@ class _SeparadorDia extends StatelessWidget {
       child: Center(
         child: Text(
           texto,
-          style: TipografiaCampo.etiquetaMono.copyWith(
+          style: TipografiaCampo.rotulo.copyWith(
             color: context.paleta.textoSecundario,
           ),
         ),
@@ -404,163 +478,61 @@ class _Mensaje extends StatelessWidget {
     final t = AppLocalizations.of(context);
     final hora = FormatoMarketplace.hora(mensaje.creadoEn);
     final autor = mensaje.propio ? t.chatAutorTu : t.chatAutorOperador;
+    if (mensaje.oculto && mensaje.tipo != TipoMensajeChat.sistema) {
+      return MensajeOcultoChat(propio: mensaje.propio);
+    }
+    final cubit = context.read<ChatCubit>();
+    final id = int.tryParse(mensaje.id);
+    Widget moderable(Widget burbuja, {bool esFoto = false}) => MensajeModerable(
+      puedeReportar: mensaje.puedeReportar && !mensaje.propio && id != null,
+      reportadoPorMi: mensaje.reportadoPorMi,
+      esFoto: esFoto,
+      alReportar: () => reportarMensajeDelChat(
+        context,
+        mensajeId: id!,
+        esFoto: esFoto,
+        alReportado: () => cubit.marcarReportado(mensaje.id),
+        alRefrescar: cubit.actualizar,
+      ),
+      child: burbuja,
+    );
     switch (mensaje.tipo) {
       case TipoMensajeChat.sistema:
         return EventoSistemaChatCampo(texto: mensaje.texto);
       case TipoMensajeChat.foto:
         final ruta = mensaje.ruta;
-        return BurbujaFotoChatCampo(
-          propio: mensaje.propio,
-          hora: hora,
-          pie: mensaje.texto,
-          etiquetaSemantica: t.chatFotoSemantica(autor, hora, mensaje.texto),
-          foto: ruta == null
-              ? const SizedBox.shrink()
-              : FotoRemota(
-                  ruta: ruta,
-                  ancho: BurbujaFotoChatCampo.ancho,
-                  alto: BurbujaFotoChatCampo.ancho * 0.75,
-                  etiqueta: t.chatFotoSemantica(autor, hora, mensaje.texto),
-                ),
+        return moderable(
+          esFoto: true,
+          BurbujaFotoChatCampo(
+            propio: mensaje.propio,
+            hora: hora,
+            pie: mensaje.texto,
+            etiquetaSemantica: t.chatFotoSemantica(autor, hora, mensaje.texto),
+            foto: ruta == null
+                ? const SizedBox.shrink()
+                : FotoRemota(
+                    ruta: ruta,
+                    descargar: context.read<ChatRepositorio>().archivo,
+                    ancho: BurbujaFotoChatCampo.ancho,
+                    alto: BurbujaFotoChatCampo.ancho * 0.75,
+                    etiqueta: t.chatFotoSemantica(autor, hora, mensaje.texto),
+                  ),
+          ),
         );
       case TipoMensajeChat.texto:
-        return BurbujaTextoChatCampo(
-          texto: mensaje.texto,
-          propio: mensaje.propio,
-          hora: hora,
-          etiquetaSemantica: t.chatMensajeSemantica(autor, hora, mensaje.texto),
+        return moderable(
+          BurbujaTextoChatCampo(
+            texto: mensaje.texto,
+            propio: mensaje.propio,
+            hora: hora,
+            etiquetaSemantica: t.chatMensajeSemantica(
+              autor,
+              hora,
+              mensaje.texto,
+            ),
+          ),
         );
     }
-  }
-}
-
-class _Redactor extends StatelessWidget {
-  const _Redactor({
-    required this.estado,
-    required this.campo,
-    required this.alEnviar,
-    required this.alAdjuntar,
-    required this.margen,
-  });
-
-  final ChatEstado estado;
-  final TextEditingController campo;
-  final VoidCallback alEnviar;
-  final VoidCallback alAdjuntar;
-  final double margen;
-
-  @override
-  Widget build(BuildContext context) {
-    final paleta = context.paleta;
-    if (estado.soloLectura) {
-      return SafeArea(
-        child: Padding(
-          padding: EdgeInsets.all(margen),
-          child: AvisoMarketplace(
-            key: const ValueKey('chat-solo-lectura'),
-            icono: Icons.lock_outline_rounded,
-            mensaje: AppLocalizations.of(context).chatCerradoAviso,
-          ),
-        ),
-      );
-    }
-    return SafeArea(
-      child: Container(
-        padding: EdgeInsets.fromLTRB(
-          margen,
-          EspaciadoCampo.s,
-          margen,
-          EspaciadoCampo.s,
-        ),
-        decoration: BoxDecoration(
-          color: paleta.fondo,
-          border: Border(top: BorderSide(color: paleta.borde)),
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (estado.fallo != null)
-              Padding(
-                padding: const EdgeInsets.only(bottom: EspaciadoCampo.s),
-                child: Semantics(
-                  liveRegion: true,
-                  child: Text(
-                    switch (estado.fallo!) {
-                      FalloMensaje.sinConexion => AppLocalizations.of(
-                        context,
-                      ).chatFalloSinConexion,
-                      FalloMensaje.cerrado => AppLocalizations.of(
-                        context,
-                      ).chatFalloCerrado,
-                      FalloMensaje.desconocido => AppLocalizations.of(
-                        context,
-                      ).chatFalloDesconocido,
-                    },
-                    key: const ValueKey('chat-fallo'),
-                    style: TipografiaCampo.cuerpoSecundario.copyWith(
-                      color: paleta.error,
-                    ),
-                  ),
-                ),
-              ),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                IconButton(
-                  key: const ValueKey('chat-adjuntar'),
-                  tooltip: AppLocalizations.of(context).chatAdjuntar,
-                  constraints: const BoxConstraints(
-                    minWidth: ObjetivoTactilCampo.guantes,
-                    minHeight: ObjetivoTactilCampo.guantes,
-                  ),
-                  onPressed: estado.enviando ? null : alAdjuntar,
-                  icon: const Icon(Icons.add_a_photo_outlined),
-                ),
-                Expanded(
-                  child: TextField(
-                    key: const ValueKey('chat-campo'),
-                    controller: campo,
-                    minLines: 1,
-                    maxLines: 4,
-                    maxLength: 1000,
-                    textCapitalization: TextCapitalization.sentences,
-                    decoration: InputDecoration(
-                      hintText: AppLocalizations.of(context).chatEscribe,
-                      counterText: '',
-                      filled: true,
-                      fillColor: paleta.superficie,
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(RadioCampo.capsula),
-                        borderSide: BorderSide(color: paleta.bordeFuerte),
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: EspaciadoCampo.s),
-                Semantics(
-                  button: true,
-                  label: estado.enviando
-                      ? AppLocalizations.of(context).chatEnviando
-                      : AppLocalizations.of(context).chatEnviarSemantica,
-                  excludeSemantics: true,
-                  child: IconButton.filled(
-                    key: const ValueKey('chat-enviar'),
-                    tooltip: AppLocalizations.of(context).chatEnviar,
-                    constraints: const BoxConstraints(
-                      minWidth: ObjetivoTactilCampo.guantes,
-                      minHeight: ObjetivoTactilCampo.guantes,
-                    ),
-                    onPressed: estado.enviando ? null : alEnviar,
-                    icon: const Icon(Icons.arrow_upward_rounded),
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
   }
 }
 

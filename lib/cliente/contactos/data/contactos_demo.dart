@@ -12,7 +12,7 @@ class ContactosDemo implements ContactosRepositorio {
   }) : _lista = [...(iniciales ?? _ejemplo)],
        _latencia = latencia;
 
-  /// Los de `docs/api/ejemplos/contactos-lista.json` de `agrocom-api`.
+  /// Los de `docs/api/ejemplos/contactos-lista.json` de `agroya-web`.
   static const _ejemplo = [
     ContactoCliente(
       id: 1,

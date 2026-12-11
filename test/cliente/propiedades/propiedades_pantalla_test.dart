@@ -44,6 +44,13 @@ bool _seleccionada(WidgetTester tester, String id) => tester
     .widget<TarjetaFotoFilaCampo>(find.byKey(ValueKey('propiedad-$id')))
     .seleccionada;
 
+// Se toca la caja del selector y no su centro: con el rótulo largo la etiqueta
+// ocupa dos líneas y el centro del campo cae sobre ella.
+final _selectorCultivo = find.descendant(
+  of: find.byKey(const ValueKey('propiedad-cultivo')),
+  matching: find.byType(InkWell),
+);
+
 void main() {
   testWidgets('mapa a sangre, sin cabecera ni conmutador, con la hoja', (
     tester,
@@ -87,7 +94,7 @@ void main() {
   ) async {
     await _abrir(tester);
     expect(_seleccionada(tester, 'lote-trigo'), isFalse);
-    await tester.tap(find.byKey(const ValueKey('pin-lote-trigo')));
+    await tocarPinPropiedad(tester, 'lote-trigo');
     await asentarPropiedades(tester);
     expect(_seleccionada(tester, 'lote-trigo'), isTrue);
     expect(find.text('Toca un pin para ver la propiedad.'), findsNothing);
@@ -248,6 +255,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(NuevaPropiedadPantalla), findsOneWidget);
     expect(find.byType(BarraInferiorCampo), findsNothing);
+    await marcarPuntoPropiedad(tester);
     await tester.tap(find.byKey(const ValueKey('nueva-propiedad-usar-punto')));
     await tester.pumpAndSettle();
 
@@ -265,7 +273,7 @@ void main() {
       ),
       '33',
     );
-    await tester.tap(find.byKey(const ValueKey('propiedad-cultivo')));
+    await tester.tap(_selectorCultivo);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Maíz').last);
     await tester.pumpAndSettle();

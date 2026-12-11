@@ -16,7 +16,7 @@
 0004	vigente	contiene	config/env.staging.json.example	"API_BASE_URL": "https://	staging solo por HTTPS
 0007	vigente	contiene	.github/workflows/version.yml	gh pr create --repo "\$REPO" --base develop	la versión sube por PR a develop
 0007	vigente	no-contiene	.github/workflows/version.yml	git push origin (master|develop)	version.yml no empuja a master ni a develop
-0007	vigente	contiene	.github/workflows/etiquetar.yml	git tag -a "\$TAG"	tag anotado
+0007	vigente	contiene	.github/workflows/etiquetar.yml	git tag -a \$TAG -m	tag anotado (comando para el administrador)
 0007	vigente	contiene	.github/workflows/etiquetar.yml	TAG="v\$SEMVER"	el tag es vX.Y.Z sin versionCode
 0007	vigente	contiene	.github/workflows/etiquetar.yml	base\.ref == "master"	solo se etiqueta un commit que llegó a master por PR
 0007	vigente	existe	test/tool/bump_version_test.dart	-	prueba de humo de bump-version.sh
@@ -24,6 +24,28 @@
 0031	vigente	contiene	.github/workflows/ci.yml	needs: \[detectar, flutter-estatico, flutter-tests-afectados, flutter-tests-completo, seguridad\]	seguridad entra al check requerido
 0031	vigente	contiene	.github/workflows/seguridad.yml	gitleaks git --config \.gitleaks\.toml	gitleaks bloqueante
 0031	vigente	contiene	.github/workflows/seguridad.yml	osv-scanner scan --lockfile=pubspec\.lock	audit de dependencias bloqueante
-0031	vigente	contiene	.github/workflows/auto-merge.yml	requiere-fusion-manual	rutas críticas sin fusión automática
-0031	vigente	existe	.github/rutas-criticas.txt	-	lista de rutas críticas
 0031	vigente	no-contiene	.github/workflows/auto-merge.yml	actions/checkout	el auto-merge no hace checkout
+0034	vigente	existe	.github/workflows/release.yml	-	existe el workflow de release a las tiendas
+0034	vigente	existe	.github/workflows/promover-produccion.yml	-	la promoción a producción es un workflow aparte
+0034	vigente	contiene	.github/workflows/release.yml	^  workflow_dispatch:	el release corre solo a mano
+0034	vigente	contiene	.github/workflows/release.yml	refs/tags/v\*\) echo "ref aceptada	guarda de ref: solo tags v*
+0034	vigente	contiene	.github/workflows/release.yml	run: \.github/scripts/validar-version-tag	la versión del tag coincide con pubspec.yaml
+0034	vigente	contiene	.github/workflows/release.yml	check-runs\?check_name=flutter-tests	el commit del tag pasó flutter-tests
+0034	vigente	contiene	.github/workflows/release.yml	environment: tiendas$	firma y subida en el environment tiendas
+0034	vigente	contiene	.github/workflows/promover-produccion.yml	environment: tiendas-produccion	la promoción usa otra aprobación
+0034	vigente	no-contiene	.github/workflows/release.yml	^ +path:.*\.(aab|ipa|apk)	sin upload-artifact de AAB, IPA ni APK
+0034	vigente	contiene	.github/workflows/release.yml	actions/attest-build-provenance@	procedencia SLSA con Sigstore
+0034	vigente	contiene	.github/workflows/release.yml	--obfuscate --split-debug-info	build ofuscado con símbolos aparte
+0034	vigente	no-contiene	.github/workflows/release.yml	--no-shrink	R8 activo en release
+0034	vigente	contiene	.github/workflows/release.yml	-P "\$P12_PASSWORD" -T /usr/bin/codesign$	el .p12 se importa solo para codesign
+0034	vigente	no-contiene	.github/workflows/release.yml	security import .* -A( |$)	nunca acceso para todas las apps
+0034	vigente	contiene	fastlane/Fastfile	track_promote_release_status: "inProgress"	la promoción a producción es escalonada
+0034	vigente	existe	Gemfile.lock	-	fastlane con versiones fijadas
+0034	vigente	contiene	.github/workflows/ci.yml	flutter-version-file: \.fvmrc	la versión de Flutter sale de .fvmrc
+0034	vigente	contiene	.github/workflows/release.yml	flutter-version-file: \.fvmrc	el release usa el mismo Flutter que la CI
+0034	vigente	contiene	.github/dependabot.yml	package-ecosystem: bundler	Dependabot actualiza fastlane
+0034	vigente	existe	.github/workflows/codeql.yml	-	CodeQL corre sobre actions y java-kotlin
+0034	vigente	contiene	.gitignore	^\*\.p8$	las claves de App Store Connect no se versionan
+0034	vigente	existe	docs/seguridad/configurar-tiendas.md	-	guía de configuración de las tiendas
+0034	vigente	contiene	.github/workflows/release.yml	AGROCOM_KEY_ALIAS: \$\{\{ vars\.AGROCOM_KEY_ALIAS \}\}	el alias de la clave es variable, no secret
+0034	vigente	no-contiene	.github/workflows/release.yml	secrets\.AGROCOM_KEY_ALIAS	el alias no se enmascara en los logs

@@ -2,11 +2,11 @@ import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../marketplace/dominio/falla.dart';
-import '../../paginacion/fallo_pagina.dart';
-import '../domain/aviso.dart';
-import '../domain/canal_aviso.dart';
-import '../domain/presentador_avisos.dart';
+import 'package:agroya/nucleo/marketplace/dominio/falla.dart';
+import 'package:agroya/nucleo/paginacion/fallo_pagina.dart';
+import 'package:agroya/nucleo/notificaciones/domain/aviso.dart';
+import 'package:agroya/nucleo/notificaciones/domain/canal_aviso.dart';
+import 'package:agroya/nucleo/notificaciones/domain/presentador_avisos.dart';
 
 enum FaseBandeja { cargando, lista, error }
 
@@ -19,6 +19,8 @@ class BandejaEstado {
     this.refrescando = false,
     this.cargandoMas = false,
     this.errorPagina,
+    this.marcando = false,
+    this.falloMarcar,
   });
 
   final FaseBandeja fase;
@@ -37,6 +39,12 @@ class BandejaEstado {
   /// Mensaje si falló la página que seguía (lo cargado se conserva).
   final FalloPagina? errorPagina;
 
+  /// Marcando todas como leídas contra el servidor.
+  final bool marcando;
+
+  /// Falló «Marcar todas como leídas» (se muestra una vez y se limpia).
+  final FalloPagina? falloMarcar;
+
   bool get hayMas => bandeja.hayMas;
 
   List<Aviso> get visibles => bandeja.delCanal(canal);
@@ -50,6 +58,8 @@ class BandejaEstado {
     bool? refrescando,
     bool? cargandoMas,
     FalloPagina? Function()? errorPagina,
+    bool? marcando,
+    FalloPagina? Function()? falloMarcar,
   }) => BandejaEstado(
     fase: fase ?? this.fase,
     bandeja: bandeja ?? this.bandeja,
@@ -58,6 +68,8 @@ class BandejaEstado {
     refrescando: refrescando ?? this.refrescando,
     cargandoMas: cargandoMas ?? this.cargandoMas,
     errorPagina: errorPagina != null ? errorPagina() : this.errorPagina,
+    marcando: marcando ?? this.marcando,
+    falloMarcar: falloMarcar != null ? falloMarcar() : this.falloMarcar,
   );
 }
 
@@ -178,5 +190,62 @@ class BandejaCubit extends Cubit<BandejaEstado> {
     } on FallaMarketplace {
       // No se interrumpe a la persona: lo confirmará la próxima lectura.
     }
+  }
+
+  /// «Marcar todas como leídas»: una sola llamada al servidor (con el canal
+  /// del grupo elegido, si hay uno). La lista y el contador quedan como los
+  /// deja el servidor. Si el servidor aún no tiene la ruta (404 o 405) se
+  /// marca aviso por aviso, como antes. Sin red o con error avisa con
+  /// [BandejaEstado.falloMarcar]; no se encola nada.
+  Future<void> marcarTodasLeidas() async {
+    if (state.fase != FaseBandeja.lista ||
+        state.marcando ||
+        state.noLeidas == 0) {
+      return;
+    }
+    final canal = state.canal;
+    emit(state.copiarCon(marcando: true, falloMarcar: () => null));
+    try {
+      try {
+        final r = await _repositorio.marcarTodasLeidas(canal: canal);
+        if (isClosed) return;
+        emit(
+          state.copiarCon(
+            bandeja: state.bandeja.conTodasLeidas(
+              canal: canal,
+              sinLeer: r.sinLeer,
+            ),
+            marcando: false,
+          ),
+        );
+      } on OperacionRechazada catch (e) {
+        if (e.codigo != 404 && e.codigo != 405) rethrow;
+        await _marcarUnoPorUno(canal);
+      }
+    } on FallaMarketplace catch (e) {
+      if (isClosed) return;
+      emit(
+        state.copiarCon(
+          marcando: false,
+          falloMarcar: () =>
+              e is SinConexion ? FalloPagina.sinConexion : FalloPagina.general,
+        ),
+      );
+    }
+  }
+
+  /// Respaldo para un servidor sin la llamada única: confirma aviso por aviso
+  /// (los cargados y sin leer del grupo) y cada uno se ve leído al
+  /// confirmarse. Si una falla, se detiene y deja el resto sin leer.
+  Future<void> _marcarUnoPorUno(CanalAviso? canal) async {
+    for (final aviso in [
+      for (final a in state.bandeja.delCanal(canal))
+        if (!a.leida) a,
+    ]) {
+      await _repositorio.marcarLeida(aviso.id);
+      if (isClosed) return;
+      emit(state.copiarCon(bandeja: state.bandeja.conLeida(aviso.id)));
+    }
+    if (!isClosed) emit(state.copiarCon(marcando: false));
   }
 }

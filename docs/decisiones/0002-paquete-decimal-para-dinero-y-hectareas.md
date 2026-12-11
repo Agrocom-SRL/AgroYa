@@ -1,16 +1,16 @@
 # ADR 0002 — Paquete `decimal` para dinero y hectáreas
 
-**Estado:** Aceptada · **Serie:** ADR propios de `agrocom-field` (ver nota de numeración en ADR 0001).
+**Estado:** Aceptada · **Serie:** ADR propios de `AgroYa` (ver nota de numeración en ADR 0001).
 
 ## Contexto
 
-La regla de dinero y hectáreas de `CLAUDE.md` de este repo prohíbe `double`/`float` para dinero y hectáreas — espejo del lado servidor, donde `agrocom-api` usa `DECIMAL` (nunca `float`) — y explícitamente advierte "no asumir que alcanza sin confirmar qué paquete Dart se adopta antes de introducir el primer cálculo". `docs/api/openapi.yaml` de `agrocom-api` confirma el mismo criterio del lado contrato: la descripción general del spec declara "Dinero y hectáreas viajan como string decimal, nunca como número de punto flotante", y cada campo `DECIMAL` del modelo de datos relevante para esta app (dosis, litros de caldo, hectáreas declaradas y acumuladas, límites climáticos y de vuelo) está anotado explícitamente como "DECIMAL como string" en la especificación de cada endpoint. Este repo necesita fijar, antes del primer cálculo real, qué tipo Dart representa esos valores tanto al deserializar el JSON de la API como al mostrarlos en pantalla.
+La regla de dinero y hectáreas de `CLAUDE.md` de este repo prohíbe `double`/`float` para dinero y hectáreas — espejo del lado servidor, donde `agroya-web` usa `DECIMAL` (nunca `float`) — y explícitamente advierte "no asumir que alcanza sin confirmar qué paquete Dart se adopta antes de introducir el primer cálculo". `docs/api/openapi.yaml` de `agroya-web` confirma el mismo criterio del lado contrato: la descripción general del spec declara "Dinero y hectáreas viajan como string decimal, nunca como número de punto flotante", y cada campo `DECIMAL` del modelo de datos relevante para esta app (dosis, litros de caldo, hectáreas declaradas y acumuladas, límites climáticos y de vuelo) está anotado explícitamente como "DECIMAL como string" en la especificación de cada endpoint. Este repo necesita fijar, antes del primer cálculo real, qué tipo Dart representa esos valores tanto al deserializar el JSON de la API como al mostrarlos en pantalla.
 
 ## Decisión
 
 Paquete `decimal` de pub.dev para todo valor que en el contrato de API viaja como string decimal: litros de caldo, hectáreas, y dinero si algún día llega a mostrarse en esta app (hoy no es responsabilidad de esta app — ver "Qué NO hace esta app" en `docs/vision.md`).
 
-Se define un `JsonConverter<Decimal, String>` en `lib/nucleo/tipos/decimal_json_converter.dart`, para usar con los DTOs `freezed`/`json_serializable` del cliente de API (ADR 0001 de este repo). Queda anotado, sin crearse todavía — no hay ninguna columna que lo necesite en el outbox mínimo de arranque —, que hará falta un `TypeConverter<Decimal, String>` equivalente para columnas `drift` el día que una tabla de negocio necesite guardar un valor decimal.
+Los mapeos a mano de los DTO del cliente de API (ADR 0001 de este repo) leen el decimal con `Decimal.tryParse` y lo escriben como string, dentro de cada `mapeo_*.dart` (por ejemplo `MapeoSolicitud.decimal` en `lib/cliente/red/mapeo_solicitud.dart`). La app no tiene base local (ADR 0030 y 0033), así que no hay columnas que guardar.
 
 ## Alternativas descartadas
 

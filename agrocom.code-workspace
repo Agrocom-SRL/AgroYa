@@ -5,8 +5,8 @@
 			"path": "."
 		},
 		{
-			"name": "agrocom-api (backend + panel, Laravel)",
-			"path": "/Applications/MAMP/htdocs/agrocom-api"
+			"name": "agroya-web (backend + panel, Laravel)",
+			"path": "/Applications/MAMP/htdocs/agroya-web"
 		}
 	],
 	"settings": {

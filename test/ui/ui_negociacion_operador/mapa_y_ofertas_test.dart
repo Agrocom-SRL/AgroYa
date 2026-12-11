@@ -4,15 +4,16 @@
 
 import 'dart:math' as math;
 
-import 'package:agroya/nucleo/marketplace/proveedor/negociacion/domain/negociacion.dart';
-import 'package:agroya/nucleo/marketplace/proveedor/negociacion/domain/negociacion_repositorios.dart';
-import 'package:agroya/nucleo/marketplace/proveedor/negociacion/presentation/avisos_pantalla.dart';
-import 'package:agroya/nucleo/marketplace/proveedor/negociacion/presentation/chat_pantalla.dart';
-import 'package:agroya/nucleo/marketplace/proveedor/negociacion/presentation/piezas_mercado.dart';
-import 'package:agroya/nucleo/marketplace/proveedor/negociacion/presentation/mapa_solicitudes.dart';
-import 'package:agroya/nucleo/marketplace/proveedor/negociacion/presentation/mapa_solicitudes_pantalla.dart';
-import 'package:agroya/nucleo/marketplace/proveedor/negociacion/presentation/mis_ofertas_pantalla.dart';
-import 'package:agroya/nucleo/marketplace/proveedor/negociacion/presentation/solicitud_detalle_pantalla.dart';
+import 'package:agroya/operador/negociacion/domain/negociacion.dart';
+import 'package:agroya/operador/negociacion/domain/negociacion_repositorios.dart';
+import 'package:agroya/operador/negociacion/presentation/avisos_pantalla.dart';
+import 'package:agroya/operador/negociacion/presentation/chat_pantalla.dart';
+import 'package:agroya/operador/negociacion/presentation/piezas_mercado.dart';
+import 'package:agroya/operador/negociacion/presentation/mapa_solicitudes.dart';
+import 'package:agroya/operador/negociacion/presentation/mapa_solicitudes_pantalla.dart';
+import 'package:agroya/operador/negociacion/presentation/mis_ofertas_pantalla.dart';
+import 'package:agroya/operador/negociacion/presentation/solicitud_detalle_pantalla.dart';
+import 'package:agroya/nucleo/ui/componentes/boton_secundario_campo.dart';
 import 'package:agroya/nucleo/ui/componentes/cabecera_verde_campo.dart';
 import 'package:agroya/nucleo/ui/componentes/chip_compacto_campo.dart';
 import 'package:agroya/nucleo/ui/componentes/cifra_campo.dart';
@@ -22,7 +23,6 @@ import 'package:agroya/nucleo/ui/componentes/tarjeta_foto_estado_campo.dart';
 import 'package:agroya/nucleo/marketplace/ui/mapa_con_hoja_campo.dart';
 import 'package:agroya/nucleo/ui/componentes/tarjeta_foto_fila_campo.dart';
 import 'package:agroya/l10n/app_localizations.dart';
-import 'package:agroya/nucleo/marketplace/ui/mapa_lote.dart';
 import 'package:agroya/nucleo/ui/componentes/controles_mapa_campo.dart';
 import 'package:agroya/nucleo/ui/paleta_campo.dart';
 import 'package:agroya/nucleo/ui/tema_campo.dart';
@@ -52,6 +52,16 @@ void main() {
       matching: find.text(texto),
     );
     Finder tarjeta(int id) => find.byKey(ValueKey('solicitud-$id'));
+
+    /// Toca el pin de la solicitud [id]. Bajo `flutter test` el mapa es la
+    /// tarjeta «Mapa no disponible»: se llama a su `alSeleccionar`, el mismo
+    /// camino que toma el toque sobre un pin de Google Maps.
+    Future<void> tocarPin(WidgetTester tester, int id) async {
+      final mapa = tester.widget<MapaSolicitudes>(find.byType(MapaSolicitudes));
+      mapa.alSeleccionar(mapa.solicitudes.firstWhere((s) => s.id == id));
+      await esperar(tester);
+    }
+
     final hoja = find.descendant(
       of: find.byKey(const ValueKey('mapa-con-hoja-lista')),
       matching: find.byType(Scrollable),
@@ -236,8 +246,6 @@ void main() {
       tester.view.physicalSize = telefonoGrande * 2;
       tester.view.devicePixelRatio = 2;
       addTearDown(tester.view.reset);
-      ConfiguracionMapa.teselas = false;
-      addTearDown(() => ConfiguracionMapa.teselas = true);
       await tester.pumpWidget(
         MaterialApp(
           localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -306,14 +314,6 @@ void main() {
       // Sin botones de zoom: se pellizca.
       expect(find.byKey(const ValueKey('mapa-acercar')), findsNothing);
       expect(find.byKey(const ValueKey('mapa-alejar')), findsNothing);
-      // El toque de un pin también es de 56, aunque se dibuje menor.
-      final pin = find
-          .ancestor(
-            of: find.byKey(const ValueKey('pin-6')),
-            matching: find.byType(GestureDetector),
-          )
-          .first;
-      expect(tester.getSize(pin).height, greaterThanOrEqualTo(56));
       // El chip de filtro se ve chico, pero se toca en todo el alto de 56.
       await verEnHoja(tester, chip('Valles'));
       final toqueChip = find
@@ -380,7 +380,6 @@ void main() {
     ) async {
       await abrir(tester);
       expect(find.textContaining('Bs 121/ha'), findsWidgets);
-      expect(chip('Cerca de mí'), findsOneWidget);
       expect(chip('+50 ha'), findsOneWidget);
       expect(chip('Vence hoy'), findsOneWidget);
       expect(chip('Valles'), findsOneWidget);
@@ -404,11 +403,9 @@ void main() {
     testWidgets('tocar un pin resalta su tarjeta y muestra «Ver y ofertar» '
         'en ámbar', (tester) async {
       await abrir(tester);
-      expect(find.text('Bs 121 · hoy'), findsOneWidget);
       // Sin solicitud elegida no hay acción principal.
       expect(accion, findsNothing);
-      await tester.tap(find.text('Bs 118'));
-      await esperar(tester);
+      await tocarPin(tester, 6);
       final elegida = tester.widget<TarjetaFotoFilaCampo>(tarjeta(6));
       expect(elegida.seleccionada, isTrue);
       expect(accion, findsOneWidget);
@@ -429,21 +426,32 @@ void main() {
       tester,
     ) async {
       await abrir(tester);
-      await tester.tap(find.text('Bs 115'));
-      await esperar(tester);
+      await tocarPin(tester, 2);
       expect(find.text('Ver la solicitud'), findsOneWidget);
-      expect(fondoAccion(tester), paleta(tester).acento);
+      expect(tester.widget(accion), isA<BotonSecundarioCampo>());
+      expect(
+        find.descendant(of: accion, matching: find.byType(FilledButton)),
+        findsNothing,
+      );
     });
 
     testWidgets('los pines de lo que vence hoy van en ámbar y el resto en '
         'verde', (tester) async {
       await abrir(tester);
-      Color fondo(int id) =>
-          (tester
-                      .widget<DecoratedBox>(find.byKey(ValueKey('pin-$id')))
-                      .decoration
-                  as BoxDecoration)
-              .color!;
+      final mapa = tester.widget<MapaSolicitudes>(find.byType(MapaSolicitudes));
+      final ahora = mapa.ahora ?? DateTime.now();
+      Color fondo(int id) {
+        final s = mapa.solicitudes.firstWhere((s) => s.id == id);
+        return PinSolicitudGoogle.de(
+          s,
+          paleta: paleta(tester),
+          activo: false,
+          escala: 1,
+          hoy: venceHoy(s, ahora),
+          atencion: pideAtencion(s, ahora),
+        ).fondo;
+      }
+
       expect(fondo(1), paleta(tester).ambar);
       expect(fondo(6), paleta(tester).acento);
     });
@@ -616,8 +624,6 @@ void main() {
       tester.view.physicalSize = telefonoGrande * 2;
       tester.view.devicePixelRatio = 2;
       addTearDown(tester.view.reset);
-      ConfiguracionMapa.teselas = false;
-      addTearDown(() => ConfiguracionMapa.teselas = true);
       await tester.pumpWidget(
         MaterialApp(
           localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -1025,7 +1031,8 @@ void main() {
       await decodificarImagenes(tester);
       await golden(tester, 'chat_412x915_x1');
       await tester.enterText(find.byType(TextField), 'Llego a las 7');
-      await tester.tap(find.byTooltip('Enviar mensaje'));
+      await tester.pump();
+      await tester.tap(find.byKey(const ValueKey('chat-enviar')));
       await esperar(tester);
       expect(find.text('Llego a las 7'), findsOneWidget);
       expect(
@@ -1034,24 +1041,26 @@ void main() {
       );
     });
 
-    testWidgets('cabecera de pasto con el lote en una pastilla y sin AppBar', (
-      tester,
-    ) async {
-      await montar(
-        tester,
-        const ChatPantalla(solicitudId: 10, subtitulo: 'Lote Norte'),
-        dependencias: entorno.dependencias,
-        envolverEnScaffold: false,
-      );
-      await esperar(tester);
-      expect(find.byType(AppBar), findsNothing);
-      final cabecera = tester.widget<CabeceraVerdeCampo>(
-        find.byType(CabeceraVerdeCampo),
-      );
-      expect(cabecera.conPasto, isTrue);
-      expect(cabecera.subtitulo, isNull);
-      expect(find.byKey(const ValueKey('chat-lote')), findsOneWidget);
-    });
+    testWidgets(
+      'cabecera compacta de pasto con el lote en la segunda línea y sin AppBar',
+      (tester) async {
+        await montar(
+          tester,
+          const ChatPantalla(solicitudId: 10, subtitulo: 'Lote Norte'),
+          dependencias: entorno.dependencias,
+          envolverEnScaffold: false,
+        );
+        await esperar(tester);
+        expect(find.byType(AppBar), findsNothing);
+        final cabecera = tester.widget<CabeceraVerdeCampo>(
+          find.byType(CabeceraVerdeCampo),
+        );
+        expect(cabecera.conPasto, isTrue);
+        expect(cabecera.compacta, isTrue);
+        expect(cabecera.subtitulo, 'Lote Norte');
+        expect(find.byKey(const ValueKey('chat-cabecera')), findsOneWidget);
+      },
+    );
 
     testWidgets('sin mensajes, el vacío orienta', (tester) async {
       await montar(

@@ -5,16 +5,20 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../nucleo/marketplace/dominio/dominio.dart';
 import '../../../nucleo/marketplace/ui/ambito_mapa_campo.dart';
+import '../../../nucleo/marketplace/ui/boton_mi_ubicacion_campo.dart';
+import '../../../nucleo/marketplace/ui/capa_mapa_campo.dart';
 import '../../../nucleo/marketplace/ui/campo_formulario_marketplace.dart';
 import '../../../nucleo/marketplace/ui/mapa_expandible_campo.dart';
-import '../../../nucleo/marketplace/ui/mapa_punto_central_campo.dart';
-import '../../../nucleo/marketplace/ui/mapa_puntos_campo.dart';
+import 'package:agroya/cliente/propiedades/presentation/mapa_punto_central_campo.dart';
+import 'package:agroya/cliente/propiedades/presentation/mapa_puntos_campo.dart';
 import '../../../nucleo/marketplace/ui/marketplace_ui.dart';
 import '../../../nucleo/ubicacion/presentation/buscador_lugares_mapa_campo.dart';
 import '../../../nucleo/ui/componentes/componentes_campo.dart';
 import '../../../nucleo/ui/paleta_campo.dart';
 import '../../../nucleo/ui/tipografia_campo.dart';
 import '../../../nucleo/ui/tokens_campo.dart';
+import '../../cultivos/domain/cultivo_sugerido.dart';
+import '../../cultivos/presentation/texto_de_categoria.dart';
 import '../../propiedades/domain/propiedad.dart';
 import '../../propiedades/presentation/nueva_propiedad_cubit.dart';
 import '../domain/solicitud_repositorio.dart';
@@ -31,7 +35,7 @@ import '../domain/solicitud_repositorio.dart';
 /// Paso 2, «Datos de la propiedad»: una miniatura no interactiva del punto
 /// con «Cambiar ubicación» (vuelve al paso 1 sin perder lo escrito) y el
 /// nombre, las hectáreas, el cultivo (con su foto o su ícono), los
-/// obstáculos, la distancia desde la hacienda y cómo se llega. «Guardar
+/// obstáculos y cómo se llega. «Guardar
 /// propiedad» marca en su campo lo que falta.
 ///
 /// Volver en el paso 2 regresa al paso 1; en el paso 1 sale, preguntando si
@@ -75,7 +79,7 @@ class NuevaPropiedadPantalla extends StatelessWidget {
           NuevaPropiedadCubit(
               cultivos:
                   solicitudes?.cultivosSugeridos ??
-                  () async => const <String>[],
+                  () async => const <CultivoSugerido>[],
               ubicaciones: propiedades?.catalogoUbicaciones,
               inicial: MapaPuntosCampo.centroPorDefecto,
               ubicacionMarcada: l10n.nuevaPropiedadUbicacionMarcada,
@@ -104,10 +108,8 @@ class _VistaState extends State<_Vista> with SingleTickerProviderStateMixin {
 
   final _nombre = TextEditingController();
   final _hectareas = TextEditingController();
-  final _distancia = TextEditingController();
   final _accesos = TextEditingController();
   final _municipio = TextEditingController();
-  final _comunidad = TextEditingController();
   final _lista = ScrollController();
 
   /// 0 = paso 1 (mapa), 1 = paso 2 (datos): conduce el cambio de página.
@@ -129,10 +131,8 @@ class _VistaState extends State<_Vista> with SingleTickerProviderStateMixin {
       final e = _base;
       _nombre.text = e.nombre;
       _hectareas.text = e.hectareas;
-      _distancia.text = e.distancia;
       _accesos.text = e.accesos;
       _municipio.text = e.municipio;
-      _comunidad.text = e.comunidad;
     }
   }
 
@@ -145,10 +145,8 @@ class _VistaState extends State<_Vista> with SingleTickerProviderStateMixin {
     _lista.dispose();
     _nombre.dispose();
     _hectareas.dispose();
-    _distancia.dispose();
     _accesos.dispose();
     _municipio.dispose();
-    _comunidad.dispose();
     super.dispose();
   }
 
@@ -171,23 +169,19 @@ class _VistaState extends State<_Vista> with SingleTickerProviderStateMixin {
       e.hectareas != _base.hectareas ||
       e.cultivo != _base.cultivo ||
       e.terreno != _base.terreno ||
-      e.distancia != _base.distancia ||
       e.accesos != _base.accesos ||
       e.departamentoCodigo != _base.departamentoCodigo ||
       e.provinciaCodigo != _base.provinciaCodigo ||
       e.municipio != _base.municipio ||
-      e.comunidad != _base.comunidad ||
       e.ubicacion != _base.ubicacion;
 
   bool _hayDatos(NuevaPropiedadEstado e) =>
       e.nombre.trim().isNotEmpty ||
       e.hectareas.trim().isNotEmpty ||
       e.cultivo != null ||
-      e.distancia.trim().isNotEmpty ||
       e.accesos.trim().isNotEmpty ||
       e.departamentoCodigo != null ||
-      e.municipio.trim().isNotEmpty ||
-      e.comunidad.trim().isNotEmpty;
+      e.municipio.trim().isNotEmpty;
 
   /// Volver: del paso 2 al 1; del paso 1, salir (confirmando si ya hay algo
   /// escrito).
@@ -239,8 +233,7 @@ class _VistaState extends State<_Vista> with SingleTickerProviderStateMixin {
       final faltaSoloUbicacion =
           estado.nombre.trim().isNotEmpty &&
           estado.hectareasValidas != null &&
-          !estado.faltaCultivo &&
-          !estado.distanciaInvalida;
+          !estado.faltaCultivo;
       final ubicacion = _claveUbicacion.currentContext;
       if (faltaSoloUbicacion && ubicacion != null) {
         Scrollable.ensureVisible(
@@ -269,20 +262,25 @@ class _VistaState extends State<_Vista> with SingleTickerProviderStateMixin {
   Future<void> _elegirCultivo(NuevaPropiedadEstado estado) async {
     final cubit = context.read<NuevaPropiedadCubit>();
     final l10n = AppLocalizations.of(context);
+    final grupos = agruparPorCategoria(estado.cultivos);
     final elegido = await mostrarSelectorOpcionesCampo<String>(
       context: context,
       titulo: l10n.nuevaPropiedadCultivoPregunta,
       seleccionado: estado.cultivo,
       opciones: [
-        for (final c in estado.cultivos)
-          OpcionHojaCampo(
-            valor: c,
-            texto: c,
-            miniatura: MiniaturaCultivoCampo(
-              cultivo: c,
-              lado: FilaSeleccionableCampo.ladoFoto,
+        for (final (categoria, cultivos) in grupos)
+          for (final c in cultivos)
+            OpcionHojaCampo(
+              valor: c.nombre,
+              texto: c.nombre,
+              seccion: grupos.length > 1
+                  ? textoDeCategoria(l10n, categoria)
+                  : null,
+              miniatura: MiniaturaCultivoCampo(
+                cultivo: c.nombre,
+                lado: FilaSeleccionableCampo.ladoFoto,
+              ),
             ),
-          ),
       ],
     );
     if (elegido != null) cubit.elegirCultivo(elegido);
@@ -319,7 +317,7 @@ class _VistaState extends State<_Vista> with SingleTickerProviderStateMixin {
     if (elegido != null) cubit.elegirProvincia(elegido);
   }
 
-  /// Departamento y provincia (obligatorios) con municipio y comunidad
+  /// Departamento y provincia (obligatorios) con municipio
   /// (texto libre): dónde queda la propiedad. Mientras el catálogo carga o
   /// si falla, en su lugar va el estado con su salida.
   List<Widget> _ubicacion(
@@ -392,19 +390,6 @@ class _VistaState extends State<_Vista> with SingleTickerProviderStateMixin {
         onChanged: cubit.cambiarMunicipio,
         errorServidor: estado.errores[CampoPropiedad.municipio],
       ),
-      const SizedBox(height: EspaciadoCampo.l),
-      CampoFormularioMarketplace(
-        key: const ValueKey('propiedad-comunidad'),
-        etiqueta: l10n.nuevaPropiedadComunidad,
-        opcional: true,
-        controller: _comunidad,
-        marcador: l10n.nuevaPropiedadComunidadEjemplo,
-        textCapitalization: TextCapitalization.words,
-        textInputAction: TextInputAction.next,
-        inputFormatters: [LengthLimitingTextInputFormatter(100)],
-        onChanged: cubit.cambiarComunidad,
-        errorServidor: estado.errores[CampoPropiedad.comunidad],
-      ),
     ];
   }
 
@@ -428,7 +413,7 @@ class _VistaState extends State<_Vista> with SingleTickerProviderStateMixin {
       key: const ValueKey('propiedad-hectareas'),
       etiqueta: l10n.nuevaPropiedadHectareas,
       controller: _hectareas,
-      cifra: true,
+      cifraDestacada: true,
       sufijo: l10n.nuevaPropiedadHa,
       keyboardType: const TextInputType.numberWithOptions(decimal: true),
       textInputAction: TextInputAction.next,
@@ -497,23 +482,6 @@ class _VistaState extends State<_Vista> with SingleTickerProviderStateMixin {
       _Terreno(elegido: estado.terreno, alElegir: cubit.elegirTerreno),
       const SizedBox(height: EspaciadoCampo.l),
       CampoFormularioMarketplace(
-        key: const ValueKey('propiedad-distancia'),
-        etiqueta: l10n.nuevaPropiedadDistancia,
-        opcional: true,
-        controller: _distancia,
-        cifra: true,
-        marcador: '0',
-        sufijo: l10n.nuevaPropiedadKm,
-        keyboardType: const TextInputType.numberWithOptions(decimal: true),
-        textInputAction: TextInputAction.next,
-        inputFormatters: numero,
-        onChanged: cubit.cambiarDistancia,
-        errorServidor: estado.distanciaInvalida
-            ? l10n.nuevaPropiedadDistanciaInvalida
-            : null,
-      ),
-      const SizedBox(height: EspaciadoCampo.l),
-      CampoFormularioMarketplace(
         key: const ValueKey('propiedad-accesos'),
         etiqueta: l10n.nuevaPropiedadComoLlegar,
         opcional: true,
@@ -562,6 +530,7 @@ class _VistaState extends State<_Vista> with SingleTickerProviderStateMixin {
                         opacity: ReverseAnimation(_paso),
                         child: _PasoUbicar(
                           ubicacion: estado.ubicacion,
+                          marcado: estado.puntoMarcado,
                           alVolver: _atras,
                           editando: widget.editando,
                           alUsar: () => _ir(aDatos: true),
@@ -665,9 +634,7 @@ class _Coordenadas extends StatelessWidget {
           maxScaleFactor: 1.2,
           child: Text(
             coordenadas,
-            style: TipografiaCampo.datoMono.copyWith(
-              color: paleta.textoSecundario,
-            ),
+            style: TipografiaCampo.dato.copyWith(color: paleta.textoSecundario),
           ),
         ),
       ),
@@ -675,18 +642,23 @@ class _Coordenadas extends StatelessWidget {
   }
 }
 
-/// Paso 1: el mapa a pantalla completa con volver y el buscador arriba, el
-/// zoom y las coordenadas sobre él, y el panel inferior con «Usar este
-/// punto».
+/// Paso 1: el mapa a pantalla completa con volver y el buscador arriba,
+/// «Usar mi ubicación», el zoom y las coordenadas sobre él, y el panel
+/// inferior con «Usar este punto», que se activa al marcar el punto tocando
+/// el mapa.
 class _PasoUbicar extends StatelessWidget {
   const _PasoUbicar({
     required this.ubicacion,
+    required this.marcado,
     required this.alVolver,
     required this.alUsar,
     required this.editando,
   });
 
   final GeoPunto ubicacion;
+
+  /// La persona ya marcó el punto en el mapa.
+  final bool marcado;
   final bool editando;
   final VoidCallback alVolver;
   final VoidCallback alUsar;
@@ -707,23 +679,36 @@ class _PasoUbicar extends StatelessWidget {
                 MapaPuntoCentralCampo(
                   key: const ValueKey('nueva-propiedad-mapa'),
                   inicial: cubit.state.ubicacion,
-                  alMover: cubit.moverMapa,
+                  marcado: marcado ? ubicacion : null,
+                  alMarcar: cubit.marcarPunto,
                   etiqueta: l10n.nuevaPropiedadMapaAccesible,
                 ),
-                Positioned(
-                  left: EspaciadoCampo.m,
-                  bottom: EspaciadoCampo.m,
-                  child: IgnorePointer(
-                    child: _Coordenadas(
-                      ubicacion: ubicacion,
-                      clave: const ValueKey('nueva-propiedad-coordenadas'),
+                if (marcado)
+                  Positioned(
+                    left: EspaciadoCampo.m,
+                    bottom: EspaciadoCampo.m,
+                    child: IgnorePointer(
+                      child: _Coordenadas(
+                        ubicacion: ubicacion,
+                        clave: const ValueKey('nueva-propiedad-coordenadas'),
+                      ),
                     ),
                   ),
-                ),
+                // «Usar mi ubicación» sobre el zoom: centra el mapa en el
+                // teléfono; el punto lo marca la persona tocando el mapa.
                 const Positioned(
                   right: EspaciadoCampo.s,
                   bottom: EspaciadoCampo.s,
-                  child: ControlesZoomMapaCampo(sombra: true),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      BotonCapaMapaCampo(),
+                      SizedBox(height: EspaciadoCampo.s),
+                      BotonMiUbicacionCampo(),
+                      SizedBox(height: EspaciadoCampo.s),
+                      ControlesZoomMapaCampo(sombra: true),
+                    ],
+                  ),
                 ),
                 Positioned(
                   left: 0,
@@ -801,7 +786,7 @@ class _PasoUbicar extends StatelessWidget {
                           : l10n.nuevaPropiedadUsarPunto,
                       iconoDespues: Icons.arrow_forward_rounded,
                       anchoCompleto: true,
-                      onPressed: alUsar,
+                      onPressed: marcado ? alUsar : null,
                     ),
                   ],
                 ),
@@ -863,64 +848,67 @@ class _PasoDatos extends StatelessWidget {
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(
-                      EspaciadoCampo.xs,
-                      EspaciadoCampo.s,
-                      EspaciadoCampo.m,
-                      EspaciadoCampo.xs,
-                    ),
-                    child: Row(
-                      children: [
-                        IconButton(
-                          key: const ValueKey('nueva-propiedad-volver-datos'),
-                          tooltip: MaterialLocalizations.of(
-                            context,
-                          ).backButtonTooltip,
-                          icon: const Icon(Icons.arrow_back_rounded),
-                          onPressed: alVolver,
-                        ),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              const _IndicadorPaso(2),
-                              Semantics(
-                                header: true,
-                                child: Text(
-                                  editando
-                                      ? l10n.nuevaPropiedadEditarTitulo
-                                      : l10n.nuevaPropiedadDatosTitulo,
-                                  style: TipografiaCampo.tituloPagina.copyWith(
-                                    color: paleta.texto,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
                   Expanded(
-                    child: ListView(
-                      controller: lista,
-                      padding: EdgeInsets.fromLTRB(
-                        lado,
-                        EspaciadoCampo.s,
-                        lado,
-                        EspaciadoCampo.l,
-                      ),
-                      keyboardDismissBehavior:
-                          ScrollViewKeyboardDismissBehavior.onDrag,
-                      children: [
-                        _Miniatura(
-                          ubicacion: estado.ubicacion,
-                          alCambiar: alCambiarUbicacion,
+                    child: ArmazonCabeceraPlanaCampo(
+                      cabecera: Padding(
+                        padding: const EdgeInsets.fromLTRB(
+                          EspaciadoCampo.xs,
+                          EspaciadoCampo.s,
+                          EspaciadoCampo.m,
+                          EspaciadoCampo.xs,
                         ),
-                        const SizedBox(height: EspaciadoCampo.l),
-                        ...campos(c.maxWidth),
-                      ],
+                        child: Row(
+                          children: [
+                            IconButton(
+                              key: const ValueKey(
+                                'nueva-propiedad-volver-datos',
+                              ),
+                              tooltip: MaterialLocalizations.of(
+                                context,
+                              ).backButtonTooltip,
+                              icon: const Icon(Icons.arrow_back_rounded),
+                              onPressed: alVolver,
+                            ),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  const _IndicadorPaso(2),
+                                  Semantics(
+                                    header: true,
+                                    child: Text(
+                                      editando
+                                          ? l10n.nuevaPropiedadEditarTitulo
+                                          : l10n.nuevaPropiedadDatosTitulo,
+                                      style: TipografiaCampo.tituloPagina
+                                          .copyWith(color: paleta.texto),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      cuerpo: ListView(
+                        controller: lista,
+                        padding: EdgeInsets.fromLTRB(
+                          lado,
+                          EspaciadoCampo.s,
+                          lado,
+                          EspaciadoCampo.l,
+                        ),
+                        keyboardDismissBehavior:
+                            ScrollViewKeyboardDismissBehavior.onDrag,
+                        children: [
+                          _Miniatura(
+                            ubicacion: estado.ubicacion,
+                            alCambiar: alCambiarUbicacion,
+                          ),
+                          const SizedBox(height: EspaciadoCampo.l),
+                          ...campos(c.maxWidth),
+                        ],
+                      ),
                     ),
                   ),
                   Padding(
@@ -982,6 +970,8 @@ class _Miniatura extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final conMapa = ConfiguracionMapa.usaGoogle();
+    const coordenadasClave = ValueKey('nueva-propiedad-coordenadas-datos');
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -1000,27 +990,35 @@ class _Miniatura extends StatelessWidget {
                       child: MapaPuntoCentralCampo(
                         key: const ValueKey('nueva-propiedad-miniatura'),
                         inicial: ubicacion,
+                        marcado: ubicacion,
                         zoomInicial: 15,
-                        alMover: (_) {},
                         etiqueta: l10n.nuevaPropiedadMiniaturaAccesible,
                       ),
                     ),
                   ),
-                  Positioned(
-                    left: EspaciadoCampo.s,
-                    bottom: EspaciadoCampo.s,
-                    child: _Coordenadas(
-                      ubicacion: ubicacion,
-                      clave: const ValueKey(
-                        'nueva-propiedad-coordenadas-datos',
+                  if (conMapa)
+                    Positioned(
+                      left: EspaciadoCampo.s,
+                      bottom: EspaciadoCampo.s,
+                      child: _Coordenadas(
+                        ubicacion: ubicacion,
+                        clave: coordenadasClave,
                       ),
                     ),
-                  ),
                 ],
               ),
             ),
           ),
         ),
+        // Sin mapa, la tarjeta «Mapa no disponible» ocupa todo el alto: las
+        // coordenadas van debajo, no encima del texto.
+        if (!conMapa) ...[
+          const SizedBox(height: EspaciadoCampo.s),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: _Coordenadas(ubicacion: ubicacion, clave: coordenadasClave),
+          ),
+        ],
         const SizedBox(height: EspaciadoCampo.s),
         Align(
           alignment: Alignment.centerLeft,

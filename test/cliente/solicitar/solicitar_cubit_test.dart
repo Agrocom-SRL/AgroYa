@@ -30,7 +30,7 @@ void main() {
       expect(cubit.state.carga, CargaSolicitud.lista);
       expect(cubit.state.lotes, hasLength(7));
       expect(cubit.state.productos, isNotEmpty);
-      expect(cubit.state.cultivos, contains('Soya'));
+      expect(cubit.state.cultivos.map((c) => c.nombre), contains('Soya'));
       expect(cubit.state.fechas.first, DateTime(2026, 11, 24));
       expect(cubit.state.puedeAvanzar, isFalse);
     },
@@ -73,7 +73,6 @@ void main() {
       poligono: [contornoDePrueba.first],
     ),
     tipoTerreno: TipoTerreno.muchosObstaculos,
-    distanciaKm: Decimal.parse('7.5'),
     accesos: 'Portón azul',
   );
 
@@ -86,7 +85,6 @@ void main() {
     expect(cubit.state.lote!.poligono, [contornoDePrueba.first]);
     expect(cubit.state.hectareas, Decimal.fromInt(120));
     expect(cubit.state.tipoTerreno, TipoTerreno.muchosObstaculos);
-    expect(cubit.state.distanciaKm, Decimal.parse('7.5'));
     expect(cubit.state.accesos, 'Portón azul');
     expect(cubit.state.puedeAvanzar, isTrue);
   });
@@ -126,7 +124,7 @@ void main() {
     expect(cubit.state.productosElegidos, ['Fertilizante']);
   });
 
-  test('tipo de terreno, distancia, tipo de producto y aplicaciones', () async {
+  test('tipo de terreno, tipo de producto y aplicaciones', () async {
     await cubit.cargar();
     expect(cubit.state.tipoTerreno, TipoTerreno.limpio);
     expect(cubit.state.tipoProducto, TipoProducto.liquido);
@@ -135,20 +133,12 @@ void main() {
     cubit
       ..elegirTipoTerreno(TipoTerreno.muchosObstaculos)
       ..elegirTipoProducto(TipoProducto.solido)
-      ..cambiarAplicaciones(3)
-      ..cambiarDistancia('7,5');
-    expect(cubit.state.distanciaKm, Decimal.parse('7.5'));
-    expect(cubit.state.errorDistancia, isFalse);
+      ..cambiarAplicaciones(3);
 
     cubit.cambiarAplicaciones(99);
     expect(cubit.state.aplicaciones, 3, reason: 'el tope es 3');
     cubit.cambiarAplicaciones(0);
     expect(cubit.state.aplicaciones, 1, reason: 'el mínimo es 1');
-
-    cubit.cambiarDistancia('lejos');
-    expect(cubit.state.errorDistancia, isTrue);
-    cubit.cambiarDistancia('');
-    expect(cubit.state.errorDistancia, isFalse, reason: 'es opcional');
   });
 
   test(
@@ -220,7 +210,15 @@ void main() {
   test('el precio por hectárea es decimal exacto y calcula el total', () async {
     await completarHastaPrecio(cubit);
     expect(cubit.state.paso, PasoSolicitud.precio);
-    expect(cubit.state.puedeAvanzar, isFalse, reason: 'falta el precio');
+    // Arranca en Bs 100 por hectárea y el cliente lo ajusta.
+    expect(ReglasSolicitud.precioInicialPorHectarea, Decimal.fromInt(100));
+    expect(cubit.state.precioTexto, '100');
+    expect(cubit.state.precio, Decimal.fromInt(100));
+    expect(cubit.state.puedeAvanzar, isTrue);
+    expect(cubit.state.errorPrecio, isNull);
+
+    cubit.cambiarPrecio('');
+    expect(cubit.state.puedeAvanzar, isFalse, reason: 'sin precio no avanza');
     expect(cubit.state.errorPrecio, isNull, reason: 'no se regaña antes');
 
     cubit.cambiarPrecio('118,40');
@@ -563,7 +561,6 @@ void main() {
     expect(enviada.tipoTerreno, TipoTerreno.muchosObstaculos);
     expect(enviada.tipoProducto, TipoProducto.solido);
     expect(enviada.aplicaciones, 2);
-    expect(enviada.distanciaKm, Decimal.parse('7.5'));
   });
 
   group('contacto de una empresa', () {

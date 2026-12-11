@@ -1,6 +1,6 @@
 # ADR 0027 — Cuenta y acceso: códigos por canal, contraseña mínima y renovación de la sesión
 
-**Estado:** Aceptada, revisable · **Serie:** ADR propios de `agrocom-field` · **Fecha:** 2026-11-27 · Se apoya en los ADR 0046 y 0047 de `agrocom-api` (el servidor decide y publica el contrato). **Desarrolla** los ADR 0024 (cuenta por app, recuperar el acceso) y 0025 (eliminar la cuenta) y **reemplaza** de ellos lo que dicen del código «al correo de respaldo» y de la contraseña con letras y números.
+**Estado:** Aceptada, revisable · **Serie:** ADR propios de `AgroYa` · **Fecha:** 2026-11-27 · Se apoya en los ADR 0046 y 0047 de `agroya-web` (el servidor decide y publica el contrato). **Desarrolla** los ADR 0024 (cuenta por app, recuperar el acceso) y 0025 (eliminar la cuenta) y **reemplaza** de ellos lo que dicen del código «al correo de respaldo» y de la contraseña con letras y números.
 
 ## Contexto
 

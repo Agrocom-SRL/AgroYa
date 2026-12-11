@@ -8,7 +8,7 @@ import '../../../nucleo/ui/paleta_campo.dart';
 import '../../../nucleo/ui/tema_campo.dart';
 import '../../../nucleo/ui/tipografia_campo.dart';
 import '../../../nucleo/ui/tokens_campo.dart';
-import '../../comun/presentation/estado_falla.dart';
+import 'package:agroya/nucleo/marketplace/ui/estado_falla.dart';
 import '../domain/contacto.dart';
 import '../domain/contactos_repositorio.dart';
 import 'contactos_cubit.dart';
@@ -46,7 +46,6 @@ class _Vista extends StatelessWidget {
         pie: estado is ContactosListos
             ? BotonPrimarioCampo(
                 key: const ValueKey('contacto-agregar'),
-                tono: PaginaPerfilCampo.tonoPrincipal(context),
                 texto: t.contactosAgregar,
                 icono: Icons.add_rounded,
                 onPressed: estado.ocupado ? null : () => _Lista.abrir(context),
@@ -180,7 +179,7 @@ class _Lista extends StatelessWidget {
                             const SizedBox(height: EspaciadoCampo.xs),
                             Text(
                               c.telefono,
-                              style: TipografiaCampo.datoMono.copyWith(
+                              style: TipografiaCampo.dato.copyWith(
                                 color: paleta.texto,
                               ),
                             ),

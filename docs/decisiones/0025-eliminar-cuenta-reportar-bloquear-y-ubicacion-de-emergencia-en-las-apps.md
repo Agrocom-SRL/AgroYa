@@ -1,6 +1,6 @@
 # ADR 0025 — Eliminar mi cuenta, reportar y bloquear, y textos de permisos en las apps
 
-**Estado:** Aceptada, revisable (pendiente de revisión legal) · **Serie:** ADR propios de `agrocom-field` · **Fecha:** 2026-11-27 · **Decide:** el dueño: «si son restricción de las tiendas, nos tenemos que ajustar a ellas» · Se apoya en el ADR 0047 de `agrocom-api` (decisión y motivos), en `docs/politicas/tiendas-y-privacidad.md` de ese repo (requisitos de Google Play y App Store, fuente de verdad) y en `docs/politicas/eliminacion_de_cuenta.md`. **Complementa** los ADR 0018 (operador), 0024 (cuenta por app y verificación), y se ajusta al ADR 0030 (alcance sin ejecución).
+**Estado:** Aceptada, revisable (pendiente de revisión legal) · **Serie:** ADR propios de `AgroYa` · **Fecha:** 2026-11-27 · **Decide:** el dueño: «si son restricción de las tiendas, nos tenemos que ajustar a ellas» · Se apoya en el ADR 0047 de `agroya-web` (decisión y motivos), en `docs/politicas/tiendas-y-privacidad.md` de ese repo (requisitos de Google Play y App Store, fuente de verdad) y en `docs/politicas/eliminacion_de_cuenta.md`. **Complementa** los ADR 0018 (operador), 0024 (cuenta por app y verificación), y se ajusta al ADR 0030 (alcance sin ejecución).
 
 ## Contexto
 
@@ -15,7 +15,7 @@ Las dos tiendas exigen a toda app con cuentas: eliminar la cuenta desde la app, 
 3. **Antes de pedirla no hay nada que sincronizar.** La app no guarda registros del lote, así que la eliminación no espera subidas; el servidor dice si hay impedimentos (punto 2).
 4. **Al pedirla** el servidor revoca las sesiones: la app cierra la sesión y **borra todo lo local** (almacenamiento seguro y preferencias, con el mismo mecanismo del cierre de sesión), y vuelve al inicio. Si la persona vuelve a entrar durante la gracia, el login funciona pero la respuesta del login no lo dice, así que la app lo detecta con `GET /api/cuenta/eliminacion` (una de las rutas que esa sesión puede usar; estado `solicitada` o `pospuesta` y fecha de ejecución) y muestra solo una pantalla: «Tu cuenta está en proceso de eliminación. Se eliminará el DD/MM», con «Conservar mi cuenta» (`POST /api/cuenta/eliminacion/cancelar`) y «Cerrar sesión»; todo lo demás responde `403 cuenta_en_eliminacion` y la app no lo intenta. Cancelar no restaura las solicitudes abiertas ni las ofertas retiradas, y la pantalla lo dice.
 5. **Estados** (los cinco, con textos en español y una salida): carga, bloqueada (motivos), sin red («Para eliminar tu cuenta necesitas conexión»), error con reintento (y `429` «Espera unos minutos antes de pedir otro código») y éxito. El código vencido o equivocado lo decide el servidor; la app no cuenta intentos. **El código no se guarda** (ADR 0024 punto 7).
-6. **La web `/eliminar-cuenta`** es de `agrocom-api`; la app la enlaza desde la misma pantalla («¿No puedes entrar? Pídelo en la web») y desde la ficha de la tienda.
+6. **La web `/eliminar-cuenta`** es de `agroya-web`; la app la enlaza desde la misma pantalla («¿No puedes entrar? Pídelo en la web») y desde la ficha de la tienda.
 
 ### 2. Reportar y bloquear
 
@@ -28,14 +28,14 @@ Las dos tiendas exigen a toda app con cuentas: eliminar la cuenta desde la app, 
 
 11. **Cámara** (los dos): «Agrocom usa la cámara para tomarte una selfie y fotografiar tu documento, y para tomar fotos del terreno. Solo las ve quien tiene que verificarlas o quien participa del servicio.» Se pide justo antes del paso de la selfie, con una pantalla que explica para qué sirve y que no se usa para nada más.
 12. **Fotos** (los dos): «Agrocom accede solo a las fotos que eliges para tu perfil, el logo de tu empresa, tus documentos y el terreno. No lee el resto de tu galería.» Se prefiere el selector del sistema.
-13. **Ubicación (solo `operador`):** «AgroYa Operador usa tu ubicación solo mientras la app está abierta y solo si pulsas «Usar mi ubicación», para centrar el mapa donde estás. No la enviamos a nadie ni la guardamos.» «Mientras se usa»; sin ubicación en segundo plano ni servicio en primer plano; la app funciona igual sin ella. **El flavor `cliente` no declara ningún permiso de ubicación en Android** (`android/app/src/cliente/AndroidManifest.xml`) y nunca la pide; en iOS el `Info.plist` común conserva el texto (ver `docs/seguridad/permisos.md`).
+13. **Ubicación (los dos flavors):** «AgroYa usa tu ubicación solo mientras usas la app, cuando tocas «Usar mi ubicación», para centrar el mapa donde estás. Tu ubicación se usa solo en este teléfono: no se envía ni se guarda.» «Mientras se usa»; sin ubicación en segundo plano ni servicio en primer plano; la app funciona igual sin ella. El cliente la declara en `android/app/src/cliente/AndroidManifest.xml` para centrar sus mapas (Propiedades, «¿Dónde fumigamos?», agregar o editar propiedad); el operador, para el mapa de solicitudes (ver `docs/seguridad/permisos.md`).
 14. **Notificaciones** (hoy solo `operador`; el cliente las suma cuando tenga avisos): se piden en contexto, con una pantalla previa («Te avisamos cuando haya ofertas, mensajes o una solicitud nueva») y la app no las exige para usarse.
 15. **Enlaces y edad.** Términos y privacidad como enlaces en el registro y en Perfil, con las direcciones de `GET /api/legal/vigentes`; el registro agrega la declaración «Soy mayor de 18 años» junto a la casilla de aceptación (las apps son para adultos).
 16. **Sign in with Apple no aplica:** las apps usan solo su propio sistema de cuentas (Apple 4.8). Si se agrega un inicio de sesión de terceros, hay que revisarlo.
 
 ### 4. Mapa
 
-19. El mapa usa hoy teselas públicas de OpenStreetMap, que no son una base para una app publicada. Cuál es la alternativa es una **decisión del dueño** (tres opciones en `tiendas-y-privacidad.md`, 1.12); la app mantiene la atribución y el `User-Agent`, y una clave de proveedor, si la hay, entra por `--dart-define-from-file`.
+19. Todos los mapas de las dos apps usan Google Maps (`google_maps_flutter`), con una clave por plataforma que vive fuera de git (`docs/seguridad/claves-google-maps.md`); Google Maps se declara como tercero en las fichas de las tiendas. Sin clave en el build, el mapa es la tarjeta «Mapa no disponible» (ADR 0032): no hay respaldo con teselas de OpenStreetMap.
 
 ## Alternativas descartadas
 
@@ -47,5 +47,5 @@ Las dos tiendas exigen a toda app con cuentas: eliminar la cuenta desde la app, 
 
 - Hay pantallas nuevas: Privacidad y datos, Eliminar mi cuenta (cuatro pasos y el aviso de cuenta en proceso), Reportar (mensaje, conversación y foto), confirmación de bloqueo, Cuentas bloqueadas, las pantallas previas de permisos; con los cinco estados y goldens en claro y oscuro, a ancho de teléfono pequeño y grande. El diseño va antes de implementarlas (`DESIGN.md`) y están listadas en `docs/diseno/especificacion-pantallas.md`.
 - Cambian las reglas de `CLAUDE.md`: la excepción documentada de negociar con red incluye los trámites de cuenta (registro, verificación, recuperación, eliminación, reportar y bloquear); la regla de ubicación se limita al uso en el dispositivo; y la eliminación y los permisos entran a la lista de «qué no delegar».
-- Dependen de endpoints que `agrocom-api` publica en `docs/api/openapi.yaml`; los que no estén se anotan en `docs/gestion/brechas-api.md`.
+- Dependen de endpoints que `agroya-web` publica en `docs/api/openapi.yaml`; los que no estén se anotan en `docs/gestion/brechas-api.md`.
 - **Revisable:** los textos y la declaración de edad. **Pendiente de asesoría legal:** los plazos de retención y el texto de la pantalla de eliminación (`tiendas-y-privacidad.md`, sección 3).

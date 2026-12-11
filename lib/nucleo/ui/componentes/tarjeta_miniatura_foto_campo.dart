@@ -81,7 +81,7 @@ class TarjetaMiniaturaFotoCampo extends StatelessWidget {
                     if (dato != null)
                       Text(
                         dato!,
-                        style: TipografiaCampo.datoMono.copyWith(
+                        style: TipografiaCampo.dato.copyWith(
                           color: paleta.textoSecundario,
                         ),
                       ),

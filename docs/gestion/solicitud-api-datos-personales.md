@@ -1,6 +1,6 @@
 # Solicitud de API: edición única de datos personales y solicitud de cambio
 
-Destino: `agrocom-api` (el contrato `docs/api/openapi.yaml` no se edita desde este repo).
+Destino: `agroya-web` (el contrato `docs/api/openapi.yaml` no se edita desde este repo).
 Estado: propuesta. La app ya tiene la interfaz `DatosPersonalesRepositorio`
 (`lib/nucleo/cuenta/datos/`), la versión demo y las pantallas; la
 implementación real (`DatosPersonalesRed`) responde «no disponible» y Ajustes

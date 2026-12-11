@@ -1,6 +1,6 @@
 # ADR 0018 — El operador: negociación y contratos en línea
 
-**Estado:** Aceptada (decisión revisable), actualizada por los ADR 0023 y 0030 · **Serie:** ADR propios de `agrocom-field` · Desarrolla el ADR 0016 para el flavor `operador`.
+**Estado:** Aceptada (decisión revisable), actualizada por los ADR 0023 y 0030 · **Serie:** ADR propios de `AgroYa` · Desarrolla el ADR 0016 para el flavor `operador`.
 
 ## Contexto
 
@@ -10,12 +10,12 @@ El operador decide dónde ofertar mirando un mapa y negocia el precio por hectá
 
 ### Negociación: llamadas directas
 
-`lib/nucleo/marketplace/proveedor/negociacion/` (con `domain/`, `data/` y `presentation/`) concentra el mapa de solicitudes abiertas, el detalle previo a ofertar, la primera oferta, mis ofertas, el chat y los avisos.
+`lib/operador/negociacion/` (con `domain/`, `data/` y `presentation/`) concentra el mapa de solicitudes abiertas, el detalle previo a ofertar, la primera oferta, mis ofertas, el chat y los avisos.
 
-- **Mapa.** `flutter_map` con un marcador por solicitud (lleva el precio por hectárea escrito) y filtros por departamento, hectáreas, precio, fecha y cultivo, y orden por más reciente, precio, hectáreas o fecha deseada. No hay zonas, resumen por zona ni distancia, y la consulta no envía la posición del operador (ADR 0023).
+- **Mapa.** Google Maps (ADR 0032) con un marcador por solicitud (lleva el precio por hectárea escrito) y filtros por departamento, hectáreas, precio, fecha y cultivo, y orden por más reciente, precio, hectáreas o fecha deseada. No hay zonas, resumen por zona ni distancia, y la consulta no envía la posición del operador (ADR 0023).
 - **Oferta.** Aceptar el precio propuesto o contraofertar el propio, con la nota opcional «¿Por qué este precio?». La clave `uuid_cliente` nace en el dispositivo al primer intento y se conserva si la respuesta se pierde: reenviar devuelve la misma oferta. Una respuesta del servidor cierra el intento y el siguiente nace con otra clave.
 - **Mis ofertas.** Ordenadas por quién tiene el turno. La app habilita solo lo que cada oferta permite (`autor`, `estado`, `es_definitiva`) y traduce `oferta_no_vigente`, `solicitud_ya_adjudicada` y `equipo_no_disponible` a un texto que dice qué pasó; después recarga.
-- **Chat.** Texto de hasta 1000 caracteres con `uuid_cliente` por mensaje. Se actualiza cada 8 segundos mientras la pantalla está abierta, sin servicio en segundo plano.
+- **Chat.** Texto de hasta 1000 caracteres con `uuid_cliente` por mensaje. Se actualiza sin consulta periódica propia: los mensajes nuevos llegan por el canal en vivo (`mensaje.nuevo` en `private-conversacion.{solicitud}.{proveedor}`) y, sin socket, por el aviso de `BusDeCambios`, que hace releer la conversación (enmienda del 2026-12-09, ADR 0035). Sin servicio en segundo plano.
 - **Avisos.** El interruptor de nuevas solicitudes, sus filtros (departamentos que no acepta, hectáreas mínimas y tipos de aplicación que no quiere) y la disponibilidad se guardan en el servidor, que decide por oleadas a quién avisar. La app no arma avisos locales: los de nuevas solicitudes llegan por la lista de notificaciones y el push. El permiso de notificaciones se pide al activar el interruptor.
 
 ### Contratos: en línea
@@ -28,7 +28,7 @@ La disponibilidad («Disponible», «Ocupado» o «En trabajo») la cambia a man
 
 Inicio de sesión por usuario y contraseña (`POST /api/auth/token`, nunca correo). El login no lleva rol: declara la app `operador` y solo entran cuentas de proveedor; una cuenta de cliente recibe `tipo_de_cuenta_incorrecto` (ADR 0024). El token vive solo en almacenamiento seguro y un `401` devuelve al ingreso.
 
-El alta del operador independiente tiene cuatro pasos: datos de la persona, licencia, dron y fotos del dron (frontal, lateral y placa de serie, desde la cámara o la galería). Cada foto se comprime a menos de 300 KB con una escalera de calidad y lado; si ninguna pasada alcanza, no se sube. El envío hace cuenta → sesión → dron → fotos y, si falla a medias, reintentar retoma desde el paso que faltó sin crear nada dos veces. Termina en «en revisión»: sin aprobación de un administrador no se ve el mapa. El alta incluye además la verificación de identidad de la persona (selfie con cámara y documento, ADR 0024).
+El alta del operador independiente tiene tres pasos: datos de la persona, dron y fotos del dron (frontal, lateral y placa de serie, desde la cámara o la galería). Cada foto se comprime a menos de 300 KB con una escalera de calidad y lado; si ninguna pasada alcanza, no se sube. El envío hace cuenta → sesión → dron → fotos y, si falla a medias, reintentar retoma desde el paso que faltó sin crear nada dos veces. Termina en «en revisión»: sin aprobación de un administrador no se ve el mapa. El alta incluye además la verificación de identidad de la persona (selfie con cámara y documento, ADR 0024).
 
 ## Consecuencias
 

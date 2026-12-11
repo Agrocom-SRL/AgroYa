@@ -17,7 +17,7 @@ void main() {
     multiLine: true,
   );
 
-  /// Ruta relativa a `lib/` ('cliente/app_cliente.dart') de lo que importa
+  /// Ruta relativa a `lib/` ('cliente/app/app_cliente.dart') de lo que importa
   /// [archivo]; ignora paquetes ajenos y `dart:`.
   List<String> importsDe(File archivo) {
     final resultado = <String>[];
@@ -85,28 +85,6 @@ void main() {
             if (i.contains('/data/')) '${relativa(f)} -> $i',
     ];
     expect(violaciones, isEmpty);
-  });
-
-  test('el flavor cliente no alcanza nucleo/db', () {
-    // Cierre transitivo desde el entrypoint: ni directa ni indirectamente.
-    final visitados = <String>{};
-    final cola = ['main_cliente.dart'];
-    final camino = <String, String>{};
-    while (cola.isNotEmpty) {
-      final actual = cola.removeLast();
-      if (!visitados.add(actual)) continue;
-      final f = File('${lib.path}/$actual');
-      if (!f.existsSync()) continue;
-      for (final i in importsDe(f)) {
-        camino.putIfAbsent(i, () => actual);
-        cola.add(i);
-      }
-    }
-    final prohibidos = visitados
-        .where((r) => r.startsWith('nucleo/db/'))
-        .map((r) => '$r (importado por ${camino[r]})')
-        .toList();
-    expect(prohibidos, isEmpty);
   });
 
   test('lo demo no se importa desde nucleo salvo los datos compartidos', () {

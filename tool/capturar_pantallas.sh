@@ -6,9 +6,10 @@
 #
 #   tool/capturar_pantallas.sh <cliente|operador> <simulador> <dispositivo> <claro|oscuro|campo>
 #
-# Resultado: docs/diseno/capturas/<flavor>/<dispositivo>/<nombre>_<modo>.jpg
-# (se reduce a 560 px de ancho en iPhone y 760 px en iPad, JPEG al 78 %, para
-# que el repositorio no cargue con capturas de varios megas).
+# Resultado: docs/diseno/capturas/<flavor>/<dispositivo>/<nombre>_<modo>.jpg,
+# una carpeta local que git ignora: las capturas se toman al revisar y no se
+# versionan. Se reducen a 560 px de ancho en iPhone y 760 px en iPad (JPEG al
+# 78 %) para que sean livianas de compartir.
 set -uo pipefail
 cd "$(dirname "$0")/.." || exit 1
 F=$1; ID=$2; DEV=$3; MODO=$4

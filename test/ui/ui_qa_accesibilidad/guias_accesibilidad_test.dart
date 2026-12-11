@@ -5,13 +5,12 @@
 // Recorre cada pestaña de la demo, en claro y oscuro (cliente) o en modo
 // campo (operador), con texto al 100 % y al 200 %.
 
-import 'package:agroya/cliente/app_cliente.dart';
+import 'package:agroya/cliente/app/app_cliente.dart';
 import 'package:agroya/cliente/ofertas/presentation/ofertas_pantalla.dart';
 import 'package:agroya/cliente/chat/presentation/chat_pantalla.dart';
 import 'package:agroya/cliente/seguimiento/presentation/seguimiento_pantalla.dart';
 import 'package:agroya/cliente/solicitudes/presentation/solicitud_detalle_pantalla.dart';
-import 'package:agroya/nucleo/marketplace/ui/mapa_lote.dart';
-import 'package:agroya/operador/app_operador_demo.dart';
+import 'package:agroya/operador/app/app_operador.dart';
 import 'package:agroya/operador/di/dependencias_operador.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -26,14 +25,12 @@ Future<void> _auditar(WidgetTester tester) async {
 }
 
 Future<void> _preparar(WidgetTester tester, Size tamano, double escala) async {
-  ConfiguracionMapa.teselas = false;
   tester.view.physicalSize = tamano;
   tester.view.devicePixelRatio = 1;
   tester.platformDispatcher.textScaleFactorTestValue = escala;
   addTearDown(() {
     tester.view.reset();
     tester.platformDispatcher.clearAllTestValues();
-    ConfiguracionMapa.teselas = true;
   });
 }
 
@@ -97,21 +94,15 @@ void main() {
   // Las pantallas que se abren desde la lista: comparar ofertas, el detalle,
   // el seguimiento y el chat, con las mismas guías.
   final pantallas = <String, Widget Function()>{
-    'ofertas': () => OfertasPantalla(
-      solicitudId: '4101',
-      reloj: () => ahoraDePrueba,
-      intervalo: null,
-    ),
+    'ofertas': () =>
+        OfertasPantalla(solicitudId: '4101', reloj: () => ahoraDePrueba),
     'detalle con ofertas': () =>
         const SolicitudDetallePantalla(solicitudId: '4101'),
     'detalle finalizada': () =>
         const SolicitudDetallePantalla(solicitudId: '4103'),
-    'seguimiento': () => SeguimientoPantalla(
-      solicitudId: '4102',
-      reloj: () => ahoraDePrueba,
-      intervalo: null,
-    ),
-    'chat': () => ChatPantalla(solicitudId: '4102', intervalo: null),
+    'seguimiento': () =>
+        SeguimientoPantalla(solicitudId: '4102', reloj: () => ahoraDePrueba),
+    'chat': () => ChatPantalla(solicitudId: '4102'),
   };
   for (final MapEntry(key: nombre, value: pantalla) in pantallas.entries) {
     for (final v in Variante.matriz) {

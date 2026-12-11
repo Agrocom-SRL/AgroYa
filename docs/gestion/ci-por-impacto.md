@@ -14,16 +14,26 @@ Un cambio corre solo las pruebas de lo que toca. La suite completa corre únicam
 
 El check requerido por `auto-merge.yml` sigue siendo `flutter-tests`. Es un job agregador: depende de `detectar`, `flutter-estatico`, `flutter-tests-afectados` y `flutter-tests-completo`, y pasa solo si todo lo que debía correr en el modo elegido terminó en `success`. Si una parte esperada queda `skipped` o falla, el agregador falla.
 
+**Cuándo se dispara el auto-merge.** `auto-merge.yml` tiene dos disparadores: `pull_request` (sondea `flutter-tests` hasta 45 min y, si se agota, termina en éxito sin fusionar, con un aviso) y `workflow_run` al completarse el workflow `CI` (resuelve el PR, comprueba que `flutter-tests` del head SHA vigente concluyó en `success` y fusiona con `--match-head-commit`). Con varios PR abiertos `goldens-macos` (macos-26) queda en cola más de 10 min; antes el sondeo se agotaba en rojo y había que relanzarlo a mano (enmienda del ADR 0031, 2026-12-10).
+
 ## El selector
 
 `tool/tests_afectados.dart` (con la lógica pura en `tool/selector/`) hace lo siguiente:
 
 1. Calcula los archivos cambiados contra el merge-base con la base (`origin/develop` por defecto): commits de la rama, árbol de trabajo y archivos sin seguimiento.
 2. Construye el grafo de imports de `lib/` y `test/` (`package:agroya/...`, relativos, `export`, imports condicionales y `part`/`part of` en ambos sentidos).
-3. Calcula el cierre de imports inverso de los archivos cambiados y se queda con los `*_test.dart` alcanzados.
+3. Calcula el cierre de imports inverso de los archivos cambiados y se queda con los `*_test.dart` alcanzados, con un corte en las raíces de app (ver abajo).
 4. Suma siempre el humo mínimo.
 
 Un cambio en un archivo de prueba corre esa prueba. Un cambio solo en documentación (`docs/`, `prompts/`, `.claude/`, `*.md`) deja únicamente el humo. Un cambio en `android/` suma `test/android/`.
+
+### Raíces de app: el cierre se corta ahí
+
+`app_cliente.dart`, `app_operador.dart`, `app_proveedor.dart` y los `lib/main_*.dart` (`esRaizDeApp` en `tool/selector/selector.dart`) montan toda la aplicación, así que casi cualquier widget llega a ellos. Sin corte, un cambio en el mapa corría también el shell, el flujo de acceso, los goldens de ingreso y las guías de accesibilidad, que solo montan la app.
+
+La regla: el cierre inverso alcanza la raíz pero solo sigue hacia las pruebas que la importan si el archivo cambiado es la propia raíz o ella lo importa directamente (cambió su cableado: una pantalla que monta, el router, el DI). Un widget a dos o más saltos corre las pruebas de su función (las que lo importan directa o transitivamente sin pasar por la raíz) y no las de app completa. Las pruebas de app completa corren en el PR a `master`, con `full-ci` y de noche.
+
+Medición (pruebas seleccionadas, incluido el humo de 2 de entonces; hoy el humo es de 6): `mapa_con_hoja_campo.dart` 19 -> 12; `secciones_cuenta_perfil.dart` 18 -> 11.
 
 ### Goldens, imágenes y textos de l10n
 
@@ -32,15 +42,36 @@ Estos archivos no son `.dart`, pero tienen dueño conocido, así que no caen a l
 - **Golden** (`.png` bajo `test/**/goldens/`). Corren las pruebas que lo referencian: las que nombran el archivo literalmente y las que llaman a `matchesGoldenFile('<carpeta>/...')` sobre su carpeta (la ruta se resuelve contra la carpeta del `.dart`, como hace `flutter test`, incluido `../goldens/`). Si la llamada está en un helper (`ayudas.dart`), entran las pruebas que importan ese helper. Los nombres de golden suelen armarse con interpolación, por eso la unidad es la carpeta y no el archivo. Un golden que ninguna prueba referencia se ignora y el selector lo anota por stderr (`selector: nota: ...`). Un `.png` bajo `test/` fuera de `goldens/` sigue sin clasificar y corre todo.
 - **Imágenes de `docs/`**: ignoradas por el prefijo `docs/`; ninguna prueba las lee como entrada.
 - **Fotos e íconos de `assets/imagenes/`, `assets/marca/` y `assets/splash/`** (`.png`, `.jpg`, `.jpeg`, `.webp`): corren las pruebas del código `.dart` que nombra el archivo (y de todo lo que lo importa). Si nada lo nombra, se ignora con nota. Las fuentes (`assets/fonts/`) y cualquier otro tipo bajo `assets/` corren todo, porque cambian el render de todos los goldens.
-- **Textos de l10n** (`lib/l10n/*.arb`): el impacto lo llevan `app_localizations*.dart`, que se versionan. Si el diff trae el `.arb` junto con `lib/l10n/app_localizations.dart`, el `.arb` se ignora y la selección sale de los `.dart` generados. Un `.arb` sin su código regenerado corre todo (el diff está incompleto: falta `flutter gen-l10n`).
+- **Textos de l10n** (`lib/l10n/*.arb`): el impacto lo llevan `app_localizations*.dart`, que se versionan. Si el diff trae el `.arb` junto con `lib/l10n/app_localizations.dart`, el `.arb` se ignora y la selección sale de los `.dart` generados. Un `.arb` sin su código regenerado corre todo (el diff está incompleto: falta `flutter gen-l10n`). Todo cambio en un `.arb` suma además las pruebas de `test/nucleo/l10n/`, que leen el `.arb` del disco.
 
 Un cambio de UI trae así solo su prueba y sus goldens. Quien actualiza goldens ejecuta únicamente las pruebas listadas, nunca una carpeta entera ni la suite.
 
+### Dónde se validan los goldens
+
+Los goldens se generan y comparan **solo en macOS** (ADR 0019): las pruebas los saltan fuera de macOS (`skip: !Platform.isMacOS`), así que los jobs de Linux no los ven. **Desde el 2026-12-10 GitHub no los corre**: el runner macOS dejaba los PR en espera más de una hora por falta de máquina, así que se retiró el job `goldens-macos` y el check requerido `flutter-tests` ya no depende de ellos. **La referencia es la Mac local de quien cambia la UI.**
+
+`bin/verify` corre en la Mac las pruebas afectadas, y con ellas los goldens afectados, con la tolerancia de `test/flutter_test_config.dart`: cuenta como distinto solo el píxel que cambia más de 8 niveles en algún canal (`umbralCanalGoldenLocal`) y se tolera hasta el 0,3 % de esos píxeles (`toleranciaGoldenLocal`). Otra Mac difiere en los desenfoques sobre fotos y algunas sombras, nunca en texto ni layout; con `CI=true` se compara exacto.
+
+`bin/tests-goldens [rutas]` filtra, de las pruebas dadas, las que comparan goldens (con `matchesGoldenFile` o con los helpers `golden(tester, ...)` y `esperarGolden(tester, ...)`); sin argumentos lista todas.
+
+**Cómo se regeneran.** Antes de abrir el PR de un cambio de UI, en la Mac:
+
+1. `bin/verify` y, si un golden falla, se mira `_isolatedDiff.png` (en `test/**/failures/`): una diferencia es un cambio real de la interfaz, nunca de plataforma.
+2. Si el cambio es el esperado, `bin/tests-goldens --actualizar` regenera los goldens de las pruebas afectadas (o `bin/tests-goldens --actualizar <rutas>` solo las dadas).
+3. Se revisan los PNG y se commitean en el mismo PR.
+
+Como GitHub no valida los goldens, la revisión del PNG nuevo es responsabilidad de quien lo commitea.
+
 ### Humo mínimo (corre siempre)
 
-- `test/nucleo/catalogo/catalogo_contrato_test.dart`: contrato de API contra el fixture.
 - `test/arquitectura/importaciones_test.dart`: reglas de importación (`nucleo/` no depende de `features/` y `cliente/` no se mezcla con `operador/`).
+- `test/arquitectura/estructura_flavors_test.dart`: carpetas de función declaradas en `lib/cliente/` y `lib/operador/`.
+- `test/arquitectura/nucleo_compartido_test.dart`: `lib/nucleo/` contiene solo lo que usan las dos apps.
+- `test/arquitectura/reglas_flavors_test.dart`: reglas de importación entre flavors.
 - `test/tool/selector_test.dart`: el propio selector.
+- `test/nucleo/l10n/redaccion_neutra_test.dart`: la redacción de `lib/l10n/app_es.arb`. Lee el `.arb` del disco sin importarlo, así que el grafo de imports no la alcanza; corre siempre para que un texto prohibido no entre en verde (menos de 1 s de prueba, unos 25 s con la compilación).
+
+Todo `*_test.dart` de `test/arquitectura/` va en el humo (lo vigila `test/tool/selector_test.dart`): esas pruebas recorren `lib/` en disco sin importarlo y el grafo de imports no las alcanza.
 
 La lista está en `pruebasHumo` de `tool/selector/selector.dart`. Si falta alguna de esas pruebas en disco, el selector devuelve la suite completa.
 
@@ -70,6 +101,14 @@ bin/tests-afectados --solo-dart
 
 Antes de correr pruebas se lista la selección con `bin/verify --listar`. Si cae a TODO o pasa de unos 30 archivos, se acota por ruta en vez de correr la carpeta entera. `bin/tests-afectados` explica su decisión por stderr (`selector: ...`, más una línea `nota` por cada archivo ignorado).
 
+## Turnos de prueba
+
+`bin/probar` da un turno a la vez en toda la máquina. `PROBAR_TURNOS=N` (por defecto 1, sin cambios) permite N comandos a la vez con candados `turno-1` a `turno-N`. Solo es seguro si los probadores corren listas disjuntas (rutas de archivo distintas, sin goldens ni `build_runner` en común) y la máquina aguanta la carga. Una prueba espera turno hasta `PROBAR_ESPERA_MAX` segundos (1800 por defecto).
+
+## Ramas
+
+El CI y el auto-merge no filtran por nombre de rama: aceptan `feature/*`, `fix/*` y `bugfix/*` por igual (lo único que cuenta es la base, `develop` o `master`). `bin/ciclo` abre PR desde cualquier rama que no sea `develop` ni `master`.
+
 ## Medición y presupuesto
 
 Cada job de pruebas publica en el resumen del job, con `tool/resumen_pruebas.dart` a partir del reporter JSON de `flutter test`:
@@ -92,7 +131,7 @@ Poner la etiqueta `full-ci` al PR dispara de nuevo el CI en modo completo.
 
 ## Otros jobs
 
-`build-android` y `build-ios` (informativos, no requeridos) corren en modo completo o cuando el diff toca `android/`, `assets/`, `pubspec*` o los `lib/main_*.dart` y `flavor.dart`.
+`build-android` y `build-ios` (un job por flavor, informativos, no requeridos) **no corren** en PR, push ni en el nocturno: el proyecto está en desarrollo y el dueño decidió no gastar minutos de CI en compilar la app (decisión del 2026-12-08). Los jobs siguen definidos en `ci.yml` con una condición `if:` y solo se habilitan a mano: *Actions > CI > Run workflow* con `builds` en `true` (por defecto `false`); aun así respetan el modo del selector (completo o diff que toca `android/`, `assets/`, `pubspec*`, `lib/main_*.dart` o `flavor.dart`). Para volver a activarlos en PR y nocturno, se quita del `if:` la condición `github.event_name == 'workflow_dispatch' && inputs.builds == true`. El agregador `flutter-tests` no depende de ellos, así que saltarlos no afecta la integración ni el auto-merge.
 
 `seguridad` (llama a `.github/workflows/seguridad.yml`: gitleaks, OSV-Scanner sobre `pubspec.lock`, cadena del pipeline y coherencia de los ADR) corre en todo PR, sin depender del selector, y entra al agregador `flutter-tests`: si falla, el PR no se integra (ADR 0031).
 

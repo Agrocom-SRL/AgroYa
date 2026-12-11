@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+# Comprueba que el workflow corre sobre un tag de versión y que ese tag
+# coincide con pubspec.yaml (ADR 0007 y 0034). Lo llaman release.yml y
+# promover-produccion.yml justo después del checkout, antes de tocar un secreto.
+# El primer paso de cada job ya rechazó cualquier ref que no sea refs/tags/v*;
+# esto agrega la forma exacta vX.Y.Z y la coincidencia con pubspec.yaml.
+#
+# Escribe en $GITHUB_OUTPUT (si existe): version=X.Y.Z, codigo=N, tag=vX.Y.Z.
+# Bash 3.2.
+set -euo pipefail
+
+cd "$(dirname "$0")/../.." || exit 1
+
+REF=${GITHUB_REF:-}
+if [[ ! "$REF" =~ ^refs/tags/v([0-9]+\.[0-9]+\.[0-9]+)$ ]]; then
+    echo "::error::el release corre solo sobre un tag vX.Y.Z; ref actual: '$REF'"
+    exit 1
+fi
+TAG_VERSION=${BASH_REMATCH[1]}
+
+PUBSPEC=$(grep -E '^version:' pubspec.yaml | head -n 1 | sed -E 's/^version:[[:space:]]*//; s/[[:space:]]*$//')
+if [[ ! "$PUBSPEC" =~ ^([0-9]+\.[0-9]+\.[0-9]+)\+([0-9]+)$ ]]; then
+    echo "::error::pubspec.yaml no tiene la forma X.Y.Z+N: '$PUBSPEC'"
+    exit 1
+fi
+VERSION=${BASH_REMATCH[1]}
+CODIGO=${BASH_REMATCH[2]}
+
+if [ "$VERSION" != "$TAG_VERSION" ]; then
+    echo "::error::el tag es v$TAG_VERSION y pubspec.yaml dice $VERSION"
+    exit 1
+fi
+
+# El checkout de un tag deja HEAD en el commit del tag: se confirma.
+if [ -n "${GITHUB_SHA:-}" ] && [ "$(git rev-parse HEAD)" != "$GITHUB_SHA" ]; then
+    echo "::error::el árbol revisado no es el commit del tag ($GITHUB_SHA)"
+    exit 1
+fi
+
+if [ -n "${GITHUB_OUTPUT:-}" ]; then
+    {
+        echo "version=$VERSION"
+        echo "codigo=$CODIGO"
+        echo "tag=v$VERSION"
+    } >> "$GITHUB_OUTPUT"
+fi
+echo "validar-version-tag: v$VERSION coincide con pubspec.yaml ($VERSION+$CODIGO)."

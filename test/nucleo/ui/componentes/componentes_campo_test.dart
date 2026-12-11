@@ -129,41 +129,6 @@ void main() {
     expect(find.text('42,5'), findsOneWidget);
   });
 
-  testWidgets('BadgeEstadoCampo muestra el texto en mayúscula', (tester) async {
-    await tester.pumpWidget(
-      _envolver(
-        const BadgeEstadoCampo(
-          texto: 'pend',
-          estado: EstadoBadgeCampo.pendiente,
-        ),
-      ),
-    );
-
-    expect(find.text('PEND'), findsOneWidget);
-  });
-
-  testWidgets('SelectorSegmentadoCampo cambia la selección al tocar', (
-    tester,
-  ) async {
-    String seleccionado = 'liquido';
-    await tester.pumpWidget(
-      _envolver(
-        StatefulBuilder(
-          builder: (context, setState) => SelectorSegmentadoCampo<String>(
-            opciones: const [('liquido', 'Líquido'), ('solido', 'Sólido')],
-            seleccionado: seleccionado,
-            onSeleccionar: (valor) => setState(() => seleccionado = valor),
-          ),
-        ),
-      ),
-    );
-
-    expect(seleccionado, 'liquido');
-    await tester.tap(find.text('Sólido'));
-    await tester.pump();
-    expect(seleccionado, 'solido');
-  });
-
   testWidgets('BarraProgresoCampo no explota con fracción fuera de rango', (
     tester,
   ) async {
@@ -191,21 +156,6 @@ void main() {
     expect(find.text('GLI'), findsOneWidget);
   });
 
-  testWidgets('BotonAgregarPunteadoCampo dispara onPressed', (tester) async {
-    var presionado = false;
-    await tester.pumpWidget(
-      _envolver(
-        BotonAgregarPunteadoCampo(
-          texto: 'Agregar producto',
-          onPressed: () => presionado = true,
-        ),
-      ),
-    );
-
-    await tester.tap(find.text('Agregar producto'));
-    expect(presionado, isTrue);
-  });
-
   testWidgets('BannerAlertaCampo muestra texto y valor', (tester) async {
     await tester.pumpWidget(
       _envolver(
@@ -218,18 +168,6 @@ void main() {
 
     expect(find.text('SIN CONEXIÓN · LOTE'), findsOneWidget);
     expect(find.text('4 pendientes ↑'), findsOneWidget);
-  });
-
-  testWidgets('NotaTecnicaCampo muestra el texto', (tester) async {
-    await tester.pumpWidget(
-      _envolver(
-        const NotaTecnicaCampo(
-          texto: 'registro_mezcla · pendiente · se sube junto a la aplicación',
-        ),
-      ),
-    );
-
-    expect(find.textContaining('registro_mezcla'), findsOneWidget);
   });
 
   testWidgets('EncabezadoCampo muestra título, subtítulo y vuelve atrás', (
@@ -275,66 +213,6 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Mezcla del caldo'), findsOneWidget);
   });
-
-  testWidgets('BarraNavegacionCampo marca el ítem activo y dispara acciones', (
-    tester,
-  ) async {
-    var indiceSeleccionado = -1;
-    var accionCentralDisparada = false;
-
-    await tester.pumpWidget(
-      _envolver(
-        BarraNavegacionCampo(
-          items: const [
-            ItemBarraNavegacionCampo(icono: Icons.home, etiqueta: 'Inicio'),
-            ItemBarraNavegacionCampo(icono: Icons.list, etiqueta: 'Órdenes'),
-            ItemBarraNavegacionCampo(icono: Icons.hub, etiqueta: 'Equipos'),
-            ItemBarraNavegacionCampo(
-              icono: Icons.sync,
-              etiqueta: 'Sync',
-              insignia: 4,
-            ),
-          ],
-          indiceActivo: 0,
-          onSeleccionar: (indice) => indiceSeleccionado = indice,
-          onAccionCentral: () => accionCentralDisparada = true,
-        ),
-      ),
-    );
-
-    expect(find.textContaining('Sync 4'), findsOneWidget);
-
-    await tester.tap(find.text('Órdenes'));
-    expect(indiceSeleccionado, 1);
-
-    await tester.tap(find.byIcon(Icons.add));
-    expect(accionCentralDisparada, isTrue);
-  });
-
-  testWidgets(
-    'GridEvidenciasCampo muestra slots pendientes y dispara onAgregar',
-    (tester) async {
-      int? indiceAgregado;
-      await tester.pumpWidget(
-        _envolver(
-          SizedBox(
-            width: 360,
-            child: GridEvidenciasCampo(
-              celdas: const [
-                CeldaEvidenciaCampo(etiqueta: 'foto de control'),
-                CeldaEvidenciaCampo(etiqueta: 'ciclo de batería'),
-              ],
-              onAgregar: (indice) => indiceAgregado = indice,
-            ),
-          ),
-        ),
-      );
-
-      expect(find.text('foto de control'), findsOneWidget);
-      await tester.tap(find.text('ciclo de batería'));
-      expect(indiceAgregado, 1);
-    },
-  );
 
   // --- Átomos de la segunda tanda (ronda 2 del mockup) ---
 
@@ -396,88 +274,6 @@ void main() {
     expect(find.byIcon(Icons.chevron_right), findsNothing);
   });
 
-  testWidgets(
-    'CampoTextoCampo: label en mayúscula, escribe, valida y dispara la acción',
-    (tester) async {
-      final formKey = GlobalKey<FormState>();
-      final controller = TextEditingController();
-      addTearDown(controller.dispose);
-      var accionDisparada = false;
-
-      await tester.pumpWidget(
-        _envolver(
-          Form(
-            key: formKey,
-            child: CampoTextoCampo(
-              key: const Key('campo_usuario'),
-              etiqueta: 'Usuario',
-              controller: controller,
-              accionTexto: 'ver',
-              onAccion: () => accionDisparada = true,
-              validator: (valor) => (valor == null || valor.isEmpty)
-                  ? 'Ingresá tu usuario'
-                  : null,
-            ),
-          ),
-        ),
-      );
-
-      expect(find.text('USUARIO'), findsOneWidget);
-      expect(find.text('VER'), findsOneWidget);
-
-      expect(formKey.currentState!.validate(), isFalse);
-      await tester.pump();
-      expect(find.text('Ingresá tu usuario'), findsOneWidget);
-
-      await tester.enterText(find.byKey(const Key('campo_usuario')), 'camila');
-      expect(controller.text, 'camila');
-      expect(formKey.currentState!.validate(), isTrue);
-
-      await tester.tap(find.text('VER'));
-      expect(accionDisparada, isTrue);
-    },
-  );
-
-  testWidgets('CampoTextoCampo deshabilitado no acepta foco', (tester) async {
-    await tester.pumpWidget(
-      _envolver(
-        const CampoTextoCampo(
-          key: Key('campo_contrasena'),
-          etiqueta: 'Contraseña',
-          enabled: false,
-          obscureText: true,
-        ),
-      ),
-    );
-
-    await tester.tap(find.byKey(const Key('campo_contrasena')));
-    await tester.pump();
-    expect(find.byType(EditableText), findsOneWidget);
-    expect(
-      tester.widget<EditableText>(find.byType(EditableText)).obscureText,
-      isTrue,
-    );
-    final editable = tester.widget<EditableText>(find.byType(EditableText));
-    expect(editable.focusNode.hasFocus, isFalse);
-  });
-
-  testWidgets('NotaInlineCampo muestra el texto', (tester) async {
-    await tester.pumpWidget(
-      _envolver(
-        const NotaInlineCampo(
-          texto: 'Se guarda local y queda pendiente de sync',
-          centrada: true,
-        ),
-      ),
-    );
-
-    expect(
-      find.text('Se guarda local y queda pendiente de sync'),
-      findsOneWidget,
-    );
-    expect(find.byIcon(Icons.circle), findsOneWidget);
-  });
-
   testWidgets('PieEntornoCampo muestra flavor, entorno y versión', (
     tester,
   ) async {
@@ -529,83 +325,5 @@ void main() {
 
     expect(find.text('contenido'), findsOneWidget);
     expect(find.byType(Image), findsOneWidget);
-  });
-
-  testWidgets('SelectorSegmentadoCampo desplazable admite muchas opciones', (
-    tester,
-  ) async {
-    var seleccionado = 0;
-    final opciones = [for (var i = 0; i < 9; i++) (i, 'Pestaña $i')];
-    await tester.pumpWidget(
-      _envolver(
-        StatefulBuilder(
-          builder: (context, setState) => SelectorSegmentadoCampo<int>(
-            opciones: opciones,
-            seleccionado: seleccionado,
-            desplazable: true,
-            onSeleccionar: (valor) => setState(() => seleccionado = valor),
-          ),
-        ),
-      ),
-    );
-
-    expect(find.byType(SingleChildScrollView), findsOneWidget);
-    await tester.ensureVisible(find.text('Pestaña 8'));
-    await tester.tap(find.text('Pestaña 8'));
-    await tester.pump();
-    expect(seleccionado, 8);
-  });
-
-  testWidgets('SelectorDesplegableCampo elige una opción y valida por Form', (
-    tester,
-  ) async {
-    final formKey = GlobalKey<FormState>();
-    String? elegido;
-    await tester.pumpWidget(
-      _envolver(
-        Form(
-          key: formKey,
-          child: SelectorDesplegableCampo<String>(
-            key: const Key('selector'),
-            etiqueta: 'Motivo',
-            opciones: const [('a', 'Opción A'), ('b', 'Opción B')],
-            valor: null,
-            onChanged: (valor) => elegido = valor,
-            validator: (valor) => valor == null ? 'Elegí una' : null,
-          ),
-        ),
-      ),
-    );
-
-    expect(find.text('MOTIVO'), findsOneWidget);
-    expect(formKey.currentState!.validate(), isFalse);
-    await tester.pump();
-    expect(find.text('Elegí una'), findsOneWidget);
-
-    await tester.tap(find.byKey(const Key('selector')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Opción B').last);
-    await tester.pumpAndSettle();
-    expect(elegido, 'b');
-    expect(formKey.currentState!.validate(), isTrue);
-  });
-
-  testWidgets('CampoTextoCampo avisa cada cambio con onChanged', (
-    tester,
-  ) async {
-    final cambios = <String>[];
-    await tester.pumpWidget(
-      _envolver(
-        CampoTextoCampo(
-          key: const Key('campo'),
-          etiqueta: 'Viento',
-          maxLines: 3,
-          onChanged: cambios.add,
-        ),
-      ),
-    );
-
-    await tester.enterText(find.byKey(const Key('campo')), '12');
-    expect(cambios, ['12']);
   });
 }

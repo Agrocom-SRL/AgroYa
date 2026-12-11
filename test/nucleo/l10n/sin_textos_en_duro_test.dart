@@ -140,9 +140,6 @@ const _archivosExentos = <String, String>{
 /// Carpetas exentas, con su motivo.
 const _carpetasExentas = <String, String>{
   'lib/l10n/': 'Código generado de gen-l10n.',
-  'lib/nucleo/ui/vitrina_campo/':
-      'Catálogo de diseño con datos de ejemplo; solo se monta en pruebas '
-      'y capturas, no en el producto.',
   'lib/cliente/demo/':
       'Almacén de demostración: simula las respuestas del servidor.',
   '/demo/': 'Datos de demostración: simulan lo que responde el servidor.',

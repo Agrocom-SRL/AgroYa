@@ -17,7 +17,11 @@ import '../../contactos/domain/contacto.dart';
 import '../../contactos/domain/contactos_repositorio.dart';
 import '../../contactos/presentation/contactos_pantalla.dart';
 import '../../solicitar/domain/solicitud_repositorio.dart';
+import '../../verificacion/presentation/boton_verificar_identidad.dart';
+import '../../verificacion/presentation/verificacion_pantalla.dart';
 import '../domain/cuenta_repositorio.dart';
+import '../domain/mis_datos_repositorio.dart';
+import 'mis_datos_pantalla.dart';
 
 /// Perfil del cliente (pestaña Perfil): lo propio de la persona y su cuenta,
 /// cada opción en un solo sitio.
@@ -117,7 +121,19 @@ class _CuentaPantallaState extends State<CuentaPantalla> {
         void abrir(Widget pantalla) => Navigator.of(
           context,
         ).push(MaterialPageRoute<void>(builder: (_) => pantalla));
-        final miCuenta = SeccionesCuentaPerfil.filasMiCuenta(context);
+        final miCuenta = [
+          if (context.read<MisDatosClienteRepositorio?>() != null)
+            FilaMisDatosPerfil(
+              alToque: () => abrir(const MisDatosClientePantalla()),
+            ),
+          if (BotonVerificarIdentidad.disponible(context))
+            FilaVerificacionPerfil(
+              titulo: t.verificacionTitulo,
+              detalle: t.verificacionFilaDetalle,
+              alToque: () => abrirVerificacion(context),
+            ),
+          ...SeccionesCuentaPerfil.filasMiCuenta(context),
+        ];
         return FotoPerfilProveedor(
           child: CustomScrollView(
             slivers: [
@@ -125,7 +141,9 @@ class _CuentaPantallaState extends State<CuentaPantalla> {
                 imagen: ImagenesCampo.perfilCliente,
                 alineacionImagen: const Alignment(-0.6, 0),
                 accion: MenuConfiguracionCampo(bloqueo: widget.bloqueo),
-                insignia: _InsigniaEstado(estado: cuenta.estado),
+                insignia: InsigniaEstadoPerfil(
+                  estado: _estadoPerfil(cuenta.estado),
+                ),
                 avatar: AvatarFotoPerfil(
                   iniciales: _iniciales(cuenta.nombre),
                   nombre: cuenta.nombre,
@@ -150,7 +168,9 @@ class _CuentaPantallaState extends State<CuentaPantalla> {
                 ),
               ),
               SliverPadding(
-                padding: const EdgeInsets.all(EspaciadoCampo.l),
+                padding: EdgeInsets.all(
+                  EspaciadoCampo.l,
+                ).copyWith(bottom: EspaciadoCampo.l + context.insetInferior),
                 sliver: SliverList(
                   delegate: SliverChildListDelegate(
                     EntradaCampo.escalonar([
@@ -183,10 +203,7 @@ class _CuentaPantallaState extends State<CuentaPantalla> {
                       GrupoFilasCampo(
                         titulo: t.perfilGrupoActividad,
                         filas: [
-                          FilaAjusteCampo(
-                            clave: const Key('perfil-calificaciones'),
-                            icono: Icons.star_outline_rounded,
-                            titulo: t.perfilUxCalificacionesTitulo,
+                          FilaCalificacionesPerfil(
                             detalle: resumen.total == 0
                                 ? t.perfilCliCalificacionesSinDatos
                                 : t.perfilCliCalificacionesDetalle(
@@ -207,6 +224,10 @@ class _CuentaPantallaState extends State<CuentaPantalla> {
                         ],
                       ),
                       if (widget.alCerrarSesion != null) ...[
+                        if (GrupoAyudaPerfil.disponible(context)) ...[
+                          const SizedBox(height: EspaciadoCampo.xl),
+                          const GrupoAyudaPerfil(),
+                        ],
                         const SizedBox(height: EspaciadoCampo.xl),
                         GrupoPrivacidadPerfil(alCerrarSesion: _salir),
                         const SizedBox(height: EspaciadoCampo.xl),
@@ -226,41 +247,12 @@ class _CuentaPantallaState extends State<CuentaPantalla> {
 
 /// Estado de la cuenta en la cabecera, con ícono y texto (no solo color).
 /// Lo informa el servidor; la app no decide si se puede publicar.
-class _InsigniaEstado extends StatelessWidget {
-  const _InsigniaEstado({required this.estado});
-
-  final EstadoCuentaCliente estado;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
-    final (icono, etiqueta) = switch (estado) {
-      EstadoCuentaCliente.aprobado => (
-        Icons.verified_rounded,
-        t.perfilEstadoAprobado,
-      ),
-      EstadoCuentaCliente.pendiente => (
-        Icons.hourglass_top_rounded,
-        t.perfilEstadoEnRevision,
-      ),
-      EstadoCuentaCliente.rechazado => (
-        Icons.cancel_outlined,
-        t.perfilEstadoRechazado,
-      ),
-      EstadoCuentaCliente.suspendido => (
-        Icons.pause_circle_outline_rounded,
-        t.perfilEstadoSuspendido,
-      ),
-    };
-    return InsigniaCabeceraCampo(
-      key: const Key('perfil-insignia-estado'),
-      intensa: estado.aprobada,
-      icono: icono,
-      etiqueta: etiqueta,
-      etiquetaSemantica: t.uiEstado(etiqueta),
-    );
-  }
-}
+EstadoCuentaPerfil _estadoPerfil(EstadoCuentaCliente e) => switch (e) {
+  EstadoCuentaCliente.aprobado => EstadoCuentaPerfil.aprobado,
+  EstadoCuentaCliente.pendiente => EstadoCuentaPerfil.pendiente,
+  EstadoCuentaCliente.rechazado => EstadoCuentaPerfil.rechazado,
+  EstadoCuentaCliente.suspendido => EstadoCuentaPerfil.suspendido,
+};
 
 /// «Contactos de referencia · N personas»: abre la pantalla de contactos.
 class _FilaContactos extends StatelessWidget {

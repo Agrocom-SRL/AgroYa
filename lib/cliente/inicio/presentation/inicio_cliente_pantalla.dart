@@ -7,7 +7,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../nucleo/marketplace/dominio/dominio.dart' show Lote;
 import '../../../nucleo/marketplace/ui/marketplace_ui.dart';
-import '../../../nucleo/notificaciones/bandeja/presentation/bandeja_notificaciones_pantalla.dart';
+import 'package:agroya/cliente/inicio/presentation/abrir_bandeja_avisos.dart';
 import '../../../nucleo/ui/componentes/componentes_campo.dart';
 import '../../../nucleo/ui/imagenes_campo.dart';
 import '../../../nucleo/ui/paleta_campo.dart';
@@ -15,11 +15,17 @@ import '../../../nucleo/ui/tema_campo.dart';
 import '../../../nucleo/ui/tipografia_campo.dart';
 import '../../../nucleo/ui/tokens_campo.dart';
 import '../../calificar/domain/calificacion_repositorio.dart';
+import '../../calificar/presentation/calificar_pantalla.dart';
 import '../../cuenta/domain/cuenta_repositorio.dart';
 import '../../cultivos/presentation/cultivos_pantalla.dart';
 import '../../seguimiento/presentation/seguimiento_pantalla.dart';
 import '../../solicitudes/domain/solicitud.dart';
 import '../../solicitudes/presentation/solicitud_detalle_pantalla.dart';
+import '../../verificacion/presentation/boton_verificar_identidad.dart';
+import '../../verificacion/presentation/verificacion_pantalla.dart';
+import '../../../nucleo/cuenta/estado/domain/estado_cuenta.dart';
+import '../../../nucleo/cuenta/estado/presentation/aviso_cuenta_en_espera.dart';
+import '../../../nucleo/cuenta/estado/presentation/estado_cuenta_cubit.dart';
 import '../domain/inicio_cliente_repositorio.dart';
 import '../domain/reglas_inicio_cliente.dart';
 import 'inicio_cliente_cubit.dart';
@@ -43,10 +49,15 @@ class InicioClientePantalla extends StatelessWidget {
     this.alVerLotes,
     this.alVerCampo,
     this.alVerPerfil,
+    this.estadoCuenta,
     super.key,
   });
 
   final VoidCallback alSolicitar;
+
+  /// Lo que el servidor dice de la cuenta (en espera, documentos); nulo en
+  /// pruebas mínimas.
+  final EstadoCuentaCubit? estadoCuenta;
 
   /// Abre la pestaña de perfil (toque en el avatar).
   final VoidCallback? alVerPerfil;
@@ -114,11 +125,23 @@ class InicioClientePantalla extends StatelessWidget {
                 ),
               ),
             ),
-            _Pie(
-              cuenta: cuenta,
-              alSolicitar: alSolicitar,
-              alVerPerfil: alVerPerfil,
-            ),
+            if (estadoCuenta == null)
+              _Pie(
+                cuenta: cuenta,
+                alSolicitar: alSolicitar,
+                alVerPerfil: alVerPerfil,
+              )
+            else
+              BlocBuilder<EstadoCuentaCubit, EstadoCuenta>(
+                bloc: estadoCuenta,
+                builder: (context, servidor) => _Pie(
+                  cuenta: cuenta,
+                  servidor: servidor,
+                  alVolver: estadoCuenta!.cargar,
+                  alSolicitar: alSolicitar,
+                  alVerPerfil: alVerPerfil,
+                ),
+              ),
           ],
         );
       },
@@ -170,7 +193,13 @@ class _Pie extends StatelessWidget {
     required this.cuenta,
     required this.alSolicitar,
     this.alVerPerfil,
+    this.servidor = EstadoCuenta.sinDato,
+    this.alVolver,
   });
+
+  /// Lo que dicta el servidor en `permisos` (cuenta en espera, ADR 0041).
+  final EstadoCuenta servidor;
+  final VoidCallback? alVolver;
 
   final EstadoCuentaCliente cuenta;
   final VoidCallback alSolicitar;
@@ -185,6 +214,11 @@ class _Pie extends StatelessWidget {
       EstadoCuentaCliente.rechazado => l10n.inicioCuentaRechazada,
       EstadoCuentaCliente.suspendido => l10n.inicioCuentaSuspendida,
     };
+    // La cuenta aprobada pero en espera o con documentos por subir: el aviso
+    // lleva el acceso directo a subirlos. La cuenta sin aprobar ya tiene el
+    // suyo (arriba) y no se repite.
+    final avisoEspera = aviso == null && servidor.conAviso;
+    final bloqueada = !cuenta.aprobada || !servidor.puedePublicar;
     return LayoutBuilder(
       builder: (context, c) {
         final margen = _margen(c.maxWidth);
@@ -199,6 +233,25 @@ class _Pie extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              if (avisoEspera) ...[
+                AvisoCuentaEnEspera(
+                  estado: servidor,
+                  paraOperador: false,
+                  accion: servidor.faltanDocumentos
+                      ? _AccesoSubirDocumentos(alVolver: alVolver)
+                      : null,
+                ),
+                if (servidor.enEspera)
+                  Padding(
+                    padding: const EdgeInsets.only(top: EspaciadoCampo.s),
+                    child: Text(
+                      l10n.cuentaEsperaPublicarMotivo,
+                      key: const Key('inicio-publicar-bloqueado-motivo'),
+                      style: TipografiaCampo.etiquetaCampo,
+                    ),
+                  ),
+                const SizedBox(height: EspaciadoCampo.s),
+              ],
               if (aviso != null) ...[
                 AvisoMarketplace(
                   key: const ValueKey('inicio-aviso-cuenta'),
@@ -206,7 +259,12 @@ class _Pie extends StatelessWidget {
                   tono: TonoAviso.alerta,
                   icono: Icons.verified_user_outlined,
                 ),
-                if (cuenta == EstadoCuentaCliente.rechazado &&
+                // La verificación de identidad es la salida de una cuenta sin
+                // aprobar; sin ella (pruebas, demos mínimas) queda el perfil.
+                if (cuenta.puedeVerificar &&
+                    BotonVerificarIdentidad.disponible(context))
+                  const BotonVerificarIdentidad()
+                else if (cuenta == EstadoCuentaCliente.rechazado &&
                     alVerPerfil != null)
                   Align(
                     alignment: AlignmentDirectional.centerStart,
@@ -231,7 +289,7 @@ class _Pie extends StatelessWidget {
                 texto: l10n.inicioPublicarSolicitud,
                 icono: Icons.add_rounded,
                 anchoCompleto: true,
-                onPressed: cuenta.aprobada ? alSolicitar : null,
+                onPressed: bloqueada ? null : alSolicitar,
               ),
             ],
           ),
@@ -395,11 +453,7 @@ class _Saludo extends StatelessWidget {
         icono: Icons.notifications_none_rounded,
         etiqueta: l10n.inicioNotificacionesAcceso,
         contador: resumen.notificacionesSinLeer,
-        onPressed: () => Navigator.of(context).push(
-          MaterialPageRoute<void>(
-            builder: (_) => const BandejaNotificacionesPantalla(),
-          ),
-        ),
+        onPressed: () => unawaited(abrirBandejaDeAvisos(context)),
       ),
     );
   }
@@ -457,7 +511,7 @@ class _TarjetaDestacada extends StatelessWidget {
     EstadoSolicitud.abierta => Icons.travel_explore_rounded,
     EstadoSolicitud.adjudicada => Icons.how_to_reg_rounded,
     EstadoSolicitud.finalizada => Icons.task_alt_rounded,
-    EstadoSolicitud.disputada => Icons.gavel_rounded,
+    EstadoSolicitud.enReclamo => Icons.gavel_rounded,
     _ => Icons.info_outline_rounded,
   };
 }
@@ -518,7 +572,7 @@ class _MisCampos extends StatelessWidget {
                     resumen.propiedades,
                     FormatoMarketplace.hectareas(total),
                   ),
-                  style: TipografiaCampo.cifraSecundaria.copyWith(
+                  style: TipografiaCampo.metadato.copyWith(
                     color: paleta.textoSecundario,
                   ),
                 ),
@@ -762,9 +816,15 @@ class _FilaReciente extends StatelessWidget {
       excludeSemantics: true,
       child: PresionableCampo(
         key: ValueKey('inicio-reciente-${s.id}'),
+        // Tocar la fila abre el trabajo terminado sin saltar a calificar.
         onTap: () => Navigator.of(context).push(
           MaterialPageRoute<void>(
-            builder: (_) => SolicitudDetallePantalla(solicitudId: s.id),
+            builder: (_) => s.calificacion.puedeCalificar
+                ? SeguimientoPantalla(
+                    solicitudId: s.id,
+                    calificacionOfrecida: true,
+                  )
+                : SolicitudDetallePantalla(solicitudId: s.id),
           ),
         ),
         borde: context.bordeTarjetaCompacta,
@@ -779,50 +839,72 @@ class _FilaReciente extends StatelessWidget {
               EspaciadoCampo.m,
               EspaciadoCampo.m,
             ),
-            child: Row(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            nombre,
+                            style: TipografiaCampo.tituloTarjeta.copyWith(
+                              color: paleta.texto,
+                            ),
+                          ),
+                          Text(
+                            detalle,
+                            style: TipografiaCampo.cifraSecundaria.copyWith(
+                              color: paleta.textoSecundario,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    if (puntaje != null) ...[
+                      const SizedBox(width: EspaciadoCampo.s),
+                      const EstrellaCampo(tamano: 18),
+                      const SizedBox(width: EspaciadoCampo.xs),
                       Text(
-                        nombre,
-                        style: TipografiaCampo.tituloTarjeta.copyWith(
+                        '$puntaje',
+                        style: TipografiaCampo.cifraSecundaria.copyWith(
+                          fontWeight: FontWeight.w700,
                           color: paleta.texto,
                         ),
                       ),
-                      Text(
-                        detalle,
-                        style: TipografiaCampo.cifraSecundaria.copyWith(
-                          color: paleta.textoSecundario,
-                        ),
-                      ),
                     ],
-                  ),
-                ),
-                if (puntaje != null) ...[
-                  const SizedBox(width: EspaciadoCampo.s),
-                  const EstrellaCampo(tamano: 18),
-                  const SizedBox(width: EspaciadoCampo.xs),
-                  Text(
-                    '$puntaje',
-                    style: TipografiaCampo.cifraSecundaria.copyWith(
-                      fontWeight: FontWeight.w700,
-                      color: paleta.texto,
+                    const SizedBox(width: EspaciadoCampo.xs),
+                    Icon(
+                      Icons.chevron_right_rounded,
+                      color: paleta.textoSecundario,
                     ),
+                  ],
+                ),
+                if (s.calificacion.puedeCalificar &&
+                    !s.calificacion.yaCalifico) ...[
+                  const SizedBox(height: EspaciadoCampo.m),
+                  BotonPrimarioCampo(
+                    key: const ValueKey('tarjeta-calificar'),
+                    texto: l10n.inicioCalificar,
+                    anchoCompleto: true,
+                    onPressed: () => _calificar(context),
                   ),
                 ],
-                const SizedBox(width: EspaciadoCampo.xs),
-                Icon(
-                  Icons.chevron_right_rounded,
-                  color: paleta.textoSecundario,
-                ),
               ],
             ),
           ),
         ),
       ),
     );
+  }
+
+  /// Abre la página de calificar y, al volver, relee el inicio.
+  Future<void> _calificar(BuildContext context) async {
+    final cubit = context.read<InicioClienteCubit>();
+    await abrirCalificar(context, solicitud);
+    if (!cubit.isClosed) unawaited(cubit.actualizar());
   }
 }
 
@@ -1045,6 +1127,38 @@ class _Fallo extends StatelessWidget {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// «Subir documentos»: abre la verificación de identidad del cliente y, al
+/// volver, relee el estado de la cuenta.
+class _AccesoSubirDocumentos extends StatelessWidget {
+  const _AccesoSubirDocumentos({this.alVolver});
+
+  final VoidCallback? alVolver;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!BotonVerificarIdentidad.disponible(context)) {
+      return const SizedBox.shrink();
+    }
+    final l10n = AppLocalizations.of(context);
+    return Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: TextButton(
+        key: const Key('inicio-subir-documentos'),
+        onPressed: () => abrirVerificacion(context, alVolver: alVolver),
+        style: TextButton.styleFrom(
+          foregroundColor: context.paleta.acentoTexto,
+          minimumSize: const Size(
+            ObjetivoTactilCampo.minimo,
+            ObjetivoTactilCampo.minimo,
+          ),
+          textStyle: TipografiaCampo.etiquetaCampo,
+        ),
+        child: Text(l10n.cuentaDocumentosSubir),
       ),
     );
   }

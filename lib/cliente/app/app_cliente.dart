@@ -1,0 +1,397 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:agroya/nucleo/cuenta/estado/domain/estado_cuenta.dart';
+import 'package:agroya/nucleo/cuenta/estado/presentation/estado_cuenta_cubit.dart';
+import 'package:agroya/nucleo/envivo/domain/puente_socket.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import 'package:agroya/l10n/app_localizations.dart';
+import 'package:agroya/nucleo/auth/bloqueo_biometrico.dart';
+import 'package:agroya/nucleo/conectividad/data/conectividad_falsa.dart';
+import 'package:agroya/nucleo/conectividad/domain/conectividad_servicio.dart';
+import 'package:agroya/nucleo/conectividad/presentation/con_banner_de_red.dart';
+import 'package:agroya/nucleo/flavor.dart';
+import 'package:agroya/cliente/en_vivo/presentation/alertas_cliente_cubit.dart';
+import 'package:agroya/cliente/en_vivo/presentation/alertas_cliente_host.dart';
+import 'package:agroya/cliente/ofertas/domain/ofertas_repositorio.dart';
+import 'package:agroya/cliente/calificar/presentation/calificar_pantalla.dart';
+import 'package:agroya/cliente/solicitudes/domain/solicitudes_repositorio.dart';
+import 'package:agroya/nucleo/notificaciones/data/sonido_de_aviso_audio.dart';
+import 'package:agroya/nucleo/notificaciones/domain/aviso.dart';
+import 'package:agroya/nucleo/notificaciones/domain/avisos_de_la_cuenta.dart';
+import 'package:agroya/nucleo/notificaciones/domain/bus_de_cambios.dart';
+import 'package:agroya/nucleo/notificaciones/domain/por_calificar.dart';
+import 'package:agroya/nucleo/notificaciones/domain/revisor_avisos.dart';
+import 'package:agroya/nucleo/notificaciones/presentation/proveedor_bus_de_cambios.dart';
+import 'package:agroya/nucleo/notificaciones/domain/destino_aviso.dart';
+import 'package:agroya/nucleo/notificaciones/presentation/escucha_toques_notificacion.dart';
+import 'package:agroya/nucleo/notificaciones/push/registro_push.dart';
+import 'package:agroya/nucleo/soporte/domain/soporte.dart';
+import 'package:agroya/nucleo/soporte/presentation/ticket_detalle_pantalla.dart';
+import 'package:agroya/nucleo/ui/paleta_campo.dart';
+import 'package:agroya/nucleo/ui/componentes/componentes_campo.dart';
+import 'package:agroya/nucleo/ui/tema_visual/tema_visual_app.dart';
+import 'package:agroya/nucleo/ui/tema_visual/tema_visual_cubit.dart';
+import 'package:agroya/cliente/acceso/presentation/arranque_cubit.dart';
+import 'package:agroya/cliente/acceso/presentation/puerta_acceso_cliente.dart';
+import 'package:agroya/cliente/di/dependencias_cliente.dart';
+import 'package:agroya/cliente/inicio/domain/inicio_cliente_repositorio.dart';
+import 'package:agroya/cliente/inicio/presentation/inicio_cliente_cubit.dart';
+import 'package:agroya/cliente/inicio/presentation/inicio_cliente_pantalla.dart';
+import 'package:agroya/cliente/solicitar/presentation/solicitar_pantalla.dart';
+import 'package:agroya/cliente/solicitudes/domain/solicitud.dart';
+import 'package:agroya/cliente/solicitudes/presentation/abrir_solicitud.dart';
+import 'package:agroya/cliente/solicitudes/presentation/historial_pantalla.dart';
+import 'package:agroya/cliente/solicitudes/presentation/solicitud_detalle_pantalla.dart';
+import 'package:agroya/cliente/cuenta/domain/cuenta_repositorio.dart'
+    show EstadoCuentaCliente;
+import 'package:agroya/cliente/cuenta/presentation/cuenta_pantalla.dart';
+import 'package:agroya/nucleo/marketplace/dominio/dominio.dart' show Lote;
+import 'package:agroya/cliente/propiedades/presentation/propiedad_detalle_pantalla.dart';
+import 'package:agroya/cliente/propiedades/presentation/propiedades_pantalla.dart';
+
+/// App del flavor cliente. Arranca en claro mientras la
+/// persona no elija otro tema en su perfil (sistema visual, §2); la elección
+/// se guarda en [almacenTema].
+class AppCliente extends StatelessWidget {
+  const AppCliente({required this.dependencias, this.almacenTema, super.key});
+
+  final DependenciasCliente dependencias;
+
+  /// Dónde se guarda el tema elegido; por defecto `shared_preferences`.
+  final AlmacenTemaVisual? almacenTema;
+
+  @override
+  Widget build(BuildContext context) {
+    return TemaVisualApp(
+      predeterminado: ModoVisualCampo.claro,
+      flavor: Flavor.cliente,
+      almacen: almacenTema,
+      construir: (context, tema) => MaterialApp(
+        title: 'AgroYa',
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        locale: const Locale('es'),
+        debugShowCheckedModeBanner: false,
+        theme: tema.claro,
+        darkTheme: tema.oscuro,
+        themeMode: tema.modo,
+        // Los repositorios van por encima del `Navigator`: las rutas que se
+        // apilan (detalle, seguimiento) los heredan.
+        builder: (context, child) => BarrasSistemaCampo(
+          child: ProveedorBusDeCambios(
+            crearPuente: dependencias.crearPuenteSocket,
+            child: dependencias.proveer(child: child!),
+          ),
+        ),
+        // La puerta decide entre splash, presentación, acceso y navegación.
+        home: PuertaAccesoCliente(
+          notaAcceso: dependencias.notaAcceso,
+          sesionExpirada: dependencias.sesionExpirada,
+          bloqueo: dependencias.bloqueo,
+          dentro: (context) => ShellCliente(
+            conectividad: dependencias.conectividad,
+            bloqueo: dependencias.bloqueo,
+            alCerrarSesion: context.read<ArranqueCubit>().cerrarSesion,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Navegación raíz del cliente: Inicio, Propiedades, Solicitudes y Perfil. Barra
+/// inferior en teléfono y riel lateral en iPad (`NavegacionAdaptativaCampo`).
+/// «Publicar lote» no es un destino: es la acción principal del inicio y abre
+/// el flujo sobre la navegación.
+class ShellCliente extends StatefulWidget {
+  const ShellCliente({
+    this.conectividad,
+    this.alCerrarSesion,
+    this.bloqueo,
+    super.key,
+  });
+
+  /// Si está, el perfil ofrece activar el desbloqueo con huella o rostro.
+  final BloqueoBiometrico? bloqueo;
+
+  /// Estado de la red para el banner «Sin señal»; sin él, siempre hay red.
+  final ConectividadServicio? conectividad;
+
+  /// Cierra la sesión desde el perfil. Sin él, el perfil no ofrece la
+  /// acción.
+  final VoidCallback? alCerrarSesion;
+
+  @override
+  State<ShellCliente> createState() => _ShellClienteState();
+}
+
+class _ShellClienteState extends State<ShellCliente> {
+  int _indice = 0;
+  late final ConectividadServicio _conectividad =
+      widget.conectividad ?? ConectividadFalsa();
+
+  // El cubit del inicio vive con la navegación: volver a la pestaña Inicio
+  // no repite la carga.
+  late final InicioClienteCubit _inicio = InicioClienteCubit(
+    context.read<InicioClienteRepositorio>(),
+  )..cargar();
+
+  /// Solo la app real (con presentador de avisos y el puente de la sesión)
+  /// revisa avisos al frente; la demo y las pruebas no.
+  AlertasClienteCubit? _alertas;
+  StreamSubscription<void>? _bandejaCambio;
+  PuenteSocket? _socket;
+
+  /// El estado de la cuenta que dicta el servidor; se relee con
+  /// `cuenta.actualizada`. Sin repositorio (pruebas mínimas) no existe.
+  EstadoCuentaCubit? _estadoCuenta;
+
+  @override
+  void initState() {
+    super.initState();
+    // Esta navegación solo existe con sesión: acá se registra el token de
+    // push. No bloquea ni falla la entrada.
+    unawaited(context.read<RegistroPush?>()?.alIniciarSesion());
+    // Canal en vivo (si hay configuración): avisa cambios por el bus.
+    _socket = context.read<PuenteSocket?>();
+    final repoCuenta = context.read<EstadoCuentaRepositorio?>();
+    if (repoCuenta != null) {
+      final bus = context.read<BusDeCambios?>();
+      _estadoCuenta = EstadoCuentaCubit(
+        repoCuenta,
+        alActualizar: bus?.cuentaActualizada,
+        alVolverAPrimerPlano: bus?.alVolverAPrimerPlano,
+      )..cargar();
+    }
+    unawaited(_socket?.iniciar());
+    final avisos = context.read<AvisosDeLaCuenta?>();
+    final presentador = avisos?.presentador;
+    final puente = context.read<BusDeCambios?>();
+    if (avisos == null || presentador == null || puente == null) return;
+    // Llegaron avisos nuevos: la campana del inicio relee su insignia.
+    _bandejaCambio = puente.bandejaCambio.listen(
+      (_) => unawaited(_inicio.actualizar()),
+    );
+    _alertas = AlertasClienteCubit(
+      revisor: RevisorAvisos(
+        bandeja: avisos.bandeja,
+        presentador: presentador,
+        bus: puente,
+      ),
+      ofertas: context.read<OfertasRepositorio>(),
+      solicitudes: context.read<SolicitudesRepositorio>(),
+      bus: puente,
+    );
+  }
+
+  @override
+  void dispose() {
+    unawaited(_estadoCuenta?.close());
+    unawaited(_socket?.detener());
+    unawaited(_bandejaCambio?.cancel());
+    unawaited(_alertas?.close());
+    _inicio.close();
+    super.dispose();
+  }
+
+  /// Abre el flujo de publicación sobre la navegación. Tras la confirmación,
+  /// «Ver mi solicitud» lo cierra y abre el detalle (desde donde se ven las
+  /// ofertas) y «Volver al inicio» lo cierra sobre la pestaña Inicio.
+  Future<void> _publicarLote({Lote? lote}) async {
+    final navegador = Navigator.of(context);
+    final estado = _inicio.state;
+    final cuenta = estado is InicioClienteListo
+        ? estado.resumen.estadoCuenta
+        : EstadoCuentaCliente.aprobado;
+    final resultado = await navegador.push<_Publicada>(
+      MaterialPageRoute<_Publicada>(
+        fullscreenDialog: true,
+        builder: (_) =>
+            _PublicarLoteRuta(estadoCuenta: cuenta, loteInicial: lote),
+      ),
+    );
+    if (resultado == null || !mounted) return;
+    setState(() => _indice = 0);
+    unawaited(_inicio.actualizar());
+    if (!resultado.verDetalle) return;
+    unawaited(
+      navegador.push(
+        MaterialPageRoute<void>(
+          builder: (_) =>
+              SolicitudDetallePantalla(solicitudId: resultado.solicitud.id),
+        ),
+      ),
+    );
+  }
+
+  /// La vista de una propiedad sobre la navegación. «Publicar solicitud aquí»
+  /// abre el flujo de publicar con esa propiedad ya elegida.
+  void _verPropiedad(Lote lote) {
+    Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        builder: (_) => PropiedadDetallePantalla(
+          propiedadId: lote.id,
+          alPublicar: (p) => _publicarLote(lote: p.lote),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final navegacion = NavegacionAdaptativaCampo(
+      destinos: [
+        DestinoCampo(
+          icono: Icons.home_outlined,
+          iconoActivo: Icons.home_rounded,
+          etiqueta: t.navInicio,
+          // El inicio pinta su propia franja bajo la barra de estado.
+          bajoBarraEstado: true,
+        ),
+        DestinoCampo(
+          icono: Icons.location_on_outlined,
+          iconoActivo: Icons.location_on_rounded,
+          etiqueta: t.navLotes,
+          bajoBarraEstado: true,
+        ),
+        DestinoCampo(
+          icono: Icons.list_alt_outlined,
+          iconoActivo: Icons.list_alt_rounded,
+          etiqueta: t.navSolicitudes,
+          // La cabecera verde llega por detrás de la barra de estado.
+          bajoBarraEstado: true,
+        ),
+        DestinoCampo(
+          icono: Icons.person_outline_rounded,
+          iconoActivo: Icons.person_rounded,
+          etiqueta: t.navPerfil,
+          bajoBarraEstado: true,
+        ),
+      ],
+      indice: _indice,
+      onSeleccionar: (i) => setState(() => _indice = i),
+      cuerpo: ConBannerDeRed(
+        servicio: _conectividad,
+        child: switch (_indice) {
+          0 => BlocProvider.value(
+            value: _inicio,
+            child: InicioClientePantalla(
+              alSolicitar: _publicarLote,
+              alVerServicios: () => setState(() => _indice = 2),
+              alVerLotes: () => setState(() => _indice = 1),
+              alVerCampo: _verPropiedad,
+              alVerPerfil: () => setState(() => _indice = 3),
+              estadoCuenta: _estadoCuenta,
+            ),
+          ),
+          1 => PropiedadesPantalla(
+            alPublicar: (p) => _publicarLote(lote: p.lote),
+          ),
+          2 => HistorialPantalla(alPublicar: _publicarLote),
+          _ => CuentaPantalla(
+            alCerrarSesion: widget.alCerrarSesion,
+            bloqueo: widget.bloqueo,
+          ),
+        },
+      ),
+    );
+    final alertas = _alertas;
+    final avisosCuenta = context.read<AvisosDeLaCuenta?>();
+    return EscuchaToquesNotificacion(
+      control: avisosCuenta?.control,
+      fuentePush: avisosCuenta?.fuentePush,
+      bus: context.read<BusDeCambios?>(),
+      sonido: avisosCuenta == null ? null : SonidoDeAvisoAudio(),
+      alTocar: _abrirDestino,
+      child: alertas == null
+          ? navegacion
+          : AlertasClienteHost(
+              cubit: alertas,
+              alVerAviso: _abrirAviso,
+              alCalificar: _calificarTrabajo,
+              child: navegacion,
+            ),
+    );
+  }
+
+  /// «Calificar» del aviso: la página de calificar de ese trabajo.
+  void _calificarTrabajo(PorCalificar aviso) {
+    unawaited(abrirCalificarPorId(context, '${aviso.solicitudId}'));
+  }
+
+  /// Abre lo que dice el estado de la solicitud del aviso en vivo (no su
+  /// tipo): negociación, trabajo o detalle; un mensaje nuevo, el chat.
+  void _abrirAviso(Aviso aviso) {
+    unawaited(
+      abrirSolicitudPorEstado(
+        context,
+        aviso.recursoId,
+        estado: aviso.estado,
+        mensaje: aviso.tipo == 'mensaje_nuevo',
+      ),
+    );
+  }
+
+  /// Abre lo que dice la notificación tocada: la solicitud según su estado
+  /// (también para sus ofertas y mensajes) o el ticket de soporte.
+  void _abrirDestino(DestinoAviso destino) {
+    final Widget pantalla;
+    switch (destino.tipo) {
+      case 'solicitud' || 'oferta':
+        // Por el estado que tiene hoy la solicitud, no por el aviso.
+        unawaited(
+          abrirSolicitudPorEstado(
+            context,
+            destino.id,
+            estado: destino.estado,
+            mensaje: destino.esMensaje,
+          ),
+        );
+        return;
+      case 'ticket':
+        if (context.read<SoporteRepositorio?>() == null) return;
+        pantalla = TicketDetallePantalla(ticketId: destino.id);
+      default:
+        return;
+    }
+    unawaited(
+      Navigator.of(
+        context,
+      ).push(MaterialPageRoute<void>(builder: (_) => pantalla)),
+    );
+  }
+}
+
+/// Lo que devuelve el flujo de publicar: la solicitud y si la persona pidió
+/// verla («Ver mi solicitud») o volver al inicio.
+typedef _Publicada = ({Solicitud solicitud, bool verDetalle});
+
+/// El flujo de publicar como pantalla propia. La cabecera (con la flecha que
+/// cierra el flujo) y la confirmación a pantalla completa las pone el flujo.
+class _PublicarLoteRuta extends StatelessWidget {
+  const _PublicarLoteRuta({required this.estadoCuenta, this.loteInicial});
+
+  final EstadoCuentaCliente estadoCuenta;
+
+  /// La propiedad con la que se abre el flujo, si se viene de su vista.
+  final Lote? loteInicial;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: SolicitarPantalla(
+        estadoCuenta: estadoCuenta,
+        loteInicial: loteInicial,
+        alSolicitado: (solicitud) => Navigator.of(
+          context,
+        ).pop<_Publicada>((solicitud: solicitud, verDetalle: true)),
+        alVolverAlInicio: (solicitud) => Navigator.of(
+          context,
+        ).pop<_Publicada>((solicitud: solicitud, verDetalle: false)),
+      ),
+    );
+  }
+}

@@ -1,0 +1,26 @@
+# AgroYa (cliente)
+
+Una carpeta por función; cada una con `presentation/`, `domain/` y `data/` (ADR 0009 y 0033). Lo que usan las dos apps vive en `lib/nucleo/`; esta carpeta no importa de `operador/`.
+
+- `app/`: raíz de la app (`AppCliente`) y su navegación.
+- `di/`: composición de dependencias del cliente.
+- `demo/`: datos de demostración (`MODO_DEMO`).
+- `acceso/`: portada, ingreso, registro y puerta de entrada según el estado de la cuenta.
+- `inicio/`: inicio del cliente (la bandeja de avisos es la plantilla compartida de `nucleo/notificaciones/bandeja`).
+- `propiedades/`: propiedades del cliente, cada una un marcador en el mapa (sin contornos).
+- `cultivos/`: cultivos y grupos de cultivo.
+- `solicitar/`: publicar una solicitud con precio por hectárea, fotos del terreno y mapa.
+- `solicitudes/`: lista y estado de las solicitudes; `destino_cliente.dart` mapea el estado del servidor a la pantalla (comparador, seguimiento o detalle) y `abrir_solicitud.dart` abre la que corresponde. Las pantallas de una solicitud se recargan con el bus de cambios (sin sondeo).
+- `ofertas/`: comparador de ofertas, contraoferta, perfil del proveedor (las fotos del dron van en `TiraFotosCampo`, miniaturas con visor) y «Preguntar por este precio» (abre el chat con la oferta citada si el servidor dice «En conversación»).
+- `en_vivo/`: con la app al frente revisa los avisos cada 30 s (`RevisorEnPrimerPlano` y `RevisorAvisos` de `nucleo/`): alarma de pantalla completa si un operador acepta, banner con «Ver» para una oferta o contraoferta, y refresco del comparador abierto por `BusDeCambios` y `MarcaPantallaAbierta`.
+- `seguimiento/`: «Trabajo en marcha», rescindir y «Trabajo terminado»; desde un trabajo terminado abre el reclamo.
+- `calificar/`: calificar al proveedor tras terminar o rescindir; al pasar el trabajo a terminado (por aviso o con la pantalla abierta) y si el servidor deja calificar, el seguimiento la abre sola una vez.
+- Reclamos (abrir, estado, conversación y retirar): viven en `lib/nucleo/reclamos/` porque los usan las dos apps; `di/dependencias_cliente.dart` registra `ReclamosRepositorio`. No es el ticket de soporte (`lib/nucleo/soporte/`).
+- `chat/`: conversación con el operador; los mensajes nuevos llegan en vivo por el socket (`mensaje.nuevo`, `PuenteSocket.seguirConversacion`) y, sin socket, por el bus de cambios.
+- `contactos/`: contacto del operador tras la adjudicación.
+- `problema/`: reportar un problema o a la otra parte.
+- `cuenta/`: perfil y datos de la cuenta; «Mis datos» (`mis_datos_pantalla.dart`) muestra en solo lectura lo que el servidor entrega (`/api/auth/sesion` y `/api/clientes/mi`), siempre abre aunque la cuenta no esté aprobada y ofrece «Editar perfil» solo si el servidor lo permite.
+- `verificacion/`: verificación de identidad (selfie y documento con la cámara, estado y siguiente paso del servidor); reutiliza la captura, los permisos y la vista previa de `nucleo/`.
+- `comun/`: piezas de interfaz compartidas entre funciones del cliente.
+- `red/`: cliente HTTP del cliente y mapeos del contrato de API.
+- Canal en vivo: `PuenteSocket` (`nucleo/envivo/`) se inicia al entrar al shell con sesión y se detiene al salir; cada `solicitud.cambio` llega al `BusDeCambios`; `avisos.retirados` hace releer la bandeja y descarta las alertas en cola de esa solicitud. Se configura con `REVERB_APP_KEY`, `REVERB_HOST`, `REVERB_PORT` y `REVERB_SCHEME`; sin clave queda apagado y sigue la consulta de avisos (de 30 s, espaciada a 120 s con el socket conectado). `RevisorEnPrimerPlano` reconecta al volver a primer plano.

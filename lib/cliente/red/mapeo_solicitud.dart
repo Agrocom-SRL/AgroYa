@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:decimal/decimal.dart';
 
 import '../../nucleo/marketplace/dominio/dominio.dart';
+import '../../nucleo/marketplace/dominio/estado_cola_oferta.dart';
 import '../../nucleo/ubicacion/domain/catalogo_ubicaciones.dart';
 import '../ofertas/domain/comparador_ofertas.dart';
 import '../ofertas/domain/oferta_recibida.dart';
@@ -139,7 +140,6 @@ abstract final class MapeoSolicitud {
     required String uuidCliente,
     required Lote lote,
     TipoTerreno? limpieza,
-    Decimal? distanciaKm,
     String? accesos,
   }) {
     final referencias = accesos?.trim();
@@ -152,15 +152,12 @@ abstract final class MapeoSolicitud {
       if (referencias != null && referencias.isNotEmpty)
         'referencias_acceso': referencias,
       if (limpieza != null) 'limpieza': MapeoCatalogo.limpieza(limpieza),
-      if (distanciaKm != null)
-        'distancia_hacienda_km': MapeoCatalogo.distancia(distanciaKm),
-      // Dónde queda: códigos del catálogo y texto libre. Municipio y
-      // comunidad viajan siempre (vacíos como `null`) para que al corregir
-      // un terreno se pueda borrarlos.
+      // Dónde queda: códigos del catálogo y texto libre. El municipio
+      // viaja siempre (vacío como `null`) para que al corregir un terreno
+      // se pueda borrarlo.
       'departamento_codigo': ?lote.lugar.departamentoCodigo,
       'provincia_codigo': ?lote.lugar.provinciaCodigo,
       'municipio': _vacioANulo(lote.lugar.municipio),
-      'comunidad': _vacioANulo(lote.lugar.comunidad),
     };
   }
 
@@ -198,7 +195,6 @@ abstract final class MapeoSolicitud {
         departamentoCodigo: _texto(terreno['departamento_codigo']),
         provinciaCodigo: _texto(terreno['provincia_codigo']),
         municipio: _texto(terreno['municipio']),
-        comunidad: _texto(terreno['comunidad']),
       ),
     );
   }
@@ -317,6 +313,52 @@ abstract final class MapeoSolicitud {
       rescindidaPor: RescindidaPor.desdeApi(j['rescindida_por'] as String?),
       motivoRescision: _texto(j['motivo_rescision']),
       rescindidaEn: fecha(j['rescindida_en']),
+      calificacion: calificacion(j['calificacion']),
+      acciones: acciones(j['acciones']),
+      republicadaDeId: _id(j['republicada_de_id']),
+      republicadaEnId: _id(j['republicada_en_id']),
+      tipoInsumo: _texto(j['tipo_insumo']),
+      productos: [
+        if (j['productos'] case final List l)
+          for (final c in l)
+            if (c is String) c,
+      ],
+      numeroAplicaciones: j['numero_aplicaciones'] is int
+          ? j['numero_aplicaciones'] as int
+          : null,
+      aportaProducto: _texto(j['aporta_producto']) ?? 'cliente',
+      urgente: j['urgente'] == true,
+      fechaLimite: dia(j['fecha_limite']),
+      motivoUrgencia: _texto(j['motivo_urgencia']),
+      limpieza: _texto(j['limpieza']),
+    );
+  }
+
+  /// El bloque `acciones` del servidor. Ausente o mal formado: no se ofrece
+  /// ninguna acción (la app no la deduce del estado).
+  static AccionesSolicitud acciones(Object? bloque) {
+    if (bloque is! Map) return AccionesSolicitud.ninguna;
+    return AccionesSolicitud(
+      puedeRepublicar: bloque['puede_republicar'] == true,
+      puedeEditar: bloque['puede_editar'] == true,
+      camposEditables: {
+        if (bloque['campos_editables'] case final List l)
+          for (final c in l)
+            if (c is String) c,
+      },
+    );
+  }
+
+  static String? _id(Object? valor) => valor == null ? null : '$valor';
+
+  /// El bloque `calificacion` del servidor. Ausente o mal formado: no se
+  /// ofrece calificar (la app no lo deduce del estado).
+  static CalificacionDeSolicitud calificacion(Object? bloque) {
+    if (bloque is! Map) return CalificacionDeSolicitud.ninguna;
+    return CalificacionDeSolicitud(
+      puedeCalificar: bloque['puede_calificar'] == true,
+      venceEn: fecha(bloque['vence_en']),
+      yaCalifico: bloque['ya_califico'] == true,
     );
   }
 
@@ -341,7 +383,14 @@ abstract final class MapeoSolicitud {
         final url = f['url'] ?? f['archivo'];
         if (url is! String) continue;
         fotos.add(
-          FotoDron(id: '${f['id']}', ruta: url, tipo: f['tipo'] as String?),
+          FotoDron(
+            id: '${f['id']}',
+            ruta: url,
+            tipo: f['tipo'] as String?,
+            rutaMiniatura: f['url_miniatura'] is String
+                ? f['url_miniatura'] as String
+                : null,
+          ),
         );
       }
     }
@@ -371,9 +420,14 @@ abstract final class MapeoSolicitud {
       estado: EstadoOferta.desdeApi(j['estado'] as String?),
       esDefinitiva: j['es_definitiva'] == true,
       aceptaPropuesta: j['tipo'] == 'acepta_propuesta',
+      puedeConversar:
+          j['negociacion'] is Map &&
+          (EstadoColaOferta.deCodigo(
+                (j['negociacion'] as Map)['estado'] as String?,
+              )?.permiteConversar ??
+              false),
       nota: j['nota'] as String?,
       justificacionPrecio: j['justificacion_precio'] as String?,
-      distanciaKm: decimalOpcional(j['distancia_km']),
       venceEn: fecha(j['vence_en']),
       creadaEn: fecha(j['creada_en']),
       ronda: historial,

@@ -1,10 +1,10 @@
 # ADR 0004 — Configuración de entorno con `--dart-define-from-file`
 
-**Estado:** Aceptada · **Serie:** ADR propios de `agrocom-field` (ver nota de numeración en ADR 0001).
+**Estado:** Aceptada · **Serie:** ADR propios de `AgroYa` (ver nota de numeración en ADR 0001).
 
 ## Contexto
 
-`docs/api/openapi.yaml` de `agrocom-api` declara `servers.url: /` — una URL relativa; la URL base real la define el entorno que consume el contrato, no el spec. Esta app se instala como tres APK distintos (cliente, operador, auxiliar) y corre contra al menos tres entornos (local de desarrollo, staging, producción), sin conectividad garantizada en el lote para operador y auxiliar (`CLAUDE.md`). Hace falta decidir, antes del primer `ApiClient` (ADR 0001 de este repo), cómo se inyecta esa URL base sin hardcodearla en el código ni acoplarla a un flavor.
+`docs/api/openapi.yaml` de `agroya-web` declara `servers.url: /` — una URL relativa; la URL base real la define el entorno que consume el contrato, no el spec. Esta app se instala como tres APK distintos (cliente, operador, auxiliar) y corre contra al menos tres entornos (local de desarrollo, staging, producción), sin conectividad garantizada en el lote para operador y auxiliar (`CLAUDE.md`). Hace falta decidir, antes del primer `ApiClient` (ADR 0001 de este repo), cómo se inyecta esa URL base sin hardcodearla en el código ni acoplarla a un flavor.
 
 ## Decisión
 

@@ -22,6 +22,36 @@ class CuentaSeguridadRed implements CuentaSeguridadRepositorio {
   final DateTime Function() _ahora;
 
   @override
+  Future<List<CanalCodigo>> metodosDeRecuperacion() async {
+    try {
+      final r = await _api.get('/api/auth/recuperar/metodos');
+      final datos = r.data;
+      return metodosDe(datos is Map ? datos['metodos'] : null);
+    } on ApiExcepcionServidor catch (e) {
+      // Un servidor desplegado sin la ruta solo sabe enviar por correo.
+      if (e.codigo == 404) return const [CanalCodigo.correo];
+      throw traducirFalla(e);
+    } on ApiExcepcionRed {
+      throw const CuentaSinConexion();
+    } on ApiExcepcionDesconocida {
+      throw const CuentaErrorDesconocido();
+    }
+  }
+
+  /// Canales conocidos de la respuesta, en el orden del servidor y sin
+  /// repetir; un valor que esta versión no conoce se ignora.
+  static List<CanalCodigo> metodosDe(Object? json) {
+    final canales = <CanalCodigo>[];
+    if (json is List) {
+      for (final m in json) {
+        final canal = CanalCodigo.deCodigo(m);
+        if (canal != null && !canales.contains(canal)) canales.add(canal);
+      }
+    }
+    return canales;
+  }
+
+  @override
   Future<void> pedirRecuperacion({
     required String identificador,
     required AppCuenta app,
@@ -105,6 +135,63 @@ class CuentaSeguridadRed implements CuentaSeguridadRepositorio {
         '/api/cuenta/telefono/verificacion/confirmar',
         data: {'codigo': codigo.trim()},
       ),
+    );
+  }
+
+  @override
+  Future<VerificacionIniciada> iniciarVerificacionRegistro(
+    String telefono,
+  ) async => _iniciada(
+    await _llamar(
+      () => _api.post(
+        '/api/registro/telefono',
+        data: {'telefono': telefono.trim()},
+      ),
+    ),
+  );
+
+  @override
+  Future<ConsultaVerificacion> consultarVerificacionRegistro(String id) =>
+      _consultar('/api/registro/telefono/$id');
+
+  @override
+  Future<VerificacionIniciada> iniciarVerificacionCuenta() async => _iniciada(
+    await _llamar(
+      () => _api.post('/api/cuenta/telefono/verificacion/whatsapp'),
+    ),
+  );
+
+  @override
+  Future<ConsultaVerificacion> consultarVerificacionCuenta(String id) =>
+      _consultar('/api/cuenta/telefono/verificacion/whatsapp/$id');
+
+  Future<ConsultaVerificacion> _consultar(String ruta) async {
+    final Map<String, dynamic> c;
+    try {
+      c = await _llamar(() => _api.get(ruta));
+    } on CuentaVerificacionInexistente {
+      return const ConsultaVerificacion(EstadoVerificacion.vencida);
+    }
+    final token = c['token_de_verificacion'];
+    return ConsultaVerificacion(switch (c['estado']) {
+      'verificada' => EstadoVerificacion.verificada,
+      'vencida' => EstadoVerificacion.vencida,
+      _ => EstadoVerificacion.pendiente,
+    }, token: token is String && token.isNotEmpty ? token : null);
+  }
+
+  static VerificacionIniciada _iniciada(Map<String, dynamic> c) {
+    final expira = DateTime.tryParse('${c['expira_en']}');
+    if (c['verificacion_id'] == null || c['codigo'] == null || expira == null) {
+      throw const CuentaErrorDesconocido();
+    }
+    return VerificacionIniciada(
+      verificacionId: '${c['verificacion_id']}',
+      codigo: '${c['codigo']}',
+      texto: '${c['texto'] ?? ''}',
+      enlaceWhatsapp: '${c['enlace_whatsapp'] ?? ''}',
+      numeroEmpresa: '${c['numero_empresa'] ?? ''}',
+      expiraEn: expira,
     );
   }
 
@@ -242,6 +329,8 @@ class CuentaSeguridadRed implements CuentaSeguridadRepositorio {
     switch (e.codigo) {
       case 401:
         return const CuentaSesionVencida();
+      case 404:
+        return const CuentaVerificacionInexistente();
       case 403 when codigo == 'cuenta_en_eliminacion':
         return const CuentaEnEliminacion();
       case 409 when codigo == 'telefono_ya_verificado':
