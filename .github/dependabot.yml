@@ -13,6 +13,12 @@ updates:
       # de Flutter; se reabre cuando el SDK lo admita.
       - dependency-name: freezed
         update-types: ["version-update:semver-major"]
+      # bloc 9.2.3, flutter_bloc 9.1.3 y bloc_test 10.0.2 exigen Dart 3.14 y
+      # Flutter 3.50, y el repo está en un SDK anterior; se quita este ignore
+      # cuando se suba Flutter.
+      - dependency-name: bloc
+      - dependency-name: flutter_bloc
+      - dependency-name: bloc_test
   - package-ecosystem: gradle
     directory: /android
     target-branch: develop
