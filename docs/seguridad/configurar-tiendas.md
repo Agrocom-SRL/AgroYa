@@ -12,13 +12,13 @@ Reglas para todo lo que sigue:
 
 Las dos apps usan la **misma clave de subida**; Google guarda la clave de firma de cada app (Play App Signing).
 
-1. **La clave ya existe**: es la clave de subida de Agrocom, alias `upload`, la misma que usa Qr-access. Hoy está **solo** en `/Users/miguel/Documents/agrocom-upload.jks`. El alias no cambia.
+1. **La clave ya existe**: es la clave de subida de Agrocom, alias `upload`, la misma que usa Qr-access. Hoy está **solo** en `/Users/miguel/Documents/Play Store/agrocom-upload.jks` (la carpeta `Play Store` junta las credenciales de Android y tiene un README). El alias no cambia.
 2. **Respaldo cifrado fuera de la Mac (pendiente y urgente).** Guarda una copia del `.jks` en un gestor de contraseñas (como archivo adjunto) o cifrada en un almacenamiento externo, por ejemplo:
 
    ```bash
-   age -p -o agrocom-upload.jks.age /Users/miguel/Documents/agrocom-upload.jks
+   age -p -o agrocom-upload.jks.age "/Users/miguel/Documents/Play Store/agrocom-upload.jks"
    # o bien
-   gpg --symmetric --cipher-algo AES256 /Users/miguel/Documents/agrocom-upload.jks
+   gpg --symmetric --cipher-algo AES256 "/Users/miguel/Documents/Play Store/agrocom-upload.jks"
    ```
 
    La contraseña del almacén y la de la clave van en el gestor de contraseñas, nunca junto al archivo cifrado.
@@ -40,7 +40,7 @@ Las dos apps usan la **misma clave de subida**; Google guarda la clave de firma 
    Para comprobar las huellas de un keystore (pide la contraseña por la terminal; nunca la pongas en la línea de comandos):
 
    ```bash
-   keytool -list -v -keystore /Users/miguel/Documents/agrocom-upload.jks -alias upload
+   keytool -list -v -keystore "/Users/miguel/Documents/Play Store/agrocom-upload.jks" -alias upload
    keytool -list -v -keystore ~/.android/debug.keystore -alias androiddebugkey
    ```
 
