@@ -46,7 +46,7 @@ Las dos apps usan la **misma clave de subida**; Google guarda la clave de firma 
 
    Las huellas son públicas; las contraseñas no se documentan en ningún lado.
 
-   Las huellas de la clave de subida (SHA-1 `42:DF:1A:1D:D7:6A:F7:C2:3F:39:B1:CE:0D:40:66:E7:79:A1:08:94` y el SHA-256 de arriba) van en las dos apps Android de Firebase (`cliente` y `operador`) y en la restricción de la clave de Maps de Android (`claves-google-maps.md`). Después de la primera subida a Play se agrega también, en los mismos dos lugares, el SHA-1 de la clave de firma de apps de Play.
+   Las huellas de la clave de subida (SHA-1 `42:DF:1A:1D:D7:6A:F7:C2:3F:39:B1:CE:0D:40:66:E7:79:A1:08:94` y el SHA-256 de arriba) van en las dos apps Android de Firebase (`cliente` y `operador`) y en la restricción de la clave de Maps de Android (`claves-google-maps.md`). Después de la primera subida a Play se agrega también, en los mismos dos lugares, el SHA-1 de la clave de firma de apps de Play (distinta por app). Las huellas SHA-1 y SHA-256 de la clave de debug también van en las dos apps Android de Firebase (nunca en la clave de Maps de producción). Resumen en [`release-ci.md` § 6](../tiendas/release-ci.md#6-checklist-pre-release-y-trampas-conocidas-2026-12-11), trampa 6.
 
 ## 2. Play: cuentas de servicio con permisos mínimos
 
@@ -62,7 +62,8 @@ Dos cuentas de servicio, una por environment:
 3. En cada cuenta, **Keys → Add key → JSON**. Descarga el archivo y guárdalo cifrado; borra la copia suelta después de cargarlo.
 4. En **Play Console → Users and permissions → Invite new users**, invita el correo de cada cuenta con **App permissions** (no *Account permissions*): agrega solo las dos apps y marca solo los permisos de la tabla.
 5. Carga cada JSON en su environment con el nombre `PLAY_SERVICE_ACCOUNT_JSON_BASE64` (mismo nombre, valores distintos).
-6. Recomendado: una política de organización de Google Cloud que bloquee nuevas claves en otras cuentas (`iam.disableServiceAccountKeyCreation` con excepción para este proyecto).
+6. **Primera subida a mano.** La API de Play no acepta una app sin ninguna versión: el primer AAB de cada app (`cliente` y `operador`) se sube a mano en Play Console (por ejemplo, a la pista interna); desde el segundo lo sube `release.yml` ([`release-ci.md` § 6](../tiendas/release-ci.md#6-checklist-pre-release-y-trampas-conocidas-2026-12-11), trampa 4).
+7. Recomendado: una política de organización de Google Cloud que bloquee nuevas claves en otras cuentas (`iam.disableServiceAccountKeyCreation` con excepción para este proyecto).
 
 ## 3. Apple: certificado, App IDs y perfiles
 
@@ -71,6 +72,7 @@ Dos cuentas de servicio, una por environment:
 3. **Clave APNs para Firebase.** *Keys → +*, marca *Apple Push Notifications service*, descarga el `.p8` y súbelo a Firebase (*Project settings → Cloud Messaging → Apple app configuration*) para las dos apps iOS. Esta clave no la usa el pipeline.
 4. **Perfiles App Store.** *Profiles → + → App Store Connect*: uno por App ID, con el certificado del punto 1. Nombres: `AgroYa cliente App Store` y `AgroYa operador App Store`. Descarga los `.mobileprovision`. El workflow comprueba que cada perfil sea del equipo, del bundle id correcto, sin dispositivos y con `aps-environment=production`.
 5. **Team ID**: *Membership details* de la cuenta (10 caracteres).
+6. **Crear las dos apps en App Store Connect** (*Apps → + → New App*, con los bundle ids del punto 2) antes del primer `release.yml`: la API no acepta builds de una app que no existe allí.
 
 `ios/Runner/Runner.entitlements` (`aps-environment=production`) se enlaza en `Release-cliente` y `Release-operador` desde `ios/Flutter/Release-*.xcconfig`; por eso el perfil tiene que incluir Push.
 
@@ -127,6 +129,8 @@ El alias no es secreto: la protección es el keystore y sus contraseñas. Si fue
 | Secret | Contenido |
 |---|---|
 | `PLAY_SERVICE_ACCOUNT_JSON_BASE64` | JSON de `agroya-play-produccion` en base64 |
+
+Se cargan leyendo del archivo, nunca pegando valores en el chat: `gh secret set NOMBRE -R Agrocom-SRL/AgroYa --env tiendas < archivo` (o `--env tiendas-produccion`).
 
 Ningún secret se crea a nivel de repositorio. Si alguno existe en **Settings → Secrets and variables → Actions → Repository secrets**, bórralo.
 
