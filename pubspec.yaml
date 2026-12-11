@@ -7,7 +7,7 @@ environment:
   sdk: ^3.11.1
 
 dependencies:
-  bloc: ^9.2.1
+  bloc: ^9.2.3
   chat_bubbles: ^1.10.1
   cached_network_image: ^4.0.7
   connectivity_plus: ^7.3.1
