@@ -56,3 +56,36 @@ Environment `tiendas-produccion`: `PLAY_SERVICE_ACCOUNT_JSON_BASE64` (otra cuent
 ## 5. Permisos del manifest fusionado de release (2026-12-10)
 
 Tareas `:app:processClienteReleaseMainManifest` y `:app:processOperadorReleaseMainManifest` (no requieren firma). Permisos finales, iguales en los dos flavors salvo el propio de cada paquete: `ACCESS_COARSE_LOCATION`, `ACCESS_FINE_LOCATION`, `ACCESS_NETWORK_STATE`, `CAMERA`, `INTERNET`, `POST_NOTIFICATIONS`, `USE_BIOMETRIC`, `USE_FINGERPRINT`, `VIBRATE`, `WAKE_LOCK`, `com.google.android.c2dm.permission.RECEIVE` y `<paquete>.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`. No aparecen `AD_ID`, `FOREGROUND_SERVICE*`, `ACCESS_BACKGROUND_LOCATION`, `QUERY_ALL_PACKAGES` ni `READ/WRITE_EXTERNAL_STORAGE` (solo un comentario del manifest nombra los dos primeros). Las `<queries>` son acotadas (`PROCESS_TEXT`, `VIEW https`, Google Maps).
+
+## 6. Checklist pre-release y trampas conocidas (2026-12-11)
+
+Lecciones del release del 2026-12-11. Se revisan antes de abrir el PR `develop` → `master` y antes de lanzar `release.yml`.
+
+### Checklist pre-release
+
+- [ ] El PR de release tiene checks; si está `BLOCKED` sin ninguno, trampa 1.
+- [ ] El PR de release no sale `CONFLICTING`; si sale, trampa 2 (nunca se edita `master`).
+- [ ] El tag lo crea el dueño con la cuenta admin (trampa 3).
+- [ ] Primera subida de cada app hecha a mano en Play y app creada en App Store Connect (trampa 4).
+- [ ] Secrets cargados en el environment correcto, desde archivo (trampa 5).
+- [ ] Huellas en Firebase y Maps al día, incluida la de la clave de firma de Play tras la primera subida (trampa 6).
+- [ ] Si el release trae un bump de toolchain (Kotlin, AGP, Gradle, Xcode), se corrieron los builds a mano (trampa 7).
+
+### Trampas conocidas
+
+1. **PR de release `BLOCKED` sin ningún check.** El PR `develop` → `master` tiene como head `develop`. Cuando el auto-merge fusiona otro PR en `develop`, ese push lo hace el `GITHUB_TOKEN` (`.github/workflows/auto-merge.yml`: `GH_TOKEN: ${{ github.token }}` y `gh pr merge $MERGE_STRATEGY $DELETE_FLAG --match-head-commit "$SHA" "$PR_URL"`), y GitHub no dispara workflows por pushes hechos con el `GITHUB_TOKEN`. El PR queda con el head nuevo, sin checks y bloqueado. Remedio: `gh pr close N && gh pr reopen N` (el `reopened` sí dispara el CI).
+2. **`master` y `develop` sin historia común.** El auto-merge fusiona hacia `master` con `--merge` para conservar la cadena (comentario en `auto-merge.yml`), pero un release fusionado a `master` por squash (a mano, desde la web) deja las dos ramas sin ancestro común: el siguiente PR de release sale `CONFLICTING` aunque `master` no tenga nada propio. Procedimiento:
+   1. Comprobar que el árbol de `master` es idéntico al de algún commit de `develop`:
+
+      ```bash
+      git fetch origin
+      git log --format='%H %T' origin/develop | grep "$(git rev-parse 'origin/master^{tree}')"
+      ```
+
+   2. **Si aparece**, `master` no tiene nada propio: desde `develop`, en una rama `release/vX.Y.Z`, `git merge -s ours origin/master` (registra la historia de `master` sin tomar nada de su contenido), push, y abrir el PR de release **desde esa rama** hacia `master`.
+   3. **Si no aparece**, `master` tiene un hotfix: se integra primero a `develop` (PR a `develop`) y se vuelve a empezar.
+3. **Tags `vX.Y.Z` protegidos.** El ruleset `tags-de-version` (§2 y [`configurar-tiendas.md` § 6](../seguridad/configurar-tiendas.md#6-environments-política-de-tags-y-ruleset)) solo deja crear o borrar tags `v*` al rol admin. La cuenta `Angello-27` no es admin; la admin es `agrocom-developer` (`gh auth switch -u agrocom-developer`). Los agentes no pueden crear ni borrar tags (los bloquean el hook y el clasificador): el comando lo ejecuta el dueño.
+4. **Primera subida a las tiendas.** La API de Play no acepta una app sin ninguna versión: la primera subida de cada app (`cliente` y `operador`) se hace a mano en Play Console; desde la segunda, `release.yml`. En Apple, la app tiene que existir en App Store Connect antes de que la API acepte builds.
+5. **Secrets solo en environments.** `tiendas` (los usa `release.yml`) y `tiendas-produccion` (`promover-produccion.yml`); ninguno a nivel de repositorio. Se cargan leyendo del archivo, nunca pegando valores en el chat: `gh secret set NOMBRE -R Agrocom-SRL/AgroYa --env tiendas < archivo` (los binarios en base64, [`configurar-tiendas.md` § 5](../seguridad/configurar-tiendas.md#5-secrets-de-los-environments)).
+6. **Huellas.** Las de la clave de subida y la de debug (SHA-1 y SHA-256) van en las dos apps Android de Firebase; la SHA-1 de la clave de subida, en la restricción de la clave de Maps. Tras la primera subida se agrega la de la clave de firma de Play, que es distinta por app ([`configurar-tiendas.md` § 1](../seguridad/configurar-tiendas.md#1-android-clave-de-subida-y-play-app-signing), punto 5).
+7. **Dependabot y toolchain.** Dependabot puede proponer versiones que exigen un Dart/Flutter más nuevo que el fijado en `.fvmrc` (`bloc` 9.2.3, `flutter_bloc` 9.1.3 y `bloc_test` 10.0.2 exigen Dart `^3.14`): esos PR se cierran. Los builds de Android e iOS no corren en los PR (solo `workflow_dispatch` con `builds=true`, `ci.yml`), así que un bump de toolchain (Kotlin, AGP, Gradle) se verifica con `gh workflow run ci.yml --ref develop -f builds=true` antes del release.
