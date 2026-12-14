@@ -2772,5 +2772,86 @@
   "@versionesSemantica": {"placeholders": {"documento": {"type": "String"}, "estado": {"type": "String"}}},
   "versionesAbrir": "Ver versiones de tus documentos",
   "versionesMotivo": "Motivo: {motivo}",
-  "@versionesMotivo": {"placeholders": {"motivo": {"type": "String"}}}
+  "@versionesMotivo": {"placeholders": {"motivo": {"type": "String"}}},
+
+  "registroCelularNombreTitulo": "¿Cómo te llamas?",
+  "@registroCelularNombreTitulo": {"description": "Título de la pantalla 1 del registro."},
+
+  "registroCelularNombreApoyo": "Lo usamos para tu cuenta. Por ahora solo se guarda en este teléfono.",
+  "@registroCelularNombreApoyo": {"description": "Texto de apoyo de la pantalla del nombre: explica por qué se pide y dónde queda hasta crear la cuenta."},
+
+  "registroCelularNombreEtiqueta": "Nombre",
+  "@registroCelularNombreEtiqueta": {"description": "Etiqueta del campo de nombre del registro."},
+
+  "registroCelularApellidoEtiqueta": "Apellido",
+  "@registroCelularApellidoEtiqueta": {"description": "Etiqueta del campo de apellido del registro."},
+
+  "registroCelularNombreVacio": "Escribe tu nombre.",
+  "@registroCelularNombreVacio": {"description": "Error bajo el campo de nombre cuando está vacío."},
+
+  "registroCelularApellidoVacio": "Escribe tu apellido.",
+  "@registroCelularApellidoVacio": {"description": "Error bajo el campo de apellido cuando está vacío."},
+
+  "registroCelularDemasiadoLargo": "Es muy largo. Usa {maximo} caracteres o menos.",
+  "@registroCelularDemasiadoLargo": {"description": "Error bajo el campo de nombre o apellido que pasa el máximo de 80 caracteres.", "placeholders": {"maximo": {"type": "int"}}},
+
+  "registroCelularTitulo": "¿Cuál es tu celular?",
+  "@registroCelularTitulo": {"description": "Título de la pantalla 2 del registro (celular)."},
+
+  "registroCelularApoyo": "Te enviaremos un código por WhatsApp.",
+  "@registroCelularApoyo": {"description": "Texto de apoyo de la pantalla del celular."},
+
+  "registroCelularEtiqueta": "Celular",
+  "@registroCelularEtiqueta": {"description": "Etiqueta del campo de celular del registro."},
+
+  "registroCelularPrefijo": "+591",
+  "@registroCelularPrefijo": {"description": "Prefijo de Bolivia que se muestra antes del campo de celular."},
+
+  "registroCelularAyuda": "Escribe los 8 dígitos. Para otro país, empieza con + y el código del país.",
+  "@registroCelularAyuda": {"description": "Ayuda bajo el campo de celular: cómo escribir un número de otro país."},
+
+  "registroCelularVacio": "Escribe tu número de celular.",
+  "@registroCelularVacio": {"description": "Error bajo el campo de celular cuando está vacío."},
+
+  "registroCelularNoValido": "Revisa el número: escribe los 8 dígitos o empieza con + y el código del país.",
+  "@registroCelularNoValido": {"description": "Error bajo el campo de celular cuando el servidor dice que el número no es válido."},
+
+  "registroCelularEnviarCodigo": "Enviar código",
+  "@registroCelularEnviarCodigo": {"description": "Botón principal de la pantalla del celular: pide el envío del código."},
+
+  "codigoCelularApoyo": "Enviamos un código de 6 dígitos por WhatsApp al {telefono}.",
+  "@codigoCelularApoyo": {"description": "Texto de apoyo de «Escribe el código»; el número va como placeholder.", "placeholders": {"telefono": {"type": "String"}}},
+
+  "codigoCelularCampoSemantica": "Código de 6 dígitos",
+  "@codigoCelularCampoSemantica": {"description": "Etiqueta semántica (lector de pantalla) del campo de los 6 dígitos."},
+
+  "codigoCelularEnviarOtro": "Enviar otro código",
+  "@codigoCelularEnviarOtro": {"description": "Botón para pedir un código nuevo; se habilita cuando lo indica el servidor."},
+
+  "codigoCelularReenvioEn": "Podrás pedir otro código en {segundos, plural, =1{1 segundo} other{{segundos} segundos}}",
+  "@codigoCelularReenvioEn": {"description": "Cuenta regresiva del reenvío; los segundos los entrega el servidor.", "placeholders": {"segundos": {"type": "int"}}},
+
+  "codigoCelularCambiarNumero": "Cambiar número",
+  "@codigoCelularCambiarNumero": {"description": "Acción siempre visible para volver al paso del celular sin perder el nombre."},
+
+  "codigoCelularEnviando": "Enviando código…",
+  "@codigoCelularEnviando": {"description": "Estado de carga al pedir el envío del código."},
+
+  "codigoCelularVerificando": "Verificando tu código…",
+  "@codigoCelularVerificando": {"description": "Estado de carga al verificar el código."},
+
+  "codigoCelularDemasiadosMinutos": "Demasiados intentos. Podrás volver a intentarlo en {minutos, plural, =1{1 minuto} other{{minutos} minutos}}.",
+  "@codigoCelularDemasiadosMinutos": {"description": "Error 429 cuando la espera se expresa en minutos (Retry-After).", "placeholders": {"minutos": {"type": "int"}}},
+
+  "codigoCelularDemasiadosSegundos": "Demasiados intentos. Podrás volver a intentarlo en {segundos, plural, =1{1 segundo} other{{segundos} segundos}}.",
+  "@codigoCelularDemasiadosSegundos": {"description": "Error 429 cuando la espera se expresa en segundos (Retry-After).", "placeholders": {"segundos": {"type": "int"}}},
+
+  "codigoCelularCanalNoDisponible": "WhatsApp no está disponible por ahora; no es un problema de tu cuenta.",
+  "@codigoCelularCanalNoDisponible": {"description": "Error 503 canal_no_disponible. Va con «Reintentar» y, si el servidor ofrece otro canal, esa opción."},
+
+  "codigoCelularAyudaIos": "Toca «Copiar código» en WhatsApp y pégalo aquí.",
+  "@codigoCelularAyudaIos": {"description": "Ayuda en iOS para pegar el código copiado desde WhatsApp."},
+
+  "codigoCelularVence": "El código vence en {tiempo}.",
+  "@codigoCelularVence": {"description": "Aviso de vencimiento; el tiempo restante lo formatea la pantalla.", "placeholders": {"tiempo": {"type": "String"}}}
 }
