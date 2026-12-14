@@ -52,6 +52,7 @@ class _CodigoCelularVistaState extends State<CodigoCelularVista> {
   Timer? _reloj;
   bool _avisado = false;
   bool _huboCuenta = false;
+  bool _esperaAnunciada = false;
 
   DateTime _ahora() => (widget.ahora ?? DateTime.now)();
 
@@ -121,6 +122,9 @@ class _CodigoCelularVistaState extends State<CodigoCelularVista> {
       builder: (context, estado) {
         final l10n = AppLocalizations.of(context);
         _huboCuenta = _hayCuenta(estado);
+        if (estado.fase != FaseCodigoCelular.esperaPorIntentos) {
+          _esperaAnunciada = false;
+        }
         final editable = estado.fase == FaseCodigoCelular.esperandoCodigo;
         return Column(
           mainAxisSize: MainAxisSize.min,
@@ -173,13 +177,11 @@ class _CodigoCelularVistaState extends State<CodigoCelularVista> {
               ),
             ],
             const SizedBox(height: EspaciadoCampo.l),
-            AnimatedSize(
-              duration: MovimientoCampo.duracion(
-                context,
-                MovimientoCampo.rapida,
-              ),
-              alignment: Alignment.topCenter,
-              child: AnimatedSwitcher(
+            // Con «reducir movimiento» no hay animación de tamaño: un
+            // `AnimatedSize` de duración cero re-ensucia su propio layout.
+            _conTamanoAnimado(
+              context,
+              AnimatedSwitcher(
                 duration: MovimientoCampo.duracion(
                   context,
                   MovimientoCampo.media,
@@ -238,6 +240,10 @@ class _CodigoCelularVistaState extends State<CodigoCelularVista> {
       case FaseCodigoCelular.esperaPorIntentos:
         final falta = estado.esperaHasta?.difference(_ahora()) ?? Duration.zero;
         final enEspera = falta > Duration.zero;
+        // La cuenta regresiva no se anuncia cada segundo: solo al entrar en
+        // la espera y al terminar.
+        final anunciar = !enEspera || !_esperaAnunciada;
+        _esperaAnunciada = enEspera;
         final segundos = (falta.inMilliseconds / 1000).ceil();
         final texto = !enEspera
             ? l10n.cuentaDemasiadosIntentosEspera
@@ -250,6 +256,7 @@ class _CodigoCelularVistaState extends State<CodigoCelularVista> {
           texto,
           TonoAviso.alerta,
           habilitado: !enEspera,
+          anunciar: anunciar,
         );
       case FaseCodigoCelular.canalNoDisponible:
         return _conReintento(
@@ -277,6 +284,16 @@ class _CodigoCelularVistaState extends State<CodigoCelularVista> {
     }
   }
 
+  Widget _conTamanoAnimado(BuildContext context, Widget hijo) {
+    final duracion = MovimientoCampo.duracion(context, MovimientoCampo.rapida);
+    if (duracion == Duration.zero) return hijo;
+    return AnimatedSize(
+      duration: duracion,
+      alignment: Alignment.topCenter,
+      child: hijo,
+    );
+  }
+
   Widget _conReintento(
     BuildContext context,
     CodigoCelularCubit cubit,
@@ -284,12 +301,13 @@ class _CodigoCelularVistaState extends State<CodigoCelularVista> {
     TonoAviso tono, {
     IconData? icono,
     bool habilitado = true,
+    bool anunciar = true,
   }) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Semantics(
-          liveRegion: true,
+          liveRegion: anunciar,
           child: AvisoMarketplace(mensaje: mensaje, tono: tono, icono: icono),
         ),
         const SizedBox(height: EspaciadoCampo.l),

@@ -2,16 +2,39 @@
 // repositorios demo sin latencia.
 
 import 'package:agroya/cliente/acceso/data/acceso_demo.dart';
+import 'package:agroya/cliente/acceso/domain/acceso_repositorio.dart';
 import 'package:agroya/cliente/acceso/presentation/splash_pantalla.dart';
 import 'package:agroya/cliente/app/app_cliente.dart';
 import 'package:agroya/nucleo/auth/presentation/pagina_acceso.dart';
 import 'package:agroya/nucleo/ui/componentes/componentes_campo.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../nucleo/auth/cuenta/ayudas_verificacion.dart';
 import '../../nucleo/marketplace/ayudas_prueba.dart';
+import 'ayudas_registro_celular.dart';
 import '../dobles_cliente.dart';
+
+/// Acceso demo cuyo primer registro falla por falta de red.
+class _FallaUnaVez extends AccesoDemo {
+  _FallaUnaVez(super.almacen)
+    : super(
+        latencia: Duration.zero,
+        onboardingVisto: false,
+        sesionIniciada: false,
+      );
+
+  int registros = 0;
+
+  @override
+  Future<RegistroConCelularResultado> registrarConCelular(
+    DatosRegistroConCelular datos,
+  ) {
+    registros++;
+    if (registros == 1) throw const RegistroSinConexion();
+    return super.registrarConCelular(datos);
+  }
+}
 
 Future<void> _abrir(
   WidgetTester tester, {
@@ -35,6 +58,8 @@ Future<void> _saltarPresentacion(WidgetTester tester) async {
 }
 
 void main() {
+  setUp(() => SharedPreferences.setMockInitialValues({}));
+
   testWidgets('la splash se ve al abrir y da paso a la presentación', (
     tester,
   ) async {
@@ -84,7 +109,7 @@ void main() {
       await tester.tap(find.byKey(const Key('onboarding-continuar')));
       await tester.pumpAndSettle();
       // El registro empieza por el celular (ADR 0071).
-      expect(find.text('¿Cuál es tu celular?'), findsOneWidget);
+      expect(find.text('¿Cómo te llamas?'), findsOneWidget);
     },
   );
 
@@ -170,91 +195,44 @@ void main() {
     expect(find.text(AccesoDemo.usuarioSinConexion), findsOneWidget);
   });
 
-  testWidgets('registrarse muestra el error del servidor junto al campo y '
+  testWidgets('registrarse muestra la falla del servidor con salida y '
       'después entra con el nombre escrito', (tester) async {
     prepararTelefono(tester);
-    await _abrir(tester);
+    final acceso = _FallaUnaVez(almacenFijo());
+    await tester.pumpWidget(
+      AppCliente(dependencias: dependenciasDePrueba(acceso: acceso)),
+    );
     await _saltarPresentacion(tester);
 
     await tester.tap(find.byKey(const Key('login-crear-cuenta')));
     await tester.pumpAndSettle();
-    expect(find.text('¿Cuál es tu celular?'), findsOneWidget);
+    expect(find.text('¿Cómo te llamas?'), findsOneWidget);
 
     // Volver regresa al ingreso sin apilar rutas.
-    await tester.tap(find.byKey(const Key('verificacion-cerrar')));
+    await tester.tap(find.byKey(const Key('acceso-volver')));
     await tester.pumpAndSettle();
     expect(find.text('Ingresa a tu cuenta'), findsOneWidget);
     await tester.tap(find.byKey(const Key('login-crear-cuenta')));
     await tester.pumpAndSettle();
-    await verificarCelularEnRegistro(tester);
 
-    await tester.enterText(
-      find.bySemanticsLabel('Nombre completo'),
-      'Ana Roca',
-    );
-    await tester.enterText(
-      find.bySemanticsLabel('Usuario'),
-      AccesoDemo.usuarioOcupado,
-    );
-    await tester.enterText(find.bySemanticsLabel('Contraseña'), 'abc');
-    final continuar = find.byKey(const Key('registro-continuar'));
-    await tester.ensureVisible(continuar);
-    await tester.tap(continuar);
-    await tester.pumpAndSettle();
-    // «Continuar» con campos inválidos no avanza y los marca.
-    expect(find.text('Usa al menos 4 caracteres'), findsOneWidget);
-    expect(find.text('Escribe un correo de respaldo.'), findsOneWidget);
-    expect(find.byKey(const Key('registro-crear')), findsNothing);
+    await escribirNombreRegistro(tester);
+    // Sin las casillas no se envía el código.
+    await tester.tap(find.byKey(const Key('paso-celular-enviar')));
+    await asentarRegistro(tester);
+    expect(find.byKey(const Key('campo-codigo-celular')), findsNothing);
+    await enviarCodigoRegistro(tester);
+    await escribirCodigoRegistro(tester);
 
-    await tester.enterText(find.bySemanticsLabel('Contraseña'), 'segura123');
-    await tester.enterText(
-      find.bySemanticsLabel('Correo de respaldo'),
-      'ana.roca@correo.bo',
-    );
-    await tester.ensureVisible(continuar);
-    await tester.tap(continuar);
-    await tester.pumpAndSettle();
-
-    // Sin las dos casillas no se envía nada.
-    final crear = find.byKey(const Key('registro-crear'));
-    await tester.ensureVisible(crear);
-    await tester.tap(crear);
-    await tester.pumpAndSettle();
-    expect(
-      find.text('Para usar AgroYa debes ser mayor de 18 años.'),
-      findsOneWidget,
-    );
-    expect(
-      find.text(
-        'Acepta los Términos y la Política de privacidad para crear tu '
-        'cuenta.',
-      ),
-      findsOneWidget,
-    );
-
-    for (final casilla in ['registro-mayor-de-edad', 'registro-acepta-legal']) {
-      await tester.ensureVisible(find.byKey(Key(casilla)));
-      await tester.tap(find.byKey(Key(casilla)));
-      await tester.pumpAndSettle();
-    }
-    await tester.ensureVisible(crear);
-    await tester.tap(crear);
-    await tester.pumpAndSettle();
-    // El error del usuario devuelve al paso 1, junto a su campo.
-    expect(find.text('Ese usuario ya existe. Elige otro'), findsOneWidget);
-    expect(find.text('Ana Roca'), findsOneWidget);
-
-    await tester.enterText(find.bySemanticsLabel('Usuario'), 'ana.finca');
-    await tester.pumpAndSettle();
-    expect(find.text('Ese usuario ya existe. Elige otro'), findsNothing);
-    await tester.ensureVisible(continuar);
-    await tester.tap(continuar);
-    await tester.pumpAndSettle();
-    await tester.ensureVisible(crear);
-    await tester.tap(crear);
+    // Falla del servidor: mensaje y «Reintentar»; nada entra.
+    expect(find.textContaining('No hay conexión'), findsOneWidget);
+    expect(find.text('Publicar solicitud'), findsNothing);
+    await tester.tap(find.byKey(const Key('registro-celular-reintentar')));
+    await asentarRegistro(tester);
     await tester.pumpAndSettle();
     // La cuenta nace con el celular ya verificado: entra directo.
-    expect(find.text('Hola, Ana'), findsOneWidget);
+    expect(find.text('Publicar solicitud'), findsOneWidget);
+    expect((await acceso.sesionActual())?.nombre, 'Ana Roca');
+    expect(acceso.registros, 2);
   });
 
   testWidgets('cerrar sesión desde Perfil vuelve al ingreso', (tester) async {

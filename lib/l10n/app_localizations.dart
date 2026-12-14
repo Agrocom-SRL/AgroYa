@@ -14709,6 +14709,12 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'El código vence en {tiempo}.'**
   String codigoCelularVence(String tiempo);
+
+  /// Aviso bajo el campo de celular cuando el servidor pide verificar el celular de nuevo antes de crear la cuenta.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu verificación venció. Verifica tu celular otra vez para crear tu cuenta.'**
+  String get registroCelularTokenInvalido;
 }
 
 class _AppLocalizationsDelegate

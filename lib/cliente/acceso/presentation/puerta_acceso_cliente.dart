@@ -18,7 +18,7 @@ import '../domain/acceso_repositorio.dart';
 import 'arranque_cubit.dart';
 import 'login_cliente_pantalla.dart';
 import 'onboarding_pantalla.dart';
-import 'registro_cliente_pantalla.dart';
+import 'registro_celular_pantalla.dart';
 import 'splash_pantalla.dart';
 
 /// Raíz del flavor cliente: decide entre splash, presentación, acceso y la
@@ -135,7 +135,7 @@ class _PuertaAccesoClienteState extends State<PuertaAccesoCliente> {
             ),
             EtapaArranque.acceso when _registro => (
               'registro',
-              RegistroClientePantalla(
+              RegistroCelularPantalla(
                 alEntrar: _entrar,
                 alVolver: () => setState(() => _registro = false),
               ),
