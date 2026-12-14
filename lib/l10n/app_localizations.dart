@@ -14559,6 +14559,168 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Motivo: {motivo}'**
   String versionesMotivo(String motivo);
+
+  /// Título de la pantalla 1 del registro.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Cómo te llamas?'**
+  String get registroCelularNombreTitulo;
+
+  /// Texto de apoyo de la pantalla del nombre: explica por qué se pide y dónde queda hasta crear la cuenta.
+  ///
+  /// In es, this message translates to:
+  /// **'Lo usamos para tu cuenta. Por ahora solo se guarda en este teléfono.'**
+  String get registroCelularNombreApoyo;
+
+  /// Etiqueta del campo de nombre del registro.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre'**
+  String get registroCelularNombreEtiqueta;
+
+  /// Etiqueta del campo de apellido del registro.
+  ///
+  /// In es, this message translates to:
+  /// **'Apellido'**
+  String get registroCelularApellidoEtiqueta;
+
+  /// Error bajo el campo de nombre cuando está vacío.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe tu nombre.'**
+  String get registroCelularNombreVacio;
+
+  /// Error bajo el campo de apellido cuando está vacío.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe tu apellido.'**
+  String get registroCelularApellidoVacio;
+
+  /// Error bajo el campo de nombre o apellido que pasa el máximo de 80 caracteres.
+  ///
+  /// In es, this message translates to:
+  /// **'Es muy largo. Usa {maximo} caracteres o menos.'**
+  String registroCelularDemasiadoLargo(int maximo);
+
+  /// Título de la pantalla 2 del registro (celular).
+  ///
+  /// In es, this message translates to:
+  /// **'¿Cuál es tu celular?'**
+  String get registroCelularTitulo;
+
+  /// Texto de apoyo de la pantalla del celular.
+  ///
+  /// In es, this message translates to:
+  /// **'Te enviaremos un código por WhatsApp.'**
+  String get registroCelularApoyo;
+
+  /// Etiqueta del campo de celular del registro.
+  ///
+  /// In es, this message translates to:
+  /// **'Celular'**
+  String get registroCelularEtiqueta;
+
+  /// Prefijo de Bolivia que se muestra antes del campo de celular.
+  ///
+  /// In es, this message translates to:
+  /// **'+591'**
+  String get registroCelularPrefijo;
+
+  /// Ayuda bajo el campo de celular: cómo escribir un número de otro país.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe los 8 dígitos. Para otro país, empieza con + y el código del país.'**
+  String get registroCelularAyuda;
+
+  /// Error bajo el campo de celular cuando está vacío.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe tu número de celular.'**
+  String get registroCelularVacio;
+
+  /// Error bajo el campo de celular cuando el servidor dice que el número no es válido.
+  ///
+  /// In es, this message translates to:
+  /// **'Revisa el número: escribe los 8 dígitos o empieza con + y el código del país.'**
+  String get registroCelularNoValido;
+
+  /// Botón principal de la pantalla del celular: pide el envío del código.
+  ///
+  /// In es, this message translates to:
+  /// **'Enviar código'**
+  String get registroCelularEnviarCodigo;
+
+  /// Texto de apoyo de «Escribe el código»; el número va como placeholder.
+  ///
+  /// In es, this message translates to:
+  /// **'Enviamos un código de 6 dígitos por WhatsApp al {telefono}.'**
+  String codigoCelularApoyo(String telefono);
+
+  /// Etiqueta semántica (lector de pantalla) del campo de los 6 dígitos.
+  ///
+  /// In es, this message translates to:
+  /// **'Código de 6 dígitos'**
+  String get codigoCelularCampoSemantica;
+
+  /// Botón para pedir un código nuevo; se habilita cuando lo indica el servidor.
+  ///
+  /// In es, this message translates to:
+  /// **'Enviar otro código'**
+  String get codigoCelularEnviarOtro;
+
+  /// Cuenta regresiva del reenvío; los segundos los entrega el servidor.
+  ///
+  /// In es, this message translates to:
+  /// **'Podrás pedir otro código en {segundos, plural, =1{1 segundo} other{{segundos} segundos}}'**
+  String codigoCelularReenvioEn(int segundos);
+
+  /// Acción siempre visible para volver al paso del celular sin perder el nombre.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambiar número'**
+  String get codigoCelularCambiarNumero;
+
+  /// Estado de carga al pedir el envío del código.
+  ///
+  /// In es, this message translates to:
+  /// **'Enviando código…'**
+  String get codigoCelularEnviando;
+
+  /// Estado de carga al verificar el código.
+  ///
+  /// In es, this message translates to:
+  /// **'Verificando tu código…'**
+  String get codigoCelularVerificando;
+
+  /// Error 429 cuando la espera se expresa en minutos (Retry-After).
+  ///
+  /// In es, this message translates to:
+  /// **'Demasiados intentos. Podrás volver a intentarlo en {minutos, plural, =1{1 minuto} other{{minutos} minutos}}.'**
+  String codigoCelularDemasiadosMinutos(int minutos);
+
+  /// Error 429 cuando la espera se expresa en segundos (Retry-After).
+  ///
+  /// In es, this message translates to:
+  /// **'Demasiados intentos. Podrás volver a intentarlo en {segundos, plural, =1{1 segundo} other{{segundos} segundos}}.'**
+  String codigoCelularDemasiadosSegundos(int segundos);
+
+  /// Error 503 canal_no_disponible. Va con «Reintentar» y, si el servidor ofrece otro canal, esa opción.
+  ///
+  /// In es, this message translates to:
+  /// **'WhatsApp no está disponible por ahora; no es un problema de tu cuenta.'**
+  String get codigoCelularCanalNoDisponible;
+
+  /// Ayuda en iOS para pegar el código copiado desde WhatsApp.
+  ///
+  /// In es, this message translates to:
+  /// **'Toca «Copiar código» en WhatsApp y pégalo aquí.'**
+  String get codigoCelularAyudaIos;
+
+  /// Aviso de vencimiento; el tiempo restante lo formatea la pantalla.
+  ///
+  /// In es, this message translates to:
+  /// **'El código vence en {tiempo}.'**
+  String codigoCelularVence(String tiempo);
 }
 
 class _AppLocalizationsDelegate

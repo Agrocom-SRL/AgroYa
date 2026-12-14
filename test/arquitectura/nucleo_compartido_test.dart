@@ -16,6 +16,7 @@ import 'grafo_importaciones.dart';
 /// que queda es ubicación y permisos,
 /// que las dos apps deben usar (el cliente aún no los cablea).
 const _pendientesDeMover = <String>[
+  'nucleo/auth/cuenta/domain/verificacion_codigo.dart',
   'nucleo/ubicacion/data/buscador_lugares_asset.dart',
   'nucleo/ubicacion/data/licencia_lugares.dart',
   'nucleo/ubicacion/domain/buscador_lugares.dart',
@@ -32,8 +33,8 @@ const _pendientesDeMover = <String>[
 const _sinUso = <String>[
   'nucleo/auth/cuenta/data/autocompletado_codigo_canal.dart',
   'nucleo/auth/cuenta/data/verificacion_codigo_demo.dart',
+  'nucleo/auth/cuenta/data/verificacion_codigo_red.dart',
   'nucleo/auth/cuenta/domain/autocompletado_codigo.dart',
-  'nucleo/auth/cuenta/domain/verificacion_codigo.dart',
   'nucleo/auth/cuenta/presentation/codigo_celular_cubit.dart',
   'nucleo/auth/persona_operativa_store.dart',
   'nucleo/auth/prerregistro_store.dart',

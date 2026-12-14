@@ -133,7 +133,7 @@ final _escenasFormulario = <String, (_Preparar, List<_Variante>)>{
         ..alternarProducto('Fertilizante');
       await c.avanzar();
       c
-        ..elegirFecha(c.state.fechas[2])
+        ..elegirFecha(c.state.fechas[3])
         ..cambiarObservaciones('Línea eléctrica al sur del lote.');
     },
     _soloChico,
@@ -288,7 +288,7 @@ void main() {
         addTearDown(cubit.close);
         await _hastaAplicacion(cubit, repo);
         await cubit.avanzar();
-        cubit.elegirFecha(cubit.state.fechas[2]);
+        cubit.elegirFecha(cubit.state.fechas[3]);
 
         await tester.pumpWidget(
           envolver(
