@@ -81,27 +81,8 @@ class _MapaPuntoCentralCampoState extends State<MapaPuntoCentralCampo> {
     final l10n = AppLocalizations.of(context);
     final alMarcar = widget.alMarcar;
     if (!ConfiguracionMapa.usaGoogle()) {
-      // Sin Google Maps no hay dónde mover la mira: solo la tarjeta, y el
-      // botón «Marcar aquí» sigue marcando el centro inicial (pruebas).
-      return Stack(
-        fit: StackFit.expand,
-        children: [
-          const MapaNoDisponibleCampo(),
-          if (alMarcar != null)
-            Align(
-              alignment: Alignment.bottomCenter,
-              child: Padding(
-                padding: const EdgeInsets.only(bottom: EspaciadoCampo.m),
-                child: BotonSecundarioCampo(
-                  key: const ValueKey('mapa-marcar-aqui'),
-                  texto: l10n.mapaMarcarAqui,
-                  icono: Icons.add_location_alt_outlined,
-                  onPressed: () => alMarcar(_centro),
-                ),
-              ),
-            ),
-        ],
-      );
+      // Sin Google Maps no hay mapa que mover: ni mira ni «Marcar aquí».
+      return const MapaNoDisponibleCampo();
     }
     return Semantics(
       container: true,
@@ -122,26 +103,44 @@ class _MapaPuntoCentralCampoState extends State<MapaPuntoCentralCampo> {
               marcado: widget.marcado,
               alMarcar: alMarcar,
             ),
-            if (alMarcar != null) ...[
-              // La mira fija al centro: el mapa se mueve debajo y la punta
-              // del pin queda sobre el punto que se marcará.
-              const _MiraDelCentro(),
-              Align(
-                alignment: Alignment.bottomCenter,
-                child: Padding(
-                  padding: const EdgeInsets.only(bottom: EspaciadoCampo.m),
-                  child: BotonSecundarioCampo(
-                    key: const ValueKey('mapa-marcar-aqui'),
-                    texto: l10n.mapaMarcarAqui,
-                    icono: Icons.add_location_alt_outlined,
-                    onPressed: () => alMarcar(_centro),
-                  ),
-                ),
-              ),
-            ],
+            if (alMarcar != null)
+              ControlMarcarCentroCampo(alMarcar: () => alMarcar(_centro)),
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Los controles sobre el mapa: la mira fija al centro (el mapa se mueve
+/// debajo y la punta del pin queda sobre el punto que se marcará) y el botón
+/// «Marcar aquí». Público solo para probarlo sin Google Maps.
+@visibleForTesting
+class ControlMarcarCentroCampo extends StatelessWidget {
+  const ControlMarcarCentroCampo({required this.alMarcar, super.key});
+
+  final VoidCallback alMarcar;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        const _MiraDelCentro(),
+        Align(
+          alignment: Alignment.bottomCenter,
+          child: Padding(
+            padding: const EdgeInsets.only(bottom: EspaciadoCampo.m),
+            child: BotonSecundarioCampo(
+              key: const ValueKey('mapa-marcar-aqui'),
+              texto: l10n.mapaMarcarAqui,
+              icono: Icons.add_location_alt_outlined,
+              onPressed: alMarcar,
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

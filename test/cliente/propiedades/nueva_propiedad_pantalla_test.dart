@@ -113,6 +113,24 @@ void main() {
       tester.element(find.byKey(const ValueKey('nueva-propiedad-mapa'))),
     );
     expect(cubit.state.puntoMarcado, isFalse);
+    // Sin Google Maps la tarjeta no ofrece «Marcar aquí»; el control se monta
+    // aparte, conectado a la misma salida del mapa.
+    final alMarcar = tester
+        .widget<MapaPuntoCentralCampo>(
+          find.byKey(const ValueKey('nueva-propiedad-mapa')),
+        )
+        .alMarcar!;
+    expect(find.byKey(const ValueKey('mapa-marcar-aqui')), findsNothing);
+    Overlay.of(
+      tester.element(find.byKey(const ValueKey('nueva-propiedad-mapa'))),
+    ).insert(
+      OverlayEntry(
+        builder: (_) => ControlMarcarCentroCampo(
+          alMarcar: () => alMarcar(const GeoPunto(-17.8, -63.2)),
+        ),
+      ),
+    );
+    await tester.pump();
     await tester.tap(find.byKey(const ValueKey('mapa-marcar-aqui')));
     await tester.pump(const Duration(milliseconds: 400));
     expect(cubit.state.puntoMarcado, isTrue);
