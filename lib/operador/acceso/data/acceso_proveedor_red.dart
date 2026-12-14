@@ -8,6 +8,7 @@ import 'package:agroya/nucleo/auth/token_store.dart';
 import 'package:agroya/nucleo/legal/data/legal_red.dart';
 import 'package:agroya/nucleo/legal/domain/legal.dart';
 import 'package:agroya/operador/acceso/domain/acceso_proveedor.dart';
+import 'package:agroya/operador/cuenta/domain/cuenta_proveedor.dart';
 
 /// Acceso contra la API: `POST /api/auth/token` (usuario y contraseña, nunca
 /// correo), `GET /api/auth/sesion`, `POST /api/proveedores/registro` y
@@ -117,7 +118,9 @@ class AccesoProveedorRed implements AccesoProveedorRepositorio {
     final rol = Map<String, dynamic>.from(cuerpo['rol'] as Map);
     return SesionProveedor(
       nombre: '${usuario['name']}',
-      usuario: '${usuario['username']}',
+      usuario: usuario['username'] is String
+          ? usuario['username'] as String
+          : '',
       rol: '${rol['name']}',
     );
   }
@@ -277,6 +280,73 @@ class AccesoProveedorRed implements AccesoProveedorRepositorio {
       throw const AccesoProveedorExcepcion(MotivoFalloAcceso.desconocido);
     } on ApiExcepcionDesconocida {
       throw const AccesoProveedorExcepcion(MotivoFalloAcceso.desconocido);
+    }
+  }
+
+  @override
+  Future<RegistroConCelularResultado> registrarConCelular(
+    DatosRegistroConCelular d,
+  ) async {
+    try {
+      final uuid = await _dispositivo.obtenerUuidDispositivo();
+      final r = await _api.post(
+        '/api/proveedores/registro-por-celular',
+        data: {
+          'token_de_verificacion': d.token.valor,
+          'nombre': d.nombre.trim(),
+          'apellido': d.apellido.trim(),
+          'uuid_dispositivo': uuid,
+          'nombre_dispositivo': nombreDispositivo,
+          ...d.aceptacion.aCuerpo(),
+        },
+      );
+      final cuerpo = Map<String, dynamic>.from(r.data as Map);
+      final token = cuerpo['token'];
+      if (token is! String || token.isEmpty) {
+        throw const RegistroDesconocido();
+      }
+      final sesion = _desdeSesion(cuerpo);
+      // Un rol que no es de esta app no abre sesión: no se guarda el token.
+      if (!rolesPreferidos.contains(sesion.rol)) {
+        throw const RegistroDesconocido();
+      }
+      await _tokenStore.guardarToken(token);
+      return RegistroConCelularResultado(
+        sesion: sesion,
+        siguientePaso: SiguientePasoProveedor.deCodigo(
+          cuerpo['siguiente_paso'],
+        ),
+      );
+    } on RegistroConCelularFalla {
+      rethrow;
+    } on ApiExcepcionRed {
+      throw const RegistroSinConexion();
+    } on ApiExcepcionServidor catch (e) {
+      final codigo = e.cuerpo is Map ? (e.cuerpo as Map)['codigo'] : null;
+      if (e.codigo == 409 && codigo == 'cuenta_ya_registrada') {
+        throw const RegistroCuentaYaRegistrada();
+      }
+      if (e.codigo == 422) {
+        final vigentes = MapeoLegal.desactualizada(e.cuerpo);
+        if (vigentes != null) {
+          throw RegistroVersionLegalDesactualizada(vigentes);
+        }
+        if (codigo == 'token_de_verificacion_invalido') {
+          throw const RegistroTokenInvalido();
+        }
+      }
+      if (e.codigo == 429) {
+        throw RegistroDemasiadosIntentos(
+          esperaSegundos: e.reintentarEn?.inSeconds,
+        );
+      }
+      if (e.codigo == 503 && codigo == 'canal_no_disponible') {
+        throw const RegistroNoDisponible();
+      }
+      throw const RegistroDesconocido();
+    } on Object {
+      // Respuesta mal formada o fallo del almacenamiento seguro.
+      throw const RegistroDesconocido();
     }
   }
 

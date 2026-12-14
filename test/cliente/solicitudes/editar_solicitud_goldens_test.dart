@@ -84,7 +84,10 @@ void main() {
               supportedLocales: AppLocalizations.supportedLocales,
               home: RepositoryProvider<SolicitudesRepositorio>.value(
                 value: _Repo(),
-                child: EditarSolicitudPantalla(solicitud: _solicitud(campos)),
+                child: EditarSolicitudPantalla(
+                  solicitud: _solicitud(campos),
+                  reloj: () => DateTime(2026, 11, 20),
+                ),
               ),
             ),
           );

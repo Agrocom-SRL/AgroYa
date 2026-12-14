@@ -58,10 +58,14 @@ class EditarSolicitudPantalla extends StatelessWidget {
   const EditarSolicitudPantalla({
     required this.solicitud,
     this.cargarTerrenos,
+    this.reloj = DateTime.now,
     super.key,
   });
 
   final Solicitud solicitud;
+
+  /// El reloj del día de hoy, para el rango de fechas (se cambia en pruebas).
+  final DateTime Function() reloj;
 
   /// Las propiedades del cliente, para cambiar la de la solicitud. Sin ella
   /// (o sin red) solo se ofrece la actual.
@@ -71,12 +75,22 @@ class EditarSolicitudPantalla extends StatelessWidget {
   Widget build(BuildContext context) => BlocProvider(
     create: (context) =>
         EditarSolicitudCubit(context.read<SolicitudesRepositorio>(), solicitud),
-    child: _Formulario(solicitud: solicitud, cargarTerrenos: cargarTerrenos),
+    child: _Formulario(
+      solicitud: solicitud,
+      cargarTerrenos: cargarTerrenos,
+      reloj: reloj,
+    ),
   );
 }
 
 class _Formulario extends StatefulWidget {
-  const _Formulario({required this.solicitud, this.cargarTerrenos});
+  const _Formulario({
+    required this.solicitud,
+    required this.reloj,
+    this.cargarTerrenos,
+  });
+
+  final DateTime Function() reloj;
 
   final Solicitud solicitud;
   final Future<List<Lote>> Function()? cargarTerrenos;
@@ -93,7 +107,9 @@ class _FormularioState extends State<_Formulario> {
   late final TextEditingController _precio;
   late final TextEditingController _justificacion;
   late DateTime _desde;
-  late DateTime _hasta;
+  bool _fechaCambiada = false;
+  late FechaEnCuadros _cuadros;
+  late DateTime _ahora;
   late BorradorAplicacion _borrador;
   List<Lote> _terrenos = const [];
   String? _errorHectareas;
@@ -112,7 +128,11 @@ class _FormularioState extends State<_Formulario> {
     _precio = TextEditingController(text: '${_s.precioHaPropuesto}');
     _justificacion = TextEditingController();
     _desde = _s.ventanaDesde;
-    _hasta = _s.ventanaHasta;
+    _ahora = widget.reloj();
+    // Una fecha que ya pasó no se preselecciona: se pide elegir una nueva.
+    _cuadros = ReglasSolicitud.errorDeFecha(_desde, _ahora) == null
+        ? FechaEnCuadros.de(_desde)
+        : FechaEnCuadros.vacia;
     _borrador = BorradorAplicacion.de(_s);
     if (_edita('terreno_id')) _cargarTerrenos();
   }
@@ -127,7 +147,7 @@ class _FormularioState extends State<_Formulario> {
   }
 
   Future<void> _elegirFechaLimite() async {
-    final hoy = DateTime.now();
+    final hoy = widget.reloj();
     final fecha = await showDatePicker(
       context: context,
       initialDate: _borrador.fechaLimite ?? hoy,
@@ -201,14 +221,17 @@ class _FormularioState extends State<_Formulario> {
         _edita('productos') &&
         !(b.productos.length == _s.productos.toSet().length &&
             b.productos.containsAll(_s.productos));
-    final fechasCambian =
-        _desde != _s.ventanaDesde || _hasta != _s.ventanaHasta;
+    final fechasCambian = _fechaCambiada && _editaFecha;
+    final ventana = ReglasSolicitud.ventanaPara(
+      _desde,
+      fechaLimite: b.urgente ? b.fechaLimite : null,
+    );
     return CambiosSolicitud(
       hectareas: hectareas,
       cultivo: cambiado('cultivo', _cultivo, _s.cultivo),
       productoIndicado: cambiado('producto_indicado', _producto, _s.producto),
-      ventanaDesde: _edita('ventana_desde') && fechasCambian ? _desde : null,
-      ventanaHasta: _edita('ventana_hasta') && fechasCambian ? _hasta : null,
+      ventanaDesde: fechasCambian ? ventana.desde : null,
+      ventanaHasta: fechasCambian ? ventana.hasta : null,
       observaciones: cambiado(
         'observaciones',
         _observaciones,
@@ -299,30 +322,65 @@ class _FormularioState extends State<_Formulario> {
     return ok ?? false;
   }
 
-  Future<void> _elegirFecha({required bool desde}) async {
-    final inicial = desde ? _desde : _hasta;
-    final hoy = DateTime.now();
-    final fecha = await showDatePicker(
-      context: context,
-      initialDate: inicial,
-      firstDate: inicial.isBefore(hoy) ? inicial : hoy,
-      lastDate: DateTime(hoy.year + 2, hoy.month, hoy.day),
-    );
-    if (fecha == null) return;
+  /// La fecha deseada elegida en los tres cuadros: pide el mismo día para el
+  /// inicio y el fin de la ventana, como al solicitar.
+  void _cambiarCuadros(FechaEnCuadros cuadros) {
     setState(() {
-      if (desde) {
+      _cuadros = cuadros;
+      final fecha = cuadros.fecha;
+      if (fecha != null) {
         _desde = fecha;
-        if (_hasta.isBefore(fecha)) _hasta = fecha;
-      } else {
-        _hasta = fecha;
+        _fechaCambiada = fecha != _s.ventanaDesde;
       }
     });
+  }
+
+  /// La fecha se edita solo si el servidor deja las dos puntas del periodo.
+  bool get _editaFecha => _edita('ventana_desde') && _edita('ventana_hasta');
+
+  Widget _campoFecha(AppLocalizations l10n) {
+    final fechas = ReglasSolicitud.fechasDisponibles(_ahora);
+    final pasada = ReglasSolicitud.errorDeFecha(_s.ventanaDesde, _ahora);
+    final sinElegir = _cuadros.fecha == null && pasada != null;
+    return BloqueEditable(
+      habilitado: _editaFecha,
+      titulo: l10n.publicarFechaDeseada,
+      hijo: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SelectorFechaTresCuadrosCampo(
+            key: const ValueKey('editar-calendario-fecha'),
+            primerDia: fechas.first,
+            ultimoDia: fechas.last,
+            valor: _cuadros,
+            etiqueta: l10n.publicarFechaDeseada,
+            prefijoClave: 'editar-fecha',
+            hoy: _ahora,
+            habilitado: _editaFecha,
+            alCambiar: (c) {
+              HapticaCampo.seleccion();
+              _cambiarCuadros(c);
+            },
+            claveDia: (dia) =>
+                ValueKey('fecha-${_diasEntre(fechas.first, dia)}'),
+          ),
+          if (sinElegir)
+            Padding(
+              padding: const EdgeInsets.only(top: EspaciadoCampo.m),
+              child: AvisoMarketplace(
+                key: const ValueKey('editar-fecha-pasada'),
+                mensaje: pasada,
+                tono: TonoAviso.error,
+              ),
+            ),
+        ],
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final loc = MaterialLocalizations.of(context);
     return BlocConsumer<EditarSolicitudCubit, EditarSolicitudEstado>(
       listenWhen: (a, b) => b.editada != null,
       listener: (context, estado) {
@@ -395,36 +453,7 @@ class _FormularioState extends State<_Formulario> {
                         enabled: _edita('producto_indicado'),
                       ),
                     ),
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: EspaciadoCampo.m),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: BotonSecundarioCampo(
-                              key: const ValueKey('editar-desde'),
-                              anchoCompleto: true,
-                              texto:
-                                  '${l10n.editarDesde}: ${loc.formatShortDate(_desde)}',
-                              onPressed: _edita('ventana_desde')
-                                  ? () => _elegirFecha(desde: true)
-                                  : null,
-                            ),
-                          ),
-                          const SizedBox(width: EspaciadoCampo.s),
-                          Expanded(
-                            child: BotonSecundarioCampo(
-                              key: const ValueKey('editar-hasta'),
-                              anchoCompleto: true,
-                              texto:
-                                  '${l10n.editarHasta}: ${loc.formatShortDate(_hasta)}',
-                              onPressed: _edita('ventana_hasta')
-                                  ? () => _elegirFecha(desde: false)
-                                  : null,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
+                    _campoFecha(l10n),
                     CamposAplicacionEdicion(
                       borrador: _borrador,
                       onCambio: (b) => setState(() => _borrador = b),
@@ -530,3 +559,12 @@ class _FormularioState extends State<_Formulario> {
     child: hijo,
   );
 }
+
+int _diasEntre(DateTime desde, DateTime hasta) =>
+    (DateTime(
+              hasta.year,
+              hasta.month,
+              hasta.day,
+            ).difference(DateTime(desde.year, desde.month, desde.day)).inHours /
+            24)
+        .round();

@@ -146,4 +146,38 @@ void main() {
       },
     );
   });
+
+  group('ventana del periodo', () {
+    test('termina tres días después de la fecha deseada', () {
+      final v = ReglasSolicitud.ventanaPara(DateTime(2026, 12, 29, 15));
+      expect(v.desde, DateTime(2026, 12, 29));
+      expect(v.hasta, DateTime(2027, 1, 1));
+    });
+
+    test('una urgente no pasa de su fecha límite', () {
+      final v = ReglasSolicitud.ventanaPara(
+        DateTime(2026, 12, 10),
+        fechaLimite: DateTime(2026, 12, 11),
+      );
+      expect(v.hasta, DateTime(2026, 12, 11));
+    });
+
+    test('una fecha límite lejana o anterior a la fecha se ignora', () {
+      final f = DateTime(2026, 12, 10);
+      expect(
+        ReglasSolicitud.ventanaPara(
+          f,
+          fechaLimite: DateTime(2026, 12, 20),
+        ).hasta,
+        DateTime(2026, 12, 13),
+      );
+      expect(
+        ReglasSolicitud.ventanaPara(
+          f,
+          fechaLimite: DateTime(2026, 12, 9),
+        ).hasta,
+        DateTime(2026, 12, 13),
+      );
+    });
+  });
 }

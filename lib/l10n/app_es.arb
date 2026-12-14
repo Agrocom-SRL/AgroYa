@@ -2668,8 +2668,6 @@
   "editarObservaciones": "Observaciones para los operadores",
   "editarPrecio": "Precio por hectárea",
   "editarJustificacion": "¿Por qué este precio?",
-  "editarDesde": "Desde",
-  "editarHasta": "Hasta",
   "editarHectareasInvalidas": "Escribe las hectáreas a fumigar, mayores que cero.",
   "editarPrecioInvalido": "Escribe un precio por hectárea mayor que cero.",
   "editarConfirmarTitulo": "¿Guardar los cambios?",

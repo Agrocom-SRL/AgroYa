@@ -1,0 +1,27 @@
+{
+    "operationId": "registrarProveedorPorCelular",
+    "descripcion": "Ya tiene cuenta.",
+    "peticion": {
+        "metodo": "POST",
+        "ruta": "/api/proveedores/registro-por-celular",
+        "autenticada": false,
+        "cuerpo": {
+            "token_de_verificacion": "tok-ficticio-0001",
+            "nombre": "Rosa",
+            "apellido": "Ejemplo",
+            "mayor_de_edad": true,
+            "acepta_terminos_version": "2026-2",
+            "acepta_privacidad_version": "2026-2",
+            "uuid_dispositivo": "11111111-1111-4111-8111-111111111111",
+            "nombre_dispositivo": "Agrocom Operador"
+        }
+    },
+    "respuesta": {
+        "estado": 409,
+        "cuerpo": {
+            "message": "Ya tienes una cuenta.",
+            "codigo": "cuenta_ya_registrada",
+            "tipo_cuenta": "proveedor"
+        }
+    }
+}

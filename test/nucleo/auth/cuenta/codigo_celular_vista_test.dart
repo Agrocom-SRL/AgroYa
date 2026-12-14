@@ -66,6 +66,43 @@ class _Pendiente extends VerificacionCodigoDemo {
   }
 }
 
+class _Contador implements VerificacionCodigoRepositorio {
+  _Contador(this.interno);
+
+  final VerificacionCodigoRepositorio interno;
+  int inicios = 0;
+  int confirmaciones = 0;
+
+  @override
+  Future<VerificacionIniciada> iniciar({
+    required String telefono,
+    required AppCuenta app,
+  }) {
+    inicios++;
+    return interno.iniciar(telefono: telefono, app: app);
+  }
+
+  @override
+  Future<TokenDeVerificacion> confirmar({
+    required String verificacionId,
+    required String codigo,
+  }) {
+    confirmaciones++;
+    return interno.confirmar(verificacionId: verificacionId, codigo: codigo);
+  }
+
+  @override
+  Future<VerificacionIniciada> reenviar({
+    required String verificacionId,
+    required String telefono,
+    required AppCuenta app,
+  }) => interno.reenviar(
+    verificacionId: verificacionId,
+    telefono: telefono,
+    app: app,
+  );
+}
+
 Future<void> _cargarFuentes() async {
   TestWidgetsFlutterBinding.ensureInitialized();
   Future<void> f(String familia, String ruta) async {
@@ -121,6 +158,7 @@ void main() {
     Size tamano = const Size(360, 640),
     bool oscuro = false,
     double escala = 1,
+    bool iniciar = true,
   }) async {
     tester.view.physicalSize = tamano * 2;
     tester.view.devicePixelRatio = 2;
@@ -129,7 +167,11 @@ void main() {
       tester.view.reset();
       tester.platformDispatcher.clearAllTestValues();
     });
-    await tester.runAsync(() => c.iniciar('+591 70000000', AppCuenta.cliente));
+    if (iniciar) {
+      await tester.runAsync(
+        () => c.iniciar('+591 70000000', AppCuenta.cliente),
+      );
+    }
     await tester.pumpWidget(
       MaterialApp(
         debugShowCheckedModeBanner: false,
@@ -235,15 +277,18 @@ void main() {
     };
     for (final e in casos.entries) {
       prueba(e.key, (tester) async {
-        await montar(tester, crear(e.value()));
-        if (e.key == 'desconocido' || e.key == 'demasiados') {
-          await escribir(tester, '111111');
-        }
+        final contador = _Contador(e.value());
+        await montar(tester, crear(contador));
+        final confirma = e.key == 'desconocido' || e.key == 'demasiados';
+        if (confirma) await escribir(tester, '111111');
+        await tester.pumpAndSettle();
         expect(find.byKey(const Key('reintentar-codigo')), findsOneWidget);
-        final fase = cubit.state.fase;
+        final antes = confirma ? contador.confirmaciones : contador.inicios;
         await tester.tap(find.byKey(const Key('reintentar-codigo')));
-        await tester.pump();
-        expect(fase, isNot(FaseCodigoCelular.esperandoCodigo));
+        await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+        await tester.pump(const Duration(milliseconds: 300));
+        final despues = confirma ? contador.confirmaciones : contador.inicios;
+        expect(despues, antes + 1);
       });
     }
   });
@@ -254,6 +299,20 @@ void main() {
     await tester.pump();
     expect(cambios, 1);
     expect(cubit.state.fase, FaseCodigoCelular.inicial);
+  });
+
+  prueba('con el cubit ya verificado, avisa una vez al montar', (tester) async {
+    final c = crear(VerificacionCodigoDemo(ahora: _ahora));
+    await tester.runAsync(() async {
+      await c.iniciar('+591 70000000', AppCuenta.cliente);
+      c.escribir('000000');
+      await Future<void>.delayed(Duration.zero);
+      await Future<void>.delayed(Duration.zero);
+    });
+    expect(c.state.fase, FaseCodigoCelular.verificado);
+    await montar(tester, c, iniciar: false);
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(verificados, 1);
   });
 
   prueba('verificando bloquea el campo', (tester) async {
@@ -287,6 +346,8 @@ void main() {
     final campoTexto = tester.widget<TextField>(find.byType(TextField));
     expect(campoTexto.keyboardType, TextInputType.number);
     expect(campoTexto.autofillHints, [AutofillHints.oneTimeCode]);
+    expect(campoTexto.enableSuggestions, isFalse);
+    expect(campoTexto.autocorrect, isFalse);
     handle.dispose();
   });
 

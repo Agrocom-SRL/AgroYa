@@ -100,6 +100,20 @@ Future<void> _tocar(WidgetTester tester, Finder objetivo) async {
 Future<void> _irAlRegistro(WidgetTester tester) =>
     _tocar(tester, find.byKey(const Key('login-crear-cuenta')));
 
+/// Primer paso del registro: el celular se verifica por WhatsApp antes de los
+/// datos. El demo confirma tras dos sondeos, uno cada 3 s.
+Future<void> _verificarCelular(WidgetTester tester, String celular) async {
+  await tester.enterText(
+    find.byKey(const Key('verificacion-celular')),
+    celular,
+  );
+  await _tocar(tester, find.byKey(const Key('verificacion-continuar')));
+  for (var i = 0; i < 4; i++) {
+    await tester.pump(const Duration(seconds: 3));
+  }
+  await _asentar(tester);
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -153,7 +167,10 @@ void main() {
         await _tocar(tester, find.byKey(const Key('login-ingresar')));
         await _comparar(tester, 'login_validacion_$modo');
 
-        await tester.enterText(find.bySemanticsLabel('Usuario'), 'ana.finca');
+        await tester.enterText(
+          find.bySemanticsLabel('Usuario o celular'),
+          'ana.finca',
+        );
         await tester.enterText(
           find.bySemanticsLabel('Contraseña'),
           AccesoDemo.contrasenaIncorrecta,
@@ -162,7 +179,7 @@ void main() {
         await _comparar(tester, 'login_error_$modo');
 
         await tester.enterText(
-          find.bySemanticsLabel('Usuario'),
+          find.bySemanticsLabel('Usuario o celular'),
           AccesoDemo.usuarioSinConexion,
         );
         await tester.enterText(
@@ -180,11 +197,11 @@ void main() {
         await _irAlRegistro(tester);
         await _comparar(tester, 'registro_$modo');
 
+        await _verificarCelular(tester, '77123456');
         await tester.enterText(
           find.bySemanticsLabel('Nombre completo'),
           'Ana Roca Vaca',
         );
-        await tester.enterText(find.bySemanticsLabel('Teléfono'), '77123456');
         await tester.enterText(
           find.bySemanticsLabel('Usuario'),
           AccesoDemo.usuarioOcupado,
@@ -285,7 +302,10 @@ void main() {
       await _comparar(tester, 'ipad_h_onboarding_1');
       await _tocar(tester, find.byKey(const Key('onboarding-saltar')));
       await _comparar(tester, 'ipad_h_login');
-      await tester.enterText(find.bySemanticsLabel('Usuario'), 'ana.finca');
+      await tester.enterText(
+        find.bySemanticsLabel('Usuario o celular'),
+        'ana.finca',
+      );
       await tester.enterText(find.bySemanticsLabel('Contraseña'), 'segura123');
       await _tocar(tester, find.byKey(const Key('login-ingresar')));
       await _comparar(tester, 'ipad_h_inicio');

@@ -1,0 +1,417 @@
+// Vistas «¿Cómo te llamas?» y «¿Cuál es tu celular?» del registro por celular
+// (T08, ADR 0045): validación local, normalización, estados, semántica y
+// goldens en claro y oscuro.
+//
+// Regenerar: flutter test --update-goldens test/nucleo/auth/cuenta/pasos_registro_vista_test.dart
+// Los goldens solo se comparan en macOS.
+
+import 'dart:io' show Platform;
+
+import 'package:agroya/l10n/app_localizations.dart';
+import 'package:agroya/nucleo/auth/cuenta/presentation/paso_celular_vista.dart';
+import 'package:agroya/nucleo/auth/cuenta/presentation/paso_nombre_vista.dart';
+import 'package:agroya/nucleo/flavor.dart';
+import 'package:agroya/nucleo/ui/paleta_campo.dart';
+import 'package:agroya/nucleo/ui/tema_campo.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter/semantics.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+const _chico = Size(360, 640);
+const _grande = Size(412, 915);
+final bool _conGoldens = Platform.isMacOS;
+
+Future<void> _montar(
+  WidgetTester tester,
+  Widget vista, {
+  Flavor flavor = Flavor.cliente,
+  ModoVisualCampo modo = ModoVisualCampo.claro,
+  Size tamano = _grande,
+  double escala = 1,
+}) async {
+  await tester.pumpWidget(const SizedBox());
+  await tester.pump();
+  tester.view.physicalSize = tamano * 2;
+  tester.view.devicePixelRatio = 2;
+  addTearDown(() {
+    tester.view.resetPhysicalSize();
+    tester.view.resetDevicePixelRatio();
+  });
+  await tester.pumpWidget(
+    MaterialApp(
+      debugShowCheckedModeBanner: false,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      locale: const Locale('es'),
+      theme: AgrocomThemeCampo.construir(modo: modo, flavor: flavor),
+      builder: (context, child) => MediaQuery(
+        data: MediaQuery.of(context).copyWith(
+          disableAnimations: true,
+          textScaler: TextScaler.linear(escala),
+        ),
+        child: child!,
+      ),
+      home: Scaffold(body: SafeArea(child: vista)),
+    ),
+  );
+  // El cambio de tema anima (AnimatedTheme): se deja asentar.
+  await tester.pump(const Duration(milliseconds: 500));
+}
+
+Finder _campo(String clave) => find.descendant(
+  of: find.byKey(Key(clave)),
+  matching: find.byType(TextField),
+);
+
+Future<void> _escribir(WidgetTester t, String clave, String v) async {
+  await t.enterText(_campo(clave), v);
+  await t.pumpAndSettle();
+}
+
+Future<void> _tocar(WidgetTester t, String clave) async {
+  await t.ensureVisible(find.byKey(Key(clave)));
+  await t.tap(find.byKey(Key(clave)));
+  await t.pumpAndSettle();
+}
+
+Future<void> _golden(WidgetTester tester, String nombre) async {
+  if (!_conGoldens) return;
+  await expectLater(
+    find.byType(MaterialApp),
+    matchesGoldenFile('goldens/$nombre.png'),
+  );
+}
+
+/// Recoge los textos anunciados al lector de pantalla.
+List<String> _interceptarAnuncios(WidgetTester tester) {
+  final anuncios = <String>[];
+  tester.binding.defaultBinaryMessenger.setMockDecodedMessageHandler<dynamic>(
+    SystemChannels.accessibility,
+    (mensaje) async {
+      final m = mensaje as Map<Object?, Object?>;
+      if (m['type'] == 'announce') {
+        anuncios.add(
+          (m['data']! as Map<Object?, Object?>)['message']! as String,
+        );
+      }
+      return null;
+    },
+  );
+  addTearDown(
+    () => tester.binding.defaultBinaryMessenger
+        .setMockDecodedMessageHandler<dynamic>(
+          SystemChannels.accessibility,
+          null,
+        ),
+  );
+  return anuncios;
+}
+
+void main() {
+  setUpAll(() async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    Future<void> fuente(String familia, String ruta) async {
+      final cargador = FontLoader(familia)..addFont(rootBundle.load(ruta));
+      await cargador.load();
+    }
+
+    await fuente('Manrope', 'assets/fonts/Manrope.ttf');
+    await fuente('JetBrains Mono', 'assets/fonts/JetBrainsMono.ttf');
+    await fuente('MaterialIcons', 'fonts/MaterialIcons-Regular.otf');
+  });
+
+  group('Paso nombre', () {
+    testWidgets('vacío o con espacios muestra los errores y no continúa', (
+      tester,
+    ) async {
+      final entregas = <List<String>>[];
+      await _montar(
+        tester,
+        PasoNombreVista(alContinuar: (n, a) => entregas.add([n, a])),
+      );
+      await _tocar(tester, 'paso-nombre-continuar');
+      expect(find.text('Escribe tu nombre.'), findsOneWidget);
+      expect(find.text('Escribe tu apellido.'), findsOneWidget);
+      await _escribir(tester, 'paso-nombre-nombre', '   ');
+      await _escribir(tester, 'paso-nombre-apellido', '  ');
+      await _tocar(tester, 'paso-nombre-continuar');
+      expect(find.text('Escribe tu nombre.'), findsOneWidget);
+      expect(entregas, isEmpty);
+    });
+
+    testWidgets('81 caracteres es demasiado largo; 80 pasa', (tester) async {
+      final entregas = <List<String>>[];
+      await _montar(
+        tester,
+        PasoNombreVista(alContinuar: (n, a) => entregas.add([n, a])),
+      );
+      await _escribir(tester, 'paso-nombre-nombre', 'a' * 81);
+      await _escribir(tester, 'paso-nombre-apellido', 'Pérez');
+      await _tocar(tester, 'paso-nombre-continuar');
+      expect(find.text('Es muy largo. Usa 80 caracteres o menos.'), findsOne);
+      expect(entregas, isEmpty);
+      await _escribir(tester, 'paso-nombre-nombre', 'a' * 80);
+      await _tocar(tester, 'paso-nombre-continuar');
+      expect(entregas.single, ['a' * 80, 'Pérez']);
+    });
+
+    testWidgets('muestra los valores iniciales y entrega recortado', (
+      tester,
+    ) async {
+      final entregas = <List<String>>[];
+      await _montar(
+        tester,
+        PasoNombreVista(
+          nombreInicial: '  Ana ',
+          apellidoInicial: ' Rojas  ',
+          alContinuar: (n, a) => entregas.add([n, a]),
+        ),
+      );
+      expect(find.text('  Ana '), findsOneWidget);
+      await _tocar(tester, 'paso-nombre-continuar');
+      expect(entregas.single, ['Ana', 'Rojas']);
+    });
+
+    testWidgets('semántica: título como encabezado y campos con etiqueta', (
+      tester,
+    ) async {
+      final h = tester.ensureSemantics();
+      await _montar(tester, PasoNombreVista(alContinuar: (_, _) {}));
+      expect(
+        tester.getSemantics(find.text('¿Cómo te llamas?')),
+        matchesSemantics(isHeader: true, label: '¿Cómo te llamas?'),
+      );
+      expect(find.bySemanticsLabel(RegExp('^Nombre')), findsWidgets);
+      expect(find.bySemanticsLabel(RegExp('^Apellido')), findsWidgets);
+      h.dispose();
+    });
+
+    testWidgets('anuncia los errores una vez y no en cada tecla', (
+      tester,
+    ) async {
+      final h = tester.ensureSemantics();
+      final anuncios = _interceptarAnuncios(tester);
+      await _montar(tester, PasoNombreVista(alContinuar: (_, _) {}));
+      expect(anuncios, isEmpty);
+      await _tocar(tester, 'paso-nombre-continuar');
+      expect(anuncios, ['Escribe tu nombre. Escribe tu apellido.']);
+      await _escribir(tester, 'paso-nombre-nombre', 'A');
+      expect(anuncios.length, 2);
+      expect(anuncios.last, 'Escribe tu apellido.');
+      await _escribir(tester, 'paso-nombre-apellido', 'R');
+      expect(anuncios.length, 2);
+      expect(find.semantics.byFlag(SemanticsFlag.isLiveRegion), findsNothing);
+      h.dispose();
+    });
+
+    for (final flavor in Flavor.values) {
+      testWidgets('200 % sin desbordes (${flavor.name})', (tester) async {
+        await _montar(
+          tester,
+          PasoNombreVista(alContinuar: (_, _) {}),
+          flavor: flavor,
+          tamano: _chico,
+          escala: 2,
+        );
+        await _tocar(tester, 'paso-nombre-continuar');
+        expect(tester.takeException(), isNull);
+      });
+    }
+
+    testWidgets('goldens', (tester) async {
+      for (final modo in ModoVisualCampo.values) {
+        for (final t in [_chico, _grande]) {
+          final sufijo = '${modo.name}_${t.width.toInt()}';
+          await _montar(
+            tester,
+            PasoNombreVista(alContinuar: (_, _) {}),
+            modo: modo,
+            tamano: t,
+          );
+          await _golden(tester, 'paso_nombre_vacio_$sufijo');
+          await _tocar(tester, 'paso-nombre-continuar');
+          await _golden(tester, 'paso_nombre_error_$sufijo');
+        }
+      }
+    });
+  });
+
+  group('Paso celular', () {
+    test('normaliza', () {
+      expect(normalizarCelularRegistro('71234567'), '+59171234567');
+      expect(normalizarCelularRegistro('7123-4567'), '+59171234567');
+      expect(normalizarCelularRegistro(' 712 345 67 '), '+59171234567');
+      expect(normalizarCelularRegistro('+54 9 11 2345-6789'), '+5491123456789');
+      expect(normalizarCelularRegistro('7123456'), isNull);
+      expect(normalizarCelularRegistro('712345678'), isNull);
+      expect(normalizarCelularRegistro('+1234567'), isNull);
+      expect(normalizarCelularRegistro('+1234567890123456'), isNull);
+      expect(normalizarCelularRegistro('abc'), isNull);
+    });
+
+    testWidgets('vacío y 7 dígitos muestran error y no envían', (tester) async {
+      final envios = <String>[];
+      await _montar(tester, PasoCelularVista(alEnviar: envios.add));
+      await _tocar(tester, 'paso-celular-enviar');
+      expect(find.text('Escribe tu número de celular.'), findsOneWidget);
+      await _escribir(tester, 'paso-celular-telefono', '7123456');
+      expect(
+        find.text(
+          'Revisa el número: escribe los 8 dígitos o empieza con + y el '
+          'código del país.',
+        ),
+        findsOneWidget,
+      );
+      expect(envios, isEmpty);
+    });
+
+    testWidgets('8 dígitos, con espacios o guiones, y con «+»', (tester) async {
+      final envios = <String>[];
+      await _montar(tester, PasoCelularVista(alEnviar: envios.add));
+      await _escribir(tester, 'paso-celular-telefono', '7123 45-67');
+      await _tocar(tester, 'paso-celular-enviar');
+      await _escribir(tester, 'paso-celular-telefono', '+54 11 2345-6789');
+      await _tocar(tester, 'paso-celular-enviar');
+      expect(envios, ['+59171234567', '+541123456789']);
+    });
+
+    testWidgets('muestra el prefijo +591 y el valor inicial', (tester) async {
+      await _montar(
+        tester,
+        PasoCelularVista(alEnviar: (_) {}, telefonoInicial: '71234567'),
+      );
+      expect(find.text('+591'), findsOneWidget);
+      expect(find.text('71234567'), findsOneWidget);
+    });
+
+    testWidgets('enviando bloquea el campo y el botón', (tester) async {
+      final envios = <String>[];
+      await _montar(
+        tester,
+        PasoCelularVista(
+          alEnviar: envios.add,
+          alVolver: () {},
+          enviando: true,
+          telefonoInicial: '71234567',
+        ),
+      );
+      expect(
+        tester.widget<TextField>(_campo('paso-celular-telefono')).enabled,
+        isFalse,
+      );
+      await tester.tap(find.byKey(const Key('paso-celular-enviar')));
+      await tester.pump();
+      expect(envios, isEmpty);
+    });
+
+    testWidgets('muestra el error del servidor', (tester) async {
+      await _montar(
+        tester,
+        PasoCelularVista(
+          alEnviar: (_) {},
+          errorDelServidor: 'Ese número no puede recibir WhatsApp.',
+        ),
+      );
+      expect(
+        find.text('Ese número no puede recibir WhatsApp.'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('ya tiene cuenta ofrece iniciar sesión; atrás vuelve', (
+      tester,
+    ) async {
+      var sesion = 0;
+      var atras = 0;
+      await _montar(
+        tester,
+        PasoCelularVista(
+          alEnviar: (_) {},
+          yaTieneCuenta: true,
+          alIniciarSesion: () => sesion++,
+          alVolver: () => atras++,
+        ),
+      );
+      expect(find.text('Ya tienes una cuenta'), findsOneWidget);
+      await _tocar(tester, 'paso-celular-iniciar-sesion');
+      await _tocar(tester, 'paso-celular-atras');
+      expect([sesion, atras], [1, 1]);
+    });
+
+    testWidgets('semántica: encabezado y campo con etiqueta', (tester) async {
+      final h = tester.ensureSemantics();
+      await _montar(tester, PasoCelularVista(alEnviar: (_) {}));
+      expect(
+        tester.getSemantics(find.text('¿Cuál es tu celular?')),
+        matchesSemantics(isHeader: true, label: '¿Cuál es tu celular?'),
+      );
+      expect(find.bySemanticsLabel(RegExp('^Celular')), findsWidgets);
+      h.dispose();
+    });
+
+    testWidgets('anuncia el error una vez, no en cada tecla', (tester) async {
+      final h = tester.ensureSemantics();
+      final anuncios = _interceptarAnuncios(tester);
+      await _montar(tester, PasoCelularVista(alEnviar: (_) {}));
+      expect(anuncios, isEmpty);
+      await _tocar(tester, 'paso-celular-enviar');
+      expect(anuncios, ['Escribe tu número de celular.']);
+      await _escribir(tester, 'paso-celular-telefono', '7');
+      expect(anuncios.length, 2);
+      await _escribir(tester, 'paso-celular-telefono', '71');
+      expect(anuncios.length, 2);
+      expect(find.semantics.byFlag(SemanticsFlag.isLiveRegion), findsNothing);
+      h.dispose();
+    });
+
+    for (final flavor in Flavor.values) {
+      testWidgets('200 % sin desbordes (${flavor.name})', (tester) async {
+        await _montar(
+          tester,
+          PasoCelularVista(
+            alEnviar: (_) {},
+            alVolver: () {},
+            alIniciarSesion: () {},
+            yaTieneCuenta: true,
+            errorDelServidor: 'Ese número no puede recibir WhatsApp.',
+          ),
+          flavor: flavor,
+          tamano: _chico,
+          escala: 2,
+        );
+        expect(tester.takeException(), isNull);
+      });
+    }
+
+    testWidgets('goldens', (tester) async {
+      for (final modo in ModoVisualCampo.values) {
+        for (final t in [_chico, _grande]) {
+          final sufijo = '${modo.name}_${t.width.toInt()}';
+          await _montar(
+            tester,
+            PasoCelularVista(alEnviar: (_) {}, alVolver: () {}),
+            modo: modo,
+            tamano: t,
+          );
+          await _golden(tester, 'paso_celular_vacio_$sufijo');
+          await _tocar(tester, 'paso-celular-enviar');
+          await _golden(tester, 'paso_celular_error_$sufijo');
+          await _montar(
+            tester,
+            PasoCelularVista(
+              alEnviar: (_) {},
+              alVolver: () {},
+              alIniciarSesion: () {},
+              yaTieneCuenta: true,
+              telefonoInicial: '71234567',
+            ),
+            modo: modo,
+            tamano: t,
+          );
+          await _golden(tester, 'paso_celular_ya_tiene_cuenta_$sufijo');
+        }
+      }
+    });
+  });
+}

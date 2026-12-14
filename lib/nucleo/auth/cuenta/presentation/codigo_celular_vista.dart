@@ -58,9 +58,17 @@ class _CodigoCelularVistaState extends State<CodigoCelularVista> {
   void initState() {
     super.initState();
     _reloj = Timer.periodic(const Duration(seconds: 1), (_) {
-      if (mounted) setState(() {});
+      if (mounted && _hayCuenta(context.read<CodigoCelularCubit>().state)) {
+        setState(() {});
+      }
     });
-    _sincronizar(context.read<CodigoCelularCubit>().state.codigo);
+    final estado = context.read<CodigoCelularCubit>().state;
+    _sincronizar(estado.codigo);
+    if (estado.fase == FaseCodigoCelular.verificado && estado.token != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _alCambiar(context, estado);
+      });
+    }
   }
 
   @override
@@ -69,6 +77,11 @@ class _CodigoCelularVistaState extends State<CodigoCelularVista> {
     _controlador.dispose();
     super.dispose();
   }
+
+  /// Hay una cuenta regresiva visible (reenvío o vencimiento pendiente).
+  bool _hayCuenta(CodigoCelularEstado e) =>
+      e.fase == FaseCodigoCelular.esperandoCodigo &&
+      (e.expiraEn?.isAfter(_ahora()) ?? false);
 
   void _sincronizar(String codigo) {
     if (_controlador.text == codigo) return;
@@ -115,6 +128,7 @@ class _CodigoCelularVistaState extends State<CodigoCelularVista> {
                 controller: _controlador,
                 enabled: editable,
                 cifra: true,
+                sugerencias: false,
                 keyboardType: TextInputType.number,
                 textInputAction: TextInputAction.done,
                 autofillHints: const [AutofillHints.oneTimeCode],
