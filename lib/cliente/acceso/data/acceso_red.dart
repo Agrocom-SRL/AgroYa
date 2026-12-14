@@ -222,7 +222,7 @@ class AccesoRed implements AccesoRepositorio {
     final cliente = ficha['cliente'] as Map;
     return SesionCliente(
       nombre: '${usuario['name']}',
-      usuario: '${usuario['username']}',
+      usuario: (usuario['username'] as String?) ?? '',
       empresa: cliente['tipo'] == 'empresa'
           ? '${cliente['razon_social']}'
           : null,
@@ -300,6 +300,88 @@ class AccesoRed implements AccesoRepositorio {
       usuario: datos.usuario.trim(),
       contrasena: datos.contrasena,
     );
+  }
+
+  @override
+  Future<RegistroConCelularResultado> registrarConCelular(
+    DatosRegistroConCelular datos,
+  ) async {
+    final Map<String, dynamic> cuerpo;
+    try {
+      final uuid = await _dispositivo.obtenerUuidDispositivo();
+      final r = await _api.post(
+        '/api/clientes/registro-por-celular',
+        data: {
+          'token_de_verificacion': datos.token.valor,
+          'nombre': datos.nombre.trim(),
+          'apellido': datos.apellido.trim(),
+          ...datos.aceptacion.aCuerpo(),
+          'uuid_dispositivo': uuid,
+          'nombre_dispositivo': 'Agrocom cliente',
+        },
+      );
+      cuerpo = Map<String, dynamic>.from(r.data as Map);
+    } on ApiExcepcionRed {
+      throw const RegistroSinConexion();
+    } on ApiExcepcionServidor catch (e) {
+      final codigo = e.cuerpo is Map ? (e.cuerpo as Map)['codigo'] : null;
+      throw switch (e.codigo) {
+        409 when codigo == 'cuenta_ya_registrada' =>
+          const RegistroCuentaYaRegistrada(),
+        422 => _fallaDe422(e),
+        429 => RegistroDemasiadosIntentos(
+          esperaSegundos: e.reintentarEn?.inSeconds,
+        ),
+        503 when codigo == 'canal_no_disponible' =>
+          const RegistroNoDisponible(),
+        _ => const RegistroDesconocido(),
+      };
+    } on ApiExcepcionDesconocida {
+      throw const RegistroDesconocido();
+    } on Object {
+      throw const RegistroDesconocido();
+    }
+    // La cuenta ya existe: el token se guarda solo en almacenamiento seguro.
+    await _tokenStore.guardarToken('${cuerpo['token']}');
+    final falta = cuerpo['falta'];
+    return RegistroConCelularResultado(
+      sesion: await _sesionTrasRegistro(cuerpo),
+      falta: [
+        if (falta is List)
+          for (final t in falta)
+            switch (t) {
+              'documento' => PasoPendienteRegistro.documento,
+              'correo' => PasoPendienteRegistro.correo,
+              _ => PasoPendienteRegistro.desconocido,
+            },
+      ],
+    );
+  }
+
+  static RegistroConCelularFalla _fallaDe422(ApiExcepcionServidor e) {
+    final vigentes = MapeoLegal.desactualizada(e.cuerpo);
+    if (vigentes != null) return RegistroVersionLegalDesactualizada(vigentes);
+    final codigo = e.cuerpo is Map ? (e.cuerpo as Map)['codigo'] : null;
+    if (codigo == 'token_de_verificacion_invalido') {
+      return const RegistroTokenInvalido();
+    }
+    return const RegistroDesconocido();
+  }
+
+  /// Lee la sesión como el login; si falla, la arma con lo que trae el `201`
+  /// (la cuenta ya existe y el token ya está guardado).
+  Future<SesionCliente> _sesionTrasRegistro(Map<String, dynamic> cuerpo) async {
+    try {
+      return await _sesionDelToken();
+    } on ApiExcepcion {
+      final usuario = (cuerpo['usuario'] as Map?) ?? const {};
+      final cliente = (cuerpo['cliente'] as Map?) ?? const {};
+      return SesionCliente(
+        nombre: '${usuario['name'] ?? ''}',
+        usuario: (usuario['username'] as String?) ?? '',
+        telefono: cliente['telefono'] as String?,
+      );
+    }
   }
 
   static CampoAcceso? _campoDe(String campoApi) => switch (campoApi) {

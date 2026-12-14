@@ -77,6 +77,11 @@ class _AccesoCliente implements AccesoRepositorio {
   }) => Completer<SesionCliente>().future;
 
   @override
+  Future<RegistroConCelularResultado> registrarConCelular(
+    DatosRegistroConCelular datos,
+  ) => Completer<RegistroConCelularResultado>().future;
+
+  @override
   Future<void> cerrarSesion() async {}
 }
 
