@@ -32,8 +32,8 @@ enum FallaRegistroCelular {
   aceptacionIncompleta,
 }
 
-/// Estado inmutable del registro. No lleva textos, token ni código; el
-/// [toString] no expone nombre ni teléfono.
+/// Estado inmutable del registro. No lleva textos, token ni código. No
+/// define `toString`, así que no expone nombre ni teléfono.
 class RegistroCelularEstado {
   const RegistroCelularEstado({
     this.paso = PasoRegistroCelular.nombre,

@@ -43,6 +43,7 @@ class _Legal implements LegalRepositorio {
 }
 
 class _Store implements PrerregistroStore {
+  bool lanza = false;
   Prerregistro? valor;
   int borrados = 0;
   @override
@@ -52,9 +53,14 @@ class _Store implements PrerregistroStore {
   }) async =>
       valor = Prerregistro(nombre: nombre.trim(), apellido: apellido.trim());
   @override
-  Future<Prerregistro?> leer() async => valor;
+  Future<Prerregistro?> leer() async {
+    if (lanza) throw StateError('x');
+    return valor;
+  }
+
   @override
   Future<void> borrar() async {
+    if (lanza) throw StateError('x');
     valor = null;
     borrados++;
   }
@@ -226,5 +232,73 @@ void main() {
     await f;
     await sub.cancel();
     expect(emitidos.where((e) => e.paso == PasoRegistroCelular.listo), isEmpty);
+  });
+
+  test('borrar() que lanza no pierde el estado listo', () async {
+    await hastaCodigo();
+    store.lanza = true;
+    await cubit.codigoVerificado(_token);
+    expect(cubit.state.paso, PasoRegistroCelular.listo);
+    expect(cubit.state.sesion, isNotNull);
+  });
+
+  test('leer() que lanza se trata como sin prerregistro', () async {
+    store.lanza = true;
+    await cubit.cargar();
+    expect(cubit.state.paso, PasoRegistroCelular.nombre);
+    expect(cubit.state.vigentes, isNotNull);
+  });
+
+  test('falla de vigentes distinta de sin conexión', () async {
+    legal.falla = StateError('x');
+    await cubit.cargar();
+    expect(cubit.state.falla, FallaRegistroCelular.versionesNoDisponibles);
+  });
+
+  test('volver, cambiarNumero y cuenta existente descartan el token', () async {
+    await hastaCodigo();
+    acceso.falla = const RegistroSinConexion();
+    await cubit.codigoVerificado(_token);
+    expect(acceso.llamadas, 1);
+    cubit.volver();
+    await cubit.reintentar();
+    expect(acceso.llamadas, 1);
+
+    cubit.confirmarCelular('+59171234567');
+    await cubit.codigoVerificado(_token);
+    expect(acceso.llamadas, 2);
+    cubit.cambiarNumero();
+    await cubit.reintentar();
+    expect(acceso.llamadas, 2);
+
+    acceso.falla = const RegistroCuentaYaRegistrada();
+    await cubit.codigoVerificado(_token);
+    expect(acceso.llamadas, 3);
+    await cubit.reintentar();
+    expect(acceso.llamadas, 3);
+  });
+
+  test('reintentar simultáneo con codigoVerificado hace una llamada', () async {
+    await hastaCodigo();
+    acceso.falla = const RegistroSinConexion();
+    await cubit.codigoVerificado(_token);
+    acceso.falla = null;
+    acceso.puerta = Completer();
+    final a = cubit.codigoVerificado(_token);
+    final b = cubit.reintentar();
+    acceso.puerta!.complete();
+    await Future.wait([a, b]);
+    expect(acceso.llamadas, 2);
+  });
+
+  test('reintentar sin casillas tras versión nueva no llama', () async {
+    await hastaCodigo();
+    acceso.falla = const RegistroVersionLegalDesactualizada(
+      LegalDemo.vigentesNuevasDemo,
+    );
+    await cubit.codigoVerificado(_token);
+    await cubit.reintentar();
+    expect(acceso.llamadas, 1);
+    expect(cubit.state.falla, FallaRegistroCelular.aceptacionIncompleta);
   });
 }

@@ -44,7 +44,12 @@ class RegistroCelularCubit extends Cubit<RegistroCelularEstado> {
     if (_enVuelo) return;
     _enVuelo = true;
     try {
-      final guardado = await _prerregistro.leer();
+      Prerregistro? guardado;
+      try {
+        guardado = await _prerregistro.leer();
+      } on Object {
+        guardado = null; // se trata como «sin prerregistro»
+      }
       VersionesLegales? vigentes;
       FallaRegistroCelular? falla;
       try {
@@ -162,7 +167,6 @@ class RegistroCelularCubit extends Cubit<RegistroCelularEstado> {
         ),
       );
       _token = null;
-      await _prerregistro.borrar();
       _emitir(
         state.copiarCon(
           paso: PasoRegistroCelular.listo,
@@ -171,14 +175,22 @@ class RegistroCelularCubit extends Cubit<RegistroCelularEstado> {
           falta: r.falta,
         ),
       );
+      // La cuenta ya existe: si el borrado falla se ignora; cerrar sesión
+      // descarta el prerregistro.
+      try {
+        await _prerregistro.borrar();
+      } on Object {
+        // Sin efecto sobre el estado.
+      }
     } on RegistroConCelularFalla catch (f) {
       _emitir(_conFalla(f));
     } on Object {
       _emitir(
         _fallo(FallaRegistroCelular.desconocida, PasoRegistroCelular.codigo),
       );
+    } finally {
+      _enVuelo = false;
     }
-    _enVuelo = false;
   }
 
   RegistroCelularEstado _fallo(
