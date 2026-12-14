@@ -16,6 +16,17 @@ import 'grafo_importaciones.dart';
 /// que queda es ubicación y permisos,
 /// que las dos apps deben usar (el cliente aún no los cablea).
 const _pendientesDeMover = <String>[
+  'nucleo/auth/cuenta/data/autocompletado_codigo_canal.dart',
+  'nucleo/auth/cuenta/data/verificacion_codigo_demo.dart',
+  'nucleo/auth/cuenta/data/verificacion_codigo_red.dart',
+  'nucleo/auth/cuenta/domain/autocompletado_codigo.dart',
+  'nucleo/auth/cuenta/presentation/codigo_celular_cubit.dart',
+  'nucleo/auth/cuenta/presentation/codigo_celular_vista.dart',
+  'nucleo/auth/cuenta/presentation/cuenta_ya_registrada_pantalla.dart',
+  'nucleo/auth/cuenta/presentation/paso_celular_vista.dart',
+  'nucleo/auth/cuenta/presentation/paso_nombre_vista.dart',
+  'nucleo/auth/cuenta/presentation/verificacion_celular_registro.dart',
+  'nucleo/auth/prerregistro_store.dart',
   'nucleo/ubicacion/data/buscador_lugares_asset.dart',
   'nucleo/ubicacion/data/licencia_lugares.dart',
   'nucleo/ubicacion/domain/buscador_lugares.dart',
@@ -30,16 +41,7 @@ const _pendientesDeMover = <String>[
 /// pantallas de registro de las dos apps las cableen; la propia prueba lo
 /// exige.
 const _sinUso = <String>[
-  'nucleo/auth/cuenta/data/autocompletado_codigo_canal.dart',
-  'nucleo/auth/cuenta/data/verificacion_codigo_demo.dart',
-  'nucleo/auth/cuenta/data/verificacion_codigo_red.dart',
-  'nucleo/auth/cuenta/domain/autocompletado_codigo.dart',
-  'nucleo/auth/cuenta/presentation/codigo_celular_cubit.dart',
-  'nucleo/auth/cuenta/presentation/codigo_celular_vista.dart',
-  'nucleo/auth/cuenta/presentation/paso_celular_vista.dart',
-  'nucleo/auth/cuenta/presentation/paso_nombre_vista.dart',
   'nucleo/auth/persona_operativa_store.dart',
-  'nucleo/auth/prerregistro_store.dart',
   'nucleo/auth/rol_activo.dart',
   'nucleo/auth/rol_activo_store.dart',
   'nucleo/marketplace/ui/aviso_solicitudes_ocultas_campo.dart',

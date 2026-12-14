@@ -39,6 +39,7 @@ class PasoCelularVista extends StatefulWidget {
     this.errorDelServidor,
     this.yaTieneCuenta = false,
     this.telefonoInicial = '',
+    this.antesDelBoton,
     super.key,
   });
 
@@ -56,6 +57,10 @@ class PasoCelularVista extends StatefulWidget {
   final String? errorDelServidor;
   final bool yaTieneCuenta;
   final String telefonoInicial;
+
+  /// Contenido que va justo sobre «Enviar código» (p. ej. las casillas
+  /// legales del registro del cliente).
+  final Widget? antesDelBoton;
 
   @override
   State<PasoCelularVista> createState() => _PasoCelularVistaState();
@@ -109,8 +114,10 @@ class _PasoCelularVistaState extends State<PasoCelularVista> {
     final alto = operador
         ? ObjetivoTactilCampo.guantes
         : BotonPrincipalMarketplace.altoMinimo;
+    final servidor = widget.errorDelServidor;
     final error =
-        widget.errorDelServidor ?? (_intentado ? _errorLocal(l10n) : null);
+        (servidor == null || servidor.isEmpty ? null : servidor) ??
+        (_intentado ? _errorLocal(l10n) : null);
     _anunciar(error);
     return SingleChildScrollView(
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
@@ -193,6 +200,10 @@ class _PasoCelularVistaState extends State<PasoCelularVista> {
                 ),
               ),
             ),
+          ],
+          if (widget.antesDelBoton != null) ...[
+            const SizedBox(height: EspaciadoCampo.xl),
+            widget.antesDelBoton!,
           ],
           const SizedBox(height: EspaciadoCampo.xl),
           BotonPrincipalMarketplace(

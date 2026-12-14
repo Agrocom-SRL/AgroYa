@@ -19,6 +19,11 @@ import '../../nucleo/notificaciones/domain/bus_de_cambios.dart';
 import '../../nucleo/conectividad/data/conectividad_falsa.dart';
 import '../../nucleo/conectividad/data/conectividad_real.dart';
 import '../../nucleo/conectividad/domain/conectividad_servicio.dart';
+import '../../nucleo/auth/cuenta/data/autocompletado_codigo_canal.dart';
+import '../../nucleo/auth/cuenta/data/verificacion_codigo_demo.dart';
+import '../../nucleo/auth/cuenta/data/verificacion_codigo_red.dart';
+import '../../nucleo/auth/cuenta/domain/autocompletado_codigo.dart';
+import '../../nucleo/auth/cuenta/domain/verificacion_codigo.dart';
 import '../../nucleo/auth/dispositivo_store.dart';
 import '../../nucleo/api/marketplace_http.dart';
 import '../../nucleo/trabajo/data/trabajo_demo.dart';
@@ -167,6 +172,8 @@ class DependenciasCliente {
     CuentaSeguridadRepositorio? seguridad,
     GestorPermisos? permisos,
     LegalRepositorio? legal,
+    VerificacionCodigoRepositorio? verificacionCodigo,
+    AutocompletadoCodigo? autocompletadoCodigo,
     RegistroPush? registroPush,
     VerificacionRepositorio? verificacion,
     SelectorArchivos? selectorArchivos,
@@ -179,6 +186,9 @@ class DependenciasCliente {
        seguridad = seguridad ?? CuentaSeguridadDemo(),
        permisos = permisos ?? GestorPermisosEnMemoria(),
        legal = legal ?? LegalDemo(),
+       verificacionCodigo = verificacionCodigo ?? VerificacionCodigoDemo(),
+       autocompletadoCodigo =
+           autocompletadoCodigo ?? const AutocompletadoCodigoNulo(),
        registroPush =
            registroPush ??
            RegistroPush(
@@ -388,6 +398,8 @@ class DependenciasCliente {
       seguridad: CuentaSeguridadRed(api: api, tokenStore: tokenStore),
       permisos: GestorPermisosPlataforma(),
       legal: LegalRed(api),
+      verificacionCodigo: VerificacionCodigoRed(api: api),
+      autocompletadoCodigo: AutocompletadoCodigoCanal(),
       verificacion: VerificacionRed(marketplace),
       preguntaNotificaciones: PreguntaNotificacionesLocal(),
     );
@@ -487,6 +499,13 @@ class DependenciasCliente {
   /// (`GET /api/legal/vigentes`); en demo y pruebas, las de [LegalDemo].
   final LegalRepositorio legal;
 
+  /// Envío y verificación del código del celular en el registro (ADR 0045);
+  /// en demo y pruebas, en memoria (el código válido es `000000`).
+  final VerificacionCodigoRepositorio verificacionCodigo;
+
+  /// Código de WhatsApp que Android detecta solo; nulo en demo y pruebas.
+  final AutocompletadoCodigo autocompletadoCodigo;
+
   /// Verificación de identidad (selfie y documento): `GET /api/verificacion`
   /// y sus dos `PUT`; en demo y pruebas, en memoria.
   final VerificacionRepositorio verificacion;
@@ -529,6 +548,12 @@ class DependenciasCliente {
       RepositoryProvider<CuentaSeguridadRepositorio>.value(value: seguridad),
       RepositoryProvider<GestorPermisos>.value(value: permisos),
       RepositoryProvider<LegalRepositorio>.value(value: legal),
+      RepositoryProvider<VerificacionCodigoRepositorio>.value(
+        value: verificacionCodigo,
+      ),
+      RepositoryProvider<AutocompletadoCodigo>.value(
+        value: autocompletadoCodigo,
+      ),
       RepositoryProvider<VerificacionRepositorio>.value(value: verificacion),
       RepositoryProvider<SelectorArchivos>.value(value: selectorArchivos),
       RepositoryProvider<FotosTerrenoRepositorio>.value(value: fotosTerreno),

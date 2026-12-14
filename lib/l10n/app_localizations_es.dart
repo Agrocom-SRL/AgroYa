@@ -9004,4 +9004,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String codigoCelularVence(String tiempo) {
     return 'El código vence en $tiempo.';
   }
+
+  @override
+  String get registroCelularTokenInvalido =>
+      'Tu verificación venció. Verifica tu celular otra vez para crear tu cuenta.';
 }

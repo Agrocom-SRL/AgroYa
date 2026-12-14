@@ -2851,5 +2851,8 @@
   "@codigoCelularAyudaIos": {"description": "Ayuda en iOS para pegar el código copiado desde WhatsApp."},
 
   "codigoCelularVence": "El código vence en {tiempo}.",
-  "@codigoCelularVence": {"description": "Aviso de vencimiento; el tiempo restante lo formatea la pantalla.", "placeholders": {"tiempo": {"type": "String"}}}
+  "@codigoCelularVence": {"description": "Aviso de vencimiento; el tiempo restante lo formatea la pantalla.", "placeholders": {"tiempo": {"type": "String"}}},
+
+  "registroCelularTokenInvalido": "Tu verificación venció. Verifica tu celular otra vez para crear tu cuenta.",
+  "@registroCelularTokenInvalido": {"description": "Aviso bajo el campo de celular cuando el servidor pide verificar el celular de nuevo antes de crear la cuenta."}
 }
