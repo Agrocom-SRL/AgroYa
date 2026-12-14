@@ -186,6 +186,18 @@ void main() {
       expect(find.text('Bs 4.800'), findsOneWidget);
     });
 
+    testWidgets('escribir el precio con el teclado lo fija y recalcula el '
+        'total', (tester) async {
+      await abrir(tester, 1);
+      await tester.enterText(
+        find.byKey(const ValueKey('negociacion-precio')),
+        '180',
+      );
+      await tester.pump();
+      expect(find.text('Contraofertar Bs 180/ha'), findsOneWidget);
+      expect(find.text('Bs 7.200'), findsOneWidget);
+    });
+
     testWidgets('con el precio del cliente, la única acción es aceptar', (
       tester,
     ) async {
