@@ -54,7 +54,8 @@ class _MapaLoteGoogleState extends State<_MapaLoteGoogle>
     for (final l in widget.lotes) {
       final activo = elegido == null || l.id == elegido.id;
       final pin = PinLugarGoogle(
-        color: activo ? paleta.pinUbicacion : paleta.textoSecundario,
+        color: paleta.ambar,
+        halo: paleta.superficie,
         sombra: paleta.texto.withValues(alpha: 0.3),
         lado: activo ? 48 : 40,
       );

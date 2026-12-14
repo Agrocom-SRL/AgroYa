@@ -99,10 +99,7 @@ class CodigoCelularEstado {
     );
   }
 
-  @override
-  String toString() =>
-      'CodigoCelularEstado(fase: $fase, longitud: ${codigo.length}, '
-      'fallaCampo: $fallaCampo)';
+  // Sin toString propio: el texto por defecto nunca incluye el código.
 }
 
 /// Cubit de «Escribe el código» (ADR 0045). El servidor decide vigencia,
@@ -131,11 +128,22 @@ class CodigoCelularCubit extends Cubit<CodigoCelularEstado> {
   bool _confirmando = false;
   int _generacion = 0;
 
+  /// Último código que el servidor rechazó; no se vuelve a enviar idéntico.
+  /// Solo en memoria.
+  String? _ultimoRechazado;
+
+  /// Código autocompletado que llegó antes de que el servidor respondiera.
+  /// Solo en memoria; nunca en disco ni en [toString].
+  String? _codigoPendiente;
+
   /// Pide el código. Prepara el autocompletado ANTES de llamar al servidor.
   Future<void> iniciar(String telefono, AppCuenta app) async {
     _telefono = telefono;
     _app = app;
     final gen = ++_generacion;
+    _confirmando = false;
+    _ultimoRechazado = null;
+    _codigoPendiente = null;
     _temporizador?.cancel();
     emit(const CodigoCelularEstado(fase: FaseCodigoCelular.enviando));
     try {
@@ -145,6 +153,7 @@ class CodigoCelularCubit extends Cubit<CodigoCelularEstado> {
     }
     if (isClosed || gen != _generacion) return;
     await _suscripcion?.cancel();
+    if (isClosed || gen != _generacion) return;
     _suscripcion = _autocompletado.codigos.listen(_alLlegarCodigo);
     try {
       final r = await _repositorio.iniciar(telefono: telefono, app: app);
@@ -152,22 +161,32 @@ class CodigoCelularCubit extends Cubit<CodigoCelularEstado> {
       _esperar(r);
     } on VerificacionCodigoFalla catch (f) {
       if (isClosed || gen != _generacion) return;
+      _codigoPendiente = null;
       _falla(f);
     } catch (_) {
       if (isClosed || gen != _generacion) return;
+      _codigoPendiente = null;
       emit(state.copiarCon(fase: FaseCodigoCelular.errorGenerico));
     }
   }
 
   /// Guarda solo dígitos (máximo 6) y confirma solo al completar el código.
   void escribir(String texto) {
-    if (state.fase != FaseCodigoCelular.esperandoCodigo || _confirmando) {
-      return;
-    }
+    if (isClosed) return;
     var digitos = texto.replaceAll(RegExp(r'\D'), '');
     if (digitos.length > longitudCodigo) {
       digitos = digitos.substring(0, longitudCodigo);
     }
+    if (state.fase == FaseCodigoCelular.enviando) {
+      // El servidor aún no respondió: se aplica al pasar a esperandoCodigo.
+      if (digitos.isNotEmpty) _codigoPendiente = digitos;
+      return;
+    }
+    if (state.fase != FaseCodigoCelular.esperandoCodigo || _confirmando) {
+      return;
+    }
+    if (digitos.isNotEmpty && digitos == _ultimoRechazado) return;
+    _ultimoRechazado = null;
     emit(state.copiarCon(codigo: digitos, quitarFallaCampo: true));
     if (digitos.length == longitudCodigo) unawaited(confirmar());
   }
@@ -175,10 +194,12 @@ class CodigoCelularCubit extends Cubit<CodigoCelularEstado> {
   /// Envía el código completo; una sola vez por código.
   Future<void> confirmar() async {
     final id = state.verificacionId;
-    if (_confirmando ||
+    if (isClosed ||
+        _confirmando ||
         id == null ||
         state.fase != FaseCodigoCelular.esperandoCodigo ||
-        state.codigo.length != longitudCodigo) {
+        state.codigo.length != longitudCodigo ||
+        state.codigo == _ultimoRechazado) {
       return;
     }
     _confirmando = true;
@@ -194,12 +215,7 @@ class CodigoCelularCubit extends Cubit<CodigoCelularEstado> {
       emit(state.copiarCon(fase: FaseCodigoCelular.verificado, token: token));
     } on VerificacionCodigoInvalido {
       if (isClosed || gen != _generacion) return;
-      emit(
-        state.copiarCon(
-          fase: FaseCodigoCelular.esperandoCodigo,
-          fallaCampo: FallaCampoCodigo.codigoInvalido,
-        ),
-      );
+      _alCampoConCodigoInvalido();
     } on VerificacionCodigoFalla catch (f) {
       if (isClosed || gen != _generacion) return;
       _falla(f);
@@ -207,7 +223,7 @@ class CodigoCelularCubit extends Cubit<CodigoCelularEstado> {
       if (isClosed || gen != _generacion) return;
       emit(state.copiarCon(fase: FaseCodigoCelular.errorGenerico));
     } finally {
-      _confirmando = false;
+      if (gen == _generacion) _confirmando = false;
     }
   }
 
@@ -222,6 +238,8 @@ class CodigoCelularCubit extends Cubit<CodigoCelularEstado> {
       return;
     }
     final gen = _generacion;
+    _codigoPendiente = null;
+    _ultimoRechazado = null;
     emit(
       CodigoCelularEstado(fase: FaseCodigoCelular.enviando, verificacionId: id),
     );
@@ -235,9 +253,11 @@ class CodigoCelularCubit extends Cubit<CodigoCelularEstado> {
       _esperar(r);
     } on VerificacionCodigoFalla catch (f) {
       if (isClosed || gen != _generacion) return;
+      _codigoPendiente = null;
       _falla(f);
     } catch (_) {
       if (isClosed || gen != _generacion) return;
+      _codigoPendiente = null;
       emit(state.copiarCon(fase: FaseCodigoCelular.errorGenerico));
     }
   }
@@ -246,7 +266,7 @@ class CodigoCelularCubit extends Cubit<CodigoCelularEstado> {
   Future<void> reintentar() async {
     final telefono = _telefono;
     final app = _app;
-    if (telefono == null || app == null) return;
+    if (isClosed || telefono == null || app == null) return;
     const reintentables = {
       FaseCodigoCelular.esperaPorIntentos,
       FaseCodigoCelular.canalNoDisponible,
@@ -257,8 +277,7 @@ class CodigoCelularCubit extends Cubit<CodigoCelularEstado> {
     final id = state.verificacionId;
     if (id != null && state.expiraEn != null) {
       // Falla al confirmar o reenviar: vuelve al campo con lo escrito.
-      emit(state.copiarCon(fase: FaseCodigoCelular.esperandoCodigo));
-      _programarReenvio(state.reenviarEn);
+      _volverAlCampo();
       if (state.codigo.length == longitudCodigo) await confirmar();
       return;
     }
@@ -269,10 +288,44 @@ class CodigoCelularCubit extends Cubit<CodigoCelularEstado> {
   void cambiarNumero() {
     _generacion++;
     _confirmando = false;
+    _ultimoRechazado = null;
+    _codigoPendiente = null;
     _temporizador?.cancel();
     _telefono = null;
     _app = null;
-    emit(const CodigoCelularEstado());
+    final suscripcion = _suscripcion;
+    _suscripcion = null;
+    unawaited(_soltarAutocompletado(suscripcion));
+    if (!isClosed) emit(const CodigoCelularEstado());
+  }
+
+  Future<void> _soltarAutocompletado(
+    StreamSubscription<String>? suscripcion,
+  ) async {
+    try {
+      await suscripcion?.cancel();
+    } catch (_) {}
+    try {
+      await _autocompletado.detener();
+    } catch (_) {}
+  }
+
+  /// Vuelve al campo del código: recalcula «Reenviar» con el reloj y
+  /// reprograma el temporizador si falta tiempo.
+  void _volverAlCampo({FallaCampoCodigo? falla}) {
+    emit(
+      state.copiarCon(
+        fase: FaseCodigoCelular.esperandoCodigo,
+        fallaCampo: falla,
+        puedeReenviar: _yaSePuedeReenviar(state.reenviarEn),
+      ),
+    );
+    _programarReenvio(state.reenviarEn);
+  }
+
+  void _alCampoConCodigoInvalido() {
+    _ultimoRechazado = state.codigo;
+    _volverAlCampo(falla: FallaCampoCodigo.codigoInvalido);
   }
 
   void _alLlegarCodigo(String codigo) => escribir(codigo);
@@ -289,6 +342,9 @@ class CodigoCelularCubit extends Cubit<CodigoCelularEstado> {
       ),
     );
     _programarReenvio(r.reenviarEn);
+    final pendiente = _codigoPendiente;
+    _codigoPendiente = null;
+    if (pendiente != null) escribir(pendiente);
   }
 
   bool _yaSePuedeReenviar(DateTime? reenviarEn) =>
@@ -310,12 +366,7 @@ class CodigoCelularCubit extends Cubit<CodigoCelularEstado> {
       case VerificacionSinConexion():
         emit(state.copiarCon(fase: FaseCodigoCelular.sinConexion));
       case VerificacionCodigoInvalido():
-        emit(
-          state.copiarCon(
-            fase: FaseCodigoCelular.esperandoCodigo,
-            fallaCampo: FallaCampoCodigo.codigoInvalido,
-          ),
-        );
+        _alCampoConCodigoInvalido();
       case VerificacionDemasiadosIntentos(:final espera):
         emit(
           state.copiarCon(
@@ -332,9 +383,15 @@ class CodigoCelularCubit extends Cubit<CodigoCelularEstado> {
 
   @override
   Future<void> close() async {
+    _generacion++;
+    _codigoPendiente = null;
+    _ultimoRechazado = null;
     _temporizador?.cancel();
-    await _suscripcion?.cancel();
-    await _autocompletado.detener();
-    return super.close();
+    try {
+      await _suscripcion?.cancel();
+      await _autocompletado.detener();
+    } finally {
+      await super.close();
+    }
   }
 }

@@ -64,6 +64,33 @@ class _Falla extends VerificacionCodigoDemo {
   }) async => throw falla;
 }
 
+class _Lento extends VerificacionCodigoDemo {
+  final puerta = Completer<void>();
+  int llamadas = 0;
+
+  @override
+  Future<VerificacionIniciada> iniciar({
+    required String telefono,
+    required AppCuenta app,
+  }) async {
+    llamadas++;
+    await puerta.future;
+    return super.iniciar(telefono: telefono, app: app);
+  }
+}
+
+class _AutoLento extends _Autocompletado {
+  _AutoLento(super.bitacora);
+
+  final puerta = Completer<void>();
+
+  @override
+  Future<void> detener() async {
+    await super.detener();
+    throw StateError('falla al detener');
+  }
+}
+
 Future<void> _pausa() => Future<void>.delayed(Duration.zero);
 
 void main() {
@@ -220,5 +247,86 @@ void main() {
     await arrancar();
     await cubit.close();
     expect(auto.detenido, isTrue);
+  });
+
+  test('close durante iniciar no deja llamadas ni emisiones', () async {
+    final lento = _Lento();
+    final c = CodigoCelularCubit(repositorio: lento, autocompletado: auto);
+    final f = c.iniciar('70000000', AppCuenta.cliente);
+    await c.close();
+    await f;
+    expect(lento.llamadas, 0);
+    auto.llega('123456');
+    c.escribir('123456');
+    await c.reintentar();
+    expect(c.isClosed, isTrue);
+  });
+
+  test('close cierra el cubit aunque detener falle', () async {
+    final a = _AutoLento(bitacora);
+    final c = CodigoCelularCubit(repositorio: repo, autocompletado: a);
+    await expectLater(c.close(), throwsStateError);
+    expect(c.isClosed, isTrue);
+  });
+
+  test('no reconfirma el mismo código rechazado', () async {
+    await arrancar();
+    cubit.escribir('123456');
+    await _pausa();
+    await _pausa();
+    expect(repo.confirmaciones, 1);
+    cubit.escribir('1234567');
+    await _pausa();
+    await _pausa();
+    expect(repo.confirmaciones, 1);
+    cubit.escribir('123457');
+    await _pausa();
+    await _pausa();
+    expect(repo.confirmaciones, 2);
+  });
+
+  test('un código que llega mientras se envía se aplica después', () async {
+    final lento = _Lento();
+    final c = CodigoCelularCubit(repositorio: lento, autocompletado: auto);
+    final f = c.iniciar('70000000', AppCuenta.cliente);
+    await _pausa();
+    auto.llega('000000');
+    await _pausa();
+    expect(c.state.fase, FaseCodigoCelular.enviando);
+    lento.puerta.complete();
+    await f;
+    await _pausa();
+    await _pausa();
+    expect(c.state.fase, FaseCodigoCelular.verificado);
+    await c.close();
+  });
+
+  test(
+    'cambiar número descarta el código pendiente y suelta el autocompletado',
+    () async {
+      final lento = _Lento();
+      final c = CodigoCelularCubit(repositorio: lento, autocompletado: auto);
+      final f = c.iniciar('70000000', AppCuenta.cliente);
+      await _pausa();
+      auto.llega('000000');
+      await _pausa();
+      c.cambiarNumero();
+      await _pausa();
+      expect(auto.detenido, isTrue);
+      lento.puerta.complete();
+      await f;
+      expect(c.state.fase, FaseCodigoCelular.inicial);
+      await c.close();
+    },
+  );
+
+  test('tras código inválido el reenvío se recalcula con el reloj', () async {
+    await arrancar();
+    cubit.escribir('123456');
+    reloj = reloj.add(const Duration(seconds: 31));
+    await _pausa();
+    await _pausa();
+    expect(cubit.state.fallaCampo, FallaCampoCodigo.codigoInvalido);
+    expect(cubit.state.puedeReenviar, isTrue);
   });
 }
