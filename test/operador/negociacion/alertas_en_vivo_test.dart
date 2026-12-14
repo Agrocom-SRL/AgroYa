@@ -446,10 +446,63 @@ void main() {
           await Future<void>.delayed(const Duration(milliseconds: 60));
 
           expect(notificador.omitidas.single.carga, 'solicitud:4');
-          // La pantalla de alarma sigue hasta que el operador actúe.
-          expect(corto.state.actual, isA<AlertaSolicitudes>());
+          // La alarma no atendida sale de la cola.
+          expect(corto.state.actual, isNull);
         },
       );
+
+      AlertasEnVivoCubit conTope() {
+        final c = AlertasEnVivoCubit(
+          cuenta: cuenta,
+          preferencias: avisos,
+          mercado: mercado,
+          bandeja: bandeja,
+          vistas: SolicitudesVistasMemoria(),
+          puente: puente,
+          notificador: notificador,
+          control: notificador,
+          topeDeLaAlarma: const Duration(milliseconds: 20),
+        );
+        addTearDown(c.close);
+        return c;
+      }
+
+      test('una alarma silenciada por el tope sale de la cola y la siguiente '
+          'solicitud vuelve a sonar', () async {
+        final c = conTope();
+        mercado.lista = [_solicitud(1)];
+        await c.revisar();
+        mercado.lista = [_solicitud(1), _solicitud(4)];
+        await c.revisar();
+        await Future<void>.delayed(const Duration(milliseconds: 60));
+        expect(c.state.actual, isNull);
+        final antes = notificador.mostradas.length;
+
+        mercado.lista = [_solicitud(1), _solicitud(4), _solicitud(5)];
+        await c.revisar();
+
+        expect(notificador.mostradas.length, antes + 1);
+        final alerta = c.state.actual as AlertaSolicitudes;
+        expect(alerta.solicitudes.map((s) => s.id), [5]);
+      });
+
+      test('una solicitud republicada (id nuevo) suena', () async {
+        final c = conTope();
+        mercado.lista = [_solicitud(1)];
+        await c.revisar();
+        mercado.lista = [_solicitud(1), _solicitud(4)];
+        await c.revisar();
+        await Future<void>.delayed(const Duration(milliseconds: 60));
+        // El cliente cancela la 4 y la republica con otro id.
+        mercado.lista = [_solicitud(1)];
+        await c.revisar();
+        final antes = notificador.mostradas.length;
+        mercado.lista = [_solicitud(1), _solicitud(9)];
+        await c.revisar();
+
+        expect(notificador.mostradas.length, antes + 1);
+        expect((c.state.actual as AlertaSolicitudes).solicitudes.single.id, 9);
+      });
 
       test('el tope por defecto es de 60 s', () {
         expect(topeSonidoAlarma, const Duration(seconds: 60));

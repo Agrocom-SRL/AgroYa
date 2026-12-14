@@ -49,3 +49,13 @@ flutter build appbundle --release --flavor cliente -t lib/main_cliente.dart \
 ```
 
 `*.jks`, `*.keystore`, `*.p8`, `*.p12`, `*.mobileprovision`, `*.cer`, `key.properties`, `config/env.produccion.json` y `ExportOptions*.plist` están en `.gitignore`. Si una clave se filtra, se sigue la rotación de [`configurar-tiendas.md`](configurar-tiendas.md#8-rotación-de-credenciales).
+
+## Autocompletado del código de WhatsApp (Android)
+
+La plantilla de autenticación de Meta (ADR 0045) lista cada app con `package_name` y `signature_hash` (`supported_apps`): `com.agrocom.agroya.cliente` y `com.agrocom.agroya.operador`. El hash de 11 caracteres se calcula con el certificado de la **clave de firma de Play (Play App Signing)** de cada app, no con la clave de subida:
+
+1. En Play Console, de cada app: Configuración > Integridad de la aplicación > Firma de apps, y se descarga el certificado de firma de la app (`.der` o `.pem`).
+2. Se calcula el hash con el script `sms_retriever_hash_v9.sh` que enlaza la documentación de Meta (o el procedimiento de Google, «computing your app's hash string»), con el certificado descargado.
+3. El resultado se carga en `supported_apps` de la plantilla, un par por app.
+
+El lado nativo vive en `WhatsappCodigoCanal.kt` (apretón de manos `com.whatsapp.otp.OTP_REQUESTED` con `request_id`; recepción por `com.whatsapp.otp.OTP_RETRIEVED`). Las compilaciones de depuración y las instaladas fuera de Play se firman con otra clave: WhatsApp no les entrega el código y la persona usa el campo manual.

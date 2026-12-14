@@ -40,6 +40,18 @@ abstract final class MapeoNegociacion {
     return puntos;
   }
 
+  /// El contorno si trae 3 puntos o más; si no (las propiedades ya no tienen
+  /// polígono), solo el marcador, o nada. El nombre del terreno no depende
+  /// de esto y no se dibuja ningún polígono.
+  static List<GeoPunto> contornoOMarcador(
+    Object? geometria,
+    GeoPunto? marcador,
+  ) {
+    final contorno = poligono(geometria);
+    if (contorno.length >= 3) return contorno;
+    return marcador == null ? const [] : [marcador];
+  }
+
   static GeoPunto? punto(Object? centro) {
     if (centro is! Map) return null;
     final lat = centro['latitud'];
@@ -60,18 +72,18 @@ abstract final class MapeoNegociacion {
     );
     Lote? lote;
     if (terreno is Map) {
-      final poligonoTerreno = poligono(terreno['geometria']);
-      if (poligonoTerreno.length >= 3) {
-        lote = Lote(
-          id: 'terreno-${j['id']}',
-          nombre: '${terreno['nombre'] ?? 'Terreno'}',
-          ubicacion: lugar ?? CatalogoUbicaciones.sinIndicar,
-          cultivo: '${terreno['cultivo'] ?? j['cultivo'] ?? ''}',
-          hectareas: decimal(terreno['hectareas']),
-          poligono: poligonoTerreno,
-          fotos: FotoTerreno.lista(terreno['fotos']),
-        );
-      }
+      lote = Lote(
+        id: 'terreno-${j['id']}',
+        nombre: '${terreno['nombre'] ?? 'Terreno'}',
+        ubicacion: lugar ?? CatalogoUbicaciones.sinIndicar,
+        cultivo: '${terreno['cultivo'] ?? j['cultivo'] ?? ''}',
+        hectareas: decimal(terreno['hectareas']),
+        poligono: contornoOMarcador(
+          terreno['geometria'],
+          punto(j['centro']) ?? punto(terreno['centro']),
+        ),
+        fotos: FotoTerreno.lista(terreno['fotos']),
+      );
     }
     return SolicitudAbierta(
       id: j['id'] as int,
