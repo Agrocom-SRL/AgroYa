@@ -1,0 +1,18 @@
+{
+    "operationId": "iniciarVerificacionDeCelular",
+    "descripcion": "Código enviado por WhatsApp (siempre igual).",
+    "peticion": {
+        "metodo": "POST",
+        "ruta": "/api/verificacion-celular/iniciar",
+        "autenticada": false,
+        "cuerpo": { "telefono": "+591 70012345", "app": "cliente" }
+    },
+    "respuesta": {
+        "estado": 202,
+        "cuerpo": {
+            "verificacion_id": "9d1c2b7e-4a55-4f0e-8a31-5b6c7d8e9f01",
+            "expira_en": "2026-12-14T15:10:00+00:00",
+            "reenviar_en": "2026-12-14T15:00:30+00:00"
+        }
+    }
+}

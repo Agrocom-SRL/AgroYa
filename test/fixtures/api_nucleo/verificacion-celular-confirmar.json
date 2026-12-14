@@ -1,0 +1,17 @@
+{
+    "operationId": "confirmarVerificacionDeCelular",
+    "descripcion": "Celular verificado; entrega el token de un solo uso.",
+    "peticion": {
+        "metodo": "POST",
+        "ruta": "/api/verificacion-celular/confirmar",
+        "autenticada": false,
+        "cuerpo": { "verificacion_id": "9d1c2b7e-4a55-4f0e-8a31-5b6c7d8e9f01", "codigo": "123456" }
+    },
+    "respuesta": {
+        "estado": 200,
+        "cuerpo": {
+            "token_de_verificacion": "tokenFicticioDeVerificacion0000000000000000",
+            "token_vence_en": "2026-12-14T15:30:00+00:00"
+        }
+    }
+}

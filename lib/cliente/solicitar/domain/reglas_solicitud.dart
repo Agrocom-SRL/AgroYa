@@ -4,9 +4,9 @@ import 'package:decimal/decimal.dart';
 /// de enviar. El servidor las vuelve a validar: estas solo evitan un viaje de
 /// red que ya se sabe que va a fallar.
 abstract final class ReglasSolicitud {
-  /// Días de anticipación mínima: el servicio se pide, como pronto, para el
-  /// día siguiente.
-  static const anticipacionMinimaDias = 1;
+  /// Días de anticipación mínima: el servicio se puede pedir desde hoy. El
+  /// servidor decide el día de hoy (hora de Bolivia).
+  static const anticipacionMinimaDias = 0;
 
   /// Anticipación máxima de la fecha deseada, en días: la que publica el
   /// contrato (`ventana_desde`, 365 días). Una solicitud se puede pedir con
@@ -41,7 +41,7 @@ abstract final class ReglasSolicitud {
       // verano deja 23 o 25 horas entre dos medianoches.
       (_dia(fecha).difference(_dia(ahora)).inHours / 24).round();
 
-  /// Fechas que se pueden elegir, de la más próxima (mañana) a la más
+  /// Fechas que se pueden elegir, de la más próxima (hoy) a la más
   /// lejana (la anticipación máxima).
   static List<DateTime> fechasDisponibles(DateTime ahora) => [
     for (var i = anticipacionMinimaDias; i <= anticipacionMaximaDias; i++)
@@ -52,7 +52,7 @@ abstract final class ReglasSolicitud {
   static String? errorDeFecha(DateTime fecha, DateTime ahora) {
     final dias = _diasHasta(fecha, ahora);
     if (dias < anticipacionMinimaDias) {
-      return 'Elige una fecha a partir de mañana.';
+      return 'Elige una fecha a partir de hoy.';
     }
     if (dias > anticipacionMaximaDias) {
       return 'Elige una fecha dentro de los próximos $anticipacionMaximaDias '

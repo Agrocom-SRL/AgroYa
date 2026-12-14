@@ -22,19 +22,16 @@ void main() {
   });
   tearDown(() => cubit.close());
 
-  test(
-    'cargar trae lotes, productos, cultivos y fechas desde mañana',
-    () async {
-      expect(cubit.state.carga, CargaSolicitud.cargando);
-      await cubit.cargar();
-      expect(cubit.state.carga, CargaSolicitud.lista);
-      expect(cubit.state.lotes, hasLength(7));
-      expect(cubit.state.productos, isNotEmpty);
-      expect(cubit.state.cultivos.map((c) => c.nombre), contains('Soya'));
-      expect(cubit.state.fechas.first, DateTime(2026, 11, 24));
-      expect(cubit.state.puedeAvanzar, isFalse);
-    },
-  );
+  test('cargar trae lotes, productos, cultivos y fechas desde hoy', () async {
+    expect(cubit.state.carga, CargaSolicitud.cargando);
+    await cubit.cargar();
+    expect(cubit.state.carga, CargaSolicitud.lista);
+    expect(cubit.state.lotes, hasLength(7));
+    expect(cubit.state.productos, isNotEmpty);
+    expect(cubit.state.cultivos.map((c) => c.nombre), contains('Soya'));
+    expect(cubit.state.fechas.first, DateTime(2026, 11, 23));
+    expect(cubit.state.puedeAvanzar, isFalse);
+  });
 
   test('si la carga falla queda en error y se puede reintentar', () async {
     repo.fallaLaCarga = true;
@@ -188,7 +185,7 @@ void main() {
 
   test('fecha inválida: no se acepta y explica por qué', () async {
     await cubit.cargar();
-    cubit.elegirFecha(ahoraDePrueba);
+    cubit.elegirFecha(DateTime(2026, 11, 22));
     expect(cubit.state.fecha, isNull);
     expect(cubit.state.errorFecha, isNotNull);
 
@@ -311,7 +308,7 @@ void main() {
       await cubit.avanzar();
       await cubit.avanzar();
       cubit
-        ..elegirFecha(cubit.state.fechas[2])
+        ..elegirFecha(cubit.state.fechas[3])
         ..cambiarUrgente(true);
       expect(cubit.state.puedeAvanzar, isFalse, reason: 'falta la límite');
 

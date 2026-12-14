@@ -1,0 +1,18 @@
+{
+    "operationId": "iniciarVerificacionDeCelular",
+    "descripcion": "Reenvío antes de tiempo; reintentar tras Retry-After segundos.",
+    "peticion": {
+        "metodo": "POST",
+        "ruta": "/api/verificacion-celular/iniciar",
+        "autenticada": false,
+        "cuerpo": { "telefono": "+591 70012345", "app": "cliente" }
+    },
+    "respuesta": {
+        "estado": 429,
+        "cabeceras": { "Retry-After": "30" },
+        "cuerpo": {
+            "message": "Espera un momento antes de pedir otro código.",
+            "codigo": "reenvio_demasiado_pronto"
+        }
+    }
+}

@@ -86,7 +86,7 @@ class SolicitarEstado {
   final Map<TipoProducto, List<String>> catalogoProductos;
   final List<CultivoSugerido> cultivos;
 
-  /// Fechas que se pueden elegir, de mañana a la anticipación máxima.
+  /// Fechas que se pueden elegir, de hoy a la anticipación máxima.
   final List<DateTime> fechas;
 
   /// Fechas límite que se pueden elegir para una urgente (de hoy al tope).
