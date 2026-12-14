@@ -213,7 +213,7 @@ class _Contenido extends StatelessWidget {
   /// modo que el marcador de la propiedad se vea antes de ofertar.
   Lote? get _lote {
     final terreno = solicitud.terreno;
-    if (terreno != null) return terreno;
+    if (terreno != null && terreno.poligono.isNotEmpty) return terreno;
     final centro = solicitud.centro;
     if (centro == null) return null;
     return Lote(

@@ -170,6 +170,18 @@ void main() {
       expect(s.referenciasAcceso, 'Camino vecinal');
     });
 
+    test(
+      'un terreno sin geometría conserva su nombre y no dibuja contorno',
+      () {
+        final s = MapeoNegociacion.solicitud(
+          _abierta(terreno: {'nombre': 'Finca Los Tajibos', 'hectareas': '80'}),
+        );
+        expect(s.terreno, isNotNull);
+        expect(s.terreno!.nombre, 'Finca Los Tajibos');
+        expect(s.terreno!.poligono.length, lessThan(3));
+      },
+    );
+
     test('una oferta del cliente vigente le toca responder al operador', () {
       final o = MapeoNegociacion.oferta(_oferta());
       expect(o.esperaMiRespuesta, isTrue);
