@@ -498,8 +498,9 @@ void main() {
       );
     });
 
-    testWidgets('los pines de lo que vence hoy van en ámbar y el resto en '
-        'verde', (tester) async {
+    testWidgets('los pines de las solicitudes van todos en ámbar', (
+      tester,
+    ) async {
       await abrir(tester);
       final mapa = tester.widget<MapaSolicitudes>(find.byType(MapaSolicitudes));
       final ahora = mapa.ahora ?? DateTime.now();
@@ -511,12 +512,11 @@ void main() {
           activo: false,
           escala: 1,
           hoy: venceHoy(s, ahora),
-          atencion: pideAtencion(s, ahora),
         ).fondo;
       }
 
       expect(fondo(1), paleta(tester).ambar);
-      expect(fondo(6), paleta(tester).acento);
+      expect(fondo(6), paleta(tester).ambar);
     });
 
     testWidgets('el contador de la campana es ámbar', (tester) async {
