@@ -104,17 +104,24 @@ class TarjetaSolicitudAbierta extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final s = solicitud;
     final cultivo = cultivoVisible(s.cultivo);
+    final propiedad = s.terreno?.nombre.trim();
+    final conNombre = propiedad != null && propiedad.isNotEmpty;
     final lugar = [?s.lugar, ?s.macrorregion?.etiqueta].join(' · ');
     final insignias = insigniasDeSolicitud(context, s, ahora: ahora);
     final hoy = venceHoy(s, ahora);
     return TarjetaFotoFilaCampo(
       key: ValueKey('solicitud-${s.id}'),
       foto: ImagenesCampo.deCultivo(s.cultivo ?? ''),
-      titulo: cultivo ?? l10n.proveedorNegociacionSolicitudAbierta,
-      dato: l10n.operadorMercadoTarjetaDato(
-        FormatoMarketplace.hectareas(s.hectareas),
-        FormatoMarketplace.bs(s.precioHaPropuesto),
-      ),
+      titulo: conNombre
+          ? propiedad
+          : cultivo ?? l10n.proveedorNegociacionSolicitudAbierta,
+      dato: [
+        if (conNombre) ?cultivo,
+        l10n.operadorMercadoTarjetaDato(
+          FormatoMarketplace.hectareas(s.hectareas),
+          FormatoMarketplace.bs(s.precioHaPropuesto),
+        ),
+      ].join(' · '),
       nota: lugar.isEmpty ? null : lugar,
       notaIcono: Icons.place_outlined,
       insignias: insignias,
@@ -128,6 +135,7 @@ class TarjetaSolicitudAbierta extends StatelessWidget {
           s.ofertasVigentes,
           hoy ? l10n.proveedorNegociacionVenceHoySufijo : '',
         ),
+        ?(conNombre ? propiedad : null),
         ?cultivo,
         if (s.urgente) textoUrgente(l10n, s.diasRestantes),
         if (s.miNegociacion == MiNegociacion.vigente)

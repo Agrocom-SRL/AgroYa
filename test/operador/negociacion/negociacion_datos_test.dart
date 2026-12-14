@@ -182,6 +182,20 @@ void main() {
       },
     );
 
+    test('el ítem de la lista trae solo el nombre de la propiedad', () {
+      final s = MapeoNegociacion.solicitud(
+        _abierta(terreno: {'nombre': 'Finca Los Tajibos'}),
+      );
+      expect(s.terreno!.nombre, 'Finca Los Tajibos');
+      expect(s.terreno!.poligono.length, lessThan(3));
+    });
+
+    test('un ítem sin terreno sigue funcionando', () {
+      final s = MapeoNegociacion.solicitud(_abierta());
+      expect(s.terreno, isNull);
+      expect(s.cultivo, 'Soya');
+    });
+
     test('una oferta del cliente vigente le toca responder al operador', () {
       final o = MapeoNegociacion.oferta(_oferta());
       expect(o.esperaMiRespuesta, isTrue);
