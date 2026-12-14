@@ -11,7 +11,10 @@ import 'dart:io' show Platform;
 
 import 'package:agroya/cliente/acceso/data/acceso_demo.dart';
 import 'package:agroya/cliente/acceso/domain/acceso_repositorio.dart'
-    hide MotivoFalloAcceso;
+    hide
+        MotivoFalloAcceso,
+        RegistroConCelularResultado,
+        DatosRegistroConCelular;
 import 'package:agroya/cliente/acceso/presentation/login_cliente_pantalla.dart';
 import 'package:agroya/cliente/acceso/presentation/onboarding_cubit.dart';
 import 'package:agroya/cliente/acceso/presentation/onboarding_pantalla.dart';
@@ -77,6 +80,11 @@ class _AccesoFalso implements AccesoProveedorRepositorio {
 
   @override
   Future<void> registrar(DatosPersona datos) async {}
+
+  @override
+  Future<RegistroConCelularResultado> registrarConCelular(
+    DatosRegistroConCelular datos,
+  ) => throw UnimplementedError();
 
   @override
   Future<void> cerrarSesion() async {}

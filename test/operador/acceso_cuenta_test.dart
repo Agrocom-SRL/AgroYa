@@ -453,6 +453,11 @@ class _Acceso implements AccesoProveedorRepositorio {
   }
 
   @override
+  Future<RegistroConCelularResultado> registrarConCelular(
+    DatosRegistroConCelular datos,
+  ) => throw UnimplementedError();
+
+  @override
   Future<void> cerrarSesion() async => sesion = null;
 }
 
