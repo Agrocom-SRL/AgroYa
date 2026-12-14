@@ -181,7 +181,6 @@ class _MapaSolicitudesGoogleState extends State<_MapaSolicitudesGoogle>
       activo: activo,
       escala: escala ?? (activo ? _escalaActivoPin : 1),
       hoy: venceHoy(s, widget.ahora),
-      atencion: pideAtencion(s, widget.ahora),
     );
   }
 
@@ -192,12 +191,11 @@ class _MapaSolicitudesGoogleState extends State<_MapaSolicitudesGoogle>
     PaletaCampo paleta,
     bool activo,
   ) {
-    final atencion = grupo.any((s) => pideAtencion(s, widget.ahora));
     return PinSolicitudGoogle(
       texto: AppLocalizations.of(context).operadorMercadoPinGrupo(grupo.length),
       icono: Icons.layers_rounded,
-      fondo: atencion ? paleta.ambar : paleta.acento,
-      tinta: atencion ? paleta.sobreAmbar : paleta.sobreAcento,
+      fondo: paleta.ambar,
+      tinta: paleta.sobreAmbar,
       borde: activo ? paleta.texto : paleta.superficie,
       activo: activo,
       escala: activo ? _escalaActivoPin : 1,
@@ -450,7 +448,6 @@ class PinSolicitudGoogle implements DibujoMapaGoogle {
     required bool activo,
     required double escala,
     required bool hoy,
-    required bool atencion,
   }) {
     final propia = s.miNegociacion == MiNegociacion.vigente;
     return PinSolicitudGoogle(
@@ -461,8 +458,8 @@ class PinSolicitudGoogle implements DibujoMapaGoogle {
           : propia
           ? Icons.handshake_rounded
           : null,
-      fondo: atencion ? paleta.ambar : paleta.acento,
-      tinta: atencion ? paleta.sobreAmbar : paleta.sobreAcento,
+      fondo: paleta.ambar,
+      tinta: paleta.sobreAmbar,
       borde: activo ? paleta.texto : paleta.superficie,
       activo: activo,
       escala: escala,

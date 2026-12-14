@@ -125,6 +125,21 @@ void main() {
       expect(pin.ancla.dy, inExclusiveRange(0.5, 1));
     });
 
+    test('el contorno forma parte de la clave del mapa de bits', () {
+      const sin = PinLugarGoogle(
+        color: Colors.amber,
+        sombra: Colors.black,
+        lado: 44,
+      );
+      const con = PinLugarGoogle(
+        color: Colors.amber,
+        sombra: Colors.black,
+        lado: 44,
+        halo: Colors.white,
+      );
+      expect(sin.clave, isNot(con.clave));
+    });
+
     test('dos pines distintos no comparten mapa de bits', () {
       const a = PinLugarGoogle(
         color: Colors.green,
@@ -142,8 +157,9 @@ void main() {
     testWidgets('el pin se pinta como mapa de bits', (tester) async {
       await tester.runAsync(() async {
         await const PinLugarGoogle(
-          color: Colors.green,
+          color: Colors.amber,
           sombra: Colors.black,
+          halo: Colors.white,
           lado: 40,
         ).pintar(2);
       });

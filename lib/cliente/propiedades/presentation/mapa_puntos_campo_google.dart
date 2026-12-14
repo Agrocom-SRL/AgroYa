@@ -91,7 +91,8 @@ class _MapaPuntosGoogleState extends State<_MapaPuntosGoogle>
     for (final p in widget.puntos) {
       final activo = p.id == widget.seleccionado;
       final pin = PinLugarGoogle(
-        color: activo ? paleta.acentoTexto : paleta.cabecera,
+        color: paleta.ambar,
+        halo: paleta.superficie,
         sombra: paleta.texto.withValues(alpha: 0.3),
         lado: activo ? 44 : 34,
       );
