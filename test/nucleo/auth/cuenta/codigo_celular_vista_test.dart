@@ -14,6 +14,7 @@ import 'package:agroya/nucleo/auth/cuenta/domain/autocompletado_codigo.dart';
 import 'package:agroya/nucleo/auth/cuenta/domain/verificacion_codigo.dart';
 import 'package:agroya/nucleo/auth/cuenta/presentation/codigo_celular_cubit.dart';
 import 'package:agroya/nucleo/auth/cuenta/presentation/codigo_celular_vista.dart';
+import 'package:agroya/nucleo/marketplace/ui/boton_principal_marketplace.dart';
 import 'package:agroya/nucleo/ui/paleta_campo.dart';
 import 'package:agroya/nucleo/ui/tema_campo.dart';
 import 'package:flutter/material.dart';
@@ -22,7 +23,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 final _reloj = DateTime(2026, 11, 24, 9);
-DateTime _ahora() => _reloj;
+var _tiempo = _reloj;
+DateTime _ahora() => _tiempo;
 
 class _AutocompletadoFalso implements AutocompletadoCodigo {
   final _controlador = StreamController<String>.broadcast();
@@ -64,6 +66,20 @@ class _Pendiente extends VerificacionCodigoDemo {
     await puerta.future;
     return super.confirmar(verificacionId: verificacionId, codigo: codigo);
   }
+}
+
+class _ExpiraAntes extends VerificacionCodigoDemo {
+  _ExpiraAntes() : super(ahora: _ahora);
+
+  @override
+  Future<VerificacionIniciada> iniciar({
+    required String telefono,
+    required AppCuenta app,
+  }) async => VerificacionIniciada(
+    verificacionId: 'x',
+    expiraEn: _ahora().add(const Duration(seconds: 10)),
+    reenviarEn: _ahora().add(const Duration(seconds: 30)),
+  );
 }
 
 class _Contador implements VerificacionCodigoRepositorio {
@@ -147,6 +163,7 @@ void main() {
   }
 
   setUp(() {
+    _tiempo = _reloj;
     auto = _AutocompletadoFalso();
     verificados = 0;
     cambios = 0;
@@ -283,6 +300,9 @@ void main() {
         if (confirma) await escribir(tester, '111111');
         await tester.pumpAndSettle();
         expect(find.byKey(const Key('reintentar-codigo')), findsOneWidget);
+        // Termina la espera por intentos, si la hay.
+        _tiempo = _tiempo.add(const Duration(minutes: 6));
+        await tester.pump(const Duration(seconds: 1));
         final antes = confirma ? contador.confirmaciones : contador.inicios;
         await tester.tap(find.byKey(const Key('reintentar-codigo')));
         await tester.runAsync(() => Future<void>.delayed(Duration.zero));
@@ -313,6 +333,51 @@ void main() {
     await montar(tester, c, iniciar: false);
     await tester.pump(const Duration(milliseconds: 300));
     expect(verificados, 1);
+  });
+
+  prueba('la espera por intentos baja con el reloj y habilita Reintentar', (
+    tester,
+  ) async {
+    await montar(
+      tester,
+      crear(
+        _ConfirmaFalla(
+          const VerificacionDemasiadosIntentos(Duration(minutes: 5)),
+        ),
+      ),
+    );
+    await escribir(tester, '111111');
+    await tester.pumpAndSettle();
+    final l10n = AppLocalizations.of(tester.element(campo));
+    VoidCallback? alPulsar() => tester
+        .widget<BotonPrincipalMarketplace>(
+          find.byKey(const Key('reintentar-codigo')),
+        )
+        .onPressed;
+    expect(find.text(l10n.codigoCelularDemasiadosMinutos(5)), findsOneWidget);
+    expect(alPulsar(), isNull);
+    _tiempo = _tiempo.add(const Duration(seconds: 250));
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text(l10n.codigoCelularDemasiadosSegundos(50)), findsOneWidget);
+    expect(alPulsar(), isNull);
+    _tiempo = _tiempo.add(const Duration(seconds: 60));
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.cuentaDemasiadosIntentosEspera), findsOneWidget);
+    expect(alPulsar(), isNotNull);
+  });
+
+  prueba('la cuenta del reenvío avanza aunque el vencimiento sea anterior', (
+    tester,
+  ) async {
+    await montar(tester, crear(_ExpiraAntes()));
+    final l10n = AppLocalizations.of(tester.element(campo));
+    expect(find.text(l10n.codigoCelularReenvioEn(30)), findsOneWidget);
+    _tiempo = _tiempo.add(const Duration(seconds: 15));
+    // El vencimiento (10 s) ya pasó; el reenvío (30 s) sigue contando.
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text(l10n.codigoCelularReenvioEn(15)), findsOneWidget);
   });
 
   prueba('verificando bloquea el campo', (tester) async {

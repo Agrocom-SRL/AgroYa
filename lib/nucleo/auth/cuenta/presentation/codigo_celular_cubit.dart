@@ -50,6 +50,7 @@ class CodigoCelularEstado {
     this.reenviarEn,
     this.puedeReenviar = false,
     this.espera,
+    this.esperaHasta,
     this.token,
   });
 
@@ -71,6 +72,9 @@ class CodigoCelularEstado {
   /// Duración que dio el servidor en [FaseCodigoCelular.esperaPorIntentos].
   final Duration? espera;
 
+  /// Instante en que termina la espera (reloj del cubit + [espera]).
+  final DateTime? esperaHasta;
+
   /// Solo en [FaseCodigoCelular.verificado].
   final TokenDeVerificacion? token;
 
@@ -84,6 +88,7 @@ class CodigoCelularEstado {
     DateTime? reenviarEn,
     bool? puedeReenviar,
     Duration? espera,
+    DateTime? esperaHasta,
     TokenDeVerificacion? token,
   }) {
     return CodigoCelularEstado(
@@ -95,6 +100,7 @@ class CodigoCelularEstado {
       reenviarEn: reenviarEn ?? this.reenviarEn,
       puedeReenviar: puedeReenviar ?? this.puedeReenviar,
       espera: espera ?? this.espera,
+      esperaHasta: esperaHasta ?? this.esperaHasta,
       token: token ?? this.token,
     );
   }
@@ -374,6 +380,7 @@ class CodigoCelularCubit extends Cubit<CodigoCelularEstado> {
           state.copiarCon(
             fase: FaseCodigoCelular.esperaPorIntentos,
             espera: espera,
+            esperaHasta: _ahora().add(espera),
           ),
         );
       case VerificacionCanalNoDisponible():

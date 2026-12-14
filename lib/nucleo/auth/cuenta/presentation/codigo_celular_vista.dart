@@ -51,6 +51,7 @@ class _CodigoCelularVistaState extends State<CodigoCelularVista> {
   final _controlador = TextEditingController();
   Timer? _reloj;
   bool _avisado = false;
+  bool _huboCuenta = false;
 
   DateTime _ahora() => (widget.ahora ?? DateTime.now)();
 
@@ -58,9 +59,11 @@ class _CodigoCelularVistaState extends State<CodigoCelularVista> {
   void initState() {
     super.initState();
     _reloj = Timer.periodic(const Duration(seconds: 1), (_) {
-      if (mounted && _hayCuenta(context.read<CodigoCelularCubit>().state)) {
-        setState(() {});
-      }
+      if (!mounted) return;
+      final hay = _hayCuenta(context.read<CodigoCelularCubit>().state);
+      // Un cuadro más al llegar a cero, para que el texto y el botón cambien.
+      if (hay || _huboCuenta) setState(() {});
+      if (!hay) _huboCuenta = false;
     });
     final estado = context.read<CodigoCelularCubit>().state;
     _sincronizar(estado.codigo);
@@ -79,9 +82,17 @@ class _CodigoCelularVistaState extends State<CodigoCelularVista> {
   }
 
   /// Hay una cuenta regresiva visible (reenvío o vencimiento pendiente).
-  bool _hayCuenta(CodigoCelularEstado e) =>
-      e.fase == FaseCodigoCelular.esperandoCodigo &&
-      (e.expiraEn?.isAfter(_ahora()) ?? false);
+  bool _hayCuenta(CodigoCelularEstado e) {
+    final ahora = _ahora();
+    return switch (e.fase) {
+      FaseCodigoCelular.esperandoCodigo =>
+        (e.expiraEn?.isAfter(ahora) ?? false) ||
+            (e.reenviarEn?.isAfter(ahora) ?? false),
+      FaseCodigoCelular.esperaPorIntentos =>
+        e.esperaHasta?.isAfter(ahora) ?? false,
+      _ => false,
+    };
+  }
 
   void _sincronizar(String codigo) {
     if (_controlador.text == codigo) return;
@@ -109,6 +120,7 @@ class _CodigoCelularVistaState extends State<CodigoCelularVista> {
       listener: _alCambiar,
       builder: (context, estado) {
         final l10n = AppLocalizations.of(context);
+        _huboCuenta = _hayCuenta(estado);
         final editable = estado.fase == FaseCodigoCelular.esperandoCodigo;
         return Column(
           mainAxisSize: MainAxisSize.min,
@@ -224,13 +236,21 @@ class _CodigoCelularVistaState extends State<CodigoCelularVista> {
       case FaseCodigoCelular.esperandoCodigo:
         return _reenvio(context, cubit, estado);
       case FaseCodigoCelular.esperaPorIntentos:
-        final espera = estado.espera ?? Duration.zero;
-        final texto = espera.inSeconds >= 60
-            ? l10n.codigoCelularDemasiadosMinutos(
-                (espera.inSeconds / 60).ceil(),
-              )
-            : l10n.codigoCelularDemasiadosSegundos(espera.inSeconds);
-        return _conReintento(context, cubit, texto, TonoAviso.alerta);
+        final falta = estado.esperaHasta?.difference(_ahora()) ?? Duration.zero;
+        final enEspera = falta > Duration.zero;
+        final segundos = (falta.inMilliseconds / 1000).ceil();
+        final texto = !enEspera
+            ? l10n.cuentaDemasiadosIntentosEspera
+            : segundos >= 60
+            ? l10n.codigoCelularDemasiadosMinutos((segundos / 60).ceil())
+            : l10n.codigoCelularDemasiadosSegundos(segundos);
+        return _conReintento(
+          context,
+          cubit,
+          texto,
+          TonoAviso.alerta,
+          habilitado: !enEspera,
+        );
       case FaseCodigoCelular.canalNoDisponible:
         return _conReintento(
           context,
@@ -263,6 +283,7 @@ class _CodigoCelularVistaState extends State<CodigoCelularVista> {
     String mensaje,
     TonoAviso tono, {
     IconData? icono,
+    bool habilitado = true,
   }) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -276,7 +297,7 @@ class _CodigoCelularVistaState extends State<CodigoCelularVista> {
           key: const Key('reintentar-codigo'),
           texto: AppLocalizations.of(context).accesoReintentar,
           alto: ObjetivoTactilCampo.guantes,
-          onPressed: cubit.reintentar,
+          onPressed: habilitado ? cubit.reintentar : null,
         ),
       ],
     );

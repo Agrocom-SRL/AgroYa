@@ -219,6 +219,7 @@ void main() {
         const VerificacionDemasiadosIntentos(Duration(seconds: 45)),
       ),
       autocompletado: auto,
+      ahora: () => reloj,
     );
     await c.iniciar('70000000', AppCuenta.cliente);
     c.escribir('111111');
@@ -226,6 +227,7 @@ void main() {
     await _pausa();
     expect(c.state.fase, FaseCodigoCelular.esperaPorIntentos);
     expect(c.state.espera, const Duration(seconds: 45));
+    expect(c.state.esperaHasta, reloj.add(const Duration(seconds: 45)));
     await c.close();
   });
 
