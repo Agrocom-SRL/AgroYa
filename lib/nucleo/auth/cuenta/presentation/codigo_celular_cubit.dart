@@ -50,6 +50,7 @@ class CodigoCelularEstado {
     this.reenviarEn,
     this.puedeReenviar = false,
     this.espera,
+    this.esperaHasta,
     this.token,
   });
 
@@ -71,6 +72,9 @@ class CodigoCelularEstado {
   /// Duración que dio el servidor en [FaseCodigoCelular.esperaPorIntentos].
   final Duration? espera;
 
+  /// Instante en que termina la espera (reloj del cubit + [espera]).
+  final DateTime? esperaHasta;
+
   /// Solo en [FaseCodigoCelular.verificado].
   final TokenDeVerificacion? token;
 
@@ -84,6 +88,7 @@ class CodigoCelularEstado {
     DateTime? reenviarEn,
     bool? puedeReenviar,
     Duration? espera,
+    DateTime? esperaHasta,
     TokenDeVerificacion? token,
   }) {
     return CodigoCelularEstado(
@@ -95,6 +100,7 @@ class CodigoCelularEstado {
       reenviarEn: reenviarEn ?? this.reenviarEn,
       puedeReenviar: puedeReenviar ?? this.puedeReenviar,
       espera: espera ?? this.espera,
+      esperaHasta: esperaHasta ?? this.esperaHasta,
       token: token ?? this.token,
     );
   }
@@ -138,6 +144,7 @@ class CodigoCelularCubit extends Cubit<CodigoCelularEstado> {
 
   /// Pide el código. Prepara el autocompletado ANTES de llamar al servidor.
   Future<void> iniciar(String telefono, AppCuenta app) async {
+    if (isClosed) return;
     _telefono = telefono;
     _app = app;
     final gen = ++_generacion;
@@ -229,6 +236,7 @@ class CodigoCelularCubit extends Cubit<CodigoCelularEstado> {
 
   /// Pide otro código. Solo si ya pasó `reenviarEn` del servidor.
   Future<void> reenviar() async {
+    if (isClosed) return;
     final id = state.verificacionId;
     final telefono = _telefono;
     final app = _app;
@@ -372,6 +380,7 @@ class CodigoCelularCubit extends Cubit<CodigoCelularEstado> {
           state.copiarCon(
             fase: FaseCodigoCelular.esperaPorIntentos,
             espera: espera,
+            esperaHasta: _ahora().add(espera),
           ),
         );
       case VerificacionCanalNoDisponible():
@@ -389,9 +398,10 @@ class CodigoCelularCubit extends Cubit<CodigoCelularEstado> {
     _temporizador?.cancel();
     try {
       await _suscripcion?.cancel();
+    } catch (_) {}
+    try {
       await _autocompletado.detener();
-    } finally {
-      await super.close();
-    }
+    } catch (_) {}
+    await super.close();
   }
 }

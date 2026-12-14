@@ -55,6 +55,7 @@ class CampoFormularioMarketplace extends StatefulWidget {
     this.estilo = EstiloCampo.limpio,
     this.icono,
     this.maxLength,
+    this.sugerencias,
     super.key,
   });
 
@@ -66,6 +67,11 @@ class CampoFormularioMarketplace extends StatefulWidget {
 
   /// Largo máximo; con él el campo muestra el contador («12/500»).
   final int? maxLength;
+
+  /// Sugerencias del teclado; nulo es el comportamiento por defecto
+  /// (activas salvo en campos ocultos). Un código no debe guardarse en el
+  /// historial del teclado: va en `false`.
+  final bool? sugerencias;
 
   /// Marca la etiqueta con «(opcional)».
   final bool opcional;
@@ -234,7 +240,7 @@ class _CampoFormularioMarketplaceState
               minLines: widget.obscureText ? 1 : widget.minLines,
               maxLines: widget.obscureText ? 1 : widget.maxLines,
               maxLength: widget.maxLength,
-              enableSuggestions: !widget.obscureText,
+              enableSuggestions: widget.sugerencias ?? !widget.obscureText,
               autocorrect: false,
               onChanged: widget.onChanged,
               onFieldSubmitted: widget.onFieldSubmitted,
@@ -375,7 +381,7 @@ class _CampoFormularioMarketplaceState
             inputFormatters: widget.inputFormatters,
             obscureText: _oculto,
             maxLines: widget.obscureText ? 1 : widget.maxLines,
-            enableSuggestions: !widget.obscureText,
+            enableSuggestions: widget.sugerencias ?? !widget.obscureText,
             autocorrect: false,
             onChanged: widget.onChanged,
             onFieldSubmitted: widget.onFieldSubmitted,
