@@ -15,6 +15,7 @@ import 'package:agroya/nucleo/ui/paleta_campo.dart';
 import 'package:agroya/nucleo/ui/tema_campo.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 const _chico = Size(360, 640);
@@ -29,6 +30,8 @@ Future<void> _montar(
   Size tamano = _grande,
   double escala = 1,
 }) async {
+  await tester.pumpWidget(const SizedBox());
+  await tester.pump();
   tester.view.physicalSize = tamano * 2;
   tester.view.devicePixelRatio = 2;
   addTearDown(() {
@@ -63,13 +66,13 @@ Finder _campo(String clave) => find.descendant(
 
 Future<void> _escribir(WidgetTester t, String clave, String v) async {
   await t.enterText(_campo(clave), v);
-  await t.pump();
+  await t.pumpAndSettle();
 }
 
 Future<void> _tocar(WidgetTester t, String clave) async {
   await t.ensureVisible(find.byKey(Key(clave)));
   await t.tap(find.byKey(Key(clave)));
-  await t.pump();
+  await t.pumpAndSettle();
 }
 
 Future<void> _golden(WidgetTester tester, String nombre) async {
@@ -156,6 +159,18 @@ void main() {
       );
       expect(find.bySemanticsLabel(RegExp('^Nombre')), findsWidgets);
       expect(find.bySemanticsLabel(RegExp('^Apellido')), findsWidgets);
+      h.dispose();
+    });
+
+    testWidgets('los errores bajo el campo son región viva', (tester) async {
+      final h = tester.ensureSemantics();
+      await _montar(tester, PasoNombreVista(alContinuar: (_, _) {}));
+      expect(find.semantics.byFlag(SemanticsFlag.isLiveRegion), findsNothing);
+      await _tocar(tester, 'paso-nombre-continuar');
+      expect(
+        find.semantics.byFlag(SemanticsFlag.isLiveRegion),
+        findsNWidgets(2),
+      );
       h.dispose();
     });
 
@@ -304,6 +319,18 @@ void main() {
       h.dispose();
     });
 
+    testWidgets('el error del servidor es región viva', (tester) async {
+      final h = tester.ensureSemantics();
+      await _montar(tester, PasoCelularVista(alEnviar: (_) {}));
+      expect(find.semantics.byFlag(SemanticsFlag.isLiveRegion), findsNothing);
+      await _montar(
+        tester,
+        PasoCelularVista(alEnviar: (_) {}, errorDelServidor: 'Falló.'),
+      );
+      expect(find.semantics.byFlag(SemanticsFlag.isLiveRegion), findsOneWidget);
+      h.dispose();
+    });
+
     for (final flavor in Flavor.values) {
       testWidgets('200 % sin desbordes (${flavor.name})', (tester) async {
         await _montar(
@@ -336,7 +363,6 @@ void main() {
           await _golden(tester, 'paso_celular_vacio_$sufijo');
           await _tocar(tester, 'paso-celular-enviar');
           await _golden(tester, 'paso_celular_error_$sufijo');
-          await tester.pumpWidget(const SizedBox());
           await _montar(
             tester,
             PasoCelularVista(

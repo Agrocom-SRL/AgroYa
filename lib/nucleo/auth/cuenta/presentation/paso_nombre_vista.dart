@@ -54,6 +54,12 @@ class _PasoNombreVistaState extends State<PasoNombreVista> {
     return null;
   }
 
+  String? _errorNombre(AppLocalizations l10n) =>
+      _error(_nombre.text, l10n.registroCelularNombreVacio, l10n);
+
+  String? _errorApellido(AppLocalizations l10n) =>
+      _error(_apellido.text, l10n.registroCelularApellidoVacio, l10n);
+
   void _continuar() {
     final l10n = AppLocalizations.of(context);
     setState(() => _intentado = true);
@@ -90,41 +96,47 @@ class _PasoNombreVistaState extends State<PasoNombreVista> {
             style: texto.bodyLarge?.copyWith(color: paleta.textoSecundario),
           ),
           const SizedBox(height: EspaciadoCampo.xl),
-          CampoFormularioMarketplace(
-            key: const Key('paso-nombre-nombre'),
-            etiqueta: l10n.registroCelularNombreEtiqueta,
-            controller: _nombre,
-            textCapitalization: TextCapitalization.words,
-            textInputAction: TextInputAction.next,
-            autofillHints: const [AutofillHints.givenName],
-            keyboardType: TextInputType.name,
-            onChanged: (_) => setState(() {}),
-            onFieldSubmitted: (_) => _focoApellido.requestFocus(),
-            errorServidor: _intentado
-                ? _error(_nombre.text, l10n.registroCelularNombreVacio, l10n)
-                : null,
+          Semantics(
+            liveRegion: _intentado && _errorNombre(l10n) != null,
+            child: CampoFormularioMarketplace(
+              key: const Key('paso-nombre-nombre'),
+              etiqueta: l10n.registroCelularNombreEtiqueta,
+              controller: _nombre,
+              textCapitalization: TextCapitalization.words,
+              textInputAction: TextInputAction.next,
+              autofillHints: const [AutofillHints.givenName],
+              keyboardType: TextInputType.name,
+              onChanged: (_) => setState(() {}),
+              onFieldSubmitted: (_) => _focoApellido.requestFocus(),
+              errorServidor: _intentado
+                  ? _error(_nombre.text, l10n.registroCelularNombreVacio, l10n)
+                  : null,
+            ),
           ),
           const SizedBox(height: EspaciadoCampo.m),
           Focus(
             focusNode: _focoApellido,
             skipTraversal: true,
-            child: CampoFormularioMarketplace(
-              key: const Key('paso-nombre-apellido'),
-              etiqueta: l10n.registroCelularApellidoEtiqueta,
-              controller: _apellido,
-              textCapitalization: TextCapitalization.words,
-              textInputAction: TextInputAction.done,
-              autofillHints: const [AutofillHints.familyName],
-              keyboardType: TextInputType.name,
-              onChanged: (_) => setState(() {}),
-              onFieldSubmitted: (_) => _continuar(),
-              errorServidor: _intentado
-                  ? _error(
-                      _apellido.text,
-                      l10n.registroCelularApellidoVacio,
-                      l10n,
-                    )
-                  : null,
+            child: Semantics(
+              liveRegion: _intentado && _errorApellido(l10n) != null,
+              child: CampoFormularioMarketplace(
+                key: const Key('paso-nombre-apellido'),
+                etiqueta: l10n.registroCelularApellidoEtiqueta,
+                controller: _apellido,
+                textCapitalization: TextCapitalization.words,
+                textInputAction: TextInputAction.done,
+                autofillHints: const [AutofillHints.familyName],
+                keyboardType: TextInputType.name,
+                onChanged: (_) => setState(() {}),
+                onFieldSubmitted: (_) => _continuar(),
+                errorServidor: _intentado
+                    ? _error(
+                        _apellido.text,
+                        l10n.registroCelularApellidoVacio,
+                        l10n,
+                      )
+                    : null,
+              ),
             ),
           ),
           const SizedBox(height: EspaciadoCampo.xl),
