@@ -1,0 +1,333 @@
+// Vista «Escribe el código» del celular (ADR 0045, T07). Goldens en claro y
+// oscuro, a 360x640 y 412x915, con la fuente real y un reloj fijo.
+// Regenerar solo estos:
+//   flutter test --update-goldens test/nucleo/auth/cuenta/codigo_celular_vista_test.dart
+//
+// Los goldens solo corren en macOS: el render de texto difiere en Linux (CI).
+
+import 'dart:async';
+import 'dart:io' show Platform;
+
+import 'package:agroya/l10n/app_localizations.dart';
+import 'package:agroya/nucleo/auth/cuenta/data/verificacion_codigo_demo.dart';
+import 'package:agroya/nucleo/auth/cuenta/domain/autocompletado_codigo.dart';
+import 'package:agroya/nucleo/auth/cuenta/domain/verificacion_codigo.dart';
+import 'package:agroya/nucleo/auth/cuenta/presentation/codigo_celular_cubit.dart';
+import 'package:agroya/nucleo/auth/cuenta/presentation/codigo_celular_vista.dart';
+import 'package:agroya/nucleo/ui/paleta_campo.dart';
+import 'package:agroya/nucleo/ui/tema_campo.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+final _reloj = DateTime(2026, 11, 24, 9);
+DateTime _ahora() => _reloj;
+
+class _AutocompletadoFalso implements AutocompletadoCodigo {
+  final _controlador = StreamController<String>.broadcast();
+
+  void llega(String codigo) => _controlador.add(codigo);
+
+  @override
+  Stream<String> get codigos => _controlador.stream;
+
+  @override
+  Future<void> iniciar() async {}
+
+  @override
+  Future<void> detener() async {}
+}
+
+class _ConfirmaFalla extends VerificacionCodigoDemo {
+  _ConfirmaFalla(this.falla) : super(ahora: _ahora);
+
+  final VerificacionCodigoFalla falla;
+
+  @override
+  Future<TokenDeVerificacion> confirmar({
+    required String verificacionId,
+    required String codigo,
+  }) async => throw falla;
+}
+
+class _Pendiente extends VerificacionCodigoDemo {
+  _Pendiente() : super(ahora: _ahora);
+
+  final puerta = Completer<void>();
+
+  @override
+  Future<TokenDeVerificacion> confirmar({
+    required String verificacionId,
+    required String codigo,
+  }) async {
+    await puerta.future;
+    return super.confirmar(verificacionId: verificacionId, codigo: codigo);
+  }
+}
+
+Future<void> _cargarFuentes() async {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  Future<void> f(String familia, String ruta) async {
+    final c = FontLoader(familia)..addFont(rootBundle.load(ruta));
+    await c.load();
+  }
+
+  await f('Manrope', 'assets/fonts/Manrope.ttf');
+  await f('JetBrains Mono', 'assets/fonts/JetBrainsMono.ttf');
+  await f('MaterialIcons', 'fonts/MaterialIcons-Regular.otf');
+}
+
+void main() {
+  setUpAll(_cargarFuentes);
+
+  late _AutocompletadoFalso auto;
+  late int verificados;
+  late int cambios;
+  late CodigoCelularCubit cubit;
+  final abiertos = <CodigoCelularCubit>[];
+
+  // Cierra los cubits dentro del cuerpo: el temporizador del reenvío no puede
+  // quedar pendiente al terminar la prueba.
+  void prueba(
+    String nombre,
+    Future<void> Function(WidgetTester) cuerpo, {
+    bool skip = false,
+  }) => testWidgets(nombre, (tester) async {
+    await cuerpo(tester);
+    await tester.pumpWidget(const SizedBox());
+    await tester.runAsync(() => Future.wait(abiertos.map((c) => c.close())));
+    abiertos.clear();
+  }, skip: skip);
+
+  CodigoCelularCubit crear(VerificacionCodigoRepositorio repo) {
+    cubit = CodigoCelularCubit(
+      repositorio: repo,
+      autocompletado: auto,
+      ahora: _ahora,
+    );
+    return cubit;
+  }
+
+  setUp(() {
+    auto = _AutocompletadoFalso();
+    verificados = 0;
+    cambios = 0;
+  });
+
+  Future<void> montar(
+    WidgetTester tester,
+    CodigoCelularCubit c, {
+    Size tamano = const Size(360, 640),
+    bool oscuro = false,
+    double escala = 1,
+  }) async {
+    tester.view.physicalSize = tamano * 2;
+    tester.view.devicePixelRatio = 2;
+    tester.platformDispatcher.textScaleFactorTestValue = escala;
+    addTearDown(() {
+      tester.view.reset();
+      tester.platformDispatcher.clearAllTestValues();
+    });
+    await tester.runAsync(() => c.iniciar('+591 70000000', AppCuenta.cliente));
+    await tester.pumpWidget(
+      MaterialApp(
+        debugShowCheckedModeBanner: false,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        locale: const Locale('es'),
+        theme: AgrocomThemeCampo.construir(
+          modo: oscuro ? ModoVisualCampo.oscuro : ModoVisualCampo.claro,
+        ),
+        home: Scaffold(
+          body: SafeArea(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(16),
+              child: BlocProvider.value(
+                value: c,
+                child: CodigoCelularVista(
+                  telefono: '+591 70000000',
+                  ahora: _ahora,
+                  alVerificar: (_) => verificados++,
+                  alCambiarNumero: () => cambios++,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 300));
+    abiertos.add(c);
+  }
+
+  Future<void> escribir(WidgetTester tester, String texto) async {
+    await tester.enterText(find.byType(EditableText), texto);
+    await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+    await tester.pump(const Duration(milliseconds: 300));
+  }
+
+  final campo = find.byKey(const Key('campo-codigo-celular'));
+
+  prueba('seis dígitos verifican y avisan una sola vez', (tester) async {
+    await montar(tester, crear(VerificacionCodigoDemo(ahora: _ahora)));
+    await escribir(tester, '000000');
+    expect(cubit.state.fase, FaseCodigoCelular.verificado);
+    expect(verificados, 1);
+    await tester.pump(const Duration(seconds: 2));
+    expect(verificados, 1);
+  });
+
+  prueba('código inválido muestra el error y conserva lo escrito', (
+    tester,
+  ) async {
+    await montar(tester, crear(VerificacionCodigoDemo(ahora: _ahora)));
+    await escribir(tester, '123456');
+    final l10n = AppLocalizations.of(tester.element(campo));
+    expect(find.text(l10n.cuentaFallaCodigoInvalido), findsOneWidget);
+    expect(find.text('123456'), findsOneWidget);
+    expect(verificados, 0);
+  });
+
+  prueba('el código autocompletado aparece en el campo', (tester) async {
+    await montar(tester, crear(_Pendiente()));
+    auto.llega('482913');
+    await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('482913'), findsOneWidget);
+  });
+
+  prueba('solo acepta dígitos', (tester) async {
+    await montar(tester, crear(_Pendiente()));
+    await tester.enterText(find.byType(EditableText), '12ab-3');
+    await tester.pump();
+    expect(find.text('123'), findsOneWidget);
+  });
+
+  prueba('el reenvío está deshabilitado y luego se habilita', (tester) async {
+    final repo = VerificacionCodigoDemo(ahora: _ahora);
+    await montar(tester, crear(repo));
+    final l10n = AppLocalizations.of(tester.element(campo));
+    OutlinedButton boton() => tester.widget<OutlinedButton>(
+      find.byKey(const Key('enviar-otro-codigo')),
+    );
+    expect(boton().onPressed, isNull);
+    expect(find.text(l10n.codigoCelularReenvioEn(30)), findsOneWidget);
+    final c2 = CodigoCelularCubit(
+      repositorio: repo,
+      autocompletado: auto,
+      ahora: () => _reloj.add(const Duration(seconds: 31)),
+    );
+    await montar(tester, c2);
+    expect(boton().onPressed, isNotNull);
+    expect(find.byKey(const Key('cuenta-reenvio')), findsNothing);
+  });
+
+  group('cada falla ofrece «Reintentar»', () {
+    final casos = <String, VerificacionCodigoRepositorio Function()>{
+      'sin conexión': () =>
+          VerificacionCodigoDemo(ahora: _ahora)..sinRed = true,
+      'canal': () => VerificacionCodigoDemo(ahora: _ahora)..canalCaido = true,
+      'desconocido': () => _ConfirmaFalla(const VerificacionErrorDesconocido()),
+      'demasiados': () => _ConfirmaFalla(
+        const VerificacionDemasiadosIntentos(Duration(minutes: 5)),
+      ),
+    };
+    for (final e in casos.entries) {
+      prueba(e.key, (tester) async {
+        await montar(tester, crear(e.value()));
+        if (e.key == 'desconocido' || e.key == 'demasiados') {
+          await escribir(tester, '111111');
+        }
+        expect(find.byKey(const Key('reintentar-codigo')), findsOneWidget);
+        final fase = cubit.state.fase;
+        await tester.tap(find.byKey(const Key('reintentar-codigo')));
+        await tester.pump();
+        expect(fase, isNot(FaseCodigoCelular.esperandoCodigo));
+      });
+    }
+  });
+
+  prueba('«Cambiar número» reinicia el cubit y avisa', (tester) async {
+    await montar(tester, crear(VerificacionCodigoDemo(ahora: _ahora)));
+    await tester.tap(find.byKey(const Key('cambiar-numero')));
+    await tester.pump();
+    expect(cambios, 1);
+    expect(cubit.state.fase, FaseCodigoCelular.inicial);
+  });
+
+  prueba('verificando bloquea el campo', (tester) async {
+    await montar(tester, crear(_Pendiente()));
+    await escribir(tester, '000000');
+    expect(cubit.state.fase, FaseCodigoCelular.verificando);
+    final campoTexto = tester.widget<TextField>(find.byType(TextField));
+    expect(campoTexto.enabled, isFalse);
+  });
+
+  prueba('texto al 200 % sin desbordes', (tester) async {
+    await montar(
+      tester,
+      crear(_ConfirmaFalla(const VerificacionCanalNoDisponible())),
+      escala: 2,
+    );
+    await escribir(tester, '111111');
+    expect(tester.takeException(), isNull);
+  });
+
+  prueba('el campo tiene etiqueta semántica y teclado numérico', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    await montar(tester, crear(VerificacionCodigoDemo(ahora: _ahora)));
+    final l10n = AppLocalizations.of(tester.element(campo));
+    expect(
+      find.bySemanticsLabel(RegExp(l10n.codigoCelularCampoSemantica)),
+      findsWidgets,
+    );
+    final campoTexto = tester.widget<TextField>(find.byType(TextField));
+    expect(campoTexto.keyboardType, TextInputType.number);
+    expect(campoTexto.autofillHints, [AutofillHints.oneTimeCode]);
+    handle.dispose();
+  });
+
+  group('goldens', () {
+    final estados = <String, Future<void> Function(WidgetTester)>{
+      'esperando': (_) async {},
+      'error': (t) => escribir(t, '123456'),
+      'demasiados': (t) => escribir(t, '111111'),
+      'canal': (_) async {},
+    };
+    final repos = <String, VerificacionCodigoRepositorio Function()>{
+      'esperando': () => VerificacionCodigoDemo(ahora: _ahora),
+      'error': () => VerificacionCodigoDemo(ahora: _ahora),
+      'demasiados': () => _ConfirmaFalla(
+        const VerificacionDemasiadosIntentos(Duration(minutes: 5)),
+      ),
+      'canal': () => VerificacionCodigoDemo(ahora: _ahora)..canalCaido = true,
+    };
+    const tamanos = {'360': Size(360, 640), '412': Size(412, 915)};
+    for (final estado in estados.keys) {
+      for (final oscuro in [false, true]) {
+        for (final t in tamanos.entries) {
+          final modo = oscuro ? 'oscuro' : 'claro';
+          prueba('$estado $modo ${t.key}', (tester) async {
+            await montar(
+              tester,
+              crear(repos[estado]!()),
+              tamano: t.value,
+              oscuro: oscuro,
+            );
+            await estados[estado]!(tester);
+            await tester.pump(const Duration(milliseconds: 600));
+            await expectLater(
+              find.byType(MaterialApp),
+              matchesGoldenFile(
+                'goldens/codigo_celular_${estado}_${modo}_${t.key}.png',
+              ),
+            );
+          }, skip: !Platform.isMacOS);
+        }
+      }
+    }
+  });
+}

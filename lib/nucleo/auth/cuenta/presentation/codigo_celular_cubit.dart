@@ -138,6 +138,7 @@ class CodigoCelularCubit extends Cubit<CodigoCelularEstado> {
 
   /// Pide el código. Prepara el autocompletado ANTES de llamar al servidor.
   Future<void> iniciar(String telefono, AppCuenta app) async {
+    if (isClosed) return;
     _telefono = telefono;
     _app = app;
     final gen = ++_generacion;
@@ -229,6 +230,7 @@ class CodigoCelularCubit extends Cubit<CodigoCelularEstado> {
 
   /// Pide otro código. Solo si ya pasó `reenviarEn` del servidor.
   Future<void> reenviar() async {
+    if (isClosed) return;
     final id = state.verificacionId;
     final telefono = _telefono;
     final app = _app;
@@ -389,9 +391,10 @@ class CodigoCelularCubit extends Cubit<CodigoCelularEstado> {
     _temporizador?.cancel();
     try {
       await _suscripcion?.cancel();
+    } catch (_) {}
+    try {
       await _autocompletado.detener();
-    } finally {
-      await super.close();
-    }
+    } catch (_) {}
+    await super.close();
   }
 }

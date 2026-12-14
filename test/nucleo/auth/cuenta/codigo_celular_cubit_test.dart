@@ -82,12 +82,40 @@ class _Lento extends VerificacionCodigoDemo {
 class _AutoLento extends _Autocompletado {
   _AutoLento(super.bitacora);
 
-  final puerta = Completer<void>();
-
   @override
   Future<void> detener() async {
     await super.detener();
     throw StateError('falla al detener');
+  }
+}
+
+class _ConfirmaLento extends VerificacionCodigoDemo {
+  final puertas = <Completer<void>>[];
+
+  @override
+  Future<TokenDeVerificacion> confirmar({
+    required String verificacionId,
+    required String codigo,
+  }) async {
+    final puerta = Completer<void>();
+    puertas.add(puerta);
+    await puerta.future;
+    return super.confirmar(verificacionId: verificacionId, codigo: codigo);
+  }
+}
+
+class _ReenvioCorto extends VerificacionCodigoDemo {
+  @override
+  Future<VerificacionIniciada> iniciar({
+    required String telefono,
+    required AppCuenta app,
+  }) async {
+    final r = await super.iniciar(telefono: telefono, app: app);
+    return VerificacionIniciada(
+      verificacionId: r.verificacionId,
+      expiraEn: r.expiraEn,
+      reenviarEn: DateTime.now().add(const Duration(milliseconds: 60)),
+    );
   }
 }
 
@@ -262,10 +290,10 @@ void main() {
     expect(c.isClosed, isTrue);
   });
 
-  test('close cierra el cubit aunque detener falle', () async {
+  test('close no relanza el fallo de detener', () async {
     final a = _AutoLento(bitacora);
     final c = CodigoCelularCubit(repositorio: repo, autocompletado: a);
-    await expectLater(c.close(), throwsStateError);
+    await c.close();
     expect(c.isClosed, isTrue);
   });
 
@@ -328,5 +356,66 @@ void main() {
     await _pausa();
     expect(cubit.state.fallaCampo, FallaCampoCodigo.codigoInvalido);
     expect(cubit.state.puedeReenviar, isTrue);
+  });
+
+  test('iniciar y reenviar no hacen nada con el cubit cerrado', () async {
+    await arrancar();
+    await cubit.close();
+    await cubit.iniciar('70000000', AppCuenta.cliente);
+    await cubit.reenviar();
+    expect(cubit.isClosed, isTrue);
+  });
+
+  test('tras reenviar se puede confirmar el mismo código otra vez', () async {
+    await arrancar();
+    cubit.escribir('123456');
+    await _pausa();
+    await _pausa();
+    expect(repo.confirmaciones, 1);
+    reloj = reloj.add(const Duration(seconds: 31));
+    await cubit.reenviar();
+    expect(cubit.state.fase, FaseCodigoCelular.esperandoCodigo);
+    cubit.escribir('123456');
+    await _pausa();
+    await _pausa();
+    expect(repo.confirmaciones, 2);
+  });
+
+  test('el temporizador habilita el reenvío al llegar la hora', () async {
+    final c = CodigoCelularCubit(
+      repositorio: _ReenvioCorto(),
+      autocompletado: auto,
+    );
+    await c.iniciar('70000000', AppCuenta.cliente);
+    expect(c.state.puedeReenviar, isFalse);
+    await Future<void>.delayed(const Duration(milliseconds: 150));
+    expect(c.state.puedeReenviar, isTrue);
+    await c.close();
+  });
+
+  test('cambiar número con una confirmación en vuelo no duplica', () async {
+    final lento = _ConfirmaLento();
+    final c = CodigoCelularCubit(repositorio: lento, autocompletado: auto);
+    await c.iniciar('70000000', AppCuenta.cliente);
+    c.escribir('000000');
+    await _pausa();
+    expect(lento.puertas, hasLength(1));
+    c.cambiarNumero();
+    await c.iniciar('70000001', AppCuenta.cliente);
+    c.escribir('000000');
+    await _pausa();
+    expect(lento.puertas, hasLength(2));
+    // La respuesta de la confirmación vieja no cambia el flujo nuevo...
+    lento.puertas[0].complete();
+    await _pausa();
+    expect(c.state.fase, FaseCodigoCelular.verificando);
+    // ...ni deja enviar una segunda confirmación del flujo nuevo.
+    await c.confirmar();
+    expect(lento.puertas, hasLength(2));
+    lento.puertas[1].complete();
+    await _pausa();
+    await _pausa();
+    expect(c.state.fase, FaseCodigoCelular.verificado);
+    await c.close();
   });
 }
