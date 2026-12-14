@@ -95,7 +95,7 @@ Future<void> completarHastaPrecio(
     ..alternarProducto('Insecticida');
   await cubit.avanzar();
   await cubit.avanzar();
-  cubit.elegirFecha(cubit.state.fechas[urgente ? 0 : 2]);
+  cubit.elegirFecha(cubit.state.fechas[urgente ? 1 : 3]);
   if (urgente) {
     cubit
       ..cambiarUrgente(true)
