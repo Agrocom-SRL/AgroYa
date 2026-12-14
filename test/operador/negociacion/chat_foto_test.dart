@@ -5,9 +5,16 @@ import 'package:agroya/nucleo/marketplace/dominio/dominio.dart';
 import 'package:agroya/operador/negociacion/data/mapeo_negociacion.dart';
 import 'package:agroya/operador/negociacion/domain/negociacion.dart';
 import 'package:agroya/operador/negociacion/domain/negociacion_repositorios.dart';
+import 'package:agroya/nucleo/marketplace/ui/foto_remota.dart';
+import 'package:agroya/nucleo/ui/componentes/visor_fotos_campo.dart';
+import 'package:agroya/nucleo/ui/paleta_campo.dart';
+import 'package:agroya/nucleo/ui/tema_campo.dart';
 import 'package:agroya/operador/negociacion/presentation/chat_cubit.dart';
-import 'package:flutter/widgets.dart';
+import 'package:agroya/operador/negociacion/presentation/chat_pantalla.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import '../../ui/ui_negociacion_operador/ayudas.dart';
 
 class _Repo implements MensajesRepositorio {
   final claves = <String>[];
@@ -122,5 +129,45 @@ void main() {
     expect(cubit.state.aviso, 'Foto muy pesada');
     expect(cubit.state.soloLectura, isFalse);
     await cubit.close();
+  });
+
+  testWidgets('tocar la foto del chat la abre en el visor con zoom', (
+    tester,
+  ) async {
+    tester.view.physicalSize = telefonoGrande * 2;
+    tester.view.devicePixelRatio = 2;
+    addTearDown(tester.view.reset);
+    final e = EntornoNegociacion();
+    e.almacenNegociacion.agregarMensaje(
+      MensajeChat(
+        id: 3,
+        uuidCliente: 'u3',
+        solicitudId: 77,
+        propio: false,
+        texto: 'Así queda el punto de carga',
+        creadoEn: relojFijo(),
+        tipo: TipoMensajeChat.foto,
+        ruta: 'assets/imagenes/fondo_dron_pulverizando.jpg',
+      ),
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        locale: const Locale('es'),
+        theme: AgrocomThemeCampo.construir(modo: ModoVisualCampo.claro),
+        builder: (context, child) => e.dependencias.proveer(child: child!),
+        home: const ChatPantalla(solicitudId: 77),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.byType(VisorFotosCampo), findsNothing);
+    await tester.tap(find.byType(FotoRemota));
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.byType(VisorFotosCampo), findsOneWidget);
+    expect(find.byType(InteractiveViewer), findsWidgets);
   });
 }
