@@ -13,6 +13,7 @@ import 'package:agroya/cliente/solicitudes/presentation/editar_solicitud_cubit.d
 import 'package:agroya/cliente/solicitudes/presentation/editar_solicitud_pantalla.dart';
 import 'package:agroya/l10n/app_localizations.dart';
 import 'package:agroya/nucleo/flavor.dart';
+import 'package:agroya/nucleo/ui/componentes/componentes_campo.dart';
 import 'package:agroya/nucleo/marketplace/dominio/dominio.dart';
 import 'package:agroya/nucleo/ui/paleta_campo.dart';
 import 'package:agroya/nucleo/ui/tema_campo.dart';
@@ -31,14 +32,21 @@ Solicitud _solicitud({
     'observaciones',
     'precio_ha_propuesto',
   ],
+  DateTime? fecha,
 }) => MapeoSolicitud.solicitud({
   ...solicitudJson(id: 7, estado: estado),
+  if (fecha != null) 'ventana_desde': _dia(fecha),
+  if (fecha != null) 'ventana_hasta': _dia(fecha),
   'acciones': {
     'puede_republicar': false,
     'puede_editar': puede,
     'campos_editables': campos,
   },
 });
+
+String _dia(DateTime f) =>
+    '${f.year}-${f.month.toString().padLeft(2, '0')}-'
+    '${f.day.toString().padLeft(2, '0')}';
 
 class _Repo extends Fake implements SolicitudesRepositorio {
   _Repo(this.resultado);
@@ -483,5 +491,92 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('editar-error')), findsOneWidget);
     });
+  });
+
+  group('fecha deseada', () {
+    final hoy = DateTime.now();
+    final futura = DateTime(hoy.year, hoy.month, hoy.day + 10);
+    const campos = ['ventana_desde', 'ventana_hasta'];
+    // Otro día del mismo mes que la fecha de partida (la hoja muestra ese mes).
+    final otroDia = futura.day < 28 ? 11 : 9;
+
+    Future<void> elegir(WidgetTester tester, int dias) async {
+      await tester.tap(find.byKey(const ValueKey('editar-fecha-cuadro-dia')));
+      await tester.pumpAndSettle();
+      final f = find.byKey(ValueKey('fecha-$dias'));
+      await tester.ensureVisible(f);
+      await tester.tap(f);
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('muestra el selector con la fecha actual preseleccionada', (
+      tester,
+    ) async {
+      await _abrir(tester, _solicitud(campos: campos, fecha: futura));
+      expect(
+        find.byKey(const ValueKey('editar-calendario-fecha')),
+        findsOneWidget,
+      );
+      expect(find.byKey(const ValueKey('editar-fecha-pasada')), findsNothing);
+      final sel = tester.widget<SelectorFechaTresCuadrosCampo>(
+        find.byKey(const ValueKey('editar-calendario-fecha')),
+      );
+      expect(sel.valor.fecha, futura);
+    });
+
+    testWidgets('cambiarla y guardar envia ventana_desde y ventana_hasta', (
+      tester,
+    ) async {
+      final repo = await _abrir(
+        tester,
+        _solicitud(campos: campos, fecha: futura),
+      );
+      final sel = find.byKey(const ValueKey('editar-calendario-fecha'));
+      await elegir(tester, otroDia);
+      expect(
+        tester.widget<SelectorFechaTresCuadrosCampo>(sel).valor.fecha,
+        DateTime(hoy.year, hoy.month, hoy.day + otroDia),
+      );
+      await tester.tap(find.byKey(const ValueKey('editar-guardar')));
+      await tester.pumpAndSettle();
+      final nueva = DateTime(hoy.year, hoy.month, hoy.day + otroDia);
+      expect(repo.recibido?.ventanaDesde, nueva);
+      expect(repo.recibido?.ventanaHasta, nueva);
+    });
+
+    testWidgets('una fecha pasada no se preselecciona y pide elegir otra', (
+      tester,
+    ) async {
+      final repo = await _abrir(tester, _solicitud(campos: campos));
+      expect(find.byKey(const ValueKey('editar-fecha-pasada')), findsOneWidget);
+      final sel = tester.widget<SelectorFechaTresCuadrosCampo>(
+        find.byKey(const ValueKey('editar-calendario-fecha')),
+      );
+      expect(sel.valor.fecha, isNull);
+      await tester.tap(find.byKey(const ValueKey('editar-guardar')));
+      await tester.pumpAndSettle();
+      expect(repo.recibido?.ventanaDesde, isNull);
+    });
+
+    for (final caso in [
+      (
+        'el rechazo del servidor se dice en pantalla',
+        () => const OperacionRechazada('x', codigo: 409),
+      ),
+      ('sin red avisa y no encola', () => const SinConexion()),
+    ]) {
+      testWidgets(caso.$1, (tester) async {
+        final repo = await _abrir(
+          tester,
+          _solicitud(campos: campos, fecha: futura),
+          resultado: () async => throw caso.$2(),
+        );
+        await elegir(tester, otroDia);
+        await tester.tap(find.byKey(const ValueKey('editar-guardar')));
+        await tester.pumpAndSettle();
+        expect(repo.recibido?.ventanaDesde, isNotNull);
+        expect(find.byKey(const ValueKey('editar-error')), findsOneWidget);
+      });
+    }
   });
 }

@@ -13978,18 +13978,6 @@ abstract class AppLocalizations {
   /// **'¿Por qué este precio?'**
   String get editarJustificacion;
 
-  /// No description provided for @editarDesde.
-  ///
-  /// In es, this message translates to:
-  /// **'Desde'**
-  String get editarDesde;
-
-  /// No description provided for @editarHasta.
-  ///
-  /// In es, this message translates to:
-  /// **'Hasta'**
-  String get editarHasta;
-
   /// No description provided for @editarHectareasInvalidas.
   ///
   /// In es, this message translates to:
