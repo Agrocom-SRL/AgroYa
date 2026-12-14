@@ -1,0 +1,223 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+import '../../../../l10n/app_localizations.dart';
+import '../../../flavor.dart';
+import '../../../marketplace/ui/boton_principal_marketplace.dart';
+import '../../../marketplace/ui/campo_formulario_marketplace.dart';
+import '../../../ui/paleta_campo.dart';
+import '../../../ui/tema_campo.dart';
+import '../../../ui/tokens_campo.dart';
+
+/// Prefijo de Bolivia que se antepone a un número de 8 dígitos.
+const String prefijoCelularBolivia = '+591';
+
+/// Normaliza lo escrito en el campo de celular, o devuelve `null` si la forma
+/// no es válida. Quita espacios, guiones, puntos y paréntesis; después:
+/// 8 dígitos → `+591` + dígitos; `+` seguido de 8 a 15 dígitos → se conserva.
+/// La regla final la da el servidor.
+String? normalizarCelularRegistro(String crudo) {
+  final limpio = crudo.replaceAll(RegExp(r'[\s\-.()]'), '');
+  if (RegExp(r'^\d{8}$').hasMatch(limpio)) {
+    return '$prefijoCelularBolivia$limpio';
+  }
+  if (RegExp(r'^\+\d{8,15}$').hasMatch(limpio)) return limpio;
+  return null;
+}
+
+/// Cuerpo del paso «¿Cuál es tu celular?» del registro por celular (ADR 0045).
+/// Compartido por las dos apps; no llama a la red: entrega el teléfono
+/// normalizado en [alEnviar] y muestra lo que le pasen ([enviando],
+/// [errorDelServidor], [yaTieneCuenta]). El teléfono no se escribe en logs.
+class PasoCelularVista extends StatefulWidget {
+  const PasoCelularVista({
+    required this.alEnviar,
+    this.alVolver,
+    this.alIniciarSesion,
+    this.enviando = false,
+    this.errorDelServidor,
+    this.yaTieneCuenta = false,
+    this.telefonoInicial = '',
+    super.key,
+  });
+
+  /// Recibe el teléfono con `+` y código de país, sin espacios ni guiones.
+  final ValueChanged<String> alEnviar;
+
+  /// Vuelve al paso del nombre; sin él no se muestra la acción.
+  final VoidCallback? alVolver;
+
+  /// Acción del aviso «Ya tienes una cuenta».
+  final VoidCallback? alIniciarSesion;
+  final bool enviando;
+
+  /// Texto ya traducido, bajo el campo.
+  final String? errorDelServidor;
+  final bool yaTieneCuenta;
+  final String telefonoInicial;
+
+  @override
+  State<PasoCelularVista> createState() => _PasoCelularVistaState();
+}
+
+class _PasoCelularVistaState extends State<PasoCelularVista> {
+  late final _telefono = TextEditingController(text: widget.telefonoInicial);
+  bool _intentado = false;
+
+  @override
+  void dispose() {
+    _telefono.dispose();
+    super.dispose();
+  }
+
+  String? _errorLocal(AppLocalizations l10n) {
+    if (_telefono.text.trim().isEmpty) return l10n.registroCelularVacio;
+    if (normalizarCelularRegistro(_telefono.text) == null) {
+      return l10n.registroCelularNoValido;
+    }
+    return null;
+  }
+
+  void _enviar() {
+    if (widget.enviando) return;
+    final l10n = AppLocalizations.of(context);
+    setState(() => _intentado = true);
+    if (_errorLocal(l10n) != null) return;
+    widget.alEnviar(normalizarCelularRegistro(_telefono.text)!);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final texto = Theme.of(context).textTheme;
+    final paleta = context.paleta;
+    final operador = context.temaCampo.flavor == Flavor.operador;
+    final alto = operador
+        ? ObjetivoTactilCampo.guantes
+        : BotonPrincipalMarketplace.altoMinimo;
+    final error =
+        widget.errorDelServidor ?? (_intentado ? _errorLocal(l10n) : null);
+    return SingleChildScrollView(
+      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+      padding: const EdgeInsets.all(EspaciadoCampo.l),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Semantics(
+            header: true,
+            child: Text(l10n.registroCelularTitulo, style: texto.headlineSmall),
+          ),
+          const SizedBox(height: EspaciadoCampo.s),
+          Text(
+            l10n.registroCelularApoyo,
+            style: texto.bodyLarge?.copyWith(color: paleta.textoSecundario),
+          ),
+          const SizedBox(height: EspaciadoCampo.xl),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Padding(
+                padding: const EdgeInsets.only(top: EspaciadoCampo.m),
+                child: Semantics(
+                  label: l10n.registroCelularPrefijo,
+                  excludeSemantics: true,
+                  child: Text(
+                    l10n.registroCelularPrefijo,
+                    style: texto.bodyLarge?.copyWith(
+                      color: paleta.textoSecundario,
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: EspaciadoCampo.s),
+              Expanded(
+                child: CampoFormularioMarketplace(
+                  key: const Key('paso-celular-telefono'),
+                  etiqueta: l10n.registroCelularEtiqueta,
+                  controller: _telefono,
+                  ayuda: l10n.registroCelularAyuda,
+                  keyboardType: TextInputType.phone,
+                  textInputAction: TextInputAction.done,
+                  autofillHints: const [AutofillHints.telephoneNumber],
+                  inputFormatters: [
+                    FilteringTextInputFormatter.allow(RegExp(r'[0-9+\s\-.()]')),
+                  ],
+                  enabled: !widget.enviando,
+                  onChanged: (_) => setState(() {}),
+                  onFieldSubmitted: (_) => _enviar(),
+                  errorServidor: error,
+                ),
+              ),
+            ],
+          ),
+          if (widget.yaTieneCuenta) ...[
+            const SizedBox(height: EspaciadoCampo.m),
+            Semantics(
+              liveRegion: true,
+              container: true,
+              child: Container(
+                key: const Key('paso-celular-ya-tiene-cuenta'),
+                padding: const EdgeInsets.all(EspaciadoCampo.m),
+                decoration: BoxDecoration(
+                  color: paleta.superficieElevada,
+                  border: Border.all(color: paleta.bordeFuerte),
+                  borderRadius: BorderRadius.circular(RadioCampo.media),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Row(
+                      children: [
+                        ExcludeSemantics(
+                          child: Icon(
+                            Icons.info_outline,
+                            color: paleta.acentoTexto,
+                          ),
+                        ),
+                        const SizedBox(width: EspaciadoCampo.s),
+                        Expanded(
+                          child: Text(
+                            l10n.cuentaYaRegistradaTitulo,
+                            style: texto.titleSmall,
+                          ),
+                        ),
+                      ],
+                    ),
+                    Align(
+                      alignment: AlignmentDirectional.centerEnd,
+                      child: TextButton(
+                        key: const Key('paso-celular-iniciar-sesion'),
+                        style: TextButton.styleFrom(
+                          minimumSize: Size(64, alto),
+                        ),
+                        onPressed: widget.alIniciarSesion,
+                        child: Text(l10n.cuentaIniciarSesion),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+          const SizedBox(height: EspaciadoCampo.xl),
+          BotonPrincipalMarketplace(
+            key: const Key('paso-celular-enviar'),
+            texto: l10n.registroCelularEnviarCodigo,
+            alto: alto,
+            enviando: widget.enviando,
+            onPressed: _enviar,
+          ),
+          if (widget.alVolver != null) ...[
+            const SizedBox(height: EspaciadoCampo.s),
+            TextButton(
+              key: const Key('paso-celular-atras'),
+              style: TextButton.styleFrom(minimumSize: Size.fromHeight(alto)),
+              onPressed: widget.enviando ? null : widget.alVolver,
+              child: Text(l10n.cuentaVolver),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
