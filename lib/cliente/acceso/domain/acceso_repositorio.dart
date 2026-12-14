@@ -1,3 +1,5 @@
+import '../../../nucleo/auth/cuenta/domain/verificacion_codigo.dart'
+    show TokenDeVerificacion;
 import '../../../nucleo/legal/domain/legal.dart';
 
 /// Sesión del cliente: lo mínimo que la interfaz necesita para saludar y
@@ -86,6 +88,95 @@ class DatosRegistroCliente {
   final AceptacionLegal aceptacion;
 }
 
+/// Datos del registro con celular verificado (ADR 0045): el servidor saca el
+/// teléfono del [token]; no hay usuario, contraseña ni correo en este paso.
+/// [aceptacion] lleva las versiones legales y la mayoría de edad.
+class DatosRegistroConCelular {
+  const DatosRegistroConCelular({
+    required this.token,
+    required this.nombre,
+    required this.apellido,
+    required this.aceptacion,
+  });
+
+  final TokenDeVerificacion token;
+  final String nombre;
+  final String apellido;
+  final AceptacionLegal aceptacion;
+
+  @override
+  String toString() => 'DatosRegistroConCelular(•••)';
+}
+
+/// Lo que la persona completa con la sesión abierta (`falta` del servidor).
+enum PasoPendienteRegistro {
+  documento,
+  correo,
+
+  /// Texto nuevo del servidor que esta versión no conoce.
+  desconocido,
+}
+
+/// Registro con celular completado: la sesión ya está abierta y [falta] dice
+/// qué debe completar la persona.
+class RegistroConCelularResultado {
+  const RegistroConCelularResultado({
+    required this.sesion,
+    required this.falta,
+  });
+
+  final SesionCliente sesion;
+  final List<PasoPendienteRegistro> falta;
+}
+
+/// Por qué falló el registro con celular. Son tipos, no mensajes: la interfaz
+/// pone el texto.
+sealed class RegistroConCelularFalla implements Exception {
+  const RegistroConCelularFalla();
+
+  @override
+  String toString() => '$runtimeType';
+}
+
+/// `422 token_de_verificacion_invalido`: hay que verificar el celular de nuevo.
+final class RegistroTokenInvalido extends RegistroConCelularFalla {
+  const RegistroTokenInvalido();
+}
+
+/// `409 cuenta_ya_registrada`: la persona solo inicia sesión.
+final class RegistroCuentaYaRegistrada extends RegistroConCelularFalla {
+  const RegistroCuentaYaRegistrada();
+}
+
+/// `422 version_legal_desactualizada`: [vigentes] para aceptarlas de nuevo.
+final class RegistroVersionLegalDesactualizada extends RegistroConCelularFalla {
+  const RegistroVersionLegalDesactualizada(this.vigentes);
+
+  final VersionesLegales vigentes;
+}
+
+/// `429`: demasiados intentos; [esperaSegundos] sale de `Retry-After`.
+final class RegistroDemasiadosIntentos extends RegistroConCelularFalla {
+  const RegistroDemasiadosIntentos({this.esperaSegundos});
+
+  final int? esperaSegundos;
+}
+
+/// `503 canal_no_disponible`: el acceso por celular está apagado.
+final class RegistroNoDisponible extends RegistroConCelularFalla {
+  const RegistroNoDisponible();
+}
+
+/// Sin red o el servidor no respondió.
+final class RegistroSinConexion extends RegistroConCelularFalla {
+  const RegistroSinConexion();
+}
+
+/// Cualquier otra respuesta inesperada (incluye `422` de validación).
+final class RegistroDesconocido extends RegistroConCelularFalla {
+  const RegistroDesconocido();
+}
+
 /// Campos del acceso; sirven de clave para los errores que el servidor
 /// devuelve por campo (`422`).
 enum CampoAcceso {
@@ -170,6 +261,12 @@ abstract interface class AccesoRepositorio {
 
   /// Crea la cuenta y deja la sesión iniciada. Lanza [AccesoExcepcion].
   Future<SesionCliente> registrar(DatosRegistroCliente datos);
+
+  /// Crea la cuenta con el celular ya verificado (sin usuario ni contraseña)
+  /// y deja la sesión iniciada. Lanza una [RegistroConCelularFalla].
+  Future<RegistroConCelularResultado> registrarConCelular(
+    DatosRegistroConCelular datos,
+  );
 
   Future<void> cerrarSesion();
 }

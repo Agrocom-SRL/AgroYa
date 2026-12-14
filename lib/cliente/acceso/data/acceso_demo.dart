@@ -34,6 +34,13 @@ class AccesoDemo implements AccesoRepositorio {
   static const tokenVencido = 'token-vencido';
   static const usuarioYaRegistrado = 'yaregistrado';
   static const usuarioTerminosViejos = 'terminosviejos';
+
+  /// Token de verificación que el demo rechaza como `token_de_verificacion_invalido`.
+  static const tokenInvalidoDemo = 'token-invalido';
+
+  /// Token de verificación que el demo trata como un celular que ya tiene
+  /// cuenta (`409 cuenta_ya_registrada`). Cualquier otro token crea la cuenta.
+  static const tokenCuentaExistenteDemo = 'token-ya-registrado';
   static const contrasenaIncorrecta = 'incorrecta';
 
   /// El cliente ficticio de los datos demo.
@@ -114,6 +121,32 @@ class AccesoDemo implements AccesoRepositorio {
     );
     _almacen.sesion = sesion;
     return sesion;
+  }
+
+  @override
+  Future<RegistroConCelularResultado> registrarConCelular(
+    DatosRegistroConCelular datos,
+  ) async {
+    await Future<void>.delayed(latencia);
+    switch (datos.token.valor) {
+      case tokenInvalidoDemo:
+        throw const RegistroTokenInvalido();
+      case tokenCuentaExistenteDemo:
+        throw const RegistroCuentaYaRegistrada();
+    }
+    final sesion = SesionCliente(
+      nombre: '${datos.nombre.trim()} ${datos.apellido.trim()}',
+      usuario: '',
+      telefono: sesionBase.telefono,
+    );
+    _almacen.sesion = sesion;
+    return RegistroConCelularResultado(
+      sesion: sesion,
+      falta: const [
+        PasoPendienteRegistro.documento,
+        PasoPendienteRegistro.correo,
+      ],
+    );
   }
 
   @override
