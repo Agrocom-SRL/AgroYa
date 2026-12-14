@@ -528,9 +528,7 @@ class _Precio extends StatelessWidget {
             // Si el cliente cambia su precio, el campo se reconstruye con el
             // precio vigente del estado (el texto escrito no queda viejo).
             child: SelectorCantidadCampo(
-              key: ValueKey(
-                'negociacion-precio-${estado.precioDelCliente ?? 0}',
-              ),
+              key: ValueKey(estado.precioDelCliente),
               valor: precio,
               etiqueta: l10n.proveedorNegociacionPrecioPorHectarea2,
               etiquetaMenos: l10n.operadorOfertarBajar,

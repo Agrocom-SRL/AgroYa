@@ -598,6 +598,12 @@ abstract class AppLocalizations {
   /// **'Marcar el centro del mapa'**
   String get mapaMarcarCentro;
 
+  /// No description provided for @mapaMarcarAqui.
+  ///
+  /// In es, this message translates to:
+  /// **'Marcar aquí'**
+  String get mapaMarcarAqui;
+
   /// No description provided for @nuevaPropiedadMapaAccesible.
   ///
   /// In es, this message translates to:

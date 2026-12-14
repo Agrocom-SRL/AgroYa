@@ -4,6 +4,7 @@
 
 import 'dart:math' as math;
 
+import 'package:agroya/operador/negociacion/data/mapeo_negociacion.dart';
 import 'package:agroya/operador/negociacion/domain/negociacion.dart';
 import 'package:agroya/operador/negociacion/domain/negociacion_repositorios.dart';
 import 'package:agroya/operador/negociacion/presentation/avisos_pantalla.dart';
@@ -45,6 +46,68 @@ void main() {
     await tester.pump(const Duration(milliseconds: 50));
     await tester.pump(const Duration(milliseconds: 50));
   }
+
+  group('Tarjeta del mercado con el nombre de la propiedad', () {
+    Future<void> ver(
+      WidgetTester tester,
+      Object? terreno, {
+      double escala = 1.0,
+    }) async {
+      final s = MapeoNegociacion.solicitud({
+        'id': 77,
+        'hectareas_solicitadas': '40.0000',
+        'precio_ha_propuesto': '121.0000',
+        'cultivo': 'soya',
+        'terreno': ?terreno,
+      });
+      await montar(
+        tester,
+        TarjetaSolicitudAbierta(
+          solicitud: s,
+          ahora: relojFijo(),
+          alTocar: () {},
+        ),
+        dependencias: entorno.dependencias,
+        tamano: telefonoChico,
+        escala: escala,
+      );
+      await esperar(tester);
+    }
+
+    Finder titulo(String texto) => find.descendant(
+      of: find.byType(TarjetaFotoFilaCampo),
+      matching: find.text(texto),
+    );
+
+    testWidgets('el título es la propiedad y el cultivo pasa al dato', (
+      tester,
+    ) async {
+      await ver(tester, {'nombre': 'Finca Los Tajibos'});
+      expect(titulo('Finca Los Tajibos'), findsOneWidget);
+      expect(find.textContaining('Soya · '), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('un nombre largo no desborda al 200 %', (tester) async {
+      await ver(tester, {
+        'nombre': 'Hacienda ${'Santa Rosa ' * 12}',
+      }, escala: 2);
+      expect(tester.takeException(), isNull);
+    });
+
+    for (final terreno in [
+      null,
+      {'nombre': '  '},
+    ]) {
+      testWidgets('sin nombre la tarjeta queda con el cultivo de título', (
+        tester,
+      ) async {
+        await ver(tester, terreno);
+        expect(titulo('Soya'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      });
+    }
+  });
 
   group('Inicio del operador: el mapa de solicitudes', () {
     Finder chip(String texto) => find.descendant(
@@ -435,8 +498,9 @@ void main() {
       );
     });
 
-    testWidgets('los pines de lo que vence hoy van en ámbar y el resto en '
-        'verde', (tester) async {
+    testWidgets('los pines de las solicitudes van todos en ámbar', (
+      tester,
+    ) async {
       await abrir(tester);
       final mapa = tester.widget<MapaSolicitudes>(find.byType(MapaSolicitudes));
       final ahora = mapa.ahora ?? DateTime.now();
@@ -448,12 +512,11 @@ void main() {
           activo: false,
           escala: 1,
           hoy: venceHoy(s, ahora),
-          atencion: pideAtencion(s, ahora),
         ).fondo;
       }
 
       expect(fondo(1), paleta(tester).ambar);
-      expect(fondo(6), paleta(tester).acento);
+      expect(fondo(6), paleta(tester).ambar);
     });
 
     testWidgets('el contador de la campana es ámbar', (tester) async {

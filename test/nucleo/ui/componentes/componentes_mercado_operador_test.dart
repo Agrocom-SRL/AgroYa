@@ -290,10 +290,10 @@ void main() {
       activo: false,
       escala: 1,
       hoy: venceHoy(s, DateTime(2026, 11, 24)),
-      atencion: pideAtencion(s, DateTime(2026, 11, 24)),
     );
     expect(pin(urgente).fondo, paleta.ambar);
-    expect(pin(abierta).fondo, paleta.acento);
+    expect(pin(abierta).fondo, paleta.ambar);
+    expect(pin(abierta).tinta, paleta.sobreAmbar);
     expect(pin(urgente).icono, Icons.priority_high_rounded);
     expect(pin(abierta).icono, isNull);
   });

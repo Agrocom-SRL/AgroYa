@@ -34,6 +34,7 @@ const _sinUso = <String>[
   'nucleo/auth/cuenta/data/verificacion_codigo_demo.dart',
   'nucleo/auth/cuenta/domain/autocompletado_codigo.dart',
   'nucleo/auth/cuenta/domain/verificacion_codigo.dart',
+  'nucleo/auth/cuenta/presentation/codigo_celular_cubit.dart',
   'nucleo/auth/persona_operativa_store.dart',
   'nucleo/auth/prerregistro_store.dart',
   'nucleo/auth/rol_activo.dart',

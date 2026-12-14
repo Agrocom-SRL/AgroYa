@@ -129,10 +129,14 @@ class PinLugarGoogle implements DibujoMapaGoogle {
     required this.color,
     required this.sombra,
     required this.lado,
+    this.halo,
   });
 
   final Color color;
   final Color sombra;
+
+  /// Contorno que separa el pin del fondo del mapa; sin él no hay contorno.
+  final Color? halo;
 
   /// Lado del ícono.
   final double lado;
@@ -148,7 +152,7 @@ class PinLugarGoogle implements DibujoMapaGoogle {
 
   @override
   String get clave =>
-      'lugar|${color.toARGB32()}|${sombra.toARGB32()}|'
+      'lugar|${color.toARGB32()}|${sombra.toARGB32()}|${halo?.toARGB32()}|'
       '${lado.toStringAsFixed(1)}';
 
   @override
@@ -171,8 +175,29 @@ class PinLugarGoogle implements DibujoMapaGoogle {
       textDirection: TextDirection.ltr,
       textScaler: TextScaler.noScaling,
     )..layout();
+    final contorno = halo == null
+        ? null
+        : (TextPainter(
+            text: TextSpan(
+              text: String.fromCharCode(icono.codePoint),
+              style: TextStyle(
+                fontFamily: icono.fontFamily,
+                package: icono.fontPackage,
+                fontSize: lado,
+                height: 1,
+                foreground: Paint()
+                  ..style = PaintingStyle.stroke
+                  ..strokeWidth = 3
+                  ..strokeJoin = StrokeJoin.round
+                  ..color = halo!,
+              ),
+            ),
+            textDirection: TextDirection.ltr,
+            textScaler: TextScaler.noScaling,
+          )..layout());
     final total = Size.square(lado + 2 * _margen);
     return DibujoMapaGoogle.aBitmap(total, dpr, (canvas) {
+      contorno?.paint(canvas, const Offset(_margen, _margen));
       glifo.paint(canvas, const Offset(_margen, _margen));
     });
   }
