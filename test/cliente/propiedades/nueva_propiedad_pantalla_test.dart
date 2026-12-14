@@ -105,6 +105,19 @@ void main() {
     expect(tester.widget<MapaPuntoCentralCampo>(mapa).marcado, isNotNull);
   });
 
+  testWidgets('el botón «Marcar aquí» marca el centro del mapa en el cubit', (
+    tester,
+  ) async {
+    await _abrir(tester);
+    final cubit = BlocProvider.of<NuevaPropiedadCubit>(
+      tester.element(find.byKey(const ValueKey('nueva-propiedad-mapa'))),
+    );
+    expect(cubit.state.puntoMarcado, isFalse);
+    await tester.tap(find.byKey(const ValueKey('mapa-marcar-aqui')));
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(cubit.state.puntoMarcado, isTrue);
+  });
+
   testWidgets('paso 1: mapa completo con buscador, pin, zoom y la acción', (
     tester,
   ) async {

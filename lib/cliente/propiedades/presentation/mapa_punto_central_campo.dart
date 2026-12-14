@@ -5,6 +5,8 @@ import 'package:google_maps_flutter/google_maps_flutter.dart' as gm;
 import 'package:agroya/l10n/app_localizations.dart';
 import 'package:agroya/nucleo/ui/colores_campo.dart';
 import 'package:agroya/nucleo/ui/paleta_campo.dart';
+import 'package:agroya/nucleo/ui/componentes/boton_secundario_campo.dart';
+import 'package:agroya/nucleo/ui/tokens_campo.dart';
 import 'package:agroya/nucleo/marketplace/dominio/dominio.dart';
 import 'package:agroya/nucleo/marketplace/ui/configuracion_mapa.dart';
 import 'package:agroya/nucleo/marketplace/ui/mapa_google_campo.dart';
@@ -76,9 +78,31 @@ class _MapaPuntoCentralCampoState extends State<MapaPuntoCentralCampo> {
 
   @override
   Widget build(BuildContext context) {
-    if (!ConfiguracionMapa.usaGoogle()) return const MapaNoDisponibleCampo();
     final l10n = AppLocalizations.of(context);
     final alMarcar = widget.alMarcar;
+    if (!ConfiguracionMapa.usaGoogle()) {
+      // Sin Google Maps no hay dónde mover la mira: solo la tarjeta, y el
+      // botón «Marcar aquí» sigue marcando el centro inicial (pruebas).
+      return Stack(
+        fit: StackFit.expand,
+        children: [
+          const MapaNoDisponibleCampo(),
+          if (alMarcar != null)
+            Align(
+              alignment: Alignment.bottomCenter,
+              child: Padding(
+                padding: const EdgeInsets.only(bottom: EspaciadoCampo.m),
+                child: BotonSecundarioCampo(
+                  key: const ValueKey('mapa-marcar-aqui'),
+                  texto: l10n.mapaMarcarAqui,
+                  icono: Icons.add_location_alt_outlined,
+                  onPressed: () => alMarcar(_centro),
+                ),
+              ),
+            ),
+        ],
+      );
+    }
     return Semantics(
       container: true,
       label: widget.etiqueta,
@@ -88,12 +112,57 @@ class _MapaPuntoCentralCampoState extends State<MapaPuntoCentralCampo> {
               alMarcar(_centro),
       },
       child: ClipRect(
-        child: _MapaPuntoCentralGoogle(
-          inicial: widget.inicial,
-          zoomInicial: widget.zoomInicial,
-          alMover: _alMover,
-          marcado: widget.marcado,
-          alMarcar: alMarcar,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            _MapaPuntoCentralGoogle(
+              inicial: widget.inicial,
+              zoomInicial: widget.zoomInicial,
+              alMover: _alMover,
+              marcado: widget.marcado,
+              alMarcar: alMarcar,
+            ),
+            if (alMarcar != null) ...[
+              // La mira fija al centro: el mapa se mueve debajo y la punta
+              // del pin queda sobre el punto que se marcará.
+              const _MiraDelCentro(),
+              Align(
+                alignment: Alignment.bottomCenter,
+                child: Padding(
+                  padding: const EdgeInsets.only(bottom: EspaciadoCampo.m),
+                  child: BotonSecundarioCampo(
+                    key: const ValueKey('mapa-marcar-aqui'),
+                    texto: l10n.mapaMarcarAqui,
+                    icono: Icons.add_location_alt_outlined,
+                    onPressed: () => alMarcar(_centro),
+                  ),
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// El pin fijo al centro del mapa; la punta queda sobre el centro exacto.
+class _MiraDelCentro extends StatelessWidget {
+  const _MiraDelCentro();
+
+  @override
+  Widget build(BuildContext context) {
+    return IgnorePointer(
+      child: ExcludeSemantics(
+        child: Center(
+          child: Transform.translate(
+            offset: const Offset(0, -MapaPuntoCentralCampo.altoPin / 2),
+            child: Icon(
+              Icons.location_on_rounded,
+              size: MapaPuntoCentralCampo.altoPin,
+              color: context.paleta.texto,
+            ),
+          ),
         ),
       ),
     );
