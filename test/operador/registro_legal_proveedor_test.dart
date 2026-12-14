@@ -82,6 +82,11 @@ class _AccesoQueRechaza implements AccesoProveedorRepositorio {
   }
 
   @override
+  Future<RegistroConCelularResultado> registrarConCelular(
+    DatosRegistroConCelular datos,
+  ) => throw UnimplementedError();
+
+  @override
   Future<void> cerrarSesion() async {}
 }
 

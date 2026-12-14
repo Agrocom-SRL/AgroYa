@@ -79,6 +79,11 @@ class _AccesoFalso implements AccesoProveedorRepositorio {
   Future<void> registrar(DatosPersona datos) async {}
 
   @override
+  Future<RegistroConCelularResultado> registrarConCelular(
+    DatosRegistroConCelular datos,
+  ) => throw UnimplementedError();
+
+  @override
   Future<void> cerrarSesion() async {}
 }
 
