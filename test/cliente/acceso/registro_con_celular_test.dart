@@ -33,6 +33,12 @@ class _Onboarding implements OnboardingStore {
   Future<void> marcar() async {}
 }
 
+class _TokenQueFalla extends TokenEnMemoria {
+  @override
+  Future<void> guardarToken(String nuevo) async =>
+      throw StateError('almacén caído');
+}
+
 const _datos = DatosRegistroConCelular(
   token: TokenDeVerificacion('tok-ficticio-0001'),
   nombre: ' Rosa ',
@@ -131,6 +137,79 @@ void main() {
       expect(r.sesion.nombre, 'Rosa Ejemplo');
       expect(red.tokens.token, '1|ficticio-sesion');
     });
+
+    test(
+      '201 sin token o con token vacío es desconocida y no guarda',
+      () async {
+        for (final t in [null, '']) {
+          final cuerpo = Map<String, dynamic>.from(
+            _cuerpoDe('clientes-registro-celular')! as Map,
+          )..['token'] = t;
+          red.servidor.responder('POST', _ruta, codigo: 201, cuerpo: cuerpo);
+          sesion();
+          await expectLater(
+            acceso.registrarConCelular(_datos),
+            throwsA(isA<RegistroDesconocido>()),
+          );
+          expect(red.tokens.token, isNull);
+        }
+      },
+    );
+
+    test('un fallo del almacenamiento sale como falla tipada', () async {
+      red.servidor.responder(
+        'POST',
+        _ruta,
+        codigo: 201,
+        cuerpo: _cuerpoDe('clientes-registro-celular'),
+      );
+      final a = AccesoRed(
+        api: red.api,
+        tokenStore: _TokenQueFalla(),
+        dispositivoStore: DispositivoFijo(),
+        onboarding: _Onboarding(),
+      );
+      await expectLater(
+        a.registrarConCelular(_datos),
+        throwsA(isA<RegistroDesconocido>()),
+      );
+    });
+
+    test('401 al leer la sesión borra el token y falla', () async {
+      red.servidor.responder(
+        'POST',
+        _ruta,
+        codigo: 201,
+        cuerpo: _cuerpoDe('clientes-registro-celular'),
+      );
+      red.servidor.responder(
+        'GET',
+        '/api/auth/sesion',
+        codigo: 401,
+        cuerpo: {'message': 'x'},
+      );
+      await expectLater(
+        acceso.registrarConCelular(_datos),
+        throwsA(isA<RegistroDesconocido>()),
+      );
+      expect(red.tokens.token, isNull);
+    });
+
+    test(
+      'sin conexión al leer la sesión usa el 201 y conserva el token',
+      () async {
+        red.servidor.responder(
+          'POST',
+          _ruta,
+          codigo: 201,
+          cuerpo: _cuerpoDe('clientes-registro-celular'),
+        );
+        red.servidor.responder('GET', '/api/auth/sesion', codigo: 503);
+        final r = await acceso.registrarConCelular(_datos);
+        expect(r.sesion.nombre, 'Rosa Ejemplo');
+        expect(red.tokens.token, '1|ficticio-sesion');
+      },
+    );
 
     Future<void> falla<T extends RegistroConCelularFalla>(
       int codigo,

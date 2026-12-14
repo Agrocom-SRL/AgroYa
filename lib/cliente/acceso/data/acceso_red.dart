@@ -342,7 +342,15 @@ class AccesoRed implements AccesoRepositorio {
       throw const RegistroDesconocido();
     }
     // La cuenta ya existe: el token se guarda solo en almacenamiento seguro.
-    await _tokenStore.guardarToken('${cuerpo['token']}');
+    final token = cuerpo['token'];
+    if (token is! String || token.isEmpty) {
+      throw const RegistroDesconocido();
+    }
+    try {
+      await _tokenStore.guardarToken(token);
+    } on Object {
+      throw const RegistroDesconocido();
+    }
     final falta = cuerpo['falta'];
     return RegistroConCelularResultado(
       sesion: await _sesionTrasRegistro(cuerpo),
@@ -373,15 +381,26 @@ class AccesoRed implements AccesoRepositorio {
   Future<SesionCliente> _sesionTrasRegistro(Map<String, dynamic> cuerpo) async {
     try {
       return await _sesionDelToken();
+    } on ApiExcepcionServidor catch (e) {
+      if (e.codigo == 401 || e.codigo == 403) {
+        // El servidor rechazó el token recién emitido: no sirve.
+        await _tokenStore.borrarToken();
+        throw const RegistroDesconocido();
+      }
+      return _sesionDelCuerpo(cuerpo);
     } on ApiExcepcion {
-      final usuario = (cuerpo['usuario'] as Map?) ?? const {};
-      final cliente = (cuerpo['cliente'] as Map?) ?? const {};
-      return SesionCliente(
-        nombre: '${usuario['name'] ?? ''}',
-        usuario: (usuario['username'] as String?) ?? '',
-        telefono: cliente['telefono'] as String?,
-      );
+      return _sesionDelCuerpo(cuerpo);
     }
+  }
+
+  static SesionCliente _sesionDelCuerpo(Map<String, dynamic> cuerpo) {
+    final usuario = (cuerpo['usuario'] as Map?) ?? const {};
+    final cliente = (cuerpo['cliente'] as Map?) ?? const {};
+    return SesionCliente(
+      nombre: '${usuario['name'] ?? ''}',
+      usuario: (usuario['username'] as String?) ?? '',
+      telefono: cliente['telefono'] as String?,
+    );
   }
 
   static CampoAcceso? _campoDe(String campoApi) => switch (campoApi) {
