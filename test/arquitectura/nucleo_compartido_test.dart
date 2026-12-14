@@ -32,6 +32,7 @@ const _pendientesDeMover = <String>[
 const _sinUso = <String>[
   'nucleo/auth/cuenta/data/autocompletado_codigo_canal.dart',
   'nucleo/auth/cuenta/data/verificacion_codigo_demo.dart',
+  'nucleo/auth/cuenta/data/verificacion_codigo_red.dart',
   'nucleo/auth/cuenta/domain/autocompletado_codigo.dart',
   'nucleo/auth/cuenta/domain/verificacion_codigo.dart',
   'nucleo/auth/cuenta/presentation/codigo_celular_cubit.dart',
