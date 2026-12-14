@@ -99,10 +99,7 @@ class CodigoCelularEstado {
     );
   }
 
-  @override
-  String toString() =>
-      'CodigoCelularEstado(fase: $fase, longitud: ${codigo.length}, '
-      'fallaCampo: $fallaCampo)';
+  // Sin toString propio: el texto por defecto nunca incluye el código.
 }
 
 /// Cubit de «Escribe el código» (ADR 0045). El servidor decide vigencia,
