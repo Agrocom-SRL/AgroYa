@@ -37,6 +37,7 @@ abstract final class MapeoContrato {
       observaciones: _texto(j['observaciones']),
       terreno: _terreno(
         id,
+        MapeoNegociacion.punto(j['centro']),
         cultivo,
         terrenoJson,
         ubicaciones.etiqueta(
@@ -76,19 +77,22 @@ abstract final class MapeoContrato {
 
   static Lote? _terreno(
     int id,
+    GeoPunto? centro,
     String? cultivo,
     Map<String, dynamic> terreno,
     String ubicacion,
   ) {
-    final poligono = MapeoNegociacion.poligono(terreno['geometria']);
-    if (poligono.length < 3) return null;
+    if (terreno.isEmpty) return null;
     return Lote(
       id: 'servicio-$id',
       nombre: '${terreno['nombre'] ?? 'Terreno'}',
       ubicacion: ubicacion,
       cultivo: cultivo ?? '',
       hectareas: MapeoNegociacion.decimal(terreno['hectareas']),
-      poligono: poligono,
+      poligono: MapeoNegociacion.contornoOMarcador(
+        terreno['geometria'],
+        centro ?? MapeoNegociacion.punto(terreno['centro']),
+      ),
     );
   }
 
