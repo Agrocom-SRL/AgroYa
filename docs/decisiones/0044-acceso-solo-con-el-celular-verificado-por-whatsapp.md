@@ -1,6 +1,6 @@
 # ADR 0044 — Acceso solo con el celular verificado por WhatsApp
 
-**Estado:** propuesta, pendiente de decisiones · **Serie:** ADR propios de `AgroYa` · **Fecha:** 2026-12-10 · **Decide:** el dueño · **Contraparte:** ADR 0081 de `agroya-web` (`docs/decisiones/0081-acceso-solo-con-el-celular-verificado-por-whatsapp.md`) · **Amplía:** ADR 0039 (verificación del celular por WhatsApp al registrarse) · **Cambia:** ADR 0024 (registro y acceso) en lo que toca a usuario, contraseña y recuperación.
+**Estado:** Reemplazada por el ADR 0045, que absorbe la entrada por celular (etapa 2), el retiro de usuario y contraseña (etapa 3), la edición única del perfil y los pendientes, con el código enviado por el servidor en lugar de la verificación «a la inversa»; lo que sigue describe la propuesta original · **Serie:** ADR propios de `AgroYa` · **Fecha:** 2026-12-10 · **Decide:** el dueño · **Contraparte:** ADR 0081 de `agroya-web` (`docs/decisiones/0081-acceso-solo-con-el-celular-verificado-por-whatsapp.md`) · **Amplía:** ADR 0039 (verificación del celular por WhatsApp al registrarse) · **Cambia:** ADR 0024 (registro y acceso) en lo que toca a usuario, contraseña y recuperación.
 
 ## Contexto
 

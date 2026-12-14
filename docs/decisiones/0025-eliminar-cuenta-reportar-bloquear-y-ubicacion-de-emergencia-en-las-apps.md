@@ -2,6 +2,8 @@
 
 **Estado:** Aceptada, revisable (pendiente de revisión legal) · **Serie:** ADR propios de `AgroYa` · **Fecha:** 2026-11-27 · **Decide:** el dueño: «si son restricción de las tiendas, nos tenemos que ajustar a ellas» · Se apoya en el ADR 0047 de `agroya-web` (decisión y motivos), en `docs/politicas/tiendas-y-privacidad.md` de ese repo (requisitos de Google Play y App Store, fuente de verdad) y en `docs/politicas/eliminacion_de_cuenta.md`. **Complementa** los ADR 0018 (operador), 0024 (cuenta por app y verificación), y se ajusta al ADR 0030 (alcance sin ejecución).
 
+**Cambiado en parte** por el ADR 0045 (2026-12-14): las cuentas creadas sin contraseña confirman la eliminación con el código; la confirmación con contraseña vale solo mientras existan contraseñas (hasta la etapa 3 del ADR 0045). La eliminación descarta además los datos previos del registro guardados en las preferencias.
+
 ## Contexto
 
 Las dos tiendas exigen a toda app con cuentas: eliminar la cuenta desde la app, un chat con reporte y bloqueo, textos de permisos claros y una política de privacidad coherente con lo que la app recoge. El servidor ya decidió cómo (ADR 0047); este ADR dice qué hace cada app.

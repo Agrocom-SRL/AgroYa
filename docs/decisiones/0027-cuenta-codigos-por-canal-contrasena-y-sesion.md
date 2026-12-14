@@ -2,6 +2,8 @@
 
 **Estado:** Aceptada, revisable · **Serie:** ADR propios de `AgroYa` · **Fecha:** 2026-11-27 · Se apoya en los ADR 0046 y 0047 de `agroya-web` (el servidor decide y publica el contrato). **Desarrolla** los ADR 0024 (cuenta por app, recuperar el acceso) y 0025 (eliminar la cuenta) y **reemplaza** de ellos lo que dicen del código «al correo de respaldo» y de la contraseña con letras y números.
 
+**Cambiado en parte** por el ADR 0045 (2026-12-14): la verificación del celular en el registro la hace el código que el servidor envía por WhatsApp con plantilla de autenticación (autocompletado en Android, «Copiar código» en iOS, respaldo manual). La contraseña mínima, la recuperación del acceso y el cambio de contraseña siguen vigentes solo para las cuentas existentes hasta la etapa 3 del ADR 0045, en que se retiran.
+
 ## Contexto
 
 El servidor ya publica los códigos de 6 dígitos por WhatsApp, SMS o correo, la contraseña con mínimo de 4 caracteres sin otras reglas, `POST /api/auth/renovar`, el estado de eliminación con su gracia de 7 días y `409 cuenta_ya_registrada`. Falta decir cómo se ven en las dos apps, que comparten la misma pantalla de cuenta.
