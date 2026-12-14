@@ -11,13 +11,16 @@
 import 'dart:io' show Platform;
 
 import 'package:agroya/cliente/acceso/data/acceso_demo.dart';
+import 'package:agroya/cliente/acceso/domain/acceso_repositorio.dart';
 import 'package:agroya/cliente/app/app_cliente.dart';
 import 'package:agroya/cliente/di/dependencias_cliente.dart';
 import 'package:agroya/cliente/inicio/domain/inicio_cliente_repositorio.dart';
+import 'package:agroya/nucleo/auth/cuenta/data/verificacion_codigo_demo.dart';
 import 'package:agroya/nucleo/ui/imagenes_campo.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../cliente/dobles_cliente.dart';
 
@@ -100,18 +103,15 @@ Future<void> _tocar(WidgetTester tester, Finder objetivo) async {
 Future<void> _irAlRegistro(WidgetTester tester) =>
     _tocar(tester, find.byKey(const Key('login-crear-cuenta')));
 
-/// Primer paso del registro: el celular se verifica por WhatsApp antes de los
-/// datos. El demo confirma tras dos sondeos, uno cada 3 s.
-Future<void> _verificarCelular(WidgetTester tester, String celular) async {
-  await tester.enterText(
-    find.byKey(const Key('verificacion-celular')),
-    celular,
-  );
-  await _tocar(tester, find.byKey(const Key('verificacion-continuar')));
-  for (var i = 0; i < 4; i++) {
-    await tester.pump(const Duration(seconds: 3));
-  }
-  await _asentar(tester);
+/// Acceso demo cuyo registro falla por falta de red.
+class _RegistroSinRed extends AccesoDemo {
+  _RegistroSinRed(super.almacen)
+    : super(latencia: Duration.zero, onboardingVisto: true);
+
+  @override
+  Future<RegistroConCelularResultado> registrarConCelular(
+    DatosRegistroConCelular datos,
+  ) async => throw const RegistroSinConexion();
 }
 
 void main() {
@@ -122,6 +122,8 @@ void main() {
     await _cargarFuente('JetBrains Mono', 'assets/fonts/JetBrainsMono.ttf');
     await _cargarFuente('MaterialIcons', 'fonts/MaterialIcons-Regular.otf');
   });
+
+  setUp(() => SharedPreferences.setMockInitialValues({}));
 
   final saltar = !Platform.isMacOS;
 
@@ -190,38 +192,41 @@ void main() {
         await _comparar(tester, 'login_sin_conexion_$modo');
       });
 
-      testWidgets('registro: vacío y error por campo', skip: saltar, (
+      testWidgets('registro: nombre y falla del servidor', skip: saltar, (
         tester,
       ) async {
-        await _abrir(tester, sinSesion(), oscuro: oscuro);
+        await _abrir(
+          tester,
+          dependenciasDePrueba(acceso: _RegistroSinRed(almacenFijo())),
+          oscuro: oscuro,
+        );
         await _irAlRegistro(tester);
         await _comparar(tester, 'registro_$modo');
 
-        await _verificarCelular(tester, '77123456');
+        // Nombre, casillas legales, celular y código: el servidor responde
+        // sin conexión y la pantalla ofrece «Reintentar».
         await tester.enterText(
-          find.bySemanticsLabel('Nombre completo'),
-          'Ana Roca Vaca',
+          find.byKey(const Key('paso-nombre-nombre')),
+          'Ana',
         );
         await tester.enterText(
-          find.bySemanticsLabel('Usuario'),
-          AccesoDemo.usuarioOcupado,
+          find.byKey(const Key('paso-nombre-apellido')),
+          'Roca Vaca',
         );
-        await tester.enterText(
-          find.bySemanticsLabel('Contraseña'),
-          'segura123',
-        );
-        await tester.enterText(
-          find.bySemanticsLabel('Correo de respaldo'),
-          'ana.roca@correo.bo',
-        );
-        // El registro es un asistente: primero los datos y al final el
-        // bloque legal con «Crear cuenta». El error del servidor regresa al
-        // paso del campo.
-        await _tocar(tester, find.byKey(const Key('registro-continuar')));
+        await _tocar(tester, find.byKey(const Key('paso-nombre-continuar')));
         await _tocar(tester, find.byKey(const Key('registro-mayor-de-edad')));
         await _tocar(tester, find.byKey(const Key('registro-acepta-legal')));
-        await _tocar(tester, find.byKey(const Key('registro-crear')));
-        await _comparar(tester, 'registro_error_campo_$modo');
+        await tester.enterText(
+          find.byKey(const Key('paso-celular-telefono')),
+          '77123456',
+        );
+        await _tocar(tester, find.byKey(const Key('paso-celular-enviar')));
+        await tester.enterText(
+          find.byKey(const Key('campo-codigo-celular')),
+          VerificacionCodigoDemo.codigoValido,
+        );
+        await _asentar(tester);
+        await _comparar(tester, 'registro_falla_$modo');
       });
 
       testWidgets('inicio: con servicios', skip: saltar, (tester) async {

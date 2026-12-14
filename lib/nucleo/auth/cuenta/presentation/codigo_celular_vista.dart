@@ -177,13 +177,11 @@ class _CodigoCelularVistaState extends State<CodigoCelularVista> {
               ),
             ],
             const SizedBox(height: EspaciadoCampo.l),
-            AnimatedSize(
-              duration: MovimientoCampo.duracion(
-                context,
-                MovimientoCampo.rapida,
-              ),
-              alignment: Alignment.topCenter,
-              child: AnimatedSwitcher(
+            // Con «reducir movimiento» no hay animación de tamaño: un
+            // `AnimatedSize` de duración cero re-ensucia su propio layout.
+            _conTamanoAnimado(
+              context,
+              AnimatedSwitcher(
                 duration: MovimientoCampo.duracion(
                   context,
                   MovimientoCampo.media,
@@ -284,6 +282,16 @@ class _CodigoCelularVistaState extends State<CodigoCelularVista> {
           TonoAviso.error,
         );
     }
+  }
+
+  Widget _conTamanoAnimado(BuildContext context, Widget hijo) {
+    final duracion = MovimientoCampo.duracion(context, MovimientoCampo.rapida);
+    if (duracion == Duration.zero) return hijo;
+    return AnimatedSize(
+      duration: duracion,
+      alignment: Alignment.topCenter,
+      child: hijo,
+    );
   }
 
   Widget _conReintento(
