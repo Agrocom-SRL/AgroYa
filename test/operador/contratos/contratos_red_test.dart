@@ -183,6 +183,28 @@ void main() {
     },
   );
 
+  test('un terreno sin geometría conserva su nombre', () async {
+    e.servidor.responder(
+      'GET',
+      '/api/proveedores/mi/servicios',
+      cuerpo: {
+        'servicios': [
+          {
+            'id': 6,
+            'estado': 'adjudicada',
+            'hectareas_solicitadas': '10',
+            'terreno': {'nombre': 'Finca Los Tajibos'},
+          },
+        ],
+      },
+    );
+
+    final c = (await repo.listar()).single;
+
+    expect(c.terreno?.nombre, 'Finca Los Tajibos');
+    expect(c.terreno!.poligono.length, lessThan(3));
+  });
+
   test('sin terreno ni contacto no falla', () async {
     e.servidor.responder(
       'GET',
