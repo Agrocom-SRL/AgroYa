@@ -1,0 +1,97 @@
+/// Verificación del celular por código de 6 dígitos (ADR 0045). El servidor
+/// envía el código por WhatsApp y decide formato, vencimiento, espera del
+/// reenvío e intentos; la app muestra lo que entrega y envía la respuesta.
+/// El código nunca se guarda en disco, preferencias ni logs.
+library;
+
+import 'cuenta_seguridad.dart' show AppCuenta;
+
+export 'cuenta_seguridad.dart' show AppCuenta;
+
+/// El servidor envió el código. Las fechas las fija el servidor.
+class VerificacionIniciada {
+  const VerificacionIniciada({
+    required this.verificacionId,
+    required this.expiraEn,
+    required this.reenviarEn,
+  });
+
+  final String verificacionId;
+
+  /// Cuándo vence el código.
+  final DateTime expiraEn;
+
+  /// Desde cuándo se puede pedir otro código.
+  final DateTime reenviarEn;
+}
+
+/// Prueba opaca de que el celular quedó verificado; se entrega al crear la
+/// cuenta. No se interpreta ni se imprime.
+class TokenDeVerificacion {
+  const TokenDeVerificacion(this.valor);
+
+  final String valor;
+
+  @override
+  bool operator ==(Object other) =>
+      other is TokenDeVerificacion && other.valor == valor;
+
+  @override
+  int get hashCode => valor.hashCode;
+
+  @override
+  String toString() => 'TokenDeVerificacion(•••)';
+}
+
+/// Por qué falló una operación de verificación del celular.
+sealed class VerificacionCodigoFalla implements Exception {
+  const VerificacionCodigoFalla();
+}
+
+/// Sin red o el servidor no respondió.
+final class VerificacionSinConexion extends VerificacionCodigoFalla {
+  const VerificacionSinConexion();
+}
+
+/// Código inválido, vencido o gastado: el servidor no los distingue.
+final class VerificacionCodigoInvalido extends VerificacionCodigoFalla {
+  const VerificacionCodigoInvalido();
+}
+
+/// `429`: hay que esperar [espera] (`Retry-After`) antes de reintentar.
+final class VerificacionDemasiadosIntentos extends VerificacionCodigoFalla {
+  const VerificacionDemasiadosIntentos(this.espera);
+
+  final Duration espera;
+}
+
+/// `503`: el canal (WhatsApp) no está disponible.
+final class VerificacionCanalNoDisponible extends VerificacionCodigoFalla {
+  const VerificacionCanalNoDisponible();
+}
+
+/// Error inesperado.
+final class VerificacionErrorDesconocido extends VerificacionCodigoFalla {
+  const VerificacionErrorDesconocido();
+}
+
+/// Contrato de la verificación del celular. Todas lanzan una
+/// [VerificacionCodigoFalla].
+abstract interface class VerificacionCodigoRepositorio {
+  Future<VerificacionIniciada> iniciar({
+    required String telefono,
+    required AppCuenta app,
+  });
+
+  Future<TokenDeVerificacion> confirmar({
+    required String verificacionId,
+    required String codigo,
+  });
+
+  /// Mismo resultado que [iniciar].
+  Future<VerificacionIniciada> reenviar({
+    required String verificacionId,
+    required String telefono,
+    required AppCuenta app,
+  });
+}
