@@ -8561,12 +8561,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get editarJustificacion => '¿Por qué este precio?';
 
   @override
-  String get editarDesde => 'Desde';
-
-  @override
-  String get editarHasta => 'Hasta';
-
-  @override
   String get editarHectareasInvalidas =>
       'Escribe las hectáreas a fumigar, mayores que cero.';
 

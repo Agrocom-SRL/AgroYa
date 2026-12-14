@@ -53,6 +53,7 @@ class SelectorFechaTresCuadrosCampo extends StatefulWidget {
     this.hoy,
     this.prefijoClave = 'fecha',
     this.claveDia,
+    this.habilitado = true,
     super.key,
   });
 
@@ -83,6 +84,10 @@ class SelectorFechaTresCuadrosCampo extends StatefulWidget {
   /// Clave de la casilla de cada día del calendario; `null` usa
   /// `calendario-dia-<año>-<mes>-<día>`.
   final Key? Function(DateTime dia)? claveDia;
+
+  /// `false` deja los cuadros sin respuesta al toque y los anuncia como
+  /// deshabilitados; el aspecto habilitado no cambia.
+  final bool habilitado;
 
   @override
   State<SelectorFechaTresCuadrosCampo> createState() =>
@@ -318,6 +323,7 @@ class _SelectorFechaTresCuadrosCampoState
         valor: anio == null ? null : '$anio',
         mono: true,
         abierto: _abierta == _Parte.anio,
+        habilitado: widget.habilitado,
         onTap: () => _abrir(_Parte.anio),
       ),
       _Cuadro(
@@ -333,6 +339,7 @@ class _SelectorFechaTresCuadrosCampoState
         valorSemantico: mes == null ? null : l10n.componentesMesLargo('$mes'),
         mono: false,
         abierto: _abierta == _Parte.mes,
+        habilitado: widget.habilitado,
         onTap: () => _abrir(_Parte.mes),
       ),
       _Cuadro(
@@ -342,6 +349,7 @@ class _SelectorFechaTresCuadrosCampoState
         valor: dia == null ? null : '$dia',
         mono: true,
         abierto: _abierta == _Parte.dia,
+        habilitado: widget.habilitado,
         onTap: () => _abrir(_Parte.dia),
       ),
     ];
@@ -572,6 +580,7 @@ class _Cuadro extends StatelessWidget {
     required this.mono,
     required this.abierto,
     required this.onTap,
+    this.habilitado = true,
     this.valorCorto,
     this.valorSemantico,
     super.key,
@@ -585,6 +594,7 @@ class _Cuadro extends StatelessWidget {
   final bool mono;
   final bool abierto;
   final VoidCallback onTap;
+  final bool habilitado;
 
   @override
   Widget build(BuildContext context) {
@@ -604,8 +614,9 @@ class _Cuadro extends StatelessWidget {
     final duracion = MovimientoCampo.duracion(context, MovimientoCampo.rapida);
     return Semantics(
       button: true,
+      enabled: habilitado ? null : false,
       label: semantica,
-      onTap: onTap,
+      onTap: habilitado ? onTap : null,
       excludeSemantics: true,
       child: AnimatedContainer(
         duration: duracion,
@@ -624,7 +635,7 @@ class _Cuadro extends StatelessWidget {
           borderRadius: forma,
           clipBehavior: Clip.antiAlias,
           child: InkWell(
-            onTap: onTap,
+            onTap: habilitado ? onTap : null,
             child: ConstrainedBox(
               constraints: const BoxConstraints(
                 minHeight: ObjetivoTactilCampo.guantes,

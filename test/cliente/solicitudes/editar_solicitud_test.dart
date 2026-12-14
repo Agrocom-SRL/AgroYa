@@ -4,6 +4,7 @@
 
 import 'package:agroya/cliente/demo/almacen_demo_cliente.dart';
 import 'package:agroya/cliente/red/mapeo_solicitud.dart';
+import 'package:agroya/cliente/solicitar/domain/reglas_solicitud.dart';
 import 'package:agroya/cliente/solicitudes/data/solicitudes_demo.dart';
 import 'package:agroya/nucleo/marketplace/demo/datos_demo.dart';
 import 'package:agroya/cliente/solicitudes/data/solicitudes_red.dart';
@@ -13,6 +14,7 @@ import 'package:agroya/cliente/solicitudes/presentation/editar_solicitud_cubit.d
 import 'package:agroya/cliente/solicitudes/presentation/editar_solicitud_pantalla.dart';
 import 'package:agroya/l10n/app_localizations.dart';
 import 'package:agroya/nucleo/flavor.dart';
+import 'package:agroya/nucleo/ui/componentes/componentes_campo.dart';
 import 'package:agroya/nucleo/marketplace/dominio/dominio.dart';
 import 'package:agroya/nucleo/ui/paleta_campo.dart';
 import 'package:agroya/nucleo/ui/tema_campo.dart';
@@ -31,14 +33,21 @@ Solicitud _solicitud({
     'observaciones',
     'precio_ha_propuesto',
   ],
+  DateTime? fecha,
 }) => MapeoSolicitud.solicitud({
   ...solicitudJson(id: 7, estado: estado),
+  if (fecha != null) 'ventana_desde': _dia(fecha),
+  if (fecha != null) 'ventana_hasta': _dia(fecha),
   'acciones': {
     'puede_republicar': false,
     'puede_editar': puede,
     'campos_editables': campos,
   },
 });
+
+String _dia(DateTime f) =>
+    '${f.year}-${f.month.toString().padLeft(2, '0')}-'
+    '${f.day.toString().padLeft(2, '0')}';
 
 class _Repo extends Fake implements SolicitudesRepositorio {
   _Repo(this.resultado);
@@ -483,5 +492,167 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('editar-error')), findsOneWidget);
     });
+  });
+
+  group('fecha deseada', () {
+    final hoy = DateTime.now();
+    final futura = DateTime(hoy.year, hoy.month, hoy.day + 10);
+    const campos = ['ventana_desde', 'ventana_hasta'];
+    // Otro día del mismo mes que la fecha de partida (la hoja muestra ese mes).
+    final otroDia = futura.day < 28 ? 11 : 9;
+
+    Future<void> elegir(WidgetTester tester, int dias) async {
+      await tester.tap(find.byKey(const ValueKey('editar-fecha-cuadro-dia')));
+      await tester.pumpAndSettle();
+      final f = find.byKey(ValueKey('fecha-$dias'));
+      await tester.ensureVisible(f);
+      await tester.tap(f);
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('muestra el selector con la fecha actual preseleccionada', (
+      tester,
+    ) async {
+      await _abrir(tester, _solicitud(campos: campos, fecha: futura));
+      expect(
+        find.byKey(const ValueKey('editar-calendario-fecha')),
+        findsOneWidget,
+      );
+      expect(find.byKey(const ValueKey('editar-fecha-pasada')), findsNothing);
+      final sel = tester.widget<SelectorFechaTresCuadrosCampo>(
+        find.byKey(const ValueKey('editar-calendario-fecha')),
+      );
+      expect(sel.valor.fecha, futura);
+    });
+
+    testWidgets('cambiarla y guardar envia ventana_desde y ventana_hasta', (
+      tester,
+    ) async {
+      final repo = await _abrir(
+        tester,
+        _solicitud(campos: campos, fecha: futura),
+      );
+      final sel = find.byKey(const ValueKey('editar-calendario-fecha'));
+      await elegir(tester, otroDia);
+      expect(
+        tester.widget<SelectorFechaTresCuadrosCampo>(sel).valor.fecha,
+        DateTime(hoy.year, hoy.month, hoy.day + otroDia),
+      );
+      await tester.tap(find.byKey(const ValueKey('editar-guardar')));
+      await tester.pumpAndSettle();
+      final nueva = DateTime(hoy.year, hoy.month, hoy.day + otroDia);
+      final ventana = ReglasSolicitud.ventanaPara(nueva);
+      expect(repo.recibido?.ventanaDesde, ventana.desde);
+      expect(repo.recibido?.ventanaHasta, ventana.hasta);
+      expect(ventana.hasta, DateTime(nueva.year, nueva.month, nueva.day + 3));
+    });
+
+    testWidgets('con periodo de varios dias, sin tocar la fecha no envia', (
+      tester,
+    ) async {
+      final s = MapeoSolicitud.solicitud({
+        ...solicitudJson(id: 7, estado: 'abierta'),
+        'ventana_desde': _dia(futura),
+        'ventana_hasta': _dia(
+          DateTime(futura.year, futura.month, futura.day + 3),
+        ),
+        'acciones': {
+          'puede_republicar': false,
+          'puede_editar': true,
+          'campos_editables': [...campos, 'observaciones'],
+        },
+      });
+      final repo = await _abrir(tester, s);
+      await tester.enterText(
+        find.descendant(
+          of: find.byKey(const ValueKey('editar-observaciones')),
+          matching: find.byType(TextFormField),
+        ),
+        'Otro',
+      );
+      await tester.tap(find.byKey(const ValueKey('editar-guardar')));
+      await tester.pumpAndSettle();
+      expect(repo.recibido?.observaciones, 'Otro');
+      expect(repo.recibido?.ventanaDesde, isNull);
+      expect(repo.recibido?.ventanaHasta, isNull);
+    });
+
+    testWidgets('en una urgente la ventana no pasa de la fecha limite', (
+      tester,
+    ) async {
+      final nueva = DateTime(hoy.year, hoy.month, hoy.day + otroDia);
+      final limite = DateTime(nueva.year, nueva.month, nueva.day + 1);
+      final s = MapeoSolicitud.solicitud({
+        ...solicitudJson(id: 7, estado: 'abierta'),
+        'ventana_desde': _dia(futura),
+        'ventana_hasta': _dia(futura),
+        'urgente': true,
+        'fecha_limite': _dia(limite),
+        'acciones': {
+          'puede_republicar': false,
+          'puede_editar': true,
+          'campos_editables': campos,
+        },
+      });
+      final repo = await _abrir(tester, s);
+      await elegir(tester, otroDia);
+      await tester.tap(find.byKey(const ValueKey('editar-guardar')));
+      await tester.pumpAndSettle();
+      expect(repo.recibido?.ventanaDesde, nueva);
+      expect(repo.recibido?.ventanaHasta, limite);
+    });
+
+    testWidgets('con una sola punta editable, la fecha va deshabilitada', (
+      tester,
+    ) async {
+      await _abrir(
+        tester,
+        _solicitud(campos: const ['ventana_desde'], fecha: futura),
+      );
+      final sel = tester.widget<SelectorFechaTresCuadrosCampo>(
+        find.byKey(const ValueKey('editar-calendario-fecha')),
+      );
+      expect(sel.habilitado, isFalse);
+      expect(find.text('Ya no se puede cambiar'), findsWidgets);
+      final nodo = tester.getSemantics(
+        find.byKey(const ValueKey('editar-fecha-cuadro-dia')),
+      );
+      expect(nodo.getSemanticsData().flagsCollection.isEnabled.name, 'isFalse');
+    });
+
+    testWidgets('una fecha pasada no se preselecciona y pide elegir otra', (
+      tester,
+    ) async {
+      final repo = await _abrir(tester, _solicitud(campos: campos));
+      expect(find.byKey(const ValueKey('editar-fecha-pasada')), findsOneWidget);
+      final sel = tester.widget<SelectorFechaTresCuadrosCampo>(
+        find.byKey(const ValueKey('editar-calendario-fecha')),
+      );
+      expect(sel.valor.fecha, isNull);
+      await tester.tap(find.byKey(const ValueKey('editar-guardar')));
+      await tester.pumpAndSettle();
+      expect(repo.recibido?.ventanaDesde, isNull);
+    });
+
+    for (final caso in [
+      (
+        'el rechazo del servidor se dice en pantalla',
+        () => const OperacionRechazada('x', codigo: 409),
+      ),
+      ('sin red avisa y no encola', () => const SinConexion()),
+    ]) {
+      testWidgets(caso.$1, (tester) async {
+        final repo = await _abrir(
+          tester,
+          _solicitud(campos: campos, fecha: futura),
+          resultado: () async => throw caso.$2(),
+        );
+        await elegir(tester, otroDia);
+        await tester.tap(find.byKey(const ValueKey('editar-guardar')));
+        await tester.pumpAndSettle();
+        expect(repo.recibido?.ventanaDesde, isNotNull);
+        expect(find.byKey(const ValueKey('editar-error')), findsOneWidget);
+      });
+    }
   });
 }
