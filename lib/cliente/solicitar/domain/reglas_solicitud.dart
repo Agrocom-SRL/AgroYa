@@ -34,6 +34,27 @@ abstract final class ReglasSolicitud {
   /// Superficie máxima de una sola solicitud, en hectáreas.
   static final hectareasMaximas = Decimal.fromInt(5000);
 
+  /// Días que se suman a la fecha deseada para cerrar el periodo.
+  static const diasDeVentana = 3;
+
+  /// El periodo `(desde, hasta)` que viaja al servidor para una [fecha]
+  /// deseada: tres días después, sin pasar de la [fechaLimite] de una urgente.
+  /// Es la misma regla al publicar y al editar.
+  static ({DateTime desde, DateTime hasta}) ventanaPara(
+    DateTime fecha, {
+    DateTime? fechaLimite,
+  }) {
+    final desde = _dia(fecha);
+    final hasta = DateTime(desde.year, desde.month, desde.day + diasDeVentana);
+    final limite = fechaLimite;
+    return (
+      desde: desde,
+      hasta: limite != null && limite.isBefore(hasta) && !limite.isBefore(desde)
+          ? limite
+          : hasta,
+    );
+  }
+
   static DateTime _dia(DateTime f) => DateTime(f.year, f.month, f.day);
 
   static int _diasHasta(DateTime fecha, DateTime ahora) =>
