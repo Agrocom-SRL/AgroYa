@@ -9,7 +9,10 @@ import 'package:agroya/operador/acceso/presentation/acceso_cubit.dart';
 import 'package:agroya/operador/acceso/presentation/acceso_pantallas.dart';
 import 'package:agroya/operador/acceso/presentation/registro_cubit.dart';
 import 'package:agroya/operador/acceso/presentation/registro_proveedor_pantalla.dart';
+import 'package:agroya/nucleo/marketplace/dominio/dominio.dart';
 import 'package:agroya/operador/contratos/data/contratos_demo.dart';
+import 'package:agroya/operador/contratos/domain/contrato.dart';
+import 'package:decimal/decimal.dart';
 import 'package:agroya/operador/contratos/presentation/contrato_pantalla.dart';
 import 'package:agroya/operador/contratos/presentation/contratos_pantalla.dart';
 import 'package:agroya/nucleo/ui/tokens_campo.dart';
@@ -220,6 +223,33 @@ void main() {
       );
       await esperar(tester);
     }
+
+    testWidgets('un terreno sin contorno muestra igual el nombre', (
+      tester,
+    ) async {
+      final sinContorno = Contrato(
+        id: 99,
+        estado: EstadoContrato.enCurso,
+        hectareas: Decimal.parse('40'),
+        terreno: Lote(
+          id: 'servicio-99',
+          nombre: 'Finca Los Tajibos',
+          ubicacion: 'Warnes, Santa Cruz',
+          cultivo: 'Soya',
+          hectareas: Decimal.parse('40'),
+          poligono: const [],
+        ),
+      );
+      await montar(
+        tester,
+        ContratoPantalla(contrato: sinContorno),
+        dependencias: entorno.dependencias,
+        envolverEnScaffold: false,
+      );
+      await esperar(tester);
+      expect(find.text('Finca Los Tajibos'), findsWidgets);
+      expect(tester.takeException(), isNull);
+    });
 
     for (final (tamano, escala) in matriz) {
       testWidgets('en ejecución se lee completo en ${sufijo(tamano, escala)}', (
