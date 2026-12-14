@@ -1,0 +1,17 @@
+{
+    "operationId": "confirmarVerificacionDeCelular",
+    "descripcion": "Cualquier fallo del código responde igual: codigo_invalido.",
+    "peticion": {
+        "metodo": "POST",
+        "ruta": "/api/verificacion-celular/confirmar",
+        "autenticada": false,
+        "cuerpo": { "verificacion_id": "9d1c2b7e-4a55-4f0e-8a31-5b6c7d8e9f01", "codigo": "123456" }
+    },
+    "respuesta": {
+        "estado": 422,
+        "cuerpo": {
+            "message": "El código no es válido.",
+            "codigo": "codigo_invalido"
+        }
+    }
+}
