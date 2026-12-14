@@ -680,6 +680,7 @@ class _PasoUbicar extends StatelessWidget {
                   key: const ValueKey('nueva-propiedad-mapa'),
                   inicial: cubit.state.ubicacion,
                   marcado: marcado ? ubicacion : null,
+                  zoomInicial: marcado ? 16 : 14,
                   alMarcar: cubit.marcarPunto,
                   etiqueta: l10n.nuevaPropiedadMapaAccesible,
                 ),
