@@ -269,5 +269,32 @@ void main() {
         findsNothing,
       );
     });
+
+    testWidgets('el pin central es ámbar del tema, claro y oscuro', (
+      tester,
+    ) async {
+      for (final modo in [ModoVisualCampo.claro, ModoVisualCampo.oscuro]) {
+        await tester.pumpWidget(
+          MaterialApp(
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            locale: const Locale('es'),
+            theme: AgrocomThemeCampo.construir(
+              modo: modo,
+              flavor: Flavor.cliente,
+            ),
+            home: Scaffold(body: ControlMarcarCentroCampo(alMarcar: () {})),
+          ),
+        );
+        final paleta = tester
+            .element(find.byType(ControlMarcarCentroCampo))
+            .paleta;
+        final icono = tester.widget<Icon>(
+          find.byIcon(Icons.location_on_rounded),
+        );
+        expect(icono.color, paleta.ambar);
+        expect(icono.shadows, isNotEmpty);
+      }
+    });
   });
 }

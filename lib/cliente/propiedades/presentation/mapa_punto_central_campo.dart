@@ -3,7 +3,6 @@ import 'package:flutter/semantics.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart' as gm;
 
 import 'package:agroya/l10n/app_localizations.dart';
-import 'package:agroya/nucleo/ui/colores_campo.dart';
 import 'package:agroya/nucleo/ui/paleta_campo.dart';
 import 'package:agroya/nucleo/ui/componentes/boton_secundario_campo.dart';
 import 'package:agroya/nucleo/ui/tokens_campo.dart';
@@ -15,7 +14,8 @@ import 'package:agroya/nucleo/marketplace/ui/mapa_no_disponible_campo.dart';
 part 'package:agroya/cliente/propiedades/presentation/mapa_punto_central_campo_google.dart';
 
 /// Mapa para ubicar un lugar con un punto: la persona toca el mapa y ahí
-/// queda el marcador naranja de marca (`ColoresCampo.naranjaMarca`); tocar
+/// queda el marcador ámbar de acento (`paleta.ambar`, con contorno de
+/// superficie, más chico que el pin central que flota); tocar
 /// otro lugar lo mueve. Cada toque informa el punto por [alMarcar] y el
 /// marcador se dibuja en [marcado] (sin él, no hay marcador); con [alMarcar]
 /// nulo el mapa solo muestra el punto (miniatura).
@@ -62,6 +62,9 @@ class MapaPuntoCentralCampo extends StatefulWidget {
 
   /// Alto del marcador.
   static const double altoPin = 44;
+
+  /// Lado del marcador ya asentado: más chico que el pin central.
+  static const double altoMarcado = 36;
 
   @override
   State<MapaPuntoCentralCampo> createState() => _MapaPuntoCentralCampoState();
@@ -159,7 +162,16 @@ class _MiraDelCentro extends StatelessWidget {
             child: Icon(
               Icons.location_on_rounded,
               size: MapaPuntoCentralCampo.altoPin,
-              color: context.paleta.texto,
+              color: context.paleta.ambar,
+              // Contorno de superficie y sombra alta: «flota» sobre el mapa.
+              shadows: [
+                Shadow(color: context.paleta.superficie, blurRadius: 2),
+                Shadow(
+                  color: context.paleta.texto.withValues(alpha: 0.3),
+                  blurRadius: 8,
+                  offset: const Offset(0, 6),
+                ),
+              ],
             ),
           ),
         ),
