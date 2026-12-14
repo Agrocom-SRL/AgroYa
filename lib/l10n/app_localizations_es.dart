@@ -307,6 +307,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get mapaMarcarCentro => 'Marcar el centro del mapa';
 
   @override
+  String get mapaMarcarAqui => 'Marcar aquí';
+
+  @override
   String get nuevaPropiedadMapaAccesible =>
       'Mapa para ubicar la propiedad: toca la entrada del campo para marcarla. Con el lector de pantalla, mueve el mapa hasta dejar su centro en la entrada y usa la acción «Marcar el centro del mapa».';
 
