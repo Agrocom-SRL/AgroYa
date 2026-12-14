@@ -2,7 +2,7 @@ part of 'mapa_punto_central_campo.dart';
 
 /// El mapa de [MapaPuntoCentralCampo] sobre Google Maps: abre en [inicial],
 /// cada movimiento de la cámara informa el centro nuevo, tocar el mapa
-/// marca el punto y el marcador naranja de marca se dibuja en [marcado]. Se
+/// marca el punto y el marcador ámbar de acento se dibuja en [marcado]. Se
 /// conecta al `AmbitoMapaCampo` que lo contiene (zoom y buscador de lugares).
 class _MapaPuntoCentralGoogle extends StatefulWidget {
   const _MapaPuntoCentralGoogle({
@@ -48,14 +48,15 @@ class _MapaPuntoCentralGoogleState extends State<_MapaPuntoCentralGoogle>
   void _alTocar(gm.LatLng p) =>
       widget.alMarcar?.call(GeoPunto(p.latitude, p.longitude));
 
-  /// El marcador naranja de marca, con la punta sobre el punto marcado.
+  /// El marcador ámbar de acento (`paleta.ambar`, con halo de superficie), con la punta sobre el punto marcado.
   gm.Marker? _marcador(PaletaCampo paleta, double dpr) {
     final punto = widget.marcado;
     if (punto == null) return null;
     final pin = PinLugarGoogle(
-      color: ColoresCampo.naranjaMarca,
+      color: paleta.ambar,
+      halo: paleta.superficie,
       sombra: paleta.texto.withValues(alpha: 0.3),
-      lado: MapaPuntoCentralCampo.altoPin,
+      lado: MapaPuntoCentralCampo.altoMarcado,
     );
     final icono = _bitmaps.de(pin, dpr, _repintar);
     if (icono == null) return null;
