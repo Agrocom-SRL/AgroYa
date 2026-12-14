@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 
 import '../../../../l10n/app_localizations.dart';
@@ -63,6 +64,19 @@ class PasoCelularVista extends StatefulWidget {
 class _PasoCelularVistaState extends State<PasoCelularVista> {
   late final _telefono = TextEditingController(text: widget.telefonoInicial);
   bool _intentado = false;
+  String? _ultimoAnunciado;
+
+  /// Anuncia el error solo al aparecer o cambiar de texto, no en cada tecla.
+  void _anunciar(String? error) {
+    if (error == _ultimoAnunciado) return;
+    _ultimoAnunciado = error;
+    if (error == null) return;
+    final vista = View.of(context);
+    final direccion = Directionality.of(context);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      SemanticsService.sendAnnouncement(vista, error, direccion);
+    });
+  }
 
   @override
   void dispose() {
@@ -97,6 +111,7 @@ class _PasoCelularVistaState extends State<PasoCelularVista> {
         : BotonPrincipalMarketplace.altoMinimo;
     final error =
         widget.errorDelServidor ?? (_intentado ? _errorLocal(l10n) : null);
+    _anunciar(error);
     return SingleChildScrollView(
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       padding: const EdgeInsets.all(EspaciadoCampo.l),
@@ -113,42 +128,22 @@ class _PasoCelularVistaState extends State<PasoCelularVista> {
             style: texto.bodyLarge?.copyWith(color: paleta.textoSecundario),
           ),
           const SizedBox(height: EspaciadoCampo.xl),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Padding(
-                padding: const EdgeInsets.only(top: EspaciadoCampo.m),
-                child: Semantics(
-                  label: l10n.registroCelularPrefijo,
-                  excludeSemantics: true,
-                  child: Text(
-                    l10n.registroCelularPrefijo,
-                    style: texto.bodyLarge?.copyWith(
-                      color: paleta.textoSecundario,
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(width: EspaciadoCampo.s),
-              Expanded(
-                child: CampoFormularioMarketplace(
-                  key: const Key('paso-celular-telefono'),
-                  etiqueta: l10n.registroCelularEtiqueta,
-                  controller: _telefono,
-                  ayuda: l10n.registroCelularAyuda,
-                  keyboardType: TextInputType.phone,
-                  textInputAction: TextInputAction.done,
-                  autofillHints: const [AutofillHints.telephoneNumber],
-                  inputFormatters: [
-                    FilteringTextInputFormatter.allow(RegExp(r'[0-9+\s\-.()]')),
-                  ],
-                  enabled: !widget.enviando,
-                  onChanged: (_) => setState(() {}),
-                  onFieldSubmitted: (_) => _enviar(),
-                  errorServidor: error,
-                ),
-              ),
+          CampoFormularioMarketplace(
+            key: const Key('paso-celular-telefono'),
+            etiqueta: l10n.registroCelularEtiqueta,
+            prefijo: l10n.registroCelularPrefijo,
+            controller: _telefono,
+            ayuda: l10n.registroCelularAyuda,
+            keyboardType: TextInputType.phone,
+            textInputAction: TextInputAction.done,
+            autofillHints: const [AutofillHints.telephoneNumber],
+            inputFormatters: [
+              FilteringTextInputFormatter.allow(RegExp(r'[0-9+\s\-.()]')),
             ],
+            enabled: !widget.enviando,
+            onChanged: (_) => setState(() {}),
+            onFieldSubmitted: (_) => _enviar(),
+            errorServidor: error,
           ),
           if (widget.yaTieneCuenta) ...[
             const SizedBox(height: EspaciadoCampo.m),

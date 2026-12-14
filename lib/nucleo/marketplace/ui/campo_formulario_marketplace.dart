@@ -48,6 +48,7 @@ class CampoFormularioMarketplace extends StatefulWidget {
     this.onFieldSubmitted,
     this.opcional = false,
     this.sufijo,
+    this.prefijo,
     this.marcador,
     this.cifra = false,
     this.cifraDestacada = false,
@@ -71,6 +72,10 @@ class CampoFormularioMarketplace extends StatefulWidget {
 
   /// Unidad a la derecha del valor («ha», «km»), en el tono secundario.
   final String? sufijo;
+
+  /// Texto fijo antes del valor («+591»), alineado con él; la etiqueta queda
+  /// siempre sobre el campo.
+  final String? prefijo;
 
   /// Texto de ejemplo mientras el campo está vacío.
   final String? marcador;
@@ -241,6 +246,17 @@ class _CampoFormularioMarketplaceState
                 hintStyle: texto.bodyLarge?.copyWith(
                   color: paleta.textoSecundario,
                 ),
+                floatingLabelBehavior: widget.prefijo == null
+                    ? null
+                    : FloatingLabelBehavior.always,
+                prefix: widget.prefijo == null
+                    ? null
+                    : Padding(
+                        padding: const EdgeInsetsDirectional.only(
+                          end: EspaciadoCampo.s,
+                        ),
+                        child: Text(widget.prefijo!, style: estiloSufijo),
+                      ),
                 filled: false,
                 contentPadding: const EdgeInsets.symmetric(
                   vertical: EspaciadoCampo.s,

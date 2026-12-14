@@ -15,6 +15,7 @@ import 'package:agroya/nucleo/ui/paleta_campo.dart';
 import 'package:agroya/nucleo/ui/tema_campo.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 const _chico = Size(360, 640);
@@ -29,6 +30,8 @@ Future<void> _montar(
   Size tamano = _grande,
   double escala = 1,
 }) async {
+  await tester.pumpWidget(const SizedBox());
+  await tester.pump();
   tester.view.physicalSize = tamano * 2;
   tester.view.devicePixelRatio = 2;
   addTearDown(() {
@@ -63,13 +66,13 @@ Finder _campo(String clave) => find.descendant(
 
 Future<void> _escribir(WidgetTester t, String clave, String v) async {
   await t.enterText(_campo(clave), v);
-  await t.pump();
+  await t.pumpAndSettle();
 }
 
 Future<void> _tocar(WidgetTester t, String clave) async {
   await t.ensureVisible(find.byKey(Key(clave)));
   await t.tap(find.byKey(Key(clave)));
-  await t.pump();
+  await t.pumpAndSettle();
 }
 
 Future<void> _golden(WidgetTester tester, String nombre) async {
@@ -78,6 +81,31 @@ Future<void> _golden(WidgetTester tester, String nombre) async {
     find.byType(MaterialApp),
     matchesGoldenFile('goldens/$nombre.png'),
   );
+}
+
+/// Recoge los textos anunciados al lector de pantalla.
+List<String> _interceptarAnuncios(WidgetTester tester) {
+  final anuncios = <String>[];
+  tester.binding.defaultBinaryMessenger.setMockDecodedMessageHandler<dynamic>(
+    SystemChannels.accessibility,
+    (mensaje) async {
+      final m = mensaje as Map<Object?, Object?>;
+      if (m['type'] == 'announce') {
+        anuncios.add(
+          (m['data']! as Map<Object?, Object?>)['message']! as String,
+        );
+      }
+      return null;
+    },
+  );
+  addTearDown(
+    () => tester.binding.defaultBinaryMessenger
+        .setMockDecodedMessageHandler<dynamic>(
+          SystemChannels.accessibility,
+          null,
+        ),
+  );
+  return anuncios;
 }
 
 void main() {
@@ -156,6 +184,24 @@ void main() {
       );
       expect(find.bySemanticsLabel(RegExp('^Nombre')), findsWidgets);
       expect(find.bySemanticsLabel(RegExp('^Apellido')), findsWidgets);
+      h.dispose();
+    });
+
+    testWidgets('anuncia los errores una vez y no en cada tecla', (
+      tester,
+    ) async {
+      final h = tester.ensureSemantics();
+      final anuncios = _interceptarAnuncios(tester);
+      await _montar(tester, PasoNombreVista(alContinuar: (_, _) {}));
+      expect(anuncios, isEmpty);
+      await _tocar(tester, 'paso-nombre-continuar');
+      expect(anuncios, ['Escribe tu nombre. Escribe tu apellido.']);
+      await _escribir(tester, 'paso-nombre-nombre', 'A');
+      expect(anuncios.length, 2);
+      expect(anuncios.last, 'Escribe tu apellido.');
+      await _escribir(tester, 'paso-nombre-apellido', 'R');
+      expect(anuncios.length, 2);
+      expect(find.semantics.byFlag(SemanticsFlag.isLiveRegion), findsNothing);
       h.dispose();
     });
 
@@ -304,6 +350,21 @@ void main() {
       h.dispose();
     });
 
+    testWidgets('anuncia el error una vez, no en cada tecla', (tester) async {
+      final h = tester.ensureSemantics();
+      final anuncios = _interceptarAnuncios(tester);
+      await _montar(tester, PasoCelularVista(alEnviar: (_) {}));
+      expect(anuncios, isEmpty);
+      await _tocar(tester, 'paso-celular-enviar');
+      expect(anuncios, ['Escribe tu número de celular.']);
+      await _escribir(tester, 'paso-celular-telefono', '7');
+      expect(anuncios.length, 2);
+      await _escribir(tester, 'paso-celular-telefono', '71');
+      expect(anuncios.length, 2);
+      expect(find.semantics.byFlag(SemanticsFlag.isLiveRegion), findsNothing);
+      h.dispose();
+    });
+
     for (final flavor in Flavor.values) {
       testWidgets('200 % sin desbordes (${flavor.name})', (tester) async {
         await _montar(
@@ -336,7 +397,6 @@ void main() {
           await _golden(tester, 'paso_celular_vacio_$sufijo');
           await _tocar(tester, 'paso-celular-enviar');
           await _golden(tester, 'paso_celular_error_$sufijo');
-          await tester.pumpWidget(const SizedBox());
           await _montar(
             tester,
             PasoCelularVista(
