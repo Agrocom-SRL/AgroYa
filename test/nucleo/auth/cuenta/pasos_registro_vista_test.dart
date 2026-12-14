@@ -83,6 +83,31 @@ Future<void> _golden(WidgetTester tester, String nombre) async {
   );
 }
 
+/// Recoge los textos anunciados al lector de pantalla.
+List<String> _interceptarAnuncios(WidgetTester tester) {
+  final anuncios = <String>[];
+  tester.binding.defaultBinaryMessenger.setMockDecodedMessageHandler<dynamic>(
+    SystemChannels.accessibility,
+    (mensaje) async {
+      final m = mensaje as Map<Object?, Object?>;
+      if (m['type'] == 'announce') {
+        anuncios.add(
+          (m['data']! as Map<Object?, Object?>)['message']! as String,
+        );
+      }
+      return null;
+    },
+  );
+  addTearDown(
+    () => tester.binding.defaultBinaryMessenger
+        .setMockDecodedMessageHandler<dynamic>(
+          SystemChannels.accessibility,
+          null,
+        ),
+  );
+  return anuncios;
+}
+
 void main() {
   setUpAll(() async {
     TestWidgetsFlutterBinding.ensureInitialized();
@@ -162,15 +187,21 @@ void main() {
       h.dispose();
     });
 
-    testWidgets('los errores bajo el campo son región viva', (tester) async {
+    testWidgets('anuncia los errores una vez y no en cada tecla', (
+      tester,
+    ) async {
       final h = tester.ensureSemantics();
+      final anuncios = _interceptarAnuncios(tester);
       await _montar(tester, PasoNombreVista(alContinuar: (_, _) {}));
-      expect(find.semantics.byFlag(SemanticsFlag.isLiveRegion), findsNothing);
+      expect(anuncios, isEmpty);
       await _tocar(tester, 'paso-nombre-continuar');
-      expect(
-        find.semantics.byFlag(SemanticsFlag.isLiveRegion),
-        findsNWidgets(2),
-      );
+      expect(anuncios, ['Escribe tu nombre. Escribe tu apellido.']);
+      await _escribir(tester, 'paso-nombre-nombre', 'A');
+      expect(anuncios.length, 2);
+      expect(anuncios.last, 'Escribe tu apellido.');
+      await _escribir(tester, 'paso-nombre-apellido', 'R');
+      expect(anuncios.length, 2);
+      expect(find.semantics.byFlag(SemanticsFlag.isLiveRegion), findsNothing);
       h.dispose();
     });
 
@@ -319,15 +350,18 @@ void main() {
       h.dispose();
     });
 
-    testWidgets('el error del servidor es región viva', (tester) async {
+    testWidgets('anuncia el error una vez, no en cada tecla', (tester) async {
       final h = tester.ensureSemantics();
+      final anuncios = _interceptarAnuncios(tester);
       await _montar(tester, PasoCelularVista(alEnviar: (_) {}));
+      expect(anuncios, isEmpty);
+      await _tocar(tester, 'paso-celular-enviar');
+      expect(anuncios, ['Escribe tu número de celular.']);
+      await _escribir(tester, 'paso-celular-telefono', '7');
+      expect(anuncios.length, 2);
+      await _escribir(tester, 'paso-celular-telefono', '71');
+      expect(anuncios.length, 2);
       expect(find.semantics.byFlag(SemanticsFlag.isLiveRegion), findsNothing);
-      await _montar(
-        tester,
-        PasoCelularVista(alEnviar: (_) {}, errorDelServidor: 'Falló.'),
-      );
-      expect(find.semantics.byFlag(SemanticsFlag.isLiveRegion), findsOneWidget);
       h.dispose();
     });
 

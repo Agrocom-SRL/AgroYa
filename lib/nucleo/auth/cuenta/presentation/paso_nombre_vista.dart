@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 
 import '../../../../l10n/app_localizations.dart';
 import '../../../flavor.dart';
@@ -36,6 +37,21 @@ class _PasoNombreVistaState extends State<PasoNombreVista> {
   late final _apellido = TextEditingController(text: widget.apellidoInicial);
   final _focoApellido = FocusNode();
   bool _intentado = false;
+  String? _ultimoAnunciado;
+
+  /// Anuncia los errores solo al aparecer o cambiar de texto, no en cada tecla.
+  void _anunciar(String? error) {
+    if (error != null && error.isEmpty) error = null;
+    if (error == _ultimoAnunciado) return;
+    _ultimoAnunciado = error;
+    if (error == null) return;
+    final mensaje = error;
+    final vista = View.of(context);
+    final direccion = Directionality.of(context);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      SemanticsService.sendAnnouncement(vista, mensaje, direccion);
+    });
+  }
 
   @override
   void dispose() {
@@ -77,6 +93,11 @@ class _PasoNombreVistaState extends State<PasoNombreVista> {
     final texto = Theme.of(context).textTheme;
     final paleta = context.paleta;
     final operador = context.temaCampo.flavor == Flavor.operador;
+    _anunciar(
+      _intentado
+          ? [_errorNombre(l10n), _errorApellido(l10n)].nonNulls.join(' ')
+          : null,
+    );
     return SingleChildScrollView(
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       padding: const EdgeInsets.all(EspaciadoCampo.l),
@@ -96,47 +117,41 @@ class _PasoNombreVistaState extends State<PasoNombreVista> {
             style: texto.bodyLarge?.copyWith(color: paleta.textoSecundario),
           ),
           const SizedBox(height: EspaciadoCampo.xl),
-          Semantics(
-            liveRegion: _intentado && _errorNombre(l10n) != null,
-            child: CampoFormularioMarketplace(
-              key: const Key('paso-nombre-nombre'),
-              etiqueta: l10n.registroCelularNombreEtiqueta,
-              controller: _nombre,
-              textCapitalization: TextCapitalization.words,
-              textInputAction: TextInputAction.next,
-              autofillHints: const [AutofillHints.givenName],
-              keyboardType: TextInputType.name,
-              onChanged: (_) => setState(() {}),
-              onFieldSubmitted: (_) => _focoApellido.requestFocus(),
-              errorServidor: _intentado
-                  ? _error(_nombre.text, l10n.registroCelularNombreVacio, l10n)
-                  : null,
-            ),
+          CampoFormularioMarketplace(
+            key: const Key('paso-nombre-nombre'),
+            etiqueta: l10n.registroCelularNombreEtiqueta,
+            controller: _nombre,
+            textCapitalization: TextCapitalization.words,
+            textInputAction: TextInputAction.next,
+            autofillHints: const [AutofillHints.givenName],
+            keyboardType: TextInputType.name,
+            onChanged: (_) => setState(() {}),
+            onFieldSubmitted: (_) => _focoApellido.requestFocus(),
+            errorServidor: _intentado
+                ? _error(_nombre.text, l10n.registroCelularNombreVacio, l10n)
+                : null,
           ),
           const SizedBox(height: EspaciadoCampo.m),
           Focus(
             focusNode: _focoApellido,
             skipTraversal: true,
-            child: Semantics(
-              liveRegion: _intentado && _errorApellido(l10n) != null,
-              child: CampoFormularioMarketplace(
-                key: const Key('paso-nombre-apellido'),
-                etiqueta: l10n.registroCelularApellidoEtiqueta,
-                controller: _apellido,
-                textCapitalization: TextCapitalization.words,
-                textInputAction: TextInputAction.done,
-                autofillHints: const [AutofillHints.familyName],
-                keyboardType: TextInputType.name,
-                onChanged: (_) => setState(() {}),
-                onFieldSubmitted: (_) => _continuar(),
-                errorServidor: _intentado
-                    ? _error(
-                        _apellido.text,
-                        l10n.registroCelularApellidoVacio,
-                        l10n,
-                      )
-                    : null,
-              ),
+            child: CampoFormularioMarketplace(
+              key: const Key('paso-nombre-apellido'),
+              etiqueta: l10n.registroCelularApellidoEtiqueta,
+              controller: _apellido,
+              textCapitalization: TextCapitalization.words,
+              textInputAction: TextInputAction.done,
+              autofillHints: const [AutofillHints.familyName],
+              keyboardType: TextInputType.name,
+              onChanged: (_) => setState(() {}),
+              onFieldSubmitted: (_) => _continuar(),
+              errorServidor: _intentado
+                  ? _error(
+                      _apellido.text,
+                      l10n.registroCelularApellidoVacio,
+                      l10n,
+                    )
+                  : null,
             ),
           ),
           const SizedBox(height: EspaciadoCampo.xl),
