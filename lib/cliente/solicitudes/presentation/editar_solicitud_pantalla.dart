@@ -107,7 +107,7 @@ class _FormularioState extends State<_Formulario> {
   late final TextEditingController _precio;
   late final TextEditingController _justificacion;
   late DateTime _desde;
-  late DateTime _hasta;
+  bool _fechaCambiada = false;
   late FechaEnCuadros _cuadros;
   late DateTime _ahora;
   late BorradorAplicacion _borrador;
@@ -128,7 +128,6 @@ class _FormularioState extends State<_Formulario> {
     _precio = TextEditingController(text: '${_s.precioHaPropuesto}');
     _justificacion = TextEditingController();
     _desde = _s.ventanaDesde;
-    _hasta = _s.ventanaHasta;
     _ahora = widget.reloj();
     // Una fecha que ya pasó no se preselecciona: se pide elegir una nueva.
     _cuadros = ReglasSolicitud.errorDeFecha(_desde, _ahora) == null
@@ -148,7 +147,7 @@ class _FormularioState extends State<_Formulario> {
   }
 
   Future<void> _elegirFechaLimite() async {
-    final hoy = DateTime.now();
+    final hoy = widget.reloj();
     final fecha = await showDatePicker(
       context: context,
       initialDate: _borrador.fechaLimite ?? hoy,
@@ -222,14 +221,17 @@ class _FormularioState extends State<_Formulario> {
         _edita('productos') &&
         !(b.productos.length == _s.productos.toSet().length &&
             b.productos.containsAll(_s.productos));
-    final fechasCambian =
-        _desde != _s.ventanaDesde || _hasta != _s.ventanaHasta;
+    final fechasCambian = _fechaCambiada && _editaFecha;
+    final ventana = ReglasSolicitud.ventanaPara(
+      _desde,
+      fechaLimite: b.urgente ? b.fechaLimite : null,
+    );
     return CambiosSolicitud(
       hectareas: hectareas,
       cultivo: cambiado('cultivo', _cultivo, _s.cultivo),
       productoIndicado: cambiado('producto_indicado', _producto, _s.producto),
-      ventanaDesde: _edita('ventana_desde') && fechasCambian ? _desde : null,
-      ventanaHasta: _edita('ventana_hasta') && fechasCambian ? _hasta : null,
+      ventanaDesde: fechasCambian ? ventana.desde : null,
+      ventanaHasta: fechasCambian ? ventana.hasta : null,
       observaciones: cambiado(
         'observaciones',
         _observaciones,
@@ -328,52 +330,50 @@ class _FormularioState extends State<_Formulario> {
       final fecha = cuadros.fecha;
       if (fecha != null) {
         _desde = fecha;
-        _hasta = fecha;
+        _fechaCambiada = fecha != _s.ventanaDesde;
       }
     });
   }
+
+  /// La fecha se edita solo si el servidor deja las dos puntas del periodo.
+  bool get _editaFecha => _edita('ventana_desde') && _edita('ventana_hasta');
 
   Widget _campoFecha(AppLocalizations l10n) {
     final fechas = ReglasSolicitud.fechasDisponibles(_ahora);
     final pasada = ReglasSolicitud.errorDeFecha(_s.ventanaDesde, _ahora);
     final sinElegir = _cuadros.fecha == null && pasada != null;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: EspaciadoCampo.m),
-      child: IgnorePointer(
-        ignoring: !_edita('ventana_desde'),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
+    return BloqueEditable(
+      habilitado: _editaFecha,
+      titulo: l10n.publicarFechaDeseada,
+      hijo: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SelectorFechaTresCuadrosCampo(
+            key: const ValueKey('editar-calendario-fecha'),
+            primerDia: fechas.first,
+            ultimoDia: fechas.last,
+            valor: _cuadros,
+            etiqueta: l10n.publicarFechaDeseada,
+            prefijoClave: 'editar-fecha',
+            hoy: _ahora,
+            habilitado: _editaFecha,
+            alCambiar: (c) {
+              HapticaCampo.seleccion();
+              _cambiarCuadros(c);
+            },
+            claveDia: (dia) =>
+                ValueKey('fecha-${_diasEntre(fechas.first, dia)}'),
+          ),
+          if (sinElegir)
             Padding(
-              padding: const EdgeInsets.only(bottom: EspaciadoCampo.s),
-              child: Text(l10n.publicarFechaDeseada),
-            ),
-            SelectorFechaTresCuadrosCampo(
-              key: const ValueKey('editar-calendario-fecha'),
-              primerDia: fechas.first,
-              ultimoDia: fechas.last,
-              valor: _cuadros,
-              etiqueta: l10n.publicarFechaDeseada,
-              prefijoClave: 'editar-fecha',
-              hoy: _ahora,
-              alCambiar: (c) {
-                HapticaCampo.seleccion();
-                _cambiarCuadros(c);
-              },
-              claveDia: (dia) =>
-                  ValueKey('fecha-${_diasEntre(fechas.first, dia)}'),
-            ),
-            if (sinElegir)
-              Padding(
-                padding: const EdgeInsets.only(top: EspaciadoCampo.m),
-                child: AvisoMarketplace(
-                  key: const ValueKey('editar-fecha-pasada'),
-                  mensaje: pasada,
-                  tono: TonoAviso.error,
-                ),
+              padding: const EdgeInsets.only(top: EspaciadoCampo.m),
+              child: AvisoMarketplace(
+                key: const ValueKey('editar-fecha-pasada'),
+                mensaje: pasada,
+                tono: TonoAviso.error,
               ),
-          ],
-        ),
+            ),
+        ],
       ),
     );
   }

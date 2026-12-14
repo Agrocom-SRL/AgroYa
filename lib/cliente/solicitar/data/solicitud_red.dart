@@ -1,3 +1,4 @@
+import '../domain/reglas_solicitud.dart';
 import '../../../nucleo/marketplace/precio/justificacion_precio.dart';
 
 import 'dart:async';
@@ -41,9 +42,6 @@ class SolicitudRed implements SolicitudRepositorio {
   /// Nombres y códigos de los productos: el último leído del servidor o, sin
   /// él, el empaquetado.
   CatalogoProductosApi _catalogo = CatalogoProductosApi.empaquetado;
-
-  /// Cuántos días después de la fecha deseada se sigue aceptando el trabajo.
-  static const _diasDeVentana = 3;
 
   @override
   Future<List<Lote>> lotesDelCliente() async {
@@ -127,7 +125,6 @@ class SolicitudRed implements SolicitudRepositorio {
 
   Future<int> _asegurarBorrador(NuevaSolicitud s) async {
     final desde = s.fechaDeseada;
-    final hasta = DateTime(desde.year, desde.month, desde.day + _diasDeVentana);
     final huella =
         '${s.claveIdempotencia}|${s.lote.id}|${s.hectareas}|${s.producto}|'
         '${s.cultivo}|${MapeoSolicitud.diaApi(desde)}|${s.precioHa}|'
@@ -161,9 +158,7 @@ class SolicitudRed implements SolicitudRepositorio {
         'ventana_desde': MapeoSolicitud.diaApi(desde),
         // La ventana no puede pasar de la fecha límite de una urgente.
         'ventana_hasta': MapeoSolicitud.diaApi(
-          limite != null && limite.isBefore(hasta) && !limite.isBefore(desde)
-              ? limite
-              : hasta,
+          ReglasSolicitud.ventanaPara(desde, fechaLimite: limite).hasta,
         ),
         // La urgencia la declara el cliente; la app no la deduce de la fecha
         // (ADR 0023).

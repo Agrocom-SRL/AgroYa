@@ -4,6 +4,7 @@
 
 import 'package:agroya/cliente/demo/almacen_demo_cliente.dart';
 import 'package:agroya/cliente/red/mapeo_solicitud.dart';
+import 'package:agroya/cliente/solicitar/domain/reglas_solicitud.dart';
 import 'package:agroya/cliente/solicitudes/data/solicitudes_demo.dart';
 import 'package:agroya/nucleo/marketplace/demo/datos_demo.dart';
 import 'package:agroya/cliente/solicitudes/data/solicitudes_red.dart';
@@ -540,8 +541,83 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('editar-guardar')));
       await tester.pumpAndSettle();
       final nueva = DateTime(hoy.year, hoy.month, hoy.day + otroDia);
+      final ventana = ReglasSolicitud.ventanaPara(nueva);
+      expect(repo.recibido?.ventanaDesde, ventana.desde);
+      expect(repo.recibido?.ventanaHasta, ventana.hasta);
+      expect(ventana.hasta, DateTime(nueva.year, nueva.month, nueva.day + 3));
+    });
+
+    testWidgets('con periodo de varios dias, sin tocar la fecha no envia', (
+      tester,
+    ) async {
+      final s = MapeoSolicitud.solicitud({
+        ...solicitudJson(id: 7, estado: 'abierta'),
+        'ventana_desde': _dia(futura),
+        'ventana_hasta': _dia(
+          DateTime(futura.year, futura.month, futura.day + 3),
+        ),
+        'acciones': {
+          'puede_republicar': false,
+          'puede_editar': true,
+          'campos_editables': [...campos, 'observaciones'],
+        },
+      });
+      final repo = await _abrir(tester, s);
+      await tester.enterText(
+        find.descendant(
+          of: find.byKey(const ValueKey('editar-observaciones')),
+          matching: find.byType(TextFormField),
+        ),
+        'Otro',
+      );
+      await tester.tap(find.byKey(const ValueKey('editar-guardar')));
+      await tester.pumpAndSettle();
+      expect(repo.recibido?.observaciones, 'Otro');
+      expect(repo.recibido?.ventanaDesde, isNull);
+      expect(repo.recibido?.ventanaHasta, isNull);
+    });
+
+    testWidgets('en una urgente la ventana no pasa de la fecha limite', (
+      tester,
+    ) async {
+      final nueva = DateTime(hoy.year, hoy.month, hoy.day + otroDia);
+      final limite = DateTime(nueva.year, nueva.month, nueva.day + 1);
+      final s = MapeoSolicitud.solicitud({
+        ...solicitudJson(id: 7, estado: 'abierta'),
+        'ventana_desde': _dia(futura),
+        'ventana_hasta': _dia(futura),
+        'urgente': true,
+        'fecha_limite': _dia(limite),
+        'acciones': {
+          'puede_republicar': false,
+          'puede_editar': true,
+          'campos_editables': campos,
+        },
+      });
+      final repo = await _abrir(tester, s);
+      await elegir(tester, otroDia);
+      await tester.tap(find.byKey(const ValueKey('editar-guardar')));
+      await tester.pumpAndSettle();
       expect(repo.recibido?.ventanaDesde, nueva);
-      expect(repo.recibido?.ventanaHasta, nueva);
+      expect(repo.recibido?.ventanaHasta, limite);
+    });
+
+    testWidgets('con una sola punta editable, la fecha va deshabilitada', (
+      tester,
+    ) async {
+      await _abrir(
+        tester,
+        _solicitud(campos: const ['ventana_desde'], fecha: futura),
+      );
+      final sel = tester.widget<SelectorFechaTresCuadrosCampo>(
+        find.byKey(const ValueKey('editar-calendario-fecha')),
+      );
+      expect(sel.habilitado, isFalse);
+      expect(find.text('Ya no se puede cambiar'), findsWidgets);
+      final nodo = tester.getSemantics(
+        find.byKey(const ValueKey('editar-fecha-cuadro-dia')),
+      );
+      expect(nodo.getSemanticsData().flagsCollection.isEnabled.name, 'isFalse');
     });
 
     testWidgets('una fecha pasada no se preselecciona y pide elegir otra', (
