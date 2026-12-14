@@ -25,9 +25,18 @@ const _pendientesDeMover = <String>[
 ];
 
 /// Archivos de `nucleo/` que ninguna app alcanza (código muerto). Se ajusta
-/// cuando entre la limpieza de código muerto.
+/// cuando entre la limpieza de código muerto. Las piezas del registro por
+/// celular (ADR 0045) están en construcción y salen de la lista cuando las
+/// pantallas de registro de las dos apps las cableen; la propia prueba lo
+/// exige.
 const _sinUso = <String>[
+  'nucleo/auth/cuenta/data/autocompletado_codigo_canal.dart',
+  'nucleo/auth/cuenta/data/verificacion_codigo_demo.dart',
+  'nucleo/auth/cuenta/domain/autocompletado_codigo.dart',
+  'nucleo/auth/cuenta/domain/verificacion_codigo.dart',
+  'nucleo/auth/cuenta/presentation/codigo_celular_cubit.dart',
   'nucleo/auth/persona_operativa_store.dart',
+  'nucleo/auth/prerregistro_store.dart',
   'nucleo/auth/rol_activo.dart',
   'nucleo/auth/rol_activo_store.dart',
   'nucleo/marketplace/ui/aviso_solicitudes_ocultas_campo.dart',

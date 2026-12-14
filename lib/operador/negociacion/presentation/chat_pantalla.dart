@@ -19,6 +19,8 @@ import 'package:agroya/nucleo/ui/componentes/cabecera_chat_campo.dart';
 import 'package:agroya/nucleo/ui/componentes/carga_al_final_campo.dart';
 import 'package:agroya/nucleo/ui/componentes/chat_campo.dart';
 import 'package:agroya/nucleo/ui/componentes/esqueleto_formas_campo.dart';
+import 'package:agroya/nucleo/ui/componentes/galeria_fotos_campo.dart';
+import 'package:agroya/nucleo/ui/componentes/visor_fotos_campo.dart';
 import 'package:agroya/nucleo/ui/paleta_campo.dart';
 import 'package:agroya/nucleo/ui/tipografia_campo.dart';
 import 'package:agroya/nucleo/ui/tokens_campo.dart';
@@ -373,6 +375,24 @@ class _Burbuja extends StatelessWidget {
             propio: propio,
             hora: hora,
             pie: mensaje.texto,
+            alAbrir: ruta == null
+                ? null
+                : () => abrirVisorFotosCampo(
+                    context,
+                    fotos: [
+                      FotoGaleriaCampo(
+                        descripcion: etiqueta,
+                        imagen: (ajuste) => FotoRemota(
+                          ruta: ruta,
+                          descargar: context
+                              .read<MensajesRepositorio>()
+                              .archivo,
+                          ajuste: ajuste,
+                          conMarco: false,
+                        ),
+                      ),
+                    ],
+                  ),
             etiquetaSemantica: etiqueta,
             foto: ruta == null
                 ? const SizedBox.shrink()
