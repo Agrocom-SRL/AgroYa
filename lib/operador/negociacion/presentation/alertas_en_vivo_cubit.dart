@@ -110,8 +110,7 @@ class AlertasEnVivoCubit extends Cubit<AlertasEstado> {
   final SonidoAlerta _sonido;
 
   /// Cuánto suena la alarma como máximo; pasado el tope la notificación
-  /// queda en la bandeja, muda, y la pantalla de alarma sigue hasta que el
-  /// operador actúe.
+  /// queda en la bandeja, muda, y la alarma sale de la cola.
   final Duration topeDeLaAlarma;
   Timer? _tope;
   StreamSubscription<int>? _omitidas;
@@ -361,6 +360,17 @@ class AlertasEnVivoCubit extends Cubit<AlertasEstado> {
     _tope = Timer(topeDeLaAlarma, () {
       if (isClosed || !state.cola.any((c) => c is AlertaSolicitudes)) return;
       unawaited(_silenciarNotificacion());
+      // Una alarma no atendida sale de la cola: la siguiente solicitud nueva
+      // arma una alarma propia y vuelve a sonar.
+      emit(
+        AlertasEstado(
+          cola: [
+            for (final c in state.cola)
+              if (c is! AlertaSolicitudes) c,
+          ],
+          porCalificar: state.porCalificar,
+        ),
+      );
     });
   }
 
