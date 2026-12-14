@@ -2,6 +2,8 @@
 
 **Estado:** Aceptada, revisable (con las decisiones del dueño del 2026-11-26 sobre teléfono, recuperación, verificación y operadores de empresa) · **Serie:** ADR propios de `AgroYa` · **Desarrolla:** ADR 0021, punto 2 (el flavor fija la superficie), y **reemplaza** el acceso por roles del ADR 0018 (sección «Acceso y registro») y el selector de rol del ADR 0005. Se apoya en el ADR 0046 de `agroya-web`, que define los tipos de cuenta, la persona única y la verificación. Revisado el 27/11/2026 (ver «Revisión (27/11/2026)»: retención de la selfie y el documento, eliminación de cuenta y quién ofrece en una empresa; ADR 0025 y ADR 0047 de `agroya-web`).
 
+**Cambiado en parte** por el ADR 0045 (2026-12-14): el registro ya no pide usuario ni contraseña; empieza por nombre y apellido y el celular, verificado con un código que el servidor envía por WhatsApp, y el documento y el correo se completan con la sesión abierta. Un número tiene a lo sumo una cuenta por app. El ingreso con usuario y contraseña, la recuperación del acceso (punto 12) y el cambio de teléfono con contraseña (punto 13) siguen vigentes para las cuentas existentes hasta la etapa 3 del ADR 0045, en que se retiran.
+
 ## Contexto
 
 Hasta ahora el servidor emitía el token de un **rol** (`cliente`, `proveedor`, `operador`) y cada flavor exigía el suyo: la app `cliente` pedía `rol.name == 'cliente'`, reintentaba ante un `409` y rechazaba la cuenta ajena; la app `operador` prefería `proveedor` y caía a `operador`.
