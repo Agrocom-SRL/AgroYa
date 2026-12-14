@@ -112,6 +112,11 @@ class _AccesoOperador implements proveedor.AccesoProveedorRepositorio {
   }
 
   @override
+  Future<proveedor.RegistroConCelularResultado> registrarConCelular(
+    proveedor.DatosRegistroConCelular datos,
+  ) => throw UnimplementedError();
+
+  @override
   Future<void> cerrarSesion() async {}
 }
 

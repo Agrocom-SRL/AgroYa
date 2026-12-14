@@ -306,6 +306,10 @@ class AccesoProveedorRed implements AccesoProveedorRepositorio {
         throw const RegistroDesconocido();
       }
       final sesion = _desdeSesion(cuerpo);
+      // Un rol que no es de esta app no abre sesión: no se guarda el token.
+      if (!rolesPreferidos.contains(sesion.rol)) {
+        throw const RegistroDesconocido();
+      }
       await _tokenStore.guardarToken(token);
       return RegistroConCelularResultado(
         sesion: sesion,

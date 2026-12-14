@@ -123,6 +123,20 @@ void main() {
     expect(red.tokens.token, isNull);
   });
 
+  test('un rol que no es de esta app es desconocida y no guarda', () async {
+    red.servidor.responder(
+      'POST',
+      _ruta,
+      codigo: 201,
+      cuerpo: _ok()..['rol'] = {'id': 3, 'name': 'cliente'},
+    );
+    await expectLater(
+      acceso.registrarConCelular(_datos),
+      throwsA(isA<RegistroDesconocido>()),
+    );
+    expect(red.tokens.token, isNull);
+  });
+
   test('un fallo del almacenamiento sale como falla tipada', () async {
     red.servidor.responder('POST', _ruta, codigo: 201, cuerpo: _ok());
     final a = crear(red, _AlmacenQueFalla());
