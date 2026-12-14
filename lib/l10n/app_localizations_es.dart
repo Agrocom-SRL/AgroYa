@@ -8888,4 +8888,120 @@ class AppLocalizationsEs extends AppLocalizations {
   String versionesMotivo(String motivo) {
     return 'Motivo: $motivo';
   }
+
+  @override
+  String get registroCelularNombreTitulo => '¿Cómo te llamas?';
+
+  @override
+  String get registroCelularNombreApoyo =>
+      'Lo usamos para tu cuenta. Por ahora solo se guarda en este teléfono.';
+
+  @override
+  String get registroCelularNombreEtiqueta => 'Nombre';
+
+  @override
+  String get registroCelularApellidoEtiqueta => 'Apellido';
+
+  @override
+  String get registroCelularNombreVacio => 'Escribe tu nombre.';
+
+  @override
+  String get registroCelularApellidoVacio => 'Escribe tu apellido.';
+
+  @override
+  String registroCelularDemasiadoLargo(int maximo) {
+    return 'Es muy largo. Usa $maximo caracteres o menos.';
+  }
+
+  @override
+  String get registroCelularTitulo => '¿Cuál es tu celular?';
+
+  @override
+  String get registroCelularApoyo => 'Te enviaremos un código por WhatsApp.';
+
+  @override
+  String get registroCelularEtiqueta => 'Celular';
+
+  @override
+  String get registroCelularPrefijo => '+591';
+
+  @override
+  String get registroCelularAyuda =>
+      'Escribe los 8 dígitos. Para otro país, empieza con + y el código del país.';
+
+  @override
+  String get registroCelularVacio => 'Escribe tu número de celular.';
+
+  @override
+  String get registroCelularNoValido =>
+      'Revisa el número: escribe los 8 dígitos o empieza con + y el código del país.';
+
+  @override
+  String get registroCelularEnviarCodigo => 'Enviar código';
+
+  @override
+  String codigoCelularApoyo(String telefono) {
+    return 'Enviamos un código de 6 dígitos por WhatsApp al $telefono.';
+  }
+
+  @override
+  String get codigoCelularCampoSemantica => 'Código de 6 dígitos';
+
+  @override
+  String get codigoCelularEnviarOtro => 'Enviar otro código';
+
+  @override
+  String codigoCelularReenvioEn(int segundos) {
+    String _temp0 = intl.Intl.pluralLogic(
+      segundos,
+      locale: localeName,
+      other: '$segundos segundos',
+      one: '1 segundo',
+    );
+    return 'Podrás pedir otro código en $_temp0';
+  }
+
+  @override
+  String get codigoCelularCambiarNumero => 'Cambiar número';
+
+  @override
+  String get codigoCelularEnviando => 'Enviando código…';
+
+  @override
+  String get codigoCelularVerificando => 'Verificando tu código…';
+
+  @override
+  String codigoCelularDemasiadosMinutos(int minutos) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutos,
+      locale: localeName,
+      other: '$minutos minutos',
+      one: '1 minuto',
+    );
+    return 'Demasiados intentos. Podrás volver a intentarlo en $_temp0.';
+  }
+
+  @override
+  String codigoCelularDemasiadosSegundos(int segundos) {
+    String _temp0 = intl.Intl.pluralLogic(
+      segundos,
+      locale: localeName,
+      other: '$segundos segundos',
+      one: '1 segundo',
+    );
+    return 'Demasiados intentos. Podrás volver a intentarlo en $_temp0.';
+  }
+
+  @override
+  String get codigoCelularCanalNoDisponible =>
+      'WhatsApp no está disponible por ahora; no es un problema de tu cuenta.';
+
+  @override
+  String get codigoCelularAyudaIos =>
+      'Toca «Copiar código» en WhatsApp y pégalo aquí.';
+
+  @override
+  String codigoCelularVence(String tiempo) {
+    return 'El código vence en $tiempo.';
+  }
 }
