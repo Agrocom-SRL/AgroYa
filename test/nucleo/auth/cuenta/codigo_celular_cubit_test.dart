@@ -1,0 +1,224 @@
+import 'dart:async';
+
+import 'package:agroya/nucleo/auth/cuenta/data/verificacion_codigo_demo.dart';
+import 'package:agroya/nucleo/auth/cuenta/domain/autocompletado_codigo.dart';
+import 'package:agroya/nucleo/auth/cuenta/domain/verificacion_codigo.dart';
+import 'package:agroya/nucleo/auth/cuenta/presentation/codigo_celular_cubit.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+class _Autocompletado implements AutocompletadoCodigo {
+  _Autocompletado(this.bitacora);
+
+  final List<String> bitacora;
+  final _controlador = StreamController<String>.broadcast();
+  bool detenido = false;
+
+  void llega(String c) => _controlador.add(c);
+
+  @override
+  Stream<String> get codigos => _controlador.stream;
+
+  @override
+  Future<void> iniciar() async => bitacora.add('autocompletado');
+
+  @override
+  Future<void> detener() async {
+    detenido = true;
+  }
+}
+
+class _Registrado extends VerificacionCodigoDemo {
+  _Registrado(this.bitacora, {super.ahora});
+
+  final List<String> bitacora;
+  int confirmaciones = 0;
+
+  @override
+  Future<VerificacionIniciada> iniciar({
+    required String telefono,
+    required AppCuenta app,
+  }) {
+    bitacora.add('servidor');
+    return super.iniciar(telefono: telefono, app: app);
+  }
+
+  @override
+  Future<TokenDeVerificacion> confirmar({
+    required String verificacionId,
+    required String codigo,
+  }) {
+    confirmaciones++;
+    return super.confirmar(verificacionId: verificacionId, codigo: codigo);
+  }
+}
+
+class _Falla extends VerificacionCodigoDemo {
+  _Falla(this.falla);
+
+  final VerificacionCodigoFalla falla;
+
+  @override
+  Future<TokenDeVerificacion> confirmar({
+    required String verificacionId,
+    required String codigo,
+  }) async => throw falla;
+}
+
+Future<void> _pausa() => Future<void>.delayed(Duration.zero);
+
+void main() {
+  late List<String> bitacora;
+  late _Autocompletado auto;
+  late DateTime reloj;
+  late _Registrado repo;
+  late CodigoCelularCubit cubit;
+
+  setUp(() {
+    bitacora = [];
+    auto = _Autocompletado(bitacora);
+    reloj = DateTime(2026, 1, 1, 12);
+    repo = _Registrado(bitacora, ahora: () => reloj);
+    cubit = CodigoCelularCubit(
+      repositorio: repo,
+      autocompletado: auto,
+      ahora: () => reloj,
+    );
+  });
+
+  tearDown(() => cubit.close());
+
+  Future<void> arrancar() => cubit.iniciar('70000000', AppCuenta.cliente);
+
+  test('prepara el autocompletado antes de pedir el código', () async {
+    await arrancar();
+    expect(bitacora, ['autocompletado', 'servidor']);
+    expect(cubit.state.fase, FaseCodigoCelular.esperandoCodigo);
+    expect(cubit.state.expiraEn, isNotNull);
+    expect(cubit.state.reenviarEn, isNotNull);
+  });
+
+  test('guarda solo dígitos, máximo 6, y confirma una sola vez', () async {
+    await arrancar();
+    cubit.escribir('00a0');
+    expect(cubit.state.codigo, '000');
+    cubit.escribir('0000 0099');
+    cubit.escribir('000000');
+    await _pausa();
+    await _pausa();
+    expect(repo.confirmaciones, 1);
+    expect(cubit.state.fase, FaseCodigoCelular.verificado);
+    expect(cubit.state.token, isNotNull);
+    expect(cubit.state.toString(), isNot(contains('demo-token')));
+    expect(cubit.state.toString(), isNot(contains('000000')));
+  });
+
+  test('un código autocompletado se confirma solo', () async {
+    await arrancar();
+    auto.llega('000000');
+    await _pausa();
+    await _pausa();
+    expect(cubit.state.fase, FaseCodigoCelular.verificado);
+    expect(repo.confirmaciones, 1);
+  });
+
+  test(
+    'código inválido conserva lo escrito y muestra error bajo el campo',
+    () async {
+      await arrancar();
+      cubit.escribir('123456');
+      await _pausa();
+      await _pausa();
+      expect(cubit.state.fase, FaseCodigoCelular.esperandoCodigo);
+      expect(cubit.state.fallaCampo, FallaCampoCodigo.codigoInvalido);
+      expect(cubit.state.codigo, '123456');
+      cubit.escribir('12345');
+      expect(cubit.state.fallaCampo, isNull);
+    },
+  );
+
+  test(
+    'el reenvío está deshabilitado antes de tiempo y se limpia al usarlo',
+    () async {
+      await arrancar();
+      cubit.escribir('123');
+      expect(cubit.state.puedeReenviar, isFalse);
+      await cubit.reenviar();
+      expect(cubit.state.codigo, '123');
+
+      reloj = reloj.add(const Duration(seconds: 31));
+      // El temporizador real no corre aquí: se rehabilita al reiniciar.
+      await arrancar();
+      reloj = reloj.add(const Duration(seconds: 31));
+      final antes = cubit.state.reenviarEn;
+      cubit.escribir('12');
+      await cubit.reenviar();
+      expect(cubit.state.fase, FaseCodigoCelular.esperandoCodigo);
+      expect(cubit.state.codigo, '');
+      expect(cubit.state.reenviarEn, isNot(antes));
+    },
+  );
+
+  test('demasiados intentos expone la espera del servidor', () async {
+    final c = CodigoCelularCubit(
+      repositorio: _Falla(
+        const VerificacionDemasiadosIntentos(Duration(seconds: 45)),
+      ),
+      autocompletado: auto,
+    );
+    await c.iniciar('70000000', AppCuenta.cliente);
+    c.escribir('111111');
+    await _pausa();
+    await _pausa();
+    expect(c.state.fase, FaseCodigoCelular.esperaPorIntentos);
+    expect(c.state.espera, const Duration(seconds: 45));
+    await c.close();
+  });
+
+  test('canal no disponible y sin conexión permiten reintentar', () async {
+    final repoCaido = VerificacionCodigoDemo(canalCaido: true);
+    final c = CodigoCelularCubit(repositorio: repoCaido, autocompletado: auto);
+    await c.iniciar('70000000', AppCuenta.proveedor);
+    expect(c.state.fase, FaseCodigoCelular.canalNoDisponible);
+    repoCaido.canalCaido = false;
+    await c.reintentar();
+    expect(c.state.fase, FaseCodigoCelular.esperandoCodigo);
+    await c.close();
+
+    final sinRed = VerificacionCodigoDemo(sinRed: true);
+    final d = CodigoCelularCubit(repositorio: sinRed, autocompletado: auto);
+    await d.iniciar('70000000', AppCuenta.cliente);
+    expect(d.state.fase, FaseCodigoCelular.sinConexion);
+    sinRed.sinRed = false;
+    await d.reintentar();
+    expect(d.state.fase, FaseCodigoCelular.esperandoCodigo);
+    await d.close();
+  });
+
+  test('error desconocido al confirmar da error genérico', () async {
+    final c = CodigoCelularCubit(
+      repositorio: _Falla(const VerificacionErrorDesconocido()),
+      autocompletado: auto,
+    );
+    await c.iniciar('70000000', AppCuenta.cliente);
+    c.escribir('111111');
+    await _pausa();
+    await _pausa();
+    expect(c.state.fase, FaseCodigoCelular.errorGenerico);
+    await c.close();
+  });
+
+  test('cambiar número vuelve al estado inicial', () async {
+    await arrancar();
+    cubit.escribir('12');
+    cubit.cambiarNumero();
+    expect(cubit.state.fase, FaseCodigoCelular.inicial);
+    expect(cubit.state.codigo, '');
+    expect(cubit.state.verificacionId, isNull);
+  });
+
+  test('close detiene el autocompletado', () async {
+    await arrancar();
+    await cubit.close();
+    expect(auto.detenido, isTrue);
+  });
+}
