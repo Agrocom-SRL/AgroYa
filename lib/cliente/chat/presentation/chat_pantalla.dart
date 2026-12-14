@@ -507,6 +507,26 @@ class _Mensaje extends StatelessWidget {
             propio: mensaje.propio,
             hora: hora,
             pie: mensaje.texto,
+            alAbrir: ruta == null
+                ? null
+                : () => abrirVisorFotosCampo(
+                    context,
+                    fotos: [
+                      FotoGaleriaCampo(
+                        descripcion: t.chatFotoSemantica(
+                          autor,
+                          hora,
+                          mensaje.texto,
+                        ),
+                        imagen: (ajuste) => FotoRemota(
+                          ruta: ruta,
+                          descargar: context.read<ChatRepositorio>().archivo,
+                          ajuste: ajuste,
+                          conMarco: false,
+                        ),
+                      ),
+                    ],
+                  ),
             etiquetaSemantica: t.chatFotoSemantica(autor, hora, mensaje.texto),
             foto: ruta == null
                 ? const SizedBox.shrink()
