@@ -1,5 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../nucleo/auth/cuenta/domain/entrada_con_celular.dart';
 import '../../../nucleo/auth/cuenta/domain/verificacion_codigo.dart'
     show TokenDeVerificacion;
 import '../../../nucleo/auth/prerregistro_store.dart';
@@ -17,11 +18,17 @@ export 'registro_celular_estado.dart';
 /// El uuid y el nombre del dispositivo los resuelve [AccesoRepositorio]; las
 /// versiones legales salen de [LegalRepositorio]. El token vive solo en la
 /// memoria de este cubit: no va al estado, a logs ni a preferencias.
+///
+/// Con [entrar] es la entrada del cliente (ADR 0045, etapa 3): empieza por el
+/// celular y, con el código confirmado, abre la sesión con
+/// `entrarConCelular`. Si el número no tiene cuenta, sigue al nombre y crea
+/// la cuenta con el mismo token.
 class RegistroCelularCubit extends Cubit<RegistroCelularEstado> {
   RegistroCelularCubit({
     required AccesoRepositorio acceso,
     required LegalRepositorio legal,
     required PrerregistroStore prerregistro,
+    this.entrar = false,
   }) : _acceso = acceso,
        _legal = legal,
        _prerregistro = prerregistro,
@@ -30,6 +37,12 @@ class RegistroCelularCubit extends Cubit<RegistroCelularEstado> {
   final AccesoRepositorio _acceso;
   final LegalRepositorio _legal;
   final PrerregistroStore _prerregistro;
+
+  /// Entrada por celular en lugar del registro.
+  final bool entrar;
+
+  /// Hay un token de verificación en memoria (el celular ya se verificó).
+  bool get conToken => _token != null;
 
   TokenDeVerificacion? _token;
   bool _enVuelo = false;
@@ -64,7 +77,7 @@ class RegistroCelularCubit extends Cubit<RegistroCelularEstado> {
       final hayNombre = guardado != null && guardado.nombre.isNotEmpty;
       _emitir(
         state.copiarCon(
-          paso: hayNombre
+          paso: entrar || hayNombre
               ? PasoRegistroCelular.celular
               : PasoRegistroCelular.nombre,
           nombre: guardado?.nombre,
@@ -81,6 +94,17 @@ class RegistroCelularCubit extends Cubit<RegistroCelularEstado> {
 
   Future<void> confirmarNombre(String nombre, String apellido) async {
     await _prerregistro.guardar(nombre: nombre, apellido: apellido);
+    if (state.sinCuenta && _token != null) {
+      // El celular ya está verificado: se crea la cuenta sin pedirlo otra vez.
+      _emitir(
+        state.copiarCon(
+          nombre: nombre.trim(),
+          apellido: apellido.trim(),
+          quitarFalla: true,
+        ),
+      );
+      return _registrar();
+    }
     _emitir(
       state.copiarCon(
         paso: PasoRegistroCelular.celular,
@@ -117,15 +141,95 @@ class RegistroCelularCubit extends Cubit<RegistroCelularEstado> {
   }
 
   /// Crea la cuenta con el token de la verificación del celular.
+  /// En la entrada, primero intenta abrir la sesión.
   Future<void> codigoVerificado(TokenDeVerificacion token) {
     _token = token;
+    if (entrar && !state.sinCuenta) return _entrar();
     return _registrar();
+  }
+
+  Future<void> _entrar() async {
+    if (_enVuelo) return;
+    final token = _token;
+    if (token == null) return;
+    _enVuelo = true;
+    _emitir(
+      state.copiarCon(
+        paso: PasoRegistroCelular.creando,
+        enviando: true,
+        quitarFalla: true,
+      ),
+    );
+    try {
+      final r = await _acceso.entrarConCelular(token);
+      switch (r) {
+        case EntradaConCelularAbierta(:final sesion):
+          _token = null;
+          _emitir(
+            state.copiarCon(
+              paso: PasoRegistroCelular.listo,
+              enviando: false,
+              sesion: sesion,
+            ),
+          );
+        case EntradaConCelularSinCuenta():
+          // El token no se gastó: sirve para crear la cuenta.
+          _emitir(
+            state.copiarCon(
+              paso: PasoRegistroCelular.nombre,
+              enviando: false,
+              sinCuenta: true,
+            ),
+          );
+        case EntradaConCelularFallida(:final motivo, :final esperaSegundos):
+          _emitir(_conFallaDeEntrada(motivo, esperaSegundos));
+      }
+    } on Object {
+      _emitir(
+        _fallo(FallaRegistroCelular.desconocida, PasoRegistroCelular.codigo),
+      );
+    } finally {
+      _enVuelo = false;
+    }
+  }
+
+  RegistroCelularEstado _conFallaDeEntrada(
+    MotivoFallaEntradaConCelular motivo,
+    int? espera,
+  ) {
+    if (motivo == MotivoFallaEntradaConCelular.tokenInvalido) {
+      _token = null;
+      return _fallo(
+        FallaRegistroCelular.tokenInvalido,
+        PasoRegistroCelular.celular,
+      );
+    }
+    final falla = switch (motivo) {
+      MotivoFallaEntradaConCelular.cuentaDeshabilitada =>
+        FallaRegistroCelular.cuentaDeshabilitada,
+      MotivoFallaEntradaConCelular.telefonoEnConflicto =>
+        FallaRegistroCelular.telefonoEnConflicto,
+      MotivoFallaEntradaConCelular.cuentaAjena =>
+        FallaRegistroCelular.cuentaAjena,
+      MotivoFallaEntradaConCelular.demasiadosIntentos =>
+        FallaRegistroCelular.demasiadosIntentos,
+      MotivoFallaEntradaConCelular.noDisponible =>
+        FallaRegistroCelular.noDisponible,
+      MotivoFallaEntradaConCelular.sinConexion =>
+        FallaRegistroCelular.sinConexion,
+      MotivoFallaEntradaConCelular.tokenInvalido ||
+      MotivoFallaEntradaConCelular.desconocido =>
+        FallaRegistroCelular.desconocida,
+    };
+    return _fallo(falla, PasoRegistroCelular.codigo, espera: espera);
   }
 
   /// Vuelve a intentar lo último que falló. Con un token en memoria repite el
   /// registro (p. ej. tras aceptar las versiones nuevas); sin él, recarga.
   Future<void> reintentar() {
-    if (_token != null) return _registrar();
+    if (_token != null) {
+      return entrar && !state.sinCuenta ? _entrar() : _registrar();
+    }
     if (state.paso == PasoRegistroCelular.nombre || state.vigentes == null) {
       return cargar();
     }
@@ -263,13 +367,20 @@ class RegistroCelularCubit extends Cubit<RegistroCelularEstado> {
     final anterior = switch (state.paso) {
       PasoRegistroCelular.codigo ||
       PasoRegistroCelular.creando => PasoRegistroCelular.celular,
-      PasoRegistroCelular.celular => PasoRegistroCelular.nombre,
+      // La entrada empieza en el celular: no hay paso anterior.
+      PasoRegistroCelular.celular =>
+        entrar ? state.paso : PasoRegistroCelular.nombre,
       _ => state.paso,
     };
     if (anterior == state.paso || state.enviando) return;
     _token = null;
     _emitir(
-      state.copiarCon(paso: anterior, quitarFalla: true, yaTieneCuenta: false),
+      state.copiarCon(
+        paso: anterior,
+        quitarFalla: true,
+        yaTieneCuenta: false,
+        sinCuenta: false,
+      ),
     );
   }
 
@@ -282,6 +393,7 @@ class RegistroCelularCubit extends Cubit<RegistroCelularEstado> {
         paso: PasoRegistroCelular.celular,
         quitarFalla: true,
         yaTieneCuenta: false,
+        sinCuenta: false,
       ),
     );
   }

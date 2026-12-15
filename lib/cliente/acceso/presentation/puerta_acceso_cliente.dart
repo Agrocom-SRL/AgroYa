@@ -16,7 +16,6 @@ import '../../../nucleo/ui/componentes/ilustracion_campo.dart';
 import '../../../nucleo/ui/tokens_campo.dart';
 import '../domain/acceso_repositorio.dart';
 import 'arranque_cubit.dart';
-import 'login_cliente_pantalla.dart';
 import 'onboarding_pantalla.dart';
 import 'registro_celular_pantalla.dart';
 import 'splash_pantalla.dart';
@@ -126,7 +125,8 @@ class _PuertaAccesoClienteState extends State<PuertaAccesoCliente> {
               'onboarding',
               OnboardingPantalla(
                 alTerminar: _arranque.onboardingTerminado,
-                // «Comenzar» abre el registro; «Ya tengo cuenta», el ingreso.
+                // «Comenzar» abre el registro; «Ya tengo cuenta», la entrada por
+                // celular.
                 alComenzar: () {
                   setState(() => _registro = true);
                   _arranque.onboardingTerminado();
@@ -140,9 +140,10 @@ class _PuertaAccesoClienteState extends State<PuertaAccesoCliente> {
                 alVolver: () => setState(() => _registro = false),
               ),
             ),
+            // Entrada solo con el celular (ADR 0045, etapa 3).
             EtapaArranque.acceso => (
-              'login',
-              LoginClientePantalla(
+              'entrada',
+              RegistroCelularPantalla.entrada(
                 alEntrar: _entrar,
                 alCrearCuenta: () => setState(() => _registro = true),
                 nota: _vencida

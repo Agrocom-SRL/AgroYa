@@ -1,12 +1,7 @@
 import 'package:agroya/cliente/acceso/data/acceso_demo.dart';
-import 'package:agroya/cliente/acceso/domain/acceso_repositorio.dart';
 import 'package:agroya/cliente/acceso/presentation/arranque_cubit.dart';
-import 'package:agroya/cliente/acceso/presentation/formulario_acceso_estado.dart';
-import 'package:agroya/cliente/acceso/presentation/login_cliente_cubit.dart';
 import 'package:agroya/cliente/acceso/presentation/onboarding_cubit.dart';
-import 'package:agroya/cliente/acceso/presentation/registro_cliente_cubit.dart';
 import 'package:agroya/cliente/demo/almacen_demo_cliente.dart';
-import 'package:agroya/nucleo/legal/domain/legal.dart';
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -98,108 +93,6 @@ void main() {
         await c.terminar();
       },
       expect: () => const [OnboardingEstado(terminado: true)],
-    );
-  });
-
-  group('LoginClienteCubit', () {
-    blocTest<LoginClienteCubit, FormularioAccesoEstado>(
-      'ingreso exitoso emite la sesión',
-      build: () => LoginClienteCubit(_demo()),
-      act: (c) => c.enviar(usuario: 'ana.finca', contrasena: 'segura123'),
-      expect: () => [
-        const FormularioAccesoEstado(enviando: true),
-        isA<FormularioAccesoEstado>().having(
-          (e) => e.sesion?.usuario,
-          'usuario',
-          'ana.finca',
-        ),
-      ],
-    );
-
-    blocTest<LoginClienteCubit, FormularioAccesoEstado>(
-      'credenciales inválidas dejan un mensaje y se limpia al editar',
-      build: () => LoginClienteCubit(_demo()),
-      act: (c) async {
-        await c.enviar(
-          usuario: 'ana.finca',
-          contrasena: AccesoDemo.contrasenaIncorrecta,
-        );
-        c.limpiarFallo();
-      },
-      skip: 1,
-      expect: () => [
-        isA<FormularioAccesoEstado>()
-            .having(
-              (e) => e.fallo,
-              'fallo',
-              MotivoFalloAcceso.credencialesInvalidas,
-            )
-            .having((e) => e.fallo, 'aviso general', isNotNull),
-        const FormularioAccesoEstado(),
-      ],
-    );
-
-    blocTest<LoginClienteCubit, FormularioAccesoEstado>(
-      'sin conexión se distingue del resto de fallos',
-      build: () => LoginClienteCubit(_demo()),
-      act: (c) => c.enviar(
-        usuario: AccesoDemo.usuarioSinConexion,
-        contrasena: 'segura123',
-      ),
-      skip: 1,
-      expect: () => [
-        isA<FormularioAccesoEstado>().having(
-          (e) => e.sinConexion,
-          'sinConexion',
-          isTrue,
-        ),
-      ],
-    );
-  });
-
-  group('RegistroClienteCubit', () {
-    const datos = DatosRegistroCliente(
-      nombre: 'Ana Roca',
-      telefono: '77123456',
-      usuario: AccesoDemo.usuarioOcupado,
-      contrasena: 'segura123',
-      correo: 'respaldo@correo.bo',
-      aceptacion: AceptacionLegal(
-        terminosVersion: '2026-3',
-        privacidadVersion: '2026-3',
-      ),
-    );
-
-    blocTest<RegistroClienteCubit, FormularioAccesoEstado>(
-      'el error por campo del servidor queda en su campo y se retira al '
-      'editarlo',
-      build: () => RegistroClienteCubit(_demo()),
-      act: (c) async {
-        await c.enviar(datos);
-        c.campoEditado(CampoAcceso.nombre);
-        c.campoEditado(CampoAcceso.usuario);
-      },
-      skip: 1,
-      expect: () => [
-        isA<FormularioAccesoEstado>()
-            .having(
-              (e) => e.porCampo[CampoAcceso.usuario],
-              'usuario',
-              isNotNull,
-            )
-            .having(
-              (e) => e.fallo,
-              'sin aviso general',
-              anyOf(isNull, MotivoFalloAcceso.validacion),
-            ),
-        // Editar otro campo retira el motivo pero conserva el error.
-        isA<FormularioAccesoEstado>().having(
-          (e) => e.porCampo[CampoAcceso.usuario],
-          'usuario',
-          isNotNull,
-        ),
-        const FormularioAccesoEstado(),
-      ],
     );
   });
 }
