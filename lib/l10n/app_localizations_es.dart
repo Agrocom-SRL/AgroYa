@@ -3035,25 +3035,6 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get proveedorAccesoEntraCuenta => 'Ingresa a tu cuenta';
-
-  @override
-  String get proveedorAccesoConUsuarioContrasena =>
-      'Con tu usuario y tu contraseña.';
-
-  @override
-  String get proveedorAccesoUsuario => 'Usuario';
-
-  @override
-  String get proveedorAccesoEscribeUsuario => 'Escribe tu usuario o celular.';
-
-  @override
-  String get proveedorAccesoContrasena => 'Contraseña';
-
-  @override
-  String get proveedorAccesoEscribeContrasena => 'Escribe tu contraseña.';
-
-  @override
   String get proveedorAccesoEntrar => 'Ingresar';
 
   @override
@@ -3082,14 +3063,7 @@ class AppLocalizationsEs extends AppLocalizations {
       'Opcional: frontal, lateral y placa de serie.';
 
   @override
-  String get proveedorAccesoCarnetIdentidad => 'Carnet de identidad';
-
-  @override
   String get proveedorAccesoTelefono => 'Teléfono';
-
-  @override
-  String get proveedorAccesoConEsteUsuarioEntras =>
-      'Con este usuario ingresas a la app. No usa correo.';
 
   @override
   String get proveedorAccesoUsaMenosCaracteres => 'Usa al menos 8 caracteres.';
@@ -3122,9 +3096,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get proveedorAccesoCrearCuenta => 'Crear cuenta';
-
-  @override
-  String get proveedorAccesoReintentar => 'Reintentar';
 
   @override
   String get proveedorAccesoFaltanLasFotosObligatorias =>
@@ -3949,28 +3920,12 @@ class AppLocalizationsEs extends AppLocalizations {
       'Sin conexión. Lo que escribiste se conserva: vuelve a intentarlo con señal y seguimos donde quedó.';
 
   @override
-  String get proveedorAccesoSinConexionQueEscribiste2 =>
-      'Sin conexión. Lo que escribiste se conserva: vuelve a intentarlo con señal.';
-
-  @override
-  String get proveedorAccesoCuentaQuedoCreadaPero =>
-      'Tu cuenta quedó creada, pero no pudimos ingresar. Vuelve al ingreso e inicia sesión.';
-
-  @override
-  String get proveedorAccesoRevisaLosDatosMarcados =>
-      'Revisa los datos marcados y vuelve a intentarlo.';
-
-  @override
   String get proveedorAccesoPudimosCompletarRegistroIntenta =>
       'No pudimos completar el registro. Vuelve a intentarlo.';
 
   @override
   String get proveedorAccesoSesionVencioEntraNuevo =>
       'Tu sesión venció. Ingresa de nuevo.';
-
-  @override
-  String get proveedorAccesoUsuarioContrasenaIncorrectosRevisa =>
-      'Usuario o contraseña incorrectos. Revísalos y vuelve a intentarlo.';
 
   @override
   String get proveedorAccesoSinConexionNecesitasSenal =>
@@ -3983,6 +3938,22 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get proveedorAccesoPudimosEntrarIntentaNuevo =>
       'No pudimos ingresar. Vuelve a intentarlo en un momento.';
+
+  @override
+  String get proveedorEntradaVerificacionVencida =>
+      'La verificación del número venció. Verifícalo de nuevo para ingresar.';
+
+  @override
+  String get proveedorEntradaCuentaDeshabilitada =>
+      'Esta cuenta está deshabilitada. Escribe a soporte para revisarla.';
+
+  @override
+  String get proveedorEntradaTelefonoEnConflicto =>
+      'No es posible ingresar con este número. Escribe a soporte para resolverlo.';
+
+  @override
+  String get proveedorEntradaNoDisponible =>
+      'El ingreso con el celular no está disponible ahora. Vuelve a intentarlo más tarde.';
 
   @override
   String get proveedorNegociacionSinConexionPuedeQue =>

@@ -4,7 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:agroya/l10n/app_localizations.dart';
-import 'package:agroya/nucleo/auth/cuenta/domain/cuenta_seguridad.dart';
+import 'package:agroya/nucleo/auth/cuenta/domain/verificacion_codigo.dart';
 import 'package:agroya/nucleo/auth/cuenta/presentation/cuenta_ya_registrada_pantalla.dart';
 import 'package:agroya/nucleo/auth/cuenta/presentation/verificacion_celular_registro.dart';
 import 'package:agroya/nucleo/camara/selector_imagen.dart';
@@ -31,7 +31,15 @@ import 'package:agroya/nucleo/permisos/presentation/asegurar_permiso.dart';
 
 /// Abre el alta del operador independiente sobre el ingreso. Al terminar, la
 /// sesión ya quedó iniciada y la puerta de acceso muestra la app.
-Future<void> abrirRegistro(BuildContext context) {
+///
+/// Si llega desde la entrada por celular con un número sin cuenta,
+/// [telefono] y [token] son los de esa verificación: el registro salta el
+/// paso del celular y crea la cuenta con el mismo token.
+Future<void> abrirRegistro(
+  BuildContext context, {
+  String? telefono,
+  String? token,
+}) {
   final acceso = context.read<AccesoCubit>();
   final repoAcceso = context.read<AccesoProveedorRepositorio>();
   final drones = context.read<RegistroDronesRepositorio>();
@@ -47,6 +55,8 @@ Future<void> abrirRegistro(BuildContext context) {
           l10n: l10n,
         ),
         child: RegistroProveedorPantalla(
+          telefonoVerificado: telefono,
+          tokenDeVerificacion: token,
           alTerminar: () {
             Navigator.of(context).popUntil((r) => r.isFirst);
             acceso.alRegistrarse();
@@ -57,8 +67,9 @@ Future<void> abrirRegistro(BuildContext context) {
   );
 }
 
-/// El alta del operador independiente en tres pasos: sus datos (con el
-/// correo de respaldo), su dron y las fotos del dron; antes de
+/// El alta del operador independiente en tres pasos: su nombre y apellido
+/// (el celular ya verificado por WhatsApp es su acceso, sin usuario ni
+/// contraseña), su dron y las fotos del dron; antes de
 /// «Crear cuenta», en el último paso, la mayoría de edad y la aceptación de
 /// los términos y la privacidad vigentes, que se cargan al abrir el registro
 /// (`GET /api/legal/vigentes`). Un administrador lo aprueba antes de que
@@ -69,9 +80,19 @@ Future<void> abrirRegistro(BuildContext context) {
 /// cierra el registro a la derecha; debajo el indicador de pasos
 /// ([IndicadorPasosCampo]); y una sola acción principal anclada al pie.
 class RegistroProveedorPantalla extends StatefulWidget {
-  const RegistroProveedorPantalla({required this.alTerminar, super.key});
+  const RegistroProveedorPantalla({
+    required this.alTerminar,
+    this.telefonoVerificado,
+    this.tokenDeVerificacion,
+    super.key,
+  });
 
   final VoidCallback alTerminar;
+
+  /// El celular ya verificado en la entrada y su token: con los dos, el
+  /// registro no vuelve a pedir el número.
+  final String? telefonoVerificado;
+  final String? tokenDeVerificacion;
 
   @override
   State<RegistroProveedorPantalla> createState() =>
@@ -102,21 +123,17 @@ class _RegistroProveedorPantallaState extends State<RegistroProveedorPantalla> {
 
   final _nombres = TextEditingController();
   final _apellidos = TextEditingController();
-  final _documento = TextEditingController();
-  final _usuario = TextEditingController();
-  final _contrasena = TextEditingController();
   final _marca = TextEditingController();
   final _modelo = TextEditingController();
   final _serie = TextEditingController();
   final _anio = TextEditingController();
   final _capacidad = TextEditingController();
   final _pasada = TextEditingController();
-  final _correo = TextEditingController();
 
   /// Celular verificado por WhatsApp y su token (ADR 0071): el registro
   /// empieza por ahí y la cuenta no se crea sin ellos. Solo en memoria.
-  String? _telefonoVerificado;
-  String? _tokenDeVerificacion;
+  late String? _telefonoVerificado = widget.telefonoVerificado;
+  late String? _tokenDeVerificacion = widget.tokenDeVerificacion;
   bool _verificacionVencida = false;
 
   /// Versiones legales vigentes; se piden al abrir el registro para que
@@ -139,16 +156,12 @@ class _RegistroProveedorPantallaState extends State<RegistroProveedorPantalla> {
     for (final c in [
       _nombres,
       _apellidos,
-      _documento,
-      _usuario,
-      _contrasena,
       _marca,
       _modelo,
       _serie,
       _anio,
       _capacidad,
       _pasada,
-      _correo,
     ]) {
       c.dispose();
     }
@@ -169,7 +182,7 @@ class _RegistroProveedorPantallaState extends State<RegistroProveedorPantalla> {
   /// El paso que se muestra sale del estado del cubit: los datos mientras la
   /// cuenta no existe; el dron y las fotos (opcionales) después.
   static int _pasoDe(RegistroEstado e) => switch (e.paso) {
-    PasoRegistro.cuenta || PasoRegistro.sesion => 0,
+    PasoRegistro.cuenta => 0,
     PasoRegistro.dron => 1,
     _ => 2,
   };
@@ -181,10 +194,8 @@ class _RegistroProveedorPantallaState extends State<RegistroProveedorPantalla> {
         setState(() => _intentoCrear = true);
         return;
       }
-      // Crear la cuenta exige las dos casillas y las versiones vigentes; si
-      // la cuenta ya se creó y se reintenta el inicio de sesión, ya no.
-      if (estado.paso == PasoRegistro.cuenta &&
-          (_legal.state.vigentes == null || !_mayorDeEdad || !_aceptaLegal)) {
+      // Crear la cuenta exige las dos casillas y las versiones vigentes.
+      if (_legal.state.vigentes == null || !_mayorDeEdad || !_aceptaLegal) {
         setState(() => _intentoCrear = true);
         return;
       }
@@ -198,21 +209,18 @@ class _RegistroProveedorPantallaState extends State<RegistroProveedorPantalla> {
   }
 
   void _crearCuenta() {
-    final persona = DatosPersona(
-      nombres: _nombres.text,
-      apellidos: _apellidos.text,
-      documentoIdentidad: _documento.text,
-      telefono: _telefonoVerificado ?? '',
-      tokenDeVerificacion: _tokenDeVerificacion,
-      usuario: _usuario.text,
-      contrasena: _contrasena.text,
-      correo: _correo.text.trim(),
+    final token = _tokenDeVerificacion;
+    if (token == null) return;
+    final datos = DatosRegistroConCelular(
+      token: TokenDeVerificacion(token),
+      nombre: _nombres.text,
+      apellido: _apellidos.text,
       aceptacion: AceptacionLegal(
         terminosVersion: _legal.state.vigentes?.terminos.version ?? '',
         privacidadVersion: _legal.state.vigentes?.privacidad.version ?? '',
       ),
     );
-    context.read<RegistroCubit>().crearCuenta(persona);
+    context.read<RegistroCubit>().crearCuenta(datos);
   }
 
   DatosDron _dron() => DatosDron(
@@ -268,45 +276,9 @@ class _RegistroProveedorPantallaState extends State<RegistroProveedorPantalla> {
           _apellidos,
           icono: Icons.person_outline_rounded,
         ),
-        _campo(
-          l10n.proveedorAccesoCarnetIdentidad,
-          _documento,
-          icono: Icons.badge_outlined,
-          teclado: TextInputType.text,
-          errorServidor: errores['documento_identidad'],
-          mayusculas: TextCapitalization.characters,
-        ),
         Padding(
           padding: const EdgeInsets.only(bottom: EspaciadoCampo.m),
           child: CelularVerificadoFila(telefono: _telefonoVerificado ?? ''),
-        ),
-        _campo(
-          l10n.proveedorAccesoUsuario,
-          _usuario,
-          icono: Icons.alternate_email_rounded,
-          errorServidor: errores['username'],
-          mayusculas: TextCapitalization.none,
-          ayuda: l10n.proveedorAccesoConEsteUsuarioEntras,
-        ),
-        _campo(
-          l10n.proveedorAccesoContrasena,
-          _contrasena,
-          icono: Icons.lock_outline_rounded,
-          oculto: true,
-          errorServidor: errores['password'],
-          mayusculas: TextCapitalization.none,
-          ayuda: l10n.cuentaContrasenaMinimo(ReglasContrasena.largoMinimo),
-          validator: ReglasContrasena.validarNueva,
-        ),
-        _campo(
-          l10n.registroCorreoEtiqueta,
-          _correo,
-          icono: Icons.mail_outline_rounded,
-          teclado: TextInputType.emailAddress,
-          errorServidor: errores['email'],
-          mayusculas: TextCapitalization.none,
-          ayuda: l10n.registroCorreoAyuda,
-          validator: validarCorreoRespaldo(l10n),
         ),
       ],
     ),
@@ -565,8 +537,7 @@ class _RegistroProveedorPantallaState extends State<RegistroProveedorPantalla> {
                             1 => _pasoDron(errores),
                             _ => _PasoFotos(estado: estado),
                           },
-                          if (paso == 0 && estado.paso == PasoRegistro.cuenta)
-                            _bloqueLegal(estado),
+                          if (paso == 0) _bloqueLegal(estado),
                         ],
                       ),
                     ),
@@ -592,8 +563,6 @@ class _RegistroProveedorPantallaState extends State<RegistroProveedorPantalla> {
                       principal: BotonPrincipalMarketplace(
                         key: const Key('registro-operador-continuar'),
                         texto: switch (paso) {
-                          0 when estado.paso == PasoRegistro.sesion =>
-                            l10n.proveedorAccesoReintentar,
                           0 => l10n.proveedorAccesoCrearCuenta,
                           1 => l10n.registroOperadorGuardarDron,
                           _ => l10n.registroOperadorGuardarFotos,

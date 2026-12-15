@@ -8,7 +8,6 @@ import 'package:agroya/nucleo/auth/cuenta/domain/verificacion_codigo.dart';
 import 'package:agroya/nucleo/auth/dispositivo_store.dart';
 import 'package:agroya/nucleo/auth/token_store.dart';
 import 'package:agroya/nucleo/legal/data/legal_red.dart';
-import 'package:agroya/nucleo/legal/domain/legal.dart';
 import 'package:agroya/operador/acceso/domain/acceso_proveedor.dart';
 import 'package:agroya/operador/cuenta/domain/cuenta_proveedor.dart';
 
@@ -45,9 +44,6 @@ class AccesoProveedorRed implements AccesoProveedorRepositorio {
   /// Roles con los que este flavor puede operar, del preferido al último.
   final List<String> rolesPreferidos;
   final String nombreDispositivo;
-
-  static const _cuentaAjena =
-      'Esta cuenta no es de esta app. Usa la app de AgroYa que le corresponde.';
 
   @override
   Future<SesionProveedor?> sesionActual() async {
@@ -105,16 +101,6 @@ class AccesoProveedorRed implements AccesoProveedorRepositorio {
       e.cuerpo is Map &&
       (e.cuerpo as Map)['codigo'] == 'cuenta_en_eliminacion';
 
-  /// El texto del servidor para `tipo_de_cuenta_incorrecto` («Esta cuenta es
-  /// de cliente: ingresa en la app Agrocom»); si no viene, el genérico.
-  static String _mensajeCuentaAjena(Object? cuerpo) {
-    if (cuerpo is Map && cuerpo['message'] is String) {
-      final m = (cuerpo['message'] as String).trim();
-      if (m.isNotEmpty) return m;
-    }
-    return _cuentaAjena;
-  }
-
   SesionProveedor _desdeSesion(Map<String, dynamic> cuerpo) {
     final usuario = Map<String, dynamic>.from(cuerpo['usuario'] as Map);
     final rol = Map<String, dynamic>.from(cuerpo['rol'] as Map);
@@ -125,164 +111,6 @@ class AccesoProveedorRed implements AccesoProveedorRepositorio {
           : '',
       rol: '${rol['name']}',
     );
-  }
-
-  @override
-  Future<SesionProveedor> iniciarSesion({
-    required String usuario,
-    required String contrasena,
-  }) async {
-    final uuid = await _dispositivo.obtenerUuidDispositivo();
-    final cuerpo = await _pedirToken(usuario.trim(), contrasena, uuid);
-    final sesion = _desdeSesion(cuerpo);
-    // Una cuenta en eliminación entra con el rol que ya tenía (el token se
-    // emite igual); el servidor restringe todo lo demás con `403`.
-    if (!rolesPreferidos.contains(sesion.rol)) {
-      await _descartarToken();
-      throw const AccesoProveedorExcepcion(
-        MotivoFalloAcceso.cuentaAjena,
-        mensaje: _cuentaAjena,
-      );
-    }
-    await _tokenStore.guardarToken('${cuerpo['token']}');
-    return await _enEliminacion()
-        ? _restringida(sesion.nombre, sesion.usuario, sesion.rol)
-        : sesion;
-  }
-
-  Future<Map<String, dynamic>> _pedirToken(
-    String usuario,
-    String contrasena,
-    String uuid, {
-    int? rolId,
-  }) async {
-    try {
-      final r = await _api.post(
-        '/api/auth/token',
-        data: {
-          'username': usuario,
-          'password': contrasena,
-          'uuid_dispositivo': uuid,
-          'nombre_dispositivo': nombreDispositivo,
-          'app': 'operador',
-          'role_id': ?rolId,
-        },
-      );
-      return Map<String, dynamic>.from(r.data as Map);
-    } on ApiExcepcionRed {
-      throw const AccesoProveedorExcepcion(MotivoFalloAcceso.sinConexion);
-    } on ApiExcepcionServidor catch (e) {
-      if (e.codigo == 409 && rolId == null) {
-        final roles = e.cuerpo is Map ? (e.cuerpo as Map)['roles'] : null;
-        final vivos = roles is List
-            ? [
-                for (final r in roles)
-                  if (r is Map) Map<String, dynamic>.from(r),
-              ]
-            : const <Map<String, dynamic>>[];
-        for (final preferido in rolesPreferidos) {
-          for (final r in vivos) {
-            if (r['name'] == preferido) {
-              return _pedirToken(
-                usuario,
-                contrasena,
-                uuid,
-                rolId: r['id'] as int,
-              );
-            }
-          }
-        }
-        throw const AccesoProveedorExcepcion(
-          MotivoFalloAcceso.cuentaAjena,
-          mensaje: _cuentaAjena,
-        );
-      }
-      throw switch (e.codigo) {
-        401 || 422 => const AccesoProveedorExcepcion(
-          MotivoFalloAcceso.credencialesInvalidas,
-        ),
-        429 => AccesoProveedorExcepcion(
-          MotivoFalloAcceso.demasiadosIntentos,
-          esperaSegundos: e.reintentarEn?.inSeconds,
-        ),
-        403 => AccesoProveedorExcepcion(
-          MotivoFalloAcceso.cuentaAjena,
-          mensaje: _mensajeCuentaAjena(e.cuerpo),
-        ),
-        _ => const AccesoProveedorExcepcion(MotivoFalloAcceso.desconocido),
-      };
-    } on ApiExcepcionDesconocida {
-      throw const AccesoProveedorExcepcion(MotivoFalloAcceso.desconocido);
-    }
-  }
-
-  @override
-  Future<void> registrar(DatosPersona d) async {
-    try {
-      await _api.post(
-        '/api/proveedores/registro',
-        data: {
-          'tipo': 'independiente',
-          'nombre': d.nombreCompleto,
-          'username': d.usuario.trim(),
-          'password': d.contrasena,
-          'telefono': d.telefono.trim(),
-          'razon_social': d.razonSocial?.trim().isNotEmpty == true
-              ? d.razonSocial!.trim()
-              : d.nombreCompleto,
-          'nombres': d.nombres.trim(),
-          'apellidos': d.apellidos.trim(),
-          'documento_identidad': d.documentoIdentidad.trim(),
-          'documento_fiscal': d.documentoFiscal?.trim().isNotEmpty == true
-              ? d.documentoFiscal!.trim()
-              : d.documentoIdentidad.trim(),
-          'email': d.correo.trim(),
-          'token_de_verificacion': ?d.tokenDeVerificacion,
-          ...d.aceptacion.aCuerpo(),
-        },
-      );
-    } on ApiExcepcionRed {
-      throw const AccesoProveedorExcepcion(MotivoFalloAcceso.sinConexion);
-    } on ApiExcepcionServidor catch (e) {
-      if (e.codigo == 409 &&
-          e.cuerpo is Map &&
-          (e.cuerpo as Map)['codigo'] == 'cuenta_ya_registrada') {
-        throw AccesoProveedorExcepcion(
-          MotivoFalloAcceso.cuentaYaRegistrada,
-          tipoCuenta: (e.cuerpo as Map)['tipo_cuenta'] as String?,
-        );
-      }
-      if (e.codigo == 422) {
-        // Los términos o la privacidad cambiaron: no se creó nada y vienen
-        // las vigentes para aceptarlas de nuevo.
-        final vigentes = MapeoLegal.desactualizada(e.cuerpo);
-        if (vigentes != null) throw VersionLegalDesactualizada(vigentes);
-        final codigo = e.cuerpo is Map ? (e.cuerpo as Map)['codigo'] : null;
-        if (codigo == 'token_de_verificacion_invalido' ||
-            codigo == 'verificacion_de_telefono_requerida') {
-          throw const AccesoProveedorExcepcion(
-            MotivoFalloAcceso.verificacionDeTelefono,
-          );
-        }
-        throw AccesoProveedorExcepcion(
-          MotivoFalloAcceso.validacion,
-          mensaje: MarketplaceHttp.mensajeDeServidor(422, e.cuerpo),
-          porCampo: MarketplaceHttp.erroresPorCampo(e.cuerpo),
-        );
-      }
-      if (e.codigo == 429) {
-        throw AccesoProveedorExcepcion(
-          MotivoFalloAcceso.demasiadosIntentos,
-          esperaSegundos: e.reintentarEn?.inSeconds,
-          mensaje:
-              'Hiciste demasiados intentos de registro desde esta red. '
-              'Espera un rato.',
-        );
-      }
-      throw const AccesoProveedorExcepcion(MotivoFalloAcceso.desconocido);
-    } on ApiExcepcionDesconocida {
-      throw const AccesoProveedorExcepcion(MotivoFalloAcceso.desconocido);
-    }
   }
 
   @override
