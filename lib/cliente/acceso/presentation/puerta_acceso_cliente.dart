@@ -157,7 +157,11 @@ class _PuertaAccesoClienteState extends State<PuertaAccesoCliente> {
       value: _arranque,
       child: BlocBuilder<ArranqueCubit, ArranqueEstado>(
         builder: (context, estado) {
-          final etapa = _splashLista && _prerregistroLeido
+          // Solo la entrada espera la lectura del registro a medias; con
+          // sesión (u onboarding) la app sigue sin esperarla.
+          final esperaPrerregistro =
+              estado.etapa == EtapaArranque.acceso && !_prerregistroLeido;
+          final etapa = _splashLista && !esperaPrerregistro
               ? estado.etapa
               : EtapaArranque.resolviendo;
           final (clave, pantalla) = switch (etapa) {
