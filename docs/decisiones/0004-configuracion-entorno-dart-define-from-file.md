@@ -24,3 +24,7 @@ Se versionan tres archivos de ejemplo: `config/env.local.json.example`, `config/
 - `distribucion-flutter` debe pasar el `--dart-define-from-file` correcto en cada build de CI/release; un build sin ese flag corriendo contra producción por accidente es un error de pipeline a vigilar, no algo que el código deba adivinar.
 - Un desarrollador nuevo necesita copiar el `.example` correspondiente a un `.json` real antes de poder correr la app — documentado en el README, que se está actualizando en paralelo a este bootstrap.
 - Los archivos `config/env.*.json` reales quedan fuera de control de versiones (`.gitignore`); si alguno llegara a commitearse por error, es una fuga de configuración de entorno a tratar como incidente, no como detalle menor.
+
+## Nota del 2026-12-15: dominio de producción
+
+El valor de producción de `API_BASE_URL` es `https://agroya.com.bo` (ADR 0046, que sustituye a `drones.agrocom.com.bo`; contraparte: ADR 0084 de `agroya-web`). El mecanismo de este ADR no cambia.
