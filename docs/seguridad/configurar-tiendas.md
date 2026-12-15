@@ -124,7 +124,7 @@ No se creó una clave nueva: se usa la que ya existía en el equipo, **«GitHub 
 | `PLAY_SERVICE_ACCOUNT_JSON_BASE64` | JSON de la cuenta `play-subir-interna` en base64 (**pendiente de cargar**, § 2) |
 | `MAPS_API_KEY` | Clave de Google Maps para Android |
 | `MAPS_API_KEY_IOS` | Clave de Google Maps para iOS |
-| `API_BASE_URL` | `https://drones.agrocom.com.bo` (tiene que empezar con `https://`) |
+| `API_BASE_URL` | `https://agroya.com.bo` (tiene que empezar con `https://`) |
 | `FIREBASE_API_KEY_ANDROID` | `current_key` de la app Android en Firebase (`Play Store/AgroYa/google-services.json`) |
 | `FIREBASE_API_KEY_IOS` | `API_KEY` de la app iOS en Firebase (`App Store/AgroYa/GoogleService-Info_cliente.plist`) |
 | `FIREBASE_APP_ID_CLIENTE_ANDROID` | appId de Firebase de la app Android cliente |
@@ -134,8 +134,8 @@ No se creó una clave nueva: se usa la que ya existía en el equipo, **«GitHub 
 | `FIREBASE_MESSAGING_SENDER_ID` | Remitente del proyecto de Firebase |
 | `FIREBASE_PROJECT_ID` | Id del proyecto de Firebase: `agroya-b37c8` |
 | `REVERB_APP_KEY` | Clave pública de la app de Reverb de producción |
-| `REVERB_HOST` | Host de Reverb de producción |
-| `REVERB_PORT` | Puerto, normalmente `443` |
+| `REVERB_HOST` | `agroya.com.bo` (el mismo dominio de la API, ADR 0046) |
+| `REVERB_PORT` | `443` |
 | `REVERB_SCHEME` | `wss` (otro valor hace fallar el build) |
 | `APPLE_TEAM_ID` | Team ID de Apple: `C2G39M3K26` |
 | `IOS_DIST_CERT_P12_BASE64` | `App Store/Certificados.p12` (Apple Distribution) en base64 |
