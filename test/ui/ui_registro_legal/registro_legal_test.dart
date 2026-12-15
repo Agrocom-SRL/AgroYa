@@ -11,6 +11,8 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io' show Platform;
 
+import 'package:agroya/nucleo/auth/cuenta/domain/entrada_con_celular.dart';
+import 'package:agroya/nucleo/auth/cuenta/domain/verificacion_codigo.dart';
 import 'package:agroya/cliente/acceso/domain/acceso_repositorio.dart';
 import 'package:agroya/cliente/acceso/presentation/registro_cliente_pantalla.dart';
 import 'package:agroya/l10n/app_localizations.dart';
@@ -82,6 +84,11 @@ class _AccesoCliente implements AccesoRepositorio {
   ) => Completer<RegistroConCelularResultado>().future;
 
   @override
+  Future<EntradaConCelularResultado<SesionCliente>> entrarConCelular(
+    TokenDeVerificacion token,
+  ) => throw UnimplementedError();
+
+  @override
   Future<void> cerrarSesion() async {}
 }
 
@@ -120,6 +127,10 @@ class _AccesoOperador implements proveedor.AccesoProveedorRepositorio {
   Future<proveedor.RegistroConCelularResultado> registrarConCelular(
     proveedor.DatosRegistroConCelular datos,
   ) => throw UnimplementedError();
+
+  @override
+  Future<EntradaConCelularResultado<proveedor.SesionProveedor>>
+  entrarConCelular(TokenDeVerificacion token) => throw UnimplementedError();
 
   @override
   Future<void> cerrarSesion() async {}

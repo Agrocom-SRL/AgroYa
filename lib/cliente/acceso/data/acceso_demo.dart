@@ -1,3 +1,6 @@
+import '../../../nucleo/auth/cuenta/domain/entrada_con_celular.dart';
+import '../../../nucleo/auth/cuenta/domain/verificacion_codigo.dart'
+    show TokenDeVerificacion;
 import '../../../nucleo/legal/data/legal_demo.dart';
 import '../../../nucleo/legal/domain/legal.dart';
 import '../../../nucleo/marketplace/demo/datos_demo.dart';
@@ -42,6 +45,11 @@ class AccesoDemo implements AccesoRepositorio {
   /// cuenta (`409 cuenta_ya_registrada`). Cualquier otro token crea la cuenta.
   static const tokenCuentaExistenteDemo = 'token-ya-registrado';
   static const contrasenaIncorrecta = 'incorrecta';
+
+  /// Token de verificación de un celular sin cuenta: entrar con él devuelve
+  /// `404 sin_cuenta`. [tokenInvalidoDemo] devuelve token inválido y
+  /// cualquier otro entra a la cuenta de [sesionBase].
+  static const tokenSinCuentaDemo = 'token-sin-cuenta';
 
   /// El cliente ficticio de los datos demo.
   static const sesionBase = SesionCliente(
@@ -147,6 +155,23 @@ class AccesoDemo implements AccesoRepositorio {
         PasoPendienteRegistro.correo,
       ],
     );
+  }
+
+  @override
+  Future<EntradaConCelularResultado<SesionCliente>> entrarConCelular(
+    TokenDeVerificacion token,
+  ) async {
+    await Future<void>.delayed(latencia);
+    switch (token.valor) {
+      case tokenSinCuentaDemo:
+        return const EntradaConCelularSinCuenta();
+      case tokenInvalidoDemo:
+        return const EntradaConCelularFallida(
+          MotivoFallaEntradaConCelular.tokenInvalido,
+        );
+    }
+    _almacen.sesion = sesionBase;
+    return const EntradaConCelularAbierta(sesion: sesionBase, falta: []);
   }
 
   @override

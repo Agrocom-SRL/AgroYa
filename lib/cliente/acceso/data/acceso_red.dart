@@ -2,6 +2,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../nucleo/api/api_client.dart';
 import '../../../nucleo/api/api_excepcion.dart';
+import '../../../nucleo/auth/cuenta/domain/entrada_con_celular.dart';
+import '../../../nucleo/auth/cuenta/domain/verificacion_codigo.dart'
+    show TokenDeVerificacion;
 import '../../../nucleo/auth/dispositivo_store.dart';
 import '../../../nucleo/auth/token_store.dart';
 import '../../../nucleo/legal/data/legal_red.dart';
@@ -403,6 +406,129 @@ class AccesoRed implements AccesoRepositorio {
     );
   }
 
+  @override
+  Future<EntradaConCelularResultado<SesionCliente>> entrarConCelular(
+    TokenDeVerificacion token,
+  ) async {
+    EntradaConCelularFallida<SesionCliente> fallida(
+      MotivoFallaEntradaConCelular motivo, {
+      int? esperaSegundos,
+    }) => EntradaConCelularFallida(motivo, esperaSegundos: esperaSegundos);
+
+    final Map<String, dynamic> cuerpo;
+    try {
+      final uuid = await _dispositivo.obtenerUuidDispositivo();
+      final r = await _pedirSesionPorCelular(token, uuid);
+      if (r == null) return const EntradaConCelularSinCuenta();
+      cuerpo = r;
+    } on _EntradaFallida catch (f) {
+      return fallida(f.motivo, esperaSegundos: f.esperaSegundos);
+    } on Object {
+      return fallida(MotivoFallaEntradaConCelular.desconocido);
+    }
+    final emitido = cuerpo['token'];
+    if (emitido is! String || emitido.isEmpty) {
+      return fallida(MotivoFallaEntradaConCelular.desconocido);
+    }
+    try {
+      await _tokenStore.guardarToken(emitido);
+    } on Object {
+      return fallida(MotivoFallaEntradaConCelular.desconocido);
+    }
+    if ((cuerpo['rol'] as Map?)?['name'] != rolCliente) {
+      // Una cuenta que no es de cliente no entra: se revoca el token.
+      await _descartarToken();
+      return fallida(MotivoFallaEntradaConCelular.cuentaAjena);
+    }
+    final falta = cuerpo['falta'];
+    final SesionCliente sesion;
+    try {
+      sesion = await _sesionTrasEntrada(cuerpo);
+    } on _EntradaFallida catch (f) {
+      return fallida(f.motivo);
+    }
+    return EntradaConCelularAbierta(
+      sesion: sesion,
+      falta: [
+        if (falta is List)
+          for (final t in falta)
+            if (t is String) t,
+      ],
+    );
+  }
+
+  /// `POST /api/sesion/por-celular`. Devuelve `null` con `404 sin_cuenta`.
+  /// Con varios roles repite con el de cliente, como el login.
+  Future<Map<String, dynamic>?> _pedirSesionPorCelular(
+    TokenDeVerificacion token,
+    String uuid, {
+    int? rolId,
+  }) async {
+    try {
+      final r = await _api.post(
+        '/api/sesion/por-celular',
+        data: {
+          'token_de_verificacion': token.valor,
+          'app': 'cliente',
+          'uuid_dispositivo': uuid,
+          'nombre_dispositivo': 'Agrocom cliente',
+          'role_id': ?rolId,
+        },
+      );
+      return Map<String, dynamic>.from(r.data as Map);
+    } on ApiExcepcionRed {
+      throw const _EntradaFallida(MotivoFallaEntradaConCelular.sinConexion);
+    } on ApiExcepcionServidor catch (e) {
+      final cuerpo = e.cuerpo is Map ? e.cuerpo as Map : const {};
+      final codigo = cuerpo['codigo'];
+      if (e.codigo == 404 && codigo == 'sin_cuenta') return null;
+      if (e.codigo == 409 &&
+          codigo == 'rol_dispositivo_requerido' &&
+          rolId == null) {
+        final roles = cuerpo['roles'];
+        final cliente = roles is List
+            ? roles.whereType<Map>().where((r) => r['name'] == rolCliente)
+            : const <Map>[];
+        if (cliente.isNotEmpty && cliente.first['id'] is int) {
+          return _pedirSesionPorCelular(
+            token,
+            uuid,
+            rolId: cliente.first['id'] as int,
+          );
+        }
+      }
+      throw _EntradaFallida(
+        motivoDeEntradaConCelular(e.codigo, codigo),
+        esperaSegundos: e.codigo == 429 ? e.reintentarEn?.inSeconds : null,
+      );
+    }
+  }
+
+  /// Lee la sesión como el login; si falla la lectura, la arma con lo que
+  /// trae el `200`. Una cuenta en eliminación entra restringida.
+  Future<SesionCliente> _sesionTrasEntrada(Map<String, dynamic> cuerpo) async {
+    try {
+      return await _sesionDelToken();
+    } on ApiExcepcionServidor catch (e) {
+      if (_esCuentaEnEliminacion(e)) {
+        final usuario = (cuerpo['usuario'] as Map?) ?? const {};
+        return SesionCliente(
+          nombre: '${usuario['name'] ?? ''}',
+          usuario: (usuario['username'] as String?) ?? '',
+          enEliminacion: true,
+        );
+      }
+      if (e.codigo == 401 || e.codigo == 403) {
+        // El servidor rechazó el token recién emitido: no sirve.
+        await _tokenStore.borrarToken();
+        throw const _EntradaFallida(MotivoFallaEntradaConCelular.desconocido);
+      }
+      return _sesionDelCuerpo(cuerpo);
+    } on ApiExcepcion {
+      return _sesionDelCuerpo(cuerpo);
+    }
+  }
+
   static CampoAcceso? _campoDe(String campoApi) => switch (campoApi) {
     'username' => CampoAcceso.usuario,
     'password' => CampoAcceso.contrasena,
@@ -453,4 +579,13 @@ class AccesoRed implements AccesoRepositorio {
       await _tokenStore.borrarToken();
     }
   }
+}
+
+/// Falla interna de la entrada con celular; sale como
+/// [EntradaConCelularFallida].
+class _EntradaFallida implements Exception {
+  const _EntradaFallida(this.motivo, {this.esperaSegundos});
+
+  final MotivoFallaEntradaConCelular motivo;
+  final int? esperaSegundos;
 }

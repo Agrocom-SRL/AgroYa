@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:decimal/decimal.dart';
 
+import 'package:agroya/nucleo/auth/cuenta/domain/entrada_con_celular.dart';
 import 'package:agroya/nucleo/auth/cuenta/domain/verificacion_codigo.dart';
 import 'package:agroya/nucleo/legal/domain/legal.dart';
 import 'package:agroya/operador/cuenta/domain/cuenta_proveedor.dart';
@@ -276,6 +277,14 @@ abstract interface class AccesoProveedorRepositorio {
   /// y deja la sesión iniciada. Lanza una [RegistroConCelularFalla].
   Future<RegistroConCelularResultado> registrarConCelular(
     DatosRegistroConCelular datos,
+  );
+
+  /// Entra a la cuenta existente del celular ya verificado, sin usuario ni
+  /// contraseña (ADR 0045, etapa 2). No lanza: devuelve la sesión abierta,
+  /// [EntradaConCelularSinCuenta] (seguir al registro con el mismo [token])
+  /// o [EntradaConCelularFallida] con su motivo.
+  Future<EntradaConCelularResultado<SesionProveedor>> entrarConCelular(
+    TokenDeVerificacion token,
   );
 
   /// Revoca el dispositivo, borra el token y descarta lo que el próximo
