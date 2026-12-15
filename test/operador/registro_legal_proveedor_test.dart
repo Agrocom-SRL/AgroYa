@@ -8,6 +8,8 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:agroya/nucleo/auth/cuenta/domain/entrada_con_celular.dart';
+import 'package:agroya/nucleo/auth/cuenta/domain/verificacion_codigo.dart';
 import 'package:agroya/l10n/app_localizations_es.dart';
 import 'package:agroya/nucleo/camara/selector_imagen.dart';
 import 'package:agroya/nucleo/legal/data/legal_demo.dart';
@@ -84,6 +86,11 @@ class _AccesoQueRechaza implements AccesoProveedorRepositorio {
   @override
   Future<RegistroConCelularResultado> registrarConCelular(
     DatosRegistroConCelular datos,
+  ) => throw UnimplementedError();
+
+  @override
+  Future<EntradaConCelularResultado<SesionProveedor>> entrarConCelular(
+    TokenDeVerificacion token,
   ) => throw UnimplementedError();
 
   @override

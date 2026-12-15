@@ -1,3 +1,5 @@
+import 'package:agroya/nucleo/auth/cuenta/domain/entrada_con_celular.dart';
+import 'package:agroya/nucleo/auth/cuenta/domain/verificacion_codigo.dart';
 import 'package:agroya/l10n/app_localizations_es.dart';
 // Acceso y alta del proveedor y compresión de fotos.
 
@@ -60,6 +62,11 @@ class _AccesoFalso implements AccesoProveedorRepositorio {
   @override
   Future<RegistroConCelularResultado> registrarConCelular(
     DatosRegistroConCelular datos,
+  ) => throw UnimplementedError();
+
+  @override
+  Future<EntradaConCelularResultado<SesionProveedor>> entrarConCelular(
+    TokenDeVerificacion token,
   ) => throw UnimplementedError();
 
   @override

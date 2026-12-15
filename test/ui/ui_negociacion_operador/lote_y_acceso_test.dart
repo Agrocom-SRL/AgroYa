@@ -1,3 +1,5 @@
+import 'package:agroya/nucleo/auth/cuenta/domain/entrada_con_celular.dart';
+import 'package:agroya/nucleo/auth/cuenta/domain/verificacion_codigo.dart';
 import 'package:agroya/l10n/app_localizations_es.dart';
 // Contratos del operador, ingreso y registro, en modo campo: comportamiento, estados, texto al 200 % y goldens.
 
@@ -41,6 +43,11 @@ class _AccesoFalso implements AccesoProveedorRepositorio {
   @override
   Future<RegistroConCelularResultado> registrarConCelular(
     DatosRegistroConCelular datos,
+  ) => throw UnimplementedError();
+
+  @override
+  Future<EntradaConCelularResultado<SesionProveedor>> entrarConCelular(
+    TokenDeVerificacion token,
   ) => throw UnimplementedError();
 
   @override

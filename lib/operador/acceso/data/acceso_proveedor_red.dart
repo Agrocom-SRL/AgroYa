@@ -3,6 +3,8 @@ import 'package:dio/dio.dart';
 import 'package:agroya/nucleo/api/api_client.dart';
 import 'package:agroya/nucleo/api/api_excepcion.dart';
 import 'package:agroya/nucleo/api/marketplace_http.dart';
+import 'package:agroya/nucleo/auth/cuenta/domain/entrada_con_celular.dart';
+import 'package:agroya/nucleo/auth/cuenta/domain/verificacion_codigo.dart';
 import 'package:agroya/nucleo/auth/dispositivo_store.dart';
 import 'package:agroya/nucleo/auth/token_store.dart';
 import 'package:agroya/nucleo/legal/data/legal_red.dart';
@@ -351,6 +353,100 @@ class AccesoProveedorRed implements AccesoProveedorRepositorio {
   }
 
   @override
+  Future<EntradaConCelularResultado<SesionProveedor>> entrarConCelular(
+    TokenDeVerificacion token,
+  ) async {
+    EntradaConCelularFallida<SesionProveedor> fallida(
+      MotivoFallaEntradaConCelular motivo, {
+      int? esperaSegundos,
+    }) => EntradaConCelularFallida(motivo, esperaSegundos: esperaSegundos);
+
+    final Map<String, dynamic> cuerpo;
+    final SesionProveedor sesion;
+    try {
+      final uuid = await _dispositivo.obtenerUuidDispositivo();
+      final r = await _pedirSesionPorCelular(token, uuid);
+      if (r == null) return const EntradaConCelularSinCuenta();
+      cuerpo = r;
+      sesion = _desdeSesion(cuerpo);
+    } on _EntradaFallida catch (f) {
+      return fallida(f.motivo, esperaSegundos: f.esperaSegundos);
+    } on Object {
+      return fallida(MotivoFallaEntradaConCelular.desconocido);
+    }
+    final emitido = cuerpo['token'];
+    if (emitido is! String || emitido.isEmpty) {
+      return fallida(MotivoFallaEntradaConCelular.desconocido);
+    }
+    // Un rol que no es de esta app no abre sesión: no se guarda el token.
+    if (!rolesPreferidos.contains(sesion.rol)) {
+      return fallida(MotivoFallaEntradaConCelular.cuentaAjena);
+    }
+    try {
+      await _tokenStore.guardarToken(emitido);
+    } on Object {
+      return fallida(MotivoFallaEntradaConCelular.desconocido);
+    }
+    final falta = cuerpo['falta'];
+    return EntradaConCelularAbierta(
+      sesion: await _enEliminacion()
+          ? _restringida(sesion.nombre, sesion.usuario, sesion.rol)
+          : sesion,
+      falta: [
+        if (falta is List)
+          for (final t in falta)
+            if (t is String) t,
+      ],
+    );
+  }
+
+  /// `POST /api/sesion/por-celular`. Devuelve `null` con `404 sin_cuenta`.
+  /// Con varios roles repite con el primero de [rolesPreferidos], como el
+  /// login.
+  Future<Map<String, dynamic>?> _pedirSesionPorCelular(
+    TokenDeVerificacion token,
+    String uuid, {
+    int? rolId,
+  }) async {
+    try {
+      final r = await _api.post(
+        '/api/sesion/por-celular',
+        data: {
+          'token_de_verificacion': token.valor,
+          'app': 'proveedor',
+          'uuid_dispositivo': uuid,
+          'nombre_dispositivo': nombreDispositivo,
+          'role_id': ?rolId,
+        },
+      );
+      return Map<String, dynamic>.from(r.data as Map);
+    } on ApiExcepcionRed {
+      throw const _EntradaFallida(MotivoFallaEntradaConCelular.sinConexion);
+    } on ApiExcepcionServidor catch (e) {
+      final cuerpo = e.cuerpo is Map ? e.cuerpo as Map : const {};
+      final codigo = cuerpo['codigo'];
+      if (e.codigo == 404 && codigo == 'sin_cuenta') return null;
+      if (e.codigo == 409 &&
+          codigo == 'rol_dispositivo_requerido' &&
+          rolId == null) {
+        final roles = cuerpo['roles'];
+        final vivos = roles is List ? roles.whereType<Map>() : const <Map>[];
+        for (final preferido in rolesPreferidos) {
+          for (final r in vivos) {
+            if (r['name'] == preferido && r['id'] is int) {
+              return _pedirSesionPorCelular(token, uuid, rolId: r['id'] as int);
+            }
+          }
+        }
+      }
+      throw _EntradaFallida(
+        motivoDeEntradaConCelular(e.codigo, codigo),
+        esperaSegundos: e.codigo == 429 ? e.reintentarEn?.inSeconds : null,
+      );
+    }
+  }
+
+  @override
   Future<void> cerrarSesion() async {
     await _descartarToken();
   }
@@ -375,6 +471,15 @@ class AccesoProveedorRed implements AccesoProveedorRepositorio {
       await _tokenStore.borrarToken();
     }
   }
+}
+
+/// Falla interna de la entrada con celular; sale como
+/// [EntradaConCelularFallida].
+class _EntradaFallida implements Exception {
+  const _EntradaFallida(this.motivo, {this.esperaSegundos});
+
+  final MotivoFallaEntradaConCelular motivo;
+  final int? esperaSegundos;
 }
 
 /// Alta de drones y de sus fotos (`POST /api/proveedores/drones` y
