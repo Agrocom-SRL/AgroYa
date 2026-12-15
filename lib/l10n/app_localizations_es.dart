@@ -8892,4 +8892,22 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get entradaCelularCuentaAjena =>
       'Este número no tiene una cuenta de cliente.';
+
+  @override
+  String registroRetomarTitulo(String nombre) {
+    return '¿Deseas continuar con el registro de $nombre?';
+  }
+
+  @override
+  String get registroRetomarApoyo =>
+      'Guardamos tus datos en este teléfono para que no tengas que escribirlos otra vez.';
+
+  @override
+  String get registroRetomarContinuar => 'Continuar';
+
+  @override
+  String get registroRetomarEditar => 'Editar';
+
+  @override
+  String get registroRetomarNoSoyYo => 'No soy yo';
 }

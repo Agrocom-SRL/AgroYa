@@ -89,3 +89,13 @@ Las recomendaciones están en el ADR 0082 de `agroya-web`. Las que cambian panta
 Como la app está en beta y los datos del servidor se pueden rehacer con los seeders, el dueño adelanta la etapa 3: **el cliente entra solo con el celular**. Al abrir la app se pide primero el celular y el código de WhatsApp; con el token se llama a `POST /api/sesion/por-celular` (etapa 2). Si el número tiene cuenta, entra; si no la tiene (`404 sin_cuenta`), se piden nombre y apellido y se crea la cuenta con el mismo token, sin volver a pedir el celular. «Crear cuenta» abre el registro que empieza por el nombre.
 
 Se retiran del cliente `LoginClientePantalla`, `LoginClienteCubit`, `RegistroClientePantalla`, `RegistroClienteCubit` y `FormularioAccesoEstado`. Los métodos `iniciarSesion` y `registrar` del repositorio del cliente quedan sin pantalla que los use y se retiran en un paso aparte. El operador conserva el ingreso con contraseña hasta su propio paso.
+
+## Nota 2026-12-15: registro a medias guardado en el teléfono (app cliente)
+
+Decisión del dueño, solo en la app cliente:
+
+- Al empezar «Crear cuenta», el nombre y el apellido se guardan en el teléfono (`PrerregistroStore`, `shared_preferences`); al confirmar el celular, también el celular. Nunca el código ni el token.
+- Si la persona cerró la app sin terminar el registro, al abrirla se muestra «¿Deseas continuar con el registro de {Nombre Apellido}?» (`RetomarRegistroPantalla`) en lugar de la entrada, con tres opciones: «Continuar» (verificación del celular guardado, que se puede corregir antes de pedir el código), «Editar» (nombre y apellido con lo guardado y luego el flujo normal) y «No soy yo» (borra lo guardado y muestra la entrada por celular).
+- Si alguien con un registro a medias ingresa por la entrada y el servidor responde `EntradaConCelularSinCuenta`, el paso del nombre aparece con lo guardado para confirmarlo o editarlo, y la cuenta se crea con el mismo token.
+- Lo guardado se borra al crear la cuenta, al ingresar a una cuenta existente, con «No soy yo», al cerrar sesión y al eliminar la cuenta.
+- El servidor sigue decidiendo: la app no valida el número ni replica reglas.

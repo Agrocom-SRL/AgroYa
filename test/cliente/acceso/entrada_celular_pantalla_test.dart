@@ -72,6 +72,17 @@ class _Store implements PrerregistroStore {
   Future<Prerregistro?> leer() async => valor;
   @override
   Future<void> borrar() async => valor = null;
+  @override
+  Future<void> guardarTelefono(String telefono) async {
+    final v = valor;
+    if (v != null) {
+      valor = Prerregistro(
+        nombre: v.nombre,
+        apellido: v.apellido,
+        telefono: telefono,
+      );
+    }
+  }
 }
 
 void main() {
@@ -206,6 +217,41 @@ void main() {
     expect(acceso.registros.single.token.valor, acceso.tokensDeEntrada.single);
     expect(acceso.registros.single.nombre, 'Ana');
     expect(entro?.nombre, 'Ana Roca');
+    await cerrar(tester);
+  });
+
+  testWidgets('ingresar a una cuenta existente borra el registro a medias', (
+    tester,
+  ) async {
+    store.valor = const Prerregistro(nombre: 'Ana', apellido: 'Roca');
+    await montar(tester);
+    await verificar(tester);
+    expect(entro, isNotNull);
+    expect(store.valor, isNull);
+    await cerrar(tester);
+  });
+
+  testWidgets('sin cuenta muestra el nombre guardado para confirmarlo', (
+    tester,
+  ) async {
+    store.valor = const Prerregistro(nombre: 'Ana', apellido: 'Roca');
+    acceso.entrada = const EntradaConCelularSinCuenta();
+    await montar(tester);
+    await verificar(tester);
+    final nombre = tester.widget<TextField>(
+      find.descendant(
+        of: find.byKey(const Key('paso-nombre-nombre')),
+        matching: find.byType(TextField),
+      ),
+    );
+    expect(nombre.controller?.text, 'Ana');
+    await tocar(tester, find.byKey(const Key('paso-nombre-continuar')));
+    await tocar(tester, find.byKey(const Key('registro-mayor-de-edad')));
+    await tocar(tester, find.byKey(const Key('registro-acepta-legal')));
+    await tocar(tester, find.byKey(const Key('registro-celular-continuar')));
+    expect(acceso.registros.single.nombre, 'Ana');
+    expect(acceso.registros.single.token.valor, acceso.tokensDeEntrada.single);
+    expect(store.valor, isNull);
     await cerrar(tester);
   });
 

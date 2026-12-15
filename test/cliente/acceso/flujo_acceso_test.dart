@@ -5,6 +5,7 @@ import 'package:agroya/cliente/acceso/data/acceso_demo.dart';
 import 'package:agroya/cliente/acceso/domain/acceso_repositorio.dart';
 import 'package:agroya/cliente/acceso/presentation/splash_pantalla.dart';
 import 'package:agroya/cliente/app/app_cliente.dart';
+import 'package:agroya/nucleo/auth/prerregistro_store.dart';
 import 'package:agroya/nucleo/auth/presentation/pagina_acceso.dart';
 import 'package:agroya/nucleo/ui/componentes/componentes_campo.dart';
 import 'package:agroya/nucleo/ui/tokens_campo.dart';
@@ -113,6 +114,74 @@ void main() {
       expect(find.text('¿Cómo te llamas?'), findsOneWidget);
     },
   );
+
+  group('registro a medias guardado (ADR 0045, nota 2026-12-15)', () {
+    setUp(
+      () => SharedPreferences.setMockInitialValues({
+        PrerregistroStore.claveNombre: 'Ana',
+        PrerregistroStore.claveApellido: 'Roca',
+        PrerregistroStore.claveTelefono: '+59171234567',
+      }),
+    );
+
+    Future<void> abrirConPrerregistro(WidgetTester tester) async {
+      prepararTelefono(tester);
+      await _abrir(tester);
+      await _saltarPresentacion(tester);
+    }
+
+    testWidgets('pregunta si continúa en lugar de la entrada', (tester) async {
+      await abrirConPrerregistro(tester);
+      expect(
+        find.text('¿Deseas continuar con el registro de Ana Roca?'),
+        findsOneWidget,
+      );
+      expect(find.text('Ingresa con tu celular'), findsNothing);
+    });
+
+    testWidgets('Continuar va al celular guardado', (tester) async {
+      await abrirConPrerregistro(tester);
+      await tester.tap(find.byKey(const Key('retomar-registro-continuar')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('paso-celular-telefono')), findsOneWidget);
+      // Es el registro (con las casillas legales), no la entrada.
+      expect(find.byKey(const Key('registro-mayor-de-edad')), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('paso-celular-telefono')),
+          matching: find.textContaining('71234567'),
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('Editar abre nombre y apellido guardados', (tester) async {
+      await abrirConPrerregistro(tester);
+      await tester.tap(find.byKey(const Key('retomar-registro-editar')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('paso-nombre-nombre')), findsOneWidget);
+      expect(find.text('Ana'), findsOneWidget);
+      expect(find.text('Roca'), findsOneWidget);
+    });
+
+    testWidgets('No soy yo borra lo guardado y muestra la entrada', (
+      tester,
+    ) async {
+      await abrirConPrerregistro(tester);
+      await tester.tap(find.byKey(const Key('retomar-registro-no-soy-yo')));
+      await tester.pumpAndSettle();
+      expect(find.text('Ingresa con tu celular'), findsOneWidget);
+      expect(await const PrerregistroStore().leer(), isNull);
+    });
+  });
+
+  testWidgets('sin registro a medias muestra la entrada', (tester) async {
+    prepararTelefono(tester);
+    await _abrir(tester);
+    await _saltarPresentacion(tester);
+    expect(find.text('Ingresa con tu celular'), findsOneWidget);
+    expect(find.byKey(const Key('retomar-registro-continuar')), findsNothing);
+  });
 
   testWidgets('Ya tengo cuenta abre la entrada por celular', (tester) async {
     prepararTelefono(tester);

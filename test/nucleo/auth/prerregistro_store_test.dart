@@ -47,4 +47,38 @@ void main() {
       PrerregistroStore.claveApellido,
     });
   });
+
+  test('guarda el celular junto al nombre y lo conserva al editar', () async {
+    await store.guardar(nombre: 'Ana', apellido: 'Rojas');
+    await store.guardarTelefono('+59170000000');
+    await store.guardar(nombre: 'Ana María', apellido: 'Rojas');
+    expect(
+      await store.leer(),
+      const Prerregistro(
+        nombre: 'Ana María',
+        apellido: 'Rojas',
+        telefono: '+59170000000',
+      ),
+    );
+  });
+
+  test('sin nombre guardado no guarda el celular', () async {
+    await store.guardarTelefono('+59170000000');
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getKeys(), isEmpty);
+  });
+
+  test('borrar quita también el celular', () async {
+    await store.guardar(nombre: 'Ana', apellido: 'Rojas');
+    await store.guardarTelefono('+59170000000');
+    await store.borrar();
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getKeys(), isEmpty);
+  });
+
+  test('nombreCompleto une nombre y apellido', () {
+    const p = Prerregistro(nombre: 'Ana', apellido: 'Rojas');
+    expect(p.nombreCompleto, 'Ana Rojas');
+    expect(p.hayNombre, isTrue);
+  });
 }

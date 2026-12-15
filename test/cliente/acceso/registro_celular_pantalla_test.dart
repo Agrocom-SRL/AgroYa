@@ -71,6 +71,17 @@ class _Store implements PrerregistroStore {
   Future<Prerregistro?> leer() async => valor;
   @override
   Future<void> borrar() async => valor = null;
+  @override
+  Future<void> guardarTelefono(String telefono) async {
+    final v = valor;
+    if (v != null) {
+      valor = Prerregistro(
+        nombre: v.nombre,
+        apellido: v.apellido,
+        telefono: telefono,
+      );
+    }
+  }
 }
 
 Future<void> _cargarFuentes() async {
