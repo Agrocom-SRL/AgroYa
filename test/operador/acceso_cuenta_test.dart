@@ -4,6 +4,8 @@
 
 import 'dart:typed_data';
 
+import 'package:agroya/nucleo/auth/cuenta/domain/entrada_con_celular.dart';
+import 'package:agroya/nucleo/auth/cuenta/domain/verificacion_codigo.dart';
 import 'package:agroya/l10n/app_localizations_es.dart';
 import 'package:agroya/nucleo/api/marketplace_http.dart';
 import 'package:agroya/nucleo/auth/biometria.dart';
@@ -455,6 +457,11 @@ class _Acceso implements AccesoProveedorRepositorio {
   @override
   Future<RegistroConCelularResultado> registrarConCelular(
     DatosRegistroConCelular datos,
+  ) => throw UnimplementedError();
+
+  @override
+  Future<EntradaConCelularResultado<SesionProveedor>> entrarConCelular(
+    TokenDeVerificacion token,
   ) => throw UnimplementedError();
 
   @override

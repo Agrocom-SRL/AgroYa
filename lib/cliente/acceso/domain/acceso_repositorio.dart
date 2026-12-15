@@ -1,5 +1,6 @@
 import '../../../nucleo/auth/cuenta/domain/verificacion_codigo.dart'
     show TokenDeVerificacion;
+import '../../../nucleo/auth/cuenta/domain/entrada_con_celular.dart';
 import '../../../nucleo/legal/domain/legal.dart';
 
 /// Sesión del cliente: lo mínimo que la interfaz necesita para saludar y
@@ -266,6 +267,14 @@ abstract interface class AccesoRepositorio {
   /// y deja la sesión iniciada. Lanza una [RegistroConCelularFalla].
   Future<RegistroConCelularResultado> registrarConCelular(
     DatosRegistroConCelular datos,
+  );
+
+  /// Entra a la cuenta existente del celular ya verificado, sin usuario ni
+  /// contraseña (ADR 0045, etapa 2). No lanza: devuelve la sesión abierta,
+  /// [EntradaConCelularSinCuenta] (seguir al registro con el mismo [token])
+  /// o [EntradaConCelularFallida] con su motivo.
+  Future<EntradaConCelularResultado<SesionCliente>> entrarConCelular(
+    TokenDeVerificacion token,
   );
 
   Future<void> cerrarSesion();
