@@ -30,6 +30,15 @@ enum FallaRegistroCelular {
 
   /// Faltan casillas por marcar para crear la cuenta.
   aceptacionIncompleta,
+
+  /// Entrada: `403 cuenta_deshabilitada`.
+  cuentaDeshabilitada,
+
+  /// Entrada: `409 telefono_en_conflicto`; lo resuelve soporte.
+  telefonoEnConflicto,
+
+  /// Entrada: el número tiene cuenta, pero no de cliente.
+  cuentaAjena,
 }
 
 /// Estado inmutable del registro. No lleva textos, token ni código. No
@@ -48,6 +57,7 @@ class RegistroCelularEstado {
     this.falla,
     this.esperaSegundos,
     this.yaTieneCuenta = false,
+    this.sinCuenta = false,
     this.sesion,
     this.falta = const [],
   });
@@ -73,6 +83,10 @@ class RegistroCelularEstado {
   /// `409 cuenta_ya_registrada`: la pantalla ofrece «Iniciar sesión».
   final bool yaTieneCuenta;
 
+  /// Entrada por celular: el número verificado no tiene cuenta y se sigue al
+  /// registro con el mismo token (no se vuelve a pedir el celular).
+  final bool sinCuenta;
+
   /// Solo en [PasoRegistroCelular.listo].
   final SesionCliente? sesion;
   final List<PasoPendienteRegistro> falta;
@@ -93,6 +107,7 @@ class RegistroCelularEstado {
     bool quitarFalla = false,
     int? esperaSegundos,
     bool? yaTieneCuenta,
+    bool? sinCuenta,
     SesionCliente? sesion,
     List<PasoPendienteRegistro>? falta,
   }) => RegistroCelularEstado(
@@ -110,6 +125,7 @@ class RegistroCelularEstado {
         ? null
         : (esperaSegundos ?? this.esperaSegundos),
     yaTieneCuenta: yaTieneCuenta ?? this.yaTieneCuenta,
+    sinCuenta: sinCuenta ?? this.sinCuenta,
     sesion: sesion ?? this.sesion,
     falta: falta ?? this.falta,
   );

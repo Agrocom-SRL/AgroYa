@@ -1,0 +1,234 @@
+// Entrada del cliente solo con el celular (ADR 0045, etapa 3): pide el
+// celular, verifica el código y abre la sesión; sin cuenta sigue al nombre y
+// crea la cuenta con el mismo token; una falla muestra su motivo.
+
+import 'package:agroya/cliente/acceso/domain/acceso_repositorio.dart';
+import 'package:agroya/cliente/acceso/presentation/registro_celular_pantalla.dart';
+import 'package:agroya/l10n/app_localizations.dart';
+import 'package:agroya/l10n/app_localizations_es.dart';
+import 'package:agroya/nucleo/auth/cuenta/data/verificacion_codigo_demo.dart';
+import 'package:agroya/nucleo/auth/cuenta/domain/autocompletado_codigo.dart';
+import 'package:agroya/nucleo/auth/cuenta/domain/entrada_con_celular.dart';
+import 'package:agroya/nucleo/auth/cuenta/domain/verificacion_codigo.dart';
+import 'package:agroya/nucleo/auth/prerregistro_store.dart';
+import 'package:agroya/nucleo/legal/data/legal_demo.dart';
+import 'package:agroya/nucleo/legal/domain/legal.dart';
+import 'package:agroya/nucleo/ui/paleta_campo.dart';
+import 'package:agroya/nucleo/ui/tema_campo.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+final _reloj = DateTime(2026, 12, 15, 9);
+DateTime _ahora() => _reloj;
+
+const _sesion = SesionCliente(nombre: 'Hugo Vaca', usuario: '');
+
+class _Acceso implements AccesoRepositorio {
+  EntradaConCelularResultado<SesionCliente> entrada =
+      const EntradaConCelularAbierta(sesion: _sesion, falta: []);
+  final tokensDeEntrada = <String>[];
+  final registros = <DatosRegistroConCelular>[];
+
+  @override
+  Future<EntradaConCelularResultado<SesionCliente>> entrarConCelular(
+    TokenDeVerificacion token,
+  ) async {
+    tokensDeEntrada.add(token.valor);
+    return entrada;
+  }
+
+  @override
+  Future<RegistroConCelularResultado> registrarConCelular(
+    DatosRegistroConCelular datos,
+  ) async {
+    registros.add(datos);
+    return RegistroConCelularResultado(
+      sesion: SesionCliente(
+        nombre: '${datos.nombre} ${datos.apellido}',
+        usuario: '',
+      ),
+      falta: const [],
+    );
+  }
+
+  @override
+  noSuchMethod(Invocation i) => throw UnimplementedError();
+}
+
+class _Legal implements LegalRepositorio {
+  @override
+  Future<VersionesLegales> vigentes() async => LegalDemo.vigentesDemo;
+}
+
+class _Store implements PrerregistroStore {
+  Prerregistro? valor;
+  @override
+  Future<void> guardar({
+    required String nombre,
+    required String apellido,
+  }) async => valor = Prerregistro(nombre: nombre, apellido: apellido);
+  @override
+  Future<Prerregistro?> leer() async => valor;
+  @override
+  Future<void> borrar() async => valor = null;
+}
+
+void main() {
+  final l10n = AppLocalizationsEs();
+  late _Acceso acceso;
+  late _Store store;
+  SesionCliente? entro;
+  var crearCuenta = 0;
+
+  setUp(() {
+    acceso = _Acceso();
+    store = _Store();
+    entro = null;
+    crearCuenta = 0;
+  });
+
+  Future<void> asentar(WidgetTester tester) async {
+    for (var i = 0; i < 3; i++) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 5)),
+      );
+      await tester.pump(const Duration(milliseconds: 300));
+    }
+  }
+
+  Future<void> montar(WidgetTester tester, {String? nota}) async {
+    tester.view.physicalSize = const Size(412, 915) * 2;
+    tester.view.devicePixelRatio = 2;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MultiRepositoryProvider(
+        providers: [
+          RepositoryProvider<AccesoRepositorio>.value(value: acceso),
+          RepositoryProvider<LegalRepositorio>.value(value: _Legal()),
+          RepositoryProvider<VerificacionCodigoRepositorio>.value(
+            value: VerificacionCodigoDemo(ahora: _ahora),
+          ),
+          RepositoryProvider<AutocompletadoCodigo>.value(
+            value: const AutocompletadoCodigoNulo(),
+          ),
+        ],
+        child: MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          locale: const Locale('es'),
+          theme: AgrocomThemeCampo.construir(modo: ModoVisualCampo.claro),
+          home: RegistroCelularPantalla.entrada(
+            alEntrar: (s) => entro = s,
+            alCrearCuenta: () => crearCuenta++,
+            nota: nota,
+            prerregistro: store,
+            ahora: _ahora,
+          ),
+        ),
+      ),
+    );
+    await asentar(tester);
+  }
+
+  Future<void> tocar(WidgetTester tester, Finder f) async {
+    await tester.ensureVisible(f);
+    await tester.tap(f);
+    await asentar(tester);
+  }
+
+  Future<void> verificar(WidgetTester tester) async {
+    await tester.enterText(
+      find.byKey(const Key('paso-celular-telefono')),
+      '70000000',
+    );
+    await tocar(tester, find.byKey(const Key('paso-celular-enviar')));
+    await tester.enterText(
+      find.byKey(const Key('campo-codigo-celular')),
+      VerificacionCodigoDemo.codigoValido,
+    );
+    await asentar(tester);
+  }
+
+  Future<void> cerrar(WidgetTester tester) async {
+    await tester.pumpWidget(const SizedBox());
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 5)),
+    );
+  }
+
+  testWidgets('empieza por el celular, sin usuario ni contraseña', (
+    tester,
+  ) async {
+    await montar(tester, nota: l10n.accesoSesionVencioEntraNuevo);
+    expect(find.text(l10n.entradaCelularTitulo), findsOneWidget);
+    expect(find.text(l10n.accesoSesionVencioEntraNuevo), findsOneWidget);
+    expect(find.byKey(const Key('paso-celular-telefono')), findsOneWidget);
+    expect(find.text(l10n.accesoContrasena), findsNothing);
+    // La entrada no pide las casillas legales: son del registro.
+    expect(find.byKey(const Key('registro-mayor-de-edad')), findsNothing);
+    await tocar(tester, find.byKey(const Key('entrada-crear-cuenta')));
+    expect(crearCuenta, 1);
+    await cerrar(tester);
+  });
+
+  testWidgets('con el código confirmado entra a su cuenta', (tester) async {
+    await montar(tester);
+    await verificar(tester);
+    expect(acceso.tokensDeEntrada, hasLength(1));
+    expect(entro, _sesion);
+    expect(acceso.registros, isEmpty);
+    await cerrar(tester);
+  });
+
+  testWidgets('sin cuenta pide el nombre y la crea con el mismo token', (
+    tester,
+  ) async {
+    acceso.entrada = const EntradaConCelularSinCuenta();
+    await montar(tester);
+    await verificar(tester);
+    expect(find.byKey(const Key('paso-nombre-nombre')), findsOneWidget);
+    expect(entro, isNull);
+
+    await tester.enterText(find.byKey(const Key('paso-nombre-nombre')), 'Ana');
+    await tester.enterText(
+      find.byKey(const Key('paso-nombre-apellido')),
+      'Roca',
+    );
+    await tocar(tester, find.byKey(const Key('paso-nombre-continuar')));
+    // No vuelve a pedir el celular: faltan solo las casillas legales.
+    expect(find.byKey(const Key('paso-celular-telefono')), findsNothing);
+    await tocar(tester, find.byKey(const Key('registro-mayor-de-edad')));
+    await tocar(tester, find.byKey(const Key('registro-acepta-legal')));
+    await tocar(tester, find.byKey(const Key('registro-celular-continuar')));
+
+    expect(acceso.registros, hasLength(1));
+    expect(acceso.registros.single.token.valor, acceso.tokensDeEntrada.single);
+    expect(acceso.registros.single.nombre, 'Ana');
+    expect(entro?.nombre, 'Ana Roca');
+    await cerrar(tester);
+  });
+
+  testWidgets('una cuenta deshabilitada se explica y no entra', (tester) async {
+    acceso.entrada = const EntradaConCelularFallida(
+      MotivoFallaEntradaConCelular.cuentaDeshabilitada,
+    );
+    await montar(tester);
+    await verificar(tester);
+    expect(find.text(l10n.entradaCelularCuentaDeshabilitada), findsOneWidget);
+    expect(find.byKey(const Key('registro-celular-reintentar')), findsNothing);
+    expect(entro, isNull);
+    await cerrar(tester);
+  });
+
+  testWidgets('un token vencido vuelve a pedir el celular', (tester) async {
+    acceso.entrada = const EntradaConCelularFallida(
+      MotivoFallaEntradaConCelular.tokenInvalido,
+    );
+    await montar(tester);
+    await verificar(tester);
+    expect(find.text(l10n.entradaCelularTokenInvalido), findsOneWidget);
+    expect(find.byKey(const Key('paso-celular-telefono')), findsOneWidget);
+    await cerrar(tester);
+  });
+}

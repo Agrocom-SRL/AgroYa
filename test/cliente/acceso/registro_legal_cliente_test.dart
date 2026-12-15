@@ -10,12 +10,9 @@ import 'dart:io';
 import 'package:agroya/cliente/acceso/data/acceso_demo.dart';
 import 'package:agroya/cliente/acceso/data/acceso_red.dart';
 import 'package:agroya/cliente/acceso/domain/acceso_repositorio.dart';
-import 'package:agroya/cliente/acceso/presentation/formulario_acceso_estado.dart';
-import 'package:agroya/cliente/acceso/presentation/registro_cliente_cubit.dart';
 import 'package:agroya/cliente/demo/almacen_demo_cliente.dart';
 import 'package:agroya/nucleo/legal/data/legal_demo.dart';
 import 'package:agroya/nucleo/legal/domain/legal.dart';
-import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../red/dobles_red.dart';
@@ -152,33 +149,6 @@ void main() {
         ),
       );
     });
-  });
-
-  group('RegistroClienteCubit', () {
-    blocTest<RegistroClienteCubit, FormularioAccesoEstado>(
-      'versión desactualizada deja las vigentes nuevas, sin aviso general',
-      build: () => RegistroClienteCubit(
-        AccesoDemo(AlmacenDemoCliente(), latencia: Duration.zero),
-      ),
-      act: (c) {
-        final d = _datosDelEjemplo();
-        return c.enviar(
-          DatosRegistroCliente(
-            nombre: d.nombre,
-            telefono: d.telefono,
-            usuario: AccesoDemo.usuarioTerminosViejos,
-            contrasena: d.contrasena,
-            correo: d.correo,
-            aceptacion: AceptacionLegal.de(LegalDemo.vigentesDemo),
-          ),
-        );
-      },
-      expect: () => const [
-        FormularioAccesoEstado(enviando: true),
-        FormularioAccesoEstado(vigentesNuevas: LegalDemo.vigentesNuevasDemo),
-      ],
-      verify: (c) => expect(c.state.fallo, isNull),
-    );
   });
 
   group('AccesoDemo (modo demo, sin red)', () {

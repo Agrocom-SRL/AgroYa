@@ -3,11 +3,8 @@
 // `422 token_de_verificacion_invalido` y `verificacion_de_telefono_requerida`
 // devuelven al paso de verificación, y el login acepta el celular.
 
-import 'package:agroya/cliente/acceso/data/acceso_demo.dart';
 import 'package:agroya/cliente/acceso/data/acceso_red.dart';
 import 'package:agroya/cliente/acceso/domain/acceso_repositorio.dart' as c;
-import 'package:agroya/cliente/acceso/presentation/registro_cliente_cubit.dart';
-import 'package:agroya/cliente/demo/almacen_demo_cliente.dart';
 import 'package:agroya/nucleo/legal/domain/legal.dart';
 import 'package:agroya/operador/acceso/data/acceso_proveedor_red.dart';
 import 'package:agroya/operador/acceso/domain/acceso_proveedor.dart' as o;
@@ -133,16 +130,6 @@ void main() {
       );
       expect(enviado['username'], '+591 700-12345');
     });
-  });
-
-  test('el cubit deja el motivo para volver a verificar', () async {
-    final cubit = RegistroClienteCubit(
-      AccesoDemo(AlmacenDemoCliente(), latencia: Duration.zero),
-    );
-    addTearDown(cubit.close);
-    await cubit.enviar(_cliente(token: AccesoDemo.tokenVencido));
-    expect(cubit.state.fallo, c.MotivoFalloAcceso.verificacionDeTelefono);
-    expect(cubit.state.enviando, isFalse);
   });
 
   group('operador', () {

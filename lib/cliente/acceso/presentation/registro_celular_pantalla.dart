@@ -24,20 +24,46 @@ import 'registro_celular_cubit.dart';
 /// creación de la cuenta, un paso por pantalla. El servidor decide todo; la
 /// pantalla solo muestra el estado del [RegistroCelularCubit] y entrega la
 /// sesión en [alEntrar]. «Atrás» retrocede un paso; en el primero, [alVolver].
+///
+/// [RegistroCelularPantalla.entrada] es la entrada del cliente (ADR 0045,
+/// etapa 3): pide primero el celular, verifica el código y abre la sesión; si
+/// el número no tiene cuenta, pide el nombre y la crea con la misma
+/// verificación.
 class RegistroCelularPantalla extends StatefulWidget {
   const RegistroCelularPantalla({
     required this.alEntrar,
-    required this.alVolver,
+    required VoidCallback this.alVolver,
     this.prerregistro = const PrerregistroStore(),
     this.ahora,
     super.key,
-  });
+  }) : entrar = false,
+       alCrearCuenta = null,
+       nota = null;
+
+  const RegistroCelularPantalla.entrada({
+    required this.alEntrar,
+    required VoidCallback this.alCrearCuenta,
+    this.nota,
+    this.prerregistro = const PrerregistroStore(),
+    this.ahora,
+    super.key,
+  }) : entrar = true,
+       alVolver = null;
 
   /// La cuenta ya existe y la sesión está abierta.
   final ValueChanged<SesionCliente> alEntrar;
 
-  /// Sale del registro (a la portada o al ingreso).
-  final VoidCallback alVolver;
+  /// Sale del registro (a la portada o a la entrada).
+  final VoidCallback? alVolver;
+
+  /// Entrada por celular en lugar del registro.
+  final bool entrar;
+
+  /// Entrada: abre el registro (nombre, celular y código).
+  final VoidCallback? alCrearCuenta;
+
+  /// Entrada: aviso sobre el título (p. ej. sesión vencida).
+  final String? nota;
 
   final PrerregistroStore prerregistro;
 
@@ -54,6 +80,7 @@ class _RegistroCelularPantallaState extends State<RegistroCelularPantalla> {
     acceso: context.read<AccesoRepositorio>(),
     legal: context.read<LegalRepositorio>(),
     prerregistro: widget.prerregistro,
+    entrar: widget.entrar,
   );
   late final CodigoCelularCubit _codigo = CodigoCelularCubit(
     repositorio: context.read<VerificacionCodigoRepositorio>(),
@@ -90,7 +117,10 @@ class _RegistroCelularPantallaState extends State<RegistroCelularPantalla> {
         final sesion = estado.sesion;
         if (sesion != null) widget.alEntrar(sesion);
       case PasoRegistroCelular.codigo:
-        _codigo.iniciar(estado.telefono, AppCuenta.cliente);
+        // Con el celular ya verificado (entrada sin cuenta) no se reenvía.
+        if (!_registro.conToken) {
+          _codigo.iniciar(estado.telefono, AppCuenta.cliente);
+        }
       case PasoRegistroCelular.nombre || PasoRegistroCelular.celular:
         _codigo.cambiarNumero();
       case PasoRegistroCelular.creando:
@@ -118,14 +148,22 @@ class _RegistroCelularPantallaState extends State<RegistroCelularPantalla> {
             canPop: false,
             onPopInvokedWithResult: (salio, _) {
               if (salio || estado.enviando) return;
-              if (estado.paso == PasoRegistroCelular.nombre) {
-                widget.alVolver();
+              if (widget.entrar) {
+                if (estado.sinCuenta &&
+                    estado.paso == PasoRegistroCelular.nombre) {
+                  _registro.cambiarNumero();
+                } else {
+                  _registro.volver();
+                }
+              } else if (estado.paso == PasoRegistroCelular.nombre) {
+                widget.alVolver?.call();
               } else {
                 _registro.volver();
               }
             },
             child: LienzoAcceso(
-              conVolver: true,
+              conVolver:
+                  !widget.entrar || estado.paso != PasoRegistroCelular.celular,
               desplazable: false,
               child: AnimatedSwitcher(
                 duration: MovimientoCampo.duracion(
@@ -162,7 +200,9 @@ class _RegistroCelularPantallaState extends State<RegistroCelularPantalla> {
   }
 
   /// No hay versiones legales que mostrar: no se puede seguir sin ellas.
+  /// La entrada no las necesita hasta crear una cuenta.
   bool _sinVersiones(RegistroCelularEstado e) =>
+      !widget.entrar &&
       e.vigentes == null &&
       (e.falla == FallaRegistroCelular.versionesNoDisponibles ||
           e.falla == FallaRegistroCelular.sinConexion);
@@ -198,6 +238,32 @@ class _RegistroCelularPantallaState extends State<RegistroCelularPantalla> {
 
   Widget _celular(BuildContext context, RegistroCelularEstado estado) {
     final l10n = AppLocalizations.of(context);
+    if (widget.entrar && !estado.sinCuenta) {
+      final nota = widget.nota;
+      return PasoCelularVista(
+        key: const Key('entrada-celular'),
+        titulo: l10n.entradaCelularTitulo,
+        apoyo: l10n.entradaCelularApoyo,
+        telefonoInicial: estado.telefono,
+        errorDelServidor: estado.falla == FallaRegistroCelular.tokenInvalido
+            ? l10n.entradaCelularTokenInvalido
+            : null,
+        encabezado: nota == null
+            ? null
+            : AvisoMarketplace(mensaje: nota, tono: TonoAviso.alerta),
+        despuesDelBoton: TextButton(
+          key: const Key('entrada-crear-cuenta'),
+          style: TextButton.styleFrom(
+            minimumSize: const Size.fromHeight(
+              BotonPrincipalMarketplace.altoMinimo,
+            ),
+          ),
+          onPressed: widget.alCrearCuenta,
+          child: Text(l10n.entradaCelularCrearCuenta),
+        ),
+        alEnviar: _registro.confirmarCelular,
+      );
+    }
     return PasoCelularVista(
       telefonoInicial: estado.telefono,
       yaTieneCuenta: estado.yaTieneCuenta,
@@ -205,7 +271,9 @@ class _RegistroCelularPantallaState extends State<RegistroCelularPantalla> {
           ? l10n.registroCelularTokenInvalido
           : null,
       alVolver: _registro.volver,
-      alIniciarSesion: widget.alVolver,
+      alIniciarSesion: widget.entrar
+          ? _registro.cambiarNumero
+          : widget.alVolver,
       antesDelBoton: _Legal(
         estado: estado,
         mostrarFaltantes: _intentado,
@@ -241,6 +309,7 @@ class _RegistroCelularPantallaState extends State<RegistroCelularPantalla> {
     } else if (legalNueva) {
       panel = _LegalNueva(
         estado: estado,
+        cambiaron: falla == FallaRegistroCelular.versionLegalDesactualizada,
         alCambiar: (v) => _registro.aceptar(
           mayorDeEdad: v.mayorDeEdad,
           terminos: v.legal,
@@ -260,6 +329,7 @@ class _RegistroCelularPantallaState extends State<RegistroCelularPantalla> {
             : null,
         alReintentar: _registro.reintentar,
         alCambiarNumero: _registro.cambiarNumero,
+        conReintentar: !_sinSalida(falla),
       );
     } else {
       panel = null;
@@ -296,9 +366,20 @@ class _RegistroCelularPantallaState extends State<RegistroCelularPantalla> {
       FallaRegistroCelular.noDisponible => l10n.codigoCelularCanalNoDisponible,
       FallaRegistroCelular.tokenInvalido => l10n.registroCelularTokenInvalido,
       FallaRegistroCelular.versionesNoDisponibles => l10n.registroLegalError,
+      FallaRegistroCelular.cuentaDeshabilitada =>
+        l10n.entradaCelularCuentaDeshabilitada,
+      FallaRegistroCelular.telefonoEnConflicto =>
+        l10n.entradaCelularTelefonoEnConflicto,
+      FallaRegistroCelular.cuentaAjena => l10n.entradaCelularCuentaAjena,
       _ => l10n.cuentaFallaDesconocida,
     };
   }
+
+  /// Reintentar con el mismo número no cambia la respuesta del servidor.
+  bool _sinSalida(FallaRegistroCelular f) =>
+      f == FallaRegistroCelular.cuentaDeshabilitada ||
+      f == FallaRegistroCelular.telefonoEnConflicto ||
+      f == FallaRegistroCelular.cuentaAjena;
 
   String _espera(AppLocalizations l10n, int? segundos) {
     if (segundos == null || segundos <= 0) {
@@ -350,12 +431,17 @@ class _Legal extends StatelessWidget {
 class _LegalNueva extends StatefulWidget {
   const _LegalNueva({
     required this.estado,
+    required this.cambiaron,
     required this.alCambiar,
     required this.alContinuar,
     required this.alReintentar,
   });
 
   final RegistroCelularEstado estado;
+
+  /// Los textos cambiaron mientras se verificaba (si no, faltaba aceptarlos,
+  /// como al crear la cuenta desde la entrada).
+  final bool cambiaron;
   final ValueChanged<_CasillasLegales> alCambiar;
   final VoidCallback alContinuar;
   final VoidCallback alReintentar;
@@ -381,7 +467,7 @@ class _LegalNuevaState extends State<_LegalNueva> {
             estado: EstadoLegal(
               fase: FaseLegal.lista,
               vigentes: estado.vigentes,
-              cambiaron: true,
+              cambiaron: widget.cambiaron,
             ),
             mayorDeEdad: estado.mayorDeEdad,
             aceptaLegal: legal,
@@ -419,6 +505,7 @@ class _PanelFalla extends StatelessWidget {
     required this.alReintentar,
     this.icono,
     this.alCambiarNumero,
+    this.conReintentar = true,
   });
 
   final String mensaje;
@@ -426,6 +513,7 @@ class _PanelFalla extends StatelessWidget {
   final IconData? icono;
   final VoidCallback alReintentar;
   final VoidCallback? alCambiarNumero;
+  final bool conReintentar;
 
   @override
   Widget build(BuildContext context) {
@@ -439,13 +527,15 @@ class _PanelFalla extends StatelessWidget {
             liveRegion: true,
             child: AvisoMarketplace(mensaje: mensaje, tono: tono, icono: icono),
           ),
-          const SizedBox(height: EspaciadoCampo.l),
-          BotonPrincipalMarketplace(
-            key: const Key('registro-celular-reintentar'),
-            texto: l10n.accesoReintentar,
-            alto: BotonPrincipalMarketplace.altoMinimo,
-            onPressed: alReintentar,
-          ),
+          if (conReintentar) ...[
+            const SizedBox(height: EspaciadoCampo.l),
+            BotonPrincipalMarketplace(
+              key: const Key('registro-celular-reintentar'),
+              texto: l10n.accesoReintentar,
+              alto: BotonPrincipalMarketplace.altoMinimo,
+              onPressed: alReintentar,
+            ),
+          ],
           if (alCambiarNumero != null) ...[
             const SizedBox(height: EspaciadoCampo.s),
             TextButton(
