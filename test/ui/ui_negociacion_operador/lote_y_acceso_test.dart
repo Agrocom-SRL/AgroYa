@@ -26,6 +26,11 @@ import '../../nucleo/auth/cuenta/ayudas_verificacion.dart';
 import 'ayudas.dart';
 
 class _AccesoFalso implements AccesoProveedorRepositorio {
+  _AccesoFalso({this.entrada = const EntradaConCelularSinCuenta()});
+
+  /// Lo que responde la entrada con el celular.
+  final EntradaConCelularResultado<SesionProveedor> entrada;
+
   @override
   Future<SesionProveedor?> sesionActual() async => null;
 
@@ -48,19 +53,10 @@ class _AccesoFalso implements AccesoProveedorRepositorio {
   @override
   Future<EntradaConCelularResultado<SesionProveedor>> entrarConCelular(
     TokenDeVerificacion token,
-  ) => throw UnimplementedError();
+  ) async => entrada;
 
   @override
   Future<void> cerrarSesion() async {}
-}
-
-class _AccesoSinRed extends _AccesoFalso {
-  @override
-  Future<SesionProveedor> iniciarSesion({
-    required String usuario,
-    required String contrasena,
-  }) async =>
-      throw const AccesoProveedorExcepcion(MotivoFalloAcceso.sinConexion);
 }
 
 class _DronesFalso implements RegistroDronesRepositorio {
@@ -336,8 +332,42 @@ void main() {
       ),
     );
 
+    Widget conEntrada(
+      EntradaConCelularResultado<SesionProveedor> entrada,
+      Widget hijo,
+    ) {
+      final acceso = _AccesoFalso(entrada: entrada);
+      return MultiRepositoryProvider(
+        providers: [
+          RepositoryProvider<AccesoProveedorRepositorio>.value(value: acceso),
+          RepositoryProvider<RegistroDronesRepositorio>.value(
+            value: _DronesFalso(),
+          ),
+          RepositoryProvider<SelectorImagen>.value(value: _Imagenes()),
+        ],
+        child: BlocProvider(
+          create: (_) => AccesoCubit(acceso, AppLocalizationsEs())..iniciar(),
+          child: hijo,
+        ),
+      );
+    }
+
+    Future<void> montarEntrada(
+      WidgetTester tester,
+      EntradaConCelularResultado<SesionProveedor> entrada,
+    ) async {
+      await montar(
+        tester,
+        PuertaAcceso(construir: (_, _) => const Text('superficie-operador')),
+        dependencias: entorno.dependencias,
+        envolverEnScaffold: false,
+        envoltorios: [(hijo) => conEntrada(entrada, hijo)],
+      );
+      await esperar(tester);
+    }
+
     for (final (tamano, escala) in matriz) {
-      testWidgets('el ingreso se lee completo en ${sufijo(tamano, escala)}', (
+      testWidgets('la entrada pide el celular en ${sufijo(tamano, escala)}', (
         tester,
       ) async {
         await montar(
@@ -353,34 +383,77 @@ void main() {
           envoltorios: [conAcceso],
         );
         await esperar(tester);
-        expect(find.text('Ingresa a tu cuenta'), findsOneWidget);
+        expect(find.byKey(const Key('verificacion-celular')), findsOneWidget);
+        expect(find.byKey(const Key('entrada-crear-cuenta')), findsOneWidget);
+        expect(find.text('Usuario'), findsNothing);
         expect(tester.takeException(), isNull);
-        await golden(tester, 'ingreso_${sufijo(tamano, escala)}');
+        await golden(tester, 'entrada_${sufijo(tamano, escala)}');
       });
     }
 
-    testWidgets(
-      'credenciales malas muestran el error y no cierran el ingreso',
-      (tester) async {
-        await montar(
-          tester,
-          PuertaAcceso(construir: (_, _) => const SizedBox()),
-          dependencias: entorno.dependencias,
-          envolverEnScaffold: false,
-          envoltorios: [conAcceso],
-        );
-        await esperar(tester);
-        await tester.tap(find.text('Ingresar'));
-        await tester.pump();
-        expect(find.text('Escribe tu usuario o celular.'), findsOneWidget);
-        await tester.enterText(find.byType(TextFormField).first, 'rodrigo');
-        await tester.enterText(find.byType(TextFormField).last, 'mala');
-        await tester.tap(find.text('Ingresar'));
-        await esperar(tester);
-        expect(find.textContaining('incorrectos'), findsOneWidget);
-        await golden(tester, 'ingreso_error_412x915_x1');
-      },
-    );
+    testWidgets('con el código verificado entra a la app', (tester) async {
+      await montarEntrada(
+        tester,
+        const EntradaConCelularAbierta(
+          sesion: SesionProveedor(
+            nombre: 'Rodrigo',
+            usuario: 'rodrigo',
+            rol: 'operador',
+          ),
+          falta: [],
+        ),
+      );
+      await verificarCelularEnRegistro(tester);
+      expect(find.text('superficie-operador'), findsOneWidget);
+    });
+
+    testWidgets('un número sin cuenta sigue al registro sin volver a pedirlo', (
+      tester,
+    ) async {
+      await montarEntrada(tester, const EntradaConCelularSinCuenta());
+      await verificarCelularEnRegistro(tester);
+      expect(find.byType(RegistroProveedorPantalla), findsOneWidget);
+      expect(find.textContaining('1 de 3'), findsOneWidget);
+      expect(find.byKey(const Key('verificacion-celular')), findsNothing);
+    });
+
+    testWidgets('si la entrada falla vuelve a pedir el número con el aviso', (
+      tester,
+    ) async {
+      await montarEntrada(
+        tester,
+        const EntradaConCelularFallida(
+          MotivoFallaEntradaConCelular.cuentaDeshabilitada,
+        ),
+      );
+      await verificarCelularEnRegistro(tester);
+      expect(
+        find.text(AppLocalizationsEs().proveedorEntradaCuentaDeshabilitada),
+        findsOneWidget,
+      );
+      expect(find.byKey(const Key('verificacion-celular')), findsOneWidget);
+    });
+
+    testWidgets('sin señal la entrada lo avisa y deja reintentar', (
+      tester,
+    ) async {
+      await montarEntrada(
+        tester,
+        const EntradaConCelularFallida(
+          MotivoFallaEntradaConCelular.sinConexion,
+        ),
+      );
+      await verificarCelularEnRegistro(tester);
+      expect(find.textContaining('Sin conexión'), findsOneWidget);
+      expect(find.byKey(const Key('verificacion-celular')), findsOneWidget);
+    });
+
+    testWidgets('«Crear cuenta» abre el registro por celular', (tester) async {
+      await montarEntrada(tester, const EntradaConCelularSinCuenta());
+      await tester.tap(find.byKey(const Key('entrada-crear-cuenta')));
+      await tester.pumpAndSettle();
+      expect(find.byType(RegistroProveedorPantalla), findsOneWidget);
+    });
 
     Future<void> abrirRegistro(
       WidgetTester tester, {
@@ -434,50 +507,11 @@ void main() {
       await golden(tester, 'registro_errores_412x915_x1');
     });
 
-    testWidgets(
-      'el ingreso sin señal avisa con su ícono y conserva lo escrito',
-      (tester) async {
-        await montar(
-          tester,
-          PuertaAcceso(construir: (_, _) => const SizedBox()),
-          dependencias: entorno.dependencias,
-          envolverEnScaffold: false,
-          envoltorios: [
-            (hijo) => MultiRepositoryProvider(
-              providers: [
-                RepositoryProvider<AccesoProveedorRepositorio>.value(
-                  value: _AccesoSinRed(),
-                ),
-                RepositoryProvider<RegistroDronesRepositorio>.value(
-                  value: _DronesFalso(),
-                ),
-                RepositoryProvider<SelectorImagen>.value(value: _Imagenes()),
-              ],
-              child: BlocProvider(
-                create: (_) =>
-                    AccesoCubit(_AccesoSinRed(), AppLocalizationsEs())
-                      ..iniciar(),
-                child: hijo,
-              ),
-            ),
-          ],
-        );
-        await esperar(tester);
-        await tester.enterText(find.byType(TextFormField).first, 'rodrigo');
-        await tester.enterText(find.byType(TextFormField).last, 'segura1234');
-        await tester.tap(find.text('Ingresar'));
-        await esperar(tester);
-        expect(find.textContaining('Sin conexión'), findsOneWidget);
-        expect(find.byIcon(Icons.wifi_off_rounded), findsOneWidget);
-        expect(find.text('rodrigo'), findsOneWidget);
-      },
-    );
-
-    testWidgets('el registro abierto desde la portada vuelve al ingreso', (
+    testWidgets('el registro abierto desde la portada vuelve a la entrada', (
       tester,
     ) async {
-      // «Ya tienes una cuenta» y la ✕ hacen pop hasta la puerta: debe quedar
-      // el ingreso, no otra vez la portada.
+      // La ✕ hace pop hasta la puerta: debe quedar la entrada por celular,
+      // no otra vez la portada.
       await montar(
         tester,
         PuertaAcceso(conPortada: true, construir: (_, _) => const SizedBox()),
@@ -489,9 +523,10 @@ void main() {
       await tester.tap(find.byKey(const Key('portada-operador-registro')));
       await tester.pumpAndSettle();
       expect(find.text('¿Cuál es tu celular?'), findsOneWidget);
-      await tester.tap(find.byKey(const Key('verificacion-cerrar')));
+      await tester.tap(find.byKey(const Key('verificacion-cerrar')).last);
       await tester.pumpAndSettle();
-      expect(find.text('Ingresa a tu cuenta'), findsOneWidget);
+      expect(find.byType(RegistroProveedorPantalla), findsNothing);
+      expect(find.byKey(const Key('entrada-crear-cuenta')), findsOneWidget);
     });
 
     testWidgets('la ✕ cierra el registro y la flecha vuelve un paso', (

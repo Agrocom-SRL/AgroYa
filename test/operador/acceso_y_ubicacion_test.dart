@@ -64,10 +64,30 @@ class _AccesoFalso implements AccesoProveedorRepositorio {
     DatosRegistroConCelular datos,
   ) => throw UnimplementedError();
 
+  /// Lo que responde la próxima entrada con el celular; sin nada, abre la
+  /// sesión.
+  EntradaConCelularResultado<SesionProveedor>? entrada;
+  final tokensDeEntrada = <String>[];
+
   @override
   Future<EntradaConCelularResultado<SesionProveedor>> entrarConCelular(
     TokenDeVerificacion token,
-  ) => throw UnimplementedError();
+  ) async {
+    tokensDeEntrada.add(token.valor);
+    final r = entrada;
+    if (r != null) {
+      entrada = null;
+      return r;
+    }
+    return EntradaConCelularAbierta(
+      sesion: sesion = const SesionProveedor(
+        nombre: 'Carlos Mamani',
+        usuario: 'carlos',
+        rol: 'proveedor',
+      ),
+      falta: const [],
+    );
+  }
 
   @override
   Future<void> cerrarSesion() async => sesion = null;
@@ -364,16 +384,52 @@ void main() {
       await cubit.close();
     });
 
-    test('ingresar con error deja el mensaje y se puede reintentar', () async {
+    test('entrar con el celular abre la sesión con el token', () async {
+      final acceso = _AccesoFalso();
+      final cubit = AccesoCubit(acceso, AppLocalizationsEs());
+      final sinCuenta = await cubit.entrarConCelular('tok-1');
+      expect(sinCuenta, isFalse);
+      expect(acceso.tokensDeEntrada, ['tok-1']);
+      expect(cubit.state, isA<AccesoDentro>());
+      await cubit.close();
+    });
+
+    test('un número sin cuenta sigue al registro sin abrir sesión', () async {
       final acceso = _AccesoFalso()
-        ..falla = const AccesoProveedorExcepcion(
-          MotivoFalloAcceso.credencialesInvalidas,
+        ..entrada = const EntradaConCelularSinCuenta();
+      final cubit = AccesoCubit(acceso, AppLocalizationsEs());
+      final sinCuenta = await cubit.entrarConCelular('tok-1');
+      expect(sinCuenta, isTrue);
+      final estado = cubit.state as AccesoSinSesion;
+      expect(estado.mensaje, isNull);
+      expect(estado.enviando, isFalse);
+      await cubit.close();
+    });
+
+    test('entrar con error deja el mensaje y se puede reintentar', () async {
+      final acceso = _AccesoFalso()
+        ..entrada = const EntradaConCelularFallida(
+          MotivoFallaEntradaConCelular.tokenInvalido,
         );
       final cubit = AccesoCubit(acceso, AppLocalizationsEs());
-      await cubit.ingresar('x', 'y');
-      expect((cubit.state as AccesoSinSesion).mensaje, contains('incorrectos'));
-      await cubit.ingresar('x', 'y');
+      await cubit.entrarConCelular('tok-1');
+      expect(
+        (cubit.state as AccesoSinSesion).mensaje,
+        AppLocalizationsEs().proveedorEntradaVerificacionVencida,
+      );
+      await cubit.entrarConCelular('tok-2');
       expect(cubit.state, isA<AccesoDentro>());
+      await cubit.close();
+    });
+
+    test('sin señal la entrada lo avisa como falta de conexión', () async {
+      final acceso = _AccesoFalso()
+        ..entrada = const EntradaConCelularFallida(
+          MotivoFallaEntradaConCelular.sinConexion,
+        );
+      final cubit = AccesoCubit(acceso, AppLocalizationsEs());
+      await cubit.entrarConCelular('tok-1');
+      expect((cubit.state as AccesoSinSesion).sinConexion, isTrue);
       await cubit.close();
     });
 
@@ -401,7 +457,7 @@ void main() {
     test('salir cierra la sesión', () async {
       final acceso = _AccesoFalso();
       final cubit = AccesoCubit(acceso, AppLocalizationsEs());
-      await cubit.ingresar('x', 'y');
+      await cubit.entrarConCelular('tok-1');
       await cubit.salir();
       expect(acceso.sesion, isNull);
       expect(cubit.state, isA<AccesoSinSesion>());

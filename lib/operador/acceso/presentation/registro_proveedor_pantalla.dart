@@ -31,7 +31,15 @@ import 'package:agroya/nucleo/permisos/presentation/asegurar_permiso.dart';
 
 /// Abre el alta del operador independiente sobre el ingreso. Al terminar, la
 /// sesión ya quedó iniciada y la puerta de acceso muestra la app.
-Future<void> abrirRegistro(BuildContext context) {
+///
+/// Si llega desde la entrada por celular con un número sin cuenta,
+/// [telefono] y [token] son los de esa verificación: el registro salta el
+/// paso del celular y crea la cuenta con el mismo token.
+Future<void> abrirRegistro(
+  BuildContext context, {
+  String? telefono,
+  String? token,
+}) {
   final acceso = context.read<AccesoCubit>();
   final repoAcceso = context.read<AccesoProveedorRepositorio>();
   final drones = context.read<RegistroDronesRepositorio>();
@@ -47,6 +55,8 @@ Future<void> abrirRegistro(BuildContext context) {
           l10n: l10n,
         ),
         child: RegistroProveedorPantalla(
+          telefonoVerificado: telefono,
+          tokenDeVerificacion: token,
           alTerminar: () {
             Navigator.of(context).popUntil((r) => r.isFirst);
             acceso.alRegistrarse();
@@ -69,9 +79,19 @@ Future<void> abrirRegistro(BuildContext context) {
 /// cierra el registro a la derecha; debajo el indicador de pasos
 /// ([IndicadorPasosCampo]); y una sola acción principal anclada al pie.
 class RegistroProveedorPantalla extends StatefulWidget {
-  const RegistroProveedorPantalla({required this.alTerminar, super.key});
+  const RegistroProveedorPantalla({
+    required this.alTerminar,
+    this.telefonoVerificado,
+    this.tokenDeVerificacion,
+    super.key,
+  });
 
   final VoidCallback alTerminar;
+
+  /// El celular ya verificado en la entrada y su token: con los dos, el
+  /// registro no vuelve a pedir el número.
+  final String? telefonoVerificado;
+  final String? tokenDeVerificacion;
 
   @override
   State<RegistroProveedorPantalla> createState() =>
@@ -115,8 +135,8 @@ class _RegistroProveedorPantallaState extends State<RegistroProveedorPantalla> {
 
   /// Celular verificado por WhatsApp y su token (ADR 0071): el registro
   /// empieza por ahí y la cuenta no se crea sin ellos. Solo en memoria.
-  String? _telefonoVerificado;
-  String? _tokenDeVerificacion;
+  late String? _telefonoVerificado = widget.telefonoVerificado;
+  late String? _tokenDeVerificacion = widget.tokenDeVerificacion;
   bool _verificacionVencida = false;
 
   /// Versiones legales vigentes; se piden al abrir el registro para que

@@ -3035,23 +3035,10 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get proveedorAccesoEntraCuenta => 'Ingresa a tu cuenta';
-
-  @override
-  String get proveedorAccesoConUsuarioContrasena =>
-      'Con tu usuario y tu contraseña.';
-
-  @override
   String get proveedorAccesoUsuario => 'Usuario';
 
   @override
-  String get proveedorAccesoEscribeUsuario => 'Escribe tu usuario o celular.';
-
-  @override
   String get proveedorAccesoContrasena => 'Contraseña';
-
-  @override
-  String get proveedorAccesoEscribeContrasena => 'Escribe tu contraseña.';
 
   @override
   String get proveedorAccesoEntrar => 'Ingresar';
@@ -3969,10 +3956,6 @@ class AppLocalizationsEs extends AppLocalizations {
       'Tu sesión venció. Ingresa de nuevo.';
 
   @override
-  String get proveedorAccesoUsuarioContrasenaIncorrectosRevisa =>
-      'Usuario o contraseña incorrectos. Revísalos y vuelve a intentarlo.';
-
-  @override
   String get proveedorAccesoSinConexionNecesitasSenal =>
       'Sin conexión. Necesitas señal para ingresar; lo que ya guardaste en el teléfono sigue ahí.';
 
@@ -3983,6 +3966,22 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get proveedorAccesoPudimosEntrarIntentaNuevo =>
       'No pudimos ingresar. Vuelve a intentarlo en un momento.';
+
+  @override
+  String get proveedorEntradaVerificacionVencida =>
+      'La verificación del número venció. Verifícalo de nuevo para ingresar.';
+
+  @override
+  String get proveedorEntradaCuentaDeshabilitada =>
+      'Esta cuenta está deshabilitada. Escribe a soporte para revisarla.';
+
+  @override
+  String get proveedorEntradaTelefonoEnConflicto =>
+      'No es posible ingresar con este número. Escribe a soporte para resolverlo.';
+
+  @override
+  String get proveedorEntradaNoDisponible =>
+      'El ingreso con el celular no está disponible ahora. Vuelve a intentarlo más tarde.';
 
   @override
   String get proveedorNegociacionSinConexionPuedeQue =>

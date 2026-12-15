@@ -36,7 +36,6 @@ import 'package:agroya/operador/acceso/presentation/registro_proveedor_pantalla.
 import 'package:agroya/nucleo/auth/presentation/pagina_acceso.dart';
 import 'package:agroya/nucleo/marketplace/ui/campo_formulario_marketplace.dart';
 import 'package:agroya/nucleo/ui/componentes/armazon_ondas_campo.dart';
-import 'package:agroya/nucleo/ui/componentes/barra_acciones_campo.dart';
 import 'package:agroya/nucleo/ui/componentes/encabezado_de_marca.dart';
 import 'package:agroya/nucleo/ui/imagenes_campo.dart';
 import 'package:agroya/nucleo/ui/paleta_campo.dart';
@@ -196,7 +195,8 @@ Future<void> _montarRegistro(
 
 String _tam(Size t) => '${t.width.toInt()}x${t.height.toInt()}';
 
-/// La puerta de acceso del operador, sin sesión: la portada o el ingreso.
+/// La puerta de acceso del operador, sin sesión: la portada o la entrada
+/// por celular.
 Widget _puertaOperador({bool conPortada = false}) => MultiRepositoryProvider(
   providers: [
     RepositoryProvider<AccesoProveedorRepositorio>.value(value: _AccesoFalso()),
@@ -510,7 +510,7 @@ void main() {
           await _golden(tester, 'portada_operador_${nombre}_$t');
         });
 
-        testWidgets('ingreso del operador, $nombre $t', (tester) async {
+        testWidgets('entrada del operador, $nombre $t', (tester) async {
           await _montar(
             tester,
             _puertaOperador(),
@@ -519,9 +519,9 @@ void main() {
             escala: escala,
           );
           await tester.pump(const Duration(milliseconds: 50));
-          expect(find.text('Ingresa a tu cuenta'), findsOneWidget);
+          expect(find.byKey(const Key('verificacion-celular')), findsOneWidget);
           expect(tester.takeException(), isNull);
-          await _golden(tester, 'ingreso_operador_${nombre}_$t');
+          await _golden(tester, 'entrada_operador_${nombre}_$t');
         });
 
         testWidgets('registro del operador, paso 1, $nombre $t', (
@@ -593,26 +593,12 @@ Widget _registroCliente() => MultiRepositoryProvider(
 Widget _yaRegistrada(AppCuenta app) =>
     CuentaYaRegistradaPantalla(app: app, alIniciarSesion: () {});
 
-/// Claves de los widgets de estructura, en el orden en que aparecen.
-List<String> _estructura(WidgetTester tester) {
-  final tipos = <String, Finder>{
-    'pagina': find.byType(PaginaAcceso),
-    'marca': find.byType(EncabezadoDeMarca),
-    'campo': find.byType(CampoFormularioMarketplace),
-    'accion': find.byType(BarraAccionesCampo),
-  };
-  return [
-    for (final e in tipos.entries)
-      for (var i = 0; i < e.value.evaluate().length; i++) e.key,
-  ];
-}
-
 void _accesoConFotoDeFondo() {
   group('acceso como página completa', () {
     final pantallas = <String, (Widget Function(), RolApp)>{
       'ingreso del cliente': (_loginCliente, RolApp.cliente),
       'registro del cliente': (_registroCliente, RolApp.cliente),
-      'ingreso del operador': (_puertaOperador, RolApp.operador),
+      'entrada del operador': (_puertaOperador, RolApp.operador),
       'registro del operador': (_registro, RolApp.operador),
       'cuenta ya registrada del cliente': (
         () => _yaRegistrada(AppCuenta.cliente),
@@ -644,56 +630,9 @@ void _accesoConFotoDeFondo() {
       }
     }
 
-    testWidgets('el ingreso es simétrico en las dos apps', (tester) async {
-      await _montar(tester, _loginCliente(), tamano: _chico);
-      final cliente = _estructura(tester);
-      await _montar(tester, _puertaOperador(), tamano: _chico);
-      expect(_estructura(tester), cliente);
-    });
-
-    testWidgets('el ingreso usa los mismos tamaños de fuente en las dos apps', (
-      tester,
-    ) async {
-      Future<List<double?>> medidas(Widget pantalla) async {
-        await _montar(tester, pantalla, tamano: _chico);
-        double? tam(Finder f) => tester.widget<Text>(f.first).style?.fontSize;
-        final campos = find.byType(CampoFormularioMarketplace);
-        return [
-          tam(find.text('Ingresa a tu cuenta')),
-          tam(
-            find.descendant(
-              of: campos.first,
-              matching: find.text(
-                tester
-                    .widget<CampoFormularioMarketplace>(campos.first)
-                    .etiqueta,
-              ),
-            ),
-          ),
-          tester
-              .widget<EditableText>(
-                find.descendant(
-                  of: campos.first,
-                  matching: find.byType(EditableText),
-                ),
-              )
-              .style
-              .fontSize,
-          DefaultTextStyle.of(
-            tester.element(find.text('Regístrate')),
-          ).style.fontSize,
-        ];
-      }
-
-      final cliente = await medidas(_loginCliente());
-      final operador = await medidas(_puertaOperador());
-      expect(operador, cliente);
-      expect(cliente.whereType<double>().length, 4);
-    });
-
     testWidgets('el armazón de ondas: el formulario es alcanzable con el '
         'teclado abierto y con el texto al 200 %', (tester) async {
-      for (final pantalla in [_loginCliente, _puertaOperador]) {
+      for (final pantalla in [_loginCliente]) {
         await _montar(tester, pantalla(), tamano: _chico, escala: 2);
         expect(tester.takeException(), isNull);
         tester.view.viewInsets = const FakeViewPadding(bottom: 300 * 2);
@@ -784,7 +723,7 @@ void _accesoConFotoDeFondo() {
     for (final (nombre, construir) in <(String, Widget Function())>[
       ('ingreso del cliente', _loginCliente),
       ('registro del cliente', _registroCliente),
-      ('ingreso del operador', _puertaOperador),
+      ('entrada del operador', _puertaOperador),
       ('registro del operador', _registro),
     ]) {
       testWidgets('$nombre se lee con el texto al 200 %', (tester) async {

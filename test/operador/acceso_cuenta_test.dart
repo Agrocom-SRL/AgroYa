@@ -242,8 +242,8 @@ void main() {
       'un 429 deja una cuenta regresiva y luego permite reintentar',
       () async {
         final acceso = _Acceso()
-          ..falla = const AccesoProveedorExcepcion(
-            MotivoFalloAcceso.demasiadosIntentos,
+          ..entrada = const EntradaConCelularFallida(
+            MotivoFallaEntradaConCelular.demasiadosIntentos,
             esperaSegundos: 3,
           );
         final c = AccesoCubit(
@@ -251,7 +251,7 @@ void main() {
           AppLocalizationsEs(),
           pasoEspera: const Duration(milliseconds: 4),
         );
-        await c.ingresar('x', 'y');
+        await c.entrarConCelular('token');
         final espera = c.state as AccesoSinSesion;
         expect(espera.enEspera, isTrue);
         expect(espera.mensaje, contains('Podrás volver a intentarlo en'));
@@ -284,16 +284,13 @@ void main() {
       },
     );
 
-    test(
-      'al ingresar con una cuenta en eliminación no entra a la app',
-      () async {
-        final acceso = _Acceso()..enEliminacion = true;
-        final c = AccesoCubit(acceso, AppLocalizationsEs());
-        await c.ingresar('carlos', 'abcd');
-        expect(c.state, isA<AccesoEnEliminacion>());
-        await c.close();
-      },
-    );
+    test('al entrar con una cuenta en eliminación no entra a la app', () async {
+      final acceso = _Acceso()..enEliminacion = true;
+      final c = AccesoCubit(acceso, AppLocalizationsEs());
+      await c.entrarConCelular('token');
+      expect(c.state, isA<AccesoEnEliminacion>());
+      await c.close();
+    });
   });
 
   group('alta del proveedor', () {
@@ -459,10 +456,29 @@ class _Acceso implements AccesoProveedorRepositorio {
     DatosRegistroConCelular datos,
   ) => throw UnimplementedError();
 
+  /// Lo que responde la próxima entrada con el celular; sin nada, abre la
+  /// sesión (en eliminación si [enEliminacion]).
+  EntradaConCelularResultado<SesionProveedor>? entrada;
+
   @override
   Future<EntradaConCelularResultado<SesionProveedor>> entrarConCelular(
     TokenDeVerificacion token,
-  ) => throw UnimplementedError();
+  ) async {
+    final r = entrada;
+    if (r != null) {
+      entrada = null;
+      return r;
+    }
+    return EntradaConCelularAbierta(
+      sesion: sesion = SesionProveedor(
+        nombre: 'Carlos',
+        usuario: 'carlos',
+        rol: 'proveedor',
+        enEliminacion: enEliminacion,
+      ),
+      falta: const [],
+    );
+  }
 
   @override
   Future<void> cerrarSesion() async => sesion = null;

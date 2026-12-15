@@ -4964,41 +4964,17 @@ abstract class AppLocalizations {
   /// **'Quitar la foto {numero}'**
   String terrenosQuitarFoto(int numero);
 
-  /// No description provided for @proveedorAccesoEntraCuenta.
-  ///
-  /// In es, this message translates to:
-  /// **'Ingresa a tu cuenta'**
-  String get proveedorAccesoEntraCuenta;
-
-  /// No description provided for @proveedorAccesoConUsuarioContrasena.
-  ///
-  /// In es, this message translates to:
-  /// **'Con tu usuario y tu contraseña.'**
-  String get proveedorAccesoConUsuarioContrasena;
-
   /// No description provided for @proveedorAccesoUsuario.
   ///
   /// In es, this message translates to:
   /// **'Usuario'**
   String get proveedorAccesoUsuario;
 
-  /// No description provided for @proveedorAccesoEscribeUsuario.
-  ///
-  /// In es, this message translates to:
-  /// **'Escribe tu usuario o celular.'**
-  String get proveedorAccesoEscribeUsuario;
-
   /// No description provided for @proveedorAccesoContrasena.
   ///
   /// In es, this message translates to:
   /// **'Contraseña'**
   String get proveedorAccesoContrasena;
-
-  /// No description provided for @proveedorAccesoEscribeContrasena.
-  ///
-  /// In es, this message translates to:
-  /// **'Escribe tu contraseña.'**
-  String get proveedorAccesoEscribeContrasena;
 
   /// No description provided for @proveedorAccesoEntrar.
   ///
@@ -6470,12 +6446,6 @@ abstract class AppLocalizations {
   /// **'Tu sesión venció. Ingresa de nuevo.'**
   String get proveedorAccesoSesionVencioEntraNuevo;
 
-  /// No description provided for @proveedorAccesoUsuarioContrasenaIncorrectosRevisa.
-  ///
-  /// In es, this message translates to:
-  /// **'Usuario o contraseña incorrectos. Revísalos y vuelve a intentarlo.'**
-  String get proveedorAccesoUsuarioContrasenaIncorrectosRevisa;
-
   /// No description provided for @proveedorAccesoSinConexionNecesitasSenal.
   ///
   /// In es, this message translates to:
@@ -6493,6 +6463,30 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'No pudimos ingresar. Vuelve a intentarlo en un momento.'**
   String get proveedorAccesoPudimosEntrarIntentaNuevo;
+
+  /// No description provided for @proveedorEntradaVerificacionVencida.
+  ///
+  /// In es, this message translates to:
+  /// **'La verificación del número venció. Verifícalo de nuevo para ingresar.'**
+  String get proveedorEntradaVerificacionVencida;
+
+  /// No description provided for @proveedorEntradaCuentaDeshabilitada.
+  ///
+  /// In es, this message translates to:
+  /// **'Esta cuenta está deshabilitada. Escribe a soporte para revisarla.'**
+  String get proveedorEntradaCuentaDeshabilitada;
+
+  /// No description provided for @proveedorEntradaTelefonoEnConflicto.
+  ///
+  /// In es, this message translates to:
+  /// **'No es posible ingresar con este número. Escribe a soporte para resolverlo.'**
+  String get proveedorEntradaTelefonoEnConflicto;
+
+  /// No description provided for @proveedorEntradaNoDisponible.
+  ///
+  /// In es, this message translates to:
+  /// **'El ingreso con el celular no está disponible ahora. Vuelve a intentarlo más tarde.'**
+  String get proveedorEntradaNoDisponible;
 
   /// No description provided for @proveedorNegociacionSinConexionPuedeQue.
   ///

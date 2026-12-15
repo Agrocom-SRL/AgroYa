@@ -5,6 +5,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:agroya/l10n/app_localizations.dart';
 import 'package:agroya/nucleo/auth/bloqueo_biometrico.dart';
 import 'package:agroya/nucleo/auth/cuenta/domain/cuenta_seguridad.dart';
+import 'package:agroya/nucleo/auth/cuenta/domain/entrada_con_celular.dart';
+import 'package:agroya/nucleo/auth/cuenta/domain/verificacion_codigo.dart';
 import 'package:agroya/nucleo/auth/cuenta/presentation/textos_cuenta_seguridad.dart';
 import 'package:agroya/operador/acceso/domain/acceso_proveedor.dart';
 
@@ -116,7 +118,7 @@ class AccesoCubit extends Cubit<AccesoEstado> {
 
   /// Pide huella o rostro y, solo si coinciden, lee la sesión guardada. Si
   /// cancela, queda bloqueado y puede reintentar; si ya no hay biometría en el
-  /// teléfono, pasa al ingreso con contraseña.
+  /// teléfono, pasa a la entrada con el celular.
   Future<void> desbloquear() async {
     final bloqueo = _bloqueo;
     if (bloqueo == null) return _leerSesion();
@@ -145,8 +147,8 @@ class AccesoCubit extends Cubit<AccesoEstado> {
     }
   }
 
-  /// Sale del bloqueo por el ingreso normal: cierra la sesión guardada (revoca
-  /// el dispositivo si hay red) y pide usuario y contraseña.
+  /// Sale del bloqueo por la entrada normal: cierra la sesión guardada
+  /// (revoca el dispositivo si hay red) y pide el celular.
   Future<void> usarContrasena({String? mensaje}) async {
     await salir();
     if (!isClosed && mensaje != null) emit(AccesoSinSesion(mensaje: mensaje));
@@ -170,29 +172,40 @@ class AccesoCubit extends Cubit<AccesoEstado> {
     }
   }
 
-  Future<void> ingresar(String usuario, String contrasena) async {
+  /// Entra con el celular ya verificado (ADR 0045, etapa 2): `POST
+  /// /api/sesion/por-celular` con el [token] de la verificación. Devuelve
+  /// `true` si el número no tiene cuenta: la pantalla sigue al registro con
+  /// el mismo token, que no se gastó. Qué falta y por qué falló lo dice el
+  /// servidor.
+  Future<bool> entrarConCelular(String token) async {
     emit(const AccesoSinSesion(enviando: true));
-    try {
-      final sesion = await _acceso.iniciarSesion(
-        usuario: usuario,
-        contrasena: contrasena,
-      );
-      emit(
-        sesion.enEliminacion
-            ? AccesoEnEliminacion(sesion)
-            : AccesoDentro(sesion),
-      );
-    } on AccesoProveedorExcepcion catch (e) {
-      if (e.motivo == MotivoFalloAcceso.demasiadosIntentos) {
-        _esperar(e.esperaSegundos ?? esperaPorDefecto.inSeconds);
-        return;
-      }
-      emit(
-        AccesoSinSesion(
-          mensaje: _mensaje(e),
-          sinConexion: e.motivo == MotivoFalloAcceso.sinConexion,
-        ),
-      );
+    final resultado = await _acceso.entrarConCelular(
+      TokenDeVerificacion(token),
+    );
+    if (isClosed) return false;
+    switch (resultado) {
+      case EntradaConCelularAbierta(:final sesion):
+        emit(
+          sesion.enEliminacion
+              ? AccesoEnEliminacion(sesion)
+              : AccesoDentro(sesion),
+        );
+        return false;
+      case EntradaConCelularSinCuenta():
+        emit(const AccesoSinSesion());
+        return true;
+      case EntradaConCelularFallida(:final motivo, :final esperaSegundos):
+        if (motivo == MotivoFallaEntradaConCelular.demasiadosIntentos) {
+          _esperar(esperaSegundos ?? esperaPorDefecto.inSeconds);
+          return false;
+        }
+        emit(
+          AccesoSinSesion(
+            mensaje: _mensajeEntrada(motivo),
+            sinConexion: motivo == MotivoFallaEntradaConCelular.sinConexion,
+          ),
+        );
+        return false;
     }
   }
 
@@ -231,17 +244,25 @@ class AccesoCubit extends Cubit<AccesoEstado> {
     if (!isClosed) emit(const AccesoSinSesion());
   }
 
-  String _mensaje(AccesoProveedorExcepcion e) => switch (e.motivo) {
-    MotivoFalloAcceso.credencialesInvalidas =>
-      _l10n.proveedorAccesoUsuarioContrasenaIncorrectosRevisa,
-    MotivoFalloAcceso.sinConexion =>
-      _l10n.proveedorAccesoSinConexionNecesitasSenal,
-    MotivoFalloAcceso.cuentaAjena =>
-      e.mensaje ?? _l10n.proveedorAccesoEstaCuentaEstaApp,
-    MotivoFalloAcceso.demasiadosIntentos =>
-      e.mensaje ?? _l10n.cuentaDemasiadosIntentosBreve,
-    _ => e.mensaje ?? _l10n.proveedorAccesoPudimosEntrarIntentaNuevo,
-  };
+  String _mensajeEntrada(MotivoFallaEntradaConCelular motivo) =>
+      switch (motivo) {
+        MotivoFallaEntradaConCelular.tokenInvalido =>
+          _l10n.proveedorEntradaVerificacionVencida,
+        MotivoFallaEntradaConCelular.cuentaDeshabilitada =>
+          _l10n.proveedorEntradaCuentaDeshabilitada,
+        MotivoFallaEntradaConCelular.telefonoEnConflicto =>
+          _l10n.proveedorEntradaTelefonoEnConflicto,
+        MotivoFallaEntradaConCelular.cuentaAjena =>
+          _l10n.proveedorAccesoEstaCuentaEstaApp,
+        MotivoFallaEntradaConCelular.noDisponible =>
+          _l10n.proveedorEntradaNoDisponible,
+        MotivoFallaEntradaConCelular.sinConexion =>
+          _l10n.proveedorAccesoSinConexionNecesitasSenal,
+        MotivoFallaEntradaConCelular.demasiadosIntentos =>
+          _l10n.cuentaDemasiadosIntentosBreve,
+        MotivoFallaEntradaConCelular.desconocido =>
+          _l10n.proveedorAccesoPudimosEntrarIntentaNuevo,
+      };
 
   @override
   Future<void> close() {
