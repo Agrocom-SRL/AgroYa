@@ -35,17 +35,6 @@ class _AccesoFalso implements AccesoProveedorRepositorio {
   Future<SesionProveedor?> sesionActual() async => null;
 
   @override
-  Future<SesionProveedor> iniciarSesion({
-    required String usuario,
-    required String contrasena,
-  }) async => throw const AccesoProveedorExcepcion(
-    MotivoFalloAcceso.credencialesInvalidas,
-  );
-
-  @override
-  Future<void> registrar(DatosPersona datos) async {}
-
-  @override
   Future<RegistroConCelularResultado> registrarConCelular(
     DatosRegistroConCelular datos,
   ) => throw UnimplementedError();

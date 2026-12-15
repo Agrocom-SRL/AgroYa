@@ -107,26 +107,25 @@ class _LegalFalla implements LegalRepositorio {
 }
 
 class _AccesoOperador implements proveedor.AccesoProveedorRepositorio {
-  final enviados = <proveedor.DatosPersona>[];
+  final enviados = <proveedor.DatosRegistroConCelular>[];
 
   @override
   Future<proveedor.SesionProveedor?> sesionActual() async => null;
 
   @override
-  Future<proveedor.SesionProveedor> iniciarSesion({
-    required String usuario,
-    required String contrasena,
-  }) => Completer<proveedor.SesionProveedor>().future;
-
-  @override
-  Future<void> registrar(proveedor.DatosPersona datos) async {
-    enviados.add(datos);
-  }
-
-  @override
   Future<proveedor.RegistroConCelularResultado> registrarConCelular(
     proveedor.DatosRegistroConCelular datos,
-  ) => throw UnimplementedError();
+  ) async {
+    enviados.add(datos);
+    return proveedor.RegistroConCelularResultado(
+      sesion: proveedor.SesionProveedor(
+        nombre: '${datos.nombre} ${datos.apellido}',
+        usuario: '',
+        rol: 'operador',
+      ),
+      siguientePaso: null,
+    );
+  }
 
   @override
   Future<EntradaConCelularResultado<proveedor.SesionProveedor>>
@@ -579,31 +578,18 @@ void main() {
               compresor: _SinComprimir(),
               l10n: AppLocalizationsEs(),
             ),
-            child: RegistroProveedorPantalla(alTerminar: () {}),
+            child: RegistroProveedorPantalla(
+              telefonoVerificado: '+59170012345',
+              tokenDeVerificacion: 'tok-wa',
+              alTerminar: () {},
+            ),
           ),
         );
 
     Future<void> hastaElFinalDeDatos(WidgetTester tester) async {
       await _escribir(tester, 'Nombres', 'Mario');
       await _escribir(tester, 'Apellidos', 'Vaca Suárez');
-      await _escribir(tester, 'Carnet de identidad', '9954321 SC');
-      await _escribir(tester, 'Usuario', 'mario.vaca');
-      await _escribir(tester, 'Contraseña', 'abcd');
-      await _escribir(tester, 'Correo de respaldo', 'mario.vaca@correo.bo');
     }
-
-    testWidgets('el correo de respaldo es obligatorio en el primer paso', (
-      tester,
-    ) async {
-      await _montar(
-        tester,
-        registro(_AccesoOperador()),
-        flavor: Flavor.operador,
-      );
-      await _tocar(tester, find.text('Crear cuenta'));
-      expect(find.text('Escribe un correo de respaldo.'), findsOneWidget);
-      expect(find.text('1 de 3'), findsOneWidget);
-    });
 
     testWidgets('en el paso 1 se ven las dos casillas y sin marcarlas no se '
         'registra; no pide licencia', (tester) async {
@@ -664,7 +650,9 @@ void main() {
         await _tocar(tester, crear);
         await tester.pump(const Duration(milliseconds: 100));
         final datos = acceso.enviados.single;
-        expect(datos.correo, 'mario.vaca@correo.bo');
+        expect(datos.token.valor, 'tok-wa');
+        expect(datos.nombre, 'Mario');
+        expect(datos.apellido, 'Vaca Suárez');
         expect(datos.aceptacion.terminosVersion, '2026-3');
       });
     }

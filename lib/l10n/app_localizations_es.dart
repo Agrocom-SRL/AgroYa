@@ -3035,12 +3035,6 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get proveedorAccesoUsuario => 'Usuario';
-
-  @override
-  String get proveedorAccesoContrasena => 'Contraseña';
-
-  @override
   String get proveedorAccesoEntrar => 'Ingresar';
 
   @override
@@ -3069,14 +3063,7 @@ class AppLocalizationsEs extends AppLocalizations {
       'Opcional: frontal, lateral y placa de serie.';
 
   @override
-  String get proveedorAccesoCarnetIdentidad => 'Carnet de identidad';
-
-  @override
   String get proveedorAccesoTelefono => 'Teléfono';
-
-  @override
-  String get proveedorAccesoConEsteUsuarioEntras =>
-      'Con este usuario ingresas a la app. No usa correo.';
 
   @override
   String get proveedorAccesoUsaMenosCaracteres => 'Usa al menos 8 caracteres.';
@@ -3109,9 +3096,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get proveedorAccesoCrearCuenta => 'Crear cuenta';
-
-  @override
-  String get proveedorAccesoReintentar => 'Reintentar';
 
   @override
   String get proveedorAccesoFaltanLasFotosObligatorias =>
@@ -3934,18 +3918,6 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get proveedorAccesoSinConexionQueEscribiste =>
       'Sin conexión. Lo que escribiste se conserva: vuelve a intentarlo con señal y seguimos donde quedó.';
-
-  @override
-  String get proveedorAccesoSinConexionQueEscribiste2 =>
-      'Sin conexión. Lo que escribiste se conserva: vuelve a intentarlo con señal.';
-
-  @override
-  String get proveedorAccesoCuentaQuedoCreadaPero =>
-      'Tu cuenta quedó creada, pero no pudimos ingresar. Vuelve al ingreso e inicia sesión.';
-
-  @override
-  String get proveedorAccesoRevisaLosDatosMarcados =>
-      'Revisa los datos marcados y vuelve a intentarlo.';
 
   @override
   String get proveedorAccesoPudimosCompletarRegistroIntenta =>

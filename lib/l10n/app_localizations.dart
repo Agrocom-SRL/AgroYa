@@ -4964,18 +4964,6 @@ abstract class AppLocalizations {
   /// **'Quitar la foto {numero}'**
   String terrenosQuitarFoto(int numero);
 
-  /// No description provided for @proveedorAccesoUsuario.
-  ///
-  /// In es, this message translates to:
-  /// **'Usuario'**
-  String get proveedorAccesoUsuario;
-
-  /// No description provided for @proveedorAccesoContrasena.
-  ///
-  /// In es, this message translates to:
-  /// **'Contraseña'**
-  String get proveedorAccesoContrasena;
-
   /// No description provided for @proveedorAccesoEntrar.
   ///
   /// In es, this message translates to:
@@ -5024,23 +5012,11 @@ abstract class AppLocalizations {
   /// **'Opcional: frontal, lateral y placa de serie.'**
   String get proveedorAccesoFrontalLateralPlacaSerie;
 
-  /// No description provided for @proveedorAccesoCarnetIdentidad.
-  ///
-  /// In es, this message translates to:
-  /// **'Carnet de identidad'**
-  String get proveedorAccesoCarnetIdentidad;
-
   /// No description provided for @proveedorAccesoTelefono.
   ///
   /// In es, this message translates to:
   /// **'Teléfono'**
   String get proveedorAccesoTelefono;
-
-  /// No description provided for @proveedorAccesoConEsteUsuarioEntras.
-  ///
-  /// In es, this message translates to:
-  /// **'Con este usuario ingresas a la app. No usa correo.'**
-  String get proveedorAccesoConEsteUsuarioEntras;
 
   /// No description provided for @proveedorAccesoUsaMenosCaracteres.
   ///
@@ -5101,12 +5077,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Crear cuenta'**
   String get proveedorAccesoCrearCuenta;
-
-  /// No description provided for @proveedorAccesoReintentar.
-  ///
-  /// In es, this message translates to:
-  /// **'Reintentar'**
-  String get proveedorAccesoReintentar;
 
   /// No description provided for @proveedorAccesoFaltanLasFotosObligatorias.
   ///
@@ -6415,24 +6385,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Sin conexión. Lo que escribiste se conserva: vuelve a intentarlo con señal y seguimos donde quedó.'**
   String get proveedorAccesoSinConexionQueEscribiste;
-
-  /// No description provided for @proveedorAccesoSinConexionQueEscribiste2.
-  ///
-  /// In es, this message translates to:
-  /// **'Sin conexión. Lo que escribiste se conserva: vuelve a intentarlo con señal.'**
-  String get proveedorAccesoSinConexionQueEscribiste2;
-
-  /// No description provided for @proveedorAccesoCuentaQuedoCreadaPero.
-  ///
-  /// In es, this message translates to:
-  /// **'Tu cuenta quedó creada, pero no pudimos ingresar. Vuelve al ingreso e inicia sesión.'**
-  String get proveedorAccesoCuentaQuedoCreadaPero;
-
-  /// No description provided for @proveedorAccesoRevisaLosDatosMarcados.
-  ///
-  /// In es, this message translates to:
-  /// **'Revisa los datos marcados y vuelve a intentarlo.'**
-  String get proveedorAccesoRevisaLosDatosMarcados;
 
   /// No description provided for @proveedorAccesoPudimosCompletarRegistroIntenta.
   ///

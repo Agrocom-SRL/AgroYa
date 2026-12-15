@@ -32,37 +32,24 @@ class _AccesoFalso implements AccesoProveedorRepositorio {
   Future<SesionProveedor?> sesionActual() async => sesion;
 
   @override
-  Future<SesionProveedor> iniciarSesion({
-    required String usuario,
-    required String contrasena,
-  }) async {
-    llamadas.add('sesion');
-    final f = falla;
-    if (f != null) {
-      falla = null;
-      throw f;
-    }
-    return sesion = SesionProveedor(
-      nombre: 'Carlos Mamani',
-      usuario: usuario,
-      rol: 'proveedor',
-    );
-  }
-
-  @override
-  Future<void> registrar(DatosPersona datos) async {
+  Future<RegistroConCelularResultado> registrarConCelular(
+    DatosRegistroConCelular datos,
+  ) async {
     llamadas.add('registrar');
     final f = falla;
     if (f != null) {
       falla = null;
       throw f;
     }
+    return RegistroConCelularResultado(
+      sesion: sesion = const SesionProveedor(
+        nombre: 'Carlos Mamani',
+        usuario: '',
+        rol: 'proveedor',
+      ),
+      siguientePaso: null,
+    );
   }
-
-  @override
-  Future<RegistroConCelularResultado> registrarConCelular(
-    DatosRegistroConCelular datos,
-  ) => throw UnimplementedError();
 
   /// Lo que responde la próxima entrada con el celular; sin nada, abre la
   /// sesión.
@@ -130,14 +117,10 @@ class _CompresorIdentidad implements CompresorEvidencia {
   Future<Uint8List> comprimir(Uint8List bytes) async => bytes;
 }
 
-final _persona = DatosPersona(
-  nombres: 'Carlos',
-  apellidos: 'Mamani',
-  documentoIdentidad: '123',
-  telefono: '70012345',
-  usuario: 'carlos.mamani',
-  contrasena: '0000abcd',
-  correo: 'respaldo@correo.bo',
+const _persona = DatosRegistroConCelular(
+  token: TokenDeVerificacion('tok-wa'),
+  nombre: 'Carlos',
+  apellido: 'Mamani',
   aceptacion: AceptacionLegal(
     terminosVersion: '2026-3',
     privacidadVersion: '2026-3',
@@ -155,117 +138,8 @@ final _dron = DatosDron(
 void main() {
   group('acceso real', () {
     late EntornoRed e;
-    late AccesoProveedorRed acceso;
 
-    AccesoProveedorRed crear(List<String> roles) => AccesoProveedorRed(
-      api: e.api,
-      tokenStore: e.tokens,
-      dispositivoStore: DispositivoFijo(),
-      rolesPreferidos: roles,
-      nombreDispositivo: 'Agrocom Operador',
-    );
-
-    Map<String, dynamic> token(String rol) => {
-      'token': 'abc',
-      'usuario': {'id': 9, 'name': 'Carlos Mamani', 'username': 'carlos'},
-      'rol': {'id': 7, 'name': rol},
-    };
-
-    setUp(() {
-      e = EntornoRed(token: null);
-      acceso = crear(['proveedor', 'operador']);
-    });
-
-    test(
-      'guarda el token en almacenamiento seguro y no la contraseña',
-      () async {
-        e.servidor.responder(
-          'POST',
-          '/api/auth/token',
-          codigo: 201,
-          cuerpo: token('proveedor'),
-        );
-        final s = await acceso.iniciarSesion(
-          usuario: ' carlos.mamani ',
-          contrasena: '0000',
-        );
-        expect(s.rol, 'proveedor');
-        expect(e.tokens.token, 'abc');
-        final cuerpo =
-            e.servidor.de('POST', '/api/auth/token').single.cuerpo! as Map;
-        expect(cuerpo['username'], 'carlos.mamani');
-        expect(cuerpo['nombre_dispositivo'], 'Agrocom Operador');
-      },
-    );
-
-    test('con dos roles elige primero proveedor y luego operador', () async {
-      e.servidor.responder(
-        'POST',
-        '/api/auth/token',
-        secuencia: [
-          (
-            409,
-            {
-              'message': 'Debes indicar con qué rol opera.',
-              'roles': [
-                {'id': 1, 'name': 'operador'},
-                {'id': 7, 'name': 'proveedor'},
-              ],
-            },
-          ),
-          (201, token('proveedor')),
-        ],
-      );
-      await acceso.iniciarSesion(usuario: 'carlos', contrasena: '0000');
-      final enviados = e.servidor.de('POST', '/api/auth/token').toList();
-      expect((enviados.last.cuerpo! as Map)['role_id'], 7);
-    });
-
-    test('el auxiliar no entra con una cuenta de operador', () async {
-      e.servidor.responder(
-        'POST',
-        '/api/auth/token',
-        codigo: 201,
-        cuerpo: token('operador'),
-      );
-      e.servidor.responder('DELETE', '/api/auth/token', codigo: 204);
-      await expectLater(
-        crear(['auxiliar']).iniciarSesion(usuario: 'x', contrasena: 'y'),
-        throwsA(
-          isA<AccesoProveedorExcepcion>().having(
-            (x) => x.motivo,
-            'motivo',
-            MotivoFalloAcceso.cuentaAjena,
-          ),
-        ),
-      );
-      expect(e.tokens.token, isNull);
-    });
-
-    test('credenciales malas y sin red se distinguen', () async {
-      e.servidor.responder('POST', '/api/auth/token', codigo: 401, cuerpo: {});
-      await expectLater(
-        acceso.iniciarSesion(usuario: 'x', contrasena: 'mala'),
-        throwsA(
-          isA<AccesoProveedorExcepcion>().having(
-            (x) => x.motivo,
-            'motivo',
-            MotivoFalloAcceso.credencialesInvalidas,
-          ),
-        ),
-      );
-      e.servidor.sinRed = true;
-      await expectLater(
-        acceso.iniciarSesion(usuario: 'x', contrasena: 'y'),
-        throwsA(
-          isA<AccesoProveedorExcepcion>().having(
-            (x) => x.motivo,
-            'motivo',
-            MotivoFalloAcceso.sinConexion,
-          ),
-        ),
-      );
-    });
+    setUp(() => e = EntornoRed(token: null));
 
     test('cerrar sesión borra el token aunque no haya red', () async {
       e.tokens.token = 'abc';
@@ -279,55 +153,6 @@ void main() {
       );
       await a.cerrarSesion();
       expect(e.tokens.token, isNull);
-    });
-
-    test(
-      'el registro manda los datos de la persona, sin licencia, y la fecha',
-      () async {
-        e.servidor.responder(
-          'POST',
-          '/api/proveedores/registro',
-          codigo: 201,
-          cuerpo: {'proveedor': {}},
-        );
-        await acceso.registrar(_persona);
-        final c =
-            e.servidor.de('POST', '/api/proveedores/registro').single.cuerpo!
-                as Map;
-        expect(c['tipo'], 'independiente');
-        expect(c.containsKey('fecha_nacimiento'), isFalse);
-        expect(c['mayor_de_edad'], isTrue);
-        expect(c.containsKey('licencia_numero'), isFalse);
-        expect(c.containsKey('licencia_vence'), isFalse);
-        expect(c.containsKey('categoria_habilitacion'), isFalse);
-        // Sin razón social ni documento fiscal, se usan el nombre y el carnet.
-        expect(c['razon_social'], 'Carlos Mamani');
-        expect(c['documento_fiscal'], '123');
-      },
-    );
-
-    test('un 422 devuelve los errores por campo', () async {
-      e.servidor.responder(
-        'POST',
-        '/api/proveedores/registro',
-        codigo: 422,
-        cuerpo: {
-          'message': 'Ese usuario ya existe.',
-          'errors': {
-            'username': ['Ese usuario ya existe.'],
-          },
-        },
-      );
-      await expectLater(
-        acceso.registrar(_persona),
-        throwsA(
-          isA<AccesoProveedorExcepcion>().having(
-            (x) => x.porCampo['username'],
-            'username',
-            'Ese usuario ya existe.',
-          ),
-        ),
-      );
     });
 
     test('el dron y sus fotos se suben con sus tipos', () async {
@@ -499,7 +324,7 @@ void main() {
       final d = _DronesFalso();
       final c = crear(a, d);
       await c.crearCuenta(_persona);
-      expect(a.llamadas, ['registrar', 'sesion']);
+      expect(a.llamadas, ['registrar']);
       expect(d.llamadas, isEmpty);
       expect(c.state.paso, PasoRegistro.dron);
       expect(c.state.terminado, isFalse);
@@ -550,27 +375,10 @@ void main() {
         expect(c.state.mensaje, contains('Sin conexión'));
         expect(c.state.paso, PasoRegistro.fotos);
         await c.guardarFotos();
-        expect(a.llamadas, ['registrar', 'sesion']);
+        expect(a.llamadas, ['registrar']);
         expect(d.llamadas.where((x) => x == 'dron'), hasLength(1));
         expect(d.llamadas.where((x) => x.startsWith('foto')), hasLength(3));
         expect(c.state.terminado, isTrue);
-        await c.close();
-      },
-    );
-
-    test(
-      'un error por campo se conserva para marcarlo en el formulario',
-      () async {
-        final a = _AccesoFalso()
-          ..falla = const AccesoProveedorExcepcion(
-            MotivoFalloAcceso.validacion,
-            mensaje: 'Revisa',
-            porCampo: {'username': 'Ese usuario ya existe.'},
-          );
-        final c = crear(a, _DronesFalso());
-        await c.crearCuenta(_persona);
-        expect(c.state.erroresPorCampo['username'], 'Ese usuario ya existe.');
-        expect(c.state.paso, PasoRegistro.cuenta);
         await c.close();
       },
     );

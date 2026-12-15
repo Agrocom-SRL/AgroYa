@@ -11,15 +11,11 @@ import 'package:agroya/nucleo/api/marketplace_http.dart';
 import 'package:agroya/nucleo/auth/biometria.dart';
 import 'package:agroya/nucleo/auth/bloqueo_biometrico.dart';
 import 'package:agroya/nucleo/auth/bloqueo_biometrico_store.dart';
-import 'package:agroya/nucleo/camara/selector_imagen.dart';
-import 'package:agroya/nucleo/evidencias/compresor_evidencia.dart';
 import 'package:agroya/operador/acceso/data/acceso_proveedor_red.dart';
 import 'package:agroya/operador/acceso/domain/acceso_proveedor.dart';
 import 'package:agroya/operador/acceso/presentation/acceso_cubit.dart';
-import 'package:agroya/operador/acceso/presentation/registro_cubit.dart';
 import 'package:agroya/operador/cuenta/data/cuenta_proveedor_red.dart';
 import 'package:agroya/operador/cuenta/domain/cuenta_proveedor.dart';
-import 'package:agroya/nucleo/legal/domain/legal.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../cliente/red/dobles_red.dart';
@@ -31,20 +27,6 @@ Map<String, dynamic> _token(String rol) => {
   'usuario': _usuario,
   'rol': {'id': 7, 'name': rol},
 };
-
-final _persona = DatosPersona(
-  nombres: 'Carlos',
-  apellidos: 'Mamani',
-  documentoIdentidad: '123',
-  telefono: '70012345',
-  usuario: 'carlos.mamani',
-  contrasena: 'abcd',
-  correo: 'respaldo@correo.bo',
-  aceptacion: AceptacionLegal(
-    terminosVersion: '2026-3',
-    privacidadVersion: '2026-3',
-  ),
-);
 
 void main() {
   group('AccesoProveedorRed según el contrato de cuenta', () {
@@ -63,92 +45,11 @@ void main() {
       e.servidor.responder('DELETE', '/api/auth/token', codigo: 204);
     });
 
-    test('el ingreso declara la app operador', () async {
-      e.servidor.responder(
-        'POST',
-        '/api/auth/token',
-        codigo: 201,
-        cuerpo: _token('proveedor'),
-      );
-      await acceso.iniciarSesion(usuario: '70012345', contrasena: 'abcd');
-      final cuerpo =
-          e.servidor.de('POST', '/api/auth/token').single.cuerpo! as Map;
-      expect(cuerpo['app'], 'operador');
-    });
-
-    test('429 se distingue de una contraseña errada', () async {
-      e.servidor.responder('POST', '/api/auth/token', codigo: 429, cuerpo: {});
-      await expectLater(
-        acceso.iniciarSesion(usuario: 'x', contrasena: 'y'),
-        throwsA(
-          isA<AccesoProveedorExcepcion>().having(
-            (x) => x.motivo,
-            'motivo',
-            MotivoFalloAcceso.demasiadosIntentos,
-          ),
-        ),
-      );
-    });
-
-    test(
-      '403 tipo_de_cuenta_incorrecto muestra el texto del servidor',
-      () async {
-        e.servidor.responder(
-          'POST',
-          '/api/auth/token',
-          codigo: 403,
-          cuerpo: {
-            'message': 'Esta cuenta es de cliente: ingresa en la app Agrocom.',
-            'codigo': 'tipo_de_cuenta_incorrecto',
-            'tipo_cuenta': 'cliente',
-          },
-        );
-        await expectLater(
-          acceso.iniciarSesion(usuario: 'x', contrasena: 'y'),
-          throwsA(
-            isA<AccesoProveedorExcepcion>()
-                .having(
-                  (x) => x.motivo,
-                  'motivo',
-                  MotivoFalloAcceso.cuentaAjena,
-                )
-                .having((x) => x.mensaje, 'mensaje', contains('app Agrocom.')),
-          ),
-        );
-      },
-    );
-
-    test('409 cuenta_ya_registrada no crea nada', () async {
-      e.servidor.responder(
-        'POST',
-        '/api/proveedores/registro',
-        codigo: 409,
-        cuerpo: {
-          'message': 'Ya tienes una cuenta.',
-          'codigo': 'cuenta_ya_registrada',
-          'tipo_cuenta': 'proveedor',
-        },
-      );
-      await expectLater(
-        acceso.registrar(_persona),
-        throwsA(
-          isA<AccesoProveedorExcepcion>()
-              .having(
-                (x) => x.motivo,
-                'motivo',
-                MotivoFalloAcceso.cuentaYaRegistrada,
-              )
-              .having((x) => x.tipoCuenta, 'tipoCuenta', 'proveedor'),
-        ),
-      );
-    });
-
     test('una cuenta con eliminación vigente entra restringida', () async {
       e.servidor
         ..responder(
           'POST',
-          '/api/auth/token',
-          codigo: 201,
+          '/api/sesion/por-celular',
           cuerpo: _token('proveedor'),
         )
         ..responder(
@@ -163,10 +64,10 @@ void main() {
             'impedimentos': <String>[],
           },
         );
-      final s = await acceso.iniciarSesion(
-        usuario: 'carlos',
-        contrasena: 'abcd',
+      final r = await acceso.entrarConCelular(
+        const TokenDeVerificacion('tok-wa'),
       );
+      final s = (r as EntradaConCelularAbierta<SesionProveedor>).sesion;
       expect(s.enEliminacion, isTrue);
       expect(e.tokens.token, 'abc');
     });
@@ -175,8 +76,7 @@ void main() {
       e.servidor
         ..responder(
           'POST',
-          '/api/auth/token',
-          codigo: 201,
+          '/api/sesion/por-celular',
           cuerpo: _token('proveedor'),
         )
         ..responder(
@@ -184,10 +84,10 @@ void main() {
           '/api/cuenta/eliminacion',
           cuerpo: {'eliminacion': null, 'impedimentos': <String>[]},
         );
-      final s = await acceso.iniciarSesion(
-        usuario: 'carlos',
-        contrasena: 'abcd',
+      final r = await acceso.entrarConCelular(
+        const TokenDeVerificacion('tok-wa'),
       );
+      final s = (r as EntradaConCelularAbierta<SesionProveedor>).sesion;
       expect(s.enEliminacion, isFalse);
     });
   });
@@ -291,34 +191,6 @@ void main() {
       expect(c.state, isA<AccesoEnEliminacion>());
       await c.close();
     });
-  });
-
-  group('alta del proveedor', () {
-    test(
-      'un 409 muestra «Ya tienes una cuenta» y no sigue con el alta',
-      () async {
-        final acceso = _Acceso()
-          ..falla = const AccesoProveedorExcepcion(
-            MotivoFalloAcceso.cuentaYaRegistrada,
-            tipoCuenta: 'proveedor',
-          );
-        final drones = _Drones();
-        final c = RegistroCubit(
-          acceso: acceso,
-          drones: drones,
-          selector: _Selector(),
-          compresor: _Compresor(),
-          l10n: AppLocalizationsEs(),
-        );
-        await c.crearCuenta(_persona);
-        expect(c.state.cuentaExistente, isTrue);
-        expect(c.state.tipoCuentaExistente, 'proveedor');
-        expect(c.state.mensaje, isNull);
-        expect(c.state.enviando, isFalse);
-        expect(drones.llamadas, isEmpty);
-        await c.close();
-      },
-    );
   });
 
   group('siguiente_paso de /api/proveedores/mi', () {
@@ -425,33 +297,6 @@ class _Acceso implements AccesoProveedorRepositorio {
   Future<SesionProveedor?> sesionActual() async => sesion;
 
   @override
-  Future<SesionProveedor> iniciarSesion({
-    required String usuario,
-    required String contrasena,
-  }) async {
-    final f = falla;
-    if (f != null) {
-      falla = null;
-      throw f;
-    }
-    return sesion = SesionProveedor(
-      nombre: 'Carlos',
-      usuario: usuario,
-      rol: 'proveedor',
-      enEliminacion: enEliminacion,
-    );
-  }
-
-  @override
-  Future<void> registrar(DatosPersona datos) async {
-    final f = falla;
-    if (f != null) {
-      falla = null;
-      throw f;
-    }
-  }
-
-  @override
   Future<RegistroConCelularResultado> registrarConCelular(
     DatosRegistroConCelular datos,
   ) => throw UnimplementedError();
@@ -482,34 +327,4 @@ class _Acceso implements AccesoProveedorRepositorio {
 
   @override
   Future<void> cerrarSesion() async => sesion = null;
-}
-
-class _Drones implements RegistroDronesRepositorio {
-  final llamadas = <String>[];
-
-  @override
-  Future<int> registrarDron(DatosDron datos) async {
-    llamadas.add('dron');
-    return 1;
-  }
-
-  @override
-  Future<void> subirFoto(int dronId, FotoDronLista foto) async =>
-      llamadas.add('foto');
-}
-
-class _Selector implements SelectorImagen {
-  @override
-  Future<Uint8List?> tomarFoto() async => Uint8List.fromList([1]);
-
-  @override
-  Future<Uint8List?> elegirDeGaleria() async => Uint8List.fromList([2]);
-
-  @override
-  Future<Uint8List?> tomarSelfie() async => null;
-}
-
-class _Compresor implements CompresorEvidencia {
-  @override
-  Future<Uint8List> comprimir(Uint8List bytes) async => bytes;
 }
