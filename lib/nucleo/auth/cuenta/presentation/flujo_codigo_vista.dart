@@ -15,8 +15,6 @@ import '../../../ui/tokens_campo.dart';
 import '../domain/cuenta_seguridad.dart';
 import 'eliminar_cuenta_pantalla.dart' show BotonDestructivoCuenta;
 import 'flujo_codigo_cubit.dart';
-import 'metodos_recuperacion_cubit.dart';
-import 'metodos_recuperacion_vista.dart';
 import 'textos_cuenta_seguridad.dart';
 
 IconData iconoDeCanal(CanalCodigo c) => switch (c) {
@@ -208,16 +206,10 @@ class FlujoCodigoVista extends StatefulWidget {
     this.pideContrasenaNueva = false,
     this.antesDelSelector,
     this.validarAntesDeEnviar,
-    this.envioCondicional = false,
     this.confirmarDestructivo = false,
     this.estiloCampo = EstiloCampo.limpio,
-    this.conMetodosDelServidor = false,
     super.key,
   });
-
-  /// Los canales los dice el servidor ([MetodosRecuperacionCubit] en el
-  /// árbol): solo se dibujan los que llegan.
-  final bool conMetodosDelServidor;
 
   /// Confirmar es irreversible (eliminar la cuenta): el botón va en el tono
   /// de error ([BotonDestructivoCuenta]) en vez del botón principal.
@@ -237,10 +229,6 @@ class FlujoCodigoVista extends StatefulWidget {
 
   /// Se consulta antes de pedir el código; con `false` no se envía nada.
   final bool Function()? validarAntesDeEnviar;
-
-  /// El servidor no confirma si la cuenta existe (recuperación del acceso):
-  /// el texto dice «si existe una cuenta».
-  final bool envioCondicional;
 
   @override
   State<FlujoCodigoVista> createState() => _FlujoCodigoVistaState();
@@ -310,18 +298,11 @@ class _FlujoCodigoVistaState extends State<FlujoCodigoVista> {
           AvisoFallaCuenta(
             falla: estado.falla!,
             // El canal caído ya no está entre los disponibles.
-            alternativas: widget.conMetodosDelServidor
-                ? _disponiblesDelServidor(context, estado)
-                : cubit.disponibles,
+            alternativas: cubit.disponibles,
           ),
           const SizedBox(height: EspaciadoCampo.l),
         ],
-        if (widget.conMetodosDelServidor)
-          MetodosRecuperacionVista(
-            selector: (canales) => _selector(cubit, estado, canales, enEspera),
-          )
-        else
-          _selector(cubit, estado, cubit.canales, enEspera),
+        _selector(cubit, estado, cubit.canales, enEspera),
         if (enEspera)
           Padding(
             padding: const EdgeInsets.only(top: EspaciadoCampo.s),
@@ -338,14 +319,6 @@ class _FlujoCodigoVistaState extends State<FlujoCodigoVista> {
     );
   }
 
-  List<CanalCodigo> _disponiblesDelServidor(
-    BuildContext context,
-    FlujoCodigoEstado estado,
-  ) => [
-    for (final c in context.read<MetodosRecuperacionCubit>().state.metodos)
-      if (!estado.canalesCaidos.contains(c)) c,
-  ];
-
   Widget _selector(
     FlujoCodigoCubit cubit,
     FlujoCodigoEstado estado,
@@ -356,7 +329,6 @@ class _FlujoCodigoVistaState extends State<FlujoCodigoVista> {
     caidos: estado.canalesCaidos,
     enviandoCanal: estado.enviando ? estado.canal : null,
     bloqueado: estado.enviando || enEspera,
-    destacarUnico: widget.conMetodosDelServidor,
     alElegir: (canal) {
       if (widget.validarAntesDeEnviar?.call() ?? true) {
         cubit.enviar(canal);
@@ -372,22 +344,11 @@ class _FlujoCodigoVistaState extends State<FlujoCodigoVista> {
     final canal = estado.canal;
     final l10n = AppLocalizations.of(context);
     final destino = estado.destino;
-    final condicional = widget.envioCondicional;
     final envio = destino != null
-        ? (condicional
-              ? l10n.cuentaCodigoEnvioCondicionalA(destino)
-              : l10n.cuentaCodigoEnvioA(destino))
+        ? l10n.cuentaCodigoEnvioA(destino)
         : canal != null
-        ? (condicional
-              ? l10n.cuentaCodigoEnvioCondicionalPor(
-                  TextosCuentaSeguridad.canal(l10n, canal),
-                )
-              : l10n.cuentaCodigoEnvioPor(
-                  TextosCuentaSeguridad.canal(l10n, canal),
-                ))
-        : (condicional
-              ? l10n.cuentaCodigoEnvioCondicional
-              : l10n.cuentaCodigoEnvio);
+        ? l10n.cuentaCodigoEnvioPor(TextosCuentaSeguridad.canal(l10n, canal))
+        : l10n.cuentaCodigoEnvio;
     return Form(
       key: _formulario,
       child: Column(

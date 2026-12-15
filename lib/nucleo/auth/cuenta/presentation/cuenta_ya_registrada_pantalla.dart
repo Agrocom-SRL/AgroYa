@@ -3,20 +3,19 @@ import 'package:flutter/material.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../marketplace/ui/boton_principal_marketplace.dart';
 import '../../presentation/pagina_acceso.dart';
+import '../../../ui/componentes/encabezado_de_marca.dart';
 import '../../../ui/paleta_campo.dart';
 import '../../../ui/tokens_campo.dart';
 import '../domain/cuenta_seguridad.dart';
-import 'rol_acceso_cuenta.dart';
 
 /// `409 cuenta_ya_registrada`: el teléfono o el documento ya tienen cuenta.
-/// No crea nada ni dice cuál de los dos datos chocó; explica y ofrece entrar
-/// o recuperar el acceso. Un proveedor con el registro a medias, al iniciar
+/// No crea nada ni dice cuál de los dos datos chocó; explica y ofrece entrar.
+/// Un proveedor con el registro a medias, al iniciar
 /// sesión, continúa donde quedó (`siguiente_paso`), sin crear otra cuenta.
 class CuentaYaRegistradaPantalla extends StatelessWidget {
   const CuentaYaRegistradaPantalla({
     required this.app,
     required this.alIniciarSesion,
-    required this.alRecuperarAcceso,
     this.tipoCuenta,
     super.key,
   });
@@ -26,7 +25,6 @@ class CuentaYaRegistradaPantalla extends StatelessWidget {
   /// `tipo_cuenta` del cuerpo del `409`, si vino.
   final String? tipoCuenta;
   final VoidCallback alIniciarSesion;
-  final VoidCallback alRecuperarAcceso;
 
   @override
   Widget build(BuildContext context) {
@@ -35,7 +33,10 @@ class CuentaYaRegistradaPantalla extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final deOtraApp = tipoCuenta != null && tipoCuenta != app.codigo;
     return PaginaAcceso(
-      rol: app.rol,
+      rol: switch (app) {
+        AppCuenta.cliente => RolApp.cliente,
+        AppCuenta.proveedor => RolApp.operador,
+      },
       conVolver: true,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -77,23 +78,14 @@ class CuentaYaRegistradaPantalla extends StatelessWidget {
             ),
           ],
           const SizedBox(height: EspaciadoCampo.xl),
-          if (!deOtraApp) ...[
+          if (!deOtraApp)
             BotonPrincipalMarketplace(
               key: const Key('ya-registrada-iniciar-sesion'),
               texto: l10n.cuentaIniciarSesion,
               alto: ObjetivoTactilCampo.guantes,
               onPressed: alIniciarSesion,
-            ),
-            const SizedBox(height: EspaciadoCampo.s),
-            TextButton(
-              key: const Key('ya-registrada-recuperar'),
-              style: TextButton.styleFrom(
-                minimumSize: const Size.fromHeight(ObjetivoTactilCampo.guantes),
-              ),
-              onPressed: alRecuperarAcceso,
-              child: Text(l10n.cuentaOlvideContrasena),
-            ),
-          ] else
+            )
+          else
             BotonPrincipalMarketplace(
               key: const Key('ya-registrada-volver'),
               texto: l10n.cuentaVolver,

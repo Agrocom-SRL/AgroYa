@@ -5,9 +5,8 @@ import '../../../api/api_excepcion.dart';
 import '../../token_store.dart';
 import '../domain/cuenta_seguridad.dart';
 
-/// Seguridad de la cuenta contra la API (`/api/auth/recuperar*`,
-/// `/api/auth/renovar`, `/api/cuenta/*`). Es en línea y sin outbox: la
-/// persona espera la respuesta del servidor (ADR 0016).
+/// Seguridad de la cuenta contra la API (`/api/auth/renovar`,
+/// `/api/cuenta/*`). Es en línea y sin outbox: la persona espera la respuesta del servidor (ADR 0016).
 class CuentaSeguridadRed implements CuentaSeguridadRepositorio {
   CuentaSeguridadRed({
     required ApiClient api,
@@ -20,76 +19,6 @@ class CuentaSeguridadRed implements CuentaSeguridadRepositorio {
   final ApiClient _api;
   final TokenStore _tokenStore;
   final DateTime Function() _ahora;
-
-  @override
-  Future<List<CanalCodigo>> metodosDeRecuperacion() async {
-    try {
-      final r = await _api.get('/api/auth/recuperar/metodos');
-      final datos = r.data;
-      return metodosDe(datos is Map ? datos['metodos'] : null);
-    } on ApiExcepcionServidor catch (e) {
-      // Un servidor desplegado sin la ruta solo sabe enviar por correo.
-      if (e.codigo == 404) return const [CanalCodigo.correo];
-      throw traducirFalla(e);
-    } on ApiExcepcionRed {
-      throw const CuentaSinConexion();
-    } on ApiExcepcionDesconocida {
-      throw const CuentaErrorDesconocido();
-    }
-  }
-
-  /// Canales conocidos de la respuesta, en el orden del servidor y sin
-  /// repetir; un valor que esta versión no conoce se ignora.
-  static List<CanalCodigo> metodosDe(Object? json) {
-    final canales = <CanalCodigo>[];
-    if (json is List) {
-      for (final m in json) {
-        final canal = CanalCodigo.deCodigo(m);
-        if (canal != null && !canales.contains(canal)) canales.add(canal);
-      }
-    }
-    return canales;
-  }
-
-  @override
-  Future<void> pedirRecuperacion({
-    required String identificador,
-    required AppCuenta app,
-    required CanalCodigo canal,
-  }) async {
-    await _llamar(
-      () => _api.post(
-        '/api/auth/recuperar',
-        data: {
-          'identificador': identificador.trim(),
-          'app': app.codigo,
-          'canal': canal.codigo,
-        },
-      ),
-      canal: canal,
-    );
-  }
-
-  @override
-  Future<String> confirmarRecuperacion({
-    required String identificador,
-    required AppCuenta app,
-    required String codigo,
-    required String contrasenaNueva,
-  }) async {
-    final cuerpo = await _llamar(
-      () => _api.post(
-        '/api/auth/recuperar/confirmar',
-        data: {
-          'identificador': identificador.trim(),
-          'app': app.codigo,
-          'codigo': codigo.trim(),
-          'password_nueva': contrasenaNueva,
-        },
-      ),
-    );
-    return '${cuerpo['username'] ?? ''}';
-  }
 
   @override
   Future<CodigoEnviado> pedirCodigoTelefono(CanalCodigo canal) async {

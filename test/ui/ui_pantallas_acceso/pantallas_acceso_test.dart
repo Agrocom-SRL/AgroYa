@@ -24,7 +24,6 @@ import 'package:agroya/cliente/acceso/presentation/registro_cliente_pantalla.dar
 import 'package:agroya/nucleo/auth/cuenta/data/cuenta_seguridad_demo.dart';
 import 'package:agroya/nucleo/auth/cuenta/domain/cuenta_seguridad.dart';
 import 'package:agroya/nucleo/auth/cuenta/presentation/cuenta_ya_registrada_pantalla.dart';
-import 'package:agroya/nucleo/auth/cuenta/presentation/recuperar_acceso_pantalla.dart';
 import 'package:agroya/nucleo/camara/selector_imagen.dart';
 import 'package:agroya/nucleo/legal/data/legal_demo.dart';
 import 'package:agroya/nucleo/legal/domain/legal.dart';
@@ -591,23 +590,8 @@ Widget _registroCliente() => MultiRepositoryProvider(
   child: RegistroClientePantalla(alEntrar: (_) {}, alVolver: () {}),
 );
 
-Widget _recuperar(AppCuenta app) =>
-    RepositoryProvider<CuentaSeguridadRepositorio>.value(
-      value: CuentaSeguridadDemo(),
-      child: RecuperarAccesoPantalla(app: app),
-    );
-
-Widget _recuperarCon(AppCuenta app, CuentaSeguridadDemo repo) =>
-    RepositoryProvider<CuentaSeguridadRepositorio>.value(
-      value: repo,
-      child: RecuperarAccesoPantalla(app: app),
-    );
-
-Widget _yaRegistrada(AppCuenta app) => CuentaYaRegistradaPantalla(
-  app: app,
-  alIniciarSesion: () {},
-  alRecuperarAcceso: () {},
-);
+Widget _yaRegistrada(AppCuenta app) =>
+    CuentaYaRegistradaPantalla(app: app, alIniciarSesion: () {});
 
 /// Claves de los widgets de estructura, en el orden en que aparecen.
 List<String> _estructura(WidgetTester tester) {
@@ -630,14 +614,6 @@ void _accesoConFotoDeFondo() {
       'registro del cliente': (_registroCliente, RolApp.cliente),
       'ingreso del operador': (_puertaOperador, RolApp.operador),
       'registro del operador': (_registro, RolApp.operador),
-      'recuperar acceso del cliente': (
-        () => _recuperar(AppCuenta.cliente),
-        RolApp.cliente,
-      ),
-      'recuperar acceso del operador': (
-        () => _recuperar(AppCuenta.proveedor),
-        RolApp.operador,
-      ),
       'cuenta ya registrada del cliente': (
         () => _yaRegistrada(AppCuenta.cliente),
         RolApp.cliente,
@@ -742,22 +718,11 @@ void _accesoConFotoDeFondo() {
       }
     });
 
-    testWidgets('la recuperación es simétrica en las dos apps', (tester) async {
-      await _montar(tester, _recuperar(AppCuenta.cliente), tamano: _chico);
-      final cliente = _estructura(tester);
-      await _montar(tester, _recuperar(AppCuenta.proveedor), tamano: _chico);
-      expect(_estructura(tester), cliente);
-    });
-
-    testWidgets('la marca de recuperación y de «Ya tienes una cuenta» queda al '
-        'mismo margen que en el ingreso, con la flecha en su propia fila', (
-      tester,
-    ) async {
-      await _montar(tester, _recuperar(AppCuenta.cliente), tamano: _chico);
+    testWidgets('la marca de «Ya tienes una cuenta» queda al mismo margen en '
+        'las dos apps, con la flecha en su propia fila', (tester) async {
+      await _montar(tester, _yaRegistrada(AppCuenta.cliente), tamano: _chico);
       final margen = tester.getTopLeft(find.byType(EncabezadoDeMarca)).dx;
       for (final pantalla in [
-        _recuperar(AppCuenta.cliente),
-        _recuperar(AppCuenta.proveedor),
         _yaRegistrada(AppCuenta.cliente),
         _yaRegistrada(AppCuenta.proveedor),
       ]) {
@@ -832,39 +797,6 @@ void _accesoConFotoDeFondo() {
       });
     }
 
-    final estadosDeMetodos = <String, CuentaSeguridadDemo Function()>{
-      'un_metodo': () =>
-          CuentaSeguridadDemo(metodosDeRecuperacionDemo: [CanalCodigo.correo]),
-      'sin_metodos': () =>
-          CuentaSeguridadDemo(metodosDeRecuperacionDemo: const []),
-      'error': () =>
-          CuentaSeguridadDemo(fallaMetodos: const CuentaSinConexion()),
-    };
-    for (final MapEntry(key: estado, value: repo) in estadosDeMetodos.entries) {
-      testWidgets('golden recuperar acceso, $estado, cliente, claro', (
-        tester,
-      ) async {
-        await _montar(
-          tester,
-          _recuperarCon(AppCuenta.cliente, repo()),
-          tamano: _chico,
-        );
-        await _golden(tester, 'recuperar_${estado}_cliente_claro_360x640');
-      });
-
-      testWidgets('golden recuperar acceso, $estado, operador, oscuro', (
-        tester,
-      ) async {
-        await _montar(
-          tester,
-          _recuperarCon(AppCuenta.proveedor, repo()),
-          modo: ModoVisualCampo.oscuro,
-          tamano: _chico,
-        );
-        await _golden(tester, 'recuperar_${estado}_operador_oscuro_360x640');
-      });
-    }
-
     for (final tamano in [_chico, _grande]) {
       final t = _tam(tamano);
       for (final (modo, nombre) in [
@@ -905,25 +837,6 @@ void _accesoConFotoDeFondo() {
             tamano: tamano,
           );
           await _golden(tester, 'ya_registrada_operador_${nombre}_$t');
-        });
-
-        testWidgets('golden recuperar acceso, cliente y operador, $nombre $t', (
-          tester,
-        ) async {
-          await _montar(
-            tester,
-            _recuperar(AppCuenta.cliente),
-            modo: modo,
-            tamano: tamano,
-          );
-          await _golden(tester, 'recuperar_cliente_${nombre}_$t');
-          await _montar(
-            tester,
-            _recuperar(AppCuenta.proveedor),
-            modo: modo,
-            tamano: tamano,
-          );
-          await _golden(tester, 'recuperar_operador_${nombre}_$t');
         });
       }
     }

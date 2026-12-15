@@ -8119,24 +8119,6 @@ abstract class AppLocalizations {
   /// **'Te enviamos un código de 6 dígitos.'**
   String get cuentaCodigoEnvio;
 
-  /// No description provided for @cuentaCodigoEnvioCondicionalA.
-  ///
-  /// In es, this message translates to:
-  /// **'Si existe una cuenta con esos datos, enviamos un código de 6 dígitos a {destino}.'**
-  String cuentaCodigoEnvioCondicionalA(String destino);
-
-  /// No description provided for @cuentaCodigoEnvioCondicionalPor.
-  ///
-  /// In es, this message translates to:
-  /// **'Si existe una cuenta con esos datos, enviamos un código de 6 dígitos por {medio}.'**
-  String cuentaCodigoEnvioCondicionalPor(String medio);
-
-  /// No description provided for @cuentaCodigoEnvioCondicional.
-  ///
-  /// In es, this message translates to:
-  /// **'Si existe una cuenta con esos datos, enviamos un código de 6 dígitos.'**
-  String get cuentaCodigoEnvioCondicional;
-
   /// No description provided for @cuentaCodigoVence.
   ///
   /// In es, this message translates to:
@@ -8197,12 +8179,6 @@ abstract class AppLocalizations {
   /// **'No me llegó: probar por otro medio'**
   String get cuentaCodigoOtroMedio;
 
-  /// No description provided for @cuentaCambiarContrasena.
-  ///
-  /// In es, this message translates to:
-  /// **'Cambiar contraseña'**
-  String get cuentaCambiarContrasena;
-
   /// No description provided for @cuentaIniciarSesion.
   ///
   /// In es, this message translates to:
@@ -8220,72 +8196,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Cerrar sesión'**
   String get cuentaCerrarSesion;
-
-  /// No description provided for @cuentaOlvideContrasena.
-  ///
-  /// In es, this message translates to:
-  /// **'Olvidé mi contraseña'**
-  String get cuentaOlvideContrasena;
-
-  /// No description provided for @cuentaMetodosVacio.
-  ///
-  /// In es, this message translates to:
-  /// **'Por ahora no podemos enviarte un código. Escríbenos desde Ayuda y soporte y te ayudamos a recuperar tu acceso.'**
-  String get cuentaMetodosVacio;
-
-  /// No description provided for @cuentaMetodosReintentar.
-  ///
-  /// In es, this message translates to:
-  /// **'Vuelve a intentarlo'**
-  String get cuentaMetodosReintentar;
-
-  /// No description provided for @cuentaRecuperarTitulo.
-  ///
-  /// In es, this message translates to:
-  /// **'Recuperar acceso'**
-  String get cuentaRecuperarTitulo;
-
-  /// No description provided for @cuentaRecuperarComoRecibir.
-  ///
-  /// In es, this message translates to:
-  /// **'¿Cómo quieres recibir el código?'**
-  String get cuentaRecuperarComoRecibir;
-
-  /// No description provided for @cuentaRecuperarDetalle.
-  ///
-  /// In es, this message translates to:
-  /// **'Escribe tu usuario, teléfono o correo. Te enviaremos un código de 6 dígitos para crear una contraseña nueva.'**
-  String get cuentaRecuperarDetalle;
-
-  /// No description provided for @cuentaRecuperarIdentificador.
-  ///
-  /// In es, this message translates to:
-  /// **'Usuario, teléfono o correo'**
-  String get cuentaRecuperarIdentificador;
-
-  /// No description provided for @cuentaRecuperarEscribeIdentificador.
-  ///
-  /// In es, this message translates to:
-  /// **'Escribe tu usuario, teléfono o correo'**
-  String get cuentaRecuperarEscribeIdentificador;
-
-  /// No description provided for @cuentaRecuperarExitoTitulo.
-  ///
-  /// In es, this message translates to:
-  /// **'Cambiaste tu contraseña'**
-  String get cuentaRecuperarExitoTitulo;
-
-  /// No description provided for @cuentaRecuperarExitoSinUsuario.
-  ///
-  /// In es, this message translates to:
-  /// **'Ya puedes iniciar sesión con tu usuario y la contraseña nueva.'**
-  String get cuentaRecuperarExitoSinUsuario;
-
-  /// No description provided for @cuentaRecuperarExitoConUsuario.
-  ///
-  /// In es, this message translates to:
-  /// **'Tu usuario es {usuario}. Ya puedes iniciar sesión con la contraseña nueva.'**
-  String cuentaRecuperarExitoConUsuario(String usuario);
 
   /// No description provided for @cuentaVerificaTelefono.
   ///

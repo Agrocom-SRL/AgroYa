@@ -34,104 +34,7 @@ void main() {
     repo = CuentaSeguridadRed(api: api, tokenStore: tokens, ahora: () => ahora);
   });
 
-  group('métodos de recuperación', () {
-    test('lee los canales en el orden del servidor', () async {
-      when(() => api.get('/api/auth/recuperar/metodos')).thenAnswer(
-        (_) async => _ok({
-          'metodos': ['correo', 'whatsapp', 'sms'],
-        }),
-      );
-      expect(await repo.metodosDeRecuperacion(), [
-        CanalCodigo.correo,
-        CanalCodigo.whatsapp,
-        CanalCodigo.sms,
-      ]);
-    });
-
-    test(
-      'una lista vacía es válida y un canal desconocido se ignora',
-      () async {
-        when(
-          () => api.get('/api/auth/recuperar/metodos'),
-        ).thenAnswer((_) async => _ok({'metodos': <String>[]}));
-        expect(await repo.metodosDeRecuperacion(), isEmpty);
-        when(() => api.get('/api/auth/recuperar/metodos')).thenAnswer(
-          (_) async => _ok({
-            'metodos': ['telegram', 'correo', 'correo'],
-          }),
-        );
-        expect(await repo.metodosDeRecuperacion(), [CanalCodigo.correo]);
-      },
-    );
-
-    test('un 404 (servidor sin la ruta) ofrece solo el correo', () async {
-      when(
-        () => api.get('/api/auth/recuperar/metodos'),
-      ).thenThrow(const ApiExcepcionServidor(404, {}));
-      expect(await repo.metodosDeRecuperacion(), [CanalCodigo.correo]);
-    });
-
-    test('sin red lanza CuentaSinConexion y un 500 falla sin culpar', () async {
-      when(
-        () => api.get('/api/auth/recuperar/metodos'),
-      ).thenThrow(const ApiExcepcionRed());
-      expect(repo.metodosDeRecuperacion(), throwsA(isA<CuentaSinConexion>()));
-      when(
-        () => api.get('/api/auth/recuperar/metodos'),
-      ).thenThrow(const ApiExcepcionServidor(500, {}));
-      expect(
-        repo.metodosDeRecuperacion(),
-        throwsA(isA<CuentaErrorDesconocido>()),
-      );
-    });
-  });
-
-  group('recuperación del acceso', () {
-    test('envía identificador, app y canal', () async {
-      when(
-        () => api.post(any(), data: any(named: 'data')),
-      ).thenAnswer((_) async => _ok({'message': 'ok'}, 202));
-      await repo.pedirRecuperacion(
-        identificador: '  70012345 ',
-        app: AppCuenta.proveedor,
-        canal: CanalCodigo.sms,
-      );
-      verify(
-        () => api.post(
-          '/api/auth/recuperar',
-          data: {
-            'identificador': '70012345',
-            'app': 'proveedor',
-            'canal': 'sms',
-          },
-        ),
-      ).called(1);
-    });
-
-    test('confirmar devuelve el usuario de la cuenta', () async {
-      when(
-        () => api.post(any(), data: any(named: 'data')),
-      ).thenAnswer((_) async => _ok({'message': 'ok', 'username': 'rosa.c'}));
-      final usuario = await repo.confirmarRecuperacion(
-        identificador: 'rosa',
-        app: AppCuenta.cliente,
-        codigo: ' 482913 ',
-        contrasenaNueva: 'abcd',
-      );
-      expect(usuario, 'rosa.c');
-      verify(
-        () => api.post(
-          '/api/auth/recuperar/confirmar',
-          data: {
-            'identificador': 'rosa',
-            'app': 'cliente',
-            'codigo': '482913',
-            'password_nueva': 'abcd',
-          },
-        ),
-      ).called(1);
-    });
-
+  group('fallas del servidor', () {
     test('503 canal_no_disponible es un fallo de canal, no de la persona', () {
       when(() => api.post(any(), data: any(named: 'data'))).thenThrow(
         const ApiExcepcionServidor(503, {
@@ -141,11 +44,7 @@ void main() {
         }),
       );
       expect(
-        repo.pedirRecuperacion(
-          identificador: 'a',
-          app: AppCuenta.cliente,
-          canal: CanalCodigo.whatsapp,
-        ),
+        repo.pedirCodigoTelefono(CanalCodigo.whatsapp),
         throwsA(
           isA<CuentaCanalNoDisponible>().having(
             (f) => f.canal,
@@ -165,11 +64,7 @@ void main() {
         ),
       );
       expect(
-        repo.pedirRecuperacion(
-          identificador: 'a',
-          app: AppCuenta.cliente,
-          canal: CanalCodigo.correo,
-        ),
+        repo.pedirCodigoTelefono(CanalCodigo.sms),
         throwsA(
           isA<CuentaLimiteExcedido>().having(
             (f) => f.espera,

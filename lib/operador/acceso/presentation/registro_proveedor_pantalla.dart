@@ -6,7 +6,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:agroya/l10n/app_localizations.dart';
 import 'package:agroya/nucleo/auth/cuenta/domain/cuenta_seguridad.dart';
 import 'package:agroya/nucleo/auth/cuenta/presentation/cuenta_ya_registrada_pantalla.dart';
-import 'package:agroya/nucleo/auth/cuenta/presentation/recuperar_acceso_pantalla.dart';
 import 'package:agroya/nucleo/auth/cuenta/presentation/verificacion_celular_registro.dart';
 import 'package:agroya/nucleo/camara/selector_imagen.dart';
 import 'package:agroya/nucleo/legal/domain/legal.dart';
@@ -398,8 +397,8 @@ class _RegistroProveedorPantallaState extends State<RegistroProveedorPantalla> {
   );
 
   /// `409 cuenta_ya_registrada`: explica que ya existe una cuenta y manda al
-  /// ingreso (o a recuperar el acceso). Al iniciar sesión, la app continúa
-  /// donde quedó el registro según `siguiente_paso`.
+  /// ingreso. Al iniciar sesión, la app continúa donde quedó el registro
+  /// según `siguiente_paso`.
   void _avisarCuentaExistente(String? tipoCuenta) {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
@@ -408,9 +407,6 @@ class _RegistroProveedorPantallaState extends State<RegistroProveedorPantalla> {
           tipoCuenta: tipoCuenta,
           alIniciarSesion: () =>
               Navigator.of(rutaContext).popUntil((r) => r.isFirst),
-          alRecuperarAcceso: () async {
-            await abrirRecuperarAcceso(rutaContext, app: AppCuenta.proveedor);
-          },
         ),
       ),
     );

@@ -6,12 +6,6 @@ class CuentaSeguridadDemo implements CuentaSeguridadRepositorio {
   CuentaSeguridadDemo({
     this.telefonoVerificado = false,
     this.canalesCaidos = const {},
-    this.metodosDeRecuperacionDemo = const [
-      CanalCodigo.correo,
-      CanalCodigo.whatsapp,
-      CanalCodigo.sms,
-    ],
-    this.fallaMetodos,
     this.impedimentos = const [],
     DateTime Function()? ahora,
   }) : _ahora = ahora ?? DateTime.now;
@@ -24,11 +18,6 @@ class CuentaSeguridadDemo implements CuentaSeguridadRepositorio {
   final Set<CanalCodigo> canalesCaidos;
   final List<ImpedimentoEliminacion> impedimentos;
 
-  /// Lo que responde `GET /api/auth/recuperar/metodos` en el demo.
-  final List<CanalCodigo> metodosDeRecuperacionDemo;
-
-  /// Si no es `null`, leer los métodos de recuperación falla con ella.
-  final CuentaFalla? fallaMetodos;
   final DateTime Function() _ahora;
 
   EliminacionCuenta? _eliminacion;
@@ -40,32 +29,6 @@ class CuentaSeguridadDemo implements CuentaSeguridadRepositorio {
 
   void _codigo(String codigo) {
     if (codigo.trim() != codigoValido) throw const CuentaCodigoInvalido();
-  }
-
-  @override
-  Future<List<CanalCodigo>> metodosDeRecuperacion() async {
-    final falla = fallaMetodos;
-    if (falla != null) throw falla;
-    return metodosDeRecuperacionDemo;
-  }
-
-  @override
-  Future<void> pedirRecuperacion({
-    required String identificador,
-    required AppCuenta app,
-    required CanalCodigo canal,
-  }) async => _canal(canal);
-
-  @override
-  Future<String> confirmarRecuperacion({
-    required String identificador,
-    required AppCuenta app,
-    required String codigo,
-    required String contrasenaNueva,
-  }) async {
-    _codigo(codigo);
-    contrasena = contrasenaNueva;
-    return 'demo.usuario';
   }
 
   @override
