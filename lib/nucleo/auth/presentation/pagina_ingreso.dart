@@ -18,14 +18,12 @@ class ClavesIngreso {
     required this.usuario,
     required this.contrasena,
     required this.ingresar,
-    required this.recuperar,
     required this.registro,
   });
 
   final Key usuario;
   final Key contrasena;
   final Key ingresar;
-  final Key recuperar;
   final Key registro;
 }
 
@@ -54,7 +52,6 @@ class PaginaIngreso extends StatelessWidget {
     required this.enviando,
     required this.enEspera,
     required this.alIngresar,
-    required this.alRecuperar,
     this.alRegistrar,
     this.mensaje,
     this.tonoMensaje = TonoAviso.error,
@@ -88,7 +85,6 @@ class PaginaIngreso extends StatelessWidget {
   /// Hay una operación en curso o la sesión ya está resuelta: sin toques.
   final bool enEspera;
   final VoidCallback alIngresar;
-  final VoidCallback alRecuperar;
 
   /// Sin él no hay enlace al registro.
   final VoidCallback? alRegistrar;
@@ -186,21 +182,6 @@ class PaginaIngreso extends StatelessWidget {
                 errorServidor: errorContrasena,
                 onChanged: alEscribir,
                 onFieldSubmitted: (_) => alIngresar(),
-              ),
-              Align(
-                alignment: Alignment.centerRight,
-                child: TextButton(
-                  key: claves.recuperar,
-                  onPressed: enviando ? null : alRecuperar,
-                  style: TextButton.styleFrom(
-                    minimumSize: Size(ObjetivoTactilCampo.minimo, alto),
-                    foregroundColor: paleta.acentoTexto,
-                    textStyle: texto.bodyMedium?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  child: Text(l10n.cuentaOlvideContrasena),
-                ),
               ),
               if (ampliado && alRegistrar != null)
                 Padding(

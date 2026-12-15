@@ -5022,20 +5022,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get cuentaCodigoEnvio => 'Te enviamos un código de 6 dígitos.';
 
   @override
-  String cuentaCodigoEnvioCondicionalA(String destino) {
-    return 'Si existe una cuenta con esos datos, enviamos un código de 6 dígitos a $destino.';
-  }
-
-  @override
-  String cuentaCodigoEnvioCondicionalPor(String medio) {
-    return 'Si existe una cuenta con esos datos, enviamos un código de 6 dígitos por $medio.';
-  }
-
-  @override
-  String get cuentaCodigoEnvioCondicional =>
-      'Si existe una cuenta con esos datos, enviamos un código de 6 dígitos.';
-
-  @override
   String cuentaCodigoVence(String envio) {
     return '$envio Vence en 10 minutos.';
   }
@@ -5082,45 +5068,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get cuentaCerrarSesion => 'Cerrar sesión';
-
-  @override
-  String get cuentaOlvideContrasena => 'Olvidé mi contraseña';
-
-  @override
-  String get cuentaMetodosVacio =>
-      'Por ahora no podemos enviarte un código. Escríbenos desde Ayuda y soporte y te ayudamos a recuperar tu acceso.';
-
-  @override
-  String get cuentaMetodosReintentar => 'Vuelve a intentarlo';
-
-  @override
-  String get cuentaRecuperarTitulo => 'Recuperar acceso';
-
-  @override
-  String get cuentaRecuperarComoRecibir => '¿Cómo quieres recibir el código?';
-
-  @override
-  String get cuentaRecuperarDetalle =>
-      'Escribe tu usuario, teléfono o correo. Te enviaremos un código de 6 dígitos para crear una contraseña nueva.';
-
-  @override
-  String get cuentaRecuperarIdentificador => 'Usuario, teléfono o correo';
-
-  @override
-  String get cuentaRecuperarEscribeIdentificador =>
-      'Escribe tu usuario, teléfono o correo';
-
-  @override
-  String get cuentaRecuperarExitoTitulo => 'Cambiaste tu contraseña';
-
-  @override
-  String get cuentaRecuperarExitoSinUsuario =>
-      'Ya puedes iniciar sesión con tu usuario y la contraseña nueva.';
-
-  @override
-  String cuentaRecuperarExitoConUsuario(String usuario) {
-    return 'Tu usuario es $usuario. Ya puedes iniciar sesión con la contraseña nueva.';
-  }
 
   @override
   String get cuentaCambiarConfirmaTitulo => 'Confirma que eres tú';

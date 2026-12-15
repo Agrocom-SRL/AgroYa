@@ -2,10 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:agroya/l10n/app_localizations.dart';
-import 'package:agroya/nucleo/auth/cuenta/domain/cuenta_seguridad.dart';
 import 'package:agroya/nucleo/auth/cuenta/presentation/cuenta_en_eliminacion_pantalla.dart';
 import 'package:agroya/nucleo/legal/presentation/compuerta_legal.dart';
-import 'package:agroya/nucleo/auth/cuenta/presentation/recuperar_acceso_pantalla.dart';
 import 'package:agroya/nucleo/auth/presentation/bloqueo_biometrico_widgets.dart';
 import 'package:agroya/nucleo/auth/presentation/pagina_ingreso.dart';
 import 'package:agroya/nucleo/ui/componentes/encabezado_de_marca.dart';
@@ -96,7 +94,7 @@ class _PuertaAccesoState extends State<PuertaAcceso> {
 /// el distintivo «Operador», el título, usuario y contraseña en campos del
 /// catálogo y una sola acción principal. Requiere red: si falla, el aviso
 /// dice por qué (sin señal va como alerta con su ícono) y lo escrito se
-/// conserva. Debajo, «Olvidé mi contraseña» y el alta del operador.
+/// conserva. Debajo, el alta del operador.
 class IngresoProveedorPantalla extends StatefulWidget {
   const IngresoProveedorPantalla({
     required this.estado,
@@ -127,19 +125,6 @@ class _IngresoProveedorPantallaState extends State<IngresoProveedorPantalla> {
     super.dispose();
   }
 
-  /// «Olvidé mi contraseña»: al terminar deja el usuario en el campo.
-  Future<void> _recuperarAcceso() async {
-    final usuario = await abrirRecuperarAcceso(
-      context,
-      app: AppCuenta.proveedor,
-      identificador: _usuario.text,
-    );
-    if (usuario != null && usuario.isNotEmpty && mounted) {
-      _usuario.text = usuario;
-      _contrasena.clear();
-    }
-  }
-
   void _entrar() {
     setState(() => _intentado = true);
     if (!(_clave.currentState?.validate() ?? false)) return;
@@ -158,7 +143,6 @@ class _IngresoProveedorPantallaState extends State<IngresoProveedorPantalla> {
         usuario: Key('ingreso-usuario'),
         contrasena: Key('ingreso-contrasena'),
         ingresar: Key('ingreso-entrar'),
-        recuperar: Key('ingreso-recuperar'),
         registro: Key('ingreso-registro'),
       ),
       formulario: _clave,
@@ -178,7 +162,6 @@ class _IngresoProveedorPantallaState extends State<IngresoProveedorPantalla> {
       enviando: e.enviando,
       enEspera: e.enEspera,
       alIngresar: _entrar,
-      alRecuperar: _recuperarAcceso,
       alRegistrar: widget.permiteRegistro ? () => abrirRegistro(context) : null,
       mensaje: mensaje,
       tonoMensaje: e.sinConexion || e.sesionVencida

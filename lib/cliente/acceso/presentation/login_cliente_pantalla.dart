@@ -2,8 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../l10n/app_localizations.dart';
-import '../../../nucleo/auth/cuenta/domain/cuenta_seguridad.dart';
-import '../../../nucleo/auth/cuenta/presentation/recuperar_acceso_pantalla.dart';
 import '../../../nucleo/marketplace/ui/aviso_marketplace.dart';
 import '../../../nucleo/auth/presentation/pagina_ingreso.dart';
 import '../../../nucleo/ui/componentes/encabezado_de_marca.dart';
@@ -78,20 +76,6 @@ class _FormularioState extends State<_Formulario> {
     );
   }
 
-  /// «Olvidé mi contraseña»: al terminar, deja el usuario en el campo para
-  /// que solo falte escribir la contraseña nueva.
-  Future<void> _recuperarAcceso() async {
-    final usuario = await abrirRecuperarAcceso(
-      context,
-      app: AppCuenta.cliente,
-      identificador: _usuario.text,
-    );
-    if (usuario != null && usuario.isNotEmpty && mounted) {
-      _usuario.text = usuario;
-      _contrasena.clear();
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -105,7 +89,6 @@ class _FormularioState extends State<_Formulario> {
             usuario: Key('login-usuario'),
             contrasena: Key('login-contrasena'),
             ingresar: Key('login-ingresar'),
-            recuperar: Key('login-recuperar'),
             registro: Key('login-crear-cuenta'),
           ),
           formulario: _formulario,
@@ -123,7 +106,6 @@ class _FormularioState extends State<_Formulario> {
           enviando: estado.enviando,
           enEspera: estado.enEspera,
           alIngresar: _enviar,
-          alRecuperar: _recuperarAcceso,
           alRegistrar: widget.alCrearCuenta,
           mensaje: mensaje,
           tonoMensaje: estado.sinConexion ? TonoAviso.alerta : TonoAviso.error,

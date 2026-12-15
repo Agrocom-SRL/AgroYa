@@ -1,5 +1,5 @@
-// Pantallas de seguridad de la cuenta (cliente y operador): recuperar acceso,
-// verificar teléfono, ajustes, eliminar la cuenta, cuenta en eliminación y
+// Pantallas de seguridad de la cuenta (cliente y operador): verificar
+// teléfono, ajustes, eliminar la cuenta, cuenta en eliminación y
 // «Ya tienes una cuenta». Con el repositorio en memoria (código 000000).
 
 import 'package:agroya/l10n/app_localizations.dart';
@@ -8,7 +8,6 @@ import 'package:agroya/nucleo/auth/cuenta/domain/cuenta_seguridad.dart';
 import 'package:agroya/nucleo/auth/cuenta/presentation/cuenta_en_eliminacion_pantalla.dart';
 import 'package:agroya/nucleo/auth/cuenta/presentation/cuenta_ya_registrada_pantalla.dart';
 import 'package:agroya/nucleo/auth/cuenta/presentation/eliminar_cuenta_pantalla.dart';
-import 'package:agroya/nucleo/auth/cuenta/presentation/recuperar_acceso_pantalla.dart';
 import 'package:agroya/nucleo/auth/cuenta/presentation/verificar_telefono_hoja.dart';
 import 'package:agroya/nucleo/cuenta/presentation/secciones_cuenta_perfil.dart';
 import 'package:agroya/nucleo/ui/paleta_campo.dart';
@@ -69,190 +68,6 @@ Future<void> _tocar(WidgetTester tester, Finder f) async {
 }
 
 void main() {
-  group('Recuperar acceso', () {
-    testWidgets('valida el identificador, ofrece otro canal si uno cae y '
-        'devuelve el usuario al terminar', (tester) async {
-      final repo = CuentaSeguridadDemo(canalesCaidos: {CanalCodigo.whatsapp});
-      String? usuario;
-      await _montar(
-        tester,
-        Builder(
-          builder: (context) => Scaffold(
-            body: TextButton(
-              key: const Key('abrir'),
-              onPressed: () async => usuario = await abrirRecuperarAcceso(
-                context,
-                app: AppCuenta.cliente,
-              ),
-              child: const Text('abrir'),
-            ),
-          ),
-        ),
-        repo,
-      );
-      await _tocar(tester, find.byKey(const Key('abrir')));
-
-      // Sin identificador no se envía nada.
-      await _tocar(tester, find.byKey(const Key('canal-sms')));
-      expect(
-        find.text('Escribe tu usuario, teléfono o correo'),
-        findsOneWidget,
-      );
-      expect(find.byKey(const Key('campo-codigo')), findsNothing);
-
-      await tester.enterText(_campo('recuperar-identificador'), 'rosa');
-      await _tocar(tester, find.byKey(const Key('canal-whatsapp')));
-      // El canal caído se explica sin culpar a la persona y se ofrece otro.
-      expect(
-        find.textContaining('WhatsApp no está disponible por ahora'),
-        findsOneWidget,
-      );
-      // Las alternativas siguen el orden que ofrece el servidor.
-      expect(find.textContaining('por Correo o SMS'), findsOneWidget);
-      expect(find.byKey(const Key('campo-codigo')), findsNothing);
-
-      await _tocar(tester, find.byKey(const Key('canal-correo')));
-      expect(find.byKey(const Key('campo-codigo')), findsOneWidget);
-      // La recuperación nunca confirma si la cuenta existe.
-      expect(
-        find.textContaining('Si existe una cuenta con esos datos'),
-        findsOneWidget,
-      );
-
-      // Código malo: falla clara y se puede reintentar.
-      await tester.enterText(_campo('campo-codigo'), '111111');
-      await tester.enterText(_campo('campo-contrasena-nueva'), 'abcd');
-      await _tocar(tester, find.byKey(const Key('confirmar-codigo')));
-      expect(find.textContaining('no es válido o ya venció'), findsOneWidget);
-
-      await tester.enterText(_campo('campo-codigo'), '000000');
-      await _tocar(tester, find.byKey(const Key('confirmar-codigo')));
-      expect(find.text('Cambiaste tu contraseña'), findsOneWidget);
-      expect(find.textContaining('demo.usuario'), findsOneWidget);
-
-      await _tocar(tester, find.byKey(const Key('recuperar-ir-al-ingreso')));
-      expect(usuario, 'demo.usuario');
-    });
-
-    testWidgets('la contraseña nueva exige 4 caracteres y nada más', (
-      tester,
-    ) async {
-      final repo = CuentaSeguridadDemo();
-      await _montar(
-        tester,
-        const RecuperarAccesoPantalla(app: AppCuenta.proveedor),
-        repo,
-      );
-      await tester.enterText(_campo('recuperar-identificador'), '70012345');
-      await _tocar(tester, find.byKey(const Key('canal-sms')));
-      await tester.enterText(_campo('campo-codigo'), '000000');
-      await tester.enterText(_campo('campo-contrasena-nueva'), 'abc');
-      await _tocar(tester, find.byKey(const Key('confirmar-codigo')));
-      expect(find.text('Usa al menos 4 caracteres'), findsOneWidget);
-
-      // Sin mayúsculas, números ni símbolos: vale.
-      await tester.enterText(_campo('campo-contrasena-nueva'), 'abcd');
-      await _tocar(tester, find.byKey(const Key('confirmar-codigo')));
-      expect(find.text('Cambiaste tu contraseña'), findsOneWidget);
-    });
-  });
-
-  group('Métodos de recuperación que ofrece el servidor', () {
-    Future<void> abrir(
-      WidgetTester tester,
-      CuentaSeguridadDemo repo, {
-      AppCuenta app = AppCuenta.cliente,
-    }) async {
-      await _montar(tester, RecuperarAccesoPantalla(app: app), repo);
-      await _asentar(tester);
-    }
-
-    testWidgets('varios: dibuja solo los que llegan, en su orden', (
-      tester,
-    ) async {
-      await abrir(
-        tester,
-        CuentaSeguridadDemo(
-          metodosDeRecuperacionDemo: [CanalCodigo.correo, CanalCodigo.sms],
-        ),
-      );
-      expect(find.byKey(const Key('canal-correo')), findsOneWidget);
-      expect(find.byKey(const Key('canal-sms')), findsOneWidget);
-      expect(find.byKey(const Key('canal-whatsapp')), findsNothing);
-      expect(find.text('No disponible por ahora'), findsNothing);
-      expect(
-        tester.getTopLeft(find.byKey(const Key('canal-correo'))).dy,
-        lessThan(tester.getTopLeft(find.byKey(const Key('canal-sms'))).dy),
-      );
-    });
-
-    testWidgets('uno solo: queda como única opción y un toque envía', (
-      tester,
-    ) async {
-      await abrir(
-        tester,
-        CuentaSeguridadDemo(metodosDeRecuperacionDemo: [CanalCodigo.correo]),
-        app: AppCuenta.proveedor,
-      );
-      expect(find.byKey(const Key('canal-correo')), findsOneWidget);
-      expect(find.byKey(const Key('canal-sms')), findsNothing);
-      expect(find.byKey(const Key('canal-whatsapp')), findsNothing);
-      await tester.enterText(_campo('recuperar-identificador'), 'rosa');
-      await _tocar(tester, find.byKey(const Key('canal-correo')));
-      expect(find.byKey(const Key('campo-codigo')), findsOneWidget);
-    });
-
-    testWidgets('vacío: explica y ofrece Ayuda y soporte', (tester) async {
-      await abrir(
-        tester,
-        CuentaSeguridadDemo(metodosDeRecuperacionDemo: const []),
-      );
-      expect(find.byKey(const Key('metodos-vacio')), findsOneWidget);
-      expect(
-        find.textContaining('Por ahora no podemos enviarte un código'),
-        findsOneWidget,
-      );
-      expect(find.byKey(const Key('canal-correo')), findsNothing);
-      expect(find.byKey(const Key('metodos-soporte')), findsOneWidget);
-      expect(find.text('Ayuda y soporte'), findsOneWidget);
-    });
-
-    testWidgets('error: avisa y reintenta hasta que llegan los métodos', (
-      tester,
-    ) async {
-      final repo = _MetodosIntermitentes();
-      await abrir(tester, repo);
-      expect(find.byKey(const Key('metodos-falla')), findsOneWidget);
-      expect(find.textContaining('Vuelve a intentarlo'), findsWidgets);
-      expect(find.byKey(const Key('canal-correo')), findsNothing);
-      repo.fallaMetodosAhora = null;
-      await _tocar(tester, find.byKey(const Key('metodos-reintentar')));
-      expect(find.byKey(const Key('metodos-falla')), findsNothing);
-      expect(find.byKey(const Key('canal-correo')), findsOneWidget);
-    });
-
-    testWidgets('sin conexión: mensaje de red con reintento', (tester) async {
-      await abrir(
-        tester,
-        CuentaSeguridadDemo(fallaMetodos: const CuentaSinConexion()),
-      );
-      expect(find.textContaining('No hay conexión'), findsOneWidget);
-      expect(find.byKey(const Key('metodos-reintentar')), findsOneWidget);
-      expect(find.byKey(const Key('canal-correo')), findsNothing);
-    });
-
-    testWidgets('la pantalla es igual en las dos apps', (tester) async {
-      final repo = CuentaSeguridadDemo(
-        metodosDeRecuperacionDemo: [CanalCodigo.correo],
-      );
-      await abrir(tester, repo);
-      final cliente = find.byType(InkResponse).evaluate().length;
-      await abrir(tester, repo, app: AppCuenta.proveedor);
-      expect(find.byType(InkResponse).evaluate().length, cliente);
-      expect(find.byKey(const Key('canal-correo')), findsOneWidget);
-    });
-  });
-
   group('Verificar teléfono y ajustes de seguridad', () {
     testWidgets('la hoja ofrece WhatsApp y SMS (no correo) y es opcional', (
       tester,
@@ -467,16 +282,14 @@ void main() {
   });
 
   group('Ya tienes una cuenta', () {
-    testWidgets('ofrece iniciar sesión o recuperar el acceso', (tester) async {
+    testWidgets('ofrece iniciar sesión', (tester) async {
       var entrar = 0;
-      var recuperar = 0;
       await _montar(
         tester,
         CuentaYaRegistradaPantalla(
           app: AppCuenta.proveedor,
           tipoCuenta: 'proveedor',
           alIniciarSesion: () => entrar++,
-          alRecuperarAcceso: () => recuperar++,
         ),
         CuentaSeguridadDemo(),
         modo: ModoVisualCampo.oscuro,
@@ -489,8 +302,8 @@ void main() {
         findsOneWidget,
       );
       await tester.tap(find.byKey(const Key('ya-registrada-iniciar-sesion')));
-      await tester.tap(find.byKey(const Key('ya-registrada-recuperar')));
-      expect((entrar, recuperar), (1, 1));
+      expect(find.byKey(const Key('ya-registrada-recuperar')), findsNothing);
+      expect(entrar, 1);
     });
 
     testWidgets('una cuenta de la otra app manda a la app correcta', (
@@ -502,7 +315,6 @@ void main() {
           app: AppCuenta.cliente,
           tipoCuenta: 'proveedor',
           alIniciarSesion: () {},
-          alRecuperarAcceso: () {},
         ),
         CuentaSeguridadDemo(),
       );
@@ -529,16 +341,4 @@ class _MiCuentaYPrivacidad extends StatelessWidget {
       ],
     ),
   );
-}
-
-/// Los métodos fallan hasta que [fallaMetodosAhora] se vacía.
-class _MetodosIntermitentes extends CuentaSeguridadDemo {
-  CuentaFalla? fallaMetodosAhora = const CuentaErrorDesconocido();
-
-  @override
-  Future<List<CanalCodigo>> metodosDeRecuperacion() async {
-    final falla = fallaMetodosAhora;
-    if (falla != null) throw falla;
-    return [CanalCodigo.correo];
-  }
 }

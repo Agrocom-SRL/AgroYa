@@ -4,7 +4,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../nucleo/auth/cuenta/domain/cuenta_seguridad.dart';
 import '../../../nucleo/auth/cuenta/presentation/cuenta_ya_registrada_pantalla.dart';
-import '../../../nucleo/auth/cuenta/presentation/recuperar_acceso_pantalla.dart';
 import '../../../nucleo/auth/cuenta/presentation/verificacion_celular_registro.dart';
 import '../../../nucleo/legal/domain/legal.dart';
 import '../../../nucleo/legal/presentation/bloque_legal_registro.dart';
@@ -56,9 +55,6 @@ class RegistroClientePantalla extends StatelessWidget {
           alIniciarSesion: () {
             Navigator.of(rutaContext).pop();
             irAlIngreso();
-          },
-          alRecuperarAcceso: () async {
-            await abrirRecuperarAcceso(rutaContext, app: AppCuenta.cliente);
           },
         ),
       ),
