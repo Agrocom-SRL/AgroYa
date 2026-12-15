@@ -305,16 +305,6 @@ abstract interface class CuentaSeguridadRepositorio {
     required String contrasenaNueva,
   });
 
-  /// `POST /api/cuenta/contrasena/codigo` (con sesión).
-  Future<CodigoEnviado> pedirCodigoContrasena(CanalCodigo canal);
-
-  /// `PUT /api/cuenta/contrasena`: cierra la sesión de los demás
-  /// dispositivos y conserva la actual.
-  Future<void> cambiarContrasena({
-    required String codigo,
-    required String contrasenaNueva,
-  });
-
   /// `POST /api/cuenta/telefono/verificacion` (solo WhatsApp o SMS).
   Future<CodigoEnviado> pedirCodigoTelefono(CanalCodigo canal);
 

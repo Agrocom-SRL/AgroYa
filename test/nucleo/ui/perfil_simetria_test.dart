@@ -51,7 +51,6 @@ void main() {
       'perfil-verificacion',
       'perfil-datos-personales',
       'perfil-telefono',
-      'perfil-contrasena',
       'perfil-calificaciones',
       'perfil-ayuda-soporte',
       'perfil-eliminar-cuenta',

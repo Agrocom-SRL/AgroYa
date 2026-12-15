@@ -12,12 +12,10 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:agroya/nucleo/auth/cuenta/data/cuenta_seguridad_demo.dart';
 import 'package:agroya/nucleo/auth/cuenta/domain/cuenta_seguridad.dart';
-import 'package:agroya/nucleo/cuenta/data/contrasena_demo.dart';
 import 'package:agroya/nucleo/cuenta/datos/data/datos_personales_demo.dart';
 import 'package:agroya/nucleo/cuenta/datos/domain/datos_personales.dart';
 import 'package:agroya/nucleo/cuenta/datos/domain/datos_personales_repositorio.dart';
 import 'package:agroya/nucleo/cuenta/datos/presentation/datos_personales_pantalla.dart';
-import 'package:agroya/nucleo/cuenta/domain/contrasena_repositorio.dart';
 import 'package:agroya/nucleo/cuenta/datos/presentation/solicitar_cambio_pantalla.dart';
 import 'package:agroya/nucleo/ui/paleta_campo.dart';
 import 'package:agroya/nucleo/flavor.dart';
@@ -35,9 +33,6 @@ const _datos = DatosPersonales(
 /// Los repositorios de cuenta que la app del cliente compone, sin latencia.
 Widget _conCuenta(Widget hijo) => MultiRepositoryProvider(
   providers: [
-    RepositoryProvider<ContrasenaRepositorio>.value(
-      value: ContrasenaDemo(latencia: Duration.zero),
-    ),
     RepositoryProvider<DatosPersonalesRepositorio>.value(
       value: DatosPersonalesDemo(
         _datos,

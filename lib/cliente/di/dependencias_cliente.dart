@@ -86,9 +86,6 @@ import '../calificar/domain/calificacion_repositorio.dart';
 
 import 'package:agroya/nucleo/marketplace/ui/foto_remota.dart';
 
-import '../../nucleo/cuenta/data/contrasena_demo.dart';
-import '../../nucleo/cuenta/data/contrasena_red.dart';
-import '../../nucleo/cuenta/domain/contrasena_repositorio.dart';
 import '../contactos/data/contactos_demo.dart';
 import '../contactos/data/contactos_red.dart';
 import '../contactos/domain/contactos_repositorio.dart';
@@ -155,7 +152,6 @@ class DependenciasCliente {
     this.avisos,
     this.preferenciasAvisos,
     this.contactos,
-    this.contrasena,
     this.datosPersonales,
     this.misDatos,
     this.estadoCuenta,
@@ -264,7 +260,6 @@ class DependenciasCliente {
           ),
       push: DispositivosPushDemo(TokenPushEnMemoria()),
       contactos: ContactosDemo(),
-      contrasena: ContrasenaDemo(),
       soporte: SoporteDemo(),
       trabajo: TrabajoDemo(
         alRescindir: (id, motivo) => solicitudesDemo.rescindir('$id', motivo),
@@ -378,7 +373,6 @@ class DependenciasCliente {
         ),
       ),
       contactos: ContactosRed(http),
-      contrasena: ContrasenaRed(marketplace),
       soporte: SoporteRed(marketplace),
       trabajo: TrabajoRed(marketplace),
       reclamos: ReclamosRed(marketplace),
@@ -456,9 +450,6 @@ class DependenciasCliente {
   /// Contactos de referencia del cliente empresa; sin él, el cliente no los
   /// gestiona (las pruebas que no los necesitan lo omiten).
   final ContactosRepositorio? contactos;
-
-  /// Cambio de contraseña con código; sin él Ajustes no ofrece la fila.
-  final ContrasenaRepositorio? contrasena;
 
   /// «Ayuda y soporte» y los tickets (ADR 0057); sin él, el Perfil no
   /// ofrece el grupo «Ayuda».
@@ -570,8 +561,6 @@ class DependenciasCliente {
         ),
       if (contactos != null)
         RepositoryProvider<ContactosRepositorio>.value(value: contactos!),
-      if (contrasena != null)
-        RepositoryProvider<ContrasenaRepositorio>.value(value: contrasena!),
       if (soporte != null)
         RepositoryProvider<SoporteRepositorio>.value(value: soporte!),
       if (trabajo != null)

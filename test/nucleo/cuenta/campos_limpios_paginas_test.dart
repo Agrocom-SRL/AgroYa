@@ -4,15 +4,10 @@
 import 'package:agroya/l10n/app_localizations.dart';
 import 'package:agroya/nucleo/auth/cuenta/data/cuenta_seguridad_demo.dart';
 import 'package:agroya/nucleo/auth/cuenta/domain/cuenta_seguridad.dart';
-import 'package:agroya/nucleo/auth/cuenta/presentation/cambiar_contrasena_pantalla.dart'
-    as seguridad;
-import 'package:agroya/nucleo/cuenta/data/contrasena_demo.dart';
 import 'package:agroya/nucleo/cuenta/datos/data/datos_personales_demo.dart';
 import 'package:agroya/nucleo/cuenta/datos/domain/datos_personales.dart';
 import 'package:agroya/nucleo/cuenta/datos/domain/datos_personales_repositorio.dart';
 import 'package:agroya/nucleo/cuenta/datos/presentation/datos_personales_pantalla.dart';
-import 'package:agroya/nucleo/cuenta/domain/contrasena_repositorio.dart';
-import 'package:agroya/nucleo/cuenta/presentation/cambiar_contrasena_pantalla.dart';
 import 'package:agroya/nucleo/marketplace/ui/campo_formulario_marketplace.dart';
 import 'package:agroya/nucleo/ui/paleta_campo.dart';
 import 'package:agroya/nucleo/ui/tema_campo.dart';
@@ -41,9 +36,6 @@ Future<void> _montar(WidgetTester tester, Widget home) async {
             latencia: Duration.zero,
             reloj: () => DateTime(2026, 11, 27),
           ),
-        ),
-        RepositoryProvider<ContrasenaRepositorio>.value(
-          value: ContrasenaDemo(latencia: Duration.zero),
         ),
         RepositoryProvider<CuentaSeguridadRepositorio>.value(
           value: CuentaSeguridadDemo(),
@@ -88,23 +80,5 @@ void main() {
   ) async {
     await _montar(tester, const DatosPersonalesPantalla());
     _todosLimpiosConIcono(tester, cantidad: 5);
-  });
-
-  testWidgets('Cambiar contraseña con código: campos limpios', (tester) async {
-    await _montar(tester, const CambiarContrasenaPantalla());
-    await tester.tap(find.byKey(const Key('contrasena-enviar-codigo')));
-    await tester.pumpAndSettle();
-    _todosLimpiosConIcono(tester, cantidad: 3);
-  });
-
-  testWidgets('Cambiar contraseña de la seguridad: campos limpios', (
-    tester,
-  ) async {
-    await _montar(tester, const seguridad.CambiarContrasenaPantalla());
-    await tester.tap(find.byKey(const Key('canal-sms')));
-    for (var i = 0; i < 8; i++) {
-      await tester.pump(const Duration(milliseconds: 50));
-    }
-    _todosLimpiosConIcono(tester, cantidad: 2);
   });
 }
