@@ -8837,4 +8837,30 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get registroCelularTokenInvalido =>
       'Tu verificación venció. Verifica tu celular otra vez para crear tu cuenta.';
+
+  @override
+  String get entradaCelularTitulo => 'Ingresa con tu celular';
+
+  @override
+  String get entradaCelularApoyo =>
+      'Te enviaremos un código por WhatsApp para confirmar que el número es tuyo.';
+
+  @override
+  String get entradaCelularCrearCuenta => '¿No tienes cuenta? Crear cuenta';
+
+  @override
+  String get entradaCelularTokenInvalido =>
+      'Tu verificación venció. Verifica tu celular otra vez para ingresar.';
+
+  @override
+  String get entradaCelularCuentaDeshabilitada =>
+      'Esta cuenta está deshabilitada. Escribe a soporte para revisarla.';
+
+  @override
+  String get entradaCelularTelefonoEnConflicto =>
+      'No se puede ingresar con este número. Escribe a soporte para resolverlo.';
+
+  @override
+  String get entradaCelularCuentaAjena =>
+      'Este número no tiene una cuenta de cliente.';
 }

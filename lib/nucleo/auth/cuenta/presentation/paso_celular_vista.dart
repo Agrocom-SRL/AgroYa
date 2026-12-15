@@ -40,6 +40,10 @@ class PasoCelularVista extends StatefulWidget {
     this.yaTieneCuenta = false,
     this.telefonoInicial = '',
     this.antesDelBoton,
+    this.despuesDelBoton,
+    this.encabezado,
+    this.titulo,
+    this.apoyo,
     super.key,
   });
 
@@ -61,6 +65,17 @@ class PasoCelularVista extends StatefulWidget {
   /// Contenido que va justo sobre «Enviar código» (p. ej. las casillas
   /// legales del registro del cliente).
   final Widget? antesDelBoton;
+
+  /// Contenido bajo «Enviar código» (p. ej. el enlace «Crear cuenta» de la
+  /// entrada del cliente).
+  final Widget? despuesDelBoton;
+
+  /// Contenido sobre el título (p. ej. la nota de sesión vencida).
+  final Widget? encabezado;
+
+  /// Título y apoyo ya traducidos; sin ellos, los del registro.
+  final String? titulo;
+  final String? apoyo;
 
   @override
   State<PasoCelularVista> createState() => _PasoCelularVistaState();
@@ -125,13 +140,20 @@ class _PasoCelularVistaState extends State<PasoCelularVista> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          if (widget.encabezado != null) ...[
+            widget.encabezado!,
+            const SizedBox(height: EspaciadoCampo.l),
+          ],
           Semantics(
             header: true,
-            child: Text(l10n.registroCelularTitulo, style: texto.headlineSmall),
+            child: Text(
+              widget.titulo ?? l10n.registroCelularTitulo,
+              style: texto.headlineSmall,
+            ),
           ),
           const SizedBox(height: EspaciadoCampo.s),
           Text(
-            l10n.registroCelularApoyo,
+            widget.apoyo ?? l10n.registroCelularApoyo,
             style: texto.bodyLarge?.copyWith(color: paleta.textoSecundario),
           ),
           const SizedBox(height: EspaciadoCampo.xl),
@@ -213,6 +235,10 @@ class _PasoCelularVistaState extends State<PasoCelularVista> {
             enviando: widget.enviando,
             onPressed: _enviar,
           ),
+          if (widget.despuesDelBoton != null) ...[
+            const SizedBox(height: EspaciadoCampo.s),
+            widget.despuesDelBoton!,
+          ],
           if (widget.alVolver != null) ...[
             const SizedBox(height: EspaciadoCampo.s),
             TextButton(

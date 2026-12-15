@@ -83,3 +83,9 @@ Las recomendaciones están en el ADR 0082 de `agroya-web`. Las que cambian panta
 - Las pantallas de usuario y contraseña se retiran en la etapa 3; hasta entonces conviven con el registro nuevo.
 - La demo (`CuentaSeguridadDemo`) simula el envío, el código correcto e incorrecto, el vencimiento y el `429`, sin red.
 - Las pantallas nuevas tienen sus goldens en claro y oscuro y se miran en el emulador de Android (con el autocompletado real) y en el simulador de iOS antes de abrir su PR.
+
+## Nota del 2026-12-15: el dueño adelanta la etapa 3 en la beta
+
+Como la app está en beta y los datos del servidor se pueden rehacer con los seeders, el dueño adelanta la etapa 3: **el cliente entra solo con el celular**. Al abrir la app se pide primero el celular y el código de WhatsApp; con el token se llama a `POST /api/sesion/por-celular` (etapa 2). Si el número tiene cuenta, entra; si no la tiene (`404 sin_cuenta`), se piden nombre y apellido y se crea la cuenta con el mismo token, sin volver a pedir el celular. «Crear cuenta» abre el registro que empieza por el nombre.
+
+Se retiran del cliente `LoginClientePantalla`, `LoginClienteCubit`, `RegistroClientePantalla`, `RegistroClienteCubit` y `FormularioAccesoEstado`. Los métodos `iniciarSesion` y `registrar` del repositorio del cliente quedan sin pantalla que los use y se retiran en un paso aparte. El operador conserva el ingreso con contraseña hasta su propio paso.

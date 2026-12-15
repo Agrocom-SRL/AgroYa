@@ -5,11 +5,6 @@
 
 import 'dart:typed_data';
 
-import 'package:agroya/cliente/acceso/data/acceso_demo.dart';
-import 'package:agroya/cliente/acceso/domain/acceso_repositorio.dart'
-    hide DatosRegistroConCelular;
-import 'package:agroya/cliente/acceso/presentation/registro_cliente_cubit.dart';
-import 'package:agroya/cliente/demo/almacen_demo_cliente.dart';
 import 'package:agroya/l10n/app_localizations_es.dart';
 import 'package:agroya/nucleo/auth/cuenta/domain/verificacion_codigo.dart';
 import 'package:agroya/nucleo/camara/selector_imagen.dart';
@@ -52,15 +47,6 @@ class _CompresorQueFalla implements CompresorEvidencia {
 class _AccesoQueRevienta implements AccesoProveedorRepositorio {
   @override
   dynamic noSuchMethod(Invocation invocation) => throw StateError('inesperado');
-}
-
-class _AccesoClienteQueRevienta extends AccesoDemo {
-  _AccesoClienteQueRevienta()
-    : super(AlmacenDemoCliente(), latencia: Duration.zero);
-
-  @override
-  Future<SesionCliente> registrar(DatosRegistroCliente datos) async =>
-      throw StateError('inesperado');
 }
 
 class _Drones implements RegistroDronesRepositorio {
@@ -233,25 +219,5 @@ void main() {
         await c.close();
       },
     );
-  });
-
-  test('RegistroClienteCubit: un fallo inesperado deja de enviar', () async {
-    final c = RegistroClienteCubit(_AccesoClienteQueRevienta());
-    await c.enviar(
-      const DatosRegistroCliente(
-        nombre: 'Ana Roca',
-        telefono: '77123456',
-        usuario: 'ana',
-        contrasena: 'segura123',
-        correo: 'respaldo@correo.bo',
-        aceptacion: AceptacionLegal(
-          terminosVersion: '2026-3',
-          privacidadVersion: '2026-3',
-        ),
-      ),
-    );
-    expect(c.state.enviando, isFalse);
-    expect(c.state.fallo, MotivoFalloAcceso.desconocido);
-    await c.close();
   });
 }

@@ -14415,6 +14415,48 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Tu verificación venció. Verifica tu celular otra vez para crear tu cuenta.'**
   String get registroCelularTokenInvalido;
+
+  /// Título de la entrada del cliente: solo pide el celular (ADR 0045, etapa 3).
+  ///
+  /// In es, this message translates to:
+  /// **'Ingresa con tu celular'**
+  String get entradaCelularTitulo;
+
+  /// Texto de apoyo de la entrada por celular.
+  ///
+  /// In es, this message translates to:
+  /// **'Te enviaremos un código por WhatsApp para confirmar que el número es tuyo.'**
+  String get entradaCelularApoyo;
+
+  /// Enlace de la entrada por celular que abre el registro (nombre, celular y código).
+  ///
+  /// In es, this message translates to:
+  /// **'¿No tienes cuenta? Crear cuenta'**
+  String get entradaCelularCrearCuenta;
+
+  /// Aviso bajo el campo de celular cuando el servidor pide verificar el celular de nuevo antes de entrar.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu verificación venció. Verifica tu celular otra vez para ingresar.'**
+  String get entradaCelularTokenInvalido;
+
+  /// 403 cuenta_deshabilitada al entrar con el celular.
+  ///
+  /// In es, this message translates to:
+  /// **'Esta cuenta está deshabilitada. Escribe a soporte para revisarla.'**
+  String get entradaCelularCuentaDeshabilitada;
+
+  /// 409 telefono_en_conflicto al entrar con el celular.
+  ///
+  /// In es, this message translates to:
+  /// **'No se puede ingresar con este número. Escribe a soporte para resolverlo.'**
+  String get entradaCelularTelefonoEnConflicto;
+
+  /// El número tiene cuenta, pero de otra app (p. ej. operador).
+  ///
+  /// In es, this message translates to:
+  /// **'Este número no tiene una cuenta de cliente.'**
+  String get entradaCelularCuentaAjena;
 }
 
 class _AppLocalizationsDelegate

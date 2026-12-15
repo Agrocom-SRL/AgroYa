@@ -7,6 +7,7 @@ import 'package:agroya/cliente/acceso/presentation/splash_pantalla.dart';
 import 'package:agroya/cliente/app/app_cliente.dart';
 import 'package:agroya/nucleo/auth/presentation/pagina_acceso.dart';
 import 'package:agroya/nucleo/ui/componentes/componentes_campo.dart';
+import 'package:agroya/nucleo/ui/tokens_campo.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -113,86 +114,33 @@ void main() {
     },
   );
 
-  testWidgets('Ya tengo cuenta abre el ingreso', (tester) async {
+  testWidgets('Ya tengo cuenta abre la entrada por celular', (tester) async {
     prepararTelefono(tester);
     await _abrir(tester);
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('onboarding-tengo-cuenta')));
     await tester.pumpAndSettle();
-    expect(find.text('Ingresa a tu cuenta'), findsOneWidget);
+    expect(find.text('Ingresa con tu celular'), findsOneWidget);
+    // Ya no hay ingreso con usuario y contraseña (ADR 0045, etapa 3).
+    expect(find.bySemanticsLabel('Contraseña'), findsNothing);
   });
 
-  testWidgets('ingresar valida en línea y entra al inicio', (tester) async {
-    prepararTelefono(tester);
-    await _abrir(tester, nota: 'Nota de entorno');
-    await _saltarPresentacion(tester);
-    // El ingreso no muestra notas de entorno (servidor ni versión).
-    expect(find.text('Nota de entorno'), findsNothing);
-
-    await tester.tap(find.byKey(const Key('login-ingresar')));
-    await tester.pumpAndSettle();
-    expect(find.text('Escribe tu usuario o teléfono'), findsOneWidget);
-    expect(find.text('Escribe tu contraseña'), findsOneWidget);
-
-    await tester.enterText(
-      find.bySemanticsLabel('Usuario o celular'),
-      'ana finca',
-    );
-    await tester.pumpAndSettle();
-    // Al ingresar se acepta usuario o teléfono y decide el servidor: el
-    // formato del usuario solo se exige al registrarse.
-    expect(
-      find.text('Usa de 3 a 40 letras, números, punto o guion'),
-      findsNothing,
-    );
-    expect(find.text('Escribe tu usuario o teléfono'), findsNothing);
-
-    await tester.enterText(
-      find.bySemanticsLabel('Usuario o celular'),
-      'ana.finca',
-    );
-    await tester.enterText(find.bySemanticsLabel('Contraseña'), 'segura123');
-    await tester.tap(find.byKey(const Key('login-ingresar')));
-    await tester.pumpAndSettle();
-
-    expect(find.text('Hola, Hugo'), findsOneWidget);
-    expect(find.byType(BarraInferiorCampo), findsOneWidget);
-    expect(find.text('Ingresa a tu cuenta'), findsNothing);
-  });
-
-  testWidgets('un fallo de ingreso se explica y conserva lo escrito', (
+  testWidgets('entrar con el celular abre la sesión y entra al inicio', (
     tester,
   ) async {
     prepararTelefono(tester);
-    await _abrir(tester);
+    await _abrir(tester, nota: 'Nota de entorno');
     await _saltarPresentacion(tester);
-
     await tester.enterText(
-      find.bySemanticsLabel('Usuario o celular'),
-      'ana.finca',
+      find.byKey(const Key('paso-celular-telefono')),
+      '70000000',
     );
-    await tester.enterText(
-      find.bySemanticsLabel('Contraseña'),
-      AccesoDemo.contrasenaIncorrecta,
-    );
-    await tester.tap(find.byKey(const Key('login-ingresar')));
+    await tester.tap(find.byKey(const Key('paso-celular-enviar')));
+    await asentarRegistro(tester);
+    await escribirCodigoRegistro(tester);
     await tester.pumpAndSettle();
-    expect(find.textContaining('no coinciden'), findsOneWidget);
-    expect(find.text('ana.finca'), findsOneWidget);
-
-    // Al corregir, el aviso se retira.
-    await tester.enterText(
-      find.bySemanticsLabel('Usuario o celular'),
-      AccesoDemo.usuarioSinConexion,
-    );
-    await tester.pumpAndSettle();
-    expect(find.textContaining('no coinciden'), findsNothing);
-
-    await tester.enterText(find.bySemanticsLabel('Contraseña'), 'segura123');
-    await tester.tap(find.byKey(const Key('login-ingresar')));
-    await tester.pumpAndSettle();
-    expect(find.textContaining('Sin conexión'), findsOneWidget);
-    expect(find.text(AccesoDemo.usuarioSinConexion), findsOneWidget);
+    expect(find.text('Hola, Hugo'), findsOneWidget);
+    expect(find.byType(BarraInferiorCampo), findsOneWidget);
   });
 
   testWidgets('registrarse muestra la falla del servidor con salida y '
@@ -204,15 +152,15 @@ void main() {
     );
     await _saltarPresentacion(tester);
 
-    await tester.tap(find.byKey(const Key('login-crear-cuenta')));
+    await tester.tap(find.byKey(const Key('entrada-crear-cuenta')));
     await tester.pumpAndSettle();
     expect(find.text('¿Cómo te llamas?'), findsOneWidget);
 
-    // Volver regresa al ingreso sin apilar rutas.
+    // Volver regresa a la entrada sin apilar rutas.
     await tester.tap(find.byKey(const Key('acceso-volver')));
     await tester.pumpAndSettle();
-    expect(find.text('Ingresa a tu cuenta'), findsOneWidget);
-    await tester.tap(find.byKey(const Key('login-crear-cuenta')));
+    expect(find.text('Ingresa con tu celular'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('entrada-crear-cuenta')));
     await tester.pumpAndSettle();
 
     await escribirNombreRegistro(tester);
@@ -255,7 +203,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('perfil-confirmar-salida')));
     await tester.pumpAndSettle();
-    expect(find.text('Ingresa a tu cuenta'), findsOneWidget);
+    expect(find.text('Ingresa con tu celular'), findsOneWidget);
     expect(find.byType(BarraInferiorCampo), findsNothing);
   });
 
@@ -270,7 +218,7 @@ void main() {
     expect(find.text('No pudimos abrir tu sesión'), findsOneWidget);
     await tester.tap(find.text('Reintentar'));
     await tester.pumpAndSettle();
-    expect(find.text('Ingresa a tu cuenta'), findsOneWidget);
+    expect(find.text('Ingresa con tu celular'), findsOneWidget);
   });
 
   testWidgets(
@@ -280,13 +228,26 @@ void main() {
       prepararIpad(tester);
       await _abrir(tester);
       await _saltarPresentacion(tester);
-      expect(find.text('Ingresa a tu cuenta'), findsOneWidget);
+      expect(find.text('Ingresa con tu celular'), findsOneWidget);
       expect(find.byType(EncabezadoDeMarca), findsOneWidget);
       final ancho = tester
-          .getSize(find.byKey(const Key('login-usuario')))
+          .getSize(find.byKey(const Key('paso-celular-telefono')))
           .width;
-      expect(ancho, lessThanOrEqualTo(PaginaAcceso.anchoFormulario));
-      final centro = tester.getCenter(find.byKey(const Key('login-usuario')));
+      // La página limita el ancho; el paso del celular suma su propio margen.
+      expect(
+        ancho,
+        lessThanOrEqualTo(
+          PaginaAcceso.anchoFormulario +
+              2 *
+                  EspaciadoCampo.margenLateral(
+                    tester.view.physicalSize.width /
+                        tester.view.devicePixelRatio,
+                  ),
+        ),
+      );
+      final centro = tester.getCenter(
+        find.byKey(const Key('paso-celular-telefono')),
+      );
       expect(
         centro.dx,
         closeTo(
@@ -295,7 +256,9 @@ void main() {
         ),
       );
       // La acción vive en la onda inferior, dentro del mismo ancho máximo.
-      final boton = tester.getRect(find.byKey(const Key('login-ingresar')));
+      final boton = tester.getRect(
+        find.byKey(const Key('paso-celular-enviar')),
+      );
       expect(boton.right, lessThanOrEqualTo(centro.dx + ancho / 2 + 1));
     },
   );
@@ -313,16 +276,12 @@ void main() {
     }
     await tester.tap(find.byKey(const Key('onboarding-saltar')));
     await tester.pumpAndSettle();
-    for (final clave in ['login-ingresar', 'login-crear-cuenta']) {
+    for (final clave in ['paso-celular-enviar', 'entrada-crear-cuenta']) {
       expect(
         tester.getSize(find.byKey(Key(clave))).height,
         greaterThanOrEqualTo(48),
         reason: clave,
       );
     }
-    expect(
-      tester.getSize(find.bySemanticsLabel('Usuario o celular')).height,
-      greaterThanOrEqualTo(48),
-    );
   });
 }

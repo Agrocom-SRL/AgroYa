@@ -7,14 +7,11 @@
 // Regenerar: flutter test --update-goldens test/ui/ui_registro_legal
 // Los goldens solo se comparan en macOS.
 
-import 'dart:async';
 import 'dart:convert';
 import 'dart:io' show Platform;
 
 import 'package:agroya/nucleo/auth/cuenta/domain/entrada_con_celular.dart';
 import 'package:agroya/nucleo/auth/cuenta/domain/verificacion_codigo.dart';
-import 'package:agroya/cliente/acceso/domain/acceso_repositorio.dart';
-import 'package:agroya/cliente/acceso/presentation/registro_cliente_pantalla.dart';
 import 'package:agroya/l10n/app_localizations.dart';
 import 'package:agroya/l10n/app_localizations_es.dart';
 import 'package:agroya/nucleo/camara/selector_imagen.dart';
@@ -39,72 +36,9 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../nucleo/auth/cuenta/ayudas_verificacion.dart';
 
-const _chico = Size(360, 640);
 const _grande = Size(412, 915);
 
 final bool _conGoldens = Platform.isMacOS;
-
-/// Registro del cliente que guarda lo enviado. Con [falla] la primera vez
-/// lanza eso; si no, queda esperando (no hace falta entrar a la app).
-class _AccesoCliente implements AccesoRepositorio {
-  _AccesoCliente({this.falla});
-
-  Object? falla;
-  final enviados = <DatosRegistroCliente>[];
-
-  @override
-  Future<SesionCliente> registrar(DatosRegistroCliente datos) {
-    enviados.add(datos);
-    final f = falla;
-    if (f != null) {
-      falla = null;
-      return Future.error(f);
-    }
-    return Completer<SesionCliente>().future;
-  }
-
-  @override
-  Future<SesionCliente?> sesionActual() async => null;
-
-  @override
-  Future<bool> onboardingVisto() async => true;
-
-  @override
-  Future<void> marcarOnboardingVisto() async {}
-
-  @override
-  Future<SesionCliente> iniciarSesion({
-    required String usuario,
-    required String contrasena,
-  }) => Completer<SesionCliente>().future;
-
-  @override
-  Future<RegistroConCelularResultado> registrarConCelular(
-    DatosRegistroConCelular datos,
-  ) => Completer<RegistroConCelularResultado>().future;
-
-  @override
-  Future<EntradaConCelularResultado<SesionCliente>> entrarConCelular(
-    TokenDeVerificacion token,
-  ) => throw UnimplementedError();
-
-  @override
-  Future<void> cerrarSesion() async {}
-}
-
-/// Versiones legales que fallan mientras [motivo] no sea `null`.
-class _LegalFalla implements LegalRepositorio {
-  _LegalFalla(this.motivo);
-
-  MotivoFalloLegal? motivo;
-
-  @override
-  Future<VersionesLegales> vigentes() async {
-    final m = motivo;
-    if (m != null) throw LegalExcepcion(m);
-    return LegalDemo.vigentesDemo;
-  }
-}
 
 class _AccesoOperador implements proveedor.AccesoProveedorRepositorio {
   final enviados = <proveedor.DatosRegistroConCelular>[];
@@ -208,15 +142,6 @@ Future<void> _golden(WidgetTester tester, String nombre) async {
   );
 }
 
-Widget _registroCliente(AccesoRepositorio acceso, LegalRepositorio legal) =>
-    MultiRepositoryProvider(
-      providers: [
-        RepositoryProvider<AccesoRepositorio>.value(value: acceso),
-        RepositoryProvider<LegalRepositorio>.value(value: legal),
-      ],
-      child: RegistroClientePantalla(alEntrar: (_) {}, alVolver: () {}),
-    );
-
 /// Lleva [objetivo] a la vista y lo toca. Antes deja que el campo recién
 /// escrito termine de mostrar su cursor (si no, vuelve a desplazar la
 /// página hacia él).
@@ -234,38 +159,9 @@ Future<void> _escribir(WidgetTester tester, String etiqueta, String v) async {
   await tester.enterText(campo, v);
 }
 
-/// Llena el paso «Tus datos» y, salvo [continuar] falso, pasa al paso
-/// «Empresa», donde están el bloque legal y «Crear cuenta».
-Future<void> _llenarCliente(
-  WidgetTester tester, {
-  bool continuar = true,
-}) async {
-  await _escribir(tester, 'Nombre completo', 'Juana Rojas Paz');
-  await _escribir(tester, 'Usuario', 'juana.rojas');
-  await _escribir(tester, 'Contraseña', 'abcd');
-  await _escribir(tester, 'Correo de respaldo', 'juana.rojas@correo.bo');
-  if (continuar) {
-    await _tocar(tester, find.byKey(const Key('registro-continuar')));
-    await tester.pump(const Duration(milliseconds: 300));
-  }
-}
-
-bool _marcada(WidgetTester tester, String clave) => tester
-    .widget<Checkbox>(
-      find.descendant(
-        of: find.byKey(Key(clave)),
-        matching: find.byType(Checkbox),
-      ),
-    )
-    .value!;
-
 const _faltaMayor = 'Para usar AgroYa debes ser mayor de 18 años.';
 const _faltaLegal =
     'Acepta los Términos y la Política de privacidad para crear tu cuenta.';
-const _cambiaron = 'Los términos cambiaron, revísalos y acéptalos de nuevo.';
-const _sinRed =
-    'Necesitas conexión para registrarte. Revisa tu señal y vuelve a '
-    'intentarlo.';
 
 void main() {
   // Sin navegador en las pruebas: el documento cae a la hoja con «Copiar».
@@ -280,290 +176,6 @@ void main() {
     await fuente('Manrope', 'assets/fonts/Manrope.ttf');
     await fuente('JetBrains Mono', 'assets/fonts/JetBrainsMono.ttf');
     await fuente('MaterialIcons', 'fonts/MaterialIcons-Regular.otf');
-  });
-
-  group('registro del cliente', () {
-    testWidgets('las dos casillas son obligatorias y se envían las versiones '
-        'vigentes con el correo', (tester) async {
-      final acceso = _AccesoCliente();
-      await _montar(
-        tester,
-        _registroCliente(acceso, LegalDemo()),
-        flavor: Flavor.cliente,
-      );
-      await _llenarCliente(tester);
-      await _tocar(tester, find.byKey(const Key('registro-crear')));
-      expect(find.text(_faltaMayor), findsOneWidget);
-      expect(find.text(_faltaLegal), findsOneWidget);
-      expect(acceso.enviados, isEmpty);
-
-      await _tocar(tester, find.byKey(const Key('registro-mayor-de-edad')));
-      await _tocar(tester, find.byKey(const Key('registro-crear')));
-      expect(find.text(_faltaMayor), findsNothing);
-      expect(find.text(_faltaLegal), findsOneWidget);
-      expect(acceso.enviados, isEmpty);
-
-      await _tocar(tester, find.byKey(const Key('registro-acepta-legal')));
-      await _tocar(tester, find.byKey(const Key('registro-crear')));
-      final datos = acceso.enviados.single;
-      expect(datos.correo, 'juana.rojas@correo.bo');
-      expect(datos.aceptacion.terminosVersion, '2026-3');
-      expect(datos.aceptacion.privacidadVersion, '2026-3');
-    });
-
-    testWidgets('«atrás» vuelve al paso 1 conservando lo escrito', (
-      tester,
-    ) async {
-      final acceso = _AccesoCliente();
-      await _montar(
-        tester,
-        _registroCliente(acceso, LegalDemo()),
-        flavor: Flavor.cliente,
-      );
-      await _llenarCliente(tester);
-      expect(find.text('1 de 2'), findsNothing);
-      expect(find.text('2 de 2'), findsOneWidget);
-      await _tocar(tester, find.byKey(const Key('registro-cliente-atras')));
-      await tester.pump(const Duration(milliseconds: 300));
-      expect(find.text('1 de 2'), findsOneWidget);
-      expect(find.text('Juana Rojas Paz'), findsOneWidget);
-      expect(find.text('juana.rojas@correo.bo'), findsOneWidget);
-      expect(acceso.enviados, isEmpty);
-    });
-
-    testWidgets('un correo sin formato se marca junto al campo', (
-      tester,
-    ) async {
-      final acceso = _AccesoCliente();
-      await _montar(
-        tester,
-        _registroCliente(acceso, LegalDemo()),
-        flavor: Flavor.cliente,
-      );
-      await _llenarCliente(tester, continuar: false);
-      await _escribir(tester, 'Correo de respaldo', 'juana.rojas');
-      await _tocar(tester, find.byKey(const Key('registro-continuar')));
-      // «Continuar» con un campo inválido no avanza y marca el campo.
-      expect(
-        find.text('Revisa el correo. Ejemplo: ana.roca@correo.bo'),
-        findsOneWidget,
-      );
-      expect(find.byKey(const Key('registro-crear')), findsNothing);
-      expect(acceso.enviados, isEmpty);
-    });
-
-    testWidgets('versión desactualizada: avisa, desmarca la aceptación y '
-        'envía las nuevas', (tester) async {
-      final acceso = _AccesoCliente(
-        falla: const VersionLegalDesactualizada(LegalDemo.vigentesNuevasDemo),
-      );
-      await _montar(
-        tester,
-        _registroCliente(acceso, LegalDemo()),
-        flavor: Flavor.cliente,
-      );
-      await _llenarCliente(tester);
-      await _tocar(tester, find.byKey(const Key('registro-mayor-de-edad')));
-      await _tocar(tester, find.byKey(const Key('registro-acepta-legal')));
-      await _tocar(tester, find.byKey(const Key('registro-crear')));
-      await tester.pump(const Duration(milliseconds: 100));
-
-      expect(find.text(_cambiaron), findsOneWidget);
-      expect(_marcada(tester, 'registro-acepta-legal'), isFalse);
-      expect(_marcada(tester, 'registro-mayor-de-edad'), isTrue);
-      expect(find.text(_faltaLegal), findsNothing);
-      await tester.ensureVisible(find.text(_cambiaron));
-      await tester.pump(const Duration(seconds: 1));
-      await _golden(tester, 'registro_legal_cambiaron_cliente_claro_412x915');
-
-      // La hoja de los términos ya muestra la versión nueva.
-      await _tocar(tester, find.byKey(const Key('registro-leer-terminos')));
-      await tester.pump(const Duration(milliseconds: 400));
-      expect(find.textContaining('Versión 2026-4'), findsOneWidget);
-      await tester.tapAt(const Offset(10, 10));
-      await tester.pump(const Duration(milliseconds: 400));
-
-      await _tocar(tester, find.byKey(const Key('registro-acepta-legal')));
-      expect(find.text(_cambiaron), findsNothing);
-      await _tocar(tester, find.byKey(const Key('registro-crear')));
-      expect(acceso.enviados, hasLength(2));
-      expect(acceso.enviados.last.aceptacion.terminosVersion, '2026-4');
-    });
-
-    testWidgets('un 422 de la mayoría de edad va junto a su casilla', (
-      tester,
-    ) async {
-      final acceso = _AccesoCliente(
-        falla: const AccesoExcepcion(
-          MotivoFalloAcceso.validacion,
-          porCampo: {
-            CampoAcceso.mayorDeEdad:
-                'Para usar la app debes ser mayor de 18 años.',
-            CampoAcceso.correo: 'Ese correo ya tiene una cuenta.',
-          },
-        ),
-      );
-      await _montar(
-        tester,
-        _registroCliente(acceso, LegalDemo()),
-        flavor: Flavor.cliente,
-      );
-      await _llenarCliente(tester);
-      await _tocar(tester, find.byKey(const Key('registro-mayor-de-edad')));
-      await _tocar(tester, find.byKey(const Key('registro-acepta-legal')));
-      await _tocar(tester, find.byKey(const Key('registro-crear')));
-      await tester.pump(const Duration(milliseconds: 100));
-      // El error del correo devuelve al paso 1 y se muestra en su campo.
-      expect(find.text('Ese correo ya tiene una cuenta.'), findsOneWidget);
-      expect(find.byKey(const Key('registro-crear')), findsNothing);
-      await _tocar(tester, find.byKey(const Key('registro-continuar')));
-      expect(
-        find.text('Para usar la app debes ser mayor de 18 años.'),
-        findsOneWidget,
-      );
-    });
-
-    testWidgets('sin red no se puede registrar y «Reintentar» carga', (
-      tester,
-    ) async {
-      final legal = _LegalFalla(MotivoFalloLegal.sinConexion);
-      final acceso = _AccesoCliente();
-      await _montar(
-        tester,
-        _registroCliente(acceso, legal),
-        flavor: Flavor.cliente,
-      );
-      await _llenarCliente(tester);
-      expect(find.text(_sinRed), findsOneWidget);
-      expect(find.byKey(const Key('registro-acepta-legal')), findsNothing);
-      await _tocar(tester, find.byKey(const Key('registro-crear')));
-      expect(acceso.enviados, isEmpty);
-      await tester.ensureVisible(find.text(_sinRed));
-      await tester.pump();
-      await _golden(tester, 'registro_legal_sin_red_cliente_claro_412x915');
-
-      legal.motivo = null;
-      await _tocar(tester, find.byKey(const Key('registro-legal-reintentar')));
-      await tester.pump(const Duration(milliseconds: 100));
-      expect(find.text(_sinRed), findsNothing);
-      expect(find.byKey(const Key('registro-acepta-legal')), findsOneWidget);
-    });
-
-    testWidgets('un error al cargar dice qué hacer', (tester) async {
-      await _montar(
-        tester,
-        _registroCliente(
-          _AccesoCliente(),
-          _LegalFalla(MotivoFalloLegal.desconocido),
-        ),
-        flavor: Flavor.cliente,
-      );
-      await _llenarCliente(tester);
-      expect(
-        find.text(
-          'No pudimos cargar los términos y la política de privacidad. '
-          'Vuelve a intentarlo.',
-        ),
-        findsOneWidget,
-      );
-      expect(
-        find.byKey(const Key('registro-legal-reintentar')),
-        findsOneWidget,
-      );
-    });
-
-    testWidgets('cada documento abre una hoja con su dirección copiable', (
-      tester,
-    ) async {
-      String? copiado;
-      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
-        SystemChannels.platform,
-        (llamada) async {
-          if (llamada.method == 'Clipboard.setData') {
-            copiado = (llamada.arguments as Map)['text'] as String?;
-          }
-          return null;
-        },
-      );
-      addTearDown(
-        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
-          SystemChannels.platform,
-          null,
-        ),
-      );
-      await _montar(
-        tester,
-        _registroCliente(_AccesoCliente(), LegalDemo()),
-        flavor: Flavor.cliente,
-      );
-      await _llenarCliente(tester);
-      await _tocar(tester, find.byKey(const Key('registro-leer-privacidad')));
-      await tester.pump(const Duration(milliseconds: 400));
-      expect(find.text('Política de privacidad'), findsOneWidget);
-      expect(
-        find.text('Versión 2026-3 · vigente desde el 30/11/2026'),
-        findsOneWidget,
-      );
-      expect(
-        find.text('https://drones.agrocom.com.bo/privacidad'),
-        findsOneWidget,
-      );
-      await _golden(tester, 'registro_legal_hoja_cliente_claro_412x915');
-      await tester.tap(find.byKey(const Key('registro-legal-copiar')));
-      await tester.pump();
-      expect(copiado, 'https://drones.agrocom.com.bo/privacidad');
-      expect(find.text('Dirección copiada'), findsOneWidget);
-    });
-
-    testWidgets('las casillas miden 48 dp de alto en el cliente', (
-      tester,
-    ) async {
-      await _montar(
-        tester,
-        _registroCliente(_AccesoCliente(), LegalDemo()),
-        flavor: Flavor.cliente,
-      );
-      await _llenarCliente(tester);
-      for (final clave in ['registro-mayor-de-edad', 'registro-acepta-legal']) {
-        final alto = tester
-            .getSize(
-              find.descendant(
-                of: find.byKey(Key(clave)),
-                matching: find.byType(InkWell),
-              ),
-            )
-            .height;
-        expect(alto, greaterThanOrEqualTo(48));
-      }
-    });
-
-    for (final (modo, nombre) in [
-      (ModoVisualCampo.claro, 'claro'),
-      (ModoVisualCampo.oscuro, 'oscuro'),
-    ]) {
-      for (final tamano in [_chico, _grande]) {
-        final t = '${tamano.width.toInt()}x${tamano.height.toInt()}';
-        testWidgets('golden del paso legal con faltantes, $nombre $t', (
-          tester,
-        ) async {
-          await _montar(
-            tester,
-            _registroCliente(_AccesoCliente(), LegalDemo()),
-            flavor: Flavor.cliente,
-            modo: modo,
-            tamano: tamano,
-          );
-          await _llenarCliente(tester);
-          await _tocar(tester, find.byKey(const Key('registro-crear')));
-          await tester.ensureVisible(
-            find.byKey(const Key('registro-acepta-legal')),
-          );
-          await tester.pump();
-          expect(tester.takeException(), isNull);
-          await _golden(tester, 'registro_legal_cliente_${nombre}_$t');
-        });
-      }
-    }
   });
 
   group('registro del operador', () {

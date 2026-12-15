@@ -2800,5 +2800,26 @@
   "@codigoCelularVence": {"description": "Aviso de vencimiento; el tiempo restante lo formatea la pantalla.", "placeholders": {"tiempo": {"type": "String"}}},
 
   "registroCelularTokenInvalido": "Tu verificación venció. Verifica tu celular otra vez para crear tu cuenta.",
-  "@registroCelularTokenInvalido": {"description": "Aviso bajo el campo de celular cuando el servidor pide verificar el celular de nuevo antes de crear la cuenta."}
+  "@registroCelularTokenInvalido": {"description": "Aviso bajo el campo de celular cuando el servidor pide verificar el celular de nuevo antes de crear la cuenta."},
+
+  "entradaCelularTitulo": "Ingresa con tu celular",
+  "@entradaCelularTitulo": {"description": "Título de la entrada del cliente: solo pide el celular (ADR 0045, etapa 3)."},
+
+  "entradaCelularApoyo": "Te enviaremos un código por WhatsApp para confirmar que el número es tuyo.",
+  "@entradaCelularApoyo": {"description": "Texto de apoyo de la entrada por celular."},
+
+  "entradaCelularCrearCuenta": "¿No tienes cuenta? Crear cuenta",
+  "@entradaCelularCrearCuenta": {"description": "Enlace de la entrada por celular que abre el registro (nombre, celular y código)."},
+
+  "entradaCelularTokenInvalido": "Tu verificación venció. Verifica tu celular otra vez para ingresar.",
+  "@entradaCelularTokenInvalido": {"description": "Aviso bajo el campo de celular cuando el servidor pide verificar el celular de nuevo antes de entrar."},
+
+  "entradaCelularCuentaDeshabilitada": "Esta cuenta está deshabilitada. Escribe a soporte para revisarla.",
+  "@entradaCelularCuentaDeshabilitada": {"description": "403 cuenta_deshabilitada al entrar con el celular."},
+
+  "entradaCelularTelefonoEnConflicto": "No se puede ingresar con este número. Escribe a soporte para resolverlo.",
+  "@entradaCelularTelefonoEnConflicto": {"description": "409 telefono_en_conflicto al entrar con el celular."},
+
+  "entradaCelularCuentaAjena": "Este número no tiene una cuenta de cliente.",
+  "@entradaCelularCuentaAjena": {"description": "El número tiene cuenta, pero de otra app (p. ej. operador)."}
 }

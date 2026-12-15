@@ -7,7 +7,6 @@ import 'package:agroya/cliente/acceso/data/acceso_demo.dart';
 import 'package:agroya/cliente/acceso/data/acceso_red.dart';
 import 'package:agroya/cliente/acceso/domain/acceso_repositorio.dart';
 import 'package:agroya/cliente/acceso/presentation/arranque_cubit.dart';
-import 'package:agroya/cliente/acceso/presentation/login_cliente_cubit.dart';
 import 'package:agroya/cliente/demo/almacen_demo_cliente.dart';
 import 'package:agroya/l10n/app_localizations_es.dart';
 import 'package:agroya/nucleo/auth/biometria.dart';
@@ -195,49 +194,6 @@ void main() {
     });
   });
 
-  group('LoginClienteCubit', () {
-    test('tras un 429 espera la cuenta regresiva y vuelve a permitir', () async {
-      final acceso = _Falla(
-        const AccesoExcepcion(
-          MotivoFalloAcceso.demasiadosIntentos,
-          esperaSegundos: 3,
-        ),
-      );
-      final c = LoginClienteCubit(
-        acceso,
-        paso: const Duration(milliseconds: 4),
-      );
-      await c.enviar(usuario: 'rosa', contrasena: 'x');
-      expect(c.state.enEspera, isTrue);
-      expect(c.state.esperaSegundos, inInclusiveRange(1, 3));
-      expect(
-        c.state.mensajeFallo(AppLocalizationsEs()),
-        contains('Podrás volver a intentarlo en'),
-      );
-      // Mientras espera no se vuelve a pedir ni se borra el aviso al escribir.
-      await c.enviar(usuario: 'rosa', contrasena: 'x');
-      c.limpiarFallo();
-      expect(acceso.intentos, 1);
-      expect(c.state.enEspera, isTrue);
-
-      await Future<void>.delayed(const Duration(milliseconds: 80));
-      expect(c.state.enEspera, isFalse);
-      expect(c.state.fallo, isNull);
-      await c.close();
-    });
-
-    test('un 429 sin Retry-After usa la espera por defecto', () async {
-      final c = LoginClienteCubit(
-        _Falla(const AccesoExcepcion(MotivoFalloAcceso.demasiadosIntentos)),
-        esperaPorDefecto: const Duration(seconds: 45),
-        paso: const Duration(seconds: 10),
-      );
-      await c.enviar(usuario: 'rosa', contrasena: 'x');
-      expect(c.state.esperaSegundos, 45);
-      await c.close();
-    });
-  });
-
   group('ArranqueCubit', () {
     late BiometriaFalsa biometria;
     late BloqueoBiometricoStoreEnMemoria store;
@@ -319,20 +275,4 @@ void main() {
       await c.close();
     });
   });
-}
-
-class _Falla extends AccesoDemo {
-  _Falla(this.falla) : super(AlmacenDemoCliente(), latencia: Duration.zero);
-
-  final AccesoExcepcion falla;
-  int intentos = 0;
-
-  @override
-  Future<SesionCliente> iniciarSesion({
-    required String usuario,
-    required String contrasena,
-  }) async {
-    intentos++;
-    throw falla;
-  }
 }
