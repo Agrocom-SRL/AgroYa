@@ -4,8 +4,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../auth/cuenta/domain/cuenta_seguridad.dart';
 import '../../auth/cuenta/presentation/ajustes_seguridad_cubit.dart';
-import '../../auth/cuenta/presentation/cambiar_contrasena_pantalla.dart'
-    as seguridad;
 import '../../auth/cuenta/presentation/eliminar_cuenta_pantalla.dart';
 import '../../auth/cuenta/presentation/textos_cuenta_seguridad.dart';
 import '../../auth/cuenta/presentation/verificar_celular_cuenta_pantalla.dart';
@@ -17,11 +15,9 @@ import '../../soporte/presentation/ayuda_soporte_pantalla.dart';
 import '../../ui/paleta_campo.dart';
 import '../datos/domain/datos_personales_repositorio.dart';
 import '../datos/presentation/datos_personales_pantalla.dart';
-import '../domain/contrasena_repositorio.dart';
-import 'cambiar_contrasena_pantalla.dart';
 
 /// Las piezas de cuenta que comparten los perfiles del cliente y del operador:
-/// las filas de «Mi cuenta» (datos personales, teléfono y contraseña), el
+/// las filas de «Mi cuenta» (datos personales y teléfono), el
 /// grupo «Privacidad y datos» (usuarios bloqueados y eliminar la cuenta) y «Cerrar sesión». Cada
 /// una existe una sola vez en la app: aquí. Las que dependen de un
 /// repositorio que la app no compuso no se muestran.
@@ -30,12 +26,11 @@ abstract final class SeccionesCuentaPerfil {
   static bool conSeguridad(BuildContext context) =>
       context.read<CuentaSeguridadRepositorio?>() != null;
 
-  /// Datos personales, teléfono y contraseña, en ese orden.
+  /// Datos personales y teléfono, en ese orden.
   static List<Widget> filasMiCuenta(BuildContext context) {
     final t = AppLocalizations.of(context);
     final conDatos =
         context.read<DatosPersonalesRepositorio?>()?.disponible ?? false;
-    final conContrasena = context.read<ContrasenaRepositorio?>() != null;
     final seguridadDisponible = conSeguridad(context);
     void abrir(Widget pantalla) => Navigator.of(
       context,
@@ -50,20 +45,6 @@ abstract final class SeccionesCuentaPerfil {
           alToque: () => abrir(const DatosPersonalesPantalla()),
         ),
       if (seguridadDisponible) const FilaTelefonoPerfil(),
-      // Una sola fila de contraseña: el flujo con código propio si la app lo
-      // compuso; si no, el de la seguridad de la cuenta.
-      if (conContrasena || seguridadDisponible)
-        FilaAjusteCampo(
-          clave: const Key('perfil-contrasena'),
-          icono: Icons.lock_outline_rounded,
-          titulo: t.contrasenaFilaAjustes,
-          detalle: t.contrasenaFilaAjustesDetalle,
-          alToque: () => abrir(
-            conContrasena
-                ? const CambiarContrasenaPantalla()
-                : const seguridad.CambiarContrasenaPantalla(),
-          ),
-        ),
     ];
   }
 }

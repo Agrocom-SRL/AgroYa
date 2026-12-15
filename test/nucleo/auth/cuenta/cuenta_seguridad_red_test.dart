@@ -102,37 +102,13 @@ void main() {
         () => api.post(any(), data: any(named: 'data')),
       ).thenThrow(const ApiExcepcionRed());
       expect(
-        repo.pedirCodigoContrasena(CanalCodigo.correo),
+        repo.pedirCodigoTelefono(CanalCodigo.sms),
         throwsA(isA<CuentaSinConexion>()),
       );
     });
   });
 
   group('con sesión', () {
-    test(
-      'pedir código de contraseña devuelve el destino enmascarado',
-      () async {
-        when(() => api.post(any(), data: any(named: 'data'))).thenAnswer(
-          (_) async => _ok({'message': 'ok', 'destino': '+591 ••••• 45'}, 202),
-        );
-        final r = await repo.pedirCodigoContrasena(CanalCodigo.whatsapp);
-        expect(r.destino, '+591 ••••• 45');
-      },
-    );
-
-    test('cambiar contraseña usa PUT con el código y la nueva', () async {
-      when(
-        () => api.put(any(), data: any(named: 'data')),
-      ).thenAnswer((_) async => _ok({'message': 'ok'}));
-      await repo.cambiarContrasena(codigo: '123456', contrasenaNueva: 'xyz1');
-      verify(
-        () => api.put(
-          '/api/cuenta/contrasena',
-          data: {'codigo': '123456', 'password_nueva': 'xyz1'},
-        ),
-      ).called(1);
-    });
-
     test('409 telefono_ya_verificado', () {
       when(() => api.post(any(), data: any(named: 'data'))).thenThrow(
         const ApiExcepcionServidor(409, {'codigo': 'telefono_ya_verificado'}),

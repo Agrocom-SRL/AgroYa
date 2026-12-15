@@ -5058,9 +5058,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get cuentaCodigoOtroMedio => 'No me llegó: probar por otro medio';
 
   @override
-  String get cuentaCambiarContrasena => 'Cambiar contraseña';
-
-  @override
   String get cuentaIniciarSesion => 'Iniciar sesión';
 
   @override
@@ -5068,20 +5065,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get cuentaCerrarSesion => 'Cerrar sesión';
-
-  @override
-  String get cuentaCambiarConfirmaTitulo => 'Confirma que eres tú';
-
-  @override
-  String get cuentaCambiarConfirmaDetalle =>
-      'Te enviamos un código de 6 dígitos. Elige por dónde lo quieres recibir.';
-
-  @override
-  String get cuentaCambiarExitoTitulo => 'Tu contraseña se cambió';
-
-  @override
-  String get cuentaCambiarExitoDetalle =>
-      'Tus otros dispositivos deberán iniciar sesión de nuevo. Este sigue con la sesión abierta.';
 
   @override
   String get cuentaVerificaTelefono => 'Verifica tu teléfono';
@@ -6471,70 +6454,6 @@ class AppLocalizationsEs extends AppLocalizations {
       'Ya tienes una solicitud en revisión.';
 
   @override
-  String get contrasenaTitulo => 'Cambiar contraseña';
-
-  @override
-  String get contrasenaFilaAjustes => 'Cambiar contraseña';
-
-  @override
-  String get contrasenaFilaAjustesDetalle => 'Con un código que te enviamos';
-
-  @override
-  String get contrasenaCanalTitulo => '¿Dónde te enviamos el código?';
-
-  @override
-  String get contrasenaCanalDetalle =>
-      'Te mandamos un código de 6 números. Vale 10 minutos.';
-
-  @override
-  String get contrasenaCanalWhatsapp => 'WhatsApp';
-
-  @override
-  String get contrasenaCanalSms => 'Mensaje de texto';
-
-  @override
-  String get contrasenaCanalCorreo => 'Correo electrónico';
-
-  @override
-  String get contrasenaEnviarCodigo => 'Enviar código';
-
-  @override
-  String get contrasenaCodigoTitulo => 'Escribe el código';
-
-  @override
-  String contrasenaCodigoEnviadoA(String destino) {
-    return 'Lo enviamos a $destino.';
-  }
-
-  @override
-  String get contrasenaCampoCodigo => 'Código de 6 números';
-
-  @override
-  String get contrasenaCampoNueva => 'Contraseña nueva';
-
-  @override
-  String get contrasenaCampoNuevaAyuda => 'Usa al menos 4 caracteres.';
-
-  @override
-  String get contrasenaCampoRepetir => 'Repite la contraseña nueva';
-
-  @override
-  String get contrasenaPedirOtro => 'No me llegó, pedir otro código';
-
-  @override
-  String get contrasenaGuardar => 'Cambiar contraseña';
-
-  @override
-  String get contrasenaListoTitulo => 'Listo, cambiamos tu contraseña';
-
-  @override
-  String get contrasenaListoDetalle =>
-      'Tus otros dispositivos tendrán que iniciar sesión de nuevo.';
-
-  @override
-  String get contrasenaVolverAjustes => 'Volver al perfil';
-
-  @override
   String get permisosCamaraTitulo => 'Usar la cámara';
 
   @override
@@ -6720,14 +6639,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get perfilR3DocumentosDetalle => 'Selfie y cédula de identidad';
-
-  @override
-  String get contrasenaErrorSinRed =>
-      'No hay conexión. Revisa tu señal y vuelve a intentarlo: lo que escribiste se conserva.';
-
-  @override
-  String get contrasenaErrorCanalNoDisponible =>
-      'Ese medio no está disponible ahora. Elige otro para recibir el código.';
 
   @override
   String get ajustesMenuTooltip => 'Configuración de la app';

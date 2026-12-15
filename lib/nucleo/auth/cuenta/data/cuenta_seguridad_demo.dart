@@ -32,21 +32,6 @@ class CuentaSeguridadDemo implements CuentaSeguridadRepositorio {
   }
 
   @override
-  Future<CodigoEnviado> pedirCodigoContrasena(CanalCodigo canal) async {
-    _canal(canal);
-    return const CodigoEnviado(destino: '+591 ••••• 45');
-  }
-
-  @override
-  Future<void> cambiarContrasena({
-    required String codigo,
-    required String contrasenaNueva,
-  }) async {
-    _codigo(codigo);
-    contrasena = contrasenaNueva;
-  }
-
-  @override
   Future<CodigoEnviado> pedirCodigoTelefono(CanalCodigo canal) async {
     if (telefonoVerificado) throw const CuentaTelefonoYaVerificado();
     _canal(canal);

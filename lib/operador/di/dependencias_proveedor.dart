@@ -35,9 +35,6 @@ import 'package:agroya/nucleo/notificaciones/push/registro_push.dart';
 import 'package:agroya/nucleo/permisos/data/gestor_permisos_plataforma.dart';
 import 'package:agroya/nucleo/permisos/domain/permiso.dart';
 import 'package:agroya/nucleo/notificaciones/push/token_push_store.dart';
-import 'package:agroya/nucleo/cuenta/data/contrasena_demo.dart';
-import 'package:agroya/nucleo/cuenta/data/contrasena_red.dart';
-import 'package:agroya/nucleo/cuenta/domain/contrasena_repositorio.dart';
 import 'package:agroya/nucleo/marketplace/foto_perfil/foto_perfil_repositorio.dart';
 import 'package:agroya/nucleo/marketplace/foto_preparador.dart';
 import 'package:agroya/operador/acceso/domain/acceso_proveedor.dart';
@@ -82,7 +79,6 @@ class DependenciasProveedor {
     CuentaSeguridadRepositorio? seguridad,
     LegalRepositorio? legal,
     FuenteTokenPush? fuentePush,
-    this.contrasena,
     this.datosPersonales,
     this.misDatos,
     this.estadoCuenta,
@@ -114,7 +110,6 @@ class DependenciasProveedor {
     drones: DronesDemo(almacen),
     perfil: PerfilDemo(almacen),
     fotoPerfil: FotoPerfilDemo(),
-    contrasena: ContrasenaDemo(),
     soporte: SoporteDemo(app: 'operador'),
     reclamos: ReclamosDemo(lado: LadoReclamo.proveedor),
     moderacion: ModeracionDemo(),
@@ -155,7 +150,6 @@ class DependenciasProveedor {
     misDatos: MisDatosProveedorRed(http),
     estadoCuenta: EstadoCuentaRed(() => http.obtener('/api/cuenta/mis-datos')),
     datosPersonales: const DatosPersonalesRed(),
-    contrasena: ContrasenaRed(http),
     soporte: SoporteRed(http),
     reclamos: ReclamosRed(http),
     moderacion: ModeracionRed(http),
@@ -183,9 +177,6 @@ class DependenciasProveedor {
 
   /// Foto de perfil de la cuenta del proveedor.
   final FotoPerfilRepositorio fotoPerfil;
-
-  /// Cambio de contraseña con código; sin él Ajustes no ofrece la fila.
-  final ContrasenaRepositorio? contrasena;
 
   /// «Ayuda y soporte» y los tickets (ADR 0057); sin él, el Perfil no
   /// ofrece el grupo «Ayuda».
@@ -253,8 +244,6 @@ class DependenciasProveedor {
     RepositoryProvider<GestorPermisos>.value(value: permisos),
     RepositoryProvider<CuentaSeguridadRepositorio>.value(value: seguridad),
     RepositoryProvider<LegalRepositorio>.value(value: legal),
-    if (contrasena != null)
-      RepositoryProvider<ContrasenaRepositorio>.value(value: contrasena!),
     if (soporte != null)
       RepositoryProvider<SoporteRepositorio>.value(value: soporte!),
     if (reclamos != null)

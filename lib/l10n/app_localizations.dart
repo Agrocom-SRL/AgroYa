@@ -8179,12 +8179,6 @@ abstract class AppLocalizations {
   /// **'No me llegó: probar por otro medio'**
   String get cuentaCodigoOtroMedio;
 
-  /// No description provided for @cuentaCambiarContrasena.
-  ///
-  /// In es, this message translates to:
-  /// **'Cambiar contraseña'**
-  String get cuentaCambiarContrasena;
-
   /// No description provided for @cuentaIniciarSesion.
   ///
   /// In es, this message translates to:
@@ -8202,30 +8196,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Cerrar sesión'**
   String get cuentaCerrarSesion;
-
-  /// No description provided for @cuentaCambiarConfirmaTitulo.
-  ///
-  /// In es, this message translates to:
-  /// **'Confirma que eres tú'**
-  String get cuentaCambiarConfirmaTitulo;
-
-  /// No description provided for @cuentaCambiarConfirmaDetalle.
-  ///
-  /// In es, this message translates to:
-  /// **'Te enviamos un código de 6 dígitos. Elige por dónde lo quieres recibir.'**
-  String get cuentaCambiarConfirmaDetalle;
-
-  /// No description provided for @cuentaCambiarExitoTitulo.
-  ///
-  /// In es, this message translates to:
-  /// **'Tu contraseña se cambió'**
-  String get cuentaCambiarExitoTitulo;
-
-  /// No description provided for @cuentaCambiarExitoDetalle.
-  ///
-  /// In es, this message translates to:
-  /// **'Tus otros dispositivos deberán iniciar sesión de nuevo. Este sigue con la sesión abierta.'**
-  String get cuentaCambiarExitoDetalle;
 
   /// No description provided for @cuentaVerificaTelefono.
   ///
@@ -10445,126 +10415,6 @@ abstract class AppLocalizations {
   /// **'Ya tienes una solicitud en revisión.'**
   String get datosPersonalesSolicitudAbierta;
 
-  /// No description provided for @contrasenaTitulo.
-  ///
-  /// In es, this message translates to:
-  /// **'Cambiar contraseña'**
-  String get contrasenaTitulo;
-
-  /// No description provided for @contrasenaFilaAjustes.
-  ///
-  /// In es, this message translates to:
-  /// **'Cambiar contraseña'**
-  String get contrasenaFilaAjustes;
-
-  /// No description provided for @contrasenaFilaAjustesDetalle.
-  ///
-  /// In es, this message translates to:
-  /// **'Con un código que te enviamos'**
-  String get contrasenaFilaAjustesDetalle;
-
-  /// No description provided for @contrasenaCanalTitulo.
-  ///
-  /// In es, this message translates to:
-  /// **'¿Dónde te enviamos el código?'**
-  String get contrasenaCanalTitulo;
-
-  /// No description provided for @contrasenaCanalDetalle.
-  ///
-  /// In es, this message translates to:
-  /// **'Te mandamos un código de 6 números. Vale 10 minutos.'**
-  String get contrasenaCanalDetalle;
-
-  /// No description provided for @contrasenaCanalWhatsapp.
-  ///
-  /// In es, this message translates to:
-  /// **'WhatsApp'**
-  String get contrasenaCanalWhatsapp;
-
-  /// No description provided for @contrasenaCanalSms.
-  ///
-  /// In es, this message translates to:
-  /// **'Mensaje de texto'**
-  String get contrasenaCanalSms;
-
-  /// No description provided for @contrasenaCanalCorreo.
-  ///
-  /// In es, this message translates to:
-  /// **'Correo electrónico'**
-  String get contrasenaCanalCorreo;
-
-  /// No description provided for @contrasenaEnviarCodigo.
-  ///
-  /// In es, this message translates to:
-  /// **'Enviar código'**
-  String get contrasenaEnviarCodigo;
-
-  /// No description provided for @contrasenaCodigoTitulo.
-  ///
-  /// In es, this message translates to:
-  /// **'Escribe el código'**
-  String get contrasenaCodigoTitulo;
-
-  /// No description provided for @contrasenaCodigoEnviadoA.
-  ///
-  /// In es, this message translates to:
-  /// **'Lo enviamos a {destino}.'**
-  String contrasenaCodigoEnviadoA(String destino);
-
-  /// No description provided for @contrasenaCampoCodigo.
-  ///
-  /// In es, this message translates to:
-  /// **'Código de 6 números'**
-  String get contrasenaCampoCodigo;
-
-  /// No description provided for @contrasenaCampoNueva.
-  ///
-  /// In es, this message translates to:
-  /// **'Contraseña nueva'**
-  String get contrasenaCampoNueva;
-
-  /// No description provided for @contrasenaCampoNuevaAyuda.
-  ///
-  /// In es, this message translates to:
-  /// **'Usa al menos 4 caracteres.'**
-  String get contrasenaCampoNuevaAyuda;
-
-  /// No description provided for @contrasenaCampoRepetir.
-  ///
-  /// In es, this message translates to:
-  /// **'Repite la contraseña nueva'**
-  String get contrasenaCampoRepetir;
-
-  /// No description provided for @contrasenaPedirOtro.
-  ///
-  /// In es, this message translates to:
-  /// **'No me llegó, pedir otro código'**
-  String get contrasenaPedirOtro;
-
-  /// No description provided for @contrasenaGuardar.
-  ///
-  /// In es, this message translates to:
-  /// **'Cambiar contraseña'**
-  String get contrasenaGuardar;
-
-  /// No description provided for @contrasenaListoTitulo.
-  ///
-  /// In es, this message translates to:
-  /// **'Listo, cambiamos tu contraseña'**
-  String get contrasenaListoTitulo;
-
-  /// No description provided for @contrasenaListoDetalle.
-  ///
-  /// In es, this message translates to:
-  /// **'Tus otros dispositivos tendrán que iniciar sesión de nuevo.'**
-  String get contrasenaListoDetalle;
-
-  /// No description provided for @contrasenaVolverAjustes.
-  ///
-  /// In es, this message translates to:
-  /// **'Volver al perfil'**
-  String get contrasenaVolverAjustes;
-
   /// No description provided for @permisosCamaraTitulo.
   ///
   /// In es, this message translates to:
@@ -10894,18 +10744,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Selfie y cédula de identidad'**
   String get perfilR3DocumentosDetalle;
-
-  /// No description provided for @contrasenaErrorSinRed.
-  ///
-  /// In es, this message translates to:
-  /// **'No hay conexión. Revisa tu señal y vuelve a intentarlo: lo que escribiste se conserva.'**
-  String get contrasenaErrorSinRed;
-
-  /// No description provided for @contrasenaErrorCanalNoDisponible.
-  ///
-  /// In es, this message translates to:
-  /// **'Ese medio no está disponible ahora. Elige otro para recibir el código.'**
-  String get contrasenaErrorCanalNoDisponible;
 
   /// Tooltip del menú ⋮ de la cabecera del perfil, con la configuración de la app.
   ///

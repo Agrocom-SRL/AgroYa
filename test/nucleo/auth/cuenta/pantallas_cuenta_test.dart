@@ -111,7 +111,7 @@ void main() {
         ),
         findsOneWidget,
       );
-      expect(find.byKey(const Key('perfil-contrasena')), findsOneWidget);
+      expect(find.byKey(const Key('perfil-contrasena')), findsNothing);
       expect(find.byKey(const Key('perfil-eliminar-cuenta')), findsOneWidget);
 
       await _tocar(tester, find.byKey(const Key('perfil-telefono')));
