@@ -6,6 +6,7 @@
 import 'dart:typed_data';
 
 import 'package:agroya/l10n/app_localizations_es.dart';
+import 'package:agroya/nucleo/auth/cuenta/domain/verificacion_codigo.dart';
 import 'package:agroya/nucleo/camara/selector_imagen.dart';
 import 'package:agroya/nucleo/evidencias/compresor_adaptativo.dart';
 import 'package:agroya/nucleo/evidencias/compresor_evidencia.dart';
@@ -200,14 +201,10 @@ void main() {
       () async {
         final c = crear();
         await c.crearCuenta(
-          DatosPersona(
-            nombres: 'Carlos',
-            apellidos: 'Mamani',
-            documentoIdentidad: '123',
-            telefono: '70012345',
-            usuario: 'carlos.mamani',
-            contrasena: 'abcd',
-            correo: 'respaldo@correo.bo',
+          DatosRegistroConCelular(
+            token: const TokenDeVerificacion('tok'),
+            nombre: 'Carlos',
+            apellido: 'Mamani',
             aceptacion: const AceptacionLegal(
               terminosVersion: '2026-3',
               privacidadVersion: '2026-3',

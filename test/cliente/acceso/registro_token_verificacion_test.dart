@@ -1,13 +1,11 @@
 // Registro con el `token_de_verificacion` del celular verificado por WhatsApp
-// (ADR 0071), en las dos apps: el token viaja en el cuerpo, el
+// (ADR 0071) del cliente: el token viaja en el cuerpo, el
 // `422 token_de_verificacion_invalido` y `verificacion_de_telefono_requerida`
 // devuelven al paso de verificación, y el login acepta el celular.
 
 import 'package:agroya/cliente/acceso/data/acceso_red.dart';
 import 'package:agroya/cliente/acceso/domain/acceso_repositorio.dart' as c;
 import 'package:agroya/nucleo/legal/domain/legal.dart';
-import 'package:agroya/operador/acceso/data/acceso_proveedor_red.dart';
-import 'package:agroya/operador/acceso/domain/acceso_proveedor.dart' as o;
 import 'package:flutter_test/flutter_test.dart';
 
 import '../red/dobles_red.dart';
@@ -35,23 +33,6 @@ c.DatosRegistroCliente _cliente({String? token = 'tok-wa'}) =>
       aceptacion: _aceptacion,
       tokenDeVerificacion: token,
     );
-
-o.DatosPersona _persona({String? token = 'tok-wa'}) => o.DatosPersona(
-  nombres: 'Carlos',
-  apellidos: 'Mamani',
-  documentoIdentidad: '1234567',
-  telefono: '+59170012345',
-  usuario: 'carlos.m',
-  contrasena: 'abcd',
-  correo: 'carlos@example.com',
-  aceptacion: _aceptacion,
-  tokenDeVerificacion: token,
-);
-
-const _errorToken = {
-  'message': 'El teléfono no está verificado.',
-  'codigo': 'token_de_verificacion_invalido',
-};
 
 void main() {
   group('cliente', () {
@@ -129,51 +110,6 @@ void main() {
         red.servidor.de('POST', '/api/auth/token').single.cuerpo! as Map,
       );
       expect(enviado['username'], '+591 700-12345');
-    });
-  });
-
-  group('operador', () {
-    late EntornoRed red;
-    late AccesoProveedorRed acceso;
-
-    setUp(() {
-      red = EntornoRed(token: null);
-      acceso = AccesoProveedorRed(
-        api: red.api,
-        tokenStore: red.tokens,
-        dispositivoStore: DispositivoFijo(),
-        rolesPreferidos: const ['proveedor', 'operador'],
-        nombreDispositivo: 'Agrocom Operador',
-      );
-    });
-
-    test('envía el token de verificación en el registro', () async {
-      red.servidor.responder('POST', '/api/proveedores/registro', codigo: 201);
-      await acceso.registrar(_persona());
-      final enviado = Map<String, dynamic>.from(
-        red.servidor.de('POST', '/api/proveedores/registro').single.cuerpo!
-            as Map,
-      );
-      expect(enviado['token_de_verificacion'], 'tok-wa');
-    });
-
-    test('422 token inválido vuelve a verificar el celular', () async {
-      red.servidor.responder(
-        'POST',
-        '/api/proveedores/registro',
-        codigo: 422,
-        cuerpo: _errorToken,
-      );
-      await expectLater(
-        acceso.registrar(_persona()),
-        throwsA(
-          isA<o.AccesoProveedorExcepcion>().having(
-            (e) => e.motivo,
-            'motivo',
-            o.MotivoFalloAcceso.verificacionDeTelefono,
-          ),
-        ),
-      );
     });
   });
 }

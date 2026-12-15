@@ -27,16 +27,12 @@ const _pendientesDeMover = <String>[
   'nucleo/auth/cuenta/presentation/paso_nombre_vista.dart',
   'nucleo/auth/cuenta/presentation/verificacion_celular_registro.dart',
   'nucleo/auth/prerregistro_store.dart',
-  // Solo el ingreso del operador con contraseña; se van al migrar el
-  // operador a la entrada por celular (ADR 0045, etapa 3).
-  'nucleo/auth/presentation/pagina_ingreso.dart',
   'nucleo/ubicacion/data/buscador_lugares_asset.dart',
   'nucleo/ubicacion/data/licencia_lugares.dart',
   'nucleo/ubicacion/domain/buscador_lugares.dart',
   'nucleo/ubicacion/domain/lugar.dart',
   'nucleo/ubicacion/presentation/buscador_lugares_cubit.dart',
   'nucleo/ubicacion/presentation/buscador_lugares_mapa_campo.dart',
-  'nucleo/ui/componentes/armazon_ondas_campo.dart',
 ];
 
 /// Archivos de `nucleo/` que ninguna app alcanza (código muerto). Se ajusta

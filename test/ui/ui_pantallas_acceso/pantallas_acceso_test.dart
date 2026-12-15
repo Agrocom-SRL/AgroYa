@@ -36,8 +36,6 @@ import 'package:agroya/operador/acceso/presentation/portada_operador_pantalla.da
 import 'package:agroya/operador/acceso/presentation/registro_cubit.dart';
 import 'package:agroya/operador/acceso/presentation/registro_proveedor_pantalla.dart';
 import 'package:agroya/nucleo/auth/presentation/pagina_acceso.dart';
-import 'package:agroya/nucleo/marketplace/ui/campo_formulario_marketplace.dart';
-import 'package:agroya/nucleo/ui/componentes/armazon_ondas_campo.dart';
 import 'package:agroya/nucleo/ui/componentes/encabezado_de_marca.dart';
 import 'package:agroya/nucleo/ui/imagenes_campo.dart';
 import 'package:agroya/nucleo/ui/paleta_campo.dart';
@@ -71,17 +69,6 @@ const _fotos = [
 class _AccesoFalso implements AccesoProveedorRepositorio {
   @override
   Future<SesionProveedor?> sesionActual() async => null;
-
-  @override
-  Future<SesionProveedor> iniciarSesion({
-    required String usuario,
-    required String contrasena,
-  }) async => throw const AccesoProveedorExcepcion(
-    MotivoFalloAcceso.credencialesInvalidas,
-  );
-
-  @override
-  Future<void> registrar(DatosPersona datos) async {}
 
   @override
   Future<RegistroConCelularResultado> registrarConCelular(
@@ -197,7 +184,8 @@ Future<void> _montarRegistro(
 
 String _tam(Size t) => '${t.width.toInt()}x${t.height.toInt()}';
 
-/// La puerta de acceso del operador, sin sesión: la portada o el ingreso.
+/// La puerta de acceso del operador, sin sesión: la portada o la entrada
+/// por celular.
 Widget _puertaOperador({bool conPortada = false}) => MultiRepositoryProvider(
   providers: [
     RepositoryProvider<AccesoProveedorRepositorio>.value(value: _AccesoFalso()),
@@ -438,7 +426,7 @@ void main() {
           await _golden(tester, 'portada_operador_${nombre}_$t');
         });
 
-        testWidgets('ingreso del operador, $nombre $t', (tester) async {
+        testWidgets('entrada del operador, $nombre $t', (tester) async {
           await _montar(
             tester,
             _puertaOperador(),
@@ -447,9 +435,9 @@ void main() {
             escala: escala,
           );
           await tester.pump(const Duration(milliseconds: 50));
-          expect(find.text('Ingresa a tu cuenta'), findsOneWidget);
+          expect(find.byKey(const Key('verificacion-celular')), findsOneWidget);
           expect(tester.takeException(), isNull);
-          await _golden(tester, 'ingreso_operador_${nombre}_$t');
+          await _golden(tester, 'entrada_operador_${nombre}_$t');
         });
 
         testWidgets('registro del operador, paso 1, $nombre $t', (
@@ -534,7 +522,7 @@ void _accesoConFotoDeFondo() {
   group('acceso como página completa', () {
     final pantallas = <String, (Widget Function(), RolApp)>{
       'entrada del cliente': (_entradaCliente, RolApp.cliente),
-      'ingreso del operador': (_puertaOperador, RolApp.operador),
+      'entrada del operador': (_puertaOperador, RolApp.operador),
       'registro del operador': (_registro, RolApp.operador),
       'cuenta ya registrada del cliente': (
         () => _yaRegistrada(AppCuenta.cliente),
@@ -552,11 +540,7 @@ void _accesoConFotoDeFondo() {
         testWidgets('$nombre es una página con la marca de su rol, '
             '${modo.name}', (tester) async {
           await _montar(tester, construir(), modo: modo, tamano: _chico);
-          expect(
-            find.byType(PaginaAcceso).evaluate().length +
-                find.byType(ArmazonOndasCampo).evaluate().length,
-            1,
-          );
+          expect(find.byType(PaginaAcceso), findsOneWidget);
           final marca = tester.widget<EncabezadoDeMarca>(
             find.byType(EncabezadoDeMarca),
           );
@@ -565,26 +549,6 @@ void _accesoConFotoDeFondo() {
         });
       }
     }
-
-    testWidgets('el armazón de ondas: el formulario es alcanzable con el '
-        'teclado abierto y con el texto al 200 %', (tester) async {
-      for (final pantalla in [_puertaOperador]) {
-        await _montar(tester, pantalla(), tamano: _chico, escala: 2);
-        expect(tester.takeException(), isNull);
-        tester.view.viewInsets = const FakeViewPadding(bottom: 300 * 2);
-        addTearDown(tester.view.resetViewInsets);
-        await tester.pump();
-        expect(tester.takeException(), isNull);
-        final contrasena = find.byType(CampoFormularioMarketplace).last;
-        await tester.ensureVisible(contrasena);
-        await tester.pump();
-        expect(
-          tester.getRect(contrasena).bottom,
-          lessThanOrEqualTo(_chico.height - 300 + 1),
-        );
-        tester.view.resetViewInsets();
-      }
-    });
 
     testWidgets('el ingreso no ofrece redes sociales', (tester) async {
       await _montar(tester, _entradaCliente(), tamano: _chico);
@@ -638,7 +602,7 @@ void _accesoConFotoDeFondo() {
 
     for (final (nombre, construir) in <(String, Widget Function())>[
       ('entrada del cliente', _entradaCliente),
-      ('ingreso del operador', _puertaOperador),
+      ('entrada del operador', _puertaOperador),
       ('registro del operador', _registro),
     ]) {
       testWidgets('$nombre se lee con el texto al 200 %', (tester) async {

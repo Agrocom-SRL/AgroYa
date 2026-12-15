@@ -12,7 +12,7 @@ import 'package:agroya/nucleo/marketplace/dominio/falla.dart';
 import 'package:agroya/operador/acceso/domain/acceso_proveedor.dart';
 
 /// En qué paso del alta se quedó el envío.
-enum PasoRegistro { cuenta, sesion, dron, fotos, listo }
+enum PasoRegistro { cuenta, dron, fotos, listo }
 
 class RegistroEstado {
   const RegistroEstado({
@@ -41,8 +41,8 @@ class RegistroEstado {
   final TipoFotoDron? fotoCargando;
   final String? fotoError;
 
-  /// `409 cuenta_ya_registrada`: ese teléfono o documento ya tiene cuenta; la
-  /// pantalla lo explica y manda a iniciar sesión (no se crea otra).
+  /// `409 cuenta_ya_registrada`: ese teléfono ya tiene cuenta; la pantalla lo
+  /// explica y manda a iniciar sesión (no se crea otra).
   final bool cuentaExistente;
   final String? tipoCuentaExistente;
 
@@ -50,8 +50,8 @@ class RegistroEstado {
   /// pantalla las muestra y pide aceptarlas de nuevo.
   final VersionesLegales? vigentesNuevas;
 
-  /// `422 token_de_verificacion_invalido` o `verificacion_de_telefono_requerida`:
-  /// la pantalla vuelve a verificar el celular (ADR 0071).
+  /// `422 token_de_verificacion_invalido`: la pantalla vuelve a verificar el
+  /// celular (ADR 0071).
   final bool verificarTelefono;
 
   bool get fotosObligatoriasListas => TipoFotoDron.values
@@ -91,9 +91,10 @@ class RegistroEstado {
   );
 }
 
-/// El alta del proveedor independiente: cuenta → sesión → dron → fotos del
-/// dron. Cada paso se hace una sola vez: si la red se corta en el tercero,
-/// reintentar retoma desde ahí y no crea la cuenta ni el dron dos veces.
+/// El alta del proveedor independiente: cuenta (con el celular verificado,
+/// que ya abre la sesión) → dron → fotos del dron. Cada paso se hace una sola
+/// vez: si la red se corta en el segundo, reintentar retoma desde ahí y no
+/// crea la cuenta ni el dron dos veces.
 /// Termina con el proveedor `pendiente` de aprobación de un administrador.
 class RegistroCubit extends Cubit<RegistroEstado> {
   RegistroCubit({
@@ -178,22 +179,15 @@ class RegistroCubit extends Cubit<RegistroEstado> {
     emit(state.copiarCon(fotos: fotos));
   }
 
-  /// Crea la cuenta con solo los datos personales e inicia la sesión; deja el
-  /// registro en el paso opcional del dron. Si la sesión falla tras crear la
-  /// cuenta, reintentar retoma desde ahí.
-  Future<void> crearCuenta(DatosPersona persona) => _ejecutar(() async {
-    if (state.paso == PasoRegistro.cuenta) {
-      await _acceso.registrar(persona);
-      emit(state.copiarCon(paso: PasoRegistro.sesion));
-    }
-    if (state.paso == PasoRegistro.sesion) {
-      await _acceso.iniciarSesion(
-        usuario: persona.usuario,
-        contrasena: persona.contrasena,
-      );
-      emit(state.copiarCon(paso: PasoRegistro.dron));
-    }
-  });
+  /// Crea la cuenta con el celular verificado (nombre, apellido, el token de
+  /// la verificación y la aceptación legal), que deja la sesión iniciada, y
+  /// pasa al paso opcional del dron (`POST /api/proveedores/registro-por-celular`).
+  Future<void> crearCuenta(DatosRegistroConCelular datos) =>
+      _ejecutar(() async {
+        if (state.paso != PasoRegistro.cuenta) return;
+        await _acceso.registrarConCelular(datos);
+        emit(state.copiarCon(paso: PasoRegistro.dron));
+      });
 
   /// Paso opcional: registra el dron y pasa al de las fotos.
   Future<void> guardarDron(DatosDron dron) => _ejecutar(() async {
@@ -237,26 +231,8 @@ class RegistroCubit extends Cubit<RegistroEstado> {
     try {
       await accion();
       emit(state.copiarCon(enviando: false));
-    } on AccesoProveedorExcepcion catch (e) {
-      emit(
-        state.copiarCon(
-          enviando: false,
-          verificarTelefono:
-              e.motivo == MotivoFalloAcceso.verificacionDeTelefono,
-          mensaje: () =>
-              e.motivo == MotivoFalloAcceso.cuentaYaRegistrada ||
-                  e.motivo == MotivoFalloAcceso.verificacionDeTelefono
-              ? null
-              : _mensajeAcceso(e),
-          erroresPorCampo: e.porCampo,
-          cuentaExistente: e.motivo == MotivoFalloAcceso.cuentaYaRegistrada,
-          tipoCuentaExistente: () => e.tipoCuenta,
-        ),
-      );
-    } on VersionLegalDesactualizada catch (e) {
-      // No se creó nada: el aviso va en el bloque legal, junto a la casilla
-      // que se desmarca.
-      emit(state.copiarCon(enviando: false, vigentesNuevas: () => e.vigentes));
+    } on RegistroConCelularFalla catch (f) {
+      emit(_conFalla(f));
     } on SinConexion {
       emit(
         state.copiarCon(
@@ -278,13 +254,37 @@ class RegistroCubit extends Cubit<RegistroEstado> {
     }
   }
 
-  String _mensajeAcceso(AccesoProveedorExcepcion e) => switch (e.motivo) {
-    MotivoFalloAcceso.sinConexion =>
-      _l10n.proveedorAccesoSinConexionQueEscribiste2,
-    MotivoFalloAcceso.credencialesInvalidas =>
-      _l10n.proveedorAccesoCuentaQuedoCreadaPero,
-    MotivoFalloAcceso.validacion =>
-      e.mensaje ?? _l10n.proveedorAccesoRevisaLosDatosMarcados,
-    _ => e.mensaje ?? _l10n.proveedorAccesoPudimosCompletarRegistroIntenta,
+  RegistroEstado _conFalla(RegistroConCelularFalla f) => switch (f) {
+    RegistroTokenInvalido() => state.copiarCon(
+      enviando: false,
+      verificarTelefono: true,
+    ),
+    RegistroCuentaYaRegistrada() => state.copiarCon(
+      enviando: false,
+      cuentaExistente: true,
+      tipoCuentaExistente: () => null,
+    ),
+    // No se creó nada: el aviso va en el bloque legal, junto a la casilla
+    // que se desmarca.
+    RegistroVersionLegalDesactualizada(:final vigentes) => state.copiarCon(
+      enviando: false,
+      vigentesNuevas: () => vigentes,
+    ),
+    RegistroDemasiadosIntentos() => state.copiarCon(
+      enviando: false,
+      mensaje: () => _l10n.cuentaDemasiadosIntentosEspera,
+    ),
+    RegistroNoDisponible() => state.copiarCon(
+      enviando: false,
+      mensaje: () => _l10n.proveedorEntradaNoDisponible,
+    ),
+    RegistroSinConexion() => state.copiarCon(
+      enviando: false,
+      mensaje: () => _l10n.proveedorAccesoSinConexionQueEscribiste,
+    ),
+    RegistroDesconocido() => state.copiarCon(
+      enviando: false,
+      mensaje: () => _l10n.proveedorAccesoPudimosCompletarRegistroIntenta,
+    ),
   };
 }

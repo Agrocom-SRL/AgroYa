@@ -85,51 +85,6 @@ class AccesoProveedorExcepcion implements Exception {
   String toString() => 'AccesoProveedorExcepcion(${motivo.name})';
 }
 
-/// Datos de la persona para el alta de un proveedor
-/// independiente (`POST /api/proveedores/registro`), con el correo de
-/// respaldo y la [aceptacion] legal (mayoría de edad y versiones aceptadas).
-class DatosPersona {
-  const DatosPersona({
-    required this.nombres,
-    required this.apellidos,
-    required this.documentoIdentidad,
-    required this.telefono,
-    required this.usuario,
-    required this.contrasena,
-    required this.correo,
-    required this.aceptacion,
-    this.razonSocial,
-    this.documentoFiscal,
-    this.tokenDeVerificacion,
-  });
-
-  /// `token_de_verificacion` de la verificación del celular por WhatsApp
-  /// (ADR 0071); solo vive en memoria.
-  final String? tokenDeVerificacion;
-
-  final String nombres;
-  final String apellidos;
-  final String documentoIdentidad;
-  final String telefono;
-  final String usuario;
-  final String contrasena;
-
-  /// Correo de respaldo (`email`): ahí llega el código para recuperar el
-  /// acceso o cambiar el teléfono.
-  final String correo;
-
-  /// `mayor_de_edad` y las versiones legales aceptadas.
-  final AceptacionLegal aceptacion;
-
-  /// Si no se escribe, se usa el nombre completo.
-  final String? razonSocial;
-
-  /// Si no se escribe, se usa el documento de identidad.
-  final String? documentoFiscal;
-
-  String get nombreCompleto => '$nombres $apellidos'.trim();
-}
-
 /// Datos del registro con celular verificado (ADR 0045): el servidor saca el
 /// teléfono del [token]; no hay usuario, contraseña ni correo en este paso.
 /// El tipo de proveedor no se envía: el servidor usa `independiente`.
@@ -254,24 +209,11 @@ class FotoDronLista {
   final Uint8List bytes;
 }
 
-/// Acceso del operador contra la API: iniciar sesión por usuario
-/// y contraseña, alta de proveedor y cierre. Requiere red (ADR 0016); la
-/// contraseña no se guarda en el dispositivo.
+/// Acceso del operador contra la API: entrada y alta con el celular
+/// verificado por WhatsApp, y cierre. Requiere red (ADR 0016).
 abstract interface class AccesoProveedorRepositorio {
   /// La sesión guardada en el dispositivo, o `null`.
   Future<SesionProveedor?> sesionActual();
-
-  /// Lanza [AccesoProveedorExcepcion].
-  Future<SesionProveedor> iniciarSesion({
-    required String usuario,
-    required String contrasena,
-  });
-
-  /// Crea el proveedor independiente (queda `pendiente` hasta que un
-  /// administrador lo aprueba). No inicia sesión. Lanza
-  /// [AccesoProveedorExcepcion], o [VersionLegalDesactualizada] si las
-  /// versiones aceptadas ya no son las vigentes.
-  Future<void> registrar(DatosPersona datos);
 
   /// Crea la cuenta con el celular ya verificado (sin usuario ni contraseña)
   /// y deja la sesión iniciada. Lanza una [RegistroConCelularFalla].
