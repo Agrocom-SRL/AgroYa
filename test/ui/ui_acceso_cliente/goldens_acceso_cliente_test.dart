@@ -10,6 +10,7 @@
 
 import 'dart:io' show Platform;
 
+import 'package:agroya/nucleo/auth/prerregistro_store.dart';
 import 'package:agroya/cliente/acceso/data/acceso_demo.dart';
 import 'package:agroya/cliente/acceso/domain/acceso_repositorio.dart';
 import 'package:agroya/cliente/app/app_cliente.dart';
@@ -163,6 +164,16 @@ void main() {
       testWidgets('entrada solo con el celular', skip: saltar, (tester) async {
         await _abrir(tester, sinSesion(), oscuro: oscuro);
         await _comparar(tester, 'entrada_$modo');
+      });
+
+      testWidgets('registro a medias: continuar', skip: saltar, (tester) async {
+        SharedPreferences.setMockInitialValues({
+          PrerregistroStore.claveNombre: 'Ana',
+          PrerregistroStore.claveApellido: 'Roca',
+          PrerregistroStore.claveTelefono: '+59171234567',
+        });
+        await _abrir(tester, sinSesion(), oscuro: oscuro);
+        await _comparar(tester, 'retomar_registro_$modo');
       });
 
       testWidgets('registro: nombre y falla del servidor', skip: saltar, (

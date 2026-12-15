@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../nucleo/auth/cuenta/domain/entrada_con_celular.dart';
@@ -29,6 +31,7 @@ class RegistroCelularCubit extends Cubit<RegistroCelularEstado> {
     required LegalRepositorio legal,
     required PrerregistroStore prerregistro,
     this.entrar = false,
+    this.editarNombre = false,
   }) : _acceso = acceso,
        _legal = legal,
        _prerregistro = prerregistro,
@@ -41,6 +44,10 @@ class RegistroCelularCubit extends Cubit<RegistroCelularEstado> {
   /// Entrada por celular en lugar del registro.
   final bool entrar;
 
+  /// Retomar un registro a medias con «Editar»: empieza en el nombre con lo
+  /// guardado, aunque ya haya nombre (ADR 0045, nota 2026-12-15).
+  final bool editarNombre;
+
   /// Hay un token de verificación en memoria (el celular ya se verificó).
   bool get conToken => _token != null;
 
@@ -51,8 +58,9 @@ class RegistroCelularCubit extends Cubit<RegistroCelularEstado> {
     if (!isClosed) emit(nuevo);
   }
 
-  /// Lee el nombre guardado y las versiones vigentes; retoma en `celular` si
-  /// ya había nombre, y en `nombre` si no.
+  /// Lee lo guardado y las versiones vigentes; retoma en `celular` (con el
+  /// celular guardado ya cargado) si ya había nombre, y en `nombre` si no o
+  /// con [editarNombre].
   Future<void> cargar() async {
     if (_enVuelo) return;
     _enVuelo = true;
@@ -77,11 +85,13 @@ class RegistroCelularCubit extends Cubit<RegistroCelularEstado> {
       final hayNombre = guardado != null && guardado.nombre.isNotEmpty;
       _emitir(
         state.copiarCon(
-          paso: entrar || hayNombre
+          paso: entrar || (hayNombre && !editarNombre)
               ? PasoRegistroCelular.celular
               : PasoRegistroCelular.nombre,
           nombre: guardado?.nombre,
           apellido: guardado?.apellido,
+          // La entrada pide el número de quien ingresa: no lo precarga.
+          telefono: entrar ? null : guardado?.telefono,
           vigentes: vigentes,
           falla: falla,
           quitarFalla: falla == null,
@@ -120,6 +130,9 @@ class RegistroCelularCubit extends Cubit<RegistroCelularEstado> {
   /// `CodigoCelularCubit` de la pantalla.
   void confirmarCelular(String telefono) {
     _token = null;
+    // En el registro el celular se guarda para retomarlo si la persona cierra
+    // la app antes de escribir el código.
+    if (!entrar) unawaited(_guardarTelefono(telefono));
     _emitir(
       state.copiarCon(
         paso: PasoRegistroCelular.codigo,
@@ -128,6 +141,22 @@ class RegistroCelularCubit extends Cubit<RegistroCelularEstado> {
         yaTieneCuenta: false,
       ),
     );
+  }
+
+  Future<void> _guardarTelefono(String telefono) async {
+    try {
+      await _prerregistro.guardarTelefono(telefono);
+    } on Object {
+      // Sin efecto: solo se pierde la opción de retomar con el número.
+    }
+  }
+
+  Future<void> _borrarPrerregistro() async {
+    try {
+      await _prerregistro.borrar();
+    } on Object {
+      // Sin efecto sobre el estado; cerrar sesión también lo descarta.
+    }
   }
 
   void aceptar({bool? mayorDeEdad, bool? terminos, bool? privacidad}) {
@@ -165,6 +194,8 @@ class RegistroCelularCubit extends Cubit<RegistroCelularEstado> {
       switch (r) {
         case EntradaConCelularAbierta(:final sesion):
           _token = null;
+          // Ingresó a una cuenta que ya existe: no queda registro a medias.
+          await _borrarPrerregistro();
           _emitir(
             state.copiarCon(
               paso: PasoRegistroCelular.listo,
@@ -279,13 +310,8 @@ class RegistroCelularCubit extends Cubit<RegistroCelularEstado> {
           falta: r.falta,
         ),
       );
-      // La cuenta ya existe: si el borrado falla se ignora; cerrar sesión
-      // descarta el prerregistro.
-      try {
-        await _prerregistro.borrar();
-      } on Object {
-        // Sin efecto sobre el estado.
-      }
+      // La cuenta ya existe: si el borrado falla se ignora.
+      await _borrarPrerregistro();
     } on RegistroConCelularFalla catch (f) {
       _emitir(_conFalla(f));
     } on Object {

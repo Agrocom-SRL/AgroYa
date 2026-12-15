@@ -2821,5 +2821,15 @@
   "@entradaCelularTelefonoEnConflicto": {"description": "409 telefono_en_conflicto al entrar con el celular."},
 
   "entradaCelularCuentaAjena": "Este número no tiene una cuenta de cliente.",
-  "@entradaCelularCuentaAjena": {"description": "El número tiene cuenta, pero de otra app (p. ej. operador)."}
+  "@entradaCelularCuentaAjena": {"description": "El número tiene cuenta, pero de otra app (p. ej. operador)."},
+  "registroRetomarTitulo": "¿Deseas continuar con el registro de {nombre}?",
+  "@registroRetomarTitulo": {"description": "Al abrir la app con un registro a medias guardado en el teléfono.", "placeholders": {"nombre": {"type": "String"}}},
+  "registroRetomarApoyo": "Guardamos tus datos en este teléfono para que no tengas que escribirlos otra vez.",
+  "@registroRetomarApoyo": {"description": "Apoyo del aviso para retomar el registro."},
+  "registroRetomarContinuar": "Continuar",
+  "@registroRetomarContinuar": {"description": "Retoma el registro en la verificación del celular guardado."},
+  "registroRetomarEditar": "Editar",
+  "@registroRetomarEditar": {"description": "Retoma el registro corrigiendo nombre y apellido."},
+  "registroRetomarNoSoyYo": "No soy yo",
+  "@registroRetomarNoSoyYo": {"description": "Borra el registro guardado y muestra la entrada por celular."}
 }

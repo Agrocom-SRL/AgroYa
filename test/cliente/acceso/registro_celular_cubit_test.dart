@@ -50,8 +50,11 @@ class _Store implements PrerregistroStore {
   Future<void> guardar({
     required String nombre,
     required String apellido,
-  }) async =>
-      valor = Prerregistro(nombre: nombre.trim(), apellido: apellido.trim());
+  }) async => valor = Prerregistro(
+    nombre: nombre.trim(),
+    apellido: apellido.trim(),
+    telefono: valor?.telefono ?? '',
+  );
   @override
   Future<Prerregistro?> leer() async {
     if (lanza) throw StateError('x');
@@ -63,6 +66,17 @@ class _Store implements PrerregistroStore {
     if (lanza) throw StateError('x');
     valor = null;
     borrados++;
+  }
+
+  @override
+  Future<void> guardarTelefono(String telefono) async {
+    final v = valor;
+    if (v == null) return;
+    valor = Prerregistro(
+      nombre: v.nombre,
+      apellido: v.apellido,
+      telefono: telefono,
+    );
   }
 }
 
@@ -113,6 +127,72 @@ void main() {
     expect(cubit.state.paso, PasoRegistroCelular.celular);
     expect(cubit.state.nombre, 'Luis');
     expect(cubit.state.vigentes, isNotNull);
+  });
+
+  test('guarda el celular al confirmarlo y retoma con él cargado', () async {
+    await cubit.cargar();
+    await cubit.confirmarNombre('Ana', 'Pérez');
+    cubit.confirmarCelular('+59171234567');
+    await Future<void>.delayed(Duration.zero);
+    expect(store.valor?.telefono, '+59171234567');
+
+    // Al volver a abrir la app, «Continuar» retoma en el celular.
+    final otro = RegistroCelularCubit(
+      acceso: acceso,
+      legal: legal,
+      prerregistro: store,
+    );
+    addTearDown(otro.close);
+    await otro.cargar();
+    expect(otro.state.paso, PasoRegistroCelular.celular);
+    expect(otro.state.nombre, 'Ana');
+    expect(otro.state.telefono, '+59171234567');
+  });
+
+  test('«Editar» retoma en el nombre con lo guardado', () async {
+    store.valor = const Prerregistro(
+      nombre: 'Luis',
+      apellido: 'Rojas',
+      telefono: '+59171234567',
+    );
+    final editar = RegistroCelularCubit(
+      acceso: acceso,
+      legal: legal,
+      prerregistro: store,
+      editarNombre: true,
+    );
+    addTearDown(editar.close);
+    await editar.cargar();
+    expect(editar.state.paso, PasoRegistroCelular.nombre);
+    expect(editar.state.nombre, 'Luis');
+    expect(editar.state.apellido, 'Rojas');
+    await editar.confirmarNombre('Luis Alberto', 'Rojas');
+    expect(editar.state.paso, PasoRegistroCelular.celular);
+    expect(editar.state.telefono, '+59171234567');
+    expect(store.valor?.nombre, 'Luis Alberto');
+    expect(store.valor?.telefono, '+59171234567');
+  });
+
+  test('la entrada no precarga ni guarda el celular', () async {
+    store.valor = const Prerregistro(
+      nombre: 'Luis',
+      apellido: 'Rojas',
+      telefono: '+59171234567',
+    );
+    final entrada = RegistroCelularCubit(
+      acceso: acceso,
+      legal: legal,
+      prerregistro: store,
+      entrar: true,
+    );
+    addTearDown(entrada.close);
+    await entrada.cargar();
+    expect(entrada.state.telefono, isEmpty);
+    // El nombre guardado queda listo por si el número no tiene cuenta.
+    expect(entrada.state.nombre, 'Luis');
+    entrada.confirmarCelular('+59170000000');
+    await Future<void>.delayed(Duration.zero);
+    expect(store.valor?.telefono, '+59171234567');
   });
 
   test('cargar sin nombre empieza en nombre; sin red avisa', () async {

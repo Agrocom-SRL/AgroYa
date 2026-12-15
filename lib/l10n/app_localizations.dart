@@ -14457,6 +14457,36 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Este número no tiene una cuenta de cliente.'**
   String get entradaCelularCuentaAjena;
+
+  /// Al abrir la app con un registro a medias guardado en el teléfono.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Deseas continuar con el registro de {nombre}?'**
+  String registroRetomarTitulo(String nombre);
+
+  /// Apoyo del aviso para retomar el registro.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardamos tus datos en este teléfono para que no tengas que escribirlos otra vez.'**
+  String get registroRetomarApoyo;
+
+  /// Retoma el registro en la verificación del celular guardado.
+  ///
+  /// In es, this message translates to:
+  /// **'Continuar'**
+  String get registroRetomarContinuar;
+
+  /// Retoma el registro corrigiendo nombre y apellido.
+  ///
+  /// In es, this message translates to:
+  /// **'Editar'**
+  String get registroRetomarEditar;
+
+  /// Borra el registro guardado y muestra la entrada por celular.
+  ///
+  /// In es, this message translates to:
+  /// **'No soy yo'**
+  String get registroRetomarNoSoyYo;
 }
 
 class _AppLocalizationsDelegate

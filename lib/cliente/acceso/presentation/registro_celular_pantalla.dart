@@ -34,6 +34,7 @@ class RegistroCelularPantalla extends StatefulWidget {
     required this.alEntrar,
     required VoidCallback this.alVolver,
     this.prerregistro = const PrerregistroStore(),
+    this.editarNombre = false,
     this.ahora,
     super.key,
   }) : entrar = false,
@@ -48,6 +49,7 @@ class RegistroCelularPantalla extends StatefulWidget {
     this.ahora,
     super.key,
   }) : entrar = true,
+       editarNombre = false,
        alVolver = null;
 
   /// La cuenta ya existe y la sesión está abierta.
@@ -67,6 +69,9 @@ class RegistroCelularPantalla extends StatefulWidget {
 
   final PrerregistroStore prerregistro;
 
+  /// Retoma un registro a medias por el nombre guardado («Editar»).
+  final bool editarNombre;
+
   /// Reloj de las cuentas regresivas del código (pruebas y goldens lo fijan).
   final DateTime Function()? ahora;
 
@@ -81,6 +86,7 @@ class _RegistroCelularPantallaState extends State<RegistroCelularPantalla> {
     legal: context.read<LegalRepositorio>(),
     prerregistro: widget.prerregistro,
     entrar: widget.entrar,
+    editarNombre: widget.editarNombre,
   );
   late final CodigoCelularCubit _codigo = CodigoCelularCubit(
     repositorio: context.read<VerificacionCodigoRepositorio>(),

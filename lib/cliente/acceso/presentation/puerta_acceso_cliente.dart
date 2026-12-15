@@ -10,6 +10,7 @@ import '../../../nucleo/auth/cuenta/presentation/recordatorio_verificar_celular.
 import '../../../nucleo/auth/cuenta/domain/cuenta_seguridad.dart';
 import '../../../nucleo/auth/cuenta/presentation/cuenta_en_eliminacion_pantalla.dart';
 import '../../../nucleo/auth/presentation/bloqueo_biometrico_widgets.dart';
+import '../../../nucleo/auth/prerregistro_store.dart';
 import '../../../nucleo/legal/presentation/compuerta_legal.dart';
 import '../../../nucleo/marketplace/ui/estado_vacio_marketplace.dart';
 import '../../../nucleo/ui/componentes/ilustracion_campo.dart';
@@ -18,6 +19,7 @@ import '../domain/acceso_repositorio.dart';
 import 'arranque_cubit.dart';
 import 'onboarding_pantalla.dart';
 import 'registro_celular_pantalla.dart';
+import 'retomar_registro_pantalla.dart';
 import 'splash_pantalla.dart';
 
 /// Raíz del flavor cliente: decide entre splash, presentación, acceso y la
@@ -32,8 +34,14 @@ class PuertaAccesoCliente extends StatefulWidget {
     this.notaAcceso,
     this.sesionExpirada,
     this.bloqueo,
+    this.prerregistro = const PrerregistroStore(),
     super.key,
   });
+
+  /// Registro a medias guardado en el teléfono: si hay uno, el acceso
+  /// pregunta si se continúa antes de mostrar la entrada (ADR 0045, nota
+  /// 2026-12-15).
+  final PrerregistroStore prerregistro;
 
   /// Desbloqueo con huella o rostro al abrir con sesión guardada (opcional).
   final BloqueoBiometrico? bloqueo;
@@ -71,6 +79,15 @@ class _PuertaAccesoClienteState extends State<PuertaAccesoCliente> {
 
   bool _splashLista = false;
   bool _registro = false;
+
+  /// Ya se leyó el registro a medias (o falló la lectura).
+  bool _prerregistroLeido = false;
+
+  /// Registro a medias por retomar; nulo si no hay o ya se eligió qué hacer.
+  Prerregistro? _pendiente;
+
+  /// «Editar»: el registro empieza por el nombre guardado.
+  bool _editarNombre = false;
   bool _vencida = false;
   StreamSubscription<void>? _expiracion;
 
@@ -78,6 +95,7 @@ class _PuertaAccesoClienteState extends State<PuertaAccesoCliente> {
   void initState() {
     super.initState();
     _arranque.resolver();
+    _leerPrerregistro();
     _expiracion = widget.sesionExpirada?.listen((_) {
       if (!mounted) return;
       setState(() {
@@ -95,8 +113,38 @@ class _PuertaAccesoClienteState extends State<PuertaAccesoCliente> {
     super.dispose();
   }
 
+  Future<void> _leerPrerregistro() async {
+    Prerregistro? guardado;
+    try {
+      guardado = await widget.prerregistro.leer();
+    } on Object {
+      guardado = null; // se trata como «sin registro a medias»
+    }
+    if (!mounted) return;
+    setState(() {
+      _prerregistroLeido = true;
+      _pendiente = guardado != null && guardado.hayNombre ? guardado : null;
+    });
+  }
+
+  void _retomar({required bool editar}) => setState(() {
+    _pendiente = null;
+    _editarNombre = editar;
+    _registro = true;
+  });
+
+  Future<void> _noSoyYo() async {
+    try {
+      await widget.prerregistro.borrar();
+    } on Object {
+      // Igual se muestra la entrada; el registro nuevo lo sobrescribe.
+    }
+    if (mounted) setState(() => _pendiente = null);
+  }
+
   void _entrar(SesionCliente sesion) {
     setState(() {
+      _pendiente = null;
       _registro = false;
       _vencida = false;
     });
@@ -109,7 +157,13 @@ class _PuertaAccesoClienteState extends State<PuertaAccesoCliente> {
       value: _arranque,
       child: BlocBuilder<ArranqueCubit, ArranqueEstado>(
         builder: (context, estado) {
-          final etapa = _splashLista ? estado.etapa : EtapaArranque.resolviendo;
+          // Solo la entrada espera la lectura del registro a medias; con
+          // sesión (u onboarding) la app sigue sin esperarla.
+          final esperaPrerregistro =
+              estado.etapa == EtapaArranque.acceso && !_prerregistroLeido;
+          final etapa = _splashLista && !esperaPrerregistro
+              ? estado.etapa
+              : EtapaArranque.resolviendo;
           final (clave, pantalla) = switch (etapa) {
             EtapaArranque.resolviendo => (
               'splash',
@@ -137,7 +191,21 @@ class _PuertaAccesoClienteState extends State<PuertaAccesoCliente> {
               'registro',
               RegistroCelularPantalla(
                 alEntrar: _entrar,
-                alVolver: () => setState(() => _registro = false),
+                editarNombre: _editarNombre,
+                alVolver: () => setState(() {
+                  _registro = false;
+                  _editarNombre = false;
+                }),
+              ),
+            ),
+            // Registro a medias: se pregunta antes de la entrada.
+            EtapaArranque.acceso when _pendiente != null => (
+              'retomar',
+              RetomarRegistroPantalla(
+                nombre: _pendiente!.nombreCompleto,
+                alContinuar: () => _retomar(editar: false),
+                alEditar: () => _retomar(editar: true),
+                alNoSoyYo: _noSoyYo,
               ),
             ),
             // Entrada solo con el celular (ADR 0045, etapa 3).
