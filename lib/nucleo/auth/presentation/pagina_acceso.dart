@@ -4,6 +4,7 @@ import '../../ui/componentes/armazon_cabecera_plana_campo.dart';
 import '../../ui/componentes/encabezado_de_marca.dart';
 import '../../ui/paleta_campo.dart';
 import '../../ui/tokens_campo.dart';
+import 'tarjeta_paso_acceso.dart';
 
 /// Plantilla única de las páginas de acceso (ingreso, registro, recuperación
 /// de acceso y «Ya tienes una cuenta»): una página completa, igual en las dos
@@ -24,6 +25,7 @@ class PaginaAcceso extends StatelessWidget {
     this.accion,
     this.conVolver = false,
     this.desplazable = true,
+    this.foto,
     super.key,
   });
 
@@ -40,12 +42,20 @@ class PaginaAcceso extends StatelessWidget {
 
   final bool desplazable;
 
+  /// Foto de la cabecera de los pasos del acceso por celular (cada app pasa
+  /// la suya). Con ella, y sin [desplazable], la marca va sobre la foto y el
+  /// [child] trae su tarjeta (`DesplazableTarjetaAcceso`), que se monta sobre
+  /// el borde inferior de la cabecera.
+  final String? foto;
+
   /// Ancho máximo del formulario; en tableta la página se centra con él y no
   /// se estira a todo el ancho.
   static const double anchoFormulario = 440;
 
   @override
   Widget build(BuildContext context) {
+    final foto = this.foto;
+    if (foto != null && !desplazable) return _conFoto(context, foto);
     final paleta = context.paleta;
     final media = MediaQuery.of(context);
     final margen = EspaciadoCampo.margenLateral(media.size.width);
@@ -128,6 +138,75 @@ class PaginaAcceso extends StatelessWidget {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+extension on PaginaAcceso {
+  /// Cabecera con foto y cuerpo montado sobre su borde inferior. El árbol es
+  /// siempre el mismo: con el teclado abierto (o el texto al 200 %) solo se
+  /// anima el alto de la cabecera y se pliega su contenido, así el campo
+  /// enfocado no se vuelve a crear (ADR 0047).
+  Widget _conFoto(BuildContext context, String foto) {
+    final paleta = context.paleta;
+    final media = MediaQuery.of(context);
+    final plegada =
+        media.viewInsets.bottom > 0 || media.textScaler.scale(10) > 13;
+    final alto = plegada
+        ? CabeceraFotoAcceso.altoPlegada(media)
+        : CabeceraFotoAcceso.altoAbierta(media);
+    final margen = EspaciadoCampo.margenLateral(media.size.width);
+    return Scaffold(
+      backgroundColor: paleta.fondo,
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Expanded(
+            child: TweenAnimationBuilder<double>(
+              tween: Tween(end: alto),
+              duration: MovimientoCampo.duracion(
+                context,
+                MovimientoCampo.media,
+              ),
+              curve: MovimientoCampo.movimiento,
+              builder: (context, h, cuerpo) => Stack(
+                children: [
+                  Positioned(
+                    top: 0,
+                    left: 0,
+                    right: 0,
+                    height: h,
+                    child: CabeceraFotoAcceso(
+                      foto: foto,
+                      rol: rol,
+                      plegada: plegada,
+                      conVolver: conVolver,
+                    ),
+                  ),
+                  Positioned.fill(
+                    top: h - solapeTarjetaPasoAcceso,
+                    child: cuerpo!,
+                  ),
+                ],
+              ),
+              child: Align(
+                alignment: Alignment.topCenter,
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(
+                    maxWidth: PaginaAcceso.anchoFormulario + 2 * margen,
+                  ),
+                  child: MediaQuery.removePadding(
+                    context: context,
+                    removeTop: true,
+                    child: _Entrada(indice: 1, child: child),
+                  ),
+                ),
+              ),
+            ),
+          ),
+          if (accion != null) SafeArea(top: false, child: accion!),
+        ],
       ),
     );
   }

@@ -9,11 +9,13 @@ import '../../../nucleo/auth/cuenta/presentation/codigo_celular_vista.dart';
 import '../../../nucleo/auth/cuenta/presentation/paso_celular_vista.dart';
 import '../../../nucleo/auth/cuenta/presentation/paso_nombre_vista.dart';
 import '../../../nucleo/auth/prerregistro_store.dart';
+import '../../../nucleo/auth/presentation/tarjeta_paso_acceso.dart';
 import '../../../nucleo/legal/domain/legal.dart';
 import '../../../nucleo/legal/presentation/bloque_legal_registro.dart';
 import '../../../nucleo/legal/presentation/legal_cubit.dart';
 import '../../../nucleo/marketplace/ui/aviso_marketplace.dart';
 import '../../../nucleo/marketplace/ui/boton_principal_marketplace.dart';
+import '../../../nucleo/ui/imagenes_campo.dart';
 import '../../../nucleo/ui/tokens_campo.dart';
 import '../domain/acceso_repositorio.dart';
 import 'lienzo_acceso.dart';
@@ -172,6 +174,7 @@ class _RegistroCelularPantallaState extends State<RegistroCelularPantalla> {
               }
             },
             child: LienzoAcceso(
+              foto: ImagenesCampo.perfilCliente,
               conVolver:
                   !widget.entrar ||
                   widget.alVolver != null ||
@@ -352,9 +355,7 @@ class _RegistroCelularPantallaState extends State<RegistroCelularPantalla> {
         // de «verificado» y volvería a crear la cuenta.
         Offstage(
           offstage: panel != null,
-          child: SingleChildScrollView(
-            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-            padding: const EdgeInsets.all(EspaciadoCampo.l),
+          child: DesplazableTarjetaAcceso(
             child: CodigoCelularVista(
               telefono: estado.telefono,
               ahora: widget.ahora,

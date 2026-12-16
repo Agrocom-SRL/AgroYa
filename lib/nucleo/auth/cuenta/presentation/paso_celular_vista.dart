@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 
 import '../../../../l10n/app_localizations.dart';
 import '../../../flavor.dart';
+import '../../presentation/tarjeta_paso_acceso.dart';
 import '../../../marketplace/ui/boton_principal_marketplace.dart';
 import '../../../marketplace/ui/campo_formulario_marketplace.dart';
 import '../../../ui/paleta_campo.dart';
@@ -134,9 +135,7 @@ class _PasoCelularVistaState extends State<PasoCelularVista> {
         (servidor == null || servidor.isEmpty ? null : servidor) ??
         (_intentado ? _errorLocal(l10n) : null);
     _anunciar(error);
-    return SingleChildScrollView(
-      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-      padding: const EdgeInsets.all(EspaciadoCampo.l),
+    return DesplazableTarjetaAcceso(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

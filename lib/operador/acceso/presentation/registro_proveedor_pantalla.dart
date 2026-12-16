@@ -19,6 +19,7 @@ import 'package:agroya/nucleo/ui/componentes/capa_enviando_campo.dart';
 import 'package:agroya/nucleo/ui/componentes/encabezado_de_marca.dart';
 import 'package:agroya/operador/acceso/presentation/lienzo_acceso_operador.dart';
 import 'package:agroya/nucleo/ui/componentes/indicador_pasos_campo.dart';
+import 'package:agroya/nucleo/ui/imagenes_campo.dart';
 import 'package:agroya/nucleo/ui/paleta_campo.dart';
 import 'package:agroya/nucleo/ui/tipografia_campo.dart';
 import 'package:agroya/nucleo/ui/tokens_campo.dart';
@@ -477,6 +478,7 @@ class _RegistroProveedorPantallaState extends State<RegistroProveedorPantalla> {
           return LienzoAccesoOperador(
             conVolver: true,
             desplazable: false,
+            foto: ImagenesCampo.portadaOperador,
             child: PasoNombreVista(
               key: const Key('registro-operador-nombre'),
               nombreInicial: _nombres.text,

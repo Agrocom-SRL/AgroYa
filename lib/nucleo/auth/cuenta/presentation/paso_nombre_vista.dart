@@ -3,6 +3,7 @@ import 'package:flutter/semantics.dart';
 
 import '../../../../l10n/app_localizations.dart';
 import '../../../flavor.dart';
+import '../../presentation/tarjeta_paso_acceso.dart';
 import '../../../marketplace/ui/boton_principal_marketplace.dart';
 import '../../../marketplace/ui/campo_formulario_marketplace.dart';
 import '../../../ui/paleta_campo.dart';
@@ -98,9 +99,7 @@ class _PasoNombreVistaState extends State<PasoNombreVista> {
           ? [_errorNombre(l10n), _errorApellido(l10n)].nonNulls.join(' ')
           : null,
     );
-    return SingleChildScrollView(
-      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-      padding: const EdgeInsets.all(EspaciadoCampo.l),
+    return DesplazableTarjetaAcceso(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

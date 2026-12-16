@@ -8,6 +8,8 @@ import 'package:agroya/nucleo/ui/paleta_campo.dart';
 import 'package:agroya/nucleo/ui/tipografia_campo.dart';
 import 'package:agroya/nucleo/ui/tokens_campo.dart';
 import 'package:agroya/nucleo/auth/presentation/pagina_acceso.dart';
+import 'package:agroya/nucleo/auth/presentation/tarjeta_paso_acceso.dart';
+import 'package:agroya/nucleo/ui/imagenes_campo.dart';
 import 'package:agroya/nucleo/auth/cuenta/domain/autocompletado_codigo.dart';
 import 'package:agroya/nucleo/auth/cuenta/domain/verificacion_codigo.dart';
 import 'package:agroya/nucleo/auth/cuenta/presentation/codigo_celular_cubit.dart';
@@ -111,6 +113,7 @@ class _VerificacionCelularPasoState extends State<VerificacionCelularPaso> {
           rol: widget.rol,
           conVolver: true,
           desplazable: false,
+          foto: ImagenesCampo.portadaOperador,
           child: telefono == null
               ? PasoCelularVista(
                   key: const Key('verificacion-celular'),
@@ -127,11 +130,8 @@ class _VerificacionCelularPasoState extends State<VerificacionCelularPaso> {
                 )
               // Igual que en el cliente: el código se desplaza con el texto
               // grande y se esconde el teclado al arrastrar.
-              : SingleChildScrollView(
+              : DesplazableTarjetaAcceso(
                   key: const Key('verificacion-codigo'),
-                  keyboardDismissBehavior:
-                      ScrollViewKeyboardDismissBehavior.onDrag,
-                  padding: const EdgeInsets.all(EspaciadoCampo.l),
                   child: CodigoCelularVista(
                     telefono: telefono,
                     ahora: widget.ahora,
