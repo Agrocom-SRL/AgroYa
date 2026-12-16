@@ -7765,12 +7765,6 @@ abstract class AppLocalizations {
   /// **'Notificaciones de AgroYa'**
   String get notificacionCanalSistema;
 
-  /// No description provided for @cuentaCanalWhatsApp.
-  ///
-  /// In es, this message translates to:
-  /// **'WhatsApp'**
-  String get cuentaCanalWhatsApp;
-
   /// No description provided for @cuentaCanalSms.
   ///
   /// In es, this message translates to:
@@ -7782,12 +7776,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Correo'**
   String get cuentaCanalCorreo;
-
-  /// No description provided for @cuentaCanalWhatsAppDetalle.
-  ///
-  /// In es, this message translates to:
-  /// **'Al teléfono de tu cuenta'**
-  String get cuentaCanalWhatsAppDetalle;
 
   /// No description provided for @cuentaCanalSmsDetalle.
   ///
@@ -8116,7 +8104,7 @@ abstract class AppLocalizations {
   /// No description provided for @cuentaAjustesTelefonoPendienteDetalle.
   ///
   /// In es, this message translates to:
-  /// **'Confirma por WhatsApp que el número es tuyo. Toma menos de un minuto.'**
+  /// **'Confirma con un código que el número es tuyo. Toma menos de un minuto.'**
   String get cuentaAjustesTelefonoPendienteDetalle;
 
   /// No description provided for @cuentaAjustesPrivacidad.
@@ -8347,12 +8335,6 @@ abstract class AppLocalizations {
   /// **'¿Cuál es tu celular?'**
   String get verifWaCelularTitulo;
 
-  /// No description provided for @verifWaCelularApoyo.
-  ///
-  /// In es, this message translates to:
-  /// **'Lo verificamos por WhatsApp antes de crear tu cuenta. Es gratis y toma menos de un minuto.'**
-  String get verifWaCelularApoyo;
-
   /// No description provided for @verifWaCelularEtiqueta.
   ///
   /// In es, this message translates to:
@@ -8383,23 +8365,11 @@ abstract class AppLocalizations {
   /// **'Continuar'**
   String get verifWaContinuar;
 
-  /// No description provided for @verifWaApoyo.
-  ///
-  /// In es, this message translates to:
-  /// **'Envía este código por WhatsApp para confirmar que el número {telefono} es tuyo.'**
-  String verifWaApoyo(String telefono);
-
   /// No description provided for @verifWaCodigoEtiqueta.
   ///
   /// In es, this message translates to:
   /// **'Tu código'**
   String get verifWaCodigoEtiqueta;
-
-  /// No description provided for @verifWaEnviar.
-  ///
-  /// In es, this message translates to:
-  /// **'Enviar por WhatsApp'**
-  String get verifWaEnviar;
 
   /// No description provided for @verifWaVence.
   ///
@@ -8412,12 +8382,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Esperando tu mensaje. Al enviarlo, vuelve a esta pantalla.'**
   String get verifWaEsperando;
-
-  /// No description provided for @verifWaSinWhatsapp.
-  ///
-  /// In es, this message translates to:
-  /// **'No pudimos abrir WhatsApp. Copia el código y envíalo al {numero}.'**
-  String verifWaSinWhatsapp(String numero);
 
   /// No description provided for @verifWaCopiarCodigo.
   ///
@@ -8455,12 +8419,6 @@ abstract class AppLocalizations {
   /// **'El código venció'**
   String get verifWaVencidoTitulo;
 
-  /// No description provided for @verifWaVencidoDetalle.
-  ///
-  /// In es, this message translates to:
-  /// **'Genera otro código y envíalo por WhatsApp.'**
-  String get verifWaVencidoDetalle;
-
   /// No description provided for @verifWaGenerarOtro.
   ///
   /// In es, this message translates to:
@@ -8472,12 +8430,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Cambiar el número'**
   String get verifWaCambiarNumero;
-
-  /// No description provided for @verifWaCanalNoDisponible.
-  ///
-  /// In es, this message translates to:
-  /// **'La verificación por WhatsApp no está disponible por ahora. Vuelve a intentarlo en un rato.'**
-  String get verifWaCanalNoDisponible;
 
   /// No description provided for @verifWaReintentar.
   ///
@@ -11591,12 +11543,6 @@ abstract class AppLocalizations {
   /// **'Teléfono'**
   String get soporteCanalTelefono;
 
-  /// No description provided for @soporteCanalWhatsapp.
-  ///
-  /// In es, this message translates to:
-  /// **'WhatsApp'**
-  String get soporteCanalWhatsapp;
-
   /// No description provided for @soporteCopiado.
   ///
   /// In es, this message translates to:
@@ -14203,7 +14149,7 @@ abstract class AppLocalizations {
   /// Texto de apoyo de la pantalla del celular.
   ///
   /// In es, this message translates to:
-  /// **'Te enviaremos un código por WhatsApp.'**
+  /// **'Te enviaremos un código.'**
   String get registroCelularApoyo;
 
   /// Etiqueta del campo de celular del registro.
@@ -14245,7 +14191,7 @@ abstract class AppLocalizations {
   /// Texto de apoyo de «Escribe el código»; el número va como placeholder.
   ///
   /// In es, this message translates to:
-  /// **'Enviamos un código de 6 dígitos por WhatsApp al {telefono}.'**
+  /// **'Te enviamos un código de 6 dígitos al {telefono}.'**
   String codigoCelularApoyo(String telefono);
 
   /// Etiqueta semántica (lector de pantalla) del campo de los 6 dígitos.
@@ -14299,14 +14245,8 @@ abstract class AppLocalizations {
   /// Error 503 canal_no_disponible. Va con «Reintentar» y, si el servidor ofrece otro canal, esa opción.
   ///
   /// In es, this message translates to:
-  /// **'WhatsApp no está disponible por ahora; no es un problema de tu cuenta.'**
+  /// **'No pudimos enviar el código por ahora; no es un problema de tu cuenta.'**
   String get codigoCelularCanalNoDisponible;
-
-  /// Ayuda en iOS para pegar el código copiado desde WhatsApp.
-  ///
-  /// In es, this message translates to:
-  /// **'Toca «Copiar código» en WhatsApp y pégalo aquí.'**
-  String get codigoCelularAyudaIos;
 
   /// Aviso de vencimiento; el tiempo restante lo formatea la pantalla.
   ///
@@ -14329,7 +14269,7 @@ abstract class AppLocalizations {
   /// Texto de apoyo de la entrada por celular.
   ///
   /// In es, this message translates to:
-  /// **'Te enviaremos un código por WhatsApp para confirmar que el número es tuyo.'**
+  /// **'Te enviaremos un código para confirmar que el número es tuyo.'**
   String get entradaCelularApoyo;
 
   /// Enlace de la entrada por celular que abre el registro (nombre, celular y código).

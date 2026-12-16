@@ -4802,16 +4802,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get notificacionCanalSistema => 'Notificaciones de AgroYa';
 
   @override
-  String get cuentaCanalWhatsApp => 'WhatsApp';
-
-  @override
   String get cuentaCanalSms => 'SMS';
 
   @override
   String get cuentaCanalCorreo => 'Correo';
-
-  @override
-  String get cuentaCanalWhatsAppDetalle => 'Al teléfono de tu cuenta';
 
   @override
   String get cuentaCanalSmsDetalle =>
@@ -5018,7 +5012,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get cuentaAjustesTelefonoPendienteDetalle =>
-      'Confirma por WhatsApp que el número es tuyo. Toma menos de un minuto.';
+      'Confirma con un código que el número es tuyo. Toma menos de un minuto.';
 
   @override
   String get cuentaAjustesPrivacidad => 'Privacidad y datos';
@@ -5165,10 +5159,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get verifWaCelularTitulo => '¿Cuál es tu celular?';
 
   @override
-  String get verifWaCelularApoyo =>
-      'Lo verificamos por WhatsApp antes de crear tu cuenta. Es gratis y toma menos de un minuto.';
-
-  @override
   String get verifWaCelularEtiqueta => 'Celular';
 
   @override
@@ -5185,15 +5175,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get verifWaContinuar => 'Continuar';
 
   @override
-  String verifWaApoyo(String telefono) {
-    return 'Envía este código por WhatsApp para confirmar que el número $telefono es tuyo.';
-  }
-
-  @override
   String get verifWaCodigoEtiqueta => 'Tu código';
-
-  @override
-  String get verifWaEnviar => 'Enviar por WhatsApp';
 
   @override
   String verifWaVence(String tiempo) {
@@ -5203,11 +5185,6 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get verifWaEsperando =>
       'Esperando tu mensaje. Al enviarlo, vuelve a esta pantalla.';
-
-  @override
-  String verifWaSinWhatsapp(String numero) {
-    return 'No pudimos abrir WhatsApp. Copia el código y envíalo al $numero.';
-  }
 
   @override
   String get verifWaCopiarCodigo => 'Copiar código';
@@ -5228,18 +5205,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get verifWaVencidoTitulo => 'El código venció';
 
   @override
-  String get verifWaVencidoDetalle =>
-      'Genera otro código y envíalo por WhatsApp.';
-
-  @override
   String get verifWaGenerarOtro => 'Generar otro código';
 
   @override
   String get verifWaCambiarNumero => 'Cambiar el número';
-
-  @override
-  String get verifWaCanalNoDisponible =>
-      'La verificación por WhatsApp no está disponible por ahora. Vuelve a intentarlo en un rato.';
 
   @override
   String get verifWaReintentar => 'Reintentar';
@@ -7138,9 +7107,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get soporteCanalTelefono => 'Teléfono';
 
   @override
-  String get soporteCanalWhatsapp => 'WhatsApp';
-
-  @override
   String soporteCopiado(String valor) {
     return 'Copiado: $valor';
   }
@@ -8688,7 +8654,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get registroCelularTitulo => '¿Cuál es tu celular?';
 
   @override
-  String get registroCelularApoyo => 'Te enviaremos un código por WhatsApp.';
+  String get registroCelularApoyo => 'Te enviaremos un código.';
 
   @override
   String get registroCelularEtiqueta => 'Celular';
@@ -8712,7 +8678,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String codigoCelularApoyo(String telefono) {
-    return 'Enviamos un código de 6 dígitos por WhatsApp al $telefono.';
+    return 'Te enviamos un código de 6 dígitos al $telefono.';
   }
 
   @override
@@ -8765,11 +8731,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get codigoCelularCanalNoDisponible =>
-      'WhatsApp no está disponible por ahora; no es un problema de tu cuenta.';
-
-  @override
-  String get codigoCelularAyudaIos =>
-      'Toca «Copiar código» en WhatsApp y pégalo aquí.';
+      'No pudimos enviar el código por ahora; no es un problema de tu cuenta.';
 
   @override
   String codigoCelularVence(String tiempo) {
@@ -8785,7 +8747,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get entradaCelularApoyo =>
-      'Te enviaremos un código por WhatsApp para confirmar que el número es tuyo.';
+      'Te enviaremos un código para confirmar que el número es tuyo.';
 
   @override
   String get entradaCelularCrearCuenta => '¿No tienes cuenta? Crear cuenta';
