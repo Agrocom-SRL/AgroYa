@@ -44,6 +44,11 @@ abstract final class TextosCuentaSeguridad {
     ),
     CuentaLimiteExcedido() => l10n.cuentaFallaLimiteExcedido,
     CuentaTelefonoYaVerificado() => l10n.cuentaFallaTelefonoYaVerificado,
+    CuentaContactoEnUso(:final canal) =>
+      canal == CanalCodigo.correo
+          ? l10n.cuentaFallaCorreoEnUso
+          : l10n.cuentaFallaTelefonoEnUso,
+    CuentaCorreoYaVerificado() => l10n.cuentaFallaCorreoYaVerificado,
     CuentaEliminacionBloqueada() => l10n.cuentaFallaEliminacionBloqueada,
     CuentaDatosInvalidos(:final mensaje) =>
       mensaje ?? l10n.cuentaFallaDatosInvalidos,

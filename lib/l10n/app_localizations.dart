@@ -14385,6 +14385,132 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'No soy yo'**
   String get registroRetomarNoSoyYo;
+
+  /// Fila del perfil y título de la pantalla con el celular y el correo de la cuenta.
+  ///
+  /// In es, this message translates to:
+  /// **'Recuperar tu cuenta'**
+  String get recuperarCuentaTitulo;
+
+  /// Detalle de la fila «Recuperar tu cuenta» del perfil.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu celular y tu correo para ingresar'**
+  String get recuperarCuentaFilaDetalle;
+
+  /// Para qué sirve tener celular y correo verificados.
+  ///
+  /// In es, this message translates to:
+  /// **'Si pierdes acceso a uno, entras con el otro.'**
+  String get recuperarCuentaExplicacion;
+
+  /// Rótulo de la fila del celular en «Recuperar tu cuenta».
+  ///
+  /// In es, this message translates to:
+  /// **'Celular'**
+  String get recuperarCuentaCelular;
+
+  /// Rótulo de la fila del correo en «Recuperar tu cuenta».
+  ///
+  /// In es, this message translates to:
+  /// **'Correo'**
+  String get recuperarCuentaCorreo;
+
+  /// Estado: el servidor marcó el contacto como verificado.
+  ///
+  /// In es, this message translates to:
+  /// **'Verificado'**
+  String get recuperarCuentaVerificado;
+
+  /// Estado: el contacto existe pero falta confirmarlo con un código.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin verificar'**
+  String get recuperarCuentaSinVerificar;
+
+  /// Estado: la cuenta no tiene ese contacto.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin agregar'**
+  String get recuperarCuentaSinAgregar;
+
+  /// Detalle de la fila: el contacto y su estado.
+  ///
+  /// In es, this message translates to:
+  /// **'{contacto} · {estado}'**
+  String recuperarCuentaContactoEstado(String contacto, String estado);
+
+  /// Título del paso para agregar, cambiar o verificar el correo.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu correo'**
+  String get recuperarCuentaCorreoTitulo;
+
+  /// Explica el paso del correo.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe tu correo. Te enviamos un código para confirmar que es tuyo.'**
+  String get recuperarCuentaCorreoDetalle;
+
+  /// Título del paso para agregar, cambiar o verificar el celular.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu celular'**
+  String get recuperarCuentaCelularTitulo;
+
+  /// Explica el paso del celular.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe tu celular. Te enviamos un código por SMS para confirmar que es tuyo.'**
+  String get recuperarCuentaCelularDetalle;
+
+  /// Botón que confirma el código del contacto.
+  ///
+  /// In es, this message translates to:
+  /// **'Confirmar'**
+  String get recuperarCuentaConfirmar;
+
+  /// Éxito al verificar el correo.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu correo quedó verificado'**
+  String get recuperarCuentaCorreoListo;
+
+  /// Éxito al verificar el celular.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu celular quedó verificado'**
+  String get recuperarCuentaCelularListo;
+
+  /// Botón que cierra el paso verificado.
+  ///
+  /// In es, this message translates to:
+  /// **'Listo'**
+  String get recuperarCuentaVolverAlPerfil;
+
+  /// Error al leer el celular y el correo; toca para reintentar.
+  ///
+  /// In es, this message translates to:
+  /// **'No pudimos cargar tus datos. {motivo}'**
+  String recuperarCuentaReintentar(String motivo);
+
+  /// 409 correo_en_uso.
+  ///
+  /// In es, this message translates to:
+  /// **'Ese correo ya está en otra cuenta. Usa otro correo.'**
+  String get cuentaFallaCorreoEnUso;
+
+  /// 409 telefono_en_uso.
+  ///
+  /// In es, this message translates to:
+  /// **'Ese celular ya está en otra cuenta. Usa otro número.'**
+  String get cuentaFallaTelefonoEnUso;
+
+  /// 409 correo_ya_verificado.
+  ///
+  /// In es, this message translates to:
+  /// **'Ese correo ya está verificado en tu cuenta.'**
+  String get cuentaFallaCorreoYaVerificado;
 }
 
 class _AppLocalizationsDelegate

@@ -250,7 +250,12 @@ class _FlujoCodigoVistaState extends State<FlujoCodigoVista> {
   @override
   Widget build(BuildContext context) {
     final cubit = context.read<FlujoCodigoCubit>();
-    return BlocBuilder<FlujoCodigoCubit, FlujoCodigoEstado>(
+    return BlocConsumer<FlujoCodigoCubit, FlujoCodigoEstado>(
+      listenWhen: (a, b) =>
+          a.codigoAutomatico != b.codigoAutomatico &&
+          b.codigoAutomatico != null,
+      listener: (context, estado) =>
+          _codigo.text = estado.codigoAutomatico ?? _codigo.text,
       builder: (context, estado) {
         return AnimatedSwitcher(
           duration: MovimientoCampo.duracion(context, MovimientoCampo.media),

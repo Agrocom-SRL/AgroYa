@@ -5,6 +5,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../auth/cuenta/domain/cuenta_seguridad.dart';
 import '../../auth/cuenta/presentation/ajustes_seguridad_cubit.dart';
 import '../../auth/cuenta/presentation/eliminar_cuenta_pantalla.dart';
+import '../../auth/cuenta/presentation/recuperar_cuenta_pantalla.dart';
 import '../../auth/cuenta/presentation/textos_cuenta_seguridad.dart';
 import '../../auth/cuenta/presentation/verificar_celular_cuenta_pantalla.dart';
 import '../../ui/componentes/componentes_campo.dart';
@@ -26,7 +27,7 @@ abstract final class SeccionesCuentaPerfil {
   static bool conSeguridad(BuildContext context) =>
       context.read<CuentaSeguridadRepositorio?>() != null;
 
-  /// Datos personales y teléfono, en ese orden.
+  /// Datos personales, teléfono y «Recuperar tu cuenta», en ese orden.
   static List<Widget> filasMiCuenta(BuildContext context) {
     final t = AppLocalizations.of(context);
     final conDatos =
@@ -45,6 +46,14 @@ abstract final class SeccionesCuentaPerfil {
           alToque: () => abrir(const DatosPersonalesPantalla()),
         ),
       if (seguridadDisponible) const FilaTelefonoPerfil(),
+      if (seguridadDisponible)
+        FilaAjusteCampo(
+          clave: const Key('perfil-recuperar-cuenta'),
+          icono: Icons.key_rounded,
+          titulo: t.recuperarCuentaTitulo,
+          detalle: t.recuperarCuentaFilaDetalle,
+          alToque: () => abrirRecuperarCuenta(context),
+        ),
     ];
   }
 }
