@@ -28,8 +28,15 @@ class _AccesoFalso implements AccesoProveedorRepositorio {
   final llamadas = <String>[];
   int sesionesPedidas = 0;
 
+  /// Si no es `null`, leer la sesión guardada falla así (sin red al abrir).
+  Object? fallaSesion;
+
   @override
-  Future<SesionProveedor?> sesionActual() async => sesion;
+  Future<SesionProveedor?> sesionActual() async {
+    final f = fallaSesion;
+    if (f != null) throw f;
+    return sesion;
+  }
 
   @override
   Future<RegistroConCelularResultado> registrarConCelular(
@@ -410,5 +417,24 @@ void main() {
         );
       },
     );
+  });
+
+  test('sin red al abrir con sesión guardada: «Sin señal», no el ingreso '
+      '(ADR 0049)', () async {
+    final acceso = _AccesoFalso()
+      ..fallaSesion = Exception('sin red')
+      ..sesion = const SesionProveedor(
+        nombre: 'Carlos Mamani',
+        usuario: '',
+        rol: 'proveedor',
+      );
+    final cubit = AccesoCubit(acceso, AppLocalizationsEs());
+    addTearDown(cubit.close);
+    await cubit.iniciar();
+    expect(cubit.state, isA<AccesoSinSenal>());
+
+    acceso.fallaSesion = null;
+    await cubit.reintentarSesion();
+    expect(cubit.state, isA<AccesoDentro>());
   });
 }

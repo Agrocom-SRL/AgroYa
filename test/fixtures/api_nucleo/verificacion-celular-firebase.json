@@ -1,0 +1,17 @@
+{
+    "operationId": "canjearTokenDeFirebase",
+    "descripcion": "La app verificó el SMS con Firebase Phone Auth y canjea el ID token por el token de verificación.",
+    "peticion": {
+        "metodo": "POST",
+        "ruta": "/api/verificacion-celular/firebase",
+        "autenticada": false,
+        "cuerpo": { "firebase_id_token": "idTokenFicticioDeFirebase", "app": "cliente" }
+    },
+    "respuesta": {
+        "estado": 200,
+        "cuerpo": {
+            "token_de_verificacion": "tokenFicticioDeVerificacion0000000000000000",
+            "token_vence_en": "2026-12-14T15:30:00+00:00"
+        }
+    }
+}

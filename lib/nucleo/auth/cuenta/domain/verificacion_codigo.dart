@@ -18,15 +18,26 @@ class VerificacionIniciada {
     required this.verificacionId,
     required this.expiraEn,
     required this.reenviarEn,
+    this.codigoAutomatico,
+    this.verificadoAutomatico,
   });
 
   final String verificacionId;
 
-  /// Cuándo vence el código.
-  final DateTime expiraEn;
+  /// Cuándo vence el código; `null` si lo envió Firebase, que no lo informa.
+  final DateTime? expiraEn;
 
   /// Desde cuándo se puede pedir otro código.
   final DateTime reenviarEn;
+
+  /// Android con Firebase: el código que Play Services leyó del SMS. La
+  /// pantalla lo pone en la casilla y sigue sola (ADR 0050).
+  final Stream<String>? codigoAutomatico;
+
+  /// Android con Firebase, verificación instantánea: el celular quedó
+  /// verificado sin código y la pantalla pasa a verificado sola (ADR 0050).
+  /// Emite a lo más una vez, o una [VerificacionCodigoFalla].
+  final Stream<TokenDeVerificacion>? verificadoAutomatico;
 }
 
 /// Prueba opaca de que el celular quedó verificado; se entrega al crear la

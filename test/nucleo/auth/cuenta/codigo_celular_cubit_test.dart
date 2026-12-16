@@ -87,6 +87,37 @@ class _ReenvioCorto extends VerificacionCodigoDemo {
   }
 }
 
+/// Firebase en Android: el código leído del SMS llega solo (ADR 0050).
+class _ConCodigoAutomatico extends VerificacionCodigoDemo {
+  final automatico = StreamController<String>();
+  final instantaneo = StreamController<TokenDeVerificacion>();
+  var confirmaciones = 0;
+
+  @override
+  Future<TokenDeVerificacion> confirmar({
+    required String verificacionId,
+    required String codigo,
+  }) {
+    confirmaciones++;
+    return super.confirmar(verificacionId: verificacionId, codigo: codigo);
+  }
+
+  @override
+  Future<VerificacionIniciada> iniciar({
+    required String telefono,
+    required AppCuenta app,
+  }) async {
+    final r = await super.iniciar(telefono: telefono, app: app);
+    return VerificacionIniciada(
+      verificacionId: r.verificacionId,
+      expiraEn: null,
+      reenviarEn: r.reenviarEn,
+      codigoAutomatico: automatico.stream,
+      verificadoAutomatico: instantaneo.stream,
+    );
+  }
+}
+
 Future<void> _pausa() => Future<void>.delayed(Duration.zero);
 
 void main() {
@@ -351,4 +382,46 @@ void main() {
     expect(c.state.fase, FaseCodigoCelular.verificado);
     await c.close();
   });
+
+  test('el código leído del SMS llena la casilla y confirma solo', () async {
+    final repo = _ConCodigoAutomatico();
+    final cubit = CodigoCelularCubit(repositorio: repo);
+    addTearDown(cubit.close);
+    await cubit.iniciar('+59170000000', AppCuenta.cliente);
+    expect(cubit.state.fase, FaseCodigoCelular.esperandoCodigo);
+    repo.automatico.add(VerificacionCodigoDemo.codigoValido);
+    await _pausa();
+    await _pausa();
+    expect(cubit.state.codigo, VerificacionCodigoDemo.codigoValido);
+    expect(cubit.state.fase, FaseCodigoCelular.verificado);
+  });
+
+  test('la verificación instantánea pasa a verificado sin código', () async {
+    final repo = _ConCodigoAutomatico();
+    final cubit = CodigoCelularCubit(repositorio: repo);
+    addTearDown(cubit.close);
+    await cubit.iniciar('+59170000000', AppCuenta.cliente);
+    expect(cubit.state.fase, FaseCodigoCelular.esperandoCodigo);
+    const token = TokenDeVerificacion('tokenInstantaneo');
+    repo.instantaneo.add(token);
+    await _pausa();
+    expect(cubit.state.fase, FaseCodigoCelular.verificado);
+    expect(cubit.state.token, token);
+    expect(cubit.state.codigo, isEmpty);
+    expect(repo.confirmaciones, 0);
+  });
+
+  test(
+    'si la verificación instantánea falla se avisa y se puede reintentar',
+    () async {
+      final repo = _ConCodigoAutomatico();
+      final cubit = CodigoCelularCubit(repositorio: repo);
+      addTearDown(cubit.close);
+      await cubit.iniciar('+59170000000', AppCuenta.cliente);
+      repo.instantaneo.addError(const VerificacionSinConexion());
+      await _pausa();
+      expect(cubit.state.fase, isNot(FaseCodigoCelular.esperandoCodigo));
+      expect(cubit.state.fase, isNot(FaseCodigoCelular.verificado));
+    },
+  );
 }

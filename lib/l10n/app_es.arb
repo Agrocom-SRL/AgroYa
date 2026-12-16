@@ -378,6 +378,8 @@
   "accesoPudimosAbrirSesion": "No pudimos abrir tu sesión",
   "accesoIntentaNuevoMomento": "Vuelve a intentarlo en un momento.",
   "accesoReintentar": "Reintentar",
+  "accesoSinSenalSesionAbierta": "Tu sesión sigue abierta. Cuando vuelva la señal, toca «Reintentar» para ingresar.",
+  "@accesoSinSenalSesionAbierta": {"description": "Operador: se abrió la app sin red con la sesión guardada; no pide ingreso."},
   "accesoCreaCuenta": "Crea tu cuenta",
   "accesoTomaMenosMinuto": "Toma menos de un minuto.",
   "accesoNombreCompleto": "Nombre completo",

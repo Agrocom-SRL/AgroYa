@@ -59,6 +59,14 @@ final class AccesoEnEliminacion extends AccesoEstado {
   final SesionProveedor sesion;
 }
 
+/// Hay sesión guardada pero no se pudo leer (sin red al abrir): no se pide
+/// ingreso; la pantalla ofrece reintentar (ADR 0049).
+final class AccesoSinSenal extends AccesoEstado {
+  const AccesoSinSenal({this.reintentando = false});
+
+  final bool reintentando;
+}
+
 final class AccesoDentro extends AccesoEstado {
   const AccesoDentro(this.sesion);
 
@@ -168,10 +176,18 @@ class AccesoCubit extends Cubit<AccesoEstado> {
             : AccesoDentro(sesion),
       );
     } on Object {
-      // Sin red al abrir: hay un token guardado, pero no se puede validar.
-      // Se muestra el ingreso; lo pendiente de subir sigue guardado.
-      if (!isClosed) emit(const AccesoSinSesion());
+      // Sin red al abrir: hay un token guardado, pero no se puede validar. La
+      // sesión sigue abierta (solo un `401` la cierra): «Sin señal» con
+      // reintento, sin pedir ingreso.
+      if (!isClosed) emit(const AccesoSinSenal());
     }
+  }
+
+  /// «Reintentar» de [AccesoSinSenal]: vuelve a leer la sesión guardada.
+  Future<void> reintentarSesion() async {
+    if (state is! AccesoSinSenal) return;
+    emit(const AccesoSinSenal(reintentando: true));
+    await _leerSesion();
   }
 
   /// Entra con el celular ya verificado (ADR 0045, etapa 2): `POST

@@ -27,13 +27,22 @@ import '../../nucleo/auth/cuenta/ayudas_verificacion.dart';
 import 'ayudas.dart';
 
 class _AccesoFalso implements AccesoProveedorRepositorio {
-  _AccesoFalso({this.entrada = const EntradaConCelularSinCuenta()});
+  _AccesoFalso({
+    this.entrada = const EntradaConCelularSinCuenta(),
+    this.sinRed = false,
+  });
 
   /// Lo que responde la entrada con el celular.
   final EntradaConCelularResultado<SesionProveedor> entrada;
 
+  /// Hay sesión guardada pero no se puede validar: sin red al abrir.
+  final bool sinRed;
+
   @override
-  Future<SesionProveedor?> sesionActual() async => null;
+  Future<SesionProveedor?> sesionActual() async {
+    if (sinRed) throw Exception('sin red');
+    return null;
+  }
 
   @override
   Future<RegistroConCelularResultado> registrarConCelular(
@@ -380,6 +389,34 @@ void main() {
         await golden(tester, 'entrada_${sufijo(tamano, escala)}');
       });
     }
+
+    testWidgets('sin red con sesión guardada muestra «Sin señal»', (
+      tester,
+    ) async {
+      final acceso = _AccesoFalso(sinRed: true);
+      await montar(
+        tester,
+        PuertaAcceso(construir: (_, _) => const Text('superficie-operador')),
+        dependencias: entorno.dependencias,
+        envolverEnScaffold: false,
+        envoltorios: [
+          (hijo) => RepositoryProvider<AccesoProveedorRepositorio>.value(
+            value: acceso,
+            child: BlocProvider(
+              create: (_) =>
+                  AccesoCubit(acceso, AppLocalizationsEs())..iniciar(),
+              child: hijo,
+            ),
+          ),
+        ],
+      );
+      await esperar(tester);
+      expect(find.byKey(const Key('reintentar-sesion')), findsOneWidget);
+      expect(find.byKey(const Key('verificacion-celular')), findsNothing);
+      expect(find.text('superficie-operador'), findsNothing);
+      expect(tester.takeException(), isNull);
+      await golden(tester, 'sin_senal_412x915_x1');
+    });
 
     testWidgets('con el código verificado entra a la app', (tester) async {
       await montarEntrada(

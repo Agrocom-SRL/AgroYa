@@ -1,0 +1,14 @@
+{
+    "operationId": "canjearTokenDeFirebase",
+    "descripcion": "El ID token de Firebase no sirvió (vencido, de otro proyecto o sin celular).",
+    "peticion": {
+        "metodo": "POST",
+        "ruta": "/api/verificacion-celular/firebase",
+        "autenticada": false,
+        "cuerpo": { "firebase_id_token": "idTokenFicticioVencido", "app": "cliente" }
+    },
+    "respuesta": {
+        "estado": 422,
+        "cuerpo": { "codigo": "firebase_token_invalido", "message": "No pudimos verificar el celular." }
+    }
+}

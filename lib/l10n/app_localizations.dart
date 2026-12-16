@@ -2024,6 +2024,12 @@ abstract class AppLocalizations {
   /// **'Reintentar'**
   String get accesoReintentar;
 
+  /// Operador: se abrió la app sin red con la sesión guardada; no pide ingreso.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu sesión sigue abierta. Cuando vuelva la señal, toca «Reintentar» para ingresar.'**
+  String get accesoSinSenalSesionAbierta;
+
   /// No description provided for @accesoCreaCuenta.
   ///
   /// In es, this message translates to:
