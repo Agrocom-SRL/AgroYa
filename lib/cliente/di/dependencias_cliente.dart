@@ -283,7 +283,7 @@ class DependenciasCliente {
       // La persona demo se registró con el celular ya verificado (ADR 0071).
       seguridad: CuentaSeguridadDemo(telefonoVerificado: true),
       notaAcceso:
-          'Modo demo: entra con cualquier celular y el código 000000. '
+          'Modo demo: ingresa con cualquier celular y el código 000000. '
           'Los datos son ficticios.',
     );
   }

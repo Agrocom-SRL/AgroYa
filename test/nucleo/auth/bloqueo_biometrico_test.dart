@@ -158,7 +158,7 @@ void main() {
     });
 
     test(
-      '«entrar con mi celular» cierra la sesión y borra la preferencia',
+      '«ingresar con mi celular» cierra la sesión y borra la preferencia',
       () async {
         await store.guardar(true);
         biometria.resultado = ResultadoBiometria.cancelado;

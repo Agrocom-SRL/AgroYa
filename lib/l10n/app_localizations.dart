@@ -6784,7 +6784,7 @@ abstract class AppLocalizations {
   /// No description provided for @biometriaEntrarConCelular.
   ///
   /// In es, this message translates to:
-  /// **'Entrar con mi celular'**
+  /// **'Ingresar con mi celular'**
   String get biometriaEntrarConCelular;
 
   /// No description provided for @biometriaMotivoDesbloqueo.
@@ -6802,7 +6802,7 @@ abstract class AppLocalizations {
   /// No description provided for @biometriaEntraConCelular.
   ///
   /// In es, this message translates to:
-  /// **'No pudimos usar la huella o el rostro. Entra con tu celular.'**
+  /// **'No pudimos usar la huella o el rostro. Ingresa con tu celular.'**
   String get biometriaEntraConCelular;
 
   /// No description provided for @biometriaAjusteTitulo.
