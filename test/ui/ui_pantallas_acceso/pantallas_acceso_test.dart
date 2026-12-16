@@ -3,7 +3,6 @@ import 'package:agroya/nucleo/auth/cuenta/domain/autocompletado_codigo.dart';
 import 'package:agroya/nucleo/auth/cuenta/domain/verificacion_codigo.dart';
 import 'package:agroya/nucleo/auth/prerregistro_store.dart';
 import 'package:agroya/nucleo/auth/cuenta/domain/entrada_con_celular.dart';
-import 'package:agroya/nucleo/auth/cuenta/domain/verificacion_codigo.dart';
 import 'package:agroya/l10n/app_localizations_es.dart';
 // Pantallas 01 a 05 del plan 02 (portadas, datos personales y
 // equipo): comportamiento y goldens en claro y oscuro (cliente) y en modo
@@ -25,8 +24,6 @@ import 'package:agroya/nucleo/auth/cuenta/data/cuenta_seguridad_demo.dart';
 import 'package:agroya/nucleo/auth/cuenta/domain/cuenta_seguridad.dart';
 import 'package:agroya/nucleo/auth/cuenta/presentation/cuenta_ya_registrada_pantalla.dart';
 import 'package:agroya/nucleo/camara/selector_imagen.dart';
-import 'package:agroya/nucleo/auth/cuenta/data/verificacion_codigo_demo.dart';
-import 'package:agroya/nucleo/auth/cuenta/domain/autocompletado_codigo.dart';
 import 'package:agroya/nucleo/legal/data/legal_demo.dart';
 import 'package:agroya/nucleo/legal/domain/legal.dart';
 import 'package:agroya/operador/acceso/domain/acceso_proveedor.dart';
