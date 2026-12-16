@@ -1,6 +1,6 @@
 # ADR 0047 — Acceso por celular unificado en las dos apps
 
-**Estado:** Aceptada · **Serie:** ADR propios de `AgroYa` · **Fecha:** 2026-12-16 · **Decide:** el dueño · **Precisa:** ADR 0045 (registro sin contraseña con el celular verificado por WhatsApp) y ADR 0021 (sin selector de rol).
+**Estado:** Aceptada; el canal del código y el autocompletado de WhatsApp los reemplaza el ADR 0048 · **Serie:** ADR propios de `AgroYa` · **Fecha:** 2026-12-16 · **Decide:** el dueño · **Precisa:** ADR 0045 (registro sin contraseña con el celular verificado por WhatsApp) y ADR 0021 (sin selector de rol).
 
 ## Contexto
 
