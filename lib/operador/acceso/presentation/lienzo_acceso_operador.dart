@@ -12,12 +12,16 @@ class LienzoAccesoOperador extends StatelessWidget {
   const LienzoAccesoOperador({
     required this.child,
     this.accion,
+    this.conVolver = false,
     this.desplazable = true,
     super.key,
   });
 
   final Widget child;
   final Widget? accion;
+
+  /// Flecha para volver en la barra superior (el nombre del registro).
+  final bool conVolver;
   final bool desplazable;
 
   /// Ancho máximo del formulario.
@@ -27,6 +31,7 @@ class LienzoAccesoOperador extends StatelessWidget {
   Widget build(BuildContext context) => PaginaAcceso(
     rol: RolApp.operador,
     accion: accion,
+    conVolver: conVolver,
     desplazable: desplazable,
     child: child,
   );
