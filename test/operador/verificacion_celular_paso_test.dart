@@ -129,6 +129,9 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.byKey(const Key('verificacion-celular')), findsOneWidget);
+    // Precarga el número sin el +591, que el campo ya muestra aparte.
+    expect(find.text('700 12 345'), findsOneWidget);
+    expect(find.textContaining('+591700'), findsNothing);
     expect(volvio, 0);
 
     await tester.tap(find.byTooltip('Atrás').first);

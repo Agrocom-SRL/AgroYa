@@ -70,6 +70,10 @@ class _VerificacionCelularPasoState extends State<VerificacionCelularPaso> {
   /// Número al que se pidió el código; nulo mientras se escribe.
   String? _telefono;
 
+  /// Último número pedido, para precargarlo al «Cambiar el número» (el
+  /// campo lo muestra sin el +591, ver `celularParaCampo`).
+  String _ultimoTelefono = '';
+
   AppCuenta get _app => switch (widget.rol) {
     RolApp.cliente => AppCuenta.cliente,
     RolApp.operador => AppCuenta.proveedor,
@@ -82,7 +86,7 @@ class _VerificacionCelularPasoState extends State<VerificacionCelularPaso> {
   }
 
   void _enviar(String telefono) {
-    setState(() => _telefono = telefono);
+    setState(() => _telefono = _ultimoTelefono = telefono);
     _codigo.iniciar(telefono, _app);
   }
 
@@ -124,6 +128,7 @@ class _VerificacionCelularPasoState extends State<VerificacionCelularPaso> {
                           tono: TonoAviso.alerta,
                         ),
                   despuesDelBoton: widget.despuesDelBoton,
+                  telefonoInicial: _ultimoTelefono,
                   alEnviar: _enviar,
                 )
               // Igual que en el cliente: el código se desplaza con el texto

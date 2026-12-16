@@ -228,6 +228,18 @@ void main() {
     await cerrar(tester);
   });
 
+  testWidgets('«Cambiar el número» precarga el celular sin el +591', (
+    tester,
+  ) async {
+    await montar(tester);
+    await alCodigo(tester);
+    await tocar(tester, find.byKey(const Key('cambiar-numero')));
+    expect(find.byKey(const Key('paso-celular-telefono')), findsOneWidget);
+    expect(find.text('700 00 000'), findsOneWidget);
+    expect(find.textContaining('+591700'), findsNothing);
+    await cerrar(tester);
+  });
+
   testWidgets('sin las casillas no se envía el código y se avisa', (
     tester,
   ) async {

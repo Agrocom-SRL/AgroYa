@@ -384,6 +384,33 @@ void main() {
       expect(find.text('712 34 567'), findsOneWidget);
     });
 
+    test('precarga un celular guardado sin el prefijo +591', () {
+      expect(celularParaCampo('+59171234567'), '712 34 567');
+      expect(celularParaCampo(' +591 7123 4567 '), '712 34 567');
+      expect(celularParaCampo('71234567'), '712 34 567');
+      expect(celularParaCampo('+5491123456789'), '+5491123456789');
+      expect(celularParaCampo(''), '');
+      expect(
+        normalizarCelularRegistro(celularParaCampo('+59171234567')),
+        '+59171234567',
+        reason: 'precargar y volver a enviar da el mismo número',
+      );
+    });
+
+    testWidgets('al volver a «Cambiar número» precarga sin el +591', (
+      tester,
+    ) async {
+      final envios = <String>[];
+      await _montar(
+        tester,
+        PasoCelularVista(alEnviar: envios.add, telefonoInicial: '+59171234567'),
+      );
+      expect(find.text('712 34 567'), findsOneWidget);
+      expect(find.textContaining('+591712'), findsNothing);
+      await _tocar(tester, 'paso-celular-enviar');
+      expect(envios, ['+59171234567']);
+    });
+
     testWidgets('enviando bloquea el campo y el botón', (tester) async {
       final envios = <String>[];
       await _montar(
