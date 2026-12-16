@@ -14167,7 +14167,7 @@ abstract class AppLocalizations {
   /// Ayuda bajo el campo de correo del acceso.
   ///
   /// In es, this message translates to:
-  /// **'Te llegará un correo con el código y un botón para copiarlo.'**
+  /// **'Te llegará un correo con el código.'**
   String get accesoCorreoAyuda;
 
   /// Error bajo el campo de correo cuando está vacío.

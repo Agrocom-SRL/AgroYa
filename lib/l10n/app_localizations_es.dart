@@ -8663,8 +8663,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get accesoCorreoEtiqueta => 'Correo';
 
   @override
-  String get accesoCorreoAyuda =>
-      'Te llegará un correo con el código y un botón para copiarlo.';
+  String get accesoCorreoAyuda => 'Te llegará un correo con el código.';
 
   @override
   String get accesoCorreoVacio => 'Escribe tu correo.';

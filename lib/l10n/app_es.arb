@@ -2722,7 +2722,7 @@
   "accesoCorreoEtiqueta": "Correo",
   "@accesoCorreoEtiqueta": {"description": "Etiqueta del campo de correo del acceso."},
 
-  "accesoCorreoAyuda": "Te llegará un correo con el código y un botón para copiarlo.",
+  "accesoCorreoAyuda": "Te llegará un correo con el código.",
   "@accesoCorreoAyuda": {"description": "Ayuda bajo el campo de correo del acceso."},
 
   "accesoCorreoVacio": "Escribe tu correo.",
