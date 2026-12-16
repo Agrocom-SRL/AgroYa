@@ -175,7 +175,7 @@ void main() {
     expect(find.text(l10n.entradaCelularTitulo), findsOneWidget);
     expect(find.text(l10n.accesoSesionVencioEntraNuevo), findsOneWidget);
     expect(find.byKey(const Key('paso-celular-telefono')), findsOneWidget);
-    expect(find.text(l10n.accesoContrasena), findsNothing);
+    expect(find.textContaining('ontraseña'), findsNothing);
     // La entrada no pide las casillas legales: son del registro.
     expect(find.byKey(const Key('registro-mayor-de-edad')), findsNothing);
     await tocar(tester, find.byKey(const Key('entrada-crear-cuenta')));

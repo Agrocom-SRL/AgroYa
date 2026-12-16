@@ -1228,12 +1228,6 @@ abstract class AppLocalizations {
   /// **'Correo de respaldo'**
   String get registroCorreoEtiqueta;
 
-  /// No description provided for @registroCorreoAyuda.
-  ///
-  /// In es, this message translates to:
-  /// **'Si olvidas tu usuario o contraseña, te enviamos ahí un código para recuperar el acceso.'**
-  String get registroCorreoAyuda;
-
   /// No description provided for @registroCorreoVacio.
   ///
   /// In es, this message translates to:
@@ -1958,24 +1952,6 @@ abstract class AppLocalizations {
   /// **'Solicita un servicio y acuerda el precio con el operador.'**
   String get accesoSolicitaServicioSigueloVivo;
 
-  /// No description provided for @accesoUsuario.
-  ///
-  /// In es, this message translates to:
-  /// **'Usuario'**
-  String get accesoUsuario;
-
-  /// No description provided for @accesoUsuarioOCelular.
-  ///
-  /// In es, this message translates to:
-  /// **'Usuario o celular'**
-  String get accesoUsuarioOCelular;
-
-  /// No description provided for @accesoContrasena.
-  ///
-  /// In es, this message translates to:
-  /// **'Contraseña'**
-  String get accesoContrasena;
-
   /// No description provided for @accesoIngresar.
   ///
   /// In es, this message translates to:
@@ -2071,18 +2047,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Teléfono'**
   String get accesoTelefono;
-
-  /// No description provided for @accesoConQueVasEntrar.
-  ///
-  /// In es, this message translates to:
-  /// **'Con este usuario ingresas a la app. Sin espacios ni correo.'**
-  String get accesoConQueVasEntrar;
-
-  /// No description provided for @accesoMinimoCaracteresConLetras.
-  ///
-  /// In es, this message translates to:
-  /// **'Mínimo {largoMinimoContrasena} caracteres, con letras y números.'**
-  String accesoMinimoCaracteresConLetras(int largoMinimoContrasena);
 
   /// No description provided for @calificarGraciasPorCalificarServicio.
   ///
@@ -4261,12 +4225,6 @@ abstract class AppLocalizations {
   /// **'Elige el día'**
   String get componentesFechaHojaDia;
 
-  /// No description provided for @accesoErrorCredenciales.
-  ///
-  /// In es, this message translates to:
-  /// **'El usuario o la contraseña no coinciden. Revísalos y vuelve a intentarlo.'**
-  String get accesoErrorCredenciales;
-
   /// No description provided for @accesoErrorSinConexion.
   ///
   /// In es, this message translates to:
@@ -5017,12 +4975,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Teléfono'**
   String get proveedorAccesoTelefono;
-
-  /// No description provided for @proveedorAccesoUsaMenosCaracteres.
-  ///
-  /// In es, this message translates to:
-  /// **'Usa al menos 8 caracteres.'**
-  String get proveedorAccesoUsaMenosCaracteres;
 
   /// No description provided for @proveedorAccesoRevisionTerminarRegistro.
   ///

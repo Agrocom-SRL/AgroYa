@@ -676,10 +676,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get registroCorreoEtiqueta => 'Correo de respaldo';
 
   @override
-  String get registroCorreoAyuda =>
-      'Si olvidas tu usuario o contraseña, te enviamos ahí un código para recuperar el acceso.';
-
-  @override
   String get registroCorreoVacio => 'Escribe un correo de respaldo.';
 
   @override
@@ -1140,15 +1136,6 @@ class AppLocalizationsEs extends AppLocalizations {
       'Solicita un servicio y acuerda el precio con el operador.';
 
   @override
-  String get accesoUsuario => 'Usuario';
-
-  @override
-  String get accesoUsuarioOCelular => 'Usuario o celular';
-
-  @override
-  String get accesoContrasena => 'Contraseña';
-
-  @override
   String get accesoIngresar => 'Ingresar';
 
   @override
@@ -1197,15 +1184,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get accesoTelefono => 'Teléfono';
-
-  @override
-  String get accesoConQueVasEntrar =>
-      'Con este usuario ingresas a la app. Sin espacios ni correo.';
-
-  @override
-  String accesoMinimoCaracteresConLetras(int largoMinimoContrasena) {
-    return 'Mínimo $largoMinimoContrasena caracteres, con letras y números.';
-  }
 
   @override
   String get calificarGraciasPorCalificarServicio =>
@@ -2578,10 +2556,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get componentesFechaHojaDia => 'Elige el día';
 
   @override
-  String get accesoErrorCredenciales =>
-      'El usuario o la contraseña no coinciden. Revísalos y vuelve a intentarlo.';
-
-  @override
   String get accesoErrorSinConexion =>
       'Sin conexión. Lo que escribiste sigue aquí: vuelve a intentarlo cuando tengas señal.';
 
@@ -3064,9 +3038,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get proveedorAccesoTelefono => 'Teléfono';
-
-  @override
-  String get proveedorAccesoUsaMenosCaracteres => 'Usa al menos 8 caracteres.';
 
   @override
   String get proveedorAccesoRevisionTerminarRegistro =>
