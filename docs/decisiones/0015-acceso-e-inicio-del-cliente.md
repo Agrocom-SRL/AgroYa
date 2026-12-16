@@ -48,3 +48,7 @@ Ingreso y registro se alternan con estado local dentro de la puerta, no con ruta
 - El repositorio de red de acceso implementa `AccesoRepositorio` sobre `TokenStoreSeguro` y `ApiClient` y se enchufa en `DependenciasCliente`; las pantallas y los cubits no cambian.
 - `test/ui/ui_acceso_cliente/` guarda los goldens de cada pantalla y estado en claro y oscuro, a texto 200 % en 360 x 640 y en iPad vertical y horizontal. Se generan en macOS y en Linux (CI) se omiten.
 - Los avisos del inicio se descartan solo en memoria; persistirlos queda para cuando el contrato defina de dónde vienen.
+
+## Nota del 2026-12-16: el acceso con usuario y contraseña quedó sustituido por el ADR 0045
+
+El ingreso y el registro con usuario y contraseña que describe este ADR quedaron sustituidos por el ADR 0045 (etapa 3; ADR 0082 de `agroya-web`): el cliente entra solo con el celular y el código de WhatsApp, y la etapa `acceso` de `PuertaAccesoCliente` muestra esa entrada. Ya no existen `LoginClientePantalla`, `RegistroClientePantalla`, `LoginClienteCubit`, `RegistroClienteCubit`, `FormularioAccesoEstado`, `ReglasAcceso`, `AccesoExcepcion` (con el motivo `credencialesInvalidas`) ni `DatosRegistroCliente`, y `AccesoRepositorio` ya no inicia sesión ni registra con contraseña. En el modo demo, `AccesoDemo` ya no usa los valores fijos de usuario y contraseña de arriba: se entra con cualquier celular y el código `000000`. Siguen vigentes la puerta, la splash, la presentación, el inicio y el diseño.
