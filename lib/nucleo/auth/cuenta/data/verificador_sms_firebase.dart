@@ -40,6 +40,12 @@ class VerificadorSmsFirebase implements VerificadorSms {
     final auth = await _instancia();
     final enviado = Completer<EnvioSms>();
     final automatico = StreamController<String>.broadcast();
+    final instantaneo = StreamController<String>.broadcast();
+    EnvioSms envio(String id) => EnvioSms(
+      id: id,
+      codigoAutomatico: automatico.stream,
+      idTokenAutomatico: instantaneo.stream,
+    );
     try {
       await auth.verifyPhoneNumber(
         phoneNumber: telefono,
@@ -48,19 +54,29 @@ class VerificadorSmsFirebase implements VerificadorSms {
         codeSent: (id, reenvio) {
           _reenvio[telefono] = reenvio;
           if (!enviado.isCompleted) {
-            enviado.complete(
-              EnvioSms(id: id, codigoAutomatico: automatico.stream),
-            );
+            enviado.complete(envio(id));
           }
         },
         // Android: Play Services leyó el SMS (sin permisos de lectura). Se
-        // completa la casilla y el flujo sigue solo.
+        // completa la casilla y el flujo sigue solo. Sin `smsCode` es la
+        // verificación instantánea: no hay código que escribir y la
+        // credencial ya sirve para tomar el ID token.
         verificationCompleted: (credencial) {
           final codigo = credencial.smsCode;
-          if (codigo != null && !automatico.isClosed) {
-            automatico.add(codigo);
-            unawaited(automatico.close());
+          if (codigo != null) {
+            if (!automatico.isClosed) {
+              automatico.add(codigo);
+              unawaited(automatico.close());
+            }
+            return;
           }
+          if (instantaneo.isClosed) return;
+          // Puede llegar antes que `codeSent` (o sin él): la pantalla espera
+          // igual el token, con un id que no se usa para confirmar.
+          if (!enviado.isCompleted) {
+            enviado.complete(envio(credencial.verificationId ?? 'instantanea'));
+          }
+          unawaited(_canjearInstantanea(auth, credencial, instantaneo));
         },
         verificationFailed: (e) {
           if (!enviado.isCompleted) enviado.completeError(fallaDeFirebase(e));
@@ -79,14 +95,41 @@ class VerificadorSmsFirebase implements VerificadorSms {
     return enviado.future;
   }
 
+  Future<void> _canjearInstantanea(
+    FirebaseAuth auth,
+    PhoneAuthCredential credencial,
+    StreamController<String> salida,
+  ) async {
+    try {
+      final token = await _idTokenDe(auth, credencial);
+      if (!salida.isClosed) salida.add(token);
+    } on VerificacionCodigoFalla catch (f) {
+      if (!salida.isClosed) salida.addError(f);
+    } on Object {
+      if (!salida.isClosed) {
+        salida.addError(const VerificacionErrorDesconocido());
+      }
+    } finally {
+      await salida.close();
+    }
+  }
+
   @override
   Future<String> idToken({required String id, required String codigo}) async {
     final auth = await _instancia();
+    return _idTokenDe(
+      auth,
+      PhoneAuthProvider.credential(verificationId: id, smsCode: codigo),
+    );
+  }
+
+  /// Inicia sesión en Firebase con [credencial], toma el ID token y cierra la
+  /// sesión de Firebase.
+  Future<String> _idTokenDe(
+    FirebaseAuth auth,
+    AuthCredential credencial,
+  ) async {
     try {
-      final credencial = PhoneAuthProvider.credential(
-        verificationId: id,
-        smsCode: codigo,
-      );
       final r = await auth.signInWithCredential(credencial);
       final token = await r.user?.getIdToken();
       if (token == null || token.isEmpty) {

@@ -9,7 +9,11 @@ library;
 
 /// Firebase envió el SMS.
 class EnvioSms {
-  const EnvioSms({required this.id, this.codigoAutomatico});
+  const EnvioSms({
+    required this.id,
+    this.codigoAutomatico,
+    this.idTokenAutomatico,
+  });
 
   /// Id de la verificación de Firebase; se usa al confirmar el código.
   final String id;
@@ -17,6 +21,11 @@ class EnvioSms {
   /// Android: el código que Play Services leyó del SMS sin permisos
   /// (autorrecuperación). Emite a lo más una vez; `null` si no aplica.
   final Stream<String>? codigoAutomatico;
+
+  /// Android, verificación instantánea: Play Services verificó el celular sin
+  /// SMS ni código y Firebase ya entregó el ID token. Emite a lo más una vez
+  /// (o una `VerificacionCodigoFalla`); `null` si no aplica.
+  final Stream<String>? idTokenAutomatico;
 }
 
 abstract interface class VerificadorSms {

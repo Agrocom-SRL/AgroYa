@@ -125,6 +125,7 @@ class CodigoCelularCubit extends Cubit<CodigoCelularEstado> {
 
   Timer? _temporizador;
   StreamSubscription<String>? _automatico;
+  StreamSubscription<TokenDeVerificacion>? _instantaneo;
   String? _telefono;
   AppCuenta? _app;
   bool _confirmando = false;
@@ -149,6 +150,7 @@ class CodigoCelularCubit extends Cubit<CodigoCelularEstado> {
     _codigoPendiente = null;
     _temporizador?.cancel();
     unawaited(_automatico?.cancel());
+    unawaited(_instantaneo?.cancel());
     emit(const CodigoCelularEstado(fase: FaseCodigoCelular.enviando));
     try {
       final r = await _repositorio.iniciar(telefono: telefono, app: app);
@@ -290,6 +292,7 @@ class CodigoCelularCubit extends Cubit<CodigoCelularEstado> {
     _codigoPendiente = null;
     _temporizador?.cancel();
     unawaited(_automatico?.cancel());
+    unawaited(_instantaneo?.cancel());
     _telefono = null;
     _app = null;
     if (!isClosed) emit(const CodigoCelularEstado());
@@ -333,6 +336,26 @@ class CodigoCelularCubit extends Cubit<CodigoCelularEstado> {
       if (isClosed || gen != _generacion) return;
       escribir(codigo);
     });
+    unawaited(_instantaneo?.cancel());
+    // Android con Firebase, verificación instantánea: sin código que
+    // escribir, el celular ya quedó verificado (ADR 0050).
+    _instantaneo = r.verificadoAutomatico?.listen(
+      (token) {
+        if (isClosed || gen != _generacion || _confirmando) return;
+        if (state.fase != FaseCodigoCelular.esperandoCodigo) return;
+        _temporizador?.cancel();
+        emit(state.copiarCon(fase: FaseCodigoCelular.verificado, token: token));
+      },
+      onError: (Object e) {
+        if (isClosed || gen != _generacion || _confirmando) return;
+        if (state.fase != FaseCodigoCelular.esperandoCodigo) return;
+        // Sin verificación instantánea queda el código del SMS: solo se
+        // avisa lo que impide seguir.
+        if (e is VerificacionCodigoFalla && e is! VerificacionCodigoInvalido) {
+          _falla(e);
+        }
+      },
+    );
     final pendiente = _codigoPendiente;
     _codigoPendiente = null;
     if (pendiente != null) escribir(pendiente);
@@ -380,6 +403,7 @@ class CodigoCelularCubit extends Cubit<CodigoCelularEstado> {
     _ultimoRechazado = null;
     _temporizador?.cancel();
     await _automatico?.cancel();
+    await _instantaneo?.cancel();
     await super.close();
   }
 }

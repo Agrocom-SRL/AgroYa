@@ -88,6 +88,11 @@ class VerificacionCodigoRed implements VerificacionCodigoRepositorio {
       expiraEn: null,
       reenviarEn: _ahora().add(esperaReenvioSms),
       codigoAutomatico: envio.codigoAutomatico,
+      verificadoAutomatico: envio.idTokenAutomatico?.asyncMap((idToken) async {
+        final token = await _canjear(idToken, app);
+        _firebase.remove(id);
+        return token;
+      }),
     );
   }
 
@@ -103,23 +108,29 @@ class VerificacionCodigoRed implements VerificacionCodigoRepositorio {
         id: verificacionId.substring(_prefijoFirebase.length),
         codigo: codigo.trim(),
       );
-      final c = await _llamar(
-        () => _api.post(
-          '/api/verificacion-celular/firebase',
-          data: {'firebase_id_token': idToken, 'app': app.codigo},
-        ),
-      );
-      final token = c['token_de_verificacion'];
-      if (token is! String || token.isEmpty) {
-        throw const VerificacionErrorDesconocido();
-      }
+      final token = await _canjear(idToken, app);
       _firebase.remove(verificacionId);
-      return TokenDeVerificacion(token);
+      return token;
     }
     final c = await _llamar(
       () => _api.post(
         '/api/verificacion-celular/confirmar',
         data: {'verificacion_id': verificacionId, 'codigo': codigo.trim()},
+      ),
+    );
+    final token = c['token_de_verificacion'];
+    if (token is! String || token.isEmpty) {
+      throw const VerificacionErrorDesconocido();
+    }
+    return TokenDeVerificacion(token);
+  }
+
+  /// Canjea el ID token de Firebase por el token de verificación de la API.
+  Future<TokenDeVerificacion> _canjear(String idToken, AppCuenta app) async {
+    final c = await _llamar(
+      () => _api.post(
+        '/api/verificacion-celular/firebase',
+        data: {'firebase_id_token': idToken, 'app': app.codigo},
       ),
     );
     final token = c['token_de_verificacion'];
