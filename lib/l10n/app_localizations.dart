@@ -7585,6 +7585,18 @@ abstract class AppLocalizations {
   /// **'Tu trabajo como operador, también en el lote sin señal'**
   String get portadaOperadorLema;
 
+  /// No description provided for @portadaClienteLema.
+  ///
+  /// In es, this message translates to:
+  /// **'Publica tu solicitud de fumigación y elige a tu operador'**
+  String get portadaClienteLema;
+
+  /// No description provided for @portadaClienteRegistrarse.
+  ///
+  /// In es, this message translates to:
+  /// **'Soy cliente y quiero registrarme'**
+  String get portadaClienteRegistrarse;
+
   /// No description provided for @portadaOperadorPanelDetalle.
   ///
   /// In es, this message translates to:

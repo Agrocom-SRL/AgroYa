@@ -287,6 +287,9 @@ void main() {
     expect(find.text('No pudimos abrir tu sesión'), findsOneWidget);
     await tester.tap(find.text('Reintentar'));
     await tester.pumpAndSettle();
+    // Sin sesión, la portada compartida con el operador (ADR 0047).
+    await tester.tap(find.byKey(const Key('portada-cliente-entrar')));
+    await tester.pumpAndSettle();
     expect(find.text('Ingresa con tu celular'), findsOneWidget);
   });
 

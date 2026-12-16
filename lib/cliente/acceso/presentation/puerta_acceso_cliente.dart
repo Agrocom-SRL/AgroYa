@@ -10,6 +10,7 @@ import '../../../nucleo/auth/cuenta/presentation/recordatorio_verificar_celular.
 import '../../../nucleo/auth/cuenta/domain/cuenta_seguridad.dart';
 import '../../../nucleo/auth/cuenta/presentation/cuenta_en_eliminacion_pantalla.dart';
 import '../../../nucleo/auth/presentation/bloqueo_biometrico_widgets.dart';
+import '../../../nucleo/auth/presentation/portada_acceso_pantalla.dart';
 import '../../../nucleo/auth/prerregistro_store.dart';
 import '../../../nucleo/legal/presentation/compuerta_legal.dart';
 import '../../../nucleo/marketplace/ui/estado_vacio_marketplace.dart';
@@ -18,6 +19,7 @@ import '../../../nucleo/ui/tokens_campo.dart';
 import '../domain/acceso_repositorio.dart';
 import 'arranque_cubit.dart';
 import 'onboarding_pantalla.dart';
+import 'portada_cliente.dart';
 import 'registro_celular_pantalla.dart';
 import 'retomar_registro_pantalla.dart';
 import 'splash_pantalla.dart';
@@ -80,6 +82,10 @@ class _PuertaAccesoClienteState extends State<PuertaAccesoCliente> {
   bool _splashLista = false;
   bool _registro = false;
 
+  /// La portada («Ingresar» y el alta) se ve una vez por arranque, mientras
+  /// no hay sesión, igual que en el operador (ADR 0047).
+  bool _verPortada = true;
+
   /// Ya se leyó el registro a medias (o falló la lectura).
   bool _prerregistroLeido = false;
 
@@ -101,6 +107,7 @@ class _PuertaAccesoClienteState extends State<PuertaAccesoCliente> {
       setState(() {
         _vencida = true;
         _registro = false;
+        _verPortada = false;
       });
       _arranque.sesionVencida();
     });
@@ -129,6 +136,7 @@ class _PuertaAccesoClienteState extends State<PuertaAccesoCliente> {
 
   void _retomar({required bool editar}) => setState(() {
     _pendiente = null;
+    _verPortada = false;
     _editarNombre = editar;
     _registro = true;
   });
@@ -164,6 +172,8 @@ class _PuertaAccesoClienteState extends State<PuertaAccesoCliente> {
           final etapa = _splashLista && !esperaPrerregistro
               ? estado.etapa
               : EtapaArranque.resolviendo;
+          // Tras una sesión, cerrarla vuelve a la entrada, no a la portada.
+          if (etapa == EtapaArranque.dentro) _verPortada = false;
           final (clave, pantalla) = switch (etapa) {
             EtapaArranque.resolviendo => (
               'splash',
@@ -178,11 +188,18 @@ class _PuertaAccesoClienteState extends State<PuertaAccesoCliente> {
             EtapaArranque.onboarding => (
               'onboarding',
               OnboardingPantalla(
-                alTerminar: _arranque.onboardingTerminado,
+                // «Ya tengo cuenta» va directo a la entrada por celular.
+                alTerminar: () {
+                  setState(() => _verPortada = false);
+                  _arranque.onboardingTerminado();
+                },
                 // «Comenzar» abre el registro; «Ya tengo cuenta», la entrada por
                 // celular.
                 alComenzar: () {
-                  setState(() => _registro = true);
+                  setState(() {
+                    _registro = true;
+                    _verPortada = false;
+                  });
                   _arranque.onboardingTerminado();
                 },
               ),
@@ -192,6 +209,7 @@ class _PuertaAccesoClienteState extends State<PuertaAccesoCliente> {
               RegistroCelularPantalla(
                 alEntrar: _entrar,
                 editarNombre: _editarNombre,
+                // Como en el operador, el alta se cierra sobre la entrada.
                 alVolver: () => setState(() {
                   _registro = false;
                   _editarNombre = false;
@@ -206,6 +224,18 @@ class _PuertaAccesoClienteState extends State<PuertaAccesoCliente> {
                 alContinuar: () => _retomar(editar: false),
                 alEditar: () => _retomar(editar: true),
                 alNoSoyYo: _noSoyYo,
+              ),
+            ),
+            // Portada compartida con el operador (ADR 0047).
+            EtapaArranque.acceso when _verPortada => (
+              'portada',
+              PortadaAccesoPantalla(
+                contenido: contenidoPortadaCliente,
+                alEntrar: () => setState(() => _verPortada = false),
+                alRegistrarse: () => setState(() {
+                  _verPortada = false;
+                  _registro = true;
+                }),
               ),
             ),
             // Entrada solo con el celular (ADR 0045, etapa 3).

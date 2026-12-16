@@ -4699,6 +4699,13 @@ class AppLocalizationsEs extends AppLocalizations {
       'Tu trabajo como operador, también en el lote sin señal';
 
   @override
+  String get portadaClienteLema =>
+      'Publica tu solicitud de fumigación y elige a tu operador';
+
+  @override
+  String get portadaClienteRegistrarse => 'Soy cliente y quiero registrarme';
+
+  @override
   String get portadaOperadorPanelDetalle =>
       'Ofrece tu precio por hectárea, registra el trabajo en el lote y recibe tus calificaciones.';
 

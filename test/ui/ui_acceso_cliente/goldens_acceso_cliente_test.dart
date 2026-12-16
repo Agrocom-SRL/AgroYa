@@ -104,6 +104,11 @@ Future<void> _tocar(WidgetTester tester, Finder objetivo) async {
 Future<void> _irAlRegistro(WidgetTester tester) =>
     _tocar(tester, find.byKey(const Key('entrada-crear-cuenta')));
 
+/// Sin sesión, la app abre en la portada compartida (ADR 0047): «Ingresar»
+/// lleva a la entrada por celular.
+Future<void> _ingresar(WidgetTester tester) =>
+    _tocar(tester, find.byKey(const Key('portada-cliente-entrar')));
+
 /// Acceso demo cuyo registro falla por falta de red.
 class _RegistroSinRed extends AccesoDemo {
   _RegistroSinRed(super.almacen)
@@ -163,6 +168,8 @@ void main() {
 
       testWidgets('entrada solo con el celular', skip: saltar, (tester) async {
         await _abrir(tester, sinSesion(), oscuro: oscuro);
+        await _comparar(tester, 'portada_$modo');
+        await _ingresar(tester);
         await _comparar(tester, 'entrada_$modo');
       });
 
@@ -184,6 +191,7 @@ void main() {
           dependenciasDePrueba(acceso: _RegistroSinRed(almacenFijo())),
           oscuro: oscuro,
         );
+        await _ingresar(tester);
         await _irAlRegistro(tester);
         await _comparar(tester, 'registro_$modo');
 
@@ -267,6 +275,8 @@ void main() {
 
     testWidgets('entrada y registro', skip: saltar, (tester) async {
       await _abrir(tester, sinSesion(), tamano: _telefonoChico, escala: 2);
+      await _comparar(tester, 'portada_texto200');
+      await _ingresar(tester);
       await _comparar(tester, 'entrada_texto200');
       await _irAlRegistro(tester);
       await _comparar(tester, 'registro_texto200');
