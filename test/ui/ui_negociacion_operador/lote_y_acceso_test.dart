@@ -607,7 +607,7 @@ void main() {
       await tester.pumpAndSettle();
       // Primero el nombre y después el celular: solo la ✕, sin flecha.
       await escribirNombre(tester);
-      expect(find.text('¿Cuál es tu celular?'), findsOneWidget);
+      expect(find.text('¿Dónde te enviamos el código?'), findsOneWidget);
       expect(find.byKey(const Key('registro-operador-atras')), findsNothing);
       await verificarCelularEnRegistro(tester);
       expect(find.text('Registro de operador'), findsOneWidget);

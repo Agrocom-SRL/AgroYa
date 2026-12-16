@@ -1,4 +1,4 @@
-// Vistas «¿Cómo te llamas?» y «¿Cuál es tu celular?» del registro por celular
+// Vistas «¿Cómo te llamas?» y «¿Dónde te enviamos el código?» del registro por celular o correo
 // (T08, ADR 0045): validación local, normalización, estados, semántica y
 // goldens en claro y oscuro.
 //
