@@ -76,6 +76,10 @@ class EstadoCuentaCubit extends Cubit<EstadoCuentaEstado> {
       _fallo(const EstadoCuentaError(sinRed: true));
     } on OperacionRechazada catch (e) {
       _fallo(EstadoCuentaError(mensaje: e.mensaje));
+    } on Object {
+      // Cualquier otra falla también apaga el deslizar para actualizar: sin
+      // esto quedaba `actualizando: true` pegado (o la carga, sin datos).
+      _fallo(const EstadoCuentaError());
     }
   }
 

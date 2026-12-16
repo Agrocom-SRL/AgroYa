@@ -257,6 +257,35 @@ void main() {
         EstadoAprobacion.pendiente,
       );
     });
+
+    // Antes solo se atrapaban `SinConexion` y `OperacionRechazada`: ante
+    // otra falla el refresco terminaba con `actualizando: true` pegado.
+    test('una falla inesperada al actualizar apaga actualizando', () async {
+      final repo = _CuentaQueFalla(StateError('respuesta inesperada'));
+      final c = EstadoCuentaCubit(repo);
+      await c.cargar();
+      expect(c.state, isA<EstadoCuentaListo>());
+
+      repo.fallar = true;
+      await c.actualizar();
+      expect(c.state, isA<EstadoCuentaListo>());
+      expect((c.state as EstadoCuentaListo).actualizando, isFalse);
+      await c.close();
+    });
+
+    test('una falla inesperada al cargar muestra el error', () async {
+      final repo = _CuentaQueFalla(StateError('respuesta inesperada'))
+        ..fallar = true;
+      final c = EstadoCuentaCubit(repo);
+      await c.cargar();
+      expect(
+        c.state,
+        isA<EstadoCuentaError>()
+            .having((e) => e.sinRed, 'sin red', isFalse)
+            .having((e) => e.mensaje, 'mensaje', isNull),
+      );
+      await c.close();
+    });
   });
 
   group('DocumentosCubit', () {
@@ -509,4 +538,18 @@ class _CuentaSinRed implements CuentaProveedorRepositorio {
   @override
   Future<EstadoDisponibilidad> cambiarDisponibilidad(Disponibilidad valor) =>
       throw const SinConexion();
+}
+
+/// Cuenta demo cuyo `estado()` lanza una falla que no es de red ni rechazo.
+class _CuentaQueFalla extends CuentaProveedorDemo {
+  _CuentaQueFalla(this._falla) : super(estado: _pendiente);
+
+  final Object _falla;
+  bool fallar = false;
+
+  @override
+  Future<EstadoCuentaProveedor> estado() async {
+    if (fallar) throw _falla;
+    return super.estado();
+  }
 }
