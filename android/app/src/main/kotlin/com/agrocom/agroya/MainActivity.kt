@@ -48,8 +48,6 @@ class MainActivity : FlutterFragmentActivity() {
                     else -> resultado.notImplemented()
                 }
             }
-        // Autocompletado del código de WhatsApp (ADR 0045).
-        WhatsappCodigoCanal.registrar(flutterEngine.dartExecutor.binaryMessenger, this)
     }
 
     private fun abrirCanal(canal: String) {

@@ -7,7 +7,6 @@ import 'package:agroya/cliente/acceso/presentation/registro_celular_pantalla.dar
 import 'package:agroya/l10n/app_localizations.dart';
 import 'package:agroya/l10n/app_localizations_es.dart';
 import 'package:agroya/nucleo/auth/cuenta/data/verificacion_codigo_demo.dart';
-import 'package:agroya/nucleo/auth/cuenta/domain/autocompletado_codigo.dart';
 import 'package:agroya/nucleo/auth/cuenta/domain/entrada_con_celular.dart';
 import 'package:agroya/nucleo/auth/cuenta/domain/verificacion_codigo.dart';
 import 'package:agroya/nucleo/auth/prerregistro_store.dart';
@@ -119,9 +118,6 @@ void main() {
           RepositoryProvider<LegalRepositorio>.value(value: _Legal()),
           RepositoryProvider<VerificacionCodigoRepositorio>.value(
             value: VerificacionCodigoDemo(ahora: _ahora),
-          ),
-          RepositoryProvider<AutocompletadoCodigo>.value(
-            value: const AutocompletadoCodigoNulo(),
           ),
         ],
         child: MaterialApp(

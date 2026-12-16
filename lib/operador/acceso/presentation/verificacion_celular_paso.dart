@@ -10,7 +10,6 @@ import 'package:agroya/nucleo/ui/tokens_campo.dart';
 import 'package:agroya/nucleo/auth/presentation/pagina_acceso.dart';
 import 'package:agroya/nucleo/auth/presentation/tarjeta_paso_acceso.dart';
 import 'package:agroya/nucleo/ui/imagenes_campo.dart';
-import 'package:agroya/nucleo/auth/cuenta/domain/autocompletado_codigo.dart';
 import 'package:agroya/nucleo/auth/cuenta/domain/verificacion_codigo.dart';
 import 'package:agroya/nucleo/auth/cuenta/presentation/codigo_celular_cubit.dart';
 import 'package:agroya/nucleo/auth/cuenta/presentation/codigo_celular_vista.dart';
@@ -19,9 +18,9 @@ import 'package:agroya/nucleo/auth/cuenta/presentation/paso_celular_vista.dart';
 /// El paso «celular → código» de la entrada y el registro del operador, en su
 /// página (ADR 0047): las mismas vistas y el mismo cubit del núcleo que usa el
 /// cliente — [PasoCelularVista] pide el número, [CodigoCelularVista] el código
-/// de WhatsApp y [CodigoCelularCubit] lleva el estado. La red sale de [VerificacionCodigoRepositorio]
-/// (`/api/verificacion-celular/*`) y el autocompletado de
-/// [AutocompletadoCodigo], que provee la raíz del operador. Al quedar verificado entrega
+/// y [CodigoCelularCubit] lleva el estado. La red sale de
+/// [VerificacionCodigoRepositorio] (`/api/verificacion-celular/*`), que provee
+/// la raíz del operador. Al quedar verificado entrega
 /// el teléfono y el token (solo en memoria) con [alVerificado]; qué se hace
 /// con él (abrir la sesión o crear la cuenta) lo decide cada app.
 class VerificacionCelularPaso extends StatefulWidget {
@@ -65,7 +64,6 @@ class VerificacionCelularPaso extends StatefulWidget {
 class _VerificacionCelularPasoState extends State<VerificacionCelularPaso> {
   late final CodigoCelularCubit _codigo = CodigoCelularCubit(
     repositorio: context.read<VerificacionCodigoRepositorio>(),
-    autocompletado: context.read<AutocompletadoCodigo>(),
     ahora: widget.ahora,
   );
 

@@ -11,7 +11,6 @@ import 'dart:convert';
 import 'dart:io' show Platform;
 
 import 'package:agroya/nucleo/auth/cuenta/data/verificacion_codigo_demo.dart';
-import 'package:agroya/nucleo/auth/cuenta/domain/autocompletado_codigo.dart';
 import 'package:agroya/nucleo/auth/cuenta/domain/verificacion_codigo.dart';
 import 'package:agroya/nucleo/auth/cuenta/domain/entrada_con_celular.dart';
 import 'package:agroya/l10n/app_localizations.dart';
@@ -131,9 +130,6 @@ Future<void> _montar(
           ),
           RepositoryProvider<VerificacionCodigoRepositorio>.value(
             value: VerificacionCodigoDemo(),
-          ),
-          RepositoryProvider<AutocompletadoCodigo>.value(
-            value: const AutocompletadoCodigoNulo(),
           ),
         ],
         child: pantalla,

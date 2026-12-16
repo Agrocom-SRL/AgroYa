@@ -10,7 +10,6 @@ import 'dart:io' show Platform;
 
 import 'package:agroya/l10n/app_localizations.dart';
 import 'package:agroya/nucleo/auth/cuenta/data/verificacion_codigo_demo.dart';
-import 'package:agroya/nucleo/auth/cuenta/domain/autocompletado_codigo.dart';
 import 'package:agroya/nucleo/auth/cuenta/domain/verificacion_codigo.dart';
 import 'package:agroya/nucleo/auth/cuenta/presentation/codigo_celular_cubit.dart';
 import 'package:agroya/nucleo/auth/cuenta/presentation/codigo_celular_vista.dart';
@@ -25,21 +24,6 @@ import 'package:flutter_test/flutter_test.dart';
 final _reloj = DateTime(2026, 11, 24, 9);
 var _tiempo = _reloj;
 DateTime _ahora() => _tiempo;
-
-class _AutocompletadoFalso implements AutocompletadoCodigo {
-  final _controlador = StreamController<String>.broadcast();
-
-  void llega(String codigo) => _controlador.add(codigo);
-
-  @override
-  Stream<String> get codigos => _controlador.stream;
-
-  @override
-  Future<void> iniciar() async {}
-
-  @override
-  Future<void> detener() async {}
-}
 
 class _ConfirmaFalla extends VerificacionCodigoDemo {
   _ConfirmaFalla(this.falla) : super(ahora: _ahora);
@@ -134,7 +118,6 @@ Future<void> _cargarFuentes() async {
 void main() {
   setUpAll(_cargarFuentes);
 
-  late _AutocompletadoFalso auto;
   late int verificados;
   late int cambios;
   late CodigoCelularCubit cubit;
@@ -154,17 +137,12 @@ void main() {
   }, skip: skip);
 
   CodigoCelularCubit crear(VerificacionCodigoRepositorio repo) {
-    cubit = CodigoCelularCubit(
-      repositorio: repo,
-      autocompletado: auto,
-      ahora: _ahora,
-    );
+    cubit = CodigoCelularCubit(repositorio: repo, ahora: _ahora);
     return cubit;
   }
 
   setUp(() {
     _tiempo = _reloj;
-    auto = _AutocompletadoFalso();
     verificados = 0;
     cambios = 0;
   });
@@ -248,14 +226,6 @@ void main() {
     expect(verificados, 0);
   });
 
-  prueba('el código autocompletado aparece en el campo', (tester) async {
-    await montar(tester, crear(_Pendiente()));
-    auto.llega('482913');
-    await tester.runAsync(() => Future<void>.delayed(Duration.zero));
-    await tester.pump(const Duration(milliseconds: 300));
-    expect(find.text('482913'), findsOneWidget);
-  });
-
   prueba('solo acepta dígitos', (tester) async {
     await montar(tester, crear(_Pendiente()));
     await tester.enterText(find.byType(EditableText), '12ab-3');
@@ -274,7 +244,6 @@ void main() {
     expect(find.text(l10n.codigoCelularReenvioEn(30)), findsOneWidget);
     final c2 = CodigoCelularCubit(
       repositorio: repo,
-      autocompletado: auto,
       ahora: () => _reloj.add(const Duration(seconds: 31)),
     );
     await montar(tester, c2);

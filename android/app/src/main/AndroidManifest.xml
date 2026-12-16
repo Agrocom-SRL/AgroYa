@@ -49,30 +49,6 @@
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity>
-        <!-- Autocompletado del código de WhatsApp (plantilla de autenticación
-             de Meta, ADR 0045). WhatsApp inicia estos dos componentes, por eso
-             van exportados; sin el apretón de manos vigente (request_id) se
-             ignora todo lo que llegue. -->
-        <receiver
-            android:name=".WhatsappCodigoReceiver"
-            android:enabled="true"
-            android:exported="true">
-            <intent-filter>
-                <action android:name="com.whatsapp.otp.OTP_RETRIEVED"/>
-            </intent-filter>
-        </receiver>
-        <activity
-            android:name=".WhatsappCodigoActivity"
-            android:enabled="true"
-            android:exported="true"
-            android:launchMode="standard"
-            android:excludeFromRecents="true"
-            android:taskAffinity=""
-            android:theme="@android:style/Theme.Translucent.NoTitleBar">
-            <intent-filter>
-                <action android:name="com.whatsapp.otp.OTP_RETRIEVED"/>
-            </intent-filter>
-        </activity>
         <!-- Clave de Google Maps: la inyecta build.gradle.kts desde
              local.properties (MAPS_API_KEY, fuera de git). Vacía, el mapa
              queda gris pero la app funciona. -->
@@ -91,8 +67,6 @@
 
          In particular, this is used by the Flutter engine in io.flutter.plugin.text.ProcessTextPlugin. -->
     <queries>
-        <package android:name="com.whatsapp"/>
-        <package android:name="com.whatsapp.w4b"/>
         <intent>
             <action android:name="android.intent.action.PROCESS_TEXT"/>
             <data android:mimeType="text/plain"/>

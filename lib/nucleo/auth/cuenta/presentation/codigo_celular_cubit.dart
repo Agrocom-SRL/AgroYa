@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../domain/autocompletado_codigo.dart';
 import '../domain/verificacion_codigo.dart';
 
 /// En qué punto está la verificación del celular.
@@ -25,7 +24,7 @@ enum FaseCodigoCelular {
   /// El servidor pidió esperar ([CodigoCelularEstado.espera]).
   esperaPorIntentos,
 
-  /// El canal (WhatsApp) no está disponible; salida «reintentar».
+  /// El canal de envío no está disponible; salida «reintentar».
   canalNoDisponible,
 
   /// Sin red; salida «reintentar».
@@ -114,20 +113,16 @@ class CodigoCelularEstado {
 class CodigoCelularCubit extends Cubit<CodigoCelularEstado> {
   CodigoCelularCubit({
     required VerificacionCodigoRepositorio repositorio,
-    required AutocompletadoCodigo autocompletado,
     DateTime Function()? ahora,
   }) : _repositorio = repositorio,
-       _autocompletado = autocompletado,
        _ahora = ahora ?? DateTime.now,
        super(const CodigoCelularEstado());
 
   static const longitudCodigo = 6;
 
   final VerificacionCodigoRepositorio _repositorio;
-  final AutocompletadoCodigo _autocompletado;
   final DateTime Function() _ahora;
 
-  StreamSubscription<String>? _suscripcion;
   Timer? _temporizador;
   String? _telefono;
   AppCuenta? _app;
@@ -138,11 +133,11 @@ class CodigoCelularCubit extends Cubit<CodigoCelularEstado> {
   /// Solo en memoria.
   String? _ultimoRechazado;
 
-  /// Código autocompletado que llegó antes de que el servidor respondiera.
+  /// Código escrito antes de que el servidor respondiera.
   /// Solo en memoria; nunca en disco ni en [toString].
   String? _codigoPendiente;
 
-  /// Pide el código. Prepara el autocompletado ANTES de llamar al servidor.
+  /// Pide el código al servidor.
   Future<void> iniciar(String telefono, AppCuenta app) async {
     if (isClosed) return;
     _telefono = telefono;
@@ -153,15 +148,6 @@ class CodigoCelularCubit extends Cubit<CodigoCelularEstado> {
     _codigoPendiente = null;
     _temporizador?.cancel();
     emit(const CodigoCelularEstado(fase: FaseCodigoCelular.enviando));
-    try {
-      await _autocompletado.iniciar();
-    } catch (_) {
-      // El campo manual siempre queda de respaldo.
-    }
-    if (isClosed || gen != _generacion) return;
-    await _suscripcion?.cancel();
-    if (isClosed || gen != _generacion) return;
-    _suscripcion = _autocompletado.codigos.listen(_alLlegarCodigo);
     try {
       final r = await _repositorio.iniciar(telefono: telefono, app: app);
       if (isClosed || gen != _generacion) return;
@@ -301,21 +287,7 @@ class CodigoCelularCubit extends Cubit<CodigoCelularEstado> {
     _temporizador?.cancel();
     _telefono = null;
     _app = null;
-    final suscripcion = _suscripcion;
-    _suscripcion = null;
-    unawaited(_soltarAutocompletado(suscripcion));
     if (!isClosed) emit(const CodigoCelularEstado());
-  }
-
-  Future<void> _soltarAutocompletado(
-    StreamSubscription<String>? suscripcion,
-  ) async {
-    try {
-      await suscripcion?.cancel();
-    } catch (_) {}
-    try {
-      await _autocompletado.detener();
-    } catch (_) {}
   }
 
   /// Vuelve al campo del código: recalcula «Reenviar» con el reloj y
@@ -335,8 +307,6 @@ class CodigoCelularCubit extends Cubit<CodigoCelularEstado> {
     _ultimoRechazado = state.codigo;
     _volverAlCampo(falla: FallaCampoCodigo.codigoInvalido);
   }
-
-  void _alLlegarCodigo(String codigo) => escribir(codigo);
 
   void _esperar(VerificacionIniciada r) {
     final puede = _yaSePuedeReenviar(r.reenviarEn);
@@ -396,12 +366,6 @@ class CodigoCelularCubit extends Cubit<CodigoCelularEstado> {
     _codigoPendiente = null;
     _ultimoRechazado = null;
     _temporizador?.cancel();
-    try {
-      await _suscripcion?.cancel();
-    } catch (_) {}
-    try {
-      await _autocompletado.detener();
-    } catch (_) {}
     await super.close();
   }
 }

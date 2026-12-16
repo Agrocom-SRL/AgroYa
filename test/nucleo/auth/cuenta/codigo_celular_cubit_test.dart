@@ -1,31 +1,9 @@
 import 'dart:async';
 
 import 'package:agroya/nucleo/auth/cuenta/data/verificacion_codigo_demo.dart';
-import 'package:agroya/nucleo/auth/cuenta/domain/autocompletado_codigo.dart';
 import 'package:agroya/nucleo/auth/cuenta/domain/verificacion_codigo.dart';
 import 'package:agroya/nucleo/auth/cuenta/presentation/codigo_celular_cubit.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-class _Autocompletado implements AutocompletadoCodigo {
-  _Autocompletado(this.bitacora);
-
-  final List<String> bitacora;
-  final _controlador = StreamController<String>.broadcast();
-  bool detenido = false;
-
-  void llega(String c) => _controlador.add(c);
-
-  @override
-  Stream<String> get codigos => _controlador.stream;
-
-  @override
-  Future<void> iniciar() async => bitacora.add('autocompletado');
-
-  @override
-  Future<void> detener() async {
-    detenido = true;
-  }
-}
 
 class _Registrado extends VerificacionCodigoDemo {
   _Registrado(this.bitacora, {super.ahora});
@@ -79,16 +57,6 @@ class _Lento extends VerificacionCodigoDemo {
   }
 }
 
-class _AutoLento extends _Autocompletado {
-  _AutoLento(super.bitacora);
-
-  @override
-  Future<void> detener() async {
-    await super.detener();
-    throw StateError('falla al detener');
-  }
-}
-
 class _ConfirmaLento extends VerificacionCodigoDemo {
   final puertas = <Completer<void>>[];
 
@@ -123,30 +91,24 @@ Future<void> _pausa() => Future<void>.delayed(Duration.zero);
 
 void main() {
   late List<String> bitacora;
-  late _Autocompletado auto;
   late DateTime reloj;
   late _Registrado repo;
   late CodigoCelularCubit cubit;
 
   setUp(() {
     bitacora = [];
-    auto = _Autocompletado(bitacora);
     reloj = DateTime(2026, 1, 1, 12);
     repo = _Registrado(bitacora, ahora: () => reloj);
-    cubit = CodigoCelularCubit(
-      repositorio: repo,
-      autocompletado: auto,
-      ahora: () => reloj,
-    );
+    cubit = CodigoCelularCubit(repositorio: repo, ahora: () => reloj);
   });
 
   tearDown(() => cubit.close());
 
   Future<void> arrancar() => cubit.iniciar('70000000', AppCuenta.cliente);
 
-  test('prepara el autocompletado antes de pedir el código', () async {
+  test('pide el código al servidor', () async {
     await arrancar();
-    expect(bitacora, ['autocompletado', 'servidor']);
+    expect(bitacora, ['servidor']);
     expect(cubit.state.fase, FaseCodigoCelular.esperandoCodigo);
     expect(cubit.state.expiraEn, isNotNull);
     expect(cubit.state.reenviarEn, isNotNull);
@@ -165,15 +127,6 @@ void main() {
     expect(cubit.state.token, isNotNull);
     expect(cubit.state.toString(), isNot(contains('demo-token')));
     expect(cubit.state.toString(), isNot(contains('000000')));
-  });
-
-  test('un código autocompletado se confirma solo', () async {
-    await arrancar();
-    auto.llega('000000');
-    await _pausa();
-    await _pausa();
-    expect(cubit.state.fase, FaseCodigoCelular.verificado);
-    expect(repo.confirmaciones, 1);
   });
 
   test(
@@ -218,7 +171,6 @@ void main() {
       repositorio: _Falla(
         const VerificacionDemasiadosIntentos(Duration(seconds: 45)),
       ),
-      autocompletado: auto,
       ahora: () => reloj,
     );
     await c.iniciar('70000000', AppCuenta.cliente);
@@ -233,7 +185,7 @@ void main() {
 
   test('canal no disponible y sin conexión permiten reintentar', () async {
     final repoCaido = VerificacionCodigoDemo(canalCaido: true);
-    final c = CodigoCelularCubit(repositorio: repoCaido, autocompletado: auto);
+    final c = CodigoCelularCubit(repositorio: repoCaido);
     await c.iniciar('70000000', AppCuenta.proveedor);
     expect(c.state.fase, FaseCodigoCelular.canalNoDisponible);
     repoCaido.canalCaido = false;
@@ -242,7 +194,7 @@ void main() {
     await c.close();
 
     final sinRed = VerificacionCodigoDemo(sinRed: true);
-    final d = CodigoCelularCubit(repositorio: sinRed, autocompletado: auto);
+    final d = CodigoCelularCubit(repositorio: sinRed);
     await d.iniciar('70000000', AppCuenta.cliente);
     expect(d.state.fase, FaseCodigoCelular.sinConexion);
     sinRed.sinRed = false;
@@ -254,7 +206,6 @@ void main() {
   test('error desconocido al confirmar da error genérico', () async {
     final c = CodigoCelularCubit(
       repositorio: _Falla(const VerificacionErrorDesconocido()),
-      autocompletado: auto,
     );
     await c.iniciar('70000000', AppCuenta.cliente);
     c.escribir('111111');
@@ -273,29 +224,16 @@ void main() {
     expect(cubit.state.verificacionId, isNull);
   });
 
-  test('close detiene el autocompletado', () async {
-    await arrancar();
-    await cubit.close();
-    expect(auto.detenido, isTrue);
-  });
-
-  test('close durante iniciar no deja llamadas ni emisiones', () async {
+  test('close durante iniciar no deja emisiones ni llamadas nuevas', () async {
     final lento = _Lento();
-    final c = CodigoCelularCubit(repositorio: lento, autocompletado: auto);
+    final c = CodigoCelularCubit(repositorio: lento);
     final f = c.iniciar('70000000', AppCuenta.cliente);
     await c.close();
+    lento.puerta.complete();
     await f;
-    expect(lento.llamadas, 0);
-    auto.llega('123456');
+    expect(lento.llamadas, 1);
     c.escribir('123456');
     await c.reintentar();
-    expect(c.isClosed, isTrue);
-  });
-
-  test('close no relanza el fallo de detener', () async {
-    final a = _AutoLento(bitacora);
-    final c = CodigoCelularCubit(repositorio: repo, autocompletado: a);
-    await c.close();
     expect(c.isClosed, isTrue);
   });
 
@@ -315,12 +253,12 @@ void main() {
     expect(repo.confirmaciones, 2);
   });
 
-  test('un código que llega mientras se envía se aplica después', () async {
+  test('un código escrito mientras se envía se aplica después', () async {
     final lento = _Lento();
-    final c = CodigoCelularCubit(repositorio: lento, autocompletado: auto);
+    final c = CodigoCelularCubit(repositorio: lento);
     final f = c.iniciar('70000000', AppCuenta.cliente);
     await _pausa();
-    auto.llega('000000');
+    c.escribir('000000');
     await _pausa();
     expect(c.state.fase, FaseCodigoCelular.enviando);
     lento.puerta.complete();
@@ -331,24 +269,20 @@ void main() {
     await c.close();
   });
 
-  test(
-    'cambiar número descarta el código pendiente y suelta el autocompletado',
-    () async {
-      final lento = _Lento();
-      final c = CodigoCelularCubit(repositorio: lento, autocompletado: auto);
-      final f = c.iniciar('70000000', AppCuenta.cliente);
-      await _pausa();
-      auto.llega('000000');
-      await _pausa();
-      c.cambiarNumero();
-      await _pausa();
-      expect(auto.detenido, isTrue);
-      lento.puerta.complete();
-      await f;
-      expect(c.state.fase, FaseCodigoCelular.inicial);
-      await c.close();
-    },
-  );
+  test('cambiar número descarta el código pendiente', () async {
+    final lento = _Lento();
+    final c = CodigoCelularCubit(repositorio: lento);
+    final f = c.iniciar('70000000', AppCuenta.cliente);
+    await _pausa();
+    c.escribir('000000');
+    await _pausa();
+    c.cambiarNumero();
+    await _pausa();
+    lento.puerta.complete();
+    await f;
+    expect(c.state.fase, FaseCodigoCelular.inicial);
+    await c.close();
+  });
 
   test('tras código inválido el reenvío se recalcula con el reloj', () async {
     await arrancar();
@@ -384,10 +318,7 @@ void main() {
   });
 
   test('el temporizador habilita el reenvío al llegar la hora', () async {
-    final c = CodigoCelularCubit(
-      repositorio: _ReenvioCorto(),
-      autocompletado: auto,
-    );
+    final c = CodigoCelularCubit(repositorio: _ReenvioCorto());
     await c.iniciar('70000000', AppCuenta.cliente);
     expect(c.state.puedeReenviar, isFalse);
     await Future<void>.delayed(const Duration(milliseconds: 150));
@@ -397,7 +328,7 @@ void main() {
 
   test('cambiar número con una confirmación en vuelo no duplica', () async {
     final lento = _ConfirmaLento();
-    final c = CodigoCelularCubit(repositorio: lento, autocompletado: auto);
+    final c = CodigoCelularCubit(repositorio: lento);
     await c.iniciar('70000000', AppCuenta.cliente);
     c.escribir('000000');
     await _pausa();
