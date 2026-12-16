@@ -36,10 +36,29 @@ class TarjetaPasoAcceso extends StatelessWidget {
 /// Desplazable de un paso con su tarjeta: el margen de la página a los lados,
 /// sin espacio arriba (la tarjeta arranca sobre la foto) y el teclado se
 /// esconde al arrastrar.
-class DesplazableTarjetaAcceso extends StatelessWidget {
+///
+/// Al enfocar un campo, Flutter lo trae a la vista con una animación; mientras
+/// un desplazable anima ignora los toques, así que el botón del paso no
+/// respondía justo después de escribir. Aquí ese ajuste es un salto directo
+/// ([_ControlSinAnimar]): el botón responde siempre (ADR 0047).
+class DesplazableTarjetaAcceso extends StatefulWidget {
   const DesplazableTarjetaAcceso({required this.child, super.key});
 
   final Widget child;
+
+  @override
+  State<DesplazableTarjetaAcceso> createState() =>
+      _DesplazableTarjetaAccesoState();
+}
+
+class _DesplazableTarjetaAccesoState extends State<DesplazableTarjetaAcceso> {
+  final _control = _ControlSinAnimar();
+
+  @override
+  void dispose() {
+    _control.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -47,10 +66,45 @@ class DesplazableTarjetaAcceso extends StatelessWidget {
       MediaQuery.sizeOf(context).width,
     );
     return SingleChildScrollView(
+      controller: _control,
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       padding: EdgeInsets.fromLTRB(margen, 0, margen, EspaciadoCampo.xl),
-      child: TarjetaPasoAcceso(child: child),
+      child: TarjetaPasoAcceso(child: widget.child),
     );
+  }
+}
+
+/// Controlador cuyo desplazamiento programado (traer un campo a la vista) es
+/// un salto, no una animación que bloquee los toques. El arrastre del dedo no
+/// cambia.
+class _ControlSinAnimar extends ScrollController {
+  @override
+  ScrollPosition createScrollPosition(
+    ScrollPhysics physics,
+    ScrollContext context,
+    ScrollPosition? oldPosition,
+  ) => _PosicionSinAnimar(
+    physics: physics,
+    context: context,
+    oldPosition: oldPosition,
+  );
+}
+
+class _PosicionSinAnimar extends ScrollPositionWithSingleContext {
+  _PosicionSinAnimar({
+    required super.physics,
+    required super.context,
+    super.oldPosition,
+  });
+
+  @override
+  Future<void> animateTo(
+    double to, {
+    required Duration duration,
+    required Curve curve,
+  }) {
+    jumpTo(to.clamp(minScrollExtent, maxScrollExtent));
+    return Future<void>.value();
   }
 }
 

@@ -36,7 +36,6 @@ class PasoNombreVista extends StatefulWidget {
 class _PasoNombreVistaState extends State<PasoNombreVista> {
   late final _nombre = TextEditingController(text: widget.nombreInicial);
   late final _apellido = TextEditingController(text: widget.apellidoInicial);
-  final _focoApellido = FocusNode();
   bool _intentado = false;
   String? _ultimoAnunciado;
 
@@ -58,7 +57,6 @@ class _PasoNombreVistaState extends State<PasoNombreVista> {
   void dispose() {
     _nombre.dispose();
     _apellido.dispose();
-    _focoApellido.dispose();
     super.dispose();
   }
 
@@ -125,33 +123,30 @@ class _PasoNombreVistaState extends State<PasoNombreVista> {
             autofillHints: const [AutofillHints.givenName],
             keyboardType: TextInputType.name,
             onChanged: (_) => setState(() {}),
-            onFieldSubmitted: (_) => _focoApellido.requestFocus(),
+            // «Siguiente» del teclado lleva al apellido (el recorrido de
+            // foco del campo con `TextInputAction.next`).
             errorServidor: _intentado
                 ? _error(_nombre.text, l10n.registroCelularNombreVacio, l10n)
                 : null,
           ),
           const SizedBox(height: EspaciadoCampo.m),
-          Focus(
-            focusNode: _focoApellido,
-            skipTraversal: true,
-            child: CampoFormularioMarketplace(
-              key: const Key('paso-nombre-apellido'),
-              etiqueta: l10n.registroCelularApellidoEtiqueta,
-              controller: _apellido,
-              textCapitalization: TextCapitalization.words,
-              textInputAction: TextInputAction.done,
-              autofillHints: const [AutofillHints.familyName],
-              keyboardType: TextInputType.name,
-              onChanged: (_) => setState(() {}),
-              onFieldSubmitted: (_) => _continuar(),
-              errorServidor: _intentado
-                  ? _error(
-                      _apellido.text,
-                      l10n.registroCelularApellidoVacio,
-                      l10n,
-                    )
-                  : null,
-            ),
+          CampoFormularioMarketplace(
+            key: const Key('paso-nombre-apellido'),
+            etiqueta: l10n.registroCelularApellidoEtiqueta,
+            controller: _apellido,
+            textCapitalization: TextCapitalization.words,
+            textInputAction: TextInputAction.done,
+            autofillHints: const [AutofillHints.familyName],
+            keyboardType: TextInputType.name,
+            onChanged: (_) => setState(() {}),
+            onFieldSubmitted: (_) => _continuar(),
+            errorServidor: _intentado
+                ? _error(
+                    _apellido.text,
+                    l10n.registroCelularApellidoVacio,
+                    l10n,
+                  )
+                : null,
           ),
           const SizedBox(height: EspaciadoCampo.xl),
           BotonPrincipalMarketplace(
@@ -160,7 +155,11 @@ class _PasoNombreVistaState extends State<PasoNombreVista> {
             alto: operador
                 ? ObjetivoTactilCampo.guantes
                 : BotonPrincipalMarketplace.altoMinimo,
-            onPressed: _continuar,
+            // Solo con nombre y apellido escritos.
+            onPressed:
+                _nombre.text.trim().isEmpty || _apellido.text.trim().isEmpty
+                ? null
+                : _continuar,
           ),
         ],
       ),

@@ -27,6 +27,65 @@ String? normalizarCelularRegistro(String crudo) {
   return null;
 }
 
+/// Agrupa un celular de Bolivia como `7xx xx xxx` mientras se escribe: solo
+/// dígitos y hasta 8. Si empieza con `+` (otro país) deja escribir libre
+/// dígitos, espacios y guiones. El valor que se envía lo limpia
+/// [normalizarCelularRegistro], así que los espacios nunca viajan.
+class FormatoCelularBolivia extends TextInputFormatter {
+  const FormatoCelularBolivia();
+
+  /// Agrupa hasta 8 dígitos en `3 2 3`.
+  static String agrupar(String digitos) {
+    final b = StringBuffer();
+    for (var i = 0; i < digitos.length; i++) {
+      if (i == 3 || i == 5) b.write(' ');
+      b.write(digitos[i]);
+    }
+    return b.toString();
+  }
+
+  /// El valor inicial con el mismo formato que al escribir.
+  static String formatear(String crudo) => const FormatoCelularBolivia()
+      .formatEditUpdate(TextEditingValue.empty, TextEditingValue(text: crudo))
+      .text;
+
+  @override
+  TextEditingValue formatEditUpdate(
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) {
+    final texto = newValue.text.trimLeft();
+    if (texto.startsWith('+')) {
+      final libre =
+          '+${texto.substring(1).replaceAll(RegExp(r'[^0-9\s\-]'), '')}';
+      return TextEditingValue(
+        text: libre,
+        selection: TextSelection.collapsed(offset: libre.length),
+      );
+    }
+    // Cuántos dígitos quedan antes del cursor, para reponerlo tras agrupar.
+    final fin = newValue.selection.isValid
+        ? newValue.selection.end.clamp(0, newValue.text.length)
+        : newValue.text.length;
+    var antes = newValue.text
+        .substring(0, fin)
+        .replaceAll(RegExp(r'\D'), '')
+        .length;
+    final digitos = newValue.text.replaceAll(RegExp(r'\D'), '');
+    final recortados = digitos.length > 8 ? digitos.substring(0, 8) : digitos;
+    if (antes > recortados.length) antes = recortados.length;
+    final agrupado = agrupar(recortados);
+    var cursor = 0;
+    for (var vistos = 0; cursor < agrupado.length && vistos < antes; cursor++) {
+      if (agrupado[cursor] != ' ') vistos++;
+    }
+    return TextEditingValue(
+      text: agrupado,
+      selection: TextSelection.collapsed(offset: cursor),
+    );
+  }
+}
+
 /// Cuerpo del paso «¿Cuál es tu celular?» del registro por celular (ADR 0045).
 /// Compartido por las dos apps; no llama a la red: entrega el teléfono
 /// normalizado en [alEnviar] y muestra lo que le pasen ([enviando],
@@ -83,7 +142,9 @@ class PasoCelularVista extends StatefulWidget {
 }
 
 class _PasoCelularVistaState extends State<PasoCelularVista> {
-  late final _telefono = TextEditingController(text: widget.telefonoInicial);
+  late final _telefono = TextEditingController(
+    text: FormatoCelularBolivia.formatear(widget.telefonoInicial),
+  );
   bool _intentado = false;
   String? _ultimoAnunciado;
 
@@ -160,14 +221,13 @@ class _PasoCelularVistaState extends State<PasoCelularVista> {
             key: const Key('paso-celular-telefono'),
             etiqueta: l10n.registroCelularEtiqueta,
             prefijo: l10n.registroCelularPrefijo,
+            prefijoChip: true,
             controller: _telefono,
             ayuda: l10n.registroCelularAyuda,
             keyboardType: TextInputType.phone,
             textInputAction: TextInputAction.done,
             autofillHints: const [AutofillHints.telephoneNumber],
-            inputFormatters: [
-              FilteringTextInputFormatter.allow(RegExp(r'[0-9+\s\-.()]')),
-            ],
+            inputFormatters: const [FormatoCelularBolivia()],
             enabled: !widget.enviando,
             onChanged: (_) => setState(() {}),
             onFieldSubmitted: (_) => _enviar(),
@@ -232,7 +292,10 @@ class _PasoCelularVistaState extends State<PasoCelularVista> {
             texto: l10n.registroCelularEnviarCodigo,
             alto: alto,
             enviando: widget.enviando,
-            onPressed: _enviar,
+            // Solo con un número válido: el botón no invita a un error.
+            onPressed: normalizarCelularRegistro(_telefono.text) == null
+                ? null
+                : _enviar,
           ),
           if (widget.despuesDelBoton != null) ...[
             const SizedBox(height: EspaciadoCampo.s),

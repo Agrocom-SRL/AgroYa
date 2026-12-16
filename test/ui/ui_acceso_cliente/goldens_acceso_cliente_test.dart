@@ -205,6 +205,7 @@ void main() {
           find.byKey(const Key('paso-nombre-apellido')),
           'Roca Vaca',
         );
+        await tester.pump();
         await _tocar(tester, find.byKey(const Key('paso-nombre-continuar')));
         await _tocar(tester, find.byKey(const Key('registro-mayor-de-edad')));
         await _tocar(tester, find.byKey(const Key('registro-acepta-legal')));
@@ -212,11 +213,13 @@ void main() {
           find.byKey(const Key('paso-celular-telefono')),
           '77123456',
         );
+        await tester.pump();
         await _tocar(tester, find.byKey(const Key('paso-celular-enviar')));
         await tester.enterText(
           find.byKey(const Key('campo-codigo-celular')),
           VerificacionCodigoDemo.codigoValido,
         );
+        await tester.pump();
         await _asentar(tester);
         await _comparar(tester, 'registro_falla_$modo');
       });
@@ -305,11 +308,13 @@ void main() {
         find.byKey(const Key('paso-celular-telefono')),
         '77123456',
       );
+      await tester.pump();
       await _tocar(tester, find.byKey(const Key('paso-celular-enviar')));
       await tester.enterText(
         find.byKey(const Key('campo-codigo-celular')),
         VerificacionCodigoDemo.codigoValido,
       );
+      await tester.pump();
       await _asentar(tester);
       await _comparar(tester, 'ipad_h_inicio');
     });

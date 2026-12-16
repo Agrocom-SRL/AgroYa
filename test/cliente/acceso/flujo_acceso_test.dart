@@ -204,6 +204,7 @@ void main() {
       find.byKey(const Key('paso-celular-telefono')),
       '70000000',
     );
+    await tester.pump();
     await tester.tap(find.byKey(const Key('paso-celular-enviar')));
     await asentarRegistro(tester);
     await escribirCodigoRegistro(tester);

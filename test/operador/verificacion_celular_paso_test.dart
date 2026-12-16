@@ -66,6 +66,7 @@ Future<void> _pedirCodigo(WidgetTester tester, String celular) async {
     ),
     celular,
   );
+  await tester.pump();
   await tester.tap(find.byKey(const Key('paso-celular-enviar')));
   await tester.pump();
   await tester.pump(const Duration(milliseconds: 300));

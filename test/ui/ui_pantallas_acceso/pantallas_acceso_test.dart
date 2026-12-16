@@ -190,6 +190,7 @@ Future<void> _montarRegistro(
       ),
       'Rojas',
     );
+    await tester.pump();
     await tester.ensureVisible(find.byKey(const Key('paso-nombre-continuar')));
     await tester.tap(find.byKey(const Key('paso-nombre-continuar')));
     await tester.pumpAndSettle();

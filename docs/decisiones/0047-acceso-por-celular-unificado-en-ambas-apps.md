@@ -24,6 +24,13 @@ Además, en el cliente el teclado se cerraba apenas se tocaba el campo del celul
 
 `PaginaAcceso` armaba un árbol distinto según `MediaQuery.viewInsets.bottom`: sin teclado, la marca y el cuerpo iban en una `Column`; con el teclado abierto, el cuerpo quedaba solo. Al abrirse el teclado, el cuerpo cambiaba de lugar en el árbol, Flutter lo creaba de nuevo, el `TextField` enfocado perdía su `FocusNode` y el teclado se cerraba al instante. La corrección mantiene un solo `ArmazonCabeceraPlanaCampo` con la cabecera y el cuerpo en posiciones fijas y solo cambia el contenido de la cabecera. Lo prueba `test/cliente/acceso/entrada_celular_pantalla_test.dart`: el campo sigue enfocado después de abrir el teclado.
 
+## Diseño de los pasos por celular
+
+- **Cabecera con foto y tarjeta.** Los pasos de nombre, celular y código usan `PaginaAcceso` con `foto` (la de cada flavor): la foto lleva un degradado del verde de la cabecera del tema (≥ 85 % de opacidad bajo la marca) para que el texto se lea, y la marca va sobre ella en su variante para fondo oscuro. El paso va en `TarjetaPasoAcceso` (superficie, borde y sombra sutil del tema), montada `solapeTarjetaPasoAcceso` sobre el borde inferior de la foto. Con el teclado abierto o el texto al 200 % solo se anima el alto de la cabecera y queda la flecha; el árbol no cambia (punto 4).
+- **Celular.** El `+591` va en un chip fijo antes del número, que se agrupa como `7xx xx xxx` al escribir (`FormatoCelularBolivia`); con `+` se escribe libre un número de otro país. Lo que se envía pasa por `normalizarCelularRegistro`, sin espacios. «Enviar código» se habilita solo con un número válido; confirmar desde el teclado con un número incompleto explica qué falta.
+- **Nombre y apellido.** Capitalización por palabra, «siguiente» del teclado pasa al apellido y «Continuar» se habilita solo con los dos campos escritos.
+- **Toques durante el desplazamiento.** Al enfocar un campo, la tarjeta se desplaza para mostrarlo con una animación corta, y mientras dura el desplazable no recibe toques. Las pruebas esperan a que termine antes de tocar un botón, como haría una persona.
+
 ## Consecuencias
 
 - Un cambio en el acceso se hace una vez y vale para las dos apps; los goldens de las dos apps lo muestran.

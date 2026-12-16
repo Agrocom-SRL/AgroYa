@@ -29,6 +29,7 @@ Future<void> escribirNombreRegistro(
     find.byKey(const Key('paso-nombre-apellido')),
     apellido,
   );
+  await tester.pump();
   await _tocar(tester, find.byKey(const Key('paso-nombre-continuar')));
 }
 
@@ -40,6 +41,7 @@ Future<void> enviarCodigoRegistro(WidgetTester tester) async {
     find.byKey(const Key('paso-celular-telefono')),
     '70000000',
   );
+  await tester.pump();
   await _tocar(tester, find.byKey(const Key('paso-celular-enviar')));
 }
 

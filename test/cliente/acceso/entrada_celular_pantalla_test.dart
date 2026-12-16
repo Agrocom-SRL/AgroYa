@@ -153,6 +153,7 @@ void main() {
       find.byKey(const Key('paso-celular-telefono')),
       '70000000',
     );
+    await tester.pump();
     await tocar(tester, find.byKey(const Key('paso-celular-enviar')));
     await tester.enterText(
       find.byKey(const Key('campo-codigo-celular')),
@@ -202,7 +203,8 @@ void main() {
     expect(campo, findsOneWidget);
     expect(tester.widget<EditableText>(campo).focusNode.hasFocus, isTrue);
     await tester.enterText(campo, '70000000');
-    expect(find.text('70000000'), findsOneWidget);
+    await tester.pump();
+    expect(find.text('700 00 000'), findsOneWidget);
     await cerrar(tester);
   });
 
@@ -229,6 +231,7 @@ void main() {
       find.byKey(const Key('paso-nombre-apellido')),
       'Roca',
     );
+    await tester.pump();
     await tocar(tester, find.byKey(const Key('paso-nombre-continuar')));
     // No vuelve a pedir el celular: faltan solo las casillas legales.
     expect(find.byKey(const Key('paso-celular-telefono')), findsNothing);

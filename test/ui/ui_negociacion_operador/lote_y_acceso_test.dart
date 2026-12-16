@@ -461,6 +461,7 @@ void main() {
         ),
         'Rojas',
       );
+      await tester.pump();
       await tester.ensureVisible(
         find.byKey(const Key('paso-nombre-continuar')),
       );
@@ -543,6 +544,7 @@ void main() {
         ),
         '',
       );
+      await tester.pump();
       // «Crear cuenta» va anclado al pie, siempre a la vista.
       await tester.tap(find.text('Crear cuenta'));
       await tester.pump();

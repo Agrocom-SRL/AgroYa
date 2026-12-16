@@ -179,10 +179,6 @@ void main() {
       AppLocalizations.of(tester.element(find.byType(Scaffold).first));
 
   Future<void> tocar(WidgetTester tester, Finder f) async {
-    // Al escribir, el campo enfocado se desplaza a la vista con una
-    // animación corta; mientras dura, el desplazable no recibe toques (igual
-    // que en el teléfono). Se deja terminar antes de tocar.
-    await asentar(tester);
     await tester.ensureVisible(f);
     await tester.tap(f);
     await asentar(tester);
@@ -194,6 +190,7 @@ void main() {
       find.byKey(const Key('paso-nombre-apellido')),
       'Pérez',
     );
+    await tester.pump();
     await tocar(tester, find.byKey(const Key('paso-nombre-continuar')));
   }
 
@@ -209,6 +206,7 @@ void main() {
       find.byKey(const Key('paso-celular-telefono')),
       '70000000',
     );
+    await tester.pump();
     await tocar(tester, find.byKey(const Key('paso-celular-enviar')));
   }
 
