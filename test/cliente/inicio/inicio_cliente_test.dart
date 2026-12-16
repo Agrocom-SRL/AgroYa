@@ -223,6 +223,70 @@ void main() {
       expect((cubit.state as InicioClienteListo).resumen.avisos.length, 1);
       await cubit.close();
     });
+
+    // Como `InicioClienteRed`: un `async*` que, tras el primer dato, queda
+    // en un `await for` esperando cambios que pueden no llegar. Cancelar esa
+    // suscripción no termina hasta el próximo cambio; esperar ese `cancel`
+    // dejaba el deslizar para actualizar girando para siempre.
+    test(
+      'actualizar termina aunque el resumen anterior siga abierto',
+      () async {
+        final cambios = StreamController<int>.broadcast();
+        addTearDown(cambios.close);
+        Stream<int> fuente() async* {
+          yield 0;
+          yield* cambios.stream;
+        }
+
+        Stream<ResumenInicio> resumen() async* {
+          await for (final _ in fuente()) {
+            yield _resumenDemo();
+          }
+        }
+
+        final cubit = InicioClienteCubit(InicioControlado(resumen))..cargar();
+        await Future<void>.delayed(Duration.zero);
+        expect(cubit.state, isA<InicioClienteListo>());
+
+        await cubit.actualizar().timeout(
+          const Duration(seconds: 2),
+          onTimeout: () => fail('el refresco quedó colgado'),
+        );
+        expect(cubit.state, isA<InicioClienteListo>());
+        await cubit.close().timeout(
+          const Duration(seconds: 2),
+          onTimeout: () => fail('el cierre quedó colgado'),
+        );
+      },
+    );
+
+    test(
+      'un error al actualizar termina el refresco y queda visible',
+      () async {
+        var llamadas = 0;
+        final cubit = InicioClienteCubit(
+          InicioControlado(
+            () => llamadas++ == 0
+                ? Stream.value(_resumenDemo())
+                : Stream.error(const InicioSinConexion()),
+          ),
+        )..cargar();
+        await Future<void>.delayed(Duration.zero);
+        await cubit.actualizar().timeout(
+          const Duration(seconds: 2),
+          onTimeout: () => fail('el refresco quedó colgado'),
+        );
+        expect(
+          cubit.state,
+          isA<InicioClienteFallido>().having(
+            (e) => e.sinConexion,
+            'sin red',
+            true,
+          ),
+        );
+        await cubit.close();
+      },
+    );
   });
 
   group('cuenta en espera (ADR 0041)', () {
