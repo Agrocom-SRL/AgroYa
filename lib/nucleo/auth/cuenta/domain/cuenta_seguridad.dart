@@ -38,20 +38,47 @@ enum AppCuenta {
 /// El servidor envió el código. [destino] ya viene enmascarado
 /// (`+591 ••••• 45`); la app nunca conoce el número completo.
 class CodigoEnviado {
-  const CodigoEnviado({this.destino});
+  const CodigoEnviado({this.destino, this.codigoAutomatico});
 
   final String? destino;
+
+  /// Android: el código que Play Services leyó del SMS de Firebase
+  /// (autorrecuperación). Emite a lo más una vez; `null` si no aplica.
+  final Stream<String>? codigoAutomatico;
+}
+
+/// Cómo se confirma la eliminación (`modo` de
+/// `POST /api/cuenta/eliminacion/codigo`).
+enum ModoConfirmacion {
+  /// El servidor envió un código.
+  codigo,
+
+  /// La app envía el SMS con Firebase y confirma con el ID token (ADR 0050).
+  firebase;
+
+  static ModoConfirmacion deCodigo(Object? valor) =>
+      valor == 'firebase' ? firebase : codigo;
 }
 
 /// Lo que dice la sesión sobre la seguridad de la cuenta.
 class PerfilSeguridad {
   const PerfilSeguridad({
     required this.telefonoVerificado,
+    this.telefono,
+    this.correo,
+    this.correoVerificado = false,
     this.expiraEn,
     this.fotoUrl,
   });
 
   final bool telefonoVerificado;
+
+  /// Celular de la cuenta (E.164); `null` si no tiene.
+  final String? telefono;
+
+  /// Correo de la cuenta; `null` si no tiene.
+  final String? correo;
+  final bool correoVerificado;
 
   /// Cuándo caduca el token de este dispositivo; `null` si no caduca.
   final DateTime? expiraEn;
@@ -178,6 +205,18 @@ final class CuentaTelefonoYaVerificado extends CuentaFalla {
   const CuentaTelefonoYaVerificado();
 }
 
+/// `409 correo_en_uso` o `telefono_en_uso`: ese contacto es de otra cuenta
+/// del mismo tipo (el servidor no dice cuál).
+final class CuentaContactoEnUso extends CuentaFalla {
+  const CuentaContactoEnUso(this.canal);
+  final CanalCodigo canal;
+}
+
+/// `409 correo_ya_verificado`: ese correo ya es el verificado de la cuenta.
+final class CuentaCorreoYaVerificado extends CuentaFalla {
+  const CuentaCorreoYaVerificado();
+}
+
 /// `409 eliminacion_bloqueada`.
 final class CuentaEliminacionBloqueada extends CuentaFalla {
   const CuentaEliminacionBloqueada(this.motivos);
@@ -215,6 +254,24 @@ abstract interface class CuentaSeguridadRepositorio {
   /// `POST /api/cuenta/telefono/verificacion/confirmar`.
   Future<void> confirmarTelefono(String codigo);
 
+  /// `POST /api/cuenta/correo/verificacion`: código al [correo] que la cuenta
+  /// quiere agregar, cambiar o verificar.
+  Future<CodigoEnviado> pedirCodigoCorreo(String correo);
+
+  /// `POST /api/cuenta/correo/verificacion/confirmar`.
+  Future<void> confirmarCorreo({
+    required String correo,
+    required String codigo,
+  });
+
+  /// Envía el SMS de Firebase a [telefono] (E.164) para agregar, cambiar o
+  /// verificar el celular de la cuenta (ADR 0050).
+  Future<CodigoEnviado> enviarSmsCelular(String telefono);
+
+  /// Confirma [codigo] con Firebase y envía el ID token a
+  /// `POST /api/cuenta/telefono/verificacion/firebase`.
+  Future<void> confirmarCelular(String codigo);
+
   /// `GET /api/auth/sesion`: si el teléfono ya está verificado y cuándo
   /// caduca el token.
   Future<PerfilSeguridad> perfil();
@@ -229,11 +286,13 @@ abstract interface class CuentaSeguridadRepositorio {
   /// `GET /api/cuenta/eliminacion`.
   Future<ConsultaEliminacion> consultarEliminacion();
 
-  /// `POST /api/cuenta/eliminacion/codigo`.
+  /// `POST /api/cuenta/eliminacion/codigo`. Con `modo: firebase` el SMS lo
+  /// envía la app con Firebase al celular de la cuenta.
   Future<CodigoEnviado> pedirCodigoEliminacion(CanalCodigo canal);
 
   /// `POST /api/cuenta/eliminacion` con el [codigo] de
-  /// [pedirCodigoEliminacion]; las cuentas no tienen contraseña (ADR 0045).
+  /// [pedirCodigoEliminacion] (o, en `modo: firebase`, con el ID token que
+  /// Firebase da por ese código); las cuentas no tienen contraseña (ADR 0045).
   /// Si prospera, el servidor revoca todos los tokens: quien llama cierra la
   /// sesión local.
   Future<EliminacionCuenta> eliminarCuenta({required String codigo});
