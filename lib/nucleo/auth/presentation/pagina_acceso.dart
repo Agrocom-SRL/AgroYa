@@ -111,12 +111,17 @@ class PaginaAcceso extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Expanded(
-                  child: (desplazable || !tecladoAbierto)
-                      ? ArmazonCabeceraPlanaCampo(
-                          cabecera: marca,
-                          cuerpo: cuerpo,
-                        )
-                      : cuerpo,
+                  // La estructura no cambia con el teclado: si el cuerpo
+                  // cambiara de lugar en el árbol, Flutter lo volvería a
+                  // crear y el campo enfocado perdería el foco, con lo que el
+                  // teclado se cerraría apenas abierto. Solo la marca se
+                  // pliega.
+                  child: ArmazonCabeceraPlanaCampo(
+                    cabecera: (desplazable || !tecladoAbierto)
+                        ? marca
+                        : const SizedBox.shrink(),
+                    cuerpo: cuerpo,
+                  ),
                 ),
                 ?accion,
               ],
