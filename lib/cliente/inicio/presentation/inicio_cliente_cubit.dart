@@ -35,18 +35,29 @@ class InicioClienteCubit extends Cubit<InicioClienteEstado> {
   final _descartados = <String>{};
 
   void cargar() {
-    _suscripcion?.cancel();
+    _soltar();
     emit(const InicioClienteCargando());
     _suscribir();
   }
 
   /// Vuelve a pedir el resumen sin pasar por el esqueleto (deslizar para
   /// actualizar). Termina cuando llega el primer dato o el error.
-  Future<void> actualizar() async {
-    await _suscripcion?.cancel();
+  Future<void> actualizar() {
+    _soltar();
     final listo = Completer<void>();
     _suscribir(alPrimerEvento: listo.complete);
     return listo.future;
+  }
+
+  /// Suelta la suscripción anterior sin esperarla. El resumen es un
+  /// `async*` que, después del primer dato, queda dentro de un `await for`
+  /// esperando cambios: el `Future` de `cancel()` no termina hasta que llegue
+  /// otro evento, que puede no llegar nunca. Esperarlo dejaba colgado el
+  /// deslizar para actualizar (y el cierre del cubit).
+  void _soltar() {
+    final anterior = _suscripcion;
+    _suscripcion = null;
+    if (anterior != null) unawaited(anterior.cancel());
   }
 
   void _suscribir({void Function()? alPrimerEvento}) {
@@ -88,8 +99,8 @@ class InicioClienteCubit extends Cubit<InicioClienteEstado> {
   }
 
   @override
-  Future<void> close() async {
-    await _suscripcion?.cancel();
+  Future<void> close() {
+    _soltar();
     return super.close();
   }
 }
