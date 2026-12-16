@@ -44,7 +44,7 @@ class HojaVerificarTelefono extends StatelessWidget {
       create: (_) => FlujoCodigoCubit(
         canales: CanalCodigo.paraTelefono,
         pedir: repositorio.pedirCodigoTelefono,
-        confirmar: (codigo, _) async {
+        confirmar: (codigo) async {
           await repositorio.confirmarTelefono(codigo);
           return null;
         },

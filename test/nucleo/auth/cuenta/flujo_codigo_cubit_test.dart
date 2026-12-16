@@ -13,12 +13,12 @@ Future<void> _esperar(int pasos) =>
 void main() {
   FlujoCodigoCubit crear({
     Future<CodigoEnviado?> Function(CanalCodigo)? pedir,
-    Future<Object?> Function(String, String?)? confirmar,
+    Future<Object?> Function(String)? confirmar,
     List<CanalCodigo> canales = CanalCodigo.values,
     Duration espera = const Duration(seconds: 3),
   }) => FlujoCodigoCubit(
     pedir: pedir ?? (_) async => const CodigoEnviado(destino: '+591 ••••• 45'),
-    confirmar: confirmar ?? (_, _) async => 'ok',
+    confirmar: confirmar ?? (_) async => 'ok',
     canales: canales,
     esperaReenvio: espera,
     esperaPorDefectoEn429: const Duration(seconds: 2),
@@ -133,14 +133,14 @@ void main() {
   test('confirmar bien deja el resultado y termina', () async {
     String? recibido;
     final c = crear(
-      confirmar: (codigo, contrasena) async {
-        recibido = '$codigo/$contrasena';
+      confirmar: (codigo) async {
+        recibido = codigo;
         return 'rosa.c';
       },
     );
     await c.enviar(CanalCodigo.correo);
-    await c.confirmarCodigo(' 123456 ', contrasenaNueva: 'abcd');
-    expect(recibido, '123456/abcd');
+    await c.confirmarCodigo(' 123456 ');
+    expect(recibido, '123456');
     expect(c.state.etapa, EtapaCodigo.listo);
     expect(c.state.resultado, 'rosa.c');
     expect(c.state.reenvioEn, 0);
@@ -150,7 +150,7 @@ void main() {
   test('un código inválido deja la falla y permite reintentar', () async {
     var intentos = 0;
     final c = crear(
-      confirmar: (codigo, _) async {
+      confirmar: (codigo) async {
         intentos++;
         if (codigo != '000000') throw const CuentaCodigoInvalido();
         return null;
@@ -169,7 +169,7 @@ void main() {
   });
 
   test('sin conexión al confirmar conserva la etapa', () async {
-    final c = crear(confirmar: (_, _) async => throw const CuentaSinConexion());
+    final c = crear(confirmar: (_) async => throw const CuentaSinConexion());
     await c.enviar(CanalCodigo.sms);
     await c.confirmarCodigo('123456');
     expect(c.state.etapa, EtapaCodigo.escribirCodigo);

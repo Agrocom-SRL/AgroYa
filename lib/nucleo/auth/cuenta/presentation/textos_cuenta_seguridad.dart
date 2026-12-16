@@ -34,7 +34,6 @@ abstract final class TextosCuentaSeguridad {
   }) => switch (falla) {
     CuentaSinConexion() => l10n.cuentaFallaSinConexion,
     CuentaCodigoInvalido() => l10n.cuentaFallaCodigoInvalido,
-    CuentaContrasenaIncorrecta() => l10n.cuentaFallaContrasenaIncorrecta,
     CuentaSinDestino(:final canal) =>
       canal == CanalCodigo.correo
           ? l10n.cuentaFallaSinCorreo

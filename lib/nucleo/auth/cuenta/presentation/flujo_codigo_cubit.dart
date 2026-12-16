@@ -119,10 +119,8 @@ class FlujoCodigoCubit extends Cubit<FlujoCodigoEstado> {
   /// Pide el código por [canal]; devuelve a dónde fue, si el servidor lo dice.
   final Future<CodigoEnviado?> Function(CanalCodigo canal) pedir;
 
-  /// Confirma el código; [contrasenaNueva] solo viaja en los flujos que la
-  /// piden. Lo que devuelve queda en `resultado`.
-  final Future<Object?> Function(String codigo, String? contrasenaNueva)
-  confirmar;
+  /// Confirma el código. Lo que devuelve queda en `resultado`.
+  final Future<Object?> Function(String codigo) confirmar;
 
   /// Canales que este flujo ofrece.
   final List<CanalCodigo> canales;
@@ -190,11 +188,11 @@ class FlujoCodigoCubit extends Cubit<FlujoCodigoEstado> {
     emit(state.copiarCon(etapa: EtapaCodigo.elegirCanal, falla: () => null));
   }
 
-  Future<void> confirmarCodigo(String codigo, {String? contrasenaNueva}) async {
+  Future<void> confirmarCodigo(String codigo) async {
     if (state.ocupado) return;
     emit(state.copiarCon(confirmando: true, falla: () => null));
     try {
-      final resultado = await confirmar(codigo.trim(), contrasenaNueva);
+      final resultado = await confirmar(codigo.trim());
       if (isClosed) return;
       _reloj?.cancel();
       emit(

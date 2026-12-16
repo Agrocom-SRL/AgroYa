@@ -1,6 +1,5 @@
-/// Seguridad de la cuenta que comparten los dos flavors: recuperar el acceso,
-/// cambiar la contraseña, verificar el teléfono, renovar la sesión y eliminar
-/// la cuenta. Todo es en línea y lo decide el servidor (ADR 0046 y 0047 de
+/// Seguridad de la cuenta que comparten los dos flavors: verificar el
+/// teléfono, renovar la sesión y eliminar la cuenta. Todo es en línea y lo decide el servidor (ADR 0046 y 0047 de
 /// `agroya-web`); la app muestra, envía y explica.
 library;
 
@@ -190,11 +189,6 @@ final class CuentaCodigoInvalido extends CuentaFalla {
   const CuentaCodigoInvalido();
 }
 
-/// `422 contrasena_incorrecta` al eliminar con la contraseña.
-final class CuentaContrasenaIncorrecta extends CuentaFalla {
-  const CuentaContrasenaIncorrecta();
-}
-
 /// `422 sin_destino`: la cuenta no tiene teléfono o correo para ese canal.
 final class CuentaSinDestino extends CuentaFalla {
   const CuentaSinDestino(this.canal);
@@ -231,7 +225,7 @@ final class CuentaEliminacionBloqueada extends CuentaFalla {
   final List<ImpedimentoEliminacion> motivos;
 }
 
-/// `422` con errores por campo (`password_nueva` corta, por ejemplo).
+/// `422` con errores por campo (falta el `codigo`, por ejemplo).
 final class CuentaDatosInvalidos extends CuentaFalla {
   const CuentaDatosInvalidos({this.mensaje, this.porCampo = const {}});
   final String? mensaje;
@@ -251,32 +245,6 @@ final class CuentaEnEliminacion extends CuentaFalla {
 
 final class CuentaErrorDesconocido extends CuentaFalla {
   const CuentaErrorDesconocido();
-}
-
-/// Contraseña: mínimo 4 caracteres, máximo 100, sin reglas de composición
-/// (la misma validación que hace el servidor).
-abstract final class ReglasContrasena {
-  static const int largoMinimo = 4;
-  static const int largoMaximo = 100;
-
-  /// Mensaje junto al campo, o `null` si la contraseña es aceptable.
-  static String? validarNueva(String? valor) {
-    final v = valor ?? '';
-    if (v.isEmpty) return 'Crea una contraseña';
-    if (v.length < largoMinimo) {
-      return 'Usa al menos $largoMinimo caracteres';
-    }
-    if (v.length > largoMaximo) {
-      return 'Usa $largoMaximo caracteres como máximo';
-    }
-    return null;
-  }
-
-  /// Al iniciar sesión solo se exige que no esté vacía.
-  static String? validarIngreso(String? valor) {
-    if ((valor ?? '').isEmpty) return 'Escribe tu contraseña';
-    return null;
-  }
 }
 
 /// Operaciones de seguridad de la cuenta. Las pantallas solo conocen esta
@@ -320,13 +288,11 @@ abstract interface class CuentaSeguridadRepositorio {
   /// `POST /api/cuenta/eliminacion/codigo`.
   Future<CodigoEnviado> pedirCodigoEliminacion(CanalCodigo canal);
 
-  /// `POST /api/cuenta/eliminacion` con la contraseña **o** el código. Si
-  /// prospera, el servidor revoca todos los tokens: quien llama cierra la
+  /// `POST /api/cuenta/eliminacion` con el [codigo] de
+  /// [pedirCodigoEliminacion]; las cuentas no tienen contraseña (ADR 0045).
+  /// Si prospera, el servidor revoca todos los tokens: quien llama cierra la
   /// sesión local.
-  Future<EliminacionCuenta> eliminarCuenta({
-    String? contrasena,
-    String? codigo,
-  });
+  Future<EliminacionCuenta> eliminarCuenta({required String codigo});
 
   /// `POST /api/cuenta/eliminacion/cancelar`: «Conservar mi cuenta».
   Future<EliminacionCuenta> conservarCuenta();

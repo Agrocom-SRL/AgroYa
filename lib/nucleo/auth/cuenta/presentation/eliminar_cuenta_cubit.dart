@@ -74,35 +74,8 @@ class EliminarCuentaCubit extends Cubit<EliminarCuentaEstado> {
     }
   }
 
-  /// Confirma con la contraseña. Para confirmar con un código se usa un
-  /// `FlujoCodigoCubit` y, al terminar, [registrarSolicitud].
-  Future<void> eliminarConContrasena(String contrasena) async {
-    if (state.etapa == EtapaEliminar.enviando) return;
-    emit(state.copiarCon(etapa: EtapaEliminar.enviando, falla: () => null));
-    try {
-      final eliminacion = await _repositorio.eliminarCuenta(
-        contrasena: contrasena,
-      );
-      if (isClosed) return;
-      registrarSolicitud(eliminacion);
-    } on CuentaEliminacionBloqueada catch (e) {
-      if (isClosed) return;
-      // Algo cambió desde la última lectura: se muestran los motivos nuevos.
-      emit(
-        state.copiarCon(
-          etapa: EtapaEliminar.listo,
-          consulta: ConsultaEliminacion(impedimentos: e.motivos),
-          falla: () => e,
-        ),
-      );
-    } on CuentaFalla catch (e) {
-      if (!isClosed) {
-        emit(state.copiarCon(etapa: EtapaEliminar.listo, falla: () => e));
-      }
-    }
-  }
-
-  /// El flujo del código confirmó la eliminación.
+  /// El flujo del código (`FlujoCodigoCubit`) confirmó la eliminación: el
+  /// código es la única confirmación que acepta el servidor.
   void registrarSolicitud(EliminacionCuenta eliminacion) => emit(
     state.copiarCon(
       etapa: EtapaEliminar.solicitada,

@@ -7807,12 +7807,6 @@ abstract class AppLocalizations {
   /// **'El código no es válido o ya venció. Revisa los 6 dígitos o pide uno nuevo.'**
   String get cuentaFallaCodigoInvalido;
 
-  /// No description provided for @cuentaFallaContrasenaIncorrecta.
-  ///
-  /// In es, this message translates to:
-  /// **'Esa contraseña no es la de tu cuenta. Revísala o confirma con un código.'**
-  String get cuentaFallaContrasenaIncorrecta;
-
   /// No description provided for @cuentaFallaSinCorreo.
   ///
   /// In es, this message translates to:
@@ -8047,18 +8041,6 @@ abstract class AppLocalizations {
   /// **'El código tiene 6 dígitos'**
   String get cuentaCodigoTieneSeisDigitos;
 
-  /// No description provided for @cuentaContrasenaNuevaEtiqueta.
-  ///
-  /// In es, this message translates to:
-  /// **'Contraseña nueva'**
-  String get cuentaContrasenaNuevaEtiqueta;
-
-  /// No description provided for @cuentaContrasenaMinimo.
-  ///
-  /// In es, this message translates to:
-  /// **'Mínimo {cantidad} caracteres.'**
-  String cuentaContrasenaMinimo(int cantidad);
-
   /// No description provided for @cuentaCodigoReenviarEn.
   ///
   /// In es, this message translates to:
@@ -8275,30 +8257,6 @@ abstract class AppLocalizations {
   /// **'{texto}, en curso'**
   String cuentaBotonEnCurso(String texto);
 
-  /// No description provided for @cuentaEliminarConfirmaContrasenaTitulo.
-  ///
-  /// In es, this message translates to:
-  /// **'Confirma con tu contraseña'**
-  String get cuentaEliminarConfirmaContrasenaTitulo;
-
-  /// No description provided for @cuentaEliminarConfirmaContrasenaDetalle.
-  ///
-  /// In es, this message translates to:
-  /// **'Tu cuenta se cerrará en todos tus dispositivos y quedará en espera 7 días antes de borrarse.'**
-  String get cuentaEliminarConfirmaContrasenaDetalle;
-
-  /// No description provided for @cuentaContrasenaEtiqueta.
-  ///
-  /// In es, this message translates to:
-  /// **'Contraseña'**
-  String get cuentaContrasenaEtiqueta;
-
-  /// No description provided for @cuentaEliminarUsarCodigo.
-  ///
-  /// In es, this message translates to:
-  /// **'Olvidé mi contraseña: usar un código'**
-  String get cuentaEliminarUsarCodigo;
-
   /// No description provided for @cuentaEliminarConfirmaCodigoTitulo.
   ///
   /// In es, this message translates to:
@@ -8308,14 +8266,8 @@ abstract class AppLocalizations {
   /// No description provided for @cuentaEliminarConfirmaCodigoDetalle.
   ///
   /// In es, this message translates to:
-  /// **'Elige por dónde recibir un código de 6 dígitos. Con él confirmas que eres tú, sin la contraseña.'**
+  /// **'Elige por dónde recibir un código de 6 dígitos. Con él confirmas que eres tú. Tu cuenta se cerrará en todos tus dispositivos y quedará en espera 7 días antes de borrarse.'**
   String get cuentaEliminarConfirmaCodigoDetalle;
-
-  /// No description provided for @cuentaEliminarUsarContrasena.
-  ///
-  /// In es, this message translates to:
-  /// **'Usar mi contraseña'**
-  String get cuentaEliminarUsarContrasena;
 
   /// No description provided for @cuentaEliminarSolicitadaTitulo.
   ///

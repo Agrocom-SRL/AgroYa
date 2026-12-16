@@ -207,32 +207,25 @@ void main() {
       ]);
     });
 
-    test(
-      'con contraseña envía solo password; con código, solo codigo',
-      () async {
-        when(() => api.post(any(), data: any(named: 'data'))).thenAnswer(
-          (_) async => _ok({
-            'eliminacion': {
-              'estado': 'solicitada',
-              'solicitada_en': '2026-11-27T12:00:00Z',
-              'ejecutar_desde': '2026-12-04T12:00:00Z',
-              'cancelada_en': null,
-              'motivo_posposicion': null,
-            },
-          }, 202),
-        );
-        final e = await repo.eliminarCuenta(contrasena: 'abcd');
-        expect(e.estado, EstadoEliminacion.solicitada);
-        expect(e.ejecutarDesde, DateTime.utc(2026, 12, 4, 12));
-        await repo.eliminarCuenta(codigo: '123456');
-        verify(
-          () => api.post('/api/cuenta/eliminacion', data: {'password': 'abcd'}),
-        ).called(1);
-        verify(
-          () => api.post('/api/cuenta/eliminacion', data: {'codigo': '123456'}),
-        ).called(1);
-      },
-    );
+    test('envía solo el codigo, nunca password (ADR 0045)', () async {
+      when(() => api.post(any(), data: any(named: 'data'))).thenAnswer(
+        (_) async => _ok({
+          'eliminacion': {
+            'estado': 'solicitada',
+            'solicitada_en': '2026-11-27T12:00:00Z',
+            'ejecutar_desde': '2026-12-04T12:00:00Z',
+            'cancelada_en': null,
+            'motivo_posposicion': null,
+          },
+        }, 202),
+      );
+      final e = await repo.eliminarCuenta(codigo: ' 123456 ');
+      expect(e.estado, EstadoEliminacion.solicitada);
+      expect(e.ejecutarDesde, DateTime.utc(2026, 12, 4, 12));
+      verify(
+        () => api.post('/api/cuenta/eliminacion', data: {'codigo': '123456'}),
+      ).called(1);
+    });
 
     test('409 eliminacion_bloqueada trae los motivos', () {
       when(() => api.post(any(), data: any(named: 'data'))).thenThrow(
@@ -242,7 +235,7 @@ void main() {
         }),
       );
       expect(
-        repo.eliminarCuenta(contrasena: 'x'),
+        repo.eliminarCuenta(codigo: '123456'),
         throwsA(
           isA<CuentaEliminacionBloqueada>().having(
             (f) => f.motivos,
@@ -253,13 +246,13 @@ void main() {
       );
     });
 
-    test('422 contrasena_incorrecta', () {
+    test('422 codigo_invalido al eliminar', () {
       when(() => api.post(any(), data: any(named: 'data'))).thenThrow(
-        const ApiExcepcionServidor(422, {'codigo': 'contrasena_incorrecta'}),
+        const ApiExcepcionServidor(422, {'codigo': 'codigo_invalido'}),
       );
       expect(
-        repo.eliminarCuenta(contrasena: 'x'),
-        throwsA(isA<CuentaContrasenaIncorrecta>()),
+        repo.eliminarCuenta(codigo: '111111'),
+        throwsA(isA<CuentaCodigoInvalido>()),
       );
     });
 
@@ -289,17 +282,6 @@ void main() {
   });
 
   group('dominio', () {
-    test('ReglasContrasena: mínimo 4, máximo 100, sin composición', () {
-      expect(ReglasContrasena.validarNueva(''), isNotNull);
-      expect(ReglasContrasena.validarNueva('abc'), isNotNull);
-      expect(ReglasContrasena.validarNueva('abcd'), isNull);
-      expect(ReglasContrasena.validarNueva('1234'), isNull);
-      expect(ReglasContrasena.validarNueva('a' * 100), isNull);
-      expect(ReglasContrasena.validarNueva('a' * 101), isNotNull);
-      expect(ReglasContrasena.validarIngreso(''), isNotNull);
-      expect(ReglasContrasena.validarIngreso('x'), isNull);
-    });
-
     test('días restantes de la gracia', () {
       final e = EliminacionCuenta(
         estado: EstadoEliminacion.solicitada,
