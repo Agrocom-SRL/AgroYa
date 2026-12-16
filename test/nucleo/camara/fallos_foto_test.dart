@@ -11,8 +11,7 @@ import 'package:agroya/nucleo/camara/selector_imagen.dart';
 import 'package:agroya/nucleo/evidencias/compresor_adaptativo.dart';
 import 'package:agroya/nucleo/evidencias/compresor_evidencia.dart';
 import 'package:agroya/nucleo/legal/domain/legal.dart';
-import 'package:agroya/operador/acceso/domain/acceso_proveedor.dart'
-    hide MotivoFalloAcceso;
+import 'package:agroya/operador/acceso/domain/acceso_proveedor.dart';
 import 'package:agroya/operador/acceso/presentation/registro_cubit.dart';
 import 'package:agroya/operador/cuenta/data/cuenta_proveedor_demo.dart';
 import 'package:agroya/operador/cuenta/domain/cuenta_proveedor.dart';

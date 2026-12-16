@@ -11,9 +11,9 @@ import 'package:agroya/nucleo/legal/data/legal_red.dart';
 import 'package:agroya/operador/acceso/domain/acceso_proveedor.dart';
 import 'package:agroya/operador/cuenta/domain/cuenta_proveedor.dart';
 
-/// Acceso contra la API: `POST /api/auth/token` (usuario y contraseña, nunca
-/// correo), `GET /api/auth/sesion`, `POST /api/proveedores/registro` y
-/// `DELETE /api/auth/token`.
+/// Acceso contra la API, solo con el celular verificado por WhatsApp
+/// (ADR 0045): `POST /api/sesion/por-celular`, `GET /api/auth/sesion`,
+/// `POST /api/proveedores/registro-por-celular` y `DELETE /api/auth/token`.
 ///
 /// Un usuario con varios roles (un independiente es `operador` y `proveedor`)
 /// entra con el primero de [rolesPreferidos] que tenga: el flavor `operador`

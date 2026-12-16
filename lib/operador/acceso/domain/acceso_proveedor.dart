@@ -40,51 +40,6 @@ class SesionProveedor {
   int get hashCode => Object.hash(nombre, usuario, rol, enEliminacion);
 }
 
-enum MotivoFalloAcceso {
-  credencialesInvalidas,
-  sinConexion,
-  validacion,
-
-  /// La cuenta existe pero no es de este flavor.
-  cuentaAjena,
-  desconocido,
-
-  /// `409 cuenta_ya_registrada`: ese teléfono o documento ya tiene cuenta.
-  cuentaYaRegistrada,
-
-  /// `429`: demasiados intentos; ver `AccesoProveedorExcepcion.esperaSegundos`.
-  demasiadosIntentos,
-
-  /// `422 token_de_verificacion_invalido` o `verificacion_de_telefono_requerida`:
-  /// hay que verificar el celular de nuevo (ADR 0071).
-  verificacionDeTelefono,
-}
-
-class AccesoProveedorExcepcion implements Exception {
-  const AccesoProveedorExcepcion(
-    this.motivo, {
-    this.mensaje,
-    this.porCampo = const {},
-    this.esperaSegundos,
-    this.tipoCuenta,
-  });
-
-  final MotivoFalloAcceso motivo;
-  final String? mensaje;
-
-  /// `Retry-After` de un `429`, en segundos.
-  final int? esperaSegundos;
-
-  /// `tipo_cuenta` de un `409 cuenta_ya_registrada` (`cliente`, `proveedor`).
-  final String? tipoCuenta;
-
-  /// Errores `422` por campo de la API (`username`, `telefono`...).
-  final Map<String, String> porCampo;
-
-  @override
-  String toString() => 'AccesoProveedorExcepcion(${motivo.name})';
-}
-
 /// Datos del registro con celular verificado (ADR 0045): el servidor saca el
 /// teléfono del [token]; no hay usuario, contraseña ni correo en este paso.
 /// El tipo de proveedor no se envía: el servidor usa `independiente`.
