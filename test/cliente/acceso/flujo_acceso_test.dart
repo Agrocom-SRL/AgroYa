@@ -136,7 +136,7 @@ void main() {
         find.text('¿Deseas continuar con el registro de Ana Roca?'),
         findsOneWidget,
       );
-      expect(find.text('Ingresa con tu celular'), findsNothing);
+      expect(find.text('Ingresa con tu celular o correo'), findsNothing);
     });
 
     testWidgets('Continuar va al celular guardado', (tester) async {
@@ -170,7 +170,7 @@ void main() {
       await abrirConPrerregistro(tester);
       await tester.tap(find.byKey(const Key('retomar-registro-no-soy-yo')));
       await tester.pumpAndSettle();
-      expect(find.text('Ingresa con tu celular'), findsOneWidget);
+      expect(find.text('Ingresa con tu celular o correo'), findsOneWidget);
       expect(await const PrerregistroStore().leer(), isNull);
     });
   });
@@ -179,7 +179,7 @@ void main() {
     prepararTelefono(tester);
     await _abrir(tester);
     await _saltarPresentacion(tester);
-    expect(find.text('Ingresa con tu celular'), findsOneWidget);
+    expect(find.text('Ingresa con tu celular o correo'), findsOneWidget);
     expect(find.byKey(const Key('retomar-registro-continuar')), findsNothing);
   });
 
@@ -189,7 +189,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('onboarding-tengo-cuenta')));
     await tester.pumpAndSettle();
-    expect(find.text('Ingresa con tu celular'), findsOneWidget);
+    expect(find.text('Ingresa con tu celular o correo'), findsOneWidget);
     // Ya no hay ingreso con usuario y contraseña (ADR 0045, etapa 3).
     expect(find.bySemanticsLabel('Contraseña'), findsNothing);
   });
@@ -229,7 +229,7 @@ void main() {
     // Volver regresa a la entrada sin apilar rutas.
     await tester.tap(find.byKey(const Key('acceso-volver')));
     await tester.pumpAndSettle();
-    expect(find.text('Ingresa con tu celular'), findsOneWidget);
+    expect(find.text('Ingresa con tu celular o correo'), findsOneWidget);
     await tester.tap(find.byKey(const Key('entrada-crear-cuenta')));
     await tester.pumpAndSettle();
 
@@ -273,7 +273,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('perfil-confirmar-salida')));
     await tester.pumpAndSettle();
-    expect(find.text('Ingresa con tu celular'), findsOneWidget);
+    expect(find.text('Ingresa con tu celular o correo'), findsOneWidget);
     expect(find.byType(BarraInferiorCampo), findsNothing);
   });
 
@@ -291,7 +291,7 @@ void main() {
     // Sin sesión, la portada compartida con el operador (ADR 0047).
     await tester.tap(find.byKey(const Key('portada-cliente-entrar')));
     await tester.pumpAndSettle();
-    expect(find.text('Ingresa con tu celular'), findsOneWidget);
+    expect(find.text('Ingresa con tu celular o correo'), findsOneWidget);
 
     // Como en el operador, «atrás» desde la entrada vuelve a la portada.
     await tester.tap(find.byTooltip('Atrás').first);
@@ -306,7 +306,7 @@ void main() {
       prepararIpad(tester);
       await _abrir(tester);
       await _saltarPresentacion(tester);
-      expect(find.text('Ingresa con tu celular'), findsOneWidget);
+      expect(find.text('Ingresa con tu celular o correo'), findsOneWidget);
       expect(find.byType(EncabezadoDeMarca), findsOneWidget);
       final ancho = tester
           .getSize(find.byKey(const Key('paso-celular-telefono')))

@@ -148,7 +148,7 @@ class _CodigoCelularVistaState extends State<CodigoCelularVista> {
                 textInputAction: TextInputAction.done,
                 autofillHints: const [AutofillHints.oneTimeCode],
                 inputFormatters: [
-                  FilteringTextInputFormatter.digitsOnly,
+                  const FormatoCodigoPegado(),
                   LengthLimitingTextInputFormatter(
                     CodigoCelularCubit.longitudCodigo,
                   ),
@@ -254,7 +254,11 @@ class _CodigoCelularVistaState extends State<CodigoCelularVista> {
         return _conReintento(
           context,
           cubit,
-          l10n.codigoCelularCanalNoDisponible,
+          // Al celular, el SMS aún no sale (modo Firebase, ADR 0049): se
+          // ofrece recibir el código por correo.
+          esCorreoDestino(widget.telefono)
+              ? l10n.codigoCelularCanalNoDisponible
+              : l10n.codigoCelularSmsNoDisponible,
           TonoAviso.alerta,
           icono: Icons.chat_outlined,
         );
@@ -373,6 +377,35 @@ class _Progreso extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Deja solo los dígitos del código. Si se pega un texto completo (el SMS o el
+/// correo: «Tu código de AgroYa es 123 456»), toma el primer grupo de 6
+/// dígitos, aunque venga separado por un espacio o un guion (ADR 0049).
+class FormatoCodigoPegado extends TextInputFormatter {
+  const FormatoCodigoPegado();
+
+  static final _grupo = RegExp(r'(?<!\d)\d{3}[\s\-]?\d{3}(?!\d)');
+
+  /// El código que contiene [texto], o sus dígitos si no hay un grupo de 6.
+  static String extraer(String texto) {
+    final m = _grupo.firstMatch(texto);
+    if (m != null) return m.group(0)!.replaceAll(RegExp(r'\D'), '');
+    return texto.replaceAll(RegExp(r'\D'), '');
+  }
+
+  @override
+  TextEditingValue formatEditUpdate(
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) {
+    final digitos = extraer(newValue.text);
+    if (digitos == newValue.text) return newValue;
+    return TextEditingValue(
+      text: digitos,
+      selection: TextSelection.collapsed(offset: digitos.length),
     );
   }
 }

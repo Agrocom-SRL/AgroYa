@@ -1,4 +1,4 @@
-// Vistas «¿Cómo te llamas?» y «¿Cuál es tu celular?» del registro por celular
+// Vistas «¿Cómo te llamas?» y «¿Dónde te enviamos el código?» del registro por celular o correo
 // (T08, ADR 0045): validación local, normalización, estados, semántica y
 // goldens en claro y oscuro.
 //
@@ -351,6 +351,29 @@ void main() {
       expect(envios, ['+59171234567', '+541123456789']);
     });
 
+    test('normaliza el correo (ADR 0049)', () {
+      expect(normalizarCorreoAcceso(' ana@example.com '), 'ana@example.com');
+      expect(normalizarCorreoAcceso('ana@example'), isNull);
+      expect(normalizarCorreoAcceso('ana example.com'), isNull);
+      expect(normalizarCorreoAcceso(''), isNull);
+    });
+
+    testWidgets('«Correo» cambia el campo y entrega el correo (ADR 0049)', (
+      tester,
+    ) async {
+      final envios = <String>[];
+      await _montar(tester, PasoCelularVista(alEnviar: envios.add));
+      await _tocar(tester, 'paso-celular-destino-correo');
+      expect(find.byKey(const Key('paso-celular-telefono')), findsNothing);
+      await _escribir(tester, 'paso-celular-correo', 'ana@');
+      expect(_activo(tester, 'paso-celular-enviar'), isFalse);
+      await _escribir(tester, 'paso-celular-correo', ' ana@example.com ');
+      await _tocar(tester, 'paso-celular-enviar');
+      expect(envios, ['ana@example.com']);
+      await _tocar(tester, 'paso-celular-destino-celular');
+      expect(find.byKey(const Key('paso-celular-telefono')), findsOneWidget);
+    });
+
     testWidgets('muestra el prefijo +591 y el valor inicial', (tester) async {
       await _montar(
         tester,
@@ -419,8 +442,11 @@ void main() {
       final h = tester.ensureSemantics();
       await _montar(tester, PasoCelularVista(alEnviar: (_) {}));
       expect(
-        tester.getSemantics(find.text('¿Cuál es tu celular?')),
-        matchesSemantics(isHeader: true, label: '¿Cuál es tu celular?'),
+        tester.getSemantics(find.text('¿Dónde te enviamos el código?')),
+        matchesSemantics(
+          isHeader: true,
+          label: '¿Dónde te enviamos el código?',
+        ),
       );
       expect(find.bySemanticsLabel(RegExp('^Celular')), findsWidgets);
       h.dispose();

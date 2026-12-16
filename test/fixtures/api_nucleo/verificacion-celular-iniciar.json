@@ -1,6 +1,6 @@
 {
     "operationId": "iniciarVerificacionDeCelular",
-    "descripcion": "Código enviado por WhatsApp (siempre igual).",
+    "descripcion": "Código enviado por SMS (siempre igual).",
     "peticion": {
         "metodo": "POST",
         "ruta": "/api/verificacion-celular/iniciar",

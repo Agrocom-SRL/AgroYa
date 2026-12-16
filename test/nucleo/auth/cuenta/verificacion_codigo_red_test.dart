@@ -88,6 +88,33 @@ void main() {
       expect(r.reenviarEn.toUtc(), DateTime.utc(2026, 12, 14, 15, 0, 30));
     });
 
+    test('un correo viaja como `correo`, sin `telefono` (ADR 0049)', () async {
+      final ejemplo = _ejemplo('iniciar-correo');
+      respondeIniciar(_respuesta('iniciar-correo')['cuerpo']);
+      final r = await repo.iniciar(
+        telefono: ' ana@example.com ',
+        app: AppCuenta.cliente,
+      );
+      verify(
+        () => api.post(
+          '/api/verificacion-celular/iniciar',
+          data: (ejemplo['peticion'] as Map)['cuerpo'],
+        ),
+      ).called(1);
+      expect(r.verificacionId, '9d1c2b7e-4a55-4f0e-8a31-5b6c7d8e9f02');
+    });
+
+    test(
+      '`modo: firebase` sin `verificacion_id` es canal no disponible',
+      () async {
+        respondeIniciar(_respuesta('iniciar-firebase')['cuerpo']);
+        await expectLater(
+          repo.iniciar(telefono: '+591 70012345', app: AppCuenta.cliente),
+          throwsA(isA<VerificacionCanalNoDisponible>()),
+        );
+      },
+    );
+
     test('el operador envía `proveedor`, nunca `operador`', () async {
       respondeIniciar(_respuesta('iniciar')['cuerpo']);
       await repo.iniciar(telefono: '70012345', app: AppCuenta.proveedor);

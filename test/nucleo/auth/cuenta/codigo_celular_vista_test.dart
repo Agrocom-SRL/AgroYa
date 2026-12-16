@@ -9,6 +9,7 @@ import 'dart:async';
 import 'dart:io' show Platform;
 
 import 'package:agroya/l10n/app_localizations.dart';
+import 'package:agroya/l10n/app_localizations_es.dart';
 import 'package:agroya/nucleo/auth/cuenta/data/verificacion_codigo_demo.dart';
 import 'package:agroya/nucleo/auth/cuenta/domain/verificacion_codigo.dart';
 import 'package:agroya/nucleo/auth/cuenta/presentation/codigo_celular_cubit.dart';
@@ -249,6 +250,20 @@ void main() {
     await montar(tester, c2);
     expect(boton().onPressed, isNotNull);
     expect(find.byKey(const Key('cuenta-reenvio')), findsNothing);
+  });
+
+  prueba('SMS no disponible al celular ofrece usar el correo (ADR 0049)', (
+    tester,
+  ) async {
+    await montar(
+      tester,
+      crear(VerificacionCodigoDemo(ahora: _ahora)..canalCaido = true),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      find.text(AppLocalizationsEs().codigoCelularSmsNoDisponible),
+      findsOneWidget,
+    );
   });
 
   group('cada falla ofrece «Reintentar»', () {

@@ -4,8 +4,8 @@ import '../../../api/api_client.dart';
 import '../../../api/api_excepcion.dart';
 import '../domain/verificacion_codigo.dart';
 
-/// Verificación del celular por código contra la API
-/// (`/api/verificacion-celular/*`, ADR 0045). Son llamadas públicas y en
+/// Verificación del celular o del correo por código contra la API
+/// (`/api/verificacion-celular/*`, ADR 0045 y 0049). Son llamadas públicas y en
 /// línea: no exigen sesión y no se encolan nada (ADR 0016).
 ///
 /// El código y el token de verificación solo viajan en el cuerpo: no se
@@ -26,10 +26,21 @@ class VerificacionCodigoRed implements VerificacionCodigoRepositorio {
     final c = await _llamar(
       () => _api.post(
         '/api/verificacion-celular/iniciar',
-        // El servidor llama `proveedor` a la app del operador.
-        data: {'telefono': telefono.trim(), 'app': app.codigo},
+        // El servidor llama `proveedor` a la app del operador. El destino es
+        // un celular (el código va por SMS) o un correo (ADR 0049); el canal
+        // lo deduce el servidor del destino.
+        data: {
+          if (esCorreoDestino(telefono))
+            'correo': telefono.trim()
+          else
+            'telefono': telefono.trim(),
+          'app': app.codigo,
+        },
       ),
     );
+    // `modo: firebase` (SMS): el código lo enviará Firebase desde la app, que
+    // llega en otro cambio; hasta entonces es como un canal no disponible.
+    if (c['modo'] == 'firebase') throw const VerificacionCanalNoDisponible();
     final id = c['verificacion_id'];
     final expira = _fecha(c['expira_en']);
     final reenviar = _fecha(c['reenviar_en']);

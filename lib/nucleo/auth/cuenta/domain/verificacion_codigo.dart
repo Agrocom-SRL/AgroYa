@@ -8,6 +8,10 @@ import 'cuenta_seguridad.dart' show AppCuenta;
 
 export 'cuenta_seguridad.dart' show AppCuenta;
 
+/// `true` si el destino del código es un correo y no un celular (ADR 0049).
+/// Solo distingue la forma: la validez la decide el servidor.
+bool esCorreoDestino(String destino) => destino.contains('@');
+
 /// El servidor envió el código. Las fechas las fija el servidor.
 class VerificacionIniciada {
   const VerificacionIniciada({
@@ -77,6 +81,9 @@ final class VerificacionErrorDesconocido extends VerificacionCodigoFalla {
 
 /// Contrato de la verificación del celular. Todas lanzan una
 /// [VerificacionCodigoFalla].
+///
+/// `telefono` es el destino del código: un celular normalizado o un correo
+/// (ver [esCorreoDestino]); el servidor envía por SMS o por correo.
 abstract interface class VerificacionCodigoRepositorio {
   Future<VerificacionIniciada> iniciar({
     required String telefono,

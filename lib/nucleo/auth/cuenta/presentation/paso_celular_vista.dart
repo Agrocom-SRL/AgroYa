@@ -27,6 +27,17 @@ String? normalizarCelularRegistro(String crudo) {
   return null;
 }
 
+/// Normaliza un correo escrito en el paso de acceso, o devuelve `null` si la
+/// forma no es válida. Solo revisa la forma: la regla final la da el servidor.
+String? normalizarCorreoAcceso(String crudo) {
+  final limpio = crudo.trim();
+  if (RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(limpio)) return limpio;
+  return null;
+}
+
+/// Por dónde recibe la persona el código (ADR 0049).
+enum DestinoAcceso { celular, correo }
+
 /// Agrupa un celular de Bolivia como `7xx xx xxx` mientras se escribe: solo
 /// dígitos y hasta 8. Si empieza con `+` (otro país) deja escribir libre
 /// dígitos, espacios y guiones. El valor que se envía lo limpia
@@ -86,9 +97,10 @@ class FormatoCelularBolivia extends TextInputFormatter {
   }
 }
 
-/// Cuerpo del paso «¿Cuál es tu celular?» del registro por celular (ADR 0045).
-/// Compartido por las dos apps; no llama a la red: entrega el teléfono
-/// normalizado en [alEnviar] y muestra lo que le pasen ([enviando],
+/// Cuerpo del paso «¿Cuál es tu celular?» del registro y la entrada (ADR 0045
+/// y 0049). La persona elige «Celular» o «Correo»: ahí le llega el código.
+/// Compartido por las dos apps; no llama a la red: entrega el teléfono o el
+/// correo normalizado en [alEnviar] y muestra lo que le pasen ([enviando],
 /// [errorDelServidor], [yaTieneCuenta]). El teléfono no se escribe en logs.
 class PasoCelularVista extends StatefulWidget {
   const PasoCelularVista({
@@ -107,7 +119,8 @@ class PasoCelularVista extends StatefulWidget {
     super.key,
   });
 
-  /// Recibe el teléfono con `+` y código de país, sin espacios ni guiones.
+  /// Recibe el teléfono con `+` y código de país, sin espacios ni guiones, o
+  /// el correo sin espacios (ver `esCorreoDestino`).
   final ValueChanged<String> alEnviar;
 
   /// Vuelve al paso del nombre; sin él no se muestra la acción.
@@ -142,8 +155,16 @@ class PasoCelularVista extends StatefulWidget {
 }
 
 class _PasoCelularVistaState extends State<PasoCelularVista> {
+  late DestinoAcceso _destino = widget.telefonoInicial.contains('@')
+      ? DestinoAcceso.correo
+      : DestinoAcceso.celular;
   late final _telefono = TextEditingController(
-    text: FormatoCelularBolivia.formatear(widget.telefonoInicial),
+    text: _destino == DestinoAcceso.celular
+        ? FormatoCelularBolivia.formatear(widget.telefonoInicial)
+        : '',
+  );
+  late final _correo = TextEditingController(
+    text: _destino == DestinoAcceso.correo ? widget.telefonoInicial : '',
   );
   bool _intentado = false;
   String? _ultimoAnunciado;
@@ -163,15 +184,33 @@ class _PasoCelularVistaState extends State<PasoCelularVista> {
   @override
   void dispose() {
     _telefono.dispose();
+    _correo.dispose();
     super.dispose();
   }
 
+  bool get _esCorreo => _destino == DestinoAcceso.correo;
+
+  String? get _normalizado => _esCorreo
+      ? normalizarCorreoAcceso(_correo.text)
+      : normalizarCelularRegistro(_telefono.text);
+
   String? _errorLocal(AppLocalizations l10n) {
-    if (_telefono.text.trim().isEmpty) return l10n.registroCelularVacio;
-    if (normalizarCelularRegistro(_telefono.text) == null) {
-      return l10n.registroCelularNoValido;
+    if (_esCorreo) {
+      if (_correo.text.trim().isEmpty) return l10n.accesoCorreoVacio;
+      if (_normalizado == null) return l10n.accesoCorreoNoValido;
+      return null;
     }
+    if (_telefono.text.trim().isEmpty) return l10n.registroCelularVacio;
+    if (_normalizado == null) return l10n.registroCelularNoValido;
     return null;
+  }
+
+  void _elegir(DestinoAcceso destino) {
+    if (widget.enviando || destino == _destino) return;
+    setState(() {
+      _destino = destino;
+      _intentado = false;
+    });
   }
 
   void _enviar() {
@@ -179,7 +218,7 @@ class _PasoCelularVistaState extends State<PasoCelularVista> {
     final l10n = AppLocalizations.of(context);
     setState(() => _intentado = true);
     if (_errorLocal(l10n) != null) return;
-    widget.alEnviar(normalizarCelularRegistro(_telefono.text)!);
+    widget.alEnviar(_normalizado!);
   }
 
   @override
@@ -216,23 +255,65 @@ class _PasoCelularVistaState extends State<PasoCelularVista> {
             widget.apoyo ?? l10n.registroCelularApoyo,
             style: texto.bodyLarge?.copyWith(color: paleta.textoSecundario),
           ),
-          const SizedBox(height: EspaciadoCampo.xl),
-          CampoFormularioMarketplace(
-            key: const Key('paso-celular-telefono'),
-            etiqueta: l10n.registroCelularEtiqueta,
-            prefijo: l10n.registroCelularPrefijo,
-            prefijoChip: true,
-            controller: _telefono,
-            ayuda: l10n.registroCelularAyuda,
-            keyboardType: TextInputType.phone,
-            textInputAction: TextInputAction.done,
-            autofillHints: const [AutofillHints.telephoneNumber],
-            inputFormatters: const [FormatoCelularBolivia()],
-            enabled: !widget.enviando,
-            onChanged: (_) => setState(() {}),
-            onFieldSubmitted: (_) => _enviar(),
-            errorServidor: error,
+          const SizedBox(height: EspaciadoCampo.l),
+          Semantics(
+            container: true,
+            label: l10n.accesoDestinoSemantica,
+            child: Wrap(
+              spacing: EspaciadoCampo.s,
+              children: [
+                for (final d in DestinoAcceso.values)
+                  ChoiceChip(
+                    key: Key('paso-celular-destino-${d.name}'),
+                    label: Text(switch (d) {
+                      DestinoAcceso.celular => l10n.accesoDestinoCelular,
+                      DestinoAcceso.correo => l10n.accesoDestinoCorreo,
+                    }),
+                    avatar: Icon(switch (d) {
+                      DestinoAcceso.celular => Icons.smartphone_outlined,
+                      DestinoAcceso.correo => Icons.mail_outline,
+                    }),
+                    showCheckmark: false,
+                    materialTapTargetSize: MaterialTapTargetSize.padded,
+                    selected: _destino == d,
+                    onSelected: widget.enviando ? null : (_) => _elegir(d),
+                  ),
+              ],
+            ),
           ),
+          const SizedBox(height: EspaciadoCampo.l),
+          if (_esCorreo)
+            CampoFormularioMarketplace(
+              key: const Key('paso-celular-correo'),
+              etiqueta: l10n.accesoCorreoEtiqueta,
+              icono: Icons.mail_outline,
+              controller: _correo,
+              ayuda: l10n.accesoCorreoAyuda,
+              keyboardType: TextInputType.emailAddress,
+              textInputAction: TextInputAction.done,
+              autofillHints: const [AutofillHints.email],
+              enabled: !widget.enviando,
+              onChanged: (_) => setState(() {}),
+              onFieldSubmitted: (_) => _enviar(),
+              errorServidor: error,
+            )
+          else
+            CampoFormularioMarketplace(
+              key: const Key('paso-celular-telefono'),
+              etiqueta: l10n.registroCelularEtiqueta,
+              prefijo: l10n.registroCelularPrefijo,
+              prefijoChip: true,
+              controller: _telefono,
+              ayuda: l10n.registroCelularAyuda,
+              keyboardType: TextInputType.phone,
+              textInputAction: TextInputAction.done,
+              autofillHints: const [AutofillHints.telephoneNumber],
+              inputFormatters: const [FormatoCelularBolivia()],
+              enabled: !widget.enviando,
+              onChanged: (_) => setState(() {}),
+              onFieldSubmitted: (_) => _enviar(),
+              errorServidor: error,
+            ),
           if (widget.yaTieneCuenta) ...[
             const SizedBox(height: EspaciadoCampo.m),
             Semantics(
@@ -292,10 +373,8 @@ class _PasoCelularVistaState extends State<PasoCelularVista> {
             texto: l10n.registroCelularEnviarCodigo,
             alto: alto,
             enviando: widget.enviando,
-            // Solo con un número válido: el botón no invita a un error.
-            onPressed: normalizarCelularRegistro(_telefono.text) == null
-                ? null
-                : _enviar,
+            // Solo con un dato válido: el botón no invita a un error.
+            onPressed: _normalizado == null ? null : _enviar,
           ),
           if (widget.despuesDelBoton != null) ...[
             const SizedBox(height: EspaciadoCampo.s),

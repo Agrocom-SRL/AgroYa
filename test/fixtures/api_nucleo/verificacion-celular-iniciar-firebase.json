@@ -1,0 +1,14 @@
+{
+    "operationId": "iniciarVerificacionDeCelular",
+    "descripcion": "Con un celular el SMS lo envía Firebase desde la app: el servidor responde solo el modo, sin verificacion_id.",
+    "peticion": {
+        "metodo": "POST",
+        "ruta": "/api/verificacion-celular/iniciar",
+        "autenticada": false,
+        "cuerpo": { "telefono": "+591 70012345", "app": "cliente" }
+    },
+    "respuesta": {
+        "estado": 202,
+        "cuerpo": { "modo": "firebase" }
+    }
+}

@@ -2710,10 +2710,31 @@
   "registroCelularDemasiadoLargo": "Es muy largo. Usa {maximo} caracteres o menos.",
   "@registroCelularDemasiadoLargo": {"description": "Error bajo el campo de nombre o apellido que pasa el máximo de 80 caracteres.", "placeholders": {"maximo": {"type": "int"}}},
 
-  "registroCelularTitulo": "¿Cuál es tu celular?",
+  "accesoDestinoSemantica": "Dónde recibir el código",
+  "@accesoDestinoSemantica": {"description": "Etiqueta accesible del selector Celular o Correo del acceso (ADR 0049)."},
+
+  "accesoDestinoCelular": "Celular",
+  "@accesoDestinoCelular": {"description": "Opción del selector: el código llega por SMS al celular."},
+
+  "accesoDestinoCorreo": "Correo",
+  "@accesoDestinoCorreo": {"description": "Opción del selector: el código llega al correo."},
+
+  "accesoCorreoEtiqueta": "Correo",
+  "@accesoCorreoEtiqueta": {"description": "Etiqueta del campo de correo del acceso."},
+
+  "accesoCorreoAyuda": "Te llegará un correo con el código.",
+  "@accesoCorreoAyuda": {"description": "Ayuda bajo el campo de correo del acceso."},
+
+  "accesoCorreoVacio": "Escribe tu correo.",
+  "@accesoCorreoVacio": {"description": "Error bajo el campo de correo cuando está vacío."},
+
+  "accesoCorreoNoValido": "Revisa el correo: debe tener la forma nombre@dominio.com.",
+  "@accesoCorreoNoValido": {"description": "Error bajo el campo de correo cuando la forma no es válida."},
+
+  "registroCelularTitulo": "¿Dónde te enviamos el código?",
   "@registroCelularTitulo": {"description": "Título de la pantalla 2 del registro (celular)."},
 
-  "registroCelularApoyo": "Te enviaremos un código.",
+  "registroCelularApoyo": "Elige tu celular o tu correo. Te enviaremos un código.",
   "@registroCelularApoyo": {"description": "Texto de apoyo de la pantalla del celular."},
 
   "registroCelularEtiqueta": "Celular",
@@ -2734,7 +2755,7 @@
   "registroCelularEnviarCodigo": "Enviar código",
   "@registroCelularEnviarCodigo": {"description": "Botón principal de la pantalla del celular: pide el envío del código."},
 
-  "codigoCelularApoyo": "Te enviamos un código de 6 dígitos al {telefono}.",
+  "codigoCelularApoyo": "Te enviamos un código de 6 dígitos a {telefono}.",
   "@codigoCelularApoyo": {"description": "Texto de apoyo de «Escribe el código»; el número va como placeholder.", "placeholders": {"telefono": {"type": "String"}}},
 
   "codigoCelularCampoSemantica": "Código de 6 dígitos",
@@ -2761,6 +2782,9 @@
   "codigoCelularDemasiadosSegundos": "Demasiados intentos. Podrás volver a intentarlo en {segundos, plural, =1{1 segundo} other{{segundos} segundos}}.",
   "@codigoCelularDemasiadosSegundos": {"description": "Error 429 cuando la espera se expresa en segundos (Retry-After).", "placeholders": {"segundos": {"type": "int"}}},
 
+  "codigoCelularSmsNoDisponible": "Por ahora no podemos enviar el código por SMS. Vuelve atrás y elige «Correo» para recibirlo en tu correo.",
+  "@codigoCelularSmsNoDisponible": {"description": "El SMS aún no está disponible (modo firebase o 503): ofrece usar el correo."},
+
   "codigoCelularCanalNoDisponible": "No pudimos enviar el código por ahora; no es un problema de tu cuenta.",
   "@codigoCelularCanalNoDisponible": {"description": "Error 503 canal_no_disponible. Va con «Reintentar» y, si el servidor ofrece otro canal, esa opción."},
 
@@ -2771,10 +2795,10 @@
   "registroCelularTokenInvalido": "Tu verificación venció. Verifica tu celular otra vez para crear tu cuenta.",
   "@registroCelularTokenInvalido": {"description": "Aviso bajo el campo de celular cuando el servidor pide verificar el celular de nuevo antes de crear la cuenta."},
 
-  "entradaCelularTitulo": "Ingresa con tu celular",
+  "entradaCelularTitulo": "Ingresa con tu celular o correo",
   "@entradaCelularTitulo": {"description": "Título de la entrada del cliente: solo pide el celular (ADR 0045, etapa 3)."},
 
-  "entradaCelularApoyo": "Te enviaremos un código para confirmar que el número es tuyo.",
+  "entradaCelularApoyo": "Te enviaremos un código para confirmar que es tuyo.",
   "@entradaCelularApoyo": {"description": "Texto de apoyo de la entrada por celular."},
 
   "entradaCelularCrearCuenta": "¿No tienes cuenta? Crear cuenta",
