@@ -8651,10 +8651,34 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get registroCelularTitulo => '¿Cuál es tu celular?';
+  String get accesoDestinoSemantica => 'Dónde recibir el código';
 
   @override
-  String get registroCelularApoyo => 'Te enviaremos un código.';
+  String get accesoDestinoCelular => 'Celular';
+
+  @override
+  String get accesoDestinoCorreo => 'Correo';
+
+  @override
+  String get accesoCorreoEtiqueta => 'Correo';
+
+  @override
+  String get accesoCorreoAyuda =>
+      'Te llegará un correo con el código y un botón para copiarlo.';
+
+  @override
+  String get accesoCorreoVacio => 'Escribe tu correo.';
+
+  @override
+  String get accesoCorreoNoValido =>
+      'Revisa el correo: debe tener la forma nombre@dominio.com.';
+
+  @override
+  String get registroCelularTitulo => '¿Dónde te enviamos el código?';
+
+  @override
+  String get registroCelularApoyo =>
+      'Elige tu celular o tu correo. Te enviaremos un código.';
 
   @override
   String get registroCelularEtiqueta => 'Celular';
@@ -8678,7 +8702,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String codigoCelularApoyo(String telefono) {
-    return 'Te enviamos un código de 6 dígitos al $telefono.';
+    return 'Te enviamos un código de 6 dígitos a $telefono.';
   }
 
   @override
@@ -8730,6 +8754,10 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get codigoCelularSmsNoDisponible =>
+      'Por ahora no podemos enviar el código por SMS. Vuelve atrás y elige «Correo» para recibirlo en tu correo.';
+
+  @override
   String get codigoCelularCanalNoDisponible =>
       'No pudimos enviar el código por ahora; no es un problema de tu cuenta.';
 
@@ -8743,11 +8771,11 @@ class AppLocalizationsEs extends AppLocalizations {
       'Tu verificación venció. Verifica tu celular otra vez para crear tu cuenta.';
 
   @override
-  String get entradaCelularTitulo => 'Ingresa con tu celular';
+  String get entradaCelularTitulo => 'Ingresa con tu celular o correo';
 
   @override
   String get entradaCelularApoyo =>
-      'Te enviaremos un código para confirmar que el número es tuyo.';
+      'Te enviaremos un código para confirmar que es tuyo.';
 
   @override
   String get entradaCelularCrearCuenta => '¿No tienes cuenta? Crear cuenta';

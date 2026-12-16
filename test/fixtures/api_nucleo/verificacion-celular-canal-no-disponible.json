@@ -1,6 +1,6 @@
 {
     "operationId": "iniciarVerificacionDeCelular",
-    "descripcion": "El envío por WhatsApp no está disponible.",
+    "descripcion": "El envío por SMS no está disponible.",
     "peticion": {
         "metodo": "POST",
         "ruta": "/api/verificacion-celular/iniciar",
@@ -10,8 +10,9 @@
     "respuesta": {
         "estado": 503,
         "cuerpo": {
-            "message": "No pudimos enviar el código por WhatsApp.",
-            "codigo": "canal_no_disponible"
+            "message": "No pudimos enviar el código por SMS.",
+            "codigo": "canal_no_disponible",
+            "canal": "sms"
         }
     }
 }

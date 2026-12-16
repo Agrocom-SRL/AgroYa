@@ -14140,16 +14140,58 @@ abstract class AppLocalizations {
   /// **'Es muy largo. Usa {maximo} caracteres o menos.'**
   String registroCelularDemasiadoLargo(int maximo);
 
+  /// Etiqueta accesible del selector Celular o Correo del acceso (ADR 0049).
+  ///
+  /// In es, this message translates to:
+  /// **'Dónde recibir el código'**
+  String get accesoDestinoSemantica;
+
+  /// Opción del selector: el código llega por SMS al celular.
+  ///
+  /// In es, this message translates to:
+  /// **'Celular'**
+  String get accesoDestinoCelular;
+
+  /// Opción del selector: el código llega al correo.
+  ///
+  /// In es, this message translates to:
+  /// **'Correo'**
+  String get accesoDestinoCorreo;
+
+  /// Etiqueta del campo de correo del acceso.
+  ///
+  /// In es, this message translates to:
+  /// **'Correo'**
+  String get accesoCorreoEtiqueta;
+
+  /// Ayuda bajo el campo de correo del acceso.
+  ///
+  /// In es, this message translates to:
+  /// **'Te llegará un correo con el código y un botón para copiarlo.'**
+  String get accesoCorreoAyuda;
+
+  /// Error bajo el campo de correo cuando está vacío.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe tu correo.'**
+  String get accesoCorreoVacio;
+
+  /// Error bajo el campo de correo cuando la forma no es válida.
+  ///
+  /// In es, this message translates to:
+  /// **'Revisa el correo: debe tener la forma nombre@dominio.com.'**
+  String get accesoCorreoNoValido;
+
   /// Título de la pantalla 2 del registro (celular).
   ///
   /// In es, this message translates to:
-  /// **'¿Cuál es tu celular?'**
+  /// **'¿Dónde te enviamos el código?'**
   String get registroCelularTitulo;
 
   /// Texto de apoyo de la pantalla del celular.
   ///
   /// In es, this message translates to:
-  /// **'Te enviaremos un código.'**
+  /// **'Elige tu celular o tu correo. Te enviaremos un código.'**
   String get registroCelularApoyo;
 
   /// Etiqueta del campo de celular del registro.
@@ -14191,7 +14233,7 @@ abstract class AppLocalizations {
   /// Texto de apoyo de «Escribe el código»; el número va como placeholder.
   ///
   /// In es, this message translates to:
-  /// **'Te enviamos un código de 6 dígitos al {telefono}.'**
+  /// **'Te enviamos un código de 6 dígitos a {telefono}.'**
   String codigoCelularApoyo(String telefono);
 
   /// Etiqueta semántica (lector de pantalla) del campo de los 6 dígitos.
@@ -14242,6 +14284,12 @@ abstract class AppLocalizations {
   /// **'Demasiados intentos. Podrás volver a intentarlo en {segundos, plural, =1{1 segundo} other{{segundos} segundos}}.'**
   String codigoCelularDemasiadosSegundos(int segundos);
 
+  /// El SMS aún no está disponible (modo firebase o 503): ofrece usar el correo.
+  ///
+  /// In es, this message translates to:
+  /// **'Por ahora no podemos enviar el código por SMS. Vuelve atrás y elige «Correo» para recibirlo en tu correo.'**
+  String get codigoCelularSmsNoDisponible;
+
   /// Error 503 canal_no_disponible. Va con «Reintentar» y, si el servidor ofrece otro canal, esa opción.
   ///
   /// In es, this message translates to:
@@ -14263,13 +14311,13 @@ abstract class AppLocalizations {
   /// Título de la entrada del cliente: solo pide el celular (ADR 0045, etapa 3).
   ///
   /// In es, this message translates to:
-  /// **'Ingresa con tu celular'**
+  /// **'Ingresa con tu celular o correo'**
   String get entradaCelularTitulo;
 
   /// Texto de apoyo de la entrada por celular.
   ///
   /// In es, this message translates to:
-  /// **'Te enviaremos un código para confirmar que el número es tuyo.'**
+  /// **'Te enviaremos un código para confirmar que es tuyo.'**
   String get entradaCelularApoyo;
 
   /// Enlace de la entrada por celular que abre el registro (nombre, celular y código).
