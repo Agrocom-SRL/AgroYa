@@ -9,7 +9,7 @@ import 'package:agroya/operador/acceso/presentation/acceso_cubit.dart';
 import 'package:agroya/operador/acceso/presentation/registro_proveedor_pantalla.dart';
 
 /// La entrada del operador (ADR 0045, etapas 2 y 3): primero el celular,
-/// luego el código de WhatsApp, y con el token la sesión
+/// luego el código de verificación, y con el token la sesión
 /// (`POST /api/sesion/por-celular`). Sin usuario ni contraseña. Si el número
 /// no tiene cuenta, sigue al registro con el mismo token; si la entrada
 /// falla, vuelve a pedir el número con el aviso de por qué.

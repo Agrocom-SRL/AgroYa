@@ -1,5 +1,5 @@
 /// Verificación del celular por código de 6 dígitos (ADR 0045). El servidor
-/// envía el código por WhatsApp y decide formato, vencimiento, espera del
+/// envía el código por el canal que elige y decide formato, vencimiento, espera del
 /// reenvío e intentos; la app muestra lo que entrega y envía la respuesta.
 /// El código nunca se guarda en disco, preferencias ni logs.
 library;
@@ -65,7 +65,7 @@ final class VerificacionDemasiadosIntentos extends VerificacionCodigoFalla {
   final Duration espera;
 }
 
-/// `503`: el canal (WhatsApp) no está disponible.
+/// `503`: el canal de envío no está disponible.
 final class VerificacionCanalNoDisponible extends VerificacionCodigoFalla {
   const VerificacionCanalNoDisponible();
 }

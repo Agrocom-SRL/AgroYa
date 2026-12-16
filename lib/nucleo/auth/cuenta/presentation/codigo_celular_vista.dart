@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -162,13 +161,6 @@ class _CodigoCelularVistaState extends State<CodigoCelularVista> {
                 onChanged: cubit.escribir,
               ),
             ),
-            if (defaultTargetPlatform == TargetPlatform.iOS) ...[
-              const SizedBox(height: EspaciadoCampo.s),
-              Text(
-                l10n.codigoCelularAyudaIos,
-                style: EscalaPaginaCampo.secundario(context),
-              ),
-            ],
             if (editable && _vence(estado) != null) ...[
               const SizedBox(height: EspaciadoCampo.s),
               Text(

@@ -114,7 +114,6 @@ void main() {
       expect(find.text('Ayuda y soporte'), findsOneWidget);
       expect(find.text('soporte@agrocom.com.bo'), findsOneWidget);
       expect(find.text('+591 2 2400000'), findsOneWidget);
-      expect(find.text('+591 70000000'), findsOneWidget);
       expect(_clave('soporte-sitio-web'), findsOneWidget);
       expect(_clave('soporte-mis-tickets'), findsOneWidget);
       expect(find.text('Escribir a soporte'), findsOneWidget);

@@ -18,7 +18,6 @@ import 'flujo_codigo_cubit.dart';
 import 'textos_cuenta_seguridad.dart';
 
 IconData iconoDeCanal(CanalCodigo c) => switch (c) {
-  CanalCodigo.whatsapp => Icons.chat_outlined,
   CanalCodigo.sms => Icons.sms_outlined,
   CanalCodigo.correo => Icons.mail_outline_rounded,
 };

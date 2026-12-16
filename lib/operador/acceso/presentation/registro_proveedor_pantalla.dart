@@ -71,7 +71,7 @@ Future<void> abrirRegistro(
 }
 
 /// El alta del operador independiente en tres pasos: su nombre y apellido
-/// (el celular ya verificado por WhatsApp es su acceso, sin usuario ni
+/// (el celular ya verificado por código es su acceso, sin usuario ni
 /// contraseña), su dron y las fotos del dron; antes de
 /// «Crear cuenta», en el último paso, la mayoría de edad y la aceptación de
 /// los términos y la privacidad vigentes, que se cargan al abrir el registro
@@ -138,7 +138,7 @@ class _RegistroProveedorPantallaState extends State<RegistroProveedorPantalla> {
   final _capacidad = TextEditingController();
   final _pasada = TextEditingController();
 
-  /// Celular verificado por WhatsApp y su token (ADR 0071): el registro
+  /// Celular verificado y su token (ADR 0071): el registro
   /// empieza por ahí y la cuenta no se crea sin ellos. Solo en memoria.
   late String? _telefonoVerificado = widget.telefonoVerificado;
   late String? _tokenDeVerificacion = widget.tokenDeVerificacion;

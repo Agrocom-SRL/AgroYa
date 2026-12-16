@@ -6,14 +6,12 @@ import '../domain/cuenta_seguridad.dart';
 /// canal caído nunca se atribuye a la persona.
 abstract final class TextosCuentaSeguridad {
   static String canal(AppLocalizations l10n, CanalCodigo c) => switch (c) {
-    CanalCodigo.whatsapp => l10n.cuentaCanalWhatsApp,
     CanalCodigo.sms => l10n.cuentaCanalSms,
     CanalCodigo.correo => l10n.cuentaCanalCorreo,
   };
 
   static String detalleCanal(AppLocalizations l10n, CanalCodigo c) =>
       switch (c) {
-        CanalCodigo.whatsapp => l10n.cuentaCanalWhatsAppDetalle,
         CanalCodigo.sms => l10n.cuentaCanalSmsDetalle,
         CanalCodigo.correo => l10n.cuentaCanalCorreoDetalle,
       };

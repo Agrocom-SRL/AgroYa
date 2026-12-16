@@ -31,8 +31,8 @@ class OnboardingStoreLocal implements OnboardingStore {
   Future<void> marcar() async => (await _preferencias).setBool(_clave, true);
 }
 
-/// Acceso del cliente contra la API, solo con el celular verificado por
-/// WhatsApp (ADR 0045): `POST /api/sesion/por-celular`,
+/// Acceso del cliente contra la API, solo con el celular verificado
+/// por código (ADR 0045): `POST /api/sesion/por-celular`,
 /// `POST /api/clientes/registro-por-celular` y `DELETE /api/auth/token`.
 ///
 /// El token vive solo en almacenamiento seguro ([TokenStore]). Una cuenta que

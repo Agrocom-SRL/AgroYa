@@ -165,7 +165,7 @@ class FotoDronLista {
 }
 
 /// Acceso del operador contra la API: entrada y alta con el celular
-/// verificado por WhatsApp, y cierre. Requiere red (ADR 0016).
+/// verificado por código, y cierre. Requiere red (ADR 0016).
 abstract interface class AccesoProveedorRepositorio {
   /// La sesión guardada en el dispositivo, o `null`.
   Future<SesionProveedor?> sesionActual();

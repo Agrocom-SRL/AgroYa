@@ -11,7 +11,7 @@ import 'bloqueo_biometrico_cubit.dart';
 
 /// Pantalla que sale al abrir la app con el bloqueo activo, antes de leer el
 /// token guardado. Una acción principal: desbloquear. La salida es entrar con
-/// el celular y el código de WhatsApp (ADR 0045).
+/// el celular y el código de verificación (ADR 0045).
 class PantallaBloqueoBiometrico extends StatelessWidget {
   const PantallaBloqueoBiometrico({
     required this.alDesbloquear,

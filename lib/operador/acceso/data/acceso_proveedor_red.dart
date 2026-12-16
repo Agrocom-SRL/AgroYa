@@ -11,7 +11,7 @@ import 'package:agroya/nucleo/legal/data/legal_red.dart';
 import 'package:agroya/operador/acceso/domain/acceso_proveedor.dart';
 import 'package:agroya/operador/cuenta/domain/cuenta_proveedor.dart';
 
-/// Acceso contra la API, solo con el celular verificado por WhatsApp
+/// Acceso contra la API, solo con el celular verificado por código
 /// (ADR 0045): `POST /api/sesion/por-celular`, `GET /api/auth/sesion`,
 /// `POST /api/proveedores/registro-por-celular` y `DELETE /api/auth/token`.
 ///

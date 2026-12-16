@@ -22,7 +22,6 @@ class LegalDemo implements LegalRepositorio, ReaceptacionLegalRepositorio {
     contacto: ContactoSoporte(
       correo: 'soporte@agrocom.com.bo',
       telefono: '+591 2 2400000',
-      whatsapp: '+591 70000000',
     ),
   );
 

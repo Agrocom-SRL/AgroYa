@@ -146,17 +146,12 @@ void main() {
       'contacto': contacto,
     };
 
-    test('lee los tres canales y deja nulo el que no está configurado', () {
+    test('lee los canales y deja nulo el que no está configurado', () {
       final v = MapeoLegal.vigentes(
-        vigentes({
-          'correo': 'soporte@agroya.test',
-          'telefono': null,
-          'whatsapp': '+591 70000000',
-        }),
+        vigentes({'correo': 'soporte@agroya.test', 'telefono': null}),
       )!;
       expect(v.contacto.correo, 'soporte@agroya.test');
       expect(v.contacto.telefono, isNull);
-      expect(v.contacto.whatsapp, '+591 70000000');
       expect(v.contacto.vacio, isFalse);
     });
 

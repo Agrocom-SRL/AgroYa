@@ -5,7 +5,6 @@ library;
 
 /// Por dónde llega el código de 6 dígitos.
 enum CanalCodigo {
-  whatsapp('whatsapp'),
   sms('sms'),
   correo('correo');
 
@@ -23,7 +22,7 @@ enum CanalCodigo {
 
   /// Canales que sirven para verificar el teléfono: el correo no prueba la
   /// posesión del teléfono.
-  static const paraTelefono = [whatsapp, sms];
+  static const paraTelefono = [sms];
 }
 
 /// Desde qué app se escribe: el mismo teléfono puede estar en una cuenta de
@@ -57,46 +56,6 @@ class PerfilSeguridad {
   /// Cuándo caduca el token de este dispositivo; `null` si no caduca.
   final DateTime? expiraEn;
   final String? fotoUrl;
-}
-
-/// Una verificación del teléfono por WhatsApp «a la inversa» (ADR 0071): la
-/// persona envía el [codigo] por WhatsApp al [numeroEmpresa] y el servidor
-/// lo confirma por el webhook de Meta. La app solo muestra y sondea.
-class VerificacionIniciada {
-  const VerificacionIniciada({
-    required this.verificacionId,
-    required this.codigo,
-    required this.texto,
-    required this.enlaceWhatsapp,
-    required this.numeroEmpresa,
-    required this.expiraEn,
-  });
-
-  final String verificacionId;
-
-  /// Código de 6 dígitos que la persona ve y envía.
-  final String codigo;
-
-  /// Mensaje que ya va escrito en WhatsApp.
-  final String texto;
-
-  /// `https://wa.me/<numero>?text=...`.
-  final String enlaceWhatsapp;
-
-  /// Número de la empresa (E.164), por si WhatsApp no se puede abrir.
-  final String numeroEmpresa;
-  final DateTime expiraEn;
-}
-
-enum EstadoVerificacion { pendiente, verificada, vencida }
-
-/// Respuesta del sondeo. [token] llega una sola vez, en el registro y con
-/// [estado] `verificada`; la app lo guarda solo en memoria.
-class ConsultaVerificacion {
-  const ConsultaVerificacion(this.estado, {this.token});
-
-  final EstadoVerificacion estado;
-  final String? token;
 }
 
 /// Qué impide hoy eliminar la cuenta (`409 eliminacion_bloqueada`).
@@ -250,7 +209,7 @@ final class CuentaErrorDesconocido extends CuentaFalla {
 /// Operaciones de seguridad de la cuenta. Las pantallas solo conocen esta
 /// interfaz. Todas lanzan una [CuentaFalla].
 abstract interface class CuentaSeguridadRepositorio {
-  /// `POST /api/cuenta/telefono/verificacion` (solo WhatsApp o SMS).
+  /// `POST /api/cuenta/telefono/verificacion` (solo SMS).
   Future<CodigoEnviado> pedirCodigoTelefono(CanalCodigo canal);
 
   /// `POST /api/cuenta/telefono/verificacion/confirmar`.

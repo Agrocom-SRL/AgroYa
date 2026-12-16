@@ -69,7 +69,7 @@ Future<void> _tocar(WidgetTester tester, Finder f) async {
 
 void main() {
   group('Verificar teléfono y ajustes de seguridad', () {
-    testWidgets('la verificación ofrece WhatsApp y SMS (no correo) y es '
+    testWidgets('la verificación ofrece SMS (no correo) y es '
         'opcional', (tester) async {
       final repo = CuentaSeguridadDemo();
       bool? resultado;
@@ -88,7 +88,6 @@ void main() {
         repo,
       );
       await _tocar(tester, find.byKey(const Key('abrir')));
-      expect(find.byKey(const Key('canal-whatsapp')), findsOneWidget);
       expect(find.byKey(const Key('canal-sms')), findsOneWidget);
       expect(find.byKey(const Key('canal-correo')), findsNothing);
 
@@ -106,7 +105,7 @@ void main() {
       await _asentar(tester);
       expect(
         find.text(
-          'Confirma por WhatsApp que el número es tuyo. Toma menos de un '
+          'Confirma con un código que el número es tuyo. Toma menos de un '
           'minuto.',
         ),
         findsOneWidget,
@@ -118,7 +117,7 @@ void main() {
       // El servidor envía el código y la persona lo escribe; la demo acepta
       // siempre `000000`.
       expect(find.text('Verifica tu celular'), findsOneWidget);
-      await _tocar(tester, find.byKey(const Key('canal-whatsapp')));
+      await _tocar(tester, find.byKey(const Key('canal-sms')));
       await tester.enterText(
         find.byKey(const Key('campo-codigo')),
         CuentaSeguridadDemo.codigoValido,
@@ -198,7 +197,7 @@ void main() {
       // Las cuentas no tienen contraseña: el código es el único camino.
       expect(find.textContaining('ontraseña'), findsNothing);
 
-      await _tocar(tester, find.byKey(const Key('canal-whatsapp')));
+      await _tocar(tester, find.byKey(const Key('canal-sms')));
       await tester.enterText(_campo('campo-codigo'), '111111');
       await _tocar(tester, find.byKey(const Key('confirmar-codigo')));
       expect(
