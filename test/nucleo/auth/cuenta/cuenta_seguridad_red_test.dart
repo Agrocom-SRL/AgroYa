@@ -389,35 +389,68 @@ void main() {
       );
     });
 
-    test('la cuenta usa sus rutas con sesión y sin token', () async {
+    test('la cuenta pide el código y lo confirma por las rutas del '
+        'contrato', () async {
       when(
-        () => api.post('/api/cuenta/telefono/verificacion/whatsapp'),
-      ).thenAnswer((_) async => _ok(iniciada, 201));
-      expect((await repo.iniciarVerificacionCuenta()).codigo, '482913');
+        () => api.post(
+          '/api/cuenta/telefono/verificacion',
+          data: {'canal': 'whatsapp'},
+        ),
+      ).thenAnswer(
+        (_) async => _ok({'message': 'x', 'destino': '+591 ••••• 45'}, 202),
+      );
+      expect(
+        (await repo.pedirCodigoTelefono(CanalCodigo.whatsapp)).destino,
+        '+591 ••••• 45',
+      );
       when(
-        () => api.get('/api/cuenta/telefono/verificacion/whatsapp/id-1'),
-      ).thenAnswer((_) async => _ok({'estado': 'verificada'}));
-      final c = await repo.consultarVerificacionCuenta('id-1');
-      expect(c.estado, EstadoVerificacion.verificada);
-      expect(c.token, isNull);
+        () => api.post(
+          '/api/cuenta/telefono/verificacion/confirmar',
+          data: {'codigo': '482913'},
+        ),
+      ).thenAnswer(
+        (_) async => _ok({
+          'message': 'x',
+          'telefono_verificado_en': '2026-12-16T12:00:00Z',
+        }),
+      );
+      await repo.confirmarTelefono(' 482913 ');
+      verify(
+        () => api.post(
+          '/api/cuenta/telefono/verificacion/confirmar',
+          data: {'codigo': '482913'},
+        ),
+      ).called(1);
     });
 
-    test('409 telefono_ya_verificado y 422 sin_destino de la cuenta', () async {
+    test('422 sin_destino al pedir y 422 codigo_invalido al confirmar', () {
       when(
-        () => api.post('/api/cuenta/telefono/verificacion/whatsapp'),
-      ).thenThrow(
-        const ApiExcepcionServidor(409, {'codigo': 'telefono_ya_verificado'}),
-      );
-      expect(
-        repo.iniciarVerificacionCuenta(),
-        throwsA(isA<CuentaTelefonoYaVerificado>()),
-      );
-      when(
-        () => api.post('/api/cuenta/telefono/verificacion/whatsapp'),
+        () => api.post(
+          '/api/cuenta/telefono/verificacion',
+          data: any(named: 'data'),
+        ),
       ).thenThrow(const ApiExcepcionServidor(422, {'codigo': 'sin_destino'}));
       expect(
-        repo.iniciarVerificacionCuenta(),
-        throwsA(isA<CuentaSinDestino>()),
+        repo.pedirCodigoTelefono(CanalCodigo.sms),
+        throwsA(
+          isA<CuentaSinDestino>().having(
+            (f) => f.canal,
+            'canal',
+            CanalCodigo.sms,
+          ),
+        ),
+      );
+      when(
+        () => api.post(
+          '/api/cuenta/telefono/verificacion/confirmar',
+          data: any(named: 'data'),
+        ),
+      ).thenThrow(
+        const ApiExcepcionServidor(422, {'codigo': 'codigo_invalido'}),
+      );
+      expect(
+        repo.confirmarTelefono('000000'),
+        throwsA(isA<CuentaCodigoInvalido>()),
       );
     });
   });

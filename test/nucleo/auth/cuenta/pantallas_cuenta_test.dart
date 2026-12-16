@@ -8,7 +8,7 @@ import 'package:agroya/nucleo/auth/cuenta/domain/cuenta_seguridad.dart';
 import 'package:agroya/nucleo/auth/cuenta/presentation/cuenta_en_eliminacion_pantalla.dart';
 import 'package:agroya/nucleo/auth/cuenta/presentation/cuenta_ya_registrada_pantalla.dart';
 import 'package:agroya/nucleo/auth/cuenta/presentation/eliminar_cuenta_pantalla.dart';
-import 'package:agroya/nucleo/auth/cuenta/presentation/verificar_telefono_hoja.dart';
+import 'package:agroya/nucleo/auth/cuenta/presentation/verificar_celular_cuenta_pantalla.dart';
 import 'package:agroya/nucleo/cuenta/presentation/secciones_cuenta_perfil.dart';
 import 'package:agroya/nucleo/ui/paleta_campo.dart';
 import 'package:agroya/nucleo/ui/tema_campo.dart';
@@ -69,9 +69,8 @@ Future<void> _tocar(WidgetTester tester, Finder f) async {
 
 void main() {
   group('Verificar teléfono y ajustes de seguridad', () {
-    testWidgets('la hoja ofrece WhatsApp y SMS (no correo) y es opcional', (
-      tester,
-    ) async {
+    testWidgets('la verificación ofrece WhatsApp y SMS (no correo) y es '
+        'opcional', (tester) async {
       final repo = CuentaSeguridadDemo();
       bool? resultado;
       await _montar(
@@ -81,7 +80,7 @@ void main() {
             body: TextButton(
               key: const Key('abrir'),
               onPressed: () async =>
-                  resultado = await mostrarVerificarTelefono(context),
+                  resultado = await abrirVerificarCelularCuenta(context),
               child: const Text('abrir'),
             ),
           ),
@@ -93,7 +92,8 @@ void main() {
       expect(find.byKey(const Key('canal-sms')), findsOneWidget);
       expect(find.byKey(const Key('canal-correo')), findsNothing);
 
-      await _tocar(tester, find.byKey(const Key('verificar-mas-tarde')));
+      tester.state<NavigatorState>(find.byType(Navigator)).pop();
+      await _asentar(tester);
       expect(resultado, isFalse);
       expect(repo.telefonoVerificado, isFalse);
     });
@@ -115,12 +115,15 @@ void main() {
       expect(find.byKey(const Key('perfil-eliminar-cuenta')), findsOneWidget);
 
       await _tocar(tester, find.byKey(const Key('perfil-telefono')));
-      // Verificación por WhatsApp (ADR 0071): la demo da el mensaje por
-      // recibido tras dos consultas, cada 3 s.
+      // El servidor envía el código y la persona lo escribe; la demo acepta
+      // siempre `000000`.
       expect(find.text('Verifica tu celular'), findsOneWidget);
-      for (var i = 0; i < 14; i++) {
-        await tester.pump(const Duration(milliseconds: 500));
-      }
+      await _tocar(tester, find.byKey(const Key('canal-whatsapp')));
+      await tester.enterText(
+        find.byKey(const Key('campo-codigo')),
+        CuentaSeguridadDemo.codigoValido,
+      );
+      await _tocar(tester, find.byKey(const Key('confirmar-codigo')).first);
       await _tocar(tester, find.byKey(const Key('verificacion-listo')));
 
       expect(repo.telefonoVerificado, isTrue);

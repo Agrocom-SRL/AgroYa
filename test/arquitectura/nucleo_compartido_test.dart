@@ -26,6 +26,8 @@ const _pendientesDeMover = <String>[
   'nucleo/auth/cuenta/presentation/paso_celular_vista.dart',
   'nucleo/auth/cuenta/presentation/paso_nombre_vista.dart',
   'nucleo/auth/cuenta/presentation/verificacion_celular_registro.dart',
+  'nucleo/auth/cuenta/presentation/verificacion_whatsapp_cubit.dart',
+  'nucleo/auth/cuenta/presentation/verificacion_whatsapp_vista.dart',
   'nucleo/auth/prerregistro_store.dart',
   'nucleo/ubicacion/data/buscador_lugares_asset.dart',
   'nucleo/ubicacion/data/licencia_lugares.dart',

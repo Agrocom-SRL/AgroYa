@@ -264,13 +264,6 @@ abstract interface class CuentaSeguridadRepositorio {
   /// token una sola vez.
   Future<ConsultaVerificacion> consultarVerificacionRegistro(String id);
 
-  /// `POST /api/cuenta/telefono/verificacion/whatsapp` (con sesión): lo mismo
-  /// sobre el teléfono de la cuenta, sin token.
-  Future<VerificacionIniciada> iniciarVerificacionCuenta();
-
-  /// `GET /api/cuenta/telefono/verificacion/whatsapp/{id}`.
-  Future<ConsultaVerificacion> consultarVerificacionCuenta(String id);
-
   /// `GET /api/auth/sesion`: si el teléfono ya está verificado y cuándo
   /// caduca el token.
   Future<PerfilSeguridad> perfil();

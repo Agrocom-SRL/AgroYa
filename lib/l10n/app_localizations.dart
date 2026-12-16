@@ -8095,12 +8095,6 @@ abstract class AppLocalizations {
   /// **'Verificar'**
   String get cuentaVerificar;
 
-  /// No description provided for @cuentaMasTarde.
-  ///
-  /// In es, this message translates to:
-  /// **'Más tarde'**
-  String get cuentaMasTarde;
-
   /// No description provided for @cuentaTelefonoQuedoVerificado.
   ///
   /// In es, this message translates to:
@@ -8508,12 +8502,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Verifica tu celular'**
   String get verifWaCuentaTitulo;
-
-  /// No description provided for @verifWaCuentaApoyo.
-  ///
-  /// In es, this message translates to:
-  /// **'Envía este código por WhatsApp para confirmar el número de tu cuenta.'**
-  String get verifWaCuentaApoyo;
 
   /// No description provided for @verifWaCuentaListo.
   ///
