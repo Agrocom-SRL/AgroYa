@@ -256,14 +256,6 @@ abstract interface class CuentaSeguridadRepositorio {
   /// `POST /api/cuenta/telefono/verificacion/confirmar`.
   Future<void> confirmarTelefono(String codigo);
 
-  /// `POST /api/registro/telefono` (sin sesión): empieza la verificación por
-  /// WhatsApp del celular con el que se va a registrar la persona.
-  Future<VerificacionIniciada> iniciarVerificacionRegistro(String telefono);
-
-  /// `GET /api/registro/telefono/{id}`: sondeo; con `verificada` trae el
-  /// token una sola vez.
-  Future<ConsultaVerificacion> consultarVerificacionRegistro(String id);
-
   /// `GET /api/auth/sesion`: si el teléfono ya está verificado y cuándo
   /// caduca el token.
   Future<PerfilSeguridad> perfil();

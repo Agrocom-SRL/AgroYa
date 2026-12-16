@@ -9,11 +9,13 @@ import '../../../nucleo/auth/cuenta/presentation/codigo_celular_vista.dart';
 import '../../../nucleo/auth/cuenta/presentation/paso_celular_vista.dart';
 import '../../../nucleo/auth/cuenta/presentation/paso_nombre_vista.dart';
 import '../../../nucleo/auth/prerregistro_store.dart';
+import '../../../nucleo/auth/presentation/tarjeta_paso_acceso.dart';
 import '../../../nucleo/legal/domain/legal.dart';
 import '../../../nucleo/legal/presentation/bloque_legal_registro.dart';
 import '../../../nucleo/legal/presentation/legal_cubit.dart';
 import '../../../nucleo/marketplace/ui/aviso_marketplace.dart';
 import '../../../nucleo/marketplace/ui/boton_principal_marketplace.dart';
+import '../../../nucleo/ui/imagenes_campo.dart';
 import '../../../nucleo/ui/tokens_campo.dart';
 import '../domain/acceso_repositorio.dart';
 import 'lienzo_acceso.dart';
@@ -44,18 +46,19 @@ class RegistroCelularPantalla extends StatefulWidget {
   const RegistroCelularPantalla.entrada({
     required this.alEntrar,
     required VoidCallback this.alCrearCuenta,
+    this.alVolver,
     this.nota,
     this.prerregistro = const PrerregistroStore(),
     this.ahora,
     super.key,
   }) : entrar = true,
-       editarNombre = false,
-       alVolver = null;
+       editarNombre = false;
 
   /// La cuenta ya existe y la sesión está abierta.
   final ValueChanged<SesionCliente> alEntrar;
 
-  /// Sale del registro (a la portada o a la entrada).
+  /// Sale del registro (a la entrada) o de la entrada (a la portada), como en
+  /// el operador.
   final VoidCallback? alVolver;
 
   /// Entrada por celular en lugar del registro.
@@ -155,7 +158,10 @@ class _RegistroCelularPantallaState extends State<RegistroCelularPantalla> {
             onPopInvokedWithResult: (salio, _) {
               if (salio || estado.enviando) return;
               if (widget.entrar) {
-                if (estado.sinCuenta &&
+                if (estado.paso == PasoRegistroCelular.celular &&
+                    !estado.sinCuenta) {
+                  widget.alVolver?.call();
+                } else if (estado.sinCuenta &&
                     estado.paso == PasoRegistroCelular.nombre) {
                   _registro.cambiarNumero();
                 } else {
@@ -168,8 +174,11 @@ class _RegistroCelularPantallaState extends State<RegistroCelularPantalla> {
               }
             },
             child: LienzoAcceso(
+              foto: ImagenesCampo.perfilCliente,
               conVolver:
-                  !widget.entrar || estado.paso != PasoRegistroCelular.celular,
+                  !widget.entrar ||
+                  widget.alVolver != null ||
+                  estado.paso != PasoRegistroCelular.celular,
               desplazable: false,
               child: AnimatedSwitcher(
                 duration: MovimientoCampo.duracion(
@@ -346,9 +355,7 @@ class _RegistroCelularPantallaState extends State<RegistroCelularPantalla> {
         // de «verificado» y volvería a crear la cuenta.
         Offstage(
           offstage: panel != null,
-          child: SingleChildScrollView(
-            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-            padding: const EdgeInsets.all(EspaciadoCampo.l),
+          child: DesplazableTarjetaAcceso(
             child: CodigoCelularVista(
               telefono: estado.telefono,
               ahora: widget.ahora,

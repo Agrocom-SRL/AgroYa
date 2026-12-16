@@ -11,6 +11,7 @@ class LienzoAcceso extends StatelessWidget {
     this.accion,
     this.conVolver = false,
     this.desplazable = true,
+    this.foto,
     super.key,
   });
 
@@ -24,6 +25,9 @@ class LienzoAcceso extends StatelessWidget {
   /// fija).
   final bool desplazable;
 
+  /// Foto de la cabecera de los pasos por celular (`PaginaAcceso.foto`).
+  final String? foto;
+
   /// Ancho máximo del formulario.
   static const double anchoFormulario = PaginaAcceso.anchoFormulario;
 
@@ -33,6 +37,7 @@ class LienzoAcceso extends StatelessWidget {
     accion: accion,
     conVolver: conVolver,
     desplazable: desplazable,
+    foto: foto,
     child: child,
   );
 }

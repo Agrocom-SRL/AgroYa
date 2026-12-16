@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:agroya/l10n/app_localizations.dart';
-import 'package:agroya/nucleo/auth/cuenta/presentation/verificacion_celular_registro.dart';
+import 'package:agroya/operador/acceso/presentation/verificacion_celular_paso.dart';
 import 'package:agroya/nucleo/ui/componentes/encabezado_de_marca.dart';
-import 'package:agroya/nucleo/ui/tokens_campo.dart';
+import 'package:agroya/nucleo/marketplace/ui/boton_principal_marketplace.dart';
 import 'package:agroya/operador/acceso/presentation/acceso_cubit.dart';
 import 'package:agroya/operador/acceso/presentation/registro_proveedor_pantalla.dart';
 
@@ -23,7 +23,7 @@ class EntradaCelularOperadorPantalla extends StatefulWidget {
 
   final AccesoSinSesion estado;
 
-  /// La ✕ de la verificación: vuelve a la portada.
+  /// «Atrás» desde el número: vuelve a la portada.
   final VoidCallback alCerrar;
 
   /// «Crear cuenta» abre el registro por celular del operador.
@@ -53,39 +53,33 @@ class _EntradaCelularOperadorPantallaState
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final e = widget.estado;
-    return Scaffold(
-      body: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Expanded(
-            child: e.enviando
-                ? const Center(
-                    child: CircularProgressIndicator(
-                      key: Key('entrada-enviando'),
-                    ),
-                  )
-                : VerificacionCelularRegistro(
-                    key: ValueKey('entrada-celular-$_intento'),
-                    rol: RolApp.operador,
-                    aviso: e.mensaje,
-                    alCerrar: widget.alCerrar,
-                    alVerificado: _entrar,
-                  ),
-          ),
-          if (widget.permiteRegistro && !e.enviando)
-            SafeArea(
-              top: false,
-              child: Padding(
-                padding: const EdgeInsets.only(bottom: EspaciadoCampo.m),
-                child: TextButton(
-                  key: const Key('entrada-crear-cuenta'),
-                  onPressed: () => abrirRegistro(context),
-                  child: Text(l10n.proveedorAccesoCrearCuenta),
+    if (e.enviando) {
+      return const Scaffold(
+        body: Center(
+          child: CircularProgressIndicator(key: Key('entrada-enviando')),
+        ),
+      );
+    }
+    return VerificacionCelularPaso(
+      key: ValueKey('entrada-celular-$_intento'),
+      rol: RolApp.operador,
+      titulo: l10n.entradaCelularTitulo,
+      apoyo: l10n.entradaCelularApoyo,
+      aviso: e.mensaje,
+      alVolver: widget.alCerrar,
+      alVerificado: _entrar,
+      despuesDelBoton: widget.permiteRegistro
+          ? TextButton(
+              key: const Key('entrada-crear-cuenta'),
+              style: TextButton.styleFrom(
+                minimumSize: const Size.fromHeight(
+                  BotonPrincipalMarketplace.altoMinimo,
                 ),
               ),
-            ),
-        ],
-      ),
+              onPressed: () => abrirRegistro(context),
+              child: Text(l10n.entradaCelularCrearCuenta),
+            )
+          : null,
     );
   }
 }

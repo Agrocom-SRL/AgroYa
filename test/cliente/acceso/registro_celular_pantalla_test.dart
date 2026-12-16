@@ -190,6 +190,7 @@ void main() {
       find.byKey(const Key('paso-nombre-apellido')),
       'Pérez',
     );
+    await tester.pump();
     await tocar(tester, find.byKey(const Key('paso-nombre-continuar')));
   }
 
@@ -205,6 +206,7 @@ void main() {
       find.byKey(const Key('paso-celular-telefono')),
       '70000000',
     );
+    await tester.pump();
     await tocar(tester, find.byKey(const Key('paso-celular-enviar')));
   }
 

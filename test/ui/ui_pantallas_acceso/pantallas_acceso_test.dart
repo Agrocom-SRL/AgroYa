@@ -1,5 +1,8 @@
-import 'package:agroya/nucleo/auth/cuenta/domain/entrada_con_celular.dart';
+import 'package:agroya/nucleo/auth/cuenta/data/verificacion_codigo_demo.dart';
+import 'package:agroya/nucleo/auth/cuenta/domain/autocompletado_codigo.dart';
 import 'package:agroya/nucleo/auth/cuenta/domain/verificacion_codigo.dart';
+import 'package:agroya/nucleo/auth/prerregistro_store.dart';
+import 'package:agroya/nucleo/auth/cuenta/domain/entrada_con_celular.dart';
 import 'package:agroya/l10n/app_localizations_es.dart';
 // Pantallas 01 a 05 del plan 02 (portadas, datos personales y
 // equipo): comportamiento y goldens en claro y oscuro (cliente) y en modo
@@ -21,9 +24,6 @@ import 'package:agroya/nucleo/auth/cuenta/data/cuenta_seguridad_demo.dart';
 import 'package:agroya/nucleo/auth/cuenta/domain/cuenta_seguridad.dart';
 import 'package:agroya/nucleo/auth/cuenta/presentation/cuenta_ya_registrada_pantalla.dart';
 import 'package:agroya/nucleo/camara/selector_imagen.dart';
-import 'package:agroya/nucleo/auth/cuenta/data/verificacion_codigo_demo.dart';
-import 'package:agroya/nucleo/auth/cuenta/domain/autocompletado_codigo.dart';
-import 'package:agroya/nucleo/auth/prerregistro_store.dart';
 import 'package:agroya/nucleo/legal/data/legal_demo.dart';
 import 'package:agroya/nucleo/legal/domain/legal.dart';
 import 'package:agroya/operador/acceso/domain/acceso_proveedor.dart';
@@ -176,6 +176,25 @@ Future<void> _montarRegistro(
   double escala = 1,
 }) async {
   await _montar(tester, pantalla, modo: modo, tamano: tamano, escala: escala);
+  // El registro del operador empieza por el nombre (ADR 0047).
+  final nombre = find.byKey(const Key('paso-nombre-nombre'));
+  if (nombre.evaluate().isNotEmpty) {
+    await tester.enterText(
+      find.descendant(of: nombre, matching: find.byType(EditableText)),
+      'Ana',
+    );
+    await tester.enterText(
+      find.descendant(
+        of: find.byKey(const Key('paso-nombre-apellido')),
+        matching: find.byType(EditableText),
+      ),
+      'Rojas',
+    );
+    await tester.pump();
+    await tester.ensureVisible(find.byKey(const Key('paso-nombre-continuar')));
+    await tester.tap(find.byKey(const Key('paso-nombre-continuar')));
+    await tester.pumpAndSettle();
+  }
   await verificarCelularEnRegistro(tester);
 }
 
@@ -185,6 +204,12 @@ String _tam(Size t) => '${t.width.toInt()}x${t.height.toInt()}';
 /// por celular.
 Widget _puertaOperador({bool conPortada = false}) => MultiRepositoryProvider(
   providers: [
+    RepositoryProvider<VerificacionCodigoRepositorio>.value(
+      value: VerificacionCodigoDemo(),
+    ),
+    RepositoryProvider<AutocompletadoCodigo>.value(
+      value: const AutocompletadoCodigoNulo(),
+    ),
     RepositoryProvider<AccesoProveedorRepositorio>.value(value: _AccesoFalso()),
     RepositoryProvider<RegistroDronesRepositorio>.value(value: _DronesFalso()),
     RepositoryProvider<SelectorImagen>.value(value: _Imagenes()),
@@ -204,6 +229,12 @@ Widget _registro() => MultiRepositoryProvider(
     RepositoryProvider<CuentaSeguridadRepositorio>.value(
       value: CuentaSeguridadDemo(),
     ),
+    RepositoryProvider<VerificacionCodigoRepositorio>.value(
+      value: VerificacionCodigoDemo(),
+    ),
+    RepositoryProvider<AutocompletadoCodigo>.value(
+      value: const AutocompletadoCodigoNulo(),
+    ),
   ],
   child: BlocProvider(
     create: (_) => RegistroCubit(
@@ -212,7 +243,10 @@ Widget _registro() => MultiRepositoryProvider(
       selector: _Imagenes(),
       l10n: AppLocalizationsEs(),
     ),
-    child: RegistroProveedorPantalla(alTerminar: () {}),
+    child: RegistroProveedorPantalla(
+      alTerminar: () {},
+      prerregistro: _PrerregistroFalso(),
+    ),
   ),
 );
 
@@ -382,7 +416,10 @@ void main() {
             value: LegalDemo(),
             child: BlocProvider<RegistroCubit>.value(
               value: cubit,
-              child: RegistroProveedorPantalla(alTerminar: () {}),
+              child: RegistroProveedorPantalla(
+                alTerminar: () {},
+                prerregistro: _PrerregistroFalso(),
+              ),
             ),
           ),
           modo: modo,
@@ -468,7 +505,10 @@ void main() {
             value: LegalDemo(),
             child: BlocProvider<RegistroCubit>.value(
               value: cubit,
-              child: RegistroProveedorPantalla(alTerminar: () {}),
+              child: RegistroProveedorPantalla(
+                alTerminar: () {},
+                prerregistro: _PrerregistroFalso(),
+              ),
             ),
           ),
           modo: modo,
@@ -670,4 +710,19 @@ class _RegistroTerminado extends RegistroCubit {
       ) {
     emit(const RegistroEstado(paso: PasoRegistro.listo));
   }
+}
+
+class _PrerregistroFalso implements PrerregistroStore {
+  Prerregistro? valor;
+  @override
+  Future<void> guardar({
+    required String nombre,
+    required String apellido,
+  }) async => valor = Prerregistro(nombre: nombre, apellido: apellido);
+  @override
+  Future<Prerregistro?> leer() async => valor;
+  @override
+  Future<void> borrar() async => valor = null;
+  @override
+  Future<void> guardarTelefono(String telefono) async {}
 }

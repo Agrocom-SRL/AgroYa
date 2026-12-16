@@ -11,6 +11,7 @@ import 'package:agroya/l10n/app_localizations.dart';
 import 'package:agroya/nucleo/auth/cuenta/presentation/paso_celular_vista.dart';
 import 'package:agroya/nucleo/auth/cuenta/presentation/paso_nombre_vista.dart';
 import 'package:agroya/nucleo/flavor.dart';
+import 'package:agroya/nucleo/marketplace/ui/boton_principal_marketplace.dart';
 import 'package:agroya/nucleo/ui/paleta_campo.dart';
 import 'package:agroya/nucleo/ui/tema_campo.dart';
 import 'package:flutter/material.dart';
@@ -68,6 +69,16 @@ Future<void> _escribir(WidgetTester t, String clave, String v) async {
   await t.enterText(_campo(clave), v);
   await t.pumpAndSettle();
 }
+
+/// Confirma desde el teclado (la acción del campo enfocado).
+Future<void> _confirmarTeclado(WidgetTester t, TextInputAction accion) async {
+  await t.testTextInput.receiveAction(accion);
+  await t.pumpAndSettle();
+}
+
+bool _activo(WidgetTester t, String clave) =>
+    t.widget<BotonPrincipalMarketplace>(find.byKey(Key(clave))).onPressed !=
+    null;
 
 Future<void> _tocar(WidgetTester t, String clave) async {
   await t.ensureVisible(find.byKey(Key(clave)));
@@ -130,14 +141,44 @@ void main() {
         tester,
         PasoNombreVista(alContinuar: (n, a) => entregas.add([n, a])),
       );
-      await _tocar(tester, 'paso-nombre-continuar');
-      expect(find.text('Escribe tu nombre.'), findsOneWidget);
-      expect(find.text('Escribe tu apellido.'), findsOneWidget);
+      expect(_activo(tester, 'paso-nombre-continuar'), isFalse);
       await _escribir(tester, 'paso-nombre-nombre', '   ');
       await _escribir(tester, 'paso-nombre-apellido', '  ');
-      await _tocar(tester, 'paso-nombre-continuar');
+      expect(_activo(tester, 'paso-nombre-continuar'), isFalse);
+      // Confirmar desde el teclado explica qué falta.
+      await _confirmarTeclado(tester, TextInputAction.done);
       expect(find.text('Escribe tu nombre.'), findsOneWidget);
+      expect(find.text('Escribe tu apellido.'), findsOneWidget);
       expect(entregas, isEmpty);
+    });
+
+    testWidgets('continuar se habilita con los dos campos; «siguiente» pasa '
+        'al apellido y se capitaliza por palabra', (tester) async {
+      final entregas = <List<String>>[];
+      await _montar(
+        tester,
+        PasoNombreVista(alContinuar: (n, a) => entregas.add([n, a])),
+      );
+      for (final clave in ['paso-nombre-nombre', 'paso-nombre-apellido']) {
+        expect(
+          tester.widget<TextField>(_campo(clave)).textCapitalization,
+          TextCapitalization.words,
+        );
+      }
+      await _escribir(tester, 'paso-nombre-nombre', 'Ana María');
+      expect(_activo(tester, 'paso-nombre-continuar'), isFalse);
+      await _confirmarTeclado(tester, TextInputAction.next);
+      expect(
+        tester
+            .widget<TextField>(_campo('paso-nombre-apellido'))
+            .focusNode!
+            .hasFocus,
+        isTrue,
+      );
+      await _escribir(tester, 'paso-nombre-apellido', 'Pérez');
+      expect(_activo(tester, 'paso-nombre-continuar'), isTrue);
+      await _tocar(tester, 'paso-nombre-continuar');
+      expect(entregas.single, ['Ana María', 'Pérez']);
     });
 
     testWidgets('81 caracteres es demasiado largo; 80 pasa', (tester) async {
@@ -194,7 +235,8 @@ void main() {
       final anuncios = _interceptarAnuncios(tester);
       await _montar(tester, PasoNombreVista(alContinuar: (_, _) {}));
       expect(anuncios, isEmpty);
-      await _tocar(tester, 'paso-nombre-continuar');
+      await _escribir(tester, 'paso-nombre-apellido', '');
+      await _confirmarTeclado(tester, TextInputAction.done);
       expect(anuncios, ['Escribe tu nombre. Escribe tu apellido.']);
       await _escribir(tester, 'paso-nombre-nombre', 'A');
       expect(anuncios.length, 2);
@@ -230,7 +272,8 @@ void main() {
             tamano: t,
           );
           await _golden(tester, 'paso_nombre_vacio_$sufijo');
-          await _tocar(tester, 'paso-nombre-continuar');
+          await _escribir(tester, 'paso-nombre-apellido', '');
+          await _confirmarTeclado(tester, TextInputAction.done);
           await _golden(tester, 'paso_nombre_error_$sufijo');
         }
       }
@@ -250,12 +293,42 @@ void main() {
       expect(normalizarCelularRegistro('abc'), isNull);
     });
 
-    testWidgets('vacío y 7 dígitos muestran error y no envían', (tester) async {
+    test('agrupa el celular como 7xx xx xxx y deja libre el «+»', () {
+      String f(String v) => FormatoCelularBolivia.formatear(v);
+      expect(f('7'), '7');
+      expect(f('7123'), '712 3');
+      expect(f('712345'), '712 34 5');
+      expect(f('71234567'), '712 34 567');
+      expect(f('7123456789'), '712 34 567');
+      expect(f('7a1-2.3'), '712 3');
+      expect(f('+54 11 2345-6789'), '+54 11 2345-6789');
+      expect(
+        normalizarCelularRegistro(f('71234567')),
+        '+59171234567',
+        reason: 'el valor que se envía no lleva espacios',
+      );
+      // El cursor queda tras el mismo dígito después de agrupar.
+      final r = const FormatoCelularBolivia().formatEditUpdate(
+        const TextEditingValue(text: '712 3'),
+        const TextEditingValue(
+          text: '712 34',
+          selection: TextSelection.collapsed(offset: 6),
+        ),
+      );
+      expect(r.text, '712 34');
+      expect(r.selection.baseOffset, 6);
+    });
+
+    testWidgets('vacío y 7 dígitos dejan el botón deshabilitado y no envían', (
+      tester,
+    ) async {
       final envios = <String>[];
       await _montar(tester, PasoCelularVista(alEnviar: envios.add));
-      await _tocar(tester, 'paso-celular-enviar');
-      expect(find.text('Escribe tu número de celular.'), findsOneWidget);
+      expect(_activo(tester, 'paso-celular-enviar'), isFalse);
       await _escribir(tester, 'paso-celular-telefono', '7123456');
+      expect(_activo(tester, 'paso-celular-enviar'), isFalse);
+      // Confirmar desde el teclado explica qué falta.
+      await _confirmarTeclado(tester, TextInputAction.done);
       expect(
         find.text(
           'Revisa el número: escribe los 8 dígitos o empieza con + y el '
@@ -270,6 +343,8 @@ void main() {
       final envios = <String>[];
       await _montar(tester, PasoCelularVista(alEnviar: envios.add));
       await _escribir(tester, 'paso-celular-telefono', '7123 45-67');
+      expect(find.text('712 34 567'), findsOneWidget);
+      expect(_activo(tester, 'paso-celular-enviar'), isTrue);
       await _tocar(tester, 'paso-celular-enviar');
       await _escribir(tester, 'paso-celular-telefono', '+54 11 2345-6789');
       await _tocar(tester, 'paso-celular-enviar');
@@ -282,7 +357,8 @@ void main() {
         PasoCelularVista(alEnviar: (_) {}, telefonoInicial: '71234567'),
       );
       expect(find.text('+591'), findsOneWidget);
-      expect(find.text('71234567'), findsOneWidget);
+      expect(find.byKey(const Key('campo-prefijo-chip')), findsOneWidget);
+      expect(find.text('712 34 567'), findsOneWidget);
     });
 
     testWidgets('enviando bloquea el campo y el botón', (tester) async {
@@ -355,7 +431,8 @@ void main() {
       final anuncios = _interceptarAnuncios(tester);
       await _montar(tester, PasoCelularVista(alEnviar: (_) {}));
       expect(anuncios, isEmpty);
-      await _tocar(tester, 'paso-celular-enviar');
+      await _escribir(tester, 'paso-celular-telefono', '');
+      await _confirmarTeclado(tester, TextInputAction.done);
       expect(anuncios, ['Escribe tu número de celular.']);
       await _escribir(tester, 'paso-celular-telefono', '7');
       expect(anuncios.length, 2);
@@ -395,7 +472,8 @@ void main() {
             tamano: t,
           );
           await _golden(tester, 'paso_celular_vacio_$sufijo');
-          await _tocar(tester, 'paso-celular-enviar');
+          await _escribir(tester, 'paso-celular-telefono', '');
+          await _confirmarTeclado(tester, TextInputAction.done);
           await _golden(tester, 'paso_celular_error_$sufijo');
           await _montar(
             tester,

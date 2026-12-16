@@ -49,6 +49,7 @@ class CampoFormularioMarketplace extends StatefulWidget {
     this.opcional = false,
     this.sufijo,
     this.prefijo,
+    this.prefijoChip = false,
     this.marcador,
     this.cifra = false,
     this.cifraDestacada = false,
@@ -82,6 +83,10 @@ class CampoFormularioMarketplace extends StatefulWidget {
   /// Texto fijo antes del valor («+591»), alineado con él; la etiqueta queda
   /// siempre sobre el campo.
   final String? prefijo;
+
+  /// Muestra el [prefijo] como un chip (el «+591» del celular): fondo
+  /// elevado y borde redondeado, para que se lea como parte fija del número.
+  final bool prefijoChip;
 
   /// Texto de ejemplo mientras el campo está vacío.
   final String? marcador;
@@ -261,7 +266,31 @@ class _CampoFormularioMarketplaceState
                         padding: const EdgeInsetsDirectional.only(
                           end: EspaciadoCampo.s,
                         ),
-                        child: Text(widget.prefijo!, style: estiloSufijo),
+                        child: widget.prefijoChip
+                            ? DecoratedBox(
+                                key: const Key('campo-prefijo-chip'),
+                                decoration: BoxDecoration(
+                                  color: paleta.superficieElevada,
+                                  border: Border.all(color: paleta.borde),
+                                  borderRadius: BorderRadius.circular(
+                                    RadioCampo.media,
+                                  ),
+                                ),
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: EspaciadoCampo.s,
+                                    vertical: EspaciadoCampo.xs / 2,
+                                  ),
+                                  child: Text(
+                                    widget.prefijo!,
+                                    style: estiloSufijo.copyWith(
+                                      color: paleta.texto,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ),
+                              )
+                            : Text(widget.prefijo!, style: estiloSufijo),
                       ),
                 filled: false,
                 contentPadding: const EdgeInsets.symmetric(

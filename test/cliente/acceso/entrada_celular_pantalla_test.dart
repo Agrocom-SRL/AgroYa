@@ -153,6 +153,7 @@ void main() {
       find.byKey(const Key('paso-celular-telefono')),
       '70000000',
     );
+    await tester.pump();
     await tocar(tester, find.byKey(const Key('paso-celular-enviar')));
     await tester.enterText(
       find.byKey(const Key('campo-codigo-celular')),
@@ -183,6 +184,30 @@ void main() {
     await cerrar(tester);
   });
 
+  testWidgets('el campo del celular conserva el foco al abrirse el teclado', (
+    tester,
+  ) async {
+    await montar(tester);
+    final campo = find.descendant(
+      of: find.byKey(const Key('paso-celular-telefono')),
+      matching: find.byType(EditableText),
+    );
+    await tester.tap(campo);
+    await tester.pump();
+    expect(tester.widget<EditableText>(campo).focusNode.hasFocus, isTrue);
+    // Aparece el teclado: la página cambia `viewInsets` y se reconstruye.
+    tester.view.viewInsets = const FakeViewPadding(bottom: 600);
+    addTearDown(tester.view.resetViewInsets);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(campo, findsOneWidget);
+    expect(tester.widget<EditableText>(campo).focusNode.hasFocus, isTrue);
+    await tester.enterText(campo, '70000000');
+    await tester.pump();
+    expect(find.text('700 00 000'), findsOneWidget);
+    await cerrar(tester);
+  });
+
   testWidgets('con el código confirmado entra a su cuenta', (tester) async {
     await montar(tester);
     await verificar(tester);
@@ -206,6 +231,7 @@ void main() {
       find.byKey(const Key('paso-nombre-apellido')),
       'Roca',
     );
+    await tester.pump();
     await tocar(tester, find.byKey(const Key('paso-nombre-continuar')));
     // No vuelve a pedir el celular: faltan solo las casillas legales.
     expect(find.byKey(const Key('paso-celular-telefono')), findsNothing);

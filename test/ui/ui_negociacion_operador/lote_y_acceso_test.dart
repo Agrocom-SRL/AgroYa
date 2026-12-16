@@ -1,3 +1,4 @@
+import 'package:agroya/nucleo/auth/prerregistro_store.dart';
 import 'package:agroya/nucleo/auth/cuenta/domain/entrada_con_celular.dart';
 import 'package:agroya/nucleo/auth/cuenta/domain/verificacion_codigo.dart';
 import 'package:agroya/l10n/app_localizations_es.dart';
@@ -444,10 +445,35 @@ void main() {
       expect(find.byType(RegistroProveedorPantalla), findsOneWidget);
     });
 
+    Future<void> escribirNombre(WidgetTester tester) async {
+      expect(find.byKey(const Key('paso-nombre-nombre')), findsOneWidget);
+      await tester.enterText(
+        find.descendant(
+          of: find.byKey(const Key('paso-nombre-nombre')),
+          matching: find.byType(EditableText),
+        ),
+        'Ana',
+      );
+      await tester.enterText(
+        find.descendant(
+          of: find.byKey(const Key('paso-nombre-apellido')),
+          matching: find.byType(EditableText),
+        ),
+        'Rojas',
+      );
+      await tester.pump();
+      await tester.ensureVisible(
+        find.byKey(const Key('paso-nombre-continuar')),
+      );
+      await tester.tap(find.byKey(const Key('paso-nombre-continuar')));
+      await tester.pumpAndSettle();
+    }
+
     Future<void> abrirRegistro(
       WidgetTester tester, {
       Size tamano = telefonoGrande,
       double escala = 1.0,
+      _PrerregistroFalso? prerregistro,
     }) async {
       await montar(
         tester,
@@ -458,7 +484,10 @@ void main() {
             selector: _Imagenes(),
             l10n: AppLocalizationsEs(),
           ),
-          child: RegistroProveedorPantalla(alTerminar: () {}),
+          child: RegistroProveedorPantalla(
+            alTerminar: () {},
+            prerregistro: prerregistro ?? _PrerregistroFalso(),
+          ),
         ),
         dependencias: entorno.dependencias,
         tamano: tamano,
@@ -466,9 +495,25 @@ void main() {
         envolverEnScaffold: false,
       );
       await esperar(tester);
-      // El registro empieza por el celular (ADR 0071).
+      // El registro empieza por el nombre y sigue con el celular (ADR 0047).
+      await escribirNombre(tester);
       await verificarCelularEnRegistro(tester);
     }
+
+    testWidgets(
+      'el registro pide primero el nombre y lo guarda en el teléfono',
+      (tester) async {
+        final store = _PrerregistroFalso();
+        await abrirRegistro(tester, prerregistro: store);
+        expect(
+          store.valor,
+          const Prerregistro(nombre: 'Ana', apellido: 'Rojas'),
+        );
+        // Los datos personales vienen llenos con lo que escribió al empezar.
+        expect(find.text('Ana'), findsOneWidget);
+        expect(find.text('Rojas'), findsOneWidget);
+      },
+    );
 
     for (final (tamano, escala) in matriz) {
       testWidgets('el registro se lee completo en ${sufijo(tamano, escala)}', (
@@ -486,6 +531,20 @@ void main() {
       tester,
     ) async {
       await abrirRegistro(tester);
+      // Borra el nombre que traía del primer paso.
+      await tester.enterText(
+        find.byWidgetPredicate(
+          (w) => w is EditableText && w.controller.text == 'Ana',
+        ),
+        '',
+      );
+      await tester.enterText(
+        find.byWidgetPredicate(
+          (w) => w is EditableText && w.controller.text == 'Rojas',
+        ),
+        '',
+      );
+      await tester.pump();
       // «Crear cuenta» va anclado al pie, siempre a la vista.
       await tester.tap(find.text('Crear cuenta'));
       await tester.pump();
@@ -499,8 +558,8 @@ void main() {
     testWidgets('el registro abierto desde la portada vuelve a la entrada', (
       tester,
     ) async {
-      // La ✕ hace pop hasta la puerta: debe quedar la entrada por celular,
-      // no otra vez la portada.
+      // Volver desde el nombre hace pop hasta la puerta: debe quedar la
+      // entrada por celular, no otra vez la portada.
       await montar(
         tester,
         PuertaAcceso(conPortada: true, construir: (_, _) => const SizedBox()),
@@ -511,8 +570,9 @@ void main() {
       await esperar(tester);
       await tester.tap(find.byKey(const Key('portada-operador-registro')));
       await tester.pumpAndSettle();
-      expect(find.text('¿Cuál es tu celular?'), findsOneWidget);
-      await tester.tap(find.byKey(const Key('verificacion-cerrar')).last);
+      // El registro empieza por el nombre, como en el cliente (ADR 0047).
+      expect(find.byKey(const Key('paso-nombre-nombre')), findsOneWidget);
+      await tester.tap(find.byKey(const Key('acceso-volver')).last);
       await tester.pumpAndSettle();
       expect(find.byType(RegistroProveedorPantalla), findsNothing);
       expect(find.byKey(const Key('entrada-crear-cuenta')), findsOneWidget);
@@ -545,7 +605,8 @@ void main() {
       );
       await tester.tap(find.text('abrir'));
       await tester.pumpAndSettle();
-      // El primer paso es el celular: solo la ✕, sin flecha.
+      // Primero el nombre y después el celular: solo la ✕, sin flecha.
+      await escribirNombre(tester);
       expect(find.text('¿Cuál es tu celular?'), findsOneWidget);
       expect(find.byKey(const Key('registro-operador-atras')), findsNothing);
       await verificarCelularEnRegistro(tester);
@@ -562,4 +623,19 @@ void main() {
       expect(find.text('abrir'), findsOneWidget);
     });
   });
+}
+
+class _PrerregistroFalso implements PrerregistroStore {
+  Prerregistro? valor;
+  @override
+  Future<void> guardar({
+    required String nombre,
+    required String apellido,
+  }) async => valor = Prerregistro(nombre: nombre, apellido: apellido);
+  @override
+  Future<Prerregistro?> leer() async => valor;
+  @override
+  Future<void> borrar() async => valor = null;
+  @override
+  Future<void> guardarTelefono(String telefono) async {}
 }

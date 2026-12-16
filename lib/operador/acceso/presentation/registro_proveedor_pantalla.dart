@@ -6,7 +6,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:agroya/l10n/app_localizations.dart';
 import 'package:agroya/nucleo/auth/cuenta/domain/verificacion_codigo.dart';
 import 'package:agroya/nucleo/auth/cuenta/presentation/cuenta_ya_registrada_pantalla.dart';
-import 'package:agroya/nucleo/auth/cuenta/presentation/verificacion_celular_registro.dart';
+import 'package:agroya/nucleo/auth/cuenta/presentation/paso_nombre_vista.dart';
+import 'package:agroya/operador/acceso/presentation/verificacion_celular_paso.dart';
+import 'package:agroya/nucleo/auth/prerregistro_store.dart';
 import 'package:agroya/nucleo/camara/selector_imagen.dart';
 import 'package:agroya/nucleo/legal/domain/legal.dart';
 import 'package:agroya/nucleo/legal/presentation/bloque_legal_registro.dart';
@@ -17,6 +19,7 @@ import 'package:agroya/nucleo/ui/componentes/capa_enviando_campo.dart';
 import 'package:agroya/nucleo/ui/componentes/encabezado_de_marca.dart';
 import 'package:agroya/operador/acceso/presentation/lienzo_acceso_operador.dart';
 import 'package:agroya/nucleo/ui/componentes/indicador_pasos_campo.dart';
+import 'package:agroya/nucleo/ui/imagenes_campo.dart';
 import 'package:agroya/nucleo/ui/paleta_campo.dart';
 import 'package:agroya/nucleo/ui/tipografia_campo.dart';
 import 'package:agroya/nucleo/ui/tokens_campo.dart';
@@ -84,10 +87,15 @@ class RegistroProveedorPantalla extends StatefulWidget {
     required this.alTerminar,
     this.telefonoVerificado,
     this.tokenDeVerificacion,
+    this.prerregistro = const PrerregistroStore(),
     super.key,
   });
 
   final VoidCallback alTerminar;
+
+  /// Nombre y apellido del registro, guardados en el teléfono hasta que el
+  /// servidor crea la cuenta (ADR 0045).
+  final PrerregistroStore prerregistro;
 
   /// El celular ya verificado en la entrada y su token: con los dos, el
   /// registro no vuelve a pedir el número.
@@ -136,6 +144,10 @@ class _RegistroProveedorPantallaState extends State<RegistroProveedorPantalla> {
   late String? _tokenDeVerificacion = widget.tokenDeVerificacion;
   bool _verificacionVencida = false;
 
+  /// El registro empieza por «¿Cómo te llamas?», igual que en el cliente
+  /// (ADR 0047); desde la entrada, con el celular ya verificado, se salta.
+  late bool _nombreListo = widget.tokenDeVerificacion != null;
+
   /// Versiones legales vigentes; se piden al abrir el registro para que
   /// estén listas al llegar al último paso.
   late final LegalCubit _legal;
@@ -147,6 +159,42 @@ class _RegistroProveedorPantallaState extends State<RegistroProveedorPantalla> {
   void initState() {
     super.initState();
     _legal = LegalCubit(context.read<LegalRepositorio>())..cargar();
+    _leerPrerregistro();
+  }
+
+  Future<void> _leerPrerregistro() async {
+    Prerregistro? guardado;
+    try {
+      guardado = await widget.prerregistro.leer();
+    } on Object {
+      guardado = null; // se trata como «sin registro a medias»
+    }
+    if (!mounted || guardado == null) return;
+    setState(() {
+      if (_nombres.text.isEmpty) _nombres.text = guardado!.nombre;
+      if (_apellidos.text.isEmpty) _apellidos.text = guardado!.apellido;
+    });
+  }
+
+  Future<void> _confirmarNombre(String nombre, String apellido) async {
+    setState(() {
+      _nombres.text = nombre;
+      _apellidos.text = apellido;
+      _nombreListo = true;
+    });
+    try {
+      await widget.prerregistro.guardar(nombre: nombre, apellido: apellido);
+    } on Object {
+      // Sin preferencias el registro sigue: el nombre queda en memoria.
+    }
+  }
+
+  Future<void> _borrarPrerregistro() async {
+    try {
+      await widget.prerregistro.borrar();
+    } on Object {
+      // Un nombre viejo en el teléfono no bloquea la cuenta ya creada.
+    }
   }
 
   @override
@@ -421,14 +469,31 @@ class _RegistroProveedorPantallaState extends State<RegistroProveedorPantalla> {
     final l10n = AppLocalizations.of(context);
     final texto = Theme.of(context).textTheme;
     return BlocConsumer<RegistroCubit, RegistroEstado>(
-      listener: (context, e) {},
+      // Con la cuenta creada, el nombre ya vive en el servidor.
+      listenWhen: (a, b) =>
+          a.paso == PasoRegistro.cuenta && b.paso != PasoRegistro.cuenta,
+      listener: (context, e) => _borrarPrerregistro(),
       builder: (context, estado) {
+        if (!_nombreListo && estado.paso == PasoRegistro.cuenta) {
+          return LienzoAccesoOperador(
+            conVolver: true,
+            desplazable: false,
+            foto: ImagenesCampo.portadaOperador,
+            child: PasoNombreVista(
+              key: const Key('registro-operador-nombre'),
+              nombreInicial: _nombres.text,
+              apellidoInicial: _apellidos.text,
+              alContinuar: _confirmarNombre,
+            ),
+          );
+        }
         if (_tokenDeVerificacion == null &&
             estado.paso == PasoRegistro.cuenta) {
-          return VerificacionCelularRegistro(
+          return VerificacionCelularPaso(
             rol: RolApp.operador,
             aviso: _verificacionVencida ? l10n.verifWaTokenVencido : null,
-            alCerrar: () => Navigator.of(context).pop(),
+            // «Atrás» vuelve al nombre, como en el cliente.
+            alVolver: () => setState(() => _nombreListo = false),
             alVerificado: (telefono, token) => setState(() {
               _telefonoVerificado = telefono;
               _tokenDeVerificacion = token;

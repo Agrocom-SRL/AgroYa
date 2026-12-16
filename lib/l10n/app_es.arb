@@ -1470,6 +1470,8 @@
   "marcaEtiquetaOperador": "AgroYa, app para operadores",
   "marcaEtiquetaCliente": "AgroYa, app para clientes",
   "portadaOperadorLema": "Tu trabajo como operador, también en el lote sin señal",
+  "portadaClienteLema": "Publica tu solicitud de fumigación y elige a tu operador",
+  "portadaClienteRegistrarse": "Soy cliente y quiero registrarme",
   "portadaOperadorPanelDetalle": "Ofrece tu precio por hectárea, registra el trabajo en el lote y recibe tus calificaciones.",
   "proveedorAccesoRegistrate": "Regístrate",
   "proveedorAccesoNombres": "Nombres",
