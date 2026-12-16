@@ -88,7 +88,7 @@ Las recomendaciones están en el ADR 0082 de `agroya-web`. Las que cambian panta
 
 Como la app está en beta y los datos del servidor se pueden rehacer con los seeders, el dueño adelanta la etapa 3: **el cliente entra solo con el celular**. Al abrir la app se pide primero el celular y el código de WhatsApp; con el token se llama a `POST /api/sesion/por-celular` (etapa 2). Si el número tiene cuenta, entra; si no la tiene (`404 sin_cuenta`), se piden nombre y apellido y se crea la cuenta con el mismo token, sin volver a pedir el celular. «Crear cuenta» abre el registro que empieza por el nombre.
 
-Se retiran del cliente `LoginClientePantalla`, `LoginClienteCubit`, `RegistroClientePantalla`, `RegistroClienteCubit` y `FormularioAccesoEstado`. Los métodos `iniciarSesion` y `registrar` del repositorio del cliente quedan sin pantalla que los use y se retiran en un paso aparte. El operador conserva el ingreso con contraseña hasta su propio paso.
+Se retiran del cliente `LoginClientePantalla`, `LoginClienteCubit`, `RegistroClientePantalla`, `RegistroClienteCubit` y `FormularioAccesoEstado`. Los métodos `iniciarSesion` y `registrar` del repositorio del cliente, sin pantalla que los use ni endpoint que los atienda, también se retiraron, junto con `ReglasAcceso`, `AccesoExcepcion` y `DatosRegistroCliente`. El operador conserva el ingreso con contraseña hasta su propio paso.
 
 ## Nota 2026-12-15: registro a medias guardado en el teléfono (app cliente)
 

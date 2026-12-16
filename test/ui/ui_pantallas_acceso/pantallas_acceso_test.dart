@@ -13,10 +13,7 @@ import 'dart:io' show Platform;
 
 import 'package:agroya/cliente/acceso/data/acceso_demo.dart';
 import 'package:agroya/cliente/acceso/domain/acceso_repositorio.dart'
-    hide
-        MotivoFalloAcceso,
-        RegistroConCelularResultado,
-        DatosRegistroConCelular;
+    hide RegistroConCelularResultado, DatosRegistroConCelular;
 import 'package:agroya/cliente/acceso/presentation/registro_celular_pantalla.dart';
 import 'package:agroya/cliente/acceso/presentation/onboarding_cubit.dart';
 import 'package:agroya/cliente/acceso/presentation/onboarding_pantalla.dart';

@@ -1,7 +1,5 @@
-// Acceso del cliente según el contrato de cuenta: `app` en el ingreso,
-// `429`, `403 tipo_de_cuenta_incorrecto`, `409 cuenta_ya_registrada`, sesión
-// restringida por eliminación, cuenta regresiva del ingreso y renovación de la
-// sesión al desbloquear con la biometría.
+// Acceso del cliente según el contrato de cuenta: sesión restringida por
+// eliminación y renovación de la sesión al desbloquear con la biometría.
 
 import 'package:agroya/cliente/acceso/data/acceso_demo.dart';
 import 'package:agroya/cliente/acceso/data/acceso_red.dart';
@@ -12,7 +10,6 @@ import 'package:agroya/l10n/app_localizations_es.dart';
 import 'package:agroya/nucleo/auth/biometria.dart';
 import 'package:agroya/nucleo/auth/bloqueo_biometrico.dart';
 import 'package:agroya/nucleo/auth/bloqueo_biometrico_store.dart';
-import 'package:agroya/nucleo/legal/domain/legal.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../red/dobles_red.dart';
@@ -24,21 +21,6 @@ class _Onboarding implements OnboardingStore {
   @override
   Future<void> marcar() async {}
 }
-
-final _usuarioJson = {
-  'id': 7,
-  'name': 'Rosa Condori',
-  'username': 'rosa.c',
-  'persona_id': null,
-};
-
-final _token = {
-  'token': 'tok-1',
-  'token_type': 'Bearer',
-  'usuario': _usuarioJson,
-  'rol': {'id': 6, 'name': 'cliente', 'description': 'Cliente'},
-  'dispositivo': {},
-};
 
 void main() {
   group('AccesoRed según el contrato de cuenta', () {
@@ -54,130 +36,6 @@ void main() {
         onboarding: _Onboarding(),
       );
       red.servidor.responder('DELETE', '/api/auth/token', codigo: 204);
-    });
-
-    test('el ingreso declara la app cliente y acepta teléfono', () async {
-      red.servidor
-        ..responder('POST', '/api/auth/token', codigo: 201, cuerpo: _token)
-        ..responder(
-          'GET',
-          '/api/auth/sesion',
-          cuerpo: {'usuario': _usuarioJson, 'rol': _token['rol']},
-        )
-        ..responder(
-          'GET',
-          '/api/clientes/mi',
-          cuerpo: {
-            'cliente': {'id': 1, 'tipo': 'persona', 'telefono': '+59170012345'},
-          },
-        );
-      await acceso.iniciarSesion(usuario: ' 70012345 ', contrasena: 'abcd');
-      final cuerpo =
-          red.servidor.de('POST', '/api/auth/token').single.cuerpo! as Map;
-      expect(cuerpo['app'], 'cliente');
-      expect(cuerpo['username'], '70012345');
-    });
-
-    test('429 se distingue de una contraseña errada', () async {
-      red.servidor.responder(
-        'POST',
-        '/api/auth/token',
-        codigo: 429,
-        cuerpo: {},
-      );
-      await expectLater(
-        acceso.iniciarSesion(usuario: 'rosa', contrasena: 'x'),
-        throwsA(
-          isA<AccesoExcepcion>().having(
-            (e) => e.motivo,
-            'motivo',
-            MotivoFalloAcceso.demasiadosIntentos,
-          ),
-        ),
-      );
-    });
-
-    test('403 tipo_de_cuenta_incorrecto explica a qué app ir', () async {
-      red.servidor.responder(
-        'POST',
-        '/api/auth/token',
-        codigo: 403,
-        cuerpo: {
-          'message':
-              'Esta cuenta es de proveedor: ingresa en la app Agrocom '
-              'Operador.',
-          'codigo': 'tipo_de_cuenta_incorrecto',
-          'tipo_cuenta': 'proveedor',
-        },
-      );
-      await expectLater(
-        acceso.iniciarSesion(usuario: 'carlos', contrasena: 'abcd'),
-        throwsA(
-          isA<AccesoExcepcion>().having(
-            (e) => e.porCampo[CampoAcceso.usuario],
-            'mensaje',
-            contains('app Agrocom Operador'),
-          ),
-        ),
-      );
-      expect(red.tokens.token, isNull);
-    });
-
-    test('409 cuenta_ya_registrada no crea cuenta ni inicia sesión', () async {
-      red.servidor.responder(
-        'POST',
-        '/api/clientes/registro',
-        codigo: 409,
-        cuerpo: {
-          'message': 'Ya tienes una cuenta.',
-          'codigo': 'cuenta_ya_registrada',
-          'tipo_cuenta': 'cliente',
-        },
-      );
-      await expectLater(
-        acceso.registrar(
-          const DatosRegistroCliente(
-            nombre: 'Rosa Condori',
-            telefono: '70012345',
-            usuario: 'rosa.c',
-            contrasena: 'abcd',
-            correo: 'respaldo@correo.bo',
-            aceptacion: AceptacionLegal(
-              terminosVersion: '2026-3',
-              privacidadVersion: '2026-3',
-            ),
-          ),
-        ),
-        throwsA(
-          isA<AccesoExcepcion>()
-              .having(
-                (e) => e.motivo,
-                'motivo',
-                MotivoFalloAcceso.cuentaYaRegistrada,
-              )
-              .having((e) => e.tipoCuenta, 'tipoCuenta', 'cliente'),
-        ),
-      );
-      expect(red.servidor.de('POST', '/api/auth/token'), isEmpty);
-    });
-
-    test('una cuenta en eliminación entra con la sesión restringida', () async {
-      red.servidor
-        ..responder('POST', '/api/auth/token', codigo: 201, cuerpo: _token)
-        ..responder(
-          'GET',
-          '/api/auth/sesion',
-          codigo: 403,
-          cuerpo: {'message': 'x', 'codigo': 'cuenta_en_eliminacion'},
-        );
-      final s = await acceso.iniciarSesion(
-        usuario: 'rosa.c',
-        contrasena: 'abcd',
-      );
-      expect(s.enEliminacion, isTrue);
-      expect(s.nombre, 'Rosa Condori');
-      // El token se conserva: con él se ve el estado y se cancela.
-      expect(red.tokens.token, 'tok-1');
     });
 
     test('al abrir con la sesión restringida no descarta el token', () async {
