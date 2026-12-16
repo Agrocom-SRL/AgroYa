@@ -244,6 +244,11 @@ class _PuertaAccesoClienteState extends State<PuertaAccesoCliente> {
               RegistroCelularPantalla.entrada(
                 alEntrar: _entrar,
                 alCrearCuenta: () => setState(() => _registro = true),
+                // Como en el operador, la entrada vuelve a la portada.
+                alVolver: () => setState(() {
+                  _verPortada = true;
+                  _vencida = false;
+                }),
                 nota: _vencida
                     ? AppLocalizations.of(context).accesoSesionVencioEntraNuevo
                     : widget.notaAcceso,

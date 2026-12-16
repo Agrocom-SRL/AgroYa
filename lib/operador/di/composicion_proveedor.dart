@@ -66,6 +66,7 @@ Future<ComposicionProveedor> componerProveedor(Flavor flavor) async {
   final proveedor = DependenciasProveedor.red(
     http,
     negociacion: negociacion,
+    api: api,
     seguridad: seguridad,
     legal: LegalRed(api),
     ubicaciones: ubicaciones,

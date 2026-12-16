@@ -7,7 +7,7 @@ import 'package:agroya/l10n/app_localizations.dart';
 import 'package:agroya/nucleo/auth/cuenta/domain/verificacion_codigo.dart';
 import 'package:agroya/nucleo/auth/cuenta/presentation/cuenta_ya_registrada_pantalla.dart';
 import 'package:agroya/nucleo/auth/cuenta/presentation/paso_nombre_vista.dart';
-import 'package:agroya/nucleo/auth/cuenta/presentation/verificacion_celular_registro.dart';
+import 'package:agroya/operador/acceso/presentation/verificacion_celular_paso.dart';
 import 'package:agroya/nucleo/auth/prerregistro_store.dart';
 import 'package:agroya/nucleo/camara/selector_imagen.dart';
 import 'package:agroya/nucleo/legal/domain/legal.dart';
@@ -487,11 +487,11 @@ class _RegistroProveedorPantallaState extends State<RegistroProveedorPantalla> {
         }
         if (_tokenDeVerificacion == null &&
             estado.paso == PasoRegistro.cuenta) {
-          return VerificacionCelularRegistro(
+          return VerificacionCelularPaso(
             rol: RolApp.operador,
             aviso: _verificacionVencida ? l10n.verifWaTokenVencido : null,
-            // La ✕ y «atrás» vuelven al nombre, como en el cliente.
-            alCerrar: () => setState(() => _nombreListo = false),
+            // «Atrás» vuelve al nombre, como en el cliente.
+            alVolver: () => setState(() => _nombreListo = false),
             alVerificado: (telefono, token) => setState(() {
               _telefonoVerificado = telefono;
               _tokenDeVerificacion = token;

@@ -1,3 +1,6 @@
+import 'package:agroya/nucleo/auth/cuenta/data/verificacion_codigo_demo.dart';
+import 'package:agroya/nucleo/auth/cuenta/domain/autocompletado_codigo.dart';
+import 'package:agroya/nucleo/auth/cuenta/domain/verificacion_codigo.dart';
 import 'package:agroya/nucleo/auth/prerregistro_store.dart';
 import 'package:agroya/nucleo/auth/cuenta/domain/entrada_con_celular.dart';
 import 'package:agroya/nucleo/auth/cuenta/domain/verificacion_codigo.dart';
@@ -203,6 +206,12 @@ String _tam(Size t) => '${t.width.toInt()}x${t.height.toInt()}';
 /// por celular.
 Widget _puertaOperador({bool conPortada = false}) => MultiRepositoryProvider(
   providers: [
+    RepositoryProvider<VerificacionCodigoRepositorio>.value(
+      value: VerificacionCodigoDemo(),
+    ),
+    RepositoryProvider<AutocompletadoCodigo>.value(
+      value: const AutocompletadoCodigoNulo(),
+    ),
     RepositoryProvider<AccesoProveedorRepositorio>.value(value: _AccesoFalso()),
     RepositoryProvider<RegistroDronesRepositorio>.value(value: _DronesFalso()),
     RepositoryProvider<SelectorImagen>.value(value: _Imagenes()),
@@ -221,6 +230,12 @@ Widget _registro() => MultiRepositoryProvider(
     RepositoryProvider<LegalRepositorio>.value(value: LegalDemo()),
     RepositoryProvider<CuentaSeguridadRepositorio>.value(
       value: CuentaSeguridadDemo(),
+    ),
+    RepositoryProvider<VerificacionCodigoRepositorio>.value(
+      value: VerificacionCodigoDemo(),
+    ),
+    RepositoryProvider<AutocompletadoCodigo>.value(
+      value: const AutocompletadoCodigoNulo(),
     ),
   ],
   child: BlocProvider(

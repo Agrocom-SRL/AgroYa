@@ -15,7 +15,13 @@ import 'package:agroya/nucleo/notificaciones/domain/bus_de_cambios.dart';
 import 'package:agroya/nucleo/evidencias/compresor_adaptativo.dart';
 import 'package:agroya/nucleo/auth/bloqueo_biometrico.dart';
 import 'package:agroya/nucleo/auth/cuenta/data/cuenta_seguridad_demo.dart';
+import 'package:agroya/nucleo/auth/cuenta/domain/autocompletado_codigo.dart';
 import 'package:agroya/nucleo/auth/cuenta/domain/cuenta_seguridad.dart';
+import 'package:agroya/nucleo/auth/cuenta/data/autocompletado_codigo_canal.dart';
+import 'package:agroya/nucleo/auth/cuenta/data/verificacion_codigo_demo.dart';
+import 'package:agroya/nucleo/auth/cuenta/data/verificacion_codigo_red.dart';
+import 'package:agroya/nucleo/auth/cuenta/domain/verificacion_codigo.dart';
+import 'package:agroya/nucleo/api/api_client.dart';
 import 'package:agroya/nucleo/legal/data/legal_demo.dart';
 import 'package:agroya/nucleo/legal/domain/legal.dart';
 import 'package:agroya/nucleo/moderacion/data/moderacion_demo.dart';
@@ -77,6 +83,8 @@ class DependenciasProveedor {
     SelectorArchivos? selectorArchivos,
     GestorPermisos? permisos,
     CuentaSeguridadRepositorio? seguridad,
+    VerificacionCodigoRepositorio? verificacionCodigo,
+    AutocompletadoCodigo? autocompletadoCodigo,
     LegalRepositorio? legal,
     FuenteTokenPush? fuentePush,
     this.datosPersonales,
@@ -91,6 +99,9 @@ class DependenciasProveedor {
        selectorArchivos = selectorArchivos ?? SelectorArchivosSistema(),
        permisos = permisos ?? GestorPermisosEnMemoria(),
        seguridad = seguridad ?? CuentaSeguridadDemo(),
+       verificacionCodigo = verificacionCodigo ?? VerificacionCodigoDemo(),
+       autocompletadoCodigo =
+           autocompletadoCodigo ?? const AutocompletadoCodigoNulo(),
        legal = legal ?? LegalDemo(),
        registroPush = RegistroPush(
          fuente: fuentePush ?? const FuenteTokenPushNula(),
@@ -138,6 +149,7 @@ class DependenciasProveedor {
     MarketplaceHttp http, {
     required DependenciasNegociacion negociacion,
     required LegalRepositorio legal,
+    required ApiClient api,
     CuentaSeguridadRepositorio? seguridad,
     UbicacionesRed? ubicaciones,
     PuenteSocket Function(BusDeCambios bus)? crearPuenteSocket,
@@ -165,6 +177,8 @@ class DependenciasProveedor {
     versiones: VersionesDocumentosRed(http),
     permisos: GestorPermisosPlataforma(),
     seguridad: seguridad,
+    verificacionCodigo: VerificacionCodigoRed(api: api),
+    autocompletadoCodigo: AutocompletadoCodigoCanal(),
     legal: legal,
     crearPuenteSocket: crearPuenteSocket,
   );
@@ -225,6 +239,13 @@ class DependenciasProveedor {
   /// eliminar la cuenta (códigos por WhatsApp, SMS o correo).
   final CuentaSeguridadRepositorio seguridad;
 
+  /// Verificación del celular por código de WhatsApp del acceso y el
+  /// registro (`/api/verificacion-celular/*`, ADR 0047).
+  final VerificacionCodigoRepositorio verificacionCodigo;
+
+  /// Lee el código de WhatsApp en Android; nulo en demo y pruebas.
+  final AutocompletadoCodigo autocompletadoCodigo;
+
   /// Versiones legales vigentes que el registro muestra y acepta
   /// (`GET /api/legal/vigentes`); en demo y pruebas, las de [LegalDemo].
   final LegalRepositorio legal;
@@ -243,6 +264,10 @@ class DependenciasProveedor {
     RepositoryProvider<SelectorArchivos>.value(value: selectorArchivos),
     RepositoryProvider<GestorPermisos>.value(value: permisos),
     RepositoryProvider<CuentaSeguridadRepositorio>.value(value: seguridad),
+    RepositoryProvider<VerificacionCodigoRepositorio>.value(
+      value: verificacionCodigo,
+    ),
+    RepositoryProvider<AutocompletadoCodigo>.value(value: autocompletadoCodigo),
     RepositoryProvider<LegalRepositorio>.value(value: legal),
     if (soporte != null)
       RepositoryProvider<SoporteRepositorio>.value(value: soporte!),

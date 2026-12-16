@@ -291,6 +291,11 @@ void main() {
     await tester.tap(find.byKey(const Key('portada-cliente-entrar')));
     await tester.pumpAndSettle();
     expect(find.text('Ingresa con tu celular'), findsOneWidget);
+
+    // Como en el operador, «atrás» desde la entrada vuelve a la portada.
+    await tester.tap(find.byTooltip('Atrás').first);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('portada-cliente-entrar')), findsOneWidget);
   });
 
   testWidgets(

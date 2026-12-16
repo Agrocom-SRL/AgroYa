@@ -44,18 +44,19 @@ class RegistroCelularPantalla extends StatefulWidget {
   const RegistroCelularPantalla.entrada({
     required this.alEntrar,
     required VoidCallback this.alCrearCuenta,
+    this.alVolver,
     this.nota,
     this.prerregistro = const PrerregistroStore(),
     this.ahora,
     super.key,
   }) : entrar = true,
-       editarNombre = false,
-       alVolver = null;
+       editarNombre = false;
 
   /// La cuenta ya existe y la sesión está abierta.
   final ValueChanged<SesionCliente> alEntrar;
 
-  /// Sale del registro (a la portada o a la entrada).
+  /// Sale del registro (a la entrada) o de la entrada (a la portada), como en
+  /// el operador.
   final VoidCallback? alVolver;
 
   /// Entrada por celular en lugar del registro.
@@ -155,7 +156,10 @@ class _RegistroCelularPantallaState extends State<RegistroCelularPantalla> {
             onPopInvokedWithResult: (salio, _) {
               if (salio || estado.enviando) return;
               if (widget.entrar) {
-                if (estado.sinCuenta &&
+                if (estado.paso == PasoRegistroCelular.celular &&
+                    !estado.sinCuenta) {
+                  widget.alVolver?.call();
+                } else if (estado.sinCuenta &&
                     estado.paso == PasoRegistroCelular.nombre) {
                   _registro.cambiarNumero();
                 } else {
@@ -169,7 +173,9 @@ class _RegistroCelularPantallaState extends State<RegistroCelularPantalla> {
             },
             child: LienzoAcceso(
               conVolver:
-                  !widget.entrar || estado.paso != PasoRegistroCelular.celular,
+                  !widget.entrar ||
+                  widget.alVolver != null ||
+                  estado.paso != PasoRegistroCelular.celular,
               desplazable: false,
               child: AnimatedSwitcher(
                 duration: MovimientoCampo.duracion(

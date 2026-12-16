@@ -1,13 +1,13 @@
-// Ayuda de pruebas: pasa el primer paso del registro (ADR 0071, «Verifica tu
-// número») con el repositorio demo, que da el celular por verificado tras dos
-// consultas, sin WhatsApp real.
+// Ayuda de pruebas: pasa el paso «celular → código» del acceso y el registro
+// (ADR 0047) con la verificación demo, cuyo código válido es `000000`, sin
+// WhatsApp real.
 
+import 'package:agroya/nucleo/auth/cuenta/data/verificacion_codigo_demo.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// Escribe [celular], continúa y deja correr el sondeo demo hasta que la
-/// pantalla de verificación entrega el token y el registro sigue en su
-/// paso 1 de datos.
+/// Escribe [celular], pide el código, escribe el código demo y deja correr la
+/// confirmación hasta que la pantalla entrega el token.
 Future<void> verificarCelularEnRegistro(
   WidgetTester tester, {
   String celular = '77123456',
@@ -16,17 +16,32 @@ Future<void> verificarCelularEnRegistro(
   // Si el registro ya pasó por la verificación (se remontó con otra escala),
   // no hay nada que hacer.
   if (find.byKey(const Key('verificacion-celular')).evaluate().isEmpty) return;
-  final campo = find.descendant(
-    of: find.byKey(const Key('verificacion-celular')),
-    matching: find.byType(TextFormField),
+  await tester.enterText(
+    find.descendant(
+      of: find.byKey(const Key('paso-celular-telefono')),
+      matching: find.byType(EditableText),
+    ),
+    celular,
   );
-  await tester.enterText(campo, celular);
-  final continuar = find.byKey(const Key('verificacion-continuar'));
-  await tester.ensureVisible(continuar);
+  final enviar = find.byKey(const Key('paso-celular-enviar'));
+  await tester.ensureVisible(enviar);
   await tester.pump();
-  await tester.tap(continuar);
-  for (var i = 0; i < 40; i++) {
-    await tester.pump(const Duration(milliseconds: 500));
+  await tester.tap(enviar);
+  for (var i = 0; i < 10; i++) {
+    await tester.pump(const Duration(milliseconds: 100));
+    if (find.byKey(const Key('campo-codigo-celular')).evaluate().isNotEmpty) {
+      break;
+    }
+  }
+  await tester.enterText(
+    find.descendant(
+      of: find.byKey(const Key('campo-codigo-celular')),
+      matching: find.byType(EditableText),
+    ),
+    VerificacionCodigoDemo.codigoValido,
+  );
+  for (var i = 0; i < 20; i++) {
+    await tester.pump(const Duration(milliseconds: 200));
     if (find.byKey(const Key('verificacion-codigo')).evaluate().isEmpty &&
         find.byKey(const Key('verificacion-celular')).evaluate().isEmpty) {
       break;

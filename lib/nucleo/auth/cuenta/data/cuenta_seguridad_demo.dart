@@ -77,15 +77,6 @@ class CuentaSeguridadDemo implements CuentaSeguridadRepositorio {
   }
 
   @override
-  Future<VerificacionIniciada> iniciarVerificacionRegistro(
-    String telefono,
-  ) async => _iniciadaDemo();
-
-  @override
-  Future<ConsultaVerificacion> consultarVerificacionRegistro(String id) async =>
-      _consultaDemo(conToken: true);
-
-  @override
   Future<VerificacionIniciada> iniciarVerificacionCuenta() async {
     if (telefonoVerificado) throw const CuentaTelefonoYaVerificado();
     return _iniciadaDemo();
