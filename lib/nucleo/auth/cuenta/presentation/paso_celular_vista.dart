@@ -27,6 +27,17 @@ String? normalizarCelularRegistro(String crudo) {
   return null;
 }
 
+/// Lo contrario de [normalizarCelularRegistro], para precargar el campo: un
+/// celular guardado de Bolivia (`+59171234567`) vuelve a `712 34 567`, sin el
+/// prefijo que el campo ya muestra. Otro país se deja con su `+`.
+String celularParaCampo(String guardado) {
+  final limpio = guardado.trim();
+  final local = limpio.startsWith(prefijoCelularBolivia)
+      ? limpio.substring(prefijoCelularBolivia.length)
+      : limpio;
+  return FormatoCelularBolivia.formatear(local);
+}
+
 /// Normaliza un correo escrito en el paso de acceso, o devuelve `null` si la
 /// forma no es válida. Solo revisa la forma: la regla final la da el servidor.
 String? normalizarCorreoAcceso(String crudo) {
@@ -160,7 +171,7 @@ class _PasoCelularVistaState extends State<PasoCelularVista> {
       : DestinoAcceso.celular;
   late final _telefono = TextEditingController(
     text: _destino == DestinoAcceso.celular
-        ? FormatoCelularBolivia.formatear(widget.telefonoInicial)
+        ? celularParaCampo(widget.telefonoInicial)
         : '',
   );
   late final _correo = TextEditingController(

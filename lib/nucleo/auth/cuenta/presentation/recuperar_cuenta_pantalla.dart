@@ -229,11 +229,7 @@ class _VerificarContactoPantallaState extends State<VerificarContactoPantalla> {
     if (actual == null || actual.isEmpty) return '';
     if (widget.canal == CanalCodigo.correo) return actual;
     // Un celular de Bolivia se muestra sin el prefijo, que el campo ya pone.
-    return actual.startsWith(prefijoCelularBolivia)
-        ? FormatoCelularBolivia.formatear(
-            actual.substring(prefijoCelularBolivia.length),
-          )
-        : actual;
+    return celularParaCampo(actual);
   }
 
   String? get _normalizado => _esCorreo
