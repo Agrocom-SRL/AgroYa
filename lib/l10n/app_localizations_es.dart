@@ -5014,9 +5014,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get cuentaVerificar => 'Verificar';
 
   @override
-  String get cuentaMasTarde => 'Más tarde';
-
-  @override
   String get cuentaTelefonoQuedoVerificado => 'Tu teléfono quedó verificado';
 
   @override
@@ -5262,10 +5259,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get verifWaCuentaTitulo => 'Verifica tu celular';
-
-  @override
-  String get verifWaCuentaApoyo =>
-      'Envía este código por WhatsApp para confirmar el número de tu cuenta.';
 
   @override
   String get verifWaCuentaListo => 'Listo';

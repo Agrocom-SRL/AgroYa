@@ -45,9 +45,9 @@ Future<void> _pasar(WidgetTester tester, [int segundos = 1]) async {
 
 void main() {
   group('cuenta existente', () {
-    testWidgets('verifica el teléfono de la cuenta sin token y el botón '
-        '«Listo» devuelve true', (tester) async {
-      final repo = CuentaSeguridadDemo()..consultasHastaVerificar = 1;
+    testWidgets('verifica el teléfono de la cuenta con el código que envía '
+        'el servidor y el botón «Listo» devuelve true', (tester) async {
+      final repo = CuentaSeguridadDemo();
       bool? resultado;
       await _montar(
         tester,
@@ -66,10 +66,16 @@ void main() {
       await tester.tap(find.byKey(const Key('abrir')));
       await _pasar(tester);
       expect(find.text('Verifica tu celular'), findsOneWidget);
-      expect(find.byKey(const Key('verificacion-codigo')), findsOneWidget);
-      await _pasar(tester, 4);
+      await tester.tap(find.byKey(const Key('canal-whatsapp')));
+      await _pasar(tester);
+      await tester.enterText(
+        find.byKey(const Key('campo-codigo')),
+        CuentaSeguridadDemo.codigoValido,
+      );
+      await tester.tap(find.byKey(const Key('confirmar-codigo')).first);
+      await _pasar(tester);
       expect(repo.telefonoVerificado, isTrue);
-      expect(find.text('Número verificado'), findsOneWidget);
+      expect(find.text('Tu teléfono quedó verificado'), findsOneWidget);
       await tester.tap(find.byKey(const Key('verificacion-listo')));
       await _pasar(tester);
       expect(resultado, isTrue);
