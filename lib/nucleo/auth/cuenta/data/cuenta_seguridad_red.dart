@@ -161,15 +161,10 @@ class CuentaSeguridadRed implements CuentaSeguridadRepositorio {
   }
 
   @override
-  Future<EliminacionCuenta> eliminarCuenta({
-    String? contrasena,
-    String? codigo,
-  }) async {
+  Future<EliminacionCuenta> eliminarCuenta({required String codigo}) async {
     final c = await _llamar(
-      () => _api.post(
-        '/api/cuenta/eliminacion',
-        data: {'password': ?contrasena, 'codigo': ?codigo?.trim()},
-      ),
+      () =>
+          _api.post('/api/cuenta/eliminacion', data: {'codigo': codigo.trim()}),
     );
     return _eliminacionDe(c['eliminacion']) ?? _sinFecha();
   }
@@ -244,7 +239,6 @@ class CuentaSeguridadRed implements CuentaSeguridadRepositorio {
       case 422:
         return switch (codigo) {
           'codigo_invalido' => const CuentaCodigoInvalido(),
-          'contrasena_incorrecta' => const CuentaContrasenaIncorrecta(),
           'sin_destino' => CuentaSinDestino(canal),
           _ => CuentaDatosInvalidos(
             mensaje: cuerpo['message'] as String?,

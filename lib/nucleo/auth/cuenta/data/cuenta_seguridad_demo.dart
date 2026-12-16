@@ -21,7 +21,6 @@ class CuentaSeguridadDemo implements CuentaSeguridadRepositorio {
   final DateTime Function() _ahora;
 
   EliminacionCuenta? _eliminacion;
-  String contrasena = 'demo';
 
   void _canal(CanalCodigo canal) {
     if (canalesCaidos.contains(canal)) throw CuentaCanalNoDisponible(canal);
@@ -122,16 +121,9 @@ class CuentaSeguridadDemo implements CuentaSeguridadRepositorio {
   }
 
   @override
-  Future<EliminacionCuenta> eliminarCuenta({
-    String? contrasena,
-    String? codigo,
-  }) async {
+  Future<EliminacionCuenta> eliminarCuenta({required String codigo}) async {
     if (impedimentos.isNotEmpty) throw CuentaEliminacionBloqueada(impedimentos);
-    if (codigo != null) {
-      _codigo(codigo);
-    } else if (contrasena != this.contrasena) {
-      throw const CuentaContrasenaIncorrecta();
-    }
+    _codigo(codigo);
     final ahora = _ahora();
     return _eliminacion = EliminacionCuenta(
       estado: EstadoEliminacion.solicitada,

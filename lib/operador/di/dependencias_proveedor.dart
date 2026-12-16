@@ -221,7 +221,7 @@ class DependenciasProveedor {
   /// Permisos del sistema con su explicación previa (ADR 0026).
   final GestorPermisos permisos;
 
-  /// Seguridad de la cuenta: recuperar el acceso, contraseña, teléfono y
+  /// Seguridad de la cuenta: verificar el teléfono, renovar la sesión y
   /// eliminar la cuenta (códigos por WhatsApp, SMS o correo).
   final CuentaSeguridadRepositorio seguridad;
 

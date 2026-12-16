@@ -224,7 +224,7 @@ class _PuertaAccesoClienteState extends State<PuertaAccesoCliente> {
               PantallaBloqueoBiometrico(
                 desbloqueando: estado.desbloqueando,
                 alDesbloquear: _arranque.desbloquear,
-                alUsarContrasena: _arranque.usarContrasena,
+                alEntrarConCelular: _arranque.entrarConCelularTrasBloqueo,
               ),
             ),
             EtapaArranque.enEliminacion => (

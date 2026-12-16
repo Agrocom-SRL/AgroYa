@@ -4,7 +4,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../marketplace/ui/aviso_marketplace.dart';
 import '../../../marketplace/ui/boton_principal_marketplace.dart';
-import '../../../marketplace/ui/campo_formulario_marketplace.dart';
 import '../../../marketplace/ui/estado_error_marketplace.dart';
 import '../../../marketplace/ui/formato_marketplace.dart';
 import '../../../ui/componentes/contenido_envio_campo.dart';
@@ -21,10 +20,10 @@ import 'flujo_codigo_vista.dart';
 import 'textos_cuenta_seguridad.dart';
 
 /// «Eliminar mi cuenta» (ADR 0047). Primero explica qué se borra, qué se
-/// conserva y qué lo impide; la confirmación va en una hoja inferior, con la
-/// contraseña o con un código para quien la olvidó. Usa la plantilla de las
-/// páginas del perfil ([PaginaPerfilCampo]); las acciones irreversibles van
-/// en el tono de error ([BotonDestructivoCuenta]).
+/// conserva y qué lo impide; la confirmación va en una hoja inferior, con un
+/// código de 6 dígitos (las cuentas no tienen contraseña). Usa la plantilla
+/// de las páginas del perfil ([PaginaPerfilCampo]); las acciones
+/// irreversibles van en el tono de error ([BotonDestructivoCuenta]).
 ///
 /// [alCerrarSesion] limpia la sesión local: el servidor ya revocó todos los
 /// tokens al aceptar la solicitud.
@@ -315,11 +314,10 @@ class BotonDestructivoCuenta extends StatelessWidget {
   }
 }
 
-enum _Metodo { contrasena, codigo }
-
-/// Hoja de confirmación: contraseña (lo normal) o código por WhatsApp, SMS o
-/// correo (para quien la olvidó). Al aceptar el servidor, la hoja se cierra y
-/// la pantalla muestra el plazo para arrepentirse.
+/// Hoja de confirmación: un código de 6 dígitos por el medio que la persona
+/// elija, el único camino que acepta el servidor (ADR 0045). Al aceptar el
+/// servidor, la hoja se cierra y la pantalla muestra el plazo para
+/// arrepentirse.
 class HojaConfirmarEliminacion extends StatefulWidget {
   const HojaConfirmarEliminacion({required this.repositorio, super.key});
 
@@ -331,39 +329,28 @@ class HojaConfirmarEliminacion extends StatefulWidget {
 }
 
 class _HojaConfirmarEliminacionState extends State<HojaConfirmarEliminacion> {
-  final _formulario = GlobalKey<FormState>();
-  final _contrasena = TextEditingController();
-  _Metodo _metodo = _Metodo.contrasena;
   late final FlujoCodigoCubit _flujo = FlujoCodigoCubit(
     pedir: widget.repositorio.pedirCodigoEliminacion,
-    confirmar: (codigo, _) => widget.repositorio.eliminarCuenta(codigo: codigo),
+    confirmar: (codigo) => widget.repositorio.eliminarCuenta(codigo: codigo),
   );
 
   @override
   void dispose() {
-    _contrasena.dispose();
     _flujo.close();
     super.dispose();
-  }
-
-  void _enviar(EliminarCuentaCubit cubit) {
-    if (!(_formulario.currentState?.validate() ?? false)) return;
-    FocusScope.of(context).unfocus();
-    cubit.eliminarConContrasena(_contrasena.text);
   }
 
   @override
   Widget build(BuildContext context) {
     final cubit = context.read<EliminarCuentaCubit>();
+    final l10n = AppLocalizations.of(context);
     return MultiBlocListener(
       listeners: [
         BlocListener<EliminarCuentaCubit, EliminarCuentaEstado>(
-          listenWhen: (a, b) => a.etapa != b.etapa || a.falla != b.falla,
+          listenWhen: (a, b) => a.etapa != b.etapa,
           listener: (context, e) {
-            // Solicitada: la pantalla de atrás muestra el plazo. Bloqueada:
-            // la pantalla de atrás ya explica los motivos nuevos.
-            if (e.etapa == EtapaEliminar.solicitada ||
-                e.falla is CuentaEliminacionBloqueada) {
+            // Solicitada: la pantalla de atrás muestra el plazo.
+            if (e.etapa == EtapaEliminar.solicitada) {
               Navigator.of(context).pop();
             }
           },
@@ -376,6 +363,8 @@ class _HojaConfirmarEliminacionState extends State<HojaConfirmarEliminacion> {
                 e.resultado is EliminacionCuenta) {
               cubit.registrarSolicitud(e.resultado! as EliminacionCuenta);
             } else if (e.falla is CuentaEliminacionBloqueada) {
+              // Algo cambió desde la última lectura: la pantalla de atrás
+              // vuelve a leer y explica los motivos nuevos.
               cubit.cargar();
               Navigator.of(context).pop();
             }
@@ -392,118 +381,36 @@ class _HojaConfirmarEliminacionState extends State<HojaConfirmarEliminacion> {
             padding: EdgeInsets.only(
               bottom: MediaQuery.viewInsetsOf(context).bottom,
             ),
-            child: AnimatedSwitcher(
-              duration: MovimientoCampo.duracion(
-                context,
-                MovimientoCampo.media,
-              ),
-              switchInCurve: MovimientoCampo.entrada,
-              switchOutCurve: MovimientoCampo.salida,
-              child: KeyedSubtree(
-                key: ValueKey(_metodo),
-                child: _metodo == _Metodo.contrasena
-                    ? _conContrasena(context, cubit)
-                    : _conCodigo(context),
-              ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                FlujoCodigoVista(
+                  tituloElegir: l10n.cuentaEliminarConfirmaCodigoTitulo,
+                  detalleElegir: l10n.cuentaEliminarConfirmaCodigoDetalle,
+                  textoConfirmar: l10n.cuentaEliminarMiCuenta,
+                  confirmarDestructivo: true,
+                ),
+                BlocBuilder<FlujoCodigoCubit, FlujoCodigoEstado>(
+                  buildWhen: (a, b) => a.ocupado != b.ocupado,
+                  builder: (context, estado) => TextButton(
+                    key: const Key('eliminar-cancelar'),
+                    style: TextButton.styleFrom(
+                      minimumSize: const Size.fromHeight(
+                        ObjetivoTactilCampo.minimo,
+                      ),
+                    ),
+                    onPressed: estado.ocupado
+                        ? null
+                        : () => Navigator.of(context).pop(),
+                    child: Text(l10n.cuentaConservarMiCuenta),
+                  ),
+                ),
+              ],
             ),
           ),
         ),
       ),
-    );
-  }
-
-  Widget _conContrasena(BuildContext context, EliminarCuentaCubit cubit) {
-    final l10n = AppLocalizations.of(context);
-    return BlocBuilder<EliminarCuentaCubit, EliminarCuentaEstado>(
-      builder: (context, estado) {
-        final enviando = estado.etapa == EtapaEliminar.enviando;
-        final falla = estado.falla;
-        return Form(
-          key: _formulario,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              TituloSeccionPaginaCampo(
-                titulo: l10n.cuentaEliminarConfirmaContrasenaTitulo,
-                detalle: l10n.cuentaEliminarConfirmaContrasenaDetalle,
-              ),
-              const SizedBox(height: EspaciadoCampo.l),
-              if (falla != null) ...[
-                AvisoFallaCuenta(falla: falla),
-                const SizedBox(height: EspaciadoCampo.l),
-              ],
-              CampoFormularioMarketplace(
-                key: const Key('eliminar-contrasena'),
-                etiqueta: l10n.cuentaContrasenaEtiqueta,
-                controller: _contrasena,
-                enabled: !enviando,
-                obscureText: true,
-                textInputAction: TextInputAction.done,
-                autofillHints: const [AutofillHints.password],
-                validator: ReglasContrasena.validarIngreso,
-                onChanged: (_) => cubit.limpiarFalla(),
-                onFieldSubmitted: (_) => _enviar(cubit),
-              ),
-              const SizedBox(height: EspaciadoCampo.xl),
-              BotonDestructivoCuenta(
-                key: const Key('eliminar-confirmar'),
-                texto: l10n.cuentaEliminarMiCuenta,
-                enviando: enviando,
-                textoEnviando: l10n.envioEliminando,
-                onPressed: () => _enviar(cubit),
-              ),
-              const SizedBox(height: EspaciadoCampo.s),
-              TextButton(
-                key: const Key('eliminar-usar-codigo'),
-                style: TextButton.styleFrom(
-                  minimumSize: const Size.fromHeight(
-                    ObjetivoTactilCampo.guantes,
-                  ),
-                ),
-                onPressed: enviando
-                    ? null
-                    : () => setState(() => _metodo = _Metodo.codigo),
-                child: Text(l10n.cuentaEliminarUsarCodigo),
-              ),
-              TextButton(
-                key: const Key('eliminar-cancelar'),
-                style: TextButton.styleFrom(
-                  minimumSize: const Size.fromHeight(
-                    ObjetivoTactilCampo.minimo,
-                  ),
-                ),
-                onPressed: enviando ? null : () => Navigator.of(context).pop(),
-                child: Text(l10n.cuentaConservarMiCuenta),
-              ),
-            ],
-          ),
-        );
-      },
-    );
-  }
-
-  Widget _conCodigo(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        FlujoCodigoVista(
-          tituloElegir: l10n.cuentaEliminarConfirmaCodigoTitulo,
-          detalleElegir: l10n.cuentaEliminarConfirmaCodigoDetalle,
-          textoConfirmar: l10n.cuentaEliminarMiCuenta,
-          confirmarDestructivo: true,
-        ),
-        TextButton(
-          key: const Key('eliminar-usar-contrasena'),
-          style: TextButton.styleFrom(
-            minimumSize: const Size.fromHeight(ObjetivoTactilCampo.minimo),
-          ),
-          onPressed: () => setState(() => _metodo = _Metodo.contrasena),
-          child: Text(l10n.cuentaEliminarUsarContrasena),
-        ),
-      ],
     );
   }
 }

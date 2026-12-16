@@ -171,8 +171,8 @@ void main() {
       expect(find.byKey(const Key('eliminar-continuar')), findsNothing);
     });
 
-    testWidgets('explica qué se borra y qué se conserva; contraseña '
-        'incorrecta y luego correcta', (tester) async {
+    testWidgets('explica qué se borra y qué se conserva; código '
+        'incorrecto y luego correcto', (tester) async {
       var cerro = 0;
       await _montar(
         tester,
@@ -190,15 +190,21 @@ void main() {
 
       await _tocar(tester, find.byKey(const Key('eliminar-continuar')));
       // La confirmación va en una hoja, no en un diálogo.
-      expect(find.text('Confirma con tu contraseña'), findsOneWidget);
+      expect(find.text('Confirma con un código'), findsOneWidget);
       expect(find.byType(AlertDialog), findsNothing);
+      // Las cuentas no tienen contraseña: el código es el único camino.
+      expect(find.textContaining('ontraseña'), findsNothing);
 
-      await tester.enterText(_campo('eliminar-contrasena'), 'otra');
-      await _tocar(tester, find.byKey(const Key('eliminar-confirmar')));
-      expect(find.textContaining('no es la de tu cuenta'), findsOneWidget);
+      await _tocar(tester, find.byKey(const Key('canal-whatsapp')));
+      await tester.enterText(_campo('campo-codigo'), '111111');
+      await _tocar(tester, find.byKey(const Key('confirmar-codigo')));
+      expect(
+        find.text('Tu cuenta quedó en espera de eliminación'),
+        findsNothing,
+      );
 
-      await tester.enterText(_campo('eliminar-contrasena'), 'demo');
-      await _tocar(tester, find.byKey(const Key('eliminar-confirmar')));
+      await tester.enterText(_campo('campo-codigo'), '000000');
+      await _tocar(tester, find.byKey(const Key('confirmar-codigo')));
       expect(
         find.text('Tu cuenta quedó en espera de eliminación'),
         findsOneWidget,
@@ -208,9 +214,7 @@ void main() {
       expect(cerro, 1);
     });
 
-    testWidgets('quien olvidó la contraseña confirma con un código', (
-      tester,
-    ) async {
+    testWidgets('confirma con un código que llega al correo', (tester) async {
       final repo = CuentaSeguridadDemo();
       await _montar(
         tester,
@@ -220,7 +224,6 @@ void main() {
       );
       await _asentar(tester);
       await _tocar(tester, find.byKey(const Key('eliminar-continuar')));
-      await _tocar(tester, find.byKey(const Key('eliminar-usar-codigo')));
       await _tocar(tester, find.byKey(const Key('canal-correo')));
       await tester.enterText(_campo('campo-codigo'), '000000');
       await _tocar(tester, find.byKey(const Key('confirmar-codigo')));
@@ -239,7 +242,7 @@ void main() {
       tester,
     ) async {
       final repo = CuentaSeguridadDemo(ahora: () => t0);
-      await repo.eliminarCuenta(contrasena: 'demo');
+      await repo.eliminarCuenta(codigo: CuentaSeguridadDemo.codigoValido);
       var conservada = 0;
       await _montar(
         tester,
@@ -263,7 +266,7 @@ void main() {
 
     testWidgets('cerrar sesión sale sin tocar la cuenta', (tester) async {
       final repo = CuentaSeguridadDemo(ahora: () => t0);
-      await repo.eliminarCuenta(contrasena: 'demo');
+      await repo.eliminarCuenta(codigo: CuentaSeguridadDemo.codigoValido);
       var salio = 0;
       await _montar(
         tester,

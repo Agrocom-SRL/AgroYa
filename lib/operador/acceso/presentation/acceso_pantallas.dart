@@ -72,7 +72,8 @@ class _PuertaAccesoState extends State<PuertaAcceso> {
         AccesoBloqueado(:final desbloqueando) => PantallaBloqueoBiometrico(
           desbloqueando: desbloqueando,
           alDesbloquear: context.read<AccesoCubit>().desbloquear,
-          alUsarContrasena: () => context.read<AccesoCubit>().usarContrasena(),
+          alEntrarConCelular: () =>
+              context.read<AccesoCubit>().entrarConCelularTrasBloqueo(),
         ),
         AccesoEnEliminacion() => CuentaEnEliminacionPantalla(
           alConservada: context.read<AccesoCubit>().cuentaConservada,

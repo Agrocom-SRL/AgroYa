@@ -12,9 +12,9 @@ enum ResultadoDesbloqueo {
   /// No se reconoció o cerró el aviso: puede reintentar.
   cancelado,
 
-  /// Ya no hay biometría en el teléfono o falló el sistema: se pide la
-  /// contraseña, como en cualquier ingreso.
-  usarContrasena,
+  /// Ya no hay biometría en el teléfono o falló el sistema: se cierra la
+  /// sesión guardada y se entra con el celular, como en cualquier ingreso.
+  entrarConCelular,
 }
 
 /// Desbloqueo local de la sesión con huella o rostro (ADR 0026).
@@ -60,9 +60,9 @@ class BloqueoBiometrico {
     if (await _biometria.disponibilidad() !=
         DisponibilidadBiometria.disponible) {
       // Quitaron la huella o el rostro del teléfono: el bloqueo ya no tiene
-      // con qué abrirse. Se apaga y se entra con contraseña.
+      // con qué abrirse. Se apaga y se entra con el celular.
       await _store.guardar(false);
-      return ResultadoDesbloqueo.usarContrasena;
+      return ResultadoDesbloqueo.entrarConCelular;
     }
     switch (await _biometria.autenticar(motivo: motivo)) {
       case ResultadoBiometria.exito:
@@ -71,9 +71,9 @@ class BloqueoBiometrico {
         return ResultadoDesbloqueo.cancelado;
       case ResultadoBiometria.noDisponible:
         await _store.guardar(false);
-        return ResultadoDesbloqueo.usarContrasena;
+        return ResultadoDesbloqueo.entrarConCelular;
       case ResultadoBiometria.error:
-        return ResultadoDesbloqueo.usarContrasena;
+        return ResultadoDesbloqueo.entrarConCelular;
     }
   }
 }

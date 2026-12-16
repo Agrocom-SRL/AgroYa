@@ -4205,7 +4205,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get biometriaDesbloquear => 'Desbloquear';
 
   @override
-  String get biometriaUsarContrasena => 'Ingresar con mi contraseña';
+  String get biometriaEntrarConCelular => 'Ingresar con mi celular';
 
   @override
   String get biometriaMotivoDesbloqueo =>
@@ -4216,8 +4216,8 @@ class AppLocalizationsEs extends AppLocalizations {
       'Confirma tu huella o rostro para activar el desbloqueo';
 
   @override
-  String get biometriaUsaContrasena =>
-      'No pudimos usar la huella o el rostro. Ingresa con tu contraseña.';
+  String get biometriaEntraConCelular =>
+      'No pudimos usar la huella o el rostro. Ingresa con tu celular.';
 
   @override
   String get biometriaAjusteTitulo => 'Desbloquear con huella o rostro';
@@ -4825,10 +4825,6 @@ class AppLocalizationsEs extends AppLocalizations {
       'El código no es válido o ya venció. Revisa los 6 dígitos o pide uno nuevo.';
 
   @override
-  String get cuentaFallaContrasenaIncorrecta =>
-      'Esa contraseña no es la de tu cuenta. Revísala o confirma con un código.';
-
-  @override
   String get cuentaFallaSinCorreo =>
       'Tu cuenta no tiene un correo de respaldo. Elige otro medio.';
 
@@ -4981,14 +4977,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get cuentaCodigoTieneSeisDigitos => 'El código tiene 6 dígitos';
 
   @override
-  String get cuentaContrasenaNuevaEtiqueta => 'Contraseña nueva';
-
-  @override
-  String cuentaContrasenaMinimo(int cantidad) {
-    return 'Mínimo $cantidad caracteres.';
-  }
-
-  @override
   String cuentaCodigoReenviarEn(String tiempo) {
     return 'Reenviar código en $tiempo';
   }
@@ -5121,28 +5109,11 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get cuentaEliminarConfirmaContrasenaTitulo =>
-      'Confirma con tu contraseña';
-
-  @override
-  String get cuentaEliminarConfirmaContrasenaDetalle =>
-      'Tu cuenta se cerrará en todos tus dispositivos y quedará en espera 7 días antes de borrarse.';
-
-  @override
-  String get cuentaContrasenaEtiqueta => 'Contraseña';
-
-  @override
-  String get cuentaEliminarUsarCodigo => 'Olvidé mi contraseña: usar un código';
-
-  @override
   String get cuentaEliminarConfirmaCodigoTitulo => 'Confirma con un código';
 
   @override
   String get cuentaEliminarConfirmaCodigoDetalle =>
-      'Elige por dónde recibir un código de 6 dígitos. Con él confirmas que eres tú, sin la contraseña.';
-
-  @override
-  String get cuentaEliminarUsarContrasena => 'Usar mi contraseña';
+      'Elige por dónde recibir un código de 6 dígitos. Con él confirmas que eres tú. Tu cuenta se cerrará en todos tus dispositivos y quedará en espera 7 días antes de borrarse.';
 
   @override
   String get cuentaEliminarSolicitadaTitulo =>

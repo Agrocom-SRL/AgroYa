@@ -66,13 +66,13 @@ void main() {
     );
 
     test(
-      'quitaron la biometría del teléfono: cae a contraseña y se apaga',
+      'quitaron la biometría del teléfono: cae al celular y se apaga',
       () async {
         await store.guardar(true);
         biometria.estado = DisponibilidadBiometria.sinRegistrar;
         expect(
           await bloqueo.desbloquear(motivo: 'x'),
-          ResultadoDesbloqueo.usarContrasena,
+          ResultadoDesbloqueo.entrarConCelular,
         );
         expect(await bloqueo.activo(), isFalse);
       },
@@ -158,13 +158,13 @@ void main() {
     });
 
     test(
-      '«entrar con mi contraseña» cierra la sesión y borra la preferencia',
+      '«ingresar con mi celular» cierra la sesión y borra la preferencia',
       () async {
         await store.guardar(true);
         biometria.resultado = ResultadoBiometria.cancelado;
         final c = arranque();
         await c.resolver();
-        await c.usarContrasena();
+        await c.entrarConCelularTrasBloqueo();
         expect(c.state.etapa, EtapaArranque.acceso);
         expect(await bloqueo.activo(), isFalse);
       },

@@ -142,14 +142,16 @@ class AccesoCubit extends Cubit<AccesoEstado> {
         await _leerSesion();
       case ResultadoDesbloqueo.cancelado:
         emit(const AccesoBloqueado());
-      case ResultadoDesbloqueo.usarContrasena:
-        await usarContrasena(mensaje: _l10n.biometriaUsaContrasena);
+      case ResultadoDesbloqueo.entrarConCelular:
+        await entrarConCelularTrasBloqueo(
+          mensaje: _l10n.biometriaEntraConCelular,
+        );
     }
   }
 
   /// Sale del bloqueo por la entrada normal: cierra la sesión guardada
   /// (revoca el dispositivo si hay red) y pide el celular.
-  Future<void> usarContrasena({String? mensaje}) async {
+  Future<void> entrarConCelularTrasBloqueo({String? mensaje}) async {
     await salir();
     if (!isClosed && mensaje != null) emit(AccesoSinSesion(mensaje: mensaje));
   }

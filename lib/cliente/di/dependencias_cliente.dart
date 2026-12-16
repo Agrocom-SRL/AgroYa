@@ -283,8 +283,8 @@ class DependenciasCliente {
       // La persona demo se registró con el celular ya verificado (ADR 0071).
       seguridad: CuentaSeguridadDemo(telefonoVerificado: true),
       notaAcceso:
-          'Modo demo: ingresa con cualquier usuario y una contraseña de 4 '
-          'caracteres o más. Los datos son ficticios.',
+          'Modo demo: ingresa con cualquier celular y el código 000000. '
+          'Los datos son ficticios.',
     );
   }
 
@@ -474,7 +474,7 @@ class DependenciasCliente {
   /// Estado de la cuenta que dicta el servidor (cuenta en espera, ADR 0041).
   final EstadoCuentaRepositorio? estadoCuenta;
 
-  /// Seguridad de la cuenta: recuperar el acceso, contraseña, teléfono y
+  /// Seguridad de la cuenta: verificar el teléfono, renovar la sesión y
   /// eliminar la cuenta (códigos por WhatsApp, SMS o correo).
   final CuentaSeguridadRepositorio seguridad;
 

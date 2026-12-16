@@ -196,14 +196,13 @@ class _OpcionCanal extends StatelessWidget {
 }
 
 /// El recorrido completo de un flujo de código: elegir canal y escribir el
-/// código (más la contraseña nueva si [pideContrasenaNueva]). Lo que ocurre
+/// código. Lo que ocurre
 /// al confirmar lo decide quien lo aloja, escuchando la etapa `listo`.
 class FlujoCodigoVista extends StatefulWidget {
   const FlujoCodigoVista({
     required this.tituloElegir,
     required this.detalleElegir,
     required this.textoConfirmar,
-    this.pideContrasenaNueva = false,
     this.antesDelSelector,
     this.validarAntesDeEnviar,
     this.confirmarDestructivo = false,
@@ -221,7 +220,6 @@ class FlujoCodigoVista extends StatefulWidget {
   final String tituloElegir;
   final String detalleElegir;
   final String textoConfirmar;
-  final bool pideContrasenaNueva;
 
   /// Contenido propio sobre el selector de canal (el identificador de la
   /// recuperación, por ejemplo).
@@ -237,22 +235,17 @@ class FlujoCodigoVista extends StatefulWidget {
 class _FlujoCodigoVistaState extends State<FlujoCodigoVista> {
   final _formulario = GlobalKey<FormState>();
   final _codigo = TextEditingController();
-  final _contrasena = TextEditingController();
 
   @override
   void dispose() {
     _codigo.dispose();
-    _contrasena.dispose();
     super.dispose();
   }
 
   void _confirmar(FlujoCodigoCubit cubit) {
     if (!(_formulario.currentState?.validate() ?? false)) return;
     FocusScope.of(context).unfocus();
-    cubit.confirmarCodigo(
-      _codigo.text,
-      contrasenaNueva: widget.pideContrasenaNueva ? _contrasena.text : null,
-    );
+    cubit.confirmarCodigo(_codigo.text);
   }
 
   @override
@@ -372,9 +365,7 @@ class _FlujoCodigoVistaState extends State<FlujoCodigoVista> {
             controller: _codigo,
             enabled: !estado.ocupado,
             keyboardType: TextInputType.number,
-            textInputAction: widget.pideContrasenaNueva
-                ? TextInputAction.next
-                : TextInputAction.done,
+            textInputAction: TextInputAction.done,
             autofillHints: const [AutofillHints.oneTimeCode],
             inputFormatters: [
               FilteringTextInputFormatter.digitsOnly,
@@ -386,33 +377,8 @@ class _FlujoCodigoVistaState extends State<FlujoCodigoVista> {
               MotivoCodigoInvalido.formato => l10n.cuentaCodigoTieneSeisDigitos,
             },
             onChanged: (_) => cubit.limpiarFalla(),
-            onFieldSubmitted: widget.pideContrasenaNueva
-                ? null
-                : (_) => _confirmar(cubit),
+            onFieldSubmitted: (_) => _confirmar(cubit),
           ),
-          if (widget.pideContrasenaNueva) ...[
-            const SizedBox(height: EspaciadoCampo.l),
-            CampoFormularioMarketplace(
-              key: const Key('campo-contrasena-nueva'),
-              estilo: widget.estiloCampo,
-              icono: Icons.lock_outline_rounded,
-              etiqueta: l10n.cuentaContrasenaNuevaEtiqueta,
-              controller: _contrasena,
-              enabled: !estado.ocupado,
-              obscureText: true,
-              keyboardType: TextInputType.visiblePassword,
-              textInputAction: TextInputAction.done,
-              autofillHints: const [AutofillHints.newPassword],
-              ayuda: l10n.cuentaContrasenaMinimo(ReglasContrasena.largoMinimo),
-              validator: ReglasContrasena.validarNueva,
-              errorServidor: estado.falla is CuentaDatosInvalidos
-                  ? (estado.falla! as CuentaDatosInvalidos)
-                        .porCampo['password_nueva']
-                  : null,
-              onChanged: (_) => cubit.limpiarFalla(),
-              onFieldSubmitted: (_) => _confirmar(cubit),
-            ),
-          ],
           const SizedBox(height: EspaciadoCampo.xl),
           if (widget.confirmarDestructivo)
             BotonDestructivoCuenta(

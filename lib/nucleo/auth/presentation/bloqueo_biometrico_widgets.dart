@@ -11,17 +11,17 @@ import 'bloqueo_biometrico_cubit.dart';
 
 /// Pantalla que sale al abrir la app con el bloqueo activo, antes de leer el
 /// token guardado. Una acción principal: desbloquear. La salida es entrar con
-/// la contraseña de Agrocom.
+/// el celular y el código de WhatsApp (ADR 0045).
 class PantallaBloqueoBiometrico extends StatelessWidget {
   const PantallaBloqueoBiometrico({
     required this.alDesbloquear,
-    required this.alUsarContrasena,
+    required this.alEntrarConCelular,
     this.desbloqueando = false,
     super.key,
   });
 
   final VoidCallback alDesbloquear;
-  final VoidCallback alUsarContrasena;
+  final VoidCallback alEntrarConCelular;
   final bool desbloqueando;
 
   @override
@@ -75,14 +75,14 @@ class PantallaBloqueoBiometrico extends StatelessWidget {
                   ),
                   const SizedBox(height: EspaciadoCampo.s),
                   TextButton(
-                    key: const Key('bloqueo-usar-contrasena'),
+                    key: const Key('bloqueo-entrar-con-celular'),
                     style: TextButton.styleFrom(
                       minimumSize: const Size.fromHeight(
                         ObjetivoTactilCampo.guantes,
                       ),
                     ),
-                    onPressed: desbloqueando ? null : alUsarContrasena,
-                    child: Text(l10n.biometriaUsarContrasena),
+                    onPressed: desbloqueando ? null : alEntrarConCelular,
+                    child: Text(l10n.biometriaEntrarConCelular),
                   ),
                 ],
               ),
