@@ -40,16 +40,16 @@ void main() {
         const ApiExcepcionServidor(503, {
           'message': 'x',
           'codigo': 'canal_no_disponible',
-          'canal': 'whatsapp',
+          'canal': 'sms',
         }),
       );
       expect(
-        repo.pedirCodigoTelefono(CanalCodigo.whatsapp),
+        repo.pedirCodigoTelefono(CanalCodigo.sms),
         throwsA(
           isA<CuentaCanalNoDisponible>().having(
             (f) => f.canal,
             'canal',
-            CanalCodigo.whatsapp,
+            CanalCodigo.sms,
           ),
         ),
       );
@@ -294,19 +294,19 @@ void main() {
     });
   });
 
-  group('verificación por WhatsApp (ADR 0071)', () {
+  group('verificación del teléfono por código', () {
     test('la cuenta pide el código y lo confirma por las rutas del '
         'contrato', () async {
       when(
         () => api.post(
           '/api/cuenta/telefono/verificacion',
-          data: {'canal': 'whatsapp'},
+          data: {'canal': 'sms'},
         ),
       ).thenAnswer(
         (_) async => _ok({'message': 'x', 'destino': '+591 ••••• 45'}, 202),
       );
       expect(
-        (await repo.pedirCodigoTelefono(CanalCodigo.whatsapp)).destino,
+        (await repo.pedirCodigoTelefono(CanalCodigo.sms)).destino,
         '+591 ••••• 45',
       );
       when(

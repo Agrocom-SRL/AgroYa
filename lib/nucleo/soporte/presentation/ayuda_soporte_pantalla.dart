@@ -31,7 +31,7 @@ Future<bool> _abrirEnNavegador(Uri url) async {
 }
 
 /// «Ayuda y soporte»: el botón principal «Escribir a soporte», «Mis tickets»,
-/// y los otros canales (correo, teléfono y WhatsApp que publica
+/// y los otros canales (correo y teléfono que publica
 /// `GET /api/legal/vigentes`, copiables, y la página web `/soporte`). Los
 /// canales llegan del servidor: si no se pueden leer, un aviso dice qué hacer
 /// y los tickets siguen disponibles.
@@ -200,14 +200,6 @@ class _AyudaSoportePantallaState extends State<AyudaSoportePantalla> {
               Icons.phone_outlined,
               t.soporteCanalTelefono,
               contacto.telefono!,
-            ),
-          if (contacto.whatsapp != null)
-            _filaCanal(
-              t,
-              const Key('soporte-canal-whatsapp'),
-              Icons.chat_outlined,
-              t.soporteCanalWhatsapp,
-              contacto.whatsapp!,
             ),
           if (pagina != null)
             FilaAjusteCampo(

@@ -15,9 +15,7 @@ import 'package:agroya/nucleo/notificaciones/domain/bus_de_cambios.dart';
 import 'package:agroya/nucleo/evidencias/compresor_adaptativo.dart';
 import 'package:agroya/nucleo/auth/bloqueo_biometrico.dart';
 import 'package:agroya/nucleo/auth/cuenta/data/cuenta_seguridad_demo.dart';
-import 'package:agroya/nucleo/auth/cuenta/domain/autocompletado_codigo.dart';
 import 'package:agroya/nucleo/auth/cuenta/domain/cuenta_seguridad.dart';
-import 'package:agroya/nucleo/auth/cuenta/data/autocompletado_codigo_canal.dart';
 import 'package:agroya/nucleo/auth/cuenta/data/verificacion_codigo_demo.dart';
 import 'package:agroya/nucleo/auth/cuenta/data/verificacion_codigo_red.dart';
 import 'package:agroya/nucleo/auth/cuenta/domain/verificacion_codigo.dart';
@@ -84,7 +82,6 @@ class DependenciasProveedor {
     GestorPermisos? permisos,
     CuentaSeguridadRepositorio? seguridad,
     VerificacionCodigoRepositorio? verificacionCodigo,
-    AutocompletadoCodigo? autocompletadoCodigo,
     LegalRepositorio? legal,
     FuenteTokenPush? fuentePush,
     this.datosPersonales,
@@ -100,8 +97,6 @@ class DependenciasProveedor {
        permisos = permisos ?? GestorPermisosEnMemoria(),
        seguridad = seguridad ?? CuentaSeguridadDemo(),
        verificacionCodigo = verificacionCodigo ?? VerificacionCodigoDemo(),
-       autocompletadoCodigo =
-           autocompletadoCodigo ?? const AutocompletadoCodigoNulo(),
        legal = legal ?? LegalDemo(),
        registroPush = RegistroPush(
          fuente: fuentePush ?? const FuenteTokenPushNula(),
@@ -178,7 +173,6 @@ class DependenciasProveedor {
     permisos: GestorPermisosPlataforma(),
     seguridad: seguridad,
     verificacionCodigo: VerificacionCodigoRed(api: api),
-    autocompletadoCodigo: AutocompletadoCodigoCanal(),
     legal: legal,
     crearPuenteSocket: crearPuenteSocket,
   );
@@ -236,15 +230,12 @@ class DependenciasProveedor {
   final GestorPermisos permisos;
 
   /// Seguridad de la cuenta: verificar el teléfono, renovar la sesión y
-  /// eliminar la cuenta (códigos por WhatsApp, SMS o correo).
+  /// eliminar la cuenta (códigos por SMS o correo).
   final CuentaSeguridadRepositorio seguridad;
 
-  /// Verificación del celular por código de WhatsApp del acceso y el
+  /// Verificación del celular por código del acceso y el
   /// registro (`/api/verificacion-celular/*`, ADR 0047).
   final VerificacionCodigoRepositorio verificacionCodigo;
-
-  /// Lee el código de WhatsApp en Android; nulo en demo y pruebas.
-  final AutocompletadoCodigo autocompletadoCodigo;
 
   /// Versiones legales vigentes que el registro muestra y acepta
   /// (`GET /api/legal/vigentes`); en demo y pruebas, las de [LegalDemo].
@@ -267,7 +258,6 @@ class DependenciasProveedor {
     RepositoryProvider<VerificacionCodigoRepositorio>.value(
       value: verificacionCodigo,
     ),
-    RepositoryProvider<AutocompletadoCodigo>.value(value: autocompletadoCodigo),
     RepositoryProvider<LegalRepositorio>.value(value: legal),
     if (soporte != null)
       RepositoryProvider<SoporteRepositorio>.value(value: soporte!),

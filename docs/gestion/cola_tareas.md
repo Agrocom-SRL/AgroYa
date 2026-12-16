@@ -52,7 +52,7 @@ Material para que el dueño decida; no trabajo que el ciclo se autoasigna. Se ag
 | Origen | Hallazgo | Severidad | Dónde tocar |
 |---|---|---|---|
 | Plan de pantallas del handoff | Quedan medidas literales (`fontSize`, `EdgeInsets`, `SizedBox`, `size`) fuera de `nucleo/ui` que ningún test vigila; `tokens_sin_sueltos_test.dart` solo cubre colores y radios. Las más cargadas: `ofertas_pantalla.dart` (6) y `solicitud_detalle_pantalla.dart` del operador (4) | Baja | Migrar a `EspaciadoCampo`, `RadioCampo`, `ObjetivoTactilCampo` y `TipografiaCampo` al tocar cada pantalla; extender el test a medidas |
-| Plan de pantallas del handoff | El ingreso del diseño es celular +591 con código de 6 casillas; hoy se entra con usuario y contraseña; la entrada por celular con código de WhatsApp es la etapa 2 del ADR 0045 | Media | `cliente/acceso` y `operador/acceso`, cuando `agroya-web` publique la etapa 2 del ADR 0082 |
+| Plan de pantallas del handoff | El ingreso del diseño es celular +591 con código de 6 casillas; hoy se entra con usuario y contraseña; la entrada por celular con código es la etapa 2 del ADR 0045 | Media | `cliente/acceso` y `operador/acceso`, cuando `agroya-web` publique la etapa 2 del ADR 0082 |
 
 ## Errores de la prueba en campo (2026-12-10)
 

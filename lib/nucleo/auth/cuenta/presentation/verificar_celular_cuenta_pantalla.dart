@@ -27,7 +27,7 @@ Future<bool> abrirVerificarCelularCuenta(BuildContext context) async {
 }
 
 /// Página de la verificación del teléfono de una cuenta que ya existe: el
-/// servidor envía un código por WhatsApp o SMS
+/// servidor envía un código por SMS
 /// (`POST /api/cuenta/telefono/verificacion`), la persona lo escribe y la app
 /// lo confirma (`POST /api/cuenta/telefono/verificacion/confirmar`).
 class VerificarCelularCuentaPantalla extends StatelessWidget {

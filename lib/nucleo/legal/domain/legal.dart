@@ -31,23 +31,21 @@ class DocumentoLegal {
 /// Canales de soporte del titular (`contacto` de `GET /api/legal/vigentes`);
 /// cada uno es nulo mientras no está configurado.
 class ContactoSoporte {
-  const ContactoSoporte({this.correo, this.telefono, this.whatsapp});
+  const ContactoSoporte({this.correo, this.telefono});
 
   final String? correo;
   final String? telefono;
-  final String? whatsapp;
 
-  bool get vacio => correo == null && telefono == null && whatsapp == null;
+  bool get vacio => correo == null && telefono == null;
 
   @override
   bool operator ==(Object other) =>
       other is ContactoSoporte &&
       other.correo == correo &&
-      other.telefono == telefono &&
-      other.whatsapp == whatsapp;
+      other.telefono == telefono;
 
   @override
-  int get hashCode => Object.hash(correo, telefono, whatsapp);
+  int get hashCode => Object.hash(correo, telefono);
 }
 
 /// Las versiones vigentes de los términos y la privacidad, más la edad

@@ -29,9 +29,9 @@ void main() {
     'enviar pasa a escribir el código y arranca la cuenta regresiva',
     () async {
       final c = crear();
-      await c.enviar(CanalCodigo.whatsapp);
+      await c.enviar(CanalCodigo.sms);
       expect(c.state.etapa, EtapaCodigo.escribirCodigo);
-      expect(c.state.canal, CanalCodigo.whatsapp);
+      expect(c.state.canal, CanalCodigo.sms);
       expect(c.state.destino, '+591 ••••• 45');
       expect(c.state.reenvioEn, inInclusiveRange(1, 3));
       expect(c.state.limitado, isFalse);
@@ -48,17 +48,17 @@ void main() {
     () async {
       final c = crear(
         pedir: (canal) async {
-          if (canal == CanalCodigo.whatsapp) {
-            throw const CuentaCanalNoDisponible(CanalCodigo.whatsapp);
+          if (canal == CanalCodigo.sms) {
+            throw const CuentaCanalNoDisponible(CanalCodigo.sms);
           }
           return null;
         },
       );
-      await c.enviar(CanalCodigo.whatsapp);
+      await c.enviar(CanalCodigo.sms);
       expect(c.state.etapa, EtapaCodigo.elegirCanal);
-      expect(c.state.canalesCaidos, {CanalCodigo.whatsapp});
+      expect(c.state.canalesCaidos, {CanalCodigo.sms});
       expect(c.state.falla, isA<CuentaCanalNoDisponible>());
-      expect(c.disponibles, [CanalCodigo.sms, CanalCodigo.correo]);
+      expect(c.disponibles, [CanalCodigo.correo]);
       // Sin esperar: elegir otro canal funciona de inmediato.
       await c.enviar(CanalCodigo.correo);
       expect(c.state.etapa, EtapaCodigo.escribirCodigo);
@@ -123,7 +123,7 @@ void main() {
       },
     );
     await c.enviar(CanalCodigo.sms);
-    await c.enviar(CanalCodigo.whatsapp);
+    await c.enviar(CanalCodigo.sms);
     c.cambiarCanal();
     expect(c.state.etapa, EtapaCodigo.elegirCanal);
     expect(c.state.canalesCaidos, {CanalCodigo.sms});

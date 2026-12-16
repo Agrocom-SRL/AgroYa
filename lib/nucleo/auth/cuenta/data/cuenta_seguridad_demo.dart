@@ -44,7 +44,7 @@ class CuentaSeguridadDemo implements CuentaSeguridadRepositorio {
   }
 
   /// Consultas que faltan para que la verificación demo se dé por hecha:
-  /// simula que la persona ya envió el mensaje por WhatsApp.
+  /// simula que la persona ya confirmó el código.
   int consultasHastaVerificar = 2;
 
   /// Código de la última verificación demo iniciada.

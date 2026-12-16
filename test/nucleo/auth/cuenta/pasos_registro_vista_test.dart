@@ -386,11 +386,11 @@ void main() {
         tester,
         PasoCelularVista(
           alEnviar: (_) {},
-          errorDelServidor: 'Ese número no puede recibir WhatsApp.',
+          errorDelServidor: 'Ese número no puede recibir el código.',
         ),
       );
       expect(
-        find.text('Ese número no puede recibir WhatsApp.'),
+        find.text('Ese número no puede recibir el código.'),
         findsOneWidget,
       );
     });
@@ -451,7 +451,7 @@ void main() {
             alVolver: () {},
             alIniciarSesion: () {},
             yaTieneCuenta: true,
-            errorDelServidor: 'Ese número no puede recibir WhatsApp.',
+            errorDelServidor: 'Ese número no puede recibir el código.',
           ),
           flavor: flavor,
           tamano: _chico,

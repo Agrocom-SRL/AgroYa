@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../l10n/app_localizations.dart';
-import '../../../nucleo/auth/cuenta/domain/autocompletado_codigo.dart';
 import '../../../nucleo/auth/cuenta/domain/verificacion_codigo.dart';
 import '../../../nucleo/auth/cuenta/presentation/codigo_celular_cubit.dart';
 import '../../../nucleo/auth/cuenta/presentation/codigo_celular_vista.dart';
@@ -22,7 +21,7 @@ import 'lienzo_acceso.dart';
 import 'registro_celular_cubit.dart';
 
 /// Registro del cliente con celular verificado, sin usuario ni contraseña
-/// (ADR 0045): nombre, celular con las casillas legales, código de WhatsApp y
+/// (ADR 0045): nombre, celular con las casillas legales, código de verificación y
 /// creación de la cuenta, un paso por pantalla. El servidor decide todo; la
 /// pantalla solo muestra el estado del [RegistroCelularCubit] y entrega la
 /// sesión en [alEntrar]. «Atrás» retrocede un paso; en el primero, [alVolver].
@@ -93,7 +92,6 @@ class _RegistroCelularPantallaState extends State<RegistroCelularPantalla> {
   );
   late final CodigoCelularCubit _codigo = CodigoCelularCubit(
     repositorio: context.read<VerificacionCodigoRepositorio>(),
-    autocompletado: context.read<AutocompletadoCodigo>(),
     ahora: widget.ahora,
   );
 

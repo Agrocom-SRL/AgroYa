@@ -66,7 +66,7 @@ void main() {
       await tester.tap(find.byKey(const Key('abrir')));
       await _pasar(tester);
       expect(find.text('Verifica tu celular'), findsOneWidget);
-      await tester.tap(find.byKey(const Key('canal-whatsapp')));
+      await tester.tap(find.byKey(const Key('canal-sms')));
       await _pasar(tester);
       await tester.enterText(
         find.byKey(const Key('campo-codigo')),

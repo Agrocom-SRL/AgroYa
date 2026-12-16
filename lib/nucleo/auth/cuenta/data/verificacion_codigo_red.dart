@@ -4,7 +4,7 @@ import '../../../api/api_client.dart';
 import '../../../api/api_excepcion.dart';
 import '../domain/verificacion_codigo.dart';
 
-/// Verificación del celular por código de WhatsApp contra la API
+/// Verificación del celular por código contra la API
 /// (`/api/verificacion-celular/*`, ADR 0045). Son llamadas públicas y en
 /// línea: no exigen sesión y no se encolan nada (ADR 0016).
 ///

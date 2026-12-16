@@ -19,10 +19,8 @@ import '../../nucleo/notificaciones/domain/bus_de_cambios.dart';
 import '../../nucleo/conectividad/data/conectividad_falsa.dart';
 import '../../nucleo/conectividad/data/conectividad_real.dart';
 import '../../nucleo/conectividad/domain/conectividad_servicio.dart';
-import '../../nucleo/auth/cuenta/data/autocompletado_codigo_canal.dart';
 import '../../nucleo/auth/cuenta/data/verificacion_codigo_demo.dart';
 import '../../nucleo/auth/cuenta/data/verificacion_codigo_red.dart';
-import '../../nucleo/auth/cuenta/domain/autocompletado_codigo.dart';
 import '../../nucleo/auth/cuenta/domain/verificacion_codigo.dart';
 import '../../nucleo/auth/dispositivo_store.dart';
 import '../../nucleo/api/marketplace_http.dart';
@@ -169,7 +167,6 @@ class DependenciasCliente {
     GestorPermisos? permisos,
     LegalRepositorio? legal,
     VerificacionCodigoRepositorio? verificacionCodigo,
-    AutocompletadoCodigo? autocompletadoCodigo,
     RegistroPush? registroPush,
     VerificacionRepositorio? verificacion,
     SelectorArchivos? selectorArchivos,
@@ -183,8 +180,6 @@ class DependenciasCliente {
        permisos = permisos ?? GestorPermisosEnMemoria(),
        legal = legal ?? LegalDemo(),
        verificacionCodigo = verificacionCodigo ?? VerificacionCodigoDemo(),
-       autocompletadoCodigo =
-           autocompletadoCodigo ?? const AutocompletadoCodigoNulo(),
        registroPush =
            registroPush ??
            RegistroPush(
@@ -393,7 +388,6 @@ class DependenciasCliente {
       permisos: GestorPermisosPlataforma(),
       legal: LegalRed(api),
       verificacionCodigo: VerificacionCodigoRed(api: api),
-      autocompletadoCodigo: AutocompletadoCodigoCanal(),
       verificacion: VerificacionRed(marketplace),
       preguntaNotificaciones: PreguntaNotificacionesLocal(),
     );
@@ -475,7 +469,7 @@ class DependenciasCliente {
   final EstadoCuentaRepositorio? estadoCuenta;
 
   /// Seguridad de la cuenta: verificar el teléfono, renovar la sesión y
-  /// eliminar la cuenta (códigos por WhatsApp, SMS o correo).
+  /// eliminar la cuenta (códigos por SMS o correo).
   final CuentaSeguridadRepositorio seguridad;
 
   /// Permisos del sistema con su explicación previa (ADR 0026): la cámara se
@@ -493,9 +487,6 @@ class DependenciasCliente {
   /// Envío y verificación del código del celular en el registro (ADR 0045);
   /// en demo y pruebas, en memoria (el código válido es `000000`).
   final VerificacionCodigoRepositorio verificacionCodigo;
-
-  /// Código de WhatsApp que Android detecta solo; nulo en demo y pruebas.
-  final AutocompletadoCodigo autocompletadoCodigo;
 
   /// Verificación de identidad (selfie y documento): `GET /api/verificacion`
   /// y sus dos `PUT`; en demo y pruebas, en memoria.
@@ -541,9 +532,6 @@ class DependenciasCliente {
       RepositoryProvider<LegalRepositorio>.value(value: legal),
       RepositoryProvider<VerificacionCodigoRepositorio>.value(
         value: verificacionCodigo,
-      ),
-      RepositoryProvider<AutocompletadoCodigo>.value(
-        value: autocompletadoCodigo,
       ),
       RepositoryProvider<VerificacionRepositorio>.value(value: verificacion),
       RepositoryProvider<SelectorArchivos>.value(value: selectorArchivos),

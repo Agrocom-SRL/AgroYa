@@ -1,6 +1,6 @@
 # ADR 0045 — Verificación del celular por código de WhatsApp y registro sin contraseña
 
-**Estado:** Aceptada, revisable · **Serie:** ADR propios de `AgroYa` · **Fecha:** 2026-12-14 · **Decide:** el dueño · **Contraparte:** ADR 0082 de `agroya-web` (`docs/decisiones/0082-verificacion-del-celular-por-codigo-de-whatsapp-y-registro-sin-contrasena.md`; el contrato llega en `docs/api/openapi.yaml`) · **Reemplaza:** ADR 0039 (verificación «a la inversa») y ADR 0044 (acceso solo con el celular, propuesta) · **Cambia:** ADR 0024, 0025, 0026 y 0027 en lo que toca a usuario, contraseña y recuperación.
+**Estado:** Reemplazada por el ADR 0048 en lo que toca a WhatsApp (el código ya no llega por WhatsApp ni hay autocompletado ni plantilla de Meta); sigue vigente el registro sin contraseña con el celular verificado; lo que sigue describe la decisión original · **Serie:** ADR propios de `AgroYa` · **Fecha:** 2026-12-14 · **Decide:** el dueño · **Contraparte:** ADR 0082 de `agroya-web` (`docs/decisiones/0082-verificacion-del-celular-por-codigo-de-whatsapp-y-registro-sin-contrasena.md`; el contrato llega en `docs/api/openapi.yaml`) · **Reemplaza:** ADR 0039 (verificación «a la inversa») y ADR 0044 (acceso solo con el celular, propuesta) · **Cambia:** ADR 0024, 0025, 0026 y 0027 en lo que toca a usuario, contraseña y recuperación.
 
 ## Contexto
 
