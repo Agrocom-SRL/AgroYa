@@ -21,9 +21,9 @@ import 'textos_cuenta_seguridad.dart';
 
 /// «Eliminar mi cuenta» (ADR 0047). Primero explica qué se borra, qué se
 /// conserva y qué lo impide; la confirmación va en una hoja inferior, con un
-/// código de 6 dígitos (las cuentas no tienen contraseña). Usa la plantilla de las
-/// páginas del perfil ([PaginaPerfilCampo]); las acciones irreversibles van
-/// en el tono de error ([BotonDestructivoCuenta]).
+/// código de 6 dígitos (las cuentas no tienen contraseña). Usa la plantilla
+/// de las páginas del perfil ([PaginaPerfilCampo]); las acciones
+/// irreversibles van en el tono de error ([BotonDestructivoCuenta]).
 ///
 /// [alCerrarSesion] limpia la sesión local: el servidor ya revocó todos los
 /// tokens al aceptar la solicitud.

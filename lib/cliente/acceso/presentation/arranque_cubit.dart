@@ -109,13 +109,14 @@ class ArranqueCubit extends Cubit<ArranqueEstado> {
         await _leerSesion();
       case ResultadoDesbloqueo.cancelado:
         emit(const ArranqueEstado(EtapaArranque.bloqueada));
-      case ResultadoDesbloqueo.usarContrasena:
+      case ResultadoDesbloqueo.entrarConCelular:
         await cerrarSesion();
     }
   }
 
-  /// Salida del bloqueo por el ingreso normal con contraseña.
-  Future<void> usarContrasena() => cerrarSesion();
+  /// Salida del bloqueo por la entrada normal: cierra la sesión guardada y
+  /// pide el celular.
+  Future<void> entrarConCelularTrasBloqueo() => cerrarSesion();
 
   Future<void> _leerSesion() async {
     try {

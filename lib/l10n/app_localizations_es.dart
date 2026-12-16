@@ -4205,7 +4205,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get biometriaDesbloquear => 'Desbloquear';
 
   @override
-  String get biometriaUsarContrasena => 'Ingresar con mi contraseña';
+  String get biometriaEntrarConCelular => 'Entrar con mi celular';
 
   @override
   String get biometriaMotivoDesbloqueo =>
@@ -4216,8 +4216,8 @@ class AppLocalizationsEs extends AppLocalizations {
       'Confirma tu huella o rostro para activar el desbloqueo';
 
   @override
-  String get biometriaUsaContrasena =>
-      'No pudimos usar la huella o el rostro. Ingresa con tu contraseña.';
+  String get biometriaEntraConCelular =>
+      'No pudimos usar la huella o el rostro. Entra con tu celular.';
 
   @override
   String get biometriaAjusteTitulo => 'Desbloquear con huella o rostro';

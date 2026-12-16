@@ -6781,11 +6781,11 @@ abstract class AppLocalizations {
   /// **'Desbloquear'**
   String get biometriaDesbloquear;
 
-  /// No description provided for @biometriaUsarContrasena.
+  /// No description provided for @biometriaEntrarConCelular.
   ///
   /// In es, this message translates to:
-  /// **'Ingresar con mi contraseña'**
-  String get biometriaUsarContrasena;
+  /// **'Entrar con mi celular'**
+  String get biometriaEntrarConCelular;
 
   /// No description provided for @biometriaMotivoDesbloqueo.
   ///
@@ -6799,11 +6799,11 @@ abstract class AppLocalizations {
   /// **'Confirma tu huella o rostro para activar el desbloqueo'**
   String get biometriaMotivoActivar;
 
-  /// No description provided for @biometriaUsaContrasena.
+  /// No description provided for @biometriaEntraConCelular.
   ///
   /// In es, this message translates to:
-  /// **'No pudimos usar la huella o el rostro. Ingresa con tu contraseña.'**
-  String get biometriaUsaContrasena;
+  /// **'No pudimos usar la huella o el rostro. Entra con tu celular.'**
+  String get biometriaEntraConCelular;
 
   /// No description provided for @biometriaAjusteTitulo.
   ///

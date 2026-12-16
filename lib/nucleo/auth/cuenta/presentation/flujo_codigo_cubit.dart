@@ -9,7 +9,7 @@ enum EtapaCodigo {
   /// Elige por dónde recibir el código.
   elegirCanal,
 
-  /// Escribe los 6 dígitos (y, según el flujo, la contraseña nueva).
+  /// Escribe los 6 dígitos.
   escribirCodigo,
 
   /// Confirmado por el servidor.
@@ -99,8 +99,7 @@ class FlujoCodigoEstado {
 }
 
 /// El recorrido de «elegir canal, recibir el código y confirmarlo» que
-/// comparten recuperar el acceso, cambiar la contraseña, verificar el
-/// teléfono y eliminar la cuenta. Cada flujo inyecta qué pide y qué confirma.
+/// comparten verificar el teléfono y eliminar la cuenta. Cada flujo inyecta qué pide y qué confirma.
 ///
 /// - Si un canal responde `503 canal_no_disponible`, queda marcado y la
 ///   pantalla ofrece los otros sin culpar a la persona.
