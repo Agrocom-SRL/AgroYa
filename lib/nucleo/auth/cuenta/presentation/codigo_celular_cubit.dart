@@ -124,6 +124,7 @@ class CodigoCelularCubit extends Cubit<CodigoCelularEstado> {
   final DateTime Function() _ahora;
 
   Timer? _temporizador;
+  StreamSubscription<String>? _automatico;
   String? _telefono;
   AppCuenta? _app;
   bool _confirmando = false;
@@ -147,6 +148,7 @@ class CodigoCelularCubit extends Cubit<CodigoCelularEstado> {
     _ultimoRechazado = null;
     _codigoPendiente = null;
     _temporizador?.cancel();
+    unawaited(_automatico?.cancel());
     emit(const CodigoCelularEstado(fase: FaseCodigoCelular.enviando));
     try {
       final r = await _repositorio.iniciar(telefono: telefono, app: app);
@@ -269,7 +271,9 @@ class CodigoCelularCubit extends Cubit<CodigoCelularEstado> {
     };
     if (!reintentables.contains(state.fase)) return;
     final id = state.verificacionId;
-    if (id != null && state.expiraEn != null) {
+    // `reenviarEn` llega con todo envío hecho (Firebase no informa el
+    // vencimiento): la falla fue al confirmar, no al pedir el código.
+    if (id != null && state.reenviarEn != null) {
       // Falla al confirmar o reenviar: vuelve al campo con lo escrito.
       _volverAlCampo();
       if (state.codigo.length == longitudCodigo) await confirmar();
@@ -285,6 +289,7 @@ class CodigoCelularCubit extends Cubit<CodigoCelularEstado> {
     _ultimoRechazado = null;
     _codigoPendiente = null;
     _temporizador?.cancel();
+    unawaited(_automatico?.cancel());
     _telefono = null;
     _app = null;
     if (!isClosed) emit(const CodigoCelularEstado());
@@ -320,6 +325,14 @@ class CodigoCelularCubit extends Cubit<CodigoCelularEstado> {
       ),
     );
     _programarReenvio(r.reenviarEn);
+    unawaited(_automatico?.cancel());
+    final gen = _generacion;
+    // Android con Firebase: el código leído del SMS llena la casilla y, con
+    // los 6 dígitos, se confirma solo (ADR 0050).
+    _automatico = r.codigoAutomatico?.listen((codigo) {
+      if (isClosed || gen != _generacion) return;
+      escribir(codigo);
+    });
     final pendiente = _codigoPendiente;
     _codigoPendiente = null;
     if (pendiente != null) escribir(pendiente);
@@ -366,6 +379,7 @@ class CodigoCelularCubit extends Cubit<CodigoCelularEstado> {
     _codigoPendiente = null;
     _ultimoRechazado = null;
     _temporizador?.cancel();
+    await _automatico?.cancel();
     await super.close();
   }
 }

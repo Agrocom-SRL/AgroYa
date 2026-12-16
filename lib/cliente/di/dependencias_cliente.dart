@@ -21,6 +21,7 @@ import '../../nucleo/conectividad/data/conectividad_real.dart';
 import '../../nucleo/conectividad/domain/conectividad_servicio.dart';
 import '../../nucleo/auth/cuenta/data/verificacion_codigo_demo.dart';
 import '../../nucleo/auth/cuenta/data/verificacion_codigo_red.dart';
+import '../../nucleo/auth/cuenta/data/verificador_sms_segun_entorno.dart';
 import '../../nucleo/auth/cuenta/domain/verificacion_codigo.dart';
 import '../../nucleo/auth/dispositivo_store.dart';
 import '../../nucleo/api/marketplace_http.dart';
@@ -387,7 +388,10 @@ class DependenciasCliente {
       seguridad: CuentaSeguridadRed(api: api, tokenStore: tokenStore),
       permisos: GestorPermisosPlataforma(),
       legal: LegalRed(api),
-      verificacionCodigo: VerificacionCodigoRed(api: api),
+      verificacionCodigo: VerificacionCodigoRed(
+        api: api,
+        sms: verificadorSms(ConfigFirebase.cliente),
+      ),
       verificacion: VerificacionRed(marketplace),
       preguntaNotificaciones: PreguntaNotificacionesLocal(),
     );

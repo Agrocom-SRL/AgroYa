@@ -11,13 +11,13 @@ El ADR 0048 quitó WhatsApp y dejó al servidor la elección del canal. La API p
 1. **La persona elige dónde recibe el código.** El paso de acceso de las dos apps (entrada y registro, `PasoCelularVista`) tiene un selector «Celular / Correo». Con «Celular» el campo es el de siempre y el código va por SMS; con «Correo» el campo es de correo y el código va al correo. La app solo revisa la forma; el servidor decide si el destino sirve y por qué canal sale. El destino viaja como `telefono` o como `correo` según su forma (`esCorreoDestino`).
 2. **Pantalla del código.** El campo conserva `AutofillHints.oneTimeCode`: iOS sugiere el código del SMS o del Mail, y en Android lo sugiere el autocompletado de Google sin pedir permisos de SMS. Pegar el mensaje completo deja solo el código (primer grupo de 6 dígitos, también con espacio o guion). «Reenviar código» sigue con la espera que da el servidor. El autollenado de Firebase llega con el ADR de Firebase.
 3. **Sesión abierta.** Una vez autenticada, la sesión queda en el almacenamiento seguro y al reabrir la app entra directo: la restauración no pasa por la pantalla de completar datos, que solo se ofrece tras un ingreso con código y nunca bloquea. Solo un `401` (token vencido por inactividad o revocado) borra el token y lleva al acceso, sin mensaje de error.
-4. **Modo del envío.** La respuesta `202` de `iniciar` trae `modo`: `codigo` (correo, con `verificacion_id`) o `firebase` (SMS, sin `verificacion_id`). Mientras la app no integra Firebase, `modo: firebase` se trata como canal no disponible y la pantalla ofrece volver y elegir «Correo».
+4. **Modo del envío.** La respuesta `202` de `iniciar` trae `modo`: `codigo` (correo, con `verificacion_id`) o `firebase` (SMS, sin `verificacion_id`). Mientras la app no integra Firebase, `modo: firebase` se trata como canal no disponible y la pantalla ofrece volver y elegir «Correo». *Enmendado por el ADR 0050:* la app envía el SMS con Firebase Phone Auth y canjea el ID token en la API.
 5. **Textos sin el canal fijo.** «Ingresa con tu celular o correo», «Te enviamos un código de 6 dígitos a {destino}».
 
 ## Pendiente
 
 - En el registro, anotar también el otro contacto (sin verificar) y ofrecer «Recibir el código por el otro medio» en la pantalla del código cuando la cuenta tiene ambos.
-- En el operador, abrir la app sin red con una sesión guardada muestra hoy el acceso; debe mostrar «Sin señal» con reintento, sin pedir ingreso.
+- ~~En el operador, abrir la app sin red con una sesión guardada muestra hoy el acceso~~: resuelto con el ADR 0050, muestra «Sin señal» con reintento.
 - Recuperar la cuenta por correo o celular desde el Perfil y los textos legales y de soporte que lo describen.
 
 ## Alternativas descartadas

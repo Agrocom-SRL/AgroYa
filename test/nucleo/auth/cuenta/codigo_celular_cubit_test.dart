@@ -87,6 +87,25 @@ class _ReenvioCorto extends VerificacionCodigoDemo {
   }
 }
 
+/// Firebase en Android: el código leído del SMS llega solo (ADR 0050).
+class _ConCodigoAutomatico extends VerificacionCodigoDemo {
+  final automatico = StreamController<String>();
+
+  @override
+  Future<VerificacionIniciada> iniciar({
+    required String telefono,
+    required AppCuenta app,
+  }) async {
+    final r = await super.iniciar(telefono: telefono, app: app);
+    return VerificacionIniciada(
+      verificacionId: r.verificacionId,
+      expiraEn: null,
+      reenviarEn: r.reenviarEn,
+      codigoAutomatico: automatico.stream,
+    );
+  }
+}
+
 Future<void> _pausa() => Future<void>.delayed(Duration.zero);
 
 void main() {
@@ -350,5 +369,18 @@ void main() {
     await _pausa();
     expect(c.state.fase, FaseCodigoCelular.verificado);
     await c.close();
+  });
+
+  test('el código leído del SMS llena la casilla y confirma solo', () async {
+    final repo = _ConCodigoAutomatico();
+    final cubit = CodigoCelularCubit(repositorio: repo);
+    addTearDown(cubit.close);
+    await cubit.iniciar('+59170000000', AppCuenta.cliente);
+    expect(cubit.state.fase, FaseCodigoCelular.esperandoCodigo);
+    repo.automatico.add(VerificacionCodigoDemo.codigoValido);
+    await _pausa();
+    await _pausa();
+    expect(cubit.state.codigo, VerificacionCodigoDemo.codigoValido);
+    expect(cubit.state.fase, FaseCodigoCelular.verificado);
   });
 }

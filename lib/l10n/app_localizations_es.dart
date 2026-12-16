@@ -1174,6 +1174,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get accesoReintentar => 'Reintentar';
 
   @override
+  String get accesoSinSenalSesionAbierta =>
+      'Tu sesión sigue abierta. Cuando vuelva la señal, toca «Reintentar» para ingresar.';
+
+  @override
   String get accesoCreaCuenta => 'Crea tu cuenta';
 
   @override

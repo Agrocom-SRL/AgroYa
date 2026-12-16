@@ -18,7 +18,7 @@ class InicioFirebase {
   final ConfigFirebase _config;
   Future<FirebaseApp>? _inicio;
 
-  Future<void> asegurar() async {
+  Future<FirebaseApp> asegurar() async {
     final inicio = _inicio ??= Firebase.initializeApp(
       options: FirebaseOptions(
         apiKey: _config.apiKey,
@@ -28,7 +28,7 @@ class InicioFirebase {
       ),
     );
     try {
-      await inicio;
+      return await inicio;
     } on Object {
       _inicio = null;
       rethrow;
