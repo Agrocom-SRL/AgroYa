@@ -1,0 +1,31 @@
+# ADR 0047 — Acceso por celular unificado en las dos apps
+
+**Estado:** Aceptada · **Serie:** ADR propios de `AgroYa` · **Fecha:** 2026-12-16 · **Decide:** el dueño · **Precisa:** ADR 0045 (registro sin contraseña con el celular verificado por WhatsApp) y ADR 0021 (sin selector de rol).
+
+## Contexto
+
+Las apps `cliente` y `operador` llegaron al acceso por celular por caminos distintos. El operador abría con una portada («Ingresar» y «Soy operador y quiero registrarme»); el cliente arrancaba directo en «Ingresa con tu celular». El registro del operador pedía el celular antes que el nombre, y cada app tenía su propio paso del celular. Al dueño le llegaron dos experiencias para un mismo trámite, y cada arreglo había que hacerlo dos veces.
+
+Además, en el cliente el teclado se cerraba apenas se tocaba el campo del celular.
+
+## Decisión
+
+1. **Una sola implementación, parametrizada por flavor.** Cliente y operador solo difieren en el contenido. Las pantallas y los pasos del acceso viven una vez en `lib/nucleo/auth/` y cada app pasa solo lo suyo:
+   - **Portada:** `PortadaAccesoPantalla` recibe un `ContenidoPortadaAcceso`, que trae el rol (distintivo y lista de capacidades), la foto vertical y la apaisada, el lema y el texto del alta. Cada app declara su contenido (`contenidoPortadaOperador`, `contenidoPortadaCliente`) y la cablea en su puerta de acceso.
+   - **Nombre y apellido:** `PasoNombreVista`, con `PrerregistroStore` para guardarlos en el teléfono hasta que el servidor crea la cuenta.
+   - **Celular y código:** `PasoCelularVista` y la verificación por código de WhatsApp.
+   - **Marco de la página:** `PaginaAcceso`, con la marca compacta y la acción fija abajo.
+   Los colores salen del tema de cada flavor (`TemaCampo`, `PaletaCampo`); las pantallas compartidas no declaran colores ni medidas propias. Lo que use una sola app vive en su carpeta, y `test/arquitectura/` vigila que `nucleo/` contenga solo lo que usan las dos.
+2. **Flujo de registro, igual en las dos apps:** portada → «Registrarse» → nombre y apellido (guardados con `PrerregistroStore`) → celular → código de WhatsApp → completar el registro con los datos ya prellenados. Si quedó un registro a medias, el cliente pregunta antes si se continúa (`RetomarRegistroPantalla`).
+3. **Flujo de ingreso, igual en las dos apps:** portada → «Ingresar» → celular → código. Si el número no tiene cuenta, sigue el registro con el mismo celular ya verificado. Con la sesión vencida, la app va directo a la entrada con el aviso, sin pasar por la portada.
+4. **La estructura del árbol no cambia con el teclado.** Las páginas de acceso pliegan la cabecera con el teclado abierto, pero la cabecera y el cuerpo ocupan siempre la misma posición en el árbol: se pliega el contenido de la cabecera, no se quita el contenedor.
+
+## Causa raíz del foco
+
+`PaginaAcceso` armaba un árbol distinto según `MediaQuery.viewInsets.bottom`: sin teclado, la marca y el cuerpo iban en una `Column`; con el teclado abierto, el cuerpo quedaba solo. Al abrirse el teclado, el cuerpo cambiaba de lugar en el árbol, Flutter lo creaba de nuevo, el `TextField` enfocado perdía su `FocusNode` y el teclado se cerraba al instante. La corrección mantiene un solo `ArmazonCabeceraPlanaCampo` con la cabecera y el cuerpo en posiciones fijas y solo cambia el contenido de la cabecera. Lo prueba `test/cliente/acceso/entrada_celular_pantalla_test.dart`: el campo sigue enfocado después de abrir el teclado.
+
+## Consecuencias
+
+- Un cambio en el acceso se hace una vez y vale para las dos apps; los goldens de las dos apps lo muestran.
+- La portada del cliente pasa a ser la primera pantalla sin sesión, después de la presentación inicial.
+- Las variantes que queden duplicadas en una app se borran a medida que se unifican sus pasos.
