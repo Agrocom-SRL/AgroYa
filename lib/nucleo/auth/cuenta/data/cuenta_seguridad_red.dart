@@ -58,17 +58,6 @@ class CuentaSeguridadRed implements CuentaSeguridadRepositorio {
   Future<ConsultaVerificacion> consultarVerificacionRegistro(String id) =>
       _consultar('/api/registro/telefono/$id');
 
-  @override
-  Future<VerificacionIniciada> iniciarVerificacionCuenta() async => _iniciada(
-    await _llamar(
-      () => _api.post('/api/cuenta/telefono/verificacion/whatsapp'),
-    ),
-  );
-
-  @override
-  Future<ConsultaVerificacion> consultarVerificacionCuenta(String id) =>
-      _consultar('/api/cuenta/telefono/verificacion/whatsapp/$id');
-
   Future<ConsultaVerificacion> _consultar(String ruta) async {
     final Map<String, dynamic> c;
     try {
