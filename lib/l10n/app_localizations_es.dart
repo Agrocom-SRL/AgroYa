@@ -8816,4 +8816,78 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get registroRetomarNoSoyYo => 'No soy yo';
+
+  @override
+  String get recuperarCuentaTitulo => 'Recuperar tu cuenta';
+
+  @override
+  String get recuperarCuentaFilaDetalle =>
+      'Tu celular y tu correo para ingresar';
+
+  @override
+  String get recuperarCuentaExplicacion =>
+      'Si pierdes acceso a uno, entras con el otro.';
+
+  @override
+  String get recuperarCuentaCelular => 'Celular';
+
+  @override
+  String get recuperarCuentaCorreo => 'Correo';
+
+  @override
+  String get recuperarCuentaVerificado => 'Verificado';
+
+  @override
+  String get recuperarCuentaSinVerificar => 'Sin verificar';
+
+  @override
+  String get recuperarCuentaSinAgregar => 'Sin agregar';
+
+  @override
+  String recuperarCuentaContactoEstado(String contacto, String estado) {
+    return '$contacto · $estado';
+  }
+
+  @override
+  String get recuperarCuentaCorreoTitulo => 'Tu correo';
+
+  @override
+  String get recuperarCuentaCorreoDetalle =>
+      'Escribe tu correo. Te enviamos un código para confirmar que es tuyo.';
+
+  @override
+  String get recuperarCuentaCelularTitulo => 'Tu celular';
+
+  @override
+  String get recuperarCuentaCelularDetalle =>
+      'Escribe tu celular. Te enviamos un código por SMS para confirmar que es tuyo.';
+
+  @override
+  String get recuperarCuentaConfirmar => 'Confirmar';
+
+  @override
+  String get recuperarCuentaCorreoListo => 'Tu correo quedó verificado';
+
+  @override
+  String get recuperarCuentaCelularListo => 'Tu celular quedó verificado';
+
+  @override
+  String get recuperarCuentaVolverAlPerfil => 'Listo';
+
+  @override
+  String recuperarCuentaReintentar(String motivo) {
+    return 'No pudimos cargar tus datos. $motivo';
+  }
+
+  @override
+  String get cuentaFallaCorreoEnUso =>
+      'Ese correo ya está en otra cuenta. Usa otro correo.';
+
+  @override
+  String get cuentaFallaTelefonoEnUso =>
+      'Ese celular ya está en otra cuenta. Usa otro número.';
+
+  @override
+  String get cuentaFallaCorreoYaVerificado =>
+      'Ese correo ya está verificado en tu cuenta.';
 }

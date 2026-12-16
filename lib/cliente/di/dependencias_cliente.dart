@@ -385,7 +385,11 @@ class DependenciasCliente {
         BloqueoBiometricoStoreSeguro(),
       ),
       conectividad: ConectividadReal(),
-      seguridad: CuentaSeguridadRed(api: api, tokenStore: tokenStore),
+      seguridad: CuentaSeguridadRed(
+        api: api,
+        tokenStore: tokenStore,
+        sms: verificadorSms(ConfigFirebase.cliente),
+      ),
       permisos: GestorPermisosPlataforma(),
       legal: LegalRed(api),
       verificacionCodigo: VerificacionCodigoRed(

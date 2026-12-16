@@ -5,6 +5,9 @@ import '../domain/cuenta_seguridad.dart';
 class CuentaSeguridadDemo implements CuentaSeguridadRepositorio {
   CuentaSeguridadDemo({
     this.telefonoVerificado = false,
+    this.telefono = '+59171234545',
+    this.correo,
+    this.correoVerificado = false,
     this.canalesCaidos = const {},
     this.impedimentos = const [],
     DateTime Function()? ahora,
@@ -13,6 +16,12 @@ class CuentaSeguridadDemo implements CuentaSeguridadRepositorio {
   static const codigoValido = '000000';
 
   bool telefonoVerificado;
+  String? telefono;
+  String? correo;
+  bool correoVerificado;
+
+  String? _correoPendiente;
+  String? _telefonoPendiente;
 
   /// Canales que responden `503 canal_no_disponible`.
   final Set<CanalCodigo> canalesCaidos;
@@ -51,8 +60,51 @@ class CuentaSeguridadDemo implements CuentaSeguridadRepositorio {
   static const codigoVerificacionDemo = '482913';
 
   @override
-  Future<PerfilSeguridad> perfil() async =>
-      PerfilSeguridad(telefonoVerificado: telefonoVerificado);
+  Future<CodigoEnviado> pedirCodigoCorreo(String correo) async {
+    _canal(CanalCodigo.correo);
+    if (correoVerificado && correo.trim() == this.correo) {
+      throw const CuentaCorreoYaVerificado();
+    }
+    _correoPendiente = correo.trim();
+    return CodigoEnviado(destino: correo.trim());
+  }
+
+  @override
+  Future<void> confirmarCorreo({
+    required String correo,
+    required String codigo,
+  }) async {
+    _codigo(codigo);
+    if (_correoPendiente != correo.trim()) {
+      throw const CuentaCodigoInvalido();
+    }
+    this.correo = correo.trim();
+    correoVerificado = true;
+  }
+
+  @override
+  Future<CodigoEnviado> enviarSmsCelular(String telefono) async {
+    _canal(CanalCodigo.sms);
+    _telefonoPendiente = telefono.trim();
+    return CodigoEnviado(destino: telefono.trim());
+  }
+
+  @override
+  Future<void> confirmarCelular(String codigo) async {
+    _codigo(codigo);
+    final nuevo = _telefonoPendiente;
+    if (nuevo == null) throw const CuentaVerificacionInexistente();
+    telefono = nuevo;
+    telefonoVerificado = true;
+  }
+
+  @override
+  Future<PerfilSeguridad> perfil() async => PerfilSeguridad(
+    telefonoVerificado: telefonoVerificado,
+    telefono: telefono,
+    correo: correo,
+    correoVerificado: correoVerificado,
+  );
 
   @override
   Future<bool> renovarSiCorresponde({

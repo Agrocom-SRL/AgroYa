@@ -19,6 +19,8 @@ import 'package:agroya/nucleo/auth/biometria.dart';
 import 'package:agroya/nucleo/auth/bloqueo_biometrico.dart';
 import 'package:agroya/nucleo/auth/bloqueo_biometrico_store.dart';
 import 'package:agroya/nucleo/auth/cuenta/data/cuenta_seguridad_red.dart';
+import 'package:agroya/nucleo/auth/cuenta/data/verificador_sms_segun_entorno.dart';
+import 'package:agroya/nucleo/entorno/config_firebase.dart';
 import 'package:agroya/nucleo/notificaciones/notificador_local.dart';
 
 /// Todo lo que la app real de `operador` necesita: la superficie
@@ -62,7 +64,11 @@ Future<ComposicionProveedor> componerProveedor(Flavor flavor) async {
     expiracion.add(null);
   };
 
-  final seguridad = CuentaSeguridadRed(api: api, tokenStore: tokenStore);
+  final seguridad = CuentaSeguridadRed(
+    api: api,
+    tokenStore: tokenStore,
+    sms: verificadorSms(ConfigFirebase.operador),
+  );
   final proveedor = DependenciasProveedor.red(
     http,
     negociacion: negociacion,
